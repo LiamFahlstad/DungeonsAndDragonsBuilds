@@ -295,7 +295,7 @@ def test_hold_person():
     assert hold.repeat_save
     assert hold.concentration
     assert hold.damage == ""
-    assert "Humanoids" in hold.note
+    assert "It affects only a Humanoid." in hold.note
 
 
 def test_guiding_bolt_is_an_attack():

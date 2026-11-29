@@ -5,7 +5,7 @@ roll, and damage typed as dice, which is rolled once for everyone it hits."""
 import random
 import re
 from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 
 from Combat.Effects.active_effects import ActiveEffect
@@ -17,14 +17,17 @@ from Combat.Effects.modifiers import (
     modifiers_on,
 )
 from Combat.Effects.roll_plans import save_plan
+from Combat.Effects.triggers import on_party_side
 from Core.Rules import SPELL_SAVE_DC_BASE, ability_modifier
 from Model.Content.CombatArea import CombatArea
 from Model.Content.CombatEffect import CombatPush, CombatRegain
+from Model.Content.CombatGates import CombatGates
 from Model.Content.CombatModifiers import Evasion, Modifier
 from Model.Content.CombatTriggers import CombatTrigger
 
 from .amounts import AmountError, parse_damage
 from .attack_rolls import AttackRoll, rolled_attack
+from .gates import gated_save
 from .monster_actions import (
     DIE,
     DamageRoll,
@@ -83,6 +86,9 @@ class SaveResult:
     success: bool
     total: int | None  # None for an automatic failure, which rolls nothing
     note: str = ""  # why the roll wasn't a plain one
+    # It made no save and takes the effect, though it didn't fail one (a
+    # willing target: SaveGateResult.NO_SAVE); nothing answers a failure.
+    skipped: bool = False
 
 
 @dataclass
@@ -276,6 +282,10 @@ class EffectOption:
     # Its attack's (reach_ft, range_ft, long_range_ft), from its CombatEffect
     # (CombatEffect.reach_ft, ...); None when that states neither.
     reach_and_range: tuple[int | None, int | None, int | None] | None = None
+    # Who it works on, and how a target's save goes by what the target is
+    # (CombatEffect.gates: Hold Person's Humanoids only), settled per target
+    # by gates.py.
+    gates: CombatGates | None = None
 
     def duration_for(self, condition: str, duration: dict | None) -> dict | None:
         """The duration `condition` gets when the dialog gives `duration`:
@@ -419,8 +429,17 @@ def roll_save(
     `one_die_if_straight`: a straight roll throws one d20, not two, as a
     monster's Concentration save always has, so its dice stay as they were.
     `against`: what the save is against (save_against), which settles
-    Magic Resistance's, Brave's and War Caster's Advantage."""
-    plan = save_plan(char, ability, mode, typed=typed is not None, against=against)
+    Magic Resistance's, Brave's and War Caster's Advantage, and the
+    effect's save gates (gates.gated_save): an automatic success beats
+    everything, even a total typed in."""
+    gated = gated_save(char, against, _gate_label(against))
+    if gated.succeeds:
+        return SaveResult(True, None, gated.succeeds)
+    if gated.no_save:
+        return SaveResult(False, None, gated.no_save, skipped=True)
+    typed_in = typed is not None
+    plan = save_plan(char, ability, mode, typed_in, against, extra=gated.sources)
+    plan = replace(plan, notes=(*plan.notes, *gated.notes))
     if plan.auto_fail:
         return SaveResult(False, None, plan.auto_fail)
     if typed is not None:
@@ -439,17 +458,37 @@ def save_reminder(
     char: dict, ability: str, against: SaveAgainst | None = None
 ) -> RollPlan:
     """What char's modifiers do to its save of `ability`, for the GM to roll
-    it that way at the table; `against` as roll_save's."""
-    return save_plan(char, ability, "Neutral", against=against)
+    it that way at the table; `against` as roll_save's. An automatic
+    success from the effect's gates is a note, as the roll needn't be made."""
+    gated = gated_save(char, against, _gate_label(against))
+    if gated.succeeds or gated.no_save:
+        return RollPlan("Neutral", notes=(gated.succeeds or gated.no_save,))
+    plan = save_plan(char, ability, "Neutral", against=against, extra=gated.sources)
+    return replace(plan, notes=(*plan.notes, *gated.notes))
 
 
-def save_against(pick: "EffectOption | None", condition_text: str) -> SaveAgainst:
+def _gate_label(against: SaveAgainst | None) -> str:
+    """What a save gate's log line names: the effect's row."""
+    return (against.gate_label if against is not None else "") or "the effect"
+
+
+def save_against(
+    pick: "EffectOption | None", condition_text: str, user: dict | None = None
+) -> SaveAgainst:
     """What a save against an effect is against: a spell, if its picker
     row is one's or casts one (EffectOption.spell_name), not one if it's
-    another row, not known without a row (typed in, or a Times copy); and
-    the conditions `condition_text` names (CustomEffect.condition)."""
+    another row, not known without a row (typed in, or a Times copy); the
+    conditions `condition_text` names (CustomEffect.condition); and the
+    row's gates (EffectOption.gates), with which side `user` (the effect's
+    user, None when not known) fights on."""
     spell = None if pick is None else bool(pick.spell_name)
-    return SaveAgainst(spell, tuple(condition_names(condition_text)))
+    return SaveAgainst(
+        spell,
+        tuple(condition_names(condition_text)),
+        gates=pick.gates if pick is not None else None,
+        user_on_party_side=None if user is None else on_party_side(user),
+        gate_label=pick.name if pick is not None else "",
+    )
 
 
 def evades(char: dict, effect: "CustomEffect") -> bool:
@@ -466,12 +505,16 @@ def evades(char: dict, effect: "CustomEffect") -> bool:
 
 
 def roll_effect_save(
-    char: dict, effect: "CustomEffect", typed: int | None = None
+    char: dict,
+    effect: "CustomEffect",
+    typed: int | None = None,
+    user: dict | None = None,
 ) -> SaveResult:
     """Char's save against the Custom dialog's `effect` (its ability, DC and
-    mode), against what its row is (save_against): roll_save's."""
+    mode), against what its row is (save_against, `user` its user):
+    roll_save's."""
     assert effect.ability is not None  # the caller checks
-    against = save_against(effect.pick, effect.condition)
+    against = save_against(effect.pick, effect.condition, user)
     return roll_save(
         char, effect.ability, effect.dc, effect.mode, typed, against=against
     )

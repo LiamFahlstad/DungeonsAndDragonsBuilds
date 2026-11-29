@@ -1262,7 +1262,7 @@
    "half_on_save": false,
    "is_described": true,
    "is_unavailable": false,
-   "note": "At the end of its next turn the target repeats the save: on a failure it has the Unconscious condition for the duration. Someone within 5 feet can also take an action to shake it awake. Creatures that don't sleep, or are immune to Exhaustion, succeed automatically.",
+   "note": "At the end of its next turn the target repeats the save: on a failure it has the Unconscious condition for the duration. Someone within 5 feet can also take an action to shake it awake. A creature with Immunity to Exhaustion succeeds on the save automatically. A creature succeeds on the save automatically if it doesn't sleep (an Elf, for one).",
    "repeat_save": false,
    "roll": "Saving throw",
    "row_name": "",

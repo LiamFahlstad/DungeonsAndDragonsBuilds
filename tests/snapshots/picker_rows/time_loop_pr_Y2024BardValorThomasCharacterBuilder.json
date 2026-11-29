@@ -696,7 +696,7 @@
    "half_on_save": false,
    "is_described": true,
    "is_unavailable": false,
-   "note": "The target succeeds automatically if it isn't a Humanoid, if you're fighting it, or if you've cast this on it in the past 24 hours. The spell ends early if the target takes damage or you make an attack roll, deal damage or force a saving throw.",
+   "note": "The spell ends early if the target takes damage or you make an attack roll, deal damage or force a saving throw. It affects only a Humanoid. A creature fighting its user succeeds on the save automatically. A creature succeeds on the save automatically if you've cast this on it in the past 24 hours.",
    "repeat_save": false,
    "roll": "Saving throw",
    "row_name": "",

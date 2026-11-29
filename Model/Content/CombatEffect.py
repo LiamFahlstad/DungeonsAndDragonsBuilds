@@ -53,6 +53,7 @@ from typing import Any
 from Core.Definitions import Ability, Condition, CreatureSize, DamageType
 from Model.Content.ActionType import ActionType
 from Model.Content.CombatArea import CombatArea
+from Model.Content.CombatGates import CombatGates
 from Model.Content.CombatModifiers import (
     MODIFIER_CLASSES,
     AttackKind,
@@ -463,6 +464,11 @@ class CombatEffect:
     reach_ft: int | None = None
     range_ft: int | None = None
     long_range_ft: int | None = None
+    # Who it works on, and how a target's save goes by what the target is
+    # (Model/Content/CombatGates.py, plan step 9.10): Hold Person's
+    # Humanoids only, Shatter's Disadvantage for a Construct. None: anyone,
+    # as the dialog rolls it.
+    gates: CombatGates | None = None
 
     @property
     def attack_kind(self) -> AttackKind | None:
@@ -470,6 +476,16 @@ class CombatEffect:
         return attack_kind_of(self.reach_ft, self.range_ft)
 
     def __post_init__(self):
+        if self.gates is not None:
+            if not isinstance(self.gates, CombatGates):
+                raise ValueError(
+                    "gates is a CombatGates, like CombatGates(creature_types="
+                    f"(CreatureType.HUMANOID,)), not {self.gates!r}"
+                )
+            if self.gates.saves and self.roll is not EffectRoll.SAVE:
+                raise ValueError("Save gates are for a 'save' only")
+            if self.targets_self and self.gates.creature_types:
+                raise ValueError("A use that goes on its user has no targets to gate")
         if self.area is not None and not isinstance(self.area, CombatArea):
             raise ValueError(
                 f"area is a CombatArea, like CombatArea(CombatAreaShape.SPHERE, 20),"
@@ -695,7 +711,7 @@ def _compact(value: Any) -> Any:
         return value.value
     if isinstance(value, MODIFIER_CLASSES):
         return modifier_to_dict(value)
-    if isinstance(value, (CombatTrigger, CombatArea)):
+    if isinstance(value, (CombatTrigger, CombatArea, CombatGates)):
         return value.to_dict()
     if isinstance(
         value,
@@ -1053,7 +1069,17 @@ class _Reader:
             reach_ft=self.kind(data.get("reach_ft"), "reach_ft", (int,)),
             range_ft=self.kind(data.get("range_ft"), "range_ft", (int,)),
             long_range_ft=self.kind(data.get("long_range_ft"), "long_range_ft", (int,)),
+            gates=self.gates(data.get("gates")),
         )
+
+    def gates(self, value: Any) -> CombatGates | None:
+        """Who it works on and its save gates; none in data from before."""
+        if value is None:
+            return None
+        try:
+            return CombatGates.from_dict(value, self.where)
+        except ValueError as error:
+            self.fail("gates", str(error))
 
     def area(self, value: Any) -> CombatArea | None:
         """Its area of effect; none in data from before."""

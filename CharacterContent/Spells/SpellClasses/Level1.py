@@ -24,8 +24,21 @@ from CharacterContent.Spells.SpellFactory.SpellFields import (
     Duration,
     Range,
 )
-from Core.Definitions import Ability, CharacterClass, Condition, DamageType
+from Core.Definitions import (
+    Ability,
+    CharacterClass,
+    Condition,
+    CreatureSize,
+    DamageType,
+)
 from Model.Content.CombatArea import AreaSight, AreaTiming, CombatArea, CombatAreaShape
+from Model.Content.CombatGates import (
+    CombatGates,
+    CreatureType,
+    GateSide,
+    SaveGate,
+    SaveGateResult,
+)
 from Model.Content.CombatEffect import (
     CombatCondition,
     CombatDamage,
@@ -420,10 +433,13 @@ class CharmPerson(ClassSpell):
                 save_ability=Ability.WISDOM,
                 conditions=(CombatCondition(Condition.CHARMED),),
                 targets=CombatTargets(1, upcast=1),
-                notes=(
-                    "Humanoids only. The target has Advantage on the save if you or your allies are fighting it.",
-                    "It ends early if you or your allies damage the target.",
+                gates=CombatGates(
+                    creature_types=(CreatureType.HUMANOID,),
+                    # "if you or your allies are fighting it": one on the
+                    # other side of the fight.
+                    saves=(SaveGate(SaveGateResult.ADVANTAGE, side=GateSide.OTHER),),
                 ),
+                notes=("It ends early if you or your allies damage the target.",),
             )
         ]
 
@@ -986,8 +1002,15 @@ class EnsnaringStrike(ClassSpell):
                         modifiers=(AtTurnStart("Ensnaring Strike: damage"),),
                     ),
                 ),
+                gates=CombatGates(
+                    saves=(
+                        SaveGate(
+                            SaveGateResult.ADVANTAGE, size_at_least=CreatureSize.LARGE
+                        ),
+                    )
+                ),
                 notes=(
-                    "A Large or larger creature has Advantage on the save. On a success the spell ends.",
+                    "On a success the spell ends.",
                     "It or a creature within reach can take an action to make a Strength (Athletics) check against your spell save DC to end the spell.",
                 ),
             ),
@@ -2014,8 +2037,19 @@ class Sleep(ClassSpell):
                         modifiers=(EndsWhen((EndEvent.TAKES_DAMAGE,)),),
                     ),
                 ),
+                gates=CombatGates(
+                    saves=(
+                        SaveGate(
+                            SaveGateResult.SUCCEEDS, immune_to=(Condition.EXHAUSTION,)
+                        ),
+                        SaveGate(
+                            SaveGateResult.SUCCEEDS,
+                            when="it doesn't sleep (an Elf, for one)",
+                        ),
+                    )
+                ),
                 notes=(
-                    "At the end of its next turn the target repeats the save: on a failure it has the Unconscious condition for the duration. Someone within 5 feet can also take an action to shake it awake. Creatures that don't sleep, or are immune to Exhaustion, succeed automatically.",
+                    "At the end of its next turn the target repeats the save: on a failure it has the Unconscious condition for the duration. Someone within 5 feet can also take an action to shake it awake.",
                 ),
             )
         ]

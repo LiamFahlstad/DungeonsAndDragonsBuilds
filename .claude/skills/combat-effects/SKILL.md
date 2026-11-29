@@ -634,6 +634,23 @@ Names are the Python ones; `Ability`, `Condition` and `DamageType` come from
   ranged follows from them (`attack_kind`). Every monster attack gives
   them (a MeleeAttack / RangedAttack's own fields count); a spell's attack
   is still checked against the spell's range, so leave them off a spell's.
+- **`gates`** (Model/Content/CombatGates.py): who it works on, and how a
+  target's save goes by what the target is. `CombatGates(creature_types=
+  (CreatureType.HUMANOID,))` when the text says only creatures of a type
+  are affected (Hold Person, Turn Undead, Friends' "succeeds if it isn't a
+  Humanoid"): the dialog passes over any other type and logs why. A
+  `SaveGate(gives, ...)` per sentence that changes the save (a `save` only):
+  `gives` is `ADVANTAGE`, `DISADVANTAGE`, `SUCCEEDS` (the success's outcome,
+  no roll), `FAILS`, or `NO_SAVE` (no roll and the failure's outcome:
+  "an unwilling creature saves", so a willing one takes it); its tests are
+  `creature_types` (Shatter: Construct), `size_at_least` (Ensnaring Strike:
+  Large), `immune_to` (Sleep: Exhaustion), `conditions` (held by the
+  target), `side` (`GateSide.USERS`: on its user's side, willing;
+  `GateSide.OTHER`: one its user is fighting), and `when` for what the GM
+  judges ("it doesn't sleep"). Tests in one gate all hold; "or" is two
+  gates. The picker row says each gate itself, so don't repeat it in
+  `notes`. Not yet: a gate on a repeat save, or by who gave a condition
+  ("Charmed by you").
 - **Not for spells:** `dc`, `attack_bonus` (the caster's), `action_type` and
   `concentration` (the spell's casting time and duration say them), and
   `spell` (for a feature's use that casts one).

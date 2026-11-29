@@ -57,6 +57,7 @@ from .cascade import (
     keep_hit_points_in_maximum,
 )
 from .effect_options import regained_uses
+from .gates import unaffected_text
 from .health import death_state, give_temp_hp
 from .monster_actions import roll_dice
 from .player_knowledge import note_condition_immunity
@@ -114,6 +115,17 @@ def add_custom_condition(
             note_origin(target, cond, caster=source_name)
         step.result.change(target)
     step.result.save_begun = True
+
+
+def passes_over(step: Step, target: dict, effect: CustomEffect) -> bool:
+    """Whether effect doesn't affect target at all, by its creature type
+    (CombatGates.creature_types: Hold Person's Humanoids only), logged so
+    (gates.unaffected_text): the Use / Cast dialog gives it nothing."""
+    gates = effect.pick.gates if effect.pick is not None else None
+    why = unaffected_text(target, gates, effect.name or "the effect")
+    if why:
+        step.log(why, character=target["name"])
+    return bool(why)
 
 
 def give_effect_conditions(

@@ -47,10 +47,12 @@ from Combat.Fight.effects_given import (
     hold_concentration,
     hold_given,
     is_later_step,
+    passes_over,
     regain_feature_uses,
     set_shield,
     with_hit_extras,
 )
+from Combat.Fight.health import death_state
 from Combat.Fight.monster_actions import legendary_resistances_left
 from Combat.Fight.picked import option_duration, picked_effect
 from Combat.Fight.resources import effect_lacks, use_pick
@@ -275,9 +277,7 @@ class ConditionsMixin(CombatWindowState):
         neither, everyone takes it all, except those marked ½ Saved, who saved
         by hand and count the same. Healing and Temporary Hit Points go to
         every target first, whatever the roll."""
-        living = [
-            t for t in self.target_characters if self._char_death_state(t) != "dead"
-        ]
+        living = [t for t in self.target_characters if death_state(t) != "dead"]
         if not living and effect.area is None:
             self._show_status("Nothing applied: every target is dead.")
             return
@@ -331,6 +331,8 @@ class ConditionsMixin(CombatWindowState):
         kind = _ATTACK_KINDS.get(effect.weapon_attack)
         picked_row = effect.pick.name if effect.pick is not None else effect.row
         for target in living:
+            if run_step(self, passes_over, target, effect):
+                continue
             # Hit Points go to every target, whatever the roll decides.
             if effect.healing:
                 self._heal_target(target, effect.healing, source)
@@ -689,19 +691,20 @@ class ConditionsMixin(CombatWindowState):
         covered = self._covered(
             source, target, effect.cover_origin, _ignores_cover(effect.pick)
         )
-        result = roll_effect_save(covered, effect, effect.typed_totals.get(id(target)))
+        typed = effect.typed_totals.get(id(target))
+        result = roll_effect_save(covered, effect, typed, source)
         ability = next(full for full, short in ABILITIES if short == effect.ability)
         against = f" against {effect.name}" if effect.name else ""
         rolled = "" if result.total is None else f", rolled {result.total}"
         note = f", {result.note}" if result.note else ""
-        verb = "makes" if result.success else "fails"
+        verb = "makes" if result.success else "skips" if result.skipped else "fails"
         self._log_event(
             f"{name} {verb} a DC {effect.dc} {ability} save{against}{rolled}{note}",
             character=name,
             value={"condition": effect.condition},
         )
-        if result.success:
-            return True
+        if result.success or result.skipped:
+            return result.success
         if result.total is not None and id(target) not in effect.typed_totals:
             # What target answers a failed save rolled here with (Indomitable);
             # one rolled at the table is rerolled there.

@@ -25,6 +25,10 @@ _ORIGIN_3 = "Oath of the Ebon Blade Paladin Level 3"
 
 
 class DeathCoil(Feature):
+    # "Your creature type becomes Undead" (Combat/Fight/gates.py reads it:
+    # Turn Undead affects this Paladin, Hold Person doesn't).
+    creature_type = "Undead"
+
     def __init__(self):
         super().__init__(
             name="Death Coil",

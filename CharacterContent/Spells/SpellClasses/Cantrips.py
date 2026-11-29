@@ -24,6 +24,13 @@ from CharacterContent.Spells.SpellFactory.SpellFields import (
 )
 from Core.Definitions import Ability, CharacterClass, Condition, DamageType
 from Model.Content.CombatArea import AreaTiming, CombatArea, CombatAreaShape
+from Model.Content.CombatGates import (
+    CombatGates,
+    CreatureType,
+    GateSide,
+    SaveGate,
+    SaveGateResult,
+)
 from Model.Content.CombatEffect import (
     CombatCondition,
     CombatDamage,
@@ -244,8 +251,21 @@ class Friends(ClassSpell):
                 roll=EffectRoll.SAVE,
                 save_ability=Ability.WISDOM,
                 conditions=(CombatCondition(Condition.CHARMED),),
+                # "succeeds automatically if it isn't a Humanoid, if you're
+                # fighting it, or if you have cast this spell on it in the
+                # past 24 hours": a success does nothing, so the first is
+                # who it works on.
+                gates=CombatGates(
+                    creature_types=(CreatureType.HUMANOID,),
+                    saves=(
+                        SaveGate(SaveGateResult.SUCCEEDS, side=GateSide.OTHER),
+                        SaveGate(
+                            SaveGateResult.SUCCEEDS,
+                            when="you've cast this on it in the past 24 hours",
+                        ),
+                    ),
+                ),
                 notes=(
-                    "The target succeeds automatically if it isn't a Humanoid, if you're fighting it, or if you've cast this on it in the past 24 hours.",
                     "The spell ends early if the target takes damage or you make an attack roll, deal damage or force a saving throw.",
                 ),
             )

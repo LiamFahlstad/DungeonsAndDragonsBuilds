@@ -749,3 +749,46 @@ Better solutions found while building, numbered R1 onwards across three files: [
   no-armor gate). `combat_effects.py` (`check`, `draft`, `add`) was broken
   by ae0f82cf's spell-class API (DI-128) and builds its name index from
   `ClassSpell.all_classes()` now.
+
+- **R183. Gates on who an effect works on and on a target's save**
+  (2026-11-29, step 9.10). The plan's sketch was a `creature_types` field
+  and a `D20Mode` with a `when` on the save; built instead as one field,
+  `CombatEffect.gates: CombatGates | None`
+  (`Model/Content/CombatGates.py`), holding `creature_types` (only these
+  are affected) and `saves`, a `SaveGate` per sentence that changes the
+  save. A gate `gives` Advantage, Disadvantage, `SUCCEEDS`, `FAILS` or
+  `NO_SAVE`, and holds when its tests all do: `creature_types`,
+  `size_at_least`, `immune_to`, `conditions` (held by the target), `side`
+  (`GateSide.USERS`, willing; `GateSide.OTHER`, one its user is fighting),
+  and a `when` the GM judges. "Or" is two gates. One field, not five on
+  `CombatEffect`, because `_described_option` and `effect_options.py` were
+  at their line caps: `EffectOption.gates` is one line, and the row's
+  notes moved to a new `Combat/Fight/row_notes.py` (`effect_notes`, with
+  `regain_text` and `plus`), which took `_described_option` under 150
+  lines (off `LONG_FUNCTIONS`) and the file's cap down to 2031.
+  `NO_SAVE` wasn't planned: "an unwilling creature saves" (Enlarge/Reduce)
+  is the opposite of an automatic success, since a willing target takes
+  the effect, so `SaveResult.skipped` makes the log say "skips a DC 15
+  Constitution save" and nothing answers it as a failure (no reroll, no
+  Legendary Resistance). Settled per target in `Combat/Fight/gates.py`
+  (`gated_save`), fed through `SaveAgainst` (`gates`,
+  `user_on_party_side`, `gate_label`) so the roll (`roll_save`) and the
+  dialog's per-target save row (`save_reminder`) both see it; a mode or
+  failure is a source added to `save_plan` (`extra`), an automatic success
+  beats a typed total. A test that can't be told (no size, no creature
+  type, no user) becomes the gate's `when`, as principle 8 has it; the
+  dialog's save row has no user, so a side gate is a note there and
+  counted when Apply rolls. A creature's type is its stat block's; a
+  player's is Humanoid (every 2024 species), unless a feature has a
+  `creature_type` attribute (Ebon Blade's Death Coil: Undead). The Apply
+  loop passes over a target of another type (`effects_given.passes_over`,
+  logged "Tiger is a Beast: Hold Person affects only a Humanoid"),
+  before its healing. Content: Hold Person, Charm Person, Friends, Turn
+  Undead, Shatter, Ensnaring Strike, Sleep and Enlarge/Reduce (Enlarge's
+  row is now a save too); their notes that said this are gone, and the
+  row says each gate itself (`CombatGates.notes`). Picker goldens: only
+  those notes and Enlarge's DC 15 CON. Not built: a gate on a repeat save
+  (none of these needed one), a giver test ("Charmed by you": Mantle of
+  Majesty), gated immunities (Protection from Evil and Good, Freedom of
+  Movement), and Sculpt Spells' per-target choice. Tests:
+  `tests/test_save_gates.py`.

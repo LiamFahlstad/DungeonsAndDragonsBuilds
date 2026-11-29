@@ -319,7 +319,7 @@
    "half_on_save": false,
    "is_described": true,
    "is_unavailable": false,
-   "note": "Each Undead of your choice in it. On its turns it moves as far from you as it can. It also ends if you have the Incapacitated condition or die.",
+   "note": "Each Undead of your choice in it. On its turns it moves as far from you as it can. It also ends if you have the Incapacitated condition or die. It affects only an Undead.",
    "repeat_save": false,
    "roll": "Saving throw",
    "row_name": "",

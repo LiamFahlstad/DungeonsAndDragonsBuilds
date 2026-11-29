@@ -46,7 +46,6 @@ MAX_FUNCTION_LINES = 150
 LONG_FUNCTIONS = {
     "Combat/CombatUIQt/conditions_mixin.py::ConditionsMixin._apply_effect_to_targets": 236,
     "Combat/CombatUIQt/dialogs_mixin.py::DialogsMixin._show_statistics": 177,
-    "Combat/Fight/effect_options.py::_described_option": 161,
 }
 
 # 207 at step 0; +4 at step 3c, so the Use / Cast dialog (use_cast/dialog.py)
@@ -127,7 +126,7 @@ MAX_FILE_LINES = 1000  # Q6
 # split in step 9a or 9b, or why it stays whole.
 LONG_FILES = {
     "Combat/CombatUIQt/arena_mixin.py": (2072, "split in 9b, after step 7"),
-    "Combat/Fight/effect_options.py": (2072, "split in 9a (Fight/picker/)"),
+    "Combat/Fight/effect_options.py": (2031, "split in 9a (Fight/picker/)"),
     "Combat/CombatUIQt/use_cast/dialog.py": (
         1908,
         "9b moves its text helpers to use_cast/texts.py; UseCastDialog"

@@ -25,6 +25,7 @@ from Model.Content.CombatEffect import (
     with_bonus,
 )
 from Model.Content.CombatArea import CombatArea, CombatAreaShape
+from Model.Content.CombatGates import CombatGates, CreatureType
 from CharacterContent.Items.Weapons import WeaponProficiency
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, dc_formula
 from CharacterContent.Features.ClassFeatures.SpellcastingTable import (
@@ -334,6 +335,7 @@ class ChannelDivinity(Feature):
                     ),
                 ),
                 area=CombatArea(CombatAreaShape.EMANATION, 30),
+                gates=CombatGates(creature_types=(CreatureType.UNDEAD,)),
                 notes=(
                     "Each Undead of your choice in it.",
                     "On its turns it moves as far from you as it can. It also"

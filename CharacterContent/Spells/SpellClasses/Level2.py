@@ -25,6 +25,13 @@ from CharacterContent.Spells.SpellFactory.SpellFields import (
 from Core.Definitions import Ability, CharacterClass, Condition, DamageType
 from Model.Content.ActionType import ActionType
 from Model.Content.CombatArea import AreaSight, AreaTiming, CombatArea, CombatAreaShape
+from Model.Content.CombatGates import (
+    CombatGates,
+    CreatureType,
+    GateSide,
+    SaveGate,
+    SaveGateResult,
+)
 from Model.Content.CombatEffect import (
     CombatCondition,
     CombatDamage,
@@ -118,7 +125,7 @@ class HoldPerson(ClassSpell):
                 repeat_save=True,
                 conditions=(CombatCondition(Condition.PARALYZED),),
                 targets=CombatTargets(1, upcast=1),
-                notes=("Humanoids only.",),
+                gates=CombatGates(creature_types=(CreatureType.HUMANOID,)),
             )
         ]
 
@@ -405,7 +412,14 @@ class Shatter(ClassSpell):
                 save_ability=Ability.CONSTITUTION,
                 half_on_success=True,
                 damage=(CombatDamage("3d8", DamageType.THUNDER, upcast="1d8"),),
-                notes=("A Construct has Disadvantage on the save.",),
+                gates=CombatGates(
+                    saves=(
+                        SaveGate(
+                            SaveGateResult.DISADVANTAGE,
+                            creature_types=(CreatureType.CONSTRUCT,),
+                        ),
+                    )
+                ),
             )
         ]
 
@@ -2443,9 +2457,16 @@ class EnlargeReduce(ClassSpell):
         self, character: CharacterView | None = None
     ) -> list[CombatEffect]:
         strength = (D20Test.ABILITY_CHECK, D20Test.SAVING_THROW)
+        # "If the target is an unwilling creature, it can make a
+        # Constitution saving throw": one on its caster's side is willing.
+        willing = CombatGates(
+            saves=(SaveGate(SaveGateResult.NO_SAVE, side=GateSide.USERS),)
+        )
         return [
             CombatEffect(
                 name="Enlarge/Reduce: Enlarge",
+                roll=EffectRoll.SAVE,
+                save_ability=Ability.CONSTITUTION,
                 conditions=(
                     CombatCondition(
                         "Enlarge/Reduce",
@@ -2459,9 +2480,7 @@ class EnlargeReduce(ClassSpell):
                         ),
                     ),
                 ),
-                notes=(
-                    "An unwilling target makes a Constitution save first; on a success, the spell has no effect.",
-                ),
+                gates=willing,
             ),
             CombatEffect(
                 name="Enlarge/Reduce: Reduce",
@@ -2482,7 +2501,7 @@ class EnlargeReduce(ClassSpell):
                         ),
                     ),
                 ),
-                notes=("Only an unwilling target saves.",),
+                gates=willing,
             ),
         ]
 

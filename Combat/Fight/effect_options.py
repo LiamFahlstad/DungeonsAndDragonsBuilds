@@ -51,6 +51,7 @@ from Model.Content.WeaponMasteryEffects import (
 )
 
 from .attack_action import attack_action_cost
+from .row_notes import effect_notes, plus, regain_text
 from .monster_actions import (
     DAMAGE,
     DAMAGE_TYPE_NAMES,
@@ -1431,31 +1432,7 @@ def _described_option(
             c.name for c in conditions if c.name not in (shown_name, name)
         ),
     )
-    notes = list(effect.notes)
-    if effect.targets_self:
-        notes.insert(0, "It goes on its user, whoever is targeted.")
-    if effect.damage_reduction:
-        notes.insert(
-            0,
-            f"It takes {effect.damage_reduction} off the damage of the hit it"
-            " answers, asked as that hit lands; picked here, it takes nothing off.",
-        )
-    for regain in effect.regains:
-        notes.append(f"Its user regains {regain_text(regain)}.")
-    if effect.reroll_save is not None:
-        notes.insert(
-            0,
-            f"It rerolls the failed save it answers{_plus(effect.reroll_save)},"
-            " asked as a save rolled here fails; picked here, it does nothing.",
-        )
-    if effect.drops_to:
-        points = "Hit Point" if effect.drops_to == 1 else "Hit Points"
-        notes.insert(
-            0,
-            f"Its user drops to {effect.drops_to} {points} instead of 0, asked as"
-            " damage would drop them to 0; picked here for one at 0 Hit Points"
-            f" (asked too late), they regain up to {effect.drops_to}.",
-        )
+    notes = effect_notes(effect)
     for damage in effect.damage:
         if damage.damage_type is None:
             choices = ", ".join(choice.value for choice in damage.choices)
@@ -1536,6 +1513,7 @@ def _described_option(
         push=effect.push,
         area=effect.area or default_area,
         ignores_cover=effect.ignores_cover,
+        gates=effect.gates,
         reach_and_range=(
             (effect.reach_ft, effect.range_ft, effect.long_range_ft)
             if effect.reach_ft is not None or effect.range_ft is not None
@@ -1986,7 +1964,7 @@ def _trigger_row_what(option: EffectOption) -> str:
     "Drops to 1 Hit Point instead"."""
     parts = []
     if option.reroll_save is not None:
-        parts.append(f"Rerolls the save{_plus(option.reroll_save)}")
+        parts.append(f"Rerolls the save{plus(option.reroll_save)}")
     if option.drops_to:
         points = "Hit Point" if option.drops_to == 1 else "Hit Points"
         parts.append(f"Drops to {option.drops_to} {points} instead")
@@ -1996,23 +1974,6 @@ def _trigger_row_what(option: EffectOption) -> str:
     parts += condition_names(option.condition)
     parts += [regain_text(regain) for regain in option.regains]
     return ", ".join(parts)
-
-
-def _plus(bonus: int) -> str:
-    return f" with +{bonus}" if bonus else ""
-
-
-def regain_text(regain: CombatRegain) -> str:
-    """What a CombatRegain gives back, in words: "every expended use of
-    Monk's Focus", "uses of Bardic Inspiration until 2 are left"."""
-    if regain.count is not None:
-        uses = "a use" if regain.count == 1 else f"{regain.count} uses"
-        return f"{uses} of {regain.feature}"
-    if regain.up_to is None:
-        return f"every expended use of {regain.feature}"
-    if regain.up_to == 1:
-        return f"a use of {regain.feature} if none is left"
-    return f"uses of {regain.feature} until {regain.up_to} are left"
 
 
 def owned_feature(char: dict, name: str):

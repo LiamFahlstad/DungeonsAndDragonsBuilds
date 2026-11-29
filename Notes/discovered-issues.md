@@ -592,6 +592,7 @@ Fail on a clean HEAD (8e730238 and after): Armor of Agathys' badge modifiers now
 
 **History**
 - 2026-11-28 main-session: found
+- 2026-11-29 main-session: Still failing on d518718a (2026-11-29, seen while building plan step 9.10); DI-129 was a duplicate
 
 ## Fixed
 
@@ -1462,3 +1463,14 @@ check_monster.py 'Mira, Princess of the Loop': score 0.55 OK, implied CR 5.15 OK
 **History**
 - 2026-11-08 main-session: found
 - 2026-11-21 main session (Claude Opus 5.5): marked wontfix; The user, 2026-11-21: Mira keeps her 6 abilities; this one should not be fixed
+
+### DI-129 · Combat UI: Turn Undead's own badge is counted in conditions_received (3, not 2); test_linked_badges fails on main
+- **Status:** wontfix
+- **Area:** combat-simulator
+- **Where:** `tests/test_linked_badges.py:234`
+
+test_turn_undead_gives_its_badge_with_the_features_card fails on HEAD d518718a (checked with the 9.10 work stashed): tiger['stats']['conditions_received'] is 3 after Turn Undead lands, Frightened + Incapacitated + the 'Turn Undead' badge. R126 / DI-094 say a source's own badge (counted=False) isn't counted. Likely the badge added by R177's EndsWhen(TAKES_DAMAGE) CombatCondition('Turn Undead', modifiers=...) is now an effect condition rather than the pick badge, so it's counted. Decide which is right and fix the count or the test.
+
+**History**
+- 2026-11-29 main-session: found
+- 2026-11-29 main-session: marked wontfix; Duplicate of DI-127 (same failure), logged before searching by name; track it there

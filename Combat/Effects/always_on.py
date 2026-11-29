@@ -22,6 +22,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, replace
 
 from Core.Definitions import Condition
+from Model.Content.CombatGates import CombatGates
 from Model.Content.CombatModifiers import (
     D20Mode,
     D20Test,
@@ -94,11 +95,19 @@ class SaveAgainst:
     monster's or a feature's casting of one), None when that isn't known
     (an effect typed in); `conditions`: the conditions it would give, or the
     one a repeat save ends, by name; `concentration`: a save to keep
-    Concentration."""
+    Concentration. `gates`: the effect's own (CombatEffect.gates: Shatter's
+    Disadvantage for a Construct), which Combat/Fight/gates.py settles for
+    each target; `user_on_party_side`: whether the effect's user fights on
+    the party's side (on_party_side), None when that isn't known, for a
+    gate by side (Enlarge/Reduce's willing target); `gate_label`, what
+    names the gates in the log (the row's name)."""
 
     spell: bool | None = None
     conditions: tuple[str, ...] = ()
     concentration: bool = False
+    gates: CombatGates | None = None
+    user_on_party_side: bool | None = None
+    gate_label: str = ""
 
 
 # A Concentration save: against the damage taken, not a spell (War Caster).

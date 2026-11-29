@@ -121,7 +121,7 @@ which Decision 9 allows.
 | 9.7 | Rows used again on later turns, and marks that move (**done** but for moving on the map, R178) | 7 | Field | Spiritual Weapon's later attack is a row of the running spell, with no slot spent; Hunter's Mark moves to a new target when its target drops to 0 |
 | 9.8 | Items in the picker (Decision 24; potions **done**, R179) | 7 | Field | A character with a Potion of Healing has a row that heals 2d4 + 2 and says it was drunk; a magic weapon's rider is a row after its weapon's, as Weapon Mastery's are |
 | 9.9 | Spell summons (`SPELL_SUMMONS`) | 6 | Field/content | Per the summon-framework plan's steps: Find Familiar, Summon Beast and Conjure Animals bring a combatant with its stat block |
-| 9.10 | Gates on saves and immunities, and saves at other times | 6 | Field | Hold Person does nothing to a non-Humanoid; Shatter's save has Disadvantage for a Construct; Grease's save is asked as a creature enters the area; Enlarge/Reduce asks an unwilling target for its save |
+| 9.10 | Gates on saves and immunities, and saves at other times (**who saves done**, R183) | 6 | Field | **Done**: Hold Person does nothing to a non-Humanoid; Shatter's save has Disadvantage for a Construct; Grease's save is asked as a creature enters the area (R174); Enlarge/Reduce asks an unwilling target for its save. Left: Protection from Evil and Good's and Freedom of Movement's gated immunities, Sculpt Spells, Mantle of Majesty, Eldritch Strike, and the saves at other times |
 | 9.11 | Hit and damage riders, and one casting with several targets | 6 | Field/Engine | Green-Flame Blade's and Booming Blade's attack takes the wielder's weapon row and its cantrip dice scale; Absorb Elements is asked before the damage it resists; Enlarge's +1d4 and Reduce's -1d4 count on weapon hits |
 | 9.12 | What the bearer adds or chooses later, badge endings and resources | 6 | Field | Bardic Inspiration is asked after its bearer fails a D20 Test the simulator rolls, then spent; Haste's lethargy is given as Haste ends; Spare the Dying makes its target Stable |
 | 9.13 | Monster abilities | 6 | Now (homebrew) / Engine (official) | The homebrew abilities in Appendix A.6 have effects or say why not (`monster-ability-converter`); DI-109, DI-110 fixed; the official ones are left to the runtime reading unless Q47 says otherwise |
@@ -322,25 +322,27 @@ effects.
 
 ### 9.10 Gates on saves and immunities, and saves at other times
 
-**Who saves, and how.** There's no field for "this creature type only",
-"Advantage/Disadvantage on this save if ...", "succeeds automatically if
-..." or "only if unwilling". A **Field** each, e.g. `creature_types` on the
-effect and a `D20Mode` with a `when` on the save.
+**Who saves, and how.** **Done** (R183, 2026-11-29): `CombatEffect.gates`
+(`Model/Content/CombatGates.py`) says who an effect works on
+(`creature_types`: the dialog passes over any other type and logs why) and
+how a target's save goes (`SaveGate`: Advantage, Disadvantage, an
+automatic success or failure, or no save for a willing target, by creature
+type, size, an immunity, a held condition, the side of the fight, or a
+`when` for the GM). Described with them: Hold Person, Charm Person and
+Friends (Humanoids only; Charm Person's Advantage and Friends' success
+against one its user is fighting), Turn Undead (Undead only), Shatter (a
+Construct's Disadvantage), Ensnaring Strike (Advantage for Large or
+larger), Sleep (a success for one immune to Exhaustion; noted for one that
+doesn't sleep) and Enlarge/Reduce (both rows a Constitution save that a
+target on its caster's side doesn't make). Ebon Blade's Paladin is Undead
+(`creature_type` on Death Coil). Left:
 
 | Rank | Source | Left to the GM |
 |---|---|---|
-| 5 | Hold Person, Charm Person | Humanoids only |
-| 5 | Turn Undead | Undead only |
-| 5 | Enlarge/Reduce | An unwilling target makes a Constitution save first (`compare` shows the text's CON save; the rows have no roll) |
-| 4 | Protection from Evil and Good | Its condition immunity and the save Advantage apply only against six creature types (`ConditionImmunity` has no gate) |
-| 3 | Charm Person | Advantage on the save if you or your allies are fighting it |
-| 3 | Shatter | A Construct has Disadvantage |
-| 3 | Ensnaring Strike | A Large or larger creature has Advantage (size is known: `largest_target` exists for triggers, not saves) |
-| 3 | Sleep | Creatures that don't sleep, or are immune to Exhaustion, succeed |
+| 4 | Protection from Evil and Good | Its condition immunity and the save Advantage apply only against six creature types: a gate on the badge's modifiers by the *attacker's* or the condition's giver's type (`ConditionImmunity` has no gate; `SaveGate` gates the effect's own save) |
 | 3 | Freedom of Movement | Magic can't reduce its Speed or give it Paralyzed or Restrained: `ConditionImmunity` with a "from magic" gate |
-| 2 | Friends | Succeeds automatically if not a Humanoid, if you're fighting it, or if cast on it in the last 24 hours |
 | 5 | Evoker: Sculpt Spells (left `None`, subclass sweep) | 1 + the spell's level chosen creatures succeed on an Evocation spell's save automatically and take no damage instead of half (a per-target choice in the dialog) |
-| 5 | Glamour: Mantle of Majesty (left `None`, subclass sweep) | Bonus Action: Command without a slot and a 1-minute Concentration mantle; Command again as a Bonus Action without a slot each turn; a creature Charmed by you automatically fails its save against those Commands; restored by a level 3+ slot. **Field**: an auto-fail gate on the target's save ("if it has the Charmed condition from you"); also the later Commands held by the feature's own Concentration (9.7's `hold_with_spell` holds only a spell's later steps) and the slot restore (9.12) |
+| 5 | Glamour: Mantle of Majesty (left `None`, subclass sweep) | Bonus Action: Command without a slot and a 1-minute Concentration mantle; Command again as a Bonus Action without a slot each turn; a creature Charmed by you automatically fails its save against those Commands; restored by a level 3+ slot. **Field**: `SaveGate(FAILS, conditions=(CHARMED,))` exists (R183), but not "from you" (a giver test on `conditions`), and the gate would go on Command's rows as cast by the mantle; also the later Commands held by the feature's own Concentration (9.7's `hold_with_spell` holds only a spell's later steps) and the slot restore (9.12) |
 | 5 | Eldritch Knight: Eldritch Strike (left `None`, subclass sweep) | A creature hit with a weapon attack has Disadvantage on the next saving throw it makes against a spell its owner casts before the end of the owner's next turn. **Field**: `D20Mode.once` is for attack rolls only, and `against_spells` has no "cast by the badge's giver" gate (`by_caster`, as `AttacksAgainst` has); the `HIT` row itself (`attacks=AttackKind.WEAPON`, `until=(TurnEdge.END, TurnOf.SOURCE)`) exists |
 
 **Saves at other times.** `repeat_save` covers only the repeat at the end
