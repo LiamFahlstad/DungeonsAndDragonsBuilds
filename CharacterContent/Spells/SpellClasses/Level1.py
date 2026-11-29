@@ -48,6 +48,7 @@ from Model.Content.CombatEffect import (
     CombatPush,
     CombatTargets,
     EffectRoll,
+    RepeatSave,
     TurnEdge,
     TurnOf,
 )
@@ -2026,15 +2027,18 @@ class Sleep(ClassSpell):
             CombatEffect(
                 roll=EffectRoll.SAVE,
                 save_ability=Ability.WISDOM,
+                # "... at which point it must repeat the save. If the target
+                # fails the second save, the target has the Unconscious
+                # condition for the duration."
+                repeat_save=RepeatSave(on_fail=(Condition.UNCONSCIOUS,)),
                 conditions=(
                     CombatCondition(
                         Condition.INCAPACITATED, until=(TurnEdge.END, TurnOf.TARGET)
                     ),
-                    # "The spell ends on a target if it takes damage".
+                    # "The spell ends on a target if it takes damage": for
+                    # the duration, standing for the Unconscious too.
                     CombatCondition(
-                        "Sleep",
-                        until=(TurnEdge.END, TurnOf.TARGET),
-                        modifiers=(EndsWhen((EndEvent.TAKES_DAMAGE,)),),
+                        "Sleep", modifiers=(EndsWhen((EndEvent.TAKES_DAMAGE,)),)
                     ),
                 ),
                 gates=CombatGates(
@@ -2049,7 +2053,7 @@ class Sleep(ClassSpell):
                     )
                 ),
                 notes=(
-                    "At the end of its next turn the target repeats the save: on a failure it has the Unconscious condition for the duration. Someone within 5 feet can also take an action to shake it awake.",
+                    "Someone within 5 feet can take an action to shake it awake: take the Sleep badge off.",
                 ),
             )
         ]
@@ -2169,15 +2173,16 @@ class TashasHideousLaughter(ClassSpell):
             CombatEffect(
                 roll=EffectRoll.SAVE,
                 save_ability=Ability.WISDOM,
-                repeat_save=True,
+                # "At the end of each of its turns and each time it takes
+                # damage ... Advantage on the save if the save is triggered
+                # by damage."
+                repeat_save=RepeatSave(on_damage=RollMode.ADVANTAGE),
                 conditions=(
                     CombatCondition(Condition.INCAPACITATED),
                     CombatCondition(Condition.PRONE),
                 ),
                 targets=CombatTargets(1, upcast=1),
-                notes=(
-                    "It can't end the Prone condition on itself. It also repeats the save each time it takes damage, with Advantage.",
-                ),
+                notes=("It can't end the Prone condition on itself.",),
             )
         ]
 

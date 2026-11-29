@@ -2,7 +2,7 @@
 
 Part of the [combat effects plan](README.md).
 
-Better solutions found while building, numbered R1 onwards across three files: [R1-R65](revisions-r001-r065.md), [R66-R124](revisions-r066-r124.md), [R125 onwards](revisions-r125-on.md). New revisions go at the end of the last one.
+Better solutions found while building, numbered R1 onwards across four files: [R1-R65](revisions-r001-r065.md), [R66-R124](revisions-r066-r124.md), [R125-R183](revisions-r125-r183.md), [R184 onwards](revisions-r184-on.md). New revisions go at the end of the last one.
 
 - **R66. A trigger is its own module, and `after=` is checked per source**
   (6.1, 2026-11-11). `TriggerEvent` and `CombatTrigger` are in

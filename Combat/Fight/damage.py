@@ -11,6 +11,7 @@ apply path."""
 from dataclasses import dataclass, field
 
 from Combat.Definitions import Action
+from Combat.Effects.active_effects import damage_saves
 from Combat.Effects.modifiers import immune_to_damage, resists, vulnerable_to
 from Combat.Effects.triggers import (
     BloodiedOutcome,
@@ -169,6 +170,10 @@ class DamageDealt:
     was_bloodied: bool
     concentration_save: bool = False
     outcomes: list[Outcome] = field(default_factory=list)
+    # The badges whose save it repeats as it takes damage (their record's
+    # "on_damage": Tasha's Hideous Laughter), which the window rolls or
+    # reminds of after the Concentration save (plan step 9.10).
+    damage_saves: list[str] = field(default_factory=list)
 
 
 def deal_damage(
@@ -236,6 +241,8 @@ def deal_damage(
         add_condition(step, target, Condition.UNCONSCIOUS.value)
 
     dealt = DamageDealt(taken, was_bloodied)
+    if taken > 0 and death_state(target) != "dead":
+        dealt.damage_saves = [effect["name"] for effect in damage_saves(target)]
     if "Concentrating" in target.get("conditions", []):
         if knockout:
             remove_condition(step, target, "Concentrating", source=target)

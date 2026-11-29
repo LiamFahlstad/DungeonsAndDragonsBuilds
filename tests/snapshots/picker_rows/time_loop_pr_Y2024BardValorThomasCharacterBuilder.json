@@ -818,8 +818,10 @@
    "half_on_save": false,
    "is_described": true,
    "is_unavailable": false,
-   "note": "It can't end the Prone condition on itself. It also repeats the save each time it takes damage, with Advantage.",
-   "repeat_save": true,
+   "note": "It can't end the Prone condition on itself.",
+   "repeat_save": {
+    "on_damage": "Advantage"
+   },
    "roll": "Saving throw",
    "row_name": "",
    "slot_level": "1",

@@ -12,6 +12,15 @@ R171), Q70 (Decision 23, built in R177), Q71 (Decision 24, built in R179);
 all moved there. Q11 was done as suggested in S.4 (R24-R26): every spell is
 a class.
 
+- **Q72. A player's save at another time, rolled at the table** (R184).
+  Sleep's second save and Tasha's save on damage are rolled for a
+  monster; for a player they're a reminder (the turn column, or a GM-only
+  log line on damage), and the GM ends the conditions or gives Unconscious
+  by hand. *Suggestion:* a pending save on the card, as a Concentration
+  check is (`concentration_checks`, with Made it / Failed buttons), whose
+  Failed gives the record's `on_fail` and whose Made it ends the effect.
+  *Recommended:* leave it until a party member is a target: Sleep and
+  Tasha's are mostly the party's spells, cast on monsters.
 - **Q66. Two wielders' Vex on one creature** (R146). One badge per name
   keeps the last wielder's caster, so Edmund's Advantage goes when Thum
   vexes the same Ogre. *Suggestion:* leave it until it comes up at the

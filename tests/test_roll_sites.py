@@ -68,7 +68,7 @@ ROLL_SITES: dict[tuple[str, str, str], str] = {
         "the dialog's Hit Point maximum box (8.6)"
     ),
     # Turns
-    ("conditions_mixin.py", "_roll_repeat_save", "roll_repeat_save"): (
+    ("repeat_saves.py", "roll_repeat", "roll_repeat_save"): (
         "a player's is a reminder; a monster's with monsters_roll_turn_dice off"
     ),
     ("turn_panel_mixin.py", "_start_monster_turn", "_recharge_roll"): (

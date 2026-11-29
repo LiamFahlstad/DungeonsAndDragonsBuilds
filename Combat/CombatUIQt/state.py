@@ -344,7 +344,7 @@ class CombatWindowState:
     def _end_spell_effects(self, entry: dict):
         raise NotImplementedError("SpellsMixin._end_spell_effects")
 
-    def _end_of_turn_saves(self, char: dict):
+    def _end_of_turn_saves(self, char: dict, escalating: bool = False):
         raise NotImplementedError("ConditionsMixin._end_of_turn_saves")
 
     def _start_concentration(self, source: dict, name: str):

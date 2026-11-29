@@ -121,7 +121,7 @@ which Decision 9 allows.
 | 9.7 | Rows used again on later turns, and marks that move (**done** but for moving on the map, R178) | 7 | Field | Spiritual Weapon's later attack is a row of the running spell, with no slot spent; Hunter's Mark moves to a new target when its target drops to 0 |
 | 9.8 | Items in the picker (Decision 24; potions **done**, R179) | 7 | Field | A character with a Potion of Healing has a row that heals 2d4 + 2 and says it was drunk; a magic weapon's rider is a row after its weapon's, as Weapon Mastery's are |
 | 9.9 | Spell summons (`SPELL_SUMMONS`) | 6 | Field/content | Per the summon-framework plan's steps: Find Familiar, Summon Beast and Conjure Animals bring a combatant with its stat block |
-| 9.10 | Gates on saves and immunities, and saves at other times (**who saves done**, R183) | 6 | Field | **Done**: Hold Person does nothing to a non-Humanoid; Shatter's save has Disadvantage for a Construct; Grease's save is asked as a creature enters the area (R174); Enlarge/Reduce asks an unwilling target for its save. Left: Protection from Evil and Good's and Freedom of Movement's gated immunities, Sculpt Spells, Mantle of Majesty, Eldritch Strike, and the saves at other times |
+| 9.10 | Gates on saves and immunities, and saves at other times (**who saves done**, R183; **saves at other times done** but for the escape checks, R184) | 6 | Field | **Done**: Hold Person does nothing to a non-Humanoid; Shatter's save has Disadvantage for a Construct; Grease's save is asked as a creature enters the area (R174); Enlarge/Reduce asks an unwilling target for its save; Sleep's second save makes a failing target Unconscious; Tasha's target saves with Advantage as it takes damage. Left: Protection from Evil and Good's and Freedom of Movement's gated immunities, Sculpt Spells, Mantle of Majesty, Eldritch Strike, and the escape checks (Entangle, Ensnaring Strike) |
 | 9.11 | Hit and damage riders, and one casting with several targets | 6 | Field/Engine | Green-Flame Blade's and Booming Blade's attack takes the wielder's weapon row and its cantrip dice scale; Absorb Elements is asked before the damage it resists; Enlarge's +1d4 and Reduce's -1d4 count on weapon hits |
 | 9.12 | What the bearer adds or chooses later, badge endings and resources | 6 | Field | Bardic Inspiration is asked after its bearer fails a D20 Test the simulator rolls, then spent; Haste's lethargy is given as Haste ends; Spare the Dying makes its target Stable |
 | 9.13 | Monster abilities | 6 | Now (homebrew) / Engine (official) | The homebrew abilities in Appendix A.6 have effects or say why not (`monster-ability-converter`); DI-109, DI-110 fixed; the official ones are left to the runtime reading unless Q47 says otherwise |
@@ -345,15 +345,17 @@ target on its caster's side doesn't make). Ebon Blade's Paladin is Undead
 | 5 | Glamour: Mantle of Majesty (left `None`, subclass sweep) | Bonus Action: Command without a slot and a 1-minute Concentration mantle; Command again as a Bonus Action without a slot each turn; a creature Charmed by you automatically fails its save against those Commands; restored by a level 3+ slot. **Field**: `SaveGate(FAILS, conditions=(CHARMED,))` exists (R183), but not "from you" (a giver test on `conditions`), and the gate would go on Command's rows as cast by the mantle; also the later Commands held by the feature's own Concentration (9.7's `hold_with_spell` holds only a spell's later steps) and the slot restore (9.12) |
 | 5 | Eldritch Knight: Eldritch Strike (left `None`, subclass sweep) | A creature hit with a weapon attack has Disadvantage on the next saving throw it makes against a spell its owner casts before the end of the owner's next turn. **Field**: `D20Mode.once` is for attack rolls only, and `against_spells` has no "cast by the badge's giver" gate (`by_caster`, as `AttacksAgainst` has); the `HIT` row itself (`attacks=AttackKind.WEAPON`, `until=(TurnEdge.END, TurnOf.SOURCE)`) exists |
 
-**Saves at other times.** `repeat_save` covers only the repeat at the end
-of each turn. A **Field** for each pattern:
+**Saves at other times.** **Done** but for the escape checks (R184,
+2026-11-29): `repeat_save` takes a `RepeatSave` beside `True`, which the
+target's record keeps (`on_damage`, `on_fail`) and
+`Combat/Fight/repeat_saves.py` rolls (`tests/test_saves_at_other_times.py`):
 
 | Rank | Source | Left to the GM |
 |---|---|---|
 | - | ~~Grease, Moonbeam~~ | **Already done** on the map (R174: `AreaTiming` ENTERS, ENDS) |
-| 5 | Sleep | A second save at the end of its next turn that turns Incapacitated into Unconscious (an escalation) |
-| 5 | Tasha's Hideous Laughter | Repeats the save, with Advantage, each time it takes damage; can't end Prone on itself |
-| 5 | Entangle, Ensnaring Strike | An action to make a Strength (Athletics) check against your DC to end it |
+| - | ~~Sleep~~ | **Done** (R184): `RepeatSave(on_fail=(UNCONSCIOUS,))`; its second save is rolled as its next turn ends, before its Incapacitated runs out, and a failure gives Unconscious, which the Sleep badge stands for (waking on damage, or Concentration ending, takes it off). A player's is a reminder; the GM gives Unconscious by hand (Q72) |
+| - | ~~Tasha's Hideous Laughter~~ | **Done** (R184): `RepeatSave(on_damage=ADVANTAGE)`; a monster rolls the save with Advantage as it takes damage, a player's is a GM-only log line (Q72). "Can't end Prone on itself" stays a note |
+| 5 | Entangle, Ensnaring Strike | An action to make a Strength (Athletics) check against your DC to end it: **Field**, a row the bearer of a badge gets (its check against the giver's DC, ending the badge), which nothing gives yet |
 
 ### 9.11 Hit and damage riders, and one casting with several targets
 

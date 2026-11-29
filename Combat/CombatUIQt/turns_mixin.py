@@ -110,6 +110,9 @@ class TurnsMixin(CombatWindowState):
             if self._char_death_state(new_active) != "dead":
                 self._start_monster_turn(new_active)
             self._rebuild_card(new_active)
+        for char in ended:
+            # Sleep's second save, before its Incapacitated runs out.
+            self._end_of_turn_saves(char, escalating=True)
         self._tick_effect_durations(ended, self._current_turn_group(), new_round)
         self._tick_active_spells(self._current_turn_group(), new_round)
         for char in ended:

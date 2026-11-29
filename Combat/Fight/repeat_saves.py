@@ -1,0 +1,141 @@
+"""The saves a creature repeats to end a condition on itself, Qt-free
+(Notes/combat-effects-plan/, step 9.10, saves at other times): its record's
+repeat_save (Combat/Effects/active_effects.py), rolled at the end of each of
+its turns, and also as it takes damage when the record says "on_damage"
+(Tasha's Hideous Laughter, with Advantage then). A record with "on_fail" is
+saved against once, at the end of the target's next turn, and failing it
+gives those conditions (Sleep's Unconscious): the badge that stood for the
+effect's conditions stands for them then, so they end with it (waking as it
+takes damage, or the caster's Concentration ending).
+
+The window's ConditionsMixin rolls a monster's end-of-turn saves through
+roll_repeat, and DamageMixin the saves damage asks for; a player's are
+reminders, rolled at the table."""
+
+from Combat.Effects.active_effects import (
+    ActiveEffect,
+    drop_repeat_save,
+    find_effect,
+    link_badge,
+    note_origin,
+)
+
+from .cascade import add_condition, remove_condition
+from .monster_actions import legendary_resistances_left
+from .saves import ABILITIES, roll_repeat_save
+from .step import Step
+
+
+def ability_name(entry: dict) -> str:
+    """The full name of a repeat save record's ability ("Wisdom" for "WIS")."""
+    return next(full for full, short in ABILITIES if short == entry["ability"])
+
+
+def escalates(effect: ActiveEffect) -> bool:
+    """Whether failing effect's repeat save gives more (its "on_fail": Sleep):
+    a save made once, before what it gave runs out at that turn's end."""
+    return bool((effect["repeat_save"] or {}).get("on_fail"))
+
+
+def reminder(char: dict, effect: ActiveEffect, *, on_damage: bool = False) -> str:
+    """What the turn column (or, as it takes damage, the status line) says
+    of a save char makes at the table: "Thum: DC 13 Wisdom save to end
+    Incapacitated, or Unconscious"."""
+    entry = effect["repeat_save"]
+    assert entry is not None  # the caller checks
+    mode = f" with {entry['on_damage']}" if on_damage else ""
+    worse = entry.get("on_fail")
+    otherwise = f", or {' and '.join(worse)}" if worse else ""
+    return (
+        f"{char['name']}: DC {entry['dc']} {ability_name(entry)} save{mode} to end"
+        f" {effect['name']}{otherwise}"
+    )
+
+
+def roll_repeat(
+    step: Step,
+    char: dict,
+    effect: ActiveEffect,
+    typed: int | None = None,
+    *,
+    on_damage: bool = False,
+) -> tuple[str, int | None]:
+    """char's repeat save against `effect`'s record, rolled (`typed`: a
+    total kept from before, so an undone turn passed again rolls the same),
+    and what comes of it, logged: on a success, the effect's conditions end;
+    on a failure, a record with "on_fail" gives those instead, and is done.
+    `on_damage`: the save it repeats as it takes damage, with the record's
+    mode for that. Returns the line for the turn column and the total
+    rolled (None: none was, an automatic result)."""
+    condition = effect["name"]
+    entry = effect["repeat_save"]
+    assert entry is not None  # the caller checks
+    ability = ability_name(entry)
+    with_auras = step.fight.with_auras(char)  # Aura of Protection
+    result = roll_repeat_save(with_auras, effect, typed, on_damage=on_damage)
+    rolled = "" if result.total is None else f" (rolled {result.total})"
+    note = f" ({result.note})" if result.note else ""
+    why = " as it takes damage" if on_damage else ""
+    saved = result.success
+    if not saved and entry["use_legendary_resistance"]:
+        if legendary_resistances_left(char) > 0:
+            spend_legendary_resistance(step, char)
+            saved = True
+    name = char["name"]
+    save = f"a DC {entry['dc']} {ability} save{why}"
+    if saved:
+        ended = [condition, *entry.get("also", ())]
+        step.log(
+            f"{name} ends {' and '.join(ended)} with {save}{rolled}{note}",
+            character=name,
+        )
+        for each in ended:
+            if each in char["conditions"]:
+                remove_condition(step, char, each)
+        return f"{name} saved{rolled}: {' and '.join(ended)} ends", result.total
+    worse = entry.get("on_fail")
+    if worse:
+        step.log(
+            f"{name} fails {save}{rolled}{note}: {' and '.join(worse)}",
+            character=name,
+        )
+        escalate(step, char, effect)
+        return f"{name} failed{rolled}: {' and '.join(worse)}", result.total
+    step.log(f"{name} fails {save} and keeps {condition}{rolled}{note}", character=name)
+    return f"{name} failed{rolled}: still {condition}", result.total
+
+
+def escalate(step: Step, char: dict, effect: ActiveEffect):
+    """char failed `effect`'s one save: it gets the record's "on_fail"
+    conditions from the effect's caster, the badges that stood for the
+    effect's conditions (Sleep's, for Incapacitated) stand for them too, so
+    they end with it, and the save isn't made again."""
+    entry = effect["repeat_save"]
+    assert entry is not None  # the caller checks
+    caster_name = effect.get("caster")
+    caster = next((c for c in step.fight.characters if c["name"] == caster_name), None)
+    badges = [
+        badge
+        for badge in (effect["name"], *entry.get("also", ()))
+        if (find_effect(char, badge) or {}).get("linked")
+    ]
+    worse = list(entry.get("on_fail") or ())
+    drop_repeat_save(char, effect["name"])
+    for condition in worse:
+        add_condition(step, char, condition, caster)
+        note_origin(char, condition, source=effect.get("source"), caster=caster_name)
+    for badge in badges:
+        if badge in char["conditions"]:
+            link_badge(char, badge, [c for c in worse if c in char["conditions"]])
+
+
+def spend_legendary_resistance(step: Step, char: dict):
+    """char uses one of its Legendary Resistances to succeed instead."""
+    left = max(legendary_resistances_left(char) - 1, 0)
+    char["legendary_resistances_left"] = left
+    step.log(
+        f"{char['name']} uses Legendary Resistance ({left} left)",
+        character=char["name"],
+    )
+    step.result.change(char)
+    step.result.views = True

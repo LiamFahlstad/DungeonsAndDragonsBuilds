@@ -1737,7 +1737,7 @@ class UseCastDialog:
         if option.bonus is not None:
             self.bonus_input.setValue(option.bonus)
         self.half_box.setChecked(option.half_on_save)
-        self.repeat_box.setChecked(option.repeat_save)
+        self.repeat_box.setChecked(bool(option.repeat_save))
         # What the source doesn't have (no slot left, no source) is "No ...".
         # findData never finds a PactSlot, and == alone can't tell one
         # from a spell slot of its level.

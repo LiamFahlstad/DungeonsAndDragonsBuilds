@@ -59,6 +59,7 @@ from Model.Content.CombatModifiers import (
     AttackKind,
     HasConditions,
     Modifier,
+    RollMode,
     modifier_from_dict,
     modifier_to_dict,
 )
@@ -343,6 +344,53 @@ class CombatPush:
 
 
 @dataclass(frozen=True)
+class RepeatSave:
+    """How a target repeats the save, beyond the plain `repeat_save=True`'s
+    at the end of each of its turns (plan step 9.10, saves at other times).
+
+    `on_damage`: it also repeats the save each time it takes damage, with
+    this mode (Tasha's Hideous Laughter: "each time it takes damage ... The
+    target has Advantage on the save if the save is triggered by damage").
+    `on_fail`: the save is made once, at the end of its next turn, and
+    failing it gives these conditions instead of keeping the effect's (Sleep:
+    "it must repeat the save. If the target fails the second save, the
+    target has the Unconscious condition for the duration"); the badge that
+    stood for the effect's conditions stands for them then, so they end with
+    it. On a success the effect's conditions end, as a repeat save's do."""
+
+    on_damage: RollMode | None = None
+    on_fail: tuple[str, ...] = ()
+
+    def __post_init__(self):
+        if self.on_damage is not None:
+            if self.on_damage not in set(RollMode):
+                raise ValueError(
+                    f"on_damage {self.on_damage!r} is one of {list(RollMode)} or None"
+                )
+            object.__setattr__(self, "on_damage", RollMode(self.on_damage))
+        # A rules condition can be given as itself (Condition.UNCONSCIOUS).
+        object.__setattr__(
+            self,
+            "on_fail",
+            tuple(c.value if isinstance(c, Condition) else c for c in self.on_fail),
+        )
+        if any(not isinstance(c, str) or not c.strip() for c in self.on_fail):
+            raise ValueError(f"on_fail are condition names, not {self.on_fail!r}")
+        if self.on_damage is None and not self.on_fail:
+            raise ValueError(
+                "A RepeatSave says on_damage or on_fail; else repeat_save=True"
+            )
+
+    def to_dict(self) -> dict:
+        data: dict = {}
+        if self.on_damage is not None:
+            data["on_damage"] = self.on_damage.value
+        if self.on_fail:
+            data["on_fail"] = list(self.on_fail)
+        return data
+
+
+@dataclass(frozen=True)
 class CombatTargets:
     """How many creatures one use may target: Bless's three, one more per
     slot level above 1 (`upcast`). The dialog shows it beside the slot box
@@ -378,8 +426,9 @@ class CombatEffect:
     dc: int | None = None  # None: the source's (a feature's calculate_dc())
     half_on_success: bool = False
     # A target repeats the save at the end of each of its turns, ending the
-    # condition on itself.
-    repeat_save: bool = False
+    # condition on itself. A RepeatSave says more: also as it takes damage
+    # (Tasha's Hideous Laughter), or once, failing it giving more (Sleep).
+    repeat_save: bool | RepeatSave = False
     attack_bonus: int | None = None  # None: the user's spell attack bonus
     damage: tuple[CombatDamage, ...] = ()
     # Hit Points each target regains, or Temporary Hit Points it gains. Every
@@ -711,7 +760,7 @@ def _compact(value: Any) -> Any:
         return value.value
     if isinstance(value, MODIFIER_CLASSES):
         return modifier_to_dict(value)
-    if isinstance(value, (CombatTrigger, CombatArea, CombatGates)):
+    if isinstance(value, (CombatTrigger, CombatArea, CombatGates, RepeatSave)):
         return value.to_dict()
     if isinstance(
         value,
@@ -1024,9 +1073,7 @@ class _Reader:
             half_on_success=self.kind(
                 data.get("half_on_success"), "half_on_success", (bool,), False
             ),
-            repeat_save=self.kind(
-                data.get("repeat_save"), "repeat_save", (bool,), False
-            ),
+            repeat_save=self.repeat_save(data.get("repeat_save")),
             attack_bonus=self.kind(data.get("attack_bonus"), "attack_bonus", (int,)),
             damage=tuple(
                 self.damage(part, f"damage[{index}]")
@@ -1070,6 +1117,20 @@ class _Reader:
             range_ft=self.kind(data.get("range_ft"), "range_ft", (int,)),
             long_range_ft=self.kind(data.get("long_range_ft"), "long_range_ft", (int,)),
             gates=self.gates(data.get("gates")),
+        )
+
+    def repeat_save(self, value: Any) -> bool | RepeatSave:
+        """True, False, or a RepeatSave's dict (to_dict, or asdict's)."""
+        if value is None or isinstance(value, bool):
+            return bool(value)
+        data = self.mapping(value, "repeat_save", ("on_damage", "on_fail"))
+        return self.build(
+            "repeat_save",
+            RepeatSave,
+            on_damage=self.enum(
+                data.get("on_damage"), "repeat_save.on_damage", RollMode
+            ),
+            on_fail=self.strings(data.get("on_fail"), "repeat_save.on_fail"),
         )
 
     def gates(self, value: Any) -> CombatGates | None:

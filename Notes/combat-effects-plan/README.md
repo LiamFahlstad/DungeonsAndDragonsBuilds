@@ -11,7 +11,7 @@ change:
 - tick the step in [Status](status.md), and in the phase file's own steps
   table;
 - when the code shows a better way than the plan, do the better thing and
-  write down what changed and why in [Revisions](revisions-r125-on.md) (new
+  write down what changed and why in [Revisions](revisions-r184-on.md) (new
   ones go at the end of the newest revisions file);
 - add new questions to [Open questions](open-questions.md) (with a
   suggestion), and move them to [Decisions](decisions.md) once answered;
@@ -80,7 +80,8 @@ change and move on; the full suite can run later.
 |---|---|
 | [revisions-r001-r065.md](revisions-r001-r065.md) | R1-R65: phases 1-5 and spells as classes |
 | [revisions-r066-r124.md](revisions-r066-r124.md) | R66-R124: phases 6-8 |
-| [revisions-r125-on.md](revisions-r125-on.md) | R125 onwards: phases 6-10; **new revisions go here** (start a new file once it passes about 800 lines) |
+| [revisions-r125-r183.md](revisions-r125-r183.md) | R125-R183: phases 6-10 |
+| [revisions-r184-on.md](revisions-r184-on.md) | R184 onwards: phases 9-10; **new revisions go here** (start a new file once it passes about 800 lines) |
 
 ## Related plans
 

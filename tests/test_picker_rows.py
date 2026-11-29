@@ -93,6 +93,8 @@ CASTER = {
 def _row(option) -> dict:
     row = {field: getattr(option, field) for field in _FIELDS}
     row["slot_level"] = repr(option.slot_level)  # a PactSlot isn't a plain level
+    if not isinstance(option.repeat_save, bool):  # a RepeatSave (Sleep's)
+        row["repeat_save"] = option.repeat_save.to_dict()
     # Only the rows whose badges give modifiers (Bless, Shield of Faith) say
     # so, so the rows of all the others read as they did.
     if option.badge_modifiers:

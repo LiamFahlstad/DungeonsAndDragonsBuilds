@@ -39,6 +39,7 @@ from Combat.Effects.modifiers import (
     hit_point_maximum_notes,
     rolled_modifiers,
 )
+from Model.Content.CombatEffect import RepeatSave
 from Model.Content.CombatModifiers import HitPointMaximum, Modifier
 from Model.Content.StandardActions import HIDDEN
 
@@ -291,6 +292,10 @@ def track_repeat_save(target: dict, effect: CustomEffect):
     if not given or effect.ability is None:
         return
     first, *also = given
+    # A described row's RepeatSave says more (plan step 9.10): Tasha's
+    # Hideous Laughter's save as it takes damage, Sleep's one save.
+    how = effect.pick.repeat_save if effect.pick is not None else None
+    how = how if isinstance(how, RepeatSave) else None
     set_repeat_save(
         target,
         first,
@@ -299,6 +304,8 @@ def track_repeat_save(target: dict, effect: CustomEffect):
         effect.mode,
         effect.use_legendary_resistance,
         also,
+        on_damage=how.on_damage.value if how and how.on_damage else None,
+        on_fail=how.on_fail if how else (),
     )
     note_origin(target, first, source=effect.name)
 

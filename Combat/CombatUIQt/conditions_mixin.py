@@ -17,7 +17,6 @@ from Combat.Definitions import (
     Phase,
 )
 from Combat.Effects.active_effects import (
-    ActiveEffect,
     active_effects,
     drop_repeat_save,
     repeat_saves,
@@ -64,7 +63,6 @@ from Combat.Fight.saves import (
     evades,
     roll_effect_save,
     roll_planned_attack,
-    roll_repeat_save,
 )
 from Combat.Fight.cascade import (
     add_condition,
@@ -72,6 +70,8 @@ from Combat.Fight.cascade import (
     remove_condition,
     spend_action,
 )
+from Combat.Fight.repeat_saves import escalates, reminder, roll_repeat
+
 from .state import CombatWindowState
 from .steps import run_step
 from .tree_filter import filter_category_tree
@@ -760,11 +760,14 @@ class ConditionsMixin(CombatWindowState):
         self._show_status("; ".join(part for part in (status, *notes) if part))
         return success
 
-    def _end_of_turn_saves(self, char: dict):
-        """As char's turn ends, the saves that could end a condition on it. A
-        monster rolls, keeping the roll if the turn is undone and passed again;
-        a player rolls at the table, so they get a reminder, as a monster does
-        with the setting monsters_roll_turn_dice off."""
+    def _end_of_turn_saves(self, char: dict, escalating: bool = False):
+        """As char's turn ends, the saves that could end a condition on it
+        (Combat/Fight/repeat_saves.py). A monster rolls, keeping the roll if
+        the turn is undone and passed again; a player rolls at the table, so
+        they get a reminder, as a monster does with the setting
+        monsters_roll_turn_dice off. `escalating`: only the saves whose
+        failure gives more (Sleep's), made before what they're against runs
+        out at this turn's end; otherwise only the others."""
         if self._char_death_state(char) == "dead":
             return
         for effect in list(repeat_saves(char)):
@@ -773,55 +776,20 @@ class ConditionsMixin(CombatWindowState):
                 drop_repeat_save(char, condition)
                 continue
             entry = effect["repeat_save"]
-            if entry is None:
-                continue  # dropped by an earlier save this turn
-            ability = next(f for f, short in ABILITIES if short == entry["ability"])
+            if entry is None or escalates(effect) != escalating:
+                continue  # dropped by an earlier save this turn, or not now
             if char.get("_is_player") or not self.settings.monsters_roll_turn_dice:
-                self._turn_start_notes.append(
-                    f"{char['name']}: DC {entry['dc']} {ability} save to end {condition}"
-                )
+                self._turn_start_notes.append(reminder(char, effect))
                 continue
-            self._roll_repeat_save(char, effect, ability)
-
-    def _roll_repeat_save(self, char: dict, effect: ActiveEffect, ability: str):
-        """A monster's save to end a condition (effect's repeat save), and
-        what comes of it."""
-        condition = effect["name"]
-        entry = effect["repeat_save"]
-        assert entry is not None  # the caller checks
-        rolls = char.setdefault("_repeat_rolls", {})
-        turn = (self.round_number, self.current_turn_idx, condition, entry["ability"])
-        # With what its allies' auras give it (Aura of Protection).
-        result = roll_repeat_save(self.fight.with_auras(char), effect, rolls.get(turn))
-        rolls[turn] = result.total
-        rolled = "" if result.total is None else f" (rolled {result.total})"
-        note = f" ({result.note})" if result.note else ""
-        saved = result.success
-        if not saved and entry["use_legendary_resistance"]:
-            if legendary_resistances_left(char) > 0:
-                self._use_legendary_resistance(char)
-                saved = True
-        name = char["name"]
-        if saved:
-            ended = [condition, *entry.get("also", ())]
-            self._log_event(
-                f"{name} ends {' and '.join(ended)} with a DC {entry['dc']}"
-                f" {ability} save{rolled}{note}",
-                character=name,
+            rolls = char.setdefault("_repeat_rolls", {})
+            key = (
+                self.round_number,
+                self.current_turn_idx,
+                condition,
+                entry["ability"],
             )
-            for each in ended:
-                if each in char["conditions"]:
-                    self._remove_condition_from(char, each)
-            self._turn_start_notes.append(
-                f"{name} saved{rolled}: {' and '.join(ended)} ends"
-            )
-        else:
-            self._log_event(
-                f"{name} fails a DC {entry['dc']} {ability} save and keeps"
-                f" {condition}{rolled}{note}",
-                character=name,
-            )
-            self._turn_start_notes.append(f"{name} failed{rolled}: still {condition}")
+            line, rolls[key] = run_step(self, roll_repeat, char, effect, rolls.get(key))
+            self._turn_start_notes.append(line)
 
     def _show_effect_summary(self, effect: CustomEffect, results: list[bool]):
         """Say how it went in the turn column; the log has each target's roll."""

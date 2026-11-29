@@ -23,6 +23,8 @@ from Builds.Characters.Y2024_Cleric_Light_GabrielGreybeard import (
 from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
+from Combat.CombatUIQt.steps import run_step
+from Combat.Fight.repeat_saves import roll_repeat
 from Combat.Combatants import Tiger
 from Combat.Fight.saves import CustomEffect
 from Combat.Effects.active_effects import repeat_saves
@@ -125,7 +127,7 @@ def test_one_repeat_save_ends_every_condition_the_effect_gave(edmund, monkeypatc
     assert (entry["name"], save["also"]) == ("Incapacitated", ["Prone"])
     _rolls(monkeypatch, 20)
     save["dc"] = 5
-    ui._roll_repeat_save(tiger, entry, "Wisdom")
+    run_step(ui, roll_repeat, tiger, entry)
     assert not {"Incapacitated", "Prone"} & set(tiger["conditions"])
     assert any("ends Incapacitated and Prone" in text for text in _log(ui))
 

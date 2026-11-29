@@ -24,7 +24,11 @@ ends and what its badge shows when hovered:
 "ticks_on": whose turn a round passes on}, or a turn edge, {"until": "start" |
 "end", "of": whose turn, "turns_left": n, "text": what the card says}.
 `repeat_save` is {"ability": "Wis", "dc": 13, "mode": "Normal",
-"use_legendary_resistance": False, "also": [the other conditions it ends]}.
+"use_legendary_resistance": False, "also": [the other conditions it ends]},
+and, from a described row's RepeatSave (plan step 9.10), "on_damage": the
+mode of the save it also repeats as it takes damage ("Advantage": Tasha's
+Hideous Laughter), or "on_fail": what failing its one save gives instead
+(["Unconscious"]: Sleep); a record without them has neither.
 `modifiers` are the badge's, as its CombatCondition says them (Bless's
 D20Bonus), each as Model/Content/CombatModifiers.modifier_to_dict writes it;
 Combat/Effects/modifiers.py counts them while the badge is on.
@@ -368,16 +372,26 @@ def set_repeat_save(
     mode: str,
     use_legendary_resistance: bool,
     also: list[str],
+    *,
+    on_damage: str | None = None,
+    on_fail: Iterable[str] = (),
 ):
     """char repeats an `ability` save against `dc` at the end of each of its
-    turns, ending `name` and the conditions `also` on a success."""
-    effect_for(char, name)["repeat_save"] = {
+    turns, ending `name` and the conditions `also` on a success; also as it
+    takes damage, with the mode `on_damage`, if given; and only once, a
+    failure giving the conditions `on_fail`, if any are given."""
+    entry = {
         "ability": ability,
         "dc": dc,
         "mode": mode,
         "use_legendary_resistance": use_legendary_resistance,
         "also": list(also),
     }
+    if on_damage:
+        entry["on_damage"] = on_damage
+    if on_fail:
+        entry["on_fail"] = list(on_fail)
+    effect_for(char, name)["repeat_save"] = entry
 
 
 def drop_repeat_save(char: dict, name: str):
@@ -391,6 +405,18 @@ def drop_repeat_save(char: dict, name: str):
 def repeat_saves(char: dict) -> list[ActiveEffect]:
     """char's effects that a save at the end of its turn can end."""
     return [e for e in active_effects(char) if e["repeat_save"] is not None]
+
+
+def damage_saves(char: dict) -> list[ActiveEffect]:
+    """char's effects whose save it also repeats as it takes damage (their
+    record's "on_damage": Tasha's Hideous Laughter), while it has their
+    condition."""
+    held = char.get("conditions") or []
+    return [
+        e
+        for e in repeat_saves(char)
+        if (e["repeat_save"] or {}).get("on_damage") and e["name"] in held
+    ]
 
 
 def ending_conditions(char: dict) -> set[str]:

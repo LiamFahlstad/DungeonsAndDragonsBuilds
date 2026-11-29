@@ -20,7 +20,7 @@ from Combat.Effects.roll_plans import save_plan
 from Combat.Effects.triggers import on_party_side
 from Core.Rules import SPELL_SAVE_DC_BASE, ability_modifier
 from Model.Content.CombatArea import CombatArea
-from Model.Content.CombatEffect import CombatPush, CombatRegain
+from Model.Content.CombatEffect import CombatPush, CombatRegain, RepeatSave
 from Model.Content.CombatGates import CombatGates
 from Model.Content.CombatModifiers import Evasion, Modifier
 from Model.Content.CombatTriggers import CombatTrigger
@@ -187,7 +187,9 @@ class EffectOption:
     dc: int | None = None
     bonus: int | None = None
     half_on_save: bool = False
-    repeat_save: bool = False
+    # True, or a described row's RepeatSave (as it takes damage, Sleep's
+    # second save), which the target's repeat save record keeps.
+    repeat_save: bool | RepeatSave = False
     rolls: tuple[DamageRoll, ...] = ()
     # The types a roll whose type is left to choose (None) can take, if its
     # effect says them (Divine Fury: Necrotic, Radiant). Empty: any.
@@ -533,11 +535,17 @@ def is_spell_name(name: str) -> bool:
 
 
 def roll_repeat_save(
-    char: dict, effect: ActiveEffect, typed: int | None = None
+    char: dict,
+    effect: ActiveEffect,
+    typed: int | None = None,
+    *,
+    on_damage: bool = False,
 ) -> SaveResult:
     """Char's save to end the condition of `effect` (a lasting effect with a
     repeat_save): against what gave it, a spell if its source is one's
-    name, and to end that condition and those it gave beside it."""
+    name, and to end that condition and those it gave beside it. `on_damage`:
+    the save it repeats as it takes damage, with the record's on_damage mode
+    beside its own (Tasha's Hideous Laughter's Advantage)."""
     entry = effect["repeat_save"]
     assert entry is not None  # the caller checks
     source = effect.get("source")
@@ -545,9 +553,18 @@ def roll_repeat_save(
         is_spell_name(source) if source else None,
         (effect["name"], *entry.get("also", ())),
     )
-    return roll_save(
-        char, entry["ability"], entry["dc"], entry["mode"], typed, against=against
-    )
+    mode = entry["mode"]
+    if on_damage:
+        mode = combined_mode(mode, entry.get("on_damage") or "Neutral")
+    return roll_save(char, entry["ability"], entry["dc"], mode, typed, against=against)
+
+
+def combined_mode(first: str, second: str) -> str:
+    """Two roll modes together: Advantage and Disadvantage cancel out, as
+    the rules have it, and Neutral ("Normal" in older records) adds
+    nothing."""
+    modes = {first, second} - {"Neutral", "Normal", None}
+    return modes.pop() if len(modes) == 1 else "Neutral"
 
 
 def roll_planned_attack(

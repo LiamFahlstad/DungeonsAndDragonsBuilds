@@ -9,6 +9,7 @@ from Combat.Arena.ranges import (
     RangeCheck,
 )
 from Combat.Definitions import Action
+from Combat.Effects.active_effects import find_effect
 from Combat.Effects.always_on import KEEPS_CONCENTRATION
 from Combat.Effects.modifiers import (
     extra_text,
@@ -50,6 +51,7 @@ from Combat.Fight.attack_rolls import (
 )
 from Combat.Fight.saves import CustomEffect, roll_save, save_modifier
 from Combat.Fight.cascade import apply_bloodied, heal_target, note_health_change
+from Combat.Fight.repeat_saves import reminder, roll_repeat
 from Combat.Fight.step import Step
 from .state import CombatWindowState
 from .steps import run_step, show_step
@@ -466,6 +468,7 @@ class DamageMixin(CombatWindowState):
         show_step(self, step.result)
         if dealt.concentration_save:
             self._ask_concentration_save(target, dealt.taken)
+        self._damage_saves(target, dealt.damage_saves)
         for outcome in (*dealt.outcomes, *bloodied_outcomes(dealt, target, source)):
             self._after_attack(outcome)
         if notes:
@@ -473,6 +476,32 @@ class DamageMixin(CombatWindowState):
             status = self._status_label.text()
             self._show_status("; ".join(part for part in (status, *notes) if part))
         return dealt.taken
+
+    def _damage_saves(self, target: dict, badges: list[str]):
+        """The saves target repeats as it took damage (Tasha's Hideous
+        Laughter's, with Advantage: Combat/Fight/repeat_saves.py): a
+        monster rolls, and the status line says how it went; a player's (or
+        any, with monsters_roll_turn_dice off) is a GM-only log line, to roll
+        at the table, as the hit's own status comes after it."""
+        notes = []
+        for badge in badges:
+            effect = find_effect(target, badge)
+            if effect is None or effect["repeat_save"] is None:
+                continue  # ended with one before it
+            if badge not in target["conditions"]:
+                continue
+            at_table = target.get("_is_player") or not (
+                self.settings.monsters_roll_turn_dice
+            )
+            if at_table:
+                text = f"{reminder(target, effect, on_damage=True)} (at the table)"
+                self._log_event(text, character=target["name"], public=False)
+            else:
+                line, _ = run_step(self, roll_repeat, target, effect, on_damage=True)
+                notes.append(line)
+        if notes:
+            status = self._status_label.text()
+            self._show_status("; ".join(part for part in (status, *notes) if part))
 
     def _drops_to_instead(
         self,

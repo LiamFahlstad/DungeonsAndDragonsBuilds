@@ -351,9 +351,14 @@ Names are the Python ones; `Ability`, `Condition` and `DamageType` come from
 - **`save_ability`** (with a save): `Ability.DEXTERITY`. **`half_on_success`**
   only when the text says half as much damage on a success. **`repeat_save`**
   only for "at the end of each of its turns, the target repeats the save,
-  ending the effect on a success" (Hold Person, Tasha's). Other later saves,
-  such as Sleep's second save, an Athletics check to escape, or a save when
-  it enters the area, go in `notes`.
+  ending the effect on a success" (Hold Person). A `RepeatSave` in its place
+  says more: `on_damage=RollMode.ADVANTAGE` when it also repeats the save as
+  it takes damage (Tasha's Hideous Laughter), `on_fail=(Condition.UNCONSCIOUS,)`
+  when the save is made once at the end of its next turn and failing it
+  gives those conditions (Sleep: give the badge that should stand for them
+  no `until`, so it outlasts the first condition). An Athletics check to
+  escape goes in `notes`; a save as it enters the area is the area's
+  (`AreaTiming`).
 - **`damage`.** A tuple of `CombatDamage(dice, damage_type)`, only the damage
   the hit or failed save deals *now*. Damage on later turns, on moving
   through an area, or on a later hit goes in `notes` (Witch Bolt's 1d12,

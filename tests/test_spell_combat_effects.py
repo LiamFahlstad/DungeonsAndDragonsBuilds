@@ -27,6 +27,7 @@ from Model.Content.CombatEffect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
+    RepeatSave,
     CombatHitPoints,
     CombatInstances,
     EffectRoll,
@@ -318,8 +319,9 @@ def test_sleep_incapacitates_until_the_end_of_the_targets_next_turn():
     # Its own badge comes too: it wakes the target as it takes damage (9.6).
     assert sleep.condition == "Incapacitated + Sleep"
     assert sleep.until == ("end", "target")
-    assert not sleep.repeat_save  # its second save is a different one
-    assert "Unconscious" in sleep.note
+    # Its second save, once, a failure Unconscious (9.10's RepeatSave).
+    assert sleep.repeat_save == RepeatSave(on_fail=("Unconscious",))
+    assert "Sleep badge off" in sleep.note
 
 
 def test_only_the_part_that_grows_is_upcast():

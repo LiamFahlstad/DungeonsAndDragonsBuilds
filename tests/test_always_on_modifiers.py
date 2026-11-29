@@ -39,6 +39,8 @@ from CharacterContent.Features.SpeciesFeatures.DwarfFeatures import (
 from CharacterContent.Features.SpeciesFeatures.GnomeFeatures import GnomishCunning
 from CharacterContent.Features.SpeciesFeatures.HalflingFeatures import Brave
 from CharacterContent.Features.SpeciesFeatures.KalashtarFeatures import DualMind
+from Combat.CombatUIQt.steps import run_step
+from Combat.Fight.repeat_saves import roll_repeat
 from Combat.Combatants import Pirate, Tiger
 from Combat.Effects.active_effects import repeat_saves
 from Combat.Effects.always_on import (
@@ -371,7 +373,7 @@ def test_a_repeat_save_to_end_a_spells_condition_counts_it(fight, monkeypatch):
     assert "Paralyzed" in tiger["conditions"]
     (entry,) = repeat_saves(tiger)
     _d20s(monkeypatch, 3, 15)
-    ui._roll_repeat_save(tiger, entry, "Wisdom")
+    run_step(ui, roll_repeat, tiger, entry)
     assert "Paralyzed" not in tiger["conditions"]
     assert "Magic Resistance: Advantage" in str(ui._read_log())
 

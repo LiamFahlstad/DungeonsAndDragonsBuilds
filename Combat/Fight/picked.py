@@ -117,7 +117,7 @@ def picked_effect(
         ability=None if is_attack else option.ability,
         dc=dc if dc is not None else DEFAULT_SAVE_DC,
         half_on_save=option.half_on_save,
-        repeat_save=option.repeat_save,
+        repeat_save=bool(option.repeat_save),
         pick=option,
         weapon_attack=option.weapon_attack,
         push=option.push,
