@@ -17,13 +17,14 @@ from pathlib import Path
 import pytest
 
 from CharacterContent.Spells import SpellClassConverter as converter
-from CharacterContent.Spells.SpellClasses import MODULES, SPELL_CLASSES
+from CharacterContent.Spells.SpellClasses import MODULES, Fireball
 from CharacterContent.Spells.SpellFactory import (
     ClassSpell,
     DataSpell,
     RecordStamp,
     SpellFactory,
     SpellRules,
+    UnknownSpell,
 )
 from CharacterContent.Spells.SpellFactory.Enums import (
     CastingTimeType,
@@ -51,7 +52,7 @@ from Model.Content.CombatEffect import (
 from Model.Content.Feature import FeatureTarget
 from Model.Content.FeatureText import Facts, Option, Paragraph, Table
 
-CLASS_NAMES = sorted(SPELL_CLASSES)
+CLASS_NAMES = sorted(spell.rules.name for spell in ClassSpell.all_classes())
 
 
 def _json(path: str) -> dict:
@@ -67,13 +68,21 @@ def _json(path: str) -> dict:
 
 
 def test_there_are_spell_classes():
-    assert "Fireball" in SPELL_CLASSES
+    assert ClassSpell.named("Fireball") is Fireball
+    assert ClassSpell.find("Fireball") is Fireball
+    assert Fireball in ClassSpell.all_classes()
+
+
+def test_an_unknown_name_says_which_spells_are_close():
+    assert ClassSpell.find("Firebal") is None
+    with pytest.raises(UnknownSpell, match="Did you mean: Fireball"):
+        ClassSpell.named("Firebal")
 
 
 @pytest.mark.parametrize("name", CLASS_NAMES)
 def test_the_factory_makes_its_class(name):
     spell = SpellFactory.create(name, Ability.WISDOM, "A ruling", "Chosen spell")
-    assert type(spell) is SPELL_CLASSES[name]
+    assert type(spell) is ClassSpell.named(name)
     assert isinstance(spell, ClassSpell)
     assert spell.name == name
     # What the grant says rides on the spell as on a JSON one.
@@ -87,8 +96,12 @@ def test_the_factory_makes_its_class(name):
 def test_a_spell_without_a_class_comes_from_its_record(monkeypatch):
     """Every spell is a class now, so Fireball's is hidden: a spell scraped
     and not converted yet is its record."""
-    others = {n: c for n, c in SPELL_CLASSES.items() if n != "Fireball"}
-    monkeypatch.setattr(SpellFactory, "_spell_classes", staticmethod(lambda: others))
+    find = ClassSpell.find
+    monkeypatch.setattr(
+        ClassSpell,
+        "find",
+        staticmethod(lambda name: None if name == "Fireball" else find(name)),
+    )
     assert type(SpellFactory.create("Fireball")) is DataSpell
 
 
@@ -97,7 +110,7 @@ def test_every_spell_is_listed_once():
     assert len(names) == len(set(names))
     assert set(CLASS_NAMES) <= set(names)
     spells = {spell.name: spell for spell in SpellFactory.all_spells()}
-    assert all(type(spells[name]) is SPELL_CLASSES[name] for name in CLASS_NAMES)
+    assert all(type(spells[name]) is ClassSpell.named(name) for name in CLASS_NAMES)
 
 
 def test_every_spell_the_sources_have_is_a_class():
@@ -105,7 +118,7 @@ def test_every_spell_the_sources_have_is_a_class():
     since, to convert (SpellClassConverter --name) before giving it tags,
     an improved description or combat effects."""
     assert [
-        name for name in SpellFactory._load_json() if name not in SPELL_CLASSES
+        name for name in SpellFactory._load_json() if ClassSpell.find(name) is None
     ] == []
 
 
@@ -124,7 +137,7 @@ def test_no_companion_file_is_left():
 
 @pytest.mark.parametrize("name", CLASS_NAMES)
 def test_a_class_is_in_the_module_of_its_level(name):
-    spell_class = SPELL_CLASSES[name]
+    spell_class = ClassSpell.named(name)
     module = spell_class.__module__.rsplit(".", 1)[-1]
     assert module == converter.module_name(spell_class.rules.level)
     assert spell_class.__name__ == converter.class_name(name)
@@ -141,6 +154,23 @@ def test_every_module_lists_its_classes():
             and value.__module__ == module.__name__
         }
         assert defined == set(module.SPELLS), module.__name__
+
+
+def test_the_package_init_is_current():
+    """SpellClasses/__init__.py imports every listed class by its name (so
+    `from CharacterContent.Spells.SpellClasses import Fireball` works). A
+    class added to a module's SPELLS list by hand needs it written again:
+    python -c "from CharacterContent.Spells import SpellClassConverter as c;
+    open(c.CLASSES_DIR / '__init__.py', 'w', encoding='utf-8',
+    newline='\\n').write(c.package_init())", then Black."""
+    import black
+
+    from CharacterContent.Spells import SpellClasses
+
+    written = (converter.CLASSES_DIR / "__init__.py").read_text(encoding="utf-8")
+    assert written == black.format_str(converter.package_init(), mode=black.Mode())
+    for spell_class in ClassSpell.all_classes():
+        assert getattr(SpellClasses, spell_class.__name__) is spell_class
 
 
 def test_rules_need_a_name_and_a_level():
@@ -374,7 +404,7 @@ def test_a_school_or_class_note_is_the_school_note(changes, school, note, card):
 
 
 def test_a_school_note_is_the_text_inside_the_brackets():
-    rules = SPELL_CLASSES["Fireball"].rules
+    rules = Fireball.rules
     with pytest.raises(ValueError, match="school_note"):
         dataclasses.replace(rules, school_note="(Dunamancy)")
 
@@ -436,7 +466,7 @@ def test_class_names(spell, name):
 )
 def test_differences_compare_what_the_card_lines_mean(range_text, differs):
     """Another wording of the same range is no difference; another range is."""
-    made = SPELL_CLASSES["Fireball"]()
+    made = Fireball()
     record = dict(SpellFactory._load_json()["Fireball"], range=range_text)
     found = converter.differences(DataSpell(record), made)
     assert any(d.startswith("range_spec") for d in found) is differs
@@ -447,7 +477,7 @@ def test_a_converted_class_gives_what_its_json_gave():
     check, run on a real spell. The record has only the rules, so the class
     differs from it only in what was written in the class since."""
     record = DataSpell(SpellFactory._load_json()["Fireball"])
-    made = SPELL_CLASSES["Fireball"]()
+    made = Fireball()
     found = converter.differences(record, made, made.combat_effects())
     assert [d for d in found if not d.startswith(converter._NOT_RULES)] == []
     assert {d.split(":")[0] for d in found} == {
@@ -577,7 +607,7 @@ def classes_package(tmp_path, monkeypatch):
     package.mkdir()
     # Like the real one, it imports its modules.
     (package / "__init__.py").write_text(
-        "from . import Level1\n\nSPELL_CLASSES = {}\n", encoding="utf-8"
+        "from . import Level1\n\n_BY_NAME = {}\n", encoding="utf-8"
     )
     (package / "Level1.py").write_text("X = 1\n", encoding="utf-8")
     monkeypatch.syspath_prepend(str(tmp_path))

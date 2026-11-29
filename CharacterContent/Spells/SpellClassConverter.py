@@ -60,6 +60,7 @@ if str(ROOT) not in sys.path:
 
 from CharacterContent.Spells.SpellFactory import DataSpell, SpellFactory  # noqa: E402
 from CharacterContent.Spells.SpellFactory.ClassSpell import (  # noqa: E402
+    ClassSpell,
     RecordStamp,
     SpellRules,
 )
@@ -577,30 +578,69 @@ def module_with(text: str, classes: dict[str, str]) -> str:
     return f"{head}\n\n" + "\n".join(import_lines) + f"\n\n\n{rest}\n\n\n{spells}\n"
 
 
+def listed_classes(path: Path) -> list[str]:
+    """The class names a level module's SPELLS list names, in its order;
+    none for a module without one."""
+    for node in ast.parse(path.read_text(encoding="utf-8")).body:
+        if (
+            isinstance(node, ast.Assign)
+            and any(
+                isinstance(target, ast.Name) and target.id == "SPELLS"
+                for target in node.targets
+            )
+            and isinstance(node.value, ast.List)
+        ):
+            return [elt.id for elt in node.value.elts if isinstance(elt, ast.Name)]
+    return []
+
+
 def package_init() -> str:
-    """SpellClasses/__init__.py: every level module there is, and the
-    classes by spell name."""
+    """SpellClasses/__init__.py: every level module there is, each class its
+    SPELLS list names imported by its own name, and the classes by spell
+    name for ClassSpell.named(). Refuses one class name in two modules."""
     modules = sorted(
         (path.stem for path in CLASSES_DIR.glob("*.py") if path.stem != "__init__"),
         key=lambda stem: 0 if stem == "Cantrips" else int(stem.removeprefix("Level")),
     )
     imports = "\n".join(f"from . import {stem}" for stem in modules)
+    seen: dict[str, str] = {}
+    class_imports = []
+    for stem in modules:
+        names = listed_classes(CLASSES_DIR / f"{stem}.py")
+        for name in names:
+            if name in seen:
+                raise ValueError(f"The class {name} is in {seen[name]} and {stem}")
+            seen[name] = stem
+        if names:
+            listed_names = "".join(f"    {name},\n" for name in sorted(names))
+            class_imports.append(f"from .{stem} import (\n{listed_names})\n")
     # "(Cantrips, Level1, )" or "()": a tuple however many there are.
     listed = "".join(f"{stem}, " for stem in modules)
     return (
-        '"""Spells written as classes, one module per level, and SPELL_CLASSES:\n'
-        "each class by its spell's name, which SpellFactory uses instead of the\n"
-        "spell's JSON record. Written by CharacterContent/Spells/\n"
-        'SpellClassConverter.py; a module it doesn\'t know is not listed."""\n\n'
+        '"""Every spell written as a class, one module per level. Import a\n'
+        "spell's class by its name and make the spell from it:\n\n"
+        "    from CharacterContent.Spells.SpellClasses import Fireball\n\n"
+        "    spell = Fireball()\n"
+        "    Fireball.rules.level  # 3\n\n"
+        "Code that starts from a spell's name as text (a build's grant, the UI,\n"
+        'a saved fight) asks ClassSpell.named("Fireball"), or ClassSpell.find()\n'
+        "for None when there is no class; ClassSpell.all_classes() lists them.\n"
+        "SpellFactory uses the class instead of the spell's JSON record.\n\n"
+        "Written by CharacterContent/Spells/SpellClassConverter.py from each\n"
+        "module's SPELLS list; a module it doesn't know is not listed. A class\n"
+        "added by hand goes in its module's SPELLS list, and then here (the\n"
+        'converter\'s package_init(); a test checks this file is current)."""\n\n'
         f"{imports}\n"
-        "from CharacterContent.Spells.SpellFactory.ClassSpell import ClassSpell\n\n"
+        + "".join(class_imports)
+        + "from CharacterContent.Spells.SpellFactory.ClassSpell import ClassSpell\n\n"
         f"MODULES: tuple = ({listed})\n\n"
-        "SPELL_CLASSES: dict[str, type[ClassSpell]] = {}\n"
+        "# Each class by its spell's name: what ClassSpell.named() reads.\n"
+        "_BY_NAME: dict[str, type[ClassSpell]] = {}\n"
         "for _module in MODULES:\n"
         "    for _spell in _module.SPELLS:\n"
-        "        if _spell.rules.name in SPELL_CLASSES:\n"
+        "        if _spell.rules.name in _BY_NAME:\n"
         '            raise ValueError(f"Two classes for the spell {_spell.rules.name!r}")\n'
-        "        SPELL_CLASSES[_spell.rules.name] = _spell\n"
+        "        _BY_NAME[_spell.rules.name] = _spell\n"
     )
 
 
@@ -694,10 +734,9 @@ def drifted() -> list[tuple[str, str]]:
     """Each class whose stamp isn't its scraped record's as it is now, and
     why: the record changed (or another source wins now), it's gone, or the
     class has no stamp. A class with neither (homebrew) is fine."""
-    from CharacterContent.Spells.SpellClasses import SPELL_CLASSES
-
     found = []
-    for name, spell_class in sorted(SPELL_CLASSES.items()):
+    for spell_class in sorted(ClassSpell.all_classes(), key=lambda c: c.rules.name):
+        name = spell_class.rules.name
         stamp, now = spell_class.converted_from, stamp_for(name)
         if stamp == now:
             continue
@@ -718,15 +757,13 @@ def drift_report(name: str) -> list[str]:
     rules (casting time, range and so on by meaning): what to merge by hand.
     What only the class says (tags, target, improved description,
     effects) isn't compared."""
-    from CharacterContent.Spells.SpellClasses import SPELL_CLASSES
-
     found = scraped_record(name)
     if found is None:
         return []
     record = DataSpell(dict(found[1]))
     return [
         difference
-        for difference in differences(record, SPELL_CLASSES[name]())
+        for difference in differences(record, ClassSpell.named(name)())
         if not difference.startswith(_NOT_RULES)
     ]
 
@@ -735,9 +772,7 @@ def accept_records(names: list[str]) -> "Result":
     """Stamp each named class with its scraped record as it is now: after a
     person has merged what the record changed into the class (or decided
     the class is right as it is)."""
-    from CharacterContent.Spells.SpellClasses import SPELL_CLASSES
-
-    unknown = sorted(set(names) - set(SPELL_CLASSES))
+    unknown = sorted(name for name in names if ClassSpell.find(name) is None)
     if unknown:
         raise ValueError(f"No class for the spell(s) {unknown}")
     stamps = {name: stamp_for(name) for name in names}
@@ -746,7 +781,7 @@ def accept_records(names: list[str]) -> "Result":
         raise ValueError(f"No scraped record to stamp for {missing}")
     texts: dict[Path, str] = {}
     for name, stamp in stamps.items():
-        spell_class = SPELL_CLASSES[name]
+        spell_class = ClassSpell.named(name)
         path = CLASSES_DIR / f"{spell_class.__module__.rsplit('.', 1)[-1]}.py"
         text = texts.get(path) or path.read_text(encoding="utf-8")
         texts[path] = with_stamp(text, spell_class.__name__, stamp)  # type: ignore[arg-type]
@@ -843,14 +878,12 @@ def set_combat_effects(effects: dict[str, list[CombatEffect]]) -> Result:
     combat_effects() method returning those effects: in place of the one its
     class has, or a new one. Checked as convert() checks: if any class then
     gives something else, every file is put back."""
-    from CharacterContent.Spells.SpellClasses import SPELL_CLASSES
-
-    unknown = sorted(set(effects) - set(SPELL_CLASSES))
+    unknown = sorted(name for name in effects if ClassSpell.find(name) is None)
     if unknown:
         raise ValueError(f"No class for the spell(s) {unknown}")
     texts: dict[Path, str] = {}
     for name, spell_effects in effects.items():
-        spell_class = SPELL_CLASSES[name]
+        spell_class = ClassSpell.named(name)
         path = CLASSES_DIR / f"{spell_class.__module__.rsplit('.', 1)[-1]}.py"
         text = texts.get(path) or path.read_text(encoding="utf-8")
         texts[path] = with_effects_method(text, spell_class.__name__, spell_effects)
@@ -877,7 +910,7 @@ def _write_checked(
 ) -> tuple[list[str], list[Path]]:
     """Write each module's new text (and, with `new_init`, the package's
     __init__.py listing the modules), format them with Black, import the
-    package afresh and run `check` on its SPELL_CLASSES. On a problem, or a
+    package afresh and run `check` on its classes by name. On a problem, or a
     module that doesn't import, every file is put back as it was. Returns
     the problems and the files written."""
     before = {
@@ -896,7 +929,7 @@ def _write_checked(
     subprocess.run([sys.executable, "-m", "black", "-q", *map(str, written)])
     _forget_classes()
     try:
-        problems = check(importlib.import_module(PACKAGE).SPELL_CLASSES)
+        problems = check(importlib.import_module(PACKAGE)._BY_NAME)
     except Exception as error:  # a class that doesn't even import
         problems = [f"the classes don't import: {error!r}"]
     if problems:
@@ -967,9 +1000,7 @@ def main() -> int:
     if not (args.name or args.described or args.level is not None or args.all):
         parser.error("say which spells: --name, --described, --level or --all")
 
-    from CharacterContent.Spells.SpellClasses import SPELL_CLASSES
-
-    todo = [s for s in chosen(args) if s.name not in SPELL_CLASSES]
+    todo = [s for s in chosen(args) if ClassSpell.find(s.name) is None]
     skipped = len(chosen(args)) - len(todo)
     if skipped:
         print(f"{skipped} spell(s) have a class already: skipped")

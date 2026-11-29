@@ -26,7 +26,7 @@ from CharacterContent.Features.SubClassFeatures.Warlock.WarlockCelestialFeatures
 from CharacterContent.Features.SubClassFeatures.Wizard.WizardEvokerFeatures import (
     EmpoweredEvocation,
 )
-from CharacterContent.Spells.SpellClasses import SPELL_CLASSES
+from CharacterContent.Spells.SpellFactory import ClassSpell
 from Combat.Fight.monster_actions import DamageRoll
 from Combat.Fight.saves import with_dice
 from Core.Definitions import Condition, DamageType
@@ -81,7 +81,7 @@ class _Sheet:
 
 
 def _spell(name: str):
-    return SPELL_CLASSES[name]()
+    return ClassSpell.named(name)()
 
 
 def _cast(sheet, name: str, row: int = 0, with_slot: bool = True) -> CombatEffect:

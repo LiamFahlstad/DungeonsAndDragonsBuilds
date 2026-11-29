@@ -94,10 +94,11 @@ def class_spell_tags() -> list[dict]:
 
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
-    from CharacterContent.Spells.SpellClasses import SPELL_CLASSES
+    from CharacterContent.Spells.SpellFactory import ClassSpell
 
     spells = []
-    for name, cls in SPELL_CLASSES.items():
+    for cls in ClassSpell.all_classes():
+        name = cls.rules.name
         lines, start = inspect.getsourcelines(cls)
         offset = next((i for i, text in enumerate(lines) if "usage_tags" in text), 0)
         spells.append({

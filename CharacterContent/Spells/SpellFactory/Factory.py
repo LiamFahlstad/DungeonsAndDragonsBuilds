@@ -2,6 +2,7 @@ import json
 from typing import Any, Optional
 
 import Core.Definitions as Definitions
+from .ClassSpell import ClassSpell
 from .DataSpell import DataSpell
 from .Spell import Spell
 
@@ -53,7 +54,7 @@ class SpellFactory:
         grant_source: Optional[str] = None,
     ) -> Spell:
         """Create a Spell object from the name: its class, or its record."""
-        spell_class = cls._spell_classes().get(spell_name)
+        spell_class = ClassSpell.find(spell_name)
         if spell_class is not None:
             return spell_class(spell_casting_ability, additional_ruling, grant_source)
         data = cls._load_json()
@@ -80,15 +81,11 @@ class SpellFactory:
         class has."""
         names = list(cls._load_json())
         known = set(names)
-        return names + [name for name in cls._spell_classes() if name not in known]
-
-    @staticmethod
-    def _spell_classes() -> dict:
-        """The spells written as classes, by name. Imported when first asked
-        for: the classes import this package's ClassSpell."""
-        from CharacterContent.Spells.SpellClasses import SPELL_CLASSES
-
-        return SPELL_CLASSES
+        return names + [
+            spell_class.rules.name
+            for spell_class in ClassSpell.all_classes()
+            if spell_class.rules.name not in known
+        ]
 
 
 if __name__ == "__main__":

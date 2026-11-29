@@ -33,7 +33,9 @@ spell's scraped JSON record; from then on the class is the spell's one
 source, edited by hand.
 """
 
+import difflib
 import hashlib
+import importlib
 import json
 from dataclasses import dataclass
 from typing import ClassVar, Optional
@@ -108,6 +110,25 @@ class RecordStamp:
         return cls(source, digest)
 
 
+class UnknownSpell(LookupError):
+    """ClassSpell.named() was given a name no spell class has."""
+
+    def __init__(self, name: str):
+        self.name = name
+        close = difflib.get_close_matches(name, list(_by_name()), n=3, cutoff=0.6)
+        hint = f" Did you mean: {', '.join(close)}?" if close else ""
+        super().__init__(f"No spell class is called {name!r}.{hint}")
+
+
+def _by_name() -> dict[str, type["ClassSpell"]]:
+    """The spell classes by spell name, from the SpellClasses package.
+    Imported when first asked for: its modules import this one. By
+    import_module, so a package SpellClassConverter dropped from sys.modules
+    to read its files afresh is imported again, not its parent's stale
+    attribute."""
+    return importlib.import_module("CharacterContent.Spells.SpellClasses")._BY_NAME
+
+
 class ClassSpell(Spell):
     """A spell defined by a class (see the module docstring). Subclasses set
     `rules`, and override combat_effects(), improved_description and
@@ -119,6 +140,30 @@ class ClassSpell(Spell):
 
     rules: ClassVar[SpellRules]
     converted_from: ClassVar[Optional[RecordStamp]] = None
+
+    # -- Finding a spell's class -------------------------------------------
+    # In code, import the class itself (from CharacterContent.Spells.
+    # SpellClasses import Fireball). These are for a name that is text: a
+    # build's grant, the UI, a saved fight.
+
+    @staticmethod
+    def find(name: str) -> Optional[type["ClassSpell"]]:
+        """The class of the spell called `name`, or None if it has none."""
+        return _by_name().get(name)
+
+    @staticmethod
+    def named(name: str) -> type["ClassSpell"]:
+        """The class of the spell called `name`. Raises UnknownSpell, naming
+        the closest spells, if there is none: ClassSpell.named("Firebal")."""
+        found = _by_name().get(name)
+        if found is None:
+            raise UnknownSpell(name)
+        return found
+
+    @staticmethod
+    def all_classes() -> list[type["ClassSpell"]]:
+        """Every spell's class, by level, then as its module lists them."""
+        return list(_by_name().values())
 
     @property
     def name(self) -> str:
