@@ -47,13 +47,25 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
 from CharacterContent.Spells import SpellClassConverter as converter  # noqa: E402
-from CharacterContent.Spells.SpellFactory import DataSpell, SpellFactory  # noqa: E402
+from CharacterContent.Spells.SpellFactory import (
+    ClassSpell,
+    DataSpell,
+    SpellFactory,
+)  # noqa: E402
 from Combat.Fight import effect_options as eo  # noqa: E402
 from Core.Definitions import Ability, Condition  # noqa: E402
 from Model.Content.CombatAdjustments import Adjustment  # noqa: E402
 from Model.Content.CombatEffect import CombatEffect  # noqa: E402
 from Model.Content.CombatTriggers import trigger_problems  # noqa: E402
 from Model.Content.FeatureText import Facts, Option  # noqa: E402
+
+
+def _spell_classes() -> dict:
+    """Every spell's class, by its name (ClassSpell.all_classes)."""
+    return {
+        spell_class.rules.name: spell_class for spell_class in ClassSpell.all_classes()
+    }
+
 
 _CONDITIONS = {condition.value for condition in Condition}
 _SHORT_ABILITY = {ability.short_name: ability.value for ability in Ability}
@@ -168,7 +180,7 @@ def text_only(spell) -> DataSpell | None:
 
 def destination(spell) -> str:
     """Where `add` writes the spell's effects."""
-    classes = SpellFactory._spell_classes()
+    classes = _spell_classes()
     if spell.name in classes:
         module = classes[spell.name].__module__.rsplit(".", 1)[-1]
         return f"class in {module}.py"
@@ -353,7 +365,7 @@ def load_effects(path: str) -> dict:
 
 def cmd_check(_args) -> int:
     problems = feature_problems()
-    classes = SpellFactory._spell_classes()
+    classes = _spell_classes()
     described = 0
     for name, spell_class in sorted(classes.items()):
         where = spell_class.__module__.rsplit(".", 1)[-1] + ".py"
@@ -413,7 +425,7 @@ def cmd_draft(args) -> int:
 def cmd_add(args) -> int:
     new = load_effects(args.file)
     records = SpellFactory._load_json()
-    classes = SpellFactory._spell_classes()
+    classes = _spell_classes()
     to_set: dict[str, list[CombatEffect]] = {}
     to_convert: dict[str, list[CombatEffect]] = {}
     unchanged = []
@@ -786,7 +798,7 @@ def every_note() -> list[tuple[str, str]]:
     """(where, note) for every note of every spell class and of every party
     member's features (each feature class once)."""
     found = []
-    for name, spell_class in sorted(SpellFactory._spell_classes().items()):
+    for name, spell_class in sorted(_spell_classes().items()):
         for effect in spell_class().combat_effects() or ():
             found += [(f"spell {name}", note) for note in effect.notes]
     seen: set[type] = set()
@@ -865,7 +877,7 @@ def stat_rows(campaign: str | None):
     already has a modifier for that stat."""
     sources: list[tuple[str, list[CombatEffect]]] = []
     spell_names = campaign_spells(campaign) if campaign else None
-    for name, spell_class in sorted(SpellFactory._spell_classes().items()):
+    for name, spell_class in sorted(_spell_classes().items()):
         if spell_names is None or name in spell_names:
             sources.append((f"spell {name}", spell_class().combat_effects() or []))
     seen: set[type] = set()

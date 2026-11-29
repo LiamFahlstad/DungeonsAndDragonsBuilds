@@ -1279,9 +1279,9 @@
    "character.html": "1d2584783e53bdd14bb0cf473d5cdf3743a0a4be6eab8cf464e0853453c537ee",
    "features/level_01.html": "61b595dd433e9a9711eef49dbe0faa023ffd40810d796b2a24a792026a5944e8",
    "features/level_02.html": "e854a1f7782050db9d22a00d455a7e453270cad8f9dbb7ccbd06b8789d107118",
-   "features/level_03.html": "a6c704142fb66b1cae85c796ce1fd70f45f9afcd8c41de3deb58aa082e1500ae",
+   "features/level_03.html": "da5a80f04262011e12af1469d80bdcb40bef21a0a8aa678f53a39309898ef7eb",
    "features/level_04.html": "923c507c179bad58d074c255c95345f592c20558ac22d136e12d8f4ad28adc70",
-   "full_character_sheet.html": "a1dbd7392a4151e38b57ba099fc46a70d651cd0a6678fb24dfc906d13e4649af",
+   "full_character_sheet.html": "4c62dc6190524ea1acf2bc55545bbc2ac5b02cfc4202d453202ddd2bbce6870e",
    "items.html": "5091c9cd36eda7546f1e16b394454977262872fa9831447ac6130f555d31c572"
   }
  },
@@ -1437,7 +1437,7 @@
    "character.html": "54d2f2b14823c3c780408c799ac004f6113a0981ee928ee63a429460e04c7e3d",
    "features/level_01.html": "3f4d6e5e7f031f0a7414265b77d54453b285ca62b02490e7ec1ea1dba467f018",
    "features/level_02.html": "a0a382182687c14418eee6202720023223690255a75cee0822bef81bf3f8604f",
-   "features/level_03.html": "11d3b9c0f73e8d01a50268afe850a977aaacb0c72560e1d92238f9a056613008",
+   "features/level_03.html": "999e84fb684b5db4461432399e235cd076cf0ffb03bb1a4d503025ff5756f54b",
    "features/level_04.html": "e61f49c1df9176d09999f016aa5290b9f9cec2b929a67bf17e18bbf128916272",
    "features/level_05.html": "d651284fe23f66c406368e1f2fbbde559a22135040da95adbd45fa71ab63cb66",
    "features/level_06.html": "d2a6c95caf7a87b4392abd0542fa65b4efba1e8db9dfad99ad20b8758cd8c733",
@@ -1448,14 +1448,14 @@
    "features/level_11.html": "1f98129fc7fd49f233aa57afdae4c517af911b97534d28edfb74c74e99f4d6dd",
    "features/level_12.html": "83038d8da84a73803f54e39a5ec49fc898bf2264e8a2a90ce43797b5de97cc28",
    "features/level_13.html": "89a914b96ff2999ea6f885caf3d68a429d5f1243448dde9e49aeccc4131237b9",
-   "features/level_14.html": "bd6e2aca558fccd1d280766065cc5b8d30f4e510a3c8729234e2e18489aadd6d",
+   "features/level_14.html": "a62e7524c4d937613390c5544b78ef4792a91f95d1b4df00f8477a96fa855675",
    "features/level_15.html": "2701653022e5925b3cf38d6cec84cd9b5ef86b716edc2debccf70763c152866d",
    "features/level_16.html": "0fb6cf1a910df9625dc20c8dd67d81430b33b635f97157f26c3e41cebd98162c",
    "features/level_17.html": "df3ba590091672e36947a3d92e471a0055e3128329e4b7aa65ba3366ff0ad69b",
    "features/level_18.html": "7baf21d316a5960797d35e1e2ecf70626322545642ac6f274406043fe2b0459e",
    "features/level_19.html": "961a7f0422ae47c15ddd0728d9bbba2797a532949d9f00919f7f25c88aab4ef6",
    "features/level_20.html": "0cd8263c4cf8e6eaa911019a76bee0625c2d3bfd920f9941646069e63c811a14",
-   "full_character_sheet.html": "a85138313645e58522af57e5a76ed77de8a75fc7827941a208b820c751dc3467",
+   "full_character_sheet.html": "028c767a22ef822225c1ac32da6fa4c67e73a6ff4d997971d499655f3bcf063c",
    "items.html": "dd60d77db338d926302831abe64caca3ddb1432c5691f64c6b65078713d4ccec"
   }
  },
@@ -1474,8 +1474,8 @@
    "character.html": "b93dc45062d2469f4d2290f2adcd310b959e7bb7b6dacfcde3b24a849079fdc3",
    "features/level_01.html": "9e11ef21dc107b3c9072f177d2905c99a998e810ce8b25b3782bc995ce6e0b31",
    "features/level_02.html": "5b1b3bd02226b415df4166f1869aeb565adde787c2bb9d7826ece23cbfe666dd",
-   "features/level_03.html": "3a37ed63c14f074f05a15c4d39025710f62eaf8a63d5b18eb2655ae32ca5092b",
-   "full_character_sheet.html": "68fbf2f560d6e00cc3eb001c9fa57be04919a104d5ed81343ec50fe76a2db18b",
+   "features/level_03.html": "7f0711de36604ee31849a57e57ba08306ef9dc5ba135803a5795fbf10824c87c",
+   "full_character_sheet.html": "b04dbec3addeeede968f24506c07c6bc1247913ccfa2231a9b90b6230c8b4781",
    "items.html": "7a13e20097f8582b520ee9cf659d63b2c0221fc7185da4253e552ed67c16dab5"
   }
  },
@@ -1484,8 +1484,8 @@
    "character.html": "39f5a9e522a46d433279f96cc2728c73cf0b4cf09401b8ff48501a56ecce3b5d",
    "features/level_01.html": "8f9dd5e966746d165577f60f68562706afc53974cb0f31152de8e62f0eb49f4f",
    "features/level_02.html": "8090937aacbb93b724502947c3509901fdd7d386b4ae1d00823de17ddb363c6b",
-   "features/level_03.html": "e2b686ceebcfacc8e468f3f9d629120b7f3f9f9622fc62bcaeae37b5b984ea0c",
-   "full_character_sheet.html": "a2f4c399d820b53fd0f824f83c0fddbf7b47f0b5faca53a9594674194248ed64",
+   "features/level_03.html": "6d6bc5d9ce7ceb3edaa48eea57acede8e6f364e68da9ea18514280e0f4d5de82",
+   "full_character_sheet.html": "8892f37c7c1e9717e7b7c99303faf6016f1e85ba0c3735a13648bdffeb779359",
    "items.html": "84f259ce004da09c62076b9b5b89441f5b53770139bb23587e6064f4d20e93a2"
   }
  },
@@ -1623,7 +1623,7 @@
    "features/level_07.html": "cb4c5bee5320185199408c4433c3a4a3ad235327d788fa01e5d7b0ad150bcf76",
    "features/level_08.html": "81e2dde68654ddebdb31ffec32665e119e2c9b048e0f973e05e96687f3e6c381",
    "features/level_09.html": "a82a3a5b622c0843d4ba0bd28123a531746fa0d80d05a58075badd19e2514de6",
-   "features/level_10.html": "277fc3009c082b392a1467586d3e63780ea9a4590b9a2ace03217ef40a8264c3",
+   "features/level_10.html": "6ed24175317ca811777571ee175e9c35016d8599205441fcccc75723144ce460",
    "features/level_11.html": "49c007628a673511d72b4e406634f51b653690955d92f748c2efd86f70345239",
    "features/level_12.html": "55ec092dc49486b0b50c1694ae5a134e221e8a9cc2464ecf8ccec393317eada5",
    "features/level_13.html": "089de75d4e451cd7bbd4a3b2e3c3fffcb193eb7a9b72f46c52fab76c2e16bcce",
@@ -1632,7 +1632,7 @@
    "features/level_16.html": "2a414237336b7bd732fecdf0852f3a3edcde473bd87bf54c10349ab26a05a84e",
    "features/level_18.html": "e5d8a0b4407443039cc9beeb1597ddfff6364c7f2da45b27cd60f3fb9e779a13",
    "fighting_styles.html": "d7c238dc81c5cbbecee846bdcd8d07c36dff3278fd4205f8218e217db2f2f885",
-   "full_character_sheet.html": "0dc42c0bfca7a38ae8f8cff4de3c8fda50058186d5ace6b6335568108ba34363",
+   "full_character_sheet.html": "54ccd5f5ebcd0c34479b7dbf3f27a9296e8e31cc68831b038aeb0d5dd0d208b9",
    "items.html": "16e19c5fa31ef3053cb99453b8ad82a96f4d7acd9f1fc928068c46957def756b"
   }
  },
@@ -1690,7 +1690,7 @@
    "character.html": "4632cbb30bd14f66f2bfc9b9467bbdb0259d677cf8852daf4111b3c4a9e711e5",
    "features/level_01.html": "c689d086345c93004e55e49ad4bf4817a2d73902f59463a9a0eaad8a67d96a12",
    "features/level_02.html": "9c242ccf40ec0101b4b21c8f6dfc1ff72c0fd0e7a7dffabf7ef474e6bf5eebcc",
-   "features/level_03.html": "46d79bc87b6658f44e355e6bb6234a658c8a187e347bee6aff909d61e6de2497",
+   "features/level_03.html": "4d4fe92822eeb055372a85333134bbca20054931d1861b3b6e7d8f1f079e2169",
    "features/level_04.html": "d7fd7278b03e5a3df614361b16d24539ea02323b291b6f56da51a601162d93de",
    "features/level_05.html": "9d1f8c3e107f2e4d217dedb64ff3f44f956860b5800a262bcc496412f81a5fe4",
    "features/level_06.html": "1a5258edc3ab27ce19dec0794f69c440dfdefb9b78188a19372f43bc30755c27",
@@ -1704,8 +1704,8 @@
    "features/level_14.html": "3af3f187df2991e8c352268e3e5acd012407f676e7be70021ef8157b43697fa0",
    "features/level_15.html": "e1cc37dd960f5a0c967a07f95e5d9641f1892da9ef43615334e134087ee66421",
    "features/level_16.html": "a276c45a3ea928a9070ce1930e2a8d3ef7232c6be0c7a820c9e67a306badf2f0",
-   "features/level_17.html": "3f9f4e99c5abc3b97f09e3464056e9fb516b5fceb4a8e24cc9ed8e71c01256b1",
-   "full_character_sheet.html": "767600beb11f511f3dfd37d85bb34cbc37089fb85ab53e3ac8651b8a31753352",
+   "features/level_17.html": "a4735d2963918b84c2a20a0efa36b6236a1f44a0e9db8365cc2a6ba9945c559f",
+   "full_character_sheet.html": "3eebf87d46f7a1c9be44000f1cff058337a07e6c406e91516353b71d8a923c1a",
    "items.html": "ed3ea8a5a6a808f997934ccd63dac77238344da9d5b8ba6ea11ea55a4712f1a5"
   }
  },
@@ -1776,8 +1776,8 @@
    "features/level_14.html": "b1af7cee61abe27abe1e0f105dd312db30a1cc7b9fc6ad6378616379017b47a2",
    "features/level_15.html": "16d2b411dba8e2e169a7ddbb50ec234a045a172b95d24264068f61378bb3a10a",
    "features/level_16.html": "b342e251be8a317a736226bb5dded4629a23467993d69ed3489bdb83f5e21fd0",
-   "features/level_17.html": "84f985a0a93ea26e8134dc6df6ff0e0c225f57db02c5e772dca9d46484ee89f3",
-   "full_character_sheet.html": "52ac749aaf72dbbb2b122b592e2413e9ff5c4b8781ebfe57ea07f055bcbd08e9",
+   "features/level_17.html": "a6d2d0e44b2cfee525526a6a040a1fa9b79e5f665d16e4ee949d3bd143832271",
+   "full_character_sheet.html": "0f3d659905126a0c4b9f9874314d63bf3d821c0bd9732368669baedcab403b6c",
    "items.html": "431faec35ffc314a58716afc4cdedbaad0f98ae4dc9ccde680641d663757ecbe"
   }
  },
@@ -1913,9 +1913,9 @@
    "character.html": "9a8f49add6e48034459562e27d2695b1b53a66152c42949108488a260134b3ee",
    "features/level_01.html": "f097486e7edf240d4d94f12eb4e09d3261d93464b2dd51c5e7bf3113c004de15",
    "features/level_02.html": "ac28f2c5b68892100007861530b027e23b40930b39d032f2e7e54fab9f7ae3f1",
-   "features/level_03.html": "7dc50f40345578fd7c2d61c9793218ab7afccc59ee8c27ed58e5ec68c10bc150",
+   "features/level_03.html": "00aac0454a6a912c02a29f6596d5ec4593d4446b54fb7886f468762a3f59038b",
    "fighting_styles.html": "10b532668bad3624a9ebc60e67144dc143fa3feb91d1462d5e0df694f9be16f6",
-   "full_character_sheet.html": "fe508eccc5eeb9ddd9a1047084dbc2b8bf6cfa9f0d24e083d08e826e60454d63",
+   "full_character_sheet.html": "a053db73781f6dde21608e62196817b2f69f9c8f7e94bf3388e3a6423a8187d6",
    "items.html": "17ca62394ef829df2879fb409f9076c97407306cfb4b35c8984575fffaea4978"
   }
  },
@@ -2363,9 +2363,9 @@
    "character.html": "f493eb3bbd6ceb6c4a15f7adeece948d1216c7d229cce517d52010c12bbd5fa4",
    "features/level_01.html": "0d5a7c3bf439a15a5a1ea868b5ceaf4c3624be5e1aa63dba1029a7cee37d345b",
    "features/level_02.html": "82eb052d7b538a543c47a04fc70b56b3fb9a7b85352bcbf69ebc2ea52dace9e3",
-   "features/level_03.html": "eb8f62c2eec57232df09c424bf5f5a016acd51f3944369ae6bc922ae6684775e",
+   "features/level_03.html": "a8c7e1bec1478d764d8df74d0a9598219afab2da9dceb10e5ffb9b4af09b57ce",
    "features/level_04.html": "082fe6c8c7b0b5315704abaf551e9b1886ade95af91c933c84a301e7b56799d4",
-   "full_character_sheet.html": "11dc66bc794624305fed83bc50b42bf3972e5057c71ca7829d0a58d6cf6c0efb",
+   "full_character_sheet.html": "9e9b52ed45d2f53619ee10abe79caf0aab6438ba425d24335d8ce08cb5ebdd61",
    "items.html": "e5ed9fbc4f0e6fea5fd4fed160b3be6c6d5319750237b69aa6c7d38cbb23cc16"
   }
  },
@@ -2374,8 +2374,8 @@
    "character.html": "241de2276e1e59cfb89be14ac507c531d8a144b38edd02c244e35e35727ee5cc",
    "features/level_01.html": "d81143cc3e6e7e07488a978c722c41b8ba193133a4db8d4fe195babd6b021c27",
    "features/level_02.html": "7d6930537ba5a975fd53d0af8f9f79f70069d111daf0b7adbfcca26dec26d036",
-   "features/level_03.html": "30733803f4609e0662b8d1787fe37e169b45ad3b535336953a432cf953bea00b",
-   "full_character_sheet.html": "b349de09e6cffb024d762e95c79639178f304c5ff96f427600ac4e40f1897ca1",
+   "features/level_03.html": "7dd5fd7627574cf189b2e23df86ddb6b209791395149752edbf1a73aa60c68ca",
+   "full_character_sheet.html": "890788cd1471019acabde003af85ad228d48e33df55def2476c1ec91e2307329",
    "items.html": "b7c75be04e525487b71546d0e4d09670e78a5546eaabe82163083985065ee7c3"
   }
  },
@@ -2627,9 +2627,9 @@
    "character.html": "4df5d667fc24c08272f5fdf27e8d6947305866fdf135876229f1233cfa999cda",
    "features/level_01.html": "5a3e5562c2b37adeb8dfd849eaba425b0dd623e29adc17a3af9887d9d4bb6d22",
    "features/level_02.html": "612cf067fd0f5f552d405103abc7ee2826a50af7bbc142a6c4ede9e95292047e",
-   "features/level_03.html": "90971cfce50a9a112fbffe422d8fd0de889440b111062f79cf17ec431db538e9",
+   "features/level_03.html": "bba0af65c3e64e03532765112a597b50d435e6fbc9f28e4cb7df56d3a9613037",
    "fighting_styles.html": "f7dcc2c64a2be682bf8aeb9f411312266fbbb9d7620991ddd471f684fc20dc86",
-   "full_character_sheet.html": "362c741bf77c435d93b50ad80f938c32c32e46f6da1cac9e426d43ec7f0cd256",
+   "full_character_sheet.html": "609291a896f4f948cd641b8148dee98c9d920aa81ce0cab965ff44003157ab32",
    "items.html": "b0eab98a6e0c95b65a94e0a5901d70c346161f59933ae595291460fe60c98258"
   }
  },

@@ -42,7 +42,10 @@ class FighterPsiWarriorLevel10(ClassBuilder.SubclassLevel10):
         self,
         data: Grants,
     ) -> None:
-        data.add_feature(FighterPsiWarriorFeatures.GuardedMind())
+        data.add_feature(
+            FighterPsiWarriorFeatures.GuardedMind(),
+            extends=FighterPsiWarriorFeatures.PsionicPower,
+        )
 
 
 @attr.dataclass

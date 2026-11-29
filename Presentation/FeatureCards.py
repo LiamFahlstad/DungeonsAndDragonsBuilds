@@ -754,7 +754,23 @@ def write_feature_card(
 
     file.write(f"{html_description}\n")
     file.write(_stats_panel_html(feature, character))
+    _write_extension_blocks(feature, character, file, max_level, show_tags, source_text)
+    _write_card_close(file)
 
+
+def _write_extension_blocks(
+    feature: Feature,
+    character: Character,
+    file: TextIO,
+    max_level: int | None,
+    show_tags: bool,
+    source_text: bool,
+) -> None:
+    """`feature`'s extensions as upgrade blocks, each followed by its own
+    (an extension of an extension: Physician's Touch under Hand of Harm).
+    On a per-level page (max_level set), one granted above the page's level
+    or above its parent's (it gets a card of its own there) is left out,
+    and its own extensions with it."""
     parent_level = character.stamp_of(feature).level
     for extension in ordered_extensions(character, feature):
         extension_level = character.stamp_of(extension).level
@@ -778,8 +794,9 @@ def write_feature_card(
                 _stats_panel_html(extension, character),
             )
         )
-
-    _write_card_close(file)
+        _write_extension_blocks(
+            extension, character, file, max_level, show_tags, source_text
+        )
 
 
 def write_extension_card(
@@ -808,6 +825,16 @@ def write_extension_card(
             html_description,
             _stats_panel_html(feature, character),
         )
+    )
+    # Its own extensions granted at its level or below (an extension of an
+    # extension); those above get their own card.
+    _write_extension_blocks(
+        feature,
+        character,
+        file,
+        character.stamp_of(feature).level,
+        show_tags,
+        source_text,
     )
     _write_card_close(file)
 

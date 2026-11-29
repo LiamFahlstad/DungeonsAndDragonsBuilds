@@ -410,6 +410,9 @@ Names are the Python ones; `Ability`, `Condition` and `DamageType` come from
   `(Condition.POISONED,)`. "End one of ..." is a row per condition
   (Lesser Restoration: Blinded, Deafened, Paralyzed, Poisoned), not one row
   ending them all. Don't also write "take it off by hand" in `notes`.
+  On a save row they end only on the targets that fail; for "end it,
+  then it saves" use a row with no roll that ends it and a `USES` save
+  row `after=` it (Quivering Palm).
 - **`targets_self=True`** when it goes on its user, whoever is targeted
   ("You gain ...", "you regain ...", a buff on yourself: Second Wind, Rage,
   Patient Defense, Large Form, False Life, See Invisibility). The dialog

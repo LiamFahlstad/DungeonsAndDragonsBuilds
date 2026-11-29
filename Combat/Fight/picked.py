@@ -53,11 +53,14 @@ def _hit_weapon_type(answers: object) -> str | None:
 
 
 def _typed_like_the_hit(option: EffectOption, answers: object) -> EffectOption:
-    """`option` with a damage type left to choose given the hit's weapon's."""
+    """`option` with a damage type left to choose given the hit's weapon's,
+    when that's one of its choices (Sneak Attack's Bludgeoning, Piercing or
+    Slashing); else it's left to the GM (Divine Fury's Necrotic or Radiant on
+    a longsword hit, DI-122)."""
     if not any(roll.damage_type is None for roll in option.rolls):
         return option
     kind = _hit_weapon_type(answers)
-    if kind is None:
+    if kind is None or (option.type_choices and kind not in option.type_choices):
         return option
     rolls = tuple(
         replace(roll, damage_type=kind) if roll.damage_type is None else roll

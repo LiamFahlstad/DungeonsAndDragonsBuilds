@@ -20,6 +20,7 @@ from CharacterContent.Spells.SpellLists import (
     DruidLevel5Spells,
     SorcererLevel3Spells,
 )
+from CharacterContent.Features.ClassFeatures.Druid import DruidFeatures
 
 
 @attr.dataclass
@@ -30,7 +31,9 @@ class DruidSeaLevel3(ClassBuilder.SubclassLevel3):
         data: Grants,
     ) -> None:
         data.add_feature(DruidSeaFeatures.CircleOfTheSeaSpells())
-        data.add_feature(DruidSeaFeatures.WrathOfTheSea())
+        data.add_feature(
+            DruidSeaFeatures.WrathOfTheSea(), extends=DruidFeatures.WildShape
+        )
         data.add_spell(
             DruidLevel1Spells.FOG_CLOUD, source="Circle of the Sea Spells table"
         )

@@ -10,6 +10,7 @@ from CharacterContent.Classes.BaseClasses.MonkBase import (
 from Model.Grants import Grants
 from Core.Definitions import Ability, MonkSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Monk import MonkMercyFeatures
+from CharacterContent.Features.ClassFeatures.Monk import MonkFeatures
 
 
 @attr.dataclass
@@ -18,8 +19,12 @@ class MonkMercyLevel3(ClassBuilder.SubclassLevel3):
         self,
         data: Grants,
     ) -> None:
-        data.add_feature(MonkMercyFeatures.HandOfHarm())
-        data.add_feature(MonkMercyFeatures.HandOfHealing())
+        data.add_feature(
+            MonkMercyFeatures.HandOfHarm(), extends=MonkFeatures.MonksFocus
+        )
+        data.add_feature(
+            MonkMercyFeatures.HandOfHealing(), extends=MonkFeatures.MonksFocus
+        )
         data.add_feature(MonkMercyFeatures.ImplementsOfMercy())
 
 
@@ -51,7 +56,9 @@ class MonkMercyLevel17(ClassBuilder.SubclassLevel17):
         self,
         data: Grants,
     ) -> None:
-        data.add_feature(MonkMercyFeatures.HandOfUltimateMercy())
+        data.add_feature(
+            MonkMercyFeatures.HandOfUltimateMercy(), extends=MonkFeatures.MonksFocus
+        )
 
 
 class MonkMercyCustomStarterClassArgs(MonkCustomStarterClassArgs):

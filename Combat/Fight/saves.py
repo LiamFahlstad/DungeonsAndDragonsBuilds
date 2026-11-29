@@ -183,6 +183,9 @@ class EffectOption:
     half_on_save: bool = False
     repeat_save: bool = False
     rolls: tuple[DamageRoll, ...] = ()
+    # The types a roll whose type is left to choose (None) can take, if its
+    # effect says them (Divine Fury: Necrotic, Radiant). Empty: any.
+    type_choices: tuple[str, ...] = ()
     condition: str = ""
     duration_seconds: int | None = None
     # A duration that's a turn instead: ("start" or "end", "source" or

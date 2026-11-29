@@ -18,6 +18,7 @@ from CharacterContent.Spells.SpellLists import (
     WizardLevel4Spells,
     WizardLevel5Spells,
 )
+from CharacterContent.Features.ClassFeatures.Paladin import PaladinFeatures
 
 
 @attr.dataclass
@@ -27,7 +28,10 @@ class PaladinVengeanceLevel3(ClassBuilder.SubclassLevel3):
         self,
         data: Grants,
     ) -> None:
-        data.add_feature(PaladinVengeanceFeatures.VowOfEnmity())
+        data.add_feature(
+            PaladinVengeanceFeatures.VowOfEnmity(),
+            extends=PaladinFeatures.ChannelDivinity,
+        )
         data.add_spell(ClericLevel1Spells.BANE)
         data.add_spell(RangerLevel1Spells.HUNTERS_MARK)
 

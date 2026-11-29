@@ -10,6 +10,7 @@ from CharacterContent.Classes.BaseClasses.MonkBase import (
 from Model.Grants import Grants
 from Core.Definitions import Ability, MonkSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Monk import MonkOpenHandFeatures
+from CharacterContent.Features.ClassFeatures.Monk import MonkFeatures
 
 
 @attr.dataclass
@@ -47,7 +48,9 @@ class MonkOpenHandLevel17(ClassBuilder.SubclassLevel17):
         self,
         data: Grants,
     ) -> None:
-        data.add_feature(MonkOpenHandFeatures.QuiveringPalm())
+        data.add_feature(
+            MonkOpenHandFeatures.QuiveringPalm(), extends=MonkFeatures.MonksFocus
+        )
 
 
 class MonkOpenHandCustomStarterClassArgs(MonkCustomStarterClassArgs):

@@ -23,7 +23,10 @@ class BardGlamourLevel3(ClassBuilder.SubclassLevel3):
         data.add_spell(SpellDefinitions.BardLevel1Spells.CHARM_PERSON)
         data.add_spell(SpellDefinitions.BardLevel2Spells.MIRROR_IMAGE)
         data.add_feature(BardGlamourFeatures.BeguilingMagic())
-        data.add_feature(BardGlamourFeatures.MantleOfInspiration())
+        data.add_feature(
+            BardGlamourFeatures.MantleOfInspiration(),
+            extends=BardFeatures.BardicInspiration,
+        )
 
 
 @attr.dataclass

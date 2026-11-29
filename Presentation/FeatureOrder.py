@@ -26,3 +26,17 @@ def ordered_extensions(character: Character, feature: Feature) -> list[Feature]:
         return (level, feature_sort_key(character, extension))
 
     return sorted(character.extensions_of(feature), key=by_level_then_sheet_order)
+
+
+def ordered_descendants(
+    character: Character, feature: Feature
+) -> list[tuple[Feature, Feature]]:
+    """Every (parent, extension) pair under `feature`, depth-first, each
+    level in ordered_extensions' order: an extension's own extensions come
+    right after it (Physician's Touch after Hand of Harm, an extension of
+    Monk's Focus)."""
+    pairs = []
+    for extension in ordered_extensions(character, feature):
+        pairs.append((feature, extension))
+        pairs += ordered_descendants(character, extension)
+    return pairs

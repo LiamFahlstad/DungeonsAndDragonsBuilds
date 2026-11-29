@@ -11,6 +11,7 @@ from Model.Grants import Grants
 from Core.Definitions import DruidSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Druid import DruidStarsFeatures
 from CharacterContent.Spells.SpellLists import DruidLevel0Spells, EvocationLevel1Spells
+from CharacterContent.Features.ClassFeatures.Druid import DruidFeatures
 
 
 @attr.dataclass
@@ -21,7 +22,9 @@ class DruidStarsLevel3(ClassBuilder.SubclassLevel3):
         data: Grants,
     ) -> None:
         data.add_feature(DruidStarsFeatures.StarMap())
-        data.add_feature(DruidStarsFeatures.StarryForm())
+        data.add_feature(
+            DruidStarsFeatures.StarryForm(), extends=DruidFeatures.WildShape
+        )
         data.add_spell(DruidLevel0Spells.GUIDANCE, source="Star Map")
         data.add_spell(EvocationLevel1Spells.GUIDING_BOLT, source="Star Map")
 

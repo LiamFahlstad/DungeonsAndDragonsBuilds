@@ -10,6 +10,7 @@ from CharacterContent.Classes.BaseClasses.DruidBase import (
 from Model.Grants import Grants
 from Core.Definitions import DruidLandType, DruidSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Druid import DruidLandFeatures
+from CharacterContent.Features.ClassFeatures.Druid import DruidFeatures
 from CharacterContent.Spells.SpellLists import (
     AbjurationLevel4Spells,
     Cantrips,
@@ -95,7 +96,7 @@ class DruidLandLevel3(ClassBuilder.SubclassLevel3):
         data.add_feature(
             DruidLandFeatures.CircleOfTheLandSpells(land_type=self.land_type)
         )
-        data.add_feature(DruidLandFeatures.LandsAid())
+        data.add_feature(DruidLandFeatures.LandsAid(), extends=DruidFeatures.WildShape)
         for spell in _LEVEL_3_CIRCLE_SPELLS[self.land_type]:
             data.add_spell(spell, source="Circle of the Land Spells table")
 
@@ -170,7 +171,9 @@ class DruidLandLevel14(ClassBuilder.SubclassLevel14):
         self,
         data: Grants,
     ) -> None:
-        data.add_feature(DruidLandFeatures.NaturesSanctuary())
+        data.add_feature(
+            DruidLandFeatures.NaturesSanctuary(), extends=DruidFeatures.WildShape
+        )
 
 
 class DruidLandCustomStarterClassArgs(DruidCustomStarterClassArgs):

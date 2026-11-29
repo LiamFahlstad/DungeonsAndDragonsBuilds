@@ -1315,7 +1315,11 @@ def _described_feature_options(
     dc = feature.calculate_dc(sheet) if sheet is not None else None
     if parent is not None:
         duration = duration if duration is not None else _feature_duration(parent)
-        action_cost = action_cost or feature_action_cost(parent)
+        if effect.spends_use:
+            # A use of the parent takes its action too (Radiance of the
+            # Dawn, Channel Divinity's Magic action); a row that spends none
+            # of it (Frenzy, Relentless Rage) costs only its own (DI-121).
+            action_cost = action_cost or feature_action_cost(parent)
         if dc is None and sheet is not None:
             dc = parent.calculate_dc(sheet)
     concentration = False
@@ -1487,6 +1491,14 @@ def _described_option(
         half_on_save=effect.half_on_success,
         repeat_save=effect.repeat_save,
         rolls=rolls,
+        type_choices=tuple(
+            dict.fromkeys(
+                choice.value
+                for damage in effect.damage
+                if damage.damage_type is None
+                for choice in damage.choices
+            )
+        ),
         condition=CONDITION_JOINER.join(c.name for c in conditions),
         duration_seconds=duration_seconds,
         until=first.until if first is not None else None,

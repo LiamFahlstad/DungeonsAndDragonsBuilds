@@ -10,6 +10,7 @@ from CharacterContent.Classes.BaseClasses.BardBase import (
 from Model.Grants import Grants
 from Core.Definitions import BardSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Bard import BardDanceFeatures
+from CharacterContent.Features.ClassFeatures.Bard import BardFeatures
 
 
 @attr.dataclass
@@ -27,8 +28,13 @@ class BardDanceLevel6(ClassBuilder.SubclassLevel6):
         self,
         data: Grants,
     ) -> None:
-        data.add_feature(BardDanceFeatures.InspiringMovement())
-        data.add_feature(BardDanceFeatures.TandemFootwork())
+        data.add_feature(
+            BardDanceFeatures.InspiringMovement(),
+            extends=BardFeatures.BardicInspiration,
+        )
+        data.add_feature(
+            BardDanceFeatures.TandemFootwork(), extends=BardFeatures.BardicInspiration
+        )
 
 
 @attr.dataclass

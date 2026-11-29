@@ -8,7 +8,7 @@ order.
 """
 
 from enum import Enum
-from typing import Optional
+from typing import Optional, Sequence
 
 import attr
 
@@ -65,13 +65,14 @@ class ExtensionTree:
         says otherwise), or if a parent type matches more than one plain
         grant."""
         plain_features = [g.feature for g in feature_grants if g.extends is None]
+        extensions = [g.feature for g in feature_grants if g.extends is not None]
         granted_ids = {id(g.feature) for g in feature_grants}
         children: dict[int, list[Feature]] = {}
         standalone: list[Feature] = []
         for grant in feature_grants:
             if grant.extends is None:
                 continue
-            parent = _find_parent(grant, plain_features, granted_ids)
+            parent = _find_parent(grant, plain_features, granted_ids, extensions)
             if parent is not None:
                 children.setdefault(id(parent), []).append(grant.feature)
             elif grant.if_missing == IfParentMissing.STANDALONE:
@@ -87,13 +88,22 @@ def _find_parent(
     extension: FeatureGrant,
     plain_features: list[Feature],
     granted_ids: set[int],
+    extensions: Sequence[Feature] = (),
 ) -> Optional[Feature]:
     """The granted feature `extension` extends, or None if it isn't granted
-    and if_missing allows that."""
+    and if_missing allows that. A parent named by type is a plain feature,
+    or, when none is of that type, another extension (Physician's Touch
+    extends Hand of Harm, itself an extension of Monk's Focus)."""
     parent = extension.extends
     if isinstance(parent, type):
         label = parent.__name__
         matches = [f for f in plain_features if isinstance(f, parent)]
+        if not matches:
+            matches = [
+                f
+                for f in extensions
+                if isinstance(f, parent) and f is not extension.feature
+            ]
     else:
         assert parent is not None
         label = parent.name

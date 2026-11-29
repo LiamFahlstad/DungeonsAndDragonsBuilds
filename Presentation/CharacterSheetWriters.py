@@ -42,7 +42,10 @@ from Presentation.FeatureCards import (
     write_extension_card,
     write_feature_card,
 )
-from Presentation.FeatureOrder import feature_sort_key, ordered_extensions
+from Presentation.FeatureOrder import (
+    feature_sort_key,
+    ordered_descendants,
+)
 from Utils import DamageCalculator
 
 
@@ -1499,15 +1502,17 @@ class HtmlCharacterSheetWriter:
         # level (already nested on the parent's page via write_feature_card's max_level filtering).
         extensions_by_level: dict[int, list[tuple[Feature, Feature]]] = {}
         for feature in features:  # Iterate full list, not just text_features
-            parent_level = self._feature_level(data, feature)
-            for extension in ordered_extensions(data, feature):
+            # An extension of an extension too (Physician's Touch under Hand
+            # of Harm), against its own parent's level.
+            for parent, extension in ordered_descendants(data, feature):
+                parent_level = self._feature_level(data, parent)
                 ext_level = self._feature_level(data, extension)
                 if ext_level <= parent_level:
                     continue  # Already shown nested on the parent's page
                 if render_feature_description(extension, character) is None:
                     continue
                 extensions_by_level.setdefault(ext_level, []).append(
-                    (feature, extension)
+                    (parent, extension)
                 )
 
         # A level page is needed for any level that grants a displayed
