@@ -5,7 +5,14 @@ from Core.Definitions import (
     Condition,
     DamageType,
 )
-from Model.Content.CombatEffect import CombatEffect
+from Model.Content.CombatArea import CombatArea, CombatAreaShape
+from Model.Content.CombatEffect import (
+    CombatDamage,
+    CombatEffect,
+    CombatHitPoints,
+    CombatTargets,
+    EffectRoll,
+)
 from Model.Content.Feature import (
     ActionType,
     Feature,
@@ -151,6 +158,35 @@ class LandsAid(Feature):
             "The damage and healing increase by 1d6 when you reach Druid levels 10 (3d6) and 14 (4d6)."
         )
         return description
+
+    def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
+        # A use of Wild Shape (its parent) with its own Magic action: the
+        # thorns, then the flowers healing one creature of your choice in
+        # the Sphere, part of the same action (picked after, by hand: one
+        # creature, not each one the thorns hit).
+        dice = LANDS_AID_DICE.at(character)
+        return [
+            CombatEffect(
+                name="Land's Aid: thorns",
+                roll=EffectRoll.SAVE,
+                save_ability=Ability.CONSTITUTION,
+                half_on_success=True,
+                damage=(CombatDamage(dice, DamageType.NECROTIC),),
+                area=CombatArea(CombatAreaShape.SPHERE, 10, point_within_ft=60),
+                notes=("Each creature of your choice in the Sphere.",),
+            ),
+            CombatEffect(
+                name="Land's Aid: flowers",
+                healing=CombatHitPoints(dice),
+                targets=CombatTargets(1),
+                action_type=ActionType.NO_ACTION,
+                spends_use=False,
+                notes=(
+                    "Right after the thorns: one creature of your choice in the"
+                    " Sphere.",
+                ),
+            ),
+        ]
 
 
 class NaturalRecovery(Feature):

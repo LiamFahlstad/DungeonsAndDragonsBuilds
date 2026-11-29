@@ -1,5 +1,6 @@
 from Core.Definitions import (
     CharacterClass,
+    Condition,
     DamageType,
     Ability,
 )
@@ -15,6 +16,7 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
+from Model.Content.CombatEffect import CombatEffect
 from Model.Content.Improvements import DamageResistance
 from Model.Ledger.LedgerWriter import LedgerWriter
 from CharacterContent.Spells.SpellLists import WizardLevel5Spells
@@ -239,6 +241,8 @@ class TelekineticAdept(Feature):
 
 
 class GuardedMind(Feature):
+    untriggered = "Its owner's own turn starting isn't an event a row can come with (only a badge's AtTurnStart): pick it as your turn starts."
+
     def __init__(self):
         super().__init__(
             name="Guarded Mind",
@@ -269,6 +273,22 @@ class GuardedMind(Feature):
     def get_description(self, character: CharacterView) -> str:
         description = "You have Resistance to Psychic damage. Moreover, if you start your turn with the Charmed or Frightened condition, you can expend a Psionic Energy Die (no action required) and end every effect on yourself giving you those conditions."
         return description
+
+    def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
+        # A Psionic Energy Die of Psionic Power (its parent), no action
+        # required (not Psionic Power's action). The Psychic Resistance is
+        # the sheet's.
+        return [
+            CombatEffect(
+                ends_conditions=(Condition.CHARMED, Condition.FRIGHTENED),
+                targets_self=True,
+                action_type=ActionType.NO_ACTION,
+                notes=(
+                    "If you start your turn with the Charmed or Frightened"
+                    " condition.",
+                ),
+            )
+        ]
 
 
 class BulwarkOfForce(Feature):

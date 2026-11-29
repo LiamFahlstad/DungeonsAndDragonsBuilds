@@ -1,5 +1,14 @@
-from Core.Definitions import Skill
-from Model.Content.CombatEffect import CombatEffect
+from CharacterContent.Features.ClassFeatures.Monk.MonkFeatures import MARTIAL_ARTS_DIE
+from Core.Definitions import DamageType, Skill
+from Model.Content.CombatEffect import (
+    CombatDamage,
+    CombatEffect,
+    CombatHitPoints,
+    CombatTargets,
+    with_bonus,
+)
+from Model.Content.CombatModifiers import AttackKind
+from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
 from Model.Content.Feature import (
     Feature,
     FeatureUses,
@@ -98,6 +107,25 @@ class HandOfHarm(Feature):
         description = "Once per turn when you hit a creature with an Unarmed Strike and deal damage, you can expend 1 Focus Point to deal extra Necrotic damage equal to one roll of your Martial Arts die plus your Wisdom modifier."
         return description
 
+    def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
+        # A use of Monk's Focus (its parent): 1 Focus Point, asked as an
+        # Unarmed Strike hits and deals damage, once per turn: one roll of
+        # the Martial Arts die + Wisdom modifier.
+        amount = with_bonus(
+            MARTIAL_ARTS_DIE.at(character), character.get_wisdom_modifier()
+        )
+        return [
+            CombatEffect(
+                damage=(CombatDamage(amount, DamageType.NECROTIC),),
+                trigger=CombatTrigger(
+                    TriggerEvent.HIT,
+                    attacks=AttackKind.UNARMED,
+                    needs_damage=True,
+                    once_per_turn=True,
+                ),
+            )
+        ]
+
 
 class HandOfHealing(Feature):
     def __init__(self):
@@ -137,6 +165,29 @@ class HandOfHealing(Feature):
             "When you use your Flurry of Blows, you can replace one of the Unarmed Strikes with a use of this feature without expending a Focus Point for the healing."
         )
         return description
+
+    def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
+        # A use of Monk's Focus (its parent), 1 Focus Point, with its own
+        # Magic action; or, in place of one Unarmed Strike of Flurry of
+        # Blows, free and part of Flurry's Bonus Action. A roll of the
+        # Martial Arts die + Wisdom modifier.
+        healing = CombatHitPoints(
+            with_bonus(MARTIAL_ARTS_DIE.at(character), character.get_wisdom_modifier())
+        )
+        return [
+            CombatEffect(healing=healing, targets=CombatTargets(1)),
+            CombatEffect(
+                name="Hand of Healing (Flurry of Blows)",
+                healing=healing,
+                targets=CombatTargets(1),
+                action_type=ActionType.NO_ACTION,
+                spends_use=False,
+                notes=(
+                    "In place of one of the Unarmed Strikes of your Flurry of"
+                    " Blows: a creature you touch.",
+                ),
+            ),
+        ]
 
 
 class ImplementsOfMercy(Feature):
@@ -243,6 +294,41 @@ class FlurryOfHealingAndHarm(Feature):
             "You can use these benefits a total number of times equal to your Wisdom modifier (minimum of once). You regain all expended uses when you finish a Long Rest."
         )
         return description
+
+    def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
+        # Each benefit spends one of its own uses, no Focus Point, as part
+        # of Flurry of Blows (no action of its own). Hand of Healing's and
+        # Hand of Harm's amount: the Martial Arts die + Wisdom modifier.
+        amount = with_bonus(
+            MARTIAL_ARTS_DIE.at(character), character.get_wisdom_modifier()
+        )
+        return [
+            CombatEffect(
+                name="Flurry of Healing and Harm: Hand of Healing",
+                healing=CombatHitPoints(amount),
+                targets=CombatTargets(1),
+                action_type=ActionType.NO_ACTION,
+                notes=(
+                    "In place of an Unarmed Strike of your Flurry of Blows: a"
+                    " creature you touch.",
+                ),
+            ),
+            CombatEffect(
+                name="Flurry of Healing and Harm: Hand of Harm",
+                damage=(CombatDamage(amount, DamageType.NECROTIC),),
+                action_type=ActionType.NO_ACTION,
+                trigger=CombatTrigger(
+                    TriggerEvent.HIT,
+                    attacks=AttackKind.UNARMED,
+                    needs_damage=True,
+                    once_per_turn=True,
+                    when=(
+                        "it was an Unarmed Strike of your Flurry of Blows and you"
+                        " haven't used Hand of Harm this turn"
+                    ),
+                ),
+            ),
+        ]
 
     def regained_on(self, character: CharacterView) -> "RegainedOn | None":
         return RegainedOn.LONG_REST

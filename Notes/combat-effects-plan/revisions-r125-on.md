@@ -707,3 +707,45 @@ Better solutions found while building, numbered R1 onwards across three files: [
   variant of each Step of the Wind row, no action). Tests:
   `tests/test_combat_adjustments.py` (variants on Wei Stonefist's picker
   rows, conflicts, the order, Concentration).
+- **R182. 9.17's bug and wiring rows** (2026-11-29, Phase 9, step 9.17).
+  DI-121's suggested fix ("a `spends_use=False` row costs no action") was
+  narrower in the end: Uncanny Dodge, Deflect Attacks and Patient Defense:
+  Disengage are plain features' `spends_use=False` rows that still cost
+  their Reaction or Bonus Action. So only an *extension's* free row stops
+  taking its parent's action (`_described_feature_options`: the parent's
+  action only for a row that is a use of it); a plain feature's free second
+  step says `action_type=NO_ACTION` (R181). DI-122: `EffectOption.type_choices`
+  keeps the choices of a roll whose type is left to choose, and
+  `_typed_like_the_hit` gives it the hit weapon's type only when that's
+  among them; a fired Divine Fury row on a longsword hit is "not used" in
+  the pop-up and typed with Edit. Wiring (DI-120, DI-123, DI-124, DI-126,
+  DI-037): `extends=` on Quivering Palm, Hand of Harm, Hand of Healing,
+  Hand of Ultimate Mercy (Monk's Focus), Vow of Enmity (Channel Divinity),
+  Mantle of Inspiration, Inspiring Movement, Tandem Footwork (Bardic
+  Inspiration), Land's Aid, Nature's Sanctuary, Wrath of the Sea, Starry
+  Form (Wild Shape) and Guarded Mind (Psionic Power). Not planned: that
+  made Physician's Touch (`extends=HandOfHarm`) and Twinkling
+  Constellations and Full of Stars (`extends=StarryForm`) extensions of an
+  extension, which `ExtensionTree` couldn't find by type (it looked among
+  plain features only) and the sheet didn't nest. `_find_parent`
+  (`Model/FeatureGrants.py`) now falls back to the extensions when no plain
+  feature is of the type, and the sheet's cards nest an extension's own
+  extensions (`Presentation/FeatureCards._write_extension_blocks`,
+  `FeatureOrder.ordered_descendants` for the per-level pages). Eleven
+  example sheets changed only by the wired cards moving under their
+  parents ("Extends Monk's Focus"); goldens regenerated. Side effect:
+  Starry Form's text-read row is gone (an undescribed extension has no
+  row), which closes DI-119. Mantle of Majesty's `extends=BardicInspiration`
+  is left: it has uses of its own, so its rows count those. Tests:
+  `tests/test_extension_rows.py`. Then described (the `feature-combat-effects`
+  agent): Frenzy, Vow of Enmity, Avenging Angel, Quivering Palm, Divine
+  Fury, Fanatical Focus, Land's Aid, Hand of Harm, Hand of Healing, Flurry
+  of Healing and Harm, Wrath of the Sea, Stormborn, Aquatic Affinity and
+  Guarded Mind (`tests/test_subclass_sweep_917.py`). Quivering Palm is five
+  rows, not the plan's two: `ends_conditions` on a save row ends only on
+  targets that fail, so ending the vibrations is a row with no roll and the
+  save a `USES` row after it (now in the skill's rubric). Physician's Touch
+  and Power of the Wilds stay `None` (Phase 10's `AddConditions`; 9.4 and a
+  no-armor gate). `combat_effects.py` (`check`, `draft`, `add`) was broken
+  by ae0f82cf's spell-class API (DI-128) and builds its name index from
+  `ClassSpell.all_classes()` now.

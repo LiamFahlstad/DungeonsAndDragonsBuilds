@@ -87,25 +87,25 @@ Part of the [combat effects plan](README.md).
   roll real dice and fail at random, on a clean HEAD too.
 - **DI-110** (open, 9.13): monster traits that roll a save (Death Burst,
   ...) have no combat effects: no picker row, no save table.
-- **DI-119** (open, 9.12, found in the subclass sweep): Starry Form has no
+- **DI-119** (**fixed**, R182: Starry Form is an extension of Wild Shape now, and an undescribed extension has no row; 9.12, found in the subclass sweep): Starry Form has no
   combat effects yet, and its row read from the text gives its druid
   Incapacitated (the text says the form ends when you're Incapacitated).
-- **DI-120** (open, 9.17, subclass sweep): Vow of Enmity and Quivering Palm
+- **DI-120** (**fixed**, R182; 9.17, subclass sweep): Vow of Enmity and Quivering Palm
   aren't granted with `extends=` their parent (Channel Divinity, Monk's
   Focus), so their rows can't spend its uses.
-- **DI-121** (open, 9.17, subclass sweep): a feature row with
+- **DI-121** (**fixed**, R182, for an extension's free row; a plain feature's keeps its action; 9.17, subclass sweep): a feature row with
   `spends_use=False` still takes its feature's or parent's action cost
   (`_described_feature_option`); Relentless Rage and Persistent Rage cost a
   Bonus Action today, and Frenzy and Avenging Angel wait for the fix.
-- **DI-122** (open, 9.17, subclass sweep): a triggered row's damage type
+- **DI-122** (**fixed**, R182; 9.17, subclass sweep): a triggered row's damage type
   left to choose takes the hit weapon's type even when it isn't one of its
   choices (`_typed_like_the_hit`, `Combat/Fight/picked.py`). Divine Fury
   (Necrotic or Radiant) is left `None` until it fills the type only when
   it's among the choices.
-- **DI-123** (open, 9.12, subclass sweep): Mantle of Inspiration expends a
+- **DI-123** (**fixed**, R182; 9.12, subclass sweep): Mantle of Inspiration expends a
   Bardic Inspiration use but isn't granted with `extends=` it
   (`BardGlamour.py`); its row would spend nothing. Left `None`.
-- **DI-124** (open, 9.17, subclass sweep): Mercy's Hand of Harm, Hand of
+- **DI-124** (**fixed**, R182, with nested extensions by type; 9.17, subclass sweep): Mercy's Hand of Harm, Hand of
   Healing and Hand of Ultimate Mercy spend Focus Points but aren't granted
   with `extends=` Monk's Focus (`MonkMercy.py`); Physician's Touch extends
   Hand of Harm only. All left `None`.
@@ -113,7 +113,7 @@ Part of the [combat effects plan](README.md).
   (Dexterity and the Bardic Inspiration die on an Unarmed Strike) isn't on
   the sheet's Unarmed Strike, so the sheet and the picker's weapon row are
   wrong for a Dance Bard; adjustments don't reach weapon rows (Phase 10).
-- **DI-126** (open, 9.3, 9.14, subclass sweep): Dance's Inspiring Movement
+- **DI-126** (**fixed**, R182; 9.3, 9.14, subclass sweep): Dance's Inspiring Movement
   and Tandem Footwork expend Bardic Inspiration but aren't wired as its
   extensions (`BardDance.py`). Both left `None`.
 - Found and fixed: `test_an_entry_rides_only_on_its_own_sources_record` found

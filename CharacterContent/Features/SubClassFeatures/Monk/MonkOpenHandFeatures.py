@@ -12,10 +12,13 @@ from Model.Content.CombatAdjustments import (
 )
 from Core.Definitions import (
     Ability,
+    CharacterClass,
     Condition,
+    DamageType,
 )
 from Model.Content.CombatEffect import (
     CombatCondition,
+    CombatDamage,
     CombatEffect,
     CombatHitPoints,
     CombatPush,
@@ -323,3 +326,60 @@ class QuiveringPalm(Feature):
             "You can have only one creature under the effect of this feature at a time. You can end the vibrations harmlessly (no action required)."
         )
         return description
+
+    def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
+        # A use of Monk's Focus (its parent), 4 Focus Points, asked as an
+        # Unarmed Strike hits: the vibrations are a badge on the creature
+        # hit. Ending them takes an action, or one attack of the Attack
+        # action (then the row takes no action of its own), and takes the
+        # badge off; the save comes after, whatever its result, at the Focus
+        # save DC (8 + Wisdom modifier + Proficiency Bonus).
+        level = character.get_class_level(CharacterClass.MONK)
+        dc = MonksFocus().calculate_dc(character)
+        end = "Quivering Palm: end the vibrations"
+        in_place = f"{end} (an attack)"
+
+        def ending(name: str, action: ActionType, notes: tuple[str, ...]):
+            return CombatEffect(
+                name=name,
+                ends_conditions=("Quivering Palm",),
+                action_type=action,
+                spends_use=False,
+                notes=notes,
+            )
+
+        def burst(name: str, after: str) -> CombatEffect:
+            return CombatEffect(
+                name=name,
+                roll=EffectRoll.SAVE,
+                save_ability=Ability.CONSTITUTION,
+                dc=dc,
+                half_on_success=True,
+                damage=(CombatDamage("10d12", DamageType.FORCE),),
+                spends_use=False,
+                trigger=CombatTrigger(TriggerEvent.USES, optional=False, after=after),
+            )
+
+        return [
+            CombatEffect(
+                conditions=(
+                    CombatCondition(
+                        "Quivering Palm", duration_seconds=level * 24 * 60 * 60
+                    ),
+                ),
+                uses_spent=4,
+                trigger=CombatTrigger(TriggerEvent.HIT, attacks=AttackKind.UNARMED),
+                notes=("Only one creature at a time has the vibrations.",),
+            ),
+            ending(end, ActionType.ACTION, ()),
+            ending(
+                in_place,
+                ActionType.NO_ACTION,
+                (
+                    "In place of one of the attacks of your Attack action, on"
+                    " your turn.",
+                ),
+            ),
+            burst("Quivering Palm: vibrations", end),
+            burst("Quivering Palm: vibrations (an attack)", in_place),
+        ]

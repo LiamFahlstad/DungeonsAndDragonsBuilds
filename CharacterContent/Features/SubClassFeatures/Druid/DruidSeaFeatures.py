@@ -1,6 +1,10 @@
 from Core.Definitions import (
     Ability,
+    CharacterClass,
+    CreatureSize,
+    DamageType,
 )
+from Model.Content.CombatAdjustments import PARENT, AddBadgeModifiers, Adjustment
 from Model.Content.Feature import (
     Feature,
     FeatureActivation,
@@ -9,7 +13,20 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Model.Content.CombatEffect import CombatEffect
+from Model.Content.CombatEffect import (
+    CombatCondition,
+    CombatDamage,
+    CombatEffect,
+    CombatPush,
+    EffectRoll,
+)
+from Model.Content.CombatModifiers import (
+    EndEvent,
+    EndsWhen,
+    Movement,
+    Resistance,
+)
+from Model.Content.CombatTriggers import CombatTrigger, TriggerAim, TriggerEvent
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table, dc_formula
 
@@ -115,6 +132,55 @@ class WrathOfTheSea(Feature):
         )
         return description
 
+    def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
+        # A use of Wild Shape (its parent) and its Bonus Action: the
+        # Emanation is a badge on its owner. The spray comes as it's
+        # manifested (part of that Bonus Action), then as a Bonus Action on
+        # later turns, neither spending another use. Aquatic Affinity (Druid
+        # level 6, an extension of this) makes the Emanation 10 feet.
+        size = 10 if character.get_class_level(CharacterClass.DRUID) >= 6 else 5
+        dice = f"{max(1, character.get_wisdom_modifier())}d6"
+        where = f"another creature you can see in the {size}-foot Emanation."
+
+        def spray(**fields) -> CombatEffect:
+            return CombatEffect(
+                roll=EffectRoll.SAVE,
+                save_ability=Ability.CONSTITUTION,
+                damage=(CombatDamage(dice, DamageType.COLD),),
+                push=CombatPush(15, up_to=True, largest=CreatureSize.LARGE),
+                spends_use=False,
+                **fields,
+            )
+
+        return [
+            CombatEffect(
+                conditions=(
+                    CombatCondition(
+                        "Wrath of the Sea",
+                        duration_seconds=10 * 60,
+                        modifiers=(EndsWhen((EndEvent.INCAPACITATED,)),),
+                    ),
+                ),
+                targets_self=True,
+                notes=(
+                    "It ends early if you dismiss it (no action required) or"
+                    " manifest it again.",
+                ),
+            ),
+            spray(
+                name="Wrath of the Sea: spray",
+                action_type=ActionType.NO_ACTION,
+                trigger=CombatTrigger(
+                    TriggerEvent.USES, after="Wrath of the Sea", aim=TriggerAim.ANOTHER
+                ),
+                notes=(f"As you manifest it: {where}",),
+            ),
+            spray(
+                name="Wrath of the Sea: spray (later turns)",
+                notes=(f"On a later turn of yours while it lasts: {where}",),
+            ),
+        ]
+
 
 class AquaticAffinity(Feature):
     def __init__(self):
@@ -143,6 +209,11 @@ class AquaticAffinity(Feature):
             "In addition, you gain a Swim Speed equal to your Speed."
         )
         return description
+
+    def movement(self, character: CharacterView) -> Movement:
+        # "You gain a Swim Speed equal to your Speed." Its 10-foot Emanation
+        # is in Wrath of the Sea's rows, from the Druid level.
+        return Movement(swims=True)
 
 
 class Stormborn(Feature):
@@ -174,6 +245,33 @@ class Stormborn(Feature):
             "Resistance. You have Resistance to Cold, Lightning, and Thunder damage."
         )
         return description
+
+    def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
+        # It only changes Wrath of the Sea's badge.
+        return []
+
+    def combat_adjustments(self, character: CharacterView) -> tuple[Adjustment, ...]:
+        # While Wrath of the Sea (its parent) is on: "a Fly Speed equal to
+        # your Speed" and Resistance to Cold, Lightning and Thunder damage.
+        return (
+            Adjustment(
+                PARENT,
+                (
+                    AddBadgeModifiers(
+                        (
+                            Movement(flies=True),
+                            Resistance(
+                                (
+                                    DamageType.COLD,
+                                    DamageType.LIGHTNING,
+                                    DamageType.THUNDER,
+                                )
+                            ),
+                        )
+                    ),
+                ),
+            ),
+        )
 
 
 class OceanicGift(Feature):

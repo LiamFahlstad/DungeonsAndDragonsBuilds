@@ -9,7 +9,17 @@ from Model.Content.Feature import (
 )
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph, Table
-from Model.Content.CombatEffect import CombatEffect
+from Core.Definitions import Ability, Condition
+from Model.Content.CombatEffect import CombatCondition, CombatEffect, EffectRoll
+from Model.Content.CombatModifiers import (
+    AtTurnStart,
+    AttacksAgainst,
+    EndEvent,
+    EndsWhen,
+    Movement,
+    RollMode,
+    WhoseTurn,
+)
 
 
 class OathOfVengeanceSpells(Feature):
@@ -54,6 +64,8 @@ class OathOfVengeanceSpells(Feature):
 
 
 class VowOfEnmity(Feature):
+    untriggered = "Taking the Attack action isn't an event the simulator sees: pick it as the action is taken."
+
     def __init__(self):
         super().__init__(
             name="Vow of Enmity",
@@ -93,6 +105,28 @@ class VowOfEnmity(Feature):
             "If the creature drops to 0 Hit Points before the vow ends, you can transfer the vow to a different creature within 30 feet of yourself (no action required)."
         )
         return description
+
+    def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
+        # A use of Channel Divinity (its parent), as part of the Attack
+        # action: Advantage on its owner's attack rolls against the target.
+        return [
+            CombatEffect(
+                conditions=(
+                    CombatCondition(
+                        "Vow of Enmity",
+                        duration_seconds=60,  # or until used again
+                        modifiers=(AttacksAgainst(RollMode.ADVANTAGE, by_caster=True),),
+                    ),
+                ),
+                notes=(
+                    "Used as you take the Attack action, on a creature you can"
+                    " see within 30 feet. It ends early if you use it again.",
+                    "If the creature drops to 0 Hit Points before the vow ends,"
+                    " you can move the vow to a different creature within 30"
+                    " feet of you (no action required).",
+                ),
+            )
+        ]
 
 
 class RelentlessAvenger(Feature):
@@ -207,3 +241,56 @@ class AvengingAngel(Feature):
             "Frightful Aura. Whenever an enemy starts its turn in your Aura of Protection, that creature must succeed on a Wisdom saving throw or have the Frightened condition for 1 minute or until it takes any damage. Attack rolls against the Frightened creature have Advantage."
         )
         return description
+
+    def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
+        # Its own use and Bonus Action: wings and the Frightful Aura on its
+        # owner. The aura's save, as each enemy starts its turn in the Aura
+        # of Protection, is part of the feature already used: no action.
+        # The text gives no DC: a Paladin's spell save DC (Charisma).
+        aura = "Avenging Angel: Frightful Aura"
+        dc = character.calculate_difficulty_class_for_ability(Ability.CHARISMA)
+        return [
+            CombatEffect(
+                conditions=(
+                    CombatCondition(
+                        "Avenging Angel",
+                        duration_seconds=10 * 60,
+                        modifiers=(
+                            Movement(fly_ft=60, hovers=True),
+                            AtTurnStart(
+                                aura,
+                                WhoseTurn.ENEMY,
+                                when="it starts its turn in your Aura of Protection",
+                            ),
+                        ),
+                    ),
+                ),
+                targets_self=True,
+                notes=(
+                    "It ends early if you end it (no action required).",
+                    "With no use left, you can expend a level 5 spell slot (no"
+                    " action required) to restore it.",
+                ),
+            ),
+            CombatEffect(
+                name=aura,
+                roll=EffectRoll.SAVE,
+                save_ability=Ability.WISDOM,
+                dc=dc,
+                conditions=(
+                    CombatCondition(Condition.FRIGHTENED, duration_seconds=60),
+                    # "or until it takes any damage. Attack rolls against the
+                    # Frightened creature have Advantage."
+                    CombatCondition(
+                        "Frightful Aura",
+                        duration_seconds=60,
+                        modifiers=(
+                            AttacksAgainst(RollMode.ADVANTAGE),
+                            EndsWhen((EndEvent.TAKES_DAMAGE,)),
+                        ),
+                    ),
+                ),
+                action_type=ActionType.NO_ACTION,
+                spends_use=False,
+            ),
+        ]

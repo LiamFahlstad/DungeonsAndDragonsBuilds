@@ -4,13 +4,24 @@ from Model.Content.CombatAdjustments import (
     Adjustment,
     AlsoEnds,
 )
+from CharacterContent.Features.ClassFeatures.Barbarian.BarbarianFeatures import (
+    get_rage_damage_bonus,
+)
 from Core.Definitions import (
     Ability,
+    CharacterClass,
     Condition,
+    DamageType,
 )
 from Model.Content.CombatArea import CombatArea, CombatAreaShape
-from Model.Content.CombatEffect import CombatCondition, CombatEffect, EffectRoll
+from Model.Content.CombatEffect import (
+    CombatCondition,
+    CombatDamage,
+    CombatEffect,
+    EffectRoll,
+)
 from Model.Content.CombatModifiers import ConditionImmunity
+from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
 from Model.Content.Feature import (
     ActionType,
     Feature,
@@ -52,6 +63,41 @@ class Frenzy(Feature):
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.ENEMY
+
+    def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
+        # "You deal extra damage to the first target you hit on your turn
+        # with a Strength-based attack": it happens (no use of Rage spent, no
+        # action), the weapon's or Unarmed Strike's type. Whether Reckless
+        # Attack was used and the attack used Strength is the GM's.
+        level = character.get_class_level(CharacterClass.BARBARIAN)
+        weapon_types = (
+            DamageType.BLUDGEONING,
+            DamageType.PIERCING,
+            DamageType.SLASHING,
+        )
+        return [
+            CombatEffect(
+                damage=(
+                    CombatDamage(
+                        f"{get_rage_damage_bonus(level)}d6", None, weapon_types
+                    ),
+                ),
+                spends_use=False,
+                trigger=CombatTrigger(
+                    TriggerEvent.HIT,
+                    optional=False,
+                    once_per_turn=True,
+                    when=(
+                        "it's your turn, your Rage is active, you used Reckless"
+                        " Attack this turn and the attack used Strength"
+                    ),
+                ),
+                notes=(
+                    "The damage is the weapon's or Unarmed Strike's type. Picked"
+                    " by hand after a Critical Hit, roll the dice twice.",
+                ),
+            )
+        ]
 
 
 class MindlessRage(Feature):

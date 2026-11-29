@@ -11,15 +11,22 @@ from Model.Content.Feature import (
 )
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph
+from CharacterContent.Features.ClassFeatures.Barbarian.BarbarianFeatures import (
+    get_rage_damage_bonus,
+)
+from Core.Definitions import DamageType
 from Model.Content.CombatEffect import (
     CombatCondition,
+    CombatDamage,
     CombatEffect,
     CombatHitPoints,
     CombatTargets,
     TurnEdge,
     TurnOf,
+    with_bonus,
 )
 from Model.Content.CombatModifiers import D20Mode, D20Test, RollMode
+from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
 
 
 class DivineFury(Feature):
@@ -52,6 +59,35 @@ class DivineFury(Feature):
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.ENEMY
+
+    def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
+        # "On each of your turns while your Rage is active, the first
+        # creature you hit with a weapon or an Unarmed Strike takes extra
+        # damage": it happens, spending no use of Rage and no action. The
+        # type is chosen each time: a hit's weapon type isn't one of them,
+        # so the GM gives it.
+        level = character.get_class_level(Definitions.CharacterClass.BARBARIAN)
+        return [
+            CombatEffect(
+                damage=(
+                    CombatDamage(
+                        with_bonus("1d6", level // 2),
+                        None,
+                        (DamageType.NECROTIC, DamageType.RADIANT),
+                    ),
+                ),
+                spends_use=False,
+                trigger=CombatTrigger(
+                    TriggerEvent.HIT,
+                    optional=False,
+                    once_per_turn=True,
+                    when=(
+                        "it's your turn, your Rage is active and you hit with a"
+                        " weapon or an Unarmed Strike"
+                    ),
+                ),
+            )
+        ]
 
 
 class WarriorOfTheGods(Feature):
@@ -146,6 +182,25 @@ class FanaticalFocus(Feature):
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.SELF
+
+    def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
+        # Asked as a save the simulator rolls fails; it spends no use of
+        # Rage. Its once per active Rage isn't counted: it's asked.
+        level = character.get_class_level(Definitions.CharacterClass.BARBARIAN)
+        return [
+            CombatEffect(
+                targets_self=True,
+                spends_use=False,
+                trigger=CombatTrigger(
+                    TriggerEvent.FAILS_SAVE,
+                    when=(
+                        "your Rage is active and you haven't used Fanatical Focus"
+                        " during it"
+                    ),
+                ),
+                reroll_save=get_rage_damage_bonus(level),
+            )
+        ]
 
 
 class ZealousPresence(Feature):
