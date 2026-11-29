@@ -1,6 +1,6 @@
 """What one use of a spell, a feature or a monster's ability does in a fight,
 so the combat simulator doesn't have to read it from the rules text. One
-model for all three (Notes/combat-effects-plan.md):
+model for all three (Notes/combat-effects-plan/):
 
 - a feature says it in Python (Feature.combat_effects);
 - a spell says it in Python, in its class in CharacterContent/Spells/

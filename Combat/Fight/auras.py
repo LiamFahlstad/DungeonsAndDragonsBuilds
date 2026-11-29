@@ -1,4 +1,4 @@
-"""Auras and Pack Tactics, with no Qt (Notes/combat-effects-plan.md, step
+"""Auras and Pack Tactics, with no Qt (Notes/combat-effects-plan/, step
 9.4): always-on modifiers that depend on where creatures stand, which the
 battle map's distances settle, and which are only noted for the GM where it
 can't (a creature off the map, the map not in use: plan principle 8).

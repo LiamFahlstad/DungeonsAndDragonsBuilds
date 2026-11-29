@@ -1,4 +1,4 @@
-"""What a creature answers being hit or damaged with (Notes/combat-effects-plan.md,
+"""What a creature answers being hit or damaged with (Notes/combat-effects-plan/,
 step 6.5): HIT_BY rows asked as a hit lands, before its damage (Shield,
 Deflect Attacks, Stone's Endurance), TAKES_DAMAGE rows asked after damage from
 a creature (Hellish Rebuke, Storm's Thunder), the Reaction they spend, and

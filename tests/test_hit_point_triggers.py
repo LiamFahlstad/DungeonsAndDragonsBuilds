@@ -1,4 +1,4 @@
-"""What Hit Points reaching 0 triggers (Notes/combat-effects-plan.md, step
+"""What Hit Points reaching 0 triggers (Notes/combat-effects-plan/, step
 6.6): DROPS_TO_ZERO rows asked as damage would drop their owner to 0, before
 it does (Relentless Endurance, Relentless Rage), REDUCES_TO_ZERO rows of the
 creature that did it (Dark One's Blessing), CombatEffect.drops_to and the

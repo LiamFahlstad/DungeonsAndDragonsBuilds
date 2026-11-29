@@ -327,7 +327,7 @@ No test covers roll_extra_damage(plan, critical) from turn_panel_mixin.py:368 (p
 - **Area:** combat-simulator
 - **Where:** `Combat/CombatUIQt/conditions_mixin.py (slot_combo, _apply_custom_effect)`
 
-The Custom Effect dialog's slot box is both the cost and the upcast level. A row that is a later step of one casting (Ice Knife's explosion, Spirit Guardians: damage, Heroism's temp HP) spends no slot, so it starts at 'No spell slot' with the spell's own dice; choosing a higher slot to get the upcast dice also spends that slot. Nothing remembers the slot the spell was cast with. Suggestion: keep the cast's slot level on the caster's active spell (or the badge's record) and fill a later step's damage at that level without spending; Notes/combat-effects-plan.md Q29.
+The Custom Effect dialog's slot box is both the cost and the upcast level. A row that is a later step of one casting (Ice Knife's explosion, Spirit Guardians: damage, Heroism's temp HP) spends no slot, so it starts at 'No spell slot' with the spell's own dice; choosing a higher slot to get the upcast dice also spends that slot. Nothing remembers the slot the spell was cast with. Suggestion: keep the cast's slot level on the caster's active spell (or the badge's record) and fill a later step's damage at that level without spending; Notes/combat-effects-plan/ Q29.
 
 **History**
 - 2026-11-10 main session (combat effects 3.5): found
@@ -1054,7 +1054,7 @@ damage_mixin only notes what players learn from an attack roll (known AC etc.) w
 - **Area:** content-scraper
 - **Where:** `CharacterContent/Spells/spells_dnd2024.json`, `CharacterContent/Spells/spells_dnd5e.json`
 
-SpellRules stores components as Component flags plus a material (Notes/combat-effects-plan.md, Spells as classes), so a record's components must read 'V, S, M (...)'. These don't: Ashardalon's Stride 'V,S'; Gate 'V, S, M(a diamond worth 5,000+ GP)'; Imprisonment 'V, S, M(a statuette of the target worth 5,000+ GP)'; Yolande's Regal Presence 'Component: V, S, M (a miniature tiara)'; Gate Seal None. They're scrape errors: fix them in the scraper (never by hand in the source JSON), re-scrape, and the converter takes them.
+SpellRules stores components as Component flags plus a material (Notes/combat-effects-plan/, Spells as classes), so a record's components must read 'V, S, M (...)'. These don't: Ashardalon's Stride 'V,S'; Gate 'V, S, M(a diamond worth 5,000+ GP)'; Imprisonment 'V, S, M(a statuette of the target worth 5,000+ GP)'; Yolande's Regal Presence 'Component: V, S, M (a miniature tiara)'; Gate Seal None. They're scrape errors: fix them in the scraper (never by hand in the source JSON), re-scrape, and the converter takes them.
 
 **History**
 - 2026-11-08 main-session: found

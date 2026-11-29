@@ -6,7 +6,7 @@ monster with a known DC and attack bonus.
 A change to how a spell, feature or monster ability fills the form shows up
 here as a field-by-field diff. Read it before regenerating with
 UPDATE_SNAPSHOTS=1: a row that changed without meaning to is a bug
-(Notes/combat-effects-plan.md, Q1).
+(Notes/combat-effects-plan/, Q1).
 """
 
 import re

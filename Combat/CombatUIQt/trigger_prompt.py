@@ -1,4 +1,4 @@
-"""The pop-up that asks the GM about what a hit triggers (Notes/combat-effects-plan.md,
+"""The pop-up that asks the GM about what a hit triggers (Notes/combat-effects-plan/,
 step 6.3): one per Apply, a checkbox per (target, triggered row), every one
 checked to start with. Apply uses the checked ones, Edit opens the Custom
 Effect dialog for each checked one with its row picked, and Skip (or Esc)

@@ -2,7 +2,7 @@
 SpellRules record, and what it does as methods (combat_effects(),
 improved_description, summons()). SpellFactory uses the class of a spell's
 name instead of its JSON record; a spell without a class still comes from
-the JSON (DataSpell). See Notes/combat-effects-plan.md, "Spells as classes".
+the JSON (DataSpell). See Notes/combat-effects-plan/, "Spells as classes".
 
     class Fireball(ClassSpell):
         rules = SpellRules(

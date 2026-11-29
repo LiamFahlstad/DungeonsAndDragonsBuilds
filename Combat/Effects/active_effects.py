@@ -1,5 +1,5 @@
 """Lasting effects on a combatant: char["active_effects"], one plain dict per
-effect (Notes/combat-effects-plan.md, Phase 3 and Decision 5), so undo and
+effect (Notes/combat-effects-plan/, Phase 3 and Decision 5), so undo and
 log replay copy and save them like any other combatant state.
 
 An effect is named like the badge it shows (a condition, "Bless", "Hexed",

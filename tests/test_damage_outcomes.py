@@ -1,4 +1,4 @@
-"""Damage outcomes (Notes/combat-effects-plan.md, step 9.5): Evasion changes
+"""Damage outcomes (Notes/combat-effects-plan/, step 9.5): Evasion changes
 what a Dexterity save for half damage does, Uncanny Dodge halves a hit's
 damage, and a structured Regeneration is reminded of as its turn starts.
 

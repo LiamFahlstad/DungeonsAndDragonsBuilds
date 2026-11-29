@@ -1,4 +1,4 @@
-"""A spell's later steps, asked as its first one lands (Notes/combat-effects-plan.md,
+"""A spell's later steps, asked as its first one lands (Notes/combat-effects-plan/,
 step 6.7): `after=` on a spell's rows, the USES event (after a row picked and
 applied in the Custom Effect dialog) and CombatTrigger.aim, who a triggered
 row goes on.

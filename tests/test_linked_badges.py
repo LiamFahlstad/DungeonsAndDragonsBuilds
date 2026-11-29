@@ -1,5 +1,5 @@
 """A spell's or feature's own badge beside the rules conditions it gives
-(Notes/combat-effects-plan.md, R125-R126): Friends gives Charmed, and the
+(Notes/combat-effects-plan/, R125-R126): Friends gives Charmed, and the
 card shows "Friends" too, with the spell's card, so it says where the Charmed
 is from; Turn Undead gives Frightened and Incapacitated and a "Turn Undead"
 badge with the feature's card. The two are one effect: taking either off

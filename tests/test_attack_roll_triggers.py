@@ -1,4 +1,4 @@
-"""What answers an attack roll before it's rolled (Notes/combat-effects-plan.md,
+"""What answers an attack roll before it's rolled (Notes/combat-effects-plan/,
 Q65): TriggerEvent.ATTACKS, asked of everyone else in the fight as the
 Custom Effect dialog or a monster's action button is about to roll one.
 Gabriel's Warding Flare is the source. Its rules text (Light Domain Cleric

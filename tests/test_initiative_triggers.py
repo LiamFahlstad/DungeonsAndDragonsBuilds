@@ -1,4 +1,4 @@
-"""What rolling Initiative triggers (Notes/combat-effects-plan.md, step 6.7):
+"""What rolling Initiative triggers (Notes/combat-effects-plan/, step 6.7):
 ROLLS_INITIATIVE rows, given or asked about once as the fight starts, and
 CombatEffect.regains, the expended feature uses a row gives back.
 

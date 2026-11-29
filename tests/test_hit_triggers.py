@@ -1,4 +1,4 @@
-"""What a hit triggers (Notes/combat-effects-plan.md, Phase 6, steps 6.1-6.3):
+"""What a hit triggers (Notes/combat-effects-plan/, Phase 6, steps 6.1-6.3):
 CombatTrigger as data, Combat/Effects/triggers.py's outcome_firings with
 its gates and modes, and the combat window's three hit paths, the pop-up and
 the setting.

@@ -455,7 +455,7 @@ class Feature(Effect):
         simulator makes for `character` (Model/Content/CombatModifiers.py),
         as a badge's modifiers do while it's on: Brave's Advantage on saves
         to avoid or end Frightened, War Caster's on Concentration saves
-        (Notes/combat-effects-plan.md, step 9.2). The fight reads them
+        (Notes/combat-effects-plan/, step 9.2). The fight reads them
         beside the badges' (Combat/Effects/modifiers.py, modifiers_on). Only
         what the fight doesn't already take from the sheet: not a save's
         bonus, AC or a Resistance apply() gives, which the combatant already

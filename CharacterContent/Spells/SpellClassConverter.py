@@ -2,7 +2,7 @@
 ClassSpell.py): one class per spell, written into the module of its level in
 CharacterContent/Spells/SpellClasses/ (Cantrips.py, Level1.py, ...), from
 the winning source's scraped record (the rules). Every spell the sources had
-is a class since S.4 (Notes/combat-effects-plan.md), so this is for a spell
+is a class since S.4 (Notes/combat-effects-plan/), so this is for a spell
 scraped since: its class starts with the record's rules only, and its
 usage_tags, target, improved description and combat effects are then written
 in the class (the combat-effects script's `add` writes the effects through

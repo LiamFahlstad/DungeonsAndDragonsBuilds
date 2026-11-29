@@ -1,4 +1,4 @@
-"""Later steps of a casting (Notes/combat-effects-plan.md, step 9.7): rows a
+"""Later steps of a casting (Notes/combat-effects-plan/, step 9.7): rows a
 spell is used again with on a later turn, which spend no slot, and whose
 badges the caster's concentration on the spell holds.
 

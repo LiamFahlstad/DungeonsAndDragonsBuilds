@@ -1,6 +1,6 @@
 """One feature changing another's (or a spell's) combat effect:
 Feature.combat_adjustments and Model/Content/CombatAdjustments.py
-(Notes/combat-effects-plan.md, Phase 10). Expected values come from the
+(Notes/combat-effects-plan/, Phase 10). Expected values come from the
 features' rules text."""
 
 import pytest

@@ -2,7 +2,7 @@
 
 ## How to use this document
 
-A living plan, like [combat-effects-plan.md](combat-effects-plan.md) and
+A living plan, like [combat-effects-plan/](combat-effects-plan/README.md) and
 [combat-arena-plan.md](combat-arena-plan.md): tick **Status** in the same
 change as the step, write better solutions into **Revisions**, move answered
 **Open questions** to **Decisions**, and log bugs with the

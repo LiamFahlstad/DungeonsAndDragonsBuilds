@@ -1,4 +1,4 @@
-"""Auras and Pack Tactics (Notes/combat-effects-plan.md, step 9.4): always-on
+"""Auras and Pack Tactics (Notes/combat-effects-plan/, step 9.4): always-on
 modifiers that depend on where creatures stand, counted from the battle
 map's distances and noted for the GM where the map can't say.
 

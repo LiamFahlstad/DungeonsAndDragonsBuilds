@@ -2,7 +2,7 @@
 
 Goal: the combat UI (`Combat/CombatUIQt/`, about 24,700 lines in 40 files)
 grew one feature at a time, mostly through
-[combat-effects-plan.md](combat-effects-plan.md) and
+[combat-effects-plan/](combat-effects-plan/README.md) and
 [combat-arena-plan.md](combat-arena-plan.md). Nobody has gone back over it
 as a whole yet. This plan does that, without changing what the GM sees or
 what a fight does:

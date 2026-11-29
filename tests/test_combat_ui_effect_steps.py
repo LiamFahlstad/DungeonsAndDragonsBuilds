@@ -1,4 +1,4 @@
-"""The Custom Effect dialog with what Phase 2 of Notes/combat-effects-plan.md
+"""The Custom Effect dialog with what Phase 2 of Notes/combat-effects-plan/
 added: several conditions from one effect (Turn Undead, Tasha's Hideous
 Laughter), an effect repeated several times in one Apply (Scorching Ray's
 rays), spells with a row per way to cast them (Command, Ice Knife), and a

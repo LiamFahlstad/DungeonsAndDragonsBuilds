@@ -2,7 +2,7 @@
 does in a fight: Mindless Rage's Rage gives Immunity to Charmed and
 Frightened, Empowered Evocation adds the Intelligence modifier to one
 damage roll of an Evocation spell, Supreme Healing uses the dice's highest
-number (Notes/combat-effects-plan.md, Phase 10).
+number (Notes/combat-effects-plan/, Phase 10).
 
 A feature says it as data, `Feature.combat_adjustments(character)`: a tuple
 of `Adjustment`s, each naming what it `applies` to (its parent, other

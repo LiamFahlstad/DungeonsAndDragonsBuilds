@@ -4,7 +4,7 @@ What the combat effects (`combat_effects()` on spells and features,
 `Model/Content/CombatEffect.py`) don't cover yet. It lists spells, features,
 monster abilities and items with no effects at all, and described ones whose
 rules are only partly applied by the simulator, with the rest left to the GM in
-a note. Companion to [combat-effects-plan.md](combat-effects-plan.md).
+a note. Companion to [combat-effects-plan/](combat-effects-plan/README.md).
 
 Audited 2026-11-24 with `.claude/skills/combat-effects/combat_effects.py`
 (`coverage`, `check`, `compare`, `notes`, `stats`, `triggers --all`), a dump

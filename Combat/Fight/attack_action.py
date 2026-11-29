@@ -1,5 +1,5 @@
 """The Attack action's attacks and the actions a feature gives back, with no
-Qt (Notes/combat-effects-plan.md, step 9.3, Q69's suggestion as Decision 22).
+Qt (Notes/combat-effects-plan/, step 9.3, Q69's suggestion as Decision 22).
 
 The simulator doesn't run the action economy: the GM does (principle 8). It
 only fills in what's known. Extra Attack: "You can attack twice instead of

@@ -1,4 +1,4 @@
-"""What a lasting effect does as a turn starts or ends (Notes/combat-effects-plan.md,
+"""What a lasting effect does as a turn starts or ends (Notes/combat-effects-plan/,
 step 3.5): AtTurnStart and AtTurnEnd, as data, as Combat/Effects/triggers.py
 finds them, and in the combat window.
 

@@ -1,4 +1,4 @@
-"""Badges that end early (Notes/combat-effects-plan.md, step 9.6, Decision
+"""Badges that end early (Notes/combat-effects-plan/, step 9.6, Decision
 23): an EndsWhen modifier names what ends its badge, and the fight ends it
 where it sees that happen, in the same undo step.
 

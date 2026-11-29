@@ -1,4 +1,4 @@
-"""Items in the picker (Notes/combat-effects-plan.md, step 9.8, Decision 24):
+"""Items in the picker (Notes/combat-effects-plan/, step 9.8, Decision 24):
 an item says what using it does in a fight (Item is a Feature, so its
 combat_effects()), and a character's items that do reach the Use / Cast
 dialog's picker. Drinking a potion takes a Bonus Action (2024 rules); its

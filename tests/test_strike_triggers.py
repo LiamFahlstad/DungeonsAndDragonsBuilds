@@ -1,4 +1,4 @@
-"""The strikes used right after a hit (Notes/combat-effects-plan.md, step 9.1):
+"""The strikes used right after a hit (Notes/combat-effects-plan/, step 9.1):
 each is asked about as the hit lands, not picked by hand, and its dice are
 rolled twice on a Critical Hit by themselves.
 

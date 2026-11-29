@@ -1,4 +1,4 @@
-"""What a failed save triggers (Notes/combat-effects-plan.md, step 6.7):
+"""What a failed save triggers (Notes/combat-effects-plan/, step 6.7):
 FAILS_SAVE rows, asked as a save the Custom Effect dialog rolls fails, and
 CombatEffect.reroll_save. And Ever-Ready Shot as a fight starts.
 

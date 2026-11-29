@@ -1,4 +1,4 @@
-"""What lasting effects do as a turn starts or ends (Notes/combat-effects-plan.md,
+"""What lasting effects do as a turn starts or ends (Notes/combat-effects-plan/,
 step 3.5): the AtTurnStart and AtTurnEnd a badge's modifiers hold, as the
 records in char["active_effects"] keep them. This finds which come with a
 turn; the combat window uses each (TurnPanelMixin): Hit Points it gives

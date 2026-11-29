@@ -13,11 +13,11 @@ effects replace that guess with checked data, so every one must be right.
 
 Spells, features and monster abilities all describe themselves with the same
 model, `CombatEffect` (`Model/Content/CombatEffect.py`; its docstring has every
-field). The plan behind this is `Notes/combat-effects-plan.md`.
+field). The plan behind this is `Notes/combat-effects-plan/`.
 
 ## Principles
 
-From `Notes/combat-effects-plan.md` (Design principles); each is a reason a
+From `Notes/combat-effects-plan/design.md` (Design principles); each is a reason a
 draft gets sent back:
 
 1. **One vocabulary.** Spells, features and monster abilities all return
@@ -505,7 +505,7 @@ Names are the Python ones; `Ability`, `Condition` and `DamageType` come from
   slot level, how the spell ends early. Don't restate what the form already
   shows (the damage, the ability, the condition). When you write the same
   kind of note for a third spell, report it: it is a field the model is
-  missing (`Notes/combat-effects-plan.md`, principle 7).
+  missing (`Notes/combat-effects-plan/design.md`, principle 7).
 - **`spends_use=False`** only on a later step of one casting (Ice Knife's
   explosion): that row spends no slot, no action and counts no cast.
 - **`uses_per_long_rest=N`** (a named row): a feature's free casting of a

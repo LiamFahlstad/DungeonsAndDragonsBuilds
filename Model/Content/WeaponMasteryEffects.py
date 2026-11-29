@@ -1,5 +1,5 @@
 """What a weapon's mastery property does in a fight, as combat effects
-(Notes/combat-effects-plan.md, step 6.9): a row of its own after the weapon's
+(Notes/combat-effects-plan/, step 6.9): a row of its own after the weapon's
 attack ("Longsword: Sap"), with a HIT or MISS trigger that comes `after` the
 weapon's row, as a monster's rider comes after its attack (6.4). The combat
 picker adds them under the weapon's row when its wielder has its mastery

@@ -1,6 +1,6 @@
 """What something a creature has does to the rolls made by or against it, its
 Armor Class and the damage it takes, while it has it: the vocabulary of lasting
-effects (Notes/combat-effects-plan.md, Phase 3). The rules conditions are
+effects (Notes/combat-effects-plan/, Phase 3). The rules conditions are
 written in it (Model/Content/RulesConditions.py); spells and features will be
 too. The combat simulator reads it (Combat/Effects/), so content never imports
 Combat. A badge's triggers (AtTurnStart, AtTurnEnd: what it does as a turn

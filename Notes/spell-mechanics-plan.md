@@ -1,6 +1,6 @@
 # Plan: curated spell mechanics for the Custom Effect picker
 
-> **Superseded in part (2026-11-08)** by [combat-effects-plan.md](combat-effects-plan.md).
+> **Superseded in part (2026-11-08)** by [combat-effects-plan/](combat-effects-plan/README.md).
 > Spells now use the same `CombatEffect` model as features and monster
 > abilities: `SpellFactory/Mechanics.py` is gone, and the entries moved to
 > `spells_<source>_combat_effects.json` (lists of `CombatEffect` dicts; `[]`

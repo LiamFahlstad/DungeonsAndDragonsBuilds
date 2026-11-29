@@ -1,4 +1,4 @@
-"""Every roll can be made at the table (Notes/combat-effects-plan.md, design
+"""Every roll can be made at the table (Notes/combat-effects-plan/, design
 principle 13 and Phase 8): whatever the simulator rolls, the GM can give it
 a number rolled at the table instead.
 

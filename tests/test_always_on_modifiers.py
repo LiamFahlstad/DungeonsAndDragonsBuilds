@@ -1,4 +1,4 @@
-"""Always-on modifiers (Notes/combat-effects-plan.md, step 9.2): what a
+"""Always-on modifiers (Notes/combat-effects-plan/, step 9.2): what a
 creature has all the time counts in the saving throws the simulator rolls,
 as a badge's modifiers do while it's on. A player's features say theirs
 (Feature.combat_modifiers), a stat block's traits theirs by name

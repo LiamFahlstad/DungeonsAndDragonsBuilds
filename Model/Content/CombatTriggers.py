@@ -1,4 +1,4 @@
-"""When a row of a source's combat effects is used (Notes/combat-effects-plan.md,
+"""When a row of a source's combat effects is used (Notes/combat-effects-plan/,
 Phase 6): a hit, a miss, damage taken, dropping to 0 Hit Points, ... A row says
 what, its trigger says when (principle 12). The combat simulator applies a
 triggered row itself only when the rules say it happens and it can check every

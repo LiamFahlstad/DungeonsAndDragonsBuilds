@@ -35,7 +35,7 @@ next is under Later.
 
 ## How to use this document
 
-This is a living plan, like [combat-effects-plan.md](combat-effects-plan.md).
+This is a living plan, like [combat-effects-plan/](combat-effects-plan/README.md).
 
 **The plan updates itself as the work teaches us** (the user, 2026-11-13).
 It's the best guess before building, not a contract. When working on a step

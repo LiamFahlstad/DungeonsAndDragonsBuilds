@@ -78,7 +78,7 @@ _SAVE_GATE = re.compile(
 _ANY_CREATURE = "the target is a creature"
 
 # A condition an attack's hit gives, in one sentence of its Hit: text
-# (Notes/combat-effects-plan.md, 6.4). Read strictly: a sentence that says
+# (Notes/combat-effects-plan/, 6.4). Read strictly: a sentence that says
 # anything more ("and the allosaurus can make one Bite attack against it",
 # "the balor pulls the target", "(pixie's choice)") isn't one, and stays in
 # the rider for the GM to read.
@@ -401,7 +401,7 @@ def _save_effect(name: str, description: str, save: re.Match) -> CombatEffect:
 def _rider_effect(name: str, rider: HitRider) -> CombatEffect:
     """A condition the attack's hit gives in a sentence of its own ("Tree
     Club: Prone"), which the simulator applies as that attack hits
-    (Notes/combat-effects-plan.md, 6.4), asking first about what it can't
+    (Notes/combat-effects-plan/, 6.4), asking first about what it can't
     check: a size it doesn't know, a `when`. It spends nothing: the attack
     did."""
     first, *others = rider.conditions

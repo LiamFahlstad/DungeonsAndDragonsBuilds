@@ -1,4 +1,4 @@
-"""Weapon Mastery in a fight (Notes/combat-effects-plan.md, step 6.9): a
+"""Weapon Mastery in a fight (Notes/combat-effects-plan/, step 6.9): a
 weapon's mastery property is a row of its own after the weapon's attack
 ("Longsword: Sap", Model/Content/WeaponMasteryEffects.py), applied or asked
 about as the weapon picked in the Custom Effect dialog hits or misses; and

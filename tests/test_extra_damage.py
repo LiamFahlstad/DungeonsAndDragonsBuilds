@@ -1,4 +1,4 @@
-"""Extra damage that comes with a hit (Notes/combat-effects-plan.md, step
+"""Extra damage that comes with a hit (Notes/combat-effects-plan/, step
 3.4): ExtraDamageFrom on a target (Hunter's Mark: "you deal an extra 1d6
 Force damage to the target whenever you hit it with an attack roll") and
 ExtraDamageOnHit on an attacker (Divine Favor: "your attacks with weapons

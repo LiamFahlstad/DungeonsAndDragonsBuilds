@@ -1,4 +1,4 @@
-"""Rows the model could already say (Notes/combat-effects-plan.md, step 9.1):
+"""Rows the model could already say (Notes/combat-effects-plan/, step 9.1):
 a spell's later step as a row of its own, a Swim Speed, a push each way.
 
 Expected values are the rules text's:

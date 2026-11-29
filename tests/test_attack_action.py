@@ -1,4 +1,4 @@
-"""The Attack action's attacks and Action Surge (Notes/combat-effects-plan.md,
+"""The Attack action's attacks and Action Surge (Notes/combat-effects-plan/,
 step 9.3, Decision 22). The simulator doesn't run the action economy; it
 fills in what's known: a weapon row opens with Times at its owner's attacks
 per Attack action while its Action is unspent, and Action Surge gives that

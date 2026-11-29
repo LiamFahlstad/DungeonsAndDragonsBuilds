@@ -1,5 +1,5 @@
 """What a combatant has all the time, and what a saving throw is against
-(Notes/combat-effects-plan.md, step 9.2). Qt-free, and below modifiers.py,
+(Notes/combat-effects-plan/, step 9.2). Qt-free, and below modifiers.py,
 which reads it: modifiers_on counts these beside the rules conditions, cover
 and badges.
 
