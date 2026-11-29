@@ -1,8 +1,8 @@
-# Revisions R125 onwards (phases 6-10; add new ones here)
+# Revisions R125-R183 (phases 6-10)
 
 Part of the [combat effects plan](README.md).
 
-Better solutions found while building, numbered R1 onwards across three files: [R1-R65](revisions-r001-r065.md), [R66-R124](revisions-r066-r124.md), [R125 onwards](revisions-r125-on.md). New revisions go at the end of the last one.
+Better solutions found while building, numbered R1 onwards across four files: [R1-R65](revisions-r001-r065.md), [R66-R124](revisions-r066-r124.md), [R125-R183](revisions-r125-r183.md), [R184 onwards](revisions-r184-on.md). New revisions go at the end of the last one.
 
 - **R125. A spell's badge stands for the conditions it gave** (Decision 17).
   `_give_spell_badge` runs after a target's conditions are given in
