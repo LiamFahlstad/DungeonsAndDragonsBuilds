@@ -68,7 +68,7 @@ def _effects(item: Item):
 )
 def test_a_healing_potion_heals_its_dice_as_a_bonus_action(potion, dice):
     (effect,) = _effects(potion())
-    assert effect.healing is not None and effect.healing.dice == dice
+    assert effect.healing is not None and str(effect.healing.dice) == dice
     assert effect.action_type is ActionType.BONUS_ACTION
     assert USED_UP in effect.notes
 

@@ -110,7 +110,7 @@ def test_hellish_rebuke_answers_damage_from_a_creature():
     assert effect.trigger is not None
     assert effect.trigger.event is TriggerEvent.TAKES_DAMAGE
     assert effect.save_ability is not None and effect.half_on_success
-    assert [(d.dice, d.damage_type, d.upcast) for d in effect.damage] == [
+    assert [(str(d.dice), d.damage_type, str(d.upcast)) for d in effect.damage] == [
         ("2d10", DamageType.FIRE, "1d10")
     ]
 

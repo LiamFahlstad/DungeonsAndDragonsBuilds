@@ -45,12 +45,12 @@ hits) says so in its `trigger` (Model/Content/CombatTriggers.py); the row
 stays in the picker for use by hand.
 """
 
-import re
 from dataclasses import dataclass, fields, replace
 from enum import StrEnum
 from typing import Any
 
 from Core.Definitions import Ability, Condition, CreatureSize, DamageType
+from Core.Dice import Converted, Dice, coerce_steps, converting_dataclass
 from Model.Content.ActionType import ActionType
 from Model.Content.CombatArea import CombatArea
 from Model.Content.CombatGates import CombatGates
@@ -72,13 +72,6 @@ from Model.Content.CombatTriggers import (
 )
 from Model.Content.RulesConditions import rules_condition
 
-# "2d4", "1d8 + 3", or a flat "5".
-DICE = re.compile(r"\d+d\d+(?: [+-] \d+)?|\d+")
-# What a slot level above the spell's adds: dice ("1d6"), or for Hit Points
-# also a number ("5": False Life), or both ("2d8 + 1": Cure Wounds with
-# Disciple of Life's 1 more per slot level, Model/Content/CombatAdjustments.py).
-_UPCAST_DICE = re.compile(r"\d+d\d+")
-_UPCAST_DICE_OR_NUMBER = re.compile(r"\d+d\d+(?: \+ \d+)?|\d+")
 # The character levels a cantrip's dice grow at.
 CANTRIP_LEVELS = (5, 11, 17)
 
@@ -121,12 +114,12 @@ class TurnOf(StrEnum):
     CURRENT = "current"
 
 
-def with_bonus(dice: str, bonus: int) -> str:
-    """`dice` plus a flat bonus, as an amount is written: "1d8 + 4",
-    "1d8 - 1", or "1d8" for a bonus of 0."""
-    if not bonus:
-        return dice
-    return f"{dice} {'+' if bonus > 0 else '-'} {abs(bonus)}"
+def with_bonus(dice: Dice | str, bonus: int) -> str:
+    """`dice` plus a flat bonus, as content writes an amount: "1d8 + 4",
+    "1d8 - 1", or "1d8" for a bonus of 0. Text, so it can go in a field
+    that's still text (damage_reduction) and in a description; code that
+    computes keeps the Dice: Dice.coerce(dice) + bonus."""
+    return str(Dice.coerce(dice) + bonus)
 
 
 # A damage_reduction that halves the hit's damage, rounded down, before
@@ -134,7 +127,7 @@ def with_bonus(dice: str, bonus: int) -> str:
 HALF_DAMAGE = "half"
 
 
-@dataclass(frozen=True)
+@converting_dataclass(frozen=True)
 class CombatDamage:
     """Damage one use deals: dice and a type, or None with the types the user
     chooses from. A spell's damage can also grow: `upcast` per slot level
@@ -142,15 +135,21 @@ class CombatDamage:
     `add_modifier` adds the caster's spellcasting ability modifier. Dice
     "0" with `add_modifier` is the modifier alone (Green-Flame Blade's
     fire "equal to your spellcasting ability modifier", before its
-    cantrip dice)."""
+    cantrip dice). Dice are written as text ("2d6 + 3") or a Dice; they
+    read back as a Dice."""
 
-    dice: str
+    dice: Converted[Dice | str, Dice] = Converted(Dice.coerce)
     damage_type: DamageType | None
     choices: tuple[DamageType, ...] = ()
-    upcast: str = ""
+    # Dice, or a number (Armor of Agathys' 5 more Cold damage per level).
+    upcast: Converted[Dice | str | None, Dice | None] = Converted(
+        Dice.coerce_optional, default=None
+    )
     # ((5, "2d8"), (11, "3d8"), (17, "4d8")): the dice once the user reaches
     # each character level.
-    cantrip: tuple[tuple[int, str], ...] = ()
+    cantrip: Converted[
+        tuple[tuple[int, Dice | str], ...], tuple[tuple[int, Dice], ...]
+    ] = Converted(coerce_steps, default=())
     add_modifier: bool = False
     # Taken only by a target this is true of, as the user judges, said as
     # what follows "if": "the target is a Fiend or an Undead". "" is every
@@ -158,38 +157,30 @@ class CombatDamage:
     when: str = ""
 
     def __post_init__(self):
-        if not DICE.fullmatch(self.dice):
-            raise ValueError(f"{self.dice!r} is not dice like '2d4' or '1d8 + 3'")
         if self.damage_type is None and len(self.choices) < 2:
             raise ValueError("A damage type to choose needs two or more choices")
         if self.damage_type is not None and self.choices:
             raise ValueError("Choices are only for a damage type of None")
-        # Dice, or a number (Armor of Agathys' 5 more Cold damage per level).
-        if self.upcast and not _UPCAST_DICE_OR_NUMBER.fullmatch(self.upcast):
-            raise ValueError(
-                f"upcast {self.upcast!r} is not dice like '1d6' or a number like '5'"
-            )
         _check_cantrip(self.cantrip)
 
 
-@dataclass(frozen=True)
+@converting_dataclass(frozen=True)
 class CombatHitPoints:
     """Hit Points each target regains, or Temporary Hit Points it gains:
-    dice ("1d10 + 3", "5"), or "" for an amount the user types (Lay on Hands
+    dice ("1d10 + 3", "5"), or None for an amount the user types (Lay on Hands
     spends what it likes from a pool). `upcast` and `add_modifier` as for
     CombatDamage; Temporary Hit Points can upcast by a number. No dice with
     `add_modifier` is the modifier alone (Heroism's "Temporary Hit Points
     equal to your spellcasting ability modifier")."""
 
-    dice: str = ""
-    upcast: str = ""
+    # Text ("1d10 + 3") or a Dice, read back as a Dice; "" is None.
+    dice: Converted[Dice | str | None, Dice | None] = Converted(
+        Dice.coerce_optional, default=None
+    )
+    upcast: Converted[Dice | str | None, Dice | None] = Converted(
+        Dice.coerce_optional, default=None
+    )
     add_modifier: bool = False
-
-    def __post_init__(self):
-        if self.dice and not DICE.fullmatch(self.dice):
-            raise ValueError(f"{self.dice!r} is not dice like '2d4 + 3'")
-        if self.upcast and not _UPCAST_DICE_OR_NUMBER.fullmatch(self.upcast):
-            raise ValueError(f"upcast {self.upcast!r} is not dice or a number")
 
 
 @dataclass(frozen=True)
@@ -622,8 +613,7 @@ class CombatEffect:
             # Dice taken off, or "half" (Uncanny Dodge: "halve the attack's
             # damage against you").
             if not isinstance(self.damage_reduction, str) or not (
-                self.damage_reduction == HALF_DAMAGE
-                or DICE.fullmatch(self.damage_reduction)
+                self.damage_reduction == HALF_DAMAGE or _is_dice(self.damage_reduction)
             ):
                 raise ValueError(
                     f"damage_reduction {self.damage_reduction!r} is not dice like"
@@ -826,26 +816,38 @@ class CombatEffect:
     @classmethod
     def from_dict(cls, data: Any, where: str = "a combat effect") -> "CombatEffect":
         """The effect `data` describes: what to_dict writes, or what a saved
-        fight's log holds (dataclasses.asdict of it, every field written).
+        fight's log holds (every field written, as Combat/EncounterLogs.py's
+        encoder writes a dataclass, dice as their text).
         ValueError naming `where` and the field when anything is unknown,
         missing or of the wrong kind."""
         return _Reader(where).effect(data)
 
 
-def _check_cantrip(steps: tuple[tuple[int, str], ...]) -> None:
+def _is_dice(text: str) -> bool:
+    try:
+        Dice.parse(text)
+    except ValueError:
+        return False
+    return True
+
+
+def _check_cantrip(steps: tuple[tuple[int, Dice], ...]) -> None:
     if not steps:
         return
     if tuple(level for level, _ in steps) != CANTRIP_LEVELS:
         raise ValueError(f"cantrip needs one step at each of levels {CANTRIP_LEVELS}")
     for _, dice in steps:
-        if not _UPCAST_DICE.fullmatch(dice):
-            raise ValueError(f"cantrip dice {dice!r} is not dice like '2d8'")
+        # The dice a cantrip grows to: one group, no flat part ("2d8").
+        if len(dice.terms) != 1 or dice.bonus or dice.terms[0][0] < 1:
+            raise ValueError(f"cantrip dice {str(dice)!r} is not dice like '2d8'")
 
 
 def _compact(value: Any) -> Any:
     """`value` as JSON-ready data: a dataclass as a dict without its default
-    fields, enums as their values, a cantrip's steps as {"5": "2d8", ...},
-    a modifier as modifier_to_dict writes it."""
+    fields, enums as their values, dice as their text, a cantrip's steps as
+    {"5": "2d8", ...}, a modifier as modifier_to_dict writes it."""
+    if isinstance(value, Dice):
+        return str(value)
     if isinstance(value, (Ability, DamageType, ActionType, CreatureSize, StrEnum)):
         return value.value
     if isinstance(value, MODIFIER_CLASSES):
@@ -872,7 +874,7 @@ def _compact(value: Any) -> Any:
             if item == field.default:
                 continue
             if field.name == "cantrip":
-                data["cantrip"] = {str(level): step for level, step in item}
+                data["cantrip"] = {str(level): _compact(step) for level, step in item}
             else:
                 data[field.name] = _compact(item)
         return data

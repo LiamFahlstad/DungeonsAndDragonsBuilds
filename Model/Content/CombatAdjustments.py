@@ -43,12 +43,12 @@ button (`adjusted_effects`: the row itself, never a variant).
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass, replace
 from enum import IntEnum, StrEnum
 from typing import TYPE_CHECKING, ClassVar, Iterable, Protocol
 
 from Core.Definitions import CharacterClass, Condition, DamageType
+from Core.Dice import Dice
 from Model.Content.ActionType import ActionType
 from Model.Content.CombatEffect import (
     CombatCondition,
@@ -228,47 +228,14 @@ class DropModifier(Change):
 # SET ----------------------------------------------------------------------
 
 
-_AMOUNT = re.compile(r"(?:(\d+d\d+)(?: ([+-]) (\d+))?|(\d+))")
+def _or_zero(amount: Dice | None) -> Dice:
+    """An amount, None (the user types it) counted as 0: "" with 3 more is 3."""
+    return Dice.ZERO if amount is None else amount
 
 
-def _split(amount: str) -> tuple[str, int]:
-    """An amount ("2d8 + 3", "1d8 - 1", "5", "") as its dice and its flat
-    part: ("2d8", 3), ("1d8", -1), ("", 5), ("", 0)."""
-    if not amount:
-        return "", 0
-    match = _AMOUNT.fullmatch(amount)
-    if match is None:
-        raise ValueError(f"{amount!r} is not dice like '2d8 + 3' or a number")
-    dice, sign, flat, number = match.groups()
-    if number is not None:
-        return "", int(number)
-    return dice, (int(flat) if sign == "+" else -int(flat)) if flat else 0
-
-
-def _join(dice: str, flat: int) -> str:
-    """The amount written from its dice and flat part, as the model writes
-    amounts: "2d8 + 3", "1d8 - 1", "2d8", "5"."""
-    if not dice:
-        return str(flat)
-    if not flat:
-        return dice
-    return f"{dice} {'+' if flat > 0 else '-'} {abs(flat)}"
-
-
-def _plus(amount: str, number: int) -> str:
-    """`amount` with `number` more: "2d8" and 3 is "2d8 + 3", "2d8 + 3" and
-    3 is "2d8 + 6", "" and 3 is "3"."""
-    dice, flat = _split(amount)
-    return _join(dice, flat + number)
-
-
-def _highest(amount: str) -> str:
-    """An amount at its dice's highest number: "2d8 + 3" is "19"."""
-    dice, flat = _split(amount)
-    if not dice:
-        return amount
-    count, sides = map(int, dice.split("d"))
-    return str(count * sides + flat)
+def _highest(amount: Dice | None) -> Dice | None:
+    """An amount at its dice's highest number: 2d8 + 3 is 19."""
+    return None if amount is None else Dice.flat(amount.maximum)
 
 
 @dataclass(frozen=True)
@@ -290,7 +257,7 @@ class MaximizeDice(Change):
         if self.healing:
             for name in ("healing", "temp_hp"):
                 points = getattr(effect, name)
-                if points is not None and points.dice:
+                if points is not None and points.dice is not None:
                     changes[name] = replace(
                         points,
                         dice=_highest(points.dice),
@@ -302,7 +269,9 @@ class MaximizeDice(Change):
                     part,
                     dice=_highest(part.dice),
                     upcast=_highest(part.upcast),
-                    cantrip=tuple((lvl, _highest(d)) for lvl, d in part.cantrip),
+                    cantrip=tuple(
+                        (lvl, Dice.flat(d.maximum)) for lvl, d in part.cantrip
+                    ),
                 )
                 for part in effect.damage
             )
@@ -432,12 +401,12 @@ class AddHealing(Change):
         more = self.amount + self.per_slot_level * level
         upcast = points.upcast
         if self.per_slot_level:
-            upcast = _plus(upcast, self.per_slot_level)
+            upcast = _or_zero(upcast) + self.per_slot_level
         return replace(
             effect,
             healing=replace(
                 points,
-                dice=_plus(points.dice, more),
+                dice=_or_zero(points.dice) + more,
                 upcast=upcast,
             ),
         )

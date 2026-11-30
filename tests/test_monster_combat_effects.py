@@ -142,9 +142,9 @@ def test_a_badge_with_modifiers_comes_back_from_the_log():
     ],
 )
 def test_every_field_survives_json(effect):
-    import dataclasses
-
-    plain = json.loads(json.dumps(dataclasses.asdict(effect)))
+    # Every field written, as the log's encoder writes an effect: like
+    # dataclasses.asdict, with dice as their text (Core/Dice.py).
+    plain = json.loads(json.dumps(effect, cls=LogJSONEncoder))
     assert CombatEffect.from_dict(plain) == effect
     assert CombatEffect.from_dict(effect.to_dict()) == effect
 

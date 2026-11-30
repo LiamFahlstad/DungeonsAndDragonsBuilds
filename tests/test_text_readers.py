@@ -82,6 +82,10 @@ TEXT_READERS: dict[tuple[str, str], str] = {
     ("Combat/Fight/saves.py", "_DICE"): "input",
     # The dice of a roll, typed or an effect's ("2d6 + 3"), rolled
     ("Combat/Fight/monster_actions.py", "DIE"): "input",
+    # Dice text, made a Dice once where it enters: content as written, a
+    # log, what the GM types (Notes/dice-object-plan.md).
+    ("Core/Dice.py", "_TERM"): "input",
+    ("Core/Dice.py", "Dice.parse"): "input",
     ("Combat/CombatUIQt/trigger_prompt.py", "TriggerPrompt.choice"): "input",
     # Our own log and display strings
     ("Combat/CombatUIQt/arena_view.py", "token_label"): "log",
@@ -102,9 +106,6 @@ TEXT_READERS: dict[tuple[str, str], str] = {
     # Validation
     ("Combat/EncounterConfig.py", "ID_PATTERN"): "validation",
     # A CombatEffect's or modifier's dice and amounts are dice.
-    ("Model/Content/CombatEffect.py", "DICE"): "validation",
-    ("Model/Content/CombatEffect.py", "_UPCAST_DICE"): "validation",
-    ("Model/Content/CombatEffect.py", "_UPCAST_DICE_OR_NUMBER"): "validation",
     ("Model/Content/CombatModifiers.py", "BONUS_AMOUNT"): "validation",
     ("Model/Content/CombatModifiers.py", "EXTRA_DAMAGE_AMOUNT"): "validation",
     ("Model/Content/CombatModifiers.py", "HIT_POINT_AMOUNT"): "validation",
@@ -156,7 +157,7 @@ TEXT_READERS: dict[tuple[str, str], str] = {
     ("Combat/Arena/ranges.py", "_MELEE_SPELL"): (
         "later: a spell's attack is melee (5 feet), from its text"
     ),
-    ("Combat/Fight/effect_options.py", "_NOT_ALWAYS"): (
+    ("Combat/Fight/weapon_rows.py", "_NOT_ALWAYS"): (
         "later: a weapon's extra damage that isn't always dealt, from its note"
     ),
     ("Combat/Fight/monster_actions.py", "first_number"): (

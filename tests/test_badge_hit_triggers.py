@@ -80,7 +80,7 @@ def test_a_badge_keeps_the_slot_levels_it_was_cast_with():
 
 
 def test_damage_can_upcast_by_a_number():
-    assert CombatDamage("5", DamageType.COLD, upcast="5").upcast == "5"
+    assert str(CombatDamage("5", DamageType.COLD, upcast="5").upcast) == "5"
     with pytest.raises(ValueError):
         CombatDamage("5", DamageType.COLD, upcast="5 more")
 
@@ -88,7 +88,7 @@ def test_damage_can_upcast_by_a_number():
 def test_the_two_spells_are_described():
     armor = ArmorOfAgathys().combat_effects()
     assert [e.name for e in armor] == ["", COLD]
-    assert armor[0].temp_hp is not None and armor[0].temp_hp.upcast == "5"
+    assert armor[0].temp_hp is not None and str(armor[0].temp_hp.upcast) == "5"
     assert armor[0].conditions[0].modifiers == (WhenHit(COLD),)
     assert armor[1].spends_use is False
     shield = {e.name: e for e in FireShield().combat_effects()}

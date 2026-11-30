@@ -133,10 +133,17 @@ def test_an_unknown_turn_is_refused(until):
 
 @pytest.mark.parametrize("dice", ["2d4", "1d8 + 3", "4d6 - 1", "5"])
 def test_damage_dice(dice):
-    assert CombatDamage(dice, DamageType.FIRE).dice == dice
+    assert str(CombatDamage(dice, DamageType.FIRE).dice) == dice
 
 
-@pytest.mark.parametrize("dice", ["2d", "d6", "1d6+3", "two", ""])
+@pytest.mark.parametrize("dice, written", [("d6", "1d6"), ("1d6+3", "1d6 + 3")])
+def test_damage_dice_written_loosely_are_read(dice, written):
+    # Core/Dice.py's parse takes a bare die and no spaces, and writes
+    # them the one way.
+    assert str(CombatDamage(dice, DamageType.FIRE).dice) == written
+
+
+@pytest.mark.parametrize("dice", ["2d", "1d7", "1d6 +", "two", ""])
 def test_damage_that_isnt_dice_is_refused(dice):
     with pytest.raises(ValueError):
         CombatDamage(dice, DamageType.FIRE)
@@ -245,7 +252,7 @@ def test_jolt_to_life_grows_at_artificer_levels_11_and_17(level, dice):
     (jolt,) = ReanimatorSkillSet().combat_effects(
         stub  # pyright: ignore[reportArgumentType]
     )
-    assert jolt.damage[0].dice == dice
+    assert str(jolt.damage[0].dice) == dice
 
 
 def test_tinkers_magic_spends_a_use_and_the_action():

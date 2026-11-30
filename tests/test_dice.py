@@ -5,13 +5,22 @@ import ast
 import pickle
 import random
 import re
-from dataclasses import FrozenInstanceError, fields, replace
+import copy
+import json
+from dataclasses import FrozenInstanceError, asdict, fields, replace
 from pathlib import Path
 
 import pytest
 
 from Core.Definitions import Die
-from Core.Dice import Converted, Dice, coerce_steps, converting_dataclass, d
+from Core.Dice import (
+    Converted,
+    Dice,
+    coerce_steps,
+    converting_dataclass,
+    d,
+    step_at,
+)
 
 _STRINGS = Path(__file__).with_name("dice_strings.txt")
 DICE_STRINGS = [
@@ -266,11 +275,23 @@ def test_terms_must_be_dice():
 
 def test_dice_is_frozen_and_hashable():
     dice = d(2, Die.D6)
-    with pytest.raises(FrozenInstanceError):
+    with pytest.raises(AttributeError):
         dice.bonus = 3  # type: ignore[misc]
+    with pytest.raises(AttributeError):
+        del dice.terms
     assert {Dice.parse("2d6"): "a"}[dice] == "a"
     assert hash(Dice.parse("1d6 + 1d6")) == hash(dice)
     assert pickle.loads(pickle.dumps(dice)) == dice
+    assert copy.deepcopy(dice) == dice
+
+
+def test_asdict_keeps_dice_whole_and_json_refuses_it():
+    """Not a dataclass: a walker of dataclasses doesn't open it into terms
+    and bonus, so a writer that forgets its text fails loudly."""
+    damage = _Damage("2d6 + 3", "fire")
+    assert asdict(damage)["dice"] == d(2, Die.D6, bonus=3)
+    with pytest.raises(TypeError):
+        json.dumps(asdict(damage))
 
 
 # Coercing
@@ -291,6 +312,15 @@ def test_coerce_optional_reads_empty_text_as_none():
     assert Dice.coerce_optional(None) is None
     assert Dice.coerce_optional("") is None
     assert Dice.coerce_optional("1d6") == d(1, Die.D6)
+
+
+def test_step_at_is_the_last_step_reached():
+    steps = coerce_steps(((5, "2d8"), (11, "3d8"), (17, "4d8")))
+    assert step_at(steps, 4) is None
+    assert step_at(steps, 5) == d(2, Die.D8)
+    assert step_at(steps, 16) == d(3, Die.D8)
+    assert step_at(steps, 20) == d(4, Die.D8)
+    assert step_at((), 20) is None
 
 
 def test_coerce_steps():

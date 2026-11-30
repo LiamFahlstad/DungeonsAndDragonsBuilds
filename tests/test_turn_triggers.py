@@ -100,7 +100,7 @@ def test_a_trigger_needs_a_whose_turn_in_python():
 
 
 def test_hit_points_of_the_modifier_alone_are_allowed():
-    assert CombatHitPoints(add_modifier=True).dice == ""
+    assert CombatHitPoints(add_modifier=True).dice is None
 
 
 def _badges(spell: str) -> dict:

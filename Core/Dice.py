@@ -19,7 +19,6 @@ import dataclasses
 import math
 import random
 import re
-from dataclasses import dataclass
 from typing import (
     Any,
     Callable,
@@ -44,7 +43,6 @@ class _Random(Protocol):
     def randint(self, a: int, b: int) -> int: ...
 
 
-@dataclass(frozen=True, eq=False)
 class Dice:
     """An amount: groups of dice plus a flat bonus. "2d6 + 1d4 + 3" is
     terms ((2, D6), (1, D4)) with bonus 3; "5" is no terms and bonus 5.
@@ -57,16 +55,22 @@ class Dice:
 
     There's no truthiness and no equality with text: `bool(dice)` and
     `dice == "2d6"` raise TypeError, so code says `dice is None`,
-    `dice.is_zero` or `dice.is_flat`, and compares with a Dice."""
+    `dice.is_zero` or `dice.is_flat`, and compares with a Dice.
 
-    terms: tuple[tuple[int, Die], ...] = ()
-    bonus: int = 0
+    Frozen, and not a dataclass on purpose: dataclasses.asdict and other
+    walkers of dataclasses keep it whole instead of opening it into terms
+    and bonus, so it reaches JSON as a Dice and fails loudly there unless
+    the writer gives its text (Combat/EncounterLogs.py does)."""
+
+    __slots__ = ("terms", "bonus")
+    terms: tuple[tuple[int, Die], ...]
+    bonus: int
 
     ZERO: ClassVar[Dice]  # "0", set below the class
 
-    def __post_init__(self):
+    def __init__(self, terms: Iterable[tuple[int, Die]] = (), bonus: int = 0):
         merged: dict[tuple[Die, bool], int] = {}
-        for count, die in self.terms:
+        for count, die in terms:
             if isinstance(count, bool) or not isinstance(count, int):
                 raise TypeError(f"a dice count is an int, got {count!r}")
             if not isinstance(die, Die):
@@ -74,11 +78,22 @@ class Dice:
             if count:
                 key = (die, count < 0)
                 merged[key] = merged.get(key, 0) + count
-        if isinstance(self.bonus, bool) or not isinstance(self.bonus, int):
-            raise TypeError(f"a bonus is an int, got {self.bonus!r}")
+        if isinstance(bonus, bool) or not isinstance(bonus, int):
+            raise TypeError(f"a bonus is an int, got {bonus!r}")
         object.__setattr__(
             self, "terms", tuple((count, die) for (die, _), count in merged.items())
         )
+        object.__setattr__(self, "bonus", bonus)
+
+    def __setattr__(self, name: str, value: Any) -> None:
+        raise AttributeError(f"Dice is frozen: can't set {name}")
+
+    def __delattr__(self, name: str) -> None:
+        raise AttributeError(f"Dice is frozen: can't delete {name}")
+
+    def __reduce__(self):
+        # Pickle and copy build it again, as __setattr__ refuses.
+        return (Dice, (self.terms, self.bonus))
 
     # Building one
 
@@ -296,6 +311,13 @@ def coerce_steps(
     """A track of (level, dice) steps with each step's dice as a Dice, for a
     cantrip's dice or a feature's dice track: ((5, "2d8"), ...)."""
     return tuple((level, Dice.coerce(dice)) for level, dice in steps)
+
+
+def step_at(steps: Iterable[tuple[int, Dice]], level: int) -> Dice | None:
+    """The dice of the last step reached at `level`, or None before the
+    first: ((5, 2d8), (11, 3d8)) at level 7 is 2d8."""
+    reached = [dice for at, dice in steps if at <= level]
+    return reached[-1] if reached else None
 
 
 # The field that converts what it's given.

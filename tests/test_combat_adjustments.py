@@ -129,7 +129,7 @@ def test_empowered_evocation_adds_intelligence_to_an_evocation_spell():
     sheet = _Sheet(EmpoweredEvocation(), intelligence=4)
     fireball = _cast(sheet, "Fireball")
     assert fireball.damage[1] == CombatDamage("4", DamageType.FIRE)
-    assert _cast(sheet, "Cure Wounds").healing.dice == "2d8"  # not Evocation
+    assert str(_cast(sheet, "Cure Wounds").healing.dice) == "2d8"  # not Evocation
 
 
 def test_empowered_evocation_is_the_casting_not_witch_bolts_later_turns():
@@ -197,14 +197,14 @@ def test_disciple_of_life_is_two_plus_the_slots_level():
     above."""
     healing = _cast(_Sheet(DiscipleOfLife()), "Cure Wounds").healing
     assert healing == CombatHitPoints("2d8 + 3", "2d8 + 1", add_modifier=True)
-    at_level_3 = with_dice(DamageRoll(healing.dice, None), healing.upcast, 2)
+    at_level_3 = with_dice(DamageRoll(str(healing.dice), None), str(healing.upcast), 2)
     assert at_level_3.dice == "6d8 + 3 + 2"
 
 
 def test_disciple_of_life_needs_a_spell_slot():
     """A feature's free casting isn't "a spell you cast with a spell slot"."""
     cure = _cast(_Sheet(DiscipleOfLife()), "Cure Wounds", with_slot=False)
-    assert cure.healing.dice == "2d8"
+    assert str(cure.healing.dice) == "2d8"
 
 
 def test_supreme_healing_uses_the_highest_number_before_disciple_adds():
@@ -272,7 +272,7 @@ def test_an_adjustment_says_what_it_applies_to_and_changes():
 
 
 def test_an_upcast_can_be_dice_and_a_number():
-    assert CombatHitPoints("2d8", "2d8 + 1").upcast == "2d8 + 1"
+    assert str(CombatHitPoints("2d8", "2d8 + 1").upcast) == "2d8 + 1"
     with pytest.raises(ValueError):
         CombatHitPoints("2d8", "2d8 + ")
 
@@ -297,7 +297,7 @@ def test_one_damage_roll_is_one_of_the_spells_own_whatever_the_names(name):
     doesn't make it count, whichever feature's name sorts first."""
     sheet = _Sheet(_AddsFire(name=name), ElementalAffinity(DamageType.FIRE), charisma=3)
     bolt = _cast(sheet, "Lightning Bolt")
-    assert [part.dice for part in bolt.damage][1:] == ["1d6"]
+    assert [str(part.dice) for part in bolt.damage][1:] == ["1d6"]
 
 
 class _Costs(Feature):

@@ -187,7 +187,7 @@ def parse_action(ability, legendary: bool = False) -> MonsterAction:
         save_dc=save.dc if save is not None else None,
         half_on_save=save.half_on_success if save is not None else False,
         damage=tuple(
-            DamageRoll(d.dice, d.damage_type.value if d.damage_type else None)
+            DamageRoll(str(d.dice), d.damage_type.value if d.damage_type else None)
             for d in (first.damage if first is not None else ())
         ),
         notes=first.notes if first is not None else (),

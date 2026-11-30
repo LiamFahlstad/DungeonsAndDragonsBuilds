@@ -92,8 +92,9 @@ def test_ensnaring_strike_is_asked_after_a_weapon_hit_and_hurts_each_turn():
     assert restrained.name == Condition.RESTRAINED
     assert badge.modifiers == (AtTurnStart("Ensnaring Strike: damage"),)
     assert damage.name == "Ensnaring Strike: damage"
-    ((dice, kind),) = [(d.dice, d.damage_type) for d in damage.damage]
-    assert (dice, kind, damage.damage[0].upcast) == ("1d6", DamageType.PIERCING, "1d6")
+    ((dice, kind),) = [(str(d.dice), d.damage_type) for d in damage.damage]
+    upcast = str(damage.damage[0].upcast)
+    assert (dice, kind, upcast) == ("1d6", DamageType.PIERCING, "1d6")
     assert not damage.spends_use
 
 

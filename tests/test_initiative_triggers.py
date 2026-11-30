@@ -108,7 +108,7 @@ def test_the_features_say_what_rolling_initiative_gives():
     assert metabolism.trigger == INITIATIVE
     assert metabolism.regains == (CombatRegain(FOCUS),)
     assert metabolism.healing is not None
-    assert metabolism.healing.dice == "1d6 + 4"
+    assert str(metabolism.healing.dice) == "1d6 + 4"
     (focus,) = PerfectFocus().combat_effects(sheet)
     assert (focus.trigger, focus.regains) == (IT_HAPPENS, (CombatRegain(FOCUS, 4),))
     (inspiration,) = SuperiorInspiration().combat_effects(sheet)

@@ -92,12 +92,11 @@ and `if gain.upcast`. These are the silent-failure risk: after the change,
 A new module, `Core/Dice.py`:
 
 ```python
-@dataclass(frozen=True)
-class Dice:
+class Dice:  # frozen, with __slots__; deliberately not a dataclass (Risks: Logs)
     """An amount: groups of dice plus a flat bonus. "2d6 + 1d4 + 3" is
     terms ((2, D6), (1, D4)) with bonus 3; "5" is no terms and bonus 5."""
-    terms: tuple[tuple[int, Die], ...] = ()
-    bonus: int = 0
+    terms: tuple[tuple[int, Die], ...]
+    bonus: int
 ```
 
 You build one in one of these ways:
@@ -228,36 +227,48 @@ is a bug.
 - Run pyright on the new test file to confirm the typing claims above.
 - No callers yet. Agent: `character-engine-dev`.
 
-### 2. The combat-effect model
+### 2. The combat-effect model (the model side only)
 
+Done 2026-11-30. What it did:
 - `CombatDamage` (`dice`, `upcast`, `cantrip`) and `CombatHitPoints`
-  (`dice`, `upcast`) use `Converted`, and their `@dataclass(frozen=True)`
-  becomes `@converting_dataclass(frozen=True)`. `""` ("the user types the
-  amount") becomes `None`. `HitPointGain` too. The `__post_init__` regex
-  checks go, since `parse` already refuses bad text. Keep the checks that
-  aren't about the grammar: a cantrip step is dice only (no bonus, not
-  flat), and the steps are at `CANTRIP_LEVELS`.
-- `to_dict` writes `str(dice)`, and `from_dict` keeps reading text.
-  Old logs still load (`tests/test_log_files.py`, `test_fight_log.py`).
-- The consumers switch to `Dice` operations: `CombatAdjustments.py`,
-  `saves.py`, `effect_options.py`, `attacks.py`, `weapon_rows.py` and
-  `effects_given.py`. Fix each comparison and truthiness test (the
-  `TypeError` finds them).
-- Delete `with_bonus`, `_split`, `_join`, `_plus`, `_highest`,
-  `with_dice`, `_at_cantrip_level`'s regex, `DICE` and `_UPCAST_DICE*`.
-  Content files need no change.
-- Verify with `test_picker_rows`, `test_combat_adjustments`,
-  `test_spell_combat_effects`, `test_feature_combat_effects`,
-  `test_weapon_cantrips`, `test_combat_ui_effect_options`,
-  `test_log_files`, the `combat-effects` skill's `check` command, and the
-  snapshot tests.
-- Agent: `combat-simulator`. Off limits: content files.
+  (`dice`, `upcast`) use `Converted` in `converting_dataclass` classes. A
+  `CombatHitPoints` with no dice (the user types the amount) holds `None`,
+  and `""` is still accepted for it. The regex checks are gone. The
+  cantrip check (one group of dice, no bonus, at `CANTRIP_LEVELS`) stays.
+  Bare dice and missing spaces are now accepted (`"d6"`, `"1d6+3"`), and
+  `str()` writes them one way.
+- `to_dict`, the log encoder (`Combat/EncounterLogs.py`) and the spell
+  converter's `source_of` write `str(dice)`, and `from_dict` reads text.
+  Old logs still load.
+- `CombatAdjustments` uses `Dice`: `_split`, `_join` and `_plus` are gone,
+  `_highest` is `Dice.flat(dice.maximum)`, and `AddHealing` adds with `+`.
+- `effect_options` is the boundary. It turns `Dice` into the `DamageRoll`
+  text, and `""` for no upcast, that the rows still carry. A cantrip's
+  dice use the new `step_at(steps, level)` and `with_first_die`.
+  `monster_actions.parse_action` does the same with `str()`.
+- `with_bonus` stays in step 2: 11 content files call it, and
+  `damage_reduction` (still text until step 3) takes its result. It
+  computes with `Dice` and returns text.
+- 25 test lines that compared `.dice` or `.upcast` with text now use
+  `str(...)`. `test_every_field_survives_json` writes through the log's
+  encoder instead of `dataclasses.asdict`. The `Core/Dice.py` parser is
+  registered in `tests/test_text_readers.py`, and the three deleted
+  regexes are no longer listed.
+
+Moved to step 4: `HitPointGain`, `saves.with_dice`, the `DIE` regex in
+`effect_options`, and everything that holds a `DamageRoll` or a row's
+`upcast`. They are the runtime: text from the rules-text reader
+(`EffectText`) and from the GM, as well as the model, ends up there.
+Converting them alone in step 2 would have meant `str()` and `parse()` at
+every place a row is built or rolled.
 
 ### 3. Modifiers
 
 - `D20Bonus.amount` and the extra-damage amounts use `Converted`, in
   `converting_dataclass` classes. `damage_reduction` becomes
-  `Dice | Literal["half"]`.
+  `Dice | Literal["half"] | None`, and `CombatEffect` with it. Then
+  `with_bonus` can return a `Dice`, and its 11 content callers keep
+  working unchanged.
 - `modifier_to_dict` and `modifier_from_dict` keep writing and reading
   text. A `D20Bonus` writes `amount.signed` (`"+5"`, `"-1d4"`), so its
   log text and on-screen text stay what they are today.
@@ -267,9 +278,20 @@ is a bug.
   `test_always_on_modifiers`, `test_fight_effects_given` and
   `test_active_effects`.
 
-### 4. Monster runtime and the combat UI
+### 4. The fight's runtime: rows, rolls and the combat UI
 
-- `DamageRoll.dice` becomes `Dice`. `monster_actions.DAMAGE` and
+- `DamageRoll.dice`, `HitPointGain.dice`/`.upcast` and a row's `upcast`
+  tuple become `Dice` (`Dice | None` for no upcast, instead of `""`).
+  Then the boundary code from step 2 goes: the `str()` calls in
+  `effect_options._effect_amounts`, `_damage_roll`, and
+  `monster_actions.parse_action`.
+- `saves.with_dice` becomes `roll + more * n`. `effect_options`'s
+  `_with_cantrip_level` (text from `EffectText`) and `_with_modifier`
+  become `with_first_die` and `+`. `weapon_rows`' `roll.dice != "0"`
+  becomes `.is_zero`.
+- `damage_reduction` reaches `attacks.py`, `trigger_prompt.py`,
+  `triggers.py` and `row_notes.py` as `Dice` once step 3 makes it one.
+- `monster_actions.DAMAGE` and
   `monster_effect_text.py` still read stat-block text, but they produce
   `Dice.parse(...)`. `MonsterAbilities.dice_plus` and
   `_format_dice_notation` use `Dice`. Delete `roll_dice`, `tidy_dice` and
@@ -327,9 +349,14 @@ is a bug.
 - [x] 1. `Dice` and `Converted`, with tests (2026-11-30): `Core/Dice.py`,
   `Die.notation`, `tests/test_dice.py` (491 tests, with the 425 dice
   texts in `tests/dice_strings.txt`), and pyright clean on all three files
-- [ ] 2. The combat-effect model and its consumers
+- [x] 2. The combat-effect model (2026-11-30): model side only, with the
+  runtime moved to step 4. 2,500 tests in the step's files pass, the
+  `combat-effects` check is OK, the sheet snapshots are unchanged, and
+  pyright shows no new errors. Failures that were already there on a clean
+  HEAD: DI-127 (Armor of Agathys, 2 tests) and DI-131 (11 combatant
+  snapshots)
 - [ ] 3. Modifiers
-- [ ] 4. Monster runtime and the combat UI
+- [ ] 4. The fight's runtime: rows, rolls and the combat UI
 - [ ] 5. Feature dice tracks
 - [ ] 6. Weapons and the die enums
 - [ ] 7. Guard test, skill and CLAUDE.md lines
@@ -344,8 +371,15 @@ is a bug.
   row text, though not the sheets. Update the affected `test_picker_rows`
   expectations in the same commit, and say why in it.
 - **Logs.** Anything that reaches `json.dumps` without going through
-  `to_dict` fails loudly (a `Dice` isn't JSON). That's the wanted
-  behaviour; `test_log_files` covers the round trip.
+  `to_dict` or the log encoder fails loudly (a `Dice` isn't JSON). That's
+  the wanted behaviour. It only holds because `Dice` is not a dataclass:
+  as one, `dataclasses.asdict` and the encoder's generic dataclass branch
+  silently wrote `{"terms": [[2, 8]], "bonus": 4}`, which `from_dict`
+  can't read (found in step 2). `test_log_files` and
+  `test_every_field_survives_json` cover the round trip.
+- **Line caps.** `tests/test_combat_ui_structure.py` caps the long
+  modules (`effect_options.py` at 1941 lines). Put new helpers in
+  `Core/Dice.py`, as step 2 did with `step_at`, not in the long module.
 - **Text in a mixed collection.** Because `==` with text raises,
   `"2d6" in (dice, ...)`, a text lookup in a dict keyed by `Dice`, and an
   enum lookup by text value all raise too. That's loud, not silent, but it
@@ -407,3 +441,12 @@ is a bug.
   `2d4 - 1d4` isn't `1d4`. Added `signed` for `D20Bonus`'s `"+5"`, so
   step 3 keeps its text, and `dice_count`. Two more risks: text in mixed
   collections, and `repr`.
+- 2026-11-30, step 2: step 2 now covers the model side only. The runtime
+  (`DamageRoll`, `HitPointGain`, a row's upcast, `with_dice`) moved to
+  step 4, because rows also carry text from `EffectText` and from the GM,
+  and converting them alone would have scattered conversions everywhere
+  a row is built. `Dice` stopped being a dataclass, so `asdict` keeps it
+  whole and JSON refuses it (see Risks, Logs). `with_bonus` stays until
+  step 3 makes `damage_reduction` a `Dice`. `step_at` was added to
+  `Core/Dice.py`. `amounts.py`, the GM's totals parser, stays as it is:
+  it reads typed totals and refuses dice, so it isn't a dice reader.

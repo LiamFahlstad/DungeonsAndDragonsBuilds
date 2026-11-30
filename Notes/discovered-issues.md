@@ -594,6 +594,16 @@ Fails on 77f56228 (clean tree, seen 2026-11-29 while building plan step 9.11). M
 **History**
 - 2026-11-29 main-session: found
 
+### DI-131 · Combatant snapshots: 11 builds lose subclass features from their combatant (Mantle of Inspiration, Land's Aid, Quivering Palm, Hand of Harm, Starry Form, ...)
+- **Status:** open
+- **Area:** combat-simulator
+- **Where:** `tests/test_combatant_snapshots.py::test_combatant_unchanged`
+
+Fails on a clean HEAD (3b6c175b, a git archive export, 2026-11-30): 11 of 154 combatants' feature lists miss features the golden has, e.g. Y2024BardGlamourFaelanSilvertongue drops Mantle of Inspiration, Y2024DruidLandRowanThistledown drops Land's Aid and Nature's Sanctuary, Y2024MonkOpenHandWeiStonefist drops Quivering Palm, Y2024MonkMercyAmritaSofthand drops Hand of Harm, Hand of Healing and Hand of Ultimate Mercy, Y2024FighterPsiWarriorKestrelMindshard drops Guarded Mind, Druid Sea drops Wrath of the Sea, Druid Stars drops Starry Form, plus both Paladin Vengeance builds. The sheet snapshots (test_build_snapshots) pass, so it is the combatant conversion or a stale golden. Decide which with the snapshot-diffs skill before regenerating.
+
+**History**
+- 2026-11-30 main-session: found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount

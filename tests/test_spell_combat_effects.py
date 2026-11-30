@@ -23,6 +23,7 @@ from Combat.Fight.effect_options import (
 )
 from Combat.Fight.saves import ATTACK_ROLL, HEALING, SAVING_THROW, TEMP_HP
 from Core.Definitions import Ability, Condition, DamageType
+from Core.Dice import coerce_steps
 from Model.Content.CombatEffect import (
     CombatCondition,
     CombatDamage,
@@ -132,7 +133,9 @@ def test_a_full_entry():
     )
     assert effect.save_ability is Ability.DEXTERITY
     assert effect.half_on_success and effect.repeat_save
-    assert effect.damage[0].cantrip == ((5, "2d8"), (11, "3d8"), (17, "4d8"))
+    assert effect.damage[0].cantrip == coerce_steps(
+        ((5, "2d8"), (11, "3d8"), (17, "4d8"))
+    )
     assert effect.damage[1] == CombatDamage(
         "3d8",
         None,
@@ -241,8 +244,8 @@ def test_a_wrong_entry_names_the_spell_and_field(entry, field):
 def test_hit_points_can_upcast_by_a_number():
     """False Life's "5 additional Temporary Hit Points" and Heal's "The
     healing increases by 10" per slot level."""
-    assert CombatHitPoints("5", upcast="5").upcast == "5"
-    assert CombatHitPoints("70", upcast="10").upcast == "10"
+    assert str(CombatHitPoints("5", upcast="5").upcast) == "5"
+    assert str(CombatHitPoints("70", upcast="10").upcast) == "10"
     with pytest.raises(ValueError):
         CombatHitPoints("1d4", upcast="lots")
 

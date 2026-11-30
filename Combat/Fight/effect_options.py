@@ -26,6 +26,7 @@ from Combat.Arena.ranges import (
 from Combat.Definitions import ActionCost
 from Combat.Effects.triggers import TriggerRow
 from Core.Definitions import Condition
+from Core.Dice import step_at
 from Model.Content.CombatAdjustments import EffectSource, adjusted
 from Model.Content.CombatArea import CombatArea
 from Model.Content.CombatEffect import (
@@ -275,16 +276,6 @@ class EffectText:
     # What it rolls takes no benefit from Half Cover or Three-Quarters Cover
     # (Spellfire Flare's "no benefit from Half Cover or Three-Quarters Cover").
     ignores_cover: bool = False
-
-
-def _at_cantrip_level(dice: str, steps: tuple[tuple[int, str], ...], level: int) -> str:
-    """A cantrip's described dice at a character's level: its first die
-    swapped for the last step reached; "0" (none before the first step:
-    Green-Flame Blade's) is that step."""
-    reached = [step for at, step in steps if at <= level]
-    if reached and dice == "0":
-        return reached[-1]
-    return DIE.sub(reached[-1], dice, count=1) if reached else dice
 
 
 def _gain_note(gain: HitPointGain, level: int, modifier: int | None) -> str:
@@ -1537,7 +1528,8 @@ def _effect_amounts(
             rolls.append(_damage_roll(damage, char_level, modifier))
         if any(damage.add_modifier for damage in always) and modifier is None:
             notes.append("Add the spellcasting ability modifier to the damage.")
-        upcast = tuple(damage.upcast for damage in always)
+        # Rows still carry text, "" for none (dice plan step 4).
+        upcast = tuple("" if d.upcast is None else str(d.upcast) for d in always)
         return (
             tuple(rolls),
             upcast if level > 0 and any(upcast) else (),
@@ -1547,25 +1539,26 @@ def _effect_amounts(
     for points, kind in ((effect.healing, HEALING), (effect.temp_hp, TEMP_HP)):
         if points is None:
             continue
-        if not points.dice and not (points.add_modifier and modifier is not None):
+        upcast = (
+            (str(points.upcast),) if level > 0 and points.upcast is not None else ()
+        )
+        if points.dice is None and not (points.add_modifier and modifier is not None):
             if points.add_modifier:
                 notes.append(
                     f"Type in the spellcasting ability modifier: it's the whole"
                     f" {kind.lower()}."
                 )
             return (), (), kind, notes
-        if not points.dice:
+        if points.dice is None:
             # The modifier alone (Heroism).
-            upcast = (points.upcast,) if level > 0 and points.upcast else ()
             return (DamageRoll(str(max(modifier or 0, 0)), None),), upcast, kind, notes
-        roll = DamageRoll(points.dice, None)
+        roll = DamageRoll(str(points.dice), None)
         if points.add_modifier:
             roll = _with_modifier(roll, modifier or 0)
             if modifier is None:
                 notes.append(
                     f"Add the spellcasting ability modifier to the {kind.lower()}."
                 )
-        upcast = (points.upcast,) if level > 0 and points.upcast else ()
         return (roll,), upcast, kind, notes
     return (), (), DAMAGE_AMOUNT, notes
 
@@ -1573,11 +1566,13 @@ def _effect_amounts(
 def _damage_roll(
     damage: CombatDamage, char_level: int, modifier: int | None
 ) -> DamageRoll:
-    """A part of described damage, at the user's character level, with the
-    modifier added if it says so."""
-    dice = _at_cantrip_level(damage.dice, damage.cantrip, char_level)
+    """A part of described damage, at the user's character level (a
+    cantrip's first die swapped for its step reached), with the modifier
+    added if it says so."""
+    step = step_at(damage.cantrip, char_level)
+    dice = damage.dice if step is None else damage.dice.with_first_die(step)
     damage_type = damage.damage_type.value if damage.damage_type else None
-    roll = DamageRoll(dice, damage_type)
+    roll = DamageRoll(str(dice), damage_type)
     return _with_modifier(roll, modifier or 0) if damage.add_modifier else roll
 
 
@@ -1592,7 +1587,7 @@ def _conditional_damage_note(
     if roll.damage_type is None:
         what += f" ({', '.join(choice.value for choice in damage.choices)})"
     more = ""
-    if level > 0 and damage.upcast:
+    if level > 0 and damage.upcast is not None:
         more = f" ({damage.upcast} more per slot level above {level})"
     return f"If {damage.when}: {what} more{more}. Add it for those targets."
 

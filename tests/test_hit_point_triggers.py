@@ -117,7 +117,7 @@ def test_dark_ones_blessing_gives_cha_plus_warlock_level_at_once():
         CharacterClass.WARLOCK
     )
     assert expected == 6
-    assert effect.temp_hp is not None and effect.temp_hp.dice == "6"
+    assert effect.temp_hp is not None and str(effect.temp_hp.dice) == "6"
     assert effect.targets_self
     # "or someone else reduces an enemy within 10 feet of you" (arena step 27)
     assert effect.trigger == CombatTrigger(
@@ -452,7 +452,7 @@ def necromancer(tmp_path, monkeypatch):
 
 def test_harvest_undead_heals_the_wizard_level():
     (effect,) = HarvestUndead().combat_effects(Mordecai().build())
-    assert effect.healing is not None and effect.healing.dice == "20"
+    assert effect.healing is not None and str(effect.healing.dice) == "20"
     assert effect.targets_self
     assert effect.trigger is not None
     assert effect.trigger.event is TriggerEvent.BLOODIED

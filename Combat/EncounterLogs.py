@@ -39,6 +39,7 @@ from Combat.Effects.active_effects import KEY as ACTIVE_EFFECTS_KEY
 from Combat.LogFiles import read_json, write_json
 from Combat.PlayerCombatant import combatant_from_stat_block
 from Combat.PlayerLog import ENCOUNTER, has_round_events, log_ref
+from Core.Dice import Dice
 from Model.Creatures.MonsterAbilities import MonsterAbility, ability_field
 
 # When the fight was ended, in an encounter log and in its player-log entry.
@@ -92,6 +93,8 @@ class LogJSONEncoder(json.JSONEncoder):
     dataclasses, not natively JSON-serializable — encode them as dicts."""
 
     def default(self, o):
+        if isinstance(o, Dice):
+            return str(o)
         if dataclasses.is_dataclass(o) and not isinstance(o, type):
             return _encode(o)
         return super().default(o)
@@ -103,6 +106,9 @@ def _encode(value):
     modifiers need to be read back (DI-069). Its recharge, uses, casts, ...
     are left out where they are at their defaults, so its log reads as it
     always has (monster_actions.upgrade_ability_keys)."""
+    if isinstance(value, Dice):
+        # Its text, as from_dict reads it back: not asdict's terms and bonus.
+        return str(value)
     if isinstance(value, MonsterAbility):
         data = {
             f.name: _encode(getattr(value, f.name))

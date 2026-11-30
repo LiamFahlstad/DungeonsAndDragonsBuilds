@@ -72,6 +72,7 @@ from CharacterContent.Spells.SpellFactory.SpellFields import (  # noqa: E402
     Range,
 )
 from Core.Definitions import CharacterClass, Condition  # noqa: E402
+from Core.Dice import Dice  # noqa: E402
 from Model.Content.CombatAreaText import read_combat_area  # noqa: E402
 from Model.Content.CombatEffect import CombatEffect  # noqa: E402
 
@@ -208,7 +209,10 @@ _RULE_KEYS = {
 def source_of(value) -> str:
     """`value` as Python source: dataclasses as constructor calls (required
     fields positional, the rest by keyword and only when not the default),
-    enums by name, tuples and lists as such."""
+    enums by name, tuples and lists as such, dice as their text ("2d6 + 3",
+    as content writes them: Notes/dice-object-plan.md, D1)."""
+    if isinstance(value, Dice):
+        return repr(str(value))
     if isinstance(value, enum.Enum):
         return f"{type(value).__name__}.{value.name}"
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
