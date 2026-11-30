@@ -131,3 +131,47 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   - Not built: Protective Field's "you or another creature you can see
     within 30 feet of you takes damage" (an ally's row answering damage to
     another creature), which waits with Psionic Power.
+- **R187. Attacks with the weapon just used** (2026-11-30, step 9.11).
+  The plan said "an attack with the weapon just used (as Green-Flame
+  Blade's), fired after the weapon attack hits *or* misses"; built on
+  R185's `WeaponAttack` rather than beside it, with two flags:
+  `just_used` (the weapon of the attack that triggers the row) and
+  `unarmed` (an Unarmed Strike will do too), and one event,
+  `TriggerEvent.HIT_OR_MISS`, since HIT and MISS are one trigger each and
+  two rows per weapon would double the picker's.
+  - **A feature's weapon rows.** `_described_feature_options` makes a
+    row per weapon as a spell's does (`with_weapon_rows`). For
+    `just_used`, each weapon's row gets that weapon as its trigger's
+    `after`, so the gate that was there (`after` matches the attack's row
+    or weapon, R185) does the "same weapon": a Longbow shot offers Horde
+    Breaker (Longbow), a Booming Blade with the Shortsword Horde Breaker
+    (Shortsword). The effect itself names no `after` (`CombatEffect`
+    refuses one, and a trigger that isn't the owner's own attack), so
+    `trigger_problems` has nothing to check. An attack typed in, whose
+    weapon isn't known, offers none (`picked_only`, as a mastery's), and
+    the Unarmed Strike's row is no weapon attack.
+  - **Asked as itself, counted as its feature.** Every row per weapon had
+    the feature's name, so `outcome_firings` kept only the first weapon's
+    (Retaliation's Greataxe, never its Handaxe). A triggered weapon row of
+    a feature is now named by its shown name ("Retaliation (Handaxe)"),
+    with `TriggerRow.counted_as` the feature, which a once-per-turn use
+    counts (`once_name`); the dialog's pick matches a row's shown name
+    too, for Edit.
+  - **Found and fixed while building:** a row never fires after its own
+    attack (Horde Breaker's attack is made with the same weapon, and its
+    once-a-turn use is only marked after it's applied); a row aimed at
+    another creature (Cleave too) is asked though the hit dropped the
+    first target, which only says where it starts from.
+  - **Moved, not grown.** `effect_options.py` was at its cap (1982):
+    `free_castings_first` and `trigger_row_what` moved to a new
+    `Combat/Fight/trigger_rows.py`; the cap is 1941 now.
+  - **Content.** Horde Breaker (`HIT_OR_MISS`, `attacks=WEAPON`,
+    `once_per_turn`, `when` "it's your turn", `aim=ANOTHER`; the 5 feet
+    and "not attacked this turn" a note, 9.14) and Retaliation
+    (`TAKES_DAMAGE`, `within_ft=5`, its activation's Reaction, a row per
+    melee weapon and the Unarmed Strike). No party member has either, so
+    no golden changed.
+  - Not built: Stalker's Flurry's Sudden Strike (writable but for its
+    `after` Dreadful Strike, another feature's row; 9.17), Soul of
+    Vengeance (an answer to another creature's attack roll, gated by its
+    owner's badge on it).

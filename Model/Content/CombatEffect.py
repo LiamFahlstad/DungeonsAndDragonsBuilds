@@ -64,6 +64,7 @@ from Model.Content.CombatModifiers import (
     modifier_to_dict,
 )
 from Model.Content.CombatTriggers import (
+    OWN_ATTACK_EVENTS,
     TRIGGER_KEYS,
     CombatTrigger,
     TriggerAim,
@@ -404,25 +405,44 @@ class WeaponAttack:
     proficient with. `spellcasting`: its attack and damage rolls use the
     spellcasting ability instead of Strength or Dexterity. `damage_type`:
     its damage can be this type instead of the weapon's, its user's choice
-    (True Strike's Radiant)."""
+    (True Strike's Radiant). `unarmed`: an Unarmed Strike will do too
+    (Retaliation's "using a weapon or an Unarmed Strike"); its hit isn't a
+    weapon attack. `just_used`: the weapon is the one the attack that
+    triggers the row was made with (Horde Breaker's "another attack with
+    the same weapon"): each weapon's row fires only after an attack with
+    that weapon, so its trigger is the owner's own attack (hit, miss, or
+    hit or miss) and names no `after` of its own."""
 
     melee: bool = False
     proficient: bool = False
     spellcasting: bool = False
     damage_type: DamageType | None = None
+    unarmed: bool = False
+    just_used: bool = False
 
     def __post_init__(self):
-        for name in ("melee", "proficient", "spellcasting"):
+        for name in ("melee", "proficient", "spellcasting", "unarmed", "just_used"):
             if not isinstance(getattr(self, name), bool):
                 raise ValueError(f"{name} is True or False")
         if self.damage_type is not None:
             object.__setattr__(self, "damage_type", DamageType(self.damage_type))
+        if self.unarmed and self.just_used:
+            raise ValueError("just_used is a weapon's: an Unarmed Strike isn't one")
 
     @property
     def text(self) -> str:
         """What the attack is, in words, for a row with no weapon to make
         it with."""
         which = "the melee weapon" if self.melee else "the weapon"
+        if self.just_used:
+            return (
+                f"An attack with {which} just used: give its attack bonus and damage."
+            )
+        if self.unarmed:
+            return (
+                f"An attack with a {'melee ' if self.melee else ''}weapon or an"
+                " Unarmed Strike: give its attack bonus and damage."
+            )
         text = f"An attack with {which} used in the casting"
         if self.proficient:
             text += " (one you're proficient with)"
@@ -709,6 +729,16 @@ class CombatEffect:
             if self.roll is not EffectRoll.ATTACK or self.attack_bonus is not None:
                 raise ValueError(
                     "A weapon is for an 'attack' whose bonus is the weapon's"
+                )
+            trigger = self.trigger
+            if self.weapon.just_used and (
+                trigger is None
+                or trigger.event not in OWN_ATTACK_EVENTS
+                or trigger.after
+            ):
+                raise ValueError(
+                    "A weapon just used comes with a trigger on its owner's own"
+                    " attack (hit, miss, or hit or miss) that names no after="
                 )
         for name in ("reach_ft", "range_ft", "long_range_ft"):
             feet = getattr(self, name)
@@ -1195,7 +1225,7 @@ class _Reader:
         data = self.mapping(value, "weapon", _WEAPON_KEYS)
         flags = {
             name: self.kind(data.get(name), f"weapon.{name}", (bool,), False)
-            for name in ("melee", "proficient", "spellcasting")
+            for name in ("melee", "proficient", "spellcasting", "unarmed", "just_used")
         }
         return self.build(
             "weapon",

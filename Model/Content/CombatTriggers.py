@@ -30,7 +30,8 @@ from Model.Content.CombatModifiers import AttackKind, WhenHit
 class TriggerEvent(StrEnum):
     """What happens in the fight that a row comes with. The simulator fires
     HIT and MISS (in every hit path: the Custom Effect dialog, the main
-    window's attack roll and Damage fields, a monster's action button), and
+    window's attack roll and Damage fields, a monster's action button) and
+    HIT_OR_MISS for either (Horde Breaker's "when you make an attack"), and
     on the creature hit or damaged HIT_BY (as the hit lands, before its
     damage: Shield, Deflect Attacks) and TAKES_DAMAGE (after damage from a
     creature: Hellish Rebuke, Storm's Thunder); as damage is about to be
@@ -51,6 +52,7 @@ class TriggerEvent(StrEnum):
 
     HIT = "hit"  # the owner hits
     MISS = "miss"  # the owner misses
+    HIT_OR_MISS = "hit or miss"  # the owner makes an attack roll, after it
     HIT_BY = "hit by"  # the owner is hit, before the damage
     TAKES_DAMAGE = "takes damage"  # the owner takes damage, after it
     WOULD_TAKE_DAMAGE = "would take damage"  # the owner takes damage, before it
@@ -66,7 +68,14 @@ class TriggerEvent(StrEnum):
 
 # The events made by an attack roll, which know its kind and whether it was
 # a Critical Hit.
-ATTACK_EVENTS = (TriggerEvent.HIT, TriggerEvent.MISS, TriggerEvent.HIT_BY)
+ATTACK_EVENTS = (
+    TriggerEvent.HIT,
+    TriggerEvent.MISS,
+    TriggerEvent.HIT_OR_MISS,
+    TriggerEvent.HIT_BY,
+)
+# The events of the owner's own attack roll, after it's rolled.
+OWN_ATTACK_EVENTS = (TriggerEvent.HIT, TriggerEvent.MISS, TriggerEvent.HIT_OR_MISS)
 # The events with another creature in them: the one hit, the attacker, the
 # creature that dealt the damage, the one reduced to 0, the target of the row
 # it comes after, the attacker about to roll.
@@ -78,7 +87,7 @@ TARGET_EVENTS = (
     TriggerEvent.USES,
 )
 # The events that can come after one row of the source in particular.
-AFTER_EVENTS = (TriggerEvent.HIT, TriggerEvent.MISS, TriggerEvent.USES)
+AFTER_EVENTS = (*OWN_ATTACK_EVENTS, TriggerEvent.USES)
 # Sizes, smallest first, to compare "a Large or smaller creature".
 SIZES = tuple(CreatureSize)
 

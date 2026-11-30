@@ -345,6 +345,13 @@ class TriggerRow:
     # the dialog, never a hit typed in (R137, R143).
     picked_only: bool = False
     reroll_save: int | None = None  # the bonus it rerolls a failed save with
+    # What a once-per-turn use counts as, when it isn't `name`: one of a
+    # feature's rows per weapon ("Horde Breaker (Longbow)") is its feature's.
+    counted_as: str = ""
+
+    @property
+    def once_name(self) -> str:
+        return self.counted_as or self.name
 
     @property
     def takes_reaction(self) -> bool:
@@ -451,7 +458,8 @@ class HitFiring:
             # The size it has now: Enlarge makes a Medium creature Large.
             size = size_in_use(self.target)
             shown = f" ({size.value})" if size else ""
-            verb = "misses" if event is TriggerEvent.MISS else "hits"
+            hits = getattr(outcome, "hits", event is not TriggerEvent.MISS)
+            verb = "hits" if hits else "misses"
             head = f"{owner} {verb} {target}{shown}"
         parts = [f"{head}: use {self.row.name}?"]
         if self.row.what:
@@ -530,7 +538,8 @@ class HitFiring:
                 f"{self.target['name']}: {self.caster}'s {self.row.name}"
                 f" (before its attack roll{why})"
             )
-        on = "a miss" if event is TriggerEvent.MISS else "a hit"
+        hits = getattr(self.outcome, "hits", event is not TriggerEvent.MISS)
+        on = "a hit" if hits else "a miss"
         return f"{self.target['name']}: {self.caster}'s {self.row.name} (on {on}{why})"
 
 
@@ -758,7 +767,7 @@ def outcome_firings(
             if firing is None:
                 continue
             key = (id(owner), id(firing.target), row.name)
-            once_key = (owner["name"], row.name)
+            once_key = (owner["name"], row.once_name)
             if key in seen or (row.trigger.once_per_turn and once_key in once):
                 continue
             if row.trigger.once_per_turn and once_key in used_this_turn:
@@ -993,6 +1002,8 @@ def _firing(
         if outcome.hits:
             return None
         owner, target = outcome.attacker, outcome.target
+    elif event is TriggerEvent.HIT_OR_MISS:
+        owner, target = outcome.attacker, outcome.target
     else:
         return None  # not this outcome's event
     if owner is target and not isinstance(outcome, _OWN):
@@ -1003,6 +1014,8 @@ def _firing(
         return None
     why: list[str] = []
     attack = outcome if isinstance(outcome, AttackOutcome) else None
+    if attack is not None and attack.row and attack.row == row.once_name:
+        return None  # its own attack (Horde Breaker's, with the same weapon)
     if trigger.after and attack is not None:
         if attack.row and trigger.after not in (attack.row, attack.weapon):
             return None
@@ -1031,8 +1044,13 @@ def _firing(
             why.append(f"{target['name']}'s size isn't known")
     if trigger.enemy_only and on_party_side(owner) == on_party_side(target):
         return None
-    # The one a knockout reduced to 0 may well be dead: that's what it's for.
-    if is_dead(target) and not isinstance(outcome, KnockoutOutcome):
+    # The one a knockout reduced to 0 may well be dead: that's what it's for;
+    # and a row that goes on another creature (Cleave) only starts from it.
+    if (
+        is_dead(target)
+        and not isinstance(outcome, KnockoutOutcome)
+        and trigger.aim is not TriggerAim.ANOTHER
+    ):
         return None
     # What it gives lands on its owner (Shield) or its target (Prone).
     gets = owner if row.on_self else target

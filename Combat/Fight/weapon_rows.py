@@ -1,8 +1,11 @@
 """A character's weapon rows in the Custom Effect picker, and a spell's rows
 for an attack with the weapon used in its casting (CombatEffect.weapon:
 True Strike, Green-Flame Blade, Booming Blade; Notes/combat-effects-plan/,
-step 9.11). Moved out of effect_options.py, which builds every other row
-and calls these. Nothing here is rolled or spent, and nothing imports Qt.
+step 9.11), or a feature's for an attack with one of its owner's weapons
+(Retaliation's) or the one just used (Horde Breaker's: each weapon's row
+comes after that weapon's attacks only). Moved out of effect_options.py,
+which builds every other row and calls these. Nothing here is rolled or
+spent, and nothing imports Qt.
 
 A spell's weapon row is the spell's row (its cost, its Concentration, its
 badges and later steps) with the weapon's attack bonus and damage, and the
@@ -88,10 +91,11 @@ def weapon_option(char: dict, weapon, sheet) -> EffectOption:
 
 def fits(weapon, attack: WeaponAttack, sheet) -> bool:
     """Whether the weapon can be the one used in the casting: a weapon (an
-    Unarmed Strike isn't one), melee if `attack` says so, and one its
-    wielder is proficient with if it says that."""
+    Unarmed Strike isn't one, unless `attack` says it will do), melee if
+    `attack` says so, and one its wielder is proficient with if it says
+    that."""
     if getattr(weapon, "is_unarmed_strike", False):
-        return False
+        return attack.unarmed
     if attack.melee and weapon.traits.is_ranged:
         return False
     return not attack.proficient or weapon.is_proficient(sheet)
@@ -126,6 +130,16 @@ def with_weapon_rows(
     return [_with_weapon(option, attack, weapon, sheet, modifier) for weapon in weapons]
 
 
+def after_its_weapon(option: EffectOption) -> bool:
+    """Whether option is a row for an attack with the weapon just used
+    (Horde Breaker's), which comes after that weapon's attacks only: so
+    only after a picked one, whose weapon is known."""
+    trigger = option.trigger
+    return (
+        bool(option.weapon) and trigger is not None and trigger.after == option.weapon
+    )
+
+
 def _with_weapon(
     option: EffectOption, attack: WeaponAttack, weapon, sheet, modifier: int | None
 ) -> EffectOption:
@@ -152,11 +166,19 @@ def _with_weapon(
             " that in."
         )
     made = _made_with(option, bonus, rolls, notes)
+    trigger = option.trigger
+    if attack.just_used and trigger is not None:
+        # The same weapon: only after an attack made with it.
+        trigger = replace(trigger, after=weapon.name)
     return replace(
         made,
         row_name=f"{option.row_name or option.name} ({weapon.name})",
         note=" ".join(made.note.replace(UNKNOWN_BONUS, "").split()),
         weapon=weapon.name,
+        trigger=trigger,
+        # "A weapon attack is an attack roll made with a weapon" (Rules
+        # Glossary); an Unarmed Strike isn't one.
+        weapon_attack=not getattr(weapon, "is_unarmed_strike", False),
     )
 
 

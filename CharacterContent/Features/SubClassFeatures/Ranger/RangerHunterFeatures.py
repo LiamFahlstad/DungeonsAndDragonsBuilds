@@ -3,12 +3,14 @@ from Model.Content.CombatEffect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
+    EffectRoll,
     TurnEdge,
     TurnOf,
+    WeaponAttack,
 )
 from Model.Content.CombatModifiers import Resistance
 from Model.Content.CombatModifiers import AttackKind
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
+from Model.Content.CombatTriggers import CombatTrigger, TriggerAim, TriggerEvent
 from Model.Content.Feature import Feature, FeatureActivation, ActionType, FeatureTarget
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph
@@ -136,6 +138,29 @@ class HordeBreaker(Feature):
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.ENEMY
+
+    def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
+        # "When you make an attack with a weapon": a hit or a miss. A row per
+        # weapon, each after that weapon's attacks (the same weapon), on a
+        # creature the GM picks. Where it stands is the GM's (9.14).
+        return [
+            CombatEffect(
+                roll=EffectRoll.ATTACK,
+                weapon=WeaponAttack(just_used=True),
+                trigger=CombatTrigger(
+                    TriggerEvent.HIT_OR_MISS,
+                    attacks=AttackKind.WEAPON,
+                    once_per_turn=True,
+                    when="it's your turn",
+                    aim=TriggerAim.ANOTHER,
+                ),
+                notes=(
+                    "Against a different creature within 5 feet of the original"
+                    " target and within the weapon's range, that you haven't"
+                    " attacked this turn.",
+                ),
+            )
+        ]
 
 
 class EscapeTheHorde(Feature):

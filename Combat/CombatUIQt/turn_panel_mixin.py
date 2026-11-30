@@ -1068,7 +1068,7 @@ class TurnPanelMixin(CombatWindowState):
             used = used if turn == self._turn_key() else frozenset()
             self._trigger_uses = (
                 self._turn_key(),
-                used | {(firing.caster, firing.row.name)},
+                used | {(firing.caster, firing.row.once_name)},
             )
         return True
 

@@ -46,7 +46,7 @@ from Model.Content.UnarmedStrikeEffects import (
 )
 from Model.Content.WeaponMasteryEffects import MASTERY_RULES, mastery_effects
 
-from .row_notes import effect_notes, plus, regain_text
+from .row_notes import effect_notes
 from .monster_actions import (
     DAMAGE,
     DAMAGE_TYPE_NAMES,
@@ -81,7 +81,14 @@ from .saves import (
     known_spell_attack_bonus,
     with_dice,
 )
-from .weapon_rows import UNKNOWN_BONUS, has_mastery, weapon_option, with_weapon_rows
+from .trigger_rows import free_castings_first, trigger_row_what
+from .weapon_rows import (
+    UNKNOWN_BONUS,
+    after_its_weapon,
+    has_mastery,
+    weapon_option,
+    with_weapon_rows,
+)
 
 # EffectOption, what this module makes, is in saves.py beside CustomEffect,
 # which holds the one picked.
@@ -1303,7 +1310,7 @@ def _described_feature_options(
                 "No uses left." if uses[0] == 0 else f"{spent} needed, {uses[0]} left."
             )
     source = EffectSource(feature.name, feature=feature, spell=spell)
-    return [
+    options = [
         _described_option(
             char,
             row.effect,
@@ -1324,6 +1331,11 @@ def _described_feature_options(
         )
         for row in adjusted(sheet, source, effect).rows
     ]
+    if effect.weapon is None:
+        return options
+    # An attack with one of its owner's weapons (Horde Breaker, Retaliation):
+    # a row per weapon that fits, as a spell's (weapon_rows.py).
+    return [o for a in options for o in with_weapon_rows(a, effect.weapon, char, None)]
 
 
 def _described_option(
@@ -1823,7 +1835,7 @@ def badge_trigger_row(
             within_ft=modifier.within_ft,
         ),
         conditions=tuple(condition_names(option.condition)),
-        what=_trigger_row_what(option),
+        what=trigger_row_what(option),
         option=option,
     )
 
@@ -1840,12 +1852,16 @@ def triggered_rows(char: dict) -> list[TriggerRow]:
             if option.trigger is None:
                 continue
             uses = _trigger_row_uses(char, option)
+            # A feature's row per weapon is asked as itself (Retaliation's
+            # Greataxe or Handaxe), counted once a turn as its feature.
+            own = option.weapon and option.kind != WEAPON and option.row_name
             rows.append(
                 TriggerRow(
-                    name=option.name,
+                    name=own or option.name,
+                    counted_as=option.name if own else "",
                     trigger=option.trigger,
                     conditions=tuple(condition_names(option.condition)),
-                    what=_trigger_row_what(option),
+                    what=trigger_row_what(option),
                     uses=uses,
                     costs=option.counts_uses or uses is not None,
                     option=option,
@@ -1862,69 +1878,12 @@ def triggered_rows(char: dict) -> list[TriggerRow]:
                     heals=option.amount_kind == HEALING and bool(option.rolls),
                     regainable=sum(regained_uses(char, r) for r in option.regains),
                     regains=bool(option.regains),
-                    picked_only=option.kind in (SPELL, WEAPON),
+                    picked_only=option.kind in (SPELL, WEAPON)
+                    or after_its_weapon(option),
                     reroll_save=option.reroll_save,
                 )
             )
-    return _free_castings_first(rows)
-
-
-def _free_castings_first(rows: list[TriggerRow]) -> list[TriggerRow]:
-    """rows with one of a spell's castings where a feature's row casts it
-    too (Magic Initiate's free Shield): while the free one has a use left,
-    it's the one asked; once it's spent, the spell's own, with a slot, and
-    the spent one isn't said (Q42) since the spell is still offered. The
-    picker still has both."""
-
-    def option_of(row: TriggerRow) -> EffectOption | None:
-        return row.option if isinstance(row.option, EffectOption) else None
-
-    def key(row: TriggerRow, option: EffectOption):
-        return (option.spell_name or option.name, row.trigger.event)
-
-    def uses_left(row: TriggerRow) -> int | None:
-        """A free casting's uses left; None for any other row."""
-        option = option_of(row)
-        if option is None or option.kind != FEATURE or not option.spell_name:
-            return None
-        return row.uses[0] if row.uses is not None else None
-
-    spells, free_left = set(), set()
-    for row in rows:
-        option = option_of(row)
-        if option is not None and option.kind == SPELL:
-            spells.add(key(row, option))
-        left = uses_left(row)
-        if option is not None and left is not None and left > 0:
-            free_left.add(key(row, option))
-    kept = []
-    for row in rows:
-        option = option_of(row)
-        if option is not None:
-            if option.kind == SPELL and key(row, option) in free_left:
-                continue
-            if uses_left(row) == 0 and key(row, option) in spells:
-                continue
-        kept.append(row)
-    return kept
-
-
-def _trigger_row_what(option: EffectOption) -> str:
-    """What a triggered row does, for its line in the pop-up: "Prone",
-    "1d10 Fire", "1d6 Cold, Frost's Chill", "8 Temporary Hit Points",
-    "Drops to 1 Hit Point instead"."""
-    parts = []
-    if option.reroll_save is not None:
-        parts.append(f"Rerolls the save{plus(option.reroll_save)}")
-    if option.drops_to:
-        points = "Hit Point" if option.drops_to == 1 else "Hit Points"
-        parts.append(f"Drops to {option.drops_to} {points} instead")
-    if option.damage:
-        kind = {HEALING: " Hit Points", TEMP_HP: " Temporary Hit Points"}
-        parts.append(option.damage + kind.get(option.amount_kind, ""))
-    parts += condition_names(option.condition)
-    parts += [regain_text(regain) for regain in option.regains]
-    return ", ".join(parts)
+    return free_castings_first(rows)
 
 
 def owned_feature(char: dict, name: str):

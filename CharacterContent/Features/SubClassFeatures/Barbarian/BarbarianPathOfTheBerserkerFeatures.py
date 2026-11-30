@@ -19,6 +19,7 @@ from Model.Content.CombatEffect import (
     CombatDamage,
     CombatEffect,
     EffectRoll,
+    WeaponAttack,
 )
 from Model.Content.CombatModifiers import ConditionImmunity
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
@@ -178,6 +179,17 @@ class Retaliation(Feature):
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.ENEMY
+
+    def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
+        # A row per melee weapon and the Unarmed Strike, asked after damage
+        # from a creature within 5 feet; its Reaction is the activation's.
+        return [
+            CombatEffect(
+                roll=EffectRoll.ATTACK,
+                weapon=WeaponAttack(melee=True, unarmed=True),
+                trigger=CombatTrigger(TriggerEvent.TAKES_DAMAGE, within_ft=5),
+            )
+        ]
 
 
 class IntimidatingPresence(Feature):

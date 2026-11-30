@@ -1094,7 +1094,7 @@ class UseCastDialog:
                 for category in self.category_items.values()
                 for i in range(category.childCount())
                 if (option := self.option_of(category.child(i))) is not None
-                and option.name == self.pick
+                and self.pick in (option.name, option.row_name)
             ),
             None,
         )

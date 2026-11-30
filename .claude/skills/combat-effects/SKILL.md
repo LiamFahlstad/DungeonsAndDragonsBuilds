@@ -268,6 +268,7 @@ those that do neither, and a test runs it for each party.
 |---|---|---|
 | "you hit ... with an attack roll" | `HIT` | the creature hit |
 | "you miss" | `MISS` | the creature missed |
+| "when you make an attack" (hit or miss, after it: Horde Breaker) | `HIT_OR_MISS` | the creature attacked |
 | "an attack roll hits you" (before its damage: Shield, Deflect Attacks) | `HIT_BY` | the attacker |
 | "a creature makes an attack roll" (before it's rolled: Warding Flare) | `ATTACKS` | the attacker |
 | "you take damage from a creature" (after it: Hellish Rebuke) | `TAKES_DAMAGE` | the one that dealt it |
@@ -547,7 +548,7 @@ Names are the Python ones; `Ability`, `Condition` and `DamageType` come from
   `enemy_only` (the other creature is an enemy of the owner: "you reduce an
   enemy to 0"); what only the GM can judge is a `when` (it always asks). `after="Tree Club"` makes it
   come only after that other row of the same source (`check` refuses one
-  naming no row). `HIT` and `MISS` fire for the attacker; `HIT_BY` (as an
+  naming no row). `HIT`, `MISS` and `HIT_OR_MISS` fire for the attacker; `HIT_BY` (as an
   attack roll hits the owner, before its damage) and `TAKES_DAMAGE` (after
   damage from another creature, against that creature) for the one hit or
   damaged; `WOULD_TAKE_DAMAGE` (as any damage is about to be dealt the
@@ -678,7 +679,15 @@ Names are the Python ones; `Ability`, `Condition` and `DamageType` come from
   hit goes in `damage` as `CombatDamage("0", type, cantrip=((5, "1d8"), ...))`
   ("0" before level 5 is left off the row). Don't say the weapon or the
   extra dice in `notes`: the rows say them, and with no weapon known (a
-  monster casting) the one row says what to give.
+  monster casting) the one row says what to give. A feature's attack with
+  one of its owner's weapons takes it too (R187): `unarmed=True` when "a
+  weapon or an Unarmed Strike" will do (Retaliation: a row each, the
+  Unarmed Strike's no weapon attack), and `just_used=True` for "another
+  attack with the same weapon" (Horde Breaker), whose trigger is the
+  owner's own attack (`HIT`, `MISS` or `HIT_OR_MISS`, no `after=`): each
+  weapon's row comes only after a picked attack with that weapon (a
+  spell's made with it too), never after its own, and a `once_per_turn`
+  counts the feature once, not each weapon.
 - **Not for spells:** `dc`, `attack_bonus` (the caster's), `action_type` and
   `concentration` (the spell's casting time and duration say them), and
   `spell` (for a feature's use that casts one).
