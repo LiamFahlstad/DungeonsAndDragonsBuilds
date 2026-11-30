@@ -520,7 +520,8 @@ class CombatEffect:
     trigger: CombatTrigger | None = None
     # Dice it takes off the damage of the hit it answers (Deflect Attacks'
     # "1d10 + 8"): only with a 'hit by' trigger, which rolls it as the hit
-    # lands, before the damage is dealt.
+    # lands, before the damage is dealt, or a 'would take damage' one, as
+    # any damage is about to be dealt (Stone's Endurance).
     damage_reduction: str = ""
     # The Hit Points its user drops to instead of 0 (Relentless Endurance's
     # 1): only with a 'drops to 0' trigger, which asks as damage would drop
@@ -608,9 +609,13 @@ class CombatEffect:
                     f"damage_reduction {self.damage_reduction!r} is not dice like"
                     f" '1d10 + 8', or {HALF_DAMAGE!r}"
                 )
-            if self.trigger is None or self.trigger.event is not TriggerEvent.HIT_BY:
+            if self.trigger is None or self.trigger.event not in (
+                TriggerEvent.HIT_BY,
+                TriggerEvent.WOULD_TAKE_DAMAGE,
+            ):
                 raise ValueError(
-                    "damage_reduction comes with a 'hit by' trigger: it answers a hit"
+                    "damage_reduction comes with a 'hit by' or 'would take damage'"
+                    " trigger: it answers a hit, or damage about to be dealt"
                 )
         if self.drops_to:
             if isinstance(self.drops_to, bool) or not isinstance(self.drops_to, int):
@@ -1050,6 +1055,12 @@ class _Reader:
             ),
             within_ft=self.kind(
                 data.get("within_ft"), "trigger.within_ft", (int,), None
+            ),
+            damage_types=tuple(
+                self.enum(kind, "trigger.damage_types", DamageType)
+                for kind in self.strings(
+                    data.get("damage_types"), "trigger.damage_types"
+                )
             ),
             **flags,
         )

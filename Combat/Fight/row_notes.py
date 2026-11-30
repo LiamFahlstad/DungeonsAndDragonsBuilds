@@ -5,6 +5,7 @@ it gives back (Combat/Fight/effect_options.py's _described_option). Qt-free.
 """
 
 from Model.Content.CombatEffect import CombatEffect, CombatRegain
+from Model.Content.CombatTriggers import TriggerEvent
 
 
 def plus(bonus: int) -> str:
@@ -43,10 +44,14 @@ def effect_notes(effect: CombatEffect) -> list[str]:
             f"It rerolls the failed save it answers{plus(effect.reroll_save)},"
             " asked as a save rolled here fails; picked here, it does nothing."
         )
-    if effect.damage_reduction:
+    if effect.damage_reduction and effect.trigger is not None:
+        hit = effect.trigger.event is TriggerEvent.HIT_BY
+        what, when = (
+            ("the hit", "that hit lands") if hit else ("the damage", "it's dealt")
+        )
         notes.append(
-            f"It takes {effect.damage_reduction} off the damage of the hit it"
-            " answers, asked as that hit lands; picked here, it takes nothing off."
+            f"It takes {effect.damage_reduction} off the damage of {what} it"
+            f" answers, asked as {when}; picked here, it takes nothing off."
         )
     if effect.targets_self:
         notes.append("It goes on its user, whoever is targeted.")

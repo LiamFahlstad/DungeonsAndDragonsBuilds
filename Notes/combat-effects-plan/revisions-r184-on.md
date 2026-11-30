@@ -87,3 +87,47 @@ Better solutions found while building, numbered R1 onwards across four files: [R
     feature), and "an attack with the weapon just used" (Horde Breaker,
     Sudden Strike, Retaliation), a trigger's row that could take the hit's
     `weapon` now.
+- **R186. Answers before the damage** (2026-11-30, step 9.11). The plan
+  said "a before-damage `TAKES_DAMAGE` with a damage-type gate"; built as
+  an event of its own, `TriggerEvent.WOULD_TAKE_DAMAGE`, since it fires
+  somewhere else (before the damage, on the creature damaged, with no
+  other creature needed) and `TAKES_DAMAGE` keeps its "after, against the
+  one that dealt it" (Hellish Rebuke). The gate is
+  `CombatTrigger.damage_types` (`Model/Content/CombatTriggers.py`),
+  refused on any other event; a part of no type (a total typed with none)
+  asks "if it's Fire damage" instead of passing over the row.
+  - **Where it's asked.** In `DamageMixin._deal_damage`, the one place
+    every damage goes through (the Damage field, the Custom Effect
+    dialog's attacks and saves, a monster's button), before
+    `_drops_to_instead`, so a Resistance it gives can also keep its owner
+    off 0. `_before_damage` asks in a pop-up of its own (AUTO rows
+    applied), inside the hit's undo step; with `ask_triggers` off, a
+    turn-column button, and the damage lands as it is (as
+    DROPS_TO_ZERO's). A hit's `HIT_BY` answers still come first, so Shield
+    spends the Reaction and Absorb Elements isn't asked after it.
+  - **The rows are found Qt-free** (`coming_damage_firings`, on a
+    `ComingDamage` outcome: the damage halved if saved, the types it would
+    deal, leaving out an Immunity), in a new
+    `Combat/Effects/damage_firings.py`; `drop_firings` moved there too,
+    keeping `triggers.py` under its cap (1143, now 1120).
+  - **One reduction for both.** `damage_reduction` goes with `HIT_BY` or
+    `WOULD_TAKE_DAMAGE` now; `settle_answered_hit`'s rolling loop is
+    `answered_reduction` (`Combat/Fight/attacks.py`), used by the hit's
+    answers and the damage's, with the pop-up's box for a roll made at the
+    table (`tests/test_roll_sites.py` lists it under its new name).
+  - **Content.** Absorb Elements: each type's row is gated by that type,
+    and its "give back what it would have halved" note is gone. Stone's
+    Endurance ("When you take damage") moved from `HIT_BY` to the new
+    event, so it answers a failed save's damage too, and its "pick it by
+    hand" note is gone. Superior Hunter's Defense described: a row per
+    damage type, a Resistance badge until the end of the current turn.
+    The picker goldens changed only for Absorb Elements (the caster and
+    Hanna).
+  - **Found and fixed:** DI-118 (the Deflect Attacks tests patched
+    `turn_panel.roll_dice`; they patch `attacks.roll_dice` now), and the
+    two Green-Flame Blade tests in `tests/test_spell_step_triggers.py`,
+    left stale by R185: the attack row deals the Shortsword's hit now.
+    DI-127's two Armor of Agathys failures are still there.
+  - Not built: Protective Field's "you or another creature you can see
+    within 30 feet of you takes damage" (an ally's row answering damage to
+    another creature), which waits with Psionic Power.

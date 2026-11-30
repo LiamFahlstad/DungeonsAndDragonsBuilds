@@ -15,8 +15,10 @@ from Combat.Effects.modifiers import (
     extra_text,
     hit_extras,
 )
+from Combat.Effects.damage_firings import coming_damage_firings
 from Combat.Effects.triggers import (
     AttackOutcome,
+    ComingDamage,
     DropOutcome,
     PendingAttack,
     TriggerMode,
@@ -25,6 +27,7 @@ from Combat.Effects.sight import Seen
 from Core.Definitions import Condition
 from Combat.Fight.amounts import AmountError, parse_amount, parse_damage
 from Combat.Fight.attacks import (
+    answered_reduction,
     apply_reduction,
     resolve_attack_roll,
     use_up_badges,
@@ -43,6 +46,7 @@ from Combat.Fight.damage import (
     damage_type_modifier,
     deal_damage,
 )
+from Combat.Fight.effect_options import triggered_rows
 from Combat.Fight.effects_given import grant_temp_hp
 from Combat.Fight.attack_rolls import (
     AttackRoll,
@@ -444,14 +448,23 @@ class DamageMixin(CombatWindowState):
         (Combat/Fight/damage.py's deal_damage), then what it leaves the
         window: the Concentration save asked, what the hit triggers, and
         what the status line says of what it dropped to instead of 0.
-        Returns the damage it took, after Resistance and Immunity. If it
-        would drop target to 0 Hit Points, target is asked first about what
-        it can drop to instead (_drops_to_instead: Relentless Endurance);
-        if it does, the hit leaves it there, and it isn't knocked out."""
+        Returns the damage it took, after Resistance and Immunity. Target
+        first answers the damage, if it can (_before_damage: Absorb
+        Elements' Resistance counts against it). If it would drop target to
+        0 Hit Points, target is asked next about what it can drop to
+        instead (_drops_to_instead: Relentless Endurance); if it does, the
+        hit leaves it there, and it isn't knocked out."""
         state_before = self._char_death_state(target)
-        drops_to, notes = self._drops_to_instead(
+        parts, notes = self._before_damage(
             target, parts, source, check_resistance, saved
         )
+        if not parts:  # all taken off (Stone's Endurance)
+            self._add_status_notes(notes)
+            return 0
+        drops_to, drop_notes = self._drops_to_instead(
+            target, parts, source, check_resistance, saved
+        )
+        notes += drop_notes
         step = Step(self.fight, self.logger, self.asker)
         dealt = deal_damage(
             step,
@@ -471,11 +484,65 @@ class DamageMixin(CombatWindowState):
         self._damage_saves(target, dealt.damage_saves)
         for outcome in (*dealt.outcomes, *bloodied_outcomes(dealt, target, source)):
             self._after_attack(outcome)
+        # After the damage, whose log lines cleared the status line.
+        self._add_status_notes(notes)
+        return dealt.taken
+
+    def _add_status_notes(self, notes: list[str]):
+        """Add `notes` to the end of the status line, if there are any."""
         if notes:
-            # After the damage, whose log lines cleared the status line.
             status = self._status_label.text()
             self._show_status("; ".join(part for part in (status, *notes) if part))
-        return dealt.taken
+
+    def _before_damage(
+        self,
+        target: dict,
+        parts: list[tuple[int, str]],
+        source: dict | None,
+        check_resistance: bool,
+        saved: bool,
+    ) -> tuple[list[tuple[int, str]], list[str]]:
+        """What target answers `parts` with before they're dealt
+        (WOULD_TAKE_DAMAGE, damage_firings.py), asked now in a pop-up of its
+        own, before Resistance counts: what a row gives (Absorb Elements'
+        Resistance) counts against this damage, and what it rolls (Stone's
+        Endurance's 1d12 + Constitution) comes off it, inside the hit's undo
+        step. Returns the damage left and what the status line should say
+        once it's dealt. With the setting ask_triggers off, each is a
+        turn-column button instead, and the damage is dealt as it is."""
+        coming = [  # halved if it saved, leaving out what it's immune to
+            (amount // 2 if saved else amount, kind or "")
+            for amount, kind in parts
+            if damage_after_defenses(target, amount, kind, check_resistance, saved)
+        ]
+        outcome = ComingDamage(
+            target,
+            source,
+            sum(amount for amount, _ in coming),
+            tuple(dict.fromkeys(kind for _, kind in coming)),
+        )
+        found, spent = coming_damage_firings(
+            outcome,
+            triggered_rows,
+            is_dead=lambda char: self._char_death_state(char) == "dead",
+        )
+        if not found:
+            return parts, []
+        if not self.settings.ask_triggers:
+            self._hit_prompts = (*self._hit_prompts, *found)
+            self._refresh_turn_prompts()
+            return parts, []
+        notes = list(spent)
+        answered: list = [
+            (firing, None)
+            for firing in found
+            if firing.mode is TriggerMode.AUTO and self._use_trigger(firing, notes)
+        ]
+        asks = [firing for firing in found if firing.mode is TriggerMode.ASK]
+        if asks:
+            answered += self._answer_firings(asks, notes)
+        reduction = run_step(self, answered_reduction, target, answered)
+        return apply_reduction(parts, reduction), notes
 
     def _damage_saves(self, target: dict, badges: list[str]):
         """The saves target repeats as it took damage (Tasha's Hideous

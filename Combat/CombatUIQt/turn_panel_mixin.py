@@ -45,12 +45,12 @@ from Combat.Effects.triggers import (
     TriggerChoice,
     TriggerMode,
     TriggerRow,
-    drop_firings,
     firings,
     hit_by_firings,
     outcome_firings,
 )
 
+from Combat.Effects.damage_firings import drop_firings
 from Combat.Fight.attack_rolls import armor_bonus, stored_armor
 from Combat.Fight.attacks import settle_answered_hit
 from .log_feed import LogFeed

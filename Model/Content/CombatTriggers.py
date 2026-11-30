@@ -23,7 +23,7 @@ from dataclasses import dataclass, fields
 from enum import Enum, StrEnum
 from typing import Any
 
-from Core.Definitions import CreatureSize
+from Core.Definitions import CreatureSize, DamageType
 from Model.Content.CombatModifiers import AttackKind, WhenHit
 
 
@@ -33,7 +33,10 @@ class TriggerEvent(StrEnum):
     window's attack roll and Damage fields, a monster's action button), and
     on the creature hit or damaged HIT_BY (as the hit lands, before its
     damage: Shield, Deflect Attacks) and TAKES_DAMAGE (after damage from a
-    creature: Hellish Rebuke, Storm's Thunder); as damage lands, DROPS_TO_ZERO
+    creature: Hellish Rebuke, Storm's Thunder); as damage is about to be
+    dealt, before Resistance counts, WOULD_TAKE_DAMAGE on the creature it
+    would be dealt (Absorb Elements, Stone's Endurance: what they give
+    counts against it); as damage lands, DROPS_TO_ZERO
     on the creature it would drop to 0 Hit Points (before it does: Relentless
     Endurance), REDUCES_TO_ZERO on the creature that dealt it (Dark One's
     Blessing), and BLOODIED on one it leaves Bloodied (Harvest Undead). As
@@ -50,6 +53,7 @@ class TriggerEvent(StrEnum):
     MISS = "miss"  # the owner misses
     HIT_BY = "hit by"  # the owner is hit, before the damage
     TAKES_DAMAGE = "takes damage"  # the owner takes damage, after it
+    WOULD_TAKE_DAMAGE = "would take damage"  # the owner takes damage, before it
     BLOODIED = "bloodied"
     DROPS_TO_ZERO = "drops to 0"
     REDUCES_TO_ZERO = "reduces to 0"  # the owner reduces a creature to 0 HP
@@ -112,7 +116,10 @@ class CombatTrigger:
     `others_within_ft` (REDUCES_TO_ZERO only): it also fires when another
     creature reduces one of the owner's enemies within that many feet of the
     owner to 0 Hit Points (Dark One's Blessing's "someone else reduces an
-    enemy within 10 feet of you")."""
+    enemy within 10 feet of you"). `damage_types` (WOULD_TAKE_DAMAGE only):
+    it fires only for damage of one of these types (Absorb Elements' "when
+    you take Acid, Cold, Fire, Lightning, or Thunder damage"; a row per
+    type when what it gives depends on the type); () for any."""
 
     event: TriggerEvent
     optional: bool = True
@@ -129,6 +136,7 @@ class CombatTrigger:
     others_within_ft: int | None = None
     within_ft: int | None = None
     sees: bool = False
+    damage_types: tuple[DamageType, ...] = ()
 
     def __post_init__(self):
         # Text ("hit", "Large") is taken too, as JSON and logs have it.
@@ -151,6 +159,15 @@ class CombatTrigger:
                 f"aim {self.aim!r} is not one of {[a.value for a in TriggerAim]}"
             )
         object.__setattr__(self, "aim", TriggerAim(self.aim))
+        types = self.damage_types
+        if not isinstance(types, tuple) or any(t not in set(DamageType) for t in types):
+            raise ValueError(
+                f"damage_types is a tuple of {[t.value for t in DamageType]},"
+                f" got {types!r}"
+            )
+        object.__setattr__(self, "damage_types", tuple(DamageType(t) for t in types))
+        if types and self.event is not TriggerEvent.WOULD_TAKE_DAMAGE:
+            raise ValueError("damage_types is for 'would take damage' only")
         if self.aim is not TriggerAim.TARGET and self.event not in TARGET_EVENTS:
             raise ValueError(
                 f"aim needs an event with another creature in it, not"
@@ -230,6 +247,8 @@ class CombatTrigger:
             value = getattr(self, field.name)
             if value == field.default and field.name != "event":
                 continue
+            if isinstance(value, tuple):
+                value = [item.value for item in value]
             data[field.name] = value.value if isinstance(value, Enum) else value
         return data
 

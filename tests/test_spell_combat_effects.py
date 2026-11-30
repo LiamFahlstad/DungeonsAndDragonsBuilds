@@ -554,7 +554,7 @@ def test_an_entry_in_a_2014_file():
     absorb = _option("Absorb Elements")
     assert absorb.is_described
     assert absorb.damage == ""
-    assert "Resistance" in absorb.note
+    assert absorb.trigger is not None  # asked before Acid damage is dealt
 
 
 # ---------------------------------------------------------------------------

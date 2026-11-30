@@ -271,6 +271,7 @@ those that do neither, and a test runs it for each party.
 | "an attack roll hits you" (before its damage: Shield, Deflect Attacks) | `HIT_BY` | the attacker |
 | "a creature makes an attack roll" (before it's rolled: Warding Flare) | `ATTACKS` | the attacker |
 | "you take damage from a creature" (after it: Hellish Rebuke) | `TAKES_DAMAGE` | the one that dealt it |
+| "when you take damage" and what it gives or takes off counts against that damage (before it, before Resistance: Absorb Elements, Stone's Endurance, Superior Hunter's Defense) | `WOULD_TAKE_DAMAGE` | its owner |
 | "you are reduced to 0 Hit Points" | `DROPS_TO_ZERO` | its owner |
 | "you reduce a creature to 0 Hit Points" | `REDUCES_TO_ZERO` | the one reduced |
 | "you become Bloodied" | `BLOODIED` | its owner |
@@ -297,7 +298,10 @@ those that do neither, and a test runs it for each party.
 turn" `once_per_turn=True`; "an enemy" `enemy_only=True`; a Reaction its
 action doesn't say `reaction=True`; "a different creature", "each creature
 within 5 feet of it" `aim=TriggerAim.ANOTHER` / `ALSO_OTHERS` (the GM picks
-them in the pop-up). A row that only heals or gives uses back is left out
+them in the pop-up); "when you take Fire or Cold damage"
+`damage_types=(DamageType.FIRE, DamageType.COLD)` (`WOULD_TAKE_DAMAGE`
+only; when what it gives depends on the type, as Absorb Elements'
+Resistance does, a row per type, each gated by its own). A row that only heals or gives uses back is left out
 when it would give nothing, and one with uses is left out with none left
 (the status line says so).
 
@@ -546,7 +550,9 @@ Names are the Python ones; `Ability`, `Condition` and `DamageType` come from
   naming no row). `HIT` and `MISS` fire for the attacker; `HIT_BY` (as an
   attack roll hits the owner, before its damage) and `TAKES_DAMAGE` (after
   damage from another creature, against that creature) for the one hit or
-  damaged. A row whose action is a Reaction (Shield, Hellish Rebuke, Deflect
+  damaged; `WOULD_TAKE_DAMAGE` (as any damage is about to be dealt the
+  owner, before Resistance, so a Resistance its row gives counts against
+  it) on itself. A row whose action is a Reaction (Shield, Hellish Rebuke, Deflect
   Attacks) isn't offered once the Reaction is used this round or while its
   owner is Incapacitated, and is spent as it's used: `reaction=True` is
   only for a row whose action doesn't say so. Shield: `HIT_BY` on its
@@ -585,10 +591,12 @@ Names are the Python ones; `Ability`, `Condition` and `DamageType` come from
   Divinity). A row that costs nothing (Superior Inspiration, Ever-Ready
   Shot, Persistent Rage's regain) says `spends_use=False`, or it spends the
   very use it gives back.
-- **`damage_reduction`** (with a `HIT_BY` trigger only): dice it takes off
-  the hit's damage, before Resistance: Deflect Attacks'
-  `with_bonus("1d10", DEX + Monk level)`, Stone's Endurance's
-  `with_bonus("1d12", CON)`. The window rolls it as the hit lands and logs
+- **`damage_reduction`** (with a `HIT_BY` or `WOULD_TAKE_DAMAGE` trigger
+  only): dice it takes off the hit's damage (`HIT_BY`: "when an attack
+  roll hits you", Deflect Attacks' `with_bonus("1d10", DEX + Monk level)`)
+  or off any damage (`WOULD_TAKE_DAMAGE`: "when you take damage", Stone's
+  Endurance's `with_bonus("1d12", CON)`), before Resistance. The window
+  rolls it as the hit lands or the damage is about to be dealt, and logs
   it. Picked by hand, it takes nothing off (its row's note says so).
 - **`drops_to`** (with a `DROPS_TO_ZERO` trigger only, on a `targets_self`
   row): the Hit Points its owner drops to instead of 0, worked out by the

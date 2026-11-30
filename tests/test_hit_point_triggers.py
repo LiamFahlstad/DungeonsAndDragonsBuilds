@@ -51,13 +51,13 @@ from CharacterContent.Features.SubClassFeatures.Wizard.WizardNecromancerFeatures
     HarvestUndead,
 )
 from Combat.Fight.effect_options import effect_options, triggered_rows
+from Combat.Effects.damage_firings import drop_firings
 from Combat.Effects.triggers import (
     BloodiedOutcome,
     DropOutcome,
     KnockoutOutcome,
     TriggerChoice,
     TriggerMode,
-    drop_firings,
     outcome_firings,
 )
 from Combat.Monsters.CR_2.monsters import Ogre

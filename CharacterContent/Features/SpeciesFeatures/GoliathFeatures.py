@@ -301,13 +301,9 @@ class GiantAncestry(Feature):
             ),
             GiantAncestryType.STONE_GIANT: CombatEffect(
                 name="Stone's Endurance",
-                notes=(
-                    "Nothing happens to the attacker. It's asked as an attack"
-                    " roll hits you; against other damage (a failed save), pick"
-                    " it by hand and take what it rolls off that damage.",
-                ),
-                # "When you take damage": asked before a hit's damage is dealt.
-                trigger=CombatTrigger(TriggerEvent.HIT_BY),
+                targets_self=True,
+                # "When you take damage": asked before any damage is dealt.
+                trigger=CombatTrigger(TriggerEvent.WOULD_TAKE_DAMAGE),
                 damage_reduction=with_bonus(
                     "1d12", character.get_constitution_modifier()
                 ),

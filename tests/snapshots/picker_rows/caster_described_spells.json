@@ -25,7 +25,7 @@
    "half_on_save": false,
    "is_described": true,
    "is_unavailable": false,
-   "note": "It goes on its user, whoever is targeted. Pick the triggering damage type's row. The Resistance counts against the triggering damage too: give back what it would have halved. The first time you hit with a melee attack on your next turn, the target takes an extra 1d6 damage of that type (1d6 more per slot level above 1), and the spell ends.",
+   "note": "It goes on its user, whoever is targeted. The first time you hit with a melee attack on your next turn, the target takes an extra 1d6 damage of that type (1d6 more per slot level above 1), and the spell ends.",
    "repeat_save": false,
    "roll": "Saving throw",
    "row_name": "",
@@ -34,6 +34,12 @@
    "spell_name": "Absorb Elements",
    "summary": "",
    "targets_self": true,
+   "trigger": {
+    "damage_types": [
+     "Acid"
+    ],
+    "event": "would take damage"
+   },
    "until": [
     "start",
     "source"
@@ -65,7 +71,7 @@
    "half_on_save": false,
    "is_described": true,
    "is_unavailable": false,
-   "note": "It goes on its user, whoever is targeted. Pick the triggering damage type's row. The Resistance counts against the triggering damage too: give back what it would have halved. The first time you hit with a melee attack on your next turn, the target takes an extra 1d6 damage of that type (1d6 more per slot level above 1), and the spell ends.",
+   "note": "It goes on its user, whoever is targeted. The first time you hit with a melee attack on your next turn, the target takes an extra 1d6 damage of that type (1d6 more per slot level above 1), and the spell ends.",
    "repeat_save": false,
    "roll": "Saving throw",
    "row_name": "",
@@ -74,6 +80,12 @@
    "spell_name": "Absorb Elements",
    "summary": "",
    "targets_self": true,
+   "trigger": {
+    "damage_types": [
+     "Cold"
+    ],
+    "event": "would take damage"
+   },
    "until": [
     "start",
     "source"
@@ -105,7 +117,7 @@
    "half_on_save": false,
    "is_described": true,
    "is_unavailable": false,
-   "note": "It goes on its user, whoever is targeted. Pick the triggering damage type's row. The Resistance counts against the triggering damage too: give back what it would have halved. The first time you hit with a melee attack on your next turn, the target takes an extra 1d6 damage of that type (1d6 more per slot level above 1), and the spell ends.",
+   "note": "It goes on its user, whoever is targeted. The first time you hit with a melee attack on your next turn, the target takes an extra 1d6 damage of that type (1d6 more per slot level above 1), and the spell ends.",
    "repeat_save": false,
    "roll": "Saving throw",
    "row_name": "",
@@ -114,6 +126,12 @@
    "spell_name": "Absorb Elements",
    "summary": "",
    "targets_self": true,
+   "trigger": {
+    "damage_types": [
+     "Fire"
+    ],
+    "event": "would take damage"
+   },
    "until": [
     "start",
     "source"
@@ -145,7 +163,7 @@
    "half_on_save": false,
    "is_described": true,
    "is_unavailable": false,
-   "note": "It goes on its user, whoever is targeted. Pick the triggering damage type's row. The Resistance counts against the triggering damage too: give back what it would have halved. The first time you hit with a melee attack on your next turn, the target takes an extra 1d6 damage of that type (1d6 more per slot level above 1), and the spell ends.",
+   "note": "It goes on its user, whoever is targeted. The first time you hit with a melee attack on your next turn, the target takes an extra 1d6 damage of that type (1d6 more per slot level above 1), and the spell ends.",
    "repeat_save": false,
    "roll": "Saving throw",
    "row_name": "",
@@ -154,6 +172,12 @@
    "spell_name": "Absorb Elements",
    "summary": "",
    "targets_self": true,
+   "trigger": {
+    "damage_types": [
+     "Lightning"
+    ],
+    "event": "would take damage"
+   },
    "until": [
     "start",
     "source"
@@ -185,7 +209,7 @@
    "half_on_save": false,
    "is_described": true,
    "is_unavailable": false,
-   "note": "It goes on its user, whoever is targeted. Pick the triggering damage type's row. The Resistance counts against the triggering damage too: give back what it would have halved. The first time you hit with a melee attack on your next turn, the target takes an extra 1d6 damage of that type (1d6 more per slot level above 1), and the spell ends.",
+   "note": "It goes on its user, whoever is targeted. The first time you hit with a melee attack on your next turn, the target takes an extra 1d6 damage of that type (1d6 more per slot level above 1), and the spell ends.",
    "repeat_save": false,
    "roll": "Saving throw",
    "row_name": "",
@@ -194,6 +218,12 @@
    "spell_name": "Absorb Elements",
    "summary": "",
    "targets_self": true,
+   "trigger": {
+    "damage_types": [
+     "Thunder"
+    ],
+    "event": "would take damage"
+   },
    "until": [
     "start",
     "source"

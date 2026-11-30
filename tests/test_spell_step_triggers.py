@@ -202,7 +202,9 @@ def test_green_flame_blades_fire_goes_on_the_creature_picked(fight, monkeypatch)
     # Anyone else alive but Clover and the Ogre hit: the other Ogre.
     assert answers.others == [[[other]]]
     assert other["hp"] == other_hp - 4
-    assert ogre["hp"] == hp  # the attack row has no damage of its own here
+    # The attack is with Clover's first melee weapon that fits (R185): her
+    # Shortsword's 1d6 + 3 Piercing, all 6s here.
+    assert ogre["hp"] == hp - 9
 
 
 def test_with_no_creature_picked_the_fire_goes_nowhere(fight, monkeypatch):
@@ -211,7 +213,7 @@ def test_with_no_creature_picked_the_fire_goes_nowhere(fight, monkeypatch):
     monkeypatch.setattr(random, "randint", lambda a, b: min(b, 15))
     other_hp, hp = other["hp"], ogre["hp"]
     ui._apply_row(clover, ogre, _row(clover, "Green-Flame Blade"))
-    assert (other["hp"], ogre["hp"]) == (other_hp, hp)
+    assert (other["hp"], ogre["hp"]) == (other_hp, hp - 9)  # the Shortsword's hit
     assert "no creature picked" in ui._status_label.text()
 
 

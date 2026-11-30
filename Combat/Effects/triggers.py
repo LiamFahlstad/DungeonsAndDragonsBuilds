@@ -8,9 +8,9 @@ And what a hit or a miss triggers (Phase 6): the rows with a CombatTrigger an
 attacker has (Hill's Tumble), as `outcome_firings` finds them for each
 AttackOutcome, with the gates checked here and the mode (AUTO: applied
 without asking; ASK: the GM decides) and why it asks. And what Hit Points
-reaching 0 triggers (6.6): the rows of a creature damage would drop to 0
-(drop_firings: Relentless Endurance, asked before it drops), and of the one
-that reduced a creature to 0 (KnockoutOutcome: Dark One's Blessing).
+reaching 0 triggers (6.6): the rows of the one that reduced a creature to 0
+(KnockoutOutcome: Dark One's Blessing). What a creature answers damage with
+before it's dealt (DropOutcome, ComingDamage) is damage_firings.py's.
 
 A trigger of WhoseTurn.BEARER comes with each turn of whoever has the badge
 (Heroism's target). One of WhoseTurn.ENEMY comes with each turn of every
@@ -269,6 +269,19 @@ class DropOutcome:
     left_over: int = 0
 
 
+@dataclass(frozen=True)
+class ComingDamage:
+    """`damage` of `types` ("" for a part of no type) is about to be dealt
+    `target`, before Resistance and leaving out what it's immune to; from
+    `source`, if known (WOULD_TAKE_DAMAGE: Absorb Elements, Stone's
+    Endurance)."""
+
+    target: dict
+    source: dict | None
+    damage: int
+    types: tuple[str, ...] = ()
+
+
 def still_hits(outcome: AttackOutcome, armor: int | None) -> bool:
     """Whether the attack of `outcome` hits AC `armor` (its target's AC now,
     after it answered the hit): a Critical Hit always does, and a roll or
@@ -392,6 +405,16 @@ class HitFiring:
                 head = f"{amount.capitalize()} would drop {owner} to 0 Hit Points"
         elif event is TriggerEvent.REDUCES_TO_ZERO:
             head = f"{owner} reduces {target} to 0 Hit Points"
+        elif event is TriggerEvent.WOULD_TAKE_DAMAGE:
+            coming = outcome if isinstance(outcome, ComingDamage) else None
+            by = coming.source if coming is not None else None
+            kinds = " and ".join(t for t in coming.types if t) if coming else ""
+            amount = f"{coming.damage} {kinds} damage" if coming else "damage"
+            amount = " ".join(amount.split())
+            if by is not None and by is not self.owner:
+                head = f"{by['name']} is about to deal {owner} {amount}"
+            else:
+                head = f"{owner} is about to take {amount}"
         elif event is TriggerEvent.USES:
             used = outcome.row if isinstance(outcome, UsesOutcome) else "it"
             head = f"{owner} uses {used} on {target}"
@@ -480,6 +503,8 @@ class HitFiring:
             )
         if event is TriggerEvent.ROLLS_INITIATIVE:
             return f"{self.caster}: {self.row.name} (on rolling Initiative{why})"
+        if event is TriggerEvent.WOULD_TAKE_DAMAGE:
+            return f"{self.caster}: {self.row.name} (before damage{why})"
         if event is TriggerEvent.FAILS_SAVE:
             return f"{self.caster}: {self.row.name} (a failed save{why})"
         if event is TriggerEvent.USES:
@@ -1078,54 +1103,6 @@ def _restores_anything(owner: dict, row: TriggerRow) -> bool:
     anything now: Hit Points below its maximum, or a use to regain."""
     hurt = owner.get("hp", 0) < hit_point_maximum(owner)
     return (row.heals and hurt) or row.regainable > 0
-
-
-def drop_firings(
-    outcome: DropOutcome,
-    rows_of: Callable[[dict], list[TriggerRow]],
-    *,
-    maximum: int,
-) -> tuple[list[HitFiring], list[str]]:
-    """What the creature `outcome`'s damage would drop to 0 Hit Points can
-    use instead, before it drops (DROPS_TO_ZERO: Relentless Endurance's "you
-    can drop to 1 Hit Point instead"): its rows of that event, each firing
-    on itself. None if it's killed outright, the damage past 0 being at
-    least its Hit Point maximum `maximum` (the rules' Instant Death, which
-    the simulator doesn't apply itself: DI-002), said in the second list as
-    rows with no uses left are. A row is AUTO when it isn't optional, has no
-    `when` and costs nothing; otherwise ASK."""
-    owner = outcome.target
-    found: list[HitFiring] = []
-    spent: list[str] = []
-    for row in rows_of(owner):
-        trigger = row.trigger
-        if trigger.event is not TriggerEvent.DROPS_TO_ZERO:
-            continue
-        if row.takes_reaction and reaction_lack(owner) is not None:
-            continue
-        if outcome.left_over >= maximum > 0:
-            spent.append(
-                f"{row.name}: not when killed outright ({outcome.left_over}"
-                f" damage past 0, Hit Point maximum {maximum})"
-            )
-            continue
-        if row.uses is not None and row.uses[0] <= 0:
-            spent.append(f"{row.name}: no uses left")
-            continue
-        automatic = not (
-            trigger.optional or trigger.asks or row.costs or row.takes_reaction
-        )
-        found.append(
-            HitFiring(
-                owner=owner,
-                target=owner,
-                row=row,
-                mode=TriggerMode.AUTO if automatic else TriggerMode.ASK,
-                why=f"if {trigger.asks}" if trigger.asks else "",
-                outcome=outcome,
-            )
-        )
-    return found, spent
 
 
 def reduced_damage(

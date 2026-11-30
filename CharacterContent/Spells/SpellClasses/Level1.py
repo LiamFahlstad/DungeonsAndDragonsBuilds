@@ -151,8 +151,12 @@ class AbsorbElements(ClassSpell):
                 ),
                 targets_self=True,
                 notes=(
-                    "Pick the triggering damage type's row. The Resistance counts against the triggering damage too: give back what it would have halved.",
                     "The first time you hit with a melee attack on your next turn, the target takes an extra 1d6 damage of that type (1d6 more per slot level above 1), and the spell ends.",
+                ),
+                # Asked before the damage is dealt, so the Resistance counts
+                # against the triggering damage too.
+                trigger=CombatTrigger(
+                    TriggerEvent.WOULD_TAKE_DAMAGE, damage_types=(damage_type,)
                 ),
             )
             for damage_type in (

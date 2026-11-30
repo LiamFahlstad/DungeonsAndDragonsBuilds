@@ -1,5 +1,12 @@
 from Core.Definitions import DamageType
-from Model.Content.CombatEffect import CombatDamage, CombatEffect
+from Model.Content.CombatEffect import (
+    CombatCondition,
+    CombatDamage,
+    CombatEffect,
+    TurnEdge,
+    TurnOf,
+)
+from Model.Content.CombatModifiers import Resistance
 from Model.Content.CombatModifiers import AttackKind
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
 from Model.Content.Feature import Feature, FeatureActivation, ActionType, FeatureTarget
@@ -241,3 +248,24 @@ class SuperiorHuntersDefense(Feature):
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.SELF
+
+    def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
+        # A row per type, each asked before damage of its type is dealt, so
+        # the Resistance counts against "that damage" too.
+        return [
+            CombatEffect(
+                name=f"Superior Hunter's Defense: {damage_type.value}",
+                conditions=(
+                    CombatCondition(
+                        "Superior Hunter's Defense",
+                        until=(TurnEdge.END, TurnOf.CURRENT),
+                        modifiers=(Resistance((damage_type,)),),
+                    ),
+                ),
+                targets_self=True,
+                trigger=CombatTrigger(
+                    TriggerEvent.WOULD_TAKE_DAMAGE, damage_types=(damage_type,)
+                ),
+            )
+            for damage_type in DamageType
+        ]

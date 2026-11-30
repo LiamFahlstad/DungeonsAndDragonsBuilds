@@ -208,9 +208,29 @@ def settle_answered_hit(
     the answers left (Shield's +5). Adds a line to `notes` when it's a miss
     now. Returns (still hits, the damage to take off: a Reduction, which
     may halve it too)."""
+    target = outcome.target
+    reduction = answered_reduction(step, target, answered)
+    hits = still_hits(
+        outcome, armor_in_use(step.fight.covered(outcome.attacker, target))
+    )
+    if not hits:
+        step.log(
+            f"{outcome.attacker['name']}'s attack roll now misses" f" {target['name']}",
+            character=target["name"],
+        )
+        notes.append(f"{target['name']}: now a miss")
+    return hits, reduction
+
+
+def answered_reduction(
+    step: Step, target: dict, answered: list[tuple[HitFiring, int | None]]
+) -> Reduction:
+    """What `target`'s answers to a hit or to damage about to be dealt it
+    take off that damage, once applied (Deflect Attacks' roll, Stone's
+    Endurance's, or what was rolled at the table for it; Uncanny Dodge's
+    half), each logged."""
     reduction = 0
     halves = False
-    target = outcome.target
     for firing, at_table in answered:
         dice = firing.row.damage_reduction
         if dice == HALF_DAMAGE:
@@ -228,13 +248,4 @@ def settle_answered_hit(
                 f" the damage ({how})",
                 character=target["name"],
             )
-    hits = still_hits(
-        outcome, armor_in_use(step.fight.covered(outcome.attacker, target))
-    )
-    if not hits:
-        step.log(
-            f"{outcome.attacker['name']}'s attack roll now misses" f" {target['name']}",
-            character=target["name"],
-        )
-        notes.append(f"{target['name']}: now a miss")
-    return hits, Reduction(reduction, halves)
+    return Reduction(reduction, halves)
