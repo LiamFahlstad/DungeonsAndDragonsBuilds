@@ -618,6 +618,11 @@ class Die(int, Enum):
     def average(self) -> float:
         return (self.value + 1) / 2
 
+    @property
+    def notation(self) -> str:
+        """The die as dice text writes it: "d6"."""
+        return f"d{self.value}"
+
     @classmethod
     def die_from_value(cls, value: int) -> "Die":
         for die in Die:

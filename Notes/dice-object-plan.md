@@ -1,0 +1,409 @@
+# Plan: a `Dice` object instead of dice text
+
+## How to use this document
+
+This is a living plan, like [explicit-attributes-plan.md](explicit-attributes-plan.md).
+Tick **Status** in the same change as the step it records. Write better
+solutions into **Revisions**, move answered **Open questions** to
+**Decisions**, and log bugs with the `discovered-issues` skill. Keep the
+overhead low: run only the test files a step lists, and the full suite
+after the last step.
+
+## Goal
+
+The user (2026-11-30): "I don't really like that dice is free text everywhere
+"1d8", "2d6 +3" it leaves it all to the consumer. Instead, I would like to
+wrap it into some object maybe "Dice(2d6, bonus=3)"."
+
+**Principle.** Every amount the engine stores or computes with is a `Dice`
+value. Text becomes a `Dice` once, where it enters:
+
+| Boundary | Example |
+|---|---|
+| Content as written | `CombatDamage("2d6 + 3", DamageType.FIRE)`: the field turns it into `Dice` as the object is built |
+| A fight log or JSON file | `from_dict` reads text, `to_dict` writes `str(dice)` |
+| What the GM types | the combat UI's Damage box |
+| Rules text | `monster_effect_text.py`, the monster stat-block parser, the scrapers |
+
+Past those boundaries nobody splits on `"d"`, matches a dice regex or glues
+`" + "` onto a string. A `Dice` turns back into text only for display, as
+`str(dice)`.
+
+**What this plan doesn't do:** rewrite the ~1,200 content call sites.
+`"2d6 + 3"` written in a spell is readable, and it is already checked the
+moment its object is built. The problem is consumers handling text, not
+authors writing it (Decision D1).
+
+## Inventory (2026-11-30)
+
+### Fields that hold dice as `str`
+
+| Where | Field | Uses |
+|---|---|---|
+| [Model/Content/CombatEffect.py](../Model/Content/CombatEffect.py) | `CombatDamage.dice`, `.upcast`, `.cantrip` steps | ~1,200 calls in 78 files |
+| same | `CombatHitPoints.dice`, `.upcast` | 67 in 34 files |
+| same | `damage_reduction` (dice or `HALF_DAMAGE`) | a few |
+| [Model/Content/CombatModifiers.py](../Model/Content/CombatModifiers.py) | `D20Bonus.amount` (`"1d4"`, `"-1d4"`, `"+5"`), extra-damage amounts | ~36 |
+| [Model/Content/Feature.py](../Model/Content/Feature.py) | `FeatureDice.progression` steps, `from_function` | 33 in 21 files |
+| [Combat/Fight/monster_actions.py](../Combat/Fight/monster_actions.py) | `DamageRoll.dice` | 41 in 18 files |
+| [Combat/Fight/effect_options.py](../Combat/Fight/effect_options.py) | `HitPointGain.dice`, `.upcast` | a few |
+
+### Helpers that each do dice arithmetic on text
+
+| Helper | Does | Becomes |
+|---|---|---|
+| `CombatEffect.with_bonus`, `MonsterAbilities.dice_plus`, `CombatAdjustments._join` | the same "add a flat bonus", written three times | `dice + n` |
+| `CombatAdjustments._split`, `_plus`, `_highest` | parse, add, maximise | `dice.bonus`, `+`, `.maximum` |
+| `saves.with_dice` | add more dice for an upcast, special-casing `" + "` | `dice + more * n` |
+| `effect_options._at_cantrip_level` | swap the first die with `DIE.sub` | `dice.with_first_die(step)` |
+| `monster_actions.roll_dice`, `tidy_dice` | roll, and normalise the text | `.roll()`, `str()` |
+| `MonkFeatures._rolls_of` | builds dice text | `d(n, die)` |
+| `Weapon._average_roll`, `MonsterAbilities._format_dice_notation` | average and notation | `.average`, `.stat_block_average`, `str()` |
+| regexes `DICE`, `_UPCAST_DICE`, `_UPCAST_DICE_OR_NUMBER`, `BONUS_AMOUNT`, `EXTRA_DAMAGE_AMOUNT`, `_AMOUNT`, `DIE` | each checks what "dice" means in its own place | one grammar, in `Dice.parse` |
+
+### Three die enums that overlap
+
+- `Core.Definitions.Die` (D1-D20, `average`, advantage averages): 7 uses.
+- `Model.Creatures.MonsterAbilities.DiceType` (D4-D20, `notation`,
+  `average(count)`): 216 uses, mostly the stat blocks' `dice_count`,
+  `dice_type` and `damage_bonus` fields.
+- `Core.Weapons.WeaponDamageRolls` (string values `"1d8"`, `"2d6"`; its
+  `number_of_dice` and `die_size` are parsed from the string): 225 uses.
+
+### Places that compare or test dice as text
+
+13 lines in `Model/`, `Combat/`, `CharacterContent/` and `Presentation/`,
+such as `roll.dice != "0"` ([weapon_rows.py:172](../Combat/Fight/weapon_rows.py#L172))
+and `if gain.upcast`. These are the silent-failure risk: after the change,
+`Dice == "0"` would just be `False`. See Risks.
+
+### Not in scope
+
+- **Prose stays prose:** feature descriptions, `improved_description`
+  blocks, monster `description` sentences and the scraped spell JSON. They
+  may format a `Dice` in an f-string, but nobody parses them back.
+- **The stat-block fields:** `MeleeAttack` and its siblings already keep
+  dice as a count, a die and a bonus, not as text (Decision D3).
+
+## Design
+
+### The value
+
+A new module, `Core/Dice.py`:
+
+```python
+@dataclass(frozen=True)
+class Dice:
+    """An amount: groups of dice plus a flat bonus. "2d6 + 1d4 + 3" is
+    terms ((2, D6), (1, D4)) with bonus 3; "5" is no terms and bonus 5."""
+    terms: tuple[tuple[int, Die], ...] = ()
+    bonus: int = 0
+```
+
+You build one in one of these ways:
+
+```python
+CombatDamage("2d6 + 3", DamageType.FIRE)   # content: text, converted by the field
+d(2, D6) + 3                               # code that computes the dice
+d(count, D8, bonus=modifier)               # the same, with a keyword bonus
+Dice.flat(5)                               # "5"
+Dice.ZERO                                  # "0": Green-Flame Blade's modifier-only damage
+Dice.parse(text)                           # the boundaries, explicitly
+```
+
+**Rules for the value:**
+- **Terms are normalised.** Groups with the same die and the same sign
+  merge (`2d8 + 1d8` is `3d8`), and order is first seen. `2d4 - 1d4` stays
+  two groups, because it rolls three dice and isn't `1d4`. The bonus is
+  always one number, so `"2d4 + 4 + 10"` is `2d4 + 14` (Open question 2).
+- **The dice are `Die`'s:** d1, d4, d6, d8, d10, d12 and d20. `parse`
+  rejects any other die, such as `1d100` or `1d3`, and lists the known
+  ones in the error. Nothing in the code rolls another die today. The only
+  `1d100` is a Wild Magic table heading.
+- **Text form.** `str()` gives exactly what the code writes today:
+  `"2d6 + 3"`, `"1d8 - 1"`, `"2d6"`, `"5"`, `"0"`. Sheets, snapshots and
+  logs don't change. `Dice.parse(str(d)) == d` for every value.
+- **Parsing.** `parse` accepts spaces or none around a sign, and `−`/`–`
+  as minus. It also accepts a leading sign (`"+5"`, `"-1d4"`), a bare die
+  (`"d8"` is one d8) and `"0"`. It rejects `""`, because "no amount" is
+  `None`. It raises `ValueError` with the text and an example.
+  `signed` writes the sign every time (`"+5"`, `"+1d4"`), for the
+  `D20Bonus` text that has one today.
+- **Arithmetic** takes `Dice` or `int`: `+`, `-`, unary `-`, `* n`, and
+  `with_first_die(step)`. `coerce` takes a `Dice`, text or an `int`.
+  `coerce_optional` also turns `None` or `""` into `None`.
+- **Negative dice.** Only Bane's `-1d4` needs them: a term may have a
+  negative count, written `-d(1, D4)` (Open question 1).
+- **Rolling.** `roll(rng=random, critical=False)`. A critical hit doubles
+  the dice, not the bonus. `roll` returns the raw total; rules such as
+  "damage can't go below 0" stay with the code that applies damage.
+- **Statistics.** `average` (exact, a float), `stat_block_average`
+  (rounded down, as the 5e convention), `minimum`, `maximum`.
+- **No truthiness, no text equality.** `bool(dice)` raises `TypeError`,
+  and so does `dice == "..."`. Code must say `dice is None`,
+  `dice.is_zero` or `dice.is_flat`. This turns each of the 13 text
+  comparisons into a loud failure in the tests instead of a silent `False`.
+  Comparing with a number is just unequal (`Dice.flat(5) != 5`); only text
+  raises.
+- **Hashable and frozen**, so it works as an enum value, a dict key and
+  inside frozen dataclasses.
+
+### The field that converts text
+
+The effect classes stay stdlib dataclasses, which matters because
+`CombatAdjustments` uses `replace()` and `fields()` on them. A small
+generic descriptor converts on assignment. The class is made with
+`converting_dataclass`, a two-line wrapper around `dataclasses.dataclass`:
+
+```python
+@converting_dataclass(frozen=True)
+class CombatDamage:
+    dice: Converted[Dice | str, Dice] = Converted(Dice.coerce)
+    damage_type: DamageType | None
+    upcast: Converted[Dice | str | None, Dice | None] = Converted(Dice.coerce_optional, default=None)
+    cantrip: Converted[tuple[tuple[int, Dice | str], ...], tuple[tuple[int, Dice], ...]] = Converted(coerce_steps, default=())
+```
+
+**Why the wrapper.** Under a plain `@dataclass`, pyright counts any
+`= Converted(...)` as a default. `CombatDamage` then fails with "Fields
+without default values cannot appear after fields with default values",
+because `damage_type` follows `dice`, and a missing `dice` goes unflagged.
+`D20Bonus`, `ExtraDamageFrom`/`ExtraDamageOnHit` and `DamageRoll` have the
+same shape. `converting_dataclass` is marked `@dataclass_transform`, with
+`Converted` as a field specifier, so pyright reads a `Converted()`
+without `default=` as required. At runtime it's the same class
+`@dataclass` makes.
+
+Checked with pyright 1.1.411 and Python 3.11 in `tests/test_dice.py`'s
+`_Damage`, plus a probe on 2026-11-30:
+- `__init__` is `(dice: Dice | str, kind: str, upcast: Dice | str | None = None, cantrip: tuple[tuple[int, Dice | str], ...] = (), ...)`;
+- the fields read back as `Dice`, `Dice | None` and
+  `tuple[tuple[int, Dice], ...]`;
+- pyright flags a `float` dice, a `float` cantrip step and a missing
+  `dice`;
+- at runtime, `replace()`, `fields()`, freezing, a missing required
+  argument, hashing, equality and pickling all work.
+
+The approach I rejected: switching these classes to attrs `field(converter=...)`.
+Pyright handles that too, but every `dataclasses.replace` and `fields`
+on them would need to become `attrs.evolve` and `attrs.fields`, mixing two
+libraries in one model (Decision D4).
+
+### One die enum
+
+`Dice` uses `Core.Definitions.Die`, which gains `notation` (done in
+step 1).
+- `Die` doesn't gain `average(count)`. `Die.average` is already a
+  property (`Utils/DamageCalculator.py`), so one name can't be both. The
+  three `DiceType.average(count)` callers (`MonsterAbilities.py:189, 226`,
+  `generate_monster_cr_distributions.py:101`) become
+  `d(count, die).average` in step 6.
+- `DiceType` becomes `DiceType = Die`, so its 216 uses keep working. It
+  also gains `D1`, which no stat block uses.
+- `WeaponDamageRolls` keeps its member names, and each value becomes a
+  `Dice` (`D8 = d(1, Die.D8)`). `number_of_dice` and `die_size` then read
+  fields instead of splitting text.
+
+## Steps
+
+Run the steps one after another, never in parallel: steps 2-4 all go
+through `CombatEffect.py` and `Combat/Fight/`. Each step is one commit that
+leaves the tests and snapshots green. Look at any snapshot diff with the
+`snapshot-diffs` skill. No step should change a sheet, so any change there
+is a bug.
+
+### 1. `Dice` and `Converted`
+
+- Add `Core/Dice.py` with `Dice`, `d()`, `parse`, `coerce`,
+  `coerce_optional` and the `Converted` descriptor. Add `notation` and
+  `average(count)` to `Die`.
+- Add `tests/test_dice.py` with:
+  - a parse/str round-trip over every dice string in the repo today
+    (collect them with a scratch script into a fixture list);
+  - merging, `+`, `*`, negation and `with_first_die`;
+  - rolls and critical rolls with a seeded RNG, averages, minimum and
+    maximum;
+  - parse errors, and the `bool` and `==` text errors;
+  - `Converted` used in a frozen dataclass with `replace` and `fields`.
+- Run pyright on the new test file to confirm the typing claims above.
+- No callers yet. Agent: `character-engine-dev`.
+
+### 2. The combat-effect model
+
+- `CombatDamage` (`dice`, `upcast`, `cantrip`) and `CombatHitPoints`
+  (`dice`, `upcast`) use `Converted`, and their `@dataclass(frozen=True)`
+  becomes `@converting_dataclass(frozen=True)`. `""` ("the user types the
+  amount") becomes `None`. `HitPointGain` too. The `__post_init__` regex
+  checks go, since `parse` already refuses bad text. Keep the checks that
+  aren't about the grammar: a cantrip step is dice only (no bonus, not
+  flat), and the steps are at `CANTRIP_LEVELS`.
+- `to_dict` writes `str(dice)`, and `from_dict` keeps reading text.
+  Old logs still load (`tests/test_log_files.py`, `test_fight_log.py`).
+- The consumers switch to `Dice` operations: `CombatAdjustments.py`,
+  `saves.py`, `effect_options.py`, `attacks.py`, `weapon_rows.py` and
+  `effects_given.py`. Fix each comparison and truthiness test (the
+  `TypeError` finds them).
+- Delete `with_bonus`, `_split`, `_join`, `_plus`, `_highest`,
+  `with_dice`, `_at_cantrip_level`'s regex, `DICE` and `_UPCAST_DICE*`.
+  Content files need no change.
+- Verify with `test_picker_rows`, `test_combat_adjustments`,
+  `test_spell_combat_effects`, `test_feature_combat_effects`,
+  `test_weapon_cantrips`, `test_combat_ui_effect_options`,
+  `test_log_files`, the `combat-effects` skill's `check` command, and the
+  snapshot tests.
+- Agent: `combat-simulator`. Off limits: content files.
+
+### 3. Modifiers
+
+- `D20Bonus.amount` and the extra-damage amounts use `Converted`, in
+  `converting_dataclass` classes. `damage_reduction` becomes
+  `Dice | Literal["half"]`.
+- `modifier_to_dict` and `modifier_from_dict` keep writing and reading
+  text. A `D20Bonus` writes `amount.signed` (`"+5"`, `"-1d4"`), so its
+  log text and on-screen text stay what they are today.
+- `effects_given.rolled_modifiers` calls `.roll()`. Delete `BONUS_AMOUNT`
+  and `EXTRA_DAMAGE_AMOUNT`.
+- Verify with `test_combat_modifiers`, `test_effect_modifiers`,
+  `test_always_on_modifiers`, `test_fight_effects_given` and
+  `test_active_effects`.
+
+### 4. Monster runtime and the combat UI
+
+- `DamageRoll.dice` becomes `Dice`. `monster_actions.DAMAGE` and
+  `monster_effect_text.py` still read stat-block text, but they produce
+  `Dice.parse(...)`. `MonsterAbilities.dice_plus` and
+  `_format_dice_notation` use `Dice`. Delete `roll_dice`, `tidy_dice` and
+  `DIE`.
+- The Damage box in the combat UI parses what the GM types once, on Apply,
+  and shows a parse error there. Everything behind it receives `Dice`, and
+  `damage_text` formats it.
+- Verify with `test_monster_effect_text`, `test_monster_combat_effects`,
+  `test_fight_attacks`, `test_attack_action`,
+  `test_combat_ui_custom_effect`, `test_combat_ui_attack_roll` and
+  `test_combatant_snapshots`, then the `combat-ui-explore` sweep.
+- Agents: `combat-simulator`, then `combat-ui-tester` for a pass over
+  damage, criticals and Undo.
+
+### 5. Feature dice tracks
+
+- `FeatureDice.progression` uses `Converted` per step, so content can keep
+  writing `(5, "1d8")`. `at_level` returns `Dice`, and `from_function`'s
+  callable may return either. Replace `MonkFeatures._rolls_of`.
+- The 15 feature files that read dice text (Bard, Cleric, Monk, Rogue,
+  Dragonborn and others) switch to `Dice` operations where they compute,
+  and f-strings where they only print.
+- Verify with `test_feature_dice` and the snapshot tests, which must be
+  byte-identical. Agent: `character-engine-dev`.
+
+### 6. Weapons and the die enums
+
+- Each `WeaponDamageRolls` value becomes a `Dice`. `Weapon`'s damage and
+  breakdown, `WeaponDamageDie` and `_average_roll` use it.
+  `DiceType = Die`, and the three `.average(count)` callers become
+  `d(count, die).average`.
+- Grep for `WeaponDamageRolls(` first. A lookup by text value, such as
+  `WeaponDamageRolls("1d8")`, would compare `Dice` with text and raise.
+  There are none on 2026-11-30.
+- Verify with `test_weapons`, `test_weapon_traits`, `test_weapon_mastery`
+  and the snapshot tests. Agent: `equipment-inventory`.
+
+### 7. Guard and docs
+
+- Add a test that fails on:
+  - a new `str`-typed dice, upcast or amount field;
+  - `split("d")` outside `Core/Dice.py`;
+  - a `\d+d\d+` regex outside `Core/Dice.py`, `monster_effect_text.py`,
+    `monster_actions.py`'s stat-block reader and `Scrapers/`.
+
+  Text literals in content stay allowed.
+- Add one line to the `combat-effects` skill's format section: dice may be
+  written as text in content, while computed dice use `d()`.
+- Add one line under Project rules in `CLAUDE.md`: amounts are `Dice`;
+  text is only for content, logs, GM input and rules text.
+- Run the full suite.
+
+## Status
+
+- [x] 1. `Dice` and `Converted`, with tests (2026-11-30): `Core/Dice.py`,
+  `Die.notation`, `tests/test_dice.py` (491 tests, with the 425 dice
+  texts in `tests/dice_strings.txt`), and pyright clean on all three files
+- [ ] 2. The combat-effect model and its consumers
+- [ ] 3. Modifiers
+- [ ] 4. Monster runtime and the combat UI
+- [ ] 5. Feature dice tracks
+- [ ] 6. Weapons and the die enums
+- [ ] 7. Guard test, skill and CLAUDE.md lines
+
+## Risks
+
+- **Silent text comparisons.** `dice == "0"` and `if upcast:` would just
+  give the wrong answer. Making `__eq__` with a string and `__bool__`
+  raise turns them into test failures. Grep `.dice ==`, `.dice !=`,
+  `"d" in` and `if .*\.(dice|upcast|amount)` before each step as well.
+- **Text drift on screen.** Merged bonuses (`"2d4 + 14"`) change the picker's
+  row text, though not the sheets. Update the affected `test_picker_rows`
+  expectations in the same commit, and say why in it.
+- **Logs.** Anything that reaches `json.dumps` without going through
+  `to_dict` fails loudly (a `Dice` isn't JSON). That's the wanted
+  behaviour; `test_log_files` covers the round trip.
+- **Text in a mixed collection.** Because `==` with text raises,
+  `"2d6" in (dice, ...)`, a text lookup in a dict keyed by `Dice`, and an
+  enum lookup by text value all raise too. That's loud, not silent, but it
+  can surprise. Grep for `in` tests and `WeaponDamageRolls(` in steps
+  2-6.
+- **`repr` changes.** A dataclass holding a `Dice` now shows
+  `dice=Dice('2d6')` where it showed `dice='2d6'`. Look for reprs in test
+  expectations and in any text a sheet shows.
+
+## Open questions
+
+1. **Negative dice.** Bane's `-1d4` is the only one. Should a term allow a
+   negative count (`-d(1, D4)`), or should `D20Bonus` get a
+   `penalty: bool`? Recommendation: the negative count, which keeps
+   `D20Bonus` one field. Step 1 built the negative count. Switching is
+   still cheap until step 3.
+2. **Merged bonuses on screen.** Is `"2d4 + 14"` instead of
+   `"2d4 + 4 + 10"` in the picker fine? Recommendation: yes. Step 1
+   merges; only the picker text depends on it.
+3. **Steps 5 and 6.** They're for consistency rather than bug risk. Do
+   them, or stop after step 4? Recommendation: do them; they're small once
+   `Dice` exists, and they remove `WeaponDamageRolls`' string parsing.
+
+## Decisions
+
+- **D1 (2026-11-30): content may keep writing dice as text.** The field
+  converts it to `Dice` as the object is built, and only consumers are
+  migrated. No codemod over the ~1,200 call sites. The first draft of
+  this plan had one (step 3, plus removing the bridge); it was dropped as
+  the largest and riskiest step for the least gain.
+- **D2: our own small type, not the `d20` package.** The code needs
+  arithmetic, merging, `with_first_die` and an exact text form for the
+  snapshots, more than a dice-expression language.
+- **D3: the stat-block fields stay.** `dice_count`, `dice_type` and
+  `damage_bonus` on `MeleeAttack` and its siblings are already
+  structured. `DiceType` just becomes an alias of `Die`.
+- **D4: a descriptor, not attrs converters.** It keeps the effect classes
+  plain dataclasses, so `replace()` and `fields()` keep working, and
+  pyright reads it correctly (probe, 2026-11-30), given D5.
+- **D5 (2026-11-30): `converting_dataclass` makes classes with `Converted`
+  fields.** Without it, pyright sees a required `Converted` field as
+  defaulted (see "The field that converts text"). The alternatives were a
+  `# pyright: ignore` on the field after each such field, which also hides
+  a missing `dice`, or reordering fields, which breaks the content's
+  positional `CombatDamage("2d6", DamageType.FIRE)`.
+
+## Revisions
+
+- 2026-11-30: rewrote the first draft. Dropped the codemod and the
+  stat-block migration, added the `Converted` descriptor, the no-truthiness
+  and no-text-equality rules with their risk, a test list per step, and
+  this document's Decisions.
+- 2026-11-30, step 1: the first probe's "required arguments all work"
+  held at runtime only. Pyright read `dice` as defaulted and rejected
+  `CombatDamage`'s field order, so `converting_dataclass` was added (D5)
+  and steps 2 and 3 now use it. `Die.average(count)` was dropped, because
+  it collides with the `Die.average` property, and its three callers move
+  to `d(count, die).average` in step 6. Merging is per die and sign, since
+  `2d4 - 1d4` isn't `1d4`. Added `signed` for `D20Bonus`'s `"+5"`, so
+  step 3 keeps its text, and `dice_count`. Two more risks: text in mixed
+  collections, and `repr`.
