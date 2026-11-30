@@ -255,6 +255,10 @@ class EffectOption:
     # Strike's isn't, and None when it can't be told (a spell can grant a
     # weapon attack, a monster's attack doesn't say).
     weapon_attack: bool | None = None
+    # The weapon its attack is made with, by name: a weapon's own row, or a
+    # spell's with the weapon used in the casting (True Strike, 9.11), for
+    # what comes after that weapon's attack (its mastery, Sneak Attack's type).
+    weapon: str = ""
     # When it's used, as its CombatEffect says (Hill's Tumble: as its owner
     # hits): Combat/Effects/triggers.py offers it then.
     trigger: CombatTrigger | None = None

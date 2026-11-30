@@ -594,6 +594,16 @@ Fail on a clean HEAD (8e730238 and after): Armor of Agathys' badge modifiers now
 - 2026-11-28 main-session: found
 - 2026-11-29 main-session: Still failing on d518718a (2026-11-29, seen while building plan step 9.10); DI-129 was a duplicate
 
+### DI-130 · test_layering fails on a clean HEAD: CombatAdjustments.py's TYPE_CHECKING import and layer, and typing.cast in six Phase 9 test files
+- **Status:** open
+- **Area:** combat-simulator
+- **Where:** `tests/test_layering.py (test_imports_point_down, test_no_type_checking_blocks, test_no_cast); Model/Content/CombatAdjustments.py; tests/test_always_on_modifiers.py, test_attack_action.py, test_damage_outcomes.py, test_items.py, test_now_rows.py, test_strike_triggers.py`
+
+Fails on 77f56228 (clean tree, seen 2026-11-29 while building plan step 9.11). Model/Content/CombatAdjustments.py (R180) has a TYPE_CHECKING block and imports a layer above content; six test files added in Phase 9 use typing.cast, which test_no_cast forbids (use a pyright ignore or a typed stub instead). Fix the imports and the casts, or list them with a reason.
+
+**History**
+- 2026-11-29 main-session: found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount

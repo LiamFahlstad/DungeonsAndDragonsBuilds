@@ -391,6 +391,47 @@ class RepeatSave:
 
 
 @dataclass(frozen=True)
+class WeaponAttack:
+    """The attack is made with a weapon its user wields, "the weapon used in
+    the spell's casting" (plan step 9.11: True Strike, Green-Flame Blade,
+    Booming Blade). The picker makes a row of it for each weapon that fits,
+    with the weapon's attack bonus and damage, and the effect's own
+    `damage` added on a hit (the cantrip's extra dice); its hit is a weapon
+    attack with that weapon, for what comes after one (Sneak Attack, the
+    weapon's mastery).
+
+    `melee`: a melee weapon only. `proficient`: only one its user is
+    proficient with. `spellcasting`: its attack and damage rolls use the
+    spellcasting ability instead of Strength or Dexterity. `damage_type`:
+    its damage can be this type instead of the weapon's, its user's choice
+    (True Strike's Radiant)."""
+
+    melee: bool = False
+    proficient: bool = False
+    spellcasting: bool = False
+    damage_type: DamageType | None = None
+
+    def __post_init__(self):
+        for name in ("melee", "proficient", "spellcasting"):
+            if not isinstance(getattr(self, name), bool):
+                raise ValueError(f"{name} is True or False")
+        if self.damage_type is not None:
+            object.__setattr__(self, "damage_type", DamageType(self.damage_type))
+
+    @property
+    def text(self) -> str:
+        """What the attack is, in words, for a row with no weapon to make
+        it with."""
+        which = "the melee weapon" if self.melee else "the weapon"
+        text = f"An attack with {which} used in the casting"
+        if self.proficient:
+            text += " (one you're proficient with)"
+        if self.spellcasting:
+            text += ", with your spellcasting ability for its attack and damage rolls"
+        return f"{text}: give its attack bonus and damage."
+
+
+@dataclass(frozen=True)
 class CombatTargets:
     """How many creatures one use may target: Bless's three, one more per
     slot level above 1 (`upcast`). The dialog shows it beside the slot box
@@ -518,6 +559,10 @@ class CombatEffect:
     # Humanoids only, Shatter's Disadvantage for a Construct. None: anyone,
     # as the dialog rolls it.
     gates: CombatGates | None = None
+    # The attack is made with a weapon its user wields (WeaponAttack: True
+    # Strike, Green-Flame Blade), a picker row for each one that fits; for
+    # an 'attack' only. None: its attack is the effect's own.
+    weapon: WeaponAttack | None = None
 
     @property
     def attack_kind(self) -> AttackKind | None:
@@ -650,6 +695,16 @@ class CombatEffect:
             raise ValueError("A dc is for a 'save' only")
         if self.roll is not EffectRoll.ATTACK and self.attack_bonus is not None:
             raise ValueError("An attack_bonus is for an 'attack' only")
+        if self.weapon is not None:
+            if not isinstance(self.weapon, WeaponAttack):
+                raise ValueError(
+                    f"weapon is a WeaponAttack, like WeaponAttack(melee=True),"
+                    f" not {self.weapon!r}"
+                )
+            if self.roll is not EffectRoll.ATTACK or self.attack_bonus is not None:
+                raise ValueError(
+                    "A weapon is for an 'attack' whose bonus is the weapon's"
+                )
         for name in ("reach_ft", "range_ft", "long_range_ft"):
             feet = getattr(self, name)
             if feet is None:
@@ -773,6 +828,7 @@ def _compact(value: Any) -> Any:
             CombatTargets,
             CombatRegain,
             CombatPush,
+            WeaponAttack,
         ),
     ):
         data = {}
@@ -797,6 +853,7 @@ _INSTANCES_KEYS = tuple(f.name for f in fields(CombatInstances))
 _TARGETS_KEYS = tuple(f.name for f in fields(CombatTargets))
 _REGAIN_KEYS = tuple(f.name for f in fields(CombatRegain))
 _PUSH_KEYS = tuple(f.name for f in fields(CombatPush))
+_WEAPON_KEYS = tuple(f.name for f in fields(WeaponAttack))
 # "condition": one condition, as logs before 2026-11-09 have it.
 _EFFECT_KEYS = (*(f.name for f in fields(CombatEffect)), "condition")
 
@@ -1117,6 +1174,25 @@ class _Reader:
             range_ft=self.kind(data.get("range_ft"), "range_ft", (int,)),
             long_range_ft=self.kind(data.get("long_range_ft"), "long_range_ft", (int,)),
             gates=self.gates(data.get("gates")),
+            weapon=self.weapon(data.get("weapon")),
+        )
+
+    def weapon(self, value: Any) -> WeaponAttack | None:
+        """The weapon its attack is made with; none in data from before."""
+        if value is None:
+            return None
+        data = self.mapping(value, "weapon", _WEAPON_KEYS)
+        flags = {
+            name: self.kind(data.get(name), f"weapon.{name}", (bool,), False)
+            for name in ("melee", "proficient", "spellcasting")
+        }
+        return self.build(
+            "weapon",
+            WeaponAttack,
+            damage_type=self.enum(
+                data.get("damage_type"), "weapon.damage_type", DamageType
+            ),
+            **flags,
         )
 
     def repeat_save(self, value: Any) -> bool | RepeatSave:

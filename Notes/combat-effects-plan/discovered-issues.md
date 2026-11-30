@@ -116,6 +116,11 @@ Part of the [combat effects plan](README.md).
 - **DI-126** (**fixed**, R182; 9.3, 9.14, subclass sweep): Dance's Inspiring Movement
   and Tandem Footwork expend Bardic Inspiration but aren't wired as its
   extensions (`BardDance.py`). Both left `None`.
+- **DI-130** (open, seen in 9.11): `tests/test_layering.py` fails on a
+  clean HEAD: `Model/Content/CombatAdjustments.py` (R180) has a
+  `TYPE_CHECKING` block and imports a layer above content, and six Phase 9
+  test files use `typing.cast`. DI-127's two `test_badge_hit_triggers.py`
+  failures are still there too.
 - Found and fixed: `test_an_entry_rides_only_on_its_own_sources_record` found
   no subject once every spell in both sources was a class; it hides the
   classes now (S.4). `tag_report.py` ignored class spells (R24); the text-reading tests dropped a spell's data by its old

@@ -17,6 +17,8 @@ attacker's own dice.
 
 from dataclasses import replace
 
+from Model.Content.CombatModifiers import AttackKind
+
 from .saves import (
     ATTACK_ROLL,
     DAMAGE_AMOUNT,
@@ -28,6 +30,27 @@ from .saves import (
     read_damage,
     read_hit_points,
 )
+
+# What a hit made with a weapon's row (True) or an Unarmed Strike's (False)
+# is, for its triggers; None: not known.
+_ATTACK_KINDS: dict[bool | None, AttackKind | None] = {
+    True: AttackKind.WEAPON,
+    False: AttackKind.UNARMED,
+    None: None,
+}
+
+
+def attack_made_with(effect: CustomEffect) -> dict:
+    """What a hit of `effect`'s tells its triggers about the attack
+    (AttackOutcome's kind, row and weapon): a weapon's or an Unarmed
+    Strike's, the picker row it was made with (kept on a Times copy, which
+    drops the pick), and the weapon (a spell's too: True Strike's)."""
+    pick = effect.pick
+    return {
+        "kind": _ATTACK_KINDS.get(effect.weapon_attack),
+        "row": pick.name if pick is not None else effect.row,
+        "weapon": pick.weapon if pick is not None else "",
+    }
 
 
 def option_duration(option: EffectOption) -> dict | None:
@@ -41,8 +64,8 @@ def option_duration(option: EffectOption) -> dict | None:
 
 def _hit_weapon_type(answers: object) -> str | None:
     """The damage type of the attacker's weapon the hit `answers` was made
-    with (its row is the weapon's name), if it was one."""
-    row = getattr(answers, "row", "")
+    with (its weapon, or a row that's the weapon's name), if it was one."""
+    row = getattr(answers, "weapon", "") or getattr(answers, "row", "")
     attacker = getattr(answers, "attacker", None)
     if not row or not isinstance(attacker, dict):
         return None

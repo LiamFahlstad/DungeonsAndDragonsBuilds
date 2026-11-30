@@ -656,6 +656,21 @@ Names are the Python ones; `Ability`, `Condition` and `DamageType` come from
   gates. The picker row says each gate itself, so don't repeat it in
   `notes`. Not yet: a gate on a repeat save, or by who gave a condition
   ("Charmed by you").
+- **`weapon`** (an `attack` with no `attack_bonus`): `WeaponAttack(melee,
+  proficient, spellcasting, damage_type)` when the attack is made with "the
+  weapon used in the spell's casting" (True Strike, Green-Flame Blade,
+  Booming Blade). The picker makes a row per weapon of the caster's that
+  fits ("Booming Blade (Shortsword)": `melee=True` leaves out a bow,
+  `proficient=True` one it isn't proficient with; an Unarmed Strike never
+  fits), with the weapon's attack bonus and damage (`spellcasting=True`:
+  the spellcasting modifier instead of Strength or Dexterity), and its hit
+  is a weapon attack with that weapon, so Sneak Attack, Divine Favor and
+  the weapon's mastery follow it. `damage_type`: "it can be Radiant damage
+  or the weapon's normal damage type (your choice)". The extra damage on a
+  hit goes in `damage` as `CombatDamage("0", type, cantrip=((5, "1d8"), ...))`
+  ("0" before level 5 is left off the row). Don't say the weapon or the
+  extra dice in `notes`: the rows say them, and with no weapon known (a
+  monster casting) the one row says what to give.
 - **Not for spells:** `dc`, `attack_bonus` (the caster's), `action_type` and
   `concentration` (the spell's casting time and duration say them), and
   `spell` (for a feature's use that casts one).

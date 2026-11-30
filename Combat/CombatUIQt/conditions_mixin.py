@@ -29,7 +29,6 @@ from Combat.Effects.triggers import (
     UsesOutcome,
     outcome_firings,
 )
-from Model.Content.CombatModifiers import AttackKind
 from Combat.Fight.attack_rolls import armor_in_use
 from Combat.Fight.attacks import apply_reduction
 from Combat.Fight.effect_options import (
@@ -53,7 +52,7 @@ from Combat.Fight.effects_given import (
 )
 from Combat.Fight.health import death_state
 from Combat.Fight.monster_actions import legendary_resistances_left
-from Combat.Fight.picked import option_duration, picked_effect
+from Combat.Fight.picked import attack_made_with, option_duration, picked_effect
 from Combat.Fight.resources import effect_lacks, use_pick
 from Combat.Fight.saves import (
     ABILITIES,
@@ -82,14 +81,6 @@ from .use_cast.dialog import (
     _ignores_cover,
     _where_from,
 )
-
-# What a hit made with a weapon's row (True) or an Unarmed Strike's (False)
-# is, for its triggers; None: not known.
-_ATTACK_KINDS: dict[bool | None, AttackKind | None] = {
-    True: AttackKind.WEAPON,
-    False: AttackKind.UNARMED,
-    None: None,
-}
 
 
 def hit_rider(option: EffectOption) -> CustomEffect | None:
@@ -327,9 +318,8 @@ class ConditionsMixin(CombatWindowState):
         # Who its push moves: those its conditions land on (arena step 21).
         to_push = []
         # What a hit's triggers are told about the attack (Combat/Effects/
-        # triggers.py): a weapon's or an Unarmed Strike's, and the row.
-        kind = _ATTACK_KINDS.get(effect.weapon_attack)
-        picked_row = effect.pick.name if effect.pick is not None else effect.row
+        # triggers.py): a weapon's or an Unarmed Strike's, the row, the weapon.
+        made_with = attack_made_with(effect)
         for target in living:
             if run_step(self, passes_over, target, effect):
                 continue
@@ -397,8 +387,7 @@ class ConditionsMixin(CombatWindowState):
                             target,
                             hit,
                             critical=critical,
-                            kind=kind,
-                            row=picked_row,
+                            **made_with,
                             total=roll.total,
                             armor=armor_in_use(
                                 self._covered(
@@ -419,8 +408,7 @@ class ConditionsMixin(CombatWindowState):
                                 source,
                                 target,
                                 False,
-                                kind=kind,
-                                row=picked_row,
+                                **made_with,
                                 damage_dealt=0,
                             )
                         )
@@ -458,8 +446,7 @@ class ConditionsMixin(CombatWindowState):
                         target,
                         hit,
                         critical=critical,
-                        kind=kind,
-                        row=picked_row,
+                        **made_with,
                         damage_dealt=dealt,
                     )
                 )

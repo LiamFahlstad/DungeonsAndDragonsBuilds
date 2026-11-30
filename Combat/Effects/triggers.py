@@ -114,8 +114,7 @@ def firings(
     """The triggers of `kind` that come with the turn of the creatures in
     `turn`, from the badges every one of `chars` has. `find` gives a
     combatant by name (the caster of an enemy-turn trigger, to know its
-    side); a trigger of a caster that isn't in the fight comes with no
-    enemy's turn."""
+    side); a caster that isn't in the fight has no enemy's turn."""
     chars = list(chars)
     turn = list(turn)
     found: list[Firing] = []
@@ -163,9 +162,9 @@ class AttackOutcome:
     """One attack roll's outcome against one target, as a hit path saw it:
     `hit` (None: it couldn't be checked, so the GM applied it as a hit),
     a Critical Hit, the attack's `kind` (None: not known, as for a typed
-    roll or a monster's attack), the `row` it was made with ("" if not
-    known), and the damage the target took after Resistance and Immunity
-    (None: not known)."""
+    roll or a monster's attack), the `row` and the `weapon` it was made
+    with ("" if not known; True Strike's row is made with a Longsword), and
+    the damage the target took after Resistance and Immunity (None)."""
 
     attacker: dict
     target: dict
@@ -173,6 +172,7 @@ class AttackOutcome:
     critical: bool = False
     kind: AttackKind | None = None
     row: str = ""
+    weapon: str = ""
     damage_dealt: int | None = None
     # The roll's total (None: not known, or a natural 20), and the AC it was
     # checked against, with what changes it (None: not checked), for what
@@ -979,7 +979,7 @@ def _firing(
     why: list[str] = []
     attack = outcome if isinstance(outcome, AttackOutcome) else None
     if trigger.after and attack is not None:
-        if attack.row and attack.row != trigger.after:
+        if attack.row and trigger.after not in (attack.row, attack.weapon):
             return None
         if not attack.row and row.picked_only:
             return None  # a casting's later step, a weapon's mastery: picked only

@@ -1,0 +1,188 @@
+"""A character's weapon rows in the Custom Effect picker, and a spell's rows
+for an attack with the weapon used in its casting (CombatEffect.weapon:
+True Strike, Green-Flame Blade, Booming Blade; Notes/combat-effects-plan/,
+step 9.11). Moved out of effect_options.py, which builds every other row
+and calls these. Nothing here is rolled or spent, and nothing imports Qt.
+
+A spell's weapon row is the spell's row (its cost, its Concentration, its
+badges and later steps) with the weapon's attack bonus and damage, and the
+spell's own damage added on a hit (the cantrip's extra dice). It is a
+weapon attack with that weapon (EffectOption.weapon), so what comes after
+one comes after it too: Sneak Attack, Divine Favor's damage, the weapon's
+mastery."""
+
+import re
+from dataclasses import replace
+
+from Model.Content.CombatEffect import WeaponAttack
+from Model.Content.WeaponMasteryEffects import mastery_note
+
+from .attack_action import attack_action_cost
+from .monster_actions import DamageRoll
+from .saves import ATTACK_ROLL, WEAPON, EffectOption, condition_names, damage_text
+
+_FLAT_ONE = "1d1"  # how a weapon writes an Unarmed Strike's damage
+# What an ExtraDamage's note says when the weapon doesn't always deal it.
+_NOT_ALWAYS = re.compile(r"\b(?:activate|chosen|when|while|if|only)\b", re.IGNORECASE)
+# What a described attack row says when nobody's spell attack bonus is known,
+# which a weapon row's bonus makes untrue.
+UNKNOWN_BONUS = "The attack bonus isn't known: set it."
+
+
+def has_mastery(char: dict, weapon) -> bool:
+    """Whether char can use the weapon's mastery property."""
+    if getattr(weapon, "mastery", None) is None:
+        return False
+    return weapon.has_mastery(char.get("_weapon_masteries") or [])
+
+
+def weapon_rolls(
+    weapon, sheet, change: int = 0
+) -> tuple[tuple[DamageRoll, ...], list[str]]:
+    """What a hit deals, as the sheet's weapon card has it (its flat bonus
+    `change` more: another ability's modifier instead), and a note for
+    extra damage it doesn't always deal. A die of 1 is an Unarmed Strike's
+    flat 1, which a critical hit doesn't double."""
+    die = weapon.get_damage_roll(sheet).value
+    bonus = weapon.calculate_damage_bonus_int(sheet) + change
+    if die == _FLAT_ONE:
+        dice = str(max(1 + bonus, 0))
+    elif bonus:
+        dice = f"{die} {'+' if bonus > 0 else '-'} {abs(bonus)}"
+    else:
+        dice = die
+    rolls = [DamageRoll(dice, weapon.damage_type.value)]
+    notes = []
+    for extra in weapon.extra_damage:
+        if _NOT_ALWAYS.search(extra.note or ""):
+            notes.append(f"Not counted: {extra.format_damage()} ({extra.note}).")
+        else:
+            rolls.append(DamageRoll(extra.damage_roll.value, extra.damage_type.value))
+    return tuple(rolls), notes
+
+
+def weapon_option(char: dict, weapon, sheet) -> EffectOption:
+    """An attack with the weapon: the Action and all the Attack action's
+    attacks while char hasn't used its Action this turn, one free one after
+    (attack_action.py: Extra Attack); an Opportunity Attack is the GM's."""
+    bonus = weapon.calculate_total_attack_roll_bonus_int(sheet)
+    rolls, notes = weapon_rolls(weapon, sheet)
+    if has_mastery(char, weapon) and mastery_note(weapon):
+        notes.append(mastery_note(weapon))
+    return EffectOption(
+        name=weapon.name,
+        kind=WEAPON,
+        summary=f"{bonus:+d}  {damage_text(rolls)}",
+        tooltip=weapon.description_text,
+        note=" ".join(notes),
+        roll=ATTACK_ROLL,
+        bonus=bonus,
+        rolls=rolls,
+        **attack_action_cost(char),
+        # "A weapon attack is an attack roll made with a weapon" (Rules
+        # Glossary); an Unarmed Strike isn't one.
+        weapon_attack=not getattr(weapon, "is_unarmed_strike", False),
+        weapon=weapon.name,
+    )
+
+
+def fits(weapon, attack: WeaponAttack, sheet) -> bool:
+    """Whether the weapon can be the one used in the casting: a weapon (an
+    Unarmed Strike isn't one), melee if `attack` says so, and one its
+    wielder is proficient with if it says that."""
+    if getattr(weapon, "is_unarmed_strike", False):
+        return False
+    if attack.melee and weapon.traits.is_ranged:
+        return False
+    return not attack.proficient or weapon.is_proficient(sheet)
+
+
+def _ability_modifier(parts) -> int | None:
+    """The ability modifier among a roll's bonus parts (the sheet's "Str
+    Mod" or "Dex Mod", which comes first); None for a fixed bonus."""
+    first = parts[0] if parts else None
+    if first is not None and first.from_stats and first.label.endswith(" Mod"):
+        return first.value
+    return None
+
+
+def with_weapon_rows(
+    option: EffectOption, attack: WeaponAttack, char: dict, modifier: int | None
+) -> list[EffectOption]:
+    """The rows of a spell's described `option` whose attack is made with a
+    weapon (`attack`): one per weapon of char's that fits it, "Green-Flame
+    Blade (Longsword)", with `modifier` (the spellcasting ability modifier,
+    None if not known) for the weapon's ability when `attack` says so; or
+    `option` itself, saying what to give, when char has no such weapon (a
+    monster, or nobody yet). Either is a weapon attack."""
+    sheet = char.get("_stat_block")
+    weapons = [
+        weapon
+        for weapon in char.get("_weapons_objects") or ()
+        if sheet is not None and fits(weapon, attack, sheet)
+    ]
+    if not weapons:
+        return [_made_with(option, option.bonus, (), [attack.text])]
+    return [_with_weapon(option, attack, weapon, sheet, modifier) for weapon in weapons]
+
+
+def _with_weapon(
+    option: EffectOption, attack: WeaponAttack, weapon, sheet, modifier: int | None
+) -> EffectOption:
+    """`option` made with `weapon`: its attack bonus and damage."""
+    notes = []
+    attack_change = damage_change = 0
+    if attack.spellcasting and modifier is not None:
+        attack_part = _ability_modifier(weapon.get_attack_roll_breakdown(sheet))
+        damage_part = _ability_modifier(weapon.get_damage_roll_breakdown(sheet))
+        attack_change = 0 if attack_part is None else modifier - attack_part
+        damage_change = 0 if damage_part is None else modifier - damage_part
+    elif attack.spellcasting:
+        notes.append(
+            "Use your spellcasting ability modifier for its attack and damage"
+            " rolls instead of the weapon's."
+        )
+    bonus = weapon.calculate_total_attack_roll_bonus_int(sheet) + attack_change
+    rolls, weapon_notes = weapon_rolls(weapon, sheet, damage_change)
+    notes += weapon_notes
+    own = weapon.damage_type.value
+    if attack.damage_type is not None and attack.damage_type.value != own:
+        notes.append(
+            f"Its {own} damage can be {attack.damage_type.value} instead: type"
+            " that in."
+        )
+    made = _made_with(option, bonus, rolls, notes)
+    return replace(
+        made,
+        row_name=f"{option.row_name or option.name} ({weapon.name})",
+        note=" ".join(made.note.replace(UNKNOWN_BONUS, "").split()),
+        weapon=weapon.name,
+    )
+
+
+def _made_with(
+    option: EffectOption,
+    bonus: int | None,
+    rolls: tuple[DamageRoll, ...],
+    notes: list[str],
+) -> EffectOption:
+    """`option` as a weapon attack with `bonus` and the weapon's `rolls`
+    first, then the spell's own damage (a "0" before its cantrip dice left
+    off), `notes` before its own."""
+    kept = [i for i, roll in enumerate(option.rolls) if roll.dice != "0"]
+    extra = tuple(option.rolls[i] for i in kept)
+    upcast = ()
+    if option.upcast:
+        upcast = ("",) * len(rolls) + tuple(option.upcast[i] for i in kept)
+    shown = [c for c in condition_names(option.condition) if c != option.name]
+    summary = ["attack" if bonus is None else f"{bonus:+d}"]
+    summary += [damage_text(rolls + extra), *shown]
+    return replace(
+        option,
+        summary="  ".join(filter(None, summary)),
+        note=" ".join(" ".join(filter(None, (*notes, option.note))).split()),
+        bonus=bonus,
+        rolls=rolls + extra,
+        upcast=upcast,
+        weapon_attack=True,
+    )

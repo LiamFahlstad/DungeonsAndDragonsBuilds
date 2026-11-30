@@ -39,6 +39,7 @@ from Model.Content.CombatEffect import (
     EffectRoll,
     TurnEdge,
     TurnOf,
+    WeaponAttack,
 )
 from Model.Content.ActionType import ActionType
 from Model.Content.CombatModifiers import D20Mode, D20Test, Note, RollMode
@@ -1057,11 +1058,22 @@ class TrueStrike(ClassSpell):
         self, character: CharacterView | None = None
     ) -> list[CombatEffect]:
         return [
+            # A row per weapon its caster is proficient with: the weapon's
+            # attack and damage with the spellcasting modifier, its damage
+            # Radiant or its own type, and the extra Radiant from level 5.
             CombatEffect(
                 roll=EffectRoll.ATTACK,
-                notes=(
-                    "One attack with the weapon used in the casting, using your spellcasting ability for its attack and damage rolls: give the weapon's damage. It can deal Radiant damage instead of its own type.",
-                    "Extra Radiant damage: 1d6 from character level 5, 2d6 from 11, 3d6 from 17.",
+                weapon=WeaponAttack(
+                    proficient=True,
+                    spellcasting=True,
+                    damage_type=DamageType.RADIANT,
+                ),
+                damage=(
+                    CombatDamage(
+                        "0",
+                        DamageType.RADIANT,
+                        cantrip=((5, "1d6"), (11, "2d6"), (17, "3d6")),
+                    ),
                 ),
             )
         ]
@@ -1316,10 +1328,17 @@ class BoomingBlade(ClassSpell):
                         "Booming Blade", until=(TurnEdge.START, TurnOf.SOURCE)
                     ),
                 ),
-                notes=(
-                    "One melee attack with the weapon used in the casting, against a creature within 5 feet: give the weapon's own attack bonus and damage.",
-                    "Extra Thunder damage on a hit: 1d8 from character level 5, 2d8 from 11, 3d8 from 17.",
+                # A row per melee weapon: its attack and damage, and the
+                # extra Thunder on a hit from level 5.
+                weapon=WeaponAttack(melee=True),
+                damage=(
+                    CombatDamage(
+                        "0",
+                        DamageType.THUNDER,
+                        cantrip=((5, "1d8"), (11, "2d8"), (17, "3d8")),
+                    ),
                 ),
+                notes=("Against a creature within 5 feet.",),
             ),
             CombatEffect(
                 name="Booming Blade: moved",
@@ -1882,10 +1901,17 @@ class GreenFlameBlade(ClassSpell):
         return [
             CombatEffect(
                 roll=EffectRoll.ATTACK,
-                notes=(
-                    "One melee attack with the weapon used in the casting, against a creature within 5 feet: give the weapon's own attack bonus and damage.",
-                    "Extra Fire damage on a hit: 1d8 from character level 5, 2d8 from 11, 3d8 from 17.",
+                # A row per melee weapon: its attack and damage, and the
+                # extra Fire on a hit from level 5.
+                weapon=WeaponAttack(melee=True),
+                damage=(
+                    CombatDamage(
+                        "0",
+                        DamageType.FIRE,
+                        cantrip=((5, "1d8"), (11, "2d8"), (17, "3d8")),
+                    ),
                 ),
+                notes=("Against a creature within 5 feet.",),
             ),
             CombatEffect(
                 name="Green-Flame Blade: leaping fire",

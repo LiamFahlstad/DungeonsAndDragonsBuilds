@@ -44,13 +44,8 @@ from Model.Content.UnarmedStrikeEffects import (
     UNARMED_STRIKE_RULES,
     unarmed_strike_effects,
 )
-from Model.Content.WeaponMasteryEffects import (
-    MASTERY_RULES,
-    mastery_effects,
-    mastery_note,
-)
+from Model.Content.WeaponMasteryEffects import MASTERY_RULES, mastery_effects
 
-from .attack_action import attack_action_cost
 from .row_notes import effect_notes, plus, regain_text
 from .monster_actions import (
     DAMAGE,
@@ -86,6 +81,7 @@ from .saves import (
     known_spell_attack_bonus,
     with_dice,
 )
+from .weapon_rows import UNKNOWN_BONUS, has_mastery, weapon_option, with_weapon_rows
 
 # EffectOption, what this module makes, is in saves.py beside CustomEffect,
 # which holds the one picked.
@@ -233,9 +229,6 @@ _IGNORES_COVER = re.compile(
     r"(?:no benefit from|ignores?) Half Cover (?:or|and) Three-Quarters Cover",
     re.IGNORECASE,
 )
-_FLAT_ONE = "1d1"  # how a weapon writes an Unarmed Strike's damage
-# What an ExtraDamage's note says when the weapon doesn't always deal it.
-_NOT_ALWAYS = re.compile(r"\b(?:activate|chosen|when|while|if|only)\b", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -279,8 +272,11 @@ class EffectText:
 
 def _at_cantrip_level(dice: str, steps: tuple[tuple[int, str], ...], level: int) -> str:
     """A cantrip's described dice at a character's level: its first die
-    swapped for the last step reached."""
+    swapped for the last step reached; "0" (none before the first step:
+    Green-Flame Blade's) is that step."""
     reached = [step for at, step in steps if at <= level]
+    if reached and dice == "0":
+        return reached[-1]
     return DIE.sub(reached[-1], dice, count=1) if reached else dice
 
 
@@ -682,7 +678,7 @@ def _unknown_number_notes(
     text: EffectText, dc: int | None, bonus: int | None
 ) -> list[str]:
     if text.is_attack and bonus is None:
-        return ["The attack bonus isn't known: set it."]
+        return [UNKNOWN_BONUS]
     if text.ability is not None and dc is None:
         return ["The DC isn't known: set it."]
     return []
@@ -726,7 +722,9 @@ def _described_spell_options(
     the ways the caster's features add: variants), with the caster's DC,
     attack bonus and modifier, the spell's casting time, duration and
     Concentration, and the cheapest slot left. A way that's part of a cast
-    already counted (spends_use=False: Ice Knife's explosion) spends nothing."""
+    already counted (spends_use=False: Ice Knife's explosion) spends nothing.
+    One whose attack is made with a weapon is a row per weapon that fits
+    (weapon_rows.py: True Strike)."""
     casts = effect.spends_use
     source = EffectSource(spell.name, spell=spell, with_slot=casts and spell.level > 0)
     dc = _spell_save_dc(spell, who) if effect.roll == "save" else None
@@ -735,7 +733,8 @@ def _described_spell_options(
     no_slot = []
     if casts and spell.level and has_slots(who) and slot is None:
         no_slot.append(f"No slot of level {spell.level} or higher left.")
-    return [
+    modifier = _spell_modifier(spell, who)
+    options = [
         _described_option(
             who,
             row.effect,
@@ -744,7 +743,7 @@ def _described_spell_options(
             tooltip=spell.description + row.changed_by,
             default_dc=dc,
             default_bonus=bonus,
-            modifier=_spell_modifier(spell, who),
+            modifier=modifier,
             level=spell.level,
             duration_seconds=spell.duration_seconds,
             action_cost=casting_time_cost(spell) if casts else None,
@@ -757,6 +756,11 @@ def _described_spell_options(
             default_area=spell.combat_area,
         )
         for row in adjusted(who.get("_stat_block"), source, effect).rows
+    ]
+    if effect.weapon is None:
+        return options
+    return [
+        o for a in options for o in with_weapon_rows(a, effect.weapon, who, modifier)
     ]
 
 
@@ -1075,64 +1079,11 @@ def _monster_action_option(char: dict, action: MonsterAction) -> EffectOption:
     )
 
 
-def _weapon_rolls(weapon, sheet) -> tuple[tuple[DamageRoll, ...], list[str]]:
-    """What a hit deals, as the sheet's weapon card has it, and a note for extra
-    damage it doesn't always deal. A die of 1 is an Unarmed Strike's flat 1,
-    which a critical hit doesn't double."""
-    die = weapon.get_damage_roll(sheet).value
-    bonus = weapon.calculate_damage_bonus_int(sheet)
-    if die == _FLAT_ONE:
-        dice = str(max(1 + bonus, 0))
-    elif bonus:
-        dice = f"{die} {'+' if bonus > 0 else '-'} {abs(bonus)}"
-    else:
-        dice = die
-    rolls = [DamageRoll(dice, weapon.damage_type.value)]
-    notes = []
-    for extra in weapon.extra_damage:
-        if _NOT_ALWAYS.search(extra.note or ""):
-            notes.append(f"Not counted: {extra.format_damage()} ({extra.note}).")
-        else:
-            rolls.append(DamageRoll(extra.damage_roll.value, extra.damage_type.value))
-    return tuple(rolls), notes
-
-
-def _weapon_option(char: dict, weapon, sheet) -> EffectOption:
-    """An attack with the weapon: the Action and all the Attack action's
-    attacks while char hasn't used its Action this turn, one free one after
-    (attack_action.py: Extra Attack); an Opportunity Attack is the GM's."""
-    bonus = weapon.calculate_total_attack_roll_bonus_int(sheet)
-    rolls, notes = _weapon_rolls(weapon, sheet)
-    if _has_mastery(char, weapon) and mastery_note(weapon):
-        notes.append(mastery_note(weapon))
-    return EffectOption(
-        name=weapon.name,
-        kind=WEAPON,
-        summary=f"{bonus:+d}  {damage_text(rolls)}",
-        tooltip=weapon.description_text,
-        note=" ".join(notes),
-        roll=ATTACK_ROLL,
-        bonus=bonus,
-        rolls=rolls,
-        **attack_action_cost(char),
-        # "A weapon attack is an attack roll made with a weapon" (Rules
-        # Glossary); an Unarmed Strike isn't one.
-        weapon_attack=not getattr(weapon, "is_unarmed_strike", False),
-    )
-
-
-def _has_mastery(char: dict, weapon) -> bool:
-    """Whether char can use the weapon's mastery property."""
-    if getattr(weapon, "mastery", None) is None:
-        return False
-    return weapon.has_mastery(char.get("_weapon_masteries") or [])
-
-
 def _weapon_options(char: dict, weapon, sheet) -> list[EffectOption]:
     """A weapon's row, then its mastery's when char has that mastery, or an
     Unarmed Strike's Grapple and Shove rows."""
     return [
-        _weapon_option(char, weapon, sheet),
+        weapon_option(char, weapon, sheet),
         *_mastery_options(char, weapon, sheet),
         *_shove_options(char, weapon, sheet),
     ]
@@ -1166,7 +1117,7 @@ def _mastery_options(char: dict, weapon, sheet) -> list[EffectOption]:
     simulator applies or asks about as the weapon hits or misses (6.9). It
     spends nothing: the attack did. Its summary says when, as a monster's
     rider's does ("on a hit, deals damage")."""
-    if sheet is None or not _has_mastery(char, weapon):
+    if sheet is None or not has_mastery(char, weapon):
         return []
     options = []
     for effect in mastery_effects(weapon, sheet):
@@ -1793,11 +1744,15 @@ def pick_attack_range(
 ) -> AttackRange | None:
     """How far a pick's attack roll reaches (Combat/Arena/ranges.py): a
     spell's attack by its range, a row's by its effect's reach and range, a
-    monster's by its attack's fields (a structured attack's own), char's
-    weapon by the weapon; None for a pick that isn't an attack roll, or one
-    whose reach can't be told."""
+    monster's by its attack's fields (a structured attack's own), an attack
+    with char's weapon (a spell's too: True Strike) by the weapon; None for
+    a pick that isn't an attack roll, or one whose reach can't be told."""
     if option is None or option.roll != ATTACK_ROLL:
         return None
+    weapons = (char or {}).get("_weapons_objects") or []
+    for weapon in weapons if option.weapon else []:
+        if weapon.name == option.weapon:
+            return weapon_range(weapon)
     spell = _pick_spell(option)
     if spell is not None:
         text = f"{option.tooltip} {getattr(spell, 'description', '')}"
@@ -1806,10 +1761,6 @@ def pick_attack_range(
         return stated_range(option.reach_and_range, option.name)
     if option.monster_action is not None:
         return monster_action_range(option.monster_action, option.name)
-    if option.kind == WEAPON:
-        for weapon in (char or {}).get("_weapons_objects") or []:
-            if weapon.name == option.name:
-                return weapon_range(weapon)
     return None
 
 

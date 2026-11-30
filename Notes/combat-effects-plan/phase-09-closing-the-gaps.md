@@ -122,7 +122,7 @@ which Decision 9 allows.
 | 9.8 | Items in the picker (Decision 24; potions **done**, R179) | 7 | Field | A character with a Potion of Healing has a row that heals 2d4 + 2 and says it was drunk; a magic weapon's rider is a row after its weapon's, as Weapon Mastery's are |
 | 9.9 | Spell summons (`SPELL_SUMMONS`) | 6 | Field/content | Per the summon-framework plan's steps: Find Familiar, Summon Beast and Conjure Animals bring a combatant with its stat block |
 | 9.10 | Gates on saves and immunities, and saves at other times (**who saves done**, R183; **saves at other times done** but for the escape checks, R184) | 6 | Field | **Done**: Hold Person does nothing to a non-Humanoid; Shatter's save has Disadvantage for a Construct; Grease's save is asked as a creature enters the area (R174); Enlarge/Reduce asks an unwilling target for its save; Sleep's second save makes a failing target Unconscious; Tasha's target saves with Advantage as it takes damage. Left: Protection from Evil and Good's and Freedom of Movement's gated immunities, Sculpt Spells, Mantle of Majesty, Eldritch Strike, and the escape checks (Entangle, Ensnaring Strike) |
-| 9.11 | Hit and damage riders, and one casting with several targets | 6 | Field/Engine | Green-Flame Blade's and Booming Blade's attack takes the wielder's weapon row and its cantrip dice scale; Absorb Elements is asked before the damage it resists; Enlarge's +1d4 and Reduce's -1d4 count on weapon hits |
+| 9.11 | Hit and damage riders, and one casting with several targets (**weapon cantrips done**, R185) | 6 | Field/Engine | **Done**: Green-Flame Blade's and Booming Blade's attack takes the wielder's weapon row and its cantrip dice scale. Left: Absorb Elements is asked before the damage it resists; Enlarge's +1d4 and Reduce's -1d4 count on weapon hits |
 | 9.12 | What the bearer adds or chooses later, badge endings and resources | 6 | Field | Bardic Inspiration is asked after its bearer fails a D20 Test the simulator rolls, then spent; Haste's lethargy is given as Haste ends; Spare the Dying makes its target Stable |
 | 9.13 | Monster abilities | 6 | Now (homebrew) / Engine (official) | The homebrew abilities in Appendix A.6 have effects or say why not (`monster-ability-converter`); DI-109, DI-110 fixed; the official ones are left to the runtime reading unless Q47 says otherwise |
 | 9.14 | Positions and the map: areas that change ground or light, moves a target is made to take, the conditions' movement limits | 5 | Engine | Each row in its table is counted from the map or reminded at the moment it applies; planned in the arena and area-gaps plans, not twice |
@@ -359,9 +359,20 @@ target's record keeps (`on_damage`, `on_fail`) and
 
 ### 9.11 Hit and damage riders, and one casting with several targets
 
+**Attacks with the weapon used in the casting.** **Done** (R185,
+2026-11-29): `CombatEffect.weapon` (`WeaponAttack`) makes a spell's
+attack row once per weapon of its caster's that fits, with the
+weapon's attack bonus and damage and the spell's extra dice from
+`cantrip`; its hit is a weapon attack with that weapon, so Sneak
+Attack, Divine Favor and the weapon's mastery follow it
+(`Combat/Fight/weapon_rows.py`, `tests/test_weapon_cantrips.py`).
+Described with it: True Strike (the spellcasting modifier, Radiant
+or the weapon's type), Green-Flame Blade and Booming Blade (melee
+weapons). Left:
+
 | Rank | Source | Left to the GM | Kind |
 |---|---|---|---|
-| 6 | Green-Flame Blade, Booming Blade, True Strike; Psi Warrior: Telekinetic Master (left `None`, subclass sweep) | The weapon attack's own bonus and damage are typed in, and the extra cantrip damage (1d8/1d6 at level 5, 11, 17) is a note, not `cantrip` dice | **Field**: "an attack with the weapon used in the casting", taking the wielder's weapon row. Telekinetic Master: each turn it concentrates on Telekinesis (cast free once per Long Rest: `spell="Telekinesis"`, `uses_per_long_rest=1`, writable), one weapon attack as a Bonus Action held by the concentration (9.7); Telekinesis itself has no combat effects (A.1) |
+| 6 | ~~Green-Flame Blade, Booming Blade, True Strike~~ (**done**, R185); Psi Warrior: Telekinetic Master (left `None`, subclass sweep) | Telekinetic Master's weapon attack | **Field**: `WeaponAttack` exists (R185). Telekinetic Master: each turn it concentrates on Telekinesis (cast free once per Long Rest: `spell="Telekinesis"`, `uses_per_long_rest=1`, writable), one weapon attack as a Bonus Action held by the concentration (9.7); Telekinesis itself has no combat effects (A.1) |
 | 5 | Absorb Elements; Psi Warrior: Psionic Power, Protective Field (left `None`, subclass sweep) | No trigger: it's a Reaction to taking Acid/Cold/Fire/Lightning/Thunder damage, and its Resistance should count against that damage (now "give back what it would have halved") | **Engine**: a before-damage `TAKES_DAMAGE` with a damage-type gate (`HIT_BY` only covers attack rolls) |
 | 4 | Eldritch Blast, Scorching Ray, Magic Missile | Splitting beams, rays or darts: lower Times and apply again | **Field**: per-instance targets |
 | 4 | Elemental Attunement | Unarmed Strikes get 10 feet more reach | **Field**: no reach modifier |

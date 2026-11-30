@@ -108,7 +108,13 @@ top). The full suite runs later, when the user asks.
   `tests/test_later_steps.py` (the later rows' cost and badges; a moved
   mark held by, and ended with, the casting's concentration). 9.8:
   `tests/test_items.py` (each potion from its text; Kivi's potions as
-  picker rows; drinking one in the window).
+  picker rows; drinking one in the window). 9.11:
+  `tests/test_weapon_cantrips.py` (WeaponAttack's JSON form and
+  refusals; a row per melee weapon with its bonus and damage; the extra
+  dice and the leaping fire at levels 4, 5, 11, 17; True Strike's
+  spellcasting modifier; the row with no weapon known; Thum's Booming
+  Blade in the window giving Vex and asking Sneak Attack), plus the
+  picker goldens, `test_weapon_mastery.py` and `test_strike_triggers.py`.
 
 ## Checklist: adding a field to the model
 
