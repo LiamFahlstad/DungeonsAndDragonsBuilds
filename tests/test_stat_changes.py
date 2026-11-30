@@ -48,6 +48,7 @@ from Combat.CombatUIQt.dialogs_mixin import _speed_text
 from Combat.CombatUIQt.player_view import _unit_details
 from Combat.Effects.triggers import AttackOutcome, TriggerRow, outcome_firings
 from Core.Definitions import Ability, Condition, CreatureSize, DamageType
+from Core.Dice import Dice
 from Model.Content.CombatEffect import CombatEffect, TurnEdge, TurnOf
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
 from Model.Content.CombatModifiers import (
@@ -432,7 +433,7 @@ def test_a_hit_point_maximum_reads_back_and_refuses_nonsense():
         "upcast": "5",
     }
     assert modifier_from_dict(modifier_to_dict(aid)) == aid
-    for amount in ("0", "five", "+5", "2d0", ""):
+    for amount in ("0", "five", "1d4 - 1d4", "2d0", ""):
         with pytest.raises(ValueError, match="HitPointMaximum"):
             HitPointMaximum(amount)
     with pytest.raises(ValueError, match="upcast"):
@@ -443,7 +444,7 @@ def test_dice_and_upcast_are_rolled_as_the_badge_is_given():
     """Aid at level 4 is 5 + 5 + 5; Heroes' Feast's 2d10 is the roll; the
     rest stays as it is."""
     resist = Resistance((DamageType.POISON,))
-    rolls = {"5": 5, "2d10": 13}
+    rolls = {Dice.flat(5): 5, Dice.parse("2d10"): 13}
     assert rolled_modifiers(
         (HitPointMaximum("5", upcast="5"), resist), 2, rolls.__getitem__
     ) == (HitPointMaximum("15"), resist)

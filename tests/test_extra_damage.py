@@ -46,6 +46,7 @@ from Combat.Effects.active_effects import find_effect, give_modifiers, note_orig
 from Combat.Effects.modifiers import HitPlan, hit_extras, hit_plan
 from Combat.EncounterLogs import PUBLIC_KEY
 from Core.Definitions import DamageType
+from Core.Dice import Dice
 from Model.Content.CombatModifiers import (
     AttackKind,
     ExtraDamageFrom,
@@ -106,7 +107,7 @@ def test_extra_damage_is_written_with_only_what_isnt_default():
         {"type": "ExtraDamageFrom", "damage_type": "Force"},  # no amount
         {"type": "ExtraDamageFrom", "amount": "1d6", "damage_type": "Forse"},
         {"type": "ExtraDamageFrom", "amount": "1d6", "damage_type": ["Force"]},
-        {"type": "ExtraDamageFrom", "amount": "d6", "damage_type": "Force"},
+        {"type": "ExtraDamageFrom", "amount": "1d3", "damage_type": "Force"},
         {"type": "ExtraDamageFrom", "amount": "-1d6", "damage_type": "Force"},
         {"type": "ExtraDamageFrom", "amount": "0", "damage_type": "Force"},
         {"type": "ExtraDamageFrom", "amount": 6, "damage_type": "Force"},
@@ -129,7 +130,7 @@ def test_extra_damage_that_isnt_one_is_refused(data):
     "make",
     [
         lambda: ExtraDamageFrom("1d6", "Force"),  # pyright: ignore[reportArgumentType]
-        lambda: ExtraDamageOnHit("1d6+2", DamageType.FORCE),
+        lambda: ExtraDamageOnHit("1d6 - 2", DamageType.FORCE),  # can be 0 or less
         lambda: ExtraDamageOnHit(
             "1d4",
             DamageType.RADIANT,
@@ -165,7 +166,7 @@ def test_hunters_mark_adds_to_its_casters_hits_only():
     tiger = _with_badge("Tiger", "Hunter's Mark", MARK, caster="Hanna")
     hanna, drake = {"name": "Hanna", "conditions": []}, {"name": "Drake"}
     assert hit_plan(hanna, tiger, None) == HitPlan(
-        (("Hanna's Hunter's Mark", "1d6", "Force"),)
+        (("Hanna's Hunter's Mark", Dice.parse("1d6"), "Force"),)
     )
     assert hit_plan(drake, tiger, True) == HitPlan()
     assert hit_plan(None, tiger, True) == HitPlan(), "no attacker, no caster"
@@ -186,7 +187,7 @@ def test_extra_damage_counts_only_while_its_badge_is_on():
 def test_divine_favor_adds_to_weapon_hits_and_notes_one_it_cant_tell():
     edmund = _with_badge("Edmund", "Divine Favor", FAVOR, caster="Edmund")
     weapon = hit_plan(edmund, None, True)
-    assert weapon.extras == (("Edmund's Divine Favor", "1d4", "Radiant"),)
+    assert weapon.extras == (("Edmund's Divine Favor", Dice.parse("1d4"), "Radiant"),)
     assert hit_plan(edmund, None, False) == HitPlan(), "an Unarmed Strike, a spell"
     unknown = hit_plan(edmund, None, None)
     assert unknown.extras == ()
@@ -216,7 +217,12 @@ def _dice(monkeypatch, d20s=(), **dice):
 
 
 def test_a_critical_hit_doubles_the_extra_dice_not_a_number(monkeypatch):
-    plan = HitPlan((("Hunter's Mark", "1d6", "Force"), ("Rage", "2", "Slashing")))
+    plan = HitPlan(
+        (
+            ("Hunter's Mark", Dice.parse("1d6"), "Force"),
+            ("Rage", Dice.flat(2), "Slashing"),
+        )
+    )
     _dice(monkeypatch, d6s=(3, 5))
     parts, lines = roll_extra_damage(plan, critical=True)
     assert parts == [(8, "Force"), (2, "Slashing")]

@@ -39,6 +39,7 @@ from Combat.Effects.modifiers import (
     hit_point_maximum_notes,
     rolled_modifiers,
 )
+from Core.Dice import Dice
 from Model.Content.CombatEffect import RepeatSave
 from Model.Content.CombatModifiers import HitPointMaximum, Modifier
 from Model.Content.StandardActions import HIDDEN
@@ -60,7 +61,6 @@ from .cascade import (
 from .effect_options import regained_uses
 from .gates import unaffected_text
 from .health import death_state, give_temp_hp
-from .monster_actions import roll_dice
 from .player_knowledge import note_condition_immunity
 from .saves import (
     FEATURE,
@@ -382,13 +382,13 @@ def give_badge_modifiers(
     if rolled_maximum is not None:
         modifiers = [
             (
-                HitPointMaximum(str(rolled_maximum))
+                HitPointMaximum(Dice.flat(rolled_maximum))
                 if isinstance(m, HitPointMaximum) and not m.rolled
                 else m
             )
             for m in modifiers
         ]
-    kept: tuple[Modifier, ...] = rolled_modifiers(modifiers, levels_up, roll_dice)
+    kept: tuple[Modifier, ...] = rolled_modifiers(modifiers, levels_up)
     give_modifiers(char, name, kept)
     change = hit_point_maximum(char) - before
     if not change:

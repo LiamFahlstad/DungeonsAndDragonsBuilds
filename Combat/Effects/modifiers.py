@@ -34,6 +34,7 @@ from dataclasses import dataclass, replace
 from typing import TypeVar
 
 from Core.Definitions import Ability, Condition, CreatureSize
+from Core.Dice import Dice
 from Core.Rules import ability_modifier
 from Model.Content.CombatModifiers import (
     ArmorClass,
@@ -207,25 +208,20 @@ def _label(source: Source) -> str:
 class RollPlan:
     """How a d20 roll is made once the modifiers count: its mode, why it
     fails without a roll (if it does), what the GM should know, and what is
-    added to it, by what gives it: (label, amount), ("Bless", "1d4"),
-    ("Half Cover", "2"), rolled where the roll is made."""
+    added to it, by what gives it: (label, amount), ("Bless", 1d4),
+    ("Half Cover", 2), rolled where the roll is made."""
 
     mode: str
     auto_fail: str = ""
     notes: tuple[str, ...] = ()
-    bonuses: tuple[tuple[str, str], ...] = ()
-
-
-def signed(amount: str) -> str:
-    """A D20Bonus's amount with its sign: "+1d4", "-1d4", "+2"."""
-    return amount if amount[:1] in ("+", "-") else f"+{amount}"
+    bonuses: tuple[tuple[str, Dice], ...] = ()
 
 
 def bonus_reminder(plan: RollPlan) -> tuple[int, str]:
     """What a roll made at the table adds for `plan`'s bonuses, to show
     before it: the numbers' total and the dice, (2, "+1d4 -1d4")."""
-    flat = sum(int(amount) for _, amount in plan.bonuses if "d" not in amount)
-    dice = " ".join(signed(a) for _, a in plan.bonuses if "d" in a)
+    flat = sum(amount.bonus for _, amount in plan.bonuses if amount.is_flat)
+    dice = " ".join(a.signed for _, a in plan.bonuses if not a.is_flat)
     return flat, dice
 
 
@@ -271,7 +267,7 @@ def _uncounted(modifier) -> str:
     when = f" if {modifier.when}" if modifier.when else ""
     if isinstance(modifier, D20Bonus):
         each = " a level" if modifier.per_level else ""
-        return f"{modifier.amount}{each}{when}"
+        return f"{modifier.amount.signed}{each}{when}"
     if isinstance(modifier, AutoFail):
         return f"automatic failure{when}"
     return f"{modifier.mode}{when}"
@@ -349,7 +345,7 @@ def _plan(
     """The roll of `test` once `sources` count: (label, modifier) pairs, each
     a modifier on the roller (or, for AttacksAgainst, on its target)."""
     given: list[tuple[str, RollMode]] = []
-    bonuses: list[tuple[str, str]] = []
+    bonuses: list[tuple[str, Dice]] = []
     # What isn't counted, by what gives it: "Exhaustion (not counted): -2 a
     # level", "Tiger is Prone (not counted): Advantage if ..., Disadvantage
     # if ...".
@@ -730,12 +726,12 @@ def extra_text(modifier: HitExtra) -> str:
 @dataclass(frozen=True)
 class HitPlan:
     """What a hit deals on top of its own damage: `extras`, (label, amount,
-    damage type) each, ("Gabriel's Hunter's Mark", "1d6", "Force"), rolled
+    damage type) each, ("Gabriel's Hunter's Mark", 1d6, "Force"), rolled
     where the damage is, and doubled on a Critical Hit; and what could come
     with it but isn't counted, for the GM. `at_table`: the labels whose
-    amount is a total rolled at the table ("4"), to add as it is."""
+    amount is a total rolled at the table (4), to add as it is."""
 
-    extras: tuple[tuple[str, str, str], ...] = ()
+    extras: tuple[tuple[str, Dice, str], ...] = ()
     notes: tuple[str, ...] = ()
     at_table: tuple[str, ...] = ()
 
@@ -755,12 +751,12 @@ def hit_plan(
     label (principle 13); one counts whatever the rest would decide, as
     the GM typing it is the GM deciding it applies."""
     rolled = rolled or {}
-    extras: list[tuple[str, str, str]] = []
+    extras: list[tuple[str, Dice, str]] = []
     notes: list[str] = []
     at_table: list[str] = []
     for label, modifier in hit_extras(attacker, target):
         if label in rolled:
-            extras.append((label, str(rolled[label]), modifier.damage_type.value))
+            extras.append((label, Dice.flat(rolled[label]), modifier.damage_type.value))
             at_table.append(label)
             continue
         weapons_only = modifier.attacks == AttackKind.WEAPON
@@ -894,19 +890,19 @@ def hit_point_maximum(char: dict) -> int:
     """Char's Hit Point maximum with what its effects do to it (Aid's +5):
     its stored `max_hp` is the one without them, so it comes back when they
     end, and a player's sheet is never changed. Never below 0."""
-    changes = sum(int(m.amount) for _, m in _hit_point_changes(char))
+    changes = sum(m.amount.bonus for _, m in _hit_point_changes(char))
     return max(char.get("max_hp", 0) + changes, 0)
 
 
 def hit_point_maximum_notes(char: dict) -> list[str]:
     """What changes char's Hit Point maximum: "Aid: +5"."""
-    return [f"{label}: {int(m.amount):+d}" for label, m in _hit_point_changes(char)]
+    return [f"{label}: {m.amount.signed}" for label, m in _hit_point_changes(char)]
 
 
 def hit_point_maximum_text(char: dict) -> str:
     """Char's Hit Point maximum with what changes it, "35 (30; Aid +5)", or
     "" when nothing does."""
-    changes = [f"{label} {int(m.amount):+d}" for label, m in _hit_point_changes(char)]
+    changes = [f"{label} {m.amount.signed}" for label, m in _hit_point_changes(char)]
     if not changes:
         return ""
     return f"{hit_point_maximum(char)} ({char.get('max_hp', 0)}; {', '.join(changes)})"
@@ -1023,7 +1019,9 @@ def size_text(char: dict) -> str:
 
 
 def rolled_modifiers(
-    modifiers: Iterable[Modifier], levels_up: int, roll: Callable[[str], int]
+    modifiers: Iterable[Modifier],
+    levels_up: int,
+    roll: Callable[[Dice], int] = Dice.roll,
 ) -> tuple[Modifier, ...]:
     """`modifiers` as a badge keeps them once given: a HitPointMaximum's
     dice rolled with `roll` and its upcast added for each of `levels_up`
@@ -1038,12 +1036,16 @@ def rolled_modifiers(
         if not isinstance(modifier, HitPointMaximum) or modifier.rolled:
             kept.append(modifier)
             continue
-        sign = -1 if modifier.amount.startswith("-") else 1
-        total = sign * roll(modifier.amount.lstrip("-"))
-        if modifier.upcast:
-            total += sign * sum(roll(modifier.upcast) for _ in range(levels_up))
+        # An upcast goes the way the amount does: HitPointMaximum keeps an
+        # amount all up or all down.
+        upcast = modifier.upcast
+        if upcast is not None and modifier.amount.maximum < 0:
+            upcast = -upcast
+        total = roll(modifier.amount)
+        if upcast is not None:
+            total += sum(roll(upcast) for _ in range(levels_up))
         if total:
-            kept.append(HitPointMaximum(str(total)))
+            kept.append(HitPointMaximum(Dice.flat(total)))
     return tuple(kept)
 
 

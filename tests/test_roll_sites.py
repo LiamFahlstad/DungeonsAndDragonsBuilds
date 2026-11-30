@@ -29,6 +29,7 @@ ROLLERS = {
     "rolled_modifiers",
     "_recharge_roll",
     "_roll_into_turn_order",
+    "roll",  # Dice.roll
 }
 
 # (file, function, what it calls): how the roll is made at the table. A
@@ -37,7 +38,8 @@ ROLL_SITES: dict[tuple[str, str, str], str] = {
     # The helpers
     ("monster_actions.py", "roll_dice", "randint"): "helper",
     ("saves.py", "_roll_d20", "randint"): "helper",
-    ("saves.py", "roll_bonuses", "roll_dice"): "helper",
+    ("modifiers.py", "rolled_modifiers", "roll"): "helper",
+    ("saves.py", "roll_bonuses", "roll"): "helper",
     ("saves.py", "roll_save", "randint"): "helper: typed= is the table's",
     ("saves.py", "roll_save", "_roll_d20"): "helper: typed= is the table's",
     ("saves.py", "roll_save", "roll_bonuses"): "helper: typed= is the table's",
@@ -45,7 +47,7 @@ ROLL_SITES: dict[tuple[str, str, str], str] = {
     ("saves.py", "roll_repeat_save", "roll_save"): "helper: typed= is the table's",
     ("saves.py", "roll_planned_attack", "_roll_d20"): "helper",
     ("saves.py", "roll_planned_attack", "roll_bonuses"): "helper",
-    ("saves.py", "roll_extra_damage", "roll_dice"): "helper: plan.at_table",
+    ("saves.py", "roll_extra_damage", "roll"): "helper: plan.at_table",
     ("saves.py", "rolled_damage", "roll_dice"): "helper",
     ("saves.py", "read_damage", "rolled_damage"): "the Damage field: a total",
     ("saves.py", "read_hit_points", "rolled_damage"): "the Damage field: a total",

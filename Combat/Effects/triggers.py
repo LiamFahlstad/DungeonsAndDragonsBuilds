@@ -28,6 +28,8 @@ from Combat.Definitions import ActionCost
 from Combat.PartyAllies import is_encounter_ally, is_party_ally
 from Combat.Summons import owner_name
 from Core.Definitions import Condition
+from Core.Dice import Dice
+from Model.Content.CombatEffect import HalfDamage
 from Model.Content.CombatModifiers import (
     AttackKind,
     AtTurnEnd,
@@ -332,7 +334,7 @@ class TriggerRow:
     option: object = field(default=None, compare=False)
     action: str | None = None
     armor_bonus: int = 0
-    damage_reduction: str = ""
+    damage_reduction: Dice | HalfDamage | None = None
     on_self: bool = False  # what it gives goes on its owner (Shield)
     drops_to: int = 0  # the Hit Points it drops its owner to instead of 0
     # For a row that only restores (as a fight starts): whether it heals,
@@ -477,7 +479,7 @@ class HitFiring:
                 f"AC {outcome.armor} + {self.row.armor_bonus} = {armor}:"
                 f" the {outcome.total} {verdict}."
             )
-        if self.row.damage_reduction:
+        if self.row.damage_reduction is not None:
             parts.append(f"Takes {self.row.damage_reduction} off the damage.")
         if self.row.uses is not None:
             left, most = self.row.uses

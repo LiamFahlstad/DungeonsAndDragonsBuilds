@@ -115,8 +115,8 @@ def _row(option) -> dict:
     if option.trigger is not None:
         row["trigger"] = option.trigger.to_dict()
     # Likewise only the rows that take damage off a hit (Deflect Attacks).
-    if option.damage_reduction:
-        row["damage_reduction"] = option.damage_reduction
+    if option.damage_reduction is not None:
+        row["damage_reduction"] = str(option.damage_reduction)
     # Likewise only the rows with an area (Fireball's Sphere), and those
     # that take cover away (Sacred Flame).
     if option.area is not None:

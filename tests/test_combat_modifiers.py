@@ -17,8 +17,8 @@ from Combat.Effects.modifiers import (
     makes_critical_hit,
     resists,
     rules_condition,
-    save_plan,
 )
+from Combat.Effects.roll_plans import save_plan
 from Core.Definitions import Ability, Condition, DamageType
 from Model.Content import RulesConditions
 from Model.Content.CombatModifiers import (

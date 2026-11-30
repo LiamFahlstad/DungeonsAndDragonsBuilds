@@ -46,7 +46,6 @@ from Combat.Effects.modifiers import (
     cover,
     extra_text,
     hit_extras,
-    signed,
 )
 from Core.Definitions import DamageType
 from Core.Rules import SECONDS_PER_ROUND
@@ -298,7 +297,7 @@ def _armor_text(target: dict, wielding: bool | None = None) -> str:
 
 def _bonus_notes(plan: RollPlan) -> list[str]:
     """What adds to a roll, for a tooltip: "Bless: +1d4"."""
-    return [f"{label}: {signed(amount)}" for label, amount in plan.bonuses]
+    return [f"{label}: {amount.signed}" for label, amount in plan.bonuses]
 
 
 def _attack_text(
@@ -1807,7 +1806,8 @@ class UseCastDialog:
             m.amount
             for _, modifiers in (option.badge_modifiers if option else ())
             for m in modifiers
-            if isinstance(m, HitPointMaximum) and "d" in m.amount + m.upcast
+            if isinstance(m, HitPointMaximum)
+            and not all(d.is_flat for d in (m.amount, m.upcast) if d is not None)
         ]
         self.maximum_input.clear()
         self.maximum_input.setPlaceholderText(

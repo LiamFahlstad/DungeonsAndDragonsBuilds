@@ -198,6 +198,12 @@ class Dice:
         )
 
     @property
+    def critical(self) -> Dice:
+        """What a Critical Hit rolls: the dice twice over, the bonus once.
+        1d6 + 2 is 2d6 + 2."""
+        return Dice(tuple((count * 2, die) for count, die in self.terms), self.bonus)
+
+    @property
     def signed(self) -> str:
         """The text with its sign always written: "+5", "+1d4", "-1d4"."""
         text = str(self)
@@ -383,7 +389,14 @@ class Converted(Generic[In, Out]):
     def __set__(self, instance: object, value: In) -> None:
         # A frozen dataclass's own __setattr__ refuses before this is reached;
         # only its __init__ (through object.__setattr__) gets here.
-        instance.__dict__[self.slot] = self.converter(value)
+        try:
+            converted = self.converter(value)
+        except (TypeError, ValueError) as error:
+            # Say whose field it was: "HitPointMaximum.amount: '2d0' has a d0".
+            raise type(error)(
+                f"{type(instance).__name__}.{self.name}: {error}"
+            ) from None
+        instance.__dict__[self.slot] = converted
 
 
 @dataclass_transform(field_specifiers=(dataclasses.field, Converted))

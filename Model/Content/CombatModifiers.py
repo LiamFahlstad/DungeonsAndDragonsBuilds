@@ -24,18 +24,12 @@ its type's name and the fields not at their default, enums as their values,
     {"type": "D20Bonus", "tests": ["attack roll", "saving throw"], "amount": "1d4"}
 """
 
-import re
 from dataclasses import dataclass, fields
 from enum import Enum, StrEnum
 from typing import Any, NoReturn
 
 from Core.Definitions import Ability, Condition, CreatureSize, DamageType
-
-# A D20Bonus's amount: dice or a number, with a sign or without ("1d4",
-# "-1d4", "-2", "+5").
-BONUS_AMOUNT = re.compile(r"[+-]?(?:\d+d\d+|\d+)")
-# Extra damage a hit deals: dice or a number, never less ("1d6", "2").
-EXTRA_DAMAGE_AMOUNT = re.compile(r"[1-9]\d*d[1-9]\d*|[1-9]\d*")
+from Core.Dice import Converted, Dice, converting_dataclass
 
 
 class D20Test(StrEnum):
@@ -203,24 +197,19 @@ class AutoFail:
         _check_tests(self.tests, self.abilities)
 
 
-@dataclass(frozen=True)
+@converting_dataclass(frozen=True)
 class D20Bonus:
     """A number or dice added to its `tests`: "1d4" (Bless), "-1d4" (Bane),
     "-2". `per_level`: that much for each level it has (Exhaustion)."""
 
     tests: tuple[D20Test, ...]
-    amount: str
+    amount: Converted[Dice | str, Dice] = Converted(Dice.coerce)
     abilities: tuple[Ability, ...] = ()
     per_level: bool = False
     when: str = ""
 
     def __post_init__(self):
         _check_tests(self.tests, self.abilities)
-        if not BONUS_AMOUNT.fullmatch(self.amount):
-            raise ValueError(
-                f"A D20Bonus needs an amount like '1d4', '-1d4' or '-2',"
-                f" got {self.amount!r}"
-            )
 
 
 @dataclass(frozen=True)
@@ -279,12 +268,13 @@ class ArmorClassMinimum:
         _check_whole_number(self, "value")
 
 
-# A Hit Point maximum's change: dice or a number, with a minus or without
-# ("5", "2d10", "-5"); its upcast is what each slot level above adds ("5").
-HIT_POINT_AMOUNT = re.compile(r"-?(?:[1-9]\d*d[1-9]\d*|[1-9]\d*)")
+def _at_least_one(amount: Dice) -> bool:
+    """Whether every roll of `amount` is 1 or more: "1d6", "2", not "0",
+    "-1d6" or "1d6 - 2"."""
+    return amount.minimum >= 1
 
 
-@dataclass(frozen=True)
+@converting_dataclass(frozen=True)
 class HitPointMaximum:
     """Its Hit Point maximum changes by `amount` while it has this, and its
     current Hit Points by the same when it's given: Aid's "Hit Point maximum
@@ -293,27 +283,28 @@ class HitPointMaximum:
     given, and the badge keeps the number. When it ends, its current Hit
     Points are no more than its maximum."""
 
-    amount: str
-    upcast: str = ""
+    amount: Converted[Dice | str, Dice] = Converted(Dice.coerce)
+    upcast: Converted[Dice | str | None, Dice | None] = Converted(
+        Dice.coerce_optional, default=None
+    )
 
     def __post_init__(self):
-        if not isinstance(self.amount, str) or not HIT_POINT_AMOUNT.fullmatch(
-            self.amount
-        ):
+        # All up or all down, so the upcast goes the same way.
+        if not (_at_least_one(self.amount) or _at_least_one(-self.amount)):
             raise ValueError(
                 f"A HitPointMaximum needs an amount like '5', '2d10' or '-5',"
-                f" got {self.amount!r}"
+                f" got {str(self.amount)!r}"
             )
-        if self.upcast and not EXTRA_DAMAGE_AMOUNT.fullmatch(self.upcast):
+        if self.upcast is not None and not _at_least_one(self.upcast):
             raise ValueError(
                 f"A HitPointMaximum's upcast is like '5' or '1d8', got"
-                f" {self.upcast!r}"
+                f" {str(self.upcast)!r}"
             )
 
     @property
     def rolled(self) -> bool:
         """Whether it's a number already: what a badge keeps."""
-        return "d" not in self.amount and not self.upcast
+        return self.amount.is_flat and self.upcast is None
 
 
 @dataclass(frozen=True)
@@ -530,11 +521,10 @@ EXTRA_DAMAGE_ATTACKS = (AttackKind.ANY, AttackKind.WEAPON)
 
 def _check_extra_damage(modifier):
     name = type(modifier).__name__
-    if not isinstance(modifier.amount, str) or not EXTRA_DAMAGE_AMOUNT.fullmatch(
-        modifier.amount
-    ):
+    if not _at_least_one(modifier.amount):
         raise ValueError(
-            f"A {name} needs an amount like '1d6' or '2', got {modifier.amount!r}"
+            f"A {name} needs an amount like '1d6' or '2', got"
+            f" {str(modifier.amount)!r}"
         )
     if not isinstance(modifier.damage_type, DamageType):
         raise ValueError(
@@ -552,14 +542,14 @@ def _check_extra_damage(modifier):
         )
 
 
-@dataclass(frozen=True)
+@converting_dataclass(frozen=True)
 class ExtraDamageFrom:
     """On the target: hits on it by whoever gave it the effect this is on
     (its caster) deal `amount` more `damage_type` damage, with `attacks` of
     that kind: Hunter's Mark's 1d6 Force, Hex's 1d6 Necrotic. Its dice are
     doubled on a Critical Hit, as the attack's own are."""
 
-    amount: str
+    amount: Converted[Dice | str, Dice] = Converted(Dice.coerce)
     damage_type: DamageType
     attacks: AttackKind = AttackKind.ANY
     when: str = ""
@@ -568,13 +558,13 @@ class ExtraDamageFrom:
         _check_extra_damage(self)
 
 
-@dataclass(frozen=True)
+@converting_dataclass(frozen=True)
 class ExtraDamageOnHit:
     """On the attacker: its hits deal `amount` more `damage_type` damage,
     with `attacks` of that kind: Divine Favor's 1d4 Radiant with weapons.
     Its dice are doubled on a Critical Hit, as the attack's own are."""
 
-    amount: str
+    amount: Converted[Dice | str, Dice] = Converted(Dice.coerce)
     damage_type: DamageType
     attacks: AttackKind = AttackKind.ANY
     when: str = ""
@@ -887,7 +877,9 @@ def modifier_to_dict(modifier: Modifier) -> dict:
         value = getattr(modifier, field.name)
         if value == field.default:
             continue
-        if isinstance(value, tuple):
+        if isinstance(value, Dice):
+            data[field.name] = str(value)
+        elif isinstance(value, tuple):
             data[field.name] = [item.value for item in value]
         elif isinstance(value, Enum):
             data[field.name] = value.value

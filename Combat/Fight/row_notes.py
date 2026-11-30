@@ -44,7 +44,7 @@ def effect_notes(effect: CombatEffect) -> list[str]:
             f"It rerolls the failed save it answers{plus(effect.reroll_save)},"
             " asked as a save rolled here fails; picked here, it does nothing."
         )
-    if effect.damage_reduction and effect.trigger is not None:
+    if effect.damage_reduction is not None and effect.trigger is not None:
         hit = effect.trigger.event is TriggerEvent.HIT_BY
         what, when = (
             ("the hit", "that hit lands") if hit else ("the damage", "it's dealt")

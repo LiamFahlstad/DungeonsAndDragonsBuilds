@@ -991,7 +991,7 @@
    "badge_modifiers": {
     "Sacred Weapon": [
      {
-      "amount": "+2",
+      "amount": "2",
       "tests": [
        "attack roll"
       ],

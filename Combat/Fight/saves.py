@@ -18,9 +18,15 @@ from Combat.Effects.modifiers import (
 )
 from Combat.Effects.roll_plans import save_plan
 from Combat.Effects.triggers import on_party_side
+from Core.Dice import Dice
 from Core.Rules import SPELL_SAVE_DC_BASE, ability_modifier
 from Model.Content.CombatArea import CombatArea
-from Model.Content.CombatEffect import CombatPush, CombatRegain, RepeatSave
+from Model.Content.CombatEffect import (
+    CombatPush,
+    CombatRegain,
+    HalfDamage,
+    RepeatSave,
+)
 from Model.Content.CombatGates import CombatGates
 from Model.Content.CombatModifiers import Evasion, Modifier
 from Model.Content.CombatTriggers import CombatTrigger
@@ -264,7 +270,7 @@ class EffectOption:
     trigger: CombatTrigger | None = None
     # Dice it takes off the damage of the hit it answers (Deflect Attacks),
     # rolled by the window as that hit lands (CombatEffect.damage_reduction).
-    damage_reduction: str = ""
+    damage_reduction: Dice | HalfDamage | None = None
     # The Hit Points its user drops to instead of 0, asked as damage would
     # drop them to 0 (CombatEffect.drops_to: Relentless Endurance's 1).
     drops_to: int = 0
@@ -408,11 +414,9 @@ def roll_bonuses(plan: RollPlan) -> tuple[int, tuple[str, ...]]:
     total = 0
     notes = []
     for label, amount in plan.bonuses:
-        sign = -1 if amount.startswith("-") else 1
-        dice = amount.lstrip("+-")
-        rolled = sign * roll_dice(dice)
+        rolled = amount.roll()
         total += rolled
-        shown = f"{rolled:+d} ({amount})" if "d" in dice else f"{rolled:+d}"
+        shown = f"{rolled:+d}" if amount.is_flat else f"{rolled:+d} ({amount})"
         notes.append(f"{label}: {shown}")
     return total, tuple(notes)
 
@@ -596,16 +600,15 @@ def roll_extra_damage(
     lines = []
     for label, amount, damage_type in plan.extras:
         if label in plan.at_table:
-            parts.append((int(amount), damage_type))
+            parts.append((amount.bonus, damage_type))
             lines.append(f"{label}: +{amount} {damage_type} (rolled at the table)")
             continue
-        rolled = roll_dice(amount, critical)
+        rolled = amount.roll(critical=critical)
         parts.append((rolled, damage_type))
-        die = DIE.fullmatch(amount)
-        if die is None:
+        if amount.is_flat:
             how = ""
         elif critical:
-            how = f" ({int(die[1]) * 2}d{die[2]}, critical hit)"
+            how = f" ({amount.critical}, critical hit)"
         else:
             how = f" ({amount})"
         lines.append(f"{label}: +{rolled} {damage_type}{how}")

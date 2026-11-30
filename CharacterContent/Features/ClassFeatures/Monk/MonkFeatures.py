@@ -22,6 +22,7 @@ from Core.Definitions import (
     CharacterClass,
     Condition,
 )
+from Core.Dice import Dice
 from Core.Rules import levels_gained
 from Model.View import CharacterView
 from Model.Ledger.LedgerWriter import LedgerWriter
@@ -109,7 +110,7 @@ MARTIAL_ARTS_DIE = FeatureDice.from_function(
 )
 
 
-def unarmed_strike(character: CharacterView) -> tuple[int, str]:
+def unarmed_strike(character: CharacterView) -> tuple[int, Dice]:
     """The attack bonus and damage of an Unarmed Strike with Martial Arts:
     the Martial Arts die, and the better of Strength and Dexterity
     (Dexterous Attacks)."""

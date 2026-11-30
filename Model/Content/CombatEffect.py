@@ -46,7 +46,7 @@ stays in the picker for use by hand.
 """
 
 from dataclasses import dataclass, fields, replace
-from enum import StrEnum
+from enum import Enum, StrEnum
 from typing import Any
 
 from Core.Definitions import Ability, Condition, CreatureSize, DamageType
@@ -114,17 +114,39 @@ class TurnOf(StrEnum):
     CURRENT = "current"
 
 
-def with_bonus(dice: Dice | str, bonus: int) -> str:
-    """`dice` plus a flat bonus, as content writes an amount: "1d8 + 4",
-    "1d8 - 1", or "1d8" for a bonus of 0. Text, so it can go in a field
-    that's still text (damage_reduction) and in a description; code that
-    computes keeps the Dice: Dice.coerce(dice) + bonus."""
-    return str(Dice.coerce(dice) + bonus)
+def with_bonus(dice: Dice | str, bonus: int) -> Dice:
+    """`dice` plus a flat bonus: 1d8 + 4, 1d8 - 1, or 1d8 for a bonus of 0.
+    For content that has its dice as text; code with a Dice adds: dice + 4."""
+    return Dice.coerce(dice) + bonus
 
 
-# A damage_reduction that halves the hit's damage, rounded down, before
-# Resistance (Uncanny Dodge).
-HALF_DAMAGE = "half"
+class HalfDamage(Enum):
+    """A damage_reduction that halves the hit's damage, rounded down, before
+    Resistance (Uncanny Dodge). Not a StrEnum: a Dice compared with text
+    raises, and `reduction == HALF_DAMAGE` must just be False for a Dice."""
+
+    HALF = "half"
+
+    def __str__(self) -> str:
+        return self.value
+
+
+HALF_DAMAGE = HalfDamage.HALF
+
+
+def _reduction(value: Dice | HalfDamage | str | None) -> Dice | HalfDamage | None:
+    """A damage_reduction as it's held: dice, HALF_DAMAGE, or None for none.
+    Text is read as either ("1d10 + 8", "half"), and "" is none."""
+    if isinstance(value, HalfDamage):
+        return value
+    if isinstance(value, str) and value.strip() == HALF_DAMAGE.value:
+        return HALF_DAMAGE
+    try:
+        return Dice.coerce_optional(value)
+    except ValueError:
+        raise ValueError(
+            f"{value!r} is not dice like '1d10 + 8', or {HALF_DAMAGE.value!r}"
+        ) from None
 
 
 @converting_dataclass(frozen=True)
@@ -462,7 +484,7 @@ class CombatTargets:
         return self.count + self.upcast * levels_up
 
 
-@dataclass(frozen=True)
+@converting_dataclass(frozen=True)
 class CombatEffect:
     """One use in a fight: what it rolls, what it does to its targets and
     what it costs. See the module docstring."""
@@ -533,7 +555,9 @@ class CombatEffect:
     # "1d10 + 8"): only with a 'hit by' trigger, which rolls it as the hit
     # lands, before the damage is dealt, or a 'would take damage' one, as
     # any damage is about to be dealt (Stone's Endurance).
-    damage_reduction: str = ""
+    damage_reduction: Converted[
+        Dice | HalfDamage | str | None, Dice | HalfDamage | None
+    ] = Converted(_reduction, default=None)
     # The Hit Points its user drops to instead of 0 (Relentless Endurance's
     # 1): only with a 'drops to 0' trigger, which asks as damage would drop
     # its user to 0, before it does.
@@ -609,16 +633,9 @@ class CombatEffect:
                 f"trigger is a CombatTrigger, like CombatTrigger(TriggerEvent.HIT),"
                 f" not {self.trigger!r}"
             )
-        if self.damage_reduction:
-            # Dice taken off, or "half" (Uncanny Dodge: "halve the attack's
-            # damage against you").
-            if not isinstance(self.damage_reduction, str) or not (
-                self.damage_reduction == HALF_DAMAGE or _is_dice(self.damage_reduction)
-            ):
-                raise ValueError(
-                    f"damage_reduction {self.damage_reduction!r} is not dice like"
-                    f" '1d10 + 8', or {HALF_DAMAGE!r}"
-                )
+        if self.damage_reduction is not None:
+            # Dice taken off, or HALF_DAMAGE (Uncanny Dodge: "halve the
+            # attack's damage against you"); the field has read them.
             if self.trigger is None or self.trigger.event not in (
                 TriggerEvent.HIT_BY,
                 TriggerEvent.WOULD_TAKE_DAMAGE,
@@ -823,14 +840,6 @@ class CombatEffect:
         return _Reader(where).effect(data)
 
 
-def _is_dice(text: str) -> bool:
-    try:
-        Dice.parse(text)
-    except ValueError:
-        return False
-    return True
-
-
 def _check_cantrip(steps: tuple[tuple[int, Dice], ...]) -> None:
     if not steps:
         return
@@ -846,7 +855,7 @@ def _compact(value: Any) -> Any:
     """`value` as JSON-ready data: a dataclass as a dict without its default
     fields, enums as their values, dice as their text, a cantrip's steps as
     {"5": "2d8", ...}, a modifier as modifier_to_dict writes it."""
-    if isinstance(value, Dice):
+    if isinstance(value, (Dice, HalfDamage)):
         return str(value)
     if isinstance(value, (Ability, DamageType, ActionType, CreatureSize, StrEnum)):
         return value.value
@@ -1203,7 +1212,7 @@ class _Reader:
             notes=self.strings(data.get("notes"), "notes"),
             trigger=self.trigger(data.get("trigger")),
             damage_reduction=self.kind(
-                data.get("damage_reduction"), "damage_reduction", (str,), ""
+                data.get("damage_reduction"), "damage_reduction", (str,)
             ),
             drops_to=self.kind(data.get("drops_to"), "drops_to", (int,), 0),
             regains=self.regains(data.get("regains")),

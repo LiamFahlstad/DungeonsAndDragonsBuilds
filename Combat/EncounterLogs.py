@@ -32,6 +32,7 @@ import os
 import re
 from dataclasses import dataclass
 from datetime import datetime
+from enum import Enum
 from pathlib import Path
 
 import Combat.PartyAllies as PartyAllies
@@ -95,6 +96,9 @@ class LogJSONEncoder(json.JSONEncoder):
     def default(self, o):
         if isinstance(o, Dice):
             return str(o)
+        if isinstance(o, Enum):
+            # One that isn't a str or int (HALF_DAMAGE): its value.
+            return o.value
         if dataclasses.is_dataclass(o) and not isinstance(o, type):
             return _encode(o)
         return super().default(o)

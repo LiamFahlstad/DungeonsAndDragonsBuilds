@@ -239,8 +239,10 @@ def answered_reduction(
                 f"{target['name']}'s {firing.row.name} halves the damage",
                 character=target["name"],
             )
-        elif dice:
-            amount = roll_dice(dice) if at_table is None else at_table
+        elif dice is not None:
+            # roll_dice reads text until the fight's rolls hold Dice (step 4
+            # of Notes/dice-object-plan.md).
+            amount = roll_dice(str(dice)) if at_table is None else at_table
             how = dice if at_table is None else f"{dice}, rolled at the table"
             reduction += amount
             step.log(

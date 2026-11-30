@@ -43,7 +43,7 @@ authors writing it (Decision D1).
 | [Model/Content/CombatEffect.py](../Model/Content/CombatEffect.py) | `CombatDamage.dice`, `.upcast`, `.cantrip` steps | ~1,200 calls in 78 files |
 | same | `CombatHitPoints.dice`, `.upcast` | 67 in 34 files |
 | same | `damage_reduction` (dice or `HALF_DAMAGE`) | a few |
-| [Model/Content/CombatModifiers.py](../Model/Content/CombatModifiers.py) | `D20Bonus.amount` (`"1d4"`, `"-1d4"`, `"+5"`), extra-damage amounts | ~36 |
+| [Model/Content/CombatModifiers.py](../Model/Content/CombatModifiers.py) | `D20Bonus.amount` (`"1d4"`, `"-1d4"`, `"+2"`), extra-damage amounts, `HitPointMaximum.amount`/`.upcast` | ~36 |
 | [Model/Content/Feature.py](../Model/Content/Feature.py) | `FeatureDice.progression` steps, `from_function` | 33 in 21 files |
 | [Combat/Fight/monster_actions.py](../Combat/Fight/monster_actions.py) | `DamageRoll.dice` | 41 in 18 files |
 | [Combat/Fight/effect_options.py](../Combat/Fight/effect_options.py) | `HitPointGain.dice`, `.upcast` | a few |
@@ -264,19 +264,39 @@ every place a row is built or rolled.
 
 ### 3. Modifiers
 
-- `D20Bonus.amount` and the extra-damage amounts use `Converted`, in
-  `converting_dataclass` classes. `damage_reduction` becomes
-  `Dice | Literal["half"] | None`, and `CombatEffect` with it. Then
-  `with_bonus` can return a `Dice`, and its 11 content callers keep
-  working unchanged.
-- `modifier_to_dict` and `modifier_from_dict` keep writing and reading
-  text. A `D20Bonus` writes `amount.signed` (`"+5"`, `"-1d4"`), so its
-  log text and on-screen text stay what they are today.
-- `effects_given.rolled_modifiers` calls `.roll()`. Delete `BONUS_AMOUNT`
-  and `EXTRA_DAMAGE_AMOUNT`.
-- Verify with `test_combat_modifiers`, `test_effect_modifiers`,
-  `test_always_on_modifiers`, `test_fight_effects_given` and
-  `test_active_effects`.
+Done 2026-11-30. What it did:
+- `D20Bonus.amount`, `ExtraDamageFrom`/`ExtraDamageOnHit.amount` and
+  `HitPointMaximum.amount`/`.upcast` use `Converted`, in
+  `converting_dataclass` classes. The regexes `BONUS_AMOUNT`,
+  `EXTRA_DAMAGE_AMOUNT` and `HIT_POINT_AMOUNT` are gone. The checks are now
+  by value: extra damage and an upcast are at least 1 on every roll
+  (`minimum >= 1`), and a Hit Point maximum's change is all up or all down,
+  so its upcast goes the same way. Bare dice (`"d4"`) are accepted, as in
+  step 2, and so is `"1d6 + 2"` extra damage.
+- `modifier_to_dict` writes `str(amount)`, not `.signed`. Content writes
+  Bless's `"1d4"` unsigned, and only Sacred Weapon wrote `"+2"`, so
+  `str()` changes one picker snapshot entry (`"+2"` to `"2"`) where
+  `.signed` would have changed every Bless. Where the amount is shown, it's
+  `.signed`: the "not counted" note still reads "+2 if ...".
+- What the modifiers hand the fight carries `Dice` too: `RollPlan.bonuses`
+  and `HitPlan.extras` (a total rolled at the table is `Dice.flat`).
+  `saves.roll_bonuses` and `roll_extra_damage` call `.roll()` and
+  `.critical`. `bonus_reminder` and the dialog's notes use `.is_flat` and
+  `.signed`, and the `signed()` text helper is gone. `rolled_modifiers`
+  takes a `Callable[[Dice], int]`, which defaults to `Dice.roll`. The Hit
+  Point maximum helpers read `.bonus` instead of `int()`.
+- `damage_reduction` is `Dice | HalfDamage | None`, from the fight model
+  down to the rows (`saves` row, `TriggerRow`), `trigger_prompt`,
+  `row_notes` and `attacks.answered_reduction`. `HALF_DAMAGE` is
+  `HalfDamage.HALF`, a plain `Enum` whose `str()` is `"half"` (Decision
+  D7). `with_bonus` returns a `Dice`. `attacks.py` still rolls it with
+  `roll_dice(str(dice))`, since tests monkeypatch `attacks.roll_dice`
+  (step 4).
+- `Converted` puts the class and field in a conversion error
+  (`HitPointMaximum.amount: '2d0' has a d0; ...`). `Dice.critical` was
+  added. The log encoder writes a plain `Enum` as its value.
+- `tests/test_roll_sites.py` counts `roll` (`Dice.roll`) as a roller, so
+  every new `.roll()` in `Combat/` needs its `ROLL_SITES` entry.
 
 ### 4. The fight's runtime: rows, rolls and the combat UI
 
@@ -289,8 +309,13 @@ every place a row is built or rolled.
   `_with_cantrip_level` (text from `EffectText`) and `_with_modifier`
   become `with_first_die` and `+`. `weapon_rows`' `roll.dice != "0"`
   becomes `.is_zero`.
-- `damage_reduction` reaches `attacks.py`, `trigger_prompt.py`,
-  `triggers.py` and `row_notes.py` as `Dice` once step 3 makes it one.
+- `attacks.answered_reduction` rolls its `Dice` with `.roll()` instead of
+  `roll_dice(str(dice))` (step 3 left it). Before `roll_dice` is deleted,
+  move the tests that monkeypatch it (`test_before_damage_triggers`,
+  `test_hit_by_triggers`, `test_table_rolls` on `turn_panel`) onto
+  `random.randint`, as `test_extra_damage._dice` does. Patching `Dice.roll`
+  instead would also fake every other roll in the test. Each `.roll()`
+  that replaces a `roll_dice` takes over its `ROLL_SITES` entry.
 - `monster_actions.DAMAGE` and
   `monster_effect_text.py` still read stat-block text, but they produce
   `Dice.parse(...)`. `MonsterAbilities.dice_plus` and
@@ -355,7 +380,14 @@ every place a row is built or rolled.
   pyright shows no new errors. Failures that were already there on a clean
   HEAD: DI-127 (Armor of Agathys, 2 tests) and DI-131 (11 combatant
   snapshots)
-- [ ] 3. Modifiers
+- [x] 3. Modifiers (2026-11-30): with `damage_reduction` taken all the way
+  to the rows. 2,500+ tests in the step's and the touched files pass, the
+  `combat-effects` check is OK, the sheet snapshots are unchanged, one
+  picker-rows entry changed on purpose (Sacred Weapon's `"+2"` is `"2"`),
+  and pyright shows no errors in the changed source files. Failing on a
+  clean HEAD as well: DI-127 (2 tests) and DI-131 (11 combatant snapshots).
+  DI-132 (`test_combat_modifiers` couldn't import `save_plan`) was fixed
+  on the way
 - [ ] 4. The fight's runtime: rows, rolls and the combat UI
 - [ ] 5. Feature dice tracks
 - [ ] 6. Weapons and the die enums
@@ -384,18 +416,15 @@ every place a row is built or rolled.
   `"2d6" in (dice, ...)`, a text lookup in a dict keyed by `Dice`, and an
   enum lookup by text value all raise too. That's loud, not silent, but it
   can surprise. Grep for `in` tests and `WeaponDamageRolls(` in steps
-  2-6.
+  2-6. A `StrEnum` is text too, so a field that holds a `Dice` or a
+  marker needs a marker that isn't a `str` (D7).
 - **`repr` changes.** A dataclass holding a `Dice` now shows
   `dice=Dice('2d6')` where it showed `dice='2d6'`. Look for reprs in test
   expectations and in any text a sheet shows.
 
 ## Open questions
 
-1. **Negative dice.** Bane's `-1d4` is the only one. Should a term allow a
-   negative count (`-d(1, D4)`), or should `D20Bonus` get a
-   `penalty: bool`? Recommendation: the negative count, which keeps
-   `D20Bonus` one field. Step 1 built the negative count. Switching is
-   still cheap until step 3.
+1. (Answered: D6.)
 2. **Merged bonuses on screen.** Is `"2d4 + 14"` instead of
    `"2d4 + 4 + 10"` in the picker fine? Recommendation: yes. Step 1
    merges; only the picker text depends on it.
@@ -425,6 +454,15 @@ every place a row is built or rolled.
   `# pyright: ignore` on the field after each such field, which also hides
   a missing `dice`, or reordering fields, which breaks the content's
   positional `CombatDamage("2d6", DamageType.FIRE)`.
+- **D6 (2026-11-30, step 3): negative dice are a negative count.** Bane's
+  `-1d4` is `-d(1, D4)`, so `D20Bonus` stays one field. It was Open
+  question 1, and step 3 built on it.
+- **D7 (2026-11-30, step 3): `HALF_DAMAGE` is a plain `Enum` member,** not
+  the text `"half"` the first draft kept (`Dice | Literal["half"]`). A
+  `Dice` compared with text raises, so `reduction == HALF_DAMAGE` would
+  have raised for every dice reduction (Deflect Attacks). A `StrEnum`
+  would too. Its `str()` is `"half"`, so logs, notes and `to_dict` read
+  the same, and old logs' `"half"` reads back as it.
 
 ## Revisions
 
@@ -450,3 +488,13 @@ every place a row is built or rolled.
   step 3 makes `damage_reduction` a `Dice`. `step_at` was added to
   `Core/Dice.py`. `amounts.py`, the GM's totals parser, stays as it is:
   it reads typed totals and refuses dice, so it isn't a dice reader.
+- 2026-11-30, step 3: three corrections to the step as drafted. The
+  inventory had missed `HitPointMaximum` (amount, upcast, its own regex
+  and a `"d" not in` check), so step 3 took it. `D20Bonus` writing
+  `.signed` would have changed Bless's `"1d4"` in every log and snapshot,
+  so it writes `str()`. `damage_reduction` as `Dice | Literal["half"]`
+  would have raised on `== HALF_DAMAGE` (D7). Step 3 also took
+  `RollPlan.bonuses`, `HitPlan.extras` and `damage_reduction` down to the
+  rows, because only modifiers feed them. Leaving them as text would have
+  put a `str()` at every place they're made. Step 4 keeps the
+  `roll_dice` removal and the tests that patch it.

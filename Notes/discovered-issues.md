@@ -1451,6 +1451,17 @@ Since ae0f82cf (spell classes imported by name: SpellFactory uses ClassSpell.fin
 - 2026-11-29 feature-combat-effects: found
 - 2026-11-29 main session (Claude Opus 5.5): marked fixed; combat_effects.py builds its name->class dict from ClassSpell.all_classes() (_spell_classes helper); check runs OK.
 
+### DI-132 · tests/test_combat_modifiers.py can't be collected: it imports save_plan from Combat.Effects.modifiers
+- **Status:** fixed · 2026-11-30 · uncommitted
+- **Area:** tests
+- **Where:** `tests/test_combat_modifiers.py:9`
+
+save_plan moved to Combat/Effects/roll_plans.py in 5e710eb2; the test still imports it from Combat.Effects.modifiers, so the whole file errors at collection on a clean HEAD (b1e29dc6). Fix: import save_plan from Combat.Effects.roll_plans.
+
+**History**
+- 2026-11-30 main-session: found
+- 2026-11-30 main-session: marked fixed; Import save_plan from Combat.Effects.roll_plans (with dice plan step 3)
+
 ## Won't fix
 
 ### DI-015 · UPDATE_SNAPSHOTS=1 under xdist corrupts shared golden JSON files

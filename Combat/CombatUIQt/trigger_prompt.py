@@ -164,10 +164,11 @@ class TriggerPrompt(QDialog):
 def _own_roll(firing: HitFiring) -> tuple[str, str]:
     """What a firing rolls itself, and what its box's total is: Deflect
     Attacks' reduction, Indomitable's new save. ("", "") for none."""
-    if firing.row.damage_reduction == HALF_DAMAGE:
+    reduction = firing.row.damage_reduction
+    if reduction == HALF_DAMAGE:
         return "", ""  # Uncanny Dodge halves it: nothing rolled
-    if firing.row.damage_reduction:
-        return firing.row.damage_reduction, "the total taken off the damage"
+    if reduction is not None:
+        return str(reduction), "the total taken off the damage"
     bonus = firing.row.reroll_save
     if bonus is not None:
         plus = f" + {bonus}" if bonus else ""

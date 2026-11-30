@@ -122,7 +122,7 @@ def test_stones_endurance_and_storms_thunder_have_triggers():
     # "When you take damage": any damage, before it's dealt (R186).
     assert stone.trigger == CombatTrigger(TriggerEvent.WOULD_TAKE_DAMAGE)
     con = sheet.get_constitution_modifier()
-    assert stone.damage_reduction == f"1d12 + {con}" if con > 0 else "1d12"
+    assert str(stone.damage_reduction) == (f"1d12 + {con}" if con > 0 else "1d12")
     assert storm.trigger is not None
     assert storm.trigger.event is TriggerEvent.TAKES_DAMAGE
 

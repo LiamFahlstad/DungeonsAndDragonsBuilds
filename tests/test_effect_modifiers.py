@@ -42,6 +42,7 @@ from Combat.Fight.saves import (
     roll_save,
 )
 from Core.Definitions import Ability, Condition, DamageType
+from Core.Dice import Dice
 from Model.Content.CombatEffect import CombatCondition, CombatEffect
 from Model.Content.CombatModifiers import (
     ArmorClass,
@@ -141,7 +142,7 @@ def test_a_modifier_is_written_with_its_type_and_only_what_isnt_default():
         {"type": "ArmorClass"},
         {"type": "D20Bonus", "tests": ["saving throws"], "amount": "1d4"},
         {"type": "D20Bonus", "tests": "saving throw", "amount": "1d4"},
-        {"type": "D20Bonus", "tests": ["saving throw"], "amount": "d4"},
+        {"type": "D20Bonus", "tests": ["saving throw"], "amount": "1d3"},
         {"type": "AttacksAgainst", "mode": "Neutral"},
         "ArmorClass(2)",
     ],
@@ -260,9 +261,9 @@ def test_an_effects_modifiers_count_while_its_badge_is_on():
 
 def test_bless_adds_1d4_to_a_save_and_its_own_attack_rolls():
     plan = save_plan(_blessed(), "WIS", NEUTRAL)
-    assert plan.bonuses == (("Bless", "1d4"),)
+    assert plan.bonuses == (("Bless", Dice.parse("1d4")),)
     attack = attack_plan(_blessed("Pirate"), _with(), NEUTRAL)
-    assert attack.bonuses == (("Pirate's Bless", "1d4"),)
+    assert attack.bonuses == (("Pirate's Bless", Dice.parse("1d4")),)
     # Not to attack rolls against the blessed creature.
     assert attack_plan(_with(name="Pirate"), _blessed(), NEUTRAL).bonuses == ()
 
@@ -281,11 +282,11 @@ def test_exhaustions_bonus_a_level_stays_a_note():
 @pytest.mark.parametrize(
     "states, bonuses, ac",
     [
-        ([HALF], ((HALF, "2"),), 2),
-        ([THREE_QUARTERS], ((THREE_QUARTERS, "5"),), 5),
+        ([HALF], ((HALF, Dice.flat(2)),), 2),
+        ([THREE_QUARTERS], ((THREE_QUARTERS, Dice.flat(5)),), 5),
         # Only the most protective degree, in either order.
-        ([HALF, THREE_QUARTERS], ((THREE_QUARTERS, "5"),), 5),
-        ([THREE_QUARTERS, HALF], ((THREE_QUARTERS, "5"),), 5),
+        ([HALF, THREE_QUARTERS], ((THREE_QUARTERS, Dice.flat(5)),), 5),
+        ([THREE_QUARTERS, HALF], ((THREE_QUARTERS, Dice.flat(5)),), 5),
         ([Visibility.INVISIBLE.value], (), 0),
     ],
 )
@@ -488,7 +489,7 @@ def test_removing_the_badge_by_hand_removes_its_modifier(fight):
 def test_a_badge_whose_timer_runs_out_takes_its_modifier(fight):
     ui, _, tiger = fight
     ui._apply_custom_effect(_bless_pick(duration={"seconds": 6}))
-    assert save_plan(tiger, "WIS", NEUTRAL).bonuses == (("Bless", "1d4"),)
+    assert save_plan(tiger, "WIS", NEUTRAL).bonuses == (("Bless", Dice.parse("1d4")),)
     ui._advance_turn()  # the Tiger's turn
     ui._advance_turn()  # round 2: the round given on the Pirate's turn passes
     assert "Bless" not in tiger["conditions"]
