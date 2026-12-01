@@ -27,8 +27,6 @@ from CharacterContent.Features.SubClassFeatures.Wizard.WizardEvokerFeatures impo
     EmpoweredEvocation,
 )
 from CharacterContent.Spells.SpellFactory import ClassSpell
-from Combat.Fight.monster_actions import DamageRoll
-from Combat.Fight.saves import with_dice
 from Core.Definitions import Condition, DamageType
 from Model.Content.ActionType import ActionType
 from Combat.Fight.effect_options import feature_options
@@ -197,8 +195,8 @@ def test_disciple_of_life_is_two_plus_the_slots_level():
     above."""
     healing = _cast(_Sheet(DiscipleOfLife()), "Cure Wounds").healing
     assert healing == CombatHitPoints("2d8 + 3", "2d8 + 1", add_modifier=True)
-    at_level_3 = with_dice(DamageRoll(str(healing.dice), None), str(healing.upcast), 2)
-    assert at_level_3.dice == "6d8 + 3 + 2"
+    assert healing.upcast is not None
+    assert str(healing.dice + healing.upcast * 2) == "6d8 + 5"
 
 
 def test_disciple_of_life_needs_a_spell_slot():

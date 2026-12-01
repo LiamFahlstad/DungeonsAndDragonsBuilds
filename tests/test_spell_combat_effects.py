@@ -547,7 +547,7 @@ def test_false_life_gives_temporary_hit_points():
     life = _option("False Life")
     assert life.amount_kind == TEMP_HP
     assert life.damage == "2d4 + 4"
-    assert life.damage_at(3) == "2d4 + 4 + 10"
+    assert life.damage_at(3) == "2d4 + 14"
     assert life.targets_self  # "You gain": on the caster, whoever is targeted
 
 

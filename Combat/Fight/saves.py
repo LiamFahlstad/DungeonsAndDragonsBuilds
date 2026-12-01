@@ -34,13 +34,7 @@ from Model.Content.CombatTriggers import CombatTrigger
 from .amounts import AmountError, parse_damage
 from .attack_rolls import AttackRoll, rolled_attack
 from .gates import gated_save
-from .monster_actions import (
-    DIE,
-    DamageRoll,
-    MonsterAction,
-    parse_action,
-    roll_dice,
-)
+from .monster_actions import DamageRoll, MonsterAction, parse_action
 
 # The saving throws, as (the name, the short name a combatant's scores use).
 ABILITIES = (
@@ -223,9 +217,9 @@ class EffectOption:
     # The spell a feature's use casts (Favored Enemy's Hunter's Mark): its
     # condition is that spell's badge.
     spell_name: str = ""
-    # What each of `rolls` gains per slot level above spell_level, "" for none:
-    # dice, or a flat number (False Life's 5 Temporary Hit Points).
-    upcast: tuple[str, ...] = ()
+    # What each of `rolls` gains per slot level above spell_level, None for
+    # none: dice, or a flat number (False Life's 5 Temporary Hit Points).
+    upcast: tuple[Dice | None, ...] = ()
     # What `rolls` are: damage (with types), or Hit Points regained or
     # Temporary Hit Points given (without).
     amount_kind: str = DAMAGE_AMOUNT
@@ -342,12 +336,17 @@ class EffectOption:
     def damage_at(self, slot_level: int | None) -> str:
         """The Damage box's text, with a spell cast using a slot of slot_level
         (None: at its own level)."""
+        return damage_text(self.rolls_at(slot_level))
+
+    def rolls_at(self, slot_level: int | None) -> tuple[DamageRoll, ...]:
+        """`rolls` with a spell cast using a slot of slot_level (None: at its
+        own level): each gains its upcast once per slot level above."""
         levels_up = max((slot_level or self.spell_level) - self.spell_level, 0)
         if not levels_up or not self.upcast:
-            return damage_text(self.rolls)
-        return damage_text(
-            with_dice(roll, dice, levels_up) if dice else roll
-            for roll, dice in zip(self.rolls, self.upcast)
+            return self.rolls
+        return tuple(
+            roll if more is None else replace(roll, dice=roll.dice + more * levels_up)
+            for roll, more in zip(self.rolls, self.upcast)
         )
 
     @property
@@ -367,28 +366,9 @@ def damage_text(rolls: Iterable[DamageRoll]) -> str:
     """Rolls as the Damage box reads them: "2d6 + 3 Slashing + 1d4 Fire". A
     type to choose is left off, for the GM to give."""
     return " + ".join(
-        f"{roll.dice} {roll.damage_type}" if roll.damage_type else roll.dice
+        f"{roll.dice} {roll.damage_type}" if roll.damage_type else str(roll.dice)
         for roll in rolls
     )
-
-
-def with_dice(roll: DamageRoll, dice: str, times: int) -> DamageRoll:
-    """Roll with `times` more of dice: more of the same die, or added on. A
-    flat number is added on ("2d4 + 4" with 5 twice is "2d4 + 4 + 10"), and
-    dice with a number both are ("2d8 + 1": Disciple of Life's Cure Wounds)."""
-    if " + " in dice:
-        more, flat = dice.split(" + ")
-        return with_dice(with_dice(roll, more, times), flat, times)
-    if "d" not in dice:
-        return DamageRoll(f"{roll.dice} + {int(dice) * times}", roll.damage_type)
-    count, sides = map(int, dice.split("d"))
-    first = DIE.search(roll.dice)
-    if first is not None and int(first[2]) == sides:
-        more = int(first[1]) + count * times
-        text = f"{roll.dice[:first.start()]}{more}d{sides}{roll.dice[first.end():]}"
-    else:
-        text = f"{roll.dice} + {count * times}d{sides}"
-    return DamageRoll(text, roll.damage_type)
 
 
 def save_modifier(char: dict, ability: str) -> int:
@@ -694,7 +674,12 @@ def rolled_damage(text: str, critical: bool = False) -> list[tuple[int, str | No
     """The damage typed, with any dice rolled ("8d6 fire", "28 fi", "2d6 + 3 fi
     + 1d4 co"), twice over for a critical hit. An effect's damage is rolled
     once, for everyone it hits. Raises AmountError if it can't be read."""
-    rolled = _DICE.sub(lambda m: str(roll_dice(m.group(0), critical)), text)
+    try:
+        rolled = _DICE.sub(
+            lambda m: str(Dice.parse(m.group(0)).roll(critical=critical)), text
+        )
+    except ValueError as error:  # a die there isn't, as "1d3"
+        raise AmountError(str(error)) from None
     return parse_damage(rolled, floor_at_zero=True)
 
 

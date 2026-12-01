@@ -32,10 +32,10 @@ from Combat.Fight.monster_actions import (
     ability_effects,
     ability_text,
     picker_names,
-    tidy_dice,
 )
 from Combat.Fight.saves import CONDITION_JOINER
 from Core.Definitions import Ability, Condition, CreatureSize, DamageType
+from Core.Dice import Dice
 from Model.Content.CombatAreaText import read_combat_area
 from Model.Content.CombatEffect import (
     CombatCondition,
@@ -271,7 +271,7 @@ def _damage_rolls(
         damage_type = DAMAGE_TYPE_NAMES.get(word.lower()) if word else None
         if word and damage_type is None and not match["or"]:
             break  # "1 extra damage": not a type, not a roll of its own
-        dice = tidy_dice(match["dice"] or match["bare"] or match["flat"])
+        dice = Dice.parse(match["dice"] or match["bare"] or match["flat"])
         if match["or"]:
             # "Necrotic or Radiant": the monster's choice.
             other = DAMAGE_TYPE_NAMES.get(match["or"].split()[-1].lower())

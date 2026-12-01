@@ -50,7 +50,9 @@ from Model.Creatures.Combatants import (
     MonsterType,
 )
 from Model.Content.CombatEffect import CombatDamage, CombatEffect, EffectRoll
-from Model.Creatures.MonsterAbilities import MonsterAbility, dice_plus
+from Model.Creatures.MonsterAbilities import MonsterAbility
+from Core.Definitions import Die
+from Core.Dice import d
 from Model.View import CharacterView
 from Presentation.CreatureStatBlocks import format_creature_stat_block
 from Model.Content.FeatureText import (
@@ -244,7 +246,7 @@ def _build_vestige(
                         range_ft=60,
                         damage=(
                             CombatDamage(
-                                dice_plus("1d6", 3 + charisma_modifier), damage_type
+                                d(1, Die.D6) + 3 + charisma_modifier, damage_type
                             ),
                         ),
                     ),

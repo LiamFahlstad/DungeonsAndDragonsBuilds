@@ -42,6 +42,7 @@ from Combat.Effects.active_effects import give_modifiers, note_origin, repeat_sa
 from Combat.Effects.modifiers import hit_plan, hit_point_maximum
 from Combat.Effects.triggers import TriggerChoice
 from Core.Definitions import DamageType
+from Core.Dice import Dice
 from Model.Content.CombatModifiers import ExtraDamageFrom, HitPointMaximum
 from tests._combat_ui import make_ui, open_dialog
 from tests.test_hit_by_triggers import _lines as _hit_by_lines
@@ -277,10 +278,10 @@ def test_deflect_attacks_rolled_at_the_table_takes_that_off(party, monkeypatch):
     ui, _, kivi, _ = party
     monkeypatch.setattr(ui, "_ask_triggers", Rolled(11))
 
-    def no_roll(dice, critical=False):
+    def no_roll(dice, *_, **__):
         raise AssertionError("nothing should be rolled here")
 
-    monkeypatch.setattr(turn_panel, "roll_dice", no_roll)
+    monkeypatch.setattr(Dice, "roll", no_roll)
     hp = kivi["hp"]
     _typed_hit(ui, kivi)
     assert kivi["hp"] == hp - 2  # 13 - 11

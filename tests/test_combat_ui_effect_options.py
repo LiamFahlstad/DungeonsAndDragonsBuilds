@@ -639,7 +639,7 @@ def test_only_a_feature_thats_used_can_be_applied_by_itself(
         ("Prayer of Healing", HEALING, "2d8", {3: "3d8"}),
         ("Regenerate", HEALING, "4d8 + 15", {}),
         # "You gain 5 Temporary Hit Points"; they "increase by 5" above 1
-        ("Armor of Agathys", TEMP_HP, "5", {3: "5 + 10"}),
+        ("Armor of Agathys", TEMP_HP, "5", {3: "15"}),
     ],
 )
 def test_hit_points_from_the_text(name, kind, amount, at_slot):

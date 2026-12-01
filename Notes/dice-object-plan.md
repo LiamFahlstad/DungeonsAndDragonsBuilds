@@ -6,8 +6,11 @@ This is a living plan, like [explicit-attributes-plan.md](explicit-attributes-pl
 Tick **Status** in the same change as the step it records. Write better
 solutions into **Revisions**, move answered **Open questions** to
 **Decisions**, and log bugs with the `discovered-issues` skill. Keep the
-overhead low: run only the test files a step lists, and the full suite
-after the last step.
+overhead low between edits by running only the test files a step lists.
+Run the full suite (about 6 minutes) before ticking a step: a `Dice`
+compared with text raises only in tests that run it. Step 3 ran only its
+own files and left `auras.py` and three test files broken, which step 4
+found.
 
 ## Goal
 
@@ -300,36 +303,38 @@ Done 2026-11-30. What it did:
 
 ### 4. The fight's runtime: rows, rolls and the combat UI
 
-- `DamageRoll.dice`, `HitPointGain.dice`/`.upcast` and a row's `upcast`
-  tuple become `Dice` (`Dice | None` for no upcast, instead of `""`).
-  Then the boundary code from step 2 goes: the `str()` calls in
-  `effect_options._effect_amounts`, `_damage_roll`, and
-  `monster_actions.parse_action`.
-- `saves.with_dice` becomes `roll + more * n`. `effect_options`'s
-  `_with_cantrip_level` (text from `EffectText`) and `_with_modifier`
-  become `with_first_die` and `+`. `weapon_rows`' `roll.dice != "0"`
-  becomes `.is_zero`.
-- `attacks.answered_reduction` rolls its `Dice` with `.roll()` instead of
-  `roll_dice(str(dice))` (step 3 left it). Before `roll_dice` is deleted,
-  move the tests that monkeypatch it (`test_before_damage_triggers`,
-  `test_hit_by_triggers`, `test_table_rolls` on `turn_panel`) onto
-  `random.randint`, as `test_extra_damage._dice` does. Patching `Dice.roll`
-  instead would also fake every other roll in the test. Each `.roll()`
-  that replaces a `roll_dice` takes over its `ROLL_SITES` entry.
-- `monster_actions.DAMAGE` and
-  `monster_effect_text.py` still read stat-block text, but they produce
-  `Dice.parse(...)`. `MonsterAbilities.dice_plus` and
-  `_format_dice_notation` use `Dice`. Delete `roll_dice`, `tidy_dice` and
-  `DIE`.
-- The Damage box in the combat UI parses what the GM types once, on Apply,
-  and shows a parse error there. Everything behind it receives `Dice`, and
-  `damage_text` formats it.
-- Verify with `test_monster_effect_text`, `test_monster_combat_effects`,
-  `test_fight_attacks`, `test_attack_action`,
-  `test_combat_ui_custom_effect`, `test_combat_ui_attack_roll` and
-  `test_combatant_snapshots`, then the `combat-ui-explore` sweep.
-- Agents: `combat-simulator`, then `combat-ui-tester` for a pass over
-  damage, criticals and Undo.
+Done 2026-12-01. What it did:
+- `DamageRoll.dice` is a `Converted` field, since tests and rules text
+  build rows from text. `HitPointGain.dice`/`.upcast` are plain `Dice`
+  fields, because one function builds them. A row's `upcast` is
+  `tuple[Dice | None, ...]`, with `None` instead of `""`. The `str()`
+  calls step 2 left in `_effect_amounts`, `_damage_roll` and
+  `parse_action` are gone.
+- `saves.with_dice` is gone. Its replacement is one method,
+  `EffectOption.rolls_at(slot_level)` (each roll `+ more * levels_up`).
+  `damage_at`, a monster's spell rows and a trigger's Hit Points use it,
+  so the upcasting is done in one place. `_with_modifier` is `+` (and
+  `Dice.flat` for the modifier alone), `_with_cantrip_level` is
+  `with_first_die`, and `weapon_rows` uses `.is_zero` and `Dice + bonus`.
+- Rolls are `.roll()`: the turn button's damage, a trigger's Hit Points and
+  `answered_reduction`. `ROLL_SITES` lists `roll` in place of
+  `roll_dice`. The tests that patched `roll_dice` patch `Dice.roll` now.
+  They type their damage, so the reduction is the only `Dice` they roll,
+  while patching `random.randint` (the draft's plan) would have faked the
+  d20s too.
+- `roll_dice`, `tidy_dice`, `DIE` and `dice_plus` are deleted. Rules
+  text (`EffectText`, `monster_effect_text.py`) goes through `Dice.parse`.
+  The 8 summon features that called `dice_plus` write
+  `d(1, Die.D8) + modifier`.
+- The Damage box stays text. What the GM types mixes dice with types
+  ("8d6 fire + 1d4 co"), and `rolled_damage` is already the single place
+  it's read. It now rolls each group of dice with `Dice.parse(...).roll()`.
+  A die that doesn't exist (`1d3`) is an `AmountError`, which shows in the
+  status line instead of crashing. The draft's "parse once on Apply, Dice
+  behind it" would have meant a new parsed-damage type for no gain.
+- `_format_dice_notation` moved to step 6: it's built on `DiceType`.
+- The picker-rows snapshots didn't change. Their writer turns `upcast`
+  into text (`""` for `None`).
 
 ### 5. Feature dice tracks
 
@@ -346,23 +351,26 @@ Done 2026-11-30. What it did:
 
 - Each `WeaponDamageRolls` value becomes a `Dice`. `Weapon`'s damage and
   breakdown, `WeaponDamageDie` and `_average_roll` use it.
-  `DiceType = Die`, and the three `.average(count)` callers become
-  `d(count, die).average`.
+  `weapon_rows.weapon_rolls` then drops its `Dice.parse(die)` and its
+  `"1d1"` text check.
+- `DiceType = Die`, and the three `.average(count)` callers become
+  `d(count, die).average`. `MonsterAbilities._format_dice_notation` and
+  `MeleeAttack`'s copy of it become
+  `str(d(count, die, bonus))` and `.stat_block_average` (moved here from
+  step 4).
 - Grep for `WeaponDamageRolls(` first. A lookup by text value, such as
   `WeaponDamageRolls("1d8")`, would compare `Dice` with text and raise.
   There are none on 2026-11-30.
 - Verify with `test_weapons`, `test_weapon_traits`, `test_weapon_mastery`
   and the snapshot tests. Agent: `equipment-inventory`.
 
-### 7. Guard and docs
+### 7. Docs
 
-- Add a test that fails on:
-  - a new `str`-typed dice, upcast or amount field;
-  - `split("d")` outside `Core/Dice.py`;
-  - a `\d+d\d+` regex outside `Core/Dice.py`, `monster_effect_text.py`,
-    `monster_actions.py`'s stat-block reader and `Scrapers/`.
-
-  Text literals in content stay allowed.
+- No new guard test (Decision D8). `tests/test_text_readers.py` already
+  fails on any new regex in the app's code, a dice regex included, and the
+  typed fields make pyright flag text where a `Dice` belongs. Grep once
+  for `split("d")` and `"d" in` outside `Core/Dice.py` and `Scrapers/`
+  instead.
 - Add one line to the `combat-effects` skill's format section: dice may be
   written as text in content, while computed dice use `d()`.
 - Add one line under Project rules in `CLAUDE.md`: amounts are `Dice`;
@@ -388,10 +396,21 @@ Done 2026-11-30. What it did:
   clean HEAD as well: DI-127 (2 tests) and DI-131 (11 combatant snapshots).
   DI-132 (`test_combat_modifiers` couldn't import `save_plan`) was fixed
   on the way
-- [ ] 4. The fight's runtime: rows, rolls and the combat UI
+- [x] 4. The fight's runtime: rows, rolls and the combat UI (2026-12-01):
+  the full suite has 12,941 passing. The 17 failures are all known and
+  were already there on HEAD: DI-127 (3), DI-130 (3, `test_layering`)
+  and DI-131 (11 combatant snapshots). The `combat-ui-explore` sweep of
+  `ashelm_church` found 0 problems, pyright shows no errors in the changed
+  source files, and the picker-rows and sheet snapshots are unchanged.
+  Step 3 had missed some things, fixed here: `auras._value` still read an
+  amount as text, step 3 had pushed `modifiers.py` one line over its cap,
+  and `test_auras`, `test_arena_cover` and `test_concentration_effects`
+  still compared amounts with text. Four test expectations now read
+  merged bonuses (D9): False Life's `"2d4 + 14"`, Disciple of Life's Cure
+  Wounds' `"6d8 + 5"`, and Armor of Agathys's `"15"` (twice)
 - [ ] 5. Feature dice tracks
 - [ ] 6. Weapons and the die enums
-- [ ] 7. Guard test, skill and CLAUDE.md lines
+- [ ] 7. Skill and CLAUDE.md lines
 
 ## Risks
 
@@ -425,12 +444,18 @@ Done 2026-11-30. What it did:
 ## Open questions
 
 1. (Answered: D6.)
-2. **Merged bonuses on screen.** Is `"2d4 + 14"` instead of
-   `"2d4 + 4 + 10"` in the picker fine? Recommendation: yes. Step 1
-   merges; only the picker text depends on it.
+2. (Answered: D9.)
 3. **Steps 5 and 6.** They're for consistency rather than bug risk. Do
    them, or stop after step 4? Recommendation: do them; they're small once
    `Dice` exists, and they remove `WeaponDamageRolls`' string parsing.
+4. **`==` with text after the migration.** `dice == "2d6"` raising is a
+   migration guard: it caught a test comparison in step 4. It
+   isn't how Python's `==` behaves, though, and it makes `"2d6" in
+   (dice, ...)` and text lookups raise too (Risks). Once step 6 is done,
+   should `==` with text just be `False`, like any other type, in step 7?
+   `bool()` would keep raising, because `if upcast:` with `Dice.ZERO` is a
+   real trap. Recommendation: yes. The typed fields and pyright guard
+   against it from then on.
 
 ## Decisions
 
@@ -463,6 +488,16 @@ Done 2026-11-30. What it did:
   have raised for every dice reduction (Deflect Attacks). A `StrEnum`
   would too. Its `str()` is `"half"`, so logs, notes and `to_dict` read
   the same, and old logs' `"half"` reads back as it.
+- **D8 (2026-12-01, step 4 review): no dice guard test.** The draft's step
+  7 test (no `str` dice fields, no `split("d")`, no dice regex outside a
+  few modules) mostly duplicated `tests/test_text_readers.py`, which
+  already lists every regex in the app's code, and pyright, which reads
+  the typed fields. One more scanning test would be more machinery to
+  keep up for little gain.
+- **D9 (2026-12-01, step 4): merged bonuses are fine.** Open question 2.
+  A row upcast or given a modifier shows `"2d4 + 14"`, not
+  `"2d4 + 4 + 10"`. No picker snapshot changed, because the snapshots
+  show each row at its own level.
 
 ## Revisions
 
@@ -498,3 +533,10 @@ Done 2026-11-30. What it did:
   rows, because only modifiers feed them. Leaving them as text would have
   put a `str()` at every place they're made. Step 4 keeps the
   `roll_dice` removal and the tests that patch it.
+- 2026-12-01, step 4, reviewed for "simple before clever": the Damage box
+  stays text, read in `rolled_damage` (no parsed-damage type). The upcast
+  arithmetic is one method, `EffectOption.rolls_at`, instead of a helper
+  at each call site. Tests patch `Dice.roll`, not `random.randint`.
+  `_format_dice_notation` went to step 6 along with `DiceType`. Step 7 lost
+  its guard test (D8). Open question 4 asks whether `==` with text should
+  stop raising after the migration.

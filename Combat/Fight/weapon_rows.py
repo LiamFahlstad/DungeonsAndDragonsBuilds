@@ -17,6 +17,7 @@ mastery."""
 import re
 from dataclasses import replace
 
+from Core.Dice import Dice
 from Model.Content.CombatEffect import WeaponAttack
 from Model.Content.WeaponMasteryEffects import mastery_note
 
@@ -49,11 +50,9 @@ def weapon_rolls(
     die = weapon.get_damage_roll(sheet).value
     bonus = weapon.calculate_damage_bonus_int(sheet) + change
     if die == _FLAT_ONE:
-        dice = str(max(1 + bonus, 0))
-    elif bonus:
-        dice = f"{die} {'+' if bonus > 0 else '-'} {abs(bonus)}"
+        dice = Dice.flat(max(1 + bonus, 0))
     else:
-        dice = die
+        dice = Dice.parse(die) + bonus
     rolls = [DamageRoll(dice, weapon.damage_type.value)]
     notes = []
     for extra in weapon.extra_damage:
@@ -191,11 +190,11 @@ def _made_with(
     """`option` as a weapon attack with `bonus` and the weapon's `rolls`
     first, then the spell's own damage (a "0" before its cantrip dice left
     off), `notes` before its own."""
-    kept = [i for i, roll in enumerate(option.rolls) if roll.dice != "0"]
+    kept = [i for i, roll in enumerate(option.rolls) if not roll.dice.is_zero]
     extra = tuple(option.rolls[i] for i in kept)
-    upcast = ()
+    upcast: tuple[Dice | None, ...] = ()
     if option.upcast:
-        upcast = ("",) * len(rolls) + tuple(option.upcast[i] for i in kept)
+        upcast = (None,) * len(rolls) + tuple(option.upcast[i] for i in kept)
     shown = [c for c in condition_names(option.condition) if c != option.name]
     summary = ["attack" if bonus is None else f"{bonus:+d}"]
     summary += [damage_text(rolls + extra), *shown]

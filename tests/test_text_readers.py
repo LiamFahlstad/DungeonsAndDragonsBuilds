@@ -80,8 +80,6 @@ TEXT_READERS: dict[tuple[str, str], str] = {
     ("Combat/CombatUIQt/use_cast/form.py", "_WHOLE_NUMBER"): "input",
     ("Combat/CombatUIQt/use_cast/form.py", "DICELESS"): "input",
     ("Combat/Fight/saves.py", "_DICE"): "input",
-    # The dice of a roll, typed or an effect's ("2d6 + 3"), rolled
-    ("Combat/Fight/monster_actions.py", "DIE"): "input",
     # Dice text, made a Dice once where it enters: content as written, a
     # log, what the GM types (Notes/dice-object-plan.md).
     ("Core/Dice.py", "_TERM"): "input",
@@ -112,7 +110,6 @@ TEXT_READERS: dict[tuple[str, str], str] = {
     # 4.3: Combat/Fight/monster_effect_text.py wrote their effects).
     ("Combat/Fight/monster_actions.py", "DAMAGE"): "phase 5",
     ("Combat/Fight/monster_actions.py", "JOINED"): "phase 5",
-    ("Combat/Fight/monster_actions.py", "tidy_dice"): "phase 5",
     ("Combat/Fight/effect_options.py", "_UPGRADE_PARAGRAPH"): "phase 5",
     ("Combat/Fight/effect_options.py", "_SENTENCE_END"): "phase 5",
     ("Combat/Fight/effect_options.py", "_SAVE"): "phase 5",

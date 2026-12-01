@@ -24,7 +24,6 @@ Stormfist is a Stone Giant Goliath Monk."""
 
 import pytest
 
-import Combat.Fight.attacks as attacks
 from Builds.Characters.Y2024_Bard_Valor_Clover import (
     Y2024BardValorCloverCharacterBuilder as Clover,
 )
@@ -40,6 +39,7 @@ from Combat.Effects.triggers import ComingDamage, TriggerChoice, TriggerMode
 from Combat.Fight.effect_options import triggered_rows
 from Combat.Monsters.CR_2.monsters import Ogre
 from Core.Definitions import DamageType
+from Core.Dice import Dice
 from Model.Content.CombatEffect import CombatEffect, TurnEdge, TurnOf
 from Model.Content.CombatModifiers import Resistance
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
@@ -273,7 +273,7 @@ def test_with_the_setting_off_it_is_a_turn_column_button(fight):
 
 def test_stones_endurance_takes_its_roll_off_damage_with_no_attack(fight, monkeypatch):
     ui, _, krag, _, answers = fight
-    monkeypatch.setattr(attacks, "roll_dice", lambda dice, critical=False: 9)
+    monkeypatch.setattr(Dice, "roll", lambda self, *_, **__: 9)
     hp, used = krag["hp"], dict(krag.get("feature_uses_used") or {})
     _typed_damage(ui, krag, "13 psychic")
     assert len(answers.asked) == 1
@@ -284,7 +284,7 @@ def test_stones_endurance_takes_its_roll_off_damage_with_no_attack(fight, monkey
 
 def test_stones_endurance_can_take_it_all(fight, monkeypatch):
     ui, _, krag, _, _ = fight
-    monkeypatch.setattr(attacks, "roll_dice", lambda dice, critical=False: 18)
+    monkeypatch.setattr(Dice, "roll", lambda self, *_, **__: 18)
     hp = krag["hp"]
     _typed_damage(ui, krag, "13 psychic")
     assert krag["hp"] == hp

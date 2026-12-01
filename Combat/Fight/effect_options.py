@@ -26,7 +26,7 @@ from Combat.Arena.ranges import (
 from Combat.Definitions import ActionCost
 from Combat.Effects.triggers import TriggerRow
 from Core.Definitions import Condition
-from Core.Dice import step_at
+from Core.Dice import Dice, step_at
 from Model.Content.CombatAdjustments import EffectSource, adjusted
 from Model.Content.CombatArea import CombatArea
 from Model.Content.CombatEffect import (
@@ -51,7 +51,6 @@ from .row_notes import effect_notes
 from .monster_actions import (
     DAMAGE,
     DAMAGE_TYPE_NAMES,
-    DIE,
     JOINED,
     DamageRoll,
     MonsterAction,
@@ -60,7 +59,6 @@ from .monster_actions import (
     legendary_actions_left,
     monster_actions,
     parse_action,
-    tidy_dice,
 )
 from .saves import (
     ABILITIES,
@@ -80,7 +78,6 @@ from .saves import (
     damage_text,
     known_save_dc,
     known_spell_attack_bonus,
-    with_dice,
 )
 from .trigger_rows import free_castings_first, trigger_row_what
 from .weapon_rows import (
@@ -243,10 +240,10 @@ _IGNORES_COVER = re.compile(
 class HitPointGain:
     """Hit Points an effect gives each target: regained, or temporary."""
 
-    dice: str
+    dice: Dice
     temporary: bool = False
     add_modifier: bool = False
-    upcast: str = ""  # per slot level above the spell's: dice, or a number
+    upcast: Dice | None = None  # per slot level above the spell's
     # "You gain ...": they're the caster's.
     is_the_casters: bool = False
 
@@ -288,19 +285,18 @@ def _gain_note(gain: HitPointGain, level: int, modifier: int | None) -> str:
     amount = f"{dice} {what}"
     if gain.add_modifier and modifier is None:
         amount += " plus the spellcasting ability modifier"
-    more = f" ({gain.upcast} more per slot level above {level})" if gain.upcast else ""
+    more = ""
+    if gain.upcast is not None:
+        more = f" ({gain.upcast} more per slot level above {level})"
     verb = "gives" if gain.temporary else "heals"
     return f"It also {verb} {amount}{more}: apply that by hand."
 
 
 def _with_modifier(roll: DamageRoll, modifier: int) -> DamageRoll:
-    if roll.dice == "0":
+    if roll.dice.is_zero:
         # The modifier alone (Green-Flame Blade's fire before level 5).
-        return DamageRoll(str(max(modifier, 0)), roll.damage_type)
-    if not modifier:
-        return roll
-    sign = "+" if modifier > 0 else "-"
-    return DamageRoll(f"{roll.dice} {sign} {abs(modifier)}", roll.damage_type)
+        return replace(roll, dice=Dice.flat(max(modifier, 0)))
+    return replace(roll, dice=roll.dice + modifier)
 
 
 def _last_sentence(text: str) -> str:
@@ -376,7 +372,7 @@ def _joined_rolls(text: str) -> tuple[tuple[DamageRoll, ...], str, bool]:
             break  # "3d6 extra damage": which of its parts isn't said
         groups = ("dice", "bare", "flat", "equal_dice", "list_dice")
         dice = next(filter(None, map(match.group, groups)))
-        rolls.append(DamageRoll(tidy_dice(dice), None if chosen else damage_type))
+        rolls.append(DamageRoll(Dice.parse(dice), None if chosen else damage_type))
         adds_modifier = adds_modifier or bool(match["modifier"])
         position = match.end()
     return tuple(rolls), text[position:], adds_modifier
@@ -493,10 +489,10 @@ def _read_gain(body: str, upgrades: tuple[str, ...]) -> HitPointGain | None:
         more = next((m for m in map(upcast.search, upgrades) if m is not None), None)
         sentence = _SENTENCE_END.split(body[: match.start()])[-1]
         return HitPointGain(
-            match[1] or match[3] or match[4],
+            Dice.parse(match[1] or match[3] or match[4]),
             temporary=temporary,
             add_modifier=bool(match[2]),
-            upcast=next((g for g in more.groups() if g), "") if more else "",
+            upcast=Dice.parse(next(g for g in more.groups() if g)) if more else None,
             is_the_casters=bool(_JUST_YOU.fullmatch(sentence)),
         )
     return None
@@ -504,15 +500,16 @@ def _read_gain(body: str, upgrades: tuple[str, ...]) -> HitPointGain | None:
 
 def _upcast_dice(
     rolls: tuple[DamageRoll, ...], upgrades: Iterable[str]
-) -> tuple[str, ...]:
-    """What each of rolls gains per slot level above the spell's: () when the
-    text doesn't say clearly which of them grows, and by how much."""
+) -> tuple[Dice | None, ...]:
+    """What each of rolls gains per slot level above the spell's (None: it
+    doesn't): () when the text doesn't say clearly which of them grows, and
+    by how much."""
     for upgrade in upgrades:
         match = _UPCAST.search(_UPGRADE_PARAGRAPH.sub("", upgrade))
         if match is None:
             continue
         subject = match["subject"].split(",")[-1].strip()
-        dice = match["dice"]
+        dice = Dice.parse(match["dice"])
         named = [
             type_name
             for type_name in DAMAGE_TYPE_NAMES.values()
@@ -521,7 +518,7 @@ def _upcast_dice(
         if named:
             if set(named) - {roll.damage_type for roll in rolls}:
                 return ()  # it's for damage that wasn't filled in
-            return tuple(dice if roll.damage_type in named else "" for roll in rolls)
+            return tuple(dice if roll.damage_type in named else None for roll in rolls)
         if re.match(r"(?:all|both)\b", subject, re.IGNORECASE):
             return tuple(dice for _ in rolls)
         if len(rolls) == 1 and _ONE_DAMAGE.fullmatch(subject):
@@ -535,19 +532,17 @@ def _with_cantrip_level(
     """A cantrip's damage at a character's level: "increases by 1d10 when you
     reach levels 5 (2d10), 11 (3d10), and 17 (4d10)". Only for one part of
     damage rolling the same die, as the others don't say which it means."""
-    if len(rolls) != 1:
+    if len(rolls) != 1 or rolls[0].dice.is_flat:
         return rolls
-    first = DIE.search(rolls[0].dice)
+    dice = rolls[0].dice
     for upgrade in upgrades:
         steps = [
-            dice
-            for reached, dice in _CANTRIP_STEP.findall(upgrade)
+            Dice.parse(step)
+            for reached, step in _CANTRIP_STEP.findall(upgrade)
             if int(reached) <= level
         ]
-        if steps and first is not None and steps[-1].endswith(f"d{first[2]}"):
-            dice = rolls[0].dice[: first.start()] + steps[-1]
-            dice += rolls[0].dice[first.end() :]
-            return (DamageRoll(dice, rolls[0].damage_type),)
+        if steps and steps[-1].terms[0][1] == dice.terms[0][1]:
+            return (replace(rolls[0], dice=dice.with_first_die(steps[-1])),)
     return rolls
 
 
@@ -773,7 +768,7 @@ def _text_spell_option(spell, who: dict) -> EffectOption:
     modifier = (
         _spell_modifier(spell, who) if text.adds_modifier or gains_modifier else 0
     )
-    upcast: tuple[str, ...] = ()
+    upcast: tuple[Dice | None, ...] = ()
     rolls = text.damage
     if spell.level == 0:
         rolls = _with_cantrip_level(rolls, text.upgrades, _character_level(who))
@@ -792,7 +787,7 @@ def _text_spell_option(spell, who: dict) -> EffectOption:
         amount_kind = TEMP_HP if gain.temporary else HEALING
         roll = DamageRoll(gain.dice, None)
         rolls = (_with_modifier(roll, modifier or 0) if gain.add_modifier else roll,)
-        upcast = (gain.upcast,) if spell.level > 0 and gain.upcast else ()
+        upcast = (gain.upcast,) if spell.level > 0 and gain.upcast is not None else ()
         if gain.add_modifier and modifier is None:
             notes.append(
                 f"Add the spellcasting ability modifier to the {amount_kind.lower()}."
@@ -972,12 +967,7 @@ def _monster_spell_option(
     several: bool,
 ) -> EffectOption:
     """One row of _monster_spell_options."""
-    rolls, upcast = option.rolls, option.upcast
-    if level is not None and level > spell.level and upcast:
-        rolls = tuple(
-            with_dice(roll, dice, level - spell.level) if dice else roll
-            for roll, dice in zip(rolls, upcast)
-        )
+    rolls = option.rolls_at(level)
     name = f"{action.name}: {option.name}" if several else action.name
     row_name, unavailable = _availability(char, action, name)
     at_level = f" at level {level}" if level and level > spell.level else ""
@@ -1509,7 +1499,7 @@ def _condition_notes(conditions: tuple[CombatCondition, ...]) -> list[str]:
 
 def _effect_amounts(
     effect: CombatEffect, level: int, char_level: int, modifier: int | None
-) -> tuple[tuple[DamageRoll, ...], tuple[str, ...], str, list[str]]:
+) -> tuple[tuple[DamageRoll, ...], tuple[Dice | None, ...], str, list[str]]:
     """What goes in the form's amount box for a described effect: its damage,
     or else its healing or Temporary Hit Points (an amount of "" is the
     user's to type, as Lay on Hands' pool), at the user's character level
@@ -1528,20 +1518,18 @@ def _effect_amounts(
             rolls.append(_damage_roll(damage, char_level, modifier))
         if any(damage.add_modifier for damage in always) and modifier is None:
             notes.append("Add the spellcasting ability modifier to the damage.")
-        # Rows still carry text, "" for none (dice plan step 4).
-        upcast = tuple("" if d.upcast is None else str(d.upcast) for d in always)
+        upcast = tuple(d.upcast for d in always)
+        grows = any(more is not None for more in upcast)
         return (
             tuple(rolls),
-            upcast if level > 0 and any(upcast) else (),
+            upcast if level > 0 and grows else (),
             DAMAGE_AMOUNT,
             notes,
         )
     for points, kind in ((effect.healing, HEALING), (effect.temp_hp, TEMP_HP)):
         if points is None:
             continue
-        upcast = (
-            (str(points.upcast),) if level > 0 and points.upcast is not None else ()
-        )
+        upcast = (points.upcast,) if level > 0 and points.upcast is not None else ()
         if points.dice is None and not (points.add_modifier and modifier is not None):
             if points.add_modifier:
                 notes.append(
@@ -1551,8 +1539,9 @@ def _effect_amounts(
             return (), (), kind, notes
         if points.dice is None:
             # The modifier alone (Heroism).
-            return (DamageRoll(str(max(modifier or 0, 0)), None),), upcast, kind, notes
-        roll = DamageRoll(str(points.dice), None)
+            alone = Dice.flat(max(modifier or 0, 0))
+            return (DamageRoll(alone, None),), upcast, kind, notes
+        roll = DamageRoll(points.dice, None)
         if points.add_modifier:
             roll = _with_modifier(roll, modifier or 0)
             if modifier is None:
@@ -1572,7 +1561,7 @@ def _damage_roll(
     step = step_at(damage.cantrip, char_level)
     dice = damage.dice if step is None else damage.dice.with_first_die(step)
     damage_type = damage.damage_type.value if damage.damage_type else None
-    roll = DamageRoll(str(dice), damage_type)
+    roll = DamageRoll(dice, damage_type)
     return _with_modifier(roll, modifier or 0) if damage.add_modifier else roll
 
 
@@ -1583,7 +1572,7 @@ def _conditional_damage_note(
     target is a Fiend or an Undead: 1d8 Radiant more (1d8 more per slot
     level above 1)." """
     roll = _damage_roll(damage, char_level, modifier)
-    what = damage_text([roll]) or roll.dice
+    what = damage_text([roll])
     if roll.damage_type is None:
         what += f" ({', '.join(choice.value for choice in damage.choices)})"
     more = ""

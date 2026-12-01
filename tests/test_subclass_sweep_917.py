@@ -141,7 +141,7 @@ def _barbarian(make_sources, level: int) -> tuple[Character, Rage]:
 def test_frenzy_deals_rage_damage_d6s_of_the_weapons_type_on_a_hit():
     row = _rows(Rurik)["Frenzy"]
     # Barbarian level 3: Rage Damage +2, so 2d6.
-    assert [r.dice for r in row.rolls] == ["2d6"]
+    assert [str(r.dice) for r in row.rolls] == ["2d6"]
     assert row.type_choices == ("Bludgeoning", "Piercing", "Slashing")
     trigger = row.trigger
     assert trigger.event is TriggerEvent.HIT
@@ -156,7 +156,7 @@ def test_frenzy_deals_rage_damage_d6s_of_the_weapons_type_on_a_hit():
 def test_frenzy_grows_with_the_rage_damage_bonus(make_sources, level):
     sheet, rage = _barbarian(make_sources, level)
     row = _bare_rows(sheet, rage)["Frenzy"]
-    assert [r.dice for r in row.rolls] == [f"{_rage_damage(level)}d6"]
+    assert [str(r.dice) for r in row.rolls] == [f"{_rage_damage(level)}d6"]
 
 
 # Zealot ---------------------------------------------------------------------
@@ -168,7 +168,7 @@ def test_divine_fury_is_1d6_plus_half_the_level_necrotic_or_radiant(
 ):
     sheet, rage = _barbarian(make_sources, level)
     row = _bare_rows(sheet, rage)["Divine Fury"]
-    assert [r.dice for r in row.rolls] == [f"1d6 + {level // 2}"]
+    assert [str(r.dice) for r in row.rolls] == [f"1d6 + {level // 2}"]
     # The type is chosen each time: never the hit weapon's.
     assert [r.damage_type for r in row.rolls] == [None]
     assert row.type_choices == ("Necrotic", "Radiant")
@@ -277,7 +277,7 @@ def test_ending_the_vibrations_then_a_constitution_save_for_10d12_force(end, act
     ]
     assert burst.trigger.event is TriggerEvent.USES and not burst.trigger.optional
     assert burst.ability == "CON" and burst.half_on_save
-    assert [(r.dice, r.damage_type) for r in burst.rolls] == [("10d12", "Force")]
+    assert [(str(r.dice), r.damage_type) for r in burst.rolls] == [("10d12", "Force")]
     # The Focus save DC: 8 + Wisdom modifier + Proficiency Bonus.
     focus_dc = 8 + sheet.get_wisdom_modifier() + sheet.get_proficiency_bonus()
     assert burst.dc == focus_dc
@@ -296,7 +296,7 @@ def _mercy_amount() -> str:
 
 def test_hand_of_harm_spends_a_focus_point_on_an_unarmed_strike_that_deals_damage():
     row = _rows(Amrita)["Hand of Harm"]
-    assert [(r.dice, r.damage_type) for r in row.rolls] == [
+    assert [(str(r.dice), r.damage_type) for r in row.rolls] == [
         (_mercy_amount(), "Necrotic")
     ]
     trigger = row.trigger
@@ -312,12 +312,12 @@ def test_hand_of_healing_a_magic_action_or_free_in_a_flurry_of_blows():
     rows = _rows(Amrita)
     heal = rows["Hand of Healing"]
     assert heal.amount_kind == HEALING
-    assert [r.dice for r in heal.rolls] == [_mercy_amount()]
+    assert [str(r.dice) for r in heal.rolls] == [_mercy_amount()]
     assert heal.action_cost == "Action"
     assert heal.counts_uses and heal.feature_name == "Monk's Focus"
     assert heal.target_count == 1
     flurry = rows["Hand of Healing (Flurry of Blows)"]
-    assert [r.dice for r in flurry.rolls] == [_mercy_amount()]
+    assert [str(r.dice) for r in flurry.rolls] == [_mercy_amount()]
     assert flurry.action_cost is None and not flurry.counts_uses
 
 
@@ -328,8 +328,8 @@ def test_flurry_of_healing_and_harm_spends_its_own_uses():
     for row in (heal, harm):
         assert row.counts_uses and row.feature_name == "Flurry of Healing and Harm"
         assert row.action_cost is None
-    assert [r.dice for r in heal.rolls] == [_mercy_amount()]
-    assert [(r.dice, r.damage_type) for r in harm.rolls] == [
+    assert [str(r.dice) for r in heal.rolls] == [_mercy_amount()]
+    assert [(str(r.dice), r.damage_type) for r in harm.rolls] == [
         (_mercy_amount(), "Necrotic")
     ]
     assert harm.trigger.event is TriggerEvent.HIT
@@ -354,14 +354,14 @@ def test_lands_aid_thorns_then_flowers():
     rows = _rows(Rowan)
     thorns = rows["Land's Aid: thorns"]
     # Druid level 20: 4d6 (2d6, 3d6 at level 10, 4d6 at 14).
-    assert [(r.dice, r.damage_type) for r in thorns.rolls] == [("4d6", "Necrotic")]
+    assert [(str(r.dice), r.damage_type) for r in thorns.rolls] == [("4d6", "Necrotic")]
     assert thorns.ability == "CON" and thorns.half_on_save
     assert thorns.dc == sheet.calculate_difficulty_class_for_ability(Ability.WISDOM)
     assert thorns.action_cost == "Action"
     assert thorns.counts_uses and thorns.feature_name == "Wild Shape"
     flowers = rows["Land's Aid: flowers"]
     assert flowers.amount_kind == HEALING
-    assert [r.dice for r in flowers.rolls] == ["4d6"]
+    assert [str(r.dice) for r in flowers.rolls] == ["4d6"]
     assert flowers.target_count == 1
     assert flowers.action_cost is None and not flowers.counts_uses
 
@@ -372,11 +372,11 @@ def test_lands_aid_thorns_then_flowers():
 def test_lands_aid_dice_grow_at_druid_levels_10_and_14(make_sources, level, dice):
     sheet = _bare(make_sources, CharacterClass.DRUID, level, [])
     thorns, flowers = LandsAid().combat_effects(sheet)
-    assert thorns.damage[0].dice == dice
+    assert str(thorns.damage[0].dice) == dice
     assert thorns.area is not None and flowers.healing is not None
     assert thorns.area.shape is CombatAreaShape.SPHERE
     assert (thorns.area.size_ft, thorns.area.point_within_ft) == (10, 60)
-    assert flowers.healing.dice == dice
+    assert str(flowers.healing.dice) == dice
 
 
 # Sea ------------------------------------------------------------------------
@@ -398,7 +398,7 @@ def test_wrath_of_the_sea_spends_wild_shape_and_sprays_as_it_is_manifested():
     for spray in (first, later):
         assert spray.ability == "CON"
         assert spray.dc == sheet.calculate_difficulty_class_for_ability(Ability.WISDOM)
-        assert [(r.dice, r.damage_type) for r in spray.rolls] == [(dice, "Cold")]
+        assert [(str(r.dice), r.damage_type) for r in spray.rolls] == [(dice, "Cold")]
         assert (spray.push.feet, spray.push.up_to, spray.push.largest) == (
             15,
             True,
@@ -428,7 +428,7 @@ def _sea(make_sources, level: int, wisdom: int = 10) -> tuple[Character, WildSha
 def test_the_spray_rolls_at_least_one_die(make_sources):
     sheet, wild_shape = _sea(make_sources, 3, wisdom=8)
     spray = _bare_rows(sheet, wild_shape)["Wrath of the Sea: spray"]
-    assert [r.dice for r in spray.rolls] == ["1d6"]
+    assert [str(r.dice) for r in spray.rolls] == ["1d6"]
 
 
 @pytest.mark.parametrize("level, feet", [(3, 5), (5, 5), (6, 10), (14, 10)])

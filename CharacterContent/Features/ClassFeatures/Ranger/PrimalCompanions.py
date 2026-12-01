@@ -1,7 +1,8 @@
 from enum import Enum
 from typing import Optional
 
-from Core.Definitions import Condition, CreatureSize
+from Core.Definitions import Condition, CreatureSize, Die
+from Core.Dice import Dice, d
 from Model.Content.CombatEffect import (
     CombatCondition,
     CombatDamage,
@@ -10,7 +11,7 @@ from Model.Content.CombatEffect import (
 )
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
 from Model.Creatures.Combatants import Alignment, ExtendedCombatantData, MonsterType
-from Model.Creatures.MonsterAbilities import MonsterAbility, dice_plus
+from Model.Creatures.MonsterAbilities import MonsterAbility
 from Core.Definitions import Ability, CharacterClass, DamageType
 from Presentation.CreatureStatBlocks import format_creature_stat_block
 from Model.View import CharacterView
@@ -44,7 +45,7 @@ ALLOWED_STRIKE_DAMAGE_TYPES: dict[CompanionType, tuple[DamageType, ...]] = {
 
 
 def _strike_action(
-    damage_die: str,
+    damage_die: Dice,
     flat_bonus: int,
     spell_attack_modifier: int,
     damage_type: DamageType,
@@ -59,7 +60,7 @@ def _strike_action(
         roll=EffectRoll.ATTACK,
         attack_bonus=spell_attack_modifier,
         reach_ft=5,
-        damage=(CombatDamage(dice_plus(damage_die, flat_bonus), damage_type),),
+        damage=(CombatDamage(damage_die + flat_bonus, damage_type),),
         conditions=conditions,
         notes=notes,
     )
@@ -118,7 +119,7 @@ class BeastOfTheLand(ExtendedCombatantData):
             traits=[_PRIMAL_BOND_TRAIT],
             actions=[
                 _strike_action(
-                    "1d8",
+                    d(1, Die.D8),
                     2 + wisdom_modifier,
                     spell_attack_modifier,
                     damage_type,
@@ -210,7 +211,7 @@ class BeastOfTheSea(ExtendedCombatantData):
             ],
             actions=[
                 _strike_action(
-                    "1d6",
+                    d(1, Die.D6),
                     2 + wisdom_modifier,
                     spell_attack_modifier,
                     damage_type,
@@ -281,7 +282,7 @@ class BeastOfTheSky(ExtendedCombatantData):
             ],
             actions=[
                 _strike_action(
-                    "1d4",
+                    d(1, Die.D4),
                     3 + wisdom_modifier,
                     spell_attack_modifier,
                     DamageType.SLASHING,

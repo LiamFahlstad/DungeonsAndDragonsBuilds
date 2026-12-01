@@ -169,7 +169,9 @@ def test_a_written_effect_sets_the_turn_buttons_numbers():
     for form in (ability, json.loads(json.dumps(ability, cls=LogJSONEncoder))):
         action = parse_action(form)
         assert (action.save_ability, action.save_dc) == ("Wisdom", 15)
-        assert [(d.dice, d.damage_type) for d in action.damage] == [("2d8", "Psychic")]
+        assert [(str(d.dice), d.damage_type) for d in action.damage] == [
+            ("2d8", "Psychic")
+        ]
         assert action.recharge_on == 5
 
 

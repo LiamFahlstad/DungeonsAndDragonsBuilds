@@ -207,17 +207,6 @@ class MeleeAttack(MonsterAbility):
         )
 
 
-def dice_plus(dice: str, bonus: int) -> str:
-    """ "1d8" with a bonus, as CombatDamage writes dice: "1d8 + 3", "1d8 - 1",
-    or "1d8" for none; for a summon's damage that adds its owner's
-    modifier."""
-    if bonus > 0:
-        return f"{dice} + {bonus}"
-    if bonus < 0:
-        return f"{dice} - {-bonus}"
-    return dice
-
-
 def _format_dice_notation(
     dice_count: int, dice_type: DiceType, damage_bonus: int
 ) -> tuple[str, int]:

@@ -140,7 +140,7 @@ def test_a_melee_hit_is_answered_by_itself_a_ranged_one_not_at_all():
 def test_the_damage_counts_the_slot_it_was_cast_with():
     warlock = {"name": "Warlock", "conditions": []}
     row = badge_trigger_row(warlock, "Armor of Agathys", WhenHit(COLD, levels_up=2))
-    assert row is not None and row.what == "5 + 10 Cold"
+    assert row is not None and row.what == "15 Cold"  # 5, and 5 more per level up
 
 
 def test_fire_shield_asks_whether_the_attacker_is_within_5_feet():

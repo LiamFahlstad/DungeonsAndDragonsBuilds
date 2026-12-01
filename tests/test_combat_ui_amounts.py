@@ -22,7 +22,6 @@ from Combat.Fight.monster_actions import (
     first_number,
     monster_actions,
     parse_action,
-    roll_dice,
     start_of_turn_traits,
 )
 from Combat.EncounterLogs import _plain
@@ -372,20 +371,6 @@ def test_start_of_turn_traits():
         ),
         ("Aura", "At the start of the wight's turn, shadows gather."),
     ]
-
-
-@pytest.mark.parametrize(
-    "dice, low, high",
-    [("4", 4, 4), ("1d4", 1, 4), ("2d6 + 3", 5, 15), ("1d4 - 1", 0, 3), ("3d4", 3, 12)],
-)
-def test_roll_dice_stays_in_range(dice, low, high):
-    rolls = [roll_dice(dice) for _ in range(200)]
-    assert low <= min(rolls) and max(rolls) <= high
-
-
-def test_a_critical_rolls_the_dice_twice_over_but_not_the_bonus():
-    rolls = [roll_dice("1d4 + 3", critical=True) for _ in range(300)]
-    assert min(rolls) == 5 and max(rolls) == 11
 
 
 def test_first_number():

@@ -17,7 +17,6 @@ FOLDERS = ("Combat/CombatUIQt", "Combat/Effects", "Combat/Fight")
 # The functions that roll dice, or roll them for their caller.
 ROLLERS = {
     "randint",
-    "roll_dice",
     "rolled_damage",
     "roll_bonuses",
     "_roll_d20",
@@ -36,7 +35,6 @@ ROLLERS = {
 # helper's entry says so; its callers carry the way to the table.
 ROLL_SITES: dict[tuple[str, str, str], str] = {
     # The helpers
-    ("monster_actions.py", "roll_dice", "randint"): "helper",
     ("saves.py", "_roll_d20", "randint"): "helper",
     ("modifiers.py", "rolled_modifiers", "roll"): "helper",
     ("saves.py", "roll_bonuses", "roll"): "helper",
@@ -48,7 +46,7 @@ ROLL_SITES: dict[tuple[str, str, str], str] = {
     ("saves.py", "roll_planned_attack", "_roll_d20"): "helper",
     ("saves.py", "roll_planned_attack", "roll_bonuses"): "helper",
     ("saves.py", "roll_extra_damage", "roll"): "helper: plan.at_table",
-    ("saves.py", "rolled_damage", "roll_dice"): "helper",
+    ("saves.py", "rolled_damage", "roll"): "helper",
     ("saves.py", "read_damage", "rolled_damage"): "the Damage field: a total",
     ("saves.py", "read_hit_points", "rolled_damage"): "the Damage field: a total",
     ("turn_panel_mixin.py", "_recharge_roll", "randint"): "helper",
@@ -76,7 +74,7 @@ ROLL_SITES: dict[tuple[str, str, str], str] = {
     ("turn_panel_mixin.py", "_start_monster_turn", "_recharge_roll"): (
         "monsters_roll_turn_dice off: a reminder, and ↺"
     ),
-    ("turn_panel_mixin.py", "_give_trigger_hit_points", "roll_dice"): (
+    ("turn_panel_mixin.py", "_give_trigger_hit_points", "roll"): (
         "dice from a player's badge, or with monsters_roll_turn_dice off: a"
         " turn-column button opening the dialog (8.6)"
     ),
@@ -90,13 +88,13 @@ ROLL_SITES: dict[tuple[str, str, str], str] = {
     ("turn_panel_mixin.py", "_roll_action", "roll_bonuses"): (
         "the Attack roll field, typed instead of pressing the button"
     ),
-    ("turn_panel_mixin.py", "_roll_action", "roll_dice"): (
+    ("turn_panel_mixin.py", "_roll_action", "roll"): (
         "the Damage field it fills, changed before Enter"
     ),
     ("turn_panel_mixin.py", "_roll_action", "roll_extra_damage"): (
         "the Damage field it fills, changed before Enter"
     ),
-    ("attacks.py", "answered_reduction", "roll_dice"): (
+    ("attacks.py", "answered_reduction", "roll"): (
         "the trigger pop-up's box (triggerRolled, 8.2)"
     ),
     ("conditions_mixin.py", "_reroll_failed_save", "roll_effect_save"): (

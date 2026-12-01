@@ -55,14 +55,12 @@ from Combat.Fight.attack_rolls import armor_bonus, stored_armor
 from Combat.Fight.attacks import settle_answered_hit
 from .log_feed import LogFeed
 from Combat.Fight.monster_actions import (
-    DIE,
     LEGENDARY_ACTIONS_PER_ROUND,
     MonsterAction,
     is_spent,
     legendary_actions_left,
     legendary_resistances_left,
     monster_actions,
-    roll_dice,
     start_of_turn_traits,
 )
 from .player_server import PLAYER_PORT
@@ -481,7 +479,7 @@ class TurnPanelMixin(CombatWindowState):
                 rider=self._button_hit_rider(char, action),
             )
         rolled = " + ".join(
-            f"{roll_dice(roll.dice, critical)} {roll.damage_type or _CHOOSE_A_TYPE}"
+            f"{roll.dice.roll(critical=critical)} {roll.damage_type or _CHOOSE_A_TYPE}"
             for roll in action.damage
         )
         if action.to_hit is not None:
@@ -675,13 +673,13 @@ class TurnPanelMixin(CombatWindowState):
             or not option.rolls
         ):
             return False
-        dice = option.damage_at(None)
+        rolls = option.rolls_at(None)
         at_the_table = caster is None or caster.get("_is_player")
-        if DIE.search(dice) and (
+        if not all(roll.dice.is_flat for roll in rolls) and (
             at_the_table or not self.settings.monsters_roll_turn_dice
         ):
             return False
-        amount = roll_dice(dice)
+        amount = sum(roll.dice.roll() for roll in rolls)
         target = firing.target
         if option.amount_kind == TEMP_HP:
             if amount > 0:

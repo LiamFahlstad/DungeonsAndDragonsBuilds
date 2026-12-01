@@ -22,7 +22,8 @@ from Combat.Fight.monster_effect_text import (
     reads_effects,
 )
 from Combat.Tools.monster_enum_format import format_ability_list
-from Core.Definitions import Ability, Condition, CreatureSize, DamageType
+from Core.Definitions import Ability, Condition, CreatureSize, DamageType, Die
+from Core.Dice import d
 from Model.Content.CombatArea import CombatArea, CombatAreaShape
 from Model.Content.CombatEffect import (
     CombatCondition,
@@ -35,7 +36,7 @@ from Model.Content.CombatEffect import (
 )
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
 from Model.Creatures.Combatants import ExtendedCombatantData
-from Model.Creatures.MonsterAbilities import MonsterAbility, MonsterCast, dice_plus
+from Model.Creatures.MonsterAbilities import MonsterAbility, MonsterCast
 from Model.Content.Summons import SummonContext
 from tests._snapshot_helpers import build
 
@@ -349,12 +350,6 @@ def test_the_generator_writes_the_effects():
     assert written.count("combat_effects=") == 1
 
 
-def test_dice_plus():
-    assert dice_plus("1d8", 3) == "1d8 + 3"
-    assert dice_plus("1d8", -1) == "1d8 - 1"
-    assert dice_plus("1d8", 0) == "1d8"
-
-
 def _stat_blocks():
     for info in pkgutil.walk_packages(Combat.Monsters.__path__, "Combat.Monsters."):
         if info.ispkg:
@@ -430,4 +425,4 @@ def test_a_summons_effects_follow_its_owner():
     rend = parse_action((defender.actions or [])[0])
     modifier = sheet.get_intelligence_modifier()
     assert rend.to_hit == sheet.calculate_attack_bonus_for_ability(Ability.INTELLIGENCE)
-    assert rend.damage[0].dice == dice_plus("1d8", 2 + modifier)
+    assert rend.damage[0].dice == d(1, Die.D8) + 2 + modifier

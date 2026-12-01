@@ -7,11 +7,11 @@ generate_monsters.py writes the effects from it
 (Combat/Fight/monster_effect_text.py, Notes/explicit-attributes-plan.md
 Phase 4.3), and an older log's are read as it loads (upgrade_ability_keys)."""
 
-import random
 import re
 from dataclasses import dataclass, field
 
 from Core.Definitions import DamageType
+from Core.Dice import Converted, Dice, converting_dataclass
 from Model.Content.CombatEffect import CombatEffect, EffectRoll, attack_kind_of
 from Model.Content.CombatModifiers import AttackKind
 from Model.Creatures.MonsterAbilities import (
@@ -41,13 +41,12 @@ DAMAGE = re.compile(
     r"\s+(?:(?P<type>[A-Za-z]+)(?P<or>\s+or\s+[A-Za-z]+)?\s+)?damage"
 )
 JOINED = re.compile(r",?\s*(?:plus|and)\s+")
-# One kind of die in a roll: "2d6" is (2, 6).
-DIE = re.compile(r"(\d+)d(\d+)")
 
 
-@dataclass(frozen=True)
+@converting_dataclass(frozen=True)
 class DamageRoll:
-    dice: str  # "2d6 + 3", or "4" for a flat amount
+    # 2d6 + 3, or 4 for a flat amount; text ("2d6 + 3") is read as it's built.
+    dice: Converted[Dice | str, Dice] = Converted(Dice.coerce)
     damage_type: str | None  # None when the monster chooses it as it attacks
 
 
@@ -187,7 +186,7 @@ def parse_action(ability, legendary: bool = False) -> MonsterAction:
         save_dc=save.dc if save is not None else None,
         half_on_save=save.half_on_success if save is not None else False,
         damage=tuple(
-            DamageRoll(str(d.dice), d.damage_type.value if d.damage_type else None)
+            DamageRoll(d.dice, d.damage_type.value if d.damage_type else None)
             for d in (first.damage if first is not None else ())
         ),
         notes=first.notes if first is not None else (),
@@ -205,11 +204,6 @@ def parse_action(ability, legendary: bool = False) -> MonsterAction:
         uses_ability=ability_field(ability, "uses_ability"),
         moves_first=ability_field(ability, "moves_first"),
     )
-
-
-def tidy_dice(dice: str) -> str:
-    dice = re.sub(f"[{_MINUS_SIGNS}]", "-", dice)
-    return re.sub(r"\s*([+-])\s*", r" \1 ", dice.strip())
 
 
 def monster_actions(char: dict) -> list[tuple[str, list[MonsterAction]]]:
@@ -314,20 +308,6 @@ def _upgrade_reach_and_range(ability: dict, read) -> None:
         if stated is None:
             stated = dict(zip(keys, read(ability.get("description", ""))))
         effect.update({k: v for k, v in stated.items() if v is not None})
-
-
-def roll_dice(dice: str, critical: bool = False) -> int:
-    """Roll "2d6 + 3" or a flat "4"; a critical hit rolls the dice twice over."""
-    total = 0
-    position = 0
-    for match in DIE.finditer(dice):
-        count, sides = int(match.group(1)), int(match.group(2))
-        total += sum(
-            random.randint(1, sides) for _ in range(count * (2 if critical else 1))
-        )
-        position = match.end()
-    rest = dice[position:].replace(" ", "")
-    return total + int(rest) if rest else total
 
 
 def first_number(value) -> int | None:

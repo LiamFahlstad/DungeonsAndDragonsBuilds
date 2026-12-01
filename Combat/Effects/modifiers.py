@@ -1036,8 +1036,7 @@ def rolled_modifiers(
         if not isinstance(modifier, HitPointMaximum) or modifier.rolled:
             kept.append(modifier)
             continue
-        # An upcast goes the way the amount does: HitPointMaximum keeps an
-        # amount all up or all down.
+        # An upcast goes the way the amount does (all up or all down).
         upcast = modifier.upcast
         if upcast is not None and modifier.amount.maximum < 0:
             upcast = -upcast
