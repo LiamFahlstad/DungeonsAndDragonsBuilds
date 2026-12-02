@@ -1238,8 +1238,8 @@ class DialogsMixin(CombatWindowState):
 
     def _show_rules(self):
         """Browse the rules glossary, grouped by category and searchable by name/text."""
-        if not hasattr(self, "_rules_cache"):
-            self._rules_cache: list[Rule] = load_rules()
+        if self._rules_cache is None:
+            self._rules_cache = load_rules()
         rules = self._rules_cache
 
         dlg = QDialog(self._window)
@@ -1338,8 +1338,8 @@ class DialogsMixin(CombatWindowState):
 
     def _visibility_rule(self, visibility_name: str) -> Rule | None:
         rule_name = self._VISIBILITY_RULE_NAMES.get(visibility_name, visibility_name)
-        if not hasattr(self, "_rules_cache"):
-            self._rules_cache: list[Rule] = load_rules()
+        if self._rules_cache is None:
+            self._rules_cache = load_rules()
         return next((r for r in self._rules_cache if r.name == rule_name), None)
 
     def _show_visibility_info(self, visibility_name: str):

@@ -69,8 +69,7 @@ def aura_modifiers(
             continue
         sheet = owner.get("_stat_block")
         for feature in features_of(owner):
-            hook = getattr(feature, "aura", None)
-            aura = hook(sheet) if hook is not None else None
+            aura = feature.aura(sheet)
             if aura is None or (owner is char and not aura.owner_too):
                 continue
             feet = 0 if owner is char else distance(owner, char)

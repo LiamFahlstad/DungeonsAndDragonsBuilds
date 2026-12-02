@@ -47,6 +47,7 @@ from Model.Content.UnarmedStrikeEffects import (
     UNARMED_STRIKE_RULES,
     unarmed_strike_effects,
 )
+from Model.Content.Weapon import AbstractWeapon
 from Model.Content.WeaponMasteryEffects import MASTERY_RULES, mastery_effects
 
 from .row_notes import effect_notes
@@ -1069,7 +1070,7 @@ def _monster_action_option(char: dict, action: MonsterAction) -> EffectOption:
     )
 
 
-def _weapon_options(char: dict, weapon, sheet) -> list[EffectOption]:
+def _weapon_options(char: dict, weapon: AbstractWeapon, sheet) -> list[EffectOption]:
     """A weapon's row, then its mastery's when char has that mastery, or an
     Unarmed Strike's Grapple and Shove rows."""
     return [
@@ -1079,13 +1080,13 @@ def _weapon_options(char: dict, weapon, sheet) -> list[EffectOption]:
     ]
 
 
-def _shove_options(char: dict, weapon, sheet) -> list[EffectOption]:
+def _shove_options(char: dict, weapon: AbstractWeapon, sheet) -> list[EffectOption]:
     """An Unarmed Strike's Grapple and Shove, a row for each choice
     (Model/Content/UnarmedStrikeEffects.py): "Unarmed Strike: Shove (push)"
     moves its target 5 feet on the battle map (arena step 21), and the
     Grapple's target names its grappler (step 22). Each is one of the
     Attack action's attacks, costing the Action as the weapon's row does."""
-    if sheet is None or not getattr(weapon, "is_unarmed_strike", False):
+    if sheet is None or not weapon.is_unarmed_strike:
         return []
     acted = char.get("action_uses", {}).get(ActionCost.ACTION, 0) > 0
     return [
@@ -1101,13 +1102,14 @@ def _shove_options(char: dict, weapon, sheet) -> list[EffectOption]:
     ]
 
 
-def _mastery_options(char: dict, weapon, sheet) -> list[EffectOption]:
+def _mastery_options(char: dict, weapon: AbstractWeapon, sheet) -> list[EffectOption]:
     """The row of the weapon's mastery property, if char has its mastery
     (Model/Content/WeaponMasteryEffects.py): "Longsword: Sap", which the
     simulator applies or asks about as the weapon hits or misses (6.9). It
     spends nothing: the attack did. Its summary says when, as a monster's
     rider's does ("on a hit, deals damage")."""
-    if sheet is None or not has_mastery(char, weapon):
+    mastery = weapon.mastery
+    if sheet is None or mastery is None or not has_mastery(char, weapon):
         return []
     options = []
     for effect in mastery_effects(weapon, sheet):
@@ -1116,7 +1118,7 @@ def _mastery_options(char: dict, weapon, sheet) -> list[EffectOption]:
             effect,
             name=weapon.name,
             kind=WEAPON,
-            tooltip=MASTERY_RULES[weapon.mastery],
+            tooltip=MASTERY_RULES[mastery],
             weapon_attack=effect.roll == "attack" or None,
         )
         trigger = effect.trigger

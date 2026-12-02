@@ -38,9 +38,8 @@ def creature_type_of(char: dict) -> CreatureType | None:
     Humanoid, a stat block's; None when it isn't one type (a summon's "your
     choice") or isn't known."""
     for feature in features_of(char):
-        stated = getattr(feature, "creature_type", None)
-        if stated:
-            return CreatureType(stated)
+        if feature.creature_type is not None:
+            return feature.creature_type
     if char.get("_is_player"):
         return CreatureType.HUMANOID
     stated = char.get("monster_type")

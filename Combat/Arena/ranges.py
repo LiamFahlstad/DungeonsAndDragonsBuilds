@@ -38,6 +38,7 @@ from Combat.Effects.triggers import on_party_side
 from Core.Definitions import Condition
 from Core.Weapons import WEAPON_RANGES_FT, WeaponProperty
 from Model.Content.CombatModifiers import D20Mode, D20Test, Modifier, RollMode
+from Model.Content.Weapon import AbstractWeapon
 
 # Rules Glossary, Reach: 5 feet, 10 with a Reach weapon.
 MELEE_REACH_FT = 5
@@ -107,15 +108,14 @@ def _table_range(weapon) -> tuple[int, int] | None:
     return None
 
 
-def weapon_range(weapon) -> AttackRange | None:
+def weapon_range(weapon: AbstractWeapon) -> AttackRange | None:
     """A player's weapon's reach and range: a melee weapon's reach (10 feet
     with Reach), a ranged one's range from the Weapons table
     (WEAPON_RANGES_FT), and both for a Thrown melee weapon. None for a
     ranged weapon whose range isn't known (a magic one of its own)."""
-    properties = getattr(weapon, "properties", None) or ()
-    name = getattr(weapon, "name", "")
-    traits = getattr(weapon, "traits", None)
-    ranged = bool(traits is not None and traits.is_ranged)
+    properties = weapon.properties
+    name = weapon.name
+    ranged = weapon.traits.is_ranged
     table = _table_range(weapon)
     if ranged:
         if table is None:

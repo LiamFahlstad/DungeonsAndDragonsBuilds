@@ -4,7 +4,6 @@ speeds it has, the one it moves by and switching between them (Rules
 Glossary, Speed), what each costs over the ground, water swum (Swimming),
 altitude in distances, and falling (Flying, Falling)."""
 
-from dataclasses import dataclass
 from typing import Any
 
 from Combat.Arena.arena import (
@@ -35,6 +34,7 @@ from Combat.Arena.speeds import (
 )
 from Combat.Arena.terrain import DIFFICULT, WATER, Spot
 from Model.Content.CombatModifiers import Movement
+from Model.Content.Feature import Feature
 
 
 def _creature(name: str, at=(0, 0), **keys: Any) -> dict:
@@ -43,14 +43,14 @@ def _creature(name: str, at=(0, 0), **keys: Any) -> dict:
     return char
 
 
-@dataclass
-class _Wings:
+class _Wings(Feature):
     """A feature giving a Movement (a species' flight)."""
 
-    given: Movement
-    name: str = "Wings"
+    def __init__(self, given: Movement):
+        super().__init__(name="Wings")
+        self.given = given
 
-    def movement(self, sheet):
+    def movement(self, character):
         return self.given
 
 

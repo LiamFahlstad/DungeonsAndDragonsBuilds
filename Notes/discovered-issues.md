@@ -604,6 +604,27 @@ Fails on a clean HEAD (3b6c175b, a git archive export, 2026-11-30): 11 of 154 co
 **History**
 - 2026-11-30 main-session: found
 
+### DI-133 · Design smell: Feature hooks get None where a CharacterView is declared
+- **Status:** in-progress
+- **Area:** design-smell
+- **Where:** `Combat/Effects/always_on.py:79`, `Combat/Fight/attack_action.py:29`, `Combat/Fight/auras.py:72`
+
+combat_modifiers, attacks_per_attack_action and aura (Model/Content/Feature.py) are typed to take a CharacterView, but the combat code passes char.get('_stat_block'), which is None for a combatant with features and no sheet (tests build those; in the app only players have _feature_objects, always with a Character sheet). The old getattr probes hid this from pyright; Phase 1.1 of Notes/getattr-cleanup-plan.md made the calls plain and pyright now reports 3 reportArgumentType errors. Fragile because a feature override that reads its character crashes on None with no type warning. Fix options: hooks take CharacterView | None; or features_of yields (sheet, features) and skips hooks without a sheet, with the tests giving their fakes a sheet.
+
+**History**
+- 2026-12-02 claude-main-session: found
+- 2026-12-02 claude-main-session: marked in-progress; In getattr-cleanup-plan.md, phase 2 (step 2.6)
+
+### DI-134 · tests/test_layering.py fails on HEAD: CombatAdjustments imports content behind TYPE_CHECKING; six tests use typing.cast
+- **Status:** open
+- **Area:** character-engine-dev
+- **Where:** `Model/Content/CombatAdjustments.py`, `tests/test_layering.py`
+
+On HEAD ce1251ab (checked on a clean git archive export) three layering tests fail: test_imports_point_down (Model/Content/CombatAdjustments.py imports the content layer), test_no_type_checking_blocks (CombatAdjustments.py has a TYPE_CHECKING block) and test_no_cast (typing.cast in tests/test_always_on_modifiers.py, test_attack_action.py, test_damage_outcomes.py, test_items.py, test_now_rows.py, test_strike_triggers.py). Likely from the recent dice-plan commits. Fix: move the content import out of Model (or pass the value in), and replace the casts with typed fixtures or isinstance asserts.
+
+**History**
+- 2026-12-02 claude-main-session: found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount

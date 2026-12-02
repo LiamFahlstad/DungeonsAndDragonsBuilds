@@ -24,7 +24,9 @@ from dataclasses import dataclass
 import attr
 
 from Core.Definitions import Condition
+from Model.Character import Character
 from Model.Content.CombatGates import CombatGates
+from Model.Content.Feature import Feature
 from Model.Content.CombatModifiers import (
     D20Mode,
     D20Test,
@@ -55,13 +57,12 @@ def _trait_names(char: dict) -> list[str]:
     ]
 
 
-def features_of(char: dict) -> list:
+def features_of(char: dict) -> list[Feature]:
     """Every feature char has, its extensions too (Two Extra Attacks, which
     extends Extra Attack): from its sheet, else its "_feature_objects"."""
     sheet = char.get("_stat_block")
-    walk = getattr(sheet, "iter_features_with_extensions", None)
-    if walk is not None:
-        return list(walk())
+    if isinstance(sheet, Character):
+        return list(sheet.iter_features_with_extensions())
     return list(char.get("_feature_objects") or ())
 
 
@@ -75,7 +76,7 @@ def always_on_modifiers(
     found = [
         (feature.name, modifier)
         for feature in features_of(char)
-        for modifier in getattr(feature, "combat_modifiers", lambda _: ())(sheet)
+        for modifier in feature.combat_modifiers(sheet)
     ]
     found += [
         (name, modifier)

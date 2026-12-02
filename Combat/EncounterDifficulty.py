@@ -45,6 +45,8 @@ Usage:
 
 from dataclasses import dataclass
 
+from Model.Creatures.Combatants import BasicCombatantData, ExtendedCombatantData
+
 # ---------------------------------------------------------------------------
 # CR -> XP (2024 DMG). Keys match the `cr` string format already used by
 # `ExtendedCombatantData.cr` in Combat/Definitions.py (e.g. cr="1/2", cr="7").
@@ -257,13 +259,12 @@ def evaluate_encounter_combatants(
     )
 
 
-def combatant_cr(combatant) -> str:
+def combatant_cr(combatant: BasicCombatantData) -> str:
     """A combatant's CR string. Only `ExtendedCombatantData` stat blocks carry
     one, so a plain `BasicCombatantData` raises ValueError."""
-    cr = getattr(combatant, "cr", None)
-    if not cr:
+    if not isinstance(combatant, ExtendedCombatantData) or not combatant.cr:
         raise ValueError(f"Combatant {combatant!r} has no usable `cr` attribute")
-    return cr
+    return combatant.cr
 
 
 if __name__ == "__main__":

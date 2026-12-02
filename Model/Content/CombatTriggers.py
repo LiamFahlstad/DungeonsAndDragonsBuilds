@@ -309,11 +309,11 @@ def _when_problems(where: str, effect) -> list[str]:
     """A `when` of effect's trigger, or of a WhenHit its badges give, that
     says a distance or the owner's sight in words."""
     whens = []
-    trigger = getattr(effect, "trigger", None)
+    trigger = effect.trigger
     if trigger is not None and trigger.when:
         whens.append(("its trigger", trigger.when, "within_ft / sees"))
-    for condition in getattr(effect, "conditions", ()) or ():
-        for modifier in getattr(condition, "modifiers", ()) or ():
+    for condition in effect.conditions:
+        for modifier in condition.modifiers:
             if isinstance(modifier, WhenHit) and modifier.when:
                 whens.append(
                     (f"{condition.name}'s WhenHit", modifier.when, "within_ft")
@@ -335,7 +335,7 @@ def trigger_problems(source: str, effects) -> list[str]:
     problems = []
     for index, effect in enumerate(effects):
         problems += _when_problems(f"{source!r}[{index}]", effect)
-        trigger = getattr(effect, "trigger", None)
+        trigger = effect.trigger
         if trigger is None or not trigger.after:
             continue
         others = [name for i, name in enumerate(names) if i != index]

@@ -180,33 +180,39 @@ def test_token_rows_carry_what_the_cards_show():
     assert by_name["Ghost"].target and by_name["Ghost"].hidden
 
 
+def _page(ui) -> int:
+    """The page the window shows (CARDS_PAGE or ARENA_PAGE)."""
+    assert ui._view_stack is not None, "make_ui builds the window"
+    return ui._view_stack.currentIndex()
+
+
 def test_g_switches_views_in_combat_only(tmp_path):
     ui = make_ui(tmp_path, [Pirate(), Tiger()], [_player()])
     ui._toggle_view()  # on the initiative screen: nothing
-    assert ui._view_stack.currentIndex() == CARDS_PAGE
+    assert _page(ui) == CARDS_PAGE
     assert not ui.arena_view_on
     for char, roll in zip(ui.characters, ("20", "15", "10")):
         ui._initiative_inputs[id(char)].setText(roll)
     ui._start_combat()
-    assert ui._view_stack.currentIndex() == CARDS_PAGE
+    assert _page(ui) == CARDS_PAGE
     ui._toggle_view()
-    assert ui._view_stack.currentIndex() == ARENA_PAGE
+    assert _page(ui) == ARENA_PAGE
     assert ui.arena_view_on, "remembered"
     assert ui._view_toggle_btn.text() == "Cards"
     assert len(ui._arena_view.rows) == 3
     ui._toggle_view()
-    assert ui._view_stack.currentIndex() == CARDS_PAGE
+    assert _page(ui) == CARDS_PAGE
     assert ui._view_toggle_btn.text() == "Arena"
 
 
 def test_a_fight_opens_on_the_view_last_used(tmp_path):
     ui = make_ui(tmp_path, [Pirate(), Tiger()], [_player()])
     ui.arena_view_on = True
-    assert ui._view_stack.currentIndex() == CARDS_PAGE, "initiative is cards-only"
+    assert _page(ui) == CARDS_PAGE, "initiative is cards-only"
     for char, roll in zip(ui.characters, ("20", "15", "10")):
         ui._initiative_inputs[id(char)].setText(roll)
     ui._start_combat()
-    assert ui._view_stack.currentIndex() == ARENA_PAGE
+    assert _page(ui) == ARENA_PAGE
 
 
 def test_clicking_tokens_selects_and_targets_as_the_cards_do(tmp_path):

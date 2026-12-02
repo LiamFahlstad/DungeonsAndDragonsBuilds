@@ -186,7 +186,7 @@ class SpellsMixin(CombatWindowState):
     def _all_spells(self) -> list:
         """Every spell in the game, by level then name, read once (Cast Spell
         and the Custom Effect dialog's picker both list them)."""
-        if not hasattr(self, "_spells_cache"):
+        if self._spells_cache is None:
             from CharacterContent.Spells.SpellFactory import SpellFactory
 
             self._spells_cache = sorted(

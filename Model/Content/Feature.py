@@ -10,6 +10,7 @@ from Core.Rules import MAX_LEVEL, MIN_LEVEL, SECONDS_PER_ROUND
 from Model.Content.ActionType import ActionType
 from Model.Content.CombatAdjustments import Adjustment
 from Model.Content.CombatEffect import CombatEffect
+from Model.Content.CombatGates import CreatureType
 from Model.Content.CombatModifiers import Aura, Modifier, Movement
 from Model.Content.Effect import Effect
 from Model.Content.FeatureText import Block
@@ -319,6 +320,12 @@ class Feature(Effect):
     # additional action": ("Action",); Combat/Fight/attack_action.py, plan
     # step 9.3). Empty for a feature that gives none.
     gives_actions: tuple[str, ...] = ()
+
+    # The creature type this feature makes its owner (Death Coil: "Your
+    # creature type becomes Undead"), which the combat simulator's gates
+    # read (Combat/Fight/gates.py: Turn Undead, Hold Person). None for a
+    # feature that doesn't change it.
+    creature_type: CreatureType | None = None
 
     def __init__(
         self,

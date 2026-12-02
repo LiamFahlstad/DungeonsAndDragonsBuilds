@@ -22,6 +22,7 @@ import attr
 from Core.Dice import Dice
 from Core.Weapons import WeaponDamageRolls
 from Model.Content.CombatEffect import WeaponAttack
+from Model.Content.Weapon import AbstractWeapon
 from Model.Content.WeaponMasteryEffects import mastery_note
 
 from .attack_action import attack_action_cost
@@ -35,9 +36,9 @@ _NOT_ALWAYS = re.compile(r"\b(?:activate|chosen|when|while|if|only)\b", re.IGNOR
 UNKNOWN_BONUS = "The attack bonus isn't known: set it."
 
 
-def has_mastery(char: dict, weapon) -> bool:
+def has_mastery(char: dict, weapon: AbstractWeapon) -> bool:
     """Whether char can use the weapon's mastery property."""
-    if getattr(weapon, "mastery", None) is None:
+    if weapon.mastery is None:
         return False
     return weapon.has_mastery(char.get("_weapon_masteries") or [])
 
@@ -65,7 +66,7 @@ def weapon_rolls(
     return tuple(rolls), notes
 
 
-def weapon_option(char: dict, weapon, sheet) -> EffectOption:
+def weapon_option(char: dict, weapon: AbstractWeapon, sheet) -> EffectOption:
     """An attack with the weapon: the Action and all the Attack action's
     attacks while char hasn't used its Action this turn, one free one after
     (attack_action.py: Extra Attack); an Opportunity Attack is the GM's."""
@@ -85,17 +86,17 @@ def weapon_option(char: dict, weapon, sheet) -> EffectOption:
         **attack_action_cost(char),
         # "A weapon attack is an attack roll made with a weapon" (Rules
         # Glossary); an Unarmed Strike isn't one.
-        weapon_attack=not getattr(weapon, "is_unarmed_strike", False),
+        weapon_attack=not weapon.is_unarmed_strike,
         weapon=weapon.name,
     )
 
 
-def fits(weapon, attack: WeaponAttack, sheet) -> bool:
+def fits(weapon: AbstractWeapon, attack: WeaponAttack, sheet) -> bool:
     """Whether the weapon can be the one used in the casting: a weapon (an
     Unarmed Strike isn't one, unless `attack` says it will do), melee if
     `attack` says so, and one its wielder is proficient with if it says
     that."""
-    if getattr(weapon, "is_unarmed_strike", False):
+    if weapon.is_unarmed_strike:
         return attack.unarmed
     if attack.melee and weapon.traits.is_ranged:
         return False
@@ -179,7 +180,7 @@ def _with_weapon(
         trigger=trigger,
         # "A weapon attack is an attack roll made with a weapon" (Rules
         # Glossary); an Unarmed Strike isn't one.
-        weapon_attack=not getattr(weapon, "is_unarmed_strike", False),
+        weapon_attack=not weapon.is_unarmed_strike,
     )
 
 

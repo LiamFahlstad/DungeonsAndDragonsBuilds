@@ -696,6 +696,7 @@ class ArenaMixin(CombatWindowState):
 
     def _begin_aiming(self):
         """Bring up the map and the area bar to aim `_area_targeting`."""
+        assert self._view_stack is not None, "aiming needs the window built"
         self._view_stack.setCurrentIndex(ARENA_PAGE)
         self._view_toggle_btn.setText("Cards")
         self._area_bar.show()
@@ -966,7 +967,7 @@ class ArenaMixin(CombatWindowState):
         return self._view_toggle_btn
 
     def _arena_shown(self) -> bool:
-        stack = getattr(self, "_view_stack", None)
+        stack = self._view_stack
         return stack is not None and stack.currentIndex() == ARENA_PAGE
 
     def _toggle_view(self):
@@ -984,8 +985,7 @@ class ArenaMixin(CombatWindowState):
         """The page the phase and the settings call for: the map only in
         combat, when it's picked; the initiative screen and the party view
         are cards-only."""
-        stack = getattr(self, "_view_stack", None)
-        if stack is None:
+        if (stack := self._view_stack) is None:
             return
         arena = self.phase == Phase.COMBAT and self.arena_view_on
         stack.setCurrentIndex(ARENA_PAGE if arena else CARDS_PAGE)

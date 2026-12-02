@@ -81,7 +81,7 @@ The most-probed names are `value` (11), `name` (8), `is_unarmed_strike` (5),
 
 | Phase | Step | State |
 |---|---|---|
-| 1 | Read declared members plainly (group A) | Not started |
+| 1 | Read declared members plainly (group A) | **Done** except 1.4 and `_status_label` (2026-12-02, R1) |
 | G | Guard test listing every remaining literal probe | Not started |
 | 2 | Named capabilities for unions (group B) | Not started |
 | 3 | One type for enum values (group D) | Not started |
@@ -172,6 +172,11 @@ errors, and a few old ones may be gone.
   `attacker` and `critical` are read plainly.
 - **2.5 `_pick_spell`.** Annotate its return type, so `effect_options.py:1756`
   reads `spell.description`.
+- **2.6 A sheetless combatant's features (DI-133).** The combat code calls
+  the Feature hooks with `char.get("_stat_block")`, which is `None` for a
+  combatant with features and no sheet. *Suggestion:* the hooks take
+  `CharacterView | None`, which says what already happens, or the tests' fakes
+  get a sheet and the hooks are skipped without one.
 
 *Verify:* `tests/test_combat_modifiers.py`, `tests/test_effect_modifiers.py`,
 `tests/test_arena_trigger_distances.py`, `tests/test_hit_triggers.py`,
@@ -333,7 +338,7 @@ guard test G as `"stays: <why>"`.
 
 | DI | Smell | Where | Group | Phase | State |
 |---|---|---|---|---|---|
-| - | None yet | | | | |
+| DI-133 | Feature hooks get `None` where a `CharacterView` is declared | `always_on.py:79`, `attack_action.py:29`, `auras.py:72` | B (a value with two shapes) | 2 (new step 2.6) | in-progress |
 
 ## Open questions
 
@@ -359,13 +364,61 @@ guard test G as `"stays: <why>"`.
   fields when the catalog no longer has it. This matches explicit-attributes
   Q3's "upgrade at load" pattern.
 
+- **Q5. How does content ask for the unarmed strike (1.4)?** `CharacterView`
+  exposes answers, not parts. *Suggestion:* add an answer such as
+  `unarmed_strike() -> AbstractWeapon | None` to the view, and implement it
+  on `Character`.
+- **Q6. `_status_label` before the window exists (1.8)?** *Suggestion:*
+  `_log_event` clears the status only when one is shown, with a
+  `_status_shown` flag that `_show_status` sets. The label then never needs
+  to be checked.
+
 ## Decisions
 
 None yet.
 
 ## Revisions
 
-None yet.
+- **R1. Phase 1 (2026-12-02).** 27 literal probes are gone: 82 before, 55
+  now (50 `getattr` with a default, 5 `hasattr`).
+  - *Done:* 1.1 (the Feature hooks are called directly; `features_of`
+    returns `list[Feature]` and checks `isinstance(sheet, Character)`), 1.2
+    (`Feature.creature_type: CreatureType | None`; Death Coil says
+    `CreatureType.UNDEAD`), 1.3 (weapon parameters are `AbstractWeapon`, and
+    `_mastery_options` keeps the narrowed `mastery`), 1.5 (plain
+    `effect.trigger` / `effect.conditions` reads), 1.6, 1.7 (`isinstance`
+    for `ExtendedCombatantData`), and 1.8 for `_view_stack`, `_rules_cache`
+    and `_spells_cache`. All three are declared on `CombatWindowState` with a
+    `None` default, not on their mixins, because `test_long_files_do_not_grow`
+    caps `arena_mixin.py` and `dialogs_mixin.py`.
+  - *Not done, 1.4:* `CharacterView` must stay answers-only
+    (`tests/test_contracts.py::test_stat_view_exposes_answers_not_parts`), so
+    `weapons` can't go on it. Grappler (`GeneralFeats.py:692`) keeps its probe
+    until the view has an answer for it, such as `unarmed_strike()` (Q5).
+  - *Not done, `_status_label`:* `_clear_status` runs while a log replays,
+    before the window exists. The label is typed `QLabel` at 7 sites that only
+    run after the window is built, so a `None` default would mean a `None`
+    check at each one (Q6).
+  - *Plan correction:* `TYPE_CHECKING` blocks are forbidden
+    (`tests/test_layering.py::test_no_type_checking_blocks`). Where an
+    annotation would need one to break an import cycle (`CombatTriggers.py`
+    can't import `CombatEffect`), the parameter stays unannotated and the
+    read is plain. That still raises on a rename, though pyright can't check
+    it.
+  - *Test fakes:* the probes partly existed to tolerate fakes. `_Wings`
+    (`tests/test_arena_speeds.py`) is now a real `Feature`. The fake weapon in
+    `tests/test_combat_ui_effect_options.py` states `mastery=None` and
+    `is_unarmed_strike=False`, as every `AbstractWeapon` does. The arena
+    test's page reads go through a typed `_page(ui)` helper.
+  - *Found:* DI-133 (below). The Feature hooks are typed to take a
+    `CharacterView` but get `None` for a combatant with no sheet. The probes
+    hid this; pyright now reports it 3 times, and those are the only new
+    pyright errors (234 on HEAD, 237 now). DI-134: `test_layering.py` already
+    fails on HEAD (not this plan's change).
+  - *Tests:* full suite 12,940 passed. The 20 failures were: 14 known on
+    HEAD (DI-127, DI-131), 3 layering failures on HEAD (DI-134), and 3 of
+    this step's (the contract and `TYPE_CHECKING` failures above, plus the
+    long-file cap), which are fixed and rerun green.
 
 ## Discovered issues
 

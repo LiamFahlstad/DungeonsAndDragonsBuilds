@@ -172,6 +172,11 @@ class CombatWindowState:
     # action button's (valid while _rolled_damage_text is), and the Attack
     # roll field's Enter (valid while its step is the last undo step).
     _rolled_attack: PendingAttack | None = None
+    # Built with the window (ArenaMixin._build_view_stack); None before.
+    _view_stack: QStackedWidget | None = None
+    # Read the first time they're needed (DialogsMixin, SpellsMixin).
+    _rules_cache: list[Rule] | None = None
+    _spells_cache: list | None = None
     _checked_attack: PendingAttack | None = None
     # The player link. It listens only once the GM starts it (TurnPanelMixin
     # publishes to it, DialogsMixin._show_player_link_dialog controls it).

@@ -690,7 +690,7 @@ def reach_ft(char: dict) -> int:
             if stated is not None and stated[0] is not None:
                 reaches.append(int(stated[0]))
     for weapon in char.get("_weapons_objects") or ():
-        if WeaponProperty.REACH in (getattr(weapon, "properties", None) or ()):
+        if WeaponProperty.REACH in weapon.properties:
             reaches.append(10)
     return max(reaches)
 
@@ -757,12 +757,12 @@ def _polearm_reach_ft(char: dict) -> int | None:
     Reactive Strike is made with (a Quarterstaff, a Spear, or one with the
     Heavy and Reach properties), when it has the feat; None otherwise. A
     player's weapons are taken to be held, as the picker lists them."""
-    feats = [getattr(f, "name", "") for f in char.get("_feature_objects") or ()]
+    feats = [f.name for f in char.get("_feature_objects") or ()]
     if POLEARM_MASTER not in feats:
         return None
     reaches = []
     for weapon in char.get("_weapons_objects") or ():
-        properties = getattr(weapon, "properties", None) or ()
+        properties = weapon.properties
         named = any(kind.__name__ in _POLEARMS for kind in type(weapon).__mro__)
         heavy_reach = (
             WeaponProperty.HEAVY in properties and WeaponProperty.REACH in properties

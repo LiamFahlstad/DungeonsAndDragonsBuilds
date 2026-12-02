@@ -26,14 +26,9 @@ def attacks_per_attack_action(char: dict) -> int:
     counts = [
         count
         for feature in features_of(char)
-        if (count := _attacks(feature, sheet)) is not None
+        if (count := feature.attacks_per_attack_action(sheet)) is not None
     ]
     return max(counts, default=1)
-
-
-def _attacks(feature, sheet) -> int | None:
-    hook = getattr(feature, "attacks_per_attack_action", None)
-    return hook(sheet) if hook is not None else None
 
 
 def has_acted(char: dict) -> bool:
@@ -63,7 +58,7 @@ def give_back_actions(logger: Logger, char: dict, feature_name: str) -> None:
         None,
     )
     counts = char.setdefault("action_uses", {})
-    for action in getattr(feature, "gives_actions", ()):
+    for action in feature.gives_actions if feature is not None else ():
         counts[action] = counts.get(action, 0) - 1
         logger.log(
             f"{char['name']} gets another {action} this turn ({feature_name})",
