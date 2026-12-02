@@ -29,6 +29,7 @@ import re
 import sys
 from pathlib import Path
 
+from Core.Dice import Dice
 from Model.Creatures.Combatants import ExtendedCombatantData
 from Model.Creatures.MonsterAbilities import MeleeAttack, Multiattack, SavingThrowEffect
 
@@ -42,7 +43,7 @@ PLACEHOLDER = "__MONSTER_DATA_JSON__"
 
 # `MeleeAttack` abilities carry structured attack_bonus/dice_type/dice_count/
 # damage_bonus fields, so their to-hit and damage-per-hit are read straight
-# off those (precise, possibly fractional, e.g. a D6.average() of 3.5) --
+# off those (precise, possibly fractional, e.g. a 1d6's average of 3.5) --
 # see _ability_attack_value/_ability_damage_value below. Plain `MonsterAbility`
 # entries (hand-written text, no structured fields) still fall back to
 # regexing "Attack Roll: +N" / "Hit: N (...)" out of the free-text description.
@@ -98,7 +99,7 @@ def _ability_attack_value(ability):
 
 def _ability_damage_value(ability):
     if isinstance(ability, MeleeAttack):
-        return ability.dice_type.average(ability.dice_count) + ability.damage_bonus
+        return Dice(ability.dice_count, ability.dice_type, ability.damage_bonus).average
     m = _DAMAGE_HIT_RE.search(ability.description)
     return float(m.group(1)) if m else None
 

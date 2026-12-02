@@ -31,7 +31,6 @@ from Model.Content.CombatEffect import (
     EffectRoll,
     TurnEdge,
     TurnOf,
-    with_bonus,
 )
 from Model.Content.CombatModifiers import (
     AttacksAgainst,
@@ -226,13 +225,13 @@ def mastery_effects(
         # The weapon's damage without the ability modifier, unless it's
         # negative; its other bonuses (a +1 weapon's) stay.
         bonus = weapon.calculate_damage_bonus_int(character) - max(modifier, 0)
-        die = weapon.get_damage_roll(character).value
+        dice = weapon.get_damage_roll(character).value + bonus
         return [
             CombatEffect(
                 name=name,
                 roll=EffectRoll.ATTACK,
                 attack_bonus=weapon.calculate_total_attack_roll_bonus_int(character),
-                damage=(CombatDamage(with_bonus(die, bonus), damage_type),),
+                damage=(CombatDamage(dice, damage_type),),
                 spends_use=False,
                 notes=(
                     "Against a second creature within 5 feet of the first and"

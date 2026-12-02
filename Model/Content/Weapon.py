@@ -382,7 +382,7 @@ class AbstractWeapon(Item, ABC):
 
 
 def _average_roll(damage_roll: WeaponDamageRolls) -> float:
-    return damage_roll.number_of_dice * (damage_roll.die_size + 1) / 2
+    return damage_roll.value.average
 
 
 def is_proficient_with(

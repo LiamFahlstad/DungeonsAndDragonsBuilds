@@ -20,6 +20,7 @@ from dataclasses import replace
 import attr
 
 from Core.Dice import Dice
+from Core.Weapons import WeaponDamageRolls
 from Model.Content.CombatEffect import WeaponAttack
 from Model.Content.WeaponMasteryEffects import mastery_note
 
@@ -27,7 +28,6 @@ from .attack_action import attack_action_cost
 from .monster_actions import DamageRoll
 from .saves import ATTACK_ROLL, WEAPON, EffectOption, condition_names, damage_text
 
-_FLAT_ONE = "1d1"  # how a weapon writes an Unarmed Strike's damage
 # What an ExtraDamage's note says when the weapon doesn't always deal it.
 _NOT_ALWAYS = re.compile(r"\b(?:activate|chosen|when|while|if|only)\b", re.IGNORECASE)
 # What a described attack row says when nobody's spell attack bonus is known,
@@ -49,12 +49,12 @@ def weapon_rolls(
     `change` more: another ability's modifier instead), and a note for
     extra damage it doesn't always deal. A die of 1 is an Unarmed Strike's
     flat 1, which a critical hit doesn't double."""
-    die = weapon.get_damage_roll(sheet).value
+    damage_roll = weapon.get_damage_roll(sheet)
     bonus = weapon.calculate_damage_bonus_int(sheet) + change
-    if die == _FLAT_ONE:
+    if damage_roll is WeaponDamageRolls.D1:
         dice = Dice(bonus=max(1 + bonus, 0))
     else:
-        dice = Dice.parse(die) + bonus
+        dice = damage_roll.value + bonus
     rolls = [DamageRoll(dice, weapon.damage_type.value)]
     notes = []
     for extra in weapon.extra_damage:

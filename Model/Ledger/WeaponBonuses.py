@@ -78,7 +78,9 @@ class WeaponBonuses:
         applicable = [d for d in self._damage_dice if d.applies_to(weapon)]
         return [
             (d.damage_roll, d.ability, d.source)
-            for d in sorted(applicable, key=lambda d: (d.source, d.damage_roll.value))
+            for d in sorted(
+                applicable, key=lambda d: (d.source, d.damage_roll.value.average)
+            )
         ]
 
 

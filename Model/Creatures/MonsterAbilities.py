@@ -6,10 +6,10 @@ shapes (CharacterContent) and the combat engine."""
 
 from dataclasses import dataclass as dataclass_decorator
 from dataclasses import field
-from enum import Enum
 from typing import Any, Optional
 
-from Core.Definitions import Ability, DamageType
+from Core.Definitions import Ability, DamageType, Die
+from Core.Dice import Dice
 from Model.Content.CombatEffect import CombatEffect
 
 
@@ -144,26 +144,8 @@ def _reach_and_range(
     return reach, normal, _get(thing, "long_range_ft")
 
 
-class DiceType(int, Enum):
-    """A single die's size, e.g. the d6 in "2d6 + 5"."""
-
-    D4 = 4
-    D6 = 6
-    D8 = 8
-    D10 = 10
-    D12 = 12
-    D20 = 20
-
-    @property
-    def notation(self) -> str:
-        return f"d{self.value}"
-
-    def average(self, count: int = 1) -> float:
-        """True statistical average, e.g. D6.average() == 3.5. Callers that
-        need the 5e stat-block display convention (rounded down) floor this
-        themselves -- kept fractional here so other consumers (e.g. monster
-        scoring) can use the precise value."""
-        return count * (self.value + 1) / 2
+# A single die's size, e.g. the d6 in "2d6 + 5": the stat blocks' name for Die.
+DiceType = Die
 
 
 @dataclass_decorator
@@ -186,39 +168,29 @@ class MeleeAttack(MonsterAbility):
     description: str = field(init=False, default="")
 
     def __post_init__(self):
-        average = int(self.dice_type.average(self.dice_count)) + self.damage_bonus
-        dice_notation = f"{self.dice_count}{self.dice_type.notation}"
-        if self.damage_bonus > 0:
-            dice_notation += f" + {self.damage_bonus}"
-        elif self.damage_bonus < 0:
-            dice_notation += f" - {abs(self.damage_bonus)}"
+        damage = _stat_block_damage(self.dice_count, self.dice_type, self.damage_bonus)
         secondary = ""
         if self.secondary_dice_count > 0 and self.secondary_damage_type is not None:
-            sec_notation, sec_average = _format_dice_notation(
+            secondary_damage = _stat_block_damage(
                 self.secondary_dice_count,
                 self.secondary_dice_type,
                 self.secondary_damage_bonus,
             )
-            secondary = f" plus {sec_average} ({sec_notation}) {self.secondary_damage_type.value} damage"
+            secondary = (
+                f" plus {secondary_damage} {self.secondary_damage_type.value} damage"
+            )
         ruling = f" {self.additional_ruling}" if self.additional_ruling else ""
         self.description = (
             f"Melee Attack Roll: +{self.attack_bonus}, reach {self.reach_ft} ft. "
-            f"Hit: {average} ({dice_notation}) {self.damage_type.value} damage{secondary}.{ruling}"
+            f"Hit: {damage} {self.damage_type.value} damage{secondary}.{ruling}"
         )
 
 
-def _format_dice_notation(
-    dice_count: int, dice_type: DiceType, damage_bonus: int
-) -> tuple[str, int]:
-    """Shared by RangedAttack/SavingThrowEffect: renders a "NdM + B" damage
-    entry and its rounded-down average, matching 5e stat-block convention."""
-    average = int(dice_type.average(dice_count)) + damage_bonus
-    dice_notation = f"{dice_count}{dice_type.notation}"
-    if damage_bonus > 0:
-        dice_notation += f" + {damage_bonus}"
-    elif damage_bonus < 0:
-        dice_notation += f" - {abs(damage_bonus)}"
-    return dice_notation, average
+def _stat_block_damage(dice_count: int, die: Die, damage_bonus: int) -> str:
+    """A damage entry as a stat block writes it, its average rounded down
+    and then its dice: "7 (1d10 + 2)"."""
+    dice = Dice(dice_count, die, damage_bonus)
+    return f"{dice.stat_block_average} ({dice})"
 
 
 @dataclass_decorator
@@ -243,9 +215,7 @@ class RangedAttack(MonsterAbility):
     description: str = field(init=False, default="")
 
     def __post_init__(self):
-        dice_notation, average = _format_dice_notation(
-            self.dice_count, self.dice_type, self.damage_bonus
-        )
+        damage = _stat_block_damage(self.dice_count, self.dice_type, self.damage_bonus)
         range_text = (
             f"{self.range_ft}/{self.long_range_ft} ft."
             if self.long_range_ft
@@ -253,16 +223,18 @@ class RangedAttack(MonsterAbility):
         )
         secondary = ""
         if self.secondary_dice_count > 0 and self.secondary_damage_type is not None:
-            sec_notation, sec_average = _format_dice_notation(
+            secondary_damage = _stat_block_damage(
                 self.secondary_dice_count,
                 self.secondary_dice_type,
                 self.secondary_damage_bonus,
             )
-            secondary = f" plus {sec_average} ({sec_notation}) {self.secondary_damage_type.value} damage"
+            secondary = (
+                f" plus {secondary_damage} {self.secondary_damage_type.value} damage"
+            )
         ruling = f" {self.additional_ruling}" if self.additional_ruling else ""
         self.description = (
             f"Ranged Attack Roll: +{self.attack_bonus}, range {range_text} "
-            f"Hit: {average} ({dice_notation}) {self.damage_type.value} damage{secondary}.{ruling}"
+            f"Hit: {damage} {self.damage_type.value} damage{secondary}.{ruling}"
         )
 
 
@@ -294,12 +266,10 @@ class SavingThrowEffect(MonsterAbility):
         sentences = [f"{self.ability.value} Saving Throw: DC {self.dc}, {self.target}."]
 
         if self.dice_count > 0 and self.damage_type is not None:
-            dice_notation, average = _format_dice_notation(
+            damage = _stat_block_damage(
                 self.dice_count, self.dice_type, self.damage_bonus
             )
-            failure_text = (
-                f"{average} ({dice_notation}) {self.damage_type.value} damage"
-            )
+            failure_text = f"{damage} {self.damage_type.value} damage"
             if self.failure_effect:
                 failure_text += f", {self.failure_effect}"
             failure_text += "."
@@ -686,9 +656,7 @@ class MeleeOrRangedAttack(MonsterAbility):
     description: str = field(init=False, default="")
 
     def __post_init__(self):
-        dice_notation, average = _format_dice_notation(
-            self.dice_count, self.dice_type, self.damage_bonus
-        )
+        damage = _stat_block_damage(self.dice_count, self.dice_type, self.damage_bonus)
         range_text = (
             f"{self.range_ft}/{self.long_range_ft} ft."
             if self.long_range_ft
@@ -698,7 +666,7 @@ class MeleeOrRangedAttack(MonsterAbility):
         self.description = (
             f"Melee or Ranged Attack Roll: +{self.attack_bonus}{self.attack_bonus_note}, "
             f"reach {self.reach_ft} ft. or range {range_text} "
-            f"Hit: {average} ({dice_notation}) {self.damage_type.value} damage.{ruling}"
+            f"Hit: {damage} {self.damage_type.value} damage.{ruling}"
         )
 
 

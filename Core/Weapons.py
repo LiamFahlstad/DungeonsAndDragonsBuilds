@@ -9,6 +9,9 @@ from typing import Optional
 
 import attr
 
+from Core.Definitions import Die
+from Core.Dice import Dice
+
 
 class WeaponProperty(Enum):
     AMMUNITION = "Ammunition"
@@ -118,25 +121,20 @@ class WeaponDamageTypes(Enum):
 
 
 class WeaponDamageRolls(Enum):
-    D1 = "1d1"
-    D4 = "1d4"
-    D6 = "1d6"
-    D8 = "1d8"
-    D10 = "1d10"
-    D12 = "1d12"
-    D20 = "1d20"
-    D6x2 = "2d6"
-    D8x2 = "2d8"
-    D10x2 = "2d10"
-    D12x2 = "2d12"
+    """A weapon's damage dice, each value a Dice: D8 is 1d8, D6x2 is 2d6.
+    D1 is an Unarmed Strike's flat 1, which a Critical Hit doesn't double."""
 
-    @property
-    def number_of_dice(self) -> int:
-        return int(self.value.split("d")[0])
-
-    @property
-    def die_size(self) -> int:
-        return int(self.value.split("d")[1])
+    D1 = Dice(1, Die.D1)
+    D4 = Dice(1, Die.D4)
+    D6 = Dice(1, Die.D6)
+    D8 = Dice(1, Die.D8)
+    D10 = Dice(1, Die.D10)
+    D12 = Dice(1, Die.D12)
+    D20 = Dice(1, Die.D20)
+    D6x2 = Dice(2, Die.D6)
+    D8x2 = Dice(2, Die.D8)
+    D10x2 = Dice(2, Die.D10)
+    D12x2 = Dice(2, Die.D12)
 
 
 @attr.s(frozen=True, auto_attribs=True)

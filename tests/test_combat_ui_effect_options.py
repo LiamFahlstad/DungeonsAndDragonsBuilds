@@ -42,6 +42,7 @@ from Combat.PlayerCombatant import (
     combatant_from_character,
     combatant_from_stat_block,
 )
+from Core.Dice import Dice
 from Core.Weapons import WeaponDamageRolls, WeaponDamageTypes
 from Model.Content.ExtraDamage import ExtraDamage
 from tests._combat_ui import described
@@ -372,7 +373,7 @@ def _weapon(die: str, bonus: int, extra=()):
         damage_type=WeaponDamageTypes.SLASHING,
         extra_damage=list(extra),
         calculate_total_attack_roll_bonus_int=lambda sheet: 5,
-        get_damage_roll=lambda sheet: SimpleNamespace(value=die),
+        get_damage_roll=lambda sheet: WeaponDamageRolls(Dice.parse(die)),
         calculate_damage_bonus_int=lambda sheet: bonus,
     )
 
