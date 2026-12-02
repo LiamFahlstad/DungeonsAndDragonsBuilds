@@ -412,7 +412,7 @@ class MagicInitiate(OriginFeat):
     def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
         # The free casting of its level 1 spell; the spells themselves are in
         # the picker as spells.
-        spell = getattr(self.spell, "value", self.spell)
+        spell = str(self.spell)  # a plain name, or a spell StrEnum's
         return [
             CombatEffect(
                 name=f"{spell} (Magic Initiate)",

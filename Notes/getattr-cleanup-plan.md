@@ -84,7 +84,7 @@ The most-probed names are `value` (11), `name` (8), `is_unarmed_strike` (5),
 | 1 | Read declared members plainly (group A) | **Done** except 1.4 and `_status_label` (2026-12-02, R1) |
 | G | Guard test listing every remaining literal probe | **Done** (2026-12-02, R2) |
 | 2 | Named capabilities for unions (group B) | **Done** except 2.6 (2026-12-02, R2) |
-| 3 | One type for enum values (group D) | Not started |
+| 3 | One type for enum values (group D) | **Done** (2026-12-02, R3) |
 | 4 | Stat-block abilities stay objects through a log (group C) | Not started |
 | 5 | Character Creator descriptions (group F) | Not started |
 | 6 | Field validators instead of name loops (group E, optional) | Not started |
@@ -176,7 +176,9 @@ errors, and a few old ones may be gone.
   the Feature hooks with `char.get("_stat_block")`, which is `None` for a
   combatant with features and no sheet. Waits on Q7.
 
-*Verify:* `tests/test_combat_modifiers.py`, `tests/test_effect_modifiers.py`,
+*Verify:* `tests/test_combat_ui_structure.py` (the long-file cap: a typed
+read can take more lines than its probe), `tests/test_combat_modifiers.py`,
+`tests/test_effect_modifiers.py`,
 `tests/test_arena_trigger_distances.py`, `tests/test_hit_triggers.py`,
 `tests/test_hit_by_triggers.py`, `tests/test_before_damage_triggers.py`,
 `tests/test_auras.py`, `tests/test_picker_rows.py` (no golden change).
@@ -200,6 +202,15 @@ errors, and a few old ones may be gone.
   `plain_text(value: str | Enum) -> str` in `Utils/`, using
   `isinstance(value, Enum)`. Or the enums become `StrEnum`, whose `str()` is
   its value, and the helper isn't needed at all (Q3).
+
+- **3.4 Spell choices as enums (DI-135).** The other feats whose spell
+  choices are typed `str` (Magic Initiate and its per-class subclasses, Epic
+  Boon of Spell Recall, ...: 19 parameters) take the `StrEnum`s they allow,
+  as Fey Touched does (R3). That gives pyright a check at each build and the
+  creator a list. First check that every build passes enum members.
+  *May be superseded* by [spell-identity-plan.md](spell-identity-plan.md),
+  which replaces the spell enums with the spell classes and does this for
+  every choice at once. Hold off until that concept is decided.
 
 *Verify:* `tests/test_save_gates.py`, `tests/test_fight_wild_shape.py`,
 `tests/test_combat_ui_wild_shape.py`, `tests/test_fight_log.py`,
@@ -337,6 +348,7 @@ guard test G as `"stays: <why>"`.
 | DI | Smell | Where | Group | Phase | State |
 |---|---|---|---|---|---|
 | DI-133 | Feature hooks get `None` where a `CharacterView` is declared | `always_on.py:79`, `attack_action.py:29`, `auras.py:72` | B (a value with two shapes) | 2 (new step 2.6) | in-progress |
+| DI-135 | Feat spell choices typed `str`, not the enums they allow | `OriginFeats.py:330`, `GeneralFeats.py:3500`, `EpicBoon.py:402` | D (an enum or its text) | 3 (new step 3.4) | in-progress |
 
 ## Open questions
 
@@ -456,6 +468,53 @@ None yet.
   - *Not done, 2.6 (DI-133):* it needs Q7 answered.
   - *Tests:* the affected test files pass (1,106), apart from DI-127's two.
     Pyright is unchanged: 237 errors, none new.
+  - *Correction (found in Phase 3):* the commit grew two capped modules
+    past `test_long_files_do_not_grow`: `triggers.py` by 5 lines (the two
+    `hits` reads, which Black split over 5 lines each) and `modifiers.py` by
+    2 (a split signature). That test wasn't in R2's test files. The fix is
+    in R3.
+
+- **R3. Phase 3 (2026-12-02).** 11 more probes are gone: 34 before, 23
+  now, and no literal `hasattr` is left.
+  - *The plan was bigger than needed.* Every enum involved is a `str` enum,
+    and a `str` enum already equals its text (`DamageType.FIRE == "Fire"`).
+    `MonsterType` has exactly `CreatureType`'s values, so
+    `CreatureType(stated)` takes either. The comparison sites (`damage.py`,
+    `saves.py`, `WildShape.py`, `gates.py`) just dropped the probe. 3.2
+    (restore enums as a log loads) isn't needed for any of them.
+  - *Display:* most of the enums are `(str, Enum)`, whose `str()` is
+    `"Condition.BLINDED"`. The spell enums define `__str__` and print their
+    value. So the text form needs one helper: `enum_text(value)` in
+    `Core/Definitions.py`, checked with `isinstance(value, Enum)`. It's used
+    by both `_display` helpers, the cards' condition immunities and
+    `PlayerCombatant`'s spell names. `CombatGates._gate_to_dict` uses the same `isinstance` inline,
+    as `CombatTriggers.to_dict` already did. Q3 (`StrEnum`) stays open: it
+    would make the helper unnecessary.
+  - *A spell choice is typed as the enums it allows* (the user,
+    2026-12-02: "Isn't it possible to make spell: "str | None" -> spell:
+    Spell | None instead?"). It's not `Spell`, which is the whole spell
+    object; a build names the spell. Fey Touched's `spell` is
+    `FeyTouchedSpell | None`, with `FeyTouchedSpell = DivinationLevel1Spells
+    | EnchantmentLevel1Spells`, and Shadow Touched's is `ShadowTouchedSpell
+    | None` (Illusion or Necromancy). `__init__` checks the pick with
+    `isinstance`, in place of the hand-written `in list(...) + list(...)`.
+    The Character Creator now offers those spells as a list
+    (`EditorKind.ENUM`), not a text box. The spell enums are `StrEnum`, so
+    `self.spell.value` is its text and these feats need no `enum_text`.
+    Magic Initiate already converts to plain text as its value enters
+    (`_resolve_spell_enum`), so it reads `str(self.spell)`. *Stricter than
+    before:* a plain `"Detect Magic"`, or the same spell taken from
+    `WizardLevel1Spells`, is now rejected. The only build with the feat
+    (Thum) passes `DivinationLevel1Spells.DETECT_MAGIC`. The other 19 spell
+    choices typed `str` (Magic Initiate, Epic Boon, ...) are DI-135, step
+    3.4.
+  - *R2's growth, fixed:* `TriggerEvent.hits` ("all but MISS") lets both
+    `HitFiring` sites fit on their original lines, and `settled_by_distance`'s
+    `distance_ft` is `feet`, so its signature fits on one line. `triggers.py`
+    is 1,140 lines (cap 1,143) and `modifiers.py` 1,115 (cap 1,115).
+  - *Tests:* full suite 12,949 passed. The 18 failures were all known
+    (DI-127, DI-131, DI-134) apart from the long-file cap above, which now
+    passes. Pyright is unchanged: 237 errors, none new.
 
 ## Discovered issues
 

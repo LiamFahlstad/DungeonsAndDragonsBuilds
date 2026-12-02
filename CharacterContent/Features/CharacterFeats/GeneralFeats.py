@@ -574,16 +574,22 @@ class ElementalAdept(_AbilityScoreFeat):
         )
 
 
+# The level 1 spells Fey Touched lets you choose: the type the
+# Character Creator offers a list of, and what __init__ holds a pick to.
+FeyTouchedSpell = DivinationLevel1Spells | EnchantmentLevel1Spells
+
+
 class FeyTouched(_AbilityScoreFeat):
     _NAME = "Fey Touched"
     _ABILITIES = (Ability.INTELLIGENCE, Ability.WISDOM, Ability.CHARISMA)
 
     def __init__(
-        self, character_level: int, ability: Ability, spell: "str | None" = None
+        self,
+        character_level: int,
+        ability: Ability,
+        spell: FeyTouchedSpell | None = None,
     ):
-        if spell is not None and spell not in list(DivinationLevel1Spells) + list(
-            EnchantmentLevel1Spells
-        ):
+        if spell is not None and not isinstance(spell, FeyTouchedSpell):
             raise ValueError(
                 f"Fey Touched spell must be a level 1 Divination or Enchantment spell."
             )
@@ -627,7 +633,7 @@ class FeyTouched(_AbilityScoreFeat):
         # Its free castings; the spells themselves are in the picker as spells.
         spells = [ConjurationLevel2Spells.MISTY_STEP.value]
         if self.spell is not None:
-            spells.append(getattr(self.spell, "value", self.spell))
+            spells.append(self.spell.value)
         return [
             CombatEffect(
                 name=f"{spell} (Fey Touched)",
@@ -1369,16 +1375,22 @@ class Sentinel(_AbilityScoreFeat):
         ]
 
 
+# The level 1 spells Shadow Touched lets you choose: the type the
+# Character Creator offers a list of, and what __init__ holds a pick to.
+ShadowTouchedSpell = IllusionLevel1Spells | NecromancyLevel1Spells
+
+
 class ShadowTouched(_AbilityScoreFeat):
     _NAME = "Shadow Touched"
     _ABILITIES = (Ability.INTELLIGENCE, Ability.WISDOM, Ability.CHARISMA)
 
     def __init__(
-        self, character_level: int, ability: Ability, spell: "str | None" = None
+        self,
+        character_level: int,
+        ability: Ability,
+        spell: ShadowTouchedSpell | None = None,
     ):
-        if spell is not None and spell not in list(IllusionLevel1Spells) + list(
-            NecromancyLevel1Spells
-        ):
+        if spell is not None and not isinstance(spell, ShadowTouchedSpell):
             raise ValueError(
                 f"Shadow Touched spell must be a level 1 Illusion or Necromancy spell."
             )

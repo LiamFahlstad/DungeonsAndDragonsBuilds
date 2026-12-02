@@ -147,7 +147,7 @@ def can_cast_in_form(char: dict, spell_name: str) -> bool:
     if not character.has_feature(CircleOfTheMoonSpells):
         return False
     return any(
-        getattr(grant.name, "value", str(grant.name)) == spell_name
+        grant.name == spell_name
         for grant in character.spell_grants
         if grant.source == MOON_SPELLS_SOURCE
     )

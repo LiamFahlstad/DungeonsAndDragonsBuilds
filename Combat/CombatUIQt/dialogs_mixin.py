@@ -25,7 +25,7 @@ from PyQt6.QtWidgets import (
 
 import Core.Definitions as Definitions
 from Combat.Definitions import ConditionRule
-from Core.Definitions import DamageType
+from Core.Definitions import DamageType, enum_text
 from Model.Content.CombatEffect import EffectRoll
 from Model.Creatures.MonsterAbilities import ability_field
 from Combat.Rules import Rule, group_by_category, load_rules
@@ -60,7 +60,7 @@ def _display(value) -> str:
     """Render an enum member (Skill/DamageType/Condition/...) or a plain
     value the same way — falls back to str() for plain strings/ints and for
     values that came back from a resumed JSON log (already plain strings)."""
-    return value.value if hasattr(value, "value") else str(value)
+    return enum_text(value)
 
 
 def _ability_entry(ab) -> tuple[str, str]:

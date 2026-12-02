@@ -1,5 +1,15 @@
 from enum import Enum
 
+
+def enum_text(value: object) -> str:
+    """The text of a value that's an enum member where it's built and its
+    plain string once a saved log gives it back (DamageType.FIRE or "Fire":
+    "Fire"). Most of these enums are `(str, Enum)`, whose str() is
+    "DamageType.FIRE", so they can't simply be formatted. Comparing needs
+    no helper: a str enum already equals its text."""
+    return value.value if isinstance(value, Enum) else str(value)
+
+
 # Rules numbers (level range, proficiency bonus, ability score caps, ...) are
 # in Core/Rules.py. The class tables below stay with CharacterClass.
 

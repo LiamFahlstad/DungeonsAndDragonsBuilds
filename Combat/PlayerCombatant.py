@@ -127,7 +127,7 @@ def combatant_from_character(character: Character) -> dict:
     spell_objects: dict[str, object] = {}
     for spell in character.spells:
         spell_name, ability, ruling = spell.name, spell.ability, spell.ruling
-        display_name = getattr(spell_name, "value", str(spell_name))
+        display_name = Definitions.enum_text(spell_name)
         try:
             spell_obj = SpellFactory.create(spell_name, ability, ruling)
             spells_with_level.append((display_name, spell_obj.level, ability))

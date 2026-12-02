@@ -82,7 +82,7 @@ WILDSHAPE_CARD_CSS = """/* ── Wild Shape form cards ────────
 
         """
 from Model.Creatures.Combatants import ExtendedCombatantData
-from Core.Definitions import Ability
+from Core.Definitions import Ability, enum_text
 from Core.Rules import ability_modifier
 
 _MENTAL_ABILITIES = (
@@ -107,7 +107,7 @@ def _display(value) -> str:
     """Render an enum member (Skill/DamageType/Ability/...) or a plain value
     the same way — enums are str-mixins but f-string formatting them directly
     shows 'ClassName.MEMBER' rather than the value, so unwrap explicitly."""
-    return value.value if hasattr(value, "value") else str(value)
+    return enum_text(value)
 
 
 def _row(label: str, value: str, value_class: str = "wsf-value-col") -> str:

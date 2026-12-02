@@ -37,10 +37,6 @@ from .step import Step
 from .summons import summons_die_with, vanish_at_zero_hp
 
 
-def _damage_type_value(t) -> str:
-    return t.value if hasattr(t, "value") else str(t)
-
-
 def _entry_damage_types(entry) -> list:
     if isinstance(entry, dict):
         return entry.get("damage_types", [])
@@ -56,9 +52,7 @@ def damage_type_modifier(target: dict, dmg: int, damage_type: str):
 
     def has_type(entries) -> bool:
         for entry in entries or []:
-            if any(
-                _damage_type_value(t) == damage_type for t in _entry_damage_types(entry)
-            ):
+            if any(t == damage_type for t in _entry_damage_types(entry)):
                 return True
         return False
 

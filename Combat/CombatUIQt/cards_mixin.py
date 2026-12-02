@@ -29,6 +29,7 @@ from Combat.Fight.attack_rolls import armor_text
 from Combat.Fight.health import death_state
 from Combat.Fight.saves import save_reminder
 from .dialogs_mixin import _damage_entry_text, _speed_text
+from Core.Definitions import enum_text
 from Core.Rules import ability_modifier
 from Combat.Fight.monster_actions import (
     LEGENDARY_ACTIONS_PER_ROUND,
@@ -698,8 +699,7 @@ def _add_defenses(layout: QVBoxLayout, char: dict):
         if texts or given.get(label)
     ]
     condition_immunities = [
-        c.value if hasattr(c, "value") else str(c)
-        for c in char.get("condition_immunities") or []
+        enum_text(c) for c in char.get("condition_immunities") or []
     ] + given.get("Cond. Immune", [])
     if not defense_rows and not condition_immunities:
         return

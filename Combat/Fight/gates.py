@@ -44,7 +44,8 @@ def creature_type_of(char: dict) -> CreatureType | None:
         return CreatureType.HUMANOID
     stated = char.get("monster_type")
     try:
-        return CreatureType(getattr(stated, "value", stated))
+        # A MonsterType (or its text, from a log) has CreatureType's values.
+        return CreatureType(stated)
     except ValueError:
         return None
 

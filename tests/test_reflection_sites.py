@@ -61,26 +61,6 @@ PROBES: dict[tuple[str, str, str], str] = {
         "Grappler.combat_effects",
         "is_unarmed_strike",
     ): "phase 1",
-    # Phase 3: an enum or its text.
-    ("Combat/CombatUIQt/cards_mixin.py", "_add_defenses", "value"): "phase 3",
-    ("Combat/CombatUIQt/dialogs_mixin.py", "_display", "value"): "phase 3",
-    ("Combat/Fight/damage.py", "_damage_type_value", "value"): "phase 3",
-    ("Combat/Fight/gates.py", "creature_type_of", "value"): "phase 3",
-    ("Combat/Fight/saves.py", "is_immune_to", "value"): "phase 3",
-    ("Combat/PlayerCombatant.py", "combatant_from_character", "value"): "phase 3",
-    ("Combat/WildShape.py", "can_cast_in_form", "value"): "phase 3",
-    ("Model/Content/CombatGates.py", "_gate_to_dict", "value"): "phase 3",
-    ("Presentation/CreatureStatBlocks.py", "_display", "value"): "phase 3",
-    (
-        "CharacterContent/Features/CharacterFeats/GeneralFeats.py",
-        "FeyTouched.combat_effects",
-        "value",
-    ): "phase 3",
-    (
-        "CharacterContent/Features/CharacterFeats/OriginFeats.py",
-        "MagicInitiate.combat_effects",
-        "value",
-    ): "phase 3",
     # Phase 4: a stat-block ability, or the dict it becomes in a saved log.
     ("Combat/Arena/speeds.py", "_trait_names", "name"): "phase 4",
     ("Combat/CombatUIQt/arena_mixin.py", "_has_trait", "name"): "phase 4",

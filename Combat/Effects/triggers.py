@@ -460,11 +460,7 @@ class HitFiring:
             # The size it has now: Enlarge makes a Medium creature Large.
             size = size_in_use(self.target)
             shown = f" ({size.value})" if size else ""
-            hits = (
-                outcome.hits
-                if isinstance(outcome, AttackOutcome)
-                else event is not TriggerEvent.MISS
-            )
+            hits = outcome.hits if isinstance(outcome, AttackOutcome) else event.hits
             verb = "hits" if hits else "misses"
             head = f"{owner} {verb} {target}{shown}"
         parts = [f"{head}: use {self.row.name}?"]
@@ -544,12 +540,8 @@ class HitFiring:
                 f"{self.target['name']}: {self.caster}'s {self.row.name}"
                 f" (before its attack roll{why})"
             )
-        hits = (
-            self.outcome.hits
-            if isinstance(self.outcome, AttackOutcome)
-            else event is not TriggerEvent.MISS
-        )
-        on = "a hit" if hits else "a miss"
+        attack = self.outcome if isinstance(self.outcome, AttackOutcome) else None
+        on = "a hit" if (attack.hits if attack else event.hits) else "a miss"
         return f"{self.target['name']}: {self.caster}'s {self.row.name} (on {on}{why})"
 
 

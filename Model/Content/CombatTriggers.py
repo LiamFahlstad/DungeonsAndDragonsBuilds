@@ -66,6 +66,12 @@ class TriggerEvent(StrEnum):
     USES = "uses"  # the owner uses another row of the same source (`after`)
     ATTACKS = "attacks"  # another creature makes an attack roll, before it
 
+    @property
+    def hits(self) -> bool:
+        """Whether an attack this fires on counts as a hit when its
+        outcome doesn't say (Combat/Effects/triggers.py): all but MISS."""
+        return self is not TriggerEvent.MISS
+
 
 # The events made by an attack roll, which know its kind and whether it was
 # a Critical Hit.

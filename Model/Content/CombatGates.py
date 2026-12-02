@@ -23,7 +23,7 @@ Exhaustion" is two). The fight settles each test where it rolls the save
 GM instead (plan principle 8).
 """
 
-from enum import StrEnum
+from enum import Enum, StrEnum
 from typing import Any
 
 import attr
@@ -240,7 +240,7 @@ def _gate_to_dict(gate: SaveGate) -> dict:
         if isinstance(value, tuple):
             data[field.name] = [item.value for item in value]
         else:
-            data[field.name] = getattr(value, "value", value)
+            data[field.name] = value.value if isinstance(value, Enum) else value
     return data
 
 

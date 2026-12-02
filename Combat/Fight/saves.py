@@ -624,7 +624,7 @@ def is_immune_to(char: dict, condition: str) -> bool:
     sheet = char.get("_stat_block")
     if sheet is not None:
         immunities += sheet.condition_immunities()
-    return any(getattr(i, "value", i) == condition for i in immunities)
+    return any(i == condition for i in immunities)
 
 
 def known_save_dc(char: dict | None) -> int | None:

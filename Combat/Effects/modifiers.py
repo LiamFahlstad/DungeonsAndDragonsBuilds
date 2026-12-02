@@ -285,20 +285,18 @@ def asks_distance(modifier: AttackerDistance) -> bool:
     return modifier.within_ft is not None or modifier.farther_than_ft is not None
 
 
-def settled_by_distance(
-    modifier: AttackerDistance, distance_ft: int | None
-) -> bool | None:
+def settled_by_distance(modifier: AttackerDistance, feet: int | None) -> bool | None:
     """Whether a modifier's attacker distance (`within_ft`,
-    `farther_than_ft`) holds for an attacker `distance_ft` feet from the
+    `farther_than_ft`) holds for an attacker `feet` feet from the
     creature the modifier is on. None for one that asks no distance, or with
     no distance (either creature off the map, or no attacker known): the
     GM's to judge."""
     within, farther = modifier.within_ft, modifier.farther_than_ft
-    if distance_ft is None or (within is None and farther is None):
+    if feet is None or (within is None and farther is None):
         return None
     if within is not None:
-        return distance_ft <= within
-    return farther is not None and distance_ft > farther
+        return feet <= within
+    return farther is not None and feet > farther
 
 
 def _distance_asked(modifier: AttackerDistance):
