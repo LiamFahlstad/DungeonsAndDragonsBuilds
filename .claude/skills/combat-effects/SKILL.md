@@ -45,7 +45,7 @@ draft gets sent back:
 ## Where they live
 
 In the spell's **class**, `CharacterContent/Spells/SpellClasses/<Level>.py`
-(`Cantrips.py`, `Level1.py`, ...; see `SpellFactory/ClassSpell.py`):
+(`Cantrips.py`, `Level1.py`, ...; see `Model/Content/ClassSpell.py`):
 
 ```python
 class Fireball(ClassSpell):

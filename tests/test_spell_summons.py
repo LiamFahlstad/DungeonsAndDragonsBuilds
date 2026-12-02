@@ -1,14 +1,15 @@
-"""Spell.summons: a spell's summon specs come from the registry in
-CharacterContent/Summons/SpellSummons.py, looked up by the spell's name
-(Notes/summon-framework-plan.md, S4.2)."""
+"""Spell.summons: a spell summons nothing unless its class overrides
+summons() (CharacterContent/Summons/SpellSummons.py has the factories;
+Notes/summon-framework-plan.md, S4.2, and Notes/spell-identity-plan.md,
+step 2)."""
 
 from functools import cache
 
 import pytest
 
-from CharacterContent.Spells.SpellFactory import SpellFactory
-from CharacterContent.Summons.SpellSummons import SPELL_SUMMONS
+from CharacterContent.Spells.SpellFactory import ClassSpell, SpellFactory
 from Core.Definitions import Ability
+from Model.Content.Spell import Spell
 from Model.Content.Summons import SummonContext, SummonSpec
 from Model.View import CharacterView
 from tests._snapshot_helpers import build
@@ -26,30 +27,37 @@ def _never_built(character: CharacterView, ctx: SummonContext):
     raise AssertionError("the stat block isn't built in these tests")
 
 
-def test_a_spell_without_an_entry_summons_nothing():
-    assert "Fireball" not in SPELL_SUMMONS
+def test_a_spell_without_an_override_summons_nothing():
     assert SpellFactory.create("Fireball", Ability.INTELLIGENCE).summons(_sheet()) == []
 
 
-def test_a_registered_spell_returns_its_factorys_spec(monkeypatch):
+def test_an_override_gets_the_ability_this_copy_is_cast_with(monkeypatch):
     spec = SummonSpec(name="Bestial Spirit", build=_never_built)
     abilities: list[Ability | None] = []
 
-    def factory(ability: Ability | None) -> SummonSpec:
-        abilities.append(ability)
-        return spec
+    def summons(self, character: CharacterView) -> list[SummonSpec]:
+        abilities.append(self.spell_casting_ability)
+        return [spec]
 
-    # monkeypatch.setitem removes the entry again when the test ends.
-    monkeypatch.setitem(SPELL_SUMMONS, "Summon Beast", factory)
+    summon_beast = ClassSpell.named("Summon Beast")
+    # monkeypatch.setattr puts the class's own summons() back when the test ends.
+    monkeypatch.setattr(summon_beast, "summons", summons)
 
     spell = SpellFactory.create("Summon Beast", Ability.WISDOM)
     assert spell.summons(_sheet()) == [spec]
-    # The factory gets the ability this copy of the spell is cast with.
     assert abilities == [Ability.WISDOM]
 
 
-@pytest.mark.parametrize("spell_name", sorted(SPELL_SUMMONS))
-def test_every_entry_is_a_summon_tagged_spell(spell_name):
-    # A typo in a registry key would silently summon nothing.
-    assert spell_name in SpellFactory.spell_names()
-    assert "summon" in SpellFactory.create(spell_name).usage_tags
+SUMMONING_CLASSES = [
+    spell_class
+    for spell_class in ClassSpell.all_classes()
+    if spell_class.summons is not Spell.summons
+]
+
+
+@pytest.mark.parametrize(
+    "spell_class", SUMMONING_CLASSES, ids=[c.rules.name for c in SUMMONING_CLASSES]
+)
+def test_every_summoning_class_is_summon_tagged(spell_class):
+    # A spell that summons a creature carries the Summon chip.
+    assert "summon" in spell_class.rules.usage_tags

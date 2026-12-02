@@ -13,6 +13,7 @@ from Model.Content.CombatEffect import CombatEffect
 from Model.Content.CombatGates import CreatureType
 from Model.Content.CombatModifiers import Aura, Modifier, Movement
 from Model.Content.Effect import Effect
+from Model.Content.FeatureTags import FeatureTarget, UsageTag
 from Model.Content.FeatureText import Block
 from Model.Creatures.Combatants import ExtendedCombatantData
 from Model.Ledger.LedgerWriter import LedgerWriter
@@ -23,9 +24,8 @@ from Model.View import CharacterView
 # ActionType (imported above) lives in its own module so CombatEffect can use
 # it too; everything else imports it from here.
 
-# A feature's or spell's functional role, shown as a chip on its card (the
-# usage-tags skill has the rubric).
-UsageTag = Literal["heal", "buff", "control", "damage", "utility", "summon"]
+# UsageTag and FeatureTarget live in FeatureTags.py so the spell types can
+# use them without importing this module; import them from either.
 
 
 @dataclass
@@ -190,18 +190,6 @@ def regained_on_from_uses(uses: FeatureUses | None) -> RegainedOn | None:
     if "initiative" in cadence:
         return RegainedOn.INITIATIVE_ROLL
     return RegainedOn.OTHER
-
-
-class FeatureTarget(str, Enum):
-    """Who or what a feature's effect can be aimed at, as stated in the
-    feature's own description."""
-
-    SELF = "self"
-    ALLY = "ally"
-    CREATURE = "creature"
-    ENEMY = "enemy"
-    OBJECT = "object"
-    AREA = "area"
 
 
 class TimeUnit(Enum):

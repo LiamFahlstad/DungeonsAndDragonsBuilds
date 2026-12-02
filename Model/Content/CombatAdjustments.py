@@ -44,7 +44,7 @@ button (`adjusted_effects`: the row itself, never a variant).
 from __future__ import annotations
 
 from enum import IntEnum, StrEnum
-from typing import TYPE_CHECKING, ClassVar, Iterable, Protocol
+from typing import ClassVar, Iterable, Protocol
 
 import attr
 
@@ -57,9 +57,7 @@ from Model.Content.CombatEffect import (
     CombatEffect,
 )
 from Model.Content.CombatModifiers import Modifier
-
-if TYPE_CHECKING:
-    from CharacterContent.Spells.SpellFactory.Enums import School
+from Model.Content.SpellEnums import School
 
 
 class Rows(StrEnum):
@@ -77,7 +75,7 @@ class Spells:
     """The spells an adjustment applies to: their casting with a slot, or a
     feature's casting of them (a row with `spell=`), unless `with_slot`."""
 
-    school: "School | None" = None
+    school: School | None = None
     on_list: CharacterClass | None = None  # on that class's spell list
     min_level: int = 0
     max_level: int = 9

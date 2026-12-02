@@ -1,9 +1,17 @@
-"""What each summon spell summons: the hand-written part of a spell, kept
-apart from the scraped spell JSON, as a spell class's usage_tags are.
+"""What summon spells summon: the factories that make a spell's SummonSpec
+(Model/Content/Summons.py). Notes/summon-framework-plan.md, Appendix A,
+lists which spells get one and in which step.
 
-`Spell.summons` looks a spell up here by name. Each entry is a factory that
-makes the spell's SummonSpec (Model/Content/Summons.py); Notes/summon-
-framework-plan.md, Appendix A, lists which spells get one and in which step.
+A summoning spell's class (CharacterContent/Spells/SpellClasses) overrides
+Spell.summons() and calls its factory here, as a feature overrides
+Feature.summons. (This used to be a SPELL_SUMMONS table keyed by spell name,
+which Spell.summons() looked up; the base spell types moved to Model, which
+can't import content, so the class says it itself. Notes/spell-identity-
+plan.md, step 2.)
+
+    class SummonBeast(ClassSpell):
+        def summons(self, character: CharacterView) -> list[SummonSpec]:
+            return [bestial_spirit(self.spell_casting_ability)]
 
 A factory takes the casting ability of the spell it summons for (the
 `spell_casting_ability` it was granted with, or None), not the character:
@@ -19,7 +27,3 @@ from Core.Definitions import Ability
 from Model.Content.Summons import SummonSpec
 
 SpellSummonFactory = Callable[[Ability | None], SummonSpec]
-
-# Spell name (as in the spell JSON) -> the factory of what it summons.
-# Filled in by the plan's Phase 4 steps (S4.5 onwards).
-SPELL_SUMMONS: dict[str, SpellSummonFactory] = {}

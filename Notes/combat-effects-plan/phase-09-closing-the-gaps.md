@@ -72,7 +72,7 @@ features with nothing to put on a creature.
 | Monster abilities, homebrew (204) | 65 structured + 37 with effects | | 102 freeform | 9.13, Appendix A.6 |
 | Items: potions, scrolls, poisons, wondrous items (39 classes) | 0 | | **all** | No item reaches the combat picker (9.8) |
 | Magic weapons and armor (38 classes) | fixed extra damage only | | 21 with text-only riders | 9.8, 9.2 |
-| Summon spells (`SPELL_SUMMONS`) | 0 | | **all** | The table is empty (9.9) |
+| Summon spells (`summons()` on a spell's class) | 0 | | **all** | No spell class overrides it yet (9.9) |
 
 ## The worst gaps (rank 7+)
 
@@ -120,7 +120,7 @@ which Decision 9 allows.
 | 9.6 | "Ends early when ..." (`EndsWhen`, Decision 23; **done** but for the side-gated ones, R177) | 7 | Field | Invisibility ends as its bearer attacks, deals damage or casts; Sleep's target wakes when it takes damage; each in the same undo step as what ended it, and an old log replays the same |
 | 9.7 | Rows used again on later turns, and marks that move (**done** but for moving on the map, R178) | 7 | Field | Spiritual Weapon's later attack is a row of the running spell, with no slot spent; Hunter's Mark moves to a new target when its target drops to 0 |
 | 9.8 | Items in the picker (Decision 24; potions **done**, R179) | 7 | Field | A character with a Potion of Healing has a row that heals 2d4 + 2 and says it was drunk; a magic weapon's rider is a row after its weapon's, as Weapon Mastery's are |
-| 9.9 | Spell summons (`SPELL_SUMMONS`) | 6 | Field/content | Per the summon-framework plan's steps: Find Familiar, Summon Beast and Conjure Animals bring a combatant with its stat block |
+| 9.9 | Spell summons (`summons()` on a spell's class) | 6 | Field/content | Per the summon-framework plan's steps: Find Familiar, Summon Beast and Conjure Animals bring a combatant with its stat block |
 | 9.10 | Gates on saves and immunities, and saves at other times (**who saves done**, R183; **saves at other times done** but for the escape checks, R184) | 6 | Field | **Done**: Hold Person does nothing to a non-Humanoid; Shatter's save has Disadvantage for a Construct; Grease's save is asked as a creature enters the area (R174); Enlarge/Reduce asks an unwilling target for its save; Sleep's second save makes a failing target Unconscious; Tasha's target saves with Advantage as it takes damage. Left: Protection from Evil and Good's and Freedom of Movement's gated immunities, Sculpt Spells, Mantle of Majesty, Eldritch Strike, and the escape checks (Entangle, Ensnaring Strike) |
 | 9.11 | Hit and damage riders, and one casting with several targets (**weapon cantrips done**, R185; **answers before damage done**, R186; **attacks with the weapon just used done**, R187) | 6 | Field/Engine | **Done**: Green-Flame Blade's and Booming Blade's attack takes the wielder's weapon row and its cantrip dice scale; Absorb Elements is asked before the damage it resists, and its Resistance counts against it; Horde Breaker is asked after a weapon attack, hit or miss, with that weapon's row. Left: Enlarge's +1d4 and Reduce's -1d4 count on weapon hits |
 | 9.12 | What the bearer adds or chooses later, badge endings and resources | 6 | Field | Bardic Inspiration is asked after its bearer fails a D20 Test the simulator rolls, then spent; Haste's lethargy is given as Haste ends; Spare the Dying makes its target Stable |
@@ -308,12 +308,13 @@ Swiftness, Enlarge, Resistance (a row per type), Guarding, Resolve. Left:
 
 ### 9.9 Spell summons
 
-`SPELL_SUMMONS` in
-[CharacterContent/Summons/SpellSummons.py](../../CharacterContent/Summons/SpellSummons.py)
-is empty ("Filled in by the plan's Phase 4 steps"), so no summon spell
+No spell class overrides `summons()` yet (a summoning spell's class calls a
+factory in
+[CharacterContent/Summons/SpellSummons.py](../../CharacterContent/Summons/SpellSummons.py);
+it was the `SPELL_SUMMONS` table until 2026-12-02), so no summon spell
 (Find Familiar, Summon Beast, Conjure Animals, Animate Dead, Spiritual
 Weapon's force, ...) brings a combatant with its stat block. Rank 6. The
-registry and its steps are
+factories and their steps are
 [summon-framework-plan.md](../summon-framework-plan.md)'s (S4.x); this step
 only tracks it. Class companions (Steel Defender, Drake Companion,
 Reanimated Companion) are built elsewhere (`Combat/Fight/summons.py`).

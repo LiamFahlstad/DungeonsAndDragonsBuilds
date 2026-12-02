@@ -56,7 +56,7 @@ AUTHORING: dict[str, str] = {
         "an ability's combat effects, reach and range, for"
         " generate_monsters.py and an old log's ability as it loads (4.3)"
     ),
-    "CharacterContent/Spells/SpellFactory/SpellFields.py": (
+    "Model/Content/SpellFields.py": (
         "a scraped spell record's casting time, range, components and"
         " duration, read when it's converted into a spell class"
     ),

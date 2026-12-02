@@ -22,7 +22,7 @@ Your three goals, in priority order:
 ```bash
 PYTHONPATH=. python - <<'EOF'
 from CharacterContent.Spells.SpellFactory import SpellFactory as F
-from CharacterContent.Spells.SpellFactory.ClassSpell import ClassSpell
+from Model.Content.ClassSpell import ClassSpell
 LEVEL = 5  # or filter on classes / names
 for name in sorted(F.spell_names()):
     s = F.create(name)

@@ -292,6 +292,7 @@ tests/test_layering.py lets content import only core/helpers/records/model/conte
 
 **History**
 - 2026-11-05 main-session: found
+- 2026-12-02 claude-main-session: 2026-12-02: SPELL_SUMMONS is gone (spell-identity-plan step 2); a summoning spell's class overrides summons() instead. The import constraint is unchanged: the class is content too.
 
 ### DI-059 · Tests: intermittent UnicodeDecodeError ('charmap' codec, byte 0x8d) in a background thread
 - **Status:** open
@@ -593,6 +594,7 @@ Fails on 77f56228 (clean tree, seen 2026-11-29 while building plan step 9.11). M
 
 **History**
 - 2026-11-29 main-session: found
+- 2026-12-02 claude-main-session: Same as DI-134 (duplicate): the CombatAdjustments part is fixed by spell-identity-plan step 2; the typing.cast part remains.
 
 ### DI-131 · Combatant snapshots: 11 builds lose subclass features from their combatant (Mantle of Inspiration, Land's Aid, Quivering Palm, Hand of Harm, Starry Form, ...)
 - **Status:** open
@@ -621,6 +623,48 @@ combat_modifiers, attacks_per_attack_action and aura (Model/Content/Feature.py) 
 - **Where:** `Model/Content/CombatAdjustments.py`, `tests/test_layering.py`
 
 On HEAD ce1251ab (checked on a clean git archive export) three layering tests fail: test_imports_point_down (Model/Content/CombatAdjustments.py imports the content layer), test_no_type_checking_blocks (CombatAdjustments.py has a TYPE_CHECKING block) and test_no_cast (typing.cast in tests/test_always_on_modifiers.py, test_attack_action.py, test_damage_outcomes.py, test_items.py, test_now_rows.py, test_strike_triggers.py). Likely from the recent dice-plan commits. Fix: move the content import out of Model (or pass the value in), and replace the casts with typed fixtures or isinstance asserts.
+
+**History**
+- 2026-12-02 claude-main-session: found
+- 2026-12-02 claude-main-session: CombatAdjustments part fixed by spell-identity-plan step 2: School moved to Model/Content/SpellEnums.py, so CombatAdjustments imports it plainly (test_imports_point_down and test_no_type_checking_blocks pass). test_no_cast still fails on the six tests.
+
+### DI-135 · Design smell: feat spell choices typed str instead of the spell enums they allow
+- **Status:** in-progress
+- **Area:** design-smell
+- **Where:** `CharacterContent/Features/CharacterFeats/OriginFeats.py:330`, `CharacterContent/Features/CharacterFeats/GeneralFeats.py:3500`, `CharacterContent/Features/CharacterFeats/EpicBoon.py:402`
+
+Feats that let a player choose a spell (Magic Initiate and its per-class subclasses, Aberrant Dragonmark-style feats, Epic Boon of Spell Recall, ...) take spell: str / cantrip_1: str and check or convert by hand (_resolve_spell_enum, 'in list(Enum)'). Fragile: pyright can't check a build's pick, and the Character Creator shows a free-text box (EditorKind.STR). Fix, as done for Fey Touched and Shadow Touched (getattr-cleanup-plan R3): type the parameter as the StrEnum(s) it allows (a module alias like FeyTouchedSpell = DivinationLevel1Spells | EnchantmentLevel1Spells), check with isinstance, and the creator offers a dropdown. Check each feat's builds still pass enum members first.
+
+**History**
+- 2026-12-02 claude-main-session: found
+- 2026-12-02 claude-main-session: marked in-progress; In getattr-cleanup-plan.md, phase 3 (step 3.4)
+
+### DI-136 · SpellLists.py's school enums miss the 15 Dunamancy spells (school text carries the note)
+- **Status:** open
+- **Area:** character-engine-dev
+- **Where:** `CharacterContent/Spells/SpellGenerator.py:91`, `tests/test_spell_list.py`
+
+SpellGenerator files each spell under (spell.school, level), and ClassSpell.school is the text with the note ('Evocation (Dunamancy:Graviturgy)'), which isn't in SCHOOL_ORDER, so the school enums never list Wristpocket, Pulse Wave, Gravity Sinkhole, Sapping Sting and 11 more (the Wizard enums do have them, DI-090). Effect: a Conjurer/Evoker/... savant table or school-typed choice can't pick them. Fix: group by spell.school_enum.value. The spell-identity plan replaces these enums with SpellList, which reads rules.school and has them; tests/test_spell_list.py's ENUMS_MISS lists the 15 as the known difference until then. No sheet changes.
+
+**History**
+- 2026-12-02 claude-main-session: found
+
+### DI-137 · test_linked_badges: Turn Undead counts 3 conditions received, the test expects 2
+- **Status:** open
+- **Area:** combat-simulator
+- **Where:** `tests/test_linked_badges.py`
+
+tests/test_linked_badges.py::test_turn_undead_gives_its_badge_with_the_features_card fails: tiger['stats']['conditions_received'] == 3, expected 2 (Frightened and Incapacitated; the Turn Undead badge itself seems to be counted too). Seen 2026-12-02 on the index tree (HEAD aa9ba7aa plus the staged getattr-cleanup changes to Combat/), without the spell-identity step 2 changes, so it comes from that work or from HEAD. Check whether a linked badge should count as a received condition, then fix the counter or the test.
+
+**History**
+- 2026-12-02 claude-main-session: found
+
+### DI-138 · test_badge_hit_triggers: a when-hit badge gains an EndsWhen(NO_TEMP_HP) the test doesn't expect; the ogre's cold damage is off by 5
+- **Status:** open
+- **Area:** combat-simulator
+- **Where:** `tests/test_badge_hit_triggers.py`
+
+test_the_two_spells_are_described: the triggers tuple has an extra EndsWhen(events=(EndEvent.NO_TEMP_HP,)) (Armor of Agathys-style 'has no Temporary Hit Points left'). test_the_ogre_takes_5_cold_damage_as_its_greatclub_hits: 68 == 68 - 5 (no damage taken). Seen 2026-12-02 on the index tree (HEAD aa9ba7aa plus the staged getattr-cleanup changes), without the spell-identity plan's changes. Decide whether the new EndsWhen belongs (then update the test) or the staged combat changes broke the trigger.
 
 **History**
 - 2026-12-02 claude-main-session: found

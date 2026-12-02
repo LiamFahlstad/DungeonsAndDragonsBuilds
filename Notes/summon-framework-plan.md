@@ -154,14 +154,18 @@ asking a feature five questions.
   `companion_choices()`. Default `[]`. Drake Companion and Reanimated
   Companion are migrated in the same change (they're the only overrides).
 - `Spell.summons(character) -> list[SummonSpec]` on the `Spell` base class,
-  looked up by spell name in a Python registry,
-  `CharacterContent/Summons/SpellSummons.py`:
-  `SPELL_SUMMONS: dict[str, Callable[[Ability | None], SummonSpec]]`. The
+  default `[]`. A summoning spell's class
+  (`CharacterContent/Spells/SpellClasses`) overrides it, as a feature
+  overrides `Feature.summons`, and calls its factory in
+  `CharacterContent/Summons/SpellSummons.py`
+  (`SpellSummonFactory = Callable[[Ability | None], SummonSpec]`). The
   factory gets the spell's `spell_casting_ability` (one character can have
   a spell from two classes, and a spirit's attack bonus and save DC use
   it); the character reaches the spec's `build` / `choices` / `count`
-  when they run. Spell JSON stays untouched (it's scraped data); the
-  registry is the hand-written part, like `_extended.json` is for tags.
+  when they run. *(Revised 2026-12-02: this was a `SPELL_SUMMONS` table
+  keyed by spell name, which `Spell.summons` looked up. The spell base
+  types moved to `Model/Content/`, which can't import content, and every
+  spell is a class now; see the changelog.)*
 - Stat blocks come from three places, all already used in the repo:
   1. hand-built `_build_*` functions in the feature files (Drake, Steel
      Defender, Wildfire Spirit, Vestige, Reanimated);
@@ -779,6 +783,14 @@ them up.
   <spec.name>" (DI-050 fixed), with a new `summon_spec` key so two specs of
   one source stay apart; screenshot.py's `combat --summon / --choice /
   --start / --player-screen / --limited`. DI-051 fixed on the way.
+- 2026-12-02: 3.2 revised by spell-identity-plan step 2: the empty
+  `SPELL_SUMMONS` table is gone, and a summoning spell's class overrides
+  `summons()`. `Spell` moved to `Model/Content/Spell.py`, which may not
+  import `CharacterContent`. Phase 4's steps now each add a `summons()`
+  override to the spell's class, calling a factory in
+  `CharacterContent/Summons/SpellSummons.py`.
+  `tests/test_spell_summons.py` checks that an override gets the copy's
+  casting ability and that every class with one is Summon-tagged.
 
 ## Appendix A. Spell classification
 

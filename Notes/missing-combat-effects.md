@@ -53,7 +53,7 @@ effects still gets a row read from its text, so those lists stop at 8.
 | Monster abilities, homebrew (204) | 65 structured + 37 with effects | | 102 freeform | §8 |
 | Items: potions, scrolls, poisons, wondrous items (39 classes) | 0 | | **all** | No item reaches the combat picker (§9) |
 | Magic weapons and armor (38 classes) | fixed extra damage only | | 21 with text-only riders | §9 |
-| Summon spells (`SPELL_SUMMONS`) | 0 | | **all** | The table is empty (§10) |
+| Summon spells (`summons()` on a spell's class) | 0 | | **all** | No spell class overrides it yet (§10) |
 
 **Tooling gap (rank 5):** `features`, `triggers`, `coverage` and `notes` only
 look at party members. Nothing lists the features no party has, so there is
@@ -791,8 +791,9 @@ character's items other than its weapons.
 
 ## 10. Summons
 
-`SPELL_SUMMONS` in [CharacterContent/Summons/SpellSummons.py](../CharacterContent/Summons/SpellSummons.py)
-is empty ("Filled in by the plan's Phase 4 steps"), so no summon spell (Find
+No spell class overrides `summons()` yet (it calls a factory in
+[CharacterContent/Summons/SpellSummons.py](../CharacterContent/Summons/SpellSummons.py);
+the `SPELL_SUMMONS` table until 2026-12-02), so no summon spell (Find
 Familiar, Summon Beast, Conjure Animals, Animate Dead, Spiritual Weapon's
 force, ...) brings a combatant with its stat block. Rank 6. Class companions
 (Steel Defender, Drake Companion, Reanimated Companion) are built elsewhere
