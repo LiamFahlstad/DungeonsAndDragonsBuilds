@@ -17,6 +17,8 @@ mastery."""
 import re
 from dataclasses import replace
 
+import attr
+
 from Core.Dice import Dice
 from Model.Content.CombatEffect import WeaponAttack
 from Model.Content.WeaponMasteryEffects import mastery_note
@@ -50,7 +52,7 @@ def weapon_rolls(
     die = weapon.get_damage_roll(sheet).value
     bonus = weapon.calculate_damage_bonus_int(sheet) + change
     if die == _FLAT_ONE:
-        dice = Dice.flat(max(1 + bonus, 0))
+        dice = Dice(bonus=max(1 + bonus, 0))
     else:
         dice = Dice.parse(die) + bonus
     rolls = [DamageRoll(dice, weapon.damage_type.value)]
@@ -168,7 +170,7 @@ def _with_weapon(
     trigger = option.trigger
     if attack.just_used and trigger is not None:
         # The same weapon: only after an attack made with it.
-        trigger = replace(trigger, after=weapon.name)
+        trigger = attr.evolve(trigger, after=weapon.name)
     return replace(
         made,
         row_name=f"{option.row_name or option.name} ({weapon.name})",

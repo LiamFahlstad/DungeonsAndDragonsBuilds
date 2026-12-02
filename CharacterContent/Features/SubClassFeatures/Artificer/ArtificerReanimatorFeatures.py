@@ -13,7 +13,7 @@ from Model.Creatures.Combatants import (
 )
 from Model.Creatures.MonsterAbilities import MonsterAbility
 from Core.Definitions import Die
-from Core.Dice import d
+from Core.Dice import Dice
 from Presentation.CreatureStatBlocks import format_creature_stat_block
 from Model.Content.Feature import (
     Feature,
@@ -276,7 +276,7 @@ def _build_reanimated_companion(character: CharacterView) -> ExtendedCombatantDa
                         reach_ft=5,
                         damage=(
                             CombatDamage(
-                                d(1, Die.D4) + intelligence_modifier,
+                                Dice(1, Die.D4) + intelligence_modifier,
                                 DamageType.NECROTIC,
                             ),
                         ),

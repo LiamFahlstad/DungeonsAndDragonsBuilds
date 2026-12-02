@@ -23,9 +23,10 @@ Exhaustion" is two). The fight settles each test where it rolls the save
 GM instead (plan principle 8).
 """
 
-from dataclasses import dataclass, fields
 from enum import StrEnum
 from typing import Any
+
+import attr
 
 from Core.Definitions import Condition, CreatureSize
 
@@ -75,7 +76,7 @@ class GateSide(StrEnum):
     OTHER = "other side"
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class SaveGate:
     """The target's save against the effect `gives` this when every test
     set holds: it's one of `creature_types`, at least `size_at_least`, has
@@ -90,7 +91,7 @@ class SaveGate:
     side: GateSide | None = None
     when: str = ""
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         object.__setattr__(self, "gives", SaveGateResult(self.gives))
         for name, kind in (
             ("creature_types", CreatureType),
@@ -165,7 +166,7 @@ def _types_text(types: tuple[CreatureType, ...]) -> str:
     )
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class CombatGates:
     """Who the effect works on (`creature_types`: only these; empty, any),
     and its SaveGates."""
@@ -173,7 +174,7 @@ class CombatGates:
     creature_types: tuple[CreatureType, ...] = ()
     saves: tuple[SaveGate, ...] = ()
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         if not isinstance(self.creature_types, (tuple, list)):
             raise ValueError(f"creature_types is a tuple, not {self.creature_types!r}")
         object.__setattr__(
@@ -227,12 +228,12 @@ class CombatGates:
             raise ValueError(f"Invalid gates of {where}: {error}") from error
 
 
-_GATE_KEYS = tuple(f.name for f in fields(SaveGate))
+_GATE_KEYS = tuple(f.name for f in attr.fields(SaveGate))
 
 
 def _gate_to_dict(gate: SaveGate) -> dict:
     data: dict = {}
-    for field in fields(gate):
+    for field in attr.fields(type(gate)):
         value = getattr(gate, field.name)
         if value == field.default and field.name != "gives":
             continue

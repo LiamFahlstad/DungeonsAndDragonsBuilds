@@ -28,7 +28,7 @@ from Model.Content.CombatEffect import (
 )
 from Model.Creatures.MonsterAbilities import MonsterAbility
 from Core.Definitions import Die
-from Core.Dice import d
+from Core.Dice import Dice
 from Model.Ledger.LedgerWriter import LedgerWriter
 from Model.View import CharacterView
 from Presentation.CreatureStatBlocks import format_creature_stat_block
@@ -227,7 +227,7 @@ def _build_steel_defender(character: CharacterView) -> ExtendedCombatantData:
                         reach_ft=5,
                         damage=(
                             CombatDamage(
-                                d(1, Die.D8) + 2 + intelligence_modifier,
+                                Dice(1, Die.D8) + 2 + intelligence_modifier,
                                 DamageType.FORCE,
                             ),
                         ),
@@ -243,7 +243,7 @@ def _build_steel_defender(character: CharacterView) -> ExtendedCombatantData:
                 per_day=3,
                 combat_effects=(
                     CombatEffect(
-                        healing=CombatHitPoints(d(2, Die.D8) + intelligence_modifier),
+                        healing=CombatHitPoints(Dice(2, Die.D8) + intelligence_modifier),
                         notes=(
                             "The defender, or one Construct or object it can see"
                             " within 5 feet of it.",

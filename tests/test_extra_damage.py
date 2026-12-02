@@ -220,7 +220,7 @@ def test_a_critical_hit_doubles_the_extra_dice_not_a_number(monkeypatch):
     plan = HitPlan(
         (
             ("Hunter's Mark", Dice.parse("1d6"), "Force"),
-            ("Rage", Dice.flat(2), "Slashing"),
+            ("Rage", Dice(bonus=2), "Slashing"),
         )
     )
     _dice(monkeypatch, d6s=(3, 5))

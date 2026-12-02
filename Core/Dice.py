@@ -4,32 +4,24 @@ Text becomes a `Dice` once, where it enters (content as written, a fight
 log, what the GM types, rules text), and turns back into text only for
 display, as `str(dice)`. Notes/dice-object-plan.md has the whole plan.
 
-    d(2, Die.D6) + 3          # 2d6 + 3
+    Dice(2, Die.D6, bonus=3)  # 2d6 + 3
+    Dice(1, Die.D8) + 2       # 1d8 + 2
+    Dice(bonus=5), Dice()     # 5, 0
     Dice.parse("1d8 - 1")     # text, at a boundary
-    Dice.flat(5), Dice.ZERO   # 5, 0
 
-Content keeps writing dice as text: a field declared with `Converted`, in a
-class made with `converting_dataclass`, turns the text into a `Dice` as the
-object is built.
+Content keeps writing dice as text: an attrs field with
+`converter=Dice.coerce` (the combat model, Model/Content/Combat*.py) turns
+the text into a `Dice` as the object is built.
 """
 
 from __future__ import annotations
 
-import dataclasses
 import math
 import random
 import re
-from typing import (
-    Any,
-    Callable,
-    ClassVar,
-    Generic,
-    Iterable,
-    Protocol,
-    TypeVar,
-    overload,
-)
-from typing import dataclass_transform
+from typing import Iterable, Protocol
+
+import attr
 
 from Core.Definitions import Die
 
@@ -43,9 +35,15 @@ class _Random(Protocol):
     def randint(self, a: int, b: int) -> int: ...
 
 
+@attr.frozen(init=False, repr=False)
 class Dice:
     """An amount: groups of dice plus a flat bonus. "2d6 + 1d4 + 3" is
     terms ((2, D6), (1, D4)) with bonus 3; "5" is no terms and bonus 5.
+
+        Dice(2, Die.D6, bonus=3)          # 2d6 + 3
+        Dice(1, Die.D8) + Dice(1, Die.D6) # more than one kind of die
+        Dice(bonus=5)                     # 5
+        Dice()                            # 0
 
     Terms are normalised: groups with the same die and sign merge ("2d8 +
     1d8" is 3d8), in the order first seen, and the bonus is one number
@@ -53,22 +51,29 @@ class Dice:
     Bane's -1d4. "1d8 - 1d4" keeps both, since it isn't 0d4 and a roll of
     it isn't a roll of 1d8 - 1d4 merged.
 
-    There's no truthiness and no equality with text: `bool(dice)` and
-    `dice == "2d6"` raise TypeError, so code says `dice is None`,
-    `dice.is_zero` or `dice.is_flat`, and compares with a Dice.
+    There's no truthiness: `bool(dice)` raises TypeError, so code says
+    `dice is None`, `dice.is_zero` or `dice.is_flat`.
 
-    Frozen, and not a dataclass on purpose: dataclasses.asdict and other
-    walkers of dataclasses keep it whole instead of opening it into terms
-    and bonus, so it reaches JSON as a Dice and fails loudly there unless
-    the writer gives its text (Combat/EncounterLogs.py does)."""
+    An attrs class, not a dataclass: dataclasses.asdict keeps it whole
+    instead of opening it into terms and bonus. A writer of JSON must give
+    its text (Combat/EncounterLogs.py does)."""
 
-    __slots__ = ("terms", "bonus")
     terms: tuple[tuple[int, Die], ...]
     bonus: int
 
-    ZERO: ClassVar[Dice]  # "0", set below the class
+    def __init__(self, count: int = 0, die: Die | None = None, bonus: int = 0):
+        if die is None and count:
+            raise TypeError(f"{count} dice of what? Write Dice({count}, Die.D6)")
+        self._set(() if die is None else ((count, die),), bonus)
 
-    def __init__(self, terms: Iterable[tuple[int, Die]] = (), bonus: int = 0):
+    @classmethod
+    def _of(cls, terms: Iterable[tuple[int, Die]], bonus: int) -> Dice:
+        """A Dice of these terms and bonus: what the arithmetic builds."""
+        dice = cls.__new__(cls)
+        dice._set(terms, bonus)
+        return dice
+
+    def _set(self, terms: Iterable[tuple[int, Die]], bonus: int) -> None:
         merged: dict[tuple[Die, bool], int] = {}
         for count, die in terms:
             if isinstance(count, bool) or not isinstance(count, int):
@@ -80,27 +85,13 @@ class Dice:
                 merged[key] = merged.get(key, 0) + count
         if isinstance(bonus, bool) or not isinstance(bonus, int):
             raise TypeError(f"a bonus is an int, got {bonus!r}")
+        # Frozen: attrs' own way to set a field in a hand-written __init__.
         object.__setattr__(
             self, "terms", tuple((count, die) for (die, _), count in merged.items())
         )
         object.__setattr__(self, "bonus", bonus)
 
-    def __setattr__(self, name: str, value: Any) -> None:
-        raise AttributeError(f"Dice is frozen: can't set {name}")
-
-    def __delattr__(self, name: str) -> None:
-        raise AttributeError(f"Dice is frozen: can't delete {name}")
-
-    def __reduce__(self):
-        # Pickle and copy build it again, as __setattr__ refuses.
-        return (Dice, (self.terms, self.bonus))
-
-    # Building one
-
-    @classmethod
-    def flat(cls, amount: int) -> Dice:
-        """A flat amount, no dice: Dice.flat(5) is "5"."""
-        return cls((), amount)
+    # Building one from text
 
     @classmethod
     def parse(cls, text: str) -> Dice:
@@ -136,7 +127,7 @@ class Dice:
                     ) from None
                 terms.append((sign * int(match[2] or 1), die))
             position = match.end()
-        return cls(tuple(terms), bonus)
+        return cls._of(terms, bonus)
 
     @classmethod
     def coerce(cls, value: Dice | str | int) -> Dice:
@@ -146,7 +137,7 @@ class Dice:
         if isinstance(value, str):
             return cls.parse(value)
         if isinstance(value, int) and not isinstance(value, bool):
-            return cls.flat(value)
+            return cls(bonus=value)
         raise TypeError(
             f"{value!r} is not dice: give a Dice, text like '2d6 + 3' or an int"
         )
@@ -201,7 +192,7 @@ class Dice:
     def critical(self) -> Dice:
         """What a Critical Hit rolls: the dice twice over, the bonus once.
         1d6 + 2 is 2d6 + 2."""
-        return Dice(tuple((count * 2, die) for count, die in self.terms), self.bonus)
+        return Dice._of(((count * 2, die) for count, die in self.terms), self.bonus)
 
     @property
     def signed(self) -> str:
@@ -239,16 +230,16 @@ class Dice:
 
     def __add__(self, other: Dice | int) -> Dice:
         if isinstance(other, Dice):
-            return Dice(self.terms + other.terms, self.bonus + other.bonus)
+            return Dice._of(self.terms + other.terms, self.bonus + other.bonus)
         if isinstance(other, int) and not isinstance(other, bool):
-            return Dice(self.terms, self.bonus + other)
+            return Dice._of(self.terms, self.bonus + other)
         return NotImplemented
 
     def __radd__(self, other: int) -> Dice:
         return self.__add__(other)
 
     def __neg__(self) -> Dice:
-        return Dice(tuple((-count, die) for count, die in self.terms), -self.bonus)
+        return Dice._of(((-count, die) for count, die in self.terms), -self.bonus)
 
     def __sub__(self, other: Dice | int) -> Dice:
         if isinstance(other, (Dice, int)) and not isinstance(other, bool):
@@ -262,8 +253,8 @@ class Dice:
         """`times` of it: (1d6 + 1) * 3 is 3d6 + 3, as an upcast adds."""
         if isinstance(times, bool) or not isinstance(times, int):
             return NotImplemented
-        return Dice(
-            tuple((count * times, die) for count, die in self.terms), self.bonus * times
+        return Dice._of(
+            ((count * times, die) for count, die in self.terms), self.bonus * times
         )
 
     def __rmul__(self, times: int) -> Dice:
@@ -274,22 +265,7 @@ class Dice:
         grow: 1d10 + 3 with 2d10 is 2d10 + 3. With no dice ("0":
         Green-Flame Blade's before its first step) it's `step` added on."""
         rest = self.terms[1:] if self.terms else ()
-        return Dice(step.terms + rest, self.bonus + step.bonus)
-
-    # Comparing
-
-    def __eq__(self, other: object) -> bool:
-        if isinstance(other, Dice):
-            return self.terms == other.terms and self.bonus == other.bonus
-        if isinstance(other, str):
-            raise TypeError(
-                f"compared {self!r} with text {other!r}: compare with"
-                f" Dice.parse({other!r}), or str(dice) for display"
-            )
-        return NotImplemented
-
-    def __hash__(self) -> int:
-        return hash((self.terms, self.bonus))
+        return Dice._of(step.terms + rest, self.bonus + step.bonus)
 
     def __bool__(self) -> bool:
         raise TypeError(
@@ -301,14 +277,6 @@ def _signed_part(text: str, negative: bool, first: bool) -> str:
     if first:
         return f"-{text}" if negative else text
     return f" - {text}" if negative else f" + {text}"
-
-
-Dice.ZERO = Dice()
-
-
-def d(count: int, die: Die, bonus: int = 0) -> Dice:
-    """`count` dice of `die`, plus `bonus`: d(2, Die.D6, bonus=3) is 2d6 + 3."""
-    return Dice(((count, die),), bonus)
 
 
 def coerce_steps(
@@ -324,90 +292,3 @@ def step_at(steps: Iterable[tuple[int, Dice]], level: int) -> Dice | None:
     first: ((5, 2d8), (11, 3d8)) at level 7 is 2d8."""
     reached = [dice for at, dice in steps if at <= level]
     return reached[-1] if reached else None
-
-
-# The field that converts what it's given.
-
-In = TypeVar("In")
-Out = TypeVar("Out")
-_T = TypeVar("_T")
-
-
-class _Missing:
-    def __repr__(self) -> str:
-        return "MISSING"
-
-
-_MISSING: Any = _Missing()
-
-
-class Converted(Generic[In, Out]):
-    """A dataclass field that converts each value it's given, so a class can
-    take text and hold a Dice:
-
-        @converting_dataclass(frozen=True)
-        class CombatDamage:
-            dice: Converted[Dice | str, Dice] = Converted(Dice.coerce)
-            upcast: Converted[Dice | str | None, Dice | None] = Converted(
-                Dice.coerce_optional, default=None
-            )
-
-    The constructor takes `In` and the field reads back as `Out`. With no
-    `default` the field is required. The class stays a plain dataclass:
-    replace(), fields() and freezing work as usual. It has to be made with
-    converting_dataclass, which tells pyright that a Converted() without a
-    default is a required field."""
-
-    @overload
-    def __init__(self, converter: Callable[[In], Out]) -> None: ...
-
-    @overload
-    def __init__(self, converter: Callable[[In], Out], *, default: In) -> None: ...
-
-    def __init__(
-        self, converter: Callable[[In], Out], *, default: Any = _MISSING
-    ) -> None:
-        self.converter = converter
-        self.default = default
-        self.name = ""
-
-    def __set_name__(self, owner: type, name: str) -> None:
-        self.name = name
-        self.slot = f"_converted_{name}"
-
-    def __get__(self, instance: object | None, owner: type | None = None) -> Out:
-        if instance is None:
-            # What dataclasses read as the field's default: none raises.
-            if self.default is _MISSING:
-                raise AttributeError(self.name)
-            return self.converter(self.default)
-        try:
-            return instance.__dict__[self.slot]
-        except KeyError:
-            raise AttributeError(self.name) from None
-
-    def __set__(self, instance: object, value: In) -> None:
-        # A frozen dataclass's own __setattr__ refuses before this is reached;
-        # only its __init__ (through object.__setattr__) gets here.
-        try:
-            converted = self.converter(value)
-        except (TypeError, ValueError) as error:
-            # Say whose field it was: "HitPointMaximum.amount: '2d0' has a d0".
-            raise type(error)(
-                f"{type(instance).__name__}.{self.name}: {error}"
-            ) from None
-        instance.__dict__[self.slot] = converted
-
-
-@dataclass_transform(field_specifiers=(dataclasses.field, Converted))
-def converting_dataclass(
-    *, frozen: bool = False, eq: bool = True
-) -> Callable[[type[_T]], type[_T]]:
-    """dataclasses.dataclass, for a class with Converted fields: the same
-    class at runtime, and pyright reads `Converted(...)` with no default as
-    a required field instead of one with a default."""
-
-    def make(cls: type[_T]) -> type[_T]:
-        return dataclasses.dataclass(frozen=frozen, eq=eq)(cls)
-
-    return make

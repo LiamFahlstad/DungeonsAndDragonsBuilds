@@ -33,6 +33,8 @@ from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, replace
 from typing import TypeVar
 
+from attr import evolve
+
 from Core.Definitions import Ability, Condition, CreatureSize
 from Core.Dice import Dice
 from Core.Rules import ability_modifier
@@ -300,7 +302,7 @@ def settled_by_distance(modifier, distance_ft: int | None) -> bool | None:
 def _distance_asked(modifier):
     """A modifier whose attacker distance the map can't settle, as a `when`
     for the GM to judge: Prone's "the attacker is within 5 feet of it"."""
-    return replace(
+    return evolve(
         modifier,
         when=attacker_distance_text(modifier),
         within_ft=None,
@@ -330,7 +332,7 @@ def _settled_against(
         if holds is None:
             settled.append((label, _distance_asked(modifier)))
         elif holds:
-            counted = replace(modifier, within_ft=None, farther_than_ft=None)
+            counted = evolve(modifier, within_ft=None, farther_than_ft=None)
             settled.append((_at_distance(label, distance_ft), counted))
     return settled
 
@@ -464,13 +466,13 @@ def _as_seen(
     if not modifier.seen_attacker or modifier.when or attacker is None:
         return modifier
     if seen.can is False:
-        return replace(modifier, when=_TARGET_SEES)
+        return evolve(modifier, when=_TARGET_SEES)
     if seen.can:
         return modifier
     if has_condition(attacker, Condition.INVISIBLE) or has_condition(
         target, Condition.BLINDED
     ):
-        return replace(modifier, when=f"{target['name']} can see the attacker")
+        return evolve(modifier, when=f"{target['name']} can see the attacker")
     return modifier
 
 
@@ -510,7 +512,7 @@ def _settled_by_sight(
         sees = "sees" if seen.can else "doesn't see"
         who = f"the {side[0]} {sees} it{how}"
         if seen.can == side[1]:
-            settled.append((f"{label}, {who}", replace(modifier, when="")))
+            settled.append((f"{label}, {who}", evolve(modifier, when="")))
         elif isinstance(modifier, (D20Mode, AttacksAgainst)):
             notes.append(f"{label}: no {modifier.mode}, {who}")
     return settled, notes
@@ -566,7 +568,7 @@ def _by_allies_against(
         caster = effect.get("caster")
         if attacker is None:
             who = f"one of {caster}'s allies" if caster else "an ally of its giver"
-            found.append((effect, replace(m, when=m.when or f"the attacker is {who}")))
+            found.append((effect, evolve(m, when=m.when or f"the attacker is {who}")))
         elif attacker.get("name") != caster and on_party_side(
             attacker
         ) != on_party_side(target):
@@ -588,7 +590,7 @@ def _by_caster_against(
         caster = effect.get("caster")
         if attacker is None:
             who = caster or "the creature that gave it"
-            found.append((effect, replace(m, when=m.when or f"the attacker is {who}")))
+            found.append((effect, evolve(m, when=m.when or f"the attacker is {who}")))
         elif caster == attacker.get("name"):
             found.append((effect, m))
     return found
@@ -755,8 +757,9 @@ def hit_plan(
     notes: list[str] = []
     at_table: list[str] = []
     for label, modifier in hit_extras(attacker, target):
+        kind = modifier.damage_type.value
         if label in rolled:
-            extras.append((label, Dice.flat(rolled[label]), modifier.damage_type.value))
+            extras.append((label, Dice(bonus=rolled[label]), kind))
             at_table.append(label)
             continue
         weapons_only = modifier.attacks == AttackKind.WEAPON
@@ -765,7 +768,7 @@ def hit_plan(
         if modifier.when or (weapons_only and weapon_attack is None):
             notes.append(f"{label} (not counted): {extra_text(modifier)}")
         else:
-            extras.append((label, modifier.amount, modifier.damage_type.value))
+            extras.append((label, modifier.amount, kind))
     return HitPlan(tuple(extras), tuple(notes), tuple(at_table))
 
 
@@ -1031,7 +1034,7 @@ def rolled_modifiers(
     kept: list[Modifier] = []
     for modifier in modifiers:
         if isinstance(modifier, WhenHit):
-            kept.append(replace(modifier, levels_up=levels_up))
+            kept.append(evolve(modifier, levels_up=levels_up))
             continue
         if not isinstance(modifier, HitPointMaximum) or modifier.rolled:
             kept.append(modifier)
@@ -1044,7 +1047,7 @@ def rolled_modifiers(
         if upcast is not None:
             total += sum(roll(upcast) for _ in range(levels_up))
         if total:
-            kept.append(HitPointMaximum(Dice.flat(total)))
+            kept.append(HitPointMaximum(Dice(bonus=total)))
     return tuple(kept)
 
 

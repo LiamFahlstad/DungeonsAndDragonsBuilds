@@ -215,7 +215,7 @@ def test_a_dexterity_save_gets_the_cover_bonus():
     goblin = _monster("Goblin", (4, 0))
     reading = _cover(_settings({(2, 0): PILLAR}), _player("Archer", (0, 0)), goblin)
     plan = save_plan(with_cover(goblin, reading), "DEX", "Neutral")
-    assert ("Three-Quarters Cover", Dice.flat(5)) in plan.bonuses
+    assert ("Three-Quarters Cover", Dice(bonus=5)) in plan.bonuses
     assert save_plan(with_cover(goblin, reading), "WIS", "Neutral").bonuses == ()
 
 

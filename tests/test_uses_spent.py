@@ -6,6 +6,7 @@ party's replay."""
 
 from dataclasses import replace
 
+import attr
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
@@ -75,7 +76,9 @@ def _burst(char, damage_type: DamageType | None = None):
     )
     if damage_type is None:
         return option
-    rolls = tuple(replace(roll, damage_type=damage_type.value) for roll in option.rolls)
+    rolls = tuple(
+        attr.evolve(roll, damage_type=damage_type.value) for roll in option.rolls
+    )
     return replace(option, rolls=rolls)
 
 
@@ -85,7 +88,7 @@ def test_elemental_burst_is_a_dexterity_save_for_two_focus_points(fight):
     assert burst.feature_name == FOCUS and burst.uses_spent == 2
     assert burst.ability == "DEX"
     # Three rolls of the d12 Martial Arts die at Monk 17, of a type picked.
-    assert [roll.dice for roll in burst.rolls] == ["3d12"]
+    assert [str(roll.dice) for roll in burst.rolls] == ["3d12"]
     assert burst.summary.startswith("17/17, 2 a use")
     effect = next(
         e

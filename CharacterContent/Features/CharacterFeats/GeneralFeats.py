@@ -1,3 +1,5 @@
+import attr
+
 from CharacterContent.Spells.SpellLists import (
     AbjurationLevel1Spells,
     AbjurationLevel2Spells,
@@ -78,7 +80,6 @@ from Model.Content.Improvements import (
     GrantWeaponProficiency,
     GrantLanguage,
 )
-from dataclasses import replace
 
 from Core.Definitions import Ability, DamageType, Language, Sense, Skill
 from CharacterContent.Items.Weapons import WeaponProficiency
@@ -704,7 +705,7 @@ class Grappler(_AbilityScoreFeat):
             once_per_turn=True,
             when="the Unarmed Strike was part of the Attack action on your turn",
         )
-        return [replace(grapple, name="Punch and Grab", trigger=trigger)]
+        return [attr.evolve(grapple, name="Punch and Grab", trigger=trigger)]
 
 
 class GreatWeaponMaster(_AbilityScoreFeat):

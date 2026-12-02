@@ -93,7 +93,7 @@ def _save_bonuses(char, chars, distance) -> tuple:
 def test_an_ally_within_10_feet_adds_the_paladins_charisma_modifier():
     edmund, clover = _paladin(), _player()
     bonuses = _save_bonuses(clover, [edmund, clover], _feet({("Edmund", "Clover"): 10}))
-    assert bonuses == (("Edmund's Aura of Protection", Dice.flat(3)),)
+    assert bonuses == (("Edmund's Aura of Protection", Dice(bonus=3)),)
 
 
 def test_an_ally_farther_than_10_feet_gets_nothing():
@@ -151,14 +151,14 @@ def test_of_two_paladins_only_the_better_aura_counts():
     edmund, gabriel, clover = _paladin(), _paladin("Gabriel", charisma=1), _player()
     near = _feet({("Edmund", "Clover"): 5, ("Gabriel", "Clover"): 5})
     assert _save_bonuses(clover, [gabriel, edmund, clover], near) == (
-        ("Edmund's Aura of Protection", Dice.flat(3)),
+        ("Edmund's Aura of Protection", Dice(bonus=3)),
     )
 
 
 def test_aura_expansion_reaches_30_feet_and_the_bonus_is_at_least_1():
     edmund, clover = _paladin(level=18, charisma=-1), _player()
     bonuses = _save_bonuses(clover, [edmund, clover], _feet({("Edmund", "Clover"): 30}))
-    assert bonuses == (("Edmund's Aura of Protection", Dice.flat(1)),)
+    assert bonuses == (("Edmund's Aura of Protection", Dice(bonus=1)),)
 
 
 # ---------------------------------------------------------------------------
@@ -251,10 +251,10 @@ def test_the_fight_gives_an_allys_save_the_aura_from_the_map(tmp_path):
     ui.arena_settings.in_use = True
     edmund[POSITION_KEY], clover[POSITION_KEY] = [0, 0], [2, 0]  # 10 ft.
     assert save_plan(ui.fight.with_auras(clover), "WIS", NEUTRAL).bonuses == (
-        ("Edmund's Aura of Protection", Dice.flat(3)),
+        ("Edmund's Aura of Protection", Dice(bonus=3)),
     )
     assert save_plan(ui.fight.covered(None, clover), "WIS", NEUTRAL).bonuses == (
-        ("Edmund's Aura of Protection", Dice.flat(3)),
+        ("Edmund's Aura of Protection", Dice(bonus=3)),
     )
     clover[POSITION_KEY] = [3, 0]  # 15 ft.
     assert save_plan(ui.fight.with_auras(clover), "WIS", NEUTRAL).bonuses == ()

@@ -10,7 +10,7 @@ from Model.Content.CombatArea import CombatArea, CombatAreaShape
 from Model.Content.CombatEffect import CombatDamage, CombatEffect, EffectRoll
 from Model.Creatures.MonsterAbilities import MonsterAbility
 from Core.Definitions import Die
-from Core.Dice import d
+from Core.Dice import Dice
 from Core.Definitions import CharacterClass, DamageType
 from Model.Content.Feature import (
     Feature,
@@ -111,7 +111,7 @@ def _build_wildfire_spirit(
                         range_ft=60,
                         damage=(
                             CombatDamage(
-                                d(1, Die.D6) + proficiency_bonus, DamageType.FIRE
+                                Dice(1, Die.D6) + proficiency_bonus, DamageType.FIRE
                             ),
                         ),
                     ),
@@ -127,7 +127,7 @@ def _build_wildfire_spirit(
                         dc=SPELL_SAVE_DC_BASE + spell_attack_modifier,
                         damage=(
                             CombatDamage(
-                                d(1, Die.D6) + proficiency_bonus, DamageType.FIRE
+                                Dice(1, Die.D6) + proficiency_bonus, DamageType.FIRE
                             ),
                         ),
                         notes=(

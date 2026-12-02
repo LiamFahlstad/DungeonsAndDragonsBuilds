@@ -16,7 +16,8 @@ can't (a creature off the map, the map not in use: plan principle 8).
 """
 
 from collections.abc import Callable, Iterable
-from dataclasses import replace
+
+import attr
 
 from Combat.Effects.always_on import features_of
 from Combat.Effects.modifiers import AURAS_KEY, has_condition
@@ -91,7 +92,7 @@ def aura_modifiers(
 
 def _with_when(modifier: Modifier, when: str) -> Modifier:
     """`modifier` noted for the GM to judge (`when`), if there's one."""
-    return replace(modifier, when=when) if when else modifier  # type: ignore[call-arg]
+    return attr.evolve(modifier, when=when) if when else modifier
 
 
 def with_auras(char: dict, auras: list[tuple[str, Modifier]]) -> dict:

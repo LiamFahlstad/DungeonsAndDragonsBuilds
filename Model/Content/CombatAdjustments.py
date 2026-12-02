@@ -43,9 +43,10 @@ button (`adjusted_effects`: the row itself, never a variant).
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
 from enum import IntEnum, StrEnum
 from typing import TYPE_CHECKING, ClassVar, Iterable, Protocol
+
+import attr
 
 from Core.Definitions import CharacterClass, Condition, DamageType
 from Core.Dice import Dice
@@ -71,7 +72,7 @@ class Rows(StrEnum):
     ALL = "all"
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class Spells:
     """The spells an adjustment applies to: their casting with a slot, or a
     feature's casting of them (a row with `spell=`), unless `with_slot`."""
@@ -84,7 +85,7 @@ class Spells:
     # casting.
     with_slot: bool = False
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         if not 0 <= self.min_level <= self.max_level <= 9:
             raise ValueError(
                 f"levels {self.min_level}-{self.max_level} aren't 0-9, lowest first"
@@ -102,7 +103,7 @@ class Spells:
         return True
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class Applies:
     """What an adjustment changes: its `parent`'s rows (the feature it's
     granted as an extension of: Mindless Rage's Rage), rows of `features`
@@ -117,7 +118,7 @@ class Applies:
     heals: bool = False
     rows: Rows = Rows.CASTING
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         if not (self.parent or self.features or self.spells):
             raise ValueError("Applies needs parent, features or spells")
 
@@ -159,7 +160,7 @@ class Phase(IntEnum):
     ADD = 2
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class AdjustContext:
     """What a change is made for: the character, the source of the row, the
     adjusting feature's name (for notes), and the row as the change's phase
@@ -196,7 +197,7 @@ class Change:
 # DROP ---------------------------------------------------------------------
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class DropModifier(Change):
     """The source's badge (its own name, or `badge`) no longer gives
     modifiers of `kind` (Roving Aim: Steady Aim's Speed(set_to=0))."""
@@ -207,11 +208,11 @@ class DropModifier(Change):
 
     def make(self, effect, context):
         name = self.badge or context.source.name
-        return replace(
+        return attr.evolve(
             effect,
             conditions=tuple(
                 (
-                    replace(
+                    attr.evolve(
                         c,
                         modifiers=tuple(
                             m for m in c.modifiers if not isinstance(m, self.kind)
@@ -230,15 +231,15 @@ class DropModifier(Change):
 
 def _or_zero(amount: Dice | None) -> Dice:
     """An amount, None (the user types it) counted as 0: "" with 3 more is 3."""
-    return Dice.ZERO if amount is None else amount
+    return Dice() if amount is None else amount
 
 
 def _highest(amount: Dice | None) -> Dice | None:
     """An amount at its dice's highest number: 2d8 + 3 is 19."""
-    return None if amount is None else Dice.flat(amount.maximum)
+    return None if amount is None else Dice(bonus=amount.maximum)
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class MaximizeDice(Change):
     """The dice of its healing (Supreme Healing) or damage (Overchannel)
     aren't rolled: each is its highest number, the slot's extra dice too.
@@ -248,7 +249,7 @@ class MaximizeDice(Change):
     damage: bool = False
     phase: ClassVar[Phase] = Phase.SET
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         if not (self.healing or self.damage):
             raise ValueError("MaximizeDice needs healing or damage")
 
@@ -258,27 +259,27 @@ class MaximizeDice(Change):
             for name in ("healing", "temp_hp"):
                 points = getattr(effect, name)
                 if points is not None and points.dice is not None:
-                    changes[name] = replace(
+                    changes[name] = attr.evolve(
                         points,
                         dice=_highest(points.dice),
                         upcast=_highest(points.upcast),
                     )
         if self.damage and effect.damage:
             changes["damage"] = tuple(
-                replace(
+                attr.evolve(
                     part,
                     dice=_highest(part.dice),
                     upcast=_highest(part.upcast),
                     cantrip=tuple(
-                        (lvl, Dice.flat(d.maximum)) for lvl, d in part.cantrip
+                        (lvl, Dice(bonus=d.maximum)) for lvl, d in part.cantrip
                     ),
                 )
                 for part in effect.damage
             )
-        return replace(effect, **changes) if changes else effect
+        return attr.evolve(effect, **changes) if changes else effect
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class CostsAction(Change):
     """Using it takes `action` instead (a casting as a Bonus Action), or
     none (ActionType.NO_ACTION: Fleet Step's Step of the Wind, as part of
@@ -288,7 +289,7 @@ class CostsAction(Change):
     phase: ClassVar[Phase] = Phase.SET
 
     def make(self, effect, context):
-        return replace(effect, action_type=self.action)
+        return attr.evolve(effect, action_type=self.action)
 
     def conflicts(self, other):
         return isinstance(other, CostsAction) and other.action != self.action
@@ -302,7 +303,7 @@ class CostsAction(Change):
 # ADD ----------------------------------------------------------------------
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class AddNote(Change):
     """A note on the row (Combat Inspiration's two more ways to spend the
     die), after its own."""
@@ -311,10 +312,10 @@ class AddNote(Change):
     phase: ClassVar[Phase] = Phase.ADD
 
     def make(self, effect, context):
-        return replace(effect, notes=effect.notes + (self.text,))
+        return attr.evolve(effect, notes=effect.notes + (self.text,))
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class AddDamage(Change):
     """A damage part more."""
 
@@ -322,10 +323,10 @@ class AddDamage(Change):
     phase: ClassVar[Phase] = Phase.ADD
 
     def make(self, effect, context):
-        return replace(effect, damage=effect.damage + (self.part,))
+        return attr.evolve(effect, damage=effect.damage + (self.part,))
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class AddToOneDamageRoll(Change):
     """`amount` more on one damage roll of the row, of the type of a part it
     deals (one of `damage_types`, if given): Empowered Evocation's
@@ -367,7 +368,7 @@ class AddToOneDamageRoll(Change):
             noun = effect.instances.noun
             roll = f"one {noun}'s damage" if noun else "one damage roll"
             note = f"{context.by}: {self.amount} more on {roll}."
-            return replace(effect, notes=effect.notes + (note,))
+            return attr.evolve(effect, notes=effect.notes + (note,))
         when = self.when
         types = dealt
         if not dealt:
@@ -378,10 +379,10 @@ class AddToOneDamageRoll(Change):
             part = CombatDamage(str(self.amount), types[0], when=when)
         else:
             part = CombatDamage(str(self.amount), None, tuple(types), when=when)
-        return replace(effect, damage=effect.damage + (part,))
+        return attr.evolve(effect, damage=effect.damage + (part,))
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class AddHealing(Change):
     """The row's healing restores `amount` more, and `per_slot_level` more
     for each level of the slot it's cast with (Disciple of Life: 2 + the
@@ -402,9 +403,9 @@ class AddHealing(Change):
         upcast = points.upcast
         if self.per_slot_level:
             upcast = _or_zero(upcast) + self.per_slot_level
-        return replace(
+        return attr.evolve(
             effect,
-            healing=replace(
+            healing=attr.evolve(
                 points,
                 dice=_or_zero(points.dice) + more,
                 upcast=upcast,
@@ -412,7 +413,7 @@ class AddHealing(Change):
         )
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class AddBadgeModifiers(Change):
     """The source's badge (its own name, or `badge`) also gives `modifiers`
     while it's on (Mindless Rage: ConditionImmunity to Charmed and
@@ -424,11 +425,11 @@ class AddBadgeModifiers(Change):
 
     def make(self, effect, context):
         name = self.badge or context.source.name
-        return replace(
+        return attr.evolve(
             effect,
             conditions=tuple(
                 (
-                    replace(c, modifiers=c.modifiers + self.modifiers)
+                    attr.evolve(c, modifiers=c.modifiers + self.modifiers)
                     if c.name == name
                     else c
                 )
@@ -437,7 +438,7 @@ class AddBadgeModifiers(Change):
         )
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class AlsoEnds(Change):
     """Using it also ends these conditions on its target (Mindless Rage:
     Charmed and Frightened as the Rage starts)."""
@@ -447,10 +448,10 @@ class AlsoEnds(Change):
 
     def make(self, effect, context):
         ends = tuple(c for c in self.conditions if c not in effect.ends_conditions)
-        return replace(effect, ends_conditions=effect.ends_conditions + ends)
+        return attr.evolve(effect, ends_conditions=effect.ends_conditions + ends)
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class Adjustment:
     """What a feature changes, and where: `changes` on every row `applies`
     matches. With `variant`, the changes make a row of their own instead,
@@ -462,7 +463,7 @@ class Adjustment:
     changes: tuple[Change, ...]
     variant: str = ""
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         if not self.changes:
             raise ValueError("an Adjustment needs at least one change")
         for change in self.changes:
@@ -473,7 +474,7 @@ class Adjustment:
 # Applying them ------------------------------------------------------------
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class EffectSource:
     """Where a row comes from: the feature whose row it is (an extension's
     own), the spell it casts (a spell's row, or a feature's `spell=` row),
@@ -498,7 +499,7 @@ class SpellLike(Protocol):
     def classes(self) -> list[str]: ...
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class Adjusted:
     """An effect as the character's features change it, which features did,
     and the rows their variants add (each an Adjusted of its own)."""
@@ -551,8 +552,8 @@ def adjusted(
     for variant, pairs in sorted(variants, key=lambda v: (v[0], v[1][0][0])):
         own = _changed(sheet, source, effect, found + pairs)
         name = f"{effect.name or source.name} ({variant})"
-        rows.append(replace(own, effect=replace(own.effect, name=name)))
-    return replace(row, variants=tuple(rows))
+        rows.append(attr.evolve(own, effect=attr.evolve(own.effect, name=name)))
+    return attr.evolve(row, variants=tuple(rows))
 
 
 def _changed(
@@ -574,7 +575,7 @@ def _changed(
             done.add(change)
         effect = change.make(effect, AdjustContext(sheet, source, by, before))
     if notes:
-        effect = replace(effect, notes=effect.notes + notes)
+        effect = attr.evolve(effect, notes=effect.notes + notes)
     return Adjusted(effect, tuple(dict.fromkeys(by for by, _ in found)))
 
 

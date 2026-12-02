@@ -25,9 +25,10 @@ Model/Content/CombatAreaText.py drafts one from rules text, for writing a
 spell's class: never while a fight runs.
 """
 
-from dataclasses import dataclass, fields
 from enum import StrEnum
 from typing import Any
+
+import attr
 
 from Model.Content.ActionType import ActionType
 
@@ -89,7 +90,7 @@ def _is_feet(value: Any, least: int = 1) -> bool:
     return not isinstance(value, bool) and isinstance(value, int) and value >= least
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class CombatArea:
     """An area of effect: its `shape` and `size_ft` (a Sphere's or
     Cylinder's radius, a Cone's or Line's length, a Cube's side, an
@@ -129,7 +130,7 @@ class CombatArea:
     cover: AreaCover | None = None
     difficult: bool = False
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         # Text is taken too ("Sphere"), as a log keeps it.
         if self.shape not in set(CombatAreaShape):
             raise ValueError(
@@ -190,7 +191,7 @@ class CombatArea:
     def to_dict(self) -> dict:
         """The area as plain data, leaving out what's at its default."""
         data: dict = {}
-        for field in fields(self):
+        for field in attr.fields(type(self)):
             value = getattr(self, field.name)
             if value == field.default:
                 continue
@@ -210,7 +211,7 @@ class CombatArea:
             raise ValueError(
                 f"Invalid area of {where}: expected an object, got {data!r}"
             )
-        known = {field.name for field in fields(cls)}
+        known = {field.name for field in attr.fields(cls)}
         unknown = sorted(set(data) - known)
         if unknown:
             raise ValueError(

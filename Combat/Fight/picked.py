@@ -17,6 +17,8 @@ attacker's own dice.
 
 from dataclasses import replace
 
+import attr
+
 from Model.Content.CombatModifiers import AttackKind
 
 from .saves import (
@@ -86,7 +88,7 @@ def _typed_like_the_hit(option: EffectOption, answers: object) -> EffectOption:
     if kind is None or (option.type_choices and kind not in option.type_choices):
         return option
     rolls = tuple(
-        replace(roll, damage_type=kind) if roll.damage_type is None else roll
+        attr.evolve(roll, damage_type=kind) if roll.damage_type is None else roll
         for roll in option.rolls
     )
     return replace(option, rolls=rolls)

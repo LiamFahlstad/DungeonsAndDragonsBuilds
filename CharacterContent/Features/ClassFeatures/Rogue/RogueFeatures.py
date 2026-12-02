@@ -1,4 +1,4 @@
-from dataclasses import replace
+import attr
 
 from Model.Content.Feature import (
     ActionType,
@@ -250,7 +250,7 @@ class CunningAction(Feature):
         # The Dash, Disengage and Hide actions (StandardActions.py), as this
         # feature's Bonus Action.
         return [
-            replace(action(ActionType.BONUS_ACTION), name=f"Cunning Action: {name}")
+            attr.evolve(action(ActionType.BONUS_ACTION), name=f"Cunning Action: {name}")
             for name, action in ((DASH, dash), (DISENGAGE, disengage), (HIDE, hide))
         ]
 

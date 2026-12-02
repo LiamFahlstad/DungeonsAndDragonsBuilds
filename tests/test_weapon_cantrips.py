@@ -165,7 +165,7 @@ def test_true_strike_uses_the_spellcasting_ability():
         magic = sum(bonus for bonus, _ in weapon.get_attack_roll_bonuses(sheet))
         assert row.bonus == intelligence + proficiency + magic
         flat = sum(bonus for bonus, _ in weapon.get_damage_roll_bonuses(sheet))
-        assert row.rolls[0].dice.endswith(f" + {intelligence + flat}")
+        assert row.rolls[0].dice.bonus == intelligence + flat
         own = weapon.damage_type.value
         assert f"Its {own} damage can be Radiant instead" in row.note
     # A ranged weapon is a weapon too: its row reaches as far as it does.

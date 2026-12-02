@@ -60,7 +60,7 @@ authors writing it (Decision D1).
 | `saves.with_dice` | add more dice for an upcast, special-casing `" + "` | `dice + more * n` |
 | `effect_options._at_cantrip_level` | swap the first die with `DIE.sub` | `dice.with_first_die(step)` |
 | `monster_actions.roll_dice`, `tidy_dice` | roll, and normalise the text | `.roll()`, `str()` |
-| `MonkFeatures._rolls_of` | builds dice text | `d(n, die)` |
+| `MonkFeatures._rolls_of` | builds dice text | `Dice(n, die)` |
 | `Weapon._average_roll`, `MonsterAbilities._format_dice_notation` | average and notation | `.average`, `.stat_block_average`, `str()` |
 | regexes `DICE`, `_UPCAST_DICE`, `_UPCAST_DICE_OR_NUMBER`, `BONUS_AMOUNT`, `EXTRA_DAMAGE_AMOUNT`, `_AMOUNT`, `DIE` | each checks what "dice" means in its own place | one grammar, in `Dice.parse` |
 
@@ -92,26 +92,47 @@ and `if gain.upcast`. These are the silent-failure risk: after the change,
 
 ### The value
 
-A new module, `Core/Dice.py`:
+`Core/Dice.py` holds one attrs class. This is the form step 5 gives it;
+steps 1-4 built a hand-written class with its own `__slots__`, freezing
+and pickling, plus a free function `d()` and the aliases `Dice.flat` and
+`Dice.ZERO`, which the user found overly complex (D10). Step 5 is done.
 
 ```python
-class Dice:  # frozen, with __slots__; deliberately not a dataclass (Risks: Logs)
+@attr.frozen(init=False, repr=False)
+class Dice:
     """An amount: groups of dice plus a flat bonus. "2d6 + 1d4 + 3" is
     terms ((2, D6), (1, D4)) with bonus 3; "5" is no terms and bonus 5."""
+
     terms: tuple[tuple[int, Die], ...]
     bonus: int
+
+    def __init__(self, count: int = 0, die: Die | None = None, bonus: int = 0):
+        self._set(() if die is None else ((count, die),), bonus)  # normalises,
+        # then sets both fields with object.__setattr__
 ```
 
-You build one in one of these ways:
+The fields are real attrs fields, so attrs writes the freezing, slots,
+`__eq__`, `__hash__` and pickling. Only the constructor is written by
+hand, so that code can say `Dice(2, Die.D6, bonus=3)`, close to the
+user's first idea of `Dice(2d6, bonus=3)`. The arithmetic builds a value
+from terms with a private `Dice._of(terms, bonus)`.
+
+You build one in one of these ways, with one constructor and no aliases:
 
 ```python
 CombatDamage("2d6 + 3", DamageType.FIRE)   # content: text, converted by the field
-d(2, D6) + 3                               # code that computes the dice
-d(count, D8, bonus=modifier)               # the same, with a keyword bonus
-Dice.flat(5)                               # "5"
-Dice.ZERO                                  # "0": Green-Flame Blade's modifier-only damage
+Dice(2, Die.D6, bonus=3)                   # code that computes the dice: 2d6 + 3
+Dice(count, Die.D8) + modifier             # the same, adding as it goes
+Dice(1, Die.D8) + Dice(1, Die.D6)          # more than one kind of die: 1d8 + 1d6
+Dice(bonus=5)                              # "5"
+Dice()                                     # "0": Green-Flame Blade's modifier-only damage
 Dice.parse(text)                           # the boundaries, explicitly
+Dice.coerce(value)                         # a Dice, text or an int: what a converter calls
 ```
+
+The constructor doesn't take text. Text goes through `Dice.parse`, so
+every place that reads text says so, and the constructor's types stay
+plain.
 
 **Rules for the value:**
 - **Terms are normalised.** Groups with the same die and the same sign
@@ -135,27 +156,49 @@ Dice.parse(text)                           # the boundaries, explicitly
   `with_first_die(step)`. `coerce` takes a `Dice`, text or an `int`.
   `coerce_optional` also turns `None` or `""` into `None`.
 - **Negative dice.** Only Bane's `-1d4` needs them: a term may have a
-  negative count, written `-d(1, D4)` (Open question 1).
+  negative count, written `-Dice(1, D4)` (D6).
 - **Rolling.** `roll(rng=random, critical=False)`. A critical hit doubles
   the dice, not the bonus. `roll` returns the raw total; rules such as
   "damage can't go below 0" stay with the code that applies damage.
 - **Statistics.** `average` (exact, a float), `stat_block_average`
   (rounded down, as the 5e convention), `minimum`, `maximum`.
-- **No truthiness, no text equality.** `bool(dice)` raises `TypeError`,
-  and so does `dice == "..."`. Code must say `dice is None`,
-  `dice.is_zero` or `dice.is_flat`. This turns each of the 13 text
-  comparisons into a loud failure in the tests instead of a silent `False`.
-  Comparing with a number is just unequal (`Dice.flat(5) != 5`); only text
-  raises.
+- **No truthiness.** `bool(dice)` raises `TypeError`, because `if
+  upcast:` with a zero `Dice()` is a real trap. Code must say `dice is
+  None`, `dice.is_zero` or `dice.is_flat`.
+- **Equality.** Through step 4, `dice == "..."` raised too, as a guard
+  that turned each of the 13 text comparisons into a loud test failure.
+  With attrs' own `__eq__` (step 5), text is just unequal, like any other
+  type: `Dice(bonus=5) != "5"` and `Dice(bonus=5) != 5` (D12).
 - **Hashable and frozen**, so it works as an enum value, a dict key and
-  inside frozen dataclasses.
+  inside frozen classes.
+- **`repr`** stays `Dice('2d6 + 3')`, written by hand, rather than attrs'
+  `Dice(terms=((2, <Die.D6: 6>),), bonus=3)`.
 
 ### The field that converts text
 
-The effect classes stay stdlib dataclasses, which matters because
-`CombatAdjustments` uses `replace()` and `fields()` on them. A small
-generic descriptor converts on assignment. The class is made with
-`converting_dataclass`, a two-line wrapper around `dataclasses.dataclass`:
+Content writes text, and the class that takes it holds a `Dice`. From
+step 5 on, that's an attrs converter, the library's own feature for it:
+
+```python
+@attr.frozen
+class CombatDamage:
+    dice: Dice = attr.field(converter=Dice.coerce)
+    damage_type: DamageType | None
+    upcast: Dice | None = attr.field(default=None, converter=Dice.coerce_optional)
+    cantrip: tuple[tuple[int, Dice], ...] = attr.field(default=(), converter=coerce_steps)
+```
+
+Pyright reads `__init__`'s parameter as the converter's input
+(`Dice | str | int`) and the attribute as `Dice`. attrs is what the rest
+of the repo uses (168 files import it). The combat-effect model in
+`Model/Content/Combat*.py`, on stdlib dataclasses, is the exception, so
+step 5 moved it to attrs. `replace()` and `fields()` on a model object
+are `attr.evolve` and `attr.fields` (Risks: two kinds of record).
+
+**What steps 2-4 used instead (replaced in step 5).** To keep the model
+on stdlib dataclasses (D4), they used `Converted`, a hand-written
+descriptor that converts on assignment, in classes made with
+`converting_dataclass`, a wrapper around `dataclasses.dataclass`:
 
 ```python
 @converting_dataclass(frozen=True)
@@ -165,6 +208,10 @@ class CombatDamage:
     upcast: Converted[Dice | str | None, Dice | None] = Converted(Dice.coerce_optional, default=None)
     cantrip: Converted[tuple[tuple[int, Dice | str], ...], tuple[tuple[int, Dice], ...]] = Converted(coerce_steps, default=())
 ```
+
+The user (2026-12-01) didn't like it: it is our own machinery for
+something attrs already does, and the field types read twice (`In`,
+`Out`). The rest of this section is why the wrapper existed.
 
 **Why the wrapper.** Under a plain `@dataclass`, pyright counts any
 `= Converted(...)` as a default. `CombatDamage` then fails with "Fields
@@ -186,10 +233,11 @@ Checked with pyright 1.1.411 and Python 3.11 in `tests/test_dice.py`'s
 - at runtime, `replace()`, `fields()`, freezing, a missing required
   argument, hashing, equality and pickling all work.
 
-The approach I rejected: switching these classes to attrs `field(converter=...)`.
-Pyright handles that too, but every `dataclasses.replace` and `fields`
-on them would need to become `attrs.evolve` and `attrs.fields`, mixing two
-libraries in one model (Decision D4).
+Step 1 rejected attrs `field(converter=...)`: pyright handles it too, but
+every `dataclasses.replace` and `fields` on those classes would have
+become `attrs.evolve` and `attrs.fields`, mixing two libraries in one
+model (D4). Step 5 avoids the mix by moving the whole model, not only
+the classes with dice fields (D13).
 
 ### One die enum
 
@@ -199,16 +247,16 @@ step 1).
   property (`Utils/DamageCalculator.py`), so one name can't be both. The
   three `DiceType.average(count)` callers (`MonsterAbilities.py:189, 226`,
   `generate_monster_cr_distributions.py:101`) become
-  `d(count, die).average` in step 6.
+  `Dice(count, die).average` in step 7.
 - `DiceType` becomes `DiceType = Die`, so its 216 uses keep working. It
   also gains `D1`, which no stat block uses.
 - `WeaponDamageRolls` keeps its member names, and each value becomes a
-  `Dice` (`D8 = d(1, Die.D8)`). `number_of_dice` and `die_size` then read
-  fields instead of splitting text.
+  `Dice` (`D8 = Dice(1, Die.D8)`). `number_of_dice` and `die_size` then
+  read fields instead of splitting text.
 
 ## Steps
 
-Run the steps one after another, never in parallel: steps 2-4 all go
+Run the steps one after another, never in parallel: steps 2-5 all go
 through `CombatEffect.py` and `Combat/Fight/`. Each step is one commit that
 leaves the tests and snapshots green. Look at any snapshot diff with the
 `snapshot-diffs` skill. No step should change a sheet, so any change there
@@ -332,39 +380,107 @@ Done 2026-12-01. What it did:
   A die that doesn't exist (`1d3`) is an `AmountError`, which shows in the
   status line instead of crashing. The draft's "parse once on Apply, Dice
   behind it" would have meant a new parsed-damage type for no gain.
-- `_format_dice_notation` moved to step 6: it's built on `DiceType`.
+- `_format_dice_notation` moved to step 7 (then numbered 6): it's built
+  on `DiceType`.
 - The picker-rows snapshots didn't change. Their writer turns `upcast`
   into text (`""` for `None`).
 
-### 5. Feature dice tracks
+### 5. Simplify `Dice`, and attrs converters instead of `Converted`
 
-- `FeatureDice.progression` uses `Converted` per step, so content can keep
-  writing `(5, "1d8")`. `at_level` returns `Dice`, and `from_function`'s
-  callable may return either. Replace `MonkFeatures._rolls_of`.
+The user's review of `Core/Dice.py` (2026-12-01): `Dice.ZERO = Dice()`
+looks overly complex, `d(...)` looks weird (use the constructor, or
+`Dice.coerce`, whichever fits best), `__slots__` is unclear, a class
+with field annotations that isn't a dataclass looks weird, and they
+don't like `converting_dataclass`.
+
+Done 2026-12-01, with Open questions 4 and 5 taken as recommended (D12,
+D13). What it did:
+
+**5a. The `Dice` class.**
+- `Dice` is `@attr.frozen(init=False, repr=False)` with the fields
+  `terms` and `bonus` (the repo writes `import attr`, so it's `attr.`, not
+  `attrs.`). attrs writes the freezing, slots, `__eq__`, `__hash__` and
+  pickling. The hand-written `__init__` sets the two fields with
+  `object.__setattr__`, attrs' documented way for a frozen class: pyright
+  doesn't know attrs' `__attrs_init__` (probe, 2026-12-01).
+- One constructor, `Dice(count, die, bonus=0)`; `Dice(2)` without a die
+  is a `TypeError`. The arithmetic and `parse` build through
+  `Dice._of(terms, bonus)`. `d`, `Dice.flat` and `Dice.ZERO` are gone:
+  11 content calls, 5 lines in `Combat/` and 3 in `CombatAdjustments`
+  changed, plus the tests.
+- `==` with text is `False`, as attrs makes it (D12). `bool()` still
+  raises.
+
+**5b. attrs converters.**
+- The probe held: pyright reads an `attr.field(converter=Dice.coerce)`
+  parameter as `Dice | str | int`, the attribute as `Dice`, and flags a
+  missing `dice` and a `float`.
+- All 58 classes in `Model/Content/Combat*.py` and `monster_actions.py`
+  (`DamageRoll`, `MonsterAction`) are `@attr.frozen`. The 10 `Converted`
+  fields are `attr.field(converter=...)`, and `__post_init__` is
+  `__attrs_post_init__`. Inside those files every `replace` is
+  `attr.evolve` and every `fields(x)` is `attr.fields(type(x))`.
+- **Correction: pyright does not flag `dataclasses.replace` on an attrs
+  instance.** It treats attrs classes as dataclass-like, so the plan's
+  "let pyright list them" didn't work. The runtime does raise
+  (`TypeError`). The call sites were found by running the full suite
+  with a scratch pytest plugin that recorded every
+  `dataclasses.replace`/`fields`/`asdict` on an attrs instance by caller
+  (12 sites), plus a reading of the other 49 `replace(` lines outside the
+  model. That reading found 9 the tests never reach, such as
+  `modifiers._distance_asked` on Prone's `AttacksAgainst`. In all, 23
+  lines in 12 files are `attr.evolve`. A file that also replaces its own
+  dataclasses (`EffectOption`, `RollPlan`, `CustomEffect`, `Firing`, the
+  arena's) keeps `dataclasses.replace` for those.
+- The log encoder writes attrs instances field by field too
+  (`_is_record`), after its `Dice` checks. `SpellClassConverter.source_of`
+  reads either kind of class (`_fields_with_defaults`).
+  `test_hit_triggers`' "every field written" log is the encoder's output
+  instead of `dataclasses.asdict`.
+- `Converted`, `converting_dataclass` and `_Missing` are deleted.
+  `tests/test_dice.py`'s `_Damage` is an attrs class, checked with
+  `evolve`, `fields`, freezing, a missing argument, hashing and pickling.
+- Lost: a conversion error no longer starts with the class and field
+  (`HitPointMaximum.amount: '2d0' has a d0`), because attrs converters
+  don't know them. The value checks in `__attrs_post_init__` still name
+  their class, and the traceback shows the constructor call.
+  `test_stat_changes` matches any `ValueError` now.
+- Two tests that step 4 left reading `Dice` as text failed on a clean
+  HEAD too (checked on a `git archive` of HEAD), and step 4's status
+  missed them. Fixed here: `test_weapon_cantrips` (`.dice.endswith(...)`
+  is `.dice.bonus ==`) and `test_uses_spent` (`str(roll.dice)`).
+
+### 6. Feature dice tracks
+
+- `FeatureDice.progression` uses an attrs converter, `coerce_steps`, so
+  content can keep writing `(5, "1d8")`. `FeatureDice` moves to attrs for
+  it, as step 5 did for the combat model. `at_level` returns `Dice`, and
+  `from_function`'s callable may return either. Replace
+  `MonkFeatures._rolls_of` with `Dice(n, die)`.
 - The 15 feature files that read dice text (Bard, Cleric, Monk, Rogue,
   Dragonborn and others) switch to `Dice` operations where they compute,
   and f-strings where they only print.
 - Verify with `test_feature_dice` and the snapshot tests, which must be
   byte-identical. Agent: `character-engine-dev`.
 
-### 6. Weapons and the die enums
+### 7. Weapons and the die enums
 
 - Each `WeaponDamageRolls` value becomes a `Dice`. `Weapon`'s damage and
   breakdown, `WeaponDamageDie` and `_average_roll` use it.
   `weapon_rows.weapon_rolls` then drops its `Dice.parse(die)` and its
   `"1d1"` text check.
 - `DiceType = Die`, and the three `.average(count)` callers become
-  `d(count, die).average`. `MonsterAbilities._format_dice_notation` and
-  `MeleeAttack`'s copy of it become
-  `str(d(count, die, bonus))` and `.stat_block_average` (moved here from
-  step 4).
+  `Dice(count, die).average`. `MonsterAbilities._format_dice_notation`
+  and `MeleeAttack`'s copy of it become `str(Dice(count, die, bonus))`
+  and `.stat_block_average` (moved here from step 4).
 - Grep for `WeaponDamageRolls(` first. A lookup by text value, such as
-  `WeaponDamageRolls("1d8")`, would compare `Dice` with text and raise.
-  There are none on 2026-11-30.
+  `WeaponDamageRolls("1d8")`, would find nothing once the values are
+  `Dice` (or raise, if the text guard is kept: Open question 4). There
+  are none on 2026-11-30.
 - Verify with `test_weapons`, `test_weapon_traits`, `test_weapon_mastery`
   and the snapshot tests. Agent: `equipment-inventory`.
 
-### 7. Docs
+### 8. Docs
 
 - No new guard test (Decision D8). `tests/test_text_readers.py` already
   fails on any new regex in the app's code, a dice regex included, and the
@@ -372,7 +488,7 @@ Done 2026-12-01. What it did:
   for `split("d")` and `"d" in` outside `Core/Dice.py` and `Scrapers/`
   instead.
 - Add one line to the `combat-effects` skill's format section: dice may be
-  written as text in content, while computed dice use `d()`.
+  written as text in content, while computed dice use `Dice(count, die)`.
 - Add one line under Project rules in `CLAUDE.md`: amounts are `Dice`;
   text is only for content, logs, GM input and rules text.
 - Run the full suite.
@@ -408,35 +524,60 @@ Done 2026-12-01. What it did:
   still compared amounts with text. Four test expectations now read
   merged bonuses (D9): False Life's `"2d4 + 14"`, Disciple of Life's Cure
   Wounds' `"6d8 + 5"`, and Armor of Agathys's `"15"` (twice)
-- [ ] 5. Feature dice tracks
-- [ ] 6. Weapons and the die enums
-- [ ] 7. Skill and CLAUDE.md lines
+- [x] 5. Simplify `Dice` (5a) and attrs converters instead of
+  `Converted` (5b), from the user's review (2026-12-01): the full suite
+  has 12,941 passing. The 17 failures are the known ones, also failing on
+  HEAD: DI-127 (3), DI-130 (3, `test_layering`) and DI-131 (11 combatant
+  snapshots). The sheet and picker-rows snapshots are unchanged, the
+  `combat-effects` check is OK, and pyright shows no errors in the changed
+  source files. `modifiers.py`'s line cap went from 1112 to 1115 for the
+  `attr` import
+- [ ] 6. Feature dice tracks
+- [ ] 7. Weapons and the die enums
+- [ ] 8. Skill and CLAUDE.md lines
 
 ## Risks
 
 - **Silent text comparisons.** `dice == "0"` and `if upcast:` would just
-  give the wrong answer. Making `__eq__` with a string and `__bool__`
-  raise turns them into test failures. Grep `.dice ==`, `.dice !=`,
-  `"d" in` and `if .*\.(dice|upcast|amount)` before each step as well.
+  give the wrong answer. `__bool__` raises, and through step 4 so did
+  `__eq__` with a string, which turned them into test failures. Since step
+  5 dropped the `__eq__` guard (D12), a text comparison is a silent
+  `False` again (an `assert ==` still fails, a `!=` or an `if` doesn't),
+  so grep `.dice ==`, `.dice !=`, `"d" in` and
+  `if .*\.(dice|upcast|amount)` before each step, and lean on pyright's
+  field types.
 - **Text drift on screen.** Merged bonuses (`"2d4 + 14"`) change the picker's
   row text, though not the sheets. Update the affected `test_picker_rows`
   expectations in the same commit, and say why in it.
 - **Logs.** Anything that reaches `json.dumps` without going through
   `to_dict` or the log encoder fails loudly (a `Dice` isn't JSON). That's
-  the wanted behaviour. It only holds because `Dice` is not a dataclass:
-  as one, `dataclasses.asdict` and the encoder's generic dataclass branch
-  silently wrote `{"terms": [[2, 8]], "bonus": 4}`, which `from_dict`
-  can't read (found in step 2). `test_log_files` and
-  `test_every_field_survives_json` cover the round trip.
+  the wanted behaviour. As a dataclass, `dataclasses.asdict` and the
+  encoder's generic dataclass branch silently wrote
+  `{"terms": [[2, 8]], "bonus": 4}`, which `from_dict` can't read (found
+  in step 2). From step 5, `Dice` is an attrs class, and so is the model,
+  so `attrs.asdict` or a generic attrs branch would open it the same way.
+  The encoder must check `Dice` before any generic branch (it does at
+  `EncounterLogs.py:97, 113`), and nothing should call `attrs.asdict` on
+  the model. `test_log_files` and `test_every_field_survives_json` cover
+  the round trip.
 - **Line caps.** `tests/test_combat_ui_structure.py` caps the long
   modules (`effect_options.py` at 1941 lines). Put new helpers in
   `Core/Dice.py`, as step 2 did with `step_at`, not in the long module.
-- **Text in a mixed collection.** Because `==` with text raises,
-  `"2d6" in (dice, ...)`, a text lookup in a dict keyed by `Dice`, and an
-  enum lookup by text value all raise too. That's loud, not silent, but it
-  can surprise. Grep for `in` tests and `WeaponDamageRolls(` in steps
-  2-6. A `StrEnum` is text too, so a field that holds a `Dice` or a
-  marker needs a marker that isn't a `str` (D7).
+- **Text in a mixed collection.** Through step 4, `==` with text raised,
+  so `"2d6" in (dice, ...)`, a text lookup in a dict keyed by `Dice`, and
+  an enum lookup by text value raised too. Since step 5 (D12) they just
+  find nothing. Grep for `in` tests and `WeaponDamageRolls(` in steps 6
+  and 7. A `StrEnum` is text too,
+  so a field that holds a `Dice` or a marker needs a marker that isn't a
+  `str` (D7).
+- **Two kinds of record (since step 5b).** The combat model is attrs and
+  the fight's rows and plans (`EffectOption`, `RollPlan`, `CustomEffect`,
+  `Firing`, ...) are dataclasses, and each takes its own `replace`:
+  `attr.evolve` or `dataclasses.replace`. Pyright doesn't catch the wrong
+  one (it treats both as dataclass-like); the runtime does, with a
+  `TypeError`, but only where a test reaches. When code replaces a model
+  object (an effect, a modifier, a trigger, a `DamageRoll`), use
+  `attr.evolve`. The same goes for step 6's `FeatureDice` once it moves.
 - **`repr` changes.** A dataclass holding a `Dice` now shows
   `dice=Dice('2d6')` where it showed `dice='2d6'`. Look for reprs in test
   expectations and in any text a sheet shows.
@@ -445,17 +586,12 @@ Done 2026-12-01. What it did:
 
 1. (Answered: D6.)
 2. (Answered: D9.)
-3. **Steps 5 and 6.** They're for consistency rather than bug risk. Do
-   them, or stop after step 4? Recommendation: do them; they're small once
-   `Dice` exists, and they remove `WeaponDamageRolls`' string parsing.
-4. **`==` with text after the migration.** `dice == "2d6"` raising is a
-   migration guard: it caught a test comparison in step 4. It
-   isn't how Python's `==` behaves, though, and it makes `"2d6" in
-   (dice, ...)` and text lookups raise too (Risks). Once step 6 is done,
-   should `==` with text just be `False`, like any other type, in step 7?
-   `bool()` would keep raising, because `if upcast:` with `Dice.ZERO` is a
-   real trap. Recommendation: yes. The typed fields and pyright guard
-   against it from then on.
+3. **Steps 6 and 7** (numbered 5 and 6 before 2026-12-01). They're for
+   consistency rather than bug risk. Do them, or stop after step 5?
+   Recommendation: do them; they're small once `Dice` exists, and they
+   remove `WeaponDamageRolls`' string parsing.
+4. (Answered: D12.)
+5. (Answered: D13.)
 
 ## Decisions
 
@@ -470,17 +606,19 @@ Done 2026-12-01. What it did:
 - **D3: the stat-block fields stay.** `dice_count`, `dice_type` and
   `damage_bonus` on `MeleeAttack` and its siblings are already
   structured. `DiceType` just becomes an alias of `Die`.
-- **D4: a descriptor, not attrs converters.** It keeps the effect classes
+- **D4 (superseded by D11): a descriptor, not attrs converters.** It kept
+  the effect classes
   plain dataclasses, so `replace()` and `fields()` keep working, and
   pyright reads it correctly (probe, 2026-11-30), given D5.
-- **D5 (2026-11-30): `converting_dataclass` makes classes with `Converted`
-  fields.** Without it, pyright sees a required `Converted` field as
+- **D5 (2026-11-30, superseded by D11): `converting_dataclass` makes
+  classes with `Converted` fields.** Without it, pyright sees a required `Converted` field as
   defaulted (see "The field that converts text"). The alternatives were a
   `# pyright: ignore` on the field after each such field, which also hides
   a missing `dice`, or reordering fields, which breaks the content's
   positional `CombatDamage("2d6", DamageType.FIRE)`.
 - **D6 (2026-11-30, step 3): negative dice are a negative count.** Bane's
-  `-1d4` is `-d(1, D4)`, so `D20Bonus` stays one field. It was Open
+  `-1d4` is `-d(1, D4)` (`-Dice(1, D4)` from step 5), so `D20Bonus`
+  stays one field. It was Open
   question 1, and step 3 built on it.
 - **D7 (2026-11-30, step 3): `HALF_DAMAGE` is a plain `Enum` member,** not
   the text `"half"` the first draft kept (`Dice | Literal["half"]`). A
@@ -498,6 +636,26 @@ Done 2026-12-01. What it did:
   A row upcast or given a modifier shows `"2d4 + 14"`, not
   `"2d4 + 4 + 10"`. No picker snapshot changed, because the snapshots
   show each row at its own level.
+- **D10 (2026-12-01, the user's review of `Core/Dice.py`): a simpler
+  `Dice`.** One constructor, `Dice(count, die, bonus=0)`, with `Dice()`
+  for zero and `Dice(bonus=n)` for a flat amount, so no `d()`,
+  `Dice.flat` or `Dice.ZERO`. `Dice` is an attrs class with real fields
+  instead of a hand-written one with `__slots__` and its own freezing.
+  Step 5a does it.
+- **D11 (2026-12-01, the same review): no `converting_dataclass` or
+  `Converted`.** The user doesn't like them. Step 5b replaces them with
+  attrs converters (D13).
+- **D12 (2026-12-01, step 5a): `==` with text is `False`.** Open question
+  4, taken as recommended. The migration guard (`dice == "2d6"` raising)
+  went with the hand-written `__eq__`, so attrs writes `__eq__` and
+  `__hash__`. `bool()` still raises. The guard's last catches were two
+  tests step 4 left behind (step 5's record).
+- **D13 (2026-12-01, step 5b): attrs converters, the whole combat model on
+  attrs.** Open question 5, option (a), taken as recommended. The
+  alternatives were content writing `Dice` itself (`CombatDamage(Dice.parse
+  ("2d6 + 3"), ...)`, reversing D1 with a codemod over ~1,300 call sites)
+  and converting in `__post_init__` (pyright would read the field as
+  `Dice | str`). Supersedes D4 and D5.
 
 ## Revisions
 
@@ -540,3 +698,19 @@ Done 2026-12-01. What it did:
   `_format_dice_notation` went to step 6 along with `DiceType`. Step 7 lost
   its guard test (D8). Open question 4 asks whether `==` with text should
   stop raising after the migration.
+- 2026-12-01, step 5 done: Open questions 4 and 5 taken as recommended
+  (D12, D13). Corrected the plan's claim that pyright lists the
+  `dataclasses.replace` calls left on attrs instances: it doesn't, so a
+  recording pytest plugin and a reading of the rest found them. Step 4's
+  status missed two failing tests, fixed in step 5. New risk: two kinds
+  of record, each with its own `replace`.
+- 2026-12-01, the user's review of `Core/Dice.py`: added step 5 (5a a
+  simpler `Dice`, D10; 5b attrs converters instead of `Converted` and
+  `converting_dataclass`, D11), so the old steps 5-7 are now 6-8, and
+  step 6 uses an attrs converter instead of `Converted`. Design shows the
+  new constructor (`Dice(2, Die.D6, bonus=3)`, `Dice()`, `Dice(bonus=5)`)
+  and attrs converters, and keeps the old `Converted` code only as
+  history. Open question 4 (the text guard) moved to step 5a, since
+  attrs writes `__eq__`; Open question 5 asks how to replace
+  `converting_dataclass`. D4 and D5 are superseded. New risk: the small
+  differences between attrs and dataclasses in the 5b move.

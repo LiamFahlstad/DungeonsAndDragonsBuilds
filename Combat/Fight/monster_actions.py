@@ -8,10 +8,11 @@ generate_monsters.py writes the effects from it
 Phase 4.3), and an older log's are read as it loads (upgrade_ability_keys)."""
 
 import re
-from dataclasses import dataclass, field
+
+import attr
 
 from Core.Definitions import DamageType
-from Core.Dice import Converted, Dice, converting_dataclass
+from Core.Dice import Dice
 from Model.Content.CombatEffect import CombatEffect, EffectRoll, attack_kind_of
 from Model.Content.CombatModifiers import AttackKind
 from Model.Creatures.MonsterAbilities import (
@@ -43,14 +44,14 @@ DAMAGE = re.compile(
 JOINED = re.compile(r",?\s*(?:plus|and)\s+")
 
 
-@converting_dataclass(frozen=True)
+@attr.frozen
 class DamageRoll:
     # 2d6 + 3, or 4 for a flat amount; text ("2d6 + 3") is read as it's built.
-    dice: Converted[Dice | str, Dice] = Converted(Dice.coerce)
+    dice: Dice = attr.field(converter=Dice.coerce)
     damage_type: str | None  # None when the monster chooses it as it attacks
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class MonsterAction:
     name: str
     description: str
@@ -58,7 +59,7 @@ class MonsterAction:
     save_ability: str | None = None
     save_dc: int | None = None
     half_on_save: bool = False
-    damage: tuple[DamageRoll, ...] = field(default_factory=tuple)
+    damage: tuple[DamageRoll, ...] = attr.field(factory=tuple)
     recharge_on: int | None = None  # the lowest d6 that brings it back
     per_day: int | None = None
     legendary_cost: int = 0

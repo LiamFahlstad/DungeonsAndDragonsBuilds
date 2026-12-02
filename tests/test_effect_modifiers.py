@@ -282,11 +282,11 @@ def test_exhaustions_bonus_a_level_stays_a_note():
 @pytest.mark.parametrize(
     "states, bonuses, ac",
     [
-        ([HALF], ((HALF, Dice.flat(2)),), 2),
-        ([THREE_QUARTERS], ((THREE_QUARTERS, Dice.flat(5)),), 5),
+        ([HALF], ((HALF, Dice(bonus=2)),), 2),
+        ([THREE_QUARTERS], ((THREE_QUARTERS, Dice(bonus=5)),), 5),
         # Only the most protective degree, in either order.
-        ([HALF, THREE_QUARTERS], ((THREE_QUARTERS, Dice.flat(5)),), 5),
-        ([THREE_QUARTERS, HALF], ((THREE_QUARTERS, Dice.flat(5)),), 5),
+        ([HALF, THREE_QUARTERS], ((THREE_QUARTERS, Dice(bonus=5)),), 5),
+        ([THREE_QUARTERS, HALF], ((THREE_QUARTERS, Dice(bonus=5)),), 5),
         ([Visibility.INVISIBLE.value], (), 0),
     ],
 )

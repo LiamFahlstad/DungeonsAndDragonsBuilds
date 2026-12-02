@@ -382,7 +382,7 @@ def give_badge_modifiers(
     if rolled_maximum is not None:
         modifiers = [
             (
-                HitPointMaximum(Dice.flat(rolled_maximum))
+                HitPointMaximum(Dice(bonus=rolled_maximum))
                 if isinstance(m, HitPointMaximum) and not m.rolled
                 else m
             )

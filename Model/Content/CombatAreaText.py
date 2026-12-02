@@ -13,7 +13,8 @@ fields of their own, is a monster ability without combat effects
 """
 
 import re
-from dataclasses import replace
+
+import attr
 
 from Model.Content.ActionType import ActionType
 from Model.Content.CombatArea import (
@@ -320,7 +321,7 @@ def parse_area(text: str) -> CombatArea | None:
         sentence = text[text.rfind(".", 0, start) + 1 : end if end >= 0 else None]
         before = text[max(0, start - 8) : start]
         if _AROUND_SOURCE.search(sentence) or _AROUND_SOURCE.search(before):
-            area = replace(area, from_source=True)
+            area = attr.evolve(area, from_source=True)
     return area
 
 
@@ -396,7 +397,7 @@ def read_combat_area(description: str, range_text: str = "") -> CombatArea | Non
     if area is None:
         return None
     feet, action = read_move(description)
-    area = replace(
+    area = attr.evolve(
         area,
         point_within_ft=point_range_ft(description),
         acts=read_timing(description),
@@ -407,7 +408,7 @@ def read_combat_area(description: str, range_text: str = "") -> CombatArea | Non
     if not area.is_wall:
         return area
     blocks, cover, difficult = read_wall_terrain(description)
-    return replace(
+    return attr.evolve(
         area,
         ring_ft=wall_ring_ft(description),
         side_ft=damaging_side_ft(description),

@@ -24,12 +24,13 @@ its type's name and the fields not at their default, enums as their values,
     {"type": "D20Bonus", "tests": ["attack roll", "saving throw"], "amount": "1d4"}
 """
 
-from dataclasses import dataclass, fields
 from enum import Enum, StrEnum
 from typing import Any, NoReturn
 
+import attr
+
 from Core.Definitions import Ability, Condition, CreatureSize, DamageType
-from Core.Dice import Converted, Dice, converting_dataclass
+from Core.Dice import Dice
 
 
 class D20Test(StrEnum):
@@ -102,7 +103,7 @@ def attacker_distance_text(modifier) -> str:
     return " and ".join(parts)
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class D20Mode:
     """Its own `tests` have Advantage or Disadvantage: of these `abilities`
     only, if any are given ("Disadvantage on Dexterity saving throws").
@@ -130,7 +131,7 @@ class D20Mode:
     concentration: bool = False
     unless_conditions: tuple[Condition, ...] = ()
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         _check_tests(self.tests, self.abilities)
         _check_once(self)
         if self.once and self.tests != (D20Test.ATTACK_ROLL,):
@@ -145,7 +146,7 @@ class D20Mode:
             raise ValueError("A Concentration save is a Constitution saving throw")
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class AttacksAgainst:
     """Attack rolls against it have Advantage or Disadvantage. Only by an
     attacker within `within_ft` feet of it, or farther than
@@ -170,7 +171,7 @@ class AttacksAgainst:
     within_ft: int | None = None
     farther_than_ft: int | None = None
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         _check_once(self)
         _check_attacker_distance(self)
         if not isinstance(self.by_caster, bool):
@@ -185,7 +186,7 @@ class AttacksAgainst:
             )
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class AutoFail:
     """It automatically fails its `tests` (of these `abilities`, if given)."""
 
@@ -193,26 +194,26 @@ class AutoFail:
     abilities: tuple[Ability, ...] = ()
     when: str = ""
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         _check_tests(self.tests, self.abilities)
 
 
-@converting_dataclass(frozen=True)
+@attr.frozen
 class D20Bonus:
     """A number or dice added to its `tests`: "1d4" (Bless), "-1d4" (Bane),
     "-2". `per_level`: that much for each level it has (Exhaustion)."""
 
     tests: tuple[D20Test, ...]
-    amount: Converted[Dice | str, Dice] = Converted(Dice.coerce)
+    amount: Dice = attr.field(converter=Dice.coerce)
     abilities: tuple[Ability, ...] = ()
     per_level: bool = False
     when: str = ""
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         _check_tests(self.tests, self.abilities)
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class CriticalHitsAgainst:
     """An attack roll that hits it is a Critical Hit: only one by an
     attacker within `within_ft` feet of it, when given (Paralyzed's "if the
@@ -222,11 +223,11 @@ class CriticalHitsAgainst:
     within_ft: int | None = None
     farther_than_ft: int | None = None
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         _check_attacker_distance(self)
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class ArmorClass:
     """What it adds to its AC (Shield of Faith's 2)."""
 
@@ -241,7 +242,7 @@ def _check_whole_number(modifier, name: str):
         )
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class ArmorClassBase:
     """Its base AC becomes `base` plus these abilities' modifiers: Mage
     Armor's 13 + Dexterity. It counts only when that beats the AC it has
@@ -253,18 +254,18 @@ class ArmorClassBase:
     base: int
     abilities: tuple[Ability, ...] = ()
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         _check_whole_number(self, "base")
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class ArmorClassMinimum:
     """Its AC is at least `value`, whatever adds to it: Barkskin's "an Armor
     Class of 17 if its AC is lower than that". Cover still adds to it."""
 
     value: int
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         _check_whole_number(self, "value")
 
 
@@ -274,7 +275,7 @@ def _at_least_one(amount: Dice) -> bool:
     return amount.minimum >= 1
 
 
-@converting_dataclass(frozen=True)
+@attr.frozen
 class HitPointMaximum:
     """Its Hit Point maximum changes by `amount` while it has this, and its
     current Hit Points by the same when it's given: Aid's "Hit Point maximum
@@ -283,12 +284,10 @@ class HitPointMaximum:
     given, and the badge keeps the number. When it ends, its current Hit
     Points are no more than its maximum."""
 
-    amount: Converted[Dice | str, Dice] = Converted(Dice.coerce)
-    upcast: Converted[Dice | str | None, Dice | None] = Converted(
-        Dice.coerce_optional, default=None
-    )
+    amount: Dice = attr.field(converter=Dice.coerce)
+    upcast: Dice | None = attr.field(default=None, converter=Dice.coerce_optional)
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         # All up or all down, so the upcast goes the same way.
         if not (_at_least_one(self.amount) or _at_least_one(-self.amount)):
             raise ValueError(
@@ -307,7 +306,7 @@ class HitPointMaximum:
         return self.amount.is_flat and self.upcast is None
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class Speed:
     """What it does to its Speed, and so to every special speed it has (Rules
     Glossary, Speed: "any special speed you have increases or decreases by an
@@ -321,7 +320,7 @@ class Speed:
     multiplier: int | float = 1
     set_to: int | None = None
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         _check_whole_number(self, "bonus")
         if (
             not isinstance(self.multiplier, (int, float))
@@ -342,7 +341,7 @@ class Speed:
             raise ValueError("A Speed needs a bonus, a multiplier or a set_to")
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class Size:
     """What it does to its size: `steps` categories larger (Enlarge's 1) or
     smaller (Reduce's -1), never past Tiny or Gargantuan, or it `becomes` a
@@ -351,7 +350,7 @@ class Size:
     steps: int = 0
     becomes: CreatureSize | None = None
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         _check_whole_number(self, "steps")
         if self.becomes is not None:
             try:
@@ -369,7 +368,7 @@ class Size:
 MOVEMENT_AFTER = ("Dash", "Disengage")
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class Movement:
     """How it moves among other creatures and over the ground, which the
     combat UI's battle map counts (Combat/Arena/arena.py); each field is one
@@ -416,7 +415,7 @@ class Movement:
     swims: bool = False
     hovers: bool = False
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         if self.after and self.after not in MOVEMENT_AFTER:
             raise ValueError(
                 f"A Movement's after is one of {MOVEMENT_AFTER}, got {self.after!r}"
@@ -437,12 +436,13 @@ class Movement:
                         f"A Movement's {name} is above 0, got {getattr(self, name)}"
                     )
         if not any(
-            getattr(self, field.name) != field.default for field in fields(self)
+            getattr(self, field.name) != field.default
+            for field in attr.fields(type(self))
         ):
             raise ValueError("A Movement needs at least one rule")
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class Vision:
     """What it sees by, or how it's seen, which the combat UI's battle map
     counts (Combat/Arena/senses.py); each field is one rule:
@@ -461,7 +461,7 @@ class Vision:
     sees_invisible: bool = False
     outlined: bool = False
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         for name in ("darkvision_ft", "blindsight_ft", "truesight_ft"):
             if getattr(self, name) is not None:
                 _check_whole_number(self, name)
@@ -470,19 +470,20 @@ class Vision:
                         f"A Vision's {name} is above 0, got {getattr(self, name)}"
                     )
         if not any(
-            getattr(self, field.name) != field.default for field in fields(self)
+            getattr(self, field.name) != field.default
+            for field in attr.fields(type(self))
         ):
             raise ValueError("A Vision needs at least one rule")
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class Resistance:
     """Resistance to damage of these types; to all damage if none are given."""
 
     damage_types: tuple[DamageType, ...] = ()
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class DamageImmunity:
     """Immunity to damage of these types (it takes none); to all damage if
     none are given. No 2024 spell gives one for a while; a monster's or a
@@ -491,7 +492,7 @@ class DamageImmunity:
     damage_types: tuple[DamageType, ...] = ()
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class Vulnerability:
     """Vulnerability to damage of these types (it takes double, after any
     Resistance); to all damage if none are given."""
@@ -542,45 +543,45 @@ def _check_extra_damage(modifier):
         )
 
 
-@converting_dataclass(frozen=True)
+@attr.frozen
 class ExtraDamageFrom:
     """On the target: hits on it by whoever gave it the effect this is on
     (its caster) deal `amount` more `damage_type` damage, with `attacks` of
     that kind: Hunter's Mark's 1d6 Force, Hex's 1d6 Necrotic. Its dice are
     doubled on a Critical Hit, as the attack's own are."""
 
-    amount: Converted[Dice | str, Dice] = Converted(Dice.coerce)
+    amount: Dice = attr.field(converter=Dice.coerce)
     damage_type: DamageType
     attacks: AttackKind = AttackKind.ANY
     when: str = ""
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         _check_extra_damage(self)
 
 
-@converting_dataclass(frozen=True)
+@attr.frozen
 class ExtraDamageOnHit:
     """On the attacker: its hits deal `amount` more `damage_type` damage,
     with `attacks` of that kind: Divine Favor's 1d4 Radiant with weapons.
     Its dice are doubled on a Critical Hit, as the attack's own are."""
 
-    amount: Converted[Dice | str, Dice] = Converted(Dice.coerce)
+    amount: Dice = attr.field(converter=Dice.coerce)
     damage_type: DamageType
     attacks: AttackKind = AttackKind.ANY
     when: str = ""
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         _check_extra_damage(self)
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class ConditionImmunity:
     """It can't be given these conditions while it has this."""
 
     conditions: tuple[Condition, ...]
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class HasConditions:
     """It has these conditions too, with all they do ("You have the
     Incapacitated condition")."""
@@ -588,7 +589,7 @@ class HasConditions:
     conditions: tuple[Condition, ...]
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class Note:
     """What it does that the simulator doesn't work out: shown, not counted."""
 
@@ -612,7 +613,7 @@ def _check_trigger(trigger):
         raise ValueError(f"An {name}'s whose is a WhoseTurn, got {trigger.whose!r}")
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class AtTurnStart:
     """As each turn of `whose` starts, the badge's caster uses `effect` (the
     name of another of its source's combat effects, one that spends no use)
@@ -626,11 +627,11 @@ class AtTurnStart:
     whose: WhoseTurn = WhoseTurn.BEARER
     when: str = ""
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         _check_trigger(self)
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class AtTurnEnd:
     """The same as a turn of `whose` ends: Spirit Guardians' save for a
     creature that "ends its turn there"."""
@@ -639,11 +640,11 @@ class AtTurnEnd:
     whose: WhoseTurn = WhoseTurn.BEARER
     when: str = ""
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         _check_trigger(self)
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class WhenHit:
     """As a creature hits its bearer with an attack roll of the `attacks`
         kind, once the hit's damage is dealt, the bearer uses `effect` (the name
@@ -664,7 +665,7 @@ class WhenHit:
     levels_up: int = 0
     within_ft: int | None = None
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         if not isinstance(self.effect, str) or not self.effect.strip():
             raise ValueError("A WhenHit needs the name of the effect it uses")
         _check_feet(self.within_ft, "A WhenHit's within_ft")
@@ -698,7 +699,7 @@ class EndEvent(StrEnum):
     NO_TEMP_HP = "has no Temporary Hit Points left"
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class EndsWhen:
     """The badge ends early as its bearer does one of `events`
     (Invisibility: "The spell ends early immediately after the target makes
@@ -707,12 +708,12 @@ class EndsWhen:
 
     events: tuple[EndEvent, ...]
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         if not self.events or not all(isinstance(e, EndEvent) for e in self.events):
             raise ValueError(f"EndsWhen needs EndEvents, got {self.events!r}")
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class Evasion:
     """On a saving throw of `ability` against an effect that deals only half
     damage on a success: no damage on a success, half on a failure (the
@@ -755,7 +756,7 @@ Modifier = (
 )
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class Aura:
     """An Emanation from its owner that gives its owner's allies within
     `radius_ft` feet of it `modifiers`, which the combat simulator counts
@@ -769,7 +770,7 @@ class Aura:
     modifiers: tuple[Modifier, ...]
     owner_too: bool = True
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         _check_feet(self.radius_ft, "An Aura's radius_ft")
         if not self.modifiers:
             raise ValueError("An Aura gives at least one modifier")
@@ -873,7 +874,7 @@ _PLAIN: dict[str, type | tuple[type, ...]] = {
 def modifier_to_dict(modifier: Modifier) -> dict:
     """`modifier` as plain data (see the module docstring)."""
     data: dict[str, Any] = {"type": type(modifier).__name__}
-    for field in fields(modifier):
+    for field in attr.fields(type(modifier)):
         value = getattr(modifier, field.name)
         if value == field.default:
             continue
@@ -907,7 +908,7 @@ def modifier_from_dict(data: Any, where: str = "a modifier") -> Modifier:
     cls = MODIFIER_TYPES.get(str(data.get("type")))
     if cls is None:
         fail(f"type {data.get('type')!r} is not one of {list(MODIFIER_TYPES)}")
-    known = [field.name for field in fields(cls)]
+    known = [field.name for field in attr.fields(cls)]
     unknown = sorted(set(data) - {"type", *known})
     if unknown:
         fail(f"unknown key(s) {unknown} for a {cls.__name__}, known: {known}")

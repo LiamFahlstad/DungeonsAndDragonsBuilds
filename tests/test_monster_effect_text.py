@@ -23,7 +23,7 @@ from Combat.Fight.monster_effect_text import (
 )
 from Combat.Tools.monster_enum_format import format_ability_list
 from Core.Definitions import Ability, Condition, CreatureSize, DamageType, Die
-from Core.Dice import d
+from Core.Dice import Dice
 from Model.Content.CombatArea import CombatArea, CombatAreaShape
 from Model.Content.CombatEffect import (
     CombatCondition,
@@ -425,4 +425,4 @@ def test_a_summons_effects_follow_its_owner():
     rend = parse_action((defender.actions or [])[0])
     modifier = sheet.get_intelligence_modifier()
     assert rend.to_hit == sheet.calculate_attack_bonus_for_ability(Ability.INTELLIGENCE)
-    assert rend.damage[0].dice == d(1, Die.D8) + 2 + modifier
+    assert rend.damage[0].dice == Dice(1, Die.D8) + 2 + modifier

@@ -35,6 +35,8 @@ from datetime import datetime
 from enum import Enum
 from pathlib import Path
 
+import attr
+
 import Combat.PartyAllies as PartyAllies
 from Combat.Effects.active_effects import KEY as ACTIVE_EFFECTS_KEY
 from Combat.LogFiles import read_json, write_json
@@ -91,7 +93,8 @@ TURN_PREFIX = re.compile(r"\[(.+?)'s turn\] (.*)", re.DOTALL)
 
 class LogJSONEncoder(json.JSONEncoder):
     """Monster stat-block fields (MonsterAbility, DamageTypeEntry, ...) are plain
-    dataclasses, not natively JSON-serializable — encode them as dicts."""
+    dataclasses, and the combat model (CombatEffect, its modifiers) attrs
+    classes, not natively JSON-serializable — encode them as dicts."""
 
     def default(self, o):
         if isinstance(o, Dice):
@@ -99,9 +102,17 @@ class LogJSONEncoder(json.JSONEncoder):
         if isinstance(o, Enum):
             # One that isn't a str or int (HALF_DAMAGE): its value.
             return o.value
-        if dataclasses.is_dataclass(o) and not isinstance(o, type):
+        if _is_record(o):
             return _encode(o)
         return super().default(o)
+
+
+def _is_record(value) -> bool:
+    """A dataclass or attrs instance, which _encode writes field by field.
+    A Dice is an attrs class too: callers check it first, to write its text."""
+    if isinstance(value, type):
+        return False
+    return dataclasses.is_dataclass(value) or attr.has(type(value))
 
 
 def _encode(value):
@@ -124,10 +135,13 @@ def _encode(value):
         if value.combat_effects:
             data["combat_effects"] = [e.to_dict() for e in value.combat_effects]
         return data
-    if dataclasses.is_dataclass(value) and not isinstance(value, type):
-        return {
-            f.name: _encode(getattr(value, f.name)) for f in dataclasses.fields(value)
-        }
+    if _is_record(value):
+        names = (
+            [a.name for a in attr.fields(type(value))]
+            if attr.has(type(value))
+            else [f.name for f in dataclasses.fields(value)]
+        )
+        return {name: _encode(getattr(value, name)) for name in names}
     if isinstance(value, (list, tuple)):
         return [_encode(v) for v in value]
     if isinstance(value, dict):

@@ -2,7 +2,7 @@ from enum import Enum
 from typing import Optional
 
 from Core.Definitions import Condition, CreatureSize, Die
-from Core.Dice import Dice, d
+from Core.Dice import Dice
 from Model.Content.CombatEffect import (
     CombatCondition,
     CombatDamage,
@@ -119,7 +119,7 @@ class BeastOfTheLand(ExtendedCombatantData):
             traits=[_PRIMAL_BOND_TRAIT],
             actions=[
                 _strike_action(
-                    d(1, Die.D8),
+                    Dice(1, Die.D8),
                     2 + wisdom_modifier,
                     spell_attack_modifier,
                     damage_type,
@@ -211,7 +211,7 @@ class BeastOfTheSea(ExtendedCombatantData):
             ],
             actions=[
                 _strike_action(
-                    d(1, Die.D6),
+                    Dice(1, Die.D6),
                     2 + wisdom_modifier,
                     spell_attack_modifier,
                     damage_type,
@@ -282,7 +282,7 @@ class BeastOfTheSky(ExtendedCombatantData):
             ],
             actions=[
                 _strike_action(
-                    d(1, Die.D4),
+                    Dice(1, Die.D4),
                     3 + wisdom_modifier,
                     spell_attack_modifier,
                     DamageType.SLASHING,

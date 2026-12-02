@@ -45,12 +45,13 @@ hits) says so in its `trigger` (Model/Content/CombatTriggers.py); the row
 stays in the picker for use by hand.
 """
 
-from dataclasses import dataclass, fields, replace
 from enum import Enum, StrEnum
 from typing import Any
 
+import attr
+
 from Core.Definitions import Ability, Condition, CreatureSize, DamageType
-from Core.Dice import Converted, Dice, coerce_steps, converting_dataclass
+from Core.Dice import Dice, coerce_steps
 from Model.Content.ActionType import ActionType
 from Model.Content.CombatArea import CombatArea
 from Model.Content.CombatGates import CombatGates
@@ -149,7 +150,7 @@ def _reduction(value: Dice | HalfDamage | str | None) -> Dice | HalfDamage | Non
         ) from None
 
 
-@converting_dataclass(frozen=True)
+@attr.frozen
 class CombatDamage:
     """Damage one use deals: dice and a type, or None with the types the user
     chooses from. A spell's damage can also grow: `upcast` per slot level
@@ -160,25 +161,23 @@ class CombatDamage:
     cantrip dice). Dice are written as text ("2d6 + 3") or a Dice; they
     read back as a Dice."""
 
-    dice: Converted[Dice | str, Dice] = Converted(Dice.coerce)
+    dice: Dice = attr.field(converter=Dice.coerce)
     damage_type: DamageType | None
     choices: tuple[DamageType, ...] = ()
     # Dice, or a number (Armor of Agathys' 5 more Cold damage per level).
-    upcast: Converted[Dice | str | None, Dice | None] = Converted(
-        Dice.coerce_optional, default=None
-    )
+    upcast: Dice | None = attr.field(default=None, converter=Dice.coerce_optional)
     # ((5, "2d8"), (11, "3d8"), (17, "4d8")): the dice once the user reaches
     # each character level.
-    cantrip: Converted[
-        tuple[tuple[int, Dice | str], ...], tuple[tuple[int, Dice], ...]
-    ] = Converted(coerce_steps, default=())
+    cantrip: tuple[tuple[int, Dice], ...] = attr.field(
+        default=(), converter=coerce_steps
+    )
     add_modifier: bool = False
     # Taken only by a target this is true of, as the user judges, said as
     # what follows "if": "the target is a Fiend or an Undead". "" is every
     # target the damage hits.
     when: str = ""
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         if self.damage_type is None and len(self.choices) < 2:
             raise ValueError("A damage type to choose needs two or more choices")
         if self.damage_type is not None and self.choices:
@@ -186,7 +185,7 @@ class CombatDamage:
         _check_cantrip(self.cantrip)
 
 
-@converting_dataclass(frozen=True)
+@attr.frozen
 class CombatHitPoints:
     """Hit Points each target regains, or Temporary Hit Points it gains:
     dice ("1d10 + 3", "5"), or None for an amount the user types (Lay on Hands
@@ -196,16 +195,12 @@ class CombatHitPoints:
     equal to your spellcasting ability modifier")."""
 
     # Text ("1d10 + 3") or a Dice, read back as a Dice; "" is None.
-    dice: Converted[Dice | str | None, Dice | None] = Converted(
-        Dice.coerce_optional, default=None
-    )
-    upcast: Converted[Dice | str | None, Dice | None] = Converted(
-        Dice.coerce_optional, default=None
-    )
+    dice: Dice | None = attr.field(default=None, converter=Dice.coerce_optional)
+    upcast: Dice | None = attr.field(default=None, converter=Dice.coerce_optional)
     add_modifier: bool = False
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class CombatCondition:
     """What lands on a target, and for how long: `until` a turn's start or
     end, or `duration_seconds` (None: the source's own duration). "Until the
@@ -222,7 +217,7 @@ class CombatCondition:
     duration_seconds: int | None = None
     modifiers: tuple[Modifier, ...] = ()
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         # A rules condition can be given as itself (Condition.PRONE); it's
         # kept as its name, as a badge's is, so logs and the dialog see text.
         if isinstance(self.name, Condition):
@@ -259,7 +254,7 @@ class CombatCondition:
                 )
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class CombatInstances:
     """How many times one use rolls and deals its damage: Scorching Ray's
     three rays (one more per slot level above 2), Eldritch Blast's beams
@@ -272,7 +267,7 @@ class CombatInstances:
     cantrip: tuple[tuple[int, int], ...] = ()
     noun: str = ""
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         if isinstance(self.count, bool) or self.count < 1:
             raise ValueError(f"count must be 1 or more, got {self.count!r}")
         if self.upcast < 0:
@@ -292,7 +287,7 @@ class CombatInstances:
         return count + self.upcast * levels_up
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class CombatRegain:
     """Expended uses of one of its user's features that a use gives back:
     every one (`up_to` None: Uncanny Metabolism's "regain all expended Focus
@@ -305,7 +300,7 @@ class CombatRegain:
     up_to: int | None = None
     count: int | None = None
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         if not isinstance(self.feature, str) or not self.feature.strip():
             raise ValueError(f"feature is a feature's name, not {self.feature!r}")
         for name in ("up_to", "count"):
@@ -316,7 +311,7 @@ class CombatRegain:
                 raise ValueError(f"{name} is 1 or more, or None, got {value!r}")
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class CombatPush:
     """How far each target its conditions would land on (one that fails the
     save, is hit, or every target with no roll) is moved straight away from
@@ -334,7 +329,7 @@ class CombatPush:
     toward: bool = False
     largest: CreatureSize | None = None
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         if (
             isinstance(self.feet, bool)
             or not isinstance(self.feet, int)
@@ -357,7 +352,7 @@ class CombatPush:
         return f"{verb} {'up to ' if self.up_to else ''}{self.feet} ft."
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class RepeatSave:
     """How a target repeats the save, beyond the plain `repeat_save=True`'s
     at the end of each of its turns (plan step 9.10, saves at other times).
@@ -375,7 +370,7 @@ class RepeatSave:
     on_damage: RollMode | None = None
     on_fail: tuple[str, ...] = ()
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         if self.on_damage is not None:
             if self.on_damage not in set(RollMode):
                 raise ValueError(
@@ -404,7 +399,7 @@ class RepeatSave:
         return data
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class WeaponAttack:
     """The attack is made with a weapon its user wields, "the weapon used in
     the spell's casting" (plan step 9.11: True Strike, Green-Flame Blade,
@@ -433,7 +428,7 @@ class WeaponAttack:
     unarmed: bool = False
     just_used: bool = False
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         for name in ("melee", "proficient", "spellcasting", "unarmed", "just_used"):
             if not isinstance(getattr(self, name), bool):
                 raise ValueError(f"{name} is True or False")
@@ -464,7 +459,7 @@ class WeaponAttack:
         return f"{text}: give its attack bonus and damage."
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class CombatTargets:
     """How many creatures one use may target: Bless's three, one more per
     slot level above 1 (`upcast`). The dialog shows it beside the slot box
@@ -473,7 +468,7 @@ class CombatTargets:
     count: int
     upcast: int = 0
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         if isinstance(self.count, bool) or self.count < 1:
             raise ValueError(f"count must be 1 or more, got {self.count!r}")
         if isinstance(self.upcast, bool) or self.upcast < 0:
@@ -484,7 +479,7 @@ class CombatTargets:
         return self.count + self.upcast * levels_up
 
 
-@converting_dataclass(frozen=True)
+@attr.frozen
 class CombatEffect:
     """One use in a fight: what it rolls, what it does to its targets and
     what it costs. See the module docstring."""
@@ -555,9 +550,9 @@ class CombatEffect:
     # "1d10 + 8"): only with a 'hit by' trigger, which rolls it as the hit
     # lands, before the damage is dealt, or a 'would take damage' one, as
     # any damage is about to be dealt (Stone's Endurance).
-    damage_reduction: Converted[
-        Dice | HalfDamage | str | None, Dice | HalfDamage | None
-    ] = Converted(_reduction, default=None)
+    damage_reduction: Dice | HalfDamage | None = attr.field(
+        default=None, converter=_reduction
+    )
     # The Hit Points its user drops to instead of 0 (Relentless Endurance's
     # 1): only with a 'drops to 0' trigger, which asks as damage would drop
     # its user to 0, before it does.
@@ -605,7 +600,7 @@ class CombatEffect:
         """Whether its attack is melee or ranged (attack_kind_of)."""
         return attack_kind_of(self.reach_ft, self.range_ft)
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         if self.gates is not None:
             if not isinstance(self.gates, CombatGates):
                 raise ValueError(
@@ -819,11 +814,11 @@ class CombatEffect:
         use that casts a spell, over the spell's own effect."""
         changes = {
             field.name: getattr(self, field.name)
-            for field in fields(self)
+            for field in attr.fields(type(self))
             if getattr(self, field.name) != field.default
         }
         changes["notes"] = self.notes + base.notes
-        return replace(base, **changes)
+        return attr.evolve(base, **changes)
 
     def to_dict(self) -> dict:
         """The effect as plain data, leaving out what's at its default: what
@@ -878,7 +873,7 @@ def _compact(value: Any) -> Any:
         ),
     ):
         data = {}
-        for field in fields(value):
+        for field in attr.fields(type(value)):
             item = getattr(value, field.name)
             if item == field.default:
                 continue
@@ -892,16 +887,16 @@ def _compact(value: Any) -> Any:
     return value
 
 
-_DAMAGE_KEYS = tuple(f.name for f in fields(CombatDamage))
-_HIT_POINTS_KEYS = tuple(f.name for f in fields(CombatHitPoints))
-_CONDITION_KEYS = tuple(f.name for f in fields(CombatCondition))
-_INSTANCES_KEYS = tuple(f.name for f in fields(CombatInstances))
-_TARGETS_KEYS = tuple(f.name for f in fields(CombatTargets))
-_REGAIN_KEYS = tuple(f.name for f in fields(CombatRegain))
-_PUSH_KEYS = tuple(f.name for f in fields(CombatPush))
-_WEAPON_KEYS = tuple(f.name for f in fields(WeaponAttack))
+_DAMAGE_KEYS = tuple(f.name for f in attr.fields(CombatDamage))
+_HIT_POINTS_KEYS = tuple(f.name for f in attr.fields(CombatHitPoints))
+_CONDITION_KEYS = tuple(f.name for f in attr.fields(CombatCondition))
+_INSTANCES_KEYS = tuple(f.name for f in attr.fields(CombatInstances))
+_TARGETS_KEYS = tuple(f.name for f in attr.fields(CombatTargets))
+_REGAIN_KEYS = tuple(f.name for f in attr.fields(CombatRegain))
+_PUSH_KEYS = tuple(f.name for f in attr.fields(CombatPush))
+_WEAPON_KEYS = tuple(f.name for f in attr.fields(WeaponAttack))
 # "condition": one condition, as logs before 2026-11-09 have it.
-_EFFECT_KEYS = (*(f.name for f in fields(CombatEffect)), "condition")
+_EFFECT_KEYS = (*(f.name for f in attr.fields(CombatEffect)), "condition")
 
 
 class _Reader:

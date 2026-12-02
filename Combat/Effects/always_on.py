@@ -19,7 +19,9 @@ Magic Resistance against a feature's effect, which may be magical.
 """
 
 from collections.abc import Iterable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
+
+import attr
 
 from Core.Definitions import Condition
 from Model.Content.CombatGates import CombatGates
@@ -162,11 +164,11 @@ def settled_saves(
         holds = _gate_holds(modifier, against)
         if holds is False:
             continue
-        plain = replace(
+        plain = attr.evolve(
             modifier, against_spells=False, against_conditions=(), concentration=False
         )
         if holds is not True:
             when = f"{modifier.when} and {holds}" if modifier.when else holds
-            plain = replace(plain, when=when)
+            plain = attr.evolve(plain, when=when)
         settled.append((label, plain))
     return settled

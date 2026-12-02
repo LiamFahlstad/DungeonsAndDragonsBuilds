@@ -20,7 +20,7 @@ from Model.Creatures.Combatants import (
 )
 from Model.Creatures.MonsterAbilities import MonsterAbility
 from Core.Definitions import Die
-from Core.Dice import d
+from Core.Dice import Dice
 from Core.Definitions import Ability, CharacterClass, DamageType
 from Presentation.CreatureStatBlocks import format_creature_stat_block
 from Model.View import CharacterView
@@ -139,7 +139,7 @@ def _build_drake(
                         reach_ft=5,
                         damage=(
                             CombatDamage(
-                                d(1, Die.D6) + proficiency_bonus,
+                                Dice(1, Die.D6) + proficiency_bonus,
                                 DamageType.PIERCING,
                             ),
                             *(

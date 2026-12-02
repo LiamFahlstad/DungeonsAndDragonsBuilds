@@ -54,6 +54,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Optional
 
+import attr
+
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -207,48 +209,37 @@ _RULE_KEYS = {
 
 
 def source_of(value) -> str:
-    """`value` as Python source: dataclasses as constructor calls (required
-    fields positional, the rest by keyword and only when not the default),
-    enums by name, tuples and lists as such, dice as their text ("2d6 + 3",
-    as content writes them: Notes/dice-object-plan.md, D1)."""
+    """`value` as Python source: attrs classes (the combat model) and
+    dataclasses as constructor calls (required fields positional, the rest
+    by keyword and only when not the default), enums by name, tuples and
+    lists as such, dice as their text ("2d6 + 3", as content writes them:
+    Notes/dice-object-plan.md, D1)."""
     if isinstance(value, Dice):
         return repr(str(value))
     if isinstance(value, enum.Enum):
         return f"{type(value).__name__}.{value.name}"
-    if dataclasses.is_dataclass(value) and not isinstance(value, type):
+    fields = _fields_with_defaults(value)
+    if fields is not None:
         name = type(value).__name__
         args = []
-        for field in dataclasses.fields(value):
-            item = getattr(value, field.name)
-            enum_type = _AS_ENUM.get((name, field.name))
+        for field_name, has_default, default in fields:
+            item = getattr(value, field_name)
+            enum_type = _AS_ENUM.get((name, field_name))
             if enum_type is not None and item in {m.value for m in enum_type}:
                 item = enum_type(item)
-            has_default = (
-                field.default is not dataclasses.MISSING
-                or field.default_factory is not dataclasses.MISSING
-            )
-            default = (
-                field.default
-                if field.default is not dataclasses.MISSING
-                else (
-                    field.default_factory()
-                    if field.default_factory is not dataclasses.MISSING
-                    else None
-                )
-            )
             if name in _BY_KEYWORD:
                 if not has_default or item != default:
-                    args.append(f"{field.name}={source_of(item)}")
-            elif not has_default or (name, field.name) in _POSITIONAL:
+                    args.append(f"{field_name}={source_of(item)}")
+            elif not has_default or (name, field_name) in _POSITIONAL:
                 if (
                     has_default
                     and item == default
-                    and (name, field.name) in _POSITIONAL
+                    and (name, field_name) in _POSITIONAL
                 ):
                     continue
                 args.append(source_of(item))
             elif item != default:
-                args.append(f"{field.name}={source_of(item)}")
+                args.append(f"{field_name}={source_of(item)}")
         return f"{name}({', '.join(args)})"
     if isinstance(value, tuple):
         if len(value) == 1:
@@ -261,6 +252,30 @@ def source_of(value) -> str:
         parts = [repr(line + "\n") for line in lines[:-1]] + [repr(lines[-1])]
         return "(" + " ".join(part for part in parts if part != "''") + ")"
     return repr(value)
+
+
+def _fields_with_defaults(value) -> list[tuple[str, bool, object]] | None:
+    """(name, has a default, the default) for each field of `value`, an
+    attrs class (the combat model) or a dataclass; None for anything else."""
+    if attr.has(type(value)):
+        found = []
+        for a in attr.fields(type(value)):
+            default = a.default
+            if isinstance(default, attr.Factory):  # type: ignore[arg-type]
+                default = default.factory()
+            found.append((a.name, a.default is not attr.NOTHING, default))
+        return found
+    if dataclasses.is_dataclass(value) and not isinstance(value, type):
+        found = []
+        for f in dataclasses.fields(value):
+            if f.default is not dataclasses.MISSING:
+                found.append((f.name, True, f.default))
+            elif f.default_factory is not dataclasses.MISSING:
+                found.append((f.name, True, f.default_factory()))
+            else:
+                found.append((f.name, False, None))
+        return found
+    return None
 
 
 def class_name(spell_name: str) -> str:

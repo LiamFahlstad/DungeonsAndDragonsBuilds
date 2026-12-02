@@ -8,6 +8,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
 from functools import lru_cache
 
+import attr
+
 from Combat.Effects.active_effects import ActiveEffect
 from Combat.Effects.always_on import SaveAgainst
 from Combat.Effects.modifiers import (
@@ -345,7 +347,11 @@ class EffectOption:
         if not levels_up or not self.upcast:
             return self.rolls
         return tuple(
-            roll if more is None else replace(roll, dice=roll.dice + more * levels_up)
+            (
+                roll
+                if more is None
+                else attr.evolve(roll, dice=roll.dice + more * levels_up)
+            )
             for roll, more in zip(self.rolls, self.upcast)
         )
 

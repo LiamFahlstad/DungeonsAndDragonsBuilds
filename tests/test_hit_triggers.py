@@ -13,14 +13,16 @@ Large; a Hill Giant is Huge."""
 
 import json
 import random
-from dataclasses import asdict, replace
+from dataclasses import replace
 
+import attr
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
 from Builds.Characters.Y2024_Monk_Elements_KiviJatti import (
     Y2024MonkElementsKiviJattiCharacterBuilder as Kivi,
 )
+from Combat.EncounterLogs import LogJSONEncoder
 from Combat.Fight.attack_rolls import parse_attack_roll
 from Combat.Fight.effect_options import effect_options, triggered_rows
 from Combat.Fight.monster_actions import parse_action
@@ -101,11 +103,15 @@ def test_a_trigger_with_every_field_reads_back():
 
 def test_an_effect_without_a_trigger_still_reads():
     """A log or file from before triggers has no "trigger" key; one that
-    wrote every field (dataclasses.asdict) has it as None."""
+    wrote every field (the log's encoder) has it as None."""
     assert CombatEffect.from_dict({"name": "Hill's Tumble"}).trigger is None
     plain = CombatEffect(name="Hill's Tumble")
-    assert CombatEffect.from_dict(asdict(plain)) == plain
-    assert CombatEffect.from_dict(asdict(TUMBLE_EFFECT)) == TUMBLE_EFFECT
+    assert CombatEffect.from_dict(_every_field(plain)) == plain
+    assert CombatEffect.from_dict(_every_field(TUMBLE_EFFECT)) == TUMBLE_EFFECT
+
+
+def _every_field(effect: CombatEffect) -> dict:
+    return json.loads(json.dumps(effect, cls=LogJSONEncoder))
 
 
 @pytest.mark.parametrize(
@@ -178,9 +184,9 @@ def test_an_after_must_name_another_row_of_the_source():
     # Alone, it comes after nothing; nor can it come after itself.
     (problem,) = trigger_problems("Tree Club", [rider])
     assert "comes after 'Tree Club', which is no other row" in problem
-    itself = replace(rider, name="Tree Club")
+    itself = attr.evolve(rider, name="Tree Club")
     assert trigger_problems("Tree Club", [itself]) != []
-    stray = replace(rider, trigger=replace(after_club, after="Rock"))
+    stray = attr.evolve(rider, trigger=attr.evolve(after_club, after="Rock"))
     assert trigger_problems("Tree Club", [club, stray]) != []
 
 
@@ -311,7 +317,7 @@ def test_hits_on_two_targets_ask_about_each():
 
 
 def test_a_once_per_turn_row_is_offered_once():
-    row = _row(trigger=replace(TUMBLE, once_per_turn=True))
+    row = _row(trigger=attr.evolve(TUMBLE, once_per_turn=True))
     assert len(_fire(_hit(_ogre()), _hit(_ogre(name="Orc")), row=row)[0]) == 1
     used = outcome_firings(
         [_hit(_ogre())], lambda char: [row], used_this_turn={("Kivi", "Hill's Tumble")}
@@ -321,7 +327,7 @@ def test_a_once_per_turn_row_is_offered_once():
 
 def test_what_happens_and_costs_nothing_is_automatic():
     """A monster's rider: "it has the Prone condition", no choice, no cost."""
-    rider = _row(uses=None, costs=False, trigger=replace(TUMBLE, optional=False))
+    rider = _row(uses=None, costs=False, trigger=attr.evolve(TUMBLE, optional=False))
     (firing,), _ = _fire(_hit(_ogre()), row=rider)
     assert firing.mode is TriggerMode.AUTO
     unknown = _ogre()
@@ -345,7 +351,7 @@ def test_a_row_after_another_comes_only_after_that_one():
 
 def test_an_attack_of_unknown_kind_asks():
     """Q43: as hit_plan does, unknown never counts as automatic."""
-    row = _row(trigger=replace(TUMBLE, attacks=AttackKind.UNARMED))
+    row = _row(trigger=attr.evolve(TUMBLE, attacks=AttackKind.UNARMED))
     (firing,), _ = _fire(_hit(_ogre()), row=row)
     assert firing.why == "if it was an unarmed strike"
     assert _fire(_hit(_ogre(), kind=AttackKind.WEAPON), row=row) == ([], [])

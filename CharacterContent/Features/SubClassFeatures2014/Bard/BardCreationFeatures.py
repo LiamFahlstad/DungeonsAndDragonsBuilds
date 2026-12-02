@@ -17,7 +17,7 @@ from Model.Creatures.Combatants import (
 from Model.Content.CombatEffect import CombatDamage, CombatEffect, EffectRoll
 from Model.Creatures.MonsterAbilities import MonsterAbility
 from Core.Definitions import Die
-from Core.Dice import d
+from Core.Dice import Dice
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table, dc_formula
 from Model.Content.Summons import (
@@ -233,7 +233,7 @@ def _build_dancing_item(
                         reach_ft=5,
                         damage=(
                             CombatDamage(
-                                d(1, Die.D10) + proficiency_bonus, DamageType.FORCE
+                                Dice(1, Die.D10) + proficiency_bonus, DamageType.FORCE
                             ),
                         ),
                     ),

@@ -3,7 +3,7 @@ which SpellFactory uses instead of their JSON records. Written by
 CharacterContent/Spells/SpellClassConverter.py; edit them by hand from
 then on: each class is its spell's one source."""
 
-from dataclasses import replace
+import attr
 
 from CharacterContent.Spells.SpellFactory.ClassSpell import (
     ClassSpell,
@@ -4061,7 +4061,7 @@ class Hex(ClassSpell):
         move = hexed("Hex: move the curse")
         return [
             hexed(),
-            replace(
+            attr.evolve(
                 move,
                 action_type=ActionType.BONUS_ACTION,
                 spends_use=False,

@@ -14,6 +14,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from functools import lru_cache
 
+import attr
+
 from CharacterContent.Spells.SpellFactory import SpellFactory
 from CharacterContent.Spells.SpellFactory.Enums import RangeType
 from Combat.Arena.ranges import (
@@ -295,8 +297,8 @@ def _gain_note(gain: HitPointGain, level: int, modifier: int | None) -> str:
 def _with_modifier(roll: DamageRoll, modifier: int) -> DamageRoll:
     if roll.dice.is_zero:
         # The modifier alone (Green-Flame Blade's fire before level 5).
-        return replace(roll, dice=Dice.flat(max(modifier, 0)))
-    return replace(roll, dice=roll.dice + modifier)
+        return attr.evolve(roll, dice=Dice(bonus=max(modifier, 0)))
+    return attr.evolve(roll, dice=roll.dice + modifier)
 
 
 def _last_sentence(text: str) -> str:
@@ -542,7 +544,7 @@ def _with_cantrip_level(
             if int(reached) <= level
         ]
         if steps and steps[-1].terms[0][1] == dice.terms[0][1]:
-            return (replace(rolls[0], dice=dice.with_first_die(steps[-1])),)
+            return (attr.evolve(rolls[0], dice=dice.with_first_die(steps[-1])),)
     return rolls
 
 
@@ -1539,7 +1541,7 @@ def _effect_amounts(
             return (), (), kind, notes
         if points.dice is None:
             # The modifier alone (Heroism).
-            alone = Dice.flat(max(modifier or 0, 0))
+            alone = Dice(bonus=max(modifier or 0, 0))
             return (DamageRoll(alone, None),), upcast, kind, notes
         roll = DamageRoll(points.dice, None)
         if points.add_modifier:

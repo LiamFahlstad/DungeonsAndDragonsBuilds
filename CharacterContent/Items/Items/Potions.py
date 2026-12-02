@@ -1,4 +1,4 @@
-from dataclasses import replace
+import attr
 
 from Core.Definitions import Ability, Condition, DamageType
 from Model.Content.ActionType import ActionType
@@ -347,7 +347,7 @@ class PotionOfResistance(Item):
             DamageType.THUNDER,
         )
         return [
-            replace(
+            attr.evolve(
                 _on_drinker(f"{self.name}: {kind.value}", Resistance((kind,))),
                 name=f"{self.name}: {kind.value}",
             )

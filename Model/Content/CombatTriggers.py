@@ -19,9 +19,10 @@ A badge's turn triggers (AtTurnStart, AtTurnEnd) are modifiers instead
 (CombatModifiers.py), and stay so (Q46)."""
 
 import re
-from dataclasses import dataclass, fields
 from enum import Enum, StrEnum
 from typing import Any
+
+import attr
 
 from Core.Definitions import CreatureSize, DamageType
 from Model.Content.CombatModifiers import AttackKind, WhenHit
@@ -104,7 +105,7 @@ class TriggerAim(StrEnum):
     ALSO_OTHERS = "also others"
 
 
-@dataclass(frozen=True)
+@attr.frozen
 class CombatTrigger:
     """When a row is used. `optional`: the rules say "you can" (the GM is
     asked); False is "it happens". `after`: only after this other row of the
@@ -147,7 +148,7 @@ class CombatTrigger:
     sees: bool = False
     damage_types: tuple[DamageType, ...] = ()
 
-    def __post_init__(self):
+    def __attrs_post_init__(self):
         # Text ("hit", "Large") is taken too, as JSON and logs have it.
         if self.event not in set(TriggerEvent):
             raise ValueError(
@@ -252,7 +253,7 @@ class CombatTrigger:
         """The trigger as plain data: the fields not at their default, enums
         as their values."""
         data: dict[str, Any] = {}
-        for field in fields(self):
+        for field in attr.fields(type(self)):
             value = getattr(self, field.name)
             if value == field.default and field.name != "event":
                 continue
@@ -262,7 +263,7 @@ class CombatTrigger:
         return data
 
 
-TRIGGER_KEYS = tuple(field.name for field in fields(CombatTrigger))
+TRIGGER_KEYS = tuple(field.name for field in attr.fields(CombatTrigger))
 
 
 def asked_text(when: str, within_ft: int | None = None, sees: bool = False) -> str:
