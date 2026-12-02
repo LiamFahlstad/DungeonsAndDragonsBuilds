@@ -18,6 +18,7 @@ Edition asserted: 2024 (Arcana Unleashed targets the 2024 PHB; subclasses start
 at level 3).
 """
 
+from Core.Dice import Dice
 import importlib
 from typing import Any
 
@@ -775,7 +776,7 @@ def test_ranges_and_durations_match_the_text(make_character):
 )
 def test_arcane_shot_die_is_read_from_fighter_level(make_character, fighter_level, die):
     character = make_character(levels={CharacterClass.FIGHTER: fighter_level})
-    assert ArcherF.ARCANE_SHOT_DIE.at(character) == die
+    assert ArcherF.ARCANE_SHOT_DIE.at(character) == Dice.parse(die)
 
 
 @pytest.mark.parametrize(
@@ -792,7 +793,7 @@ def test_arcane_shot_die_ignores_other_class_levels(
             CharacterClass.WIZARD: wizard_level,
         }
     )
-    assert ArcherF.ARCANE_SHOT_DIE.at(character) == die
+    assert ArcherF.ARCANE_SHOT_DIE.at(character) == Dice.parse(die)
 
 
 # ---------------------------------------------------------------------------
@@ -1034,7 +1035,7 @@ def test_multiclass_archer_dc_uses_total_level_proficiency(make_character):
     assert character.get_proficiency_bonus() == 4
     intelligence_modifier = character.get_intelligence_modifier()
     assert ArcherF.ArcaneShot().calculate_dc(character) == 8 + 4 + intelligence_modifier
-    assert ArcherF.ARCANE_SHOT_DIE.at(character) == "d6"
+    assert ArcherF.ARCANE_SHOT_DIE.at(character) == Dice.parse("d6")
 
 
 # ---------------------------------------------------------------------------

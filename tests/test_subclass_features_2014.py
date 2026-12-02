@@ -15,6 +15,7 @@ House rules (2024 engine running 2014 content):
     Evocation -> Evoker) is deleted; only the 2024 version exists.
 """
 
+from Core.Dice import Dice
 import pytest
 
 from tests._grants import apply_level
@@ -359,7 +360,9 @@ class TestClassLevelVsCharacterLevelScaling:
         )
         feature = BardWhispersFeatures.PsychicBlades()
         assert feature.dice == [BardWhispersFeatures.PSYCHIC_BLADES_DICE]
-        assert BardWhispersFeatures.PSYCHIC_BLADES_DICE.at(character) == "3d6"
+        assert BardWhispersFeatures.PSYCHIC_BLADES_DICE.at(character) == Dice.parse(
+            "3d6"
+        )
 
     def test_aura_of_conquest_scales_with_paladin_level_not_total_level(
         self, make_character

@@ -239,7 +239,6 @@ class ElementalBurst(Feature):
 
     def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
         # Two of Monk's Focus's Focus Points (its parent), its Focus save DC.
-        die = MARTIAL_ARTS_DIE.at(character)  # "1d8": three rolls are 3d8
         return [
             CombatEffect(
                 roll=EffectRoll.SAVE,
@@ -247,7 +246,7 @@ class ElementalBurst(Feature):
                 half_on_success=True,
                 damage=(
                     CombatDamage(
-                        f"3d{die.split('d')[1]}",
+                        MARTIAL_ARTS_DIE.at(character) * 3,
                         None,
                         (
                             DamageType.ACID,

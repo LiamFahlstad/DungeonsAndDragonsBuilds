@@ -25,7 +25,6 @@ from Model.Content.CombatEffect import (
     EffectRoll,
     TurnEdge,
     TurnOf,
-    with_bonus,
 )
 from Model.Content.CombatModifiers import AttackKind, Note
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
@@ -231,9 +230,7 @@ class WholenessOfBody(Feature):
             notes = ("You regain at least 1 Hit Point.",)
         return [
             CombatEffect(
-                healing=CombatHitPoints(
-                    with_bonus(MARTIAL_ARTS_DIE.at(character), wisdom)
-                ),
+                healing=CombatHitPoints(MARTIAL_ARTS_DIE.at(character) + wisdom),
                 targets_self=True,
                 notes=notes,
             )

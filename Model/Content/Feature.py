@@ -2,7 +2,10 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Callable, Literal, Sequence
 
+import attr
+
 from Core.Definitions import CharacterClass
+from Core.Dice import Dice, coerce_steps, step_at
 from Core.Rules import MAX_LEVEL, MIN_LEVEL, SECONDS_PER_ROUND
 from Model.Content.ActionType import ActionType
 from Model.Content.CombatAdjustments import Adjustment
@@ -60,7 +63,7 @@ class FeatureUses:
             )
 
 
-@dataclass
+@attr.frozen
 class FeatureDice:
     """A die (or dice pool) that grows with level, rendered on the feature's
     card as a track of every step - "1d6 Lv 1-4 › 1d8 Lv 5-10 › ..." - the
@@ -74,23 +77,21 @@ class FeatureDice:
 
     progression lists (level gained at, dice) in ascending level order, one
     entry per change - e.g. ((1, "1d6"), (5, "1d8"), (11, "1d10"),
-    (17, "1d12")). Each step lasts until the next one (the last to level
-    20). For a step every level or two, build it with from_function().
+    (17, "1d12")). Content writes the dice as text or Dice; they're held as
+    Dice. Each step lasts until the next one (the last to level 20). For a
+    step every level or two, build it with from_function().
     """
 
     # What the dice are, e.g. "Martial Arts Die" or "Extra Damage".
     label: str
-    progression: tuple[tuple[int, str], ...]
+    progression: tuple[tuple[int, Dice], ...] = attr.field(converter=coerce_steps)
     # Whose level the steps are keyed on; None for character level (e.g. a
     # species trait such as Breath Weapon).
     scales_with: CharacterClass | None = None
     # A short rider printed under the track, e.g. "+ Wisdom modifier".
     note: str | None = None
 
-    def __post_init__(self):
-        self.progression = tuple(
-            (int(level), str(dice)) for level, dice in self.progression
-        )
+    def __attrs_post_init__(self):
         if not self.progression:
             raise ValueError(f"{self.label}: progression needs at least one step")
         levels = [level for level, _ in self.progression]
@@ -107,7 +108,7 @@ class FeatureDice:
     def from_function(
         cls,
         label: str,
-        dice_at_level: Callable[[int], str],
+        dice_at_level: Callable[[int], Dice | str],
         from_level: int = MIN_LEVEL,
         scales_with: CharacterClass | None = None,
         note: str | None = None,
@@ -115,9 +116,9 @@ class FeatureDice:
         """Build the progression from a level -> dice function (e.g. Sneak
         Attack's (level + 1) // 2 d6), keeping only the levels where the
         dice change."""
-        progression: list[tuple[int, str]] = []
+        progression: list[tuple[int, Dice]] = []
         for level in range(from_level, MAX_LEVEL + 1):
-            dice = dice_at_level(level)
+            dice = Dice.coerce(dice_at_level(level))
             if not progression or progression[-1][1] != dice:
                 progression.append((level, dice))
         return cls(label, tuple(progression), scales_with, note)
@@ -129,8 +130,8 @@ class FeatureDice:
             return "character level"
         return f"{self.scales_with.value} level"
 
-    def steps(self) -> list[tuple[str, str]]:
-        """(level range, dice) per step, e.g. [("1-4", "1d6"), ("5-10", "1d8")]."""
+    def steps(self) -> list[tuple[str, Dice]]:
+        """(level range, dice) per step, e.g. [("1-4", 1d6), ("5-10", 1d8)]."""
         result = []
         for index, (level, dice) in enumerate(self.progression):
             if index + 1 < len(self.progression):
@@ -140,15 +141,12 @@ class FeatureDice:
             result.append((str(level) if level == last else f"{level}-{last}", dice))
         return result
 
-    def at_level(self, level: int) -> str:
+    def at_level(self, level: int) -> Dice:
         """The dice at `level` (the first step's dice below its level)."""
-        dice = self.progression[0][1]
-        for step_level, step_dice in self.progression:
-            if level >= step_level:
-                dice = step_dice
-        return dice
+        dice = step_at(self.progression, level)
+        return self.progression[0][1] if dice is None else dice
 
-    def at(self, character: CharacterView) -> str:
+    def at(self, character: CharacterView) -> Dice:
         """The dice at the character's current level (class or character
         level, per scales_with)."""
         if self.scales_with is None:

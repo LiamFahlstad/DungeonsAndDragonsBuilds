@@ -5,7 +5,6 @@ from Model.Content.CombatEffect import (
     CombatEffect,
     CombatHitPoints,
     CombatTargets,
-    with_bonus,
 )
 from Model.Content.CombatModifiers import AttackKind
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
@@ -111,9 +110,7 @@ class HandOfHarm(Feature):
         # A use of Monk's Focus (its parent): 1 Focus Point, asked as an
         # Unarmed Strike hits and deals damage, once per turn: one roll of
         # the Martial Arts die + Wisdom modifier.
-        amount = with_bonus(
-            MARTIAL_ARTS_DIE.at(character), character.get_wisdom_modifier()
-        )
+        amount = MARTIAL_ARTS_DIE.at(character) + character.get_wisdom_modifier()
         return [
             CombatEffect(
                 damage=(CombatDamage(amount, DamageType.NECROTIC),),
@@ -172,7 +169,7 @@ class HandOfHealing(Feature):
         # Blows, free and part of Flurry's Bonus Action. A roll of the
         # Martial Arts die + Wisdom modifier.
         healing = CombatHitPoints(
-            with_bonus(MARTIAL_ARTS_DIE.at(character), character.get_wisdom_modifier())
+            MARTIAL_ARTS_DIE.at(character) + character.get_wisdom_modifier()
         )
         return [
             CombatEffect(healing=healing, targets=CombatTargets(1)),
@@ -299,9 +296,7 @@ class FlurryOfHealingAndHarm(Feature):
         # Each benefit spends one of its own uses, no Focus Point, as part
         # of Flurry of Blows (no action of its own). Hand of Healing's and
         # Hand of Harm's amount: the Martial Arts die + Wisdom modifier.
-        amount = with_bonus(
-            MARTIAL_ARTS_DIE.at(character), character.get_wisdom_modifier()
-        )
+        amount = MARTIAL_ARTS_DIE.at(character) + character.get_wisdom_modifier()
         return [
             CombatEffect(
                 name="Flurry of Healing and Harm: Hand of Healing",

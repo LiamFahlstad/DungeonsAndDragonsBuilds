@@ -22,7 +22,6 @@ from Model.Content.CombatEffect import (
     CombatEffect,
     CombatHitPoints,
     EffectRoll,
-    with_bonus,
 )
 from Model.Content.CombatArea import CombatArea, CombatAreaShape
 from Model.Content.CombatGates import CombatGates, CreatureType
@@ -298,9 +297,7 @@ class ChannelDivinity(Feature):
     def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
         # A subclass's options (Radiance of the Dawn) are extensions of this
         # feature and list their own uses of it.
-        spark = with_bonus(
-            DIVINE_SPARK_DICE.at(character), character.get_wisdom_modifier()
-        )
+        spark = DIVINE_SPARK_DICE.at(character) + character.get_wisdom_modifier()
         spark_target = "Another creature you can see within 30 feet."
         return [
             CombatEffect(

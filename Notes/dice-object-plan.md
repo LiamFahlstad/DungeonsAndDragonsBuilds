@@ -260,7 +260,8 @@ Run the steps one after another, never in parallel: steps 2-5 all go
 through `CombatEffect.py` and `Combat/Fight/`. Each step is one commit that
 leaves the tests and snapshots green. Look at any snapshot diff with the
 `snapshot-diffs` skill. No step should change a sheet, so any change there
-is a bug.
+is a bug. The one exception is step 6's `d8` to `1d8` on five card tracks
+(D14).
 
 ### 1. `Dice` and `Converted`
 
@@ -452,16 +453,29 @@ D13). What it did:
 
 ### 6. Feature dice tracks
 
-- `FeatureDice.progression` uses an attrs converter, `coerce_steps`, so
-  content can keep writing `(5, "1d8")`. `FeatureDice` moves to attrs for
-  it, as step 5 did for the combat model. `at_level` returns `Dice`, and
-  `from_function`'s callable may return either. Replace
-  `MonkFeatures._rolls_of` with `Dice(n, die)`.
-- The 15 feature files that read dice text (Bard, Cleric, Monk, Rogue,
-  Dragonborn and others) switch to `Dice` operations where they compute,
-  and f-strings where they only print.
-- Verify with `test_feature_dice` and the snapshot tests, which must be
-  byte-identical. Agent: `character-engine-dev`.
+Done 2026-12-02. What it did:
+- `FeatureDice` is `@attr.frozen`, and `progression` has the converter
+  `coerce_steps`, so content still writes `(5, "1d8")`. `at_level` and
+  `at` return `Dice` (`at_level` through `step_at`), `steps()` gives
+  `(levels, Dice)`, and `from_function`'s callable may return text or
+  `Dice`. The card writes `str()` of each step.
+- Only four files computed with the dice text. `MonkFeatures._rolls_of` and
+  the `f"3d{die.split('d')[1]}"` in Elements and Mystic Brews are
+  `MARTIAL_ARTS_DIE.at(character) * n`, simpler than the planned
+  `Dice(n, die)`. The `with_bonus(TRACK.at(character), n)` calls in Monk,
+  Mercy, Open Hand and Cleric are `+ n`. The other readers only print
+  the dice in an f-string or hand them to `CombatDamage`/`CombatHitPoints`,
+  which take a `Dice`, so they didn't change.
+- **One deliberate sheet change (D14).** Five tracks wrote one die as a
+  bare `"d8"`: Superiority Die, Arcane Shot Die, Despairing Strike Die and
+  both Psionic Energy Dice. `str(Dice)` always writes the count, so their
+  card tracks now read `1d8`, like Martial Arts' `1d6`. 5 builds' sheet
+  hashes changed (level 3 page and full sheet), and the snapshot diff
+  shows nothing else.
+- 9 test lines that compared a track with text compare with `Dice` now
+  (`Dice.parse(expected)`, so their `"d6"` expectations stay as written),
+  and `test_feature_dice` reads `steps()` and `progression` through a
+  `_text` helper.
 
 ### 7. Weapons and the die enums
 
@@ -532,7 +546,11 @@ D13). What it did:
   `combat-effects` check is OK, and pyright shows no errors in the changed
   source files. `modifiers.py`'s line cap went from 1112 to 1115 for the
   `attr` import
-- [ ] 6. Feature dice tracks
+- [x] 6. Feature dice tracks (2026-12-02): the full suite has 12,941
+  passing. The 17 failures are the known ones from step 5: DI-127 (3),
+  DI-130 (3, `test_layering`) and DI-131 (11 combatant snapshots, whose
+  diffs are still only the missing features). 5 sheet hashes changed on
+  purpose (D14), and pyright shows no errors in the changed source files
 - [ ] 7. Weapons and the die enums
 - [ ] 8. Skill and CLAUDE.md lines
 
@@ -586,10 +604,8 @@ D13). What it did:
 
 1. (Answered: D6.)
 2. (Answered: D9.)
-3. **Steps 6 and 7** (numbered 5 and 6 before 2026-12-01). They're for
-   consistency rather than bug risk. Do them, or stop after step 5?
-   Recommendation: do them; they're small once `Dice` exists, and they
-   remove `WeaponDamageRolls`' string parsing.
+3. (Answered 2026-12-02: the user said to continue with the plan, so
+   it does steps 6 and 7.)
 4. (Answered: D12.)
 5. (Answered: D13.)
 
@@ -656,6 +672,12 @@ D13). What it did:
   ("2d6 + 3"), ...)`, reversing D1 with a codemod over ~1,300 call sites)
   and converting in `__post_init__` (pyright would read the field as
   `Dice | str`). Supersedes D4 and D5.
+- **D14 (2026-12-02, step 6, the user): a single die reads `1d8` on the
+  cards.** The five tracks written `"d8"` print the count, like every
+  other track. The alternatives were a display flag on `FeatureDice` to
+  keep `"d8"`, or writing every one-die step as `"d8"` (which would change
+  Martial Arts, Bardic Inspiration and the rest). It is the only sheet
+  change in steps 1-6.
 
 ## Revisions
 

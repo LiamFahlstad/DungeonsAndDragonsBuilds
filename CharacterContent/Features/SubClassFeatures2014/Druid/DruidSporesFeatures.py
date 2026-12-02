@@ -12,6 +12,7 @@ from Model.Content.Feature import (
 )
 from Model.Content.Improvements import ConditionImmunity
 from Model.Ledger.LedgerWriter import LedgerWriter
+from Core.Dice import Dice
 from Core.Rules import MAX_ABILITY_MODIFIER
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph, Table, dc_formula
@@ -64,7 +65,7 @@ class CircleSporesSpells(Feature):
         return description
 
 
-def halo_of_spores_die(character: CharacterView) -> str:
+def halo_of_spores_die(character: CharacterView) -> Dice:
     """1d4, rising to 1d6/1d8/1d10 at Druid levels 6/10/14."""
     return HALO_OF_SPORES_DICE.at(character)
 

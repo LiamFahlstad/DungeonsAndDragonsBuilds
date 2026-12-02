@@ -3,6 +3,8 @@ FeatureDice (Model/Content/Feature.py): a feature's dice progression over
 levels, shown on its card as the whole track of steps.
 """
 
+from Core.Dice import Dice
+from Core.Definitions import Die
 import io
 
 import pytest
@@ -32,9 +34,14 @@ MARTIAL_ARTS = FeatureDice(
 )
 
 
+def _text(steps):
+    """A track's steps with each step's dice as text."""
+    return [(at, str(dice)) for at, dice in steps]
+
+
 class TestProgression:
     def test_steps_cover_every_level_to_20(self):
-        assert MARTIAL_ARTS.steps() == [
+        assert _text(MARTIAL_ARTS.steps()) == [
             ("1-4", "1d6"),
             ("5-10", "1d8"),
             ("11-16", "1d10"),
@@ -43,17 +50,17 @@ class TestProgression:
 
     def test_a_step_gained_at_20_is_a_single_level(self):
         dice = FeatureDice("Sea", ((3, "1d6"), (20, "4d6")))
-        assert dice.steps() == [("3-19", "1d6"), ("20", "4d6")]
+        assert _text(dice.steps()) == [("3-19", "1d6"), ("20", "4d6")]
 
     @pytest.mark.parametrize(
         "level, expected",
         [(1, "1d6"), (4, "1d6"), (5, "1d8"), (16, "1d10"), (17, "1d12"), (20, "1d12")],
     )
     def test_at_level(self, level, expected):
-        assert MARTIAL_ARTS.at_level(level) == expected
+        assert MARTIAL_ARTS.at_level(level) == Dice.parse(expected)
 
     def test_at_reads_the_class_level(self):
-        assert MARTIAL_ARTS.at(_view(CharacterClass.MONK, 11)) == "1d10"
+        assert MARTIAL_ARTS.at(_view(CharacterClass.MONK, 11)) == Dice(1, Die.D10)
 
     def test_at_reads_character_level_without_a_class(self):
         breath = FeatureDice("Breath", ((1, "1d10"), (5, "2d10")))
@@ -63,15 +70,15 @@ class TestProgression:
                 level_per_class={CharacterClass.FIGHTER: 3, CharacterClass.WIZARD: 2},
             )
         )
-        assert breath.at(view) == "2d10"
+        assert breath.at(view) == Dice(2, Die.D10)
         assert breath.level_basis == "character level"
 
     def test_from_function_keeps_only_the_changes(self):
         sneak = FeatureDice.from_function(
             "Sneak Attack", lambda level: f"{(level + 1) // 2}d6"
         )
-        assert sneak.progression[:3] == ((1, "1d6"), (3, "2d6"), (5, "3d6"))
-        assert sneak.at_level(20) == "10d6"
+        assert _text(sneak.progression[:3]) == [(1, "1d6"), (3, "2d6"), (5, "3d6")]
+        assert sneak.at_level(20) == Dice(10, Die.D6)
 
     @pytest.mark.parametrize(
         "progression",

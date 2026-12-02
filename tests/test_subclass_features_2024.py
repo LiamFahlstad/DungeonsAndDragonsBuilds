@@ -11,6 +11,7 @@ apply_features() mirrors Character evaluation: every effect (feature or
 armor) applies, in no particular order, then requirements are validated.
 """
 
+from Core.Dice import Dice
 import pytest
 
 from Model.Character import Character
@@ -628,7 +629,9 @@ class TestDruidLandsAidDamageDiceScaling:
         self, make_character, druid_level, expected_dice
     ):
         character = make_character(levels={CharacterClass.DRUID: druid_level})
-        assert DruidLandFeatures.LANDS_AID_DICE.at(character) == expected_dice
+        assert DruidLandFeatures.LANDS_AID_DICE.at(character) == Dice.parse(
+            expected_dice
+        )
 
 
 class TestBladesingerWeaponProficiencyScope:
@@ -929,7 +932,7 @@ class TestArcanaUnleashedSubclasses:
             18: "d12",
         }
         for level, die in expected.items():
-            assert ARCANE_SHOT_DIE.at_level(level) == die
+            assert ARCANE_SHOT_DIE.at_level(level) == Dice.parse(die)
 
     def test_necromancy_spellbook_grants_necrotic_resistance(self, make_sources):
         # necromancer.txt: "Necrotic Resistance. You have Resistance to

@@ -24,6 +24,8 @@ counts, so only its documented (prose-stated) regain cadence is checked, not
 any numeric progression.
 """
 
+from Core.Dice import Dice
+from Core.Definitions import Die
 import pytest
 
 from CharacterContent.Features.ClassFeatures.Artificer import ArtificerFeatures
@@ -180,7 +182,9 @@ class TestRogueSneakAttack:
         assert dice.label == "Sneak Attack Damage"
         assert dice.scales_with == CharacterClass.ROGUE
         for level, num_dice in PHB_2024_SNEAK_ATTACK_DICE.items():
-            assert dice.at_level(level) == f"{num_dice}d6", f"Rogue level {level}"
+            assert dice.at_level(level) == Dice(
+                num_dice, Die.D6
+            ), f"Rogue level {level}"
 
 
 class TestRogueExpertise:

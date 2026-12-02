@@ -274,14 +274,15 @@ class MysticBrew(Feature):
     def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
         # Only Cinnamon Dragon's breath acts on a target; the other beverages
         # are passive while you have them.
-        die = MARTIAL_ARTS_DIE.at(character)  # "1d8": four rolls are 4d8
         return [
             CombatEffect(
                 name="Cinnamon Dragon breath",
                 roll=EffectRoll.SAVE,
                 save_ability=Ability.DEXTERITY,
                 half_on_success=True,
-                damage=(CombatDamage(f"4d{die.split('d')[1]}", DamageType.FIRE),),
+                damage=(
+                    CombatDamage(MARTIAL_ARTS_DIE.at(character) * 4, DamageType.FIRE),
+                ),
                 conditions=(
                     CombatCondition("Poisoned", until=(TurnEdge.END, TurnOf.TARGET)),
                 ),

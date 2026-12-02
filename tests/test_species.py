@@ -16,6 +16,7 @@ never touch ability scores. Every builder here is written to the 2024 rule
 TestSpeciesNeverChangeAbilityScores asserts that directly.
 """
 
+from Core.Dice import Dice
 import pytest
 
 from Model.Character import Character
@@ -501,7 +502,9 @@ class TestDragonbornAncestry:
     ):
         character = make_character(levels={CharacterClass.FIGHTER: level})
         feature = DragonbornFeatures.BreathWeapon(DragonbornFeatures.DragonColor.RED)
-        assert DragonbornFeatures.BREATH_WEAPON_DICE.at(character) == expected_dice
+        assert DragonbornFeatures.BREATH_WEAPON_DICE.at(character) == Dice.parse(
+            expected_dice
+        )
         assert feature.dice == [DragonbornFeatures.BREATH_WEAPON_DICE]
 
 

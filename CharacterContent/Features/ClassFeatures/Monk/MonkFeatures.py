@@ -118,12 +118,7 @@ def unarmed_strike(character: CharacterView) -> tuple[int, Dice]:
         character.get_strength_modifier(), character.get_dexterity_modifier()
     )
     bonus = modifier + character.get_proficiency_bonus()
-    return bonus, with_bonus(MARTIAL_ARTS_DIE.at(character), modifier)
-
-
-def _rolls_of(die: str, times: int) -> str:
-    """`times` rolls of a one-die roll: _rolls_of("1d8", 2) == "2d8"."""
-    return f"{times}d{die.split('d')[1]}"
+    return bonus, MARTIAL_ARTS_DIE.at(character) + modifier
 
 
 class MartialArts(Feature):
@@ -362,7 +357,7 @@ class PatientDefense(Feature):
         # "two rolls of your Martial Arts die" (from Monk level 10).
         temp_hp = None
         if monk_level >= 10:
-            temp_hp = CombatHitPoints(_rolls_of(MARTIAL_ARTS_DIE.at(character), 2))
+            temp_hp = CombatHitPoints(MARTIAL_ARTS_DIE.at(character) * 2)
         # The Dodge and Disengage actions' own badges (StandardActions.py);
         # Dodge first, as the form gives both its duration.
         return [
@@ -547,9 +542,7 @@ class UncannyMetabolism(Feature):
         monk_level = character.get_class_level(Definitions.CharacterClass.MONK)
         return [
             CombatEffect(
-                healing=CombatHitPoints(
-                    with_bonus(MARTIAL_ARTS_DIE.at(character), monk_level)
-                ),
+                healing=CombatHitPoints(MARTIAL_ARTS_DIE.at(character) + monk_level),
                 targets_self=True,
                 regains=(CombatRegain(MonksFocus().name),),
                 # Asked as the fight starts, when there's anything to regain.
@@ -654,9 +647,7 @@ class DeflectAttacks(Feature):
                 save_ability=Ability.DEXTERITY,
                 damage=(
                     CombatDamage(
-                        with_bonus(
-                            _rolls_of(MARTIAL_ARTS_DIE.at(character), 2), dexterity
-                        ),
+                        MARTIAL_ARTS_DIE.at(character) * 2 + dexterity,
                         None,
                         types,
                     ),

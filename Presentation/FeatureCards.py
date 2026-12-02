@@ -894,7 +894,7 @@ def _stats_panel_html(feature: Feature, character: Character) -> str:
                 _track_html(
                     dice.label,
                     f"by {dice.level_basis}",
-                    [(f"Lv {levels}", value) for levels, value in dice.steps()],
+                    [(f"Lv {levels}", str(value)) for levels, value in dice.steps()],
                     dice.note,
                 ),
             )
