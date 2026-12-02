@@ -85,6 +85,11 @@ more: never edit the source spell JSON by hand.
 Leave out every number that belongs to the caster (`dc`, `attack_bonus`): the
 picker works those out. Leave out every field at its default.
 
+Dice may be written as text (`"8d6"`, `"1d10 + 3"`): the field turns it into
+a `Dice` (`Core/Dice.py`) as the effect is built. Dice the code computes are
+`Dice(count, Die.D8)`, added to with `+` (`MARTIAL_ARTS_DIE.at(character) *
+2`, `dice + modifier`), never text glued together.
+
 ## Tools
 
 ```bash

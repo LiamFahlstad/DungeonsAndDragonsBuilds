@@ -19,6 +19,7 @@ python Combat/Tools/monster_score.py -v "<monster>"   # homebrew monster balance
 - **Homebrew monsters** (`Combat/Monsters/CR_*/monsters_homebrew.py`): at most 4 `MonsterAbility` entries in total, preferably at least one trait. Balance them before calling them done: the `score` column (not median/mean) of `monster_score.py` must land in 0.4-0.6. The `balance-monster` and `monster-stat-blocks` skills have the procedure and format.
 - Never hand-edit a plain generated `Combat/Monsters/CR_*/monsters.py`; `generate_monsters.py` overwrites it.
 - **`usage_tags`** on features and spells follow the `usage-tags` skill.
+- **Amounts are `Dice`** (`Core/Dice.py`), never text the code splits or glues. Text is only for content as written, logs, what the GM types and rules text, and becomes a `Dice` there (`Dice.parse`, or a field's converter).
 
 ## Rules for every agent, including subagents
 

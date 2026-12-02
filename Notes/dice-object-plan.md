@@ -479,33 +479,35 @@ Done 2026-12-02. What it did:
 
 ### 7. Weapons and the die enums
 
-- Each `WeaponDamageRolls` value becomes a `Dice`. `Weapon`'s damage and
-  breakdown, `WeaponDamageDie` and `_average_roll` use it.
-  `weapon_rows.weapon_rolls` then drops its `Dice.parse(die)` and its
-  `"1d1"` text check.
-- `DiceType = Die`, and the three `.average(count)` callers become
-  `Dice(count, die).average`. `MonsterAbilities._format_dice_notation`
-  and `MeleeAttack`'s copy of it become `str(Dice(count, die, bonus))`
-  and `.stat_block_average` (moved here from step 4).
-- Grep for `WeaponDamageRolls(` first. A lookup by text value, such as
-  `WeaponDamageRolls("1d8")`, would find nothing once the values are
-  `Dice` (or raise, if the text guard is kept: Open question 4). There
-  are none on 2026-11-30.
-- Verify with `test_weapons`, `test_weapon_traits`, `test_weapon_mastery`
-  and the snapshot tests. Agent: `equipment-inventory`.
+Done 2026-12-02, in the main session (no agent). What it did:
+- Each `WeaponDamageRolls` value is a `Dice` (`D8 = Dice(1, Die.D8)`,
+  `D6x2 = Dice(2, Die.D6)`). `number_of_dice` and `die_size` are deleted
+  rather than rewritten: `_average_roll` was their only caller, and it's
+  `.value.average` now. No code looked a member up by its text value.
+- `weapon_rows.weapon_rolls` adds the bonus to the `Dice` and tells an
+  Unarmed Strike by `is WeaponDamageRolls.D1`, so `_FLAT_ONE = "1d1"` and
+  its `Dice.parse` are gone. Cleave's damage is `.value + bonus` instead
+  of `with_bonus(text, bonus)`. `WeaponBonuses.damage_dice` breaks a tie
+  between two dice of one source by average instead of by text (`Dice`
+  has no order). The f-strings that print `.value` (the weapon card,
+  `ExtraDamage.format_damage`, `PlayerCombatant`) print the same text.
+- `DiceType = Die`. `Die` also has `D1`, which no stat block uses.
+  `_format_dice_notation` and `MeleeAttack`'s copy of it are one
+  `_stat_block_damage(count, die, bonus)`, which writes `"7 (1d10 + 2)"`
+  from `Dice(...).stat_block_average` and `str()`. A scratch check
+  that built all 554 monsters found their 70 distinct damage entries the
+  same as the old formula's. `generate_monster_cr_distributions` reads
+  `Dice(...).average`.
+- One test fake (`test_combat_ui_effect_options._weapon`) handed the
+  weapon's die as text; it hands `WeaponDamageRolls(Dice.parse(die))`.
 
 ### 8. Docs
 
-- No new guard test (Decision D8). `tests/test_text_readers.py` already
-  fails on any new regex in the app's code, a dice regex included, and the
-  typed fields make pyright flag text where a `Dice` belongs. Grep once
-  for `split("d")` and `"d" in` outside `Core/Dice.py` and `Scrapers/`
-  instead.
-- Add one line to the `combat-effects` skill's format section: dice may be
-  written as text in content, while computed dice use `Dice(count, die)`.
-- Add one line under Project rules in `CLAUDE.md`: amounts are `Dice`;
-  text is only for content, logs, GM input and rules text.
-- Run the full suite.
+Done 2026-12-02. No new guard test (D8). The grep for `split("d")`,
+`"d" in` and `"d" not in` outside `Core/Dice.py` and `Scrapers/` finds
+nothing. The `combat-effects` skill's "Where they live" says dice may be
+written as text and computed dice are `Dice(count, die)` with `+`, and
+`CLAUDE.md`'s Project rules say amounts are `Dice`.
 
 ## Status
 
@@ -551,8 +553,14 @@ Done 2026-12-02. What it did:
   DI-130 (3, `test_layering`) and DI-131 (11 combatant snapshots, whose
   diffs are still only the missing features). 5 sheet hashes changed on
   purpose (D14), and pyright shows no errors in the changed source files
-- [ ] 7. Weapons and the die enums
-- [ ] 8. Skill and CLAUDE.md lines
+- [x] 7. Weapons and the die enums (2026-12-02): the full suite has 12,941
+  passing. The 17 failures are the known ones from step 6: DI-127 (3),
+  DI-130 (3, `test_layering`, none naming a changed file) and DI-131 (11
+  combatant snapshots). The sheet and picker-rows snapshots are unchanged,
+  all 554 monsters' stat-block damage text is the same, and pyright shows
+  no errors in the changed files
+- [x] 8. Skill and CLAUDE.md lines (2026-12-02), with step 7's suite run.
+  The plan is done
 
 ## Risks
 
