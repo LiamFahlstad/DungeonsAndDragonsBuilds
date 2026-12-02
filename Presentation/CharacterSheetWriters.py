@@ -19,7 +19,6 @@ from Presentation.WeaponCards import (
     write_weapons_reference_to_file,
     write_weapons_to_file,
 )
-from CharacterContent.Spells.SpellFactory import SpellFactory
 from CharacterContent.Spells.SpellFactory.Spell import UPCAST_OPTION_NAMES
 from Presentation.SpellCards import (
     SPELL_CARD_CSS,
@@ -910,8 +909,7 @@ class HtmlCharacterSheetWriter:
         created_spells = []
         for entry in spells:
             created_spells.append(
-                SpellFactory.create(
-                    entry.name,
+                entry.spell(
                     entry.ability,
                     entry.ruling,
                     spell_source_label(entry, character),

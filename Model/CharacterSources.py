@@ -5,7 +5,7 @@ it. Builders write here through a Grants scope (Model/Grants.py), which stamps
 every grant with where it came from.
 """
 
-from typing import Optional
+from typing import Mapping, Optional
 
 import attr
 
@@ -23,6 +23,7 @@ from Model.FeatureGrants import FeatureGrant, IfParentMissing
 from Model.Inventory import Inventory
 from Model.Records.GrantStamp import GrantStamp
 from Model.Spells import SpellGrant, SpellReplacement
+from Model.Content.SpellList import SpellClass
 
 
 class SpellSource:
@@ -149,7 +150,7 @@ class CharacterSources:
 
     def add_spell(
         self,
-        spell: str,
+        spell: SpellClass | str,
         spell_casting_ability: Optional[Ability] = None,
         additional_ruling: Optional[str] = None,
         source: Optional[str] = None,
@@ -162,7 +163,7 @@ class CharacterSources:
         grants is listed for each; twice from one grant fails validate()."""
         self.spell_grants.append(
             SpellGrant(
-                name=spell,
+                spell=spell,
                 ability=self.resolve_spell_casting_ability(spell_casting_ability),
                 ruling=additional_ruling,
                 grant_level=stamp.level,
@@ -174,7 +175,7 @@ class CharacterSources:
 
     def add_cantrip(
         self,
-        cantrip: str,
+        cantrip: SpellClass | str,
         spell_casting_ability: Optional[Ability] = None,
         additional_ruling: Optional[str] = None,
         source: Optional[str] = None,
@@ -185,14 +186,16 @@ class CharacterSources:
             cantrip, spell_casting_ability, additional_ruling, source, stamp=stamp
         )
 
-    def replace_spells(self, replace_spells: dict[str, str]) -> None:
+    def replace_spells(
+        self, replace_spells: Mapping[SpellClass, SpellClass] | Mapping[str, str]
+    ) -> None:
         for old_spell, new_spell in replace_spells.items():
             self.replace_spell(old_spell, new_spell)
 
     def replace_spell(
         self,
-        old_spell: str,
-        new_spell: str,
+        old_spell: SpellClass | str,
+        new_spell: SpellClass | str,
         new_spell_ability: Optional[Ability] = None,
         new_additional_ruling: Optional[str] = None,
     ) -> None:

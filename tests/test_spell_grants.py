@@ -253,3 +253,76 @@ class TestEpicBoonSpells:
             CHA, School.EVOCATION, "Magic Missile", "Fireball"
         )
         assert set(self._spells(boon)) == {"Magic Missile", "Fireball"}
+
+
+class TestGrantsHoldClasses:
+    """A grant holds the spell's class (Notes/spell-identity-plan.md, step
+    3), however the spell was named as it was granted."""
+
+    def test_a_name_an_enum_member_and_the_class_are_one_spell(self):
+        from CharacterContent.Spells import SpellClasses as Spells
+        from CharacterContent.Spells.SpellLists import (
+            DivinationLevel1Spells,
+            WizardLevel1Spells,
+        )
+
+        sources = CharacterSources(spell_casting_ability=INT)
+        Grants(sources, 1, "Wizard").add_spell(WizardLevel1Spells.DETECT_MAGIC)
+        Grants(sources, 1, "Magic Initiate").add_spell(
+            DivinationLevel1Spells.DETECT_MAGIC
+        )
+        Grants(sources, 1, "Scroll").add_spell("Detect Magic")
+        Grants(sources, 1, "Ring").add_spell(Spells.DetectMagic)
+        spells = Character(sources).spells
+        assert {grant.spell for grant in spells} == {Spells.DetectMagic}
+        assert {grant.name for grant in spells} == {"Detect Magic"}
+
+    def test_one_spell_twice_from_one_grant_is_caught_across_enums(self):
+        from CharacterContent.Spells.SpellLists import (
+            DivinationLevel1Spells,
+            WizardLevel1Spells,
+        )
+
+        sources = CharacterSources(spell_casting_ability=INT)
+        grants = Grants(sources, 1, "Wizard")
+        grants.add_spell(WizardLevel1Spells.DETECT_MAGIC)
+        grants.add_spell(DivinationLevel1Spells.DETECT_MAGIC)
+        with pytest.raises(ValueError, match="Detect Magic already added"):
+            Character(sources).spells
+
+    def test_a_replacement_matches_the_spell_not_its_enum(self):
+        from CharacterContent.Spells import SpellClasses as Spells
+        from CharacterContent.Spells.SpellLists import (
+            DivinationLevel1Spells,
+            WizardLevel1Spells,
+        )
+
+        sources = CharacterSources(spell_casting_ability=INT)
+        Grants(sources, 1, "Wizard").add_spell(WizardLevel1Spells.DETECT_MAGIC)
+        sources.replace_spell(DivinationLevel1Spells.DETECT_MAGIC, "Shield")
+        (grant,) = Character(sources).spells
+        assert grant.spell is Spells.Shield
+
+    def test_a_misspelled_name_fails_as_it_is_granted(self):
+        from Model.Content.ClassSpell import UnknownSpell
+
+        sources = CharacterSources(spell_casting_ability=INT)
+        with pytest.raises(UnknownSpell, match="Did you mean: Fireball"):
+            Grants(sources, 1, "Wizard").add_spell("Firebal")
+
+    def test_a_feature_spell_holds_the_class(self):
+        from CharacterContent.Spells import SpellClasses as Spells
+
+        assert FeatureSpell("Misty Step").spell is Spells.MistyStep
+        assert FeatureSpell(Spells.MistyStep).name == "Misty Step"
+
+    def test_the_sheet_makes_the_spell_from_its_class(self):
+        sources = CharacterSources(spell_casting_ability=INT)
+        Grants(sources, 3, "Wizard").add_spell("Fireball", source="Chosen spell")
+        (grant,) = Character(sources).spells
+        spell = grant.spell(grant.ability, grant.ruling, grant.source)
+        assert (spell.name, spell.level, spell.spell_casting_ability) == (
+            "Fireball",
+            3,
+            INT,
+        )

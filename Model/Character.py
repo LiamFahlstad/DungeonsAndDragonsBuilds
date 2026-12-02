@@ -140,7 +140,7 @@ class Character:
             for spell in spells:
                 grants.append(
                     SpellGrant(
-                        name=spell.name,
+                        spell=spell.spell,
                         ability=self._sources.resolve_spell_casting_ability(
                             spell.ability or grant.spell_casting_ability
                         ),

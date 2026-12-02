@@ -7,6 +7,13 @@ class-relative level, plus an optional free-text `source` label shown on the
 sheet ("Chosen spell"). A replacement ("swap Shield for Absorb Elements") is a
 SpellReplacement, resolved when the spells are read - so neither the order
 spells are granted in nor the order of grants and replacements matters.
+
+Each holds the spell as its class (Notes/spell-identity-plan.md, step 3):
+`spell` is a SpellClass, and `name` is the name its rules give, for the
+sheet. Each still takes a spell's name as it's made, as text or an enum
+member of SpellLists.py, and turns it into the class there
+(to_spell_class); the plan's step 6 drops that once every caller passes
+the class.
 """
 
 from typing import Optional
@@ -14,12 +21,25 @@ from typing import Optional
 import attr
 
 from Core.Definitions import Ability
+from Model.Content.ClassSpell import ClassSpell
+from Model.Content.SpellList import SpellClass
 from Model.Records.GrantStamp import GrantKind
+
+
+def to_spell_class(spell: SpellClass | str) -> SpellClass:
+    """The spell's class, given its class or its name (text, or a StrEnum
+    member of SpellLists.py, which is text). Raises UnknownSpell, naming the
+    closest spells, for a name no spell class has."""
+    if isinstance(spell, type) and issubclass(spell, ClassSpell):
+        return spell
+    if isinstance(spell, str):
+        return ClassSpell.named(str(spell))
+    raise TypeError(f"A spell is its class or its name, not {spell!r}")
 
 
 @attr.s(frozen=True, auto_attribs=True)
 class SpellGrant:
-    name: str
+    spell: SpellClass = attr.ib(converter=to_spell_class)
     ability: Ability
     ruling: Optional[str]
     grant_level: int
@@ -28,6 +48,11 @@ class SpellGrant:
     # What kind of grant it came from (class level, subclass level, species,
     # ...), so the sheet can say "Light Domain Cleric Level 3" not "Cleric".
     kind: GrantKind = GrantKind.OTHER
+
+    @property
+    def name(self) -> str:
+        """The spell's name, as its rules give it."""
+        return self.spell.rules.name
 
 
 @attr.s(frozen=True, auto_attribs=True)
@@ -44,10 +69,15 @@ class FeatureSpell:
     source: the sheet label, as for add_spell (SpellSource.CHOSEN for a spell
     the player picked)."""
 
-    name: str
+    spell: SpellClass = attr.ib(converter=to_spell_class)
     ability: Optional[Ability] = None
     ruling: Optional[str] = None
     source: Optional[str] = None
+
+    @property
+    def name(self) -> str:
+        """The spell's name, as its rules give it."""
+        return self.spell.rules.name
 
 
 @attr.s(frozen=True, auto_attribs=True)
@@ -56,8 +86,8 @@ class SpellReplacement:
     granted it and its label. `ability`/`ruling` override the old grant's
     when given."""
 
-    old: str
-    new: str
+    old: SpellClass = attr.ib(converter=to_spell_class)
+    new: SpellClass = attr.ib(converter=to_spell_class)
     ability: Optional[Ability] = None
     ruling: Optional[str] = None
 
@@ -70,28 +100,31 @@ def resolve_spells(
     two replacements of one spell, on a chain (a replacement of a spell that
     is itself a replacement - its result would depend on the order they
     resolve in), and on one spell granted twice by the same grant."""
-    by_old: dict[str, SpellReplacement] = {}
+    by_old: dict[SpellClass, SpellReplacement] = {}
     for replacement in replacements:
         if replacement.old in by_old:
-            raise ValueError(f"Spell {replacement.old} is replaced twice.")
+            raise ValueError(f"Spell {replacement.old.rules.name} is replaced twice.")
         by_old[replacement.old] = replacement
-    granted = {grant.name for grant in grants}
+    granted = {grant.spell for grant in grants}
     for replacement in replacements:
         if replacement.old not in granted:
-            raise ValueError(f"Spell {replacement.old} not found to replace.")
+            raise ValueError(
+                f"Spell {replacement.old.rules.name} not found to replace."
+            )
         if replacement.new in by_old:
             raise ValueError(
-                f"Spell replacements chain ({replacement.old} -> {replacement.new} "
-                f"-> {by_old[replacement.new].new}); replace each spell once."
+                f"Spell replacements chain ({replacement.old.rules.name} -> "
+                f"{replacement.new.rules.name} -> "
+                f"{by_old[replacement.new].new.rules.name}); replace each spell once."
             )
 
     resolved = []
     for grant in grants:
-        replacement = by_old.get(grant.name)
+        replacement = by_old.get(grant.spell)
         if replacement is not None:
             grant = attr.evolve(
                 grant,
-                name=replacement.new,
+                spell=replacement.new,
                 ability=replacement.ability or grant.ability,
                 ruling=(
                     replacement.ruling
@@ -101,9 +134,9 @@ def resolve_spells(
             )
         resolved.append(grant)
 
-    seen: set[tuple[str, str]] = set()
+    seen: set[tuple[SpellClass, str]] = set()
     for grant in resolved:
-        key = (grant.name, grant.granted_by)
+        key = (grant.spell, grant.granted_by)
         if key in seen:
             raise ValueError(
                 f"Spell {grant.name} already added (granted twice by "

@@ -22,6 +22,7 @@ from Model.Records.GrantStamp import GrantKind, GrantStamp
 from Model.Content.Feature import Feature
 from Model.Content.Weapon import AbstractWeapon
 from Model.Content.FightingStyle import FightingStyle
+from Model.Content.SpellList import SpellClass
 
 
 class Grants:
@@ -75,7 +76,7 @@ class Grants:
 
     def add_spell(
         self,
-        spell: str,
+        spell: SpellClass | str,
         spell_casting_ability: Optional[Ability] = None,
         additional_ruling: Optional[str] = None,
         source: Optional[str] = None,
@@ -90,7 +91,7 @@ class Grants:
 
     def add_cantrip(
         self,
-        cantrip: str,
+        cantrip: SpellClass | str,
         spell_casting_ability: Optional[Ability] = None,
         additional_ruling: Optional[str] = None,
         source: Optional[str] = None,
