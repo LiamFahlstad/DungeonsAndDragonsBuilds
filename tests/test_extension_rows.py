@@ -31,6 +31,7 @@ from CharacterContent.Features.SubClassFeatures.Monk.MonkMercyFeatures import (
     HandOfHealing,
     PhysiciansTouch,
 )
+from Combat.Effects.triggers import AttackOutcome
 from Combat.Fight.effect_options import _described_feature_options
 from Combat.Fight.monster_actions import DamageRoll
 from Combat.Fight.picked import _typed_like_the_hit
@@ -63,9 +64,14 @@ def test_a_use_of_the_parent_takes_its_action():
     assert row.action_cost == "Bonus Action"
 
 
-def _longsword_hit() -> SimpleNamespace:
+def _longsword_hit() -> AttackOutcome:
     longsword = SimpleNamespace(name="Longsword", damage_type=DamageType.SLASHING)
-    return SimpleNamespace(row="Longsword", attacker={"_weapons_objects": [longsword]})
+    return AttackOutcome(
+        attacker={"_weapons_objects": [longsword]},
+        target={},
+        hit=True,
+        row="Longsword",
+    )
 
 
 def _fired(choices: tuple[str, ...]) -> EffectOption:

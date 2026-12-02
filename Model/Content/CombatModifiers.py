@@ -86,14 +86,14 @@ def _check_attacker_distance(modifier) -> None:
         raise ValueError(f"A {name} has within_ft or farther_than_ft, not both")
 
 
-def attacker_distance_text(modifier) -> str:
+def attacker_distance_text(modifier: "AttackerDistance") -> str:
     """What a modifier asks of the attacker's distance, as what follows "if"
     ("the attacker is within 5 feet of it", "the attacker is farther than 5
     feet"), with its `when` after it; its `when` alone for one that asks
     no distance."""
     parts = []
-    within = getattr(modifier, "within_ft", None)
-    farther = getattr(modifier, "farther_than_ft", None)
+    within = modifier.within_ft
+    farther = modifier.farther_than_ft
     if within is not None:
         parts.append(f"the attacker is within {within} feet of it")
     if farther is not None:
@@ -754,6 +754,34 @@ Modifier = (
     | Evasion
     | EndsWhen
 )
+
+# What some modifiers share, by field (Notes/getattr-cleanup-plan.md, step
+# 2.1). Check one with isinstance, which the type checker narrows on, not
+# with getattr. tests/test_combat_modifiers.py holds each to the members of
+# Modifier that have the field.
+# Asks how far the attacker is (Prone's within_ft, ...). WhenHit's within_ft
+# is a trigger's distance, so it isn't one.
+DISTANCE_MODIFIERS = (AttacksAgainst, CriticalHitsAgainst)
+AttackerDistance = AttacksAgainst | CriticalHitsAgainst
+# Gives Advantage or Disadvantage (`mode`).
+MODE_MODIFIERS = (D20Mode, AttacksAgainst)
+# Counts only if its `when` holds, which the GM judges.
+WHEN_MODIFIERS = (
+    D20Mode,
+    AttacksAgainst,
+    AutoFail,
+    D20Bonus,
+    CriticalHitsAgainst,
+    ExtraDamageFrom,
+    ExtraDamageOnHit,
+    AtTurnStart,
+    AtTurnEnd,
+    WhenHit,
+)
+# Gives an `amount` (Dice).
+AMOUNT_MODIFIERS = (D20Bonus, HitPointMaximum, ExtraDamageFrom, ExtraDamageOnHit)
+# Stops while its bearer has one of `unless_conditions`.
+UNLESS_MODIFIERS = (D20Mode, Evasion)
 
 
 @attr.frozen

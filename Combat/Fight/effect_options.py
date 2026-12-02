@@ -1755,7 +1755,7 @@ def pick_attack_range(
             return weapon_range(weapon)
     spell = _pick_spell(option)
     if spell is not None:
-        text = f"{option.tooltip} {getattr(spell, 'description', '')}"
+        text = f"{option.tooltip} {spell.description}"
         return spell_attack_range(spell_range_ft(spell), text, spell.name)
     if option.reach_and_range is not None:
         return stated_range(option.reach_and_range, option.name)

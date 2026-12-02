@@ -82,8 +82,8 @@ The most-probed names are `value` (11), `name` (8), `is_unarmed_strike` (5),
 | Phase | Step | State |
 |---|---|---|
 | 1 | Read declared members plainly (group A) | **Done** except 1.4 and `_status_label` (2026-12-02, R1) |
-| G | Guard test listing every remaining literal probe | Not started |
-| 2 | Named capabilities for unions (group B) | Not started |
+| G | Guard test listing every remaining literal probe | **Done** (2026-12-02, R2) |
+| 2 | Named capabilities for unions (group B) | **Done** except 2.6 (2026-12-02, R2) |
 | 3 | One type for enum values (group D) | Not started |
 | 4 | Stat-block abilities stay objects through a log (group C) | Not started |
 | 5 | Character Creator descriptions (group F) | Not started |
@@ -174,9 +174,7 @@ errors, and a few old ones may be gone.
   reads `spell.description`.
 - **2.6 A sheetless combatant's features (DI-133).** The combat code calls
   the Feature hooks with `char.get("_stat_block")`, which is `None` for a
-  combatant with features and no sheet. *Suggestion:* the hooks take
-  `CharacterView | None`, which says what already happens, or the tests' fakes
-  get a sheet and the hooks are skipped without one.
+  combatant with features and no sheet. Waits on Q7.
 
 *Verify:* `tests/test_combat_modifiers.py`, `tests/test_effect_modifiers.py`,
 `tests/test_arena_trigger_distances.py`, `tests/test_hit_triggers.py`,
@@ -372,6 +370,12 @@ guard test G as `"stays: <why>"`.
   `_log_event` clears the status only when one is shown, with a
   `_status_shown` flag that `_show_status` sets. The label then never needs
   to be checked.
+- **Q7. What do the Feature hooks take for a sheetless combatant (2.6,
+  DI-133)?** *Suggestion:* the hooks are declared as taking
+  `CharacterView | None`, which says what already happens. The alternative
+  is to skip a feature's hooks when its combatant has no sheet, which
+  changes behaviour for the tests' sheetless fakes and needs them given a
+  sheet.
 
 ## Decisions
 
@@ -419,6 +423,39 @@ None yet.
     HEAD (DI-127, DI-131), 3 layering failures on HEAD (DI-134), and 3 of
     this step's (the contract and `TYPE_CHECKING` failures above, plus the
     long-file cap), which are fixed and rerun green.
+
+- **R2. Guard test G and Phase 2 (2026-12-02).** 21 more probes are gone:
+  55 before, 34 now.
+  - *G:* `tests/test_reflection_sites.py` lists each probe by (file, dotted
+    scope, name) as `"phase N"` or `"stays: <why>"`, modelled on
+    `test_text_readers.py`. It skips `Combat/Tools/`, as that test does. Two
+    entries stay: `SpellClassConverter`'s AST nodes and the Character
+    Creator's discovered classes' `__module__`. Writing it turned up one
+    Phase 1 probe left behind (`badge_text.py`'s `hasattr(feature,
+    "get_description")`), which is now gone.
+  - *2.1:* Q2's suggestion. `CombatModifiers.py` has `DISTANCE_MODIFIERS`
+    (with the `AttackerDistance` union), `MODE_MODIFIERS`,
+    `WHEN_MODIFIERS`, `AMOUNT_MODIFIERS` and `UNLESS_MODIFIERS`.
+    `tests/test_combat_modifiers.py::test_each_capability_is_the_modifiers_with_its_field`
+    holds each to the members of `Modifier` that have its field.
+    `WhenHit` has a `within_ft`, but it's a trigger's distance, so it's left
+    out of `DISTANCE_MODIFIERS` on purpose. The attacker-distance functions
+    take `AttackerDistance`, because every caller already passes one, and
+    the rest use `isinstance`.
+  - *2.2:* `HitFiring` reads `hits` only from an `AttackOutcome` (its
+    `outcome` is typed `object`).
+  - *2.3:* `apply_reduction` checks `isinstance(reduction, Reduction)`.
+    `Reduction` is an `int` subclass, so a plain `int` still works.
+  - *2.4:* `picked_effect` keeps a hit only if it's owner's own
+    `AttackOutcome`. `_hit_weapon_type` and `_typed_like_the_hit` take an
+    `AttackOutcome`, and the test's `SimpleNamespace` hit is a real one now.
+  - *2.5 and the others:* `spell.description` (declared on `Spell`);
+    `monster_action_range` takes `MonsterAction | None`; the trigger
+    prompt's tooltip uses `isinstance(option, EffectOption)`, as
+    `TriggerRow.option` is typed `object`.
+  - *Not done, 2.6 (DI-133):* it needs Q7 answered.
+  - *Tests:* the affected test files pass (1,106), apart from DI-127's two.
+    Pyright is unchanged: 237 errors, none new.
 
 ## Discovered issues
 

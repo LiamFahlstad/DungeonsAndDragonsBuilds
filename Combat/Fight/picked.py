@@ -19,6 +19,7 @@ from dataclasses import replace
 
 import attr
 
+from Combat.Effects.triggers import AttackOutcome
 from Model.Content.CombatModifiers import AttackKind
 
 from .saves import (
@@ -64,20 +65,19 @@ def option_duration(option: EffectOption) -> dict | None:
     return None
 
 
-def _hit_weapon_type(answers: object) -> str | None:
+def _hit_weapon_type(answers: AttackOutcome) -> str | None:
     """The damage type of the attacker's weapon the hit `answers` was made
     with (its weapon, or a row that's the weapon's name), if it was one."""
-    row = getattr(answers, "weapon", "") or getattr(answers, "row", "")
-    attacker = getattr(answers, "attacker", None)
-    if not row or not isinstance(attacker, dict):
+    row = answers.weapon or answers.row
+    if not row:
         return None
-    for weapon in attacker.get("_weapons_objects") or ():
+    for weapon in answers.attacker.get("_weapons_objects") or ():
         if weapon.name == row:
             return weapon.damage_type.value
     return None
 
 
-def _typed_like_the_hit(option: EffectOption, answers: object) -> EffectOption:
+def _typed_like_the_hit(option: EffectOption, answers: AttackOutcome) -> EffectOption:
     """`option` with a damage type left to choose given the hit's weapon's,
     when that's one of its choices (Sneak Attack's Bludgeoning, Piercing or
     Slashing); else it's left to the GM (Divine Fury's Necrotic or Radiant on
@@ -107,7 +107,7 @@ def picked_effect(
     the hit a fired row of `owner`'s comes with, which counts only if owner
     made it (see the module docstring). None when its
     damage can't be applied as it is (a damage type to choose)."""
-    if answers is None or getattr(answers, "attacker", None) is not owner:
+    if not isinstance(answers, AttackOutcome) or answers.attacker is not owner:
         answers = None  # not owner's own hit: nothing of it counts here
     option = _typed_like_the_hit(option, answers) if answers is not None else option
     is_attack = option.roll == ATTACK_ROLL
@@ -123,7 +123,7 @@ def picked_effect(
         hit_points, problem = read_hit_points(text, option.amount_kind)
     if problem:
         return None
-    if getattr(answers, "critical", False) and critical:
+    if answers is not None and answers.critical and critical:
         damage = critical
     dc = option.dc if option.dc is not None else last_save.get("dc")
     bonus = option.bonus if option.bonus is not None else last_save.get("bonus")

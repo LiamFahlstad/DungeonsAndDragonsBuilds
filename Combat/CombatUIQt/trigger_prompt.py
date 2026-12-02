@@ -25,6 +25,7 @@ from PyQt6.QtWidgets import (
 )
 
 from Combat.Effects.triggers import HitFiring, TriggerChoice
+from Combat.Fight.saves import EffectOption
 from Model.Content.CombatEffect import HALF_DAMAGE
 from Model.Content.CombatTriggers import TriggerAim, TriggerEvent
 
@@ -65,7 +66,8 @@ class TriggerPrompt(QDialog):
             box = QCheckBox(firing.question)
             box.setObjectName("triggerBox")
             box.setChecked(True)
-            box.setToolTip(getattr(firing.row.option, "tooltip", "") or "")
+            option = firing.row.option
+            box.setToolTip(option.tooltip if isinstance(option, EffectOption) else "")
             self.boxes.append(box)
             if firing.others:
                 layout.addWidget(box)

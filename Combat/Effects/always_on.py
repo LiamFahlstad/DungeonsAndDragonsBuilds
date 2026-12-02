@@ -32,6 +32,7 @@ from Model.Content.CombatModifiers import (
     D20Test,
     Evasion,
     Modifier,
+    UNLESS_MODIFIERS,
     RollMode,
 )
 from Model.Content.RulesConditions import rules_condition
@@ -87,7 +88,7 @@ def always_on_modifiers(
     return [
         (label, m)
         for label, m in found
-        if not stopped & set(getattr(m, "unless_conditions", ()))
+        if not (isinstance(m, UNLESS_MODIFIERS) and stopped & set(m.unless_conditions))
     ]
 
 

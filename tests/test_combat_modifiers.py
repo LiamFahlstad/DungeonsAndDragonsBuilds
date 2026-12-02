@@ -4,6 +4,9 @@ automatic failures, Critical Hits, AC, Resistance and immunities they give.
 Expected values come from the 2024 Rules Glossary's condition entries
 (SourceTexts/RulesGlossary/Conditions/), not from the table itself."""
 
+import typing
+
+import attr
 import pytest
 
 from Combat.Effects.modifiers import (
@@ -20,7 +23,7 @@ from Combat.Effects.modifiers import (
 )
 from Combat.Effects.roll_plans import save_plan
 from Core.Definitions import Ability, Condition, DamageType
-from Model.Content import RulesConditions
+from Model.Content import CombatModifiers, RulesConditions
 from Model.Content.CombatModifiers import (
     ArmorClass,
     AutoFail,
@@ -394,3 +397,27 @@ def test_petrified_means_a_poisoned_it_had_does_nothing():
     assert Condition.POISONED not in held_conditions(_with("Petrified", "Poisoned"))
     plan = attack_plan(_with("Petrified", "Poisoned", name="Pirate"), _with(), NEUTRAL)
     assert "Poisoned" not in " ".join(plan.notes)
+
+
+@pytest.mark.parametrize(
+    "capability, field, left_out",
+    [
+        (CombatModifiers.DISTANCE_MODIFIERS, "farther_than_ft", ()),
+        # WhenHit's within_ft is a trigger's distance, not an attacker's.
+        (CombatModifiers.DISTANCE_MODIFIERS, "within_ft", ("WhenHit",)),
+        (CombatModifiers.MODE_MODIFIERS, "mode", ()),
+        (CombatModifiers.WHEN_MODIFIERS, "when", ()),
+        (CombatModifiers.AMOUNT_MODIFIERS, "amount", ()),
+        (CombatModifiers.UNLESS_MODIFIERS, "unless_conditions", ()),
+    ],
+)
+def test_each_capability_is_the_modifiers_with_its_field(capability, field, left_out):
+    """A new modifier with the field joins its capability, so code that
+    checks isinstance(m, CAPABILITY) instead of getattr sees it
+    (Notes/getattr-cleanup-plan.md, step 2.1)."""
+    having = {
+        kind.__name__
+        for kind in typing.get_args(CombatModifiers.Modifier)
+        if field in {f.name for f in attr.fields(kind)}
+    }
+    assert {kind.__name__ for kind in capability} == having - set(left_out)

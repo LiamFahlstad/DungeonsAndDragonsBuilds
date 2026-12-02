@@ -23,8 +23,8 @@ from Combat.Effects.always_on import features_of
 from Combat.Effects.modifiers import AURAS_KEY, has_condition
 from Combat.Effects.triggers import on_party_side
 from Core.Definitions import Condition
-from Core.Dice import Dice
 from Model.Content.CombatModifiers import (
+    AMOUNT_MODIFIERS,
     D20Mode,
     D20Test,
     Modifier,
@@ -53,8 +53,9 @@ def _allies(a: dict, b: dict) -> bool:
 
 def _value(modifier: Modifier) -> int:
     """How much a modifier gives, to keep the best of several auras."""
-    amount = getattr(modifier, "amount", None)
-    return amount.bonus if isinstance(amount, Dice) and amount.is_flat else 0
+    if not isinstance(modifier, AMOUNT_MODIFIERS) or not modifier.amount.is_flat:
+        return 0
+    return modifier.amount.bonus
 
 
 def aura_modifiers(

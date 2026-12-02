@@ -67,7 +67,7 @@ def feature_condition_tooltip(char: dict, feature) -> str:
     sb = char.get("_stat_block")
     feature_target = feature.target(sb) if sb is not None else None
     description = None
-    if sb and hasattr(feature, "get_description"):
+    if sb:
         description = feature.get_description(sb)
 
     tooltip_html = f"<b style='color:#c9a84c; font-size:14px;'>{feature.name}</b>"

@@ -43,6 +43,7 @@ from Model.Content.CombatModifiers import (
     ArmorClassBase,
     ArmorClassMinimum,
     AttackKind,
+    AttackerDistance,
     AttacksAgainst,
     AutoFail,
     ConditionImmunity,
@@ -54,12 +55,14 @@ from Model.Content.CombatModifiers import (
     ExtraDamageFrom,
     ExtraDamageOnHit,
     HitPointMaximum,
+    MODE_MODIFIERS,
     Modifier,
     Resistance,
     RollMode,
     Size,
     Speed,
     Vulnerability,
+    WHEN_MODIFIERS,
     WhenHit,
     attacker_distance_text,
     modifier_from_dict,
@@ -275,31 +278,30 @@ def _uncounted(modifier) -> str:
     return f"{modifier.mode}{when}"
 
 
-def asks_distance(modifier) -> bool:
+def asks_distance(modifier: AttackerDistance) -> bool:
     """Whether a modifier counts only for an attacker at some distance from
     the creature it's on (`within_ft`, `farther_than_ft`: Prone's,
     Paralyzed's and Unconscious's 5 feet)."""
-    return (
-        getattr(modifier, "within_ft", None) is not None
-        or getattr(modifier, "farther_than_ft", None) is not None
-    )
+    return modifier.within_ft is not None or modifier.farther_than_ft is not None
 
 
-def settled_by_distance(modifier, distance_ft: int | None) -> bool | None:
+def settled_by_distance(
+    modifier: AttackerDistance, distance_ft: int | None
+) -> bool | None:
     """Whether a modifier's attacker distance (`within_ft`,
     `farther_than_ft`) holds for an attacker `distance_ft` feet from the
     creature the modifier is on. None for one that asks no distance, or with
     no distance (either creature off the map, or no attacker known): the
     GM's to judge."""
-    if distance_ft is None or not asks_distance(modifier):
+    within, farther = modifier.within_ft, modifier.farther_than_ft
+    if distance_ft is None or (within is None and farther is None):
         return None
-    within = getattr(modifier, "within_ft", None)
     if within is not None:
         return distance_ft <= within
-    return distance_ft > modifier.farther_than_ft
+    return farther is not None and distance_ft > farther
 
 
-def _distance_asked(modifier):
+def _distance_asked(modifier: AttackerDistance):
     """A modifier whose attacker distance the map can't settle, as a `when`
     for the GM to judge: Prone's "the attacker is within 5 feet of it"."""
     return evolve(
@@ -376,7 +378,7 @@ def _plan(
         else:
             # A `when` the GM judges; Exhaustion's bonus a level, which
             # isn't tracked.
-            judged = getattr(modifier, "mode", None)
+            judged = modifier.mode if isinstance(modifier, MODE_MODIFIERS) else None
             uncounted.setdefault(label, []).append((_uncounted(modifier), judged))
     mode, notes = combine_modes(mode, given)
     for label, what in uncounted.items():
@@ -502,7 +504,7 @@ def _settled_by_sight(
     settled: list[tuple[str, Modifier]] = []
     notes: list[str] = []
     for label, modifier in sources:
-        when = getattr(modifier, "when", "")
+        when = modifier.when if isinstance(modifier, WHEN_MODIFIERS) else ""
         side = _SIGHT_WHENS.get(when) if when else None
         seen: Seen | None = getattr(sight, side[0]) if side is not None else None
         if side is None or seen is None or seen.can is None:

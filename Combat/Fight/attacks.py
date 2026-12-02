@@ -190,7 +190,7 @@ def apply_reduction(
     type halved first, rounded down, if it `halves` (Uncanny Dodge: "halve
     the attack's damage against you (round down)"), then the amount off
     (reduced_damage: Deflect Attacks)."""
-    if getattr(reduction, "halves", False):
+    if isinstance(reduction, Reduction) and reduction.halves:
         parts = [(amount // 2, kind) for amount, kind in parts if amount // 2 > 0]
     return reduced_damage(parts, int(reduction))
 

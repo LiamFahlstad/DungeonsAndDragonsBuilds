@@ -35,6 +35,7 @@ from Combat.Arena.senses import sees
 from Combat.Effects.modifiers import has_condition
 from Combat.Effects.sight import NO_SIGHT, Sight
 from Combat.Effects.triggers import on_party_side
+from Combat.Fight.monster_actions import MonsterAction
 from Core.Definitions import Condition
 from Core.Weapons import WEAPON_RANGES_FT, WeaponProperty
 from Model.Content.CombatModifiers import D20Mode, D20Test, Modifier, RollMode
@@ -94,11 +95,13 @@ def stated_range(
     return AttackRange(reach_ft=reach, normal_ft=normal, long_ft=far, what=name)
 
 
-def monster_action_range(action, name: str = "") -> AttackRange | None:
+def monster_action_range(
+    action: MonsterAction | None, name: str = ""
+) -> AttackRange | None:
     """A stat block's attack's reach and range (a MonsterAction): its attack
     effect's fields, or a structured attack's (stated_range); None when it
     states neither."""
-    return stated_range(getattr(action, "stated_range", None), name)
+    return stated_range(action.stated_range if action is not None else None, name)
 
 
 def _table_range(weapon) -> tuple[int, int] | None:
