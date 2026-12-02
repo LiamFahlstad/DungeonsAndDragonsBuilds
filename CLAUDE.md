@@ -25,6 +25,7 @@ python Combat/Tools/monster_score.py -v "<monster>"   # homebrew monster balance
 
 - **Stay in scope.** Only edit the files your task names, plus your own `.claude/agent-memory/<your-name>/` and (through its script only) `Notes/discovered-issues.md`. If a shared/core file needs a change, stop and say so in your report; do not edit it.
 - **Log what you find but don't fix** in [Notes/discovered-issues.md](Notes/discovered-issues.md), the shared list of known bugs, with the `discovered-issues` skill's `issues.py` (never Edit/Write; the script locks the file so agents can write at once). Check `issues.py list --grep` before working on a bug, mark an entry `in-progress` when you start it and `fixed` when you fix it.
+- **Log design smells the same way** (`--area design-smell`, title "Design smell: ..."). These are code that works today but breaks quietly on a change: a `getattr`/`hasattr` with a literal name, a value with two shapes (object or log dict, enum or text), an untyped or `object` parameter, a swallowed `except Exception`. Don't add new ones. [Notes/getattr-cleanup-plan.md](Notes/getattr-cleanup-plan.md) triages them into its phases.
 - **Never revert or "fix" changes you didn't make.** Other agents may be working in the same tree at the same time.
 - **Scripted edits exclude `.claude/` and `.git/`.** `.claude/worktrees/` holds full checkouts of other agents' branches; a repo-wide `rglob` will silently edit them.
 - **Scratch scripts go in the scratchpad directory**, never the repo.

@@ -1,6 +1,6 @@
 ---
 name: discovered-issues
-description: The shared log of bugs, rules mismatches and gaps found but not fixed (Notes/discovered-issues.md) and the script every agent uses to add, update, close and search entries in it - safe for several agents writing at once, and from worktrees. Use whenever you notice a problem outside your task's scope, before starting work on a known bug (check it isn't already logged or being fixed), after fixing something that may be logged (mark it fixed), when a review or rules check produces findings nobody is fixing now, and whenever someone asks "what's broken?", "what's left?", "is X a known issue?" or "what's still open?".
+description: The shared log of bugs, rules mismatches, gaps and design smells (getattr probes, values with two shapes, untyped parameters, swallowed exceptions) found but not fixed (Notes/discovered-issues.md) and the script every agent uses to add, update, close and search entries in it - safe for several agents writing at once, and from worktrees. Use whenever you notice a problem outside your task's scope, before starting work on a known bug (check it isn't already logged or being fixed), after fixing something that may be logged (mark it fixed), when a review or rules check produces findings nobody is fixing now, and whenever someone asks "what's broken?", "what's left?", "is X a known issue?" or "what's still open?".
 ---
 
 # Discovered issues
@@ -29,7 +29,28 @@ python .claude/skills/discovered-issues/issues.py update DI-004 --note "Also aff
 
 - You find a bug, rules mismatch or gap **that your task doesn't cover**. Log it and name the id under **Concerns** in your report, instead of fixing it out of scope.
 - A review or rules check reports findings that nobody is fixing now (the main session logs what the user deferred).
+- You find a **design smell** your task doesn't cover: code that gives the right result today but breaks quietly when something changes. Use `--area design-smell` and a title starting `Design smell:` (see below).
 - `list --grep` first. If it's already there, add a `--note` with what you saw instead of a duplicate.
+
+## Design smells
+
+What counts:
+
+- a `getattr`/`hasattr` with a literal attribute name (a rename makes it return its default instead of failing);
+- a value with two shapes past the boundary where it enters (an object or its log dict, an enum or its text, an `int` or an object);
+- a parameter typed `object`, or left bare, where its type is known;
+- a broad `except Exception` that turns a real error into a blank result;
+- a string standing in for a name the code could reference.
+
+A wrong result today is a bug, not a smell: log it as an ordinary entry.
+
+```bash
+python .claude/skills/discovered-issues/issues.py add --area design-smell \
+    --title "Design smell: <what>" --where "<path:line>" --by <your name> \
+    --details "<the smell, why it's fragile, the fix>"
+```
+
+[Notes/getattr-cleanup-plan.md](../../../Notes/getattr-cleanup-plan.md) ("Design smells found later") triages them. Whoever works on that plan gives each entry a group and a phase, marks it `in-progress` with a note naming the phase, and marks it `fixed` once the phase removes the smell.
 
 A good entry: a one-line title saying what's wrong; `--area` is the agent that would fix it (`combat-simulator`, `character-engine-dev`, `spell-improved-descriptions`, ...); `--where` is `path:line` (repeat it for several places); `--details` is a concrete failing scenario with numbers and a suggested fix, plus the rule quoted if it's a rules mismatch.
 

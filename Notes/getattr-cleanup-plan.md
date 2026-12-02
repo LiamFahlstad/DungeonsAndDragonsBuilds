@@ -1,0 +1,372 @@
+# Plan: declared types instead of `getattr` probes
+
+## How to use this document
+
+A living plan, like [explicit-attributes-plan.md](explicit-attributes-plan.md)
+and [dice-object-plan.md](dice-object-plan.md). Tick **Status** in the same
+change as the step it records. Write better solutions into **Revisions**, move
+answered **Open questions** to **Decisions**, and log bugs found on the way
+with the `discovered-issues` skill. The inventory grows over time: log any
+new design smell you notice the same way, and it's triaged into a phase
+(**Design smells found later**). Keep the overhead low: between edits, run
+only the test files a step lists, then run the full suite once before ticking
+a phase. A probe that returned its default for every object gives no error
+when it goes, only a different result, so the goldens
+(`tests/test_picker_rows.py`, the build snapshots) are the real check.
+
+## Goal
+
+The user (2026-12-02): "In many places in the code base I have
+`getattr(...)`. However, that feels like a forced solution to me. Is it not
+possible to design the code to not need this? It seems very fragile and not
+maintainable for example when you do variable name update."
+
+**The problem.** `getattr(obj, "name", default)` hides the attribute name in a
+string. Rename the attribute and nothing fails: pyright doesn't see the
+string, the IDE's rename skips it, and at runtime the call quietly returns
+its default. The feature stops working with no error. `hasattr(obj, "name")`
+has the same flaw. A plain `obj.name` would raise at once, and pyright would
+flag it before anything ran.
+
+**Principle.** It's already written down in
+[engine-simplification-plan.md](engine-simplification-plan.md) ("No
+reflection in program logic. No `getattr`/`hasattr` on our own types"), and
+that plan applied it to `Model/Character.py`, the builders and the tool
+proficiencies. This plan applies it to the rest, mostly `Combat/`:
+
+- **An attribute every object of a type has is declared on the type** (with a
+  default on the base class), and the parameter is annotated with that type.
+  Then it's read as `obj.name`.
+- **An attribute only some members of a union have is a named capability.**
+  It's a base class, a Protocol or a tuple of classes, checked with
+  `isinstance`, which pyright narrows on.
+- **A value has one type past the boundary where it enters.** That covers a
+  saved log, a scraped record and content as written. Code past that point
+  doesn't ask "an enum or its text?" or "an object or its log dict?".
+- **Reflection stays where it's generic by design.** Loops over
+  `attr.fields(...)` / `dataclasses.fields(...)` take their names from the
+  class itself, so a rename carries through. Module discovery, codegen and
+  scrapers stay too.
+
+**What this plan doesn't do.** It doesn't turn the combatant dict into a
+class. The `Combatant` TypedDict ([Combat/Fight/combatant.py](../Combat/Fight/combatant.py),
+combat-ui-refactor-plan step 2) is that plan's job. Here, only the *values*
+inside the dict get one type each.
+
+## Inventory (2026-12-02)
+
+Under `Combat/`, `Model/`, `Presentation/`, `CharacterContent/`, `Core/`,
+`Utils/` and `Builds/` (tests not counted): **74** `getattr` with a literal
+name and a default, **8** `hasattr` with a literal name, **59** `getattr` with
+a computed name, and **4** `setattr`. The literal probes are the fragile ones.
+The most-probed names are `value` (11), `name` (8), `is_unarmed_strike` (5),
+`properties` (4), `within_ft`/`farther_than_ft` (5), `description` (3) and
+`combat_effects` (2). Line numbers below are as of this date.
+
+| Group | Smell | Where (examples) | Root cause | Fix |
+|---|---|---|---|---|
+| **A. Already declared** | Probing a member the type already has | `attack_action.py:35` `attacks_per_attack_action`, `:66` `gives_actions`; `auras.py:72` `aura`; `always_on.py:78` `combat_modifiers` (all on `Feature`, [Feature.py:321-475](../Model/Content/Feature.py)); `weapon_rows.py:40,88,98,182`, `effect_options.py:1088`, `arena.py:693,765`, `ranges.py:115-117` (`is_unarmed_strike`, `mastery`, `properties`, `name`, `traits`, all on `AbstractWeapon`); `CombatTriggers.py:312,315,338` (`trigger`, `conditions` on `CombatEffect`); `badge_text.py:70` `hasattr(feature, "get_description")` | Parameters without a type hint, so the author couldn't tell the member is always there | Annotate, then read it plainly (Phase 1) |
+| | Declared on one subclass only | `gates.py:41` `creature_type` (set on a few summon features, e.g. `PaladinEbonBladeFeatures.py:30`); `GeneralFeats.py:692` `character.weapons` (not on the `CharacterView` Protocol); `EncounterDifficulty.py:263` `cr` (only on `ExtendedCombatantData`) | The base type or Protocol doesn't say it | Declare it on the base with a default, or `isinstance` (Phase 1) |
+| | Created later in a mixin | `arena_mixin.py:969,987` `_view_stack`; `window_mixin.py:184` `_status_label`; `dialogs_mixin.py:1241,1341` `hasattr(self, "_rules_cache")`; `spells_mixin.py:189` `_spells_cache` | Set on first use, so earlier code has to ask whether it exists yet | `= None` in the window's `__init__`, or `functools.cached_property` for the caches (Phase 1) |
+| | Sheet or stat block | `always_on.py:62` `getattr(sheet, "iter_features_with_extensions", None)` | `"_stat_block"` holds a `Character` for a player and a stat block for a monster | `isinstance(sheet, Character)` (Phase 1) |
+| **B. Some members of a union** | `Modifier` (26 attrs classes, [CombatModifiers.py:729](../Model/Content/CombatModifiers.py)) | `CombatModifiers.py:95-96`, `modifiers.py:283-296` (`within_ft`, `farther_than_ft`, which only `AttacksAgainst` and `CriticalHitsAgainst` have); `modifiers.py:379` `mode`; `modifiers.py:505` `when`; `auras.py:56` `amount`; `always_on.py:89` `unless_conditions` | The union has no names for "a modifier that asks a distance / has a `when` / has an amount" | Named capability tuples (Phase 2) |
+| | Other unions | `triggers.py:463,543` `outcome.hits`; `attacks.py:193` `reduction.halves` (an `int` or a reduction); `picked.py:70-126` `answers: object` (`weapon`, `row`, `attacker`, `critical`); `effect_options.py:1756` `spell.description` | A parameter typed `object` or left bare | The real type, or one type where both are passed today (Phase 2) |
+| **C. Object or log dict** | Every reader handles both shapes | `MonsterAbilities.py:80-135` (`ability_field`, `_get`, `stated_reach_and_range`); `dialogs_mixin.py:170` `_ability_field`; `monster_actions.py:145,253`; `summons.py:281`; `damage.py:44`; `MonsterStatText.py:107`; `always_on.py:53`, `auras.py:109`, `speeds.py:71`, `arena_mixin.py:1995` (`t.get("name") if isinstance(t, dict) else getattr(t, "name", "")`). There are 55 `isinstance(x, dict)` checks across `Combat/` and `Model/` | A saved log writes a `MonsterAbility` as a dict ([EncounterLogs.py:118](../Combat/EncounterLogs.py) `_encode`), and nothing reads it back into an object. `MonsterAbility` has no `from_dict` (`CombatEffect`, `CombatArea` and `CombatGates` do) | Decode as the log loads; then one shape everywhere (Phase 4) |
+| **D. Enum or its text** | `getattr(x, "value", x)` / `hasattr(x, "value")` | `gates.py:48`, `saves.py:627`, `WildShape.py:150`, `PlayerCombatant.py:130`, `GeneralFeats.py:630` (Fey Touched), `OriginFeats.py:415` (Magic Initiate), `CombatGates.py:243`, `dialogs_mixin.py:63` `_display`, `cards_mixin.py:701`, `damage.py:41`, `CreatureStatBlocks.py:110` | A value that's an enum when built is its string after a log reload ([combatant.py](../Combat/Fight/combatant.py) docstring says so), and some content fields accept either. 67 enums are `(str, Enum)`, whose `str()` isn't the value, so callers reach for `.value` | Convert where it enters; one display helper (Phase 3) |
+| **E. Field names as strings** | `for name in ("within_ft", "farther_than_ft"): getattr(self, name)` | `CombatArea.py:141-176`, `CombatEffect.py:307,433,746`, `CombatGates.py:101`, `CombatModifiers.py:432-473`, `CombatTriggers.py:197,239`, `CombatAdjustments.py:260`, `Combatants.py:246` (`setattr`) | `__attrs_post_init__` validators that loop over hand-written name tuples | attrs `validator=` on the field (Phase 6, optional). These are the least risky: without a default they raise on a rename |
+| **F. Duck typing over content** | `Ui.py:422-475` `_describe_instance`: `get_description`, `description`, `description_text`, `stats().properties`, `stats().mastery`, each in `try/except Exception` | One function for feats, items, weapons and spells, which share no interface | A `describe()` per content kind, dispatched by `isinstance` (Phase 5) |
+| **G. Stays** | Generic by design | `attr.fields` / `dataclasses.fields` loops (`EncounterLogs.py:129-159`, `CombatEffect.py:816-877`, `CombatModifiers.py:878`, `CombatGates.py:237`, `CombatArea.py:195`, `settings.py:43-47`, `SpellClassConverter.py:226,702`); module and class discovery (`Registry.py:103-146`, `Ui.py:408,544`); AST codegen (`Loader.py:309,341`, `SpellClassConverter.py:394`); `window_mixin.py:768` (the shortcut table names its handler method); scrapers and tools (`Combat/Tools/`); tests | - | Listed by guard test G with a reason |
+
+## Status
+
+| Phase | Step | State |
+|---|---|---|
+| 1 | Read declared members plainly (group A) | Not started |
+| G | Guard test listing every remaining literal probe | Not started |
+| 2 | Named capabilities for unions (group B) | Not started |
+| 3 | One type for enum values (group D) | Not started |
+| 4 | Stat-block abilities stay objects through a log (group C) | Not started |
+| 5 | Character Creator descriptions (group F) | Not started |
+| 6 | Field validators instead of name loops (group E, optional) | Not started |
+
+Suggested order: 1 → G → 2 → 3 → 4 → 5 → 6 (Q1). Phases 1 and 2 are small and
+mechanical. Phase 4 changes how logs load and is the biggest. Phase 6 is
+optional.
+
+## Phase 1: read declared members plainly
+
+No new types. Only annotations and plain reads.
+
+- **1.1 Feature hooks.** `Feature` already declares `combat_modifiers`,
+  `attacks_per_attack_action`, `aura` and `gives_actions`. Annotate
+  `features_of()` ([always_on.py:58](../Combat/Effects/always_on.py)) to
+  return `list[Feature]`. Then `attack_action._attacks`, `give_back_actions`,
+  `auras.aura_modifiers` and `always_on_modifiers` call the members directly,
+  and the `lambda _: ()` fallback goes. If `"_feature_objects"` can hold
+  something other than a `Feature` (a log, a summon), find out first and
+  write the answer into Revisions.
+- **1.2 `creature_type`.** Declare `creature_type: CreatureType | None = None`
+  on `Feature`, and make the features that set it use the enum
+  (`PaladinEbonBladeFeatures.py:30` says `"Undead"`). `gates.creature_type_of`
+  reads `feature.creature_type`. `Feature.py` is a shared core file: do this
+  step alone, not alongside another agent's feature work.
+- **1.3 Weapons.** Annotate the weapon parameters in `weapon_rows.py`,
+  `effect_options.py`, `Arena/arena.py` and `Arena/ranges.py` as
+  `AbstractWeapon`, and read `is_unarmed_strike`, `mastery`, `properties`,
+  `name` and `traits` plainly. If a caller passes a monster's attack or a
+  dict, it gets its own function instead of a probe.
+- **1.4 `CharacterView.weapons`.** Add `weapons` to the `CharacterView`
+  Protocol ([Model/View.py:26](../Model/View.py)), so Grappler's
+  `combat_effects` (`GeneralFeats.py:692`) reads `character.weapons` and
+  `weapon.is_unarmed_strike`.
+- **1.5 Combat effects.** `_when_problems` and `trigger_problems`
+  (`CombatTriggers.py:308-345`) take `CombatEffect`, so they read
+  `effect.trigger` and `effect.conditions`.
+- **1.6 Sheet or stat block.** `features_of` uses
+  `isinstance(sheet, Character)` instead of probing
+  `iter_features_with_extensions`. `badge_text.py:70` calls
+  `feature.get_description(sb)` without the `hasattr`.
+- **1.7 `cr`.** `combatant_cr` takes `ExtendedCombatantData` and reads
+  `combatant.cr`. A caller with a `BasicCombatantData` checks with
+  `isinstance` first.
+- **1.8 Window attributes.** `_view_stack` and `_status_label` are set to
+  `None` in the window's `__init__`, before any mixin method can run (replaying
+  a log logs events before the window exists: `window_mixin.py:183`), so the
+  reads become `self._view_stack`. `_rules_cache` and `_spells_cache` become
+  `functools.cached_property` (`_rules`, `_all_spells`), or `= None` with a
+  plain check.
+
+*Verify:* `tests/test_attack_action.py`, `tests/test_auras.py`,
+`tests/test_always_on_modifiers.py`, `tests/test_save_gates.py`,
+`tests/test_weapon_mastery.py`, `tests/test_weapons.py`,
+`tests/test_picker_rows.py` (no golden change), and one combat UI test file
+for 1.8. Run `./typecheck.sh Combat` before and after: there should be no new
+errors, and a few old ones may be gone.
+
+## Phase 2: named capabilities for unions
+
+- **2.1 Modifier capabilities.** In `Model/Content/CombatModifiers.py`, next
+  to the `Modifier` union, add tuples that name what a group of modifiers
+  shares, for example:
+  - `DISTANCE_MODIFIERS = (AttacksAgainst, CriticalHitsAgainst)`, which have
+    `within_ft` and `farther_than_ft`;
+  - `MODE_MODIFIERS`, which have `mode`;
+  - `AMOUNT_MODIFIERS`, which have `amount: Dice`;
+  - `WHEN_MODIFIERS`, which have `when`;
+  - `UNLESS_MODIFIERS`, which have `unless_conditions` (`D20Mode`, `Evasion`).
+
+  Readers check with `isinstance(m, DISTANCE_MODIFIERS)`. Pyright narrows
+  on that, so `m.within_ft` is checked. Sites: `attacker_distance_text`,
+  `asks_distance`, `settled_by_distance`, `modifiers.py:379,505`,
+  `auras._value` and `always_on_modifiers`. A test asserts that every class
+  in a tuple has the attribute, so adding a field to a new modifier can't
+  silently miss its tuple (Q2: tuples, a Protocol or a mixin base).
+- **2.2 Outcomes.** `triggers.py:463,543` read `outcome.hits` with a default
+  taken from the event. Give the outcome union a `hits` on each member, or
+  branch with `isinstance`, as the TAKES_DAMAGE branch above it already does.
+- **2.3 Damage reduction.** `apply_reduction(parts, reduction)` takes a
+  `DamageReduction` (amount and `halves`) only. Callers that pass an `int`
+  wrap it.
+- **2.4 `answers`.** `picked.py`'s `answers: object` becomes the hit record's
+  real type (find where the trigger prompt builds it), so `weapon`, `row`,
+  `attacker` and `critical` are read plainly.
+- **2.5 `_pick_spell`.** Annotate its return type, so `effect_options.py:1756`
+  reads `spell.description`.
+
+*Verify:* `tests/test_combat_modifiers.py`, `tests/test_effect_modifiers.py`,
+`tests/test_arena_trigger_distances.py`, `tests/test_hit_triggers.py`,
+`tests/test_hit_by_triggers.py`, `tests/test_before_damage_triggers.py`,
+`tests/test_auras.py`, `tests/test_picker_rows.py` (no golden change).
+
+## Phase 3: one type for enum values
+
+- **3.1 Content fields.** Fey Touched's and Magic Initiate's `self.spell`
+  (`GeneralFeats.py:630`, `OriginFeats.py:415`) is a spell enum or its text.
+  Convert it once in `__init__` (to the enum, or to `str` if any spell isn't
+  in an enum), and read it plainly. The same goes for `WildShape.py:150`
+  `grant.name` and `PlayerCombatant.py:130` `spell.name`: find the field's
+  declared type and make the value always match it.
+- **3.2 Log values.** Where a log reload turns an enum into its string
+  (`"monster_type"`, `"condition_immunities"`, damage types), restore the
+  enum as the log loads, in the same place `upgrade_stat_block_keys` runs
+  ([log.py:111](../Combat/Fight/log.py)). Then `gates.py:48`, `saves.py:627`
+  and `damage.py:41` compare enums. This depends on Phase 4 for the values
+  inside abilities.
+- **3.3 Display.** `dialogs_mixin._display`, `cards_mixin.py:701` and
+  `CreatureStatBlocks.py:110` become one typed helper, such as
+  `plain_text(value: str | Enum) -> str` in `Utils/`, using
+  `isinstance(value, Enum)`. Or the enums become `StrEnum`, whose `str()` is
+  its value, and the helper isn't needed at all (Q3).
+
+*Verify:* `tests/test_save_gates.py`, `tests/test_fight_wild_shape.py`,
+`tests/test_combat_ui_wild_shape.py`, `tests/test_fight_log.py`,
+`tests/test_log_files.py`, `tests/test_picker_rows.py`, and the build
+snapshots if 3.3 touches card text.
+
+## Phase 4: stat-block abilities stay objects through a log
+
+The biggest phase, and the one that removes most `isinstance(x, dict)`
+checks.
+
+- **4.1 The codec.** `MonsterAbility.to_dict()` and
+  `MonsterAbility.from_dict(data)` (a classmethod) in
+  [MonsterAbilities.py](../Model/Creatures/MonsterAbilities.py), following
+  the pattern of `CombatEffect.to_dict`/`from_dict`. `to_dict` writes a
+  `type` key naming the subclass (`MeleeAttack`, `SavingThrowEffect`, ...),
+  so the structured fields come back. `EncounterLogs._encode` calls
+  `to_dict` instead of building the dict itself.
+- **4.2 Decode at load.** Where a log's combatants are read
+  ([log.py:111](../Combat/Fight/log.py), after `upgrade_stat_block_keys` and
+  `upgrade_ability_keys`), every ability section (`traits`, `actions`,
+  `bonus_actions`, `reactions`, `legendary_actions`, ...) becomes a list of
+  `MonsterAbility` objects. An old log's dict has no `type`: Q4.
+- **4.3 Delete the dual readers.** `ability_field`, `_get`, the dict branch
+  of `stated_reach_and_range` / `own_reach_and_range`,
+  `dialogs_mixin._ability_field`, `monster_actions.ability_effects` and
+  `get`, `summons._ability_name`, `damage._entry_damage_types`,
+  `MonsterStatText._description`, `always_on._trait_names` and
+  `has_pack_tactics` all read the object's fields. `spellcasting_descriptions`
+  keeps its dict path for the scraped JSON record, but only there: it's
+  authoring code.
+- **4.4 Check the other paths a combatant dict takes.** Undo
+  ([undo.py](../Combat/CombatUIQt/undo.py)) copies every key that doesn't
+  start with `_`. The player view and public log may send abilities as JSON.
+  Summons and party allies build combatants too. Go through the 55
+  `isinstance(x, dict)` sites: each one is either gone after 4.3 or written
+  into Revisions with why it stays.
+
+*Verify:* `tests/test_fight_log.py`, `tests/test_log_files.py`,
+`tests/test_combat_ui_undo.py`, `tests/test_combat_ui_log_feed.py`,
+`tests/test_combat_ui_public_log.py`, `tests/test_monster_ability_text.py`,
+`tests/test_combatant_keys.py`, `tests/test_picker_rows.py`. Also open one
+saved fight from before the change and one from after (the `combat-ui-explore`
+skill's reopen check) and confirm both rebuild the same fight. Then run the
+full suite.
+
+## Phase 5: Character Creator descriptions
+
+`Ui._describe_instance` tries five shapes in turn, each in a broad
+`try/except`. Replace it with a small dispatcher: `isinstance(instance,
+Feature)` → `get_description(None)` (or the right `CharacterView`),
+`AbstractWeapon` → its properties' and mastery's text, `Item` → its
+description, and the spell type → its description. A kind the dispatcher
+doesn't know returns `None` and doesn't raise. The broad `except Exception`
+blocks go, so a real error in a description shows up instead of producing a
+blank tooltip.
+
+*Verify:* `tests/test_creator_roundtrip.py` and the creator's other tests.
+Look at the result with the `run-apps` skill's screenshot of the creator.
+
+## Phase 6 (optional): field validators instead of name loops
+
+The `__attrs_post_init__` loops over hand-written name tuples
+(`CombatArea.py:141-176`, `CombatEffect.py:307,433,746`,
+`CombatModifiers.py:432-473`, `CombatTriggers.py:197,239`,
+`CombatGates.py:101`) become attrs validators on the fields themselves:
+`within_ft: int | None = attr.field(default=None, validator=optional_feet)`.
+Each rule then sits next to its field, and a rename carries it along. These
+loops already raise on a rename (no default), so the gain is readability, not
+safety. Only do it if Phases 1-5 leave time. `Combatants.py:246`'s
+`setattr(self, field, [])` becomes `field(default_factory=list)`.
+
+*Verify:* the tests of each model file touched
+(`tests/test_combat_modifiers.py`, the CombatEffect and area tests); error
+messages may change wording, so update any test that matches the text.
+
+## Guard test G
+
+Modelled on [tests/test_text_readers.py](../tests/test_text_readers.py):
+`tests/test_reflection_sites.py` lists every `getattr(x, "<literal>", ...)`
+and `hasattr(x, "<literal>")` in the same folders (tests excluded), by module
+and function, each with a kind:
+
+- `"stays: <why>"` for group G (generic over fields, discovery, codegen,
+  third-party objects such as BeautifulSoup nodes);
+- `"phase N"` for a probe a phase removes.
+
+A new probe fails the test until someone lists it, so the pattern can't come
+back without a reason written down. Each phase deletes its entries. Computed
+names (`getattr(self, field.name)`) aren't listed: they're group G or E.
+
+Write it right after Phase 1, so Phases 2-6 shrink a list that can't grow.
+
+## Design smells found later
+
+The inventory above is a snapshot from 2026-12-02. More smells will turn up
+while other work goes on, so record them the way bugs are recorded:
+whoever finds one (an agent or a person) and doesn't fix it in their own task
+writes it down right away.
+
+**What counts.** Anything in groups A-F, or the same kind of thing elsewhere:
+
+- a `getattr`/`hasattr` with a literal name;
+- a value with two shapes past the boundary where it enters (an object or its
+  dict, an enum or its text, an `int` or an object);
+- a parameter typed `object`, or left bare, where its type is known;
+- a broad `except Exception` that turns a real error into a blank result;
+- a string standing in for a name the code could reference directly.
+
+A smell gives the right result today but breaks quietly when something
+changes. A wrong result today is a bug: log it as an ordinary discovered issue
+instead. Guard test G already catches new literal `getattr`/`hasattr` probes,
+so the log matters most for the kinds a test can't see.
+
+**How to record one.** Use the discovered-issues script with area
+`design-smell`. The script locks the file, so several agents can log at once.
+Don't edit this section in parallel. Check first that it isn't already
+logged: `issues.py list --grep "Design smell"`. Then:
+
+```bash
+python .claude/skills/discovered-issues/issues.py add --area design-smell \
+    --title "Design smell: <what>" --where "<path:line>" --by <your name> \
+    --details "<the smell, its group (A-F, or new), why it's fragile, the fix>"
+```
+
+**Triage.** When someone next works on this plan, they move each open
+`design-smell` entry into the table below. They give it a group (a new row in
+the inventory if no group fits) and a phase (an existing one, or a new step),
+then run `issues.py update DI-NNN --status in-progress --note "In
+getattr-cleanup-plan.md, phase N"`. When the phase removes the smell, the
+entry is marked `fixed` with the commit. A smell that turns out to be fine is
+marked `wontfix` with the reason, and if it's a reflection site, it goes into
+guard test G as `"stays: <why>"`.
+
+| DI | Smell | Where | Group | Phase | State |
+|---|---|---|---|---|---|
+| - | None yet | | | | |
+
+## Open questions
+
+- **Q1. Order?** *Suggestion:* 1 → G → 2 → 3 → 4 → 5 → 6. Phases 1 and 2
+  touch different files from Phase 4, but all three touch `always_on.py` and
+  `auras.py`, so run them one after another, not in parallel.
+- **Q2. How should a capability be named?** *Suggestion:* a tuple of classes
+  (`DISTANCE_MODIFIERS`) plus a test that each class has the attribute. It
+  needs no change to the 26 frozen attrs classes, and pyright narrows on it.
+  A `@runtime_checkable Protocol` reads better but `isinstance` on one only
+  checks that the attribute exists, not its type. A shared attrs base class
+  with `within_ft`/`farther_than_ft` runs into attrs' rule that fields with
+  defaults can't come before fields without, in subclasses.
+- **Q3. `StrEnum` for the `(str, Enum)` enums?** Making them `StrEnum` would
+  make `str(x)` and f-strings give the value, which removes most of group D's
+  `.value` reaching. But 67 enums and every sheet that formats one could
+  change, so it would need the snapshot tests to confirm no output changes.
+  *Suggestion:* not in this plan. Write the Phase 3.3 helper, and leave
+  `StrEnum` as a separate decision.
+- **Q4. An old log's abilities, which have no `type`?** *Suggestion:* rebuild
+  them from the catalog by the combatant's `combatant_type` and the ability's
+  name, falling back to a plain `MonsterAbility` built from the dict's
+  fields when the catalog no longer has it. This matches explicit-attributes
+  Q3's "upgrade at load" pattern.
+
+## Decisions
+
+None yet.
+
+## Revisions
+
+None yet.
+
+## Discovered issues
+
+None yet.
