@@ -21,6 +21,8 @@ from Model.Content.Summons import (
     SummonSpec,
     WhenFull,
 )
+from Core.Definitions import Die
+from Core.Dice import Dice
 
 
 def _build_echo(character: CharacterView, ctx: SummonContext) -> ExtendedCombatantData:
@@ -329,7 +331,7 @@ class ReclaimPotential(Feature):
             "\n"
             "You can use this feature a number of times equal to your Constitution modifier (a minimum of once). You regain all expended uses when you finish a long rest."
         )
-        description += f"\nRight now: 2d6 + {character.get_constitution_modifier()} temporary hit points."
+        description += f"\nRight now: {Dice(2, Die.D6) + character.get_constitution_modifier()} temporary hit points."
         return description
 
     def regained_on(self, character: CharacterView) -> "RegainedOn | None":

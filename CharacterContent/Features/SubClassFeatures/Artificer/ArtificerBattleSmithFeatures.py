@@ -165,7 +165,7 @@ def _build_steel_defender(character: CharacterView) -> ExtendedCombatantData:
     )
     if character.has_feature(ImprovedDefender):
         deflect += (
-            f" The attacker takes 1d4 + {intelligence_modifier} Force damage "
+            f" The attacker takes {Dice(1, Die.D4) + intelligence_modifier} Force damage "
             "(Improved Deflection: 1d4 plus your Intelligence modifier)."
         )
     return ExtendedCombatantData(
@@ -218,7 +218,7 @@ def _build_steel_defender(character: CharacterView) -> ExtendedCombatantData:
                 name="Force-Empowered Rend",
                 description=(
                     f"Melee Attack Roll: {spell_attack:+}, reach 5 ft. "
-                    f"Hit: 1d8 + {2 + intelligence_modifier} Force damage (1d8 + 2 plus your Intelligence modifier)."
+                    f"Hit: {Dice(1, Die.D8) + (2 + intelligence_modifier)} Force damage (1d8 + 2 plus your Intelligence modifier)."
                 ),
                 combat_effects=(
                     CombatEffect(
@@ -238,12 +238,14 @@ def _build_steel_defender(character: CharacterView) -> ExtendedCombatantData:
                 name="Repair (3/Day)",
                 description=(
                     "The defender, or one Construct or object it can see within 5 feet of it, regains Hit Points "
-                    f"equal to 2d8 + {intelligence_modifier} (2d8 plus your Intelligence modifier)."
+                    f"equal to {Dice(2, Die.D8) + intelligence_modifier} (2d8 plus your Intelligence modifier)."
                 ),
                 per_day=3,
                 combat_effects=(
                     CombatEffect(
-                        healing=CombatHitPoints(Dice(2, Die.D8) + intelligence_modifier),
+                        healing=CombatHitPoints(
+                            Dice(2, Die.D8) + intelligence_modifier
+                        ),
                         notes=(
                             "The defender, or one Construct or object it can see"
                             " within 5 feet of it.",

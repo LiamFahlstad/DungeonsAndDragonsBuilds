@@ -236,7 +236,7 @@ def _build_vestige(
                 name="Vestige's Strike",
                 description=(
                     f"Melee or Ranged Attack Roll: {spell_attack:+} (your spell attack modifier), reach 5 ft. or range 60 ft. "
-                    f"Hit: 1d6 + {3 + charisma_modifier} {damage_type.value} damage (1d6 + 3 plus your Charisma modifier)."
+                    f"Hit: {Dice(1, Die.D6) + (3 + charisma_modifier)} {damage_type.value} damage (1d6 + 3 plus your Charisma modifier)."
                 ),
                 combat_effects=(
                     CombatEffect(

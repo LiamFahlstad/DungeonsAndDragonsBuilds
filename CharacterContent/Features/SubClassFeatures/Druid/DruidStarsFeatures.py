@@ -211,8 +211,8 @@ class StarryForm(Feature):
         twinkling = character.has_feature(TwinklingConstellations)
         dice = STARRY_FORM_DICE.at(character)
         lines = [
-            f"Archer right now: {spell_attack:+} to hit, {dice} + {wisdom_modifier} Radiant damage.",
-            f"Chalice right now: regain {dice} + {wisdom_modifier} Hit Points.",
+            f"Archer right now: {spell_attack:+} to hit, {dice + wisdom_modifier} Radiant damage.",
+            f"Chalice right now: regain {dice + wisdom_modifier} Hit Points.",
         ]
         if twinkling:
             lines.append("Dragon right now: also a Fly Speed of 20 feet (can hover).")

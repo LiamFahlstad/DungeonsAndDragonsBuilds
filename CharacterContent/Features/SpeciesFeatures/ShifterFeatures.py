@@ -16,6 +16,8 @@ from Model.Content.Improvements import SkillProficiencyChoice, GrantSense
 from Model.Ledger.LedgerWriter import LedgerWriter
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph
+from Core.Definitions import Die
+from Core.Dice import Dice
 
 SPEED = 30  # Given by your species
 
@@ -149,7 +151,7 @@ class Shifting(Feature):
         if self.shift_form == ShiftForm.BESAST_HIDE:
             line += " (plus 1d6)"
         if self.shift_form == ShiftForm.LONG_TOOTH:
-            line += f"; fangs deal 1d6 + {character.get_strength_modifier()} Piercing damage"
+            line += f"; fangs deal {Dice(1, Die.D6) + character.get_strength_modifier()} Piercing damage"
         return line + "."
 
     def regained_on(self, character: CharacterView) -> "RegainedOn | None":

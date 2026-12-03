@@ -11,6 +11,8 @@ from Model.Content.Feature import (
 from Core.Rules import MAX_PROFICIENCY_BONUS, levels_gained, proficiency_bonus
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph, Table
+from Core.Definitions import Die
+from Core.Dice import Dice
 
 
 class PeaceDomainSpells(Feature):
@@ -160,7 +162,7 @@ class BalmOfPeaceChannelDivinity(Feature):
 
     def get_description(self, character: CharacterView) -> str:
         description = "You can use your Channel Divinity to make your very presence a soothing balm. As an action, you can move up to your speed, without provoking opportunity attacks, and when you move within 5 feet of any other creature during this action, you can restore a number of hit points to that creature equal to 2d6 + your Wisdom modifier (minimum of 1 hit point). A creature can receive this healing only once whenever you take this action."
-        description += f"\nRight now: each creature regains 2d6 + {character.get_wisdom_modifier()} hit points (minimum of 1)."
+        description += f"\nRight now: each creature regains {Dice(2, Die.D6) + character.get_wisdom_modifier()} hit points (minimum of 1)."
         return description
 
 

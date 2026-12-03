@@ -13,6 +13,8 @@ from Model.Content.Feature import (
 )
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph, Table, dc_formula
+from Core.Definitions import Die
+from Core.Dice import Dice
 
 
 class UndyingExpandedSpells(Feature):
@@ -127,7 +129,7 @@ class DefyDeath(Feature):
             "\n"
             "Once you use this feature, you can't use it again until you finish a long rest."
         )
-        description += f"\nRight now: 1d8 + {character.get_constitution_modifier()} hit points (minimum of 1)."
+        description += f"\nRight now: {Dice(1, Die.D8) + character.get_constitution_modifier()} hit points (minimum of 1)."
         return description
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":

@@ -116,6 +116,8 @@ from Model.Content.CombatModifiers import (
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
 from Model.Content.UnarmedStrikeEffects import GRAPPLE, unarmed_strike_effects
 from Model.Content.StandardActions import DASH, DODGE, HIDE, take_actions
+from Core.Definitions import Die
+from Core.Dice import Dice
 
 
 class GeneralFeat(Feature):
@@ -2375,7 +2377,7 @@ class PurpleDragonCommandant(_AbilityScoreFeat):
             "Ability Score Increase. Increase your Strength or Dexterity score by 1, to a maximum of 20.\n"
             "Encourage Ally. As a Bonus Action, you bolster one ally you can see within 30 feet. The ally gains Temporary Hit Points equal to 2d6 plus the modifier of the ability score increased by this feat. You can take this Bonus Action a number of times equal to your Proficiency Bonus, and you regain all uses when you finish a Long Rest.\n"
             "Last Stand. You have Advantage on attack rolls while Bloodied.\n"
-            f"Right now: Encourage Ally grants 2d6 + {character.get_ability_modifier(self.ability)} Temporary Hit Points."
+            f"Right now: Encourage Ally grants {Dice(2, Die.D6) + character.get_ability_modifier(self.ability)} Temporary Hit Points."
         )
         return description
 

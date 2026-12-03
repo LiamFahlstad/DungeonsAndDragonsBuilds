@@ -266,7 +266,7 @@ def _build_reanimated_companion(character: CharacterView) -> ExtendedCombatantDa
                 name="Dreadful Swipe",
                 description=(
                     f"Melee Attack Roll: {spell_attack:+}, reach 5 ft. "
-                    f"Hit: 1d4 + {intelligence_modifier} Necrotic damage (1d4 plus your Intelligence modifier), "
+                    f"Hit: {Dice(1, Die.D4) + intelligence_modifier} Necrotic damage (1d4 plus your Intelligence modifier), "
                     "and the target can't take Opportunity Attacks until the start of its next turn."
                 ),
                 combat_effects=(

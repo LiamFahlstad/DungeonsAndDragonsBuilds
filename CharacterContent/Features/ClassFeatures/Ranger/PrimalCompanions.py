@@ -68,7 +68,7 @@ def _strike_action(
         name="Beast's Strike",
         description=(
             f"Melee Attack Roll: {spell_attack_modifier:+}, reach 5 ft. "
-            f"Hit: {damage_die} + {flat_bonus} {damage_type.value} damage{extra}"
+            f"Hit: {damage_die + flat_bonus} {damage_type.value} damage{extra}"
         ),
         combat_effects=(strike, *on_hit),
     )
