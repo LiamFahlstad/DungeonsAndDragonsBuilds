@@ -509,6 +509,87 @@ nothing. The `combat-effects` skill's "Where they live" says dice may be
 written as text and computed dice are `Dice(count, die)` with `+`, and
 `CLAUDE.md`'s Project rules say amounts are `Dice`.
 
+### 9. Audit of what's left
+
+Done 2026-12-03, in the main session, at the user's request: "Go through
+and double check dice handling throughout the code base and try to clean
+it up to be proper."
+
+**How it was checked.** Greps for dice regexes (`\d+d\d+`), f-strings
+that build dice (`{n}d6`, `{dice} + {mod}`), `Dice.parse`, `Dice.coerce`,
+`str(...)` of an amount, `str`-typed fields named like dice, hand-rolled
+`randint` and hand-written averages, outside `Scrapers/`, `SourceTexts/`
+and `tests/`. Then an AST scan (a scratch script, not kept) of every call
+to a dice-taking constructor (`CombatDamage`, `CombatHitPoints`,
+`HitPointMaximum`, `D20Bonus`, `ExtraDamage*`, `DamageRoll`, `AddDamage`,
+`AddHealing`, a `damage_reduction=`) and every `FeatureDice.from_function`
+lambda, flagging an argument that is an f-string, `str(...)`, text glued
+with `+`, or a local bound to one of those. After the fixes below it finds
+nothing.
+
+**The pattern it found: computed amounts written out as text.** Code
+worked out a number or dice, wrote them as text, and the field's converter
+parsed them straight back. D1 lets content *write* dice as text; it never
+meant code that *computes* them. One of these was a real bug:
+`CombatDamage(f"2d10 + {wisdom}", ...)` (Discipline's Channel Divinity)
+raised `ValueError` for a negative Wisdom modifier, because
+`"2d10 + -1"` doesn't parse. `Dice(2, Die.D10) + wisdom` is `2d10 - 1`.
+
+Fixed (no sheet or picker snapshot changed):
+- `with_bonus` is deleted, as the inventory planned. Its 4 callers
+  (Second Wind, Deflect Attacks, Stone's Endurance, Divine Fury) write
+  `Dice(1, Die.D10) + n`, and so do the `combat-effects` skill's examples.
+- 15 call sites build a `Dice` instead of text: `Dice(count, Die.D12)` for
+  `f"{count}d12"` (Warrior of the Gods, Healing Light, Berserker's
+  Frenzy, Sea's Wrath, Sneak Attack's track), `Dice(2, Die.D10) + n` for
+  `f"2d10 + {n}"` (Discipline, Radiance of the Dawn), and
+  `Dice(bonus=n)` for `str(n)` (the Orc's Adrenaline Rush, Celestial
+  Resilience, Dark One's Blessing, Necromancer's Undead Thralls, Graze,
+  `AddDamage`).
+- `Core.Rules.psionic_energy_dice` returns a `Die`, not `"d8"`. Psi
+  Warrior and Soulknife build their tracks with `Dice(1, die)` and print
+  `{die.notation}` and `{Dice(1, die) + modifier}`, so a negative
+  Intelligence reads `1d8 - 1`, not `1d8 + -1`.
+- `falling_dice` returns `Dice | None` instead of `"3d6"` or `""`.
+- `CharacterClass.hit_die` is a `Die` (an int enum, so the Hit Point sums
+  still work), and the sheet's hit dice are `Dice(count, die)` instead of
+  `f"{count}d{die}"`.
+- `HalfDamage`'s docstring no longer says a `Dice` compared with text
+  raises (D12).
+
+Checked and left as they are:
+- **Boundaries the plan already names:** the rules-text readers in
+  `effect_options.py` and `monster_effect_text.py`, the GM's Damage box
+  (`saves.rolled_damage` and its `_DICE` regex; `use_cast/form.py`'s
+  `DICELESS`), and the rows writing their dice into that box
+  (`saves.py:375`, `trigger_prompt._own_roll`).
+- **d20 tests** (`randint(1, 20)` in the combat UI and `saves.py`) and the
+  recharge `randint(1, 6)` aren't amounts, and `test_roll_sites` already
+  lists them.
+- **`Utils/DamageCalculator.calculate_average_damage`** takes a die, a
+  count and a bonus, but it averages each die with advantage, which `Dice`
+  doesn't do, and only its own `__main__` report calls it.
+- **`hp_formula`** ("5 + five times your Ranger level (3 d8 Hit Dice)")
+  is prose shown on a stat block, not an amount anything rolls.
+- **`compress_level_progression`** groups any values by their `str()`.
+
+Then, on the user's yes to Open question 6 (D15, DI-139): 15
+descriptions printed an amount as `f"{dice} + {modifier}"` or
+`f"1d8 + {modifier}"`, with an ability modifier that can be 0 or
+negative, so a sheet could read `1d8 + -1` or `2d6 + 0`. They print
+`{Dice(1, Die.D8) + modifier}` (or `{dice + modifier}`) now, which reads
+`1d8 - 1` and `2d6`. They are: Divine Spark's "Right now"
+(`ClericFeatures.py:218`), Starry Form (`DruidStarsFeatures.py:214-215`),
+Stone's Endurance's text (`GoliathFeatures.py:250`), Shifter
+(`ShifterFeatures.py:152`), Battle Smith (`ArtificerBattleSmithFeatures.py:168, 221, 241`),
+Reanimator (`:269`), Vestige (`WarlockVestigeFeatures.py:239`), Peace,
+Echo Knight, The Undying, a Primal Companion's Beast's Strike text, and
+Encourage Ally (`GeneralFeats.py:2378`). Lines whose bonus can't be
+below 1 (a level, the Proficiency Bonus, `max(1, ...)`) already read
+correctly and stay as written. No sheet snapshot changed: no example
+build has a modifier below 1 on those lines, and a positive one prints
+as before.
+
 ## Status
 
 - [x] 1. `Dice` and `Converted`, with tests (2026-11-30): `Core/Dice.py`,
@@ -561,6 +642,16 @@ written as text and computed dice are `Dice(count, die)` with `+`, and
   no errors in the changed files
 - [x] 8. Skill and CLAUDE.md lines (2026-12-02), with step 7's suite run.
   The plan is done
+- [x] 9. Audit of what's left (2026-12-03): `with_bonus` deleted, 15
+  computed-text call sites, Psionic Energy Dice, falling damage and hit
+  dice hold `Dice`/`Die`. Pyright shows no errors in the 24 changed source
+  files, the `combat-effects` check is OK, and the sheet and picker-rows
+  snapshots are unchanged. The tests of the touched features pass (2,853
+  passed, 2 xfailed, plus 544 for the `with_bonus` callers). The full
+  suite wasn't run. Then the 15 "+ -1" descriptions (D15): the sheet
+  snapshots are unchanged, and 1,226 tests of those features and the
+  picker rows pass. The one failure is DI-134 (`test_no_cast`, six test
+  files that use `typing.cast`), already failing on HEAD
 
 ## Risks
 
@@ -616,6 +707,7 @@ written as text and computed dice are `Dice(count, die)` with `+`, and
    it does steps 6 and 7.)
 4. (Answered: D12.)
 5. (Answered: D13.)
+6. (Answered: D15.)
 
 ## Decisions
 
@@ -686,6 +778,11 @@ written as text and computed dice are `Dice(count, die)` with `+`, and
   keep `"d8"`, or writing every one-die step as `"d8"` (which would change
   Martial Arts, Bardic Inspiration and the rest). It is the only sheet
   change in steps 1-6.
+- **D15 (2026-12-03, step 9, the user): descriptions print computed
+  amounts as `Dice`.** Open question 6, taken as recommended. A "Right
+  now" line writes `{Dice(1, Die.D8) + modifier}`, not
+  `1d8 + {modifier}`, so a low modifier reads `1d8 - 1` and `1d8`. This
+  is allowed to change sheets, though no current build's did.
 
 ## Revisions
 
@@ -744,3 +841,10 @@ written as text and computed dice are `Dice(count, die)` with `+`, and
   attrs writes `__eq__`; Open question 5 asks how to replace
   `converting_dataclass`. D4 and D5 are superseded. New risk: the small
   differences between attrs and dataclasses in the 5b move.
+- 2026-12-03, step 9 (an audit the user asked for): D1 was read too
+  widely. It lets content *write* dice as text, but code that *computes*
+  an amount had kept writing it as text for the converter to parse back
+  (`f"{count}d12"`, `str(level)`, `f"2d10 + {wisdom}"`, which raised for
+  a negative modifier). Such code now builds a `Dice`, as the principle
+  says. Open question 6 asks whether descriptions should print computed
+  amounts as `Dice` too, which would change some sheets.

@@ -1527,6 +1527,17 @@ save_plan moved to Combat/Effects/roll_plans.py in 5e710eb2; the test still impo
 - 2026-11-30 main-session: found
 - 2026-11-30 main-session: marked fixed; Import save_plan from Combat.Effects.roll_plans (with dice plan step 3)
 
+### DI-139 · Feature 'Right now' text glues a modifier onto dice: '1d8 + -1', '2d6 + 0'
+- **Status:** fixed · 2026-12-03 · uncommitted
+- **Area:** character-engine-dev
+- **Where:** `CharacterContent/Features/ClassFeatures/Cleric/ClericFeatures.py:218`, `CharacterContent/Features/SubClassFeatures/Druid/DruidStarsFeatures.py:214`, `CharacterContent/Features/SpeciesFeatures/GoliathFeatures.py:250`, `CharacterContent/Features/SpeciesFeatures/ShifterFeatures.py:152`
+
+About 15 descriptions print a computed amount as f"{dice} + {modifier}" or f"1d8 + {modifier}" with an ability modifier that can be 0 or negative, so a sheet reads '1d8 + -1' or '2d6 + 0'. The fix is to print a Dice: f"{Dice(1, Die.D8) + modifier}" gives '1d8 - 1' and '2d6'. It changes the sheets of builds with such a modifier, so it waits on the user (Notes/dice-object-plan.md, step 9, Open question 6). Lines whose bonus can't be below 1 (level, Proficiency Bonus, max(1, ...)) read correctly already.
+
+**History**
+- 2026-12-03 main-session: found
+- 2026-12-03 main-session: marked fixed
+
 ## Won't fix
 
 ### DI-015 · UPDATE_SNAPSHOTS=1 under xdist corrupts shared golden JSON files
