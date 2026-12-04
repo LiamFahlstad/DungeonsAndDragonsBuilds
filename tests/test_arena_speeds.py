@@ -33,6 +33,7 @@ from Combat.Arena.speeds import (
     stored_speeds,
 )
 from Combat.Arena.terrain import DIFFICULT, WATER, Spot
+from Core.Dice import Dice
 from Model.Content.CombatModifiers import Movement
 from Model.Content.Feature import Feature
 
@@ -244,7 +245,7 @@ def test_a_flyer_whose_fly_speed_is_gone_falls():
 
 
 def test_falling_deals_1d6_for_every_10_feet_to_20d6():
-    assert falling_dice(5) == ""
-    assert falling_dice(10) == "1d6"
-    assert falling_dice(35) == "3d6"
-    assert falling_dice(500) == "20d6"
+    assert falling_dice(5) is None
+    assert falling_dice(10) == Dice.parse("1d6")
+    assert falling_dice(35) == Dice.parse("3d6")
+    assert falling_dice(500) == Dice.parse("20d6")

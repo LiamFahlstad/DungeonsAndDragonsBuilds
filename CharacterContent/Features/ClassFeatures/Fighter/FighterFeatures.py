@@ -1,3 +1,5 @@
+from Core.Dice import Dice
+from Core.Definitions import Die
 from Model.Content.Feature import (
     ActionType,
     Feature,
@@ -15,7 +17,6 @@ from Model.Content.CombatEffect import (
     CombatHitPoints,
     TurnEdge,
     TurnOf,
-    with_bonus,
 )
 from Model.Content.CombatModifiers import Note
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
@@ -110,7 +111,7 @@ class SecondWind(Feature):
         level = character.get_class_level(CharacterClass.FIGHTER)
         return [
             CombatEffect(
-                healing=CombatHitPoints(with_bonus("1d10", level)),
+                healing=CombatHitPoints(Dice(1, Die.D10) + level),
                 targets_self=True,
             )
         ]

@@ -34,6 +34,8 @@ from Model.Content.Feature import (
 )
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph, dc_formula
+from Core.Dice import Dice
+from Core.Definitions import Die
 
 
 class Frenzy(Feature):
@@ -80,7 +82,7 @@ class Frenzy(Feature):
             CombatEffect(
                 damage=(
                     CombatDamage(
-                        f"{get_rage_damage_bonus(level)}d6", None, weapon_types
+                        Dice(get_rage_damage_bonus(level), Die.D6), None, weapon_types
                     ),
                 ),
                 spends_use=False,

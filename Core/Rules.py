@@ -12,7 +12,7 @@ Every value is from the 2024 Player's Handbook, except the carrying capacity
 in item slots, which is this repo's house rule.
 """
 
-from Core.Definitions import Ability
+from Core.Definitions import Ability, Die
 
 # ── Levels ───────────────────────────────────────────────────────────────────
 
@@ -123,21 +123,21 @@ ACTIONS_PER_TURN = 1
 # The Psi Warrior and Soulknife Energy Dice tables are the same table, read by
 # Fighter or Rogue level respectively: (from level, die size, number of dice).
 _PSIONIC_ENERGY_DICE = (
-    (17, "d12", 12),
-    (13, "d10", 10),
-    (11, "d10", 8),
-    (9, "d8", 8),
-    (5, "d8", 6),
-    (3, "d6", 4),
+    (17, Die.D12, 12),
+    (13, Die.D10, 10),
+    (11, Die.D10, 8),
+    (9, Die.D8, 8),
+    (5, Die.D8, 6),
+    (3, Die.D6, 4),
 )
 
 
-def psionic_energy_dice(class_level: int) -> tuple[str, int]:
+def psionic_energy_dice(class_level: int) -> tuple[Die, int]:
     """(die size, number of dice) at a Psi Warrior or Soulknife class level."""
     for from_level, die, count in _PSIONIC_ENERGY_DICE:
         if class_level >= from_level:
             return die, count
-    return "d6", 0
+    return Die.D6, 0
 
 
 # The level each Psionic Energy Die box is gained at: [3, 3, 3, 3, 5, 5, ...].

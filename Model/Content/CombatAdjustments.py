@@ -374,9 +374,9 @@ class AddToOneDamageRoll(Change):
             picked = " or ".join(t.value for t in chosen)
             when = f"you chose {picked} damage" + (f" and {when}" if when else "")
         if len(types) == 1:
-            part = CombatDamage(str(self.amount), types[0], when=when)
+            part = CombatDamage(Dice(bonus=self.amount), types[0], when=when)
         else:
-            part = CombatDamage(str(self.amount), None, tuple(types), when=when)
+            part = CombatDamage(Dice(bonus=self.amount), None, tuple(types), when=when)
         return attr.evolve(effect, damage=effect.damage + (part,))
 
 

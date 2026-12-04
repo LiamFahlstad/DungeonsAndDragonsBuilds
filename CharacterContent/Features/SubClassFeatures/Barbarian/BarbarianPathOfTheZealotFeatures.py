@@ -1,3 +1,5 @@
+from Core.Dice import Dice
+from Core.Definitions import Die
 import Core.Definitions as Definitions
 from Model.Content.Feature import (
     FeatureUses,
@@ -23,7 +25,6 @@ from Model.Content.CombatEffect import (
     CombatTargets,
     TurnEdge,
     TurnOf,
-    with_bonus,
 )
 from Model.Content.CombatModifiers import D20Mode, D20Test, RollMode
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
@@ -71,7 +72,7 @@ class DivineFury(Feature):
             CombatEffect(
                 damage=(
                     CombatDamage(
-                        with_bonus("1d6", level // 2),
+                        Dice(1, Die.D6) + level // 2,
                         None,
                         (DamageType.NECROTIC, DamageType.RADIANT),
                     ),
@@ -146,7 +147,7 @@ class WarriorOfTheGods(Feature):
         return [
             CombatEffect(
                 name=f"Warrior of the Gods: {count}d12",
-                healing=CombatHitPoints(f"{count}d12"),
+                healing=CombatHitPoints(Dice(count, Die.D12)),
                 targets_self=True,
                 uses_spent=count,
             )

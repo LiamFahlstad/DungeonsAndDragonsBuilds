@@ -3,7 +3,9 @@ from Core.Definitions import (
     Condition,
     DamageType,
     Ability,
+    Die,
 )
+from Core.Dice import Dice
 from Core.Rules import PSIONIC_ENERGY_DICE_GAINED_AT, psionic_energy_dice
 from Model.Content.Feature import (
     ActionType,
@@ -32,7 +34,7 @@ from Model.Content.FeatureText import (
 
 PSIONIC_ENERGY_DIE = FeatureDice.from_function(
     "Psionic Energy Die",
-    lambda level: psionic_energy_dice(level)[0],
+    lambda level: Dice(1, psionic_energy_dice(level)[0]),
     from_level=3,
     scales_with=CharacterClass.FIGHTER,
 )
@@ -161,9 +163,9 @@ class PsionicPower(Feature):
         )
         intelligence_modifier = character.get_intelligence_modifier()
         return (
-            f"Your Psionic Energy Dice right now: {count} {die}s. "
-            f"Protective Field reduces damage by 1{die} + {intelligence_modifier} (minimum 1); "
-            f"Psionic Strike deals 1{die} + {intelligence_modifier} Force damage."
+            f"Your Psionic Energy Dice right now: {count} {die.notation}s. "
+            f"Protective Field reduces damage by {Dice(1, die) + intelligence_modifier} (minimum 1); "
+            f"Psionic Strike deals {Dice(1, die) + intelligence_modifier} Force damage."
         )
 
     def regained_on(self, character: CharacterView) -> "RegainedOn | None":

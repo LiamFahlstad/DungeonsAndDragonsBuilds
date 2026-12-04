@@ -153,8 +153,12 @@ The rubric above applies; on top of it:
   `passive=False`.
 - **Work numbers out from `character`**: the level's dice
   (`SNEAK_ATTACK_DICE.at(character)`), a pool (Lay on Hands' `5 x Paladin
-  level`, said in a note), a DC through `calculate_dc`. `with_bonus("1d8",
-  4)` writes "1d8 + 4"; Radiance of the Dawn writes `f"2d10 + {level}"`.
+  level`, said in a note), a DC through `calculate_dc`. A
+  computed amount is a `Dice`, never text built with an f-string or
+  `str()`: Radiance of the Dawn's `Dice(2, Die.D10) + level`, Healing
+  Light's `Dice(count, Die.D6)`, a flat `Dice(bonus=level)`. Text such as
+  `f"2d10 + {wisdom}"` reads `"2d10 + -1"` for a negative modifier, which
+  doesn't parse.
 - **A use that casts a spell** sets `spell="Hunter's Mark"` and only what
   differs: its `name` ("Divine Smite (Paladin's Smite)"), a note ("Without
   a spell slot, once per Long Rest."), another action. The spell's own
@@ -599,9 +603,9 @@ Names are the Python ones; `Ability`, `Condition` and `DamageType` come from
   very use it gives back.
 - **`damage_reduction`** (with a `HIT_BY` or `WOULD_TAKE_DAMAGE` trigger
   only): dice it takes off the hit's damage (`HIT_BY`: "when an attack
-  roll hits you", Deflect Attacks' `with_bonus("1d10", DEX + Monk level)`)
+  roll hits you", Deflect Attacks' `Dice(1, Die.D10) + DEX + Monk level`)
   or off any damage (`WOULD_TAKE_DAMAGE`: "when you take damage", Stone's
-  Endurance's `with_bonus("1d12", CON)`), before Resistance. The window
+  Endurance's `Dice(1, Die.D12) + CON`), before Resistance. The window
   rolls it as the hit lands or the damage is about to be dealt, and logs
   it. Picked by hand, it takes nothing off (its row's note says so).
 - **`drops_to`** (with a `DROPS_TO_ZERO` trigger only, on a `targets_self`

@@ -37,6 +37,8 @@ from Model.Content.StandardActions import (
     disengage,
     hide,
 )
+from Core.Dice import Dice
+from Core.Definitions import Die
 
 
 class Expertise(Feature):
@@ -71,7 +73,7 @@ class Expertise(Feature):
 
 SNEAK_ATTACK_DICE = FeatureDice.from_function(
     "Sneak Attack Damage",
-    lambda level: f"{(level + 1) // 2}d6",
+    lambda level: Dice((level + 1) // 2, Die.D6),
     scales_with=CharacterClass.ROGUE,
 )
 

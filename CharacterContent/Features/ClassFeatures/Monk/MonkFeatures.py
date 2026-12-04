@@ -1,3 +1,4 @@
+from Core.Definitions import Die
 import Core.Definitions as Definitions
 from Model.Content.Feature import (
     Feature,
@@ -38,7 +39,6 @@ from Model.Content.CombatEffect import (
     EffectRoll,
     TurnEdge,
     TurnOf,
-    with_bonus,
 )
 from Model.Content.CombatModifiers import (
     AttackKind,
@@ -621,7 +621,7 @@ class DeflectAttacks(Feature):
     def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
         monk_level = character.get_class_level(Definitions.CharacterClass.MONK)
         dexterity = character.get_dexterity_modifier()
-        reduction = with_bonus("1d10", dexterity + monk_level)
+        reduction = Dice(1, Die.D10) + dexterity + monk_level
         # Deflect Energy (Monk level 13) takes any damage type.
         if monk_level >= 13:
             types = tuple(DamageType)

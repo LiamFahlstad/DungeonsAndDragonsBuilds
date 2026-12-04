@@ -24,7 +24,8 @@ into every distance as the ground's height does.
 from __future__ import annotations
 
 from Combat.Effects.modifiers import has_condition, modifiers_on, speed_in_use
-from Core.Definitions import Condition
+from Core.Definitions import Condition, Die
+from Core.Dice import Dice
 from Model.Content.CombatModifiers import Movement
 
 MODE_KEY = "moving_by"
@@ -191,8 +192,8 @@ def fall_reason(char: dict) -> str | None:
     return None
 
 
-def falling_dice(feet: int) -> str:
-    """The damage of a fall of `feet` feet: "3d6" for 30 to 39 feet, up to
-    "20d6"; "" for less than 10 feet."""
+def falling_dice(feet: int) -> Dice | None:
+    """The damage of a fall of `feet` feet: 3d6 for 30 to 39 feet, up to
+    20d6; None for less than 10 feet."""
     dice = min(MAX_FALLING_DICE, max(0, feet) // FEET_PER_DIE)
-    return f"{dice}d6" if dice else ""
+    return Dice(dice, Die.D6) if dice else None

@@ -29,6 +29,8 @@ from Model.Content.CombatModifiers import (
 from Model.Content.CombatTriggers import CombatTrigger, TriggerAim, TriggerEvent
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table, dc_formula
+from Core.Dice import Dice
+from Core.Definitions import Die
 
 
 class CircleOfTheSeaSpells(Feature):
@@ -139,7 +141,7 @@ class WrathOfTheSea(Feature):
         # later turns, neither spending another use. Aquatic Affinity (Druid
         # level 6, an extension of this) makes the Emanation 10 feet.
         size = 10 if character.get_class_level(CharacterClass.DRUID) >= 6 else 5
-        dice = f"{max(1, character.get_wisdom_modifier())}d6"
+        dice = Dice(max(1, character.get_wisdom_modifier()), Die.D6)
         where = f"another creature you can see in the {size}-foot Emanation."
 
         def spray(**fields) -> CombatEffect:

@@ -28,6 +28,7 @@ from Presentation.SpellCards import (
 from CharacterContent.ToolProficiencies.Proficiencies import tool_item
 from Model.Records.Tools import ToolProficiency
 from Core.Definitions import Ability, DiceRollCondition, Die
+from Core.Dice import Dice
 from Model.Character import Character
 from Model.Records.SourcedValue import SourcedValue
 from Model.Spells import SpellGrant
@@ -186,12 +187,12 @@ class HtmlCharacterSheetWriter:
         """Hit dice for the overview details, largest die first - one hit
         die per class level, so a Fighter 3 / Wizard 2 shows 3d10 and 2d6 -
         each followed by a pen box per die to mark the ones spent."""
-        counts: dict[int, int] = {}
+        counts: dict[Die, int] = {}
         for start, end, character_class in character.get_class_level_segments():
             die = character_class.hit_die
             counts[die] = counts.get(die, 0) + end - start + 1
         return " ".join(
-            f"{count}d{die} <span class='status-marks hit-dice-marks'>"
+            f"{Dice(count, die)} <span class='status-marks hit-dice-marks'>"
             + "<span class='pen-box'></span>" * count
             + "</span>"
             for die, count in sorted(counts.items(), reverse=True)

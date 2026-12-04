@@ -47,7 +47,7 @@ class CharacterClass(str, Enum):
     WIZARD = "Wizard"
 
     @property
-    def hit_die(self) -> int:
+    def hit_die(self) -> "Die":
         hit_dice_mapping = {
             CharacterClass.ARTIFICER: ARTIFICER_HIT_DIE,
             CharacterClass.BARBARIAN: BARBARIAN_HIT_DIE,
@@ -63,7 +63,7 @@ class CharacterClass(str, Enum):
             CharacterClass.WARLOCK: WARLOCK_HIT_DIE,
             CharacterClass.WIZARD: WIZARD_HIT_DIE,
         }
-        return hit_dice_mapping[self]
+        return Die(hit_dice_mapping[self])
 
     @property
     def average_hit_die(self) -> int:

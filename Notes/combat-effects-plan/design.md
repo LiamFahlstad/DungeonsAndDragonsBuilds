@@ -95,7 +95,7 @@ CombatEffect(
     action_type=None, concentration=False, spends_use=True, spell=None, notes=(),
     trigger=None,   # a CombatTrigger (Phase 6, Model/Content/CombatTriggers.py)
 )
-with_bonus("1d8", 4) == "1d8 + 4"
+Dice(1, Die.D8) + 4 == Dice.parse("1d8 + 4")   # was with_bonus("1d8", 4), removed after the dice plan
 ```
 
 - `from_dict` still reads logs from before: hit points as plain dice text,

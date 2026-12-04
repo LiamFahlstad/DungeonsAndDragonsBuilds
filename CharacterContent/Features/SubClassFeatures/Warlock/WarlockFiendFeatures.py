@@ -8,6 +8,7 @@ from Model.Content.Feature import Feature, FeatureUses, RegainedOn, FeatureTarge
 from Core.Rules import MAX_ABILITY_MODIFIER
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph, Table, dc_formula
+from Core.Dice import Dice
 
 
 class FiendSpells(Feature):
@@ -74,7 +75,7 @@ class DarkOnesBlessing(Feature):
         )
         return [
             CombatEffect(
-                temp_hp=CombatHitPoints(str(amount)),
+                temp_hp=CombatHitPoints(Dice(bonus=amount)),
                 targets_self=True,
                 spends_use=False,
                 # Given at once as the Warlock reduces an enemy to 0, and as

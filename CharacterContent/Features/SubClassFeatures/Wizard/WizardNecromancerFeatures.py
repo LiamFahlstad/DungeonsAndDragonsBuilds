@@ -18,6 +18,7 @@ from CharacterContent.Spells.SpellLists import (
 from Model.Spells import FeatureSpell
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table
+from Core.Dice import Dice
 
 
 class NecromancySavant(Feature):
@@ -258,7 +259,7 @@ class HarvestUndead(Feature):
         level = character.get_class_level(CharacterClass.WIZARD)
         return [
             CombatEffect(
-                healing=CombatHitPoints(str(level)),
+                healing=CombatHitPoints(Dice(bonus=level)),
                 targets_self=True,
                 notes=(
                     "The Undead it drains drops to 0 Hit Points: deal that by hand.",

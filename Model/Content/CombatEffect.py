@@ -115,16 +115,11 @@ class TurnOf(StrEnum):
     CURRENT = "current"
 
 
-def with_bonus(dice: Dice | str, bonus: int) -> Dice:
-    """`dice` plus a flat bonus: 1d8 + 4, 1d8 - 1, or 1d8 for a bonus of 0.
-    For content that has its dice as text; code with a Dice adds: dice + 4."""
-    return Dice.coerce(dice) + bonus
-
-
 class HalfDamage(Enum):
     """A damage_reduction that halves the hit's damage, rounded down, before
-    Resistance (Uncanny Dodge). Not a StrEnum: a Dice compared with text
-    raises, and `reduction == HALF_DAMAGE` must just be False for a Dice."""
+    Resistance (Uncanny Dodge). Not a StrEnum: damage_reduction holds a Dice
+    or this marker, and a marker that is text could be mistaken for dice
+    text. Its str() is "half", for logs and notes."""
 
     HALF = "half"
 

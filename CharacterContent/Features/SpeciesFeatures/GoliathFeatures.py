@@ -1,3 +1,5 @@
+from Core.Dice import Dice
+from Core.Definitions import Die
 from enum import Enum
 
 from Core.Definitions import CreatureSize
@@ -20,7 +22,6 @@ from Model.Content.CombatEffect import (
     CombatEffect,
     TurnEdge,
     TurnOf,
-    with_bonus,
 )
 from Model.Content.CombatModifiers import D20Mode, D20Test, RollMode, Size, Speed
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
@@ -246,7 +247,7 @@ class GiantAncestry(Feature):
             text += "Storm's Thunder (Storm Giant). When you take damage from a creature within 60 feet of you, you can take a Reaction to deal 1d8 Thunder damage to that creature.\n"
         text += "You can use the chosen benefit a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest."
         if self.giant_ancestry_type == GiantAncestryType.STONE_GIANT:
-            text += f"\nRight now you reduce the damage by 1d12 + {character.get_constitution_modifier()}."
+            text += f"\nRight now you reduce the damage by {Dice(1, Die.D12) + character.get_constitution_modifier()}."
         return text
 
     def regained_on(self, character: CharacterView) -> "RegainedOn | None":
@@ -304,9 +305,8 @@ class GiantAncestry(Feature):
                 targets_self=True,
                 # "When you take damage": asked before any damage is dealt.
                 trigger=CombatTrigger(TriggerEvent.WOULD_TAKE_DAMAGE),
-                damage_reduction=with_bonus(
-                    "1d12", character.get_constitution_modifier()
-                ),
+                damage_reduction=Dice(1, Die.D12)
+                + character.get_constitution_modifier(),
             ),
             GiantAncestryType.STORM_GIANT: CombatEffect(
                 name="Storm's Thunder",

@@ -8,6 +8,8 @@ from Model.Content.Feature import (
 )
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph, Table
+from Core.Dice import Dice
+from Core.Definitions import Die
 
 
 class DisciplineDomainSpells(Feature):
@@ -90,10 +92,10 @@ class HolyBolt(Feature):
             CombatEffect(
                 roll=EffectRoll.ATTACK,
                 action_type=ActionType.BONUS_ACTION,
-                damage=(CombatDamage(f"2d10 + {wisdom}", DamageType.RADIANT),),
+                damage=(CombatDamage(Dice(2, Die.D10) + wisdom, DamageType.RADIANT),),
                 notes=(
                     "On a hit, a creature you can see within 60 feet of you"
-                    f" regains 1d10 + {wisdom} Hit Points.",
+                    f" regains {Dice(1, Die.D10) + wisdom} Hit Points.",
                 ),
             )
         ]

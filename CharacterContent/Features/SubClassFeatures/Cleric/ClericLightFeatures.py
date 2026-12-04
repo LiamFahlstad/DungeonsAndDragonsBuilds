@@ -23,6 +23,8 @@ from Model.Content.Feature import (
 from Core.Rules import MAX_ABILITY_MODIFIER
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph, Table, dc_formula
+from Core.Dice import Dice
+from Core.Definitions import Die
 
 
 class LightDomainSpells(Feature):
@@ -101,7 +103,7 @@ class RadianceOfTheDawn(Feature):
                 roll=EffectRoll.SAVE,
                 save_ability=Ability.CONSTITUTION,
                 half_on_success=True,
-                damage=(CombatDamage(f"2d10 + {level}", DamageType.RADIANT),),
+                damage=(CombatDamage(Dice(2, Die.D10) + level, DamageType.RADIANT),),
                 area=CombatArea(CombatAreaShape.EMANATION, 30),
                 notes=(
                     "Each creature of your choice in a 30-foot Emanation from"

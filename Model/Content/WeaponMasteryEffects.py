@@ -41,6 +41,7 @@ from Model.Content.CombatModifiers import (
 )
 from Model.Content.CombatTriggers import CombatTrigger, TriggerAim, TriggerEvent
 from Model.View import CharacterView
+from Core.Dice import Dice
 
 MASTERY_RULES: dict[WeaponMastery, str] = {
     WeaponMastery.CLEAVE: (
@@ -203,7 +204,7 @@ def mastery_effects(
         return [
             CombatEffect(
                 name=name,
-                damage=(CombatDamage(str(modifier), damage_type),),
+                damage=(CombatDamage(Dice(bonus=modifier), damage_type),),
                 spends_use=False,
                 trigger=CombatTrigger(TriggerEvent.MISS, after=after),
             )

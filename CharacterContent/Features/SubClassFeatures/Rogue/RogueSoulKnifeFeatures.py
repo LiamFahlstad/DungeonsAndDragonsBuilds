@@ -2,6 +2,7 @@ from Core.Definitions import (
     CharacterClass,
     Ability,
 )
+from Core.Dice import Dice
 from Core.Rules import PSIONIC_ENERGY_DICE_GAINED_AT, psionic_energy_dice
 from Model.Content.Feature import (
     Feature,
@@ -25,7 +26,7 @@ from Model.Content.FeatureText import (
 
 PSIONIC_ENERGY_DIE = FeatureDice.from_function(
     "Psionic Energy Die",
-    lambda level: psionic_energy_dice(level)[0],
+    lambda level: Dice(1, psionic_energy_dice(level)[0]),
     from_level=3,
     scales_with=CharacterClass.ROGUE,
 )
@@ -132,7 +133,7 @@ class PsionicPower(Feature):
             character.get_class_level(CharacterClass.ROGUE)
         )
         return (
-            f"Your Psionic Energy Dice right now: {count} {die}s. "
+            f"Your Psionic Energy Dice right now: {count} {die.notation}s. "
             f"Psychic Whispers links up to {character.get_proficiency_bonus()} creatures."
         )
 

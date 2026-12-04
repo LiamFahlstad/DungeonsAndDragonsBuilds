@@ -37,7 +37,7 @@ def land_fallers(fight: Fight, logger: Logger) -> list[str]:
         hurt = (
             f" {dice} Bludgeoning damage, and it lands Prone unless it takes"
             " none (Falling)."
-            if dice
+            if dice is not None
             else " No damage: less than 10 ft. (Falling)."
         )
         line = f"{char['name']} falls {feet} ft. ({why}):" + hurt

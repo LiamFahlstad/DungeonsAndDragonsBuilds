@@ -26,6 +26,8 @@ from Model.Ledger.LedgerWriter import LedgerWriter
 from Core.Rules import levels_gained
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph, Table
+from Core.Dice import Dice
+from Core.Definitions import Die
 
 
 class CelestialSpells(Feature):
@@ -124,7 +126,7 @@ class HealingLight(Feature):
         return [
             CombatEffect(
                 name=f"Healing Light: {count}d6",
-                healing=CombatHitPoints(f"{count}d6"),
+                healing=CombatHitPoints(Dice(count, Die.D6)),
                 targets=CombatTargets(1),
                 uses_spent=count,
                 notes=("The target can be you, or a creature you can see.",),
@@ -227,14 +229,14 @@ class CelestialResilience(Feature):
         return [
             CombatEffect(
                 name="Celestial Resilience: you",
-                temp_hp=CombatHitPoints(str(max(0, level + charisma))),
+                temp_hp=CombatHitPoints(Dice(bonus=max(0, level + charisma))),
                 targets_self=True,
                 spends_use=False,
                 notes=(when,),
             ),
             CombatEffect(
                 name="Celestial Resilience: others",
-                temp_hp=CombatHitPoints(str(max(0, level // 2 + charisma))),
+                temp_hp=CombatHitPoints(Dice(bonus=max(0, level // 2 + charisma))),
                 targets=CombatTargets(5),
                 spends_use=False,
                 notes=(

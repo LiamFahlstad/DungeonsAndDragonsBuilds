@@ -15,6 +15,7 @@ from Model.Ledger.LedgerWriter import LedgerWriter
 from Core.Rules import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts
+from Core.Dice import Dice
 
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.MEDIUM  # Given by your species
@@ -86,7 +87,7 @@ class AdrenalineRush(Feature):
             take_actions(
                 "Adrenaline Rush: Dash",
                 DASH,
-                temp_hp=CombatHitPoints(str(character.get_proficiency_bonus())),
+                temp_hp=CombatHitPoints(Dice(bonus=character.get_proficiency_bonus())),
             )
         ]
 
