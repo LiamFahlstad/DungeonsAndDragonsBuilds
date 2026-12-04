@@ -20,6 +20,7 @@ from html import escape
 from Combat.Arena.geometry import Cell
 from Combat.Arena.lasting import AREA_KEY, find_area, record_end
 from Combat.Definitions import Action, CombatStatus, ConditionRule
+from Combat.Effects.always_on import feature_named
 from Combat.Effects.active_effects import (
     CUSTOM,
     describe,
@@ -89,11 +90,14 @@ def add_custom_condition(
     notes: str,
     targets: list[dict],
     source: dict | None,
+    *,
+    counted: bool = True,
 ):
     """Give each of `targets` `cond`, any text (a rules condition or an
     effect like "Hexed" or "-2 AC"), attributed to `source`, for `duration`
     (see CUSTOM_CONDITION_DURATIONS) and with `notes` as its tooltip. Giving
-    it again replaces its duration."""
+    it again replaces its duration. Not `counted`: left out of the
+    statistics (a badge beside the conditions it stands for)."""
     cond = cond.strip()
     if not cond or not targets:
         return
@@ -102,7 +106,7 @@ def add_custom_condition(
     for target in list(targets):
         if notes.strip():
             describe(target, cond, notes.strip(), None, CUSTOM)
-        add_condition(step, target, cond, source)
+        add_condition(step, target, cond, source, counted=counted)
         set_duration(
             target,
             cond,
@@ -178,7 +182,15 @@ def give_effect_condition(
     duration = effect.duration
     if effect.pick is not None:
         duration = effect.pick.duration_for(condition, duration)
-    add_custom_condition(step, condition, duration, effect.notes, [target], source)
+    add_custom_condition(
+        step,
+        condition,
+        duration,
+        effect.notes,
+        [target],
+        source,
+        counted=not is_badge_beside_conditions(effect, condition),
+    )
     note_origin(target, condition, source=effect.name)
     if effect.pick is not None:
         # Who gave it, also on a record only its modifiers made: extra
@@ -201,12 +213,32 @@ def give_effect_condition(
     return True
 
 
+def is_badge_beside_conditions(effect: CustomEffect, condition: str) -> bool:
+    """Whether `condition` is the pick's own badge, named after its spell or
+    feature, given beside rules conditions that it stands for: Turn
+    Undead's, written among its conditions for its EndsWhen, beside
+    Frightened and Incapacitated. Like the badge give_pick_badge adds
+    (Friends beside Charmed), it isn't one more condition in the
+    statistics. A badge with no rules condition beside it (Bless) is the
+    condition itself, and counts."""
+    option = effect.pick
+    if option is None:
+        return False
+    badge = option.spell_name or (
+        option.name if option.kind in (SPELL, FEATURE) else ""
+    )
+    return condition == badge and any(
+        other != condition and ConditionRule.from_name(other) is not None
+        for other in effect.conditions
+    )
+
+
 def picked_feature(owner: dict, option: EffectOption):
     """owner's feature object for a picked feature row: the row's own
-    feature (Hill's Tumble), else the one whose uses it spends."""
-    features = owner.get("_feature_objects", [])
+    feature (Hill's Tumble, or an extension's), else the one whose uses it
+    spends."""
     for name in (option.name, option.feature_name):
-        feature = next((f for f in features if f.name == name), None)
+        feature = feature_named(owner, name)
         if feature is not None:
             return feature
     return None

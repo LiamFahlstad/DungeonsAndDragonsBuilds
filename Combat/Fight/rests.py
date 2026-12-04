@@ -5,6 +5,7 @@ in the player log, and the party is replayed from after it onto rested
 sheets (Combat/PlayerLog.py). The short-rest window logs each regain and
 asks for the heals (Combat/CombatUIQt/rest.py)."""
 
+from Combat.Effects.always_on import features_of
 from Combat.PlayerCombatant import max_pact_slots
 from Model.Content.Feature import RegainedOn
 
@@ -24,7 +25,9 @@ def regain_feature_uses(char: dict, cadences: set, rest: str) -> list[str]:
         return []
     used = char.setdefault("feature_uses_used", {})
     regained_uses: list[str] = []
-    for feature in char.get("_feature_objects", []):
+    # Its extensions too: one with uses of its own (Sorcerous Restoration)
+    # regains them like any feature.
+    for feature in features_of(char):
         if feature.uses is None:
             continue
         if feature.regained_on(stat_block) not in cadences:

@@ -18,7 +18,7 @@ from PyQt6.QtWidgets import (
 
 from Combat.Definitions import ConditionRule
 from Combat.Effects.active_effects import find_effect, timers
-from Combat.Effects.always_on import KEEPS_CONCENTRATION
+from Combat.Effects.always_on import KEEPS_CONCENTRATION, feature_named
 from Combat.Effects.modifiers import (
     defenses_from_modifiers,
     hit_point_maximum,
@@ -499,10 +499,7 @@ class CardsMixin(CombatWindowState):
         # owner, not just this one, and build the tooltip (incl. "Uses
         # Left") from that owner's own state.
         for owner in self.characters:
-            feature = next(
-                (f for f in owner.get("_feature_objects", []) if f.name == cond),
-                None,
-            )
+            feature = feature_named(owner, cond)
             if feature is not None:
                 return (
                     self._feature_condition_tooltip(owner, feature),

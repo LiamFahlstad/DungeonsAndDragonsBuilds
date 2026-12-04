@@ -15,6 +15,7 @@ from Combat.EncounterLogs import (
     TURN_KEY,
 )
 from Combat.Effects.active_effects import upgrade_old_keys
+from Combat.Effects.always_on import feature_named
 from Combat.Summons import upgrade_keys
 from Combat.WildShape import assume_form, leave_form
 from Model.Creatures.MonsterStatText import upgrade_stat_block_keys
@@ -301,9 +302,7 @@ def apply_replay_action(char: dict, action: str, value):
         char.setdefault("stats", _default_stats())
         char["stats"]["features_enabled"] = char["stats"].get("features_enabled", 0) + 1
         increment_named_stat(char["stats"], "features_enabled_by_name", feature_name)
-        feature = {f.name: f for f in char.get("_feature_objects", [])}.get(
-            feature_name
-        )
+        feature = feature_named(char, feature_name)
         counted = (
             feature.uses is not None
             if feature is not None

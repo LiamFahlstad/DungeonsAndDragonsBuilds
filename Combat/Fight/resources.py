@@ -15,6 +15,7 @@ when there's enough of it.
 """
 
 from Combat.Definitions import Action, ActionCost, Phase
+from Combat.Effects.always_on import feature_named
 from Model.Content.CombatModifiers import EndEvent
 from Core.Rules import ACTIONS_PER_TURN
 
@@ -62,9 +63,7 @@ def feature_uses_left(char: dict, name: str) -> int | None:
     """How many uses of char's feature `name` are left, or of its feature row
     `name` that counts its own (row_uses_most: "Misty Step (Fey Touched)"),
     or None for one whose uses aren't counted (or that char doesn't have)."""
-    feature = next(
-        (f for f in char.get("_feature_objects", []) if f.name == name), None
-    )
+    feature = feature_named(char, name)
     sheet = char.get("_stat_block")
     if feature is None or feature.uses is None:
         max_uses = row_uses_most(char, name) if feature is None else None

@@ -67,6 +67,13 @@ def features_of(char: dict) -> list[Feature]:
     return list(char.get("_feature_objects") or ())
 
 
+def feature_named(char: dict, name: str) -> Feature | None:
+    """char's feature called `name`, one of its extensions too (features_of:
+    Sorcerous Restoration, which extends Font of Magic), or None.
+    "_feature_objects" holds only the features with a card of their own."""
+    return next((f for f in features_of(char) if f.name == name), None)
+
+
 def always_on_modifiers(
     char: dict, held: Iterable[Condition]
 ) -> list[tuple[str, Modifier]]:

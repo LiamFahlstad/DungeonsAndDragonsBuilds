@@ -46,6 +46,17 @@ def test_wild_shape_gets_one_expended_use_back_on_a_short_rest():
     assert druid["feature_uses_used"]["Wild Shape"] == 1
 
 
+def test_an_extension_with_its_own_uses_gets_them_back():
+    # Dreaded Appearance is granted as an extension (not in
+    # "_feature_objects"), with uses of its own back on a Short or Long Rest.
+    knight = _player("Y2024FighterSorrowKnightMoiraAshenveilCharacterBuilder")
+    assert "Dreaded Appearance" not in knight["features"]
+    knight["feature_uses_used"] = {"Dreaded Appearance": 1}
+    regained = regain_feature_uses(knight, SHORT_REST_CADENCES, "short rest")
+    assert regained == ["Dreaded Appearance"]
+    assert knight["feature_uses_used"]["Dreaded Appearance"] == 0
+
+
 def test_nothing_comes_back_without_a_sheet():
     goblin = {"name": "Goblin", "feature_uses_used": {"Nimble Escape": 1}}
     assert regain_feature_uses(goblin, SHORT_REST_CADENCES, "short rest") == []

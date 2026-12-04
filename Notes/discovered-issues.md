@@ -574,27 +574,6 @@ Dazzling Footwork says an Unarmed Strike can use Dexterity for its attack rolls 
 **History**
 - 2026-11-28 feature-combat-effects: found
 
-### DI-127 · Tests left stale by R177's EndsWhen: Armor of Agathys and Turn Undead
-- **Status:** open
-- **Area:** combat-simulator
-- **Where:** `tests/test_badge_hit_triggers.py (test_the_two_spells_are_described, test_the_ogre_takes_5_cold_damage_as_its_greatclub_hits); tests/test_linked_badges.py::test_turn_undead_gives_its_badge_with_the_features_card`
-
-Fail on a clean HEAD (8e730238 and after): Armor of Agathys' badge modifiers now also hold EndsWhen(NO_TEMP_HP), which the test's expected tuple lacks; the ogre test's HP counts and the Turn Undead badge test also disagree (68 vs 63, 3 vs 2). Look at whether the tests or the EndsWhen change are right, then fix the one that's wrong.
-
-**History**
-- 2026-11-28 main-session: found
-- 2026-11-29 main-session: Still failing on d518718a (2026-11-29, seen while building plan step 9.10); DI-129 was a duplicate
-
-### DI-131 · Combatant snapshots: 11 builds lose subclass features from their combatant (Mantle of Inspiration, Land's Aid, Quivering Palm, Hand of Harm, Starry Form, ...)
-- **Status:** open
-- **Area:** combat-simulator
-- **Where:** `tests/test_combatant_snapshots.py::test_combatant_unchanged`
-
-Fails on a clean HEAD (3b6c175b, a git archive export, 2026-11-30): 11 of 154 combatants' feature lists miss features the golden has, e.g. Y2024BardGlamourFaelanSilvertongue drops Mantle of Inspiration, Y2024DruidLandRowanThistledown drops Land's Aid and Nature's Sanctuary, Y2024MonkOpenHandWeiStonefist drops Quivering Palm, Y2024MonkMercyAmritaSofthand drops Hand of Harm, Hand of Healing and Hand of Ultimate Mercy, Y2024FighterPsiWarriorKestrelMindshard drops Guarded Mind, Druid Sea drops Wrath of the Sea, Druid Stars drops Starry Form, plus both Paladin Vengeance builds. The sheet snapshots (test_build_snapshots) pass, so it is the combatant conversion or a stale golden. Decide which with the snapshot-diffs skill before regenerating.
-
-**History**
-- 2026-11-30 main-session: found
-
 ### DI-133 · Design smell: Feature hooks get None where a CharacterView is declared
 - **Status:** in-progress
 - **Area:** design-smell
@@ -605,26 +584,6 @@ combat_modifiers, attacks_per_attack_action and aura (Model/Content/Feature.py) 
 **History**
 - 2026-12-02 claude-main-session: found
 - 2026-12-02 claude-main-session: marked in-progress; In getattr-cleanup-plan.md, phase 2 (step 2.6)
-
-### DI-137 · test_linked_badges: Turn Undead counts 3 conditions received, the test expects 2
-- **Status:** open
-- **Area:** combat-simulator
-- **Where:** `tests/test_linked_badges.py`
-
-tests/test_linked_badges.py::test_turn_undead_gives_its_badge_with_the_features_card fails: tiger['stats']['conditions_received'] == 3, expected 2 (Frightened and Incapacitated; the Turn Undead badge itself seems to be counted too). Seen 2026-12-02 on the index tree (HEAD aa9ba7aa plus the staged getattr-cleanup changes to Combat/), without the spell-identity step 2 changes, so it comes from that work or from HEAD. Check whether a linked badge should count as a received condition, then fix the counter or the test.
-
-**History**
-- 2026-12-02 claude-main-session: found
-
-### DI-138 · test_badge_hit_triggers: a when-hit badge gains an EndsWhen(NO_TEMP_HP) the test doesn't expect; the ogre's cold damage is off by 5
-- **Status:** open
-- **Area:** combat-simulator
-- **Where:** `tests/test_badge_hit_triggers.py`
-
-test_the_two_spells_are_described: the triggers tuple has an extra EndsWhen(events=(EndEvent.NO_TEMP_HP,)) (Armor of Agathys-style 'has no Temporary Hit Points left'). test_the_ogre_takes_5_cold_damage_as_its_greatclub_hits: 68 == 68 - 5 (no damage taken). Seen 2026-12-02 on the index tree (HEAD aa9ba7aa plus the staged getattr-cleanup changes), without the spell-identity plan's changes. Decide whether the new EndsWhen belongs (then update the test) or the staged combat changes broke the trigger.
-
-**History**
-- 2026-12-02 claude-main-session: found
 
 ## Fixed
 
@@ -1462,6 +1421,18 @@ Both texts say 'expend one use of your Bardic Inspiration', but BardDance.py add
 - 2026-11-28 feature-combat-effects: found
 - 2026-11-29 main session (Claude Opus 5.5): marked fixed; Inspiring Movement and Tandem Footwork extends=BardFeatures.BardicInspiration.
 
+### DI-127 · Tests left stale by R177's EndsWhen: Armor of Agathys and Turn Undead
+- **Status:** fixed · 2026-12-04 · uncommitted
+- **Area:** combat-simulator
+- **Where:** `tests/test_badge_hit_triggers.py (test_the_two_spells_are_described, test_the_ogre_takes_5_cold_damage_as_its_greatclub_hits); tests/test_linked_badges.py::test_turn_undead_gives_its_badge_with_the_features_card`
+
+Fail on a clean HEAD (8e730238 and after): Armor of Agathys' badge modifiers now also hold EndsWhen(NO_TEMP_HP), which the test's expected tuple lacks; the ogre test's HP counts and the Turn Undead badge test also disagree (68 vs 63, 3 vs 2). Look at whether the tests or the EndsWhen change are right, then fix the one that's wrong.
+
+**History**
+- 2026-11-28 main-session: found
+- 2026-11-29 main-session: Still failing on d518718a (2026-11-29, seen while building plan step 9.10); DI-129 was a duplicate
+- 2026-12-04 claude-main-session: marked fixed; Two code bugs and one stale test. (1) A WhenHit badge that the hit's damage ends (Armor of Agathys, whose EndsWhen(NO_TEMP_HP) fires as the hit strips its Temporary Hit Points) never answered the hit: badge_hit_firings read the bearer's badges after the damage. The damage path now takes them before (Combat/Effects/hit_badges.py, AttackOutcome.badges_at_hit), so the ogre takes its 5 Cold. (2) Turn Undead's badge, written among its own conditions for its EndsWhen, was counted as a third condition received; a pick's own badge given beside rules conditions isn't counted (effects_given.is_badge_beside_conditions), like the badge give_pick_badge adds. (3) test_the_two_spells_are_described now expects Armor of Agathys' EndsWhen(NO_TEMP_HP), which the spell's text says.
+
 ### DI-128 · combat_effects.py check/draft/add crash: SpellFactory._spell_classes no longer exists
 - **Status:** fixed · 2026-11-29 · uncommitted
 - **Area:** combat-effects-tooling
@@ -1484,6 +1455,17 @@ Fails on 77f56228 (clean tree, seen 2026-11-29 while building plan step 9.11). M
 - 2026-11-29 main-session: found
 - 2026-12-02 claude-main-session: Same as DI-134 (duplicate): the CombatAdjustments part is fixed by spell-identity-plan step 2; the typing.cast part remains.
 - 2026-12-04 claude-main-session: marked fixed; Same as DI-134, fixed together: CombatAdjustments by spell-identity-plan step 2, the six typing.cast tests by a blank Character(CharacterSources()). tests/test_layering.py passes in full.
+
+### DI-131 · Combatant snapshots: 11 builds lose subclass features from their combatant (Mantle of Inspiration, Land's Aid, Quivering Palm, Hand of Harm, Starry Form, ...)
+- **Status:** fixed · 2026-12-04 · uncommitted
+- **Area:** combat-simulator
+- **Where:** `tests/test_combatant_snapshots.py::test_combatant_unchanged`
+
+Fails on a clean HEAD (3b6c175b, a git archive export, 2026-11-30): 11 of 154 combatants' feature lists miss features the golden has, e.g. Y2024BardGlamourFaelanSilvertongue drops Mantle of Inspiration, Y2024DruidLandRowanThistledown drops Land's Aid and Nature's Sanctuary, Y2024MonkOpenHandWeiStonefist drops Quivering Palm, Y2024MonkMercyAmritaSofthand drops Hand of Harm, Hand of Healing and Hand of Ultimate Mercy, Y2024FighterPsiWarriorKestrelMindshard drops Guarded Mind, Druid Sea drops Wrath of the Sea, Druid Stars drops Starry Form, plus both Paladin Vengeance builds. The sheet snapshots (test_build_snapshots) pass, so it is the combatant conversion or a stale golden. Decide which with the snapshot-diffs skill before regenerating.
+
+**History**
+- 2026-11-30 main-session: found
+- 2026-12-04 claude-main-session: marked fixed; Stale goldens, not a conversion bug: every missing name (14 across the 11 builds: Mantle of Inspiration, Land's Aid, Quivering Palm, ...) is a feature the extension audit rewired as extends=Parent, and a combatant's "features" / "_feature_objects" hold only the features with a card of their own (the picker lists extensions' rows under their parent). Regenerated those 11 combatants; the diff is only those 14 names. It led to a real bug, logged separately: lookups by name in _feature_objects missed extensions.
 
 ### DI-132 · tests/test_combat_modifiers.py can't be collected: it imports save_plan from Combat.Effects.modifiers
 - **Status:** fixed · 2026-11-30 · uncommitted
@@ -1531,6 +1513,28 @@ SpellGenerator files each spell under (spell.school, level), and ClassSpell.scho
 - 2026-12-02 claude-main-session: found
 - 2026-12-04 claude-main-session: marked fixed; SpellLists.py and SpellGenerator.py are deleted (spell-identity-plan step 6). SpellList reads rules.school, so the 15 Dunamancy spells are on their school lists; tests/test_spell_list.py checks each.
 
+### DI-137 · test_linked_badges: Turn Undead counts 3 conditions received, the test expects 2
+- **Status:** fixed · 2026-12-04 · uncommitted
+- **Area:** combat-simulator
+- **Where:** `tests/test_linked_badges.py`
+
+tests/test_linked_badges.py::test_turn_undead_gives_its_badge_with_the_features_card fails: tiger['stats']['conditions_received'] == 3, expected 2 (Frightened and Incapacitated; the Turn Undead badge itself seems to be counted too). Seen 2026-12-02 on the index tree (HEAD aa9ba7aa plus the staged getattr-cleanup changes to Combat/), without the spell-identity step 2 changes, so it comes from that work or from HEAD. Check whether a linked badge should count as a received condition, then fix the counter or the test.
+
+**History**
+- 2026-12-02 claude-main-session: found
+- 2026-12-04 claude-main-session: marked fixed; Duplicate of DI-127, fixed there.
+
+### DI-138 · test_badge_hit_triggers: a when-hit badge gains an EndsWhen(NO_TEMP_HP) the test doesn't expect; the ogre's cold damage is off by 5
+- **Status:** fixed · 2026-12-04 · uncommitted
+- **Area:** combat-simulator
+- **Where:** `tests/test_badge_hit_triggers.py`
+
+test_the_two_spells_are_described: the triggers tuple has an extra EndsWhen(events=(EndEvent.NO_TEMP_HP,)) (Armor of Agathys-style 'has no Temporary Hit Points left'). test_the_ogre_takes_5_cold_damage_as_its_greatclub_hits: 68 == 68 - 5 (no damage taken). Seen 2026-12-02 on the index tree (HEAD aa9ba7aa plus the staged getattr-cleanup changes), without the spell-identity plan's changes. Decide whether the new EndsWhen belongs (then update the test) or the staged combat changes broke the trigger.
+
+**History**
+- 2026-12-02 claude-main-session: found
+- 2026-12-04 claude-main-session: marked fixed; Duplicate of DI-127, fixed there.
+
 ### DI-139 · Feature 'Right now' text glues a modifier onto dice: '1d8 + -1', '2d6 + 0'
 - **Status:** fixed · 2026-12-03 · uncommitted
 - **Area:** character-engine-dev
@@ -1552,6 +1556,17 @@ The 2024 Savant features say 'Choose two Wizard spells from the <School> school'
 **History**
 - 2026-12-04 main-session: found
 - 2026-12-04 claude-main-session: marked fixed; Lists.WIZARD_<SCHOOL> (Wizard spells of the school) back the 72 Savant fields of the eight 2024 school subclasses. Alistair Formbend had three off-list picks, not one: Regenerate (13) -> Reverse Gravity, Animal Shapes (15) -> Control Weather, Earthquake (17) -> True Polymorph; his sheet snapshot changes on those three spells only.
+
+### DI-141 · Combat: an extension's own uses never came back on a rest, and its spent uses were lost on reopening a fight
+- **Status:** fixed · 2026-12-04 · uncommitted
+- **Area:** combat-simulator
+- **Where:** `Combat/Fight/rests.py:regain_feature_uses, Combat/Fight/resources.py:feature_uses_left, Combat/Fight/log.py (ENABLE_FEATURE), Combat/Fight/effects_given.py:picked_feature, Combat/CombatUIQt/cards_mixin.py`
+
+These looked a feature up in the combatant's _feature_objects, which holds only features with a card of their own, so a feature granted as an extension (extends=Parent) with uses of its own was invisible: Sorcerous Restoration, Perfected Bond, Lunar Boons, Lunar Phenomenon, Dreaded Appearance, Undead Steed and Wails from the Grave regained nothing on a rest; replaying ENABLE_FEATURE didn't count their spent uses; an extension's badge card fell back to its parent. 14 extensions in the builds have their own uses.
+
+**History**
+- 2026-12-04 claude-main-session: found
+- 2026-12-04 claude-main-session: marked fixed; always_on.feature_named(char, name) looks among features_of (the sheet's features with their extensions); rests, feature_uses_left, the log replay, picked_feature and the badge card tooltip use it. tests/test_fight_rests.py::test_an_extension_with_its_own_uses_gets_them_back.
 
 ## Won't fix
 
