@@ -64,8 +64,9 @@ class SpellList:
     Each of `classes`, `levels`, `schools` and `picks` is None when it
     doesn't restrict the list, and otherwise the set a spell must be in (on
     any of the `classes`, of any of the `levels`, ...). A set that is empty
-    lets no spell in: CLERIC[1][2] is empty, not every spell. A spell is in
-    the list when it passes every set that isn't None.
+    lets no spell in: CLERIC[1][2] is empty, not every spell. `rituals`
+    (True or False) keeps only the spells with (or without) the Ritual tag.
+    A spell is in the list when it passes every one that isn't None.
 
     `either` makes a union instead: a spell is in it when it's in any one of
     its lists, and the other fields stay None. `|` builds one.
@@ -85,6 +86,9 @@ class SpellList:
     picks: Optional[frozenset[SpellClass]] = attr.field(
         default=None, converter=_optional_frozenset
     )
+    # True: only spells with the Ritual tag (rules.casting_time.ritual);
+    # False: only spells without it; None doesn't restrict.
+    rituals: Optional[bool] = None
     label: str = ""
     either: tuple["SpellList", ...] = ()
 
@@ -106,6 +110,7 @@ class SpellList:
             and self.levels is None
             and self.schools is None
             and self.picks is None
+            and self.rituals is None
         )
 
     # -- Making lists --------------------------------------------------------
@@ -168,6 +173,7 @@ class SpellList:
         rules = spell.rules
         return (
             (self.picks is None or spell in self.picks)
+            and (self.rituals is None or rules.casting_time.ritual == self.rituals)
             and (self.levels is None or rules.level in self.levels)
             and (self.schools is None or rules.school in self.schools)
             and (
@@ -208,6 +214,8 @@ class SpellList:
             words.append(" or ".join(sorted(c.value for c in self.classes)))
         if self.schools is not None:
             words.append(" or ".join(sorted(s.value for s in self.schools)))
+        if self.rituals is not None:
+            words.append("ritual" if self.rituals else "non-ritual")
         words.append("cantrip" if self.levels == {0} else "spell")
         return " ".join(words)
 

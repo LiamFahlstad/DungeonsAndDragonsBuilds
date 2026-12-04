@@ -585,17 +585,6 @@ Fail on a clean HEAD (8e730238 and after): Armor of Agathys' badge modifiers now
 - 2026-11-28 main-session: found
 - 2026-11-29 main-session: Still failing on d518718a (2026-11-29, seen while building plan step 9.10); DI-129 was a duplicate
 
-### DI-130 · test_layering fails on a clean HEAD: CombatAdjustments.py's TYPE_CHECKING import and layer, and typing.cast in six Phase 9 test files
-- **Status:** open
-- **Area:** combat-simulator
-- **Where:** `tests/test_layering.py (test_imports_point_down, test_no_type_checking_blocks, test_no_cast); Model/Content/CombatAdjustments.py; tests/test_always_on_modifiers.py, test_attack_action.py, test_damage_outcomes.py, test_items.py, test_now_rows.py, test_strike_triggers.py`
-
-Fails on 77f56228 (clean tree, seen 2026-11-29 while building plan step 9.11). Model/Content/CombatAdjustments.py (R180) has a TYPE_CHECKING block and imports a layer above content; six test files added in Phase 9 use typing.cast, which test_no_cast forbids (use a pyright ignore or a typed stub instead). Fix the imports and the casts, or list them with a reason.
-
-**History**
-- 2026-11-29 main-session: found
-- 2026-12-02 claude-main-session: Same as DI-134 (duplicate): the CombatAdjustments part is fixed by spell-identity-plan step 2; the typing.cast part remains.
-
 ### DI-131 · Combatant snapshots: 11 builds lose subclass features from their combatant (Mantle of Inspiration, Land's Aid, Quivering Palm, Hand of Harm, Starry Form, ...)
 - **Status:** open
 - **Area:** combat-simulator
@@ -617,17 +606,6 @@ combat_modifiers, attacks_per_attack_action and aura (Model/Content/Feature.py) 
 - 2026-12-02 claude-main-session: found
 - 2026-12-02 claude-main-session: marked in-progress; In getattr-cleanup-plan.md, phase 2 (step 2.6)
 
-### DI-134 · tests/test_layering.py fails on HEAD: CombatAdjustments imports content behind TYPE_CHECKING; six tests use typing.cast
-- **Status:** open
-- **Area:** character-engine-dev
-- **Where:** `Model/Content/CombatAdjustments.py`, `tests/test_layering.py`
-
-On HEAD ce1251ab (checked on a clean git archive export) three layering tests fail: test_imports_point_down (Model/Content/CombatAdjustments.py imports the content layer), test_no_type_checking_blocks (CombatAdjustments.py has a TYPE_CHECKING block) and test_no_cast (typing.cast in tests/test_always_on_modifiers.py, test_attack_action.py, test_damage_outcomes.py, test_items.py, test_now_rows.py, test_strike_triggers.py). Likely from the recent dice-plan commits. Fix: move the content import out of Model (or pass the value in), and replace the casts with typed fixtures or isinstance asserts.
-
-**History**
-- 2026-12-02 claude-main-session: found
-- 2026-12-02 claude-main-session: CombatAdjustments part fixed by spell-identity-plan step 2: School moved to Model/Content/SpellEnums.py, so CombatAdjustments imports it plainly (test_imports_point_down and test_no_type_checking_blocks pass). test_no_cast still fails on the six tests.
-
 ### DI-137 · test_linked_badges: Turn Undead counts 3 conditions received, the test expects 2
 - **Status:** open
 - **Area:** combat-simulator
@@ -647,16 +625,6 @@ test_the_two_spells_are_described: the triggers tuple has an extra EndsWhen(even
 
 **History**
 - 2026-12-02 claude-main-session: found
-
-### DI-140 · Wizard Savant picks are checked against the whole school, not Wizard spells of it; Alistair Formbend's Transmutation Savant pick is Regenerate (not a Wizard spell)
-- **Status:** open
-- **Area:** character-engine-dev
-- **Where:** `CharacterContent/Classes/SubClasses2024/WizardTransmuter.py`, `Builds/Examples/Y2024_Wizard_Transmutation_AlistairFormbend.py`
-
-The 2024 Savant features say 'Choose two Wizard spells from the <School> school' (SourceTexts/SubclassTexts2024). The eight Wizard school subclasses' Savant fields use Lists.<SCHOOL>.up_to(N), which (like the SpellLists.py school enums before them) holds every class's spells of that school. With SpellList(classes={CharacterClass.WIZARD}, schools={School.<SCHOOL>}) the only build that fails is Y2024_Wizard_Transmutation_AlistairFormbend: WizardTransmuterLevel13.spell is Regenerate, a Bard/Cleric/Druid spell. Fix: narrow the eight lists and give Alistair a level 1-7 Wizard Transmutation spell (a sheet change, so update that build's snapshot).
-
-**History**
-- 2026-12-04 main-session: found
 
 ## Fixed
 
@@ -1505,6 +1473,18 @@ Since ae0f82cf (spell classes imported by name: SpellFactory uses ClassSpell.fin
 - 2026-11-29 feature-combat-effects: found
 - 2026-11-29 main session (Claude Opus 5.5): marked fixed; combat_effects.py builds its name->class dict from ClassSpell.all_classes() (_spell_classes helper); check runs OK.
 
+### DI-130 · test_layering fails on a clean HEAD: CombatAdjustments.py's TYPE_CHECKING import and layer, and typing.cast in six Phase 9 test files
+- **Status:** fixed · 2026-12-04 · uncommitted
+- **Area:** combat-simulator
+- **Where:** `tests/test_layering.py (test_imports_point_down, test_no_type_checking_blocks, test_no_cast); Model/Content/CombatAdjustments.py; tests/test_always_on_modifiers.py, test_attack_action.py, test_damage_outcomes.py, test_items.py, test_now_rows.py, test_strike_triggers.py`
+
+Fails on 77f56228 (clean tree, seen 2026-11-29 while building plan step 9.11). Model/Content/CombatAdjustments.py (R180) has a TYPE_CHECKING block and imports a layer above content; six test files added in Phase 9 use typing.cast, which test_no_cast forbids (use a pyright ignore or a typed stub instead). Fix the imports and the casts, or list them with a reason.
+
+**History**
+- 2026-11-29 main-session: found
+- 2026-12-02 claude-main-session: Same as DI-134 (duplicate): the CombatAdjustments part is fixed by spell-identity-plan step 2; the typing.cast part remains.
+- 2026-12-04 claude-main-session: marked fixed; Same as DI-134, fixed together: CombatAdjustments by spell-identity-plan step 2, the six typing.cast tests by a blank Character(CharacterSources()). tests/test_layering.py passes in full.
+
 ### DI-132 · tests/test_combat_modifiers.py can't be collected: it imports save_plan from Combat.Effects.modifiers
 - **Status:** fixed · 2026-11-30 · uncommitted
 - **Area:** tests
@@ -1515,6 +1495,18 @@ save_plan moved to Combat/Effects/roll_plans.py in 5e710eb2; the test still impo
 **History**
 - 2026-11-30 main-session: found
 - 2026-11-30 main-session: marked fixed; Import save_plan from Combat.Effects.roll_plans (with dice plan step 3)
+
+### DI-134 · tests/test_layering.py fails on HEAD: CombatAdjustments imports content behind TYPE_CHECKING; six tests use typing.cast
+- **Status:** fixed · 2026-12-04 · uncommitted
+- **Area:** character-engine-dev
+- **Where:** `Model/Content/CombatAdjustments.py`, `tests/test_layering.py`
+
+On HEAD ce1251ab (checked on a clean git archive export) three layering tests fail: test_imports_point_down (Model/Content/CombatAdjustments.py imports the content layer), test_no_type_checking_blocks (CombatAdjustments.py has a TYPE_CHECKING block) and test_no_cast (typing.cast in tests/test_always_on_modifiers.py, test_attack_action.py, test_damage_outcomes.py, test_items.py, test_now_rows.py, test_strike_triggers.py). Likely from the recent dice-plan commits. Fix: move the content import out of Model (or pass the value in), and replace the casts with typed fixtures or isinstance asserts.
+
+**History**
+- 2026-12-02 claude-main-session: found
+- 2026-12-02 claude-main-session: CombatAdjustments part fixed by spell-identity-plan step 2: School moved to Model/Content/SpellEnums.py, so CombatAdjustments imports it plainly (test_imports_point_down and test_no_type_checking_blocks pass). test_no_cast still fails on the six tests.
+- 2026-12-04 claude-main-session: marked fixed; The typing.cast part: the six tests' cast(CharacterView, None) is a blank Character(CharacterSources()), a real CharacterView (their features read nothing of it). tests/test_layering.py passes in full; pyright clean on the six files.
 
 ### DI-135 · Design smell: feat spell choices typed str instead of the spell enums they allow
 - **Status:** fixed · 2026-12-04 · uncommitted
@@ -1549,6 +1541,17 @@ About 15 descriptions print a computed amount as f"{dice} + {modifier}" or f"1d8
 **History**
 - 2026-12-03 main-session: found
 - 2026-12-03 main-session: marked fixed
+
+### DI-140 · Wizard Savant picks are checked against the whole school, not Wizard spells of it; Alistair Formbend's Transmutation Savant pick is Regenerate (not a Wizard spell)
+- **Status:** fixed · 2026-12-04 · uncommitted
+- **Area:** character-engine-dev
+- **Where:** `CharacterContent/Classes/SubClasses2024/WizardTransmuter.py`, `Builds/Examples/Y2024_Wizard_Transmutation_AlistairFormbend.py`
+
+The 2024 Savant features say 'Choose two Wizard spells from the <School> school' (SourceTexts/SubclassTexts2024). The eight Wizard school subclasses' Savant fields use Lists.<SCHOOL>.up_to(N), which (like the SpellLists.py school enums before them) holds every class's spells of that school. With SpellList(classes={CharacterClass.WIZARD}, schools={School.<SCHOOL>}) the only build that fails is Y2024_Wizard_Transmutation_AlistairFormbend: WizardTransmuterLevel13.spell is Regenerate, a Bard/Cleric/Druid spell. Fix: narrow the eight lists and give Alistair a level 1-7 Wizard Transmutation spell (a sheet change, so update that build's snapshot).
+
+**History**
+- 2026-12-04 main-session: found
+- 2026-12-04 claude-main-session: marked fixed; Lists.WIZARD_<SCHOOL> (Wizard spells of the school) back the 72 Savant fields of the eight 2024 school subclasses. Alistair Formbend had three off-list picks, not one: Regenerate (13) -> Reverse Gravity, Animal Shapes (15) -> Control Weather, Earthquake (17) -> True Polymorph; his sheet snapshot changes on those three spells only.
 
 ## Won't fix
 

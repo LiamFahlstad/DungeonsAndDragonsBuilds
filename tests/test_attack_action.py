@@ -15,7 +15,7 @@ Expected values are the rules text's:
   action, except the Magic action."
 """
 
-from typing import Any, cast
+from typing import Any
 
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
@@ -50,10 +50,14 @@ from Combat.PlayerCombatant import combatant_from_character
 from Model.Content.Feature import Feature
 from Model.View import CharacterView
 from tests._combat_ui import make_ui
+from Model.Character import Character
+from Model.CharacterSources import CharacterSources
 
 ACTION = ActionCost.ACTION
 # These features' counts and rows don't read the character.
-NO_SHEET = cast(CharacterView, None)
+# A blank character, for features whose combat effects read nothing
+# of the character.
+NO_SHEET: CharacterView = Character(CharacterSources())
 
 
 class _Log:

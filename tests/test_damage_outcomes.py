@@ -15,8 +15,6 @@ Expected values are the rules text's:
 - Regeneration: "regains N Hit Points at the start of each of its turns".
 """
 
-from typing import cast
-
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
@@ -39,8 +37,12 @@ from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
 from Model.Creatures.MonsterAbilities import Regeneration
 from Model.View import CharacterView
 from tests._combat_ui import make_ui
+from Model.Character import Character
+from Model.CharacterSources import CharacterSources
 
-NO_SHEET = cast(CharacterView, None)
+# A blank character, for features whose combat effects read nothing
+# of the character.
+NO_SHEET: CharacterView = Character(CharacterSources())
 FIREBALL = CustomEffect(
     name="Fireball", damage=[(20, "Fire")], ability="DEX", dc=15, half_on_save=True
 )

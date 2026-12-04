@@ -1047,17 +1047,7 @@ WIZARD_SPELL_NAMES = {spell.rules.name for spell in Lists.WIZARD}
         CONJURER,
         ENCHANTER,
         NECROMANCER,
-        pytest.param(
-            TRANSMUTER,
-            marks=pytest.mark.xfail(
-                strict=True,
-                reason="BUG: Builds/Examples/Y2024_Wizard_Transmutation_AlistairFormbend "
-                "picks Regenerate (Bard/Cleric/Druid), Animal Shapes (Druid) and "
-                "Earthquake (Cleric/Druid/Sorcerer) as Transmutation Savant spells; "
-                "transmuter.txt: 'Wizard spells from the Transmutation school'. "
-                "Edition: 2024 PHB spell lists.",
-            ),
-        ),
+        TRANSMUTER,
     ],
 )
 def test_example_spells_are_all_wizard_spells(module):
@@ -1086,14 +1076,8 @@ def test_cleric_magical_mastery_example_adds_one_wizard_spell_per_level_6_to_9()
     assert len(found[9]) in (1, 2)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="BUG: conjurer.txt Conjuration Savant says 'Wizard spells from the "
-    "Conjuration school'; the builder accepts any Conjuration spell (Goodberry, "
-    "a Druid spell) with no check. Same for the Enchanter, Necromancer and "
-    "Transmuter savants.",
-)
 def test_savant_rejects_spells_that_are_not_on_the_wizard_list():
+    # conjurer.txt: "Wizard spells from the Conjuration school" (DI-140).
     with pytest.raises(ValueError):
         WizardConjurer.WizardConjurerLevel3(
             Spells.Goodberry,

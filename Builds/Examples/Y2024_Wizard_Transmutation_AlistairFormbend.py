@@ -198,14 +198,14 @@ def get_starter_class_builder():
                     spell=Spells.TensersTransformation,
                 ),
                 13: WizardTransmuterLevel13(
-                    spell=Spells.Regenerate,
+                    spell=Spells.ReverseGravity,
                 ),
                 14: WizardTransmuterLevel14(),
                 15: WizardTransmuterLevel15(
-                    spell=Spells.AnimalShapes,
+                    spell=Spells.ControlWeather,
                 ),
                 17: WizardTransmuterLevel17(
-                    spell=Spells.Earthquake,
+                    spell=Spells.TruePolymorph,
                 ),
             },
         ),

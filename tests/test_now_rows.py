@@ -15,8 +15,6 @@ Expected values are the rules text's:
   move the target up to 10 feet toward or away from you."
 """
 
-from typing import cast
-
 import pytest
 
 from CharacterContent.Features.SubClassFeatures.Monk.MonkElementsFeatures import (
@@ -31,8 +29,12 @@ from Model.Content.ActionType import ActionType
 from Model.Content.CombatEffect import CombatPush
 from Model.Content.CombatModifiers import Movement
 from Model.View import CharacterView
+from Model.Character import Character
+from Model.CharacterSources import CharacterSources
 
-NO_SHEET = cast(CharacterView, None)
+# A blank character, for features whose combat effects read nothing
+# of the character.
+NO_SHEET: CharacterView = Character(CharacterSources())
 
 
 def _rows(spell: str) -> dict:

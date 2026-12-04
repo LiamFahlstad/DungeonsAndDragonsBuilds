@@ -233,7 +233,7 @@ class FeyTouched(_AbilityScoreFeat):
 | A saved fight, a player log | `ClassSpell.named(text)` as it loads | `spell.rules.name` |
 | A scraped record, the converter | the converter writes the class | (the record is text) |
 | The sheet and the UI | (nothing) | `spell.rules.name` |
-| `CombatEffect.spell` (round-trips through a log dict) | Q5 | Q5 |
+| `CombatEffect.spell` (shared with monster stat blocks; round-trips through a log dict) | stays text (Q5, revised) | stays text |
 | What a person types (a scroll's spell, the creator's search) | `ClassSpell.named(text)`, which names the closest spells on a typo | |
 
 ### 7. Layering
@@ -372,7 +372,9 @@ continue"), except where a revision says otherwise.
 - **Q4. Always qualified:** `Spells.Bless`, after `from
   CharacterContent.Spells import SpellClasses as Spells`.
 - **Q5. `CombatEffect.spell` holds the class**, and its `to_dict` /
-  `from_dict` write and read the name, as with `Dice`.
+  `from_dict` write and read the name, as with `Dice`. *Revised 2026-12-04:
+  it stays text.* See the revision "Q5: `CombatEffect.spell` stays the
+  spell's name".
 - **Q6. One class per spell name.** Already enforced:
   `SpellClasses/__init__.py` raises on two classes with one name.
 - **Q7. No switch to turn the check off.** The list says what a pick may
@@ -455,14 +457,17 @@ continue"), except where a revision says otherwise.
   school" (`SpellList(classes={CLERIC, WIZARD}, schools={NECROMANCY},
   levels={0})`, where the enum allowed every Necromancy cantrip), and Ritual
   Caster's spells must have the Ritual tag. No build uses either feat.
-  `SpellList` has no ritual filter, so the creator offers Ritual Caster every
-  level 1 spell and `__init__` rejects the non-rituals; a `rituals` field on
-  `SpellList` would let the annotation say it.
+  `SpellList` has a `rituals` filter (added 2026-12-04, read from
+  `rules.casting_time.ritual`), so Ritual Caster's annotation and check are
+  one list, `Lists.RITUALS[1]`, and the creator offers only the 12 level 1
+  rituals.
   Arcane Archer Lore's two cantrips are `SpellList.of_picks(Spells.Druidcraft,
   Spells.Prestidigitation)`.
-- **The Wizard Savant lists stay school-wide** for now (DI-140): the rules
-  say Wizard spells of the school, but narrowing them rejects one build's
-  pick, which would change its sheet.
+- **The Wizard Savant lists are the Wizard spells of the school**
+  (`Lists.WIZARD_<SCHOOL>`, fixed 2026-12-04, DI-140), as the rules say.
+  They were school-wide at first because narrowing them rejected one
+  build's picks, which changes its sheet. That build is an Example, so it
+  got valid picks instead.
 - **An unknown name in a pick raises `UnknownSpell` (a `LookupError`), not
   `ValueError`.** `tests/test_feats.py`'s off-list Magic Initiate cantrip is
   now a real Cleric cantrip ("Sacred Flame") rather than a made-up name.
@@ -515,11 +520,30 @@ continue"), except where a revision says otherwise.
 - **Step 6: `SpellPick` stays as a name** for `SpellClass` in choice
   annotations, rather than a rename across about 200 annotations. It says
   what the annotation is for.
-- **Not done by this plan: `CombatEffect.spell` is still `str | None`** (Q5
-  decided it should hold the class, with `to_dict` / `from_dict` writing the
-  name). No step covered it. It's the one spell-as-text field left in
-  `Model`, apart from monster abilities' `spell: str` (monster spellcasting,
-  outside this plan). It's the follow-up.
+- **Q5: `CombatEffect.spell` stays the spell's name** (`str | None`), a
+  boundary like a monster's `MonsterCast.spell`. Tried on 2026-12-04 and
+  undone before committing. `CombatEffect` is the one model that feature
+  rows and monster stat blocks share, and holding the class hit two walls:
+  - **The import cycle.** A spell's `combat_effects()` returns
+    `CombatEffect`s, so `CombatEffect` can't import `ClassSpell`.
+    `tests/test_layering.py` forbids hiding that with `if TYPE_CHECKING:`,
+    and a pyright `Protocol` doesn't match a class object's `ClassVar rules`,
+    or tell a class from an instance. What worked was a `NamedSpell` base
+    (`SpellRules` plus the catalog) below both, with `ClassSpell.of()`
+    narrowing back.
+  - **Monster stat blocks** (`Combat/Monsters`, the creatures layer) may not
+    import content, because content imports them for wild shapes. So the CR_0
+    Dwarf Life Cleric's Bless row, whose badge links to the spell
+    (`tests/test_monster_combat_effects.py`), can't write `Spells.Bless`.
+    The catalog can't be relied on at their import either. Every way around
+    it (a layering exception, matching a row to the ability's `casts` by
+    name, two fields for one spell) is a new smell.
+
+  The text is checked instead: `combat_effects.py check`'s feature pass
+  (the `combat-effects` skill) reports a use that casts a spell there isn't,
+  and the fight finds the spell by name as it always has. Revisit if the
+  monster catalog ever moves above content, or monster rows stop naming
+  spells.
 
 ## Discovered issues
 
@@ -529,13 +553,17 @@ continue"), except where a revision says otherwise.
   `tests/test_spell_list.py` checks each of the 15 is on its school's list.
 - **DI-135** (feat spell choices typed `str`): fixed by steps 4 to 6. Magic
   Connoisseur was the last one.
-- **DI-130 / DI-134** (already logged): `tests/test_layering.py` failed on
+- **DI-130 / DI-134** (fixed): `tests/test_layering.py` failed on
   HEAD. Step 2 fixed the `CombatAdjustments.py` part (it imported `School`
-  from content behind `TYPE_CHECKING`). The `typing.cast` part is
-  unrelated and still fails.
-- **DI-140:** the Wizard Savant picks are checked against the whole school,
-  not the Wizard spells of it, and Alistair Formbend's level 13
-  Transmutation Savant pick is Regenerate, which isn't a Wizard spell.
+  from content behind `TYPE_CHECKING`). The `typing.cast` part
+  (`cast(CharacterView, None)` in six tests) became a blank
+  `Character(CharacterSources())` on 2026-12-04.
+- **DI-140** (fixed): the Wizard Savant picks were checked against the
+  whole school, not the Wizard spells of it. Alistair Formbend (an Example
+  build) had three off-list picks: Regenerate (level 13), Animal Shapes (15)
+  and Earthquake (17). They're now Reverse Gravity, Control Weather and True
+  Polymorph, from the Wizard Transmutation list. True Polymorph is level 9,
+  which level 17 opens.
 - **DI-131, DI-137** (not this plan's): the combatant snapshots and
   `test_linked_badges.py` fail on the index tree without this plan's
   changes. They come from work in progress elsewhere.

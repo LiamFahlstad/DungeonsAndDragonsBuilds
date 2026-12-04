@@ -128,6 +128,7 @@ def test_lists_are_values():
             "level 1 Divination spell or level 1 Enchantment spell",
         ),
         (SpellList(levels={1, 3, 5}), "level 1, 3 or 5 spell"),
+        (Lists.RITUALS[1], "level 1 ritual spell"),
     ],
 )
 def test_describe(spell_list, text):
@@ -145,6 +146,17 @@ def test_check_names_the_spell_and_the_list():
         fey_touched.check(Spells.Wish, "Fey Touched")
     with pytest.raises(ValueError, match="isn't an Abjuration cantrip$"):
         Lists.ABJURATION[0].check(Spells.Wish, "Test")
+
+
+def test_rituals_reads_the_ritual_tag():
+    """Ritual Caster's choice: level 1 spells with the Ritual tag."""
+    assert Spells.DetectMagic in Lists.RITUALS[1]
+    assert Spells.MagicMissile not in Lists.RITUALS[1]
+    assert Spells.MagicMissile in SpellList(levels={1}, rituals=False)
+    assert all(spell.rules.casting_time.ritual for spell in Lists.RITUALS)
+    # Narrowing keeps it; a union carries it in each part.
+    assert Spells.Alarm in (Lists.RITUALS[1] | Lists.CLERIC[2])
+    assert Spells.Augury not in Lists.RITUALS[1]
 
 
 @pytest.mark.parametrize("level", [-1, 10])

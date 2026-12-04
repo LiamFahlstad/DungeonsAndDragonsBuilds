@@ -23,7 +23,6 @@ Expected values are the rules text's:
 """
 
 import random
-from typing import cast
 
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
@@ -68,6 +67,8 @@ from Model.Content.CombatModifiers import (
 )
 from Model.Creatures.MonsterAbilities import MagicResistance
 from tests._combat_ui import make_ui
+from Model.Character import Character
+from Model.CharacterSources import CharacterSources
 
 NEUTRAL, ADVANTAGE = "Neutral", "Advantage"
 SPELL_SAVE = SaveAgainst(spell=True)
@@ -150,7 +151,7 @@ def test_a_feature_changes_no_roll_unless_it_says_so():
     from Model.View import CharacterView
 
     feature = Feature(name="Anything", origin="Test")
-    assert feature.combat_modifiers(cast(CharacterView, None)) == ()
+    assert feature.combat_modifiers(Character(CharacterSources())) == ()
 
 
 # ---------------------------------------------------------------------------

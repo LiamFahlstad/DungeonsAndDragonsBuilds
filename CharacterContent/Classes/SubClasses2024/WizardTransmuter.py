@@ -17,8 +17,8 @@ from Model.Content.SpellList import SpellPick
 
 @attr.dataclass
 class WizardTransmuterLevel3(ClassBuilder.SubclassLevel3):
-    spell_1: Annotated[SpellPick, Lists.TRANSMUTATION.up_to(2)]
-    spell_2: Annotated[SpellPick, Lists.TRANSMUTATION.up_to(2)]
+    spell_1: Annotated[SpellPick, Lists.WIZARD_TRANSMUTATION.up_to(2)]
+    spell_2: Annotated[SpellPick, Lists.WIZARD_TRANSMUTATION.up_to(2)]
 
     def add_features(
         self,
@@ -33,7 +33,7 @@ class WizardTransmuterLevel3(ClassBuilder.SubclassLevel3):
 
 @attr.dataclass
 class WizardTransmuterLevel5(ClassBuilder.SubclassLevel5):
-    spell: Annotated[SpellPick, Lists.TRANSMUTATION.up_to(3)]
+    spell: Annotated[SpellPick, Lists.WIZARD_TRANSMUTATION.up_to(3)]
 
     def add_features(
         self,
@@ -54,7 +54,7 @@ class WizardTransmuterLevel6(ClassBuilder.SubclassLevel6):
 
 @attr.dataclass
 class WizardTransmuterLevel7(ClassBuilder.SubclassLevel7):
-    spell: Annotated[SpellPick, Lists.TRANSMUTATION.up_to(4)]
+    spell: Annotated[SpellPick, Lists.WIZARD_TRANSMUTATION.up_to(4)]
 
     def add_features(
         self,
@@ -65,7 +65,7 @@ class WizardTransmuterLevel7(ClassBuilder.SubclassLevel7):
 
 @attr.dataclass
 class WizardTransmuterLevel9(ClassBuilder.SubclassLevel9):
-    spell: Annotated[SpellPick, Lists.TRANSMUTATION.up_to(5)]
+    spell: Annotated[SpellPick, Lists.WIZARD_TRANSMUTATION.up_to(5)]
 
     def add_features(
         self,
@@ -90,7 +90,7 @@ class WizardTransmuterLevel10(ClassBuilder.SubclassLevel10):
 
 @attr.dataclass
 class WizardTransmuterLevel11(ClassBuilder.SubclassLevel11):
-    spell: Annotated[SpellPick, Lists.TRANSMUTATION.up_to(6)]
+    spell: Annotated[SpellPick, Lists.WIZARD_TRANSMUTATION.up_to(6)]
 
     def add_features(
         self,
@@ -101,7 +101,7 @@ class WizardTransmuterLevel11(ClassBuilder.SubclassLevel11):
 
 @attr.dataclass
 class WizardTransmuterLevel13(ClassBuilder.SubclassLevel13):
-    spell: Annotated[SpellPick, Lists.TRANSMUTATION.up_to(7)]
+    spell: Annotated[SpellPick, Lists.WIZARD_TRANSMUTATION.up_to(7)]
 
     def add_features(
         self,
@@ -125,7 +125,7 @@ class WizardTransmuterLevel14(ClassBuilder.SubclassLevel14):
 
 @attr.dataclass
 class WizardTransmuterLevel15(ClassBuilder.SubclassLevel15):
-    spell: Annotated[SpellPick, Lists.TRANSMUTATION.up_to(8)]
+    spell: Annotated[SpellPick, Lists.WIZARD_TRANSMUTATION.up_to(8)]
 
     def add_features(
         self,
@@ -136,7 +136,7 @@ class WizardTransmuterLevel15(ClassBuilder.SubclassLevel15):
 
 @attr.dataclass
 class WizardTransmuterLevel17(ClassBuilder.SubclassLevel17):
-    spell: Annotated[SpellPick, Lists.TRANSMUTATION.up_to(9)]
+    spell: Annotated[SpellPick, Lists.WIZARD_TRANSMUTATION.up_to(9)]
 
     def add_features(
         self,

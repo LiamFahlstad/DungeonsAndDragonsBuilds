@@ -31,7 +31,6 @@ Expected values are the rules text's:
 """
 
 import random
-from typing import cast
 
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
@@ -62,6 +61,8 @@ from Model.Content.CombatEffect import CombatPush
 from Model.Content.CombatTriggers import TriggerEvent
 from Model.View import CharacterView
 from tests._combat_ui import make_ui
+from Model.Character import Character
+from Model.CharacterSources import CharacterSources
 
 # ---------------------------------------------------------------------------
 # What each says
@@ -99,7 +100,7 @@ def test_ensnaring_strike_is_asked_after_a_weapon_hit_and_hurts_each_turn():
 
 
 def test_stunning_strike_stuns_on_a_failed_save_once_per_turn():
-    failed, saved = StunningStrike().combat_effects(cast(CharacterView, None))
+    failed, saved = StunningStrike().combat_effects(Character(CharacterSources()))
     assert (failed.roll, failed.save_ability) == (EffectRoll.SAVE, Ability.CONSTITUTION)
     (stunned,) = failed.conditions
     assert stunned.name == Condition.STUNNED

@@ -19,7 +19,6 @@ Expected values are the rules text of the repo's own potions
 """
 
 import random
-from typing import cast
 
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
@@ -47,8 +46,12 @@ from Model.Content.CombatModifiers import (
 from Model.Content.Item import Item
 from Model.View import CharacterView
 from tests._combat_ui import make_ui
+from Model.Character import Character
+from Model.CharacterSources import CharacterSources
 
-NO_SHEET = cast(CharacterView, None)
+# A blank character, for features whose combat effects read nothing
+# of the character.
+NO_SHEET: CharacterView = Character(CharacterSources())
 
 
 def _effects(item: Item):

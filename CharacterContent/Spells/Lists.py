@@ -43,9 +43,29 @@ ILLUSION = SpellList.of_school(School.ILLUSION)
 NECROMANCY = SpellList.of_school(School.NECROMANCY)
 TRANSMUTATION = SpellList.of_school(School.TRANSMUTATION)
 
+# -- The Wizard spells of a school -------------------------------------------
+# What a Wizard subclass's Savant feature picks from: "Choose two Wizard
+# spells from the Abjuration school ..." (the 2024 school subclasses).
+
+
+def _wizard(school: School) -> SpellList:
+    return SpellList(classes={CharacterClass.WIZARD}, schools={school})
+
+
+WIZARD_ABJURATION = _wizard(School.ABJURATION)
+WIZARD_CONJURATION = _wizard(School.CONJURATION)
+WIZARD_DIVINATION = _wizard(School.DIVINATION)
+WIZARD_ENCHANTMENT = _wizard(School.ENCHANTMENT)
+WIZARD_EVOCATION = _wizard(School.EVOCATION)
+WIZARD_ILLUSION = _wizard(School.ILLUSION)
+WIZARD_NECROMANCY = _wizard(School.NECROMANCY)
+WIZARD_TRANSMUTATION = _wizard(School.TRANSMUTATION)
+
 # -- Every spell -------------------------------------------------------------
 
 ANY = SpellList()
+# Spells with the Ritual tag (Ritual Caster's choice is RITUALS[1]).
+RITUALS = SpellList(rituals=True)
 
 BY_CLASS: dict[CharacterClass, SpellList] = {
     CharacterClass.ARTIFICER: ARTIFICER,

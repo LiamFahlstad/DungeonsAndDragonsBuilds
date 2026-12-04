@@ -1214,6 +1214,10 @@ class Resilient(_AbilityScoreFeat):
         )
 
 
+# Ritual Caster's spells: level 1 spells with the Ritual tag.
+RITUAL_CASTER_SPELLS = Lists.RITUALS[1]
+
+
 class RitualCaster(_AbilityScoreFeat):
     _NAME = "Ritual Caster"
     _ABILITIES = (Ability.INTELLIGENCE, Ability.WISDOM, Ability.CHARISMA)
@@ -1222,7 +1226,7 @@ class RitualCaster(_AbilityScoreFeat):
         self,
         character_level: int,
         ability: Ability,
-        spells: list[Annotated[SpellPick, Lists.ANY[1]]] | None = None,
+        spells: list[Annotated[SpellPick, RITUAL_CASTER_SPELLS]] | None = None,
     ):
         if character_level < self._MIN_LEVEL:
             raise ValueError(
@@ -1232,12 +1236,9 @@ class RitualCaster(_AbilityScoreFeat):
             allowed = " or ".join(a.value for a in self._ABILITIES)
             raise ValueError(f"{self._NAME} ability increase must be {allowed}.")
         self.ability = ability
-        self.spells = [Lists.ANY[1].pick(spell, self._NAME) for spell in spells or []]
-        for spell in self.spells:
-            if not spell.rules.casting_time.ritual:
-                raise ValueError(
-                    f"{self._NAME}: {spell.rules.name} doesn't have the Ritual tag"
-                )
+        self.spells = [
+            RITUAL_CASTER_SPELLS.pick(spell, self._NAME) for spell in spells or []
+        ]
         self._bonus = AbilityScoreBonus(
             [(ability, 1)],
             total=1,

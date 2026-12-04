@@ -17,8 +17,8 @@ from Model.Content.SpellList import SpellPick
 
 @attr.dataclass
 class WizardConjurerLevel3(ClassBuilder.SubclassLevel3):
-    spell_1: Annotated[SpellPick, Lists.CONJURATION.up_to(2)]
-    spell_2: Annotated[SpellPick, Lists.CONJURATION.up_to(2)]
+    spell_1: Annotated[SpellPick, Lists.WIZARD_CONJURATION.up_to(2)]
+    spell_2: Annotated[SpellPick, Lists.WIZARD_CONJURATION.up_to(2)]
 
     def add_features(
         self,
@@ -32,7 +32,7 @@ class WizardConjurerLevel3(ClassBuilder.SubclassLevel3):
 
 @attr.dataclass
 class WizardConjurerLevel5(ClassBuilder.SubclassLevel5):
-    spell: Annotated[SpellPick, Lists.CONJURATION.up_to(3)]
+    spell: Annotated[SpellPick, Lists.WIZARD_CONJURATION.up_to(3)]
 
     def add_features(
         self,
@@ -57,7 +57,7 @@ class WizardConjurerLevel6(ClassBuilder.SubclassLevel6):
 
 @attr.dataclass
 class WizardConjurerLevel7(ClassBuilder.SubclassLevel7):
-    spell: Annotated[SpellPick, Lists.CONJURATION.up_to(4)]
+    spell: Annotated[SpellPick, Lists.WIZARD_CONJURATION.up_to(4)]
 
     def add_features(
         self,
@@ -68,7 +68,7 @@ class WizardConjurerLevel7(ClassBuilder.SubclassLevel7):
 
 @attr.dataclass
 class WizardConjurerLevel9(ClassBuilder.SubclassLevel9):
-    spell: Annotated[SpellPick, Lists.CONJURATION.up_to(5)]
+    spell: Annotated[SpellPick, Lists.WIZARD_CONJURATION.up_to(5)]
 
     def add_features(
         self,
@@ -89,7 +89,7 @@ class WizardConjurerLevel10(ClassBuilder.SubclassLevel10):
 
 @attr.dataclass
 class WizardConjurerLevel11(ClassBuilder.SubclassLevel11):
-    spell: Annotated[SpellPick, Lists.CONJURATION.up_to(6)]
+    spell: Annotated[SpellPick, Lists.WIZARD_CONJURATION.up_to(6)]
 
     def add_features(
         self,
@@ -100,7 +100,7 @@ class WizardConjurerLevel11(ClassBuilder.SubclassLevel11):
 
 @attr.dataclass
 class WizardConjurerLevel13(ClassBuilder.SubclassLevel13):
-    spell: Annotated[SpellPick, Lists.CONJURATION.up_to(7)]
+    spell: Annotated[SpellPick, Lists.WIZARD_CONJURATION.up_to(7)]
 
     def add_features(
         self,
@@ -121,7 +121,7 @@ class WizardConjurerLevel14(ClassBuilder.SubclassLevel14):
 
 @attr.dataclass
 class WizardConjurerLevel15(ClassBuilder.SubclassLevel15):
-    spell: Annotated[SpellPick, Lists.CONJURATION.up_to(8)]
+    spell: Annotated[SpellPick, Lists.WIZARD_CONJURATION.up_to(8)]
 
     def add_features(
         self,
@@ -132,7 +132,7 @@ class WizardConjurerLevel15(ClassBuilder.SubclassLevel15):
 
 @attr.dataclass
 class WizardConjurerLevel17(ClassBuilder.SubclassLevel17):
-    spell: Annotated[SpellPick, Lists.CONJURATION.up_to(9)]
+    spell: Annotated[SpellPick, Lists.WIZARD_CONJURATION.up_to(9)]
 
     def add_features(
         self,
