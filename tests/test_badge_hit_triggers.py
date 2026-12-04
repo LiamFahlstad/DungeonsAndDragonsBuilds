@@ -32,6 +32,8 @@ from Core.Definitions import DamageType
 from Model.Content.CombatEffect import CombatDamage, CombatEffect
 from Model.Content.CombatModifiers import (
     AttackKind,
+    EndEvent,
+    EndsWhen,
     Resistance,
     WhenHit,
     modifier_from_dict,
@@ -89,7 +91,11 @@ def test_the_two_spells_are_described():
     armor = ArmorOfAgathys().combat_effects()
     assert [e.name for e in armor] == ["", COLD]
     assert armor[0].temp_hp is not None and str(armor[0].temp_hp.upcast) == "5"
-    assert armor[0].conditions[0].modifiers == (WhenHit(COLD),)
+    # It ends early once its Temporary Hit Points are gone (DI-127).
+    assert armor[0].conditions[0].modifiers == (
+        WhenHit(COLD),
+        EndsWhen((EndEvent.NO_TEMP_HP,)),
+    )
     assert armor[1].spends_use is False
     shield = {e.name: e for e in FireShield().combat_effects()}
     warm, chill = shield["Fire Shield: warm"], shield["Fire Shield: chill"]

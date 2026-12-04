@@ -23,6 +23,7 @@ from Combat.Effects.triggers import (
     PendingAttack,
     TriggerMode,
 )
+from Combat.Effects.hit_badges import HitBadges, when_hit_badges
 from Combat.Effects.sight import Seen
 from Core.Definitions import Condition
 from Combat.Fight.amounts import AmountError, parse_amount, parse_damage
@@ -344,7 +345,7 @@ class DamageMixin(CombatWindowState):
         attack's hit, each target first answers it (_before_hit: Shield may
         make it a miss, Deflect Attacks takes some off), and what the hit
         triggers comes after."""
-        hits: list[tuple[dict, int, bool]] = []
+        hits: list[tuple[dict, int, bool, HitBadges]] = []
         for target in targets:
             saved = any(target is s for s in self._saved_targets)
             these = parts
@@ -375,6 +376,8 @@ class DamageMixin(CombatWindowState):
                     )
                     continue
                 these = apply_reduction(parts, reduction)
+            # What answers the hit, taken before its damage can end it.
+            badges = when_hit_badges(target)
             dealt = (
                 self._deal_damage(
                     target,
@@ -387,7 +390,7 @@ class DamageMixin(CombatWindowState):
                 if these
                 else 0
             )
-            hits.append((target, dealt, critical))
+            hits.append((target, dealt, critical, badges))
 
         if source is not None:
             # The first part: the hit's own type, not an extra added after
@@ -404,7 +407,7 @@ class DamageMixin(CombatWindowState):
             self._show_status(results)
         if attack is not None:
             self._after_misses(attack, misses)
-            for target, damage, critical in hits:
+            for target, damage, critical, badges in hits:
                 if any(target is c for c in self.characters):
                     self._after_attack(
                         AttackOutcome(
@@ -415,6 +418,7 @@ class DamageMixin(CombatWindowState):
                             kind=attack.kind,
                             row=attack.row,
                             damage_dealt=damage,
+                            badges_at_hit=badges,
                         )
                     )
                     # PendingAttack (Combat/Effects) can't name CustomEffect

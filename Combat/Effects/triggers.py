@@ -48,6 +48,7 @@ from Model.Content.CombatTriggers import (
 from Model.Content.RulesConditions import conditions_with
 
 from .active_effects import ActiveEffect
+from .hit_badges import HitBadges, when_hit_badges
 from .modifiers import (
     _effects_with_modifiers,
     hit_point_maximum,
@@ -181,6 +182,8 @@ class AttackOutcome:
     # the target can answer the hit with (Shield's +5).
     total: int | None = None
     armor: int | None = None
+    # Its WhenHit badges as it landed, before its damage (hit_badges.py).
+    badges_at_hit: HitBadges | None = None
 
     @property
     def hits(self) -> bool:
@@ -880,9 +883,7 @@ def badge_hit_firings(
     if not outcome.hit or attacker is bearer or is_dead(attacker):
         return []
     found: list[HitFiring] = []
-    for record, modifier in _effects_with_modifiers(bearer):
-        if not isinstance(modifier, WhenHit):
-            continue
+    for record, modifier in when_hit_badges(bearer, outcome.badges_at_hit):
         fits = kind_fits(modifier.attacks, outcome.kind)
         if fits is False:
             continue
