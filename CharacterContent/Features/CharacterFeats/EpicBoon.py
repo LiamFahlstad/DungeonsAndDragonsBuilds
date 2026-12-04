@@ -2,20 +2,9 @@ from enum import StrEnum
 from typing import Annotated
 
 from CharacterContent.Spells import Lists
-from CharacterContent.Spells.SpellFactory.Enums import School
-from Model.Content.SpellList import SpellPick
-from CharacterContent.Spells.SpellLists import (
-    BardLevel6Spells,
-    SorcererLevel0Spells,
-    SorcererLevel1Spells,
-    SorcererLevel2Spells,
-    SorcererLevel3Spells,
-    SorcererLevel4Spells,
-    SorcererLevel5Spells,
-    SorcererLevel6Spells,
-    SorcererLevel7Spells,
-    SorcererLevel8Spells,
-)
+from Model.Content.SpellEnums import School
+from Model.Content.ClassSpell import ClassSpell
+from Model.Content.SpellList import SpellList, SpellPick
 from Model.Content.Feature import (
     ActionType,
     Feature,
@@ -46,6 +35,7 @@ from Model.Ledger.LedgerWriter import LedgerWriter
 from Model.Spells import FeatureSpell
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Table, dc_formula
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 class EpicBoon(Feature):
@@ -997,7 +987,7 @@ class BoonOfRevelry(_AbilityScoreEpicBoon):
     _ABILITIES = _MENTAL_ABILITIES
     # One free cast of Otto's Irresistible Dance per Long Rest.
     _USES = FeatureUses(max_uses=1, regain_all_on="long rest")
-    SPELL = BardLevel6Spells.OTTOS_IRRESISTIBLE_DANCE
+    SPELL = Spells.OttosIrresistibleDance
 
     def __init__(self, ability: Ability):
         super().__init__(ability, usage_tags=["control"])
@@ -1018,7 +1008,7 @@ class BoonOfRevelry(_AbilityScoreEpicBoon):
                     ("Ability Score", f"+1 {self.ability.value}, to a maximum of 30"),
                     (
                         "Inspire Dance",
-                        f"{self.SPELL.value} is always prepared; cast it once without a spell slot, regained when you finish a Long Rest, or with spell slots of the right level",
+                        f"{self.SPELL.rules.name} is always prepared; cast it once without a spell slot, regained when you finish a Long Rest, or with spell slots of the right level",
                     ),
                     (
                         "When you cast it",
@@ -1305,20 +1295,15 @@ SIBERYS_SUGGESTED_DRAGONMARKS = {
     SiberysDragonmarkSpell.TRUE_SEEING: "Detection",
 }
 
-_SORCERER_SPELLS_LEVEL_8_OR_LOWER = frozenset(
-    spell.value
-    for spell_list in (
-        SorcererLevel0Spells,
-        SorcererLevel1Spells,
-        SorcererLevel2Spells,
-        SorcererLevel3Spells,
-        SorcererLevel4Spells,
-        SorcererLevel5Spells,
-        SorcererLevel6Spells,
-        SorcererLevel7Spells,
-        SorcererLevel8Spells,
+# Boon of Siberys: "one spell of level 8 or lower from the Sorcerer spell
+# list, or a spell from the Siberys Dragonmark Spells table".
+SIBERYS_SPELLS = (
+    Lists.SORCERER[0]
+    | Lists.SORCERER.up_to(8)
+    | SpellList.of_picks(
+        *(ClassSpell.named(spell) for spell in SiberysDragonmarkSpell),
+        label="Siberys Dragonmark spell",
     )
-    for spell in spell_list
 )
 
 
@@ -1331,26 +1316,19 @@ class BoonOfSiberys(_AbilityScoreEpicBoon):
     def __init__(
         self,
         ability: Ability,
-        spell: SiberysDragonmarkSpell | str,
+        spell: Annotated[SpellPick, SIBERYS_SPELLS],
         spellcasting_ability: Ability,
     ):
-        """`spell` is a SiberysDragonmarkSpell, or the name of a level 8 or
-        lower Sorcerer spell (e.g. SorcererLevel3Spells.FIREBALL)."""
-        table_spells = {str(table_spell) for table_spell in SiberysDragonmarkSpell}
-        if (
-            str(spell) not in table_spells
-            and str(spell) not in _SORCERER_SPELLS_LEVEL_8_OR_LOWER
-        ):
-            raise ValueError(
-                f"{self._NAME} spell must be a level 8 or lower Sorcerer spell or "
-                "a spell from the Siberys Dragonmark Spells table."
-            )
+        """`spell` is a level 8 or lower Sorcerer spell or one from the
+        Siberys Dragonmark Spells table (Spells.Maze, or
+        SiberysDragonmarkSpell.MAZE)."""
+        spell = SIBERYS_SPELLS.pick(spell, self._NAME)
         if spellcasting_ability not in _MENTAL_ABILITIES:
             raise ValueError(
                 f"{self._NAME} spellcasting ability must be Intelligence, Wisdom, or Charisma."
             )
         super().__init__(ability)
-        self.spell = str(spell)
+        self.spell = spell
         self.spellcasting_ability = spellcasting_ability
 
     def granted_spells(self) -> list[FeatureSpell]:
@@ -1370,7 +1348,7 @@ class BoonOfSiberys(_AbilityScoreEpicBoon):
                     ("Ability Score", f"+1 {self.ability.value}, to a maximum of 30"),
                     (
                         "Aberrant Magic",
-                        f"{self.spell} is always prepared; cast it once without a spell slot or components, regained when you finish a Short or Long Rest, or with spell slots of the right level",
+                        f"{self.spell.rules.name} is always prepared; cast it once without a spell slot or components, regained when you finish a Short or Long Rest, or with spell slots of the right level",
                     ),
                     ("Spellcasting ability", self.spellcasting_ability.value),
                 )
@@ -1394,7 +1372,7 @@ class BoonOfSiberys(_AbilityScoreEpicBoon):
             "You gain the following benefits.\n"
             "Ability Score Increase. Increase one ability score of your choice by 1, to a maximum of 30.\n"
             "Aberrant Magic. Choose a level 8 or lower spell from the Sorcerer spell list or a spell from the Siberys Dragonmark Spells table (the table includes dragonmark suggestions if you'd like to associate a spell with one of the marks). You always have that spell prepared. You can cast it once without a spell slot or spell components, and you regain the ability to cast it in that way when you finish a Short or Long Rest. You can also cast this spell using any spell slots you have of the appropriate level. Intelligence, Wisdom, or Charisma is your spellcasting ability for this spell (choose when you gain this feat).\n"
-            f"Chosen spell: {self.spell} ({self.spellcasting_ability.value}).\n"
+            f"Chosen spell: {self.spell.rules.name} ({self.spellcasting_ability.value}).\n"
             "Siberys Dragonmark Spells:\n"
             f"{table}"
         )

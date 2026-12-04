@@ -10,13 +10,8 @@ from CharacterContent.Classes.BaseClasses.RangerBase import (
 from Model.Grants import Grants
 from Core.Definitions import RangerSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Ranger import RangerHollowWardenFeatures
-from CharacterContent.Spells.SpellLists import (
-    IllusionLevel3Spells,
-    NecromancyLevel1Spells,
-    RangerLevel4Spells,
-    RangerLevel5Spells,
-    TransmutationLevel2Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -28,7 +23,7 @@ class RangerHollowWardenLevel3(ClassBuilder.SubclassLevel3):
     ) -> None:
         data.add_feature(RangerHollowWardenFeatures.HollowWardenSpells())
         data.add_feature(RangerHollowWardenFeatures.WrathOfTheWild())
-        data.add_spell(NecromancyLevel1Spells.WRATHFUL_SMITE)
+        data.add_spell(Spells.WrathfulSmite)
 
 
 @attr.dataclass
@@ -38,7 +33,7 @@ class RangerHollowWardenLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(TransmutationLevel2Spells.ALTER_SELF)
+        data.add_spell(Spells.AlterSelf)
 
 
 @attr.dataclass
@@ -61,7 +56,7 @@ class RangerHollowWardenLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(IllusionLevel3Spells.PHANTOM_STEED)
+        data.add_spell(Spells.PhantomSteed)
 
 
 @attr.dataclass
@@ -84,7 +79,7 @@ class RangerHollowWardenLevel13(ClassBuilder.SubclassLevel13):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(RangerLevel4Spells.DOMINATE_BEAST)
+        data.add_spell(Spells.DominateBeast)
 
 
 @attr.dataclass
@@ -107,7 +102,7 @@ class RangerHollowWardenLevel17(ClassBuilder.SubclassLevel17):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(RangerLevel5Spells.STEEL_WIND_STRIKE)
+        data.add_spell(Spells.SteelWindStrike)
 
 
 class RangerHollowWardenCustomStarterClassArgs(RangerCustomStarterClassArgs):
@@ -127,7 +122,7 @@ class RangerHollowWardenMulticlassBuilder(RangerMulticlassBuilder):
         self,
         ranger_level_features: ClassBuilder.BaseClassLevelFeatures,
         ranger_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             ranger_level_features=ranger_level_features,

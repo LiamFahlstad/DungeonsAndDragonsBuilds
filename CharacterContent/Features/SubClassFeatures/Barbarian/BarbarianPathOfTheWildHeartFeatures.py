@@ -1,14 +1,10 @@
 from Model.Content.CombatEffect import CombatEffect
 from Model.Content.Feature import Feature, FeatureActivation, FeatureTarget
 from Core.Definitions import Ability
-from CharacterContent.Spells.SpellLists import (
-    DruidLevel1Spells,
-    DruidLevel2Spells,
-    DruidLevel5Spells,
-)
 from Model.Spells import FeatureSpell
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 class AnimalSpeaker(Feature):
@@ -21,10 +17,8 @@ class AnimalSpeaker(Feature):
 
     def granted_spells(self) -> list[FeatureSpell]:
         return [
-            FeatureSpell(DruidLevel2Spells.BEAST_SENSE, Ability.WISDOM, "Ritual only"),
-            FeatureSpell(
-                DruidLevel1Spells.SPEAK_WITH_ANIMALS, Ability.WISDOM, "Ritual only"
-            ),
+            FeatureSpell(Spells.BeastSense, Ability.WISDOM, "Ritual only"),
+            FeatureSpell(Spells.SpeakWithAnimals, Ability.WISDOM, "Ritual only"),
         ]
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -161,11 +155,7 @@ class NatureSpeaker(Feature):
         )
 
     def granted_spells(self) -> list[FeatureSpell]:
-        return [
-            FeatureSpell(
-                DruidLevel5Spells.COMMUNE_WITH_NATURE, Ability.WISDOM, "Ritual only"
-            )
-        ]
+        return [FeatureSpell(Spells.CommuneWithNature, Ability.WISDOM, "Ritual only")]
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [

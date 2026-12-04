@@ -2,7 +2,6 @@ from typing import Optional
 
 import attr
 
-import CharacterContent.Spells.SpellLists as SpellDefinitions
 from CharacterContent.Classes.BaseClasses import ClassBuilder
 from CharacterContent.Classes.BaseClasses.ClericBase import (
     ClericMulticlassBuilder,
@@ -12,6 +11,8 @@ from Model.Grants import Grants
 from Core.Definitions import ClericSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Cleric import ClericTrickeryFeatures
 from CharacterContent.Features.ClassFeatures.Cleric import ClericFeatures
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -21,10 +22,10 @@ class ClericTrickeryLevel3(ClassBuilder.SubclassLevel3):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(SpellDefinitions.EnchantmentLevel1Spells.CHARM_PERSON)
-        data.add_spell(SpellDefinitions.IllusionLevel1Spells.DISGUISE_SELF)
-        data.add_spell(SpellDefinitions.IllusionLevel2Spells.INVISIBILITY)
-        data.add_spell(SpellDefinitions.AbjurationLevel2Spells.PASS_WITHOUT_TRACE)
+        data.add_spell(Spells.CharmPerson)
+        data.add_spell(Spells.DisguiseSelf)
+        data.add_spell(Spells.Invisibility)
+        data.add_spell(Spells.PassWithoutTrace)
 
         data.add_feature(
             ClericTrickeryFeatures.InvokeDuplicity(),
@@ -40,8 +41,8 @@ class ClericTrickeryLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(SpellDefinitions.IllusionLevel3Spells.HYPNOTIC_PATTERN)
-        data.add_spell(SpellDefinitions.AbjurationLevel3Spells.NONDETECTION)
+        data.add_spell(Spells.HypnoticPattern)
+        data.add_spell(Spells.Nondetection)
 
 
 @attr.dataclass
@@ -64,8 +65,8 @@ class ClericTrickeryLevel7(ClassBuilder.SubclassLevel7):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(SpellDefinitions.EnchantmentLevel4Spells.CONFUSION)
-        data.add_spell(SpellDefinitions.ConjurationLevel4Spells.DIMENSION_DOOR)
+        data.add_spell(Spells.Confusion)
+        data.add_spell(Spells.DimensionDoor)
 
 
 @attr.dataclass
@@ -75,8 +76,8 @@ class ClericTrickeryLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(SpellDefinitions.EnchantmentLevel5Spells.DOMINATE_PERSON)
-        data.add_spell(SpellDefinitions.EnchantmentLevel5Spells.MODIFY_MEMORY)
+        data.add_spell(Spells.DominatePerson)
+        data.add_spell(Spells.ModifyMemory)
 
 
 @attr.dataclass
@@ -109,7 +110,7 @@ class ClericTrickeryMulticlassBuilder(ClericMulticlassBuilder):
         self,
         cleric_level_features: ClassBuilder.BaseClassLevelFeatures,
         cleric_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             cleric_level_features=cleric_level_features,

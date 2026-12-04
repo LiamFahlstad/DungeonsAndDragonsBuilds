@@ -3,7 +3,7 @@ import Core.Definitions as Definitions
 from Core.Definitions import Ability
 from CharacterContent.Features.SpeciesFeatures import GnomeFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder
-from CharacterContent.Spells.SpellLists import BardLevel0Spells, DruidLevel1Spells
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 class ForestGnomeSpeciesBuilder(SpeciesBuilder):
@@ -24,9 +24,9 @@ class ForestGnomeSpeciesBuilder(SpeciesBuilder):
         data.add_feature(GnomeFeatures.GnomishCunning())
         data.add_feature(GnomeFeatures.ForestGnomeSpeakWithAnimals())
 
-        data.add_spell(BardLevel0Spells.MINOR_ILLUSION, self.spell_casting_ability)
+        data.add_spell(Spells.MinorIllusion, self.spell_casting_ability)
         data.add_spell(
-            DruidLevel1Spells.SPEAK_WITH_ANIMALS,
+            Spells.SpeakWithAnimals,
             self.spell_casting_ability,
             additional_ruling="You also always have the Speak with Animals spell prepared. You can cast it without a spell slot a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest. You can also use any spell slots you have to cast the spell.",
         )
@@ -48,5 +48,5 @@ class RockGnomeSpeciesBuilder(SpeciesBuilder):
         data.add_feature(GnomeFeatures.GnomishCunning())
         data.add_feature(GnomeFeatures.RockGnomePrestidigitation())
 
-        data.add_spell(BardLevel0Spells.MENDING, Ability.INTELLIGENCE)
-        data.add_spell(BardLevel0Spells.PRESTIDIGITATION, Ability.INTELLIGENCE)
+        data.add_spell(Spells.Mending, Ability.INTELLIGENCE)
+        data.add_spell(Spells.Prestidigitation, Ability.INTELLIGENCE)

@@ -11,16 +11,8 @@ from Model.Grants import Grants
 from Core.Definitions import ClericSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Cleric import ClericDisciplineFeatures
 from CharacterContent.Features.ClassFeatures.Cleric import ClericFeatures
-from CharacterContent.Spells.SpellLists import (
-    AbjurationLevel2Spells,
-    ClericLevel1Spells,
-    ClericLevel3Spells,
-    ClericLevel4Spells,
-    ClericLevel5Spells,
-    EvocationLevel5Spells,
-    PaladinLevel2Spells,
-    DruidLevel4Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -30,10 +22,10 @@ class ClericDisciplineLevel3(ClassBuilder.SubclassLevel3):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(AbjurationLevel2Spells.ARCANE_VIGOR)
-        data.add_spell(ClericLevel1Spells.GUIDING_BOLT)
-        data.add_spell(PaladinLevel2Spells.MAGIC_WEAPON)
-        data.add_spell(ClericLevel1Spells.SHIELD_OF_FAITH)
+        data.add_spell(Spells.ArcaneVigor)
+        data.add_spell(Spells.GuidingBolt)
+        data.add_spell(Spells.MagicWeapon)
+        data.add_spell(Spells.ShieldOfFaith)
         data.add_feature(ClericDisciplineFeatures.DisciplineDomainSpells())
         data.add_feature(
             ClericDisciplineFeatures.HolyBolt(),
@@ -49,8 +41,8 @@ class ClericDisciplineLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(ClericLevel3Spells.PRAYER_OF_MENDING)
-        data.add_spell(ClericLevel3Spells.PROTECTION_FROM_ENERGY)
+        data.add_spell(Spells.PrayerOfMending)
+        data.add_spell(Spells.ProtectionFromEnergy)
 
 
 @attr.dataclass
@@ -73,8 +65,8 @@ class ClericDisciplineLevel7(ClassBuilder.SubclassLevel7):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(ClericLevel4Spells.GUARDIAN_OF_FAITH)
-        data.add_spell(DruidLevel4Spells.STONESKIN)
+        data.add_spell(Spells.GuardianOfFaith)
+        data.add_spell(Spells.Stoneskin)
 
 
 @attr.dataclass
@@ -84,8 +76,8 @@ class ClericDisciplineLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(ClericLevel5Spells.CIRCLE_OF_POWER)
-        data.add_spell(EvocationLevel5Spells.DESTRUCTIVE_WAVE)
+        data.add_spell(Spells.CircleOfPower)
+        data.add_spell(Spells.DestructiveWave)
 
 
 @attr.dataclass
@@ -117,7 +109,7 @@ class ClericDisciplineMulticlassBuilder(ClericMulticlassBuilder):
         self,
         cleric_level_features: ClassBuilder.BaseClassLevelFeatures,
         cleric_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             cleric_level_features=cleric_level_features,

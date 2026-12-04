@@ -205,7 +205,7 @@ class WizardTransmuterMulticlassBuilder(WizardMulticlassBuilder):
         self,
         wizard_level_features: ClassBuilder.BaseClassLevelFeatures,
         wizard_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             wizard_level_features=wizard_level_features,

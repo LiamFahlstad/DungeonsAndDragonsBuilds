@@ -16,13 +16,13 @@ from Core.Definitions import Ability, Skill
 from CharacterContent.Features.CharacterFeats import Backgrounds, OriginFeats
 from CharacterContent.Items import Armor, Weapons
 from CharacterContent.Species import Dwarf
-from CharacterContent.Spells import SpellLists as SpellDefinitions
 from Model.AbilityScores import StandardArrayAbilityScores
 from CharacterContent.ToolProficiencies.Proficiencies import (
     SmithsTools,
     ThievesTools,
     TinkersTools,
 )
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def get_starter_class_builder():
@@ -68,16 +68,16 @@ def get_starter_class_builder():
         base_class_level_features=ClassBuilder.BaseClassLevelFeatures(
             base_class_features_by_level={
                 1: ArtificerLevel1(
-                    cantrip_1=SpellDefinitions.ArtificerLevel0Spells.FIRE_BOLT,
-                    cantrip_2=SpellDefinitions.ArtificerLevel0Spells.GUIDANCE,
-                    spell_1=SpellDefinitions.ArtificerLevel1Spells.FAERIE_FIRE,
-                    spell_2=SpellDefinitions.ArtificerLevel1Spells.CURE_WOUNDS,
+                    cantrip_1=Spells.FireBolt,
+                    cantrip_2=Spells.Guidance,
+                    spell_1=Spells.FaerieFire,
+                    spell_2=Spells.CureWounds,
                 ),
                 2: ArtificerLevel2(
-                    spell=SpellDefinitions.ArtificerLevel1Spells.CATAPULT,
+                    spell=Spells.Catapult,
                 ),
                 3: ArtificerLevel3(
-                    spell=SpellDefinitions.ArtificerLevel1Spells.TASHAS_CAUSTIC_BREW,
+                    spell=Spells.TashasCausticBrew,
                 ),
             },
             subclass_features_by_level={

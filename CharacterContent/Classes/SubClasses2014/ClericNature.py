@@ -10,6 +10,7 @@ from CharacterContent.Classes.BaseClasses.ClericBase import (
 from Model.Grants import Grants
 from Core.Definitions import ClericSubclass2014, Skill
 from CharacterContent.Features.SubClassFeatures2014.Cleric import ClericNatureFeatures
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -65,7 +66,7 @@ class ClericNatureMulticlassBuilder(ClericMulticlassBuilder):
         self,
         cleric_level_features: ClassBuilder.BaseClassLevelFeatures,
         cleric_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             cleric_level_features=cleric_level_features,

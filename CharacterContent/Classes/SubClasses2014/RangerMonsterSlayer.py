@@ -12,13 +12,8 @@ from Core.Definitions import RangerSubclass2014, Skill
 from CharacterContent.Features.SubClassFeatures2014.Ranger import (
     RangerMonsterSlayerFeatures,
 )
-from CharacterContent.Spells.SpellLists import (
-    PaladinLevel1Spells,
-    PaladinLevel2Spells,
-    PaladinLevel3Spells,
-    PaladinLevel4Spells,
-    WizardLevel5Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -31,7 +26,7 @@ class RangerMonsterSlayerLevel3(ClassBuilder.SubclassLevel3):
         data.add_feature(RangerMonsterSlayerFeatures.MonsterSlayerMagic())
         data.add_feature(RangerMonsterSlayerFeatures.HuntersSense())
         data.add_feature(RangerMonsterSlayerFeatures.SlayersPrey())
-        data.add_spell(PaladinLevel1Spells.PROTECTION_FROM_EVIL_AND_GOOD)
+        data.add_spell(Spells.ProtectionFromEvilAndGood)
 
 
 @attr.dataclass
@@ -41,7 +36,7 @@ class RangerMonsterSlayerLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(PaladinLevel2Spells.ZONE_OF_TRUTH)
+        data.add_spell(Spells.ZoneOfTruth)
 
 
 @attr.dataclass
@@ -64,7 +59,7 @@ class RangerMonsterSlayerLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(PaladinLevel3Spells.MAGIC_CIRCLE)
+        data.add_spell(Spells.MagicCircle)
 
 
 @attr.dataclass
@@ -84,7 +79,7 @@ class RangerMonsterSlayerLevel13(ClassBuilder.SubclassLevel13):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(PaladinLevel4Spells.BANISHMENT)
+        data.add_spell(Spells.Banishment)
 
 
 @attr.dataclass
@@ -107,7 +102,7 @@ class RangerMonsterSlayerLevel17(ClassBuilder.SubclassLevel17):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(WizardLevel5Spells.HOLD_MONSTER)
+        data.add_spell(Spells.HoldMonster)
 
 
 class RangerMonsterSlayerCustomStarterClassArgs(RangerCustomStarterClassArgs):
@@ -127,7 +122,7 @@ class RangerMonsterSlayerMulticlassBuilder(RangerMulticlassBuilder):
         self,
         ranger_level_features: ClassBuilder.BaseClassLevelFeatures,
         ranger_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             ranger_level_features=ranger_level_features,

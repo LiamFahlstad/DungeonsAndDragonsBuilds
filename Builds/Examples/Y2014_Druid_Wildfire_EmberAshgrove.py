@@ -36,15 +36,9 @@ from CharacterContent.Features.CharacterFeats import (
 )
 from CharacterContent.Features.CharacterFeats import OriginFeats as SpeciesOriginFeats
 from CharacterContent.Species import Human
-from CharacterContent.Spells.SpellLists import (
-    DruidLevel0Spells,
-    DruidLevel1Spells,
-    DruidLevel2Spells,
-    DruidLevel3Spells,
-    DruidLevel4Spells,
-)
 from Model.AbilityScores import StandardArrayAbilityScores
 from CharacterContent.ToolProficiencies.Proficiencies import HerbalismKit
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def get_starter_class_builder():
@@ -85,19 +79,19 @@ def get_starter_class_builder():
         base_class_level_features=ClassBuilder.BaseClassLevelFeatures(
             base_class_features_by_level={
                 1: DruidLevel1(
-                    cantrip_1=DruidLevel0Spells.GUIDANCE,
-                    cantrip_2=DruidLevel0Spells.PRODUCE_FLAME,
-                    spell_1=DruidLevel1Spells.CURE_WOUNDS,
-                    spell_2=DruidLevel1Spells.FAERIE_FIRE,
-                    spell_3=DruidLevel1Spells.ENTANGLE,
-                    spell_4=DruidLevel1Spells.GOODBERRY,
+                    cantrip_1=Spells.Guidance,
+                    cantrip_2=Spells.ProduceFlame,
+                    spell_1=Spells.CureWounds,
+                    spell_2=Spells.FaerieFire,
+                    spell_3=Spells.Entangle,
+                    spell_4=Spells.Goodberry,
                 ),
                 2: DruidLevel2(
-                    spell=DruidLevel1Spells.HEALING_WORD,
+                    spell=Spells.HealingWord,
                     known_forms=[BrownBear, DireWolf, GiantSpider, Tiger],
                 ),
                 3: DruidLevel3(
-                    spell=DruidLevel2Spells.FLAMING_SPHERE,
+                    spell=Spells.FlamingSphere,
                 ),
                 4: DruidLevel4(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -105,18 +99,18 @@ def get_starter_class_builder():
                             (Ability.WISDOM, 2),
                         ]
                     ),
-                    cantrip=DruidLevel0Spells.SHILLELAGH,
-                    spell=DruidLevel2Spells.HEAT_METAL,
+                    cantrip=Spells.Shillelagh,
+                    spell=Spells.HeatMetal,
                 ),
                 5: DruidLevel5(
-                    spell_1=DruidLevel3Spells.PLANT_GROWTH,
-                    spell_2=DruidLevel3Spells.REVIVIFY,
+                    spell_1=Spells.PlantGrowth,
+                    spell_2=Spells.Revivify,
                 ),
                 6: DruidLevel6(
-                    spell=DruidLevel3Spells.CALL_LIGHTNING,
+                    spell=Spells.CallLightning,
                 ),
                 7: DruidLevel7(
-                    spell=DruidLevel2Spells.LESSER_RESTORATION,
+                    spell=Spells.LesserRestoration,
                     elemental_fury=PotentSpellcastingChoice(),
                 ),
                 8: DruidLevel8(
@@ -125,18 +119,18 @@ def get_starter_class_builder():
                             (Ability.CONSTITUTION, 2),
                         ]
                     ),
-                    spell=DruidLevel4Spells.FIRE_SHIELD,
+                    spell=Spells.FireShield,
                 ),
                 9: DruidLevel9(
-                    spell_1=DruidLevel3Spells.AURA_OF_VITALITY,
-                    spell_2=DruidLevel3Spells.CONJURE_ANIMALS,
+                    spell_1=Spells.AuraOfVitality,
+                    spell_2=Spells.ConjureAnimals,
                 ),
                 10: DruidLevel10(
-                    cantrip=DruidLevel0Spells.CONTROL_FLAMES,
-                    spell=DruidLevel4Spells.CONFUSION,
+                    cantrip=Spells.ControlFlames,
+                    spell=Spells.Confusion,
                 ),
                 11: DruidLevel11(
-                    spell=DruidLevel4Spells.ICE_STORM,
+                    spell=Spells.IceStorm,
                 ),
                 12: DruidLevel12(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -147,7 +141,7 @@ def get_starter_class_builder():
                     ),
                 ),
                 13: DruidLevel13(
-                    spell=DruidLevel4Spells.DIVINATION,
+                    spell=Spells.Divination,
                 ),
                 14: DruidLevel14(),
             },

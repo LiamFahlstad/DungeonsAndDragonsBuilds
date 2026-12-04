@@ -353,7 +353,7 @@ class DruidMulticlassBuilder(ClassBuilder.MulticlassBuilder):
         druid_level_features: ClassBuilder.BaseClassLevelFeatures,
         druid_level: int,
         subclass: str,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         self.subclass = subclass
         super().__init__(

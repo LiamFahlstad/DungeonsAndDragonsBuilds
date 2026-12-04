@@ -9,19 +9,9 @@ from CharacterContent.Classes.BaseClasses.SorcererBase import (
     SorcererMulticlassBuilder,
 )
 from CharacterContent.Features.SubClassFeatures.Sorcerer import SorcererAberrantFeatures
-from CharacterContent.Spells.SpellLists import (
-    ConjurationLevel1Spells,
-    ConjurationLevel3Spells,
-    ConjurationLevel4Spells,
-    DivinationLevel2Spells,
-    DivinationLevel3Spells,
-    DivinationLevel5Spells,
-    EnchantmentLevel0Spells,
-    EnchantmentLevel1Spells,
-    EnchantmentLevel2Spells,
-    TransmutationLevel5Spells,
-)
 from Core.Definitions import SorcererSubclass, Skill
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -31,11 +21,11 @@ class SorcererAberrantLevel3(ClassBuilder.SubclassLevel3):
         data: Grants,
     ) -> None:
         data.add_feature(SorcererAberrantFeatures.PsionicSpells())
-        data.add_spell(ConjurationLevel1Spells.ARMS_OF_HADAR)
-        data.add_spell(EnchantmentLevel2Spells.CALM_EMOTIONS)
-        data.add_spell(DivinationLevel2Spells.DETECT_THOUGHTS)
-        data.add_spell(EnchantmentLevel1Spells.DISSONANT_WHISPERS)
-        data.add_spell(EnchantmentLevel0Spells.MIND_SLIVER)
+        data.add_spell(Spells.ArmsOfHadar)
+        data.add_spell(Spells.CalmEmotions)
+        data.add_spell(Spells.DetectThoughts)
+        data.add_spell(Spells.DissonantWhispers)
+        data.add_spell(Spells.MindSliver)
         data.add_feature(SorcererAberrantFeatures.TelepathicSpeech())
 
 
@@ -45,8 +35,8 @@ class SorcererAberrantLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(ConjurationLevel3Spells.HUNGER_OF_HADAR)
-        data.add_spell(DivinationLevel3Spells.SENDING)
+        data.add_spell(Spells.HungerOfHadar)
+        data.add_spell(Spells.Sending)
 
 
 @attr.dataclass
@@ -68,8 +58,8 @@ class SorcererAberrantLevel7(ClassBuilder.SubclassLevel7):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(ConjurationLevel4Spells.EVARDS_BLACK_TENTACLES)
-        data.add_spell(ConjurationLevel4Spells.SUMMON_ABERRATION)
+        data.add_spell(Spells.EvardsBlackTentacles)
+        data.add_spell(Spells.SummonAberration)
 
 
 @attr.dataclass
@@ -78,8 +68,8 @@ class SorcererAberrantLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(DivinationLevel5Spells.RARYS_TELEPATHIC_BOND)
-        data.add_spell(TransmutationLevel5Spells.TELEKINESIS)
+        data.add_spell(Spells.RarysTelepathicBond)
+        data.add_spell(Spells.Telekinesis)
 
 
 @attr.dataclass
@@ -117,7 +107,7 @@ class SorcererAberrantMulticlassBuilder(SorcererMulticlassBuilder):
         self,
         sorcerer_level_features: ClassBuilder.BaseClassLevelFeatures,
         sorcerer_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             sorcerer_level_features=sorcerer_level_features,

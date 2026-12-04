@@ -42,13 +42,8 @@ from CharacterContent.Features.CharacterFeats import (
 from CharacterContent.Features.CombatFeatures import FightingStyles
 from CharacterContent.Items import Weapons
 from CharacterContent.Species import Human
-from CharacterContent.Spells.SpellLists import (
-    RangerLevel1Spells,
-    RangerLevel2Spells,
-    RangerLevel3Spells,
-    RangerLevel4Spells,
-)
 from Model.AbilityScores import StandardArrayAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def get_starter_class_builder():
@@ -91,16 +86,16 @@ def get_starter_class_builder():
                 1: RangerLevel1(
                     weapon_mastery_1=Weapons.Longbow(),
                     weapon_mastery_2=Weapons.Shortsword(),
-                    spell_1=RangerLevel1Spells.DETECT_MAGIC,
-                    spell_2=RangerLevel1Spells.GOODBERRY,
+                    spell_1=Spells.DetectMagic,
+                    spell_2=Spells.Goodberry,
                 ),
                 2: RangerLevel2(
                     skill_expertise=Skill.PERCEPTION,
                     fighting_style=FightingStyles.Archery(),
-                    spell=RangerLevel1Spells.FOG_CLOUD,
+                    spell=Spells.FogCloud,
                 ),
                 3: RangerLevel3(
-                    spell=RangerLevel1Spells.ENSNARING_STRIKE,
+                    spell=Spells.EnsnaringStrike,
                 ),
                 4: RangerLevel4(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -109,14 +104,14 @@ def get_starter_class_builder():
                             (Ability.DEXTERITY, 1),
                         ]
                     ),
-                    spell=RangerLevel1Spells.LONGSTRIDER,
+                    spell=Spells.Longstrider,
                 ),
                 5: RangerLevel5(
-                    spell=RangerLevel2Spells.PASS_WITHOUT_TRACE,
+                    spell=Spells.PassWithoutTrace,
                 ),
                 6: RangerLevel6(),
                 7: RangerLevel7(
-                    spell=RangerLevel2Spells.SPIKE_GROWTH,
+                    spell=Spells.SpikeGrowth,
                 ),
                 8: RangerLevel8(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -129,12 +124,12 @@ def get_starter_class_builder():
                 9: RangerLevel9(
                     skill_expertise_1=Skill.SURVIVAL,
                     skill_expertise_2=Skill.PERCEPTION,
-                    spell_1=RangerLevel3Spells.CONJURE_ANIMALS,
-                    spell_2=RangerLevel2Spells.ENHANCE_ABILITY,
+                    spell_1=Spells.ConjureAnimals,
+                    spell_2=Spells.EnhanceAbility,
                 ),
                 10: RangerLevel10(),
                 11: RangerLevel11(
-                    spell=RangerLevel3Spells.LIGHTNING_ARROW,
+                    spell=Spells.LightningArrow,
                 ),
                 12: RangerLevel12(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -145,11 +140,11 @@ def get_starter_class_builder():
                     ),
                 ),
                 13: RangerLevel13(
-                    spell=RangerLevel4Spells.LOCATE_CREATURE,
+                    spell=Spells.LocateCreature,
                 ),
                 14: RangerLevel14(),
                 15: RangerLevel15(
-                    spell=RangerLevel4Spells.GUARDIAN_OF_NATURE,
+                    spell=Spells.GuardianOfNature,
                 ),
                 16: RangerLevel16(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -160,8 +155,8 @@ def get_starter_class_builder():
                     ),
                 ),
                 17: RangerLevel17(
-                    spell_1=RangerLevel2Spells.GUST_OF_WIND,
-                    spell_2=RangerLevel3Spells.WATER_WALK,
+                    spell_1=Spells.GustOfWind,
+                    spell_2=Spells.WaterWalk,
                 ),
             },
             subclass_features_by_level={

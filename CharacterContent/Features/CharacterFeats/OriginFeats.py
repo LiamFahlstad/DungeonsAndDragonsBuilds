@@ -26,23 +26,6 @@ from Model.Content.Improvements import (
     SpeedBonus,
     WeaponMinimumDamageDie,
 )
-from CharacterContent.Spells.SpellLists import (
-    BardLevel0Spells,
-    BardLevel1Spells,
-    BardLevel2Spells,
-    ClericLevel0Spells,
-    ClericLevel1Spells,
-    ConjurationLevel1Spells,
-    DivinationLevel1Spells,
-    DruidLevel0Spells,
-    DruidLevel1Spells,
-    EvocationLevel0Spells,
-    SorcererLevel0Spells,
-    SorcererLevel2Spells,
-    WarlockLevel1Spells,
-    WizardLevel1Spells,
-    WizardLevel2Spells,
-)
 from Core.Definitions import Ability, CharacterClass, DamageType, Language, Sense, Skill
 from Core.Weapons import WeaponDamageRolls
 from Model.Grants import Grants
@@ -53,7 +36,7 @@ from Model.CharacterSources import SpellSource
 from Model.Spells import FeatureSpell
 from CharacterContent.Spells import Lists
 from Model.Content.SpellEnums import School
-from Model.Content.SpellList import SpellList, SpellPick
+from Model.Content.SpellList import SpellClass, SpellList, SpellPick
 from Model.Content.FeatureText import (
     Block,
     Facts,
@@ -62,6 +45,7 @@ from Model.Content.FeatureText import (
     Table,
     dc_formula,
 )
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 class OriginFeat(Feature):
@@ -712,11 +696,7 @@ class EmeraldEnclaveFledgling(OriginFeat):
         super().__init__(name="Emerald Enclave Fledgling", origin="Origin Feat")
 
     def granted_spells(self) -> list[FeatureSpell]:
-        return [
-            FeatureSpell(
-                DruidLevel1Spells.SPEAK_WITH_ANIMALS, self.spell_casting_ability
-            )
-        ]
+        return [FeatureSpell(Spells.SpeakWithAnimals, self.spell_casting_ability)]
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -766,11 +746,7 @@ class FamiliarFriend(OriginFeat):
         )
 
     def granted_spells(self) -> list[FeatureSpell]:
-        return [
-            FeatureSpell(
-                ConjurationLevel1Spells.FIND_FAMILIAR, self.spell_casting_ability
-            )
-        ]
+        return [FeatureSpell(Spells.FindFamiliar, self.spell_casting_ability)]
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -1119,7 +1095,7 @@ class _SpellcastingOriginFeat(OriginFeat):
     """
 
     _NAME: str
-    _SPELL: str
+    _SPELL: SpellClass
     _USES: FeatureUses | None = None
 
     def __init__(self, spell_casting_ability: Ability):
@@ -1136,7 +1112,7 @@ class _SpellcastingOriginFeat(OriginFeat):
 
 class ArcaneArtist(_SpellcastingOriginFeat):
     _NAME = "Arcane Artist"
-    _SPELL = BardLevel0Spells.MINOR_ILLUSION
+    _SPELL = Spells.MinorIllusion
     _USES = FeatureUses(max_uses=1, regain_all_on="long rest")
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -1168,7 +1144,7 @@ class ArcaneArtist(_SpellcastingOriginFeat):
 
 class ArcaneEloquence(_SpellcastingOriginFeat):
     _NAME = "Arcane Eloquence"
-    _SPELL = BardLevel0Spells.VICIOUS_MOCKERY
+    _SPELL = Spells.ViciousMockery
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -1196,7 +1172,7 @@ class ArcaneEloquence(_SpellcastingOriginFeat):
 
 class ArcaneInfiltrator(_SpellcastingOriginFeat):
     _NAME = "Arcane Infiltrator"
-    _SPELL = BardLevel0Spells.FRIENDS
+    _SPELL = Spells.Friends
     _USES = _uses_per_proficiency_bonus("long rest")
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -1241,7 +1217,7 @@ class ArcaneInfiltrator(_SpellcastingOriginFeat):
 
 class ArcaneOmens(_SpellcastingOriginFeat):
     _NAME = "Arcane Omens"
-    _SPELL = ClericLevel0Spells.GUIDANCE
+    _SPELL = Spells.Guidance
     _USES = _uses_per_proficiency_bonus("long rest")
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -1276,7 +1252,7 @@ class ArcaneOmens(_SpellcastingOriginFeat):
 
 class ArcaneOverload(_SpellcastingOriginFeat):
     _NAME = "Arcane Overload"
-    _SPELL = EvocationLevel0Spells.FIRE_BOLT
+    _SPELL = Spells.FireBolt
     _USES = FeatureUses(max_uses=1, regain_all_on="long rest")
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -1308,7 +1284,7 @@ class ArcaneOverload(_SpellcastingOriginFeat):
 
 class ArcaneSafeguard(_SpellcastingOriginFeat):
     _NAME = "Arcane Safeguard"
-    _SPELL = ClericLevel0Spells.RESISTANCE
+    _SPELL = Spells.Resistance
     _USES = _uses_per_proficiency_bonus("long rest")
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -1511,7 +1487,7 @@ class TransmutedAnatomy(OriginFeat):
 
 class ChildOfTheSun(_SpellcastingOriginFeat):
     _NAME = "Child of the Sun"
-    _SPELL = BardLevel1Spells.FAERIE_FIRE
+    _SPELL = Spells.FaerieFire
     # One free cast of Faerie Fire per Long Rest.
     _USES = FeatureUses(max_uses=1, regain_all_on="long rest")
 
@@ -1546,7 +1522,7 @@ class ChildOfTheSun(_SpellcastingOriginFeat):
 
 class ShadowmoorHexer(_SpellcastingOriginFeat):
     _NAME = "Shadowmoor Hexer"
-    _SPELL = WarlockLevel1Spells.HEX
+    _SPELL = Spells.Hex
     # One free cast of Hex per Long Rest.
     _USES = FeatureUses(max_uses=1, regain_all_on="long rest")
 
@@ -1707,8 +1683,8 @@ _DRAGONMARK_PREREQUISITE = "Dragonmark Feat (Prerequisite: Eberron Campaign, Can
 _DRAGONMARK_FREE_CAST = "Always prepared. Cast it once without a spell slot (regained on a Long Rest), or with your spell slots."
 
 
-def _dragonmark_spell_names(spells: tuple) -> str:
-    names = [str(spell) for spell in spells]
+def _dragonmark_spell_names(spells: tuple[SpellClass, ...]) -> str:
+    names = [spell.rules.name for spell in spells]
     if len(names) <= 1:
         return "".join(names)
     return ", ".join(names[:-1]) + " and " + names[-1]
@@ -1742,9 +1718,9 @@ class _DragonmarkFeat(OriginFeat):
     _NAME: str
     _INTUITION: tuple[str, str]
     _MAGIC: str
-    _CANTRIPS: tuple[str, ...] = ()
-    _SPELLS: tuple[str, ...] = ()
-    _LEVEL_3_SPELLS: tuple[str, ...] = ()
+    _CANTRIPS: tuple[SpellClass, ...] = ()
+    _SPELLS: tuple[SpellClass, ...] = ()
+    _LEVEL_3_SPELLS: tuple[SpellClass, ...] = ()
     _MARK_SPELLS: tuple[str, str, str, str, str]
     _USES: FeatureUses | None = None
 
@@ -1937,10 +1913,10 @@ class MarkOfDetection(_DragonmarkFeat):
     )
     _MAGIC = "Magical Detection"
     _SPELLS = (
-        BardLevel1Spells.DETECT_MAGIC,
-        DruidLevel1Spells.DETECT_POISON_AND_DISEASE,
+        Spells.DetectMagic,
+        Spells.DetectPoisonAndDisease,
     )
-    _LEVEL_3_SPELLS = (SorcererLevel2Spells.SEE_INVISIBILITY,)
+    _LEVEL_3_SPELLS = (Spells.SeeInvisibility,)
     _MARK_SPELLS = (
         "Detect Evil and Good, Identify",
         "Detect Thoughts, Find Traps",
@@ -1967,8 +1943,8 @@ class MarkOfFinding(_DragonmarkFeat):
     _NAME = "Mark of Finding"
     _INTUITION = ("Hunter's Intuition", "Wisdom (Perception or Survival) checks")
     _MAGIC = "Finder's Magic"
-    _SPELLS = (DivinationLevel1Spells.HUNTERS_MARK,)
-    _LEVEL_3_SPELLS = (BardLevel2Spells.LOCATE_OBJECT,)
+    _SPELLS = (Spells.HuntersMark,)
+    _LEVEL_3_SPELLS = (Spells.LocateObject,)
     _MARK_SPELLS = (
         "Faerie Fire, Longstrider",
         "Locate Animals or Plants, Mind Spike",
@@ -1999,8 +1975,8 @@ class MarkOfHandling(_DragonmarkFeat):
     )
     _MAGIC = "Primal Connection"
     _SPELLS = (
-        BardLevel1Spells.ANIMAL_FRIENDSHIP,
-        BardLevel1Spells.SPEAK_WITH_ANIMALS,
+        Spells.AnimalFriendship,
+        Spells.SpeakWithAnimals,
     )
     _MARK_SPELLS = (
         "Command, Find Familiar",
@@ -2039,8 +2015,8 @@ class MarkOfHealing(_DragonmarkFeat):
         "Wisdom (Medicine) checks and ability checks using a Herbalism Kit",
     )
     _MAGIC = "Healing Touch"
-    _SPELLS = (BardLevel1Spells.CURE_WOUNDS,)
-    _LEVEL_3_SPELLS = (BardLevel2Spells.LESSER_RESTORATION,)
+    _SPELLS = (Spells.CureWounds,)
+    _LEVEL_3_SPELLS = (Spells.LesserRestoration,)
     _MARK_SPELLS = (
         "False Life, Healing Word",
         "Arcane Vigor, Prayer of Healing",
@@ -2071,10 +2047,10 @@ class MarkOfHospitality(_DragonmarkFeat):
     )
     _MAGIC = "Innkeeper's Magic"
     _SPELLS = (
-        DruidLevel1Spells.PURIFY_FOOD_AND_DRINK,
-        BardLevel1Spells.UNSEEN_SERVANT,
+        Spells.PurifyFoodAndDrink,
+        Spells.UnseenServant,
     )
-    _LEVEL_3_SPELLS = (BardLevel2Spells.CALM_EMOTIONS,)
+    _LEVEL_3_SPELLS = (Spells.CalmEmotions,)
     _MARK_SPELLS = (
         "Goodberry, Sleep",
         "Aid, Enhance Ability",
@@ -2104,8 +2080,8 @@ class MarkOfMaking(_DragonmarkFeat):
         "Intelligence (Arcana) checks and ability checks using Artisan's Tools",
     )
     _MAGIC = "Spellsmith"
-    _CANTRIPS = (SorcererLevel0Spells.MENDING,)
-    _SPELLS = (SorcererLevel2Spells.MAGIC_WEAPON,)
+    _CANTRIPS = (Spells.Mending,)
+    _SPELLS = (Spells.MagicWeapon,)
     _MARK_SPELLS = (
         "Identify, Tenser's Floating Disk",
         "Continual Flame, Spiritual Weapon",
@@ -2134,7 +2110,7 @@ class MarkOfPassage(_DragonmarkFeat):
         "Strength (Athletics) and Dexterity (Acrobatics) checks",
     )
     _MAGIC = "Magical Passage"
-    _SPELLS = (SorcererLevel2Spells.MISTY_STEP,)
+    _SPELLS = (Spells.MistyStep,)
     _MARK_SPELLS = (
         "Expeditious Retreat, Jump",
         "Find Steed, Pass without Trace",
@@ -2171,9 +2147,9 @@ class MarkOfScribing(_DragonmarkFeat):
         "Intelligence (History) checks and ability checks using Calligrapher's Supplies",
     )
     _MAGIC = "Scribe's Insight"
-    _CANTRIPS = (SorcererLevel0Spells.MESSAGE,)
-    _SPELLS = (BardLevel1Spells.COMPREHEND_LANGUAGES,)
-    _LEVEL_3_SPELLS = (BardLevel2Spells.MAGIC_MOUTH,)
+    _CANTRIPS = (Spells.Message,)
+    _SPELLS = (Spells.ComprehendLanguages,)
+    _LEVEL_3_SPELLS = (Spells.MagicMouth,)
     _MARK_SPELLS = (
         "Command, Illusory Script",
         "Animal Messenger, Silence",
@@ -2200,7 +2176,7 @@ class MarkOfSentinel(_DragonmarkFeat):
     _NAME = "Mark of Sentinel"
     _INTUITION = ("Sentinel's Intuition", "Wisdom (Insight or Perception) checks")
     _MAGIC = "Guardian's Shield"
-    _SPELLS = (WizardLevel1Spells.SHIELD,)
+    _SPELLS = (Spells.Shield,)
     _MARK_SPELLS = (
         "Compelled Duel, Shield of Faith",
         "Warding Bond, Zone of Truth",
@@ -2253,8 +2229,8 @@ class MarkOfShadow(_DragonmarkFeat):
         "Dexterity (Stealth) and Charisma (Performance) checks",
     )
     _MAGIC = "Shape Shadows"
-    _CANTRIPS = (SorcererLevel0Spells.MINOR_ILLUSION,)
-    _SPELLS = (SorcererLevel2Spells.INVISIBILITY,)
+    _CANTRIPS = (Spells.MinorIllusion,)
+    _SPELLS = (Spells.Invisibility,)
     _MARK_SPELLS = (
         "Disguise Self, Silent Image",
         "Darkness, Pass without Trace",
@@ -2283,8 +2259,8 @@ class MarkOfStorm(_DragonmarkFeat):
         "Dexterity (Acrobatics) checks and ability checks using Navigator's Tools",
     )
     _MAGIC = "Storm Magic"
-    _CANTRIPS = (SorcererLevel0Spells.THUNDERCLAP,)
-    _LEVEL_3_SPELLS = (SorcererLevel2Spells.GUST_OF_WIND,)
+    _CANTRIPS = (Spells.Thunderclap,)
+    _LEVEL_3_SPELLS = (Spells.GustOfWind,)
     _MARK_SPELLS = (
         "Feather Fall, Fog Cloud",
         "Levitate, Shatter",
@@ -2321,8 +2297,8 @@ class MarkOfWarding(_DragonmarkFeat):
         "Intelligence (Investigation) checks and ability checks using Thieves' Tools",
     )
     _MAGIC = "Wards and Seals"
-    _SPELLS = (WizardLevel1Spells.ALARM, WizardLevel1Spells.MAGE_ARMOR)
-    _LEVEL_3_SPELLS = (WizardLevel2Spells.ARCANE_LOCK,)
+    _SPELLS = (Spells.Alarm, Spells.MageArmor)
+    _LEVEL_3_SPELLS = (Spells.ArcaneLock,)
     _MARK_SPELLS = (
         "Armor of Agathys, Sanctuary",
         "Knock, Nystul's Magic Aura",
@@ -2402,7 +2378,7 @@ class FeyPact(OriginFeat):
 
     def granted_spells(self) -> list[FeatureSpell]:
         return [
-            FeatureSpell(DruidLevel0Spells.DRUIDCRAFT, self.spell_casting_ability),
+            FeatureSpell(Spells.Druidcraft, self.spell_casting_ability),
             FeatureSpell(
                 self.cantrip, self.spell_casting_ability, source=SpellSource.CHOSEN
             ),
@@ -2587,7 +2563,7 @@ class UpperPlanesPact(OriginFeat):
     def granted_spells(self) -> list[FeatureSpell]:
         return [
             FeatureSpell(
-                ClericLevel1Spells.DETECT_EVIL_AND_GOOD,
+                Spells.DetectEvilAndGood,
                 self.spell_casting_ability,
                 "Always prepared. Cast it once without a spell slot (regained on a Short or Long Rest), or with your spell slots.",
             )

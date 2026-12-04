@@ -40,16 +40,10 @@ from CharacterContent.Features.CharacterFeats import (
 )
 from CharacterContent.Items import Armor, Items, Weapons
 from CharacterContent.Species import Human
-from CharacterContent.Spells.SpellLists import (
-    BardLevel0Spells,
-    BardLevel1Spells,
-    BardLevel2Spells,
-    WizardLevel0Spells,
-    WizardLevel1Spells,
-)
 from CharacterContent.ToolProficiencies.Proficiencies import Lute
 from Core.Definitions import Ability, Skill
 from Model.AbilityScores import PointBuyAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 # Tactics:
 # - Prioritize control and support spells over weapon attacks when they can swing the encounter.
@@ -133,22 +127,22 @@ def get_starter_class_builder():
         base_class_level_features=ClassBuilder.BaseClassLevelFeatures(
             base_class_features_by_level={
                 1: BardLevel1(
-                    cantrip_1=BardLevel0Spells.PRESTIDIGITATION,
-                    cantrip_2=BardLevel0Spells.VICIOUS_MOCKERY,
-                    spell_1=BardLevel1Spells.CHARM_PERSON,
-                    spell_2=BardLevel1Spells.HEALING_WORD,
-                    spell_3=BardLevel1Spells.DISGUISE_SELF,
-                    spell_4=BardLevel1Spells.COMPREHEND_LANGUAGES,
+                    cantrip_1=Spells.Prestidigitation,
+                    cantrip_2=Spells.ViciousMockery,
+                    spell_1=Spells.CharmPerson,
+                    spell_2=Spells.HealingWord,
+                    spell_3=Spells.DisguiseSelf,
+                    spell_4=Spells.ComprehendLanguages,
                 ),
                 2: BardLevel2(
                     # See module docstring: not specified in chat, using
                     # Dissonant Whispers as a placeholder.
-                    spell=BardLevel1Spells.DISSONANT_WHISPERS,
+                    spell=Spells.DissonantWhispers,
                     skill_expertise_1=Skill.PERSUASION,
                     skill_expertise_2=Skill.PERFORMANCE,
                 ),
                 3: BardLevel3(
-                    spell=BardLevel2Spells.HOLD_PERSON,
+                    spell=Spells.HoldPerson,
                 ),
                 4: BardLevel4(
                     general_feat=GeneralFeats.WarCaster(
@@ -156,9 +150,9 @@ def get_starter_class_builder():
                         ability=Ability.CHARISMA,
                     ),
                     # Placeholder cantrip/spell picks - confirm with the player.
-                    cantrip=BardLevel0Spells.MINOR_ILLUSION,
+                    cantrip=Spells.MinorIllusion,
                     # Faerie Fire is already in her Tactics notes above.
-                    spell=BardLevel1Spells.FAERIE_FIRE,
+                    spell=Spells.FaerieFire,
                 ),
             },
             subclass_features_by_level={
@@ -178,9 +172,9 @@ class Y2024BardValorCloverCharacterBuilder(CharacterBuilder):
                 # Human bonus feat: Magic Initiate (Wizard) for True Strike,
                 # Blade Ward, and the Shield reaction spell.
                 origin_feat=OriginFeats.MagicInitiateWizard(
-                    cantrip_1=WizardLevel0Spells.GREEN_FLAME_BLADE,
-                    cantrip_2=WizardLevel0Spells.BOOMING_BLADE,
-                    spell=WizardLevel1Spells.SHIELD,
+                    cantrip_1=Spells.GreenFlameBlade,
+                    cantrip_2=Spells.BoomingBlade,
+                    spell=Spells.Shield,
                     spell_casting_ability=Ability.CHARISMA,
                 ),
             ),

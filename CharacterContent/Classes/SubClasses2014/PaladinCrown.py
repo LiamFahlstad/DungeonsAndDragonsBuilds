@@ -10,15 +10,8 @@ from CharacterContent.Classes.BaseClasses.PaladinBase import (
 from Model.Grants import Grants
 from Core.Definitions import PaladinSubclass2014, Skill
 from CharacterContent.Features.SubClassFeatures2014.Paladin import PaladinCrownFeatures
-from CharacterContent.Spells.SpellLists import (
-    PaladinLevel1Spells,
-    PaladinLevel2Spells,
-    PaladinLevel3Spells,
-    ClericLevel3Spells,
-    PaladinLevel4Spells,
-    ClericLevel4Spells,
-    PaladinLevel5Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -31,8 +24,8 @@ class PaladinCrownLevel3(ClassBuilder.SubclassLevel3):
         data.add_feature(PaladinCrownFeatures.CrownSpells())
         data.add_feature(PaladinCrownFeatures.ChampionChallenge())
         data.add_feature(PaladinCrownFeatures.TurnTheTide())
-        data.add_spell(PaladinLevel1Spells.COMMAND)
-        data.add_spell(PaladinLevel1Spells.COMPELLED_DUEL)
+        data.add_spell(Spells.Command)
+        data.add_spell(Spells.CompelledDuel)
 
 
 @attr.dataclass
@@ -42,8 +35,8 @@ class PaladinCrownLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(PaladinLevel2Spells.WARDING_BOND)
-        data.add_spell(PaladinLevel2Spells.ZONE_OF_TRUTH)
+        data.add_spell(Spells.WardingBond)
+        data.add_spell(Spells.ZoneOfTruth)
 
 
 @attr.dataclass
@@ -63,8 +56,8 @@ class PaladinCrownLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(PaladinLevel3Spells.AURA_OF_VITALITY)
-        data.add_spell(ClericLevel3Spells.SPIRIT_GUARDIANS)
+        data.add_spell(Spells.AuraOfVitality)
+        data.add_spell(Spells.SpiritGuardians)
 
 
 @attr.dataclass
@@ -74,8 +67,8 @@ class PaladinCrownLevel13(ClassBuilder.SubclassLevel13):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(PaladinLevel4Spells.BANISHMENT)
-        data.add_spell(ClericLevel4Spells.GUARDIAN_OF_FAITH)
+        data.add_spell(Spells.Banishment)
+        data.add_spell(Spells.GuardianOfFaith)
 
 
 @attr.dataclass
@@ -95,8 +88,8 @@ class PaladinCrownLevel17(ClassBuilder.SubclassLevel17):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(PaladinLevel5Spells.CIRCLE_OF_POWER)
-        data.add_spell(PaladinLevel5Spells.GEAS)
+        data.add_spell(Spells.CircleOfPower)
+        data.add_spell(Spells.Geas)
 
 
 @attr.dataclass
@@ -126,7 +119,7 @@ class PaladinCrownMulticlassBuilder(PaladinMulticlassBuilder):
         self,
         paladin_level_features: ClassBuilder.BaseClassLevelFeatures,
         paladin_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             paladin_level_features=paladin_level_features,

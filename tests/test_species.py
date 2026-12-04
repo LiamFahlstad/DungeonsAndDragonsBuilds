@@ -72,6 +72,7 @@ from Core.Definitions import (
 from tests._grants import grant
 from Model.CharacterSources import CharacterSources
 from Model.ClassLevels import ClassLevels
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def bug(reason):
@@ -607,20 +608,15 @@ class TestGrantedSpellsAndCantrips:
         # Species grant straight into the character's sources - and a species
         # spell the class already granted (Rock Gnome Prestidigitation on a
         # Wizard) is listed from both sources rather than failing the build.
-        from CharacterContent.Spells.SpellLists import BardLevel0Spells
 
         sources = CharacterSources()
-        grant(sources).add_cantrip(
-            BardLevel0Spells.PRESTIDIGITATION, Ability.INTELLIGENCE
-        )
+        grant(sources).add_cantrip(Spells.Prestidigitation, Ability.INTELLIGENCE)
         assert RockGnomeSpeciesBuilder().build(sources, Ability.INTELLIGENCE) is sources
         data = Character(sources)
         assert spell_names(data).count("Prestidigitation") == 2
         assert data.base_speed == GnomeFeatures.SPEED
         # The same spell twice from one grant is an error, found on read.
-        grant(sources).add_cantrip(
-            BardLevel0Spells.PRESTIDIGITATION, Ability.INTELLIGENCE
-        )
+        grant(sources).add_cantrip(Spells.Prestidigitation, Ability.INTELLIGENCE)
         with pytest.raises(ValueError, match="already added"):
             Character(sources).spells
 

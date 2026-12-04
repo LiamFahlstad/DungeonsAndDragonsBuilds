@@ -10,13 +10,8 @@ from CharacterContent.Classes.BaseClasses.RangerBase import (
 from Model.Grants import Grants
 from Core.Definitions import RangerSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Ranger import RangerFeyWandererFeatures
-from CharacterContent.Spells.SpellLists import (
-    ConjurationLevel2Spells,
-    ConjurationLevel3Spells,
-    ConjurationLevel4Spells,
-    EnchantmentLevel1Spells,
-    IllusionLevel5Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -31,7 +26,7 @@ class RangerFeyWandererLevel3(ClassBuilder.SubclassLevel3):
         data.add_feature(RangerFeyWandererFeatures.DreadfulStrikes())
         data.add_feature(RangerFeyWandererFeatures.FeyWandererSpells())
         data.add_feature(RangerFeyWandererFeatures.OtherworldlyGlamour(self.skill))
-        data.add_spell(EnchantmentLevel1Spells.CHARM_PERSON)
+        data.add_spell(Spells.CharmPerson)
 
 
 @attr.dataclass
@@ -41,7 +36,7 @@ class RangerFeyWandererLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(ConjurationLevel2Spells.MISTY_STEP)
+        data.add_spell(Spells.MistyStep)
 
 
 @attr.dataclass
@@ -61,7 +56,7 @@ class RangerFeyWandererLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(ConjurationLevel3Spells.SUMMON_FEY)
+        data.add_spell(Spells.SummonFey)
 
 
 @attr.dataclass
@@ -81,7 +76,7 @@ class RangerFeyWandererLevel13(ClassBuilder.SubclassLevel13):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(ConjurationLevel4Spells.DIMENSION_DOOR)
+        data.add_spell(Spells.DimensionDoor)
 
 
 @attr.dataclass
@@ -101,7 +96,7 @@ class RangerFeyWandererLevel17(ClassBuilder.SubclassLevel17):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(IllusionLevel5Spells.MISLEAD)
+        data.add_spell(Spells.Mislead)
 
 
 class RangerFeyWandererCustomStarterClassArgs(RangerCustomStarterClassArgs):
@@ -121,7 +116,7 @@ class RangerFeyWandererMulticlassBuilder(RangerMulticlassBuilder):
         self,
         ranger_level_features: ClassBuilder.BaseClassLevelFeatures,
         ranger_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             ranger_level_features=ranger_level_features,

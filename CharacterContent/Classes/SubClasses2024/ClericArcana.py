@@ -11,16 +11,10 @@ from Model.Grants import Grants
 from Core.Definitions import ClericSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Cleric import ClericArcanaFeatures
 from CharacterContent.Features.ClassFeatures.Cleric import ClericFeatures
-from CharacterContent.Spells.SpellLists import (
-    WizardLevel1Spells,
-    WizardLevel2Spells,
-    WizardLevel3Spells,
-    WizardLevel4Spells,
-    WizardLevel5Spells,
-)
 from Model.CharacterSources import SpellSource
 from CharacterContent.Spells import Lists
 from Model.Content.SpellList import SpellPick
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 @attr.dataclass
@@ -33,10 +27,10 @@ class ClericArcanaLevel3(ClassBuilder.SubclassLevel3):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(WizardLevel1Spells.DETECT_MAGIC)
-        data.add_spell(WizardLevel1Spells.MAGIC_MISSILE)
-        data.add_spell(WizardLevel2Spells.MAGIC_WEAPON)
-        data.add_spell(WizardLevel2Spells.NYSTULS_MAGIC_AURA)
+        data.add_spell(Spells.DetectMagic)
+        data.add_spell(Spells.MagicMissile)
+        data.add_spell(Spells.MagicWeapon)
+        data.add_spell(Spells.NystulsMagicAura)
         data.add_feature(
             ClericArcanaFeatures.ModifyMagic(), extends=ClericFeatures.ChannelDivinity
         )
@@ -56,8 +50,8 @@ class ClericArcanaLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(WizardLevel3Spells.COUNTERSPELL)
-        data.add_spell(WizardLevel3Spells.DISPEL_MAGIC)
+        data.add_spell(Spells.Counterspell)
+        data.add_spell(Spells.DispelMagic)
 
 
 @attr.dataclass
@@ -77,8 +71,8 @@ class ClericArcanaLevel7(ClassBuilder.SubclassLevel7):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(WizardLevel4Spells.ARCANE_EYE)
-        data.add_spell(WizardLevel4Spells.LEOMUNDS_SECRET_CHEST)
+        data.add_spell(Spells.ArcaneEye)
+        data.add_spell(Spells.LeomundsSecretChest)
 
 
 @attr.dataclass
@@ -88,8 +82,8 @@ class ClericArcanaLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(WizardLevel5Spells.BIGBYS_HAND)
-        data.add_spell(WizardLevel5Spells.TELEPORTATION_CIRCLE)
+        data.add_spell(Spells.BigbysHand)
+        data.add_spell(Spells.TeleportationCircle)
 
 
 @attr.dataclass
@@ -127,7 +121,7 @@ class ClericArcanaMulticlassBuilder(ClericMulticlassBuilder):
         self,
         cleric_level_features: ClassBuilder.BaseClassLevelFeatures,
         cleric_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             cleric_level_features=cleric_level_features,

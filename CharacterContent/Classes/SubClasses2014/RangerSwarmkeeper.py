@@ -12,14 +12,8 @@ from Core.Definitions import RangerSubclass2014, Skill
 from CharacterContent.Features.SubClassFeatures2014.Ranger import (
     RangerSwarmkeeperFeatures,
 )
-from CharacterContent.Spells.SpellLists import (
-    WizardLevel0Spells,
-    DruidLevel1Spells,
-    WizardLevel2Spells,
-    WizardLevel3Spells,
-    WizardLevel4Spells,
-    DruidLevel5Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -31,8 +25,8 @@ class RangerSwarmkeeperLevel3(ClassBuilder.SubclassLevel3):
     ) -> None:
         data.add_feature(RangerSwarmkeeperFeatures.GatheredSwarm())
         data.add_feature(RangerSwarmkeeperFeatures.SwarmkeeperMagic())
-        data.add_cantrip(WizardLevel0Spells.MAGE_HAND)
-        data.add_spell(DruidLevel1Spells.FAERIE_FIRE)
+        data.add_cantrip(Spells.MageHand)
+        data.add_spell(Spells.FaerieFire)
 
 
 @attr.dataclass
@@ -42,7 +36,7 @@ class RangerSwarmkeeperLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(WizardLevel2Spells.WEB)
+        data.add_spell(Spells.Web)
 
 
 @attr.dataclass
@@ -62,7 +56,7 @@ class RangerSwarmkeeperLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(WizardLevel3Spells.GASEOUS_FORM)
+        data.add_spell(Spells.GaseousForm)
 
 
 @attr.dataclass
@@ -85,7 +79,7 @@ class RangerSwarmkeeperLevel13(ClassBuilder.SubclassLevel13):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(WizardLevel4Spells.ARCANE_EYE)
+        data.add_spell(Spells.ArcaneEye)
 
 
 @attr.dataclass
@@ -105,7 +99,7 @@ class RangerSwarmkeeperLevel17(ClassBuilder.SubclassLevel17):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(DruidLevel5Spells.INSECT_PLAGUE)
+        data.add_spell(Spells.InsectPlague)
 
 
 class RangerSwarmkeeperCustomStarterClassArgs(RangerCustomStarterClassArgs):
@@ -125,7 +119,7 @@ class RangerSwarmkeeperMulticlassBuilder(RangerMulticlassBuilder):
         self,
         ranger_level_features: ClassBuilder.BaseClassLevelFeatures,
         ranger_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             ranger_level_features=ranger_level_features,

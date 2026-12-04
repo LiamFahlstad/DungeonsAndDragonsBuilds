@@ -12,6 +12,7 @@ from Core.Definitions import WizardSubclass2014, Skill
 from CharacterContent.Features.SubClassFeatures2014.Wizard import (
     WizardGraviturgyFeatures,
 )
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -71,7 +72,7 @@ class WizardGraviturgyMulticlassBuilder(WizardMulticlassBuilder):
         self,
         wizard_level_features: ClassBuilder.BaseClassLevelFeatures,
         wizard_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             wizard_level_features=wizard_level_features,

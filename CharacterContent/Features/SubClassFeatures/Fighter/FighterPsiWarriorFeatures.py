@@ -21,7 +21,6 @@ from Model.Content.Feature import (
 from Model.Content.CombatEffect import CombatEffect
 from Model.Content.Improvements import DamageResistance
 from Model.Ledger.LedgerWriter import LedgerWriter
-from CharacterContent.Spells.SpellLists import WizardLevel5Spells
 from Model.Spells import FeatureSpell
 from Model.View import CharacterView
 from Model.Content.FeatureText import (
@@ -31,6 +30,7 @@ from Model.Content.FeatureText import (
     Paragraph,
     dc_formula,
 )
+from CharacterContent.Spells import SpellClasses as Spells
 
 PSIONIC_ENERGY_DIE = FeatureDice.from_function(
     "Psionic Energy Die",
@@ -354,7 +354,7 @@ class TelekineticMaster(Feature):
     def granted_spells(self) -> list[FeatureSpell]:
         return [
             FeatureSpell(
-                WizardLevel5Spells.TELEKINESIS,
+                Spells.Telekinesis,
                 Ability.INTELLIGENCE,
                 "Always prepared; cast without a spell slot or components",
             )

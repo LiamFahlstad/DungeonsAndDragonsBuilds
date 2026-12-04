@@ -12,12 +12,10 @@ from CharacterContent.Items import Armor, Weapons
 from CharacterContent.Items import Packs
 from CharacterContent.Features.ClassFeatures import SpellSlots
 from CharacterContent.Features.ClassFeatures.Ranger import RangerFeatures
-from CharacterContent.Spells.SpellLists import (
-    RangerLevel1Spells,
-)
 from Model.CharacterSources import SpellSource
 from CharacterContent.Spells import Lists
 from Model.Content.SpellList import SpellPick
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 @attr.dataclass
@@ -39,7 +37,7 @@ class RangerLevel1(ClassBuilder.BaseClassLevel1):
         data.add_feature(RangerFeatures.FavoredEnemy())
 
         # Add/Change prepared spells:
-        data.add_spell(RangerLevel1Spells.HUNTERS_MARK)
+        data.add_spell(Spells.HuntersMark)
         data.add_spell(self.spell_1, source=SpellSource.CHOSEN)
         data.add_spell(self.spell_2, source=SpellSource.CHOSEN)
 
@@ -269,7 +267,7 @@ class RangerMulticlassBuilder(ClassBuilder.MulticlassBuilder):
         ranger_level_features: ClassBuilder.BaseClassLevelFeatures,
         ranger_level: int,
         subclass: str,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         self.subclass = subclass
         super().__init__(

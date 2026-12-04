@@ -10,6 +10,7 @@ from CharacterContent.Classes.BaseClasses.DruidBase import (
 from Model.Grants import Grants
 from Core.Definitions import DruidSubclass2014, Skill
 from CharacterContent.Features.SubClassFeatures2014.Druid import DruidShepherdFeatures
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -76,7 +77,7 @@ class DruidShepherdMulticlassBuilder(DruidMulticlassBuilder):
         self,
         druid_level_features: ClassBuilder.BaseClassLevelFeatures,
         druid_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             druid_level_features=druid_level_features,

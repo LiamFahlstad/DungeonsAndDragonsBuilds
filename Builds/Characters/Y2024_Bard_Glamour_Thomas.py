@@ -15,14 +15,10 @@ from CharacterContent.Classes.SubClasses2024.BardGlamour import (
 from CharacterContent.Features.CharacterFeats import Backgrounds, OriginFeats
 from CharacterContent.Items import Armor, Items
 from CharacterContent.Species import Human
-from CharacterContent.Spells.SpellLists import (
-    BardLevel0Spells,
-    BardLevel1Spells,
-    BardLevel2Spells,
-)
 from CharacterContent.ToolProficiencies.Proficiencies import Lute
 from Core.Definitions import Ability, Skill
 from Model.AbilityScores import PointBuyAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def get_starter_class_builder():
@@ -67,22 +63,22 @@ def get_starter_class_builder():
         base_class_level_features=ClassBuilder.BaseClassLevelFeatures(
             base_class_features_by_level={
                 1: BardLevel1(
-                    cantrip_1=BardLevel0Spells.VICIOUS_MOCKERY,
-                    cantrip_2=BardLevel0Spells.MINOR_ILLUSION,
-                    spell_1=BardLevel1Spells.DISSONANT_WHISPERS,
-                    spell_2=BardLevel1Spells.HEALING_WORD,
-                    spell_3=BardLevel1Spells.FAERIE_FIRE,
-                    spell_4=BardLevel1Spells.LONGSTRIDER,
+                    cantrip_1=Spells.ViciousMockery,
+                    cantrip_2=Spells.MinorIllusion,
+                    spell_1=Spells.DissonantWhispers,
+                    spell_2=Spells.HealingWord,
+                    spell_3=Spells.FaerieFire,
+                    spell_4=Spells.Longstrider,
                 ),
                 2: BardLevel2(
                     # Only 1st-level slots at Bard 2: Sleep is a placeholder
                     # swapped for Shatter at level 3 (replace_spells).
-                    spell=BardLevel1Spells.SLEEP,
+                    spell=Spells.Sleep,
                     skill_expertise_1=Skill.PERSUASION,
                     skill_expertise_2=Skill.PERCEPTION,
                 ),
                 3: BardLevel3(
-                    spell=BardLevel2Spells.SUGGESTION,
+                    spell=Spells.Suggestion,
                 ),
             },
             subclass_features_by_level={
@@ -90,7 +86,7 @@ def get_starter_class_builder():
             },
         ),
         replace_spells={
-            BardLevel1Spells.SLEEP: BardLevel2Spells.SHATTER,
+            Spells.Sleep: Spells.Shatter,
         },
     )
 

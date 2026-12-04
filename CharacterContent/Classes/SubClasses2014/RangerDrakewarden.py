@@ -12,7 +12,8 @@ from Core.Definitions import DamageType, RangerSubclass2014, Skill
 from CharacterContent.Features.SubClassFeatures2014.Ranger import (
     RangerDrakewardenFeatures,
 )
-from CharacterContent.Spells.SpellLists import ClericLevel0Spells
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -28,7 +29,7 @@ class RangerDrakewardenLevel3(ClassBuilder.SubclassLevel3):
         data.add_feature(
             RangerDrakewardenFeatures.DrakeCompanion(damage_type=self.damage_type)
         )
-        data.add_cantrip(ClericLevel0Spells.THAUMATURGY)
+        data.add_cantrip(Spells.Thaumaturgy)
 
 
 @attr.dataclass
@@ -84,7 +85,7 @@ class RangerDrakewardenMulticlassBuilder(RangerMulticlassBuilder):
         self,
         ranger_level_features: ClassBuilder.BaseClassLevelFeatures,
         ranger_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             ranger_level_features=ranger_level_features,

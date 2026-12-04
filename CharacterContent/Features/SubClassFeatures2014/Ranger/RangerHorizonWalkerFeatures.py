@@ -7,10 +7,10 @@ from Model.Content.Feature import (
     FeatureDice,
 )
 from Core.Definitions import CharacterClass
-from CharacterContent.Spells.SpellLists import WizardLevel7Spells
 from Model.Spells import FeatureSpell
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph, Table
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 class HorizonWalkerSpells(Feature):
@@ -166,7 +166,7 @@ class EtherealStep(Feature):
     def granted_spells(self) -> list[FeatureSpell]:
         return [
             FeatureSpell(
-                WizardLevel7Spells.ETHEREALNESS,
+                Spells.Etherealness,
                 ruling="Cast without a spell slot once per Short or Long Rest via Ethereal Step; spell ends at the end of the current turn",
             )
         ]

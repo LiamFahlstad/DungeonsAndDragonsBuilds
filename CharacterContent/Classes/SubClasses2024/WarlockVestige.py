@@ -18,6 +18,7 @@ from CharacterContent.Features.SubClassFeatures.Warlock import WarlockVestigeFea
 from CharacterContent.Features.SubClassFeatures.Warlock.WarlockVestigeFeatures import (
     VESTIGE_DOMAIN_SPELLS,
 )
+from Model.Content.SpellList import SpellPick
 
 
 def _add_domain_spells(data: Grants, domain: WarlockVestigeDomain, level: int) -> None:
@@ -122,7 +123,7 @@ class WarlockVestigeMulticlassBuilder(WarlockMulticlassBuilder):
         self,
         warlock_level_features: ClassBuilder.BaseClassLevelFeatures,
         warlock_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             warlock_level_features=warlock_level_features,

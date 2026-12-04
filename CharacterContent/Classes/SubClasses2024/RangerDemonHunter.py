@@ -14,43 +14,32 @@ from CharacterContent.Features.SubClassFeatures.Ranger import RangerDemonHunterF
 from CharacterContent.Features.SubClassFeatures.Ranger.RangerDemonHunterFeatures import (
     DemonHunterSpecialization,
 )
-from CharacterContent.Spells.SpellLists import (
-    AbjurationLevel4Spells,
-    ConjurationLevel2Spells,
-    ConjurationLevel5Spells,
-    EvocationLevel1Spells,
-    EvocationLevel2Spells,
-    EvocationLevel4Spells,
-    EvocationLevel5Spells,
-    NecromancyLevel1Spells,
-    NecromancyLevel3Spells,
-    TransmutationLevel1Spells,
-    TransmutationLevel3Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellClass, SpellPick
 
 # Demon Hunter Spells table, the specialization columns: (column, Ranger
 # level) -> spell.
-_SPECIALIZATION_SPELLS: dict[DemonHunterSpecialization, dict[int, str]] = {
+_SPECIALIZATION_SPELLS: dict[DemonHunterSpecialization, dict[int, SpellClass]] = {
     DemonHunterSpecialization.DEVOURER: {
-        3: NecromancyLevel1Spells.CONSUME_SOUL,
-        5: ConjurationLevel2Spells.MISTY_STEP,
-        9: NecromancyLevel3Spells.SOUL_REAP,
-        13: EvocationLevel4Spells.COLLAPSING_STAR,
-        17: ConjurationLevel5Spells.STEEL_WIND_STRIKE,
+        3: Spells.ConsumeSoul,
+        5: Spells.MistyStep,
+        9: Spells.SoulReap,
+        13: Spells.CollapsingStar,
+        17: Spells.SteelWindStrike,
     },
     DemonHunterSpecialization.HAVOC: {
-        3: TransmutationLevel1Spells.FEL_RUSH,
-        5: EvocationLevel2Spells.EYE_BEAM,
-        9: TransmutationLevel3Spells.BLINK,
-        13: EvocationLevel4Spells.FIRE_SHIELD,
-        17: ConjurationLevel5Spells.CONJURE_VOLLEY,
+        3: Spells.FelRush,
+        5: Spells.EyeBeam,
+        9: Spells.Blink,
+        13: Spells.FireShield,
+        17: Spells.ConjureVolley,
     },
     DemonHunterSpecialization.VENGEANCE: {
-        3: EvocationLevel1Spells.INFERNAL_STRIKE,
-        5: EvocationLevel2Spells.FIERY_BRAND,
-        9: TransmutationLevel3Spells.DEMON_SPIKES,
-        13: AbjurationLevel4Spells.BANISHMENT,
-        17: ConjurationLevel5Spells.SIGIL_OF_CHAINS,
+        3: Spells.InfernalStrike,
+        5: Spells.FieryBrand,
+        9: Spells.DemonSpikes,
+        13: Spells.Banishment,
+        17: Spells.SigilOfChains,
     },
 }
 
@@ -87,7 +76,7 @@ class RangerDemonHunterLevel3(ClassBuilder.SubclassLevel3):
         )
         data.add_feature(RangerDemonHunterFeatures.SoulFragments())
         data.add_feature(RangerDemonHunterFeatures.SpectralSight())
-        data.add_spell(EvocationLevel1Spells.THROW_GLAIVE)
+        data.add_spell(Spells.ThrowGlaive)
         _add_specialization_spell(data, self.specialization, 3)
 
 
@@ -99,7 +88,7 @@ class RangerDemonHunterLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(EvocationLevel2Spells.SIGIL_OF_FLAME)
+        data.add_spell(Spells.SigilOfFlame)
         _add_specialization_spell(data, self.specialization, 5)
 
 
@@ -123,7 +112,7 @@ class RangerDemonHunterLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(TransmutationLevel3Spells.METAMORPHOSIS)
+        data.add_spell(Spells.Metamorphosis)
         _add_specialization_spell(data, self.specialization, 9)
 
 
@@ -148,7 +137,7 @@ class RangerDemonHunterLevel13(ClassBuilder.SubclassLevel13):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(EvocationLevel4Spells.CHAOS_NOVA)
+        data.add_spell(Spells.ChaosNova)
         _add_specialization_spell(data, self.specialization, 13)
 
 
@@ -173,7 +162,7 @@ class RangerDemonHunterLevel17(ClassBuilder.SubclassLevel17):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(EvocationLevel5Spells.DESTRUCTIVE_WAVE)
+        data.add_spell(Spells.DestructiveWave)
         _add_specialization_spell(data, self.specialization, 17)
 
 
@@ -206,7 +195,7 @@ class RangerDemonHunterMulticlassBuilder(RangerMulticlassBuilder):
         self,
         ranger_level_features: ClassBuilder.BaseClassLevelFeatures,
         ranger_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             ranger_level_features=ranger_level_features,

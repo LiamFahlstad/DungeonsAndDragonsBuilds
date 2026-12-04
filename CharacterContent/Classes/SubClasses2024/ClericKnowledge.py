@@ -11,19 +11,8 @@ from Model.Grants import Grants
 from Core.Definitions import ClericSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Cleric import ClericKnowledgeFeatures
 from CharacterContent.Features.ClassFeatures.Cleric import ClericFeatures
-from CharacterContent.Spells.SpellLists import (
-    BardLevel3Spells,
-    ClericLevel1Spells,
-    ClericLevel3Spells,
-    ClericLevel4Spells,
-    DivinationLevel1Spells,
-    DivinationLevel2Spells,
-    DivinationLevel3Spells,
-    DivinationLevel4Spells,
-    DivinationLevel5Spells,
-    EnchantmentLevel4Spells,
-    WarlockLevel5Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -38,23 +27,15 @@ class ClericKnowledgeLevel3(ClassBuilder.SubclassLevel3):
 
         additional_ruling = "As a Magic action, you can expend one use of your Channel Divinity to cast this spell. As part of that action, you cast that spell without expending a spell slot or needing Material components."
 
-        data.add_spell(ClericLevel1Spells.COMMAND)
+        data.add_spell(Spells.Command)
         data.add_spell(
-            DivinationLevel1Spells.COMPREHEND_LANGUAGES,
+            Spells.ComprehendLanguages,
             additional_ruling=additional_ruling,
         )
-        data.add_spell(
-            DivinationLevel1Spells.DETECT_MAGIC, additional_ruling=additional_ruling
-        )
-        data.add_spell(
-            DivinationLevel2Spells.DETECT_THOUGHTS, additional_ruling=additional_ruling
-        )
-        data.add_spell(
-            DivinationLevel1Spells.IDENTIFY, additional_ruling=additional_ruling
-        )
-        data.add_spell(
-            DivinationLevel2Spells.MIND_SPIKE, additional_ruling=additional_ruling
-        )
+        data.add_spell(Spells.DetectMagic, additional_ruling=additional_ruling)
+        data.add_spell(Spells.DetectThoughts, additional_ruling=additional_ruling)
+        data.add_spell(Spells.Identify, additional_ruling=additional_ruling)
+        data.add_spell(Spells.MindSpike, additional_ruling=additional_ruling)
 
         data.add_feature(
             ClericKnowledgeFeatures.MindMagic(), extends=ClericFeatures.ChannelDivinity
@@ -76,10 +57,10 @@ class ClericKnowledgeLevel5(ClassBuilder.SubclassLevel5):
     ) -> None:
         additional_ruling = "As a Magic action, you can expend one use of your Channel Divinity to cast this spell. As part of that action, you cast that spell without expending a spell slot or needing Material components."
 
-        data.add_spell(ClericLevel3Spells.DISPEL_MAGIC)
-        data.add_spell(BardLevel3Spells.NONDETECTION)
+        data.add_spell(Spells.DispelMagic)
+        data.add_spell(Spells.Nondetection)
         data.add_spell(
-            DivinationLevel3Spells.TONGUES,
+            Spells.Tongues,
             additional_ruling=additional_ruling,
         )
 
@@ -104,11 +85,11 @@ class ClericKnowledgeLevel7(ClassBuilder.SubclassLevel7):
         additional_ruling = "As a Magic action, you can expend one use of your Channel Divinity to cast this spell. As part of that action, you cast that spell without expending a spell slot or needing Material components."
 
         data.add_spell(
-            DivinationLevel4Spells.ARCANE_EYE,
+            Spells.ArcaneEye,
             additional_ruling=additional_ruling,
         )
-        data.add_spell(ClericLevel4Spells.BANISHMENT)
-        data.add_spell(EnchantmentLevel4Spells.CONFUSION)
+        data.add_spell(Spells.Banishment)
+        data.add_spell(Spells.Confusion)
 
 
 @attr.dataclass
@@ -121,15 +102,15 @@ class ClericKnowledgeLevel9(ClassBuilder.SubclassLevel9):
         additional_ruling = "As a Magic action, you can expend one use of your Channel Divinity to cast this spell. As part of that action, you cast that spell without expending a spell slot or needing Material components."
 
         data.add_spell(
-            DivinationLevel5Spells.LEGEND_LORE,
+            Spells.LegendLore,
             additional_ruling=additional_ruling,
         )
         data.add_spell(
-            DivinationLevel5Spells.SCRYING,
+            Spells.Scrying,
             additional_ruling=additional_ruling,
         )
         data.add_spell(
-            WarlockLevel5Spells.SYNAPTIC_STATIC,
+            Spells.SynapticStatic,
         )
 
 
@@ -160,7 +141,7 @@ class ClericKnowledgeMulticlassBuilder(ClericMulticlassBuilder):
         self,
         cleric_level_features: ClassBuilder.BaseClassLevelFeatures,
         cleric_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             cleric_level_features=cleric_level_features,

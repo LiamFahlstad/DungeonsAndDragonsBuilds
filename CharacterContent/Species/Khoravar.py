@@ -2,7 +2,7 @@ from Model.Grants import Grants
 from Core.Definitions import Ability, CreatureSize, Skill
 from CharacterContent.Features.SpeciesFeatures import KhoravarFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder
-from CharacterContent.Spells.SpellLists import BardLevel0Spells
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 class KhoravarSpeciesBuilder(SpeciesBuilder):
@@ -35,6 +35,6 @@ class KhoravarSpeciesBuilder(SpeciesBuilder):
         data.add_feature(KhoravarFeatures.Darkvision(60))
         data.add_feature(KhoravarFeatures.FeyAncestry())
         data.add_feature(KhoravarFeatures.FeyGift())
-        data.add_cantrip(BardLevel0Spells.FRIENDS, self.spell_casting_ability)
+        data.add_cantrip(Spells.Friends, self.spell_casting_ability)
         data.add_feature(KhoravarFeatures.LethargyResilience())
         data.add_feature(KhoravarFeatures.SkillVersatility(self.skill_versatility))

@@ -26,13 +26,13 @@ from CharacterContent.Spells.SpellFactory import (
     SpellRules,
     UnknownSpell,
 )
-from CharacterContent.Spells.SpellFactory.Enums import (
+from Model.Content.SpellEnums import (
     CastingTimeType,
     DurationType,
     RangeType,
     School,
 )
-from CharacterContent.Spells.SpellFactory.SpellFields import (
+from Model.Content.SpellFields import (
     CastingTime,
     Components,
     Duration,
@@ -491,7 +491,7 @@ def test_adding_to_a_module_keeps_what_is_there(tmp_path):
     path = tmp_path / "Level1.py"
     path.write_text(
         '"""Doc."""\n\nfrom Model.Content.Summons import SummonSpec\n'
-        "from CharacterContent.Spells.SpellFactory.ClassSpell import ClassSpell\n\n\n"
+        "from Model.Content.ClassSpell import ClassSpell\n\n\n"
         "class Old(ClassSpell):\n    pass  # edited by hand\n\n\nSPELLS = [Old]\n",
         encoding="utf-8",
     )
@@ -556,7 +556,7 @@ def test_a_class_can_be_written_with_other_combat_effects():
 
 _MODULE = '''"""Doc."""
 
-from CharacterContent.Spells.SpellFactory.ClassSpell import ClassSpell
+from Model.Content.ClassSpell import ClassSpell
 
 
 class HasOne(ClassSpell):

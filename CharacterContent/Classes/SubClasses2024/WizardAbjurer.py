@@ -24,6 +24,7 @@ from CharacterContent.Spells.SpellLists import (
 from Model.CharacterSources import SpellSource
 from CharacterContent.Spells import Lists
 from Model.Content.SpellList import SpellPick
+from CharacterContent.Spells import SpellClasses as Spells
 
 AbjurationSpellsUpTo2: TypeAlias = AbjurationLevel1Spells | AbjurationLevel2Spells
 
@@ -111,8 +112,8 @@ class AbjurerWizardLevel10(ClassBuilder.SubclassLevel10):
         data: Grants,
     ) -> None:
         data.add_feature(WizardAbjurerFeatures.SpellBreaker())
-        data.add_spell(AbjurationLevel3Spells.COUNTERSPELL)
-        data.add_spell(AbjurationLevel3Spells.DISPEL_MAGIC)
+        data.add_spell(Spells.Counterspell)
+        data.add_spell(Spells.DispelMagic)
 
 
 @attr.dataclass
@@ -186,7 +187,7 @@ class AbjurerWizardMulticlassBuilder(WizardMulticlassBuilder):
         self,
         wizard_level_features: ClassBuilder.BaseClassLevelFeatures,
         wizard_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             wizard_level_features=wizard_level_features,

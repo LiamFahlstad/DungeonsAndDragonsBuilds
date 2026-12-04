@@ -2,7 +2,6 @@ from typing import Optional
 
 import attr
 
-import CharacterContent.Spells.SpellLists as SpellDefinitions
 from CharacterContent.Classes.BaseClasses import ClassBuilder
 from CharacterContent.Classes.BaseClasses.BardBase import (
     BardMulticlassBuilder,
@@ -12,6 +11,8 @@ from Model.Grants import Grants
 from Core.Definitions import BardSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Bard import BardGlamourFeatures
 from CharacterContent.Features.ClassFeatures.Bard import BardFeatures
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -20,8 +21,8 @@ class BardGlamourLevel3(ClassBuilder.SubclassLevel3):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(SpellDefinitions.BardLevel1Spells.CHARM_PERSON)
-        data.add_spell(SpellDefinitions.BardLevel2Spells.MIRROR_IMAGE)
+        data.add_spell(Spells.CharmPerson)
+        data.add_spell(Spells.MirrorImage)
         data.add_feature(BardGlamourFeatures.BeguilingMagic())
         data.add_feature(
             BardGlamourFeatures.MantleOfInspiration(),
@@ -35,7 +36,7 @@ class BardGlamourLevel6(ClassBuilder.SubclassLevel6):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(SpellDefinitions.BardLevel1Spells.COMMAND)
+        data.add_spell(Spells.Command)
         data.add_feature(
             BardGlamourFeatures.MantleOfMajesty(),
             extends=BardFeatures.BardicInspiration,
@@ -69,7 +70,7 @@ class BardGlamourMulticlassBuilder(BardMulticlassBuilder):
         self,
         bard_level_features: ClassBuilder.BaseClassLevelFeatures,
         bard_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             bard_level_features=bard_level_features,

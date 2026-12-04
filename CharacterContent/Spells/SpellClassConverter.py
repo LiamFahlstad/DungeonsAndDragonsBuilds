@@ -61,13 +61,13 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from CharacterContent.Spells.SpellFactory import DataSpell, SpellFactory  # noqa: E402
-from CharacterContent.Spells.SpellFactory.ClassSpell import (  # noqa: E402
+from Model.Content.ClassSpell import (  # noqa: E402
     ClassSpell,
     RecordStamp,
     SpellRules,
 )
-from CharacterContent.Spells.SpellFactory.Enums import School  # noqa: E402
-from CharacterContent.Spells.SpellFactory.SpellFields import (  # noqa: E402
+from Model.Content.SpellEnums import School  # noqa: E402
+from Model.Content.SpellFields import (  # noqa: E402
     CastingTime,
     Components,
     Duration,
@@ -88,16 +88,16 @@ _IMPORTS = {
     "Condition": "Core.Definitions",
     "CreatureSize": "Core.Definitions",
     "DamageType": "Core.Definitions",
-    "AreaShape": "CharacterContent.Spells.SpellFactory.Enums",
-    "CastingTimeType": "CharacterContent.Spells.SpellFactory.Enums",
-    "DurationType": "CharacterContent.Spells.SpellFactory.Enums",
-    "RangeType": "CharacterContent.Spells.SpellFactory.Enums",
-    "School": "CharacterContent.Spells.SpellFactory.Enums",
-    "Area": "CharacterContent.Spells.SpellFactory.SpellFields",
-    "CastingTime": "CharacterContent.Spells.SpellFactory.SpellFields",
-    "Components": "CharacterContent.Spells.SpellFactory.SpellFields",
-    "Duration": "CharacterContent.Spells.SpellFactory.SpellFields",
-    "Range": "CharacterContent.Spells.SpellFactory.SpellFields",
+    "AreaShape": "Model.Content.SpellEnums",
+    "CastingTimeType": "Model.Content.SpellEnums",
+    "DurationType": "Model.Content.SpellEnums",
+    "RangeType": "Model.Content.SpellEnums",
+    "School": "Model.Content.SpellEnums",
+    "Area": "Model.Content.SpellFields",
+    "CastingTime": "Model.Content.SpellFields",
+    "Components": "Model.Content.SpellFields",
+    "Duration": "Model.Content.SpellFields",
+    "Range": "Model.Content.SpellFields",
     "ActionType": "Model.Content.ActionType",
     "AreaCover": "Model.Content.CombatArea",
     "AreaSight": "Model.Content.CombatArea",
@@ -158,9 +158,9 @@ _IMPORTS = {
     "Paragraph": "Model.Content.FeatureText",
     "Table": "Model.Content.FeatureText",
     "CharacterView": "Model.View",
-    "ClassSpell": "CharacterContent.Spells.SpellFactory.ClassSpell",
-    "SpellRules": "CharacterContent.Spells.SpellFactory.ClassSpell",
-    "RecordStamp": "CharacterContent.Spells.SpellFactory.ClassSpell",
+    "ClassSpell": "Model.Content.ClassSpell",
+    "SpellRules": "Model.Content.ClassSpell",
+    "RecordStamp": "Model.Content.ClassSpell",
 }
 # Fields written positionally even though they have a default, as the
 # hand-written code does: Option("Name", (blocks)), CombatDamage(dice, type,
@@ -651,7 +651,7 @@ def package_init() -> str:
         'converter\'s package_init(); a test checks this file is current)."""\n\n'
         f"{imports}\n"
         + "".join(class_imports)
-        + "from CharacterContent.Spells.SpellFactory.ClassSpell import ClassSpell\n\n"
+        + "from Model.Content.ClassSpell import ClassSpell\n\n"
         f"MODULES: tuple = ({listed})\n\n"
         "# Each class by its spell's name: what ClassSpell.named() reads.\n"
         "_BY_NAME: dict[str, type[ClassSpell]] = {}\n"

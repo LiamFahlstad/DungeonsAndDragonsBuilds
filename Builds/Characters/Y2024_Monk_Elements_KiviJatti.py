@@ -29,10 +29,10 @@ from CharacterContent.Features.ClassFeatures.Monk import MonkFeatures
 from CharacterContent.Features.SpeciesFeatures import GoliathFeatures
 from CharacterContent.Items import Items, Weapons
 from CharacterContent.Species import Goliath
-from CharacterContent.Spells import SpellLists
 from CharacterContent.ToolProficiencies.Proficiencies import Drum, NavigatorsTools
 from Core.Definitions import Ability, Skill
 from Model.AbilityScores import PointBuyAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def get_starter_class_builder():
@@ -148,8 +148,8 @@ class Y2024MonkElementsKiviJattiCharacterBuilder(CharacterBuilder):
                 (Items.PotionOfInvisibility(), 1),
                 (Items.PotionOfSpeed(), 1),
                 (Items.PotionOfResistance(), 1),
-                (Items.Scroll(SpellLists.AbjurationLevel1Spells.HEALING_WORD), 1),
-                (Items.Scroll(SpellLists.ConjurationLevel2Spells.MISTY_STEP), 1),
+                (Items.Scroll(Spells.HealingWord), 1),
+                (Items.Scroll(Spells.MistyStep), 1),
             ],
         )
         # Adventure to Ashelm: a Curse-Energy Bandage, infused bindings that

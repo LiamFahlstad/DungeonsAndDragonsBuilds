@@ -33,8 +33,8 @@ from CharacterContent.Features.CharacterFeats import (
     OriginFeats,
 )
 from CharacterContent.Species import Gnome
-from CharacterContent.Spells import SpellLists as SpellDefinitions
 from Model.AbilityScores import StandardArrayAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def get_starter_class_builder():
@@ -74,20 +74,20 @@ def get_starter_class_builder():
         base_class_level_features=ClassBuilder.BaseClassLevelFeatures(
             base_class_features_by_level={
                 1: WizardLevel1(
-                    cantrip_1=SpellDefinitions.WizardLevel0Spells.FIRE_BOLT,
-                    cantrip_2=SpellDefinitions.WizardLevel0Spells.MAGE_HAND,
-                    cantrip_3=SpellDefinitions.WizardLevel0Spells.PRESTIDIGITATION,
-                    spell_1=SpellDefinitions.WizardLevel1Spells.SHIELD,
-                    spell_2=SpellDefinitions.WizardLevel1Spells.MAGE_ARMOR,
-                    spell_3=SpellDefinitions.WizardLevel1Spells.IDENTIFY,
-                    spell_4=SpellDefinitions.WizardLevel1Spells.DETECT_MAGIC,
+                    cantrip_1=Spells.FireBolt,
+                    cantrip_2=Spells.MageHand,
+                    cantrip_3=Spells.Prestidigitation,
+                    spell_1=Spells.Shield,
+                    spell_2=Spells.MageArmor,
+                    spell_3=Spells.Identify,
+                    spell_4=Spells.DetectMagic,
                 ),
                 2: WizardLevel2(
                     skill_expertise=Skill.ARCANA,
-                    spell=SpellDefinitions.WizardLevel1Spells.COMPREHEND_LANGUAGES,
+                    spell=Spells.ComprehendLanguages,
                 ),
                 3: WizardLevel3(
-                    spell=SpellDefinitions.WizardLevel2Spells.MIRROR_IMAGE,
+                    spell=Spells.MirrorImage,
                 ),
                 4: WizardLevel4(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -95,18 +95,18 @@ def get_starter_class_builder():
                             (Ability.INTELLIGENCE, 2),
                         ]
                     ),
-                    cantrip=SpellDefinitions.WizardLevel0Spells.RAY_OF_FROST,
-                    spell=SpellDefinitions.WizardLevel2Spells.ARCANE_LOCK,
+                    cantrip=Spells.RayOfFrost,
+                    spell=Spells.ArcaneLock,
                 ),
                 5: WizardLevel5(
-                    spell_1=SpellDefinitions.WizardLevel3Spells.COUNTERSPELL,
-                    spell_2=SpellDefinitions.WizardLevel3Spells.DISPEL_MAGIC,
+                    spell_1=Spells.Counterspell,
+                    spell_2=Spells.DispelMagic,
                 ),
                 6: WizardLevel6(
-                    spell=SpellDefinitions.WizardLevel3Spells.FIREBALL,
+                    spell=Spells.Fireball,
                 ),
                 7: WizardLevel7(
-                    spell=SpellDefinitions.WizardLevel4Spells.BANISHMENT,
+                    spell=Spells.Banishment,
                 ),
                 8: WizardLevel8(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -114,18 +114,18 @@ def get_starter_class_builder():
                             (Ability.INTELLIGENCE, 2),
                         ]
                     ),
-                    spell=SpellDefinitions.WizardLevel4Spells.STONESKIN,
+                    spell=Spells.Stoneskin,
                 ),
                 9: WizardLevel9(
-                    spell_1=SpellDefinitions.WizardLevel5Spells.WALL_OF_FORCE,
-                    spell_2=SpellDefinitions.WizardLevel5Spells.CONE_OF_COLD,
+                    spell_1=Spells.WallOfForce,
+                    spell_2=Spells.ConeOfCold,
                 ),
                 10: WizardLevel10(
-                    cantrip=SpellDefinitions.WizardLevel0Spells.FROSTBITE,
-                    spell=SpellDefinitions.WizardLevel5Spells.WALL_OF_STONE,
+                    cantrip=Spells.Frostbite,
+                    spell=Spells.WallOfStone,
                 ),
                 11: WizardLevel11(
-                    spell=SpellDefinitions.WizardLevel6Spells.GLOBE_OF_INVULNERABILITY,
+                    spell=Spells.GlobeOfInvulnerability,
                 ),
                 12: WizardLevel12(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -135,10 +135,10 @@ def get_starter_class_builder():
                     ),
                 ),
                 13: WizardLevel13(
-                    spell=SpellDefinitions.WizardLevel7Spells.PLANE_SHIFT,
+                    spell=Spells.PlaneShift,
                 ),
                 14: WizardLevel14(
-                    spell=SpellDefinitions.WizardLevel7Spells.SIMULACRUM,
+                    spell=Spells.Simulacrum,
                 ),
             },
             subclass_features_by_level={

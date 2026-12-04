@@ -12,17 +12,8 @@ from Core.Definitions import ArtificerSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Artificer import (
     ArtificerArtilleristFeatures,
 )
-from CharacterContent.Spells.SpellLists import (
-    BardLevel1Spells,
-    BardLevel2Spells,
-    DruidLevel3Spells,
-    DruidLevel4Spells,
-    DruidLevel5Spells,
-    SorcererLevel1Spells,
-    SorcererLevel2Spells,
-    SorcererLevel3Spells,
-    WizardLevel5Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -34,8 +25,8 @@ class ArtificerArtilleristLevel3(ClassBuilder.SubclassLevel3):
         data.add_feature(ArtificerArtilleristFeatures.ToolsOfTheTrade())
         data.add_feature(ArtificerArtilleristFeatures.Spells())
         data.add_feature(ArtificerArtilleristFeatures.EldritchCannon())
-        data.add_spell(SorcererLevel1Spells.SHIELD)
-        data.add_spell(BardLevel1Spells.THUNDERWAVE)
+        data.add_spell(Spells.Shield)
+        data.add_spell(Spells.Thunderwave)
 
 
 @attr.dataclass
@@ -45,8 +36,8 @@ class ArtificerArtilleristLevel5(ClassBuilder.SubclassLevel5):
         data: Grants,
     ) -> None:
         data.add_feature(ArtificerArtilleristFeatures.ArcaneFirearm())
-        data.add_spell(SorcererLevel2Spells.SCORCHING_RAY)
-        data.add_spell(BardLevel2Spells.SHATTER)
+        data.add_spell(Spells.ScorchingRay)
+        data.add_spell(Spells.Shatter)
 
 
 @attr.dataclass
@@ -59,8 +50,8 @@ class ArtificerArtilleristLevel9(ClassBuilder.SubclassLevel9):
             ArtificerArtilleristFeatures.ExplosiveCannon(),
             extends=ArtificerArtilleristFeatures.EldritchCannon,
         )
-        data.add_spell(SorcererLevel3Spells.FIREBALL)
-        data.add_spell(DruidLevel3Spells.WIND_WALL)
+        data.add_spell(Spells.Fireball)
+        data.add_spell(Spells.WindWall)
 
 
 @attr.dataclass
@@ -69,8 +60,8 @@ class ArtificerArtilleristLevel13(ClassBuilder.SubclassLevel13):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(DruidLevel4Spells.ICE_STORM)
-        data.add_spell(DruidLevel4Spells.WALL_OF_FIRE)
+        data.add_spell(Spells.IceStorm)
+        data.add_spell(Spells.WallOfFire)
 
 
 @attr.dataclass
@@ -91,8 +82,8 @@ class ArtificerArtilleristLevel17(ClassBuilder.SubclassLevel17):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(DruidLevel5Spells.CONE_OF_COLD)
-        data.add_spell(WizardLevel5Spells.WALL_OF_FORCE)
+        data.add_spell(Spells.ConeOfCold)
+        data.add_spell(Spells.WallOfForce)
 
 
 class ArtificerArtilleristCustomStarterClassArgs(ArtificerCustomStarterClassArgs):
@@ -112,7 +103,7 @@ class ArtificerArtilleristMulticlassBuilder(ArtificerMulticlassBuilder):
         self,
         artificer_level_features: ClassBuilder.BaseClassLevelFeatures,
         artificer_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             artificer_level_features=artificer_level_features,

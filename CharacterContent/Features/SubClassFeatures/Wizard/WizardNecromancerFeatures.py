@@ -11,14 +11,11 @@ from Model.Content.Feature import (
 )
 from Model.Content.Improvements import DamageResistance
 from Model.Ledger.LedgerWriter import LedgerWriter
-from CharacterContent.Spells.SpellLists import (
-    NecromancyLevel3Spells,
-    WizardLevel1Spells,
-)
 from Model.Spells import FeatureSpell
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table
 from Core.Dice import Dice
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 class NecromancySavant(Feature):
@@ -62,7 +59,7 @@ class NecromancySpellbook(Feature):
     def granted_spells(self) -> list[FeatureSpell]:
         return [
             FeatureSpell(
-                WizardLevel1Spells.FIND_FAMILIAR,
+                Spells.FindFamiliar,
                 ruling="In your spellbook; can take a Skeleton or Zombie form, or a normal form with the Undead creature type",
             )
         ]
@@ -174,7 +171,7 @@ class UndeadThralls(Feature):
     def granted_spells(self) -> list[FeatureSpell]:
         return [
             FeatureSpell(
-                NecromancyLevel3Spells.ANIMATE_DEAD,
+                Spells.AnimateDead,
                 ruling="Always prepared; cast once without a spell slot per Long Rest. Whenever you start casting it, you can increase its effective level by 1",
             )
         ]

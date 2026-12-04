@@ -38,8 +38,8 @@ from CharacterContent.Features.CharacterFeats import (
 )
 from CharacterContent.Items import Weapons
 from CharacterContent.Species import Human
-from CharacterContent.Spells import SpellLists as SpellDefinitions
 from Model.AbilityScores import StandardArrayAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def get_starter_class_builder():
@@ -80,54 +80,54 @@ def get_starter_class_builder():
         base_class_level_features=ClassBuilder.BaseClassLevelFeatures(
             base_class_features_by_level={
                 1: SorcererLevel1(
-                    cantrip_1=SpellDefinitions.SorcererLevel0Spells.FIRE_BOLT,
-                    cantrip_2=SpellDefinitions.SorcererLevel0Spells.LIGHT,
-                    cantrip_3=SpellDefinitions.SorcererLevel0Spells.PRESTIDIGITATION,
-                    cantrip_4=SpellDefinitions.SorcererLevel0Spells.MAGE_HAND,
-                    spell_1=SpellDefinitions.SorcererLevel1Spells.SHIELD,
-                    spell_2=SpellDefinitions.SorcererLevel1Spells.FALSE_LIFE,
+                    cantrip_1=Spells.FireBolt,
+                    cantrip_2=Spells.Light,
+                    cantrip_3=Spells.Prestidigitation,
+                    cantrip_4=Spells.MageHand,
+                    spell_1=Spells.Shield,
+                    spell_2=Spells.FalseLife,
                 ),
                 2: SorcererLevel2(
-                    spell_1=SpellDefinitions.SorcererLevel1Spells.FOG_CLOUD,
-                    spell_2=SpellDefinitions.SorcererLevel1Spells.EXPEDITIOUS_RETREAT,
+                    spell_1=Spells.FogCloud,
+                    spell_2=Spells.ExpeditiousRetreat,
                 ),
                 3: SorcererLevel3(
-                    spell_1=SpellDefinitions.SorcererLevel2Spells.AGANAZZARS_SCORCHER,
-                    spell_2=SpellDefinitions.SorcererLevel2Spells.BLUR,
+                    spell_1=Spells.AganazzarsScorcher,
+                    spell_2=Spells.Blur,
                 ),
                 4: SorcererLevel4(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
                         [(Ability.CHARISMA, 2)]
                     ),
-                    cantrip=SpellDefinitions.SorcererLevel0Spells.SHOCKING_GRASP,
-                    spell=SpellDefinitions.SorcererLevel2Spells.DUST_DEVIL,
+                    cantrip=Spells.ShockingGrasp,
+                    spell=Spells.DustDevil,
                 ),
                 5: SorcererLevel5(
-                    spell_1=SpellDefinitions.SorcererLevel3Spells.COUNTERSPELL,
-                    spell_2=SpellDefinitions.SorcererLevel3Spells.LIGHTNING_BOLT,
+                    spell_1=Spells.Counterspell,
+                    spell_2=Spells.LightningBolt,
                 ),
                 6: SorcererLevel6(
-                    spell=SpellDefinitions.SorcererLevel3Spells.BLINK,
+                    spell=Spells.Blink,
                 ),
                 7: SorcererLevel7(
-                    spell=SpellDefinitions.SorcererLevel4Spells.GREATER_INVISIBILITY,
+                    spell=Spells.GreaterInvisibility,
                 ),
                 8: SorcererLevel8(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
                         [(Ability.CHARISMA, 2)]
                     ),
-                    spell=SpellDefinitions.SorcererLevel4Spells.DIMENSION_DOOR,
+                    spell=Spells.DimensionDoor,
                 ),
                 9: SorcererLevel9(
-                    spell_1=SpellDefinitions.SorcererLevel5Spells.CONE_OF_COLD,
-                    spell_2=SpellDefinitions.SorcererLevel5Spells.CONTROL_WINDS,
+                    spell_1=Spells.ConeOfCold,
+                    spell_2=Spells.ControlWinds,
                 ),
                 10: SorcererLevel10(
-                    cantrip=SpellDefinitions.SorcererLevel0Spells.THUNDERCLAP,
-                    spell=SpellDefinitions.SorcererLevel5Spells.CLOUDKILL,
+                    cantrip=Spells.Thunderclap,
+                    spell=Spells.Cloudkill,
                 ),
                 11: SorcererLevel11(
-                    spell=SpellDefinitions.SorcererLevel5Spells.TELEKINESIS,
+                    spell=Spells.Telekinesis,
                 ),
                 12: SorcererLevel12(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -135,11 +135,11 @@ def get_starter_class_builder():
                     ),
                 ),
                 13: SorcererLevel13(
-                    spell=SpellDefinitions.SorcererLevel5Spells.HOLD_MONSTER,
+                    spell=Spells.HoldMonster,
                 ),
                 14: SorcererLevel14(),
                 15: SorcererLevel15(
-                    spell=SpellDefinitions.SorcererLevel5Spells.ANIMATE_OBJECTS,
+                    spell=Spells.AnimateObjects,
                 ),
                 16: SorcererLevel16(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -147,10 +147,10 @@ def get_starter_class_builder():
                     ),
                 ),
                 17: SorcererLevel17(
-                    spell=SpellDefinitions.SorcererLevel5Spells.SUMMON_DRACONIC_SPIRIT,
+                    spell=Spells.SummonDraconicSpirit,
                 ),
                 18: SorcererLevel18(
-                    spell=SpellDefinitions.SorcererLevel5Spells.TELEPORTATION_CIRCLE,
+                    spell=Spells.TeleportationCircle,
                 ),
             },
             subclass_features_by_level={

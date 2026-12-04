@@ -27,8 +27,8 @@ from CharacterContent.Invocations.Definitions import (
     InvocationsLevel2,
 )
 from CharacterContent.Species import Human
-from CharacterContent.Spells import SpellLists as SpellDefs
 from Model.AbilityScores import StandardArrayAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 # Wizard 3 / Warlock 3 multiclass — two separate spell pools.
@@ -70,21 +70,21 @@ def get_starter_class_builder():
             base_class_features_by_level={
                 1: WizardLevel1(
                     # Safe cantrips: not in WarlockLevel0Spells
-                    cantrip_1=SpellDefs.WizardLevel0Spells.FIRE_BOLT,
-                    cantrip_2=SpellDefs.WizardLevel0Spells.SHOCKING_GRASP,
-                    cantrip_3=SpellDefs.WizardLevel0Spells.RAY_OF_FROST,
+                    cantrip_1=Spells.FireBolt,
+                    cantrip_2=Spells.ShockingGrasp,
+                    cantrip_3=Spells.RayOfFrost,
                     # Safe spells: not in WarlockLevel1Spells, not added by Archfey subclass
-                    spell_1=SpellDefs.WizardLevel1Spells.MAGE_ARMOR,
-                    spell_2=SpellDefs.WizardLevel1Spells.SHIELD,
-                    spell_3=SpellDefs.WizardLevel1Spells.MAGIC_MISSILE,
-                    spell_4=SpellDefs.WizardLevel1Spells.ALARM,
+                    spell_1=Spells.MageArmor,
+                    spell_2=Spells.Shield,
+                    spell_3=Spells.MagicMissile,
+                    spell_4=Spells.Alarm,
                 ),
                 2: WizardLevel2(
                     skill_expertise=Skill.ARCANA,
-                    spell=SpellDefs.WizardLevel1Spells.BURNING_HANDS,
+                    spell=Spells.BurningHands,
                 ),
                 3: WizardLevel3(
-                    spell=SpellDefs.WizardLevel2Spells.BLUR,
+                    spell=Spells.Blur,
                 ),
             },
             subclass_features_by_level={
@@ -101,21 +101,21 @@ def get_multiclass_builder():
             base_class_features_by_level={
                 1: WarlockLevel1(
                     # Safe cantrips: not used by Wizard above
-                    cantrip_1=SpellDefs.WarlockLevel0Spells.ELDRITCH_BLAST,
-                    cantrip_2=SpellDefs.WarlockLevel0Spells.CHILL_TOUCH,
+                    cantrip_1=Spells.EldritchBlast,
+                    cantrip_2=Spells.ChillTouch,
                     # Safe spells: not in WizardLevel1Spells
-                    spell_1=SpellDefs.WarlockLevel1Spells.HEX,
-                    spell_2=SpellDefs.WarlockLevel1Spells.ARMOR_OF_AGATHYS,
+                    spell_1=Spells.Hex,
+                    spell_2=Spells.ArmorOfAgathys,
                     eldritch_invocation=InvocationsLevel0.ELDRITCH_MIND,
                 ),
                 2: WarlockLevel2(
-                    spell=SpellDefs.WarlockLevel1Spells.TASHAS_HIDEOUS_LAUGHTER,
+                    spell=Spells.TashasHideousLaughter,
                     eldritch_invocation_1=InvocationsLevel2.AGONIZING_BLAST,
                     eldritch_invocation_2=InvocationsLevel2.REPELLING_BLAST,
                 ),
                 3: WarlockLevel3(
                     # Safe: not in Wizard spells; MISTY_STEP is added by Archfey subclass
-                    spell=SpellDefs.WarlockLevel2Spells.SPIDER_CLIMB,
+                    spell=Spells.SpiderClimb,
                 ),
             },
             subclass_features_by_level={

@@ -17,7 +17,7 @@ from functools import lru_cache
 import attr
 
 from CharacterContent.Spells.SpellFactory import SpellFactory
-from CharacterContent.Spells.SpellFactory.Enums import RangeType
+from Model.Content.SpellEnums import RangeType
 from Combat.Arena.ranges import (
     AttackRange,
     monster_action_range,

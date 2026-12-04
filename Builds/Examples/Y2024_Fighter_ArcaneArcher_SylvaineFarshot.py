@@ -45,8 +45,8 @@ from CharacterContent.Features.SubClassFeatures.Fighter import (
 )
 from CharacterContent.Items import Armor, Weapons
 from CharacterContent.Species import Human
-from CharacterContent.Spells.SpellLists import TransmutationLevel0Spells
 from Model.AbilityScores import StandardArrayAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def get_starter_class_builder():
@@ -155,7 +155,7 @@ def get_starter_class_builder():
             },
             subclass_features_by_level={
                 3: FighterArcaneArcherLevel3(
-                    cantrip=TransmutationLevel0Spells.PRESTIDIGITATION,
+                    cantrip=Spells.Prestidigitation,
                     arcane_shot_option_1=FighterArcaneArcherFeatures.BurstingShot(),
                     arcane_shot_option_2=FighterArcaneArcherFeatures.GraspingShot(),
                     # Already proficient in Nature (Skilled), so a Fighter skill instead.

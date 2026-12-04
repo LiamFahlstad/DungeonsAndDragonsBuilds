@@ -2,7 +2,6 @@ from typing import Optional
 
 import attr
 
-import CharacterContent.Spells.SpellLists as SpellDefinitions
 from CharacterContent.Classes.BaseClasses import ClassBuilder
 from CharacterContent.Classes.BaseClasses.ClericBase import (
     ClericMulticlassBuilder,
@@ -12,6 +11,8 @@ from Model.Grants import Grants
 from Core.Definitions import ClericSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Cleric import ClericLightFeatures
 from CharacterContent.Features.ClassFeatures.Cleric import ClericFeatures
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -21,10 +22,10 @@ class ClericLightLevel3(ClassBuilder.SubclassLevel3):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(SpellDefinitions.EvocationLevel1Spells.BURNING_HANDS)
-        data.add_spell(SpellDefinitions.EvocationLevel1Spells.FAERIE_FIRE)
-        data.add_spell(SpellDefinitions.EvocationLevel2Spells.SCORCHING_RAY)
-        data.add_spell(SpellDefinitions.SorcererLevel2Spells.SEE_INVISIBILITY)
+        data.add_spell(Spells.BurningHands)
+        data.add_spell(Spells.FaerieFire)
+        data.add_spell(Spells.ScorchingRay)
+        data.add_spell(Spells.SeeInvisibility)
         data.add_feature(
             ClericLightFeatures.RadianceOfTheDawn(),
             extends=ClericFeatures.ChannelDivinity,
@@ -39,8 +40,8 @@ class ClericLightLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(SpellDefinitions.EvocationLevel3Spells.DAYLIGHT)
-        data.add_spell(SpellDefinitions.EvocationLevel3Spells.FIREBALL)
+        data.add_spell(Spells.Daylight)
+        data.add_spell(Spells.Fireball)
 
 
 @attr.dataclass
@@ -63,8 +64,8 @@ class ClericLightLevel7(ClassBuilder.SubclassLevel7):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(SpellDefinitions.DivinationLevel4Spells.ARCANE_EYE)
-        data.add_spell(SpellDefinitions.EvocationLevel4Spells.WALL_OF_FIRE)
+        data.add_spell(Spells.ArcaneEye)
+        data.add_spell(Spells.WallOfFire)
 
 
 @attr.dataclass
@@ -74,8 +75,8 @@ class ClericLightLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(SpellDefinitions.EvocationLevel5Spells.FLAME_STRIKE)
-        data.add_spell(SpellDefinitions.DivinationLevel5Spells.SCRYING)
+        data.add_spell(Spells.FlameStrike)
+        data.add_spell(Spells.Scrying)
 
 
 @attr.dataclass
@@ -105,7 +106,7 @@ class ClericLightMulticlassBuilder(ClericMulticlassBuilder):
         self,
         cleric_level_features: ClassBuilder.BaseClassLevelFeatures,
         cleric_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             cleric_level_features=cleric_level_features,

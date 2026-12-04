@@ -3,18 +3,18 @@ which SpellFactory uses instead of their JSON records. Written by
 CharacterContent/Spells/SpellClassConverter.py; edit them by hand from
 then on: each class is its spell's one source."""
 
-from CharacterContent.Spells.SpellFactory.ClassSpell import (
+from Model.Content.ClassSpell import (
     ClassSpell,
     RecordStamp,
     SpellRules,
 )
-from CharacterContent.Spells.SpellFactory.Enums import (
+from Model.Content.SpellEnums import (
     CastingTimeType,
     DurationType,
     RangeType,
     School,
 )
-from CharacterContent.Spells.SpellFactory.SpellFields import (
+from Model.Content.SpellFields import (
     CastingTime,
     Components,
     Duration,

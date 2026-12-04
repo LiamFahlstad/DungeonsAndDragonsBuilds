@@ -48,18 +48,8 @@ from CharacterContent.Features.CombatFeatures import FightingStyles
 from CharacterContent.Items import Weapons
 from CharacterContent.Invocations.Definitions import InvocationsLevel0
 from CharacterContent.Species import Human
-from CharacterContent.Spells.SpellLists import (
-    PaladinLevel1Spells,
-    PaladinLevel2Spells,
-    PaladinLevel3Spells,
-    PaladinLevel4Spells,
-    PaladinLevel5Spells,
-    WarlockLevel0Spells,
-    WarlockLevel1Spells,
-    WizardLevel0Spells,
-    WizardLevel1Spells,
-)
 from Model.AbilityScores import StandardArrayAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def get_starter_class_builder():
@@ -94,9 +84,9 @@ def get_starter_class_builder():
         ),
         add_default_equipment=True,
         origin_feat=OriginFeats.MagicInitiateWizard(
-            cantrip_1=WizardLevel0Spells.BLADE_WARD,
-            cantrip_2=WizardLevel0Spells.PRESTIDIGITATION,
-            spell=WizardLevel1Spells.SHIELD,
+            cantrip_1=Spells.BladeWard,
+            cantrip_2=Spells.Prestidigitation,
+            spell=Spells.Shield,
             spell_casting_ability=Ability.CHARISMA,
         ),
         armor=[],
@@ -112,8 +102,8 @@ def get_starter_class_builder():
                     weapon_mastery_2=Weapons.Greatsword(),
                     # Shield of Faith is deliberately not picked here - Oath
                     # of Devotion grants it automatically at level 3.
-                    spell_1=PaladinLevel1Spells.COMPELLED_DUEL,
-                    spell_2=PaladinLevel1Spells.DIVINE_FAVOR,
+                    spell_1=Spells.CompelledDuel,
+                    spell_2=Spells.DivineFavor,
                 ),
             },
             subclass_features_by_level={},
@@ -127,10 +117,10 @@ def get_warlock_multiclass_builder():
         warlock_level_features=ClassBuilder.BaseClassLevelFeatures(
             base_class_features_by_level={
                 1: WarlockLevel1(
-                    cantrip_1=WarlockLevel0Spells.ELDRITCH_BLAST,
-                    cantrip_2=WarlockLevel0Spells.MINOR_ILLUSION,
-                    spell_1=WarlockLevel1Spells.HEX,
-                    spell_2=WarlockLevel1Spells.ARMOR_OF_AGATHYS,
+                    cantrip_1=Spells.EldritchBlast,
+                    cantrip_2=Spells.MinorIllusion,
+                    spell_1=Spells.Hex,
+                    spell_2=Spells.ArmorOfAgathys,
                     eldritch_invocation=InvocationsLevel0.PACT_OF_THE_BLADE,
                 ),
             },
@@ -149,24 +139,24 @@ def get_paladin_multiclass_builder():
                 # from whichever builder is processed first.
                 2: PaladinLevel2(
                     fighting_style=FightingStyles.GreatWeaponFighting(),
-                    spell=PaladinLevel1Spells.COMMAND,
+                    spell=Spells.Command,
                 ),
                 3: PaladinLevel3(
-                    spell=PaladinLevel1Spells.DETECT_MAGIC,
+                    spell=Spells.DetectMagic,
                 ),
                 4: PaladinLevel4(
                     general_feat=GeneralFeats.GreatWeaponMaster(
                         character_level=5,
                         ability=Ability.STRENGTH,
                     ),
-                    spell=PaladinLevel1Spells.BLESS,
+                    spell=Spells.Bless,
                 ),
                 5: PaladinLevel5(
-                    spell=PaladinLevel1Spells.CURE_WOUNDS,
+                    spell=Spells.CureWounds,
                 ),
                 6: PaladinLevel6(),
                 7: PaladinLevel7(
-                    spell=PaladinLevel2Spells.LESSER_RESTORATION,
+                    spell=Spells.LesserRestoration,
                 ),
                 8: PaladinLevel8(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -176,12 +166,12 @@ def get_paladin_multiclass_builder():
                     ),
                 ),
                 9: PaladinLevel9(
-                    spell_1=PaladinLevel3Spells.BLINDING_SMITE,
-                    spell_2=PaladinLevel3Spells.CRUSADERS_MANTLE,
+                    spell_1=Spells.BlindingSmite,
+                    spell_2=Spells.CrusadersMantle,
                 ),
                 10: PaladinLevel10(),
                 11: PaladinLevel11(
-                    spell=PaladinLevel3Spells.DAYLIGHT,
+                    spell=Spells.Daylight,
                 ),
                 12: PaladinLevel12(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -191,11 +181,11 @@ def get_paladin_multiclass_builder():
                     ),
                 ),
                 13: PaladinLevel13(
-                    spell=PaladinLevel4Spells.AURA_OF_LIFE,
+                    spell=Spells.AuraOfLife,
                 ),
                 14: PaladinLevel14(),
                 15: PaladinLevel15(
-                    spell=PaladinLevel4Spells.BANISHMENT,
+                    spell=Spells.Banishment,
                 ),
                 16: PaladinLevel16(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -205,13 +195,13 @@ def get_paladin_multiclass_builder():
                     ),
                 ),
                 17: PaladinLevel17(
-                    spell_1=PaladinLevel4Spells.FIND_GREATER_STEED,
-                    spell_2=PaladinLevel5Spells.CIRCLE_OF_POWER,
+                    spell_1=Spells.FindGreaterSteed,
+                    spell_2=Spells.CircleOfPower,
                 ),
                 18: PaladinLevel18(),
                 19: PaladinLevel19(
                     epic_boon=EpicBoon.DummyEpicBoon(),
-                    spell=PaladinLevel5Spells.HOLY_WEAPON,
+                    spell=Spells.HolyWeapon,
                 ),
             },
             subclass_features_by_level={

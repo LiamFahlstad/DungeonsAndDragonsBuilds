@@ -34,6 +34,7 @@ from CharacterContent.Spells.SpellLists import (
 from Model.CharacterSources import SpellSource
 from CharacterContent.Spells import Lists
 from Model.Content.SpellList import SpellPick
+from CharacterContent.Spells import SpellClasses as Spells
 
 WarlockSpellsUpTo2: TypeAlias = WarlockLevel1Spells | WarlockLevel2Spells
 
@@ -187,7 +188,7 @@ class WarlockLevel9(ClassBuilder.BaseClassLevel9):
         data: Grants,
     ) -> None:
         data.add_feature(WarlockFeatures.ContactPatron())
-        data.add_spell(WarlockLevel5Spells.CONTACT_OTHER_PLANE)
+        data.add_spell(Spells.ContactOtherPlane)
         data.add_spell(self.spell, source=SpellSource.CHOSEN)
         data.add_invocation(self.eldritch_invocation)
 
@@ -353,7 +354,7 @@ class WarlockMulticlassBuilder(ClassBuilder.MulticlassBuilder):
         warlock_level_features: ClassBuilder.BaseClassLevelFeatures,
         warlock_level: int,
         subclass: str,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         self.subclass = subclass
         super().__init__(

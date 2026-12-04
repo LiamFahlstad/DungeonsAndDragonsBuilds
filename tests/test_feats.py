@@ -48,15 +48,6 @@ from CharacterContent.Features.CharacterFeats import (
     OriginFeats,
 )
 from CharacterContent.Features.CombatFeatures import FightingStyles
-from CharacterContent.Spells.SpellLists import (
-    ClericLevel0Spells,
-    ClericLevel1Spells,
-    DruidLevel0Spells,
-    DruidLevel1Spells,
-    NecromancyLevel0Spells,
-    WizardLevel0Spells,
-    WizardLevel1Spells,
-)
 from Model.Content.Feature import FeatureUses, RegainedOn, regained_on_from_uses
 from Model.Content.Improvements import SkillProficiency
 from Core.Definitions import (
@@ -68,6 +59,7 @@ from Core.Definitions import (
     Skill,
 )
 from Model.Character import Character
+from CharacterContent.Spells import SpellClasses as Spells
 
 STR, DEX, CON, INT, WIS, CHA = (
     Ability.STRENGTH,
@@ -209,9 +201,9 @@ class TestTough:
 class TestMagicInitiate:
     def test_cleric_variant_prepares_chosen_spells(self, make_character):
         feat = OriginFeats.MagicInitiateCleric(
-            cantrip_1=ClericLevel0Spells.SACRED_FLAME,
-            cantrip_2=ClericLevel0Spells.GUIDANCE,
-            spell=ClericLevel1Spells.BLESS,
+            cantrip_1=Spells.SacredFlame,
+            cantrip_2=Spells.Guidance,
+            spell=Spells.Bless,
             spell_casting_ability=WIS,
         )
         assert [s.name for s in feat.granted_spells()] == [
@@ -223,9 +215,9 @@ class TestMagicInitiate:
 
     def test_wizard_variant_prepares_chosen_spells(self, make_character):
         feat = OriginFeats.MagicInitiateWizard(
-            cantrip_1=WizardLevel0Spells.FIRE_BOLT,
-            cantrip_2=WizardLevel0Spells.MAGE_HAND,
-            spell=WizardLevel1Spells.BURNING_HANDS,
+            cantrip_1=Spells.FireBolt,
+            cantrip_2=Spells.MageHand,
+            spell=Spells.BurningHands,
             spell_casting_ability=INT,
         )
         assert [s.name for s in feat.granted_spells()] == [
@@ -236,9 +228,9 @@ class TestMagicInitiate:
 
     def test_druid_variant_prepares_chosen_spells(self, make_character):
         feat = OriginFeats.MagicInitiateDruid(
-            cantrip_1=DruidLevel0Spells.PRODUCE_FLAME,
-            cantrip_2=DruidLevel0Spells.GUIDANCE,
-            spell=DruidLevel1Spells.CURE_WOUNDS,
+            cantrip_1=Spells.ProduceFlame,
+            cantrip_2=Spells.Guidance,
+            spell=Spells.CureWounds,
             spell_casting_ability=WIS,
         )
         assert [s.name for s in feat.granted_spells()] == [
@@ -251,17 +243,17 @@ class TestMagicInitiate:
         with pytest.raises(ValueError):
             OriginFeats.MagicInitiateWizard(
                 cantrip_1="Sacred Flame",  # a Cleric cantrip
-                cantrip_2=WizardLevel0Spells.MAGE_HAND,
-                spell=WizardLevel1Spells.BURNING_HANDS,
+                cantrip_2=Spells.MageHand,
+                spell=Spells.BurningHands,
                 spell_casting_ability=INT,
             )
 
     def test_rejects_level_1_spell_from_wrong_class_list(self):
         with pytest.raises(ValueError):
             OriginFeats.MagicInitiateCleric(
-                cantrip_1=ClericLevel0Spells.SACRED_FLAME,
-                cantrip_2=ClericLevel0Spells.GUIDANCE,
-                spell=WizardLevel1Spells.BURNING_HANDS,  # not a Cleric spell
+                cantrip_1=Spells.SacredFlame,
+                cantrip_2=Spells.Guidance,
+                spell=Spells.BurningHands,  # not a Cleric spell
                 spell_casting_ability=WIS,
             )
 
@@ -279,9 +271,7 @@ class TestMagicInitiate:
 class TestEmeraldEnclaveFledgling:
     def test_always_prepares_speak_with_animals(self):
         feat = OriginFeats.EmeraldEnclaveFledgling(spell_casting_ability=WIS)
-        assert [s.name for s in feat.granted_spells()] == [
-            DruidLevel1Spells.SPEAK_WITH_ANIMALS
-        ]
+        assert [s.spell for s in feat.granted_spells()] == [Spells.SpeakWithAnimals]
         assert {s.ability for s in feat.granted_spells()} == {WIS}
 
     @pytest.mark.parametrize("bad_ability", [STR, DEX, CON])
@@ -777,7 +767,7 @@ class TestEpicBoonBenefits:
         boon = EpicBoon.BoonOfSiberys(CON, spell, INT)
         sources.add_effect(boon)
         assert Character(sources).get_ability_score(CON) == 21
-        assert boon.spell == spell
+        assert boon.spell.rules.name == spell
 
     @pytest.mark.parametrize(
         "spell,spellcasting_ability",
@@ -826,7 +816,7 @@ class TestSpellcastingOriginFeats:
 
 class TestArcaneUndertaker:
     def test_teaches_the_chosen_necromancy_cantrip(self):
-        feat = OriginFeats.ArcaneUndertaker(NecromancyLevel0Spells.TOLL_THE_DEAD, INT)
+        feat = OriginFeats.ArcaneUndertaker(Spells.TollTheDead, INT)
         assert [s.name for s in feat.granted_spells()] == ["Toll the Dead"]
         assert {s.ability for s in feat.granted_spells()} == {INT}
 
@@ -889,15 +879,11 @@ class TestShiftingCombatant:
 class TestArcaneWarrior:
     def test_rejects_the_same_cantrip_twice(self):
         with pytest.raises(ValueError):
-            FightingStyles.ArcaneWarrior(
-                WizardLevel0Spells.RAY_OF_FROST, WizardLevel0Spells.RAY_OF_FROST, INT
-            )
+            FightingStyles.ArcaneWarrior(Spells.RayOfFrost, Spells.RayOfFrost, INT)
 
     def test_rejects_physical_spellcasting_ability(self):
         with pytest.raises(ValueError):
-            FightingStyles.ArcaneWarrior(
-                WizardLevel0Spells.MAGE_HAND, WizardLevel0Spells.RAY_OF_FROST, STR
-            )
+            FightingStyles.ArcaneWarrior(Spells.MageHand, Spells.RayOfFrost, STR)
 
 
 class TestRegainedOn:

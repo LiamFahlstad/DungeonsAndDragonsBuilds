@@ -12,17 +12,8 @@ from Core.Definitions import ArtificerSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Artificer import (
     ArtificerBattleSmithFeatures,
 )
-from CharacterContent.Spells.SpellLists import (
-    BardLevel5Spells,
-    PaladinLevel1Spells,
-    PaladinLevel2Spells,
-    PaladinLevel3Spells,
-    PaladinLevel4Spells,
-    PaladinLevel5Spells,
-    RangerLevel3Spells,
-    SorcererLevel1Spells,
-    SorcererLevel4Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -35,8 +26,8 @@ class ArtificerBattleSmithLevel3(ClassBuilder.SubclassLevel3):
         data.add_feature(ArtificerBattleSmithFeatures.Spells())
         data.add_feature(ArtificerBattleSmithFeatures.BattleReady())
         data.add_feature(ArtificerBattleSmithFeatures.SteelDefender())
-        data.add_spell(PaladinLevel1Spells.HEROISM)
-        data.add_spell(SorcererLevel1Spells.SHIELD)
+        data.add_spell(Spells.Heroism)
+        data.add_spell(Spells.Shield)
 
 
 @attr.dataclass
@@ -46,8 +37,8 @@ class ArtificerBattleSmithLevel5(ClassBuilder.SubclassLevel5):
         data: Grants,
     ) -> None:
         data.add_feature(ArtificerBattleSmithFeatures.ExtraAttack())
-        data.add_spell(PaladinLevel2Spells.SHINING_SMITE)
-        data.add_spell(PaladinLevel2Spells.WARDING_BOND)
+        data.add_spell(Spells.ShiningSmite)
+        data.add_spell(Spells.WardingBond)
 
 
 @attr.dataclass
@@ -57,8 +48,8 @@ class ArtificerBattleSmithLevel9(ClassBuilder.SubclassLevel9):
         data: Grants,
     ) -> None:
         data.add_feature(ArtificerBattleSmithFeatures.ArcaneJolt())
-        data.add_spell(PaladinLevel3Spells.AURA_OF_VITALITY)
-        data.add_spell(RangerLevel3Spells.CONJURE_BARRAGE)
+        data.add_spell(Spells.AuraOfVitality)
+        data.add_spell(Spells.ConjureBarrage)
 
 
 @attr.dataclass
@@ -67,8 +58,8 @@ class ArtificerBattleSmithLevel13(ClassBuilder.SubclassLevel13):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(PaladinLevel4Spells.AURA_OF_PURITY)
-        data.add_spell(SorcererLevel4Spells.FIRE_SHIELD)
+        data.add_spell(Spells.AuraOfPurity)
+        data.add_spell(Spells.FireShield)
 
 
 @attr.dataclass
@@ -89,8 +80,8 @@ class ArtificerBattleSmithLevel17(ClassBuilder.SubclassLevel17):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(PaladinLevel5Spells.BANISHING_SMITE)
-        data.add_spell(BardLevel5Spells.MASS_CURE_WOUNDS)
+        data.add_spell(Spells.BanishingSmite)
+        data.add_spell(Spells.MassCureWounds)
 
 
 class ArtificerBattleSmithCustomStarterClassArgs(ArtificerCustomStarterClassArgs):
@@ -110,7 +101,7 @@ class ArtificerBattleSmithMulticlassBuilder(ArtificerMulticlassBuilder):
         self,
         artificer_level_features: ClassBuilder.BaseClassLevelFeatures,
         artificer_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             artificer_level_features=artificer_level_features,

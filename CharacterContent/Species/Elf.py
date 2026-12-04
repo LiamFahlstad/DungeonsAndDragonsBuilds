@@ -3,19 +3,7 @@ from enum import Enum
 import Core.Definitions as Definitions
 from CharacterContent.Features.SpeciesFeatures import ElfFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder, SpeciesGrants
-from CharacterContent.Spells.SpellLists import (
-    BardLevel0Spells,
-    BardLevel1Spells,
-    ClericLevel1Spells,
-    ClericLevel2Spells,
-    DruidLevel0Spells,
-    DruidLevel1Spells,
-    DruidLevel2Spells,
-    SorcererLevel0Spells,
-    WarlockLevel2Spells,
-    WizardLevel1Spells,
-    WizardLevel2Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 class ElvenLineage(str, Enum):
@@ -50,86 +38,82 @@ class ElfSpeciesBuilder(SpeciesBuilder):
 
         if self.elven_lineage == ElvenLineage.DROW:
             data.add_feature(ElfFeatures.Darkvision(120))
-            data.add_cantrip(
-                BardLevel0Spells.DANCING_LIGHTS, data.spell_casting_ability
-            )
+            data.add_cantrip(Spells.DancingLights, data.spell_casting_ability)
             if data.character_level >= 3:
                 data.add_spell(
-                    DruidLevel1Spells.FAERIE_FIRE,
+                    Spells.FaerieFire,
                     data.spell_casting_ability,
                     additional_ruling,
                 )
             if data.character_level >= 5:
                 data.add_spell(
-                    WarlockLevel2Spells.DARKNESS,
+                    Spells.Darkness,
                     data.spell_casting_ability,
                     additional_ruling,
                 )
 
         elif self.elven_lineage == ElvenLineage.HIGH_ELF:
             data.add_feature(ElfFeatures.Darkvision(60))
-            data.add_cantrip(
-                SorcererLevel0Spells.PRESTIDIGITATION, data.spell_casting_ability
-            )
+            data.add_cantrip(Spells.Prestidigitation, data.spell_casting_ability)
 
             if data.character_level >= 3:
                 data.add_spell(
-                    ClericLevel1Spells.DETECT_MAGIC,
+                    Spells.DetectMagic,
                     data.spell_casting_ability,
                     additional_ruling,
                 )
             if data.character_level >= 5:
                 data.add_spell(
-                    WarlockLevel2Spells.MISTY_STEP,
+                    Spells.MistyStep,
                     data.spell_casting_ability,
                     additional_ruling,
                 )
 
         elif self.elven_lineage == ElvenLineage.WOOD_ELF:
             data.add_feature(ElfFeatures.Darkvision(60))
-            data.add_cantrip(DruidLevel0Spells.DRUIDCRAFT, data.spell_casting_ability)
+            data.add_cantrip(Spells.Druidcraft, data.spell_casting_ability)
             data.base_speed = 35
             if data.character_level >= 3:
                 data.add_spell(
-                    WizardLevel1Spells.LONGSTRIDER,
+                    Spells.Longstrider,
                     data.spell_casting_ability,
                     additional_ruling,
                 )
             if data.character_level >= 5:
                 data.add_spell(
-                    DruidLevel2Spells.PASS_WITHOUT_TRACE,
+                    Spells.PassWithoutTrace,
                     data.spell_casting_ability,
                     additional_ruling,
                 )
 
         elif self.elven_lineage == ElvenLineage.LORWYN_ELF:
             data.add_feature(ElfFeatures.Darkvision(60))
-            data.add_cantrip(DruidLevel0Spells.THORN_WHIP, data.spell_casting_ability)
+            data.add_cantrip(Spells.ThornWhip, data.spell_casting_ability)
             if data.character_level >= 3:
                 data.add_spell(
-                    ClericLevel1Spells.COMMAND,
+                    Spells.Command,
                     data.spell_casting_ability,
                     additional_ruling,
                 )
             if data.character_level >= 5:
                 data.add_spell(
-                    ClericLevel2Spells.SILENCE,
+                    Spells.Silence,
                     data.spell_casting_ability,
                     additional_ruling,
                 )
 
         elif self.elven_lineage == ElvenLineage.SHADOWMOOR_ELF:
             data.add_feature(ElfFeatures.Darkvision(120))
-            data.add_cantrip(DruidLevel0Spells.STARRY_WISP, data.spell_casting_ability)
+            data.add_cantrip(Spells.StarryWisp, data.spell_casting_ability)
             if data.character_level >= 3:
                 data.add_spell(
-                    BardLevel1Spells.HEROISM,
+                    Spells.Heroism,
                     data.spell_casting_ability,
                     additional_ruling,
                 )
             if data.character_level >= 5:
                 data.add_spell(
-                    WizardLevel2Spells.GENTLE_REPOSE,
+                    Spells.GentleRepose,
                     data.spell_casting_ability,
                     additional_ruling,
                 )

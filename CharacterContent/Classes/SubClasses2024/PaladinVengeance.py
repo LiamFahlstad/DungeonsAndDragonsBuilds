@@ -10,15 +10,9 @@ from CharacterContent.Classes.BaseClasses.PaladinBase import (
 from Model.Grants import Grants
 from Core.Definitions import PaladinSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Paladin import PaladinVengeanceFeatures
-from CharacterContent.Spells.SpellLists import (
-    ClericLevel1Spells,
-    RangerLevel1Spells,
-    WarlockLevel2Spells,
-    WizardLevel3Spells,
-    WizardLevel4Spells,
-    WizardLevel5Spells,
-)
 from CharacterContent.Features.ClassFeatures.Paladin import PaladinFeatures
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -32,8 +26,8 @@ class PaladinVengeanceLevel3(ClassBuilder.SubclassLevel3):
             PaladinVengeanceFeatures.VowOfEnmity(),
             extends=PaladinFeatures.ChannelDivinity,
         )
-        data.add_spell(ClericLevel1Spells.BANE)
-        data.add_spell(RangerLevel1Spells.HUNTERS_MARK)
+        data.add_spell(Spells.Bane)
+        data.add_spell(Spells.HuntersMark)
 
 
 @attr.dataclass
@@ -43,8 +37,8 @@ class PaladinVengeanceLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(WarlockLevel2Spells.HOLD_PERSON)
-        data.add_spell(WarlockLevel2Spells.MISTY_STEP)
+        data.add_spell(Spells.HoldPerson)
+        data.add_spell(Spells.MistyStep)
 
 
 @attr.dataclass
@@ -64,8 +58,8 @@ class PaladinVengeanceLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(WizardLevel3Spells.HASTE)
-        data.add_spell(WizardLevel3Spells.PROTECTION_FROM_ENERGY)
+        data.add_spell(Spells.Haste)
+        data.add_spell(Spells.ProtectionFromEnergy)
 
 
 @attr.dataclass
@@ -75,8 +69,8 @@ class PaladinVengeanceLevel13(ClassBuilder.SubclassLevel13):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(WizardLevel4Spells.BANISHMENT)
-        data.add_spell(WizardLevel4Spells.DIMENSION_DOOR)
+        data.add_spell(Spells.Banishment)
+        data.add_spell(Spells.DimensionDoor)
 
 
 @attr.dataclass
@@ -99,8 +93,8 @@ class PaladinVengeanceLevel17(ClassBuilder.SubclassLevel17):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(WizardLevel5Spells.HOLD_MONSTER)
-        data.add_spell(WizardLevel5Spells.SCRYING)
+        data.add_spell(Spells.HoldMonster)
+        data.add_spell(Spells.Scrying)
 
 
 @attr.dataclass
@@ -130,7 +124,7 @@ class PaladinVengeanceMulticlassBuilder(PaladinMulticlassBuilder):
         self,
         paladin_level_features: ClassBuilder.BaseClassLevelFeatures,
         paladin_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             paladin_level_features=paladin_level_features,

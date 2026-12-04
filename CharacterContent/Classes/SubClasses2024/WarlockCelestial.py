@@ -11,15 +11,8 @@ from Model.Grants import Grants
 from Core.Definitions import WarlockSubclass, Skill
 from CharacterContent.Features.ClassFeatures.Warlock import WarlockFeatures
 from CharacterContent.Features.SubClassFeatures.Warlock import WarlockCelestialFeatures
-from CharacterContent.Spells.SpellLists import (
-    ClericLevel0Spells,
-    ClericLevel1Spells,
-    ClericLevel2Spells,
-    ClericLevel3Spells,
-    ClericLevel4Spells,
-    ClericLevel5Spells,
-    SorcererLevel4Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -31,12 +24,12 @@ class WarlockCelestialLevel3(ClassBuilder.SubclassLevel3):
     ) -> None:
         data.add_feature(WarlockCelestialFeatures.CelestialSpells())
         data.add_feature(WarlockCelestialFeatures.HealingLight())
-        data.add_cantrip(ClericLevel0Spells.LIGHT)
-        data.add_cantrip(ClericLevel0Spells.SACRED_FLAME)
-        data.add_spell(ClericLevel1Spells.CURE_WOUNDS)
-        data.add_spell(ClericLevel1Spells.GUIDING_BOLT)
-        data.add_spell(ClericLevel2Spells.AID)
-        data.add_spell(ClericLevel2Spells.LESSER_RESTORATION)
+        data.add_cantrip(Spells.Light)
+        data.add_cantrip(Spells.SacredFlame)
+        data.add_spell(Spells.CureWounds)
+        data.add_spell(Spells.GuidingBolt)
+        data.add_spell(Spells.Aid)
+        data.add_spell(Spells.LesserRestoration)
 
 
 @attr.dataclass
@@ -46,8 +39,8 @@ class WarlockCelestialLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(ClericLevel3Spells.DAYLIGHT)
-        data.add_spell(ClericLevel3Spells.REVIVIFY)
+        data.add_spell(Spells.Daylight)
+        data.add_spell(Spells.Revivify)
 
 
 @attr.dataclass
@@ -67,8 +60,8 @@ class WarlockCelestialLevel7(ClassBuilder.SubclassLevel7):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(ClericLevel4Spells.GUARDIAN_OF_FAITH)
-        data.add_spell(SorcererLevel4Spells.WALL_OF_FIRE)
+        data.add_spell(Spells.GuardianOfFaith)
+        data.add_spell(Spells.WallOfFire)
 
 
 @attr.dataclass
@@ -78,8 +71,8 @@ class WarlockCelestialLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(ClericLevel5Spells.GREATER_RESTORATION)
-        data.add_spell(ClericLevel5Spells.SUMMON_CELESTIAL)
+        data.add_spell(Spells.GreaterRestoration)
+        data.add_spell(Spells.SummonCelestial)
 
 
 @attr.dataclass
@@ -122,7 +115,7 @@ class WarlockCelestialMulticlassBuilder(WarlockMulticlassBuilder):
         self,
         warlock_level_features: ClassBuilder.BaseClassLevelFeatures,
         warlock_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             warlock_level_features=warlock_level_features,

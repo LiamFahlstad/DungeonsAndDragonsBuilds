@@ -22,14 +22,10 @@ from CharacterContent.Items.Weapons.MartialMelee import Scimitar, Shortsword
 from CharacterContent.Items.Weapons.Ranged import HandCrossbow
 from CharacterContent.Items.Weapons.SimpleMelee import Dagger
 from CharacterContent.Species import Dwarf
-from CharacterContent.Spells.SpellLists import (
-    DivinationLevel1Spells,
-    WizardLevel0Spells,
-    WizardLevel1Spells,
-)
 from CharacterContent.ToolProficiencies.Proficiencies import ThievesTools
 from Core.Definitions import Ability, Skill
 from Model.AbilityScores import PointBuyAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def get_starter_class_builder():
@@ -101,20 +97,20 @@ def get_starter_class_builder():
                     general_feat=GeneralFeats.FeyTouched(
                         character_level=4,
                         ability=Ability.INTELLIGENCE,
-                        spell=DivinationLevel1Spells.DETECT_MAGIC,
+                        spell=Spells.DetectMagic,
                     ),
                 ),
             },
             subclass_features_by_level={
                 3: RogueArcaneTricksterLevel3(
-                    cantrip_2=WizardLevel0Spells.MINOR_ILLUSION,
-                    cantrip_3=WizardLevel0Spells.BOOMING_BLADE,
-                    spell_1=WizardLevel1Spells.SLEEP,
-                    spell_2=WizardLevel1Spells.SILENT_IMAGE,
-                    spell_3=WizardLevel1Spells.FOG_CLOUD,
+                    cantrip_2=Spells.MinorIllusion,
+                    cantrip_3=Spells.BoomingBlade,
+                    spell_1=Spells.Sleep,
+                    spell_2=Spells.SilentImage,
+                    spell_3=Spells.FogCloud,
                 ),
                 4: RogueArcaneTricksterLevel4(
-                    spell=WizardLevel1Spells.DISGUISE_SELF,
+                    spell=Spells.DisguiseSelf,
                 ),
             },
         ),

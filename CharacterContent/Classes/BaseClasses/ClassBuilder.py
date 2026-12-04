@@ -12,7 +12,7 @@ from CharacterContent.Items import Armor, Weapons
 from CharacterContent.Features.ClassFeatures import ClassProficiencies, SpellSlots
 from CharacterContent.Items import Items, Packs
 from Model.AbilityScores import AbilityScores
-from Model.Content.SpellList import SpellChoices
+from Model.Content.SpellList import SpellChoices, SpellPick
 from CharacterContent.ToolProficiencies.Proficiencies import ToolProficiency
 from Core.Rules import MAX_LEVEL, MIN_LEVEL
 from Model.Records.GrantStamp import GrantKind
@@ -312,7 +312,7 @@ class ClassBuilder(ABC):
         base_class_level_features: BaseClassLevelFeatures,
         base_class_level: int,
         subclass: Optional[str] = None,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         if not MIN_LEVEL <= base_class_level <= MAX_LEVEL:
             raise ValueError(
@@ -441,7 +441,7 @@ class StarterClassBuilder(ClassBuilder):
         origin_feat: OriginFeats.OriginFeat,
         armor: Optional[list[Armor.AbstractArmor]] = None,
         weapons: Optional[list[Weapons.AbstractWeapon]] = None,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
         items: Optional[list[tuple[Items.Item, int]]] = None,
         tool_proficiencies: Optional[list[ToolProficiency]] = None,
     ):
@@ -508,7 +508,7 @@ class MulticlassBuilder(ClassBuilder):
         base_class_level_features: BaseClassLevelFeatures,
         base_class_level: int,
         subclass: str,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
         spell_casting_ability: Optional[Definitions.Ability] = None,
         caster_type: Optional[SpellSlots.CasterType] = None,
     ):

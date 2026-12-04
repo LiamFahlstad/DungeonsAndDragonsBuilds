@@ -45,14 +45,8 @@ from CharacterContent.Features.ClassFeatures.Ranger.PrimalCompanions import (
 from CharacterContent.Features.CombatFeatures import FightingStyles
 from CharacterContent.Items import Weapons
 from CharacterContent.Species import Gnome
-from CharacterContent.Spells.SpellLists import (
-    RangerLevel1Spells,
-    RangerLevel2Spells,
-    RangerLevel3Spells,
-    RangerLevel4Spells,
-    RangerLevel5Spells,
-)
 from Model.AbilityScores import StandardArrayAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def get_starter_class_builder():
@@ -95,30 +89,30 @@ def get_starter_class_builder():
                 1: RangerLevel1(
                     weapon_mastery_1=Weapons.Longbow(),
                     weapon_mastery_2=Weapons.Scimitar(),
-                    spell_1=RangerLevel1Spells.CURE_WOUNDS,
-                    spell_2=RangerLevel1Spells.ENSNARING_STRIKE,
+                    spell_1=Spells.CureWounds,
+                    spell_2=Spells.EnsnaringStrike,
                 ),
                 2: RangerLevel2(
                     skill_expertise=Skill.PERCEPTION,
                     fighting_style=FightingStyles.Archery(),
-                    spell=RangerLevel1Spells.ANIMAL_FRIENDSHIP,
+                    spell=Spells.AnimalFriendship,
                 ),
                 3: RangerLevel3(
-                    spell=RangerLevel1Spells.GOODBERRY,
+                    spell=Spells.Goodberry,
                 ),
                 4: RangerLevel4(
                     general_feat=GeneralFeats.Sharpshooter(
                         character_level=4,
                         ability=Ability.DEXTERITY,
                     ),
-                    spell=RangerLevel1Spells.ENTANGLE,
+                    spell=Spells.Entangle,
                 ),
                 5: RangerLevel5(
-                    spell=RangerLevel2Spells.BARKSKIN,
+                    spell=Spells.Barkskin,
                 ),
                 6: RangerLevel6(),
                 7: RangerLevel7(
-                    spell=RangerLevel2Spells.LESSER_RESTORATION,
+                    spell=Spells.LesserRestoration,
                 ),
                 8: RangerLevel8(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -130,12 +124,12 @@ def get_starter_class_builder():
                 9: RangerLevel9(
                     skill_expertise_1=Skill.ATHLETICS,
                     skill_expertise_2=Skill.INVESTIGATION,
-                    spell_1=RangerLevel3Spells.CONJURE_ANIMALS,
-                    spell_2=RangerLevel2Spells.SPIKE_GROWTH,
+                    spell_1=Spells.ConjureAnimals,
+                    spell_2=Spells.SpikeGrowth,
                 ),
                 10: RangerLevel10(),
                 11: RangerLevel11(
-                    spell=RangerLevel3Spells.DISPEL_MAGIC,
+                    spell=Spells.DispelMagic,
                 ),
                 12: RangerLevel12(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -145,11 +139,11 @@ def get_starter_class_builder():
                     ),
                 ),
                 13: RangerLevel13(
-                    spell=RangerLevel4Spells.CONJURE_WOODLAND_BEINGS,
+                    spell=Spells.ConjureWoodlandBeings,
                 ),
                 14: RangerLevel14(),
                 15: RangerLevel15(
-                    spell=RangerLevel4Spells.FREEDOM_OF_MOVEMENT,
+                    spell=Spells.FreedomOfMovement,
                 ),
                 16: RangerLevel16(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -159,13 +153,13 @@ def get_starter_class_builder():
                     ),
                 ),
                 17: RangerLevel17(
-                    spell_1=RangerLevel5Spells.SWIFT_QUIVER,
-                    spell_2=RangerLevel5Spells.CONJURE_VOLLEY,
+                    spell_1=Spells.SwiftQuiver,
+                    spell_2=Spells.ConjureVolley,
                 ),
                 18: RangerLevel18(),
                 19: RangerLevel19(
                     epic_boon=EpicBoon.DummyEpicBoon(),
-                    spell=RangerLevel5Spells.GREATER_RESTORATION,
+                    spell=Spells.GreaterRestoration,
                 ),
                 20: RangerLevel20(),
             },

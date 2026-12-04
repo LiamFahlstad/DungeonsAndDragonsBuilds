@@ -11,9 +11,6 @@ from Model.Grants import Grants
 from Core.Definitions import WizardSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Wizard import WizardIllusionistFeatures
 from CharacterContent.Spells.SpellLists import (
-    ConjurationLevel2Spells,
-    ConjurationLevel3Spells,
-    IllusionLevel0Spells,
     IllusionLevel1Spells,
     IllusionLevel2Spells,
     IllusionLevel3Spells,
@@ -27,6 +24,7 @@ from CharacterContent.Spells.SpellLists import (
 from Model.CharacterSources import SpellSource
 from CharacterContent.Spells import Lists
 from Model.Content.SpellList import SpellPick
+from CharacterContent.Spells import SpellClasses as Spells
 
 IllusionSpellsUpTo2: TypeAlias = IllusionLevel1Spells | IllusionLevel2Spells
 
@@ -58,7 +56,7 @@ class IllusionistWizardLevel3(ClassBuilder.SubclassLevel3):
         data.add_feature(WizardIllusionistFeatures.ImprovedIllusions())
         data.add_spell(self.spell_1, source=SpellSource.CHOSEN)
         data.add_spell(self.spell_2, source=SpellSource.CHOSEN)
-        data.add_cantrip(IllusionLevel0Spells.MINOR_ILLUSION)
+        data.add_cantrip(Spells.MinorIllusion)
 
 
 @attr.dataclass
@@ -80,8 +78,8 @@ class IllusionistWizardLevel6(ClassBuilder.SubclassLevel6):
         data: Grants,
     ) -> None:
         data.add_feature(WizardIllusionistFeatures.PhantasmalCreatures())
-        data.add_spell(ConjurationLevel2Spells.SUMMON_BEAST)
-        data.add_spell(ConjurationLevel3Spells.SUMMON_FEY)
+        data.add_spell(Spells.SummonBeast)
+        data.add_spell(Spells.SummonFey)
 
 
 @attr.dataclass
@@ -187,7 +185,7 @@ class IllusionistWizardMulticlassBuilder(WizardMulticlassBuilder):
         self,
         wizard_level_features: ClassBuilder.BaseClassLevelFeatures,
         wizard_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             wizard_level_features=wizard_level_features,

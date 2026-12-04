@@ -20,8 +20,8 @@ from CharacterContent.Features.CharacterFeats import (
 )
 from CharacterContent.Items import Weapons
 from CharacterContent.Species import Elf
-from CharacterContent.Spells import SpellLists as SpellDefinitions
 from Model.AbilityScores import StandardArrayAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def get_starter_class_builder():
@@ -63,33 +63,33 @@ def get_starter_class_builder():
         base_class_level_features=ClassBuilder.BaseClassLevelFeatures(
             base_class_features_by_level={
                 1: WizardLevel1(
-                    cantrip_1=SpellDefinitions.WizardLevel0Spells.TRUE_STRIKE,
-                    cantrip_2=SpellDefinitions.WizardLevel0Spells.MAGE_HAND,
-                    cantrip_3=SpellDefinitions.WizardLevel0Spells.PRESTIDIGITATION,
-                    spell_1=SpellDefinitions.WizardLevel1Spells.MAGE_ARMOR,
-                    spell_2=SpellDefinitions.WizardLevel1Spells.SHIELD,
-                    spell_3=SpellDefinitions.WizardLevel1Spells.MAGIC_MISSILE,
-                    spell_4=SpellDefinitions.WizardLevel1Spells.SLEEP,
+                    cantrip_1=Spells.TrueStrike,
+                    cantrip_2=Spells.MageHand,
+                    cantrip_3=Spells.Prestidigitation,
+                    spell_1=Spells.MageArmor,
+                    spell_2=Spells.Shield,
+                    spell_3=Spells.MagicMissile,
+                    spell_4=Spells.Sleep,
                 ),
                 2: WizardLevel2(
                     skill_expertise=Skill.ARCANA,
-                    spell=SpellDefinitions.WizardLevel1Spells.FIND_FAMILIAR,
+                    spell=Spells.FindFamiliar,
                 ),
                 3: WizardLevel3(
-                    spell=SpellDefinitions.WizardLevel2Spells.MIRROR_IMAGE,
+                    spell=Spells.MirrorImage,
                 ),
                 4: WizardLevel4(
                     general_feat=GeneralFeats.DualWielder(
                         character_level=4, ability=Ability.DEXTERITY
                     ),
-                    cantrip=SpellDefinitions.WizardLevel0Spells.TOLL_THE_DEAD,
-                    spell=SpellDefinitions.WizardLevel2Spells.ROPE_TRICK,
+                    cantrip=Spells.TollTheDead,
+                    spell=Spells.RopeTrick,
                 ),
             },
             subclass_features_by_level={
                 3: WizardDivinerLevel3(
-                    spell_1=SpellDefinitions.DivinationLevel2Spells.LOCATE_OBJECT,
-                    spell_2=SpellDefinitions.DivinationLevel2Spells.DETECT_THOUGHTS,
+                    spell_1=Spells.LocateObject,
+                    spell_2=Spells.DetectThoughts,
                 ),
             },
         ),

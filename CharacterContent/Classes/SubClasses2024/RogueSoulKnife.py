@@ -10,6 +10,7 @@ from CharacterContent.Classes.BaseClasses.RogueBase import (
 from Model.Grants import Grants
 from Core.Definitions import RogueSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Rogue import RogueSoulKnifeFeatures
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -76,7 +77,7 @@ class RogueSoulKnifeMulticlassBuilder(RogueMulticlassBuilder):
         self,
         rogue_level_features: ClassBuilder.BaseClassLevelFeatures,
         rogue_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             rogue_level_features=rogue_level_features,

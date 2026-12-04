@@ -14,10 +14,7 @@ from Core.Rules import MAX_ABILITY_MODIFIER
 from Model.Spells import FeatureSpell
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table, dc_formula
-from CharacterContent.Spells.SpellLists import (
-    AbjurationLevel3Spells,
-    TransmutationLevel1Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 class DemonHunterSpecialization(str, Enum):
@@ -195,11 +192,11 @@ class SoulFragments(Feature):
     def granted_spells(self) -> list[FeatureSpell]:
         return [
             FeatureSpell(
-                TransmutationLevel1Spells.FEATHER_FALL,
+                Spells.FeatherFall,
                 ruling="Double Jump: expend one soul fragment to cast it without a spell slot",
             ),
             FeatureSpell(
-                TransmutationLevel1Spells.JUMP,
+                Spells.Jump,
                 ruling="Double Jump: expend one soul fragment to cast it without a spell slot",
             ),
         ]
@@ -398,7 +395,7 @@ class IllidariKnowledge(Feature):
         # can't be granted twice by the same class.
         return [
             FeatureSpell(
-                AbjurationLevel3Spells.COUNTERSPELL,
+                Spells.Counterspell,
                 ability=Ability.WISDOM,
                 ruling="Disrupt: expend two soul fragments to cast it in response to its trigger",
             ),

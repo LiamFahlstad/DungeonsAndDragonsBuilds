@@ -12,12 +12,10 @@ from CharacterContent.Items import Armor, Weapons
 from CharacterContent.Items import Packs
 from CharacterContent.Features.ClassFeatures import SpellSlots
 from CharacterContent.Features.ClassFeatures.Paladin import PaladinFeatures
-from CharacterContent.Spells.SpellLists import (
-    PaladinLevel2Spells,
-)
 from Model.CharacterSources import SpellSource
 from CharacterContent.Spells import Lists
 from Model.Content.SpellList import SpellPick
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 @attr.dataclass
@@ -89,7 +87,7 @@ class PaladinLevel5(ClassBuilder.BaseClassLevel5):
         # Automatic feature
         data.add_feature(PaladinFeatures.ExtraAttack())
         data.add_feature(PaladinFeatures.FaithfulSteed())
-        data.add_spell(PaladinLevel2Spells.FIND_STEED)
+        data.add_spell(Spells.FindSteed)
 
         # Add/Change prepared spells:
         data.add_spell(self.spell, source=SpellSource.CHOSEN)
@@ -279,7 +277,7 @@ class PaladinMulticlassBuilder(ClassBuilder.MulticlassBuilder):
         paladin_level_features: ClassBuilder.BaseClassLevelFeatures,
         paladin_level: int,
         subclass: str,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             base_class=CharacterClass.PALADIN,

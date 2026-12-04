@@ -10,17 +10,8 @@ from CharacterContent.Classes.BaseClasses.WarlockBase import (
 from Model.Grants import Grants
 from Core.Definitions import WarlockSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Warlock import WarlockUndeadFeatures
-from CharacterContent.Spells.SpellLists import (
-    BardLevel3Spells,
-    BardLevel4Spells,
-    DruidLevel5Spells,
-    SorcererLevel1Spells,
-    SorcererLevel2Spells,
-    SorcererLevel4Spells,
-    SorcererLevel5Spells,
-    WarlockLevel1Spells,
-    WarlockLevel3Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -32,10 +23,10 @@ class WarlockUndeadLevel3(ClassBuilder.SubclassLevel3):
     ) -> None:
         data.add_feature(WarlockUndeadFeatures.UndeadSpells())
         data.add_feature(WarlockUndeadFeatures.FormOfDread())
-        data.add_spell(WarlockLevel1Spells.BANE)
-        data.add_spell(SorcererLevel2Spells.BLINDNESS_DEAFNESS)
-        data.add_spell(SorcererLevel2Spells.PHANTASMAL_FORCE)
-        data.add_spell(SorcererLevel1Spells.RAY_OF_SICKNESS)
+        data.add_spell(Spells.Bane)
+        data.add_spell(Spells.BlindnessDeafness)
+        data.add_spell(Spells.PhantasmalForce)
+        data.add_spell(Spells.RayOfSickness)
 
 
 @attr.dataclass
@@ -45,8 +36,8 @@ class WarlockUndeadLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(BardLevel3Spells.SPEAK_WITH_DEAD)
-        data.add_spell(WarlockLevel3Spells.SUMMON_UNDEAD)
+        data.add_spell(Spells.SpeakWithDead)
+        data.add_spell(Spells.SummonUndead)
 
 
 @attr.dataclass
@@ -66,8 +57,8 @@ class WarlockUndeadLevel7(ClassBuilder.SubclassLevel7):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(SorcererLevel4Spells.GREATER_INVISIBILITY)
-        data.add_spell(BardLevel4Spells.PHANTASMAL_KILLER)
+        data.add_spell(Spells.GreaterInvisibility)
+        data.add_spell(Spells.PhantasmalKiller)
 
 
 @attr.dataclass
@@ -77,8 +68,8 @@ class WarlockUndeadLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(DruidLevel5Spells.ANTILIFE_SHELL)
-        data.add_spell(SorcererLevel5Spells.CLOUDKILL)
+        data.add_spell(Spells.AntilifeShell)
+        data.add_spell(Spells.Cloudkill)
 
 
 @attr.dataclass
@@ -121,7 +112,7 @@ class WarlockUndeadMulticlassBuilder(WarlockMulticlassBuilder):
         self,
         warlock_level_features: ClassBuilder.BaseClassLevelFeatures,
         warlock_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             warlock_level_features=warlock_level_features,

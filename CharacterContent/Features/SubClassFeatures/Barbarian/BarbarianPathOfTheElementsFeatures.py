@@ -6,10 +6,6 @@ from Model.Content.Feature import Feature, FeatureActivation, ActionType, Featur
 from CharacterContent.Features.ClassFeatures.Barbarian.BarbarianFeatures import (
     get_rage_damage_bonus,
 )
-from CharacterContent.Spells.SpellLists import (
-    DruidLevel0Spells,
-    DruidLevel3Spells,
-)
 from Model.Spells import FeatureSpell
 from Model.View import CharacterView
 from Model.Content.FeatureText import (
@@ -19,6 +15,7 @@ from Model.Content.FeatureText import (
     Paragraph,
     dc_formula,
 )
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def _raging_elements_current_values(character: CharacterView) -> str:
@@ -143,10 +140,10 @@ class EchoOfTheElements(Feature):
     def granted_spells(self) -> list[FeatureSpell]:
         expend_rage = "Cast by expending a use of your Rage"
         return [
-            FeatureSpell(DruidLevel0Spells.ELEMENTALISM, Ability.WISDOM),
-            FeatureSpell(DruidLevel3Spells.DAYLIGHT, Ability.WISDOM, expend_rage),
-            FeatureSpell(DruidLevel3Spells.WATER_WALK, Ability.WISDOM, expend_rage),
-            FeatureSpell(DruidLevel3Spells.WIND_WALL, Ability.WISDOM, expend_rage),
+            FeatureSpell(Spells.Elementalism, Ability.WISDOM),
+            FeatureSpell(Spells.Daylight, Ability.WISDOM, expend_rage),
+            FeatureSpell(Spells.WaterWalk, Ability.WISDOM, expend_rage),
+            FeatureSpell(Spells.WindWall, Ability.WISDOM, expend_rage),
         ]
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

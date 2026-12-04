@@ -1,29 +1,3 @@
-from CharacterContent.Spells.SpellLists import (
-    AbjurationLevel2Spells,
-    AbjurationLevel3Spells,
-    ClericLevel1Spells,
-    ClericLevel2Spells,
-    ClericLevel3Spells,
-    ClericLevel4Spells,
-    ClericLevel5Spells,
-    ConjurationLevel4Spells,
-    ConjurationLevel5Spells,
-    DivinationLevel4Spells,
-    DivinationLevel5Spells,
-    EnchantmentLevel1Spells,
-    EnchantmentLevel4Spells,
-    EnchantmentLevel5Spells,
-    EvocationLevel1Spells,
-    EvocationLevel2Spells,
-    EvocationLevel3Spells,
-    EvocationLevel4Spells,
-    EvocationLevel5Spells,
-    IllusionLevel1Spells,
-    IllusionLevel2Spells,
-    IllusionLevel3Spells,
-    SorcererLevel2Spells,
-    TransmutationLevel2Spells,
-)
 from Core.Definitions import (
     Ability,
     CharacterClass,
@@ -69,64 +43,66 @@ from Model.Content.Summons import (
     SummonSpec,
     WhenFull,
 )
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellClass
 
 # The Domain Spells of the Cleric domains Vestige Spells can draw on, keyed by
 # the Warlock level (equal to the Cleric level) they're prepared from.
-VESTIGE_DOMAIN_SPELLS: dict[WarlockVestigeDomain, dict[int, list[str]]] = {
+VESTIGE_DOMAIN_SPELLS: dict[WarlockVestigeDomain, dict[int, list[SpellClass]]] = {
     WarlockVestigeDomain.LIFE: {
         3: [
-            ClericLevel2Spells.AID,
-            ClericLevel1Spells.BLESS,
-            ClericLevel1Spells.CURE_WOUNDS,
-            ClericLevel2Spells.LESSER_RESTORATION,
+            Spells.Aid,
+            Spells.Bless,
+            Spells.CureWounds,
+            Spells.LesserRestoration,
         ],
-        5: [ClericLevel3Spells.MASS_HEALING_WORD, ClericLevel3Spells.REVIVIFY],
-        7: [ClericLevel4Spells.AURA_OF_LIFE, ClericLevel4Spells.DEATH_WARD],
+        5: [Spells.MassHealingWord, Spells.Revivify],
+        7: [Spells.AuraOfLife, Spells.DeathWard],
         9: [
-            ClericLevel5Spells.GREATER_RESTORATION,
-            ClericLevel5Spells.MASS_CURE_WOUNDS,
+            Spells.GreaterRestoration,
+            Spells.MassCureWounds,
         ],
     },
     WarlockVestigeDomain.LIGHT: {
         3: [
-            EvocationLevel1Spells.BURNING_HANDS,
-            EvocationLevel1Spells.FAERIE_FIRE,
-            EvocationLevel2Spells.SCORCHING_RAY,
-            SorcererLevel2Spells.SEE_INVISIBILITY,
+            Spells.BurningHands,
+            Spells.FaerieFire,
+            Spells.ScorchingRay,
+            Spells.SeeInvisibility,
         ],
-        5: [EvocationLevel3Spells.DAYLIGHT, EvocationLevel3Spells.FIREBALL],
-        7: [DivinationLevel4Spells.ARCANE_EYE, EvocationLevel4Spells.WALL_OF_FIRE],
-        9: [EvocationLevel5Spells.FLAME_STRIKE, DivinationLevel5Spells.SCRYING],
+        5: [Spells.Daylight, Spells.Fireball],
+        7: [Spells.ArcaneEye, Spells.WallOfFire],
+        9: [Spells.FlameStrike, Spells.Scrying],
     },
     WarlockVestigeDomain.TRICKERY: {
         3: [
-            EnchantmentLevel1Spells.CHARM_PERSON,
-            IllusionLevel1Spells.DISGUISE_SELF,
-            IllusionLevel2Spells.INVISIBILITY,
-            AbjurationLevel2Spells.PASS_WITHOUT_TRACE,
+            Spells.CharmPerson,
+            Spells.DisguiseSelf,
+            Spells.Invisibility,
+            Spells.PassWithoutTrace,
         ],
-        5: [IllusionLevel3Spells.HYPNOTIC_PATTERN, AbjurationLevel3Spells.NONDETECTION],
-        7: [EnchantmentLevel4Spells.CONFUSION, ConjurationLevel4Spells.DIMENSION_DOOR],
+        5: [Spells.HypnoticPattern, Spells.Nondetection],
+        7: [Spells.Confusion, Spells.DimensionDoor],
         9: [
-            EnchantmentLevel5Spells.DOMINATE_PERSON,
-            EnchantmentLevel5Spells.MODIFY_MEMORY,
+            Spells.DominatePerson,
+            Spells.ModifyMemory,
         ],
     },
     WarlockVestigeDomain.WAR: {
         3: [
-            ClericLevel1Spells.GUIDING_BOLT,
-            TransmutationLevel2Spells.MAGIC_WEAPON,
-            ClericLevel1Spells.SHIELD_OF_FAITH,
-            ClericLevel2Spells.SPIRITUAL_WEAPON,
+            Spells.GuidingBolt,
+            Spells.MagicWeapon,
+            Spells.ShieldOfFaith,
+            Spells.SpiritualWeapon,
         ],
         5: [
-            EvocationLevel3Spells.CRUSADERS_MANTLE,
-            ClericLevel3Spells.SPIRIT_GUARDIANS,
+            Spells.CrusadersMantle,
+            Spells.SpiritGuardians,
         ],
-        7: [EvocationLevel4Spells.FIRE_SHIELD, ClericLevel4Spells.FREEDOM_OF_MOVEMENT],
+        7: [Spells.FireShield, Spells.FreedomOfMovement],
         9: [
-            EnchantmentLevel5Spells.HOLD_MONSTER,
-            ConjurationLevel5Spells.STEEL_WIND_STRIKE,
+            Spells.HoldMonster,
+            Spells.SteelWindStrike,
         ],
     },
 }
@@ -385,7 +361,7 @@ class VestigeSpells(Feature):
             Table(
                 ("Warlock level", "Spells"),
                 tuple(
-                    (str(level), ", ".join(spells))
+                    (str(level), ", ".join(spell.rules.name for spell in spells))
                     for level, spells in VESTIGE_DOMAIN_SPELLS[self.domain].items()
                 ),
             ),

@@ -12,15 +12,8 @@ from Core.Definitions import SorcererSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Sorcerer import (
     SorcererClockworkFeatures,
 )
-from CharacterContent.Spells.SpellLists import (
-    AbjurationLevel1Spells,
-    AbjurationLevel2Spells,
-    AbjurationLevel4Spells,
-    AbjurationLevel5Spells,
-    ConjurationLevel4Spells,
-    EvocationLevel5Spells,
-    SorcererLevel3Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -30,10 +23,10 @@ class SorcererClockworkLevel3(ClassBuilder.SubclassLevel3):
         data: Grants,
     ) -> None:
         data.add_feature(SorcererClockworkFeatures.ClockworkSpells())
-        data.add_spell(AbjurationLevel2Spells.AID)
-        data.add_spell(AbjurationLevel1Spells.ALARM)
-        data.add_spell(AbjurationLevel2Spells.LESSER_RESTORATION)
-        data.add_spell(AbjurationLevel1Spells.PROTECTION_FROM_EVIL_AND_GOOD)
+        data.add_spell(Spells.Aid)
+        data.add_spell(Spells.Alarm)
+        data.add_spell(Spells.LesserRestoration)
+        data.add_spell(Spells.ProtectionFromEvilAndGood)
         data.add_feature(SorcererClockworkFeatures.RestoreBalance())
 
 
@@ -43,8 +36,8 @@ class SorcererClockworkLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(SorcererLevel3Spells.DISPEL_MAGIC)
-        data.add_spell(SorcererLevel3Spells.PROTECTION_FROM_ENERGY)
+        data.add_spell(Spells.DispelMagic)
+        data.add_spell(Spells.ProtectionFromEnergy)
 
 
 @attr.dataclass
@@ -62,8 +55,8 @@ class SorcererClockworkLevel7(ClassBuilder.SubclassLevel7):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(AbjurationLevel4Spells.FREEDOM_OF_MOVEMENT)
-        data.add_spell(ConjurationLevel4Spells.SUMMON_CONSTRUCT)
+        data.add_spell(Spells.FreedomOfMovement)
+        data.add_spell(Spells.SummonConstruct)
 
 
 @attr.dataclass
@@ -72,8 +65,8 @@ class SorcererClockworkLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(AbjurationLevel5Spells.GREATER_RESTORATION)
-        data.add_spell(EvocationLevel5Spells.WALL_OF_FORCE)
+        data.add_spell(Spells.GreaterRestoration)
+        data.add_spell(Spells.WallOfForce)
 
 
 @attr.dataclass
@@ -111,7 +104,7 @@ class SorcererClockworkMulticlassBuilder(SorcererMulticlassBuilder):
         self,
         sorcerer_level_features: ClassBuilder.BaseClassLevelFeatures,
         sorcerer_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             sorcerer_level_features=sorcerer_level_features,

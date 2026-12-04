@@ -10,6 +10,7 @@ from CharacterContent.Classes.BaseClasses.MonkBase import (
 from Model.Grants import Grants
 from Core.Definitions import Ability, MonkSubclass2014, Skill
 from CharacterContent.Features.SubClassFeatures2014.Monk import MonkAstralSelfFeatures
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -74,7 +75,7 @@ class MonkAstralSelfMulticlassBuilder(MonkMulticlassBuilder):
         self,
         monk_level_features: ClassBuilder.BaseClassLevelFeatures,
         monk_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             monk_level_features=monk_level_features,

@@ -24,6 +24,8 @@ from typing import Any
 
 import pytest
 
+from CharacterContent.Spells import Lists
+
 from Builds.CharacterBuilder import CharacterBuilder
 from CharacterContent.Classes.SubClasses2024 import (
     ClericArcana,
@@ -45,7 +47,6 @@ from CharacterContent.Features.SubClassFeatures.Wizard import (
     WizardNecromancerFeatures,
     WizardTransmuterFeatures,
 )
-from CharacterContent.Spells import SpellLists as SL
 from Core.Definitions import (
     Ability,
     CharacterClass,
@@ -59,6 +60,7 @@ from Model.Character import Character
 from Model.CharacterSources import CharacterSources
 from Model.Content.Feature import ActionType, RegainedOn
 from tests._grants import apply_level
+from CharacterContent.Spells import SpellClasses as Spells
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -353,8 +355,8 @@ def test_arcana_domain_spells_are_not_granted_early():
     apply_level(
         ClericArcana.ClericArcanaLevel3(
             Skill.ARCANA,
-            SL.WizardLevel0Spells.FIRE_BOLT,
-            SL.WizardLevel0Spells.MAGE_HAND,
+            Spells.FireBolt,
+            Spells.MageHand,
         ),
         sources,
     )
@@ -384,8 +386,8 @@ def test_arcana_domain_cantrips_are_wizard_cantrips_chosen_not_prepared(make_sou
     apply_level(
         ClericArcana.ClericArcanaLevel3(
             Skill.HISTORY,
-            SL.WizardLevel0Spells.FIRE_BOLT,
-            SL.WizardLevel0Spells.MAGE_HAND,
+            Spells.FireBolt,
+            Spells.MageHand,
         ),
         sources,
     )
@@ -406,10 +408,10 @@ def test_magical_mastery_adds_one_wizard_spell_each_of_levels_6_to_9():
     sources = CharacterSources(spell_casting_ability=Ability.WISDOM)
     apply_level(
         ClericArcana.ClericArcanaLevel17(
-            SL.WizardLevel6Spells.DISINTEGRATE,
-            SL.WizardLevel7Spells.TELEPORT,
-            SL.WizardLevel8Spells.MIND_BLANK,
-            SL.WizardLevel9Spells.TIME_STOP,
+            Spells.Disintegrate,
+            Spells.Teleport,
+            Spells.MindBlank,
+            Spells.TimeStop,
         ),
         sources,
     )
@@ -529,19 +531,17 @@ def test_conjurer_savant_grants_two_then_one_per_tier():
     sources = CharacterSources(spell_casting_ability=Ability.INTELLIGENCE)
     apply_level(
         WizardConjurer.WizardConjurerLevel3(
-            SL.ConjurationLevel1Spells.GREASE,
-            SL.ConjurationLevel2Spells.CLOUD_OF_DAGGERS,
+            Spells.Grease,
+            Spells.CloudOfDaggers,
         ),
         sources,
     )
     assert spell_levels(Character(sources)) == {"Grease": 3, "Cloud of Daggers": 3}
     apply_level(
-        WizardConjurer.WizardConjurerLevel5(SL.ConjurationLevel3Spells.SUMMON_FEY),
+        WizardConjurer.WizardConjurerLevel5(Spells.SummonFey),
         sources,
     )
-    apply_level(
-        WizardConjurer.WizardConjurerLevel17(SL.ConjurationLevel9Spells.GATE), sources
-    )
+    apply_level(WizardConjurer.WizardConjurerLevel17(Spells.Gate), sources)
     assert spell_levels(Character(sources)) == {
         "Grease": 3,
         "Cloud of Daggers": 3,
@@ -557,8 +557,8 @@ def test_necromancer_adds_find_familiar_at_3_and_animate_dead_at_6():
     sources = CharacterSources(spell_casting_ability=Ability.INTELLIGENCE)
     apply_level(
         WizardNecromancer.WizardNecromancerLevel3(
-            SL.NecromancyLevel1Spells.CAUSE_FEAR,
-            SL.NecromancyLevel2Spells.RAY_OF_ENFEEBLEMENT,
+            Spells.CauseFear,
+            Spells.RayOfEnfeeblement,
         ),
         sources,
     )
@@ -574,8 +574,8 @@ def test_transmuter_always_prepares_alter_self_at_3_and_polymorph_at_10():
     sources = CharacterSources(spell_casting_ability=Ability.INTELLIGENCE)
     apply_level(
         WizardTransmuter.WizardTransmuterLevel3(
-            SL.TransmutationLevel1Spells.CATAPULT,
-            SL.TransmutationLevel2Spells.BLINDNESS_DEAFNESS,
+            Spells.Catapult,
+            Spells.BlindnessDeafness,
         ),
         sources,
     )
@@ -844,7 +844,7 @@ def test_arcane_archer_lore_cantrip_uses_intelligence(make_sources):
     sources.spell_casting_ability = Ability.WISDOM
     apply_level(
         FighterArcaneArcher.FighterArcaneArcherLevel3(
-            cantrip=SL.TransmutationLevel0Spells.PRESTIDIGITATION,
+            cantrip=Spells.Prestidigitation,
             arcane_shot_option_1=ArcherF.BurstingShot(),
             arcane_shot_option_2=ArcherF.ShadowShot(),
         ),
@@ -867,19 +867,13 @@ def test_arcane_archer_lore_replacement_skill_is_a_fighter_level_1_skill():
     # Fighter level-1 list (2024 PHB): Acrobatics, Animal Handling, Athletics,
     # History, Insight, Intimidation, Perception, Survival.
     for skill in (Skill.ACROBATICS, Skill.SURVIVAL, Skill.PERCEPTION):
-        ArcherF.ArcaneArcherLore(
-            SL.TransmutationLevel0Spells.DRUIDCRAFT, Skill.ARCANA, skill
-        )
+        ArcherF.ArcaneArcherLore(Spells.Druidcraft, Skill.ARCANA, skill)
     for skill in (Skill.STEALTH, Skill.MEDICINE, Skill.RELIGION):
         with pytest.raises(ValueError):
-            ArcherF.ArcaneArcherLore(
-                SL.TransmutationLevel0Spells.DRUIDCRAFT, Skill.ARCANA, skill
-            )
+            ArcherF.ArcaneArcherLore(Spells.Druidcraft, Skill.ARCANA, skill)
     with pytest.raises(ValueError):
         # Both skills named the same: that is one proficiency, not two.
-        ArcherF.ArcaneArcherLore(
-            SL.TransmutationLevel0Spells.DRUIDCRAFT, Skill.ARCANA, Skill.ARCANA
-        )
+        ArcherF.ArcaneArcherLore(Spells.Druidcraft, Skill.ARCANA, Skill.ARCANA)
 
 
 def test_student_of_arcana_pool_is_arcana_plus_cleric_level_1_skills():
@@ -1042,9 +1036,7 @@ def test_multiclass_archer_dc_uses_total_level_proficiency(make_character):
 # Content integrity
 
 
-WIZARD_SPELL_NAMES = {
-    m.value for n in range(0, 10) for m in getattr(SL, f"WizardLevel{n}Spells")
-}
+WIZARD_SPELL_NAMES = {spell.rules.name for spell in Lists.WIZARD}
 
 
 @pytest.mark.parametrize(
@@ -1080,7 +1072,7 @@ def test_cleric_magical_mastery_example_adds_one_wizard_spell_per_level_6_to_9()
     # arcana_domain.txt Level 17: "four Wizard spells, one from each of levels 6, 7, 8, and 9".
     before = {s.name for s in build_example(CLERIC, 16).spells}
     wizard_by_level = {
-        n: {m.value for m in getattr(SL, f"WizardLevel{n}Spells")} for n in (6, 7, 8, 9)
+        n: {spell.rules.name for spell in Lists.WIZARD[n]} for n in (6, 7, 8, 9)
     }
     new = [s.name for s in build_example(CLERIC, 17).spells if s.name not in before]
     found = {
@@ -1102,6 +1094,6 @@ def test_cleric_magical_mastery_example_adds_one_wizard_spell_per_level_6_to_9()
 def test_savant_rejects_spells_that_are_not_on_the_wizard_list():
     with pytest.raises(ValueError):
         WizardConjurer.WizardConjurerLevel3(
-            SL.ConjurationLevel1Spells.GOODBERRY,
-            SL.ConjurationLevel2Spells.CLOUD_OF_DAGGERS,
+            Spells.Goodberry,
+            Spells.CloudOfDaggers,
         )

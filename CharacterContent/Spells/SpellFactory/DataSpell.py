@@ -3,8 +3,8 @@ import re
 from typing import Any, Optional
 
 import Core.Definitions as Definitions
-from .Spell import Spell
-from .SpellFields import CastingTime, Components
+from Model.Content.Spell import Spell
+from Model.Content.SpellFields import CastingTime, Components
 
 _RITUAL_NOTE = re.compile(r"\(\s*ritual\s*\)", re.IGNORECASE)
 

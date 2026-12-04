@@ -18,7 +18,6 @@ from CharacterContent.Features.CharacterFeats import Backgrounds, OriginFeats
 from CharacterContent.Features.CombatFeatures import FightingStyles
 from CharacterContent.Items import Armor, Weapons
 from CharacterContent.Species import Dwarf
-from CharacterContent.Spells import SpellLists as SpellDefinitions
 from CharacterContent.ToolProficiencies.Proficiencies import (
     CalligraphersSupplies,
     CartographersTools,
@@ -29,6 +28,7 @@ from CharacterContent.ToolProficiencies.Proficiencies import (
 )
 from Core.Definitions import Ability, Skill
 from Model.AbilityScores import PointBuyAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def get_starter_class_builder():
@@ -84,16 +84,16 @@ def get_starter_class_builder():
         base_class_level_features=ClassBuilder.BaseClassLevelFeatures(
             base_class_features_by_level={
                 1: ArtificerLevel1(
-                    cantrip_1=SpellDefinitions.ArtificerLevel0Spells.MAGE_HAND,
-                    cantrip_2=SpellDefinitions.ArtificerLevel0Spells.TRUE_STRIKE,
-                    spell_1=SpellDefinitions.ArtificerLevel1Spells.FEATHER_FALL,
-                    spell_2=SpellDefinitions.ArtificerLevel1Spells.GREASE,
+                    cantrip_1=Spells.MageHand,
+                    cantrip_2=Spells.TrueStrike,
+                    spell_1=Spells.FeatherFall,
+                    spell_2=Spells.Grease,
                 ),
                 2: ArtificerLevel2(
-                    spell=SpellDefinitions.ArtificerLevel1Spells.CURE_WOUNDS,
+                    spell=Spells.CureWounds,
                 ),
                 3: ArtificerLevel3(
-                    spell=SpellDefinitions.ArtificerLevel1Spells.LONGSTRIDER,
+                    spell=Spells.Longstrider,
                 ),
             },
             subclass_features_by_level={

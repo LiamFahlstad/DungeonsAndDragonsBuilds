@@ -2,62 +2,9 @@ from typing import Annotated
 
 import attr
 
-from CharacterContent.Spells.SpellLists import (
-    AbjurationLevel1Spells,
-    AbjurationLevel2Spells,
-    AbjurationLevel3Spells,
-    AbjurationLevel4Spells,
-    AbjurationLevel5Spells,
-    AbjurationLevel7Spells,
-    ConjurationLevel0Spells,
-    ConjurationLevel1Spells,
-    ConjurationLevel2Spells,
-    ConjurationLevel3Spells,
-    ConjurationLevel4Spells,
-    ConjurationLevel5Spells,
-    DivinationLevel1Spells,
-    DivinationLevel2Spells,
-    DivinationLevel3Spells,
-    DivinationLevel4Spells,
-    DivinationLevel5Spells,
-    EnchantmentLevel1Spells,
-    EnchantmentLevel2Spells,
-    EnchantmentLevel4Spells,
-    EnchantmentLevel5Spells,
-    EvocationLevel1Spells,
-    EvocationLevel2Spells,
-    EvocationLevel3Spells,
-    EvocationLevel4Spells,
-    EvocationLevel5Spells,
-    IllusionLevel1Spells,
-    IllusionLevel2Spells,
-    IllusionLevel3Spells,
-    IllusionLevel4Spells,
-    IllusionLevel5Spells,
-    NecromancyLevel0Spells,
-    NecromancyLevel1Spells,
-    NecromancyLevel2Spells,
-    NecromancyLevel3Spells,
-    NecromancyLevel4Spells,
-    NecromancyLevel5Spells,
-    DruidLevel1Spells,
-    DruidLevel2Spells,
-    SorcererLevel0Spells,
-    WizardLevel0Spells,
-    TransmutationLevel1Spells,
-    TransmutationLevel2Spells,
-    TransmutationLevel3Spells,
-    TransmutationLevel4Spells,
-    TransmutationLevel5Spells,
-    Level1Spells,
-    Level2Spells,
-    Level3Spells,
-    Level4Spells,
-    Level5Spells,
-)
 from CharacterContent.Spells import Lists
 from Model.CharacterSources import SpellSource
-from Model.Content.SpellList import SpellPick
+from Model.Content.SpellList import SpellClass, SpellPick
 from Model.Spells import FeatureSpell
 from Model.Grants import Grants
 from Model.Content.Feature import (
@@ -122,6 +69,7 @@ from Model.Content.UnarmedStrikeEffects import GRAPPLE, unarmed_strike_effects
 from Model.Content.StandardActions import DASH, DODGE, HIDE, take_actions
 from Core.Definitions import Die
 from Core.Dice import Dice
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 class GeneralFeat(Feature):
@@ -601,7 +549,7 @@ class FeyTouched(_AbilityScoreFeat):
         super().__init__(character_level, ability)
 
     def granted_spells(self) -> list[FeatureSpell]:
-        spells = [FeatureSpell(ConjurationLevel2Spells.MISTY_STEP, self.ability)]
+        spells = [FeatureSpell(Spells.MistyStep, self.ability)]
         if self.spell is not None:
             spells.append(
                 FeatureSpell(self.spell, self.ability, source=SpellSource.CHOSEN)
@@ -635,7 +583,7 @@ class FeyTouched(_AbilityScoreFeat):
 
     def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
         # Its free castings; the spells themselves are in the picker as spells.
-        spells = [ConjurationLevel2Spells.MISTY_STEP.value]
+        spells = [Spells.MistyStep.rules.name]
         if self.spell is not None:
             spells.append(self.spell.rules.name)
         return [
@@ -1410,7 +1358,7 @@ class ShadowTouched(_AbilityScoreFeat):
         super().__init__(character_level, ability)
 
     def granted_spells(self) -> list[FeatureSpell]:
-        spells = [FeatureSpell(IllusionLevel2Spells.INVISIBILITY, self.ability)]
+        spells = [FeatureSpell(Spells.Invisibility, self.ability)]
         if self.spell is not None:
             spells.append(
                 FeatureSpell(self.spell, self.ability, source=SpellSource.CHOSEN)
@@ -1745,7 +1693,7 @@ class Telekinetic(_AbilityScoreFeat):
     _ABILITIES = (Ability.INTELLIGENCE, Ability.WISDOM, Ability.CHARISMA)
 
     def granted_spells(self) -> list[FeatureSpell]:
-        return [FeatureSpell(ConjurationLevel0Spells.MAGE_HAND, self.ability)]
+        return [FeatureSpell(Spells.MageHand, self.ability)]
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -1819,7 +1767,7 @@ class Telepathic(_AbilityScoreFeat):
         self._bonus.apply(ledger_writer)
 
     def granted_spells(self) -> list[FeatureSpell]:
-        return [FeatureSpell(DivinationLevel2Spells.DETECT_THOUGHTS, self.ability)]
+        return [FeatureSpell(Spells.DetectThoughts, self.ability)]
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -1934,7 +1882,7 @@ class ColdCaster(_AbilityScoreFeat):
     _ABILITIES = (Ability.INTELLIGENCE, Ability.WISDOM, Ability.CHARISMA)
 
     def granted_spells(self) -> list[FeatureSpell]:
-        return [FeatureSpell(SorcererLevel0Spells.RAY_OF_FROST, self.ability)]
+        return [FeatureSpell(Spells.RayOfFrost, self.ability)]
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -2004,7 +1952,7 @@ class EnclaveMAGIC(_AbilityScoreFeat):
     _ABILITIES = (Ability.INTELLIGENCE, Ability.WISDOM, Ability.CHARISMA)
 
     def granted_spells(self) -> list[FeatureSpell]:
-        return [FeatureSpell(DruidLevel2Spells.BEAST_SENSE, self.ability)]
+        return [FeatureSpell(Spells.BeastSense, self.ability)]
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -2635,8 +2583,8 @@ class GatheredWhispers(GeneralFeat):
 
     def granted_spells(self) -> list[FeatureSpell]:
         return [
-            FeatureSpell(WizardLevel0Spells.MESSAGE, self.spell_casting_ability),
-            FeatureSpell(DivinationLevel2Spells.AUGURY, self.spell_casting_ability),
+            FeatureSpell(Spells.Message, self.spell_casting_ability),
+            FeatureSpell(Spells.Augury, self.spell_casting_ability),
         ]
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -2709,9 +2657,7 @@ class LivingShadow(GeneralFeat):
         )
 
     def granted_spells(self) -> list[FeatureSpell]:
-        return [
-            FeatureSpell(ConjurationLevel0Spells.MAGE_HAND, self.spell_casting_ability)
-        ]
+        return [FeatureSpell(Spells.MageHand, self.spell_casting_ability)]
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -3000,9 +2946,7 @@ class TouchOfDeath(GeneralFeat):
         )
 
     def granted_spells(self) -> list[FeatureSpell]:
-        return [
-            FeatureSpell(NecromancyLevel0Spells.CHILL_TOUCH, self.spell_casting_ability)
-        ]
+        return [FeatureSpell(Spells.ChillTouch, self.spell_casting_ability)]
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -3045,10 +2989,8 @@ class Watchers(GeneralFeat):
 
     def granted_spells(self) -> list[FeatureSpell]:
         return [
-            FeatureSpell(DruidLevel2Spells.BEAST_SENSE, self.spell_casting_ability),
-            FeatureSpell(
-                DruidLevel1Spells.SPEAK_WITH_ANIMALS, self.spell_casting_ability
-            ),
+            FeatureSpell(Spells.BeastSense, self.spell_casting_ability),
+            FeatureSpell(Spells.SpeakWithAnimals, self.spell_casting_ability),
         ]
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -3270,13 +3212,7 @@ class _SchoolAdept(_AbilityScoreFeat):
 
     _ABILITIES = _MENTAL_ABILITIES
 
-    _SPELLS: tuple[
-        Level1Spells,
-        Level1Spells | Level2Spells,
-        Level1Spells | Level2Spells | Level3Spells,
-        Level1Spells | Level2Spells | Level3Spells | Level4Spells,
-        Level1Spells | Level2Spells | Level3Spells | Level4Spells | Level5Spells,
-    ]
+    _SPELLS: tuple[SpellClass, SpellClass, SpellClass, SpellClass, SpellClass]
     _SCHOOL_EFFECT: str
 
     def _school_facts(self) -> tuple[tuple[str, str], ...]:
@@ -3300,7 +3236,7 @@ class _SchoolAdept(_AbilityScoreFeat):
                     Table(
                         ("Spell slot level", "Spell"),
                         tuple(
-                            (str(level), spell.value)
+                            (str(level), spell.rules.name)
                             for level, spell in enumerate(self._SPELLS, start=1)
                         ),
                     ),
@@ -3310,7 +3246,7 @@ class _SchoolAdept(_AbilityScoreFeat):
 
     def get_description(self, character: CharacterView) -> str:
         spell_table = "\n".join(
-            f"{slot_level} | {spell.value}"
+            f"{slot_level} | {spell.rules.name}"
             for slot_level, spell in enumerate(self._SPELLS, start=1)
         )
         return (
@@ -3328,11 +3264,11 @@ class _SchoolAdept(_AbilityScoreFeat):
 class AbjurationAdept(_SchoolAdept):
     _NAME = "Abjuration Adept"
     _SPELLS = (
-        AbjurationLevel1Spells.SHIELD,
-        AbjurationLevel2Spells.LESSER_RESTORATION,
-        AbjurationLevel3Spells.PROTECTION_FROM_ENERGY,
-        AbjurationLevel4Spells.BANISHMENT,
-        AbjurationLevel5Spells.MASS_CURE_WOUNDS,
+        Spells.Shield,
+        Spells.LesserRestoration,
+        Spells.ProtectionFromEnergy,
+        Spells.Banishment,
+        Spells.MassCureWounds,
     )
     _SCHOOL_EFFECT = "Protective Ward. When you cast a spell from the Abjuration school using a spell slot, you or one creature you can see within 30 feet of yourself gains Temporary Hit Points equal to twice the level of spell slot expended."
 
@@ -3347,11 +3283,11 @@ class AbjurationAdept(_SchoolAdept):
 class ConjurationAdept(_SchoolAdept):
     _NAME = "Conjuration Adept"
     _SPELLS = (
-        ConjurationLevel1Spells.ENTANGLE,
-        ConjurationLevel2Spells.MISTY_STEP,
-        ConjurationLevel3Spells.CONJURE_ANIMALS,
-        ConjurationLevel4Spells.DIMENSION_DOOR,
-        ConjurationLevel5Spells.CONJURE_ELEMENTAL,
+        Spells.Entangle,
+        Spells.MistyStep,
+        Spells.ConjureAnimals,
+        Spells.DimensionDoor,
+        Spells.ConjureElemental,
     )
     _SCHOOL_EFFECT = "Persistent Conjuration. While maintaining Concentration on a spell from the Conjuration school, you gain a bonus to Constitution saving throws to maintain this Concentration. This bonus is equal to the ability modifier of the score increased by this feat."
 
@@ -3368,11 +3304,11 @@ class ConjurationAdept(_SchoolAdept):
 class DivinationAdept(_SchoolAdept):
     _NAME = "Divination Adept"
     _SPELLS = (
-        DivinationLevel1Spells.DETECT_EVIL_AND_GOOD,
-        DivinationLevel2Spells.MIND_SPIKE,
-        DivinationLevel3Spells.CLAIRVOYANCE,
-        DivinationLevel4Spells.DIVINATION,
-        DivinationLevel5Spells.SCRYING,
+        Spells.DetectEvilAndGood,
+        Spells.MindSpike,
+        Spells.Clairvoyance,
+        Spells.Divination,
+        Spells.Scrying,
     )
     _SCHOOL_EFFECT = "Prescient Intervention. When a creature you can see within 60 feet of yourself makes a D20 Test, you can take a Reaction to give that creature Advantage or Disadvantage (your choice) on that roll. Once you use this benefit, you can't do so again until you finish a Long Rest. You can also regain use of this feature when you cast a spell from the Divination school using a spell slot."
     _USES = FeatureUses(max_uses=1, regain_all_on="long rest")
@@ -3392,11 +3328,11 @@ class DivinationAdept(_SchoolAdept):
 class EnchantmentAdept(_SchoolAdept):
     _NAME = "Enchantment Adept"
     _SPELLS = (
-        EnchantmentLevel1Spells.DISSONANT_WHISPERS,
-        EnchantmentLevel2Spells.ENTHRALL,
-        EnchantmentLevel2Spells.HOLD_PERSON,
-        EnchantmentLevel4Spells.DOMINATE_BEAST,
-        EnchantmentLevel5Spells.MODIFY_MEMORY,
+        Spells.DissonantWhispers,
+        Spells.Enthrall,
+        Spells.HoldPerson,
+        Spells.DominateBeast,
+        Spells.ModifyMemory,
     )
     _SCHOOL_EFFECT = "Subtle Enchantments. When you cast a spell from the Enchantment school using a spell slot, you can cast it without any Verbal, Somatic, or Material components, except Material components that are consumed by the spell or that have a cost specified in the spell."
 
@@ -3413,11 +3349,11 @@ class EnchantmentAdept(_SchoolAdept):
 class EvocationAdept(_SchoolAdept):
     _NAME = "Evocation Adept"
     _SPELLS = (
-        EvocationLevel1Spells.CHROMATIC_ORB,
-        EvocationLevel2Spells.SHATTER,
-        EvocationLevel3Spells.FIREBALL,
-        EvocationLevel4Spells.VITRIOLIC_SPHERE,
-        EvocationLevel5Spells.WALL_OF_FORCE,
+        Spells.ChromaticOrb,
+        Spells.Shatter,
+        Spells.Fireball,
+        Spells.VitriolicSphere,
+        Spells.WallOfForce,
     )
     _SCHOOL_EFFECT = "Fueled Evocation. Once per turn when you cast an Evocation spell and deal damage, you can roll up to two of your unexpended Hit Point Dice and add the total rolled to one of the spell's damage rolls. Those Hit Point Dice are then expended."
 
@@ -3435,11 +3371,11 @@ class EvocationAdept(_SchoolAdept):
 class IllusionAdept(_SchoolAdept):
     _NAME = "Illusion Adept"
     _SPELLS = (
-        IllusionLevel1Spells.SILENT_IMAGE,
-        IllusionLevel2Spells.PHANTASMAL_FORCE,
-        IllusionLevel3Spells.MAJOR_IMAGE,
-        IllusionLevel4Spells.HALLUCINATORY_TERRAIN,
-        IllusionLevel5Spells.SEEMING,
+        Spells.SilentImage,
+        Spells.PhantasmalForce,
+        Spells.MajorImage,
+        Spells.HallucinatoryTerrain,
+        Spells.Seeming,
     )
     _SCHOOL_EFFECT = "Masterful Illusions. When you cast a spell from the Illusion school using a spell slot, you can cast it without any Verbal, Somatic, or Material components, except Material components that are consumed by the spell or that have a cost specified in the spell. Additionally, creatures have Disadvantage on Intelligence (Investigation) checks made to discern the true nature of illusions created by your spells."
 
@@ -3459,11 +3395,11 @@ class IllusionAdept(_SchoolAdept):
 class NecromancyAdept(_SchoolAdept):
     _NAME = "Necromancy Adept"
     _SPELLS = (
-        NecromancyLevel1Spells.INFLICT_WOUNDS,
-        NecromancyLevel2Spells.RAY_OF_ENFEEBLEMENT,
-        NecromancyLevel3Spells.VAMPIRIC_TOUCH,
-        NecromancyLevel4Spells.BLIGHT,
-        NecromancyLevel5Spells.RAISE_DEAD,
+        Spells.InflictWounds,
+        Spells.RayOfEnfeeblement,
+        Spells.VampiricTouch,
+        Spells.Blight,
+        Spells.RaiseDead,
     )
     _SCHOOL_EFFECT = "Life Manipulation. When you cast a spell from the Necromancy school using a spell slot, you can immediately roll up to two of your unexpended Hit Point Dice. You regain Hit Points equal to the total rolled plus the level of spell slot expended. Those Hit Point Dice are then expended."
 
@@ -3481,11 +3417,11 @@ class NecromancyAdept(_SchoolAdept):
 class TransmutationAdept(_SchoolAdept):
     _NAME = "Transmutation Adept"
     _SPELLS = (
-        TransmutationLevel1Spells.JUMP,
-        TransmutationLevel2Spells.SPIDER_CLIMB,
-        TransmutationLevel3Spells.SLOW,
-        TransmutationLevel4Spells.POLYMORPH,
-        TransmutationLevel5Spells.ANIMATE_OBJECTS,
+        Spells.Jump,
+        Spells.SpiderClimb,
+        Spells.Slow,
+        Spells.Polymorph,
+        Spells.AnimateObjects,
     )
     _SCHOOL_EFFECT = "Magical Augmentation. On your turn when you cast a spell from the Transmutation school using a spell slot, your Speed increases by a number of feet equal to five times the level of spell slot expended. This increase lasts until the end of the turn."
 
@@ -4490,15 +4426,9 @@ class FeySentinel(_GreaterPlanarPact):
         )
 
     def granted_spells(self) -> list[FeatureSpell]:
-        spells = [
-            FeatureSpell(ConjurationLevel1Spells.ENTANGLE, self.ability, _FREE_CAST)
-        ]
+        spells = [FeatureSpell(Spells.Entangle, self.ability, _FREE_CAST)]
         if self.character_level >= 5:
-            spells.append(
-                FeatureSpell(
-                    TransmutationLevel3Spells.PLANT_GROWTH, self.ability, _FREE_CAST
-                )
-            )
+            spells.append(FeatureSpell(Spells.PlantGrowth, self.ability, _FREE_CAST))
         return spells
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -4562,13 +4492,9 @@ class FeyTormentor(_GreaterPlanarPact):
         )
 
     def granted_spells(self) -> list[FeatureSpell]:
-        spells = [FeatureSpell(EnchantmentLevel1Spells.HEX, self.ability, _FREE_CAST)]
+        spells = [FeatureSpell(Spells.Hex, self.ability, _FREE_CAST)]
         if self.character_level >= 5:
-            spells.append(
-                FeatureSpell(
-                    NecromancyLevel3Spells.BESTOW_CURSE, self.ability, _FREE_CAST
-                )
-            )
+            spells.append(FeatureSpell(Spells.BestowCurse, self.ability, _FREE_CAST))
         return spells
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -4668,7 +4594,7 @@ class InfernalBulwark(_GreaterPlanarPact):
     def granted_spells(self) -> list[FeatureSpell]:
         return [
             FeatureSpell(
-                AbjurationLevel1Spells.ARMOR_OF_AGATHYS,
+                Spells.ArmorOfAgathys,
                 Ability.CHARISMA,
                 "Always prepared. Cast it once without a spell slot per Long Rest - as its level 2 version, dealing Fire damage instead of Cold - or with your spell slots.",
             )
@@ -4750,7 +4676,7 @@ class InfernalDragoon(_GreaterPlanarPact):
     def granted_spells(self) -> list[FeatureSpell]:
         return [
             FeatureSpell(
-                TransmutationLevel2Spells.MAGIC_WEAPON,
+                Spells.MagicWeapon,
                 Ability.CHARISMA,
                 "Always prepared. Cast it once without a spell slot per Long Rest - that casting lasts 8 hours - or with your spell slots.",
             )
@@ -4896,7 +4822,7 @@ class ShadowWeaver(_GreaterPlanarPact):
         )
 
     def granted_spells(self) -> list[FeatureSpell]:
-        return [FeatureSpell(EvocationLevel2Spells.DARKNESS, self.ability, _FREE_CAST)]
+        return [FeatureSpell(Spells.Darkness, self.ability, _FREE_CAST)]
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -5227,9 +5153,9 @@ class InscriptionAdept(_WarcraftFeat):
     _PREREQUISITE = "Proficiency with Calligrapher's Supplies, Cartographer's Tools, or Painter's Supplies"
     # (inscription bonus, spell, rank) - the feat's table.
     _SPELLS = (
-        (0, IllusionLevel1Spells.ILLUSORY_SCRIPT, None),
-        (3, AbjurationLevel3Spells.GLYPH_OF_WARDING, "Journeyman"),
-        (5, AbjurationLevel7Spells.SYMBOL, "Artisan"),
+        (0, Spells.IllusoryScript, None),
+        (3, Spells.GlyphOfWarding, "Journeyman"),
+        (5, Spells.Symbol, "Artisan"),
     )
 
     def __init__(
@@ -5255,7 +5181,7 @@ class InscriptionAdept(_WarcraftFeat):
         )
         super().__init__(character_level, ability)
 
-    def _learned(self) -> list[str]:
+    def _learned(self) -> list[SpellClass]:
         return [
             spell for bonus, spell, _ in self._SPELLS if self.inscription_bonus >= bonus
         ]
@@ -5272,11 +5198,11 @@ class InscriptionAdept(_WarcraftFeat):
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         later = [
-            (f"{rank} (+{bonus})", f"{spell.value}, cast the same way")
+            (f"{rank} (+{bonus})", f"{spell.rules.name}, cast the same way")
             for bonus, spell, rank in self._SPELLS
             if rank is not None and self.inscription_bonus < bonus
         ]
-        names = [str(spell) for spell in self._learned()]
+        names = [spell.rules.name for spell in self._learned()]
         spells = (
             names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
         )

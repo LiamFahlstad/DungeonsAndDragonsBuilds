@@ -11,18 +11,8 @@ from Model.Grants import Grants
 from Core.Definitions import SorcererSubclass, Skill
 from CharacterContent.Features.ClassFeatures.Sorcerer import SorcererFeatures
 from CharacterContent.Features.SubClassFeatures.Sorcerer import SorcererShadowFeatures
-from CharacterContent.Spells.SpellLists import (
-    AbjurationLevel2Spells,
-    AbjurationLevel3Spells,
-    ConjurationLevel3Spells,
-    EnchantmentLevel1Spells,
-    IllusionLevel4Spells,
-    NecromancyLevel1Spells,
-    NecromancyLevel5Spells,
-    SorcererLevel2Spells,
-    SorcererLevel4Spells,
-    SorcererLevel5Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -32,10 +22,10 @@ class SorcererShadowLevel3(ClassBuilder.SubclassLevel3):
         data: Grants,
     ) -> None:
         data.add_feature(SorcererShadowFeatures.ShadowSpells())
-        data.add_spell(EnchantmentLevel1Spells.BANE)
-        data.add_spell(SorcererLevel2Spells.DARKNESS)
-        data.add_spell(NecromancyLevel1Spells.INFLICT_WOUNDS)
-        data.add_spell(AbjurationLevel2Spells.PASS_WITHOUT_TRACE)
+        data.add_spell(Spells.Bane)
+        data.add_spell(Spells.Darkness)
+        data.add_spell(Spells.InflictWounds)
+        data.add_spell(Spells.PassWithoutTrace)
         data.add_feature(SorcererShadowFeatures.PowerOfShadow())
 
 
@@ -45,8 +35,8 @@ class SorcererShadowLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(ConjurationLevel3Spells.HUNGER_OF_HADAR)
-        data.add_spell(AbjurationLevel3Spells.NONDETECTION)
+        data.add_spell(Spells.HungerOfHadar)
+        data.add_spell(Spells.Nondetection)
 
 
 @attr.dataclass
@@ -64,8 +54,8 @@ class SorcererShadowLevel7(ClassBuilder.SubclassLevel7):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(SorcererLevel4Spells.GREATER_INVISIBILITY)
-        data.add_spell(IllusionLevel4Spells.PHANTASMAL_KILLER)
+        data.add_spell(Spells.GreaterInvisibility)
+        data.add_spell(Spells.PhantasmalKiller)
 
 
 @attr.dataclass
@@ -74,8 +64,8 @@ class SorcererShadowLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(NecromancyLevel5Spells.CONTAGION)
-        data.add_spell(SorcererLevel5Spells.CREATION)
+        data.add_spell(Spells.Contagion)
+        data.add_spell(Spells.Creation)
 
 
 @attr.dataclass
@@ -115,7 +105,7 @@ class SorcererShadowMulticlassBuilder(SorcererMulticlassBuilder):
         self,
         sorcerer_level_features: ClassBuilder.BaseClassLevelFeatures,
         sorcerer_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             sorcerer_level_features=sorcerer_level_features,

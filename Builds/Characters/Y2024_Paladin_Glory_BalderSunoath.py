@@ -44,14 +44,8 @@ from CharacterContent.Features.CharacterFeats import (
 from CharacterContent.Features.CombatFeatures import FightingStyles
 from CharacterContent.Items import Weapons
 from CharacterContent.Species import Human
-from CharacterContent.Spells.SpellLists import (
-    PaladinLevel1Spells,
-    PaladinLevel2Spells,
-    PaladinLevel3Spells,
-    PaladinLevel4Spells,
-    PaladinLevel5Spells,
-)
 from Model.AbilityScores import StandardArrayAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def get_starter_class_builder():
@@ -93,15 +87,15 @@ def get_starter_class_builder():
                 1: PaladinLevel1(
                     weapon_mastery_1=Weapons.Handaxe(),
                     weapon_mastery_2=Weapons.LightHammer(),
-                    spell_1=PaladinLevel1Spells.DETECT_POISON_AND_DISEASE,
-                    spell_2=PaladinLevel1Spells.DIVINE_FAVOR,
+                    spell_1=Spells.DetectPoisonAndDisease,
+                    spell_2=Spells.DivineFavor,
                 ),
                 2: PaladinLevel2(
                     fighting_style=FightingStyles.TwoWeaponFighting(),
-                    spell=PaladinLevel1Spells.SHIELD_OF_FAITH,
+                    spell=Spells.ShieldOfFaith,
                 ),
                 3: PaladinLevel3(
-                    spell=PaladinLevel1Spells.BLESS,
+                    spell=Spells.Bless,
                 ),
                 4: PaladinLevel4(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -109,14 +103,14 @@ def get_starter_class_builder():
                             (Ability.CONSTITUTION, 2),
                         ]
                     ),
-                    spell=PaladinLevel1Spells.CURE_WOUNDS,
+                    spell=Spells.CureWounds,
                 ),
                 5: PaladinLevel5(
-                    spell=PaladinLevel2Spells.ZONE_OF_TRUTH,
+                    spell=Spells.ZoneOfTruth,
                 ),
                 6: PaladinLevel6(),
                 7: PaladinLevel7(
-                    spell=PaladinLevel2Spells.LESSER_RESTORATION,
+                    spell=Spells.LesserRestoration,
                 ),
                 8: PaladinLevel8(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -126,12 +120,12 @@ def get_starter_class_builder():
                     ),
                 ),
                 9: PaladinLevel9(
-                    spell_1=PaladinLevel3Spells.AURA_OF_VITALITY,
-                    spell_2=PaladinLevel3Spells.MAGIC_CIRCLE,
+                    spell_1=Spells.AuraOfVitality,
+                    spell_2=Spells.MagicCircle,
                 ),
                 10: PaladinLevel10(),
                 11: PaladinLevel11(
-                    spell=PaladinLevel3Spells.BLINDING_SMITE,
+                    spell=Spells.BlindingSmite,
                 ),
                 12: PaladinLevel12(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -141,11 +135,11 @@ def get_starter_class_builder():
                     ),
                 ),
                 13: PaladinLevel13(
-                    spell=PaladinLevel4Spells.DEATH_WARD,
+                    spell=Spells.DeathWard,
                 ),
                 14: PaladinLevel14(),
                 15: PaladinLevel15(
-                    spell=PaladinLevel4Spells.AURA_OF_PURITY,
+                    spell=Spells.AuraOfPurity,
                 ),
                 16: PaladinLevel16(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -155,12 +149,12 @@ def get_starter_class_builder():
                     ),
                 ),
                 17: PaladinLevel17(
-                    spell_1=PaladinLevel5Spells.BANISHING_SMITE,
-                    spell_2=PaladinLevel5Spells.GEAS,
+                    spell_1=Spells.BanishingSmite,
+                    spell_2=Spells.Geas,
                 ),
                 19: PaladinLevel19(
                     epic_boon=EpicBoon.DummyEpicBoon(),
-                    spell=PaladinLevel5Spells.CIRCLE_OF_POWER,
+                    spell=Spells.CircleOfPower,
                 ),
                 18: PaladinLevel18(),
                 20: PaladinLevel20(),

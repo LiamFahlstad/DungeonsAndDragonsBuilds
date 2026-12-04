@@ -322,7 +322,7 @@ class WizardMulticlassBuilder(ClassBuilder.MulticlassBuilder):
         wizard_level_features: ClassBuilder.BaseClassLevelFeatures,
         wizard_level: int,
         subclass: str,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         self.subclass = subclass
         super().__init__(

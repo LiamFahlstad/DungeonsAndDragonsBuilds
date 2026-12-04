@@ -12,7 +12,7 @@ import pytest
 
 from CharacterContent.Spells.SpellFactory import SpellFactory
 from CharacterContent.Spells.SpellFactory.DataSpell import DataSpell
-from CharacterContent.Spells.SpellFactory.Spell import UPCAST_OPTION_NAMES
+from Model.Content.Spell import UPCAST_OPTION_NAMES
 from Model.Content.FeatureText import Facts, Option
 from Presentation.FeatureCards import improved_description_to_html
 from Presentation.SpellCards import write_spell_to_file

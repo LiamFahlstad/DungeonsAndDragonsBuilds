@@ -67,6 +67,7 @@ from CharacterContent.Items import Armor
 from Core.Weapons import WeaponProficiency
 from tests._grants import apply_level, grant
 from Model.CharacterSources import CharacterSources
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def apply_features(character, features, armors=()):
@@ -802,12 +803,11 @@ class TestArcanaUnleashedSubclasses:
         # 7: Arcane Eye, Leomund's Secret Chest
         # 9: Bigby's Hand, Teleportation Circle
         from CharacterContent.Classes.SubClasses2024 import ClericArcana
-        from CharacterContent.Spells.SpellLists import WizardLevel0Spells
 
         sources = _cleric_data_with_channel_divinity()
         apply_level(
             ClericArcana.ClericArcanaLevel3(
-                Skill.ARCANA, WizardLevel0Spells.FIRE_BOLT, WizardLevel0Spells.MAGE_HAND
+                Skill.ARCANA, Spells.FireBolt, Spells.MageHand
             ),
             sources,
         )
@@ -865,12 +865,11 @@ class TestArcanaUnleashedSubclasses:
         from CharacterContent.Features.SubClassFeatures.Fighter import (
             FighterArcaneArcherFeatures,
         )
-        from CharacterContent.Spells.SpellLists import TransmutationLevel0Spells
 
         sources = make_sources()
         sources.add_effect(
             FighterArcaneArcherFeatures.ArcaneArcherLore(
-                TransmutationLevel0Spells.DRUIDCRAFT, Skill.ARCANA, Skill.NATURE
+                Spells.Druidcraft, Skill.ARCANA, Skill.NATURE
             )
         )
         character = Character(sources)
@@ -879,7 +878,7 @@ class TestArcanaUnleashedSubclasses:
         # A replacement must come from the Fighter's level 1 skills.
         with pytest.raises(ValueError):
             FighterArcaneArcherFeatures.ArcaneArcherLore(
-                TransmutationLevel0Spells.DRUIDCRAFT, Skill.ARCANA, Skill.STEALTH
+                Spells.Druidcraft, Skill.ARCANA, Skill.STEALTH
             )
 
     def test_arcane_archer_lore_cantrip_is_druidcraft_or_prestidigitation(self):
@@ -889,11 +888,10 @@ class TestArcanaUnleashedSubclasses:
         from CharacterContent.Features.SubClassFeatures.Fighter import (
             FighterArcaneArcherFeatures,
         )
-        from CharacterContent.Spells.SpellLists import TransmutationLevel0Spells
 
         with pytest.raises(ValueError):
             FighterArcaneArcher.FighterArcaneArcherLevel3(
-                cantrip=TransmutationLevel0Spells.CONTROL_FLAMES,
+                cantrip=Spells.ControlFlames,
                 arcane_shot_option_1=FighterArcaneArcherFeatures.BurstingShot(),
                 arcane_shot_option_2=FighterArcaneArcherFeatures.ShadowShot(),
             )

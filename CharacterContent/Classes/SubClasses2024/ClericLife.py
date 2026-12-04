@@ -11,13 +11,8 @@ from Model.Grants import Grants
 from Core.Definitions import ClericSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Cleric import ClericLifeFeatures
 from CharacterContent.Features.ClassFeatures.Cleric import ClericFeatures
-from CharacterContent.Spells.SpellLists import (
-    ClericLevel1Spells,
-    ClericLevel2Spells,
-    ClericLevel3Spells,
-    ClericLevel4Spells,
-    ClericLevel5Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -27,10 +22,10 @@ class ClericLifeLevel3(ClassBuilder.SubclassLevel3):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(ClericLevel1Spells.BLESS)
-        data.add_spell(ClericLevel1Spells.CURE_WOUNDS)
-        data.add_spell(ClericLevel2Spells.AID)
-        data.add_spell(ClericLevel2Spells.LESSER_RESTORATION)
+        data.add_spell(Spells.Bless)
+        data.add_spell(Spells.CureWounds)
+        data.add_spell(Spells.Aid)
+        data.add_spell(Spells.LesserRestoration)
 
         data.add_feature(
             ClericLifeFeatures.PreserveLife(), extends=ClericFeatures.ChannelDivinity
@@ -45,8 +40,8 @@ class ClericLifeLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(ClericLevel3Spells.MASS_HEALING_WORD)
-        data.add_spell(ClericLevel3Spells.REVIVIFY)
+        data.add_spell(Spells.MassHealingWord)
+        data.add_spell(Spells.Revivify)
 
 
 @attr.dataclass
@@ -66,8 +61,8 @@ class ClericLifeLevel7(ClassBuilder.SubclassLevel7):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(ClericLevel4Spells.AURA_OF_LIFE)
-        data.add_spell(ClericLevel4Spells.DEATH_WARD)
+        data.add_spell(Spells.AuraOfLife)
+        data.add_spell(Spells.DeathWard)
 
 
 @attr.dataclass
@@ -77,8 +72,8 @@ class ClericLifeLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(ClericLevel5Spells.GREATER_RESTORATION)
-        data.add_spell(ClericLevel5Spells.MASS_CURE_WOUNDS)
+        data.add_spell(Spells.GreaterRestoration)
+        data.add_spell(Spells.MassCureWounds)
 
 
 @attr.dataclass
@@ -108,7 +103,7 @@ class ClericLifeMulticlassBuilder(ClericMulticlassBuilder):
         self,
         cleric_level_features: ClassBuilder.BaseClassLevelFeatures,
         cleric_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             cleric_level_features=cleric_level_features,

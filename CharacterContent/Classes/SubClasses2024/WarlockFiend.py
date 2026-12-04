@@ -10,16 +10,8 @@ from CharacterContent.Classes.BaseClasses.WarlockBase import (
 from Model.Grants import Grants
 from Core.Definitions import WarlockSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Warlock import WarlockFiendFeatures
-from CharacterContent.Spells.SpellLists import (
-    BardLevel1Spells,
-    BardLevel5Spells,
-    SorcererLevel1Spells,
-    SorcererLevel2Spells,
-    SorcererLevel3Spells,
-    SorcererLevel4Spells,
-    SorcererLevel5Spells,
-    WarlockLevel2Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -31,10 +23,10 @@ class WarlockFiendLevel3(ClassBuilder.SubclassLevel3):
     ) -> None:
         data.add_feature(WarlockFiendFeatures.FiendSpells())
         data.add_feature(WarlockFiendFeatures.DarkOnesBlessing())
-        data.add_spell(SorcererLevel1Spells.BURNING_HANDS)
-        data.add_spell(BardLevel1Spells.COMMAND)
-        data.add_spell(SorcererLevel2Spells.SCORCHING_RAY)
-        data.add_spell(WarlockLevel2Spells.SUGGESTION)
+        data.add_spell(Spells.BurningHands)
+        data.add_spell(Spells.Command)
+        data.add_spell(Spells.ScorchingRay)
+        data.add_spell(Spells.Suggestion)
 
 
 @attr.dataclass
@@ -44,8 +36,8 @@ class WarlockFiendLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(SorcererLevel3Spells.FIREBALL)
-        data.add_spell(SorcererLevel3Spells.STINKING_CLOUD)
+        data.add_spell(Spells.Fireball)
+        data.add_spell(Spells.StinkingCloud)
 
 
 @attr.dataclass
@@ -65,8 +57,8 @@ class WarlockFiendLevel7(ClassBuilder.SubclassLevel7):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(SorcererLevel4Spells.FIRE_SHIELD)
-        data.add_spell(SorcererLevel4Spells.WALL_OF_FIRE)
+        data.add_spell(Spells.FireShield)
+        data.add_spell(Spells.WallOfFire)
 
 
 @attr.dataclass
@@ -76,8 +68,8 @@ class WarlockFiendLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(BardLevel5Spells.GEAS)
-        data.add_spell(SorcererLevel5Spells.INSECT_PLAGUE)
+        data.add_spell(Spells.Geas)
+        data.add_spell(Spells.InsectPlague)
 
 
 @attr.dataclass
@@ -117,7 +109,7 @@ class WarlockFiendMulticlassBuilder(WarlockMulticlassBuilder):
         self,
         warlock_level_features: ClassBuilder.BaseClassLevelFeatures,
         warlock_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             warlock_level_features=warlock_level_features,

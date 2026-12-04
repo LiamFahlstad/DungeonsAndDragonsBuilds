@@ -12,16 +12,8 @@ from Core.Definitions import ArtificerSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Artificer import (
     ArtificerArmorerFeatures,
 )
-from CharacterContent.Spells.SpellLists import (
-    BardLevel1Spells,
-    BardLevel2Spells,
-    BardLevel3Spells,
-    BardLevel4Spells,
-    DruidLevel4Spells,
-    SorcererLevel1Spells,
-    SorcererLevel3Spells,
-    WizardLevel5Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -34,8 +26,8 @@ class ArtificerArmorerLevel3(ClassBuilder.SubclassLevel3):
         data.add_feature(ArtificerArmorerFeatures.Spells())
         data.add_feature(ArtificerArmorerFeatures.ArcaneArmor())
         data.add_feature(ArtificerArmorerFeatures.ArmorModel())
-        data.add_spell(SorcererLevel1Spells.MAGIC_MISSILE)
-        data.add_spell(BardLevel1Spells.THUNDERWAVE)
+        data.add_spell(Spells.MagicMissile)
+        data.add_spell(Spells.Thunderwave)
 
 
 @attr.dataclass
@@ -45,8 +37,8 @@ class ArtificerArmorerLevel5(ClassBuilder.SubclassLevel5):
         data: Grants,
     ) -> None:
         data.add_feature(ArtificerArmorerFeatures.ExtraAttack())
-        data.add_spell(BardLevel2Spells.MIRROR_IMAGE)
-        data.add_spell(BardLevel2Spells.SHATTER)
+        data.add_spell(Spells.MirrorImage)
+        data.add_spell(Spells.Shatter)
 
 
 @attr.dataclass
@@ -59,8 +51,8 @@ class ArtificerArmorerLevel9(ClassBuilder.SubclassLevel9):
             ArtificerArmorerFeatures.ImprovedArmorer(),
             extends=ArtificerArmorerFeatures.ArmorModel,
         )
-        data.add_spell(BardLevel3Spells.HYPNOTIC_PATTERN)
-        data.add_spell(SorcererLevel3Spells.LIGHTNING_BOLT)
+        data.add_spell(Spells.HypnoticPattern)
+        data.add_spell(Spells.LightningBolt)
 
 
 @attr.dataclass
@@ -69,8 +61,8 @@ class ArtificerArmorerLevel13(ClassBuilder.SubclassLevel13):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(DruidLevel4Spells.FIRE_SHIELD)
-        data.add_spell(BardLevel4Spells.GREATER_INVISIBILITY)
+        data.add_spell(Spells.FireShield)
+        data.add_spell(Spells.GreaterInvisibility)
 
 
 @attr.dataclass
@@ -91,8 +83,8 @@ class ArtificerArmorerLevel17(ClassBuilder.SubclassLevel17):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(WizardLevel5Spells.PASSWALL)
-        data.add_spell(WizardLevel5Spells.WALL_OF_FORCE)
+        data.add_spell(Spells.Passwall)
+        data.add_spell(Spells.WallOfForce)
 
 
 class ArtificerArmorerCustomStarterClassArgs(ArtificerCustomStarterClassArgs):
@@ -112,7 +104,7 @@ class ArtificerArmorerMulticlassBuilder(ArtificerMulticlassBuilder):
         self,
         artificer_level_features: ClassBuilder.BaseClassLevelFeatures,
         artificer_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             artificer_level_features=artificer_level_features,

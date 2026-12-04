@@ -19,7 +19,7 @@ from Presentation.WeaponCards import (
     write_weapons_reference_to_file,
     write_weapons_to_file,
 )
-from CharacterContent.Spells.SpellFactory.Spell import UPCAST_OPTION_NAMES
+from Model.Content.Spell import UPCAST_OPTION_NAMES
 from Presentation.SpellCards import (
     SPELL_CARD_CSS,
     spell_source_label,

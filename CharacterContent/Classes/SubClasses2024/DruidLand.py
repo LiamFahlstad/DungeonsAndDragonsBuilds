@@ -11,77 +11,53 @@ from Model.Grants import Grants
 from Core.Definitions import DruidLandType, DruidSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Druid import DruidLandFeatures
 from CharacterContent.Features.ClassFeatures.Druid import DruidFeatures
-from CharacterContent.Spells.SpellLists import (
-    AbjurationLevel4Spells,
-    Cantrips,
-    ConjurationLevel1Spells,
-    ConjurationLevel2Spells,
-    ConjurationLevel3Spells,
-    ConjurationLevel5Spells,
-    EnchantmentLevel1Spells,
-    EnchantmentLevel2Spells,
-    EvocationLevel0Spells,
-    EvocationLevel1Spells,
-    EvocationLevel3Spells,
-    EvocationLevel4Spells,
-    EvocationLevel5Spells,
-    IllusionLevel2Spells,
-    NecromancyLevel1Spells,
-    NecromancyLevel4Spells,
-    Level1Spells,
-    Level2Spells,
-    Level3Spells,
-    Level4Spells,
-    Level5Spells,
-    TransmutationLevel4Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellClass, SpellPick
 
 # Circle Spells granted by the Circle of the Land Spells feature, keyed by chosen
 # land type and the Druid level at which they are gained (3, 5, 7, and 9).
-_LEVEL_3_CIRCLE_SPELLS: dict[
-    DruidLandType, list[Cantrips | Level1Spells | Level2Spells]
-] = {
+_LEVEL_3_CIRCLE_SPELLS: dict[DruidLandType, list[SpellClass]] = {
     DruidLandType.ARID: [
-        EvocationLevel0Spells.FIRE_BOLT,
-        EvocationLevel1Spells.BURNING_HANDS,
-        IllusionLevel2Spells.BLUR,
+        Spells.FireBolt,
+        Spells.BurningHands,
+        Spells.Blur,
     ],
     DruidLandType.POLAR: [
-        EvocationLevel0Spells.RAY_OF_FROST,
-        ConjurationLevel1Spells.FOG_CLOUD,
-        EnchantmentLevel2Spells.HOLD_PERSON,
+        Spells.RayOfFrost,
+        Spells.FogCloud,
+        Spells.HoldPerson,
     ],
     DruidLandType.TEMPERATE: [
-        EvocationLevel0Spells.SHOCKING_GRASP,
-        EnchantmentLevel1Spells.SLEEP,
-        ConjurationLevel2Spells.MISTY_STEP,
+        Spells.ShockingGrasp,
+        Spells.Sleep,
+        Spells.MistyStep,
     ],
     DruidLandType.TROPICAL: [
-        EvocationLevel0Spells.ACID_SPLASH,
-        NecromancyLevel1Spells.RAY_OF_SICKNESS,
-        ConjurationLevel2Spells.WEB,
+        Spells.AcidSplash,
+        Spells.RayOfSickness,
+        Spells.Web,
     ],
 }
 
-_LEVEL_5_CIRCLE_SPELLS: dict[DruidLandType, Level3Spells] = {
-    DruidLandType.ARID: EvocationLevel3Spells.FIREBALL,
-    DruidLandType.POLAR: ConjurationLevel3Spells.SLEET_STORM,
-    DruidLandType.TEMPERATE: EvocationLevel3Spells.LIGHTNING_BOLT,
-    DruidLandType.TROPICAL: ConjurationLevel3Spells.STINKING_CLOUD,
+_LEVEL_5_CIRCLE_SPELLS: dict[DruidLandType, SpellClass] = {
+    DruidLandType.ARID: Spells.Fireball,
+    DruidLandType.POLAR: Spells.SleetStorm,
+    DruidLandType.TEMPERATE: Spells.LightningBolt,
+    DruidLandType.TROPICAL: Spells.StinkingCloud,
 }
 
-_LEVEL_7_CIRCLE_SPELLS: dict[DruidLandType, Level4Spells] = {
-    DruidLandType.ARID: NecromancyLevel4Spells.BLIGHT,
-    DruidLandType.POLAR: EvocationLevel4Spells.ICE_STORM,
-    DruidLandType.TEMPERATE: AbjurationLevel4Spells.FREEDOM_OF_MOVEMENT,
-    DruidLandType.TROPICAL: TransmutationLevel4Spells.POLYMORPH,
+_LEVEL_7_CIRCLE_SPELLS: dict[DruidLandType, SpellClass] = {
+    DruidLandType.ARID: Spells.Blight,
+    DruidLandType.POLAR: Spells.IceStorm,
+    DruidLandType.TEMPERATE: Spells.FreedomOfMovement,
+    DruidLandType.TROPICAL: Spells.Polymorph,
 }
 
-_LEVEL_9_CIRCLE_SPELLS: dict[DruidLandType, Level5Spells] = {
-    DruidLandType.ARID: EvocationLevel5Spells.WALL_OF_STONE,
-    DruidLandType.POLAR: EvocationLevel5Spells.CONE_OF_COLD,
-    DruidLandType.TEMPERATE: ConjurationLevel5Spells.TREE_STRIDE,
-    DruidLandType.TROPICAL: ConjurationLevel5Spells.INSECT_PLAGUE,
+_LEVEL_9_CIRCLE_SPELLS: dict[DruidLandType, SpellClass] = {
+    DruidLandType.ARID: Spells.WallOfStone,
+    DruidLandType.POLAR: Spells.ConeOfCold,
+    DruidLandType.TEMPERATE: Spells.TreeStride,
+    DruidLandType.TROPICAL: Spells.InsectPlague,
 }
 
 
@@ -193,7 +169,7 @@ class DruidLandMulticlassBuilder(DruidMulticlassBuilder):
         self,
         druid_level_features: ClassBuilder.BaseClassLevelFeatures,
         druid_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             druid_level_features=druid_level_features,

@@ -18,8 +18,8 @@ from CharacterContent.Features.CombatFeatures import FightingStyles
 from CharacterContent.Items import Weapons
 from CharacterContent.Species import Elf
 from CharacterContent.Species.Elf import ElvenLineage
-from CharacterContent.Spells.SpellLists import PaladinLevel1Spells
 from Model.AbilityScores import StandardArrayAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def get_starter_class_builder():
@@ -63,15 +63,15 @@ def get_starter_class_builder():
                 1: PaladinLevel1(
                     weapon_mastery_1=Weapons.Longsword(),
                     weapon_mastery_2=Weapons.Handaxe(),
-                    spell_1=PaladinLevel1Spells.SHIELD_OF_FAITH,
-                    spell_2=PaladinLevel1Spells.COMMAND,
+                    spell_1=Spells.ShieldOfFaith,
+                    spell_2=Spells.Command,
                 ),
                 2: PaladinLevel2(
                     fighting_style=FightingStyles.Dueling(),
-                    spell=PaladinLevel1Spells.BLESS,
+                    spell=Spells.Bless,
                 ),
                 3: PaladinLevel3(
-                    spell=PaladinLevel1Spells.HEROISM,
+                    spell=Spells.Heroism,
                 ),
             },
             subclass_features_by_level={

@@ -10,15 +10,8 @@ from CharacterContent.Classes.BaseClasses.SorcererBase import (
 from Model.Grants import Grants
 from Core.Definitions import DamageType, SorcererSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Sorcerer import SorcererDraconicFeatures
-from CharacterContent.Spells.SpellLists import (
-    SorcererLevel1Spells,
-    SorcererLevel2Spells,
-    SorcererLevel3Spells,
-    SorcererLevel4Spells,
-    BardLevel1Spells,
-    WizardLevel4Spells,
-    WizardLevel5Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -29,10 +22,10 @@ class SorcererDraconicLevel3(ClassBuilder.SubclassLevel3):
     ) -> None:
         data.add_feature(SorcererDraconicFeatures.DraconicSpells())
         data.add_feature(SorcererDraconicFeatures.DraconicResilience())
-        data.add_spell(SorcererLevel1Spells.CHROMATIC_ORB)
-        data.add_spell(SorcererLevel2Spells.ALTER_SELF)
-        data.add_spell(BardLevel1Spells.COMMAND)
-        data.add_spell(SorcererLevel2Spells.DRAGONS_BREATH)
+        data.add_spell(Spells.ChromaticOrb)
+        data.add_spell(Spells.AlterSelf)
+        data.add_spell(Spells.Command)
+        data.add_spell(Spells.DragonsBreath)
 
 
 @attr.dataclass
@@ -41,8 +34,8 @@ class SorcererDraconicLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(SorcererLevel3Spells.FEAR)
-        data.add_spell(SorcererLevel3Spells.FLY)
+        data.add_spell(Spells.Fear)
+        data.add_spell(Spells.Fly)
 
 
 @attr.dataclass
@@ -64,8 +57,8 @@ class SorcererDraconicLevel7(ClassBuilder.SubclassLevel7):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(WizardLevel4Spells.ARCANE_EYE)
-        data.add_spell(SorcererLevel4Spells.CHARM_MONSTER)
+        data.add_spell(Spells.ArcaneEye)
+        data.add_spell(Spells.CharmMonster)
 
 
 @attr.dataclass
@@ -74,8 +67,8 @@ class SorcererDraconicLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(WizardLevel5Spells.LEGEND_LORE)
-        data.add_spell(WizardLevel5Spells.SUMMON_DRAGON)
+        data.add_spell(Spells.LegendLore)
+        data.add_spell(Spells.SummonDragon)
 
 
 @attr.dataclass
@@ -113,7 +106,7 @@ class SorcererDraconicMulticlassBuilder(SorcererMulticlassBuilder):
         self,
         sorcerer_level_features: ClassBuilder.BaseClassLevelFeatures,
         sorcerer_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             sorcerer_level_features=sorcerer_level_features,

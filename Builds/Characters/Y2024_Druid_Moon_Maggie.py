@@ -13,16 +13,12 @@ from CharacterContent.Classes.SubClasses2024.DruidMoon import (
 from CharacterContent.Features.CharacterFeats import Backgrounds, OriginFeats
 from CharacterContent.Items import Armor, Items, Weapons
 from CharacterContent.Species import Halfling
-from CharacterContent.Spells.SpellLists import (
-    DruidLevel0Spells,
-    DruidLevel1Spells,
-    DruidLevel2Spells,
-)
 from CharacterContent.ToolProficiencies.Proficiencies import CartographersTools
 from Combat.Monsters.CR_0.monsters import Cat
 from Combat.Monsters.CR_1.monsters import BrownBear, DireWolf, GiantSpider
 from Core.Definitions import Ability, Skill
 from Model.AbilityScores import PointBuyAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def get_starter_class_builder():
@@ -81,21 +77,21 @@ def get_starter_class_builder():
         base_class_level_features=ClassBuilder.BaseClassLevelFeatures(
             base_class_features_by_level={
                 1: DruidLevel1(
-                    cantrip_1=DruidLevel0Spells.GUIDANCE,
-                    cantrip_2=DruidLevel0Spells.PRODUCE_FLAME,
-                    spell_1=DruidLevel1Spells.ENTANGLE,
-                    spell_2=DruidLevel1Spells.FAERIE_FIRE,
-                    spell_3=DruidLevel1Spells.HEALING_WORD,
-                    spell_4=DruidLevel1Spells.THUNDERWAVE,
+                    cantrip_1=Spells.Guidance,
+                    cantrip_2=Spells.ProduceFlame,
+                    spell_1=Spells.Entangle,
+                    spell_2=Spells.FaerieFire,
+                    spell_3=Spells.HealingWord,
+                    spell_4=Spells.Thunderwave,
                 ),
                 2: DruidLevel2(
                     # Placeholder 1st-level pick (level 2 slot only allows 1st
                     # level); swapped for Pass without Trace via replace_spells.
-                    spell=DruidLevel1Spells.FOG_CLOUD,
+                    spell=Spells.FogCloud,
                     known_forms=[BrownBear, DireWolf, GiantSpider, Cat],
                 ),
                 3: DruidLevel3(
-                    spell=DruidLevel2Spells.SPIKE_GROWTH,
+                    spell=Spells.SpikeGrowth,
                 ),
             },
             subclass_features_by_level={

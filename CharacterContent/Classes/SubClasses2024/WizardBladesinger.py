@@ -10,6 +10,7 @@ from CharacterContent.Classes.BaseClasses.WizardBase import (
 from Model.Grants import Grants
 from Core.Definitions import Skill, WizardSubclass
 from CharacterContent.Features.SubClassFeatures.Wizard import WizardBladesingerFeatures
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -75,7 +76,7 @@ class WizardBladesingerMulticlassBuilder(WizardMulticlassBuilder):
         self,
         wizard_level_features: ClassBuilder.BaseClassLevelFeatures,
         wizard_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             wizard_level_features=wizard_level_features,

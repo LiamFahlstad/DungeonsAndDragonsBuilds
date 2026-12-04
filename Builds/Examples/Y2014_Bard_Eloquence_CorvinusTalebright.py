@@ -33,15 +33,9 @@ from CharacterContent.Features.CharacterFeats import (
 )
 from CharacterContent.Features.CharacterFeats import OriginFeats as SpeciesOriginFeats
 from CharacterContent.Species import Human
-from CharacterContent.Spells.SpellLists import (
-    BardLevel0Spells,
-    BardLevel1Spells,
-    BardLevel2Spells,
-    BardLevel3Spells,
-    BardLevel4Spells,
-)
 from Model.AbilityScores import StandardArrayAbilityScores
 from CharacterContent.ToolProficiencies.Proficiencies import Horn, Lute, Lyre
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def get_starter_class_builder():
@@ -87,56 +81,56 @@ def get_starter_class_builder():
         base_class_level_features=ClassBuilder.BaseClassLevelFeatures(
             base_class_features_by_level={
                 1: BardLevel1(
-                    cantrip_1=BardLevel0Spells.VICIOUS_MOCKERY,
-                    cantrip_2=BardLevel0Spells.MAGE_HAND,
-                    spell_1=BardLevel1Spells.HEALING_WORD,
-                    spell_2=BardLevel1Spells.FAERIE_FIRE,
-                    spell_3=BardLevel1Spells.SLEEP,
-                    spell_4=BardLevel1Spells.TASHAS_HIDEOUS_LAUGHTER,
+                    cantrip_1=Spells.ViciousMockery,
+                    cantrip_2=Spells.MageHand,
+                    spell_1=Spells.HealingWord,
+                    spell_2=Spells.FaerieFire,
+                    spell_3=Spells.Sleep,
+                    spell_4=Spells.TashasHideousLaughter,
                 ),
                 2: BardLevel2(
-                    spell=BardLevel1Spells.DISSONANT_WHISPERS,
+                    spell=Spells.DissonantWhispers,
                     skill_expertise_1=Skill.PERFORMANCE,
                     skill_expertise_2=Skill.PERSUASION,
                 ),
                 3: BardLevel3(
-                    spell=BardLevel2Spells.AID,
+                    spell=Spells.Aid,
                 ),
                 4: BardLevel4(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
                         bonuses=[(Ability.CHARISMA, 2)]
                     ),
-                    cantrip=BardLevel0Spells.MINOR_ILLUSION,
-                    spell=BardLevel2Spells.ENHANCE_ABILITY,
+                    cantrip=Spells.MinorIllusion,
+                    spell=Spells.EnhanceAbility,
                 ),
                 5: BardLevel5(
-                    spell_1=BardLevel3Spells.BESTOW_CURSE,
-                    spell_2=BardLevel3Spells.FEAR,
+                    spell_1=Spells.BestowCurse,
+                    spell_2=Spells.Fear,
                 ),
                 6: BardLevel6(
-                    spell=BardLevel3Spells.DISPEL_MAGIC,
+                    spell=Spells.DispelMagic,
                 ),
                 7: BardLevel7(
-                    spell=BardLevel2Spells.LESSER_RESTORATION,
+                    spell=Spells.LesserRestoration,
                 ),
                 8: BardLevel8(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
                         bonuses=[(Ability.CONSTITUTION, 2)]
                     ),
-                    spell=BardLevel4Spells.FREEDOM_OF_MOVEMENT,
+                    spell=Spells.FreedomOfMovement,
                 ),
                 9: BardLevel9(
-                    spell_1=BardLevel4Spells.CHARM_MONSTER,
-                    spell_2=BardLevel4Spells.POLYMORPH,
+                    spell_1=Spells.CharmMonster,
+                    spell_2=Spells.Polymorph,
                     skill_expertise_1=Skill.PERFORMANCE,
                     skill_expertise_2=Skill.PERSUASION,
                 ),
                 10: BardLevel10(
-                    cantrip=BardLevel0Spells.PRESTIDIGITATION,
-                    spell=BardLevel4Spells.GREATER_INVISIBILITY,
+                    cantrip=Spells.Prestidigitation,
+                    spell=Spells.GreaterInvisibility,
                 ),
                 11: BardLevel11(
-                    spell=BardLevel4Spells.CONFUSION,
+                    spell=Spells.Confusion,
                 ),
                 12: BardLevel12(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -144,7 +138,7 @@ def get_starter_class_builder():
                     ),
                 ),
                 13: BardLevel13(
-                    spell=BardLevel4Spells.DIMENSION_DOOR,
+                    spell=Spells.DimensionDoor,
                 ),
                 14: BardLevel14(),
             },

@@ -347,7 +347,7 @@ they run one after another, not in parallel with other work on those files.
 | 2 Base classes to `Model/Content/` | Done 2026-12-02: the five modules moved, with re-export shims left at `CharacterContent/Spells/SpellFactory/{Enums,Spell,ClassSpell,SpellFields}.py`, which step 5's codemod removes. Content installs the catalog (`install_catalog`). `Spell.summons()` is `[]` unless a class overrides it (the empty `SPELL_SUMMONS` table is gone). `CombatAdjustments.py` imports `School` plainly, which fixes two of DI-134's three layering failures. Build snapshots unchanged |
 | 3 Grants hold classes | Done 2026-12-02, but for two readers in `Combat/`: `SpellGrant.spell`, `FeatureSpell.spell`, `SpellReplacement.old/new` are `SpellClass`, converted from text or an enum member as they're made (`Model/Spells.py`, `to_spell_class`); `.name` is `spell.rules.name`. `Grants.add_spell` / `add_cantrip` and `CharacterSources.add_spell` / `replace_spell(s)` take `SpellClass \| str`. The sheet makes each spell from `grant.spell`. Tests: `tests/test_spell_grants.py::TestGrantsHoldClasses`. Build snapshots unchanged. Finished 2026-12-04: `Combat/PlayerCombatant.py` makes each spell from `grant.spell` (no `SpellFactory`, no swallowed `except Exception`), and `Combat/WildShape.py` reads a spell's material from `ClassSpell.find(name).rules` |
 | 4 Choices as `Annotated` | Done 2026-12-04. `SpellPick`, `SpellList.pick()`, `choice_list()` and the `SpellChoices` mixin in `Model/Content/SpellList.py` (with `to_spell_class`, moved there from `Model/Spells.py`). `LevelFeatures` is a `SpellChoices`, so the 302 builder fields (`Annotated[SpellPick, Lists.CLERIC[1]]`, rewritten by a script from the enum and alias types) hold the checked class once a level is made. The feats and the one fighting style with a pick check it in `__init__` with `pick()`. The creator has `EditorKind.SPELL` and `SpellEditor`. Build snapshots, the creator round trip and the picker goldens unchanged; full suite fails only the known DI-131, DI-134, DI-137 and DI-138 |
-| 5 Codemod | Not started |
+| 5 Codemod | Done 2026-12-04. The AST script rewrote 2,675 `<Enum>.<MEMBER>` references to `Spells.<Class>` and added the import (Builds, CharacterContent, tests). Hand edits followed for what reads a spell as text or types it as an enum: the table annotations (Circle of the Land, Ebon Blade, Demon Hunter, Vestige domain spells), the feats' spell constants (the Adepts, Inscription Adept, the Dragonmarks, the `_SPELL` origin feats, Boon of Revelry), Fiendish Legacy, `replace_spells` (`dict[SpellPick, SpellPick]` on every builder) and `Scroll`, which takes a `SpellPick`. Each reader prints `rules.name`. Step 2's four shims are deleted and their importers read `Model.Content`. Unused `SpellLists` imports are pruned. Build snapshots, creator round trip and picker goldens unchanged; pyright clean but for three `Combat/` errors this step doesn't touch |
 | 6 Delete the enums | Not started |
 
 ## Open questions
@@ -479,6 +479,31 @@ continue"), except where a revision says otherwise.
   `SiberysDragonmarkSpell` (a feat's own StrEnum of spell names), and the
   120 `SpellsUpTo<N>` aliases, which no annotation uses any more but
   `tests/test_spell_list.py` still compares (step 6 deletes both).
+
+- **Step 5: the catalog is installed by `CharacterContent/Spells/__init__.py`**
+  (new), not by the `SpellFactory` package. The spell modules imported
+  `SpellFactory`'s shims, which is what installed it; they now import
+  `Model.Content`. Any content spell import (`SpellClasses`, `Lists`,
+  `SpellFactory`) runs the package init first, so iterating a `Lists` list no
+  longer needs `SpellFactory` imported beforehand.
+- **Step 5 left the enums where a test is about them:** `tests/test_spell_list.py`
+  (lists against enums), `tests/test_spell_lists_invocations.py` (enum spot
+  checks) and `test_spell_grants.py`'s `TestGrantsHoldClasses` (a name, an enum
+  member and the class are one spell). Step 6 deletes or rewrites them with
+  the enums. The 120 `SpellsUpTo<N>` aliases also stay until then.
+- **Two choices step 4 missed** are now picks too: Boon of Siberys
+  (`SIBERYS_SPELLS`: Sorcerer spells of level 8 or lower, or the table's;
+  its `SiberysDragonmarkSpell` StrEnum stays for the table's Dragonmark
+  column) and Bard Lore's Magical Discoveries fields
+  (`(Lists.CLERIC | Lists.DRUID | Lists.WIZARD).up_to(3)`), a multi-line,
+  module-prefixed union the step 4 script didn't match.
+- **The creator's grant seeding reads `Spells.<Class>`**
+  (`Registry._spell_member_names`), so default picks still avoid the spells a
+  class grants by itself.
+- **A class printed by mistake doesn't fail; it renders as `<class ...>`**
+  (or nothing, once escaped). Step 5 checked for it by rendering every feat
+  and fighting style's descriptions and combat effects and searching the
+  text, besides the snapshots.
 
 ## Discovered issues
 

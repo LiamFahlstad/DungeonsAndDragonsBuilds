@@ -16,7 +16,7 @@ from Model.Ledger.LedgerWriter import LedgerWriter
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table
 from Model.Spells import FeatureSpell
-from CharacterContent.Spells.SpellLists import EvocationLevel1Spells
+from CharacterContent.Spells import SpellClasses as Spells
 
 # The source text grants Death Coil at Paladin level 1 and Runic Smite at
 # level 2; subclasses start at level 3 here, so both come with the level-3
@@ -106,7 +106,7 @@ class RunicSmite(Feature):
     def granted_spells(self) -> list[FeatureSpell]:
         return [
             FeatureSpell(
-                EvocationLevel1Spells.RUNE_STRIKE,
+                Spells.RuneStrike,
                 ruling="Always prepared. Cast it once without a spell slot (regained on a Long Rest), or with your spell slots.",
             )
         ]

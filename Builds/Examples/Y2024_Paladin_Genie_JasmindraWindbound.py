@@ -18,12 +18,8 @@ from CharacterContent.Features.CombatFeatures import FightingStyles
 from CharacterContent.Items import Weapons
 from CharacterContent.Features.SpeciesFeatures.DragonbornFeatures import DragonColor
 from CharacterContent.Species import Dragonborn
-from CharacterContent.Spells.SpellLists import (
-    PaladinLevel1Spells,
-    WizardLevel0Spells,
-    WizardLevel1Spells,
-)
 from Model.AbilityScores import StandardArrayAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def get_starter_class_builder():
@@ -58,9 +54,9 @@ def get_starter_class_builder():
         ),
         add_default_equipment=True,
         origin_feat=OriginFeats.MagicInitiateWizard(
-            cantrip_1=WizardLevel0Spells.FIRE_BOLT,
-            cantrip_2=WizardLevel0Spells.MAGE_HAND,
-            spell=WizardLevel1Spells.SHIELD,
+            cantrip_1=Spells.FireBolt,
+            cantrip_2=Spells.MageHand,
+            spell=Spells.Shield,
             spell_casting_ability=Ability.CHARISMA,
         ),
         armor=[],
@@ -72,15 +68,15 @@ def get_starter_class_builder():
                 1: PaladinLevel1(
                     weapon_mastery_1=Weapons.Longsword(),
                     weapon_mastery_2=Weapons.Dagger(),
-                    spell_1=PaladinLevel1Spells.COMPELLED_DUEL,
-                    spell_2=PaladinLevel1Spells.SEARING_SMITE,
+                    spell_1=Spells.CompelledDuel,
+                    spell_2=Spells.SearingSmite,
                 ),
                 2: PaladinLevel2(
                     fighting_style=FightingStyles.Defense(),
-                    spell=PaladinLevel1Spells.BLESS,
+                    spell=Spells.Bless,
                 ),
                 3: PaladinLevel3(
-                    spell=PaladinLevel1Spells.CURE_WOUNDS,
+                    spell=Spells.CureWounds,
                 ),
             },
             subclass_features_by_level={

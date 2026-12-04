@@ -10,6 +10,7 @@ from CharacterContent.Classes.BaseClasses.FighterBase import (
 from Model.Grants import Grants
 from Core.Definitions import FighterSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Fighter import FighterPsiWarriorFeatures
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -85,7 +86,7 @@ class FighterPsiWarriorMulticlassBuilder(FighterMulticlassBuilder):
         self,
         fighter_level_features: ClassBuilder.BaseClassLevelFeatures,
         fighter_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             fighter_level_features=fighter_level_features,

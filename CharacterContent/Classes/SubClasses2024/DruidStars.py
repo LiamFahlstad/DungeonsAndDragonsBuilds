@@ -10,8 +10,9 @@ from CharacterContent.Classes.BaseClasses.DruidBase import (
 from Model.Grants import Grants
 from Core.Definitions import DruidSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Druid import DruidStarsFeatures
-from CharacterContent.Spells.SpellLists import DruidLevel0Spells, EvocationLevel1Spells
 from CharacterContent.Features.ClassFeatures.Druid import DruidFeatures
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -25,8 +26,8 @@ class DruidStarsLevel3(ClassBuilder.SubclassLevel3):
         data.add_feature(
             DruidStarsFeatures.StarryForm(), extends=DruidFeatures.WildShape
         )
-        data.add_spell(DruidLevel0Spells.GUIDANCE, source="Star Map")
-        data.add_spell(EvocationLevel1Spells.GUIDING_BOLT, source="Star Map")
+        data.add_spell(Spells.Guidance, source="Star Map")
+        data.add_spell(Spells.GuidingBolt, source="Star Map")
 
 
 @attr.dataclass
@@ -81,7 +82,7 @@ class DruidStarsMulticlassBuilder(DruidMulticlassBuilder):
         self,
         druid_level_features: ClassBuilder.BaseClassLevelFeatures,
         druid_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             druid_level_features=druid_level_features,

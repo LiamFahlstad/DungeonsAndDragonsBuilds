@@ -326,7 +326,7 @@ class SorcererMulticlassBuilder(ClassBuilder.MulticlassBuilder):
         sorcerer_level_features: ClassBuilder.BaseClassLevelFeatures,
         sorcerer_level: int,
         subclass: str,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         self.subclass = subclass
         super().__init__(

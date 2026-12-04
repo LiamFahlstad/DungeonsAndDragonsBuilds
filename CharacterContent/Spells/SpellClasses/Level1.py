@@ -5,19 +5,19 @@ then on: each class is its spell's one source."""
 
 import attr
 
-from CharacterContent.Spells.SpellFactory.ClassSpell import (
+from Model.Content.ClassSpell import (
     ClassSpell,
     RecordStamp,
     SpellRules,
 )
-from CharacterContent.Spells.SpellFactory.Enums import (
+from Model.Content.SpellEnums import (
     AreaShape,
     CastingTimeType,
     DurationType,
     RangeType,
     School,
 )
-from CharacterContent.Spells.SpellFactory.SpellFields import (
+from Model.Content.SpellFields import (
     Area,
     CastingTime,
     Components,

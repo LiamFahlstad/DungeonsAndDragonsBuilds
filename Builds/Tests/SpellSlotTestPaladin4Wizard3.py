@@ -29,9 +29,8 @@ from CharacterContent.Features.CharacterFeats import (
 from CharacterContent.Features.CombatFeatures import FightingStyles
 from CharacterContent.Items import Weapons
 from CharacterContent.Species import Human
-from CharacterContent.Spells import SpellLists as SpellDefs
-from CharacterContent.Spells.SpellLists import PaladinLevel1Spells
 from Model.AbilityScores import StandardArrayAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 # Paladin 4 / Wizard 3 multiclass (the PHB example scenario).
@@ -70,21 +69,21 @@ def get_starter_class_builder():
                 1: PaladinLevel1(
                     weapon_mastery_1=Weapons.Longsword(),
                     weapon_mastery_2=Weapons.Javelin(),
-                    spell_1=PaladinLevel1Spells.DETECT_POISON_AND_DISEASE,
-                    spell_2=PaladinLevel1Spells.DIVINE_FAVOR,
+                    spell_1=Spells.DetectPoisonAndDisease,
+                    spell_2=Spells.DivineFavor,
                 ),
                 2: PaladinLevel2(
                     fighting_style=FightingStyles.Defense(),
-                    spell=PaladinLevel1Spells.SHIELD_OF_FAITH,
+                    spell=Spells.ShieldOfFaith,
                 ),
                 3: PaladinLevel3(
-                    spell=PaladinLevel1Spells.BLESS,
+                    spell=Spells.Bless,
                 ),
                 4: PaladinLevel4(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
                         [(Ability.CHARISMA, 2)]
                     ),
-                    spell=PaladinLevel1Spells.CURE_WOUNDS,
+                    spell=Spells.CureWounds,
                 ),
             },
             subclass_features_by_level={
@@ -100,20 +99,20 @@ def get_multiclass_builder():
         wizard_level_features=ClassBuilder.BaseClassLevelFeatures(
             base_class_features_by_level={
                 1: WizardLevel1(
-                    cantrip_1=SpellDefs.WizardLevel0Spells.MAGE_HAND,
-                    cantrip_2=SpellDefs.WizardLevel0Spells.PRESTIDIGITATION,
-                    cantrip_3=SpellDefs.WizardLevel0Spells.TRUE_STRIKE,
-                    spell_1=SpellDefs.WizardLevel1Spells.MAGE_ARMOR,
-                    spell_2=SpellDefs.WizardLevel1Spells.SHIELD,
-                    spell_3=SpellDefs.WizardLevel1Spells.MAGIC_MISSILE,
-                    spell_4=SpellDefs.WizardLevel1Spells.ALARM,
+                    cantrip_1=Spells.MageHand,
+                    cantrip_2=Spells.Prestidigitation,
+                    cantrip_3=Spells.TrueStrike,
+                    spell_1=Spells.MageArmor,
+                    spell_2=Spells.Shield,
+                    spell_3=Spells.MagicMissile,
+                    spell_4=Spells.Alarm,
                 ),
                 2: WizardLevel2(
                     skill_expertise=Skill.ARCANA,
-                    spell=SpellDefs.WizardLevel1Spells.BURNING_HANDS,
+                    spell=Spells.BurningHands,
                 ),
                 3: WizardLevel3(
-                    spell=SpellDefs.WizardLevel2Spells.MIRROR_IMAGE,
+                    spell=Spells.MirrorImage,
                 ),
             },
             subclass_features_by_level={

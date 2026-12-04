@@ -20,8 +20,8 @@ from CharacterContent.Features.CharacterFeats import (
 )
 from CharacterContent.Items import Weapons
 from CharacterContent.Species import Human
-from CharacterContent.Spells import SpellLists as SpellDefs
 from Model.AbilityScores import StandardArrayAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 # Wizard 5 (full caster).
@@ -56,31 +56,31 @@ def get_starter_class_builder():
         base_class_level_features=ClassBuilder.BaseClassLevelFeatures(
             base_class_features_by_level={
                 1: WizardLevel1(
-                    cantrip_1=SpellDefs.WizardLevel0Spells.TRUE_STRIKE,
-                    cantrip_2=SpellDefs.WizardLevel0Spells.MAGE_HAND,
-                    cantrip_3=SpellDefs.WizardLevel0Spells.PRESTIDIGITATION,
-                    spell_1=SpellDefs.WizardLevel1Spells.MAGE_ARMOR,
-                    spell_2=SpellDefs.WizardLevel1Spells.SHIELD,
-                    spell_3=SpellDefs.WizardLevel1Spells.MAGIC_MISSILE,
-                    spell_4=SpellDefs.WizardLevel1Spells.SLEEP,
+                    cantrip_1=Spells.TrueStrike,
+                    cantrip_2=Spells.MageHand,
+                    cantrip_3=Spells.Prestidigitation,
+                    spell_1=Spells.MageArmor,
+                    spell_2=Spells.Shield,
+                    spell_3=Spells.MagicMissile,
+                    spell_4=Spells.Sleep,
                 ),
                 2: WizardLevel2(
                     skill_expertise=Skill.ARCANA,
-                    spell=SpellDefs.WizardLevel1Spells.TASHAS_HIDEOUS_LAUGHTER,
+                    spell=Spells.TashasHideousLaughter,
                 ),
                 3: WizardLevel3(
-                    spell=SpellDefs.WizardLevel2Spells.MIRROR_IMAGE,
+                    spell=Spells.MirrorImage,
                 ),
                 4: WizardLevel4(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
                         [(Ability.INTELLIGENCE, 2)]
                     ),
-                    cantrip=SpellDefs.WizardLevel0Spells.TOLL_THE_DEAD,
-                    spell=SpellDefs.WizardLevel2Spells.ROPE_TRICK,
+                    cantrip=Spells.TollTheDead,
+                    spell=Spells.RopeTrick,
                 ),
                 5: WizardLevel5(
-                    spell_1=SpellDefs.WizardLevel3Spells.FIREBALL,
-                    spell_2=SpellDefs.WizardLevel3Spells.COUNTERSPELL,
+                    spell_1=Spells.Fireball,
+                    spell_2=Spells.Counterspell,
                 ),
             },
             subclass_features_by_level={

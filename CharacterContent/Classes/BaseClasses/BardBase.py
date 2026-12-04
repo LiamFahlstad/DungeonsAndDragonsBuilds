@@ -25,6 +25,7 @@ from CharacterContent.Spells.SpellLists import (
 from Model.CharacterSources import SpellSource
 from CharacterContent.Spells import Lists
 from Model.Content.SpellList import SpellPick
+from CharacterContent.Spells import SpellClasses as Spells
 
 BardSpellsUpTo2: TypeAlias = BardLevel1Spells | BardLevel2Spells
 
@@ -305,8 +306,8 @@ class BardLevel20(ClassBuilder.BaseClassLevel20):
     def add_features(self, data: Grants) -> None:
         data.add_feature(BardFeatures.WordsOfCreation())
         data.add_spell(self.spell, source=SpellSource.CHOSEN)
-        data.add_spell(BardLevel9Spells.POWER_WORD_HEAL)
-        data.add_spell(BardLevel9Spells.POWER_WORD_KILL)
+        data.add_spell(Spells.PowerWordHeal)
+        data.add_spell(Spells.PowerWordKill)
 
 
 class BardCustomStarterClassArgs(ClassBuilder.CustomStarterClassArgs):
@@ -338,7 +339,7 @@ class BardMulticlassBuilder(ClassBuilder.MulticlassBuilder):
         bard_level_features: ClassBuilder.BaseClassLevelFeatures,
         bard_level: int,
         subclass: str,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         self.subclass = subclass
         super().__init__(

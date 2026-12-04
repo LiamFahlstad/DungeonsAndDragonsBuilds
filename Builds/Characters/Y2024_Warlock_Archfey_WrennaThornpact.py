@@ -25,13 +25,8 @@ from CharacterContent.Invocations.Definitions import (
     InvocationsLevel5,
 )
 from CharacterContent.Species import Human
-from CharacterContent.Spells.SpellLists import (
-    WarlockLevel0Spells,
-    WarlockLevel1Spells,
-    WarlockLevel2Spells,
-    WarlockLevel3Spells,
-)
 from Model.AbilityScores import StandardArrayAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def get_starter_class_builder():
@@ -71,30 +66,30 @@ def get_starter_class_builder():
         base_class_level_features=ClassBuilder.BaseClassLevelFeatures(
             base_class_features_by_level={
                 1: WarlockLevel1(
-                    cantrip_1=WarlockLevel0Spells.ELDRITCH_BLAST,
-                    cantrip_2=WarlockLevel0Spells.MAGE_HAND,
-                    spell_1=WarlockLevel1Spells.CHARM_PERSON,
-                    spell_2=WarlockLevel1Spells.HEX,
+                    cantrip_1=Spells.EldritchBlast,
+                    cantrip_2=Spells.MageHand,
+                    spell_1=Spells.CharmPerson,
+                    spell_2=Spells.Hex,
                     eldritch_invocation=InvocationsLevel0.ELDRITCH_MIND,  # InvocationsLevel0.ELDRITCH_MIND,
                 ),
                 2: WarlockLevel2(
-                    spell=WarlockLevel1Spells.TASHAS_HIDEOUS_LAUGHTER,
+                    spell=Spells.TashasHideousLaughter,
                     eldritch_invocation_1=InvocationsLevel2.AGONIZING_BLAST,
                     eldritch_invocation_2=InvocationsLevel2.REPELLING_BLAST,
                 ),
                 3: WarlockLevel3(
-                    spell=WarlockLevel2Spells.INVISIBILITY,
+                    spell=Spells.Invisibility,
                 ),
                 4: WarlockLevel4(
                     general_feat=GeneralFeats.WarCaster(
                         character_level=4,
                         ability=Ability.CHARISMA,
                     ),
-                    cantrip=WarlockLevel0Spells.MINOR_ILLUSION,
-                    spell=WarlockLevel2Spells.SPIDER_CLIMB,
+                    cantrip=Spells.MinorIllusion,
+                    spell=Spells.SpiderClimb,
                 ),
                 5: WarlockLevel5(
-                    spell=WarlockLevel3Spells.MAJOR_IMAGE,
+                    spell=Spells.MajorImage,
                     eldritch_invocation_1=InvocationsLevel5.GAZE_OF_TWO_MINDS,
                     eldritch_invocation_2=InvocationsLevel5.ONE_WITH_SHADOWS,
                 ),

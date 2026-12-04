@@ -12,6 +12,7 @@ from Core.Definitions import SorcererSubclass2014, Skill
 from CharacterContent.Features.SubClassFeatures2014.Sorcerer import (
     SorcererStormSorceryFeatures,
 )
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -73,7 +74,7 @@ class SorcererStormSorceryMulticlassBuilder(SorcererMulticlassBuilder):
         self,
         sorcerer_level_features: ClassBuilder.BaseClassLevelFeatures,
         sorcerer_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             sorcerer_level_features=sorcerer_level_features,

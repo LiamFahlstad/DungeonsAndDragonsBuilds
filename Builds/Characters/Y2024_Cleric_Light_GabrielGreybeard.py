@@ -30,14 +30,10 @@ from CharacterContent.Features.CharacterFeats import (
 )
 from CharacterContent.Items import Armor, Weapons
 from CharacterContent.Species import Dwarf
-from CharacterContent.Spells.SpellLists import (
-    ClericLevel0Spells,
-    ClericLevel1Spells,
-    ClericLevel2Spells,
-)
 from CharacterContent.ToolProficiencies.Proficiencies import CooksUtensils
 from Core.Definitions import Ability, Skill
 from Model.AbilityScores import PointBuyAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def get_starter_class_builder():
@@ -82,20 +78,20 @@ def get_starter_class_builder():
         base_class_level_features=ClassBuilder.BaseClassLevelFeatures(
             base_class_features_by_level={
                 1: ClericLevel1(
-                    cantrip_1=ClericLevel0Spells.GUIDANCE,
-                    cantrip_2=ClericLevel0Spells.SACRED_FLAME,
-                    cantrip_3=ClericLevel0Spells.THAUMATURGY,
-                    spell_1=ClericLevel1Spells.BLESS,
-                    spell_2=ClericLevel1Spells.CURE_WOUNDS,
-                    spell_3=ClericLevel1Spells.GUIDING_BOLT,
-                    spell_4=ClericLevel1Spells.SHIELD_OF_FAITH,
+                    cantrip_1=Spells.Guidance,
+                    cantrip_2=Spells.SacredFlame,
+                    cantrip_3=Spells.Thaumaturgy,
+                    spell_1=Spells.Bless,
+                    spell_2=Spells.CureWounds,
+                    spell_3=Spells.GuidingBolt,
+                    spell_4=Spells.ShieldOfFaith,
                     divine_order=DivineOrderProtectorChoice(),
                 ),
                 2: ClericLevel2(
-                    spell=ClericLevel1Spells.HEALING_WORD,
+                    spell=Spells.HealingWord,
                 ),
                 3: ClericLevel3(
-                    spell=ClericLevel2Spells.ZONE_OF_TRUTH,
+                    spell=Spells.ZoneOfTruth,
                 ),
                 4: ClericLevel4(
                     # Placeholder ASI pick - confirm with the player (could be a feat instead).
@@ -104,8 +100,8 @@ def get_starter_class_builder():
                             (Ability.WISDOM, 2),
                         ]
                     ),
-                    cantrip=ClericLevel0Spells.RESISTANCE,
-                    spell=ClericLevel2Spells.SILENCE,
+                    cantrip=Spells.Resistance,
+                    spell=Spells.Silence,
                 ),
             },
             subclass_features_by_level={

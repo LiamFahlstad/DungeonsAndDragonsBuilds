@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from CharacterContent.Spells.SpellFactory.SpellFields import Range
+from Model.Content.SpellFields import Range
 from Combat.Arena.areas import (
     AreaOfEffect,
     AreaShape,

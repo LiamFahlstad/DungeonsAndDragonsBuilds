@@ -12,11 +12,11 @@ from Model.Content.Feature import (
 from Model.Content.Improvements import DamageResistance
 from Model.Ledger.LedgerWriter import LedgerWriter
 from Core.Rules import MAX_PROFICIENCY_BONUS, levels_gained, proficiency_bonus
-from CharacterContent.Spells.SpellLists import ConjurationLevel4Spells
 from Model.Spells import FeatureSpell
 from Model.View import CharacterView
 from Core.Definitions import CharacterClass
 from Model.Content.FeatureText import Block, Facts, Paragraph, Table
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 class ExpandedSpellList(Feature):
@@ -269,7 +269,7 @@ class GraspingTentacles(Feature):
     def granted_spells(self) -> list[FeatureSpell]:
         return [
             FeatureSpell(
-                ConjurationLevel4Spells.EVARDS_BLACK_TENTACLES,
+                Spells.EvardsBlackTentacles,
                 ruling="Doesn't count against the number of Warlock spells known",
             )
         ]

@@ -12,7 +12,6 @@ from Model.Content.Feature import (
 )
 from CharacterContent.Items.Weapons import WeaponDamageRolls
 from CharacterContent.Features.ClassFeatures.Monk.MonkFeatures import MARTIAL_ARTS_DIE
-from CharacterContent.Spells.SpellLists import DruidLevel0Spells
 from Model.Spells import FeatureSpell
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, dc_formula
@@ -25,6 +24,7 @@ from Model.Content.CombatEffect import (
     EffectRoll,
 )
 from Model.Content.CombatArea import CombatArea, CombatAreaShape
+from CharacterContent.Spells import SpellClasses as Spells
 
 LEVEL_TO_MARTIAL_ARTS_DIE = {
     1: WeaponDamageRolls.D6,
@@ -170,7 +170,7 @@ class ManipulateElements(Feature):
         )
 
     def granted_spells(self) -> list[FeatureSpell]:
-        return [FeatureSpell(DruidLevel0Spells.ELEMENTALISM, Ability.WISDOM)]
+        return [FeatureSpell(Spells.Elementalism, Ability.WISDOM)]
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [

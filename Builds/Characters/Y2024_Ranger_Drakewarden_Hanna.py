@@ -14,9 +14,9 @@ from CharacterContent.Features.CharacterFeats import Backgrounds, OriginFeats
 from CharacterContent.Features.CombatFeatures import FightingStyles
 from CharacterContent.Items import Armor, Items, Weapons
 from CharacterContent.Species import Human
-from CharacterContent.Spells.SpellLists import RangerLevel1Spells
 from Core.Definitions import Ability, DamageType, Skill
 from Model.AbilityScores import PointBuyAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def get_starter_class_builder():
@@ -77,16 +77,16 @@ def get_starter_class_builder():
                 1: RangerLevel1(
                     weapon_mastery_1=Weapons.Longbow(),
                     weapon_mastery_2=Weapons.Shortsword(),
-                    spell_1=RangerLevel1Spells.ENSNARING_STRIKE,
-                    spell_2=RangerLevel1Spells.ABSORB_ELEMENTS,
+                    spell_1=Spells.EnsnaringStrike,
+                    spell_2=Spells.AbsorbElements,
                 ),
                 2: RangerLevel2(
                     skill_expertise=Skill.PERCEPTION,
                     fighting_style=FightingStyles.Archery(),
-                    spell=RangerLevel1Spells.FOG_CLOUD,
+                    spell=Spells.FogCloud,
                 ),
                 3: RangerLevel3(
-                    spell=RangerLevel1Spells.LONGSTRIDER,
+                    spell=Spells.Longstrider,
                 ),
             },
             subclass_features_by_level={

@@ -47,14 +47,8 @@ from CharacterContent.Features.CharacterFeats import (
 from CharacterContent.Features.CombatFeatures import FightingStyles
 from CharacterContent.Items import Weapons
 from CharacterContent.Species import Human
-from CharacterContent.Spells.SpellLists import (
-    PaladinLevel1Spells,
-    PaladinLevel2Spells,
-    PaladinLevel3Spells,
-    PaladinLevel4Spells,
-    PaladinLevel5Spells,
-)
 from Model.AbilityScores import StandardArrayAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def get_starter_class_builder():
@@ -98,15 +92,15 @@ def get_starter_class_builder():
                 1: PaladinLevel1(
                     weapon_mastery_1=Weapons.Longsword(),
                     weapon_mastery_2=Weapons.Javelin(),
-                    spell_1=PaladinLevel1Spells.WRATHFUL_SMITE,
-                    spell_2=PaladinLevel1Spells.COMMAND,
+                    spell_1=Spells.WrathfulSmite,
+                    spell_2=Spells.Command,
                 ),
                 2: PaladinLevel2(
                     fighting_style=FightingStyles.GreatWeaponFighting(),
-                    spell=PaladinLevel1Spells.DIVINE_FAVOR,
+                    spell=Spells.DivineFavor,
                 ),
                 3: PaladinLevel3(
-                    spell=PaladinLevel1Spells.SEARING_SMITE,
+                    spell=Spells.SearingSmite,
                 ),
                 4: PaladinLevel4(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -114,14 +108,14 @@ def get_starter_class_builder():
                             (Ability.STRENGTH, 2),
                         ]
                     ),
-                    spell=PaladinLevel1Spells.CURE_WOUNDS,
+                    spell=Spells.CureWounds,
                 ),
                 5: PaladinLevel5(
-                    spell=PaladinLevel2Spells.SHINING_SMITE,
+                    spell=Spells.ShiningSmite,
                 ),
                 6: PaladinLevel6(),
                 7: PaladinLevel7(
-                    spell=PaladinLevel2Spells.MAGIC_WEAPON,
+                    spell=Spells.MagicWeapon,
                 ),
                 8: PaladinLevel8(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -131,12 +125,12 @@ def get_starter_class_builder():
                     ),
                 ),
                 9: PaladinLevel9(
-                    spell_1=PaladinLevel3Spells.BLINDING_SMITE,
-                    spell_2=PaladinLevel3Spells.CRUSADERS_MANTLE,
+                    spell_1=Spells.BlindingSmite,
+                    spell_2=Spells.CrusadersMantle,
                 ),
                 10: PaladinLevel10(),
                 11: PaladinLevel11(
-                    spell=PaladinLevel3Spells.ELEMENTAL_WEAPON,
+                    spell=Spells.ElementalWeapon,
                 ),
                 12: PaladinLevel12(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -146,11 +140,11 @@ def get_starter_class_builder():
                     ),
                 ),
                 13: PaladinLevel13(
-                    spell=PaladinLevel4Spells.STAGGERING_SMITE,
+                    spell=Spells.StaggeringSmite,
                 ),
                 14: PaladinLevel14(),
                 15: PaladinLevel15(
-                    spell=PaladinLevel4Spells.BANISHMENT,
+                    spell=Spells.Banishment,
                 ),
                 16: PaladinLevel16(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -160,13 +154,13 @@ def get_starter_class_builder():
                     ),
                 ),
                 17: PaladinLevel17(
-                    spell_1=PaladinLevel5Spells.DESTRUCTIVE_WAVE,
-                    spell_2=PaladinLevel5Spells.GEAS,
+                    spell_1=Spells.DestructiveWave,
+                    spell_2=Spells.Geas,
                 ),
                 18: PaladinLevel18(),
                 19: PaladinLevel19(
                     epic_boon=EpicBoon.DummyEpicBoon(),
-                    spell=PaladinLevel5Spells.BANISHING_SMITE,
+                    spell=Spells.BanishingSmite,
                 ),
                 20: PaladinLevel20(),
             },

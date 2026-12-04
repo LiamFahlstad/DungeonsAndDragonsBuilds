@@ -11,18 +11,8 @@ from Model.Grants import Grants
 from Core.Definitions import ClericSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Cleric import ClericGraveFeatures
 from CharacterContent.Features.ClassFeatures.Cleric import ClericFeatures
-from CharacterContent.Spells.SpellLists import (
-    ClericLevel0Spells,
-    ClericLevel1Spells,
-    ClericLevel2Spells,
-    ClericLevel3Spells,
-    ClericLevel4Spells,
-    ClericLevel5Spells,
-    NecromancyLevel1Spells,
-    NecromancyLevel2Spells,
-    NecromancyLevel3Spells,
-    NecromancyLevel4Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -32,11 +22,11 @@ class ClericGraveLevel3(ClassBuilder.SubclassLevel3):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(ClericLevel1Spells.DETECT_EVIL_AND_GOOD)
-        data.add_spell(NecromancyLevel1Spells.FALSE_LIFE)
-        data.add_spell(ClericLevel2Spells.GENTLE_REPOSE)
-        data.add_spell(NecromancyLevel2Spells.RAY_OF_ENFEEBLEMENT)
-        data.add_spell(ClericLevel0Spells.SPARE_THE_DYING)
+        data.add_spell(Spells.DetectEvilAndGood)
+        data.add_spell(Spells.FalseLife)
+        data.add_spell(Spells.GentleRepose)
+        data.add_spell(Spells.RayOfEnfeeblement)
+        data.add_spell(Spells.SpareTheDying)
         data.add_feature(
             ClericGraveFeatures.PathToTheGrave(), extends=ClericFeatures.ChannelDivinity
         )
@@ -50,8 +40,8 @@ class ClericGraveLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(ClericLevel3Spells.REVIVIFY)
-        data.add_spell(NecromancyLevel3Spells.VAMPIRIC_TOUCH)
+        data.add_spell(Spells.Revivify)
+        data.add_spell(Spells.VampiricTouch)
 
 
 @attr.dataclass
@@ -71,8 +61,8 @@ class ClericGraveLevel7(ClassBuilder.SubclassLevel7):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(NecromancyLevel4Spells.BLIGHT)
-        data.add_spell(ClericLevel4Spells.DEATH_WARD)
+        data.add_spell(Spells.Blight)
+        data.add_spell(Spells.DeathWard)
 
 
 @attr.dataclass
@@ -82,8 +72,8 @@ class ClericGraveLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(ClericLevel5Spells.DISPEL_EVIL_AND_GOOD)
-        data.add_spell(ClericLevel5Spells.RAISE_DEAD)
+        data.add_spell(Spells.DispelEvilAndGood)
+        data.add_spell(Spells.RaiseDead)
 
 
 @attr.dataclass
@@ -113,7 +103,7 @@ class ClericGraveMulticlassBuilder(ClericMulticlassBuilder):
         self,
         cleric_level_features: ClassBuilder.BaseClassLevelFeatures,
         cleric_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             cleric_level_features=cleric_level_features,

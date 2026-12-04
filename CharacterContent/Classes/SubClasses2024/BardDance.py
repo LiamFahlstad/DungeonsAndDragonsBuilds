@@ -11,6 +11,7 @@ from Model.Grants import Grants
 from Core.Definitions import BardSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Bard import BardDanceFeatures
 from CharacterContent.Features.ClassFeatures.Bard import BardFeatures
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -64,7 +65,7 @@ class BardDanceMulticlassBuilder(BardMulticlassBuilder):
         self,
         bard_level_features: ClassBuilder.BaseClassLevelFeatures,
         bard_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             bard_level_features=bard_level_features,

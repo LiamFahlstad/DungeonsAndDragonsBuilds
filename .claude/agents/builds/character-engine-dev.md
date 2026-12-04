@@ -87,8 +87,13 @@ data.add_spell(spell)        # optional source="Chosen spell" label for the shee
 # ritual, a chosen cantrip a feature hands out) is declared by the feature itself -
 # never added next to it in the builder, and no feat/boon-specific grant_to override:
 def granted_spells(self) -> list[FeatureSpell]:   # from Model.Spells import FeatureSpell
-    return [FeatureSpell(DruidLevel2Spells.BEAST_SENSE, Ability.WISDOM, "Ritual only"),
+    return [FeatureSpell(Spells.BeastSense, Ability.WISDOM, "Ritual only"),
             FeatureSpell(self.cantrip, source=SpellSource.CHOSEN)]
+# A spell is its class: `from CharacterContent.Spells import SpellClasses as Spells`,
+# then Spells.BeastSense (never a SpellLists.py enum member, never its name as text).
+# A player's pick is `Annotated[SpellPick, Lists.DRUID[1]]` on a builder field (checked
+# as the level is made), or `LIST.pick(spell, "Feat Name")` in a feat's __init__;
+# print a spell with spell.rules.name.
 # The character grants them whenever the feature is granted (plainly or as a kept
 # extension), stamped like the feature. ability=None means the spellcasting ability
 # the character had when the feature was granted. data.add_spell stays for spells no

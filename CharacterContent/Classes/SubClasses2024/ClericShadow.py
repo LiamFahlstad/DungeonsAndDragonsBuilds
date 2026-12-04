@@ -11,17 +11,8 @@ from Model.Grants import Grants
 from Core.Definitions import ClericSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Cleric import ClericShadowFeatures
 from CharacterContent.Features.ClassFeatures.Cleric import ClericFeatures
-from CharacterContent.Spells.SpellLists import (
-    ConjurationLevel4Spells,
-    DivinationLevel2Spells,
-    EnchantmentLevel1Spells,
-    EnchantmentLevel5Spells,
-    NecromancyLevel3Spells,
-    WizardLevel2Spells,
-    ClericLevel1Spells,
-    ClericLevel4Spells,
-    ClericLevel5Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -31,10 +22,10 @@ class ClericShadowLevel3(ClassBuilder.SubclassLevel3):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(WizardLevel2Spells.CROWN_OF_MADNESS)
-        data.add_spell(EnchantmentLevel1Spells.DISSONANT_WHISPERS)
-        data.add_spell(DivinationLevel2Spells.MIND_SPIKE)
-        data.add_spell(ClericLevel1Spells.SHADOW_WORD_PAIN)
+        data.add_spell(Spells.CrownOfMadness)
+        data.add_spell(Spells.DissonantWhispers)
+        data.add_spell(Spells.MindSpike)
+        data.add_spell(Spells.ShadowWordPain)
         data.add_feature(ClericShadowFeatures.ShadowDomainSpells())
         data.add_feature(
             ClericShadowFeatures.Shadowform(),
@@ -50,8 +41,8 @@ class ClericShadowLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(NecromancyLevel3Spells.SUMMON_UNDEAD)
-        data.add_spell(NecromancyLevel3Spells.VAMPIRIC_TOUCH)
+        data.add_spell(Spells.SummonUndead)
+        data.add_spell(Spells.VampiricTouch)
 
 
 @attr.dataclass
@@ -71,8 +62,8 @@ class ClericShadowLevel7(ClassBuilder.SubclassLevel7):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(ConjurationLevel4Spells.EVARDS_BLACK_TENTACLES)
-        data.add_spell(ClericLevel4Spells.PSYCHIC_HORROR)
+        data.add_spell(Spells.EvardsBlackTentacles)
+        data.add_spell(Spells.PsychicHorror)
 
 
 @attr.dataclass
@@ -82,8 +73,8 @@ class ClericShadowLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(EnchantmentLevel5Spells.DOMINATE_PERSON)
-        data.add_spell(ClericLevel5Spells.VOID_ERUPTION)
+        data.add_spell(Spells.DominatePerson)
+        data.add_spell(Spells.VoidEruption)
 
 
 @attr.dataclass
@@ -115,7 +106,7 @@ class ClericShadowMulticlassBuilder(ClericMulticlassBuilder):
         self,
         cleric_level_features: ClassBuilder.BaseClassLevelFeatures,
         cleric_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             cleric_level_features=cleric_level_features,

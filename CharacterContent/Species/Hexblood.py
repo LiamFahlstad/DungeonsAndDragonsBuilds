@@ -2,7 +2,7 @@ from Model.Grants import Grants
 from Core.Definitions import Ability, CreatureSize
 from CharacterContent.Features.SpeciesFeatures import HexbloodFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder
-from CharacterContent.Spells.SpellLists import BardLevel1Spells, WarlockLevel1Spells
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 class HexbloodSpeciesBuilder(SpeciesBuilder):
@@ -29,5 +29,5 @@ class HexbloodSpeciesBuilder(SpeciesBuilder):
         data.add_feature(HexbloodFeatures.Darkvision())
         data.add_feature(HexbloodFeatures.EerieToken())
         data.add_feature(HexbloodFeatures.HexMagic())
-        data.add_spell(BardLevel1Spells.DISGUISE_SELF, self.spell_casting_ability)
-        data.add_spell(WarlockLevel1Spells.HEX, self.spell_casting_ability)
+        data.add_spell(Spells.DisguiseSelf, self.spell_casting_ability)
+        data.add_spell(Spells.Hex, self.spell_casting_ability)

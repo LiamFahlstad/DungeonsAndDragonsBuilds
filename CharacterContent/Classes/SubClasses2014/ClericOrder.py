@@ -12,6 +12,7 @@ from Core.Definitions import ClericSubclass2014, Skill
 from CharacterContent.Features.ClassFeatures.Cleric import ClericFeatures
 from CharacterContent.Features.SubClassFeatures2014.Cleric import ClericOrderFeatures
 from Model.FeatureGrants import IfParentMissing
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -70,7 +71,7 @@ class ClericOrderMulticlassBuilder(ClericMulticlassBuilder):
         self,
         cleric_level_features: ClassBuilder.BaseClassLevelFeatures,
         cleric_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             cleric_level_features=cleric_level_features,

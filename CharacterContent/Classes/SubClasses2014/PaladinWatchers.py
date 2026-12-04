@@ -13,15 +13,8 @@ from CharacterContent.Features.SubClassFeatures2014.Paladin import (
     PaladinWatchersFeatures,
 )
 from CharacterContent.Features.ClassFeatures.Paladin import PaladinFeatures
-from CharacterContent.Spells.SpellLists import (
-    PaladinLevel1Spells,
-    RangerLevel1Spells,
-    DruidLevel2Spells,
-    WizardLevel2Spells,
-    WizardLevel3Spells,
-    PaladinLevel4Spells,
-    WizardLevel5Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -40,8 +33,8 @@ class PaladinWatchersLevel3(ClassBuilder.SubclassLevel3):
             PaladinWatchersFeatures.AbjureTheExtraplanar(),
             extends=PaladinFeatures.ChannelDivinity,
         )
-        data.add_spell(PaladinLevel1Spells.DETECT_MAGIC)
-        data.add_spell(RangerLevel1Spells.ALARM)
+        data.add_spell(Spells.DetectMagic)
+        data.add_spell(Spells.Alarm)
 
 
 @attr.dataclass
@@ -51,8 +44,8 @@ class PaladinWatchersLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(DruidLevel2Spells.MOONBEAM)
-        data.add_spell(WizardLevel2Spells.SEE_INVISIBILITY)
+        data.add_spell(Spells.Moonbeam)
+        data.add_spell(Spells.SeeInvisibility)
 
 
 @attr.dataclass
@@ -72,8 +65,8 @@ class PaladinWatchersLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(WizardLevel3Spells.COUNTERSPELL)
-        data.add_spell(WizardLevel3Spells.NONDETECTION)
+        data.add_spell(Spells.Counterspell)
+        data.add_spell(Spells.Nondetection)
 
 
 @attr.dataclass
@@ -83,8 +76,8 @@ class PaladinWatchersLevel13(ClassBuilder.SubclassLevel13):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(PaladinLevel4Spells.AURA_OF_PURITY)
-        data.add_spell(PaladinLevel4Spells.BANISHMENT)
+        data.add_spell(Spells.AuraOfPurity)
+        data.add_spell(Spells.Banishment)
 
 
 @attr.dataclass
@@ -104,8 +97,8 @@ class PaladinWatchersLevel17(ClassBuilder.SubclassLevel17):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(WizardLevel5Spells.HOLD_MONSTER)
-        data.add_spell(WizardLevel5Spells.SCRYING)
+        data.add_spell(Spells.HoldMonster)
+        data.add_spell(Spells.Scrying)
 
 
 @attr.dataclass
@@ -148,7 +141,7 @@ class PaladinWatchersMulticlassBuilder(PaladinMulticlassBuilder):
         self,
         paladin_level_features: ClassBuilder.BaseClassLevelFeatures,
         paladin_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             paladin_level_features=paladin_level_features,

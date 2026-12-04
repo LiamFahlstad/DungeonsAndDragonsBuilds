@@ -8,13 +8,13 @@ import json
 import pytest
 
 from CharacterContent.Spells.SpellFactory import DataSpell, SpellFactory
-from CharacterContent.Spells.SpellFactory.Enums import (
+from Model.Content.SpellEnums import (
     AreaShape,
     CastingTimeType,
     DurationType,
     RangeType,
 )
-from CharacterContent.Spells.SpellFactory.SpellFields import (
+from Model.Content.SpellFields import (
     Area,
     CastingTime,
     Components,

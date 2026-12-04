@@ -11,7 +11,6 @@ from Model.Content.Feature import (
 )
 from Model.Content.Improvements import DamageResistance
 from Model.Ledger.LedgerWriter import LedgerWriter
-from CharacterContent.Spells.SpellLists import WarlockLevel1Spells
 from Model.Spells import FeatureSpell
 from Model.View import CharacterView
 from Model.Content.FeatureText import (
@@ -21,6 +20,7 @@ from Model.Content.FeatureText import (
     Table,
     dc_formula,
 )
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 class GreatOldOneSpells(Feature):
@@ -177,7 +177,7 @@ class EldritchHex(Feature):
         )
 
     def granted_spells(self) -> list[FeatureSpell]:
-        return [FeatureSpell(WarlockLevel1Spells.HEX, ruling="Always prepared")]
+        return [FeatureSpell(Spells.Hex, ruling="Always prepared")]
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [

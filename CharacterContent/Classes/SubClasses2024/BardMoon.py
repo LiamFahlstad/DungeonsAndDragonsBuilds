@@ -11,12 +11,10 @@ from Model.Grants import Grants
 from Core.Definitions import BardSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Bard import BardMoonFeatures
 from CharacterContent.Features.ClassFeatures.Bard import BardFeatures
-from CharacterContent.Spells.SpellLists import (
-    DruidLevel2Spells,
-)
 from Model.CharacterSources import SpellSource
 from CharacterContent.Spells import Lists
 from Model.Content.SpellList import SpellPick
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 @attr.dataclass
@@ -41,7 +39,7 @@ class BardMoonLevel6(ClassBuilder.SubclassLevel6):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(DruidLevel2Spells.MOONBEAM)
+        data.add_spell(Spells.Moonbeam)
         data.add_feature(BardMoonFeatures.BlessingOfMoonlight())
 
 
@@ -74,7 +72,7 @@ class BardMoonMulticlassBuilder(BardMulticlassBuilder):
         self,
         bard_level_features: ClassBuilder.BaseClassLevelFeatures,
         bard_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             bard_level_features=bard_level_features,

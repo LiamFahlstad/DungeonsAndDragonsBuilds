@@ -13,6 +13,7 @@ from CharacterContent.Features.SubClassFeatures.Ranger import RangerBeastMasterF
 from CharacterContent.Features.ClassFeatures.Ranger.PrimalCompanions import (
     CompanionType,
 )
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -88,7 +89,7 @@ class RangerBeastMasterMulticlassBuilder(RangerMulticlassBuilder):
         self,
         ranger_level_features: ClassBuilder.BaseClassLevelFeatures,
         ranger_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             ranger_level_features=ranger_level_features,

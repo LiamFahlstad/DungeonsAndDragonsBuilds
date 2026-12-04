@@ -22,8 +22,8 @@ from CharacterContent.Features.CombatFeatures import FightingStyles
 from CharacterContent.Items import Armor, Weapons
 from CharacterContent.Items import Items
 from CharacterContent.Species import Dwarf
-from CharacterContent.Spells import SpellLists as SpellsDefinitions
 from Model.AbilityScores import StandardArrayAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def get_starter_class_builder():
@@ -58,9 +58,9 @@ def get_starter_class_builder():
         ),
         add_default_equipment=False,
         origin_feat=OriginFeats.MagicInitiateWizard(
-            cantrip_1=SpellsDefinitions.WizardLevel0Spells.PRESTIDIGITATION,
-            cantrip_2=SpellsDefinitions.WizardLevel0Spells.MINOR_ILLUSION,
-            spell=SpellsDefinitions.WizardLevel1Spells.DISGUISE_SELF,
+            cantrip_1=Spells.Prestidigitation,
+            cantrip_2=Spells.MinorIllusion,
+            spell=Spells.DisguiseSelf,
             spell_casting_ability=Ability.INTELLIGENCE,
         ),
         armor=[

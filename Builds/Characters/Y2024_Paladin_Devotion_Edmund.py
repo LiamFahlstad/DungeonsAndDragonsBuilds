@@ -30,10 +30,10 @@ from CharacterContent.Features.CharacterFeats import (
 from CharacterContent.Features.CombatFeatures import FightingStyles
 from CharacterContent.Items import Armor, Items, Weapons
 from CharacterContent.Species import Tiefling
-from CharacterContent.Spells.SpellLists import PaladinLevel1Spells
 from CharacterContent.ToolProficiencies.Proficiencies import NavigatorsTools
 from Core.Definitions import Ability, Skill
 from Model.AbilityScores import PointBuyAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def get_starter_class_builder():
@@ -90,16 +90,16 @@ def get_starter_class_builder():
                     # after the armory upgrade replaced his Dagger).
                     weapon_mastery_1=Weapons.Longsword(),
                     weapon_mastery_2=Weapons.Handaxe(),
-                    spell_1=PaladinLevel1Spells.CURE_WOUNDS,
-                    spell_2=PaladinLevel1Spells.DIVINE_FAVOR,
+                    spell_1=Spells.CureWounds,
+                    spell_2=Spells.DivineFavor,
                 ),
                 2: PaladinLevel2(
                     # TODO: choose your Fighting Style (not mentioned in chat).
                     fighting_style=FightingStyles.Defense(),
-                    spell=PaladinLevel1Spells.CEREMONY,
+                    spell=Spells.Ceremony,
                 ),
                 3: PaladinLevel3(
-                    spell=PaladinLevel1Spells.BLESS,
+                    spell=Spells.Bless,
                 ),
                 4: PaladinLevel4(
                     # Placeholder ASI pick - confirm with the player (could be a feat instead).
@@ -107,7 +107,7 @@ def get_starter_class_builder():
                         character_level=4,
                         ability=Ability.STRENGTH,
                     ),
-                    spell=PaladinLevel1Spells.COMMAND,
+                    spell=Spells.Command,
                 ),
             },
             subclass_features_by_level={

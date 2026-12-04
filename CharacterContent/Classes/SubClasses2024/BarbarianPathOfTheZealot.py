@@ -13,6 +13,7 @@ from CharacterContent.Features.SubClassFeatures.Barbarian import (
     BarbarianPathOfTheZealotFeatures,
 )
 from CharacterContent.Features.ClassFeatures.Barbarian import BarbarianFeatures
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -82,7 +83,7 @@ class BarbarianZealotMulticlassBuilder(BarbarianMulticlassBuilder):
         self,
         barbarian_level_features: ClassBuilder.BaseClassLevelFeatures,
         barbarian_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             barbarian_level_features=barbarian_level_features,

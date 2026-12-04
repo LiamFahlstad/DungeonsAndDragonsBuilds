@@ -37,19 +37,8 @@ from CharacterContent.Features.CharacterFeats import (
     OriginFeats,
 )
 from CharacterContent.Species import Human
-from CharacterContent.Spells.SpellLists import (
-    ClericLevel0Spells,
-    ClericLevel1Spells,
-    ClericLevel2Spells,
-    ClericLevel3Spells,
-    ClericLevel4Spells,
-    ClericLevel5Spells,
-    ClericLevel6Spells,
-    ClericLevel7Spells,
-    ClericLevel8Spells,
-    ClericLevel9Spells,
-)
 from Model.AbilityScores import StandardArrayAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def get_starter_class_builder():
@@ -89,20 +78,20 @@ def get_starter_class_builder():
         base_class_level_features=ClassBuilder.BaseClassLevelFeatures(
             base_class_features_by_level={
                 1: ClericLevel1(
-                    cantrip_1=ClericLevel0Spells.GUIDANCE,
-                    cantrip_2=ClericLevel0Spells.SACRED_FLAME,
-                    cantrip_3=ClericLevel0Spells.TOLL_THE_DEAD,
-                    spell_1=ClericLevel1Spells.COMMAND,
-                    spell_2=ClericLevel1Spells.BLESS,
-                    spell_3=ClericLevel1Spells.SHIELD_OF_FAITH,
-                    spell_4=ClericLevel1Spells.SANCTUARY,
+                    cantrip_1=Spells.Guidance,
+                    cantrip_2=Spells.SacredFlame,
+                    cantrip_3=Spells.TollTheDead,
+                    spell_1=Spells.Command,
+                    spell_2=Spells.Bless,
+                    spell_3=Spells.ShieldOfFaith,
+                    spell_4=Spells.Sanctuary,
                     divine_order=DivineOrderProtectorChoice(),
                 ),
                 2: ClericLevel2(
-                    spell=ClericLevel1Spells.DETECT_EVIL_AND_GOOD,
+                    spell=Spells.DetectEvilAndGood,
                 ),
                 3: ClericLevel3(
-                    spell=ClericLevel2Spells.HOLD_PERSON,
+                    spell=Spells.HoldPerson,
                 ),
                 4: ClericLevel4(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -110,18 +99,18 @@ def get_starter_class_builder():
                             (Ability.WISDOM, 2),
                         ]
                     ),
-                    cantrip=ClericLevel0Spells.SPARE_THE_DYING,
-                    spell=ClericLevel2Spells.ZONE_OF_TRUTH,
+                    cantrip=Spells.SpareTheDying,
+                    spell=Spells.ZoneOfTruth,
                 ),
                 5: ClericLevel5(
-                    spell_1=ClericLevel3Spells.MASS_HEALING_WORD,
-                    spell_2=ClericLevel3Spells.BEACON_OF_HOPE,
+                    spell_1=Spells.MassHealingWord,
+                    spell_2=Spells.BeaconOfHope,
                 ),
                 6: ClericLevel6(
-                    spell=ClericLevel3Spells.SPIRIT_GUARDIANS,
+                    spell=Spells.SpiritGuardians,
                 ),
                 7: ClericLevel7(
-                    spell=ClericLevel4Spells.LOCATE_CREATURE,
+                    spell=Spells.LocateCreature,
                     blessed_strikes=DivineStrikeChoice(),
                 ),
                 8: ClericLevel8(
@@ -130,18 +119,18 @@ def get_starter_class_builder():
                             (Ability.WISDOM, 2),
                         ]
                     ),
-                    spell=ClericLevel4Spells.GUARDIAN_OF_FAITH,
+                    spell=Spells.GuardianOfFaith,
                 ),
                 9: ClericLevel9(
-                    spell_1=ClericLevel5Spells.COMMUNE,
-                    spell_2=ClericLevel5Spells.GEAS,
+                    spell_1=Spells.Commune,
+                    spell_2=Spells.Geas,
                 ),
                 10: ClericLevel10(
-                    cantrip=ClericLevel0Spells.RESISTANCE,
-                    spell=ClericLevel5Spells.HALLOW,
+                    cantrip=Spells.Resistance,
+                    spell=Spells.Hallow,
                 ),
                 11: ClericLevel11(
-                    spell=ClericLevel6Spells.HEROES_FEAST,
+                    spell=Spells.HeroesFeast,
                 ),
                 12: ClericLevel12(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -151,11 +140,11 @@ def get_starter_class_builder():
                     ),
                 ),
                 13: ClericLevel13(
-                    spell=ClericLevel7Spells.SYMBOL,
+                    spell=Spells.Symbol,
                 ),
                 14: ClericLevel14(),
                 15: ClericLevel15(
-                    spell=ClericLevel8Spells.HOLY_AURA,
+                    spell=Spells.HolyAura,
                 ),
                 16: ClericLevel16(
                     general_feat=GeneralFeats.WarCaster(
@@ -164,7 +153,7 @@ def get_starter_class_builder():
                     ),
                 ),
                 17: ClericLevel17(
-                    spell=ClericLevel9Spells.MASS_HEAL,
+                    spell=Spells.MassHeal,
                 ),
             },
             subclass_features_by_level={

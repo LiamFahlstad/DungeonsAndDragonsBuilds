@@ -2,7 +2,6 @@ from typing import Optional
 
 import attr
 
-import CharacterContent.Spells.SpellLists as SpellDefinitions
 from CharacterContent.Classes.BaseClasses import ClassBuilder
 from CharacterContent.Classes.BaseClasses.ClericBase import (
     ClericMulticlassBuilder,
@@ -12,6 +11,8 @@ from Model.Grants import Grants
 from Core.Definitions import ClericSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Cleric import ClericWarFeatures
 from CharacterContent.Features.ClassFeatures.Cleric import ClericFeatures
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -21,10 +22,10 @@ class ClericWarLevel3(ClassBuilder.SubclassLevel3):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(SpellDefinitions.ClericLevel1Spells.GUIDING_BOLT)
-        data.add_spell(SpellDefinitions.TransmutationLevel2Spells.MAGIC_WEAPON)
-        data.add_spell(SpellDefinitions.ClericLevel1Spells.SHIELD_OF_FAITH)
-        data.add_spell(SpellDefinitions.ClericLevel2Spells.SPIRITUAL_WEAPON)
+        data.add_spell(Spells.GuidingBolt)
+        data.add_spell(Spells.MagicWeapon)
+        data.add_spell(Spells.ShieldOfFaith)
+        data.add_spell(Spells.SpiritualWeapon)
 
         data.add_feature(
             ClericWarFeatures.GuidedStrike(), extends=ClericFeatures.ChannelDivinity
@@ -39,8 +40,8 @@ class ClericWarLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(SpellDefinitions.EvocationLevel3Spells.CRUSADERS_MANTLE)
-        data.add_spell(SpellDefinitions.ClericLevel3Spells.SPIRIT_GUARDIANS)
+        data.add_spell(Spells.CrusadersMantle)
+        data.add_spell(Spells.SpiritGuardians)
 
 
 @attr.dataclass
@@ -62,8 +63,8 @@ class ClericWarLevel7(ClassBuilder.SubclassLevel7):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(SpellDefinitions.EvocationLevel4Spells.FIRE_SHIELD)
-        data.add_spell(SpellDefinitions.ClericLevel4Spells.FREEDOM_OF_MOVEMENT)
+        data.add_spell(Spells.FireShield)
+        data.add_spell(Spells.FreedomOfMovement)
 
 
 @attr.dataclass
@@ -73,8 +74,8 @@ class ClericWarLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(SpellDefinitions.EnchantmentLevel5Spells.HOLD_MONSTER)
-        data.add_spell(SpellDefinitions.ConjurationLevel5Spells.STEEL_WIND_STRIKE)
+        data.add_spell(Spells.HoldMonster)
+        data.add_spell(Spells.SteelWindStrike)
 
 
 @attr.dataclass
@@ -104,7 +105,7 @@ class ClericWarMulticlassBuilder(ClericMulticlassBuilder):
         self,
         cleric_level_features: ClassBuilder.BaseClassLevelFeatures,
         cleric_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             cleric_level_features=cleric_level_features,

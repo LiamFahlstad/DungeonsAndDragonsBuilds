@@ -17,12 +17,8 @@ from CharacterContent.Features.CharacterFeats import Backgrounds, OriginFeats
 from CharacterContent.Features.CombatFeatures import FightingStyles
 from CharacterContent.Items import Weapons
 from CharacterContent.Species import Human
-from CharacterContent.Spells.SpellLists import (
-    PaladinLevel1Spells,
-    WizardLevel0Spells,
-    WizardLevel1Spells,
-)
 from Model.AbilityScores import StandardArrayAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def get_starter_class_builder():
@@ -66,15 +62,15 @@ def get_starter_class_builder():
                 1: PaladinLevel1(
                     weapon_mastery_1=Weapons.Handaxe(),
                     weapon_mastery_2=Weapons.Morningstar(),
-                    spell_1=PaladinLevel1Spells.SHIELD_OF_FAITH,
-                    spell_2=PaladinLevel1Spells.THUNDEROUS_SMITE,
+                    spell_1=Spells.ShieldOfFaith,
+                    spell_2=Spells.ThunderousSmite,
                 ),
                 2: PaladinLevel2(
                     fighting_style=FightingStyles.Defense(),
-                    spell=PaladinLevel1Spells.COMPELLED_DUEL,
+                    spell=Spells.CompelledDuel,
                 ),
                 3: PaladinLevel3(
-                    spell=PaladinLevel1Spells.BLESS,
+                    spell=Spells.Bless,
                 ),
             },
             subclass_features_by_level={
@@ -93,9 +89,9 @@ class Y2024PaladinVengeanceSeraphineWrathboundCharacterBuilder(CharacterBuilder)
             species_builder=Human.HumanSpeciesBuilder(
                 skill_proficiency=Skill.DECEPTION,
                 origin_feat=OriginFeats.MagicInitiateWizard(
-                    cantrip_1=WizardLevel0Spells.TRUE_STRIKE,
-                    cantrip_2=WizardLevel0Spells.BLADE_WARD,
-                    spell=WizardLevel1Spells.SHIELD,
+                    cantrip_1=Spells.TrueStrike,
+                    cantrip_2=Spells.BladeWard,
+                    spell=Spells.Shield,
                     spell_casting_ability=Ability.CHARISMA,
                 ),
             ),

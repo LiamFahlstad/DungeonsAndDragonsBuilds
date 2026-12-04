@@ -11,16 +11,8 @@ from Model.Grants import Grants
 from Core.Definitions import PaladinSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Paladin import PaladinGloryFeatures
 from CharacterContent.Features.ClassFeatures.Paladin import PaladinFeatures
-from CharacterContent.Spells.SpellLists import (
-    BardLevel4Spells,
-    ClericLevel1Spells,
-    ClericLevel2Spells,
-    ClericLevel4Spells,
-    PaladinLevel1Spells,
-    PaladinLevel2Spells,
-    WizardLevel3Spells,
-    WizardLevel5Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -38,8 +30,8 @@ class PaladinGloryLevel3(ClassBuilder.SubclassLevel3):
             PaladinGloryFeatures.PeerlessAthlete(),
             extends=PaladinFeatures.ChannelDivinity,
         )
-        data.add_spell(ClericLevel1Spells.GUIDING_BOLT)
-        data.add_spell(PaladinLevel1Spells.HEROISM)
+        data.add_spell(Spells.GuidingBolt)
+        data.add_spell(Spells.Heroism)
 
 
 @attr.dataclass
@@ -49,8 +41,8 @@ class PaladinGloryLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(ClericLevel2Spells.ENHANCE_ABILITY)
-        data.add_spell(PaladinLevel2Spells.MAGIC_WEAPON)
+        data.add_spell(Spells.EnhanceAbility)
+        data.add_spell(Spells.MagicWeapon)
 
 
 @attr.dataclass
@@ -73,8 +65,8 @@ class PaladinGloryLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(WizardLevel3Spells.HASTE)
-        data.add_spell(WizardLevel3Spells.PROTECTION_FROM_ENERGY)
+        data.add_spell(Spells.Haste)
+        data.add_spell(Spells.ProtectionFromEnergy)
 
 
 @attr.dataclass
@@ -84,8 +76,8 @@ class PaladinGloryLevel13(ClassBuilder.SubclassLevel13):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(BardLevel4Spells.COMPULSION)
-        data.add_spell(ClericLevel4Spells.FREEDOM_OF_MOVEMENT)
+        data.add_spell(Spells.Compulsion)
+        data.add_spell(Spells.FreedomOfMovement)
 
 
 @attr.dataclass
@@ -105,8 +97,8 @@ class PaladinGloryLevel17(ClassBuilder.SubclassLevel17):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(WizardLevel5Spells.LEGEND_LORE)
-        data.add_spell(WizardLevel5Spells.YOLANDES_REGAL_PRESENCE)
+        data.add_spell(Spells.LegendLore)
+        data.add_spell(Spells.YolandesRegalPresence)
 
 
 @attr.dataclass
@@ -136,7 +128,7 @@ class PaladinGloryMulticlassBuilder(PaladinMulticlassBuilder):
         self,
         paladin_level_features: ClassBuilder.BaseClassLevelFeatures,
         paladin_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             paladin_level_features=paladin_level_features,

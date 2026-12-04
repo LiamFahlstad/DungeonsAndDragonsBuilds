@@ -11,49 +11,33 @@ from Model.Grants import Grants
 from Core.Definitions import PaladinEbonBladeRune, PaladinSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Paladin import PaladinEbonBladeFeatures
 from CharacterContent.Features.ClassFeatures.Paladin import PaladinFeatures
-from CharacterContent.Spells.SpellLists import (
-    AbjurationLevel1Spells,
-    AbjurationLevel5Spells,
-    ClericLevel4Spells,
-    ConjurationLevel4Spells,
-    EvocationLevel1Spells,
-    EvocationLevel2Spells,
-    EvocationLevel3Spells,
-    EvocationLevel4Spells,
-    EvocationLevel5Spells,
-    NecromancyLevel1Spells,
-    NecromancyLevel2Spells,
-    NecromancyLevel3Spells,
-    NecromancyLevel4Spells,
-    NecromancyLevel5Spells,
-    PaladinLevel5Spells,
-    WizardLevel3Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellClass, SpellPick
 
 # Oath of the Ebon Blade Spells table, rune columns: (rune, Paladin level) ->
 # spell. Each level builder takes the rune inscribed with Runeforging at that
 # level and grants that column's spell.
-_RUNE_SPELLS: dict[PaladinEbonBladeRune, dict[int, str]] = {
+_RUNE_SPELLS: dict[PaladinEbonBladeRune, dict[int, SpellClass]] = {
     PaladinEbonBladeRune.BLOOD: {
-        3: NecromancyLevel1Spells.VAMPIRIC_BLOOD,
-        5: EvocationLevel2Spells.SPIRITUAL_WEAPON,
-        9: NecromancyLevel3Spells.LEECHING_STRIKE,
-        13: ConjurationLevel4Spells.EVARDS_BLACK_TENTACLES,
-        17: AbjurationLevel5Spells.BONESTORM,
+        3: Spells.VampiricBlood,
+        5: Spells.SpiritualWeapon,
+        9: Spells.LeechingStrike,
+        13: Spells.EvardsBlackTentacles,
+        17: Spells.Bonestorm,
     },
     PaladinEbonBladeRune.FROST: {
-        3: EvocationLevel1Spells.CHAINS_OF_ICE,
-        5: EvocationLevel2Spells.FROSTSCYTHE,
-        9: EvocationLevel3Spells.REMORSELESS_WINTER,
-        13: EvocationLevel4Spells.ICE_STORM,
-        17: EvocationLevel5Spells.CONE_OF_COLD,
+        3: Spells.ChainsOfIce,
+        5: Spells.Frostscythe,
+        9: Spells.RemorselessWinter,
+        13: Spells.IceStorm,
+        17: Spells.ConeOfCold,
     },
     PaladinEbonBladeRune.UNHOLY: {
-        3: NecromancyLevel1Spells.SCOURGE_STRIKE,
-        5: NecromancyLevel2Spells.RAY_OF_ENFEEBLEMENT,
-        9: NecromancyLevel3Spells.BESTOW_CURSE,
-        13: NecromancyLevel4Spells.BLIGHT,
-        17: NecromancyLevel5Spells.CONTAGION,
+        3: Spells.ScourgeStrike,
+        5: Spells.RayOfEnfeeblement,
+        9: Spells.BestowCurse,
+        13: Spells.Blight,
+        17: Spells.Contagion,
     },
 }
 
@@ -76,7 +60,7 @@ class PaladinEbonBladeLevel3(ClassBuilder.SubclassLevel3):
             PaladinEbonBladeFeatures.RunicPower(),
             extends=PaladinFeatures.ChannelDivinity,
         )
-        data.add_spell(AbjurationLevel1Spells.DEATH_GRIP)
+        data.add_spell(Spells.DeathGrip)
         data.add_spell(_RUNE_SPELLS[self.rune][3])
 
 
@@ -92,7 +76,7 @@ class PaladinEbonBladeLevel5(ClassBuilder.SubclassLevel5):
             PaladinEbonBladeFeatures.UndeadSteed(),
             extends=PaladinFeatures.FaithfulSteed,
         )
-        data.add_spell(NecromancyLevel2Spells.DEATH_AND_DECAY)
+        data.add_spell(Spells.DeathAndDecay)
         data.add_spell(_RUNE_SPELLS[self.rune][5])
 
 
@@ -117,7 +101,7 @@ class PaladinEbonBladeLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(WizardLevel3Spells.SUMMON_UNDEAD)
+        data.add_spell(Spells.SummonUndead)
         data.add_spell(_RUNE_SPELLS[self.rune][9])
 
 
@@ -139,7 +123,7 @@ class PaladinEbonBladeLevel13(ClassBuilder.SubclassLevel13):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(ClericLevel4Spells.FREEDOM_OF_MOVEMENT)
+        data.add_spell(Spells.FreedomOfMovement)
         data.add_spell(_RUNE_SPELLS[self.rune][13])
 
 
@@ -174,7 +158,7 @@ class PaladinEbonBladeLevel17(ClassBuilder.SubclassLevel17):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(PaladinLevel5Spells.CIRCLE_OF_POWER)
+        data.add_spell(Spells.CircleOfPower)
         data.add_spell(_RUNE_SPELLS[self.rune][17])
 
 
@@ -205,7 +189,7 @@ class PaladinEbonBladeMulticlassBuilder(PaladinMulticlassBuilder):
         self,
         paladin_level_features: ClassBuilder.BaseClassLevelFeatures,
         paladin_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             paladin_level_features=paladin_level_features,

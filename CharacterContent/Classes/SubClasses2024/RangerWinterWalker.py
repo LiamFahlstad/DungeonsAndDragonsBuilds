@@ -10,13 +10,8 @@ from CharacterContent.Classes.BaseClasses.RangerBase import (
 from Model.Grants import Grants
 from Core.Definitions import RangerSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Ranger import RangerWinterWalkerFeatures
-from CharacterContent.Spells.SpellLists import (
-    AbjurationLevel3Spells,
-    ConjurationLevel1Spells,
-    EnchantmentLevel2Spells,
-    EvocationLevel4Spells,
-    EvocationLevel5Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -29,7 +24,7 @@ class RangerWinterWalkerLevel3(ClassBuilder.SubclassLevel3):
         data.add_feature(RangerWinterWalkerFeatures.FrigidExplorer())
         data.add_feature(RangerWinterWalkerFeatures.WinterWalkerSpells())
         data.add_feature(RangerWinterWalkerFeatures.HuntersRime())
-        data.add_spell(ConjurationLevel1Spells.ICE_KNIFE)
+        data.add_spell(Spells.IceKnife)
 
 
 @attr.dataclass
@@ -39,7 +34,7 @@ class RangerWinterWalkerLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(EnchantmentLevel2Spells.HOLD_PERSON)
+        data.add_spell(Spells.HoldPerson)
 
 
 @attr.dataclass
@@ -59,7 +54,7 @@ class RangerWinterWalkerLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(AbjurationLevel3Spells.REMOVE_CURSE)
+        data.add_spell(Spells.RemoveCurse)
 
 
 @attr.dataclass
@@ -79,7 +74,7 @@ class RangerWinterWalkerLevel13(ClassBuilder.SubclassLevel13):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(EvocationLevel4Spells.ICE_STORM)
+        data.add_spell(Spells.IceStorm)
 
 
 @attr.dataclass
@@ -99,7 +94,7 @@ class RangerWinterWalkerLevel17(ClassBuilder.SubclassLevel17):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(EvocationLevel5Spells.CONE_OF_COLD)
+        data.add_spell(Spells.ConeOfCold)
 
 
 class RangerWinterWalkerCustomStarterClassArgs(RangerCustomStarterClassArgs):
@@ -119,7 +114,7 @@ class RangerWinterWalkerMulticlassBuilder(RangerMulticlassBuilder):
         self,
         ranger_level_features: ClassBuilder.BaseClassLevelFeatures,
         ranger_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             ranger_level_features=ranger_level_features,

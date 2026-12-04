@@ -15,7 +15,6 @@ from CharacterContent.Features.SubClassFeatures.Rogue import (
     RogueArcaneTricksterFeatures,
 )
 from CharacterContent.Spells.SpellLists import (
-    WizardLevel0Spells,
     WizardLevel1Spells,
     WizardLevel2Spells,
     WizardLevel3Spells,
@@ -24,6 +23,7 @@ from CharacterContent.Spells.SpellLists import (
 from Model.CharacterSources import SpellSource
 from CharacterContent.Spells import Lists
 from Model.Content.SpellList import SpellPick
+from CharacterContent.Spells import SpellClasses as Spells
 
 # 2024 rules dropped the 2014 Enchantment/Illusion school restriction: prepared
 # spells can be any Wizard spell of a level for which the Arcane Trickster has
@@ -51,7 +51,7 @@ class RogueArcaneTricksterLevel3(ClassBuilder.SubclassLevel3):
     ) -> None:
         data.add_feature(RogueArcaneTricksterFeatures.Spellcasting())
         data.add_feature(RogueArcaneTricksterFeatures.MageHandLegerdemain())
-        data.add_cantrip(WizardLevel0Spells.MAGE_HAND)
+        data.add_cantrip(Spells.MageHand)
         data.add_cantrip(self.cantrip_2, source=SpellSource.CHOSEN)
         data.add_cantrip(self.cantrip_3, source=SpellSource.CHOSEN)
         data.add_spell(self.spell_1, source=SpellSource.CHOSEN)
@@ -213,7 +213,7 @@ class RogueArcaneTricksterMulticlassBuilder(RogueMulticlassBuilder):
         self,
         rogue_level_features: ClassBuilder.BaseClassLevelFeatures,
         rogue_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             rogue_level_features=rogue_level_features,

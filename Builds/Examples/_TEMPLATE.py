@@ -67,10 +67,11 @@ from Model.AbilityScores import StandardArrayAbilityScores
 # CLASS_SKILL_CHOICES table has the allowed pool and how many you pick for
 # each class.
 
-# TODO: If your class uses spells (Cleric, Wizard, Bard, Druid, etc.), import spell definitions:
-#   from CharacterContent.Spells.SpellLists import (
-#       WizardLevel0Spells, WizardLevel1Spells, WizardLevel2Spells, ...
-#   )
+# TODO: If your class uses spells (Cleric, Wizard, Bard, Druid, etc.), import the
+# spell classes and pass each pick as its class (cantrip_1=Spells.FireBolt):
+#   from CharacterContent.Spells import SpellClasses as Spells
+# Each spell field says which list its pick must come from (spell_1 on
+# WizardLevel1 is a level 1 Wizard spell); a wrong pick fails as the build is made.
 # For Fighter, Monk, Barbarian, Rogue (non-spellcasters), you don't need this
 
 
@@ -289,7 +290,7 @@ class YourCharacterNameCharacterBuilder(CharacterBuilder):
 # Classes: CharacterContent/Classes/BaseClasses/
 # Subclasses: CharacterContent/Classes/SubClasses2024/
 # Species: CharacterContent/Species/
-# Spells: Spells/SpellLists.py (check spell availability per class/level)
+# Spells: CharacterContent/Spells/SpellClasses/ (one class per spell), Lists.py (the lists)
 # Feats: CharacterContent/Features/CharacterFeats/OriginFeats.py, GeneralFeats.py
 # Equipment: CharacterContent/Items/Armor/, CharacterContent/Items/Weapons/
 # Skills: CharacterContent/Features/ClassFeatures/ClassProficiencies.py's

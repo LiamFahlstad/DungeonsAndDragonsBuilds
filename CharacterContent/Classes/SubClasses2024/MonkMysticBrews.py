@@ -11,6 +11,7 @@ from Model.Grants import Grants
 from Core.Definitions import Ability, MonkSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Monk import MonkMysticBrewsFeatures
 from CharacterContent.Features.ClassFeatures.Monk import MonkFeatures
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -90,7 +91,7 @@ class MonkMysticBrewsMulticlassBuilder(MonkMulticlassBuilder):
         self,
         monk_level_features: ClassBuilder.BaseClassLevelFeatures,
         monk_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             monk_level_features=monk_level_features,

@@ -10,13 +10,8 @@ from CharacterContent.Classes.BaseClasses.RangerBase import (
 from Model.Grants import Grants
 from Core.Definitions import RangerSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Ranger import RangerGloomStalkerFeatures
-from CharacterContent.Spells.SpellLists import (
-    IllusionLevel1Spells,
-    IllusionLevel3Spells,
-    IllusionLevel4Spells,
-    IllusionLevel5Spells,
-    TransmutationLevel2Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -29,7 +24,7 @@ class RangerGloomStalkerLevel3(ClassBuilder.SubclassLevel3):
         data.add_feature(RangerGloomStalkerFeatures.DreadAmbusher())
         data.add_feature(RangerGloomStalkerFeatures.UmbralSight())
         data.add_feature(RangerGloomStalkerFeatures.GloomStalkerSpells())
-        data.add_spell(IllusionLevel1Spells.DISGUISE_SELF)
+        data.add_spell(Spells.DisguiseSelf)
 
 
 @attr.dataclass
@@ -39,7 +34,7 @@ class RangerGloomStalkerLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(TransmutationLevel2Spells.ROPE_TRICK)
+        data.add_spell(Spells.RopeTrick)
 
 
 @attr.dataclass
@@ -59,7 +54,7 @@ class RangerGloomStalkerLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(IllusionLevel3Spells.FEAR)
+        data.add_spell(Spells.Fear)
 
 
 @attr.dataclass
@@ -82,7 +77,7 @@ class RangerGloomStalkerLevel13(ClassBuilder.SubclassLevel13):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(IllusionLevel4Spells.GREATER_INVISIBILITY)
+        data.add_spell(Spells.GreaterInvisibility)
 
 
 @attr.dataclass
@@ -102,7 +97,7 @@ class RangerGloomStalkerLevel17(ClassBuilder.SubclassLevel17):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(IllusionLevel5Spells.SEEMING)
+        data.add_spell(Spells.Seeming)
 
 
 class RangerGloomStalkerCustomStarterClassArgs(RangerCustomStarterClassArgs):
@@ -122,7 +117,7 @@ class RangerGloomStalkerMulticlassBuilder(RangerMulticlassBuilder):
         self,
         ranger_level_features: ClassBuilder.BaseClassLevelFeatures,
         ranger_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             ranger_level_features=ranger_level_features,

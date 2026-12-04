@@ -13,6 +13,7 @@ from CharacterContent.Features.ClassFeatures.Fighter import FighterFeatures
 from CharacterContent.Features.SubClassFeatures.Fighter import (
     FighterSorrowKnightFeatures,
 )
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -95,7 +96,7 @@ class FighterSorrowKnightMulticlassBuilder(FighterMulticlassBuilder):
         self,
         fighter_level_features: ClassBuilder.BaseClassLevelFeatures,
         fighter_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             fighter_level_features=fighter_level_features,

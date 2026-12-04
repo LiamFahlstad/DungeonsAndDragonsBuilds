@@ -3,10 +3,10 @@ from Model.Content.Feature import Feature, FeatureActivation, ActionType, Featur
 from Model.Content.Improvements import ConditionImmunity
 from Model.Ledger.LedgerWriter import LedgerWriter
 from Core.Definitions import Ability
-from CharacterContent.Spells.SpellLists import DivinationLevel1Spells
 from Model.Spells import FeatureSpell
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 class KnightlyEnvoy(Feature):
@@ -20,7 +20,7 @@ class KnightlyEnvoy(Feature):
     def granted_spells(self) -> list[FeatureSpell]:
         return [
             FeatureSpell(
-                DivinationLevel1Spells.COMPREHEND_LANGUAGES,
+                Spells.ComprehendLanguages,
                 Ability.CHARISMA,
                 "Ritual only",
             )

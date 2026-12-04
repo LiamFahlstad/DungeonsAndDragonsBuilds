@@ -10,6 +10,7 @@ from CharacterContent.Features.CharacterFeats import EpicBoon, GeneralFeats
 from CharacterContent.Items import Weapons
 from CharacterContent.Items import Packs
 from CharacterContent.Features.ClassFeatures.Barbarian import BarbarianFeatures
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -245,7 +246,7 @@ class BarbarianMulticlassBuilder(ClassBuilder.MulticlassBuilder):
         barbarian_level_features: ClassBuilder.BaseClassLevelFeatures,
         barbarian_level: int,
         subclass: str,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         self.subclass = subclass
         super().__init__(

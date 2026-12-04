@@ -12,6 +12,7 @@ from Core.Definitions import WarlockSubclass2014, Skill
 from CharacterContent.Features.SubClassFeatures2014.Warlock import (
     WarlockFathomlessFeatures,
 )
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -77,7 +78,7 @@ class WarlockFathomlessMulticlassBuilder(WarlockMulticlassBuilder):
         self,
         warlock_level_features: ClassBuilder.BaseClassLevelFeatures,
         warlock_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             warlock_level_features=warlock_level_features,

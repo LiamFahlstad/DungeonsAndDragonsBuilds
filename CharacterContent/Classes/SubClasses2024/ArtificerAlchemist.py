@@ -12,17 +12,8 @@ from Core.Definitions import ArtificerSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Artificer import (
     ArtificerAlchemistFeatures,
 )
-from CharacterContent.Spells.SpellLists import (
-    ClericLevel1Spells,
-    ClericLevel3Spells,
-    ClericLevel4Spells,
-    ClericLevel5Spells,
-    SorcererLevel3Spells,
-    SorcererLevel5Spells,
-    WizardLevel1Spells,
-    WizardLevel2Spells,
-    WizardLevel4Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -34,8 +25,8 @@ class ArtificerAlchemistLevel3(ClassBuilder.SubclassLevel3):
         data.add_feature(ArtificerAlchemistFeatures.ToolsOfTheTrade())
         data.add_feature(ArtificerAlchemistFeatures.Spells())
         data.add_feature(ArtificerAlchemistFeatures.ExperimentalElixir())
-        data.add_spell(ClericLevel1Spells.HEALING_WORD)
-        data.add_spell(WizardLevel1Spells.RAY_OF_SICKNESS)
+        data.add_spell(Spells.HealingWord)
+        data.add_spell(Spells.RayOfSickness)
 
 
 @attr.dataclass
@@ -45,8 +36,8 @@ class ArtificerAlchemistLevel5(ClassBuilder.SubclassLevel5):
         data: Grants,
     ) -> None:
         data.add_feature(ArtificerAlchemistFeatures.AlchemicalSavant())
-        data.add_spell(WizardLevel2Spells.FLAMING_SPHERE)
-        data.add_spell(WizardLevel2Spells.MELFS_ACID_ARROW)
+        data.add_spell(Spells.FlamingSphere)
+        data.add_spell(Spells.MelfsAcidArrow)
 
 
 @attr.dataclass
@@ -56,8 +47,8 @@ class ArtificerAlchemistLevel9(ClassBuilder.SubclassLevel9):
         data: Grants,
     ) -> None:
         data.add_feature(ArtificerAlchemistFeatures.RestorativeReagents())
-        data.add_spell(SorcererLevel3Spells.GASEOUS_FORM)
-        data.add_spell(ClericLevel3Spells.MASS_HEALING_WORD)
+        data.add_spell(Spells.GaseousForm)
+        data.add_spell(Spells.MassHealingWord)
 
 
 @attr.dataclass
@@ -66,8 +57,8 @@ class ArtificerAlchemistLevel13(ClassBuilder.SubclassLevel13):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(ClericLevel4Spells.DEATH_WARD)
-        data.add_spell(WizardLevel4Spells.VITRIOLIC_SPHERE)
+        data.add_spell(Spells.DeathWard)
+        data.add_spell(Spells.VitriolicSphere)
 
 
 @attr.dataclass
@@ -85,8 +76,8 @@ class ArtificerAlchemistLevel17(ClassBuilder.SubclassLevel17):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(SorcererLevel5Spells.CLOUDKILL)
-        data.add_spell(ClericLevel5Spells.RAISE_DEAD)
+        data.add_spell(Spells.Cloudkill)
+        data.add_spell(Spells.RaiseDead)
 
 
 class ArtificerAlchemistCustomStarterClassArgs(ArtificerCustomStarterClassArgs):
@@ -106,7 +97,7 @@ class ArtificerAlchemistMulticlassBuilder(ArtificerMulticlassBuilder):
         self,
         artificer_level_features: ClassBuilder.BaseClassLevelFeatures,
         artificer_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             artificer_level_features=artificer_level_features,

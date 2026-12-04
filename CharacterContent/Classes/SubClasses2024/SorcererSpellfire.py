@@ -13,17 +13,8 @@ from CharacterContent.Features.ClassFeatures.Sorcerer import SorcererFeatures
 from CharacterContent.Features.SubClassFeatures.Sorcerer import (
     SorcererSpellfireFeatures,
 )
-from CharacterContent.Spells.SpellLists import (
-    AbjurationLevel1Spells,
-    AbjurationLevel2Spells,
-    AbjurationLevel3Spells,
-    AbjurationLevel5Spells,
-    EvocationLevel1Spells,
-    EvocationLevel5Spells,
-    SorcererLevel2Spells,
-    SorcererLevel3Spells,
-    SorcererLevel4Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -34,10 +25,10 @@ class SorcererSpellfireLevel3(ClassBuilder.SubclassLevel3):
     ) -> None:
         data.add_feature(SorcererSpellfireFeatures.SpellfireBurst())
         data.add_feature(SorcererSpellfireFeatures.SpellfireSpells())
-        data.add_spell(AbjurationLevel1Spells.CURE_WOUNDS)
-        data.add_spell(EvocationLevel1Spells.GUIDING_BOLT)
-        data.add_spell(AbjurationLevel2Spells.LESSER_RESTORATION)
-        data.add_spell(SorcererLevel2Spells.SCORCHING_RAY)
+        data.add_spell(Spells.CureWounds)
+        data.add_spell(Spells.GuidingBolt)
+        data.add_spell(Spells.LesserRestoration)
+        data.add_spell(Spells.ScorchingRay)
 
 
 @attr.dataclass
@@ -46,8 +37,8 @@ class SorcererSpellfireLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(AbjurationLevel3Spells.AURA_OF_VITALITY)
-        data.add_spell(SorcererLevel3Spells.DISPEL_MAGIC)
+        data.add_spell(Spells.AuraOfVitality)
+        data.add_spell(Spells.DispelMagic)
 
 
 @attr.dataclass
@@ -56,7 +47,7 @@ class SorcererSpellfireLevel6(ClassBuilder.SubclassLevel6):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(SorcererLevel3Spells.COUNTERSPELL)
+        data.add_spell(Spells.Counterspell)
         data.add_feature(SorcererSpellfireFeatures.AbsorbSpells())
 
 
@@ -66,8 +57,8 @@ class SorcererSpellfireLevel7(ClassBuilder.SubclassLevel7):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(SorcererLevel4Spells.FIRE_SHIELD)
-        data.add_spell(SorcererLevel4Spells.WALL_OF_FIRE)
+        data.add_spell(Spells.FireShield)
+        data.add_spell(Spells.WallOfFire)
 
 
 @attr.dataclass
@@ -76,8 +67,8 @@ class SorcererSpellfireLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(AbjurationLevel5Spells.GREATER_RESTORATION)
-        data.add_spell(EvocationLevel5Spells.FLAME_STRIKE)
+        data.add_spell(Spells.GreaterRestoration)
+        data.add_spell(Spells.FlameStrike)
 
 
 @attr.dataclass
@@ -121,7 +112,7 @@ class SorcererSpellfireMulticlassBuilder(SorcererMulticlassBuilder):
         self,
         sorcerer_level_features: ClassBuilder.BaseClassLevelFeatures,
         sorcerer_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             sorcerer_level_features=sorcerer_level_features,

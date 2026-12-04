@@ -22,8 +22,8 @@ from CharacterContent.Features.CharacterFeats import (
 from CharacterContent.Items import Weapons
 from CharacterContent.Features.SpeciesFeatures import DragonbornFeatures
 from CharacterContent.Species import Dragonborn
-from CharacterContent.Spells import SpellLists as SpellDefinitions
 from Model.AbilityScores import StandardArrayAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def get_starter_class_builder():
@@ -65,31 +65,31 @@ def get_starter_class_builder():
         base_class_level_features=ClassBuilder.BaseClassLevelFeatures(
             base_class_features_by_level={
                 1: SorcererLevel1(
-                    cantrip_1=SpellDefinitions.SorcererLevel0Spells.FIRE_BOLT,
-                    cantrip_2=SpellDefinitions.SorcererLevel0Spells.PRESTIDIGITATION,
-                    cantrip_3=SpellDefinitions.SorcererLevel0Spells.LIGHT,
-                    cantrip_4=SpellDefinitions.SorcererLevel0Spells.SHOCKING_GRASP,
-                    spell_1=SpellDefinitions.SorcererLevel1Spells.SHIELD,
-                    spell_2=SpellDefinitions.SorcererLevel1Spells.BURNING_HANDS,
+                    cantrip_1=Spells.FireBolt,
+                    cantrip_2=Spells.Prestidigitation,
+                    cantrip_3=Spells.Light,
+                    cantrip_4=Spells.ShockingGrasp,
+                    spell_1=Spells.Shield,
+                    spell_2=Spells.BurningHands,
                 ),
                 2: SorcererLevel2(
-                    spell_1=SpellDefinitions.SorcererLevel1Spells.FALSE_LIFE,
-                    spell_2=SpellDefinitions.SorcererLevel1Spells.MAGIC_MISSILE,
+                    spell_1=Spells.FalseLife,
+                    spell_2=Spells.MagicMissile,
                 ),
                 3: SorcererLevel3(
-                    spell_1=SpellDefinitions.SorcererLevel2Spells.SCORCHING_RAY,
-                    spell_2=SpellDefinitions.SorcererLevel2Spells.MIRROR_IMAGE,
+                    spell_1=Spells.ScorchingRay,
+                    spell_2=Spells.MirrorImage,
                 ),
                 4: SorcererLevel4(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
                         [(Ability.CHARISMA, 2)]
                     ),
-                    cantrip=SpellDefinitions.SorcererLevel0Spells.MAGE_HAND,
-                    spell=SpellDefinitions.SorcererLevel2Spells.MISTY_STEP,
+                    cantrip=Spells.MageHand,
+                    spell=Spells.MistyStep,
                 ),
                 5: SorcererLevel5(
-                    spell_1=SpellDefinitions.SorcererLevel3Spells.FIREBALL,
-                    spell_2=SpellDefinitions.SorcererLevel3Spells.COUNTERSPELL,
+                    spell_1=Spells.Fireball,
+                    spell_2=Spells.Counterspell,
                 ),
             },
             subclass_features_by_level={

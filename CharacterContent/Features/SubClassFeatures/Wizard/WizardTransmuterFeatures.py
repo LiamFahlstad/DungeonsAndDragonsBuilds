@@ -7,13 +7,10 @@ from Model.Content.Feature import (
     FeatureTarget,
 )
 from Core.Rules import MAX_ABILITY_MODIFIER
-from CharacterContent.Spells.SpellLists import (
-    TransmutationLevel2Spells,
-    TransmutationLevel4Spells,
-)
 from Model.Spells import FeatureSpell
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 class TransmutationSavant(Feature):
@@ -116,7 +113,7 @@ class WondrousAlteration(Feature):
     def granted_spells(self) -> list[FeatureSpell]:
         return [
             FeatureSpell(
-                TransmutationLevel2Spells.ALTER_SELF,
+                Spells.AlterSelf,
                 ruling="Always prepared; cast once without a spell slot per Long Rest",
             )
         ]
@@ -256,7 +253,7 @@ class ShapeShifter(Feature):
     def granted_spells(self) -> list[FeatureSpell]:
         return [
             FeatureSpell(
-                TransmutationLevel4Spells.POLYMORPH,
+                Spells.Polymorph,
                 ruling="Always prepared; cast once without a spell slot per Long Rest",
             )
         ]

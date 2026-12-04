@@ -12,6 +12,7 @@ from CharacterContent.Items import Packs
 from CharacterContent.Features.ClassFeatures import SpellSlots
 from CharacterContent.Features.ClassFeatures.Fighter import FighterFeatures
 from Model.Content.FightingStyle import FightingStyle
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -250,7 +251,7 @@ class FighterMulticlassBuilder(ClassBuilder.MulticlassBuilder):
         fighter_level_features: ClassBuilder.BaseClassLevelFeatures,
         fighter_level: int,
         subclass: str,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
         caster_type: Optional[SpellSlots.CasterType] = None,
     ):
         self.subclass = subclass

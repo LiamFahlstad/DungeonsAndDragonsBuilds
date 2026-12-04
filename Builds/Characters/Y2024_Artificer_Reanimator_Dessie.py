@@ -13,12 +13,6 @@ from CharacterContent.Classes.SubClasses2024.ArtificerReanimator import (
 from CharacterContent.Features.CharacterFeats import Backgrounds, OriginFeats
 from CharacterContent.Items import Armor, Items, Weapons
 from CharacterContent.Species import Halfling
-from CharacterContent.Spells.SpellLists import (
-    ArtificerLevel0Spells,
-    ArtificerLevel1Spells,
-    WizardLevel0Spells,
-    WizardLevel1Spells,
-)
 from CharacterContent.ToolProficiencies.Proficiencies import (
     AlchemistsSupplies,
     CalligraphersSupplies,
@@ -26,6 +20,7 @@ from CharacterContent.ToolProficiencies.Proficiencies import (
 )
 from Core.Definitions import Ability, Skill
 from Model.AbilityScores import PointBuyAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def get_starter_class_builder():
@@ -63,9 +58,9 @@ def get_starter_class_builder():
         add_default_equipment=False,
         # Sage origin feat.
         origin_feat=OriginFeats.MagicInitiateWizard(
-            cantrip_1=WizardLevel0Spells.TRUE_STRIKE,
-            cantrip_2=WizardLevel0Spells.MINOR_ILLUSION,
-            spell=WizardLevel1Spells.SHIELD,
+            cantrip_1=Spells.TrueStrike,
+            cantrip_2=Spells.MinorIllusion,
+            spell=Spells.Shield,
             spell_casting_ability=Ability.INTELLIGENCE,
         ),
         armor=[
@@ -89,16 +84,16 @@ def get_starter_class_builder():
         base_class_level_features=ClassBuilder.BaseClassLevelFeatures(
             base_class_features_by_level={
                 1: ArtificerLevel1(
-                    cantrip_1=ArtificerLevel0Spells.MESSAGE,
-                    cantrip_2=ArtificerLevel0Spells.GUIDANCE,
-                    spell_1=ArtificerLevel1Spells.GREASE,
-                    spell_2=ArtificerLevel1Spells.FAERIE_FIRE,
+                    cantrip_1=Spells.Message,
+                    cantrip_2=Spells.Guidance,
+                    spell_1=Spells.Grease,
+                    spell_2=Spells.FaerieFire,
                 ),
                 2: ArtificerLevel2(
-                    spell=ArtificerLevel1Spells.DISGUISE_SELF,
+                    spell=Spells.DisguiseSelf,
                 ),
                 3: ArtificerLevel3(
-                    spell=ArtificerLevel1Spells.FEATHER_FALL,
+                    spell=Spells.FeatherFall,
                 ),
             },
             subclass_features_by_level={

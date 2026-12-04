@@ -41,17 +41,8 @@ from CharacterContent.Invocations.Definitions import (
     InvocationsLevel12,
 )
 from CharacterContent.Species import Human
-from CharacterContent.Spells.SpellLists import (
-    WarlockLevel0Spells,
-    WarlockLevel1Spells,
-    WarlockLevel2Spells,
-    WarlockLevel3Spells,
-    WarlockLevel4Spells,
-    WarlockLevel5Spells,
-    WarlockLevel6Spells,
-    WarlockLevel7Spells,
-)
 from Model.AbilityScores import StandardArrayAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def get_starter_class_builder():
@@ -91,19 +82,19 @@ def get_starter_class_builder():
         base_class_level_features=ClassBuilder.BaseClassLevelFeatures(
             base_class_features_by_level={
                 1: WarlockLevel1(
-                    cantrip_1=WarlockLevel0Spells.ELDRITCH_BLAST,
-                    cantrip_2=WarlockLevel0Spells.CHILL_TOUCH,
-                    spell_1=WarlockLevel1Spells.HEX,
-                    spell_2=WarlockLevel1Spells.ARMOR_OF_AGATHYS,
+                    cantrip_1=Spells.EldritchBlast,
+                    cantrip_2=Spells.ChillTouch,
+                    spell_1=Spells.Hex,
+                    spell_2=Spells.ArmorOfAgathys,
                     eldritch_invocation=InvocationsLevel0.ARMOR_OF_SHADOWS,
                 ),
                 2: WarlockLevel2(
-                    spell=WarlockLevel1Spells.HELLISH_REBUKE,
+                    spell=Spells.HellishRebuke,
                     eldritch_invocation_1=InvocationsLevel2.AGONIZING_BLAST,
                     eldritch_invocation_2=InvocationsLevel2.DEVILS_SIGHT,
                 ),
                 3: WarlockLevel3(
-                    spell=WarlockLevel2Spells.MISTY_STEP,
+                    spell=Spells.MistyStep,
                 ),
                 4: WarlockLevel4(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -112,19 +103,19 @@ def get_starter_class_builder():
                             (Ability.CONSTITUTION, 1),
                         ]
                     ),
-                    cantrip=WarlockLevel0Spells.MINOR_ILLUSION,
-                    spell=WarlockLevel2Spells.INVISIBILITY,
+                    cantrip=Spells.MinorIllusion,
+                    spell=Spells.Invisibility,
                 ),
                 5: WarlockLevel5(
-                    spell=WarlockLevel3Spells.FEAR,
+                    spell=Spells.Fear,
                     eldritch_invocation_1=InvocationsLevel5.ASCENDANT_STEP,
                     eldritch_invocation_2=InvocationsLevel5.GAZE_OF_TWO_MINDS,
                 ),
                 6: WarlockLevel6(
-                    spell=WarlockLevel3Spells.COUNTERSPELL,
+                    spell=Spells.Counterspell,
                 ),
                 7: WarlockLevel7(
-                    spell=WarlockLevel4Spells.BANISHMENT,
+                    spell=Spells.Banishment,
                     eldritch_invocation=InvocationsLevel7.WHISPERS_OF_THE_GRAVE,
                 ),
                 8: WarlockLevel8(
@@ -134,17 +125,17 @@ def get_starter_class_builder():
                             (Ability.STRENGTH, 1),
                         ]
                     ),
-                    spell=WarlockLevel4Spells.DIMENSION_DOOR,
+                    spell=Spells.DimensionDoor,
                 ),
                 9: WarlockLevel9(
-                    spell=WarlockLevel5Spells.HOLD_MONSTER,
+                    spell=Spells.HoldMonster,
                     eldritch_invocation=InvocationsLevel9.LIFEDRINKER,
                 ),
                 10: WarlockLevel10(
-                    cantrip=WarlockLevel0Spells.TRUE_STRIKE,
+                    cantrip=Spells.TrueStrike,
                 ),
                 11: WarlockLevel11(
-                    spell=WarlockLevel6Spells.EYEBITE,
+                    spell=Spells.Eyebite,
                 ),
                 12: WarlockLevel12(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -156,7 +147,7 @@ def get_starter_class_builder():
                     eldritch_invocation=InvocationsLevel12.DEVOURING_BLADE,
                 ),
                 13: WarlockLevel13(
-                    spell=WarlockLevel7Spells.FINGER_OF_DEATH,
+                    spell=Spells.FingerOfDeath,
                 ),
                 14: WarlockLevel14(),
             },

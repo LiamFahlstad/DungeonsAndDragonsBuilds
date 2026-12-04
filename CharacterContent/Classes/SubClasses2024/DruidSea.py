@@ -10,17 +10,9 @@ from CharacterContent.Classes.BaseClasses.DruidBase import (
 from Model.Grants import Grants
 from Core.Definitions import DruidSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Druid import DruidSeaFeatures
-from CharacterContent.Spells.SpellLists import (
-    ArtificerLevel0Spells,
-    BardLevel5Spells,
-    DruidLevel1Spells,
-    DruidLevel2Spells,
-    DruidLevel3Spells,
-    DruidLevel4Spells,
-    DruidLevel5Spells,
-    SorcererLevel3Spells,
-)
 from CharacterContent.Features.ClassFeatures.Druid import DruidFeatures
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -34,18 +26,10 @@ class DruidSeaLevel3(ClassBuilder.SubclassLevel3):
         data.add_feature(
             DruidSeaFeatures.WrathOfTheSea(), extends=DruidFeatures.WildShape
         )
-        data.add_spell(
-            DruidLevel1Spells.FOG_CLOUD, source="Circle of the Sea Spells table"
-        )
-        data.add_spell(
-            DruidLevel2Spells.GUST_OF_WIND, source="Circle of the Sea Spells table"
-        )
-        data.add_spell(
-            ArtificerLevel0Spells.RAY_OF_FROST, source="Circle of the Sea Spells table"
-        )
-        data.add_spell(
-            DruidLevel1Spells.THUNDERWAVE, source="Circle of the Sea Spells table"
-        )
+        data.add_spell(Spells.FogCloud, source="Circle of the Sea Spells table")
+        data.add_spell(Spells.GustOfWind, source="Circle of the Sea Spells table")
+        data.add_spell(Spells.RayOfFrost, source="Circle of the Sea Spells table")
+        data.add_spell(Spells.Thunderwave, source="Circle of the Sea Spells table")
 
 
 @attr.dataclass
@@ -55,12 +39,8 @@ class DruidSeaLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(
-            SorcererLevel3Spells.LIGHTNING_BOLT, source="Circle of the Sea Spells table"
-        )
-        data.add_spell(
-            DruidLevel3Spells.WATER_BREATHING, source="Circle of the Sea Spells table"
-        )
+        data.add_spell(Spells.LightningBolt, source="Circle of the Sea Spells table")
+        data.add_spell(Spells.WaterBreathing, source="Circle of the Sea Spells table")
 
 
 @attr.dataclass
@@ -82,12 +62,8 @@ class DruidSeaLevel7(ClassBuilder.SubclassLevel7):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(
-            DruidLevel4Spells.CONTROL_WATER, source="Circle of the Sea Spells table"
-        )
-        data.add_spell(
-            DruidLevel4Spells.ICE_STORM, source="Circle of the Sea Spells table"
-        )
+        data.add_spell(Spells.ControlWater, source="Circle of the Sea Spells table")
+        data.add_spell(Spells.IceStorm, source="Circle of the Sea Spells table")
 
 
 @attr.dataclass
@@ -97,12 +73,8 @@ class DruidSeaLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(
-            DruidLevel5Spells.CONJURE_ELEMENTAL, source="Circle of the Sea Spells table"
-        )
-        data.add_spell(
-            BardLevel5Spells.HOLD_MONSTER, source="Circle of the Sea Spells table"
-        )
+        data.add_spell(Spells.ConjureElemental, source="Circle of the Sea Spells table")
+        data.add_spell(Spells.HoldMonster, source="Circle of the Sea Spells table")
 
 
 @attr.dataclass
@@ -146,7 +118,7 @@ class DruidSeaMulticlassBuilder(DruidMulticlassBuilder):
         self,
         druid_level_features: ClassBuilder.BaseClassLevelFeatures,
         druid_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             druid_level_features=druid_level_features,

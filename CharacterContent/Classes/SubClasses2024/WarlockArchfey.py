@@ -10,16 +10,8 @@ from CharacterContent.Classes.BaseClasses.WarlockBase import (
 from Model.Grants import Grants
 from Core.Definitions import WarlockSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Warlock import WarlockArchfeyFeatures
-from CharacterContent.Spells.SpellLists import (
-    BardLevel1Spells,
-    BardLevel2Spells,
-    BardLevel3Spells,
-    DruidLevel4Spells,
-    SorcererLevel3Spells,
-    SorcererLevel4Spells,
-    SorcererLevel5Spells,
-    WarlockLevel2Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -31,11 +23,11 @@ class WarlockArchfeyLevel3(ClassBuilder.SubclassLevel3):
     ) -> None:
         data.add_feature(WarlockArchfeyFeatures.ArchfeySpells())
         data.add_feature(WarlockArchfeyFeatures.StepsOfTheFey())
-        data.add_spell(BardLevel1Spells.FAERIE_FIRE)
-        data.add_spell(BardLevel2Spells.CALM_EMOTIONS)
-        data.add_spell(WarlockLevel2Spells.MISTY_STEP)
-        data.add_spell(BardLevel2Spells.PHANTASMAL_FORCE)
-        data.add_spell(BardLevel1Spells.SLEEP)
+        data.add_spell(Spells.FaerieFire)
+        data.add_spell(Spells.CalmEmotions)
+        data.add_spell(Spells.MistyStep)
+        data.add_spell(Spells.PhantasmalForce)
+        data.add_spell(Spells.Sleep)
 
 
 @attr.dataclass
@@ -45,8 +37,8 @@ class WarlockArchfeyLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(SorcererLevel3Spells.BLINK)
-        data.add_spell(BardLevel3Spells.PLANT_GROWTH)
+        data.add_spell(Spells.Blink)
+        data.add_spell(Spells.PlantGrowth)
 
 
 @attr.dataclass
@@ -69,8 +61,8 @@ class WarlockArchfeyLevel7(ClassBuilder.SubclassLevel7):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(DruidLevel4Spells.DOMINATE_BEAST)
-        data.add_spell(SorcererLevel4Spells.GREATER_INVISIBILITY)
+        data.add_spell(Spells.DominateBeast)
+        data.add_spell(Spells.GreaterInvisibility)
 
 
 @attr.dataclass
@@ -80,8 +72,8 @@ class WarlockArchfeyLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(SorcererLevel5Spells.DOMINATE_PERSON)
-        data.add_spell(SorcererLevel5Spells.SEEMING)
+        data.add_spell(Spells.DominatePerson)
+        data.add_spell(Spells.Seeming)
 
 
 @attr.dataclass
@@ -121,7 +113,7 @@ class WarlockArchfeyMulticlassBuilder(WarlockMulticlassBuilder):
         self,
         warlock_level_features: ClassBuilder.BaseClassLevelFeatures,
         warlock_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             warlock_level_features=warlock_level_features,

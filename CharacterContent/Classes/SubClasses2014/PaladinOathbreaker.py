@@ -12,15 +12,8 @@ from Core.Definitions import PaladinSubclass2014, Skill
 from CharacterContent.Features.SubClassFeatures2014.Paladin import (
     PaladinOathbreakerFeatures,
 )
-from CharacterContent.Spells.SpellLists import (
-    ClericLevel1Spells,
-    ClericLevel3Spells,
-    ClericLevel5Spells,
-    WarlockLevel1Spells,
-    WarlockLevel2Spells,
-    WizardLevel4Spells,
-    WizardLevel5Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -33,8 +26,8 @@ class PaladinOathbreakerLevel3(ClassBuilder.SubclassLevel3):
         data.add_feature(PaladinOathbreakerFeatures.OathbreakerSpells())
         data.add_feature(PaladinOathbreakerFeatures.ControlUndead())
         data.add_feature(PaladinOathbreakerFeatures.DreadfulAspect())
-        data.add_spell(WarlockLevel1Spells.HELLISH_REBUKE)
-        data.add_spell(ClericLevel1Spells.INFLICT_WOUNDS)
+        data.add_spell(Spells.HellishRebuke)
+        data.add_spell(Spells.InflictWounds)
 
 
 @attr.dataclass
@@ -44,8 +37,8 @@ class PaladinOathbreakerLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(WarlockLevel2Spells.CROWN_OF_MADNESS)
-        data.add_spell(WarlockLevel2Spells.DARKNESS)
+        data.add_spell(Spells.CrownOfMadness)
+        data.add_spell(Spells.Darkness)
 
 
 @attr.dataclass
@@ -65,8 +58,8 @@ class PaladinOathbreakerLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(ClericLevel3Spells.ANIMATE_DEAD)
-        data.add_spell(ClericLevel3Spells.BESTOW_CURSE)
+        data.add_spell(Spells.AnimateDead)
+        data.add_spell(Spells.BestowCurse)
 
 
 @attr.dataclass
@@ -76,8 +69,8 @@ class PaladinOathbreakerLevel13(ClassBuilder.SubclassLevel13):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(WizardLevel4Spells.BLIGHT)
-        data.add_spell(WizardLevel4Spells.CONFUSION)
+        data.add_spell(Spells.Blight)
+        data.add_spell(Spells.Confusion)
 
 
 @attr.dataclass
@@ -97,8 +90,8 @@ class PaladinOathbreakerLevel17(ClassBuilder.SubclassLevel17):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(ClericLevel5Spells.CONTAGION)
-        data.add_spell(WizardLevel5Spells.DOMINATE_PERSON)
+        data.add_spell(Spells.Contagion)
+        data.add_spell(Spells.DominatePerson)
 
 
 @attr.dataclass
@@ -141,7 +134,7 @@ class PaladinOathbreakerMulticlassBuilder(PaladinMulticlassBuilder):
         self,
         paladin_level_features: ClassBuilder.BaseClassLevelFeatures,
         paladin_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             paladin_level_features=paladin_level_features,

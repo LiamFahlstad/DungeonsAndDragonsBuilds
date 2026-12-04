@@ -1,8 +1,7 @@
-from typing import Optional
+from typing import Annotated, Optional
 
 import attr
 
-import CharacterContent.Spells.SpellLists as SpellDefinitions
 from CharacterContent.Classes.BaseClasses import ClassBuilder
 from CharacterContent.Classes.BaseClasses.BardBase import (
     BardMulticlassBuilder,
@@ -13,6 +12,8 @@ from Core.Definitions import BardSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Bard import BardLoreFeatures
 from CharacterContent.Features.ClassFeatures.Bard import BardFeatures
 from Model.CharacterSources import SpellSource
+from CharacterContent.Spells import Lists
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -37,30 +38,15 @@ class BardLoreLevel3(ClassBuilder.SubclassLevel3):
         )
 
 
+# Magical Discoveries: "two spells of your choice ... from the Cleric, Druid, or
+# Wizard spell list", each of a level you can cast (level 3 or lower at Bard 6).
+MAGICAL_DISCOVERIES = (Lists.CLERIC | Lists.DRUID | Lists.WIZARD).up_to(3)
+
+
 @attr.dataclass
 class BardLoreLevel6(ClassBuilder.SubclassLevel6):
-    spell_1: (
-        SpellDefinitions.ClericLevel1Spells
-        | SpellDefinitions.ClericLevel2Spells
-        | SpellDefinitions.ClericLevel3Spells
-        | SpellDefinitions.DruidLevel1Spells
-        | SpellDefinitions.DruidLevel2Spells
-        | SpellDefinitions.DruidLevel3Spells
-        | SpellDefinitions.WizardLevel1Spells
-        | SpellDefinitions.WizardLevel2Spells
-        | SpellDefinitions.WizardLevel3Spells
-    )
-    spell_2: (
-        SpellDefinitions.ClericLevel1Spells
-        | SpellDefinitions.ClericLevel2Spells
-        | SpellDefinitions.ClericLevel3Spells
-        | SpellDefinitions.DruidLevel1Spells
-        | SpellDefinitions.DruidLevel2Spells
-        | SpellDefinitions.DruidLevel3Spells
-        | SpellDefinitions.WizardLevel1Spells
-        | SpellDefinitions.WizardLevel2Spells
-        | SpellDefinitions.WizardLevel3Spells
-    )
+    spell_1: Annotated[SpellPick, MAGICAL_DISCOVERIES]
+    spell_2: Annotated[SpellPick, MAGICAL_DISCOVERIES]
 
     def add_features(
         self,
@@ -100,7 +86,7 @@ class BardLoreMulticlassBuilder(BardMulticlassBuilder):
         self,
         bard_level_features: ClassBuilder.BaseClassLevelFeatures,
         bard_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             bard_level_features=bard_level_features,

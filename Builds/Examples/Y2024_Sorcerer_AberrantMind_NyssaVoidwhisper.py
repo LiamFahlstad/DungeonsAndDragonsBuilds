@@ -41,8 +41,8 @@ from CharacterContent.Features.CharacterFeats import (
 )
 from CharacterContent.Items import Weapons
 from CharacterContent.Species import Human
-from CharacterContent.Spells import SpellLists as SpellDefinitions
 from Model.AbilityScores import StandardArrayAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def get_starter_class_builder():
@@ -84,54 +84,54 @@ def get_starter_class_builder():
         base_class_level_features=ClassBuilder.BaseClassLevelFeatures(
             base_class_features_by_level={
                 1: SorcererLevel1(
-                    cantrip_1=SpellDefinitions.SorcererLevel0Spells.FIRE_BOLT,
-                    cantrip_2=SpellDefinitions.SorcererLevel0Spells.PRESTIDIGITATION,
-                    cantrip_3=SpellDefinitions.SorcererLevel0Spells.MAGE_HAND,
-                    cantrip_4=SpellDefinitions.SorcererLevel0Spells.MESSAGE,
-                    spell_1=SpellDefinitions.SorcererLevel1Spells.SHIELD,
-                    spell_2=SpellDefinitions.SorcererLevel1Spells.CHROMATIC_ORB,
+                    cantrip_1=Spells.FireBolt,
+                    cantrip_2=Spells.Prestidigitation,
+                    cantrip_3=Spells.MageHand,
+                    cantrip_4=Spells.Message,
+                    spell_1=Spells.Shield,
+                    spell_2=Spells.ChromaticOrb,
                 ),
                 2: SorcererLevel2(
-                    spell_1=SpellDefinitions.SorcererLevel1Spells.DETECT_MAGIC,
-                    spell_2=SpellDefinitions.SorcererLevel1Spells.MAGIC_MISSILE,
+                    spell_1=Spells.DetectMagic,
+                    spell_2=Spells.MagicMissile,
                 ),
                 3: SorcererLevel3(
-                    spell_1=SpellDefinitions.SorcererLevel2Spells.MIRROR_IMAGE,
-                    spell_2=SpellDefinitions.SorcererLevel2Spells.SCORCHING_RAY,
+                    spell_1=Spells.MirrorImage,
+                    spell_2=Spells.ScorchingRay,
                 ),
                 4: SorcererLevel4(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
                         [(Ability.CHARISMA, 2)]
                     ),
-                    cantrip=SpellDefinitions.SorcererLevel0Spells.MINOR_ILLUSION,
-                    spell=SpellDefinitions.SorcererLevel2Spells.MISTY_STEP,
+                    cantrip=Spells.MinorIllusion,
+                    spell=Spells.MistyStep,
                 ),
                 5: SorcererLevel5(
-                    spell_1=SpellDefinitions.SorcererLevel3Spells.COUNTERSPELL,
-                    spell_2=SpellDefinitions.SorcererLevel3Spells.HYPNOTIC_PATTERN,
+                    spell_1=Spells.Counterspell,
+                    spell_2=Spells.HypnoticPattern,
                 ),
                 6: SorcererLevel6(
-                    spell=SpellDefinitions.SorcererLevel3Spells.FEAR,
+                    spell=Spells.Fear,
                 ),
                 7: SorcererLevel7(
-                    spell=SpellDefinitions.SorcererLevel4Spells.DIMENSION_DOOR,
+                    spell=Spells.DimensionDoor,
                 ),
                 8: SorcererLevel8(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
                         [(Ability.CHARISMA, 2)]
                     ),
-                    spell=SpellDefinitions.SorcererLevel4Spells.GREATER_INVISIBILITY,
+                    spell=Spells.GreaterInvisibility,
                 ),
                 9: SorcererLevel9(
-                    spell_1=SpellDefinitions.SorcererLevel5Spells.DOMINATE_PERSON,
-                    spell_2=SpellDefinitions.SorcererLevel5Spells.SYNAPTIC_STATIC,
+                    spell_1=Spells.DominatePerson,
+                    spell_2=Spells.SynapticStatic,
                 ),
                 10: SorcererLevel10(
-                    cantrip=SpellDefinitions.SorcererLevel0Spells.TRUE_STRIKE,
-                    spell=SpellDefinitions.SorcererLevel5Spells.HOLD_MONSTER,
+                    cantrip=Spells.TrueStrike,
+                    spell=Spells.HoldMonster,
                 ),
                 11: SorcererLevel11(
-                    spell=SpellDefinitions.SorcererLevel6Spells.DISINTEGRATE,
+                    spell=Spells.Disintegrate,
                 ),
                 12: SorcererLevel12(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -139,11 +139,11 @@ def get_starter_class_builder():
                     ),
                 ),
                 13: SorcererLevel13(
-                    spell=SpellDefinitions.SorcererLevel7Spells.PLANE_SHIFT,
+                    spell=Spells.PlaneShift,
                 ),
                 14: SorcererLevel14(),
                 15: SorcererLevel15(
-                    spell=SpellDefinitions.SorcererLevel8Spells.DOMINATE_MONSTER,
+                    spell=Spells.DominateMonster,
                 ),
                 16: SorcererLevel16(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -151,10 +151,10 @@ def get_starter_class_builder():
                     ),
                 ),
                 17: SorcererLevel17(
-                    spell=SpellDefinitions.SorcererLevel9Spells.PSYCHIC_SCREAM,
+                    spell=Spells.PsychicScream,
                 ),
                 18: SorcererLevel18(
-                    spell=SpellDefinitions.SorcererLevel9Spells.TIME_STOP,
+                    spell=Spells.TimeStop,
                 ),
             },
             subclass_features_by_level={

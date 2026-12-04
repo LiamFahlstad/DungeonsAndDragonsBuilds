@@ -23,7 +23,7 @@ from Model.FeatureGrants import FeatureGrant, IfParentMissing
 from Model.Inventory import Inventory
 from Model.Records.GrantStamp import GrantStamp
 from Model.Spells import SpellGrant, SpellReplacement
-from Model.Content.SpellList import SpellClass
+from Model.Content.SpellList import SpellClass, SpellPick
 
 
 class SpellSource:
@@ -186,9 +186,7 @@ class CharacterSources:
             cantrip, spell_casting_ability, additional_ruling, source, stamp=stamp
         )
 
-    def replace_spells(
-        self, replace_spells: Mapping[SpellClass, SpellClass] | Mapping[str, str]
-    ) -> None:
+    def replace_spells(self, replace_spells: Mapping[SpellPick, SpellPick]) -> None:
         for old_spell, new_spell in replace_spells.items():
             self.replace_spell(old_spell, new_spell)
 

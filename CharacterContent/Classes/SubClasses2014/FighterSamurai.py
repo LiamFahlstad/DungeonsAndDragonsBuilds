@@ -12,6 +12,7 @@ from Core.Definitions import FighterSubclass2014, Skill
 from CharacterContent.Features.SubClassFeatures2014.Fighter import (
     FighterSamuraiFeatures,
 )
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -85,7 +86,7 @@ class FighterSamuraiMulticlassBuilder(FighterMulticlassBuilder):
         self,
         fighter_level_features: ClassBuilder.BaseClassLevelFeatures,
         fighter_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             fighter_level_features=fighter_level_features,

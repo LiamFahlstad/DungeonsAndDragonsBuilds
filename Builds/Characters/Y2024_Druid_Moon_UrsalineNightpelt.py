@@ -43,19 +43,9 @@ from CharacterContent.Features.CharacterFeats import (
     OriginFeats,
 )
 from CharacterContent.Species import Gnome
-from CharacterContent.Spells.SpellLists import (
-    DruidLevel0Spells,
-    DruidLevel1Spells,
-    DruidLevel2Spells,
-    DruidLevel3Spells,
-    DruidLevel4Spells,
-    DruidLevel5Spells,
-    DruidLevel6Spells,
-    DruidLevel7Spells,
-    DruidLevel9Spells,
-)
 from Model.AbilityScores import StandardArrayAbilityScores
 from CharacterContent.ToolProficiencies.Proficiencies import HerbalismKit
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def get_starter_class_builder():
@@ -96,37 +86,37 @@ def get_starter_class_builder():
         base_class_level_features=ClassBuilder.BaseClassLevelFeatures(
             base_class_features_by_level={
                 1: DruidLevel1(
-                    cantrip_1=DruidLevel0Spells.THUNDERCLAP,
-                    cantrip_2=DruidLevel0Spells.SHILLELAGH,
-                    spell_1=DruidLevel1Spells.ENTANGLE,
-                    spell_2=DruidLevel1Spells.FAERIE_FIRE,
-                    spell_3=DruidLevel1Spells.ANIMAL_FRIENDSHIP,
-                    spell_4=DruidLevel1Spells.GOODBERRY,
+                    cantrip_1=Spells.Thunderclap,
+                    cantrip_2=Spells.Shillelagh,
+                    spell_1=Spells.Entangle,
+                    spell_2=Spells.FaerieFire,
+                    spell_3=Spells.AnimalFriendship,
+                    spell_4=Spells.Goodberry,
                 ),
                 2: DruidLevel2(
-                    spell=DruidLevel1Spells.HEALING_WORD,
+                    spell=Spells.HealingWord,
                     known_forms=[BrownBear, DireWolf, GiantSpider, Tiger],
                 ),
                 3: DruidLevel3(
-                    spell=DruidLevel2Spells.SPIKE_GROWTH,
+                    spell=Spells.SpikeGrowth,
                 ),
                 4: DruidLevel4(
                     general_feat=GeneralFeats.WarCaster(
                         character_level=4,
                         ability=Ability.WISDOM,
                     ),
-                    cantrip=DruidLevel0Spells.ELEMENTALISM,
-                    spell=DruidLevel2Spells.AID,
+                    cantrip=Spells.Elementalism,
+                    spell=Spells.Aid,
                 ),
                 5: DruidLevel5(
-                    spell_1=DruidLevel3Spells.CALL_LIGHTNING,
-                    spell_2=DruidLevel3Spells.AURA_OF_VITALITY,
+                    spell_1=Spells.CallLightning,
+                    spell_2=Spells.AuraOfVitality,
                 ),
                 6: DruidLevel6(
-                    spell=DruidLevel3Spells.DISPEL_MAGIC,
+                    spell=Spells.DispelMagic,
                 ),
                 7: DruidLevel7(
-                    spell=DruidLevel2Spells.LESSER_RESTORATION,
+                    spell=Spells.LesserRestoration,
                     elemental_fury=PotentSpellcastingChoice(),
                 ),
                 8: DruidLevel8(
@@ -135,18 +125,18 @@ def get_starter_class_builder():
                             (Ability.DEXTERITY, 2),
                         ]
                     ),
-                    spell=DruidLevel4Spells.FREEDOM_OF_MOVEMENT,
+                    spell=Spells.FreedomOfMovement,
                 ),
                 9: DruidLevel9(
-                    spell_1=DruidLevel5Spells.CONTAGION,
-                    spell_2=DruidLevel5Spells.GEAS,
+                    spell_1=Spells.Contagion,
+                    spell_2=Spells.Geas,
                 ),
                 10: DruidLevel10(
-                    cantrip=DruidLevel0Spells.GUIDANCE,
-                    spell=DruidLevel5Spells.ANTILIFE_SHELL,
+                    cantrip=Spells.Guidance,
+                    spell=Spells.AntilifeShell,
                 ),
                 11: DruidLevel11(
-                    spell=DruidLevel6Spells.CONJURE_FEY,
+                    spell=Spells.ConjureFey,
                 ),
                 12: DruidLevel12(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -156,11 +146,11 @@ def get_starter_class_builder():
                     ),
                 ),
                 13: DruidLevel13(
-                    spell=DruidLevel7Spells.FIRE_STORM,
+                    spell=Spells.FireStorm,
                 ),
                 14: DruidLevel14(),
                 15: DruidLevel15(
-                    spell=DruidLevel7Spells.REGENERATE,
+                    spell=Spells.Regenerate,
                 ),
                 16: DruidLevel16(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -170,17 +160,17 @@ def get_starter_class_builder():
                     ),
                 ),
                 17: DruidLevel17(
-                    spell=DruidLevel9Spells.STORM_OF_VENGEANCE,
+                    spell=Spells.StormOfVengeance,
                 ),
                 19: DruidLevel19(
                     epic_boon=EpicBoon.DummyEpicBoon(),
-                    spell=DruidLevel9Spells.SHAPECHANGE,
+                    spell=Spells.Shapechange,
                 ),
                 18: DruidLevel18(
-                    spell=DruidLevel9Spells.TRUE_RESURRECTION,
+                    spell=Spells.TrueResurrection,
                 ),
                 20: DruidLevel20(
-                    spell=DruidLevel9Spells.FORESIGHT,
+                    spell=Spells.Foresight,
                 ),
             },
             subclass_features_by_level={

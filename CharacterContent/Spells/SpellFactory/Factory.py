@@ -2,9 +2,9 @@ import json
 from typing import Any, Optional
 
 import Core.Definitions as Definitions
-from .ClassSpell import ClassSpell
+from Model.Content.ClassSpell import ClassSpell
 from .DataSpell import DataSpell
-from .Spell import Spell
+from Model.Content.Spell import Spell
 
 
 class SpellFactory:

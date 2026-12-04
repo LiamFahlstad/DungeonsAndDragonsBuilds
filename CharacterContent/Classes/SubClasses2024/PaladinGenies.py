@@ -11,15 +11,8 @@ from Model.Grants import Grants
 from Core.Definitions import PaladinSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Paladin import PaladinGeniesFeatures
 from CharacterContent.Features.ClassFeatures.Paladin import PaladinFeatures
-from CharacterContent.Spells.SpellLists import (
-    EvocationLevel1Spells,
-    PaladinLevel5Spells,
-    TransmutationLevel0Spells,
-    WizardLevel2Spells,
-    WizardLevel3Spells,
-    WizardLevel4Spells,
-    WizardLevel5Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -36,9 +29,9 @@ class PaladinGeniesLevel3(ClassBuilder.SubclassLevel3):
             extends=PaladinFeatures.ChannelDivinity,
         )
         data.add_feature(PaladinGeniesFeatures.GeniesSplendor(self.skill))
-        data.add_spell(EvocationLevel1Spells.CHROMATIC_ORB)
-        data.add_spell(TransmutationLevel0Spells.ELEMENTALISM)
-        data.add_spell(EvocationLevel1Spells.THUNDEROUS_SMITE)
+        data.add_spell(Spells.ChromaticOrb)
+        data.add_spell(Spells.Elementalism)
+        data.add_spell(Spells.ThunderousSmite)
 
 
 @attr.dataclass
@@ -48,8 +41,8 @@ class PaladinGeniesLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(WizardLevel2Spells.MIRROR_IMAGE)
-        data.add_spell(WizardLevel2Spells.PHANTASMAL_FORCE)
+        data.add_spell(Spells.MirrorImage)
+        data.add_spell(Spells.PhantasmalForce)
 
 
 @attr.dataclass
@@ -72,8 +65,8 @@ class PaladinGeniesLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(WizardLevel3Spells.FLY)
-        data.add_spell(WizardLevel3Spells.GASEOUS_FORM)
+        data.add_spell(Spells.Fly)
+        data.add_spell(Spells.GaseousForm)
 
 
 @attr.dataclass
@@ -83,8 +76,8 @@ class PaladinGeniesLevel13(ClassBuilder.SubclassLevel13):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(WizardLevel4Spells.CONJURE_MINOR_ELEMENTALS)
-        data.add_spell(WizardLevel4Spells.SUMMON_ELEMENTAL)
+        data.add_spell(Spells.ConjureMinorElementals)
+        data.add_spell(Spells.SummonElemental)
 
 
 @attr.dataclass
@@ -104,8 +97,8 @@ class PaladinGeniesLevel17(ClassBuilder.SubclassLevel17):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(PaladinLevel5Spells.BANISHING_SMITE)
-        data.add_spell(WizardLevel5Spells.CONTACT_OTHER_PLANE)
+        data.add_spell(Spells.BanishingSmite)
+        data.add_spell(Spells.ContactOtherPlane)
 
 
 @attr.dataclass
@@ -135,7 +128,7 @@ class PaladinGeniesMulticlassBuilder(PaladinMulticlassBuilder):
         self,
         paladin_level_features: ClassBuilder.BaseClassLevelFeatures,
         paladin_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             paladin_level_features=paladin_level_features,

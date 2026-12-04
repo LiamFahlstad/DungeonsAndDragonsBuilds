@@ -17,8 +17,8 @@ from CharacterContent.Features.CharacterFeats import Backgrounds, OriginFeats
 from CharacterContent.Features.CombatFeatures import FightingStyles
 from CharacterContent.Items import Weapons
 from CharacterContent.Species import Human
-from CharacterContent.Spells.SpellLists import PaladinLevel1Spells
 from Model.AbilityScores import StandardArrayAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def get_starter_class_builder():
@@ -62,15 +62,15 @@ def get_starter_class_builder():
                 1: PaladinLevel1(
                     weapon_mastery_1=Weapons.Longsword(),
                     weapon_mastery_2=Weapons.Handaxe(),
-                    spell_1=PaladinLevel1Spells.THUNDEROUS_SMITE,
-                    spell_2=PaladinLevel1Spells.COMMAND,
+                    spell_1=Spells.ThunderousSmite,
+                    spell_2=Spells.Command,
                 ),
                 2: PaladinLevel2(
                     fighting_style=FightingStyles.Defense(),
-                    spell=PaladinLevel1Spells.BLESS,
+                    spell=Spells.Bless,
                 ),
                 3: PaladinLevel3(
-                    spell=PaladinLevel1Spells.CURE_WOUNDS,
+                    spell=Spells.CureWounds,
                 ),
             },
             subclass_features_by_level={

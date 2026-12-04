@@ -12,14 +12,8 @@ from Core.Definitions import PaladinSubclass2014, Skill
 from CharacterContent.Features.SubClassFeatures2014.Paladin import (
     PaladinConquestFeatures,
 )
-from CharacterContent.Spells.SpellLists import (
-    WarlockLevel1Spells,
-    PaladinLevel1Spells,
-    ClericLevel2Spells,
-    WizardLevel3Spells,
-    DruidLevel4Spells,
-    WizardLevel5Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -32,8 +26,8 @@ class PaladinConquestLevel3(ClassBuilder.SubclassLevel3):
         data.add_feature(PaladinConquestFeatures.ConquestSpells())
         data.add_feature(PaladinConquestFeatures.ConqueringPresence())
         data.add_feature(PaladinConquestFeatures.GuidedStrike())
-        data.add_spell(WarlockLevel1Spells.ARMOR_OF_AGATHYS)
-        data.add_spell(PaladinLevel1Spells.COMMAND)
+        data.add_spell(Spells.ArmorOfAgathys)
+        data.add_spell(Spells.Command)
 
 
 @attr.dataclass
@@ -43,8 +37,8 @@ class PaladinConquestLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(ClericLevel2Spells.HOLD_PERSON)
-        data.add_spell(ClericLevel2Spells.SPIRITUAL_WEAPON)
+        data.add_spell(Spells.HoldPerson)
+        data.add_spell(Spells.SpiritualWeapon)
 
 
 @attr.dataclass
@@ -64,8 +58,8 @@ class PaladinConquestLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(WizardLevel3Spells.BESTOW_CURSE)
-        data.add_spell(WizardLevel3Spells.FEAR)
+        data.add_spell(Spells.BestowCurse)
+        data.add_spell(Spells.Fear)
 
 
 @attr.dataclass
@@ -75,8 +69,8 @@ class PaladinConquestLevel13(ClassBuilder.SubclassLevel13):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(DruidLevel4Spells.DOMINATE_BEAST)
-        data.add_spell(DruidLevel4Spells.STONESKIN)
+        data.add_spell(Spells.DominateBeast)
+        data.add_spell(Spells.Stoneskin)
 
 
 @attr.dataclass
@@ -96,8 +90,8 @@ class PaladinConquestLevel17(ClassBuilder.SubclassLevel17):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(WizardLevel5Spells.CLOUDKILL)
-        data.add_spell(WizardLevel5Spells.DOMINATE_PERSON)
+        data.add_spell(Spells.Cloudkill)
+        data.add_spell(Spells.DominatePerson)
 
 
 @attr.dataclass
@@ -140,7 +134,7 @@ class PaladinConquestMulticlassBuilder(PaladinMulticlassBuilder):
         self,
         paladin_level_features: ClassBuilder.BaseClassLevelFeatures,
         paladin_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             paladin_level_features=paladin_level_features,

@@ -58,22 +58,9 @@ from CharacterContent.Features.ClassFeatures.Druid import DruidFeatures
 from CharacterContent.Items import Armor
 from CharacterContent.Items import Items
 from CharacterContent.Species import Human
-from CharacterContent.Spells.SpellLists import (
-    DruidLevel9Spells,
-    DruidLevel8Spells,
-    DruidLevel7Spells,
-    AbjurationLevel0Spells,
-    AbjurationLevel1Spells,
-    DruidLevel0Spells,
-    DruidLevel1Spells,
-    DruidLevel2Spells,
-    DruidLevel3Spells,
-    DruidLevel4Spells,
-    DruidLevel5Spells,
-    EvocationLevel0Spells,
-)
 from Model.AbilityScores import AbilityScores
 from CharacterContent.ToolProficiencies.Proficiencies import HerbalismKit
+from CharacterContent.Spells import SpellClasses as Spells
 
 # Circle land type is chosen independently at each subclass level (3, 5, 7, 9, 10).
 # Tropical early for Web/battlefield control, then Arid from level 5 on for Fireball,
@@ -118,9 +105,9 @@ def get_starter_class_builder():
         # with the Druid's primary casting stat, per the build's "Magic Initiate: Wizard
         # (Wisdom)" pick.
         origin_feat=OriginFeats.MagicInitiateWizard(
-            cantrip_1=AbjurationLevel0Spells.BLADE_WARD,
-            cantrip_2=EvocationLevel0Spells.RAY_OF_FROST,
-            spell=AbjurationLevel1Spells.SHIELD,
+            cantrip_1=Spells.BladeWard,
+            cantrip_2=Spells.RayOfFrost,
+            spell=Spells.Shield,
             spell_casting_ability=Ability.WISDOM,
         ),
         # Warden Primal Order (below) grants Medium armor proficiency; Chain Shirt is
@@ -146,16 +133,16 @@ def get_starter_class_builder():
         base_class_level_features=ClassBuilder.BaseClassLevelFeatures(
             base_class_features_by_level={
                 1: DruidLevel1(
-                    cantrip_1=DruidLevel0Spells.GUIDANCE,
-                    cantrip_2=DruidLevel0Spells.THORN_WHIP,
-                    spell_1=DruidLevel1Spells.GOODBERRY,
-                    spell_2=DruidLevel1Spells.HEALING_WORD,
-                    spell_3=DruidLevel1Spells.ENTANGLE,
-                    spell_4=DruidLevel1Spells.FOG_CLOUD,
+                    cantrip_1=Spells.Guidance,
+                    cantrip_2=Spells.ThornWhip,
+                    spell_1=Spells.Goodberry,
+                    spell_2=Spells.HealingWord,
+                    spell_3=Spells.Entangle,
+                    spell_4=Spells.FogCloud,
                     primal_order=DruidFeatures.PrimalOrderType.WARDEN,
                 ),
                 2: DruidLevel2(
-                    spell=DruidLevel1Spells.DETECT_MAGIC,
+                    spell=Spells.DetectMagic,
                     known_forms=[
                         Deer,
                         RidingHorse,
@@ -168,25 +155,25 @@ def get_starter_class_builder():
                     ],
                 ),
                 3: DruidLevel3(
-                    spell=DruidLevel2Spells.SPIKE_GROWTH,
+                    spell=Spells.SpikeGrowth,
                 ),
                 4: DruidLevel4(
                     general_feat=GeneralFeats.WarCaster(
                         character_level=4,
                         ability=Ability.WISDOM,
                     ),
-                    cantrip=DruidLevel0Spells.PRODUCE_FLAME,
-                    spell=DruidLevel2Spells.MOONBEAM,
+                    cantrip=Spells.ProduceFlame,
+                    spell=Spells.Moonbeam,
                 ),
                 5: DruidLevel5(
-                    spell_1=DruidLevel3Spells.PLANT_GROWTH,
-                    spell_2=DruidLevel3Spells.CONJURE_ANIMALS,
+                    spell_1=Spells.PlantGrowth,
+                    spell_2=Spells.ConjureAnimals,
                 ),
                 6: DruidLevel6(
-                    spell=DruidLevel3Spells.REVIVIFY,
+                    spell=Spells.Revivify,
                 ),
                 7: DruidLevel7(
-                    spell=DruidLevel4Spells.WALL_OF_FIRE,
+                    spell=Spells.WallOfFire,
                     elemental_fury=PrimalStrikeChoice(),
                 ),
                 8: DruidLevel8(
@@ -194,18 +181,18 @@ def get_starter_class_builder():
                         character_level=8,
                         ability=Ability.DEXTERITY,
                     ),
-                    spell=DruidLevel4Spells.GIANT_INSECT,
+                    spell=Spells.GiantInsect,
                 ),
                 9: DruidLevel9(
-                    spell_1=DruidLevel3Spells.DISPEL_MAGIC,
-                    spell_2=DruidLevel4Spells.CONJURE_WOODLAND_BEINGS,
+                    spell_1=Spells.DispelMagic,
+                    spell_2=Spells.ConjureWoodlandBeings,
                 ),
                 10: DruidLevel10(
-                    cantrip=DruidLevel0Spells.STARRY_WISP,
-                    spell=DruidLevel4Spells.POLYMORPH,
+                    cantrip=Spells.StarryWisp,
+                    spell=Spells.Polymorph,
                 ),
                 11: DruidLevel11(
-                    spell=DruidLevel3Spells.WATER_BREATHING,
+                    spell=Spells.WaterBreathing,
                 ),
                 12: DruidLevel12(
                     # Resilient (CON): +1 CON (16 -> 17).
@@ -215,11 +202,11 @@ def get_starter_class_builder():
                     ),
                 ),
                 13: DruidLevel13(
-                    spell=DruidLevel7Spells.MIRAGE_ARCANE,
+                    spell=Spells.MirageArcane,
                 ),
                 14: DruidLevel14(),
                 15: DruidLevel15(
-                    spell=DruidLevel8Spells.ANTIPATHY_SYMPATHY,
+                    spell=Spells.AntipathySympathy,
                 ),
                 16: DruidLevel16(
                     # +2 WIS (18 -> 20).
@@ -230,20 +217,20 @@ def get_starter_class_builder():
                     ),
                 ),
                 17: DruidLevel17(
-                    spell=DruidLevel9Spells.SHAPECHANGE,
+                    spell=Spells.Shapechange,
                 ),
                 18: DruidLevel18(
-                    spell=DruidLevel9Spells.FORESIGHT,
+                    spell=Spells.Foresight,
                 ),
                 19: DruidLevel19(
                     # NOTE: "Boon of Recovery" isn't implemented in this codebase (only
                     # DummyEpicBoon exists as a placeholder), so the +1 CON at level 19
                     # from the source build isn't mechanically represented here.
                     epic_boon=EpicBoon.DummyEpicBoon(),
-                    spell=DruidLevel2Spells.PASS_WITHOUT_TRACE,
+                    spell=Spells.PassWithoutTrace,
                 ),
                 20: DruidLevel20(
-                    spell=DruidLevel5Spells.SCRYING,
+                    spell=Spells.Scrying,
                 ),
             },
             subclass_features_by_level={

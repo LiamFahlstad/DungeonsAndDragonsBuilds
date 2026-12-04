@@ -157,8 +157,9 @@ def _parse_module(module):
 
 
 def _spell_member_names(tree, call_names: tuple) -> set:
-    """Constant Enum.MEMBER arguments to calls named one of `call_names`
-    (`data.add_spell(...)` or a bare `FeatureSpell(...)`)."""
+    """Constant Spells.<Class> (its class name) or Enum.MEMBER arguments to
+    calls named one of `call_names` (`data.add_spell(...)` or a bare
+    `FeatureSpell(...)`)."""
     names = set()
     if tree is None:
         return names
@@ -173,7 +174,14 @@ def _spell_member_names(tree, call_names: tuple) -> set:
             continue
         # The spell is the first argument (the next is its ability).
         for arg in node.args[:1]:
-            if not isinstance(arg, ast.Attribute) or not arg.attr.isupper():
+            if not isinstance(arg, ast.Attribute):
+                continue
+            if isinstance(arg.value, ast.Name) and arg.value.id == "Spells":
+                # Spells.HealingWord: the class name, which the creator's
+                # spell editor also marks a pick with.
+                names.add(arg.attr)
+                continue
+            if not arg.attr.isupper():
                 continue
             root = arg.value
             while isinstance(root, ast.Attribute):

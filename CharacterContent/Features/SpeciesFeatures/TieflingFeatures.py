@@ -1,4 +1,4 @@
-from CharacterContent.Spells.SpellLists import Cantrips, Level1Spells, Level2Spells
+from Model.Content.SpellList import SpellClass
 from Core.Definitions import CreatureSize, DamageType, Sense
 from Model.Content.Feature import Feature
 from Model.Content.Improvements import DamageResistance, GrantSense
@@ -56,9 +56,9 @@ class Darkvision(Feature):
 class FiendishLegacy(Feature):
     def __init__(
         self,
-        cantrip: Cantrips,
-        spell_1: Level1Spells | None,
-        spell_2: Level2Spells | None,
+        cantrip: SpellClass,
+        spell_1: SpellClass | None,
+        spell_2: SpellClass | None,
     ):
         self.cantrip = cantrip
         self.spell_1 = spell_1
@@ -67,11 +67,11 @@ class FiendishLegacy(Feature):
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         chosen = (
-            ("1", f"{self.cantrip.value} (cantrip)"),
+            ("1", f"{self.cantrip.rules.name} (cantrip)"),
             (
                 "3",
                 (
-                    self.spell_1.value
+                    self.spell_1.rules.name
                     if self.spell_1 is not None
                     else "Chosen at character level 3"
                 ),
@@ -79,7 +79,7 @@ class FiendishLegacy(Feature):
             (
                 "5",
                 (
-                    self.spell_2.value
+                    self.spell_2.rules.name
                     if self.spell_2 is not None
                     else "Chosen at character level 5"
                 ),
@@ -101,11 +101,11 @@ class FiendishLegacy(Feature):
         ]
 
     def get_description(self, character: CharacterView) -> str:
-        text = f"You also know the '{self.cantrip.value}' cantrip.\n"
+        text = f"You also know the '{self.cantrip.rules.name}' cantrip.\n"
         if self.spell_1 is not None and character.character_level >= 3:
-            text += f"You always have the '{self.spell_1.value}' spell prepared (from character level 3).\n"
+            text += f"You always have the '{self.spell_1.rules.name}' spell prepared (from character level 3).\n"
         if self.spell_2 is not None and character.character_level >= 5:
-            text += f"You always have the '{self.spell_2.value}' spell prepared (from character level 5).\n"
+            text += f"You always have the '{self.spell_2.rules.name}' spell prepared (from character level 5).\n"
         if character.character_level >= 3:
             text += "You can cast each of these spells once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast them using any spell slots you have of the appropriate level.\n"
         return text
@@ -115,9 +115,9 @@ class FiendishLegacy(Feature):
         # cantrip) are in the picker as spells.
         spells = []
         if self.spell_1 is not None and character.character_level >= 3:
-            spells.append(self.spell_1.value)
+            spells.append(self.spell_1.rules.name)
         if self.spell_2 is not None and character.character_level >= 5:
-            spells.append(self.spell_2.value)
+            spells.append(self.spell_2.rules.name)
         return [
             CombatEffect(
                 name=f"{spell} (Fiendish Legacy)",

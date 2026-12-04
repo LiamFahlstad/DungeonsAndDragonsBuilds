@@ -11,16 +11,8 @@ from Model.Grants import Grants
 from Core.Definitions import PaladinSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Paladin import PaladinHolyFeatures
 from CharacterContent.Features.ClassFeatures.Paladin import PaladinFeatures
-from CharacterContent.Spells.SpellLists import (
-    ClericLevel1Spells,
-    ClericLevel3Spells,
-    ClericLevel5Spells,
-    PaladinLevel1Spells,
-    PaladinLevel2Spells,
-    PaladinLevel3Spells,
-    PaladinLevel4Spells,
-    PaladinLevel5Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -34,8 +26,8 @@ class PaladinHolyLevel3(ClassBuilder.SubclassLevel3):
             PaladinHolyFeatures.BeaconOfLight(),
             extends=PaladinFeatures.ChannelDivinity,
         )
-        data.add_spell(PaladinLevel1Spells.CURE_WOUNDS)
-        data.add_spell(ClericLevel1Spells.HEALING_WORD)
+        data.add_spell(Spells.CureWounds)
+        data.add_spell(Spells.HealingWord)
 
 
 @attr.dataclass
@@ -45,8 +37,8 @@ class PaladinHolyLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(PaladinLevel2Spells.LESSER_RESTORATION)
-        data.add_spell(PaladinLevel2Spells.PRAYER_OF_HEALING)
+        data.add_spell(Spells.LesserRestoration)
+        data.add_spell(Spells.PrayerOfHealing)
 
 
 @attr.dataclass
@@ -69,8 +61,8 @@ class PaladinHolyLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(PaladinLevel3Spells.DISPEL_MAGIC)
-        data.add_spell(ClericLevel3Spells.MASS_HEALING_WORD)
+        data.add_spell(Spells.DispelMagic)
+        data.add_spell(Spells.MassHealingWord)
 
 
 @attr.dataclass
@@ -80,8 +72,8 @@ class PaladinHolyLevel13(ClassBuilder.SubclassLevel13):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(PaladinLevel4Spells.AURA_OF_LIFE)
-        data.add_spell(PaladinLevel4Spells.DEATH_WARD)
+        data.add_spell(Spells.AuraOfLife)
+        data.add_spell(Spells.DeathWard)
 
 
 @attr.dataclass
@@ -104,8 +96,8 @@ class PaladinHolyLevel17(ClassBuilder.SubclassLevel17):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(PaladinLevel5Spells.GREATER_RESTORATION)
-        data.add_spell(ClericLevel5Spells.MASS_CURE_WOUNDS)
+        data.add_spell(Spells.GreaterRestoration)
+        data.add_spell(Spells.MassCureWounds)
 
 
 @attr.dataclass
@@ -135,7 +127,7 @@ class PaladinHolyMulticlassBuilder(PaladinMulticlassBuilder):
         self,
         paladin_level_features: ClassBuilder.BaseClassLevelFeatures,
         paladin_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             paladin_level_features=paladin_level_features,

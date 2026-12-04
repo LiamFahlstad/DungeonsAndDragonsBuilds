@@ -708,7 +708,7 @@ from .Level9 import (
     Weird,
     Wish,
 )
-from CharacterContent.Spells.SpellFactory.ClassSpell import ClassSpell
+from Model.Content.ClassSpell import ClassSpell
 
 MODULES: tuple = (
     Cantrips,

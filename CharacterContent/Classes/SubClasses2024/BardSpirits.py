@@ -10,7 +10,8 @@ from CharacterContent.Classes.BaseClasses.BardBase import (
 from Model.Grants import Grants
 from Core.Definitions import BardSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Bard import BardSpiritsFeatures
-from CharacterContent.Spells.SpellLists import ClericLevel0Spells, ClericLevel3Spells
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -21,7 +22,7 @@ class BardSpiritsLevel3(ClassBuilder.SubclassLevel3):
     ) -> None:
         data.add_feature(BardSpiritsFeatures.Channeler())
         data.add_feature(BardSpiritsFeatures.SpiritsFromBeyond())
-        data.add_cantrip(ClericLevel0Spells.GUIDANCE)
+        data.add_cantrip(Spells.Guidance)
 
 
 @attr.dataclass
@@ -31,7 +32,7 @@ class BardSpiritsLevel6(ClassBuilder.SubclassLevel6):
         data: Grants,
     ) -> None:
         data.add_feature(BardSpiritsFeatures.EmpoweredChanneling())
-        data.add_spell(ClericLevel3Spells.SPIRIT_GUARDIANS)
+        data.add_spell(Spells.SpiritGuardians)
 
 
 @attr.dataclass
@@ -64,7 +65,7 @@ class BardSpiritsMulticlassBuilder(BardMulticlassBuilder):
         self,
         bard_level_features: ClassBuilder.BaseClassLevelFeatures,
         bard_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             bard_level_features=bard_level_features,

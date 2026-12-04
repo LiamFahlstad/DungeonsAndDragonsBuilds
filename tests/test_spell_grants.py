@@ -10,7 +10,7 @@ import itertools
 import pytest
 
 from CharacterContent.Features.CharacterFeats import EpicBoon, OriginFeats
-from CharacterContent.Spells.SpellFactory.Enums import School
+from Model.Content.SpellEnums import School
 from CharacterContent.Spells.SpellLists import ClericLevel0Spells, ClericLevel1Spells
 from Core.Definitions import Ability
 from Model.Character import Character

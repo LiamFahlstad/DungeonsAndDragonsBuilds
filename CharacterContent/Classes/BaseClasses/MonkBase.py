@@ -10,6 +10,7 @@ from CharacterContent.Items import Weapons
 from CharacterContent.Items import Packs
 from CharacterContent.Features.ClassFeatures import SpellSlots
 from CharacterContent.Features.ClassFeatures.Monk import MonkFeatures
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -257,7 +258,7 @@ class MonkMulticlassBuilder(ClassBuilder.MulticlassBuilder):
         monk_level_features: ClassBuilder.BaseClassLevelFeatures,
         monk_level: int,
         subclass: str,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
         caster_type: Optional[SpellSlots.CasterType] = None,
     ):
         self.subclass = subclass

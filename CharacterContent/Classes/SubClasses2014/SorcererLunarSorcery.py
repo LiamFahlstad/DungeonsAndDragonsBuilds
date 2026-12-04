@@ -13,19 +13,8 @@ from CharacterContent.Features.ClassFeatures.Sorcerer import SorcererFeatures
 from CharacterContent.Features.SubClassFeatures2014.Sorcerer import (
     SorcererLunarSorceryFeatures,
 )
-from CharacterContent.Spells.SpellLists import (
-    ClericLevel0Spells,
-    SorcererLevel1Spells,
-    ClericLevel2Spells,
-    SorcererLevel2Spells,
-    SorcererLevel3Spells,
-    WizardLevel3Spells,
-    ClericLevel4Spells,
-    SorcererLevel4Spells,
-    WizardLevel4Spells,
-    WizardLevel5Spells,
-    SorcererLevel5Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -37,13 +26,13 @@ class SorcererLunarSorceryLevel3(ClassBuilder.SubclassLevel3):
     ) -> None:
         data.add_feature(SorcererLunarSorceryFeatures.LunarEmbodiment())
         data.add_feature(SorcererLunarSorceryFeatures.MoonFire())
-        data.add_cantrip(ClericLevel0Spells.SACRED_FLAME)
-        data.add_spell(SorcererLevel1Spells.SHIELD)
-        data.add_spell(SorcererLevel1Spells.RAY_OF_SICKNESS)
-        data.add_spell(SorcererLevel1Spells.COLOR_SPRAY)
-        data.add_spell(ClericLevel2Spells.LESSER_RESTORATION)
-        data.add_spell(SorcererLevel2Spells.BLINDNESS_DEAFNESS)
-        data.add_spell(SorcererLevel2Spells.ALTER_SELF)
+        data.add_cantrip(Spells.SacredFlame)
+        data.add_spell(Spells.Shield)
+        data.add_spell(Spells.RayOfSickness)
+        data.add_spell(Spells.ColorSpray)
+        data.add_spell(Spells.LesserRestoration)
+        data.add_spell(Spells.BlindnessDeafness)
+        data.add_spell(Spells.AlterSelf)
 
 
 @attr.dataclass
@@ -53,9 +42,9 @@ class SorcererLunarSorceryLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(SorcererLevel3Spells.DISPEL_MAGIC)
-        data.add_spell(SorcererLevel3Spells.VAMPIRIC_TOUCH)
-        data.add_spell(WizardLevel3Spells.PHANTOM_STEED)
+        data.add_spell(Spells.DispelMagic)
+        data.add_spell(Spells.VampiricTouch)
+        data.add_spell(Spells.PhantomSteed)
 
 
 @attr.dataclass
@@ -83,9 +72,9 @@ class SorcererLunarSorceryLevel7(ClassBuilder.SubclassLevel7):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(ClericLevel4Spells.DEATH_WARD)
-        data.add_spell(SorcererLevel4Spells.CONFUSION)
-        data.add_spell(WizardLevel4Spells.HALLUCINATORY_TERRAIN)
+        data.add_spell(Spells.DeathWard)
+        data.add_spell(Spells.Confusion)
+        data.add_spell(Spells.HallucinatoryTerrain)
 
 
 @attr.dataclass
@@ -95,9 +84,9 @@ class SorcererLunarSorceryLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(WizardLevel5Spells.RARYS_TELEPATHIC_BOND)
-        data.add_spell(SorcererLevel5Spells.HOLD_MONSTER)
-        data.add_spell(WizardLevel5Spells.MISLEAD)
+        data.add_spell(Spells.RarysTelepathicBond)
+        data.add_spell(Spells.HoldMonster)
+        data.add_spell(Spells.Mislead)
 
 
 @attr.dataclass
@@ -143,7 +132,7 @@ class SorcererLunarSorceryMulticlassBuilder(SorcererMulticlassBuilder):
         self,
         sorcerer_level_features: ClassBuilder.BaseClassLevelFeatures,
         sorcerer_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             sorcerer_level_features=sorcerer_level_features,

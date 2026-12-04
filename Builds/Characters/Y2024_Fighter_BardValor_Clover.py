@@ -53,16 +53,10 @@ from CharacterContent.Features.CharacterFeats import Backgrounds, OriginFeats
 from CharacterContent.Features.CombatFeatures import FightingStyles
 from CharacterContent.Items import Armor, Items, Weapons
 from CharacterContent.Species import Human
-from CharacterContent.Spells.SpellLists import (
-    BardLevel0Spells,
-    BardLevel1Spells,
-    BardLevel2Spells,
-    WizardLevel0Spells,
-    WizardLevel1Spells,
-)
 from CharacterContent.ToolProficiencies.Proficiencies import Lute
 from Core.Definitions import Ability, FighterSubclass, Skill
 from Model.AbilityScores import PointBuyAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 # Tactics: same as the pure-Bard version (Y2024_Bard_Valor_Clover.py) -
 # control/support spells first, weapon attacks (now with Dueling's +2)
@@ -160,22 +154,22 @@ def get_bard_valor_multiclass_builder():
         bard_level_features=ClassBuilder.BaseClassLevelFeatures(
             base_class_features_by_level={
                 1: BardLevel1(
-                    cantrip_1=BardLevel0Spells.PRESTIDIGITATION,
-                    cantrip_2=BardLevel0Spells.VICIOUS_MOCKERY,
-                    spell_1=BardLevel1Spells.CHARM_PERSON,
-                    spell_2=BardLevel1Spells.HEALING_WORD,
-                    spell_3=BardLevel1Spells.DISGUISE_SELF,
-                    spell_4=BardLevel1Spells.COMPREHEND_LANGUAGES,
+                    cantrip_1=Spells.Prestidigitation,
+                    cantrip_2=Spells.ViciousMockery,
+                    spell_1=Spells.CharmPerson,
+                    spell_2=Spells.HealingWord,
+                    spell_3=Spells.DisguiseSelf,
+                    spell_4=Spells.ComprehendLanguages,
                 ),
                 2: BardLevel2(
-                    spell=BardLevel1Spells.DISSONANT_WHISPERS,
+                    spell=Spells.DissonantWhispers,
                     # Moved from Persuasion/Performance - see module
                     # docstring (Performance isn't a proficiency here).
                     skill_expertise_1=Skill.PERSUASION,
                     skill_expertise_2=Skill.ATHLETICS,
                 ),
                 3: BardLevel3(
-                    spell=BardLevel2Spells.HOLD_PERSON,
+                    spell=Spells.HoldPerson,
                 ),
             },
             subclass_features_by_level={
@@ -196,9 +190,9 @@ class Y2024FighterBardValorCloverCharacterBuilder(CharacterBuilder):
                 # Human bonus feat: Magic Initiate (Wizard) for True Strike,
                 # Blade Ward, and the Shield reaction spell.
                 origin_feat=OriginFeats.MagicInitiateWizard(
-                    cantrip_1=WizardLevel0Spells.GREEN_FLAME_BLADE,
-                    cantrip_2=WizardLevel0Spells.BOOMING_BLADE,
-                    spell=WizardLevel1Spells.SHIELD,
+                    cantrip_1=Spells.GreenFlameBlade,
+                    cantrip_2=Spells.BoomingBlade,
+                    spell=Spells.Shield,
                     spell_casting_ability=Ability.CHARISMA,
                 ),
             ),

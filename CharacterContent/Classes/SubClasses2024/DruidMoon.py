@@ -10,14 +10,8 @@ from CharacterContent.Classes.BaseClasses.DruidBase import (
 from Model.Grants import Grants
 from Core.Definitions import DruidSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Druid import DruidMoonFeatures
-from CharacterContent.Spells.SpellLists import (
-    DruidLevel0Spells,
-    DruidLevel1Spells,
-    DruidLevel2Spells,
-    DruidLevel3Spells,
-    DruidLevel4Spells,
-    DruidLevel5Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -29,15 +23,9 @@ class DruidMoonLevel3(ClassBuilder.SubclassLevel3):
     ) -> None:
         data.add_feature(DruidMoonFeatures.CircleForms())
         data.add_feature(DruidMoonFeatures.CircleOfTheMoonSpells())
-        data.add_spell(
-            DruidLevel0Spells.STARRY_WISP, source=DruidMoonFeatures.MOON_SPELLS_SOURCE
-        )
-        data.add_spell(
-            DruidLevel1Spells.CURE_WOUNDS, source=DruidMoonFeatures.MOON_SPELLS_SOURCE
-        )
-        data.add_spell(
-            DruidLevel2Spells.MOONBEAM, source=DruidMoonFeatures.MOON_SPELLS_SOURCE
-        )
+        data.add_spell(Spells.StarryWisp, source=DruidMoonFeatures.MOON_SPELLS_SOURCE)
+        data.add_spell(Spells.CureWounds, source=DruidMoonFeatures.MOON_SPELLS_SOURCE)
+        data.add_spell(Spells.Moonbeam, source=DruidMoonFeatures.MOON_SPELLS_SOURCE)
 
 
 @attr.dataclass
@@ -48,7 +36,7 @@ class DruidMoonLevel5(ClassBuilder.SubclassLevel5):
         data: Grants,
     ) -> None:
         data.add_spell(
-            DruidLevel3Spells.CONJURE_ANIMALS,
+            Spells.ConjureAnimals,
             source=DruidMoonFeatures.MOON_SPELLS_SOURCE,
         )
 
@@ -74,7 +62,7 @@ class DruidMoonLevel7(ClassBuilder.SubclassLevel7):
         data: Grants,
     ) -> None:
         data.add_spell(
-            DruidLevel4Spells.FOUNT_OF_MOONLIGHT,
+            Spells.FountOfMoonlight,
             source=DruidMoonFeatures.MOON_SPELLS_SOURCE,
         )
 
@@ -87,7 +75,7 @@ class DruidMoonLevel9(ClassBuilder.SubclassLevel9):
         data: Grants,
     ) -> None:
         data.add_spell(
-            DruidLevel5Spells.MASS_CURE_WOUNDS,
+            Spells.MassCureWounds,
             source=DruidMoonFeatures.MOON_SPELLS_SOURCE,
         )
 
@@ -131,7 +119,7 @@ class DruidMoonMulticlassBuilder(DruidMulticlassBuilder):
         self,
         druid_level_features: ClassBuilder.BaseClassLevelFeatures,
         druid_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             druid_level_features=druid_level_features,

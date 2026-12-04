@@ -12,19 +12,8 @@ from Core.Definitions import ArtificerSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Artificer import (
     ArtificerReanimatorFeatures,
 )
-from CharacterContent.Spells.SpellLists import (
-    ArtificerLevel2Spells,
-    BardLevel2Spells,
-    ClericLevel3Spells,
-    ClericLevel4Spells,
-    ClericLevel5Spells,
-    DruidLevel4Spells,
-    DruidLevel5Spells,
-    NecromancyLevel0Spells,
-    NecromancyLevel1Spells,
-    SorcererLevel3Spells,
-    WizardLevel1Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -36,9 +25,9 @@ class ArtificerReanimatorLevel3(ClassBuilder.SubclassLevel3):
         data.add_feature(ArtificerReanimatorFeatures.ReanimatorSpells())
         data.add_feature(ArtificerReanimatorFeatures.ReanimatorSkillSet())
         data.add_feature(ArtificerReanimatorFeatures.ReanimatedCompanion())
-        data.add_cantrip(NecromancyLevel0Spells.SPARE_THE_DYING)
-        data.add_spell(NecromancyLevel1Spells.FALSE_LIFE)
-        data.add_spell(WizardLevel1Spells.WITCH_BOLT)
+        data.add_cantrip(Spells.SpareTheDying)
+        data.add_spell(Spells.FalseLife)
+        data.add_spell(Spells.WitchBolt)
 
 
 @attr.dataclass
@@ -51,8 +40,8 @@ class ArtificerReanimatorLevel5(ClassBuilder.SubclassLevel5):
             ArtificerReanimatorFeatures.StrangeModifications(),
             extends=ArtificerReanimatorFeatures.ReanimatedCompanion,
         )
-        data.add_spell(BardLevel2Spells.BLINDNESS_DEAFNESS)
-        data.add_spell(ArtificerLevel2Spells.ENHANCE_ABILITY)
+        data.add_spell(Spells.BlindnessDeafness)
+        data.add_spell(Spells.EnhanceAbility)
 
 
 @attr.dataclass
@@ -69,8 +58,8 @@ class ArtificerReanimatorLevel9(ClassBuilder.SubclassLevel9):
             ArtificerReanimatorFeatures.MacabreModifications(),
             extends=ArtificerReanimatorFeatures.ReanimatedCompanion,
         )
-        data.add_spell(ClericLevel3Spells.ANIMATE_DEAD)
-        data.add_spell(SorcererLevel3Spells.LIGHTNING_BOLT)
+        data.add_spell(Spells.AnimateDead)
+        data.add_spell(Spells.LightningBolt)
 
 
 @attr.dataclass
@@ -79,8 +68,8 @@ class ArtificerReanimatorLevel13(ClassBuilder.SubclassLevel13):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(DruidLevel4Spells.BLIGHT)
-        data.add_spell(ClericLevel4Spells.DEATH_WARD)
+        data.add_spell(Spells.Blight)
+        data.add_spell(Spells.DeathWard)
 
 
 @attr.dataclass
@@ -98,8 +87,8 @@ class ArtificerReanimatorLevel17(ClassBuilder.SubclassLevel17):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(DruidLevel5Spells.ANTILIFE_SHELL)
-        data.add_spell(ClericLevel5Spells.RAISE_DEAD)
+        data.add_spell(Spells.AntilifeShell)
+        data.add_spell(Spells.RaiseDead)
 
 
 class ArtificerReanimatorCustomStarterClassArgs(ArtificerCustomStarterClassArgs):
@@ -119,7 +108,7 @@ class ArtificerReanimatorMulticlassBuilder(ArtificerMulticlassBuilder):
         self,
         artificer_level_features: ClassBuilder.BaseClassLevelFeatures,
         artificer_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             artificer_level_features=artificer_level_features,

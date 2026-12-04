@@ -12,14 +12,8 @@ from Core.Definitions import PaladinSubclass2014, Skill
 from CharacterContent.Features.SubClassFeatures2014.Paladin import (
     PaladinRedemptionFeatures,
 )
-from CharacterContent.Spells.SpellLists import (
-    ClericLevel1Spells,
-    ClericLevel2Spells,
-    WizardLevel1Spells,
-    WizardLevel3Spells,
-    WizardLevel4Spells,
-    WizardLevel5Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -32,8 +26,8 @@ class PaladinRedemptionLevel3(ClassBuilder.SubclassLevel3):
         data.add_feature(PaladinRedemptionFeatures.RedemptionSpells())
         data.add_feature(PaladinRedemptionFeatures.EmissaryOfPeace())
         data.add_feature(PaladinRedemptionFeatures.RebukeTheViolent())
-        data.add_spell(ClericLevel1Spells.SANCTUARY)
-        data.add_spell(WizardLevel1Spells.SLEEP)
+        data.add_spell(Spells.Sanctuary)
+        data.add_spell(Spells.Sleep)
 
 
 @attr.dataclass
@@ -43,8 +37,8 @@ class PaladinRedemptionLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(ClericLevel2Spells.CALM_EMOTIONS)
-        data.add_spell(ClericLevel2Spells.HOLD_PERSON)
+        data.add_spell(Spells.CalmEmotions)
+        data.add_spell(Spells.HoldPerson)
 
 
 @attr.dataclass
@@ -64,8 +58,8 @@ class PaladinRedemptionLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(WizardLevel3Spells.COUNTERSPELL)
-        data.add_spell(WizardLevel3Spells.HYPNOTIC_PATTERN)
+        data.add_spell(Spells.Counterspell)
+        data.add_spell(Spells.HypnoticPattern)
 
 
 @attr.dataclass
@@ -75,8 +69,8 @@ class PaladinRedemptionLevel13(ClassBuilder.SubclassLevel13):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(WizardLevel4Spells.OTILUKES_RESILIENT_SPHERE)
-        data.add_spell(WizardLevel4Spells.STONESKIN)
+        data.add_spell(Spells.OtilukesResilientSphere)
+        data.add_spell(Spells.Stoneskin)
 
 
 @attr.dataclass
@@ -96,8 +90,8 @@ class PaladinRedemptionLevel17(ClassBuilder.SubclassLevel17):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(WizardLevel5Spells.HOLD_MONSTER)
-        data.add_spell(WizardLevel5Spells.WALL_OF_FORCE)
+        data.add_spell(Spells.HoldMonster)
+        data.add_spell(Spells.WallOfForce)
 
 
 @attr.dataclass
@@ -140,7 +134,7 @@ class PaladinRedemptionMulticlassBuilder(PaladinMulticlassBuilder):
         self,
         paladin_level_features: ClassBuilder.BaseClassLevelFeatures,
         paladin_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             paladin_level_features=paladin_level_features,

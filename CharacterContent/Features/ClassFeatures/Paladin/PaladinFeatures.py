@@ -13,7 +13,6 @@ from Model.Content.Improvements import SavingThrowBonus
 from Model.Content.CombatEffect import CombatEffect, CombatHitPoints
 from Model.Content.CombatArea import CombatArea, CombatAreaShape
 from Core.Definitions import Ability, CharacterClass
-from CharacterContent.Spells.SpellLists import PaladinLevel1Spells
 from Model.Spells import FeatureSpell
 from Model.View import CharacterView
 from Model.Ledger.LedgerWriter import LedgerWriter
@@ -21,6 +20,7 @@ from Model.Content.FeatureText import Block, Facts, Option, Paragraph, dc_formul
 from Model.Content.CombatEffect import CombatCondition, EffectRoll
 from Core.Definitions import Condition
 from Model.Content.CombatModifiers import Aura, D20Bonus, D20Test
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 class LayOnHands(Feature):
@@ -170,7 +170,7 @@ class PaladinsSmite(Feature):
         )
 
     def granted_spells(self) -> list[FeatureSpell]:
-        return [FeatureSpell(PaladinLevel1Spells.DIVINE_SMITE)]
+        return [FeatureSpell(Spells.DivineSmite)]
 
     def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
         # Its free casting; the spell itself is in the caster's spells.

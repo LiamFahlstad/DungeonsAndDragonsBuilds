@@ -28,14 +28,10 @@ from CharacterContent.Classes.SubClasses2024.BardValor import (
 from CharacterContent.Features.CharacterFeats import Backgrounds, OriginFeats
 from CharacterContent.Items import Armor, Items, Weapons
 from CharacterContent.Species import Khoravar
-from CharacterContent.Spells.SpellLists import (
-    BardLevel0Spells,
-    BardLevel1Spells,
-    BardLevel2Spells,
-)
 from CharacterContent.ToolProficiencies.Proficiencies import Lute
 from Core.Definitions import Ability, CreatureSize, Skill
 from Model.AbilityScores import PointBuyAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 # Tactics:
 # - Prioritize control and support spells over weapon attacks when they can swing the encounter.
@@ -100,22 +96,22 @@ def get_starter_class_builder():
         base_class_level_features=ClassBuilder.BaseClassLevelFeatures(
             base_class_features_by_level={
                 1: BardLevel1(
-                    cantrip_1=BardLevel0Spells.VICIOUS_MOCKERY,
-                    cantrip_2=BardLevel0Spells.TRUE_STRIKE,
-                    spell_1=BardLevel1Spells.HEALING_WORD,
-                    spell_2=BardLevel1Spells.DISSONANT_WHISPERS,
-                    spell_3=BardLevel1Spells.TASHAS_HIDEOUS_LAUGHTER,
-                    spell_4=BardLevel1Spells.FAERIE_FIRE,
+                    cantrip_1=Spells.ViciousMockery,
+                    cantrip_2=Spells.TrueStrike,
+                    spell_1=Spells.HealingWord,
+                    spell_2=Spells.DissonantWhispers,
+                    spell_3=Spells.TashasHideousLaughter,
+                    spell_4=Spells.FaerieFire,
                 ),
                 2: BardLevel2(
                     # Only 1st-level slots at Bard 2, so Sleep is prepared
                     # here and swapped for Invisibility at level 3 (replace_spells).
-                    spell=BardLevel1Spells.SLEEP,
+                    spell=Spells.Sleep,
                     skill_expertise_1=Skill.PERSUASION,
                     skill_expertise_2=Skill.PERFORMANCE,
                 ),
                 3: BardLevel3(
-                    spell=BardLevel2Spells.SUGGESTION,
+                    spell=Spells.Suggestion,
                 ),
             },
             subclass_features_by_level={
@@ -123,7 +119,7 @@ def get_starter_class_builder():
             },
         ),
         replace_spells={
-            BardLevel1Spells.SLEEP: BardLevel2Spells.INVISIBILITY,
+            Spells.Sleep: Spells.Invisibility,
         },
     )
 

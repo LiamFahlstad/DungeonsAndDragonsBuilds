@@ -12,13 +12,10 @@ from Model.Content.Feature import (
 from CharacterContent.Features.ClassFeatures.Barbarian.BarbarianFeatures import (
     get_rage_damage_bonus,
 )
-from CharacterContent.Spells.SpellLists import (
-    ClericLevel2Spells,
-    ClericLevel3Spells,
-)
 from Model.Spells import FeatureSpell
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 class SpiritualProtectors(Feature):
@@ -141,8 +138,8 @@ class ConsultTheSpirits(Feature):
     def granted_spells(self) -> list[FeatureSpell]:
         ruling = "No spell slot or Material components; once per Short or Long Rest (either spell)"
         return [
-            FeatureSpell(ClericLevel2Spells.AUGURY, Ability.WISDOM, ruling),
-            FeatureSpell(ClericLevel3Spells.CLAIRVOYANCE, Ability.WISDOM, ruling),
+            FeatureSpell(Spells.Augury, Ability.WISDOM, ruling),
+            FeatureSpell(Spells.Clairvoyance, Ability.WISDOM, ruling),
         ]
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

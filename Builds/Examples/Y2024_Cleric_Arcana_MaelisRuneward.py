@@ -45,23 +45,8 @@ from CharacterContent.Features.CharacterFeats import (
 )
 from CharacterContent.Items import Armor, Weapons
 from CharacterContent.Species import Warforged
-from CharacterContent.Spells.SpellLists import (
-    ClericLevel0Spells,
-    ClericLevel1Spells,
-    ClericLevel2Spells,
-    ClericLevel3Spells,
-    ClericLevel4Spells,
-    ClericLevel5Spells,
-    ClericLevel6Spells,
-    ClericLevel7Spells,
-    ClericLevel9Spells,
-    WizardLevel0Spells,
-    WizardLevel6Spells,
-    WizardLevel7Spells,
-    WizardLevel8Spells,
-    WizardLevel9Spells,
-)
 from Model.AbilityScores import StandardArrayAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def get_starter_class_builder():
@@ -106,38 +91,38 @@ def get_starter_class_builder():
         base_class_level_features=ClassBuilder.BaseClassLevelFeatures(
             base_class_features_by_level={
                 1: ClericLevel1(
-                    cantrip_1=ClericLevel0Spells.GUIDANCE,
-                    cantrip_2=ClericLevel0Spells.TOLL_THE_DEAD,
-                    cantrip_3=ClericLevel0Spells.SACRED_FLAME,
-                    spell_1=ClericLevel1Spells.HEALING_WORD,
-                    spell_2=ClericLevel1Spells.BLESS,
-                    spell_3=ClericLevel1Spells.CURE_WOUNDS,
-                    spell_4=ClericLevel1Spells.GUIDING_BOLT,
+                    cantrip_1=Spells.Guidance,
+                    cantrip_2=Spells.TollTheDead,
+                    cantrip_3=Spells.SacredFlame,
+                    spell_1=Spells.HealingWord,
+                    spell_2=Spells.Bless,
+                    spell_3=Spells.CureWounds,
+                    spell_4=Spells.GuidingBolt,
                     divine_order=DivineOrderProtectorChoice(),
                 ),
                 2: ClericLevel2(
-                    spell=ClericLevel1Spells.SANCTUARY,
+                    spell=Spells.Sanctuary,
                 ),
                 3: ClericLevel3(
-                    spell=ClericLevel2Spells.SPIRITUAL_WEAPON,
+                    spell=Spells.SpiritualWeapon,
                 ),
                 4: ClericLevel4(
                     general_feat=GeneralFeats.WarCaster(
                         character_level=4,
                         ability=Ability.WISDOM,
                     ),
-                    cantrip=ClericLevel0Spells.SPARE_THE_DYING,
-                    spell=ClericLevel2Spells.AID,
+                    cantrip=Spells.SpareTheDying,
+                    spell=Spells.Aid,
                 ),
                 5: ClericLevel5(
-                    spell_1=ClericLevel3Spells.BESTOW_CURSE,
-                    spell_2=ClericLevel3Spells.AURA_OF_VITALITY,
+                    spell_1=Spells.BestowCurse,
+                    spell_2=Spells.AuraOfVitality,
                 ),
                 6: ClericLevel6(
-                    spell=ClericLevel3Spells.REVIVIFY,
+                    spell=Spells.Revivify,
                 ),
                 7: ClericLevel7(
-                    spell=ClericLevel2Spells.LESSER_RESTORATION,
+                    spell=Spells.LesserRestoration,
                     blessed_strikes=DivineStrikeChoice(),
                 ),
                 8: ClericLevel8(
@@ -146,18 +131,18 @@ def get_starter_class_builder():
                             (Ability.CONSTITUTION, 2),
                         ]
                     ),
-                    spell=ClericLevel4Spells.FREEDOM_OF_MOVEMENT,
+                    spell=Spells.FreedomOfMovement,
                 ),
                 9: ClericLevel9(
-                    spell_1=ClericLevel5Spells.FLAME_STRIKE,
-                    spell_2=ClericLevel5Spells.GEAS,
+                    spell_1=Spells.FlameStrike,
+                    spell_2=Spells.Geas,
                 ),
                 10: ClericLevel10(
-                    cantrip=ClericLevel0Spells.MENDING,
-                    spell=ClericLevel5Spells.CIRCLE_OF_POWER,
+                    cantrip=Spells.Mending,
+                    spell=Spells.CircleOfPower,
                 ),
                 11: ClericLevel11(
-                    spell=ClericLevel6Spells.TRUE_SEEING,
+                    spell=Spells.TrueSeeing,
                 ),
                 12: ClericLevel12(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -168,11 +153,11 @@ def get_starter_class_builder():
                     ),
                 ),
                 13: ClericLevel13(
-                    spell=ClericLevel7Spells.CONJURE_CELESTIAL,
+                    spell=Spells.ConjureCelestial,
                 ),
                 14: ClericLevel14(),
                 15: ClericLevel15(
-                    spell=ClericLevel7Spells.REGENERATE,
+                    spell=Spells.Regenerate,
                 ),
                 16: ClericLevel16(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -182,38 +167,38 @@ def get_starter_class_builder():
                     ),
                 ),
                 17: ClericLevel17(
-                    spell=ClericLevel9Spells.GATE,
+                    spell=Spells.Gate,
                 ),
                 19: ClericLevel19(
                     epic_boon=EpicBoon.DummyEpicBoon(),
-                    spell=ClericLevel9Spells.MASS_HEAL,
+                    spell=Spells.MassHeal,
                 ),
                 18: ClericLevel18(
-                    spell=ClericLevel9Spells.POWER_WORD_HEAL,
+                    spell=Spells.PowerWordHeal,
                 ),
                 20: ClericLevel20(
-                    spell=ClericLevel9Spells.ASTRAL_PROJECTION,
+                    spell=Spells.AstralProjection,
                 ),
             },
             subclass_features_by_level={
                 3: ClericArcanaLevel3(
                     skill=Skill.ARCANA,
-                    cantrip_1=WizardLevel0Spells.FIRE_BOLT,
-                    cantrip_2=WizardLevel0Spells.MAGE_HAND,
+                    cantrip_1=Spells.FireBolt,
+                    cantrip_2=Spells.MageHand,
                 ),
                 5: ClericArcanaLevel5(),
                 6: ClericArcanaLevel6(),
                 7: ClericArcanaLevel7(),
                 9: ClericArcanaLevel9(),
                 17: ClericArcanaLevel17(
-                    spell_6=WizardLevel6Spells.GLOBE_OF_INVULNERABILITY,
-                    spell_7=WizardLevel7Spells.PRISMATIC_SPRAY,
-                    spell_8=WizardLevel8Spells.MIND_BLANK,
-                    spell_9=WizardLevel9Spells.TIME_STOP,
+                    spell_6=Spells.GlobeOfInvulnerability,
+                    spell_7=Spells.PrismaticSpray,
+                    spell_8=Spells.MindBlank,
+                    spell_9=Spells.TimeStop,
                 ),
             },
         ),
-        replace_spells={ClericLevel1Spells.HEALING_WORD: ClericLevel2Spells.AUGURY},
+        replace_spells={Spells.HealingWord: Spells.Augury},
     )
 
 

@@ -1,8 +1,8 @@
 from CharacterContent.Items import Armor, Items, Weapons
 from CharacterContent.Items.Weapons.MartialMelee import Scimitar
 from CharacterContent.Items.Weapons.Ranged import HandCrossbow
-from CharacterContent.Spells import SpellLists
 from Presentation.CharacterSheetWriters import HtmlCharacterSheetWriter
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def generate_stonehill_armory_upgrade_item_sheet():
@@ -36,8 +36,8 @@ def generate_stonehill_armory_upgrade_item_sheet():
         (Items.PotionOfInvisibility(), 1),  # Kivi
         (Items.PotionOfSpeed(), 1),  # Kivi
         (Items.PotionOfResistance(), 1),  # Kivi
-        (Items.Scroll(SpellLists.AbjurationLevel1Spells.HEALING_WORD), 1),  # Kivi
-        (Items.Scroll(SpellLists.ConjurationLevel2Spells.MISTY_STEP), 1),  # Kivi
+        (Items.Scroll(Spells.HealingWord), 1),  # Kivi
+        (Items.Scroll(Spells.MistyStep), 1),  # Kivi
     ]
 
     writer.write_item_sheet(

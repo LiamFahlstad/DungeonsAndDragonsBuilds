@@ -37,22 +37,9 @@ from CharacterContent.Features.CharacterFeats import (
     OriginFeats,
 )
 from CharacterContent.Species import Gnome
-from CharacterContent.Spells.SpellLists import (
-    BardLevel0Spells,
-    BardLevel1Spells,
-    BardLevel2Spells,
-    BardLevel3Spells,
-    BardLevel4Spells,
-    BardLevel5Spells,
-    BardLevel6Spells,
-    BardLevel7Spells,
-    BardLevel8Spells,
-    BardLevel9Spells,
-    ClericLevel3Spells,
-    WizardLevel3Spells,
-)
 from CharacterContent.ToolProficiencies.Proficiencies import Flute, Lute, Viol
 from Model.AbilityScores import StandardArrayAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def get_starter_class_builder():
@@ -98,20 +85,20 @@ def get_starter_class_builder():
         base_class_level_features=ClassBuilder.BaseClassLevelFeatures(
             base_class_features_by_level={
                 1: BardLevel1(
-                    cantrip_1=BardLevel0Spells.THUNDERCLAP,
-                    cantrip_2=BardLevel0Spells.MAGE_HAND,
-                    spell_1=BardLevel1Spells.HEALING_WORD,
-                    spell_2=BardLevel1Spells.FAERIE_FIRE,
-                    spell_3=BardLevel1Spells.ANIMAL_FRIENDSHIP,
-                    spell_4=BardLevel1Spells.HEROISM,
+                    cantrip_1=Spells.Thunderclap,
+                    cantrip_2=Spells.MageHand,
+                    spell_1=Spells.HealingWord,
+                    spell_2=Spells.FaerieFire,
+                    spell_3=Spells.AnimalFriendship,
+                    spell_4=Spells.Heroism,
                 ),
                 2: BardLevel2(
-                    spell=BardLevel1Spells.CHARM_PERSON,
+                    spell=Spells.CharmPerson,
                     skill_expertise_1=Skill.PERFORMANCE,
                     skill_expertise_2=Skill.PERSUASION,
                 ),
                 3: BardLevel3(
-                    spell=BardLevel1Spells.COMPREHEND_LANGUAGES,
+                    spell=Spells.ComprehendLanguages,
                 ),
                 4: BardLevel4(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -120,18 +107,18 @@ def get_starter_class_builder():
                             (Ability.DEXTERITY, 1),
                         ]
                     ),
-                    cantrip=BardLevel0Spells.BLADE_WARD,
-                    spell=BardLevel2Spells.AID,
+                    cantrip=Spells.BladeWard,
+                    spell=Spells.Aid,
                 ),
                 5: BardLevel5(
-                    spell_1=BardLevel3Spells.BESTOW_CURSE,
-                    spell_2=BardLevel3Spells.FEAR,
+                    spell_1=Spells.BestowCurse,
+                    spell_2=Spells.Fear,
                 ),
                 6: BardLevel6(
-                    spell=BardLevel3Spells.DISPEL_MAGIC,
+                    spell=Spells.DispelMagic,
                 ),
                 7: BardLevel7(
-                    spell=BardLevel2Spells.LESSER_RESTORATION,
+                    spell=Spells.LesserRestoration,
                 ),
                 8: BardLevel8(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -139,20 +126,20 @@ def get_starter_class_builder():
                             (Ability.DEXTERITY, 2),
                         ]
                     ),
-                    spell=BardLevel4Spells.FREEDOM_OF_MOVEMENT,
+                    spell=Spells.FreedomOfMovement,
                 ),
                 9: BardLevel9(
-                    spell_1=BardLevel5Spells.ALUSTRIELS_MOONCLOAK,
-                    spell_2=BardLevel5Spells.GEAS,
+                    spell_1=Spells.AlustrielsMooncloak,
+                    spell_2=Spells.Geas,
                     skill_expertise_1=Skill.STEALTH,
                     skill_expertise_2=Skill.PERCEPTION,
                 ),
                 10: BardLevel10(
-                    cantrip=BardLevel0Spells.VICIOUS_MOCKERY,
-                    spell=BardLevel5Spells.LEGEND_LORE,
+                    cantrip=Spells.ViciousMockery,
+                    spell=Spells.LegendLore,
                 ),
                 11: BardLevel11(
-                    spell=BardLevel6Spells.TRUE_SEEING,
+                    spell=Spells.TrueSeeing,
                 ),
                 12: BardLevel12(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -163,11 +150,11 @@ def get_starter_class_builder():
                     ),
                 ),
                 13: BardLevel13(
-                    spell=BardLevel7Spells.MORDENKAINENS_SWORD,
+                    spell=Spells.MordenkainensSword,
                 ),
                 14: BardLevel14(),
                 15: BardLevel15(
-                    spell=BardLevel7Spells.REGENERATE,
+                    spell=Spells.Regenerate,
                 ),
                 16: BardLevel16(
                     general_feat=GeneralFeats.WarCaster(
@@ -176,17 +163,17 @@ def get_starter_class_builder():
                     ),
                 ),
                 17: BardLevel17(
-                    spell=BardLevel9Spells.PRISMATIC_WALL,
+                    spell=Spells.PrismaticWall,
                 ),
                 19: BardLevel19(
                     epic_boon=EpicBoon.DummyEpicBoon(),
-                    spell=BardLevel8Spells.BEFUDDLEMENT,
+                    spell=Spells.Befuddlement,
                 ),
                 18: BardLevel18(
-                    spell=BardLevel9Spells.TRUE_POLYMORPH,
+                    spell=Spells.TruePolymorph,
                 ),
                 20: BardLevel20(
-                    spell=BardLevel9Spells.FORESIGHT,
+                    spell=Spells.Foresight,
                 ),
             },
             subclass_features_by_level={
@@ -196,8 +183,8 @@ def get_starter_class_builder():
                     skill_proficiency_3=Skill.ACROBATICS,
                 ),
                 6: BardLoreLevel6(
-                    spell_1=WizardLevel3Spells.FIREBALL,
-                    spell_2=ClericLevel3Spells.REVIVIFY,
+                    spell_1=Spells.Fireball,
+                    spell_2=Spells.Revivify,
                 ),
                 14: BardLoreLevel14(),
             },

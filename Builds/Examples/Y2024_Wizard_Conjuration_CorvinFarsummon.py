@@ -48,8 +48,8 @@ from CharacterContent.Features.CharacterFeats import (
 )
 from CharacterContent.Items import Weapons
 from CharacterContent.Species import Gnome
-from CharacterContent.Spells import SpellLists as SpellDefinitions
 from Model.AbilityScores import StandardArrayAbilityScores
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def get_starter_class_builder():
@@ -91,54 +91,54 @@ def get_starter_class_builder():
         base_class_level_features=ClassBuilder.BaseClassLevelFeatures(
             base_class_features_by_level={
                 1: WizardLevel1(
-                    cantrip_1=SpellDefinitions.WizardLevel0Spells.FIRE_BOLT,
-                    cantrip_2=SpellDefinitions.WizardLevel0Spells.MAGE_HAND,
-                    cantrip_3=SpellDefinitions.WizardLevel0Spells.PRESTIDIGITATION,
-                    spell_1=SpellDefinitions.WizardLevel1Spells.MAGE_ARMOR,
-                    spell_2=SpellDefinitions.WizardLevel1Spells.SHIELD,
-                    spell_3=SpellDefinitions.WizardLevel1Spells.MAGIC_MISSILE,
-                    spell_4=SpellDefinitions.WizardLevel1Spells.FEATHER_FALL,
+                    cantrip_1=Spells.FireBolt,
+                    cantrip_2=Spells.MageHand,
+                    cantrip_3=Spells.Prestidigitation,
+                    spell_1=Spells.MageArmor,
+                    spell_2=Spells.Shield,
+                    spell_3=Spells.MagicMissile,
+                    spell_4=Spells.FeatherFall,
                 ),
                 2: WizardLevel2(
                     skill_expertise=Skill.ARCANA,
-                    spell=SpellDefinitions.WizardLevel1Spells.FIND_FAMILIAR,
+                    spell=Spells.FindFamiliar,
                 ),
                 3: WizardLevel3(
-                    spell=SpellDefinitions.WizardLevel2Spells.MIRROR_IMAGE,
+                    spell=Spells.MirrorImage,
                 ),
                 4: WizardLevel4(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
                         [(Ability.INTELLIGENCE, 2)]
                     ),
-                    cantrip=SpellDefinitions.WizardLevel0Spells.RAY_OF_FROST,
-                    spell=SpellDefinitions.WizardLevel2Spells.MISTY_STEP,
+                    cantrip=Spells.RayOfFrost,
+                    spell=Spells.MistyStep,
                 ),
                 5: WizardLevel5(
-                    spell_1=SpellDefinitions.WizardLevel3Spells.COUNTERSPELL,
-                    spell_2=SpellDefinitions.WizardLevel3Spells.HASTE,
+                    spell_1=Spells.Counterspell,
+                    spell_2=Spells.Haste,
                 ),
                 6: WizardLevel6(
-                    spell=SpellDefinitions.WizardLevel3Spells.DISPEL_MAGIC,
+                    spell=Spells.DispelMagic,
                 ),
                 7: WizardLevel7(
-                    spell=SpellDefinitions.WizardLevel4Spells.DIMENSION_DOOR,
+                    spell=Spells.DimensionDoor,
                 ),
                 8: WizardLevel8(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
                         [(Ability.CONSTITUTION, 2)]
                     ),
-                    spell=SpellDefinitions.WizardLevel4Spells.BANISHMENT,
+                    spell=Spells.Banishment,
                 ),
                 9: WizardLevel9(
-                    spell_1=SpellDefinitions.WizardLevel5Spells.WALL_OF_FORCE,
-                    spell_2=SpellDefinitions.WizardLevel5Spells.CLOUDKILL,
+                    spell_1=Spells.WallOfForce,
+                    spell_2=Spells.Cloudkill,
                 ),
                 10: WizardLevel10(
-                    cantrip=SpellDefinitions.WizardLevel0Spells.SHOCKING_GRASP,
-                    spell=SpellDefinitions.WizardLevel5Spells.TELEPORTATION_CIRCLE,
+                    cantrip=Spells.ShockingGrasp,
+                    spell=Spells.TeleportationCircle,
                 ),
                 11: WizardLevel11(
-                    spell=SpellDefinitions.WizardLevel6Spells.CHAIN_LIGHTNING,
+                    spell=Spells.ChainLightning,
                 ),
                 12: WizardLevel12(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -149,63 +149,63 @@ def get_starter_class_builder():
                     ),
                 ),
                 13: WizardLevel13(
-                    spell=SpellDefinitions.WizardLevel7Spells.TELEPORT,
+                    spell=Spells.Teleport,
                 ),
                 14: WizardLevel14(
-                    spell=SpellDefinitions.WizardLevel7Spells.FORCECAGE,
+                    spell=Spells.Forcecage,
                 ),
                 15: WizardLevel15(
-                    spell=SpellDefinitions.WizardLevel8Spells.DOMINATE_MONSTER,
+                    spell=Spells.DominateMonster,
                 ),
                 16: WizardLevel16(
                     general_feat=GeneralFeats.AbilityScoreImprovement(
                         [(Ability.INTELLIGENCE, 2)]
                     ),
-                    spell_1=SpellDefinitions.WizardLevel8Spells.ANTIMAGIC_FIELD,
-                    spell_2=SpellDefinitions.WizardLevel8Spells.MIND_BLANK,
+                    spell_1=Spells.AntimagicField,
+                    spell_2=Spells.MindBlank,
                 ),
                 17: WizardLevel17(
-                    spell=SpellDefinitions.WizardLevel9Spells.METEOR_SWARM,
+                    spell=Spells.MeteorSwarm,
                 ),
                 18: WizardLevel18(
-                    spell=SpellDefinitions.WizardLevel9Spells.FORESIGHT,
+                    spell=Spells.Foresight,
                 ),
                 19: WizardLevel19(
                     epic_boon=EpicBoon.DummyEpicBoon(),
-                    spell=SpellDefinitions.WizardLevel9Spells.WISH,
+                    spell=Spells.Wish,
                 ),
                 20: WizardLevel20(
-                    spell=SpellDefinitions.WizardLevel9Spells.TIME_STOP,
+                    spell=Spells.TimeStop,
                 ),
             },
             subclass_features_by_level={
                 3: WizardConjurerLevel3(
-                    spell_1=SpellDefinitions.ConjurationLevel1Spells.GREASE,
-                    spell_2=SpellDefinitions.ConjurationLevel2Spells.CLOUD_OF_DAGGERS,
+                    spell_1=Spells.Grease,
+                    spell_2=Spells.CloudOfDaggers,
                 ),
                 5: WizardConjurerLevel5(
-                    spell=SpellDefinitions.ConjurationLevel3Spells.SUMMON_FEY,
+                    spell=Spells.SummonFey,
                 ),
                 6: WizardConjurerLevel6(),
                 7: WizardConjurerLevel7(
-                    spell=SpellDefinitions.ConjurationLevel4Spells.SUMMON_ABERRATION,
+                    spell=Spells.SummonAberration,
                 ),
                 9: WizardConjurerLevel9(
-                    spell=SpellDefinitions.ConjurationLevel5Spells.CONJURE_ELEMENTAL,
+                    spell=Spells.ConjureElemental,
                 ),
                 10: WizardConjurerLevel10(),
                 11: WizardConjurerLevel11(
-                    spell=SpellDefinitions.ConjurationLevel6Spells.SUMMON_FIEND,
+                    spell=Spells.SummonFiend,
                 ),
                 13: WizardConjurerLevel13(
-                    spell=SpellDefinitions.ConjurationLevel7Spells.PLANE_SHIFT,
+                    spell=Spells.PlaneShift,
                 ),
                 14: WizardConjurerLevel14(),
                 15: WizardConjurerLevel15(
-                    spell=SpellDefinitions.ConjurationLevel8Spells.MAZE,
+                    spell=Spells.Maze,
                 ),
                 17: WizardConjurerLevel17(
-                    spell=SpellDefinitions.ConjurationLevel9Spells.GATE,
+                    spell=Spells.Gate,
                 ),
             },
         ),

@@ -12,17 +12,8 @@ from Core.Definitions import WarlockSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Warlock import (
     WarlockGreatOldOneFeatures,
 )
-from CharacterContent.Spells.SpellLists import (
-    BardLevel1Spells,
-    BardLevel5Spells,
-    SorcererLevel2Spells,
-    SorcererLevel3Spells,
-    SorcererLevel4Spells,
-    SorcererLevel5Spells,
-    WarlockLevel1Spells,
-    WarlockLevel3Spells,
-    WarlockLevel4Spells,
-)
+from CharacterContent.Spells import SpellClasses as Spells
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
@@ -35,10 +26,10 @@ class WarlockGreatOldOneLevel3(ClassBuilder.SubclassLevel3):
         data.add_feature(WarlockGreatOldOneFeatures.GreatOldOneSpells())
         data.add_feature(WarlockGreatOldOneFeatures.AwakenedMind())
         data.add_feature(WarlockGreatOldOneFeatures.PsychicSpells())
-        data.add_spell(SorcererLevel2Spells.DETECT_THOUGHTS)
-        data.add_spell(BardLevel1Spells.DISSONANT_WHISPERS)
-        data.add_spell(SorcererLevel2Spells.PHANTASMAL_FORCE)
-        data.add_spell(WarlockLevel1Spells.TASHAS_HIDEOUS_LAUGHTER)
+        data.add_spell(Spells.DetectThoughts)
+        data.add_spell(Spells.DissonantWhispers)
+        data.add_spell(Spells.PhantasmalForce)
+        data.add_spell(Spells.TashasHideousLaughter)
 
 
 @attr.dataclass
@@ -48,8 +39,8 @@ class WarlockGreatOldOneLevel5(ClassBuilder.SubclassLevel5):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(SorcererLevel3Spells.CLAIRVOYANCE)
-        data.add_spell(WarlockLevel3Spells.HUNGER_OF_HADAR)
+        data.add_spell(Spells.Clairvoyance)
+        data.add_spell(Spells.HungerOfHadar)
 
 
 @attr.dataclass
@@ -72,8 +63,8 @@ class WarlockGreatOldOneLevel7(ClassBuilder.SubclassLevel7):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(SorcererLevel4Spells.CONFUSION)
-        data.add_spell(WarlockLevel4Spells.SUMMON_ABERRATION)
+        data.add_spell(Spells.Confusion)
+        data.add_spell(Spells.SummonAberration)
 
 
 @attr.dataclass
@@ -83,8 +74,8 @@ class WarlockGreatOldOneLevel9(ClassBuilder.SubclassLevel9):
         self,
         data: Grants,
     ) -> None:
-        data.add_spell(BardLevel5Spells.MODIFY_MEMORY)
-        data.add_spell(SorcererLevel5Spells.TELEKINESIS)
+        data.add_spell(Spells.ModifyMemory)
+        data.add_spell(Spells.Telekinesis)
 
 
 @attr.dataclass
@@ -125,7 +116,7 @@ class WarlockGreatOldOneMulticlassBuilder(WarlockMulticlassBuilder):
         self,
         warlock_level_features: ClassBuilder.BaseClassLevelFeatures,
         warlock_level: int,
-        replace_spells: Optional[dict[str, str]] = None,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
         super().__init__(
             warlock_level_features=warlock_level_features,

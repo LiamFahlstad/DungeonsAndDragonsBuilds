@@ -23,7 +23,6 @@ from Model.Content.Improvements import (
 from Model.Creatures.Combatants import CreatureForm
 from Core.Definitions import Ability, CharacterClass, Language, Skill, ArmorType
 from CharacterContent.Items.Weapons import WeaponProficiency
-from CharacterContent.Spells.SpellLists import DruidLevel1Spells
 from Model.Spells import FeatureSpell
 from Model.View import CharacterView
 from Model.Ledger.LedgerWriter import LedgerWriter
@@ -38,6 +37,7 @@ from Model.Content.FeatureText import (
 from CharacterContent.Features.ClassFeatures.SpellcastingTable import (
     spellcasting_table,
 )
+from CharacterContent.Spells import SpellClasses as Spells
 
 # The Druid Features table's Cantrips and Prepared Spells columns, levels 1-20.
 DRUID_CANTRIPS = (2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4)
@@ -121,7 +121,7 @@ class Druidic(Feature):
     def granted_spells(self) -> list[FeatureSpell]:
         return [
             FeatureSpell(
-                DruidLevel1Spells.SPEAK_WITH_ANIMALS,
+                Spells.SpeakWithAnimals,
                 ruling="Always prepared",
                 source="Druidic",
             )
