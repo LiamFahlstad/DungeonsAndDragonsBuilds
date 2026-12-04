@@ -116,7 +116,7 @@ class ExtraAttack(Feature):
     def __init__(self):
         super().__init__(name="Extra Attack", origin="College of Valor Bard Level 6")
 
-    def attacks_per_attack_action(self, character: CharacterView) -> int:
+    def attacks_per_attack_action(self, character: CharacterView | None) -> int:
         # "You can attack twice instead of once whenever you take the Attack
         # action on your turn."
         return 2

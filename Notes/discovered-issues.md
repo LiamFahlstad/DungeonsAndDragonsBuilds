@@ -574,17 +574,6 @@ Dazzling Footwork says an Unarmed Strike can use Dexterity for its attack rolls 
 **History**
 - 2026-11-28 feature-combat-effects: found
 
-### DI-133 · Design smell: Feature hooks get None where a CharacterView is declared
-- **Status:** in-progress
-- **Area:** design-smell
-- **Where:** `Combat/Effects/always_on.py:79`, `Combat/Fight/attack_action.py:29`, `Combat/Fight/auras.py:72`
-
-combat_modifiers, attacks_per_attack_action and aura (Model/Content/Feature.py) are typed to take a CharacterView, but the combat code passes char.get('_stat_block'), which is None for a combatant with features and no sheet (tests build those; in the app only players have _feature_objects, always with a Character sheet). The old getattr probes hid this from pyright; Phase 1.1 of Notes/getattr-cleanup-plan.md made the calls plain and pyright now reports 3 reportArgumentType errors. Fragile because a feature override that reads its character crashes on None with no type warning. Fix options: hooks take CharacterView | None; or features_of yields (sheet, features) and skips hooks without a sheet, with the tests giving their fakes a sheet.
-
-**History**
-- 2026-12-02 claude-main-session: found
-- 2026-12-02 claude-main-session: marked in-progress; In getattr-cleanup-plan.md, phase 2 (step 2.6)
-
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount
@@ -1478,6 +1467,18 @@ save_plan moved to Combat/Effects/roll_plans.py in 5e710eb2; the test still impo
 - 2026-11-30 main-session: found
 - 2026-11-30 main-session: marked fixed; Import save_plan from Combat.Effects.roll_plans (with dice plan step 3)
 
+### DI-133 · Design smell: Feature hooks get None where a CharacterView is declared
+- **Status:** fixed · 2026-12-04 · uncommitted
+- **Area:** design-smell
+- **Where:** `Combat/Effects/always_on.py:79`, `Combat/Fight/attack_action.py:29`, `Combat/Fight/auras.py:72`
+
+combat_modifiers, attacks_per_attack_action and aura (Model/Content/Feature.py) are typed to take a CharacterView, but the combat code passes char.get('_stat_block'), which is None for a combatant with features and no sheet (tests build those; in the app only players have _feature_objects, always with a Character sheet). The old getattr probes hid this from pyright; Phase 1.1 of Notes/getattr-cleanup-plan.md made the calls plain and pyright now reports 3 reportArgumentType errors. Fragile because a feature override that reads its character crashes on None with no type warning. Fix options: hooks take CharacterView | None; or features_of yields (sheet, features) and skips hooks without a sheet, with the tests giving their fakes a sheet.
+
+**History**
+- 2026-12-02 claude-main-session: found
+- 2026-12-02 claude-main-session: marked in-progress; In getattr-cleanup-plan.md, phase 2 (step 2.6)
+- 2026-12-04 claude-main-session: marked fixed; Q7 as suggested: combat_modifiers, attacks_per_attack_action and aura take CharacterView | None on Feature and its 23 overrides; Aura of Protection gives no aura without a sheet. Pyright: the 3 errors are gone (getattr-cleanup-plan R5)
+
 ### DI-134 · tests/test_layering.py fails on HEAD: CombatAdjustments imports content behind TYPE_CHECKING; six tests use typing.cast
 - **Status:** fixed · 2026-12-04 · uncommitted
 - **Area:** character-engine-dev
@@ -1567,6 +1568,17 @@ These looked a feature up in the combatant's _feature_objects, which holds only 
 **History**
 - 2026-12-04 claude-main-session: found
 - 2026-12-04 claude-main-session: marked fixed; always_on.feature_named(char, name) looks among features_of (the sheet's features with their extensions); rests, feature_uses_left, the log replay, picked_feature and the badge card tooltip use it. tests/test_fight_rests.py::test_an_extension_with_its_own_uses_gets_them_back.
+
+### DI-142 · A player's own senses never reached the battle map
+- **Status:** fixed · 2026-12-04 · uncommitted
+- **Area:** combat-simulator
+- **Where:** `Combat/Arena/senses.py:128`
+
+sense_ranges read getattr(char['_stat_block'], 'senses', None) and kept it only if it was a dict, but Character.senses is a method, so a player's Darkvision (and other sheet senses) was always skipped; only the test's fake sheet, with a senses dict, worked. Found while removing the probe (getattr-cleanup-plan R5).
+
+**History**
+- 2026-12-04 claude-main-session: found
+- 2026-12-04 claude-main-session: marked fixed; sense_ranges reads sheet.senses() when the sheet is a Character; test_arena_senses uses a real build's sheet
 
 ## Won't fix
 

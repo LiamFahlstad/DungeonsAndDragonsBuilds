@@ -30,7 +30,7 @@ class FeyAncestry(Feature):
     def __init__(self):
         super().__init__(name="Fey Ancestry", origin="Elf Trait", usage_tags=["buff"])
 
-    def combat_modifiers(self, character: CharacterView) -> tuple[Modifier, ...]:
+    def combat_modifiers(self, character: CharacterView | None) -> tuple[Modifier, ...]:
         # "Advantage on saving throws you make to avoid or end the Charmed
         # condition."
         return (

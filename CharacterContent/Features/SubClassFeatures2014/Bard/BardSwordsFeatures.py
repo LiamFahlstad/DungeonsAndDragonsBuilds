@@ -115,7 +115,7 @@ class ExtraAttack(Feature):
             usage_tags=["damage"],
         )
 
-    def attacks_per_attack_action(self, character: CharacterView) -> int:
+    def attacks_per_attack_action(self, character: CharacterView | None) -> int:
         # "You can attack twice instead of once whenever you take the Attack
         # action on your turn."
         return 2

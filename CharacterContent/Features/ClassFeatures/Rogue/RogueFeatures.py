@@ -448,7 +448,7 @@ class Evasion(Feature):
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.SELF
 
-    def combat_modifiers(self, character: CharacterView) -> tuple[Modifier, ...]:
+    def combat_modifiers(self, character: CharacterView | None) -> tuple[Modifier, ...]:
         # Always on: counted in the saves the simulator rolls (plan step 9.5).
         return (EvasionModifier(),)
 

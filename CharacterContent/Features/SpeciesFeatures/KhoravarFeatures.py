@@ -36,7 +36,7 @@ class FeyAncestry(Feature):
             usage_tags=["buff"],
         )
 
-    def combat_modifiers(self, character: CharacterView) -> tuple[Modifier, ...]:
+    def combat_modifiers(self, character: CharacterView | None) -> tuple[Modifier, ...]:
         # "Advantage on saving throws you make to avoid or end the Charmed
         # condition."
         return (

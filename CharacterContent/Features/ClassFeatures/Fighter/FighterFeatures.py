@@ -243,7 +243,7 @@ class ExtraAttack(Feature):
     def __init__(self):
         super().__init__(name="Extra Attack", origin="Fighter Level 5")
 
-    def attacks_per_attack_action(self, character: CharacterView) -> int:
+    def attacks_per_attack_action(self, character: CharacterView | None) -> int:
         # "You can attack twice instead of once whenever you take the Attack
         # action on your turn."
         return 2
@@ -372,7 +372,7 @@ class TwoExtraAttacks(Feature):
     def __init__(self):
         super().__init__(name="Two Extra Attacks", origin="Fighter Level 11")
 
-    def attacks_per_attack_action(self, character: CharacterView) -> int:
+    def attacks_per_attack_action(self, character: CharacterView | None) -> int:
         # "You can attack three times instead of once whenever you take the
         # Attack action on your turn."
         return 3
@@ -436,7 +436,7 @@ class ThreeExtraAttacks(Feature):
     def __init__(self):
         super().__init__(name="Three Extra Attacks", origin="Fighter Level 20")
 
-    def attacks_per_attack_action(self, character: CharacterView) -> int:
+    def attacks_per_attack_action(self, character: CharacterView | None) -> int:
         # "You can attack four times instead of once whenever you take the
         # Attack action on your turn."
         return 4

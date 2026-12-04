@@ -38,6 +38,7 @@ from Model.Content.Effect import Effect
 from Model.Content.Feature import Feature
 from Model.Content.FightingStyle import FightingStyle
 from Model.Content.Item import Item
+from Model.Content.UnarmedStrikeEffects import unarmed_strike_dc
 from Model.Content.Weapon import AbstractWeapon
 from Model.Ledger.Ledger import Ledger
 from Model.Ledger.LedgerWriter import LedgerWriter
@@ -302,6 +303,13 @@ class Character:
         return any(
             isinstance(f, feature_type) for f in self.iter_features_with_extensions()
         )
+
+    def unarmed_strike_dc(self) -> Optional[int]:
+        """The save DC of this character's Grapple and Shove (8 + its Unarmed
+        Strike's ability modifier + Proficiency Bonus), or None when it has
+        no Unarmed Strike."""
+        strike = next((w for w in self.weapons if w.is_unarmed_strike), None)
+        return None if strike is None else unarmed_strike_dc(strike, self)
 
     def get_features_by_type(self, feature_type: type[FeatureT]) -> list[FeatureT]:
         return [

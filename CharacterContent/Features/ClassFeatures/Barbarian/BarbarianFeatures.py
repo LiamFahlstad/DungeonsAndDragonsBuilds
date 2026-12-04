@@ -274,7 +274,7 @@ class DangerSenseText(Feature):
     def __init__(self):
         super().__init__(name="Danger Sense", origin="Barbarian Level 2")
 
-    def combat_modifiers(self, character: CharacterView) -> tuple[Modifier, ...]:
+    def combat_modifiers(self, character: CharacterView | None) -> tuple[Modifier, ...]:
         # "Advantage on Dexterity saving throws unless you have the Incapacitated
         # condition." (DangerSense gives it on the sheet, which the fight doesn't read.)
         return (
@@ -408,7 +408,7 @@ class ExtraAttack(Feature):
     def __init__(self):
         super().__init__(name="Extra Attack", origin="Barbarian Level 5")
 
-    def attacks_per_attack_action(self, character: CharacterView) -> int:
+    def attacks_per_attack_action(self, character: CharacterView | None) -> int:
         # "You can attack twice instead of once whenever you take the Attack
         # action on your turn."
         return 2

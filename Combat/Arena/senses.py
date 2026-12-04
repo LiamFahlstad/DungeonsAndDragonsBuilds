@@ -43,6 +43,7 @@ from Combat.Arena.terrain import DARK as PAINTED_DARK
 from Combat.Effects.modifiers import has_condition, modifiers_on
 from Combat.Effects.sight import UNKNOWN, Seen
 from Core.Definitions import Condition, Sense
+from Model.Character import Character
 from Model.Content.CombatArea import AreaSight, CombatArea
 from Model.Content.CombatModifiers import Vision
 
@@ -125,10 +126,12 @@ def sense_ranges(char: dict) -> dict[Sense, int]:
         feet = char.get(name)
         if isinstance(feet, int) and not isinstance(feet, bool) and feet > 0:
             add(sense, feet)
-    sheet_senses = getattr(char.get("_stat_block"), "senses", None)
-    if isinstance(sheet_senses, dict):
-        for sense, feet in sheet_senses.items():
-            if isinstance(sense, Sense) and isinstance(feet, int) and feet > 0:
+    # A monster's stat block has `senses` too, but as its text: the fields
+    # above are what it gives.
+    sheet = char.get("_stat_block")
+    if isinstance(sheet, Character):
+        for sense, feet in sheet.senses().items():
+            if feet > 0:
                 add(sense, feet)
     for vision in _visions(char):
         for sense, name in _VISION_FIELDS.items():

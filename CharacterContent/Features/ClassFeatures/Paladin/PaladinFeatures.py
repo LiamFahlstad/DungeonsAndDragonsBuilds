@@ -450,7 +450,7 @@ class ExtraAttack(Feature):
     def __init__(self):
         super().__init__(name="Extra Attack", origin="Paladin Level 5")
 
-    def attacks_per_attack_action(self, character: CharacterView) -> int:
+    def attacks_per_attack_action(self, character: CharacterView | None) -> int:
         # "You can attack twice instead of once whenever you take the Attack
         # action on your turn."
         return 2
@@ -540,11 +540,14 @@ class AuraOfProtection(Feature):
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.ALLY
 
-    def aura(self, character: CharacterView) -> Aura:
+    def aura(self, character: CharacterView | None) -> Aura | None:
         # "You and your allies in the aura gain a bonus to saving throws equal
         # to your Charisma modifier (minimum bonus of +1)", in a 10-foot
         # Emanation, 30 feet with Aura Expansion (Paladin 18). Its owner's
         # own bonus is on the sheet (apply), so only its allies get it here.
+        # Its size and bonus are the sheet's: none without one.
+        if character is None:
+            return None
         level = character.get_class_level(CharacterClass.PALADIN)
         bonus = max(1, character.get_charisma_modifier())
         return Aura(

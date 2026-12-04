@@ -81,10 +81,10 @@ The most-probed names are `value` (11), `name` (8), `is_unarmed_strike` (5),
 
 | Phase | Step | State |
 |---|---|---|
-| 1 | Read declared members plainly (group A) | **Done** except 1.4 and `_status_label` (2026-12-02, R1) |
+| 1 | Read declared members plainly (group A) | **Done** (2026-12-02, R1; 1.4, `_status_label` and `senses` 2026-12-04, R5) |
 | G | Guard test listing every remaining literal probe | **Done** (2026-12-02, R2) |
-| 2 | Named capabilities for unions (group B) | **Done** except 2.6 (2026-12-02, R2) |
-| 3 | One type for enum values (group D) | **Done** (2026-12-02, R3) |
+| 2 | Named capabilities for unions (group B) | **Done** (2026-12-02, R2; 2.6 2026-12-04, R5) |
+| 3 | One type for enum values (group D) | **Done** (2026-12-02, R3); 3.4 done by spell-identity-plan (2026-12-04, R4) |
 | 4 | Stat-block abilities stay objects through a log (group C) | Not started |
 | 5 | Character Creator descriptions (group F) | Not started |
 | 6 | Field validators instead of name loops (group E, optional) | Not started |
@@ -203,14 +203,11 @@ read can take more lines than its probe), `tests/test_combat_modifiers.py`,
   `isinstance(value, Enum)`. Or the enums become `StrEnum`, whose `str()` is
   its value, and the helper isn't needed at all (Q3).
 
-- **3.4 Spell choices as enums (DI-135).** The other feats whose spell
-  choices are typed `str` (Magic Initiate and its per-class subclasses, Epic
-  Boon of Spell Recall, ...: 19 parameters) take the `StrEnum`s they allow,
-  as Fey Touched does (R3). That gives pyright a check at each build and the
-  creator a list. First check that every build passes enum members.
-  *May be superseded* by [spell-identity-plan.md](spell-identity-plan.md),
-  which replaces the spell enums with the spell classes and does this for
-  every choice at once. Hold off until that concept is decided.
+- **3.4 Spell choices (DI-135).** *Done by*
+  [spell-identity-plan.md](spell-identity-plan.md) steps 4-6 (2026-12-04),
+  not here: the spell enums are gone, and every spell choice is an
+  `Annotated[SpellPick, <list>]` holding a spell class, checked with
+  `<list>.pick()`. See R4.
 
 *Verify:* `tests/test_save_gates.py`, `tests/test_fight_wild_shape.py`,
 `tests/test_combat_ui_wild_shape.py`, `tests/test_fight_log.py`,
@@ -347,8 +344,8 @@ guard test G as `"stays: <why>"`.
 
 | DI | Smell | Where | Group | Phase | State |
 |---|---|---|---|---|---|
-| DI-133 | Feature hooks get `None` where a `CharacterView` is declared | `always_on.py:79`, `attack_action.py:29`, `auras.py:72` | B (a value with two shapes) | 2 (new step 2.6) | in-progress |
-| DI-135 | Feat spell choices typed `str`, not the enums they allow | `OriginFeats.py:330`, `GeneralFeats.py:3500`, `EpicBoon.py:402` | D (an enum or its text) | 3 (new step 3.4) | in-progress |
+| DI-133 | Feature hooks get `None` where a `CharacterView` is declared | `always_on.py:79`, `attack_action.py:29`, `auras.py:72` | B (a value with two shapes) | 2 (new step 2.6) | fixed (2026-12-04, R5) |
+| DI-135 | Feat spell choices typed `str`, not the enums they allow | `OriginFeats.py:330`, `GeneralFeats.py:3500`, `EpicBoon.py:402` | D (an enum or its text) | 3 (new step 3.4) | fixed (2026-12-04, by spell-identity-plan; R4) |
 
 ## Open questions
 
@@ -374,24 +371,23 @@ guard test G as `"stays: <why>"`.
   fields when the catalog no longer has it. This matches explicit-attributes
   Q3's "upgrade at load" pattern.
 
-- **Q5. How does content ask for the unarmed strike (1.4)?** `CharacterView`
-  exposes answers, not parts. *Suggestion:* add an answer such as
-  `unarmed_strike() -> AbstractWeapon | None` to the view, and implement it
-  on `Character`.
-- **Q6. `_status_label` before the window exists (1.8)?** *Suggestion:*
-  `_log_event` clears the status only when one is shown, with a
-  `_status_shown` flag that `_show_status` sets. The label then never needs
-  to be checked.
-- **Q7. What do the Feature hooks take for a sheetless combatant (2.6,
-  DI-133)?** *Suggestion:* the hooks are declared as taking
-  `CharacterView | None`, which says what already happens. The alternative
-  is to skip a feature's hooks when its combatant has no sheet, which
-  changes behaviour for the tests' sheetless fakes and needs them given a
-  sheet.
-
 ## Decisions
 
-None yet.
+Taken as suggested when the user said "start working on it" (2026-12-04),
+except where a revision says otherwise.
+
+- **Q5. Content asks for the unarmed strike's DC, not the weapon (1.4).**
+  The suggested `unarmed_strike() -> AbstractWeapon | None` returns a part,
+  which the view forbids, and `Model/View.py` can't import `AbstractWeapon`
+  without an import cycle (`Weapon.py` imports the view). So the answer is
+  `CharacterView.unarmed_strike_dc() -> int | None`, the one number
+  Grappler needs. See R5.
+- **Q6. `_status_shown` flag (1.8).** `_show_status` sets it, and
+  `_clear_status` clears the label only while it's set, so the label is
+  never checked for existing.
+- **Q7. The Feature hooks take `CharacterView | None` (2.6, DI-133).** It
+  says what already happens, and the about 60 sheetless test fakes keep
+  working.
 
 ## Revisions
 
@@ -516,6 +512,69 @@ None yet.
     (DI-127, DI-131, DI-134) apart from the long-file cap above, which now
     passes. Pyright is unchanged: 237 errors, none new.
 
+- **R4. The spell enums are deleted (2026-12-04).** This was
+  [spell-identity-plan.md](spell-identity-plan.md) steps 4-6 (commits
+  `9f408e12`, `00d6b7a2`, `2ea71eab`), not a step of this plan. Recorded
+  here because it supersedes part of R3 and closes 3.4.
+  - *R3's spell parts are out of date.* `FeyTouchedSpell`,
+    `ShadowTouchedSpell` and the spell `StrEnum`s no longer exist. Fey
+    Touched's `spell` is `Annotated[SpellPick, FEY_TOUCHED_SPELLS] | None`,
+    which holds a spell class, and `__init__` checks it with
+    `FEY_TOUCHED_SPELLS.pick(spell, "Fey Touched")`. Shadow Touched works
+    the same way. Magic Initiate's `_resolve_spell_enum` is gone. The
+    creator offers a spell choice through `EditorKind.SPELL` /
+    `SpellEditor`, not `EditorKind.ENUM`.
+  - *3.4 / DI-135 fixed.* Every feat's spell choice, and the 302 builder
+    fields, are `Annotated[SpellPick, <list>]` checked by `pick()`. Magic
+    Connoisseur was the last one typed `str`.
+  - *`enum_text` has fewer callers.* `PlayerCombatant` builds each spell from
+    `grant.spell` and names it with `grant.name`, so it no longer calls the
+    helper. It's left for the `(str, Enum)` values in the combat UI
+    (`dialogs_mixin._display`, the cards' condition immunities) and
+    `CreatureStatBlocks`. Q3 (`StrEnum`) is still open for those.
+  - *Guard test G:* the `stays` entry for `EnumEditor.__init__`'s
+    `__module__` went with the creator's spell-enum panel. 20 literal probes
+    are left (23 in R3's count, 21 by the same `git grep` at `3f53e3ed`),
+    all `getattr` with a default; no `hasattr` is left:
+    - phase 1 (4): Grappler's `weapons` / `is_unarmed_strike` (1.4, Q5),
+      `_status_label` (1.8, Q6), and `senses.sense_ranges`'s
+      `getattr(char.get("_stat_block"), "senses", None)`, a sheet or stat
+      block probe like 1.6, which the inventory missed;
+    - phase 4 (9) and phase 5 (6), as listed in the inventory;
+    - one `stays` (`SpellClassConverter`'s AST nodes).
+  - *Still open:* 1.4, `_status_label`, 2.6 (DI-133, Q7), and Phases 4-6.
+
+- **R5. Phase 1 and 2 leftovers (2026-12-04).** 4 more probes are gone: 20
+  before, 16 now (9 phase 4, 6 phase 5, 1 stays). Phases 1 and 2 are done.
+  - *1.4 (Q5, revised):* `CharacterView.unarmed_strike_dc()`, which
+    `Character` answers from its Unarmed Strike (`None` without one).
+    `Model/Content/UnarmedStrikeEffects.py` has `unarmed_strike_dc(weapon,
+    character)`, which both use, and `unarmed_strike_rows(dc)`, the rows
+    for a known DC. `unarmed_strike_effects(weapon, character)` is the two
+    together, for the weapon row's picker. Grappler reads
+    `character.unarmed_strike_dc()` and takes its Grapple row from
+    `unarmed_strike_rows`.
+  - *`_status_label` (Q6):* `CombatWindowState._status_shown: bool = False`.
+  - *`senses`:* `sense_ranges` checks `isinstance(sheet, Character)` and
+    reads `sheet.senses()`. A monster's stat block has `senses` too, as its
+    text, but its fields (`darkvision_ft`, ...) are what it gives.
+    *Found:* `Character.senses` is a method, so the probe got a bound method,
+    the `isinstance(..., dict)` check skipped it, and a player's own senses
+    (an Elf's Darkvision) never reached the battle map. Only the test's fake
+    sheet, whose `senses` was a dict, passed. DI-142, fixed here.
+    `tests/test_arena_senses.py` now uses a real build's sheet (Kodiak,
+    Darkvision 120 ft).
+  - *2.6 (Q7):* `combat_modifiers`, `attacks_per_attack_action` and `aura`
+    take `CharacterView | None` on `Feature` and on all 23 overrides (a
+    signature change only). Aura of Protection, the only override that reads
+    its character, gives no aura without a sheet. DI-133 fixed.
+  - *Tests:* the guard test, `test_contracts.py`, `test_layering.py`,
+    `test_combat_ui_structure.py`, `test_picker_rows.py` (no golden change),
+    the aura, always-on, attack-action, Grappler, hit and strike trigger
+    tests, and every arena test: all pass. Pyright on `Combat/`,
+    `CharacterContent/` and `Model/`: 0 errors. DI-133's 3 are gone.
+  - *Next:* Phase 4 (Q4 open).
+
 ## Discovered issues
 
-None yet.
+- DI-142 (R5): a player's own senses never reached the battle map. Fixed.

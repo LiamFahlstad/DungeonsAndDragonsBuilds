@@ -41,7 +41,7 @@ class GnomishCunning(Feature):
     def apply(self, ledger_writer: LedgerWriter) -> None:
         self._advantage.apply(ledger_writer)
 
-    def combat_modifiers(self, character: CharacterView) -> tuple[Modifier, ...]:
+    def combat_modifiers(self, character: CharacterView | None) -> tuple[Modifier, ...]:
         # "Advantage on Intelligence, Wisdom, and Charisma saving throws." Its
         # SavingThrowAdvantage is the sheet's, which the fight doesn't read.
         return (

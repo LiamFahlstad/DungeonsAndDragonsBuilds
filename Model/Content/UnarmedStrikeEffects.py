@@ -60,14 +60,26 @@ _CHOOSES = (
 )
 
 
+def unarmed_strike_dc(weapon: AbstractWeapon, character: CharacterView) -> int:
+    """The Grapple's and the Shove's DC for the wielder of `weapon`, an
+    Unarmed Strike: 8 + its ability modifier + Proficiency Bonus."""
+    return (
+        8
+        + weapon.attack_ability_modifier(character)
+        + character.get_proficiency_bonus()
+    )
+
+
 def unarmed_strike_effects(
     weapon: AbstractWeapon, character: CharacterView
 ) -> list[CombatEffect]:
     """The Grapple's and the Shove's rows for the wielder of `weapon`, an
-    Unarmed Strike, with their DC worked out (8 + the Unarmed Strike's
-    ability modifier + Proficiency Bonus)."""
-    dc = 8 + weapon.attack_ability_modifier(character)
-    dc += character.get_proficiency_bonus()
+    Unarmed Strike, with their DC worked out."""
+    return unarmed_strike_rows(unarmed_strike_dc(weapon, character))
+
+
+def unarmed_strike_rows(dc: int) -> list[CombatEffect]:
+    """The Grapple's and the Shove's rows, with save DC `dc`."""
 
     def row(
         name: str,

@@ -65,7 +65,7 @@ from Model.Content.CombatModifiers import (
     Speed,
 )
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
-from Model.Content.UnarmedStrikeEffects import GRAPPLE, unarmed_strike_effects
+from Model.Content.UnarmedStrikeEffects import GRAPPLE, unarmed_strike_rows
 from Model.Content.StandardActions import DASH, DODGE, HIDE, take_actions
 from Core.Definitions import Die
 from Core.Dice import Dice
@@ -644,19 +644,10 @@ class Grappler(_AbilityScoreFeat):
         # and the Grapple option. You can use this benefit only once per
         # turn": the Unarmed Strike's Grapple row, asked as it hits. Its
         # Advantage against a creature it grapples is plan step 9.2's.
-        strike = next(
-            (
-                weapon
-                for weapon in getattr(character, "weapons", ())
-                if getattr(weapon, "is_unarmed_strike", False)
-            ),
-            None,
-        )
-        if strike is None:
+        dc = character.unarmed_strike_dc()
+        if dc is None:
             return []
-        grapple = next(
-            e for e in unarmed_strike_effects(strike, character) if e.name == GRAPPLE
-        )
+        grapple = next(e for e in unarmed_strike_rows(dc) if e.name == GRAPPLE)
         trigger = CombatTrigger(
             TriggerEvent.HIT,
             attacks=AttackKind.UNARMED,
@@ -1801,7 +1792,7 @@ class WarCaster(_AbilityScoreFeat):
     _NAME = "War Caster"
     _ABILITIES = (Ability.INTELLIGENCE, Ability.WISDOM, Ability.CHARISMA)
 
-    def combat_modifiers(self, character: CharacterView) -> tuple[Modifier, ...]:
+    def combat_modifiers(self, character: CharacterView | None) -> tuple[Modifier, ...]:
         # "Advantage on Constitution saving throws that you make to maintain Concentration."
         return (
             D20Mode(

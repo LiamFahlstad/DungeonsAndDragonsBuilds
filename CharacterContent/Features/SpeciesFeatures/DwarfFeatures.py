@@ -50,7 +50,7 @@ class DwarvenResilience(Feature):
     def apply(self, ledger_writer: LedgerWriter):
         self._resistance.apply(ledger_writer)
 
-    def combat_modifiers(self, character: CharacterView) -> tuple[Modifier, ...]:
+    def combat_modifiers(self, character: CharacterView | None) -> tuple[Modifier, ...]:
         # "Advantage on saving throws you make to avoid or end the Poisoned
         # condition." Its Resistance is on the sheet.
         return (

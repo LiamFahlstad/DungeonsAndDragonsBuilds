@@ -143,6 +143,7 @@ class WindowMixin(CombatWindowState):
         """Say why nothing happened, under Source/Target, for a few seconds or
         until something does (_log_event clears it)."""
         self._status_label.setText(text)
+        self._status_shown = True
         self._status_timer.start()
 
     def _escape_pressed(self):
@@ -180,10 +181,11 @@ class WindowMixin(CombatWindowState):
         self._apply_panel_settings()
 
     def _clear_status(self):
-        # Replaying a log logs events before the window (and label) exist.
-        label = getattr(self, "_status_label", None)
-        if label is not None:
-            label.setText("")
+        # Only _show_status sets the label, so nothing shown means nothing
+        # to clear, as while a log replays before the window exists.
+        if self._status_shown:
+            self._status_label.setText("")
+            self._status_shown = False
 
     def _update_combo_sensitive_shortcuts(self, _old, new):
         """Disable every combo-sensitive shortcut while a combo box has focus,

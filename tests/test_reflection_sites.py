@@ -43,24 +43,6 @@ KINDS = ("stays: ", "phase ")
 
 # (file, dotted scope, probed name): why it's there.
 PROBES: dict[tuple[str, str, str], str] = {
-    # Phase 1 leftovers: a sheet or not (1.6), the status label (Q6), the
-    # unarmed strike (Q5).
-    ("Combat/Arena/senses.py", "sense_ranges", "senses"): "phase 1",
-    (
-        "Combat/CombatUIQt/window_mixin.py",
-        "WindowMixin._clear_status",
-        "_status_label",
-    ): ("phase 1"),
-    (
-        "CharacterContent/Features/CharacterFeats/GeneralFeats.py",
-        "Grappler.combat_effects",
-        "weapons",
-    ): "phase 1",
-    (
-        "CharacterContent/Features/CharacterFeats/GeneralFeats.py",
-        "Grappler.combat_effects",
-        "is_unarmed_strike",
-    ): "phase 1",
     # Phase 4: a stat-block ability, or the dict it becomes in a saved log.
     ("Combat/Arena/speeds.py", "_trait_names", "name"): "phase 4",
     ("Combat/CombatUIQt/arena_mixin.py", "_has_trait", "name"): "phase 4",

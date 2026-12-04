@@ -177,6 +177,8 @@ class CombatWindowState:
     # Read the first time they're needed (DialogsMixin, SpellsMixin).
     _rules_cache: list[Rule] | None = None
     _spells_cache: list | None = None
+    # Whether _status_label holds a _show_status message to clear.
+    _status_shown: bool = False
     _checked_attack: PendingAttack | None = None
     # The player link. It listens only once the GM starts it (TurnPanelMixin
     # publishes to it, DialogsMixin._show_player_link_dialog controls it).

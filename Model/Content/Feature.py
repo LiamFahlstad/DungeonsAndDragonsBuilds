@@ -443,7 +443,7 @@ class Feature(Effect):
         features that don't."""
         return None
 
-    def combat_modifiers(self, character: CharacterView) -> tuple[Modifier, ...]:
+    def combat_modifiers(self, character: CharacterView | None) -> tuple[Modifier, ...]:
         """Override when this feature, always on, changes a roll the combat
         simulator makes for `character` (Model/Content/CombatModifiers.py),
         as a badge's modifiers do while it's on: Brave's Advantage on saves
@@ -455,10 +455,12 @@ class Feature(Effect):
         has; a sheet's Advantage (SavingThrowAdvantage) isn't read there, so
         it's said here too. A feature that does it only while it's used
         gives the modifiers on its badge in combat_effects() instead.
-        Returns () (default) for features that change no roll."""
+        Returns () (default) for features that change no roll. `character`
+        is None for a combatant with features and no sheet, here and in
+        attacks_per_attack_action and aura."""
         return ()
 
-    def attacks_per_attack_action(self, character: CharacterView) -> int | None:
+    def attacks_per_attack_action(self, character: CharacterView | None) -> int | None:
         """Override when this feature changes how many attacks `character`
         makes when it takes the Attack action (Extra Attack: 2; Two Extra
         Attacks: 3), which the combat simulator opens a weapon row's Times
@@ -467,7 +469,7 @@ class Feature(Effect):
         features that don't."""
         return None
 
-    def aura(self, character: CharacterView) -> Aura | None:
+    def aura(self, character: CharacterView | None) -> Aura | None:
         """Override when this feature, always on, is an aura around
         `character` that gives its allies within it modifiers, as their
         distance from it on the battle map says (Aura of Protection:

@@ -33,6 +33,9 @@ from Combat.Effects.triggers import (
     TriggerRow,
     outcome_firings,
 )
+from Builds.Examples.Y2014_Barbarian_AncestralGuardian_KodiakStonewatch import (
+    Y2014BarbarianAncestralGuardianKodiakStonewatchCharacterBuilder,
+)
 from Core.Definitions import Condition, Sense
 from Model.Content.CombatModifiers import AttacksAgainst, Modifier, RollMode, Vision
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
@@ -116,17 +119,17 @@ def test_area_obscures_is_its_rules():
     assert area_obscures(None) is None
 
 
-class _Sheet:
-    senses = {Sense.DARKVISION: 60}
-
-
 def test_senses_from_a_stat_block_a_sheet_and_a_badge():
     monster = _creature(
         "Ghoul", blindsight_ft=10, darkvision_ft=60, passive_perception=10
     )
     assert sense_ranges(monster) == {Sense.BLINDSIGHT: 10, Sense.DARKVISION: 60}
-    player = _creature("Elf", _stat_block=_Sheet())
-    assert sense_ranges(player) == {Sense.DARKVISION: 60}
+    # A real sheet: Character.senses is a method, which the old probe of
+    # it missed, so a player's own Darkvision never counted.
+    sheet = Y2014BarbarianAncestralGuardianKodiakStonewatchCharacterBuilder().build()
+    assert sheet.senses() == {Sense.DARKVISION: 120}
+    player = _creature("Kodiak", _stat_block=sheet)
+    assert sense_ranges(player) == {Sense.DARKVISION: 120}
     _badge(player, "Darkvision", Vision(darkvision_ft=150))  # the spell's
     assert sense_ranges(player) == {Sense.DARKVISION: 150}
 
