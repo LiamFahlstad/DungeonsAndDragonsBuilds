@@ -1,4 +1,4 @@
-from typing import Optional, TypeAlias
+from typing import Annotated, Optional, TypeAlias
 
 import attr
 
@@ -12,7 +12,6 @@ from CharacterContent.Items import Packs
 from CharacterContent.Features.ClassFeatures import SpellSlots
 from CharacterContent.Features.ClassFeatures.Druid import DruidFeatures
 from CharacterContent.Spells.SpellLists import (
-    DruidLevel0Spells,
     DruidLevel1Spells,
     DruidLevel2Spells,
     DruidLevel3Spells,
@@ -25,6 +24,8 @@ from CharacterContent.Spells.SpellLists import (
 )
 from Model.Grants import Grants
 from Model.FeatureGrants import IfParentMissing
+from CharacterContent.Spells import Lists
+from Model.Content.SpellList import SpellPick
 
 DruidSpellsUpTo2: TypeAlias = DruidLevel1Spells | DruidLevel2Spells
 
@@ -55,12 +56,12 @@ class PrimalStrikeChoice:
 
 @attr.dataclass
 class DruidLevel1(ClassBuilder.BaseClassLevel1):
-    cantrip_1: DruidLevel0Spells
-    cantrip_2: DruidLevel0Spells
-    spell_1: DruidLevel1Spells
-    spell_2: DruidLevel1Spells
-    spell_3: DruidLevel1Spells
-    spell_4: DruidLevel1Spells
+    cantrip_1: Annotated[SpellPick, Lists.DRUID[0]]
+    cantrip_2: Annotated[SpellPick, Lists.DRUID[0]]
+    spell_1: Annotated[SpellPick, Lists.DRUID[1]]
+    spell_2: Annotated[SpellPick, Lists.DRUID[1]]
+    spell_3: Annotated[SpellPick, Lists.DRUID[1]]
+    spell_4: Annotated[SpellPick, Lists.DRUID[1]]
     primal_order: DruidFeatures.PrimalOrderType = DruidFeatures.PrimalOrderType.MAGICIAN
 
     def add_features(
@@ -80,7 +81,7 @@ class DruidLevel1(ClassBuilder.BaseClassLevel1):
 
 @attr.dataclass
 class DruidLevel2(ClassBuilder.BaseClassLevel2):
-    spell: DruidLevel1Spells
+    spell: Annotated[SpellPick, Lists.DRUID[1]]
     known_forms: list
 
     def add_features(
@@ -94,7 +95,7 @@ class DruidLevel2(ClassBuilder.BaseClassLevel2):
 
 @attr.dataclass
 class DruidLevel3(ClassBuilder.BaseClassLevel3):
-    spell: DruidSpellsUpTo2
+    spell: Annotated[SpellPick, Lists.DRUID.up_to(2)]
 
     def add_features(
         self,
@@ -106,8 +107,8 @@ class DruidLevel3(ClassBuilder.BaseClassLevel3):
 @attr.dataclass
 class DruidLevel4(ClassBuilder.BaseClassLevel4):
     general_feat: GeneralFeats.GeneralFeat
-    cantrip: DruidLevel0Spells
-    spell: DruidSpellsUpTo2
+    cantrip: Annotated[SpellPick, Lists.DRUID[0]]
+    spell: Annotated[SpellPick, Lists.DRUID.up_to(2)]
 
     def add_features(
         self,
@@ -120,8 +121,8 @@ class DruidLevel4(ClassBuilder.BaseClassLevel4):
 
 @attr.dataclass
 class DruidLevel5(ClassBuilder.BaseClassLevel5):
-    spell_1: DruidSpellsUpTo3
-    spell_2: DruidSpellsUpTo3
+    spell_1: Annotated[SpellPick, Lists.DRUID.up_to(3)]
+    spell_2: Annotated[SpellPick, Lists.DRUID.up_to(3)]
 
     def add_features(
         self,
@@ -136,7 +137,7 @@ class DruidLevel5(ClassBuilder.BaseClassLevel5):
 
 @attr.dataclass
 class DruidLevel6(ClassBuilder.BaseClassLevel6):
-    spell: DruidSpellsUpTo3
+    spell: Annotated[SpellPick, Lists.DRUID.up_to(3)]
 
     def add_features(
         self,
@@ -147,7 +148,7 @@ class DruidLevel6(ClassBuilder.BaseClassLevel6):
 
 @attr.dataclass
 class DruidLevel7(ClassBuilder.BaseClassLevel7):
-    spell: DruidSpellsUpTo4
+    spell: Annotated[SpellPick, Lists.DRUID.up_to(4)]
     elemental_fury: PotentSpellcastingChoice | PrimalStrikeChoice
 
     def add_features(
@@ -164,7 +165,7 @@ class DruidLevel7(ClassBuilder.BaseClassLevel7):
 @attr.dataclass
 class DruidLevel8(ClassBuilder.BaseClassLevel8):
     general_feat: GeneralFeats.GeneralFeat
-    spell: DruidSpellsUpTo4
+    spell: Annotated[SpellPick, Lists.DRUID.up_to(4)]
 
     def add_features(
         self,
@@ -176,8 +177,8 @@ class DruidLevel8(ClassBuilder.BaseClassLevel8):
 
 @attr.dataclass
 class DruidLevel9(ClassBuilder.BaseClassLevel9):
-    spell_1: DruidSpellsUpTo5
-    spell_2: DruidSpellsUpTo5
+    spell_1: Annotated[SpellPick, Lists.DRUID.up_to(5)]
+    spell_2: Annotated[SpellPick, Lists.DRUID.up_to(5)]
 
     def add_features(
         self,
@@ -189,8 +190,8 @@ class DruidLevel9(ClassBuilder.BaseClassLevel9):
 
 @attr.dataclass
 class DruidLevel10(ClassBuilder.BaseClassLevel10):
-    cantrip: DruidLevel0Spells
-    spell: DruidSpellsUpTo5
+    cantrip: Annotated[SpellPick, Lists.DRUID[0]]
+    spell: Annotated[SpellPick, Lists.DRUID.up_to(5)]
 
     def add_features(
         self,
@@ -202,7 +203,7 @@ class DruidLevel10(ClassBuilder.BaseClassLevel10):
 
 @attr.dataclass
 class DruidLevel11(ClassBuilder.BaseClassLevel11):
-    spell: DruidSpellsUpTo6
+    spell: Annotated[SpellPick, Lists.DRUID.up_to(6)]
 
     def add_features(
         self,
@@ -224,7 +225,7 @@ class DruidLevel12(ClassBuilder.BaseClassLevel12):
 
 @attr.dataclass
 class DruidLevel13(ClassBuilder.BaseClassLevel13):
-    spell: DruidSpellsUpTo7
+    spell: Annotated[SpellPick, Lists.DRUID.up_to(7)]
 
     def add_features(
         self,
@@ -245,7 +246,7 @@ class DruidLevel14(ClassBuilder.BaseClassLevel14):
 
 @attr.dataclass
 class DruidLevel15(ClassBuilder.BaseClassLevel15):
-    spell: DruidSpellsUpTo8
+    spell: Annotated[SpellPick, Lists.DRUID.up_to(8)]
 
     def add_features(
         self,
@@ -275,7 +276,7 @@ class DruidLevel16(ClassBuilder.BaseClassLevel16):
 
 @attr.dataclass
 class DruidLevel17(ClassBuilder.BaseClassLevel17):
-    spell: DruidSpellsUpTo9
+    spell: Annotated[SpellPick, Lists.DRUID.up_to(9)]
 
     def add_features(
         self,
@@ -286,7 +287,7 @@ class DruidLevel17(ClassBuilder.BaseClassLevel17):
 
 @attr.dataclass
 class DruidLevel18(ClassBuilder.BaseClassLevel18):
-    spell: DruidSpellsUpTo9
+    spell: Annotated[SpellPick, Lists.DRUID.up_to(9)]
 
     def add_features(
         self,
@@ -299,7 +300,7 @@ class DruidLevel18(ClassBuilder.BaseClassLevel18):
 @attr.dataclass
 class DruidLevel19(ClassBuilder.BaseClassLevel19):
     epic_boon: EpicBoon.EpicBoon
-    spell: DruidSpellsUpTo9
+    spell: Annotated[SpellPick, Lists.DRUID.up_to(9)]
 
     def add_features(
         self,
@@ -311,7 +312,7 @@ class DruidLevel19(ClassBuilder.BaseClassLevel19):
 
 @attr.dataclass
 class DruidLevel20(ClassBuilder.BaseClassLevel20):
-    spell: DruidSpellsUpTo9
+    spell: Annotated[SpellPick, Lists.DRUID.up_to(9)]
 
     def add_features(self, data: Grants) -> None:
         data.add_feature(DruidFeatures.Archdruid(), extends=DruidFeatures.WildShape)

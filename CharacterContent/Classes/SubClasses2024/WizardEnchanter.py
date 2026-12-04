@@ -1,4 +1,4 @@
-from typing import Optional, TypeAlias
+from typing import Annotated, Optional, TypeAlias
 
 import attr
 
@@ -22,6 +22,8 @@ from CharacterContent.Spells.SpellLists import (
     EnchantmentLevel9Spells,
 )
 from Model.CharacterSources import SpellSource
+from CharacterContent.Spells import Lists
+from Model.Content.SpellList import SpellPick
 
 EnchantmentSpellsUpTo2: TypeAlias = EnchantmentLevel1Spells | EnchantmentLevel2Spells
 
@@ -43,8 +45,8 @@ EnchantmentSpellsUpTo9: TypeAlias = EnchantmentSpellsUpTo8 | EnchantmentLevel9Sp
 @attr.dataclass
 class WizardEnchanterLevel3(ClassBuilder.SubclassLevel3):
     skill: Skill
-    spell_1: EnchantmentSpellsUpTo2
-    spell_2: EnchantmentSpellsUpTo2
+    spell_1: Annotated[SpellPick, Lists.ENCHANTMENT.up_to(2)]
+    spell_2: Annotated[SpellPick, Lists.ENCHANTMENT.up_to(2)]
 
     def add_features(
         self,
@@ -61,7 +63,7 @@ class WizardEnchanterLevel3(ClassBuilder.SubclassLevel3):
 
 @attr.dataclass
 class WizardEnchanterLevel5(ClassBuilder.SubclassLevel5):
-    spell: EnchantmentSpellsUpTo3
+    spell: Annotated[SpellPick, Lists.ENCHANTMENT.up_to(3)]
 
     def add_features(
         self,
@@ -82,7 +84,7 @@ class WizardEnchanterLevel6(ClassBuilder.SubclassLevel6):
 
 @attr.dataclass
 class WizardEnchanterLevel7(ClassBuilder.SubclassLevel7):
-    spell: EnchantmentSpellsUpTo4
+    spell: Annotated[SpellPick, Lists.ENCHANTMENT.up_to(4)]
 
     def add_features(
         self,
@@ -93,7 +95,7 @@ class WizardEnchanterLevel7(ClassBuilder.SubclassLevel7):
 
 @attr.dataclass
 class WizardEnchanterLevel9(ClassBuilder.SubclassLevel9):
-    spell: EnchantmentSpellsUpTo5
+    spell: Annotated[SpellPick, Lists.ENCHANTMENT.up_to(5)]
 
     def add_features(
         self,
@@ -114,7 +116,7 @@ class WizardEnchanterLevel10(ClassBuilder.SubclassLevel10):
 
 @attr.dataclass
 class WizardEnchanterLevel11(ClassBuilder.SubclassLevel11):
-    spell: EnchantmentSpellsUpTo6
+    spell: Annotated[SpellPick, Lists.ENCHANTMENT.up_to(6)]
 
     def add_features(
         self,
@@ -125,7 +127,7 @@ class WizardEnchanterLevel11(ClassBuilder.SubclassLevel11):
 
 @attr.dataclass
 class WizardEnchanterLevel13(ClassBuilder.SubclassLevel13):
-    spell: EnchantmentSpellsUpTo7
+    spell: Annotated[SpellPick, Lists.ENCHANTMENT.up_to(7)]
 
     def add_features(
         self,
@@ -146,7 +148,7 @@ class WizardEnchanterLevel14(ClassBuilder.SubclassLevel14):
 
 @attr.dataclass
 class WizardEnchanterLevel15(ClassBuilder.SubclassLevel15):
-    spell: EnchantmentSpellsUpTo8
+    spell: Annotated[SpellPick, Lists.ENCHANTMENT.up_to(8)]
 
     def add_features(
         self,
@@ -157,7 +159,7 @@ class WizardEnchanterLevel15(ClassBuilder.SubclassLevel15):
 
 @attr.dataclass
 class WizardEnchanterLevel17(ClassBuilder.SubclassLevel17):
-    spell: EnchantmentSpellsUpTo9
+    spell: Annotated[SpellPick, Lists.ENCHANTMENT.up_to(9)]
 
     def add_features(
         self,

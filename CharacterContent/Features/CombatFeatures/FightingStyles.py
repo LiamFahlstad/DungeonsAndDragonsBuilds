@@ -1,4 +1,5 @@
 from abc import abstractmethod
+from typing import Annotated
 
 from Core.Definitions import Ability, Sense
 from Core.Weapons import WeaponProperty, WeaponTraits
@@ -11,7 +12,8 @@ from Model.Content.Improvements import (
 from Model.Content.FeatureText import Block, Facts, Paragraph, Table
 from Model.Content.FightingStyle import FightingStyle
 from Model.Ledger.LedgerWriter import LedgerWriter
-from CharacterContent.Spells.SpellLists import WizardLevel0Spells
+from CharacterContent.Spells import Lists
+from Model.Content.SpellList import SpellPick
 
 
 class FightStyleModifier(FightingStyle):
@@ -307,10 +309,12 @@ class ArcaneWarrior(FightingStyle):
 
     def __init__(
         self,
-        cantrip_1: WizardLevel0Spells,
-        cantrip_2: WizardLevel0Spells,
+        cantrip_1: Annotated[SpellPick, Lists.WIZARD[0]],
+        cantrip_2: Annotated[SpellPick, Lists.WIZARD[0]],
         spellcasting_ability: Ability,
     ):
+        cantrip_1 = Lists.WIZARD[0].pick(cantrip_1, "Arcane Warrior")
+        cantrip_2 = Lists.WIZARD[0].pick(cantrip_2, "Arcane Warrior")
         if cantrip_1 == cantrip_2:
             raise ValueError("Arcane Warrior requires two different Wizard cantrips.")
         if spellcasting_ability not in (
@@ -327,7 +331,7 @@ class ArcaneWarrior(FightingStyle):
 
     def description(self):
         return (
-            f"Arcane Warrior: You learn two Wizard cantrips of your choice: {self.cantrip_1.value} and {self.cantrip_2.value}. "
+            f"Arcane Warrior: You learn two Wizard cantrips of your choice: {self.cantrip_1.rules.name} and {self.cantrip_2.rules.name}. "
             f"Your spellcasting ability for these spells is {self.spellcasting_ability.value}. "
             "Whenever you gain a level, you can replace one of these cantrips with another Wizard cantrip."
         )
@@ -338,7 +342,7 @@ class ArcaneWarrior(FightingStyle):
                 (
                     (
                         "Cantrips",
-                        f"{self.cantrip_1.value} and {self.cantrip_2.value} (Wizard)",
+                        f"{self.cantrip_1.rules.name} and {self.cantrip_2.rules.name} (Wizard)",
                     ),
                     ("Spellcasting ability", self.spellcasting_ability.value),
                     (

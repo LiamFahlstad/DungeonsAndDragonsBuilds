@@ -1,4 +1,4 @@
-from typing import Optional, TypeAlias
+from typing import Annotated, Optional, TypeAlias
 
 import attr
 
@@ -11,7 +11,6 @@ from CharacterContent.Items import Packs
 from CharacterContent.Features.ClassFeatures import SpellSlots
 from CharacterContent.Features.ClassFeatures.Wizard import WizardFeatures
 from CharacterContent.Spells.SpellLists import (
-    WizardLevel0Spells,
     WizardLevel1Spells,
     WizardLevel2Spells,
     WizardLevel3Spells,
@@ -23,6 +22,8 @@ from CharacterContent.Spells.SpellLists import (
     WizardLevel9Spells,
 )
 from Model.CharacterSources import SpellSource
+from CharacterContent.Spells import Lists
+from Model.Content.SpellList import SpellPick
 
 WizardSpellsUpTo2: TypeAlias = WizardLevel1Spells | WizardLevel2Spells
 
@@ -43,13 +44,13 @@ WizardSpellsUpTo9: TypeAlias = WizardSpellsUpTo8 | WizardLevel9Spells
 
 @attr.dataclass
 class WizardLevel1(ClassBuilder.BaseClassLevel1):
-    cantrip_1: WizardLevel0Spells
-    cantrip_2: WizardLevel0Spells
-    cantrip_3: WizardLevel0Spells
-    spell_1: WizardLevel1Spells
-    spell_2: WizardLevel1Spells
-    spell_3: WizardLevel1Spells
-    spell_4: WizardLevel1Spells
+    cantrip_1: Annotated[SpellPick, Lists.WIZARD[0]]
+    cantrip_2: Annotated[SpellPick, Lists.WIZARD[0]]
+    cantrip_3: Annotated[SpellPick, Lists.WIZARD[0]]
+    spell_1: Annotated[SpellPick, Lists.WIZARD[1]]
+    spell_2: Annotated[SpellPick, Lists.WIZARD[1]]
+    spell_3: Annotated[SpellPick, Lists.WIZARD[1]]
+    spell_4: Annotated[SpellPick, Lists.WIZARD[1]]
 
     def add_features(
         self,
@@ -69,7 +70,7 @@ class WizardLevel1(ClassBuilder.BaseClassLevel1):
 @attr.dataclass
 class WizardLevel2(ClassBuilder.BaseClassLevel2):
     skill_expertise: Skill
-    spell: WizardLevel1Spells
+    spell: Annotated[SpellPick, Lists.WIZARD[1]]
 
     def add_features(
         self,
@@ -81,7 +82,7 @@ class WizardLevel2(ClassBuilder.BaseClassLevel2):
 
 @attr.dataclass
 class WizardLevel3(ClassBuilder.BaseClassLevel3):
-    spell: WizardSpellsUpTo2
+    spell: Annotated[SpellPick, Lists.WIZARD.up_to(2)]
 
     def add_features(
         self,
@@ -93,8 +94,8 @@ class WizardLevel3(ClassBuilder.BaseClassLevel3):
 @attr.dataclass
 class WizardLevel4(ClassBuilder.BaseClassLevel4):
     general_feat: GeneralFeats.GeneralFeat
-    cantrip: WizardLevel0Spells
-    spell: WizardSpellsUpTo2
+    cantrip: Annotated[SpellPick, Lists.WIZARD[0]]
+    spell: Annotated[SpellPick, Lists.WIZARD.up_to(2)]
 
     def add_features(
         self,
@@ -107,8 +108,8 @@ class WizardLevel4(ClassBuilder.BaseClassLevel4):
 
 @attr.dataclass
 class WizardLevel5(ClassBuilder.BaseClassLevel5):
-    spell_1: WizardSpellsUpTo3
-    spell_2: WizardSpellsUpTo3
+    spell_1: Annotated[SpellPick, Lists.WIZARD.up_to(3)]
+    spell_2: Annotated[SpellPick, Lists.WIZARD.up_to(3)]
 
     def add_features(
         self,
@@ -121,7 +122,7 @@ class WizardLevel5(ClassBuilder.BaseClassLevel5):
 
 @attr.dataclass
 class WizardLevel6(ClassBuilder.BaseClassLevel6):
-    spell: WizardSpellsUpTo3
+    spell: Annotated[SpellPick, Lists.WIZARD.up_to(3)]
 
     def add_features(
         self,
@@ -132,7 +133,7 @@ class WizardLevel6(ClassBuilder.BaseClassLevel6):
 
 @attr.dataclass
 class WizardLevel7(ClassBuilder.BaseClassLevel7):
-    spell: WizardSpellsUpTo4
+    spell: Annotated[SpellPick, Lists.WIZARD.up_to(4)]
 
     def add_features(
         self,
@@ -144,7 +145,7 @@ class WizardLevel7(ClassBuilder.BaseClassLevel7):
 @attr.dataclass
 class WizardLevel8(ClassBuilder.BaseClassLevel8):
     general_feat: GeneralFeats.GeneralFeat
-    spell: WizardSpellsUpTo4
+    spell: Annotated[SpellPick, Lists.WIZARD.up_to(4)]
 
     def add_features(
         self,
@@ -156,8 +157,8 @@ class WizardLevel8(ClassBuilder.BaseClassLevel8):
 
 @attr.dataclass
 class WizardLevel9(ClassBuilder.BaseClassLevel9):
-    spell_1: WizardSpellsUpTo5
-    spell_2: WizardSpellsUpTo5
+    spell_1: Annotated[SpellPick, Lists.WIZARD.up_to(5)]
+    spell_2: Annotated[SpellPick, Lists.WIZARD.up_to(5)]
 
     def add_features(
         self,
@@ -169,8 +170,8 @@ class WizardLevel9(ClassBuilder.BaseClassLevel9):
 
 @attr.dataclass
 class WizardLevel10(ClassBuilder.BaseClassLevel10):
-    cantrip: WizardLevel0Spells
-    spell: WizardSpellsUpTo5
+    cantrip: Annotated[SpellPick, Lists.WIZARD[0]]
+    spell: Annotated[SpellPick, Lists.WIZARD.up_to(5)]
 
     def add_features(
         self,
@@ -182,7 +183,7 @@ class WizardLevel10(ClassBuilder.BaseClassLevel10):
 
 @attr.dataclass
 class WizardLevel11(ClassBuilder.BaseClassLevel11):
-    spell: WizardSpellsUpTo6
+    spell: Annotated[SpellPick, Lists.WIZARD.up_to(6)]
 
     def add_features(
         self,
@@ -204,7 +205,7 @@ class WizardLevel12(ClassBuilder.BaseClassLevel12):
 
 @attr.dataclass
 class WizardLevel13(ClassBuilder.BaseClassLevel13):
-    spell: WizardSpellsUpTo7
+    spell: Annotated[SpellPick, Lists.WIZARD.up_to(7)]
 
     def add_features(
         self,
@@ -215,7 +216,7 @@ class WizardLevel13(ClassBuilder.BaseClassLevel13):
 
 @attr.dataclass
 class WizardLevel14(ClassBuilder.BaseClassLevel14):
-    spell: WizardSpellsUpTo7
+    spell: Annotated[SpellPick, Lists.WIZARD.up_to(7)]
 
     def add_features(
         self,
@@ -226,7 +227,7 @@ class WizardLevel14(ClassBuilder.BaseClassLevel14):
 
 @attr.dataclass
 class WizardLevel15(ClassBuilder.BaseClassLevel15):
-    spell: WizardSpellsUpTo8
+    spell: Annotated[SpellPick, Lists.WIZARD.up_to(8)]
 
     def add_features(
         self,
@@ -238,8 +239,8 @@ class WizardLevel15(ClassBuilder.BaseClassLevel15):
 @attr.dataclass
 class WizardLevel16(ClassBuilder.BaseClassLevel16):
     general_feat: GeneralFeats.GeneralFeat
-    spell_1: WizardSpellsUpTo8
-    spell_2: WizardSpellsUpTo8
+    spell_1: Annotated[SpellPick, Lists.WIZARD.up_to(8)]
+    spell_2: Annotated[SpellPick, Lists.WIZARD.up_to(8)]
 
     def add_features(self, data: Grants) -> None:
         self.general_feat.grant_to(data)
@@ -249,7 +250,7 @@ class WizardLevel16(ClassBuilder.BaseClassLevel16):
 
 @attr.dataclass
 class WizardLevel17(ClassBuilder.BaseClassLevel17):
-    spell: WizardSpellsUpTo9
+    spell: Annotated[SpellPick, Lists.WIZARD.up_to(9)]
 
     def add_features(
         self,
@@ -260,7 +261,7 @@ class WizardLevel17(ClassBuilder.BaseClassLevel17):
 
 @attr.dataclass
 class WizardLevel18(ClassBuilder.BaseClassLevel18):
-    spell: WizardSpellsUpTo9
+    spell: Annotated[SpellPick, Lists.WIZARD.up_to(9)]
 
     def add_features(
         self,
@@ -273,7 +274,7 @@ class WizardLevel18(ClassBuilder.BaseClassLevel18):
 @attr.dataclass
 class WizardLevel19(ClassBuilder.BaseClassLevel19):
     epic_boon: EpicBoon.EpicBoon
-    spell: WizardSpellsUpTo9
+    spell: Annotated[SpellPick, Lists.WIZARD.up_to(9)]
 
     def add_features(
         self,
@@ -285,7 +286,7 @@ class WizardLevel19(ClassBuilder.BaseClassLevel19):
 
 @attr.dataclass
 class WizardLevel20(ClassBuilder.BaseClassLevel20):
-    spell: WizardSpellsUpTo9
+    spell: Annotated[SpellPick, Lists.WIZARD.up_to(9)]
 
     def add_features(self, data: Grants) -> None:
         data.add_feature(WizardFeatures.SignatureSpells())

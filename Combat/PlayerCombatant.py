@@ -21,8 +21,8 @@ Combat/Fight/combatant.py (Combatant); a new key is declared there first
 """
 
 import Core.Definitions as Definitions
-from CharacterContent.Spells.SpellFactory import SpellFactory
 from Model.Character import Character
+from Model.Content.Spell import Spell
 from Model.Content.Weapon import AbstractWeapon
 from Model.Creatures.Combatants import BasicCombatantData, ExtendedCombatantData
 
@@ -124,16 +124,11 @@ def combatant_from_character(character: Character) -> dict:
 
     # Pre-compute spell levels (display_name, level, Ability enum)
     spells_with_level = []
-    spell_objects: dict[str, object] = {}
-    for spell in character.spells:
-        spell_name, ability, ruling = spell.name, spell.ability, spell.ruling
-        display_name = Definitions.enum_text(spell_name)
-        try:
-            spell_obj = SpellFactory.create(spell_name, ability, ruling)
-            spells_with_level.append((display_name, spell_obj.level, ability))
-            spell_objects[display_name] = spell_obj
-        except Exception:
-            spells_with_level.append((display_name, 0, ability))
+    spell_objects: dict[str, Spell] = {}
+    for grant in character.spells:
+        spell_obj = grant.spell(grant.ability, grant.ruling)
+        spells_with_level.append((grant.name, spell_obj.level, grant.ability))
+        spell_objects[grant.name] = spell_obj
 
     return {
         "name": character.character_name,

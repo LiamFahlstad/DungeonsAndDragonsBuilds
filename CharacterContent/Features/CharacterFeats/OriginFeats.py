@@ -1,3 +1,5 @@
+from typing import Annotated
+
 from Model.Content.Feature import (
     ActionType,
     Feature,
@@ -31,18 +33,13 @@ from CharacterContent.Spells.SpellLists import (
     ClericLevel0Spells,
     ClericLevel1Spells,
     ConjurationLevel1Spells,
-    DivinationLevel0Spells,
     DivinationLevel1Spells,
     DruidLevel0Spells,
     DruidLevel1Spells,
-    EnchantmentLevel0Spells,
     EvocationLevel0Spells,
-    NecromancyLevel0Spells,
     SorcererLevel0Spells,
-    SorcererLevel1Spells,
     SorcererLevel2Spells,
     WarlockLevel1Spells,
-    WizardLevel0Spells,
     WizardLevel1Spells,
     WizardLevel2Spells,
 )
@@ -54,6 +51,9 @@ from Core.Rules import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
 from Model.View import CharacterView
 from Model.CharacterSources import SpellSource
 from Model.Spells import FeatureSpell
+from CharacterContent.Spells import Lists
+from Model.Content.SpellEnums import School
+from Model.Content.SpellList import SpellList, SpellPick
 from Model.Content.FeatureText import (
     Block,
     Facts,
@@ -317,9 +317,11 @@ class MagicInitiate(OriginFeat):
 
     def __init__(
         self,
-        cantrip_1: str,
-        cantrip_2: str,
-        spell: str,
+        # The class list depends on character_class, so the annotations only
+        # narrow by level and __init__ checks the class.
+        cantrip_1: Annotated[SpellPick, Lists.ANY[0]],
+        cantrip_2: Annotated[SpellPick, Lists.ANY[0]],
+        spell: Annotated[SpellPick, Lists.ANY[1]],
         spell_casting_ability: Ability,
         character_class: CharacterClass,
     ):
@@ -330,34 +332,12 @@ class MagicInitiate(OriginFeat):
         ]:
             raise ValueError("Character class must be Cleric, Druid, or Wizard.")
 
-        cantrips_map = {
-            CharacterClass.CLERIC: ClericLevel0Spells,
-            CharacterClass.DRUID: DruidLevel0Spells,
-            CharacterClass.WIZARD: WizardLevel0Spells,
-        }
-        spells_map = {
-            CharacterClass.CLERIC: ClericLevel1Spells,
-            CharacterClass.DRUID: DruidLevel1Spells,
-            CharacterClass.WIZARD: WizardLevel1Spells,
-        }
-
-        if cantrip_1 not in list(cantrips_map[character_class]):
-            raise ValueError(
-                f"Cantrip 1 must be a valid {character_class.name.title()} cantrip. ({cantrip_1})"
-            )
-        if cantrip_2 not in list(cantrips_map[character_class]):
-            raise ValueError(
-                f"Cantrip 2 must be a valid {character_class.name.title()} cantrip. ({cantrip_2})"
-            )
-        if spell not in list(spells_map[character_class]):
-            raise ValueError(
-                f"Spell must be a valid {character_class.name.title()} level 1 spell. ({spell})"
-            )
-
+        spell_list = Lists.BY_CLASS[character_class]
+        what = f"Magic Initiate ({character_class.value})"
         self.character_class = character_class
-        self.cantrip_1 = cantrip_1
-        self.cantrip_2 = cantrip_2
-        self.spell = spell
+        self.cantrip_1 = spell_list[0].pick(cantrip_1, what)
+        self.cantrip_2 = spell_list[0].pick(cantrip_2, what)
+        self.spell = spell_list[1].pick(spell, what)
         self.spell_casting_ability = spell_casting_ability
         super().__init__(
             name=f"Magic Initiate ({self.character_class.value})",
@@ -377,11 +357,11 @@ class MagicInitiate(OriginFeat):
                 (
                     (
                         "Cantrips",
-                        f"{self.cantrip_1} and {self.cantrip_2} ({spell_list} list)",
+                        f"{self.cantrip_1.rules.name} and {self.cantrip_2.rules.name} ({spell_list} list)",
                     ),
                     (
                         "Level 1 spell",
-                        f"{self.spell}; cast it once per Long Rest without a spell slot",
+                        f"{self.spell.rules.name}; cast it once per Long Rest without a spell slot",
                     ),
                     ("Prepared", "All three are always prepared"),
                     ("Spellcasting ability", self.spell_casting_ability.value),
@@ -399,8 +379,8 @@ class MagicInitiate(OriginFeat):
 
     def get_description(self, character: CharacterView) -> str:
         spells = (
-            f"Cantrip 1: {self.cantrip_1}, Cantrip 2: {self.cantrip_2}, "
-            f"Level 1 Spell: {self.spell} (Cast once per long rest without a spell slot)"
+            f"Cantrip 1: {self.cantrip_1.rules.name}, Cantrip 2: {self.cantrip_2.rules.name}, "
+            f"Level 1 Spell: {self.spell.rules.name} (Cast once per long rest without a spell slot)"
         )
         return (
             f"Magic Initiate {self.character_class.name.title()} Spellcasting\n"
@@ -412,7 +392,7 @@ class MagicInitiate(OriginFeat):
     def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
         # The free casting of its level 1 spell; the spells themselves are in
         # the picker as spells.
-        spell = str(self.spell)  # a plain name, or a spell StrEnum's
+        spell = self.spell.rules.name
         return [
             CombatEffect(
                 name=f"{spell} (Magic Initiate)",
@@ -426,24 +406,18 @@ class MagicInitiate(OriginFeat):
         ]
 
 
-def _resolve_spell_enum(value, enum_type: type) -> str:
-    if isinstance(value, enum_type):
-        return value.value
-    return value
-
-
 class MagicInitiateCleric(MagicInitiate):
     def __init__(
         self,
-        cantrip_1: str,
-        cantrip_2: str,
-        spell: str,
+        cantrip_1: Annotated[SpellPick, Lists.CLERIC[0]],
+        cantrip_2: Annotated[SpellPick, Lists.CLERIC[0]],
+        spell: Annotated[SpellPick, Lists.CLERIC[1]],
         spell_casting_ability: Ability,
     ):
         super().__init__(
-            _resolve_spell_enum(cantrip_1, ClericLevel0Spells),
-            _resolve_spell_enum(cantrip_2, ClericLevel0Spells),
-            _resolve_spell_enum(spell, ClericLevel1Spells),
+            cantrip_1,
+            cantrip_2,
+            spell,
             spell_casting_ability,
             character_class=CharacterClass.CLERIC,
         )
@@ -452,15 +426,15 @@ class MagicInitiateCleric(MagicInitiate):
 class MagicInitiateDruid(MagicInitiate):
     def __init__(
         self,
-        cantrip_1: str,
-        cantrip_2: str,
-        spell: str,
+        cantrip_1: Annotated[SpellPick, Lists.DRUID[0]],
+        cantrip_2: Annotated[SpellPick, Lists.DRUID[0]],
+        spell: Annotated[SpellPick, Lists.DRUID[1]],
         spell_casting_ability: Ability,
     ):
         super().__init__(
-            _resolve_spell_enum(cantrip_1, DruidLevel0Spells),
-            _resolve_spell_enum(cantrip_2, DruidLevel0Spells),
-            _resolve_spell_enum(spell, DruidLevel1Spells),
+            cantrip_1,
+            cantrip_2,
+            spell,
             spell_casting_ability,
             character_class=CharacterClass.DRUID,
         )
@@ -469,15 +443,15 @@ class MagicInitiateDruid(MagicInitiate):
 class MagicInitiateWizard(MagicInitiate):
     def __init__(
         self,
-        cantrip_1: str,
-        cantrip_2: str,
-        spell: str,
+        cantrip_1: Annotated[SpellPick, Lists.WIZARD[0]],
+        cantrip_2: Annotated[SpellPick, Lists.WIZARD[0]],
+        spell: Annotated[SpellPick, Lists.WIZARD[1]],
         spell_casting_ability: Ability,
     ):
         super().__init__(
-            _resolve_spell_enum(cantrip_1, WizardLevel0Spells),
-            _resolve_spell_enum(cantrip_2, WizardLevel0Spells),
-            _resolve_spell_enum(spell, WizardLevel1Spells),
+            cantrip_1,
+            cantrip_2,
+            spell,
             spell_casting_ability,
             character_class=CharacterClass.WIZARD,
         )
@@ -1368,16 +1342,27 @@ class ArcaneSafeguard(_SpellcastingOriginFeat):
         return FeatureTarget.ALLY
 
 
+# Arcane Undertaker: "one Cleric or Wizard cantrip of your choice from the
+# Necromancy school".
+ARCANE_UNDERTAKER_CANTRIPS = SpellList(
+    classes={CharacterClass.CLERIC, CharacterClass.WIZARD},
+    schools={School.NECROMANCY},
+    levels={0},
+)
+
+
 class ArcaneUndertaker(_SpellcastingOriginFeat):
     _NAME = "Arcane Undertaker"
     _USES = FeatureUses(max_uses=1, regain_all_on="long rest")
 
     def __init__(
         self,
-        necromancy_cantrip: NecromancyLevel0Spells,
+        necromancy_cantrip: Annotated[SpellPick, ARCANE_UNDERTAKER_CANTRIPS],
         spell_casting_ability: Ability,
     ):
-        self.necromancy_cantrip = necromancy_cantrip
+        self.necromancy_cantrip = ARCANE_UNDERTAKER_CANTRIPS.pick(
+            necromancy_cantrip, "Arcane Undertaker"
+        )
         super().__init__(spell_casting_ability)
 
     def granted_spells(self) -> list[FeatureSpell]:
@@ -1395,7 +1380,7 @@ class ArcaneUndertaker(_SpellcastingOriginFeat):
                 (
                     (
                         "Cantrip",
-                        f"{self.necromancy_cantrip.value}; {self.spell_casting_ability.value} is its spellcasting ability",
+                        f"{self.necromancy_cantrip.rules.name}; {self.spell_casting_ability.value} is its spellcasting ability",
                     ),
                     (
                         "Knowledge from the Dead",
@@ -1412,7 +1397,7 @@ class ArcaneUndertaker(_SpellcastingOriginFeat):
     def get_description(self, character: CharacterView) -> str:
         return (
             "You gain the following benefits.\n"
-            f"Cantrip. You learn the {self.necromancy_cantrip.value} cantrip (a Cleric or Wizard cantrip from the Necromancy school). {self.spell_casting_ability.value} is your spellcasting ability for this spell.\n"
+            f"Cantrip. You learn the {self.necromancy_cantrip.rules.name} cantrip (a Cleric or Wizard cantrip from the Necromancy school). {self.spell_casting_ability.value} is your spellcasting ability for this spell.\n"
             "Knowledge from the Dead. When you make an Intelligence (History) or Wisdom (Medicine) check, you can roll 1d4 and add the number rolled to the ability check.\n"
             "Understanding of Death. When you take the Help action to stabilize a creature with 0 Hit Points, you gain Heroic Inspiration. Once you use this benefit, you can't use it again until you finish a Long Rest."
         )
@@ -1871,21 +1856,11 @@ class AberrantDragonmark(OriginFeat):
 
     def __init__(
         self,
-        cantrip: SorcererLevel0Spells | str,
-        spell: SorcererLevel1Spells | str,
+        cantrip: Annotated[SpellPick, Lists.SORCERER[0]],
+        spell: Annotated[SpellPick, Lists.SORCERER[1]],
     ):
-        cantrip = _resolve_spell_enum(cantrip, SorcererLevel0Spells)
-        spell = _resolve_spell_enum(spell, SorcererLevel1Spells)
-        if cantrip not in [s.value for s in SorcererLevel0Spells]:
-            raise ValueError(
-                f"Aberrant Dragonmark cantrip must be a Sorcerer cantrip. ({cantrip})"
-            )
-        if spell not in [s.value for s in SorcererLevel1Spells]:
-            raise ValueError(
-                f"Aberrant Dragonmark spell must be a level 1 Sorcerer spell. ({spell})"
-            )
-        self.cantrip = cantrip
-        self.spell = spell
+        self.cantrip = Lists.SORCERER[0].pick(cantrip, "Aberrant Dragonmark")
+        self.spell = Lists.SORCERER[1].pick(spell, "Aberrant Dragonmark")
         super().__init__(
             name="Aberrant Dragonmark",
             origin="Dragonmark Feat",
@@ -1916,7 +1891,7 @@ class AberrantDragonmark(OriginFeat):
                     ),
                     (
                         "Aberrant Magic",
-                        f"You know {self.cantrip} (Sorcerer cantrip). {self.spell} (level 1 Sorcerer spell) is always prepared; cast it once without a spell slot, regained on a Short or Long Rest, or with your spell slots.",
+                        f"You know {self.cantrip.rules.name} (Sorcerer cantrip). {self.spell.rules.name} (level 1 Sorcerer spell) is always prepared; cast it once without a spell slot, regained on a Short or Long Rest, or with your spell slots.",
                     ),
                     ("Spellcasting Ability", "Constitution, for both spells"),
                 )
@@ -1946,7 +1921,7 @@ class AberrantDragonmark(OriginFeat):
         return (
             _DRAGONMARK_PREREQUISITE + "You gain the following benefits.\n"
             "Aberrant Fortitude. When you fail a Constitution saving throw, you can take a Reaction to roll 1d4 and add the number rolled to the save, potentially turning the failure into a success. Once you've used this benefit, you can't use it again until you finish a Long Rest.\n"
-            f"Aberrant Magic. You know one cantrip of your choice from the Sorcerer spell list ({self.cantrip}). Also, choose a level 1 spell from that spell list ({self.spell}). You always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Short or Long Rest. You can also cast this spell using any spell slots you have. Constitution is your spellcasting ability for this spell.\n"
+            f"Aberrant Magic. You know one cantrip of your choice from the Sorcerer spell list ({self.cantrip.rules.name}). Also, choose a level 1 spell from that spell list ({self.spell.rules.name}). You always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Short or Long Rest. You can also cast this spell using any spell slots you have. Constitution is your spellcasting ability for this spell.\n"
             "Aberrant Surge. When you cast the level 1 spell from this feat, you can expend one of your Hit Point Dice and roll it. If you roll an even number, you gain a number of Temporary Hit Points equal to the number rolled. If you roll an odd number, one creature within 30 feet of you (not including you) takes Force damage equal to the number rolled. If no other creatures are in range, you take the damage."
         )
 
@@ -2384,7 +2359,7 @@ _PLANAR_PACT_PREREQUISITE = (
 
 
 class FeyPact(OriginFeat):
-    VALID_CANTRIPS = tuple(DivinationLevel0Spells) + tuple(EnchantmentLevel0Spells)
+    VALID_CANTRIPS = Lists.DIVINATION[0] | Lists.ENCHANTMENT[0]
     # "One language of your choice from the language tables in the Player's
     # Handbook" - the secret languages aren't on them.
     VALID_LANGUAGES = tuple(
@@ -2395,14 +2370,11 @@ class FeyPact(OriginFeat):
 
     def __init__(
         self,
-        cantrip: DivinationLevel0Spells | EnchantmentLevel0Spells,
+        cantrip: Annotated[SpellPick, VALID_CANTRIPS],
         spell_casting_ability: Ability,
         language: Language = Language.SYLVAN,
     ):
-        if cantrip not in self.VALID_CANTRIPS:
-            raise ValueError(
-                f"Fey Pact cantrip must be a Divination or Enchantment cantrip. ({cantrip})"
-            )
+        cantrip = self.VALID_CANTRIPS.pick(cantrip, "Fey Pact")
         if spell_casting_ability not in _MENTAL_ABILITIES:
             raise ValueError(
                 "Fey Pact spellcasting ability must be Intelligence, Wisdom, or Charisma."
@@ -2448,7 +2420,7 @@ class FeyPact(OriginFeat):
                     ("Fey Bond", f"You know {language}; proficiency in Nature"),
                     (
                         "Fey Cantrips",
-                        f"Druidcraft and {self.cantrip}; {self.spell_casting_ability.value} is their spellcasting ability",
+                        f"Druidcraft and {self.cantrip.rules.name}; {self.spell_casting_ability.value} is their spellcasting ability",
                     ),
                     (
                         "Honeyed Words",
@@ -2464,7 +2436,7 @@ class FeyPact(OriginFeat):
             "Fey Bond. You know Sylvan. If you already know Sylvan when you select this feat, you instead learn one language of your choice from the language tables in the Player's Handbook. You also gain Proficiency in the Nature skill.\n"
             "Fey Cantrips. You know the Druidcraft cantrip and learn one other cantrip of your choice from the Divination or Enchantment school of magic. Intelligence, Wisdom, or Charisma is your spellcasting ability for these spells (choose when you select this feat).\n"
             "Honeyed Words. When you fail a Charisma (Deception or Persuasion) check, you can reroll the check, and you must use the new roll. Once this benefit turns a failure into a success, you can't use it again until you finish a Long Rest.\n"
-            f"Choices: {self.language.value}, {self.cantrip}, {self.spell_casting_ability.value}"
+            f"Choices: {self.language.value}, {self.cantrip.rules.name}, {self.spell_casting_ability.value}"
         )
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":

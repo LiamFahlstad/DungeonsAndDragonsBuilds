@@ -494,19 +494,19 @@ def test_savant_pick_levels_are_one_per_new_slot_level(school):
 
 
 def _annotation_levels(builder_class, field_name):
-    """Spell levels permitted by a builder field's type annotation, read off the
-    names of the school enums in the union (e.g. ConjurationLevel3Spells -> 3)."""
-    import attr
-    import re
+    """Spell levels permitted by a builder field's spell list, the one its
+    annotation names (Annotated[SpellPick, Lists.CONJURATION.up_to(3)])."""
+    import typing
 
-    annotation = attr.fields_dict(builder_class)[field_name].type
-    assert annotation is not None, field_name
-    members = getattr(annotation, "__args__", None) or (annotation,)
+    from Model.Content.SpellList import choice_list
+
+    hints = typing.get_type_hints(builder_class, include_extras=True)
+    spell_list = choice_list(hints[field_name])
+    assert spell_list is not None, field_name
     levels = set()
-    for member in members:
-        match = re.search(r"Level(\d)Spells", member.__name__)
-        assert match, member
-        levels.add(int(match.group(1)))
+    for part in spell_list.either or (spell_list,):
+        assert part.levels is not None, (field_name, part)
+        levels |= part.levels
     return levels
 
 

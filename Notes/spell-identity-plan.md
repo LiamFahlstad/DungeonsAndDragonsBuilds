@@ -345,8 +345,8 @@ they run one after another, not in parallel with other work on those files.
 | Concept (this document) | Drafted 2026-12-02 |
 | 1 `SpellList` beside the enums | Done 2026-12-02: `SpellList.py` (now `Model/Content/SpellList.py`), `CharacterContent/Spells/Lists.py`, `tests/test_spell_list.py` (all 156 enums, the 10 `Level<N>Spells` unions and the 120 `SpellsUpTo<N>` aliases compared; the only differences are DI-136's 15 Dunamancy spells) |
 | 2 Base classes to `Model/Content/` | Done 2026-12-02: the five modules moved, with re-export shims left at `CharacterContent/Spells/SpellFactory/{Enums,Spell,ClassSpell,SpellFields}.py`, which step 5's codemod removes. Content installs the catalog (`install_catalog`). `Spell.summons()` is `[]` unless a class overrides it (the empty `SPELL_SUMMONS` table is gone). `CombatAdjustments.py` imports `School` plainly, which fixes two of DI-134's three layering failures. Build snapshots unchanged |
-| 3 Grants hold classes | Done 2026-12-02, but for two readers in `Combat/`: `SpellGrant.spell`, `FeatureSpell.spell`, `SpellReplacement.old/new` are `SpellClass`, converted from text or an enum member as they're made (`Model/Spells.py`, `to_spell_class`); `.name` is `spell.rules.name`. `Grants.add_spell` / `add_cantrip` and `CharacterSources.add_spell` / `replace_spell(s)` take `SpellClass \| str`. The sheet makes each spell from `grant.spell`. Left: `Combat/PlayerCombatant.py` and `Combat/WildShape.py` still go through `SpellFactory.create(grant.name)`, because another session has them staged (getattr cleanup); switch them after that commits. Tests: `tests/test_spell_grants.py::TestGrantsHoldClasses`. Build snapshots unchanged |
-| 4 Choices as `Annotated` | Not started |
+| 3 Grants hold classes | Done 2026-12-02, but for two readers in `Combat/`: `SpellGrant.spell`, `FeatureSpell.spell`, `SpellReplacement.old/new` are `SpellClass`, converted from text or an enum member as they're made (`Model/Spells.py`, `to_spell_class`); `.name` is `spell.rules.name`. `Grants.add_spell` / `add_cantrip` and `CharacterSources.add_spell` / `replace_spell(s)` take `SpellClass \| str`. The sheet makes each spell from `grant.spell`. Tests: `tests/test_spell_grants.py::TestGrantsHoldClasses`. Build snapshots unchanged. Finished 2026-12-04: `Combat/PlayerCombatant.py` makes each spell from `grant.spell` (no `SpellFactory`, no swallowed `except Exception`), and `Combat/WildShape.py` reads a spell's material from `ClassSpell.find(name).rules` |
+| 4 Choices as `Annotated` | Done 2026-12-04. `SpellPick`, `SpellList.pick()`, `choice_list()` and the `SpellChoices` mixin in `Model/Content/SpellList.py` (with `to_spell_class`, moved there from `Model/Spells.py`). `LevelFeatures` is a `SpellChoices`, so the 302 builder fields (`Annotated[SpellPick, Lists.CLERIC[1]]`, rewritten by a script from the enum and alias types) hold the checked class once a level is made. The feats and the one fighting style with a pick check it in `__init__` with `pick()`. The creator has `EditorKind.SPELL` and `SpellEditor`. Build snapshots, the creator round trip and the picker goldens unchanged; full suite fails only the known DI-131, DI-134, DI-137 and DI-138 |
 | 5 Codemod | Not started |
 | 6 Delete the enums | Not started |
 
@@ -427,6 +427,58 @@ continue"), except where a revision says otherwise.
   so it's gone, and the summon plan's Phase 4 steps add a `summons()`
   override to each spell's class instead. The summon plan (3.2 and its
   changelog), phase-09 9.9 and missing-combat-effects §10 now say this.
+- **Step 4: `SpellPick = SpellClass | str`, not `SpellClass`,** in the
+  annotations (§4 wrote `Annotated[SpellClass, LIST]`). The builds still pass
+  enum members until step 5, and pyright would flag every one of them. Step 6
+  makes `SpellPick` the class alone, and pyright then finds anything still
+  passing text.
+- **The check is a mixin, `SpellChoices`, not code on the builder base.**
+  `LevelFeatures` inherits it, and so does a nested choice class with a
+  spell field (`DivineOrderThaumaturgeChoice.extra_cantrip`). A subclass
+  with its own `__attrs_post_init__` calls `super()`. It converts each
+  field to the class as well as checking it, so `add_features` and the
+  features it builds get the class.
+- **A feat checks with `LIST.pick(spell, "Fey Touched")`,** which converts
+  and checks in one call, and keeps its list in a module or class constant
+  that the annotation also names (`FEY_TOUCHED_SPELLS`, `FeyPact.VALID_CANTRIPS`).
+  Where the list depends on another argument (Boon of Magic School Mastery's
+  school, Magic Initiate's class), the annotation narrows by level only
+  (`Lists.ANY[1]`) and `__init__` checks the rest.
+- **A feature given a pick holds the class and prints `rules.name`.** Once
+  the builders convert, an f-string of the pick prints the class's repr,
+  which the sheet's HTML escaping turned into an empty string (Divine Order:
+  Thaumaturge's "Extra cantrip | , from the Cleric spell list"). Fixed in
+  Thaumaturge, Student of Arcana, Magical Mastery, Arcane Archer Lore, and
+  every converted feat.
+- **Two picks follow the rules text instead of the enum.** Arcane
+  Undertaker's cantrip is "a Cleric or Wizard cantrip from the Necromancy
+  school" (`SpellList(classes={CLERIC, WIZARD}, schools={NECROMANCY},
+  levels={0})`, where the enum allowed every Necromancy cantrip), and Ritual
+  Caster's spells must have the Ritual tag. No build uses either feat.
+  `SpellList` has no ritual filter, so the creator offers Ritual Caster every
+  level 1 spell and `__init__` rejects the non-rituals; a `rituals` field on
+  `SpellList` would let the annotation say it.
+  Arcane Archer Lore's two cantrips are `SpellList.of_picks(Spells.Druidcraft,
+  Spells.Prestidigitation)`.
+- **The Wizard Savant lists stay school-wide** for now (DI-140): the rules
+  say Wizard spells of the school, but narrowing them rejects one build's
+  pick, which would change its sheet.
+- **An unknown name in a pick raises `UnknownSpell` (a `LookupError`), not
+  `ValueError`.** `tests/test_feats.py`'s off-list Magic Initiate cantrip is
+  now a real Cleric cantrip ("Sacred Flame") rather than a made-up name.
+- **The creator writes `Spells.<Class>` and reads either form.**
+  `SpellEditor` lists `iter(list)` by name and level, shows
+  `rules.description`, and maps an older `ClericLevel1Spells.BLESS`
+  expression to `Spells.Bless` when a build loads. `replace_spells` uses
+  `SpellEditor(Lists.ANY)`: 662 spells instead of the 2,278 enum members it
+  listed. Default picks still avoid spells already used (`enum_used`) by
+  both their class name and their enum member name until step 6.
+- **Left for step 5, not choices:** fixed grants
+  (`data.add_spell(ClericLevel1Spells.X)`, the Adept feats' `_SPELLS`,
+  Fiendish Legacy, the Circle of the Land tables), `EpicBoon`'s
+  `SiberysDragonmarkSpell` (a feat's own StrEnum of spell names), and the
+  120 `SpellsUpTo<N>` aliases, which no annotation uses any more but
+  `tests/test_spell_list.py` still compares (step 6 deletes both).
 
 ## Discovered issues
 
@@ -438,6 +490,9 @@ continue"), except where a revision says otherwise.
   HEAD. Step 2 fixed the `CombatAdjustments.py` part (it imported `School`
   from content behind `TYPE_CHECKING`). The `typing.cast` part is
   unrelated and still fails.
+- **DI-140:** the Wizard Savant picks are checked against the whole school,
+  not the Wizard spells of it, and Alistair Formbend's level 13
+  Transmutation Savant pick is Regenerate, which isn't a Wizard spell.
 - **DI-131, DI-137** (not this plan's): the combatant snapshots and
   `test_linked_badges.py` fail on the index tree without this plan's
   changes. They come from work in progress elsewhere.

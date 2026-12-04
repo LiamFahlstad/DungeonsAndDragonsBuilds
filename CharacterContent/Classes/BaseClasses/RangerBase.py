@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Annotated, Optional
 
 import attr
 
@@ -14,20 +14,18 @@ from CharacterContent.Features.ClassFeatures import SpellSlots
 from CharacterContent.Features.ClassFeatures.Ranger import RangerFeatures
 from CharacterContent.Spells.SpellLists import (
     RangerLevel1Spells,
-    RangerLevel2Spells,
-    RangerLevel3Spells,
-    RangerLevel4Spells,
-    RangerLevel5Spells,
 )
 from Model.CharacterSources import SpellSource
+from CharacterContent.Spells import Lists
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
 class RangerLevel1(ClassBuilder.BaseClassLevel1):
     weapon_mastery_1: Weapons.AbstractWeapon
     weapon_mastery_2: Weapons.AbstractWeapon
-    spell_1: RangerLevel1Spells
-    spell_2: RangerLevel1Spells
+    spell_1: Annotated[SpellPick, Lists.RANGER[1]]
+    spell_2: Annotated[SpellPick, Lists.RANGER[1]]
 
     def add_features(
         self,
@@ -50,7 +48,7 @@ class RangerLevel1(ClassBuilder.BaseClassLevel1):
 class RangerLevel2(ClassBuilder.BaseClassLevel2):
     skill_expertise: Skill
     fighting_style: FightingStyles.FightingStyle
-    spell: RangerLevel1Spells
+    spell: Annotated[SpellPick, Lists.RANGER[1]]
 
     def add_features(self, data: Grants) -> None:
         data.add_feature(RangerFeatures.DeftExplorerLanguages())
@@ -61,7 +59,7 @@ class RangerLevel2(ClassBuilder.BaseClassLevel2):
 
 @attr.dataclass
 class RangerLevel3(ClassBuilder.BaseClassLevel3):
-    spell: RangerLevel1Spells
+    spell: Annotated[SpellPick, Lists.RANGER[1]]
 
     def add_features(self, data: Grants) -> None:
         data.add_spell(self.spell, source=SpellSource.CHOSEN)
@@ -70,7 +68,7 @@ class RangerLevel3(ClassBuilder.BaseClassLevel3):
 @attr.dataclass
 class RangerLevel4(ClassBuilder.BaseClassLevel4):
     general_feat: GeneralFeats.GeneralFeat
-    spell: RangerLevel1Spells
+    spell: Annotated[SpellPick, Lists.RANGER[1]]
 
     def add_features(self, data: Grants) -> None:
 
@@ -80,7 +78,7 @@ class RangerLevel4(ClassBuilder.BaseClassLevel4):
 
 @attr.dataclass
 class RangerLevel5(ClassBuilder.BaseClassLevel5):
-    spell: RangerLevel1Spells | RangerLevel2Spells
+    spell: Annotated[SpellPick, Lists.RANGER.up_to(2)]
 
     def add_features(self, data: Grants) -> None:
         data.add_feature(RangerFeatures.ExtraAttack())
@@ -96,7 +94,7 @@ class RangerLevel6(ClassBuilder.BaseClassLevel6):
 
 @attr.dataclass
 class RangerLevel7(ClassBuilder.BaseClassLevel7):
-    spell: RangerLevel1Spells | RangerLevel2Spells
+    spell: Annotated[SpellPick, Lists.RANGER.up_to(2)]
 
     def add_features(self, data: Grants) -> None:
         data.add_spell(self.spell, source=SpellSource.CHOSEN)
@@ -114,8 +112,8 @@ class RangerLevel8(ClassBuilder.BaseClassLevel8):
 class RangerLevel9(ClassBuilder.BaseClassLevel9):
     skill_expertise_1: Skill
     skill_expertise_2: Skill
-    spell_1: RangerLevel1Spells | RangerLevel2Spells | RangerLevel3Spells
-    spell_2: RangerLevel1Spells | RangerLevel2Spells | RangerLevel3Spells
+    spell_1: Annotated[SpellPick, Lists.RANGER.up_to(3)]
+    spell_2: Annotated[SpellPick, Lists.RANGER.up_to(3)]
 
     def add_features(self, data: Grants) -> None:
         data.add_feature(
@@ -137,7 +135,7 @@ class RangerLevel10(ClassBuilder.BaseClassLevel10):
 
 @attr.dataclass
 class RangerLevel11(ClassBuilder.BaseClassLevel11):
-    spell: RangerLevel1Spells | RangerLevel2Spells | RangerLevel3Spells
+    spell: Annotated[SpellPick, Lists.RANGER.up_to(3)]
 
     def add_features(
         self,
@@ -156,12 +154,7 @@ class RangerLevel12(ClassBuilder.BaseClassLevel12):
 
 @attr.dataclass
 class RangerLevel13(ClassBuilder.BaseClassLevel13):
-    spell: (
-        RangerLevel1Spells
-        | RangerLevel2Spells
-        | RangerLevel3Spells
-        | RangerLevel4Spells
-    )
+    spell: Annotated[SpellPick, Lists.RANGER.up_to(4)]
 
     def add_features(self, data: Grants) -> None:
         data.add_feature(
@@ -182,12 +175,7 @@ class RangerLevel14(ClassBuilder.BaseClassLevel14):
 
 @attr.dataclass
 class RangerLevel15(ClassBuilder.BaseClassLevel15):
-    spell: (
-        RangerLevel1Spells
-        | RangerLevel2Spells
-        | RangerLevel3Spells
-        | RangerLevel4Spells
-    )
+    spell: Annotated[SpellPick, Lists.RANGER.up_to(4)]
 
     def add_features(self, data: Grants) -> None:
         data.add_spell(self.spell, source=SpellSource.CHOSEN)
@@ -203,20 +191,8 @@ class RangerLevel16(ClassBuilder.BaseClassLevel16):
 
 @attr.dataclass
 class RangerLevel17(ClassBuilder.BaseClassLevel17):
-    spell_1: (
-        RangerLevel1Spells
-        | RangerLevel2Spells
-        | RangerLevel3Spells
-        | RangerLevel4Spells
-        | RangerLevel5Spells
-    )
-    spell_2: (
-        RangerLevel1Spells
-        | RangerLevel2Spells
-        | RangerLevel3Spells
-        | RangerLevel4Spells
-        | RangerLevel5Spells
-    )
+    spell_1: Annotated[SpellPick, Lists.RANGER.up_to(5)]
+    spell_2: Annotated[SpellPick, Lists.RANGER.up_to(5)]
 
     def add_features(self, data: Grants) -> None:
         data.add_spell(self.spell_1, source=SpellSource.CHOSEN)
@@ -239,13 +215,7 @@ class RangerLevel18(ClassBuilder.BaseClassLevel18):
 @attr.dataclass
 class RangerLevel19(ClassBuilder.BaseClassLevel19):
     epic_boon: EpicBoon.EpicBoon
-    spell: (
-        RangerLevel1Spells
-        | RangerLevel2Spells
-        | RangerLevel3Spells
-        | RangerLevel4Spells
-        | RangerLevel5Spells
-    )
+    spell: Annotated[SpellPick, Lists.RANGER.up_to(5)]
 
     def add_features(self, data: Grants) -> None:
         data.add_feature(self.epic_boon)

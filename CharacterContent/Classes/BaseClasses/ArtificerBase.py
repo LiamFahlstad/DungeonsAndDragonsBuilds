@@ -1,4 +1,4 @@
-from typing import Optional, TypeAlias
+from typing import Annotated, Optional, TypeAlias
 
 import attr
 
@@ -15,7 +15,6 @@ from CharacterContent.Features.ClassFeatures.Artificer import ArtificerFeatures
 from CharacterContent.Items import Armor, Weapons
 from CharacterContent.Items import Packs
 from CharacterContent.Spells.SpellLists import (
-    ArtificerLevel0Spells,
     ArtificerLevel1Spells,
     ArtificerLevel2Spells,
     ArtificerLevel3Spells,
@@ -23,6 +22,8 @@ from CharacterContent.Spells.SpellLists import (
     ArtificerLevel5Spells,
 )
 from Model.CharacterSources import SpellSource
+from CharacterContent.Spells import Lists
+from Model.Content.SpellList import SpellPick
 
 # Artificer is a half-caster whose spell slots never exceed 5th level.
 ArtificerSpellsUpTo2: TypeAlias = ArtificerLevel1Spells | ArtificerLevel2Spells
@@ -36,10 +37,10 @@ ArtificerSpellsUpTo5: TypeAlias = ArtificerSpellsUpTo4 | ArtificerLevel5Spells
 
 @attr.dataclass
 class ArtificerLevel1(ClassBuilder.BaseClassLevel1):
-    cantrip_1: ArtificerLevel0Spells
-    cantrip_2: ArtificerLevel0Spells
-    spell_1: ArtificerLevel1Spells
-    spell_2: ArtificerLevel1Spells
+    cantrip_1: Annotated[SpellPick, Lists.ARTIFICER[0]]
+    cantrip_2: Annotated[SpellPick, Lists.ARTIFICER[0]]
+    spell_1: Annotated[SpellPick, Lists.ARTIFICER[1]]
+    spell_2: Annotated[SpellPick, Lists.ARTIFICER[1]]
 
     def add_features(
         self,
@@ -55,7 +56,7 @@ class ArtificerLevel1(ClassBuilder.BaseClassLevel1):
 
 @attr.dataclass
 class ArtificerLevel2(ClassBuilder.BaseClassLevel2):
-    spell: ArtificerLevel1Spells
+    spell: Annotated[SpellPick, Lists.ARTIFICER[1]]
 
     def add_features(
         self,
@@ -67,7 +68,7 @@ class ArtificerLevel2(ClassBuilder.BaseClassLevel2):
 
 @attr.dataclass
 class ArtificerLevel3(ClassBuilder.BaseClassLevel3):
-    spell: ArtificerLevel1Spells
+    spell: Annotated[SpellPick, Lists.ARTIFICER[1]]
 
     def add_features(
         self,
@@ -79,7 +80,7 @@ class ArtificerLevel3(ClassBuilder.BaseClassLevel3):
 @attr.dataclass
 class ArtificerLevel4(ClassBuilder.BaseClassLevel4):
     general_feat: GeneralFeats.GeneralFeat
-    spell: ArtificerLevel1Spells
+    spell: Annotated[SpellPick, Lists.ARTIFICER[1]]
 
     def add_features(
         self,
@@ -91,7 +92,7 @@ class ArtificerLevel4(ClassBuilder.BaseClassLevel4):
 
 @attr.dataclass
 class ArtificerLevel5(ClassBuilder.BaseClassLevel5):
-    spell: ArtificerSpellsUpTo2
+    spell: Annotated[SpellPick, Lists.ARTIFICER.up_to(2)]
 
     def add_features(
         self,
@@ -115,7 +116,7 @@ class ArtificerLevel6(ClassBuilder.BaseClassLevel6):
 
 @attr.dataclass
 class ArtificerLevel7(ClassBuilder.BaseClassLevel7):
-    spell: ArtificerSpellsUpTo2
+    spell: Annotated[SpellPick, Lists.ARTIFICER.up_to(2)]
 
     def add_features(
         self,
@@ -138,8 +139,8 @@ class ArtificerLevel8(ClassBuilder.BaseClassLevel8):
 
 @attr.dataclass
 class ArtificerLevel9(ClassBuilder.BaseClassLevel9):
-    spell_1: ArtificerSpellsUpTo3
-    spell_2: ArtificerSpellsUpTo3
+    spell_1: Annotated[SpellPick, Lists.ARTIFICER.up_to(3)]
+    spell_2: Annotated[SpellPick, Lists.ARTIFICER.up_to(3)]
 
     def add_features(
         self,
@@ -151,7 +152,7 @@ class ArtificerLevel9(ClassBuilder.BaseClassLevel9):
 
 @attr.dataclass
 class ArtificerLevel10(ClassBuilder.BaseClassLevel10):
-    cantrip: ArtificerLevel0Spells
+    cantrip: Annotated[SpellPick, Lists.ARTIFICER[0]]
 
     def add_features(
         self,
@@ -163,7 +164,7 @@ class ArtificerLevel10(ClassBuilder.BaseClassLevel10):
 
 @attr.dataclass
 class ArtificerLevel11(ClassBuilder.BaseClassLevel11):
-    spell: ArtificerSpellsUpTo3
+    spell: Annotated[SpellPick, Lists.ARTIFICER.up_to(3)]
 
     def add_features(
         self,
@@ -186,7 +187,7 @@ class ArtificerLevel12(ClassBuilder.BaseClassLevel12):
 
 @attr.dataclass
 class ArtificerLevel13(ClassBuilder.BaseClassLevel13):
-    spell: ArtificerSpellsUpTo4
+    spell: Annotated[SpellPick, Lists.ARTIFICER.up_to(4)]
 
     def add_features(
         self,
@@ -197,7 +198,7 @@ class ArtificerLevel13(ClassBuilder.BaseClassLevel13):
 
 @attr.dataclass
 class ArtificerLevel14(ClassBuilder.BaseClassLevel14):
-    cantrip: ArtificerLevel0Spells
+    cantrip: Annotated[SpellPick, Lists.ARTIFICER[0]]
 
     def add_features(
         self,
@@ -212,7 +213,7 @@ class ArtificerLevel14(ClassBuilder.BaseClassLevel14):
 
 @attr.dataclass
 class ArtificerLevel15(ClassBuilder.BaseClassLevel15):
-    spell: ArtificerSpellsUpTo4
+    spell: Annotated[SpellPick, Lists.ARTIFICER.up_to(4)]
 
     def add_features(
         self,
@@ -231,8 +232,8 @@ class ArtificerLevel16(ClassBuilder.BaseClassLevel16):
 
 @attr.dataclass
 class ArtificerLevel17(ClassBuilder.BaseClassLevel17):
-    spell_1: ArtificerSpellsUpTo5
-    spell_2: ArtificerSpellsUpTo5
+    spell_1: Annotated[SpellPick, Lists.ARTIFICER.up_to(5)]
+    spell_2: Annotated[SpellPick, Lists.ARTIFICER.up_to(5)]
 
     def add_features(
         self,
@@ -255,7 +256,7 @@ class ArtificerLevel18(ClassBuilder.BaseClassLevel18):
 @attr.dataclass
 class ArtificerLevel19(ClassBuilder.BaseClassLevel19):
     epic_boon: EpicBoon.EpicBoon
-    spell: ArtificerSpellsUpTo5
+    spell: Annotated[SpellPick, Lists.ARTIFICER.up_to(5)]
 
     def add_features(
         self,

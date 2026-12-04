@@ -648,6 +648,127 @@ class EnumEditor(Editor):
         self.combo.setCurrentIndex(index)
 
 
+def spell_expr(spell) -> str:
+    """What a build writes for a spell: Spells.HealingWord."""
+    return f"Spells.{spell.__name__}"
+
+
+def _spell_from_expr(expr):
+    """The spell class an expression names: Spells.HealingWord, or (until
+    Notes/spell-identity-plan.md step 6) an enum member of SpellLists.py,
+    ClericLevel1Spells.HEALING_WORD, optionally behind a module alias
+    (SpellDefinitions.ClericLevel1Spells.HEALING_WORD). None otherwise."""
+    from Model.Content.ClassSpell import ClassSpell
+
+    parts = (expr or "").strip().split(".")
+    if len(parts) == 2 and parts[0] == "Spells":
+        return _spells_by_class_name().get(parts[1])
+    if len(parts) >= 2:
+        enum_class = registry_module.get_registry().spell_enums().get(parts[-2])
+        if enum_class is not None and parts[-1] in enum_class.__members__:
+            return ClassSpell.find(enum_class[parts[-1]].value)
+    return None
+
+
+_SPELLS_BY_CLASS_NAME: dict = {}
+
+
+def _spells_by_class_name() -> dict:
+    """{class name: spell class}, for reading Spells.<Class> back."""
+    if not _SPELLS_BY_CLASS_NAME:
+        from Model.Content.ClassSpell import ClassSpell
+
+        _SPELLS_BY_CLASS_NAME.update(
+            (spell.__name__, spell) for spell in ClassSpell.all_classes()
+        )
+    return _SPELLS_BY_CLASS_NAME
+
+
+def _spell_key_names(spell) -> set:
+    """The names that mark a spell as already picked in context["enum_used"]:
+    its class name, and its SpellLists.py member name, which the registry's
+    granted_member_names() and older picks use."""
+    names = {spell.__name__}
+    for enum_class in registry_module.get_registry().spell_enums().values():
+        for member in enum_class:
+            if member.value == spell.rules.name:
+                names.add(member.name)
+                return names
+    return names
+
+
+def _default_spell_expr(spell_list, context):
+    """The first spell of the list that context["enum_used"] doesn't hold
+    yet (see _default_enum_expr), as an expression."""
+    spells = list(spell_list)
+    if not spells:
+        return None
+    used = context.get("enum_used")
+    if used is None:
+        return spell_expr(spells[0])
+    for spell in spells:
+        keys = _spell_key_names(spell)
+        if not keys & used:
+            used.update(keys)
+            return spell_expr(spell)
+    return spell_expr(spells[0])
+
+
+class SpellEditor(Editor):
+    """Closed combobox of the spells of one SpellList, by level then name,
+    with the chosen spell's description below it. Writes Spells.<Class>;
+    reads that or an older enum-member expression."""
+
+    def __init__(self, spell_list, default_expr=None):
+        super().__init__()
+        outer = QVBoxLayout(self.widget)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(2)
+        self.combo = QComboBox()
+        for spell in spell_list:
+            level = spell.rules.level
+            prefix = "Cantrip" if level == 0 else f"Level {level}"
+            self.combo.addItem(f"{spell.rules.name} ({prefix})", spell_expr(spell))
+        outer.addWidget(self.combo)
+        self.description_label = QLabel()
+        self.description_label.setObjectName("description")
+        self.description_label.setWordWrap(True)
+        self.description_label.setVisible(False)
+        outer.addWidget(self.description_label)
+        self.combo.currentIndexChanged.connect(lambda _i: self._update_description())
+        if default_expr:
+            self.set_expr(default_expr)
+        self._update_description()
+
+    def _update_description(self):
+        spell = _spell_from_expr(self.combo.currentData())
+        text = _clean_description_text(spell.rules.description) if spell else None
+        if text:
+            self.description_label.setText(text)
+            self.description_label.setVisible(True)
+        else:
+            self.description_label.clear()
+            self.description_label.setVisible(False)
+
+    def get_expr(self):
+        return self.combo.currentData()
+
+    def set_expr(self, expr):
+        expr = (expr or "").strip()
+        if not expr:
+            self.combo.setCurrentIndex(0)
+            return
+        spell = _spell_from_expr(expr)
+        index = self.combo.findData(spell_expr(spell)) if spell else -1
+        if index < 0:
+            # A spell outside the list, or text no spell class has: keep it
+            # as written so the pick still shows and round-trips (the build
+            # names the problem when it's made).
+            index = self.combo.count()
+            self.combo.addItem(expr, expr)
+        self.combo.setCurrentIndex(index)
+
+
 class BoolEditor(Editor):
     def __init__(self, default=False):
         super().__init__()
@@ -1327,7 +1448,8 @@ def _dotted(node):
 
 
 def _member_names_in_expr(expr) -> set:
-    """UPPER_CASE enum member names referenced in an expression string."""
+    """UPPER_CASE enum member names referenced in an expression string, and
+    for a spell written Spells.<Class>, the names _spell_key_names gives."""
     names = set()
     if not expr:
         return names
@@ -1338,6 +1460,14 @@ def _member_names_in_expr(expr) -> set:
     for node in ast.walk(tree):
         if isinstance(node, ast.Attribute) and node.attr.isupper():
             names.add(node.attr)
+        elif (
+            isinstance(node, ast.Attribute)
+            and isinstance(node.value, ast.Name)
+            and node.value.id == "Spells"
+        ):
+            spell = _spells_by_class_name().get(node.attr)
+            if spell is not None:
+                names |= _spell_key_names(spell)
     return names
 
 
@@ -1405,6 +1535,11 @@ def make_editor(annotation, context, param_name=None, required=True):
                 resolved.payload,
                 optional=False,
                 default_expr=_default_enum_expr(resolved.payload, context),
+            )
+        if resolved.kind == EditorKind.SPELL:
+            return SpellEditor(
+                resolved.payload,
+                default_expr=_default_spell_expr(resolved.payload, context),
             )
         if resolved.kind == EditorKind.INT:
             # "*_level" params (character_level, monk_level, ...) default to
@@ -1738,12 +1873,11 @@ class CreatorApp(QMainWindow):
         note.setObjectName("hint")
         _insert_before_stretch(layout, note)
 
-        spell_enums = sorted(
-            self.registry.spell_enums().values(), key=lambda cls: cls.__name__
-        )
+        from CharacterContent.Spells import Lists
+
         self.replace_spells_editor = ExprListEditor(
-            make_item=lambda: EnumEditor(spell_enums, optional=False),
-            make_value=lambda: EnumEditor(spell_enums, optional=False),
+            make_item=lambda: SpellEditor(Lists.ANY),
+            make_value=lambda: SpellEditor(Lists.ANY),
             add_label="+ pair",
         )
         self._advanced_box(

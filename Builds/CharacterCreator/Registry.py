@@ -29,6 +29,7 @@ ensure_repo_on_path()
 from CharacterContent.Classes.BaseClasses import ClassBuilder  # noqa: E402
 from Core.Definitions import Skill  # noqa: E402
 from Core.Rules import ALL_LEVELS  # noqa: E402
+from Model.Content.SpellList import choice_list  # noqa: E402
 
 
 class ClassInfo:
@@ -288,10 +289,10 @@ class Registry:
     def enum_param_hints(self, cls) -> dict:
         """param name -> [enum classes] for constructor params that are
         annotated as plain str but hold enum members in practice: the class'
-        source passes the param to a call together with an enum class (e.g.
-        MagicInitiateWizard's _resolve_spell_enum(cantrip_1,
-        WizardLevel0Spells)). Lets the UI offer an enum dropdown instead of a
-        free-text field."""
+        source passes the param to a call together with an enum class.
+        Lets the UI offer an enum dropdown instead of a free-text field. (A
+        spell choice says its list in its annotation instead:
+        Annotated[SpellPick, LIST], EditorKind.SPELL.)"""
         cache_key = f"{cls.__module__}.{cls.__qualname__}"
         cached = self._enum_param_hints.get(cache_key)
         if cached is not None:
@@ -522,6 +523,8 @@ class Registry:
 
         for name in self.spell_enums():
             mapping[name] = ("CharacterContent.Spells.SpellLists", name)
+        # A spell picked by the spell editor: Spells.HealingWord.
+        mapping["Spells"] = ("CharacterContent.Spells", "SpellClasses as Spells")
 
         for name in ("Backgrounds", "EpicBoon", "GeneralFeats", "OriginFeats"):
             mapping[name] = ("CharacterContent.Features.CharacterFeats", name)
@@ -609,7 +612,7 @@ class Registry:
         """[(param name, resolved annotation)] for an attrs level class."""
         params = []
         try:
-            hints = typing.get_type_hints(cls)
+            hints = typing.get_type_hints(cls, include_extras=True)
         except Exception:
             hints = {}
         for field in attr.fields(cls):
@@ -625,6 +628,7 @@ class Registry:
 
 class EditorKind:
     ENUM = "enum"  # options: list of enum classes
+    SPELL = "spell"  # payload: the SpellList a spell is picked from
     CLASS = "class"  # options: base class (pick a subclass)
     INT = "int"
     FLOAT = "float"
@@ -649,6 +653,13 @@ def resolve_annotation(annotation) -> ResolvedAnnotation:
     from Core.Definitions import Ability
 
     optional = False
+    spell_list = choice_list(annotation)
+    if spell_list is not None:
+        # Annotated[SpellPick, LIST], or that | None
+        members = _union_members(annotation) or []
+        return ResolvedAnnotation(
+            EditorKind.SPELL, spell_list, optional=type(None) in members
+        )
     args = _union_members(annotation)
     if args is not None:
         non_none = [a for a in args if a is not type(None)]
@@ -724,7 +735,7 @@ def signature_params(cls) -> list:
     try:
         # Resolves quoted annotations (e.g. damage_roll: "WeaponDamageRolls")
         # that inspect.signature leaves as strings.
-        hints = typing.get_type_hints(cls.__init__)
+        hints = typing.get_type_hints(cls.__init__, include_extras=True)
     except Exception:
         hints = {}
     params = []

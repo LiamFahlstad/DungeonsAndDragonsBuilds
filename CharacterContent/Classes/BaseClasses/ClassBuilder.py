@@ -12,13 +12,18 @@ from CharacterContent.Items import Armor, Weapons
 from CharacterContent.Features.ClassFeatures import ClassProficiencies, SpellSlots
 from CharacterContent.Items import Items, Packs
 from Model.AbilityScores import AbilityScores
+from Model.Content.SpellList import SpellChoices
 from CharacterContent.ToolProficiencies.Proficiencies import ToolProficiency
 from Core.Rules import MAX_LEVEL, MIN_LEVEL
 from Model.Records.GrantStamp import GrantKind
 
 
 @attr.dataclass
-class LevelFeatures(ABC):
+class LevelFeatures(SpellChoices, ABC):
+    """A class or subclass level's choices and what it grants. A field
+    annotated `Annotated[SpellPick, LIST]` is a spell choice, checked
+    against LIST as the level is made (SpellChoices)."""
+
     level: int = attr.field(init=False)
 
     @abstractmethod

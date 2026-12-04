@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Annotated, Optional
 
 import attr
 
@@ -11,13 +11,17 @@ from Model.Grants import Grants
 from Core.Definitions import BardSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Bard import BardMoonFeatures
 from CharacterContent.Features.ClassFeatures.Bard import BardFeatures
-from CharacterContent.Spells.SpellLists import DruidLevel0Spells, DruidLevel2Spells
+from CharacterContent.Spells.SpellLists import (
+    DruidLevel2Spells,
+)
 from Model.CharacterSources import SpellSource
+from CharacterContent.Spells import Lists
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
 class BardMoonLevel3(ClassBuilder.SubclassLevel3):
-    cantrip: DruidLevel0Spells
+    cantrip: Annotated[SpellPick, Lists.DRUID[0]]
     skill_proficiency: Skill
 
     def add_features(

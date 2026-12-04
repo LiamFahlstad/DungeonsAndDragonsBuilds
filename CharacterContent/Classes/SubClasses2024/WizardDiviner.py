@@ -1,4 +1,4 @@
-from typing import Optional, TypeAlias
+from typing import Annotated, Optional, TypeAlias
 
 import attr
 
@@ -22,6 +22,8 @@ from CharacterContent.Spells.SpellLists import (
     DivinationLevel9Spells,
 )
 from Model.CharacterSources import SpellSource
+from CharacterContent.Spells import Lists
+from Model.Content.SpellList import SpellPick
 
 DivinationSpellsUpTo2: TypeAlias = DivinationLevel1Spells | DivinationLevel2Spells
 
@@ -42,8 +44,8 @@ DivinationSpellsUpTo9: TypeAlias = DivinationSpellsUpTo8 | DivinationLevel9Spell
 
 @attr.dataclass
 class WizardDivinerLevel3(ClassBuilder.SubclassLevel3):
-    spell_1: DivinationSpellsUpTo2
-    spell_2: DivinationSpellsUpTo2
+    spell_1: Annotated[SpellPick, Lists.DIVINATION.up_to(2)]
+    spell_2: Annotated[SpellPick, Lists.DIVINATION.up_to(2)]
 
     def add_features(
         self,
@@ -57,7 +59,7 @@ class WizardDivinerLevel3(ClassBuilder.SubclassLevel3):
 
 @attr.dataclass
 class WizardDivinerLevel5(ClassBuilder.SubclassLevel5):
-    spell: DivinationSpellsUpTo3
+    spell: Annotated[SpellPick, Lists.DIVINATION.up_to(3)]
 
     def add_features(
         self,
@@ -78,7 +80,7 @@ class WizardDivinerLevel6(ClassBuilder.SubclassLevel6):
 
 @attr.dataclass
 class WizardDivinerLevel7(ClassBuilder.SubclassLevel7):
-    spell: DivinationSpellsUpTo4
+    spell: Annotated[SpellPick, Lists.DIVINATION.up_to(4)]
 
     def add_features(
         self,
@@ -89,7 +91,7 @@ class WizardDivinerLevel7(ClassBuilder.SubclassLevel7):
 
 @attr.dataclass
 class WizardDivinerLevel9(ClassBuilder.SubclassLevel9):
-    spell: DivinationSpellsUpTo5
+    spell: Annotated[SpellPick, Lists.DIVINATION.up_to(5)]
 
     def add_features(
         self,
@@ -110,7 +112,7 @@ class WizardDivinerLevel10(ClassBuilder.SubclassLevel10):
 
 @attr.dataclass
 class WizardDivinerLevel11(ClassBuilder.SubclassLevel11):
-    spell: DivinationSpellsUpTo6
+    spell: Annotated[SpellPick, Lists.DIVINATION.up_to(6)]
 
     def add_features(
         self,
@@ -121,7 +123,7 @@ class WizardDivinerLevel11(ClassBuilder.SubclassLevel11):
 
 @attr.dataclass
 class WizardDivinerLevel13(ClassBuilder.SubclassLevel13):
-    spell: DivinationSpellsUpTo7
+    spell: Annotated[SpellPick, Lists.DIVINATION.up_to(7)]
 
     def add_features(
         self,
@@ -145,7 +147,7 @@ class WizardDivinerLevel14(ClassBuilder.SubclassLevel14):
 
 @attr.dataclass
 class WizardDivinerLevel15(ClassBuilder.SubclassLevel15):
-    spell: DivinationSpellsUpTo8
+    spell: Annotated[SpellPick, Lists.DIVINATION.up_to(8)]
 
     def add_features(
         self,
@@ -156,7 +158,7 @@ class WizardDivinerLevel15(ClassBuilder.SubclassLevel15):
 
 @attr.dataclass
 class WizardDivinerLevel17(ClassBuilder.SubclassLevel17):
-    spell: DivinationSpellsUpTo8
+    spell: Annotated[SpellPick, Lists.DIVINATION.up_to(8)]
 
     def add_features(
         self,

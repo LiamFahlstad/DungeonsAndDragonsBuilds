@@ -1,6 +1,9 @@
 from enum import StrEnum
+from typing import Annotated
 
+from CharacterContent.Spells import Lists
 from CharacterContent.Spells.SpellFactory.Enums import School
+from Model.Content.SpellList import SpellPick
 from CharacterContent.Spells.SpellLists import (
     BardLevel6Spells,
     SorcererLevel0Spells,
@@ -399,13 +402,18 @@ class BoonOfMagicSchoolMastery(_AbilityScoreEpicBoon):
         self,
         ability: Ability,
         school: School,
-        rote_spell: str,
-        signature_spell: str,
+        # The lists depend on `school`, so the annotations only narrow by
+        # level and __init__ checks the school.
+        rote_spell: Annotated[SpellPick, Lists.ANY[1]],
+        signature_spell: Annotated[SpellPick, Lists.ANY.up_to(7)],
     ):
         super().__init__(ability)
         self.school = school
-        self.rote_spell = rote_spell
-        self.signature_spell = signature_spell
+        school_list = Lists.BY_SCHOOL[school]
+        self.rote_spell = school_list[1].pick(rote_spell, f"{self._NAME} (Rote)")
+        self.signature_spell = school_list.up_to(7).pick(
+            signature_spell, f"{self._NAME} (Signature Arcanum)"
+        )
 
     def granted_spells(self) -> list[FeatureSpell]:
         return [
@@ -429,11 +437,11 @@ class BoonOfMagicSchoolMastery(_AbilityScoreEpicBoon):
                     ("Mastered school", self.school.value),
                     (
                         "Rote Casting",
-                        f"{self.rote_spell} (level 1) is always prepared; cast it without a spell slot or components",
+                        f"{self.rote_spell.rules.name} (level 1) is always prepared; cast it without a spell slot or components",
                     ),
                     (
                         "Signature Arcanum",
-                        f"{self.signature_spell} (level 7 or lower) is always prepared; cast it once without a spell slot, regained when you finish a Long Rest",
+                        f"{self.signature_spell.rules.name} (level 7 or lower) is always prepared; cast it once without a spell slot, regained when you finish a Long Rest",
                     ),
                     (
                         "Spell slots",
@@ -450,8 +458,8 @@ class BoonOfMagicSchoolMastery(_AbilityScoreEpicBoon):
             "You gain the following benefits.\n"
             "Ability Score Increase. Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 30.\n"
             f"Mastered School: {self.school.value}. Your choice grants you the following features:\n"
-            f"Rote Casting. You always have {self.rote_spell} (a level 1 {self.school.value} spell from your class's spell list) prepared and can cast it without a spell slot or spell components.\n"
-            f"Signature Arcanum. You always have {self.signature_spell} (a level 7 or lower {self.school.value} spell) prepared. You can cast it once without a spell slot, and you regain the ability to cast it in this way when you finish a Long Rest.\n"
+            f"Rote Casting. You always have {self.rote_spell.rules.name} (a level 1 {self.school.value} spell from your class's spell list) prepared and can cast it without a spell slot or spell components.\n"
+            f"Signature Arcanum. You always have {self.signature_spell.rules.name} (a level 7 or lower {self.school.value} spell) prepared. You can cast it once without a spell slot, and you regain the ability to cast it in this way when you finish a Long Rest.\n"
             "You can also cast these prepared spells using any spell slots you have of the appropriate level.\n"
             "Repeatable. You can take this feat more than once, but you must choose a different school of magic each time."
         )

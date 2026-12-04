@@ -1,4 +1,4 @@
-from typing import Optional, TypeAlias
+from typing import Annotated, Optional, TypeAlias
 
 import attr
 
@@ -22,6 +22,8 @@ from CharacterContent.Spells.SpellLists import (
     NecromancyLevel9Spells,
 )
 from Model.CharacterSources import SpellSource
+from CharacterContent.Spells import Lists
+from Model.Content.SpellList import SpellPick
 
 NecromancySpellsUpTo2: TypeAlias = NecromancyLevel1Spells | NecromancyLevel2Spells
 
@@ -42,8 +44,8 @@ NecromancySpellsUpTo9: TypeAlias = NecromancySpellsUpTo8 | NecromancyLevel9Spell
 
 @attr.dataclass
 class WizardNecromancerLevel3(ClassBuilder.SubclassLevel3):
-    spell_1: NecromancySpellsUpTo2
-    spell_2: NecromancySpellsUpTo2
+    spell_1: Annotated[SpellPick, Lists.NECROMANCY.up_to(2)]
+    spell_2: Annotated[SpellPick, Lists.NECROMANCY.up_to(2)]
 
     def add_features(
         self,
@@ -57,7 +59,7 @@ class WizardNecromancerLevel3(ClassBuilder.SubclassLevel3):
 
 @attr.dataclass
 class WizardNecromancerLevel5(ClassBuilder.SubclassLevel5):
-    spell: NecromancySpellsUpTo3
+    spell: Annotated[SpellPick, Lists.NECROMANCY.up_to(3)]
 
     def add_features(
         self,
@@ -79,7 +81,7 @@ class WizardNecromancerLevel6(ClassBuilder.SubclassLevel6):
 
 @attr.dataclass
 class WizardNecromancerLevel7(ClassBuilder.SubclassLevel7):
-    spell: NecromancySpellsUpTo4
+    spell: Annotated[SpellPick, Lists.NECROMANCY.up_to(4)]
 
     def add_features(
         self,
@@ -90,7 +92,7 @@ class WizardNecromancerLevel7(ClassBuilder.SubclassLevel7):
 
 @attr.dataclass
 class WizardNecromancerLevel9(ClassBuilder.SubclassLevel9):
-    spell: NecromancySpellsUpTo5
+    spell: Annotated[SpellPick, Lists.NECROMANCY.up_to(5)]
 
     def add_features(
         self,
@@ -111,7 +113,7 @@ class WizardNecromancerLevel10(ClassBuilder.SubclassLevel10):
 
 @attr.dataclass
 class WizardNecromancerLevel11(ClassBuilder.SubclassLevel11):
-    spell: NecromancySpellsUpTo6
+    spell: Annotated[SpellPick, Lists.NECROMANCY.up_to(6)]
 
     def add_features(
         self,
@@ -122,7 +124,7 @@ class WizardNecromancerLevel11(ClassBuilder.SubclassLevel11):
 
 @attr.dataclass
 class WizardNecromancerLevel13(ClassBuilder.SubclassLevel13):
-    spell: NecromancySpellsUpTo7
+    spell: Annotated[SpellPick, Lists.NECROMANCY.up_to(7)]
 
     def add_features(
         self,
@@ -143,7 +145,7 @@ class WizardNecromancerLevel14(ClassBuilder.SubclassLevel14):
 
 @attr.dataclass
 class WizardNecromancerLevel15(ClassBuilder.SubclassLevel15):
-    spell: NecromancySpellsUpTo8
+    spell: Annotated[SpellPick, Lists.NECROMANCY.up_to(8)]
 
     def add_features(
         self,
@@ -154,7 +156,7 @@ class WizardNecromancerLevel15(ClassBuilder.SubclassLevel15):
 
 @attr.dataclass
 class WizardNecromancerLevel17(ClassBuilder.SubclassLevel17):
-    spell: NecromancySpellsUpTo9
+    spell: Annotated[SpellPick, Lists.NECROMANCY.up_to(9)]
 
     def add_features(
         self,

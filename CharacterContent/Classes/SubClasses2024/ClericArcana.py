@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Annotated, Optional
 
 import attr
 
@@ -12,25 +12,22 @@ from Core.Definitions import ClericSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Cleric import ClericArcanaFeatures
 from CharacterContent.Features.ClassFeatures.Cleric import ClericFeatures
 from CharacterContent.Spells.SpellLists import (
-    WizardLevel0Spells,
     WizardLevel1Spells,
     WizardLevel2Spells,
     WizardLevel3Spells,
     WizardLevel4Spells,
     WizardLevel5Spells,
-    WizardLevel6Spells,
-    WizardLevel7Spells,
-    WizardLevel8Spells,
-    WizardLevel9Spells,
 )
 from Model.CharacterSources import SpellSource
+from CharacterContent.Spells import Lists
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
 class ClericArcanaLevel3(ClassBuilder.SubclassLevel3):
     skill: Skill
-    cantrip_1: WizardLevel0Spells
-    cantrip_2: WizardLevel0Spells
+    cantrip_1: Annotated[SpellPick, Lists.WIZARD[0]]
+    cantrip_2: Annotated[SpellPick, Lists.WIZARD[0]]
 
     def add_features(
         self,
@@ -97,10 +94,10 @@ class ClericArcanaLevel9(ClassBuilder.SubclassLevel9):
 
 @attr.dataclass
 class ClericArcanaLevel17(ClassBuilder.SubclassLevel17):
-    spell_6: WizardLevel6Spells
-    spell_7: WizardLevel7Spells
-    spell_8: WizardLevel8Spells
-    spell_9: WizardLevel9Spells
+    spell_6: Annotated[SpellPick, Lists.WIZARD[6]]
+    spell_7: Annotated[SpellPick, Lists.WIZARD[7]]
+    spell_8: Annotated[SpellPick, Lists.WIZARD[8]]
+    spell_9: Annotated[SpellPick, Lists.WIZARD[9]]
 
     def add_features(
         self,

@@ -29,11 +29,11 @@ from CharacterContent.Features.SubClassFeatures.Druid.DruidMoonFeatures import (
     CircleOfTheMoonSpells,
     ImprovedCircleForms,
 )
-from CharacterContent.Spells.SpellFactory import SpellFactory
 from Combat.PlayerCombatant import AC_WITHOUT_SHIELD_KEY
 from Core.Definitions import Ability, Skill
 from Core.Rules import ability_modifier
 from Model.Character import Character
+from Model.Content.ClassSpell import ClassSpell
 from Model.Creatures.Combatants import CreatureForm, ExtendedCombatantData
 from Model.Ledger.Skills import DEFAULT_SKILL_ABILITIES
 
@@ -156,10 +156,10 @@ def can_cast_in_form(char: dict, spell_name: str) -> bool:
 def _has_costly_material(spell_name: str) -> bool:
     """Whether the spell's Material component has a cost ("worth 300+ GP")
     or is consumed, which Beast Spells excludes."""
-    try:
-        material = SpellFactory.create(spell_name).material_description or ""
-    except Exception:
-        return False  # a spell the factory doesn't know: the GM's call
+    spell = ClassSpell.find(spell_name)
+    if spell is None:
+        return False  # a spell no class has: the GM's call
+    material = spell.rules.components.material or ""
     return bool(_MATERIAL_COST.search(material)) or "consume" in material.lower()
 
 

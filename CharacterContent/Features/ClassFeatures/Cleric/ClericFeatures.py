@@ -59,6 +59,7 @@ from Model.CharacterSources import SpellSource
 from Model.Spells import FeatureSpell
 from Model.View import CharacterView
 from Model.Ledger.LedgerWriter import LedgerWriter
+from Model.Content.SpellList import SpellPick, to_spell_class
 
 
 class Spellcasting(Feature):
@@ -133,13 +134,13 @@ class DivineOrderProtector(Feature):
 
 
 class DivineOrderThaumaturge(Feature):
-    def __init__(self, extra_cantrip: str):
+    def __init__(self, extra_cantrip: SpellPick):
         super().__init__(
             name="Divine Order: Thaumaturge",
             origin="Cleric Level 1",
             usage_tags=["buff"],
         )
-        self.extra_cantrip = extra_cantrip
+        self.extra_cantrip = to_spell_class(extra_cantrip)
 
     def granted_spells(self) -> list[FeatureSpell]:
         return [FeatureSpell(self.extra_cantrip, source=SpellSource.CHOSEN)]
@@ -158,7 +159,7 @@ class DivineOrderThaumaturge(Feature):
                 (
                     (
                         "Extra cantrip",
-                        f"{self.extra_cantrip}, from the Cleric spell list",
+                        f"{self.extra_cantrip.rules.name}, from the Cleric spell list",
                     ),
                     (
                         "Arcana and Religion",
@@ -169,7 +170,7 @@ class DivineOrderThaumaturge(Feature):
         ]
 
     def get_description(self, character: CharacterView) -> str:
-        description = f"You know one extra cantrip from the Cleric spell list: {self.extra_cantrip}. Your mystical connection to the divine gives you a bonus to your Intelligence (Arcana or Religion) checks equal to your Wisdom modifier (minimum bonus of +1)."
+        description = f"You know one extra cantrip from the Cleric spell list: {self.extra_cantrip.rules.name}. Your mystical connection to the divine gives you a bonus to your Intelligence (Arcana or Religion) checks equal to your Wisdom modifier (minimum bonus of +1)."
         return description
 
 

@@ -250,7 +250,7 @@ class TestMagicInitiate:
     def test_rejects_cantrip_not_on_chosen_class_list(self):
         with pytest.raises(ValueError):
             OriginFeats.MagicInitiateWizard(
-                cantrip_1="Not A Real Spell",
+                cantrip_1="Sacred Flame",  # a Cleric cantrip
                 cantrip_2=WizardLevel0Spells.MAGE_HAND,
                 spell=WizardLevel1Spells.BURNING_HANDS,
                 spell_casting_ability=INT,

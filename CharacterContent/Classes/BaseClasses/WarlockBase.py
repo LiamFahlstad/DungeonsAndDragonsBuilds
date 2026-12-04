@@ -1,4 +1,4 @@
-from typing import Optional, TypeAlias
+from typing import Annotated, Optional, TypeAlias
 
 import attr
 
@@ -21,7 +21,6 @@ from CharacterContent.Invocations.Definitions import (
     InvocationsLevel15,
 )
 from CharacterContent.Spells.SpellLists import (
-    WarlockLevel0Spells,
     WarlockLevel1Spells,
     WarlockLevel2Spells,
     WarlockLevel3Spells,
@@ -33,6 +32,8 @@ from CharacterContent.Spells.SpellLists import (
     WarlockLevel9Spells,
 )
 from Model.CharacterSources import SpellSource
+from CharacterContent.Spells import Lists
+from Model.Content.SpellList import SpellPick
 
 WarlockSpellsUpTo2: TypeAlias = WarlockLevel1Spells | WarlockLevel2Spells
 
@@ -62,10 +63,10 @@ EldritchInvocationsUpto18: TypeAlias = EldritchInvocationsUpto15
 
 @attr.dataclass
 class WarlockLevel1(ClassBuilder.BaseClassLevel1):
-    cantrip_1: WarlockLevel0Spells
-    cantrip_2: WarlockLevel0Spells
-    spell_1: WarlockLevel1Spells
-    spell_2: WarlockLevel1Spells
+    cantrip_1: Annotated[SpellPick, Lists.WARLOCK[0]]
+    cantrip_2: Annotated[SpellPick, Lists.WARLOCK[0]]
+    spell_1: Annotated[SpellPick, Lists.WARLOCK[1]]
+    spell_2: Annotated[SpellPick, Lists.WARLOCK[1]]
     eldritch_invocation: InvocationsLevel0
 
     def add_features(
@@ -84,7 +85,7 @@ class WarlockLevel1(ClassBuilder.BaseClassLevel1):
 
 @attr.dataclass
 class WarlockLevel2(ClassBuilder.BaseClassLevel2):
-    spell: WarlockLevel1Spells
+    spell: Annotated[SpellPick, Lists.WARLOCK[1]]
     eldritch_invocation_1: EldritchInvocationsUpto2
     eldritch_invocation_2: EldritchInvocationsUpto2
 
@@ -100,7 +101,7 @@ class WarlockLevel2(ClassBuilder.BaseClassLevel2):
 
 @attr.dataclass
 class WarlockLevel3(ClassBuilder.BaseClassLevel3):
-    spell: WarlockSpellsUpTo2
+    spell: Annotated[SpellPick, Lists.WARLOCK.up_to(2)]
 
     def add_features(
         self,
@@ -112,8 +113,8 @@ class WarlockLevel3(ClassBuilder.BaseClassLevel3):
 @attr.dataclass
 class WarlockLevel4(ClassBuilder.BaseClassLevel4):
     general_feat: GeneralFeats.GeneralFeat
-    cantrip: WarlockLevel0Spells
-    spell: WarlockSpellsUpTo2
+    cantrip: Annotated[SpellPick, Lists.WARLOCK[0]]
+    spell: Annotated[SpellPick, Lists.WARLOCK.up_to(2)]
 
     def add_features(
         self,
@@ -126,7 +127,7 @@ class WarlockLevel4(ClassBuilder.BaseClassLevel4):
 
 @attr.dataclass
 class WarlockLevel5(ClassBuilder.BaseClassLevel5):
-    spell: WarlockSpellsUpTo3
+    spell: Annotated[SpellPick, Lists.WARLOCK.up_to(3)]
     eldritch_invocation_1: EldritchInvocationsUpto5
     eldritch_invocation_2: EldritchInvocationsUpto5
 
@@ -141,7 +142,7 @@ class WarlockLevel5(ClassBuilder.BaseClassLevel5):
 
 @attr.dataclass
 class WarlockLevel6(ClassBuilder.BaseClassLevel6):
-    spell: WarlockSpellsUpTo3
+    spell: Annotated[SpellPick, Lists.WARLOCK.up_to(3)]
 
     def add_features(
         self,
@@ -152,7 +153,7 @@ class WarlockLevel6(ClassBuilder.BaseClassLevel6):
 
 @attr.dataclass
 class WarlockLevel7(ClassBuilder.BaseClassLevel7):
-    spell: WarlockSpellsUpTo4
+    spell: Annotated[SpellPick, Lists.WARLOCK.up_to(4)]
     eldritch_invocation: EldritchInvocationsUpto7
 
     def add_features(
@@ -166,7 +167,7 @@ class WarlockLevel7(ClassBuilder.BaseClassLevel7):
 @attr.dataclass
 class WarlockLevel8(ClassBuilder.BaseClassLevel8):
     general_feat: GeneralFeats.GeneralFeat
-    spell: WarlockSpellsUpTo4
+    spell: Annotated[SpellPick, Lists.WARLOCK.up_to(4)]
 
     def add_features(
         self,
@@ -178,7 +179,7 @@ class WarlockLevel8(ClassBuilder.BaseClassLevel8):
 
 @attr.dataclass
 class WarlockLevel9(ClassBuilder.BaseClassLevel9):
-    spell: WarlockSpellsUpTo5
+    spell: Annotated[SpellPick, Lists.WARLOCK.up_to(5)]
     eldritch_invocation: EldritchInvocationsUpto9
 
     def add_features(
@@ -193,7 +194,7 @@ class WarlockLevel9(ClassBuilder.BaseClassLevel9):
 
 @attr.dataclass
 class WarlockLevel10(ClassBuilder.BaseClassLevel10):
-    cantrip: WarlockLevel0Spells
+    cantrip: Annotated[SpellPick, Lists.WARLOCK[0]]
 
     def add_features(
         self,
@@ -204,7 +205,7 @@ class WarlockLevel10(ClassBuilder.BaseClassLevel10):
 
 @attr.dataclass
 class WarlockLevel11(ClassBuilder.BaseClassLevel11):
-    spell: WarlockSpellsUpTo6
+    spell: Annotated[SpellPick, Lists.WARLOCK.up_to(6)]
 
     def add_features(
         self,
@@ -229,7 +230,7 @@ class WarlockLevel12(ClassBuilder.BaseClassLevel12):
 
 @attr.dataclass
 class WarlockLevel13(ClassBuilder.BaseClassLevel13):
-    spell: WarlockSpellsUpTo7
+    spell: Annotated[SpellPick, Lists.WARLOCK.up_to(7)]
 
     def add_features(
         self,
@@ -253,7 +254,7 @@ class WarlockLevel14(ClassBuilder.BaseClassLevel14):
 
 @attr.dataclass
 class WarlockLevel15(ClassBuilder.BaseClassLevel15):
-    spell: WarlockSpellsUpTo8
+    spell: Annotated[SpellPick, Lists.WARLOCK.up_to(8)]
     eldritch_invocation: EldritchInvocationsUpto15
 
     def add_features(
@@ -277,7 +278,7 @@ class WarlockLevel16(ClassBuilder.BaseClassLevel16):
 
 @attr.dataclass
 class WarlockLevel17(ClassBuilder.BaseClassLevel17):
-    spell: WarlockSpellsUpTo9
+    spell: Annotated[SpellPick, Lists.WARLOCK.up_to(9)]
 
     def add_features(
         self,
@@ -302,7 +303,7 @@ class WarlockLevel18(ClassBuilder.BaseClassLevel18):
 
 @attr.dataclass
 class WarlockLevel19(ClassBuilder.BaseClassLevel19):
-    spell: WarlockSpellsUpTo9
+    spell: Annotated[SpellPick, Lists.WARLOCK.up_to(9)]
     epic_boon: EpicBoon.EpicBoon
 
     def add_features(

@@ -669,6 +669,16 @@ test_the_two_spells_are_described: the triggers tuple has an extra EndsWhen(even
 **History**
 - 2026-12-02 claude-main-session: found
 
+### DI-140 · Wizard Savant picks are checked against the whole school, not Wizard spells of it; Alistair Formbend's Transmutation Savant pick is Regenerate (not a Wizard spell)
+- **Status:** open
+- **Area:** character-engine-dev
+- **Where:** `CharacterContent/Classes/SubClasses2024/WizardTransmuter.py`, `Builds/Examples/Y2024_Wizard_Transmutation_AlistairFormbend.py`
+
+The 2024 Savant features say 'Choose two Wizard spells from the <School> school' (SourceTexts/SubclassTexts2024). The eight Wizard school subclasses' Savant fields use Lists.<SCHOOL>.up_to(N), which (like the SpellLists.py school enums before them) holds every class's spells of that school. With SpellList(classes={CharacterClass.WIZARD}, schools={School.<SCHOOL>}) the only build that fails is Y2024_Wizard_Transmutation_AlistairFormbend: WizardTransmuterLevel13.spell is Regenerate, a Bard/Cleric/Druid spell. Fix: narrow the eight lists and give Alistair a level 1-7 Wizard Transmutation spell (a sheet change, so update that build's snapshot).
+
+**History**
+- 2026-12-04 main-session: found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount

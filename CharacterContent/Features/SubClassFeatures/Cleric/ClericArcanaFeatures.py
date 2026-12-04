@@ -14,6 +14,7 @@ from Model.CharacterSources import SpellSource
 from Model.Spells import FeatureSpell
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph
+from Model.Content.SpellList import SpellPick, to_spell_class
 
 
 class ModifyMagic(Feature):
@@ -81,15 +82,15 @@ class StudentOfArcana(Feature):
         if skill != Skill.ARCANA
     ]
 
-    def __init__(self, skill: Skill, cantrip_1: str, cantrip_2: str):
+    def __init__(self, skill: Skill, cantrip_1: SpellPick, cantrip_2: SpellPick):
         super().__init__(
             name="Student of Arcana",
             origin="Arcana Domain Cleric Level 3",
             passive=True,
         )
         self._skill = skill
-        self._cantrip_1 = cantrip_1
-        self._cantrip_2 = cantrip_2
+        self._cantrip_1 = to_spell_class(cantrip_1)
+        self._cantrip_2 = to_spell_class(cantrip_2)
         self._proficiency_choice = SkillProficiencyChoice(
             [skill],
             self.SKILL_POOL,
@@ -107,7 +108,7 @@ class StudentOfArcana(Feature):
                     ("Magical Knowledge", f"Proficiency in {self._skill.value}"),
                     (
                         "Cantrips",
-                        f"Two Wizard cantrips: {self._cantrip_1} and {self._cantrip_2}. Whenever you gain a Cleric level, you can replace one with another Wizard cantrip.",
+                        f"Two Wizard cantrips: {self._cantrip_1.rules.name} and {self._cantrip_2.rules.name}. Whenever you gain a Cleric level, you can replace one with another Wizard cantrip.",
                     ),
                 )
             ),
@@ -117,7 +118,7 @@ class StudentOfArcana(Feature):
         description = (
             "You gain the following benefits.\n"
             f"    * Magical Knowledge: You gain proficiency in the Arcana skill or one skill of your choice from the skills available to Clerics at level 1. You chose {self._skill.value}.\n"
-            f"    * Cantrips: You learn two Wizard cantrips of your choice. Whenever you gain a Cleric level, you can replace one of these cantrips with another Wizard cantrip. You chose {self._cantrip_1} and {self._cantrip_2}."
+            f"    * Cantrips: You learn two Wizard cantrips of your choice. Whenever you gain a Cleric level, you can replace one of these cantrips with another Wizard cantrip. You chose {self._cantrip_1.rules.name} and {self._cantrip_2.rules.name}."
         )
         return description
 
@@ -168,13 +169,13 @@ class DispellingRecovery(Feature):
 
 
 class MagicalMastery(Feature):
-    def __init__(self, spells: list[str]):
+    def __init__(self, spells: list[SpellPick]):
         super().__init__(
             name="Magical Mastery",
             origin="Arcana Domain Cleric Level 17",
             passive=True,
         )
-        self._spells = spells
+        self._spells = [to_spell_class(spell) for spell in spells]
 
     def granted_spells(self) -> list[FeatureSpell]:
         return [
@@ -187,7 +188,7 @@ class MagicalMastery(Feature):
                 (
                     (
                         "Spells",
-                        f"Four Wizard spells, one each of levels 6, 7, 8 and 9, always prepared: {', '.join(self._spells)}",
+                        f"Four Wizard spells, one each of levels 6, 7, 8 and 9, always prepared: {', '.join(spell.rules.name for spell in self._spells)}",
                     ),
                     (
                         "Replace",
@@ -198,5 +199,5 @@ class MagicalMastery(Feature):
         ]
 
     def get_description(self, character: CharacterView) -> str:
-        description = f"You learn four Wizard spells, one from each of levels 6, 7, 8, and 9. You thereafter always have those spells prepared. Whenever you gain a Cleric level, you can replace one of these spells with another Wizard spell of the same level. You chose {', '.join(self._spells)}."
+        description = f"You learn four Wizard spells, one from each of levels 6, 7, 8, and 9. You thereafter always have those spells prepared. Whenever you gain a Cleric level, you can replace one of these spells with another Wizard spell of the same level. You chose {', '.join(spell.rules.name for spell in self._spells)}."
         return description

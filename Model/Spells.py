@@ -21,20 +21,8 @@ from typing import Optional
 import attr
 
 from Core.Definitions import Ability
-from Model.Content.ClassSpell import ClassSpell
-from Model.Content.SpellList import SpellClass
+from Model.Content.SpellList import SpellClass, to_spell_class
 from Model.Records.GrantStamp import GrantKind
-
-
-def to_spell_class(spell: SpellClass | str) -> SpellClass:
-    """The spell's class, given its class or its name (text, or a StrEnum
-    member of SpellLists.py, which is text). Raises UnknownSpell, naming the
-    closest spells, for a name no spell class has."""
-    if isinstance(spell, type) and issubclass(spell, ClassSpell):
-        return spell
-    if isinstance(spell, str):
-        return ClassSpell.named(str(spell))
-    raise TypeError(f"A spell is its class or its name, not {spell!r}")
 
 
 @attr.s(frozen=True, auto_attribs=True)

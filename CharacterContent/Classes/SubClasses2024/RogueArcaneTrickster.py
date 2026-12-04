@@ -1,4 +1,4 @@
-from typing import Optional, TypeAlias
+from typing import Annotated, Optional, TypeAlias
 
 import attr
 
@@ -22,6 +22,8 @@ from CharacterContent.Spells.SpellLists import (
     WizardLevel4Spells,
 )
 from Model.CharacterSources import SpellSource
+from CharacterContent.Spells import Lists
+from Model.Content.SpellList import SpellPick
 
 # 2024 rules dropped the 2014 Enchantment/Illusion school restriction: prepared
 # spells can be any Wizard spell of a level for which the Arcane Trickster has
@@ -37,11 +39,11 @@ ArcaneTricksterSpellsUpTo4: TypeAlias = ArcaneTricksterSpellsUpTo3 | WizardLevel
 
 @attr.dataclass
 class RogueArcaneTricksterLevel3(ClassBuilder.SubclassLevel3):
-    cantrip_2: WizardLevel0Spells
-    cantrip_3: WizardLevel0Spells
-    spell_1: ArcaneTricksterSpellsUpTo1
-    spell_2: ArcaneTricksterSpellsUpTo1
-    spell_3: ArcaneTricksterSpellsUpTo1
+    cantrip_2: Annotated[SpellPick, Lists.WIZARD[0]]
+    cantrip_3: Annotated[SpellPick, Lists.WIZARD[0]]
+    spell_1: Annotated[SpellPick, Lists.WIZARD[1]]
+    spell_2: Annotated[SpellPick, Lists.WIZARD[1]]
+    spell_3: Annotated[SpellPick, Lists.WIZARD[1]]
 
     def add_features(
         self,
@@ -59,7 +61,7 @@ class RogueArcaneTricksterLevel3(ClassBuilder.SubclassLevel3):
 
 @attr.dataclass
 class RogueArcaneTricksterLevel4(ClassBuilder.SubclassLevel4):
-    spell: ArcaneTricksterSpellsUpTo1
+    spell: Annotated[SpellPick, Lists.WIZARD[1]]
 
     def add_features(
         self,
@@ -70,7 +72,7 @@ class RogueArcaneTricksterLevel4(ClassBuilder.SubclassLevel4):
 
 @attr.dataclass
 class RogueArcaneTricksterLevel7(ClassBuilder.SubclassLevel7):
-    spell: ArcaneTricksterSpellsUpTo2
+    spell: Annotated[SpellPick, Lists.WIZARD.up_to(2)]
 
     def add_features(
         self,
@@ -81,7 +83,7 @@ class RogueArcaneTricksterLevel7(ClassBuilder.SubclassLevel7):
 
 @attr.dataclass
 class RogueArcaneTricksterLevel8(ClassBuilder.SubclassLevel8):
-    spell: ArcaneTricksterSpellsUpTo2
+    spell: Annotated[SpellPick, Lists.WIZARD.up_to(2)]
 
     def add_features(
         self,
@@ -102,8 +104,8 @@ class RogueArcaneTricksterLevel9(ClassBuilder.SubclassLevel9):
 
 @attr.dataclass
 class RogueArcaneTricksterLevel10(ClassBuilder.SubclassLevel10):
-    cantrip: WizardLevel0Spells
-    spell: ArcaneTricksterSpellsUpTo2
+    cantrip: Annotated[SpellPick, Lists.WIZARD[0]]
+    spell: Annotated[SpellPick, Lists.WIZARD.up_to(2)]
 
     def add_features(
         self,
@@ -115,7 +117,7 @@ class RogueArcaneTricksterLevel10(ClassBuilder.SubclassLevel10):
 
 @attr.dataclass
 class RogueArcaneTricksterLevel11(ClassBuilder.SubclassLevel11):
-    spell: ArcaneTricksterSpellsUpTo2
+    spell: Annotated[SpellPick, Lists.WIZARD.up_to(2)]
 
     def add_features(
         self,
@@ -126,7 +128,7 @@ class RogueArcaneTricksterLevel11(ClassBuilder.SubclassLevel11):
 
 @attr.dataclass
 class RogueArcaneTricksterLevel13(ClassBuilder.SubclassLevel13):
-    spell: ArcaneTricksterSpellsUpTo3
+    spell: Annotated[SpellPick, Lists.WIZARD.up_to(3)]
 
     def add_features(
         self,
@@ -141,7 +143,7 @@ class RogueArcaneTricksterLevel13(ClassBuilder.SubclassLevel13):
 
 @attr.dataclass
 class RogueArcaneTricksterLevel14(ClassBuilder.SubclassLevel14):
-    spell: ArcaneTricksterSpellsUpTo3
+    spell: Annotated[SpellPick, Lists.WIZARD.up_to(3)]
 
     def add_features(
         self,
@@ -152,7 +154,7 @@ class RogueArcaneTricksterLevel14(ClassBuilder.SubclassLevel14):
 
 @attr.dataclass
 class RogueArcaneTricksterLevel16(ClassBuilder.SubclassLevel16):
-    spell: ArcaneTricksterSpellsUpTo3
+    spell: Annotated[SpellPick, Lists.WIZARD.up_to(3)]
 
     def add_features(
         self,
@@ -173,7 +175,7 @@ class RogueArcaneTricksterLevel17(ClassBuilder.SubclassLevel17):
 
 @attr.dataclass
 class RogueArcaneTricksterLevel19(ClassBuilder.SubclassLevel19):
-    spell: ArcaneTricksterSpellsUpTo4
+    spell: Annotated[SpellPick, Lists.WIZARD.up_to(4)]
 
     def add_features(
         self,
@@ -184,7 +186,7 @@ class RogueArcaneTricksterLevel19(ClassBuilder.SubclassLevel19):
 
 @attr.dataclass
 class RogueArcaneTricksterLevel20(ClassBuilder.SubclassLevel20):
-    spell: ArcaneTricksterSpellsUpTo4
+    spell: Annotated[SpellPick, Lists.WIZARD.up_to(4)]
 
     def add_features(
         self,

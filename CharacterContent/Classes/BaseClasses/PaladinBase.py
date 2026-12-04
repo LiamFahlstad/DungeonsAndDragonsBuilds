@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Annotated, Optional
 
 import attr
 
@@ -13,21 +13,19 @@ from CharacterContent.Items import Packs
 from CharacterContent.Features.ClassFeatures import SpellSlots
 from CharacterContent.Features.ClassFeatures.Paladin import PaladinFeatures
 from CharacterContent.Spells.SpellLists import (
-    PaladinLevel1Spells,
     PaladinLevel2Spells,
-    PaladinLevel3Spells,
-    PaladinLevel4Spells,
-    PaladinLevel5Spells,
 )
 from Model.CharacterSources import SpellSource
+from CharacterContent.Spells import Lists
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
 class PaladinLevel1(ClassBuilder.BaseClassLevel1):
     weapon_mastery_1: Weapons.AbstractWeapon
     weapon_mastery_2: Weapons.AbstractWeapon
-    spell_1: PaladinLevel1Spells
-    spell_2: PaladinLevel1Spells
+    spell_1: Annotated[SpellPick, Lists.PALADIN[1]]
+    spell_2: Annotated[SpellPick, Lists.PALADIN[1]]
 
     def add_features(
         self,
@@ -48,7 +46,7 @@ class PaladinLevel1(ClassBuilder.BaseClassLevel1):
 @attr.dataclass
 class PaladinLevel2(ClassBuilder.BaseClassLevel2):
     fighting_style: FightingStyles.FightingStyle
-    spell: PaladinLevel1Spells
+    spell: Annotated[SpellPick, Lists.PALADIN[1]]
 
     def add_features(self, data: Grants) -> None:
 
@@ -64,7 +62,7 @@ class PaladinLevel2(ClassBuilder.BaseClassLevel2):
 
 @attr.dataclass
 class PaladinLevel3(ClassBuilder.BaseClassLevel3):
-    spell: PaladinLevel1Spells
+    spell: Annotated[SpellPick, Lists.PALADIN[1]]
 
     def add_features(self, data: Grants) -> None:
         channel_divinity_feature = PaladinFeatures.ChannelDivinity()
@@ -76,7 +74,7 @@ class PaladinLevel3(ClassBuilder.BaseClassLevel3):
 @attr.dataclass
 class PaladinLevel4(ClassBuilder.BaseClassLevel4):
     general_feat: GeneralFeats.GeneralFeat
-    spell: PaladinLevel1Spells
+    spell: Annotated[SpellPick, Lists.PALADIN[1]]
 
     def add_features(self, data: Grants) -> None:
         self.general_feat.grant_to(data)
@@ -85,7 +83,7 @@ class PaladinLevel4(ClassBuilder.BaseClassLevel4):
 
 @attr.dataclass
 class PaladinLevel5(ClassBuilder.BaseClassLevel5):
-    spell: PaladinLevel1Spells | PaladinLevel2Spells
+    spell: Annotated[SpellPick, Lists.PALADIN.up_to(2)]
 
     def add_features(self, data: Grants) -> None:
         # Automatic feature
@@ -106,7 +104,7 @@ class PaladinLevel6(ClassBuilder.BaseClassLevel6):
 
 @attr.dataclass
 class PaladinLevel7(ClassBuilder.BaseClassLevel7):
-    spell: PaladinLevel1Spells | PaladinLevel2Spells
+    spell: Annotated[SpellPick, Lists.PALADIN.up_to(2)]
 
     def add_features(self, data: Grants) -> None:
         data.add_spell(self.spell, source=SpellSource.CHOSEN)
@@ -122,8 +120,8 @@ class PaladinLevel8(ClassBuilder.BaseClassLevel8):
 
 @attr.dataclass
 class PaladinLevel9(ClassBuilder.BaseClassLevel9):
-    spell_1: PaladinLevel1Spells | PaladinLevel2Spells | PaladinLevel3Spells
-    spell_2: PaladinLevel1Spells | PaladinLevel2Spells | PaladinLevel3Spells
+    spell_1: Annotated[SpellPick, Lists.PALADIN.up_to(3)]
+    spell_2: Annotated[SpellPick, Lists.PALADIN.up_to(3)]
 
     def add_features(
         self,
@@ -149,7 +147,7 @@ class PaladinLevel10(ClassBuilder.BaseClassLevel10):
 
 @attr.dataclass
 class PaladinLevel11(ClassBuilder.BaseClassLevel11):
-    spell: PaladinLevel1Spells | PaladinLevel2Spells | PaladinLevel3Spells
+    spell: Annotated[SpellPick, Lists.PALADIN.up_to(3)]
 
     def add_features(
         self,
@@ -169,12 +167,7 @@ class PaladinLevel12(ClassBuilder.BaseClassLevel12):
 
 @attr.dataclass
 class PaladinLevel13(ClassBuilder.BaseClassLevel13):
-    spell: (
-        PaladinLevel1Spells
-        | PaladinLevel2Spells
-        | PaladinLevel3Spells
-        | PaladinLevel4Spells
-    )
+    spell: Annotated[SpellPick, Lists.PALADIN.up_to(4)]
 
     def add_features(self, data: Grants) -> None:
         data.add_spell(self.spell, source=SpellSource.CHOSEN)
@@ -194,12 +187,7 @@ class PaladinLevel14(ClassBuilder.BaseClassLevel14):
 
 @attr.dataclass
 class PaladinLevel15(ClassBuilder.BaseClassLevel15):
-    spell: (
-        PaladinLevel1Spells
-        | PaladinLevel2Spells
-        | PaladinLevel3Spells
-        | PaladinLevel4Spells
-    )
+    spell: Annotated[SpellPick, Lists.PALADIN.up_to(4)]
 
     def add_features(self, data: Grants) -> None:
         data.add_spell(self.spell, source=SpellSource.CHOSEN)
@@ -215,20 +203,8 @@ class PaladinLevel16(ClassBuilder.BaseClassLevel16):
 
 @attr.dataclass
 class PaladinLevel17(ClassBuilder.BaseClassLevel17):
-    spell_1: (
-        PaladinLevel1Spells
-        | PaladinLevel2Spells
-        | PaladinLevel3Spells
-        | PaladinLevel4Spells
-        | PaladinLevel5Spells
-    )
-    spell_2: (
-        PaladinLevel1Spells
-        | PaladinLevel2Spells
-        | PaladinLevel3Spells
-        | PaladinLevel4Spells
-        | PaladinLevel5Spells
-    )
+    spell_1: Annotated[SpellPick, Lists.PALADIN.up_to(5)]
+    spell_2: Annotated[SpellPick, Lists.PALADIN.up_to(5)]
 
     def add_features(self, data: Grants) -> None:
         data.add_spell(self.spell_1, source=SpellSource.CHOSEN)
@@ -250,13 +226,7 @@ class PaladinLevel18(ClassBuilder.BaseClassLevel18):
 @attr.dataclass
 class PaladinLevel19(ClassBuilder.BaseClassLevel19):
     epic_boon: EpicBoon.EpicBoon
-    spell: (
-        PaladinLevel1Spells
-        | PaladinLevel2Spells
-        | PaladinLevel3Spells
-        | PaladinLevel4Spells
-        | PaladinLevel5Spells
-    )
+    spell: Annotated[SpellPick, Lists.PALADIN.up_to(5)]
 
     def add_features(self, data: Grants) -> None:
         data.add_feature(self.epic_boon)

@@ -1,4 +1,4 @@
-from typing import Optional, TypeAlias
+from typing import Annotated, Optional, TypeAlias
 
 import attr
 
@@ -10,7 +10,6 @@ from CharacterContent.Features.ClassFeatures import SpellSlots
 from CharacterContent.Features.ClassFeatures.Cleric import ClericFeatures
 from CharacterContent.Items import Armor, Packs, Weapons
 from CharacterContent.Spells.SpellLists import (
-    ClericLevel0Spells,
     ClericLevel1Spells,
     ClericLevel2Spells,
     ClericLevel3Spells,
@@ -24,6 +23,8 @@ from CharacterContent.Spells.SpellLists import (
 from Core.Definitions import Ability, CharacterClass, Skill
 from Model.FeatureGrants import IfParentMissing
 from Model.CharacterSources import SpellSource
+from CharacterContent.Spells import Lists
+from Model.Content.SpellList import SpellChoices, SpellPick
 
 ClericSpellsUpTo2: TypeAlias = ClericLevel1Spells | ClericLevel2Spells
 
@@ -48,8 +49,8 @@ class DivineOrderProtectorChoice:
 
 
 @attr.dataclass
-class DivineOrderThaumaturgeChoice:
-    extra_cantrip: ClericLevel0Spells
+class DivineOrderThaumaturgeChoice(SpellChoices):
+    extra_cantrip: Annotated[SpellPick, Lists.CLERIC[0]]
 
 
 @attr.dataclass
@@ -64,13 +65,13 @@ class PotentSpellcastingChoice:
 
 @attr.dataclass
 class ClericLevel1(ClassBuilder.BaseClassLevel1):
-    cantrip_1: ClericLevel0Spells
-    cantrip_2: ClericLevel0Spells
-    cantrip_3: ClericLevel0Spells
-    spell_1: ClericLevel1Spells
-    spell_2: ClericLevel1Spells
-    spell_3: ClericLevel1Spells
-    spell_4: ClericLevel1Spells
+    cantrip_1: Annotated[SpellPick, Lists.CLERIC[0]]
+    cantrip_2: Annotated[SpellPick, Lists.CLERIC[0]]
+    cantrip_3: Annotated[SpellPick, Lists.CLERIC[0]]
+    spell_1: Annotated[SpellPick, Lists.CLERIC[1]]
+    spell_2: Annotated[SpellPick, Lists.CLERIC[1]]
+    spell_3: Annotated[SpellPick, Lists.CLERIC[1]]
+    spell_4: Annotated[SpellPick, Lists.CLERIC[1]]
     divine_order: DivineOrderProtectorChoice | DivineOrderThaumaturgeChoice
 
     def add_features(
@@ -97,7 +98,7 @@ class ClericLevel1(ClassBuilder.BaseClassLevel1):
 
 @attr.dataclass
 class ClericLevel2(ClassBuilder.BaseClassLevel2):
-    spell: ClericLevel1Spells
+    spell: Annotated[SpellPick, Lists.CLERIC[1]]
 
     def add_features(
         self,
@@ -109,7 +110,7 @@ class ClericLevel2(ClassBuilder.BaseClassLevel2):
 
 @attr.dataclass
 class ClericLevel3(ClassBuilder.BaseClassLevel3):
-    spell: ClericSpellsUpTo2
+    spell: Annotated[SpellPick, Lists.CLERIC.up_to(2)]
 
     def add_features(
         self,
@@ -121,8 +122,8 @@ class ClericLevel3(ClassBuilder.BaseClassLevel3):
 @attr.dataclass
 class ClericLevel4(ClassBuilder.BaseClassLevel4):
     general_feat: GeneralFeats.GeneralFeat
-    cantrip: ClericLevel0Spells
-    spell: ClericSpellsUpTo2
+    cantrip: Annotated[SpellPick, Lists.CLERIC[0]]
+    spell: Annotated[SpellPick, Lists.CLERIC.up_to(2)]
 
     def add_features(
         self,
@@ -135,8 +136,8 @@ class ClericLevel4(ClassBuilder.BaseClassLevel4):
 
 @attr.dataclass
 class ClericLevel5(ClassBuilder.BaseClassLevel5):
-    spell_1: ClericSpellsUpTo3
-    spell_2: ClericSpellsUpTo3
+    spell_1: Annotated[SpellPick, Lists.CLERIC.up_to(3)]
+    spell_2: Annotated[SpellPick, Lists.CLERIC.up_to(3)]
 
     def add_features(
         self,
@@ -151,7 +152,7 @@ class ClericLevel5(ClassBuilder.BaseClassLevel5):
 
 @attr.dataclass
 class ClericLevel6(ClassBuilder.BaseClassLevel6):
-    spell: ClericSpellsUpTo3
+    spell: Annotated[SpellPick, Lists.CLERIC.up_to(3)]
 
     def add_features(
         self,
@@ -162,7 +163,7 @@ class ClericLevel6(ClassBuilder.BaseClassLevel6):
 
 @attr.dataclass
 class ClericLevel7(ClassBuilder.BaseClassLevel7):
-    spell: ClericSpellsUpTo4
+    spell: Annotated[SpellPick, Lists.CLERIC.up_to(4)]
     blessed_strikes: DivineStrikeChoice | PotentSpellcastingChoice
 
     def add_features(
@@ -179,7 +180,7 @@ class ClericLevel7(ClassBuilder.BaseClassLevel7):
 @attr.dataclass
 class ClericLevel8(ClassBuilder.BaseClassLevel8):
     general_feat: GeneralFeats.GeneralFeat
-    spell: ClericSpellsUpTo4
+    spell: Annotated[SpellPick, Lists.CLERIC.up_to(4)]
 
     def add_features(
         self,
@@ -191,8 +192,8 @@ class ClericLevel8(ClassBuilder.BaseClassLevel8):
 
 @attr.dataclass
 class ClericLevel9(ClassBuilder.BaseClassLevel9):
-    spell_1: ClericSpellsUpTo5
-    spell_2: ClericSpellsUpTo5
+    spell_1: Annotated[SpellPick, Lists.CLERIC.up_to(5)]
+    spell_2: Annotated[SpellPick, Lists.CLERIC.up_to(5)]
 
     def add_features(
         self,
@@ -204,8 +205,8 @@ class ClericLevel9(ClassBuilder.BaseClassLevel9):
 
 @attr.dataclass
 class ClericLevel10(ClassBuilder.BaseClassLevel10):
-    cantrip: ClericLevel0Spells
-    spell: ClericSpellsUpTo5
+    cantrip: Annotated[SpellPick, Lists.CLERIC[0]]
+    spell: Annotated[SpellPick, Lists.CLERIC.up_to(5)]
 
     def add_features(
         self,
@@ -218,7 +219,7 @@ class ClericLevel10(ClassBuilder.BaseClassLevel10):
 
 @attr.dataclass
 class ClericLevel11(ClassBuilder.BaseClassLevel11):
-    spell: ClericSpellsUpTo6
+    spell: Annotated[SpellPick, Lists.CLERIC.up_to(6)]
 
     def add_features(
         self,
@@ -240,7 +241,7 @@ class ClericLevel12(ClassBuilder.BaseClassLevel12):
 
 @attr.dataclass
 class ClericLevel13(ClassBuilder.BaseClassLevel13):
-    spell: ClericSpellsUpTo7
+    spell: Annotated[SpellPick, Lists.CLERIC.up_to(7)]
 
     def add_features(
         self,
@@ -271,7 +272,7 @@ class ClericLevel14(ClassBuilder.BaseClassLevel14):
 
 @attr.dataclass
 class ClericLevel15(ClassBuilder.BaseClassLevel15):
-    spell: ClericSpellsUpTo8
+    spell: Annotated[SpellPick, Lists.CLERIC.up_to(8)]
 
     def add_features(
         self,
@@ -290,7 +291,7 @@ class ClericLevel16(ClassBuilder.BaseClassLevel16):
 
 @attr.dataclass
 class ClericLevel17(ClassBuilder.BaseClassLevel17):
-    spell: ClericSpellsUpTo9
+    spell: Annotated[SpellPick, Lists.CLERIC.up_to(9)]
 
     def add_features(
         self,
@@ -301,7 +302,7 @@ class ClericLevel17(ClassBuilder.BaseClassLevel17):
 
 @attr.dataclass
 class ClericLevel18(ClassBuilder.BaseClassLevel18):
-    spell: ClericSpellsUpTo9
+    spell: Annotated[SpellPick, Lists.CLERIC.up_to(9)]
 
     def add_features(
         self,
@@ -313,7 +314,7 @@ class ClericLevel18(ClassBuilder.BaseClassLevel18):
 @attr.dataclass
 class ClericLevel19(ClassBuilder.BaseClassLevel19):
     epic_boon: EpicBoon.EpicBoon
-    spell: ClericSpellsUpTo9
+    spell: Annotated[SpellPick, Lists.CLERIC.up_to(9)]
 
     def add_features(
         self,
@@ -325,7 +326,7 @@ class ClericLevel19(ClassBuilder.BaseClassLevel19):
 
 @attr.dataclass
 class ClericLevel20(ClassBuilder.BaseClassLevel20):
-    spell: ClericSpellsUpTo9
+    spell: Annotated[SpellPick, Lists.CLERIC.up_to(9)]
 
     def add_features(self, data: Grants) -> None:
         data.add_feature(

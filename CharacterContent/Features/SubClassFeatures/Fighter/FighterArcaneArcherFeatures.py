@@ -1,7 +1,9 @@
+from typing import Annotated
+
 from CharacterContent.Features.ClassFeatures.ClassProficiencies import (
     CLASS_SKILL_CHOICES,
 )
-from CharacterContent.Spells.SpellLists import TransmutationLevel0Spells
+from CharacterContent.Spells import SpellClasses as Spells
 from Core.Definitions import Ability, CharacterClass, Skill
 from Core.Rules import MAX_ABILITY_MODIFIER
 from Model.Content.Feature import (
@@ -22,6 +24,7 @@ from Model.Ledger.LedgerWriter import LedgerWriter
 from Model.CharacterSources import SpellSource
 from Model.Spells import FeatureSpell
 from Model.View import CharacterView
+from Model.Content.SpellList import SpellList, SpellPick
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table, dc_formula
 
 ARCANE_SHOT_DIE = FeatureDice(
@@ -35,9 +38,10 @@ ARCANE_SHOT_DIE = FeatureDice(
     CharacterClass.FIGHTER,
 )
 
-ARCANE_ARCHER_LORE_CANTRIPS = (
-    TransmutationLevel0Spells.DRUIDCRAFT,
-    TransmutationLevel0Spells.PRESTIDIGITATION,
+# Arcane Archer Lore: "You learn either the Druidcraft or the
+# Prestidigitation cantrip."
+ARCANE_ARCHER_LORE_CANTRIPS = SpellList.of_picks(
+    Spells.Druidcraft, Spells.Prestidigitation
 )
 
 
@@ -50,7 +54,7 @@ class ArcaneArcherLore(Feature):
 
     def __init__(
         self,
-        cantrip: TransmutationLevel0Spells,
+        cantrip: Annotated[SpellPick, ARCANE_ARCHER_LORE_CANTRIPS],
         skill_1: Skill,
         skill_2: Skill,
     ):
@@ -59,7 +63,7 @@ class ArcaneArcherLore(Feature):
             origin="Arcane Archer Fighter Level 3",
             passive=True,
         )
-        self._cantrip = cantrip
+        self._cantrip = ARCANE_ARCHER_LORE_CANTRIPS.pick(cantrip, "Arcane Archer Lore")
         self._skills = [skill_1, skill_2]
         self._proficiency_choice = SkillProficiencyChoice(
             self._skills,
@@ -86,7 +90,7 @@ class ArcaneArcherLore(Feature):
                 (
                     (
                         "Cantrip",
-                        f"{self._cantrip.value}, with Intelligence as your spellcasting ability",
+                        f"{self._cantrip.rules.name}, with Intelligence as your spellcasting ability",
                     ),
                     ("Skills", skills),
                 )
@@ -96,7 +100,7 @@ class ArcaneArcherLore(Feature):
     def get_description(self, character: CharacterView) -> str:
         description = (
             "You learn magical theory and secrets of nature, granting you the following benefits.\n"
-            f"    * Cantrip: You know either the Druidcraft or the Prestidigitation cantrip. Intelligence is your spellcasting ability for it. You chose {self._cantrip.value}.\n"
+            f"    * Cantrip: You know either the Druidcraft or the Prestidigitation cantrip. Intelligence is your spellcasting ability for it. You chose {self._cantrip.rules.name}.\n"
             "    * Skills: You gain proficiency in the Arcana and Nature skills. If you already have one of these proficiencies, you instead gain proficiency in a different skill of your choice from the skills available to Fighters at level 1 (or in two skills available to Fighters at level 1 if you have both). "
             f"You gained {self._skills[0].value} and {self._skills[1].value}."
         )

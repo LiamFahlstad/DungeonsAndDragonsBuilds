@@ -1,4 +1,4 @@
-from typing import Optional, TypeAlias
+from typing import Annotated, Optional, TypeAlias
 
 import attr
 
@@ -25,6 +25,8 @@ from CharacterContent.Spells.SpellLists import (
     IllusionLevel9Spells,
 )
 from Model.CharacterSources import SpellSource
+from CharacterContent.Spells import Lists
+from Model.Content.SpellList import SpellPick
 
 IllusionSpellsUpTo2: TypeAlias = IllusionLevel1Spells | IllusionLevel2Spells
 
@@ -45,8 +47,8 @@ IllusionSpellsUpTo9: TypeAlias = IllusionSpellsUpTo8 | IllusionLevel9Spells
 
 @attr.dataclass
 class IllusionistWizardLevel3(ClassBuilder.SubclassLevel3):
-    spell_1: IllusionSpellsUpTo2
-    spell_2: IllusionSpellsUpTo2
+    spell_1: Annotated[SpellPick, Lists.ILLUSION.up_to(2)]
+    spell_2: Annotated[SpellPick, Lists.ILLUSION.up_to(2)]
 
     def add_features(
         self,
@@ -61,7 +63,7 @@ class IllusionistWizardLevel3(ClassBuilder.SubclassLevel3):
 
 @attr.dataclass
 class IllusionistWizardLevel5(ClassBuilder.SubclassLevel5):
-    spell: IllusionSpellsUpTo3
+    spell: Annotated[SpellPick, Lists.ILLUSION.up_to(3)]
 
     def add_features(
         self,
@@ -84,7 +86,7 @@ class IllusionistWizardLevel6(ClassBuilder.SubclassLevel6):
 
 @attr.dataclass
 class IllusionistWizardLevel7(ClassBuilder.SubclassLevel7):
-    spell: IllusionSpellsUpTo4
+    spell: Annotated[SpellPick, Lists.ILLUSION.up_to(4)]
 
     def add_features(
         self,
@@ -95,7 +97,7 @@ class IllusionistWizardLevel7(ClassBuilder.SubclassLevel7):
 
 @attr.dataclass
 class IllusionistWizardLevel9(ClassBuilder.SubclassLevel9):
-    spell: IllusionSpellsUpTo5
+    spell: Annotated[SpellPick, Lists.ILLUSION.up_to(5)]
 
     def add_features(
         self,
@@ -116,7 +118,7 @@ class IllusionistWizardLevel10(ClassBuilder.SubclassLevel10):
 
 @attr.dataclass
 class IllusionistWizardLevel11(ClassBuilder.SubclassLevel11):
-    spell: IllusionSpellsUpTo6
+    spell: Annotated[SpellPick, Lists.ILLUSION.up_to(6)]
 
     def add_features(
         self,
@@ -127,7 +129,7 @@ class IllusionistWizardLevel11(ClassBuilder.SubclassLevel11):
 
 @attr.dataclass
 class IllusionistWizardLevel13(ClassBuilder.SubclassLevel13):
-    spell: IllusionSpellsUpTo7
+    spell: Annotated[SpellPick, Lists.ILLUSION.up_to(7)]
 
     def add_features(
         self,
@@ -148,7 +150,7 @@ class IllusionistWizardLevel14(ClassBuilder.SubclassLevel14):
 
 @attr.dataclass
 class IllusionistWizardLevel15(ClassBuilder.SubclassLevel15):
-    spell: IllusionSpellsUpTo8
+    spell: Annotated[SpellPick, Lists.ILLUSION.up_to(8)]
 
     def add_features(
         self,
@@ -159,7 +161,7 @@ class IllusionistWizardLevel15(ClassBuilder.SubclassLevel15):
 
 @attr.dataclass
 class IllusionistWizardLevel17(ClassBuilder.SubclassLevel17):
-    spell: IllusionSpellsUpTo8
+    spell: Annotated[SpellPick, Lists.ILLUSION.up_to(8)]
 
     def add_features(
         self,

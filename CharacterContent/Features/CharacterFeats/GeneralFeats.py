@@ -1,3 +1,5 @@
+from typing import Annotated
+
 import attr
 
 from CharacterContent.Spells.SpellLists import (
@@ -53,7 +55,9 @@ from CharacterContent.Spells.SpellLists import (
     Level4Spells,
     Level5Spells,
 )
+from CharacterContent.Spells import Lists
 from Model.CharacterSources import SpellSource
+from Model.Content.SpellList import SpellPick
 from Model.Spells import FeatureSpell
 from Model.Grants import Grants
 from Model.Content.Feature import (
@@ -576,9 +580,9 @@ class ElementalAdept(_AbilityScoreFeat):
         )
 
 
-# The level 1 spells Fey Touched lets you choose: the type the
-# Character Creator offers a list of, and what __init__ holds a pick to.
-FeyTouchedSpell = DivinationLevel1Spells | EnchantmentLevel1Spells
+# The level 1 spells Fey Touched lets you choose: the list the Character
+# Creator offers, and what __init__ checks a pick against.
+FEY_TOUCHED_SPELLS = Lists.DIVINATION[1] | Lists.ENCHANTMENT[1]
 
 
 class FeyTouched(_AbilityScoreFeat):
@@ -589,13 +593,11 @@ class FeyTouched(_AbilityScoreFeat):
         self,
         character_level: int,
         ability: Ability,
-        spell: FeyTouchedSpell | None = None,
+        spell: Annotated[SpellPick, FEY_TOUCHED_SPELLS] | None = None,
     ):
-        if spell is not None and not isinstance(spell, FeyTouchedSpell):
-            raise ValueError(
-                f"Fey Touched spell must be a level 1 Divination or Enchantment spell."
-            )
-        self.spell = spell
+        self.spell = (
+            None if spell is None else FEY_TOUCHED_SPELLS.pick(spell, "Fey Touched")
+        )
         super().__init__(character_level, ability)
 
     def granted_spells(self) -> list[FeatureSpell]:
@@ -635,7 +637,7 @@ class FeyTouched(_AbilityScoreFeat):
         # Its free castings; the spells themselves are in the picker as spells.
         spells = [ConjurationLevel2Spells.MISTY_STEP.value]
         if self.spell is not None:
-            spells.append(self.spell.value)
+            spells.append(self.spell.rules.name)
         return [
             CombatEffect(
                 name=f"{spell} (Fey Touched)",
@@ -1269,7 +1271,10 @@ class RitualCaster(_AbilityScoreFeat):
     _ABILITIES = (Ability.INTELLIGENCE, Ability.WISDOM, Ability.CHARISMA)
 
     def __init__(
-        self, character_level: int, ability: Ability, spells: "list[str] | None" = None
+        self,
+        character_level: int,
+        ability: Ability,
+        spells: list[Annotated[SpellPick, Lists.ANY[1]]] | None = None,
     ):
         if character_level < self._MIN_LEVEL:
             raise ValueError(
@@ -1279,7 +1284,12 @@ class RitualCaster(_AbilityScoreFeat):
             allowed = " or ".join(a.value for a in self._ABILITIES)
             raise ValueError(f"{self._NAME} ability increase must be {allowed}.")
         self.ability = ability
-        self.spells = spells if spells is not None else []
+        self.spells = [Lists.ANY[1].pick(spell, self._NAME) for spell in spells or []]
+        for spell in self.spells:
+            if not spell.rules.casting_time.ritual:
+                raise ValueError(
+                    f"{self._NAME}: {spell.rules.name} doesn't have the Ritual tag"
+                )
         self._bonus = AbilityScoreBonus(
             [(ability, 1)],
             total=1,
@@ -1377,9 +1387,9 @@ class Sentinel(_AbilityScoreFeat):
         ]
 
 
-# The level 1 spells Shadow Touched lets you choose: the type the
-# Character Creator offers a list of, and what __init__ holds a pick to.
-ShadowTouchedSpell = IllusionLevel1Spells | NecromancyLevel1Spells
+# The level 1 spells Shadow Touched lets you choose: the list the Character
+# Creator offers, and what __init__ checks a pick against.
+SHADOW_TOUCHED_SPELLS = Lists.ILLUSION[1] | Lists.NECROMANCY[1]
 
 
 class ShadowTouched(_AbilityScoreFeat):
@@ -1390,13 +1400,13 @@ class ShadowTouched(_AbilityScoreFeat):
         self,
         character_level: int,
         ability: Ability,
-        spell: ShadowTouchedSpell | None = None,
+        spell: Annotated[SpellPick, SHADOW_TOUCHED_SPELLS] | None = None,
     ):
-        if spell is not None and not isinstance(spell, ShadowTouchedSpell):
-            raise ValueError(
-                f"Shadow Touched spell must be a level 1 Illusion or Necromancy spell."
-            )
-        self.spell = spell
+        self.spell = (
+            None
+            if spell is None
+            else SHADOW_TOUCHED_SPELLS.pick(spell, "Shadow Touched")
+        )
         super().__init__(character_level, ability)
 
     def granted_spells(self) -> list[FeatureSpell]:

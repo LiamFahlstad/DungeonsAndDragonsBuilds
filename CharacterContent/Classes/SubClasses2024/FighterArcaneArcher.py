@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Annotated, Optional
 
 import attr
 
@@ -8,7 +8,6 @@ from CharacterContent.Classes.BaseClasses.FighterBase import (
     FighterCustomStarterClassArgs,
 )
 from Model.Grants import Grants
-from CharacterContent.Spells.SpellLists import TransmutationLevel0Spells
 from Core.Definitions import FighterSubclass, Skill
 from CharacterContent.Features.ClassFeatures.Fighter import FighterFeatures
 from CharacterContent.Features.SubClassFeatures.Fighter import (
@@ -18,22 +17,17 @@ from CharacterContent.Features.SubClassFeatures.Fighter.FighterArcaneArcherFeatu
     ARCANE_ARCHER_LORE_CANTRIPS,
     ArcaneShotOption,
 )
+from Model.Content.SpellList import SpellPick
 
 
 @attr.dataclass
 class FighterArcaneArcherLevel3(ClassBuilder.SubclassLevel3):
-    cantrip: TransmutationLevel0Spells
+    cantrip: Annotated[SpellPick, ARCANE_ARCHER_LORE_CANTRIPS]
     arcane_shot_option_1: ArcaneShotOption
     arcane_shot_option_2: ArcaneShotOption
     # Arcana and Nature, or a Fighter skill in place of each one you already have.
     skill_1: Skill = Skill.ARCANA
     skill_2: Skill = Skill.NATURE
-
-    def __attrs_post_init__(self):
-        if self.cantrip not in ARCANE_ARCHER_LORE_CANTRIPS:
-            raise ValueError(
-                f"Arcane Archer Lore: {self.cantrip} must be Druidcraft or Prestidigitation."
-            )
 
     def add_features(
         self,

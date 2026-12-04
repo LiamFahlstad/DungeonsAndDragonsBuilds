@@ -18,7 +18,9 @@ a spell is in it never needs the catalog of every spell. Only iterating a
 rule list reads the catalog (ClassSpell.all_classes()).
 """
 
-from typing import Iterable, Iterator, Optional
+import types
+import typing
+from typing import Annotated, Any, Iterable, Iterator, Optional, TypeAlias
 
 import attr
 
@@ -29,6 +31,23 @@ from Model.Content.SpellEnums import School
 
 # "A spell" wherever code passes one: its class (Notes/spell-identity-plan.md).
 SpellClass = type[ClassSpell]
+
+# A spell a player picks for a choice. Until the plan's step 6 a build may
+# still pass its name (text, or a StrEnum member of SpellLists.py, which is
+# text); SpellList.pick() and SpellChoices turn it into the class.
+SpellPick: TypeAlias = SpellClass | str
+
+
+def to_spell_class(spell: SpellPick) -> SpellClass:
+    """The spell's class, given its class or its name (text, or a StrEnum
+    member of SpellLists.py, which is text). Raises UnknownSpell, naming the
+    closest spells, for a name no spell class has."""
+    if isinstance(spell, type) and issubclass(spell, ClassSpell):
+        return spell
+    if isinstance(spell, str):
+        return ClassSpell.named(str(spell))
+    raise TypeError(f"A spell is its class or its name, not {spell!r}")
+
 
 _LEVELS = range(10)
 
@@ -199,6 +218,73 @@ class SpellList:
             raise ValueError(
                 f"{what}: {spell.rules.name} isn't {_with_article(self.describe())}"
             )
+
+    def pick(self, spell: SpellPick, what: str) -> SpellClass:
+        """The class of a spell chosen from this list, checked (check()).
+        A feat's __init__ calls it for each spell parameter:
+        `spell = FEY_TOUCHED_SPELLS.pick(spell, "Fey Touched")`."""
+        spell_class = to_spell_class(spell)
+        self.check(spell_class, what)
+        return spell_class
+
+
+# -- Choices -----------------------------------------------------------------
+
+
+def choice_list(annotation: Any) -> Optional[SpellList]:
+    """The SpellList an annotation names, as `Annotated[SpellPick, LIST]`
+    (or that `| None`); None for any other annotation."""
+    if typing.get_origin(annotation) is Annotated:
+        for extra in annotation.__metadata__:
+            if isinstance(extra, SpellList):
+                return extra
+        return None
+    for member in typing.get_args(annotation) if _is_union(annotation) else ():
+        found = choice_list(member)
+        if found is not None:
+            return found
+    return None
+
+
+def _is_union(annotation: Any) -> bool:
+    return isinstance(annotation, types.UnionType) or (
+        typing.get_origin(annotation) is typing.Union
+    )
+
+
+_CHOICE_FIELDS: dict[type, tuple[tuple[str, SpellList], ...]] = {}
+
+
+def _choice_fields(cls: type) -> tuple[tuple[str, SpellList], ...]:
+    """(field name, list) for each attrs field of cls that is a spell
+    choice, read once per class."""
+    found = _CHOICE_FIELDS.get(cls)
+    if found is None:
+        hints = typing.get_type_hints(cls, include_extras=True)
+        found = tuple(
+            (field.name, spell_list)
+            for field in attr.fields(cls)
+            if (spell_list := choice_list(hints.get(field.name))) is not None
+        )
+        _CHOICE_FIELDS[cls] = found
+    return found
+
+
+class SpellChoices:
+    """For an attrs class whose fields are spell choices, written
+    `spell_1: Annotated[SpellPick, Lists.CLERIC[1]]`: once it's made, each
+    such field holds the spell's class, checked against its list (a
+    ValueError names the class, the field, the spell and the list). A field
+    that is None is left alone. A subclass with its own __attrs_post_init__
+    calls super().__attrs_post_init__()."""
+
+    def __attrs_post_init__(self) -> None:
+        cls = type(self)
+        for name, spell_list in _choice_fields(cls):
+            value = getattr(self, name)
+            if value is not None:
+                picked = spell_list.pick(value, f"{cls.__name__}.{name}")
+                object.__setattr__(self, name, picked)
 
 
 def _level_words(levels: frozenset[int]) -> str:

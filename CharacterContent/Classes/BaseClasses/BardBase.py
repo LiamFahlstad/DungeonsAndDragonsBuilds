@@ -1,4 +1,4 @@
-from typing import Optional, TypeAlias
+from typing import Annotated, Optional, TypeAlias
 
 import attr
 
@@ -12,7 +12,6 @@ from CharacterContent.Items import Packs
 from CharacterContent.Features.ClassFeatures import SpellSlots
 from CharacterContent.Features.ClassFeatures.Bard import BardFeatures
 from CharacterContent.Spells.SpellLists import (
-    BardLevel0Spells,
     BardLevel1Spells,
     BardLevel2Spells,
     BardLevel3Spells,
@@ -24,6 +23,8 @@ from CharacterContent.Spells.SpellLists import (
     BardLevel9Spells,
 )
 from Model.CharacterSources import SpellSource
+from CharacterContent.Spells import Lists
+from Model.Content.SpellList import SpellPick
 
 BardSpellsUpTo2: TypeAlias = BardLevel1Spells | BardLevel2Spells
 
@@ -44,12 +45,12 @@ BardSpellsUpTo9: TypeAlias = BardSpellsUpTo8 | BardLevel9Spells
 
 @attr.dataclass
 class BardLevel1(ClassBuilder.BaseClassLevel1):
-    cantrip_1: BardLevel0Spells
-    cantrip_2: BardLevel0Spells
-    spell_1: BardLevel1Spells
-    spell_2: BardLevel1Spells
-    spell_3: BardLevel1Spells
-    spell_4: BardLevel1Spells
+    cantrip_1: Annotated[SpellPick, Lists.BARD[0]]
+    cantrip_2: Annotated[SpellPick, Lists.BARD[0]]
+    spell_1: Annotated[SpellPick, Lists.BARD[1]]
+    spell_2: Annotated[SpellPick, Lists.BARD[1]]
+    spell_3: Annotated[SpellPick, Lists.BARD[1]]
+    spell_4: Annotated[SpellPick, Lists.BARD[1]]
 
     def add_features(
         self,
@@ -67,7 +68,7 @@ class BardLevel1(ClassBuilder.BaseClassLevel1):
 
 @attr.dataclass
 class BardLevel2(ClassBuilder.BaseClassLevel2):
-    spell: BardLevel1Spells
+    spell: Annotated[SpellPick, Lists.BARD[1]]
     skill_expertise_1: Skill
     skill_expertise_2: Skill
 
@@ -86,7 +87,7 @@ class BardLevel2(ClassBuilder.BaseClassLevel2):
 
 @attr.dataclass
 class BardLevel3(ClassBuilder.BaseClassLevel3):
-    spell: BardSpellsUpTo2
+    spell: Annotated[SpellPick, Lists.BARD.up_to(2)]
 
     def add_features(
         self,
@@ -98,8 +99,8 @@ class BardLevel3(ClassBuilder.BaseClassLevel3):
 @attr.dataclass
 class BardLevel4(ClassBuilder.BaseClassLevel4):
     general_feat: GeneralFeats.GeneralFeat
-    cantrip: BardLevel0Spells
-    spell: BardSpellsUpTo2
+    cantrip: Annotated[SpellPick, Lists.BARD[0]]
+    spell: Annotated[SpellPick, Lists.BARD.up_to(2)]
 
     def add_features(
         self,
@@ -112,8 +113,8 @@ class BardLevel4(ClassBuilder.BaseClassLevel4):
 
 @attr.dataclass
 class BardLevel5(ClassBuilder.BaseClassLevel5):
-    spell_1: BardSpellsUpTo3
-    spell_2: BardSpellsUpTo3
+    spell_1: Annotated[SpellPick, Lists.BARD.up_to(3)]
+    spell_2: Annotated[SpellPick, Lists.BARD.up_to(3)]
 
     def add_features(
         self,
@@ -128,7 +129,7 @@ class BardLevel5(ClassBuilder.BaseClassLevel5):
 
 @attr.dataclass
 class BardLevel6(ClassBuilder.BaseClassLevel6):
-    spell: BardSpellsUpTo3
+    spell: Annotated[SpellPick, Lists.BARD.up_to(3)]
 
     def add_features(
         self,
@@ -139,7 +140,7 @@ class BardLevel6(ClassBuilder.BaseClassLevel6):
 
 @attr.dataclass
 class BardLevel7(ClassBuilder.BaseClassLevel7):
-    spell: BardSpellsUpTo4
+    spell: Annotated[SpellPick, Lists.BARD.up_to(4)]
 
     def add_features(
         self,
@@ -152,7 +153,7 @@ class BardLevel7(ClassBuilder.BaseClassLevel7):
 @attr.dataclass
 class BardLevel8(ClassBuilder.BaseClassLevel8):
     general_feat: GeneralFeats.GeneralFeat
-    spell: BardSpellsUpTo4
+    spell: Annotated[SpellPick, Lists.BARD.up_to(4)]
 
     def add_features(
         self,
@@ -164,8 +165,8 @@ class BardLevel8(ClassBuilder.BaseClassLevel8):
 
 @attr.dataclass
 class BardLevel9(ClassBuilder.BaseClassLevel9):
-    spell_1: BardSpellsUpTo5
-    spell_2: BardSpellsUpTo5
+    spell_1: Annotated[SpellPick, Lists.BARD.up_to(5)]
+    spell_2: Annotated[SpellPick, Lists.BARD.up_to(5)]
     skill_expertise_1: Skill
     skill_expertise_2: Skill
 
@@ -184,8 +185,8 @@ class BardLevel9(ClassBuilder.BaseClassLevel9):
 
 @attr.dataclass
 class BardLevel10(ClassBuilder.BaseClassLevel10):
-    cantrip: BardLevel0Spells
-    spell: BardSpellsUpTo5
+    cantrip: Annotated[SpellPick, Lists.BARD[0]]
+    spell: Annotated[SpellPick, Lists.BARD.up_to(5)]
 
     def add_features(
         self,
@@ -198,7 +199,7 @@ class BardLevel10(ClassBuilder.BaseClassLevel10):
 
 @attr.dataclass
 class BardLevel11(ClassBuilder.BaseClassLevel11):
-    spell: BardSpellsUpTo6
+    spell: Annotated[SpellPick, Lists.BARD.up_to(6)]
 
     def add_features(
         self,
@@ -220,7 +221,7 @@ class BardLevel12(ClassBuilder.BaseClassLevel12):
 
 @attr.dataclass
 class BardLevel13(ClassBuilder.BaseClassLevel13):
-    spell: BardSpellsUpTo7
+    spell: Annotated[SpellPick, Lists.BARD.up_to(7)]
 
     def add_features(
         self,
@@ -241,7 +242,7 @@ class BardLevel14(ClassBuilder.BaseClassLevel14):
 
 @attr.dataclass
 class BardLevel15(ClassBuilder.BaseClassLevel15):
-    spell: BardSpellsUpTo8
+    spell: Annotated[SpellPick, Lists.BARD.up_to(8)]
 
     def add_features(
         self,
@@ -260,7 +261,7 @@ class BardLevel16(ClassBuilder.BaseClassLevel16):
 
 @attr.dataclass
 class BardLevel17(ClassBuilder.BaseClassLevel17):
-    spell: BardSpellsUpTo9
+    spell: Annotated[SpellPick, Lists.BARD.up_to(9)]
 
     def add_features(
         self,
@@ -271,7 +272,7 @@ class BardLevel17(ClassBuilder.BaseClassLevel17):
 
 @attr.dataclass
 class BardLevel18(ClassBuilder.BaseClassLevel18):
-    spell: BardSpellsUpTo9
+    spell: Annotated[SpellPick, Lists.BARD.up_to(9)]
 
     def add_features(
         self,
@@ -287,7 +288,7 @@ class BardLevel18(ClassBuilder.BaseClassLevel18):
 @attr.dataclass
 class BardLevel19(ClassBuilder.BaseClassLevel19):
     epic_boon: EpicBoon.EpicBoon
-    spell: BardSpellsUpTo9
+    spell: Annotated[SpellPick, Lists.BARD.up_to(9)]
 
     def add_features(
         self,
@@ -299,7 +300,7 @@ class BardLevel19(ClassBuilder.BaseClassLevel19):
 
 @attr.dataclass
 class BardLevel20(ClassBuilder.BaseClassLevel20):
-    spell: BardSpellsUpTo9
+    spell: Annotated[SpellPick, Lists.BARD.up_to(9)]
 
     def add_features(self, data: Grants) -> None:
         data.add_feature(BardFeatures.WordsOfCreation())

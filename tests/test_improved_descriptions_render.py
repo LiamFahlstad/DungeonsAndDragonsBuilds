@@ -21,6 +21,7 @@ from CharacterContent.Spells.SpellLists import (
 )
 from Core.Definitions import Ability, CharacterClass, DamageType, Skill
 from Model.Content.Feature import Feature
+from Model.Content.SpellList import choice_list
 from Model.Content.FightingStyle import FightingStyle
 from Presentation.FeatureCards import improved_description_to_html
 from tests._snapshot_helpers import ALL_BUILDS
@@ -72,6 +73,12 @@ def _argument(cls, name, annotation, damage_type=DamageType.NECROTIC):
         return pool[-1] if name.endswith("2") else pool[0]
     if annotation is str:
         return name
+    spell_list = choice_list(annotation)
+    if spell_list is not None:
+        # A spell choice (Annotated[SpellPick, LIST]): two picks from one
+        # list (two cantrips) must differ.
+        spells = list(spell_list)
+        return spells[0] if name.endswith("1") or not name[-1].isdigit() else spells[-1]
     options = typing.get_args(annotation) or (annotation,)
     for option in options:
         if inspect.isclass(option) and issubclass(option, enum.Enum):
@@ -143,7 +150,7 @@ _LIST_ARGUMENTS = {
 
 
 def _build_with(cls, damage_type):
-    hints = typing.get_type_hints(cls.__init__)
+    hints = typing.get_type_hints(cls.__init__, include_extras=True)
     parameters = inspect.signature(cls.__init__).parameters
     known = _spell_arguments(cls, parameters) | _LIST_ARGUMENTS.get(cls.__name__, {})
     kwargs = {
