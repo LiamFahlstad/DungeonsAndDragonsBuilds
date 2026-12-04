@@ -1,4 +1,4 @@
-from typing import Annotated, Optional, TypeAlias
+from typing import Annotated, Optional
 
 import attr
 
@@ -10,52 +10,9 @@ from CharacterContent.Classes.BaseClasses.WizardBase import (
 from Model.Grants import Grants
 from Core.Definitions import WizardSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Wizard import WizardTransmuterFeatures
-from CharacterContent.Spells.SpellLists import (
-    TransmutationLevel1Spells,
-    TransmutationLevel2Spells,
-    TransmutationLevel3Spells,
-    TransmutationLevel4Spells,
-    TransmutationLevel5Spells,
-    TransmutationLevel6Spells,
-    TransmutationLevel7Spells,
-    TransmutationLevel8Spells,
-    TransmutationLevel9Spells,
-)
 from Model.CharacterSources import SpellSource
 from CharacterContent.Spells import Lists
 from Model.Content.SpellList import SpellPick
-
-TransmutationSpellsUpTo2: TypeAlias = (
-    TransmutationLevel1Spells | TransmutationLevel2Spells
-)
-
-TransmutationSpellsUpTo3: TypeAlias = (
-    TransmutationSpellsUpTo2 | TransmutationLevel3Spells
-)
-
-TransmutationSpellsUpTo4: TypeAlias = (
-    TransmutationSpellsUpTo3 | TransmutationLevel4Spells
-)
-
-TransmutationSpellsUpTo5: TypeAlias = (
-    TransmutationSpellsUpTo4 | TransmutationLevel5Spells
-)
-
-TransmutationSpellsUpTo6: TypeAlias = (
-    TransmutationSpellsUpTo5 | TransmutationLevel6Spells
-)
-
-TransmutationSpellsUpTo7: TypeAlias = (
-    TransmutationSpellsUpTo6 | TransmutationLevel7Spells
-)
-
-TransmutationSpellsUpTo8: TypeAlias = (
-    TransmutationSpellsUpTo7 | TransmutationLevel8Spells
-)
-
-TransmutationSpellsUpTo9: TypeAlias = (
-    TransmutationSpellsUpTo8 | TransmutationLevel9Spells
-)
 
 
 @attr.dataclass

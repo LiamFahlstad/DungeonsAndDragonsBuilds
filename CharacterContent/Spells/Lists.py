@@ -4,17 +4,16 @@ that casts spells and one per school, plus ANY. Narrow one by level with
 
     from CharacterContent.Spells import Lists
 
-    Lists.CLERIC[1]                             # ClericLevel1Spells
-    Lists.CLERIC[0]                             # ClericLevel0Spells (cantrips)
-    Lists.CLERIC.up_to(3)                       # ClericSpellsUpTo3
-    Lists.CONJURATION[2]                        # ConjurationLevel2Spells
+    Lists.CLERIC[1]                             # level 1 Cleric spells
+    Lists.CLERIC[0]                             # Cleric cantrips
+    Lists.CLERIC.up_to(3)                       # Cleric spells of level 1-3
+    Lists.CONJURATION[2]                        # level 2 Conjuration spells
     Lists.DIVINATION[1] | Lists.ENCHANTMENT[1]  # Fey Touched's choice
-    Lists.ANY[3]                                # Level3Spells
+    Lists.ANY[3]                                # every level 3 spell
 
 Each list reads the spells' own rules, so a spell is on a list when its
 class says so (rules.classes, rules.level, rules.school), with nothing to
-regenerate. These replace the generated enums of SpellLists.py once the
-migration in the plan has moved every caller over.
+regenerate. They replaced the generated enums of SpellLists.py.
 """
 
 from Core.Definitions import CharacterClass

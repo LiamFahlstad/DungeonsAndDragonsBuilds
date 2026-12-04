@@ -1,4 +1,4 @@
-from typing import Annotated, Optional, TypeAlias
+from typing import Annotated, Optional
 
 import attr
 
@@ -10,36 +10,9 @@ from CharacterContent.Classes.BaseClasses.WizardBase import (
 from Model.Grants import Grants
 from Core.Definitions import WizardSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Wizard import WizardEnchanterFeatures
-from CharacterContent.Spells.SpellLists import (
-    EnchantmentLevel1Spells,
-    EnchantmentLevel2Spells,
-    EnchantmentLevel3Spells,
-    EnchantmentLevel4Spells,
-    EnchantmentLevel5Spells,
-    EnchantmentLevel6Spells,
-    EnchantmentLevel7Spells,
-    EnchantmentLevel8Spells,
-    EnchantmentLevel9Spells,
-)
 from Model.CharacterSources import SpellSource
 from CharacterContent.Spells import Lists
 from Model.Content.SpellList import SpellPick
-
-EnchantmentSpellsUpTo2: TypeAlias = EnchantmentLevel1Spells | EnchantmentLevel2Spells
-
-EnchantmentSpellsUpTo3: TypeAlias = EnchantmentSpellsUpTo2 | EnchantmentLevel3Spells
-
-EnchantmentSpellsUpTo4: TypeAlias = EnchantmentSpellsUpTo3 | EnchantmentLevel4Spells
-
-EnchantmentSpellsUpTo5: TypeAlias = EnchantmentSpellsUpTo4 | EnchantmentLevel5Spells
-
-EnchantmentSpellsUpTo6: TypeAlias = EnchantmentSpellsUpTo5 | EnchantmentLevel6Spells
-
-EnchantmentSpellsUpTo7: TypeAlias = EnchantmentSpellsUpTo6 | EnchantmentLevel7Spells
-
-EnchantmentSpellsUpTo8: TypeAlias = EnchantmentSpellsUpTo7 | EnchantmentLevel8Spells
-
-EnchantmentSpellsUpTo9: TypeAlias = EnchantmentSpellsUpTo8 | EnchantmentLevel9Spells
 
 
 @attr.dataclass

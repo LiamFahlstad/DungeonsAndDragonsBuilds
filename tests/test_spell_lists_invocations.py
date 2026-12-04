@@ -1,5 +1,6 @@
 """
-Class spell lists (CharacterContent/Spells/SpellLists.py), Eldritch Invocations
+Class spell lists (the spell classes' rules, read through
+CharacterContent/Spells/Lists.py), Eldritch Invocations
 (CharacterContent/Invocations/), and equipment Packs (CharacterContent/Items/Packs.py).
 
 Expected values come from:
@@ -8,7 +9,8 @@ Expected values come from:
   - The raw spell-compendium JSON files (spells_dnd2024.json, spells_aidedd.json,
     spells_dnd5e.json) read directly with `json.load` in this file -- NOT via
     the engine's SpellFactory -- as an independent source of each spell's
-    canonical level/class list, to cross-check CharacterContent/Spells/SpellLists.py.
+    canonical level/class list, to cross-check the spell classes' rules
+    (CharacterContent/Spells/SpellClasses/), which the lists read.
   - The raw invocations.json file, read directly, cross-checked against
     CharacterContent/Invocations/Definitions.py tiers.
   - The 2024 PHB Warlock "Invocations Known" table, transcribed by hand.
@@ -17,22 +19,21 @@ Expected values come from:
     follow the 2024 PHB).
 
 This codebase's base classes follow the 2024 PHB (see CLAUDE.md guidance), and
-CharacterContent/Spells/SpellLists.py is a single, edition-unified set of
-class spell lists (there is no separate 2014/2024 split for spell lists in
-this codebase).
+the spell lists are a single, edition-unified set (there is no separate
+2014/2024 split for spell lists in this codebase).
 """
 
-import inspect
 import json
-from enum import Enum
 
 import attr
 import pytest
 
 import CharacterContent.Classes.BaseClasses.WarlockBase as WarlockBase
 import CharacterContent.Invocations.Definitions as InvocationDefs
-import CharacterContent.Spells.SpellLists as SpellLists
 from CharacterContent.Items import Packs
+from CharacterContent.Spells import Lists
+from CharacterContent.Spells import SpellClasses as Spells
+from CharacterContent.Spells.SpellFactory import ClassSpell
 
 
 def bug(reason):
@@ -48,32 +49,6 @@ def _load_json(path):
         return json.load(f)
 
 
-def _all_spell_list_enums():
-    """All Enum classes defined in SpellLists.py, keyed by class name."""
-    return {
-        name: obj
-        for name, obj in inspect.getmembers(SpellLists)
-        if inspect.isclass(obj) and issubclass(obj, Enum) and obj is not Enum
-    }
-
-
-def _raw_spell_names():
-    """Every spell name present in any of the three raw spell JSON files.
-
-    Read directly here (not via SpellFactory) so this is an independent
-    check of what spells actually exist as data, rather than re-using the
-    engine's own merge/lookup code.
-    """
-    names = set()
-    for fname in (
-        "spells_dnd2024.json",
-        "spells_aidedd.json",
-        "spells_dnd5e.json",
-    ):
-        names |= set(_load_json(f"{SPELLS_DIR}/{fname}").keys())
-    return names
-
-
 def _raw_spell_data():
     """Merge the three raw spell JSON files, lowest priority first, mirroring
     SpellFactory's own priority order (dnd2024 > aidedd > dnd5e) but reading
@@ -85,116 +60,47 @@ def _raw_spell_data():
 
 
 # ---------------------------------------------------------------------------
-# Data-integrity checks over every class/level spell list.
+# Data-integrity checks: every spell class's level and class list against the
+# raw JSON it was converted from. The lists read these rules, so a spell is
+# on Lists.WIZARD[3] exactly when its JSON says it's a level 3 Wizard spell.
 # ---------------------------------------------------------------------------
 
 
 class TestSpellListDataIntegrity:
-    def test_no_aliased_duplicate_values_within_a_list(self):
-        """Two different enum members must never share the same spell name
-        within one level list (that would silently alias one member to the
-        other and hide a spell)."""
-        offenders = []
-        for name, enum_cls in _all_spell_list_enums().items():
-            values = [m.value for m in enum_cls]
-            if len(values) != len(set(values)):
-                offenders.append(name)
-        assert offenders == []
-
-    def test_every_listed_spell_exists_in_spell_json_sources(self):
-        """Every spell referenced anywhere in SpellLists.py must be a real
-        spell in one of the raw compendium JSON files (catches typos and
-        renamed/removed spells)."""
-        valid_names = _raw_spell_names()
-        missing = []
-        for name, enum_cls in _all_spell_list_enums().items():
-            for m in enum_cls:
-                if m.value not in valid_names:
-                    missing.append(f"{name}.{m.name} = {m.value!r}")
+    def test_every_spell_class_exists_in_spell_json_sources(self):
+        """Every spell class names a real spell in one of the raw compendium
+        JSON files (catches typos and renamed/removed spells)."""
+        data = _raw_spell_data()
+        missing = [
+            spell.rules.name
+            for spell in ClassSpell.all_classes()
+            if spell.rules.name not in data
+        ]
         assert missing == []
 
-    def test_spell_not_listed_at_two_different_levels_for_same_class(self):
-        """A given class's spell list should not list the same spell under
-        two different level numbers (e.g. Fireball as both a level-3 and a
-        level-4 Wizard spell)."""
-        import re
-
-        pattern = re.compile(r"^([A-Za-z]+)Level(\d)Spells$")
-        by_class = {}
-        for name, enum_cls in _all_spell_list_enums().items():
-            m = pattern.match(name)
-            if not m:
-                continue
-            cls_name, level = m.group(1), int(m.group(2))
-            by_class.setdefault(cls_name, {})[level] = {e.value for e in enum_cls}
-
-        offenders = []
-        for cls_name, levels in by_class.items():
-            seen_at = {}
-            for level, values in levels.items():
-                for v in values:
-                    seen_at.setdefault(v, []).append(level)
-            for spell, lvls in seen_at.items():
-                if len(lvls) > 1:
-                    offenders.append((cls_name, spell, sorted(lvls)))
-        assert offenders == []
-
-    def test_declared_level_matches_spell_json_level(self):
-        """For every classLevelNSpells enum, each spell's own 'level' field
-        in the raw spell JSON (independent of SpellLists.py) must equal N."""
-        import re
-
-        pattern = re.compile(r"^([A-Za-z]+)Level(\d)Spells$")
+    def test_level_matches_spell_json_level(self):
         data = _raw_spell_data()
-        mismatches = []
-        for name, enum_cls in _all_spell_list_enums().items():
-            m = pattern.match(name)
-            if not m:
-                continue
-            level = int(m.group(2))
-            for e in enum_cls:
-                record = data.get(e.value)
-                if record is None:
-                    continue
-                if record.get("level") != level:
-                    mismatches.append((name, e.value, record.get("level"), level))
+        mismatches = [
+            (spell.rules.name, data[spell.rules.name].get("level"), spell.rules.level)
+            for spell in ClassSpell.all_classes()
+            if spell.rules.name in data
+            and data[spell.rules.name].get("level") != spell.rules.level
+        ]
         assert mismatches == []
 
-    def test_class_spell_list_membership_matches_spell_json_classes(self):
-        """For every class's per-level list (excluding the school-based lists
-        like AbjurationLevelNSpells, which aren't tied to one class), the
-        class name must appear in the spell's own 'classes' field in the raw
-        spell JSON."""
-        import re
-
-        pattern = re.compile(r"^([A-Za-z]+)Level(\d)Spells$")
-        schools = {
-            "Abjuration",
-            "Conjuration",
-            "Divination",
-            "Enchantment",
-            "Evocation",
-            "Illusion",
-            "Necromancy",
-            "Transmutation",
-        }
+    def test_class_lists_match_spell_json_classes(self):
+        """The classes whose lists a spell is on are the ones its raw JSON
+        names. "Wizard (Dunamancy)" is a Wizard spell with a note (DI-063)."""
         data = _raw_spell_data()
         mismatches = []
-        for name, enum_cls in _all_spell_list_enums().items():
-            m = pattern.match(name)
-            if not m:
+        for spell in ClassSpell.all_classes():
+            record = data.get(spell.rules.name)
+            if record is None or not record.get("classes"):
                 continue
-            cls_name = m.group(1)
-            if cls_name in schools:
-                continue
-            for e in enum_cls:
-                record = data.get(e.value)
-                if record is None or record.get("classes") is None:
-                    continue
-                # "Wizard (Dunamancy)" is a Wizard spell with a note (DI-063).
-                classes = [c.split(" (")[0] for c in record["classes"]]
-                if cls_name not in classes:
-                    mismatches.append((name, e.value, record["classes"]))
+            expected = {c.split(" (")[0] for c in record["classes"]}
+            actual = {c.value for c in spell.rules.classes}
+            if expected != actual:
+                mismatches.append((spell.rules.name, sorted(expected), sorted(actual)))
         assert mismatches == []
 
 
@@ -203,50 +109,43 @@ class TestSpellListDataIntegrity:
 # knowledge of well-known, edition-stable spells).
 # ---------------------------------------------------------------------------
 
-# (class prefix, correct level, spell enum member) -- levels per 2014/2024 PHB
-# (these particular spells did not change level between editions).
+# (class list, correct level, spell) -- levels per 2014/2024 PHB (these
+# particular spells did not change level between editions).
 SPOT_CHECKS = [
-    ("Wizard", 1, SpellLists.WizardLevel1Spells.MAGIC_MISSILE),
-    ("Wizard", 3, SpellLists.WizardLevel3Spells.FIREBALL),
-    ("Wizard", 9, SpellLists.WizardLevel9Spells.WISH),
-    ("Sorcerer", 3, SpellLists.SorcererLevel3Spells.FIREBALL),
-    ("Sorcerer", 4, SpellLists.SorcererLevel4Spells.POLYMORPH),
-    ("Cleric", 1, SpellLists.ClericLevel1Spells.CURE_WOUNDS),
-    ("Cleric", 1, SpellLists.ClericLevel1Spells.BLESS),
-    ("Cleric", 2, SpellLists.ClericLevel2Spells.SPIRITUAL_WEAPON),
-    ("Bard", 0, SpellLists.BardLevel0Spells.VICIOUS_MOCKERY),
-    ("Druid", 1, SpellLists.DruidLevel1Spells.GOODBERRY),
-    ("Druid", 2, SpellLists.DruidLevel2Spells.MOONBEAM),
-    ("Ranger", 1, SpellLists.RangerLevel1Spells.HUNTERS_MARK),
-    ("Warlock", 0, SpellLists.WarlockLevel0Spells.ELDRITCH_BLAST),
-    ("Warlock", 3, SpellLists.WarlockLevel3Spells.COUNTERSPELL),
+    ("WIZARD", 1, Spells.MagicMissile),
+    ("WIZARD", 3, Spells.Fireball),
+    ("WIZARD", 9, Spells.Wish),
+    ("SORCERER", 3, Spells.Fireball),
+    ("SORCERER", 4, Spells.Polymorph),
+    ("CLERIC", 1, Spells.CureWounds),
+    ("CLERIC", 1, Spells.Bless),
+    ("CLERIC", 2, Spells.SpiritualWeapon),
+    ("BARD", 0, Spells.ViciousMockery),
+    ("DRUID", 1, Spells.Goodberry),
+    ("DRUID", 2, Spells.Moonbeam),
+    ("RANGER", 1, Spells.HuntersMark),
+    ("WARLOCK", 0, Spells.EldritchBlast),
+    ("WARLOCK", 3, Spells.Counterspell),
 ]
 
 
 class TestSpellListSpotChecks:
     @pytest.mark.parametrize(
-        "class_prefix,level,member", SPOT_CHECKS, ids=lambda v: str(v)
+        "list_name,level,spell",
+        SPOT_CHECKS,
+        ids=[f"{n}-{lv}-{s.__name__}" for n, lv, s in SPOT_CHECKS],
     )
     def test_spell_is_in_its_correct_level_list_and_no_other(
-        self, class_prefix, level, member
+        self, list_name, level, spell
     ):
-        enums = _all_spell_list_enums()
-        # The list it should be in:
-        correct_enum_name = f"{class_prefix}Level{level}Spells"
-        assert correct_enum_name in enums
-        assert member.value in {e.value for e in enums[correct_enum_name]}
-
-        # It should not also appear in a different level's list for the same class.
-        for lvl in range(0, 10):
-            if lvl == level:
-                continue
-            other_name = f"{class_prefix}Level{lvl}Spells"
-            other_enum = enums.get(other_name)
-            if other_enum is None:
-                continue
-            assert member.value not in {
-                e.value for e in other_enum
-            }, f"{member.value} incorrectly also listed in {other_name}"
+        class_list = getattr(Lists, list_name)
+        assert spell in class_list[level]
+        assert spell in set(class_list[level])
+        for other in range(0, 10):
+            if other != level:
+                assert (
+                    spell not in class_list[other]
+                ), f"{spell.rules.name} incorrectly also listed at level {other}"
 
 
 # ---------------------------------------------------------------------------

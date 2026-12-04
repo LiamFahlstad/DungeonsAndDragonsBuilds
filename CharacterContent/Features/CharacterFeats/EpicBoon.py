@@ -1,9 +1,7 @@
-from enum import StrEnum
 from typing import Annotated
 
 from CharacterContent.Spells import Lists
 from Model.Content.SpellEnums import School
-from Model.Content.ClassSpell import ClassSpell
 from Model.Content.SpellList import SpellList, SpellPick
 from Model.Content.Feature import (
     ActionType,
@@ -1262,37 +1260,20 @@ class BoonOfTheSoulDrinker(_AbilityScoreEpicBoon):
         )
 
 
-class SiberysDragonmarkSpell(StrEnum):
-    """The Siberys Dragonmark Spells table."""
-
-    ANIMAL_SHAPES = "Animal Shapes"
-    CONTROL_WEATHER = "Control Weather"
-    DEMIPLANE = "Demiplane"
-    HEROES_FEAST = "Heroes' Feast"
-    MAZE = "Maze"
-    MIND_BLANK = "Mind Blank"
-    PLANE_SHIFT = "Plane Shift"
-    PROJECT_IMAGE = "Project Image"
-    REGENERATE = "Regenerate"
-    SYMBOL = "Symbol"
-    TELEPORT = "Teleport"
-    TRUE_SEEING = "True Seeing"
-
-
-# The table's Suggested Dragonmark column.
+# The Siberys Dragonmark Spells table: each spell and its Suggested Dragonmark.
 SIBERYS_SUGGESTED_DRAGONMARKS = {
-    SiberysDragonmarkSpell.ANIMAL_SHAPES: "Handling",
-    SiberysDragonmarkSpell.CONTROL_WEATHER: "Storm",
-    SiberysDragonmarkSpell.DEMIPLANE: "Making",
-    SiberysDragonmarkSpell.HEROES_FEAST: "Hospitality",
-    SiberysDragonmarkSpell.MAZE: "Warding",
-    SiberysDragonmarkSpell.MIND_BLANK: "Sentinel",
-    SiberysDragonmarkSpell.PLANE_SHIFT: "Passage",
-    SiberysDragonmarkSpell.PROJECT_IMAGE: "Shadow",
-    SiberysDragonmarkSpell.REGENERATE: "Healing",
-    SiberysDragonmarkSpell.SYMBOL: "Scribing",
-    SiberysDragonmarkSpell.TELEPORT: "Finding",
-    SiberysDragonmarkSpell.TRUE_SEEING: "Detection",
+    Spells.AnimalShapes: "Handling",
+    Spells.ControlWeather: "Storm",
+    Spells.Demiplane: "Making",
+    Spells.HeroesFeast: "Hospitality",
+    Spells.Maze: "Warding",
+    Spells.MindBlank: "Sentinel",
+    Spells.PlaneShift: "Passage",
+    Spells.ProjectImage: "Shadow",
+    Spells.Regenerate: "Healing",
+    Spells.Symbol: "Scribing",
+    Spells.Teleport: "Finding",
+    Spells.TrueSeeing: "Detection",
 }
 
 # Boon of Siberys: "one spell of level 8 or lower from the Sorcerer spell
@@ -1301,7 +1282,7 @@ SIBERYS_SPELLS = (
     Lists.SORCERER[0]
     | Lists.SORCERER.up_to(8)
     | SpellList.of_picks(
-        *(ClassSpell.named(spell) for spell in SiberysDragonmarkSpell),
+        *SIBERYS_SUGGESTED_DRAGONMARKS,
         label="Siberys Dragonmark spell",
     )
 )
@@ -1320,8 +1301,7 @@ class BoonOfSiberys(_AbilityScoreEpicBoon):
         spellcasting_ability: Ability,
     ):
         """`spell` is a level 8 or lower Sorcerer spell or one from the
-        Siberys Dragonmark Spells table (Spells.Maze, or
-        SiberysDragonmarkSpell.MAZE)."""
+        Siberys Dragonmark Spells table (Spells.Maze)."""
         spell = SIBERYS_SPELLS.pick(spell, self._NAME)
         if spellcasting_ability not in _MENTAL_ABILITIES:
             raise ValueError(
@@ -1356,7 +1336,7 @@ class BoonOfSiberys(_AbilityScoreEpicBoon):
             Table(
                 ("Siberys Dragonmark Spells", "Suggested Dragonmark"),
                 tuple(
-                    (str(table_spell), mark)
+                    (table_spell.rules.name, mark)
                     for table_spell, mark in SIBERYS_SUGGESTED_DRAGONMARKS.items()
                 ),
             ),
@@ -1364,7 +1344,7 @@ class BoonOfSiberys(_AbilityScoreEpicBoon):
 
     def get_description(self, character: CharacterView) -> str:
         table = "\n".join(
-            f"- {table_spell} (suggested dragonmark: {mark})"
+            f"- {table_spell.rules.name} (suggested dragonmark: {mark})"
             for table_spell, mark in SIBERYS_SUGGESTED_DRAGONMARKS.items()
         )
         return (

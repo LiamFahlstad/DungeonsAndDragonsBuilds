@@ -628,27 +628,6 @@ On HEAD ce1251ab (checked on a clean git archive export) three layering tests fa
 - 2026-12-02 claude-main-session: found
 - 2026-12-02 claude-main-session: CombatAdjustments part fixed by spell-identity-plan step 2: School moved to Model/Content/SpellEnums.py, so CombatAdjustments imports it plainly (test_imports_point_down and test_no_type_checking_blocks pass). test_no_cast still fails on the six tests.
 
-### DI-135 · Design smell: feat spell choices typed str instead of the spell enums they allow
-- **Status:** in-progress
-- **Area:** design-smell
-- **Where:** `CharacterContent/Features/CharacterFeats/OriginFeats.py:330`, `CharacterContent/Features/CharacterFeats/GeneralFeats.py:3500`, `CharacterContent/Features/CharacterFeats/EpicBoon.py:402`
-
-Feats that let a player choose a spell (Magic Initiate and its per-class subclasses, Aberrant Dragonmark-style feats, Epic Boon of Spell Recall, ...) take spell: str / cantrip_1: str and check or convert by hand (_resolve_spell_enum, 'in list(Enum)'). Fragile: pyright can't check a build's pick, and the Character Creator shows a free-text box (EditorKind.STR). Fix, as done for Fey Touched and Shadow Touched (getattr-cleanup-plan R3): type the parameter as the StrEnum(s) it allows (a module alias like FeyTouchedSpell = DivinationLevel1Spells | EnchantmentLevel1Spells), check with isinstance, and the creator offers a dropdown. Check each feat's builds still pass enum members first.
-
-**History**
-- 2026-12-02 claude-main-session: found
-- 2026-12-02 claude-main-session: marked in-progress; In getattr-cleanup-plan.md, phase 3 (step 3.4)
-
-### DI-136 · SpellLists.py's school enums miss the 15 Dunamancy spells (school text carries the note)
-- **Status:** open
-- **Area:** character-engine-dev
-- **Where:** `CharacterContent/Spells/SpellGenerator.py:91`, `tests/test_spell_list.py`
-
-SpellGenerator files each spell under (spell.school, level), and ClassSpell.school is the text with the note ('Evocation (Dunamancy:Graviturgy)'), which isn't in SCHOOL_ORDER, so the school enums never list Wristpocket, Pulse Wave, Gravity Sinkhole, Sapping Sting and 11 more (the Wizard enums do have them, DI-090). Effect: a Conjurer/Evoker/... savant table or school-typed choice can't pick them. Fix: group by spell.school_enum.value. The spell-identity plan replaces these enums with SpellList, which reads rules.school and has them; tests/test_spell_list.py's ENUMS_MISS lists the 15 as the known difference until then. No sheet changes.
-
-**History**
-- 2026-12-02 claude-main-session: found
-
 ### DI-137 · test_linked_badges: Turn Undead counts 3 conditions received, the test expects 2
 - **Status:** open
 - **Area:** combat-simulator
@@ -1536,6 +1515,29 @@ save_plan moved to Combat/Effects/roll_plans.py in 5e710eb2; the test still impo
 **History**
 - 2026-11-30 main-session: found
 - 2026-11-30 main-session: marked fixed; Import save_plan from Combat.Effects.roll_plans (with dice plan step 3)
+
+### DI-135 · Design smell: feat spell choices typed str instead of the spell enums they allow
+- **Status:** fixed · 2026-12-04 · uncommitted
+- **Area:** design-smell
+- **Where:** `CharacterContent/Features/CharacterFeats/OriginFeats.py:330`, `CharacterContent/Features/CharacterFeats/GeneralFeats.py:3500`, `CharacterContent/Features/CharacterFeats/EpicBoon.py:402`
+
+Feats that let a player choose a spell (Magic Initiate and its per-class subclasses, Aberrant Dragonmark-style feats, Epic Boon of Spell Recall, ...) take spell: str / cantrip_1: str and check or convert by hand (_resolve_spell_enum, 'in list(Enum)'). Fragile: pyright can't check a build's pick, and the Character Creator shows a free-text box (EditorKind.STR). Fix, as done for Fey Touched and Shadow Touched (getattr-cleanup-plan R3): type the parameter as the StrEnum(s) it allows (a module alias like FeyTouchedSpell = DivinationLevel1Spells | EnchantmentLevel1Spells), check with isinstance, and the creator offers a dropdown. Check each feat's builds still pass enum members first.
+
+**History**
+- 2026-12-02 claude-main-session: found
+- 2026-12-02 claude-main-session: marked in-progress; In getattr-cleanup-plan.md, phase 3 (step 3.4)
+- 2026-12-04 claude-main-session: marked fixed; Every feat spell choice is an Annotated[SpellPick, LIST] checked with LIST.pick() (spell-identity-plan steps 4-6). Magic Connoisseur, the last one typed str, now picks from (CLERIC | DRUID | WIZARD)[1] and [2].
+
+### DI-136 · SpellLists.py's school enums miss the 15 Dunamancy spells (school text carries the note)
+- **Status:** fixed · 2026-12-04 · uncommitted
+- **Area:** character-engine-dev
+- **Where:** `CharacterContent/Spells/SpellGenerator.py:91`, `tests/test_spell_list.py`
+
+SpellGenerator files each spell under (spell.school, level), and ClassSpell.school is the text with the note ('Evocation (Dunamancy:Graviturgy)'), which isn't in SCHOOL_ORDER, so the school enums never list Wristpocket, Pulse Wave, Gravity Sinkhole, Sapping Sting and 11 more (the Wizard enums do have them, DI-090). Effect: a Conjurer/Evoker/... savant table or school-typed choice can't pick them. Fix: group by spell.school_enum.value. The spell-identity plan replaces these enums with SpellList, which reads rules.school and has them; tests/test_spell_list.py's ENUMS_MISS lists the 15 as the known difference until then. No sheet changes.
+
+**History**
+- 2026-12-02 claude-main-session: found
+- 2026-12-04 claude-main-session: marked fixed; SpellLists.py and SpellGenerator.py are deleted (spell-identity-plan step 6). SpellList reads rules.school, so the 15 Dunamancy spells are on their school lists; tests/test_spell_list.py checks each.
 
 ### DI-139 · Feature 'Right now' text glues a modifier onto dice: '1d8 + -1', '2d6 + 0'
 - **Status:** fixed · 2026-12-03 · uncommitted

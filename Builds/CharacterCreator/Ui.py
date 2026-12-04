@@ -535,30 +535,8 @@ class EnumEditor(Editor):
 
     def __init__(self, enum_classes, optional=False, default_expr=None):
         super().__init__()
-        # Description panel is spell-only (excluded everywhere else, notably
-        # Skill -- see SkillListEditor/AbilityBonusListEditor which don't use
-        # EnumEditor at all, and plain Skill dropdowns which do use it).
-        self._spell_enum_classes = [
-            cls
-            for cls in enum_classes
-            if getattr(cls, "__module__", "") == "CharacterContent.Spells.SpellLists"
-        ]
-        self._is_spell_enum = bool(enum_classes) and len(
-            self._spell_enum_classes
-        ) == len(list(enum_classes))
-        self.description_label = None
-
-        outer = None
-        if self._is_spell_enum:
-            outer = QVBoxLayout(self.widget)
-            outer.setContentsMargins(0, 0, 0, 0)
-            outer.setSpacing(2)
-            layout = QHBoxLayout()
-            layout.setContentsMargins(0, 0, 0, 0)
-            outer.addLayout(layout)
-        else:
-            layout = QHBoxLayout(self.widget)
-            layout.setContentsMargins(0, 0, 0, 0)
+        layout = QHBoxLayout(self.widget)
+        layout.setContentsMargins(0, 0, 0, 0)
 
         self.combo = QComboBox()
         if optional:
@@ -576,51 +554,10 @@ class EnumEditor(Editor):
 
         layout.addWidget(self.combo)
 
-        if outer is not None:
-            self.description_label = QLabel()
-            self.description_label.setObjectName("description")
-            self.description_label.setWordWrap(True)
-            self.description_label.setVisible(False)
-            outer.addWidget(self.description_label)
-            self.combo.currentIndexChanged.connect(
-                lambda _i: self._update_spell_description()
-            )
-
         if optional:
             self.combo.setCurrentIndex(0)
         elif default_expr:
             self.set_expr(default_expr)
-
-        if self._is_spell_enum:
-            self._update_spell_description()
-
-    def _update_spell_description(self):
-        if self.description_label is None:
-            return
-        text = None
-        data = self.combo.currentData()
-        expr = data if data is not None else (self.combo.currentText().strip() or None)
-        if expr:
-            try:
-                class_name, _, member_name = expr.partition(".")
-                enum_cls = next(
-                    (c for c in self._spell_enum_classes if c.__name__ == class_name),
-                    None,
-                )
-                if enum_cls is not None:
-                    member = enum_cls[member_name]
-                    from CharacterContent.Spells.SpellFactory import SpellFactory
-
-                    spell = SpellFactory.create(member.value)
-                    text = _clean_description_text(spell.description)
-            except Exception:
-                text = None
-        if text:
-            self.description_label.setText(text)
-            self.description_label.setVisible(True)
-        else:
-            self.description_label.clear()
-            self.description_label.setVisible(False)
 
     def get_expr(self):
         data = self.combo.currentData()
@@ -654,19 +591,10 @@ def spell_expr(spell) -> str:
 
 
 def _spell_from_expr(expr):
-    """The spell class an expression names: Spells.HealingWord, or (until
-    Notes/spell-identity-plan.md step 6) an enum member of SpellLists.py,
-    ClericLevel1Spells.HEALING_WORD, optionally behind a module alias
-    (SpellDefinitions.ClericLevel1Spells.HEALING_WORD). None otherwise."""
-    from Model.Content.ClassSpell import ClassSpell
-
+    """The spell class an expression names (Spells.HealingWord), else None."""
     parts = (expr or "").strip().split(".")
     if len(parts) == 2 and parts[0] == "Spells":
         return _spells_by_class_name().get(parts[1])
-    if len(parts) >= 2:
-        enum_class = registry_module.get_registry().spell_enums().get(parts[-2])
-        if enum_class is not None and parts[-1] in enum_class.__members__:
-            return ClassSpell.find(enum_class[parts[-1]].value)
     return None
 
 
@@ -684,19 +612,6 @@ def _spells_by_class_name() -> dict:
     return _SPELLS_BY_CLASS_NAME
 
 
-def _spell_key_names(spell) -> set:
-    """The names that mark a spell as already picked in context["enum_used"]:
-    its class name, and its SpellLists.py member name, which the registry's
-    granted_member_names() and older picks use."""
-    names = {spell.__name__}
-    for enum_class in registry_module.get_registry().spell_enums().values():
-        for member in enum_class:
-            if member.value == spell.rules.name:
-                names.add(member.name)
-                return names
-    return names
-
-
 def _default_spell_expr(spell_list, context):
     """The first spell of the list that context["enum_used"] doesn't hold
     yet (see _default_enum_expr), as an expression."""
@@ -707,17 +622,16 @@ def _default_spell_expr(spell_list, context):
     if used is None:
         return spell_expr(spells[0])
     for spell in spells:
-        keys = _spell_key_names(spell)
-        if not keys & used:
-            used.update(keys)
+        if spell.__name__ not in used:
+            used.add(spell.__name__)
             return spell_expr(spell)
     return spell_expr(spells[0])
 
 
 class SpellEditor(Editor):
     """Closed combobox of the spells of one SpellList, by level then name,
-    with the chosen spell's description below it. Writes Spells.<Class>;
-    reads that or an older enum-member expression."""
+    with the chosen spell's description below it. Writes and reads
+    Spells.<Class>."""
 
     def __init__(self, spell_list, default_expr=None):
         super().__init__()
@@ -1449,7 +1363,7 @@ def _dotted(node):
 
 def _member_names_in_expr(expr) -> set:
     """UPPER_CASE enum member names referenced in an expression string, and
-    for a spell written Spells.<Class>, the names _spell_key_names gives."""
+    the class name of each spell written Spells.<Class>."""
     names = set()
     if not expr:
         return names
@@ -1465,20 +1379,18 @@ def _member_names_in_expr(expr) -> set:
             and isinstance(node.value, ast.Name)
             and node.value.id == "Spells"
         ):
-            spell = _spells_by_class_name().get(node.attr)
-            if spell is not None:
-                names |= _spell_key_names(spell)
+            if node.attr in _spells_by_class_name():
+                names.add(node.attr)
     return names
 
 
 def _default_enum_expr(enum_classes, context):
     """Default expression for a required enum param.
 
-    context["enum_used"] is a set of member names already handed out as
-    defaults during one rebuild, so repeated spell/cantrip choices default to
-    distinct picks — the sheet rejects duplicates. Member *names* are
-    compared because overlapping enums (e.g. BardSpellsUpTo2 contains all of
-    BardLevel1Spells) repeat the same spell under different enum classes.
+    context["enum_used"] is a set of member names (and spell class names,
+    _default_spell_expr) already handed out as defaults during one rebuild,
+    so repeated choices default to distinct picks — the sheet rejects
+    duplicate spells.
     Skill params prefer the class' allowed skills
     (context["preferred_skills"]): class features that grant a skill draw
     their pools from the class skill list.

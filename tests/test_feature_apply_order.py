@@ -71,6 +71,7 @@ from Model.Content.Effect import Effect
 from Model.Ledger.LedgerWriter import LedgerWriter
 from tests._grants import grant
 from Model.Character import Character
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def _source_bonus(character, skill, source):
@@ -109,7 +110,7 @@ class TestModifierBonusesTrackLaterScoreIncreases:
 
     def test_thaumaturge(self, make_sources):
         sources = make_sources(wisdom=14)  # +2
-        feature = ClericFeatures.DivineOrderThaumaturge(extra_cantrip="Guidance")
+        feature = ClericFeatures.DivineOrderThaumaturge(extra_cantrip=Spells.Guidance)
         sources.add_effect(feature)
         sources.add_effect(
             AbilityScoreBonus([(Ability.WISDOM, 4)], total=4)
@@ -120,7 +121,7 @@ class TestModifierBonusesTrackLaterScoreIncreases:
 
     def test_modifier_bonus_keeps_minimum_of_one(self, make_sources):
         sources = make_sources(wisdom=8)  # -1
-        feature = ClericFeatures.DivineOrderThaumaturge(extra_cantrip="Guidance")
+        feature = ClericFeatures.DivineOrderThaumaturge(extra_cantrip=Spells.Guidance)
         sources.add_effect(feature)
         character = Character(sources)
         assert character.get_skill_bonus(Skill.RELIGION) == 1

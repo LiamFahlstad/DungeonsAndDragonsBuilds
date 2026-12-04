@@ -59,7 +59,7 @@ from Model.CharacterSources import SpellSource
 from Model.Spells import FeatureSpell
 from Model.View import CharacterView
 from Model.Ledger.LedgerWriter import LedgerWriter
-from Model.Content.SpellList import SpellPick, to_spell_class
+from Model.Content.SpellList import SpellPick
 
 
 class Spellcasting(Feature):
@@ -140,7 +140,7 @@ class DivineOrderThaumaturge(Feature):
             origin="Cleric Level 1",
             usage_tags=["buff"],
         )
-        self.extra_cantrip = to_spell_class(extra_cantrip)
+        self.extra_cantrip = extra_cantrip
 
     def granted_spells(self) -> list[FeatureSpell]:
         return [FeatureSpell(self.extra_cantrip, source=SpellSource.CHOSEN)]

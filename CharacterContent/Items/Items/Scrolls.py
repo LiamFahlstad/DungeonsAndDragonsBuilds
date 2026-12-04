@@ -1,5 +1,5 @@
 import CharacterContent.Spells.SpellFactory  # noqa: F401  installs the spell catalog
-from Model.Content.SpellList import SpellPick, to_spell_class
+from Model.Content.SpellList import SpellClass
 
 from Model.Content.Item import Item, ItemCategory, ItemRarity
 
@@ -63,11 +63,11 @@ _SCROLL_LEVEL_SAVE_DC_ATTACK = {
 
 class Scroll(Item):
     """A spell scroll for one specific spell, e.g. Scroll(Spells.FogCloud) ->
-    "Scroll of 'Fog Cloud'". A spell's name as text (what a GM types) works
-    too."""
+    "Scroll of 'Fog Cloud'". A name a GM types becomes the class first, with
+    ClassSpell.named()."""
 
-    def __init__(self, spell_pick: SpellPick):
-        spell = to_spell_class(spell_pick)()
+    def __init__(self, spell_class: SpellClass):
+        spell = spell_class()
         self.spell = spell
         self.spell_name = spell.name
         self.save_dc, self.attack_bonus = _SCROLL_LEVEL_SAVE_DC_ATTACK[spell.level]

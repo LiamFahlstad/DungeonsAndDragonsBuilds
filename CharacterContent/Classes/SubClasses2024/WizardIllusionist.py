@@ -1,4 +1,4 @@
-from typing import Annotated, Optional, TypeAlias
+from typing import Annotated, Optional
 
 import attr
 
@@ -10,37 +10,10 @@ from CharacterContent.Classes.BaseClasses.WizardBase import (
 from Model.Grants import Grants
 from Core.Definitions import WizardSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Wizard import WizardIllusionistFeatures
-from CharacterContent.Spells.SpellLists import (
-    IllusionLevel1Spells,
-    IllusionLevel2Spells,
-    IllusionLevel3Spells,
-    IllusionLevel4Spells,
-    IllusionLevel5Spells,
-    IllusionLevel6Spells,
-    IllusionLevel7Spells,
-    IllusionLevel8Spells,
-    IllusionLevel9Spells,
-)
 from Model.CharacterSources import SpellSource
 from CharacterContent.Spells import Lists
 from Model.Content.SpellList import SpellPick
 from CharacterContent.Spells import SpellClasses as Spells
-
-IllusionSpellsUpTo2: TypeAlias = IllusionLevel1Spells | IllusionLevel2Spells
-
-IllusionSpellsUpTo3: TypeAlias = IllusionSpellsUpTo2 | IllusionLevel3Spells
-
-IllusionSpellsUpTo4: TypeAlias = IllusionSpellsUpTo3 | IllusionLevel4Spells
-
-IllusionSpellsUpTo5: TypeAlias = IllusionSpellsUpTo4 | IllusionLevel5Spells
-
-IllusionSpellsUpTo6: TypeAlias = IllusionSpellsUpTo5 | IllusionLevel6Spells
-
-IllusionSpellsUpTo7: TypeAlias = IllusionSpellsUpTo6 | IllusionLevel7Spells
-
-IllusionSpellsUpTo8: TypeAlias = IllusionSpellsUpTo7 | IllusionLevel8Spells
-
-IllusionSpellsUpTo9: TypeAlias = IllusionSpellsUpTo8 | IllusionLevel9Spells
 
 
 @attr.dataclass

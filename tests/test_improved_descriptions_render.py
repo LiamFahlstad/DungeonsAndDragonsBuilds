@@ -11,14 +11,7 @@ import typing
 
 import pytest
 
-from CharacterContent.Spells.SpellLists import (
-    ClericLevel0Spells,
-    ClericLevel1Spells,
-    DruidLevel0Spells,
-    DruidLevel1Spells,
-    WizardLevel0Spells,
-    WizardLevel1Spells,
-)
+from CharacterContent.Spells import Lists
 from Core.Definitions import Ability, CharacterClass, DamageType, Skill
 from Model.Content.Feature import Feature
 from Model.Content.SpellList import choice_list
@@ -103,29 +96,22 @@ def _build(cls):
 # Magic Initiate checks its spell names against the chosen class's lists,
 # which a parameter's name and type can't tell.
 _MAGIC_INITIATE_LISTS = {
-    "MagicInitiate": (CharacterClass.WIZARD, WizardLevel0Spells, WizardLevel1Spells),
-    "MagicInitiateCleric": (
-        CharacterClass.CLERIC,
-        ClericLevel0Spells,
-        ClericLevel1Spells,
-    ),
-    "MagicInitiateDruid": (CharacterClass.DRUID, DruidLevel0Spells, DruidLevel1Spells),
-    "MagicInitiateWizard": (
-        CharacterClass.WIZARD,
-        WizardLevel0Spells,
-        WizardLevel1Spells,
-    ),
+    "MagicInitiate": (CharacterClass.WIZARD, Lists.WIZARD),
+    "MagicInitiateCleric": (CharacterClass.CLERIC, Lists.CLERIC),
+    "MagicInitiateDruid": (CharacterClass.DRUID, Lists.DRUID),
+    "MagicInitiateWizard": (CharacterClass.WIZARD, Lists.WIZARD),
 }
 
 
 def _spell_arguments(cls, parameters) -> dict:
     if cls.__name__ not in _MAGIC_INITIATE_LISTS:
         return {}
-    character_class, cantrips, spells = _MAGIC_INITIATE_LISTS[cls.__name__]
-    arguments = {
-        "cantrip_1": list(cantrips)[0].value,
-        "cantrip_2": list(cantrips)[-1].value,
-        "spell": list(spells)[0].value,
+    character_class, class_list = _MAGIC_INITIATE_LISTS[cls.__name__]
+    cantrips = list(class_list[0])
+    arguments: dict[str, object] = {
+        "cantrip_1": cantrips[0],
+        "cantrip_2": cantrips[-1],
+        "spell": list(class_list[1])[0],
     }
     if "character_class" in parameters:
         arguments["character_class"] = character_class

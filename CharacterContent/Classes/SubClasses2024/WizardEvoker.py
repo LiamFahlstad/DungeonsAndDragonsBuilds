@@ -1,4 +1,4 @@
-from typing import Annotated, Optional, TypeAlias
+from typing import Annotated, Optional
 
 import attr
 
@@ -10,36 +10,9 @@ from CharacterContent.Classes.BaseClasses.WizardBase import (
 from Model.Grants import Grants
 from Core.Definitions import WizardSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Wizard import WizardEvokerFeatures
-from CharacterContent.Spells.SpellLists import (
-    EvocationLevel1Spells,
-    EvocationLevel2Spells,
-    EvocationLevel3Spells,
-    EvocationLevel4Spells,
-    EvocationLevel5Spells,
-    EvocationLevel6Spells,
-    EvocationLevel7Spells,
-    EvocationLevel8Spells,
-    EvocationLevel9Spells,
-)
 from Model.CharacterSources import SpellSource
 from CharacterContent.Spells import Lists
 from Model.Content.SpellList import SpellPick
-
-EvocationSpellsUpTo2: TypeAlias = EvocationLevel1Spells | EvocationLevel2Spells
-
-EvocationSpellsUpTo3: TypeAlias = EvocationSpellsUpTo2 | EvocationLevel3Spells
-
-EvocationSpellsUpTo4: TypeAlias = EvocationSpellsUpTo3 | EvocationLevel4Spells
-
-EvocationSpellsUpTo5: TypeAlias = EvocationSpellsUpTo4 | EvocationLevel5Spells
-
-EvocationSpellsUpTo6: TypeAlias = EvocationSpellsUpTo5 | EvocationLevel6Spells
-
-EvocationSpellsUpTo7: TypeAlias = EvocationSpellsUpTo6 | EvocationLevel7Spells
-
-EvocationSpellsUpTo8: TypeAlias = EvocationSpellsUpTo7 | EvocationLevel8Spells
-
-EvocationSpellsUpTo9: TypeAlias = EvocationSpellsUpTo8 | EvocationLevel9Spells
 
 
 @attr.dataclass

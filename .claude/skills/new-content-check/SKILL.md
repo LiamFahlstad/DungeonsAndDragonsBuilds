@@ -18,7 +18,7 @@ What the repo tracks for 2024, and where the wiki lists it:
 | spells | `spell:all` (tabbed by level, stored as `level`) | the page's own `Source:` line | the name is a key in `CharacterContent/Spells/spells_dnd2024.json` (spells are data, so that is `have`) |
 | tools | `equipment:tool` (no page per tool: one row each in the Artisan Tool, Other Tool, Gaming Set and Musical Instrument tables, keyed `equipment:tool#<slug>`) | the table | a `name="..."` in `CharacterContent/ToolProficiencies/Proficiencies.py` |
 
-Spell and tool names match ignoring case, curly apostrophes and the `Power Word: Stun` colon. A 2024 spell missing from `spells_dnd2024.json` is `todo` even when `SpellFactory` falls back to its 2014 text from `spells_dnd5e.json` (Catnap, Enervation, Power Word Pain, ...). New spells come from `Scrapers/DnD2024SpellScraper.py` (`content-scraper` knows the pipeline, including regenerating `SpellLists.py`).
+Spell and tool names match ignoring case, curly apostrophes and the `Power Word: Stun` colon. A 2024 spell missing from `spells_dnd2024.json` is `todo` even when `SpellFactory` falls back to its 2014 text from `spells_dnd5e.json` (Catnap, Enervation, Power Word Pain, ...). New spells come from `Scrapers/DnD2024SpellScraper.py` (`content-scraper` knows the pipeline, including converting a new spell to its class).
 
 **UA is left out entirely.** Every playtest page lives under `ua:` (`ua:class-psion`, `ua:subclass-fighter-hell-knight`), and the script drops those links before anything else, so UA never appears in the baseline or the report. When a UA subclass is printed it gets a normal page (`bard:college-of-spirits`), which shows up as NEW.
 

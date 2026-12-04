@@ -157,8 +157,8 @@ def _parse_module(module):
 
 
 def _spell_member_names(tree, call_names: tuple) -> set:
-    """Constant Spells.<Class> (its class name) or Enum.MEMBER arguments to
-    calls named one of `call_names` (`data.add_spell(...)` or a bare
+    """The class name of each constant Spells.<Class> argument to calls
+    named one of `call_names` (`data.add_spell(...)` or a bare
     `FeatureSpell(...)`)."""
     names = set()
     if tree is None:
@@ -179,14 +179,6 @@ def _spell_member_names(tree, call_names: tuple) -> set:
             if isinstance(arg.value, ast.Name) and arg.value.id == "Spells":
                 # Spells.HealingWord: the class name, which the creator's
                 # spell editor also marks a pick with.
-                names.add(arg.attr)
-                continue
-            if not arg.attr.isupper():
-                continue
-            root = arg.value
-            while isinstance(root, ast.Attribute):
-                root = root.value
-            if isinstance(root, ast.Name) and root.id != "self":
                 names.add(arg.attr)
     return names
 
@@ -217,7 +209,6 @@ class Registry:
         self._classes = None
         self._subclasses = None
         self._species = None
-        self._spell_enums = None
         self._name_to_import = None
         self._granted_members = {}
         self._skill_pools = {}
@@ -233,8 +224,8 @@ class Registry:
     )
 
     def granted_member_names(self, module) -> set:
-        """Enum member names a class/subclass module grants unconditionally:
-        constant Enum.MEMBER arguments to add_spell(...)/add_cantrip(...)
+        """Spell class names a class/subclass module grants unconditionally:
+        constant Spells.<Class> arguments to add_spell(...)/add_cantrip(...)
         calls in the module source, and to FeatureSpell(...) in the class or
         subclass feature modules it imports (the spells its features grant).
         Default spell/cantrip picks are seeded away from these because the
@@ -498,20 +489,6 @@ class Registry:
         result.sort(key=lambda c: c.__name__)
         return result
 
-    def spell_enums(self) -> dict:
-        """dict[enum class name, enum class] from CharacterContent.Spells.SpellLists."""
-        if self._spell_enums is not None:
-            return self._spell_enums
-        module = importlib.import_module("CharacterContent.Spells.SpellLists")
-        self._spell_enums = {
-            cls.__name__: cls
-            for cls in vars(module).values()
-            if inspect.isclass(cls)
-            and issubclass(cls, enum.Enum)
-            and cls.__module__ == module.__name__
-        }
-        return self._spell_enums
-
     # -------------------------------------------------- import resolution
 
     def name_to_import(self) -> dict:
@@ -529,8 +506,6 @@ class Registry:
             if inspect.isclass(obj) and obj.__module__ == "Core.Definitions":
                 mapping[name] = ("Core.Definitions", name)
 
-        for name in self.spell_enums():
-            mapping[name] = ("CharacterContent.Spells.SpellLists", name)
         # A spell picked by the spell editor: Spells.HealingWord.
         mapping["Spells"] = ("CharacterContent.Spells", "SpellClasses as Spells")
 
@@ -600,15 +575,6 @@ class Registry:
         except Exception:
             pass
 
-        # Aliases some hand-written builds use for the spells module.
-        mapping.setdefault(
-            "SpellDefinitions",
-            ("CharacterContent.Spells", "SpellLists as SpellDefinitions"),
-        )
-        mapping.setdefault(
-            "SpellsDefinitions",
-            ("CharacterContent.Spells", "SpellLists as SpellsDefinitions"),
-        )
         mapping.setdefault("Definitions", ("Core", "Definitions"))
 
         self._name_to_import = mapping

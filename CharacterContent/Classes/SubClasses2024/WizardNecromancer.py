@@ -1,4 +1,4 @@
-from typing import Annotated, Optional, TypeAlias
+from typing import Annotated, Optional
 
 import attr
 
@@ -10,36 +10,9 @@ from CharacterContent.Classes.BaseClasses.WizardBase import (
 from Model.Grants import Grants
 from Core.Definitions import WizardSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Wizard import WizardNecromancerFeatures
-from CharacterContent.Spells.SpellLists import (
-    NecromancyLevel1Spells,
-    NecromancyLevel2Spells,
-    NecromancyLevel3Spells,
-    NecromancyLevel4Spells,
-    NecromancyLevel5Spells,
-    NecromancyLevel6Spells,
-    NecromancyLevel7Spells,
-    NecromancyLevel8Spells,
-    NecromancyLevel9Spells,
-)
 from Model.CharacterSources import SpellSource
 from CharacterContent.Spells import Lists
 from Model.Content.SpellList import SpellPick
-
-NecromancySpellsUpTo2: TypeAlias = NecromancyLevel1Spells | NecromancyLevel2Spells
-
-NecromancySpellsUpTo3: TypeAlias = NecromancySpellsUpTo2 | NecromancyLevel3Spells
-
-NecromancySpellsUpTo4: TypeAlias = NecromancySpellsUpTo3 | NecromancyLevel4Spells
-
-NecromancySpellsUpTo5: TypeAlias = NecromancySpellsUpTo4 | NecromancyLevel5Spells
-
-NecromancySpellsUpTo6: TypeAlias = NecromancySpellsUpTo5 | NecromancyLevel6Spells
-
-NecromancySpellsUpTo7: TypeAlias = NecromancySpellsUpTo6 | NecromancyLevel7Spells
-
-NecromancySpellsUpTo8: TypeAlias = NecromancySpellsUpTo7 | NecromancyLevel8Spells
-
-NecromancySpellsUpTo9: TypeAlias = NecromancySpellsUpTo8 | NecromancyLevel9Spells
 
 
 @attr.dataclass

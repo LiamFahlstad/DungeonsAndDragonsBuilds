@@ -844,20 +844,22 @@ class TestArcanaUnleashedSubclasses:
 
         sources = make_sources()
         sources.add_effect(
-            ClericArcanaFeatures.StudentOfArcana(Skill.ARCANA, "Fire Bolt", "Mage Hand")
+            ClericArcanaFeatures.StudentOfArcana(
+                Skill.ARCANA, Spells.FireBolt, Spells.MageHand
+            )
         )
         assert Character(sources).is_proficient_in_skill(Skill.ARCANA)
         sources = make_sources()
         sources.add_effect(
             ClericArcanaFeatures.StudentOfArcana(
-                Skill.MEDICINE, "Fire Bolt", "Mage Hand"
+                Skill.MEDICINE, Spells.FireBolt, Spells.MageHand
             )
         )
         assert Character(sources).is_proficient_in_skill(Skill.MEDICINE)
         # Stealth isn't one of the Cleric's level 1 skills.
         with pytest.raises(ValueError):
             ClericArcanaFeatures.StudentOfArcana(
-                Skill.STEALTH, "Fire Bolt", "Mage Hand"
+                Skill.STEALTH, Spells.FireBolt, Spells.MageHand
             )
 
     def test_arcane_archer_lore_grants_arcana_and_nature(self, make_sources):

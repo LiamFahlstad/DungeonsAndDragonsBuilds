@@ -95,9 +95,6 @@ PROBES: dict[tuple[str, str, str], str] = {
         "with_class_member",
         "decorator_list",
     ): ("stays: an AST node of any kind; only some have decorators"),
-    ("Builds/CharacterCreator/Ui.py", "EnumEditor.__init__", "__module__"): (
-        "stays: classes found by discovery, read by the module they're in"
-    ),
 }
 
 

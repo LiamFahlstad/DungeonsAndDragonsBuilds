@@ -10,10 +10,8 @@ spells are granted in nor the order of grants and replacements matters.
 
 Each holds the spell as its class (Notes/spell-identity-plan.md, step 3):
 `spell` is a SpellClass, and `name` is the name its rules give, for the
-sheet. Each still takes a spell's name as it's made, as text or an enum
-member of SpellLists.py, and turns it into the class there
-(to_spell_class); the plan's step 6 drops that once every caller passes
-the class.
+sheet. Text is a TypeError (require_spell_class): a name becomes its class
+only where text enters, through ClassSpell.named().
 """
 
 from typing import Optional
@@ -21,13 +19,13 @@ from typing import Optional
 import attr
 
 from Core.Definitions import Ability
-from Model.Content.SpellList import SpellClass, to_spell_class
+from Model.Content.SpellList import SpellClass, require_spell_class
 from Model.Records.GrantStamp import GrantKind
 
 
 @attr.s(frozen=True, auto_attribs=True)
 class SpellGrant:
-    spell: SpellClass = attr.ib(converter=to_spell_class)
+    spell: SpellClass = attr.ib(converter=require_spell_class)
     ability: Ability
     ruling: Optional[str]
     grant_level: int
@@ -57,7 +55,7 @@ class FeatureSpell:
     source: the sheet label, as for add_spell (SpellSource.CHOSEN for a spell
     the player picked)."""
 
-    spell: SpellClass = attr.ib(converter=to_spell_class)
+    spell: SpellClass = attr.ib(converter=require_spell_class)
     ability: Optional[Ability] = None
     ruling: Optional[str] = None
     source: Optional[str] = None
@@ -74,8 +72,8 @@ class SpellReplacement:
     granted it and its label. `ability`/`ruling` override the old grant's
     when given."""
 
-    old: SpellClass = attr.ib(converter=to_spell_class)
-    new: SpellClass = attr.ib(converter=to_spell_class)
+    old: SpellClass = attr.ib(converter=require_spell_class)
+    new: SpellClass = attr.ib(converter=require_spell_class)
     ability: Optional[Ability] = None
     ruling: Optional[str] = None
 

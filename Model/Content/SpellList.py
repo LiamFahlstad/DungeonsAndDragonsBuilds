@@ -1,8 +1,9 @@
 """A group of spells, as spell classes (Notes/spell-identity-plan.md, §3):
 "level 1 Cleric spells", "level 2 Conjuration spells", or a hand-picked set
 such as a Circle of the Land table. It replaces the generated enums of
-CharacterContent/Spells/SpellLists.py, which list each spell's name once per
-group it's in; CharacterContent/Spells/Lists.py names the common lists.
+CharacterContent/Spells/SpellLists.py (deleted in the plan's step 6), which
+listed each spell's name once per group it was in;
+CharacterContent/Spells/Lists.py names the common lists.
 
     from CharacterContent.Spells import Lists
     from CharacterContent.Spells import SpellClasses as Spells
@@ -32,21 +33,21 @@ from Model.Content.SpellEnums import School
 # "A spell" wherever code passes one: its class (Notes/spell-identity-plan.md).
 SpellClass = type[ClassSpell]
 
-# A spell a player picks for a choice. Until the plan's step 6 a build may
-# still pass its name (text, or a StrEnum member of SpellLists.py, which is
-# text); SpellList.pick() and SpellChoices turn it into the class.
-SpellPick: TypeAlias = SpellClass | str
+# A spell a player picks for a choice: its class, like any spell. The name
+# says what an annotation is for (`Annotated[SpellPick, Lists.CLERIC[1]]`).
+SpellPick: TypeAlias = SpellClass
 
 
-def to_spell_class(spell: SpellPick) -> SpellClass:
-    """The spell's class, given its class or its name (text, or a StrEnum
-    member of SpellLists.py, which is text). Raises UnknownSpell, naming the
-    closest spells, for a name no spell class has."""
+def require_spell_class(spell: SpellClass) -> SpellClass:
+    """The spell, unchanged, after checking it is a spell class. Text is a
+    TypeError: a name becomes its class only where text enters (a saved
+    fight, what a person types), through ClassSpell.named()."""
     if isinstance(spell, type) and issubclass(spell, ClassSpell):
         return spell
-    if isinstance(spell, str):
-        return ClassSpell.named(str(spell))
-    raise TypeError(f"A spell is its class or its name, not {spell!r}")
+    raise TypeError(
+        f"A spell is its class, not {spell!r}. "
+        "ClassSpell.named(text) turns a name into its class."
+    )
 
 
 _LEVELS = range(10)
@@ -220,10 +221,10 @@ class SpellList:
             )
 
     def pick(self, spell: SpellPick, what: str) -> SpellClass:
-        """The class of a spell chosen from this list, checked (check()).
+        """The spell chosen from this list, checked (check()) and returned.
         A feat's __init__ calls it for each spell parameter:
         `spell = FEY_TOUCHED_SPELLS.pick(spell, "Fey Touched")`."""
-        spell_class = to_spell_class(spell)
+        spell_class = require_spell_class(spell)
         self.check(spell_class, what)
         return spell_class
 
@@ -273,18 +274,17 @@ def _choice_fields(cls: type) -> tuple[tuple[str, SpellList], ...]:
 class SpellChoices:
     """For an attrs class whose fields are spell choices, written
     `spell_1: Annotated[SpellPick, Lists.CLERIC[1]]`: once it's made, each
-    such field holds the spell's class, checked against its list (a
-    ValueError names the class, the field, the spell and the list). A field
-    that is None is left alone. A subclass with its own __attrs_post_init__
-    calls super().__attrs_post_init__()."""
+    such field is checked against its list (a ValueError names the class,
+    the field, the spell and the list). A field that is None is left alone.
+    A subclass with its own __attrs_post_init__ calls
+    super().__attrs_post_init__()."""
 
     def __attrs_post_init__(self) -> None:
         cls = type(self)
         for name, spell_list in _choice_fields(cls):
             value = getattr(self, name)
             if value is not None:
-                picked = spell_list.pick(value, f"{cls.__name__}.{name}")
-                object.__setattr__(self, name, picked)
+                spell_list.pick(value, f"{cls.__name__}.{name}")
 
 
 def _level_words(levels: frozenset[int]) -> str:

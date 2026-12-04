@@ -90,7 +90,7 @@ def granted_spells(self) -> list[FeatureSpell]:   # from Model.Spells import Fea
     return [FeatureSpell(Spells.BeastSense, Ability.WISDOM, "Ritual only"),
             FeatureSpell(self.cantrip, source=SpellSource.CHOSEN)]
 # A spell is its class: `from CharacterContent.Spells import SpellClasses as Spells`,
-# then Spells.BeastSense (never a SpellLists.py enum member, never its name as text).
+# then Spells.BeastSense (never its name as text: grants and picks raise TypeError).
 # A player's pick is `Annotated[SpellPick, Lists.DRUID[1]]` on a builder field (checked
 # as the level is made), or `LIST.pick(spell, "Feat Name")` in a feat's __init__;
 # print a spell with spell.rules.name.

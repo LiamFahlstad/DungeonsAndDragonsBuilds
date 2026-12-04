@@ -1,4 +1,4 @@
-from typing import Annotated, Optional, TypeAlias
+from typing import Annotated, Optional
 
 import attr
 
@@ -14,12 +14,6 @@ from CharacterContent.Features.ClassFeatures.Rogue import RogueFeatures
 from CharacterContent.Features.SubClassFeatures.Rogue import (
     RogueArcaneTricksterFeatures,
 )
-from CharacterContent.Spells.SpellLists import (
-    WizardLevel1Spells,
-    WizardLevel2Spells,
-    WizardLevel3Spells,
-    WizardLevel4Spells,
-)
 from Model.CharacterSources import SpellSource
 from CharacterContent.Spells import Lists
 from Model.Content.SpellList import SpellPick
@@ -28,13 +22,6 @@ from CharacterContent.Spells import SpellClasses as Spells
 # 2024 rules dropped the 2014 Enchantment/Illusion school restriction: prepared
 # spells can be any Wizard spell of a level for which the Arcane Trickster has
 # spell slots (see SourceTexts/SubclassTexts2024/arcane_trickster.txt).
-ArcaneTricksterSpellsUpTo1: TypeAlias = WizardLevel1Spells
-
-ArcaneTricksterSpellsUpTo2: TypeAlias = WizardLevel1Spells | WizardLevel2Spells
-
-ArcaneTricksterSpellsUpTo3: TypeAlias = ArcaneTricksterSpellsUpTo2 | WizardLevel3Spells
-
-ArcaneTricksterSpellsUpTo4: TypeAlias = ArcaneTricksterSpellsUpTo3 | WizardLevel4Spells
 
 
 @attr.dataclass

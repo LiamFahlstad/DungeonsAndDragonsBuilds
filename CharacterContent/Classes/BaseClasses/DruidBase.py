@@ -1,4 +1,4 @@
-from typing import Annotated, Optional, TypeAlias
+from typing import Annotated, Optional
 
 import attr
 
@@ -11,37 +11,10 @@ from CharacterContent.Items import Armor, Weapons
 from CharacterContent.Items import Packs
 from CharacterContent.Features.ClassFeatures import SpellSlots
 from CharacterContent.Features.ClassFeatures.Druid import DruidFeatures
-from CharacterContent.Spells.SpellLists import (
-    DruidLevel1Spells,
-    DruidLevel2Spells,
-    DruidLevel3Spells,
-    DruidLevel4Spells,
-    DruidLevel5Spells,
-    DruidLevel6Spells,
-    DruidLevel7Spells,
-    DruidLevel8Spells,
-    DruidLevel9Spells,
-)
 from Model.Grants import Grants
 from Model.FeatureGrants import IfParentMissing
 from CharacterContent.Spells import Lists
 from Model.Content.SpellList import SpellPick
-
-DruidSpellsUpTo2: TypeAlias = DruidLevel1Spells | DruidLevel2Spells
-
-DruidSpellsUpTo3: TypeAlias = DruidSpellsUpTo2 | DruidLevel3Spells
-
-DruidSpellsUpTo4: TypeAlias = DruidSpellsUpTo3 | DruidLevel4Spells
-
-DruidSpellsUpTo5: TypeAlias = DruidSpellsUpTo4 | DruidLevel5Spells
-
-DruidSpellsUpTo6: TypeAlias = DruidSpellsUpTo5 | DruidLevel6Spells
-
-DruidSpellsUpTo7: TypeAlias = DruidSpellsUpTo6 | DruidLevel7Spells
-
-DruidSpellsUpTo8: TypeAlias = DruidSpellsUpTo7 | DruidLevel8Spells
-
-DruidSpellsUpTo9: TypeAlias = DruidSpellsUpTo8 | DruidLevel9Spells
 
 
 @attr.dataclass

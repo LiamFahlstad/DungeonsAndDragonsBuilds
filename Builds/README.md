@@ -222,15 +222,15 @@ base_class_level_features=ClassBuilder.BaseClassLevelFeatures(
 **For spellcasters** (Wizard, Cleric, Bard, etc.):
 
 ```python
-from CharacterContent.Spells.SpellLists import WizardLevel0Spells, WizardLevel1Spells
+from CharacterContent.Spells import SpellClasses as Spells
 
 base_class_level_features=ClassBuilder.BaseClassLevelFeatures(
     base_class_features_by_level={
         1: WizardLevel1(
-            cantrip_1=WizardLevel0Spells.MAGE_HAND,
-            cantrip_2=WizardLevel0Spells.FIRE_BOLT,
-            spell_1=WizardLevel1Spells.MAGIC_MISSILE,
-            spell_2=WizardLevel1Spells.SHIELD,
+            cantrip_1=Spells.MageHand,
+            cantrip_2=Spells.FireBolt,
+            spell_1=Spells.MagicMissile,
+            spell_2=Spells.Shield,
         ),
         2: WizardLevel2(...),
     },
@@ -238,7 +238,7 @@ base_class_level_features=ClassBuilder.BaseClassLevelFeatures(
 )
 ```
 
-Check `CharacterContent/Spells/SpellLists.py` for spell names and availability by class/level.
+Each spell is a class in `CharacterContent/Spells/SpellClasses/`. A level's field says which list its pick must come from (`spell_1: Annotated[SpellPick, Lists.WIZARD[1]]`), and building the character fails, naming the list, for a spell that isn't on it. `CharacterContent/Spells/Lists.py` names the lists.
 
 ### Step 7: Choose Your Species
 
@@ -378,13 +378,13 @@ from CharacterContent.Features.CharacterFeats import GeneralFeats
 ### Adding Spells (Spellcasters)
 
 ```python
-from CharacterContent.Spells.SpellLists import ClericLevel1Spells, ClericLevel2Spells
+from CharacterContent.Spells import SpellClasses as Spells
 
 2: ClericLevel2(
-    spell=ClericLevel1Spells.SANCTUARY,
+    spell=Spells.Sanctuary,
 ),
 3: ClericLevel3(
-    spell=ClericLevel2Spells.SPIRITUAL_WEAPON,
+    spell=Spells.SpiritualWeapon,
 ),
 ```
 
@@ -418,7 +418,7 @@ from CharacterContent.Spells.SpellLists import ClericLevel1Spells, ClericLevel2S
 - **Existing builds**: `Builds/Characters/Optimized*.py` — Examine real examples for your class
 - **Class features**: `CharacterContent/Classes/BaseClasses/` — See what each level offers
 - **Equipment options**: `CharacterContent/Items/Armor/`, `CharacterContent/Items/Weapons/`
-- **Spells**: `CharacterContent/Spells/SpellLists.py` — Available spells by class and level
+- **Spells**: `CharacterContent/Spells/SpellClasses/` (one class per spell) and `CharacterContent/Spells/Lists.py` (spells by class, school and level)
 - **Feats**: `CharacterContent/Features/CharacterFeats/GeneralFeats.py`, `OriginFeats.py`
 
 ## Questions?

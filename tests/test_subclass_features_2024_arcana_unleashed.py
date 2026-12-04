@@ -886,10 +886,12 @@ def test_student_of_arcana_pool_is_arcana_plus_cleric_level_1_skills():
         Skill.PERSUASION,
         Skill.RELIGION,
     ):
-        ClericArcanaFeatures.StudentOfArcana(skill, "Fire Bolt", "Mage Hand")
+        ClericArcanaFeatures.StudentOfArcana(skill, Spells.FireBolt, Spells.MageHand)
     for skill in (Skill.NATURE, Skill.ATHLETICS, Skill.STEALTH):
         with pytest.raises(ValueError):
-            ClericArcanaFeatures.StudentOfArcana(skill, "Fire Bolt", "Mage Hand")
+            ClericArcanaFeatures.StudentOfArcana(
+                skill, Spells.FireBolt, Spells.MageHand
+            )
 
 
 def test_necrotic_resistance_arrives_with_the_spellbook_not_before():

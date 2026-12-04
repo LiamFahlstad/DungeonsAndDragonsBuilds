@@ -76,7 +76,7 @@ class Grants:
 
     def add_spell(
         self,
-        spell: SpellClass | str,
+        spell: SpellClass,
         spell_casting_ability: Optional[Ability] = None,
         additional_ruling: Optional[str] = None,
         source: Optional[str] = None,
@@ -91,7 +91,7 @@ class Grants:
 
     def add_cantrip(
         self,
-        cantrip: SpellClass | str,
+        cantrip: SpellClass,
         spell_casting_ability: Optional[Ability] = None,
         additional_ruling: Optional[str] = None,
         source: Optional[str] = None,

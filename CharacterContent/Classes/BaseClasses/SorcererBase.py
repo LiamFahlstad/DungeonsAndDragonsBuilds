@@ -1,4 +1,4 @@
-from typing import Annotated, Optional, TypeAlias
+from typing import Annotated, Optional
 
 import attr
 
@@ -10,36 +10,9 @@ from CharacterContent.Items import Weapons
 from CharacterContent.Items import Packs
 from CharacterContent.Features.ClassFeatures import SpellSlots
 from CharacterContent.Features.ClassFeatures.Sorcerer import SorcererFeatures
-from CharacterContent.Spells.SpellLists import (
-    SorcererLevel1Spells,
-    SorcererLevel2Spells,
-    SorcererLevel3Spells,
-    SorcererLevel4Spells,
-    SorcererLevel5Spells,
-    SorcererLevel6Spells,
-    SorcererLevel7Spells,
-    SorcererLevel8Spells,
-    SorcererLevel9Spells,
-)
 from Model.CharacterSources import SpellSource
 from CharacterContent.Spells import Lists
 from Model.Content.SpellList import SpellPick
-
-SorcererSpellsUpTo2: TypeAlias = SorcererLevel1Spells | SorcererLevel2Spells
-
-SorcererSpellsUpTo3: TypeAlias = SorcererSpellsUpTo2 | SorcererLevel3Spells
-
-SorcererSpellsUpTo4: TypeAlias = SorcererSpellsUpTo3 | SorcererLevel4Spells
-
-SorcererSpellsUpTo5: TypeAlias = SorcererSpellsUpTo4 | SorcererLevel5Spells
-
-SorcererSpellsUpTo6: TypeAlias = SorcererSpellsUpTo5 | SorcererLevel6Spells
-
-SorcererSpellsUpTo7: TypeAlias = SorcererSpellsUpTo6 | SorcererLevel7Spells
-
-SorcererSpellsUpTo8: TypeAlias = SorcererSpellsUpTo7 | SorcererLevel8Spells
-
-SorcererSpellsUpTo9: TypeAlias = SorcererSpellsUpTo8 | SorcererLevel9Spells
 
 
 @attr.dataclass

@@ -45,22 +45,22 @@ These are separate wikis covering the 2024-refreshed rules and the original 2014
 
 ## Cross-source spell-name normalization — read this before touching any spell scraper
 
-Spell data is merged across **three sources** by exact name string (see "The spell data pipeline" below). If the same real spell has a different exact spelling on two sources, it survives the merge as two separate entries — and if both spellings collapse to the same generated Python `Enum` member name, `CharacterContent/Spells/SpellGenerator.py` crashes (`TypeError: '...' already defined`) when regenerating `CharacterContent/Spells/SpellLists.py`. This has bitten this pipeline twice already:
+Spell data is merged across **three sources** by exact name string (see "The spell data pipeline" below). If the same real spell has a different exact spelling on two sources, it survives the merge as two separate entries — two spells where there is one, and if both spellings collapse to the same Python class name (`SpellClassConverter.class_name()`), the converter writes a clash that `CharacterContent/Spells/SpellClasses/__init__.py` refuses at import. (It used to crash the old `SpellGenerator.py`, since deleted with the spell enums; Notes/spell-identity-plan.md.) This has bitten this pipeline twice already:
 
 - **Casing on connector words** — "Commune With Nature" (dnd2024) vs "Commune with Nature" (dnd5e/aidedd), "Pass Without Trace" vs "Pass without Trace". Fix: every scraper's `normalize_spell_name()` lowercases a shared set of mid-name connector words when they aren't the first word: `_LOWERCASE_MIDWORDS = {"of", "and", "with", "without"}`.
 - **Legacy punctuation** — dnd5e.wikidot.com styles the "Power Word" family with a colon (`"Power Word: Stun"`) where dnd2024 and aidedd don't (`"Power Word Stun"`). Fix: `DnD5eSpellScraper.normalize_spell_name()` also strips `": "` → `" "` before any other normalization.
 - **AideDD keying bug** — `AideddSpellScraper`'s candidate names come from the *other two sources*, so it may be asked to fetch both `"Power Word: Heal"` and `"Power Word Heal"` — both of which resolve to the *same* AideDD page. The bulk fetch must key its output dict by the **scraped page's own name** (normalized), not the input candidate string, or you get two JSON entries for one spell with mismatched key/`name` field. `fetch_spell()` in `AideddSpellScraper.py` does `name = normalize_spell_name(data["name"]); data["name"] = name; return name, data` for exactly this reason.
 
-If you add a fourth spell source or a new content type with a similar multi-source merge, replicate this pattern (shared `_LOWERCASE_MIDWORDS`, key results by canonical/scraped name) rather than re-discovering it the hard way. After any change that touches spell names, sanity-check for collisions before regenerating enums:
+If you add a fourth spell source or a new content type with a similar multi-source merge, replicate this pattern (shared `_LOWERCASE_MIDWORDS`, key results by canonical/scraped name) rather than re-discovering it the hard way. After any change that touches spell names, sanity-check for collisions before converting new spells to classes:
 
 ```python
 from CharacterContent.Spells.SpellFactory import SpellFactory
-from CharacterContent.Spells.SpellGenerator import member_name
+from CharacterContent.Spells.SpellClassConverter import class_name
 cache = SpellFactory._load_json()
-by_member = {}
+by_class = {}
 for name in cache:
-    by_member.setdefault(member_name(name), []).append(name)
-print({k: v for k, v in by_member.items() if len(v) > 1})  # should be {}
+    by_class.setdefault(class_name(name), []).append(name)
+print({k: v for k, v in by_class.items() if len(v) > 1})  # should be {}
 ```
 
 ## Discovery pattern
@@ -89,7 +89,7 @@ Spell data flows through three independent JSON files, merged at read time — t
 
 `CharacterContent/Spells/SpellFactory/` (the `SpellFactory` class, in `factory.py`) merges these **whole-record** (never per-field) in that priority order — for a given spell name, the entire record from the highest-priority source that has it wins outright; lower-priority sources only fill in spells missing from every higher one. `SpellFactory.all_spells()` / `.create()` / `.spell_names()` are the stable public API other code depends on — don't change their shape when touching the merge.
 
-**Whenever any of the three JSON files change, you must rerun `python -m CharacterContent.Spells.SpellGenerator`** (the bare script path fails with ModuleNotFoundError) to regenerate `CharacterContent/Spells/SpellLists.py` (the per-class/per-school spell-name enums that the rest of the codebase imports). `SpellGenerator.py` reads through `SpellFactory.all_spells()`, not a raw JSON file directly — it's the mechanism that will crash loudly (see normalization section above) if two merged spell names collide.
+**A newly scraped spell is code once it has a class:** run `python -m CharacterContent.Spells.SpellClassConverter --name "<spell>"` (repeatable; the bare script path fails with ModuleNotFoundError). The rest of the codebase refers to spells only as classes (`Spells.Fireball`), and spell lists (`CharacterContent/Spells/Lists.py`, e.g. `Lists.CLERIC[1]`) read each class's own rules, so there is nothing to regenerate.
 
 **A spell with a class in `CharacterContent/Spells/SpellClasses/` doesn't read its record any more**: the class keeps the text it was converted from, and is stamped with a hash of that record (`converted_from`). After a re-scrape, run `python -m CharacterContent.Spells.SpellClassConverter --drift`: it lists every class whose record changed and how its rules now differ (`tests/test_spell_classes.py::test_no_class_has_drifted_from_its_record` fails until then). Don't edit the classes yourself: report the list, so the change is merged by hand and then stamped with `--accept <spell>`.
 

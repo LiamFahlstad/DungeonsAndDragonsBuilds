@@ -1,4 +1,4 @@
-from typing import Annotated, Optional, TypeAlias
+from typing import Annotated, Optional
 
 import attr
 
@@ -9,38 +9,11 @@ from CharacterContent.Features.CharacterFeats import EpicBoon, GeneralFeats
 from CharacterContent.Features.ClassFeatures import SpellSlots
 from CharacterContent.Features.ClassFeatures.Cleric import ClericFeatures
 from CharacterContent.Items import Armor, Packs, Weapons
-from CharacterContent.Spells.SpellLists import (
-    ClericLevel1Spells,
-    ClericLevel2Spells,
-    ClericLevel3Spells,
-    ClericLevel4Spells,
-    ClericLevel5Spells,
-    ClericLevel6Spells,
-    ClericLevel7Spells,
-    ClericLevel8Spells,
-    ClericLevel9Spells,
-)
 from Core.Definitions import Ability, CharacterClass, Skill
 from Model.FeatureGrants import IfParentMissing
 from Model.CharacterSources import SpellSource
 from CharacterContent.Spells import Lists
 from Model.Content.SpellList import SpellChoices, SpellPick
-
-ClericSpellsUpTo2: TypeAlias = ClericLevel1Spells | ClericLevel2Spells
-
-ClericSpellsUpTo3: TypeAlias = ClericSpellsUpTo2 | ClericLevel3Spells
-
-ClericSpellsUpTo4: TypeAlias = ClericSpellsUpTo3 | ClericLevel4Spells
-
-ClericSpellsUpTo5: TypeAlias = ClericSpellsUpTo4 | ClericLevel5Spells
-
-ClericSpellsUpTo6: TypeAlias = ClericSpellsUpTo5 | ClericLevel6Spells
-
-ClericSpellsUpTo7: TypeAlias = ClericSpellsUpTo6 | ClericLevel7Spells
-
-ClericSpellsUpTo8: TypeAlias = ClericSpellsUpTo7 | ClericLevel8Spells
-
-ClericSpellsUpTo9: TypeAlias = ClericSpellsUpTo8 | ClericLevel9Spells
 
 
 @attr.dataclass

@@ -20,37 +20,10 @@ from CharacterContent.Invocations.Definitions import (
     InvocationsLevel12,
     InvocationsLevel15,
 )
-from CharacterContent.Spells.SpellLists import (
-    WarlockLevel1Spells,
-    WarlockLevel2Spells,
-    WarlockLevel3Spells,
-    WarlockLevel4Spells,
-    WarlockLevel5Spells,
-    WarlockLevel6Spells,
-    WarlockLevel7Spells,
-    WarlockLevel8Spells,
-    WarlockLevel9Spells,
-)
 from Model.CharacterSources import SpellSource
 from CharacterContent.Spells import Lists
 from Model.Content.SpellList import SpellPick
 from CharacterContent.Spells import SpellClasses as Spells
-
-WarlockSpellsUpTo2: TypeAlias = WarlockLevel1Spells | WarlockLevel2Spells
-
-WarlockSpellsUpTo3: TypeAlias = WarlockSpellsUpTo2 | WarlockLevel3Spells
-
-WarlockSpellsUpTo4: TypeAlias = WarlockSpellsUpTo3 | WarlockLevel4Spells
-
-WarlockSpellsUpTo5: TypeAlias = WarlockSpellsUpTo4 | WarlockLevel5Spells
-
-WarlockSpellsUpTo6: TypeAlias = WarlockSpellsUpTo5 | WarlockLevel6Spells
-
-WarlockSpellsUpTo7: TypeAlias = WarlockSpellsUpTo6 | WarlockLevel7Spells
-
-WarlockSpellsUpTo8: TypeAlias = WarlockSpellsUpTo7 | WarlockLevel8Spells
-
-WarlockSpellsUpTo9: TypeAlias = WarlockSpellsUpTo8 | WarlockLevel9Spells
 
 EldritchInvocationsLevel0: TypeAlias = InvocationsLevel0
 EldritchInvocationsUpto2: TypeAlias = EldritchInvocationsLevel0 | InvocationsLevel2

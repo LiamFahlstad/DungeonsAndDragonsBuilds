@@ -1,4 +1,4 @@
-from typing import Annotated, Optional, TypeAlias
+from typing import Annotated, Optional
 
 import attr
 
@@ -10,36 +10,9 @@ from CharacterContent.Items import Weapons
 from CharacterContent.Items import Packs
 from CharacterContent.Features.ClassFeatures import SpellSlots
 from CharacterContent.Features.ClassFeatures.Wizard import WizardFeatures
-from CharacterContent.Spells.SpellLists import (
-    WizardLevel1Spells,
-    WizardLevel2Spells,
-    WizardLevel3Spells,
-    WizardLevel4Spells,
-    WizardLevel5Spells,
-    WizardLevel6Spells,
-    WizardLevel7Spells,
-    WizardLevel8Spells,
-    WizardLevel9Spells,
-)
 from Model.CharacterSources import SpellSource
 from CharacterContent.Spells import Lists
 from Model.Content.SpellList import SpellPick
-
-WizardSpellsUpTo2: TypeAlias = WizardLevel1Spells | WizardLevel2Spells
-
-WizardSpellsUpTo3: TypeAlias = WizardSpellsUpTo2 | WizardLevel3Spells
-
-WizardSpellsUpTo4: TypeAlias = WizardSpellsUpTo3 | WizardLevel4Spells
-
-WizardSpellsUpTo5: TypeAlias = WizardSpellsUpTo4 | WizardLevel5Spells
-
-WizardSpellsUpTo6: TypeAlias = WizardSpellsUpTo5 | WizardLevel6Spells
-
-WizardSpellsUpTo7: TypeAlias = WizardSpellsUpTo6 | WizardLevel7Spells
-
-WizardSpellsUpTo8: TypeAlias = WizardSpellsUpTo7 | WizardLevel8Spells
-
-WizardSpellsUpTo9: TypeAlias = WizardSpellsUpTo8 | WizardLevel9Spells
 
 
 @attr.dataclass

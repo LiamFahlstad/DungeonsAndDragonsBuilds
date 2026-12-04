@@ -25,6 +25,7 @@ from Core.Definitions import (
 )
 from RunCharacterCreator import BuildSelector
 from Model.Character import Character
+from CharacterContent.Spells import SpellClasses as Spells
 
 
 def apply_features(character, features, armors=()):
@@ -169,7 +170,7 @@ class TestOtherFeatures:
     def test_thaumaturge_arcana_and_religion(self, make_character, wis, bonus):
         character = make_character(wisdom=wis)
         character = apply_features(
-            character, [ClericFeatures.DivineOrderThaumaturge("Guidance")]
+            character, [ClericFeatures.DivineOrderThaumaturge(Spells.Guidance)]
         )
         assert character.get_skill_modifier(Skill.ARCANA) == bonus
         assert character.get_skill_modifier(Skill.RELIGION) == bonus

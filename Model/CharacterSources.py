@@ -150,7 +150,7 @@ class CharacterSources:
 
     def add_spell(
         self,
-        spell: SpellClass | str,
+        spell: SpellClass,
         spell_casting_ability: Optional[Ability] = None,
         additional_ruling: Optional[str] = None,
         source: Optional[str] = None,
@@ -175,7 +175,7 @@ class CharacterSources:
 
     def add_cantrip(
         self,
-        cantrip: SpellClass | str,
+        cantrip: SpellClass,
         spell_casting_ability: Optional[Ability] = None,
         additional_ruling: Optional[str] = None,
         source: Optional[str] = None,
@@ -192,8 +192,8 @@ class CharacterSources:
 
     def replace_spell(
         self,
-        old_spell: SpellClass | str,
-        new_spell: SpellClass | str,
+        old_spell: SpellClass,
+        new_spell: SpellClass,
         new_spell_ability: Optional[Ability] = None,
         new_additional_ruling: Optional[str] = None,
     ) -> None:

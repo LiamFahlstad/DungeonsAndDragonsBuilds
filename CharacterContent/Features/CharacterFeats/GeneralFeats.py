@@ -3440,6 +3440,12 @@ class TransmutationAdept(_SchoolAdept):
 # ---------------------------------------------------------------------------
 
 
+# Magic Connoisseur's spells come "from the same list you selected for the
+# Magic Initiate feat's cantrips": the Cleric, Druid or Wizard list. Which
+# one is the other feat's choice, which this feat can't see.
+MAGIC_INITIATE_LISTS = Lists.CLERIC | Lists.DRUID | Lists.WIZARD
+
+
 class MagicConnoisseur(_AbilityScoreFeat):
     _NAME = "Magic Connoisseur"
     _ABILITIES = _MENTAL_ABILITIES
@@ -3450,12 +3456,12 @@ class MagicConnoisseur(_AbilityScoreFeat):
         self,
         character_level: int,
         ability: Ability,
-        level_1_spell: str,
-        level_2_spell: str,
+        level_1_spell: Annotated[SpellPick, MAGIC_INITIATE_LISTS[1]],
+        level_2_spell: Annotated[SpellPick, MAGIC_INITIATE_LISTS[2]],
         spell_casting_ability: Ability,
     ):
-        self.level_1_spell = level_1_spell
-        self.level_2_spell = level_2_spell
+        self.level_1_spell = MAGIC_INITIATE_LISTS[1].pick(level_1_spell, self._NAME)
+        self.level_2_spell = MAGIC_INITIATE_LISTS[2].pick(level_2_spell, self._NAME)
         self.spell_casting_ability = spell_casting_ability
         super().__init__(character_level, ability)
 
@@ -3472,7 +3478,7 @@ class MagicConnoisseur(_AbilityScoreFeat):
                     ("Ability Score", f"+1 {self.ability.value}, to a maximum of 20"),
                     (
                         "Spells",
-                        f"{self.level_1_spell} (level 1) and {self.level_2_spell} (level 2), from your Magic Initiate list, always prepared",
+                        f"{self.level_1_spell.rules.name} (level 1) and {self.level_2_spell.rules.name} (level 2), from your Magic Initiate list, always prepared",
                     ),
                     (
                         "Casting",
@@ -3494,7 +3500,7 @@ class MagicConnoisseur(_AbilityScoreFeat):
             "Additional Spells. Choose a level 1 and a level 2 spell from the same list you selected for the Magic Initiate feat's cantrips. You always have those spells prepared. "
             "You can cast each spell once without a spell slot, and you regain the ability to cast it in this way when you finish a Long Rest. "
             "You can also cast those spells using any spell slots you have of the appropriate level. The spellcasting ability for these spells is the same as the spellcasting ability chosen for your Magic Initiate feat's spells.\n"
-            f"Chosen spells: {self.level_1_spell} (level 1) and {self.level_2_spell} (level 2).\n"
+            f"Chosen spells: {self.level_1_spell.rules.name} (level 1) and {self.level_2_spell.rules.name} (level 2).\n"
             "Spell Change. Whenever you gain a new level, you can replace one of the spells you chose for this feat with a different spell of the same level from the chosen spell list."
         )
 

@@ -14,7 +14,7 @@ from Model.CharacterSources import SpellSource
 from Model.Spells import FeatureSpell
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph
-from Model.Content.SpellList import SpellPick, to_spell_class
+from Model.Content.SpellList import SpellPick
 
 
 class ModifyMagic(Feature):
@@ -89,8 +89,8 @@ class StudentOfArcana(Feature):
             passive=True,
         )
         self._skill = skill
-        self._cantrip_1 = to_spell_class(cantrip_1)
-        self._cantrip_2 = to_spell_class(cantrip_2)
+        self._cantrip_1 = cantrip_1
+        self._cantrip_2 = cantrip_2
         self._proficiency_choice = SkillProficiencyChoice(
             [skill],
             self.SKILL_POOL,
@@ -175,7 +175,7 @@ class MagicalMastery(Feature):
             origin="Arcana Domain Cleric Level 17",
             passive=True,
         )
-        self._spells = [to_spell_class(spell) for spell in spells]
+        self._spells = list(spells)
 
     def granted_spells(self) -> list[FeatureSpell]:
         return [

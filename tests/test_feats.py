@@ -242,7 +242,7 @@ class TestMagicInitiate:
     def test_rejects_cantrip_not_on_chosen_class_list(self):
         with pytest.raises(ValueError):
             OriginFeats.MagicInitiateWizard(
-                cantrip_1="Sacred Flame",  # a Cleric cantrip
+                cantrip_1=Spells.SacredFlame,  # a Cleric cantrip
                 cantrip_2=Spells.MageHand,
                 spell=Spells.BurningHands,
                 spell_casting_ability=INT,
@@ -260,9 +260,9 @@ class TestMagicInitiate:
     def test_base_class_rejects_non_cleric_druid_wizard(self):
         with pytest.raises(ValueError):
             OriginFeats.MagicInitiate(
-                cantrip_1="Vicious Mockery",
-                cantrip_2="Vicious Mockery",
-                spell="Healing Word",
+                cantrip_1=Spells.ViciousMockery,
+                cantrip_2=Spells.ViciousMockery,
+                spell=Spells.HealingWord,
                 spell_casting_ability=CHA,
                 character_class=CharacterClass.BARD,
             )
@@ -759,7 +759,7 @@ class TestEpicBoonBenefits:
 
     @pytest.mark.parametrize(
         "spell",
-        ["Maze", "Fireball"],
+        [Spells.Maze, Spells.Fireball],
         ids=["dragonmark_table", "sorcerer_level_3"],
     )
     def test_boon_of_siberys_accepts_table_or_sorcerer_spell(self, make_sources, spell):
@@ -767,11 +767,11 @@ class TestEpicBoonBenefits:
         boon = EpicBoon.BoonOfSiberys(CON, spell, INT)
         sources.add_effect(boon)
         assert Character(sources).get_ability_score(CON) == 21
-        assert boon.spell.rules.name == spell
+        assert boon.spell is spell
 
     @pytest.mark.parametrize(
         "spell,spellcasting_ability",
-        [("Wish", INT), ("Cure Wounds", INT), ("Maze", STR)],
+        [(Spells.Wish, INT), (Spells.CureWounds, INT), (Spells.Maze, STR)],
         ids=["sorcerer_level_9", "not_sorcerer", "physical_ability"],
     )
     def test_boon_of_siberys_rejects_invalid_choices(self, spell, spellcasting_ability):
@@ -896,7 +896,7 @@ class TestRegainedOn:
             EpicBoon.BoonOfEruptingSpellpower(INT),
             EpicBoon.BoonOfTerror(CHA),
             EpicBoon.BoonOfTheSoulDrinker(STR),
-            EpicBoon.BoonOfSiberys(STR, EpicBoon.SiberysDragonmarkSpell.MAZE, WIS),
+            EpicBoon.BoonOfSiberys(STR, Spells.Maze, WIS),
         ],
         ids=lambda feat: feat.name,
     )

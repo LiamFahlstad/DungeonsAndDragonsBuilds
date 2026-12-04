@@ -11,7 +11,7 @@ import pytest
 
 from CharacterContent.Features.CharacterFeats import EpicBoon, OriginFeats
 from Model.Content.SpellEnums import School
-from CharacterContent.Spells.SpellLists import ClericLevel0Spells, ClericLevel1Spells
+from CharacterContent.Spells import SpellClasses as Spells
 from Core.Definitions import Ability
 from Model.Character import Character
 from Model.Grants import Grants
@@ -33,7 +33,7 @@ def _names(character: Character) -> list[str]:
 class TestGrantsScope:
     def test_stamps_level_and_grant(self):
         sources = CharacterSources(spell_casting_ability=INT)
-        Grants(sources, 5, "Wizard").add_spell("Fireball")
+        Grants(sources, 5, "Wizard").add_spell(Spells.Fireball)
         character = Character(sources)
         (spell,) = character.spells
         assert (spell.grant_level, spell.granted_by) == (5, "Wizard")
@@ -43,9 +43,9 @@ class TestGrantsScope:
         # still an origin feat, and its spells are listed under it.
         sources = CharacterSources(spell_casting_ability=INT)
         feat = OriginFeats.MagicInitiateCleric(
-            ClericLevel0Spells.GUIDANCE,
-            ClericLevel0Spells.LIGHT,
-            ClericLevel1Spells.BLESS,
+            Spells.Guidance,
+            Spells.Light,
+            Spells.Bless,
             WIS,
         )
         feat.grant_to(Grants(sources, 1, "Human", GrantKind.SPECIES))
@@ -57,7 +57,7 @@ class TestGrantsScope:
 
     def test_keeps_the_free_text_source_label(self):
         sources = CharacterSources(spell_casting_ability=INT)
-        Grants(sources, 1, "Wizard").add_spell("Shield", source="Chosen spell")
+        Grants(sources, 1, "Wizard").add_spell(Spells.Shield, source="Chosen spell")
         character = Character(sources)
         assert character.spells[0].source == "Chosen spell"
 
@@ -65,8 +65,8 @@ class TestGrantsScope:
 class TestDuplicates:
     def test_the_same_spell_from_two_grants_is_listed_for_each(self):
         sources = CharacterSources(spell_casting_ability=INT)
-        Grants(sources, 1, "Wizard").add_cantrip("Prestidigitation")
-        Grants(sources, 1, "Rock Gnome").add_cantrip("Prestidigitation")
+        Grants(sources, 1, "Wizard").add_cantrip(Spells.Prestidigitation)
+        Grants(sources, 1, "Rock Gnome").add_cantrip(Spells.Prestidigitation)
         character = Character(sources)
         assert sorted(s.granted_by for s in character.spells) == [
             "Rock Gnome",
@@ -75,8 +75,8 @@ class TestDuplicates:
 
     def test_the_same_spell_twice_from_one_grant_fails(self):
         sources = CharacterSources(spell_casting_ability=INT)
-        Grants(sources, 1, "Wizard").add_spell("Shield")
-        Grants(sources, 3, "Wizard").add_spell("Shield")
+        Grants(sources, 1, "Wizard").add_spell(Spells.Shield)
+        Grants(sources, 3, "Wizard").add_spell(Spells.Shield)
         character = Character(sources)
         with pytest.raises(ValueError, match="already added"):
             character.spells
@@ -85,8 +85,8 @@ class TestDuplicates:
 class TestReplacements:
     def test_a_replacement_keeps_level_grant_and_label(self):
         sources = CharacterSources(spell_casting_ability=INT)
-        Grants(sources, 1, "Wizard").add_spell("Sleep", source="Chosen spell")
-        sources.replace_spell("Sleep", "Shield")
+        Grants(sources, 1, "Wizard").add_spell(Spells.Sleep, source="Chosen spell")
+        sources.replace_spell(Spells.Sleep, Spells.Shield)
         character = Character(sources)
         (spell,) = character.spells
         assert (spell.name, spell.grant_level, spell.granted_by, spell.source) == (
@@ -98,14 +98,14 @@ class TestReplacements:
 
     def test_a_replacement_may_be_declared_before_its_target(self):
         sources = CharacterSources(spell_casting_ability=INT)
-        sources.replace_spell("Sleep", "Shield")
-        Grants(sources, 1, "Wizard").add_spell("Sleep")
+        sources.replace_spell(Spells.Sleep, Spells.Shield)
+        Grants(sources, 1, "Wizard").add_spell(Spells.Sleep)
         character = Character(sources)
         assert _names(character) == ["Shield"]
 
     def test_replacing_a_spell_nobody_grants_fails(self):
         sources = CharacterSources(spell_casting_ability=INT)
-        sources.replace_spell("Sleep", "Shield")
+        sources.replace_spell(Spells.Sleep, Spells.Shield)
         character = Character(sources)
         with pytest.raises(ValueError, match="not found to replace"):
             character.spells
@@ -113,9 +113,9 @@ class TestReplacements:
     def test_a_chain_fails(self):
         # Sleep -> Shield -> Mage Armor would depend on which resolves first.
         sources = CharacterSources(spell_casting_ability=INT)
-        Grants(sources, 1, "Wizard").add_spell("Sleep")
-        sources.replace_spell("Sleep", "Shield")
-        sources.replace_spell("Shield", "Mage Armor")
+        Grants(sources, 1, "Wizard").add_spell(Spells.Sleep)
+        sources.replace_spell(Spells.Sleep, Spells.Shield)
+        sources.replace_spell(Spells.Shield, Spells.MageArmor)
         character = Character(sources)
         with pytest.raises(ValueError, match="chain"):
             character.spells
@@ -124,9 +124,9 @@ class TestReplacements:
         # The six builds this step fixed: swapping Sleep for a spell learned
         # at a later level listed that spell twice.
         sources = CharacterSources(spell_casting_ability=INT)
-        Grants(sources, 1, "Bard").add_spell("Sleep")
-        Grants(sources, 4, "Bard").add_spell("Enhance Ability")
-        sources.replace_spell("Sleep", "Enhance Ability")
+        Grants(sources, 1, "Bard").add_spell(Spells.Sleep)
+        Grants(sources, 4, "Bard").add_spell(Spells.EnhanceAbility)
+        sources.replace_spell(Spells.Sleep, Spells.EnhanceAbility)
         character = Character(sources)
         with pytest.raises(ValueError, match="already added"):
             character.spells
@@ -134,10 +134,10 @@ class TestReplacements:
 
 def test_grant_order_never_changes_the_spells():
     calls = [
-        lambda c: Grants(c, 1, "Wizard").add_spell("Sleep", source="Chosen spell"),
-        lambda c: Grants(c, 3, "Wizard").add_spell("Misty Step"),
-        lambda c: Grants(c, 1, "Rock Gnome").add_cantrip("Mending"),
-        lambda c: c.replace_spell("Sleep", "Shield"),
+        lambda c: Grants(c, 1, "Wizard").add_spell(Spells.Sleep, source="Chosen spell"),
+        lambda c: Grants(c, 3, "Wizard").add_spell(Spells.MistyStep),
+        lambda c: Grants(c, 1, "Rock Gnome").add_cantrip(Spells.Mending),
+        lambda c: c.replace_spell(Spells.Sleep, Spells.Shield),
     ]
     results = set()
     for ordered in itertools.permutations(calls):
@@ -157,8 +157,8 @@ class _Ritualist(Feature):
 
     def granted_spells(self) -> list[FeatureSpell]:
         return [
-            FeatureSpell("Detect Magic", self.ability, "Ritual only"),
-            FeatureSpell("Light", source=SpellSource.CHOSEN),
+            FeatureSpell(Spells.DetectMagic, self.ability, "Ritual only"),
+            FeatureSpell(Spells.Light, source=SpellSource.CHOSEN),
         ]
 
 
@@ -218,7 +218,7 @@ class TestFeatureSpells:
         sources = CharacterSources(spell_casting_ability=INT)
         data = Grants(sources, 3, "Wizard")
         data.add_feature(_Ritualist())
-        data.add_spell("Light")
+        data.add_spell(Spells.Light)
         with pytest.raises(ValueError, match="already added"):
             Character(sources).spells
 
@@ -242,83 +242,64 @@ class TestEpicBoonSpells:
         )
 
     def test_siberys_grants_the_chosen_spell_with_its_ability(self):
-        boon = EpicBoon.BoonOfSiberys(
-            CHA, EpicBoon.SiberysDragonmarkSpell.TELEPORT, INT
-        )
+        boon = EpicBoon.BoonOfSiberys(CHA, Spells.Teleport, INT)
         spell = self._spells(boon)["Teleport"]
         assert (spell.ability, spell.source) == (INT, "Boon of Siberys")
 
     def test_magic_school_mastery_grants_both_spells(self):
         boon = EpicBoon.BoonOfMagicSchoolMastery(
-            CHA, School.EVOCATION, "Magic Missile", "Fireball"
+            CHA, School.EVOCATION, Spells.MagicMissile, Spells.Fireball
         )
         assert set(self._spells(boon)) == {"Magic Missile", "Fireball"}
 
 
 class TestGrantsHoldClasses:
-    """A grant holds the spell's class (Notes/spell-identity-plan.md, step
-    3), however the spell was named as it was granted."""
+    """A grant holds the spell's class (Notes/spell-identity-plan.md, steps
+    3 and 6); a spell's name as text is refused as it's granted."""
 
-    def test_a_name_an_enum_member_and_the_class_are_one_spell(self):
-        from CharacterContent.Spells import SpellClasses as Spells
-        from CharacterContent.Spells.SpellLists import (
-            DivinationLevel1Spells,
-            WizardLevel1Spells,
-        )
-
+    def test_two_grants_of_one_spell_hold_one_class(self):
         sources = CharacterSources(spell_casting_ability=INT)
-        Grants(sources, 1, "Wizard").add_spell(WizardLevel1Spells.DETECT_MAGIC)
-        Grants(sources, 1, "Magic Initiate").add_spell(
-            DivinationLevel1Spells.DETECT_MAGIC
-        )
-        Grants(sources, 1, "Scroll").add_spell("Detect Magic")
+        Grants(sources, 1, "Wizard").add_spell(Spells.DetectMagic)
         Grants(sources, 1, "Ring").add_spell(Spells.DetectMagic)
         spells = Character(sources).spells
         assert {grant.spell for grant in spells} == {Spells.DetectMagic}
         assert {grant.name for grant in spells} == {"Detect Magic"}
 
-    def test_one_spell_twice_from_one_grant_is_caught_across_enums(self):
-        from CharacterContent.Spells.SpellLists import (
-            DivinationLevel1Spells,
-            WizardLevel1Spells,
-        )
-
+    def test_one_spell_twice_from_one_grant_is_caught(self):
         sources = CharacterSources(spell_casting_ability=INT)
         grants = Grants(sources, 1, "Wizard")
-        grants.add_spell(WizardLevel1Spells.DETECT_MAGIC)
-        grants.add_spell(DivinationLevel1Spells.DETECT_MAGIC)
+        grants.add_spell(Spells.DetectMagic)
+        grants.add_spell(Spells.DetectMagic)
         with pytest.raises(ValueError, match="Detect Magic already added"):
             Character(sources).spells
 
-    def test_a_replacement_matches_the_spell_not_its_enum(self):
-        from CharacterContent.Spells import SpellClasses as Spells
-        from CharacterContent.Spells.SpellLists import (
-            DivinationLevel1Spells,
-            WizardLevel1Spells,
-        )
-
+    def test_a_replacement_matches_the_spell(self):
         sources = CharacterSources(spell_casting_ability=INT)
-        Grants(sources, 1, "Wizard").add_spell(WizardLevel1Spells.DETECT_MAGIC)
-        sources.replace_spell(DivinationLevel1Spells.DETECT_MAGIC, "Shield")
+        Grants(sources, 1, "Wizard").add_spell(Spells.DetectMagic)
+        sources.replace_spell(Spells.DetectMagic, Spells.Shield)
         (grant,) = Character(sources).spells
         assert grant.spell is Spells.Shield
 
-    def test_a_misspelled_name_fails_as_it_is_granted(self):
-        from Model.Content.ClassSpell import UnknownSpell
-
+    def test_text_is_refused_as_it_is_granted(self):
         sources = CharacterSources(spell_casting_ability=INT)
+        with pytest.raises(TypeError, match="ClassSpell.named"):
+            Grants(sources, 1, "Wizard").add_spell("Fireball")  # type: ignore[arg-type]
+        with pytest.raises(TypeError, match="ClassSpell.named"):
+            FeatureSpell("Misty Step")  # type: ignore[arg-type]
+
+    def test_a_misspelled_name_fails_where_text_enters(self):
+        from Model.Content.ClassSpell import ClassSpell, UnknownSpell
+
         with pytest.raises(UnknownSpell, match="Did you mean: Fireball"):
-            Grants(sources, 1, "Wizard").add_spell("Firebal")
+            ClassSpell.named("Firebal")
 
     def test_a_feature_spell_holds_the_class(self):
-        from CharacterContent.Spells import SpellClasses as Spells
-
-        assert FeatureSpell("Misty Step").spell is Spells.MistyStep
+        assert FeatureSpell(Spells.MistyStep).spell is Spells.MistyStep
         assert FeatureSpell(Spells.MistyStep).name == "Misty Step"
 
     def test_the_sheet_makes_the_spell_from_its_class(self):
         sources = CharacterSources(spell_casting_ability=INT)
-        Grants(sources, 3, "Wizard").add_spell("Fireball", source="Chosen spell")
+        Grants(sources, 3, "Wizard").add_spell(Spells.Fireball, source="Chosen spell")
         (grant,) = Character(sources).spells
         spell = grant.spell(grant.ability, grant.ruling, grant.source)
         assert (spell.name, spell.level, spell.spell_casting_ability) == (

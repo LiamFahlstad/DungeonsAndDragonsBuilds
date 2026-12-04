@@ -1,4 +1,4 @@
-from typing import Annotated, Optional, TypeAlias
+from typing import Annotated, Optional
 
 import attr
 
@@ -14,25 +14,11 @@ from CharacterContent.Features.ClassFeatures import SpellSlots
 from CharacterContent.Features.ClassFeatures.Artificer import ArtificerFeatures
 from CharacterContent.Items import Armor, Weapons
 from CharacterContent.Items import Packs
-from CharacterContent.Spells.SpellLists import (
-    ArtificerLevel1Spells,
-    ArtificerLevel2Spells,
-    ArtificerLevel3Spells,
-    ArtificerLevel4Spells,
-    ArtificerLevel5Spells,
-)
 from Model.CharacterSources import SpellSource
 from CharacterContent.Spells import Lists
 from Model.Content.SpellList import SpellPick
 
 # Artificer is a half-caster whose spell slots never exceed 5th level.
-ArtificerSpellsUpTo2: TypeAlias = ArtificerLevel1Spells | ArtificerLevel2Spells
-
-ArtificerSpellsUpTo3: TypeAlias = ArtificerSpellsUpTo2 | ArtificerLevel3Spells
-
-ArtificerSpellsUpTo4: TypeAlias = ArtificerSpellsUpTo3 | ArtificerLevel4Spells
-
-ArtificerSpellsUpTo5: TypeAlias = ArtificerSpellsUpTo4 | ArtificerLevel5Spells
 
 
 @attr.dataclass

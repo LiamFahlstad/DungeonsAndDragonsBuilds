@@ -65,7 +65,6 @@ AUTHORING: dict[str, str] = {
         " converter reads one"
     ),
     "CharacterContent/Spells/SpellClassConverter.py": "writes the spell classes",
-    "CharacterContent/Spells/SpellGenerator.py": "names the spell enum's members",
 }
 
 KINDS = ("input", "log", "validation", "phase 5", "later: ")

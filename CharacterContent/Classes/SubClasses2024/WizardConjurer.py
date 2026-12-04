@@ -1,4 +1,4 @@
-from typing import Annotated, Optional, TypeAlias
+from typing import Annotated, Optional
 
 import attr
 
@@ -10,36 +10,9 @@ from CharacterContent.Classes.BaseClasses.WizardBase import (
 from Model.Grants import Grants
 from Core.Definitions import WizardSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Wizard import WizardConjurerFeatures
-from CharacterContent.Spells.SpellLists import (
-    ConjurationLevel1Spells,
-    ConjurationLevel2Spells,
-    ConjurationLevel3Spells,
-    ConjurationLevel4Spells,
-    ConjurationLevel5Spells,
-    ConjurationLevel6Spells,
-    ConjurationLevel7Spells,
-    ConjurationLevel8Spells,
-    ConjurationLevel9Spells,
-)
 from Model.CharacterSources import SpellSource
 from CharacterContent.Spells import Lists
 from Model.Content.SpellList import SpellPick
-
-ConjurationSpellsUpTo2: TypeAlias = ConjurationLevel1Spells | ConjurationLevel2Spells
-
-ConjurationSpellsUpTo3: TypeAlias = ConjurationSpellsUpTo2 | ConjurationLevel3Spells
-
-ConjurationSpellsUpTo4: TypeAlias = ConjurationSpellsUpTo3 | ConjurationLevel4Spells
-
-ConjurationSpellsUpTo5: TypeAlias = ConjurationSpellsUpTo4 | ConjurationLevel5Spells
-
-ConjurationSpellsUpTo6: TypeAlias = ConjurationSpellsUpTo5 | ConjurationLevel6Spells
-
-ConjurationSpellsUpTo7: TypeAlias = ConjurationSpellsUpTo6 | ConjurationLevel7Spells
-
-ConjurationSpellsUpTo8: TypeAlias = ConjurationSpellsUpTo7 | ConjurationLevel8Spells
-
-ConjurationSpellsUpTo9: TypeAlias = ConjurationSpellsUpTo8 | ConjurationLevel9Spells
 
 
 @attr.dataclass

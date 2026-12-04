@@ -1,4 +1,4 @@
-from typing import Annotated, Optional, TypeAlias
+from typing import Annotated, Optional
 
 import attr
 
@@ -11,37 +11,10 @@ from CharacterContent.Items import Armor, Weapons
 from CharacterContent.Items import Packs
 from CharacterContent.Features.ClassFeatures import SpellSlots
 from CharacterContent.Features.ClassFeatures.Bard import BardFeatures
-from CharacterContent.Spells.SpellLists import (
-    BardLevel1Spells,
-    BardLevel2Spells,
-    BardLevel3Spells,
-    BardLevel4Spells,
-    BardLevel5Spells,
-    BardLevel6Spells,
-    BardLevel7Spells,
-    BardLevel8Spells,
-    BardLevel9Spells,
-)
 from Model.CharacterSources import SpellSource
 from CharacterContent.Spells import Lists
 from Model.Content.SpellList import SpellPick
 from CharacterContent.Spells import SpellClasses as Spells
-
-BardSpellsUpTo2: TypeAlias = BardLevel1Spells | BardLevel2Spells
-
-BardSpellsUpTo3: TypeAlias = BardSpellsUpTo2 | BardLevel3Spells
-
-BardSpellsUpTo4: TypeAlias = BardSpellsUpTo3 | BardLevel4Spells
-
-BardSpellsUpTo5: TypeAlias = BardSpellsUpTo4 | BardLevel5Spells
-
-BardSpellsUpTo6: TypeAlias = BardSpellsUpTo5 | BardLevel6Spells
-
-BardSpellsUpTo7: TypeAlias = BardSpellsUpTo6 | BardLevel7Spells
-
-BardSpellsUpTo8: TypeAlias = BardSpellsUpTo7 | BardLevel8Spells
-
-BardSpellsUpTo9: TypeAlias = BardSpellsUpTo8 | BardLevel9Spells
 
 
 @attr.dataclass
