@@ -14,7 +14,7 @@ End with these sections, plain and factual, in addition to anything your own pro
 1. **Files changed:** exact paths, one per line. Nothing else.
 2. **Commands run:** each verification command and its actual result (pass/fail counts, not "looks good").
 3. **Not done:** anything skipped, partly done or deferred, with the reason. Write "none" if none.
-4. **Concerns:** anything the orchestrator should check, including any shared file you think needs a change, and the `DI-###` ids of any discovered issues (design smells included) you added or updated.
+4. **Concerns:** anything the orchestrator should check, including any shared file you think needs a change, and the `DI-###` ids of any discovered issues and `CS-###` ids of any code smells you added or updated.
 5. **Lessons:** the lines you added to or removed from your memory (or "none"), and any **proposed change** to your own prompt, a skill or CLAUDE.md, as the exact text to change and why.
 
 ## Learning from your runs
@@ -33,9 +33,9 @@ You have persistent memory (`memory: project`): `.claude/agent-memory/<your-name
 
 `Notes/discovered-issues.md` is the list of known problems that every agent shares. When you find a bug, rules mismatch or gap that your task doesn't cover, don't fix it out of scope. Log it with the `discovered-issues` skill's script (`python .claude/skills/discovered-issues/issues.py add ...`) after checking `issues.py list --grep <words>` for an existing entry. If your task fixes a logged entry, mark it `in-progress` when you start and `fixed` when done. Only ever write to that file through the script: it locks the file so several agents can write at once, and it writes to the main checkout even from a worktree. The skill's SKILL.md has the full rules.
 
-## Design smells outside your task
+## Code smells outside your task
 
-Log design smells the same way. A design smell is code that works today but breaks quietly when something changes: a `getattr`/`hasattr` with a literal attribute name, a value with two shapes (an object or its log dict, an enum or its text), a parameter typed `object` or left bare when its type is known, a broad `except Exception` that hides an error as a blank result. If your task doesn't cover it, don't fix it. Log it with `issues.py add --area design-smell --title "Design smell: <what>" ...` after checking `issues.py list --grep "Design smell"`. Don't add a new one of your own either: use the declared attribute, annotate the parameter, convert the value where it enters. [Notes/getattr-cleanup-plan.md](../../../Notes/getattr-cleanup-plan.md) triages these entries into its phases.
+`Notes/code-smells.md` is the shared list of code smells, kept the same way as the bug list but with its own script. A code smell is code that works today but breaks quietly when something changes: a `getattr`/`hasattr` with a literal attribute name, a value with two shapes (an object or its log dict, an enum or its text), a parameter typed `object` or left bare when its type is known, a broad `except Exception` that hides an error as a blank result, a string standing in for a name, the same logic duplicated in places that must change together. If your task doesn't cover it, don't fix it. Log it with `python .claude/skills/code-smells/smells.py add --kind <kind> ...` after checking `smells.py list --grep <words>`; the `code-smells` skill lists the kinds and rules. Don't add a new one of your own either: use the declared attribute, annotate the parameter, convert the value where it enters. [Notes/getattr-cleanup-plan.md](../../../Notes/getattr-cleanup-plan.md) triages these entries into its phases.
 
 ## If a hook stops you
 

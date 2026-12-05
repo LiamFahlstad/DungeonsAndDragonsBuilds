@@ -574,6 +574,16 @@ Dazzling Footwork says an Unarmed Strike can use Dexterity for its attack rolls 
 **History**
 - 2026-11-28 feature-combat-effects: found
 
+### DI-143 · Combat UI: Roll / Roll for All initiative adds only the Dexterity modifier (no Alert Proficiency Bonus, no stat block initiative_bonus)
+- **Status:** open
+- **Area:** combat-simulator
+- **Where:** `Combat/CombatUIQt/turns_mixin.py:446`, `Combat/CombatUIQt/turns_mixin.py:244`, `Combat/CombatUIQt/turns_mixin.py:302`
+
+The initiative screen's Roll button (_add_initiative_row's _roll), Roll for All (_roll_initiative, which also rolls for players) and _roll_into_turn_order (a summon joining mid-fight) all roll randint(1, 20) + _dex_mod(char). A player's Initiative is Character.calculate_initiative() (Alert's Initiative Proficiency adds the Proficiency Bonus), and ExtendedCombatantData has initiative_bonus (set by the Warlock Vestige stat block), but the combatant dict carries neither, so a character with Alert gets an initiative roll short by their Proficiency Bonus when the GM uses Roll for All. Fix: put the combatant's initiative modifier on the dict where PlayerCombatant builds it (calculate_initiative() for a player, initiative_bonus or the Dex modifier for a stat block) and have one roll_initiative(char) helper used by all three sites. Found during a code-smell sweep; not reproduced in the running UI.
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount
@@ -1077,17 +1087,6 @@ _roll_concentration (monsters_roll_concentration on) rolls random.randint(1, 20)
 - 2026-11-10 combat-simulator: marked in-progress; Concentration roll through roll_save
 - 2026-11-10 combat-simulator: marked fixed; Plan step 3.3, R40 (uncommitted, worktree agent-a30cb9221e9d3c056): _roll_concentration calls roll_save(char, 'CON', dc, 'Neutral', one_die_if_straight=True), so its modifiers count (Bless's 1d4 rolled after the d20, a mode, notes) and _settle_concentration adds the note to the keeps/loses line; a straight roll still throws one d20, so fights without bonuses roll the same dice.
 
-### DI-072 · Model/Content/CombatEffect.py's _is_rules_condition duplicates Combat/Effects/modifiers.py's rules_condition (a rules condition's name, or one under a longer name)
-- **Status:** fixed · 2026-11-21 · uncommitted
-- **Area:** combat-simulator
-- **Where:** `Model/Content/CombatEffect.py:93 _is_rules_condition`, `Combat/Effects/modifiers.py:62 rules_condition`
-
-Found in review of plan step 3.3. CombatCondition refuses modifiers on a rules condition and needs the same name rule the simulator uses, but Model can't import Combat, so the rule is written twice. If one changes (e.g. how a longer name is matched), the two disagree. Fix: move rules_condition into Model/Content/RulesConditions.py (beside CONDITION_RULES) and have both import it; that touches RulesConditions.py, which was off-limits for 3.3.
-
-**History**
-- 2026-11-10 combat-simulator: found
-- 2026-11-21 main session (Claude Opus 5.5): marked fixed; rules_condition moved to Model/Content/RulesConditions.py; CombatCondition uses it and Combat/Effects/modifiers.py re-exports it, so existing imports still work
-
 ### DI-074 · Re-adding a badge by hand overwrites its record's caster, so Hunter's Mark's extra damage follows whoever re-adds it
 - **Status:** fixed · 2026-11-21 · uncommitted
 - **Area:** combat-simulator
@@ -1467,18 +1466,6 @@ save_plan moved to Combat/Effects/roll_plans.py in 5e710eb2; the test still impo
 - 2026-11-30 main-session: found
 - 2026-11-30 main-session: marked fixed; Import save_plan from Combat.Effects.roll_plans (with dice plan step 3)
 
-### DI-133 · Design smell: Feature hooks get None where a CharacterView is declared
-- **Status:** fixed · 2026-12-04 · uncommitted
-- **Area:** design-smell
-- **Where:** `Combat/Effects/always_on.py:79`, `Combat/Fight/attack_action.py:29`, `Combat/Fight/auras.py:72`
-
-combat_modifiers, attacks_per_attack_action and aura (Model/Content/Feature.py) are typed to take a CharacterView, but the combat code passes char.get('_stat_block'), which is None for a combatant with features and no sheet (tests build those; in the app only players have _feature_objects, always with a Character sheet). The old getattr probes hid this from pyright; Phase 1.1 of Notes/getattr-cleanup-plan.md made the calls plain and pyright now reports 3 reportArgumentType errors. Fragile because a feature override that reads its character crashes on None with no type warning. Fix options: hooks take CharacterView | None; or features_of yields (sheet, features) and skips hooks without a sheet, with the tests giving their fakes a sheet.
-
-**History**
-- 2026-12-02 claude-main-session: found
-- 2026-12-02 claude-main-session: marked in-progress; In getattr-cleanup-plan.md, phase 2 (step 2.6)
-- 2026-12-04 claude-main-session: marked fixed; Q7 as suggested: combat_modifiers, attacks_per_attack_action and aura take CharacterView | None on Feature and its 23 overrides; Aura of Protection gives no aura without a sheet. Pyright: the 3 errors are gone (getattr-cleanup-plan R5)
-
 ### DI-134 · tests/test_layering.py fails on HEAD: CombatAdjustments imports content behind TYPE_CHECKING; six tests use typing.cast
 - **Status:** fixed · 2026-12-04 · uncommitted
 - **Area:** character-engine-dev
@@ -1490,18 +1477,6 @@ On HEAD ce1251ab (checked on a clean git archive export) three layering tests fa
 - 2026-12-02 claude-main-session: found
 - 2026-12-02 claude-main-session: CombatAdjustments part fixed by spell-identity-plan step 2: School moved to Model/Content/SpellEnums.py, so CombatAdjustments imports it plainly (test_imports_point_down and test_no_type_checking_blocks pass). test_no_cast still fails on the six tests.
 - 2026-12-04 claude-main-session: marked fixed; The typing.cast part: the six tests' cast(CharacterView, None) is a blank Character(CharacterSources()), a real CharacterView (their features read nothing of it). tests/test_layering.py passes in full; pyright clean on the six files.
-
-### DI-135 · Design smell: feat spell choices typed str instead of the spell enums they allow
-- **Status:** fixed · 2026-12-04 · uncommitted
-- **Area:** design-smell
-- **Where:** `CharacterContent/Features/CharacterFeats/OriginFeats.py:330`, `CharacterContent/Features/CharacterFeats/GeneralFeats.py:3500`, `CharacterContent/Features/CharacterFeats/EpicBoon.py:402`
-
-Feats that let a player choose a spell (Magic Initiate and its per-class subclasses, Aberrant Dragonmark-style feats, Epic Boon of Spell Recall, ...) take spell: str / cantrip_1: str and check or convert by hand (_resolve_spell_enum, 'in list(Enum)'). Fragile: pyright can't check a build's pick, and the Character Creator shows a free-text box (EditorKind.STR). Fix, as done for Fey Touched and Shadow Touched (getattr-cleanup-plan R3): type the parameter as the StrEnum(s) it allows (a module alias like FeyTouchedSpell = DivinationLevel1Spells | EnchantmentLevel1Spells), check with isinstance, and the creator offers a dropdown. Check each feat's builds still pass enum members first.
-
-**History**
-- 2026-12-02 claude-main-session: found
-- 2026-12-02 claude-main-session: marked in-progress; In getattr-cleanup-plan.md, phase 3 (step 3.4)
-- 2026-12-04 claude-main-session: marked fixed; Every feat spell choice is an Annotated[SpellPick, LIST] checked with LIST.pick() (spell-identity-plan steps 4-6). Magic Connoisseur, the last one typed str, now picks from (CLERIC | DRUID | WIZARD)[1] and [2].
 
 ### DI-136 · SpellLists.py's school enums miss the 15 Dunamancy spells (school text carries the note)
 - **Status:** fixed · 2026-12-04 · uncommitted
@@ -1624,3 +1599,29 @@ test_turn_undead_gives_its_badge_with_the_features_card fails on HEAD d518718a (
 **History**
 - 2026-11-29 main-session: found
 - 2026-11-29 main-session: marked wontfix; Duplicate of DI-127 (same failure), logged before searching by name; track it there
+
+## Moved
+
+### DI-072 · Model/Content/CombatEffect.py's _is_rules_condition duplicates Combat/Effects/modifiers.py's rules_condition (a rules condition's name, or one under a longer name)
+- **Status:** moved · 2026-12-05 · CS-001
+
+A code smell, not a bug: moved to CS-001 in [code-smells.md](code-smells.md) with its text and history.
+
+**History**
+- 2026-12-05 main session (Claude Opus 5.5): moved to CS-001
+
+### DI-133 · Design smell: Feature hooks get None where a CharacterView is declared
+- **Status:** moved · 2026-12-05 · CS-002
+
+A code smell, not a bug: moved to CS-002 in [code-smells.md](code-smells.md) with its text and history.
+
+**History**
+- 2026-12-05 main session (Claude Opus 5.5): moved to CS-002
+
+### DI-135 · Design smell: feat spell choices typed str instead of the spell enums they allow
+- **Status:** moved · 2026-12-05 · CS-003
+
+A code smell, not a bug: moved to CS-003 in [code-smells.md](code-smells.md) with its text and history.
+
+**History**
+- 2026-12-05 main session (Claude Opus 5.5): moved to CS-003

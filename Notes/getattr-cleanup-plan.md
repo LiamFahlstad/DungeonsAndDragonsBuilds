@@ -7,7 +7,8 @@ and [dice-object-plan.md](dice-object-plan.md). Tick **Status** in the same
 change as the step it records. Write better solutions into **Revisions**, move
 answered **Open questions** to **Decisions**, and log bugs found on the way
 with the `discovered-issues` skill. The inventory grows over time: log any
-new design smell you notice the same way, and it's triaged into a phase
+new design smell you notice in [code-smells.md](code-smells.md) with the
+`code-smells` skill, and it's triaged into a phase
 (**Design smells found later**). Keep the overhead low: between edits, run
 only the test files a step lists, then run the full suite once before ticking
 a phase. A probe that returned its default for every object gives no error
@@ -322,30 +323,35 @@ changes. A wrong result today is a bug: log it as an ordinary discovered issue
 instead. Guard test G already catches new literal `getattr`/`hasattr` probes,
 so the log matters most for the kinds a test can't see.
 
-**How to record one.** Use the discovered-issues script with area
-`design-smell`. The script locks the file, so several agents can log at once.
-Don't edit this section in parallel. Check first that it isn't already
-logged: `issues.py list --grep "Design smell"`. Then:
+**How to record one.** Since 2026-12-05 smells have their own log,
+[code-smells.md](code-smells.md), written only through the `code-smells`
+skill's script (it locks the file, so several agents can log at once). Don't
+edit this section in parallel. Check first that it isn't already logged:
+`smells.py list --grep <words>`. Then:
 
 ```bash
-python .claude/skills/discovered-issues/issues.py add --area design-smell \
-    --title "Design smell: <what>" --where "<path:line>" --by <your name> \
+python .claude/skills/code-smells/smells.py add --kind <kind> --area <agent> \
+    --title "<what>" --where "<path:line>" --by <your name> \
     --details "<the smell, its group (A-F, or new), why it's fragile, the fix>"
 ```
 
+The two smells logged before that, DI-133 and DI-135 (the ids the history
+below cites), moved there on 2026-12-05 as CS-002 and CS-003.
+
 **Triage.** When someone next works on this plan, they move each open
-`design-smell` entry into the table below. They give it a group (a new row in
-the inventory if no group fits) and a phase (an existing one, or a new step),
-then run `issues.py update DI-NNN --status in-progress --note "In
-getattr-cleanup-plan.md, phase N"`. When the phase removes the smell, the
-entry is marked `fixed` with the commit. A smell that turns out to be fine is
+code-smells entry that fits it (kinds `getattr-probe`, `two-shapes`,
+`untyped-param`, `swallowed-exception`, `string-for-name`) into the table
+below. They give it a group (a new row in the inventory if no group fits) and
+a phase (an existing one, or a new step), then run `smells.py update CS-NNN
+--status in-progress --note "In getattr-cleanup-plan.md, phase N"`. When the
+phase removes the smell, the entry is marked `fixed` with the commit. A smell that turns out to be fine is
 marked `wontfix` with the reason, and if it's a reflection site, it goes into
 guard test G as `"stays: <why>"`.
 
-| DI | Smell | Where | Group | Phase | State |
+| Id | Smell | Where | Group | Phase | State |
 |---|---|---|---|---|---|
-| DI-133 | Feature hooks get `None` where a `CharacterView` is declared | `always_on.py:79`, `attack_action.py:29`, `auras.py:72` | B (a value with two shapes) | 2 (new step 2.6) | fixed (2026-12-04, R5) |
-| DI-135 | Feat spell choices typed `str`, not the enums they allow | `OriginFeats.py:330`, `GeneralFeats.py:3500`, `EpicBoon.py:402` | D (an enum or its text) | 3 (new step 3.4) | fixed (2026-12-04, by spell-identity-plan; R4) |
+| CS-002 (was DI-133) | Feature hooks get `None` where a `CharacterView` is declared | `always_on.py:79`, `attack_action.py:29`, `auras.py:72` | B (a value with two shapes) | 2 (new step 2.6) | fixed (2026-12-04, R5) |
+| CS-003 (was DI-135) | Feat spell choices typed `str`, not the enums they allow | `OriginFeats.py:330`, `GeneralFeats.py:3500`, `EpicBoon.py:402` | D (an enum or its text) | 3 (new step 3.4) | fixed (2026-12-04, by spell-identity-plan; R4) |
 
 ## Open questions
 

@@ -11,7 +11,7 @@ Every row comes from the agent's or skill's own frontmatter, so this can't drift
 
 **Picking:** use the specialist whose *use for* matches, and check its **points to** column for the "not for this, use that" neighbours. Fall back to `character-engine-dev` or `combat-simulator` for general work. Do small edits in the main session without an agent. A skill marked *main session* is used directly rather than preloaded.
 
-## Agents (20)
+## Agents (21)
 
 ### builds/
 
@@ -53,20 +53,22 @@ Every row comes from the agent's or skill's own frontmatter, so this can't drift
 |---|---|---|---|---|
 | [`code-lookup`](../../agents/tooling/code-lookup.md) | haiku | `subagent-protocol` | Find where something is in this repo and report it with file:line - where a class, feature, spell, monster, constant or function… | `code-reviewer`, `rules-checker`, `test-bughunter` |
 | [`code-reviewer`](../../agents/tooling/code-reviewer.md) | opus | `subagent-protocol`, `review-house-rules`, `snapshot-diffs` | Review a change before it's committed or reported done - the working tree, the staged changes, a branch, or the files a subagent… | `character-engine-dev`, `git-commit`, `rules-checker`, `test-bughunter` |
+| [`code-smell-hunter`](../../agents/tooling/code-smell-hunter.md) | opus | `subagent-protocol`, `code-smells` | Sweep a part of the code for code smells and log them in Notes/code-smells.md - code that works today but breaks quietly on a… | `code-reviewer`, `rules-checker`, `test-bughunter` |
 | [`content-scraper`](../../agents/tooling/content-scraper.md) | opus | `subagent-protocol`, `new-content-check` | Any task involving scraping structured D&D content from Wikidot-hosted wikis | - |
 | [`git-commit`](../../agents/tooling/git-commit.md) | sonnet | `subagent-protocol`, `commit-plans` | Commit work in this repo's main checkout on main | - |
 | [`rules-checker`](../../agents/tooling/rules-checker.md) | opus | `subagent-protocol`, `rules-glossary` | Check an implementation against the D&D 2024 rules as written in the local Rules Glossary - features, feats, spells, species… | `character-engine-dev`, `combat-simulator`, `code-reviewer`, `test-bughunter` |
 | [`test-bughunter`](../../agents/tooling/test-bughunter.md) | opus | `subagent-protocol` | Write pytest tests for this D&D 5e engine AND hunt for bugs while doing it | `character-engine-dev`, `combat-simulator` |
 
-## Skills (16)
+## Skills (17)
 
 | Skill | Preloaded by | Scripts | Use for |
 |---|---|---|---|
 | [`balance-monster`](../../skills/balance-monster/SKILL.md) | `monster-balancer`, `monster-designer` | `check_monster.py` | Balance a homebrew D&D monster so its monster_score.py "score" lands in 0.4-0.6 for its CR, and check it is done with one script |
+| [`code-smells`](../../skills/code-smells/SKILL.md) | `code-smell-hunter` | `smells.py` | The shared log of code smells - code that gives the right result today but breaks quietly when something changes, or is unclean… |
 | [`combat-effects`](../../skills/combat-effects/SKILL.md) | `feature-combat-effects`, `spell-combat-effects` | `combat_effects.py` | Combat effects - what a spell or feature does in a fight (saving throw or attack roll, which ability, damage dice and types, half… |
 | [`combat-ui-explore`](../../skills/combat-ui-explore/SKILL.md) | `combat-ui-tester` | `explore.py` | Exploratory testing of the PyQt6 combat UI through the real CombatAppQt - a harness that opens an encounter on a temp log and… |
 | [`commit-plans`](../../skills/commit-plans/SKILL.md) | `git-commit` | `commit_plan.py` | Commit plans - commits written down instead of made, so committing stays safe while many agents edit, stage and commit in the… |
-| [`discovered-issues`](../../skills/discovered-issues/SKILL.md) | `combat-ui-tester` | `issues.py` | The shared log of bugs, rules mismatches, gaps and design smells found but not fixed and the script every agent uses to add,… |
+| [`discovered-issues`](../../skills/discovered-issues/SKILL.md) | `combat-ui-tester` | `issues.py` | The shared log of bugs, rules mismatches and gaps found but not fixed and the script every agent uses to add, update, close and… |
 | [`map-painter`](../../skills/map-painter/SKILL.md) | *main session* | `map_tool.py` | The combat UI's Map Painter and painted battle maps - terrain, starting cells, the Maps/<encounter id>.json files, and how the… |
 | [`monster-stat-blocks`](../../skills/monster-stat-blocks/SKILL.md) | `monster-ability-converter`, `monster-balancer`, `monster-designer` | `abilities.py` | How monster stat blocks work in this repo - which Combat/Monsters files are generated vs hand-maintained, the CR tier folders,… |
 | [`multiclass-builds`](../../skills/multiclass-builds/SKILL.md) | `character-engine-dev` | `multiclass_report.py` | How to multiclass a character build in this repo - the StarterClassBuilder + <Class>MulticlassBuilder pattern, level order,… |
@@ -75,7 +77,7 @@ Every row comes from the agent's or skill's own frontmatter, so this can't drift
 | [`rules-glossary`](../../skills/rules-glossary/SKILL.md) | `combat-ui-tester`, `rules-checker` | `glossary_terms.py`, `scrape_rules_glossary.py` | Scrape the D&D 2024 Rules Glossary from D&D Beyond into a local tree of Markdown files under SourceTexts/RulesGlossary/ - one… |
 | [`run-apps`](../../skills/run-apps/SKILL.md) | `character-creator-gui`, `combat-simulator` | `screenshot.py` | How to launch and look at this repo's apps - the PyQt6 combat simulator, the Character Creator GUI and a build's HTML character… |
 | [`snapshot-diffs`](../../skills/snapshot-diffs/SKILL.md) | `character-engine-dev`, `equipment-inventory`, `subclass-implementer`, `code-reviewer` | `snapshot_diff.py` | Read what actually changed when a golden snapshot test fails - a script that shows each build's changed stats by ability/skill… |
-| [`subagent-protocol`](../../skills/subagent-protocol/SKILL.md) | `character-creator-gui`, `character-engine-dev`, `equipment-inventory`, `subclass-implementer`, `combat-simulator`, `combat-ui-tester`, `monster-ability-converter`, `monster-balancer`, `monster-designer`, `feature-card-tagger`, `feature-combat-effects`, `feature-extension-auditor`, `spell-combat-effects`, `spell-improved-descriptions`, `code-lookup`, `code-reviewer`, `content-scraper`, `git-commit`, `rules-checker`, `test-bughunter` | - | How every project subagent reports back and learns from its runs - the fixed final report sections, and when and how to record… |
+| [`subagent-protocol`](../../skills/subagent-protocol/SKILL.md) | `character-creator-gui`, `character-engine-dev`, `equipment-inventory`, `subclass-implementer`, `combat-simulator`, `combat-ui-tester`, `monster-ability-converter`, `monster-balancer`, `monster-designer`, `feature-card-tagger`, `feature-combat-effects`, `feature-extension-auditor`, `spell-combat-effects`, `spell-improved-descriptions`, `code-lookup`, `code-reviewer`, `code-smell-hunter`, `content-scraper`, `git-commit`, `rules-checker`, `test-bughunter` | - | How every project subagent reports back and learns from its runs - the fixed final report sections, and when and how to record… |
 | [`usage-tags`](../../skills/usage-tags/SKILL.md) | `feature-card-tagger` | `tag_report.py` | The rubric and tooling for usage_tags, the role chips on D&D feature and spell cards - where they are stored, how to decide them,… |
 | [`verify-agent-work`](../../skills/verify-agent-work/SKILL.md) | *main session* | `verify.py` | Verify what subagents actually changed before trusting their reports - diff the working tree against the files it claimed, fail… |
 
