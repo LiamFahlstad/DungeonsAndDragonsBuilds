@@ -1,5 +1,6 @@
 from Core.Definitions import Ability, Condition
 from Model.Content.Feature import (
+    RegainedOn,
     ActionType,
     Feature,
     FeatureActivation,
@@ -196,7 +197,7 @@ class AncientMight(Feature):
             name="Ancient Might",
             origin="Hollow Warden Ranger Level 15",
             usage_tags=["damage", "heal", "buff"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
         self._immunity = ConditionImmunity(Condition.EXHAUSTION)
 

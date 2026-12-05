@@ -51,7 +51,7 @@ from Model.Content.CombatEffect import (
     TurnOf,
 )
 from Model.Content.CombatAdjustments import AddNote, Adjustment, Applies
-from Model.Content.Feature import ActionType, Feature, FeatureActivation
+from Model.Content.Feature import ActionType, Feature, FeatureActivation, RegainedOn
 
 HOUR = 60 * 60
 
@@ -610,7 +610,7 @@ def test_paladins_smite_counts_its_one_free_casting():
 
     uses = PaladinsSmite().uses
     assert uses is not None
-    assert (uses.max_uses, uses.regain_all_on) == (1, "long rest")
+    assert (uses.max_uses, uses.regain_all) == (1, RegainedOn.LONG_REST)
     row = _rows(Edmund)["Divine Smite (Paladin's Smite)"]
     assert row.counts_uses and row.feature_name == "Paladin's Smite"
     char = combatant_from_character(_sheet(Edmund))

@@ -233,7 +233,7 @@ class InvincibleConqueror(Feature):
                 duration=FeatureDuration(1, TimeUnit.MINUTE),
             ),
             usage_tags=["buff"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def regained_on(self, character: CharacterView) -> "RegainedOn | None":

@@ -51,7 +51,7 @@ class BenignTransposition(Feature):
             usage_tags=["utility"],
             uses=FeatureUses(
                 max_uses=MAX_ABILITY_MODIFIER,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your Intelligence modifier (minimum of once).",
             ),
         )
@@ -176,7 +176,7 @@ class SplinteredSummons(Feature):
             name="Splintered Summons",
             origin="Conjurer Wizard Level 14",
             usage_tags=["summon"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

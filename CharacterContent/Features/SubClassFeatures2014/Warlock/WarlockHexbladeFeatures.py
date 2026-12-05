@@ -1,4 +1,5 @@
 from Model.Content.Feature import (
+    RegainedOn,
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -63,7 +64,7 @@ class HexbladesCurse(Feature):
                 range="30 Feet",
             ),
             usage_tags=["buff", "damage"],
-            uses=FeatureUses(max_uses=1, regain_all_on="short or long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.SHORT_OR_LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -156,7 +157,7 @@ class AccursedSpecter(Feature):
             origin="Hexblade Patron Warlock Level 6",
             activation=FeatureActivation(duration="Until End of Next Long Rest"),
             usage_tags=["damage", "utility"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

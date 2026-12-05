@@ -197,7 +197,7 @@ class PsionicRestoration(Feature):
             name="Psionic Restoration",
             origin="Psion Level 5",
             activation=FeatureActivation(action_type=ActionType.ACTION),
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

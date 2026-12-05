@@ -1,4 +1,5 @@
 from Model.Content.Feature import (
+    RegainedOn,
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -62,7 +63,7 @@ class AwakenedSpellbook(Feature):
             usage_tags=["utility"],
             uses=FeatureUses(
                 max_uses=1,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Used by ritual casting at normal speed.",
             ),
         )
@@ -116,7 +117,7 @@ class ManifestMind(Feature):
             usage_tags=["utility"],
             uses=FeatureUses(
                 max_uses=MAX_PROFICIENCY_BONUS,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your proficiency bonus.",
                 gained_at=levels_gained(proficiency_bonus, from_level=6),
             ),
@@ -195,7 +196,7 @@ class MasterScriviner(Feature):
             name="Master Scriviner",
             origin="Order of Scribes Wizard Level 10",
             usage_tags=["utility"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -255,7 +256,7 @@ class OneWithTheWord(Feature):
                 action_type=ActionType.REACTION, duration="1d6 Long Rests"
             ),
             usage_tags=["buff"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

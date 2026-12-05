@@ -22,6 +22,7 @@ from Combat.PlayerCombatant import combatant_from_character
 from Combat.Scenario import CombatScenario
 from Combat.CombatUIQt.rest import _restore_feature_uses
 from Combat.Fight.rests import SHORT_REST_CADENCES
+from Model.Content.Feature import RegainedOn
 from Combat.Fight.wild_shape import wild_shape_uses_left
 from Combat.WildShape import (
     _saving_throws,
@@ -361,7 +362,7 @@ def test_a_short_rest_gives_back_one_use_of_wild_shape(fight, monkeypatch):
     ui, char, _ = fight
     ui._assume_wild_shape(char, "Brown Bear")
     ui._assume_wild_shape(char, "Tiger")
-    _restore_feature_uses(ui, char, SHORT_REST_CADENCES, note="short rest")
+    _restore_feature_uses(ui, char, SHORT_REST_CADENCES, RegainedOn.SHORT_REST)
     assert char["feature_uses_used"]["Wild Shape"] == 1
 
 

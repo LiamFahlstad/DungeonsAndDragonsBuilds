@@ -107,7 +107,7 @@ class TinkersMagic(Feature):
             ),
             uses=FeatureUses(
                 max_uses=MAX_ABILITY_MODIFIER,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your Intelligence modifier.",
             ),
         )
@@ -478,7 +478,7 @@ class MagicItemTinker(Feature):
             origin="Artificer Level 6",
             uses=FeatureUses(
                 max_uses=1,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Used by Drain Magic Item.",
             ),
         )
@@ -561,7 +561,7 @@ class FlashofGenius(Feature):
             usage_tags=["buff"],
             uses=FeatureUses(
                 max_uses=MAX_ABILITY_MODIFIER,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your Intelligence modifier.",
             ),
         )

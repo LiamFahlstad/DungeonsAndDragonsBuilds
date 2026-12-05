@@ -1,6 +1,7 @@
 import attr
 
 from Model.Content.Feature import (
+    RegainedOn,
     ActionType,
     Feature,
     FeatureActivation,
@@ -605,7 +606,7 @@ class StrokeOfLuck(Feature):
         super().__init__(
             name="Stroke of Luck",
             origin="Rogue Level 20",
-            uses=FeatureUses(max_uses=1, regain_all_on="short or long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.SHORT_OR_LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

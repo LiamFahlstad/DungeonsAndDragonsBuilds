@@ -1,4 +1,10 @@
-from Model.Content.Feature import Feature, FeatureActivation, FeatureTarget, FeatureUses
+from Model.Content.Feature import (
+    Feature,
+    FeatureActivation,
+    FeatureTarget,
+    FeatureUses,
+    RegainedOn,
+)
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table
 
@@ -158,7 +164,7 @@ class CrownOfSpellfire(Feature):
             name="Crown of Spellfire",
             origin="Spellfire Sorcerer Level 18",
             usage_tags=["buff", "utility"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

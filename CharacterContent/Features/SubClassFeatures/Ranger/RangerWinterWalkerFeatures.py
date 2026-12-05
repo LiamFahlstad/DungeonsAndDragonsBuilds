@@ -135,7 +135,7 @@ class FortifyingSoul(Feature):
                 duration=FeatureDuration(1, TimeUnit.HOUR),
             ),
             usage_tags=["heal", "buff"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -182,7 +182,7 @@ class ChillingRetribution(Feature):
             usage_tags=["control"],
             uses=FeatureUses(
                 max_uses=MAX_ABILITY_MODIFIER,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your Wisdom modifier.",
             ),
         )
@@ -233,7 +233,7 @@ class FrozenHaunt(Feature):
             origin="Winter Walker Ranger Level 15",
             activation=FeatureActivation(range="15 Feet", range_shape="Emanation"),
             usage_tags=["damage", "buff"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

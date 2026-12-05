@@ -134,7 +134,7 @@ class WrithingTide(Feature):
             usage_tags=["utility"],
             uses=FeatureUses(
                 max_uses=MAX_PROFICIENCY_BONUS,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your proficiency bonus.",
                 gained_at=levels_gained(proficiency_bonus, from_level=7),
             ),
@@ -220,7 +220,7 @@ class SwarmingDispersal(Feature):
             usage_tags=["buff", "utility"],
             uses=FeatureUses(
                 max_uses=MAX_PROFICIENCY_BONUS,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your proficiency bonus.",
                 gained_at=levels_gained(proficiency_bonus, from_level=15),
             ),

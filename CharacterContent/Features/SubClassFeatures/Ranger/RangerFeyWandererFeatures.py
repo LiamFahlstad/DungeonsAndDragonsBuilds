@@ -278,7 +278,7 @@ class MistyWanderer(Feature):
             activation=FeatureActivation(range="5 Feet"),
             uses=FeatureUses(
                 max_uses=MAX_ABILITY_MODIFIER,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your Wisdom modifier.",
             ),
         )

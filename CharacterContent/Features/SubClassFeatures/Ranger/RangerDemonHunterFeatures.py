@@ -184,7 +184,7 @@ class SoulFragments(Feature):
             usage_tags=["damage", "heal", "utility"],
             uses=FeatureUses(
                 max_uses=MAX_ABILITY_MODIFIER + 2,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your Wisdom modifier (minimum of one), plus one at Ranger level 13 and two at Ranger level 17.",
             ),
         )

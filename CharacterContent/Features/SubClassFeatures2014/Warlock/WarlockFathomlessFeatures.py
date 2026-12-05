@@ -1,5 +1,6 @@
 import Core.Definitions as Definitions
 from Model.Content.Feature import (
+    RegainedOn,
     ActionType,
     Feature,
     FeatureActivation,
@@ -81,7 +82,7 @@ class TentacleOfTheDeep(Feature):
             usage_tags=["damage", "control", "summon"],
             uses=FeatureUses(
                 max_uses=MAX_PROFICIENCY_BONUS,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your proficiency bonus.",
                 gained_at=levels_gained(proficiency_bonus, from_level=3),
             ),
@@ -263,7 +264,7 @@ class GraspingTentacles(Feature):
             name="Grasping Tentacles",
             origin="The Fathomless Patron Warlock Level 10",
             usage_tags=["heal"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def granted_spells(self) -> list[FeatureSpell]:
@@ -311,7 +312,7 @@ class FathomlessPlunge(Feature):
                 action_type=ActionType.ACTION, range="30 Feet"
             ),
             usage_tags=["utility"],
-            uses=FeatureUses(max_uses=1, regain_all_on="short or long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.SHORT_OR_LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

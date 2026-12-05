@@ -55,7 +55,7 @@ class StepsOfTheFey(Feature):
             usage_tags=["heal", "control"],
             uses=FeatureUses(
                 max_uses=MAX_ABILITY_MODIFIER,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your Charisma modifier.",
             ),
         )
@@ -164,7 +164,7 @@ class BeguilingDefenses(Feature):
             origin="Archfey Patron Warlock Level 10",
             activation=FeatureActivation(action_type=ActionType.REACTION),
             usage_tags=["buff", "damage"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
         self._immunity = ConditionImmunity(Condition.CHARMED)
 

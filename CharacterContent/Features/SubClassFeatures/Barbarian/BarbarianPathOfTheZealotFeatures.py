@@ -101,7 +101,7 @@ class WarriorOfTheGods(Feature):
             # The pool of d12s: 4, then 5/6/7 at Barbarian levels 6/12/17.
             uses=FeatureUses(
                 max_uses=7,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: 4 d12s, 5 at Barbarian level 6, 6 at 12, 7 at 17.",
                 gained_at=[3, 3, 3, 3, 6, 12, 17],
             ),
@@ -215,7 +215,7 @@ class ZealousPresence(Feature):
                 range="60 Feet",
             ),
             usage_tags=["buff"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -289,7 +289,7 @@ class RageOfTheGods(Feature):
                 range="30 Feet",
             ),
             usage_tags=["buff", "heal", "utility"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

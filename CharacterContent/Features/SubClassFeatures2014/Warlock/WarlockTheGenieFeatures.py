@@ -1,5 +1,6 @@
 import Core.Definitions as Definitions
 from Model.Content.Feature import (
+    RegainedOn,
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -115,7 +116,7 @@ class GeniesVessel(Feature):
                 duration="Until Leaving Vessel or Long Rest",
             ),
             usage_tags=["damage"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
         self.kind = kind
 
@@ -208,7 +209,7 @@ class ElementalGift(Feature):
             usage_tags=["buff", "utility"],
             uses=FeatureUses(
                 max_uses=MAX_PROFICIENCY_BONUS,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your proficiency bonus.",
                 gained_at=levels_gained(proficiency_bonus, from_level=6),
             ),
@@ -308,7 +309,11 @@ class LimitedWish(Feature):
             origin="The Genie Patron Warlock Level 14",
             activation=FeatureActivation(action_type=ActionType.ACTION),
             usage_tags=["utility"],
-            uses=FeatureUses(max_uses=1, regain_all_on="1d4 long rests"),
+            uses=FeatureUses(
+                max_uses=1,
+                regain_all=RegainedOn.LONG_REST,
+                cadence_label="1d4 long rests",
+            ),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

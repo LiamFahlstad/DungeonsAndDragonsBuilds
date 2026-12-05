@@ -68,7 +68,7 @@ class DespairingStrikes(Feature):
             usage_tags=["damage", "control"],
             uses=FeatureUses(
                 max_uses=len(DESPAIRING_STRIKE_DICE_GAINED_AT),
-                regain_all_on="short or long rest",
+                regain_all=RegainedOn.SHORT_OR_LONG_REST,
                 gained_at=DESPAIRING_STRIKE_DICE_GAINED_AT,
             ),
             dice=DESPAIRING_STRIKE_DIE,
@@ -170,7 +170,7 @@ class SolemnGaze(Feature):
             usage_tags=["utility"],
             uses=FeatureUses(
                 max_uses=MAX_ABILITY_MODIFIER,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your Wisdom modifier (minimum of once).",
             ),
         )
@@ -256,7 +256,7 @@ class DreadedAppearance(Feature):
             origin="Sorrow Knight Fighter Level 7",
             activation=FeatureActivation(range="10 Feet", range_shape="Emanation"),
             usage_tags=["damage", "control"],
-            uses=FeatureUses(max_uses=1, regain_all_on="short or long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.SHORT_OR_LONG_REST),
         )
 
     def regained_on(self, character: CharacterView) -> "RegainedOn | None":

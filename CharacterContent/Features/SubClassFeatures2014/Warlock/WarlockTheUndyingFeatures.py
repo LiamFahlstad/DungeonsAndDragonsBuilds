@@ -3,6 +3,7 @@ from Core.Definitions import (
     Ability,
 )
 from Model.Content.Feature import (
+    RegainedOn,
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -103,7 +104,7 @@ class DefyDeath(Feature):
             name="Defy Death",
             origin="The Undying Patron Warlock Level 6",
             usage_tags=["heal"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -178,7 +179,7 @@ class IndestructibleLife(Feature):
             origin="The Undying Patron Warlock Level 14",
             activation=FeatureActivation(action_type=ActionType.BONUS_ACTION),
             usage_tags=["heal"],
-            uses=FeatureUses(max_uses=1, regain_all_on="short or long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.SHORT_OR_LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

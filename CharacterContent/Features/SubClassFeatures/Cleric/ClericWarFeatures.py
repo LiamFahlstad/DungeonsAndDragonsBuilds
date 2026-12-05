@@ -95,7 +95,7 @@ class WarPriest(Feature):
             usage_tags=["damage"],
             uses=FeatureUses(
                 max_uses=MAX_ABILITY_MODIFIER,
-                regain_all_on="short or long rest",
+                regain_all=RegainedOn.SHORT_OR_LONG_REST,
                 current_formula="Current amount: equal to your Wisdom modifier.",
             ),
         )

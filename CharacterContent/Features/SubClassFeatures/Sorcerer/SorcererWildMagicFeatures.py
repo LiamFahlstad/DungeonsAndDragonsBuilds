@@ -1,4 +1,5 @@
 from Model.Content.Feature import (
+    RegainedOn,
     ActionType,
     Feature,
     FeatureActivation,
@@ -185,7 +186,7 @@ class TamedSurge(Feature):
         super().__init__(
             name="Tamed Surge",
             origin="Wild Magic Sorcerer Level 18",
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

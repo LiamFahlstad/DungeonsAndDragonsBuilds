@@ -56,7 +56,7 @@ class RebornKnowledge(Feature):
             usage_tags=["buff"],
             uses=FeatureUses(
                 max_uses=MAX_PROFICIENCY_BONUS,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your proficiency bonus.",
                 gained_at=PROFICIENCY_BONUS_GAINED_AT,
             ),

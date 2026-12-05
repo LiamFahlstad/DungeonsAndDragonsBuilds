@@ -248,7 +248,7 @@ class RestorativeReagents(Feature):
             usage_tags=["heal", "utility"],
             uses=FeatureUses(
                 max_uses=MAX_ABILITY_MODIFIER,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your Intelligence modifier.",
             ),
         )
@@ -289,7 +289,7 @@ class ChemicalMastery(Feature):
             usage_tags=["damage", "buff", "utility"],
             uses=FeatureUses(
                 max_uses=1,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Used by Conjured Cauldron.",
             ),
         )

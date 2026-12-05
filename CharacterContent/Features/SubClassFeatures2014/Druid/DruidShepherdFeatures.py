@@ -69,7 +69,7 @@ class SpiritTotem(Feature):
                 range="60 Feet",
             ),
             usage_tags=["buff", "summon"],
-            uses=FeatureUses(max_uses=1, regain_all_on="short or long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.SHORT_OR_LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -239,7 +239,7 @@ class FaithfulSummons(Feature):
             activation=FeatureActivation(
                 duration=FeatureDuration(1, TimeUnit.HOUR), range="20 Feet"
             ),
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

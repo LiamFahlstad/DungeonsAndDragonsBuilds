@@ -99,7 +99,7 @@ class DarkOnesOwnLuck(Feature):
             usage_tags=["buff"],
             uses=FeatureUses(
                 max_uses=MAX_ABILITY_MODIFIER,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your Charisma modifier.",
             ),
         )
@@ -172,7 +172,7 @@ class HurlThroughHell(Feature):
             name="Hurl Through Hell",
             origin="Fiend Patron Warlock Level 14",
             usage_tags=["damage", "control"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def number_of_uses(self, character: CharacterView) -> int:

@@ -1,5 +1,6 @@
 from Core.Definitions import DamageType, Ability
 from Model.Content.Feature import (
+    RegainedOn,
     ActionType,
     Feature,
     FeatureActivation,
@@ -233,7 +234,7 @@ class WarpingImplosion(Feature):
                 action_type=ActionType.ACTION, range="120 Feet"
             ),
             usage_tags=["damage", "control"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def calculate_dc(self, character: CharacterView) -> int:

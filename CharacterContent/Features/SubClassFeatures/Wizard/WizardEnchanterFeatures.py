@@ -107,7 +107,7 @@ class HypnoticPresence(Feature):
             usage_tags=["control"],
             uses=FeatureUses(
                 max_uses=MAX_ABILITY_MODIFIER,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your Intelligence modifier (minimum of once).",
             ),
         )
@@ -170,7 +170,7 @@ class SplitEnchantment(Feature):
             usage_tags=["control"],
             uses=FeatureUses(
                 max_uses=MAX_ABILITY_MODIFIER,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your Intelligence modifier.",
             ),
         )
@@ -215,7 +215,7 @@ class InstinctiveCharm(Feature):
                 action_type=ActionType.REACTION, range="30 Feet"
             ),
             usage_tags=["control"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def calculate_dc(self, character: CharacterView) -> int:

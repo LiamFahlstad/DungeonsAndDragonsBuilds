@@ -111,7 +111,7 @@ class FavoredEnemy(Feature):
             origin="Ranger Level 1",
             uses=FeatureUses(
                 max_uses=6,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: determined by your Ranger level — 2 uses at levels 1-4, 3 at 5-8, 4 at 9-12, 5 at 13-16, 6 at 17+.",
                 gained_at=[1, 1, 5, 9, 13, 17],
             ),
@@ -292,7 +292,7 @@ class Tireless(Feature):
             usage_tags=["heal"],
             uses=FeatureUses(
                 max_uses=MAX_ABILITY_MODIFIER,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your Wisdom modifier.",
             ),
         )
@@ -381,7 +381,7 @@ class NaturesVeil(Feature):
             usage_tags=["buff"],
             uses=FeatureUses(
                 max_uses=MAX_ABILITY_MODIFIER,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your Wisdom modifier.",
             ),
         )

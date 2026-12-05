@@ -230,7 +230,9 @@ class SummonWildfireSpirit(Feature):
                 range="30 Feet",
             ),
             usage_tags=["damage", "utility", "summon"],
-            uses=FeatureUses(max_uses=1, regain_all_on="Wild Shape use"),
+            uses=FeatureUses(
+                max_uses=1, regain_all=RegainedOn.OTHER, cadence_label="Wild Shape use"
+            ),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -358,7 +360,7 @@ class CauterizingFlames(Feature):
             ),
             uses=FeatureUses(
                 max_uses=MAX_PROFICIENCY_BONUS,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your proficiency bonus.",
                 gained_at=levels_gained(proficiency_bonus, from_level=10),
             ),
@@ -405,7 +407,7 @@ class BlazingRevival(Feature):
             origin="Circle of Wildfire Druid Level 14",
             usage_tags=["heal"],
             activation=FeatureActivation(range="120 Feet"),
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

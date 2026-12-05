@@ -133,7 +133,7 @@ class MagicalCunning(Feature):
             name="Magical Cunning",
             origin="Warlock Level 2",
             activation=FeatureActivation(duration=FeatureDuration(1, TimeUnit.MINUTE)),
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

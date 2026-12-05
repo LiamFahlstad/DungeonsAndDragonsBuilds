@@ -13,6 +13,7 @@ from Combat.Fight.rests import (
     regain_pact_slots,
 )
 from Combat.PlayerCombatant import combatant_from_character
+from Model.Content.Feature import RegainedOn
 from tests._snapshot_helpers import build
 
 # Warlock 3: two level 2 Pact Magic slots.
@@ -41,7 +42,7 @@ def test_a_short_rest_gives_back_each_pact_magic_slot_spent():
 def test_wild_shape_gets_one_expended_use_back_on_a_short_rest():
     druid = _player(MOON)
     druid["feature_uses_used"] = {"Wild Shape": 2}
-    regained = regain_feature_uses(druid, SHORT_REST_CADENCES, "short rest")
+    regained = regain_feature_uses(druid, SHORT_REST_CADENCES, RegainedOn.SHORT_REST)
     assert regained.count("Wild Shape") == 1
     assert druid["feature_uses_used"]["Wild Shape"] == 1
 
@@ -52,14 +53,14 @@ def test_an_extension_with_its_own_uses_gets_them_back():
     knight = _player("Y2024FighterSorrowKnightMoiraAshenveilCharacterBuilder")
     assert "Dreaded Appearance" not in knight["features"]
     knight["feature_uses_used"] = {"Dreaded Appearance": 1}
-    regained = regain_feature_uses(knight, SHORT_REST_CADENCES, "short rest")
+    regained = regain_feature_uses(knight, SHORT_REST_CADENCES, RegainedOn.SHORT_REST)
     assert regained == ["Dreaded Appearance"]
     assert knight["feature_uses_used"]["Dreaded Appearance"] == 0
 
 
 def test_nothing_comes_back_without_a_sheet():
     goblin = {"name": "Goblin", "feature_uses_used": {"Nimble Escape": 1}}
-    assert regain_feature_uses(goblin, SHORT_REST_CADENCES, "short rest") == []
+    assert regain_feature_uses(goblin, SHORT_REST_CADENCES, RegainedOn.SHORT_REST) == []
 
 
 def _hurt(hp: int, **keys) -> dict:

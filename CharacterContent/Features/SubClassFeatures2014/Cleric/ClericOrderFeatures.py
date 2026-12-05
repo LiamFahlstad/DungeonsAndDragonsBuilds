@@ -171,7 +171,7 @@ class EmbodimentOfTheLaw(Feature):
             usage_tags=["utility"],
             uses=FeatureUses(
                 max_uses=MAX_ABILITY_MODIFIER,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your Wisdom modifier.",
             ),
         )

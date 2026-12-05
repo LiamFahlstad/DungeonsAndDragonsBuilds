@@ -9,7 +9,6 @@ from Model.Content.Feature import (
     FeatureActivation,
     FeatureUses,
     RegainedOn,
-    regained_on_from_uses,
     FeatureDuration,
     TimeUnit,
 )
@@ -44,7 +43,7 @@ class EpicBoon(Feature):
     labeled_by_class_level = True
 
     def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return regained_on_from_uses(self.uses)
+        return None if self.uses is None else self.uses.regain_all
 
 
 class DummyEpicBoon(EpicBoon):
@@ -252,7 +251,7 @@ class BoonOfEruptingSpellpower(_AbilityScoreEpicBoon):
     _NAME = "Boon of Erupting Spellpower"
     _ABILITIES = _MENTAL_ABILITIES
     # Also regained when you roll Initiative (see the description).
-    _USES = FeatureUses(max_uses=1, regain_all_on="short or long rest")
+    _USES = FeatureUses(max_uses=1, regain_all=RegainedOn.SHORT_OR_LONG_REST)
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -284,7 +283,7 @@ class BoonOfFate(_AbilityScoreEpicBoon):
     _NAME = "Boon of Fate"
     _ABILITIES = _ANY_ABILITY
     # Also regained when you roll Initiative (see the description).
-    _USES = FeatureUses(max_uses=1, regain_all_on="short or long rest")
+    _USES = FeatureUses(max_uses=1, regain_all=RegainedOn.SHORT_OR_LONG_REST)
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -384,7 +383,7 @@ class BoonOfMagicSchoolMastery(_AbilityScoreEpicBoon):
     # Repeatable, with a different school each time.
     repeatable = True
     # One free cast of the Signature Arcanum spell per Long Rest.
-    _USES = FeatureUses(max_uses=1, regain_all_on="long rest")
+    _USES = FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST)
 
     def __init__(
         self,
@@ -824,7 +823,7 @@ class BoonOfExquisiteRadiance(_AbilityScoreEpicBoon):
     _NAME = "Boon of Exquisite Radiance"
     _ABILITIES = _ANY_ABILITY
     # Powerful Radiance.
-    _USES = FeatureUses(max_uses=1, regain_all_on="long rest")
+    _USES = FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST)
 
     def __init__(self, ability: Ability):
         super().__init__(ability, usage_tags=["damage"])
@@ -861,7 +860,7 @@ class BoonOfFluidForms(_AbilityScoreEpicBoon):
     _NAME = "Boon of Fluid Forms"
     _ABILITIES = _MENTAL_ABILITIES
     # Shapechanger.
-    _USES = FeatureUses(max_uses=1, regain_all_on="long rest")
+    _USES = FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST)
 
     def __init__(self, ability: Ability):
         super().__init__(
@@ -984,7 +983,7 @@ class BoonOfRevelry(_AbilityScoreEpicBoon):
     _NAME = "Boon of Revelry"
     _ABILITIES = _MENTAL_ABILITIES
     # One free cast of Otto's Irresistible Dance per Long Rest.
-    _USES = FeatureUses(max_uses=1, regain_all_on="long rest")
+    _USES = FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST)
     SPELL = Spells.OttosIrresistibleDance
 
     def __init__(self, ability: Ability):
@@ -1035,7 +1034,7 @@ class BoonOfTerror(_AbilityScoreEpicBoon):
     _NAME = "Boon of Terror"
     _ABILITIES = (Ability.CHARISMA,)
     # Flee, Fools!
-    _USES = FeatureUses(max_uses=1, regain_all_on="short or long rest")
+    _USES = FeatureUses(max_uses=1, regain_all=RegainedOn.SHORT_OR_LONG_REST)
 
     def __init__(self, ability: Ability = Ability.CHARISMA):
         super().__init__(
@@ -1204,7 +1203,7 @@ class BoonOfTheSoulDrinker(_AbilityScoreEpicBoon):
     _NAME = "Boon of the Soul Drinker"
     _ABILITIES = _ANY_ABILITY
     # Siphon Life.
-    _USES = FeatureUses(max_uses=1, regain_all_on="short or long rest")
+    _USES = FeatureUses(max_uses=1, regain_all=RegainedOn.SHORT_OR_LONG_REST)
 
     def __init__(self, ability: Ability):
         super().__init__(
@@ -1292,7 +1291,7 @@ class BoonOfSiberys(_AbilityScoreEpicBoon):
     _NAME = "Boon of Siberys"
     _ABILITIES = _ANY_ABILITY
     # One free cast of the chosen spell per Short or Long Rest.
-    _USES = FeatureUses(max_uses=1, regain_all_on="short or long rest")
+    _USES = FeatureUses(max_uses=1, regain_all=RegainedOn.SHORT_OR_LONG_REST)
 
     def __init__(
         self,

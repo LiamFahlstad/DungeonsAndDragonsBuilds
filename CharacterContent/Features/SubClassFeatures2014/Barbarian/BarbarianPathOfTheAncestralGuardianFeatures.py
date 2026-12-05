@@ -112,7 +112,7 @@ class ConsultTheSpirits(Feature):
             name="Consult the Spirits",
             origin="Path Of The Ancestral Guardian Barbarian Level 10",
             usage_tags=["utility"],
-            uses=FeatureUses(max_uses=1, regain_all_on="short or long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.SHORT_OR_LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

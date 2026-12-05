@@ -115,7 +115,7 @@ class ArcaneShot(Feature):
             usage_tags=["damage", "control"],
             uses=FeatureUses(
                 max_uses=MAX_ABILITY_MODIFIER,
-                regain_all_on="short or long rest",
+                regain_all=RegainedOn.SHORT_OR_LONG_REST,
                 current_formula="Current amount: equal to your Intelligence modifier (minimum of once).",
             ),
             dice=ARCANE_SHOT_DIE,
@@ -494,7 +494,7 @@ class MagicalAmmunition(Feature):
             origin="Arcane Archer Fighter Level 7",
             activation=FeatureActivation(action_type=ActionType.ACTION),
             usage_tags=["control", "utility"],
-            uses=FeatureUses(max_uses=1, regain_all_on="short or long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.SHORT_OR_LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

@@ -61,8 +61,8 @@ class SecondWind(Feature):
             usage_tags=["heal"],
             uses=FeatureUses(
                 max_uses=4,
-                regain_x_on=(1, "short rest"),
-                regain_all_on="long rest",
+                regain_some=(1, RegainedOn.SHORT_REST),
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: determined by your Fighter level — 2 uses at levels 1-3, 3 at 4-9, 4 at 10+.",
                 gained_at=[1, 1, 4, 10],
             ),
@@ -159,7 +159,7 @@ class ActionSurge(Feature):
             origin="Fighter Level 2",
             uses=FeatureUses(
                 max_uses=2,
-                regain_all_on="short or long rest",
+                regain_all=RegainedOn.SHORT_OR_LONG_REST,
                 current_formula="Current amount: 1 use below Fighter level 17, 2 uses at 17+.",
                 gained_at=[2, 17],
             ),
@@ -289,7 +289,7 @@ class Indomitable(Feature):
             usage_tags=["buff"],
             uses=FeatureUses(
                 max_uses=3,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: determined by your character level — 1 use below level 13, 2 at 13-16, 3 at 17+.",
                 gained_at=[9, 13, 17],
             ),

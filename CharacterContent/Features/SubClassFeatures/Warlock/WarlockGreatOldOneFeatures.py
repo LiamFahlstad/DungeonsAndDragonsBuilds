@@ -3,6 +3,7 @@ from Core.Definitions import (
     Ability,
 )
 from Model.Content.Feature import (
+    RegainedOn,
     ActionType,
     Feature,
     FeatureActivation,
@@ -130,7 +131,7 @@ class ClairvoyantCombatant(Feature):
             name="Clairvoyant Combatant",
             origin="Great Old One Patron Warlock Level 6",
             usage_tags=["buff", "control"],
-            uses=FeatureUses(max_uses=1, regain_all_on="short or long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.SHORT_OR_LONG_REST),
         )
 
     def calculate_dc(self, character: CharacterView) -> int:

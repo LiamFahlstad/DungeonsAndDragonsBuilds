@@ -155,7 +155,7 @@ class UndyingSentinel(Feature):
             name="Undying Sentinel",
             origin="Oath of the Ancients Paladin Level 15",
             usage_tags=["heal"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
@@ -232,7 +232,7 @@ class ElderChampion(Feature):
                 duration=FeatureDuration(1, TimeUnit.MINUTE, or_until="Until Ended"),
             ),
             usage_tags=["heal", "control"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":

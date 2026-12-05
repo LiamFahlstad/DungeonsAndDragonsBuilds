@@ -166,7 +166,7 @@ class PaladinsSmite(Feature):
             name="Paladin's Smite",
             origin="Paladin Level 2",
             # Its free casting of Divine Smite (Q8).
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def granted_spells(self) -> list[FeatureSpell]:
@@ -210,8 +210,8 @@ class ChannelDivinity(Feature):
             origin="Paladin Level 3",
             uses=FeatureUses(
                 max_uses=3,
-                regain_x_on=(1, "short rest"),
-                regain_all_on="long rest",
+                regain_some=(1, RegainedOn.SHORT_REST),
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: 2 uses below character level 11, 3 at 11+.",
                 gained_at=[3, 3, 11],
             ),

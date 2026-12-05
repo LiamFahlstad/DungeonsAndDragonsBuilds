@@ -129,7 +129,7 @@ class DispellingRecovery(Feature):
             name="Dispelling Recovery",
             origin="Arcana Domain Cleric Level 6",
             usage_tags=["utility"],
-            uses=FeatureUses(max_uses=1, regain_all_on="short or long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.SHORT_OR_LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

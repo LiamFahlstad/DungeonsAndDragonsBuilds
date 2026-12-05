@@ -200,8 +200,8 @@ class ChannelDivinity(Feature):
             usage_tags=["heal", "damage", "control"],
             uses=FeatureUses(
                 max_uses=4,
-                regain_x_on=(1, "short rest"),
-                regain_all_on="long rest",
+                regain_some=(1, RegainedOn.SHORT_REST),
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: determined by your Cleric level — 2 uses at levels 1-5, 3 at 6-17, 4 at 18+.",
                 gained_at=[2, 2, 6, 18],
             ),

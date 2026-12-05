@@ -1,4 +1,5 @@
 from Model.Content.Feature import (
+    RegainedOn,
     ActionType,
     Feature,
     FeatureActivation,
@@ -105,7 +106,7 @@ class IllusorySelf(Feature):
             origin="Illusionist Wizard Level 10",
             activation=FeatureActivation(action_type=ActionType.REACTION),
             usage_tags=["buff"],
-            uses=FeatureUses(max_uses=1, regain_all_on="short or long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.SHORT_OR_LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

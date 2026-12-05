@@ -1,4 +1,5 @@
 from Model.Content.Feature import (
+    RegainedOn,
     ActionType,
     Feature,
     FeatureActivation,
@@ -209,7 +210,7 @@ class HolyNimbus(Feature):
                 duration=FeatureDuration(10, TimeUnit.MINUTE, or_until="Until Ended"),
             ),
             usage_tags=["buff", "damage"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":

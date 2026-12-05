@@ -229,8 +229,8 @@ class WildShape(Feature):
             usage_tags=["heal"],
             uses=FeatureUses(
                 max_uses=4,
-                regain_x_on=(1, "short rest"),
-                regain_all_on="long rest",
+                regain_some=(1, RegainedOn.SHORT_REST),
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: determined by your Druid level — 2 uses at levels 2-5, 3 at 6-16, 4 at 17+.",
                 gained_at=[2, 2, 6, 17],
             ),
@@ -601,7 +601,7 @@ class Archdruid(Feature):
             origin="Druid Level 20",
             uses=FeatureUses(
                 max_uses=1,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Used by Nature Magician.",
             ),
         )

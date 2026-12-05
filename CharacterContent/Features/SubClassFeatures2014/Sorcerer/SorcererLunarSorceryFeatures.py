@@ -115,7 +115,7 @@ class LunarBoons(Feature):
             usage_tags=["buff"],
             uses=FeatureUses(
                 max_uses=MAX_PROFICIENCY_BONUS,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your proficiency bonus.",
                 gained_at=levels_gained(proficiency_bonus, from_level=6),
             ),
@@ -261,7 +261,7 @@ class LunarPhenomenon(Feature):
                 range="60 Feet",
             ),
             usage_tags=["utility", "damage", "control", "heal", "buff"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

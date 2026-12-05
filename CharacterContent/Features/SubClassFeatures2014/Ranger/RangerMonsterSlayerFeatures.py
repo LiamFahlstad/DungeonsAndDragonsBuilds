@@ -66,7 +66,7 @@ class HuntersSense(Feature):
             usage_tags=["utility"],
             uses=FeatureUses(
                 max_uses=MAX_ABILITY_MODIFIER,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your Wisdom modifier.",
             ),
         )
@@ -193,7 +193,7 @@ class MagicUsersNemesis(Feature):
                 action_type=ActionType.REACTION, range="60 Feet"
             ),
             usage_tags=["control"],
-            uses=FeatureUses(max_uses=1, regain_all_on="short or long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.SHORT_OR_LONG_REST),
         )
 
     def calculate_dc(self, character: CharacterView) -> int:

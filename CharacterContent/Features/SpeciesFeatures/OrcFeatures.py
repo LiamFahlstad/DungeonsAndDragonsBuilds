@@ -98,7 +98,7 @@ class RelentlessEndurance(Feature):
             name="Relentless Endurance",
             origin="Orc Trait",
             usage_tags=["heal"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

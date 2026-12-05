@@ -29,7 +29,7 @@ class BalmOfTheSummerCourt(Feature):
             usage_tags=["heal"],
             uses=FeatureUses(
                 max_uses=20,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your Druid level.",
                 gained_at=levels_gained(lambda level: level, from_level=3),
             ),
@@ -128,7 +128,7 @@ class HiddenPaths(Feature):
             activation=FeatureActivation(action_type="bonus_action"),
             uses=FeatureUses(
                 max_uses=MAX_ABILITY_MODIFIER,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your Wisdom modifier.",
             ),
         )
@@ -186,7 +186,7 @@ class WalkerInDreams(Feature):
         super().__init__(
             name="Walker in Dreams",
             origin="Circle of Dreams Druid Level 14",
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

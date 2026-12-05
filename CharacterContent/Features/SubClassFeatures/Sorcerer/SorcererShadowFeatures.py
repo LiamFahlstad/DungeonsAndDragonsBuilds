@@ -1,5 +1,6 @@
 from Core.Definitions import Sense
 from Model.Content.Feature import (
+    RegainedOn,
     ActionType,
     Feature,
     FeatureActivation,
@@ -168,7 +169,7 @@ class UmbralForm(Feature):
             name="Umbral Form",
             origin="Shadow Sorcerer Level 18",
             usage_tags=["buff", "utility"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

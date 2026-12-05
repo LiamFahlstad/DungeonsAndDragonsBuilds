@@ -76,7 +76,7 @@ class HealingLight(Feature):
             # The pool of d6s: 1 plus your Warlock level.
             uses=FeatureUses(
                 max_uses=21,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: 1 plus your Warlock level (d6s).",
                 gained_at=levels_gained(lambda level: 1 + level, from_level=3),
             ),
@@ -254,7 +254,7 @@ class SearingVengeance(Feature):
             origin="Celestial Patron Warlock Level 14",
             activation=FeatureActivation(range="60 Feet"),
             usage_tags=["heal", "damage", "control"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

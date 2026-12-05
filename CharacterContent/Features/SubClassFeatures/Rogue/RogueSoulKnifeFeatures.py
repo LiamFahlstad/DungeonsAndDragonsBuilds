@@ -45,8 +45,8 @@ class PsionicPower(Feature):
             usage_tags=["utility"],
             uses=FeatureUses(
                 max_uses=len(PSIONIC_ENERGY_DICE_GAINED_AT),
-                regain_all_on="long rest",
-                regain_x_on=(1, "short rest"),
+                regain_all=RegainedOn.LONG_REST,
+                regain_some=(1, RegainedOn.SHORT_REST),
                 gained_at=PSIONIC_ENERGY_DICE_GAINED_AT,
             ),
             dice=PSIONIC_ENERGY_DIE,
@@ -252,7 +252,7 @@ class PsychicVeil(Feature):
                 duration=FeatureDuration(1, TimeUnit.HOUR, or_until="Until Dismissed"),
             ),
             usage_tags=["buff"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -297,7 +297,7 @@ class RendMind(Feature):
             origin="Soulknife Rogue Level 17",
             activation=FeatureActivation(duration=FeatureDuration(1, TimeUnit.MINUTE)),
             usage_tags=["control"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def calculate_dc(self, character: CharacterView) -> int:

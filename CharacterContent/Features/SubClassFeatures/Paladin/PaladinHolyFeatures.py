@@ -118,7 +118,7 @@ class HolyDeliverance(Feature):
                 duration=FeatureDuration(10, TimeUnit.MINUTE),
             ),
             usage_tags=["heal", "utility"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":

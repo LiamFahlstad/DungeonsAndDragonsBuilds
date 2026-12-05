@@ -2,6 +2,7 @@ from Core.Definitions import (
     Ability,
 )
 from Model.Content.Feature import (
+    RegainedOn,
     ActionType,
     Feature,
     FeatureActivation,
@@ -23,7 +24,7 @@ class BeguilingMagic(Feature):
                 duration=FeatureDuration(1, TimeUnit.MINUTE), range="60 Feet"
             ),
             usage_tags=["control"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def calculate_dc(self, character: CharacterView) -> int:
@@ -116,7 +117,7 @@ class MantleOfMajesty(Feature):
                 ),
             ),
             usage_tags=["control"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

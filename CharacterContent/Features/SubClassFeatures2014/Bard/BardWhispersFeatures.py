@@ -3,6 +3,7 @@ from Core.Definitions import (
     Ability,
 )
 from Model.Content.Feature import (
+    RegainedOn,
     FeatureUses,
     Feature,
     FeatureActivation,
@@ -79,7 +80,7 @@ class WordsOfTerror(Feature):
                 )
             ),
             usage_tags=["control"],
-            uses=FeatureUses(max_uses=1, regain_all_on="short or long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.SHORT_OR_LONG_REST),
         )
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
@@ -202,7 +203,7 @@ class ShadowLore(Feature):
                 range="30 Feet",
             ),
             usage_tags=["control"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":

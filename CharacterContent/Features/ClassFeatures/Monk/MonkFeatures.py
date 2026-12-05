@@ -235,7 +235,7 @@ class MonksFocus(Feature):
             origin="Monk Level 2",
             uses=FeatureUses(
                 max_uses=LEVEL_TO_FOCUS_POINTS[20],
-                regain_all_on="short or long rest",
+                regain_all=RegainedOn.SHORT_OR_LONG_REST,
                 current_formula="Current amount: equal to your Monk level.",
                 gained_at=levels_gained(
                     lambda level: LEVEL_TO_FOCUS_POINTS.get(level, 0), from_level=2
@@ -507,7 +507,7 @@ class UncannyMetabolism(Feature):
             name="Uncanny Metabolism",
             origin="Monk Level 2",
             usage_tags=["heal"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

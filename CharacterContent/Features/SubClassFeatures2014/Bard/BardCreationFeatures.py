@@ -108,7 +108,7 @@ class PerformanceOfCreation(Feature):
                 range="10 Feet",
             ),
             usage_tags=["utility"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
@@ -262,7 +262,7 @@ class AnimatingPerformance(Feature):
                 range="30 Feet",
             ),
             usage_tags=["utility", "summon"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":

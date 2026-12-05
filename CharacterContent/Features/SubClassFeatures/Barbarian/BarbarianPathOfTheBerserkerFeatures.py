@@ -24,6 +24,7 @@ from Model.Content.CombatEffect import (
 from Model.Content.CombatModifiers import ConditionImmunity
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
 from Model.Content.Feature import (
+    RegainedOn,
     ActionType,
     Feature,
     FeatureActivation,
@@ -206,7 +207,7 @@ class IntimidatingPresence(Feature):
                 range_shape="Emanation",
             ),
             usage_tags=["control"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

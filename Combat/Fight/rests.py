@@ -14,12 +14,14 @@ from .health import DEAD, Regained, death_state, regain_hit_points
 SHORT_REST_CADENCES = {RegainedOn.SHORT_REST, RegainedOn.SHORT_OR_LONG_REST}
 
 
-def regain_feature_uses(char: dict, cadences: set, rest: str) -> list[str]:
+def regain_feature_uses(
+    char: dict, cadences: set[RegainedOn], rest: RegainedOn
+) -> list[str]:
     """char regains the spent uses of each feature that comes back on a
-    rest of `cadences` (`rest` names it: "short rest"); a feature that gets
-    only some back then gets those (Wild Shape, Channel Divinity: "regain
-    one expended use"). Returns a feature's name for each use regained, in
-    order."""
+    rest of `cadences` (`rest` is which: RegainedOn.SHORT_REST); a feature
+    that gets only some back on that rest then gets those (Wild Shape,
+    Channel Divinity: "regain one expended use"). Returns a feature's name
+    for each use regained, in order."""
     stat_block = char.get("_stat_block")
     if stat_block is None:
         return []
@@ -35,7 +37,7 @@ def regain_feature_uses(char: dict, cadences: set, rest: str) -> list[str]:
         regained = used.get(feature.name, 0)
         # Some regain only a few uses on a Short Rest and the rest on a Long
         # one (Wild Shape, Channel Divinity: "regain one expended use").
-        partial = feature.uses.regain_x_on
+        partial = feature.uses.regain_some
         if partial is not None and partial[1] == rest:
             regained = min(regained, partial[0])
         for _ in range(regained):

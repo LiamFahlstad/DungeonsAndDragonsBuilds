@@ -139,7 +139,7 @@ class SentinelAtDeathsDoor(Feature):
             usage_tags=["buff"],
             uses=FeatureUses(
                 max_uses=MAX_ABILITY_MODIFIER,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your Wisdom modifier.",
             ),
         )
@@ -189,7 +189,7 @@ class DivineReaper(Feature):
             usage_tags=["heal"],
             uses=FeatureUses(
                 max_uses=1,
-                regain_all_on="short or long rest",
+                regain_all=RegainedOn.SHORT_OR_LONG_REST,
                 current_formula="Used by Keeper of Souls.",
             ),
         )

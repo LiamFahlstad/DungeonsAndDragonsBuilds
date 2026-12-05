@@ -89,7 +89,7 @@ class HealingHands(Feature):
             origin="Aasimar Trait",
             activation=FeatureActivation(action_type=ActionType.ACTION, range="Touch"),
             usage_tags=["heal"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -128,7 +128,7 @@ class CelestialRevelation(Feature):
                 duration=FeatureDuration(1, TimeUnit.MINUTE),
             ),
             usage_tags=["damage", "buff", "control", "utility"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

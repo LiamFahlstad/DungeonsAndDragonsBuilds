@@ -7,7 +7,6 @@ from Model.Content.Feature import (
     FeatureTarget,
     FeatureUses,
     RegainedOn,
-    regained_on_from_uses,
     FeatureDuration,
     TimeUnit,
 )
@@ -54,7 +53,7 @@ class OriginFeat(Feature):
     repeatable = False
 
     def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return regained_on_from_uses(self.uses)
+        return None if self.uses is None else self.uses.regain_all
 
     def grant_to(self, data: Grants) -> None:
         """Grant this feat; its granted_spells() are listed under it."""
@@ -257,7 +256,7 @@ class Lucky(OriginFeat):
             origin="Origin Feat",
             uses=FeatureUses(
                 max_uses=MAX_PROFICIENCY_BONUS,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your proficiency bonus.",
                 gained_at=PROFICIENCY_BONUS_GAINED_AT,
             ),
@@ -609,7 +608,7 @@ class CultOfTheDragonInitiate(OriginFeat):
             origin="Origin Feat",
             uses=FeatureUses(
                 max_uses=1,
-                regain_all_on="short or long rest",
+                regain_all=RegainedOn.SHORT_OR_LONG_REST,
                 current_formula="Used by Inspired by Fear.",
             ),
         )
@@ -742,7 +741,7 @@ class FamiliarFriend(OriginFeat):
             name="Familiar Friend",
             origin="Origin Feat",
             # One free casting of Find Familiar per Long Rest.
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def granted_spells(self) -> list[FeatureSpell]:
@@ -860,7 +859,7 @@ class PurpleDragonRook(OriginFeat):
             origin="Origin Feat",
             uses=FeatureUses(
                 max_uses=1,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Used by Rallying Cry.",
             ),
         )
@@ -905,7 +904,7 @@ class SpellfireSpark(OriginFeat):
             origin="Origin Feat",
             uses=FeatureUses(
                 max_uses=MAX_PROFICIENCY_BONUS,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your proficiency bonus.",
                 gained_at=PROFICIENCY_BONUS_GAINED_AT,
             ),
@@ -1005,7 +1004,7 @@ class SharpEye(OriginFeat):
             origin="Origin Feat",
             uses=FeatureUses(
                 max_uses=MAX_PROFICIENCY_BONUS,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your proficiency bonus.",
                 gained_at=PROFICIENCY_BONUS_GAINED_AT,
             ),
@@ -1071,12 +1070,12 @@ class Survivor(OriginFeat):
 _MENTAL_ABILITIES = (Ability.INTELLIGENCE, Ability.WISDOM, Ability.CHARISMA)
 
 
-def _uses_per_proficiency_bonus(regain_all_on: str) -> FeatureUses:
+def _uses_per_proficiency_bonus(regain_all: RegainedOn) -> FeatureUses:
     """Uses for a benefit usable "a number of times equal to your Proficiency
     Bonus"; pair it with a number_of_uses() that returns the proficiency bonus."""
     return FeatureUses(
         max_uses=MAX_PROFICIENCY_BONUS,
-        regain_all_on=regain_all_on,
+        regain_all=regain_all,
         current_formula="Current amount: equal to your proficiency bonus.",
         gained_at=PROFICIENCY_BONUS_GAINED_AT,
     )
@@ -1113,7 +1112,7 @@ class _SpellcastingOriginFeat(OriginFeat):
 class ArcaneArtist(_SpellcastingOriginFeat):
     _NAME = "Arcane Artist"
     _SPELL = Spells.MinorIllusion
-    _USES = FeatureUses(max_uses=1, regain_all_on="long rest")
+    _USES = FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST)
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -1173,7 +1172,7 @@ class ArcaneEloquence(_SpellcastingOriginFeat):
 class ArcaneInfiltrator(_SpellcastingOriginFeat):
     _NAME = "Arcane Infiltrator"
     _SPELL = Spells.Friends
-    _USES = _uses_per_proficiency_bonus("long rest")
+    _USES = _uses_per_proficiency_bonus(RegainedOn.LONG_REST)
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -1218,7 +1217,7 @@ class ArcaneInfiltrator(_SpellcastingOriginFeat):
 class ArcaneOmens(_SpellcastingOriginFeat):
     _NAME = "Arcane Omens"
     _SPELL = Spells.Guidance
-    _USES = _uses_per_proficiency_bonus("long rest")
+    _USES = _uses_per_proficiency_bonus(RegainedOn.LONG_REST)
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -1253,7 +1252,7 @@ class ArcaneOmens(_SpellcastingOriginFeat):
 class ArcaneOverload(_SpellcastingOriginFeat):
     _NAME = "Arcane Overload"
     _SPELL = Spells.FireBolt
-    _USES = FeatureUses(max_uses=1, regain_all_on="long rest")
+    _USES = FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST)
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -1285,7 +1284,7 @@ class ArcaneOverload(_SpellcastingOriginFeat):
 class ArcaneSafeguard(_SpellcastingOriginFeat):
     _NAME = "Arcane Safeguard"
     _SPELL = Spells.Resistance
-    _USES = _uses_per_proficiency_bonus("long rest")
+    _USES = _uses_per_proficiency_bonus(RegainedOn.LONG_REST)
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -1329,7 +1328,7 @@ ARCANE_UNDERTAKER_CANTRIPS = SpellList(
 
 class ArcaneUndertaker(_SpellcastingOriginFeat):
     _NAME = "Arcane Undertaker"
-    _USES = FeatureUses(max_uses=1, regain_all_on="long rest")
+    _USES = FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST)
 
     def __init__(
         self,
@@ -1394,7 +1393,7 @@ class PortalJumper(OriginFeat):
         super().__init__(
             name="Portal Jumper",
             origin="Origin Feat",
-            uses=_uses_per_proficiency_bonus("long rest"),
+            uses=_uses_per_proficiency_bonus(RegainedOn.LONG_REST),
         )
 
     def apply(self, ledger_writer: LedgerWriter):
@@ -1447,7 +1446,7 @@ class TransmutedAnatomy(OriginFeat):
         super().__init__(
             name="Transmuted Anatomy",
             origin="Origin Feat",
-            uses=_uses_per_proficiency_bonus("long rest"),
+            uses=_uses_per_proficiency_bonus(RegainedOn.LONG_REST),
         )
 
     def apply(self, ledger_writer: LedgerWriter):
@@ -1489,7 +1488,7 @@ class ChildOfTheSun(_SpellcastingOriginFeat):
     _NAME = "Child of the Sun"
     _SPELL = Spells.FaerieFire
     # One free cast of Faerie Fire per Long Rest.
-    _USES = FeatureUses(max_uses=1, regain_all_on="long rest")
+    _USES = FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST)
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -1524,7 +1523,7 @@ class ShadowmoorHexer(_SpellcastingOriginFeat):
     _NAME = "Shadowmoor Hexer"
     _SPELL = Spells.Hex
     # One free cast of Hex per Long Rest.
-    _USES = FeatureUses(max_uses=1, regain_all_on="long rest")
+    _USES = FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST)
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -1559,7 +1558,7 @@ class TirelessReveler(OriginFeat):
         super().__init__(
             name="Tireless Reveler",
             origin="Origin Feat",
-            uses=_uses_per_proficiency_bonus("short or long rest"),
+            uses=_uses_per_proficiency_bonus(RegainedOn.SHORT_OR_LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -1590,7 +1589,7 @@ class VampireHunter(OriginFeat):
         super().__init__(
             name="Vampire Hunter",
             origin="Origin Feat",
-            uses=FeatureUses(max_uses=1, regain_all_on="short or long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.SHORT_OR_LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -1625,7 +1624,7 @@ class VampiresPlaything(OriginFeat):
         super().__init__(
             name="Vampire's Plaything",
             origin="Origin Feat",
-            uses=_uses_per_proficiency_bonus("long rest"),
+            uses=_uses_per_proficiency_bonus(RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -1842,7 +1841,7 @@ class AberrantDragonmark(OriginFeat):
             origin="Dragonmark Feat",
             usage_tags=["buff", "heal", "damage"],
             activation=FeatureActivation(action_type=ActionType.REACTION),
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def granted_spells(self) -> list[FeatureSpell]:
@@ -2184,7 +2183,7 @@ class MarkOfSentinel(_DragonmarkFeat):
         "Death Ward, Guardian of Faith",
         "Bigby's Hand",
     )
-    _USES = _uses_per_proficiency_bonus("long rest")
+    _USES = _uses_per_proficiency_bonus(RegainedOn.LONG_REST)
 
     def __init__(self, character_level: int, spell_casting_ability: Ability):
         super().__init__(
@@ -2369,7 +2368,7 @@ class FeyPact(OriginFeat):
             origin=_PLANAR_PACT_ORIGIN,
             usage_tags=["buff"],
             # Honeyed Words, once it turns a failure into a success.
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def apply(self, ledger_writer: LedgerWriter):
@@ -2480,7 +2479,7 @@ class ShadowPact(OriginFeat):
             origin=_PLANAR_PACT_ORIGIN,
             usage_tags=["heal"],
             # Shroud of Shadows.
-            uses=FeatureUses(max_uses=1, regain_all_on="short or long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.SHORT_OR_LONG_REST),
             activation=FeatureActivation(
                 action_type=ActionType.BONUS_ACTION,
                 duration=FeatureDuration(1, TimeUnit.MINUTE),
@@ -2553,7 +2552,7 @@ class UpperPlanesPact(OriginFeat):
             origin=_PLANAR_PACT_ORIGIN,
             usage_tags=["buff"],
             # The free cast of Detect Evil and Good.
-            uses=FeatureUses(max_uses=1, regain_all_on="short or long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.SHORT_OR_LONG_REST),
         )
 
     def apply(self, ledger_writer: LedgerWriter):
@@ -2616,7 +2615,11 @@ class ArathiHeritage(OriginFeat):
             origin="Origin Feat",
             usage_tags=["buff"],
             # Lethargy Resilience.
-            uses=FeatureUses(max_uses=1, regain_all_on="1d4 long rests"),
+            uses=FeatureUses(
+                max_uses=1,
+                regain_all=RegainedOn.LONG_REST,
+                cadence_label="1d4 long rests",
+            ),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

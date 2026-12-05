@@ -226,7 +226,7 @@ class DrakeCompanion(Feature):
             ),
             usage_tags=["utility", "summon"],
             # Again before a long rest only by expending a spell slot.
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
         self.damage_type = damage_type
 
@@ -384,7 +384,7 @@ class DrakesBreath(Feature):
                 action_type=ActionType.ACTION, range="30 Feet", range_shape="Cone"
             ),
             usage_tags=["damage"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
             dice=DRAKES_BREATH_DICE,
         )
 
@@ -440,7 +440,7 @@ class PerfectedBond(Feature):
             usage_tags=["buff"],
             uses=FeatureUses(
                 max_uses=MAX_PROFICIENCY_BONUS,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Reflexive Resistance: equal to your proficiency bonus.",
                 gained_at=levels_gained(proficiency_bonus, from_level=15),
             ),

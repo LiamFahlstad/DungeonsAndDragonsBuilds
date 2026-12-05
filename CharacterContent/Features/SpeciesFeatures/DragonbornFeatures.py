@@ -91,7 +91,7 @@ class BreathWeapon(Feature):
             usage_tags=["damage"],
             uses=FeatureUses(
                 max_uses=MAX_PROFICIENCY_BONUS,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your proficiency bonus.",
                 gained_at=PROFICIENCY_BONUS_GAINED_AT,
             ),
@@ -155,7 +155,7 @@ class DraconicFlight(Feature):
                 duration=FeatureDuration(10, TimeUnit.MINUTE),
             ),
             usage_tags=["buff", "utility"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

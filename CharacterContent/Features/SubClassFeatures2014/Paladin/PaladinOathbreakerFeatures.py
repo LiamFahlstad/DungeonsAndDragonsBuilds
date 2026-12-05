@@ -230,7 +230,7 @@ class DreadLord(Feature):
                 range_shape="Radius",
             ),
             usage_tags=["damage", "control"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def regained_on(self, character: CharacterView) -> "RegainedOn | None":

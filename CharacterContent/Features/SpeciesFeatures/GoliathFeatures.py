@@ -50,7 +50,7 @@ class LargeForm(Feature):
                 duration=FeatureDuration(10, TimeUnit.MINUTE),
             ),
             usage_tags=["buff"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -154,7 +154,7 @@ class GiantAncestry(Feature):
             usage_tags=["buff", "damage", "control"],
             uses=FeatureUses(
                 max_uses=MAX_PROFICIENCY_BONUS,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your proficiency bonus.",
                 gained_at=PROFICIENCY_BONUS_GAINED_AT,
             ),

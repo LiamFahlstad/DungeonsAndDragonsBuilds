@@ -166,7 +166,7 @@ class ArmorModel(Feature):
             usage_tags=["damage", "buff", "control", "utility"],
             uses=FeatureUses(
                 max_uses=MAX_ABILITY_MODIFIER,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Giant Stature (Dreadnaught): equal to your Intelligence modifier.",
             ),
             dice=[FORCE_DEMOLISHER_DICE, THUNDER_PULSE_DICE, LIGHTNING_LAUNCHER_DICE],
@@ -362,7 +362,7 @@ class PerfectedArmor(Feature):
             usage_tags=["damage", "control", "buff", "utility"],
             uses=FeatureUses(
                 max_uses=MAX_ABILITY_MODIFIER,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Guardian's pull or Infiltrator's flight, whichever model you wear: equal to your Intelligence modifier.",
             ),
         )

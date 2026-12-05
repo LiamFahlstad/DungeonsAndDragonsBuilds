@@ -38,7 +38,7 @@ class ArcaneRecovery(Feature):
         super().__init__(
             name="Arcane Recovery",
             origin="Wizard Level 1",
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def number_of_uses(self, character: CharacterView) -> int:

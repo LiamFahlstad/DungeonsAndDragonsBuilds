@@ -45,8 +45,8 @@ class Rage(Feature):
             usage_tags=["buff"],
             uses=FeatureUses(
                 max_uses=6,
-                regain_x_on=(1, "short rest"),
-                regain_all_on="long rest",
+                regain_some=(1, RegainedOn.SHORT_REST),
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: determined by your Barbarian level — 2 uses at levels 1-2, 3 at 3-5, 4 at 6-11, 5 at 12-16, 6 at 17-20.",
                 gained_at=[1, 1, 3, 6, 12, 17],
             ),

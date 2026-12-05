@@ -92,7 +92,7 @@ class InnateSorcery(Feature):
                 duration=FeatureDuration(1, TimeUnit.MINUTE),
             ),
             usage_tags=["buff"],
-            uses=FeatureUses(max_uses=2, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=2, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -135,7 +135,7 @@ class FontOfMagic(Feature):
             origin="Sorcerer Level 2",
             uses=FeatureUses(
                 max_uses=20,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your Sorcerer level.",
                 gained_at=levels_gained(lambda level: level, from_level=2),
             ),
@@ -278,7 +278,7 @@ class SorcerousRestoration(Feature):
         super().__init__(
             name="Sorcerous Restoration",
             origin="Sorcerer Level 5",
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

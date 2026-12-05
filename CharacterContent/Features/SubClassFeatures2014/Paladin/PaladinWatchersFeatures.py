@@ -245,7 +245,7 @@ class MortalBulwark(Feature):
                 range="120 Feet (Truesight)",
             ),
             usage_tags=["buff", "control"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def regained_on(self, character: CharacterView) -> "RegainedOn | None":

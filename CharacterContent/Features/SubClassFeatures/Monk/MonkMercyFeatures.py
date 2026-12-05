@@ -258,7 +258,7 @@ class FlurryOfHealingAndHarm(Feature):
             origin="Warrior of Mercy Monk Level 11",
             uses=FeatureUses(
                 max_uses=MAX_ABILITY_MODIFIER,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your Wisdom modifier.",
             ),
         )
@@ -339,7 +339,7 @@ class HandOfUltimateMercy(Feature):
             origin="Warrior of Mercy Monk Level 17",
             activation=FeatureActivation(action_type=ActionType.ACTION, range="Touch"),
             usage_tags=["heal"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":

@@ -182,7 +182,7 @@ class DragonWings(Feature):
                 duration=FeatureDuration(1, TimeUnit.HOUR),
             ),
             usage_tags=["buff", "utility"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

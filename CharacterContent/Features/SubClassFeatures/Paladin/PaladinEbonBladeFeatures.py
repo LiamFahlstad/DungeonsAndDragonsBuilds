@@ -40,7 +40,7 @@ class DeathCoil(Feature):
             usage_tags=["damage", "heal"],
             uses=FeatureUses(
                 max_uses=1 + MAX_ABILITY_MODIFIER,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: one plus your Charisma modifier (minimum of one die).",
             ),
         )
@@ -97,7 +97,7 @@ class RunicSmite(Feature):
         super().__init__(
             name="Runic Smite",
             origin=_ORIGIN_3,
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def regained_on(self, character: CharacterView) -> "RegainedOn | None":
@@ -354,7 +354,7 @@ class UndeadSteed(Feature):
             name="Undead Steed",
             origin="Oath of the Ebon Blade Paladin Level 5",
             usage_tags=["utility"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def regained_on(self, character: CharacterView) -> "RegainedOn | None":
@@ -500,7 +500,7 @@ class RunicMastery(Feature):
             name="Runic Mastery",
             origin="Oath of the Ebon Blade Paladin Level 15",
             usage_tags=["buff", "damage"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def regained_on(self, character: CharacterView) -> "RegainedOn | None":
@@ -589,7 +589,7 @@ class AspectOfTheHorsemen(Feature):
                 duration=FeatureDuration(10, TimeUnit.MINUTE),
             ),
             usage_tags=["buff"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":

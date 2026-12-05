@@ -1,5 +1,6 @@
 from Core.Definitions import Ability
 from Model.Content.Feature import (
+    RegainedOn,
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -21,7 +22,7 @@ class ChronalShift(Feature):
             activation=FeatureActivation(
                 action_type=ActionType.REACTION, range="30 Feet"
             ),
-            uses=FeatureUses(max_uses=2, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=2, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -77,7 +78,7 @@ class MomentaryStasis(Feature):
             usage_tags=["control"],
             uses=FeatureUses(
                 max_uses=MAX_ABILITY_MODIFIER,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your Intelligence modifier.",
             ),
         )
@@ -127,7 +128,7 @@ class ArcaneAbeyance(Feature):
             name="Arcane Abeyance",
             origin="Chronurgy Wizard Level 10",
             activation=FeatureActivation(duration=FeatureDuration(1, TimeUnit.HOUR)),
-            uses=FeatureUses(max_uses=1, regain_all_on="short or long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.SHORT_OR_LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

@@ -54,7 +54,7 @@ class BlessingOfTheForge(Feature):
                 duration="Until End of Next Long Rest or Until You Die"
             ),
             usage_tags=["buff"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":

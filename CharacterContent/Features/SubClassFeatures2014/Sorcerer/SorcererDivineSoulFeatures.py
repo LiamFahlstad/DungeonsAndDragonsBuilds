@@ -67,7 +67,7 @@ class FavoredByTheGods(Feature):
             name="Favored by the Gods",
             origin="Divine Soul Sorcerer Level 3",
             usage_tags=["buff"],
-            uses=FeatureUses(max_uses=1, regain_all_on="short or long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.SHORT_OR_LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -193,7 +193,7 @@ class UnearthlyRecovery(Feature):
                 action_type=ActionType.BONUS_ACTION, range="Self"
             ),
             usage_tags=["heal"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

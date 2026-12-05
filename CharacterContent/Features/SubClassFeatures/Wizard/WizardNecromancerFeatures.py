@@ -165,7 +165,7 @@ class UndeadThralls(Feature):
             origin="Necromancer Wizard Level 6",
             activation=FeatureActivation(range="60 Feet"),
             usage_tags=["summon", "damage"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def granted_spells(self) -> list[FeatureSpell]:
@@ -277,7 +277,7 @@ class DeathsMaster(Feature):
             origin="Necromancer Wizard Level 14",
             activation=FeatureActivation(range="60 Feet"),
             usage_tags=["buff", "damage"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

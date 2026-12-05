@@ -14,7 +14,6 @@ from Model.Content.Feature import (
     FeatureTarget,
     FeatureUses,
     RegainedOn,
-    regained_on_from_uses,
 )
 from Model.Content.Improvements import (
     AbilityScoreBonus,
@@ -80,7 +79,7 @@ class GeneralFeat(Feature):
     labeled_by_class_level = True
 
     def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return regained_on_from_uses(self.uses)
+        return None if self.uses is None else self.uses.regain_all
 
     def grant_to(self, data: "Grants") -> None:
         """Grant this feat; its granted_spells() are listed under it."""
@@ -836,7 +835,7 @@ class MageSlayer(_AbilityScoreFeat):
     _ABILITIES = (Ability.STRENGTH, Ability.DEXTERITY)
     _USES = FeatureUses(
         max_uses=1,
-        regain_all_on="short or long rest",
+        regain_all=RegainedOn.SHORT_OR_LONG_REST,
         current_formula="Used by Guarded Mind.",
     )
 
@@ -1982,7 +1981,7 @@ class FairyTrickster(_AbilityScoreFeat):
     _ABILITIES = (Ability.DEXTERITY, Ability.CHARISMA)
     _USES = FeatureUses(
         max_uses=MAX_PROFICIENCY_BONUS,
-        regain_all_on="long rest",
+        regain_all=RegainedOn.LONG_REST,
         current_formula="Current amount: equal to your proficiency bonus.",
         gained_at=PROFICIENCY_BONUS_GAINED_AT,
     )
@@ -2046,7 +2045,7 @@ class GenieMagic(_AbilityScoreFeat):
     _NAME = "Genie Magic"
     _ORIGIN = "General Feat Level 4+ (Faerun)"
     _ABILITIES = (Ability.INTELLIGENCE, Ability.WISDOM, Ability.CHARISMA)
-    _USES = FeatureUses(max_uses=1, regain_all_on="long rest")
+    _USES = FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST)
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -2111,7 +2110,7 @@ class LordlyResolve(_AbilityScoreFeat):
     _NAME = "Lordly Resolve"
     _ORIGIN = "General Feat Level 4+ (Faerun)"
     _ABILITIES = (Ability.STRENGTH, Ability.CHARISMA)
-    _USES = FeatureUses(max_uses=1, regain_all_on="long rest")
+    _USES = FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST)
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         # The once-per-Long-Rest box is in the panel below.
@@ -2160,7 +2159,7 @@ class MythalTouched(_AbilityScoreFeat):
     _ABILITIES = (Ability.INTELLIGENCE, Ability.WISDOM, Ability.CHARISMA)
     _USES = FeatureUses(
         max_uses=MAX_PROFICIENCY_BONUS,
-        regain_all_on="long rest",
+        regain_all=RegainedOn.LONG_REST,
         current_formula="Current amount: equal to your proficiency bonus.",
         gained_at=PROFICIENCY_BONUS_GAINED_AT,
     )
@@ -2301,7 +2300,7 @@ class PurpleDragonCommandant(_AbilityScoreFeat):
     _ABILITIES = (Ability.STRENGTH, Ability.DEXTERITY)
     _USES = FeatureUses(
         max_uses=MAX_PROFICIENCY_BONUS,
-        regain_all_on="long rest",
+        regain_all=RegainedOn.LONG_REST,
         current_formula="Current amount: equal to your proficiency bonus.",
         gained_at=PROFICIENCY_BONUS_GAINED_AT,
     )
@@ -2567,7 +2566,7 @@ class GatheredWhispers(GeneralFeat):
             origin="General Feat Ravenloft Campaign",
             uses=FeatureUses(
                 max_uses=MAX_PROFICIENCY_BONUS,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your proficiency bonus.",
                 gained_at=PROFICIENCY_BONUS_GAINED_AT,
             ),
@@ -2642,7 +2641,7 @@ class LivingShadow(GeneralFeat):
             origin="General Feat Ravenloft Campaign",
             uses=FeatureUses(
                 max_uses=MAX_PROFICIENCY_BONUS,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your proficiency bonus.",
                 gained_at=PROFICIENCY_BONUS_GAINED_AT,
             ),
@@ -2731,7 +2730,7 @@ class MistWalker(GeneralFeat):
             origin="General Feat Ravenloft Campaign",
             uses=FeatureUses(
                 max_uses=MAX_PROFICIENCY_BONUS,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your proficiency bonus.",
                 gained_at=PROFICIENCY_BONUS_GAINED_AT,
             ),
@@ -2790,7 +2789,7 @@ class SecondSkin(GeneralFeat):
             origin="General Feat Ravenloft Campaign",
             uses=FeatureUses(
                 max_uses=MAX_PROFICIENCY_BONUS,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your proficiency bonus.",
                 gained_at=PROFICIENCY_BONUS_GAINED_AT,
             ),
@@ -2857,7 +2856,7 @@ class SymbioticBeing(GeneralFeat):
             origin="General Feat Ravenloft Campaign",
             uses=FeatureUses(
                 max_uses=MAX_PROFICIENCY_BONUS,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your proficiency bonus.",
                 gained_at=PROFICIENCY_BONUS_GAINED_AT,
             ),
@@ -3119,7 +3118,7 @@ class SpellResistant(_AbilityScoreFeat):
     _ABILITIES = (Ability.DEXTERITY, Ability.CONSTITUTION)
     _USES = FeatureUses(
         max_uses=MAX_PROFICIENCY_BONUS,
-        regain_all_on="long rest",
+        regain_all=RegainedOn.LONG_REST,
         current_formula="Current amount: equal to your proficiency bonus.",
         gained_at=PROFICIENCY_BONUS_GAINED_AT,
     )
@@ -3303,7 +3302,7 @@ class DivinationAdept(_SchoolAdept):
         Spells.Scrying,
     )
     _SCHOOL_EFFECT = "Prescient Intervention. When a creature you can see within 60 feet of yourself makes a D20 Test, you can take a Reaction to give that creature Advantage or Disadvantage (your choice) on that roll. Once you use this benefit, you can't do so again until you finish a Long Rest. You can also regain use of this feature when you cast a spell from the Divination school using a spell slot."
-    _USES = FeatureUses(max_uses=1, regain_all_on="long rest")
+    _USES = FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST)
 
     def _school_facts(self) -> tuple[tuple[str, str], ...]:
         return (
@@ -3442,7 +3441,7 @@ class MagicConnoisseur(_AbilityScoreFeat):
     _NAME = "Magic Connoisseur"
     _ABILITIES = _MENTAL_ABILITIES
     # One free cast of each of the two chosen spells per Long Rest.
-    _USES = FeatureUses(max_uses=2, regain_all_on="long rest")
+    _USES = FeatureUses(max_uses=2, regain_all=RegainedOn.LONG_REST)
 
     def __init__(
         self,
@@ -3584,7 +3583,7 @@ class SpellSubterfuge(_AbilityScoreFeat):
     _ABILITIES = _MENTAL_ABILITIES
     _USES = FeatureUses(
         max_uses=MAX_ABILITY_MODIFIER,
-        regain_all_on="long rest",
+        regain_all=RegainedOn.LONG_REST,
         current_formula="Current amount: equal to the ability modifier of the score increased by this feat.",
     )
 
@@ -3643,7 +3642,7 @@ class WarlikeFamiliar(_AbilityScoreFeat):
     _NAME = "Warlike Familiar"
     _ABILITIES = tuple(Ability)
     # One free cast of Battle Familiar per Long Rest.
-    _USES = FeatureUses(max_uses=1, regain_all_on="long rest")
+    _USES = FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST)
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -3845,7 +3844,7 @@ class GreaterAberrantMark(_GreaterDragonmarkFeat):
     _ABILITIES = (Ability.CONSTITUTION,)
     _USES = FeatureUses(
         max_uses=MAX_PROFICIENCY_BONUS,
-        regain_all_on="long rest",
+        regain_all=RegainedOn.LONG_REST,
         current_formula="Current amount: equal to your proficiency bonus.",
         gained_at=PROFICIENCY_BONUS_GAINED_AT,
     )
@@ -3942,7 +3941,7 @@ class GreaterMarkOfHandling(_GreaterDragonmarkFeat):
     _INTUITION = "Wild Intuition"
     _USES = FeatureUses(
         max_uses=MAX_PROFICIENCY_BONUS,
-        regain_all_on="long rest",
+        regain_all=RegainedOn.LONG_REST,
         current_formula="Current amount: equal to your proficiency bonus.",
         gained_at=PROFICIENCY_BONUS_GAINED_AT,
     )
@@ -3998,7 +3997,7 @@ class GreaterMarkOfHealing(_GreaterDragonmarkFeat):
     _INTUITION = "Medical Intuition"
     _USES = FeatureUses(
         max_uses=MAX_PROFICIENCY_BONUS,
-        regain_all_on="long rest",
+        regain_all=RegainedOn.LONG_REST,
         current_formula="Current amount: equal to your proficiency bonus.",
         gained_at=PROFICIENCY_BONUS_GAINED_AT,
     )
@@ -4036,7 +4035,7 @@ class GreaterMarkOfHospitality(_GreaterDragonmarkFeat):
     _NAME = "Greater Mark of Hospitality"
     _BASE_MARK = "Mark of Hospitality"
     _INTUITION = "Ever Hospitable"
-    _USES = FeatureUses(max_uses=1, regain_all_on="long rest")
+    _USES = FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST)
 
     def __init__(
         self, character_level: int, ability: Ability, refresh_ability: Ability
@@ -4123,7 +4122,7 @@ class GreaterMarkOfScribing(_GreaterDragonmarkFeat):
     _NAME = "Greater Mark of Scribing"
     _BASE_MARK = "Mark of Scribing"
     _INTUITION = "Gifted Scribe"
-    _USES = FeatureUses(max_uses=1, regain_all_on="long rest")
+    _USES = FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST)
 
     def __init__(self, character_level: int, ability: Ability):
         super().__init__(character_level, ability, usage_tags=["buff", "utility"])
@@ -4227,7 +4226,7 @@ class GreaterMarkOfWarding(_GreaterDragonmarkFeat):
     _INTUITION = "Warder's Intuition"
     _USES = FeatureUses(
         max_uses=MAX_PROFICIENCY_BONUS,
-        regain_all_on="long rest",
+        regain_all=RegainedOn.LONG_REST,
         current_formula="Current amount: equal to your proficiency bonus.",
         gained_at=PROFICIENCY_BONUS_GAINED_AT,
     )
@@ -4280,7 +4279,7 @@ class PotentDragonmark(_AbilityScoreFeat):
         Ability.WISDOM,
         Ability.CHARISMA,
     )
-    _USES = FeatureUses(max_uses=1, regain_all_on="short or long rest")
+    _USES = FeatureUses(max_uses=1, regain_all=RegainedOn.SHORT_OR_LONG_REST)
     # The extra slot's level: half your level (round up), up to level 5.
     _MAX_SLOT_LEVEL = 5
 
@@ -4409,7 +4408,7 @@ class FeySentinel(_GreaterPlanarPact):
     _PACT = "Fey Pact"
     _ABILITIES = _MENTAL_ABILITIES
     # Fading Target. The free casts are on the spells' rows.
-    _USES = FeatureUses(max_uses=1, regain_all_on="long rest")
+    _USES = FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST)
 
     def __init__(self, character_level: int, ability: Ability):
         super().__init__(
@@ -4475,7 +4474,7 @@ class FeyTormentor(_GreaterPlanarPact):
     _PACT = "Fey Pact"
     _ABILITIES = _MENTAL_ABILITIES
     # Faerie Time Warp. The free casts are on the spells' rows.
-    _USES = FeatureUses(max_uses=1, regain_all_on="long rest")
+    _USES = FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST)
 
     def __init__(self, character_level: int, ability: Ability):
         super().__init__(
@@ -4565,7 +4564,7 @@ class InfernalBulwark(_GreaterPlanarPact):
     # Vengeful Surge. The free cast is on Armor of Agathys' row.
     _USES = FeatureUses(
         max_uses=MAX_PROFICIENCY_BONUS,
-        regain_all_on="long rest",
+        regain_all=RegainedOn.LONG_REST,
         current_formula="Current amount: equal to your proficiency bonus.",
         gained_at=PROFICIENCY_BONUS_GAINED_AT,
     )
@@ -4656,7 +4655,7 @@ class InfernalDragoon(_GreaterPlanarPact):
     _ABILITIES = (Ability.CONSTITUTION, Ability.CHARISMA)
     # Devil's Favor. Devilish Aura has no use limit; the free cast is on
     # Magic Weapon's row.
-    _USES = FeatureUses(max_uses=1, regain_all_on="long rest")
+    _USES = FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST)
 
     def __init__(self, character_level: int, ability: Ability):
         super().__init__(
@@ -4807,7 +4806,7 @@ class ShadowWeaver(_GreaterPlanarPact):
     _PACT = "Shadow Pact"
     _ABILITIES = _MENTAL_ABILITIES
     # Create Shadow's free cast of Darkness.
-    _USES = FeatureUses(max_uses=1, regain_all_on="long rest")
+    _USES = FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST)
 
     def __init__(self, character_level: int, ability: Ability):
         super().__init__(
@@ -5175,7 +5174,7 @@ class InscriptionAdept(_WarcraftFeat):
         self.inscription_bonus = inscription_bonus
         # One free casting of each spell learned, regained on a Long Rest.
         self._USES = FeatureUses(
-            max_uses=len(self._learned()), regain_all_on="long rest"
+            max_uses=len(self._learned()), regain_all=RegainedOn.LONG_REST
         )
         super().__init__(character_level, ability)
 
@@ -5365,7 +5364,7 @@ class YsgardianWarrior(_GreaterPlanarPact):
     _PACT = "Upper Planes Pact"
     _ABILITIES = (Ability.STRENGTH, Ability.DEXTERITY, Ability.CONSTITUTION)
     # Ysgardian Spirit.
-    _USES = FeatureUses(max_uses=1, regain_all_on="short or long rest")
+    _USES = FeatureUses(max_uses=1, regain_all=RegainedOn.SHORT_OR_LONG_REST)
 
     def __init__(self, character_level: int, ability: Ability):
         super().__init__(character_level, ability, usage_tags=["buff", "damage"])

@@ -1,4 +1,5 @@
 from Model.Content.Feature import (
+    RegainedOn,
     ActionType,
     Feature,
     FeatureActivation,
@@ -63,7 +64,7 @@ class DetectPortal(Feature):
             origin="Horizon Walker Ranger Level 3",
             activation=FeatureActivation(action_type=ActionType.ACTION, range="1 Mile"),
             usage_tags=["utility"],
-            uses=FeatureUses(max_uses=1, regain_all_on="short or long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.SHORT_OR_LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -160,7 +161,7 @@ class EtherealStep(Feature):
                 duration="Until End of Current Turn",
             ),
             usage_tags=["utility"],
-            uses=FeatureUses(max_uses=1, regain_all_on="short or long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.SHORT_OR_LONG_REST),
         )
 
     def granted_spells(self) -> list[FeatureSpell]:

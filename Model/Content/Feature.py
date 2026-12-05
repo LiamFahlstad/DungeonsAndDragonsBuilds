@@ -28,6 +28,37 @@ from Model.View import CharacterView
 # use them without importing this module; import them from either.
 
 
+class RegainedOn(str, Enum):
+    """Cadence on which a feature's expended resource (uses, hit points, etc.)
+    comes back, as stated in the feature's own description."""
+
+    SHORT_REST = "short_rest"
+    LONG_REST = "long_rest"
+    SHORT_OR_LONG_REST = "short_or_long_rest"
+    # "When you roll Initiative [and have no uses left], you regain ..." - a
+    # recurring 5e pattern distinct from rest cadences (Rage, Bardic
+    # Inspiration, Focus Points, Superiority Dice, Psionic Energy Dice, etc.
+    # all have a high-level feature that refunds one use on an initiative roll).
+    INITIATIVE_ROLL = "initiative_roll"
+    # A regain condition tied to something other than a rest/time cadence or
+    # an initiative roll (e.g. "on a kill", "when you cast a spell").
+    OTHER = "other"
+
+    @property
+    def label(self) -> str:
+        """The cadence as a card or log line words it: "short or long rest"."""
+        return _REGAINED_ON_LABELS[self]
+
+
+_REGAINED_ON_LABELS = {
+    RegainedOn.SHORT_REST: "short rest",
+    RegainedOn.LONG_REST: "long rest",
+    RegainedOn.SHORT_OR_LONG_REST: "short or long rest",
+    RegainedOn.INITIATIVE_ROLL: "initiative roll",
+    RegainedOn.OTHER: "other",
+}
+
+
 @dataclass
 class FeatureUses:
     """Limited-use tracking for a feature, rendered as checkbox slots on its card.
@@ -41,12 +72,15 @@ class FeatureUses:
     """
 
     max_uses: int
-    # Reset cadence label for full recovery, e.g. "long rest", "short rest", "dawn".
-    regain_all_on: str | None = None
-    # (count, cadence) for partial recovery on a shorter rest, e.g. (1, "short rest").
-    # If both this and regain_all_on are set, renders as "Regain <n> on a <cadence>,
-    # all on a <regain_all_on>."
-    regain_x_on: tuple[int, str] | None = None
+    # When every spent use comes back, e.g. RegainedOn.LONG_REST.
+    regain_all: RegainedOn | None = None
+    # (count, cadence) for partial recovery on a shorter rest, e.g.
+    # (1, RegainedOn.SHORT_REST). With regain_all, the card reads "Regain 1 box
+    # on a short rest, all on a long rest."
+    regain_some: tuple[int, RegainedOn] | None = None
+    # Card text for a regain_all its RegainedOn can't word on its own, e.g.
+    # "1d4 long rests" (LONG_REST) or "Wild Shape use" (OTHER, which needs one).
+    cadence_label: str | None = None
     # Short plain-English fragment describing how to derive the build's real current
     # count from the max shown by the boxes (e.g. "equal to your proficiency bonus.").
     current_formula: str | None = None
@@ -62,6 +96,32 @@ class FeatureUses:
                 f"gained_at has {len(self.gained_at)} entries but max_uses is "
                 f"{self.max_uses} - it needs one level per box"
             )
+        cadences = [self.regain_all] if self.regain_all is not None else []
+        if self.regain_some is not None:
+            cadences.append(self.regain_some[1])
+        for cadence in cadences:
+            if not isinstance(cadence, RegainedOn):
+                raise TypeError(f"a cadence must be a RegainedOn, not {cadence!r}")
+        if self.cadence_label is not None and self.regain_all is None:
+            raise ValueError("cadence_label words regain_all, which is unset")
+        if self.regain_all is RegainedOn.OTHER and self.cadence_label is None:
+            raise ValueError("RegainedOn.OTHER needs a cadence_label to show")
+
+    @property
+    def regain_all_on(self) -> str | None:
+        """regain_all as card text ("long rest"), for the reset label under
+        the use boxes (Presentation/Html.py's render_slot_boxes)."""
+        if self.regain_all is None:
+            return None
+        return self.cadence_label or self.regain_all.label
+
+    @property
+    def regain_x_on(self) -> tuple[int, str] | None:
+        """regain_some as (count, card text): (1, "short rest")."""
+        if self.regain_some is None:
+            return None
+        count, cadence = self.regain_some
+        return count, cadence.label
 
 
 @attr.frozen
@@ -153,43 +213,6 @@ class FeatureDice:
         if self.scales_with is None:
             return self.at_level(character.character_level)
         return self.at_level(character.get_class_level(self.scales_with))
-
-
-class RegainedOn(str, Enum):
-    """Cadence on which a feature's expended resource (uses, hit points, etc.)
-    comes back, as stated in the feature's own description."""
-
-    SHORT_REST = "short_rest"
-    LONG_REST = "long_rest"
-    SHORT_OR_LONG_REST = "short_or_long_rest"
-    # "When you roll Initiative [and have no uses left], you regain ..." - a
-    # recurring 5e pattern distinct from rest cadences (Rage, Bardic
-    # Inspiration, Focus Points, Superiority Dice, Psionic Energy Dice, etc.
-    # all have a high-level feature that refunds one use on an initiative roll).
-    INITIATIVE_ROLL = "initiative_roll"
-    # A regain condition tied to something other than a rest/time cadence or
-    # an initiative roll (e.g. "on a kill", "when you cast a spell").
-    OTHER = "other"
-
-
-def regained_on_from_uses(uses: FeatureUses | None) -> RegainedOn | None:
-    """Derive RegainedOn from a FeatureUses.regain_all_on label, for features
-    (like feats) that state their cadence once in FeatureUses rather than
-    overriding Feature.regained_on themselves. Rest cadences win over an
-    initiative roll, since rests are what restore uses between fights."""
-    if uses is None or uses.regain_all_on is None:
-        return None
-    cadence = uses.regain_all_on.lower()
-    has_short, has_long = "short" in cadence, "long" in cadence
-    if has_short and has_long:
-        return RegainedOn.SHORT_OR_LONG_REST
-    if has_short:
-        return RegainedOn.SHORT_REST
-    if has_long:
-        return RegainedOn.LONG_REST
-    if "initiative" in cadence:
-        return RegainedOn.INITIATIVE_ROLL
-    return RegainedOn.OTHER
 
 
 class TimeUnit(Enum):

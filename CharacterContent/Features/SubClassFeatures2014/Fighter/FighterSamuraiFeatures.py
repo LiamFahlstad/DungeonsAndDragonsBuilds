@@ -78,7 +78,7 @@ class FightingSpirit(Feature):
                 duration="Until End of Current Turn",
             ),
             usage_tags=["buff"],
-            uses=FeatureUses(max_uses=3, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=3, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -238,7 +238,7 @@ class StrengthBeforeDeath(Feature):
             name="Strength Before Death",
             origin="Samurai Fighter Level 18",
             activation=FeatureActivation(action_type=ActionType.REACTION),
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

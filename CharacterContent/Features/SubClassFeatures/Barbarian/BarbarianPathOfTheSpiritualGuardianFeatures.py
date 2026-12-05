@@ -3,6 +3,7 @@ from Core.Definitions import (
     Ability,
 )
 from Model.Content.Feature import (
+    RegainedOn,
     ActionType,
     Feature,
     FeatureActivation,
@@ -132,7 +133,7 @@ class ConsultTheSpirits(Feature):
             name="Consult the Spirits",
             origin="Path Of The Spiritual Guardian Barbarian Level 10",
             usage_tags=["utility"],
-            uses=FeatureUses(max_uses=1, regain_all_on="short or long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.SHORT_OR_LONG_REST),
         )
 
     def granted_spells(self) -> list[FeatureSpell]:

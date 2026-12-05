@@ -48,7 +48,7 @@ from CharacterContent.Features.CharacterFeats import (
     OriginFeats,
 )
 from CharacterContent.Features.CombatFeatures import FightingStyles
-from Model.Content.Feature import FeatureUses, RegainedOn, regained_on_from_uses
+from Model.Content.Feature import FeatureUses, RegainedOn
 from Model.Content.Improvements import SkillProficiency
 from Core.Definitions import (
     Ability,
@@ -924,17 +924,39 @@ class TestRegainedOn:
         assert OriginFeats.ArcaneEloquence(CHA).regained_on(make_character()) is None
 
     @pytest.mark.parametrize(
-        "label,expected",
+        "cadence,label",
         [
-            ("long rest", RegainedOn.LONG_REST),
-            ("short rest", RegainedOn.SHORT_REST),
-            ("short or long rest", RegainedOn.SHORT_OR_LONG_REST),
-            ("initiative roll", RegainedOn.INITIATIVE_ROLL),
-            ("dawn", RegainedOn.OTHER),
+            (RegainedOn.LONG_REST, "long rest"),
+            (RegainedOn.SHORT_REST, "short rest"),
+            (RegainedOn.SHORT_OR_LONG_REST, "short or long rest"),
+            (RegainedOn.INITIATIVE_ROLL, "initiative roll"),
         ],
     )
-    def test_regained_on_from_uses_maps_cadence_labels(self, label, expected):
-        assert regained_on_from_uses(FeatureUses(1, regain_all_on=label)) == expected
+    def test_the_card_text_comes_from_the_cadence(self, cadence, label):
+        assert FeatureUses(1, regain_all=cadence).regain_all_on == label
+
+    def test_a_partial_regain_reads_as_count_and_text(self):
+        uses = FeatureUses(
+            2, regain_all=RegainedOn.LONG_REST, regain_some=(1, RegainedOn.SHORT_REST)
+        )
+        assert uses.regain_x_on == (1, "short rest")
+
+    def test_a_cadence_label_overrides_the_card_text_only(self):
+        uses = FeatureUses(
+            1, regain_all=RegainedOn.LONG_REST, cadence_label="1d4 long rests"
+        )
+        assert (uses.regain_all, uses.regain_all_on) == (
+            RegainedOn.LONG_REST,
+            "1d4 long rests",
+        )
+
+    def test_a_cadence_must_be_a_regained_on(self):
+        with pytest.raises(TypeError):
+            FeatureUses(1, regain_all="long rest")  # type: ignore[arg-type]
+
+    def test_other_needs_a_label(self):
+        with pytest.raises(ValueError):
+            FeatureUses(1, regain_all=RegainedOn.OTHER)
 
 
 class TestSpeedy:

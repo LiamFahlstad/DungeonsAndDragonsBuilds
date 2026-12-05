@@ -40,6 +40,7 @@ from Combat.Fight.rests import (
     regain_pact_slots,
 )
 from Core.Definitions import Condition
+from Model.Content.Feature import RegainedOn
 from Utils.QtMessages import install_qt_message_handler
 
 from .app import CombatAppQt
@@ -59,12 +60,14 @@ def _build_party_state(player_log_path: str, campaign: Campaign) -> CombatAppQt:
     )
 
 
-def _restore_feature_uses(app: CombatAppQt, char: dict, cadences: set, note: str):
+def _restore_feature_uses(
+    app: CombatAppQt, char: dict, cadences: set[RegainedOn], rest: RegainedOn
+):
     """char regains its feature uses of a rest of `cadences`
     (regain_feature_uses), one logged event each."""
-    for name in regain_feature_uses(char, cadences, note):
+    for name in regain_feature_uses(char, cadences, rest):
         app._log_event(
-            f"{char['name']} regains a use of {name} ({note})",
+            f"{char['name']} regains a use of {name} ({rest.label})",
             character=char["name"],
             action=Action.REGAIN_FEATURE_CHARGE,
             value=name,
@@ -112,7 +115,7 @@ def short_rest_dialog(app: CombatAppQt, parent: QWidget | None = None) -> QDialo
     (Combat/PartyAllies.py). Returned unopened; the caller exec()s it."""
     players = [c for c in app.characters if c.get("_is_player")]
     for char in players:
-        _restore_feature_uses(app, char, SHORT_REST_CADENCES, note="short rest")
+        _restore_feature_uses(app, char, SHORT_REST_CADENCES, RegainedOn.SHORT_REST)
         _restore_pact_slots(app, char, note="short rest")
     players += app._party_allies_to_rest()
 

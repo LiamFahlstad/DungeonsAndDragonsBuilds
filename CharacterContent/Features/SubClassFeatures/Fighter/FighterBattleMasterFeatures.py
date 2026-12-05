@@ -30,7 +30,7 @@ class SuperiorityDice(Feature):
             origin="Battle Master Fighter Level 3",
             uses=FeatureUses(
                 max_uses=6,
-                regain_all_on="short or long rest",
+                regain_all=RegainedOn.SHORT_OR_LONG_REST,
                 current_formula="Current amount: 4, increasing to 5 at Fighter level 7 and 6 at Fighter level 15.",
                 gained_at=[3, 3, 3, 3, 7, 15],
             ),
@@ -156,7 +156,7 @@ class KnowYourEnemy(Feature):
                 action_type=ActionType.BONUS_ACTION, range="30 Feet"
             ),
             usage_tags=["utility"],
-            uses=FeatureUses(max_uses=1, regain_all_on="long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":

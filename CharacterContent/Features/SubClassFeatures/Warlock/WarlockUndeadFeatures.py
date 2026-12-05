@@ -28,7 +28,7 @@ class FormOfDread(Feature):
             usage_tags=["heal", "buff", "control"],
             uses=FeatureUses(
                 max_uses=MAX_ABILITY_MODIFIER,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your Charisma modifier.",
             ),
         )
@@ -174,7 +174,7 @@ class NecroticHusk(Feature):
             usage_tags=["buff", "damage"],
             uses=FeatureUses(
                 max_uses=1,
-                regain_all_on="short or long rest",
+                regain_all=RegainedOn.SHORT_OR_LONG_REST,
                 current_formula="Used by Unholy Resuscitation.",
             ),
         )

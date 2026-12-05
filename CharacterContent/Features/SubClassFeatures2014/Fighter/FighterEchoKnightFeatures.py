@@ -176,7 +176,7 @@ class UnleashIncarnation(Feature):
             usage_tags=["damage"],
             uses=FeatureUses(
                 max_uses=MAX_ABILITY_MODIFIER,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your Constitution modifier.",
             ),
         )
@@ -264,7 +264,7 @@ class ShadowMartyr(Feature):
                 action_type=ActionType.REACTION, range="5 Feet"
             ),
             usage_tags=["buff"],
-            uses=FeatureUses(max_uses=1, regain_all_on="short or long rest"),
+            uses=FeatureUses(max_uses=1, regain_all=RegainedOn.SHORT_OR_LONG_REST),
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -304,7 +304,7 @@ class ReclaimPotential(Feature):
             usage_tags=["buff"],
             uses=FeatureUses(
                 max_uses=MAX_ABILITY_MODIFIER,
-                regain_all_on="long rest",
+                regain_all=RegainedOn.LONG_REST,
                 current_formula="Current amount: equal to your Constitution modifier.",
             ),
         )
