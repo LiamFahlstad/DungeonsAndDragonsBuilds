@@ -62,8 +62,8 @@ from Model.Content.CombatModifiers import (
 )
 from Model.Creatures.Combatants import Visibility
 from tests._combat_ui import make_ui, open_dialog
+from Combat.Effects.roll_modes import ADVANTAGE, NEUTRAL
 
-NEUTRAL = "Neutral"
 BLESS = D20Bonus((D20Test.ATTACK_ROLL, D20Test.SAVING_THROW), "1d4")
 HALF, THREE_QUARTERS = (
     Visibility.HALF_COVER.value,
@@ -309,7 +309,7 @@ def test_an_effects_attacks_against_and_resistance_count():
     target = _with("Lit")
     give_modifiers(target, "Lit", (AttacksAgainst(RollMode.ADVANTAGE),))
     plan = attack_plan(_with(name="Pirate"), target, NEUTRAL)
-    assert plan.mode == "Advantage"
+    assert plan.mode == ADVANTAGE
     assert plan.notes == ("Tiger's Lit: Advantage",)
     raging = _with("Raging")
     give_modifiers(raging, "Raging", (Resistance((DamageType.SLASHING,)),))

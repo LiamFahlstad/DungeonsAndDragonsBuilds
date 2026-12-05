@@ -37,8 +37,7 @@ from Model.Content.RulesConditions import (
     conditions_given_by,
     conditions_with,
 )
-
-ADVANTAGE, DISADVANTAGE, NEUTRAL = "Advantage", "Disadvantage", "Neutral"
+from Combat.Effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
 
 
 def _with(*conditions: str, name: str = "Tiger") -> dict:
@@ -212,7 +211,7 @@ def test_prone_counts_with_the_attackers_distance(feet, mode):
     the note says why."""
     plan = attack_plan(_with(name="Pirate"), _with("Prone"), NEUTRAL, distance_ft=feet)
     assert plan.mode == mode
-    assert plan.notes == (f"Tiger is Prone, attacker {feet} ft. away: {mode}",)
+    assert plan.notes == (f"Tiger is Prone, attacker {feet} ft. away: {mode.value}",)
 
 
 def test_prone_without_an_attacker_or_a_distance_stays_a_note():

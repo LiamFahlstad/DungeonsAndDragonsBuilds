@@ -81,6 +81,7 @@ from Combat.Fight.saves import (
     roll_bonuses,
     roll_extra_damage,
 )
+from .roll_mode_box import roll_mode_in
 from .trigger_prompt import ask_triggers
 from Combat.Fight.player_knowledge import _player_names, _seen
 from .player_view import (
@@ -386,7 +387,7 @@ class TurnPanelMixin(CombatWindowState):
         hit: bool | None = None
         notes: tuple[str, ...] = ()
         if action.to_hit is not None:
-            mode = self.roll_mode_combo.currentText()
+            mode = roll_mode_in(self.roll_mode_combo)
             target = (
                 self.target_characters[0] if len(self.target_characters) == 1 else None
             )

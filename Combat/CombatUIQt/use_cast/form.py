@@ -14,6 +14,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from typing import TypeVar
 
+from Combat.Effects.roll_modes import NEUTRAL
 from Combat.Fight.amounts import parse_amount
 from Combat.Fight.attack_rolls import AttackRoll, parse_attack_roll
 from Combat.Fight.saves import (
@@ -28,6 +29,7 @@ from Combat.Fight.saves import (
     read_damage,
     read_hit_points,
 )
+from Core.Definitions import DiceRollCondition
 
 _NATURAL_ROLL = re.compile(r"nat(?:ural)?\s*\d+", re.IGNORECASE)
 _WHOLE_NUMBER = re.compile(r"-?\d+")
@@ -252,7 +254,7 @@ class FormValues:
     cover_origin: list | None = None
     attack_bonus: int = 0
     dc: int = 0
-    mode: str = "Neutral"
+    mode: DiceRollCondition = NEUTRAL
     half_on_save: bool = True
     use_legendary_resistance: bool = False
     repeat_save: bool = False

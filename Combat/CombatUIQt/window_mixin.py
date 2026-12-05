@@ -23,6 +23,7 @@ from PyQt6.QtWidgets import (
 from Combat.Definitions import Phase
 from Core.Definitions import DamageType
 from Core.Definitions import get_damage_type_color
+from .roll_mode_box import add_roll_modes
 from .shortcuts import SHORTCUTS
 from .state import CombatWindowState, saved_label
 
@@ -518,7 +519,7 @@ class WindowMixin(CombatWindowState):
         roll_row = QHBoxLayout()
         roll_row.setSpacing(4)
         self.roll_mode_combo = QComboBox()
-        self.roll_mode_combo.addItems(["Neutral", "Advantage", "Disadvantage"])
+        add_roll_modes(self.roll_mode_combo)
         roll_row.addWidget(self.roll_mode_combo, stretch=2)
         roll_btn = QPushButton("Roll")
         roll_btn.clicked.connect(self._roll_d20)

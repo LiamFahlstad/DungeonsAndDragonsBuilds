@@ -1,6 +1,10 @@
 """d20 roll mixin for CombatAppQt (advantage/neutral/disadvantage)."""
 
 import random
+
+from Combat.Effects.roll_modes import ADVANTAGE, NEUTRAL
+
+from .roll_mode_box import roll_mode_in
 from .state import CombatWindowState
 
 
@@ -8,9 +12,9 @@ class RollsMixin(CombatWindowState):
     """Mixin for ad-hoc d20 rolls with advantage/disadvantage support."""
 
     def _roll_d20(self):
-        mode = self.roll_mode_combo.currentText()
+        mode = roll_mode_in(self.roll_mode_combo)
 
-        if mode == "Neutral":
+        if mode is NEUTRAL:
             roll = random.randint(1, 20)
             self.roll_result_label.setText(
                 f'<span style="color:#eaeaea;">{roll}</span>'
@@ -18,7 +22,7 @@ class RollsMixin(CombatWindowState):
             return
 
         first, second = random.randint(1, 20), random.randint(1, 20)
-        if mode == "Advantage":
+        if mode is ADVANTAGE:
             keep, drop = max(first, second), min(first, second)
             keep_color = "#2ecc71"
         else:  # Disadvantage

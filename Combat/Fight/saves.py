@@ -18,8 +18,10 @@ from Combat.Effects.modifiers import (
     immune_to_condition,
     modifiers_on,
 )
+from Combat.Effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL, saved_mode
 from Combat.Effects.roll_plans import save_plan
 from Combat.Effects.triggers import on_party_side
+from Core.Definitions import DiceRollCondition, combine_roll_conditions
 from Core.Dice import Dice
 from Core.Rules import SPELL_SAVE_DC_BASE, ability_modifier
 from Model.Content.CombatArea import CombatArea
@@ -47,7 +49,6 @@ ABILITIES = (
     ("Wisdom", "WIS"),
     ("Charisma", "CHA"),
 )
-ROLL_MODES = ("Neutral", "Advantage", "Disadvantage")
 DEFAULT_SAVE_DC = 13
 DEFAULT_ATTACK_BONUS = 0
 # How the Custom dialog decides who an effect lands on.
@@ -126,7 +127,7 @@ class CustomEffect:
     # is affected.
     ability: str | None = None
     dc: int = 0
-    mode: str = "Neutral"  # for the attack roll too
+    mode: DiceRollCondition = NEUTRAL  # for the attack roll too
     half_on_save: bool = True
     use_legendary_resistance: bool = False
     # The condition ends on a save at the end of each of the target's turns.
@@ -377,21 +378,28 @@ def damage_text(rolls: Iterable[DamageRoll]) -> str:
     )
 
 
-def save_modifier(char: dict, ability: str) -> int:
-    """What char adds to a saving throw of `ability` ("STR", ...): its saving
-    throw if the stat block lists one, otherwise its ability modifier."""
-    saving_throws = char.get("Saving Throws") or {}
-    if ability in saving_throws:
-        return saving_throws[ability]
+def ability_modifier_of(char: dict, ability: str) -> int:
+    """Char's ability modifier for `ability` ("DEX", ...: the short names its
+    "Ability Scores" are kept under), from its score; 0 without one."""
     scores = char.get("Ability Scores") or {}
     return ability_modifier(scores[ability]) if ability in scores else 0
 
 
-def _roll_d20(mode: str) -> int:
+def save_modifier(char: dict, ability: str) -> int:
+    """What char adds to a saving throw of `ability` ("STR", ...): its saving
+    throw if the stat block lists one, otherwise its ability modifier. The
+    cards, the info panel and the Player Screen show this too."""
+    saving_throws = char.get("Saving Throws") or {}
+    if ability in saving_throws:
+        return saving_throws[ability]
+    return ability_modifier_of(char, ability)
+
+
+def _roll_d20(mode: DiceRollCondition) -> int:
     first, second = random.randint(1, 20), random.randint(1, 20)
-    if mode == "Advantage":
+    if mode is ADVANTAGE:
         return max(first, second)
-    return min(first, second) if mode == "Disadvantage" else first
+    return min(first, second) if mode is DISADVANTAGE else first
 
 
 def roll_bonuses(plan: RollPlan) -> tuple[int, tuple[str, ...]]:
@@ -411,7 +419,7 @@ def roll_save(
     char: dict,
     ability: str,
     dc: int,
-    mode: str,
+    mode: DiceRollCondition,
     typed: int | None = None,
     *,
     one_die_if_straight: bool = False,
@@ -440,7 +448,7 @@ def roll_save(
         return SaveResult(False, None, plan.auto_fail)
     if typed is not None:
         return SaveResult(typed >= dc, typed, ", ".join(plan.notes))
-    if one_die_if_straight and plan.mode == "Neutral":
+    if one_die_if_straight and plan.mode is NEUTRAL:
         d20 = random.randint(1, 20)
     else:
         d20 = _roll_d20(plan.mode)
@@ -458,8 +466,8 @@ def save_reminder(
     success from the effect's gates is a note, as the roll needn't be made."""
     gated = gated_save(char, against, _gate_label(against))
     if gated.succeeds or gated.no_save:
-        return RollPlan("Neutral", notes=(gated.succeeds or gated.no_save,))
-    plan = save_plan(char, ability, "Neutral", against=against, extra=gated.sources)
+        return RollPlan(NEUTRAL, notes=(gated.succeeds or gated.no_save,))
+    plan = save_plan(char, ability, NEUTRAL, against=against, extra=gated.sources)
     return replace(plan, notes=(*plan.notes, *gated.notes))
 
 
@@ -547,18 +555,13 @@ def roll_repeat_save(
         is_spell_name(source) if source else None,
         (effect["name"], *entry.get("also", ())),
     )
-    mode = entry["mode"]
+    # The record keeps its modes as text (saved_mode reads older ones too);
+    # two together cancel out as the rules have it.
+    mode = saved_mode(entry["mode"])
     if on_damage:
-        mode = combined_mode(mode, entry.get("on_damage") or "Neutral")
+        both = (mode, saved_mode(entry.get("on_damage")))
+        mode = combine_roll_conditions(both)
     return roll_save(char, entry["ability"], entry["dc"], mode, typed, against=against)
-
-
-def combined_mode(first: str, second: str) -> str:
-    """Two roll modes together: Advantage and Disadvantage cancel out, as
-    the rules have it, and Neutral ("Normal" in older records) adds
-    nothing."""
-    modes = {first, second} - {"Neutral", "Normal", None}
-    return modes.pop() if len(modes) == 1 else "Neutral"
 
 
 def roll_planned_attack(

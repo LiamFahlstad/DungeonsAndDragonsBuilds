@@ -32,8 +32,7 @@ from Combat.Monsters.CR_0.monsters import Wolf
 from Core.Definitions import CharacterClass
 from Core.Dice import Dice
 from tests._combat_ui import make_ui
-
-NEUTRAL = "Neutral"
+from Combat.Effects.roll_modes import ADVANTAGE, NEUTRAL
 
 
 class _Sheet:
@@ -183,7 +182,7 @@ def test_an_ally_within_5_feet_of_the_target_gives_advantage():
     near = _feet({("Wolf 2", "Clover"): 5})
     found = pack_tactics(wolf, clover, [wolf, other, clover], near)
     plan = attack_plan(wolf, clover, NEUTRAL, extra=found)
-    assert plan.mode == "Advantage"
+    assert plan.mode == ADVANTAGE
     assert plan.notes == ("Pack Tactics (Wolf 2 5 ft. from the target): Advantage",)
 
 
@@ -238,9 +237,7 @@ def test_the_fight_counts_pack_tactics_from_the_map(tmp_path):
     first[POSITION_KEY], target[POSITION_KEY] = [0, 0], [1, 0]
     second[POSITION_KEY] = [2, 0]  # beside Clover
     reach = ui.fight.range_check(first, target, None)
-    assert (
-        attack_plan(first, target, NEUTRAL, extra=reach.modifiers).mode == "Advantage"
-    )
+    assert attack_plan(first, target, NEUTRAL, extra=reach.modifiers).mode == ADVANTAGE
     second[POSITION_KEY] = [5, 0]  # 15 ft. off
     reach = ui.fight.range_check(first, target, None)
     assert attack_plan(first, target, NEUTRAL, extra=reach.modifiers).mode == NEUTRAL

@@ -40,6 +40,7 @@ from Core.Definitions import Condition, Sense
 from Model.Content.CombatModifiers import AttacksAgainst, Modifier, RollMode, Vision
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
 from Model.Creatures.Combatants import Visibility
+from Combat.Effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
 
 
 def _creature(name: str, at=None, **keys: Any) -> dict:
@@ -251,17 +252,15 @@ SEEN = Seen(True)
 
 def test_without_the_map_invisible_is_only_noted():
     ghost = _creature("Ghost", conditions=["Invisible"])
-    plan = attack_plan(_creature("Fighter"), ghost, "Neutral")
-    assert plan.mode == "Neutral"
+    plan = attack_plan(_creature("Fighter"), ghost, NEUTRAL)
+    assert plan.mode == NEUTRAL
     assert any("(not counted)" in note for note in plan.notes)
 
 
 def test_an_unseen_invisible_target_gives_disadvantage():
     ghost = _creature("Ghost", conditions=["Invisible"])
-    plan = attack_plan(
-        _creature("Fighter"), ghost, "Neutral", sight=Sight(UNSEEN, SEEN)
-    )
-    assert plan.mode == "Disadvantage"
+    plan = attack_plan(_creature("Fighter"), ghost, NEUTRAL, sight=Sight(UNSEEN, SEEN))
+    assert plan.mode == DISADVANTAGE
     assert plan.notes == (
         "Ghost is Invisible, the attacker doesn't see it (Ghost is Invisible):"
         " Disadvantage",
@@ -271,8 +270,8 @@ def test_an_unseen_invisible_target_gives_disadvantage():
 def test_an_invisible_attacker_seen_by_truesight_gets_no_advantage():
     ghost = _creature("Ghost", conditions=["Invisible"])
     sight = Sight(SEEN, Seen(True, "Truesight 60 ft."))
-    plan = attack_plan(ghost, _creature("Devil"), "Neutral", sight=sight)
-    assert plan.mode == "Neutral"
+    plan = attack_plan(ghost, _creature("Devil"), NEUTRAL, sight=sight)
+    assert plan.mode == NEUTRAL
     assert plan.notes == (
         "Ghost is Invisible: no Advantage, the target sees it (Truesight 60 ft.)",
     )
@@ -281,40 +280,34 @@ def test_an_invisible_attacker_seen_by_truesight_gets_no_advantage():
 def test_an_unseen_invisible_attacker_has_advantage():
     ghost = _creature("Ghost", conditions=["Invisible"])
     sight = Sight(SEEN, Seen(False, "Ghost is Invisible"))
-    assert attack_plan(ghost, _creature("Fighter"), "Neutral", sight=sight).mode == (
-        "Advantage"
+    assert attack_plan(ghost, _creature("Fighter"), NEUTRAL, sight=sight).mode == (
+        ADVANTAGE
     )
 
 
 def test_a_target_in_darkness_is_blindeds_disadvantage_for_the_attacker():
     sight = Sight(Seen(False, "Darkness at D1", obscured=True), SEEN)
-    plan = attack_plan(
-        _creature("Fighter"), _creature("Goblin"), "Neutral", sight=sight
-    )
-    assert plan.mode == "Disadvantage"
+    plan = attack_plan(_creature("Fighter"), _creature("Goblin"), NEUTRAL, sight=sight)
+    assert plan.mode == DISADVANTAGE
     assert plan.notes == ("Fighter can't see Goblin (Darkness at D1): Disadvantage",)
 
 
 def test_an_attacker_in_darkness_has_advantage_on_a_target_that_cant_see_it():
     sight = Sight(SEEN, Seen(False, "Darkness at A1", obscured=True))
-    plan = attack_plan(
-        _creature("Goblin"), _creature("Fighter"), "Neutral", sight=sight
-    )
-    assert plan.mode == "Advantage"
+    plan = attack_plan(_creature("Goblin"), _creature("Fighter"), NEUTRAL, sight=sight)
+    assert plan.mode == ADVANTAGE
 
 
 def test_both_unseen_in_darkness_cancel_out():
     dark = Seen(False, "Darkness", obscured=True)
-    plan = attack_plan(
-        _creature("A"), _creature("B"), "Neutral", sight=Sight(dark, dark)
-    )
-    assert plan.mode == "Neutral"
+    plan = attack_plan(_creature("A"), _creature("B"), NEUTRAL, sight=Sight(dark, dark))
+    assert plan.mode == NEUTRAL
 
 
 def test_a_blinded_attacker_isnt_counted_twice():
     dark = Seen(False, "Fighter is Blinded")
     blinded = _creature("Fighter", conditions=["Blinded"])
-    plan = attack_plan(blinded, _creature("Goblin"), "Neutral", sight=Sight(dark, SEEN))
+    plan = attack_plan(blinded, _creature("Goblin"), NEUTRAL, sight=Sight(dark, SEEN))
     assert plan.notes == ("Fighter is Blinded: Disadvantage",)
 
 
@@ -325,11 +318,11 @@ def test_faerie_fires_advantage_counts_when_the_attacker_sees_it():
         Vision(outlined=True),
         AttacksAgainst(RollMode.ADVANTAGE, when="the attacker can see it"),
     )
-    plan = attack_plan(_creature("Fighter"), lit, "Neutral", sight=Sight(SEEN, SEEN))
-    assert plan.mode == "Advantage"
+    plan = attack_plan(_creature("Fighter"), lit, NEUTRAL, sight=Sight(SEEN, SEEN))
+    assert plan.mode == ADVANTAGE
     unseen = Sight(Seen(False, "Darkness", obscured=True), SEEN)
-    assert attack_plan(_creature("Fighter"), lit, "Neutral", sight=unseen).mode == (
-        "Disadvantage"
+    assert attack_plan(_creature("Fighter"), lit, NEUTRAL, sight=unseen).mode == (
+        DISADVANTAGE
     )
 
 
@@ -341,8 +334,8 @@ def test_dodge_counts_only_against_an_attacker_its_bearer_sees():
     )
     ghost = _creature("Ghost", conditions=["Invisible"])
     sight = Sight(SEEN, Seen(False, "Ghost is Invisible"))
-    plan = attack_plan(ghost, dodging, "Neutral", sight=sight)
-    assert plan.mode == "Advantage"  # Invisible's, and no Dodge
+    plan = attack_plan(ghost, dodging, NEUTRAL, sight=sight)
+    assert plan.mode == ADVANTAGE  # Invisible's, and no Dodge
     assert "Fighter's Dodge: no Disadvantage" in " ".join(plan.notes)
 
 

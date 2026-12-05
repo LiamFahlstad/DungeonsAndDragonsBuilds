@@ -19,6 +19,7 @@ from PyQt6.QtWidgets import (
 from Combat.Definitions import ConditionRule
 from Combat.Effects.active_effects import find_effect, timers
 from Combat.Effects.always_on import KEEPS_CONCENTRATION, feature_named
+from Combat.Effects.roll_modes import NEUTRAL
 from Combat.Effects.modifiers import (
     defenses_from_modifiers,
     hit_point_maximum,
@@ -27,10 +28,9 @@ from Combat.Effects.modifiers import (
 )
 from Combat.Fight.attack_rolls import armor_text
 from Combat.Fight.health import death_state
-from Combat.Fight.saves import save_reminder
+from Combat.Fight.saves import ability_modifier_of, save_modifier, save_reminder
 from .dialogs_mixin import _damage_entry_text, _speed_text
 from Core.Definitions import enum_text
-from Core.Rules import ability_modifier
 from Combat.Fight.monster_actions import (
     LEGENDARY_ACTIONS_PER_ROUND,
     legendary_actions_left,
@@ -349,7 +349,7 @@ class CardsMixin(CombatWindowState):
             # Caster's Advantage).
             reading = self.fight.with_auras(char)
             mode = save_reminder(reading, "CON", KEEPS_CONCENTRATION).mode
-            how = "" if mode == "Neutral" else f", {mode}"
+            how = "" if mode is NEUTRAL else f", {mode.value}"
             label = QLabel(f"DC {dc} CON ({self._con_save_mod(char):+d}{how})")
             label.setObjectName("statusLabel")
             layout.addWidget(label)
@@ -814,12 +814,10 @@ def _add_ability_rows(layout: QVBoxLayout, char: dict):
 
     # Always scores: no stat block or campaign log holds modifiers here, and a
     # Commoner's 10s are scores (+0), not +10 modifiers.
-    entries = []
-    for name, val in ability_scores.items():
-        mod = ability_modifier(val)
-        # Saving throws are already modifiers — do not convert
-        save = saving_throws.get(name, mod) if saving_throws else mod
-        entries.append((name[:3].upper(), mod, save))
+    entries = [
+        (name, ability_modifier_of(char, name), save_modifier(char, name))
+        for name in ability_scores
+    ]
 
     for row_idx in range(2):
         chunk = entries[row_idx * 3 : row_idx * 3 + 3]

@@ -106,6 +106,7 @@ from Model.Content.WeaponMasteryEffects import (
     mastery_note,
 )
 from tests._combat_ui import make_ui
+from Combat.Effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
 
 # ---------------------------------------------------------------------------
 # As data
@@ -395,7 +396,7 @@ def test_sap_from_a_longsword_hit_gives_the_ogre_disadvantage_once(fight, monkey
     record = find_effect(ogre, "Sap")
     assert record is not None and record["caster"] == edmund["name"]
     # Its next attack roll has Disadvantage.
-    assert attack_plan(ogre, edmund, "Neutral").mode == "Disadvantage"
+    assert attack_plan(ogre, edmund, NEUTRAL).mode == DISADVANTAGE
     # The Ogre's Greatclub button: rolled with Disadvantage, then Sap is used up.
     ui._select_character(ogre)
     ui._set_targets([edmund])
@@ -405,7 +406,7 @@ def test_sap_from_a_longsword_hit_gives_the_ogre_disadvantage_once(fight, monkey
     ui._use_monster_action(ogre, club)
     assert "Sap" not in ogre["conditions"]
     assert "Ogre's Sap is used up" in "\n".join(_lines(ui))
-    assert attack_plan(ogre, edmund, "Neutral").mode == "Neutral"
+    assert attack_plan(ogre, edmund, NEUTRAL).mode == NEUTRAL
     # One undo takes the roll back, and Sap with it.
     ui._undo_last()
     assert "Sap" in ogre["conditions"]
@@ -422,14 +423,14 @@ def test_vex_counts_only_for_its_wielders_next_roll(fight):
     edmund, thum, ogre = party["Edmund"], party["Thum"], ogres[0]
     _attack_with(ui, thum, "Shortsword", ogre)
     assert "Vex" in ogre["conditions"]
-    assert attack_plan(thum, ogre, "Neutral").mode == "Advantage"
+    assert attack_plan(thum, ogre, NEUTRAL).mode == ADVANTAGE
     # Not for Edmund, whose roll doesn't use it up.
-    assert attack_plan(edmund, ogre, "Neutral").mode == "Neutral"
+    assert attack_plan(edmund, ogre, NEUTRAL).mode == NEUTRAL
     assert used_up_by_attack(edmund, ogre) == []
     # With no attacker known, it's the GM's to judge.
     assert any(
         "if the attacker is Thum" in note
-        for note in attack_plan(None, ogre, "Neutral").notes
+        for note in attack_plan(None, ogre, NEUTRAL).notes
     )
     # Thum's next roll against it uses it up (it hits again: a new Vex).
     _attack_with(ui, thum, "Shortsword", ogre, roll="2")

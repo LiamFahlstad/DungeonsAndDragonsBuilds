@@ -84,6 +84,7 @@ from CharacterContent.Features.SubClassFeatures2014.Monk.MonkDrunkenMasterFeatur
 from Core.Definitions import Ability
 from Model.Content.CombatTriggers import TriggerEvent
 from tests._combat_ui import make_ui, open_dialog
+from Combat.Effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
 
 
 @pytest.fixture(autouse=True)
@@ -201,17 +202,17 @@ def test_dodge_gives_disadvantage_against_it_and_advantage_on_dex_saves(
     assert DODGE in player["conditions"]
     assert DODGE not in tiger["conditions"]
     assert player["action_uses"] == {"Action": 1}
-    assert attack_plan(tiger, player, "Neutral").mode == "Disadvantage"
-    assert save_plan(player, "DEX", "Neutral").mode == "Advantage"
-    assert save_plan(player, "STR", "Neutral").mode == "Neutral"
+    assert attack_plan(tiger, player, NEUTRAL).mode == DISADVANTAGE
+    assert save_plan(player, "DEX", NEUTRAL).mode == ADVANTAGE
+    assert save_plan(player, "STR", NEUTRAL).mode == NEUTRAL
 
 
 def test_dodge_isnt_counted_against_an_attacker_it_cant_see(tmp_path, monkeypatch):
     ui, player, tiger = _fight(tmp_path)
     _take(ui, monkeypatch, "Dodge")
     tiger["conditions"].append("Invisible")
-    plan = attack_plan(tiger, player, "Neutral")
-    assert plan.mode == "Neutral"
+    plan = attack_plan(tiger, player, NEUTRAL)
+    assert plan.mode == NEUTRAL
     assert any("Dodge (not counted)" in note for note in plan.notes)
 
 
@@ -229,7 +230,7 @@ def test_dodge_ends_when_its_taker_is_grappled(tmp_path, monkeypatch):
     _take(ui, monkeypatch, "Dodge")
     ui._add_condition_to(player, "Grappled", source=tiger)
     assert DODGE not in player["conditions"]
-    assert attack_plan(tiger, player, "Neutral").mode == "Neutral"
+    assert attack_plan(tiger, player, NEUTRAL).mode == NEUTRAL
 
 
 def test_dodge_counts_for_nothing_while_its_speed_is_0(tmp_path, monkeypatch):
@@ -237,10 +238,10 @@ def test_dodge_counts_for_nothing_while_its_speed_is_0(tmp_path, monkeypatch):
     ui, player, tiger = _fight(tmp_path)
     player["conditions"].append("Restrained")
     _take(ui, monkeypatch, "Dodge")
-    plan = attack_plan(tiger, player, "Neutral")
+    plan = attack_plan(tiger, player, NEUTRAL)
     # Restrained's own Advantage only, not cancelled by the Dodge.
-    assert plan.mode == "Advantage"
-    assert save_plan(player, "DEX", "Neutral").mode == "Disadvantage"
+    assert plan.mode == ADVANTAGE
+    assert save_plan(player, "DEX", NEUTRAL).mode == DISADVANTAGE
 
 
 # ---------------------------------------------------------------------------
@@ -374,9 +375,9 @@ def test_help_gives_the_next_attack_against_the_enemy_advantage(tmp_path, monkey
     # nor the Tiger's allies'.
     ally = {"name": "Clover", "_is_player": True, "conditions": []}
     tigers_friend = {"name": "Panther", "conditions": []}
-    assert attack_plan(ally, tiger, "Neutral").mode == "Advantage"
-    assert attack_plan(player, tiger, "Neutral").mode == "Neutral"
-    assert attack_plan(tigers_friend, tiger, "Neutral").mode == "Neutral"
+    assert attack_plan(ally, tiger, NEUTRAL).mode == ADVANTAGE
+    assert attack_plan(player, tiger, NEUTRAL).mode == NEUTRAL
+    assert attack_plan(tigers_friend, tiger, NEUTRAL).mode == NEUTRAL
     ui._use_up_badges(player, tiger)
     assert HELP in tiger["conditions"]
     assert f"{player['name']} takes the Help action (Assist an Attack Roll)" in _log(ui)
@@ -394,7 +395,7 @@ def test_hide_is_hidden_and_invisible_until_its_next_attack_roll(tmp_path, monke
     _take(ui, monkeypatch, "Hide")
     assert HIDDEN in player["conditions"]
     assert "Invisible" in player["conditions"]
-    assert attack_plan(player, tiger, "Neutral").mode == "Advantage"
+    assert attack_plan(player, tiger, NEUTRAL).mode == ADVANTAGE
     # Its attack roll: Hidden is used up, and the Invisible it stood for goes.
     monkeypatch.setattr(random, "randint", lambda low, high: 15)
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
@@ -438,7 +439,7 @@ def test_patient_defense_gives_the_dodge_actions_badge(tmp_path, monkeypatch):
     _take(ui, monkeypatch, "Patient Defense: Disengage and Dodge")
     assert DODGE in monk["conditions"]
     assert DISENGAGE in monk["conditions"]
-    assert attack_plan(tiger, monk, "Neutral").mode == "Disadvantage"
+    assert attack_plan(tiger, monk, NEUTRAL).mode == DISADVANTAGE
     assert monk["action_uses"] == {"Bonus Action": 1}
     # Each keeps its own duration: the Disengage ends with this turn, the
     # Dodge at the start of the monk's next.

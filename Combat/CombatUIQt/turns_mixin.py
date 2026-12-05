@@ -31,7 +31,7 @@ from Combat.Effects.triggers import InitiativeOutcome
 from Combat.Summons import follows_owner, numbered, place_after_owners
 
 from Combat.Fight.stats import _default_stats
-from Core.Rules import ability_modifier
+from Combat.Fight.saves import ability_modifier_of
 from .state import CombatWindowState
 from .undo import undoable
 
@@ -199,21 +199,13 @@ class TurnsMixin(CombatWindowState):
         if self.settings.source_follows_turn and active is not None:
             self._select_character(active)
 
-    @staticmethod
-    def _dex_mod(char: dict) -> int:
-        ability_scores = char.get("Ability Scores") or {}
-        for key in ("DEXTERITY", "Dexterity", "Dex", "DEX"):
-            if key in ability_scores:
-                return ability_modifier(ability_scores[key])
-        return 0
-
     def _add_initiative_row(self, unit: list[dict]):
         """Build and append one initiative-entry row for unit (one combatant,
         or an initiative group, which rolls once with its first member's
         modifier). Used both while building the initiative screen from scratch
         and to append a row for a combatant added mid-setup via Add Combatant."""
         char = unit[0]
-        mod = self._dex_mod(char)
+        mod = ability_modifier_of(char, "DEX")
 
         row_widget = QWidget()
         row_layout = QHBoxLayout(row_widget)
@@ -299,7 +291,7 @@ class TurnsMixin(CombatWindowState):
         """Roll char's initiative (a summon with its own, summoned during the
         fight) and put it in the turn order by it (Fight.place_in_turn_order).
         Returns the roll."""
-        value = random.randint(1, 20) + self._dex_mod(char)
+        value = random.randint(1, 20) + ability_modifier_of(char, "DEX")
         self.fight.place_in_turn_order(char, value)
         return value
 
@@ -443,7 +435,7 @@ class TurnsMixin(CombatWindowState):
         return container
 
     def _roll_initiative(self, unit: list[dict]):
-        result = random.randint(1, 20) + self._dex_mod(unit[0])
+        result = random.randint(1, 20) + ability_modifier_of(unit[0], "DEX")
         inp = self._initiative_inputs[id(unit[0])]
         inp.setText(str(result))
         inp.setStyleSheet("background-color: #1a3a1a; border: 1px solid #2ecc71;")
@@ -561,7 +553,7 @@ class TurnsMixin(CombatWindowState):
             order_with_initiative = resolved
         elif tied_groups:
             order_with_initiative.sort(
-                key=lambda x: (x[0], self._dex_mod(x[1][0])), reverse=True
+                key=lambda x: (x[0], ability_modifier_of(x[1][0], "DEX")), reverse=True
             )
 
         sorted_chars = [c for _, unit in order_with_initiative for c in unit]

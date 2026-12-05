@@ -64,6 +64,7 @@ from Model.Content.Feature import Feature
 from Model.Creatures.Combatants import DamageTypeEntry, Visibility
 from tests._combat_ui import answer_out_of_resources, make_ui, open_dialog
 from tests._combat_ui import described
+from Combat.Effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
 
 FIRE = DamageType.FIRE.value
 
@@ -163,23 +164,23 @@ def test_save_modifier(char, ability, modifier):
 @pytest.mark.parametrize("d20, success", [(12, True), (11, False)])
 def test_meeting_the_dc_saves(monkeypatch, d20, success):
     _d20s(monkeypatch, d20)
-    result = roll_save({"Saving Throws": {"DEX": 3}}, "DEX", 15, "Neutral")
+    result = roll_save({"Saving Throws": {"DEX": 3}}, "DEX", 15, NEUTRAL)
     assert result.success is success
     assert result.total == d20 + 3
 
 
 def test_a_natural_20_is_nothing_special_on_a_save(monkeypatch):
     _d20s(monkeypatch, 20)
-    assert not roll_save({"Saving Throws": {"DEX": -1}}, "DEX", 25, "Neutral").success
+    assert not roll_save({"Saving Throws": {"DEX": -1}}, "DEX", 25, NEUTRAL).success
 
 
 def test_a_natural_1_is_nothing_special_on_a_save(monkeypatch):
     _d20s(monkeypatch, 1)
-    assert roll_save({"Saving Throws": {"DEX": 9}}, "DEX", 10, "Neutral").success
+    assert roll_save({"Saving Throws": {"DEX": 9}}, "DEX", 10, NEUTRAL).success
 
 
 @pytest.mark.parametrize(
-    "mode, total", [("Neutral", 4), ("Advantage", 17), ("Disadvantage", 4)]
+    "mode, total", [(NEUTRAL, 4), (ADVANTAGE, 17), (DISADVANTAGE, 4)]
 )
 def test_roll_modes(monkeypatch, mode, total):
     rolls = iter([4, 17])
@@ -196,7 +197,7 @@ def test_automatic_failures(condition, ability):
         {"conditions": [condition], "Saving Throws": {ability: 99}},
         ability,
         5,
-        "Neutral",
+        NEUTRAL,
     )
     assert not result.success
     assert result.total is None
@@ -204,18 +205,18 @@ def test_automatic_failures(condition, ability):
 
 
 def test_an_automatic_failure_beats_a_typed_total():
-    assert not roll_save({"conditions": ["Stunned"]}, "DEX", 5, "Neutral", 30).success
+    assert not roll_save({"conditions": ["Stunned"]}, "DEX", 5, NEUTRAL, 30).success
 
 
 def test_automatic_failure_is_only_strength_and_dexterity(monkeypatch):
     _d20s(monkeypatch, 15)
-    assert roll_save({"conditions": ["Stunned"]}, "WIS", 10, "Neutral").success
+    assert roll_save({"conditions": ["Stunned"]}, "WIS", 10, NEUTRAL).success
 
 
 def test_restrained_gives_disadvantage_on_dexterity(monkeypatch):
     rolls = iter([4, 17])
     monkeypatch.setattr(random, "randint", lambda low, high: next(rolls))
-    result = roll_save({"conditions": ["Restrained"]}, "DEX", 10, "Neutral")
+    result = roll_save({"conditions": ["Restrained"]}, "DEX", 10, NEUTRAL)
     assert result.total == 4
     assert "Disadvantage" in result.note
 
@@ -223,20 +224,18 @@ def test_restrained_gives_disadvantage_on_dexterity(monkeypatch):
 def test_restrained_cancels_advantage(monkeypatch):
     rolls = iter([4, 17])
     monkeypatch.setattr(random, "randint", lambda low, high: next(rolls))
-    assert roll_save({"conditions": ["Restrained"]}, "DEX", 10, "Advantage").total == 4
+    assert roll_save({"conditions": ["Restrained"]}, "DEX", 10, ADVANTAGE).total == 4
 
 
 def test_restrained_is_only_dexterity(monkeypatch):
     rolls = iter([17, 4])
     monkeypatch.setattr(random, "randint", lambda low, high: next(rolls))
-    assert roll_save({"conditions": ["Restrained"]}, "WIS", 10, "Neutral").total == 17
+    assert roll_save({"conditions": ["Restrained"]}, "WIS", 10, NEUTRAL).total == 17
 
 
 def test_a_typed_total_is_used_as_it_is():
-    assert (
-        roll_save({"Saving Throws": {"DEX": 99}}, "DEX", 15, "Neutral", 14).total == 14
-    )
-    assert roll_save({}, "DEX", 15, "Neutral", 15).success
+    assert roll_save({"Saving Throws": {"DEX": 99}}, "DEX", 15, NEUTRAL, 14).total == 14
+    assert roll_save({}, "DEX", 15, NEUTRAL, 15).success
 
 
 @pytest.mark.parametrize(
@@ -701,7 +700,7 @@ def test_exhaustion_is_flagged_since_its_levels_arent_tracked(monkeypatch):
     _d20s(monkeypatch, 10)
     assert (
         "Exhaustion"
-        in roll_save({"conditions": ["Exhaustion"]}, "DEX", 5, "Neutral").note
+        in roll_save({"conditions": ["Exhaustion"]}, "DEX", 5, NEUTRAL).note
     )
 
 
@@ -736,7 +735,7 @@ def test_a_condition_in_lower_case_is_the_real_one(fight, monkeypatch):
     [("Stunned by the blast", True), ("Stunnedish", False)],
 )
 def test_a_longer_custom_name_counts_as_the_condition(condition, auto_fails):
-    result = roll_save({"conditions": [condition]}, "DEX", 1, "Neutral")
+    result = roll_save({"conditions": [condition]}, "DEX", 1, NEUTRAL)
     assert (result.total is None) is auto_fails
 
 
@@ -1287,7 +1286,7 @@ def test_a_repeat_keeps_the_rolls_mode(fight, monkeypatch):
     ui, _, tiger, _ = fight
     tiger["Saving Throws"] = {"WIS": 0}
     _d20s(monkeypatch, 1, 1)
-    ui._apply_custom_effect(_hold(mode="Advantage"))
+    ui._apply_custom_effect(_hold(mode=ADVANTAGE))
     assert _repeat_save(tiger)["mode"] == "Advantage"
     ui._advance_turn()
     rolls = iter([3, 16])
@@ -1362,10 +1361,10 @@ def armored(fight):
 )
 def test_roll_attack(monkeypatch, d20, roll):
     _d20s(monkeypatch, d20)
-    assert roll_planned_attack(5, RollPlan("Neutral")) == (roll, ())
+    assert roll_planned_attack(5, RollPlan(NEUTRAL)) == (roll, ())
 
 
-@pytest.mark.parametrize("mode, total", [("Advantage", 17), ("Disadvantage", 4)])
+@pytest.mark.parametrize("mode, total", [(ADVANTAGE, 17), (DISADVANTAGE, 4)])
 def test_an_attacks_advantage(monkeypatch, mode, total):
     rolls = iter([4, 17])
     monkeypatch.setattr(random, "randint", lambda low, high: next(rolls))

@@ -68,6 +68,7 @@ from Model.Content.CombatModifiers import (
 )
 from Model.Creatures.Combatants import Visibility
 from tests._combat_ui import make_ui
+from Combat.Effects.roll_modes import ADVANTAGE, NEUTRAL
 
 MAGE_ARMOR = ArmorClassBase(13, (Ability.DEXTERITY,))
 BARKSKIN = ArmorClassMinimum(17)
@@ -317,8 +318,8 @@ def test_rage_resists_weapons_and_gives_strength_advantage():
     assert condition.duration_seconds == 600  # "up to 10 minutes"
     raging = _with({"Rage": condition.modifiers})
     assert resists(raging, SLASHING) and not resists(raging, FIRE)
-    assert save_plan(raging, "STR", "Neutral").mode == "Advantage"
-    assert save_plan(raging, "DEX", "Neutral").mode == "Neutral"
+    assert save_plan(raging, "STR", NEUTRAL).mode == ADVANTAGE
+    assert save_plan(raging, "DEX", NEUTRAL).mode == NEUTRAL
     notes = [m.text for m in condition.modifiers if isinstance(m, Note)]
     assert "+2 damage on attacks using Strength (Rage Damage)" in notes
 

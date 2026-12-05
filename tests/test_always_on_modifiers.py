@@ -69,8 +69,8 @@ from Model.Creatures.MonsterAbilities import MagicResistance, MonsterAbility
 from tests._combat_ui import make_ui
 from Model.Character import Character
 from Model.CharacterSources import CharacterSources
+from Combat.Effects.roll_modes import ADVANTAGE, NEUTRAL
 
-NEUTRAL, ADVANTAGE = "Neutral", "Advantage"
 SPELL_SAVE = SaveAgainst(spell=True)
 FEATURE_SAVE = SaveAgainst(spell=False)
 

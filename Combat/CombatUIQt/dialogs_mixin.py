@@ -57,9 +57,9 @@ from Combat.Fight.stats import (
     spell_slots_used_key,
 )
 from Combat.Fight.attack_rolls import armor_text
+from Combat.Fight.saves import ability_modifier_of, save_modifier
 from .player_server import PlayerServerError, lan_addresses
 from .settings import SETTING_SECTIONS
-from Core.Rules import ability_modifier
 from .state import CombatWindowState
 from .stat_columns import StatColumn
 from .tree_filter import filter_category_tree
@@ -375,8 +375,8 @@ def _add_ability_score_table(panel: _InfoPanel, char: dict):
     tdt = "border:1px solid #0f3460;border-top:2px solid #0f3460;text-align:center;padding:2px 7px;color:#a0a0b0;font-size:11px;"
     cells_h = cells_v = cells_m = cells_s = ""
     for key, val in scores.items():
-        mod = ability_modifier(val)
-        sv = saves.get(key, mod)
+        mod = ability_modifier_of(char, key)
+        sv = save_modifier(char, key)
         cells_h += f"<td style='{td}'><b>{key}</b></td>"
         cells_v += f"<td style='{td}'>{val}</td>"
         cells_m += f"<td style='{tds}'>{mod:+}</td>"

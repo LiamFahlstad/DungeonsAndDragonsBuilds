@@ -29,8 +29,7 @@ from Combat.Effects.roll_plans import save_plan
 from Core.Definitions import Die
 from Core.Dice import Dice
 from tests._combat_ui import make_ui
-
-NEUTRAL = "Neutral"
+from Combat.Effects.roll_modes import NEUTRAL
 
 
 def _named(combatant, name: str):

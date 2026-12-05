@@ -42,6 +42,7 @@ from Combat.Fight.saves import CustomEffect
 from Combat.EncounterLogs import PLAYER_FIGHT_STATE_KEY
 from Combat.PlayerLog import is_round_key
 from tests._combat_ui import make_ui
+from Combat.Effects.roll_modes import NEUTRAL
 
 SAVE = {
     "ability": "WIS",
@@ -210,7 +211,7 @@ def test_tick_a_turn_edge():
 
 def test_a_repeat_save_and_dropping_it():
     char: dict = {}
-    set_repeat_save(char, "Paralyzed", "WIS", 15, "Neutral", False, ["Prone"])
+    set_repeat_save(char, "Paralyzed", "WIS", 15, NEUTRAL, False, ["Prone"])
     describe(char, "Prone", "note", None, CUSTOM)
     assert [e["name"] for e in repeat_saves(char)] == ["Paralyzed"]
     effect = find_effect(char, "Paralyzed")

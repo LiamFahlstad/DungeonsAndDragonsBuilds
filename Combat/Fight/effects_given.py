@@ -336,7 +336,7 @@ def track_repeat_save(target: dict, effect: CustomEffect):
         effect.mode,
         effect.use_legendary_resistance,
         also,
-        on_damage=how.on_damage.value if how and how.on_damage else None,
+        on_damage=how.on_damage if how else None,
         on_fail=how.on_fail if how else (),
     )
     note_origin(target, first, source=effect.name)

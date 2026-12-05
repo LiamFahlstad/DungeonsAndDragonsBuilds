@@ -50,9 +50,10 @@ a record from before `modifiers` existed none. Nothing here imports Qt."""
 from collections.abc import Iterable
 from typing import NotRequired, TypedDict
 
+from Core.Definitions import DiceRollCondition
 from Core.Rules import SECONDS_PER_ROUND
 from Model.Content.CombatEffect import CombatEffect
-from Model.Content.CombatModifiers import Modifier, modifier_to_dict
+from Model.Content.CombatModifiers import Modifier, RollMode, modifier_to_dict
 
 KEY = "active_effects"
 
@@ -369,26 +370,27 @@ def set_repeat_save(
     name: str,
     ability: str,
     dc: int,
-    mode: str,
+    mode: DiceRollCondition,
     use_legendary_resistance: bool,
     also: list[str],
     *,
-    on_damage: str | None = None,
+    on_damage: RollMode | None = None,
     on_fail: Iterable[str] = (),
 ):
     """char repeats an `ability` save against `dc` at the end of each of its
     turns, ending `name` and the conditions `also` on a success; also as it
     takes damage, with the mode `on_damage`, if given; and only once, a
-    failure giving the conditions `on_fail`, if any are given."""
+    failure giving the conditions `on_fail`, if any are given. The record
+    keeps the modes as their text."""
     entry = {
         "ability": ability,
         "dc": dc,
-        "mode": mode,
+        "mode": mode.value,
         "use_legendary_resistance": use_legendary_resistance,
         "also": list(also),
     }
     if on_damage:
-        entry["on_damage"] = on_damage
+        entry["on_damage"] = on_damage.value
     if on_fail:
         entry["on_fail"] = list(on_fail)
     effect_for(char, name)["repeat_save"] = entry

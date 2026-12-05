@@ -24,9 +24,9 @@ step 16). One that asks whether one of the two sees the other
 (Invisible's "the attacker can't see it") counts or doesn't the same way,
 by the map's `Sight` (sight.py, step 28), and a target in a space the
 attacker can't see into (Heavily Obscured) is Blinded's Disadvantage for
-it. A total rolled at the table counts as it is, so only the
-notes it can't have known about come with it. The roll modes are the UI's
-text: "Neutral", "Advantage", "Disadvantage".
+it. A total rolled at the table counts as it is, so only the notes it can't
+have known about come with it. A roll's mode is a DiceRollCondition
+(roll_modes.py).
 """
 
 from collections.abc import Callable, Iterable, Mapping
@@ -35,7 +35,7 @@ from typing import TypeVar
 
 from attr import evolve
 
-from Core.Definitions import Ability, Condition, CreatureSize
+from Core.Definitions import Ability, Condition, CreatureSize, DiceRollCondition
 from Core.Dice import Dice
 from Core.Rules import ability_modifier
 from Model.Content.CombatModifiers import (
@@ -77,9 +77,9 @@ from Model.Creatures.Combatants import Visibility
 
 from .active_effects import ActiveEffect, active_effects
 from .always_on import always_on_modifiers
+from .roll_modes import NEUTRAL, combine_modes, mode_of
 from .sight import NO_SIGHT, Seen, Sight
 
-NEUTRAL = "Neutral"
 # What auras give a creature, on a copy a roll reads (Combat/Fight/auras.py).
 AURAS_KEY = "_auras"
 
@@ -216,7 +216,7 @@ class RollPlan:
     added to it, by what gives it: (label, amount), ("Bless", 1d4),
     ("Half Cover", 2), rolled where the roll is made."""
 
-    mode: str
+    mode: DiceRollCondition
     auto_fail: str = ""
     notes: tuple[str, ...] = ()
     bonuses: tuple[tuple[str, Dice], ...] = ()
@@ -236,34 +236,6 @@ def _applies(modifier, test: D20Test, ability: str | None) -> bool:
     return not modifier.abilities or any(
         a.short_name == ability for a in modifier.abilities
     )
-
-
-def _and(labels: list[str]) -> str:
-    if len(labels) == 1:
-        return labels[0]
-    return f"{', '.join(labels[:-1])} and {labels[-1]}"
-
-
-def combine_modes(
-    mode: str, given: list[tuple[str, RollMode]]
-) -> tuple[str, list[str]]:
-    """`mode` (the one asked for) with the modes `given`, by what gives each:
-    Advantage and Disadvantage cancel out however many of each there are.
-    Returns the mode and the notes saying why it changed."""
-    if not given:
-        return mode, []
-    modes = {str(m) for _, m in given} | ({mode} - {NEUTRAL})
-    notes = [f"{label}: {m}" for label, m in given]
-    if len(modes) == 1:
-        return modes.pop(), notes
-    if mode != NEUTRAL and all(m != mode for _, m in given):
-        # Only the asked-for mode is gone: "Restrained: Disadvantage,
-        # cancelling Advantage".
-        theirs = given[0][1]
-        return NEUTRAL, [
-            f"{_and([label for label, _ in given])}: {theirs}," f" cancelling {mode}"
-        ]
-    return NEUTRAL, [*notes, "Advantage and Disadvantage cancel out"]
 
 
 def _uncounted(modifier) -> str:
@@ -338,7 +310,7 @@ def _settled_against(
 
 
 def _plan(
-    mode: str,
+    mode: DiceRollCondition,
     sources: Iterable[tuple[str, Modifier]],
     test: D20Test,
     ability: str | None,
@@ -351,7 +323,7 @@ def _plan(
     # What isn't counted, by what gives it: "Exhaustion (not counted): -2 a
     # level", "Tiger is Prone (not counted): Advantage if ..., Disadvantage
     # if ...".
-    uncounted: dict[str, list[tuple[str, RollMode | None]]] = {}
+    uncounted: dict[str, list[tuple[str, DiceRollCondition | None]]] = {}
     for label, modifier in sources:
         if isinstance(modifier, AttacksAgainst):
             if test != D20Test.ATTACK_ROLL:
@@ -376,7 +348,9 @@ def _plan(
         else:
             # A `when` the GM judges; Exhaustion's bonus a level, which
             # isn't tracked.
-            judged = modifier.mode if isinstance(modifier, MODE_MODIFIERS) else None
+            judged = (
+                mode_of(modifier.mode) if isinstance(modifier, MODE_MODIFIERS) else None
+            )
             uncounted.setdefault(label, []).append((_uncounted(modifier), judged))
     mode, notes = combine_modes(mode, given)
     for label, what in uncounted.items():
@@ -385,7 +359,7 @@ def _plan(
         texts = [
             (
                 f"{text}, a straight roll then"
-                if judged is not None and mode != NEUTRAL and judged != mode
+                if judged is not None and mode is not NEUTRAL and judged is not mode
                 else text
             )
             for text, judged in what
@@ -406,7 +380,7 @@ def _whose(char: dict | None, source: Source) -> str:
 def attack_plan(
     attacker: dict | None,
     target: dict | None,
-    mode: str,
+    mode: DiceRollCondition,
     typed: bool = False,
     distance_ft: int | None = None,
     extra: Iterable[tuple[str, Modifier]] = (),

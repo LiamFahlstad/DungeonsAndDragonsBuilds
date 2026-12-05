@@ -26,18 +26,14 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from Combat.Arena.arena import (
-    position,
-)
+from Combat.Arena.arena import position
 from Combat.Arena.ranges import (
     NO_RANGE_CHECK,
     RangeCheck,
     spell_range_warning,
 )
 from Combat.Arena.lasting import AREA_KEY, find_area, record_origin
-from Combat.Definitions import (
-    Phase,
-)
+from Combat.Definitions import Phase
 from Combat.Effects.modifiers import (
     RollPlan,
     armor_class_notes,
@@ -47,6 +43,7 @@ from Combat.Effects.modifiers import (
     extra_text,
     hit_extras,
 )
+from Combat.Effects.roll_modes import NEUTRAL
 from Core.Definitions import DamageType
 from Core.Rules import SECONDS_PER_ROUND
 
@@ -83,7 +80,6 @@ from Combat.Fight.saves import (
     FEATURE,
     HEALING,
     MONSTER_ACTION,
-    ROLL_MODES,
     SAVING_THROW,
     SPELL,
     TEMP_HP,
@@ -95,6 +91,7 @@ from Combat.Fight.saves import (
     save_modifier,
     save_reminder,
 )
+from ..roll_mode_box import add_roll_modes, roll_mode_in
 from ..state import CombatWindowState
 from ..tree_filter import first_visible_item
 from . import form as use_cast_form
@@ -321,14 +318,14 @@ def _attack_text(
     plan = attack_plan(
         source,
         target,
-        "Neutral",
+        NEUTRAL,
         distance_ft=distance_ft,
         extra=reach.modifiers,
         sight=reach.sight,
     )
     parts = [_armor_text(covered or target, wielding)]
-    if plan.mode != "Neutral":
-        parts.append(plan.mode)
+    if plan.mode is not NEUTRAL:
+        parts.append(plan.mode.value)
     flat, dice = bonus_reminder(plan)
     added = " ".join(p for p in (f"{flat:+d}" if flat else "", dice) if p)
     if added:
@@ -356,7 +353,7 @@ def _attack_tooltip(
     plan = attack_plan(
         source,
         target,
-        "Neutral",
+        NEUTRAL,
         distance_ft=distance_ft,
         extra=reach.modifiers,
         sight=reach.sight,
@@ -397,7 +394,7 @@ def _save_row(target: dict, ability: str, plan: RollPlan) -> tuple[str, str]:
         text = f"{text} {dice}"
     if any(label == cover(target) for label, _ in plan.bonuses):
         text = f"{text} (cover)"
-    return (text if plan.mode == "Neutral" else f"{text}, {plan.mode}"), tooltip
+    return (text if plan.mode is NEUTRAL else f"{text}, {plan.mode.value}"), tooltip
 
 
 def _damage_preview(text: str, chosen_type: str | None) -> str:
@@ -689,7 +686,7 @@ class UseCastDialog:
 
         self.mode_combo = QComboBox()
         self.mode_combo.setObjectName("saveMode")
-        self.mode_combo.addItems(ROLL_MODES)
+        add_roll_modes(self.mode_combo)
         roll_box.addWidget(self.mode_combo)
         self.mode_chips = chip_row(
             self.mode_combo,
@@ -1434,8 +1431,9 @@ class UseCastDialog:
         """What Apply will do, in a line, so a wrong pick shows before it
         lands. Nothing here is rolled."""
         kind = self.roll_kind()
-        mode = self.mode_combo.currentText()
-        with_mode = f" with {mode}" if kind != NO_ROLL and mode != "Neutral" else ""
+        mode = roll_mode_in(self.mode_combo)
+        straight = kind == NO_ROLL or mode is NEUTRAL
+        with_mode = "" if straight else f" with {mode.value}"
         parts = []
         if kind == SAVING_THROW:
             parts.append(
@@ -1616,7 +1614,7 @@ class UseCastDialog:
             cover_origin=self.cover_origin,
             attack_bonus=self.bonus_input.value(),
             dc=self.dc_input.value(),
-            mode=self.mode_combo.currentText(),
+            mode=roll_mode_in(self.mode_combo),
             half_on_save=self.half_box.isChecked(),
             use_legendary_resistance=self.resist_box.isChecked(),
             repeat_save=self.repeat_box.isChecked(),

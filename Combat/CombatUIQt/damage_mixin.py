@@ -16,6 +16,7 @@ from Combat.Effects.modifiers import (
     hit_extras,
 )
 from Combat.Effects.damage_firings import coming_damage_firings
+from Combat.Effects.roll_modes import NEUTRAL
 from Combat.Effects.triggers import (
     AttackOutcome,
     ComingDamage,
@@ -684,7 +685,7 @@ class DamageMixin(CombatWindowState):
             self.fight.with_auras(char),  # Aura of Protection's bonus
             "CON",
             dc,
-            "Neutral",
+            NEUTRAL,
             one_die_if_straight=True,
             against=KEEPS_CONCENTRATION,
         )

@@ -40,6 +40,7 @@ from Combat.Fight.effect_options import _spell_named, read_effect_text
 from Combat.Effects.modifiers import armor_class
 from Combat.Effects.roll_plans import save_plan
 from Core.Dice import Dice
+from Combat.Effects.roll_modes import NEUTRAL
 
 BARREL = Spot(thing=MapObject("Barrel", blocks=True, cover=HALF))
 PILLAR = Spot(thing=MapObject("Pillar", blocks=True, cover=THREE_QUARTERS))
@@ -214,9 +215,9 @@ def test_with_cover_adds_the_maps_cover_to_a_copy():
 def test_a_dexterity_save_gets_the_cover_bonus():
     goblin = _monster("Goblin", (4, 0))
     reading = _cover(_settings({(2, 0): PILLAR}), _player("Archer", (0, 0)), goblin)
-    plan = save_plan(with_cover(goblin, reading), "DEX", "Neutral")
+    plan = save_plan(with_cover(goblin, reading), "DEX", NEUTRAL)
     assert ("Three-Quarters Cover", Dice(bonus=5)) in plan.bonuses
-    assert save_plan(with_cover(goblin, reading), "WIS", "Neutral").bonuses == ()
+    assert save_plan(with_cover(goblin, reading), "WIS", NEUTRAL).bonuses == ()
 
 
 def test_the_targets_own_cover_counts_if_it_is_more_protective():

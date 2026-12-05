@@ -36,8 +36,8 @@ from PyQt6.QtWidgets import (
 
 from Combat.Effects.modifiers import hit_point_maximum, size_in_use
 from Combat.Summons import is_out
-from Core.Rules import ability_modifier
 from Combat.Fight.attack_rolls import armor_in_use, known_ac_text
+from Combat.Fight.saves import ability_modifier_of, save_modifier
 from .cards_mixin import _hp_chunk_color
 from .dialogs_mixin import (
     _MONSTER_ABILITY_SECTIONS,
@@ -229,15 +229,14 @@ def _ability_scores_text(char: dict) -> str:
         for name, score in (char.get("Ability Scores") or {}).items()
         if isinstance(score, int)
     }
-    modifiers = {name: ability_modifier(score) for name, score in scores.items()}
     parts = [
-        _unbroken(f"{name} {score} ({modifiers[name]:+})")
+        _unbroken(f"{name} {score} ({ability_modifier_of(char, name):+})")
         for name, score in scores.items()
     ]
     saves = [
-        f"{name} {bonus:+}"
-        for name, bonus in (char.get("Saving Throws") or {}).items()
-        if bonus != modifiers.get(name)
+        f"{name} {save_modifier(char, name):+}"
+        for name in char.get("Saving Throws") or {}
+        if save_modifier(char, name) != ability_modifier_of(char, name)
     ]
     if saves:
         parts.append(_unbroken("Saving Throws ") + ", ".join(saves))

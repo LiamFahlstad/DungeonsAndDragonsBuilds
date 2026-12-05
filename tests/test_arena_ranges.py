@@ -45,6 +45,7 @@ from Model.Creatures.MonsterAbilities import (
     MonsterAbility,
     RangedAttack,
 )
+from Combat.Effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
 
 BOW = AttackRange(normal_ft=150, long_ft=600, what="Longbow")
 SWORD = AttackRange(reach_ft=5, what="Longsword")
@@ -302,11 +303,11 @@ def test_off_the_map_or_unknown_there_is_nothing_to_check():
 def test_the_disadvantage_counts_in_the_attack_plan():
     archer, goblin = _player("Archer", (0, 0)), _monster("Goblin", (5, 0))
     check = _check(AttackRange(normal_ft=20, long_ft=60), archer, goblin)
-    plan = attack_plan(archer, goblin, "Neutral", extra=check.modifiers)
-    assert plan.mode == "Disadvantage"
+    plan = attack_plan(archer, goblin, NEUTRAL, extra=check.modifiers)
+    assert plan.mode == DISADVANTAGE
     assert any("Long range, 25 ft. of 20/60 ft." in note for note in plan.notes)
-    helped = attack_plan(archer, goblin, "Advantage", extra=check.modifiers)
-    assert helped.mode == "Neutral"
+    helped = attack_plan(archer, goblin, ADVANTAGE, extra=check.modifiers)
+    assert helped.mode == NEUTRAL
 
 
 def test_a_spell_aimed_at_a_creature_past_its_range_is_warned_about():

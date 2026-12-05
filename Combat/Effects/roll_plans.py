@@ -7,6 +7,7 @@ attack plans); the attack plan is still there.
 
 from collections.abc import Iterable
 
+from Core.Definitions import DiceRollCondition
 from Model.Content.CombatModifiers import D20Test, Modifier
 
 from .always_on import SaveAgainst, settled_saves
@@ -16,7 +17,7 @@ from .modifiers import RollPlan, _label, _plan, modifiers_on
 def save_plan(
     char: dict,
     ability: str,
-    mode: str,
+    mode: DiceRollCondition,
     typed: bool = False,
     against: SaveAgainst | None = None,
     extra: Iterable[tuple[str, Modifier]] = (),
