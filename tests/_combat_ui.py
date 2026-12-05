@@ -3,6 +3,7 @@ QApplication, a CombatAppQt with its window built (but never shown or run),
 a way to open its modal dialogs without blocking, and a plain-data dump of a
 widget tree for golden snapshots (tests/snapshots/combat_ui_*.json)."""
 
+import dataclasses
 import hashlib
 import json
 import os
@@ -30,6 +31,7 @@ import pytest  # noqa: E402
 from Combat.CombatUIQt import CombatAppQt  # noqa: E402
 from Combat.CombatUIQt.styles import QSS  # noqa: E402
 from Combat.Effects.triggers import TriggerChoice  # noqa: E402
+from Model.Creatures.MonsterAbilities import MonsterAbility  # noqa: E402
 from tests._snapshot_helpers import UPDATE_SNAPSHOTS, load, save  # noqa: E402
 
 _app: QApplication | None = None
@@ -49,16 +51,16 @@ def qapp() -> QApplication:
     return _app
 
 
-def described(ability: dict) -> dict:
-    """A stat-block ability's dict with the combat effects its text gives,
-    as generate_monsters.py writes them: the fight reads those, never the
-    text (Notes/explicit-attributes-plan.md, Phase 4.3)."""
+def described(ability: dict) -> MonsterAbility:
+    """A stat-block ability from its fields, with the combat effects its
+    text gives, as generate_monsters.py writes them: the fight reads those,
+    never the text (Notes/explicit-attributes-plan.md, Phase 4.3)."""
     from Combat.Fight.monster_effect_text import read_effects
 
     effects = read_effects(ability["name"], ability["description"])
-    if not effects:
-        return dict(ability)
-    return {**ability, "combat_effects": [e.to_dict() for e in effects]}
+    return dataclasses.replace(
+        MonsterAbility.from_dict(ability), combat_effects=effects
+    )
 
 
 def make_ui(tmp_path, combatants=(), character_sheets=()) -> CombatAppQt:

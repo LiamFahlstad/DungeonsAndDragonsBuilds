@@ -11,7 +11,10 @@ of raw strings they couldn't confidently map, so callers can flag them for
 manual review instead of silently losing information.
 """
 
+import dataclasses
 import re
+
+from Model.Creatures.MonsterAbilities import MonsterAbility
 
 _ABILITY_ABBR_TO_ENUM = {
     "str": "STRENGTH",
@@ -350,6 +353,26 @@ def parse_speed(raw: str) -> tuple[int | None, int | None, int | None, str, list
     return ground, fly, climb, "; ".join(notes), flags
 
 
+def _with_abilities(monster: dict) -> dict:
+    """The raw monster dict with its sections' {"name", "description"}
+    dicts as the MonsterAbility objects the text readers take."""
+    from Combat.Fight.monster_actions import ABILITY_SECTIONS
+
+    return {
+        **monster,
+        **{
+            section: [
+                MonsterAbility(
+                    name=a.get("name", ""), description=a.get("description", "")
+                )
+                for a in monster.get(section) or []
+            ]
+            for section in ABILITY_SECTIONS
+            if section in monster
+        },
+    }
+
+
 def format_ability_list(abilities: list, section: str = "", monster=None) -> str:
     """[{"name": ..., "description": ...}] -> '[MonsterAbility(name=..., description=...), ...]'.
 
@@ -374,9 +397,12 @@ def format_ability_list(abilities: list, section: str = "", monster=None) -> str
             )
             from Model.Creatures.MonsterAbilityText import keyword_source
 
-            read = read_ability_fields(monster, ab, section)
+            ability = MonsterAbility(name=name, description=desc)
+            read = read_ability_fields(_with_abilities(monster), ability, section)
             fields = "".join(f", {kw}" for kw in keyword_source(read))
-            effects = read_ability_effects({**ab, **read}, section)
+            effects = read_ability_effects(
+                dataclasses.replace(ability, **read), section
+            )
             if effects:
                 fields += f", combat_effects={source_of(effects)}"
         lines.append(

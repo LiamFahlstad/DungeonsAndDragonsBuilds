@@ -23,7 +23,7 @@ from Model.Creatures.MonsterStatText import upgrade_stat_block_keys
 from .effect_options import row_uses_most
 from .fight import INITIATIVE_KEY, Fight
 from .health import ALIVE, death_state, resync_bloodied
-from .monster_actions import upgrade_ability_keys
+from .monster_actions import upgrade_ability_keys, upgrade_damage_entries
 from .stats import (
     DICT_STAT_KEYS,
     STAT_KEYS,
@@ -103,19 +103,27 @@ def take_combatants_from(fight: Fight, data: dict):
             saved = upgrade_old_keys(dict(player_state.get(char["name"], {})))
             char.update(saved)
         else:
-            # An older log's companion_of / companion_choice, and its
-            # timers, badge tooltips and repeat saves, and its stat block's
-            # speeds, senses and spellcasting from before they were fields,
-            # and its abilities' costs, casts and combat effects.
-            upgrade_keys(char)
-            upgrade_old_keys(char)
-            upgrade_stat_block_keys(char)
-            upgrade_ability_keys(char)
+            combatant_from_log(char)
         stats = char.setdefault("stats", {})
         for key in STAT_KEYS:
             stats.setdefault(key, 0)
         for key in DICT_STAT_KEYS:
             stats.setdefault(key, {})
+
+
+def combatant_from_log(char: dict) -> dict:
+    """A non-player combatant's dict as a log holds it, made what the fight
+    reads, in place: an older log's companion_of / companion_choice, its
+    timers, badge tooltips and repeat saves, its stat block's speeds, senses
+    and spellcasting from before they were fields, and its abilities' costs,
+    casts and combat effects; and its abilities and damage entries, which
+    the log holds as dicts, as objects again."""
+    upgrade_keys(char)
+    upgrade_old_keys(char)
+    upgrade_stat_block_keys(char)
+    upgrade_ability_keys(char)
+    upgrade_damage_entries(char)
+    return char
 
 
 def saved_map(data: dict) -> ArenaSettings | None:

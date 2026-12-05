@@ -3,6 +3,8 @@ heads off: Enter skipping resistances, a cast spell not spending its slot, an
 action that silently does nothing, and pressing Next past dead monsters."""
 
 import pytest
+
+from Model.Creatures.Combatants import DamageTypeEntry
 from PyQt6.QtWidgets import QDialog, QMessageBox, QPushButton
 
 from CharacterContent.Spells.SpellFactory import SpellFactory
@@ -66,7 +68,7 @@ def _set_damage(ui, amount: str, damage_type: str = FIRE):
 @pytest.fixture
 def fire_resistant_tiger(fight):
     ui, _, tiger, _ = fight
-    tiger["damage_resistances"] = [{"damage_types": [FIRE]}]
+    tiger["damage_resistances"] = [DamageTypeEntry([DamageType.FIRE])]
     return ui, tiger
 
 

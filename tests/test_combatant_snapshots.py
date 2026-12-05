@@ -13,6 +13,7 @@ import json
 
 import pytest
 
+from Combat.EncounterLogs import LogJSONEncoder
 from Combat.PlayerCombatant import combatant_from_character, weapon_summary
 from tests._snapshot_helpers import (
     BUILD_PARAMS,
@@ -34,8 +35,9 @@ def snapshot(name: str) -> dict:
         weapon_summary(weapon, combatant["_stat_block"])
         for weapon in combatant["_weapons_objects"]
     ]
-    # Round-trip through JSON so tuples and int keys compare like the golden.
-    return json.loads(json.dumps(shown))
+    # Round-trip through JSON, as a log writes it, so tuples, int keys and
+    # damage entries compare like the golden.
+    return json.loads(json.dumps(shown, cls=LogJSONEncoder))
 
 
 @pytest.mark.parametrize("name", BUILD_PARAMS)

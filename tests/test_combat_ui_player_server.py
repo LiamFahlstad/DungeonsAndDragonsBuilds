@@ -15,6 +15,10 @@ from typing import NamedTuple
 from urllib.parse import urlsplit
 
 import pytest
+
+from Core.Definitions import DamageType
+from Model.Creatures.Combatants import DamageTypeEntry
+from Model.Creatures.MonsterAbilities import MonsterAbility
 from PyQt6.QtCore import QSettings
 from PyQt6.QtWidgets import (
     QApplication,
@@ -257,7 +261,7 @@ def test_a_monsters_hp_ac_and_speed_are_on_the_page_but_nothing_else(fight):
     tiger.update(hp=137, max_hp=293, temp_hp=59, ac=471, speed_ground_ft=613)
     tiger["Ability Scores"] = {"STR": 83}
     tiger["Saving Throws"] = {"DEX": 97}
-    tiger["actions"] = [{"name": "Secret Bite", "description": "A nasty surprise"}]
+    tiger["actions"] = [MonsterAbility("Secret Bite", "A nasty surprise")]
     ui._refresh_views()
     body = _poll(ui).body.decode()
     for private in ("83", "97", "Secret Bite", "A nasty surprise"):
@@ -850,8 +854,8 @@ def test_a_summon_with_no_hp_yet_has_no_note(limited):
 # What the log shows of a monster's resistances and immunities
 
 
-def _defenses(*damage_types: str) -> list[dict]:
-    return [{"damage_types": list(damage_types), "note": ""}]
+def _defenses(*damage_types: str) -> list[DamageTypeEntry]:
+    return [DamageTypeEntry([DamageType(t) for t in damage_types])]
 
 
 def _hit_with(ui, source, target, damage_type: DamageType, amount: int = 10):
@@ -2487,9 +2491,9 @@ _SUMMON_STAT_BLOCK = {
     "damage_resistances": _defenses("Cold"),
     "condition_immunities": ["Charmed"],
     "senses": "Darkvision 60 ft.",
-    "traits": [{"name": "Keen Smell", "description": "Advantage on smell."}],
-    "actions": [{"name": "Rend", "description": "Melee Attack Roll: +6."}],
-    "bonus_actions": [{"name": "Pounce", "description": "It leaps."}],
+    "traits": [MonsterAbility("Keen Smell", "Advantage on smell.")],
+    "actions": [MonsterAbility("Rend", "Melee Attack Roll: +6.")],
+    "bonus_actions": [MonsterAbility("Pounce", "It leaps.")],
 }
 _SUMMON_CARD = [
     "STR\N{NO-BREAK SPACE}18\N{NO-BREAK SPACE}(+4) · DEX\N{NO-BREAK SPACE}14"

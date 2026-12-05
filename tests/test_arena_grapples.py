@@ -8,6 +8,8 @@ or two or more sizes smaller than it." Grappling: the condition ends "if
 the distance between the Grappled target and the grappler exceeds the
 grapple's range"."""
 
+from Model.Creatures.MonsterAbilities import MonsterAbility
+
 from Combat.Arena.arena import (
     GRAPPLER_KEY,
     ArenaSettings,
@@ -111,11 +113,13 @@ def test_a_grapple_reaches_as_far_as_the_grapplers_reach():
         "Kraken",
         5,
         actions=[
-            {
-                "name": "Tentacle",
-                "description": "Melee Attack: reach 10 ft.",
-                "combat_effects": [{"roll": "attack", "reach_ft": 10}],
-            }
+            MonsterAbility.from_dict(
+                {
+                    "name": "Tentacle",
+                    "description": "Melee Attack: reach 10 ft.",
+                    "combat_effects": [{"roll": "attack", "reach_ft": 10}],
+                }
+            )
         ],
     )
     assert grapple_range_ft(whip) == 10

@@ -11,6 +11,8 @@ from typing import Any
 
 import pytest
 
+from Model.Creatures.MonsterAbilities import MonsterAbility
+
 from CharacterContent.Features.CharacterFeats.GeneralFeats import (
     Athlete,
     FairyTrickster,
@@ -129,7 +131,7 @@ def test_nimbleness_doesnt_pass_a_creature_its_own_size():
 # were Difficult Terrain. It takes 5 (1d10) Force damage if it ends its turn
 # inside an object."
 
-_INCORPOREAL = [{"name": "Incorporeal Movement", "description": "..."}]
+_INCORPOREAL = [MonsterAbility("Incorporeal Movement", "...")]
 
 
 def test_a_ghost_moves_through_creatures_and_walls_as_difficult_terrain():
@@ -152,7 +154,7 @@ def test_a_ghost_moves_through_creatures_and_walls_as_difficult_terrain():
 # ---------------------------------------------------------------------------
 # Swarm: "can occupy another creature's space and vice versa"
 
-_SWARM = [{"name": "Swarm", "description": "..."}]
+_SWARM = [MonsterAbility("Swarm", "...")]
 
 
 def test_a_swarm_ends_its_move_on_a_creature_and_a_creature_on_it():

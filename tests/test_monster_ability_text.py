@@ -135,12 +135,13 @@ def test_a_log_keeps_the_fields_set_and_leaves_out_the_rest():
     )
     logged = json.loads(json.dumps(ability, cls=LogJSONEncoder))
     assert logged == {
+        "type": "MonsterAbility",
         "name": "Spellcasting (2/Day)",
         "description": "x",
         "per_day": 2,
         "casts": [{"spell": "Hold Person", "level": None, "per_day": 2}],
     }
-    assert parse_action(logged) == parse_action(ability)
+    assert MonsterAbility.from_dict(logged) == ability
 
 
 def test_an_old_logs_abilities_get_their_fields_once():
@@ -160,20 +161,17 @@ def test_an_old_logs_abilities_get_their_fields_once():
             {"name": "Gaze (Costs 2 Actions)", "description": "It casts Fear."},
         ],
     }
-    upgrade_ability_keys(char)
-    assert char["actions"][1]["recharge"] == 5
-    assert char["legendary_actions"][0]["uses_ability"] == "Rend"
-    assert char["legendary_actions"][1]["legendary_cost"] == 2
-    assert char["legendary_actions"][1]["casts"] == [
-        {"spell": "Fear", "level": None, "per_day": None}
-    ]
+    loaded = upgrade_ability_keys(char)
+    assert loaded["actions"][1].recharge == 5
+    assert loaded["legendary_actions"][0].uses_ability == "Rend"
+    assert loaded["legendary_actions"][1].legendary_cost == 2
+    assert loaded["legendary_actions"][1].casts == (MonsterCast("Fear"),)
     assert start_of_turn_traits(char) == [
         ("Regeneration", "It heals at the start of its turn.")
     ]
     # One with a field set is left as it is, even where its text differs.
     kept = {"name": "Breath (Recharge 5-6)", "description": "x", "recharge": 4}
-    upgrade_ability_keys({"actions": [kept]})
-    assert kept["recharge"] == 4
+    assert upgrade_ability_keys({"actions": [kept]})["actions"][0].recharge == 4
 
 
 def test_the_generator_writes_the_fields():

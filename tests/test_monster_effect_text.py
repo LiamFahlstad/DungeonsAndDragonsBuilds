@@ -36,7 +36,11 @@ from Model.Content.CombatEffect import (
 )
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
 from Model.Creatures.Combatants import ExtendedCombatantData
-from Model.Creatures.MonsterAbilities import MonsterAbility, MonsterCast
+from Model.Creatures.MonsterAbilities import (
+    MeleeAttack,
+    MonsterAbility,
+    MonsterCast,
+)
 from Model.Content.Summons import SummonContext
 from tests._snapshot_helpers import build
 
@@ -276,8 +280,7 @@ def test_an_old_logs_abilities_get_their_effects_once():
     assert parse_action(char["actions"][0]).to_hit == 5
     # One with effects of its own is left as it is.
     kept = {"name": "Claw", "description": text, "combat_effects": []}
-    upgrade_ability_keys({"actions": [kept]})
-    assert kept["combat_effects"] == []
+    assert upgrade_ability_keys({"actions": [kept]})["actions"][0].combat_effects == ()
 
 
 def test_an_old_logs_attack_gets_its_reach_and_range_once():
@@ -288,16 +291,17 @@ def test_an_old_logs_attack_gets_its_reach_and_range_once():
     attack = {"roll": "attack", "attack_bonus": 5}
     old = {"name": "Pike", "description": text, "combat_effects": [dict(attack)]}
     char = upgrade_ability_keys({"actions": [old]})
-    assert char["actions"][0]["combat_effects"][0]["reach_ft"] == 10
+    assert char["actions"][0].combat_effects[0].reach_ft == 10
     assert parse_action(char["actions"][0]).stated_range == (10, None, None)
-    structured = {
-        "name": "Pike",
-        "description": text,
-        "reach_ft": 10,
-        "combat_effects": [dict(attack)],
-    }
-    upgrade_ability_keys({"actions": [structured]})
-    assert structured["combat_effects"] == [attack]
+    pike = MeleeAttack(
+        name="Pike",
+        attack_bonus=5,
+        reach_ft=10,
+        combat_effects=(CombatEffect.from_dict(attack),),
+    )
+    structured = _plain({"a": pike})["a"]
+    del structured["type"]  # logged before an ability's class was
+    assert upgrade_ability_keys({"actions": [structured]})["actions"] == [pike]
 
 
 def test_every_attack_says_how_far_it_goes():
@@ -326,8 +330,8 @@ def test_a_log_keeps_the_effects():
     text = "Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Slashing damage."
     claw = MonsterAbility("Claw", text, combat_effects=read_effects("Claw", text))
     logged = _plain({"a": claw})["a"]
-    assert parse_action(logged) == parse_action(claw)
-    assert upgrade_ability_keys({"actions": [logged]})["actions"][0] == logged
+    assert MonsterAbility.from_dict(logged) == claw
+    assert upgrade_ability_keys({"actions": [logged]})["actions"] == [claw]
 
 
 def test_the_generator_writes_the_effects():

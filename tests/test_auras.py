@@ -19,6 +19,8 @@ Expected values are the rules text's:
 
 import pytest
 
+from Model.Creatures.MonsterAbilities import MonsterAbility
+
 from CharacterContent.Features.ClassFeatures.Paladin.PaladinFeatures import (
     AuraOfProtection,
 )
@@ -171,7 +173,7 @@ def _wolf(name: str, **keys) -> dict:
         "hp": 11,
         "max_hp": 11,
         "conditions": [],
-        "traits": [{"name": "Pack Tactics", "description": "..."}],
+        "traits": [MonsterAbility("Pack Tactics", "...")],
         **keys,
     }
 

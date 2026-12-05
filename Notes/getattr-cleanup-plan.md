@@ -85,7 +85,7 @@ The most-probed names are `value` (11), `name` (8), `is_unarmed_strike` (5),
 | G | Guard test listing every remaining literal probe | **Done** (2026-12-02, R2) |
 | 2 | Named capabilities for unions (group B) | **Done** (2026-12-02, R2; 2.6 2026-12-04, R5) |
 | 3 | One type for enum values (group D) | **Done** (2026-12-02, R3); 3.4 done by spell-identity-plan (2026-12-04, R4) |
-| 4 | Stat-block abilities stay objects through a log (group C) | Not started |
+| 4 | Stat-block abilities stay objects through a log (group C) | **Done** (2026-12-04, R6) |
 | 5 | Character Creator descriptions (group F) | Not started |
 | 6 | Field validators instead of name loops (group E, optional) | Not started |
 
@@ -365,17 +365,21 @@ guard test G as `"stays: <why>"`.
   change, so it would need the snapshot tests to confirm no output changes.
   *Suggestion:* not in this plan. Write the Phase 3.3 helper, and leave
   `StrEnum` as a separate decision.
-- **Q4. An old log's abilities, which have no `type`?** *Suggestion:* rebuild
-  them from the catalog by the combatant's `combatant_type` and the ability's
-  name, falling back to a plain `MonsterAbility` built from the dict's
-  fields when the catalog no longer has it. This matches explicit-attributes
-  Q3's "upgrade at load" pattern.
-
 ## Decisions
 
 Taken as suggested when the user said "start working on it" (2026-12-04),
 except where a revision says otherwise.
 
+- **Q4. An old log's abilities are rebuilt from their own keys, not the
+  catalog (revised, R6).** The user said yes to the catalog suggestion
+  (2026-12-04), but a log from before `type` already wrote every field of a
+  structured ability, so its keys name its class: `from_dict` takes the one
+  class whose own fields they are, else a plain `MonsterAbility` of the
+  logged name, description and shared fields. That keeps what the fight
+  saved, where the catalog would hand back today's stats for a monster
+  rebalanced since, or nothing for a renamed one. It also keeps `Model`
+  from reading the catalog in `Combat/`. The user confirmed the revision
+  (2026-12-05: "yes").
 - **Q5. Content asks for the unarmed strike's DC, not the weapon (1.4).**
   The suggested `unarmed_strike() -> AbstractWeapon | None` returns a part,
   which the view forbids, and `Model/View.py` can't import `AbstractWeapon`
@@ -574,6 +578,82 @@ except where a revision says otherwise.
     tests, and every arena test: all pass. Pyright on `Combat/`,
     `CharacterContent/` and `Model/`: 0 errors. DI-133's 3 are gone.
   - *Next:* Phase 4 (Q4 open).
+
+- **R6. Phase 4 (2026-12-04).** A stat block's abilities and damage
+  entries are objects everywhere in the fight. All 9 phase-4 probes are
+  gone (16 literal probes before, 7 now: phase 5's 6 and the one that
+  stays), and so are 14 of the `isinstance(x, dict)` checks (53 before, 39
+  now).
+  - *4.1:* `MonsterAbility.to_dict()` writes `type` (the class's name) and
+    the fields as `EncounterLogs._encode` did (the shared ones only off
+    their defaults, effects only when there are any), so a log reads as
+    before plus `type`. `from_dict` builds the class `type` names, converting
+    enum fields by their annotations and the effects and casts by their own
+    codecs. A `type` that no longer names a class, or a log from before
+    `type` (Q4), gets the class from its keys. `_encode` calls `to_dict`.
+    `DamageTypeEntry.from_dict` is the same for a damage entry.
+  - *4.2:* `upgrade_ability_keys` makes every section's dicts objects, then
+    reads what an old log lacks (fields, effects, an attack's reach) from
+    the text, on the object (`dataclasses.replace`), and only for a dict
+    without `type`. `upgrade_damage_entries` does the damage entries.
+    `log.combatant_from_log(char)` runs all of a non-player's load steps.
+    `take_combatants_from` calls it, and tests that fake a log call it too.
+  - *4.3:* gone: `ability_field`, `_get`, `ability_text`, `ability_effects`,
+    `_ability_entry`, `_ability_field`, `_entry_damage_types`,
+    `_ability_name`. `stated_reach_and_range` reads the effects' fields, and
+    `own_reach_and_range` checks `isinstance` for the three structured
+    attacks. The info panel's roll checks `isinstance` for an attack or a
+    `SavingThrowEffect`. The five trait-name readers read `t.name`.
+    `MonsterStatText._description` keeps a dict path for the scraped JSON
+    record (`read_stat_block` is authoring code), checked with
+    `isinstance(ability, MonsterAbility)`. The text readers
+    (`reads_effects`, `read_ability_effects`, `read_ability_fields`) take a
+    `MonsterAbility`; the generator (`monster_enum_format`) makes one from
+    the scraped record.
+  - *4.4, the other paths:* summons built their card by a JSON round trip
+    ("as a log stores it"), so `Summons._as_logged` now decodes it after
+    the round trip (`keep_card` too). A player's resistances were dicts
+    "the way a monster's look once reloaded"; they're `DamageTypeEntry`
+    now. Undo shares the ability objects (`_plain_copy` copies only dicts
+    and lists), which is safe since nothing writes to an ability in a fight.
+    The player screen reads only names and descriptions, and the player
+    server sends text. The 39 `isinstance(x, dict)` checks left aren't
+    abilities: a log event's value (text in old logs, a dict in new ones:
+    `stats.py`, `log.py`, `public_log.py`, `player_knowledge.py`,
+    `PartyAllies.py`, `Summons.dismissed`), the codecs' own checks
+    (`CombatEffect`, `CombatArea`, `CombatGates`, `CombatModifiers`,
+    `terrain.py`), an area's terrain record (`lasting.py`, `arena_mixin`),
+    the generic copies and encoders (`undo.py`, `EncounterLogs._encode`,
+    `use_cast/form.py`), and the two load steps above.
+  - *Tests:* about 30 test files made abilities as dicts the way an old log
+    did. They build `MonsterAbility` / `DamageTypeEntry` objects now, or load
+    a faked log through `combatant_from_log` / `MonsterAbility.from_dict`;
+    `tests/_combat_ui.described` returns a `MonsterAbility`. Two "logged"
+    fakes held only a `reach_ft` and no other field, a shape no log writes;
+    they're a real `MeleeAttack` saved and loaded now. Real logs (108
+    combatants in the Curse of the Lich logs, read-only): their picker rows,
+    monster actions, turn-start traits and damage defenses are byte for
+    byte what HEAD's code gives, and saving and reloading each with the new
+    code gives the same abilities and damage entries (1,080 sections).
+  - *Snapshots:* `tests/snapshots/combatants.json` changed only by an empty
+    `"note": ""` on each player damage entry (54 entries, 41 builds): a
+    `DamageTypeEntry` always has its note, and the old dicts left it out.
+    `test_combatant_snapshots` now writes the dict as a log does
+    (`LogJSONEncoder`). The picker, card and More Info goldens are unchanged.
+  - *Checks:* full suite 12,971 passed; the 41 failures were those combatant
+    goldens, regenerated and passing. No known failure is left
+    (DI-127/131/134 no longer fail). Pyright: 0 errors in `Combat/`,
+    `Model/` and `CharacterContent/`, and `tests/` has HEAD's 234.
+  - *Review (code-reviewer):* no bugs. It round-tripped all 554 catalog
+    and content stat blocks (2,398 abilities) through the new format and
+    the old (no `type`) with equal objects and picker rows, and found the
+    generator's output byte-identical. Two fixes: `test_monster_stat_text`
+    keeps the old log's ability dict (a mutant of `_description`'s dict
+    branch, which every old log goes through since the stat block's
+    fields are read before the abilities are decoded, had survived the
+    tests) and now also loads it through `combatant_from_log`; and the
+    `Combatant` TypedDict types the sections `list[MonsterAbility]` and the
+    damage keys `list[DamageTypeEntry]`, not bare `list` "as dicts".
 
 ## Discovered issues
 

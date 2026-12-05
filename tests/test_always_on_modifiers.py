@@ -65,7 +65,7 @@ from Model.Content.CombatModifiers import (
     modifier_from_dict,
     modifier_to_dict,
 )
-from Model.Creatures.MonsterAbilities import MagicResistance
+from Model.Creatures.MonsterAbilities import MagicResistance, MonsterAbility
 from tests._combat_ui import make_ui
 from Model.Character import Character
 from Model.CharacterSources import CharacterSources
@@ -162,8 +162,8 @@ def test_a_feature_changes_no_roll_unless_it_says_so():
     "trait",
     [
         MagicResistance(creature_name="mage"),
-        # A generated stat block's text, and a saved log's dict.
-        {"name": "Magic Resistance", "description": "The imp has Advantage ..."},
+        # A generated stat block's, a plain ability of that name.
+        MonsterAbility("Magic Resistance", "The imp has Advantage ..."),
     ],
 )
 def test_magic_resistance_gives_advantage_on_a_save_against_a_spell(trait):
@@ -199,7 +199,7 @@ def test_magic_resistance_and_disadvantage_cancel_out():
 
 
 def test_a_monster_without_the_trait_gets_nothing():
-    char = _monster({"name": "Pack Tactics", "description": "..."})
+    char = _monster(MonsterAbility("Pack Tactics", "..."))
     assert always_on_modifiers(char, held_conditions(char)) == []
     assert _mode(char, "WIS", SPELL_SAVE) == NEUTRAL
 

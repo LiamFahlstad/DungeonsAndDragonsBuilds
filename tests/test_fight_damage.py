@@ -11,14 +11,16 @@ from Combat.Fight.damage import (
     damage_type_modifier,
     take_damage,
 )
+from Core.Definitions import DamageType
+from Model.Creatures.Combatants import DamageTypeEntry
 
 
 def _creature(**keys) -> dict:
     return {"name": "Ogre", "hp": 30, "temp_hp": 0, "conditions": [], **keys}
 
 
-def _defense(*types: str) -> list[dict]:
-    return [{"damage_types": list(types)}]
+def _defense(*types: str) -> list[DamageTypeEntry]:
+    return [DamageTypeEntry([DamageType(t) for t in types])]
 
 
 def test_resistance_halves_rounding_down():

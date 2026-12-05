@@ -14,6 +14,8 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable
 
+from Model.Creatures.MonsterAbilities import MonsterAbility
+
 # The speeds the speed text gives (a stat block's Speed, Fly and Climb have
 # fields of their own), and whether it hovers.
 SPEED_FIELDS = ("speed_swim_ft", "speed_burrow_ft", "hover")
@@ -104,10 +106,12 @@ def read_spellcasting(descriptions: Iterable[str]) -> dict:
     return found
 
 
-def _description(ability) -> str:
-    if isinstance(ability, dict):
-        return ability.get("description", "") or ""
-    return getattr(ability, "description", "") or ""
+def _description(ability: MonsterAbility | dict) -> str:
+    """A MonsterAbility's description, or its scraped JSON record's (or an
+    old log's, before upgrade_ability_keys makes it an object)."""
+    if isinstance(ability, MonsterAbility):
+        return ability.description
+    return ability.get("description") or ""
 
 
 # The sections read_spellcasting reads, in this order: actions first, then

@@ -14,6 +14,8 @@ import random
 from dataclasses import replace
 
 import pytest
+
+from Model.Creatures.MonsterAbilities import MonsterAbility
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
 from Builds.Characters.Y2024_Bard_Valor_Clover import (
@@ -164,11 +166,15 @@ def _dice(monkeypatch, *rolls: int):
 
 _CLUB_TEXT = "Melee Attack Roll: +6, reach 5 ft. Hit: 13 (2d8 + 4) Bludgeoning damage."
 CLUB = parse_action(
-    {
-        "name": "Greatclub",
-        "description": _CLUB_TEXT,
-        "combat_effects": [e.to_dict() for e in read_effects("Greatclub", _CLUB_TEXT)],
-    }
+    MonsterAbility.from_dict(
+        {
+            "name": "Greatclub",
+            "description": _CLUB_TEXT,
+            "combat_effects": [
+                e.to_dict() for e in read_effects("Greatclub", _CLUB_TEXT)
+            ],
+        }
+    )
 )
 
 

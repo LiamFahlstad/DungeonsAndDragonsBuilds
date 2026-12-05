@@ -268,7 +268,7 @@ def summons_die_with(step: Step, owner: dict):
         summon["temp_hp"] = 0
         apply_bloodied(step, summon)
         traits = summon.get("traits") or []
-        burst = any(_ability_name(t) == "Death Burst" for t in traits)
+        burst = any(t.name == "Death Burst" for t in traits)
         step.log(
             f"{summon['name']} drops to 0 HP: {owner['name']} died"
             + (" (its Death Burst goes off)" if burst else ""),
@@ -276,10 +276,3 @@ def summons_die_with(step: Step, owner: dict):
         )
         if not vanish_at_zero_hp(step, summon):
             step.result.change(summon)
-
-
-def _ability_name(ability) -> str | None:
-    """A stat-block ability's name, as a MonsterAbility or as a log stores it."""
-    if isinstance(ability, dict):
-        return ability.get("name")
-    return getattr(ability, "name", None)

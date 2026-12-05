@@ -13,9 +13,12 @@ import re
 
 import pytest
 
+from Model.Creatures.MonsterAbilities import MonsterAbility
+
 from CharacterContent.Spells.SpellFactory import SpellFactory
 from Combat.Fight.effect_options import ALL_SPELLS, effect_options
 from Combat.EncounterLogs import _plain
+from Combat.Fight.log import combatant_from_log
 from Combat.Monsters.CR_0.monsters_homebrew import DwarfLifeCleric
 from Combat.Monsters.CR_1.monsters_homebrew import HumanPaladinOfDevotion
 from Combat.Monsters.CR_3.monsters_homebrew import MirelleTheGildedKnight
@@ -79,10 +82,12 @@ MONSTERS = [
 CASTER = {
     "name": "Caster",
     "actions": [
-        {
-            "name": "Spellcasting",
-            "description": "It casts a spell (spell save DC 15, +7 to hit with spell attacks).",
-        }
+        MonsterAbility.from_dict(
+            {
+                "name": "Spellcasting",
+                "description": "It casts a spell (spell save DC 15, +7 to hit with spell attacks).",
+            }
+        )
     ],
     # What the text says, as the stat block's fields the fight reads.
     "spell_save_dc": 15,
@@ -155,7 +160,7 @@ def test_a_party_members_rows(campaign, builder):
 
 @pytest.mark.parametrize("monster", MONSTERS, ids=[m.__name__ for m in MONSTERS])
 def test_a_monsters_rows(monster):
-    char = _plain({"c": combatant_from_stat_block(monster())})["c"]
+    char = combatant_from_log(_plain({"c": combatant_from_stat_block(monster())})["c"])
     _check(f"monster/{monster.__name__}", _rows(char))
 
 

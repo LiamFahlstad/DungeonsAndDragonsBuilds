@@ -24,7 +24,11 @@ import Core.Definitions as Definitions
 from Model.Character import Character
 from Model.Content.Spell import Spell
 from Model.Content.Weapon import AbstractWeapon
-from Model.Creatures.Combatants import BasicCombatantData, ExtendedCombatantData
+from Model.Creatures.Combatants import (
+    BasicCombatantData,
+    DamageTypeEntry,
+    ExtendedCombatantData,
+)
 
 # A player's AC without the Shield they wield (None: they wield none), for
 # the Custom Effect dialog's Shield box (attack_rolls.armor_without_shield).
@@ -187,10 +191,10 @@ def max_pact_slots(char: dict) -> dict[int, int]:
     return character.pact_magic_slots if isinstance(character, Character) else {}
 
 
-def _damage_entries(damage_types) -> list[dict]:
-    """A character's resistances or immunities the way a monster's look once
-    reloaded from a saved fight, so the combat UI treats them alike."""
-    return [{"damage_types": [damage_type.value]} for damage_type in damage_types]
+def _damage_entries(damage_types) -> list[DamageTypeEntry]:
+    """A character's resistances or immunities as a monster's stat block
+    has them, so the combat UI treats them alike."""
+    return [DamageTypeEntry([damage_type]) for damage_type in damage_types]
 
 
 def _armor_class_without_shield(character: Character) -> int | None:

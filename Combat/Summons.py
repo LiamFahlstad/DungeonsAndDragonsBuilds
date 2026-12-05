@@ -37,6 +37,7 @@ from dataclasses import dataclass, field
 from Combat.Definitions import Action
 from Combat.Effects.active_effects import ending_conditions
 from Combat.EncounterLogs import LogJSONEncoder
+from Combat.Fight.monster_actions import upgrade_ability_keys, upgrade_damage_entries
 from Combat.PlayerCombatant import combatant_from_stat_block
 from Combat.PlayerLog import is_round_key
 from Model.Character import Character
@@ -330,14 +331,18 @@ def numbered(name: str, taken: set[str]) -> str:
 
 
 def _card(sheet: Character, spec: SummonSpec, ctx: SummonContext) -> dict:
-    """One creature of `spec` as a log stores it: plain dicts, not stat-block
-    dataclasses."""
+    """One creature of `spec` as it reads back from a log: its values as
+    the log holds them, its abilities and damage entries objects again."""
     stat_block = spec.build(sheet, ctx)
     for feature in sheet.iter_features_with_extensions():
         feature.modify_summon(sheet, spec, stat_block, ctx)
-    return json.loads(
-        json.dumps(combatant_from_stat_block(stat_block), cls=LogJSONEncoder)
-    )
+    return _as_logged(combatant_from_stat_block(stat_block))
+
+
+def _as_logged(char: dict) -> dict:
+    """`char` written as a log writes it and read back as a log is read."""
+    plain = json.loads(json.dumps(char, cls=LogJSONEncoder))
+    return upgrade_damage_entries(upgrade_ability_keys(plain))
 
 
 def create(
@@ -387,7 +392,7 @@ def keep_card(summon: dict, previous: dict):
     log keeps a summon's card as it was built, and only summoning it again
     builds it anew from the owner's sheet (an owner may have levelled up
     since). Its name, owner, rules and state stay `summon`'s."""
-    previous = upgrade_keys(json.loads(json.dumps(previous, cls=LogJSONEncoder)))
+    previous = upgrade_keys(_as_logged(previous))
     for key, value in previous.items():
         if key in summon and key not in _NOT_CARD_KEYS:
             summon[key] = value

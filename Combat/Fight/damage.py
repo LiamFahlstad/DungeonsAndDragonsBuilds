@@ -22,6 +22,7 @@ from Combat.Effects.triggers import (
 from Combat.Summons import vanishes_at_zero_hp
 from Core.Definitions import Condition
 from Model.Content.CombatModifiers import EndEvent
+from Model.Creatures.Combatants import DamageTypeEntry
 
 from .cascade import (
     add_condition,
@@ -37,12 +38,6 @@ from .step import Step
 from .summons import summons_die_with, vanish_at_zero_hp
 
 
-def _entry_damage_types(entry) -> list:
-    if isinstance(entry, dict):
-        return entry.get("damage_types", [])
-    return getattr(entry, "damage_types", [])
-
-
 def damage_type_modifier(target: dict, dmg: int, damage_type: str):
     """Check target's damage immunities/resistances/vulnerabilities against
     damage_type and return (applied_dmg, outcome), outcome being one of
@@ -50,11 +45,8 @@ def damage_type_modifier(target: dict, dmg: int, damage_type: str):
     Immunity zeroes the damage; otherwise Resistance halves it (rounded
     down) and then Vulnerability doubles it, so both can apply."""
 
-    def has_type(entries) -> bool:
-        for entry in entries or []:
-            if any(t == damage_type for t in _entry_damage_types(entry)):
-                return True
-        return False
+    def has_type(entries: list[DamageTypeEntry] | None) -> bool:
+        return any(damage_type in entry.damage_types for entry in entries or [])
 
     # A condition or a badge can give these too (Petrified's Resistance
     # to all damage, Stoneskin's, Heroes' Feast's Poison).

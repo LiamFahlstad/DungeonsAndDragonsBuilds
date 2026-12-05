@@ -27,6 +27,8 @@ Archfey Warlock 3) is given Dark One's Blessing for these tests."""
 from dataclasses import replace
 
 import pytest
+
+from Model.Creatures.Combatants import DamageTypeEntry
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
 from Builds.Characters.Y2024_Barbarian_Berserker_YmiraSkullcrusher import (
@@ -61,7 +63,7 @@ from Combat.Effects.triggers import (
     outcome_firings,
 )
 from Combat.Monsters.CR_2.monsters import Ogre
-from Core.Definitions import CharacterClass
+from Core.Definitions import CharacterClass, DamageType
 from Model.Content.CombatEffect import CombatEffect
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
 from tests._combat_ui import make_ui
@@ -372,7 +374,7 @@ def test_resistance_counts_in_whether_she_would_drop(fight):
     """Raging, Ymira has Resistance to Bludgeoning: 18 is 9, and she stands."""
     ui, ymira, _, _, answers = fight
     ymira["hp"] = 10
-    ymira["damage_resistances"] = [{"damage_types": ["Bludgeoning"]}]
+    ymira["damage_resistances"] = [DamageTypeEntry([DamageType.BLUDGEONING])]
     _typed_damage(ui, ymira, "18 bludgeoning")
     assert answers.asked == []
     assert ymira["hp"] == 1

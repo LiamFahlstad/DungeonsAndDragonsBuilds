@@ -8,6 +8,8 @@ Unconscious and Restrained glossary entries."""
 import random
 
 import pytest
+
+from Model.Creatures.MonsterAbilities import MonsterAbility
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QShortcut
 from PyQt6.QtTest import QTest
@@ -637,7 +639,15 @@ def test_known_save_dc():
     # The text is only shown: the field is what counts.
     text = "It casts using Wisdom (spell save DC 14):"
     assert (
-        known_save_dc({"actions": [{"name": "Spellcasting", "description": text}]})
+        known_save_dc(
+            {
+                "actions": [
+                    MonsterAbility.from_dict(
+                        {"name": "Spellcasting", "description": text}
+                    )
+                ]
+            }
+        )
         is None
     )
 
@@ -646,7 +656,9 @@ def test_a_monster_sources_dc_starts_from_its_spellcasting(fight, monkeypatch):
     ui, pirate, *_ = fight
     ui._select_character(pirate)
     pirate["actions"] = [
-        {"name": "Spellcasting", "description": "Wisdom (spell save DC 16):"}
+        MonsterAbility.from_dict(
+            {"name": "Spellcasting", "description": "Wisdom (spell save DC 16):"}
+        )
     ]
     pirate["spell_save_dc"] = 16
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
@@ -2381,7 +2393,7 @@ def test_picking_a_monsters_attack(monster, monkeypatch):
 def test_picking_a_monsters_save(monster, monkeypatch):
     ui, *_ = monster
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
-    _pick(dlg, BREATH["name"])
+    _pick(dlg, BREATH.name)
     form = _form(dlg)
     assert (form["roll"], form["ability"], form["dc"]) == (SAVING_THROW, "DEX", 13)
     assert form["half"]
@@ -2391,7 +2403,7 @@ def test_picking_a_monsters_save(monster, monkeypatch):
 def test_a_monsters_rider_is_in_the_note(monster, monkeypatch):
     ui, *_ = monster
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
-    _pick(dlg, REND["name"])
+    _pick(dlg, REND.name)
     assert "Also: " in _form(dlg)["note"]
     assert _height(dlg) <= 600
 
@@ -2458,7 +2470,7 @@ def test_a_pick_clears_a_type_left_from_before(monster, monkeypatch):
     ui, pirate, _ = monster
     pirate["_last_damage_type"] = DamageType.COLD.value
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
-    _pick(dlg, BREATH["name"])
+    _pick(dlg, BREATH.name)
     assert _form(dlg)["type"] == FIRE
 
 
@@ -2557,7 +2569,7 @@ def test_every_field_stays_editable_after_a_pick(paladin, monkeypatch):
 
 def test_a_greyed_action_can_be_picked_and_asks_first(monster, monkeypatch):
     ui, pirate, tiger = monster
-    name = BREATH["name"]
+    name = BREATH.name
     pirate["spent_abilities"] = {name: 1}
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
     row = _row(dlg, name)
@@ -2731,16 +2743,16 @@ def test_a_recharge_is_spent_and_shows_in_the_turn_column(monster, monkeypatch):
     ui, pirate, tiger = monster
     QApplication.processEvents()
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
-    _pick(dlg, BREATH["name"])
+    _pick(dlg, BREATH.name)
     monkeypatch.setattr(random, "randint", lambda low, high: 1)
     _apply(dlg)
-    assert pirate["spent_abilities"] == {BREATH["name"]: 1}
+    assert pirate["spent_abilities"] == {BREATH.name: 1}
     assert tiger["hp"] < tiger["max_hp"]
     buttons = [
         b.text() for b in ui._actions_box.findChildren(QPushButton) if not b.isHidden()
     ]
-    assert any(f"{BREATH['name']} (spent)" in text for text in buttons), buttons
-    assert _log(ui).count(f"Pirate uses {BREATH['name']}") == 1
+    assert any(f"{BREATH.name} (spent)" in text for text in buttons), buttons
+    assert _log(ui).count(f"Pirate uses {BREATH.name}") == 1
     ui._undo_last()
     assert not pirate.get("spent_abilities")
     assert tiger["hp"] == tiger["max_hp"]
@@ -2749,16 +2761,16 @@ def test_a_recharge_is_spent_and_shows_in_the_turn_column(monster, monkeypatch):
 def test_a_limited_attack_is_logged_once(monster, monkeypatch):
     ui, *_ = monster
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
-    _pick(dlg, REND["name"])
+    _pick(dlg, REND.name)
     monkeypatch.setattr(random, "randint", lambda low, high: 15)
     _apply(dlg)
-    assert _log(ui).count(f"uses {REND['name']}") == 1
+    assert _log(ui).count(f"uses {REND.name}") == 1
 
 
 def test_a_legendary_action_is_spent(monster, monkeypatch):
     ui, pirate, tiger = monster
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
-    _pick(dlg, GAZE["name"])
+    _pick(dlg, GAZE.name)
     form = _form(dlg)
     assert (form["ability"], form["dc"], form["condition"]) == ("WIS", 14, "Frightened")
     _d20s(monkeypatch, 1)
@@ -2773,7 +2785,7 @@ def test_a_legendary_action_costing_more_than_is_left_is_greyed(monster, monkeyp
     ui, pirate, _ = monster
     pirate["legendary_actions_left"] = 1
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
-    row = _row(dlg, GAZE["name"])
+    row = _row(dlg, GAZE.name)
     assert "(1 left)" in row.text(0)
     assert row.foreground(0).color().name() == "#6a6a7a"
     assert not row.isDisabled()  # still the GM's to pick: applying it asks
@@ -2783,7 +2795,7 @@ def test_without_a_source_a_monster_spends_nothing(monster, monkeypatch):
     ui, pirate, _ = monster
     ui.selected_character = None
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
-    _pick(dlg, BREATH["name"])
+    _pick(dlg, BREATH.name)
     monkeypatch.setattr(random, "randint", lambda low, high: 1)
     _apply(dlg)
     assert "spent_abilities" not in pirate
@@ -2805,13 +2817,13 @@ def test_a_picked_spell_is_logged_for_the_party_replay(paladin, monkeypatch):
 def test_a_spent_recharge_survives_reloading_the_fight(monster, tmp_path, monkeypatch):
     ui, *_ = monster
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
-    _pick(dlg, BREATH["name"])
+    _pick(dlg, BREATH.name)
     monkeypatch.setattr(random, "randint", lambda low, high: 1)
     _apply(dlg)
     fresh = make_ui(tmp_path, [])
     fresh._load_log_from_path(str(ui.log_file))
     pirate = next(c for c in fresh.characters if c["name"] == "Pirate")
-    assert pirate["spent_abilities"] == {BREATH["name"]: 1}
+    assert pirate["spent_abilities"] == {BREATH.name: 1}
 
 
 # What review found

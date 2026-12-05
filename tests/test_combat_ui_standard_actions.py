@@ -14,6 +14,10 @@ things, its next attack roll; every one of them takes an Action."""
 import random
 
 import pytest
+
+from Combat.EncounterLogs import _plain
+from Model.Content.CombatEffect import CombatEffect, EffectRoll
+from Model.Creatures.MonsterAbilities import MeleeAttack, MonsterAbility
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QComboBox, QPushButton, QTreeWidget
 
@@ -327,25 +331,28 @@ def test_no_reminder_for_a_used_reaction_but_one_for_rounding_a_corner(tmp_path)
 
 def test_reach_comes_from_the_stat_block():
     text = "Melee Attack Roll: +5, reach 10 ft."
-    effect = {"roll": "attack", "attack_bonus": 5, "reach_ft": 10}
-    long_arm = {"actions": [{"description": text, "combat_effects": [effect]}]}
+    effect = CombatEffect(roll=EffectRoll.ATTACK, attack_bonus=5, reach_ft=10)
+    long_arm = {"actions": [MonsterAbility("Arm", text, combat_effects=(effect,))]}
     assert reach_ft(long_arm) == 10
     assert reach_ft({"actions": []}) == 5
     # Its attack effect's reach_ft: the text alone isn't read.
-    assert reach_ft({"actions": [{"description": text}]}) == 5
-    # A MeleeAttack's field, as a saved log keeps it: its text isn't read.
-    logged = {"actions": [{"description": "reach 5 ft.", "reach_ft": 15}]}
-    assert reach_ft(logged) == 15
+    assert reach_ft({"actions": [MonsterAbility("Arm", text)]}) == 5
+    # A MeleeAttack's field, also as a saved log gives it back.
+    glaive = MeleeAttack(name="Glaive", attack_bonus=5, reach_ft=15)
+    logged = MonsterAbility.from_dict(_plain({"a": glaive})["a"])
+    assert reach_ft({"actions": [glaive]}) == reach_ft({"actions": [logged]}) == 15
 
 
 def test_leaving_a_10_foot_reach_takes_two_cells(tmp_path):
     ui, player, tiger = _fight(tmp_path)
     tiger["actions"] = [
-        {
-            "name": "Glaive",
-            "description": "reach 10 ft.",
-            "combat_effects": [{"roll": "attack", "reach_ft": 10}],
-        }
+        MonsterAbility.from_dict(
+            {
+                "name": "Glaive",
+                "description": "reach 10 ft.",
+                "combat_effects": [{"roll": "attack", "reach_ft": 10}],
+            }
+        )
     ]
     player[POSITION_KEY] = [5, 5]
     tiger[POSITION_KEY] = [7, 5]

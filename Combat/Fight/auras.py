@@ -104,12 +104,7 @@ def with_auras(char: dict, auras: list[tuple[str, Modifier]]) -> dict:
 
 
 def has_pack_tactics(char: dict) -> bool:
-    return any(
-        str(
-            t.get("name") if isinstance(t, dict) else getattr(t, "name", "")
-        ).startswith(PACK_TACTICS)
-        for t in char.get("traits") or ()
-    )
+    return any(t.name.startswith(PACK_TACTICS) for t in char.get("traits") or ())
 
 
 def pack_tactics(

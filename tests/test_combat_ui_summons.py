@@ -30,7 +30,7 @@ from Combat.Fight.player_knowledge import _can_be_seen
 from Combat.Definitions import Action
 from Combat.Effects.active_effects import KEY as ACTIVE_EFFECTS
 from Combat.Effects.active_effects import new_effect
-from Combat.EncounterLogs import prepare_log, scenario_log_path
+from Combat.EncounterLogs import LogJSONEncoder, prepare_log, scenario_log_path
 from Combat.Monsters.CR_0.monsters import Owl
 from Combat.Monsters.CR_1.monsters import Tiger
 from Combat.PlayerLog import is_round_key
@@ -147,7 +147,9 @@ def _ui(tmp_path) -> CombatAppQt:
             if scenario is OLD:
                 data = json.loads(path.read_text(encoding="utf-8"))
                 data["combatants"] = _old_companions() + data["combatants"]
-                path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+                path.write_text(
+                    json.dumps(data, indent=2, cls=LogJSONEncoder), encoding="utf-8"
+                )
     ui = CombatAppQt(
         [],
         _party(),
@@ -314,9 +316,9 @@ def test_summoning_mid_fight_creates_the_drake_and_keeps_the_turn(tmp_path):
         drake["summon_on_zero_hp"],
     ) == ("until dismissed", "after owner", "vanishes")
     # Draconic Essence: its immunity and Infused Strikes follow the choice.
-    assert [e["damage_types"] for e in drake["damage_immunities"]] == [["Cold"]]
+    assert [e.damage_types for e in drake["damage_immunities"]] == [["Cold"]]
     (infused,) = drake["reactions"]
-    assert "extra 1d6 Cold damage" in infused["description"]
+    assert "extra 1d6 Cold damage" in infused.description
     assert _char(ui, "Hanna")["feature_uses_used"]["Drake Companion"] == 1
     assert f"Hanna summons {DRAKE} (Cold)" in _log_text(ui)
     saved = json.loads(_log_text(ui))
@@ -569,7 +571,7 @@ def test_a_summon_that_is_out_stays_out_into_the_next_encounter(tmp_path):
         "Hanna",
     )
     assert _can_be_seen(drake)
-    assert [e["damage_types"] for e in drake["damage_immunities"]] == [["Cold"]]
+    assert [e.damage_types for e in drake["damage_immunities"]] == [["Cold"]]
     # No initiative of its own, here either.
     assert id(drake) not in ui._initiative_inputs
     # And the use stays spent: the replay counts it.
@@ -644,7 +646,7 @@ def _played_old_log(ui, tmp_path) -> Path:
         "combatants": [reanimated, drake],
         "round_1": [{"text": f"Hanna summons {OLD_DRAKE} (Cold)"}],
     }
-    path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    path.write_text(json.dumps(data, indent=2, cls=LogJSONEncoder), encoding="utf-8")
     assert ui.player_log_file is not None
     ui.player_log_data["sessions"].append(
         {
@@ -669,7 +671,7 @@ def test_a_summon_carries_over_from_a_log_with_the_old_name_and_key(tmp_path):
     )
     assert "companion_of" not in drake and "companion_choice" not in drake
     assert drake[SOURCE_KEY] == "feature:Drake Companion"
-    assert [e["damage_types"] for e in drake["damage_immunities"]] == [["Cold"]]
+    assert [e.damage_types for e in drake["damage_immunities"]] == [["Cold"]]
     # The next one finds it under its new name.
     _start(ui, Hanna=15, Dessie=5)
     _hit(ui, _char(ui, "Tiger"), drake, 4)

@@ -8,6 +8,10 @@ import json
 import random
 
 import pytest
+
+from Combat.EncounterLogs import LogJSONEncoder
+from Combat.Fight.monster_actions import upgrade_ability_keys
+from Model.Creatures.MonsterAbilities import MonsterAbility
 from PyQt6.QtCore import Qt
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import (
@@ -68,7 +72,7 @@ SCREECH = described(
         "per_day": 1,
     }
 )
-MULTIATTACK = {"name": "Multiattack", "description": "It makes two Bite attacks."}
+MULTIATTACK = MonsterAbility("Multiattack", "It makes two Bite attacks.")
 LASH = described(
     {
         "name": "Lash",
@@ -569,7 +573,7 @@ def test_a_save_ability_says_the_dc_and_is_spent(dragon, monkeypatch):
     _action(ui, "Fire Breath").click()
     assert "DC 14 Dexterity save" in ui._action_result_label.text()
     assert ui.damage_input.text() == "6 Fire"
-    name = BREATH["name"]
+    name = BREATH.name
     assert pirate["spent_abilities"] == {name: 1}
     ui._refresh_views()
     assert _action(ui, f"{name} (spent)").isEnabled()  # it asks first now
@@ -582,7 +586,7 @@ def test_a_spent_ability_can_be_made_ready(dragon):
     ui, pirate, *_ = dragon
     _action(ui, "Screech").click()
     ui._refresh_views()
-    assert _action(ui, "Screech").text().startswith(f"{SCREECH['name']} (spent)")
+    assert _action(ui, "Screech").text().startswith(f"{SCREECH.name} (spent)")
     _action(ui, "↺").click()
     assert pirate["spent_abilities"] == {}
     ui._refresh_views()
@@ -591,7 +595,7 @@ def test_a_spent_ability_can_be_made_ready(dragon):
 
 def test_a_spent_ability_asks_before_its_used_again(dragon, monkeypatch):
     ui, pirate, *_ = dragon
-    name = SCREECH["name"]
+    name = SCREECH.name
     _action(ui, "Screech").click()
     ui._refresh_views()
     asked = answer_out_of_resources(monkeypatch, yes=False)
@@ -669,9 +673,10 @@ def test_the_card_shows_what_is_left(dragon):
 
 
 def test_a_saved_fights_abilities_still_work(dragon, tmp_path, monkeypatch):
-    """Monsters reload from JSON with plain dicts for abilities."""
+    """A saved fight's abilities are objects again as it loads."""
     ui, pirate, tiger, _ = dragon
-    pirate["actions"] = json.loads(json.dumps(pirate["actions"]))
+    logged = json.loads(json.dumps(pirate["actions"], cls=LogJSONEncoder))
+    pirate["actions"] = upgrade_ability_keys({"actions": logged})["actions"]
     ui._refresh_views()
     tiger["ac"] = 10
     _dice(monkeypatch, 15, 4, 4)
@@ -723,7 +728,7 @@ def test_nothing_to_regain_isnt_mentioned(dragon):
 
 def test_a_spent_recharge_rolls_at_the_start_of_its_turn(dragon, monkeypatch):
     ui, pirate, *_ = dragon
-    name = BREATH["name"]
+    name = BREATH.name
     pirate["spent_abilities"] = {name: 1}
     monkeypatch.setattr(random, "randint", lambda low, high: 5)
     _to_next_round(ui)
@@ -735,7 +740,7 @@ def test_a_spent_recharge_rolls_at_the_start_of_its_turn(dragon, monkeypatch):
 
 def test_a_failed_recharge_stays_spent(dragon, monkeypatch):
     ui, pirate, *_ = dragon
-    name = BREATH["name"]
+    name = BREATH.name
     pirate["spent_abilities"] = {name: 1}
     monkeypatch.setattr(random, "randint", lambda low, high: 4)
     _to_next_round(ui)
@@ -746,10 +751,10 @@ def test_a_failed_recharge_stays_spent(dragon, monkeypatch):
 
 def test_a_per_day_ability_doesnt_recharge(dragon, monkeypatch):
     ui, pirate, *_ = dragon
-    pirate["spent_abilities"] = {SCREECH["name"]: 1}
+    pirate["spent_abilities"] = {SCREECH.name: 1}
     monkeypatch.setattr(random, "randint", lambda low, high: 6)
     _to_next_round(ui)
-    assert pirate["spent_abilities"] == {SCREECH["name"]: 1}
+    assert pirate["spent_abilities"] == {SCREECH.name: 1}
 
 
 def test_start_of_turn_traits_are_reminded(dragon):
@@ -774,7 +779,7 @@ def test_a_reminder_stays_for_the_turn_and_goes_with_it(dragon):
 
 def test_undoing_a_turn_undoes_its_recharge(dragon, monkeypatch):
     ui, pirate, *_ = dragon
-    name = BREATH["name"]
+    name = BREATH.name
     ui._advance_turn()
     ui._advance_turn()
     pirate["spent_abilities"] = {name: 1}
@@ -1683,7 +1688,9 @@ def test_a_new_concentration_spell_clears_the_old_save(fight, monkeypatch):
 def test_giving_a_use_back_is_one_use(dragon):
     ui, pirate, *_ = dragon
     action = parse_action(
-        {"name": "Curse (3/Day)", "description": "text", "per_day": 3}
+        MonsterAbility.from_dict(
+            {"name": "Curse (3/Day)", "description": "text", "per_day": 3}
+        )
     )
     pirate["spent_abilities"] = {"Curse (3/Day)": 2}
     ui._restore_ability(pirate, action)
@@ -1717,7 +1724,7 @@ def test_esc_closes_the_players_screen(fight):
 
 def test_a_recharge_gets_one_roll_a_turn(dragon, monkeypatch):
     ui, pirate, *_ = dragon
-    name = BREATH["name"]
+    name = BREATH.name
     ui._advance_turn()
     ui._advance_turn()
     pirate["spent_abilities"] = {name: 1}

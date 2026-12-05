@@ -715,7 +715,8 @@
    {
     "damage_types": [
      "Poison"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -797,7 +798,8 @@
    {
     "damage_types": [
      "Lightning"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -956,7 +958,8 @@
    {
     "damage_types": [
      "Poison"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -1901,19 +1904,22 @@
    {
     "damage_types": [
      "Fire"
-    ]
+    ],
+    "note": ""
    }
   ],
   "damage_resistances": [
    {
     "damage_types": [
      "Fire"
-    ]
+    ],
+    "note": ""
    },
    {
     "damage_types": [
      "Poison"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -7147,24 +7153,28 @@
    {
     "damage_types": [
      "Lightning"
-    ]
+    ],
+    "note": ""
    },
    {
     "damage_types": [
      "Thunder"
-    ]
+    ],
+    "note": ""
    }
   ],
   "damage_resistances": [
    {
     "damage_types": [
      "Lightning"
-    ]
+    ],
+    "note": ""
    },
    {
     "damage_types": [
      "Thunder"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -7383,7 +7393,8 @@
    {
     "damage_types": [
      "Cold"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -7565,7 +7576,8 @@
    {
     "damage_types": [
      "Fire"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -8686,7 +8698,8 @@
    {
     "damage_types": [
      "Poison"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -8960,7 +8973,8 @@
    {
     "damage_types": [
      "Poison"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -9117,12 +9131,14 @@
    {
     "damage_types": [
      "Necrotic"
-    ]
+    ],
+    "note": ""
    },
    {
     "damage_types": [
      "Radiant"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -9252,12 +9268,14 @@
    {
     "damage_types": [
      "Necrotic"
-    ]
+    ],
+    "note": ""
    },
    {
     "damage_types": [
      "Radiant"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -9640,12 +9658,14 @@
    {
     "damage_types": [
      "Necrotic"
-    ]
+    ],
+    "note": ""
    },
    {
     "damage_types": [
      "Radiant"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -9781,7 +9801,8 @@
    {
     "damage_types": [
      "Poison"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -10499,7 +10520,8 @@
    {
     "damage_types": [
      "Poison"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -11089,7 +11111,8 @@
    {
     "damage_types": [
      "Fire"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -11999,7 +12022,8 @@
    {
     "damage_types": [
      "Poison"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -12071,7 +12095,8 @@
    {
     "damage_types": [
      "Poison"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -12141,7 +12166,8 @@
    {
     "damage_types": [
      "Poison"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -12222,7 +12248,8 @@
    {
     "damage_types": [
      "Poison"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -12309,7 +12336,8 @@
    {
     "damage_types": [
      "Psychic"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -12395,12 +12423,14 @@
    {
     "damage_types": [
      "Necrotic"
-    ]
+    ],
+    "note": ""
    },
    {
     "damage_types": [
      "Psychic"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -13238,17 +13268,20 @@
    {
     "damage_types": [
      "Cold"
-    ]
+    ],
+    "note": ""
    },
    {
     "damage_types": [
      "Necrotic"
-    ]
+    ],
+    "note": ""
    },
    {
     "damage_types": [
      "Psychic"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -13480,7 +13513,8 @@
    {
     "damage_types": [
      "Fire"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -14688,7 +14722,8 @@
    {
     "damage_types": [
      "Fire"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -14988,12 +15023,14 @@
    {
     "damage_types": [
      "Cold"
-    ]
+    ],
+    "note": ""
    },
    {
     "damage_types": [
      "Poison"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -15366,7 +15403,8 @@
    {
     "damage_types": [
      "Psychic"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -15640,7 +15678,8 @@
    {
     "damage_types": [
      "Fire"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -15943,7 +15982,8 @@
    {
     "damage_types": [
      "Radiant"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -17244,7 +17284,8 @@
    {
     "damage_types": [
      "Necrotic"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -17844,7 +17885,8 @@
    {
     "damage_types": [
      "Poison"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -17960,7 +18002,8 @@
    {
     "damage_types": [
      "Poison"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -18343,12 +18386,14 @@
    {
     "damage_types": [
      "Necrotic"
-    ]
+    ],
+    "note": ""
    },
    {
     "damage_types": [
      "Radiant"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -19206,7 +19251,8 @@
    {
     "damage_types": [
      "Poison"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -19367,7 +19413,8 @@
    {
     "damage_types": [
      "Poison"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -19991,7 +20038,8 @@
    {
     "damage_types": [
      "Poison"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -20063,7 +20111,8 @@
    {
     "damage_types": [
      "Poison"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -20372,7 +20421,8 @@
    {
     "damage_types": [
      "Necrotic"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -21269,7 +21319,8 @@
    {
     "damage_types": [
      "Psychic"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -21375,7 +21426,8 @@
    {
     "damage_types": [
      "Fire"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -21481,7 +21533,8 @@
    {
     "damage_types": [
      "Poison"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,
@@ -21780,7 +21833,8 @@
    {
     "damage_types": [
      "Fire"
-    ]
+    ],
+    "note": ""
    }
   ],
   "death_saves_fail": 0,

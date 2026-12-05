@@ -9,6 +9,8 @@ from types import SimpleNamespace
 
 import pytest
 
+from Model.Creatures.MonsterAbilities import MonsterAbility
+
 from Builds.Characters.Y2024_Barbarian_Berserker_YmiraSkullcrusher import (
     Y2024BarbarianBerserkerYmiraSkullcrusherCharacterBuilder as Ymira,
 )
@@ -51,10 +53,12 @@ from tests._combat_ui import described
 CASTER = {
     "name": "Cultist",
     "actions": [
-        {
-            "name": "Spellcasting",
-            "description": "It casts a spell (spell save DC 15, +7 to hit with spell attacks).",
-        }
+        MonsterAbility.from_dict(
+            {
+                "name": "Spellcasting",
+                "description": "It casts a spell (spell save DC 15, +7 to hit with spell attacks).",
+            }
+        )
     ],
     # What the text says, as the stat block's fields the fight reads.
     "spell_save_dc": 15,
@@ -350,7 +354,7 @@ def test_what_a_monster_cant_use_now_is_unavailable():
         "actions": [BREATH, SLASH],
         "legendary_actions": [GAZE],
         "legendary_actions_left": 1,
-        "spent_abilities": {BREATH["name"]: 1},
+        "spent_abilities": {BREATH.name: 1},
     }
     options = dict(effect_options(char, []))
     breath, scimitar = options["Actions"]
@@ -361,7 +365,7 @@ def test_what_a_monster_cant_use_now_is_unavailable():
 
 
 def test_nothing_to_roll_is_listed_by_name():
-    multiattack = {"name": "Multiattack", "description": "It makes two attacks."}
+    multiattack = MonsterAbility("Multiattack", "It makes two attacks.")
     (option,) = dict(effect_options({"actions": [multiattack]}, []))["Actions"]
     assert option.damage == "" and option.bonus is None and option.ability is None
 

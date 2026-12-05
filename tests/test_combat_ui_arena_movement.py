@@ -3,6 +3,8 @@
 movement on its own turn (Rules Glossary, Prone: half its Speed), and a move
 can end where a rule lets it (a Swarm's space)."""
 
+from Model.Creatures.MonsterAbilities import MonsterAbility
+
 from Combat.Arena.arena import MOVED_KEY, POSITION_KEY, position, walking_speed_ft
 from Combat.Arena.geometry import Cell
 from Combat.Combatants import Pirate
@@ -54,6 +56,9 @@ def test_a_move_can_end_in_a_swarms_space(tmp_path):
     ui._move_combatant(tiger, Cell(7, 5))
     assert position(tiger) == Cell(5, 5), "can't end on the Pirate"
 
-    pirate["traits"] = [*(pirate.get("traits") or []), {"name": "Swarm"}]
+    pirate["traits"] = [
+        *(pirate.get("traits") or []),
+        MonsterAbility("Swarm", ""),
+    ]
     ui._move_combatant(tiger, Cell(7, 5))
     assert position(tiger) == Cell(7, 5)

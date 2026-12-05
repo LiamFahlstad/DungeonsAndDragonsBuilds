@@ -50,12 +50,8 @@ TRAIT_MODIFIERS: dict[str, tuple[Modifier, ...]] = {
 
 
 def _trait_names(char: dict) -> list[str]:
-    """The names of char's stat-block traits, from the stat block or a
-    saved log's dicts."""
-    return [
-        str(t.get("name") if isinstance(t, dict) else getattr(t, "name", ""))
-        for t in char.get("traits") or ()
-    ]
+    """The names of char's stat-block traits."""
+    return [t.name for t in char.get("traits") or ()]
 
 
 def features_of(char: dict) -> list[Feature]:

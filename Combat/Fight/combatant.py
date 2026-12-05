@@ -27,7 +27,8 @@ from typing import Any, Required, TypedDict
 
 from Core.Definitions import CreatureSize
 from Model.Character import Character
-from Model.Creatures.Combatants import Alignment, MonsterType
+from Model.Creatures.Combatants import Alignment, DamageTypeEntry, MonsterType
+from Model.Creatures.MonsterAbilities import MonsterAbility
 
 Combatant = TypedDict(
     "Combatant",
@@ -72,9 +73,10 @@ Combatant = TypedDict(
         "speed_special_rules": str,
         "hover": bool,
         "skills": dict,
-        "damage_vulnerabilities": list,
-        "damage_resistances": list,
-        "damage_immunities": list,
+        # Objects; a log holds them as dicts (DamageTypeEntry.from_dict).
+        "damage_vulnerabilities": list[DamageTypeEntry],
+        "damage_resistances": list[DamageTypeEntry],
+        "damage_immunities": list[DamageTypeEntry],
         "condition_immunities": list,
         "senses": str,
         "darkvision_ft": int | None,
@@ -87,14 +89,15 @@ Combatant = TypedDict(
         "spell_attack_bonus": int | None,
         "languages": str,
         "description": str,
-        # Stat-block abilities, as dicts (MonsterAbility.to_dict).
-        "traits": list,
-        "actions": list,
-        "bonus_actions": list,
-        "reactions": list,
-        "legendary_actions": list,
-        "lair_actions": list,
-        "mythic_actions": list,
+        # Stat-block abilities, objects; a log holds them as
+        # MonsterAbility.to_dict() dicts (monster_actions.upgrade_ability_keys).
+        "traits": list[MonsterAbility],
+        "actions": list[MonsterAbility],
+        "bonus_actions": list[MonsterAbility],
+        "reactions": list[MonsterAbility],
+        "legendary_actions": list[MonsterAbility],
+        "lair_actions": list[MonsterAbility],
+        "mythic_actions": list[MonsterAbility],
         "legendary_resistances": int,
         # Makes death saving throws like a player (an NPC ally).
         "death_saves": bool,

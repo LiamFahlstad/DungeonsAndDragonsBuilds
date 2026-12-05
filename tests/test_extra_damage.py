@@ -15,6 +15,8 @@ import json
 import random
 
 import pytest
+
+from Model.Creatures.Combatants import DamageTypeEntry
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (
     QDialog,
@@ -410,7 +412,7 @@ def test_a_critical_hit_doubles_the_marks_dice(fight, monkeypatch):
 def test_resistance_to_force_halves_the_extra_part_only(fight, monkeypatch):
     ui, pirate, tiger, _ = fight
     _mark(ui, pirate, tiger)
-    tiger["damage_resistances"] = [{"damage_types": ["Force"]}]
+    tiger["damage_resistances"] = [DamageTypeEntry([DamageType.FORCE])]
     before = len(_events(ui))
     _dice(monkeypatch, d20s=(15, 1), d6s=(5,))
     ui._apply_custom_effect(_attack())

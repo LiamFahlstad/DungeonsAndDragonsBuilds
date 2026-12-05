@@ -328,7 +328,8 @@ def test_structured_abilities_read_the_same():
 def test_a_saved_fights_dicts_read_the_same():
     text = "Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Slashing damage."
     claw = _ability("Claw", text)
-    assert parse_action(_plain({"a": claw})["a"]) == parse_action(claw)
+    logged = MonsterAbility.from_dict(_plain({"a": claw})["a"])
+    assert parse_action(logged) == parse_action(claw)
 
 
 def test_sections_and_legendary_marking():
@@ -354,12 +355,14 @@ def test_start_of_turn_traits():
                 at_turn_start="The troll regains 15 Hit Points at the start of"
                 " each of its turns.",
             ),
-            {
-                "name": "Aura",
-                "description": "It glows. At the start of the wight's turn,"
-                " shadows gather.",
-                "at_turn_start": "At the start of the wight's turn, shadows gather.",
-            },
+            MonsterAbility.from_dict(
+                {
+                    "name": "Aura",
+                    "description": "It glows. At the start of the wight's turn,"
+                    " shadows gather.",
+                    "at_turn_start": "At the start of the wight's turn, shadows gather.",
+                }
+            ),
             _ability("Keen Sight", "It sees far."),
             _ability("Unwritten", "It heals at the start of its turn."),
         ]

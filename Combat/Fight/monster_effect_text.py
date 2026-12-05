@@ -29,8 +29,6 @@ from Combat.Fight.monster_actions import (
     DAMAGE,
     DAMAGE_TYPE_NAMES,
     JOINED,
-    ability_effects,
-    ability_text,
     picker_names,
 )
 from Combat.Fight.saves import CONDITION_JOINER
@@ -47,7 +45,7 @@ from Model.Content.CombatEffect import (
     TurnOf,
 )
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
-from Model.Creatures.MonsterAbilities import ability_field
+from Model.Creatures.MonsterAbilities import MonsterAbility
 from Model.Creatures.MonsterAbilityText import name_alone, read_ability
 
 # The sections whose abilities the picker lists (a trait only with effects
@@ -492,34 +490,35 @@ def _reach_and_range_fields(description: str) -> dict:
     return {key: feet for key, feet in found.items() if feet is not None}
 
 
-def reads_effects(ability, section: str) -> bool:
+def reads_effects(ability: MonsterAbility, section: str) -> bool:
     """Whether `ability`, one of a stat block's `section`, has its combat
     effects read from its text: an action section's ability without effects
     written by hand, that casts no spell and isn't another ability's use
     (the picker makes those rows from its `casts` and `uses_ability`)."""
     return (
         section in EFFECT_SECTIONS
-        and not ability_effects(ability)
-        and not ability_field(ability, "casts")
-        and not ability_field(ability, "uses_ability")
+        and not ability.combat_effects
+        and not ability.casts
+        and not ability.uses_ability
     )
 
 
-def read_ability_effects(ability, section: str) -> tuple[CombatEffect, ...]:
+def read_ability_effects(
+    ability: MonsterAbility, section: str
+) -> tuple[CombatEffect, ...]:
     """The combat effects `ability`'s text gives it, as one of a stat
     block's `section` (reads_effects); () for one that isn't read."""
     if not reads_effects(ability, section):
         return ()
-    name, description = ability_text(ability)
-    return read_effects(name, description)
+    return read_effects(ability.name, ability.description)
 
 
-def read_ability_fields(char, ability, section: str) -> dict:
+def read_ability_fields(char, ability: MonsterAbility, section: str) -> dict:
     """What `ability`'s name and text say its MonsterAbility fields are
     (Model/Creatures/MonsterAbilityText.py), as one of char's `section`:
     only the ones it gives. `char` is a combat dict or a stat block."""
-    name, description = ability_text(ability)
-    effects = ability_effects(ability)
+    name, description = ability.name, ability.description
+    effects = ability.combat_effects
     if effects:
         first = effects[0]
         has_own_roll = (

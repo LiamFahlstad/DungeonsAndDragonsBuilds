@@ -34,7 +34,7 @@ from Core.Definitions import Ability
 from Model.Content.CombatEffect import HALF_DAMAGE, CombatEffect
 from Model.Content.CombatModifiers import Evasion, modifier_from_dict, modifier_to_dict
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
-from Model.Creatures.MonsterAbilities import Regeneration
+from Model.Creatures.MonsterAbilities import MonsterAbility, Regeneration
 from Model.View import CharacterView
 from tests._combat_ui import make_ui
 from Model.Character import Character
@@ -74,7 +74,7 @@ def _evader(*conditions: str, **keys) -> dict:
         "hp": 30,
         "max_hp": 30,
         "conditions": list(conditions),
-        "traits": [{"name": "Evasion", "description": "..."}],
+        "traits": [MonsterAbility("Evasion", "...")],
         **keys,
     }
 
@@ -163,7 +163,7 @@ def fight(tmp_path, monkeypatch):
     ui._start_combat()
     ui._select_character(pirate)
     ui._set_targets([tiger])
-    tiger["traits"] = [*(tiger.get("traits") or []), {"name": "Evasion"}]
+    tiger["traits"] = [*(tiger.get("traits") or []), MonsterAbility("Evasion", "")]
     tiger["Saving Throws"] = {"DEX": 0}
     return ui, pirate, tiger
 

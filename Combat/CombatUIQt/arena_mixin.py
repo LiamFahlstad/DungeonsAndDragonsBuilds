@@ -1991,10 +1991,7 @@ def _and(names: list[str]) -> str:
 
 def _has_trait(char: dict, name: str) -> bool:
     """Whether char's stat block has a trait called `name` (Flyby)."""
-    return any(
-        (t.get("name") if isinstance(t, dict) else getattr(t, "name", None)) == name
-        for t in char.get("traits") or ()
-    )
+    return any(t.name == name for t in char.get("traits") or ())
 
 
 def _dashes_text(char: dict) -> str:

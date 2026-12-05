@@ -57,7 +57,6 @@ from .monster_actions import (
     JOINED,
     DamageRoll,
     MonsterAction,
-    ability_effects,
     is_spent,
     legendary_actions_left,
     monster_actions,
@@ -1603,9 +1602,7 @@ def effect_options(
     # A trait is listed only when combat effects say what to apply: most just
     # are (Pack Tactics), but one like Divine Smite is used.
     described_traits = [
-        parse_action(trait)
-        for trait in who.get("traits") or []
-        if ability_effects(trait)
+        parse_action(trait) for trait in who.get("traits") or [] if trait.combat_effects
     ]
     if described_traits:
         sections.append((TRAITS, described_traits))

@@ -12,7 +12,8 @@ import pytest
 
 from CharacterContent.Spells.SpellFactory import SpellFactory
 from Combat.Fight.effect_options import effect_options
-from Combat.Fight.monster_actions import ability_effects, parse_action
+from Combat.Fight.log import combatant_from_log
+from Combat.Fight.monster_actions import parse_action
 from Combat.Fight.saves import (
     ATTACK_ROLL,
     DAMAGE_AMOUNT,
@@ -63,7 +64,7 @@ STUTTER = CombatEffect(
 
 def _as_logged(monster) -> dict:
     """The monster's dict as the combat UI gets it: from the encounter log."""
-    return _plain({"c": combatant_from_stat_block(monster)})["c"]
+    return combatant_from_log(_plain({"c": combatant_from_stat_block(monster)})["c"])
 
 
 def _rows(monster) -> dict:
@@ -98,14 +99,13 @@ def test_combat_effects_are_keyword_only():
 
 def test_the_log_leaves_out_effects_nobody_wrote():
     logged = json.loads(json.dumps(MonsterAbility("Bite", "x"), cls=LogJSONEncoder))
-    assert logged == {"name": "Bite", "description": "x"}
+    assert logged == {"type": "MonsterAbility", "name": "Bite", "description": "x"}
 
 
 def test_written_effects_come_back_from_the_log():
     ability = MonsterAbility("Stutter Time", "x", combat_effects=(STUTTER,))
     logged = json.loads(json.dumps(ability, cls=LogJSONEncoder))
-    assert ability_effects(logged) == (STUTTER,)
-    assert ability_effects(ability) == (STUTTER,)
+    assert MonsterAbility.from_dict(logged).combat_effects == (STUTTER,)
 
 
 def test_a_badge_with_modifiers_comes_back_from_the_log():
@@ -118,10 +118,10 @@ def test_a_badge_with_modifiers_comes_back_from_the_log():
     assert bless.conditions[0].modifiers, "Bless's badge has its 1d4"
     ability = MonsterAbility("Bless", "x", combat_effects=(bless,))
     logged = json.loads(json.dumps(ability, cls=LogJSONEncoder))
-    assert ability_effects(logged) == (bless,)
+    assert MonsterAbility.from_dict(logged).combat_effects == (bless,)
     nested = _plain({"actions": [ability], "pair": (ability,)})
-    assert ability_effects(nested["actions"][0]) == (bless,)
-    assert ability_effects(nested["pair"][0]) == (bless,)
+    assert MonsterAbility.from_dict(nested["actions"][0]).combat_effects == (bless,)
+    assert MonsterAbility.from_dict(nested["pair"][0]).combat_effects == (bless,)
 
 
 @pytest.mark.parametrize(
@@ -166,7 +166,8 @@ def test_a_written_effect_sets_the_turn_buttons_numbers():
         combat_effects=(STUTTER,),
         recharge=5,
     )
-    for form in (ability, json.loads(json.dumps(ability, cls=LogJSONEncoder))):
+    logged = json.loads(json.dumps(ability, cls=LogJSONEncoder))
+    for form in (ability, MonsterAbility.from_dict(logged)):
         action = parse_action(form)
         assert (action.save_ability, action.save_dc) == ("Wisdom", 15)
         assert [(str(d.dice), d.damage_type) for d in action.damage] == [

@@ -16,6 +16,8 @@ import random
 from dataclasses import replace
 
 import pytest
+
+from Model.Creatures.MonsterAbilities import MonsterAbility
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (
     QDialog,
@@ -317,28 +319,28 @@ def test_the_pop_up_has_a_box_for_a_rows_own_roll(party, monkeypatch):
 # 8.3 Dice nobody is asked about
 
 
-BREATH = {
-    "name": "Fire Breath (Recharge 5\N{EN DASH}6)",
-    "description": "Dexterity Saving Throw: DC 14, each creature in a 30-foot Cone."
+BREATH = MonsterAbility(
+    name="Fire Breath (Recharge 5\N{EN DASH}6)",
+    description="Dexterity Saving Throw: DC 14, each creature in a 30-foot Cone."
     " Failure: 27 (6d8) Fire damage. Success: Half damage.",
     # The fight spends and recharges by the field, not the name (Notes/
     # explicit-attributes-plan.md, R14).
-    "recharge": 5,
-}
+    recharge=5,
+)
 
 
 def test_with_the_setting_off_a_recharge_is_a_reminder(fight, monkeypatch):
     ui, pirate, _ = fight
     ui.settings.monsters_roll_turn_dice = False
     pirate.update(actions=[BREATH])
-    pirate["spent_abilities"] = {BREATH["name"]: 1}
+    pirate["spent_abilities"] = {BREATH.name: 1}
     _d20s_only(monkeypatch, 10)  # no d6
     ui._advance_turn()
     ui._advance_turn()  # the Pirate's turn again
     ui._refresh_views()
-    assert pirate["spent_abilities"] == {BREATH["name"]: 1}
+    assert pirate["spent_abilities"] == {BREATH.name: 1}
     assert (
-        f"{BREATH['name']}: roll its recharge (a d6 of 5 or more), ↺ if it comes back"
+        f"{BREATH.name}: roll its recharge (a d6 of 5 or more), ↺ if it comes back"
         in ui._turn_reminders_label.text()
     )
 

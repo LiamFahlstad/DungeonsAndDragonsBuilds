@@ -1,12 +1,14 @@
 """A monster's abilities as the combat UI uses them on its turn: to-hit bonus,
 damage dice, save DC and how often it can be used, from the combat effects
 and fields written on each (MonsterAbility.combat_effects, recharge, ...), so
-that freeform abilities, structured ones and ones reloaded from a saved fight
-(plain dicts) all work the same. Nothing here reads an ability's text:
+that freeform abilities and structured ones work the same. A saved fight's
+are objects again once it loads (upgrade_ability_keys). Nothing here reads
+an ability's text:
 generate_monsters.py writes the effects from it
 (Combat/Fight/monster_effect_text.py, Notes/explicit-attributes-plan.md
 Phase 4.3), and an older log's are read as it loads (upgrade_ability_keys)."""
 
+import dataclasses
 import re
 
 import attr
@@ -15,9 +17,10 @@ from Core.Definitions import DamageType
 from Core.Dice import Dice
 from Model.Content.CombatEffect import CombatEffect, EffectRoll, attack_kind_of
 from Model.Content.CombatModifiers import AttackKind
+from Model.Creatures.Combatants import DamageTypeEntry
 from Model.Creatures.MonsterAbilities import (
+    MonsterAbility,
     MonsterCast,
-    ability_field,
     own_reach_and_range,
     stated_reach_and_range,
 )
@@ -134,32 +137,14 @@ def legendary_resistances_left(char: dict) -> int:
     return char.get("legendary_resistances_left", char.get("legendary_resistances", 0))
 
 
-def ability_text(ability) -> tuple[str, str]:
-    """(name, description) of a MonsterAbility, or of the dict it becomes in a
-    saved combat log."""
-    if isinstance(ability, dict):
-        return ability.get("name", ""), ability.get("description", "")
-    return ability.name, ability.description
-
-
-def ability_effects(ability) -> tuple[CombatEffect, ...]:
-    """The combat effects written on a MonsterAbility, or on the dict it
-    becomes in a saved combat log."""
-    if isinstance(ability, dict):
-        return tuple(
-            CombatEffect.from_dict(e) for e in ability.get("combat_effects", ())
-        )
-    return tuple(getattr(ability, "combat_effects", ()))
-
-
-def parse_action(ability, legendary: bool = False) -> MonsterAction:
+def parse_action(ability: MonsterAbility, legendary: bool = False) -> MonsterAction:
     """What an ability rolls and costs, from its combat effects and fields
     (MonsterAbility): its first effect's attack or save and damage, for the
     turn column's buttons, or for an attack whose hit forces a save, that
     save's (its HIT-triggered effect after it); a recharge, uses per day, a
     legendary action's cost; the spells it casts and the ability it uses."""
-    name, description = ability_text(ability)
-    effects = ability_effects(ability)
+    name, description = ability.name, ability.description
+    effects = ability.combat_effects
     first = effects[0] if effects else None
     save = None
     if first is not None and first.roll == EffectRoll.SAVE:
@@ -197,13 +182,13 @@ def parse_action(ability, legendary: bool = False) -> MonsterAction:
             else ()
         ),
         effects=effects,
-        recharge_on=ability_field(ability, "recharge"),
-        per_day=ability_field(ability, "per_day"),
-        legendary_cost=ability_field(ability, "legendary_cost") if legendary else 0,
+        recharge_on=ability.recharge,
+        per_day=ability.per_day,
+        legendary_cost=ability.legendary_cost if legendary else 0,
         stated_range=stated_reach_and_range(ability),
-        casts=ability_field(ability, "casts"),
-        uses_ability=ability_field(ability, "uses_ability"),
-        moves_first=ability_field(ability, "moves_first"),
+        casts=ability.casts,
+        uses_ability=ability.uses_ability,
+        moves_first=ability.moves_first,
     )
 
 
@@ -227,9 +212,8 @@ def start_of_turn_traits(char: dict) -> list[tuple[str, str]]:
     the sentence saying what: its `at_turn_start`)."""
     found = []
     for trait in char.get("traits") or []:
-        sentence = ability_field(trait, "at_turn_start")
-        if sentence:
-            found.append((ability_text(trait)[0], sentence))
+        if trait.at_turn_start:
+            found.append((trait.name, trait.at_turn_start))
     return found
 
 
@@ -256,59 +240,94 @@ def picker_names(char) -> set[str]:
         return getattr(char, key, None) or []
 
     abilities = [a for key, _ in ACTION_SECTIONS for a in get(key)]
-    abilities += [t for t in get("traits") if ability_effects(t)]
-    return {name_alone(ability_text(a)[0]).lower() for a in abilities}
+    abilities += [t for t in get("traits") if t.combat_effects]
+    return {name_alone(a.name).lower() for a in abilities}
 
 
 def upgrade_ability_keys(char: dict) -> dict:
-    """A monster's combat dict from a log saved before its abilities had
-    their fields (recharge, uses, cost, casts, turn start) or combat effects,
-    with them read from their text once, in place
+    """A monster's combat dict from a log, in place: its abilities, which
+    the log holds as dicts (MonsterAbility.to_dict), as MonsterAbility
+    objects again (MonsterAbility.from_dict), so the fight reads one shape.
+    One logged before abilities had their fields (recharge, uses, cost,
+    casts, turn start) or combat effects gets them read from its text once
     (Combat/Fight/monster_effect_text.py). A log leaves out the fields at
-    their defaults and an ability's effects when it has none
-    (EncounterLogs._encode), so an ability dict without them is read: for a
-    stat block that gives what it had, as its fields and effects say what
-    its text does (tests/test_monster_ability_text.py,
-    tests/test_monster_effect_text.py). One with any is left as it is. An
-    attack effect logged before it had its reach and range (Phase 4.5) gets
-    them from the text the same way, unless the ability is a structured
-    attack with its own."""
+    their defaults and an ability's effects when it has none, so an ability
+    dict without any is read: for a stat block that gives what it had, as
+    its fields and effects say what its text does
+    (tests/test_monster_ability_text.py, tests/test_monster_effect_text.py).
+    One with any is kept as logged. An attack effect logged before it had
+    its reach and range (Phase 4.5) gets them from the text the same way,
+    unless the ability is a structured attack with its own. None of this
+    reads one that to_dict wrote (it has a `type`)."""
     from Combat.Fight.monster_effect_text import (
         read_ability_effects,
         read_ability_fields,
-        read_reach_and_range,
     )
 
+    logged: list[tuple[str, int, dict]] = []
     for section in ABILITY_SECTIONS:
-        for ability in char.get(section) or []:
-            if not isinstance(ability, dict):
-                continue
-            if not any(k in ability for k in ABILITY_FIELDS):
-                read = read_ability_fields(char, ability, section)
-                for key, value in read.items():
-                    if key == "casts":
-                        value = [vars(cast) for cast in value]
-                    ability[key] = value
-            if "combat_effects" not in ability:
-                effects = read_ability_effects(ability, section)
-                if effects:
-                    ability["combat_effects"] = [e.to_dict() for e in effects]
-            elif own_reach_and_range(ability) is None:
-                _upgrade_reach_and_range(ability, read_reach_and_range)
+        abilities = char.get(section) or []
+        for i, ability in enumerate(abilities):
+            if isinstance(ability, dict):
+                logged.append((section, i, ability))
+                abilities[i] = MonsterAbility.from_dict(ability)
+    # Read once every section is objects: a field's reading asks for the
+    # names of the monster's other abilities (picker_names).
+    for section, i, data in logged:
+        if "type" in data:
+            continue  # to_dict wrote it: it has all it had
+        ability = char[section][i]
+        if not any(k in data for k in ABILITY_FIELDS):
+            read = read_ability_fields(char, ability, section)
+            ability = dataclasses.replace(ability, **read)
+        if "combat_effects" not in data:
+            effects = read_ability_effects(ability, section)
+            ability = dataclasses.replace(ability, combat_effects=effects)
+        elif own_reach_and_range(ability) is None:
+            ability = _with_reach_and_range(ability)
+        char[section][i] = ability
     return char
 
 
-def _upgrade_reach_and_range(ability: dict, read) -> None:
-    """Give an ability dict's attack effects that state no reach or range
+def _with_reach_and_range(ability: MonsterAbility) -> MonsterAbility:
+    """`ability` with its attack effects that state no reach or range given
     the ones its text does (upgrade_ability_keys)."""
-    keys = ("reach_ft", "range_ft", "long_range_ft")
+    from Combat.Fight.monster_effect_text import read_reach_and_range
+
     stated = None
-    for effect in ability.get("combat_effects") or []:
-        if effect.get("roll") != "attack" or any(effect.get(k) for k in keys):
-            continue
-        if stated is None:
-            stated = dict(zip(keys, read(ability.get("description", ""))))
-        effect.update({k: v for k, v in stated.items() if v is not None})
+    effects = []
+    for effect in ability.combat_effects:
+        if effect.roll == EffectRoll.ATTACK and not (
+            effect.reach_ft or effect.range_ft or effect.long_range_ft
+        ):
+            if stated is None:
+                stated = read_reach_and_range(ability.description)
+            reach, normal, far = stated
+            found = {"reach_ft": reach, "range_ft": normal, "long_range_ft": far}
+            effect = attr.evolve(
+                effect, **{k: v for k, v in found.items() if v is not None}
+            )
+        effects.append(effect)
+    return dataclasses.replace(ability, combat_effects=tuple(effects))
+
+
+DAMAGE_ENTRY_KEYS = (
+    "damage_vulnerabilities",
+    "damage_resistances",
+    "damage_immunities",
+)
+
+
+def upgrade_damage_entries(char: dict) -> dict:
+    """char's damage vulnerabilities, resistances and immunities, which a
+    log holds as dicts, as DamageTypeEntry objects again, in place."""
+    for key in DAMAGE_ENTRY_KEYS:
+        if key in char:
+            char[key] = [
+                DamageTypeEntry.from_dict(e) if isinstance(e, dict) else e
+                for e in char[key] or []
+            ]
+    return char
 
 
 def first_number(value) -> int | None:

@@ -43,22 +43,6 @@ KINDS = ("stays: ", "phase ")
 
 # (file, dotted scope, probed name): why it's there.
 PROBES: dict[tuple[str, str, str], str] = {
-    # Phase 4: a stat-block ability, or the dict it becomes in a saved log.
-    ("Combat/Arena/speeds.py", "_trait_names", "name"): "phase 4",
-    ("Combat/CombatUIQt/arena_mixin.py", "_has_trait", "name"): "phase 4",
-    ("Combat/Effects/always_on.py", "_trait_names", "name"): "phase 4",
-    ("Combat/Fight/auras.py", "has_pack_tactics", "name"): "phase 4",
-    ("Combat/Fight/damage.py", "_entry_damage_types", "damage_types"): "phase 4",
-    ("Combat/Fight/monster_actions.py", "ability_effects", "combat_effects"): (
-        "phase 4"
-    ),
-    ("Combat/Fight/summons.py", "_ability_name", "name"): "phase 4",
-    (
-        "Model/Creatures/MonsterAbilities.py",
-        "stated_reach_and_range",
-        "combat_effects",
-    ): ("phase 4"),
-    ("Model/Creatures/MonsterStatText.py", "_description", "description"): "phase 4",
     # Phase 5: the Character Creator's descriptions, one function for every
     # kind of content.
     ("Builds/CharacterCreator/Ui.py", "_describe_instance", "get_description"): (

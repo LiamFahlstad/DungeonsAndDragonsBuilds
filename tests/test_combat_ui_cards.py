@@ -15,6 +15,7 @@ from PyQt6.QtWidgets import QPushButton, QWidget
 
 from Combat.Effects.active_effects import SPELL, describe
 from Combat.EncounterLogs import LogJSONEncoder
+from Combat.Fight.log import combatant_from_log
 from Combat.Monsters.CR_0.monsters import DraconicSpirit
 from Combat.Monsters.CR_12.monsters import Arcanaloth
 from Combat.Monsters.CR_17.monsters import SphinxOfValor
@@ -58,9 +59,10 @@ def _ui(tmp_path):
 
 
 def _resumed(char: dict) -> dict:
-    """The char dict as a resumed combat log hands it back (plain JSON)."""
+    """The char dict as a resumed combat log hands it back (JSON, read
+    as the log loads it)."""
     plain = {k: v for k, v in char.items() if not k.startswith("_")}
-    return json.loads(json.dumps(plain, cls=LogJSONEncoder))
+    return combatant_from_log(json.loads(json.dumps(plain, cls=LogJSONEncoder)))
 
 
 def _set_hp(fraction):

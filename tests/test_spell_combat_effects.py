@@ -12,6 +12,8 @@ import re
 
 import pytest
 
+from Model.Creatures.MonsterAbilities import MonsterAbility
+
 from CharacterContent.Spells.SpellFactory import DataSpell, SpellFactory
 from Combat.Fight.effect_options import (
     ALL_SPELLS,
@@ -40,10 +42,12 @@ from Model.Content.CombatEffect import (
 CASTER = {
     "name": "Cultist",
     "actions": [
-        {
-            "name": "Spellcasting",
-            "description": "It casts a spell (spell save DC 15, +7 to hit with spell attacks).",
-        }
+        MonsterAbility.from_dict(
+            {
+                "name": "Spellcasting",
+                "description": "It casts a spell (spell save DC 15, +7 to hit with spell attacks).",
+            }
+        )
     ],
     # What the text says, as the stat block's fields the fight reads.
     "spell_save_dc": 15,

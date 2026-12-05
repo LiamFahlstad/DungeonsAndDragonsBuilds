@@ -68,10 +68,7 @@ TRAIT_MOVEMENT = {
 
 
 def _trait_names(char: dict) -> list[str]:
-    return [
-        str(t.get("name") if isinstance(t, dict) else getattr(t, "name", ""))
-        for t in char.get("traits") or ()
-    ]
+    return [t.name for t in char.get("traits") or ()]
 
 
 def movements(char: dict) -> list[tuple[str, Movement]]:

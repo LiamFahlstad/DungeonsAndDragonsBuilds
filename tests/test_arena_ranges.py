@@ -154,8 +154,9 @@ def test_a_structured_attack_gives_its_fields():
     assert monster_action_range(pike, "Pike") == AttackRange(10, what="Pike")
     assert monster_action_range(bow) == AttackRange(normal_ft=150, long_ft=600)
     assert monster_action_range(spear) == AttackRange(5, 20, 60)
-    # A logged dict's fields win over its text, which is only shown.
-    logged = {"name": "Pike", "description": "reach 10 ft.", "reach_ft": 15}
+    # A saved log's structured attack comes back with its fields.
+    pike_15 = MeleeAttack(name="Pike", attack_bonus=5, reach_ft=15)
+    logged = MonsterAbility.from_dict(_plain({"a": pike_15})["a"])
     assert monster_action_range(parse_action(logged)) == AttackRange(15)
     text = "Melee Attack Roll: +6, reach 10 ft. Hit: 9."
     freeform = MonsterAbility(
@@ -169,9 +170,8 @@ def test_a_structured_attack_gives_its_fields():
     assert monster_action_range(claw) == AttackRange(10)
     assert claw.attack_kind is AttackKind.MELEE
     # The same in its log dict.
-    assert monster_action_range(parse_action(_plain({"a": freeform})["a"])) == (
-        AttackRange(10)
-    )
+    logged = MonsterAbility.from_dict(_plain({"a": freeform})["a"])
+    assert monster_action_range(parse_action(logged)) == AttackRange(10)
     # The text alone says nothing to the fight.
     assert monster_action_range(parse_action(MonsterAbility("Claw", text))) is None
     assert monster_action_range(parse_action(MonsterAbility("Roar", "Roars."))) is None

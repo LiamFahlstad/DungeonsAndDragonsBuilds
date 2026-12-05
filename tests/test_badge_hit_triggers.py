@@ -9,6 +9,8 @@ import random
 from dataclasses import replace
 
 import pytest
+
+from Model.Creatures.MonsterAbilities import MonsterAbility
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
 from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
@@ -265,11 +267,13 @@ def test_fire_shield_is_asked_and_deals_2d8_fire(fight):
 def test_a_monsters_attack_says_whether_it_is_melee(description, kind):
     effects = read_effects("Strike", description)
     action = parse_action(
-        {
-            "name": "Strike",
-            "description": description,
-            "combat_effects": [e.to_dict() for e in effects],
-        }
+        MonsterAbility.from_dict(
+            {
+                "name": "Strike",
+                "description": description,
+                "combat_effects": [e.to_dict() for e in effects],
+            }
+        )
     )
     assert action.to_hit is not None
     assert action.attack_kind is kind

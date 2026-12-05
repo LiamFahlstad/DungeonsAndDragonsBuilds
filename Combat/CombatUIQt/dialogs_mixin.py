@@ -27,7 +27,14 @@ import Core.Definitions as Definitions
 from Combat.Definitions import ConditionRule
 from Core.Definitions import DamageType, enum_text
 from Model.Content.CombatEffect import EffectRoll
-from Model.Creatures.MonsterAbilities import ability_field
+from Model.Creatures.Combatants import DamageTypeEntry
+from Model.Creatures.MonsterAbilities import (
+    MeleeAttack,
+    MeleeOrRangedAttack,
+    MonsterAbility,
+    RangedAttack,
+    SavingThrowEffect,
+)
 from Combat.Rules import Rule, group_by_category, load_rules
 from Combat.PlayerCombatant import weapon_summary
 from Combat.WildShape import current_form
@@ -48,7 +55,6 @@ from Combat.Fight.stats import (
     spell_slots_used_key,
 )
 from Combat.Fight.attack_rolls import armor_text
-from Combat.Fight.monster_actions import ability_effects
 from .player_server import PlayerServerError, lan_addresses
 from .settings import SETTING_SECTIONS
 from Core.Rules import ability_modifier
@@ -61,15 +67,6 @@ def _display(value) -> str:
     value the same way — falls back to str() for plain strings/ints and for
     values that came back from a resumed JSON log (already plain strings)."""
     return enum_text(value)
-
-
-def _ability_entry(ab) -> tuple[str, str]:
-    """A trait/action/... entry is a MonsterAbility fresh from a monster class,
-    or a plain {"name":..., "description":...} dict once it's round-tripped
-    through a saved combat log (JSON has no dataclass concept)."""
-    if isinstance(ab, dict):
-        return ab.get("name", ""), ab.get("description", "")
-    return ab.name, ab.description
 
 
 def _creature_type_text(char: dict) -> str:
@@ -154,25 +151,13 @@ def _speed_text(char: dict, sources: bool = True) -> str:
     return text
 
 
-def _damage_entry_text(entry) -> str:
-    """A damage_resistances/immunities/vulnerabilities entry is a DamageTypeEntry
-    fresh from a monster class, or a plain dict once resumed from a saved log."""
-    if isinstance(entry, dict):
-        types, note = entry.get("damage_types", []), entry.get("note", "")
-    else:
-        types, note = entry.damage_types, entry.note
-    text = ", ".join(_display(t) for t in types)
+def _damage_entry_text(entry: DamageTypeEntry) -> str:
+    """A damage_resistances/immunities/vulnerabilities entry's text."""
+    note = entry.note
+    text = ", ".join(_display(t) for t in entry.damage_types)
     if note:
         text = f"{text} {note}" if text else note
     return text
-
-
-def _ability_field(ab, key: str):
-    """Read a field off a MonsterAbility subclass instance, or off the plain
-    dict it becomes once round-tripped through a saved combat log."""
-    if isinstance(ab, dict):
-        return ab.get(key)
-    return getattr(ab, key, None)
 
 
 _HIT_TABLE_ACS = range(10, 21)
@@ -227,28 +212,28 @@ def _save_chance_table_html(dc: int) -> str:
     )
 
 
-def _ability_roll(ab, char: dict | None = None) -> tuple[str, int] | None:
-    """What an ability's probability table is of, from its fields (live, or
-    the plain dict a saved log makes of it), never its text: ("hit", bonus)
+def _ability_roll(
+    ab: MonsterAbility, char: dict | None = None
+) -> tuple[str, int] | None:
+    """What an ability's probability table is of, from its fields, never
+    its text: ("hit", bonus)
     or ("save", DC). A structured attack's `attack_bonus` or save's `dc`;
     else its first combat effect that rolls an attack or a save with a
     number; else, for an ability that casts spells, its stat block's
     `spell_save_dc`. A prose DC (a summon's "equals your spell save DC") is
     no number, so it has none, and neither has an ability with nothing to
     roll (Multiattack, most traits)."""
-    attack_bonus = _ability_field(ab, "attack_bonus")
-    if isinstance(attack_bonus, int):
-        return ("hit", attack_bonus)
-    dc = _ability_field(ab, "dc")
-    if isinstance(dc, int):
-        return ("save", dc)
-    for effect in ability_effects(ab):
+    if isinstance(ab, (MeleeAttack, RangedAttack, MeleeOrRangedAttack)):
+        return ("hit", ab.attack_bonus)
+    if isinstance(ab, SavingThrowEffect) and isinstance(ab.dc, int):
+        return ("save", ab.dc)
+    for effect in ab.combat_effects:
         if effect.roll is EffectRoll.ATTACK and isinstance(effect.attack_bonus, int):
             return ("hit", effect.attack_bonus)
         if effect.roll is EffectRoll.SAVE and isinstance(effect.dc, int):
             return ("save", effect.dc)
     spell_save_dc = (char or {}).get("spell_save_dc")
-    if ability_field(ab, "casts") and isinstance(spell_save_dc, int):
+    if ab.casts and isinstance(spell_save_dc, int):
         return ("save", spell_save_dc)
     return None
 
@@ -715,10 +700,12 @@ def _add_monster_defenses(panel: _InfoPanel, char: dict):
         )
 
 
-def _add_monster_ability(panel: _InfoPanel, ab, char: dict | None = None):
+def _add_monster_ability(
+    panel: _InfoPanel, ab: MonsterAbility, char: dict | None = None
+):
     """A trait/action/...: plain text, or for an attack or a save with a DC,
     expandable to its hit or save-failure chances."""
-    name, desc = _ability_entry(ab)
+    name, desc = ab.name, ab.description
     roll = _ability_roll(ab, char)
     if roll is None:
         panel.ability(name, desc)

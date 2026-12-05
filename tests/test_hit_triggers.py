@@ -17,6 +17,10 @@ from dataclasses import replace
 
 import attr
 import pytest
+
+from Model.Creatures.Combatants import DamageTypeEntry
+
+from Model.Creatures.MonsterAbilities import MonsterAbility
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
 from Builds.Characters.Y2024_Monk_Elements_KiviJatti import (
@@ -562,11 +566,13 @@ def test_a_monster_buttons_hit_asks_once(fight, monkeypatch):
     ui._set_targets([ogre])
     text = "Melee Attack Roll: +6, reach 5 ft. Hit: 7 (1d6 + 4) Bludgeoning damage."
     slam = parse_action(
-        {
-            "name": "Slam",
-            "description": text,
-            "combat_effects": [e.to_dict() for e in read_effects("Slam", text)],
-        }
+        MonsterAbility.from_dict(
+            {
+                "name": "Slam",
+                "description": text,
+                "combat_effects": [e.to_dict() for e in read_effects("Slam", text)],
+            }
+        )
     )
     ui._roll_action(slam, kivi)
     assert ui.damage_input.text() == "10 Bludgeoning"
@@ -609,7 +615,7 @@ def test_a_miss_asks_nothing(fight):
 
 def test_no_damage_after_immunity_asks_nothing(fight):
     ui, kivi, ogre, _, answers = fight
-    ogre["damage_immunities"] = [{"damage_types": ["Bludgeoning"]}]
+    ogre["damage_immunities"] = [DamageTypeEntry([DamageType.BLUDGEONING])]
     _typed_hit(ui, ogre)
     _dialog_hit(ui, kivi, ogre)
     assert ogre["hp"] == 68
@@ -1122,11 +1128,13 @@ def test_a_grapples_escape_dc_goes_on_its_badge(giants_turn):
         " condition (escape DC 14) from one of two claws."
     )
     giant["actions"] = [
-        {
-            "name": "Claw",
-            "description": text,
-            "combat_effects": [e.to_dict() for e in read_effects("Claw", text)],
-        }
+        MonsterAbility.from_dict(
+            {
+                "name": "Claw",
+                "description": text,
+                "combat_effects": [e.to_dict() for e in read_effects("Claw", text)],
+            }
+        )
     ]
     (rider,) = triggered_rows(giant)
     assert rider.name == "Claw: Grappled"

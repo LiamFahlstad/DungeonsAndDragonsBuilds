@@ -41,7 +41,6 @@ from Combat.Fight.attack_rolls import armor_in_use, known_ac_text
 from .cards_mixin import _hp_chunk_color
 from .dialogs_mixin import (
     _MONSTER_ABILITY_SECTIONS,
-    _ability_entry,
     _damage_entry_text,
     _display,
     _speed_text,
@@ -272,7 +271,7 @@ def summon_card(char: dict) -> tuple[str, ...]:
         # "Bonus Actions" -> "(Bonus Action)"; a trait needs no word.
         kind = "" if key == "traits" else f" ({section.removesuffix('s')})"
         for ability in char.get(key) or []:
-            name, description = _ability_entry(ability)
+            name, description = ability.name, ability.description
             lines.append(f"{name}{kind}. {description}".strip())
     return tuple(line for line in lines if line)
 

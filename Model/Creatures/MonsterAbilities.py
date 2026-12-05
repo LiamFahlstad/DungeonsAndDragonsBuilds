@@ -4,13 +4,16 @@ standard 5e stat-block sentence from fields (MeleeAttack, SavingThrowEffect,
 ...). Shared by the monster catalog (Combat/Monsters), companions and wild
 shapes (CharacterContent) and the combat engine."""
 
+import dataclasses
+import typing
 from dataclasses import dataclass as dataclass_decorator
 from dataclasses import field
+from enum import Enum
 from typing import Any, Optional
 
 from Core.Definitions import Ability, DamageType, Die
 from Core.Dice import Dice
-from Model.Content.CombatEffect import CombatEffect
+from Model.Content.CombatEffect import CombatEffect, EffectRoll
 
 
 @dataclass_decorator
@@ -65,6 +68,42 @@ class MonsterAbility:
     uses_ability: str = field(default="", kw_only=True)
     moves_first: bool = field(default=False, kw_only=True)
 
+    def to_dict(self) -> dict[str, Any]:
+        """The ability as a saved combat log writes it: `type`, its class's
+        name, which from_dict reads it back as; its fields, but those every
+        ability has for the combat UI (recharge, per_day, ...) only where
+        they aren't at their defaults, so a log reads as it did before they
+        were fields; its combat effects by CombatEffect.to_dict, left out
+        when it has none."""
+        data: dict[str, Any] = {"type": type(self).__name__}
+        for f in dataclasses.fields(self):
+            value = getattr(self, f.name)
+            if f.name == "combat_effects" or (
+                f.name in _ABILITY_DEFAULTS and value == _ABILITY_DEFAULTS[f.name]
+            ):
+                continue
+            data[f.name] = _plain(value)
+        if self.combat_effects:
+            data["combat_effects"] = [e.to_dict() for e in self.combat_effects]
+        return data
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> "MonsterAbility":
+        """The ability to_dict wrote, as the class its `type` names. A log
+        from before abilities had a `type` gives the one structured class
+        whose fields its keys are (a MeleeAttack's attack_bonus, reach_ft,
+        ...), else a plain MonsterAbility of its name, description and the
+        fields every ability has: what the fight reads of it either way."""
+        kind = _logged_type(data)
+        hints = typing.get_type_hints(kind)
+        return kind(
+            **{
+                f.name: _decoded(f.name, hints[f.name], data[f.name])
+                for f in dataclasses.fields(kind)
+                if f.init and f.name in data
+            }
+        )
+
 
 @dataclass_decorator(frozen=True)
 class MonsterCast:
@@ -78,70 +117,104 @@ class MonsterCast:
     per_day: Optional[int] = None
 
 
-def ability_field(ability, name: str) -> Any:
-    """A MonsterAbility's field, or the dict key it becomes in a saved
-    combat log; its default when neither has it."""
-    default = _ABILITY_DEFAULTS[name]
-    if isinstance(ability, dict):
-        value = ability.get(name, default)
-        if name == "casts":
-            return tuple(
-                c if isinstance(c, MonsterCast) else MonsterCast(**c) for c in value
-            )
-        return value
-    return getattr(ability, name, default)
-
-
+# The fields every ability has for the combat UI, at their defaults: what
+# to_dict leaves out.
 _ABILITY_DEFAULTS = {
     f.name: f.default
-    for f in MonsterAbility.__dataclass_fields__.values()
+    for f in dataclasses.fields(MonsterAbility)
     if f.name not in ("name", "description", "combat_effects")
 }
 
+_BASE_FIELDS = {f.name for f in dataclasses.fields(MonsterAbility)}
+
+
+def _ability_types() -> dict[str, type[MonsterAbility]]:
+    """MonsterAbility and every class under it, by name."""
+    found: dict[str, type[MonsterAbility]] = {}
+    todo: list[type[MonsterAbility]] = [MonsterAbility]
+    while todo:
+        kind = todo.pop()
+        found[kind.__name__] = kind
+        todo += kind.__subclasses__()
+    return found
+
+
+def _logged_type(data: dict[str, Any]) -> type[MonsterAbility]:
+    """The class a logged ability is (MonsterAbility.from_dict): the one its
+    `type` names, else the one whose own fields its keys are (a log from
+    before `type`, which wrote every field of a structured ability), else
+    MonsterAbility. Several classes have the same fields (only
+    `creature_name`): one of those is read as a plain MonsterAbility, its
+    name and description as logged."""
+    kinds = _ability_types()
+    named = kinds.get(data.get("type", ""))
+    if named is not None:
+        return named
+    keys = data.keys() - _BASE_FIELDS - {"type"}
+    matches = [kind for kind in kinds.values() if keys and _own_fields(kind) == keys]
+    return matches[0] if len(matches) == 1 else MonsterAbility
+
+
+def _own_fields(kind: type[MonsterAbility]) -> set[str]:
+    return {f.name for f in dataclasses.fields(kind)} - _BASE_FIELDS
+
+
+def _plain(value: Any) -> Any:
+    """A field's value as JSON holds it: an enum's value, a MonsterCast's
+    fields."""
+    if isinstance(value, Enum):
+        return value.value
+    if isinstance(value, MonsterCast):
+        return dataclasses.asdict(value)
+    if isinstance(value, tuple):
+        return [_plain(v) for v in value]
+    return value
+
+
+def _decoded(name: str, hint: Any, value: Any) -> Any:
+    """A logged field's value as the field holds it (from_dict)."""
+    if name == "combat_effects":
+        return tuple(CombatEffect.from_dict(e) for e in value)
+    if name == "casts":
+        return tuple(MonsterCast(**cast) for cast in value)
+    if value is None:
+        return None
+    for kind in (hint, *typing.get_args(hint)):
+        if isinstance(kind, type) and issubclass(kind, Enum):
+            return kind(value)
+    return value
+
 
 def stated_reach_and_range(
-    ability,
+    ability: MonsterAbility,
 ) -> tuple[Optional[int], Optional[int], Optional[int]] | None:
     """(reach_ft, range_ft, long_range_ft) of an ability's attack, a None for
     each it doesn't have: its first attack effect's fields
     (CombatEffect.reach_ft, ...: Notes/explicit-attributes-plan.md, Phase
     4.5), else a structured attack's own (MeleeAttack, RangedAttack,
-    MeleeOrRangedAttack). From the ability, or the dict it becomes in a
-    saved combat log. None for one that states neither a reach nor a range."""
-    effects = (
-        ability.get("combat_effects") or ()
-        if isinstance(ability, dict)
-        else getattr(ability, "combat_effects", ())
-    )
-    for effect in effects:
-        found = _reach_and_range(effect)
-        if found is not None and _get(effect, "roll") == "attack":
-            return found
+    MeleeOrRangedAttack). None for one that states neither a reach nor a
+    range."""
+    for effect in ability.combat_effects:
+        if effect.roll != EffectRoll.ATTACK:
+            continue
+        if effect.reach_ft is not None or effect.range_ft is not None:
+            return effect.reach_ft, effect.range_ft, effect.long_range_ft
     return own_reach_and_range(ability)
 
 
 def own_reach_and_range(
-    ability,
+    ability: MonsterAbility,
 ) -> tuple[Optional[int], Optional[int], Optional[int]] | None:
     """(reach_ft, range_ft, long_range_ft) a structured attack has as fields
-    of its own (MeleeAttack, RangedAttack, MeleeOrRangedAttack), from the
-    ability or its log dict; None for any other ability."""
-    return _reach_and_range(ability)
-
-
-def _get(thing, key: str):
-    if isinstance(thing, dict):
-        return thing.get(key)
-    return getattr(thing, key, None)
-
-
-def _reach_and_range(
-    thing,
-) -> tuple[Optional[int], Optional[int], Optional[int]] | None:
-    reach, normal = _get(thing, "reach_ft"), _get(thing, "range_ft")
-    if reach is None and normal is None:
-        return None
-    return reach, normal, _get(thing, "long_range_ft")
+    of its own (MeleeAttack, RangedAttack, MeleeOrRangedAttack); None for
+    any other ability."""
+    if isinstance(ability, MeleeAttack):
+        return ability.reach_ft, None, None
+    if isinstance(ability, RangedAttack):
+        return None, ability.range_ft, ability.long_range_ft
+    if isinstance(ability, MeleeOrRangedAttack):
+        return ability.reach_ft, ability.range_ft, ability.long_range_ft
+    return None
 
 
 # A single die's size, e.g. the d6 in "2d6 + 5": the stat blocks' name for Die.
