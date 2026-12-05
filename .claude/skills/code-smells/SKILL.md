@@ -55,6 +55,8 @@ For `unclean-code` and `clever-not-simple`, the bar is concrete harm, not prefer
 
 A good entry: a one-line title saying what's fragile (no "Design smell:" prefix needed, the log says it); `--kind` from the table; `--area` is the agent that would fix it (`combat-simulator`, `character-engine-dev`, ...); `--where` is `path:line` (repeat it for several places); `--details` says what change would break it and how quietly, and the fix.
 
+A suggested fix must pass the repo's own guard tests. Never suggest `if TYPE_CHECKING:`: `tests/test_layering.py` forbids it. For a type a module can't import, suggest a Protocol of what the code reads, or moving the class to the module that owns it. When you fix an entry whose suggestion breaks a guard test, take the other route and say so in the `--note`.
+
 ## When to change one
 
 - **Starting a cleanup:** `--status in-progress`, so a parallel agent doesn't do it too. If it is already `in-progress`, leave it to whoever has it and say so in your report.

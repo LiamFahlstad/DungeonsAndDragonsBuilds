@@ -95,111 +95,6 @@ Fix: one shared encoder in one module (CombatEffect._compact's rules: Dice -> st
 **History**
 - 2026-12-05 code-smell-hunter: found
 
-### CS-009 · Weapons and armor build themselves before Item.__init__ runs, then pass their own fields back to it
-- **Status:** open
-- **Kind:** unclean-code
-- **Area:** equipment-inventory
-- **Where:** `Model/Content/Weapon.py:68`, `Model/Content/Armor.py:46`, `Model/Content/Item.py:56`, `Model/Content/Item.py:76`
-
-What: AbstractWeapon.__init__ and AbstractArmor.__init__ each set seven Item defaults themselves (description_text, weight, value, is_homebrew = False, rarity, requires_attunement, character_improvements), run base_stats() and the item improvements, and only then call Item.__init__ with self.name, self.weight, self.value, ..., which assigns them all again and runs Feature.__init__. Item.__init__ only declares character_improvements (annotation, no value) because the subclasses need it before Item.__init__ exists, so add_character_improvement raises AttributeError on a plain Item. Item's own default is is_homebrew=True while the weapon/armor default is False.
-
-Why fragile: the init order is backwards. Anything Feature.__init__ or Item.__init__ starts setting (a new default, `self.dice = []`, a normalized name) silently overwrites what base_stats() or an ItemImprovement (Reskin, SetItemName) already set, and a new Item field has to be added in three places with the same default or weapons and armor disagree with other items. A reader can't tell which of the two assignments wins.
-
-Fix: Item.__init__ first with the defaults (including character_improvements = []), then base_stats(), then the improvements, then the derived slots: `super().__init__(name=type(self).__name__, category=...)`, `self.base_stats()`, apply improvements, set self.slots. The duplicated default blocks in Weapon and Armor go away.
-
-**History**
-- 2026-12-05 code-smell-hunter: found
-
-### CS-010 · ItemImprovement.apply(item) is untyped, so its subclasses write attributes pyright can't check
-- **Status:** open
-- **Kind:** untyped-param
-- **Area:** equipment-inventory
-- **Where:** `Model/Content/Improvements.py:786`, `Model/Content/Improvements.py:806`, `Model/Content/Improvements.py:857`
-
-What: the base `def apply(self, item, /) -> None` leaves item bare, and SetItemName, AddItemDescription, SetItemDescription, SetItemValue, SetItemHomebrew and Reskin assign item.name, item.description_text, item.value, item.is_homebrew on it. The base docstring lists the attribute names it relies on as text. (The engine-simplification plan's step 15 named this override mismatch; the base is still untyped.)
-
-Why fragile: an assignment through an untyped parameter is worse than a read: a typo (`item.descripton_text = ...`) or a rename of description_text on Item creates a new attribute silently, and the card keeps the old text. Nothing fails.
-
-Fix: type it. Model/Content/Item.py already imports Improvements, so use a small Protocol in Improvements.py (class Improvable(Protocol): name: str; description_text: str; value: float | None; is_homebrew: bool) for the base and these six, or a TYPE_CHECKING import of Item; WeaponImprovement/ArmorImprovement keep their narrower AbstractWeapon/AbstractArmor.
-
-**History**
-- 2026-12-05 code-smell-hunter: found
-
-### CS-011 · CombatAdjustments types the sheet and the feature as object or a bare Iterable, and AdjustContext.character is never read
-- **Status:** open
-- **Kind:** untyped-param
-- **Area:** character-engine-dev
-- **Where:** `Model/Content/CombatAdjustments.py:167`, `Model/Content/CombatAdjustments.py:482`, `Model/Content/CombatAdjustments.py:520`, `Model/Content/CombatAdjustments.py:123`
-
-What: AdjustContext.character is `object` and no Change reads it (only context.source and context.by are used); EffectSource.feature is `object | None`; the _Sheet Protocol says iter_features_with_extensions() -> Iterable and extensions_of(self, feature) -> list, so every feature adjusted() walks is Unknown, and Applies.match(self, source, adjuster, sheet, effect) leaves adjuster and sheet bare.
-
-Why fragile: adjusted() calls feature.combat_adjustments(sheet), feature.name and adjustment.applies.match(...) on Unknown values, so renaming Feature.combat_adjustments or Adjustment.applies breaks the picker's adjusted rows with no pyright error (it shows up as an AttributeError only when a character with such a feature opens the picker). A future Change that wants the character finds a field typed object and reaches for a getattr.
-
-Fix: `from typing import TYPE_CHECKING` and import Feature and CharacterView under it (Feature.py imports this module, so only at type-check time); _Sheet becomes `iter_features_with_extensions(self) -> Iterable[Feature]`, `extensions_of(self, feature: Feature) -> list[Feature]`; EffectSource.feature: Feature | None; annotate match(); and drop AdjustContext.character until a change needs it.
-
-**History**
-- 2026-12-05 code-smell-hunter: found
-
-### CS-012 · The area-targeting request is a dict built with two different key sets, read with [] or .get by key
-- **Status:** open
-- **Kind:** two-shapes
-- **Area:** combat-simulator
-- **Where:** `Combat/CombatUIQt/arena_mixin.py:440`, `Combat/CombatUIQt/arena_mixin.py:631`, `Combat/CombatUIQt/arena_mixin.py:674`, `Combat/CombatUIQt/arena_mixin.py:771`
-
-What: self._area_targeting: dict | None is built in two places: placing an area (pick, source, what, read, range, about, rules, ends, wall_ft, ring_ft, side_ft, ...) and moving a kept one (pick, source, what, read, range, about, move, from). About 25 readers in arena_mixin.py use request["range"] for keys both have and request.get("move"), request.get("rules"), request.get("side_ft"), request.get("from") for keys only one has, and mutate it (`self._area_targeting["ends"] = []`).
-
-Why fragile: which keys exist depends on which of the two builders ran, and the only record of that is the .get calls. Add a key to one builder and read it with [] in shared code, and the other mode raises KeyError mid-click; misspell a key in a .get and it's silently None (a move treated as a placement). The combatant dict has a TypedDict schema and a test; this one has neither.
-
-Fix: an @dataclass AreaRequest(pick, source, what, read, range_ft, about) with a `move: MoveRequest | None` (key, from_cell) and the wall fields as typed optionals (or two subclasses, PlaceArea and MoveArea, branched with isinstance). Readers use attributes; pyright then checks every one.
-
-**History**
-- 2026-12-05 code-smell-hunter: found
-
-### CS-013 · `answers` is typed object on the trigger-row apply path, though it is always an Outcome or None
-- **Status:** open
-- **Kind:** untyped-param
-- **Area:** combat-simulator
-- **Where:** `Combat/CombatUIQt/conditions_mixin.py:522`, `Combat/CombatUIQt/state.py:403`, `Combat/Fight/picked.py:100`
-
-What: _apply_row(..., answers: object = None) (and its state.py stub) passes firing.outcome through to picked_effect(..., answers: object = None), which checks `isinstance(answers, AttackOutcome)` and otherwise drops it. The only caller (turn_panel_mixin.py:1051) passes a Firing's outcome, which is Combat.Effects.triggers.Outcome (a union of eight outcome classes). getattr-cleanup-plan step 2.4 asked for the real type here; the isinstance went in but the annotation stayed object.
-
-Why fragile: anything can be passed and is silently ignored: pass the Firing itself, or a dict from a log, and a Critical Hit's Sneak Attack rolls its dice once, with no error. Renaming AttackOutcome.critical or .attacker isn't checked at the call sites that build the value.
-
-Fix: `answers: Outcome | None = None` on all three (import Outcome from Combat.Effects.triggers under TYPE_CHECKING if the import cycles); the isinstance check for AttackOutcome stays, since only an attack outcome counts.
-
-**History**
-- 2026-12-05 code-smell-hunter: found
-
-### CS-014 · A player's feature description that raises is swallowed by `except Exception: pass` in the info panel; its stat-block parameter is untyped
-- **Status:** open
-- **Kind:** swallowed-exception
-- **Area:** combat-simulator
-- **Where:** `Combat/CombatUIQt/dialogs_mixin.py:609`, `Combat/CombatUIQt/dialogs_mixin.py:593`, `Combat/CombatUIQt/dialogs_mixin.py:438`, `Combat/CombatUIQt/dialogs_mixin.py:477`, `Combat/CombatUIQt/dialogs_mixin.py:546`, `Combat/CombatUIQt/dialogs_mixin.py:555`
-
-What: _add_player_features calls feature.get_description(sb) inside `try: ... except Exception: pass`, and on any error lists the feature by name only. sb (the player's Character) is a bare parameter here and in _add_player_skill_table, _add_spellcasting_numbers, _add_player_weapons and _weapon_details; _weapon_details' weapon is bare too. It's the only broad except left in the scope.
-
-Why fragile: a real bug in a feature's get_description (an AttributeError after a rename, a KeyError in a table) shows up in the combat UI as a feature with no description, which looks like 'not described yet', far from its cause. The character sheet would raise on the same feature, so the two disagree about whether it's broken. With sb untyped, pyright can't catch a renamed Character method in these five helpers either.
-
-Fix: annotate sb: Character (and weapon: AbstractWeapon), drop the try/except so the error surfaces (get_description returning None already means 'no description'), or catch only a named error if some feature is known to need a missing view and log it.
-
-**History**
-- 2026-12-05 code-smell-hunter: found
-
-### CS-015 · A scenario's unmatched `players` entry is a KeyError the encounter list and map painter swallow into an empty roster
-- **Status:** open
-- **Kind:** swallowed-exception
-- **Area:** combat-simulator
-- **Where:** `Combat/CombatUIQt/encounters_mixin.py:118`, `Combat/CombatUIQt/map_painter.py:864`
-
-What: CombatScenario.members_taking_part raises KeyError for a `players` entry that matches no party member or several. _encounter_players catches it and falls back to the log's list; the map painter's roster catches it and shows no players at all. Neither tells the GM.
-
-Why fragile: KeyError is also what any dict lookup raises, so a bug inside members_taking_part or split_taking_part (a missing key) is swallowed the same way, and a misspelled name in a scenario config produces a map with no player start cells and no message. The cause (the config) and the symptom (an empty painter) are far apart.
-
-Fix: raise a named error (class UnknownMember(ValueError) in Combat/Scenario.py) and catch only that, showing its text in the status line; or validate the scenario's players once when the campaign loads, so these call sites never see the error.
-
-**History**
-- 2026-12-05 code-smell-hunter: found
-
 ### CS-016 · Each combat view re-derives ability modifiers and save bonuses from the combatant dict; one looks Dexterity up under four spellings
 - **Status:** open
 - **Kind:** duplication
@@ -245,21 +140,6 @@ Fix: drop `data` (use `character` throughout), and let each page writer take (pa
 **History**
 - 2026-12-05 code-smell-hunter: found
 
-### CS-019 · The [BOXES:]/[RESET:]/[CURRENT:] text-sentinel path is dead but still runs on every description and duplicates render_slot_boxes
-- **Status:** open
-- **Kind:** unclean-code
-- **Area:** character-engine-dev
-- **Where:** `Presentation/Html.py:56`, `Presentation/Html.py:48`, `Presentation/Html.py:268`, `Utils/StringUtils.py:71`
-
-What: Utils/StringUtils.add_boxes, which wrote '[BOXES:n]' lines into description text, has no callers, and no content or data file contains a sentinel. Yet Html.boxes_to_html (97 lines with three nested parsers) is still called on six kinds of text (feature, invocation, armor, weapon property/mastery/notes, spell and tool descriptions), bold_lead_ins keeps a special case for reset sentinel lines (_is_reset_sentinel_line), and add_boxes and render_slot_boxes each carry their own copy of the regain_x_on validation and the 'regain N boxes on a ..., all on a ...' label text.
-
-Why fragile: a reader changing how uses render has to work out that one of the two paths is dead; a fix to the label wording or validation lands in one copy and not the other. And a description line that happens to read '[RESET:...]' or '[CURRENT:...]' is dropped from the card (boxes_to_html skips bare sentinel lines).
-
-Fix: delete add_boxes, the BOXES_/RESET_/CURRENT_ constants, boxes_to_html and _is_reset_sentinel_line, and replace the six boxes_to_html(x) calls with x; render_slot_boxes stays the one renderer. The build snapshots should be byte-identical.
-
-**History**
-- 2026-12-05 code-smell-hunter: found
-
 ### CS-020 · Spell cards recover a subclass's name by regex-parsing feature origin labels, with FeatureCards' private pattern
 - **Status:** open
 - **Kind:** string-for-name
@@ -274,6 +154,8 @@ Fix: give the subclass its display name as data (the subclass enum or the builde
 
 **History**
 - 2026-12-05 code-smell-hunter: found
+- 2026-12-05 character-engine-dev: marked in-progress
+- 2026-12-05 character-engine-dev: marked open; Stopped: no structured subclass display name exists. 'Light Domain Cleric' is only in feature origin text and the names are irregular ('Path Of The Elements Barbarian', 'Aberrant Sorcerer' vs 'Lunar Sorcery Sorcerer', Monk Shadow shows 'Shadow Monk' in 2 builds and 'Warrior of Shadow Monk' in 1). Recording it needs ClassBuilder._grant_levels/Model/Grants.py (stamp) and a per-subclass label (ClassLevels or subclass builders), all outside this task's scope
 
 ### CS-021 · Hit-chance tables (the three roll modes, the AC 10-25 range, the 5% colour bucket) are written out three times
 - **Status:** open
@@ -286,81 +168,6 @@ What: the weapon card's 'Hit % by AC' table, the save-DC failure table and the s
 Why fragile: change the AC range or the rounding in one table and the others drift (the weapon and spell tables then cover different ACs on the same sheet); change the bucket size and the cells lose their colour because the CSS lists only multiples of 5, with no error.
 
 Fix: Presentation helpers `hit_table_html(rows: list[tuple[str, list[float]]], acs)` and `pct_cell(prob) -> str` (one place for the bucket, next to the CSS that reads it), plus ROLL_MODE_LABELS and AC_RANGE constants shared with Weapon.calculate_hit_probabilities.
-
-**History**
-- 2026-12-05 code-smell-hunter: found
-
-### CS-022 · Slot tables are indexed by level - 1, so a caster at level 0 silently gets the level-20 row
-- **Status:** open
-- **Kind:** other
-- **Area:** character-engine-dev
-- **Where:** `Core/SpellcastingRules.py:152`, `Core/SpellcastingRules.py:164`, `Core/SpellcastingRules.py:107`, `Core/SpellcastingRules.py:101`
-
-What: calculate_spell_slots reads _WARLOCK_SLOTS[warlock_level - 1] and _THIRD_CASTER_SLOTS[third_caster_level - 1] with `level_per_class.get(cls, 0)`, so a registered caster with no levels indexes [-1], the level-20 row. calculate_slot_progression avoids it by filtering casters first (its comment explains the trap), but calculate_spell_slots itself, called directly by the Spellcasting ledger, has no guard; get_spell_slots_for_level does check 1..20. The half-caster rounding `(level + 1) // 2` is written in both get_spell_slots_for_level and _compute_effective_caster_level, whose parameters are bare dicts.
-
-Why fragile: today every registered caster has levels, so it's right; a builder change that registers a caster before its first level (a multiclass plan, the Character Creator's empty character, a feature that registers a class's casting) gives 4 Pact slots of level 5 or 4 third-caster slots instead of none, with no error.
-
-Fix: one `_row(table, level)` helper that returns all zeros for level < 1 and raises above 20, used by all three tables; one `half_caster_level(level)`; type the dicts as dict[CharacterClass, CasterType] / dict[CharacterClass, int].
-
-**History**
-- 2026-12-05 code-smell-hunter: found
-
-### CS-023 · BasicCombatantData.as_dict is dead, takes an unused `character`, and is a stale copy of the combatant dict PlayerCombatant builds
-- **Status:** open
-- **Kind:** unclean-code
-- **Area:** combat-simulator
-- **Where:** `Model/Creatures/Combatants.py:139`, `Combat/PlayerCombatant.py:47`
-
-What: as_dict(self, character=None) has no callers (the as_dict calls in EncounterDifficulty.py are on a different class), its `character` parameter is never used, and it builds a combatant dict that differs from the real one in Combat/PlayerCombatant.py: no '<name> (<type>)' naming, conditions as enums instead of their values, no death-save keys, no initiative_group/hidden flags.
-
-Why fragile: it looks like the way to turn a stat block into a combatant, so the next person who needs one (a test, a summon path) calls it and gets a dict the fight half-understands: enum conditions where text is expected, missing keys that Combat/Fight/combatant.py's TypedDict marks Required. Its redundant `x if x is not None else []` also contradicts __attrs_post_init__, which already makes them lists.
-
-Fix: delete as_dict; anything that needs a combatant dict calls PlayerCombatant's builder.
-
-**History**
-- 2026-12-05 code-smell-hunter: found
-
-### CS-024 · Dense comprehensions in the Use / Cast dialog: a walrus inside a two-level generator, a three-level one with a nested all()
-- **Status:** open
-- **Kind:** clever-not-simple
-- **Area:** combat-simulator
-- **Where:** `Combat/CombatUIQt/use_cast/dialog.py:1090`, `Combat/CombatUIQt/use_cast/dialog.py:1803`
-
-What: the start pick is `next((category.child(i) for category in self.category_items.values() for i in range(category.childCount()) if (option := self.option_of(category.child(i))) is not None and self.pick in (option.name, option.row_name)), None)`, and show_maximum_box builds dice with `[m.amount for _, modifiers in (option.badge_modifiers if option else ()) for m in modifiers if isinstance(m, HitPointMaximum) and not all(d.is_flat for d in (m.amount, m.upcast) if d is not None)]`.
-
-Why hard: each packs a loop, a filter, a None check and a rule into one expression; the reader has to unparse the clause order to see that the maximum box shows only when some HitPointMaximum has dice in amount or upcast, and the walrus makes the first one's condition depend on an assignment inside the iteration. Adding one more condition (skip hidden rows, a second modifier type) means rewriting the expression.
-
-Fix: plain loops or a named helper: `def _first_row_named(self, name) -> QTreeWidgetItem | None: for category in ...: for i in ...: item = category.child(i); option = self.option_of(item); if option and name in (option.name, option.row_name): return item; return None`, and `def _rolled_maximum(option) -> Dice | None` that loops the modifiers and returns the first with dice.
-
-**History**
-- 2026-12-05 code-smell-hunter: found
-
-### CS-025 · Character._validate_sources validates by evaluating properties as bare statements for their side effect
-- **Status:** open
-- **Kind:** clever-not-simple
-- **Area:** character-engine-dev
-- **Where:** `Model/Character.py:404`
-
-What: _validate_sources starts with the bare expressions `self._extensions` and `self.spells`, evaluated only so that building the extension tree and resolving the spell grants raise if something is wrong (a missing parent, an unknown spell); the docstring mentions the checks but the lines say nothing.
-
-Why hard: a bare attribute read looks like dead code: linters flag it ('statement has no effect'), and a cleanup that deletes the two lines removes two validations with no test failing until a broken build gets through. Making either property lazy or cached differently changes the validation silently.
-
-Fix: say it in code: `self._check_extensions()` / `self._check_spells()` methods that build and discard the results (or `_ = self._extensions  # raises on an extension without its parent`), so the intent survives a cleanup.
-
-**History**
-- 2026-12-05 code-smell-hunter: found
-
-### CS-026 · The statistics dialog's column key is a string or a (dict, name) tuple, and categories are lambdas that ignore their arguments
-- **Status:** open
-- **Kind:** clever-not-simple
-- **Area:** combat-simulator
-- **Where:** `Combat/CombatUIQt/dialogs_mixin.py:1065`, `Combat/CombatUIQt/dialogs_mixin.py:1090`, `Combat/CombatUIQt/dialogs_mixin.py:1143`, `Combat/CombatUIQt/dialogs_mixin.py:1151`
-
-What: in _show_statistics a column is (header, key) where key is either a flat stats key or a (dict_key, name) tuple, decoded by _column_value's isinstance(key, tuple); categories are (label, columns_fn) where three columns_fn are `lambda *_: damage_columns` ignoring both arguments; _stats_for(characters, stats_dict_or_none, char) never reads `characters`.
-
-Why hard: the reader has to find _column_value to learn the key has two shapes, and the lambdas hide that most categories are fixed lists; adding a column kind (a per-damage-type healing column, a ratio) means a third key shape and another isinstance. The refactor plan's step 7 will move this dialog; this is what to simplify when it does.
-
-Fix: a small `@dataclass(frozen=True) class StatColumn: header: str; key: str; name: str | None = None` with a value(stats) method, categories as (label, list[StatColumn] | Callable[[list[dict], dict | None], list[StatColumn]]) where only Conditions and Spells are callables, and drop the unused parameter.
 
 **History**
 - 2026-12-05 code-smell-hunter: found
@@ -407,6 +214,242 @@ Feats that let a player choose a spell (Magic Initiate and its per-class subclas
 - 2026-12-02 claude-main-session: marked in-progress; In getattr-cleanup-plan.md, phase 3 (step 3.4)
 - 2026-12-04 claude-main-session: marked fixed; Every feat spell choice is an Annotated[SpellPick, LIST] checked with LIST.pick() (spell-identity-plan steps 4-6). Magic Connoisseur, the last one typed str, now picks from (CLERIC | DRUID | WIZARD)[1] and [2].
 - 2026-12-05 main session (Claude Opus 5.5): moved here from DI-135
+
+### CS-009 · Weapons and armor build themselves before Item.__init__ runs, then pass their own fields back to it
+- **Status:** fixed · 2026-12-05 · uncommitted
+- **Kind:** unclean-code
+- **Area:** equipment-inventory
+- **Where:** `Model/Content/Weapon.py:68`, `Model/Content/Armor.py:46`, `Model/Content/Item.py:56`, `Model/Content/Item.py:76`
+
+What: AbstractWeapon.__init__ and AbstractArmor.__init__ each set seven Item defaults themselves (description_text, weight, value, is_homebrew = False, rarity, requires_attunement, character_improvements), run base_stats() and the item improvements, and only then call Item.__init__ with self.name, self.weight, self.value, ..., which assigns them all again and runs Feature.__init__. Item.__init__ only declares character_improvements (annotation, no value) because the subclasses need it before Item.__init__ exists, so add_character_improvement raises AttributeError on a plain Item. Item's own default is is_homebrew=True while the weapon/armor default is False.
+
+Why fragile: the init order is backwards. Anything Feature.__init__ or Item.__init__ starts setting (a new default, `self.dice = []`, a normalized name) silently overwrites what base_stats() or an ItemImprovement (Reskin, SetItemName) already set, and a new Item field has to be added in three places with the same default or weapons and armor disagree with other items. A reader can't tell which of the two assignments wins.
+
+Fix: Item.__init__ first with the defaults (including character_improvements = []), then base_stats(), then the improvements, then the derived slots: `super().__init__(name=type(self).__name__, category=...)`, `self.base_stats()`, apply improvements, set self.slots. The duplicated default blocks in Weapon and Armor go away.
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+- 2026-12-05 equipment-inventory: marked in-progress
+- 2026-12-05 equipment-inventory: marked fixed; Item.__init__ now runs first in AbstractWeapon/AbstractArmor (owns character_improvements=[] and all item defaults, is_homebrew=False passed), then base_stats(), improvements, then self.slots; duplicated default blocks removed; Item.apply applies character_improvements then improvements (same order as before).
+
+### CS-010 · ItemImprovement.apply(item) is untyped, so its subclasses write attributes pyright can't check
+- **Status:** fixed · 2026-12-05 · uncommitted
+- **Kind:** untyped-param
+- **Area:** equipment-inventory
+- **Where:** `Model/Content/Improvements.py:786`, `Model/Content/Improvements.py:806`, `Model/Content/Improvements.py:857`
+
+What: the base `def apply(self, item, /) -> None` leaves item bare, and SetItemName, AddItemDescription, SetItemDescription, SetItemValue, SetItemHomebrew and Reskin assign item.name, item.description_text, item.value, item.is_homebrew on it. The base docstring lists the attribute names it relies on as text. (The engine-simplification plan's step 15 named this override mismatch; the base is still untyped.)
+
+Why fragile: an assignment through an untyped parameter is worse than a read: a typo (`item.descripton_text = ...`) or a rename of description_text on Item creates a new attribute silently, and the card keeps the old text. Nothing fails.
+
+Fix: type it. Model/Content/Item.py already imports Improvements, so use a small Protocol in Improvements.py (class Improvable(Protocol): name: str; description_text: str; value: float | None; is_homebrew: bool) for the base and these six, or a TYPE_CHECKING import of Item; WeaponImprovement/ArmorImprovement keep their narrower AbstractWeapon/AbstractArmor.
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+- 2026-12-05 equipment-inventory: marked in-progress
+- 2026-12-05 equipment-inventory: marked fixed; ItemImprovement is Generic[ItemT] (contravariant, bound Item via TYPE_CHECKING); the six generic ones are ItemImprovement[Item] with apply(item: Item, /); Item.add_improvement takes ItemImprovement[Self], add_weapon/armor_improvement take ItemImprovement[AbstractWeapon/AbstractArmor]. CharacterContent base classes follow-up logged separately.
+- 2026-12-05 main session (Claude Opus 5.5): Follow-up: the TYPE_CHECKING import of Item (test_layering forbids it) removed by moving ItemImprovement into Model/Content/Item.py and SetItemName..Reskin into new Model/Content/ItemImprovements.py
+
+### CS-011 · CombatAdjustments types the sheet and the feature as object or a bare Iterable, and AdjustContext.character is never read
+- **Status:** fixed · 2026-12-05 · uncommitted
+- **Kind:** untyped-param
+- **Area:** character-engine-dev
+- **Where:** `Model/Content/CombatAdjustments.py:167`, `Model/Content/CombatAdjustments.py:482`, `Model/Content/CombatAdjustments.py:520`, `Model/Content/CombatAdjustments.py:123`
+
+What: AdjustContext.character is `object` and no Change reads it (only context.source and context.by are used); EffectSource.feature is `object | None`; the _Sheet Protocol says iter_features_with_extensions() -> Iterable and extensions_of(self, feature) -> list, so every feature adjusted() walks is Unknown, and Applies.match(self, source, adjuster, sheet, effect) leaves adjuster and sheet bare.
+
+Why fragile: adjusted() calls feature.combat_adjustments(sheet), feature.name and adjustment.applies.match(...) on Unknown values, so renaming Feature.combat_adjustments or Adjustment.applies breaks the picker's adjusted rows with no pyright error (it shows up as an AttributeError only when a character with such a feature opens the picker). A future Change that wants the character finds a field typed object and reaches for a getattr.
+
+Fix: `from typing import TYPE_CHECKING` and import Feature and CharacterView under it (Feature.py imports this module, so only at type-check time); _Sheet becomes `iter_features_with_extensions(self) -> Iterable[Feature]`, `extensions_of(self, feature: Feature) -> list[Feature]`; EffectSource.feature: Feature | None; annotate match(); and drop AdjustContext.character until a change needs it.
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+- 2026-12-05 character-engine-dev: marked in-progress
+- 2026-12-05 character-engine-dev: marked fixed; AdjustingFeature Protocol (Feature imports this module) + generic _Sheet(CharacterView, Protocol[_F]), EffectSource/AdjustContext generic over the feature, match() annotated, unused AdjustContext.character dropped; test fake sheet is now a typed FakeView
+
+### CS-012 · The area-targeting request is a dict built with two different key sets, read with [] or .get by key
+- **Status:** fixed · 2026-12-05 · uncommitted
+- **Kind:** two-shapes
+- **Area:** combat-simulator
+- **Where:** `Combat/CombatUIQt/arena_mixin.py:440`, `Combat/CombatUIQt/arena_mixin.py:631`, `Combat/CombatUIQt/arena_mixin.py:674`, `Combat/CombatUIQt/arena_mixin.py:771`
+
+What: self._area_targeting: dict | None is built in two places: placing an area (pick, source, what, read, range, about, rules, ends, wall_ft, ring_ft, side_ft, ...) and moving a kept one (pick, source, what, read, range, about, move, from). About 25 readers in arena_mixin.py use request["range"] for keys both have and request.get("move"), request.get("rules"), request.get("side_ft"), request.get("from") for keys only one has, and mutate it (`self._area_targeting["ends"] = []`).
+
+Why fragile: which keys exist depends on which of the two builders ran, and the only record of that is the .get calls. Add a key to one builder and read it with [] in shared code, and the other mode raises KeyError mid-click; misspell a key in a .get and it's silently None (a move treated as a placement). The combatant dict has a TypedDict schema and a test; this one has neither.
+
+Fix: an @dataclass AreaRequest(pick, source, what, read, range_ft, about) with a `move: MoveRequest | None` (key, from_cell) and the wall fields as typed optionals (or two subclasses, PlaceArea and MoveArea, branched with isinstance). Readers use attributes; pyright then checks every one.
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+- 2026-12-05 combat-simulator: marked in-progress
+- 2026-12-05 combat-simulator: marked fixed; _area_targeting is an AreaRequest dataclass (new Combat/CombatUIQt/area_request.py) with typed wall fields and move: AreaMove | None; readers use attributes, test reads request.move.key
+
+### CS-013 · `answers` is typed object on the trigger-row apply path, though it is always an Outcome or None
+- **Status:** fixed · 2026-12-05 · uncommitted
+- **Kind:** untyped-param
+- **Area:** combat-simulator
+- **Where:** `Combat/CombatUIQt/conditions_mixin.py:522`, `Combat/CombatUIQt/state.py:403`, `Combat/Fight/picked.py:100`
+
+What: _apply_row(..., answers: object = None) (and its state.py stub) passes firing.outcome through to picked_effect(..., answers: object = None), which checks `isinstance(answers, AttackOutcome)` and otherwise drops it. The only caller (turn_panel_mixin.py:1051) passes a Firing's outcome, which is Combat.Effects.triggers.Outcome (a union of eight outcome classes). getattr-cleanup-plan step 2.4 asked for the real type here; the isinstance went in but the annotation stayed object.
+
+Why fragile: anything can be passed and is silently ignored: pass the Firing itself, or a dict from a log, and a Critical Hit's Sneak Attack rolls its dice once, with no error. Renaming AttackOutcome.critical or .attacker isn't checked at the call sites that build the value.
+
+Fix: `answers: Outcome | None = None` on all three (import Outcome from Combat.Effects.triggers under TYPE_CHECKING if the import cycles); the isinstance check for AttackOutcome stays, since only an attack outcome counts.
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+- 2026-12-05 combat-simulator: marked in-progress
+- 2026-12-05 combat-simulator: marked fixed; answers: Outcome | None on ConditionsMixin._apply_row, its state.py stub and picked_effect; the AttackOutcome isinstance stays
+
+### CS-014 · A player's feature description that raises is swallowed by `except Exception: pass` in the info panel; its stat-block parameter is untyped
+- **Status:** fixed · 2026-12-05 · uncommitted
+- **Kind:** swallowed-exception
+- **Area:** combat-simulator
+- **Where:** `Combat/CombatUIQt/dialogs_mixin.py:609`, `Combat/CombatUIQt/dialogs_mixin.py:593`, `Combat/CombatUIQt/dialogs_mixin.py:438`, `Combat/CombatUIQt/dialogs_mixin.py:477`, `Combat/CombatUIQt/dialogs_mixin.py:546`, `Combat/CombatUIQt/dialogs_mixin.py:555`
+
+What: _add_player_features calls feature.get_description(sb) inside `try: ... except Exception: pass`, and on any error lists the feature by name only. sb (the player's Character) is a bare parameter here and in _add_player_skill_table, _add_spellcasting_numbers, _add_player_weapons and _weapon_details; _weapon_details' weapon is bare too. It's the only broad except left in the scope.
+
+Why fragile: a real bug in a feature's get_description (an AttributeError after a rename, a KeyError in a table) shows up in the combat UI as a feature with no description, which looks like 'not described yet', far from its cause. The character sheet would raise on the same feature, so the two disagree about whether it's broken. With sb untyped, pyright can't catch a renamed Character method in these five helpers either.
+
+Fix: annotate sb: Character (and weapon: AbstractWeapon), drop the try/except so the error surfaces (get_description returning None already means 'no description'), or catch only a named error if some feature is known to need a missing view and log it.
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+- 2026-12-05 combat-simulator: marked in-progress
+- 2026-12-05 combat-simulator: marked fixed; sb: Character / weapon: AbstractWeapon annotated; the except Exception is gone, so a raising description surfaces via the app's error hook (all 168 campaign party features checked: none raise); more_info golden drops the Broken Feature bullet, new test pins the raise
+
+### CS-015 · A scenario's unmatched `players` entry is a KeyError the encounter list and map painter swallow into an empty roster
+- **Status:** fixed · 2026-12-05 · uncommitted
+- **Kind:** swallowed-exception
+- **Area:** combat-simulator
+- **Where:** `Combat/CombatUIQt/encounters_mixin.py:118`, `Combat/CombatUIQt/map_painter.py:864`
+
+What: CombatScenario.members_taking_part raises KeyError for a `players` entry that matches no party member or several. _encounter_players catches it and falls back to the log's list; the map painter's roster catches it and shows no players at all. Neither tells the GM.
+
+Why fragile: KeyError is also what any dict lookup raises, so a bug inside members_taking_part or split_taking_part (a missing key) is swallowed the same way, and a misspelled name in a scenario config produces a map with no player start cells and no message. The cause (the config) and the symptom (an empty painter) are far apart.
+
+Fix: raise a named error (class UnknownMember(ValueError) in Combat/Scenario.py) and catch only that, showing its text in the status line; or validate the scenario's players once when the campaign loads, so these call sites never see the error.
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+- 2026-12-05 combat-simulator: marked in-progress
+- 2026-12-05 combat-simulator: marked open; Not fixed: the named error must be raised by Combat/EncounterConfig.py resolve_players (or Scenario.py), both outside this run's scope; UI sites unchanged
+- 2026-12-05 main session (Claude Opus 5.5): marked fixed; resolve_players/_ally_matches raise UnknownPlayer(KeyError); encounters_mixin and map_painter catch only that and show it in the status line
+
+### CS-019 · The [BOXES:]/[RESET:]/[CURRENT:] text-sentinel path is dead but still runs on every description and duplicates render_slot_boxes
+- **Status:** fixed · 2026-12-05 · uncommitted
+- **Kind:** unclean-code
+- **Area:** character-engine-dev
+- **Where:** `Presentation/Html.py:56`, `Presentation/Html.py:48`, `Presentation/Html.py:268`, `Utils/StringUtils.py:71`
+
+What: Utils/StringUtils.add_boxes, which wrote '[BOXES:n]' lines into description text, has no callers, and no content or data file contains a sentinel. Yet Html.boxes_to_html (97 lines with three nested parsers) is still called on six kinds of text (feature, invocation, armor, weapon property/mastery/notes, spell and tool descriptions), bold_lead_ins keeps a special case for reset sentinel lines (_is_reset_sentinel_line), and add_boxes and render_slot_boxes each carry their own copy of the regain_x_on validation and the 'regain N boxes on a ..., all on a ...' label text.
+
+Why fragile: a reader changing how uses render has to work out that one of the two paths is dead; a fix to the label wording or validation lands in one copy and not the other. And a description line that happens to read '[RESET:...]' or '[CURRENT:...]' is dropped from the card (boxes_to_html skips bare sentinel lines).
+
+Fix: delete add_boxes, the BOXES_/RESET_/CURRENT_ constants, boxes_to_html and _is_reset_sentinel_line, and replace the six boxes_to_html(x) calls with x; render_slot_boxes stays the one renderer. The build snapshots should be byte-identical.
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+- 2026-12-05 character-engine-dev: marked in-progress
+- 2026-12-05 character-engine-dev: marked in-progress; In-scope part done: add_boxes, the sentinel constants, the parsers and _is_reset_sentinel_line are gone; boxes_to_html is now a documented no-op. Left: drop its 13 calls in Presentation/ArmorCards.py, CharacterSheetWriters.py, FeatureCards.py, SpellCards.py, WeaponCards.py (outside this task's scope), then delete it
+- 2026-12-05 main session (Claude Opus 5.5): marked fixed; Finished: the 15 Html.boxes_to_html calls in ArmorCards, CharacterSheetWriters, FeatureCards, SpellCards, WeaponCards unwrapped and the no-op function deleted
+
+### CS-022 · Slot tables are indexed by level - 1, so a caster at level 0 silently gets the level-20 row
+- **Status:** fixed · 2026-12-05 · uncommitted
+- **Kind:** other
+- **Area:** character-engine-dev
+- **Where:** `Core/SpellcastingRules.py:152`, `Core/SpellcastingRules.py:164`, `Core/SpellcastingRules.py:107`, `Core/SpellcastingRules.py:101`
+
+What: calculate_spell_slots reads _WARLOCK_SLOTS[warlock_level - 1] and _THIRD_CASTER_SLOTS[third_caster_level - 1] with `level_per_class.get(cls, 0)`, so a registered caster with no levels indexes [-1], the level-20 row. calculate_slot_progression avoids it by filtering casters first (its comment explains the trap), but calculate_spell_slots itself, called directly by the Spellcasting ledger, has no guard; get_spell_slots_for_level does check 1..20. The half-caster rounding `(level + 1) // 2` is written in both get_spell_slots_for_level and _compute_effective_caster_level, whose parameters are bare dicts.
+
+Why fragile: today every registered caster has levels, so it's right; a builder change that registers a caster before its first level (a multiclass plan, the Character Creator's empty character, a feature that registers a class's casting) gives 4 Pact slots of level 5 or 4 third-caster slots instead of none, with no error.
+
+Fix: one `_row(table, level)` helper that returns all zeros for level < 1 and raises above 20, used by all three tables; one `half_caster_level(level)`; type the dicts as dict[CharacterClass, CasterType] / dict[CharacterClass, int].
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+- 2026-12-05 character-engine-dev: marked in-progress
+- 2026-12-05 character-engine-dev: marked fixed; One _row(table, level) for all three tables (level 0 -> no slots, outside 0..MAX_LEVEL raises), calculate_spell_slots drops 0-level casters itself and rejects class levels past MAX_LEVEL, one half_caster_level(); dicts typed as Mappings; tests added in test_spell_slots.py
+
+### CS-023 · BasicCombatantData.as_dict is dead, takes an unused `character`, and is a stale copy of the combatant dict PlayerCombatant builds
+- **Status:** fixed · 2026-12-05 · uncommitted
+- **Kind:** unclean-code
+- **Area:** combat-simulator
+- **Where:** `Model/Creatures/Combatants.py:139`, `Combat/PlayerCombatant.py:47`
+
+What: as_dict(self, character=None) has no callers (the as_dict calls in EncounterDifficulty.py are on a different class), its `character` parameter is never used, and it builds a combatant dict that differs from the real one in Combat/PlayerCombatant.py: no '<name> (<type>)' naming, conditions as enums instead of their values, no death-save keys, no initiative_group/hidden flags.
+
+Why fragile: it looks like the way to turn a stat block into a combatant, so the next person who needs one (a test, a summon path) calls it and gets a dict the fight half-understands: enum conditions where text is expected, missing keys that Combat/Fight/combatant.py's TypedDict marks Required. Its redundant `x if x is not None else []` also contradicts __attrs_post_init__, which already makes them lists.
+
+Fix: delete as_dict; anything that needs a combatant dict calls PlayerCombatant's builder.
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+- 2026-12-05 combat-simulator: marked in-progress
+- 2026-12-05 combat-simulator: marked fixed; Deleted the dead BasicCombatantData.as_dict; combatant_from_stat_block in PlayerCombatant.py stays the one builder
+
+### CS-024 · Dense comprehensions in the Use / Cast dialog: a walrus inside a two-level generator, a three-level one with a nested all()
+- **Status:** fixed · 2026-12-05 · uncommitted
+- **Kind:** clever-not-simple
+- **Area:** combat-simulator
+- **Where:** `Combat/CombatUIQt/use_cast/dialog.py:1090`, `Combat/CombatUIQt/use_cast/dialog.py:1803`
+
+What: the start pick is `next((category.child(i) for category in self.category_items.values() for i in range(category.childCount()) if (option := self.option_of(category.child(i))) is not None and self.pick in (option.name, option.row_name)), None)`, and show_maximum_box builds dice with `[m.amount for _, modifiers in (option.badge_modifiers if option else ()) for m in modifiers if isinstance(m, HitPointMaximum) and not all(d.is_flat for d in (m.amount, m.upcast) if d is not None)]`.
+
+Why hard: each packs a loop, a filter, a None check and a rule into one expression; the reader has to unparse the clause order to see that the maximum box shows only when some HitPointMaximum has dice in amount or upcast, and the walrus makes the first one's condition depend on an assignment inside the iteration. Adding one more condition (skip hidden rows, a second modifier type) means rewriting the expression.
+
+Fix: plain loops or a named helper: `def _first_row_named(self, name) -> QTreeWidgetItem | None: for category in ...: for i in ...: item = category.child(i); option = self.option_of(item); if option and name in (option.name, option.row_name): return item; return None`, and `def _rolled_maximum(option) -> Dice | None` that loops the modifiers and returns the first with dice.
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+- 2026-12-05 combat-simulator: marked in-progress
+- 2026-12-05 combat-simulator: marked fixed; UseCastDialog.first_row_named (plain loops) for the start pick; show_maximum_box uses rolled_maximum() in new use_cast/hit_point_maximum.py
+
+### CS-025 · Character._validate_sources validates by evaluating properties as bare statements for their side effect
+- **Status:** fixed · 2026-12-05 · uncommitted
+- **Kind:** clever-not-simple
+- **Area:** character-engine-dev
+- **Where:** `Model/Character.py:404`
+
+What: _validate_sources starts with the bare expressions `self._extensions` and `self.spells`, evaluated only so that building the extension tree and resolving the spell grants raise if something is wrong (a missing parent, an unknown spell); the docstring mentions the checks but the lines say nothing.
+
+Why hard: a bare attribute read looks like dead code: linters flag it ('statement has no effect'), and a cleanup that deletes the two lines removes two validations with no test failing until a broken build gets through. Making either property lazy or cached differently changes the validation silently.
+
+Fix: say it in code: `self._check_extensions()` / `self._check_spells()` methods that build and discard the results (or `_ = self._extensions  # raises on an extension without its parent`), so the intent survives a cleanup.
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+- 2026-12-05 character-engine-dev: marked in-progress
+- 2026-12-05 character-engine-dev: marked fixed; _validate_sources calls _validate_extensions() / _validate_spells(), named methods with docstrings saying what resolving raises on
+
+### CS-026 · The statistics dialog's column key is a string or a (dict, name) tuple, and categories are lambdas that ignore their arguments
+- **Status:** fixed · 2026-12-05 · uncommitted
+- **Kind:** clever-not-simple
+- **Area:** combat-simulator
+- **Where:** `Combat/CombatUIQt/dialogs_mixin.py:1065`, `Combat/CombatUIQt/dialogs_mixin.py:1090`, `Combat/CombatUIQt/dialogs_mixin.py:1143`, `Combat/CombatUIQt/dialogs_mixin.py:1151`
+
+What: in _show_statistics a column is (header, key) where key is either a flat stats key or a (dict_key, name) tuple, decoded by _column_value's isinstance(key, tuple); categories are (label, columns_fn) where three columns_fn are `lambda *_: damage_columns` ignoring both arguments; _stats_for(characters, stats_dict_or_none, char) never reads `characters`.
+
+Why hard: the reader has to find _column_value to learn the key has two shapes, and the lambdas hide that most categories are fixed lists; adding a column kind (a per-damage-type healing column, a ratio) means a third key shape and another isinstance. The refactor plan's step 7 will move this dialog; this is what to simplify when it does.
+
+Fix: a small `@dataclass(frozen=True) class StatColumn: header: str; key: str; name: str | None = None` with a value(stats) method, categories as (label, list[StatColumn] | Callable[[list[dict], dict | None], list[StatColumn]]) where only Conditions and Spells are callables, and drop the unused parameter.
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+- 2026-12-05 combat-simulator: marked in-progress
+- 2026-12-05 combat-simulator: marked fixed; StatColumn dataclass (new Combat/CombatUIQt/stat_columns.py) with value(stats); categories are built per tab by _categories() (no lambdas); _stats_for drops the unused characters param; dialog labels identical to HEAD
+
+### CS-027 · WeaponImprovement/ArmorImprovement subclass bare ItemImprovement, so their item type is Unknown
+- **Status:** fixed · 2026-12-05 · uncommitted
+- **Kind:** untyped-param
+- **Area:** equipment-inventory
+- **Where:** `CharacterContent/Items/Weapons/Improvements.py:20`, `CharacterContent/Items/Armor/Improvements.py:8`
+
+What: since CS-010, ItemImprovement is Generic[ItemT] (contravariant, bound Item) and AbstractWeapon.add_weapon_improvement / AbstractArmor.add_armor_improvement take ItemImprovement[AbstractWeapon] / ItemImprovement[AbstractArmor]. WeaponImprovement and ArmorImprovement still subclass the bare ItemImprovement, i.e. ItemImprovement[Unknown]. Why fragile: pyright accepts any WeaponImprovement wherever any item improvement is expected (e.g. armor_improvements=[AddDamageBonus(1)] or a plain Item.add_improvement) and only fails at runtime with an AttributeError on the armor. Fix: class WeaponImprovement(ItemImprovement[AbstractWeapon]) and class ArmorImprovement(ItemImprovement[AbstractArmor]) (two lines, outside CS-010's scope), then run pyright on CharacterContent/Items and Builds.
+
+**History**
+- 2026-12-05 equipment-inventory: found
+- 2026-12-05 main session (Claude Opus 5.5): marked fixed; WeaponImprovement and ArmorImprovement now subclass ItemImprovement[AbstractWeapon] / [AbstractArmor]
 
 ## Won't fix
 
