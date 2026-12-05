@@ -11,7 +11,7 @@ from typing import NoReturn, Optional
 
 from Core.Definitions import Ability, ArmorType, CharacterClass, Skill
 from Core.Rules import ability_modifier
-from Core.Weapons import WeaponTraits
+from Core.Weapons import WeaponDamageRolls, WeaponTraits
 from Model.ClassLevels import ClassLevels
 
 
@@ -126,3 +126,14 @@ class FakeView:
 
     def calculate_attack_bonus_for_ability(self, ability: Ability) -> int:
         _not_answered("calculate_attack_bonus_for_ability")
+
+    def get_saving_throw_modifier(self, ability: Ability) -> int:
+        _not_answered("get_saving_throw_modifier")
+
+    def get_weapon_damage_dice(
+        self, weapon: WeaponTraits
+    ) -> list[tuple[WeaponDamageRolls, Ability, str]]:
+        _not_answered("get_weapon_damage_dice")
+
+    def unarmed_strike_dc(self) -> Optional[int]:
+        _not_answered("unarmed_strike_dc")

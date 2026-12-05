@@ -405,7 +405,7 @@ def _write_single_weapon(
         )
 
     for prop in weapon.properties:
-        prop_desc_processed = Html.boxes_to_html(prop.description)
+        prop_desc_processed = prop.description
         prop_desc_html = prop_desc_processed.replace("\n", "<br>")
         file.write(
             f"<div class='weapon-prop'>"
@@ -415,7 +415,7 @@ def _write_single_weapon(
         )
 
     if weapon.mastery and has_mastery:
-        mastery_desc_processed = Html.boxes_to_html(weapon.mastery.description)
+        mastery_desc_processed = weapon.mastery.description
         mastery_desc_html = mastery_desc_processed.replace("\n", "<br>")
         file.write(
             f"<div class='weapon-mastery'>"
@@ -426,7 +426,7 @@ def _write_single_weapon(
 
     if weapon.description_text:
         # Replace newlines with <br> for HTML display
-        desc_processed = Html.boxes_to_html(weapon.description_text)
+        desc_processed = weapon.description_text
         desc_html = desc_processed.replace("\n", "<br>")
         file.write(
             f"<div class='weapon-addl'>"
@@ -569,7 +569,7 @@ def write_weapon_reference_card(weapon: AbstractWeapon, file: TextIO) -> None:
         )
 
     for prop in visible_properties:
-        prop_desc_processed = Html.boxes_to_html(prop.description)
+        prop_desc_processed = prop.description
         prop_desc_html = prop_desc_processed.replace("\n", "<br>")
         file.write(
             f"<div class='weapon-prop'>"
@@ -579,7 +579,7 @@ def write_weapon_reference_card(weapon: AbstractWeapon, file: TextIO) -> None:
         )
 
     if weapon.mastery:
-        mastery_desc_processed = Html.boxes_to_html(weapon.mastery.description)
+        mastery_desc_processed = weapon.mastery.description
         mastery_desc_html = mastery_desc_processed.replace("\n", "<br>")
         file.write(
             f"<div class='weapon-mastery'>"
@@ -589,7 +589,7 @@ def write_weapon_reference_card(weapon: AbstractWeapon, file: TextIO) -> None:
         )
 
     if weapon.description_text:
-        desc_processed = Html.boxes_to_html(weapon.description_text)
+        desc_processed = weapon.description_text
         desc_html = desc_processed.replace("\n", "<br>")
         file.write(
             f"<div class='weapon-addl'>"

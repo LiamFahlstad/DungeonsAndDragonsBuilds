@@ -4,14 +4,6 @@ import re
 from typing import Optional, TextIO
 
 from Core.Definitions import DAMAGE_TYPE_COLORS
-from Utils.StringUtils import (
-    BOXES_PREFIX,
-    BOXES_SUFFIX,
-    CURRENT_PREFIX,
-    CURRENT_SUFFIX,
-    RESET_PREFIX,
-    RESET_SUFFIX,
-)
 
 _DAMAGE_TYPE_PATTERN = re.compile(
     r"\b(" + "|".join(re.escape(name) for name in DAMAGE_TYPE_COLORS) + r")\b",
@@ -45,113 +37,6 @@ def _bold_prefix(line: str, separator: str, max_words: int) -> str | None:
     return None
 
 
-def _is_reset_sentinel_line(line: str) -> bool:
-    """Return True if *line* is (possibly followed by <br>) a reset sentinel."""
-    stripped = line.strip()
-    if stripped.endswith("<br>"):
-        stripped = stripped[:-4].rstrip()
-    return stripped.startswith(RESET_PREFIX) and stripped.endswith(RESET_SUFFIX)
-
-
-def boxes_to_html(description: str) -> str:
-    def normalize_box_line(line: str) -> str:
-        stripped = line.strip()
-        if stripped.endswith("<br>"):
-            stripped = stripped[:-4].rstrip()
-        return stripped
-
-    def parse_box_count(line: str) -> int | None:
-        """Return the box count if *line* is a box sentinel, else None."""
-        normalized = normalize_box_line(line)
-        if normalized.startswith(BOXES_PREFIX) and normalized.endswith(BOXES_SUFFIX):
-            inner = normalized[len(BOXES_PREFIX) : -len(BOXES_SUFFIX)]
-            return int(inner)
-        return None
-
-    def parse_reset_label(line: str) -> str | None:
-        """Return the reset label text if *line* is a reset sentinel, else None."""
-        normalized = normalize_box_line(line)
-        if normalized.startswith(RESET_PREFIX) and normalized.endswith(RESET_SUFFIX):
-            return normalized[len(RESET_PREFIX) : -len(RESET_SUFFIX)]
-        return None
-
-    def parse_current_formula(line: str) -> str | None:
-        """Return the current-value-formula text if *line* is a current sentinel, else None."""
-        normalized = normalize_box_line(line)
-        if normalized.startswith(CURRENT_PREFIX) and normalized.endswith(
-            CURRENT_SUFFIX
-        ):
-            return normalized[len(CURRENT_PREFIX) : -len(CURRENT_SUFFIX)]
-        return None
-
-    lines = description.split("\n")
-    new_lines = []
-    index = 0
-
-    while index < len(lines):
-        box_count = parse_box_count(lines[index])
-
-        if box_count is not None:
-            boxes_html = '<span class="slot-box"></span>' * box_count
-            consumed = 1  # the box line itself
-
-            # Peek at the following lines, in order, for an optional reset-label
-            # sentinel and then an optional current-value-formula sentinel.
-            # Either, both, or neither may be present.
-            reset_label = None
-            if index + consumed < len(lines):
-                reset_label = parse_reset_label(lines[index + consumed])
-                if reset_label is not None:
-                    consumed += 1
-
-            current_formula = None
-            if index + consumed < len(lines):
-                current_formula = parse_current_formula(lines[index + consumed])
-                if current_formula is not None:
-                    consumed += 1
-
-            extra_html_parts = []
-            if reset_label is not None:
-                # Capitalize the reset label for proper sentence formatting
-                capitalized_label = (
-                    reset_label[0].upper() + reset_label[1:] if reset_label else ""
-                )
-                extra_html_parts.append(
-                    f'<span class="slot-reset-label">{capitalized_label}.</span>'
-                )
-            if current_formula is not None:
-                extra_html_parts.append(
-                    f'<span class="slot-reset-label">{current_formula}</span>'
-                )
-
-            if extra_html_parts:
-                new_lines.append(
-                    '<div class="slot-box-group">'
-                    + boxes_html
-                    + "</div>"
-                    + "\n"
-                    + "\n".join(extra_html_parts)
-                )
-            else:
-                new_lines.append('<div class="slot-box-group">' + boxes_html + "</div>")
-            index += consumed
-            continue
-
-        # Skip bare reset/current sentinel lines that appear without a preceding
-        # box line (shouldn't normally happen, but guard against it).
-        if (
-            parse_reset_label(lines[index]) is not None
-            or parse_current_formula(lines[index]) is not None
-        ):
-            index += 1
-            continue
-
-        new_lines.append(lines[index])
-        index += 1
-
-    return "\n".join(new_lines)
-
-
 def render_slot_boxes(
     max_uses: int,
     regain_all_on: str | None = None,
@@ -161,10 +46,8 @@ def render_slot_boxes(
 ) -> str:
     """Render limited-use checkbox slots plus an optional reset/current-count note.
 
-    This is the structured counterpart to the [BOXES:]/[RESET:]/[CURRENT:] sentinels
-    consumed by boxes_to_html() - callers that already hold the box count and reset
-    rules as data (e.g. Feature.uses) can render directly instead of embedding
-    sentinels in description text. With `gained_at` (one level per box), each box
+    The one renderer of limited uses, from the box count and reset rules as
+    data (e.g. Feature.uses). With `gained_at` (one level per box), each box
     gets the level it's gained at under it, like spell slots.
     """
     if gained_at is not None:
@@ -262,11 +145,6 @@ def bolden_text_html(text: str) -> str:
             continue
 
         if stripped == "<br>":
-            new_lines.append(line)
-            continue
-
-        # Preserve reset sentinel lines so that boxes_to_html can process them.
-        if _is_reset_sentinel_line(line):
             new_lines.append(line)
             continue
 

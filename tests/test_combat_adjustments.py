@@ -3,6 +3,8 @@ Feature.combat_adjustments and Model/Content/CombatAdjustments.py
 (Notes/combat-effects-plan/, Phase 10). Expected values come from the
 features' rules text."""
 
+from typing import Iterable, Iterator
+
 import pytest
 
 from CharacterContent.Features.ClassFeatures.Barbarian.BarbarianFeatures import Rage
@@ -27,7 +29,7 @@ from CharacterContent.Features.SubClassFeatures.Wizard.WizardEvokerFeatures impo
     EmpoweredEvocation,
 )
 from CharacterContent.Spells.SpellFactory import ClassSpell
-from Core.Definitions import Condition, DamageType
+from Core.Definitions import Ability, Condition, DamageType
 from Model.Content.ActionType import ActionType
 from Combat.Fight.effect_options import feature_options
 from Model.Content.CombatAdjustments import (
@@ -50,32 +52,38 @@ from Model.Content.CombatEffect import (
 )
 from Model.Content.CombatModifiers import ConditionImmunity, D20Mode, Speed
 from Model.Content.Feature import Feature
+from tests._fake_view import FakeView
 
 
-class _Sheet:
+class _Sheet(FakeView):
     """Just what adjusting needs of a character: its features, which of them
     extend which, and the ability modifiers the features read."""
 
-    def __init__(self, *features, extensions=(), intelligence=0, charisma=0):
+    def __init__(
+        self,
+        *features: Feature,
+        extensions: Iterable[tuple[Feature, Feature]] = (),
+        intelligence: int = 0,
+        charisma: int = 0,
+    ):
+        super().__init__(
+            scores={
+                Ability.INTELLIGENCE: 10 + 2 * intelligence,
+                Ability.CHARISMA: 10 + 2 * charisma,
+            }
+        )
         self.features = list(features)
-        self.children = {}
+        self.children: dict[int, list[Feature]] = {}
         for child, parent in extensions:
             self.children.setdefault(id(parent), []).append(child)
-        self.intelligence, self.charisma = intelligence, charisma
 
-    def iter_features_with_extensions(self):
+    def iter_features_with_extensions(self) -> Iterator[Feature]:
         for feature in self.features:
             yield feature
             yield from self.children.get(id(feature), [])
 
-    def extensions_of(self, feature):
+    def extensions_of(self, feature: Feature) -> list[Feature]:
         return self.children.get(id(feature), [])
-
-    def get_intelligence_modifier(self):
-        return self.intelligence
-
-    def get_charisma_modifier(self):
-        return self.charisma
 
 
 def _spell(name: str):

@@ -6,9 +6,10 @@ block can work out slots on read from whichever casters have been registered
 """
 
 from enum import Enum
-from typing import NamedTuple
+from typing import Mapping, NamedTuple
 
 import Core.Definitions as Definitions
+from Core.Rules import MAX_LEVEL, MIN_LEVEL
 
 
 class CasterType(Enum):
@@ -88,40 +89,55 @@ _THIRD_CASTER_SLOTS = [
 ]
 
 
+def _row(table: list[list[int]], level: int) -> list[int]:
+    """The slot counts of `table` at class `level`: none at level 0 (a caster
+    with no levels in that class yet), and an error outside 0..MAX_LEVEL
+    rather than a wrapped-around row."""
+    if level == 0:
+        return [0] * len(table[0])
+    if not MIN_LEVEL <= level <= MAX_LEVEL:
+        raise ValueError(f"Level must be between 0 and {MAX_LEVEL}, not {level}")
+    return table[level - 1]
+
+
+def half_caster_level(level: int) -> int:
+    """A half caster's level on the full-caster slot table.
+
+    2024 PHB multiclassing: "half your levels (round up) in Paladin and
+    Ranger" - the same ceiling division that reproduces the single-class
+    half-caster table. (Artificer has always rounded up.) The 2014 PHB
+    rounded Paladin/Ranger down; the base classes here follow 2024."""
+    return (level + 1) // 2
+
+
 def get_spell_slots_for_level(level: int, caster_type: CasterType) -> list[int]:
-    if level < 1 or level > 20:
-        raise ValueError("Level must be between 1 and 20")
+    if not MIN_LEVEL <= level <= MAX_LEVEL:
+        raise ValueError(f"Level must be between {MIN_LEVEL} and {MAX_LEVEL}")
 
     if caster_type == CasterType.WARLOCK_CASTER:
-        return _WARLOCK_SLOTS[level - 1]
+        return _row(_WARLOCK_SLOTS, level)
 
     if caster_type == CasterType.THIRD_CASTER:
-        return _THIRD_CASTER_SLOTS[level - 1]
+        return _row(_THIRD_CASTER_SLOTS, level)
 
     if caster_type == CasterType.HALF_CASTER:
-        level = (level + 1) // 2
+        level = half_caster_level(level)
 
-    return _FULL_CASTER_SLOTS[level - 1]
+    return _row(_FULL_CASTER_SLOTS, level)
 
 
-def _compute_effective_caster_level(registry: dict, level_per_class: dict) -> int:
-    non_warlock = {
-        cls: ct for cls, ct in registry.items() if ct != CasterType.WARLOCK_CASTER
-    }
-    if not non_warlock:
-        return 0
-
-    # 2024 PHB multiclassing: "half your levels (round up) in Paladin and
-    # Ranger" - the same ceiling division that reproduces the single-class
-    # half-caster table. (Artificer has always rounded up.) The 2014 PHB
-    # rounded Paladin/Ranger down; the base classes here follow 2024.
+def _compute_effective_caster_level(
+    casters: Mapping[Definitions.CharacterClass, CasterType],
+    level_per_class: Mapping[Definitions.CharacterClass, int],
+) -> int:
+    """The multiclass caster level of every non-Warlock class in `casters`."""
     total = 0
-    for cls, ct in non_warlock.items():
+    for cls, ct in casters.items():
         level = level_per_class.get(cls, 0)
         if ct == CasterType.FULL_CASTER:
             total += level
         elif ct == CasterType.HALF_CASTER:
-            total += (level + 1) // 2
+            total += half_caster_level(level)
         elif ct == CasterType.THIRD_CASTER:
             total += level // 3
     return total
@@ -137,22 +153,34 @@ class SlotTable(NamedTuple):
 
 
 def calculate_spell_slots(
-    casters: dict[Definitions.CharacterClass, CasterType],
-    level_per_class: dict[Definitions.CharacterClass, int],
+    casters: Mapping[Definitions.CharacterClass, CasterType],
+    level_per_class: Mapping[Definitions.CharacterClass, int],
 ) -> SlotTable:
-    """The slots of a character with `casters` at `level_per_class`."""
+    """The slots of a character with `casters` at `level_per_class`. A caster
+    class with no levels yet (not in `level_per_class`, or at 0) counts as no
+    caster at all."""
 
     def by_spell_level(counts: list[int]) -> dict[int, int]:
         return {i + 1: count for i, count in enumerate(counts) if count > 0}
 
+    for cls in casters:
+        level = level_per_class.get(cls, 0)
+        if not 0 <= level <= MAX_LEVEL:
+            raise ValueError(
+                f"{cls.value} level must be between 0 and {MAX_LEVEL}, not {level}"
+            )
+    active_casters = {
+        cls: ct for cls, ct in casters.items() if level_per_class.get(cls, 0) > 0
+    }
+
     pact_magic_slots: dict[int, int] = {}
-    for character_class, caster_type in casters.items():
+    for character_class, caster_type in active_casters.items():
         if caster_type == CasterType.WARLOCK_CASTER:
-            warlock_level = level_per_class.get(character_class, 0)
-            pact_magic_slots = by_spell_level(_WARLOCK_SLOTS[warlock_level - 1])
+            warlock_level = level_per_class[character_class]
+            pact_magic_slots = by_spell_level(_row(_WARLOCK_SLOTS, warlock_level))
 
     non_warlock = {
-        cls: ct for cls, ct in casters.items() if ct != CasterType.WARLOCK_CASTER
+        cls: ct for cls, ct in active_casters.items() if ct != CasterType.WARLOCK_CASTER
     }
     # A lone third-caster doesn't follow the "one third of levels" multiclass rule
     # against the full-caster table (e.g. Monk level 4 gives 2nd-level prepared
@@ -160,14 +188,12 @@ def calculate_spell_slots(
     if len(non_warlock) == 1:
         only_class = list(non_warlock)[0]
         if non_warlock[only_class] == CasterType.THIRD_CASTER:
-            third_caster_level = level_per_class.get(only_class, 0)
-            third_caster_slots = _THIRD_CASTER_SLOTS[third_caster_level - 1]
+            third_caster_level = level_per_class[only_class]
+            third_caster_slots = _row(_THIRD_CASTER_SLOTS, third_caster_level)
             return SlotTable(by_spell_level(third_caster_slots), pact_magic_slots)
 
-    effective_level = _compute_effective_caster_level(casters, level_per_class)
-    if effective_level < 1:
-        return SlotTable({}, pact_magic_slots)
-    full_caster_slots = _FULL_CASTER_SLOTS[effective_level - 1]
+    effective_level = _compute_effective_caster_level(non_warlock, level_per_class)
+    full_caster_slots = _row(_FULL_CASTER_SLOTS, effective_level)
     return SlotTable(by_spell_level(full_caster_slots), pact_magic_slots)
 
 
@@ -197,14 +223,7 @@ def calculate_slot_progression(
     level_per_class: dict[Definitions.CharacterClass, int] = {}
     for character_level, character_class in enumerate(class_by_character_level, 1):
         level_per_class[character_class] = level_per_class.get(character_class, 0) + 1
-        # Only classes with at least one level yet - the slot tables are
-        # indexed by class level, which a 0 would wrap to the level-20 row.
-        active_casters = {
-            cls: caster_type
-            for cls, caster_type in casters.items()
-            if level_per_class.get(cls, 0) > 0
-        }
-        table = calculate_spell_slots(active_casters, level_per_class)
+        table = calculate_spell_slots(casters, level_per_class)
         slots, pact_slots = table.spell_slots, table.pact_magic_slots
 
         for spell_level, count in slots.items():

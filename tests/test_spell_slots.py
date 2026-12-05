@@ -13,7 +13,7 @@ import pytest
 
 from CharacterContent.Features.ClassFeatures.SpellSlots import CasterType, SpellSlots
 from Core.Definitions import CharacterClass
-from Core.SpellcastingRules import calculate_slot_progression
+from Core.SpellcastingRules import calculate_slot_progression, calculate_spell_slots
 from Model.AbilityScores import AbilityScores
 from Model.Character import Character
 from Model.CharacterSources import CharacterSources
@@ -308,3 +308,32 @@ class TestSlotProgression:
     def test_character_without_level_history_has_no_progression(self):
         character = apply_casters([(CharacterClass.WIZARD, 3, FULL)])
         assert character.get_slot_progression() is None
+
+
+class TestCalculateSpellSlotsLevelRange:
+    """A caster class registered before its first level gives no slots (the
+    slot tables are indexed by class level, where 0 must not wrap to the
+    level-20 row), and a level past the tables fails loudly."""
+
+    @pytest.mark.parametrize("caster_type", [FULL, HALF, THIRD, WARLOCK])
+    def test_registered_caster_with_no_levels_has_no_slots(self, caster_type):
+        table = calculate_spell_slots({CharacterClass.WIZARD: caster_type}, {})
+        assert table.spell_slots == {}
+        assert table.pact_magic_slots == {}
+
+    def test_zero_level_caster_doesnt_end_the_lone_third_caster_table(self):
+        """Fighter 4 (third caster) with a Wizard registered at level 0 keeps
+        the third-caster table (3 slots), not Fighter 4 // 3 on the full
+        caster table (2 slots)."""
+        table = calculate_spell_slots(
+            {CharacterClass.FIGHTER: THIRD, CharacterClass.WIZARD: FULL},
+            {CharacterClass.FIGHTER: 4, CharacterClass.WIZARD: 0},
+        )
+        assert table.spell_slots == {1: 3}
+
+    @pytest.mark.parametrize("caster_type", [FULL, HALF, THIRD, WARLOCK])
+    def test_level_past_the_tables_raises(self, caster_type):
+        with pytest.raises(ValueError):
+            calculate_spell_slots(
+                {CharacterClass.WIZARD: caster_type}, {CharacterClass.WIZARD: 21}
+            )

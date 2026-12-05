@@ -238,13 +238,13 @@ def write_spell_to_file(
         main_desc = improved_description_to_html(improved)
     elif higher_level_marker in description:
         main_desc, higher_rest = description.split(higher_level_marker, 1)
-        main_desc = Html.boxes_to_html(main_desc.strip())
+        main_desc = main_desc.strip()
         main_desc = Html.bolden_text_html(main_desc).replace("\n", "<br>")
-        higher_rest = Html.boxes_to_html(higher_rest.strip())
+        higher_rest = higher_rest.strip()
         higher_rest = Html.bolden_text_html(higher_rest).replace("\n", "<br>")
         higher_level_html = f"<strong>{higher_level_marker}</strong> {higher_rest}"
     else:
-        main_desc = Html.boxes_to_html(description)
+        main_desc = description
         main_desc = Html.bolden_text_html(main_desc).replace("\n", "<br>")
 
     # ── Level label ──────────────────────────────────────────────────────
@@ -334,9 +334,9 @@ def write_spell_to_file(
     # Additional ruling (if present) - e.g. a Channel Divinity option
     # that lets this specific character cast the spell without a slot.
     if spell.additional_ruling:
-        ruling_html = Html.bolden_text_html(
-            Html.boxes_to_html(spell.additional_ruling.strip())
-        ).replace("\n", "<br>")
+        ruling_html = Html.bolden_text_html(spell.additional_ruling.strip()).replace(
+            "\n", "<br>"
+        )
         file.write(
             f"<div class='spell-higher'><strong>Ruling.</strong> {ruling_html}</div>\n"
         )

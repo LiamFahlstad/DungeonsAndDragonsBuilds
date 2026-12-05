@@ -44,7 +44,7 @@ button (`adjusted_effects`: the row itself, never a variant).
 from __future__ import annotations
 
 from enum import IntEnum, StrEnum
-from typing import ClassVar, Iterable, Protocol
+from typing import ClassVar, Generic, Iterable, Protocol, TypeVar
 
 import attr
 
@@ -58,6 +58,28 @@ from Model.Content.CombatEffect import (
 )
 from Model.Content.CombatModifiers import Modifier
 from Model.Content.SpellEnums import School
+from Model.View import CharacterView
+
+
+class AdjustingFeature(Protocol):
+    """What adjusting reads of a feature: Model/Content/Feature.py's Feature,
+    which imports this module (for Adjustment), so it is named here by what
+    is read of it rather than imported."""
+
+    @property
+    def name(self) -> str: ...
+
+    def combat_adjustments(
+        self, character: CharacterView
+    ) -> tuple[Adjustment, ...]: ...
+
+
+# The feature type of one sheet (Feature, on a Character): a sheet is asked
+# about the features it hands out. The records only hold one, so they take
+# it covariantly (a Feature's source is a source).
+_F = TypeVar("_F", bound=AdjustingFeature)
+_F_co = TypeVar("_F_co", bound=AdjustingFeature, covariant=True)
+_T = TypeVar("_T")
 
 
 class Rows(StrEnum):
@@ -121,7 +143,11 @@ class Applies:
             raise ValueError("Applies needs parent, features or spells")
 
     def match(
-        self, source: "EffectSource", adjuster, sheet, effect: CombatEffect
+        self,
+        source: EffectSource[_F],
+        adjuster: _F,
+        sheet: _Sheet[_F],
+        effect: CombatEffect,
     ) -> bool:
         if self.rows is Rows.CASTING and not effect.spends_use:
             return False
@@ -159,13 +185,12 @@ class Phase(IntEnum):
 
 
 @attr.frozen
-class AdjustContext:
-    """What a change is made for: the character, the source of the row, the
-    adjusting feature's name (for notes), and the row as the change's phase
-    found it, which is what a change decides from (the module docstring)."""
+class AdjustContext(Generic[_F_co]):
+    """What a change is made for: the source of the row, the adjusting
+    feature's name (for notes), and the row as the change's phase found it,
+    which is what a change decides from (the module docstring)."""
 
-    character: object
-    source: "EffectSource"
+    source: EffectSource[_F_co]
     by: str
     before: CombatEffect
 
@@ -177,7 +202,9 @@ class Change:
 
     phase: ClassVar[Phase]
 
-    def make(self, effect: CombatEffect, context: AdjustContext) -> CombatEffect:
+    def make(
+        self, effect: CombatEffect, context: AdjustContext[AdjustingFeature]
+    ) -> CombatEffect:
         raise NotImplementedError
 
     def conflicts(self, other: "Change") -> bool:
@@ -473,14 +500,14 @@ class Adjustment:
 
 
 @attr.frozen
-class EffectSource:
+class EffectSource(Generic[_F_co]):
     """Where a row comes from: the feature whose row it is (an extension's
     own), the spell it casts (a spell's row, or a feature's `spell=` row),
     and whether that's with a spell slot."""
 
     name: str
-    feature: object | None = None
-    spell: "SpellLike | None" = None
+    feature: _F_co | None = None
+    spell: SpellLike | None = None
     with_slot: bool = False
 
 
@@ -517,17 +544,21 @@ class Adjusted:
         return f"\n\nChanged by {', '.join(self.by)}." if self.by else ""
 
 
-class _Sheet(Protocol):
-    def iter_features_with_extensions(self) -> Iterable: ...
+class _Sheet(CharacterView, Protocol[_F]):
+    """What adjusting reads of a character (Model/Character.py's Character):
+    its features with their extensions, which extend which, and what the
+    features' combat_adjustments read."""
 
-    def extensions_of(self, feature) -> list: ...
+    def iter_features_with_extensions(self) -> Iterable[_F]: ...
+
+    def extensions_of(self, feature: _F) -> list[_F]: ...
 
 
 _Found = list[tuple[str, Change]]  # (the adjusting feature's name, a change)
 
 
 def adjusted(
-    sheet: _Sheet | None, source: EffectSource, effect: CombatEffect
+    sheet: _Sheet[_F] | None, source: EffectSource[_F], effect: CombatEffect
 ) -> Adjusted:
     """`effect`, a row of `source`, with every change the features of
     `sheet` (a character's stat block) make to it, in the order the module
@@ -545,18 +576,16 @@ def adjusted(
                 variants.append((adjustment.variant, pairs))
             else:
                 found.extend(pairs)
-    row = _changed(sheet, source, effect, found)
+    row = _changed(source, effect, found)
     rows = []
     for variant, pairs in sorted(variants, key=lambda v: (v[0], v[1][0][0])):
-        own = _changed(sheet, source, effect, found + pairs)
+        own = _changed(source, effect, found + pairs)
         name = f"{effect.name or source.name} ({variant})"
         rows.append(attr.evolve(own, effect=attr.evolve(own.effect, name=name)))
     return attr.evolve(row, variants=tuple(rows))
 
 
-def _changed(
-    sheet: _Sheet, source: EffectSource, effect: CombatEffect, found: _Found
-) -> Adjusted:
+def _changed(source: EffectSource[_F], effect: CombatEffect, found: _Found) -> Adjusted:
     """`effect` with the changes `found` makes, phase by phase."""
     if not found:
         return Adjusted(effect)
@@ -571,7 +600,7 @@ def _changed(
             if change in done:
                 continue  # the same twice is once
             done.add(change)
-        effect = change.make(effect, AdjustContext(sheet, source, by, before))
+        effect = change.make(effect, AdjustContext(source, by, before))
     if notes:
         effect = attr.evolve(effect, notes=effect.notes + notes)
     return Adjusted(effect, tuple(dict.fromkeys(by for by, _ in found)))
@@ -599,7 +628,9 @@ def _settle_sets(found: _Found) -> tuple[_Found, tuple[str, ...]]:
 
 
 def adjusted_effects(
-    sheet: _Sheet | None, source: EffectSource, effects: list[CombatEffect] | None
+    sheet: _Sheet[_F] | None,
+    source: EffectSource[_F],
+    effects: list[CombatEffect] | None,
 ) -> list[CombatEffect] | None:
     """Each of a source's described effects as `adjusted` makes it; None
     stays None (not described: nothing to change)."""
@@ -611,7 +642,7 @@ def adjusted_effects(
 # Helpers ------------------------------------------------------------------
 
 
-def _unique(values: Iterable) -> list:
+def _unique(values: Iterable[_T]) -> list[_T]:
     return list(dict.fromkeys(values))
 
 

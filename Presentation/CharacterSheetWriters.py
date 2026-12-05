@@ -792,7 +792,7 @@ class HtmlCharacterSheetWriter:
             if improved is not None:
                 body_html = improved_description_to_html(improved)
             else:
-                body_html = f"<p>{Html.boxes_to_html(body)}</p>"
+                body_html = f"<p>{body}</p>"
             file.write("<div class='feature-card'>\n")
             file.write("<div class='feature-header'>\n")
             file.write(f"<span class='feature-name'>{name}</span>\n")
@@ -835,7 +835,7 @@ class HtmlCharacterSheetWriter:
                 file.write(
                     f"<p><strong>Prerequisite:</strong> {invocation.prerequisite}</p>\n"
                 )
-            processed_desc = Html.boxes_to_html(invocation.description)
+            processed_desc = invocation.description
             for para in processed_desc.split("\n"):
                 if para.strip():
                     file.write(f"<p>{para.strip()}</p>\n")
@@ -1340,7 +1340,7 @@ class HtmlCharacterSheetWriter:
             for paragraph in spell.description.split("\n")
             if not paragraph.startswith(UPCAST_OPTION_NAMES)
         ]
-        description = Html.boxes_to_html("\n".join(paragraphs)).replace("\n", "<br>")
+        description = "\n".join(paragraphs).replace("\n", "<br>")
         file.write(f"<div class='gear-desc'>{description}</div>\n")
 
     @staticmethod

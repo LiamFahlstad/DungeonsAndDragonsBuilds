@@ -664,7 +664,7 @@ def description_to_html(description: str) -> str:
     """A feature's description text as HTML: boxes, tables, indented bullet
     lists ("    * ", "        - ", "            > "), bolded lead-ins and
     colored damage types."""
-    processed = Html.boxes_to_html(description)
+    processed = description
     processed = Html.tables_to_html(processed)
 
     bullet_prefixes = [

@@ -401,8 +401,8 @@ class Character:
         while a build is in progress), at most one worn body armor, the
         attunement limit, that every extension's parent is granted, and that
         the spells resolve (see Model/Spells.py)."""
-        self._extensions
-        self.spells
+        self._validate_extensions()
+        self._validate_spells()
         self._validate_feats_taken_once()
         _required(self.character_name, "name")
         _required(self.character_subclass, "subclass")
@@ -435,6 +435,19 @@ class Character:
                 f"Character can attune to at most {MAX_ATTUNED_ITEMS} magic items, "
                 f"but is attuned to {len(attuned)}: {', '.join(attuned)}."
             )
+
+    def _validate_extensions(self) -> None:
+        """Raises when an extension's parent isn't granted (unless the
+        extension allows that) or matches more than one granted feature:
+        ExtensionTree.resolve checks it while building the tree, which is
+        then kept (cached) for the feature queries."""
+        _ = self._extensions
+
+    def _validate_spells(self) -> None:
+        """Raises on a spell granted twice by one grant, or a replacement of
+        a spell that isn't granted, replaced twice or chained: resolve_spells
+        checks it while resolving `spells`, which is then kept (cached)."""
+        _ = self.spells
 
     def _validate_feats_taken_once(self) -> None:
         """A feat that isn't Repeatable can be taken only once - from the

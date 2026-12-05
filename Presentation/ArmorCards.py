@@ -174,7 +174,7 @@ def write_armor_reference_card(
         )
 
     if armor.description_text:
-        desc_processed = Html.boxes_to_html(armor.description_text)
+        desc_processed = armor.description_text
         desc_html = desc_processed.replace("\n", "<br>")
         file.write(
             f"<div class='armor-addl'>"
