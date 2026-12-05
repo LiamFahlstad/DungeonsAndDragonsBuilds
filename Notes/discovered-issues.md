@@ -584,6 +584,20 @@ The initiative screen's Roll button (_add_initiative_row's _roll), Roll for All 
 **History**
 - 2026-12-05 code-smell-hunter: found
 
+### DI-145 · Combat rests never refill 44 features whose uses say when they come back (regained_on left None)
+- **Status:** open
+- **Area:** character-engine-dev
+- **Where:** `Model/Content/Feature.py:503`, `Combat/Fight/rests.py`
+
+Feature.regained_on() defaults to None, and the combat rests (Combat/Fight/rests.py regain_feature_uses, Combat/CombatUIQt/rest.py) only refill a feature whose regained_on returns a cadence. A feature that sets uses=FeatureUses(..., regain_all=RegainedOn.LONG_REST) but doesn't also override regained_on is never refilled by a Short or Long Rest in the combat UI.
+
+Measured over every registered build (scratch probe): 44 feature classes, e.g. PaladinFeatures.PaladinsSmite, OrcFeatures.RelentlessEndurance, WarlockHexbladeFeatures.HexbladesCurse (short or long rest), RangerHorizonWalkerFeatures.EtherealStep, WizardChronurgyFeatures.ArcaneAbeyance, MonkMercyFeatures.HandOfUltimateMercy, the Genie/Fathomless/Undying/Scribes subclass features. Scenario: a Paladin spends Paladin's Smite's free cast, takes a Long Rest in the combat UI: the use stays spent.
+
+The cadence is now typed (CS-007), so the duplication is also a smell: uses.regain_all and regained_on() say the same thing twice. Fix: Feature.regained_on defaults to `self.uses.regain_all if self.uses else None` (overrides stay for features whose resource isn't `uses`, e.g. hit points), then delete the overrides that just repeat uses.regain_all. Behaviour change by design: check tests/test_combatant_snapshots.py and the rest tests, and explain each golden change.
+
+**History**
+- 2026-12-05 main session (Claude Opus 5.5): found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount
@@ -1554,6 +1568,21 @@ sense_ranges read getattr(char['_stat_block'], 'senses', None) and kept it only 
 **History**
 - 2026-12-04 claude-main-session: found
 - 2026-12-04 claude-main-session: marked fixed; sense_ranges reads sheet.senses() when the sheet is a Character; test_arena_senses uses a real build's sheet
+
+### DI-144 · Character Creator drops a loaded build's subclass starter arguments (Monk unarmed_strike reverts to Strength)
+- **Status:** fixed · 2026-12-05 · uncommitted
+- **Area:** character-creator-gui
+- **Where:** `Builds/CharacterCreator/Ui.py:2324`
+
+What: CreatorApp.apply_spec (Builds/CharacterCreator/Ui.py:2324) looks the subclass up with `self.registry.subclasses().get(self.subclass_combo.currentText())`. The combo's text is the display name ('Shadow', from _subclass_display_name); the registry is keyed by module stem ('MonkShadow', the combo's itemData). The lookup is always None, so args_param_names stays empty and every spec.starter_args_extra entry is skipped when the level cache is filled; the starter-argument editors then show their defaults.
+
+Failing scenario (checked offscreen): load Builds/Characters/Y2024_Monk_Shadow_UmbraSilentfang.py. Loader gives starter_args_extra {'monk_level': '3', 'unarmed_strike': 'Ability.DEXTERITY'}; after apply_spec, to_spec() gives {'monk_level': '3', 'unarmed_strike': 'Ability.STRENGTH'}. Generating from the loaded build silently switches the Monk's Unarmed Strike to Strength. Affects the 11 subclasses whose *CustomStarterClassArgs take more than `skills` (every Monk subclass, ...).
+
+Fix: use the key, `self.registry.subclasses().get(self.current_subclass_key())`. apply_spec also re-implements on_class_changed's subclass-combo filling (Ui.py:2279-2297 vs 1849-1864); sharing one `_fill_subclass_combo(class_key)` keeps the two from drifting again. A round-trip test (load -> apply_spec -> to_spec equals the loaded spec) over the registered builds would catch it.
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+- 2026-12-05 main session (Claude Opus 5.5): marked fixed; apply_spec looks the subclass up by current_subclass_key(); tests/test_creator_window_roundtrip.py loads every build with starter args through the window (14 pass, Kagen xfail)
 
 ## Won't fix
 

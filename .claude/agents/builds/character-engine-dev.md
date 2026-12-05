@@ -33,11 +33,15 @@ SKIP = (".git", ".claude")   # .claude/worktrees holds other agents' checkouts -
 for f in pathlib.Path(".").rglob("*.py"):
     if any(part in SKIP for part in f.parts):
         continue
-    text = f.read_text(encoding="utf-8")
+    # Bytes, not read_text/write_text: working copies mix LF and CRLF files, and
+    # text mode on Windows rewrites every line ending.
+    text = f.read_bytes().decode("utf-8")
     new = re.sub(r"\bold_name\b", "new_name", text)
     if new != text:
-        f.write_text(new, encoding="utf-8")
+        f.write_bytes(new.encode("utf-8"))
 ```
+
+A pattern that spans lines must match `\r?\n`, not `\n`: about a quarter of the content files are CRLF. Git Bash `sed -i` silently turns a CRLF file into LF.
 
 For file moves, `git mv` each file first (keeps history), then fix imports with a script like the one above.
 
@@ -71,8 +75,9 @@ GrantWeaponProficiency([WeaponProficiency.MARTIAL]).apply(ledger_writer)
 GrantArmorTraining([ArmorType.HEAVY]).apply(ledger_writer)
 GrantToolProficiency([SmithsTools()]).apply(ledger_writer)
 
-# Limited-use tracking (boxes reset on Long Rest)
-StringUtils.add_boxes(description, uses)   # uses = int or proficiency_bonus
+# Limited-use tracking: the card's boxes come from `uses` (Model/Content/Feature.py)
+super().__init__(..., uses=FeatureUses(max_uses=3, regain_all=RegainedOn.LONG_REST))
+# also override regained_on() to return the same RegainedOn (until DI-145 makes it the default)
 
 # Proficiency bonus
 character.get_proficiency_bonus()
