@@ -2321,9 +2321,7 @@ class CreatorApp(QMainWindow):
             # starter-argument editors (via the level cache); anything else
             # is not represented by any widget and is simply dropped.
             args_param_names = set()
-            subclass_info = self.registry.subclasses().get(
-                self.subclass_combo.currentText()
-            )
+            subclass_info = self.registry.subclasses().get(self.current_subclass_key())
             if subclass_info is not None:
                 args_param_names = {
                     name
