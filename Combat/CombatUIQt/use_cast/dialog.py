@@ -49,7 +49,6 @@ from Combat.Effects.modifiers import (
 )
 from Core.Definitions import DamageType
 from Core.Rules import SECONDS_PER_ROUND
-from Model.Content.CombatModifiers import HitPointMaximum
 
 from Combat.Fight.amounts import AmountError
 from Combat.Fight.attack_rolls import (
@@ -100,6 +99,7 @@ from ..state import CombatWindowState
 from ..tree_filter import first_visible_item
 from . import form as use_cast_form
 from .form import DICELESS, read_or_say
+from .hit_point_maximum import rolled_maximum
 
 # The durations the Custom Condition dialog offers, as (label, duration). A
 # duration is None (until removed), {"seconds": n} (counted down a round at a
@@ -1087,17 +1087,8 @@ class UseCastDialog:
         self.show_details(None)
         self.show_target_slots(None)
         self.search_box.setFocus()
-        start = next(
-            (
-                category.child(i)
-                for category in self.category_items.values()
-                for i in range(category.childCount())
-                if (option := self.option_of(category.child(i))) is not None
-                and self.pick in (option.name, option.row_name)
-            ),
-            None,
-        )
-        if self.pick and start is not None:
+        start = self.first_row_named(self.pick) if self.pick else None
+        if start is not None:
             self.tree.setCurrentItem(start)
             self.tree.scrollToItem(start)
         if self.cost:
@@ -1802,18 +1793,16 @@ class UseCastDialog:
 
     def show_maximum_box(self, option: EffectOption | None):
         """The Hit Point maximum box, for a pick whose badge rolls one."""
-        dice = [
-            m.amount
-            for _, modifiers in (option.badge_modifiers if option else ())
-            for m in modifiers
-            if isinstance(m, HitPointMaximum)
-            and not all(d.is_flat for d in (m.amount, m.upcast) if d is not None)
-        ]
+        dice = rolled_maximum(option) if option is not None else None
         self.maximum_input.clear()
         self.maximum_input.setPlaceholderText(
-            f"Hit Point maximum ({dice[0]}) rolled, or blank to roll" if dice else ""
+            (
+                f"Hit Point maximum ({dice}) rolled, or blank to roll"
+                if dice is not None
+                else ""
+            )
         )
-        self.maximum_input.setVisible(bool(dice))
+        self.maximum_input.setVisible(dice is not None)
 
     def show_target_count(self, option: EffectOption | None):
         """How many creatures the pick may target at the slot chosen
@@ -1849,6 +1838,17 @@ class UseCastDialog:
         damage = option.damage_at(self.slot_combo.currentData())
         self.damage_input.setText(damage)
         self.picked["damage"] = damage
+
+    def first_row_named(self, name: str) -> QTreeWidgetItem | None:
+        """The first row offering an option named `name` (its name or its
+        row's), in category order."""
+        for category in self.category_items.values():
+            for i in range(category.childCount()):
+                item = category.child(i)
+                option = self.option_of(item)
+                if option is not None and name in (option.name, option.row_name):
+                    return item
+        return None
 
     def option_of(self, item: QTreeWidgetItem | None) -> EffectOption | None:
         """What a row offers: nothing for a category or a greyed row."""

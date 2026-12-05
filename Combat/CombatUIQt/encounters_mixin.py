@@ -24,6 +24,7 @@ from PyQt6.QtWidgets import (
 import Combat.PartyAllies as PartyAllies
 import Combat.PlayerLog as PlayerLog
 from Combat.Definitions import Phase
+from Combat.EncounterConfig import UnknownPlayer
 from Combat.EncounterLogs import (
     ENDED_KEY,
     is_prepared,
@@ -111,12 +112,12 @@ class EncountersMixin(CombatWindowState):
 
     def _encounter_players(self, scenario: CombatScenario, path: Path) -> list[str]:
         """Who takes part in `scenario`: from its config when the party is
-        known, else as its log says."""
+        known, else as its log says (and the status line says why)."""
         if self._party_names:
             try:
                 return scenario.members_taking_part(self._party_names)
-            except KeyError:
-                pass
+            except UnknownPlayer as error:
+                self._show_status(f"Encounter config: {error.args[0]}")
         if path.exists():
             return read_json(path).get("players", [])
         return []

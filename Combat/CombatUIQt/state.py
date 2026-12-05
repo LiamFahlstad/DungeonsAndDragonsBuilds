@@ -400,7 +400,11 @@ class CombatWindowState:
         raise NotImplementedError("TurnPanelMixin._resolve_attack_triggers")
 
     def _apply_row(
-        self, owner: dict, target: dict, option: EffectOption, answers: object = None
+        self,
+        owner: dict,
+        target: dict,
+        option: EffectOption,
+        answers: Outcome | None = None,
     ) -> bool:
         raise NotImplementedError("ConditionsMixin._apply_row")
 

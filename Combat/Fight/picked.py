@@ -19,7 +19,7 @@ from dataclasses import replace
 
 import attr
 
-from Combat.Effects.triggers import AttackOutcome
+from Combat.Effects.triggers import AttackOutcome, Outcome
 from Model.Content.CombatModifiers import AttackKind
 
 from .saves import (
@@ -97,7 +97,7 @@ def _typed_like_the_hit(option: EffectOption, answers: AttackOutcome) -> EffectO
 def picked_effect(
     option: EffectOption,
     last_save: dict,
-    answers: object = None,
+    answers: Outcome | None = None,
     owner: dict | None = None,
 ) -> CustomEffect | None:
     """What the Custom Effect dialog applies for `option` picked and nothing

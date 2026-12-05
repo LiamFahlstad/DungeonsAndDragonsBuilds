@@ -73,7 +73,8 @@ class _QuietFeature:
 
 
 class _BrokenFeature:
-    """A feature whose description raises: listed by name only."""
+    """A feature whose description raises: a bug, which surfaces (the app's
+    error hook says it in the status line) instead of a nameless bullet."""
 
     name = "Broken Feature"
     origin = "Test"
@@ -131,11 +132,7 @@ def _without_stat_block(char):
 
 
 def _feature_fallbacks(char):
-    char["_feature_objects"] = [
-        _QuietFeature(),
-        _BrokenFeature(),
-        *char["_feature_objects"],
-    ]
+    char["_feature_objects"] = [_QuietFeature(), *char["_feature_objects"]]
 
 
 def _features_list_only(char):
@@ -190,6 +187,16 @@ def _toggles(dialog) -> list:
             states.append([button.text(), not content.isHidden()])
         out.append(states)
     return out
+
+
+def test_a_feature_description_that_raises_is_not_hidden(tmp_path, monkeypatch):
+    # A bug in a feature's description used to be swallowed into a bullet
+    # with its name alone, which looks like "not described yet".
+    ui, char = _player_case(_feature_fallbacks)(tmp_path)
+    char["_feature_objects"].insert(1, _BrokenFeature())
+    ui.selected_character = char
+    with pytest.raises(RuntimeError, match="no description"):
+        open_dialog(monkeypatch, ui._show_more_info)
 
 
 @pytest.mark.parametrize("case", sorted(CASES))

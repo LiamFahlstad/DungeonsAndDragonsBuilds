@@ -116,17 +116,24 @@ def build_party(spec: CampaignSpec) -> list:
     return [builder().build() for builder in spec.party_spec.members]
 
 
+class UnknownPlayer(KeyError):
+    """A scenario's `players` entry that names no party member, or several.
+    A KeyError, so callers that check a config for problems catch it with
+    other lookups; the combat UI catches it by name, so a real KeyError (a
+    bug) is never mistaken for a config mistake. args[0] is the message."""
+
+
 def resolve_players(wanted: list[str] | None, party_names: list[str]) -> list[str]:
     """The party members `wanted` names, in party order: each entry is a
     character name or a case-insensitive part of exactly one. None means the
-    whole party. Raises KeyError naming what doesn't match."""
+    whole party. Raises UnknownPlayer naming what doesn't match."""
     if wanted is None:
         return list(party_names)
     chosen = set()
     for want in wanted:
         matches = [n for n in party_names if want.lower() in n.lower()]
         if len(matches) != 1:
-            raise KeyError(
+            raise UnknownPlayer(
                 f"player {want!r} matches {matches or 'no one'} in the party {party_names}"
             )
         chosen.add(matches[0])
@@ -179,11 +186,13 @@ def _party_problems(party: PartySpec, member_names: list[str] | None) -> list[st
 
 def _ally_matches(wanted: list[str], ally_names: list[str]):
     """Without the members' names, only what names an ally can be checked:
-    raises KeyError for an entry matching more than one of them."""
+    raises UnknownPlayer for an entry matching more than one of them."""
     for want in wanted:
         matches = [n for n in ally_names if want.lower() in n.lower()]
         if len(matches) > 1:
-            raise KeyError(f"player {want!r} matches {matches} in the party's allies")
+            raise UnknownPlayer(
+                f"player {want!r} matches {matches} in the party's allies"
+            )
 
 
 def validate(spec: CampaignSpec, party_names: list[str] | None = None) -> list[str]:

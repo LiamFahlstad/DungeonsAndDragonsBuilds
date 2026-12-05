@@ -136,32 +136,6 @@ class BasicCombatantData:
         if self.visibility_states is None:
             self.visibility_states = []
 
-    def as_dict(self, character=None):
-        return {
-            "name": self.name if self.name is not None else self.combatant_type,
-            "create_name": (
-                self.create_name
-                if self.create_name is not None
-                else self.combatant_type
-            ),
-            "combatant_type": self.combatant_type,
-            "hp": self.hp,
-            "max_hp": self.max_hp,
-            "ac": self.ac,
-            "temp_hp": self.temp_hp,
-            "conditions": self.conditions,
-            "visibility_states": (
-                self.visibility_states if self.visibility_states is not None else []
-            ),
-            "spell_slots": self.spell_slots if self.spell_slots is not None else {},
-            "Ability Scores": (
-                self.ability_scores if self.ability_scores is not None else {}
-            ),
-            "Saving Throws": (
-                self.saving_throws if self.saving_throws is not None else {}
-            ),
-        }
-
     def set_name(self, new_name: str):
         self.name = new_name
 

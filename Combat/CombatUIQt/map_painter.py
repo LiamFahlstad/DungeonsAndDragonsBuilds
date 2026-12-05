@@ -45,6 +45,7 @@ from PyQt6.QtWidgets import (
 )
 
 from Combat.Definitions import Phase
+from Combat.EncounterConfig import UnknownPlayer
 from Combat import PartyAllies
 from Combat.Arena.arena import (
     POSITION_KEY,
@@ -861,7 +862,8 @@ class MapPainterMixin(CombatWindowState):
         roster: list[dict] = []
         try:
             members = scenario.members_taking_part(self._party_names)
-        except KeyError:
+        except UnknownPlayer as error:
+            self._show_status(f"Encounter config: {error.args[0]}")
             members = []
         for name in members:
             known = next((c for c in self.characters if c["name"] == name), None)

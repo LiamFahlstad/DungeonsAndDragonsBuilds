@@ -26,7 +26,9 @@ from PyQt6.QtWidgets import (
 import Core.Definitions as Definitions
 from Combat.Definitions import ConditionRule
 from Core.Definitions import DamageType, enum_text
+from Model.Character import Character
 from Model.Content.CombatEffect import EffectRoll
+from Model.Content.Weapon import AbstractWeapon
 from Model.Creatures.Combatants import DamageTypeEntry
 from Model.Creatures.MonsterAbilities import (
     MeleeAttack,
@@ -59,6 +61,7 @@ from .player_server import PlayerServerError, lan_addresses
 from .settings import SETTING_SECTIONS
 from Core.Rules import ability_modifier
 from .state import CombatWindowState
+from .stat_columns import StatColumn
 from .tree_filter import filter_category_tree
 
 
@@ -435,7 +438,7 @@ def _add_player_summary(panel: _InfoPanel, char: dict):
         panel.field("Size", _size_shown(char))
 
 
-def _add_player_skill_table(panel: _InfoPanel, sb):
+def _add_player_skill_table(panel: _InfoPanel, sb: Character):
     """Every skill's modifier, marking proficiency and expertise."""
     panel.section("Skills")
     td = "border:1px solid #0f3460;padding:2px 7px;"
@@ -474,7 +477,7 @@ def _add_player_skill_table(panel: _InfoPanel, sb):
     )
 
 
-def _add_spellcasting_numbers(panel: _InfoPanel, char: dict, sb):
+def _add_spellcasting_numbers(panel: _InfoPanel, char: dict, sb: Character):
     """Spell save DC and spell attack bonus for each spellcasting ability."""
     by_ability: dict = {}
     for _, _, ability in char.get("spells_with_level", []):
@@ -543,7 +546,7 @@ def _spell_details(spell_obj) -> QWidget:
     return box
 
 
-def _add_player_weapons(panel: _InfoPanel, char: dict, sb):
+def _add_player_weapons(panel: _InfoPanel, char: dict, sb: Character):
     weapons = char.get("_weapons_objects", [])
     if not weapons:
         return
@@ -552,7 +555,7 @@ def _add_player_weapons(panel: _InfoPanel, char: dict, sb):
         panel.expandable(weapon_summary(weapon, sb), _weapon_details(weapon, char, sb))
 
 
-def _weapon_details(weapon, char: dict, sb) -> QWidget:
+def _weapon_details(weapon: AbstractWeapon, char: dict, sb: Character) -> QWidget:
     box, layout = _detail_box()
     prof_str = "Proficient" if weapon.is_proficient(sb) else "Not proficient"
     type_line = "  ·  ".join(
@@ -590,9 +593,11 @@ def _weapon_details(weapon, char: dict, sb) -> QWidget:
     return box
 
 
-def _add_player_features(panel: _InfoPanel, char: dict, sb):
+def _add_player_features(panel: _InfoPanel, char: dict, sb: Character | None):
     """Each feature expandable to its description; listed by name alone
-    without a stat block, or when its description is None or fails."""
+    without a stat block, or when its description is None. A description
+    that raises is a bug in the feature: it surfaces here as it would on
+    the character sheet."""
     feature_objects = char.get("_feature_objects", [])
     if not feature_objects:
         if char.get("features"):
@@ -602,12 +607,7 @@ def _add_player_features(panel: _InfoPanel, char: dict, sb):
         return
     panel.section("Features")
     for feature in feature_objects:
-        description = None
-        if sb:
-            try:
-                description = feature.get_description(sb)
-            except Exception:
-                pass
+        description = feature.get_description(sb) if sb else None
         if description is None:
             panel.bullet(feature.name)
             continue
@@ -1060,107 +1060,109 @@ class DialogsMixin(CombatWindowState):
 
         tabs = QTabWidget()
 
-        # Damage/Spells columns are bounded (fixed DamageType/level sets), so they can
-        # be built once and reused for both the Encounter and Players tabs. Column
-        # "key" is either a flat stats key (str) or a nested-dict lookup (key, name).
+        # Damage/Healing/Outcomes columns are bounded (fixed DamageType sets), so
+        # they are built once and reused for both the Encounter and Players tabs.
         damage_columns = (
-            [("Damage Dealt", "damage_dealt")]
+            [StatColumn("Damage Dealt", "damage_dealt")]
             + [
-                (f"Dealt: {dtype.value}", damage_dealt_key(dtype.value))
+                StatColumn(f"Dealt: {dtype.value}", damage_dealt_key(dtype.value))
                 for dtype in DamageType
             ]
-            + [("Damage Taken", "damage_taken")]
+            + [StatColumn("Damage Taken", "damage_taken")]
             + [
-                (f"Taken: {dtype.value}", damage_taken_key(dtype.value))
+                StatColumn(f"Taken: {dtype.value}", damage_taken_key(dtype.value))
                 for dtype in DamageType
             ]
         )
         healing_columns = [
-            ("Healing Done", "healing_done"),
-            ("Healing Received", "healing_received"),
-            ("Temp HP Granted", "temp_hp_granted"),
-            ("Temp HP Received", "temp_hp_received"),
+            StatColumn("Healing Done", "healing_done"),
+            StatColumn("Healing Received", "healing_received"),
+            StatColumn("Temp HP Granted", "temp_hp_granted"),
+            StatColumn("Temp HP Received", "temp_hp_received"),
         ]
         outcome_columns = [
-            ("Knockouts", "knockouts"),
-            ("Times Downed", "times_downed"),
-            ("Deaths", "deaths"),
+            StatColumn("Knockouts", "knockouts"),
+            StatColumn("Times Downed", "times_downed"),
+            StatColumn("Deaths", "deaths"),
         ]
 
-        def _stats_for(characters, stats_dict_or_none, char):
+        def _stats_for(stats_dict_or_none: dict | None, char: dict) -> dict:
             if stats_dict_or_none is not None:
                 return stats_dict_or_none.get(char.get("name", ""), {})
             return char.get("stats") or {}
 
-        def _condition_columns(characters, stats_dict_or_none):
+        def _condition_columns(
+            characters: list[dict], stats_dict_or_none: dict | None
+        ) -> list[StatColumn]:
             """Conditions are open-ended (spells can apply custom pseudo-conditions by
             name), so their columns are computed per-tab from whichever condition
             names actually show up for these characters, instead of a fixed list."""
             names = set()
             for char in characters:
-                stats = _stats_for(characters, stats_dict_or_none, char)
+                stats = _stats_for(stats_dict_or_none, char)
                 names.update(stats.get("conditions_given_by_name", {}).keys())
                 names.update(stats.get("conditions_received_by_name", {}).keys())
             sorted_names = sorted(names)
             return (
                 [
-                    ("Given (Total)", "conditions_given"),
-                    ("Received (Total)", "conditions_received"),
+                    StatColumn("Given (Total)", "conditions_given"),
+                    StatColumn("Received (Total)", "conditions_received"),
                 ]
                 + [
-                    (f"Given: {name}", ("conditions_given_by_name", name))
+                    StatColumn(f"Given: {name}", "conditions_given_by_name", name)
                     for name in sorted_names
                 ]
                 + [
-                    (f"Received: {name}", ("conditions_received_by_name", name))
+                    StatColumn(f"Received: {name}", "conditions_received_by_name", name)
                     for name in sorted_names
                 ]
             )
 
-        def _spell_columns(characters, stats_dict_or_none):
+        def _spell_columns(
+            characters: list[dict], stats_dict_or_none: dict | None
+        ) -> list[StatColumn]:
             """Spell slot levels are a fixed 1-9 range, but which spells were actually
             cast is open-ended, so the per-spell columns are computed per-tab like
             Conditions above."""
             names = set()
             for char in characters:
-                stats = _stats_for(characters, stats_dict_or_none, char)
+                stats = _stats_for(stats_dict_or_none, char)
                 names.update(stats.get("spells_cast_by_name", {}).keys())
             sorted_names = sorted(names)
             return (
-                [("Spell Slots Used", "spell_slots_used")]
+                [StatColumn("Spell Slots Used", "spell_slots_used")]
                 + [
-                    (f"Level {level}", spell_slots_used_key(level))
+                    StatColumn(f"Level {level}", spell_slots_used_key(level))
                     for level in SPELL_SLOT_LEVELS
                 ]
-                + [("Spells Cast", "spells_cast")]
+                + [StatColumn("Spells Cast", "spells_cast")]
                 + [
-                    (f"Cast: {name}", ("spells_cast_by_name", name))
+                    StatColumn(f"Cast: {name}", "spells_cast_by_name", name)
                     for name in sorted_names
                 ]
             )
 
-        # (label, columns_fn) — columns_fn(characters, stats_dict_or_none) -> [(header, key), ...]
-        categories = [
-            ("Damage", lambda *_: damage_columns),
-            ("Healing", lambda *_: healing_columns),
-            ("Conditions", _condition_columns),
-            ("Spells", _spell_columns),
-            ("Outcomes", lambda *_: outcome_columns),
-        ]
-
-        def _column_value(stats, key):
-            """key is either a flat stats key, or a (dict_key, name) nested lookup."""
-            if isinstance(key, tuple):
-                dict_key, name = key
-                return stats.get(dict_key, {}).get(name, 0)
-            return stats.get(key, 0)
+        def _categories(
+            characters: list[dict], stats_dict_or_none: dict | None
+        ) -> list[tuple[str, list[StatColumn]]]:
+            """Each tab's label and columns for these characters' stats."""
+            return [
+                ("Damage", damage_columns),
+                ("Healing", healing_columns),
+                ("Conditions", _condition_columns(characters, stats_dict_or_none)),
+                ("Spells", _spell_columns(characters, stats_dict_or_none)),
+                ("Outcomes", outcome_columns),
+            ]
 
         # Helper function to build a stat table widget for a single category
         def _build_table_widget(
-            characters, stats_dict_or_none, columns, is_players_tab=False
+            characters: list[dict],
+            stats_dict_or_none: dict | None,
+            columns: list[StatColumn],
+            is_players_tab: bool = False,
         ):
-            """Build a scrollable table for the given characters and (header, key)
-            columns. If is_players_tab and no player log, return a label instead."""
+            """Build a scrollable table for the given characters and columns.
+            If is_players_tab and no player log, return a label instead."""
             if is_players_tab and not self.player_log_file:
                 lbl = QLabel(
                     "No player log active — run with --player-log to track the party across sessions."
@@ -1176,16 +1178,16 @@ class DialogsMixin(CombatWindowState):
             grid.setHorizontalSpacing(14)
             grid.setVerticalSpacing(6)
 
-            headers = ["Name"] + [header for header, _ in columns]
+            headers = ["Name"] + [column.header for column in columns]
             for col, text in enumerate(headers):
                 lbl = QLabel(text)
                 lbl.setObjectName("goldHeading")
                 grid.addWidget(lbl, 0, col)
 
             for row, char in enumerate(characters, start=1):
-                stats = _stats_for(characters, stats_dict_or_none, char)
+                stats = _stats_for(stats_dict_or_none, char)
                 values = [char.get("name", "")] + [
-                    _column_value(stats, key) for _, key in columns
+                    column.value(stats) for column in columns
                 ]
                 for col, value in enumerate(values):
                     lbl = QLabel(str(value))
@@ -1198,8 +1200,7 @@ class DialogsMixin(CombatWindowState):
             return scroll
 
         # Encounter tabs (this fight only), one per category
-        for label, columns_fn in categories:
-            columns = columns_fn(self.characters, None)
+        for label, columns in _categories(self.characters, None):
             tab = _build_table_widget(
                 self.characters, None, columns, is_players_tab=False
             )
@@ -1208,8 +1209,7 @@ class DialogsMixin(CombatWindowState):
         # Player tabs (lifetime aggregates), one per category
         stats_by_name = self._compute_player_log_stats()
         players = [c for c in self.characters if c.get("_is_player")]
-        for label, columns_fn in categories:
-            columns = columns_fn(players, stats_by_name)
+        for label, columns in _categories(players, stats_by_name):
             tab = _build_table_widget(
                 players, stats_by_name, columns, is_players_tab=True
             )

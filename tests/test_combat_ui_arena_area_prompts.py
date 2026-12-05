@@ -307,7 +307,9 @@ def test_move_aims_moonbeam_again_keeping_its_time_and_concentration(
     assert "up to 60 ft., an Action" in move.toolTip()
     actions_before = dict(rowan.get("action_uses") or {})
     move.click()
-    assert ui._area_targeting is not None and ui._area_targeting["move"] == key
+    request = ui._area_targeting
+    assert request is not None and request.move is not None
+    assert request.move.key == key
     assert ui._area_keep.isHidden() and not ui._area_shape.isEnabled()
     ui._arena_view.aim_area(Cell(14, 8))  # onto the Tiger, 35 ft. away
     assert "Moves 35 ft., up to 60 ft." in ui._area_label.text()

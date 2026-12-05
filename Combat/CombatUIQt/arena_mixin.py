@@ -175,6 +175,7 @@ from Model.Content.StandardActions import DISENGAGE
 from Core.Definitions import Condition
 from Core.Rules import SECONDS_PER_ROUND
 
+from .area_request import AreaMove, AreaRequest
 from .arena_view import ArenaView, MoveKind, token_rows
 from Combat.Fight.effects_given import area_where, log_area_kept
 from Combat.Fight.falling import land_fallers
@@ -437,7 +438,7 @@ class ArenaMixin(CombatWindowState):
         is in it, the area's shape, size, a Line's width and whether a
         Sphere, Cylinder or Cube starts at the source, and Cancel. Hidden
         otherwise."""
-        self._area_targeting: dict | None = None
+        self._area_targeting: AreaRequest | None = None
         self._last_area = DEFAULT_AREA
         self._aimed_area = None
         bar = QWidget()
@@ -567,21 +568,21 @@ class ArenaMixin(CombatWindowState):
         wall (Wall of Fire's 20-foot ring, its 60-foot wall), and the clicks
         so far forgotten."""
         request = self._area_targeting
-        if request is not None and not request.get("move"):
-            feet = request.get("ring_ft" if self._area_ring.isChecked() else "wall_ft")
+        if request is not None and request.move is None:
+            feet = request.ring_ft if self._area_ring.isChecked() else request.wall_ft
             if feet:
                 self._area_size.blockSignals(True)
                 self._area_size.setValue(feet)
                 self._area_size.blockSignals(False)
-            request["ends"] = []
+            request.ends = []
         self._area_changed()
 
     def _area_changed(self):
         self._show_area_controls()
         if self._area_targeting is not None:
             if self._area_shape.currentData() is not AreaShape.WALL:
-                self._area_targeting["ends"] = []
-            if not self._area_targeting.get("move"):
+                self._area_targeting.ends = []
+            if self._area_targeting.move is None:
                 self._last_area = self._area_in_bar()
             self._arena_view.refresh_area()
 
@@ -628,24 +629,18 @@ class ArenaMixin(CombatWindowState):
         self._aimed_area = None
         self._area_keep.setChecked(area_lasts(option))
         self._show_area_color(self._last_area_color)
-        self._area_targeting = {
-            "pick": pick,
-            "source": source,
-            "what": what or pick,
-            "read": area is not None,
-            "range": range_ft,
-            "about": option.tooltip if option is not None else "",
-            # Its pick's CombatArea, for the record kept (when it acts, how
-            # it's moved, what it hides, a wall's terrain).
-            "rules": rules,
-            # A Wall's clicks so far (its ends, a ring's middle), the ring
-            # and straight sizes its rules give, and how far its damaging
-            # side reaches (Wall of Fire's 10 feet), if it has one.
-            "ends": [],
-            "wall_ft": area.size_ft if area is not None and area.is_wall else None,
-            "ring_ft": rules.ring_ft if rules is not None else None,
-            "side_ft": rules.side_ft if rules is not None else None,
-        }
+        self._area_targeting = AreaRequest(
+            pick=pick,
+            source=source,
+            what=what or pick,
+            read=area is not None,
+            range_ft=range_ft,
+            about=option.tooltip if option is not None else "",
+            rules=rules,
+            wall_ft=area.size_ft if area is not None and area.is_wall else None,
+            ring_ft=rules.ring_ft if rules is not None else None,
+            side_ft=rules.side_ft if rules is not None else None,
+        )
         self._show_area_in_bar(area or self._last_area)
         self._last_area = self._area_in_bar()
         self._area_keep.show()
@@ -671,16 +666,15 @@ class ArenaMixin(CombatWindowState):
             return
         rule = record_move(record, entry["name"])
         self._aimed_area = None
-        self._area_targeting = {
-            "pick": "",
-            "source": caster,
-            "what": f"Move {caster['name']}'s {entry['name']}",
-            "read": True,
-            "range": rule.feet,
-            "about": "",
-            "move": area_key(caster, entry),
-            "from": Cell.of(record["aim"]),
-        }
+        self._area_targeting = AreaRequest(
+            pick="",
+            source=caster,
+            what=f"Move {caster['name']}'s {entry['name']}",
+            read=True,
+            range_ft=rule.feet,
+            about="",
+            move=AreaMove(area_key(caster, entry), Cell.of(record["aim"])),
+        )
         self._show_area_in_bar(record_area(record))
         self._area_keep.hide()
         self._area_color.hide()
@@ -714,17 +708,17 @@ class ArenaMixin(CombatWindowState):
         if request is None:
             return set()
         area, settings = self._area_in_bar(), self._map_settings()
-        if area.is_wall and not request.get("move"):
+        if area.is_wall and request.move is None:
             return self._wall_cells_at(area, request, aim, settings)
-        return area_cells(area, request["source"], aim, settings)
+        return area_cells(area, request.source, aim, settings)
 
     def _wall_cells_at(
-        self, area: AreaOfEffect, request: dict, aim: Cell | None, settings
+        self, area: AreaOfEffect, request: AreaRequest, aim: Cell | None, settings
     ) -> set[Cell]:
         """What a Wall being aimed covers with the mouse on `aim`: its first
         end there, then the wall from it to there (a ring around there);
         once put, the wall, and its damaging side on aim's side, to click."""
-        ends = request.get("ends") or []
+        ends = request.ends
         if not _wall_placed(area, ends):
             if aim is None or not settings.on_map(aim):
                 return set()
@@ -733,17 +727,17 @@ class ArenaMixin(CombatWindowState):
             return wall_cells(area, ends[0], aim, settings)
         first, end = ends[0], (None if area.ring else ends[1])
         cells = wall_cells(area, first, end, settings)
-        reach = request.get("side_ft")
+        reach = request.side_ft
         if aim is not None and reach is not None:
             side = side_of(area, first, end, aim, settings)
             cells |= side_cells(area, first, end, side, reach, settings)
         return cells
 
-    def _wall_text(self, area: AreaOfEffect, request: dict) -> str | None:
+    def _wall_text(self, area: AreaOfEffect, request: AreaRequest) -> str | None:
         """What the bar says while a Wall is aimed: which click comes next,
         how long it is so far, the side the mouse is on; None once it's put
         and has no side to pick (the bar then names who's in it)."""
-        ends = request.get("ends") or []
+        ends = request.ends
         aim = self._arena_view.area_aim
         settings = self._map_settings()
         if not _wall_placed(area, ends):
@@ -758,14 +752,14 @@ class ArenaMixin(CombatWindowState):
                 text += f" ({min(feet, area.size_ft)} ft. long"
                 text += ", as far as it goes)" if feet > area.size_ft else ")"
             return text + "."
-        if request.get("side_ft") is None:
+        if request.side_ft is None:
             return None
         first, end = ends[0], (None if area.ring else ends[1])
         side = side_of(area, first, end, aim, settings) if aim is not None else 0
         which = f" (the {side_name(area, first, end, side)} side)" if side else ""
         return (
             f"click the side that deals damage{which}: within"
-            f" {request['side_ft']} ft. of it."
+            f" {request.side_ft} ft. of it."
         )
 
     def _show_area_count(self, cells: set[Cell]):
@@ -774,18 +768,18 @@ class ArenaMixin(CombatWindowState):
         if request is None:
             return
         area = self._area_in_bar()
-        head = f"{request['what']}: " if request["what"] else ""
-        if not request["read"] and request["pick"]:
+        head = f"{request.what}: " if request.what else ""
+        if not request.read and request.pick:
             head += "no area given for it, so check the shape. "
         inside = creatures_in(self.characters, cells, self.arena_settings)
         wall = (
             self._wall_text(area, request)
-            if area.is_wall and not request.get("move")
+            if area.is_wall and request.move is None
             else None
         )
         if wall is not None:
             text = f"{head}{area.text}: {wall}"
-        elif request.get("move") and cells:
+        elif request.move is not None and cells:
             onto = ", ".join(c["name"] for c in inside)
             text = f"{head}{area.text}: click to move it there" + (
                 f" (onto {onto})." if onto else "."
@@ -815,23 +809,24 @@ class ArenaMixin(CombatWindowState):
         request = self._area_targeting
         aim = self._arena_view.area_aim
         area = self._area_in_bar()
-        if request is None or aim is None or request["range"] is None:
+        if request is None or aim is None or request.range_ft is None:
             return None
-        if area.starts_at_source and not request.get("move"):
+        if area.starts_at_source and request.move is None:
             return None
         feet = self._aim_feet(request, aim)
-        if feet is None or feet <= request["range"]:
+        if feet is None or feet <= request.range_ft:
             return None
-        return feet, request["range"]
+        return feet, request.range_ft
 
-    def _aim_feet(self, request: dict, aim: Cell) -> int | None:
+    def _aim_feet(self, request: AreaRequest, aim: Cell) -> int | None:
         """How far `aim` is from the source, or for a kept area being moved,
         from where it was aimed before (how far it moves)."""
-        start = request.get("from")
-        if start is not None:
+        if request.move is not None:
             settings = self._map_settings()
-            return settings.distance_rule.feet(start, aim, settings.cell_ft)
-        return distance_to_cell_ft(request["source"], aim, self.arena_settings)
+            return settings.distance_rule.feet(
+                request.move.from_cell, aim, settings.cell_ft
+            )
+        return distance_to_cell_ft(request.source, aim, self.arena_settings)
 
     def _area_range_text(self) -> str:
         """The point aimed at against the range: "Aimed 45 ft. away, range
@@ -839,24 +834,24 @@ class ArenaMixin(CombatWindowState):
         area that starts at the source, or without a range or an aim."""
         request = self._area_targeting
         aim = self._arena_view.area_aim
-        if request is not None and aim is not None and request.get("move"):
+        if request is not None and aim is not None and request.move is not None:
             feet = self._aim_feet(request, aim)
-            if request["range"] is None:
+            if request.range_ft is None:
                 return f"Moves {feet} ft."
-            if feet is not None and feet > request["range"]:
-                return f"Moves {feet} ft.: past its {request['range']} ft.!"
-            return f"Moves {feet} ft., up to {request['range']} ft."
-        if request is None or aim is None or request["range"] is None:
+            if feet is not None and feet > request.range_ft:
+                return f"Moves {feet} ft.: past its {request.range_ft} ft.!"
+            return f"Moves {feet} ft., up to {request.range_ft} ft."
+        if request is None or aim is None or request.range_ft is None:
             return ""
         if self._area_in_bar().starts_at_source:
             return ""
         past = self._area_out_of_range()
         if past is not None:
             return f"Aimed {past[0]} ft. away: past its {past[1]} ft. range!"
-        feet = distance_to_cell_ft(request["source"], aim, self.arena_settings)
-        return f"Aimed {feet} ft. away, range {request['range']} ft."
+        feet = distance_to_cell_ft(request.source, aim, self.arena_settings)
+        return f"Aimed {feet} ft. away, range {request.range_ft} ft."
 
-    def _end_area_targeting(self) -> dict | None:
+    def _end_area_targeting(self) -> AreaRequest | None:
         """Stop aiming, and put back the view the GM had."""
         request = self._area_targeting
         if request is None:
@@ -874,18 +869,18 @@ class ArenaMixin(CombatWindowState):
         request = self._area_targeting
         if request is None:
             return
-        if request.get("move"):
+        if request.move is not None:
             self._end_area_targeting()
-            self._move_area(request["move"], cell)
+            self._move_area(request.move.key, cell)
             return
-        area, source = self._area_in_bar(), request["source"]
+        area, source = self._area_in_bar(), request.source
         settings = self._map_settings()
         aim, end, side = (cell if area.is_aimed else None), None, 0
         if area.is_wall:
-            ends = request.setdefault("ends", [])
+            ends = request.ends
             if not _wall_placed(area, ends):
                 ends.append(cell)
-                if not _wall_placed(area, ends) or request.get("side_ft") is not None:
+                if not _wall_placed(area, ends) or request.side_ft is not None:
                     self._arena_view.refresh_area()  # the next click
                     return
             else:
@@ -904,7 +899,7 @@ class ArenaMixin(CombatWindowState):
         keep = self._area_keep.isChecked()
         if not inside and not (keep and cells):
             if area.is_wall:
-                request["ends"] = []
+                request.ends = []
                 self._arena_view.refresh_area()
             self._show_status("Nobody is in that area: aim it somewhere else.")
             return
@@ -915,11 +910,11 @@ class ArenaMixin(CombatWindowState):
             aim,
             settings,
             self._area_color_in_bar(),
-            pick=request["pick"],
-            about=request["about"],
+            pick=request.pick,
+            about=request.about,
             end=end,
             side=side,
-            rules=request.get("rules"),
+            rules=request.rules,
         )
         self._end_area_targeting()
         # What the dialog, opened again, offers to keep on the map.
@@ -940,7 +935,7 @@ class ArenaMixin(CombatWindowState):
             self._show_status(
                 f"Aimed {past[0]} ft. away, past its {past[1]} ft. range."
             )
-        self._reopen_custom_effect(request["pick"])
+        self._reopen_custom_effect(request.pick)
 
     def _cancel_area_targeting(self) -> bool:
         """Stop aiming and go back to the Custom Effect, with the targets it
@@ -948,8 +943,8 @@ class ArenaMixin(CombatWindowState):
         request = self._end_area_targeting()
         if request is None:
             return False
-        if not request.get("move"):  # a kept area being moved just stays
-            self._reopen_custom_effect(request["pick"])
+        if request.move is None:  # a kept area being moved just stays
+            self._reopen_custom_effect(request.pick)
         return True
 
     def _reopen_custom_effect(self, pick: str):

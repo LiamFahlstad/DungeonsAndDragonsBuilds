@@ -4474,10 +4474,6 @@
           "type": "QLabel"
          },
          {
-          "text": "\u2022 Broken Feature",
-          "type": "QLabel"
-         },
-         {
           "layout": {
            "items": [
             {

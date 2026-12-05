@@ -69,7 +69,7 @@ class CombatScenario:
 
     def members_taking_part(self, member_names: list[str]) -> list[str]:
         """The party members (of `member_names`, their character names) who
-        take part. Raises KeyError for a `players` entry that matches none
+        take part. Raises UnknownPlayer for a `players` entry that matches none
         or several of the party's members and allies."""
         return split_taking_part(self.players, member_names, self.party_ally_names)[0]
 
