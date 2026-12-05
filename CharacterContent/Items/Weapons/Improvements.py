@@ -2,7 +2,7 @@ from abc import abstractmethod
 from typing import Optional
 
 from Core.Definitions import Ability
-from Model.Content.Improvements import ItemImprovement
+from Model.Content.Item import ItemImprovement
 from Model.Content.Weapon import AbstractWeapon
 from Core.Weapons import WeaponProperty, WeaponDamageRolls, WeaponDamageTypes
 from Model.Content.ExtraDamage import ExtraDamage
@@ -17,7 +17,7 @@ from Model.Content.ExtraDamage import ExtraDamage
 # ──────────────────────────────────────────────────────────────────────────────
 
 
-class WeaponImprovement(ItemImprovement):
+class WeaponImprovement(ItemImprovement[AbstractWeapon]):
     """Base class for weapon improvements. Override apply() to modify the weapon."""
 
     @abstractmethod

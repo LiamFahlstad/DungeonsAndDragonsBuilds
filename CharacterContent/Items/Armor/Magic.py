@@ -2,13 +2,15 @@ import Core.Definitions as Definitions
 from Core.Definitions import Ability, Skill
 from Model.Content.Improvements import (
     AbilityScoreBonus,
+    SavingThrowAdvantage,
+    SkillBonus,
+)
+from Model.Content.ItemImprovements import (
     AddItemDescription,
     Reskin,
-    SavingThrowAdvantage,
     SetItemHomebrew,
     SetItemName,
     SetItemValue,
-    SkillBonus,
 )
 from CharacterContent.Items.Items import ItemRarity
 from Model.Content.Armor import AbstractArmor

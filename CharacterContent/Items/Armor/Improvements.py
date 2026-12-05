@@ -1,11 +1,11 @@
 from abc import abstractmethod
 from typing import Optional
 from Core.Definitions import Ability
-from Model.Content.Improvements import ItemImprovement
+from Model.Content.Item import ItemImprovement
 from Model.Content.Armor import AbstractArmor
 
 
-class ArmorImprovement(ItemImprovement):
+class ArmorImprovement(ItemImprovement[AbstractArmor]):
     """Base class for armor improvements. Override apply() to modify the armor."""
 
     @abstractmethod

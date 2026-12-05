@@ -2,8 +2,9 @@ from abc import ABC, abstractmethod
 from typing import Iterable, NamedTuple, Optional
 from Utils import DamageCalculator
 from Core.Definitions import Ability, DiceRollCondition
-from Model.Content.Improvements import ItemImprovement, CharacterImprovement
-from Model.Content.Item import Item, ItemCategory, ItemRarity
+from Model.Content.Improvements import CharacterImprovement
+from Model.Content.Item import ItemImprovement
+from Model.Content.Item import Item, ItemCategory
 from Model.View import CharacterView
 from Core.Weapons import (
     WeaponMastery,
@@ -75,8 +76,18 @@ class AbstractWeapon(Item, ABC):
         category: ItemCategory = ItemCategory.WEAPON,
         slots: Optional[int] = None,
         improvements: Optional[list[CharacterImprovement]] = None,
-        weapon_improvements: Optional[list[ItemImprovement]] = None,
+        weapon_improvements: "Optional[list[ItemImprovement[AbstractWeapon]]]" = None,
     ):
+        # Item first, with the defaults every item has; base_stats() and the
+        # improvements below then overwrite whatever they set, and the slots
+        # (which depend on the finished properties) come last.
+        super().__init__(
+            name=type(self).__name__,
+            category=category,
+            improvements=improvements,
+            is_homebrew=False,
+            is_wearing=is_wearing,
+        )
         self.player_is_proficient = player_is_proficient
         self.player_has_mastery = player_has_mastery
         self.attack_roll_bonuses = (
@@ -91,22 +102,12 @@ class AbstractWeapon(Item, ABC):
         self._attack_roll_override: Optional[int] = None
         self._damage_bonus_override: Optional[int] = None
 
-        # Defaults for the fields a concrete weapon's base_stats() may leave
-        # unset; required fields (name, ability, properties, weapon_type,
-        # damage_type, damage_roll) have no default and must always be set.
+        # Defaults for the weapon fields a concrete weapon's base_stats() may
+        # leave unset; required fields (name, ability, properties,
+        # weapon_type, damage_type, damage_roll) have no default and must
+        # always be set.
         self.mastery: Optional[WeaponMastery] = None
-        self.description_text: str = ""
         self.extra_damage: list[ExtraDamage] = []
-        self.weight: Optional[float] = None
-        self.value: Optional[float] = None
-        self.is_homebrew: bool = False
-        self.rarity: ItemRarity = ItemRarity.COMMON
-        self.requires_attunement: bool = False
-        # Character-affecting CharacterImprovements innate to this weapon (e.g. the +1
-        # to Strength granted just by owning a Flame Tongue Sword). Distinct
-        # from WeaponImprovement, which modifies the weapon itself, not the
-        # wielder.
-        self.character_improvements: list[CharacterImprovement] = []
 
         self.base_stats()
 
@@ -114,7 +115,7 @@ class AbstractWeapon(Item, ABC):
             self.add_weapon_improvement(weapon_improvement)
         self.setup_improvements()
 
-        resolved_slots = (
+        self.slots = (
             slots
             if slots is not None
             else (
@@ -124,20 +125,6 @@ class AbstractWeapon(Item, ABC):
             )
         )
 
-        super().__init__(
-            name=self.name,
-            rarity=self.rarity,
-            requires_attunement=self.requires_attunement,
-            category=category,
-            weight=self.weight,
-            slots=resolved_slots,
-            description_text=self.description_text,
-            improvements=self.character_improvements + list(improvements or []),
-            is_wearing=is_wearing,
-            is_homebrew=self.is_homebrew,
-            value=self.value,
-        )
-
     @abstractmethod
     def base_stats(self) -> None:
         """Set this weapon's base (pre-improvement) attributes directly
@@ -145,7 +132,9 @@ class AbstractWeapon(Item, ABC):
         __init__, before any improvement is applied."""
         raise NotImplementedError("Subclasses must implement base_stats().")
 
-    def add_weapon_improvement(self, weapon_improvement: ItemImprovement) -> None:
+    def add_weapon_improvement(
+        self, weapon_improvement: "ItemImprovement[AbstractWeapon]"
+    ) -> None:
         """Attach an ItemImprovement to this weapon - typically a
         WeaponImprovement (a weapon-only improvement: damage die/type,
         properties, attack/damage bonuses, ...), but also accepts the

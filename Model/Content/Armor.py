@@ -4,13 +4,13 @@ import Core.Definitions as Definitions
 from Core.Definitions import Ability
 from Model.Content.Improvements import (
     ArmorClassBonus,
-    ItemImprovement,
     SetArmorClass,
     StealthDisadvantage,
     StrengthRequirement,
     CharacterImprovement,
 )
-from Model.Content.Item import Item, ItemCategory, ItemRarity
+from Model.Content.Item import ItemImprovement
+from Model.Content.Item import Item, ItemCategory
 from Model.Ledger.LedgerWriter import LedgerWriter
 
 
@@ -48,26 +48,26 @@ class AbstractArmor(Item, ABC):
         is_wearing: bool = True,
         slots: Optional[int] = None,
         improvements: Optional[list[CharacterImprovement]] = None,
-        armor_improvements: Optional[list[ItemImprovement]] = None,
+        armor_improvements: "Optional[list[ItemImprovement[AbstractArmor]]]" = None,
     ):
-        # Defaults for the fields a concrete armor's base_stats() may leave
-        # unset; required fields (name, base_ac, ac_ability) have no default
-        # and must always be set.
+        # Item first, with the defaults every item has; base_stats() and the
+        # improvements below then overwrite whatever they set, and the slots
+        # (which depend on the finished armor_type) come last.
+        super().__init__(
+            name=type(self).__name__,
+            category=ItemCategory.ARMOR,
+            improvements=improvements,
+            is_homebrew=False,
+            is_wearing=is_wearing,
+        )
+        # Defaults for the armor fields a concrete armor's base_stats() may
+        # leave unset; required fields (name, base_ac, ac_ability) have no
+        # default and must always be set.
         self.is_shield: bool = False
         self.ac_bonus: int = 0
         self.strength_requirement: Optional[int] = None
         self.stealth_disadvantage: bool = False
-        self.description_text: str = ""
-        self.weight: Optional[float] = None
-        self.value: Optional[float] = None
-        self.is_homebrew: bool = False
-        self.rarity: ItemRarity = ItemRarity.COMMON
-        self.requires_attunement: bool = False
         self.armor_type: Optional[Definitions.ArmorType] = None
-        # Character-affecting CharacterImprovements innate to this armor (e.g. a +1
-        # bonus granted by owning Dragonscale Plate). Distinct from
-        # ArmorImprovement, which modifies the armor itself, not the wearer.
-        self.character_improvements: list[CharacterImprovement] = []
 
         self.base_stats()
 
@@ -75,24 +75,10 @@ class AbstractArmor(Item, ABC):
             self.add_armor_improvement(armor_improvement)
         self.setup_improvements()
 
-        resolved_slots = (
+        self.slots = (
             slots
             if slots is not None
             else self._SLOTS_BY_ARMOR_TYPE.get(self.armor_type, 1)
-        )
-
-        super().__init__(
-            name=self.name,
-            rarity=self.rarity,
-            requires_attunement=self.requires_attunement,
-            category=ItemCategory.ARMOR,
-            weight=self.weight,
-            slots=resolved_slots,
-            description_text=self.description_text,
-            improvements=self.character_improvements + list(improvements or []),
-            is_wearing=is_wearing,
-            is_homebrew=self.is_homebrew,
-            value=self.value,
         )
 
     @abstractmethod
@@ -102,7 +88,9 @@ class AbstractArmor(Item, ABC):
         __init__, before any improvement is applied."""
         raise NotImplementedError("Subclasses must implement base_stats().")
 
-    def add_armor_improvement(self, armor_improvement: ItemImprovement) -> None:
+    def add_armor_improvement(
+        self, armor_improvement: "ItemImprovement[AbstractArmor]"
+    ) -> None:
         """Attach an ItemImprovement to this armor - typically an
         ArmorImprovement (an armor-only improvement: AC, ability used for
         AC, Strength requirement, Stealth disadvantage, ...), but also

@@ -1,8 +1,9 @@
 from enum import Enum
-from typing import Optional
+from abc import ABC, abstractmethod
+from typing import Generic, Optional, Self, TypeVar
 
 from Model.Content.Feature import Feature
-from Model.Content.Improvements import CharacterImprovement, ItemImprovement
+from Model.Content.Improvements import CharacterImprovement
 from Model.Ledger.LedgerWriter import LedgerWriter
 from Model.View import CharacterView
 
@@ -68,12 +69,6 @@ class Item(Feature):
         is_wearing: Optional[bool] = None,
         is_consumable: bool = False,
     ):
-        # Populated by subclasses that compose CharacterImprovements before
-        # calling Item.__init__ (see AbstractWeapon, AbstractArmor) - not
-        # assigned here since add_character_improvement() must work during
-        # their base_stats()/setup_improvements(), which run before this
-        # __init__; the annotation alone tells the type checker it exists.
-        self.character_improvements: list[CharacterImprovement]
         super().__init__(name=name, origin=category)
         self.rarity = rarity
         self.requires_attunement = requires_attunement
@@ -81,7 +76,11 @@ class Item(Feature):
         self.weight = weight
         self.slots = slots
         self.description_text = description_text
-        self.improvements = improvements or []
+        self.improvements: list[CharacterImprovement] = list(improvements or [])
+        # CharacterImprovements innate to the item's class, attached with
+        # add_character_improvement() from base_stats()/setup_improvements()
+        # (see AbstractWeapon, AbstractArmor). Applied before `improvements`.
+        self.character_improvements: list[CharacterImprovement] = []
         self.is_homebrew = is_homebrew
         # Value in gold pieces (GP). None means unknown/unpriced and should
         # not be displayed.
@@ -94,7 +93,7 @@ class Item(Feature):
         wearable item currently not being worn."""
         if self.is_wearing is False:
             return
-        for improvement in self.improvements:
+        for improvement in [*self.character_improvements, *self.improvements]:
             improvement.apply(ledger_writer)
 
     def get_description(self, character: CharacterView) -> str | None:
@@ -116,7 +115,7 @@ class Item(Feature):
             return None
         return self._format_gp(self.value)
 
-    def add_improvement(self, improvement: ItemImprovement) -> None:
+    def add_improvement(self, improvement: "ItemImprovement[Self]") -> None:
         """Apply a single ItemImprovement to this item. This is the generic,
         low-level access point every type-specific improvement method
         (AbstractWeapon.add_weapon_improvement, AbstractArmor.add_armor_improvement,
@@ -142,7 +141,47 @@ class Item(Feature):
         `improvements=`, but composable at the class level. Call from
         base_stats() (or setup_improvements()) to distinguish "this affects
         the wielder/wearer" from add_weapon_improvement/add_armor_improvement,
-        which affect the item itself. Requires self.character_improvements
-        to already exist (see AbstractWeapon / AbstractArmor, which
-        initialize it before calling base_stats())."""
+        which affect the item itself. Applied (while worn, for wearable
+        items) before the improvements passed in via `improvements=`."""
         self.character_improvements.append(improvement)
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# ItemImprovement: composable modifiers applied to an item (weapon, armor, or
+# any future equipment type) at construction time - e.g. a magic variant or a
+# homebrew reskin. Distinct from CharacterImprovement (Model.Content.Improvements):
+# apply() mutates the item instance itself (its name, description, GP value, homebrew flag), not the
+# wielding character's stat block. Type-specific improvements (e.g. a
+# weapon's damage die, an armor's AC) belong in their own equipment module
+# (see CharacterContent.Items.Weapons.WeaponImprovement / Armor.ArmorImprovement)
+# and should subclass this. The generic ones (SetItemName, Reskin, ...) are in
+# Model.Content.ItemImprovements.
+# ──────────────────────────────────────────────────────────────────────────────
+
+
+# The kind of item an ItemImprovement modifies. Contravariant: an
+# improvement for any Item (Reskin) also fits where one for a weapon is
+# expected, but not the other way round.
+ItemT = TypeVar("ItemT", bound="Item", contravariant=True)
+
+
+class ItemImprovement(ABC, Generic[ItemT]):
+    """Base class for item improvements. Override apply() to modify the item.
+
+    Parametrized by the item kind it modifies: ItemImprovement[Item] works on
+    any item (SetItemName, Reskin, ...), a weapon-only one is
+    ItemImprovement[AbstractWeapon] and an armor-only one
+    ItemImprovement[AbstractArmor]. Item.add_improvement() only accepts an
+    improvement that fits the item it's called on.
+
+    Expects the target item to already have its base (pre-improvement)
+    attributes set, since apply() mutates them directly (see
+    AbstractWeapon.__init__ / AbstractArmor.__init__: base_stats() runs
+    first, improvements after).
+
+    `item` is positional-only, so a subclass may name it for what it modifies
+    (`armor`, `weapon`)."""
+
+    @abstractmethod
+    def apply(self, item: ItemT, /) -> None:
+        pass

@@ -1,12 +1,14 @@
 from Model.Content.Improvements import (
     AbilityScoreBonus,
-    AddItemDescription,
     InitiativeRollCondition,
+    SkillBonus,
+)
+from Model.Content.ItemImprovements import (
+    AddItemDescription,
     Reskin,
     SetItemHomebrew,
     SetItemName,
     SetItemValue,
-    SkillBonus,
 )
 from CharacterContent.Items.Items import ItemRarity
 from Core.Definitions import Ability, DiceRollCondition, Skill
