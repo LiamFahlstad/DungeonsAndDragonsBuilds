@@ -59,11 +59,17 @@ def in_given_order(effects: list[Effect]) -> list[Effect]:
     return effects
 
 
+class MissingSource(ValueError):
+    """A source every finished character has, asked of one that doesn't
+    have it yet: the Character Creator's empty character, which describes
+    content before anything is chosen."""
+
+
 def _required(value: Optional[T], name: str) -> T:
     """A source every finished character has; builders fill them in
     piecemeal, so CharacterSources holds them as Optional."""
     if value is None:
-        raise ValueError(f"Character {name} must be set.")
+        raise MissingSource(f"Character {name} must be set.")
     return value
 
 

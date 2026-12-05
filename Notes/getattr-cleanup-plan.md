@@ -86,7 +86,7 @@ The most-probed names are `value` (11), `name` (8), `is_unarmed_strike` (5),
 | 2 | Named capabilities for unions (group B) | **Done** (2026-12-02, R2; 2.6 2026-12-04, R5) |
 | 3 | One type for enum values (group D) | **Done** (2026-12-02, R3); 3.4 done by spell-identity-plan (2026-12-04, R4) |
 | 4 | Stat-block abilities stay objects through a log (group C) | **Done** (2026-12-04, R6) |
-| 5 | Character Creator descriptions (group F) | Not started |
+| 5 | Character Creator descriptions (group F) | **Done** (2026-12-05, R7) |
 | 6 | Field validators instead of name loops (group E, optional) | Not started |
 
 Suggested order: 1 → G → 2 → 3 → 4 → 5 → 6 (Q1). Phases 1 and 2 are small and
@@ -654,6 +654,41 @@ except where a revision says otherwise.
     tests) and now also loads it through `combatant_from_log`; and the
     `Combatant` TypedDict types the sections `list[MonsterAbility]` and the
     damage keys `list[DamageTypeEntry]`, not bare `list` "as dicts".
+
+- **R7. Phase 5 (2026-12-05).** The Character Creator's
+  `_describe_instance` is a typed dispatcher. Its 6 probes and 6 broad
+  `except` blocks are gone, as is `_describe_expr`'s. One literal probe is
+  left in the code base: `SpellClassConverter`'s AST nodes, which stays.
+  - *The dispatcher:* a weapon (`AbstractWeapon`, checked first, since a
+    weapon is a `Feature` and an `Item` too) gives its own text (a magic
+    weapon's, the Unarmed Strike's), else its properties' and mastery's
+    rules; a `Feature` or `Item` its `get_description`; a `FightingStyle`
+    its `description()`; anything else (a tool proficiency) None. Spells
+    have their own editor (`SpellEditor`, already typed).
+  - *No character:* the creator passed `None` where `get_description`
+    takes a `CharacterView`, and 66 features read it and raised, which the
+    broad `except` hid. Now it passes `_no_choices()`, a `Character` of empty
+    `CharacterSources`. `Character._required` raises the new
+    `MissingSource(ValueError)` when a description asks for a source the
+    character hasn't got (here, always its ability scores), and only that
+    is caught. With the empty character 34 of the 66 are described (Rage,
+    Second Wind, Deflect Attacks, ...) and 32 show nothing as before. No
+    other description changes: every class the creator can make with its
+    defaults (1,589) was compared before and after.
+  - *Found:* the weapon branch had been dead. It called `instance.stats()`,
+    which no class has any more (renamed long ago, with nothing failing),
+    so no weapon was ever described. 71 weapons now are. This is the
+    silent rename the plan is about.
+  - *Why removing the `except` is safe:* PyQt6 aborts on an exception in a
+    slot, so a description that raised would close the creator. Every
+    feature, item, weapon and fighting style of the 154 builds (5,298, made
+    with real arguments) is described without one.
+  - *Checks:* `tests/test_creator_descriptions.py` (new: a feature that
+    reads its character, one that needs a chosen one, a weapon, a magic
+    weapon, a fighting style, a tool), `test_creator_roundtrip.py`,
+    `test_character_model.py`, `test_contracts.py`, the guard test: pass.
+    Pyright: 0 errors in `Builds/` and `Model/`. The creator's screenshots
+    (run-apps skill, Edmund) draw as before.
 
 ## Discovered issues
 

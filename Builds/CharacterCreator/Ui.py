@@ -8,6 +8,7 @@ verifies it by importing it and running .build() in a subprocess.
 """
 
 import ast
+import functools
 import importlib
 import inspect
 import typing
@@ -45,6 +46,12 @@ from Builds.CharacterCreator import CodeGen as codegen, Loader as loader
 from Builds.CharacterCreator import Registry as registry_module
 from Builds.CharacterCreator.Model import BuildSpec, default_file_name
 from Builds.CharacterCreator.Registry import EditorKind, resolve_annotation
+from Model.Character import Character, MissingSource
+from Model.CharacterSources import CharacterSources
+from Model.Content.Feature import Feature
+from Model.Content.FightingStyle import FightingStyle
+from Model.Content.Item import Item
+from Model.Content.Weapon import AbstractWeapon
 from Core.Rules import (
     POINT_BUY_BUDGET,
     POINT_BUY_MAX_SCORE,
@@ -414,81 +421,47 @@ def _instantiate_from_expr(expr, registry):
         return None
 
 
-def _describe_instance(instance):
-    """Best-effort human-readable description for a live feat/item/etc instance."""
-    if instance is None:
-        return None
+@functools.cache
+def _no_choices() -> Character:
+    """What the creator describes content against: a character with nothing
+    chosen yet. A description that needs a source it hasn't got (abilities,
+    a class) raises MissingSource, and the creator shows none."""
+    return Character(CharacterSources())
 
-    get_desc = getattr(instance, "get_description", None)
-    if callable(get_desc):
+
+def _describe_instance(instance: object) -> str | None:
+    """The text the creator shows under a picked feat, item, fighting style,
+    ...: its description, or a weapon's properties' and mastery's rules.
+    None for a kind it doesn't describe (a tool proficiency) or a
+    description that needs a chosen character."""
+    if isinstance(instance, AbstractWeapon):
+        return _weapon_text(instance)
+    if isinstance(instance, (Feature, Item)):
         try:
-            text = get_desc()
-        except TypeError:
-            try:
-                text = get_desc(None)
-            except Exception:
-                return None
-        except Exception:
+            return _clean_description_text(instance.get_description(_no_choices()))
+        except MissingSource:
             return None
-        text = _clean_description_text(text)
-        if text:
-            return text
-
-    desc = getattr(instance, "description", None)
-    if callable(desc):
-        try:
-            text = _clean_description_text(desc())
-        except Exception:
-            text = None
-        if text:
-            return text
-    elif isinstance(desc, str):
-        text = _clean_description_text(desc)
-        if text:
-            return text
-
-    text = _clean_description_text(getattr(instance, "description_text", None))
-    if text:
-        return text
-
-    # Weapons rarely set the fields above; compose text from any notable
-    # property/mastery rules text instead.
-    stats_fn = getattr(instance, "stats", None)
-    if callable(stats_fn):
-        try:
-            stats = stats_fn()
-        except Exception:
-            stats = None
-        if stats is not None:
-            parts = []
-            for prop in getattr(stats, "properties", None) or []:
-                try:
-                    detail = prop.description
-                except Exception:
-                    detail = None
-                if detail:
-                    parts.append(f"{prop.value}: {detail}")
-            mastery = getattr(stats, "mastery", None)
-            if mastery is not None:
-                try:
-                    detail = mastery.description
-                except Exception:
-                    detail = None
-                if detail:
-                    parts.append(f"{mastery.value} (mastery): {detail}")
-            if parts:
-                return " ".join(parts)
-
+    if isinstance(instance, FightingStyle):
+        return _clean_description_text(instance.description())
     return None
+
+
+def _weapon_text(weapon: AbstractWeapon) -> str | None:
+    """A weapon's own text (a magic weapon's, the Unarmed Strike's), else
+    its properties' and mastery's rules: its get_description is None, as
+    the sheet shows it as a weapon card."""
+    own = _clean_description_text(weapon.description_text)
+    if own:
+        return own
+    parts = [f"{prop.value}: {prop.description}" for prop in weapon.properties]
+    if weapon.mastery is not None:
+        parts.append(f"{weapon.mastery.value} (mastery): {weapon.mastery.description}")
+    return " ".join(parts) or None
 
 
 def _describe_expr(expr, registry):
     """Description text for a build-file expression, or None if unavailable."""
-    instance = _instantiate_from_expr(expr, registry)
-    try:
-        return _describe_instance(instance)
-    except Exception:
-        return None
+    return _describe_instance(_instantiate_from_expr(expr, registry))
 
 
 # ============================================================ value editors

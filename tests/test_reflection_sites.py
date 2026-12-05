@@ -43,18 +43,6 @@ KINDS = ("stays: ", "phase ")
 
 # (file, dotted scope, probed name): why it's there.
 PROBES: dict[tuple[str, str, str], str] = {
-    # Phase 5: the Character Creator's descriptions, one function for every
-    # kind of content.
-    ("Builds/CharacterCreator/Ui.py", "_describe_instance", "get_description"): (
-        "phase 5"
-    ),
-    ("Builds/CharacterCreator/Ui.py", "_describe_instance", "description"): "phase 5",
-    ("Builds/CharacterCreator/Ui.py", "_describe_instance", "description_text"): (
-        "phase 5"
-    ),
-    ("Builds/CharacterCreator/Ui.py", "_describe_instance", "stats"): "phase 5",
-    ("Builds/CharacterCreator/Ui.py", "_describe_instance", "properties"): "phase 5",
-    ("Builds/CharacterCreator/Ui.py", "_describe_instance", "mastery"): "phase 5",
     # Generic by design.
     (
         "CharacterContent/Spells/SpellClassConverter.py",
