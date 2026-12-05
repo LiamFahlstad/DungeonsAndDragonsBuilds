@@ -1,7 +1,6 @@
 import html
 import pathlib
 import unicodedata
-from enum import Enum
 from typing import Collection, Optional, Sequence, TextIO
 
 import Core.Definitions as Definitions
@@ -20,6 +19,7 @@ from Presentation.WeaponCards import (
     write_weapons_to_file,
 )
 from Model.Content.Spell import UPCAST_OPTION_NAMES
+from Model.Content.Weapon import HIT_TABLE_ACS, HIT_TABLE_ROLL_MODES, hit_probabilities
 from Presentation.SpellCards import (
     SPELL_CARD_CSS,
     spell_source_label,
@@ -302,11 +302,6 @@ class HtmlCharacterSheetWriter:
         self,
         character: Character,
         file: TextIO,
-        armors: list[Armor.AbstractArmor],
-        armor_proficiencies: Collection[Definitions.ArmorType],
-        weapon_proficiencies: Collection[Enum],
-        character_subclass: Optional[str],
-        size: Definitions.CreatureSize,
     ):
         """Character overview: large tiles for the stats checked constantly
         in play (HP above all, then AC/Initiative/Speed/Prof. Bonus), with
@@ -322,7 +317,7 @@ class HtmlCharacterSheetWriter:
         ac = character.calculate_armor_class()
         ac_sub = (
             f"w/o Shield {character.calculate_armor_class(ignore_shield=True)}"
-            if self._has_shield_armor(armors)
+            if self._has_shield_armor(character.armors)
             else ""
         )
 
@@ -397,13 +392,16 @@ class HtmlCharacterSheetWriter:
 
         details = [
             ("Class", self._format_class_level_history(character)),
-            ("Subclass", character_subclass),
+            ("Subclass", character.character_subclass),
             ("Hit Dice", self._hit_dice_html(character)),
-            ("Size", size.value),
-            ("Armor Prof.", ", ".join(sorted(a.value for a in armor_proficiencies))),
+            ("Size", character.size.value),
+            (
+                "Armor Prof.",
+                ", ".join(sorted(a.value for a in character.armor_training())),
+            ),
             (
                 "Weapon Prof.",
-                ", ".join(sorted(wp.value for wp in weapon_proficiencies)),
+                ", ".join(sorted(wp.value for wp in character.weapon_proficiencies())),
             ),
             ("Languages", languages),
             ("Senses", senses),
@@ -546,32 +544,22 @@ class HtmlCharacterSheetWriter:
                     condition=DiceRollCondition.NEUTRAL,
                     bonus=bonus,
                 )
-                pct = round((1 - prob_success) * 100)
-                pct_bucket = round(pct / 5) * 5
-                file.write(f"<td class='whit-pct' data-pct='{pct_bucket}'>{pct}%</td>")
+                file.write(Html.pct_cell(1 - prob_success))
             file.write("</tr>\n")
 
         file.write("</table>\n")
 
         # ── Spell attack hit % table ────────────────────────────────────────
-        ac_range = range(10, 26)
-
         bonus_to_abilities: dict[int, list[str]] = {}
         for ability in spellcasting_abilities:
             attack_bonus = character.calculate_attack_bonus_for_ability(ability)
             bonus_to_abilities.setdefault(attack_bonus, []).append(ability.short_name)
 
-        spell_attack_conditions = [
-            ("Normal", DiceRollCondition.NEUTRAL),
-            ("Adv.", DiceRollCondition.ADVANTAGE),
-            ("Disadv.", DiceRollCondition.DISADVANTAGE),
-        ]
-
         file.write("<table class='dc-fail-table'>\n")
         file.write(
             "<tr><th class='dc-fail-dc-col' colspan='2'>Spell Attack (Hit %)</th>"
         )
-        for ac in ac_range:
+        for ac in HIT_TABLE_ACS:
             file.write(f"<th class='whit-ac'>AC {ac}</th>")
         file.write("</tr>\n")
 
@@ -579,27 +567,18 @@ class HtmlCharacterSheetWriter:
             abilities_label = "/".join(bonus_to_abilities[attack_bonus])
             sign = "+" if attack_bonus >= 0 else ""
             bonus_label = f"{sign}{attack_bonus} ({abilities_label})"
-            for i, (cond_label, condition) in enumerate(spell_attack_conditions):
+            for i, condition in enumerate(HIT_TABLE_ROLL_MODES):
                 row_header = (
-                    f"<th class='dc-fail-dc-col' rowspan='{len(spell_attack_conditions)}'>{bonus_label}</th>"
+                    f"<th class='dc-fail-dc-col' rowspan='{len(HIT_TABLE_ROLL_MODES)}'>{bonus_label}</th>"
                     if i == 0
                     else ""
                 )
                 file.write(
-                    f"<tr>{row_header}<th class='dc-fail-cond-col'>{cond_label}</th>"
+                    f"<tr>{row_header}<th class='dc-fail-cond-col'>"
+                    f"{Html.ROLL_MODE_LABELS[condition]}</th>"
                 )
-                for ac in ac_range:
-                    prob = DamageCalculator.probability_of_success(
-                        difficulty_class=ac,
-                        die=Die.D20,
-                        condition=condition,
-                        bonus=attack_bonus,
-                    )
-                    pct = round(prob * 100)
-                    pct_bucket = round(pct / 5) * 5
-                    file.write(
-                        f"<td class='whit-pct' data-pct='{pct_bucket}'>{pct}%</td>"
-                    )
+                for _, prob in hit_probabilities(attack_bonus, condition):
+                    file.write(Html.pct_cell(prob))
                 file.write("</tr>\n")
 
         file.write("</table>\n")
@@ -1085,26 +1064,28 @@ class HtmlCharacterSheetWriter:
 
         return sections
 
+    @staticmethod
+    def _non_empty_equipment_entries(character: Character) -> list[EquipmentEntry]:
+        """The equipment entries with anything in them, the ones the items
+        section lists."""
+        return [
+            entry
+            for entry in character.equipment_entries
+            if entry.armors or entry.weapons or entry.items or entry.gold
+        ]
+
     def _write_items(
         self,
         character: Character,
         file: TextIO,
-        equipment_entries: list[EquipmentEntry],
-        starting_equipment_entry: Optional[EquipmentEntry],
-        weapons: list[AbstractWeapon],
-        weapon_masteries: list[AbstractWeapon],
-        current_gold: Optional[float],
-        tool_proficiencies: Sequence[ToolProficiency] = (),
         include_probability_tables: bool = False,
         write_heading: bool = True,
     ):
         """`write_heading` False leaves out the "Items" heading, for the
         items page, whose own title already says Items."""
-        non_empty_entries = [
-            entry
-            for entry in equipment_entries
-            if entry.armors or entry.weapons or entry.items or entry.gold
-        ]
+        non_empty_entries = self._non_empty_equipment_entries(character)
+        weapons = character.weapons
+        tool_proficiencies = character.tool_proficiencies()
         if not non_empty_entries and not weapons and not tool_proficiencies:
             return
 
@@ -1114,16 +1095,16 @@ class HtmlCharacterSheetWriter:
 
         if non_empty_entries:
             self._write_wallet_and_carrying(
-                character, file, non_empty_entries, current_gold
+                character, file, non_empty_entries, character.current_gold
             )
 
         self._write_item_sections(
             file,
             non_empty_entries,
-            starting_equipment_entry,
+            character.starting_equipment_entry,
             character=character,
             character_weapons=weapons,
-            weapon_masteries=weapon_masteries,
+            weapon_masteries=character.weapon_masteries,
             include_probability_tables=include_probability_tables,
             tool_proficiencies=tool_proficiencies,
         )
@@ -1441,43 +1422,27 @@ class HtmlCharacterSheetWriter:
 
     def write_character_sheet(
         self,
-        data: "Character",
+        character: "Character",
         skill_config: Definitions.SkillConfig = Definitions.SkillConfig.DEFAULT,
         include_probability_tables: bool = False,
         output_folder: Optional[str] = None,
     ) -> None:
-        """Render every page of `data`'s character sheet. `output_folder`
-        overrides the default `get_output_folder(data)`
+        """Render every page of `character`'s sheet. `output_folder`
+        overrides the default `get_output_folder(character)`
         path - tests use this to render into a tmp directory instead of
-        `Output/`."""
+        `Output/`.
+
+        Each page writer reads what it shows from the character itself;
+        only what is worked out here (the page list, the per-level buckets)
+        and the render options are passed along."""
         # `validate()` is the single validation entry point: the required
         # fields (e.g. "Character name must be set."), then skill/save
         # requirements and multiclass ability prerequisites against every
         # effect.
-        character = data.validate()
+        character = character.validate()
         if output_folder is None:
-            output_folder = get_output_folder(data)
-        armors = data.armors
-        armor_proficiencies = character.armor_training()
-        weapon_proficiencies = character.weapon_proficiencies()
-        features = data.top_level_features()
-        weapons = data.weapons
-        weapon_masteries = data.weapon_masteries
-        fighting_styles = data.fighting_styles
-        invocations = data.invocations
-        spells = data.spells
-        equipment_entries = data.equipment_entries
-        starting_equipment_entry = data.starting_equipment_entry
-        tool_proficiencies = character.tool_proficiencies()
-        # Identity, gold and size live on the sheet data, not the stat block -
-        # see Model/ClassLevels.py.
-        character_name = data.character_name
-        character_subclass = data.character_subclass
-        base_class = data.base_class
-        current_gold = data.current_gold
-        size = data.size
-        assert character_name is not None and base_class is not None
-        assert size is not None
+            output_folder = get_output_folder(character)
+        features = character.top_level_features()
 
         output_folder_obj = pathlib.Path(output_folder)
         output_folder_obj.mkdir(parents=True, exist_ok=True)
@@ -1488,12 +1453,12 @@ class HtmlCharacterSheetWriter:
         ]
         features_by_level: dict[int, list[Feature]] = {}
         for feature in text_features:
-            features_by_level.setdefault(self._feature_level(data, feature), []).append(
-                feature
-            )
+            features_by_level.setdefault(
+                self._feature_level(character, feature), []
+            ).append(feature)
 
         spells_by_level: dict[int, list[SpellGrant]] = {}
-        for spell in spells:
+        for spell in character.spells:
             spells_by_level.setdefault(self._spell_level(spell), []).append(spell)
 
         # Build a bucket of extensions (feature enhancements) that appear on their
@@ -1503,9 +1468,9 @@ class HtmlCharacterSheetWriter:
         for feature in features:  # Iterate full list, not just text_features
             # An extension of an extension too (Physician's Touch under Hand
             # of Harm), against its own parent's level.
-            for parent, extension in ordered_descendants(data, feature):
-                parent_level = self._feature_level(data, parent)
-                ext_level = self._feature_level(data, extension)
+            for parent, extension in ordered_descendants(character, feature):
+                parent_level = self._feature_level(character, parent)
+                ext_level = self._feature_level(character, extension)
                 if ext_level <= parent_level:
                     continue  # Already shown nested on the parent's page
                 if render_feature_description(extension, character) is None:
@@ -1522,16 +1487,11 @@ class HtmlCharacterSheetWriter:
             set(features_by_level) | set(spells_by_level) | set(extensions_by_level)
         )
 
-        has_fighting_styles_page = bool(fighting_styles)
-        non_empty_equipment_entries = [
-            entry
-            for entry in equipment_entries
-            if entry.armors or entry.weapons or entry.items or entry.gold
-        ]
+        has_fighting_styles_page = bool(character.fighting_styles)
         has_items_page = (
-            bool(non_empty_equipment_entries)
-            or bool(tool_proficiencies)
-            or bool(weapons)
+            bool(self._non_empty_equipment_entries(character))
+            or bool(character.tool_proficiencies())
+            or bool(character.weapons)
         )
 
         pages: list[tuple[str, str]] = [
@@ -1553,17 +1513,8 @@ class HtmlCharacterSheetWriter:
             "character.html",
             pages,
             character,
-            character_name,
-            base_class,
-            character_subclass,
-            size,
-            armors,
-            armor_proficiencies,
-            weapon_proficiencies,
-            skill_config,
-            invocations,
-            spells,
-            include_probability_tables,
+            skill_config=skill_config,
+            include_probability_tables=include_probability_tables,
         )
 
         self._write_full_page(
@@ -1571,32 +1522,16 @@ class HtmlCharacterSheetWriter:
             "full_character_sheet.html",
             pages,
             character,
-            character_name,
-            base_class,
-            character_subclass,
-            size,
-            current_gold,
-            armors,
-            armor_proficiencies,
-            weapon_proficiencies,
-            skill_config,
-            text_features,
-            weapons,
-            weapon_masteries,
-            fighting_styles,
-            invocations,
-            spells,
-            equipment_entries,
-            starting_equipment_entry,
-            tool_proficiencies,
-            include_probability_tables,
+            text_features=text_features,
+            skill_config=skill_config,
+            include_probability_tables=include_probability_tables,
         )
 
         for level in level_page_levels:
             page_path = f"features/level_{level:02d}.html"
             sorted_level_features = sorted(
                 features_by_level.get(level, []),
-                key=lambda feature: feature_sort_key(data, feature),
+                key=lambda feature: feature_sort_key(character, feature),
             )
             level_spells = spells_by_level.get(level, [])
             level_extensions = extensions_by_level.get(level, [])
@@ -1605,11 +1540,10 @@ class HtmlCharacterSheetWriter:
                 page_path,
                 pages,
                 character,
-                character_name,
-                level,
-                sorted_level_features,
-                level_spells,
-                level_extensions,
+                level=level,
+                level_features=sorted_level_features,
+                level_spells=level_spells,
+                level_extensions=level_extensions,
             )
 
         if has_fighting_styles_page:
@@ -1618,8 +1552,6 @@ class HtmlCharacterSheetWriter:
                 "fighting_styles.html",
                 pages,
                 character,
-                character_name,
-                fighting_styles,
             )
 
         if has_items_page:
@@ -1628,15 +1560,18 @@ class HtmlCharacterSheetWriter:
                 "items.html",
                 pages,
                 character,
-                character_name,
-                current_gold,
-                equipment_entries,
-                starting_equipment_entry,
-                tool_proficiencies,
-                weapons,
-                weapon_masteries,
-                include_probability_tables,
+                include_probability_tables=include_probability_tables,
             )
+
+    @staticmethod
+    def _sheet_title(character: Character) -> str:
+        """The <h1> of the character and full sheet pages."""
+        base_class = character.base_class
+        assert base_class is not None  # validate() requires it
+        return (
+            f"<h1>{character.character_name} - Level {character.character_level} "
+            f"{base_class.value}</h1>\n"
+        )
 
     def _write_character_page(
         self,
@@ -1644,34 +1579,16 @@ class HtmlCharacterSheetWriter:
         page_path: str,
         pages: list[tuple[str, str]],
         character: Character,
-        character_name: str,
-        base_class: Definitions.CharacterClass,
-        character_subclass: Optional[str],
-        size: Definitions.CreatureSize,
-        armors: list[Armor.AbstractArmor],
-        armor_proficiencies: Collection[Definitions.ArmorType],
-        weapon_proficiencies: Collection[Enum],
+        *,
         skill_config: Definitions.SkillConfig,
-        invocations: list[str],
-        spells: list[SpellGrant],
         include_probability_tables: bool,
     ):
+        spells = character.spells
         with self._open_page(path) as file:
             file.write(self._get_css_style())
             self._write_nav(file, page_path, pages)
-            file.write(
-                f"<h1>{character_name} - Level {character.character_level} "
-                f"{base_class.value}</h1>\n"
-            )
-            self._write_overview(
-                character,
-                file,
-                armors,
-                armor_proficiencies,
-                weapon_proficiencies,
-                character_subclass,
-                size,
-            )
+            file.write(self._sheet_title(character))
+            self._write_overview(character, file)
             file.write("<h2>Abilities and Skills</h2>\n")
             file.write("<div class='section-row'>\n")
             file.write("<div class='section-col section-col-abilities'>\n")
@@ -1691,7 +1608,7 @@ class HtmlCharacterSheetWriter:
             file.write("</div>\n")
             file.write("</div>\n")
 
-            self._write_invocations(character, file, invocations)
+            self._write_invocations(character, file, character.invocations)
             self._write_pact_magic_slots(character, file)
             self._write_spell_slots(character, file)
 
@@ -1840,24 +1757,9 @@ class HtmlCharacterSheetWriter:
         page_path: str,
         pages: list[tuple[str, str]],
         character: Character,
-        character_name: str,
-        base_class: Definitions.CharacterClass,
-        character_subclass: Optional[str],
-        size: Definitions.CreatureSize,
-        current_gold: Optional[float],
-        armors: list[Armor.AbstractArmor],
-        armor_proficiencies: Collection[Definitions.ArmorType],
-        weapon_proficiencies: Collection[Enum],
-        skill_config: Definitions.SkillConfig,
+        *,
         text_features: list[Feature],
-        weapons: list[AbstractWeapon],
-        weapon_masteries: list[AbstractWeapon],
-        fighting_styles: list[FightingStyle],
-        invocations: list[str],
-        spells: list[SpellGrant],
-        equipment_entries: list[EquipmentEntry],
-        starting_equipment_entry: Optional[EquipmentEntry],
-        tool_proficiencies: list[ToolProficiency],
+        skill_config: Definitions.SkillConfig,
         include_probability_tables: bool,
     ):
         """Aggregated single-file sheet with every section, same content as
@@ -1868,19 +1770,8 @@ class HtmlCharacterSheetWriter:
         with self._open_page(path) as file:
             file.write(self._get_css_style())
             self._write_nav(file, page_path, pages)
-            file.write(
-                f"<h1>{character_name} - Level {character.character_level} "
-                f"{base_class.value}</h1>\n"
-            )
-            self._write_overview(
-                character,
-                file,
-                armors,
-                armor_proficiencies,
-                weapon_proficiencies,
-                character_subclass,
-                size,
-            )
+            file.write(self._sheet_title(character))
+            self._write_overview(character, file)
             file.write("<h2>Abilities and Skills</h2>\n")
             file.write("<div class='section-row'>\n")
             file.write("<div class='section-col section-col-abilities'>\n")
@@ -1912,20 +1803,12 @@ class HtmlCharacterSheetWriter:
             else:
                 file.write("<div class='print-page-break'></div>\n")
 
-            self._write_fighting_styles(character, file, fighting_styles)
-            self._write_invocations(character, file, invocations)
-            self._write_spells(character, file, spells, include_probability_tables)
-            self._write_items(
-                character,
-                file,
-                equipment_entries,
-                starting_equipment_entry,
-                weapons,
-                weapon_masteries,
-                current_gold,
-                tool_proficiencies,
-                include_probability_tables,
+            self._write_fighting_styles(character, file, character.fighting_styles)
+            self._write_invocations(character, file, character.invocations)
+            self._write_spells(
+                character, file, character.spells, include_probability_tables
             )
+            self._write_items(character, file, include_probability_tables)
 
     def _write_features_page(
         self,
@@ -1933,7 +1816,7 @@ class HtmlCharacterSheetWriter:
         page_path: str,
         pages: list[tuple[str, str]],
         character: Character,
-        character_name: str,
+        *,
         level: int,
         level_features: list[Feature],
         level_spells: list[SpellGrant],
@@ -1945,7 +1828,9 @@ class HtmlCharacterSheetWriter:
         with self._open_page(path) as file:
             file.write(self._get_css_style())
             self._write_nav(file, page_path, pages)
-            file.write(f"<h1>{character_name} - Level {level} Features</h1>\n")
+            file.write(
+                f"<h1>{character.character_name} - Level {level} Features</h1>\n"
+            )
             file.write("<div class='features'>\n")
             for feature in level_features:
                 write_feature_card(
@@ -1985,14 +1870,12 @@ class HtmlCharacterSheetWriter:
         page_path: str,
         pages: list[tuple[str, str]],
         character: Character,
-        character_name: str,
-        fighting_styles: list[FightingStyle],
     ):
         with self._open_page(path) as file:
             file.write(self._get_css_style())
             self._write_nav(file, page_path, pages)
-            file.write(f"<h1>{character_name} - Fighting Styles</h1>\n")
-            self._write_fighting_styles(character, file, fighting_styles)
+            file.write(f"<h1>{character.character_name} - Fighting Styles</h1>\n")
+            self._write_fighting_styles(character, file, character.fighting_styles)
 
     def _write_items_page(
         self,
@@ -2000,30 +1883,15 @@ class HtmlCharacterSheetWriter:
         page_path: str,
         pages: list[tuple[str, str]],
         character: Character,
-        character_name: str,
-        current_gold: Optional[float],
-        equipment_entries: list[EquipmentEntry],
-        starting_equipment_entry: Optional[EquipmentEntry],
-        tool_proficiencies: list[ToolProficiency],
-        weapons: list[AbstractWeapon],
-        weapon_masteries: list[AbstractWeapon],
+        *,
         include_probability_tables: bool,
     ):
         with self._open_page(path) as file:
             file.write(self._get_css_style())
             self._write_nav(file, page_path, pages)
-            file.write(f"<h1>{character_name} - Items</h1>\n")
+            file.write(f"<h1>{character.character_name} - Items</h1>\n")
             self._write_items(
-                character,
-                file,
-                equipment_entries,
-                starting_equipment_entry,
-                weapons,
-                weapon_masteries,
-                current_gold,
-                tool_proficiencies,
-                include_probability_tables,
-                write_heading=False,
+                character, file, include_probability_tables, write_heading=False
             )
 
     def write_item_sheet(

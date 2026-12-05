@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import Iterable, NamedTuple, Optional
+from typing import Final, Iterable, NamedTuple, Optional
 from Utils import DamageCalculator
 from Core.Definitions import Ability, DiceRollCondition
 from Model.Content.Improvements import CharacterImprovement
@@ -17,6 +17,37 @@ from Core.Weapons import (
     weapon_matches_proficiency,
 )
 from Model.Content.ExtraDamage import ExtraDamage
+
+HIT_TABLE_ACS: Final = range(10, 26)
+"""The Armor Classes every hit-chance table on the sheet covers (a weapon
+card's "Hit % by AC" and the spell attack table), so they line up."""
+
+HIT_TABLE_ROLL_MODES: Final = (
+    DiceRollCondition.NEUTRAL,
+    DiceRollCondition.ADVANTAGE,
+    DiceRollCondition.DISADVANTAGE,
+)
+"""The rows of a hit-chance table, in the order the sheet lists them."""
+
+
+def hit_probabilities(
+    attack_bonus: int,
+    condition: DiceRollCondition = DiceRollCondition.NEUTRAL,
+) -> list[tuple[int, float]]:
+    """The chance a d20 attack roll with `attack_bonus` hits each AC in
+    HIT_TABLE_ACS, as (AC, probability) pairs."""
+    return [
+        (
+            ac,
+            DamageCalculator.probability_of_success(
+                difficulty_class=ac,
+                die=DamageCalculator.Die.D20,
+                condition=condition,
+                bonus=attack_bonus,
+            ),
+        )
+        for ac in HIT_TABLE_ACS
+    ]
 
 
 class BonusPart(NamedTuple):
@@ -356,18 +387,10 @@ class AbstractWeapon(Item, ABC):
         character: CharacterView,
         condition: DamageCalculator.DiceRollCondition = DamageCalculator.DiceRollCondition.NEUTRAL,
     ) -> list[tuple[int, float]]:
-        """Return hit probability for each AC from 10 to 25 (inclusive)."""
-        attack_roll_bonus = self.calculate_total_attack_roll_bonus_int(character)
-        results = []
-        for ac in range(10, 26):
-            prob = DamageCalculator.probability_of_success(
-                difficulty_class=ac,
-                die=DamageCalculator.Die.D20,
-                condition=condition,
-                bonus=attack_roll_bonus,
-            )
-            results.append((ac, prob))
-        return results
+        """Return hit probability for each AC in HIT_TABLE_ACS."""
+        return hit_probabilities(
+            self.calculate_total_attack_roll_bonus_int(character), condition
+        )
 
 
 def _average_roll(damage_roll: WeaponDamageRolls) -> float:

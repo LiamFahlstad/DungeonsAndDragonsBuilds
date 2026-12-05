@@ -3,9 +3,14 @@ from typing import Optional, TextIO
 from Core.Definitions import DiceRollCondition
 from Model.Character import Character
 from Presentation import Html
-from Utils import DamageCalculator, ItemSheetSettings
+from Utils import ItemSheetSettings
 
-from Model.Content.Weapon import AbstractWeapon, BonusPart
+from Model.Content.Weapon import (
+    HIT_TABLE_ACS,
+    HIT_TABLE_ROLL_MODES,
+    AbstractWeapon,
+    BonusPart,
+)
 from CharacterContent.Items.Weapons.Unarmed import UnarmedStrike
 from Core.Weapons import WeaponDamageTypes, WeaponProperty
 
@@ -358,23 +363,15 @@ def _write_single_weapon(
     )
 
     if include_probability_tables:
-        conditions = [
-            ("Normal", DamageCalculator.DiceRollCondition.NEUTRAL),
-            ("Adv.", DamageCalculator.DiceRollCondition.ADVANTAGE),
-            ("Disadv.", DamageCalculator.DiceRollCondition.DISADVANTAGE),
-        ]
-        hit_probs_normal = weapon.calculate_hit_probabilities(character)
-        inner_header = "".join(
-            f"<th class='whit-ac'>{ac}</th>" for ac, _ in hit_probs_normal
-        )
+        inner_header = "".join(f"<th class='whit-ac'>{ac}</th>" for ac in HIT_TABLE_ACS)
         inner_rows = ""
-        for label, cond in conditions:
+        for cond in HIT_TABLE_ROLL_MODES:
             hit_probs = weapon.calculate_hit_probabilities(character, condition=cond)
-            cells = "".join(
-                f"<td class='whit-pct' data-pct='{round(round(prob * 100) / 5) * 5}'>{prob * 100:.0f}%</td>"
-                for _, prob in hit_probs
+            cells = "".join(Html.pct_cell(prob) for _, prob in hit_probs)
+            inner_rows += (
+                f"<tr><td class='whit-cond-label'>{Html.ROLL_MODE_LABELS[cond]}</td>"
+                f"{cells}</tr>"
             )
-            inner_rows += f"<tr><td class='whit-cond-label'>{label}</td>{cells}</tr>"
         inner_table = (
             f"<table class='whit-inner'>"
             f"<tr><th class='whit-cond-label'></th>{inner_header}</tr>"

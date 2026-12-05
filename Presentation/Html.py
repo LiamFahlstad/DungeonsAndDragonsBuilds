@@ -3,7 +3,7 @@
 import re
 from typing import Optional, TextIO
 
-from Core.Definitions import DAMAGE_TYPE_COLORS
+from Core.Definitions import DAMAGE_TYPE_COLORS, DiceRollCondition
 
 _DAMAGE_TYPE_PATTERN = re.compile(
     r"\b(" + "|".join(re.escape(name) for name in DAMAGE_TYPE_COLORS) + r")\b",
@@ -394,6 +394,29 @@ def render_style_block(*css_fragments: str) -> str:
     # Simply concatenate all fragments - they should already have proper internal formatting
     combined = "".join(css_fragments)
     return "<style>\n" + combined + "</style>"
+
+
+# ── Probability-table cells ────────────────────────────────────────────────
+# A cell's colour comes from its data-pct bucket, which the
+# td.whit-pct[data-pct="..."] selectors in BASE_CHARACTER_SHEET_CSS below
+# list one by one: every multiple of PCT_BUCKET_SIZE from 0 to 100.
+
+PCT_BUCKET_SIZE = 5
+
+ROLL_MODE_LABELS: dict[DiceRollCondition, str] = {
+    DiceRollCondition.NEUTRAL: "Normal",
+    DiceRollCondition.ADVANTAGE: "Adv.",
+    DiceRollCondition.DISADVANTAGE: "Disadv.",
+}
+"""Row labels of the hit-chance tables, one per roll mode."""
+
+
+def pct_cell(probability: float) -> str:
+    """A probability-table cell: the chance as a whole percent, coloured by
+    its PCT_BUCKET_SIZE bucket."""
+    pct = round(probability * 100)
+    bucket = round(pct / PCT_BUCKET_SIZE) * PCT_BUCKET_SIZE
+    return f"<td class='whit-pct' data-pct='{bucket}'>{pct}%</td>"
 
 
 # ── BASE_CHARACTER_SHEET_CSS ───────────────────────────────────────────────
