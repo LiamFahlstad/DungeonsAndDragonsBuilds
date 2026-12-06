@@ -618,6 +618,26 @@ Found while moving structured attacks' effects into hit_notes/extra_effects (Not
 **History**
 - 2026-12-06 main-session: found
 
+### DI-148 · Clover's picker-row golden is stale since the Obsidian Emberblade was added (test_picker_rows fails)
+- **Status:** open
+- **Area:** test-bughunter
+- **Where:** `tests/snapshots/picker_rows/curse_of_the_lich_Y2024BardValorCloverCharacterBuilder.json`, `tests/test_picker_rows.py`
+
+test_a_party_members_rows[curse_of_the_lich-Y2024BardValorCloverCharacterBuilder] fails: the rows now include 'Green-Flame Blade (Obsidian Emberblade)' (and other Emberblade rows) that the golden lacks. Came with d939b9ba (Add Obsidian Emberblade, Burning Cape and Durmor's Broken Heart items). Check the new rows are right, then UPDATE_SNAPSHOTS=1 for that test.
+
+**History**
+- 2026-12-06 combat-simulator: found
+
+### DI-149 · pyright: turn_panel_mixin._use_trigger passes firing.outcome (typed object) as _apply_row's Outcome | None
+- **Status:** open
+- **Area:** combat-simulator
+- **Where:** `Combat/CombatUIQt/turn_panel_mixin.py:1052`
+
+./typecheck.sh Combat/CombatUIQt reports 1 error (reportArgumentType): HitFiring.outcome is typed object, _apply_row's answers is Outcome | None. Not from the lean-logs work; the file is unchanged in it. Type HitFiring.outcome as Outcome | None (Combat/Effects/triggers.py) or narrow it.
+
+**History**
+- 2026-12-06 combat-simulator: found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount
