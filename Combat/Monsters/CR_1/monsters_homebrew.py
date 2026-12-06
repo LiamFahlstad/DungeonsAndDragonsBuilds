@@ -11,6 +11,7 @@ from Model.Creatures.MonsterAbilities import (
     MonsterAbility,
     Multiattack,
     RangedAttack,
+    SavingThrowEffect,
 )
 from Model.Content.CombatEffect import (
     CombatCondition,
@@ -1005,6 +1006,110 @@ class OrcAssassin(ExtendedCombatantData):
                     description="The assassin takes the Dash, Disengage, or Hide action.",
                 ),
             ],
+            reactions=[],
+            legendary_actions=[],
+            legendary_resistances=0,
+            lair_actions=[],
+            mythic_actions=[],
+        )
+
+
+class Marda(ExtendedCombatantData):
+    def __init__(self):
+        super().__init__(
+            combatant_type="Marda",
+            description="A friend of the party, turned into an Accursed. Far frailer than Braud, she keeps to his side, and the curse speaks through her in the voice the party remembers.",
+            hp=27,
+            ac=12,
+            temp_hp=0,
+            conditions=[],
+            ability_scores={
+                Ability.STRENGTH: 9,
+                Ability.DEXTERITY: 14,
+                Ability.CONSTITUTION: 12,
+                Ability.INTELLIGENCE: 8,
+                Ability.WISDOM: 12,
+                Ability.CHARISMA: 13,
+            },
+            saving_throws={},
+            spell_slots={},
+            cr="1",
+            monster_type=MonsterType.UNDEAD,
+            monster_type_note="",
+            alignment=Alignment.NEUTRAL_EVIL,
+            size=CreatureSize.MEDIUM,
+            ac_note="",
+            hp_formula="6d8",
+            speed_ground_ft=30,
+            speed_fly_ft=None,
+            speed_climb_ft=None,
+            speed_special_rules="",
+            skills={},
+            damage_vulnerabilities=[],
+            damage_resistances=[],
+            damage_immunities=[
+                DamageTypeEntry(damage_types=[DamageType.POISON], note=""),
+            ],
+            condition_immunities=[Condition.EXHAUSTION, Condition.POISONED],
+            senses="darkvision 60 ft., Passive Perception 11",
+            darkvision_ft=60,
+            passive_perception=11,
+            languages="understands Common; speaks only in fragments of things she once said",
+            traits=[
+                MonsterAbility(
+                    name="Braud's Shadow",
+                    description="Marda has Advantage on attack rolls against any creature within 5 feet of Braud.",
+                ),
+            ],
+            actions=[
+                MeleeAttack(
+                    name="Raking Nails",
+                    attack_bonus=4,
+                    reach_ft=5,
+                    dice_count=1,
+                    dice_type=DiceType.D6,
+                    damage_bonus=2,
+                    damage_type=DamageType.SLASHING,
+                    secondary_dice_count=1,
+                    secondary_dice_type=DiceType.D6,
+                    secondary_damage_type=DamageType.NECROTIC,
+                    combat_effects=(
+                        CombatEffect(
+                            roll=EffectRoll.ATTACK,
+                            attack_bonus=4,
+                            damage=(
+                                CombatDamage("1d6 + 2", DamageType.SLASHING),
+                                CombatDamage("1d6", DamageType.NECROTIC),
+                            ),
+                        ),
+                    ),
+                ),
+                SavingThrowEffect(
+                    name="Familiar Voice (Recharge 5-6)",
+                    recharge=5,
+                    ability=Ability.WISDOM,
+                    dc=12,
+                    target="one creature Marda can see within 30 feet that can hear her",
+                    dice_count=2,
+                    dice_type=DiceType.D8,
+                    damage_type=DamageType.PSYCHIC,
+                    failure_effect="and the target can't make attack rolls against Marda or Braud until the start of Marda's next turn",
+                    success_effect="Half damage only.",
+                    combat_effects=(
+                        CombatEffect(
+                            roll=EffectRoll.SAVE,
+                            save_ability=Ability.WISDOM,
+                            dc=12,
+                            half_on_success=True,
+                            damage=(CombatDamage("2d8", DamageType.PSYCHIC),),
+                            notes=(
+                                "On a failure the target also can't make attack rolls against Marda or Braud until the start of Marda's next turn",
+                            ),
+                        ),
+                    ),
+                ),
+            ],
+            bonus_actions=[],
             reactions=[],
             legendary_actions=[],
             legendary_resistances=0,

@@ -1,6 +1,7 @@
-from Core.Definitions import Ability, CreatureSize, DamageType, Skill
+from Core.Definitions import Ability, Condition, CreatureSize, DamageType, Skill
 from Model.Creatures.Combatants import (
     Alignment,
+    DamageTypeEntry,
     ExtendedCombatantData,
     MonsterType,
 )
@@ -248,6 +249,123 @@ class GoblinKingCR4(ExtendedCombatantData):
                 ),
             ],
             reactions=[],
+            legendary_actions=[],
+            legendary_resistances=0,
+            lair_actions=[],
+            mythic_actions=[],
+        )
+
+
+class BraudTheBroad(ExtendedCombatantData):
+    def __init__(self):
+        super().__init__(
+            combatant_type="Braud the Broad",
+            description="A friend of the party, turned into an Accursed. The curse has left his broad frame and his strength, and one last habit: he still stands between Marda and harm.",
+            hp=85,
+            ac=15,
+            temp_hp=0,
+            conditions=[],
+            ability_scores={
+                Ability.STRENGTH: 19,
+                Ability.DEXTERITY: 12,
+                Ability.CONSTITUTION: 18,
+                Ability.INTELLIGENCE: 5,
+                Ability.WISDOM: 11,
+                Ability.CHARISMA: 8,
+            },
+            saving_throws={Ability.STRENGTH: 6},
+            spell_slots={},
+            cr="4",
+            monster_type=MonsterType.UNDEAD,
+            monster_type_note="",
+            alignment=Alignment.NEUTRAL_EVIL,
+            size=CreatureSize.MEDIUM,
+            ac_note="natural armor",
+            hp_formula="10d8+40",
+            speed_ground_ft=30,
+            speed_fly_ft=None,
+            speed_climb_ft=None,
+            speed_special_rules="",
+            skills={},
+            damage_vulnerabilities=[],
+            damage_resistances=[
+                DamageTypeEntry(damage_types=[DamageType.NECROTIC], note=""),
+            ],
+            damage_immunities=[
+                DamageTypeEntry(damage_types=[DamageType.POISON], note=""),
+            ],
+            condition_immunities=[Condition.EXHAUSTION, Condition.POISONED],
+            senses="darkvision 60 ft., Passive Perception 10",
+            darkvision_ft=60,
+            passive_perception=10,
+            languages="understands Common but can't speak, save for Marda's name",
+            traits=[
+                MonsterAbility(
+                    name="Marda's Keeper",
+                    description="While Braud can see Marda within 30 feet of him, he can't be Frightened. If Marda drops to 0 Hit Points, Braud howls with grief: until the end of his next turn, he has Advantage on attack rolls, and his Haymaker deals an extra 4 (1d8) Bludgeoning damage.",
+                    combat_effects=(
+                        CombatEffect(
+                            name="Marda's Keeper: Grief",
+                            damage=(CombatDamage("1d8", DamageType.BLUDGEONING),),
+                            trigger=CombatTrigger(
+                                TriggerEvent.HIT,
+                                optional=False,
+                                when="Marda dropped to 0 Hit Points since the end of Braud's last turn",
+                            ),
+                            notes=(
+                                "Extra Haymaker damage until the end of Braud's next turn after Marda drops to 0 Hit Points; he also has Advantage on attack rolls.",
+                            ),
+                        ),
+                    ),
+                ),
+            ],
+            actions=[
+                Multiattack(
+                    creature_name="Braud",
+                    attacks_text="two Haymaker attacks",
+                    use_article=False,
+                ),
+                MeleeAttack(
+                    name="Haymaker",
+                    attack_bonus=6,
+                    reach_ft=5,
+                    dice_count=2,
+                    dice_type=DiceType.D8,
+                    damage_bonus=4,
+                    damage_type=DamageType.BLUDGEONING,
+                    additional_ruling="If the target is Large or smaller, it must succeed on a DC 14 Strength saving throw or be pushed up to 10 feet straight away from Braud and have the Prone condition.",
+                    combat_effects=(
+                        CombatEffect(
+                            roll=EffectRoll.ATTACK,
+                            attack_bonus=6,
+                            damage=(CombatDamage("2d8 + 4", DamageType.BLUDGEONING),),
+                        ),
+                        CombatEffect(
+                            name="Haymaker: Strength save",
+                            roll=EffectRoll.SAVE,
+                            save_ability=Ability.STRENGTH,
+                            dc=14,
+                            conditions=(CombatCondition(Condition.PRONE),),
+                            spends_use=False,
+                            notes=(
+                                "Large or smaller only. On a failure the target is also pushed up to 10 feet straight away from Braud",
+                            ),
+                            trigger=CombatTrigger(
+                                TriggerEvent.HIT,
+                                optional=False,
+                                after="Haymaker",
+                            ),
+                        ),
+                    ),
+                ),
+            ],
+            bonus_actions=[],
+            reactions=[
+                MonsterAbility(
+                    name="Shoulder Between",
+                    description="Trigger: A creature Braud can see targets Marda with an attack while she is within 5 feet of him. Response: Braud steps into the way, and the attack targets Braud instead.",
+                ),
+            ],
             legendary_actions=[],
             legendary_resistances=0,
             lair_actions=[],

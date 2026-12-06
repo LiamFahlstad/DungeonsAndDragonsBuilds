@@ -32,14 +32,21 @@ from Combat.Monsters.CR_0.monsters import GoblinMinion, GoblinWarrior, Worg
 from Combat.Monsters.CR_0.monsters_homebrew import (
     Accursed,
     ArmoredAccursed,
+    BrainBloatedAccursed,
+    CurseHighAccursed,
+    FreshAccursed,
     PhysicalAccursed,
 )
 from Combat.Monsters.CR_1.monsters import GoblinBoss
 from Combat.Monsters.CR_1.monsters_homebrew import (
     AccursedGroupOf3,
     CommonCultist,
+    CurseBodyBroken,
+    CurseCracked,
+    CurseMindBroken,
     GreypawCR1,
     HaratCR1,
+    Marda,
 )
 from Combat.Monsters.CR_2.monsters_homebrew import (
     AccursedGroupOf5,
@@ -51,7 +58,11 @@ from Combat.Monsters.CR_3.monsters_homebrew import (
     GarronTheKindly,
     SerCaldusTheVowOfSilence,
 )
-from Combat.Monsters.CR_4.monsters_homebrew import GoblinKingCR4, MarshalVirel
+from Combat.Monsters.CR_4.monsters_homebrew import (
+    BraudTheBroad,
+    GoblinKingCR4,
+    MarshalVirel,
+)
 from Combat.Monsters.CR_6.monsters_homebrew import (
     ManifestationOfDurmor,
     TheMouthThatWalks,
@@ -236,6 +247,64 @@ CONFIG = CampaignSpec(
                 CombatantSpec(CantorOfTheBlackChoir, "Cantor of the Black Choir"),
                 CombatantSpec(Accursed, "Accursed", count=2),
             ],
+        ),
+        EncounterSpec(
+            id="curse_broken_horde",
+            title="The Curse-Broken Horde",
+            description="A horde of Accursed the curse has twisted into new shapes: Curse Cracked, Curse Body Broken and Curse Mind Broken, with Brain-Bloated and Curse-High Accursed among them. Four Fresh Accursed are hidden at the start: reveal them when the newly dead rise mid-fight.",
+            difficulty="Moderate for the full party (6x level 4): 2300 XP (2100 if the Fresh Accursed never rise).",
+            monsters=[
+                CombatantSpec(CurseMindBroken, "Curse Mind Broken", count=2),
+                CombatantSpec(
+                    CurseBodyBroken,
+                    "Curse Body Broken",
+                    count=3,
+                    group="Curse Body Broken",
+                ),
+                CombatantSpec(
+                    CurseCracked, "Curse Cracked", count=3, group="Curse Cracked"
+                ),
+                CombatantSpec(BrainBloatedAccursed, "Brain-Bloated Accursed", count=2),
+                CombatantSpec(
+                    CurseHighAccursed,
+                    "Curse-High Accursed",
+                    count=3,
+                    group="Curse-High Accursed",
+                ),
+                CombatantSpec(
+                    FreshAccursed,
+                    "Fresh Accursed",
+                    count=4,
+                    group="Fresh Accursed",
+                    hidden_from_players=True,
+                ),
+            ],
+            combatants_per_column=5,
+        ),
+        EncounterSpec(
+            id="cursed_braud_and_marda",
+            title="Cursed Braud and Marda",
+            description="Braud the Broad and Marda, friends of the party, turned into Accursed. Braud still shields Marda; the curse's special zombies fight at their side: two Curse Cracked, a Curse Body Broken, two Accursed Wardens and two Fresh Accursed.",
+            difficulty="Moderate for five level 4 players (everyone but Kivi): 2200 XP.",
+            players=["Obmar", "Edmund", "Clover", "Gabriel", "Thum"],
+            monsters=[
+                CombatantSpec(BraudTheBroad, "Braud the Broad"),
+                CombatantSpec(Marda, "Marda"),
+                CombatantSpec(
+                    CurseCracked, "Curse Cracked", count=2, group="Curse Cracked"
+                ),
+                CombatantSpec(CurseBodyBroken, "Curse Body Broken"),
+                CombatantSpec(
+                    ArmoredAccursed,
+                    "Accursed Warden",
+                    count=2,
+                    group="Accursed Wardens",
+                ),
+                CombatantSpec(
+                    FreshAccursed, "Fresh Accursed", count=2, group="Fresh Accursed"
+                ),
+            ],
+            combatants_per_column=5,
         ),
     ],
 )
