@@ -1,0 +1,2 @@
+- 2026-12-06: Named monsters with a start-of-turn trait: write "at the start of each of the <noun>'s turns" (e.g. "the clan leader's"), not "his turns"/"Harald's turns". The reader regex misses those (DI-146), and a hand-set at_turn_start then fails test_monster_ability_text.
+- 2026-12-06: Legendary actions and legendary resistances are not scored by monster_score.py and not counted by check_monster.py's 4-ability limit; a boss's extra power there doesn't move `score`, so keep it modest by judgment.

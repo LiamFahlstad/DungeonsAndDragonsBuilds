@@ -7,6 +7,7 @@ from Model.Creatures.Combatants import (
 )
 from Model.Creatures.MonsterAbilities import (
     DiceType,
+    MeleeAttack,
     MonsterAbility,
     Multiattack,
     RangedAttack,
@@ -281,6 +282,91 @@ class MiraPrincessOfTheLoop(ExtendedCombatantData):
             ],
             legendary_actions=[],
             legendary_resistances=2,
+            lair_actions=[],
+            mythic_actions=[],
+        )
+
+
+class HaragrimCR5(ExtendedCombatantData):
+    def __init__(self):
+        super().__init__(
+            combatant_type="Haragrim, Old Wall of Stonehill",
+            description="Haragrim led Stonehill before his son Harald, and is still its strongest warrior. Grey-bearded and slow to anger, he fights beside the party against Harald, his own son, now swollen with the cultists' cursed energy, and keeps his grandson Harat behind the head of his great axe.",
+            hp=102,
+            ac=16,
+            temp_hp=0,
+            conditions=[],
+            ability_scores={
+                Ability.STRENGTH: 20,
+                Ability.DEXTERITY: 10,
+                Ability.CONSTITUTION: 18,
+                Ability.INTELLIGENCE: 10,
+                Ability.WISDOM: 12,
+                Ability.CHARISMA: 12,
+            },
+            saving_throws={},
+            spell_slots={},
+            cr="5",
+            monster_type=MonsterType.HUMANOID,
+            monster_type_note="Dwarf",
+            alignment=Alignment.LAWFUL_GOOD,
+            size=CreatureSize.MEDIUM,
+            ac_note="chain mail",
+            hp_formula="12d8 + 48",
+            speed_ground_ft=25,
+            speed_fly_ft=None,
+            speed_climb_ft=None,
+            speed_special_rules="",
+            skills={Skill.ATHLETICS: 8, Skill.PERCEPTION: 4},
+            damage_vulnerabilities=[],
+            damage_resistances=[
+                DamageTypeEntry(damage_types=[DamageType.POISON], note=""),
+            ],
+            damage_immunities=[],
+            condition_immunities=[],
+            senses="Darkvision 60 ft., Passive Perception 14",
+            darkvision_ft=60,
+            passive_perception=14,
+            languages="Common, Dwarvish",
+            traits=[
+                MonsterAbility(
+                    name="Old Stone of Stonehill",
+                    description="Haragrim has Advantage on saving throws he makes to avoid or end the Charmed, Frightened, or Poisoned condition. The curse that took his son finds no purchase in him.",
+                ),
+            ],
+            actions=[
+                Multiattack(
+                    creature_name="Haragrim",
+                    attacks_text="two Greataxe attacks",
+                    use_article=False,
+                ),
+                MeleeAttack(
+                    name="Greataxe",
+                    attack_bonus=8,
+                    reach_ft=5,
+                    dice_count=2,
+                    dice_type=DiceType.D12,
+                    damage_bonus=5,
+                    damage_type=DamageType.SLASHING,
+                    combat_effects=(
+                        CombatEffect(
+                            roll=EffectRoll.ATTACK,
+                            attack_bonus=8,
+                            damage=(CombatDamage("2d12 + 5", DamageType.SLASHING),),
+                            reach_ft=5,
+                        ),
+                    ),
+                ),
+            ],
+            bonus_actions=[],
+            reactions=[
+                MonsterAbility(
+                    name="Old Wall of Stonehill",
+                    description="Trigger: A creature Haragrim can see makes an attack roll against an ally within 5 feet of him. Response: Haragrim sweeps the haft of his axe across the blow, imposing Disadvantage on the attack roll.",
+                ),
+            ],
+            legendary_actions=[],
+            legendary_resistances=0,
             lair_actions=[],
             mythic_actions=[],
         )

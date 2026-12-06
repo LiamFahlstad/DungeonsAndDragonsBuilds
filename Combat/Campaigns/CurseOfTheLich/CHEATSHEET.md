@@ -58,6 +58,7 @@ turns, and what's done to them (spells, heals, damage, ...) is logged to
 | The Mouth That Walks | whole party | `python RunCombatSimulator.py --scenario mouth_that_walks --player-log Combat/Campaigns/CurseOfTheLich/PlayerLogs/main_party.json` |
 | The Curse-Broken Horde (moderate) | whole party | `python RunCombatSimulator.py --scenario curse_broken_horde --player-log Combat/Campaigns/CurseOfTheLich/PlayerLogs/main_party.json` |
 | Cursed Braud and Marda (moderate) | everyone but Kivi | `python RunCombatSimulator.py --scenario cursed_braud_and_marda --player-log Combat/Campaigns/CurseOfTheLich/PlayerLogs/main_party.json` |
+| Cursed Harald (high) | everyone but Kivi | `python RunCombatSimulator.py --scenario cursed_harald --player-log Combat/Campaigns/CurseOfTheLich/PlayerLogs/main_party.json` |
 
 Or open the party between encounters and pick one with Load Encounter.
 

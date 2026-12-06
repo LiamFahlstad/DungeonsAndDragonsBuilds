@@ -598,6 +598,16 @@ The cadence is now typed (CS-007), so the duplication is also a smell: uses.rega
 **History**
 - 2026-12-05 main session (Claude Opus 5.5): found
 
+### DI-146 · Start-of-turn reader misses proper-name monsters ("each of his turns", "Harald's turns")
+- **Status:** open
+- **Area:** combat-simulator
+- **Where:** `Model/Creatures/MonsterAbilityText.py:43`
+
+_START_OF_TURN only matches 'start of (each of) its turns' or 'the X's turns'. A named homebrew boss written in prose ('Harald regains 10 Hit Points at the start of each of his turns') gets no at_turn_start, and test_every_abilitys_fields_say_what_its_text_says fails if the field is set by hand. Workaround used in HaraldCursed (CR_8 homebrew): 'the clan leader's turns'. Fix: also accept his/her/their and '<Proper Name>'s'.
+
+**History**
+- 2026-12-06 monster-designer: found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount

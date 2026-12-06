@@ -60,7 +60,7 @@ The combat UI never reads an ability's text (Notes/explicit-attributes-plan.md, 
 **Every action, bonus action, reaction and legendary action whose text has an attack, save, damage, condition or Hit Points needs `combat_effects`**, structured subclasses included: `tests/test_monster_effect_text.py` fails otherwise. Draft them from the text, then check and fix the draft by hand:
 
 ```bash
-python -m Combat.Tools.monster_effect_text "Bite" "Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage."
+python -m Combat.Fight.monster_effect_text "Bite" "Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage."
 ```
 
 A hand-written one says what the text means where the reader can't:

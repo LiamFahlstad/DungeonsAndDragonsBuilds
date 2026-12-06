@@ -50,6 +50,7 @@ from Combat.Monsters.CR_1.monsters_homebrew import (
 )
 from Combat.Monsters.CR_2.monsters_homebrew import (
     AccursedGroupOf5,
+    CurseChannelerOfTheBlackTongues,
     PriestOfTheBlackTongues,
 )
 from Combat.Monsters.CR_3.monsters import GoblinHexer
@@ -63,10 +64,12 @@ from Combat.Monsters.CR_4.monsters_homebrew import (
     GoblinKingCR4,
     MarshalVirel,
 )
+from Combat.Monsters.CR_5.monsters_homebrew import HaragrimCR5
 from Combat.Monsters.CR_6.monsters_homebrew import (
     ManifestationOfDurmor,
     TheMouthThatWalks,
 )
+from Combat.Monsters.CR_8.monsters_homebrew import HaraldCursed
 
 CONFIG = CampaignSpec(
     name="curse_of_the_lich",
@@ -284,8 +287,8 @@ CONFIG = CampaignSpec(
         EncounterSpec(
             id="cursed_braud_and_marda",
             title="Cursed Braud and Marda",
-            description="Braud the Broad and Marda, friends of the party, turned into Accursed. Braud still shields Marda; the curse's special zombies fight at their side: two Curse Cracked, a Curse Body Broken, two Accursed Wardens and two Fresh Accursed.",
-            difficulty="Moderate for five level 4 players (everyone but Kivi): 2200 XP.",
+            description="Braud the Broad and Marda, friends of the party, turned into Accursed. Braud still shields Marda; the curse's special zombies fight at their side: two Curse Cracked, two Curse Body Broken and a Curse Mind Broken. Harat fights alongside the party.",
+            difficulty="Moderate for five level 4 players (everyone but Kivi): 2300 XP, 2100 net of Harat.",
             players=["Obmar", "Edmund", "Clover", "Gabriel", "Thum"],
             monsters=[
                 CombatantSpec(BraudTheBroad, "Braud the Broad"),
@@ -293,16 +296,37 @@ CONFIG = CampaignSpec(
                 CombatantSpec(
                     CurseCracked, "Curse Cracked", count=2, group="Curse Cracked"
                 ),
-                CombatantSpec(CurseBodyBroken, "Curse Body Broken"),
                 CombatantSpec(
-                    ArmoredAccursed,
-                    "Accursed Warden",
+                    CurseBodyBroken,
+                    "Curse Body Broken",
                     count=2,
-                    group="Accursed Wardens",
+                    group="Curse Body Broken",
                 ),
+                CombatantSpec(CurseMindBroken, "Curse Mind Broken"),
+            ],
+            allies=[
+                CombatantSpec(HaratCR1, "Harat (Ally)"),
+            ],
+            combatants_per_column=5,
+        ),
+        EncounterSpec(
+            id="cursed_harald",
+            title="Cursed Harald",
+            description="Harald, Clan Leader of Stonehill, pumped full of cursed energy by the Black Tongues. Two Curse Channelers keep the curse flowing into him: while either of them stands, he heals every turn and his axe hits harder, and they feed him temporary Hit Points and shield him. Harat and Haragrim, Harald's father and the strongest warrior of Stonehill, fight alongside the party.",
+            difficulty="High for five level 4 players (everyone but Kivi): 4800 XP, 2800 net of Harat and Haragrim.",
+            players=["Obmar", "Edmund", "Clover", "Gabriel", "Thum"],
+            monsters=[
+                CombatantSpec(HaraldCursed, "Harald"),
                 CombatantSpec(
-                    FreshAccursed, "Fresh Accursed", count=2, group="Fresh Accursed"
+                    CurseChannelerOfTheBlackTongues,
+                    "Curse Channeler",
+                    count=2,
+                    group="Curse Channelers",
                 ),
+            ],
+            allies=[
+                CombatantSpec(HaratCR1, "Harat (Ally)"),
+                CombatantSpec(HaragrimCR5, "Haragrim (Ally)"),
             ],
             combatants_per_column=5,
         ),
