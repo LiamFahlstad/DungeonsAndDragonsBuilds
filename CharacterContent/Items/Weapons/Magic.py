@@ -688,4 +688,27 @@ class TheStorm(AbstractWeapon):
         self.add_weapon_improvement(SetItemName("The Storm"))
 
 
+class ObsidianEmberblade(Shortsword):
+    """A legendary obsidian-like knife burning with fire energy: a Shortsword
+    with +2 to attack rolls (not damage). It glows in the dark, and its wielder
+    can walk on lava and through fire."""
+
+    def base_stats(self) -> None:
+        super().base_stats()
+        self.rarity = ItemRarity.LEGENDARY
+        self.description_text = (
+            "A knife of black, glassy stone, like obsidian, with fire energy burning "
+            "along its edge. You have a +2 bonus to attack rolls made with it.\n"
+            "Ember Glow: The blade glows in the dark, shedding Dim Light in a 10-foot radius.\n"
+            "Firewalker: While you hold it, you can walk on lava as if it were solid ground "
+            "and move through fire, taking no damage from either."
+        )
+
+    def setup_improvements(self) -> None:
+        self.add_weapon_improvement(AddAttackRollBonus(2, "Obsidian Emberblade"))
+        self.add_weapon_improvement(SetItemName("Obsidian Emberblade"))
+        self.add_weapon_improvement(SetItemValue(None))
+        self.add_weapon_improvement(SetItemHomebrew())
+
+
 ### Utility functions

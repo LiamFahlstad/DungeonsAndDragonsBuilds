@@ -19104,7 +19104,8 @@
    "Unarmed Strike  1d20+1  dmg 1d1 -1",
    "Shortsword  1d20+5  dmg 1d6 +3",
    "Scimitar  1d20+5  dmg 1d6 +3",
-   "Longbow  1d20+5  dmg 1d8 +3"
+   "Longbow  1d20+5  dmg 1d8 +3",
+   "Obsidian Emberblade  1d20+7  dmg 1d6 +3"
   ]
  },
  "Y2024_Bard_Valor_Thomas": {

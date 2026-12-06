@@ -353,3 +353,52 @@ class MirinelsBootsOfElvenSpeed(Item):
             improvements=[SpeedBonus(5)],
             is_homebrew=True,
         )
+
+
+class DurmorsBrokenHeart(Item):
+    """A shining, ember-orange ore dropped by the Manifestation of Durmor.
+    Once per Long Rest, its holder adds +10 to one ability check."""
+
+    def __init__(self):
+        super().__init__(
+            "Durmor's Broken Heart",
+            rarity=ItemRarity.RARE,
+            category=ItemCategory.WONDROUS,
+            slots=1,
+            description_text=(
+                "A shining, beautiful orange ore that glows like a live ember, left behind "
+                "when the Manifestation of Durmor fell. It is warm to the touch, and something "
+                "deep inside it still beats faintly.\n\n"
+                "Heart of the Mountain: When you make an ability check while carrying this ore, "
+                "you can add a +10 bonus to the check. Once you use this property, you can't "
+                "use it again until you finish a Long Rest."
+            ),
+            is_homebrew=True,
+        )
+
+
+class TheBurningCape(Item):
+    """A cape whose edges burn but never burn out. Once per Long Rest, as a
+    Bonus Action, it releases a shower of embers: either reveal invisible and
+    hidden things within 30 feet for 1 minute, or end one condition."""
+
+    def __init__(self, is_wearing: bool = True):
+        super().__init__(
+            "The Burning Cape",
+            rarity=ItemRarity.RARE,
+            category=ItemCategory.WONDROUS,
+            slots=1,
+            description_text=(
+                "A heavy cape whose edges smoulder with living flame. It burns, but it never "
+                "burns out, and it never harms its wearer.\n\n"
+                "Shower of Embers: As a Bonus Action, you spread the cape and release a shower "
+                "of embers. Choose one of the following effects:\n"
+                "1) Reveal: For 1 minute, invisible creatures and objects, hidden markings, "
+                "tracks, and concealed passages within 30 feet of you glow with a faint orange light.\n"
+                "2) Cleanse: End one condition affecting you or one creature you can see within "
+                "30 feet of you.\n"
+                "Once you use this property, you can't use it again until you finish a Long Rest."
+            ),
+            is_wearing=is_wearing,
+            is_homebrew=True,
+        )

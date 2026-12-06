@@ -204,3 +204,10 @@ class Y2024BardValorCloverCharacterBuilder(CharacterBuilder):
             "Adventure to Ashelm",
             items=[(Items.MirinelsBootsOfElvenSpeed(), 1)],
         )
+        # Wrath of Durmor: the Obsidian Emberblade, a legendary fire-burning
+        # Shortsword (+2 to attack rolls, glows in the dark, walks on lava
+        # and through fire).
+        self.add_adventuring_gear(
+            "Wrath of Durmor",
+            weapons=[Weapons.ObsidianEmberblade()],
+        )

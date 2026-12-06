@@ -158,3 +158,10 @@ class Y2024MonkElementsKiviJattiCharacterBuilder(CharacterBuilder):
             "Adventure to Ashelm",
             items=[(Items.CurseEnergyBandage(), 1)],
         )
+        # Wrath of Durmor: Durmor's Broken Heart, the ember-like ore the
+        # Manifestation of Durmor left behind (+10 to one ability check per
+        # Long Rest).
+        self.add_adventuring_gear(
+            "Wrath of Durmor",
+            items=[(Items.DurmorsBrokenHeart(), 1)],
+        )

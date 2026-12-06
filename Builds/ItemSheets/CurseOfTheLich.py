@@ -73,6 +73,27 @@ def generate_adventure_to_ashelm_item_sheet():
     )
 
 
+def generate_wrath_of_durmor_item_sheet():
+    """Generate item sheet for the party's Wrath of Durmor loot."""
+    writer = HtmlCharacterSheetWriter()
+
+    weapons = [
+        Weapons.ObsidianEmberblade(),  # Clover
+    ]
+
+    items = [
+        (Items.DurmorsBrokenHeart(), 1),  # Kivi
+        (Items.TheBurningCape(), 1),  # Obmar
+    ]
+
+    writer.write_item_sheet(
+        title="Wrath of Durmor",
+        output_path="Output/ItemSheets/CurseOfTheLich/WrathOfDurmor.html",
+        weapons=weapons,
+        items=items,
+    )
+
+
 def generate_starting_equipment_item_sheet():
     """Generate item sheet for the party's starting equipment."""
     writer = HtmlCharacterSheetWriter()

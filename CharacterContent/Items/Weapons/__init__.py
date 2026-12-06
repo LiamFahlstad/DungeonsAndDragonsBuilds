@@ -130,4 +130,5 @@ from .Magic import (
     Lightning,
     Thunder,
     TheStorm,
+    ObsidianEmberblade,
 )

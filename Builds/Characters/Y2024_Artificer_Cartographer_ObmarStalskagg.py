@@ -16,7 +16,7 @@ from CharacterContent.Classes.SubClasses2024.ArtificerCartographer import (
 )
 from CharacterContent.Features.CharacterFeats import Backgrounds, OriginFeats
 from CharacterContent.Features.CombatFeatures import FightingStyles
-from CharacterContent.Items import Armor, Weapons
+from CharacterContent.Items import Armor, Items, Weapons
 from CharacterContent.Species import Dwarf
 from CharacterContent.ToolProficiencies.Proficiencies import (
     CalligraphersSupplies,
@@ -161,4 +161,11 @@ class Y2024ArtificerCartographerObmarStalskaggCharacterBuilder(CharacterBuilder)
         self.add_adventuring_gear(
             "Adventure to Ashelm",
             weapons=[Weapons.SulvesburgsFolly()],
+        )
+        # Wrath of Durmor: The Burning Cape (once per Long Rest, a Bonus
+        # Action shower of embers that reveals hidden things or ends a
+        # condition).
+        self.add_adventuring_gear(
+            "Wrath of Durmor",
+            items=[(Items.TheBurningCape(), 1)],
         )

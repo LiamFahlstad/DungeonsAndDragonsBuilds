@@ -204,4 +204,6 @@ from .Wondrous import (
     GauntletsOfStrength,
     CurseEnergyBandage,
     MirinelsBootsOfElvenSpeed,
+    DurmorsBrokenHeart,
+    TheBurningCape,
 )
