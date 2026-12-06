@@ -23,6 +23,7 @@ from Combat.EncounterConfig import (
     validate,
 )
 from Combat.EncounterLogs import prepared_log
+from Combat.Fight.rebuild import Definitions, combatant_from_definition
 from Combat.Monsters.CR_0.monsters import Wolf
 from Combat.Monsters.CR_1.monsters import Tiger
 from Combat.Scenario import CombatScenario
@@ -108,7 +109,9 @@ def test_an_entry_matching_a_member_and_an_ally_is_ambiguous():
 def test_the_log_is_set_up_with_the_party_allies_first_and_marked():
     combatants = prepared_log(DEN, [])["combatants"]
     assert [c["name"] for c in combatants] == [GREYPAW, "Tiger"]
-    greypaw, tiger = combatants
+    # As how to build them: built, the ally is marked.
+    definitions = Definitions.of([], DEN)
+    greypaw, tiger = (combatant_from_definition(c, definitions) for c in combatants)
     assert PartyAllies.is_party_ally(greypaw) and greypaw["death_saves"]
     assert not PartyAllies.is_party_ally(tiger)
 

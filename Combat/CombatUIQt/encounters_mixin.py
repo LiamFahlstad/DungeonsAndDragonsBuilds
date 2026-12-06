@@ -38,7 +38,8 @@ from Combat.LogFiles import BrokenLogError, read_json
 from Combat.PlayerCombatant import combatant_from_stat_block
 from Combat.Scenario import CombatScenario
 from Combat.Effects.modifiers import hit_point_maximum
-from Combat.Fight.log import take_combatants_from
+from Combat.Fight.log import join_fight, take_combatants_from
+from Combat.Fight.rebuild import Definitions
 
 from .state import CombatWindowState
 
@@ -138,14 +139,18 @@ class EncountersMixin(CombatWindowState):
         )
         _LOG.info(f"Set up {path} from {scenario.name}'s config")
 
-    def _open_encounter_log(self, path: Path, restart: bool):
+    def _open_encounter_log(
+        self, path: Path, restart: bool, scenario: CombatScenario | None = None
+    ):
         """Play the current scenario's prepared log at `path`: continue the
         fight saved in it, or (`restart`) put it back to its prepared state
         first, keeping a backup. A restart also takes that fight out of the
         player log, and the party goes back to how they were before it.
         Continuing a fight the GM ended reopens it. The party in the window
-        becomes the players the log lists."""
-        scenario = self._scenario(self._scenario_name)
+        becomes the players the log lists. `scenario` is the encounter's
+        (by default, the window's of that name)."""
+        if scenario is None:
+            scenario = self._scenario(self._scenario_name)
         if restart and scenario is not None:
             fresh = prepared_log(
                 scenario,
@@ -168,7 +173,7 @@ class EncountersMixin(CombatWindowState):
                 self._rebuild_players_from_log()
         data = read_json(path)
         self._set_party(data.get("players"))
-        self._load_log_from_path(str(path))
+        self._load_log_from_path(str(path), scenario)
         if ENDED_KEY in data:
             self._mark_encounter_ended(None)
         self._refresh_encounter_labels()
@@ -209,7 +214,7 @@ class EncountersMixin(CombatWindowState):
         self.combatants_per_column = scenario.combatants_per_column
         self._scenario_name = scenario.name
         self._clear_encounter_state()
-        self._open_encounter_log(path, restart)
+        self._open_encounter_log(path, restart, scenario)
 
     def _mark_encounter_ended(self, ended_at: str | None):
         """Record in the encounter log and its player-log entry that the fight
@@ -306,15 +311,24 @@ class EncountersMixin(CombatWindowState):
         for char in self.characters:
             # The action economy is a turn's; there are none here.
             char["action_uses"] = {}
+        definitions = Definitions.of(
+            self.characters, party_allies=self._party_ally_specs
+        )
         if data is not None:
-            take_combatants_from(self.fight, data)
+            take_combatants_from(self.fight, data, definitions)
             return
-        take_combatants_from(self.fight, {"combatants": self._party_allies_now()})
-        self._carry_summons_over(self.log_file)
+        join_fight(self.fight, self._party_allies_now(definitions))
+        self._carry_summons_over(self.log_file, definitions)
 
-    def _party_allies_now(self) -> list[dict]:
+    def _party_allies_now(self, definitions: Definitions | None = None) -> list[dict]:
         """The party's allies, as the player log says they are now (at full
-        Hit Points without one): what the next encounter starts them with."""
+        Hit Points without one): what the next encounter starts them with.
+        The earlier logs are read with their allies built from
+        `definitions` (by default, the party's)."""
+        if definitions is None:
+            definitions = Definitions.of(
+                self.characters, party_allies=self._party_ally_specs
+            )
         allies = []
         for spec in self._party_ally_specs:
             for combatant in spec.build():
@@ -326,6 +340,7 @@ class EncountersMixin(CombatWindowState):
                             char["name"],
                             self.player_log_data["sessions"],
                             self.player_log_file,
+                            read_log=definitions.read_log,
                         ),
                     )
                 self._apply_bloodied_condition(char)

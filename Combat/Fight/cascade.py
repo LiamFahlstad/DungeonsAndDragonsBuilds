@@ -45,6 +45,7 @@ from .effect_options import feature_action_cost
 from .falling import land_fallers
 from .health import DEAD, bloodied_change, death_state, regain_hit_points
 from .health import resync_bloodied
+from .logger import Logger
 from .player_knowledge import note_health
 from .resources import counted_action_lack, go_ahead_anyway, use_action
 from .saves import is_immune_to
@@ -405,14 +406,27 @@ def leave_wild_shape(
 # ---- Concentration ----
 
 
-def clear_concentration_if_unused(char: dict):
-    """Remove Concentrating if no remaining active spell on char still needs it."""
+def clear_concentration_if_unused(logger: Logger, char: dict):
+    """Remove Concentrating if no remaining active spell on char still needs
+    it, logged so replaying the log takes it off too."""
     if any(e.get("concentration") for e in char.get("active_spells") or []):
         return
     char.pop("concentration_checks", None)
     conditions = char.get("conditions", [])
-    if CombatStatus.CONCENTRATING.value in conditions:
-        conditions.remove(CombatStatus.CONCENTRATING.value)
+    concentrating = CombatStatus.CONCENTRATING.value
+    if concentrating in conditions:
+        conditions.remove(concentrating)
+        logger.log(
+            f"{char['name']} is no longer concentrating",
+            note_turn=False,
+            character=char["name"],
+            action=Action.REMOVE_CONDITION,
+            value={
+                "condition": concentrating,
+                "source_name": char["name"],
+                "target_name": char["name"],
+            },
+        )
 
 
 def end_concentration_spells(
@@ -550,5 +564,5 @@ def forget_effect_on(step: Step, target: dict, condition: str):
                     character=char["name"],
                     value={"condition": entry["name"]},
                 )
-                clear_concentration_if_unused(char)
+                clear_concentration_if_unused(step, char)
                 step.result.change(char)

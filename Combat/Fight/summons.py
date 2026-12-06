@@ -9,6 +9,7 @@ vanishing at 0 Hit Points or dropping with its owner is here too, logged
 (SummonsMixin)."""
 
 from pathlib import Path
+from typing import Callable
 
 import Combat.PlayerLog as PlayerLog
 from Combat.Definitions import Action, CombatStatus, Phase
@@ -16,6 +17,7 @@ from Combat.Effects.active_effects import held_by_concentration
 from Combat.LogFiles import read_json
 from Combat.Summons import (
     CHOICE_KEY,
+    SLOT_KEY,
     VANISHED_REASON,
     SummonOption,
     carried_state,
@@ -40,8 +42,10 @@ from Model.Content.Feature import Feature
 from Model.Content.Summons import SummonContext, SummonLifetime, SummonSpec
 
 from .cascade import apply_bloodied, end_concentration_spells
+from .combatant import FROM_KEY
 from .falling import land_fallers
 from .fight import Fight
+from .rebuild import note_start
 from .stats import _default_stats
 from .step import Step
 
@@ -118,15 +122,22 @@ def already_summoned_options(fight: Fight) -> list[SummonOption]:
 
 
 def carry_summons_over(
-    fight: Fight, player_log_file: Path, player_log_data: dict, log_path: Path
+    fight: Fight,
+    player_log_file: Path,
+    player_log_data: dict,
+    log_path: Path,
+    read_log: Callable[[Path], dict] = read_json,
 ):
     """Start the fight of the encounter log at `log_path` (one not started
     yet) with the party's summons the last encounter left out, as it left
-    them: their card (as it was built), Hit Points, conditions and choice.
-    One dismissed or replaced since (Action.DISMISS) stays gone (last_seen).
-    A long rest since ends a Reanimated Companion and rests a drake (its
-    SummonSpec's lifetime). The played logs are the player log's sessions
-    (player_log_data, the file at player_log_file)."""
+    them: their Hit Points, conditions, choice and slot, built anew from
+    their owner's sheet (an older log's, which holds it whole, with the card
+    it was built with then: keep_card). One dismissed or replaced since
+    (Action.DISMISS) stays gone (last_seen). A long rest since ends a
+    Reanimated Companion and rests a drake (its SummonSpec's lifetime). The
+    played logs are the player log's sessions (player_log_data, the file at
+    player_log_file), read with `read_log` (one that keeps only how to build
+    its summons needs Definitions.read_log)."""
     ref = PlayerLog.log_ref(player_log_file, log_path)
     # Each encounter log played, with whether a long rest came after it.
     played: list[tuple[dict, bool]] = []
@@ -138,7 +149,7 @@ def carry_summons_over(
             continue
         path = PlayerLog.resolve_log(player_log_file, session["log"])
         if path.exists():
-            played.append((read_json(path), False))
+            played.append((read_log(path), False))
     taken = {c["name"] for c in fight.characters}
     new: list[dict] = []
     for owner in [c for c in fight.characters if c.get("_is_player")]:
@@ -160,20 +171,29 @@ def carry_summons_over(
                 # An older log's hidden one, prepared with the encounter.
                 here = next((c for c in fight.characters if c["name"] in names), None)
                 if here is None:
-                    ctx = SummonContext(choice=state.get(CHOICE_KEY))
+                    ctx = SummonContext(
+                        choice=state.get(CHOICE_KEY),
+                        slot_level=seen[0].get(SLOT_KEY),
+                    )
                     here = create(sheet, feature, spec, ctx, taken)[0]
                     here["name"] = numbered(name, taken)
                     new.append(here)
                 else:
                     mark(here, sheet, feature, spec)
-                keep_card(here, seen[0])
+                if FROM_KEY not in seen[0]:
+                    keep_card(here, seen[0])
                 taken.add(here["name"])
                 here.update(state)
                 del here["hidden_from_players"]
+                note_start(here, _CARRIED)
     # Before the fight: there's no turn order yet.
     for char in new:
         char["stats"] = _default_stats()
     fight.characters[:] = place_after_owners(fight.characters, new)
+
+
+# What a summon carried over starts its fight with (Summons.carried_state).
+_CARRIED = ("hp", "temp_hp", "conditions")
 
 
 def _earlier_names(
@@ -264,6 +284,13 @@ def summons_die_with(step: Step, owner: dict):
         found = summon_source(step.fight, summon)
         if found is not None and not found[3].drops_with_owner:
             continue
+        lost = {
+            "hp_delta": -summon["hp"],
+            "temp_delta": -summon.get("temp_hp", 0),
+            "reason": f"{owner['name']} died",
+            "target_name": summon["name"],
+            "knockout": True,
+        }
         summon["hp"] = 0
         summon["temp_hp"] = 0
         apply_bloodied(step, summon)
@@ -273,6 +300,8 @@ def summons_die_with(step: Step, owner: dict):
             f"{summon['name']} drops to 0 HP: {owner['name']} died"
             + (" (its Death Burst goes off)" if burst else ""),
             character=summon["name"],
+            action=Action.LOSE_HIT_POINTS,
+            value=lost,
         )
         if not vanish_at_zero_hp(step, summon):
             step.result.change(summon)

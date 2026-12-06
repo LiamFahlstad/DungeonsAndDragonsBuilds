@@ -69,6 +69,7 @@ from Combat.Fight.summons import (
 )
 from .state import CombatWindowState
 from .steps import run_step
+from Combat.Fight.rebuild import Definitions
 from Combat.Fight.stats import _default_stats
 from .styles import QSS
 from .undo import undoable
@@ -390,13 +391,19 @@ class SummonsMixin(CombatWindowState):
         Points: Combat/Fight/summons.py's summons_die_with."""
         run_step(self, summons_die_with, owner)
 
-    def _carry_summons_over(self, log_path: Path):
+    def _carry_summons_over(self, log_path: Path, definitions: Definitions):
         """Start the encounter log at `log_path` (one not started yet) with
-        the party's summons the last encounter left out (carry_summons_over)."""
+        the party's summons the last encounter left out (carry_summons_over),
+        reading the earlier logs with their summons built from
+        `definitions`."""
         if not self.player_log_file:
             return
         carry_summons_over(
-            self.fight, self.player_log_file, self.player_log_data, log_path
+            self.fight,
+            self.player_log_file,
+            self.player_log_data,
+            log_path,
+            read_log=definitions.read_log,
         )
 
     def _already_summoned_options(self) -> list[SummonOption]:

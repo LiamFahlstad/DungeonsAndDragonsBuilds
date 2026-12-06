@@ -30,7 +30,7 @@ from Model.Content.CombatModifiers import AtTurnEnd, AtTurnStart
 from Combat.Effects.triggers import InitiativeOutcome
 from Combat.Summons import follows_owner, numbered, place_after_owners
 
-from Combat.Fight.stats import _default_stats
+from Combat.Fight.rebuild import ad_hoc_combatant, note_start
 from Combat.Fight.saves import ability_modifier_of
 from .state import CombatWindowState
 from .undo import undoable
@@ -348,22 +348,8 @@ class TurnsMixin(CombatWindowState):
         appended to the end of the turn order (it'll get a turn once the
         order cycles round to it) once combat is underway."""
         name = self._unique_name(name)
-        char = {
-            "name": name,
-            "create_name": name,
-            "hp": hp,
-            "max_hp": hp,
-            "ac": ac,
-            "temp_hp": 0,
-            "conditions": [],
-            "visibility_states": [],
-            "death_saves_fail": 0,
-            "death_saves_success": 0,
-            "stats": _default_stats(),
-            "spell_slots": {},
-            "Ability Scores": {},
-            "Saving Throws": {},
-        }
+        # Its name, HP and AC are its definition, which its log keeps.
+        char = ad_hoc_combatant(name, hp, ac)
         self.characters.append(char)
         # Not public: the GM may be about to hide it. The rows show it if not.
         self._log_event(f"{name} added to the encounter", note_turn=False, public=False)
@@ -514,6 +500,8 @@ class TurnsMixin(CombatWindowState):
             hp = self._positive_int(hp_input.text())
             if hp is not None:
                 char["hp"] = char["max_hp"] = hp
+                # Not its definition's: reopening the fight starts it here.
+                note_start(char, ("hp", "max_hp"))
 
         # An initiative group is sorted (and tie-broken) as one, so its
         # members stay together and take one turn.

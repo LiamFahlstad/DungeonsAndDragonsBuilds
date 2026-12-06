@@ -668,18 +668,22 @@ def test_an_encounters_allies_start_on_the_partys_side(tmp_path):
 
     spec = next(e for e in CAMPAIGN.encounters if e.id == "wrath_of_durmor")
     scenario = CombatScenario.from_spec(spec, CAMPAIGN.party_spec)
+    from Combat.Fight.rebuild import Definitions, rebuilt_combatants
+
     log = prepared_log(scenario, [])
+    # As opening the encounter builds them from the log.
+    combatants = rebuilt_combatants(log, Definitions.of([], scenario))
     allies = encounter_ally_names(scenario)
     assert [n.split(" (")[0] for n in allies] == ["Greypaw", "Harat"]
-    sides = {c["name"]: on_party_side(c) for c in log["combatants"]}
+    sides = {c["name"]: on_party_side(c) for c in combatants}
     assert all(sides[name] for name in allies)
     assert not sides["Goblin King"]
 
     from Combat.Arena.arena import place_new
 
     settings = ArenaSettings()
-    place_new(log["combatants"], settings)
-    by_name = {c["name"]: c for c in log["combatants"]}
+    place_new(combatants, settings)
+    by_name = {c["name"]: c for c in combatants}
     rule = settings.distance_rule
     for name in allies:
         assert min(c.col for c in footprint(by_name[name], rule)) == 0, name

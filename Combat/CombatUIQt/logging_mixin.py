@@ -23,8 +23,10 @@ from Combat.EncounterLogs import (
 from Combat.LogFiles import read_json, write_json
 from Combat.PlayerCombatant import combatant_from_character
 from Combat.PlayerLog import has_round_events, session_label
+from Combat.Scenario import CombatScenario
 from Combat.Effects.modifiers import hit_point_maximum
 
+from Combat.Fight.rebuild import Definitions
 from Combat.Fight.log import (
     apply_replay_action,
     continue_fight,
@@ -208,17 +210,25 @@ class LoggingMixin(CombatWindowState):
             self._on_turn_changed()
             self.attack_roll_input.setText(point.attack_roll_text)
 
-    def _load_log_from_path(self, path: str):
+    def _load_log_from_path(self, path: str, scenario: CombatScenario | None = None):
         """Play the encounter log at `path`: its combatants join the players
         already in the window, on the initiative screen for a fight that
-        hasn't started, or straight into combat to continue one."""
+        hasn't started, or straight into combat to continue one. Its
+        monsters, allies and summons are built from their definitions in the
+        code (Combat/Fight/rebuild.py): those of `scenario` (by default,
+        the one the log names, among the window's), the party's allies and
+        the players' summons. One the code no longer has stops it with
+        MissingDefinition, naming it."""
         data = read_json(path)
-        take_combatants_from(self.fight, data)
+        if scenario is None:
+            scenario = next(
+                (s for s in self._scenarios if s.name == data.get("encounter")),
+                None,
+            )
+        definitions = Definitions.of(self.characters, scenario, self._party_ally_specs)
+        take_combatants_from(self.fight, data, definitions)
         # A log prepared before encounter allies were marked: they're on the
         # party's side all the same (the arena plan's R9).
-        scenario = next(
-            (s for s in self._scenarios if s.name == data.get("encounter")), None
-        )
         if scenario is not None:
             PartyAllies.mark_encounter_allies(
                 self.characters, encounter_ally_names(scenario)
@@ -244,8 +254,8 @@ class LoggingMixin(CombatWindowState):
         self._use_log_file(Path(path))
         self.current_turn_idx = 0
         if not has_round_events(data):
-            self._carry_summons_over(Path(path))
-            self._carry_party_allies_over(Path(path))
+            self._carry_summons_over(Path(path), definitions)
+            self._carry_party_allies_over(Path(path), definitions)
             self.phase = Phase.INITIATIVE
             self.initiative_order = []
             self._switch_to_initiative()
@@ -255,11 +265,12 @@ class LoggingMixin(CombatWindowState):
         continue_fight(self.fight, data)
         self._switch_to_combat()
 
-    def _carry_party_allies_over(self, log_path: Path):
+    def _carry_party_allies_over(self, log_path: Path, definitions: Definitions):
         """Bring the party's allies in the encounter log at `log_path` (one
         not started yet) to how the player log says they are now: as the
         last fight left them, healed by short rests since, or rested to full
-        by a long rest (Combat/PartyAllies.py)."""
+        by a long rest (Combat/PartyAllies.py). The earlier logs are read
+        with their allies built from `definitions`."""
         if not self.player_log_file:
             return
         changed = PartyAllies.carry_over(
@@ -267,6 +278,7 @@ class LoggingMixin(CombatWindowState):
             self.player_log_data["sessions"],
             self.player_log_file,
             log_path,
+            read_log=definitions.read_log,
         )
         for char in changed:
             char["spell_slots"] = slots_by_level(char.get("spell_slots"))

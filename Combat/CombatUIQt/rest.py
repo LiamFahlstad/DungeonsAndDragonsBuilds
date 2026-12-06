@@ -29,10 +29,12 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+import Combat.PartyAllies as PartyAllies
 import Combat.PlayerLog as PlayerLog
 from Combat.Campaign import Campaign
 from Combat.Definitions import Action
 from Combat.Effects.modifiers import hit_point_maximum
+from Combat.Fight.rebuild import note_start
 from Combat.Fight.rests import (
     SHORT_REST_CADENCES,
     heal_with_hit_dice,
@@ -187,6 +189,10 @@ def short_rest_dialog(app: CombatAppQt, parent: QWidget | None = None) -> QDialo
             if regained.came_to:
                 app._remove_condition_from(char, Condition.UNCONSCIOUS.value)
             app._apply_bloodied_condition(char)
+            # An ally of an encounter not started yet starts its fight here
+            # (its log keeps no state until then; the rest is the player
+            # log's): reopening the fight starts it here too.
+            note_start(char, PartyAllies.CARRIED_KEYS)
             hp_labels[char["name"]].setText(
                 f"{char['hp']}/{hit_point_maximum(char)} HP"
             )

@@ -26,6 +26,7 @@ from CharacterContent.Features.SubClassFeatures.Artificer.ArtificerReanimatorFea
     ReanimatedCompanion,
 )
 from Combat.CombatUIQt import CombatAppQt
+from Combat.Fight.combatant import FROM_KEY
 from Combat.Fight.player_knowledge import _can_be_seen
 from Combat.Definitions import Action
 from Combat.Effects.active_effects import KEY as ACTIVE_EFFECTS
@@ -111,7 +112,9 @@ def _spec_of(sheet: Character, feature_name: str) -> tuple[Feature, SummonSpec]:
 
 def _old_style(char: dict, hidden: bool = True) -> dict:
     """char as logs from before summons were made on demand stored it."""
-    old = {k: v for k, v in char.items() if not k.startswith("summon_")}
+    old = {
+        k: v for k, v in char.items() if not k.startswith("summon_") and k != FROM_KEY
+    }
     old["companion_of"] = char[SUMMON_OF_KEY]
     if CHOICE_KEY in char:
         old["companion_choice"] = char[CHOICE_KEY]
@@ -552,6 +555,26 @@ def test_a_summon_that_dies_with_its_owner_isnt_bloodied(tmp_path):
     for _ in range(3):
         ui._apply_failed_death_save(dessie)
     assert reanimated["hp"] == 0 and "Bloodied" not in reanimated["conditions"]
+
+
+def test_a_summon_that_died_with_its_owner_is_still_down_when_the_fight_reopens(
+    tmp_path,
+):
+    # Its drop is an event (Action.LOSE_HIT_POINTS), which the reopened
+    # fight replays onto it, built again from Dessie's sheet.
+    ui = _in_fight(tmp_path)
+    dessie = _char(ui, "Dessie")
+    _summon(ui, "Dessie")
+    _hit(ui, _char(ui, "Tiger"), _char(ui, REANIMATED), 12)
+    _hit(ui, _char(ui, "Tiger"), dessie, dessie["hp"])
+    for _ in range(3):
+        ui._apply_failed_death_save(dessie)
+    left = _char(ui, REANIMATED)
+    ui._load_encounter(DEN, restart=False)
+    again = _char(ui, REANIMATED)
+    for key in ("hp", "temp_hp", "conditions", "stats"):
+        assert again[key] == left[key], key
+    assert again["hp"] == 0
 
 
 # ---------------------------------------------------------------------------
@@ -1049,15 +1072,21 @@ def test_a_summon_dismissed_and_summoned_again_is_still_out(tmp_path, monkeypatc
     assert _char(ui, DRAKE)[CHOICE_KEY] == "Acid"
 
 
-def test_a_carried_summon_keeps_its_card_until_its_summoned_again(tmp_path):
+def test_an_older_logs_carried_summon_keeps_its_card_until_its_summoned_again(
+    tmp_path,
+):
     ui = _in_fight(tmp_path)
     _summon(ui, "Hanna", "Cold")
-    # The Den's log holds the drake as it was built: here as if Hanna's
+    # An older log held the drake whole, as it was built: here as if Hanna's
     # sheet had changed since (fewer Hit Points, a lower AC).
     assert ui.log_file is not None
     data = json.loads(_log_text(ui))
-    (logged,) = [c for c in data["combatants"] if c["name"] == DRAKE]
-    logged.update(hp=15, max_hp=15, ac=15)
+    whole = json.loads(json.dumps(_char(ui, DRAKE), cls=LogJSONEncoder))
+    whole = {k: v for k, v in whole.items() if k != FROM_KEY and k[0] != "_"}
+    whole.update(hp=15, max_hp=15, ac=15)
+    data["combatants"] = [
+        whole if c["name"] == DRAKE else c for c in data["combatants"]
+    ]
     ui.log_file.write_text(json.dumps(data), encoding="utf-8")
     ui._load_encounter(LAIR, restart=False)
     drake = _char(ui, DRAKE)
@@ -1067,6 +1096,46 @@ def test_a_carried_summon_keeps_its_card_until_its_summoned_again(tmp_path):
     _summon(ui, "Hanna", "Cold")
     drake = _char(ui, DRAKE)
     assert (drake["hp"], drake["max_hp"], drake["ac"]) == (20, 20, 16)
+
+
+def test_a_carried_summon_is_built_from_its_owners_sheet_as_it_is_now(tmp_path):
+    ui = _in_fight(tmp_path)
+    _summon(ui, "Hanna", "Cold")
+    _hit(ui, _char(ui, "Tiger"), _char(ui, DRAKE), 4)
+    # The Den's log keeps how to build the drake, never its card.
+    assert ui.log_file is not None
+    data = json.loads(_log_text(ui))
+    (logged,) = [c for c in data["combatants"] if c["name"] == DRAKE]
+    assert logged[FROM_KEY] == {
+        "kind": "summon",
+        "owner": "Hanna",
+        "source": "feature:Drake Companion",
+        "spec": "Drake Companion",
+        "choice": "Cold",
+        "slot": None,
+    }
+    assert not {"hp", "max_hp", "ac", "traits", "actions"} & set(logged)
+    # Its Hit Points are replayed from the Den's events; its card is
+    # Hanna's sheet's now (Decision 3, Notes/lean-encounter-logs-plan.md).
+    ui._load_encounter(LAIR, restart=False)
+    drake = _char(ui, DRAKE)
+    assert (drake["hp"], drake["max_hp"], drake["ac"]) == (16, 20, 16)
+    assert [e.damage_types for e in drake["damage_immunities"]] == [["Cold"]]
+
+
+def test_a_carried_summon_starts_where_it_was_left_when_its_fight_reopens(tmp_path):
+    ui = _in_fight(tmp_path)
+    _summon(ui, "Hanna", "Cold")
+    _hit(ui, _char(ui, "Tiger"), _char(ui, DRAKE), 4)
+    ui._load_encounter(LAIR, restart=False)
+    assert _char(ui, DRAKE)["hp"] == 16
+    _start(ui, Hanna=15, Dessie=5)
+    _hit(ui, _char(ui, "Tiger"), _char(ui, DRAKE), 3)
+    # Reopened, it's built again, at the 16 HP it came in with, and the
+    # Lair's 3 damage replayed.
+    ui._load_encounter(LAIR, restart=False)
+    drake = _char(ui, DRAKE)
+    assert (drake["hp"], drake["max_hp"], drake[CHOICE_KEY]) == (13, 20, "Cold")
 
 
 # ---------------------------------------------------------------------------

@@ -43,6 +43,7 @@ from Combat.Arena.ranges import AttackRange, RangeCheck
 from Combat.Effects.sight import Seen
 from Combat.Fight.asker import Asker
 from Combat.Fight.logger import Logger
+from Combat.Fight.rebuild import Definitions
 from Combat.Fight.fight import Fight
 from Combat.Effects.triggers import (
     AttackOutcome,
@@ -535,7 +536,7 @@ class CombatWindowState:
     def _summons_die_with(self, owner: dict):
         raise NotImplementedError("SummonsMixin._summons_die_with")
 
-    def _carry_summons_over(self, log_path: Path):
+    def _carry_summons_over(self, log_path: Path, definitions: Definitions):
         raise NotImplementedError("SummonsMixin._carry_summons_over")
 
     def _already_summoned_options(self) -> list[SummonOption]:
@@ -753,7 +754,7 @@ class CombatWindowState:
     def _hp_not_set(char: dict) -> bool:
         raise NotImplementedError("TurnsMixin._hp_not_set")
 
-    def _load_log_from_path(self, path: str):
+    def _load_log_from_path(self, path: str, scenario: CombatScenario | None = None):
         raise NotImplementedError("LoggingMixin._load_log_from_path")
 
     def _log_event(

@@ -17,14 +17,22 @@ encounter is opened, the player log brings it to how it is now (carry_over):
 
 Like a player, it makes Death Saving Throws at 0 Hit Points instead of dying
 (`death_saves`), so one that went down can be healed: it joins the next fight
-as it was left. Players are replayed from events, but an ally's state is
-read from the logs' combatants: the log keeps them current."""
+as it was left. How it left an earlier fight is read from that fight's log:
+from its combatants as an older log keeps them whole, or, as a log keeps
+only how to build it again, from it built again and the log's events
+replayed onto it (the `read_log` the window passes:
+Combat/Fight/rebuild.py's Definitions.read_log). An ally brought to how it is
+now starts its fight there: that's kept with how to build it (START_KEY), so
+reopening the fight starts it there too."""
 
+import copy
 from pathlib import Path
+from typing import Callable
 
 import Combat.PlayerLog as PlayerLog
 from Combat.Definitions import Action
 from Combat.Effects.active_effects import ending_conditions
+from Combat.Fight.combatant import FROM_KEY, START_KEY, DefinitionKind
 from Combat.LogFiles import read_json
 from Core.Definitions import Condition
 
@@ -44,9 +52,11 @@ CARRIED_KEYS = (
 
 def mark(char: dict) -> dict:
     """char (a combatant's dict) as a party ally: tracked between fights,
-    and making death saves at 0 Hit Points like a player."""
+    and making death saves at 0 Hit Points like a player, built again from
+    the party's allies (FROM_KEY)."""
     char[PARTY_ALLY_KEY] = True
     char["death_saves"] = True
+    char.setdefault(FROM_KEY, {"kind": DefinitionKind.PARTY_ALLY.value})
     return char
 
 
@@ -109,12 +119,15 @@ def ally_state(
     sessions: list[dict],
     player_log_path: str | Path,
     skip_log: str | None = None,
+    read_log: Callable[[Path], dict] = read_json,
 ) -> dict | None:
     """How the party ally called `name` is now, going by the player log's
     `sessions` (see the module docstring), as the CARRIED_KEYS to update
     its full-HP dict with; None when it's as its stat block says (nothing
     since the last long rest has it). `skip_log` is the "log" of the entry
-    not to read: the encounter being opened."""
+    not to read: the encounter being opened. `read_log` reads an encounter
+    log with its party allies as it left them (one that keeps only how to
+    build them needs Definitions.read_log)."""
     state: dict | None = None
     for session in sessions:
         kind = session.get("type")
@@ -133,7 +146,7 @@ def ally_state(
             path = PlayerLog.resolve_log(player_log_path, session["log"])
             if not path.exists():
                 continue
-            for char in read_json(path).get("combatants", []):
+            for char in read_log(path).get("combatants", []):
                 if char.get("name") == name:
                     state = _left_fight_as(char)
     if state is not None:
@@ -142,12 +155,16 @@ def ally_state(
 
 
 def apply_state(char: dict, state: dict | None):
-    """Bring char (a party ally at full HP) to `state` (ally_state's). Its
-    Hit Points stay within its maximum, as its stat block has it now."""
+    """Bring char (a party ally at full HP) to `state` (ally_state's), which
+    it starts its fight with (START_KEY). Its Hit Points stay within its
+    maximum, as its stat block has it now."""
     if state is None:
         return
     char.update(state)
     char["hp"] = min(char["hp"], char.get("max_hp", char["hp"]))
+    if FROM_KEY in char:
+        start = char[FROM_KEY].setdefault(START_KEY, {})
+        start.update({key: copy.deepcopy(char[key]) for key in state})
 
 
 def carry_over(
@@ -155,16 +172,19 @@ def carry_over(
     sessions: list[dict],
     player_log_path: str | Path,
     log_path: str | Path,
+    read_log: Callable[[Path], dict] = read_json,
 ) -> list[dict]:
     """Bring each party ally among `characters` (the dicts of the encounter
     log at `log_path`, about to be played) to how the player log says it is
-    now. Returns the ones it changed."""
+    now (`read_log` as for ally_state). Returns the ones it changed."""
     ref = PlayerLog.log_ref(player_log_path, log_path)
     changed = []
     for char in characters:
         if not is_party_ally(char):
             continue
-        state = ally_state(char["name"], sessions, player_log_path, skip_log=ref)
+        state = ally_state(
+            char["name"], sessions, player_log_path, skip_log=ref, read_log=read_log
+        )
         if state is not None:
             apply_state(char, state)
             changed.append(char)

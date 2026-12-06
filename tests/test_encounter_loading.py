@@ -242,8 +242,13 @@ def test_a_prepared_log_holds_the_encounter_and_who_takes_part():
         "players": ["Edmund"],
         "round_number": 1,
     }
+    # Its name and how to build it, never its stat block: opening the
+    # encounter builds it from the code (Combat/Fight/rebuild.py).
     (tiger,) = log["combatants"]
-    assert (tiger["name"], tiger["hp"], tiger["max_hp"]) == ("Tiger", 30, 30)
+    assert tiger == {
+        "name": "Tiger",
+        "from": {"kind": "encounter", "create_name": "Tiger"},
+    }
 
 
 def test_a_prepared_log_holds_no_summons_of_who_takes_part():
@@ -352,7 +357,7 @@ def test_restart_backs_up_the_fight_and_takes_it_out_of_the_player_log(tmp_path)
     backup_data = json.loads(backup.read_text())
     assert backup_data[UNDONE_SESSIONS_KEY] == [sessions[1], sessions[3]]
     assert backup_data["round_1"] == old["round_1"]
-    assert json.loads(path.read_text())["combatants"][0]["hp"] == 30
+    assert json.loads(path.read_text())["combatants"] == fresh["combatants"]
 
 
 def test_the_prepare_tool_writes_nothing_while_the_config_has_problems(tmp_path):

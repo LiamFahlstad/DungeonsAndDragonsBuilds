@@ -9,11 +9,10 @@ every log whose fight hasn't started (empty_log). Opening the encounter sets
 the log up from the config (prepare_log), as
 
     {"encounter": <id>, "title": ..., "players": [<who takes part>],
-     "round_number": 1, "combatants": [<allies, monsters, full HP>]}
+     "round_number": 1, "combatants": [<allies, monsters: name and "from">]}
 
 and the combat window then adds one "round_<n>" list of events per round
-played, keeping "combatants" (HP, conditions, ...) and "round_number"
-current, and once combat has started ORDER_KEY (everyone's names, players
+played, keeping "combatants" and "round_number" current, and once combat has started ORDER_KEY (everyone's names, players
 too, in turn order) and TURN_KEY (whose turn it is), which continuing the
 fight starts from. Each event is {"text": ..., "character": ..., "action": ...,
 "value": ...}; the last three are there when the event changed someone's
@@ -21,6 +20,12 @@ state (damage, a spell slot, a condition, ...), which is what the party's
 state is replayed from (see Combat/PlayerLog.py). Logs written before that
 hold plain text strings. An event players may read on the player link also has
 PUBLIC_KEY, set when it was logged; without it, it stays the GM's.
+
+A combatant in "combatants" is its name, how to build it again from the code
+(Combat/Fight/combatant.py's FROM_KEY) and, once the fight is going, its fight
+state; its Hit Points, conditions, death saves, spell slots and statistics
+are replayed from the events, like the party's (Combat/Fight/rebuild.py).
+Older logs hold each combatant whole, stat block and all, and still open.
 
 A log without any events is a fight that never got going, so there is
 nothing in it to continue. A fight the GM ended (End Encounter) has ENDED_KEY,
@@ -37,11 +42,12 @@ from pathlib import Path
 
 import attr
 
-import Combat.PartyAllies as PartyAllies
+from Combat.Definitions import Action
 from Combat.Effects.active_effects import KEY as ACTIVE_EFFECTS_KEY
+from Combat.Fight.combatant import FROM_KEY, START_KEY, DefinitionKind
 from Combat.LogFiles import read_json, write_json
 from Combat.PlayerCombatant import combatant_from_stat_block
-from Combat.PlayerLog import ENCOUNTER, has_round_events, log_ref
+from Combat.PlayerLog import ENCOUNTER, has_round_events, log_ref, round_events
 from Core.Dice import Dice
 from Model.Creatures.MonsterAbilities import MonsterAbility
 
@@ -164,30 +170,42 @@ def _plain(data: dict) -> dict:
 
 def prepared_log(scenario, players: list[str], sheets: dict | None = None) -> dict:
     """What the log of `scenario` (a CombatScenario) starts as: its header,
-    round 1, and its allies and monsters at full HP. `players` are the
-    character names of the party members taking part. The party's allies
-    taking part come first, marked as such (Combat/PartyAllies.py), so
-    opening the encounter can bring them to how they are now; the
-    encounter's own allies are marked too, as on the party's side. Players'
-    summons aren't in it: they join when they're summoned, or when one is
-    still out from an earlier encounter (Combat/Summons.py). `sheets` (the party's
-    Characters by name) is accepted for the callers that pass it; older logs
-    were prepared with a hidden companion for each player from them."""
+    round 1, and its allies and monsters, each as its name and how to build
+    it (FROM_KEY: Notes/lean-encounter-logs-plan.md), never its stat block:
+    opening the encounter builds them from the code, at full HP. `players`
+    are the character names of the party members taking part. The party's
+    allies taking part come first (Combat/PartyAllies.py), so opening the
+    encounter can bring them to how they are now; then the encounter's own
+    allies, on the party's side. Players' summons aren't in it: they join
+    when they're summoned, or when one is still out from an earlier
+    encounter (Combat/Summons.py). `sheets` (the party's Characters by name)
+    is accepted for the callers that pass it; older logs were prepared with a
+    hidden companion for each player from them."""
     return {
         "encounter": scenario.name,
         "title": scenario.display_title,
         "players": list(players),
         "round_number": 1,
         "combatants": [
-            PartyAllies.mark(combatant_from_stat_block(c))
+            _definition_of(c, DefinitionKind.PARTY_ALLY)
             for c in scenario.build_party_allies()
         ]
+        + [_definition_of(c, DefinitionKind.ENCOUNTER) for c in scenario.allies()]
         + [
-            PartyAllies.mark_encounter_ally(combatant_from_stat_block(c))
-            for c in scenario.allies()
-        ]
-        + [combatant_from_stat_block(c) for c in scenario.build_combatants()],
+            _definition_of(c, DefinitionKind.ENCOUNTER)
+            for c in scenario.build_combatants()
+        ],
     }
+
+
+def _definition_of(stat_block, kind: DefinitionKind) -> dict:
+    """A prepared log's entry for the combatant `stat_block` makes: its name
+    and how to build it again."""
+    char = combatant_from_stat_block(stat_block)
+    origin: dict[str, str] = {"kind": kind.value}
+    if kind is DefinitionKind.ENCOUNTER:
+        origin["create_name"] = char["create_name"]
+    return {"name": char["name"], FROM_KEY: origin}
 
 
 def encounter_ally_names(scenario) -> list[str]:
@@ -302,10 +320,35 @@ def read_log_status(path: str | Path | None) -> EncounterLogStatus | None:
     return EncounterLogStatus(
         round_number=data.get("round_number", 1),
         total=len(combatants),
-        standing=sum(1 for c in combatants if c.get("hp", 0) > 0),
+        standing=sum(1 for c in combatants if _standing(c, data)),
         last_played=datetime.fromtimestamp(path.stat().st_mtime),
         ended=ENDED_KEY in data,
     )
+
+
+def _standing(entry: dict, data: dict) -> bool:
+    """Whether the combatant of the log entry `entry` is above 0 Hit Points
+    as the log `data` left it: as an older log holds it, or, as a log keeps
+    only how to build one (FROM_KEY), as its events tell: down once it's
+    knocked out, up again once it regains Hit Points, is revived or is
+    summoned again."""
+    if "hp" in entry:
+        return entry["hp"] > 0
+    name = entry.get("name")
+    up = entry.get(FROM_KEY, {}).get(START_KEY, {}).get("hp", 1) > 0
+    for event in round_events(data):
+        action, value = event["action"], event.get("value")
+        if action == Action.SUMMON and isinstance(value, dict):
+            up = up or name in (value.get("names") or [])
+        if event.get("character") != name or not isinstance(value, dict):
+            continue
+        if action in (Action.DAMAGE, Action.LOSE_HIT_POINTS) and value.get("knockout"):
+            up = False
+        elif (action == Action.HEAL and value.get("heal", 0) > 0) or (
+            action == Action.REVIVE
+        ):
+            up = True
+    return up
 
 
 def attempt_entries(

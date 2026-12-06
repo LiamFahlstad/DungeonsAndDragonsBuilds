@@ -17,7 +17,10 @@ feature's summon can be paid for now (its SummonSpec's costs), cost_options.
 
 One that's out stays out as long as its spec's lifetime says (a Reanimated
 Companion until a long rest, a drake until it drops to 0 Hit Points): the next
-encounter re-creates it as the last one left it (carried_state, last_seen).
+encounter re-creates it as the last one left it (carried_state, last_seen):
+built anew from its owner's sheet as it is now, with the choice and slot it
+was summoned with (FROM_KEY, Notes/lean-encounter-logs-plan.md); only one an
+older log holds whole keeps the card it was built with then (keep_card).
 One that vanishes at 0 Hit Points (vanishes_at_zero_hp: a drake, not a
 Reanimated Companion, whose body stays) leaves the fight then. Summoning,
 dismissing and vanishing are logged as Action.SUMMON and Action.DISMISS
@@ -37,6 +40,7 @@ from dataclasses import dataclass, field
 from Combat.Definitions import Action
 from Combat.Effects.active_effects import ending_conditions
 from Combat.EncounterLogs import LogJSONEncoder
+from Combat.Fight.combatant import FROM_KEY, DefinitionKind
 from Combat.Fight.monster_actions import upgrade_ability_keys, upgrade_damage_entries
 from Combat.PlayerCombatant import combatant_from_stat_block
 from Combat.PlayerLog import is_round_key
@@ -336,10 +340,10 @@ def _card(sheet: Character, spec: SummonSpec, ctx: SummonContext) -> dict:
     stat_block = spec.build(sheet, ctx)
     for feature in sheet.iter_features_with_extensions():
         feature.modify_summon(sheet, spec, stat_block, ctx)
-    return _as_logged(combatant_from_stat_block(stat_block))
+    return as_logged(combatant_from_stat_block(stat_block))
 
 
-def _as_logged(char: dict) -> dict:
+def as_logged(char: dict) -> dict:
     """`char` written as a log writes it and read back as a log is read."""
     plain = json.loads(json.dumps(char, cls=LogJSONEncoder))
     return upgrade_damage_entries(upgrade_ability_keys(plain))
@@ -369,6 +373,14 @@ def create(
             char[CHOICE_KEY] = ctx.choice
         if ctx.slot_level is not None:
             char[SLOT_KEY] = ctx.slot_level
+        char[FROM_KEY] = {
+            "kind": DefinitionKind.SUMMON.value,
+            "owner": owner,
+            "source": feature_source(feature),
+            "spec": spec.name,
+            "choice": ctx.choice,
+            "slot": ctx.slot_level,
+        }
         made.append(char)
     return made
 
@@ -388,11 +400,11 @@ def mark(char: dict, sheet: Character, feature: Feature, spec: SummonSpec):
 
 def keep_card(summon: dict, previous: dict):
     """Give `summon` (made or revealed to carry `previous` over, the same
-    summon as an earlier log left it) the card `previous` was built with: a
-    log keeps a summon's card as it was built, and only summoning it again
-    builds it anew from the owner's sheet (an owner may have levelled up
-    since). Its name, owner, rules and state stay `summon`'s."""
-    previous = upgrade_keys(_as_logged(previous))
+    summon as an older log left it, whole: without FROM_KEY) the card
+    `previous` was built with, as such a log kept it. A summon a newer log
+    holds is built anew from its owner's sheet instead (an owner may have
+    levelled up since). Its name, owner, rules and state stay `summon`'s."""
+    previous = upgrade_keys(as_logged(previous))
     for key, value in previous.items():
         if key in summon and key not in _NOT_CARD_KEYS:
             summon[key] = value

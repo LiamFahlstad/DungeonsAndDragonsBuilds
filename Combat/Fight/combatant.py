@@ -11,9 +11,15 @@ How the keys work:
 
 - A key starting with "_" is fixed for the fight (the Character, feature
   objects, ...). Undo doesn't copy it and the encounter log doesn't save it
-  (Combat/CombatUIQt/undo.py). Every other key is undone and saved.
+  (Combat/CombatUIQt/undo.py). Every other key is undone.
 - A value that's an enum when built from a stat block is its string once
   reloaded from a log (str enums compare equal to their strings).
+- The schema is in sections, each a TypedDict of its own, and Combatant is
+  all of them. What an encounter log saves of a non-player combatant
+  (Notes/lean-encounter-logs-plan.md) follows from them: how to build it
+  again (FROM_KEY), and its FightState keys (FIGHT_STATE_KEYS). Everything
+  else is its definition's (the stat block, rebuilt from the code) or is
+  replayed from the log's events (REPLAYED_KEYS).
 
 This TypedDict is the schema; tests check the code against it
 (tests/test_combatant_keys.py): the builders' keys, the keys a fight saves,
@@ -23,6 +29,7 @@ or from a plain `dict`, so they switch to Combatant module by module as step
 5 moves the fight's code into Combat/Fight/.
 """
 
+from enum import StrEnum
 from typing import Any, Required, TypedDict
 
 from Core.Definitions import CreatureSize
@@ -30,8 +37,33 @@ from Model.Character import Character
 from Model.Creatures.Combatants import Alignment, DamageTypeEntry, MonsterType
 from Model.Creatures.MonsterAbilities import MonsterAbility
 
-Combatant = TypedDict(
-    "Combatant",
+# How a non-player combatant is built again when its fight is reopened: a
+# dict with its DefinitionKind ("kind") and what that kind needs (see
+# Combat/Fight/rebuild.py), and, under "start", what it started the fight
+# with when that isn't its definition's (Hit Points carried over from an
+# earlier fight, or set on the initiative screen).
+FROM_KEY = "from"
+# FROM_KEY's part for what it started the fight with.
+START_KEY = "start"
+
+
+class DefinitionKind(StrEnum):
+    """Where a non-player combatant's definition is: one for each way one
+    joins a fight (FROM_KEY's "kind")."""
+
+    # The encounter's own monsters and allies (its EncounterSpec), by name.
+    ENCOUNTER = "encounter"
+    # The party's allies (PartySpec.allies), by name.
+    PARTY_ALLY = "party ally"
+    # A player's summon: their sheet's feature and SummonSpec, with the
+    # choice and slot level it was summoned with.
+    SUMMON = "summon"
+    # One the GM added by hand: its name, Hit Points and AC are all it is.
+    AD_HOC = "ad hoc"
+
+
+Built = TypedDict(
+    "Built",
     {
         # ---- Set by both builders (Combat/PlayerCombatant.py) ----
         # What the fight calls it: "Goblin 2", "Hanna's Drake Companion".
@@ -46,7 +78,6 @@ Combatant = TypedDict(
         "temp_hp": Required[int],
         # Rules conditions and statuses, by name.
         "conditions": Required[list[str]],
-        "visibility_states": Required[list[str]],
         "death_saves_fail": Required[int],
         "death_saves_success": Required[int],
         # Slots left by level.
@@ -54,10 +85,16 @@ Combatant = TypedDict(
         # By ability short name ("STR").
         "Ability Scores": Required[dict],
         "Saving Throws": Required[dict],
+    },
+    total=False,
+)
+
+StatBlock = TypedDict(
+    "StatBlock",
+    {
         # ---- A monster's stat block (combatant_from_stat_block) ----
         "combatant_type": str,
         "initiative_group": str,
-        "hidden_from_players": bool,
         "cr": str,
         "monster_type": MonsterType | str,
         "monster_type_note": str,
@@ -101,6 +138,13 @@ Combatant = TypedDict(
         "legendary_resistances": int,
         # Makes death saving throws like a player (an NPC ally).
         "death_saves": bool,
+    },
+    total=False,
+)
+
+PlayerKeys = TypedDict(
+    "PlayerKeys",
+    {
         # ---- A player (combatant_from_character) ----
         # Their AC without the Shield they wield; None: they wield none.
         "ac_without_shield": int | None,
@@ -120,7 +164,18 @@ Combatant = TypedDict(
         "_spell_objects": dict,
         "_feature_objects": list,
         "_item_objects": list,
+    },
+    total=False,
+)
+
+FightState = TypedDict(
+    "FightState",
+    {
         # ---- What the fight adds ----
+        # How its visibility and the players' view of it stand (set by the
+        # builders and the encounter config, changed by the GM).
+        "visibility_states": Required[list[str]],
+        "hidden_from_players": bool,
         # Battle statistics (Combat/Fight/stats.py).
         "stats": dict,
         # Lasting effects (Combat/Effects/active_effects.py, ActiveEffect).
@@ -181,10 +236,41 @@ Combatant = TypedDict(
         "encounter_ally": bool,
         # The form a Druid has taken and what it replaced (Combat/WildShape.py).
         "wild_shape": dict[str, Any],
+        # How a non-player combatant is built again (FROM_KEY).
+        "from": dict[str, Any],
     },
     total=False,
 )
 
+
+class Combatant(Built, StatBlock, PlayerKeys, FightState, total=False):
+    """Every key a combatant dict may hold (the module docstring)."""
+
+
 COMBATANT_KEYS: frozenset[str] = (
     Combatant.__required_keys__ | Combatant.__optional_keys__
+)
+
+# What a non-player combatant's state is replayed from the encounter log's
+# events onto (Combat/Fight/replay.py's apply_replay_action), as a player's
+# is from the party's history: never saved on it.
+REPLAYED_KEYS: frozenset[str] = frozenset(
+    {
+        "hp",
+        "temp_hp",
+        "conditions",
+        "death_saves_fail",
+        "death_saves_success",
+        "spell_slots",
+        "stats",
+    }
+)
+
+# What an encounter log saves of a non-player combatant beside its name and
+# FROM_KEY: its FightState, but for what's replayed and the "_" keys, which
+# a log never saves.
+FIGHT_STATE_KEYS: frozenset[str] = frozenset(
+    key
+    for key in FightState.__required_keys__ | FightState.__optional_keys__
+    if not key.startswith("_") and key not in REPLAYED_KEYS and key != FROM_KEY
 )

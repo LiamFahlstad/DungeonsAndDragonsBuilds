@@ -90,7 +90,7 @@ class SpellsMixin(CombatWindowState):
     def _clear_concentration_if_unused(self, char: dict):
         """Remove Concentrating if no remaining active spell on char still
         needs it: Combat/Fight/cascade.py's clear_concentration_if_unused."""
-        clear_concentration_if_unused(char)
+        clear_concentration_if_unused(self.logger, char)
 
     def _end_concentration_spells(self, char: dict, reason: str = "concentration lost"):
         """End char's concentration spells and every effect still linked to

@@ -81,6 +81,21 @@ def is_round_key(key: str) -> bool:
     return key.startswith("round_") and key.split("_", 1)[1].isdigit()
 
 
+def round_events(data: dict) -> list[dict]:
+    """The structured events (with an "action") of an encounter log, in the
+    order they happened: round by round, each round's in its order."""
+    keys = sorted(
+        (key for key in data if is_round_key(key)),
+        key=lambda key: int(key.split("_", 1)[1]),
+    )
+    return [
+        event
+        for key in keys
+        for event in data[key]
+        if isinstance(event, dict) and "action" in event
+    ]
+
+
 def has_round_events(data: dict) -> bool:
     """True if any "round_<n>" list in an encounter log or an old embedded
     player-log session has an entry."""
