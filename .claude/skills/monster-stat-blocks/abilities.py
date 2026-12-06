@@ -4,7 +4,8 @@ Usage (from the repo root):
     python .claude/skills/monster-stat-blocks/abilities.py                # every subclass
     python .claude/skills/monster-stat-blocks/abilities.py MeleeAttack    # just these
 
-For each subclass: its constructor fields with defaults, whether `name` is derived (then you
+For each subclass: its constructor's own arguments (all keyword-only) with defaults, the options
+every ability takes as well, whether `name` is derived (then you
 must not pass `name=`), its docstring, and the text it generates. In the generated text, string
 fields show as <field> so you can see where each one lands. Numbers and enums use their defaults;
 a required field that isn't a string (an attack's `damage`) uses the sample in SAMPLES.
@@ -12,9 +13,9 @@ Because this reads the code itself, it is always current - prefer it over any co
 """
 
 import argparse
-import dataclasses
 import inspect
 import sys
+from enum import Enum
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
@@ -38,12 +39,21 @@ def subclasses() -> list[type]:
     return sorted(found, key=lambda cls: inspect.getsourcelines(cls)[1])
 
 
-def field_text(field: dataclasses.Field) -> str:
-    if field.default is not dataclasses.MISSING:
-        default = field.default
-        shown = f"{type(default).__name__}.{default.name}" if hasattr(default, "name") and hasattr(default, "value") else repr(default)
-        return f"{field.name}={shown}"
-    return field.name
+def own_parameters(cls: type) -> list[inspect.Parameter]:
+    """Its __init__'s named arguments: not the **options every ability takes."""
+    return [
+        p
+        for p in inspect.signature(cls.__init__).parameters.values()
+        if p.name != "self" and p.kind is not inspect.Parameter.VAR_KEYWORD
+    ]
+
+
+def field_text(param: inspect.Parameter) -> str:
+    if param.default is not inspect.Parameter.empty:
+        default = param.default
+        shown = f"{type(default).__name__}.{default.name}" if isinstance(default, Enum) else repr(default)
+        return f"{param.name}={shown}"
+    return param.name
 
 
 def example(cls: type) -> str:
@@ -51,14 +61,13 @@ def example(cls: type) -> str:
         names = ", ".join(sub.__name__ for sub in cls.__subclasses__())
         return f"(a base class: write one of {names})"
     kwargs = {}
-    for field in dataclasses.fields(cls):
-        if not field.init:
-            continue
-        if field.type in (str, "str"):
-            kwargs[field.name] = f"<{field.name}>"
-        elif field.name in SAMPLES and field.default is dataclasses.MISSING:
-            kwargs[field.name] = SAMPLES[field.name]
-        elif field.default is dataclasses.MISSING:
+    for param in own_parameters(cls):
+        required = param.default is inspect.Parameter.empty
+        if param.annotation is str:
+            kwargs[param.name] = f"<{param.name}>"
+        elif param.name in SAMPLES and required:
+            kwargs[param.name] = SAMPLES[param.name]
+        elif required:
             return "(needs non-string required fields; see the source)"
     try:
         instance = cls(**kwargs)
@@ -68,12 +77,15 @@ def example(cls: type) -> str:
 
 
 def describe(cls: type) -> str:
-    fields = [f for f in dataclasses.fields(cls) if f.init]
-    name_derived = not next(f for f in dataclasses.fields(cls) if f.name == "name").init
+    params = own_parameters(cls)
+    arguments = MonsterAbilities.ability_arguments(cls)
+    name_derived = "name" not in arguments
+    shared = [name for name in arguments if name not in {p.name for p in params}]
     doc = inspect.getdoc(cls) or ""
     lines = [
         f"## {cls.__name__}" + ("  (name is derived: don't pass name=)" if name_derived else ""),
-        f"  {cls.__name__}({', '.join(field_text(f) for f in fields)})",
+        f"  {cls.__name__}({', '.join(['*', *(field_text(p) for p in params)])})",
+        f"  also takes, as every ability: {', '.join(shared)}",
     ]
     if doc:
         lines.append("  " + doc.replace("\n", "\n  "))

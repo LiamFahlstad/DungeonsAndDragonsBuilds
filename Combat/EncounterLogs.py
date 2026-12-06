@@ -92,11 +92,14 @@ TURN_PREFIX = re.compile(r"\[(.+?)'s turn\] (.*)", re.DOTALL)
 
 
 class LogJSONEncoder(json.JSONEncoder):
-    """Monster stat-block fields (MonsterAbility, DamageTypeEntry, ...) are plain
-    dataclasses, and the combat model (CombatEffect, its modifiers) attrs
-    classes, not natively JSON-serializable — encode them as dicts."""
+    """Monster stat-block fields (DamageTypeEntry, ...) are plain dataclasses,
+    a MonsterAbility a class that writes itself (to_dict), and the combat
+    model (CombatEffect, its modifiers) attrs classes, not natively
+    JSON-serializable — encode them as dicts."""
 
     def default(self, o):
+        if isinstance(o, MonsterAbility):
+            return o.to_dict()
         if isinstance(o, Dice):
             return str(o)
         if isinstance(o, Enum):

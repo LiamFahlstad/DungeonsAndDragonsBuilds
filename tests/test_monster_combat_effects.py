@@ -50,10 +50,14 @@ from Model.Content.CombatEffect import (
     TurnOf,
 )
 from Model.Creatures.MonsterAbilities import (
+    AttackAbility,
     MeleeAttack,
     MeleeOrRangedAttack,
     MonsterAbility,
+    MonsterCast,
     SavingThrowEffect,
+    ability_arguments,
+    builds_its_effects,
 )
 
 STUTTER = CombatEffect(
@@ -230,6 +234,43 @@ def test_an_old_logs_attack_dice_come_back_as_its_damage():
         long_range_ft=60,
         damage=(CombatDamage("1d4 + 2", DamageType.PIERCING),),
     )
+
+
+def _every_ability_class() -> list[type[MonsterAbility]]:
+    found, todo = [], [MonsterAbility]
+    while todo:
+        kind = todo.pop()
+        found.append(kind)
+        todo += kind.__subclasses__()
+    return [kind for kind in found if kind is not AttackAbility]
+
+
+@pytest.mark.parametrize("kind", _every_ability_class(), ids=lambda k: k.__name__)
+def test_every_ability_keeps_the_arguments_it_is_made_with(kind):
+    """ability_arguments() is what to_dict, from_dict, replace, == and repr
+    read: each class keeps every argument it takes under its own name, so
+    making it again from them (replace) or from its log gives the same
+    ability, and only a class that builds its effects refuses them."""
+    samples = {
+        "name": "Strike",
+        "description": "It strikes.",
+        "damage": (CombatDamage("2d6 + 3", DamageType.FIRE),),
+    }
+    used = {"recharge": 5, "casts": (MonsterCast("Fear", level=3),)}
+    ability = kind(
+        **{k: v for k, v in samples.items() if k in ability_arguments(kind)}, **used
+    )
+    for name in ability_arguments(kind):
+        assert hasattr(ability, name), name
+    assert ability.recharge == 5 and ability.casts == used["casts"]
+    assert ability.replace() == ability
+    assert ability.replace(recharge=6) != ability
+    logged = json.loads(json.dumps(ability, cls=LogJSONEncoder))
+    assert MonsterAbility.from_dict(logged) == ability
+    assert repr(ability).startswith(f"{kind.__name__}(")
+    if builds_its_effects(ability):
+        with pytest.raises(TypeError):
+            kind(**{k: v for k, v in samples.items() if k in ability_arguments(kind)}, combat_effects=())  # type: ignore[call-arg]
 
 
 def test_combat_effects_are_keyword_only():

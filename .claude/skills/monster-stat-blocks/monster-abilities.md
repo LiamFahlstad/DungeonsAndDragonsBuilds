@@ -13,7 +13,7 @@ For each subclass this prints its constructor fields with defaults, whether `nam
 
 ## Rules the code doesn't tell you
 
-- **Never pass `description=`** to a subclass; it is always generated in `__post_init__`.
+- **Never pass `description=`** to a subclass; its `__init__` always builds it from the arguments. A subclass's arguments are keyword-only.
 - **Derived name** (the script marks it): don't pass `name=`. Pass `creature_name=` (the monster's lowercase self-reference, e.g. `"aboleth"`, `"young gold dragon"`) and any `name_suffix=` / `uses=` / `uses_per_day=` the name is built from.
 - **Free name** (attacks, `SavingThrowEffect`, `CastSpellLegendaryAction`, `NamedAttackAction`): pass the flavour name (`"Bite"`, `"Chain Lash (Costs 1 Action)"`).
 - **A proper-name monster** whose text omits "The" ("Garron makes two..."): set `use_article=False` where the class has it (`Multiattack`, `NamedAttackAction`) and pass the exact display name as `creature_name`.
@@ -105,21 +105,22 @@ MonsterAbility(
 Add one only for a pattern with 3+ real occurrences that no subclass covers, or when the user asks. A one-off is simpler as plain text. (Frightful Presence was checked and rejected: its real stat blocks split across two inconsistent phrasings with fewer than 3 occurrences each. Re-check before proposing it again.)
 
 ```python
-@dataclass_decorator
 class NewPattern(MonsterAbility):
     """One-line description of the stat-block pattern this models."""
 
-    creature_name: str = "creature"
-    # ...whatever varies between instances...
-    name: str = field(init=False, default="")          # only if the name is templated text
-    description: str = field(init=False, default="")   # always init=False
-
-    def __post_init__(self):
-        self.name = "..."
-        self.description = f"..."
+    def __init__(
+        self,
+        *,
+        creature_name: str = "creature",
+        # ...whatever varies between instances...
+        **options: Unpack[AbilityOptions],
+    ):
+        self.creature_name = creature_name  # keep every argument under its own name
+        super().__init__("...", f"The {creature_name} ...", **options)
 ```
 
+- These are plain classes, not dataclasses. `ability_arguments()` reads a class's arguments from its `__init__` signature, and the combat log (`to_dict`/`from_dict`), `replace()`, `==` and `repr` rely on it. So **keep every named argument on `self` under its own name**, and pass the rest on with `**options: Unpack[AbilityOptions]` (or `**use: Unpack[AbilityUse]` for a class that builds its own `combat_effects`, like the attacks and `SavingThrowEffect`). `tests/test_monster_combat_effects.py` checks both.
 - Place it at the end of `Model/Creatures/MonsterAbilities.py`, with a docstring that says when it fits. `abilities.py` shows the docstring to every future user.
-- Derive `name` only when it is always the same templated text. Leave it a normal field when it varies per monster (like an attack's name).
-- Reuse `_format_dice_notation` for dice maths.
+- Derive `name` only when it is always the same templated text. Take `name` as an argument when it varies per monster (like an attack's name).
+- Reuse `_stat_block_dice` for a damage entry's "7 (1d10 + 2)".
 - Then convert the monsters that motivated it, and verify as above.

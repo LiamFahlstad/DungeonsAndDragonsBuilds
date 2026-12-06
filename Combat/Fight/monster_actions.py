@@ -8,7 +8,6 @@ generate_monsters.py writes the effects from it
 (Combat/Fight/monster_effect_text.py, Notes/explicit-attributes-plan.md
 Phase 4.3), and an older log's are read as it loads (upgrade_ability_keys)."""
 
-import dataclasses
 import re
 
 import attr
@@ -21,6 +20,7 @@ from Model.Creatures.Combatants import DamageTypeEntry
 from Model.Creatures.MonsterAbilities import (
     MonsterAbility,
     MonsterCast,
+    ability_arguments,
     builds_its_effects,
     stated_reach_and_range,
 )
@@ -287,10 +287,10 @@ def upgrade_ability_keys(char: dict) -> dict:
             ability = _as_logged(ability, data)
         if not any(k in data for k in ABILITY_FIELDS):
             read = read_ability_fields(char, ability, section)
-            ability = dataclasses.replace(ability, **read)
+            ability = ability.replace(**read)
         if "combat_effects" not in data:
             effects = read_ability_effects(ability, section)
-            ability = dataclasses.replace(ability, combat_effects=effects)
+            ability = ability.replace(combat_effects=effects)
         else:
             ability = _with_reach_and_range(ability)
         char[section][i] = ability
@@ -303,9 +303,9 @@ def _as_logged(ability: MonsterAbility, data: dict) -> MonsterAbility:
     every ability has, and the effects its log holds, if any
     (upgrade_ability_keys)."""
     kept = {
-        f.name: getattr(ability, f.name)
-        for f in dataclasses.fields(MonsterAbility)
-        if f.name != "combat_effects"
+        name: getattr(ability, name)
+        for name in ability_arguments(MonsterAbility)
+        if name != "combat_effects"
     }
     kept["description"] = data.get("description", ability.description)
     effects = tuple(CombatEffect.from_dict(e) for e in data.get("combat_effects", ()))
@@ -331,7 +331,7 @@ def _with_reach_and_range(ability: MonsterAbility) -> MonsterAbility:
                 effect, **{k: v for k, v in found.items() if v is not None}
             )
         effects.append(effect)
-    return dataclasses.replace(ability, combat_effects=tuple(effects))
+    return ability.replace(combat_effects=tuple(effects))
 
 
 DAMAGE_ENTRY_KEYS = (
