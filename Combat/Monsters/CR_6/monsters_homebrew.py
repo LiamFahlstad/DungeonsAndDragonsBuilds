@@ -375,13 +375,10 @@ class ManifestationOfDurmor(ExtendedCombatantData):
                     attack_bonus=7,
                     reach_ft=15,
                     range_ft=120,
-                    dice_count=2,
-                    dice_type=DiceType.D6,
-                    damage_bonus=4,
-                    damage_type=DamageType.BLUDGEONING,
-                    secondary_dice_count=1,
-                    secondary_dice_type=DiceType.D6,
-                    secondary_damage_type=DamageType.FIRE,
+                    damage=(
+                        CombatDamage("2d6 + 4", DamageType.BLUDGEONING),
+                        CombatDamage("1d6", DamageType.FIRE),
+                    ),
                     additional_ruling="Slam (melee): if the target is a Large or smaller creature, it has the Prone condition. Lava Lob (ranged): hit or miss, the ground within 5 feet of the target becomes lava until the end of the manifestation's next turn.",
                     hit_notes=(
                         "Lava Lob (ranged): hit or miss, the ground within 5 feet"

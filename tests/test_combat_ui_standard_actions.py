@@ -16,7 +16,7 @@ import random
 import pytest
 
 from Combat.EncounterLogs import _plain
-from Model.Content.CombatEffect import CombatEffect, EffectRoll
+from Model.Content.CombatEffect import CombatDamage, CombatEffect, EffectRoll
 from Model.Creatures.MonsterAbilities import MeleeAttack, MonsterAbility
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QComboBox, QPushButton, QTreeWidget
@@ -81,7 +81,7 @@ from CharacterContent.Features.SubClassFeatures2014.Barbarian.BarbarianPathOfThe
 from CharacterContent.Features.SubClassFeatures2014.Monk.MonkDrunkenMasterFeatures import (
     DrunkenTechnique,
 )
-from Core.Definitions import Ability
+from Core.Definitions import Ability, DamageType
 from Model.Content.CombatTriggers import TriggerEvent
 from tests._combat_ui import make_ui, open_dialog
 from Combat.Effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
@@ -339,7 +339,12 @@ def test_reach_comes_from_the_stat_block():
     # Its attack effect's reach_ft: the text alone isn't read.
     assert reach_ft({"actions": [MonsterAbility("Arm", text)]}) == 5
     # A MeleeAttack's field, also as a saved log gives it back.
-    glaive = MeleeAttack(name="Glaive", attack_bonus=5, reach_ft=15)
+    glaive = MeleeAttack(
+        name="Glaive",
+        attack_bonus=5,
+        reach_ft=15,
+        damage=(CombatDamage("1d10 + 3", DamageType.SLASHING),),
+    )
     logged = MonsterAbility.from_dict(_plain({"a": glaive})["a"])
     assert reach_ft({"actions": [glaive]}) == reach_ft({"actions": [logged]}) == 15
 

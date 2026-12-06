@@ -6,7 +6,6 @@ from Model.Creatures.Combatants import (
     MonsterType,
 )
 from Model.Creatures.MonsterAbilities import (
-    DiceType,
     MeleeAttack,
     MonsterAbility,
     Multiattack,
@@ -100,10 +99,7 @@ class MarshalVirel(ExtendedCombatantData):
                     name="Throat Strike (Recharge 5-6)",
                     attack_bonus=6,
                     reach_ft=5,
-                    dice_count=2,
-                    dice_type=DiceType.D8,
-                    damage_bonus=9,
-                    damage_type=DamageType.PIERCING,
+                    damage=(CombatDamage("2d8 + 9", DamageType.PIERCING),),
                     additional_ruling="The target must succeed on a DC 13 Constitution saving throw or have the Silenced condition (it can't speak or cast spells that require a Verbal component) and can't take Reactions until the end of its next turn.",
                     recharge=5,
                     hit_notes=(
@@ -222,10 +218,7 @@ class GoblinKingCR4(ExtendedCombatantData):
                     name="Scimitar",
                     attack_bonus=5,
                     reach_ft=5,
-                    dice_count=1,
-                    dice_type=DiceType.D6,
-                    damage_bonus=3,
-                    damage_type=DamageType.SLASHING,
+                    damage=(CombatDamage("1d6 + 3", DamageType.SLASHING),),
                 ),
             ],
             bonus_actions=[
@@ -315,10 +308,7 @@ class BraudTheBroad(ExtendedCombatantData):
                     name="Haymaker",
                     attack_bonus=6,
                     reach_ft=5,
-                    dice_count=2,
-                    dice_type=DiceType.D8,
-                    damage_bonus=4,
-                    damage_type=DamageType.BLUDGEONING,
+                    damage=(CombatDamage("2d8 + 4", DamageType.BLUDGEONING),),
                     additional_ruling="If the target is Large or smaller, it must succeed on a DC 14 Strength saving throw or be pushed up to 10 feet straight away from Braud and have the Prone condition.",
                     extra_effects=(
                         CombatEffect(

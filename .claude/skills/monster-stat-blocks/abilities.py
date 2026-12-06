@@ -6,7 +6,8 @@ Usage (from the repo root):
 
 For each subclass: its constructor fields with defaults, whether `name` is derived (then you
 must not pass `name=`), its docstring, and the text it generates. In the generated text, string
-fields show as <field> so you can see where each one lands. Numbers and enums use their defaults.
+fields show as <field> so you can see where each one lands. Numbers and enums use their defaults;
+a required field that isn't a string (an attack's `damage`) uses the sample in SAMPLES.
 Because this reads the code itself, it is always current - prefer it over any copied reference.
 """
 
@@ -18,9 +19,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
+from Core.Definitions import DamageType  # noqa: E402
+from Model.Content.CombatEffect import CombatDamage  # noqa: E402
 from Model.Creatures import MonsterAbilities  # noqa: E402
 
 Base = MonsterAbilities.MonsterAbility
+
+# A value for each required field that isn't a string, to build the example.
+SAMPLES = {"damage": (CombatDamage("1d8 + 3", DamageType.SLASHING),)}
 
 
 def subclasses() -> list[type]:
@@ -41,12 +47,17 @@ def field_text(field: dataclasses.Field) -> str:
 
 
 def example(cls: type) -> str:
+    if cls.__subclasses__():
+        names = ", ".join(sub.__name__ for sub in cls.__subclasses__())
+        return f"(a base class: write one of {names})"
     kwargs = {}
     for field in dataclasses.fields(cls):
         if not field.init:
             continue
         if field.type in (str, "str"):
             kwargs[field.name] = f"<{field.name}>"
+        elif field.name in SAMPLES and field.default is dataclasses.MISSING:
+            kwargs[field.name] = SAMPLES[field.name]
         elif field.default is dataclasses.MISSING:
             return "(needs non-string required fields; see the source)"
     try:

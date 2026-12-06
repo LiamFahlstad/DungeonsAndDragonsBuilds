@@ -6,7 +6,6 @@ from Model.Creatures.Combatants import (
     MonsterType,
 )
 from Model.Creatures.MonsterAbilities import (
-    DiceType,
     LegendaryResistance,
     MeleeAttack,
     MonsterAbility,
@@ -15,7 +14,7 @@ from Model.Creatures.MonsterAbilities import (
 )
 from Core.Definitions import Ability
 from Model.Content.CombatArea import CombatArea, CombatAreaShape
-from Model.Content.CombatEffect import CombatEffect
+from Model.Content.CombatEffect import CombatDamage, CombatEffect
 
 
 class TheHeadlessDragon(ExtendedCombatantData):
@@ -87,19 +86,13 @@ class TheHeadlessDragon(ExtendedCombatantData):
                     name="Rend",
                     attack_bonus=11,
                     reach_ft=10,
-                    dice_count=2,
-                    dice_type=DiceType.D10,
-                    damage_bonus=6,
-                    damage_type=DamageType.SLASHING,
+                    damage=(CombatDamage("2d10 + 6", DamageType.SLASHING),),
                 ),
                 MeleeAttack(
                     name="Tail",
                     attack_bonus=11,
                     reach_ft=15,
-                    dice_count=2,
-                    dice_type=DiceType.D8,
-                    damage_bonus=6,
-                    damage_type=DamageType.BLUDGEONING,
+                    damage=(CombatDamage("2d8 + 6", DamageType.BLUDGEONING),),
                 ),
                 MonsterAbility(
                     name="Sigil Breath (Recharge 5-6)",

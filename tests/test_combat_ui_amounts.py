@@ -28,6 +28,7 @@ from Combat.EncounterLogs import _plain
 from Combat.Monsters.CR_0.monsters import GoblinWarrior, Stirge
 from Combat.Fight.monster_effect_text import read_effects
 from Core.Definitions import DamageType
+from Model.Content.CombatEffect import CombatDamage
 from Model.Creatures.Combatants import BasicCombatantData
 from Model.Creatures.MonsterAbilities import (
     DiceType,
@@ -298,10 +299,7 @@ def test_structured_abilities_read_the_same():
             MeleeAttack(
                 name="Bite",
                 attack_bonus=5,
-                dice_count=2,
-                dice_type=DiceType.D6,
-                damage_bonus=3,
-                damage_type=DamageType.PIERCING,
+                damage=(CombatDamage("2d6 + 3", DamageType.PIERCING),),
             )
         )
     )

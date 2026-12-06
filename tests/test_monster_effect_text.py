@@ -293,7 +293,12 @@ def test_an_old_logs_attack_gets_its_reach_and_range_once():
     char = upgrade_ability_keys({"actions": [old]})
     assert char["actions"][0].combat_effects[0].reach_ft == 10
     assert parse_action(char["actions"][0]).stated_range == (10, None, None)
-    pike = MeleeAttack(name="Pike", attack_bonus=5, reach_ft=10)
+    pike = MeleeAttack(
+        name="Pike",
+        attack_bonus=5,
+        reach_ft=10,
+        damage=(CombatDamage("1d8 + 3", DamageType.SLASHING),),
+    )
     structured = _plain({"a": pike})["a"]
     del structured["type"]  # logged before an ability's class was
     assert upgrade_ability_keys({"actions": [structured]})["actions"] == [pike]

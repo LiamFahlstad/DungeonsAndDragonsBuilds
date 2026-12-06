@@ -101,6 +101,7 @@ class MonsterAbility:
         whose fields its keys are (a MeleeAttack's attack_bonus, reach_ft,
         ...), else a plain MonsterAbility of its name, description and the
         fields every ability has: what the fight reads of it either way."""
+        data = _with_damage(data)
         kind = _logged_type(data)
         hints = typing.get_type_hints(kind)
         return kind(
@@ -167,6 +168,47 @@ def _logged_type(data: dict[str, Any]) -> type[MonsterAbility]:
     return matches[0] if len(matches) == 1 else MonsterAbility
 
 
+# An attack's damage as its fields were before `damage` (dice_count,
+# dice_type, ...): what a log from then holds.
+_OLD_DAMAGE_KEYS = (
+    "dice_count",
+    "dice_type",
+    "damage_bonus",
+    "damage_type",
+    "secondary_dice_count",
+    "secondary_dice_type",
+    "secondary_damage_bonus",
+    "secondary_damage_type",
+)
+
+
+def _with_damage(data: dict[str, Any]) -> dict[str, Any]:
+    """A logged attack's data with its damage as `damage`, the way to_dict
+    writes it, when it was logged with the old fields (dice_count, ...).
+    Any other data as it is: a SavingThrowEffect's dice_count is its own."""
+    if "attack_bonus" not in data or "dice_count" not in data or "damage" in data:
+        return data
+    damage = [
+        {
+            "dice": str(
+                Dice(data["dice_count"], Die(data["dice_type"]), data["damage_bonus"])
+            ),
+            "damage_type": data["damage_type"],
+        }
+    ]
+    if data.get("secondary_dice_count") and data.get("secondary_damage_type"):
+        secondary = Dice(
+            data["secondary_dice_count"],
+            Die(data["secondary_dice_type"]),
+            data.get("secondary_damage_bonus", 0),
+        )
+        damage.append(
+            {"dice": str(secondary), "damage_type": data["secondary_damage_type"]}
+        )
+    kept = {k: v for k, v in data.items() if k not in _OLD_DAMAGE_KEYS}
+    return {**kept, "damage": damage}
+
+
 def _own_fields(kind: type[MonsterAbility]) -> set[str]:
     return {f.name for f in dataclasses.fields(kind)} - _BASE_FIELDS
 
@@ -183,6 +225,8 @@ def _plain(value: Any) -> Any:
         return value.to_dict()
     if isinstance(value, CombatCondition):
         return CombatEffect(conditions=(value,)).to_dict()["conditions"][0]
+    if isinstance(value, CombatDamage):
+        return CombatEffect(damage=(value,)).to_dict()["damage"][0]
     if isinstance(value, tuple):
         return [_plain(v) for v in value]
     return value
@@ -194,6 +238,8 @@ def _decoded(name: str, hint: Any, value: Any) -> Any:
         return tuple(CombatEffect.from_dict(e) for e in value)
     if name == "hit_conditions":
         return CombatEffect.from_dict({"conditions": value}).conditions
+    if name == "damage":
+        return CombatEffect.from_dict({"damage": value}).damage
     if name == "hit_notes":
         return tuple(value)
     if name == "casts":
@@ -235,21 +281,17 @@ class AttackAbility(MonsterAbility):
       5 ft. Hit: 7 (1d8 + 3) Slashing damage."), then `additional_ruling`;
     - `combat_effects`: attack_effect(), its attack row, then
       `extra_effects`.
-    Neither is passed in. What the fields can't say is added:
-    `hit_conditions`, a condition its hit gives, on the attack row;
-    `hit_notes`, that row's notes (a rider the picker can't apply); and
-    `extra_effects`, rows after it (a condition or save its hit brings, with
-    its CombatTrigger, or a variant of the attack)."""
+    Neither is passed in. `damage` is what its hit deals, each with its
+    type, as its attack row has it: `(CombatDamage("2d6 + 4",
+    DamageType.BLUDGEONING), CombatDamage("1d6", DamageType.FIRE))` is "11
+    (2d6 + 4) Bludgeoning damage plus 3 (1d6) Fire damage". What the fields
+    can't say is added: `hit_conditions`, a condition its hit gives, on the
+    attack row; `hit_notes`, that row's notes (a rider the picker can't
+    apply); and `extra_effects`, rows after it (a condition or save its hit
+    brings, with its CombatTrigger, or a variant of the attack)."""
 
     attack_bonus: int = 0
-    dice_count: int = 1
-    dice_type: DiceType = DiceType.D4
-    damage_bonus: int = 0
-    damage_type: DamageType = DamageType.BLUDGEONING
-    secondary_dice_count: int = 0
-    secondary_dice_type: DiceType = DiceType.D4
-    secondary_damage_bonus: int = 0
-    secondary_damage_type: Optional[DamageType] = None
+    damage: tuple[CombatDamage, ...] = field(kw_only=True)
     additional_ruling: str = ""
     hit_conditions: tuple[CombatCondition, ...] = field(default=(), kw_only=True)
     hit_notes: tuple[str, ...] = field(default=(), kw_only=True)
@@ -258,32 +300,19 @@ class AttackAbility(MonsterAbility):
     combat_effects: tuple[CombatEffect, ...] = field(init=False, default=())
 
     def __post_init__(self):
-        hit = " plus ".join(
-            f"{_stat_block_dice(dice)} {damage_type.value} damage"
-            for dice, damage_type in self._rolls()
-        )
-        ruling = f" {self.additional_ruling}" if self.additional_ruling else ""
-        self.description = f"{self._roll_text()} Hit: {hit}.{ruling}"
-        self.combat_effects = (self.attack_effect(), *self.extra_effects)
-
-    def _rolls(self) -> list[tuple[Dice, DamageType]]:
-        """What its hit deals: its damage, then its secondary damage when it
-        has one."""
-        rolls = [
-            (Dice(self.dice_count, self.dice_type, self.damage_bonus), self.damage_type)
-        ]
-        if self.secondary_dice_count > 0 and self.secondary_damage_type is not None:
-            secondary = Dice(
-                self.secondary_dice_count,
-                self.secondary_dice_type,
-                self.secondary_damage_bonus,
+        self.damage = tuple(self.damage)
+        if not self.damage:
+            raise ValueError(f"{self.name}: an attack's hit deals some damage")
+        parts = []
+        for roll in self.damage:
+            if roll.damage_type is None:
+                raise ValueError(f"{self.name}: each damage needs its damage_type")
+            parts.append(
+                f"{_stat_block_dice(roll.dice)} {roll.damage_type.value} damage"
             )
-            rolls.append((secondary, self.secondary_damage_type))
-        return rolls
-
-    def damage(self) -> tuple[CombatDamage, ...]:
-        """What its hit deals, as its attack row has it."""
-        return tuple(CombatDamage(dice, kind) for dice, kind in self._rolls())
+        ruling = f" {self.additional_ruling}" if self.additional_ruling else ""
+        self.description = f"{self._roll_text()} Hit: {' plus '.join(parts)}.{ruling}"
+        self.combat_effects = (self.attack_effect(), *self.extra_effects)
 
     def attack_effect(self) -> CombatEffect:
         """Its attack row, all from its fields."""
@@ -291,7 +320,7 @@ class AttackAbility(MonsterAbility):
         return CombatEffect(
             roll=EffectRoll.ATTACK,
             attack_bonus=self.attack_bonus,
-            damage=self.damage(),
+            damage=self.damage,
             conditions=self.hit_conditions,
             notes=self.hit_notes,
             reach_ft=reach,
@@ -344,7 +373,6 @@ class RangedAttack(AttackAbility):
     """A standard ranged attack action (AttackAbility): thrown weapons, bows,
     ranged spell-like attacks."""
 
-    damage_type: DamageType = DamageType.PIERCING
     range_ft: int = 30
     long_range_ft: Optional[int] = None
 
@@ -762,7 +790,6 @@ class MeleeOrRangedAttack(AttackAbility):
     appended directly after the bonus, e.g. " (with Advantage if the target
     is inside the revenant's space)"."""
 
-    damage_type: DamageType = DamageType.PIERCING
     attack_bonus_note: str = ""
     reach_ft: int = 5
     range_ft: int = 30

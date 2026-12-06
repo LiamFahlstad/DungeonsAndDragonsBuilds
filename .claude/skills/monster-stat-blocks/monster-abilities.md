@@ -17,7 +17,7 @@ For each subclass this prints its constructor fields with defaults, whether `nam
 - **Derived name** (the script marks it): don't pass `name=`. Pass `creature_name=` (the monster's lowercase self-reference, e.g. `"aboleth"`, `"young gold dragon"`) and any `name_suffix=` / `uses=` / `uses_per_day=` the name is built from.
 - **Free name** (attacks, `SavingThrowEffect`, `CastSpellLegendaryAction`, `NamedAttackAction`): pass the flavour name (`"Bite"`, `"Chain Lash (Costs 1 Action)"`).
 - **A proper-name monster** whose text omits "The" ("Garron makes two..."): set `use_article=False` where the class has it (`Multiattack`, `NamedAttackAction`) and pass the exact display name as `creature_name`.
-- **Two damage types on one hit** ("14 (2d8 + 5) Piercing damage plus 4 (1d8) Fire damage"): all three attack classes support this through their `secondary_*` fields.
+- **An attack's damage is `damage=`**, one `CombatDamage` per damage type, as its attack row has it: `damage=(CombatDamage("2d8 + 5", DamageType.PIERCING), CombatDamage("1d8", DamageType.FIRE))` writes "14 (2d8 + 5) Piercing damage plus 4 (1d8) Fire damage". It is required, and each needs its `damage_type`. (`SavingThrowEffect` still has `dice_count` / `dice_type` / `damage_bonus`.)
 - **Never pass `combat_effects=`** to an attack (`MeleeAttack`, `RangedAttack`, `MeleeOrRangedAttack`, all `AttackAbility`): its attack row is built from its fields (see below).
 - **Free text that names a DC** but doesn't fit `SavingThrowEffect`: a plain `MonsterAbility` whose `combat_effects` has the save with its `dc` (the More Info dialog's save-chance table and the picker read it there, never from the text). A casting ability's DC is the stat block's `spell_save_dc`.
 
@@ -60,7 +60,7 @@ The combat UI never reads an ability's text (Notes/explicit-attributes-plan.md, 
 
 **Every action, bonus action, reaction and legendary action whose text has an attack, save, damage, condition or Hit Points needs `combat_effects`**: `tests/test_monster_effect_text.py` fails otherwise.
 
-**A structured attack builds its own** (Notes/monster-ability-effects-plan.md): its attack row (attack bonus, damage and secondary damage, reach and range) comes from its fields, and you add only what they can't say:
+**A structured attack builds its own** (Notes/monster-ability-effects-plan.md): its attack row (attack bonus, damage, reach and range) comes from its fields, and you add only what they can't say:
 - `hit_conditions=(CombatCondition(Condition.PRONE),)`: a condition its hit gives, on the attack row itself;
 - `hit_notes=("Also: ...",)`: the attack row's notes, for a rider the picker can't apply;
 - `extra_effects=(CombatEffect(...),)`: rows after it, such as a condition or save its hit brings (`trigger=CombatTrigger(TriggerEvent.HIT, optional=False, after="Bite", largest_target=CreatureSize.MEDIUM)`, `spends_use=False`) or a variant of the attack (Harald's "Clanbreaker Axe (Vessel active)").

@@ -37,7 +37,7 @@ from Combat.Monsters.CR_6.monsters_homebrew import ManifestationOfDurmor
 from Combat.Monsters.CR_8.monsters import FrostGiant
 from Combat.Monsters.CR_9.monsters_homebrew import TheBellSaint
 from Combat.PlayerCombatant import combatant_from_stat_block
-from Core.Definitions import Ability, DamageType, Die
+from Core.Definitions import Ability, DamageType
 from Core.Rules import SPELL_SAVE_DC_BASE
 from Model.Content.ActionType import ActionType
 from Model.Content.CombatEffect import (
@@ -49,7 +49,11 @@ from Model.Content.CombatEffect import (
     TurnEdge,
     TurnOf,
 )
-from Model.Creatures.MonsterAbilities import MeleeAttack, MonsterAbility
+from Model.Creatures.MonsterAbilities import (
+    MeleeAttack,
+    MeleeOrRangedAttack,
+    MonsterAbility,
+)
 
 STUTTER = CombatEffect(
     roll=EffectRoll.SAVE,
@@ -99,11 +103,10 @@ def test_a_structured_attack_builds_its_effects_from_its_fields():
         name="Claw",
         attack_bonus=3,
         reach_ft=10,
-        dice_type=Die.D6,
-        damage_bonus=1,
-        damage_type=DamageType.SLASHING,
-        secondary_dice_count=1,
-        secondary_damage_type=DamageType.FIRE,
+        damage=(
+            CombatDamage("1d6 + 1", DamageType.SLASHING),
+            CombatDamage("1d4", DamageType.FIRE),
+        ),
         hit_conditions=(CombatCondition("Grappled"),),
         hit_notes=("Escape DC 11.",),
         extra_effects=(prone,),
@@ -128,10 +131,63 @@ def test_a_structured_attack_builds_its_effects_from_its_fields():
     )
     with pytest.raises(TypeError):
         MeleeAttack(name="Claw", combat_effects=(prone,))  # type: ignore[call-arg]
+    with pytest.raises(ValueError):
+        MeleeAttack(name="Claw", damage=())
+    with pytest.raises(ValueError):
+        MeleeAttack(name="Claw", damage=(CombatDamage("1d6", None),))
     # The log keeps what was added, and rebuilds the rest from the fields.
     logged = json.loads(json.dumps(claw, cls=LogJSONEncoder))
     assert "combat_effects" not in logged
     assert MonsterAbility.from_dict(logged) == claw
+
+
+def test_an_old_logs_attack_dice_come_back_as_its_damage():
+    """A log from before an attack's `damage` (step 5 of
+    Notes/monster-ability-effects-plan.md) has its dice_count, dice_type,
+    ... instead, and no `type`: read as the same attack."""
+    old = {
+        "name": "Smash",
+        "attack_bonus": 4,
+        "reach_ft": 5,
+        "dice_count": 1,
+        "dice_type": 6,
+        "damage_bonus": 1,
+        "damage_type": "Bludgeoning",
+        "secondary_dice_count": 1,
+        "secondary_dice_type": 4,
+        "secondary_damage_bonus": 0,
+        "secondary_damage_type": "Fire",
+        "additional_ruling": "",
+    }
+    assert MonsterAbility.from_dict(old) == MeleeAttack(
+        name="Smash",
+        attack_bonus=4,
+        damage=(
+            CombatDamage("1d6 + 1", DamageType.BLUDGEONING),
+            CombatDamage("1d4", DamageType.FIRE),
+        ),
+    )
+    # No secondary damage: its unused secondary fields are dropped too.
+    dagger = {
+        "name": "Dagger",
+        "attack_bonus": 4,
+        "attack_bonus_note": "",
+        "reach_ft": 5,
+        "range_ft": 20,
+        "long_range_ft": 60,
+        "dice_count": 1,
+        "dice_type": 4,
+        "damage_bonus": 2,
+        "damage_type": "Piercing",
+        "additional_ruling": "",
+    }
+    assert MonsterAbility.from_dict(dagger) == MeleeOrRangedAttack(
+        name="Dagger",
+        attack_bonus=4,
+        range_ft=20,
+        long_range_ft=60,
+        damage=(CombatDamage("1d4 + 2", DamageType.PIERCING),),
+    )
 
 
 def test_combat_effects_are_keyword_only():

@@ -316,10 +316,7 @@ class SerCaldusTheVowOfSilence(ExtendedCombatantData):
                     name="Silencing Blade",
                     attack_bonus=5,
                     reach_ft=5,
-                    dice_count=2,
-                    dice_type=DiceType.D6,
-                    damage_bonus=3,
-                    damage_type=DamageType.SLASHING,
+                    damage=(CombatDamage("2d6 + 3", DamageType.SLASHING),),
                 ),
                 MonsterAbility(
                     name="Rite of Silence (3/Day)",
@@ -413,10 +410,7 @@ class GreypawCR3(ExtendedCombatantData):
                     name="Bite",
                     attack_bonus=6,
                     reach_ft=5,
-                    dice_count=2,
-                    dice_type=DiceType.D8,
-                    damage_bonus=4,
-                    damage_type=DamageType.PIERCING,
+                    damage=(CombatDamage("2d8 + 4", DamageType.PIERCING),),
                     additional_ruling="If the target is a Medium or smaller creature, it must succeed on a DC 12 Strength saving throw or be knocked Prone.",
                     hit_notes=(
                         "Also: If the target is a Medium or smaller creature, it must succeed on a DC 12 Strength saving throw or be knocked Prone",
@@ -489,10 +483,7 @@ class MirelleTheGildedKnight(ExtendedCombatantData):
                     name="Gilded Greatsword",
                     attack_bonus=5,
                     reach_ft=10,
-                    dice_count=2,
-                    dice_type=DiceType.D6,
-                    damage_bonus=3,
-                    damage_type=DamageType.SLASHING,
+                    damage=(CombatDamage("2d6 + 3", DamageType.SLASHING),),
                     additional_ruling="Once per turn, if Mirelle had Advantage on the attack roll and the target is Medium or smaller, the target also has the Prone condition.",
                     # Its text would read as Prone on every hit: it's only
                     # with Advantage, so it's the GM's to add.

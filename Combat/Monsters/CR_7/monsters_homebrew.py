@@ -6,7 +6,6 @@ from Model.Creatures.Combatants import (
     MonsterType,
 )
 from Model.Creatures.MonsterAbilities import (
-    DiceType,
     LegendaryResistance,
     MeleeAttack,
     MonsterAbility,
@@ -90,10 +89,7 @@ class TheCrownWithoutAKing(ExtendedCombatantData):
                     name="Crown Spike",
                     attack_bonus=7,
                     reach_ft=5,
-                    dice_count=2,
-                    dice_type=DiceType.D6,
-                    damage_bonus=2,
-                    damage_type=DamageType.PIERCING,
+                    damage=(CombatDamage("2d6 + 2", DamageType.PIERCING),),
                 ),
                 MonsterAbility(
                     name="Coronation (Recharge 5-6)",

@@ -36,8 +36,8 @@ from Combat.Fight.monster_actions import parse_action
 from Combat.Effects.sight import NO_SIGHT
 from Combat.EncounterLogs import _plain
 from Combat.Fight.monster_effect_text import read_effects, read_reach_and_range
-from Core.Definitions import Ability
-from Model.Content.CombatEffect import CombatEffect, EffectRoll
+from Core.Definitions import Ability, DamageType
+from Model.Content.CombatEffect import CombatDamage, CombatEffect, EffectRoll
 from Model.Content.CombatModifiers import AttackKind
 from Model.Creatures.MonsterAbilities import (
     MeleeAttack,
@@ -145,18 +145,42 @@ def test_a_structured_attack_gives_its_fields():
     a RangedAttack's `range_ft` / `long_range_ft` are read as fields, in the
     stat block and in the dict a saved log keeps; a freeform ability's are
     its attack effect's. No text is read."""
-    pike = parse_action(MeleeAttack(name="Pike", attack_bonus=5, reach_ft=10))
+    pike = parse_action(
+        MeleeAttack(
+            name="Pike",
+            attack_bonus=5,
+            reach_ft=10,
+            damage=(CombatDamage("1d8 + 3", DamageType.PIERCING),),
+        )
+    )
     bow = parse_action(
-        RangedAttack(name="Longbow", attack_bonus=4, range_ft=150, long_range_ft=600)
+        RangedAttack(
+            name="Longbow",
+            attack_bonus=4,
+            range_ft=150,
+            long_range_ft=600,
+            damage=(CombatDamage("1d8 + 3", DamageType.PIERCING),),
+        )
     )
     spear = parse_action(
-        MeleeOrRangedAttack(name="Spear", attack_bonus=4, range_ft=20, long_range_ft=60)
+        MeleeOrRangedAttack(
+            name="Spear",
+            attack_bonus=4,
+            range_ft=20,
+            long_range_ft=60,
+            damage=(CombatDamage("1d8 + 3", DamageType.PIERCING),),
+        )
     )
     assert monster_action_range(pike, "Pike") == AttackRange(10, what="Pike")
     assert monster_action_range(bow) == AttackRange(normal_ft=150, long_ft=600)
     assert monster_action_range(spear) == AttackRange(5, 20, 60)
     # A saved log's structured attack comes back with its fields.
-    pike_15 = MeleeAttack(name="Pike", attack_bonus=5, reach_ft=15)
+    pike_15 = MeleeAttack(
+        name="Pike",
+        attack_bonus=5,
+        reach_ft=15,
+        damage=(CombatDamage("1d8 + 3", DamageType.PIERCING),),
+    )
     logged = MonsterAbility.from_dict(_plain({"a": pike_15})["a"])
     assert monster_action_range(parse_action(logged)) == AttackRange(15)
     text = "Melee Attack Roll: +6, reach 10 ft. Hit: 9."

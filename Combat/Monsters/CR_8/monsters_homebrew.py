@@ -6,7 +6,6 @@ from Model.Creatures.Combatants import (
     MonsterType,
 )
 from Model.Creatures.MonsterAbilities import (
-    DiceType,
     MeleeAttack,
     MonsterAbility,
     Multiattack,
@@ -103,10 +102,7 @@ class HaraldCursed(ExtendedCombatantData):
                     name="Clanbreaker Axe",
                     attack_bonus=8,
                     reach_ft=5,
-                    dice_count=1,
-                    dice_type=DiceType.D12,
-                    damage_bonus=5,
-                    damage_type=DamageType.SLASHING,
+                    damage=(CombatDamage("1d12 + 5", DamageType.SLASHING),),
                     additional_ruling="While Vessel of Noc'tra is active, the target also takes 7 (2d6) Necrotic damage.",
                     extra_effects=(
                         CombatEffect(
