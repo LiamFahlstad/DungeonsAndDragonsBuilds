@@ -19,9 +19,9 @@ from Model.Content.CombatEffect import CombatEffect, EffectRoll, attack_kind_of
 from Model.Content.CombatModifiers import AttackKind
 from Model.Creatures.Combatants import DamageTypeEntry
 from Model.Creatures.MonsterAbilities import (
-    AttackAbility,
     MonsterAbility,
     MonsterCast,
+    builds_its_effects,
     stated_reach_and_range,
 )
 from Model.Creatures.MonsterAbilityText import ABILITY_FIELDS, name_alone
@@ -256,8 +256,10 @@ def upgrade_ability_keys(char: dict) -> dict:
     (tests/test_monster_ability_text.py, tests/test_monster_effect_text.py).
     One with any is kept as logged. An attack effect logged before it had
     its reach and range (Phase 4.5) gets them from the text the same way.
-    A structured attack (AttackAbility) builds its effects from its fields,
-    so it needs neither. None of this reads one that to_dict wrote (it has
+    One whose class now builds its effects from its fields (an
+    AttackAbility) comes back as a plain MonsterAbility with the effects it
+    had then, logged or read from its text the same way: its fields alone
+    wouldn't give its riders (Molten Strike's Prone). None of this reads one that to_dict wrote (it has
     a `type`)."""
     from Combat.Fight.monster_effect_text import (
         read_ability_effects,
@@ -274,21 +276,40 @@ def upgrade_ability_keys(char: dict) -> dict:
     # Read once every section is objects: a field's reading asks for the
     # names of the monster's other abilities (picker_names).
     for section, i, data in logged:
-        if "type" in data:
-            continue  # to_dict wrote it: it has all it had
         ability = char[section][i]
+        if "type" in data:
+            # to_dict wrote it: it has all it had. It logs no effects for a
+            # class that builds them, so ones it has were logged before.
+            if builds_its_effects(ability) and "combat_effects" in data:
+                char[section][i] = _as_logged(ability, data)
+            continue
+        if builds_its_effects(ability):
+            ability = _as_logged(ability, data)
         if not any(k in data for k in ABILITY_FIELDS):
             read = read_ability_fields(char, ability, section)
             ability = dataclasses.replace(ability, **read)
-        if isinstance(ability, AttackAbility):
-            pass  # its effects are its fields'
-        elif "combat_effects" not in data:
+        if "combat_effects" not in data:
             effects = read_ability_effects(ability, section)
             ability = dataclasses.replace(ability, combat_effects=effects)
         else:
             ability = _with_reach_and_range(ability)
         char[section][i] = ability
     return char
+
+
+def _as_logged(ability: MonsterAbility, data: dict) -> MonsterAbility:
+    """`ability`, logged before `type` as a class that now builds its
+    effects, as a plain MonsterAbility of its name, its text, the fields
+    every ability has, and the effects its log holds, if any
+    (upgrade_ability_keys)."""
+    kept = {
+        f.name: getattr(ability, f.name)
+        for f in dataclasses.fields(MonsterAbility)
+        if f.name != "combat_effects"
+    }
+    kept["description"] = data.get("description", ability.description)
+    effects = tuple(CombatEffect.from_dict(e) for e in data.get("combat_effects", ()))
+    return MonsterAbility(**kept, combat_effects=effects)
 
 
 def _with_reach_and_range(ability: MonsterAbility) -> MonsterAbility:
