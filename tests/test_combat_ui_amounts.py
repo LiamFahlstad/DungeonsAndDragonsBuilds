@@ -31,7 +31,6 @@ from Core.Definitions import DamageType
 from Model.Content.CombatEffect import CombatDamage
 from Model.Creatures.Combatants import BasicCombatantData
 from Model.Creatures.MonsterAbilities import (
-    DiceType,
     MeleeAttack,
     MonsterAbility,
     SavingThrowEffect,
@@ -313,9 +312,7 @@ def test_structured_abilities_read_the_same():
                 ability=Ability.DEXTERITY,
                 dc=13,
                 target="one creature",
-                dice_count=2,
-                dice_type=DiceType.D6,
-                damage_type=DamageType.ACID,
+                damage=(CombatDamage("2d6", DamageType.ACID),),
             )
         )
     )

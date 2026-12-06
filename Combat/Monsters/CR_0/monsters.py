@@ -18,7 +18,6 @@ from Model.Creatures.Combatants import (
 from Model.Creatures.MonsterAbilities import (
     MonsterCast,
     Amphibious,
-    DiceType,
     Flyby,
     Illumination,
     MagicResistance,
@@ -1794,23 +1793,12 @@ class ConstrictorSnake(ExtendedCombatantData):
                     ability=Ability.STRENGTH,
                     dc=12,
                     target="one Medium or smaller creature the snake can see within 5 feet",
-                    dice_count=3,
-                    dice_type=DiceType.D4,
-                    damage_bonus=0,
-                    damage_type=DamageType.BLUDGEONING,
-                    failure_effect="and the target has the Grappled condition (escape DC 12)",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.STRENGTH,
-                            dc=12,
-                            damage=(CombatDamage("3d4", DamageType.BLUDGEONING),),
-                            conditions=(CombatCondition(Condition.GRAPPLED),),
-                            notes=(
-                                "Also: and the target has the Grappled condition (escape DC 12)",
-                            ),
-                        ),
+                    damage=(CombatDamage("3d4", DamageType.BLUDGEONING),),
+                    failure_conditions=(CombatCondition(Condition.GRAPPLED),),
+                    save_notes=(
+                        "Also: and the target has the Grappled condition (escape DC 12)",
                     ),
+                    failure_effect="and the target has the Grappled condition (escape DC 12)",
                 ),
             ],
             bonus_actions=[],
@@ -2387,15 +2375,9 @@ class DraconicSpirit(ExtendedCombatantData):
                     name="Rend",
                     description="Melee Attack Roll: Bonus equals your spell attack modifier, reach 10 feet. Hit:1d6 + 4 + the spell's level Piercing damage.",
                 ),
-                SavingThrowEffect(
+                MonsterAbility(
                     name="Breath Weapon",
-                    ability=Ability.DEXTERITY,
-                    dc="equals your spell save DC",
-                    target="each creature in a 30-foot Cone",
-                    dice_count=0,
-                    damage_type=None,
-                    failure_effect="2d6 damage of a type this spirit has Resistance to (your choice when you cast the spell).",
-                    success_effect="Half damage.",
+                    description="Dexterity Saving Throw: DC equals your spell save DC, each creature in a 30-foot Cone. Failure: 2d6 damage of a type this spirit has Resistance to (your choice when you cast the spell). Success: Half damage.",
                     combat_effects=(
                         CombatEffect(
                             roll=EffectRoll.SAVE,
@@ -2551,27 +2533,18 @@ class Dretch(ExtendedCombatantData):
                     ability=Ability.CONSTITUTION,
                     dc=11,
                     target="each creature in a 10-foot Emanation originating from the dretch",
-                    dice_count=0,
-                    damage_type=None,
-                    failure_effect="The target has the Poisoned condition until the end of its next turn. While Poisoned, the creature can take either an action or a Bonus Action on its turn, not both, and it can't take Reactions.",
-                    per_day=1,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.CONSTITUTION,
-                            dc=11,
-                            conditions=(
-                                CombatCondition(
-                                    Condition.POISONED,
-                                    until=(TurnEdge.END, TurnOf.TARGET),
-                                ),
-                            ),
-                            notes=(
-                                "Also: The target has the Poisoned condition until the end of its next turn. While Poisoned, the creature can take either an action or a Bonus Action on its turn, not both, and it can't take Reactions",
-                            ),
-                            area=CombatArea(CombatAreaShape.EMANATION, 10),
+                    failure_conditions=(
+                        CombatCondition(
+                            Condition.POISONED,
+                            until=(TurnEdge.END, TurnOf.TARGET),
                         ),
                     ),
+                    save_notes=(
+                        "Also: The target has the Poisoned condition until the end of its next turn. While Poisoned, the creature can take either an action or a Bonus Action on its turn, not both, and it can't take Reactions",
+                    ),
+                    area=CombatArea(CombatAreaShape.EMANATION, 10),
+                    failure_effect="The target has the Poisoned condition until the end of its next turn. While Poisoned, the creature can take either an action or a Bonus Action on its turn, not both, and it can't take Reactions.",
+                    per_day=1,
                 ),
             ],
             bonus_actions=[],
@@ -2644,27 +2617,18 @@ class DustMephit(ExtendedCombatantData):
                     ability=Ability.DEXTERITY,
                     dc=10,
                     target="each creature in a 15-foot Cone",
-                    dice_count=0,
-                    damage_type=None,
-                    failure_effect="The target has the Blinded condition until the end of the mephit's next turn.",
-                    recharge=6,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.DEXTERITY,
-                            dc=10,
-                            conditions=(
-                                CombatCondition(
-                                    Condition.BLINDED,
-                                    until=(TurnEdge.END, TurnOf.SOURCE),
-                                ),
-                            ),
-                            notes=(
-                                "Also: The target has the Blinded condition until the end of the mephit's next turn",
-                            ),
-                            area=CombatArea(CombatAreaShape.CONE, 15),
+                    failure_conditions=(
+                        CombatCondition(
+                            Condition.BLINDED,
+                            until=(TurnEdge.END, TurnOf.SOURCE),
                         ),
                     ),
+                    save_notes=(
+                        "Also: The target has the Blinded condition until the end of the mephit's next turn",
+                    ),
+                    area=CombatArea(CombatAreaShape.CONE, 15),
+                    failure_effect="The target has the Blinded condition until the end of the mephit's next turn.",
+                    recharge=6,
                 ),
                 MonsterAbility(
                     name="Sleep (1/Day)",
@@ -3124,22 +3088,13 @@ class Flumph(ExtendedCombatantData):
                     ability=Ability.DEXTERITY,
                     dc=10,
                     target="one creature the flumph can see within 15 feet",
-                    dice_count=0,
-                    damage_type=None,
+                    failure_conditions=(CombatCondition(Condition.POISONED),),
+                    save_notes=(
+                        "Also: The target is coated in a foul-smelling liquid, exudes a stench for 1d4 hours, and has the Poisoned condition while the stench lasts. Other creatures have the Poisoned condition while in a 5-foot Emanation originating from the coated target. The target can remove the stench on itself if it bathes during a Short or Long Rest",
+                    ),
+                    area=CombatArea(CombatAreaShape.EMANATION, 5),
                     failure_effect="The target is coated in a foul-smelling liquid, exudes a stench for 1d4 hours, and has the Poisoned condition while the stench lasts. Other creatures have the Poisoned condition while in a 5-foot Emanation originating from the coated target. The target can remove the stench on itself if it bathes during a Short or Long Rest.",
                     per_day=1,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.DEXTERITY,
-                            dc=10,
-                            conditions=(CombatCondition(Condition.POISONED),),
-                            notes=(
-                                "Also: The target is coated in a foul-smelling liquid, exudes a stench for 1d4 hours, and has the Poisoned condition while the stench lasts. Other creatures have the Poisoned condition while in a 5-foot Emanation originating from the coated target. The target can remove the stench on itself if it bathes during a Short or Long Rest",
-                            ),
-                            area=CombatArea(CombatAreaShape.EMANATION, 5),
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -3916,24 +3871,16 @@ class GiantInsect(ExtendedCombatantData):
                     ability=Ability.CONSTITUTION,
                     dc="equals your spell save DC",
                     target="one creature the insect can see within 10 feet",
-                    dice_count=0,
-                    damage_type=None,
-                    failure_effect="The target has the Poisoned condition until the start of the insect's next turn.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.CONSTITUTION,
-                            conditions=(
-                                CombatCondition(
-                                    Condition.POISONED,
-                                    until=(TurnEdge.START, TurnOf.SOURCE),
-                                ),
-                            ),
-                            notes=(
-                                "Also: The target has the Poisoned condition until the start of the insect's next turn",
-                            ),
+                    failure_conditions=(
+                        CombatCondition(
+                            Condition.POISONED,
+                            until=(TurnEdge.START, TurnOf.SOURCE),
                         ),
                     ),
+                    save_notes=(
+                        "Also: The target has the Poisoned condition until the start of the insect's next turn",
+                    ),
+                    failure_effect="The target has the Poisoned condition until the start of the insect's next turn.",
                 ),
             ],
             reactions=[],
@@ -5268,22 +5215,10 @@ class IceMephit(ExtendedCombatantData):
                     ability=Ability.CONSTITUTION,
                     dc=10,
                     target="each creature in a 15-foot Cone",
-                    dice_count=3,
-                    dice_type=DiceType.D4,
-                    damage_bonus=0,
-                    damage_type=DamageType.COLD,
-                    success_effect="Half damage.",
+                    damage=(CombatDamage("3d4", DamageType.COLD),),
+                    half_on_success=True,
+                    area=CombatArea(CombatAreaShape.CONE, 15),
                     recharge=6,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.CONSTITUTION,
-                            dc=10,
-                            half_on_success=True,
-                            damage=(CombatDamage("3d4", DamageType.COLD),),
-                            area=CombatArea(CombatAreaShape.CONE, 15),
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -5419,22 +5354,13 @@ class Jackalwere(ExtendedCombatantData):
                     ability=Ability.WISDOM,
                     dc=10,
                     target="one creature the jackalwere can see within 30 feet (Constructs and Undead succeed automatically)",
-                    dice_count=0,
-                    damage_type=None,
+                    failure_conditions=(CombatCondition(Condition.UNCONSCIOUS),),
+                    save_notes=(
+                        "Also: The target has the Unconscious condition for 10 minutes or until it takes damage or a creature within 5 feet of it takes an action to wake it",
+                    ),
                     failure_effect="The target has the Unconscious condition for 10 minutes or until it takes damage or a creature within 5 feet of it takes an action to wake it.",
                     success_effect="The target is immune to this jackalwere's Sleep Gaze for 24 hours.",
                     recharge=5,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.WISDOM,
-                            dc=10,
-                            conditions=(CombatCondition(Condition.UNCONSCIOUS),),
-                            notes=(
-                                "Also: The target has the Unconscious condition for 10 minutes or until it takes damage or a creature within 5 feet of it takes an action to wake it",
-                            ),
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[
@@ -5638,21 +5564,12 @@ class Kuotoa(ExtendedCombatantData):
                     ability=Ability.DEXTERITY,
                     dc=10,
                     target="one Large or smaller creature the kuo-toa can see within 15 feet",
-                    dice_count=0,
-                    damage_type=None,
+                    failure_conditions=(CombatCondition(Condition.RESTRAINED),),
+                    save_notes=(
+                        "Also: The target has the Restrained condition until the net is destroyed (AC 10; HP 5; Immunity to Bludgeoning, Poison, and Psychic damage). A creature can take an action to make a DC 10 Strength (Athletics) check to free itself or another creature in a net within 5 feet, destroying the net on a success",
+                    ),
                     failure_effect="The target has the Restrained condition until the net is destroyed (AC 10; HP 5; Immunity to Bludgeoning, Poison, and Psychic damage). A creature can take an action to make a DC 10 Strength (Athletics) check to free itself or another creature in a net within 5 feet, destroying the net on a success.",
                     per_day=1,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.DEXTERITY,
-                            dc=10,
-                            conditions=(CombatCondition(Condition.RESTRAINED),),
-                            notes=(
-                                "Also: The target has the Restrained condition until the net is destroyed (AC 10; HP 5; Immunity to Bludgeoning, Poison, and Psychic damage). A creature can take an action to make a DC 10 Strength (Athletics) check to free itself or another creature in a net within 5 feet, destroying the net on a success",
-                            ),
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -5933,22 +5850,10 @@ class MagmaMephit(ExtendedCombatantData):
                     ability=Ability.DEXTERITY,
                     dc=11,
                     target="each creature in a 15-foot Cone",
-                    dice_count=2,
-                    dice_type=DiceType.D6,
-                    damage_bonus=0,
-                    damage_type=DamageType.FIRE,
-                    success_effect="Half damage.",
+                    damage=(CombatDamage("2d6", DamageType.FIRE),),
+                    half_on_success=True,
+                    area=CombatArea(CombatAreaShape.CONE, 15),
                     recharge=6,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.DEXTERITY,
-                            dc=11,
-                            half_on_success=True,
-                            damage=(CombatDamage("2d6", DamageType.FIRE),),
-                            area=CombatArea(CombatAreaShape.CONE, 15),
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -6299,26 +6204,17 @@ class MudMephit(ExtendedCombatantData):
                     ability=Ability.DEXTERITY,
                     dc=11,
                     target="one creature the mephit can see within 15 feet",
-                    dice_count=0,
-                    damage_type=None,
-                    failure_effect="The target has the Restrained condition until the end of the mephit's next turn.",
-                    recharge=6,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.DEXTERITY,
-                            dc=11,
-                            conditions=(
-                                CombatCondition(
-                                    Condition.RESTRAINED,
-                                    until=(TurnEdge.END, TurnOf.SOURCE),
-                                ),
-                            ),
-                            notes=(
-                                "Also: The target has the Restrained condition until the end of the mephit's next turn",
-                            ),
+                    failure_conditions=(
+                        CombatCondition(
+                            Condition.RESTRAINED,
+                            until=(TurnEdge.END, TurnOf.SOURCE),
                         ),
                     ),
+                    save_notes=(
+                        "Also: The target has the Restrained condition until the end of the mephit's next turn",
+                    ),
+                    failure_effect="The target has the Restrained condition until the end of the mephit's next turn.",
+                    recharge=6,
                 ),
             ],
             bonus_actions=[],
@@ -6448,22 +6344,13 @@ class MyconidAdult(ExtendedCombatantData):
                     ability=Ability.CONSTITUTION,
                     dc=11,
                     target="one creature the myconid can see within 10 feet",
-                    dice_count=0,
-                    damage_type=None,
+                    failure_conditions=(CombatCondition(Condition.STUNNED),),
+                    save_notes=(
+                        "Also: The target has the Stunned condition and repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically",
+                    ),
+                    repeat_save=True,
                     failure_effect="The target has the Stunned condition and repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically.",
                     per_day=1,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.CONSTITUTION,
-                            dc=11,
-                            repeat_save=True,
-                            conditions=(CombatCondition(Condition.STUNNED),),
-                            notes=(
-                                "Also: The target has the Stunned condition and repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically",
-                            ),
-                        ),
-                    ),
                 ),
                 MonsterAbility(
                     name="Rapport Spores",
@@ -6816,24 +6703,16 @@ class OtherworldlySteed(ExtendedCombatantData):
                     ability=Ability.WISDOM,
                     dc="equals your spell save DC",
                     target="one creature within 60 feet the steed can see",
-                    dice_count=0,
-                    damage_type=None,
-                    failure_effect="The target has the Frightened condition until the end of your next turn.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.WISDOM,
-                            conditions=(
-                                CombatCondition(
-                                    Condition.FRIGHTENED,
-                                    until=(TurnEdge.END, TurnOf.SOURCE),
-                                ),
-                            ),
-                            notes=(
-                                "Also: The target has the Frightened condition until the end of your next turn",
-                            ),
+                    failure_conditions=(
+                        CombatCondition(
+                            Condition.FRIGHTENED,
+                            until=(TurnEdge.END, TurnOf.SOURCE),
                         ),
                     ),
+                    save_notes=(
+                        "Also: The target has the Frightened condition until the end of your next turn",
+                    ),
+                    failure_effect="The target has the Frightened condition until the end of your next turn.",
                 ),
                 MonsterAbility(
                     name="Fey Step (Fey Only; Recharges after a Long Rest)",
@@ -7442,23 +7321,12 @@ class Pseudodragon(ExtendedCombatantData):
                     ability=Ability.CONSTITUTION,
                     dc=12,
                     target="one creature the pseudodragon can see within 5 feet",
-                    dice_count=2,
-                    dice_type=DiceType.D4,
-                    damage_bonus=0,
-                    damage_type=DamageType.POISON,
-                    failure_effect="and the target has the Poisoned condition for 1 hour. While Poisoned, the target also has the Unconscious condition, which ends early if the target takes damage or a creature within 5 feet of it takes an action to wake it",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.CONSTITUTION,
-                            dc=12,
-                            damage=(CombatDamage("2d4", DamageType.POISON),),
-                            conditions=(CombatCondition(Condition.POISONED),),
-                            notes=(
-                                "Also: and the target has the Poisoned condition for 1 hour. While Poisoned, the target also has the Unconscious condition, which ends early if the target takes damage or a creature within 5 feet of it takes an action to wake it",
-                            ),
-                        ),
+                    damage=(CombatDamage("2d4", DamageType.POISON),),
+                    failure_conditions=(CombatCondition(Condition.POISONED),),
+                    save_notes=(
+                        "Also: and the target has the Poisoned condition for 1 hour. While Poisoned, the target also has the Unconscious condition, which ends early if the target takes damage or a creature within 5 feet of it takes an action to wake it",
                     ),
+                    failure_effect="and the target has the Poisoned condition for 1 hour. While Poisoned, the target also has the Unconscious condition, which ends early if the target takes damage or a creature within 5 feet of it takes an action to wake it",
                 ),
             ],
             bonus_actions=[],
@@ -8006,18 +7874,7 @@ class Satyr(ExtendedCombatantData):
                     ability=Ability.WISDOM,
                     dc=12,
                     target="one creature the satyr can see within 90 feet",
-                    dice_count=1,
-                    dice_type=DiceType.D6,
-                    damage_bonus=2,
-                    damage_type=DamageType.PSYCHIC,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.WISDOM,
-                            dc=12,
-                            damage=(CombatDamage("1d6 + 2", DamageType.PSYCHIC),),
-                        ),
-                    ),
+                    damage=(CombatDamage("1d6 + 2", DamageType.PSYCHIC),),
                 ),
             ],
             bonus_actions=[],
@@ -8571,26 +8428,17 @@ class SmokeMephit(ExtendedCombatantData):
                     ability=Ability.DEXTERITY,
                     dc=11,
                     target="one creature the mephit can see within 15 feet",
-                    dice_count=0,
-                    damage_type=None,
-                    failure_effect="The target has the Blinded condition until the end of the mephit's next turn.",
-                    recharge=6,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.DEXTERITY,
-                            dc=11,
-                            conditions=(
-                                CombatCondition(
-                                    Condition.BLINDED,
-                                    until=(TurnEdge.END, TurnOf.SOURCE),
-                                ),
-                            ),
-                            notes=(
-                                "Also: The target has the Blinded condition until the end of the mephit's next turn",
-                            ),
+                    failure_conditions=(
+                        CombatCondition(
+                            Condition.BLINDED,
+                            until=(TurnEdge.END, TurnOf.SOURCE),
                         ),
                     ),
+                    save_notes=(
+                        "Also: The target has the Blinded condition until the end of the mephit's next turn",
+                    ),
+                    failure_effect="The target has the Blinded condition until the end of the mephit's next turn.",
+                    recharge=6,
                 ),
             ],
             bonus_actions=[],
@@ -8746,19 +8594,10 @@ class Sprite(ExtendedCombatantData):
                     ability=Ability.CHARISMA,
                     dc=10,
                     target="one creature within 5 feet the sprite can see (Celestials, Fiends, and Undead automatically fail the save)",
-                    dice_count=0,
-                    damage_type=None,
-                    failure_effect="The sprite knows the target's emotions and alignment.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.CHARISMA,
-                            dc=10,
-                            notes=(
-                                "Also: The sprite knows the target's emotions and alignment",
-                            ),
-                        ),
+                    save_notes=(
+                        "Also: The sprite knows the target's emotions and alignment",
                     ),
+                    failure_effect="The sprite knows the target's emotions and alignment.",
                 ),
                 MonsterAbility(
                     name="Invisibility",
@@ -8839,26 +8678,15 @@ class SteamMephit(ExtendedCombatantData):
                     ability=Ability.CONSTITUTION,
                     dc=10,
                     target="each creature in a 15-foot Cone",
-                    dice_count=2,
-                    dice_type=DiceType.D4,
-                    damage_type=DamageType.FIRE,
+                    damage=(CombatDamage("2d4", DamageType.FIRE),),
+                    half_on_success=True,
+                    save_notes=(
+                        "Also: and the target's Speed decreases by 10 feet until the end of the mephit's next turn",
+                    ),
+                    area=CombatArea(CombatAreaShape.CONE, 15),
                     failure_effect="and the target's Speed decreases by 10 feet until the end of the mephit's next turn",
-                    success_effect="Half damage only.",
                     extra_ruling="Failure or Success: Being underwater doesn't grant Resistance to this Fire damage.",
                     recharge=6,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.CONSTITUTION,
-                            dc=10,
-                            half_on_success=True,
-                            damage=(CombatDamage("2d4", DamageType.FIRE),),
-                            notes=(
-                                "Also: and the target's Speed decreases by 10 feet until the end of the mephit's next turn",
-                            ),
-                            area=CombatArea(CombatAreaShape.CONE, 15),
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -9253,26 +9081,17 @@ class SwarmOfRavens(ExtendedCombatantData):
                     ability=Ability.WISDOM,
                     dc=10,
                     target="one creature in the swarm's space",
-                    dice_count=0,
-                    damage_type=None,
-                    failure_effect="The target has the Deafened condition until the start of the swarm's next turn. While Deafened, the target also has Disadvantage on ability checks and attack rolls.",
-                    recharge=6,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.WISDOM,
-                            dc=10,
-                            conditions=(
-                                CombatCondition(
-                                    Condition.DEAFENED,
-                                    until=(TurnEdge.START, TurnOf.SOURCE),
-                                ),
-                            ),
-                            notes=(
-                                "Also: The target has the Deafened condition until the start of the swarm's next turn. While Deafened, the target also has Disadvantage on ability checks and attack rolls",
-                            ),
+                    failure_conditions=(
+                        CombatCondition(
+                            Condition.DEAFENED,
+                            until=(TurnEdge.START, TurnOf.SOURCE),
                         ),
                     ),
+                    save_notes=(
+                        "Also: The target has the Deafened condition until the start of the swarm's next turn. While Deafened, the target also has Disadvantage on ability checks and attack rolls",
+                    ),
+                    failure_effect="The target has the Deafened condition until the start of the swarm's next turn. While Deafened, the target also has Disadvantage on ability checks and attack rolls.",
+                    recharge=6,
                 ),
             ],
             bonus_actions=[],
@@ -9392,10 +9211,19 @@ class Troglodyte(ExtendedCombatantData):
                     ability=Ability.CONSTITUTION,
                     dc=12,
                     target="any creature (other than a troglodyte) that starts its turn in a 5-foot Emanation originating from the troglodyte",
-                    dice_count=0,
-                    damage_type=None,
                     failure_effect="The target has the Poisoned condition until the start of its next turn.",
                     success_effect="The target is immune to the Stench of all troglodytes for 1 hour.",
+                    failure_conditions=(
+                        CombatCondition(
+                            Condition.POISONED, until=(TurnEdge.START, TurnOf.TARGET)
+                        ),
+                    ),
+                    save_notes=(
+                        "Also: The target has the Poisoned condition until the start of its next turn",
+                    ),
+                    area=CombatArea(
+                        CombatAreaShape.EMANATION, 5, acts=(AreaTiming.STARTS,)
+                    ),
                 ),
                 SunlightSensitivity(creature_name="troglodyte"),
             ],
@@ -9595,9 +9423,18 @@ class UndeadSpirit(ExtendedCombatantData):
                     ability=Ability.CONSTITUTION,
                     dc="equals your spell save DC",
                     target="any creature (other than you) that starts its turn within a 5-foot Emanation originating from the spirit",
-                    dice_count=0,
-                    damage_type=None,
                     failure_effect="The creature has the Poisoned condition until the start of its next turn.",
+                    failure_conditions=(
+                        CombatCondition(
+                            Condition.POISONED, until=(TurnEdge.START, TurnOf.TARGET)
+                        ),
+                    ),
+                    save_notes=(
+                        "Also: The creature has the Poisoned condition until the start of its next turn",
+                    ),
+                    area=CombatArea(
+                        CombatAreaShape.EMANATION, 5, acts=(AreaTiming.STARTS,)
+                    ),
                 ),
                 MonsterAbility(
                     name="Incorporeal Passage (Ghostly Only)",

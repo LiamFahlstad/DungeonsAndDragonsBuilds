@@ -13,11 +13,13 @@ from typing import Any, Optional
 
 from Core.Definitions import Ability, DamageType, Die
 from Core.Dice import Dice
+from Model.Content.CombatArea import CombatArea
 from Model.Content.CombatEffect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
     EffectRoll,
+    RepeatSave,
 )
 
 
@@ -81,16 +83,14 @@ class MonsterAbility:
         were fields; its combat effects by CombatEffect.to_dict, left out
         when it has none or builds them from its fields (AttackAbility)."""
         data: dict[str, Any] = {"type": type(self).__name__}
-        written = True
         for f in dataclasses.fields(self):
             value = getattr(self, f.name)
             if f.name == "combat_effects":
-                written = f.init
                 continue
             if f.name in _ABILITY_DEFAULTS and value == _ABILITY_DEFAULTS[f.name]:
                 continue
             data[f.name] = _plain(value)
-        if self.combat_effects and written:
+        if self.combat_effects and not builds_its_effects(self):
             data["combat_effects"] = [e.to_dict() for e in self.combat_effects]
         return data
 
@@ -111,6 +111,13 @@ class MonsterAbility:
                 if f.init and f.name in data
             }
         )
+
+
+def builds_its_effects(ability: MonsterAbility) -> bool:
+    """Whether `ability`'s class builds its combat effects from its fields
+    (an AttackAbility), so none are passed in or logged."""
+    (effects,) = [f for f in dataclasses.fields(ability) if f.name == "combat_effects"]
+    return not effects.init
 
 
 @dataclass_decorator(frozen=True)
@@ -227,20 +234,36 @@ def _plain(value: Any) -> Any:
         return CombatEffect(conditions=(value,)).to_dict()["conditions"][0]
     if isinstance(value, CombatDamage):
         return CombatEffect(damage=(value,)).to_dict()["damage"][0]
+    if isinstance(value, (CombatArea, RepeatSave)):
+        return value.to_dict()
     if isinstance(value, tuple):
         return [_plain(v) for v in value]
     return value
+
+
+# A structured ability's fields that hold what a CombatEffect field does, by
+# that field's name: read back as CombatEffect.from_dict reads it.
+_EFFECT_FIELDS = {
+    "hit_conditions": "conditions",
+    "failure_conditions": "conditions",
+    "damage": "damage",
+    "area": "area",
+    "repeat_save": "repeat_save",
+}
 
 
 def _decoded(name: str, hint: Any, value: Any) -> Any:
     """A logged field's value as the field holds it (from_dict)."""
     if name in ("combat_effects", "extra_effects"):
         return tuple(CombatEffect.from_dict(e) for e in value)
-    if name == "hit_conditions":
-        return CombatEffect.from_dict({"conditions": value}).conditions
-    if name == "damage":
-        return CombatEffect.from_dict({"damage": value}).damage
-    if name == "hit_notes":
+    if name in _EFFECT_FIELDS:
+        effect_field = _EFFECT_FIELDS[name]
+        # Only a save's effect can repeat its save.
+        save = {"roll": "save", "save_ability": "Strength"}
+        context = save if effect_field == "repeat_save" else {}
+        effect = CombatEffect.from_dict({**context, effect_field: value})
+        return getattr(effect, effect_field)
+    if name in ("hit_notes", "save_notes"):
         return tuple(value)
     if name == "casts":
         return tuple(MonsterCast(**cast) for cast in value)
@@ -266,10 +289,6 @@ def stated_reach_and_range(
         if effect.reach_ft is not None or effect.range_ft is not None:
             return effect.reach_ft, effect.range_ft, effect.long_range_ft
     return None
-
-
-# A single die's size, e.g. the d6 in "2d6 + 5": the stat blocks' name for Die.
-DiceType = Die
 
 
 @dataclass_decorator
@@ -344,10 +363,6 @@ def _stat_block_dice(dice: Dice) -> str:
     return f"{dice.stat_block_average} ({dice})"
 
 
-def _stat_block_damage(dice_count: int, die: Die, damage_bonus: int) -> str:
-    return _stat_block_dice(Dice(dice_count, die, damage_bonus))
-
-
 def _range_text(range_ft: int, long_range_ft: Optional[int]) -> str:
     """ "30 ft." or "80/320 ft." """
     if long_range_ft:
@@ -388,49 +403,90 @@ class RangedAttack(AttackAbility):
 
 @dataclass_decorator
 class SavingThrowEffect(MonsterAbility):
-    """A MonsterAbility subclass for a saving-throw-based effect (breath
-    weapons, gaze attacks, and other area effects). Builds the standard 5e
-    "<Ability> Saving Throw: DC N, <target>. Failure: ... Success: ..."
-    stat-block sentence from structured inputs instead of a hand-written
-    description string. Leave `damage_type` as None for a saving throw with
-    no direct damage (e.g. a condition- or exhaustion-only effect) — in that
-    case `failure_effect` is used verbatim as the Failure text. `dc` is prose
-    instead of a number when the stat block doesn't fix one, e.g. a summon's
-    "equals your spell save DC"."""
+    """A saving-throw-based effect (breath weapons, gazes, other area
+    effects) whose fields state each number once and build both what it
+    says and what it does (Notes/monster-ability-effects-plan.md, Q2), as
+    an AttackAbility does:
+    - `description`: the stat-block sentence "<Ability> Saving Throw: DC N,
+      <target>. Failure: ... Success: ...";
+    - `combat_effects`: save_effect(), its one row.
+    Neither is passed in.
+
+    `damage` is what a failure deals, each with its type ("10 (3d6) Fire
+    damage"), then `failure_effect`'s text after a comma; with no damage,
+    `failure_effect` is the whole Failure text. `half_on_success` writes
+    "Success: Half damage." ("Half damage only." when the failure says more
+    than its damage); any other success is `success_effect`'s text. `dc` is
+    prose instead of a number when the stat block doesn't fix one, e.g. a
+    summon's "equals your spell save DC": its row then takes its source's.
+    What the fields can't say is added: `failure_conditions` (the
+    conditions a failure gives), `save_notes` (the row's notes), `area` and
+    `repeat_save` (as CombatEffect has them)."""
 
     ability: Ability = Ability.DEXTERITY
     dc: int | str = 10
     target: str = ""
-    dice_count: int = 0
-    dice_type: DiceType = DiceType.D6
-    damage_bonus: int = 0
-    damage_type: Optional[DamageType] = None
+    damage: tuple[CombatDamage, ...] = field(default=(), kw_only=True)
+    half_on_success: bool = field(default=False, kw_only=True)
     failure_effect: str = ""
     success_effect: str = ""
     extra_ruling: str = ""
+    failure_conditions: tuple[CombatCondition, ...] = field(default=(), kw_only=True)
+    save_notes: tuple[str, ...] = field(default=(), kw_only=True)
+    area: Optional[CombatArea] = field(default=None, kw_only=True)
+    repeat_save: bool | RepeatSave = field(default=False, kw_only=True)
     description: str = field(init=False, default="")
+    combat_effects: tuple[CombatEffect, ...] = field(init=False, default=())
 
     def __post_init__(self):
-        sentences = [f"{self.ability.value} Saving Throw: DC {self.dc}, {self.target}."]
-
-        if self.dice_count > 0 and self.damage_type is not None:
-            damage = _stat_block_damage(
-                self.dice_count, self.dice_type, self.damage_bonus
+        self.damage = tuple(self.damage)
+        if self.half_on_success and (self.success_effect or not self.damage):
+            raise ValueError(
+                f"{self.name}: half_on_success writes its Success text, of its damage"
             )
-            failure_text = f"{damage} {self.damage_type.value} damage"
+        sentences = [f"{self.ability.value} Saving Throw: DC {self.dc}, {self.target}."]
+        if self.damage:
+            failure_text = " plus ".join(
+                f"{_stat_block_dice(roll.dice)} {_damage_type(self.name, roll).value} damage"
+                for roll in self.damage
+            )
             if self.failure_effect:
                 failure_text += f", {self.failure_effect}"
             failure_text += "."
         else:
             failure_text = self.failure_effect
         sentences.append(f"Failure: {failure_text}")
-
-        if self.success_effect:
+        if self.half_on_success:
+            only = " only" if self.failure_effect else ""
+            sentences.append(f"Success: Half damage{only}.")
+        elif self.success_effect:
             sentences.append(f"Success: {self.success_effect}")
         if self.extra_ruling:
             sentences.append(self.extra_ruling)
-
         self.description = " ".join(sentences)
+        self.combat_effects = (self.save_effect(),)
+
+    def save_effect(self) -> CombatEffect:
+        """Its save row, all from its fields."""
+        return CombatEffect(
+            roll=EffectRoll.SAVE,
+            save_ability=self.ability,
+            dc=self.dc if isinstance(self.dc, int) else None,
+            half_on_success=self.half_on_success,
+            repeat_save=self.repeat_save,
+            damage=self.damage,
+            conditions=self.failure_conditions,
+            notes=self.save_notes,
+            area=self.area,
+        )
+
+
+def _damage_type(name: str, roll: CombatDamage) -> DamageType:
+    """The type a stat block's damage entry names; a ValueError naming the
+    ability when it has none."""
+    if roll.damage_type is None:
+        raise ValueError(f"{name}: each damage needs its damage_type")
+    return roll.damage_type
 
 
 @dataclass_decorator

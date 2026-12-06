@@ -53,6 +53,7 @@ from Model.Creatures.MonsterAbilities import (
     MeleeAttack,
     MeleeOrRangedAttack,
     MonsterAbility,
+    SavingThrowEffect,
 )
 
 STUTTER = CombatEffect(
@@ -139,6 +140,47 @@ def test_a_structured_attack_builds_its_effects_from_its_fields():
     logged = json.loads(json.dumps(claw, cls=LogJSONEncoder))
     assert "combat_effects" not in logged
     assert MonsterAbility.from_dict(logged) == claw
+
+
+def test_a_saving_throw_effect_builds_its_row_from_its_fields():
+    """Q2 of Notes/monster-ability-effects-plan.md: as an attack does. Its
+    half damage writes its Success text, "only" when its failure says more."""
+    poisoned = CombatCondition("Poisoned", until=(TurnEdge.END, TurnOf.TARGET))
+    spit = SavingThrowEffect(
+        name="Spit",
+        ability=Ability.DEXTERITY,
+        dc=13,
+        target="one creature",
+        damage=(CombatDamage("2d6", DamageType.ACID),),
+        half_on_success=True,
+        failure_effect="and the target has the Poisoned condition",
+        failure_conditions=(poisoned,),
+        save_notes=("Also: and the target has the Poisoned condition",),
+    )
+    assert spit.description == (
+        "Dexterity Saving Throw: DC 13, one creature. Failure: 7 (2d6) Acid"
+        " damage, and the target has the Poisoned condition. Success: Half"
+        " damage only."
+    )
+    assert spit.combat_effects == (
+        CombatEffect(
+            roll=EffectRoll.SAVE,
+            save_ability=Ability.DEXTERITY,
+            dc=13,
+            half_on_success=True,
+            damage=(CombatDamage("2d6", DamageType.ACID),),
+            conditions=(poisoned,),
+            notes=("Also: and the target has the Poisoned condition",),
+        ),
+    )
+    # A summon's prose DC: its row takes its source's.
+    glare = SavingThrowEffect(name="Glare", dc="equals your spell save DC")
+    assert glare.combat_effects[0].dc is None
+    with pytest.raises(ValueError):
+        SavingThrowEffect(name="Glare", half_on_success=True)  # no damage
+    logged = json.loads(json.dumps(spit, cls=LogJSONEncoder))
+    assert "combat_effects" not in logged
+    assert MonsterAbility.from_dict(logged) == spit
 
 
 def test_an_old_logs_attack_dice_come_back_as_its_damage():

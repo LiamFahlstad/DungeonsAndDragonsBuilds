@@ -6,7 +6,6 @@ from Model.Creatures.Combatants import (
     MonsterType,
 )
 from Model.Creatures.MonsterAbilities import (
-    DiceType,
     MeleeAttack,
     MonsterAbility,
     Multiattack,
@@ -207,29 +206,19 @@ class MiraPrincessOfTheLoop(ExtendedCombatantData):
                     ability=Ability.WISDOM,
                     dc=15,
                     target="one creature Mira can see within 60 feet",
-                    dice_count=2,
-                    dice_type=DiceType.D8,
-                    damage_type=DamageType.PSYCHIC,
+                    damage=(CombatDamage("2d8", DamageType.PSYCHIC),),
+                    failure_conditions=(CombatCondition("Stutter Time"),),
+                    save_notes=(
+                        "Slowed: its Speed is halved, it can't take Bonus"
+                        " Actions or Reactions, and it takes 3 (1d6)"
+                        " Psychic damage each time it takes an action.",
+                        "Another creature can end it early by touching it"
+                        " as an action.",
+                    ),
+                    repeat_save=True,
                     failure_effect="and the target is slowed: its Speed is halved, it can't take Bonus Actions or Reactions, and it takes 3 (1d6) Psychic damage each time it takes an action",
                     success_effect="No effect.",
                     extra_ruling="A slowed target repeats the save at the end of each of its turns, ending the effect on a success, and another creature can end it early by touching it as an action.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.WISDOM,
-                            dc=15,
-                            repeat_save=True,
-                            damage=(CombatDamage("2d8", DamageType.PSYCHIC),),
-                            conditions=(CombatCondition("Stutter Time"),),
-                            notes=(
-                                "Slowed: its Speed is halved, it can't take Bonus"
-                                " Actions or Reactions, and it takes 3 (1d6)"
-                                " Psychic damage each time it takes an action.",
-                                "Another creature can end it early by touching it"
-                                " as an action.",
-                            ),
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[

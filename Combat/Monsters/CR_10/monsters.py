@@ -20,7 +20,6 @@ from Model.Creatures.Combatants import (
 from Model.Creatures.MonsterAbilities import (
     MonsterCast,
     Amphibious,
-    DiceType,
     LegendaryResistance,
     MagicResistance,
     MeleeAttack,
@@ -140,20 +139,9 @@ class Aboleth(ExtendedCombatantData):
                     ability=Ability.INTELLIGENCE,
                     dc=16,
                     target="one creature within 30 feet that is Charmed or Grappled by the aboleth",
-                    dice_count=3,
-                    dice_type=DiceType.D6,
-                    damage_type=DamageType.PSYCHIC,
-                    success_effect="Half damage.",
+                    damage=(CombatDamage("3d6", DamageType.PSYCHIC),),
+                    half_on_success=True,
                     extra_ruling="Failure or Success: The aboleth gains the target's memories if the target is a Humanoid and is reduced to 0 Hit Points by this action.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.INTELLIGENCE,
-                            dc=16,
-                            half_on_success=True,
-                            damage=(CombatDamage("3d6", DamageType.PSYCHIC),),
-                        ),
-                    ),
                 ),
                 SavingThrowEffect(
                     name="Dominate Mind (2/Day)",
@@ -162,16 +150,9 @@ class Aboleth(ExtendedCombatantData):
                     target="one creature the aboleth can see within 30 feet",
                     failure_effect="The target has the Charmed condition until the aboleth dies or is on a different plane of existence from the target. While Charmed, the target acts as an ally to the aboleth and is under its control while within 60 feet of it. In addition, the aboleth and the target can communicate telepathically with each other over any distance. The target repeats the save whenever it takes damage as well as after every 24 hours it spends at least 1 mile away from the aboleth, ending the effect on itself on a success.",
                     per_day=2,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.WISDOM,
-                            dc=16,
-                            conditions=(CombatCondition(Condition.CHARMED),),
-                            notes=(
-                                "Also: The target has the Charmed condition until the aboleth dies or is on a different plane of existence from the target. While Charmed, the target acts as an ally to the aboleth and is under its control while within 60 feet of it. In addition, the aboleth and the target can communicate telepathically with each other over any distance. The target repeats the save whenever it takes damage as well as after every 24 hours it spends at least 1 mile away from the aboleth, ending the effect on itself on a success",
-                            ),
-                        ),
+                    failure_conditions=(CombatCondition(Condition.CHARMED),),
+                    save_notes=(
+                        "Also: The target has the Charmed condition until the aboleth dies or is on a different plane of existence from the target. While Charmed, the target acts as an ally to the aboleth and is under its control while within 60 feet of it. In addition, the aboleth and the target can communicate telepathically with each other over any distance. The target repeats the save whenever it takes damage as well as after every 24 hours it spends at least 1 mile away from the aboleth, ending the effect on itself on a success",
                     ),
                 ),
             ],
@@ -621,30 +602,19 @@ class DireWorg(ExtendedCombatantData):
                     ability=Ability.WISDOM,
                     dc=16,
                     target="each creature within 30 feet that isn't a worg",
-                    dice_count=8,
-                    dice_type=DiceType.D8,
-                    damage_type=DamageType.PSYCHIC,
-                    failure_effect="and the target has the Frightened condition until the start of the worg's next turn",
-                    success_effect="Half damage only.",
-                    recharge=5,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.WISDOM,
-                            dc=16,
-                            half_on_success=True,
-                            damage=(CombatDamage("8d8", DamageType.PSYCHIC),),
-                            conditions=(
-                                CombatCondition(
-                                    Condition.FRIGHTENED,
-                                    until=(TurnEdge.START, TurnOf.SOURCE),
-                                ),
-                            ),
-                            notes=(
-                                "Also: and the target has the Frightened condition until the start of the worg's next turn",
-                            ),
+                    damage=(CombatDamage("8d8", DamageType.PSYCHIC),),
+                    half_on_success=True,
+                    failure_conditions=(
+                        CombatCondition(
+                            Condition.FRIGHTENED,
+                            until=(TurnEdge.START, TurnOf.SOURCE),
                         ),
                     ),
+                    save_notes=(
+                        "Also: and the target has the Frightened condition until the start of the worg's next turn",
+                    ),
+                    failure_effect="and the target has the Frightened condition until the start of the worg's next turn",
+                    recharge=5,
                 ),
             ],
             bonus_actions=[
@@ -740,29 +710,18 @@ class GuardianNaga(ExtendedCombatantData):
                     ability=Ability.CONSTITUTION,
                     dc=16,
                     target="one creature the naga can see within 60 feet",
-                    dice_count=7,
-                    dice_type=DiceType.D8,
-                    damage_type=DamageType.POISON,
-                    failure_effect="and the target has the Blinded condition until the start of the naga's next turn",
-                    success_effect="Half damage only.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.CONSTITUTION,
-                            dc=16,
-                            half_on_success=True,
-                            damage=(CombatDamage("7d8", DamageType.POISON),),
-                            conditions=(
-                                CombatCondition(
-                                    Condition.BLINDED,
-                                    until=(TurnEdge.START, TurnOf.SOURCE),
-                                ),
-                            ),
-                            notes=(
-                                "Also: and the target has the Blinded condition until the start of the naga's next turn",
-                            ),
+                    damage=(CombatDamage("7d8", DamageType.POISON),),
+                    half_on_success=True,
+                    failure_conditions=(
+                        CombatCondition(
+                            Condition.BLINDED,
+                            until=(TurnEdge.START, TurnOf.SOURCE),
                         ),
                     ),
+                    save_notes=(
+                        "Also: and the target has the Blinded condition until the start of the naga's next turn",
+                    ),
+                    failure_effect="and the target has the Blinded condition until the start of the naga's next turn",
                 ),
                 MonsterAbility(
                     name="Spellcasting",
@@ -866,17 +825,10 @@ class HauntingRevenant(ExtendedCombatantData):
                     dc=17,
                     target="each creature in a 60-foot Cone",
                     failure_effect="The target is teleported inside the revenant's space and swallowed. A swallowed creature has Total Cover against attacks and other effects outside the revenant. While the revenant has Hit Points, a swallowed creature can leave the revenant's space only by using magic that enables planar travel, such as the Plane Shift spell.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.CHARISMA,
-                            dc=17,
-                            notes=(
-                                "Also: The target is teleported inside the revenant's space and swallowed. A swallowed creature has Total Cover against attacks and other effects outside the revenant. While the revenant has Hit Points, a swallowed creature can leave the revenant's space only by using magic that enables planar travel, such as the Plane Shift spell",
-                            ),
-                            area=CombatArea(CombatAreaShape.CONE, 60),
-                        ),
+                    save_notes=(
+                        "Also: The target is teleported inside the revenant's space and swallowed. A swallowed creature has Total Cover against attacks and other effects outside the revenant. While the revenant has Hit Points, a swallowed creature can leave the revenant's space only by using magic that enables planar travel, such as the Plane Shift spell",
                     ),
+                    area=CombatArea(CombatAreaShape.CONE, 60),
                 ),
             ],
             bonus_actions=[],
@@ -1055,33 +1007,19 @@ class PerformerLegend(ExtendedCombatantData):
                     ability=Ability.WISDOM,
                     dc=17,
                     target="each creature in a 20-foot-radius Sphere centered on a point within 120 feet",
-                    dice_count=4,
-                    dice_type=DiceType.D8,
-                    damage_bonus=4,
-                    damage_type=DamageType.PSYCHIC,
-                    failure_effect="and the target has the Charmed or Frightened condition (performer's choice) until the end of the performer's next turn",
-                    success_effect="Half damage only.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.WISDOM,
-                            dc=17,
-                            half_on_success=True,
-                            damage=(CombatDamage("4d8 + 4", DamageType.PSYCHIC),),
-                            conditions=(
-                                CombatCondition(
-                                    Condition.CHARMED,
-                                    until=(TurnEdge.END, TurnOf.SOURCE),
-                                ),
-                            ),
-                            notes=(
-                                "Also: and the target has the Charmed or Frightened condition (performer's choice) until the end of the performer's next turn",
-                            ),
-                            area=CombatArea(
-                                CombatAreaShape.SPHERE, 20, point_within_ft=120
-                            ),
+                    damage=(CombatDamage("4d8 + 4", DamageType.PSYCHIC),),
+                    half_on_success=True,
+                    failure_conditions=(
+                        CombatCondition(
+                            Condition.CHARMED,
+                            until=(TurnEdge.END, TurnOf.SOURCE),
                         ),
                     ),
+                    save_notes=(
+                        "Also: and the target has the Charmed or Frightened condition (performer's choice) until the end of the performer's next turn",
+                    ),
+                    area=CombatArea(CombatAreaShape.SPHERE, 20, point_within_ft=120),
+                    failure_effect="and the target has the Charmed or Frightened condition (performer's choice) until the end of the performer's next turn",
                 ),
                 MonsterAbility(
                     name="Spellcasting",
@@ -1607,21 +1545,10 @@ class YoungGoldDragon(ExtendedCombatantData):
                     ability=Ability.DEXTERITY,
                     dc=17,
                     target="each creature in a 30-foot Cone",
-                    dice_count=10,
-                    dice_type=DiceType.D10,
-                    damage_type=DamageType.FIRE,
-                    success_effect="Half damage.",
+                    damage=(CombatDamage("10d10", DamageType.FIRE),),
+                    half_on_success=True,
+                    area=CombatArea(CombatAreaShape.CONE, 30),
                     recharge=5,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.DEXTERITY,
-                            dc=17,
-                            half_on_success=True,
-                            damage=(CombatDamage("10d10", DamageType.FIRE),),
-                            area=CombatArea(CombatAreaShape.CONE, 30),
-                        ),
-                    ),
                 ),
                 SavingThrowEffect(
                     name="Weakening Breath",
@@ -1629,18 +1556,11 @@ class YoungGoldDragon(ExtendedCombatantData):
                     dc=17,
                     target="each creature that isn't currently affected by this breath in a 30-foot Cone",
                     failure_effect="The target has Disadvantage on Strength-based D20 Tests and subtracts 3 (1d6) from its damage rolls. It repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.STRENGTH,
-                            dc=17,
-                            repeat_save=True,
-                            notes=(
-                                "Also: The target has Disadvantage on Strength-based D20 Tests and subtracts 3 (1d6) from its damage rolls. It repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically",
-                            ),
-                            area=CombatArea(CombatAreaShape.CONE, 30),
-                        ),
+                    save_notes=(
+                        "Also: The target has Disadvantage on Strength-based D20 Tests and subtracts 3 (1d6) from its damage rolls. It repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically",
                     ),
+                    area=CombatArea(CombatAreaShape.CONE, 30),
+                    repeat_save=True,
                 ),
             ],
             bonus_actions=[],
@@ -1713,21 +1633,10 @@ class YoungRedDragon(ExtendedCombatantData):
                     ability=Ability.DEXTERITY,
                     dc=17,
                     target="each creature in a 30-foot Cone",
-                    dice_count=16,
-                    dice_type=DiceType.D6,
-                    damage_type=DamageType.FIRE,
-                    success_effect="Half damage.",
+                    damage=(CombatDamage("16d6", DamageType.FIRE),),
+                    half_on_success=True,
+                    area=CombatArea(CombatAreaShape.CONE, 30),
                     recharge=5,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.DEXTERITY,
-                            dc=17,
-                            half_on_success=True,
-                            damage=(CombatDamage("16d6", DamageType.FIRE),),
-                            area=CombatArea(CombatAreaShape.CONE, 30),
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],

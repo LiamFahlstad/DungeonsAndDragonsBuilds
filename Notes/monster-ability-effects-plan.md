@@ -144,6 +144,7 @@ What the fields can't say goes in new fields:
 | 3 | Remove the hand-written duplicates | done |
 | 4 | Drop the reach/range fallback | done |
 | 5 | Damage as `CombatDamage`, not dice triples | done |
+| 6 | `SavingThrowEffect` builds its save row (Q2) | done |
 
 ### 1. Build the effect in the attack classes
 
@@ -194,6 +195,16 @@ against the "amounts are `Dice`" rule in CLAUDE.md. Replace them with
 building the effect is a copy. This touches every call site again, so it is
 its own migration, after step 3.
 
+### 6. `SavingThrowEffect` builds its save row (Q2)
+
+The same pattern as steps 1-5 for the save: `combat_effects` `init=False`,
+built by `save_effect()` from `ability`, `dc` (a prose one gives `None`, its
+source's), `damage` (a `CombatDamage` tuple, replacing the dice triple) and
+`half_on_success`, which also writes the Success text ("Half damage." or
+"Half damage only." when `failure_effect` says more, the stat-block
+convention every one followed). Added: `failure_conditions`, `save_notes`,
+`area`, `repeat_save`.
+
 ## Status
 
 | Step | State | Notes |
@@ -202,7 +213,8 @@ its own migration, after step 3.
 | 2 | done (2026-12-06) | A scratch script, not a kept test (Revisions R4): all 162 structured attacks compared field by field before and after. Differences: first row's `name` ("" in 160 of them), 39 with no reach or range (now filled in from the fields), conditions and notes (moved to `hit_conditions`/`hit_notes`), 13 with extra rows. One real mismatch: Molten Strike (step 3 notes). Found DI-147 (old-style saves carried only as notes). |
 | 3 | done (2026-12-06) | A scratch AST script rewrote 161 call sites in 13 files (CR_0, CR_10, CR_17 `monsters.py` are the hand-edited ones; the rest `monsters_homebrew.py`). The first effect's `conditions`/`notes` became `hit_conditions`/`hit_notes`, the rows after it became `extra_effects`. Before/after compare: identical apart from row name and reach. Molten Strike was done by hand: Fire is now its `secondary_*` damage (text now "... Bludgeoning damage plus 3 (1d6) Fire damage"), Lava Lob in `hit_notes`, Prone as an `extra_effects` row triggered by a melee hit on a Large or smaller target, so the GM is asked whether it was a Slam (`test_an_action_buttons_hit_gives_what_its_row_does` updated). Score still 0.50. |
 | 4 | done (2026-12-06) | `own_reach_and_range` removed; `stated_reach_and_range` reads only effects; `upgrade_ability_keys` no longer asks for it. `arena.py` needed no change. |
-| 5 | done (2026-12-06) | `AttackAbility.damage: tuple[CombatDamage, ...]`, required and keyword-only, replaces `dice_count`/`dice_type`/`damage_bonus`/`damage_type` and the `secondary_*` four; `__post_init__` refuses an empty one or one without a `damage_type`. A scratch AST script rewrote all 162 call sites (class defaults filled in where a keyword was missing); before/after compare: text and effects identical. Old logs: `_with_damage` folds an untyped log's dice fields into `damage` before its class is matched (all 36 such attacks in the campaign logs load, text unchanged). Also changed: `generate_monster_cr_distributions.py` (reads `damage[0]`), the `monster-stat-blocks` skill doc and its `abilities.py` (a sample `damage` for the example; a base class says so). `SavingThrowEffect` keeps its dice triple (Q2). Test: `test_an_old_logs_attack_dice_come_back_as_its_damage`. |
+| 5 | done (2026-12-06, 051e74c4) | `AttackAbility.damage: tuple[CombatDamage, ...]`, required and keyword-only, replaces `dice_count`/`dice_type`/`damage_bonus`/`damage_type` and the `secondary_*` four; `__post_init__` refuses an empty one or one without a `damage_type`. A scratch AST script rewrote all 162 call sites (class defaults filled in where a keyword was missing); before/after compare: text and effects identical. Old logs: `_with_damage` folds an untyped log's dice fields into `damage` before its class is matched (all 36 such attacks in the campaign logs load, text unchanged). Also changed: `generate_monster_cr_distributions.py` (reads `damage[0]`), the `monster-stat-blocks` skill doc and its `abilities.py` (a sample `damage` for the example; a base class says so). `SavingThrowEffect` keeps its dice triple (Q2). Test: `test_an_old_logs_attack_dice_come_back_as_its_damage`. |
+| 6 | done (2026-12-06) | A scratch AST script rewrote 45 calls in 10 files; before/after compare of the 43 in action sections: text and effects identical except Eruption's row name ("Eruption" to "", as R1). The Draconic Spirit's Breath Weapon (damage type to choose, its dice in the Failure prose) became a plain `MonsterAbility` with its text and effects as they were (a lossy fit). Two traits had no effects before and now have their save row: the Troglodyte's Stench and the Undead Spirit's Festering Aura, given the condition, notes and area their text reads. `DiceType` (now unused) is gone. Old logs: `upgrade_ability_keys` brings an ability whose class now builds its effects back as a plain `MonsterAbility` with the text and effects it had then (logged, or read from that text), untyped or typed with logged effects; this also fixed a step 1-3 regression for old attacks' riders (Molten Strike's Prone). All 161 logged abilities in the campaign logs upgrade with their text and row count unchanged. Tests: `test_a_saving_throw_effect_builds_its_row_from_its_fields`, `test_an_old_logs_structured_attack_keeps_what_it_did_then`. |
 
 ## Risks
 
@@ -216,7 +228,8 @@ its own migration, after step 3.
   `test_a_summons_effects_follow_its_owner` must still pass.
 - **Old logs' dice fields (step 5).** Logs from before `type` hold an
   attack's `dice_count`, ... . `MonsterAbility.from_dict` converts them
-  (`_with_damage`); remove that once no kept log has them.
+  (`_with_damage`) so the attack can be built at all; `upgrade_ability_keys`
+  then keeps what it had then (R6). Remove both once no kept log has them.
 - **Hidden replace() calls.** Anything else that calls
   `dataclasses.replace(..., combat_effects=...)` on an ability breaks once
   the field is `init=False`. Two known today (`monster_actions.py:285,
@@ -224,13 +237,7 @@ its own migration, after step 3.
 
 ## Open questions
 
-- **Q2. `SavingThrowEffect`.** It has `ability`, `dc`, damage dice and type,
-  so it could build its save row the same way. But `dc` may be prose ("equals
-  your spell save DC") and `failure_effect`/`success_effect` are free text
-  (half damage, conditions). In scope as a later step, or leave it
-  hand-written? *Suggestion:* a later step, after the attacks prove the
-  pattern, with a `half_on_success` field and conditions as fields instead
-  of text.
+None.
 
 ## Decisions
 
@@ -239,7 +246,10 @@ its own migration, after step 3.
   temporary shape. Taken from the plan's own suggestion when the user said
   "start working" on it.
 - **Q3 (2026-12-06): a shared base, `AttackAbility`**; the three names stay.
-- **Q2 stays open**: `SavingThrowEffect` is a later step, as suggested.
+- **Q2 (2026-12-06): in scope, as step 6** (the user: "start on Q2"),
+  with `half_on_success` and `failure_conditions` as fields as suggested.
+  `failure_effect`/`success_effect` stay text for what the fields don't
+  say.
 
 ## Revisions
 
@@ -260,5 +270,9 @@ its own migration, after step 3.
   call site was rewritten there is no hand-written effect left to compare.
   The catalog test above still holds the hand-edited `monsters.py` attacks
   to their text.
+- **R6. Old logs come back as they were, not rebuilt.** Steps 1-3 rebuilt
+  an old log's structured attack from its fields, which lost its riders
+  (Molten Strike's Prone row in `wrath_of_durmor` logs). Now such an
+  ability is a plain `MonsterAbility` with the effects it had then.
 - **R5. Step 4 done in the same change.** Every built row states its reach
   and range, so the fallback had no work left.

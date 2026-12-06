@@ -6,7 +6,6 @@ from Model.Creatures.Combatants import (
     MonsterType,
 )
 from Model.Creatures.MonsterAbilities import (
-    DiceType,
     LegendaryResistance,
     MeleeOrRangedAttack,
     MonsterAbility,
@@ -405,27 +404,15 @@ class ManifestationOfDurmor(ExtendedCombatantData):
                     ability=Ability.DEXTERITY,
                     dc=16,
                     target="each creature in a 20-foot Emanation originating from the manifestation, except Goblins",
-                    dice_count=5,
-                    dice_type=DiceType.D10,
-                    damage_type=DamageType.FIRE,
-                    success_effect="Half damage.",
-                    extra_ruling="The ground in the Emanation becomes lava until the end of the manifestation's next turn.",
-                    combat_effects=(
-                        CombatEffect(
-                            name="Eruption",
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.DEXTERITY,
-                            dc=16,
-                            half_on_success=True,
-                            damage=(CombatDamage("5d10", DamageType.FIRE),),
-                            notes=(
-                                "Each creature in a 20-foot Emanation except Goblins.",
-                                "The ground there becomes lava until the end of"
-                                " the manifestation's next turn.",
-                            ),
-                            area=CombatArea(CombatAreaShape.EMANATION, 20),
-                        ),
+                    damage=(CombatDamage("5d10", DamageType.FIRE),),
+                    half_on_success=True,
+                    save_notes=(
+                        "Each creature in a 20-foot Emanation except Goblins.",
+                        "The ground there becomes lava until the end of"
+                        " the manifestation's next turn.",
                     ),
+                    area=CombatArea(CombatAreaShape.EMANATION, 20),
+                    extra_ruling="The ground in the Emanation becomes lava until the end of the manifestation's next turn.",
                     recharge=6,
                 ),
             ],

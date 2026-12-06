@@ -6,7 +6,6 @@ from Model.Creatures.Combatants import (
     MonsterType,
 )
 from Model.Creatures.MonsterAbilities import (
-    DiceType,
     MeleeAttack,
     MonsterAbility,
     Multiattack,
@@ -20,7 +19,7 @@ from Model.Content.CombatEffect import (
     CombatHitPoints,
 )
 from Model.Content.CombatArea import CombatArea, CombatAreaShape
-from Model.Content.CombatEffect import CombatDamage, EffectRoll
+from Model.Content.CombatEffect import CombatDamage
 
 
 class Accursed(ExtendedCombatantData):
@@ -554,18 +553,8 @@ class DwarfLifeCleric(ExtendedCombatantData):
                     ability=Ability.DEXTERITY,
                     dc=11,
                     target="one creature the cleric can see within 60 feet",
-                    dice_count=1,
-                    dice_type=DiceType.D8,
-                    damage_type=DamageType.RADIANT,
+                    damage=(CombatDamage("1d8", DamageType.RADIANT),),
                     success_effect="No damage.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.DEXTERITY,
-                            dc=11,
-                            damage=(CombatDamage("1d8", DamageType.RADIANT),),
-                        ),
-                    ),
                 ),
                 MonsterAbility(
                     name="Life Domain Magic",

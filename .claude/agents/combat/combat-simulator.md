@@ -48,7 +48,7 @@ Long `Combat/` modules may not grow (`tests/test_combat_ui_structure.py`, `LONG_
 | `Combat/CombatUIQt/` | `CombatAppQt` class (in `app.py`) built from mixins across the package: actions (damage/heal/condition/spell slot/undo), initiative phase, logging |
 | `Combat/Definitions.py` | `Action` enum, `CombatStatus` (Bloodied, Concentrating), `ConditionRule`, `tracked_condition_names()`. Rules conditions and damage types are `Core.Definitions.Condition`/`DamageType` |
 | `Model/Creatures/Combatants.py` | `BasicCombatantData`, `ExtendedCombatantData`, `MonsterType`, `Alignment`, `Visibility`, `DamageTypeEntry` |
-| `Model/Creatures/MonsterAbilities.py` | `MonsterAbility` and its structured subclasses (`MeleeAttack`, `SavingThrowEffect`, ...), `DiceType` |
+| `Model/Creatures/MonsterAbilities.py` | `MonsterAbility` and its structured subclasses (`MeleeAttack`, `SavingThrowEffect`, ...) |
 | `Combat/Combatants.py` | Predefined combatant subclasses (monsters, players) |
 | `Combat/Campaigns/<Campaign>/` | Self-contained campaign: `encounters.py` (the party and every encounter — add new encounters here; format in `Combat/Campaigns/ENCOUNTERS.md`), `Campaign.py` (one line: `Campaign.from_config`), `CHEATSHEET.md`, `PlayerLogs/`, `CombatLogs/` |
 | `Combat/Tools/` | `prepare_encounters.py` (check a campaign's encounters.py and prepare each encounter's log), `scrape_monsters.py` (fetch raw stat blocks) → `generate_monsters.py` (codegen `Combat/Monsters/CR_*/`) |

@@ -7,7 +7,6 @@ from Model.Creatures.Combatants import (
 )
 from Model.Creatures.MonsterAbilities import (
     MonsterCast,
-    DiceType,
     MeleeAttack,
     MonsterAbility,
     Multiattack,
@@ -389,26 +388,15 @@ class HaratCR2(ExtendedCombatantData):
                     ability=Ability.CONSTITUTION,
                     dc=13,
                     target="each creature of Harat's choice in a 10-foot Emanation originating from him",
-                    dice_count=2,
-                    dice_type=DiceType.D8,
-                    damage_type=DamageType.THUNDER,
-                    failure_effect="and the target is pushed 10 feet straight away from Harat and has the Prone condition",
-                    success_effect="Half damage only.",
-                    recharge=5,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.CONSTITUTION,
-                            dc=13,
-                            half_on_success=True,
-                            damage=(CombatDamage("2d8", DamageType.THUNDER),),
-                            conditions=(CombatCondition(Condition.PRONE),),
-                            notes=(
-                                "Also: and the target is pushed 10 feet straight away from Harat and has the Prone condition",
-                            ),
-                            area=CombatArea(CombatAreaShape.EMANATION, 10),
-                        ),
+                    damage=(CombatDamage("2d8", DamageType.THUNDER),),
+                    half_on_success=True,
+                    failure_conditions=(CombatCondition(Condition.PRONE),),
+                    save_notes=(
+                        "Also: and the target is pushed 10 feet straight away from Harat and has the Prone condition",
                     ),
+                    area=CombatArea(CombatAreaShape.EMANATION, 10),
+                    failure_effect="and the target is pushed 10 feet straight away from Harat and has the Prone condition",
+                    recharge=5,
                 ),
             ],
             bonus_actions=[],

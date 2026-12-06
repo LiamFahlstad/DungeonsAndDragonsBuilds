@@ -6,7 +6,6 @@ from Model.Creatures.Combatants import (
     MonsterType,
 )
 from Model.Creatures.MonsterAbilities import (
-    DiceType,
     MeleeAttack,
     MonsterAbility,
     Multiattack,
@@ -967,23 +966,12 @@ class Marda(ExtendedCombatantData):
                     ability=Ability.WISDOM,
                     dc=12,
                     target="one creature Marda can see within 30 feet that can hear her",
-                    dice_count=2,
-                    dice_type=DiceType.D8,
-                    damage_type=DamageType.PSYCHIC,
-                    failure_effect="and the target can't make attack rolls against Marda or Braud until the start of Marda's next turn",
-                    success_effect="Half damage only.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.WISDOM,
-                            dc=12,
-                            half_on_success=True,
-                            damage=(CombatDamage("2d8", DamageType.PSYCHIC),),
-                            notes=(
-                                "On a failure the target also can't make attack rolls against Marda or Braud until the start of Marda's next turn",
-                            ),
-                        ),
+                    damage=(CombatDamage("2d8", DamageType.PSYCHIC),),
+                    half_on_success=True,
+                    save_notes=(
+                        "On a failure the target also can't make attack rolls against Marda or Braud until the start of Marda's next turn",
                     ),
+                    failure_effect="and the target can't make attack rolls against Marda or Braud until the start of Marda's next turn",
                 ),
             ],
             bonus_actions=[],

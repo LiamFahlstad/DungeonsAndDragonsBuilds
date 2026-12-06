@@ -19,7 +19,6 @@ from Model.Creatures.MonsterAbilities import (
     MonsterCast,
     Amphibious,
     CastSpellLegendaryAction,
-    DiceType,
     LegendaryResistance,
     MagicResistance,
     MeleeAttack,
@@ -118,21 +117,10 @@ class AdultGoldDragon(ExtendedCombatantData):
                     ability=Ability.DEXTERITY,
                     dc=21,
                     target="each creature in a 60-foot Cone",
-                    dice_count=12,
-                    dice_type=DiceType.D10,
-                    damage_type=DamageType.FIRE,
-                    success_effect="Half damage.",
+                    damage=(CombatDamage("12d10", DamageType.FIRE),),
+                    half_on_success=True,
+                    area=CombatArea(CombatAreaShape.CONE, 60),
                     recharge=5,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.DEXTERITY,
-                            dc=21,
-                            half_on_success=True,
-                            damage=(CombatDamage("12d10", DamageType.FIRE),),
-                            area=CombatArea(CombatAreaShape.CONE, 60),
-                        ),
-                    ),
                 ),
                 MonsterAbility(
                     name="Spellcasting",
@@ -144,18 +132,11 @@ class AdultGoldDragon(ExtendedCombatantData):
                     dc=21,
                     target="each creature that isn't currently affected by this breath in a 60-foot Cone",
                     failure_effect="The target has Disadvantage on Strength-based D20 Tests and subtracts 3 (1d6) from its damage rolls. It repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.STRENGTH,
-                            dc=21,
-                            repeat_save=True,
-                            notes=(
-                                "Also: The target has Disadvantage on Strength-based D20 Tests and subtracts 3 (1d6) from its damage rolls. It repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically",
-                            ),
-                            area=CombatArea(CombatAreaShape.CONE, 60),
-                        ),
+                    save_notes=(
+                        "Also: The target has Disadvantage on Strength-based D20 Tests and subtracts 3 (1d6) from its damage rolls. It repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically",
                     ),
+                    area=CombatArea(CombatAreaShape.CONE, 60),
+                    repeat_save=True,
                 ),
             ],
             bonus_actions=[],
@@ -166,28 +147,18 @@ class AdultGoldDragon(ExtendedCombatantData):
                     ability=Ability.CHARISMA,
                     dc=21,
                     target="one creature the dragon can see within 120 feet",
-                    dice_count=3,
-                    dice_type=DiceType.D6,
-                    damage_type=DamageType.FORCE,
-                    failure_effect="and the target has the Incapacitated condition and is transported to a harmless demiplane until the start of the dragon's next turn, at which point it reappears in an unoccupied space of the dragon's choice within 120 feet of the dragon",
-                    extra_ruling="Failure or Success: The dragon can't take this action again until the start of its next turn.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.CHARISMA,
-                            dc=21,
-                            damage=(CombatDamage("3d6", DamageType.FORCE),),
-                            conditions=(
-                                CombatCondition(
-                                    Condition.INCAPACITATED,
-                                    until=(TurnEdge.START, TurnOf.SOURCE),
-                                ),
-                            ),
-                            notes=(
-                                "Also: and the target has the Incapacitated condition and is transported to a harmless demiplane until the start of the dragon's next turn, at which point it reappears in an unoccupied space of the dragon's choice within 120 feet of the dragon",
-                            ),
+                    damage=(CombatDamage("3d6", DamageType.FORCE),),
+                    failure_conditions=(
+                        CombatCondition(
+                            Condition.INCAPACITATED,
+                            until=(TurnEdge.START, TurnOf.SOURCE),
                         ),
                     ),
+                    save_notes=(
+                        "Also: and the target has the Incapacitated condition and is transported to a harmless demiplane until the start of the dragon's next turn, at which point it reappears in an unoccupied space of the dragon's choice within 120 feet of the dragon",
+                    ),
+                    failure_effect="and the target has the Incapacitated condition and is transported to a harmless demiplane until the start of the dragon's next turn, at which point it reappears in an unoccupied space of the dragon's choice within 120 feet of the dragon",
+                    extra_ruling="Failure or Success: The dragon can't take this action again until the start of its next turn.",
                 ),
                 CastSpellLegendaryAction(
                     name="Guiding Light",
@@ -273,21 +244,10 @@ class AdultRedDragon(ExtendedCombatantData):
                     ability=Ability.DEXTERITY,
                     dc=21,
                     target="each creature in a 60-foot Cone",
-                    dice_count=17,
-                    dice_type=DiceType.D6,
-                    damage_type=DamageType.FIRE,
-                    success_effect="Half damage.",
+                    damage=(CombatDamage("17d6", DamageType.FIRE),),
+                    half_on_success=True,
+                    area=CombatArea(CombatAreaShape.CONE, 60),
                     recharge=5,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.DEXTERITY,
-                            dc=21,
-                            half_on_success=True,
-                            damage=(CombatDamage("17d6", DamageType.FIRE),),
-                            area=CombatArea(CombatAreaShape.CONE, 60),
-                        ),
-                    ),
                 ),
                 MonsterAbility(
                     name="Spellcasting",
@@ -436,22 +396,12 @@ class DeathKnight(ExtendedCombatantData):
                     ability=Ability.CONSTITUTION,
                     dc=18,
                     target="one creature the death knight can see within 120 feet",
-                    dice_count=5,
-                    dice_type=DiceType.D6,
-                    damage_type=DamageType.NECROTIC,
+                    damage=(CombatDamage("5d6", DamageType.NECROTIC),),
+                    save_notes=(
+                        "Also: and the target's Hit Point maximum decreases by an amount equal to the damage taken",
+                    ),
                     failure_effect="and the target's Hit Point maximum decreases by an amount equal to the damage taken",
                     extra_ruling="Failure or Success: The death knight can't take this action again until the start of its next turn.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.CONSTITUTION,
-                            dc=18,
-                            damage=(CombatDamage("5d6", DamageType.NECROTIC),),
-                            notes=(
-                                "Also: and the target's Hit Point maximum decreases by an amount equal to the damage taken",
-                            ),
-                        ),
-                    ),
                 ),
                 MonsterAbility(
                     name="Lunge",
@@ -552,21 +502,10 @@ class Dracolich(ExtendedCombatantData):
                     ability=Ability.CONSTITUTION,
                     dc=20,
                     target="each creature in a 60-foot Cone",
-                    dice_count=8,
-                    dice_type=DiceType.D12,
-                    damage_type=DamageType.NECROTIC,
-                    success_effect="Half damage.",
+                    damage=(CombatDamage("8d12", DamageType.NECROTIC),),
+                    half_on_success=True,
+                    area=CombatArea(CombatAreaShape.CONE, 60),
                     recharge=5,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.CONSTITUTION,
-                            dc=20,
-                            half_on_success=True,
-                            damage=(CombatDamage("8d12", DamageType.NECROTIC),),
-                            area=CombatArea(CombatAreaShape.CONE, 60),
-                        ),
-                    ),
                 ),
                 MonsterAbility(
                     name="Spellcasting",
@@ -591,29 +530,19 @@ class Dracolich(ExtendedCombatantData):
                     ability=Ability.WISDOM,
                     dc=19,
                     target="each creature in a 30-foot Emanation originating from the dracolich",
-                    dice_count=2,
-                    dice_type=DiceType.D10,
-                    damage_type=DamageType.PSYCHIC,
-                    failure_effect="and the target has the Frightened condition until the end of its next turn",
-                    extra_ruling="Failure or Success: The dracolich can't take this action again until the start of its next turn.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.WISDOM,
-                            dc=19,
-                            damage=(CombatDamage("2d10", DamageType.PSYCHIC),),
-                            conditions=(
-                                CombatCondition(
-                                    Condition.FRIGHTENED,
-                                    until=(TurnEdge.END, TurnOf.TARGET),
-                                ),
-                            ),
-                            notes=(
-                                "Also: and the target has the Frightened condition until the end of its next turn",
-                            ),
-                            area=CombatArea(CombatAreaShape.EMANATION, 30),
+                    damage=(CombatDamage("2d10", DamageType.PSYCHIC),),
+                    failure_conditions=(
+                        CombatCondition(
+                            Condition.FRIGHTENED,
+                            until=(TurnEdge.END, TurnOf.TARGET),
                         ),
                     ),
+                    save_notes=(
+                        "Also: and the target has the Frightened condition until the end of its next turn",
+                    ),
+                    area=CombatArea(CombatAreaShape.EMANATION, 30),
+                    failure_effect="and the target has the Frightened condition until the end of its next turn",
+                    extra_ruling="Failure or Success: The dracolich can't take this action again until the start of its next turn.",
                 ),
             ],
             legendary_resistances=3,
@@ -710,22 +639,11 @@ class DragonTurtle(ExtendedCombatantData):
                     ability=Ability.CONSTITUTION,
                     dc=19,
                     target="each creature in a 60-foot Cone",
-                    dice_count=16,
-                    dice_type=DiceType.D6,
-                    damage_type=DamageType.FIRE,
-                    success_effect="Half damage.",
+                    damage=(CombatDamage("16d6", DamageType.FIRE),),
+                    half_on_success=True,
+                    area=CombatArea(CombatAreaShape.CONE, 60),
                     extra_ruling="Failure or Success: Being underwater doesn't grant Resistance to this Fire damage.",
                     recharge=5,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.CONSTITUTION,
-                            dc=19,
-                            half_on_success=True,
-                            damage=(CombatDamage("16d6", DamageType.FIRE),),
-                            area=CombatArea(CombatAreaShape.CONE, 60),
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -976,15 +894,8 @@ class SphinxOfValor(ExtendedCombatantData):
                     target="one creature the sphinx can see within 120 feet",
                     failure_effect="The target gains 1 Exhaustion level. While the target has any Exhaustion levels, it appears 3d10 years older.",
                     extra_ruling="Failure or Success: The sphinx can't take this action again until the start of its next turn.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.CONSTITUTION,
-                            dc=16,
-                            notes=(
-                                "Also: The target gains 1 Exhaustion level. While the target has any Exhaustion levels, it appears 3d10 years older",
-                            ),
-                        ),
+                    save_notes=(
+                        "Also: The target gains 1 Exhaustion level. While the target has any Exhaustion levels, it appears 3d10 years older",
                     ),
                 ),
             ],

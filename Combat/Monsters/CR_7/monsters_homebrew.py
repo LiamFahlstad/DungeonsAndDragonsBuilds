@@ -212,16 +212,9 @@ class TheRoadChoir(ExtendedCombatantData):
                     dc=16,
                     target="one Large or smaller creature within 10 feet",
                     failure_effect="The target is dragged into the writhing mass of bodies and has the Grappled condition (escape DC 16). Until the grapple ends, the target has the Restrained condition and takes 9 (2d8) Necrotic damage at the start of each of its turns as dozens of dead hands claw at it from every side. The Road Choir can have up to two creatures Grappled by this action at a time.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.STRENGTH,
-                            dc=16,
-                            conditions=(CombatCondition(Condition.GRAPPLED),),
-                            notes=(
-                                "Also: The target is dragged into the writhing mass of bodies and has the Grappled condition (escape DC 16). Until the grapple ends, the target has the Restrained condition and takes 9 (2d8) Necrotic damage at the start of each of its turns as dozens of dead hands claw at it from every side. The Road Choir can have up to two creatures Grappled by this action at a time",
-                            ),
-                        ),
+                    failure_conditions=(CombatCondition(Condition.GRAPPLED),),
+                    save_notes=(
+                        "Also: The target is dragged into the writhing mass of bodies and has the Grappled condition (escape DC 16). Until the grapple ends, the target has the Restrained condition and takes 9 (2d8) Necrotic damage at the start of each of its turns as dozens of dead hands claw at it from every side. The Road Choir can have up to two creatures Grappled by this action at a time",
                     ),
                 ),
                 MonsterAbility(
