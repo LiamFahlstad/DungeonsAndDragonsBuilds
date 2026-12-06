@@ -608,6 +608,16 @@ _START_OF_TURN only matches 'start of (each of) its turns' or 'the X's turns'. A
 **History**
 - 2026-12-06 monster-designer: found
 
+### DI-147 · Homebrew attacks whose hit forces an old-style save carry it only as a note, with no save row
+- **Status:** open
+- **Area:** monster-ability-converter
+- **Where:** `Combat/Monsters/CR_4/monsters_homebrew.py`, `Combat/Monsters/CR_3/monsters_homebrew.py`, `Combat/Monsters/CR_2/monsters_homebrew.py`, `Combat/Monsters/CR_0/monsters_homebrew.py`
+
+Found while moving structured attacks' effects into hit_notes/extra_effects (Notes/monster-ability-effects-plan.md, step 2). These additional_ruling texts use the old 'must succeed on a DC N <Ability> saving throw or ...' prose, which monster_effect_text's reader misses, so the attack's effects have only an 'Also: ...' note and the picker never rolls the save or applies its condition: Marshal Virel's Throat Strike (DC 13 Con, Silenced + no Reactions), Greypaw and Greypaw (Grown)'s Bite (DC 12 Str, Prone, Medium or smaller), the Curse-High Accursed's Clinging Euphoria (DC 11 Str or Dex, attaches). Fix: an extra_effects save row with trigger=CombatTrigger(TriggerEvent.HIT, optional=False, after=<attack>), spends_use=False, as Braud the Broad's Haymaker has; or rewrite the ruling in the 2024 'Strength Saving Throw: DC 12 ...' form.
+
+**History**
+- 2026-12-06 main-session: found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount
