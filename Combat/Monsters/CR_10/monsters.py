@@ -123,13 +123,7 @@ class Aboleth(ExtendedCombatantData):
                     damage_bonus=5,
                     damage_type=DamageType.BLUDGEONING,
                     additional_ruling="If the target is a Large or smaller creature, it has the Grappled condition (escape DC 14) from one of four tentacles.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=9,
-                            damage=(CombatDamage("2d6 + 5", DamageType.BLUDGEONING),),
-                            reach_ft=15,
-                        ),
+                    extra_effects=(
                         CombatEffect(
                             name="Tentacle: Grappled",
                             conditions=(CombatCondition(Condition.GRAPPLED),),
@@ -261,17 +255,6 @@ class CultistHierophant(ExtendedCombatantData):
                     secondary_dice_count=4,
                     secondary_dice_type=DiceType.D8,
                     secondary_damage_type=DamageType.RADIANT,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=9,
-                            damage=(
-                                CombatDamage("2d6 + 5", DamageType.SLASHING),
-                                CombatDamage("4d8", DamageType.RADIANT),
-                            ),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
                 RangedAttack(
                     name="Radiant Ray",
@@ -281,14 +264,6 @@ class CultistHierophant(ExtendedCombatantData):
                     dice_type=DiceType.D12,
                     damage_bonus=5,
                     damage_type=DamageType.RADIANT,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=9,
-                            damage=(CombatDamage("4d12 + 5", DamageType.RADIANT),),
-                            range_ft=120,
-                        ),
-                    ),
                 ),
                 MonsterAbility(
                     name="Spellcasting",
@@ -357,14 +332,6 @@ class CyclopsOracle(ExtendedCombatantData):
                     dice_type=DiceType.D10,
                     damage_bonus=6,
                     damage_type=DamageType.RADIANT,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=10,
-                            damage=(CombatDamage("3d10 + 6", DamageType.RADIANT),),
-                            reach_ft=10,
-                        ),
-                    ),
                 ),
                 MonsterAbility(
                     name="Flash of Light",
@@ -472,19 +439,8 @@ class DeathSlaad(ExtendedCombatantData):
                     secondary_dice_type=DiceType.D6,
                     secondary_damage_type=DamageType.NECROTIC,
                     additional_ruling="Until the start of the slaad's next turn, the target has a condition determined by rolling 1d4: on a 1, Charmed; on a 2, Frightened; on a 3, Poisoned; or on a 4, Incapacitated.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=9,
-                            damage=(
-                                CombatDamage("1d12 + 5", DamageType.SLASHING),
-                                CombatDamage("3d6", DamageType.NECROTIC),
-                            ),
-                            notes=(
-                                "Also: Until the start of the slaad's next turn, the target has a condition determined by rolling 1d4: on a 1, Charmed; on a 2, Frightened; on a 3, Poisoned; or on a 4, Incapacitated",
-                            ),
-                            reach_ft=10,
-                        ),
+                    hit_notes=(
+                        "Also: Until the start of the slaad's next turn, the target has a condition determined by rolling 1d4: on a 1, Charmed; on a 2, Frightened; on a 3, Poisoned; or on a 4, Incapacitated",
                     ),
                 ),
                 MonsterAbility(
@@ -575,17 +531,6 @@ class Deva(ExtendedCombatantData):
                     secondary_dice_count=4,
                     secondary_dice_type=DiceType.D8,
                     secondary_damage_type=DamageType.RADIANT,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=8,
-                            damage=(
-                                CombatDamage("1d6 + 4", DamageType.BLUDGEONING),
-                                CombatDamage("4d8", DamageType.RADIANT),
-                            ),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
                 MonsterAbility(
                     name="Spellcasting",
@@ -810,17 +755,6 @@ class GuardianNaga(ExtendedCombatantData):
                     secondary_dice_count=4,
                     secondary_dice_type=DiceType.D10,
                     secondary_damage_type=DamageType.POISON,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=8,
-                            damage=(
-                                CombatDamage("2d12 + 4", DamageType.PIERCING),
-                                CombatDamage("4d10", DamageType.POISON),
-                            ),
-                            reach_ft=10,
-                        ),
-                    ),
                 ),
                 SavingThrowEffect(
                     name="Poisonous Spittle",
@@ -949,16 +883,6 @@ class HauntingRevenant(ExtendedCombatantData):
                     dice_type=DiceType.D8,
                     damage_bonus=5,
                     damage_type=DamageType.BLUDGEONING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=9,
-                            damage=(CombatDamage("5d8 + 5", DamageType.BLUDGEONING),),
-                            reach_ft=10,
-                            range_ft=30,
-                            long_range_ft=90,
-                        ),
-                    ),
                 ),
                 SavingThrowEffect(
                     name="Invitation",
@@ -1152,17 +1076,6 @@ class PerformerLegend(ExtendedCombatantData):
                     secondary_dice_count=3,
                     secondary_dice_type=DiceType.D6,
                     secondary_damage_type=DamageType.PSYCHIC,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=9,
-                            damage=(
-                                CombatDamage("2d4 + 5", DamageType.BLUDGEONING),
-                                CombatDamage("3d6", DamageType.PSYCHIC),
-                            ),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
                 SavingThrowEffect(
                     name="Majestic Song",
@@ -1298,17 +1211,6 @@ class SpyMaster(ExtendedCombatantData):
                     secondary_dice_count=2,
                     secondary_dice_type=DiceType.D6,
                     secondary_damage_type=DamageType.POISON,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=9,
-                            damage=(
-                                CombatDamage("2d8 + 5", DamageType.PIERCING),
-                                CombatDamage("2d6", DamageType.POISON),
-                            ),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
                 RangedAttack(
                     name="Hand Crossbow",
@@ -1322,18 +1224,6 @@ class SpyMaster(ExtendedCombatantData):
                     secondary_dice_count=2,
                     secondary_dice_type=DiceType.D8,
                     secondary_damage_type=DamageType.POISON,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=9,
-                            damage=(
-                                CombatDamage("2d6 + 5", DamageType.PIERCING),
-                                CombatDamage("2d8", DamageType.POISON),
-                            ),
-                            range_ft=30,
-                            long_range_ft=120,
-                        ),
-                    ),
                 ),
                 MonsterAbility(
                     name="Smoke Bomb (1/Day)",
@@ -1447,17 +1337,6 @@ class StoneGolem(ExtendedCombatantData):
                     secondary_dice_count=2,
                     secondary_dice_type=DiceType.D8,
                     secondary_damage_type=DamageType.FORCE,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=10,
-                            damage=(
-                                CombatDamage("2d8 + 6", DamageType.BLUDGEONING),
-                                CombatDamage("2d8", DamageType.FORCE),
-                            ),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
                 RangedAttack(
                     name="Force Bolt",
@@ -1466,14 +1345,6 @@ class StoneGolem(ExtendedCombatantData):
                     dice_count=4,
                     dice_type=DiceType.D12,
                     damage_type=DamageType.FORCE,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=9,
-                            damage=(CombatDamage("4d12", DamageType.FORCE),),
-                            range_ft=90,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[
@@ -1549,16 +1420,8 @@ class WarriorCommander(ExtendedCombatantData):
                     damage_bonus=5,
                     damage_type=DamageType.SLASHING,
                     additional_ruling="The warrior also creates one of the following effects:",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=9,
-                            damage=(CombatDamage("4d6 + 5", DamageType.SLASHING),),
-                            notes=(
-                                "Also: The warrior also creates one of the following effects:",
-                            ),
-                            reach_ft=5,
-                        ),
+                    hit_notes=(
+                        "Also: The warrior also creates one of the following effects:",
                     ),
                 ),
                 MonsterAbility(
@@ -1679,15 +1542,6 @@ class Yochlol(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=4,
                     damage_type=DamageType.ACID,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=8,
-                            damage=(CombatDamage("6d6 + 4", DamageType.ACID),),
-                            reach_ft=10,
-                            range_ft=120,
-                        ),
-                    ),
                 ),
                 MonsterAbility(
                     name="Spellcasting",
@@ -1794,14 +1648,6 @@ class YoungGoldDragon(ExtendedCombatantData):
                     dice_type=DiceType.D10,
                     damage_bonus=6,
                     damage_type=DamageType.SLASHING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=10,
-                            damage=(CombatDamage("2d10 + 6", DamageType.SLASHING),),
-                            reach_ft=10,
-                        ),
-                    ),
                 ),
                 SavingThrowEffect(
                     name="Fire Breath (Recharge 5–6)",
@@ -1911,17 +1757,6 @@ class YoungRedDragon(ExtendedCombatantData):
                     secondary_dice_count=1,
                     secondary_dice_type=DiceType.D6,
                     secondary_damage_type=DamageType.FIRE,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=10,
-                            damage=(
-                                CombatDamage("2d6 + 6", DamageType.SLASHING),
-                                CombatDamage("1d6", DamageType.FIRE),
-                            ),
-                            reach_ft=10,
-                        ),
-                    ),
                 ),
                 SavingThrowEffect(
                     name="Fire Breath (Recharge 5–6)",

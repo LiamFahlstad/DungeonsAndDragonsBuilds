@@ -278,14 +278,6 @@ class AnimatedBroom(ExtendedCombatantData):
                     dice_type=DiceType.D4,
                     damage_bonus=3,
                     damage_type=DamageType.BLUDGEONING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=5,
-                            damage=(CombatDamage("1d4 + 3", DamageType.BLUDGEONING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -357,14 +349,6 @@ class AnimatedFlyingSword(ExtendedCombatantData):
                     dice_type=DiceType.D8,
                     damage_bonus=2,
                     damage_type=DamageType.SLASHING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d8 + 2", DamageType.SLASHING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -487,14 +471,6 @@ class Ape(ExtendedCombatantData):
                     dice_type=DiceType.D4,
                     damage_bonus=3,
                     damage_type=DamageType.BLUDGEONING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=5,
-                            damage=(CombatDamage("1d4 + 3", DamageType.BLUDGEONING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
                 RangedAttack(
                     name="Rock (Recharge 6)",
@@ -506,15 +482,6 @@ class Ape(ExtendedCombatantData):
                     damage_bonus=3,
                     damage_type=DamageType.BLUDGEONING,
                     recharge=6,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=5,
-                            damage=(CombatDamage("2d6 + 3", DamageType.BLUDGEONING),),
-                            range_ft=25,
-                            long_range_ft=50,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -638,14 +605,6 @@ class AxeBeak(ExtendedCombatantData):
                     dice_type=DiceType.D8,
                     damage_bonus=2,
                     damage_type=DamageType.SLASHING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d8 + 2", DamageType.SLASHING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -706,14 +665,6 @@ class Baboon(ExtendedCombatantData):
                     dice_type=DiceType.D4,
                     damage_bonus=-1,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=1,
-                            damage=(CombatDamage("1d4 - 1", DamageType.PIERCING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -837,14 +788,6 @@ class Bandit(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=1,
                     damage_type=DamageType.SLASHING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=3,
-                            damage=(CombatDamage("1d6 + 1", DamageType.SLASHING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
                 RangedAttack(
                     name="Light Crossbow",
@@ -855,15 +798,6 @@ class Bandit(ExtendedCombatantData):
                     dice_type=DiceType.D8,
                     damage_bonus=1,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=3,
-                            damage=(CombatDamage("1d8 + 1", DamageType.PIERCING),),
-                            range_ft=80,
-                            long_range_ft=320,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -1227,14 +1161,6 @@ class BlackBear(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=2,
                     damage_type=DamageType.SLASHING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d6 + 2", DamageType.SLASHING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -1294,14 +1220,6 @@ class BlinkDog(ExtendedCombatantData):
                     dice_type=DiceType.D4,
                     damage_bonus=3,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=5,
-                            damage=(CombatDamage("1d4 + 3", DamageType.PIERCING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[
@@ -1438,17 +1356,9 @@ class Boar(ExtendedCombatantData):
                     damage_bonus=1,
                     damage_type=DamageType.PIERCING,
                     additional_ruling="If the target is a Medium or smaller creature and the boar moved 20+ feet straight toward it immediately before the hit, the target takes an extra 3 (1d6) Piercing damage and has the Prone condition.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=3,
-                            damage=(CombatDamage("1d6 + 1", DamageType.PIERCING),),
-                            conditions=(CombatCondition(Condition.PRONE),),
-                            notes=(
-                                "Also: If the target is a Medium or smaller creature and the boar moved 20+ feet straight toward it immediately before the hit, the target takes an extra 3 (1d6) Piercing damage and has the Prone condition",
-                            ),
-                            reach_ft=5,
-                        ),
+                    hit_conditions=(CombatCondition(Condition.PRONE),),
+                    hit_notes=(
+                        "Also: If the target is a Medium or smaller creature and the boar moved 20+ feet straight toward it immediately before the hit, the target takes an extra 3 (1d6) Piercing damage and has the Prone condition",
                     ),
                 ),
             ],
@@ -1517,17 +1427,6 @@ class BullywugWarrior(ExtendedCombatantData):
                     secondary_dice_count=1,
                     secondary_dice_type=DiceType.D4,
                     secondary_damage_type=DamageType.POISON,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(
-                                CombatDamage("1d8 + 2", DamageType.PIERCING),
-                                CombatDamage("1d4", DamageType.POISON),
-                            ),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[
@@ -1592,14 +1491,6 @@ class Camel(ExtendedCombatantData):
                     dice_type=DiceType.D4,
                     damage_bonus=2,
                     damage_type=DamageType.BLUDGEONING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d4 + 2", DamageType.BLUDGEONING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -1800,17 +1691,11 @@ class Cockatrice(ExtendedCombatantData):
                     damage_bonus=1,
                     damage_type=DamageType.PIERCING,
                     additional_ruling="If the target is a creature, it is subjected to the following effect. Constitution Saving Throw: DC 11. First Failure: The target has the Restrained condition. The target repeats the save at the end of its next turn if it is still Restrained, ending the effect on itself on a success. Second Failure: The target has the Petrified condition, instead of the Restrained condition, for 24 hours.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=3,
-                            damage=(CombatDamage("1d4 + 1", DamageType.PIERCING),),
-                            notes=(
-                                "Its Constitution save is a row of its own, rolled as it hits.",
-                                "Also: If the target is a creature, it is subjected to the following effect. Constitution Saving Throw: DC 11. First Failure: The target has the Restrained condition. The target repeats the save at the end of its next turn if it is still Restrained, ending the effect on itself on a success. Second Failure: The target has the Petrified condition, instead of the Restrained condition, for 24 hours",
-                            ),
-                            reach_ft=5,
-                        ),
+                    hit_notes=(
+                        "Its Constitution save is a row of its own, rolled as it hits.",
+                        "Also: If the target is a creature, it is subjected to the following effect. Constitution Saving Throw: DC 11. First Failure: The target has the Restrained condition. The target repeats the save at the end of its next turn if it is still Restrained, ending the effect on itself on a success. Second Failure: The target has the Petrified condition, instead of the Restrained condition, for 24 hours",
+                    ),
+                    extra_effects=(
                         CombatEffect(
                             name="Petrifying Bite: Constitution save",
                             roll=EffectRoll.SAVE,
@@ -1891,14 +1776,6 @@ class Commoner(ExtendedCombatantData):
                     dice_type=DiceType.D4,
                     damage_bonus=0,
                     damage_type=DamageType.BLUDGEONING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=2,
-                            damage=(CombatDamage("1d4", DamageType.BLUDGEONING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -1959,14 +1836,6 @@ class ConstrictorSnake(ExtendedCombatantData):
                     dice_type=DiceType.D8,
                     damage_bonus=2,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d8 + 2", DamageType.PIERCING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
                 SavingThrowEffect(
                     name="Constrict",
@@ -2271,13 +2140,7 @@ class Crocodile(ExtendedCombatantData):
                     damage_bonus=2,
                     damage_type=DamageType.PIERCING,
                     additional_ruling="If the target is Medium or smaller, it has the Grappled condition (escape DC 12). While Grappled, the target has the Restrained condition.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d8 + 2", DamageType.PIERCING),),
-                            reach_ft=5,
-                        ),
+                    extra_effects=(
                         CombatEffect(
                             name="Bite: Grappled + Restrained",
                             conditions=(
@@ -2501,14 +2364,6 @@ class Deer(ExtendedCombatantData):
                     dice_type=DiceType.D4,
                     damage_bonus=0,
                     damage_type=DamageType.BLUDGEONING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=2,
-                            damage=(CombatDamage("1d4", DamageType.BLUDGEONING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -2685,14 +2540,6 @@ class DraftHorse(ExtendedCombatantData):
                     dice_type=DiceType.D4,
                     damage_bonus=4,
                     damage_type=DamageType.BLUDGEONING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=6,
-                            damage=(CombatDamage("1d4 + 4", DamageType.BLUDGEONING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -2758,14 +2605,6 @@ class Dretch(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=1,
                     damage_type=DamageType.SLASHING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=3,
-                            damage=(CombatDamage("1d6 + 1", DamageType.SLASHING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
                 SavingThrowEffect(
                     name="Fetid Cloud (1/Day)",
@@ -2862,14 +2701,6 @@ class DustMephit(ExtendedCombatantData):
                     dice_type=DiceType.D4,
                     damage_bonus=2,
                     damage_type=DamageType.SLASHING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d4 + 2", DamageType.SLASHING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
                 SavingThrowEffect(
                     name="Blinding Breath (Recharge 6)",
@@ -3106,17 +2937,9 @@ class Elk(ExtendedCombatantData):
                     damage_bonus=3,
                     damage_type=DamageType.BLUDGEONING,
                     additional_ruling="If the elk moved at least 20 feet straight toward the target immediately before the hit, the target takes an extra 3 (1d6) Bludgeoning damage and, if it is Huge or smaller, has the Prone condition.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=5,
-                            damage=(CombatDamage("1d6 + 3", DamageType.BLUDGEONING),),
-                            conditions=(CombatCondition(Condition.PRONE),),
-                            notes=(
-                                "Also: If the elk moved at least 20 feet straight toward the target immediately before the hit, the target takes an extra 3 (1d6) Bludgeoning damage and, if it is Huge or smaller, has the Prone condition",
-                            ),
-                            reach_ft=5,
-                        ),
+                    hit_conditions=(CombatCondition(Condition.PRONE),),
+                    hit_notes=(
+                        "Also: If the elk moved at least 20 feet straight toward the target immediately before the hit, the target takes an extra 3 (1d6) Bludgeoning damage and, if it is Huge or smaller, has the Prone condition",
                     ),
                 ),
             ],
@@ -3364,14 +3187,6 @@ class Flumph(ExtendedCombatantData):
                     dice_type=DiceType.D4,
                     damage_bonus=2,
                     damage_type=DamageType.ACID,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d4 + 2", DamageType.ACID),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
                 SavingThrowEffect(
                     name="Stench Spray (1/Day)",
@@ -3687,14 +3502,6 @@ class GiantBadger(ExtendedCombatantData):
                     dice_type=DiceType.D4,
                     damage_bonus=1,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=3,
-                            damage=(CombatDamage("2d4 + 1", DamageType.PIERCING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -3754,14 +3561,6 @@ class GiantBat(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=3,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=5,
-                            damage=(CombatDamage("1d6 + 3", DamageType.PIERCING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -3900,13 +3699,7 @@ class GiantCrab(ExtendedCombatantData):
                     damage_bonus=1,
                     damage_type=DamageType.BLUDGEONING,
                     additional_ruling="If the target is a Medium or smaller creature, it has the Grappled condition (escape DC 11) from one of two claws.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=3,
-                            damage=(CombatDamage("1d6 + 1", DamageType.BLUDGEONING),),
-                            reach_ft=5,
-                        ),
+                    extra_effects=(
                         CombatEffect(
                             name="Claw: Grappled",
                             conditions=(CombatCondition(Condition.GRAPPLED),),
@@ -4053,13 +3846,7 @@ class GiantFrog(ExtendedCombatantData):
                     damage_bonus=2,
                     damage_type=DamageType.PIERCING,
                     additional_ruling="If the target is a Medium or smaller creature, it has the Grappled condition (escape DC 11).",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=3,
-                            damage=(CombatDamage("1d6 + 2", DamageType.PIERCING),),
-                            reach_ft=5,
-                        ),
+                    extra_effects=(
                         CombatEffect(
                             name="Bite: Grappled",
                             conditions=(CombatCondition(Condition.GRAPPLED),),
@@ -4137,17 +3924,9 @@ class GiantGoat(ExtendedCombatantData):
                     damage_bonus=3,
                     damage_type=DamageType.BLUDGEONING,
                     additional_ruling="If the target is a Large or smaller creature and the goat moved 20+ feet straight toward it immediately before the hit, the target takes an extra 5 (2d4) Bludgeoning damage and has the Prone condition.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=5,
-                            damage=(CombatDamage("1d6 + 3", DamageType.BLUDGEONING),),
-                            conditions=(CombatCondition(Condition.PRONE),),
-                            notes=(
-                                "Also: If the target is a Large or smaller creature and the goat moved 20+ feet straight toward it immediately before the hit, the target takes an extra 5 (2d4) Bludgeoning damage and has the Prone condition",
-                            ),
-                            reach_ft=5,
-                        ),
+                    hit_conditions=(CombatCondition(Condition.PRONE),),
+                    hit_notes=(
+                        "Also: If the target is a Large or smaller creature and the goat moved 20+ feet straight toward it immediately before the hit, the target takes an extra 5 (2d4) Bludgeoning damage and has the Prone condition",
                     ),
                 ),
             ],
@@ -4299,14 +4078,6 @@ class GiantLizard(ExtendedCombatantData):
                     dice_type=DiceType.D8,
                     damage_bonus=2,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d8 + 2", DamageType.PIERCING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -4374,14 +4145,6 @@ class GiantOwl(ExtendedCombatantData):
                     dice_type=DiceType.D10,
                     damage_bonus=2,
                     damage_type=DamageType.SLASHING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d10 + 2", DamageType.SLASHING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
                 MonsterAbility(
                     name="Spellcasting",
@@ -4585,17 +4348,6 @@ class GiantVenomousSnake(ExtendedCombatantData):
                     secondary_dice_count=1,
                     secondary_dice_type=DiceType.D8,
                     secondary_damage_type=DamageType.POISON,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=6,
-                            damage=(
-                                CombatDamage("1d4 + 4", DamageType.PIERCING),
-                                CombatDamage("1d8", DamageType.POISON),
-                            ),
-                            reach_ft=10,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -4661,17 +4413,6 @@ class GiantWasp(ExtendedCombatantData):
                     secondary_dice_count=2,
                     secondary_dice_type=DiceType.D4,
                     secondary_damage_type=DamageType.POISON,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(
-                                CombatDamage("1d6 + 2", DamageType.PIERCING),
-                                CombatDamage("2d4", DamageType.POISON),
-                            ),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -4731,14 +4472,6 @@ class GiantWeasel(ExtendedCombatantData):
                     dice_type=DiceType.D4,
                     damage_bonus=3,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=5,
-                            damage=(CombatDamage("1d4 + 3", DamageType.PIERCING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -4803,17 +4536,6 @@ class GiantWolfSpider(ExtendedCombatantData):
                     secondary_dice_count=2,
                     secondary_dice_type=DiceType.D4,
                     secondary_damage_type=DamageType.POISON,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=5,
-                            damage=(
-                                CombatDamage("1d4 + 3", DamageType.PIERCING),
-                                CombatDamage("2d4", DamageType.POISON),
-                            ),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -4873,14 +4595,6 @@ class GnollWarrior(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=2,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d6 + 2", DamageType.PIERCING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
                 RangedAttack(
                     name="Bone Bow",
@@ -4891,15 +4605,6 @@ class GnollWarrior(ExtendedCombatantData):
                     dice_type=DiceType.D10,
                     damage_bonus=1,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=3,
-                            damage=(CombatDamage("1d10 + 1", DamageType.PIERCING),),
-                            range_ft=150,
-                            long_range_ft=600,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[
@@ -5034,16 +4739,6 @@ class GoblinMinion(ExtendedCombatantData):
                     dice_type=DiceType.D4,
                     damage_bonus=2,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d4 + 2", DamageType.PIERCING),),
-                            reach_ft=5,
-                            range_ft=20,
-                            long_range_ft=60,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[
@@ -5211,16 +4906,8 @@ class GrayOoze(ExtendedCombatantData):
                     damage_bonus=1,
                     damage_type=DamageType.ACID,
                     additional_ruling="Nonmagical armor worn by the target takes a -1 penalty to the AC it offers. The armor is destroyed if the penalty reduces its AC to 10. The penalty can be removed by casting the Mending spell on the armor.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=3,
-                            damage=(CombatDamage("2d8 + 1", DamageType.ACID),),
-                            notes=(
-                                "Also: Nonmagical armor worn by the target takes a -1 penalty to the AC it offers. The armor is destroyed if the penalty reduces its AC to 10. The penalty can be removed by casting the Mending spell on the armor",
-                            ),
-                            reach_ft=5,
-                        ),
+                    hit_notes=(
+                        "Also: Nonmagical armor worn by the target takes a -1 penalty to the AC it offers. The armor is destroyed if the penalty reduces its AC to 10. The penalty can be removed by casting the Mending spell on the armor",
                     ),
                 ),
             ],
@@ -5283,17 +4970,6 @@ class Grimlock(ExtendedCombatantData):
                     secondary_dice_count=1,
                     secondary_dice_type=DiceType.D4,
                     secondary_damage_type=DamageType.PSYCHIC,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=5,
-                            damage=(
-                                CombatDamage("1d6 + 3", DamageType.BLUDGEONING),
-                                CombatDamage("1d4", DamageType.PSYCHIC),
-                            ),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -5353,16 +5029,6 @@ class Guard(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=1,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=3,
-                            damage=(CombatDamage("1d6 + 1", DamageType.PIERCING),),
-                            reach_ft=5,
-                            range_ft=20,
-                            long_range_ft=60,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -5485,14 +5151,6 @@ class HobgoblinWarrior(ExtendedCombatantData):
                     dice_type=DiceType.D10,
                     damage_bonus=1,
                     damage_type=DamageType.SLASHING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=3,
-                            damage=(CombatDamage("2d10 + 1", DamageType.SLASHING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
                 RangedAttack(
                     name="Longbow",
@@ -5506,18 +5164,6 @@ class HobgoblinWarrior(ExtendedCombatantData):
                     secondary_dice_count=3,
                     secondary_dice_type=DiceType.D4,
                     secondary_damage_type=DamageType.POISON,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=3,
-                            damage=(
-                                CombatDamage("1d8 + 1", DamageType.PIERCING),
-                                CombatDamage("3d4", DamageType.POISON),
-                            ),
-                            range_ft=150,
-                            long_range_ft=600,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -5671,14 +5317,6 @@ class Hyena(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=0,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=2,
-                            damage=(CombatDamage("1d6", DamageType.PIERCING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -5750,17 +5388,6 @@ class IceMephit(ExtendedCombatantData):
                     secondary_dice_count=1,
                     secondary_dice_type=DiceType.D4,
                     secondary_damage_type=DamageType.COLD,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=3,
-                            damage=(
-                                CombatDamage("1d4 + 1", DamageType.SLASHING),
-                                CombatDamage("1d4", DamageType.COLD),
-                            ),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
                 MonsterAbility(
                     name="Fog Cloud (1/Day)",
@@ -5915,14 +5542,6 @@ class Jackalwere(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=2,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d6 + 2", DamageType.PIERCING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
                 MeleeAttack(
                     name="Slam (Human or Hybrid Form Only)",
@@ -5932,14 +5551,6 @@ class Jackalwere(ExtendedCombatantData):
                     dice_type=DiceType.D4,
                     damage_bonus=2,
                     damage_type=DamageType.BLUDGEONING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d4 + 2", DamageType.BLUDGEONING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
                 SavingThrowEffect(
                     name="Sleep Gaze (Recharge 5–6)",
@@ -6033,15 +5644,6 @@ class Kenku(ExtendedCombatantData):
                     damage_bonus=3,
                     damage_type=DamageType.NECROTIC,
                     additional_ruling="Hit or Miss: The blade magically returns to the kenku's hand immediately after a ranged attack.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=5,
-                            damage=(CombatDamage("1d6 + 3", DamageType.NECROTIC),),
-                            reach_ft=5,
-                            range_ft=60,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[
@@ -6112,16 +5714,6 @@ class KoboldWarrior(ExtendedCombatantData):
                     dice_type=DiceType.D4,
                     damage_bonus=2,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d4 + 2", DamageType.PIERCING),),
-                            reach_ft=5,
-                            range_ft=20,
-                            long_range_ft=60,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -6187,16 +5779,6 @@ class Kuotoa(ExtendedCombatantData):
                     dice_type=DiceType.D8,
                     damage_bonus=1,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=3,
-                            damage=(CombatDamage("1d8 + 1", DamageType.PIERCING),),
-                            reach_ft=5,
-                            range_ft=20,
-                            long_range_ft=60,
-                        ),
-                    ),
                 ),
                 SavingThrowEffect(
                     name="Sticky Net (1/Day)",
@@ -6293,14 +5875,6 @@ class Larva(ExtendedCombatantData):
                     dice_type=DiceType.D4,
                     damage_bonus=-1,
                     damage_type=DamageType.NECROTIC,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=1,
-                            damage=(CombatDamage("1d4 - 1", DamageType.NECROTIC),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -6374,14 +5948,6 @@ class Lemure(ExtendedCombatantData):
                     dice_type=DiceType.D4,
                     damage_bonus=0,
                     damage_type=DamageType.POISON,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=2,
-                            damage=(CombatDamage("1d4", DamageType.POISON),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -6517,17 +6083,6 @@ class MagmaMephit(ExtendedCombatantData):
                     secondary_dice_count=1,
                     secondary_dice_type=DiceType.D6,
                     secondary_damage_type=DamageType.FIRE,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=3,
-                            damage=(
-                                CombatDamage("1d4 + 1", DamageType.SLASHING),
-                                CombatDamage("1d6", DamageType.FIRE),
-                            ),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
                 SavingThrowEffect(
                     name="Fire Breath (Recharge 6)",
@@ -6617,16 +6172,8 @@ class Magmin(ExtendedCombatantData):
                     damage_bonus=2,
                     damage_type=DamageType.FIRE,
                     additional_ruling="If the target is a creature or a flammable object that isn't being worn or carried, it starts burning.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("2d4 + 2", DamageType.FIRE),),
-                            notes=(
-                                "Also: If the target is a creature or a flammable object that isn't being worn or carried, it starts burning",
-                            ),
-                            reach_ft=5,
-                        ),
+                    hit_notes=(
+                        "Also: If the target is a creature or a flammable object that isn't being worn or carried, it starts burning",
                     ),
                 ),
             ],
@@ -6702,14 +6249,6 @@ class Manes(ExtendedCombatantData):
                     dice_type=DiceType.D4,
                     damage_bonus=0,
                     damage_type=DamageType.SLASHING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=2,
-                            damage=(CombatDamage("2d4", DamageType.SLASHING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -6770,13 +6309,7 @@ class Mastiff(ExtendedCombatantData):
                     damage_bonus=1,
                     damage_type=DamageType.PIERCING,
                     additional_ruling="If the target is a Medium or smaller creature, it has the Prone condition.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=3,
-                            damage=(CombatDamage("1d6 + 1", DamageType.PIERCING),),
-                            reach_ft=5,
-                        ),
+                    extra_effects=(
                         CombatEffect(
                             name="Bite: Prone",
                             conditions=(CombatCondition(Condition.PRONE),),
@@ -6928,14 +6461,6 @@ class MudMephit(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=1,
                     damage_type=DamageType.BLUDGEONING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=3,
-                            damage=(CombatDamage("1d6 + 1", DamageType.BLUDGEONING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
                 SavingThrowEffect(
                     name="Mud Breath (Recharge 6)",
@@ -7025,14 +6550,6 @@ class Mule(ExtendedCombatantData):
                     dice_type=DiceType.D4,
                     damage_bonus=2,
                     damage_type=DamageType.BLUDGEONING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d4 + 2", DamageType.BLUDGEONING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -7098,17 +6615,6 @@ class MyconidAdult(ExtendedCombatantData):
                     secondary_dice_count=1,
                     secondary_dice_type=DiceType.D6,
                     secondary_damage_type=DamageType.POISON,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=2,
-                            damage=(
-                                CombatDamage("1d8", DamageType.BLUDGEONING),
-                                CombatDamage("1d6", DamageType.POISON),
-                            ),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
                 SavingThrowEffect(
                     name="Pacifying Spores (1/Day)",
@@ -7204,17 +6710,6 @@ class MyconidSprout(ExtendedCombatantData):
                     secondary_dice_count=1,
                     secondary_dice_type=DiceType.D4,
                     secondary_damage_type=DamageType.POISON,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=1,
-                            damage=(
-                                CombatDamage("1d4 - 1", DamageType.BLUDGEONING),
-                                CombatDamage("1d4", DamageType.POISON),
-                            ),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
                 MonsterAbility(
                     name="Rapport Spores",
@@ -7281,14 +6776,6 @@ class NeedleBlight(ExtendedCombatantData):
                     dice_type=DiceType.D4,
                     damage_bonus=1,
                     damage_type=DamageType.SLASHING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=3,
-                            damage=(CombatDamage("2d4 + 1", DamageType.SLASHING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
                 RangedAttack(
                     name="Needles",
@@ -7299,15 +6786,6 @@ class NeedleBlight(ExtendedCombatantData):
                     dice_type=DiceType.D4,
                     damage_bonus=1,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=3,
-                            damage=(CombatDamage("2d4 + 1", DamageType.PIERCING),),
-                            range_ft=30,
-                            long_range_ft=60,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -7366,14 +6844,6 @@ class Noble(ExtendedCombatantData):
                     dice_type=DiceType.D8,
                     damage_bonus=1,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=3,
-                            damage=(CombatDamage("1d8 + 1", DamageType.PIERCING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -7683,14 +7153,6 @@ class Panther(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=3,
                     damage_type=DamageType.SLASHING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=5,
-                            damage=(CombatDamage("1d6 + 3", DamageType.SLASHING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[
@@ -7751,14 +7213,6 @@ class Performer(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=3,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=5,
-                            damage=(CombatDamage("1d6 + 3", DamageType.PIERCING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -7826,14 +7280,6 @@ class Piercer(ExtendedCombatantData):
                     dice_type=DiceType.D8,
                     damage_bonus=1,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=3,
-                            damage=(CombatDamage("1d8 + 1", DamageType.PIERCING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
                 MonsterAbility(
                     name="Drop",
@@ -8047,14 +7493,6 @@ class Pony(ExtendedCombatantData):
                     dice_type=DiceType.D4,
                     damage_bonus=2,
                     damage_type=DamageType.BLUDGEONING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d4 + 2", DamageType.BLUDGEONING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -8115,17 +7553,6 @@ class PriestAcolyte(ExtendedCombatantData):
                     secondary_dice_count=1,
                     secondary_dice_type=DiceType.D4,
                     secondary_damage_type=DamageType.RADIANT,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(
-                                CombatDamage("1d6 + 2", DamageType.BLUDGEONING),
-                                CombatDamage("1d4", DamageType.RADIANT),
-                            ),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
                 RangedAttack(
                     name="Radiant Flame",
@@ -8135,14 +7562,6 @@ class PriestAcolyte(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=0,
                     damage_type=DamageType.RADIANT,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("2d6", DamageType.RADIANT),),
-                            range_ft=60,
-                        ),
-                    ),
                 ),
                 MonsterAbility(
                     name="Spellcasting",
@@ -8223,14 +7642,6 @@ class Pseudodragon(ExtendedCombatantData):
                     dice_type=DiceType.D4,
                     damage_bonus=2,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d4 + 2", DamageType.PIERCING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
                 SavingThrowEffect(
                     name="Sting",
@@ -8317,14 +7728,6 @@ class Pteranodon(ExtendedCombatantData):
                     dice_type=DiceType.D8,
                     damage_bonus=2,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d8 + 2", DamageType.PIERCING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -8521,14 +7924,6 @@ class ReefShark(ExtendedCombatantData):
                     dice_type=DiceType.D4,
                     damage_bonus=2,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("2d4 + 2", DamageType.PIERCING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -8587,14 +7982,6 @@ class RidingHorse(ExtendedCombatantData):
                     dice_type=DiceType.D8,
                     damage_bonus=3,
                     damage_type=DamageType.BLUDGEONING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=5,
-                            damage=(CombatDamage("1d8 + 3", DamageType.BLUDGEONING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -8664,14 +8051,6 @@ class RustMonster(ExtendedCombatantData):
                     dice_type=DiceType.D8,
                     damage_bonus=1,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=3,
-                            damage=(CombatDamage("1d8 + 1", DamageType.PIERCING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
                 MonsterAbility(
                     name="Antennae",
@@ -8776,14 +8155,6 @@ class SahuaginWarrior(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=1,
                     damage_type=DamageType.SLASHING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=3,
-                            damage=(CombatDamage("1d6 + 1", DamageType.SLASHING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[
@@ -8850,16 +8221,8 @@ class Satyr(ExtendedCombatantData):
                     damage_bonus=3,
                     damage_type=DamageType.BLUDGEONING,
                     additional_ruling="If the target is a Medium or smaller creature, the satyr pushes the target up to 10 feet straight away from itself.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=5,
-                            damage=(CombatDamage("1d4 + 3", DamageType.BLUDGEONING),),
-                            notes=(
-                                "Also: If the target is a Medium or smaller creature, the satyr pushes the target up to 10 feet straight away from itself",
-                            ),
-                            reach_ft=5,
-                        ),
+                    hit_notes=(
+                        "Also: If the target is a Medium or smaller creature, the satyr pushes the target up to 10 feet straight away from itself",
                     ),
                 ),
                 SavingThrowEffect(
@@ -9011,14 +8374,6 @@ class Scout(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=2,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d6 + 2", DamageType.PIERCING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
                 RangedAttack(
                     name="Longbow",
@@ -9029,15 +8384,6 @@ class Scout(ExtendedCombatantData):
                     dice_type=DiceType.D8,
                     damage_bonus=2,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d8 + 2", DamageType.PIERCING),),
-                            range_ft=150,
-                            long_range_ft=600,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -9316,14 +8662,6 @@ class Skeleton(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=3,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=5,
-                            damage=(CombatDamage("1d6 + 3", DamageType.PIERCING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
                 RangedAttack(
                     name="Shortbow",
@@ -9334,15 +8672,6 @@ class Skeleton(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=3,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=5,
-                            damage=(CombatDamage("1d6 + 3", DamageType.PIERCING),),
-                            range_ft=80,
-                            long_range_ft=320,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -9411,14 +8740,6 @@ class SlaadTadpole(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=2,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d6 + 2", DamageType.PIERCING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -9486,14 +8807,6 @@ class SmokeMephit(ExtendedCombatantData):
                     dice_type=DiceType.D4,
                     damage_bonus=2,
                     damage_type=DamageType.SLASHING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d4 + 2", DamageType.SLASHING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
                 SavingThrowEffect(
                     name="Cinder Breath (Recharge 6)",
@@ -9646,14 +8959,6 @@ class Sprite(ExtendedCombatantData):
                     dice_type=DiceType.D4,
                     damage_bonus=4,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=6,
-                            damage=(CombatDamage("1d4 + 4", DamageType.PIERCING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
                 MonsterAbility(
                     name="Enchanting Bow",
@@ -9775,17 +9080,6 @@ class SteamMephit(ExtendedCombatantData):
                     secondary_dice_count=1,
                     secondary_dice_type=DiceType.D4,
                     secondary_damage_type=DamageType.FIRE,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=2,
-                            damage=(
-                                CombatDamage("1d4", DamageType.SLASHING),
-                                CombatDamage("1d4", DamageType.FIRE),
-                            ),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
                 SavingThrowEffect(
                     name="Steam Breath (Recharge 6)",
@@ -10286,14 +9580,6 @@ class Tough(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=2,
                     damage_type=DamageType.BLUDGEONING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d6 + 2", DamageType.BLUDGEONING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
                 RangedAttack(
                     name="Heavy Crossbow",
@@ -10304,15 +9590,6 @@ class Tough(ExtendedCombatantData):
                     dice_type=DiceType.D10,
                     damage_bonus=1,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=3,
-                            damage=(CombatDamage("1d10 + 1", DamageType.PIERCING),),
-                            range_ft=100,
-                            long_range_ft=400,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -10384,14 +9661,6 @@ class Troglodyte(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=2,
                     damage_type=DamageType.SLASHING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d6 + 2", DamageType.SLASHING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -10461,14 +9730,6 @@ class TrollLimb(ExtendedCombatantData):
                     dice_type=DiceType.D4,
                     damage_bonus=4,
                     damage_type=DamageType.SLASHING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=6,
-                            damage=(CombatDamage("2d4 + 4", DamageType.SLASHING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -10532,14 +9793,6 @@ class TwigBlight(ExtendedCombatantData):
                     dice_type=DiceType.D4,
                     damage_bonus=2,
                     damage_type=DamageType.SLASHING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d4 + 2", DamageType.SLASHING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -10691,17 +9944,6 @@ class VenomousSnake(ExtendedCombatantData):
                     secondary_dice_count=1,
                     secondary_dice_type=DiceType.D6,
                     secondary_damage_type=DamageType.POISON,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(
-                                CombatDamage("1d4 + 2", DamageType.PIERCING),
-                                CombatDamage("1d6", DamageType.POISON),
-                            ),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -10763,16 +10005,10 @@ class VineBlight(ExtendedCombatantData):
                     damage_bonus=2,
                     damage_type=DamageType.BLUDGEONING,
                     additional_ruling="If the target is a Large or smaller creature, it has the Grappled condition (escape DC 12). Until the grapple ends, the target takes 4 (1d8) Bludgeoning damage at the start of each of its turns, and the blight can't make Constricting Vine attacks.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d8 + 2", DamageType.BLUDGEONING),),
-                            notes=(
-                                "Also: Until the grapple ends, the target takes 4 (1d8) Bludgeoning damage at the start of each of its turns, and the blight can't make Constricting Vine attacks",
-                            ),
-                            reach_ft=10,
-                        ),
+                    hit_notes=(
+                        "Also: Until the grapple ends, the target takes 4 (1d8) Bludgeoning damage at the start of each of its turns, and the blight can't make Constricting Vine attacks",
+                    ),
+                    extra_effects=(
                         CombatEffect(
                             name="Constricting Vine: Grappled",
                             conditions=(CombatCondition(Condition.GRAPPLED),),
@@ -10859,14 +10095,6 @@ class VioletFungus(ExtendedCombatantData):
                     dice_type=DiceType.D8,
                     damage_bonus=0,
                     damage_type=DamageType.NECROTIC,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=2,
-                            damage=(CombatDamage("1d8", DamageType.NECROTIC),),
-                            reach_ft=10,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -10927,14 +10155,6 @@ class Vulture(ExtendedCombatantData):
                     dice_type=DiceType.D4,
                     damage_bonus=0,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=2,
-                            damage=(CombatDamage("1d4", DamageType.PIERCING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -10994,17 +10214,9 @@ class Warhorse(ExtendedCombatantData):
                     damage_bonus=4,
                     damage_type=DamageType.BLUDGEONING,
                     additional_ruling="If the horse moved at least 20 feet straight toward the target immediately before the hit, the target takes an extra 5 (2d4) Bludgeoning damage and, if it is Huge or smaller, has the Prone condition.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=6,
-                            damage=(CombatDamage("2d4 + 4", DamageType.BLUDGEONING),),
-                            conditions=(CombatCondition(Condition.PRONE),),
-                            notes=(
-                                "Also: If the horse moved at least 20 feet straight toward the target immediately before the hit, the target takes an extra 5 (2d4) Bludgeoning damage and, if it is Huge or smaller, has the Prone condition",
-                            ),
-                            reach_ft=5,
-                        ),
+                    hit_conditions=(CombatCondition(Condition.PRONE),),
+                    hit_notes=(
+                        "Also: If the horse moved at least 20 feet straight toward the target immediately before the hit, the target takes an extra 5 (2d4) Bludgeoning damage and, if it is Huge or smaller, has the Prone condition",
                     ),
                 ),
             ],
@@ -11070,13 +10282,7 @@ class WarhorseSkeleton(ExtendedCombatantData):
                     damage_bonus=4,
                     damage_type=DamageType.BLUDGEONING,
                     additional_ruling="If the target is a Large or smaller creature and the skeleton moved 20+ feet straight toward it immediately before the hit, the target has the Prone condition.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=6,
-                            damage=(CombatDamage("1d6 + 4", DamageType.BLUDGEONING),),
-                            reach_ft=5,
-                        ),
+                    extra_effects=(
                         CombatEffect(
                             name="Hooves: Prone",
                             conditions=(CombatCondition(Condition.PRONE),),
@@ -11151,16 +10357,6 @@ class WarriorInfantry(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=1,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=3,
-                            damage=(CombatDamage("1d6 + 1", DamageType.PIERCING),),
-                            reach_ft=5,
-                            range_ft=20,
-                            long_range_ft=60,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -11285,14 +10481,6 @@ class WingedKobold(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=3,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=5,
-                            damage=(CombatDamage("1d6 + 3", DamageType.PIERCING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
                 MonsterAbility(
                     name="Chromatic Spittle",
@@ -11385,13 +10573,7 @@ class Wolf(ExtendedCombatantData):
                     damage_bonus=2,
                     damage_type=DamageType.PIERCING,
                     additional_ruling="If the target is a Medium or smaller creature, it has the Prone condition.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d6 + 2", DamageType.PIERCING),),
-                            reach_ft=5,
-                        ),
+                    extra_effects=(
                         CombatEffect(
                             name="Bite: Prone",
                             conditions=(CombatCondition(Condition.PRONE),),
@@ -11535,14 +10717,6 @@ class Zombie(ExtendedCombatantData):
                     dice_type=DiceType.D8,
                     damage_bonus=1,
                     damage_type=DamageType.BLUDGEONING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=3,
-                            damage=(CombatDamage("1d8 + 1", DamageType.BLUDGEONING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],

@@ -286,27 +286,22 @@ def test_an_old_logs_abilities_get_their_effects_once():
 def test_an_old_logs_attack_gets_its_reach_and_range_once():
     """A log saved after Phase 4.3 and before 4.5 has an attack's effects
     without its reach and range: read once as it loads. A structured
-    attack's own fields are its reach, so it isn't."""
+    attack builds its effects from its own fields, so it isn't."""
     text = "Melee Attack Roll: +5, reach 10 ft. Hit: 7 (1d8 + 3) Slashing damage."
     attack = {"roll": "attack", "attack_bonus": 5}
     old = {"name": "Pike", "description": text, "combat_effects": [dict(attack)]}
     char = upgrade_ability_keys({"actions": [old]})
     assert char["actions"][0].combat_effects[0].reach_ft == 10
     assert parse_action(char["actions"][0]).stated_range == (10, None, None)
-    pike = MeleeAttack(
-        name="Pike",
-        attack_bonus=5,
-        reach_ft=10,
-        combat_effects=(CombatEffect.from_dict(attack),),
-    )
+    pike = MeleeAttack(name="Pike", attack_bonus=5, reach_ft=10)
     structured = _plain({"a": pike})["a"]
     del structured["type"]  # logged before an ability's class was
     assert upgrade_ability_keys({"actions": [structured]})["actions"] == [pike]
 
 
 def test_every_attack_says_how_far_it_goes():
-    """The fight reads an attack's reach and range from its effect (or a
-    structured attack's own fields), never its text (explicit-attributes
+    """The fight reads an attack's reach and range from its effect (a
+    structured attack's built from its own fields), never its text (explicit-attributes
     plan 4.5): every catalog, homebrew and summon attack states one, and
     the one its text gives."""
     blocks = [monster for _, monster in _stat_blocks()] + list(_summons())

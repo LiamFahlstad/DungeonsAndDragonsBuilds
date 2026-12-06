@@ -204,13 +204,6 @@ class MiraPrincessOfTheLoop(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=4,
                     damage_type=DamageType.FORCE,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=7,
-                            damage=(CombatDamage("2d6 + 4", DamageType.FORCE),),
-                        ),
-                    ),
                 ),
                 SavingThrowEffect(
                     name="Stutter Time",
@@ -348,14 +341,6 @@ class HaragrimCR5(ExtendedCombatantData):
                     dice_type=DiceType.D12,
                     damage_bonus=5,
                     damage_type=DamageType.SLASHING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=8,
-                            damage=(CombatDamage("2d12 + 5", DamageType.SLASHING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],

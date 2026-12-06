@@ -13,7 +13,12 @@ from typing import Any, Optional
 
 from Core.Definitions import Ability, DamageType, Die
 from Core.Dice import Dice
-from Model.Content.CombatEffect import CombatEffect, EffectRoll
+from Model.Content.CombatEffect import (
+    CombatCondition,
+    CombatDamage,
+    CombatEffect,
+    EffectRoll,
+)
 
 
 @dataclass_decorator
@@ -74,16 +79,18 @@ class MonsterAbility:
         ability has for the combat UI (recharge, per_day, ...) only where
         they aren't at their defaults, so a log reads as it did before they
         were fields; its combat effects by CombatEffect.to_dict, left out
-        when it has none."""
+        when it has none or builds them from its fields (AttackAbility)."""
         data: dict[str, Any] = {"type": type(self).__name__}
+        written = True
         for f in dataclasses.fields(self):
             value = getattr(self, f.name)
-            if f.name == "combat_effects" or (
-                f.name in _ABILITY_DEFAULTS and value == _ABILITY_DEFAULTS[f.name]
-            ):
+            if f.name == "combat_effects":
+                written = f.init
+                continue
+            if f.name in _ABILITY_DEFAULTS and value == _ABILITY_DEFAULTS[f.name]:
                 continue
             data[f.name] = _plain(value)
-        if self.combat_effects:
+        if self.combat_effects and written:
             data["combat_effects"] = [e.to_dict() for e in self.combat_effects]
         return data
 
@@ -141,17 +148,22 @@ def _ability_types() -> dict[str, type[MonsterAbility]]:
 
 def _logged_type(data: dict[str, Any]) -> type[MonsterAbility]:
     """The class a logged ability is (MonsterAbility.from_dict): the one its
-    `type` names, else the one whose own fields its keys are (a log from
-    before `type`, which wrote every field of a structured ability), else
-    MonsterAbility. Several classes have the same fields (only
-    `creature_name`): one of those is read as a plain MonsterAbility, its
-    name and description as logged."""
+    `type` names, else the one with the fewest own fields that has all its
+    keys (a log from before `type`, which wrote every field a structured
+    ability had then; a field added since, like an AttackAbility's
+    `hit_notes`, isn't in it), else MonsterAbility. Several classes have
+    the same fields (only `creature_name`): one of those is read as a plain
+    MonsterAbility, its name and description as logged."""
     kinds = _ability_types()
     named = kinds.get(data.get("type", ""))
     if named is not None:
         return named
     keys = data.keys() - _BASE_FIELDS - {"type"}
-    matches = [kind for kind in kinds.values() if keys and _own_fields(kind) == keys]
+    holding = [kind for kind in kinds.values() if keys and keys <= _own_fields(kind)]
+    if not holding:
+        return MonsterAbility
+    fewest = min(len(_own_fields(kind)) for kind in holding)
+    matches = [kind for kind in holding if len(_own_fields(kind)) == fewest]
     return matches[0] if len(matches) == 1 else MonsterAbility
 
 
@@ -161,11 +173,16 @@ def _own_fields(kind: type[MonsterAbility]) -> set[str]:
 
 def _plain(value: Any) -> Any:
     """A field's value as JSON holds it: an enum's value, a MonsterCast's
-    fields."""
+    fields, an effect's or a condition's as CombatEffect.to_dict writes
+    them."""
     if isinstance(value, Enum):
         return value.value
     if isinstance(value, MonsterCast):
         return dataclasses.asdict(value)
+    if isinstance(value, CombatEffect):
+        return value.to_dict()
+    if isinstance(value, CombatCondition):
+        return CombatEffect(conditions=(value,)).to_dict()["conditions"][0]
     if isinstance(value, tuple):
         return [_plain(v) for v in value]
     return value
@@ -173,8 +190,12 @@ def _plain(value: Any) -> Any:
 
 def _decoded(name: str, hint: Any, value: Any) -> Any:
     """A logged field's value as the field holds it (from_dict)."""
-    if name == "combat_effects":
+    if name in ("combat_effects", "extra_effects"):
         return tuple(CombatEffect.from_dict(e) for e in value)
+    if name == "hit_conditions":
+        return CombatEffect.from_dict({"conditions": value}).conditions
+    if name == "hit_notes":
+        return tuple(value)
     if name == "casts":
         return tuple(MonsterCast(**cast) for cast in value)
     if value is None:
@@ -191,29 +212,13 @@ def stated_reach_and_range(
     """(reach_ft, range_ft, long_range_ft) of an ability's attack, a None for
     each it doesn't have: its first attack effect's fields
     (CombatEffect.reach_ft, ...: Notes/explicit-attributes-plan.md, Phase
-    4.5), else a structured attack's own (MeleeAttack, RangedAttack,
-    MeleeOrRangedAttack). None for one that states neither a reach nor a
-    range."""
+    4.5; a structured attack's effect has its own fields'). None for one
+    that states neither a reach nor a range."""
     for effect in ability.combat_effects:
         if effect.roll != EffectRoll.ATTACK:
             continue
         if effect.reach_ft is not None or effect.range_ft is not None:
             return effect.reach_ft, effect.range_ft, effect.long_range_ft
-    return own_reach_and_range(ability)
-
-
-def own_reach_and_range(
-    ability: MonsterAbility,
-) -> tuple[Optional[int], Optional[int], Optional[int]] | None:
-    """(reach_ft, range_ft, long_range_ft) a structured attack has as fields
-    of its own (MeleeAttack, RangedAttack, MeleeOrRangedAttack); None for
-    any other ability."""
-    if isinstance(ability, MeleeAttack):
-        return ability.reach_ft, None, None
-    if isinstance(ability, RangedAttack):
-        return None, ability.range_ft, ability.long_range_ft
-    if isinstance(ability, MeleeOrRangedAttack):
-        return ability.reach_ft, ability.range_ft, ability.long_range_ft
     return None
 
 
@@ -222,13 +227,21 @@ DiceType = Die
 
 
 @dataclass_decorator
-class MeleeAttack(MonsterAbility):
-    """A MonsterAbility subclass for a standard melee attack action. Builds
-    the standard 5e stat-block sentence from structured inputs instead of a
-    hand-written description string."""
+class AttackAbility(MonsterAbility):
+    """A structured attack (MeleeAttack, RangedAttack, MeleeOrRangedAttack),
+    whose fields state each number once and build both what it says and what
+    it does (Notes/monster-ability-effects-plan.md):
+    - `description`: the stat-block sentence ("Melee Attack Roll: +5, reach
+      5 ft. Hit: 7 (1d8 + 3) Slashing damage."), then `additional_ruling`;
+    - `combat_effects`: attack_effect(), its attack row, then
+      `extra_effects`.
+    Neither is passed in. What the fields can't say is added:
+    `hit_conditions`, a condition its hit gives, on the attack row;
+    `hit_notes`, that row's notes (a rider the picker can't apply); and
+    `extra_effects`, rows after it (a condition or save its hit brings, with
+    its CombatTrigger, or a variant of the attack)."""
 
     attack_bonus: int = 0
-    reach_ft: int = 5
     dice_count: int = 1
     dice_type: DiceType = DiceType.D4
     damage_bonus: int = 0
@@ -238,77 +251,111 @@ class MeleeAttack(MonsterAbility):
     secondary_damage_bonus: int = 0
     secondary_damage_type: Optional[DamageType] = None
     additional_ruling: str = ""
+    hit_conditions: tuple[CombatCondition, ...] = field(default=(), kw_only=True)
+    hit_notes: tuple[str, ...] = field(default=(), kw_only=True)
+    extra_effects: tuple[CombatEffect, ...] = field(default=(), kw_only=True)
     description: str = field(init=False, default="")
+    combat_effects: tuple[CombatEffect, ...] = field(init=False, default=())
 
     def __post_init__(self):
-        damage = _stat_block_damage(self.dice_count, self.dice_type, self.damage_bonus)
-        secondary = ""
+        hit = " plus ".join(
+            f"{_stat_block_dice(dice)} {damage_type.value} damage"
+            for dice, damage_type in self._rolls()
+        )
+        ruling = f" {self.additional_ruling}" if self.additional_ruling else ""
+        self.description = f"{self._roll_text()} Hit: {hit}.{ruling}"
+        self.combat_effects = (self.attack_effect(), *self.extra_effects)
+
+    def _rolls(self) -> list[tuple[Dice, DamageType]]:
+        """What its hit deals: its damage, then its secondary damage when it
+        has one."""
+        rolls = [
+            (Dice(self.dice_count, self.dice_type, self.damage_bonus), self.damage_type)
+        ]
         if self.secondary_dice_count > 0 and self.secondary_damage_type is not None:
-            secondary_damage = _stat_block_damage(
+            secondary = Dice(
                 self.secondary_dice_count,
                 self.secondary_dice_type,
                 self.secondary_damage_bonus,
             )
-            secondary = (
-                f" plus {secondary_damage} {self.secondary_damage_type.value} damage"
-            )
-        ruling = f" {self.additional_ruling}" if self.additional_ruling else ""
-        self.description = (
-            f"Melee Attack Roll: +{self.attack_bonus}, reach {self.reach_ft} ft. "
-            f"Hit: {damage} {self.damage_type.value} damage{secondary}.{ruling}"
+            rolls.append((secondary, self.secondary_damage_type))
+        return rolls
+
+    def damage(self) -> tuple[CombatDamage, ...]:
+        """What its hit deals, as its attack row has it."""
+        return tuple(CombatDamage(dice, kind) for dice, kind in self._rolls())
+
+    def attack_effect(self) -> CombatEffect:
+        """Its attack row, all from its fields."""
+        reach, normal, far = self._distances()
+        return CombatEffect(
+            roll=EffectRoll.ATTACK,
+            attack_bonus=self.attack_bonus,
+            damage=self.damage(),
+            conditions=self.hit_conditions,
+            notes=self.hit_notes,
+            reach_ft=reach,
+            range_ft=normal,
+            long_range_ft=far,
         )
 
+    def _roll_text(self) -> str:
+        """The sentence's start, up to "Hit:" ("Melee Attack Roll: +5, reach
+        5 ft.")."""
+        raise NotImplementedError
 
-def _stat_block_damage(dice_count: int, die: Die, damage_bonus: int) -> str:
+    def _distances(self) -> tuple[Optional[int], Optional[int], Optional[int]]:
+        """(reach_ft, range_ft, long_range_ft), a None for each it lacks."""
+        raise NotImplementedError
+
+
+def _stat_block_dice(dice: Dice) -> str:
     """A damage entry as a stat block writes it, its average rounded down
     and then its dice: "7 (1d10 + 2)"."""
-    dice = Dice(dice_count, die, damage_bonus)
     return f"{dice.stat_block_average} ({dice})"
 
 
-@dataclass_decorator
-class RangedAttack(MonsterAbility):
-    """A MonsterAbility subclass for a standard ranged attack action (thrown
-    weapons, bows, ranged spell-like attacks). Builds the standard 5e
-    stat-block sentence from structured inputs instead of a hand-written
-    description string."""
+def _stat_block_damage(dice_count: int, die: Die, damage_bonus: int) -> str:
+    return _stat_block_dice(Dice(dice_count, die, damage_bonus))
 
-    attack_bonus: int = 0
+
+def _range_text(range_ft: int, long_range_ft: Optional[int]) -> str:
+    """ "30 ft." or "80/320 ft." """
+    if long_range_ft:
+        return f"{range_ft}/{long_range_ft} ft."
+    return f"{range_ft} ft."
+
+
+@dataclass_decorator
+class MeleeAttack(AttackAbility):
+    """A standard melee attack action (AttackAbility)."""
+
+    reach_ft: int = 5
+
+    def _roll_text(self) -> str:
+        return f"Melee Attack Roll: +{self.attack_bonus}, reach {self.reach_ft} ft."
+
+    def _distances(self) -> tuple[Optional[int], Optional[int], Optional[int]]:
+        return self.reach_ft, None, None
+
+
+@dataclass_decorator
+class RangedAttack(AttackAbility):
+    """A standard ranged attack action (AttackAbility): thrown weapons, bows,
+    ranged spell-like attacks."""
+
+    damage_type: DamageType = DamageType.PIERCING
     range_ft: int = 30
     long_range_ft: Optional[int] = None
-    dice_count: int = 1
-    dice_type: DiceType = DiceType.D4
-    damage_bonus: int = 0
-    damage_type: DamageType = DamageType.PIERCING
-    secondary_dice_count: int = 0
-    secondary_dice_type: DiceType = DiceType.D4
-    secondary_damage_bonus: int = 0
-    secondary_damage_type: Optional[DamageType] = None
-    additional_ruling: str = ""
-    description: str = field(init=False, default="")
 
-    def __post_init__(self):
-        damage = _stat_block_damage(self.dice_count, self.dice_type, self.damage_bonus)
-        range_text = (
-            f"{self.range_ft}/{self.long_range_ft} ft."
-            if self.long_range_ft
-            else f"{self.range_ft} ft."
+    def _roll_text(self) -> str:
+        return (
+            f"Ranged Attack Roll: +{self.attack_bonus}, range"
+            f" {_range_text(self.range_ft, self.long_range_ft)}"
         )
-        secondary = ""
-        if self.secondary_dice_count > 0 and self.secondary_damage_type is not None:
-            secondary_damage = _stat_block_damage(
-                self.secondary_dice_count,
-                self.secondary_dice_type,
-                self.secondary_damage_bonus,
-            )
-            secondary = (
-                f" plus {secondary_damage} {self.secondary_damage_type.value} damage"
-            )
-        ruling = f" {self.additional_ruling}" if self.additional_ruling else ""
-        self.description = (
-            f"Ranged Attack Roll: +{self.attack_bonus}, range {range_text} "
-            f"Hit: {damage} {self.damage_type.value} damage{secondary}.{ruling}"
-        )
+
+    def _distances(self) -> tuple[Optional[int], Optional[int], Optional[int]]:
+        return None, self.range_ft, self.long_range_ft
 
 
 @dataclass_decorator
@@ -708,39 +755,28 @@ class TinySwarm(MonsterAbility):
 
 
 @dataclass_decorator
-class MeleeOrRangedAttack(MonsterAbility):
-    """A MonsterAbility subclass for a combined "Melee or Ranged Attack
-    Roll" action (a weapon usable either way, e.g. a dagger, or a spirit's
-    slam that can also lash out at range). `attack_bonus_note` covers a
-    trailing qualifier appended directly after the bonus, e.g. " (with
-    Advantage if the target is inside the revenant's space)"."""
+class MeleeOrRangedAttack(AttackAbility):
+    """A combined "Melee or Ranged Attack Roll" action (AttackAbility): a
+    weapon usable either way, e.g. a dagger, or a spirit's slam that can
+    also lash out at range. `attack_bonus_note` covers a trailing qualifier
+    appended directly after the bonus, e.g. " (with Advantage if the target
+    is inside the revenant's space)"."""
 
-    name: str
-    attack_bonus: int = 0
+    damage_type: DamageType = DamageType.PIERCING
     attack_bonus_note: str = ""
     reach_ft: int = 5
     range_ft: int = 30
     long_range_ft: Optional[int] = None
-    dice_count: int = 1
-    dice_type: DiceType = DiceType.D4
-    damage_bonus: int = 0
-    damage_type: DamageType = DamageType.PIERCING
-    additional_ruling: str = ""
-    description: str = field(init=False, default="")
 
-    def __post_init__(self):
-        damage = _stat_block_damage(self.dice_count, self.dice_type, self.damage_bonus)
-        range_text = (
-            f"{self.range_ft}/{self.long_range_ft} ft."
-            if self.long_range_ft
-            else f"{self.range_ft} ft."
+    def _roll_text(self) -> str:
+        return (
+            f"Melee or Ranged Attack Roll: +{self.attack_bonus}{self.attack_bonus_note},"
+            f" reach {self.reach_ft} ft. or range"
+            f" {_range_text(self.range_ft, self.long_range_ft)}"
         )
-        ruling = f" {self.additional_ruling}" if self.additional_ruling else ""
-        self.description = (
-            f"Melee or Ranged Attack Roll: +{self.attack_bonus}{self.attack_bonus_note}, "
-            f"reach {self.reach_ft} ft. or range {range_text} "
-            f"Hit: {damage} {self.damage_type.value} damage.{ruling}"
-        )
+
+    def _distances(self) -> tuple[Optional[int], Optional[int], Optional[int]]:
+        return self.reach_ft, self.range_ft, self.long_range_ft
 
 
 @dataclass_decorator

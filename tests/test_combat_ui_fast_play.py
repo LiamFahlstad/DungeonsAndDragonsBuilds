@@ -442,12 +442,21 @@ def _dice(monkeypatch, *rolls: int):
 
 
 def test_an_action_buttons_hit_gives_what_its_row_does(tmp_path, monkeypatch):
-    """Durmor's Molten Strike button: its hit says and, once its damage is
-    applied, gives the Prone its picker row gives (DI-082); a miss gives
-    nothing."""
+    """Durmor's Molten Strike button: once its damage is applied, its hit
+    brings its "Molten Strike: Prone" row (DI-082), asked first as the
+    attack can be melee or ranged and only a melee one (a Slam) knocks
+    Prone; a miss gives nothing."""
+    from Combat.Effects.triggers import TriggerChoice
     from Combat.Monsters.CR_6.monsters_homebrew import ManifestationOfDurmor
 
+    asked = []
+
+    def apply_all(firings):
+        asked.append([f.question for f in firings])
+        return TriggerChoice(apply=tuple(firings))
+
     ui = make_ui(tmp_path, [ManifestationOfDurmor(), Tiger()])
+    monkeypatch.setattr(ui, "_ask_triggers", apply_all)
     _start(ui, 15, 10)
     durmor, tiger = ui.characters
     ui._select_character(durmor)
@@ -460,17 +469,18 @@ def test_an_action_buttons_hit_gives_what_its_row_does(tmp_path, monkeypatch):
     )
     monkeypatch.setattr(random, "randint", lambda low, high: min(high, 10))
     button.click()
-    assert "On a hit: Prone" in ui._action_result_label.text()
     ui.damage_input.returnPressed.emit()
     assert tiger["hp"] < tiger["max_hp"]
+    ((question,),) = asked
+    assert "melee attack" in question
     assert "Prone" in tiger["conditions"]
     ui._undo_last()
     assert "Prone" not in tiger["conditions"]
 
     monkeypatch.setattr(random, "randint", lambda low, high: 1)  # misses
     button.click()
-    assert "On a hit" not in ui._action_result_label.text()
     assert "Prone" not in tiger["conditions"]
+    assert len(asked) == 1
 
 
 def test_actions_show_for_the_source_with_their_numbers(dragon):

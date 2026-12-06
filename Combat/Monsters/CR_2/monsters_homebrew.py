@@ -289,13 +289,6 @@ class AccursedGroupOf5(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=1,
                     damage_type=DamageType.BLUDGEONING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d6 + 1", DamageType.BLUDGEONING),),
-                        ),
-                    ),
                 ),
                 MonsterAbility(
                     name="Grab",
@@ -393,15 +386,8 @@ class HaratCR2(ExtendedCombatantData):
                     damage_bonus=4,
                     damage_type=DamageType.BLUDGEONING,
                     additional_ruling="Harat can choose to deal Thunder damage instead of Bludgeoning damage.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=6,
-                            damage=(CombatDamage("1d6 + 4", DamageType.BLUDGEONING),),
-                            notes=(
-                                "Also: Harat can choose to deal Thunder damage instead of Bludgeoning damage",
-                            ),
-                        ),
+                    hit_notes=(
+                        "Also: Harat can choose to deal Thunder damage instead of Bludgeoning damage",
                     ),
                 ),
                 SavingThrowEffect(
@@ -518,15 +504,8 @@ class GreypawCR2(ExtendedCombatantData):
                     damage_bonus=3,
                     damage_type=DamageType.PIERCING,
                     additional_ruling="If the target is a Medium or smaller creature, it must succeed on a DC 12 Strength saving throw or be knocked Prone.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=5,
-                            damage=(CombatDamage("1d8 + 3", DamageType.PIERCING),),
-                            notes=(
-                                "Also: If the target is a Medium or smaller creature, it must succeed on a DC 12 Strength saving throw or be knocked Prone",
-                            ),
-                        ),
+                    hit_notes=(
+                        "Also: If the target is a Medium or smaller creature, it must succeed on a DC 12 Strength saving throw or be knocked Prone",
                     ),
                 ),
             ],
@@ -599,14 +578,6 @@ class CurseChannelerOfTheBlackTongues(ExtendedCombatantData):
                     dice_type=DiceType.D8,
                     damage_bonus=2,
                     damage_type=DamageType.NECROTIC,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d8 + 2", DamageType.NECROTIC),),
-                            range_ft=60,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[

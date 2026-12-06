@@ -71,13 +71,6 @@ class Accursed(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=1,
                     damage_type=DamageType.BLUDGEONING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=3,
-                            damage=(CombatDamage("1d6 + 1", DamageType.BLUDGEONING),),
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -141,13 +134,6 @@ class FreshAccursed(ExtendedCombatantData):
                     dice_type=DiceType.D4,
                     damage_bonus=1,
                     damage_type=DamageType.BLUDGEONING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=2,
-                            damage=(CombatDamage("1d4 + 1", DamageType.BLUDGEONING),),
-                        ),
-                    ),
                 ),
             ],
             reactions=[],
@@ -211,13 +197,6 @@ class PhysicalAccursed(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=1,
                     damage_type=DamageType.BLUDGEONING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d6 + 1", DamageType.BLUDGEONING),),
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -286,13 +265,6 @@ class ArmoredAccursed(ExtendedCombatantData):
                     dice_type=DiceType.D10,
                     damage_bonus=0,
                     damage_type=DamageType.SLASHING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d10", DamageType.SLASHING),),
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -367,13 +339,6 @@ class BrainBloatedAccursed(ExtendedCombatantData):
                     dice_type=DiceType.D8,
                     damage_bonus=1,
                     damage_type=DamageType.PSYCHIC,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d8 + 1", DamageType.PSYCHIC),),
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -446,13 +411,6 @@ class CurseHighAccursed(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=1,
                     damage_type=DamageType.BLUDGEONING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=3,
-                            damage=(CombatDamage("1d6 + 1", DamageType.BLUDGEONING),),
-                        ),
-                    ),
                 ),
                 MeleeAttack(
                     name="Clinging Euphoria",
@@ -463,15 +421,8 @@ class CurseHighAccursed(ExtendedCombatantData):
                     damage_bonus=1,
                     damage_type=DamageType.SLASHING,
                     additional_ruling="The target must succeed on a DC 11 Strength or Dexterity saving throw or the Curse-High Accursed attaches to its back. While attached, it moves with the target, cannot be targeted separately, and the target's speed is halved. At the start of the Accursed's turn, the target takes 3 (1d6) Psychic damage. The target can use its action to make a DC 11 Strength (Athletics) or Dexterity (Acrobatics) check to detach it; an adjacent creature can instead make a DC 8 Strength (Athletics) check.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d6 + 1", DamageType.SLASHING),),
-                            notes=(
-                                "Also: The target must succeed on a DC 11 Strength or Dexterity saving throw or the Curse-High Accursed attaches to its back. While attached, it moves with the target, cannot be targeted separately, and the target's speed is halved. At the start of the Accursed's turn, the target takes 3 (1d6) Psychic damage. The target can use its action to make a DC 11 Strength (Athletics) or Dexterity (Acrobatics) check to detach it; an adjacent creature can instead make a DC 8 Strength (Athletics) check",
-                            ),
-                        ),
+                    hit_notes=(
+                        "Also: The target must succeed on a DC 11 Strength or Dexterity saving throw or the Curse-High Accursed attaches to its back. While attached, it moves with the target, cannot be targeted separately, and the target's speed is halved. At the start of the Accursed's turn, the target takes 3 (1d6) Psychic damage. The target can use its action to make a DC 11 Strength (Athletics) or Dexterity (Acrobatics) check to detach it; an adjacent creature can instead make a DC 8 Strength (Athletics) check",
                     ),
                 ),
             ],
@@ -554,15 +505,8 @@ class HaratCR1_2(ExtendedCombatantData):
                     damage_bonus=3,
                     damage_type=DamageType.BLUDGEONING,
                     additional_ruling="Harat can choose to deal Thunder damage instead of Bludgeoning damage.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=5,
-                            damage=(CombatDamage("1d6 + 3", DamageType.BLUDGEONING),),
-                            notes=(
-                                "Also: Harat can choose to deal Thunder damage instead of Bludgeoning damage",
-                            ),
-                        ),
+                    hit_notes=(
+                        "Also: Harat can choose to deal Thunder damage instead of Bludgeoning damage",
                     ),
                 ),
             ],
@@ -758,15 +702,8 @@ class ElfDruidOfTheLand(ExtendedCombatantData):
                     dice_type=DiceType.D8,
                     damage_type=DamageType.COLD,
                     additional_ruling="The target's Speed is reduced by 10 feet until the start of the druid's next turn.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=3,
-                            damage=(CombatDamage("1d8", DamageType.COLD),),
-                            notes=(
-                                "Also: The target's Speed is reduced by 10 feet until the start of the druid's next turn",
-                            ),
-                        ),
+                    hit_notes=(
+                        "Also: The target's Speed is reduced by 10 feet until the start of the druid's next turn",
                     ),
                 ),
                 MonsterAbility(

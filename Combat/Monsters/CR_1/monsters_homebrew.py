@@ -89,13 +89,6 @@ class CommonCultist(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=2,
                     damage_type=DamageType.SLASHING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d6 + 2", DamageType.SLASHING),),
-                        ),
-                    ),
                 ),
                 RangedAttack(
                     name="Scavenged Sling",
@@ -106,13 +99,6 @@ class CommonCultist(ExtendedCombatantData):
                     dice_type=DiceType.D4,
                     damage_bonus=2,
                     damage_type=DamageType.BLUDGEONING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d4 + 2", DamageType.BLUDGEONING),),
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[
@@ -183,13 +169,6 @@ class AccursedGroupOf3(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=1,
                     damage_type=DamageType.BLUDGEONING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d6 + 1", DamageType.BLUDGEONING),),
-                        ),
-                    ),
                 ),
                 MonsterAbility(
                     name="Grab",
@@ -270,13 +249,6 @@ class CurseCracked(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=2,
                     damage_type=DamageType.FORCE,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=5,
-                            damage=(CombatDamage("2d6 + 2", DamageType.FORCE),),
-                        ),
-                    ),
                 ),
                 MonsterAbility(
                     name="Cracking Surge (Recharge 5-6)",
@@ -472,13 +444,6 @@ class CurseMindBroken(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=2,
                     damage_type=DamageType.PSYCHIC,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=5,
-                            damage=(CombatDamage("2d6 + 2", DamageType.PSYCHIC),),
-                        ),
-                    ),
                 ),
                 MonsterAbility(
                     name="Memory Shatter (Recharge 5-6)",
@@ -581,15 +546,8 @@ class HaratCR1(ExtendedCombatantData):
                     damage_bonus=3,
                     damage_type=DamageType.BLUDGEONING,
                     additional_ruling="Harat can choose to deal Thunder damage instead of Bludgeoning damage.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=5,
-                            damage=(CombatDamage("1d6 + 3", DamageType.BLUDGEONING),),
-                            notes=(
-                                "Also: Harat can choose to deal Thunder damage instead of Bludgeoning damage",
-                            ),
-                        ),
+                    hit_notes=(
+                        "Also: Harat can choose to deal Thunder damage instead of Bludgeoning damage",
                     ),
                 ),
             ],
@@ -671,13 +629,6 @@ class GreypawCR1(ExtendedCombatantData):
                     dice_type=DiceType.D10,
                     damage_bonus=3,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=5,
-                            damage=(CombatDamage("1d10 + 3", DamageType.PIERCING),),
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[],
@@ -747,15 +698,8 @@ class GoblinKingCR1(ExtendedCombatantData):
                     damage_bonus=2,
                     damage_type=DamageType.SLASHING,
                     additional_ruling="If the attack roll had Advantage, the target takes an extra 2 (1d4) Slashing damage.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d6 + 2", DamageType.SLASHING),),
-                            notes=(
-                                "Also: If the attack roll had Advantage, the target takes an extra 2 (1d4) Slashing damage",
-                            ),
-                        ),
+                    hit_notes=(
+                        "Also: If the attack roll had Advantage, the target takes an extra 2 (1d4) Slashing damage",
                     ),
                 ),
                 RangedAttack(
@@ -768,15 +712,8 @@ class GoblinKingCR1(ExtendedCombatantData):
                     damage_bonus=2,
                     damage_type=DamageType.PIERCING,
                     additional_ruling="If the attack roll had Advantage, the target takes an extra 2 (1d4) Piercing damage.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d6 + 2", DamageType.PIERCING),),
-                            notes=(
-                                "Also: If the attack roll had Advantage, the target takes an extra 2 (1d4) Piercing damage",
-                            ),
-                        ),
+                    hit_notes=(
+                        "Also: If the attack roll had Advantage, the target takes an extra 2 (1d4) Piercing damage",
                     ),
                 ),
             ],
@@ -867,13 +804,6 @@ class HumanPaladinOfDevotion(ExtendedCombatantData):
                     dice_type=DiceType.D8,
                     damage_bonus=2,
                     damage_type=DamageType.RADIANT,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(CombatDamage("1d8 + 2", DamageType.RADIANT),),
-                        ),
-                    ),
                 ),
                 MonsterAbility(
                     name="Compelled Duel (1/Day)",
@@ -991,13 +921,6 @@ class OrcAssassin(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=3,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=5,
-                            damage=(CombatDamage("1d6 + 3", DamageType.PIERCING),),
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[
@@ -1073,16 +996,6 @@ class Marda(ExtendedCombatantData):
                     secondary_dice_count=1,
                     secondary_dice_type=DiceType.D6,
                     secondary_damage_type=DamageType.NECROTIC,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=4,
-                            damage=(
-                                CombatDamage("1d6 + 2", DamageType.SLASHING),
-                                CombatDamage("1d6", DamageType.NECROTIC),
-                            ),
-                        ),
-                    ),
                 ),
                 SavingThrowEffect(
                     name="Familiar Voice (Recharge 5-6)",

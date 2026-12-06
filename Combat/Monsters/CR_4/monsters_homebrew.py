@@ -106,15 +106,8 @@ class MarshalVirel(ExtendedCombatantData):
                     damage_type=DamageType.PIERCING,
                     additional_ruling="The target must succeed on a DC 13 Constitution saving throw or have the Silenced condition (it can't speak or cast spells that require a Verbal component) and can't take Reactions until the end of its next turn.",
                     recharge=5,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=6,
-                            damage=(CombatDamage("2d8 + 9", DamageType.PIERCING),),
-                            notes=(
-                                "Also: The target must succeed on a DC 13 Constitution saving throw or have the Silenced condition (it can't speak or cast spells that require a Verbal component) and can't take Reactions until the end of its next turn",
-                            ),
-                        ),
+                    hit_notes=(
+                        "Also: The target must succeed on a DC 13 Constitution saving throw or have the Silenced condition (it can't speak or cast spells that require a Verbal component) and can't take Reactions until the end of its next turn",
                     ),
                 ),
             ],
@@ -233,13 +226,6 @@ class GoblinKingCR4(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=3,
                     damage_type=DamageType.SLASHING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=5,
-                            damage=(CombatDamage("1d6 + 3", DamageType.SLASHING),),
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[
@@ -334,12 +320,7 @@ class BraudTheBroad(ExtendedCombatantData):
                     damage_bonus=4,
                     damage_type=DamageType.BLUDGEONING,
                     additional_ruling="If the target is Large or smaller, it must succeed on a DC 14 Strength saving throw or be pushed up to 10 feet straight away from Braud and have the Prone condition.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=6,
-                            damage=(CombatDamage("2d8 + 4", DamageType.BLUDGEONING),),
-                        ),
+                    extra_effects=(
                         CombatEffect(
                             name="Haymaker: Strength save",
                             roll=EffectRoll.SAVE,

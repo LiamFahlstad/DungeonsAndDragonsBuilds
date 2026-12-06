@@ -108,13 +108,7 @@ class HaraldCursed(ExtendedCombatantData):
                     damage_bonus=5,
                     damage_type=DamageType.SLASHING,
                     additional_ruling="While Vessel of Noc'tra is active, the target also takes 7 (2d6) Necrotic damage.",
-                    combat_effects=(
-                        CombatEffect(
-                            name="Clanbreaker Axe",
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=8,
-                            damage=(CombatDamage("1d12 + 5", DamageType.SLASHING),),
-                        ),
+                    extra_effects=(
                         CombatEffect(
                             name="Clanbreaker Axe (Vessel active)",
                             roll=EffectRoll.ATTACK,

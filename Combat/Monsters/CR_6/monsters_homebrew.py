@@ -379,34 +379,26 @@ class ManifestationOfDurmor(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=4,
                     damage_type=DamageType.BLUDGEONING,
-                    additional_ruling="The target also takes 3 (1d6) Fire damage. Slam (melee): if the target is a Large or smaller creature, it has the Prone condition. Lava Lob (ranged): hit or miss, the ground within 5 feet of the target becomes lava until the end of the manifestation's next turn.",
-                    combat_effects=(
+                    secondary_dice_count=1,
+                    secondary_dice_type=DiceType.D6,
+                    secondary_damage_type=DamageType.FIRE,
+                    additional_ruling="Slam (melee): if the target is a Large or smaller creature, it has the Prone condition. Lava Lob (ranged): hit or miss, the ground within 5 feet of the target becomes lava until the end of the manifestation's next turn.",
+                    hit_notes=(
+                        "Lava Lob (ranged): hit or miss, the ground within 5 feet"
+                        " of the target becomes lava until the end of the"
+                        " manifestation's next turn.",
+                    ),
+                    extra_effects=(
                         CombatEffect(
-                            name="Molten Strike: Slam",
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=7,
-                            damage=(
-                                CombatDamage("2d6 + 4", DamageType.BLUDGEONING),
-                                CombatDamage("1d6", DamageType.FIRE),
-                            ),
+                            name="Molten Strike: Prone",
                             conditions=(CombatCondition(Condition.PRONE),),
-                            notes=(
-                                "Melee, reach 15 ft. Prone only if the target is"
-                                " Large or smaller.",
-                            ),
-                        ),
-                        CombatEffect(
-                            name="Molten Strike: Lava Lob",
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=7,
-                            damage=(
-                                CombatDamage("2d6 + 4", DamageType.BLUDGEONING),
-                                CombatDamage("1d6", DamageType.FIRE),
-                            ),
-                            notes=(
-                                "Ranged, 120 ft. Hit or miss, the ground within 5"
-                                " feet of the target becomes lava until the end of"
-                                " the manifestation's next turn.",
+                            spends_use=False,
+                            trigger=CombatTrigger(
+                                TriggerEvent.HIT,
+                                optional=False,
+                                after="Molten Strike",
+                                attacks=AttackKind.MELEE,
+                                largest_target=CreatureSize.LARGE,
                             ),
                         ),
                     ),

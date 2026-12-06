@@ -37,7 +37,7 @@ from Combat.Monsters.CR_6.monsters_homebrew import ManifestationOfDurmor
 from Combat.Monsters.CR_8.monsters import FrostGiant
 from Combat.Monsters.CR_9.monsters_homebrew import TheBellSaint
 from Combat.PlayerCombatant import combatant_from_stat_block
-from Core.Definitions import Ability, DamageType
+from Core.Definitions import Ability, DamageType, Die
 from Core.Rules import SPELL_SAVE_DC_BASE
 from Model.Content.ActionType import ActionType
 from Model.Content.CombatEffect import (
@@ -88,7 +88,50 @@ def _row(monster, name: str):
 def test_an_ability_has_no_effects_unless_written():
     ability = MonsterAbility("Bite", "Melee Attack Roll: +4 ...")  # positional
     assert ability.combat_effects == ()
-    assert MeleeAttack(name="Claw", attack_bonus=3).combat_effects == ()
+
+
+def test_a_structured_attack_builds_its_effects_from_its_fields():
+    """Notes/monster-ability-effects-plan.md: its fields state each number
+    once, for its text and its attack row alike; what they can't say is
+    added (hit_conditions, hit_notes, extra_effects), never passed in."""
+    prone = CombatEffect(name="Claw: Prone", conditions=(CombatCondition("Prone"),))
+    claw = MeleeAttack(
+        name="Claw",
+        attack_bonus=3,
+        reach_ft=10,
+        dice_type=Die.D6,
+        damage_bonus=1,
+        damage_type=DamageType.SLASHING,
+        secondary_dice_count=1,
+        secondary_damage_type=DamageType.FIRE,
+        hit_conditions=(CombatCondition("Grappled"),),
+        hit_notes=("Escape DC 11.",),
+        extra_effects=(prone,),
+    )
+    assert claw.description == (
+        "Melee Attack Roll: +3, reach 10 ft. Hit: 4 (1d6 + 1) Slashing damage"
+        " plus 2 (1d4) Fire damage."
+    )
+    assert claw.combat_effects == (
+        CombatEffect(
+            roll=EffectRoll.ATTACK,
+            attack_bonus=3,
+            damage=(
+                CombatDamage("1d6 + 1", DamageType.SLASHING),
+                CombatDamage("1d4", DamageType.FIRE),
+            ),
+            conditions=(CombatCondition("Grappled"),),
+            notes=("Escape DC 11.",),
+            reach_ft=10,
+        ),
+        prone,
+    )
+    with pytest.raises(TypeError):
+        MeleeAttack(name="Claw", combat_effects=(prone,))  # type: ignore[call-arg]
+    # The log keeps what was added, and rebuilds the rest from the fields.
+    logged = json.loads(json.dumps(claw, cls=LogJSONEncoder))
+    assert "combat_effects" not in logged
+    assert MonsterAbility.from_dict(logged) == claw
 
 
 def test_combat_effects_are_keyword_only():
@@ -291,7 +334,7 @@ def test_a_legendary_action_named_after_its_attack_rolls_it(monster, legendary, 
     attack (DI-081), not a row with nothing to roll. Its name alone matches
     the attack's, which must still be the attack it finds, not itself."""
     rows = _rows(monster())
-    # The attack's first row (Molten Strike has one per effect: its Slam).
+    # The attack's first row, its attack (then Molten Strike's Prone).
     made = next(
         o
         for (title, _), o in rows.items()

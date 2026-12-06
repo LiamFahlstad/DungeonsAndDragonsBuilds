@@ -94,13 +94,6 @@ class TheCrownWithoutAKing(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=2,
                     damage_type=DamageType.PIERCING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=7,
-                            damage=(CombatDamage("2d6 + 2", DamageType.PIERCING),),
-                        ),
-                    ),
                 ),
                 MonsterAbility(
                     name="Coronation (Recharge 5-6)",

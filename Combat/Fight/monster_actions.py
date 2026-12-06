@@ -19,9 +19,9 @@ from Model.Content.CombatEffect import CombatEffect, EffectRoll, attack_kind_of
 from Model.Content.CombatModifiers import AttackKind
 from Model.Creatures.Combatants import DamageTypeEntry
 from Model.Creatures.MonsterAbilities import (
+    AttackAbility,
     MonsterAbility,
     MonsterCast,
-    own_reach_and_range,
     stated_reach_and_range,
 )
 from Model.Creatures.MonsterAbilityText import ABILITY_FIELDS, name_alone
@@ -77,8 +77,7 @@ class MonsterAction:
     # to apply (Multiattack).
     effects: tuple[CombatEffect, ...] = ()
     # Its attack's (reach_ft, range_ft, long_range_ft): its attack effect's
-    # fields, or a structured attack's (stated_reach_and_range); None when
-    # it states neither.
+    # fields (stated_reach_and_range); None when it states neither.
     stated_range: tuple[int | None, int | None, int | None] | None = None
     # The spells it casts, and the other ability it makes or uses
     # (MonsterAbility's fields of those names).
@@ -256,9 +255,10 @@ def upgrade_ability_keys(char: dict) -> dict:
     its fields and effects say what its text does
     (tests/test_monster_ability_text.py, tests/test_monster_effect_text.py).
     One with any is kept as logged. An attack effect logged before it had
-    its reach and range (Phase 4.5) gets them from the text the same way,
-    unless the ability is a structured attack with its own. None of this
-    reads one that to_dict wrote (it has a `type`)."""
+    its reach and range (Phase 4.5) gets them from the text the same way.
+    A structured attack (AttackAbility) builds its effects from its fields,
+    so it needs neither. None of this reads one that to_dict wrote (it has
+    a `type`)."""
     from Combat.Fight.monster_effect_text import (
         read_ability_effects,
         read_ability_fields,
@@ -280,10 +280,12 @@ def upgrade_ability_keys(char: dict) -> dict:
         if not any(k in data for k in ABILITY_FIELDS):
             read = read_ability_fields(char, ability, section)
             ability = dataclasses.replace(ability, **read)
-        if "combat_effects" not in data:
+        if isinstance(ability, AttackAbility):
+            pass  # its effects are its fields'
+        elif "combat_effects" not in data:
             effects = read_ability_effects(ability, section)
             ability = dataclasses.replace(ability, combat_effects=effects)
-        elif own_reach_and_range(ability) is None:
+        else:
             ability = _with_reach_and_range(ability)
         char[section][i] = ability
     return char

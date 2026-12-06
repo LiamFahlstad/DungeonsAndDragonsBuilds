@@ -115,17 +115,6 @@ class AdultGoldDragon(ExtendedCombatantData):
                     secondary_dice_count=1,
                     secondary_dice_type=DiceType.D8,
                     secondary_damage_type=DamageType.FIRE,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=14,
-                            damage=(
-                                CombatDamage("2d8 + 8", DamageType.SLASHING),
-                                CombatDamage("1d8", DamageType.FIRE),
-                            ),
-                            reach_ft=10,
-                        ),
-                    ),
                 ),
                 SavingThrowEffect(
                     name="Fire Breath (Recharge 5–6)",
@@ -284,17 +273,6 @@ class AdultRedDragon(ExtendedCombatantData):
                     secondary_dice_count=2,
                     secondary_dice_type=DiceType.D4,
                     secondary_damage_type=DamageType.FIRE,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=14,
-                            damage=(
-                                CombatDamage("1d10 + 8", DamageType.SLASHING),
-                                CombatDamage("2d4", DamageType.FIRE),
-                            ),
-                            reach_ft=10,
-                        ),
-                    ),
                 ),
                 SavingThrowEffect(
                     name="Fire Breath (Recharge 5–6)",
@@ -421,17 +399,6 @@ class DeathKnight(ExtendedCombatantData):
                     secondary_dice_count=3,
                     secondary_dice_type=DiceType.D8,
                     secondary_damage_type=DamageType.NECROTIC,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=11,
-                            damage=(
-                                CombatDamage("2d6 + 5", DamageType.SLASHING),
-                                CombatDamage("3d8", DamageType.NECROTIC),
-                            ),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
                 MonsterAbility(
                     name="Hellfire Orb (Recharge 5–6)",
@@ -591,17 +558,6 @@ class Dracolich(ExtendedCombatantData):
                     secondary_dice_count=1,
                     secondary_dice_type=DiceType.D8,
                     secondary_damage_type=DamageType.NECROTIC,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=13,
-                            damage=(
-                                CombatDamage("2d10 + 7", DamageType.SLASHING),
-                                CombatDamage("1d8", DamageType.NECROTIC),
-                            ),
-                            reach_ft=10,
-                        ),
-                    ),
                 ),
                 SavingThrowEffect(
                     name="Necrotic Breath (Recharge 5–6)",
@@ -740,19 +696,8 @@ class DragonTurtle(ExtendedCombatantData):
                     secondary_dice_type=DiceType.D6,
                     secondary_damage_type=DamageType.FIRE,
                     additional_ruling="Being underwater doesn't grant Resistance to this Fire damage.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=13,
-                            damage=(
-                                CombatDamage("3d10 + 7", DamageType.PIERCING),
-                                CombatDamage("2d6", DamageType.FIRE),
-                            ),
-                            notes=(
-                                "Also: Being underwater doesn't grant Resistance to this Fire damage",
-                            ),
-                            reach_ft=15,
-                        ),
+                    hit_notes=(
+                        "Also: Being underwater doesn't grant Resistance to this Fire damage",
                     ),
                 ),
                 MeleeAttack(
@@ -764,13 +709,7 @@ class DragonTurtle(ExtendedCombatantData):
                     damage_bonus=7,
                     damage_type=DamageType.BLUDGEONING,
                     additional_ruling="If the target is a Huge or smaller creature, it has the Prone condition.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=13,
-                            damage=(CombatDamage("2d10 + 7", DamageType.BLUDGEONING),),
-                            reach_ft=15,
-                        ),
+                    extra_effects=(
                         CombatEffect(
                             name="Tail: Prone",
                             conditions=(CombatCondition(Condition.PRONE),),
@@ -888,17 +827,9 @@ class Goristro(ExtendedCombatantData):
                     damage_bonus=7,
                     damage_type=DamageType.PIERCING,
                     additional_ruling="If the target is a Huge or smaller creature, it is pushed up to 20 feet straight away from the goristro and has the Prone condition.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=13,
-                            damage=(CombatDamage("6d10 + 7", DamageType.PIERCING),),
-                            conditions=(CombatCondition(Condition.PRONE),),
-                            notes=(
-                                "Also: If the target is a Huge or smaller creature, it is pushed up to 20 feet straight away from the goristro and has the Prone condition",
-                            ),
-                            reach_ft=10,
-                        ),
+                    hit_conditions=(CombatCondition(Condition.PRONE),),
+                    hit_notes=(
+                        "Also: If the target is a Huge or smaller creature, it is pushed up to 20 feet straight away from the goristro and has the Prone condition",
                     ),
                 ),
                 MeleeAttack(
@@ -909,14 +840,6 @@ class Goristro(ExtendedCombatantData):
                     dice_type=DiceType.D10,
                     damage_bonus=7,
                     damage_type=DamageType.BLUDGEONING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=13,
-                            damage=(CombatDamage("4d10 + 7", DamageType.BLUDGEONING),),
-                            reach_ft=10,
-                        ),
-                    ),
                 ),
             ],
             bonus_actions=[
@@ -1005,14 +928,6 @@ class SphinxOfValor(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=6,
                     damage_type=DamageType.SLASHING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=12,
-                            damage=(CombatDamage("4d6 + 6", DamageType.SLASHING),),
-                            reach_ft=5,
-                        ),
-                    ),
                 ),
                 MonsterAbility(
                     name="Roar (3/Day)",

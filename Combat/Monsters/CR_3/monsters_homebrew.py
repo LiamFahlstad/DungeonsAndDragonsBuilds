@@ -320,13 +320,6 @@ class SerCaldusTheVowOfSilence(ExtendedCombatantData):
                     dice_type=DiceType.D6,
                     damage_bonus=3,
                     damage_type=DamageType.SLASHING,
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=5,
-                            damage=(CombatDamage("2d6 + 3", DamageType.SLASHING),),
-                        ),
-                    ),
                 ),
                 MonsterAbility(
                     name="Rite of Silence (3/Day)",
@@ -425,15 +418,8 @@ class GreypawCR3(ExtendedCombatantData):
                     damage_bonus=4,
                     damage_type=DamageType.PIERCING,
                     additional_ruling="If the target is a Medium or smaller creature, it must succeed on a DC 12 Strength saving throw or be knocked Prone.",
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=6,
-                            damage=(CombatDamage("2d8 + 4", DamageType.PIERCING),),
-                            notes=(
-                                "Also: If the target is a Medium or smaller creature, it must succeed on a DC 12 Strength saving throw or be knocked Prone",
-                            ),
-                        ),
+                    hit_notes=(
+                        "Also: If the target is a Medium or smaller creature, it must succeed on a DC 12 Strength saving throw or be knocked Prone",
                     ),
                 ),
             ],
@@ -510,17 +496,10 @@ class MirelleTheGildedKnight(ExtendedCombatantData):
                     additional_ruling="Once per turn, if Mirelle had Advantage on the attack roll and the target is Medium or smaller, the target also has the Prone condition.",
                     # Its text would read as Prone on every hit: it's only
                     # with Advantage, so it's the GM's to add.
-                    combat_effects=(
-                        CombatEffect(
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=5,
-                            damage=(CombatDamage("2d6 + 3", DamageType.SLASHING),),
-                            notes=(
-                                "Once per turn, with Advantage on the attack roll,"
-                                " a Medium or smaller target also has the Prone"
-                                " condition: add it by hand.",
-                            ),
-                        ),
+                    hit_notes=(
+                        "Once per turn, with Advantage on the attack roll,"
+                        " a Medium or smaller target also has the Prone"
+                        " condition: add it by hand.",
                     ),
                 ),
                 SavingThrowEffect(
