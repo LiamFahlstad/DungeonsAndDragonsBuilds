@@ -1,0 +1,83 @@
+"""The stat-block phrases the structured monster abilities write
+(Model/Creatures/MonsterAbilities/StatBlockText.py)."""
+
+import pytest
+
+from Core.Definitions import DamageType
+from Core.Dice import Dice
+from Model.Content.CombatEffect import CombatDamage
+from Model.Creatures.MonsterAbilities.StatBlockText import (
+    damage_text,
+    dice_with_average,
+    name_with_note,
+    range_text,
+    signed,
+    subject,
+    then,
+)
+
+
+@pytest.mark.parametrize(
+    "dice, text",
+    [
+        ("1d10 + 2", "7 (1d10 + 2)"),  # 7.5 rounds down
+        ("2d6", "7 (2d6)"),
+        ("1d4", "2 (1d4)"),  # 2.5 rounds down
+        ("3d8 + 4", "17 (3d8 + 4)"),  # 17.5 rounds down
+    ],
+)
+def test_dice_with_average_rounds_the_average_down(dice, text):
+    assert dice_with_average(Dice.parse(dice)) == text
+
+
+def test_damage_text_of_one_damage():
+    damage = (CombatDamage("1d8 + 3", DamageType.SLASHING),)
+    assert damage_text("Claw", damage) == "7 (1d8 + 3) Slashing damage"
+
+
+def test_damage_text_joins_several_with_plus():
+    damage = (
+        CombatDamage("1d8 + 3", DamageType.SLASHING),
+        CombatDamage("1d6", DamageType.FIRE),
+    )
+    assert (
+        damage_text("Claw", damage)
+        == "7 (1d8 + 3) Slashing damage plus 3 (1d6) Fire damage"
+    )
+
+
+def test_damage_text_needs_some_damage():
+    with pytest.raises(ValueError, match="Claw"):
+        damage_text("Claw", ())
+
+
+def test_damage_text_needs_each_damage_type():
+    chosen = CombatDamage("1d6", None, choices=(DamageType.FIRE, DamageType.COLD))
+    damage = (CombatDamage("1d8 + 3", DamageType.SLASHING), chosen)
+    with pytest.raises(ValueError, match="Claw: each damage needs its damage_type"):
+        damage_text("Claw", damage)
+
+
+def test_range_text():
+    assert range_text(30, None) == "30 ft."
+    assert range_text(80, 320) == "80/320 ft."
+
+
+@pytest.mark.parametrize("bonus, text", [(5, "+5"), (0, "+0"), (-1, "-1")])
+def test_signed_writes_the_sign_once(bonus, text):
+    assert signed(bonus) == text
+
+
+def test_then_adds_a_following_sentence_or_nothing():
+    assert then("It can replace one attack.") == " It can replace one attack."
+    assert then("") == ""
+
+
+def test_name_with_note():
+    assert name_with_note("Regeneration", "Slaad Only") == "Regeneration (Slaad Only)"
+    assert name_with_note("Regeneration", "") == "Regeneration"
+
+
+def test_subject_takes_the_article_unless_a_proper_name():
+    assert subject("troll") == "The troll"
+    assert subject("Garron", use_article=False) == "Garron"

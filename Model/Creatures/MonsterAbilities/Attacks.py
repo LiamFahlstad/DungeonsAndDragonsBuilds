@@ -10,8 +10,9 @@ from Model.Content.CombatEffect import (
 )
 from Model.Creatures.MonsterAbilities.Base import AbilityUse, MonsterAbility
 from Model.Creatures.MonsterAbilities.StatBlockText import (
-    _range_text,
-    _stat_block_dice,
+    damage_text,
+    range_text,
+    then,
 )
 
 
@@ -56,17 +57,10 @@ class AttackAbility(MonsterAbility):
         self.extra_effects = extra_effects
         if not self.damage:
             raise ValueError(f"{name}: an attack's hit deals some damage")
-        parts = []
-        for roll in self.damage:
-            if roll.damage_type is None:
-                raise ValueError(f"{name}: each damage needs its damage_type")
-            parts.append(
-                f"{_stat_block_dice(roll.dice)} {roll.damage_type.value} damage"
-            )
-        ruling = f" {additional_ruling}" if additional_ruling else ""
+        hit = damage_text(name, self.damage)
         super().__init__(
             name,
-            f"{self._roll_text()} Hit: {' plus '.join(parts)}.{ruling}",
+            f"{self._roll_text()} Hit: {hit}.{then(additional_ruling)}",
             combat_effects=(self.attack_effect(), *extra_effects),
             **use,
         )
@@ -164,7 +158,7 @@ class RangedAttack(AttackAbility):
     def _roll_text(self) -> str:
         return (
             f"Ranged Attack Roll: +{self.attack_bonus}, range"
-            f" {_range_text(self.range_ft, self.long_range_ft)}"
+            f" {range_text(self.range_ft, self.long_range_ft)}"
         )
 
     def _distances(self) -> tuple[Optional[int], Optional[int], Optional[int]]:
@@ -213,7 +207,7 @@ class MeleeOrRangedAttack(AttackAbility):
         return (
             f"Melee or Ranged Attack Roll: +{self.attack_bonus}{self.attack_bonus_note},"
             f" reach {self.reach_ft} ft. or range"
-            f" {_range_text(self.range_ft, self.long_range_ft)}"
+            f" {range_text(self.range_ft, self.long_range_ft)}"
         )
 
     def _distances(self) -> tuple[Optional[int], Optional[int], Optional[int]]:

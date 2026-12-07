@@ -169,7 +169,12 @@ one example:
 - Unit tests for each function in a new `tests/test_stat_block_text.py` (plain examples).
 
 **Verify:** snapshot identical; new tests pass.
-**Status:** todo
+**Status:** done (2026-12-07). Snapshot byte-identical; `tests/test_stat_block_text.py`
+15 passed; the 5 baseline files pass; pyright 0 errors. `Attacks.py` and `SavingThrows.py`
+use `damage_text`, `range_text` and `then`; the old private helpers are gone. `signed`,
+`name_with_note` and `subject` have no user yet: Steps 4 and 7 apply them.
+`AttackAbility` keeps its own "an attack's hit deals some damage" check before
+`damage_text`, because a save may have no damage but an attack may not.
 
 ## Step 3: Base class and argument reflection
 

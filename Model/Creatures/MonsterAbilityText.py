@@ -5,7 +5,10 @@ the combat UI acts on (Notes/explicit-attributes-plan.md, Phase 4.2): its
 
 This is read where content is written: by generate_monsters.py, once for
 the stat block files written before the fields existed. The fight itself
-reads the fields, never this text."""
+reads the fields, never this text.
+
+The opposite direction, writing stat-block text from values, is
+Model/Creatures/MonsterAbilities/StatBlockText.py. Keep the two apart."""
 
 from __future__ import annotations
 

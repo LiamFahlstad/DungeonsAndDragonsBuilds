@@ -12,10 +12,7 @@ from Model.Content.CombatEffect import (
     RepeatSave,
 )
 from Model.Creatures.MonsterAbilities.Base import AbilityUse, MonsterAbility
-from Model.Creatures.MonsterAbilities.StatBlockText import (
-    _damage_type,
-    _stat_block_dice,
-)
+from Model.Creatures.MonsterAbilities.StatBlockText import damage_text
 
 
 class SavingThrowEffect(MonsterAbility):
@@ -75,10 +72,7 @@ class SavingThrowEffect(MonsterAbility):
             )
         sentences = [f"{ability.value} Saving Throw: DC {dc}, {target}."]
         if self.damage:
-            failure_text = " plus ".join(
-                f"{_stat_block_dice(roll.dice)} {_damage_type(name, roll).value} damage"
-                for roll in self.damage
-            )
+            failure_text = damage_text(name, self.damage)
             if failure_effect:
                 failure_text += f", {failure_effect}"
             failure_text += "."
