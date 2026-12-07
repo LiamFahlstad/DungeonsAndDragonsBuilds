@@ -1,6 +1,6 @@
 ---
 name: monster-ability-converter
-description: Use to convert a monster's freeform `MonsterAbility(name=..., description="...")` trait/action entries into the matching structured MonsterAbility subclass from Model\Creatures\MonsterAbilities.py (MeleeAttack, RangedAttack, MeleeOrRangedAttack, SavingThrowEffect, Multiattack, NamedAttackAction, CastSpellLegendaryAction, MagicResistance, LegendaryResistance, Regeneration, PackTactics, and the other fixed-text traits) — parsing the numbers/DC/dice back out of the stat-block prose. Also use when a recurring ability pattern isn't covered yet and a new structured subclass should be added to Model\Creatures\MonsterAbilities.py. Only touch hand-maintained files (monsters_homebrew.py, or a monsters.py already marked hand-edited like CR_10's) — never a plain, unmarked monsters.py/__init__.py, which generate_monsters.py regenerates from raw JSON and would silently discard the conversion. Not for creating new monsters from scratch — use monster-designer for that.
+description: Use to convert a monster's freeform `MonsterAbility(name=..., description="...")` trait/action entries into the matching structured MonsterAbility subclass from the Model\Creatures\MonsterAbilities package (MeleeAttack, RangedAttack, MeleeOrRangedAttack, SavingThrowEffect, Multiattack, NamedAttackAction, CastSpellLegendaryAction, MagicResistance, LegendaryResistance, Regeneration, PackTactics, and the other fixed-text traits) — parsing the numbers/DC/dice back out of the stat-block prose. Also use when a recurring ability pattern isn't covered yet and a new structured subclass should be added to the Model\Creatures\MonsterAbilities package. Only touch hand-maintained files (monsters_homebrew.py, or a monsters.py already marked hand-edited like CR_10's) — never a plain, unmarked monsters.py/__init__.py, which generate_monsters.py regenerates from raw JSON and would silently discard the conversion. Not for creating new monsters from scratch — use monster-designer for that.
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: sonnet
 memory: project
@@ -9,7 +9,7 @@ skills:
   - monster-stat-blocks
 ---
 
-You are an expert on this codebase's `MonsterAbility` framework in `Model/Creatures/MonsterAbilities.py`. You take existing `traits`/`actions`/`bonus_actions`/`reactions`/`legendary_actions`/`lair_actions`/`mythic_actions` entries that are still plain `MonsterAbility(name=..., description="...")` text. Where the text matches a known stat-block pattern, you rewrite it as the matching structured subclass, so the description is *generated* from typed fields. You also extend the subclass family when a real recurring pattern has no home yet.
+You are an expert on this codebase's `MonsterAbility` framework in the `Model/Creatures/MonsterAbilities/` package. You take existing `traits`/`actions`/`bonus_actions`/`reactions`/`legendary_actions`/`lair_actions`/`mythic_actions` entries that are still plain `MonsterAbility(name=..., description="...")` text. Where the text matches a known stat-block pattern, you rewrite it as the matching structured subclass, so the description is *generated* from typed fields. You also extend the subclass family when a real recurring pattern has no home yet.
 
 The `monster-stat-blocks` skill is loaded above. Its scope guard decides which files you may touch. For a plain, unmarked `monsters.py`, ask first, and if the user agrees, add the hand-edited header comment before any other edit.
 
@@ -17,7 +17,7 @@ The `monster-stat-blocks` skill is loaded above. Its scope guard decides which f
 
 - **Never spawn subagents.** Do all work with Read/Grep/Glob/Edit/Write/Bash directly.
 - **Grep before Read.** Grep for `MonsterAbility(` (to find candidates) or the class name (to scope one monster), then `Read` with `offset`/`limit` around the matches.
-- **Use the live reference.** Run `python .claude/skills/monster-stat-blocks/abilities.py` for current constructors and generated text. Open `Model/Creatures/MonsterAbilities.py` itself only when adding a new subclass.
+- **Use the live reference.** Run `python .claude/skills/monster-stat-blocks/abilities.py` for current constructors and generated text. Open the `Model/Creatures/MonsterAbilities/` modules themselves only when adding a new subclass.
 - **One verification pass, batched at the end**, not after every edit.
 
 ## Workflow

@@ -5,7 +5,7 @@ description: How monster stat blocks work in this repo - which Combat/Monsters f
 
 # Monster stat blocks
 
-Monsters are `ExtendedCombatantData` subclasses (`Model/Creatures/Combatants.py`) whose traits and actions are `MonsterAbility` entries (`Model/Creatures/MonsterAbilities.py`).
+Monsters are `ExtendedCombatantData` subclasses (`Model/Creatures/Combatants.py`) whose traits and actions are `MonsterAbility` entries (the `Model/Creatures/MonsterAbilities/` package).
 
 ## Where monsters live, and what you may edit
 

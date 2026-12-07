@@ -638,6 +638,39 @@ test_a_party_members_rows[curse_of_the_lich-Y2024BardValorCloverCharacterBuilder
 **History**
 - 2026-12-06 combat-simulator: found
 
+### DI-150 · A structured attack with a negative attack bonus writes '+-1' in its stat-block text
+- **Status:** open
+- **Area:** combat-simulator
+- **Where:** `Model/Creatures/MonsterAbilities.py:332`, `Model/Creatures/MonsterAbilities.py:371`, `Model/Creatures/MonsterAbilities.py:419`
+
+MeleeAttack(attack_bonus=-1, ...).description is 'Melee Attack Roll: +-1, reach 5 ft. ...'. The three _roll_text methods glue '+' before the number. Fix: format with {bonus:+d}. Step 4 of Notes/monster-abilities-cleanup-plan.md.
+
+**History**
+- 2026-12-07 main-session: found
+- 2026-12-07 main-session: MonsterAbilities.py is now the Model/Creatures/MonsterAbilities/ package (cleanup plan step 1); the code is in Attacks.py, Traits.py and Actions.py
+
+### DI-151 · MonsterAbility.replace() keeps a derived at_turn_start / uses_ability from the old arguments
+- **Status:** open
+- **Area:** combat-simulator
+- **Where:** `Model/Creatures/MonsterAbilities.py:604`, `Model/Creatures/MonsterAbilities.py:967`
+
+Regeneration and NamedAttackAction fill at_turn_start / uses_ability after super().__init__ when not given, then store them as if they were arguments. replace() passes them back explicitly, so Regeneration(hp=5).replace(hp=10).at_turn_start still says 5 Hit Points, and NamedAttackAction(attack_name='Bite').replace(attack_name='Claw').uses_ability is still 'Bite'. Fix: a derived option is not an argument (Step 6 of Notes/monster-abilities-cleanup-plan.md).
+
+**History**
+- 2026-12-07 main-session: found
+- 2026-12-07 main-session: MonsterAbilities.py is now the Model/Creatures/MonsterAbilities/ package (cleanup plan step 1); the code is in Attacks.py, Traits.py and Actions.py
+
+### DI-152 · LegendaryResistance(uses=N) and Rampage(uses_per_day=N) leave per_day None unless it is passed again
+- **Status:** open
+- **Area:** combat-simulator
+- **Where:** `Model/Creatures/MonsterAbilities.py:553`, `Model/Creatures/MonsterAbilities.py:665`
+
+The name says '(3/Day)' but per_day, which the combat UI counts uses by, stays None unless the caller also writes per_day=3, so every catalog entry states the count twice (uses=3, per_day=3) and a hand-written one that forgets it is never spent. Fix: derive per_day from the count (Step 6 of Notes/monster-abilities-cleanup-plan.md).
+
+**History**
+- 2026-12-07 main-session: found
+- 2026-12-07 main-session: MonsterAbilities.py is now the Model/Creatures/MonsterAbilities/ package (cleanup plan step 1); the code is in Attacks.py, Traits.py and Actions.py
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount

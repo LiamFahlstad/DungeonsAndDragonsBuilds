@@ -1,5 +1,5 @@
 """Monster abilities in the combat UI's Custom Effect picker: combat effects
-written on a MonsterAbility (Model/Creatures/MonsterAbilities.py, the same
+written on a MonsterAbility (Model/Creatures/MonsterAbilities/, the same
 CombatEffect model features use), and what the picker reads from a stat
 block's text besides its attacks and saves - the spells an ability casts, the
 other action it makes or uses, Hit Points it gives. Monsters reach the UI

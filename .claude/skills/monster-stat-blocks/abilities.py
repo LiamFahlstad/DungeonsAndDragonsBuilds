@@ -1,4 +1,4 @@
-"""Print the structured MonsterAbility subclasses, read live from Model/Creatures/MonsterAbilities.py.
+"""Print the structured MonsterAbility subclasses, read live from the Model/Creatures/MonsterAbilities package.
 
 Usage (from the repo root):
     python .claude/skills/monster-stat-blocks/abilities.py                # every subclass
@@ -30,13 +30,20 @@ Base = MonsterAbilities.MonsterAbility
 SAMPLES = {"damage": (CombatDamage("1d8 + 3", DamageType.SLASHING),)}
 
 
+# The package's modules in reading order: the classes are listed module by module.
+MODULE_ORDER = ["Base", "Attacks", "SavingThrows", "Traits", "Actions"]
+
+
 def subclasses() -> list[type]:
     found = [
         obj
         for _, obj in inspect.getmembers(MonsterAbilities, inspect.isclass)
-        if issubclass(obj, Base) and obj is not Base and obj.__module__ == MonsterAbilities.__name__
+        if issubclass(obj, Base) and obj is not Base and obj.__module__.startswith(MonsterAbilities.__name__ + ".")
     ]
-    return sorted(found, key=lambda cls: inspect.getsourcelines(cls)[1])
+    return sorted(
+        found,
+        key=lambda cls: (MODULE_ORDER.index(cls.__module__.rsplit(".", 1)[-1]), inspect.getsourcelines(cls)[1]),
+    )
 
 
 def own_parameters(cls: type) -> list[inspect.Parameter]:
