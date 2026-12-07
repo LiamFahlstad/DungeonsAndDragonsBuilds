@@ -351,7 +351,14 @@ now checks that each derived option is refused. What changed from the recommenda
   removes.
 
 **Verify:** snapshot identical.
-**Status:** todo
+**Status:** done (2026-12-07), together with Step 8 for `Traits.py` and `Actions.py`
+(one rewrite of each file instead of two). Snapshot byte-identical; pyright clean. Every
+trait/action starts its text with `subject()`, writes riders with `then()` and suffixes with
+`name_with_note()`; WebWalker is one sentence with an optional clause. **P17 decided: not
+now.** Only Multiattack and NamedAttackAction take `use_article`; the module docstring of
+`Actions.py` says so. Add it per class with `subject()` when a proper-name monster needs one.
+The mid-sentence "the {creature_name}" stays an f-string, since `subject()` is only for a
+sentence's start.
 
 ## Step 8: Docstrings and comments
 
@@ -365,7 +372,11 @@ now checks that each derived option is refused. What changed from the recommenda
 - `abilities.py` prints docstrings, so read its output afterwards as the agents will.
 
 **Verify:** `abilities.py` output reads well; snapshot identical.
-**Status:** todo
+**Status:** done (2026-12-07). Traits and actions were rewritten in Step 7. Each docstring
+quotes the sentence it writes with X for the creature, then the arguments that aren't
+obvious. The other modules got theirs in Steps 2-5. No plan, phase, DI or "current corpus"
+references remain in the package (grep). `abilities.py` output read through for the
+changed classes.
 
 ## Step 9: Close out
 
