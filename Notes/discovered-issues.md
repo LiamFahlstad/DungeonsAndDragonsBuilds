@@ -638,17 +638,6 @@ test_a_party_members_rows[curse_of_the_lich-Y2024BardValorCloverCharacterBuilder
 **History**
 - 2026-12-06 combat-simulator: found
 
-### DI-150 · A structured attack with a negative attack bonus writes '+-1' in its stat-block text
-- **Status:** open
-- **Area:** combat-simulator
-- **Where:** `Model/Creatures/MonsterAbilities.py:332`, `Model/Creatures/MonsterAbilities.py:371`, `Model/Creatures/MonsterAbilities.py:419`
-
-MeleeAttack(attack_bonus=-1, ...).description is 'Melee Attack Roll: +-1, reach 5 ft. ...'. The three _roll_text methods glue '+' before the number. Fix: format with {bonus:+d}. Step 4 of Notes/monster-abilities-cleanup-plan.md.
-
-**History**
-- 2026-12-07 main-session: found
-- 2026-12-07 main-session: MonsterAbilities.py is now the Model/Creatures/MonsterAbilities/ package (cleanup plan step 1); the code is in Attacks.py, Traits.py and Actions.py
-
 ### DI-151 · MonsterAbility.replace() keeps a derived at_turn_start / uses_ability from the old arguments
 - **Status:** open
 - **Area:** combat-simulator
@@ -1656,6 +1645,18 @@ Fix: use the key, `self.registry.subclasses().get(self.current_subclass_key())`.
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-05 main session (Claude Opus 5.5): marked fixed; apply_spec looks the subclass up by current_subclass_key(); tests/test_creator_window_roundtrip.py loads every build with starter args through the window (14 pass, Kagen xfail)
+
+### DI-150 · A structured attack with a negative attack bonus writes '+-1' in its stat-block text
+- **Status:** fixed · 2026-12-07 · uncommitted
+- **Area:** combat-simulator
+- **Where:** `Model/Creatures/MonsterAbilities.py:332`, `Model/Creatures/MonsterAbilities.py:371`, `Model/Creatures/MonsterAbilities.py:419`
+
+MeleeAttack(attack_bonus=-1, ...).description is 'Melee Attack Roll: +-1, reach 5 ft. ...'. The three _roll_text methods glue '+' before the number. Fix: format with {bonus:+d}. Step 4 of Notes/monster-abilities-cleanup-plan.md.
+
+**History**
+- 2026-12-07 main-session: found
+- 2026-12-07 main-session: MonsterAbilities.py is now the Model/Creatures/MonsterAbilities/ package (cleanup plan step 1); the code is in Attacks.py, Traits.py and Actions.py
+- 2026-12-07 main-session: marked fixed; Cleanup plan step 4: AttackAbility writes the bonus with StatBlockText.signed; test_an_attack_writes_a_negative_bonus_with_its_own_sign
 
 ## Won't fix
 

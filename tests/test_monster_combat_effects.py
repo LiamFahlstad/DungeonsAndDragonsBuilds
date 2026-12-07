@@ -51,8 +51,10 @@ from Model.Content.CombatEffect import (
 from Model.Creatures.MonsterAbilities import (
     AttackAbility,
     MeleeAttack,
+    MeleeOrRangedAttack,
     MonsterAbility,
     MonsterCast,
+    RangedAttack,
     SavingThrowEffect,
     ability_arguments,
 )
@@ -138,6 +140,43 @@ def test_a_structured_attack_builds_its_effects_from_its_fields():
         MeleeAttack(name="Claw", damage=())
     with pytest.raises(ValueError):
         MeleeAttack(name="Claw", damage=(CombatDamage("1d6", None),))
+
+
+def test_an_attack_writes_a_negative_bonus_with_its_own_sign():
+    """DI-150: a -1 bonus is "-1", not "+-1"."""
+    weak = MeleeAttack(
+        name="Feeble Slap",
+        attack_bonus=-1,
+        damage=(CombatDamage("1d4 - 1", DamageType.BLUDGEONING),),
+    )
+    assert weak.description.startswith("Melee Attack Roll: -1, reach 5 ft.")
+    assert weak.combat_effects[0].attack_bonus == -1
+
+
+def test_the_three_attacks_state_their_reach_and_range():
+    damage = (CombatDamage("1d6", DamageType.PIERCING),)
+    melee = MeleeAttack(name="Bite", attack_bonus=4, damage=damage, reach_ft=10)
+    ranged = RangedAttack(
+        name="Bow", attack_bonus=4, damage=damage, range_ft=80, long_range_ft=320
+    )
+    either = MeleeOrRangedAttack(
+        name="Dagger",
+        attack_bonus=4,
+        damage=damage,
+        attack_bonus_note="(with Advantage in dim light)",
+        range_ft=20,
+        long_range_ft=60,
+    )
+    assert "Melee Attack Roll: +4, reach 10 ft. Hit:" in melee.description
+    assert "Ranged Attack Roll: +4, range 80/320 ft. Hit:" in ranged.description
+    assert (
+        "Melee or Ranged Attack Roll: +4 (with Advantage in dim light), reach 5 ft."
+        " or range 20/60 ft. Hit:" in either.description
+    )
+    assert melee.stated_reach_and_range() == (10, None, None)
+    assert ranged.stated_reach_and_range() == (None, 80, 320)
+    assert either.stated_reach_and_range() == (5, 20, 60)
+    assert either.replace(reach_ft=15).stated_reach_and_range() == (15, 20, 60)
 
 
 def test_a_saving_throw_effect_builds_its_row_from_its_fields():

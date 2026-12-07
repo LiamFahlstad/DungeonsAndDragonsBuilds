@@ -243,7 +243,16 @@ Recommended design (revise if it reads worse in practice):
 
 **Verify:** snapshot identical except the CR_10 revenant's `repr`; a new test for a
 negative bonus; mark DI-150 fixed.
-**Status:** todo
+**Status:** done (2026-12-07). Snapshot: only the revenant's `repr` changed in the catalog
+(its description is the same), and the hand-built "-1" sample now reads "-1". `arguments()`
+keys are unchanged, so `roll`, `distances` and `bonus_note` stay internal. New tests:
+`test_an_attack_writes_a_negative_bonus_with_its_own_sign` and
+`test_the_three_attacks_state_their_reach_and_range` (incl. `replace(reach_ft=...)`). DI-150
+marked fixed. Not done as planned: `AttackAbility` is **not** an `abc.ABC`. With no hooks
+left it has no abstract method, so `ABC` would do nothing. Its required `roll` and
+`distances` keep anyone from building one by accident. The base keeps the `AttackDistances`
+as `self._distances` for `attack_effect()`. From here on, compare against
+`C:/Users/46768/AppData/Local/Temp/claude/s/816613519608/scratchpad/baseline.jsonl` (the snapshot after this step) instead of `before.jsonl`.
 
 ## Step 5: SavingThrowEffect
 

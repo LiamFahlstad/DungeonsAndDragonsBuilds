@@ -813,7 +813,7 @@ class HauntingRevenant(ExtendedCombatantData):
                 MeleeOrRangedAttack(
                     name="Object Slam",
                     attack_bonus=9,
-                    attack_bonus_note=" (with Advantage if the target is inside the revenant's space)",
+                    attack_bonus_note="(with Advantage if the target is inside the revenant's space)",
                     reach_ft=10,
                     range_ft=30,
                     long_range_ft=90,
