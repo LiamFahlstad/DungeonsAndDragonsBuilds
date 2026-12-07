@@ -55,7 +55,6 @@ from Model.Creatures.MonsterAbilities import (
     MonsterCast,
     SavingThrowEffect,
     ability_arguments,
-    builds_its_effects,
 )
 
 STUTTER = CombatEffect(
@@ -209,7 +208,7 @@ def test_every_ability_keeps_the_arguments_it_is_made_with(kind):
     assert ability.replace() == ability
     assert ability.replace(recharge=6) != ability
     assert repr(ability).startswith(f"{kind.__name__}(")
-    if builds_its_effects(ability):
+    if ability.builds_its_effects():
         with pytest.raises(TypeError):
             kind(**{k: v for k, v in samples.items() if k in ability_arguments(kind)}, combat_effects=())  # type: ignore[call-arg]
 

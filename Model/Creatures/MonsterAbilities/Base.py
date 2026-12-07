@@ -1,15 +1,10 @@
-"""A creature's stat-block abilities (traits, actions, reactions, ...): the
-free-form MonsterAbility and the structured subclasses that build the
-standard 5e stat-block sentence from fields (MeleeAttack, SavingThrowEffect,
-...). Shared by the monster catalog (Combat/Monsters), companions and wild
-shapes (CharacterContent) and the combat engine.
+"""MonsterAbility, the options every ability takes, and the reflection that
+reads a class's arguments from its signature.
 
-They are plain classes. Each one's `__init__` names the arguments it is
-made with and keeps each under its own name (`self.creature_name =
-creature_name`); a structured one builds its name, text and combat effects
-from them and passes those to MonsterAbility.__init__, with the options
-every ability takes (AbilityOptions). ability_arguments() reads those
-arguments from the signature: replace, == and repr rely on it."""
+The one convention the reflection relies on: a class keeps each `__init__`
+argument as an attribute of the same name (`self.creature_name =
+creature_name`). `arguments()`, `replace()`, `==` and `repr` are built on
+it, and test_every_ability_keeps_the_arguments_it_is_made_with checks it."""
 
 import functools
 import inspect
@@ -55,44 +50,27 @@ class AbilityOptions(AbilityUse, total=False):
 
 
 class MonsterAbility:
-    """A single ability (trait, action, etc.) from a monster's stat block.
+    """One entry of a stat block (a trait, action, reaction, ...): its name and
+    text as written, and what the combat UI acts on, so the fight never reads
+    the text.
 
-    `combat_effects` says what using it does in a fight, for the combat UI's
-    Custom Effect picker and the turn column's buttons: one CombatEffect
-    (Model/Content/CombatEffect.py) per way to use it, each a row of its own,
-    the first its attack or save, then any applied as it hits (a condition
-    its hit gives in a sentence of its own, a save its hit forces). The fight
-    never reads the description (Notes/explicit-attributes-plan.md, Phase
-    4.3): empty means nothing to apply (Multiattack). generate_monsters.py
-    writes them from the standard stat-block sentences ("Melee Attack Roll:
-    +5 ... Hit: 7 (1d8 + 3) Slashing damage";
-    Combat/Fight/monster_effect_text.py). A hand-written stat block or a
-    structured subclass below sets them by hand, also where the text says
-    more than the reader would (an old-style "must succeed on a DC 11 Wisdom
-    saving throw or ...", healing from a pool, a badge, a condition the text
-    only gives sometimes) or for an ability with several uses (a cleric's
-    Life Domain Magic: Cure Wounds, Bless, ...). An attack's effect says
-    its reach and range (CombatEffect.reach_ft, range_ft, long_range_ft),
-    which a structured attack below has as fields of its own instead.
-    tests/test_monster_effect_text.py fails for an ability whose text has a
-    roll and no effects, or an attack whose reach and range aren't its
-    text's.
+    - `combat_effects`: what using it does, one CombatEffect per picker row
+      (its attack or save first); empty when there is nothing to apply.
+    - `recharge`: the lowest d6 that brings it back (5 for "Recharge 5-6").
+    - `per_day`: its uses per day ("2/Day").
+    - `legendary_cost`: the legendary actions it costs ("Costs 2 Actions").
+    - `at_turn_start`: what it does at the start of the monster's turn, which
+      the turn column reminds of.
+    - `casts`: the spells it casts (MonsterCast), each a picker row.
+    - `uses_ability`: the other ability it makes or uses when that is its
+      whole point ("makes one Rend attack"), without its "(Recharge ...)".
+    - `moves_first`: it moves before using that ability.
 
-    The arguments after it are what the combat UI acts on, so it never
-    reads them back out of the text (Notes/explicit-attributes-plan.md,
-    Phase 4.2). generate_monsters.py fills them from the text
-    (Model/Creatures/MonsterAbilityText.py); a hand-written stat block sets
-    them by hand. The name keeps its "(Recharge 5-6)" or "(2/Day)" for
-    display:
-    - `recharge`: the lowest d6 that brings it back (5 for "Recharge 5-6");
-    - `per_day`: its uses per day ("2/Day");
-    - `legendary_cost`: the legendary actions it costs ("Costs 2 Actions");
-    - `at_turn_start`: a trait's sentence saying what it does at the start
-      of the monster's turn, which the turn column reminds of;
-    - `casts`: the spells it casts (MonsterCast), each a picker row;
-    - `uses_ability`: the name of the other ability it makes or uses, when
-      that is its whole point ("The dragon makes one Rend attack"), without that
-      ability's "(Recharge ...)"; `moves_first` if it moves before."""
+    The name keeps its "(Recharge 5-6)" or "(2/Day)" for display. Write a
+    plain MonsterAbility for text no structured subclass fits."""
+
+    # Mutable, and equal by value: not usable as a set member or dict key.
+    __hash__ = None  # type: ignore[assignment]
 
     def __init__(
         self,
@@ -119,6 +97,25 @@ class MonsterAbility:
         self.uses_ability = uses_ability
         self.moves_first = moves_first
 
+    @classmethod
+    def builds_its_effects(cls) -> bool:
+        """Whether the class builds its combat effects from its arguments (an
+        attack or a saving throw), so none are passed in."""
+        return "combat_effects" not in ability_arguments(cls)
+
+    def stated_reach_and_range(
+        self,
+    ) -> tuple[Optional[int], Optional[int], Optional[int]] | None:
+        """(reach_ft, range_ft, long_range_ft) of its first attack effect that
+        states a reach or a range, a None for each it lacks; None when no
+        attack effect states either."""
+        for effect in self.combat_effects:
+            if effect.roll != EffectRoll.ATTACK:
+                continue
+            if effect.reach_ft is not None or effect.range_ft is not None:
+                return effect.reach_ft, effect.range_ft, effect.long_range_ft
+        return None
+
     def arguments(self) -> dict[str, Any]:
         """The arguments it was made with (ability_arguments), as it holds
         them now: what makes the same ability again."""
@@ -136,13 +133,12 @@ class MonsterAbility:
         return vars(self) == vars(other)
 
     def __repr__(self) -> str:
-        """As it would be written: its arguments, but the options every
-        ability takes only where they aren't at their defaults."""
+        """As it would be written: its arguments, leaving out the options every
+        ability takes where they are at their defaults."""
         shown = ", ".join(
-            f"{k}={v!r}"
-            for k, v in self.arguments().items()
-            if not (k in _ABILITY_DEFAULTS and v == _ABILITY_DEFAULTS[k])
-            and not (k == "combat_effects" and not v)
+            f"{name}={value!r}"
+            for name, value in self.arguments().items()
+            if not _is_default(name, value)
         )
         return f"{type(self).__name__}({shown})"
 
@@ -151,8 +147,7 @@ class MonsterAbility:
 def ability_arguments(kind: type[MonsterAbility]) -> dict[str, Any]:
     """The arguments `kind` is made with, by name, with their types: its
     __init__'s own, then for the `**use` / `**options` it passes on to
-    MonsterAbility the keys of that TypedDict (AbilityUse, AbilityOptions).
-    An ability keeps each under its own name."""
+    MonsterAbility the keys of that TypedDict (AbilityUse, AbilityOptions)."""
     init = kind.__init__
     hints = typing.get_type_hints(init)
     found: dict[str, Any] = {}
@@ -167,32 +162,18 @@ def ability_arguments(kind: type[MonsterAbility]) -> dict[str, Any]:
     return found
 
 
-def builds_its_effects(ability: MonsterAbility) -> bool:
-    """Whether `ability`'s class builds its combat effects from its
-    arguments (an AttackAbility), so none are passed in."""
-    return "combat_effects" not in ability_arguments(type(ability))
+@functools.cache
+def use_defaults() -> dict[str, Any]:
+    """The options every ability takes (MonsterAbility's keyword arguments),
+    with their defaults."""
+    return {
+        param.name: param.default
+        for param in inspect.signature(MonsterAbility.__init__).parameters.values()
+        if param.kind is inspect.Parameter.KEYWORD_ONLY
+    }
 
 
-# The arguments every ability has for the combat UI, at their defaults: what
-# repr leaves out.
-_ABILITY_DEFAULTS = {
-    param.name: param.default
-    for param in inspect.signature(MonsterAbility.__init__).parameters.values()
-    if param.kind is inspect.Parameter.KEYWORD_ONLY and param.name != "combat_effects"
-}
-
-
-def stated_reach_and_range(
-    ability: MonsterAbility,
-) -> tuple[Optional[int], Optional[int], Optional[int]] | None:
-    """(reach_ft, range_ft, long_range_ft) of an ability's attack, a None for
-    each it doesn't have: its first attack effect's fields
-    (CombatEffect.reach_ft, ...: Notes/explicit-attributes-plan.md, Phase
-    4.5; a structured attack's effect has its own fields'). None for one
-    that states neither a reach nor a range."""
-    for effect in ability.combat_effects:
-        if effect.roll != EffectRoll.ATTACK:
-            continue
-        if effect.reach_ft is not None or effect.range_ft is not None:
-            return effect.reach_ft, effect.range_ft, effect.long_range_ft
-    return None
+def _is_default(name: str, value: Any) -> bool:
+    """Whether `name` is an option every ability takes, at its default."""
+    defaults = use_defaults()
+    return name in defaults and value == defaults[name]

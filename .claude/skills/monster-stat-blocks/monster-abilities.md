@@ -58,7 +58,9 @@ The combat UI never reads an ability's text (Notes/explicit-attributes-plan.md, 
 - **Spells it casts:** `casts=` (below), at the stat block's spell save DC.
 - **Another action it makes or uses:** `uses_ability=` (below).
 
-**Every action, bonus action, reaction and legendary action whose text has an attack, save, damage, condition or Hit Points needs `combat_effects`**: `tests/test_monster_effect_text.py` fails otherwise.
+**Every action, bonus action, reaction and legendary action whose text has an attack, save, damage, condition or Hit Points needs `combat_effects`**: `tests/test_monster_effect_text.py` fails otherwise. It also fails for an attack whose effect's reach and range (`CombatEffect.reach_ft`, `range_ft`, `long_range_ft`) aren't its text's.
+
+Who writes them: `generate_monsters.py` reads them from the standard stat-block sentences ("Melee Attack Roll: +5 ... Hit: 7 (1d8 + 3) Slashing damage"; `Combat/Fight/monster_effect_text.py`). A structured subclass builds them from its fields. A hand-written stat block sets them by hand, also where the text says more than that reader understands (an old-style "must succeed on a DC 11 Wisdom saving throw or ...", healing from a pool, a badge, a condition the text only gives sometimes) and for an ability with several uses (a cleric's Life Domain Magic: Cure Wounds, Bless, ...).
 
 **A structured attack builds its own** (Notes/monster-ability-effects-plan.md): its attack row (attack bonus, damage, reach and range) comes from its fields, and you add only what they can't say:
 - `hit_conditions=(CombatCondition(Condition.PRONE),)`: a condition its hit gives, on the attack row itself;
@@ -119,7 +121,7 @@ class NewPattern(MonsterAbility):
         super().__init__("...", f"The {creature_name} ...", **options)
 ```
 
-- These are plain classes, not dataclasses. `ability_arguments()` reads a class's arguments from its `__init__` signature, and the combat log (`to_dict`/`from_dict`), `replace()`, `==` and `repr` rely on it. So **keep every named argument on `self` under its own name**, and pass the rest on with `**options: Unpack[AbilityOptions]` (or `**use: Unpack[AbilityUse]` for a class that builds its own `combat_effects`, like the attacks and `SavingThrowEffect`). `tests/test_monster_combat_effects.py` checks both.
+- These are plain classes, not dataclasses. `ability_arguments()` reads a class's arguments from its `__init__` signature, and `arguments()`, `replace()`, `==` and `repr` rely on it. So **keep every named argument on `self` under its own name**, and pass the rest on with `**options: Unpack[AbilityOptions]` (or `**use: Unpack[AbilityUse]` for a class that builds its own `combat_effects`, like the attacks and `SavingThrowEffect`). `tests/test_monster_combat_effects.py` checks both.
 - Place it at the end of the package module it belongs to (`Traits.py` for a passive trait, `Actions.py` for an action, bonus or legendary action, `Attacks.py` / `SavingThrows.py` for a roll), add it to the imports and `__all__` in the package's `__init__.py`, and give it a docstring that says when it fits. `abilities.py` shows the docstring to every future user.
 - Derive `name` only when it is always the same templated text. Take `name` as an argument when it varies per monster (like an attack's name).
 - Write phrases with the functions in `StatBlockText.py` (`dice_with_average` for "7 (1d10 + 2)", `damage_text`, `range_text`, `signed`, `then`, `name_with_note`, `subject`) instead of new f-string patterns.

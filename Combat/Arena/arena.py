@@ -63,7 +63,6 @@ from Core.Definitions import Condition, CreatureSize
 from Core.Weapons import WeaponProperty
 from Model.Content.CombatModifiers import Movement
 from Model.Content.StandardActions import DISENGAGE
-from Model.Creatures.MonsterAbilities import stated_reach_and_range
 
 POSITION_KEY = "position"
 MOVED_KEY = "moved_ft"
@@ -686,7 +685,7 @@ def reach_ft(char: dict) -> int:
     reaches = [5]
     for key in _STAT_BLOCK_SECTIONS:
         for ability in char.get(key) or ():
-            stated = stated_reach_and_range(ability)
+            stated = ability.stated_reach_and_range()
             if stated is not None and stated[0] is not None:
                 reaches.append(int(stated[0]))
     for weapon in char.get("_weapons_objects") or ():

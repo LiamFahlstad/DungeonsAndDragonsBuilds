@@ -87,7 +87,7 @@ def stated_range(
     stated: tuple[int | None, int | None, int | None] | None, name: str = ""
 ) -> AttackRange | None:
     """The AttackRange of an attack's (reach_ft, range_ft, long_range_ft)
-    fields (MonsterAbilities.stated_reach_and_range, an EffectOption's
+    fields (MonsterAbility.stated_reach_and_range, an EffectOption's
     reach_and_range); None for an attack without them."""
     if stated is None:
         return None

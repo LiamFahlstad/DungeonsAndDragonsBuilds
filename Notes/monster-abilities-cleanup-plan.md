@@ -201,7 +201,16 @@ use `damage_text`, `range_text` and `then`; the old private helpers are gone. `s
   `.claude/skills/monster-stat-blocks/monster-abilities.md`.
 
 **Verify:** snapshot identical; `repr` identical; tests.
-**Status:** todo
+**Status:** done (2026-12-07). Snapshot byte-identical (`repr` too); pyright clean on
+`Model/Creatures`, `Combat/Arena` and `Combat/Fight`; the baseline files plus the arena, picker,
+custom-effect, fast-play, standard-action, player-server and table-roll tests pass (952;
+the one failure is the pre-existing Bard Clover one), so nothing hashes an ability.
+`builds_its_effects()` is a classmethod and `stated_reach_and_range()` a method; neither is
+exported any more. `_ABILITY_DEFAULTS` became `use_defaults()`, which includes
+`combat_effects=()`, so `repr` has no special case. The method keeps the name
+`stated_reach_and_range` instead of `attack_distances`, because the callers' field is
+`stated_range` and Step 4's `AttackDistances` would make a second "distances" name confusing.
+`Base.py`'s module docstring now says what the module holds and the reflection's convention.
 
 ## Step 4: Attacks without the construction-order trap
 
@@ -346,9 +355,14 @@ keywords; new tests: `Regeneration(hp=5).replace(hp=10).at_turn_start` says 10,
 
 ## Open questions
 
-- Step 5: any DC prose other than "equals your spell save DC"?
-- Step 6: do the homebrew `uses_ability=` call sites ever differ from `attack_name`?
-- Step 3: does anything hash a MonsterAbility?
+None open. Answered:
+- Step 5: any DC prose other than "equals your spell save DC"? **No**: it's the only prose DC
+  (3 entries in CR_0, 1 test). `dc: Optional[int]`, None for the spell save DC, works.
+- Step 6: do the homebrew `uses_ability=` call sites ever differ from `attack_name`? **No**:
+  CR_8 Harald's and CR_15's NamedAttackAction both repeat `attack_name`, so derive it. (CR_8's
+  second `uses_ability="Clanbreaker Axe"` is on a plain MonsterAbility and stays.)
+- Step 3: does anything hash a MonsterAbility? **No** (`__hash__ = None` and the combat tests
+  pass).
 
 ## Revisions
 

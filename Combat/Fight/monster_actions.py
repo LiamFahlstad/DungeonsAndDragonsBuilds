@@ -14,11 +14,7 @@ from Core.Definitions import DamageType
 from Core.Dice import Dice
 from Model.Content.CombatEffect import CombatEffect, EffectRoll, attack_kind_of
 from Model.Content.CombatModifiers import AttackKind
-from Model.Creatures.MonsterAbilities import (
-    MonsterAbility,
-    MonsterCast,
-    stated_reach_and_range,
-)
+from Model.Creatures.MonsterAbilities import MonsterAbility, MonsterCast
 from Model.Creatures.MonsterAbilityText import name_alone
 
 # The stat blocks don't record this; nearly every legendary creature has 3.
@@ -72,7 +68,7 @@ class MonsterAction:
     # to apply (Multiattack).
     effects: tuple[CombatEffect, ...] = ()
     # Its attack's (reach_ft, range_ft, long_range_ft): its attack effect's
-    # fields (stated_reach_and_range); None when it states neither.
+    # fields (MonsterAbility.stated_reach_and_range); None when it states neither.
     stated_range: tuple[int | None, int | None, int | None] | None = None
     # The spells it casts, and the other ability it makes or uses
     # (MonsterAbility's fields of those names).
@@ -179,7 +175,7 @@ def parse_action(ability: MonsterAbility, legendary: bool = False) -> MonsterAct
         recharge_on=ability.recharge,
         per_day=ability.per_day,
         legendary_cost=ability.legendary_cost if legendary else 0,
-        stated_range=stated_reach_and_range(ability),
+        stated_range=ability.stated_reach_and_range(),
         casts=ability.casts,
         uses_ability=ability.uses_ability,
         moves_first=ability.moves_first,
