@@ -50,11 +50,15 @@ from Model.Content.CombatEffect import (
 )
 from Model.Creatures.MonsterAbilities import (
     AttackAbility,
+    LegendaryResistance,
     MeleeAttack,
     MeleeOrRangedAttack,
     MonsterAbility,
     MonsterCast,
+    NamedAttackAction,
+    Rampage,
     RangedAttack,
+    Regeneration,
     SavingThrowEffect,
     ability_arguments,
 )
@@ -250,9 +254,26 @@ def test_every_ability_keeps_the_arguments_it_is_made_with(kind):
     assert ability.replace() == ability
     assert ability.replace(recharge=6) != ability
     assert repr(ability).startswith(f"{kind.__name__}(")
-    if ability.builds_its_effects():
+    for derived in kind.derived_options:
+        assert derived not in ability_arguments(kind)
         with pytest.raises(TypeError):
-            kind(**{k: v for k, v in samples.items() if k in ability_arguments(kind)}, combat_effects=())  # type: ignore[call-arg]
+            kind(**{k: v for k, v in samples.items() if k in ability_arguments(kind)}, **{derived: getattr(ability, derived)})  # type: ignore[arg-type]
+
+
+def test_what_an_ability_works_out_is_worked_out_again_by_replace():
+    """DI-151, DI-152: an option a class works out from its own arguments
+    follows them through replace(), and a count isn't stated twice."""
+    regeneration = Regeneration(creature_name="troll", hp=5).replace(hp=10)
+    assert regeneration.at_turn_start == regeneration.description
+    assert "regains 10 Hit Points" in regeneration.at_turn_start
+    lash = NamedAttackAction(name="Lash", attack_name="Bite")
+    assert lash.replace(attack_name="Claw").uses_ability == "Claw"
+    resistance = LegendaryResistance(creature_name="dragon", per_day=3)
+    assert resistance.per_day == 3
+    assert resistance.name == "Legendary Resistance (3/Day)"
+    rampage = Rampage(creature_name="gnoll", per_day=1)
+    assert (rampage.name, rampage.per_day) == ("Rampage (1/Day)", 1)
+    assert Rampage().per_day is None and Rampage().name == "Rampage"
 
 
 def test_combat_effects_are_keyword_only():

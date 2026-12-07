@@ -58,6 +58,8 @@ class AttackAbility(MonsterAbility):
     `distances` and any `bonus_note` on to this __init__; they aren't
     arguments of the subclass."""
 
+    derived_options = frozenset({"combat_effects"})
+
     def __init__(
         self,
         *,

@@ -126,7 +126,6 @@ class HaraldCursed(ExtendedCombatantData):
                     creature_name="Harald",
                     attack_name="Clanbreaker Axe",
                     use_article=False,
-                    uses_ability="Clanbreaker Axe",
                 ),
                 MonsterAbility(
                     name="Guard the Channelers (Costs 2 Actions)",

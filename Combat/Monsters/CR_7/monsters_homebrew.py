@@ -76,7 +76,6 @@ class TheCrownWithoutAKing(ExtendedCombatantData):
             traits=[
                 LegendaryResistance(
                     creature_name="crown",
-                    uses=1,
                     per_day=1,
                 ),
                 MonsterAbility(
@@ -167,7 +166,6 @@ class TheRoadChoir(ExtendedCombatantData):
             traits=[
                 LegendaryResistance(
                     creature_name="Road Choir",
-                    uses=1,
                     flavor_note="the fragments of a hundred stubborn wills refusing to let this body fall to a single failure",
                     per_day=1,
                 ),

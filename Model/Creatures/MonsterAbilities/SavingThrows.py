@@ -34,6 +34,8 @@ class SavingThrowEffect(MonsterAbility):
     failure gives), `save_notes` (the row's notes), `area` and `repeat_save`
     (as CombatEffect has them)."""
 
+    derived_options = frozenset({"combat_effects"})
+
     def __init__(
         self,
         *,

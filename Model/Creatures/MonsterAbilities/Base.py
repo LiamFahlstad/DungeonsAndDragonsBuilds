@@ -10,7 +10,7 @@ import functools
 import inspect
 import typing
 from dataclasses import dataclass as dataclass_decorator
-from typing import Any, Optional, Self, TypedDict
+from typing import Any, ClassVar, Optional, Self, TypedDict
 
 from Model.Content.CombatEffect import CombatEffect, EffectRoll
 
@@ -69,6 +69,11 @@ class MonsterAbility:
     The name keeps its "(Recharge 5-6)" or "(2/Day)" for display. Write a
     plain MonsterAbility for text no structured subclass fits."""
 
+    # The options every ability takes that this class works out from its own
+    # arguments (an attack's combat_effects, Regeneration's at_turn_start).
+    # They aren't its arguments, and passing one is a TypeError.
+    derived_options: ClassVar[frozenset[str]] = frozenset()
+
     # Mutable, and equal by value: not usable as a set member or dict key.
     __hash__ = None  # type: ignore[assignment]
 
@@ -101,7 +106,7 @@ class MonsterAbility:
     def builds_its_effects(cls) -> bool:
         """Whether the class builds its combat effects from its arguments (an
         attack or a saving throw), so none are passed in."""
-        return "combat_effects" not in ability_arguments(cls)
+        return "combat_effects" in cls.derived_options
 
     def stated_reach_and_range(
         self,
@@ -147,7 +152,8 @@ class MonsterAbility:
 def ability_arguments(kind: type[MonsterAbility]) -> dict[str, Any]:
     """The arguments `kind` is made with, by name, with their types: its
     __init__'s own, then for the `**use` / `**options` it passes on to
-    MonsterAbility the keys of that TypedDict (AbilityUse, AbilityOptions)."""
+    MonsterAbility the keys of that TypedDict (AbilityUse, AbilityOptions),
+    leaving out the options `kind` works out itself (derived_options)."""
     init = kind.__init__
     hints = typing.get_type_hints(init)
     found: dict[str, Any] = {}
@@ -156,7 +162,9 @@ def ability_arguments(kind: type[MonsterAbility]) -> dict[str, Any]:
             continue
         if param.kind is inspect.Parameter.VAR_KEYWORD:
             (options,) = typing.get_args(hints[param.name])
-            found.update(typing.get_type_hints(options))
+            for option, hint in typing.get_type_hints(options).items():
+                if option not in kind.derived_options:
+                    found.setdefault(option, hint)
         else:
             found[param.name] = hints.get(param.name, Any)
     return found

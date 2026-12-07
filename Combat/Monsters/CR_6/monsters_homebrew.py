@@ -80,7 +80,6 @@ class TheMouthThatWalks(ExtendedCombatantData):
             traits=[
                 LegendaryResistance(
                     creature_name="Mouth",
-                    uses=1,
                     flavor_note="its ruined mind refusing the concept of a true, final death",
                     per_day=1,
                 ),

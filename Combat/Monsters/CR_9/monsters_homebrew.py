@@ -73,7 +73,7 @@ class TheBellSaint(ExtendedCombatantData):
             passive_perception=12,
             languages="understands Common but can't speak, communicates only through tolling",
             traits=[
-                LegendaryResistance(creature_name="Bell Saint", uses=1, per_day=1),
+                LegendaryResistance(creature_name="Bell Saint", per_day=1),
                 MonsterAbility(
                     name="Undying Vigil",
                     description="The cleric entombed within refuses to release its grip on life. The Bell Saint has advantage on death saving throws, and reviving spells that would restore it to consciousness instead restore 2d10 Hit Points.",

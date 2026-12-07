@@ -315,7 +315,26 @@ Recommended design:
 keywords; new tests: `Regeneration(hp=5).replace(hp=10).at_turn_start` says 10,
 `NamedAttackAction(...).replace(attack_name="Claw").uses_ability == "Claw"`,
 `LegendaryResistance(uses=3).per_day == 3`. Mark DI-151, DI-152 fixed.
-**Status:** todo
+**Status:** done (2026-12-07). Snapshot: names, descriptions and effects identical; only
+`repr`/`arguments()` of LegendaryResistance (12), NamedAttackAction (5), Rampage (3) and
+Regeneration (2) changed. DI-151 and DI-152 marked fixed;
+`test_what_an_ability_works_out_is_worked_out_again_by_replace`, and the every-class test
+now checks that each derived option is refused. What changed from the recommendation:
+- **`derived_options` needs no shared check in the base.** The subclass passes the derived
+  value as a keyword beside `**options`, so a caller's copy is Python's own "got multiple
+  values" TypeError. `ability_arguments` leaves derived options out, and
+  `builds_its_effects()` is `"combat_effects" in cls.derived_options` (AttackAbility and
+  SavingThrowEffect list it).
+- **pyright flags that keyword beside a TypedDict `**options`** (reportCallIssue), so
+  Regeneration and NamedAttackAction carry one `# pyright: ignore[reportCallIssue]` each, with
+  a comment. A narrower TypedDict per class would repeat 7 fields each (rejected above). The
+  type checker therefore doesn't catch a caller passing `at_turn_start=`; the runtime does.
+- **`LegendaryResistance` and `Rampage` have no count of their own any more.** pyright also
+  refuses a named `per_day` parameter beside the TypedDict, so instead they build the name
+  from the `per_day` option every ability takes (`options.setdefault("per_day", 1)` /
+  `options.get("per_day")`). There's nothing to derive: `uses=` and `uses_per_day=` are gone
+  from the 11 + 1 call sites, which keep `per_day=`. Regeneration's explicit `at_turn_start=`
+  (CR_10) and the two NamedAttackAction `uses_ability=` (CR_8, CR_15) are removed.
 
 ## Step 7: Fixed-text traits and actions
 

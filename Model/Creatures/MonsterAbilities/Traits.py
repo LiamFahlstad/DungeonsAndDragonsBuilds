@@ -24,25 +24,25 @@ class MagicResistance(MonsterAbility):
 
 class LegendaryResistance(MonsterAbility):
     """A trait for the standard Legendary Resistance text, with the
-    "(N/Day, or M/Day in Lair)" name suffix built from `uses`/`lair_uses`."""
+    "(N/Day, or M/Day in Lair)" name suffix built from the `per_day` every
+    ability takes (1 when not given) and `lair_uses`."""
 
     def __init__(
         self,
         *,
         creature_name: str = "creature",
-        uses: int = 1,
         lair_uses: Optional[int] = None,
         flavor_note: str = "",
         **options: Unpack[AbilityOptions],
     ):
         self.creature_name = creature_name
-        self.uses = uses
         self.lair_uses = lair_uses
         self.flavor_note = flavor_note
+        per_day = options.setdefault("per_day", 1)
         lair_note = f", or {lair_uses}/Day in Lair" if lair_uses else ""
         tail = f", {flavor_note}" if flavor_note else ""
         super().__init__(
-            f"Legendary Resistance ({uses}/Day{lair_note})",
+            f"Legendary Resistance ({per_day}/Day{lair_note})",
             f"If the {creature_name} fails a saving throw, "
             f"it can choose to succeed instead{tail}.",
             **options,
@@ -53,7 +53,10 @@ class Regeneration(MonsterAbility):
     """A trait for the standard "regains N Hit Points at the start of each
     of its turns" text. `exception_note` covers riders like "If the troll
     takes Acid or Fire damage, this trait doesn't function on the troll's
-    next turn." `name_suffix` covers qualifiers like "(Slaad Only)"."""
+    next turn." `name_suffix` covers qualifiers like "(Slaad Only)". Its
+    whole text is its `at_turn_start` reminder."""
+
+    derived_options = frozenset({"at_turn_start"})
 
     def __init__(
         self,
@@ -69,16 +72,17 @@ class Regeneration(MonsterAbility):
         self.exception_note = exception_note
         self.name_suffix = name_suffix
         exception = f" {exception_note}" if exception_note else ""
+        text = (
+            f"The {creature_name} regains {hp} Hit Points at the start of each"
+            f" of its turns if it has at least 1 Hit Point.{exception}"
+        )
         super().__init__(
             f"Regeneration ({name_suffix})" if name_suffix else "Regeneration",
-            f"The {creature_name} regains {hp} Hit Points at the "
-            f"start of each of its turns if it has at least 1 Hit Point.{exception}",
-            **options,
+            text,
+            at_turn_start=text,
+            # A caller's at_turn_start is a TypeError here (derived_options).
+            **options,  # pyright: ignore[reportCallIssue]
         )
-        # The turn column's reminder as its turn starts, as a generated stat
-        # block's Regeneration has (plan step 9.5).
-        if not self.at_turn_start:
-            self.at_turn_start = self.description
 
 
 class PackTactics(MonsterAbility):

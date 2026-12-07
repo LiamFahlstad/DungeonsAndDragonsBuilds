@@ -96,9 +96,7 @@ class Aboleth(ExtendedCombatantData):
                     name="Eldritch Restoration",
                     description="If destroyed, the aboleth gains a new body in 5d10 days, reviving with all its Hit Points in the Far Realm or another location chosen by the DM.",
                 ),
-                LegendaryResistance(
-                    creature_name="aboleth", uses=3, lair_uses=4, per_day=3
-                ),
+                LegendaryResistance(creature_name="aboleth", lair_uses=4, per_day=3),
                 MonsterAbility(
                     name="Mucus Cloud",
                     description="While underwater, the aboleth is surrounded by mucus. Constitution Saving Throw: DC 14, each creature in a 5-foot Emanation originating from the aboleth at the end of the aboleth's turn. Failure: The target is cursed. Until the curse ends, the target's skin becomes slimy, the target can breathe air and water, and it can't regain Hit Points unless it is underwater. While the cursed creature is outside a body of water, the creature takes 6 (1d12) Acid damage at the end of every 10 minutes unless moisture is applied to its skin before those minutes have passed.",
@@ -388,7 +386,6 @@ class DeathSlaad(ExtendedCombatantData):
                 Regeneration(
                     creature_name="slaad",
                     hp=10,
-                    at_turn_start="The slaad regains 10 Hit Points at the start of each of its turns if it has at least 1 Hit Point.",
                 ),
             ],
             actions=[

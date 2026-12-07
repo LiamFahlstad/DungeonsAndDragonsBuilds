@@ -4450,7 +4450,6 @@ class GnollWarrior(ExtendedCombatantData):
                 Rampage(
                     creature_name="gnoll",
                     attack_name="Rend",
-                    uses_per_day=1,
                     per_day=1,
                     uses_ability="Rend",
                     moves_first=True,

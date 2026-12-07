@@ -7,22 +7,22 @@ from Model.Creatures.MonsterAbilities.Base import AbilityOptions, MonsterAbility
 
 class Rampage(MonsterAbility):
     """A bonus action for the standard Rampage text (a free move + extra
-    attack after bloodying a creature). Set `uses_per_day` for a limited
-    variant (e.g. `1` -> "Rampage (1/Day)"); leave None for an at-will one."""
+    attack after bloodying a creature). The `per_day` every ability takes
+    names a limited variant (`1` -> "Rampage (1/Day)"); without it, it's at
+    will."""
 
     def __init__(
         self,
         *,
         creature_name: str = "creature",
         attack_name: str = "Bite",
-        uses_per_day: Optional[int] = None,
         **options: Unpack[AbilityOptions],
     ):
         self.creature_name = creature_name
         self.attack_name = attack_name
-        self.uses_per_day = uses_per_day
+        per_day = options.get("per_day")
         super().__init__(
-            f"Rampage ({uses_per_day}/Day)" if uses_per_day else "Rampage",
+            f"Rampage ({per_day}/Day)" if per_day else "Rampage",
             f"Immediately after dealing damage to a creature that is "
             f"already Bloodied, the {creature_name} moves up to half "
             f"its Speed, and it makes one {attack_name} attack.",
@@ -137,7 +137,10 @@ class NamedAttackAction(MonsterAbility):
     (e.g. "Chain Lash (Costs 1 Action)") whose entire body is "The bell
     saint makes one Chain Lash attack." `use_article` mirrors Multiattack's
     for proper-name monsters that don't take "The" (pass the exact display
-    name as `creature_name` in that case)."""
+    name as `creature_name` in that case). The attack it makes is its
+    `uses_ability`, which the picker fills its row from."""
+
+    derived_options = frozenset({"uses_ability"})
 
     def __init__(
         self,
@@ -158,9 +161,7 @@ class NamedAttackAction(MonsterAbility):
         super().__init__(
             name,
             f"{article}{creature_name} makes one {attack_name} attack.{ruling}",
-            **options,
+            uses_ability=attack_name,
+            # A caller's uses_ability is a TypeError here (derived_options).
+            **options,  # pyright: ignore[reportCallIssue]
         )
-        # The attack it makes is the ability it uses: the picker fills its
-        # row from that attack (DI-081).
-        if not self.uses_ability:
-            self.uses_ability = attack_name

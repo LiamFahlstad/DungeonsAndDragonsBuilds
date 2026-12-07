@@ -66,7 +66,7 @@ class TheHeadlessDragon(ExtendedCombatantData):
             passive_perception=11,
             languages="understands Draconic and Common but can't speak",
             traits=[
-                LegendaryResistance(creature_name="dragon", uses=3, per_day=3),
+                LegendaryResistance(creature_name="dragon", per_day=3),
                 MonsterAbility(
                     name="Sigil of Silence",
                     description="The dragon can't be Blinded or Deafened by nonmagical means, and it can't be surprised.",
@@ -118,7 +118,6 @@ class TheHeadlessDragon(ExtendedCombatantData):
                     name="Tail Attack",
                     creature_name="dragon",
                     attack_name="Tail",
-                    uses_ability="Tail",
                 ),
                 MonsterAbility(
                     name="Wing Buffet (Costs 2 Actions)",

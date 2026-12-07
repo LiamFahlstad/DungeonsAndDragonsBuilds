@@ -92,9 +92,7 @@ class AdultGoldDragon(ExtendedCombatantData):
             languages="Common, Draconic",
             traits=[
                 Amphibious(creature_name="dragon"),
-                LegendaryResistance(
-                    creature_name="dragon", uses=3, lair_uses=4, per_day=3
-                ),
+                LegendaryResistance(creature_name="dragon", lair_uses=4, per_day=3),
             ],
             actions=[
                 Multiattack(
@@ -219,9 +217,7 @@ class AdultRedDragon(ExtendedCombatantData):
             spell_attack_bonus=12,
             languages="Common, Draconic",
             traits=[
-                LegendaryResistance(
-                    creature_name="dragon", uses=3, lair_uses=4, per_day=3
-                ),
+                LegendaryResistance(creature_name="dragon", lair_uses=4, per_day=3),
             ],
             actions=[
                 Multiattack(
@@ -326,7 +322,7 @@ class DeathKnight(ExtendedCombatantData):
             spell_save_dc=18,
             languages="Abyssal, Common",
             traits=[
-                LegendaryResistance(creature_name="death knight", uses=3, per_day=3),
+                LegendaryResistance(creature_name="death knight", per_day=3),
                 MagicResistance(creature_name="death knight"),
                 MonsterAbility(
                     name="Marshal Undead",
@@ -468,9 +464,7 @@ class Dracolich(ExtendedCombatantData):
             spell_attack_bonus=11,
             languages="Common, Draconic",
             traits=[
-                LegendaryResistance(
-                    creature_name="dracolich", uses=3, lair_uses=4, per_day=3
-                ),
+                LegendaryResistance(creature_name="dracolich", lair_uses=4, per_day=3),
                 MonsterAbility(
                     name="Life Suppression",
                     description="Creatures within 60 feet of the dracolich can't regain Hit Points.",
@@ -804,9 +798,7 @@ class SphinxOfValor(ExtendedCombatantData):
                     name="Inscrutable",
                     description="No magic can observe the sphinx remotely or detect its thoughts without its permission. Wisdom (Insight) checks made to ascertain its intentions or sincerity are made with Disadvantage.",
                 ),
-                LegendaryResistance(
-                    creature_name="sphinx", uses=3, lair_uses=4, per_day=3
-                ),
+                LegendaryResistance(creature_name="sphinx", lair_uses=4, per_day=3),
             ],
             actions=[
                 Multiattack(
