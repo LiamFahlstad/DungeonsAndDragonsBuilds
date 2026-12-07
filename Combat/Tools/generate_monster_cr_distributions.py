@@ -104,10 +104,10 @@ def _ability_damage_value(ability):
 
 
 def _ability_save_dc(ability):
-    # A handful of summon stat blocks give a non-numeric dc like "equals
-    # your spell save DC" (derived from the summoner, not a fixed stat) --
-    # fall through to the regex path, which correctly finds nothing there.
-    if isinstance(ability, SavingThrowEffect) and isinstance(ability.dc, (int, float)):
+    # A summon's "DC equals your spell save DC" (dc None) comes from the
+    # summoner, not a fixed stat: fall through to the regex path, which
+    # correctly finds nothing there.
+    if isinstance(ability, SavingThrowEffect) and ability.dc is not None:
         return float(ability.dc)
     m = _SAVE_DC_RE.search(ability.description)
     return float(m.group(1)) if m else None

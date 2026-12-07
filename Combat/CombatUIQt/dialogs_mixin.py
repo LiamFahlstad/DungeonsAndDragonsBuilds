@@ -223,12 +223,12 @@ def _ability_roll(
     or ("save", DC). A structured attack's `attack_bonus` or save's `dc`;
     else its first combat effect that rolls an attack or a save with a
     number; else, for an ability that casts spells, its stat block's
-    `spell_save_dc`. A prose DC (a summon's "equals your spell save DC") is
+    `spell_save_dc`. A summon's "equals your spell save DC" (dc None) is
     no number, so it has none, and neither has an ability with nothing to
     roll (Multiattack, most traits)."""
     if isinstance(ab, (MeleeAttack, RangedAttack, MeleeOrRangedAttack)):
         return ("hit", ab.attack_bonus)
-    if isinstance(ab, SavingThrowEffect) and isinstance(ab.dc, int):
+    if isinstance(ab, SavingThrowEffect) and ab.dc is not None:
         return ("save", ab.dc)
     for effect in ab.combat_effects:
         if effect.roll is EffectRoll.ATTACK and isinstance(effect.attack_bonus, int):

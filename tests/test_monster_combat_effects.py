@@ -211,7 +211,10 @@ def test_a_saving_throw_effect_builds_its_row_from_its_fields():
         ),
     )
     # A summon's prose DC: its row takes its source's.
-    glare = SavingThrowEffect(name="Glare", dc="equals your spell save DC")
+    glare = SavingThrowEffect(name="Glare", dc=None, target="one creature")
+    assert glare.description.startswith(
+        "Dexterity Saving Throw: DC equals your spell save DC, one creature."
+    )
     assert glare.combat_effects[0].dc is None
     with pytest.raises(ValueError):
         SavingThrowEffect(name="Glare", half_on_success=True)  # no damage

@@ -69,7 +69,7 @@ Who writes them: `generate_monsters.py` reads them from the standard stat-block 
 
 The draft below shows what the reader makes of the text: its first row's `conditions` and `notes` go in `hit_conditions` / `hit_notes`, and the rows after it go in `extra_effects`.
 
-**A `SavingThrowEffect` builds its own** the same way: its save row (ability, DC, damage, half on a success) comes from its fields; a prose `dc` ("equals your spell save DC") leaves the row's `dc` to its source. Add `failure_conditions=` (the conditions a failure gives), `save_notes=`, `area=CombatArea(...)` and `repeat_save=` as the draft's row has them.
+**A `SavingThrowEffect` builds its own** the same way: its save row (ability, DC, damage, half on a success) comes from its fields; `dc=None` writes a summon's "DC equals your spell save DC" and leaves the row's `dc` to its source. Add `failure_conditions=` (the conditions a failure gives), `save_notes=`, `area=CombatArea(...)` and `repeat_save=` as the draft's row has them.
 
 Any other ability writes its `combat_effects` itself. Draft them from the text, then check and fix the draft by hand:
 

@@ -271,7 +271,15 @@ as `self._distances` for `attack_effect()`. From here on, compare against
 - Drop `tuple(damage)`.
 
 **Verify:** snapshot identical apart from `repr` for the 3 CR_0 abilities; tests.
-**Status:** todo
+**Status:** done (2026-12-07). Snapshot: only the 3 CR_0 `repr`s changed (`dc=None`); their
+descriptions still read "DC equals your spell save DC" and their rows' `dc` is still None.
+`dc: Optional[int]`; `__init__` stores, validates, then joins `_save_sentence()`,
+`_failure_sentence()`, `_success_sentence()` and `extra_ruling`. The validation stayed
+a 3-line `if` in `__init__` instead of a `_validate()` method: one condition doesn't
+need a method. Two readers that tested `isinstance(dc, int)` now test `dc is not None`
+(`Combat/CombatUIQt/dialogs_mixin.py`, `Combat/Tools/generate_monster_cr_distributions.py`).
+The baseline tests, plus `test_combat_ui_amounts.py` and `test_combat_ui_more_info.py`, pass
+(235).
 
 ## Step 6: Derived options (one fact, one field)
 

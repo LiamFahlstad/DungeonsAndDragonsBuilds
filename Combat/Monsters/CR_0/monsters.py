@@ -3869,7 +3869,7 @@ class GiantInsect(ExtendedCombatantData):
                 SavingThrowEffect(
                     name="Venomous Spew (Centipede Only)",
                     ability=Ability.CONSTITUTION,
-                    dc="equals your spell save DC",
+                    dc=None,
                     target="one creature the insect can see within 10 feet",
                     failure_conditions=(
                         CombatCondition(
@@ -6701,7 +6701,7 @@ class OtherworldlySteed(ExtendedCombatantData):
                 SavingThrowEffect(
                     name="Fell Glare (Fiend Only; Recharges after a Long Rest)",
                     ability=Ability.WISDOM,
-                    dc="equals your spell save DC",
+                    dc=None,
                     target="one creature within 60 feet the steed can see",
                     failure_conditions=(
                         CombatCondition(
@@ -9421,7 +9421,7 @@ class UndeadSpirit(ExtendedCombatantData):
                 SavingThrowEffect(
                     name="Festering Aura (Putrid Only)",
                     ability=Ability.CONSTITUTION,
-                    dc="equals your spell save DC",
+                    dc=None,
                     target="any creature (other than you) that starts its turn within a 5-foot Emanation originating from the spirit",
                     failure_effect="The creature has the Poisoned condition until the start of its next turn.",
                     failure_conditions=(
