@@ -566,12 +566,8 @@ def test_a_monster_buttons_hit_asks_once(fight, monkeypatch):
     ui._set_targets([ogre])
     text = "Melee Attack Roll: +6, reach 5 ft. Hit: 7 (1d6 + 4) Bludgeoning damage."
     slam = parse_action(
-        MonsterAbility.from_dict(
-            {
-                "name": "Slam",
-                "description": text,
-                "combat_effects": [e.to_dict() for e in read_effects("Slam", text)],
-            }
+        MonsterAbility(
+            name="Slam", description=text, combat_effects=read_effects("Slam", text)
         )
     )
     ui._roll_action(slam, kivi)
@@ -1128,12 +1124,8 @@ def test_a_grapples_escape_dc_goes_on_its_badge(giants_turn):
         " condition (escape DC 14) from one of two claws."
     )
     giant["actions"] = [
-        MonsterAbility.from_dict(
-            {
-                "name": "Claw",
-                "description": text,
-                "combat_effects": [e.to_dict() for e in read_effects("Claw", text)],
-            }
+        MonsterAbility(
+            name="Claw", description=text, combat_effects=read_effects("Claw", text)
         )
     ]
     (rider,) = triggered_rows(giant)

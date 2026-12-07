@@ -62,7 +62,7 @@ from Combat.Fight.saves import (
 from Core.Definitions import Condition, DamageType
 from Model.Content.Feature import Feature
 from Model.Creatures.Combatants import DamageTypeEntry, Visibility
-from tests._combat_ui import answer_out_of_resources, make_ui, open_dialog
+from tests._combat_ui import answer_out_of_resources, make_ui, open_dialog, reopen
 from tests._combat_ui import described
 from Combat.Effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
 
@@ -639,13 +639,7 @@ def test_known_save_dc():
     text = "It casts using Wisdom (spell save DC 14):"
     assert (
         known_save_dc(
-            {
-                "actions": [
-                    MonsterAbility.from_dict(
-                        {"name": "Spellcasting", "description": text}
-                    )
-                ]
-            }
+            {"actions": [MonsterAbility(name="Spellcasting", description=text)]}
         )
         is None
     )
@@ -655,9 +649,7 @@ def test_a_monster_sources_dc_starts_from_its_spellcasting(fight, monkeypatch):
     ui, pirate, *_ = fight
     ui._select_character(pirate)
     pirate["actions"] = [
-        MonsterAbility.from_dict(
-            {"name": "Spellcasting", "description": "Wisdom (spell save DC 16):"}
-        )
+        MonsterAbility(name="Spellcasting", description="Wisdom (spell save DC 16):")
     ]
     pirate["spell_save_dc"] = 16
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
@@ -1110,8 +1102,7 @@ def test_a_players_part_of_a_fight_survives_a_restart(tmp_path):
     ui._select_target_character(edmund)
     ui._add_custom_condition("Slowed", {"seconds": 60}, "Half speed")
 
-    fresh = make_ui(tmp_path, [], [Edmund().build()])
-    fresh._load_log_from_path(str(ui.log_file))
+    fresh = reopen(tmp_path, ui, [Edmund().build()])
     loaded = next(c for c in fresh.characters if c.get("_is_player"))
     assert loaded["active_spells"][0]["name"] == "Web"
     assert timed_effects(loaded)[0]["name"] == "Slowed"
@@ -2819,8 +2810,7 @@ def test_a_spent_recharge_survives_reloading_the_fight(monster, tmp_path, monkey
     _pick(dlg, BREATH.name)
     monkeypatch.setattr(random, "randint", lambda low, high: 1)
     _apply(dlg)
-    fresh = make_ui(tmp_path, [])
-    fresh._load_log_from_path(str(ui.log_file))
+    fresh = reopen(tmp_path, ui)
     pirate = next(c for c in fresh.characters if c["name"] == "Pirate")
     assert pirate["spent_abilities"] == {BREATH.name: 1}
 

@@ -3,9 +3,7 @@ ExtendedCombatantData keeps them in (Notes/explicit-attributes-plan.md,
 Phase 4.1): `speed_swim_ft`, `darkvision_ft`, `spell_save_dc`, ...
 
 This is read where content is written: by generate_monsters.py, once for
-the stat block files written before the fields existed, and once as a
-saved fight loads, for a monster logged before them
-(upgrade_stat_block_keys). The fight itself reads the fields, never this
+the stat block files written before the fields existed. The fight itself reads the fields, never this
 text. The `senses` and `speed_special_rules` strings stay as they are, for
 display."""
 
@@ -107,8 +105,7 @@ def read_spellcasting(descriptions: Iterable[str]) -> dict:
 
 
 def _description(ability: MonsterAbility | dict) -> str:
-    """A MonsterAbility's description, or its scraped JSON record's (or an
-    old log's, before upgrade_ability_keys makes it an object)."""
+    """A MonsterAbility's description, or its scraped JSON record's."""
     if isinstance(ability, MonsterAbility):
         return ability.description
     return ability.get("description") or ""
@@ -130,9 +127,8 @@ SPELLCASTING_SECTIONS = (
 
 
 def spellcasting_descriptions(block) -> list[str]:
-    """The texts read_spellcasting reads, from a stat block, its scraped
-    JSON record or its log dict: every ability, SPELLCASTING_SECTIONS'
-    order."""
+    """The texts read_spellcasting reads, from a stat block or its scraped
+    JSON record: every ability, SPELLCASTING_SECTIONS' order."""
     sections = (
         (block.get(name) for name in SPELLCASTING_SECTIONS)
         if isinstance(block, dict)
@@ -144,25 +140,10 @@ def spellcasting_descriptions(block) -> list[str]:
 def read_stat_block(speed_text: str, senses_text: str, block=None) -> dict:
     """Every field the stat block's text gives, in STAT_BLOCK_FIELDS order:
     only the ones it gives. `block` is what holds its abilities (the stat
-    block, its JSON record or its log dict), read for its spellcasting."""
+    block or its JSON record), read for its spellcasting."""
     found = {
         **read_speed_text(speed_text),
         **read_senses(senses_text),
         **read_spellcasting(spellcasting_descriptions(block or {})),
     }
     return {name: found[name] for name in STAT_BLOCK_FIELDS if name in found}
-
-
-def upgrade_stat_block_keys(char: dict) -> dict:
-    """A monster's combat dict from a log saved before these fields, with
-    them read from its text once, in place. A dict that has them, or isn't
-    a stat block's (a player's), is left as it is."""
-    if "senses" not in char or any(name in char for name in STAT_BLOCK_FIELDS):
-        return char
-    read = read_stat_block(
-        str(char.get("speed_special_rules") or ""),
-        str(char.get("senses") or ""),
-        char,
-    )
-    char.update({**DEFAULTS, **read})
-    return char

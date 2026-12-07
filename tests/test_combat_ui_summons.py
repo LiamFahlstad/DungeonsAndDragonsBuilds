@@ -8,15 +8,12 @@ where their roll puts them), die with their owner, can be dismissed, stay out
 from one encounter to the next until a long rest (with the card they were
 built with), and can join a fight already summoned. Summoning and dismissing
 are logged (Action.SUMMON, Action.DISMISS), and one dismissed isn't brought
-back. Older logs (a hidden companion prepared with each encounter,
-"companion_of", "<owner>'s Companion (<type>)", no summon actions) still load
-and carry over."""
+back."""
 
 import dataclasses
 import json
 import random
 from functools import cache
-from pathlib import Path
 
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
@@ -31,7 +28,7 @@ from Combat.Fight.player_knowledge import _can_be_seen
 from Combat.Definitions import Action
 from Combat.Effects.active_effects import KEY as ACTIVE_EFFECTS
 from Combat.Effects.active_effects import new_effect
-from Combat.EncounterLogs import LogJSONEncoder, prepare_log, scenario_log_path
+from Combat.EncounterLogs import prepare_log, scenario_log_path
 from Combat.Monsters.CR_0.monsters import Owl
 from Combat.Monsters.CR_1.monsters import Tiger
 from Combat.PlayerLog import is_round_key
@@ -52,9 +49,7 @@ from Combat.Summons import (
     feature_summons,
     last_seen,
     make_room,
-    old_name,
     place_after_owners,
-    upgrade_keys,
 )
 from Core.Definitions import DamageType
 from Model.Character import Character
@@ -73,16 +68,10 @@ DESSIE_BUILD = "Y2024_Artificer_Reanimator_Dessie"
 HANNA_BUILD = "Y2024_Ranger_Drakewarden_Hanna"
 DRAKE = "Hanna's Drake Companion"
 REANIMATED = "Dessie's Reanimated Companion"
-# What logs from before each summon had its own name called them.
-OLD_DRAKE = "Hanna's Companion (Drake Companion)"
-OLD_REANIMATED = "Dessie's Companion (Reanimated Companion)"
 
 DEN = CombatScenario(name="den", title="Den", combatants=lambda: [Tiger()])
 LAIR = CombatScenario(name="lair", title="Lair", combatants=lambda: [Tiger()])
 CAVE = CombatScenario(name="cave", title="Cave", combatants=lambda: [Tiger()])
-# Prepared as logs were before summons were made on demand: with a hidden
-# companion for each player, under the old key and name.
-OLD = CombatScenario(name="old", title="Old", combatants=lambda: [Tiger()])
 
 
 @pytest.fixture(autouse=True)
@@ -110,55 +99,22 @@ def _spec_of(sheet: Character, feature_name: str) -> tuple[Feature, SummonSpec]:
     return next((f, s) for f, s in feature_summons(sheet) if f.name == feature_name)
 
 
-def _old_style(char: dict, hidden: bool = True) -> dict:
-    """char as logs from before summons were made on demand stored it."""
-    old = {
-        k: v for k, v in char.items() if not k.startswith("summon_") and k != FROM_KEY
-    }
-    old["companion_of"] = char[SUMMON_OF_KEY]
-    if CHOICE_KEY in char:
-        old["companion_choice"] = char[CHOICE_KEY]
-    old["name"] = old_name(char[SUMMON_OF_KEY], char["combatant_type"])
-    if hidden:
-        old["hidden_from_players"] = True
-    return old
-
-
-def _old_companions() -> list[dict]:
-    """The hidden companions an older log was prepared with."""
-    made = []
-    for sheet, feature_name in (
-        (_sheet(DESSIE_BUILD), "Reanimated Companion"),
-        (_sheet(HANNA_BUILD), "Drake Companion"),
-    ):
-        feature, spec = _spec_of(sheet, feature_name)
-        (char,) = create(sheet, feature, spec, SummonContext(), set())
-        made.append(_old_style(char))
-    return made
-
-
 def _ui(tmp_path) -> CombatAppQt:
-    """The window for a campaign in tmp_path with DEN, LAIR, CAVE and OLD
+    """The window for a campaign in tmp_path with DEN, LAIR and CAVE
     prepared, on the party between encounters."""
     qapp()
     sheets = {cs.character_name: cs for cs in _party()}
     logs = tmp_path / "CombatLogs"
-    for scenario in (DEN, LAIR, CAVE, OLD):
+    for scenario in (DEN, LAIR, CAVE):
         path = scenario_log_path(logs, scenario.name)
         if not path.exists():
             prepare_log(path, scenario, list(sheets), sheets=sheets)
-            if scenario is OLD:
-                data = json.loads(path.read_text(encoding="utf-8"))
-                data["combatants"] = _old_companions() + data["combatants"]
-                path.write_text(
-                    json.dumps(data, indent=2, cls=LogJSONEncoder), encoding="utf-8"
-                )
     ui = CombatAppQt(
         [],
         _party(),
         combat_log_dir=logs,
         player_log_path=str(tmp_path / "PlayerLogs" / "main_party.json"),
-        scenarios=[DEN, LAIR, CAVE, OLD],
+        scenarios=[DEN, LAIR, CAVE],
     )
     ui._build_window()
     return ui
@@ -273,17 +229,9 @@ def test_summons_roll_no_initiative_and_go_right_after_their_owner(tmp_path):
 def test_place_after_owners_keeps_order_and_appends_an_ownerless_one():
     hanna, tiger = {"name": "Hanna"}, {"name": "Tiger"}
     drake = {"name": "Drake", "summon_of": "Hanna"}
-    # An older log's key.
-    old = {"name": "Old Drake", "companion_of": "Hanna"}
     stray = {"name": "Stray", "summon_of": "Edmund"}
-    order = place_after_owners([hanna, tiger], [drake, old, stray])
-    assert [c["name"] for c in order] == [
-        "Hanna",
-        "Drake",
-        "Old Drake",
-        "Tiger",
-        "Stray",
-    ]
+    order = place_after_owners([hanna, tiger], [drake, stray])
+    assert [c["name"] for c in order] == ["Hanna", "Drake", "Tiger", "Stray"]
     # One of hers that rolls its own initiative isn't skipped over: it isn't
     # part of her turn.
     own = {"name": "Owl", "summon_of": "Hanna", "summon_turn": "own initiative"}
@@ -652,74 +600,6 @@ def test_a_long_rest_rests_a_drake_but_ends_a_reanimated_companion(tmp_path):
     assert REANIMATED not in _names(ui)
 
 
-def _played_old_log(ui, tmp_path) -> Path:
-    """A log played before summons had their own names, listed in the
-    player log: Hanna's drake (Cold) left out at 9 HP, under the old name and
-    key; Dessie's companion never summoned."""
-    reanimated, _ = _old_companions()
-    hanna = _sheet(HANNA_BUILD)
-    feature, spec = _spec_of(hanna, "Drake Companion")
-    (cold,) = create(hanna, feature, spec, SummonContext(choice="Cold"), set())
-    drake = dict(_old_style(cold, hidden=False), hp=9)
-    path = tmp_path / "CombatLogs" / "played_before.json"
-    data = {
-        "encounter": "played_before",
-        "players": ["Dessie", "Hanna"],
-        "round_number": 1,
-        "combatants": [reanimated, drake],
-        "round_1": [{"text": f"Hanna summons {OLD_DRAKE} (Cold)"}],
-    }
-    path.write_text(json.dumps(data, indent=2, cls=LogJSONEncoder), encoding="utf-8")
-    assert ui.player_log_file is not None
-    ui.player_log_data["sessions"].append(
-        {
-            "type": PlayerLog.ENCOUNTER,
-            "scenario": "played_before",
-            "log": PlayerLog.log_ref(ui.player_log_file, path),
-        }
-    )
-    return path
-
-
-def test_a_summon_carries_over_from_a_log_with_the_old_name_and_key(tmp_path):
-    ui = _ui(tmp_path)
-    _played_old_log(ui, tmp_path)
-    ui._load_encounter(LAIR, restart=False)
-    assert _names(ui) == ["Dessie", "Hanna", DRAKE, "Tiger"]
-    drake = _char(ui, DRAKE)
-    assert (drake["hp"], drake[CHOICE_KEY], drake[SUMMON_OF_KEY]) == (
-        9,
-        "Cold",
-        "Hanna",
-    )
-    assert "companion_of" not in drake and "companion_choice" not in drake
-    assert drake[SOURCE_KEY] == "feature:Drake Companion"
-    assert [e.damage_types for e in drake["damage_immunities"]] == [["Cold"]]
-    # The next one finds it under its new name.
-    _start(ui, Hanna=15, Dessie=5)
-    _hit(ui, _char(ui, "Tiger"), drake, 4)
-    ui._load_encounter(DEN, restart=False)
-    assert _char(ui, DRAKE)["hp"] == 5
-    assert [c["name"] for c in ui._owner_summons(_char(ui, "Hanna"))] == [DRAKE]
-
-
-def test_carrying_over_into_an_old_log_reveals_its_hidden_companion(tmp_path):
-    ui = _in_fight(tmp_path)
-    _summon(ui, "Hanna", "Cold")
-    ui._load_encounter(OLD, restart=False)
-    # No second drake beside the one the log was prepared with.
-    hanna = _char(ui, "Hanna")
-    (drake,) = ui._owner_summons(hanna)
-    assert drake["name"] == OLD_DRAKE and _can_be_seen(drake)
-    assert (drake["hp"], drake[CHOICE_KEY], drake[SUMMON_OF_KEY]) == (
-        20,
-        "Cold",
-        "Hanna",
-    )
-    # Dessie's was never summoned: still hidden, so not out.
-    assert _char(ui, OLD_REANIMATED)["hidden_from_players"]
-
-
 def test_carried_state():
     previous = {"hp": 7, "max_hp": 20, "temp_hp": 2, "conditions": ["Prone"]}
     assert carried_state(previous) == {
@@ -735,8 +615,6 @@ def test_carried_state():
         "hidden_from_players": False,
     }
     assert carried_state({"hp": 0})["hidden_from_players"] is True
-    # An older log's choice key.
-    assert carried_state({"hp": 3, "companion_choice": "Acid"})[CHOICE_KEY] == "Acid"
 
 
 def test_conditions_ending_on_a_timer_or_a_save_arent_carried():
@@ -760,15 +638,6 @@ def test_conditions_ending_on_a_timer_or_a_save_arent_carried():
     assert carried_state(previous)["conditions"] == ["Prone"]
 
 
-def test_upgrade_keys_renames_an_older_logs_keys():
-    old = {"name": OLD_DRAKE, "companion_of": "Hanna", "companion_choice": "Fire"}
-    assert upgrade_keys(old) == {
-        "name": OLD_DRAKE,
-        SUMMON_OF_KEY: "Hanna",
-        CHOICE_KEY: "Fire",
-    }
-
-
 def test_make_room():
     hanna = _sheet(HANNA_BUILD)
     dessie = _sheet(DESSIE_BUILD)
@@ -786,7 +655,7 @@ def test_make_room():
 
 
 # ---------------------------------------------------------------------------
-# Already summoned, and older logs
+# Already summoned
 
 
 def test_already_summoned_adds_one_at_full_hp_spending_nothing(tmp_path):
@@ -818,26 +687,6 @@ def test_already_summoned_adds_one_at_full_hp_spending_nothing(tmp_path):
     ui._add_already_summoned(_option(ui, REANIMATED))
     assert [c["name"] for c in ui._owner_summons(dessie)] == [REANIMATED]
     assert "Not added" in ui._status_label.text()
-
-
-def test_an_old_logs_hidden_companions_load_and_arent_out(tmp_path):
-    ui = _in_fight(tmp_path, scenario=OLD)
-    drake, reanimated = _char(ui, OLD_DRAKE), _char(ui, OLD_REANIMATED)
-    for char, owner in ((drake, "Hanna"), (reanimated, "Dessie")):
-        assert char[SUMMON_OF_KEY] == owner and "companion_of" not in char
-        assert char["hidden_from_players"] and not _can_be_seen(char)
-    # No rows of their own; after their owners once the fight's on.
-    assert _order(ui) == ["Hanna", OLD_DRAKE, "Tiger", "Dessie", OLD_REANIMATED]
-    # A hidden one isn't killed with its owner.
-    dessie = _char(ui, "Dessie")
-    _hit(ui, _char(ui, "Tiger"), dessie, dessie["hp"])
-    for _ in range(3):
-        ui._apply_failed_death_save(dessie)
-    assert reanimated["hp"] == 20 and reanimated["hidden_from_players"]
-    # Summoning the drake makes a new one in the hidden one's place.
-    _summon(ui, "Hanna", "Acid")
-    assert _order(ui) == ["Hanna", DRAKE, "Tiger", "Dessie", OLD_REANIMATED]
-    assert _char(ui, DRAKE)[CHOICE_KEY] == "Acid"
 
 
 # ---------------------------------------------------------------------------
@@ -1070,32 +919,6 @@ def test_a_summon_dismissed_and_summoned_again_is_still_out(tmp_path, monkeypatc
     _summon(ui, "Hanna", "Acid")
     ui._load_encounter(LAIR, restart=False)
     assert _char(ui, DRAKE)[CHOICE_KEY] == "Acid"
-
-
-def test_an_older_logs_carried_summon_keeps_its_card_until_its_summoned_again(
-    tmp_path,
-):
-    ui = _in_fight(tmp_path)
-    _summon(ui, "Hanna", "Cold")
-    # An older log held the drake whole, as it was built: here as if Hanna's
-    # sheet had changed since (fewer Hit Points, a lower AC).
-    assert ui.log_file is not None
-    data = json.loads(_log_text(ui))
-    whole = json.loads(json.dumps(_char(ui, DRAKE), cls=LogJSONEncoder))
-    whole = {k: v for k, v in whole.items() if k != FROM_KEY and k[0] != "_"}
-    whole.update(hp=15, max_hp=15, ac=15)
-    data["combatants"] = [
-        whole if c["name"] == DRAKE else c for c in data["combatants"]
-    ]
-    ui.log_file.write_text(json.dumps(data), encoding="utf-8")
-    ui._load_encounter(LAIR, restart=False)
-    drake = _char(ui, DRAKE)
-    assert (drake["hp"], drake["max_hp"], drake["ac"]) == (15, 15, 15)
-    # Summoning it again builds it from her sheet as it is now.
-    _start(ui, Hanna=15, Dessie=5)
-    _summon(ui, "Hanna", "Cold")
-    drake = _char(ui, DRAKE)
-    assert (drake["hp"], drake["max_hp"], drake["ac"]) == (20, 20, 16)
 
 
 def test_a_carried_summon_is_built_from_its_owners_sheet_as_it_is_now(tmp_path):

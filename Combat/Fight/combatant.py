@@ -12,8 +12,9 @@ How the keys work:
 - A key starting with "_" is fixed for the fight (the Character, feature
   objects, ...). Undo doesn't copy it and the encounter log doesn't save it
   (Combat/CombatUIQt/undo.py). Every other key is undone.
-- A value that's an enum when built from a stat block is its string once
-  reloaded from a log (str enums compare equal to their strings).
+- A stat block's values (enums, abilities, damage entries) are as it
+  builds them, in a reopened fight too: that is built again from the code,
+  not read from the log. What the log keeps of a fight is plain JSON.
 - The schema is in sections, each a TypedDict of its own, and Combatant is
   all of them. What an encounter log saves of a non-player combatant
   (Notes/lean-encounter-logs-plan.md) follows from them: how to build it
@@ -110,7 +111,6 @@ StatBlock = TypedDict(
         "speed_special_rules": str,
         "hover": bool,
         "skills": dict,
-        # Objects; a log holds them as dicts (DamageTypeEntry.from_dict).
         "damage_vulnerabilities": list[DamageTypeEntry],
         "damage_resistances": list[DamageTypeEntry],
         "damage_immunities": list[DamageTypeEntry],
@@ -126,8 +126,7 @@ StatBlock = TypedDict(
         "spell_attack_bonus": int | None,
         "languages": str,
         "description": str,
-        # Stat-block abilities, objects; a log holds them as
-        # MonsterAbility.to_dict() dicts (monster_actions.upgrade_ability_keys).
+        # Stat-block abilities (a log never holds them: Combat/Fight/rebuild.py).
         "traits": list[MonsterAbility],
         "actions": list[MonsterAbility],
         "bonus_actions": list[MonsterAbility],
@@ -227,9 +226,6 @@ FightState = TypedDict(
         "summon_lifetime": str,
         "summon_turn": str,
         "summon_on_zero_hp": str,
-        # Older logs' names for summon_of and summon_choice (Summons.OLD_KEYS).
-        "companion_of": str,
-        "companion_choice": str,
         # Allies travelling with the party, or the encounter's own
         # (Combat/PartyAllies.py).
         "party_ally": bool,

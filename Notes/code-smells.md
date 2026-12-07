@@ -66,6 +66,7 @@ Fix: one shared encoder in one module (CombatEffect._compact's rules: Dice -> st
 
 **History**
 - 2026-12-05 code-smell-hunter: found
+- 2026-12-07 main session: Lean logs phase 3 deleted MonsterAbility.to_dict/from_dict and MonsterAbilities._plain: five codecs left (CombatArea, gates, modifiers, CombatTrigger, CombatEffect).
 
 ### CS-017 · The save DC formula 8 + modifier + Proficiency Bonus is written by hand about 40 times; only the spell DC uses SPELL_SAVE_DC_BASE
 - **Status:** open
@@ -491,6 +492,7 @@ Fix: one shape on the dict, the enum: PlayerCombatant and WildShape store the me
 
 **History**
 - 2026-12-05 code-smell-hunter: found
+- 2026-12-07 main session: Lean logs phase 3: combatant_from_log is gone and a reopened fight rebuilds its monsters from the code, so a monster's size/monster_type/alignment are enums after a reload too. Players (combatant_from_character) and Wild Shape forms still store text, so the smell remains for them.
 
 ### CS-054 · Walking a log's rounds in order is re-implemented in five places, each re-deciding what to do with an old log's plain-text events
 - **Status:** open

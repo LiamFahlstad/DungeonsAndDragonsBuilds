@@ -103,7 +103,6 @@ def test_the_key_constants_are_declared():
         Summons.LIFETIME_KEY,
         Summons.TURN_KEY,
         Summons.ON_ZERO_HP_KEY,
-        *Summons.OLD_KEYS,
         WildShape.WILD_SHAPE_KEY,
         PartyAllies.PARTY_ALLY_KEY,
         PartyAllies.ENCOUNTER_ALLY_KEY,

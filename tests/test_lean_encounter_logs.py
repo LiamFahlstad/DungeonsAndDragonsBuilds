@@ -20,7 +20,6 @@ from Combat.CombatUIQt.rest import short_rest_dialog
 from Combat.EncounterConfig import CombatantSpec, resolve_players
 from Combat.EncounterLogs import (
     PLAYER_FIGHT_KEYS,
-    LogJSONEncoder,
     prepare_log,
     read_log_status,
     scenario_log_path,
@@ -185,9 +184,8 @@ def _play(ui):
 
 
 def _plain(char: dict) -> dict:
-    """char as JSON has it, without its "_" keys."""
-    public = {k: v for k, v in char.items() if not k.startswith("_")}
-    return json.loads(json.dumps(public, cls=LogJSONEncoder))
+    """char without its "_" keys."""
+    return {k: v for k, v in char.items() if not k.startswith("_")}
 
 
 def _non_players(ui) -> dict[str, dict]:
@@ -204,7 +202,7 @@ def test_a_fights_log_replayed_onto_rebuilt_combatants_is_the_live_state(tmp_pat
     live = _non_players(ui)
     # The script did what it says.
     assert live["Tiger"]["hp"] == 30 - 10 + 4 - 4
-    assert live["Priest"]["hp"] == 38 and live["Priest"]["spell_slots"]["1"] == 2
+    assert live["Priest"]["hp"] == 38 and live["Priest"]["spell_slots"][1] == 2
     assert live["Priest"]["conditions"] == ["Poisoned"]
     assert live[GREYPAW]["hp"] == 0
     assert (
@@ -290,21 +288,19 @@ def test_one_the_gm_added_is_rebuilt_from_its_name_hp_and_ac(tmp_path):
     assert (again["hp"], again["max_hp"], again["ac"]) == (7, 10, 14)
 
 
-def test_an_older_logs_whole_combatants_still_open(tmp_path):
+def test_a_combatant_without_a_definition_doesnt_open(tmp_path):
+    """One the log can't say how to build (an older log's, which held it
+    whole, or one handed to the window whole) stops the reopen, naming it."""
     ui = _fight(tmp_path)
     _damage(ui, _player(ui), _char(ui, "Tiger"), 6)
     assert ui.log_file is not None
     data = read_json(ui.log_file)
-    # An older log held the Tiger whole, as the fight left it.
-    whole = {k: v for k, v in _plain(_char(ui, "Tiger")).items() if k != FROM_KEY}
-    whole.update(hp=5, ac=11)
-    data["combatants"] = [
-        whole if c["name"] == "Tiger" else c for c in data["combatants"]
-    ]
+    for entry in data["combatants"]:
+        if entry["name"] == "Tiger":
+            del entry[FROM_KEY]
     ui.log_file.write_text(json.dumps(data), encoding="utf-8")
-    tiger = _char(_reopened(tmp_path), "Tiger")
-    assert (tiger["hp"], tiger["ac"]) == (5, 11)
-    assert FROM_KEY not in tiger
+    with pytest.raises(MissingDefinition, match="Tiger has no definition"):
+        _reopened(tmp_path)
 
 
 def test_a_carried_over_party_ally_starts_its_fight_as_the_last_one_left_it(

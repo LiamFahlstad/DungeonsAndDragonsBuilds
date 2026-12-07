@@ -6,7 +6,6 @@ A change meant to alter the cards regenerates it on purpose:
     UPDATE_SNAPSHOTS=1 pytest tests/test_combat_ui_cards.py
 """
 
-import json
 from functools import cache
 
 import pytest
@@ -14,8 +13,6 @@ from PyQt6.QtCore import QPoint, Qt
 from PyQt6.QtWidgets import QPushButton, QWidget
 
 from Combat.Effects.active_effects import SPELL, describe
-from Combat.EncounterLogs import LogJSONEncoder
-from Combat.Fight.log import combatant_from_log
 from Combat.Monsters.CR_0.monsters import DraconicSpirit
 from Combat.Monsters.CR_12.monsters import Arcanaloth
 from Combat.Monsters.CR_17.monsters import SphinxOfValor
@@ -56,13 +53,6 @@ def _ui(tmp_path):
     return ui, {
         c["combatant_type"] if "cr" in c else "player": c for c in ui.characters
     }
-
-
-def _resumed(char: dict) -> dict:
-    """The char dict as a resumed combat log hands it back (JSON, read
-    as the log loads it)."""
-    plain = {k: v for k, v in char.items() if not k.startswith("_")}
-    return combatant_from_log(json.loads(json.dumps(plain, cls=LogJSONEncoder)))
 
 
 def _set_hp(fraction):
@@ -118,12 +108,6 @@ def _low_scores(ui, chars):
     return char
 
 
-def _resumed_monster(ui, chars):
-    char = _resumed(chars["Arcanaloth"])
-    ui.characters.append(char)
-    return char
-
-
 def _selection(source, active, target):
     def apply(ui, chars):
         char = chars["Sphinx of Valor"]
@@ -144,7 +128,6 @@ CASES = {
     "arcanaloth": lambda ui, chars: chars["Arcanaloth"],
     "shadow_demon": lambda ui, chars: chars["Shadow Demon"],
     "draconic_spirit": lambda ui, chars: chars["Draconic Spirit"],
-    "resumed_arcanaloth": _resumed_monster,
     "hp_quarter": _set_hp(0.25),
     "hp_half": _set_hp(0.5),
     "dying": _death(1, 2),

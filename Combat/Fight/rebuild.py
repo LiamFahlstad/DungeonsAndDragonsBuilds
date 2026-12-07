@@ -10,9 +10,9 @@ when that isn't its definition's (FROM_KEY's "start": Hit Points carried
 over from an earlier fight, or set on the initiative screen), replays the
 log's events onto it as the party's are replayed (replay_log_onto: Hit
 Points, conditions, death saves, spell slots, statistics), and lays its
-fight state on top (lay_fight_state). An entry without FROM_KEY is an older
-log's, which holds the whole combatant (Combat/Fight/log.py's
-combatant_from_log reads it)."""
+fight state on top (lay_fight_state). One handed to the combat window whole
+(as tests do) has no FROM_KEY: its log keeps its name and fight state, and
+it can't be built again (MissingDefinition)."""
 
 import copy
 from dataclasses import dataclass, field
@@ -26,7 +26,7 @@ from Combat.LogFiles import read_json
 from Combat.PlayerCombatant import combatant_from_stat_block
 from Combat.PlayerLog import has_round_events, round_events
 from Combat.Scenario import CombatScenario
-from Combat.Summons import SOURCE_KEY, SPEC_KEY, as_logged, create, source_for
+from Combat.Summons import SOURCE_KEY, SPEC_KEY, create, source_for
 from Model.Character import Character
 from Model.Content.Summons import SummonContext
 
@@ -147,11 +147,11 @@ def _encounter_combatant(name: str, scenario: CombatScenario | None) -> dict:
     for stat_block in scenario.build_combatants():
         char = combatant_from_stat_block(stat_block)
         if char["name"] == name:
-            return as_logged(char)
+            return char
     for stat_block in scenario.allies():
         char = combatant_from_stat_block(stat_block)
         if char["name"] == name:
-            return PartyAllies.mark_encounter_ally(as_logged(char))
+            return PartyAllies.mark_encounter_ally(char)
     raise MissingDefinition(
         f"{name} is no longer one of the monsters or allies of the encounter"
         f" {scenario.name} (its EncounterSpec in the campaign's encounters.py)"
@@ -163,7 +163,7 @@ def _party_ally(name: str, specs: list[CombatantSpec]) -> dict:
         for stat_block in spec.build():
             char = combatant_from_stat_block(stat_block)
             if char["name"] == name:
-                return PartyAllies.mark(as_logged(char))
+                return PartyAllies.mark(char)
     raise MissingDefinition(
         f"{name} is no longer one of the party's allies (PartySpec.allies in"
         " the campaign's encounters.py)"
@@ -222,20 +222,30 @@ def lay_fight_state(char: dict, entry: dict):
 
 
 def fight_state(char: dict) -> dict:
-    """What an encounter log keeps of the non-player combatant char (one
-    with FROM_KEY): its name, FROM_KEY and its fight state."""
-    record = {"name": char["name"], FROM_KEY: char[FROM_KEY]}
+    """What an encounter log keeps of the non-player combatant char: its
+    name, FROM_KEY (when it has one) and its fight state."""
+    record = {"name": char["name"]}
+    if FROM_KEY in char:
+        record[FROM_KEY] = char[FROM_KEY]
     record.update({key: char[key] for key in sorted(FIGHT_STATE_KEYS) if key in char})
     return record
 
 
 def rebuilt_combatants(data: dict, definitions: Definitions) -> list[dict]:
     """The log `data`'s combatants as the fight in it left them: each one
-    with FROM_KEY built again, replayed and given its fight state (one not
-    yet in a fight, in a log without events, has none); an older log's,
-    without FROM_KEY, as the log holds it. Raises MissingDefinition for one
-    the code no longer has."""
-    return _rebuilt(data, lambda entry: combatant_from_definition(entry, definitions))
+    built again, replayed and given its fight state (one not yet in a
+    fight, in a log without events, has none). Raises MissingDefinition for
+    one the code no longer has, or never had (no FROM_KEY)."""
+
+    def build(entry: dict) -> dict:
+        if FROM_KEY not in entry:
+            raise MissingDefinition(
+                f"{entry['name']} has no definition in the log: it was handed"
+                " to the combat window whole"
+            )
+        return combatant_from_definition(entry, definitions)
+
+    return _rebuilt(data, build)
 
 
 def expanded(data: dict, definitions: Definitions) -> dict:
@@ -247,7 +257,7 @@ def expanded(data: dict, definitions: Definitions) -> dict:
     holds them: nothing carries them over."""
 
     def build(entry: dict) -> dict | None:
-        if entry[FROM_KEY].get("kind") not in _CARRIED_KINDS:
+        if entry.get(FROM_KEY, {}).get("kind") not in _CARRIED_KINDS:
             return None
         try:
             return combatant_from_definition(entry, definitions)
@@ -262,12 +272,13 @@ _CARRIED_KINDS = (DefinitionKind.PARTY_ALLY, DefinitionKind.SUMMON)
 
 
 def _rebuilt(data: dict, build: Callable[[dict], dict | None]) -> list[dict]:
-    """The log `data`'s combatants, each one with FROM_KEY that `build`
-    builds again (None: it doesn't) replayed and given its fight state."""
+    """The log `data`'s combatants, each one that `build` builds again
+    (None: it doesn't, and it stays as the log holds it) replayed and given
+    its fight state."""
     chars = []
     lean = []
     for entry in data.get("combatants", []):
-        char = build(entry) if FROM_KEY in entry else None
+        char = build(entry)
         if char is None:
             chars.append(entry)
             continue

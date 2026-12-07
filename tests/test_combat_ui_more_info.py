@@ -6,15 +6,12 @@ toggled. A change meant to alter the dialog regenerates it on purpose:
     UPDATE_SNAPSHOTS=1 pytest tests/test_combat_ui_more_info.py
 """
 
-import json
 from functools import cache
 
 import pytest
 from PyQt6.QtWidgets import QLabel, QPushButton
 
 from Combat.Combatants import Pirate
-from Combat.EncounterLogs import LogJSONEncoder
-from Combat.Fight.log import combatant_from_log
 from Combat.Monsters.CR_0.monsters import DraconicSpirit, SwarmOfBats
 from Combat.Monsters.CR_12.monsters import Arcanaloth
 from Combat.Monsters.CR_17.monsters import SphinxOfValor
@@ -112,13 +109,6 @@ def _monster_case(monster_class, adjust=None):
     return make
 
 
-def _resumed(char: dict) -> None:
-    """Replace the dict's contents with what a resumed combat log hands back."""
-    plain = {k: v for k, v in char.items() if not k.startswith("_")}
-    char.clear()
-    char.update(combatant_from_log(json.loads(json.dumps(plain, cls=LogJSONEncoder))))
-
-
 def _in_combat(char):
     char.update(
         temp_hp=4,
@@ -160,7 +150,6 @@ CASES = {
     "player_unknown_spell": _player_case(_unknown_spell),
     "sphinx": _monster_case(SphinxOfValor),
     "arcanaloth": _monster_case(Arcanaloth),
-    "arcanaloth_resumed": _monster_case(Arcanaloth, _resumed),
     "shadow_demon": _monster_case(ShadowDemon),
     "draconic_spirit": _monster_case(DraconicSpirit),
     "swarm_described_no_saves": _monster_case(SwarmOfBats, _described),

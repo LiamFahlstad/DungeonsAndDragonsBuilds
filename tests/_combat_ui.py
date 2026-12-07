@@ -3,9 +3,11 @@ QApplication, a CombatAppQt with its window built (but never shown or run),
 a way to open its modal dialogs without blocking, and a plain-data dump of a
 widget tree for golden snapshots (tests/snapshots/combat_ui_*.json)."""
 
+import copy
 import hashlib
 import json
 import os
+import weakref
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
@@ -30,6 +32,8 @@ import pytest  # noqa: E402
 from Combat.CombatUIQt import CombatAppQt  # noqa: E402
 from Combat.CombatUIQt.styles import QSS  # noqa: E402
 from Combat.Effects.triggers import TriggerChoice  # noqa: E402
+from Combat.Fight.combatant import FROM_KEY, DefinitionKind  # noqa: E402
+from Combat.Scenario import CombatScenario  # noqa: E402
 from Model.Creatures.MonsterAbilities import MonsterAbility  # noqa: E402
 from tests._snapshot_helpers import UPDATE_SNAPSHOTS, load, save  # noqa: E402
 
@@ -57,26 +61,54 @@ def described(ability: dict) -> MonsterAbility:
     from Combat.Fight.monster_effect_text import read_effects
 
     effects = read_effects(ability["name"], ability["description"])
-    return MonsterAbility.from_dict(ability).replace(combat_effects=effects)
+    return MonsterAbility(**ability).replace(combat_effects=effects)
+
+
+# The encounter each make_ui window fights: its combatants' definitions, as
+# they were given to it, which reopen() builds them again from.
+_ENCOUNTERS: "weakref.WeakKeyDictionary[CombatAppQt, CombatScenario]" = (
+    weakref.WeakKeyDictionary()
+)
 
 
 def make_ui(tmp_path, combatants=(), character_sheets=()) -> CombatAppQt:
     """A CombatAppQt fighting `combatants` (with `character_sheets` as the
     party) and logging to tmp_path/logs/fight.json, with its window built.
-    The trigger pop-up (TurnPanelMixin._ask_triggers) declines everything,
-    as Skip does, so a hit a strike could answer (Sneak Attack, Divine
-    Smite) never runs a modal event loop; a test that answers it sets its
-    own (monkeypatch.setattr(ui, "_ask_triggers", ...))."""
+    The combatants are its encounter's, as a prepared log's are (FROM_KEY),
+    so a fight saved in it can be reopened (reopen). The trigger pop-up
+    (TurnPanelMixin._ask_triggers) declines everything, as Skip does, so a
+    hit a strike could answer (Sneak Attack, Divine Smite) never runs a
+    modal event loop; a test that answers it sets its own
+    (monkeypatch.setattr(ui, "_ask_triggers", ...))."""
     qapp()
+    given = copy.deepcopy(list(combatants))
     ui = CombatAppQt(
         list(combatants),
         list(character_sheets),
         combat_log_dir=tmp_path / "logs",
         log_path=tmp_path / "logs" / "fight.json",
     )
+    for char in ui.characters:
+        if not char.get("_is_player"):
+            char[FROM_KEY] = {
+                "kind": DefinitionKind.ENCOUNTER.value,
+                "create_name": char["create_name"],
+            }
+    _ENCOUNTERS[ui] = CombatScenario(
+        name="fight", title="Fight", combatants=lambda: copy.deepcopy(given)
+    )
     ui._build_window()
     ui._ask_triggers = lambda firings: TriggerChoice()
     return ui
+
+
+def reopen(tmp_path, ui: CombatAppQt, character_sheets=()) -> CombatAppQt:
+    """A new make_ui window (with `character_sheets` as the party) that has
+    opened the fight `ui` saved, its combatants built again from what `ui`
+    was given (as Load Encounter builds an encounter's)."""
+    fresh = make_ui(tmp_path, [], character_sheets)
+    fresh._load_log_from_path(str(ui.log_file), _ENCOUNTERS[ui])
+    return fresh
 
 
 def open_dialog(monkeypatch, show) -> QDialog:

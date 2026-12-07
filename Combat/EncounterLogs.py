@@ -25,7 +25,6 @@ A combatant in "combatants" is its name, how to build it again from the code
 (Combat/Fight/combatant.py's FROM_KEY) and, once the fight is going, its fight
 state; its Hit Points, conditions, death saves, spell slots and statistics
 are replayed from the events, like the party's (Combat/Fight/rebuild.py).
-Older logs hold each combatant whole, stat block and all, and still open.
 
 A log without any events is a fight that never got going, so there is
 nothing in it to continue. A fight the GM ended (End Encounter) has ENDED_KEY,
@@ -49,7 +48,6 @@ from Combat.LogFiles import read_json, write_json
 from Combat.PlayerCombatant import combatant_from_stat_block
 from Combat.PlayerLog import ENCOUNTER, has_round_events, log_ref, round_events
 from Core.Dice import Dice
-from Model.Creatures.MonsterAbilities import MonsterAbility
 
 # When the fight was ended, in an encounter log and in its player-log entry.
 ENDED_KEY = "ended_at"
@@ -98,14 +96,10 @@ TURN_PREFIX = re.compile(r"\[(.+?)'s turn\] (.*)", re.DOTALL)
 
 
 class LogJSONEncoder(json.JSONEncoder):
-    """Monster stat-block fields (DamageTypeEntry, ...) are plain dataclasses,
-    a MonsterAbility a class that writes itself (to_dict), and the combat
-    model (CombatEffect, its modifiers) attrs classes, not natively
-    JSON-serializable — encode them as dicts."""
+    """The combat model (CombatEffect, its modifiers) is attrs classes and
+    dataclasses, not natively JSON-serializable: encode them as dicts."""
 
     def default(self, o):
-        if isinstance(o, MonsterAbility):
-            return o.to_dict()
         if isinstance(o, Dice):
             return str(o)
         if isinstance(o, Enum):
@@ -125,16 +119,11 @@ def _is_record(value) -> bool:
 
 
 def _encode(value):
-    """`dataclasses.asdict`, but a MonsterAbility is written by its to_dict,
-    at any depth, with its class and its combat effects by
-    `CombatEffect.to_dict`: asdict drops the `type` a badge's modifiers need
-    to be read back (DI-069), and the log reads it back as an object
-    (monster_actions.upgrade_ability_keys)."""
+    """`dataclasses.asdict`, for attrs classes too, with a Dice as its
+    text."""
     if isinstance(value, Dice):
         # Its text, as from_dict reads it back: not asdict's terms and bonus.
         return str(value)
-    if isinstance(value, MonsterAbility):
-        return value.to_dict()
     if _is_record(value):
         names = (
             [a.name for a in attr.fields(type(value))]
@@ -328,12 +317,9 @@ def read_log_status(path: str | Path | None) -> EncounterLogStatus | None:
 
 def _standing(entry: dict, data: dict) -> bool:
     """Whether the combatant of the log entry `entry` is above 0 Hit Points
-    as the log `data` left it: as an older log holds it, or, as a log keeps
-    only how to build one (FROM_KEY), as its events tell: down once it's
-    knocked out, up again once it regains Hit Points, is revived or is
-    summoned again."""
-    if "hp" in entry:
-        return entry["hp"] > 0
+    as the log `data` left it, as its events tell: down once it's knocked
+    out, up again once it regains Hit Points, is revived or is summoned
+    again."""
     name = entry.get("name")
     up = entry.get(FROM_KEY, {}).get(START_KEY, {}).get("hp", 1) > 0
     for event in round_events(data):

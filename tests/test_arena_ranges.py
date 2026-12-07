@@ -34,7 +34,6 @@ from Combat.Arena.ranges import (
 from Combat.Effects.modifiers import attack_plan
 from Combat.Fight.monster_actions import parse_action
 from Combat.Effects.sight import NO_SIGHT
-from Combat.EncounterLogs import _plain
 from Combat.Fight.monster_effect_text import read_effects, read_reach_and_range
 from Core.Definitions import Ability, DamageType
 from Model.Content.CombatEffect import CombatDamage, CombatEffect, EffectRoll
@@ -174,15 +173,6 @@ def test_a_structured_attack_gives_its_fields():
     assert monster_action_range(pike, "Pike") == AttackRange(10, what="Pike")
     assert monster_action_range(bow) == AttackRange(normal_ft=150, long_ft=600)
     assert monster_action_range(spear) == AttackRange(5, 20, 60)
-    # A saved log's structured attack comes back with its fields.
-    pike_15 = MeleeAttack(
-        name="Pike",
-        attack_bonus=5,
-        reach_ft=15,
-        damage=(CombatDamage("1d8 + 3", DamageType.PIERCING),),
-    )
-    logged = MonsterAbility.from_dict(_plain({"a": pike_15})["a"])
-    assert monster_action_range(parse_action(logged)) == AttackRange(15)
     text = "Melee Attack Roll: +6, reach 10 ft. Hit: 9."
     freeform = MonsterAbility(
         name="Claw",
@@ -194,9 +184,6 @@ def test_a_structured_attack_gives_its_fields():
     claw = parse_action(freeform)
     assert monster_action_range(claw) == AttackRange(10)
     assert claw.attack_kind is AttackKind.MELEE
-    # The same in its log dict.
-    logged = MonsterAbility.from_dict(_plain({"a": freeform})["a"])
-    assert monster_action_range(parse_action(logged)) == AttackRange(10)
     # The text alone says nothing to the fight.
     assert monster_action_range(parse_action(MonsterAbility("Claw", text))) is None
     assert monster_action_range(parse_action(MonsterAbility("Roar", "Roars."))) is None

@@ -12,7 +12,6 @@ import pytest
 
 from CharacterContent.Spells.SpellFactory import SpellFactory
 from Combat.Fight.effect_options import effect_options
-from Combat.Fight.log import combatant_from_log
 from Combat.Fight.monster_actions import parse_action
 from Combat.Fight.saves import (
     ATTACK_ROLL,
@@ -23,7 +22,7 @@ from Combat.Fight.saves import (
     TEMP_HP,
     known_spell_attack_bonus,
 )
-from Combat.EncounterLogs import LogJSONEncoder, _plain
+from Combat.EncounterLogs import LogJSONEncoder
 from Combat.Monsters.CR_0.monsters_homebrew import DwarfLifeCleric
 from Combat.Monsters.CR_1.monsters import Tiger
 from Combat.Monsters.CR_1.monsters_homebrew import HumanPaladinOfDevotion
@@ -52,7 +51,6 @@ from Model.Content.CombatEffect import (
 from Model.Creatures.MonsterAbilities import (
     AttackAbility,
     MeleeAttack,
-    MeleeOrRangedAttack,
     MonsterAbility,
     MonsterCast,
     SavingThrowEffect,
@@ -71,14 +69,15 @@ STUTTER = CombatEffect(
 )
 
 
-def _as_logged(monster) -> dict:
-    """The monster's dict as the combat UI gets it: from the encounter log."""
-    return combatant_from_log(_plain({"c": combatant_from_stat_block(monster)})["c"])
+def _combat_dict(monster) -> dict:
+    """The monster's dict as the combat UI gets it: built from its stat
+    block (an encounter log's too, Combat/Fight/rebuild.py)."""
+    return combatant_from_stat_block(monster)
 
 
 def _rows(monster) -> dict:
     """Every picker row for the monster's abilities, by category and name."""
-    char = _as_logged(monster)
+    char = _combat_dict(monster)
     return {
         (title, option.name): option
         for title, options in effect_options(char, all_spells=[])
@@ -91,7 +90,7 @@ def _row(monster, name: str):
 
 
 # ---------------------------------------------------------------------------
-# The model: written on the ability, kept through the log
+# The model: written on the ability
 
 
 def test_an_ability_has_no_effects_unless_written():
@@ -140,10 +139,6 @@ def test_a_structured_attack_builds_its_effects_from_its_fields():
         MeleeAttack(name="Claw", damage=())
     with pytest.raises(ValueError):
         MeleeAttack(name="Claw", damage=(CombatDamage("1d6", None),))
-    # The log keeps what was added, and rebuilds the rest from the fields.
-    logged = json.loads(json.dumps(claw, cls=LogJSONEncoder))
-    assert "combat_effects" not in logged
-    assert MonsterAbility.from_dict(logged) == claw
 
 
 def test_a_saving_throw_effect_builds_its_row_from_its_fields():
@@ -182,58 +177,6 @@ def test_a_saving_throw_effect_builds_its_row_from_its_fields():
     assert glare.combat_effects[0].dc is None
     with pytest.raises(ValueError):
         SavingThrowEffect(name="Glare", half_on_success=True)  # no damage
-    logged = json.loads(json.dumps(spit, cls=LogJSONEncoder))
-    assert "combat_effects" not in logged
-    assert MonsterAbility.from_dict(logged) == spit
-
-
-def test_an_old_logs_attack_dice_come_back_as_its_damage():
-    """A log from before an attack's `damage` (step 5 of
-    Notes/monster-ability-effects-plan.md) has its dice_count, dice_type,
-    ... instead, and no `type`: read as the same attack."""
-    old = {
-        "name": "Smash",
-        "attack_bonus": 4,
-        "reach_ft": 5,
-        "dice_count": 1,
-        "dice_type": 6,
-        "damage_bonus": 1,
-        "damage_type": "Bludgeoning",
-        "secondary_dice_count": 1,
-        "secondary_dice_type": 4,
-        "secondary_damage_bonus": 0,
-        "secondary_damage_type": "Fire",
-        "additional_ruling": "",
-    }
-    assert MonsterAbility.from_dict(old) == MeleeAttack(
-        name="Smash",
-        attack_bonus=4,
-        damage=(
-            CombatDamage("1d6 + 1", DamageType.BLUDGEONING),
-            CombatDamage("1d4", DamageType.FIRE),
-        ),
-    )
-    # No secondary damage: its unused secondary fields are dropped too.
-    dagger = {
-        "name": "Dagger",
-        "attack_bonus": 4,
-        "attack_bonus_note": "",
-        "reach_ft": 5,
-        "range_ft": 20,
-        "long_range_ft": 60,
-        "dice_count": 1,
-        "dice_type": 4,
-        "damage_bonus": 2,
-        "damage_type": "Piercing",
-        "additional_ruling": "",
-    }
-    assert MonsterAbility.from_dict(dagger) == MeleeOrRangedAttack(
-        name="Dagger",
-        attack_bonus=4,
-        range_ft=20,
-        long_range_ft=60,
-        damage=(CombatDamage("1d4 + 2", DamageType.PIERCING),),
-    )
 
 
 def _every_ability_class() -> list[type[MonsterAbility]]:
@@ -247,10 +190,10 @@ def _every_ability_class() -> list[type[MonsterAbility]]:
 
 @pytest.mark.parametrize("kind", _every_ability_class(), ids=lambda k: k.__name__)
 def test_every_ability_keeps_the_arguments_it_is_made_with(kind):
-    """ability_arguments() is what to_dict, from_dict, replace, == and repr
-    read: each class keeps every argument it takes under its own name, so
-    making it again from them (replace) or from its log gives the same
-    ability, and only a class that builds its effects refuses them."""
+    """ability_arguments() is what replace, == and repr read: each class
+    keeps every argument it takes under its own name, so making it again
+    from them (replace) gives the same ability, and only a class that
+    builds its effects refuses them."""
     samples = {
         "name": "Strike",
         "description": "It strikes.",
@@ -265,8 +208,6 @@ def test_every_ability_keeps_the_arguments_it_is_made_with(kind):
     assert ability.recharge == 5 and ability.casts == used["casts"]
     assert ability.replace() == ability
     assert ability.replace(recharge=6) != ability
-    logged = json.loads(json.dumps(ability, cls=LogJSONEncoder))
-    assert MonsterAbility.from_dict(logged) == ability
     assert repr(ability).startswith(f"{kind.__name__}(")
     if builds_its_effects(ability):
         with pytest.raises(TypeError):
@@ -277,33 +218,6 @@ def test_combat_effects_are_keyword_only():
     """So a positional MonsterAbility(name, description) never shifts."""
     with pytest.raises(TypeError):
         MonsterAbility("a", "b", (STUTTER,))  # type: ignore[misc]
-
-
-def test_the_log_leaves_out_effects_nobody_wrote():
-    logged = json.loads(json.dumps(MonsterAbility("Bite", "x"), cls=LogJSONEncoder))
-    assert logged == {"type": "MonsterAbility", "name": "Bite", "description": "x"}
-
-
-def test_written_effects_come_back_from_the_log():
-    ability = MonsterAbility("Stutter Time", "x", combat_effects=(STUTTER,))
-    logged = json.loads(json.dumps(ability, cls=LogJSONEncoder))
-    assert MonsterAbility.from_dict(logged).combat_effects == (STUTTER,)
-
-
-def test_a_badge_with_modifiers_comes_back_from_the_log():
-    """DI-069: asdict dropped each modifier's type, so from_dict refused it.
-    Bless's badge carries D20Bonus 1d4; the log must keep it readable, also
-    when the ability sits inside another dataclass."""
-    effects = SpellFactory.create("Bless").combat_effects()
-    assert effects
-    bless = effects[0]
-    assert bless.conditions[0].modifiers, "Bless's badge has its 1d4"
-    ability = MonsterAbility("Bless", "x", combat_effects=(bless,))
-    logged = json.loads(json.dumps(ability, cls=LogJSONEncoder))
-    assert MonsterAbility.from_dict(logged).combat_effects == (bless,)
-    nested = _plain({"actions": [ability], "pair": (ability,)})
-    assert MonsterAbility.from_dict(nested["actions"][0]).combat_effects == (bless,)
-    assert MonsterAbility.from_dict(nested["pair"][0]).combat_effects == (bless,)
 
 
 @pytest.mark.parametrize(
@@ -348,14 +262,10 @@ def test_a_written_effect_sets_the_turn_buttons_numbers():
         combat_effects=(STUTTER,),
         recharge=5,
     )
-    logged = json.loads(json.dumps(ability, cls=LogJSONEncoder))
-    for form in (ability, MonsterAbility.from_dict(logged)):
-        action = parse_action(form)
-        assert (action.save_ability, action.save_dc) == ("Wisdom", 15)
-        assert [(str(d.dice), d.damage_type) for d in action.damage] == [
-            ("2d8", "Psychic")
-        ]
-        assert action.recharge_on == 5
+    action = parse_action(ability)
+    assert (action.save_ability, action.save_dc) == ("Wisdom", 15)
+    assert [(str(d.dice), d.damage_type) for d in action.damage] == [("2d8", "Psychic")]
+    assert action.recharge_on == 5
 
 
 # ---------------------------------------------------------------------------
@@ -551,7 +461,7 @@ def test_one_of_the_following_spells_isnt_a_spell():
 
 
 def test_the_spell_attack_is_the_dc_less_8_when_the_text_has_no_bonus():
-    char = _as_logged(AncientGoldDragon())
+    char = _combat_dict(AncientGoldDragon())
     assert known_spell_attack_bonus(char) == 24 - 8
 
 
@@ -591,7 +501,7 @@ def test_every_monster_still_reads():
             # A stat block's fields are its class's defaults, which the
             # base class's signature can't say.
             monster = cls()  # pyright: ignore[reportCallIssue]
-            effect_options(_as_logged(monster), all_spells=[])
+            effect_options(_combat_dict(monster), all_spells=[])
             count += 1
     assert count > 500
     assert SpellFactory.create("Fear") is not None

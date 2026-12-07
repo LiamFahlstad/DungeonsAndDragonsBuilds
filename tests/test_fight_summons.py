@@ -7,10 +7,8 @@ that doesn't last until dismissed). Hanna's Drake Companion (one at a time:
 another replaces it) and Dessie's Reanimated Companion (none beside it while
 it's out), as the Time Loop PR campaign has them."""
 
-import json
 from functools import cache
 
-from Combat.EncounterLogs import LogJSONEncoder
 from Combat.Fight.fight import Fight
 from Combat.Fight.summons import (
     already_summoned_options,
@@ -120,18 +118,23 @@ def test_already_summoned_offers_each_summon_with_each_choice():
 def _played(tmp_path, summons: list[dict], *, long_rest_after: bool) -> tuple:
     """A player log in tmp_path whose one played encounter left `summons`
     out (and a long rest after it, if asked); returns (its path, its data,
-    the next encounter's log path)."""
+    the next encounter's log path, and how the carry-over reads that
+    encounter's log: with its summons as it left them, as
+    Definitions.read_log rebuilds them)."""
     player_log = tmp_path / "PlayerLogs" / "main_party.json"
     logs = tmp_path / "CombatLogs"
     logs.mkdir()
     den = logs / "den.json"
-    den.write_text(
-        json.dumps({"combatants": summons}, cls=LogJSONEncoder), encoding="utf-8"
-    )
+    den.write_text("{}", encoding="utf-8")
     sessions: list[dict] = [{"log": log_ref(player_log, den)}]
     if long_rest_after:
         sessions.append({"type": LONG_REST})
-    return player_log, {"sessions": sessions}, logs / "lair.json"
+
+    def read_log(path):
+        assert path == den.resolve()
+        return {"combatants": summons}
+
+    return player_log, {"sessions": sessions}, logs / "lair.json", read_log
 
 
 def test_the_summons_left_out_come_back_as_they_were_after_their_owners(tmp_path):
@@ -139,11 +142,11 @@ def test_the_summons_left_out_come_back_as_they_were_after_their_owners(tmp_path
     drake = _summoned(earlier, "Hanna", "Drake Companion", "Cold")
     drake["hp"] = 9
     reanimated = _summoned(earlier, "Dessie", "Reanimated Companion")
-    player_log, data, lair = _played(
+    player_log, data, lair, read_log = _played(
         tmp_path, [drake, reanimated], long_rest_after=False
     )
     fight = _party()
-    carry_summons_over(fight, player_log, data, lair)
+    carry_summons_over(fight, player_log, data, lair, read_log)
     assert [c["name"] for c in fight.characters] == [
         "Dessie",
         REANIMATED,
@@ -160,11 +163,11 @@ def test_a_long_rest_ends_a_reanimated_companion_and_rests_a_drake(tmp_path):
     drake = _summoned(earlier, "Hanna", "Drake Companion", "Cold")
     drake["hp"] = 9
     reanimated = _summoned(earlier, "Dessie", "Reanimated Companion")
-    player_log, data, lair = _played(
+    player_log, data, lair, read_log = _played(
         tmp_path, [drake, reanimated], long_rest_after=True
     )
     fight = _party()
-    carry_summons_over(fight, player_log, data, lair)
+    carry_summons_over(fight, player_log, data, lair, read_log)
     assert [c["name"] for c in fight.characters] == ["Dessie", "Hanna", DRAKE]
     carried = _member(fight, DRAKE)
     assert carried["hp"] == carried["max_hp"]

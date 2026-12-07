@@ -9,18 +9,15 @@ made with and keeps each under its own name (`self.creature_name =
 creature_name`); a structured one builds its name, text and combat effects
 from them and passes those to MonsterAbility.__init__, with the options
 every ability takes (AbilityOptions). ability_arguments() reads those
-arguments from the signature: to_dict, from_dict, replace, == and repr
-rely on it."""
+arguments from the signature: replace, == and repr rely on it."""
 
-import dataclasses
 import functools
 import inspect
 import typing
 from dataclasses import dataclass as dataclass_decorator
-from enum import Enum
 from typing import Any, Optional, Self, TypedDict, Unpack
 
-from Core.Definitions import Ability, DamageType, Die
+from Core.Definitions import Ability, DamageType
 from Core.Dice import Dice
 from Model.Content.CombatArea import CombatArea
 from Model.Content.CombatEffect import (
@@ -158,48 +155,6 @@ class MonsterAbility:
         )
         return f"{type(self).__name__}({shown})"
 
-    def to_dict(self) -> dict[str, Any]:
-        """The ability as a saved combat log writes it: `type`, its class's
-        name, which from_dict reads it back as; its name, its description
-        and its arguments, but those every ability has for the combat UI
-        (recharge, per_day, ...) only where they aren't at their defaults,
-        so a log reads as it did before they were fields; its combat effects
-        by CombatEffect.to_dict, left out when it has none or builds them
-        from its arguments (AttackAbility)."""
-        data: dict[str, Any] = {"type": type(self).__name__}
-        for name in (
-            "name",
-            "description",
-            *_ABILITY_DEFAULTS,
-            *_own_fields(type(self)),
-        ):
-            value = getattr(self, name)
-            if name in _ABILITY_DEFAULTS and value == _ABILITY_DEFAULTS[name]:
-                continue
-            data[name] = _plain(value)
-        if self.combat_effects and not builds_its_effects(self):
-            data["combat_effects"] = [e.to_dict() for e in self.combat_effects]
-        return data
-
-    @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "MonsterAbility":
-        """The ability to_dict wrote, as the class its `type` names. A log
-        from before abilities had a `type` gives the one structured class
-        whose arguments its keys are (a MeleeAttack's attack_bonus, reach_ft,
-        ...), else a plain MonsterAbility of its name, description and the
-        arguments every ability has: what the fight reads of it either way.
-        What the log has that its class isn't made with (a structured
-        one's name and description) is left out: the class builds it."""
-        data = _with_damage(data)
-        kind = _logged_type(data)
-        return kind(
-            **{
-                name: _decoded(name, hint, data[name])
-                for name, hint in ability_arguments(kind).items()
-                if name in data
-            }
-        )
-
 
 @functools.cache
 def ability_arguments(kind: type[MonsterAbility]) -> dict[str, Any]:
@@ -223,155 +178,17 @@ def ability_arguments(kind: type[MonsterAbility]) -> dict[str, Any]:
 
 def builds_its_effects(ability: MonsterAbility) -> bool:
     """Whether `ability`'s class builds its combat effects from its
-    arguments (an AttackAbility), so none are passed in or logged."""
+    arguments (an AttackAbility), so none are passed in."""
     return "combat_effects" not in ability_arguments(type(ability))
 
 
 # The arguments every ability has for the combat UI, at their defaults: what
-# to_dict leaves out.
+# repr leaves out.
 _ABILITY_DEFAULTS = {
     param.name: param.default
     for param in inspect.signature(MonsterAbility.__init__).parameters.values()
     if param.kind is inspect.Parameter.KEYWORD_ONLY and param.name != "combat_effects"
 }
-
-_BASE_FIELDS = set(ability_arguments(MonsterAbility))
-
-
-def _ability_types() -> dict[str, type[MonsterAbility]]:
-    """MonsterAbility and every class under it, by name."""
-    found: dict[str, type[MonsterAbility]] = {}
-    todo: list[type[MonsterAbility]] = [MonsterAbility]
-    while todo:
-        kind = todo.pop()
-        found[kind.__name__] = kind
-        todo += kind.__subclasses__()
-    return found
-
-
-def _logged_type(data: dict[str, Any]) -> type[MonsterAbility]:
-    """The class a logged ability is (MonsterAbility.from_dict): the one its
-    `type` names, else the one with the fewest own arguments that has all
-    its keys (a log from before `type`, which wrote every field a structured
-    ability had then; an argument added since, like an AttackAbility's
-    `hit_notes`, isn't in it), else MonsterAbility. Several classes have
-    the same arguments (only `creature_name`): one of those is read as a
-    plain MonsterAbility, its name and description as logged."""
-    kinds = _ability_types()
-    named = kinds.get(data.get("type", ""))
-    if named is not None:
-        return named
-    keys = data.keys() - _BASE_FIELDS - {"type"}
-    holding = [
-        kind for kind in kinds.values() if keys and keys <= set(_own_fields(kind))
-    ]
-    if not holding:
-        return MonsterAbility
-    fewest = min(len(_own_fields(kind)) for kind in holding)
-    matches = [kind for kind in holding if len(_own_fields(kind)) == fewest]
-    return matches[0] if len(matches) == 1 else MonsterAbility
-
-
-# An attack's damage as its fields were before `damage` (dice_count,
-# dice_type, ...): what a log from then holds.
-_OLD_DAMAGE_KEYS = (
-    "dice_count",
-    "dice_type",
-    "damage_bonus",
-    "damage_type",
-    "secondary_dice_count",
-    "secondary_dice_type",
-    "secondary_damage_bonus",
-    "secondary_damage_type",
-)
-
-
-def _with_damage(data: dict[str, Any]) -> dict[str, Any]:
-    """A logged attack's data with its damage as `damage`, the way to_dict
-    writes it, when it was logged with the old fields (dice_count, ...).
-    Any other data as it is: a SavingThrowEffect's dice_count is its own."""
-    if "attack_bonus" not in data or "dice_count" not in data or "damage" in data:
-        return data
-    damage = [
-        {
-            "dice": str(
-                Dice(data["dice_count"], Die(data["dice_type"]), data["damage_bonus"])
-            ),
-            "damage_type": data["damage_type"],
-        }
-    ]
-    if data.get("secondary_dice_count") and data.get("secondary_damage_type"):
-        secondary = Dice(
-            data["secondary_dice_count"],
-            Die(data["secondary_dice_type"]),
-            data.get("secondary_damage_bonus", 0),
-        )
-        damage.append(
-            {"dice": str(secondary), "damage_type": data["secondary_damage_type"]}
-        )
-    kept = {k: v for k, v in data.items() if k not in _OLD_DAMAGE_KEYS}
-    return {**kept, "damage": damage}
-
-
-def _own_fields(kind: type[MonsterAbility]) -> list[str]:
-    """The arguments `kind` is made with that not every ability is, in
-    order: a MeleeAttack's attack_bonus, damage, ..."""
-    return [name for name in ability_arguments(kind) if name not in _BASE_FIELDS]
-
-
-def _plain(value: Any) -> Any:
-    """A field's value as JSON holds it: an enum's value, a MonsterCast's
-    fields, an effect's or a condition's as CombatEffect.to_dict writes
-    them."""
-    if isinstance(value, Enum):
-        return value.value
-    if isinstance(value, MonsterCast):
-        return dataclasses.asdict(value)
-    if isinstance(value, CombatEffect):
-        return value.to_dict()
-    if isinstance(value, CombatCondition):
-        return CombatEffect(conditions=(value,)).to_dict()["conditions"][0]
-    if isinstance(value, CombatDamage):
-        return CombatEffect(damage=(value,)).to_dict()["damage"][0]
-    if isinstance(value, (CombatArea, RepeatSave)):
-        return value.to_dict()
-    if isinstance(value, tuple):
-        return [_plain(v) for v in value]
-    return value
-
-
-# A structured ability's fields that hold what a CombatEffect field does, by
-# that field's name: read back as CombatEffect.from_dict reads it.
-_EFFECT_FIELDS = {
-    "hit_conditions": "conditions",
-    "failure_conditions": "conditions",
-    "damage": "damage",
-    "area": "area",
-    "repeat_save": "repeat_save",
-}
-
-
-def _decoded(name: str, hint: Any, value: Any) -> Any:
-    """A logged field's value as the field holds it (from_dict)."""
-    if name in ("combat_effects", "extra_effects"):
-        return tuple(CombatEffect.from_dict(e) for e in value)
-    if name in _EFFECT_FIELDS:
-        effect_field = _EFFECT_FIELDS[name]
-        # Only a save's effect can repeat its save.
-        save = {"roll": "save", "save_ability": "Strength"}
-        context = save if effect_field == "repeat_save" else {}
-        effect = CombatEffect.from_dict({**context, effect_field: value})
-        return getattr(effect, effect_field)
-    if name in ("hit_notes", "save_notes"):
-        return tuple(value)
-    if name == "casts":
-        return tuple(MonsterCast(**cast) for cast in value)
-    if value is None:
-        return None
-    for kind in (hint, *typing.get_args(hint)):
-        if isinstance(kind, type) and issubclass(kind, Enum):
-            return kind(value)
-    return value
 
 
 def stated_reach_and_range(

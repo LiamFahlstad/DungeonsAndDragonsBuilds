@@ -267,12 +267,8 @@ def test_fire_shield_is_asked_and_deals_2d8_fire(fight):
 def test_a_monsters_attack_says_whether_it_is_melee(description, kind):
     effects = read_effects("Strike", description)
     action = parse_action(
-        MonsterAbility.from_dict(
-            {
-                "name": "Strike",
-                "description": description,
-                "combat_effects": [e.to_dict() for e in effects],
-            }
+        MonsterAbility(
+            name="Strike", description=description, combat_effects=tuple(effects)
         )
     )
     assert action.to_hit is not None

@@ -9,8 +9,6 @@ import random
 
 import pytest
 
-from Combat.EncounterLogs import LogJSONEncoder
-from Combat.Fight.monster_actions import upgrade_ability_keys
 from Model.Creatures.MonsterAbilities import MonsterAbility
 from PyQt6.QtCore import Qt
 from PyQt6.QtTest import QTest
@@ -37,7 +35,7 @@ from Combat.CombatUIQt.styles import QSS
 from Combat.EncounterLogs import PLAYER_FIGHT_STATE_KEY, LogJSONEncoder
 from Core.Definitions import CreatureSize, DamageType
 from Model.Creatures.Combatants import DamageTypeEntry
-from tests._combat_ui import answer_out_of_resources, make_ui, open_dialog
+from tests._combat_ui import answer_out_of_resources, make_ui, open_dialog, reopen
 from tests._combat_ui import described
 
 FIRE = DamageType.FIRE.value
@@ -682,18 +680,6 @@ def test_the_card_shows_what_is_left(dragon):
     assert "Spent: Fire Breath" in labels
 
 
-def test_a_saved_fights_abilities_still_work(dragon, tmp_path, monkeypatch):
-    """A saved fight's abilities are objects again as it loads."""
-    ui, pirate, tiger, _ = dragon
-    logged = json.loads(json.dumps(pirate["actions"], cls=LogJSONEncoder))
-    pirate["actions"] = upgrade_ability_keys({"actions": logged})["actions"]
-    ui._refresh_views()
-    tiger["ac"] = 10
-    _dice(monkeypatch, 15, 4, 4)
-    _action(ui, "Bite").click()
-    assert ui.damage_input.text() == "7 Piercing"
-
-
 # ---------------------------------------------------------------------------
 # 10. Turn-start reminders
 
@@ -1270,16 +1256,15 @@ def test_jumping_to_damage_after_a_target_is_a_setting(fight, monkeypatch):
 def test_a_monster_reloaded_from_a_log_can_cast(tmp_path):
     """A log's JSON makes spell slot levels strings: without turning them back
     spending a slot raised, and that ended the app."""
-    ui = make_ui(tmp_path, [Pirate()])
+    caster = Pirate()
+    caster.spell_slots = {1: 3, 2: 2}
+    ui = make_ui(tmp_path, [caster])
     (pirate,) = ui.characters
-    pirate["spell_slots"] = {1: 3, 2: 2}
     _start(ui, 5)
     ui._select_character(pirate)
     ui._add_action_use("Action")  # so the log has a fight to continue
-    log = ui.log_file
 
-    fresh = make_ui(tmp_path, [])
-    fresh._load_log_from_path(str(log))
+    fresh = reopen(tmp_path, ui)
     (loaded,) = fresh.characters
     assert loaded["spell_slots"] == {1: 3, 2: 2}
     fresh._select_character(loaded)
@@ -1666,8 +1651,7 @@ def test_a_players_owed_save_comes_back_with_the_fight(tmp_path):
     _damage_field(ui, "4 fi")
     assert obmar["concentration_checks"] == [10]
 
-    fresh = make_ui(tmp_path, [], [Obmar().build()])
-    fresh._load_log_from_path(str(ui.log_file))
+    fresh = reopen(tmp_path, ui, [Obmar().build()])
     loaded = next(c for c in fresh.characters if c.get("_is_player"))
     assert loaded["concentration_checks"] == [10]
 
@@ -1698,9 +1682,7 @@ def test_a_new_concentration_spell_clears_the_old_save(fight, monkeypatch):
 def test_giving_a_use_back_is_one_use(dragon):
     ui, pirate, *_ = dragon
     action = parse_action(
-        MonsterAbility.from_dict(
-            {"name": "Curse (3/Day)", "description": "text", "per_day": 3}
-        )
+        MonsterAbility(name="Curse (3/Day)", description="text", per_day=3)
     )
     pirate["spent_abilities"] = {"Curse (3/Day)": 2}
     ui._restore_ability(pirate, action)

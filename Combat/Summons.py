@@ -19,29 +19,23 @@ One that's out stays out as long as its spec's lifetime says (a Reanimated
 Companion until a long rest, a drake until it drops to 0 Hit Points): the next
 encounter re-creates it as the last one left it (carried_state, last_seen):
 built anew from its owner's sheet as it is now, with the choice and slot it
-was summoned with (FROM_KEY, Notes/lean-encounter-logs-plan.md); only one an
-older log holds whole keeps the card it was built with then (keep_card).
+was summoned with (FROM_KEY, Notes/lean-encounter-logs-plan.md).
 One that vanishes at 0 Hit Points (vanishes_at_zero_hp: a drake, not a
 Reanimated Companion, whose body stays) leaves the fight then. Summoning,
 dismissing and vanishing are logged as Action.SUMMON and Action.DISMISS
 (summon_event), so one dismissed or vanished in a later encounter isn't
 brought back from an earlier one (dismissed).
 
-Older logs call the owner key "companion_of" and the choice key
-"companion_choice" (upgrade_keys reads them), name a summon
-"<owner>'s Companion (<type>)" (old_name) and hold a hidden one for every
+Older logs name a summon "<owner>'s Companion (<type>)" (old_name) and hold a hidden one for every
 companion feature, prepared before anything was summoned: a hidden one isn't
 out (is_out). Nothing here imports Qt.
 """
 
-import json
 from dataclasses import dataclass, field
 
 from Combat.Definitions import Action
 from Combat.Effects.active_effects import ending_conditions
-from Combat.EncounterLogs import LogJSONEncoder
 from Combat.Fight.combatant import FROM_KEY, DefinitionKind
-from Combat.Fight.monster_actions import upgrade_ability_keys, upgrade_damage_entries
 from Combat.PlayerCombatant import combatant_from_stat_block
 from Combat.PlayerLog import is_round_key
 from Model.Character import Character
@@ -68,34 +62,8 @@ TURN_KEY = "summon_turn"
 ON_ZERO_HP_KEY = "summon_on_zero_hp"
 # An Action.DISMISS event's "reason" for one that vanished at 0 Hit Points.
 VANISHED_REASON = "0 hp"
-# The keys older logs used for SUMMON_OF_KEY and CHOICE_KEY.
-OLD_KEYS = {"companion_of": SUMMON_OF_KEY, "companion_choice": CHOICE_KEY}
 # What a summon keeps from one encounter to the next.
 CARRIED_KEYS = ("hp", "temp_hp", "conditions", "hidden_from_players", CHOICE_KEY)
-# The keys of a summon's dict that aren't its card (keep_card): who it is,
-# the spec's rules it follows, and its state in a fight.
-_NOT_CARD_KEYS = (
-    "name",
-    "create_name",
-    SUMMON_OF_KEY,
-    SOURCE_KEY,
-    SPEC_KEY,
-    CHOICE_KEY,
-    SLOT_KEY,
-    LIFETIME_KEY,
-    TURN_KEY,
-    ON_ZERO_HP_KEY,
-    "hp",
-    "temp_hp",
-    "conditions",
-    "hidden_from_players",
-    "visibility_states",
-    "death_saves",
-    "death_saves_fail",
-    "death_saves_success",
-    "spell_slots",
-    "stats",
-)
 
 
 @dataclass(frozen=True)
@@ -246,24 +214,14 @@ def dismissed(data: dict) -> set[str]:
     return names
 
 
-def upgrade_keys(char: dict) -> dict:
-    """`char` (a combatant dict from a log) with the keys older logs used
-    renamed to today's, in place."""
-    for old, new in OLD_KEYS.items():
-        if old in char:
-            value = char.pop(old)
-            char.setdefault(new, value)
-    return char
-
-
 def owner_name(char: dict) -> str | None:
     """The character name of the player whose summon `char` is, if any."""
-    return char.get(SUMMON_OF_KEY, char.get("companion_of"))
+    return char.get(SUMMON_OF_KEY)
 
 
 def choice_of(char: dict) -> str | None:
     """The choice `char` was summoned with (a drake's Draconic Essence)."""
-    return char.get(CHOICE_KEY, char.get("companion_choice"))
+    return char.get(CHOICE_KEY)
 
 
 def is_out(char: dict) -> bool:
@@ -335,18 +293,11 @@ def numbered(name: str, taken: set[str]) -> str:
 
 
 def _card(sheet: Character, spec: SummonSpec, ctx: SummonContext) -> dict:
-    """One creature of `spec` as it reads back from a log: its values as
-    the log holds them, its abilities and damage entries objects again."""
+    """One creature of `spec`, as `sheet`'s features change it."""
     stat_block = spec.build(sheet, ctx)
     for feature in sheet.iter_features_with_extensions():
         feature.modify_summon(sheet, spec, stat_block, ctx)
-    return as_logged(combatant_from_stat_block(stat_block))
-
-
-def as_logged(char: dict) -> dict:
-    """`char` written as a log writes it and read back as a log is read."""
-    plain = json.loads(json.dumps(char, cls=LogJSONEncoder))
-    return upgrade_damage_entries(upgrade_ability_keys(plain))
+    return combatant_from_stat_block(stat_block)
 
 
 def create(
@@ -387,32 +338,13 @@ def create(
 
 def mark(char: dict, sheet: Character, feature: Feature, spec: SummonSpec):
     """Mark `char` as `sheet`'s character's summon from `feature`'s `spec`:
-    its owner, its source and the spec's rules it follows (and an older
-    log's keys as today's)."""
-    upgrade_keys(char)
+    its owner, its source and the spec's rules it follows."""
     char[SUMMON_OF_KEY] = sheet.character_name
     char[SOURCE_KEY] = feature_source(feature)
     char[SPEC_KEY] = spec.name
     char[LIFETIME_KEY] = spec.lifetime.value
     char[TURN_KEY] = spec.turn.value
     char[ON_ZERO_HP_KEY] = spec.on_zero_hp.value
-
-
-def keep_card(summon: dict, previous: dict):
-    """Give `summon` (made or revealed to carry `previous` over, the same
-    summon as an older log left it, whole: without FROM_KEY) the card
-    `previous` was built with, as such a log kept it. A summon a newer log
-    holds is built anew from its owner's sheet instead (an owner may have
-    levelled up since). Its name, owner, rules and state stay `summon`'s."""
-    previous = upgrade_keys(as_logged(previous))
-    for key, value in previous.items():
-        if key in summon and key not in _NOT_CARD_KEYS:
-            summon[key] = value
-    for key in (CHOICE_KEY, SLOT_KEY):
-        if key in previous:
-            summon[key] = previous[key]
-        else:
-            summon.pop(key, None)
 
 
 def make_room(existing: list[dict], spec: SummonSpec, new: int) -> list[dict] | None:
@@ -436,7 +368,6 @@ def carried_state(previous: dict, rested: bool = False) -> dict:
     it's out. One that died is gone until it's summoned again. `rested`: its
     owner finished a long rest since, and one that lasts past it (its
     SummonSpec's lifetime) is back at full Hit Points with nothing on it."""
-    previous = upgrade_keys(dict(previous))
     state = {key: previous[key] for key in CARRIED_KEYS if key in previous}
     state.setdefault("hidden_from_players", False)
     ending = ending_conditions(previous)

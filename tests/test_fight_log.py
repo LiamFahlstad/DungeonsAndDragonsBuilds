@@ -12,6 +12,7 @@ from Combat.EncounterLogs import (
     PLAYER_FIGHT_STATE_KEY,
     TURN_KEY,
 )
+from Combat.Fight.combatant import FROM_KEY, START_KEY, DefinitionKind
 from Combat.Fight.fight import INITIATIVE_KEY, Fight
 from Combat.Fight.health import bloodied_change, resync_bloodied
 from Combat.Fight.log import (
@@ -35,7 +36,9 @@ def _player(name: str, hp: int = 10, **keys) -> dict:
 
 
 def test_a_log_saves_the_turn_order_by_name_and_no_underscore_keys():
-    hero, goblin = _player("Hero"), _c("Goblin", _initiative=12)
+    origin = {"kind": DefinitionKind.AD_HOC.value, "hp": 10, "ac": 12}
+    hero = _player("Hero")
+    goblin = _c("Goblin", _initiative=12, position=[2, 3], **{FROM_KEY: origin})
     fight = Fight(
         characters=[goblin, hero],
         initiative_order=[goblin, hero],
@@ -48,8 +51,12 @@ def test_a_log_saves_the_turn_order_by_name_and_no_underscore_keys():
     assert data["round_number"] == 3
     assert (data[ORDER_KEY], data[TURN_KEY]) == (["Goblin", "Hero"], "Hero")
     assert ARENA_KEY in data
-    # Players aren't in "combatants"; the "_" keys aren't saved.
-    assert data["combatants"] == [{k: v for k, v in goblin.items() if k[0] != "_"}]
+    # Players aren't in "combatants". A non-player is how to build it and
+    # its fight state: not what the events replay (Hit Points, conditions),
+    # nor its "_" keys.
+    assert data["combatants"] == [
+        {"name": "Goblin", FROM_KEY: origin, "position": [2, 3]}
+    ]
     assert PLAYER_FIGHT_STATE_KEY not in data
 
 
@@ -62,15 +69,22 @@ def test_before_the_fight_a_log_saves_no_turn_order():
 def test_a_logs_combatants_join_the_players_with_their_slots_by_level():
     hero = _player("Hero", spell_slots={1: 2}, _initiative=15)
     fight = Fight(characters=[hero, _c("Someone gone")])
-    goblin = _c("Goblin", spell_slots={"1": 3})
+    # Its slots as JSON has them, keyed by text.
+    origin = {
+        "kind": DefinitionKind.AD_HOC.value,
+        "hp": 10,
+        "ac": 12,
+        START_KEY: {"spell_slots": {"1": 3}},
+    }
     take_combatants_from(
         fight,
         {
-            "combatants": [goblin],
+            "combatants": [{"name": "Goblin", FROM_KEY: origin}],
             PLAYER_FIGHT_STATE_KEY: {"Hero": {"active_spells": [{"name": "Bless"}]}},
         },
     )
-    assert fight.characters == [hero, goblin]
+    assert [c["name"] for c in fight.characters] == ["Hero", "Goblin"]
+    goblin = fight.characters[1]
     assert goblin["spell_slots"] == {1: 3}
     assert INITIATIVE_KEY not in hero
     assert hero["active_spells"] == [{"name": "Bless"}]

@@ -91,14 +91,6 @@ class DamageTypeEntry:
     damage_types: list[DamageType]
     note: str = ""
 
-    @classmethod
-    def from_dict(cls, data: dict) -> "DamageTypeEntry":
-        """The entry as a saved combat log wrote it (dataclasses.asdict)."""
-        return cls(
-            [DamageType(t) for t in data.get("damage_types") or []],
-            data.get("note", ""),
-        )
-
 
 @attr.dataclass
 class BasicCombatantData:

@@ -42,11 +42,9 @@ from Model.Content.CombatEffect import (
 CASTER = {
     "name": "Cultist",
     "actions": [
-        MonsterAbility.from_dict(
-            {
-                "name": "Spellcasting",
-                "description": "It casts a spell (spell save DC 15, +7 to hit with spell attacks).",
-            }
+        MonsterAbility(
+            name="Spellcasting",
+            description="It casts a spell (spell save DC 15, +7 to hit with spell attacks).",
         )
     ],
     # What the text says, as the stat block's fields the fight reads.

@@ -33,7 +33,7 @@ from Combat.EncounterLogs import ARENA_KEY
 from Combat.LogFiles import read_json, write_json
 from Combat.PlayerLog import is_round_key
 from Combat.Monsters.CR_1.monsters import Tiger
-from tests._combat_ui import make_ui, qapp
+from tests._combat_ui import _ENCOUNTERS, make_ui, qapp, reopen
 from tests._snapshot_helpers import build
 
 PLAYER_BUILD = "Y2014WarlockHexbladeDravenCursebladeCharacterBuilder"
@@ -74,8 +74,7 @@ def test_a_continued_fight_has_its_positions_and_map_back(tmp_path):
         "rule": "manhattan",
     }
 
-    fresh = make_ui(tmp_path, [], [_player()])
-    fresh._load_log_from_path(str(ui.log_file))
+    fresh = reopen(tmp_path, ui, [_player()])
     assert fresh.phase == "COMBAT"
     player = next(c for c in fresh.characters if c.get("_is_player"))
     assert player[POSITION_KEY] == [0, 7]
@@ -96,7 +95,7 @@ def test_a_log_without_a_map_gets_the_default_one(tmp_path):
     write_json(ui.log_file, data)
     fresh = make_ui(tmp_path, [], [_player()])
     fresh.arena_settings = ArenaSettings(width=3, height=3)
-    fresh._load_log_from_path(str(ui.log_file))
+    fresh._load_log_from_path(str(ui.log_file), _ENCOUNTERS[ui])
     assert fresh.arena_settings == ArenaSettings()
 
 

@@ -12,8 +12,7 @@ from CharacterContent.Features.SubClassFeatures.Artificer.ArtificerBattleSmithFe
     SteelDefender,
 )
 from Combat.Fight.effect_options import effect_options
-from Combat.Fight.monster_actions import parse_action, upgrade_ability_keys
-from Combat.EncounterLogs import _plain
+from Combat.Fight.monster_actions import parse_action
 from Combat.Fight.monster_effect_text import (
     EFFECT_SECTIONS,
     read_ability_effects,
@@ -272,72 +271,6 @@ def test_a_row_its_hit_brings_spends_nothing():
     assert prone.row_text == "Tree Club: Prone  on a hit, Large or smaller"
 
 
-def test_an_old_logs_abilities_get_their_effects_once():
-    text = "Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Slashing damage."
-    old = {"name": "Claw", "description": text}
-    char = upgrade_ability_keys({"actions": [old]})
-    assert parse_action(char["actions"][0]).to_hit == 5
-    # One with effects of its own is left as it is.
-    kept = {"name": "Claw", "description": text, "combat_effects": []}
-    assert upgrade_ability_keys({"actions": [kept]})["actions"][0].combat_effects == ()
-
-
-def test_an_old_logs_attack_gets_its_reach_and_range_once():
-    """A log saved after Phase 4.3 and before 4.5 has an attack's effects
-    without its reach and range: read once as it loads."""
-    text = "Melee Attack Roll: +5, reach 10 ft. Hit: 7 (1d8 + 3) Slashing damage."
-    attack = {"roll": "attack", "attack_bonus": 5}
-    old = {"name": "Pike", "description": text, "combat_effects": [dict(attack)]}
-    char = upgrade_ability_keys({"actions": [old]})
-    assert char["actions"][0].combat_effects[0].reach_ft == 10
-    assert parse_action(char["actions"][0]).stated_range == (10, None, None)
-
-
-def test_an_old_logs_structured_attack_keeps_what_it_did_then():
-    """A structured attack logged before an ability's `type` (with its old
-    dice_count, ... fields) comes back as a plain ability with the effects
-    it had then: its logged ones, else its text's, riders included. Its
-    fields alone wouldn't give the riders (Molten Strike's Prone)."""
-    text = (
-        "Melee Attack Roll: +5, reach 10 ft. Hit: 7 (1d8 + 3) Slashing damage."
-        " If the target is a Medium or smaller creature, it has the Prone"
-        " condition."
-    )
-    old = {
-        "name": "Pike",
-        "description": text,
-        "attack_bonus": 5,
-        "reach_ft": 10,
-        "dice_count": 1,
-        "dice_type": 8,
-        "damage_bonus": 3,
-        "damage_type": "Slashing",
-        "secondary_dice_count": 0,
-        "secondary_dice_type": 4,
-        "secondary_damage_bonus": 0,
-        "secondary_damage_type": None,
-        "additional_ruling": "If the target is a Medium or smaller creature, it"
-        " has the Prone condition.",
-    }
-    (read,) = upgrade_ability_keys({"actions": [dict(old)]})["actions"]
-    assert type(read) is MonsterAbility
-    assert read.combat_effects == read_effects("Pike", text)
-    assert len(read.combat_effects) == 2  # the Prone its hit gives
-    # Logged effects are kept, given the reach their text says.
-    slam = {"roll": "attack", "attack_bonus": 5, "conditions": [{"name": "Prone"}]}
-    (kept,) = upgrade_ability_keys({"actions": [{**old, "combat_effects": [slam]}]})[
-        "actions"
-    ]
-    assert kept.combat_effects == (
-        CombatEffect(
-            roll=EffectRoll.ATTACK,
-            attack_bonus=5,
-            conditions=(CombatCondition(Condition.PRONE),),
-            reach_ft=10,
-        ),
-    )
-
-
 def test_every_attack_says_how_far_it_goes():
     """The fight reads an attack's reach and range from its effect (a
     structured attack's built from its own fields), never its text (explicit-attributes
@@ -358,14 +291,6 @@ def test_every_attack_says_how_far_it_goes():
                         f" {action.stated_range} != {said}"
                     )
     assert not wrong, f"Attacks whose reach or range isn't their text's: {wrong}"
-
-
-def test_a_log_keeps_the_effects():
-    text = "Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Slashing damage."
-    claw = MonsterAbility("Claw", text, combat_effects=read_effects("Claw", text))
-    logged = _plain({"a": claw})["a"]
-    assert MonsterAbility.from_dict(logged) == claw
-    assert upgrade_ability_keys({"actions": [logged]})["actions"] == [claw]
 
 
 def test_the_generator_writes_the_effects():
@@ -403,8 +328,7 @@ def _stat_blocks():
 def test_every_catalog_abilitys_effects_are_what_its_text_says():
     """The fight reads the effects; the text is shown. generate_monsters.py
     writes a generated stat block's effects from its text, so the two say
-    the same, which also lets an old log's abilities be read once as they
-    load (upgrade_ability_keys)."""
+    the same."""
     wrong = []
     for module, monster in _stat_blocks():
         if not module.endswith(".monsters"):

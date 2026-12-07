@@ -15,12 +15,8 @@ from Combat.EncounterLogs import (
     TURN_KEY,
 )
 from Combat.Effects.active_effects import upgrade_old_keys
-from Combat.Summons import upgrade_keys
-from Model.Creatures.MonsterStatText import upgrade_stat_block_keys
 
-from .combatant import FROM_KEY
 from .fight import INITIATIVE_KEY, Fight
-from .monster_actions import upgrade_ability_keys, upgrade_damage_entries
 from .rebuild import Definitions, fight_state, rebuilt_combatants
 from .replay import apply_replay_action, slots_by_level
 from .stats import (
@@ -39,23 +35,15 @@ def record_fight(fight: Fight, data: dict):
     the round, and during combat the turn order and whose turn it is (by
     name: players aren't in "combatants", and the dicts are rebuilt when the
     fight is continued) and the map; the non-player combatants, each as how
-    to build it again and its fight state (rebuild.fight_state), or, one
-    without a definition (FROM_KEY: given to the window whole), without its
-    "_" keys; and what each player's fight state holds (PLAYER_FIGHT_KEYS),
-    if anything."""
+    to build it again and its fight state (rebuild.fight_state); and what
+    each player's fight state holds (PLAYER_FIGHT_KEYS), if anything."""
     data["round_number"] = fight.round_number
     if fight.phase == Phase.COMBAT and fight.initiative_order:
         data[ORDER_KEY] = [c["name"] for c in fight.initiative_order]
         data[TURN_KEY] = fight.initiative_order[fight.current_turn_idx]["name"]
         data[ARENA_KEY] = fight.arena_settings.to_dict()
     data["combatants"] = [
-        (
-            fight_state(c)
-            if FROM_KEY in c
-            else {k: v for k, v in c.items() if not k.startswith("_")}
-        )
-        for c in fight.characters
-        if not c.get("_is_player")
+        fight_state(c) for c in fight.characters if not c.get("_is_player")
     ]
     player_state = {
         c["name"]: {key: c[key] for key in PLAYER_FIGHT_KEYS if c.get(key)}
@@ -73,16 +61,14 @@ def take_combatants_from(
 ):
     """Put the combatants of the log `data` in the fight next to the
     players already in it, and give the players what the log kept of them
-    (PLAYER_FIGHT_STATE_KEY) in place of any they had. Each one the log
-    holds as how to build it (FROM_KEY) is built again from `definitions`
-    (by default, the players' sheets only) and brought to how the log left
-    it (rebuild.rebuilt_combatants; MissingDefinition when the code no
-    longer has it); an older log's is read as the log holds it."""
+    (PLAYER_FIGHT_STATE_KEY) in place of any they had. Each one is built
+    again from `definitions` (by default, the players' sheets only) and
+    brought to how the log left it (rebuild.rebuilt_combatants;
+    MissingDefinition when the code no longer has it)."""
     players = [c for c in fight.characters if c.get("_is_player")]
     if definitions is None:
         definitions = Definitions.of(players)
-    others = rebuilt_combatants(data, definitions)
-    _join(fight, others, [c for c in others if FROM_KEY not in c], data)
+    _join(fight, rebuilt_combatants(data, definitions), data)
 
 
 def join_fight(fight: Fight, chars: list[dict]):
@@ -90,13 +76,12 @@ def join_fight(fight: Fight, chars: list[dict]):
     between encounters) in the fight next to the players, as
     take_combatants_from puts a log's in, from a log that keeps nothing of
     the players."""
-    _join(fight, chars, chars, {})
+    _join(fight, chars, {})
 
 
-def _join(fight: Fight, others: list[dict], whole: list[dict], data: dict):
-    """Put `others` in the fight next to the players, `whole` of them (an
-    older log's, which holds them whole) read as combatant_from_log reads
-    them, and give the players what the log `data` kept of them."""
+def _join(fight: Fight, others: list[dict], data: dict):
+    """Put `others` in the fight next to the players, and give the players
+    what the log `data` kept of them."""
     # Logs only ever hold non-player combatants (see record_fight), so splice
     # them in alongside the players rather than replacing the characters.
     players = [c for c in fight.characters if c.get("_is_player")]
@@ -114,8 +99,6 @@ def _join(fight: Fight, others: list[dict], whole: list[dict], data: dict):
             # An older log's timers, notes and repeat saves, as effects.
             saved = upgrade_old_keys(dict(player_state.get(char["name"], {})))
             char.update(saved)
-        elif any(char is c for c in whole):
-            combatant_from_log(char)
         _fill_stats(char)
 
 
@@ -126,21 +109,6 @@ def _fill_stats(char: dict):
         stats.setdefault(key, 0)
     for key in DICT_STAT_KEYS:
         stats.setdefault(key, {})
-
-
-def combatant_from_log(char: dict) -> dict:
-    """A non-player combatant's dict as a log holds it, made what the fight
-    reads, in place: an older log's companion_of / companion_choice, its
-    timers, badge tooltips and repeat saves, its stat block's speeds, senses
-    and spellcasting from before they were fields, and its abilities' costs,
-    casts and combat effects; and its abilities and damage entries, which
-    the log holds as dicts, as objects again."""
-    upgrade_keys(char)
-    upgrade_old_keys(char)
-    upgrade_stat_block_keys(char)
-    upgrade_ability_keys(char)
-    upgrade_damage_entries(char)
-    return char
 
 
 def saved_map(data: dict) -> ArenaSettings | None:

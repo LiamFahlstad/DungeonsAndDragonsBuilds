@@ -15,7 +15,6 @@ import random
 
 import pytest
 
-from Combat.EncounterLogs import _plain
 from Model.Content.CombatEffect import CombatDamage, CombatEffect, EffectRoll
 from Model.Creatures.MonsterAbilities import MeleeAttack, MonsterAbility
 from PyQt6.QtCore import Qt
@@ -338,26 +337,23 @@ def test_reach_comes_from_the_stat_block():
     assert reach_ft({"actions": []}) == 5
     # Its attack effect's reach_ft: the text alone isn't read.
     assert reach_ft({"actions": [MonsterAbility("Arm", text)]}) == 5
-    # A MeleeAttack's field, also as a saved log gives it back.
+    # A MeleeAttack's field.
     glaive = MeleeAttack(
         name="Glaive",
         attack_bonus=5,
         reach_ft=15,
         damage=(CombatDamage("1d10 + 3", DamageType.SLASHING),),
     )
-    logged = MonsterAbility.from_dict(_plain({"a": glaive})["a"])
-    assert reach_ft({"actions": [glaive]}) == reach_ft({"actions": [logged]}) == 15
+    assert reach_ft({"actions": [glaive]}) == 15
 
 
 def test_leaving_a_10_foot_reach_takes_two_cells(tmp_path):
     ui, player, tiger = _fight(tmp_path)
     tiger["actions"] = [
-        MonsterAbility.from_dict(
-            {
-                "name": "Glaive",
-                "description": "reach 10 ft.",
-                "combat_effects": [{"roll": "attack", "reach_ft": 10}],
-            }
+        MonsterAbility(
+            name="Glaive",
+            description="reach 10 ft.",
+            combat_effects=(CombatEffect(roll=EffectRoll.ATTACK, reach_ft=10),),
         )
     ]
     player[POSITION_KEY] = [5, 5]

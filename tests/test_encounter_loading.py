@@ -41,6 +41,7 @@ from Combat.EncounterConfig import (
     resolve_players,
     validate,
 )
+from Combat.Definitions import Action
 from Combat.EncounterLogs import (
     ENDED_KEY,
     UNDONE_SESSIONS_KEY,
@@ -52,6 +53,7 @@ from Combat.EncounterLogs import (
     restart_log,
     scenario_log_path,
 )
+from Combat.Fight.combatant import FROM_KEY, DefinitionKind
 from Combat.Monsters.CR_1.monsters import GoblinBoss, Tiger
 from Combat.Scenario import CombatScenario
 from Combat.Tools.prepare_encounters import (
@@ -220,15 +222,29 @@ def test_a_campaign_comes_from_its_config(tmp_path):
 
 
 def _in_progress_log(path, hp: int = 3, round_number: int = 4, extra=None):
+    """A fight in progress of two Tigers: Tiger 2 knocked out, and Tiger too
+    when `hp` is 0."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    tiger = {"name": "Tiger", "hp": hp, "max_hp": 30, "ac": 12, "conditions": []}
+    origin = {"kind": DefinitionKind.ENCOUNTER.value, "create_name": "Tiger"}
+    down = ["Tiger 2", "Tiger"] if hp <= 0 else ["Tiger 2"]
     data = {
         "encounter": path.stem,
         "title": "Tiger Den",
         "players": ["Edmund"],
         "round_number": round_number,
-        "combatants": [tiger, {**tiger, "name": "Tiger 2", "hp": 0}],
-        "round_1": [{"text": "Tiger took 27 damage"}],
+        "combatants": [
+            {"name": "Tiger", FROM_KEY: origin},
+            {"name": "Tiger 2", FROM_KEY: origin},
+        ],
+        "round_1": [
+            {
+                "text": f"{name} took 30 damage",
+                "character": name,
+                "action": Action.DAMAGE.value,
+                "value": {"damage": 30, "knockout": True},
+            }
+            for name in down
+        ],
         **(extra or {}),
     }
     path.write_text(json.dumps(data))

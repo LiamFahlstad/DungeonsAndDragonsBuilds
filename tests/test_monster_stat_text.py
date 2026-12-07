@@ -2,16 +2,13 @@
 fight reads instead (Model/Creatures/MonsterStatText.py,
 Notes/explicit-attributes-plan.md Phase 4.1)."""
 
-import copy
 import importlib
 import inspect
 import pkgutil
 
 import Combat.Monsters
 from Combat.PlayerCombatant import combatant_from_stat_block
-from Combat.Fight.log import combatant_from_log
 from Model.Creatures.Combatants import ExtendedCombatantData
-from Model.Creatures.MonsterAbilities import MonsterAbility
 from Model.Creatures.MonsterStatText import (
     DEFAULTS,
     STAT_BLOCK_FIELDS,
@@ -19,7 +16,6 @@ from Model.Creatures.MonsterStatText import (
     read_speed_text,
     read_spellcasting,
     read_stat_block,
-    upgrade_stat_block_keys,
 )
 
 
@@ -61,31 +57,6 @@ def test_spellcasting_text_the_first_of_each():
     assert read_spellcasting(["Charisma (spell save DC 13)", "spell save DC 9"]) == {
         "spell_save_dc": 13
     }
-
-
-def test_an_old_logs_monster_gets_its_fields_once():
-    old = {
-        "name": "Ghoul",
-        "senses": "Darkvision 60 ft., Passive Perception 10",
-        "speed_special_rules": "swim 30 ft.",
-        "actions": [{"name": "Spellcasting", "description": "spell save DC 12"}],
-    }
-    loaded = combatant_from_log(copy.deepcopy(old))
-    upgrade_stat_block_keys(old)
-    assert old["darkvision_ft"] == 60
-    assert old["speed_swim_ft"] == 30
-    assert old["spell_save_dc"] == 12
-    # As the log loads it: the stat block's fields are read while its
-    # abilities are still the log's dicts, and then they're objects.
-    assert loaded["spell_save_dc"] == 12
-    assert loaded["actions"] == [MonsterAbility("Spellcasting", "spell save DC 12")]
-    assert old["hover"] is False and old["blindsight_ft"] is None
-    # One that has its fields keeps them, even where its text differs.
-    new = {"senses": "Darkvision 60 ft.", "darkvision_ft": 120}
-    assert upgrade_stat_block_keys(dict(new)) == new
-    # A player's dict has no stat block text.
-    player = {"name": "Kivi", "speed": 30}
-    assert upgrade_stat_block_keys(dict(player)) == player
 
 
 def test_the_combat_dict_carries_every_field():

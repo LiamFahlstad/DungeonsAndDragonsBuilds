@@ -4,10 +4,8 @@ the combat UI acts on (Notes/explicit-attributes-plan.md, Phase 4.2): its
 `uses_ability` and `moves_first`.
 
 This is read where content is written: by generate_monsters.py, once for
-the stat block files written before the fields existed, and once as a
-saved fight loads, for an ability logged before them
-(monster_actions.upgrade_ability_keys). The fight itself reads the fields,
-never this text."""
+the stat block files written before the fields existed. The fight itself
+reads the fields, never this text."""
 
 from __future__ import annotations
 

@@ -24,7 +24,6 @@ from Combat.Summons import (
     create,
     feature_summons,
     is_out,
-    keep_card,
     last_seen,
     make_room,
     mark,
@@ -42,7 +41,6 @@ from Model.Content.Feature import Feature
 from Model.Content.Summons import SummonContext, SummonLifetime, SummonSpec
 
 from .cascade import apply_bloodied, end_concentration_spells
-from .combatant import FROM_KEY
 from .falling import land_fallers
 from .fight import Fight
 from .rebuild import note_start
@@ -131,8 +129,7 @@ def carry_summons_over(
     """Start the fight of the encounter log at `log_path` (one not started
     yet) with the party's summons the last encounter left out, as it left
     them: their Hit Points, conditions, choice and slot, built anew from
-    their owner's sheet (an older log's, which holds it whole, with the card
-    it was built with then: keep_card). One dismissed or replaced since
+    their owner's sheet. One dismissed or replaced since
     (Action.DISMISS) stays gone (last_seen). A long rest since ends a
     Reanimated Companion and rests a drake (its SummonSpec's lifetime). The
     played logs are the player log's sessions (player_log_data, the file at
@@ -180,8 +177,6 @@ def carry_summons_over(
                     new.append(here)
                 else:
                     mark(here, sheet, feature, spec)
-                if FROM_KEY not in seen[0]:
-                    keep_card(here, seen[0])
                 taken.add(here["name"])
                 here.update(state)
                 del here["hidden_from_players"]

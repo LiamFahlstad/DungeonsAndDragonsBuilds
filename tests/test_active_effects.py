@@ -39,9 +39,11 @@ from Combat.Effects.active_effects import (
     upgrade_old_keys,
 )
 from Combat.Fight.saves import CustomEffect
+from Combat.Definitions import Action
 from Combat.EncounterLogs import PLAYER_FIGHT_STATE_KEY
 from Combat.PlayerLog import is_round_key
-from tests._combat_ui import make_ui
+from Combat.Scenario import CombatScenario
+from tests._combat_ui import _ENCOUNTERS, make_ui
 from Combat.Effects.roll_modes import NEUTRAL
 
 SAVE = {
@@ -374,9 +376,13 @@ def test_ending_conditions_of_an_old_log_leaves_it_alone():
 # ---------------------------------------------------------------------------
 
 
-def _log_with(tmp_path, tiger_keys: dict, edmund_state: dict) -> str:
+def _log_with(
+    tmp_path, tiger_keys: dict, edmund_state: dict
+) -> tuple[str, CombatScenario]:
     """A fight log on the Tiger's turn of round 1 (Edmund 15, Tiger 10), its
-    Tiger with `tiger_keys` and Edmund's part of the fight `edmund_state`."""
+    Tiger with `tiger_keys` (its "conditions", TIGER_CONDITIONS by default,
+    as the events that give them) and Edmund's part of the fight
+    `edmund_state`; and the encounter it's of."""
     ui = make_ui(tmp_path / "written", [Tiger()], [Edmund().build()])
     edmund, tiger = ui.characters
     ui._initiative_inputs[id(edmund)].setText("15")
@@ -386,12 +392,22 @@ def _log_with(tmp_path, tiger_keys: dict, edmund_state: dict) -> str:
     assert ui.log_file is not None
     data = json.loads(ui.log_file.read_text(encoding="utf-8"))
     (saved,) = data["combatants"]
-    saved["conditions"] = list(TIGER_CONDITIONS)
-    saved.update(copy.deepcopy(tiger_keys))
+    keys = copy.deepcopy(tiger_keys)
+    # A monster's conditions are replayed from the log's events.
+    data["round_1"] += [
+        {
+            "text": f"Tiger gains {condition}",
+            "character": "Tiger",
+            "action": Action.ADD_CONDITION.value,
+            "value": {"condition": condition},
+        }
+        for condition in keys.pop("conditions", TIGER_CONDITIONS)
+    ]
+    saved.update(keys)
     data[PLAYER_FIGHT_STATE_KEY] = {"Edmund": copy.deepcopy(edmund_state)}
     path = tmp_path / "fight.json"
     path.write_text(json.dumps(data), encoding="utf-8")
-    return str(path)
+    return str(path), _ENCOUNTERS[ui]
 
 
 def _events(ui) -> list[str]:
@@ -408,12 +424,12 @@ def _play(tmp_path, monkeypatch, tiger_keys: dict, edmund_state: dict) -> dict:
     (its turn-edge timer runs out and it repeats its save), round 2 starts on
     Edmund's turn (the Tiger's one-round timer runs out), and Edmund's ends
     (a reminder of his save). What a GM sees along the way."""
-    path = _log_with(tmp_path, tiger_keys, edmund_state)
+    path, encounter = _log_with(tmp_path, tiger_keys, edmund_state)
     monkeypatch.setattr(random, "randint", lambda low, high: high)
     ui = make_ui(tmp_path / "read", [], [Edmund().build()])
     edmund = ui.characters[0]
     edmund["conditions"] += ["Slowed", "Frightened"]
-    ui._load_log_from_path(path)
+    ui._load_log_from_path(path, encounter)
     tiger = next(c for c in ui.characters if c["name"] == "Tiger")
     seen: dict = {
         "effects": [copy.deepcopy(c.get(KEY)) for c in ui.characters],
@@ -449,7 +465,11 @@ def _card_texts(ui, char) -> list[str]:
 
 @pytest.fixture
 def old_and_new(tmp_path, monkeypatch):
-    old = _play(tmp_path / "old", monkeypatch, OLD_TIGER_KEYS, OLD_EDMUND_STATE)
+    """A player's part of a fight with the old keys, and with the effects.
+    (A monster's are only ever effects: no log holds the old keys on one.)"""
+    old = _play(
+        tmp_path / "old", monkeypatch, {KEY: NEW_TIGER_EFFECTS}, OLD_EDMUND_STATE
+    )
     new = _play(
         tmp_path / "new",
         monkeypatch,
@@ -472,17 +492,17 @@ def _before_modifiers(effects: list[dict]) -> list[dict]:
 def test_a_log_from_before_modifiers_replays_as_a_new_one(
     old_and_new, tmp_path, monkeypatch
 ):
-    """A 3.1 log's records have no `modifiers`: they read as having none,
-    so its Bless badge adds nothing, as before."""
+    """A 3.1 log's records of a player have no `modifiers`: they read as
+    having none, as before."""
     _, new = old_and_new
     before = _play(
         tmp_path / "before",
         monkeypatch,
-        {KEY: _before_modifiers(NEW_TIGER_EFFECTS)},
+        {KEY: NEW_TIGER_EFFECTS},
         {KEY: _before_modifiers(NEW_EDMUND_STATE[KEY])},
     )
     assert before == new
-    assert all(e["modifiers"] == [] for effects in before["effects"] for e in effects)
+    assert all(e["modifiers"] == [] for e in before["effects"][0])
 
 
 def test_an_old_fight_log_reads_as_the_old_code_showed_it(old_and_new):
@@ -512,11 +532,10 @@ def test_an_old_fight_log_reads_as_the_old_code_showed_it(old_and_new):
     assert old["undone"] == old["effects"]
 
 
-@pytest.mark.parametrize("modifiers", [{}, {"modifiers": []}], ids=["3.1", "3.3"])
-def test_a_mark_from_before_extra_damage_adds_nothing(tmp_path, monkeypatch, modifiers):
-    """A Hunter's Mark badge from a 3.1 log (no `modifiers`) or a 3.3 one
-    (none yet): its caster's hit deals its own damage only, as it did then,
-    and nothing is rolled for the mark."""
+def test_a_mark_from_before_extra_damage_adds_nothing(tmp_path, monkeypatch):
+    """A Hunter's Mark badge from a 3.3 log (no modifiers yet): its
+    caster's hit deals its own damage only, as it did then, and nothing is
+    rolled for the mark."""
     mark = {
         **new_effect("Hunter's Mark"),
         "source": "Hunter's Mark",
@@ -526,10 +545,10 @@ def test_a_mark_from_before_extra_damage_adds_nothing(tmp_path, monkeypatch, mod
         "tooltip_from": SPELL,
     }
     mark.pop("modifiers")
-    tiger_keys = {"conditions": ["Hunter's Mark"], KEY: [{**mark, **modifiers}]}
-    path = _log_with(tmp_path, tiger_keys, {})
+    tiger_keys = {"conditions": ["Hunter's Mark"], KEY: [{**mark, "modifiers": []}]}
+    path, encounter = _log_with(tmp_path, tiger_keys, {})
     ui = make_ui(tmp_path / "read", [], [Edmund().build()])
-    ui._load_log_from_path(path)
+    ui._load_log_from_path(path, encounter)
     edmund = ui.characters[0]
     tiger = next(c for c in ui.characters if c["name"] == "Tiger")
     hp = tiger["hp"]

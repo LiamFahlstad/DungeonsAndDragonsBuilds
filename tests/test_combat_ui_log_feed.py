@@ -11,7 +11,7 @@ from PyQt6.QtWidgets import QApplication
 from Combat.Combatants import Pirate, Tiger
 from Combat.CombatUIQt.log_feed import log_feed_html
 from Combat.EncounterLogs import PUBLIC_KEY, TURN_KEY
-from tests._combat_ui import make_ui
+from tests._combat_ui import _ENCOUNTERS, make_ui
 
 MANY = 80
 
@@ -269,7 +269,7 @@ def test_a_continued_fight_opens_at_its_newest_line(tmp_path):
     fresh = make_ui(tmp_path, [])
     fresh._window.resize(1600, 1000)
     fresh._window.show()
-    fresh._load_log_from_path(str(ui.log_file))
+    fresh._load_log_from_path(str(ui.log_file), _ENCOUNTERS[ui])
     assert f"Line {MANY - 1}" in _settled(fresh)
     assert _bar(fresh).maximum() > 0
     assert _at_end(fresh)

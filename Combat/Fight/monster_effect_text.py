@@ -8,9 +8,8 @@ forces.
 
 This is read where content is written: by generate_monsters.py
 (monster_enum_format.format_ability_list), once for the stat block files
-written before the effects existed, and once as a saved fight loads, for an
-ability logged before them (monster_actions.upgrade_ability_keys). The fight
-itself reads the effects (MonsterAbility.combat_effects), never this text.
+written before the effects existed. The fight itself reads the effects
+(MonsterAbility.combat_effects), never this text.
 """
 
 from __future__ import annotations

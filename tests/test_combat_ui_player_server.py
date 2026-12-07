@@ -2584,15 +2584,6 @@ def test_the_player_screen_shows_a_summons_card(summoned):
     assert texts == [[], ["\n".join(_SUMMON_CARD)], []]
 
 
-def test_an_older_logs_companion_is_a_players_summon_too(summoned):
-    ui, _, tiger, _ = summoned
-    tiger["companion_of"] = tiger.pop("summon_of")
-    ui.settings.limited_player_view = True
-    ui._refresh_views()
-    assert _hp(_row_of(ui, "Tiger")) == ["12 / 30"]
-    assert _row_of(ui, "Tiger")["card"] == _SUMMON_CARD
-
-
 def test_a_summon_the_gm_still_hides_isnt_listed_or_read_about(summoned):
     ui, pirate, tiger, _ = summoned
     tiger["hidden_from_players"] = True

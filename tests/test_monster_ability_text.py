@@ -6,18 +6,14 @@ Notes/explicit-attributes-plan.md Phase 4.2)."""
 
 import importlib
 import inspect
-import json
 import pkgutil
 
 import Combat.Monsters
 from Combat.Fight.monster_actions import (
     ABILITY_SECTIONS,
     parse_action,
-    start_of_turn_traits,
-    upgrade_ability_keys,
 )
 from Combat.Fight.monster_effect_text import read_ability_fields
-from Combat.EncounterLogs import LogJSONEncoder
 from Combat.Tools.monster_enum_format import format_ability_list
 from Model.Creatures.Combatants import ExtendedCombatantData
 from Model.Creatures.MonsterAbilities import MonsterAbility, MonsterCast
@@ -126,54 +122,6 @@ def test_the_fields_drive_the_action():
     assert action.casts == (MonsterCast("Fear"),)
 
 
-def test_a_log_keeps_the_fields_set_and_leaves_out_the_rest():
-    ability = MonsterAbility(
-        "Spellcasting (2/Day)",
-        "x",
-        per_day=2,
-        casts=(MonsterCast("Hold Person", per_day=2),),
-    )
-    logged = json.loads(json.dumps(ability, cls=LogJSONEncoder))
-    assert logged == {
-        "type": "MonsterAbility",
-        "name": "Spellcasting (2/Day)",
-        "description": "x",
-        "per_day": 2,
-        "casts": [{"spell": "Hold Person", "level": None, "per_day": 2}],
-    }
-    assert MonsterAbility.from_dict(logged) == ability
-
-
-def test_an_old_logs_abilities_get_their_fields_once():
-    char = {
-        "traits": [
-            {
-                "name": "Regeneration",
-                "description": "It heals at the start of its turn.",
-            }
-        ],
-        "actions": [
-            {"name": "Rend", "description": "Melee Attack Roll: +5, reach 5 ft."},
-            {"name": "Fire Breath (Recharge 5-6)", "description": "x"},
-        ],
-        "legendary_actions": [
-            {"name": "Pounce", "description": "It makes one Rend attack."},
-            {"name": "Gaze (Costs 2 Actions)", "description": "It casts Fear."},
-        ],
-    }
-    loaded = upgrade_ability_keys(char)
-    assert loaded["actions"][1].recharge == 5
-    assert loaded["legendary_actions"][0].uses_ability == "Rend"
-    assert loaded["legendary_actions"][1].legendary_cost == 2
-    assert loaded["legendary_actions"][1].casts == (MonsterCast("Fear"),)
-    assert start_of_turn_traits(char) == [
-        ("Regeneration", "It heals at the start of its turn.")
-    ]
-    # One with a field set is left as it is, even where its text differs.
-    kept = {"name": "Breath (Recharge 5-6)", "description": "x", "recharge": 4}
-    assert upgrade_ability_keys({"actions": [kept]})["actions"][0].recharge == 4
-
-
 def test_the_generator_writes_the_fields():
     monster = {
         "actions": [
@@ -200,9 +148,7 @@ def _stat_blocks():
 def test_every_abilitys_fields_say_what_its_text_says():
     """The fight reads the fields; the name and text are shown. An ability
     whose text gives a recharge, uses, cost, spell, ... must have the field
-    too (generate_monsters.py writes them; a homebrew one, by hand). It's
-    also what lets an old log's abilities be read once as they load
-    (upgrade_ability_keys)."""
+    too (generate_monsters.py writes them; a homebrew one, by hand)."""
     wrong = {}
     for monster in _stat_blocks():
         for section in ABILITY_SECTIONS:
