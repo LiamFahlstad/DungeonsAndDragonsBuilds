@@ -52,6 +52,7 @@ from Model.Content.CombatEffect import (
 )
 from Model.Creatures.MonsterAbilities import (
     AttackAbility,
+    AttackDistances,
     LegendaryResistance,
     MeleeAttack,
     MeleeOrRangedAttack,
@@ -179,10 +180,12 @@ def test_the_three_attacks_state_their_reach_and_range():
         "Melee or Ranged Attack Roll: +4 (with Advantage in dim light), reach 5 ft."
         " or range 20/60 ft. Hit:" in either.description
     )
-    assert melee.stated_reach_and_range() == (10, None, None)
-    assert ranged.stated_reach_and_range() == (None, 80, 320)
-    assert either.stated_reach_and_range() == (5, 20, 60)
-    assert replace(either, reach_ft=15).stated_reach_and_range() == (15, 20, 60)
+    assert melee.stated_distances() == AttackDistances(reach_ft=10)
+    assert ranged.stated_distances() == AttackDistances(None, 80, 320)
+    assert either.stated_distances() == AttackDistances(5, 20, 60)
+    assert replace(either, reach_ft=15).stated_distances() == AttackDistances(
+        15, 20, 60
+    )
 
 
 def test_a_saving_throw_effect_builds_its_row_from_its_fields():

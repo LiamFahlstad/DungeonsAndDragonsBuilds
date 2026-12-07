@@ -10,31 +10,12 @@ from Model.Content.CombatEffect import (
     CombatEffect,
     EffectRoll,
 )
-from Model.Creatures.MonsterAbilities.Base import MonsterAbility
+from Model.Creatures.MonsterAbilities.Base import AttackDistances, MonsterAbility
 from Model.Creatures.MonsterAbilities.StatBlockText import (
     damage_text,
     joined,
-    range_text,
     signed,
 )
-
-
-@dataclass(frozen=True)
-class AttackDistances:
-    """How far an attack reaches or shoots, None for what it lacks."""
-
-    reach_ft: Optional[int] = None
-    range_ft: Optional[int] = None
-    long_range_ft: Optional[int] = None
-
-    def text(self) -> str:
-        """ "reach 5 ft.", "range 80/320 ft." or "reach 5 ft. or range 30 ft." """
-        parts = []
-        if self.reach_ft is not None:
-            parts.append(f"reach {self.reach_ft} ft.")
-        if self.range_ft is not None:
-            parts.append(f"range {range_text(self.range_ft, self.long_range_ft)}")
-        return " or ".join(parts)
 
 
 @dataclass(kw_only=True, repr=False)

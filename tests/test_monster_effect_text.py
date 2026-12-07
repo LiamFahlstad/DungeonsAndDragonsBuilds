@@ -16,8 +16,8 @@ from Combat.Fight.monster_actions import parse_action
 from Combat.Fight.monster_effect_text import (
     EFFECT_SECTIONS,
     read_ability_effects,
+    read_distances,
     read_effects,
-    read_reach_and_range,
     reads_effects,
 )
 from Combat.Tools.monster_enum_format import format_ability_list
@@ -284,7 +284,7 @@ def test_every_attack_says_how_far_it_goes():
                 action = parse_action(ability)
                 if action.to_hit is None:
                     continue
-                said = read_reach_and_range(ability.description)
+                said = read_distances(ability.description)
                 if action.stated_range != said:
                     wrong.append(
                         f"{block.combatant_type}: {ability.name}"

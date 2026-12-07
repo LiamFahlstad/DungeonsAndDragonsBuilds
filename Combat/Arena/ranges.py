@@ -40,6 +40,7 @@ from Core.Definitions import Condition
 from Core.Weapons import WEAPON_RANGES_FT, WeaponProperty
 from Model.Content.CombatModifiers import D20Mode, D20Test, Modifier, RollMode
 from Model.Content.Weapon import AbstractWeapon
+from Model.Creatures.MonsterAbilities import AttackDistances
 
 # Rules Glossary, Reach: 5 feet, 10 with a Reach weapon.
 MELEE_REACH_FT = 5
@@ -83,16 +84,18 @@ class AttackRange:
         return " or ".join(parts)
 
 
-def stated_range(
-    stated: tuple[int | None, int | None, int | None] | None, name: str = ""
-) -> AttackRange | None:
-    """The AttackRange of an attack's (reach_ft, range_ft, long_range_ft)
-    fields (MonsterAbility.stated_reach_and_range, an EffectOption's
-    reach_and_range); None for an attack without them."""
+def stated_range(stated: AttackDistances | None, name: str = "") -> AttackRange | None:
+    """The AttackRange of the distances an attack states
+    (MonsterAbility.stated_distances, an EffectOption's distances); None for
+    an attack without them."""
     if stated is None:
         return None
-    reach, normal, far = stated
-    return AttackRange(reach_ft=reach, normal_ft=normal, long_ft=far, what=name)
+    return AttackRange(
+        reach_ft=stated.reach_ft,
+        normal_ft=stated.range_ft,
+        long_ft=stated.long_range_ft,
+        what=name,
+    )
 
 
 def monster_action_range(

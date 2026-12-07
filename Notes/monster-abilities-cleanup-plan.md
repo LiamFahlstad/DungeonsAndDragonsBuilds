@@ -505,7 +505,24 @@ could encode one. Today neither receives an ability: logs keep monsters as FROM_
 - `dialogs_mixin.py:229` tests `isinstance(ab, AttackAbility)`.
 
 **Verify:** the arena range, monster effect text and picker tests; pyright on `Combat`.
-**Status:** not started.
+**Status:** done (2026-12-07). Snapshot byte-identical to Step 10's (`after10.jsonl`).
+pyright: 0 errors on `Model/Creatures` and the changed tests; on `Combat` only DI-149
+(`turn_panel_mixin.py`). Tests: the baseline files, the arena and stat-text tests, and every
+test file that imports `effect_options`, `monster_actions`, `dialogs_mixin` or `EffectOption`
+(2641 + 175) pass. Done beyond the bullets:
+- `AttackDistances.stated_by(effect)` reads one attack effect's distances. Both
+  `MonsterAbility.stated_distances()` and `effect_options` used to repeat that check; now both
+  call it.
+- `EffectOption.reach_and_range` is renamed `distances` (in `Combat/Fight/saves.py`, which
+  the plan's file list missed).
+- `monster_effect_text.read_reach_and_range()` returned the same bare tuple (always, with
+  Nones). It is now `read_distances() -> AttackDistances`, so
+  `test_every_attack_says_how_far_it_goes` compares two AttackDistances.
+- `AttackDistances` is exported from the package.
+Left: `Combat/Arena/ranges.AttackRange` (`reach_ft`, `normal_ft`, `long_ft`, `what`) repeats
+AttackDistances' three numbers under other names and `text` writes the same phrase. Folding
+it into AttackDistances touches every weapon and spell range in `ranges.py`; that is
+combat-arena work, not this plan's.
 
 
 ---
@@ -553,3 +570,6 @@ None open. Answered:
 - 2026-12-07, Step 10: the first grep for `.replace(` callers filtered out
   `tests/_combat_ui.py:64`, which the combat UI tests then caught. To find a method's
   callers, grep for `\.replace\((\*\*|[a-z_]+=)` rather than excluding string uses.
+- 2026-12-07, Step 11: grepping for the tuple's shape, not only for the names the plan
+  listed, found two more holders of it (`EffectOption.reach_and_range` in `saves.py` and
+  `read_reach_and_range`). All Steps are done; the plan is finished.

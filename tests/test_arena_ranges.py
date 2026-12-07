@@ -34,11 +34,12 @@ from Combat.Arena.ranges import (
 from Combat.Effects.modifiers import attack_plan
 from Combat.Fight.monster_actions import parse_action
 from Combat.Effects.sight import NO_SIGHT
-from Combat.Fight.monster_effect_text import read_effects, read_reach_and_range
+from Combat.Fight.monster_effect_text import read_distances, read_effects
 from Core.Definitions import Ability, DamageType
 from Model.Content.CombatEffect import CombatDamage, CombatEffect, EffectRoll
 from Model.Content.CombatModifiers import AttackKind
 from Model.Creatures.MonsterAbilities import (
+    AttackDistances,
     MeleeAttack,
     MeleeOrRangedAttack,
     MonsterAbility,
@@ -76,30 +77,26 @@ def _check(attack, attacker, target, *others):
 def test_a_stat_blocks_attack_text_is_read_for_its_reach_or_range():
     """Where content is written (generate_monsters.py, an old log as it
     loads): the reach and range an attack states before its "Hit:"."""
-    read = read_reach_and_range
-    assert read("Melee Attack Roll: +6, reach 10 ft. Hit: 9 (1d10 + 4).") == (
-        10,
-        None,
-        None,
+    read = read_distances
+    assert read(
+        "Melee Attack Roll: +6, reach 10 ft. Hit: 9 (1d10 + 4)."
+    ) == AttackDistances(reach_ft=10)
+    assert read("Ranged Attack Roll: +4, range 80/320 ft. Hit: 5.") == AttackDistances(
+        None, 80, 320
     )
-    assert read("Ranged Attack Roll: +4, range 80/320 ft. Hit: 5.") == (None, 80, 320)
     assert read("Ranged Weapon Attack: +7 to hit, range 150/600 ft.") == (
-        None,
-        150,
-        600,
+        AttackDistances(None, 150, 600)
     )
-    assert read("Melee or Ranged Attack Roll: +4, reach 5 ft. or range 20/60 ft.") == (
-        5,
-        20,
-        60,
-    )
-    assert read("Melee Attack Roll: +5, reach 5 feet. Hit: 5.") == (5, None, None)
+    assert read(
+        "Melee or Ranged Attack Roll: +4, reach 5 ft. or range 20/60 ft."
+    ) == AttackDistances(5, 20, 60)
+    assert read("Melee Attack Roll: +5, reach 5 feet. Hit: 5.") == AttackDistances(5)
     # What its hit does isn't its reach.
     assert read(
         "Melee Attack Roll: +5, reach 5 ft. Hit: 5. It pulls the target up to"
         " 15 feet, within range 30 ft. of it."
-    ) == (5, None, None)
-    assert read("The dragon exhales fire in a 60-foot Cone.") == (None, None, None)
+    ) == AttackDistances(5)
+    assert read("The dragon exhales fire in a 60-foot Cone.") == AttackDistances()
 
 
 def test_the_reader_writes_an_attacks_reach_and_range_on_its_effect():

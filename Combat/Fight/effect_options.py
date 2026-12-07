@@ -49,6 +49,7 @@ from Model.Content.UnarmedStrikeEffects import (
 )
 from Model.Content.Weapon import AbstractWeapon
 from Model.Content.WeaponMasteryEffects import MASTERY_RULES, mastery_effects
+from Model.Creatures.MonsterAbilities import AttackDistances
 
 from .row_notes import effect_notes
 from .monster_actions import (
@@ -1461,11 +1462,7 @@ def _described_option(
         area=effect.area or default_area,
         ignores_cover=effect.ignores_cover,
         gates=effect.gates,
-        reach_and_range=(
-            (effect.reach_ft, effect.range_ft, effect.long_range_ft)
-            if effect.reach_ft is not None or effect.range_ft is not None
-            else None
-        ),
+        distances=AttackDistances.stated_by(effect),
         **fields,
     )
 
@@ -1754,8 +1751,8 @@ def pick_attack_range(
     if spell is not None:
         text = f"{option.tooltip} {spell.description}"
         return spell_attack_range(spell_range_ft(spell), text, spell.name)
-    if option.reach_and_range is not None:
-        return stated_range(option.reach_and_range, option.name)
+    if option.distances is not None:
+        return stated_range(option.distances, option.name)
     if option.monster_action is not None:
         return monster_action_range(option.monster_action, option.name)
     return None

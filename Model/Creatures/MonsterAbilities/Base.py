@@ -1,5 +1,5 @@
-"""MonsterAbility, the dataclass every stat-block ability is, and MonsterCast,
-a spell one casts.
+"""MonsterAbility, the dataclass every stat-block ability is; MonsterCast,
+a spell one casts; and AttackDistances, how far an attack goes.
 
 Every ability is a dataclass, so `dataclasses.replace`, `==` and
 `dataclasses.fields` work on all of them. A structured subclass writes some
@@ -9,6 +9,7 @@ from dataclasses import KW_ONLY, dataclass, fields
 from typing import Optional
 
 from Model.Content.CombatEffect import CombatEffect, EffectRoll
+from Model.Creatures.MonsterAbilities.StatBlockText import range_text
 
 
 @dataclass(frozen=True)
@@ -21,6 +22,34 @@ class MonsterCast:
     spell: str
     level: Optional[int] = None
     per_day: Optional[int] = None
+
+
+@dataclass(frozen=True)
+class AttackDistances:
+    """How far an attack reaches or shoots, None for what it lacks."""
+
+    reach_ft: Optional[int] = None
+    range_ft: Optional[int] = None
+    long_range_ft: Optional[int] = None
+
+    @classmethod
+    def stated_by(cls, effect: CombatEffect) -> "AttackDistances | None":
+        """The distances an attack effect states; None for an effect that
+        isn't an attack or states neither a reach nor a range."""
+        if effect.roll != EffectRoll.ATTACK:
+            return None
+        if effect.reach_ft is None and effect.range_ft is None:
+            return None
+        return cls(effect.reach_ft, effect.range_ft, effect.long_range_ft)
+
+    def text(self) -> str:
+        """ "reach 5 ft.", "range 80/320 ft." or "reach 5 ft. or range 30 ft." """
+        parts = []
+        if self.reach_ft is not None:
+            parts.append(f"reach {self.reach_ft} ft.")
+        if self.range_ft is not None:
+            parts.append(f"range {range_text(self.range_ft, self.long_range_ft)}")
+        return " or ".join(parts)
 
 
 @dataclass(repr=False)
@@ -65,17 +94,13 @@ class MonsterAbility:
     uses_ability: str = ""
     moves_first: bool = False
 
-    def stated_reach_and_range(
-        self,
-    ) -> tuple[Optional[int], Optional[int], Optional[int]] | None:
-        """(reach_ft, range_ft, long_range_ft) of its first attack effect that
-        states a reach or a range, a None for each it lacks; None when no
-        attack effect states either."""
+    def stated_distances(self) -> AttackDistances | None:
+        """The distances of its first attack effect that states a reach or a
+        range; None when no attack effect states either."""
         for effect in self.combat_effects:
-            if effect.roll != EffectRoll.ATTACK:
-                continue
-            if effect.reach_ft is not None or effect.range_ft is not None:
-                return effect.reach_ft, effect.range_ft, effect.long_range_ft
+            distances = AttackDistances.stated_by(effect)
+            if distances is not None:
+                return distances
         return None
 
     def __repr__(self) -> str:

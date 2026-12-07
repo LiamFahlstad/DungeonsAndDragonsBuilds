@@ -18,6 +18,7 @@ from Combat.Fight.effect_options import MONSTER_ACTION, pick_attack_range
 from Combat.Fight.monster_actions import DamageRoll, MonsterAction
 from Combat.Fight.saves import ATTACK_ROLL, CustomEffect, EffectOption
 from Core.Definitions import DamageType
+from Model.Creatures.MonsterAbilities import AttackDistances
 from tests._combat_ui import make_ui
 
 PIERCING = DamageType.PIERCING.value
@@ -28,14 +29,14 @@ SHORTBOW = MonsterAction(
     "Ranged Attack Roll: +0, range 20/60 ft. Hit: 5 (1d6 + 2) Piercing damage.",
     to_hit=0,
     damage=(DamageRoll("1d6 + 2", "Piercing"),),
-    stated_range=(None, 20, 60),
+    stated_range=AttackDistances(range_ft=20, long_range_ft=60),
 )
 CLAWS = MonsterAction(
     "Claws",
     "Melee Attack Roll: +0, reach 5 ft. Hit: 5 Slashing damage.",
     to_hit=0,
     damage=(DamageRoll("1d6", "Slashing"),),
-    stated_range=(5, None, None),
+    stated_range=AttackDistances(reach_ft=5),
 )
 
 

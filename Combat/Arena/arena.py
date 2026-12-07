@@ -685,9 +685,9 @@ def reach_ft(char: dict) -> int:
     reaches = [5]
     for key in _STAT_BLOCK_SECTIONS:
         for ability in char.get(key) or ():
-            stated = ability.stated_reach_and_range()
-            if stated is not None and stated[0] is not None:
-                reaches.append(int(stated[0]))
+            stated = ability.stated_distances()
+            if stated is not None and stated.reach_ft is not None:
+                reaches.append(stated.reach_ft)
     for weapon in char.get("_weapons_objects") or ():
         if WeaponProperty.REACH in weapon.properties:
             reaches.append(10)

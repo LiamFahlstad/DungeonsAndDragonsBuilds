@@ -31,10 +31,8 @@ from Model.Content.CombatEffect import EffectRoll
 from Model.Content.Weapon import AbstractWeapon
 from Model.Creatures.Combatants import DamageTypeEntry
 from Model.Creatures.MonsterAbilities import (
-    MeleeAttack,
-    MeleeOrRangedAttack,
+    AttackAbility,
     MonsterAbility,
-    RangedAttack,
     SavingThrowEffect,
 )
 from Combat.Rules import Rule, group_by_category, load_rules
@@ -226,7 +224,7 @@ def _ability_roll(
     `spell_save_dc`. A summon's "equals your spell save DC" (dc None) is
     no number, so it has none, and neither has an ability with nothing to
     roll (Multiattack, most traits)."""
-    if isinstance(ab, (MeleeAttack, RangedAttack, MeleeOrRangedAttack)):
+    if isinstance(ab, AttackAbility):
         return ("hit", ab.attack_bonus)
     if isinstance(ab, SavingThrowEffect) and ab.dc is not None:
         return ("save", ab.dc)

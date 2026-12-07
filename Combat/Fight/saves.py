@@ -34,6 +34,7 @@ from Model.Content.CombatEffect import (
 from Model.Content.CombatGates import CombatGates
 from Model.Content.CombatModifiers import Evasion, Modifier
 from Model.Content.CombatTriggers import CombatTrigger
+from Model.Creatures.MonsterAbilities import AttackDistances
 
 from .amounts import AmountError, parse_damage
 from .attack_rolls import AttackRoll, rolled_attack
@@ -288,9 +289,9 @@ class EffectOption:
     # What it rolls takes no benefit from Half Cover or Three-Quarters Cover
     # (CombatEffect.ignores_cover: Sacred Flame).
     ignores_cover: bool = False
-    # Its attack's (reach_ft, range_ft, long_range_ft), from its CombatEffect
-    # (CombatEffect.reach_ft, ...); None when that states neither.
-    reach_and_range: tuple[int | None, int | None, int | None] | None = None
+    # How far its attack goes, as its CombatEffect states
+    # (AttackDistances.stated_by); None when that states neither.
+    distances: AttackDistances | None = None
     # Who it works on, and how a target's save goes by what the target is
     # (CombatEffect.gates: Hold Person's Humanoids only), settled per target
     # by gates.py.

@@ -16,7 +16,11 @@ from Model.Creatures.MonsterAbilities.Attacks import (
     MeleeOrRangedAttack,
     RangedAttack,
 )
-from Model.Creatures.MonsterAbilities.Base import MonsterAbility, MonsterCast
+from Model.Creatures.MonsterAbilities.Base import (
+    AttackDistances,
+    MonsterAbility,
+    MonsterCast,
+)
 from Model.Creatures.MonsterAbilities.SavingThrows import SavingThrowEffect
 from Model.Creatures.MonsterAbilities.Traits import (
     Amphibious,
@@ -38,6 +42,7 @@ from Model.Creatures.MonsterAbilities.Traits import (
 __all__ = [
     "Amphibious",
     "AttackAbility",
+    "AttackDistances",
     "CastSpellLegendaryAction",
     "Flyby",
     "Illumination",

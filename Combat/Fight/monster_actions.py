@@ -14,7 +14,11 @@ from Core.Definitions import DamageType
 from Core.Dice import Dice
 from Model.Content.CombatEffect import CombatEffect, EffectRoll, attack_kind_of
 from Model.Content.CombatModifiers import AttackKind
-from Model.Creatures.MonsterAbilities import MonsterAbility, MonsterCast
+from Model.Creatures.MonsterAbilities import (
+    AttackDistances,
+    MonsterAbility,
+    MonsterCast,
+)
 from Model.Creatures.MonsterAbilityText import name_alone
 
 # The stat blocks don't record this; nearly every legendary creature has 3.
@@ -67,9 +71,9 @@ class MonsterAction:
     # one per way to use it, each a picker row; () for one that has nothing
     # to apply (Multiattack).
     effects: tuple[CombatEffect, ...] = ()
-    # Its attack's (reach_ft, range_ft, long_range_ft): its attack effect's
-    # fields (MonsterAbility.stated_reach_and_range); None when it states neither.
-    stated_range: tuple[int | None, int | None, int | None] | None = None
+    # How far its attack goes, as its attack effect states
+    # (MonsterAbility.stated_distances); None when it states neither.
+    stated_range: AttackDistances | None = None
     # The spells it casts, and the other ability it makes or uses
     # (MonsterAbility's fields of those names).
     casts: tuple[MonsterCast, ...] = ()
@@ -88,7 +92,7 @@ class MonsterAction:
         neither."""
         if self.to_hit is None or self.stated_range is None:
             return None
-        return attack_kind_of(self.stated_range[0], self.stated_range[1])
+        return attack_kind_of(self.stated_range.reach_ft, self.stated_range.range_ft)
 
     @property
     def is_rollable(self) -> bool:
@@ -175,7 +179,7 @@ def parse_action(ability: MonsterAbility, legendary: bool = False) -> MonsterAct
         recharge_on=ability.recharge,
         per_day=ability.per_day,
         legendary_cost=ability.legendary_cost if legendary else 0,
-        stated_range=ability.stated_reach_and_range(),
+        stated_range=ability.stated_distances(),
         casts=ability.casts,
         uses_ability=ability.uses_ability,
         moves_first=ability.moves_first,

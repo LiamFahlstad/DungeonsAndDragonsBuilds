@@ -15,7 +15,7 @@ written before the effects existed. The fight itself reads the effects
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from functools import lru_cache
 
 from Combat.Fight.effect_options import (
@@ -44,7 +44,7 @@ from Model.Content.CombatEffect import (
     TurnOf,
 )
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
-from Model.Creatures.MonsterAbilities import MonsterAbility
+from Model.Creatures.MonsterAbilities import AttackDistances, MonsterAbility
 from Model.Creatures.MonsterAbilityText import name_alone, read_ability
 
 # The sections whose abilities the picker lists (a trait only with effects
@@ -295,18 +295,16 @@ def _damage_rolls(
     return tuple(rolls), text[position:].strip(" ,.")
 
 
-def read_reach_and_range(
-    description: str,
-) -> tuple[int | None, int | None, int | None]:
-    """(reach_ft, range_ft, long_range_ft) an attack's text states before
-    its "Hit:", a None for each it doesn't."""
+def read_distances(description: str) -> AttackDistances:
+    """The reach and range an attack's text states before its "Hit:", None
+    for each it doesn't."""
     head = description.split("Hit:", 1)[0]
     reach = _REACH.search(head)
     ranged = _RANGE.search(head)
-    return (
-        int(reach[1]) if reach else None,
-        int(ranged[1]) if ranged else None,
-        int(ranged[2]) if ranged and ranged[2] else None,
+    return AttackDistances(
+        reach_ft=int(reach[1]) if reach else None,
+        range_ft=int(ranged[1]) if ranged else None,
+        long_range_ft=int(ranged[2]) if ranged and ranged[2] else None,
     )
 
 
@@ -484,8 +482,7 @@ def read_effects(name: str, description: str) -> tuple[CombatEffect, ...]:
 def _reach_and_range_fields(description: str) -> dict:
     """An attack effect's reach_ft, range_ft and long_range_ft keywords, the
     ones its text states."""
-    reach, normal, far = read_reach_and_range(description)
-    found = {"reach_ft": reach, "range_ft": normal, "long_range_ft": far}
+    found = asdict(read_distances(description))
     return {key: feet for key, feet in found.items() if feet is not None}
 
 
