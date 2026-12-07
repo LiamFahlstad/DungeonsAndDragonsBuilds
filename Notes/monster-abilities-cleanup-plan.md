@@ -32,8 +32,8 @@ Line numbers refer to the file as of `b193282e`.
   Step 1 fixes it.
 - `tests/test_layering.py::test_imports_point_down`: the new modules may import only from
   `Core/` and `Model/`, never from `Combat/`.
-- Readable over short (the user's rule). No dynamic class factories, no metaprogramming
-  beyond the one existing signature reader.
+- Readable over short (the user's rule). No dynamic class factories and no metaprogramming;
+  standard dataclasses, not a signature reader of our own (Step 10).
 - Commit each finished step through `git-commit`.
 
 ## Current problems (inventory)
@@ -405,6 +405,108 @@ changed classes.
 - `MonsterAbilityText.py` into the package as `Reading.py`: **not done**. It would only move
   imports; the two docstrings already point at each other.
 
+---
+
+## Second pass: what is still hacky
+
+After Steps 0-9 the modules read better, but the base class still rests on tricks. The
+user's rule: clean, well-designed code beats short code, even when it takes refactoring and
+more lines. Line numbers in this table refer to `421b61b6`.
+
+| # | Problem | Where | Step |
+|---|---------|-------|------|
+| P20 | `arguments()`, `replace()`, `==` and `repr` rest on signature reflection. `ability_arguments()` reads each `__init__` with `inspect.signature` and `typing.get_type_hints`, unpacks the keys of the `**options` TypedDict, and relies on a convention that only a test enforces ("keep each argument as an attribute of the same name"). `use_defaults()` reads the base signature a second time for `repr`. Dataclasses do all of this already. | Base.py:118-181 | 10 |
+| P21 | `derived_options` is enforced only by the "got multiple values for keyword argument" error you get from a keyword passed beside `**options`. pyright can't see that, hence 4 `# pyright: ignore[reportCallIssue]`. | Regeneration, Rampage, Pounce, NamedAttackAction | 10 |
+| P22 | Two TypedDicts (`AbilityUse`, `AbilityOptions`) that differ by one key and exist only to type `**use` / `**options`. | Base.py:30-49 | 10 |
+| P23 | `AttackAbility.__init__` takes `roll`, `distances` and `bonus_note` without keeping them, hence "never build an AttackAbility itself: its repr and replace() wouldn't work". It also keeps a private `_distances` copy, and the 7 shared parameters are written out 4 times. | Attacks.py | 10 |
+| P24 | `LegendaryResistance` sets its default count by mutating the options dict in a chained assignment (`per_day = options["per_day"] = options.get("per_day") or 1`), which silently turns `per_day=None` into 1. `Rampage` builds its name from `options.get("per_day")`. | Traits.py:50, Actions.py:327 | 10 |
+| P25 | `__hash__ = None  # type: ignore`, and a hand-written `__eq__` over `vars()` that also compares the private copies. | Base.py:77-78, 129-132 | 10 |
+| P26 | `then()` glues a sentence on with a leading space (" It can ..."): the same fragment-gluing that P10 removed for the bonus note. | StatBlockText.then and its users | 10 |
+| P27 | `stated_reach_and_range()` returns a bare 3-tuple of Optionals, which callers index (`stated[0]`, `self.stated_range[1]`). The same shape is `EffectOption.reach_and_range` and the argument of `Combat/Arena/ranges.stated_range`. | Base.py:105, arena.py:688-690, monster_actions.py:72-91, ranges.py:86-104, effect_options.py:1758 | 11 |
+| P28 | `dialogs_mixin.py:229` tests `isinstance(ab, (MeleeAttack, RangedAttack, MeleeOrRangedAttack))` instead of `AttackAbility`. | Combat/CombatUIQt | 11 |
+
+## Step 10: Abilities are dataclasses
+
+**Goal:** P20-P26. Replace the reflection with standard dataclasses. They already provide what
+the reflection reimplements (the argument list, `replace`, `==`, the hash rule), and pyright
+understands them.
+
+Design (prototyped in the scratchpad first; the runtime and pyright both behave as intended):
+
+- `MonsterAbility` is a `@dataclass(repr=False)`. Its fields are `name` and `description`
+  (positional, as the 2000+ generated `MonsterAbility(name=..., description=...)` calls and the
+  positional test calls use them), then `KW_ONLY` and the 8 options with their defaults.
+  Gone: the hand-written `__init__`, `__eq__` and `__hash__`, `arguments()`, `use_defaults()`,
+  `ability_arguments()`, `derived_options`, `AbilityUse` and `AbilityOptions`.
+- Its one hand-written method is `__repr__`: the `__init__` fields (`dataclasses.fields`,
+  `init=True`) whose value differs from the default. Every subclass passes `repr=False` so that
+  it keeps this repr; the every-class test checks that.
+- `replace()` goes too; callers use `dataclasses.replace`
+  (`Combat/Tools/monster_enum_format.py:402`, tests).
+- A structured class declares its arguments as fields. What it writes (its name, text, effects,
+  `at_turn_start`, `uses_ability`, ...) are `field(init=False, default=...)` fields under a
+  "Written from the fields above" comment, set in `__post_init__`. A caller who passes a written
+  field gets a TypeError at runtime and an error from pyright; `dataclasses.replace` refuses
+  one too, and writes all of them again. (pyright wants a default on an `init=False` field
+  that overrides a field with a default. The default is never visible.)
+- `AttackAbility(MonsterAbility, ABC)` holds the 8 shared fields once (`attack_bonus_note` moves
+  up from MeleeOrRangedAttack, since any attack may have one), plus `roll: ClassVar[str]` and an
+  abstract `distances` property. `__post_init__` writes the text and the attack row. Every
+  field is set by then, so the old ordering trap can't come back. Each subclass is just its
+  `roll`, its distance fields and `distances`.
+- `LegendaryResistance` redeclares `per_day: Optional[int] = 1` and raises ValueError for
+  None instead of silently using 1. `Rampage` reads `self.per_day`.
+- `then()` becomes `joined(*parts)`: the non-empty parts joined with spaces
+  (`joined("The troll regains 10 Hit Points ...", self.exception_note)`), as
+  SavingThrowEffect already does inline.
+- Abilities stay mutable: a test assigns `combat_effects`, and freezing them would need
+  `object.__setattr__` in every `__post_init__`. The docstring says to change one with
+  `dataclasses.replace`, which writes its text again, and not to assign fields.
+- `.claude/skills/monster-stat-blocks/abilities.py` reads `dataclasses.fields` instead of
+  `ability_arguments`. The "Adding a new subclass" section of `monster-abilities.md`
+  describes the dataclass pattern.
+
+Revises Step 4's "decided against": dataclass inheritance removes the repetition that the
+TypedDict would have removed, without its problem with defaults. Also replaces Step 6's
+`derived_options` and its pyright ignores.
+
+**Verify:** snapshot names, descriptions and effects identical. `repr` may change only by
+leaving out arguments at their default and by field order (the options every ability takes
+come before the class's own fields). Argument names identical, apart from
+`attack_bonus_note` on MeleeAttack and RangedAttack. `dataclasses.replace(a) == a` for every
+ability. pyright clean on `Model/Creatures` and `Combat`; baseline tests pass.
+**Status:** done (2026-12-07). Snapshot (`C:/Users/46768/AppData/Local/Temp/claude/s/955438558406/scratchpad/ability_snapshot.py`, which
+now reads the arguments with `dataclasses.fields` when an ability is a dataclass;
+baseline `before10.jsonl`): names, descriptions and effects are identical for all 2449
+abilities, `dataclasses.replace(a) == a` holds for all of them, and only `repr` changed (defaults
+left out, options first) plus `attack_bonus_note` on MeleeAttack and RangedAttack. pyright:
+0 errors on `Model/Creatures` and the changed tests. On `Combat` the one error is DI-149
+(`turn_panel_mixin.py`, already in the tree). Tests: the baseline files, the arena and
+stat-text tests, and every `test_combat_ui_*` / `test_encounter*` file pass (1546).
+The package lost `ability_arguments`, `use_defaults`, `derived_options`, both TypedDicts, all
+four pyright ignores and the "never build an AttackAbility" warning. Callers changed:
+`Combat/Tools/monster_enum_format.py` and `tests/_combat_ui.py` use `dataclasses.replace`;
+`.claude/skills/monster-stat-blocks/abilities.py` reads `dataclasses.fields` (and now shows the
+options' defaults); `monster-abilities.md` describes the dataclass pattern. A behaviour change:
+`LegendaryResistance(per_day=None)` raises ValueError instead of silently using 1.
+Abilities are now dataclasses, so `LogJSONEncoder` and `SpellClassConverter.source_of`
+could encode one. Today neither receives an ability: logs keep monsters as FROM_KEY, and
+`source_of` only gets spells and effects.
+
+## Step 11: Attack distances as one value
+
+**Goal:** P27, P28.
+
+- `AttackDistances` moves to `Base.py`, since it's what `stated_reach_and_range()` returns
+  (renamed `stated_distances()`: `AttackDistances | None`).
+- `MonsterAction.stated_range`, the argument of `ranges.stated_range()` and
+  `EffectOption.reach_and_range` become `AttackDistances | None`. Callers read `.reach_ft`
+  and `.range_ft` instead of `[0]` and `[1]`.
+- `dialogs_mixin.py:229` tests `isinstance(ab, AttackAbility)`.
+
+**Verify:** the arena range, monster effect text and picker tests; pyright on `Combat`.
+**Status:** not started.
+
 
 ---
 
@@ -414,6 +516,10 @@ changed classes.
 - Keep the signature reflection (`ability_arguments`), the deliberate design of `f76e2f53`,
   but in one module with its convention written down.
 - Keep explicit, repeated `__init__` parameters over TypedDict tricks (Step 4).
+  Superseded by Step 10: abilities are dataclasses, so the shared fields are declared once
+  in AttackAbility and inherited, with no tricks.
+- Abilities are standard dataclasses, not our own signature reflection (Step 10). A
+  field the class writes is `field(init=False)`; nothing enforces a convention by test alone.
 - No data-driven trait factory (Step 7).
 
 ## Open questions
@@ -440,3 +546,10 @@ None open. Answered:
 - 2026-12-07, Step 1: `.claude/skills/monster-stat-blocks/monster-abilities.md` still says
   the combat log uses `to_dict`/`from_dict` (deleted in lean logs phase 3) and "reuse
   `_stat_block_dice`". Step 2 (helper names) and Step 3 (doc move) fix those lines.
+- 2026-12-07, second pass: the user found the result still hacky. Added P20-P28 and Steps
+  10-11. A probe of the dataclass design showed that pyright refuses a passed `init=False`
+  field and an abstract AttackAbility, and asks for a `default=` on an `init=False` field
+  that overrides a field with a default.
+- 2026-12-07, Step 10: the first grep for `.replace(` callers filtered out
+  `tests/_combat_ui.py:64`, which the combat UI tests then caught. To find a method's
+  callers, grep for `\.replace\((\*\*|[a-z_]+=)` rather than excluding string uses.

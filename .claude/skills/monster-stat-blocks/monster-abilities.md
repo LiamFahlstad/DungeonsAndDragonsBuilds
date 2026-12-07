@@ -9,12 +9,12 @@ python .claude/skills/monster-stat-blocks/abilities.py                    # ever
 python .claude/skills/monster-stat-blocks/abilities.py MeleeAttack Pounce # just these
 ```
 
-For each subclass this prints its constructor fields with defaults, whether `name` is derived, its docstring, and the exact text it generates. It reads the module itself, so it is always current. An earlier hand-copied reference here silently went stale: it missed seven subclasses and the second damage type on attacks.
+For each subclass this prints its fields with defaults, the options every ability takes, whether `name` is written by the class, its docstring, and the exact text it generates. It reads the module itself, so it is always current. An earlier hand-copied reference here silently went stale: it missed seven subclasses and the second damage type on attacks.
 
 ## Rules the code doesn't tell you
 
-- **Never pass `description=`** to a subclass; its `__init__` always builds it from the arguments. A subclass's arguments are keyword-only.
-- **Derived name** (the script marks it): don't pass `name=`. Pass `creature_name=` (the monster's lowercase self-reference, e.g. `"aboleth"`, `"young gold dragon"`) and any `name_suffix=` / `per_day=` the name is built from (`LegendaryResistance` and `Rampage` build their "(3/Day)" from the `per_day` the combat UI counts, so it's written once). A field the class works out itself (its `derived_options`: an attack's or save's `combat_effects`, `Regeneration`'s `at_turn_start`, `NamedAttackAction`'s `uses_ability`) is a TypeError when passed.
+- **Never pass `description=`** to a subclass; the class always writes it from its fields. A subclass's arguments are keyword-only.
+- **Derived name** (the script marks it): don't pass `name=`. Pass `creature_name=` (the monster's lowercase self-reference, e.g. `"aboleth"`, `"young gold dragon"`) and any `name_suffix=` / `per_day=` the name is built from (`LegendaryResistance` and `Rampage` build their "(3/Day)" from the `per_day` the combat UI counts, so it's written once). A field the class writes itself (an attack's or save's `combat_effects`, `Regeneration`'s `at_turn_start`, `NamedAttackAction`'s `uses_ability`) is a TypeError when passed, and pyright flags it. To change an ability, use `dataclasses.replace(ability, hp=10)`: it writes those fields again.
 - **Free name** (attacks, `SavingThrowEffect`, `CastSpellLegendaryAction`, `NamedAttackAction`): pass the flavour name (`"Bite"`, `"Chain Lash (Costs 1 Action)"`).
 - **A proper-name monster** whose text omits "The" ("Garron makes two..."): set `use_article=False` where the class has it (`Multiattack`, `NamedAttackAction`) and pass the exact display name as `creature_name`.
 - **An attack's damage is `damage=`**, one `CombatDamage` per damage type, as its attack row has it: `damage=(CombatDamage("2d8 + 5", DamageType.PIERCING), CombatDamage("1d8", DamageType.FIRE))` writes "14 (2d8 + 5) Piercing damage plus 4 (1d8) Fire damage". It is required, and each needs its `damage_type`. A `SavingThrowEffect`'s `damage=` is the same, for what a failure deals (optional: leave it out for a condition-only save); `half_on_success=True` writes "Success: Half damage." ("Half damage only." when `failure_effect` says more), so don't also write it in `success_effect`. A damage type to choose, or damage written as prose, isn't a clean fit: keep a plain `MonsterAbility`.
@@ -107,23 +107,24 @@ MonsterAbility(
 Add one only for a pattern with 3+ real occurrences that no subclass covers, or when the user asks. A one-off is simpler as plain text. (Frightful Presence was checked and rejected: its real stat blocks split across two inconsistent phrasings with fewer than 3 occurrences each. Re-check before proposing it again.)
 
 ```python
+@dataclass(kw_only=True, repr=False)
 class NewPattern(MonsterAbility):
-    """One-line description of the stat-block pattern this models."""
+    """The sentence it writes, with X for the creature, and when it fits."""
 
-    def __init__(
-        self,
-        *,
-        creature_name: str = "creature",
-        # ...whatever varies between instances...
-        **options: Unpack[AbilityOptions],
-    ):
-        self.creature_name = creature_name  # keep every argument under its own name
-        super().__init__("...", f"The {creature_name} ...", **options)
+    creature_name: str = "creature"
+    # ...whatever varies between instances...
+    # Written by the class, not passed in:
+    name: str = field(init=False, default="New Pattern")
+    description: str = field(init=False)
+
+    def __post_init__(self) -> None:
+        self.description = f"{subject(self.creature_name)} ..."
 ```
 
-- These are plain classes, not dataclasses. `ability_arguments()` reads a class's arguments from its `__init__` signature, and `arguments()`, `replace()`, `==` and `repr` rely on it. So **keep every named argument on `self` under its own name**, and pass the rest on with `**options: Unpack[AbilityOptions]` (or `**use: Unpack[AbilityUse]` for a class that builds its own `combat_effects`, like the attacks and `SavingThrowEffect`). `tests/test_monster_combat_effects.py` checks both.
-- When the class works out one of the options every ability takes from its own arguments (its `combat_effects`, an `at_turn_start` that is its text, the `uses_ability` its text names), pass it to `super().__init__` and list it in `derived_options`, so `replace()` works it out again and a caller can't pass a second copy. Mark the `**options` line `# pyright: ignore[reportCallIssue]` with a comment, as `Regeneration` does.
+- Every ability is a dataclass, so `dataclasses.replace`, `==` and `dataclasses.fields` work on it with no code of its own. Pass `repr=False` so it keeps `MonsterAbility`'s short repr; `tests/test_monster_combat_effects.py` checks that, and that `replace` makes it again.
+- Declare its arguments as fields. It also takes the options every ability takes (`recharge=`, `per_day=`, `combat_effects=`, ...), which it inherits.
+- Declare each field it writes from the others as `field(init=False)`, under the "Written by the class, not passed in" comment: `name` and `description`, and any option it works out itself (`combat_effects` for a roll, `at_turn_start` for a trait whose text is its reminder, `uses_ability` for "makes one X attack"). Set them in `__post_init__`, where every field is already set. pyright asks for a `default=` on one that overrides a field with a default (`field(init=False, default="")`). A caller can't pass a written field, and `replace` writes it again.
 - Place it at the end of the package module it belongs to (`Traits.py` for a passive trait, `Actions.py` for an action, bonus or legendary action, `Attacks.py` / `SavingThrows.py` for a roll), add it to the imports and `__all__` in the package's `__init__.py`, and give it a docstring that says when it fits. `abilities.py` shows the docstring to every future user.
 - Derive `name` only when it is always the same templated text. Take `name` as an argument when it varies per monster (like an attack's name).
-- Write phrases with the functions in `StatBlockText.py` (`dice_with_average` for "7 (1d10 + 2)", `damage_text`, `range_text`, `signed`, `then`, `name_with_note`, `subject`) instead of new f-string patterns.
+- Write phrases with the functions in `StatBlockText.py` (`dice_with_average` for "7 (1d10 + 2)", `damage_text`, `range_text`, `signed`, `joined`, `name_with_note`, `subject`) instead of new f-string patterns.
 - Then convert the monsters that motivated it, and verify as above.

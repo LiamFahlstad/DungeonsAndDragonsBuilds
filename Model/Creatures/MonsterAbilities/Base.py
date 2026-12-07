@@ -1,21 +1,17 @@
-"""MonsterAbility, the options every ability takes, and the reflection that
-reads a class's arguments from its signature.
+"""MonsterAbility, the dataclass every stat-block ability is, and MonsterCast,
+a spell one casts.
 
-The one convention the reflection relies on: a class keeps each `__init__`
-argument as an attribute of the same name (`self.creature_name =
-creature_name`). `arguments()`, `replace()`, `==` and `repr` are built on
-it, and test_every_ability_keeps_the_arguments_it_is_made_with checks it."""
+Every ability is a dataclass, so `dataclasses.replace`, `==` and
+`dataclasses.fields` work on all of them. A structured subclass writes some
+fields itself (its text, its effects) from the others; see MonsterAbility."""
 
-import functools
-import inspect
-import typing
-from dataclasses import dataclass as dataclass_decorator
-from typing import Any, ClassVar, Optional, Self, TypedDict
+from dataclasses import KW_ONLY, dataclass, fields
+from typing import Optional
 
 from Model.Content.CombatEffect import CombatEffect, EffectRoll
 
 
-@dataclass_decorator(frozen=True)
+@dataclass(frozen=True)
 class MonsterCast:
     """A spell a MonsterAbility casts: its name as the spell list has it,
     the level it's cast at when the text says ("level 3 version"), and its
@@ -27,28 +23,7 @@ class MonsterCast:
     per_day: Optional[int] = None
 
 
-class AbilityUse(TypedDict, total=False):
-    """How an ability is used, which every MonsterAbility takes as keywords
-    (MonsterAbility explains each): what a structured subclass passes on
-    with `**use`."""
-
-    recharge: Optional[int]
-    per_day: Optional[int]
-    legendary_cost: int
-    at_turn_start: str
-    casts: tuple[MonsterCast, ...]
-    uses_ability: str
-    moves_first: bool
-
-
-class AbilityOptions(AbilityUse, total=False):
-    """AbilityUse and the ability's combat effects: what a structured
-    subclass that doesn't build its effects (a fixed-text trait) passes on
-    with `**options`."""
-
-    combat_effects: tuple[CombatEffect, ...]
-
-
+@dataclass(repr=False)
 class MonsterAbility:
     """One entry of a stat block (a trait, action, reaction, ...): its name and
     text as written, and what the combat UI acts on, so the fight never reads
@@ -67,40 +42,28 @@ class MonsterAbility:
     - `moves_first`: it moves before using that ability.
 
     The name keeps its "(Recharge 5-6)" or "(2/Day)" for display. Write a
-    plain MonsterAbility for text no structured subclass fits."""
+    plain MonsterAbility for text no structured subclass fits.
 
-    # The options every ability takes that this class works out from its own
-    # arguments (an attack's combat_effects, Regeneration's at_turn_start).
-    # They aren't its arguments, and passing one is a TypeError.
-    derived_options: ClassVar[frozenset[str]] = frozenset()
+    A structured subclass is a dataclass too (`@dataclass(kw_only=True,
+    repr=False)`, so it keeps this repr). It declares its arguments as
+    fields, then, under "Written by the class, not passed in", the fields it
+    writes as `field(init=False)`: a fixed one with its value as default,
+    the others set in `__post_init__` (pyright asks for a default on one that
+    overrides a field with a default). Passing a written field is an error.
+    Change an ability with `dataclasses.replace`, which writes them again;
+    assigning a field would leave its text stale."""
 
-    # Mutable, and equal by value: not usable as a set member or dict key.
-    __hash__ = None  # type: ignore[assignment]
-
-    def __init__(
-        self,
-        name: str,
-        description: str,
-        *,
-        combat_effects: tuple[CombatEffect, ...] = (),
-        recharge: Optional[int] = None,
-        per_day: Optional[int] = None,
-        legendary_cost: int = 1,
-        at_turn_start: str = "",
-        casts: tuple[MonsterCast, ...] = (),
-        uses_ability: str = "",
-        moves_first: bool = False,
-    ):
-        self.name = name
-        self.description = description
-        self.combat_effects = combat_effects
-        self.recharge = recharge
-        self.per_day = per_day
-        self.legendary_cost = legendary_cost
-        self.at_turn_start = at_turn_start
-        self.casts = casts
-        self.uses_ability = uses_ability
-        self.moves_first = moves_first
+    name: str
+    description: str
+    _: KW_ONLY
+    combat_effects: tuple[CombatEffect, ...] = ()
+    recharge: Optional[int] = None
+    per_day: Optional[int] = None
+    legendary_cost: int = 1
+    at_turn_start: str = ""
+    casts: tuple[MonsterCast, ...] = ()
+    uses_ability: str = ""
+    moves_first: bool = False
 
     def stated_reach_and_range(
         self,
@@ -115,67 +78,12 @@ class MonsterAbility:
                 return effect.reach_ft, effect.range_ft, effect.long_range_ft
         return None
 
-    def arguments(self) -> dict[str, Any]:
-        """The arguments it was made with (ability_arguments), as it holds
-        them now: what makes the same ability again."""
-        return {name: getattr(self, name) for name in ability_arguments(type(self))}
-
-    def replace(self, **changes: Any) -> Self:
-        """The same ability made again with `changes` to its arguments, as
-        dataclasses.replace does: what a structured one builds from them
-        (its text, an attack's effects) is built anew."""
-        return type(self)(**{**self.arguments(), **changes})
-
-    def __eq__(self, other: object) -> bool:
-        if type(other) is not type(self):
-            return NotImplemented
-        return vars(self) == vars(other)
-
     def __repr__(self) -> str:
-        """As it would be written: its arguments, leaving out the options every
-        ability takes where they are at their defaults."""
+        """As it would be written: the arguments it was made with, leaving out
+        those at their default."""
         shown = ", ".join(
-            f"{name}={value!r}"
-            for name, value in self.arguments().items()
-            if not _is_default(name, value)
+            f"{field.name}={getattr(self, field.name)!r}"
+            for field in fields(self)
+            if field.init and getattr(self, field.name) != field.default
         )
         return f"{type(self).__name__}({shown})"
-
-
-@functools.cache
-def ability_arguments(kind: type[MonsterAbility]) -> dict[str, Any]:
-    """The arguments `kind` is made with, by name, with their types: its
-    __init__'s own, then for the `**use` / `**options` it passes on to
-    MonsterAbility the keys of that TypedDict (AbilityUse, AbilityOptions),
-    leaving out the options `kind` works out itself (derived_options)."""
-    init = kind.__init__
-    hints = typing.get_type_hints(init)
-    found: dict[str, Any] = {}
-    for param in inspect.signature(init).parameters.values():
-        if param.name == "self":
-            continue
-        if param.kind is inspect.Parameter.VAR_KEYWORD:
-            (options,) = typing.get_args(hints[param.name])
-            for option, hint in typing.get_type_hints(options).items():
-                if option not in kind.derived_options:
-                    found.setdefault(option, hint)
-        else:
-            found[param.name] = hints.get(param.name, Any)
-    return found
-
-
-@functools.cache
-def use_defaults() -> dict[str, Any]:
-    """The options every ability takes (MonsterAbility's keyword arguments),
-    with their defaults."""
-    return {
-        param.name: param.default
-        for param in inspect.signature(MonsterAbility.__init__).parameters.values()
-        if param.kind is inspect.Parameter.KEYWORD_ONLY
-    }
-
-
-def _is_default(name: str, value: Any) -> bool:
-    """Whether `name` is an option every ability takes, at its default."""
-    defaults = use_defaults()
-    return name in defaults and value == defaults[name]

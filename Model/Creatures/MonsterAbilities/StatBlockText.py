@@ -43,10 +43,11 @@ def signed(bonus: int) -> str:
     return f"{bonus:+d}"
 
 
-def then(sentence: str) -> str:
-    """A sentence that follows another, with the space before it; nothing
-    when it is empty: " It can replace one attack." or ""."""
-    return f" {sentence}" if sentence else ""
+def joined(*parts: str) -> str:
+    """The parts that aren't empty, joined with spaces:
+    joined("The ogre makes two attacks.", "", "It can replace one.") is
+    "The ogre makes two attacks. It can replace one."."""
+    return " ".join(part for part in parts if part)
 
 
 def name_with_note(name: str, note: str) -> str:

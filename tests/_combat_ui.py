@@ -4,6 +4,7 @@ a way to open its modal dialogs without blocking, and a plain-data dump of a
 widget tree for golden snapshots (tests/snapshots/combat_ui_*.json)."""
 
 import copy
+import dataclasses
 import hashlib
 import json
 import os
@@ -61,7 +62,7 @@ def described(ability: dict) -> MonsterAbility:
     from Combat.Fight.monster_effect_text import read_effects
 
     effects = read_effects(ability["name"], ability["description"])
-    return MonsterAbility(**ability).replace(combat_effects=effects)
+    return dataclasses.replace(MonsterAbility(**ability), combat_effects=effects)
 
 
 # The encounter each make_ui window fights: its combatants' definitions, as

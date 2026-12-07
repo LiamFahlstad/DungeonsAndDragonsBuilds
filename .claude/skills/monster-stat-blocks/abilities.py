@@ -4,8 +4,8 @@ Usage (from the repo root):
     python .claude/skills/monster-stat-blocks/abilities.py                # every subclass
     python .claude/skills/monster-stat-blocks/abilities.py MeleeAttack    # just these
 
-For each subclass: its constructor's own arguments (all keyword-only) with defaults, the options
-every ability takes as well, whether `name` is derived (then you
+For each subclass (a dataclass): its own fields, the arguments it is made with (keyword-only), with
+defaults; the options every ability takes as well; whether `name` is written by the class (then you
 must not pass `name=`), its docstring, and the text it generates. In the generated text, string
 fields show as <field> so you can see where each one lands. Numbers and enums use their defaults;
 a required field that isn't a string (an attack's `damage`) uses the sample in SAMPLES.
@@ -13,6 +13,7 @@ Because this reads the code itself, it is always current - prefer it over any co
 """
 
 import argparse
+import dataclasses
 import inspect
 import sys
 from enum import Enum
@@ -46,21 +47,21 @@ def subclasses() -> list[type]:
     )
 
 
-def own_parameters(cls: type) -> list[inspect.Parameter]:
-    """Its __init__'s named arguments: not the **options every ability takes."""
-    return [
-        p
-        for p in inspect.signature(cls.__init__).parameters.values()
-        if p.name != "self" and p.kind is not inspect.Parameter.VAR_KEYWORD
-    ]
+# The options every ability takes (recharge, per_day, ...): MonsterAbility's keyword-only fields.
+OPTIONS = {f.name for f in dataclasses.fields(Base) if f.kw_only}
 
 
-def field_text(param: inspect.Parameter) -> str:
-    if param.default is not inspect.Parameter.empty:
-        default = param.default
+def own_fields(cls: type) -> list[dataclasses.Field]:
+    """The fields it is made with that are its own: not the options every ability takes."""
+    return [f for f in dataclasses.fields(cls) if f.init and f.name not in OPTIONS]
+
+
+def field_text(field: dataclasses.Field) -> str:
+    if field.default is not dataclasses.MISSING:
+        default = field.default
         shown = f"{type(default).__name__}.{default.name}" if isinstance(default, Enum) else repr(default)
-        return f"{param.name}={shown}"
-    return param.name
+        return f"{field.name}={shown}"
+    return field.name
 
 
 def example(cls: type) -> str:
@@ -68,12 +69,12 @@ def example(cls: type) -> str:
         names = ", ".join(sub.__name__ for sub in cls.__subclasses__())
         return f"(a base class: write one of {names})"
     kwargs = {}
-    for param in own_parameters(cls):
-        required = param.default is inspect.Parameter.empty
-        if param.annotation is str:
-            kwargs[param.name] = f"<{param.name}>"
-        elif param.name in SAMPLES and required:
-            kwargs[param.name] = SAMPLES[param.name]
+    for field in own_fields(cls):
+        required = field.default is dataclasses.MISSING
+        if field.type is str:
+            kwargs[field.name] = f"<{field.name}>"
+        elif field.name in SAMPLES and required:
+            kwargs[field.name] = SAMPLES[field.name]
         elif required:
             return "(needs non-string required fields; see the source)"
     try:
@@ -84,14 +85,14 @@ def example(cls: type) -> str:
 
 
 def describe(cls: type) -> str:
-    params = own_parameters(cls)
-    arguments = MonsterAbilities.ability_arguments(cls)
-    name_derived = "name" not in arguments
-    shared = [name for name in arguments if name not in {p.name for p in params}]
+    own = own_fields(cls)
+    arguments = [f for f in dataclasses.fields(cls) if f.init]
+    name_derived = "name" not in {f.name for f in arguments}
+    shared = [field_text(f) for f in arguments if f.name in OPTIONS]
     doc = inspect.getdoc(cls) or ""
     lines = [
         f"## {cls.__name__}" + ("  (name is derived: don't pass name=)" if name_derived else ""),
-        f"  {cls.__name__}({', '.join(['*', *(field_text(p) for p in params)])})",
+        f"  {cls.__name__}({', '.join(['*', *(field_text(f) for f in own)])})",
         f"  also takes, as every ability: {', '.join(shared)}",
     ]
     if doc:

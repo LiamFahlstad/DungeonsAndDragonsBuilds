@@ -11,6 +11,7 @@ of raw strings they couldn't confidently map, so callers can flag them for
 manual review instead of silently losing information.
 """
 
+import dataclasses
 import re
 
 from Model.Creatures.MonsterAbilities import MonsterAbility
@@ -399,7 +400,9 @@ def format_ability_list(abilities: list, section: str = "", monster=None) -> str
             ability = MonsterAbility(name=name, description=desc)
             read = read_ability_fields(_with_abilities(monster), ability, section)
             fields = "".join(f", {kw}" for kw in keyword_source(read))
-            effects = read_ability_effects(ability.replace(**read), section)
+            effects = read_ability_effects(
+                dataclasses.replace(ability, **read), section
+            )
             if effects:
                 fields += f", combat_effects={source_of(effects)}"
         lines.append(

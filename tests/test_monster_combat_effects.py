@@ -6,7 +6,9 @@ other action it makes or uses, Hit Points it gives. Monsters reach the UI
 from the encounter's log, as plain dicts, so most checks go through that.
 Expected values come from the stat blocks and the rules, not from the code."""
 
+import dataclasses
 import json
+from dataclasses import replace
 
 import pytest
 
@@ -61,7 +63,6 @@ from Model.Creatures.MonsterAbilities import (
     RangedAttack,
     Regeneration,
     SavingThrowEffect,
-    ability_arguments,
 )
 
 STUTTER = CombatEffect(
@@ -181,7 +182,7 @@ def test_the_three_attacks_state_their_reach_and_range():
     assert melee.stated_reach_and_range() == (10, None, None)
     assert ranged.stated_reach_and_range() == (None, 80, 320)
     assert either.stated_reach_and_range() == (5, 20, 60)
-    assert either.replace(reach_ft=15).stated_reach_and_range() == (15, 20, 60)
+    assert replace(either, reach_ft=15).stated_reach_and_range() == (15, 20, 60)
 
 
 def test_a_saving_throw_effect_builds_its_row_from_its_fields():
@@ -235,51 +236,51 @@ def _every_ability_class() -> list[type[MonsterAbility]]:
 
 
 @pytest.mark.parametrize("kind", _every_ability_class(), ids=lambda k: k.__name__)
-def test_every_ability_keeps_the_arguments_it_is_made_with(kind):
-    """ability_arguments() is what replace, == and repr read: each class
-    keeps every argument it takes under its own name, so making it again
-    from them (replace) gives the same ability, and an option the class
-    works out itself (derived_options) is refused."""
+def test_every_ability_is_a_dataclass_that_replace_makes_again(kind):
+    """Each ability class is a dataclass that keeps MonsterAbility's repr.
+    dataclasses.replace makes the same ability again, and a field the class
+    writes itself (its text, an attack's effects) can't be passed in."""
     samples = {
         "name": "Strike",
         "description": "It strikes.",
         "damage": (CombatDamage("2d6 + 3", DamageType.FIRE),),
     }
     used = {"recharge": 5, "casts": (MonsterCast("Fear", level=3),)}
-    ability = kind(
-        **{k: v for k, v in samples.items() if k in ability_arguments(kind)}, **used
-    )
-    for name in ability_arguments(kind):
-        assert hasattr(ability, name), name
+    arguments = {f.name for f in dataclasses.fields(kind) if f.init}
+    given = {k: v for k, v in samples.items() if k in arguments}
+    ability = kind(**given, **used)
     assert ability.recharge == 5 and ability.casts == used["casts"]
-    assert ability.replace() == ability
-    assert ability.replace(recharge=6) != ability
+    assert dataclasses.replace(ability) == ability
+    assert dataclasses.replace(ability, recharge=6) != ability
+    assert type(ability).__repr__ is MonsterAbility.__repr__
     assert repr(ability).startswith(f"{kind.__name__}(")
-    for derived in kind.derived_options:
-        assert derived not in ability_arguments(kind)
+    for written in (f.name for f in dataclasses.fields(kind) if not f.init):
         with pytest.raises(TypeError):
-            kind(**{k: v for k, v in samples.items() if k in ability_arguments(kind)}, **{derived: getattr(ability, derived)})  # type: ignore[arg-type]
+            kind(**given, **{written: getattr(ability, written)})
 
 
-def test_what_an_ability_works_out_is_worked_out_again_by_replace():
-    """DI-151, DI-152: an option a class works out from its own arguments
-    follows them through replace(), and a count isn't stated twice."""
-    regeneration = Regeneration(creature_name="troll", hp=5).replace(hp=10)
+def test_what_an_ability_writes_is_written_again_by_replace():
+    """DI-151, DI-152: what a class writes from its fields follows them
+    through dataclasses.replace, and a count isn't stated twice."""
+    regeneration = replace(Regeneration(creature_name="troll", hp=5), hp=10)
     assert regeneration.at_turn_start == regeneration.description
     assert "regains 10 Hit Points" in regeneration.at_turn_start
     lash = NamedAttackAction(name="Lash", attack_name="Bite")
-    assert lash.replace(attack_name="Claw").uses_ability == "Claw"
+    assert replace(lash, attack_name="Claw").uses_ability == "Claw"
     resistance = LegendaryResistance(creature_name="dragon", per_day=3)
     assert resistance.per_day == 3
     assert resistance.name == "Legendary Resistance (3/Day)"
+    assert LegendaryResistance().name == "Legendary Resistance (1/Day)"
+    with pytest.raises(ValueError):
+        replace(resistance, per_day=None)
     rampage = Rampage(creature_name="gnoll", per_day=1)
     assert (rampage.name, rampage.per_day) == ("Rampage (1/Day)", 1)
     assert Rampage().per_day is None and Rampage().name == "Rampage"
-    assert resistance.replace(per_day=None).name == "Legendary Resistance (1/Day)"
-    assert resistance.replace(per_day=None).per_day == 1
     for moving in (Rampage(attack_name="Rend"), Pounce(attack_name="Rend")):
         assert (moving.uses_ability, moving.moves_first) == ("Rend", True)
-        assert moving.replace(attack_name="Gore").uses_ability == "Gore"
+        assert replace(moving, attack_name="Gore").uses_ability == "Gore"
+    with pytest.raises(ValueError):
+        replace(lash, description="It lashes.")
 
 
 def test_combat_effects_are_keyword_only():

@@ -9,11 +9,11 @@ from Model.Content.CombatEffect import CombatDamage
 from Model.Creatures.MonsterAbilities.StatBlockText import (
     damage_text,
     dice_with_average,
+    joined,
     name_with_note,
     range_text,
     signed,
     subject,
-    then,
 )
 
 
@@ -68,9 +68,13 @@ def test_signed_writes_the_sign_once(bonus, text):
     assert signed(bonus) == text
 
 
-def test_then_adds_a_following_sentence_or_nothing():
-    assert then("It can replace one attack.") == " It can replace one attack."
-    assert then("") == ""
+def test_joined_leaves_out_the_empty_parts():
+    assert (
+        joined("The ogre makes two attacks.", "", "It can replace one.")
+        == "The ogre makes two attacks. It can replace one."
+    )
+    assert joined("+5", "") == "+5"
+    assert joined("", "") == ""
 
 
 def test_name_with_note():
