@@ -4,7 +4,7 @@
 # DeathSlaad, Deva, DireWorg, GuardianNaga, HauntingRevenant, NobleProdigy,
 # PerformerLegend, SpyMaster, StoneGolem, WarriorCommander, Yochlol,
 # YoungGoldDragon, YoungRedDragon) have been hand-edited to demonstrate the
-# structured MonsterAbility subclasses in Model/Creatures/MonsterAbilities.py (MeleeAttack,
+# structured MonsterAbility subclasses in Model/Creatures/MonsterAbilities/ (MeleeAttack,
 # RangedAttack, MeleeOrRangedAttack, SavingThrowEffect, Amphibious,
 # LegendaryResistance, MagicResistance, Regeneration, Multiattack,
 # SpiderClimb, WebWalker).

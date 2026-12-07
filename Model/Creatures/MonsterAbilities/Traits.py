@@ -46,7 +46,8 @@ class LegendaryResistance(MonsterAbility):
         self.creature_name = creature_name
         self.lair_uses = lair_uses
         self.flavor_note = flavor_note
-        per_day = options.setdefault("per_day", 1)
+        # Legendary Resistance always has a count: 1 when none is given.
+        per_day = options["per_day"] = options.get("per_day") or 1
         lair = f", or {lair_uses}/Day in Lair" if lair_uses else ""
         tail = f", {flavor_note}" if flavor_note else ""
         super().__init__(

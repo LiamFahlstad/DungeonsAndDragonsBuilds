@@ -102,12 +102,6 @@ class MonsterAbility:
         self.uses_ability = uses_ability
         self.moves_first = moves_first
 
-    @classmethod
-    def builds_its_effects(cls) -> bool:
-        """Whether the class builds its combat effects from its arguments (an
-        attack or a saving throw), so none are passed in."""
-        return "combat_effects" in cls.derived_options
-
     def stated_reach_and_range(
         self,
     ) -> tuple[Optional[int], Optional[int], Optional[int]] | None:

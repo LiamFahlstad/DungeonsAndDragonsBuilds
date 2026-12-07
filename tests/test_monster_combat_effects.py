@@ -56,6 +56,7 @@ from Model.Creatures.MonsterAbilities import (
     MonsterAbility,
     MonsterCast,
     NamedAttackAction,
+    Pounce,
     Rampage,
     RangedAttack,
     Regeneration,
@@ -237,8 +238,8 @@ def _every_ability_class() -> list[type[MonsterAbility]]:
 def test_every_ability_keeps_the_arguments_it_is_made_with(kind):
     """ability_arguments() is what replace, == and repr read: each class
     keeps every argument it takes under its own name, so making it again
-    from them (replace) gives the same ability, and only a class that
-    builds its effects refuses them."""
+    from them (replace) gives the same ability, and an option the class
+    works out itself (derived_options) is refused."""
     samples = {
         "name": "Strike",
         "description": "It strikes.",
@@ -274,6 +275,11 @@ def test_what_an_ability_works_out_is_worked_out_again_by_replace():
     rampage = Rampage(creature_name="gnoll", per_day=1)
     assert (rampage.name, rampage.per_day) == ("Rampage (1/Day)", 1)
     assert Rampage().per_day is None and Rampage().name == "Rampage"
+    assert resistance.replace(per_day=None).name == "Legendary Resistance (1/Day)"
+    assert resistance.replace(per_day=None).per_day == 1
+    for moving in (Rampage(attack_name="Rend"), Pounce(attack_name="Rend")):
+        assert (moving.uses_ability, moving.moves_first) == ("Rend", True)
+        assert moving.replace(attack_name="Gore").uses_ability == "Gore"
 
 
 def test_combat_effects_are_keyword_only():

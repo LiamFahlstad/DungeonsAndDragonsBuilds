@@ -56,7 +56,8 @@ class AttackAbility(MonsterAbility):
 
     A subclass passes its `roll` ("Melee", "Ranged", "Melee or Ranged"), its
     `distances` and any `bonus_note` on to this __init__; they aren't
-    arguments of the subclass."""
+    arguments of the subclass. Never build an AttackAbility itself: it
+    doesn't keep those, so its repr and replace() wouldn't work."""
 
     derived_options = frozenset({"combat_effects"})
 

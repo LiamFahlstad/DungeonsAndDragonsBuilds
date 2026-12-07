@@ -388,7 +388,23 @@ changed classes.
   only shuffles imports.
 - Full test suite once at the end.
 
-**Status:** todo
+**Status:** done (2026-12-07).
+- Full suite: 13100 passed, 7 skipped, 19 xfailed; 1 failed, the pre-existing Bard Clover
+  `test_picker_rows` case (fails on `b193282e` too; logged).
+- `code-reviewer` on `--base b193282e`: **ready**, no bugs. Its own before/after dump of
+  every catalog ability matched apart from the 3 planned CR_0 `dc` values. Acted on:
+  `LegendaryResistance(per_day=None)` now falls back to 1 instead of naming "(None/Day)";
+  `builds_its_effects()` deleted (no caller after Step 6); Rampage and Pounce derive
+  `uses_ability` and `moves_first` from their text (all 4 call sites repeated them; now
+  dropped); "never build an AttackAbility itself" in its docstring; the CR_0/10/17 header
+  notes point at the package; the every-class test's docstring and the skill's "Adding a
+  new subclass" section explain `derived_options`. Left as recorded in Step 6: pyright
+  doesn't catch a caller passing a derived option (the runtime does).
+- Code smells: `smells.py list --grep MonsterAbilit` lists CS-004 and CS-008, neither touched
+  by this work; the `getattr-cleanup-plan.md` mentions are history. Nothing to close.
+- `MonsterAbilityText.py` into the package as `Reading.py`: **not done**. It would only move
+  imports; the two docstrings already point at each other.
+
 
 ---
 

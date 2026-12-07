@@ -2,7 +2,7 @@
 #
 # NOTE: All classes in this file (AdultGoldDragon, AdultRedDragon, DeathKnight,
 # Dracolich, DragonTurtle, Goristro, SphinxOfValor) have been hand-edited to use
-# the structured MonsterAbility subclasses in Model/Creatures/MonsterAbilities.py (Amphibious,
+# the structured MonsterAbility subclasses in Model/Creatures/MonsterAbilities/ (Amphibious,
 # CastSpellLegendaryAction, LegendaryResistance, MagicResistance, MeleeAttack,
 # Multiattack, Pounce, SavingThrowEffect, SiegeMonster) wherever the original
 # description text matched a known template exactly.
@@ -165,7 +165,7 @@ class AdultGoldDragon(ExtendedCombatantData):
                     casts=(MonsterCast("Guiding Bolt", level=2),),
                     uses_ability="Spellcasting",
                 ),
-                Pounce(creature_name="dragon", uses_ability="Rend", moves_first=True),
+                Pounce(creature_name="dragon"),
             ],
             legendary_resistances=3,
             lair_actions=[],
@@ -267,7 +267,7 @@ class AdultRedDragon(ExtendedCombatantData):
                     casts=(MonsterCast("Scorching Ray"),),
                     uses_ability="Spellcasting",
                 ),
-                Pounce(creature_name="dragon", uses_ability="Rend", moves_first=True),
+                Pounce(creature_name="dragon"),
             ],
             legendary_resistances=3,
             lair_actions=[],
@@ -509,9 +509,7 @@ class Dracolich(ExtendedCombatantData):
             bonus_actions=[],
             reactions=[],
             legendary_actions=[
-                Pounce(
-                    creature_name="dracolich", uses_ability="Rend", moves_first=True
-                ),
+                Pounce(creature_name="dracolich"),
                 CastSpellLegendaryAction(
                     name="Sickening Ray",
                     creature_name="dracolich",

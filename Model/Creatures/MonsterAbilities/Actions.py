@@ -16,7 +16,10 @@ class Rampage(MonsterAbility):
     """A bonus action: "Immediately after dealing damage to a creature that is
     already Bloodied, the X moves up to half its Speed, and it makes one
     <attack_name> attack." The `per_day` every ability takes makes it
-    "Rampage (1/Day)"; without it, it's at will."""
+    "Rampage (1/Day)"; without it, it's at will. It moves first, then uses
+    `attack_name` (its `uses_ability`)."""
+
+    derived_options = frozenset({"uses_ability", "moves_first"})
 
     def __init__(
         self,
@@ -33,7 +36,10 @@ class Rampage(MonsterAbility):
             "Immediately after dealing damage to a creature that is already"
             f" Bloodied, the {creature_name} moves up to half its Speed, and it"
             f" makes one {attack_name} attack.",
-            **options,
+            uses_ability=attack_name,
+            moves_first=True,
+            # A caller's uses_ability or moves_first is a TypeError here.
+            **options,  # pyright: ignore[reportCallIssue]
         )
 
 
@@ -81,7 +87,10 @@ class Multiattack(MonsterAbility):
 
 class Pounce(MonsterAbility):
     """A legendary action: "The X moves up to half its Speed, and it makes one
-    <attack_name> attack." Unlike Rampage, nothing has to be Bloodied first."""
+    <attack_name> attack." Unlike Rampage, nothing has to be Bloodied first.
+    It moves first, then uses `attack_name` (its `uses_ability`)."""
+
+    derived_options = frozenset({"uses_ability", "moves_first"})
 
     def __init__(
         self,
@@ -96,7 +105,10 @@ class Pounce(MonsterAbility):
             "Pounce",
             f"{subject(creature_name)} moves up to half its Speed, and it makes"
             f" one {attack_name} attack.",
-            **options,
+            uses_ability=attack_name,
+            moves_first=True,
+            # A caller's uses_ability or moves_first is a TypeError here.
+            **options,  # pyright: ignore[reportCallIssue]
         )
 
 
