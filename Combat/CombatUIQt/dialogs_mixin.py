@@ -55,7 +55,8 @@ from Combat.Fight.stats import (
     spell_slots_used_key,
 )
 from Combat.Fight.attack_rolls import armor_text
-from Combat.Fight.saves import ability_modifier_of, save_modifier
+from Combat.Effects.ability_scores import ability_modifier_of
+from Combat.Fight.saves import save_modifier
 from .player_server import PlayerServerError, lan_addresses
 from .settings import SETTING_SECTIONS
 from .state import CombatWindowState

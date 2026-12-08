@@ -570,7 +570,7 @@ Fix: instance.hp_formula directly; the section walk uses the shared section tabl
 - 2026-12-05 code-smell-hunter: found
 
 ### CS-059 · Effects/modifiers._ability_bonus re-derives an ability modifier from the combatant dict beside Fight/saves.ability_modifier_of
-- **Status:** open
+- **Status:** in-progress
 - **Kind:** duplication
 - **Area:** combat-simulator
 - **Where:** `Combat/Effects/modifiers.py:749`, `Combat/Fight/saves.py:381`
@@ -579,6 +579,7 @@ What: _ability_bonus (an ArmorClassBase's added ability modifiers) reads char['A
 
 **History**
 - 2026-12-05 combat-simulator: found
+- 2026-12-08 main session: marked in-progress; clean-code plan, Effects Step 3: ability_modifier_of moves down to Combat/Effects/ability_scores.py
 
 ## Fixed
 

@@ -28,7 +28,8 @@ from Combat.Effects.stats_in_use import (
 )
 from Combat.Fight.attack_rolls import armor_text
 from Combat.Fight.health import death_state
-from Combat.Fight.saves import ability_modifier_of, save_modifier, save_reminder
+from Combat.Effects.ability_scores import ability_modifier_of
+from Combat.Fight.saves import save_modifier, save_reminder
 from .dialogs_mixin import _damage_entry_text, _speed_text
 from Core.Definitions import enum_text
 from Combat.Fight.monster_actions import (

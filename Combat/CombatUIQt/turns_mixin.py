@@ -31,7 +31,7 @@ from Combat.Effects.outcomes import InitiativeOutcome
 from Combat.Summons import follows_owner, numbered, place_after_owners
 
 from Combat.Fight.rebuild import ad_hoc_combatant, note_start
-from Combat.Fight.saves import ability_modifier_of
+from Combat.Effects.ability_scores import ability_modifier_of
 from .state import CombatWindowState
 from .undo import undoable
 

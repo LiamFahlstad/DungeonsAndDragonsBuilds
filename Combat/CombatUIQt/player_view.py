@@ -37,7 +37,8 @@ from PyQt6.QtWidgets import (
 from Combat.Effects.stats_in_use import hit_point_maximum, size_in_use
 from Combat.Summons import is_out
 from Combat.Fight.attack_rolls import armor_in_use, known_ac_text
-from Combat.Fight.saves import ability_modifier_of, save_modifier
+from Combat.Effects.ability_scores import ability_modifier_of
+from Combat.Fight.saves import save_modifier
 from .cards_mixin import _hp_chunk_color
 from .dialogs_mixin import (
     _MONSTER_ABILITY_SECTIONS,

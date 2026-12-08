@@ -10,6 +10,7 @@ from functools import lru_cache
 
 import attr
 
+from Combat.Effects.ability_scores import ability_modifier_of
 from Combat.Effects.active_effects import ActiveEffect
 from Combat.Effects.always_on import SaveAgainst
 from Combat.Effects.defenses import immune_to_condition
@@ -20,7 +21,7 @@ from Combat.Effects.roll_plans import RollPlan, save_plan
 from Combat.Effects.sides import on_party_side
 from Core.Definitions import DiceRollCondition, combine_roll_conditions
 from Core.Dice import Dice
-from Core.Rules import SPELL_SAVE_DC_BASE, ability_modifier
+from Core.Rules import SPELL_SAVE_DC_BASE
 from Model.Content.CombatArea import CombatArea
 from Model.Content.CombatEffect import (
     CombatPush,
@@ -374,13 +375,6 @@ def damage_text(rolls: Iterable[DamageRoll]) -> str:
         f"{roll.dice} {roll.damage_type}" if roll.damage_type else str(roll.dice)
         for roll in rolls
     )
-
-
-def ability_modifier_of(char: dict, ability: str) -> int:
-    """Char's ability modifier for `ability` ("DEX", ...: the short names its
-    "Ability Scores" are kept under), from its score; 0 without one."""
-    scores = char.get("Ability Scores") or {}
-    return ability_modifier(scores[ability]) if ability in scores else 0
 
 
 def save_modifier(char: dict, ability: str) -> int:

@@ -2,38 +2,22 @@
 cover), and what changed it, for its card. Qt-free.
 """
 
-from Core.Definitions import Ability
-from Core.Rules import ability_modifier
-from Model.Content.CombatModifiers import (
-    ArmorClass,
-    ArmorClassBase,
-    ArmorClassMinimum,
-    Modifier,
-)
+from Model.Content.CombatModifiers import ArmorClass, ArmorClassBase, ArmorClassMinimum
 
-from .modifiers import COVER_RULES, cover, modifiers_on, source_label
+from .ability_scores import ability_modifier_of
+from .modifiers import COVER_RULES, counted_once, cover
+
+ArmorModifier = ArmorClass | ArmorClassBase | ArmorClassMinimum
 
 
-def _ability_bonus(char: dict, ability: Ability) -> int:
-    scores = char.get("Ability Scores") or {}
-    score = scores.get(ability.short_name)
-    return ability_modifier(score) if isinstance(score, int) else 0
-
-
-def _own_armor_modifiers(char: dict) -> list[tuple[str, Modifier]]:
-    """The AC modifiers on char but its cover's, each once: two of the same
-    effect don't add up (Rules Glossary, Combining Game Effects)."""
+def _own_armor_modifiers(char: dict) -> list[tuple[str, ArmorModifier]]:
+    """The AC modifiers on char but its cover's, each once (counted_once)."""
     where = cover(char)
-    seen: list[tuple[str, Modifier]] = []
-    for source, modifier in modifiers_on(char):
-        pair = (source_label(source), modifier)
-        if (
-            source != where
-            and pair not in seen
-            and isinstance(modifier, (ArmorClass, ArmorClassBase, ArmorClassMinimum))
-        ):
-            seen.append(pair)
-    return seen
+    return [
+        (label, m)
+        for label, m in counted_once(char)
+        if label != where and isinstance(m, ArmorModifier)
+    ]
 
 
 def _armor_class_steps(char: dict, stored: int) -> tuple[int, list[str]]:
@@ -46,7 +30,9 @@ def _armor_class_steps(char: dict, stored: int) -> tuple[int, list[str]]:
     best = None
     for label, m in pairs:
         if isinstance(m, ArmorClassBase):
-            value = m.base + sum(_ability_bonus(char, a) for a in m.abilities)
+            value = m.base + sum(
+                ability_modifier_of(char, a.short_name) for a in m.abilities
+            )
             if value > armor:
                 armor = value
                 added = "".join(f" + {a.short_name}" for a in m.abilities)
@@ -62,10 +48,10 @@ def _armor_class_steps(char: dict, stored: int) -> tuple[int, list[str]]:
     if floors and max(floors)[0] > armor:
         armor, label = max(floors)
         changes.append(f"{label} at least {armor}")
-    where = cover(char)
-    if where is not None and cover_armor_bonus(char):
-        armor += cover_armor_bonus(char)
-        changes.append(f"{where} +{cover_armor_bonus(char)}")
+    where, bonus = cover(char), cover_armor_bonus(char)
+    if where is not None and bonus:
+        armor += bonus
+        changes.append(f"{where} +{bonus}")
     return armor, changes
 
 

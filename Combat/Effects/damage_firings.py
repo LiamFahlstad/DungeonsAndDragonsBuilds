@@ -13,7 +13,7 @@ from Model.Content.CombatTriggers import TriggerEvent
 
 from .firings import HitFiring, TriggerMode, TriggerRow
 from .outcomes import ComingDamage, DropOutcome
-from .triggers import is_down, reaction_lack
+from .triggers import has_died, reaction_lack
 
 
 def _mode(row: TriggerRow) -> TriggerMode:
@@ -30,7 +30,7 @@ def coming_damage_firings(
     outcome: ComingDamage,
     rows_of: Callable[[dict], list[TriggerRow]],
     *,
-    is_dead: Callable[[dict], bool] = is_down,
+    is_dead: Callable[[dict], bool] = has_died,
 ) -> tuple[list[HitFiring], list[str]]:
     """What the creature `outcome`'s damage is about to be dealt can answer
     it with first (WOULD_TAKE_DAMAGE): its rows of that event, each firing

@@ -313,7 +313,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Effects | 0 | Safety net: snapshot, test and pyright baseline | **Done** 2026-12-08 |
 | Effects | 1 | Split `modifiers.py` (the UI plan's 9a), cross-module privates public, `on_party_side` out of `triggers.py` | **Done** 2026-12-08 (R3): `modifiers.py` 1,089 → 243 lines beside `roll_plans.py` 446, `hits.py` 161, `armor_class.py` 118, `stats_in_use.py` 156, `defenses.py` 76, `sides.py` 16 |
 | Effects | 2 | Split `triggers.py` (the UI plan's 9a) | **Done** 2026-12-08 (R4): `triggers.py` 1,141 → 628 lines beside `outcomes.py` 163 and `firings.py` 364; `reduced_damage` in `hits.py` |
-| Effects | 3 | One rule, one place: the "each once" collectors, Dodge's loss, the ability modifier (CS-059), damage defenses, `is_down` | Not started |
+| Effects | 3 | One rule, one place: the "each once" collectors, Dodge's loss, the ability modifier (CS-059), damage defenses, `is_down` | **Done** 2026-12-08 (R5) |
 | Effects | 4 | Outcomes say whose rows they fire and how they read (CS-050, CS-049's `outcome`) | Not started |
 | Effects | 5 | Typed payloads: `PendingAttack` to `Fight/`, `TriggerRow.option` (CS-049) | Not started; with the UI plan's 5.4 attack slice |
 | Effects | 6 | One type for "holds, doesn't, or ask the GM" | Not started |
@@ -514,7 +514,10 @@ importers were rewritten; `damage_firings.py`'s relative import by hand.
   gets the key, not the function a default.
 
 **Verify:** snapshot identical; tests; pyright.
-**Status:** not started.
+**Status:** done (2026-12-08, R5). The snapshot is byte-identical. The
+area's and the related UI tests pass (1,897 in 46 files). pyright on
+`Combat/` gives DI-149 only. No test built a dict without `hp`, so
+`has_died`'s plain reads broke nothing.
 
 ### Step 4: Outcomes say whose rows they fire and how they read
 
@@ -762,6 +765,18 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-08, R5: Step 3 done, with one change from its design.
+  `counted_once(char)` takes no kinds: it returns every modifier counted
+  once, and each reader keeps its kinds with `isinstance` in a
+  comprehension. A probe showed pyright rejects a union (`ArmorClass |
+  ArmorClassBase | ArmorClassMinimum`) passed as `type[K]`, and narrows
+  `[(l, m) for l, m in counted_once(char) if isinstance(m, Speed)]` to
+  `list[tuple[str, Speed]]`. So there is one collector and no TypeVar, and
+  filtering after counting once keeps the same pairs in the same order. AC
+  and damage defenses name their unions (`ArmorModifier`,
+  `DamageDefense`). `ability_modifier_of` is in
+  `Combat/Effects/ability_scores.py`, and `Fight/saves.py` and four UI
+  modules import it from there.
 - 2026-12-08, R4: Step 2 done as designed. `firings()` became
   `turn_firings()` in its two callers (`turn_panel_mixin.py`,
   `test_turn_triggers.py`). The word in prose and the `firings` parameters

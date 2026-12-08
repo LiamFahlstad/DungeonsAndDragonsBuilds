@@ -11,13 +11,18 @@ from Model.Content.CombatModifiers import (
 
 from .modifiers import modifiers_on, source_label
 
+DamageDefense = Resistance | DamageImmunity | Vulnerability
 
-def _damage_modifier(char: dict, kind: type, damage_type: str) -> bool:
-    """Whether a modifier of `kind` (Resistance, DamageImmunity,
-    Vulnerability) on char covers `damage_type`: none listed means all."""
+
+def _damage_modifier(
+    char: dict,
+    kind: type[Resistance] | type[DamageImmunity] | type[Vulnerability],
+    damage_type: str,
+) -> bool:
+    """Whether a modifier of `kind` on char covers `damage_type`: none listed
+    means all."""
     return any(
-        isinstance(m, (Resistance, DamageImmunity, Vulnerability))
-        and type(m) is kind
+        isinstance(m, kind)
         and (not m.damage_types or any(t.value == damage_type for t in m.damage_types))
         for _, m in modifiers_on(char)
     )
@@ -39,11 +44,11 @@ def vulnerable_to(char: dict, damage_type: str) -> bool:
 
 
 # The card's words for each kind of damage defense, the order it lists them.
-DEFENSE_WORDS: tuple[tuple[type, str], ...] = (
-    (Vulnerability, "Vulnerable"),
-    (Resistance, "Resist"),
-    (DamageImmunity, "Immune"),
-)
+DEFENSE_WORDS: dict[type[DamageDefense], str] = {
+    Vulnerability: "Vulnerable",
+    Resistance: "Resist",
+    DamageImmunity: "Immune",
+}
 
 
 def defenses_from_modifiers(char: dict) -> dict[str, list[str]]:
@@ -55,8 +60,8 @@ def defenses_from_modifiers(char: dict) -> dict[str, list[str]]:
     for source, m in modifiers_on(char):
         if isinstance(m, ConditionImmunity):
             word, names = "Cond. Immune", [c.value for c in m.conditions]
-        elif isinstance(m, (Resistance, DamageImmunity, Vulnerability)):
-            word = next(w for kind, w in DEFENSE_WORDS if type(m) is kind)
+        elif isinstance(m, DamageDefense):
+            word = DEFENSE_WORDS[type(m)]
             names = [t.value for t in m.damage_types] or ["all damage"]
         else:
             continue

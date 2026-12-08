@@ -3,25 +3,21 @@ them, and what changed them, for its card. The stored values stay the ones
 without the modifiers, so they come back when the modifiers end. Qt-free.
 """
 
-from typing import TypeVar
-
 from Core.Definitions import CreatureSize
 from Model.Content.CombatModifiers import HitPointMaximum, Size, Speed
 
-from .modifiers import modifiers_on, source_label
+from .modifiers import counted_once
 
 
 def _hit_point_changes(char: dict) -> list[tuple[str, HitPointMaximum]]:
-    """The HitPointMaximum modifiers on char that count, each once: two of
-    the same effect don't add up (Combining Game Effects). One not rolled
-    yet (dice, an upcast) counts nothing: a badge keeps its number."""
-    seen: list[tuple[str, HitPointMaximum]] = []
-    for source, modifier in modifiers_on(char):
-        if isinstance(modifier, HitPointMaximum) and modifier.rolled:
-            pair = (source_label(source), modifier)
-            if pair not in seen:
-                seen.append(pair)
-    return seen
+    """The HitPointMaximum modifiers on char that count, each once
+    (counted_once). One not rolled yet (dice, an upcast) counts nothing: a
+    badge keeps its number."""
+    return [
+        (label, m)
+        for label, m in counted_once(char)
+        if isinstance(m, HitPointMaximum) and m.rolled
+    ]
 
 
 def hit_point_maximum(char: dict) -> int:
@@ -46,24 +42,11 @@ def hit_point_maximum_text(char: dict) -> str:
     return f"{hit_point_maximum(char)} ({char.get('max_hp', 0)}; {', '.join(changes)})"
 
 
-_Kind = TypeVar("_Kind")
-
-
-def _counted_once(char: dict, kind: type[_Kind]) -> list[tuple[str, _Kind]]:
-    """The modifiers of `kind` on char, by what gives each, each once: two of
-    the same effect don't add up (Combining Game Effects)."""
-    seen: list[tuple[str, _Kind]] = []
-    for source, modifier in modifiers_on(char):
-        if isinstance(modifier, kind) and (source_label(source), modifier) not in seen:
-            seen.append((source_label(source), modifier))
-    return seen
-
-
 def _speed_steps(char: dict) -> list[tuple[str, Speed]]:
     """The Speed modifiers that make char's speeds, in the order they count:
     every bonus, then every multiplier; or only the lowest set_to, which
     no other changes."""
-    pairs = _counted_once(char, Speed)
+    pairs = [(label, m) for label, m in counted_once(char) if isinstance(m, Speed)]
     fixed = [(m.set_to, label, m) for label, m in pairs if m.set_to is not None]
     if fixed:
         _, label, lowest = min(fixed, key=lambda entry: entry[0])
@@ -122,7 +105,7 @@ def _size_steps(char: dict) -> tuple[CreatureSize | None, list[str]]:
     """Char's size with its modifiers (size_in_use), and what made it that:
     "Large Form", "Enlarge +1"."""
     size, changes = _stored_size(char), []
-    pairs = _counted_once(char, Size)
+    pairs = [(label, m) for label, m in counted_once(char) if isinstance(m, Size)]
     for label, m in pairs:
         if m.becomes is not None:
             size = m.becomes

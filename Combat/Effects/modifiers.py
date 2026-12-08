@@ -129,13 +129,16 @@ def _speed_is_0(char: dict, badges: list[tuple[ActiveEffect, Modifier]]) -> bool
     return any(isinstance(m, Speed) and m.set_to == 0 for m in setters)
 
 
+def _loses_dodge(char: dict, badges: list[tuple[ActiveEffect, Modifier]]) -> bool:
+    """loses_dodge, given the modifiers char's badges give."""
+    return has_condition(char, Condition.INCAPACITATED) or _speed_is_0(char, badges)
+
+
 def loses_dodge(char: dict) -> bool:
     """Whether char can't keep the Dodge action's benefits (Rules Glossary,
     Dodge: "You lose these benefits if you have the Incapacitated condition
     or if your Speed is 0")."""
-    return has_condition(char, Condition.INCAPACITATED) or _speed_is_0(
-        char, _badge_modifiers(char)
-    )
+    return _loses_dodge(char, _badge_modifiers(char))
 
 
 def counted_badge_modifiers(char: dict) -> list[tuple[ActiveEffect, Modifier]]:
@@ -145,7 +148,7 @@ def counted_badge_modifiers(char: dict) -> list[tuple[ActiveEffect, Modifier]]:
     pairs = _badge_modifiers(char)
     if not any(effect["name"] == DODGE for effect, _ in pairs):
         return pairs
-    if has_condition(char, Condition.INCAPACITATED) or _speed_is_0(char, pairs):
+    if _loses_dodge(char, pairs):
         return [(effect, m) for effect, m in pairs if effect["name"] != DODGE]
     return pairs
 
@@ -171,6 +174,19 @@ def modifiers_on(char: dict) -> list[tuple[Source, Modifier]]:
         pairs += [(where, modifier) for modifier in COVER_RULES[where]]
     pairs += effect_modifiers(char) + always_on_modifiers(char, held)
     return pairs + list(char.get(AURAS_KEY) or ())
+
+
+def counted_once(char: dict) -> list[tuple[str, Modifier]]:
+    """Each modifier on char (modifiers_on) by what gives it, each once: two
+    of the same effect don't add up (Rules Glossary, Combining Game
+    Effects). A reader keeps the kinds it counts: `[(label, m) for label, m
+    in counted_once(char) if isinstance(m, Speed)]`."""
+    seen: list[tuple[str, Modifier]] = []
+    for source, modifier in modifiers_on(char):
+        pair = (source_label(source), modifier)
+        if pair not in seen:
+            seen.append(pair)
+    return seen
 
 
 def source_label(source: Source) -> str:

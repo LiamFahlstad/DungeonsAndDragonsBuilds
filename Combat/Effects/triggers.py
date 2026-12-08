@@ -149,10 +149,10 @@ def _a(text: str) -> str:
     return f"an {text}" if text[:1] in "aeiou" else f"a {text}"
 
 
-def is_down(char: dict) -> bool:
+def has_died(char: dict) -> bool:
     """Whether char is dead, as far as these plain dicts tell: at 0 HP and
     not one who makes Death Saving Throws (CardsMixin._char_death_state)."""
-    if char.get("hp", 1) > 0 or char.get("max_hp", 1) <= 0:
+    if char["hp"] > 0 or char["max_hp"] <= 0:
         return False
     if char.get("_is_player") or char.get("death_saves", False):
         return char.get("death_saves_fail", 0) >= 3
@@ -203,7 +203,7 @@ def outcome_firings(
     outcomes: Iterable[Outcome],
     rows_of: Callable[[dict], list[TriggerRow]],
     *,
-    is_dead: Callable[[dict], bool] = is_down,
+    is_dead: Callable[[dict], bool] = has_died,
     used_this_turn: Collection[tuple[str, str]] = (),
     distance_of: DistanceOf | None = None,
     sees_of: SeesOf | None = None,
@@ -294,7 +294,7 @@ def hit_by_firings(
     outcome: AttackOutcome,
     rows_of: Callable[[dict], list[TriggerRow]],
     *,
-    is_dead: Callable[[dict], bool] = is_down,
+    is_dead: Callable[[dict], bool] = has_died,
     distance_of: DistanceOf | None = None,
     sees_of: SeesOf | None = None,
 ) -> tuple[list[HitFiring], list[str]]:
@@ -333,7 +333,7 @@ def attack_roll_firings(
     others: Iterable[dict],
     rows_of: Callable[[dict], list[TriggerRow]],
     *,
-    is_dead: Callable[[dict], bool] = is_down,
+    is_dead: Callable[[dict], bool] = has_died,
     distance_of: DistanceOf | None = None,
     sees_of: SeesOf | None = None,
 ) -> list[HitFiring]:
@@ -368,7 +368,7 @@ def badge_hit_firings(
     outcome: AttackOutcome,
     row_of: Callable[[dict, ActiveEffect, WhenHit], TriggerRow | None],
     *,
-    is_dead: Callable[[dict], bool] = is_down,
+    is_dead: Callable[[dict], bool] = has_died,
     distance_of: DistanceOf | None = None,
     sees_of: SeesOf | None = None,
 ) -> list[HitFiring]:
