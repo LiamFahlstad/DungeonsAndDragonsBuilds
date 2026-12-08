@@ -74,7 +74,7 @@ and the few others a step touches, not the character-sheet tests. Steps 3,
 | 6 | One refresh path after every GM operation | M | Not started |
 | 7 | Mixins into composed views and one module per dialog; `CombatWindowState` gone | L | Not started |
 | 8 | Docs, agents and skills point at the new layout | S | Not started |
-| 9 | Large files split into one module per job, with a file-size ratchet | M | Started 2026-11-24 (R39): 9.0 **done** (the file-size ratchet: 9 modules over 1,000 lines, 8 to split, `arena_view.py` kept whole). 9a (Qt-free files) can start now; 9b (UI files) after step 7 |
+| 9 | Large files split into one module per job, with a file-size ratchet | M | Started 2026-11-24 (R39): 9.0 **done** (the file-size ratchet: 9 modules over 1,000 lines, 8 to split, `arena_view.py` kept whole). 9a (Qt-free files) can start now; its `Effects/` splits are the clean-code plan's Effects Steps 1-2 (`modifiers.py` **done** 2026-12-08); 9b (UI files) after step 7 |
 | 10 | Folders and names: `Combat/`'s loose modules into packages, clashing names apart, runtime code out of `Tools/`, stray files gone, `CombatUIQt/` in subfolders | M | Started 2026-11-24 (R35): 10.0 **done** (three ratchets in `test_combat_ui_structure.py`); 10a **done** (stray files gone or moved, `monster_effect_text.py` in `Fight/`: loose files in `Combat/` 18 → 16 besides the two kept, `Combat.Tools` runtime importers 9 → 0); 10c **done** (R35, R38: name clashes 6 → 2). Left: 10b (the loose modules, which take the `summons` and `wildshape` clashes), 10d (UI subfolders, with steps 7 and 9b) |
 | 11 | Loose ends: dead code and unused imports, code only tests call, one d20 roller, narrow `except`s, `print` to `logging`, `Tools/`' outputs | S | Started 2026-11-24 (R36): 11a **done** (R40: six dead functions and four unused imports gone, with their ratchet); 11c **done** (R41: one d20 roller); 11e **done** (R42: the window's `print`s go through `logging`); 11b **done** (R43: 10 of the 14 kept with a reason, 4 gone). 11d after 10b; 11d after 10b; 11f after Q15 |
 | 12 | The names left: `Fight/` modules named for one part of what they hold, `Effects/` and the third `Summons`, one name for the Use / Cast dialog, the campaigns' `CombatLogs/`, test names by package, `Tools/` and the scrapers, module headers | M | Not started (added 2026-11-24, R37). After steps 0 to 11 and step 8; 12.0 first; 12b's `Effects/` after Q17, 12c after Q16, 12d after Q18 |
@@ -496,6 +496,10 @@ what's left):
 `Combat/Effects/` belongs to the effects plan as much as this one, so its
 splits wait until no effects-plan step has those files open, and that plan's
 file references are updated in the same commit.
+**Taken over (2026-12-08):** the two `Effects/` splits are Steps 1 and 2 of
+[combat-clean-code-plan.md](combat-clean-code-plan.md)'s Effects area, so
+only one plan has those files open. `trigger_rows.py` would clash with
+`Fight/trigger_rows.py`, so the records go to `Effects/firings.py` there.
 
 **9b. The UI files** (after step 7). Steps 5 and 7 take most of the
 mixins apart: their rules move to `Combat/Fight/` and their views become
@@ -906,6 +910,10 @@ when" commands still run, plus the moved scraper and report script start.
 
 ## 4. Coordination with the other plans
 
+- **[combat-clean-code-plan.md](combat-clean-code-plan.md)** (2026-12-07)
+  covers the design inside each module (data shapes, construction, what
+  pyright can see, how text is built). This plan covers where code lives.
+  An area of that plan waits for the step here that is moving its files.
 - **Where they stand.** The effects plan is down to content (Phase 4.3,
   spells and features: content files, not the UI), Phase 5 (sheet chips:
   `Presentation/`) and open questions Q63 and Q66. The arena plan's steps
