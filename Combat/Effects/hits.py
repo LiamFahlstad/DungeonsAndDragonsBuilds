@@ -159,3 +159,18 @@ def hit_plan(
         else:
             extras.append((label, modifier.amount, kind))
     return HitPlan(tuple(extras), tuple(notes), tuple(at_table))
+
+
+def reduced_damage(
+    parts: list[tuple[int, str]], reduction: int
+) -> list[tuple[int, str]]:
+    """A hit's damage with `reduction` taken off it (Deflect Attacks' roll),
+    before Resistance: off its parts in turn, each part left out once it's
+    0, so [] when nothing is left."""
+    left = []
+    for amount, damage_type in parts:
+        taken = min(amount, max(reduction, 0))
+        reduction -= taken
+        if amount - taken > 0:
+            left.append((amount - taken, damage_type))
+    return left

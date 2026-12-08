@@ -13,7 +13,7 @@ from Combat.Effects.armor_class import armor_class_bonus
 from Combat.Effects.defenses import immune_to_condition, resists
 from Combat.Effects.hits import hit_notes, makes_critical_hit
 from Combat.Effects.modifiers import has_condition, held_conditions, rules_condition
-from Combat.Effects.roll_modes import combine_modes
+from Combat.Effects.roll_modes import ADVANTAGE, combine_modes, DISADVANTAGE, NEUTRAL
 from Combat.Effects.roll_plans import attack_plan, save_plan
 from Core.Definitions import Ability, Condition, DamageType
 from Model.Content import CombatModifiers, RulesConditions
@@ -30,7 +30,6 @@ from Model.Content.RulesConditions import (
     conditions_given_by,
     conditions_with,
 )
-from Combat.Effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
 
 
 def _with(*conditions: str, name: str = "Tiger") -> dict:

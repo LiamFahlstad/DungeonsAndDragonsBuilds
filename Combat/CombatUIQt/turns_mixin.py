@@ -27,7 +27,7 @@ from Combat.Fight.fight import (
 from Combat.PlayerLog import has_round_events
 from Model.Content.CombatModifiers import AtTurnEnd, AtTurnStart
 
-from Combat.Effects.triggers import InitiativeOutcome
+from Combat.Effects.outcomes import InitiativeOutcome
 from Combat.Summons import follows_owner, numbered, place_after_owners
 
 from Combat.Fight.rebuild import ad_hoc_combatant, note_start

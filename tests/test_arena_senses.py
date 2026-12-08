@@ -28,12 +28,9 @@ from Combat.Effects.roll_plans import attack_plan
 from Combat.Effects.sight import UNKNOWN, Seen, Sight
 from Model.Content.CombatArea import AreaSight, CombatArea, CombatAreaShape
 from Model.Content.CombatAreaText import read_obscures
-from Combat.Effects.triggers import (
-    DamageOutcome,
-    TriggerMode,
-    TriggerRow,
-    outcome_firings,
-)
+from Combat.Effects.firings import TriggerMode, TriggerRow
+from Combat.Effects.outcomes import DamageOutcome
+from Combat.Effects.triggers import outcome_firings
 from Builds.Examples.Y2014_Barbarian_AncestralGuardian_KodiakStonewatch import (
     Y2014BarbarianAncestralGuardianKodiakStonewatchCharacterBuilder,
 )

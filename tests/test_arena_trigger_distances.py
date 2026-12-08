@@ -11,15 +11,9 @@ import pytest
 
 from Combat.Fight.effect_options import badge_trigger_row
 from Combat.Effects.active_effects import give_modifiers
-from Combat.Effects.triggers import (
-    AttackOutcome,
-    DamageOutcome,
-    KnockoutOutcome,
-    TriggerMode,
-    TriggerRow,
-    badge_hit_firings,
-    outcome_firings,
-)
+from Combat.Effects.firings import TriggerMode, TriggerRow
+from Combat.Effects.outcomes import AttackOutcome, DamageOutcome, KnockoutOutcome
+from Combat.Effects.triggers import badge_hit_firings, outcome_firings
 from Model.Content.CombatModifiers import AttackKind, WhenHit
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent, trigger_problems
 from Model.Content.CombatEffect import CombatEffect

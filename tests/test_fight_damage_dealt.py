@@ -9,7 +9,7 @@ Expected values are the 2024 rules: the Rules Glossary
 and Healing it points to."""
 
 from Combat.Definitions import Phase
-from Combat.Effects.triggers import BloodiedOutcome, DamageOutcome, KnockoutOutcome
+from Combat.Effects.outcomes import BloodiedOutcome, DamageOutcome, KnockoutOutcome
 from Combat.Fight.asker import ScriptedAsker
 from Combat.Fight.damage import bloodied_outcomes, deal_damage
 from Combat.Fight.effects_given import grant_temp_hp

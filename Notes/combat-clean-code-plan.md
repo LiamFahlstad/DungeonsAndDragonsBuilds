@@ -312,7 +312,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 |---|---|---|---|
 | Effects | 0 | Safety net: snapshot, test and pyright baseline | **Done** 2026-12-08 |
 | Effects | 1 | Split `modifiers.py` (the UI plan's 9a), cross-module privates public, `on_party_side` out of `triggers.py` | **Done** 2026-12-08 (R3): `modifiers.py` 1,089 → 243 lines beside `roll_plans.py` 446, `hits.py` 161, `armor_class.py` 118, `stats_in_use.py` 156, `defenses.py` 76, `sides.py` 16 |
-| Effects | 2 | Split `triggers.py` (the UI plan's 9a) | Not started |
+| Effects | 2 | Split `triggers.py` (the UI plan's 9a) | **Done** 2026-12-08 (R4): `triggers.py` 1,141 → 628 lines beside `outcomes.py` 163 and `firings.py` 364; `reduced_damage` in `hits.py` |
 | Effects | 3 | One rule, one place: the "each once" collectors, Dodge's loss, the ability modifier (CS-059), damage defenses, `is_down` | Not started |
 | Effects | 4 | Outcomes say whose rows they fire and how they read (CS-050, CS-049's `outcome`) | Not started |
 | Effects | 5 | Typed payloads: `PendingAttack` to `Fight/`, `TriggerRow.option` (CS-049) | Not started; with the UI plan's 5.4 attack slice |
@@ -482,7 +482,12 @@ scratchpad, with `split_modifiers.py` and `ast_compare.py`).
   `LONG_FILES`.
 
 **Verify:** as Step 1.
-**Status:** not started.
+**Status:** done (2026-12-08, R4). All 47 moved definitions have an
+identical AST (`TriggerChoice`'s source is byte-identical; the comparison
+first flagged it only because its script renamed "firings" in prose too).
+The snapshot is byte-identical. The area's tests plus every touched test
+file pass (1,258). pyright on `Combat/` gives DI-149 only, as before. 42
+importers were rewritten; `damage_firings.py`'s relative import by hand.
 
 ### Step 3: One rule, one place
 
@@ -757,6 +762,12 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-08, R4: Step 2 done as designed. `firings()` became
+  `turn_firings()` in its two callers (`turn_panel_mixin.py`,
+  `test_turn_triggers.py`). The word in prose and the `firings` parameters
+  stay. `turn_panel_mixin.py` stays at its 1,149-line cap. The rewriter only
+  handles absolute imports, so `damage_firings.py`'s relative import of
+  `.triggers` was split by hand.
 - 2026-12-08, R3: Step 1 done, with four changes from its design.
   `_plan` stays private: `save_plan`, its only user outside the module, is
   now in the same module as it. `tests/test_combat_modifiers.py` imported

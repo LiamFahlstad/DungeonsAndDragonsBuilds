@@ -22,14 +22,14 @@ from Combat.Effects.active_effects import (
     repeat_saves,
     tick,
 )
-from Combat.Effects.roll_plans import attack_plan
-from Combat.Effects.triggers import (
+from Combat.Effects.outcomes import (
     AttackOutcome,
     FailedSaveOutcome,
     Outcome,
     UsesOutcome,
-    outcome_firings,
 )
+from Combat.Effects.roll_plans import attack_plan
+from Combat.Effects.triggers import outcome_firings
 from Combat.Fight.attack_rolls import armor_in_use
 from Combat.Fight.attacks import apply_reduction
 from Combat.Fight.effect_options import (

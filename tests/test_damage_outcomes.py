@@ -25,8 +25,8 @@ from CharacterContent.Features.ClassFeatures.Monk import MonkFeatures
 from CharacterContent.Features.ClassFeatures.Rogue import RogueFeatures
 from Combat.Combatants import Pirate, Tiger
 from Combat.Effects.always_on import always_on_modifiers
+from Combat.Effects.firings import TriggerChoice
 from Combat.Effects.modifiers import held_conditions
-from Combat.Effects.triggers import TriggerChoice
 from Combat.Fight.attacks import Reduction, apply_reduction
 from Combat.Fight.monster_actions import start_of_turn_traits
 from Combat.Fight.saves import CustomEffect, evades

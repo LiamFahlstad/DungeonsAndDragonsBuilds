@@ -32,7 +32,7 @@ import pytest  # noqa: E402
 
 from Combat.CombatUIQt import CombatAppQt  # noqa: E402
 from Combat.CombatUIQt.styles import QSS  # noqa: E402
-from Combat.Effects.triggers import TriggerChoice  # noqa: E402
+from Combat.Effects.firings import TriggerChoice
 from Combat.Fight.combatant import FROM_KEY, DefinitionKind  # noqa: E402
 from Combat.Scenario import CombatScenario  # noqa: E402
 from Model.Creatures.MonsterAbilities import MonsterAbility  # noqa: E402

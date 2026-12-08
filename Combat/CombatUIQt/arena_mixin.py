@@ -168,8 +168,8 @@ from Combat.Arena.speeds import (
     speeds,
 )
 from Combat.Arena.terrain import BRIGHT, DARK, DIM, OBSCURED, MapObject
+from Combat.Effects.firings import OpportunityAttack
 from Combat.Effects.modifiers import has_condition
-from Combat.Effects.triggers import OpportunityAttack
 from Model.Content.CombatEffect import CombatPush
 from Model.Content.StandardActions import DISENGAGE
 from Core.Definitions import Condition

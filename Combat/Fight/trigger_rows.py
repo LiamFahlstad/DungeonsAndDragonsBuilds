@@ -3,7 +3,7 @@
 and which of a spell's castings is asked when a feature's row casts it free.
 Moved out of effect_options.py (at its line cap). Nothing here imports Qt."""
 
-from Combat.Effects.triggers import TriggerRow
+from Combat.Effects.firings import TriggerRow
 
 from .row_notes import plus, regain_text
 from .saves import FEATURE, HEALING, SPELL, TEMP_HP, EffectOption, condition_names

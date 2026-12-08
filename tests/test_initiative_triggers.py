@@ -52,12 +52,9 @@ from Combat.Fight.effect_options import (
     regained_uses,
     triggered_rows,
 )
-from Combat.Effects.triggers import (
-    InitiativeOutcome,
-    TriggerChoice,
-    TriggerMode,
-    outcome_firings,
-)
+from Combat.Effects.firings import TriggerChoice, TriggerMode
+from Combat.Effects.outcomes import InitiativeOutcome
+from Combat.Effects.triggers import outcome_firings
 from Combat.Monsters.CR_2.monsters import Ogre
 from Model.Content.CombatEffect import CombatEffect, CombatRegain
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent

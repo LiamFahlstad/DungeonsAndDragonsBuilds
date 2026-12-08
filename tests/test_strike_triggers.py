@@ -43,7 +43,7 @@ from Builds.Characters.Y2024_Rogue_ArcaneTrickster_ThumSchtock import (
 )
 from CharacterContent.Features.ClassFeatures.Monk.MonkFeatures import StunningStrike
 from CharacterContent.Spells.SpellFactory import SpellFactory
-from Combat.Effects.triggers import TriggerChoice
+from Combat.Effects.firings import TriggerChoice
 from Combat.Fight.attack_rolls import parse_attack_roll
 from Combat.Fight.effect_options import ATTACKS, FEATURES, effect_options
 from Combat.Fight.saves import ATTACK_ROLL, CustomEffect

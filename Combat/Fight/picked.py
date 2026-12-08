@@ -19,7 +19,7 @@ from dataclasses import replace
 
 import attr
 
-from Combat.Effects.triggers import AttackOutcome, Outcome
+from Combat.Effects.outcomes import AttackOutcome, Outcome
 from Model.Content.CombatModifiers import AttackKind
 
 from .saves import (

@@ -11,14 +11,10 @@ through its Use / Cast apply path."""
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from Combat.Effects.hits import hit_notes, makes_critical_hit
+from Combat.Effects.firings import HitFiring
+from Combat.Effects.hits import hit_notes, makes_critical_hit, reduced_damage
+from Combat.Effects.outcomes import AttackOutcome, still_hits
 from Combat.Effects.roll_plans import used_up_by_attack
-from Combat.Effects.triggers import (
-    AttackOutcome,
-    HitFiring,
-    reduced_damage,
-    still_hits,
-)
 from Model.Content.CombatEffect import HALF_DAMAGE
 from Model.Content.CombatModifiers import EndEvent
 

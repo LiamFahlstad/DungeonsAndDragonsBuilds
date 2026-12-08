@@ -35,7 +35,8 @@ from CharacterContent.Features.SubClassFeatures.Ranger.RangerHunterFeatures impo
 )
 from CharacterContent.Spells.SpellClasses.Level1 import AbsorbElements
 from Combat.Effects.damage_firings import coming_damage_firings
-from Combat.Effects.triggers import ComingDamage, TriggerChoice, TriggerMode
+from Combat.Effects.firings import TriggerChoice, TriggerMode
+from Combat.Effects.outcomes import ComingDamage
 from Combat.Fight.effect_options import triggered_rows
 from Combat.Monsters.CR_2.monsters import Ogre
 from Core.Definitions import DamageType

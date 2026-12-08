@@ -31,7 +31,7 @@ from CharacterContent.Features.SubClassFeatures.Monk.MonkMercyFeatures import (
     HandOfHealing,
     PhysiciansTouch,
 )
-from Combat.Effects.triggers import AttackOutcome
+from Combat.Effects.outcomes import AttackOutcome
 from Combat.Fight.effect_options import _described_feature_options
 from Combat.Fight.monster_actions import DamageRoll
 from Combat.Fight.picked import _typed_like_the_hit

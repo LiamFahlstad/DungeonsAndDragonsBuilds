@@ -26,12 +26,9 @@ from CharacterContent.Features.ClassFeatures.Fighter.FighterFeatures import (
 )
 from Combat.Fight.effect_options import triggered_rows
 from Combat.Fight.saves import CustomEffect, save_modifier
-from Combat.Effects.triggers import (
-    FailedSaveOutcome,
-    TriggerChoice,
-    TriggerMode,
-    outcome_firings,
-)
+from Combat.Effects.firings import TriggerChoice, TriggerMode
+from Combat.Effects.outcomes import FailedSaveOutcome
+from Combat.Effects.triggers import outcome_firings
 from Combat.Monsters.CR_2.monsters import Ogre
 from Model.Content.CombatEffect import CombatEffect
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent

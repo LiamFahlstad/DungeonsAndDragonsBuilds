@@ -22,13 +22,10 @@ from Combat.Fight.effect_options import badge_trigger_row, trigger_option
 from Combat.Fight.monster_actions import parse_action
 from Combat.Fight.monster_effect_text import read_effects
 from Combat.Effects.active_effects import give_modifiers
+from Combat.Effects.firings import TriggerChoice, TriggerMode
 from Combat.Effects.modifiers import rolled_modifiers
-from Combat.Effects.triggers import (
-    AttackOutcome,
-    TriggerChoice,
-    TriggerMode,
-    badge_hit_firings,
-)
+from Combat.Effects.outcomes import AttackOutcome
+from Combat.Effects.triggers import badge_hit_firings
 from Combat.Monsters.CR_2.monsters import Ogre
 from Core.Definitions import DamageType
 from Model.Content.CombatEffect import CombatDamage, CombatEffect

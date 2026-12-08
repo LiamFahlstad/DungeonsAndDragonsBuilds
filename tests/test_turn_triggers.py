@@ -37,7 +37,7 @@ from Combat.Fight.saves import TEMP_HP
 from Combat.Effects.active_effects import find_effect, give_modifiers, note_origin
 from Combat.Effects.defenses import immune_to_condition
 from Combat.Effects.sides import on_party_side
-from Combat.Effects.triggers import firings
+from Combat.Effects.triggers import turn_firings
 from Model.Content.CombatEffect import CombatHitPoints
 from Model.Content.CombatModifiers import (
     AtTurnEnd,
@@ -143,17 +143,17 @@ def test_a_bearers_trigger_comes_with_its_own_turn_only():
     tiger = {"name": "Tiger", "conditions": []}
     chars = [hero, tiger]
     find = {c["name"]: c for c in chars}.get
-    (firing,) = firings(chars, [hero], AtTurnStart, find)
+    (firing,) = turn_firings(chars, [hero], AtTurnStart, find)
     assert (firing.badge, firing.target, firing.caster) == ("Heroism", hero, "Edmund")
     assert not firing.is_prompt
-    assert firings(chars, [tiger], AtTurnStart, find) == []
-    assert firings(chars, [hero], AtTurnEnd, find) == []
+    assert turn_firings(chars, [tiger], AtTurnStart, find) == []
+    assert turn_firings(chars, [hero], AtTurnEnd, find) == []
 
 
 def test_a_trigger_counts_only_while_its_badge_is_on():
     hero = _with("Edmund", "Heroism", HEROISM, "Edmund")
     hero["conditions"] = []
-    assert firings([hero], [hero], AtTurnStart, lambda name: hero) == []
+    assert turn_firings([hero], [hero], AtTurnStart, lambda name: hero) == []
 
 
 def test_an_enemy_turn_trigger_comes_with_each_enemy_of_its_caster_once():
@@ -165,16 +165,16 @@ def test_an_enemy_turn_trigger_comes_with_each_enemy_of_its_caster_once():
     pirate = _with("Pirate", "Spirit Guardians", GUARDIANS, "Obmar")
     chars = [cleric, ally, tiger, pirate]
     find = {c["name"]: c for c in chars}.get
-    (firing,) = firings(chars, [tiger], AtTurnEnd, find)
+    (firing,) = turn_firings(chars, [tiger], AtTurnEnd, find)
     assert firing.target is tiger
     assert firing.is_prompt
     assert firing.prompt == (
         "Tiger: if it ends its turn in the Emanation,"
         " Obmar's Spirit Guardians: damage"
     )
-    assert firings(chars, [ally], AtTurnEnd, find) == []
-    assert firings(chars, [cleric], AtTurnEnd, find) == []
-    assert firings(chars, [tiger], AtTurnStart, find) == []
+    assert turn_firings(chars, [ally], AtTurnEnd, find) == []
+    assert turn_firings(chars, [cleric], AtTurnEnd, find) == []
+    assert turn_firings(chars, [tiger], AtTurnStart, find) == []
 
 
 def test_an_enemy_turn_trigger_on_its_caster_asks_about_every_enemy():
@@ -183,13 +183,13 @@ def test_an_enemy_turn_trigger_on_its_caster_asks_about_every_enemy():
     tiger = {"name": "Tiger", "conditions": []}
     chars = [cleric, summon, tiger]
     find = {c["name"]: c for c in chars}.get
-    assert [f.target for f in firings(chars, [tiger], AtTurnEnd, find)] == [tiger]
-    assert firings(chars, [summon], AtTurnEnd, find) == []
+    assert [f.target for f in turn_firings(chars, [tiger], AtTurnEnd, find)] == [tiger]
+    assert turn_firings(chars, [summon], AtTurnEnd, find) == []
 
 
 def test_an_enemy_turn_trigger_without_its_caster_asks_nothing():
     tiger = _with("Tiger", "Spirit Guardians", GUARDIANS, "Obmar")
-    assert firings([tiger], [tiger], AtTurnEnd, lambda name: None) == []
+    assert turn_firings([tiger], [tiger], AtTurnEnd, lambda name: None) == []
 
 
 def test_the_party_side_is_players_allies_and_their_summons():

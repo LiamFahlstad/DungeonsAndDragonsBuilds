@@ -12,17 +12,12 @@ from Combat.Definitions import Action
 from Combat.Effects.active_effects import find_effect
 from Combat.Effects.always_on import KEEPS_CONCENTRATION
 from Combat.Effects.damage_firings import coming_damage_firings
+from Combat.Effects.firings import PendingAttack, TriggerMode
 from Combat.Effects.hit_badges import HitBadges, when_hit_badges
 from Combat.Effects.hits import extra_text, hit_extras
+from Combat.Effects.outcomes import AttackOutcome, ComingDamage, DropOutcome
 from Combat.Effects.roll_modes import NEUTRAL
 from Combat.Effects.sight import Seen
-from Combat.Effects.triggers import (
-    AttackOutcome,
-    ComingDamage,
-    DropOutcome,
-    PendingAttack,
-    TriggerMode,
-)
 from Core.Definitions import Condition
 from Combat.Fight.amounts import AmountError, parse_amount, parse_damage
 from Combat.Fight.attacks import (

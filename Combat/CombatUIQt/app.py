@@ -9,7 +9,7 @@ from PyQt6.QtWidgets import QApplication
 from Combat.Definitions import ActionCost, Phase, tracked_condition_names
 from Combat.EncounterConfig import CombatantSpec
 from Combat.Arena.lasting import AreaPrompt
-from Combat.Effects.triggers import Firing
+from Combat.Effects.firings import Firing
 from Combat.Fight.fight import Fight
 from Combat.PlayerCombatant import combatant_from_character, combatant_from_stat_block
 from Combat.Scenario import CombatScenario

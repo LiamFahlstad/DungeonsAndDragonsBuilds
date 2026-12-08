@@ -1,16 +1,14 @@
-"""What lasting effects do as a turn starts or ends (Notes/combat-effects-plan/,
-step 3.5): the AtTurnStart and AtTurnEnd a badge's modifiers hold, as the
-records in char["active_effects"] keep them. This finds which come with a
-turn; the combat window uses each (TurnPanelMixin): Hit Points it gives
-itself, and anything else, or anything with a `when`, is a prompt for the GM.
-
-And what a hit or a miss triggers (Phase 6): the rows with a CombatTrigger an
-attacker has (Hill's Tumble), as `outcome_firings` finds them for each
-AttackOutcome, with the gates checked here and the mode (AUTO: applied
-without asking; ASK: the GM decides) and why it asks. And what Hit Points
-reaching 0 triggers (6.6): the rows of the one that reduced a creature to 0
-(KnockoutOutcome: Dark One's Blessing). What a creature answers damage with
-before it's dealt (DropOutcome, ComingDamage) is damage_firings.py's.
+"""Which triggers fire, and how: what lasting effects do as a turn starts or
+ends (turn_firings: the AtTurnStart and AtTurnEnd a badge's modifiers hold),
+and which triggered rows come with an outcome (outcomes.py): an attacker's
+for its hits and misses (Hill's Tumble), a creature's for damage it took,
+for reducing another to 0 Hit Points (Dark One's Blessing), for being left
+Bloodied, for a failed save or rolling Initiative, and a creature's answer
+to a hit (Shield) or to another's attack roll (Warding Flare). Each with
+its gates checked and its mode (AUTO: applied without asking; ASK: the GM
+decides) and why it asks. What a creature answers damage with before it's
+dealt is damage_firings.py's; what its badges answer a hit with,
+badge_hit_firings here (hit_badges.py).
 
 A trigger of WhoseTurn.BEARER comes with each turn of whoever has the badge
 (Heroism's target). One of WhoseTurn.ENEMY comes with each turn of every
@@ -18,36 +16,39 @@ creature not on the side of the badge's caster (Spirit Guardians'), once
 however many creatures have the badge: Cast Spell puts it on the targets a
 spell is aimed at, the Custom Effect dialog on whoever is targeted, and
 neither says where the Emanation is. A trigger counts only while its badge is
-on, as a modifier does. Nothing here imports Qt."""
+on, as a modifier does. Nothing here imports Qt.
+"""
 
 from collections.abc import Callable, Collection, Iterable
-from dataclasses import dataclass, field, replace
-from enum import StrEnum
+from dataclasses import replace
 
 from Combat.Definitions import ActionCost
 from Core.Definitions import Condition
-from Core.Dice import Dice
-from Model.Content.CombatEffect import HalfDamage
 from Model.Content.CombatModifiers import (
     AttackKind,
     AtTurnEnd,
     AtTurnStart,
-    Trigger,
     WhenHit,
     WhoseTurn,
 )
-from Model.Content.CombatTriggers import (
-    CombatTrigger,
-    TriggerAim,
-    TriggerEvent,
-    asked_text,
-    size_fits,
-)
+from Model.Content.CombatTriggers import TriggerAim, TriggerEvent, asked_text, size_fits
 from Model.Content.RulesConditions import conditions_with
 
 from .active_effects import ActiveEffect
-from .hit_badges import HitBadges, when_hit_badges
+from .firings import Firing, HitFiring, TriggerMode, TriggerRow
+from .hit_badges import when_hit_badges
 from .modifiers import counted_badge_modifiers, rules_condition
+from .outcomes import (
+    AttackOutcome,
+    AttackRollOutcome,
+    BloodiedOutcome,
+    DamageOutcome,
+    FailedSaveOutcome,
+    InitiativeOutcome,
+    KnockoutOutcome,
+    Outcome,
+    UsesOutcome,
+)
 from .sides import on_party_side
 from .stats_in_use import hit_point_maximum, size_in_use
 
@@ -55,44 +56,14 @@ from .stats_in_use import hit_point_maximum, size_in_use
 # isn't known (either off it, or the map not in use: the arena plan's
 # Decision 29). The window's _attacker_distance_ft.
 DistanceOf = Callable[[dict, dict], int | None]
+
+
 # Whether the first creature sees the second on the battle map, or None when
 # it isn't known (arena plan step 28; the window's _sees_of).
 SeesOf = Callable[[dict, dict], bool | None]
 
 
-@dataclass(frozen=True)
-class Firing:
-    """One trigger coming with one creature's turn: the badge's `bearer`
-    has `badge` (its record's `source` and `caster`, if known), and
-    `trigger` happens to `target`, whose turn it is."""
-
-    bearer: dict
-    badge: str
-    source: str | None
-    caster: str | None
-    trigger: Trigger
-    target: dict
-
-    @property
-    def is_prompt(self) -> bool:
-        """Whether the GM decides it: it has a `when` (where creatures are)."""
-        return bool(self.trigger.when)
-
-    @property
-    def prompt(self) -> str:
-        """The question the turn column asks about it: "Tiger: if it ends its
-        turn in the Emanation, Edmund's Spirit Guardians: damage"."""
-        whose = f"{self.caster}'s " if self.caster else ""
-        when = f"if {self.trigger.when}, " if self.trigger.when else ""
-        return f"{self.target['name']}: {when}{whose}{self.trigger.effect}"
-
-    @property
-    def pick(self) -> str:
-        """The row its prompt's button picks in the Custom Effect dialog."""
-        return self.trigger.effect
-
-
-def firings(
+def turn_firings(
     chars: Iterable[dict],
     turn: Iterable[dict],
     kind: type[AtTurnStart] | type[AtTurnEnd],
@@ -138,420 +109,6 @@ def firings(
                     )
                 )
     return found
-
-
-# ---------------------------------------------------------------------------
-# What a hit or a miss triggers (Phase 6)
-
-
-@dataclass(frozen=True)
-class AttackOutcome:
-    """One attack roll's outcome against one target, as a hit path saw it:
-    `hit` (None: it couldn't be checked, so the GM applied it as a hit),
-    a Critical Hit, the attack's `kind` (None: not known, as for a typed
-    roll or a monster's attack), the `row` and the `weapon` it was made
-    with ("" if not known; True Strike's row is made with a Longsword), and
-    the damage the target took after Resistance and Immunity (None)."""
-
-    attacker: dict
-    target: dict
-    hit: bool | None
-    critical: bool = False
-    kind: AttackKind | None = None
-    row: str = ""
-    weapon: str = ""
-    damage_dealt: int | None = None
-    # The roll's total (None: not known, or a natural 20), and the AC it was
-    # checked against, with what changes it (None: not checked), for what
-    # the target can answer the hit with (Shield's +5).
-    total: int | None = None
-    armor: int | None = None
-    # Its WhenHit badges as it landed, before its damage (hit_badges.py).
-    badges_at_hit: HitBadges | None = None
-
-    @property
-    def hits(self) -> bool:
-        """Whether it counts as a hit: a miss is the only thing that isn't."""
-        return self.hit is not False
-
-
-@dataclass(frozen=True)
-class AttackRollOutcome:
-    """`attacker` is about to make an attack roll against `target`, and
-    `owner` (anyone else in the fight) can answer it before it's rolled
-    (ATTACKS: Warding Flare, against the attacker). One per creature that
-    could, made by attack_roll_firings."""
-
-    attacker: dict
-    target: dict
-    owner: dict
-
-
-@dataclass(frozen=True)
-class DamageOutcome:
-    """Damage `source` dealt `target`, as the window dealt it: `taken`
-    after Resistance and Immunity (TAKES_DAMAGE: Hellish Rebuke)."""
-
-    source: dict
-    target: dict
-    taken: int
-
-
-@dataclass(frozen=True)
-class KnockoutOutcome:
-    """`source` reduced `target` to 0 Hit Points (REDUCES_TO_ZERO: Dark
-    One's Blessing), as the window dealt the damage."""
-
-    source: dict
-    target: dict
-
-
-@dataclass(frozen=True)
-class BloodiedOutcome:
-    """Damage, from `source` if known, left `target` Bloodied, though it
-    wasn't, and not at 0 Hit Points (BLOODIED: Harvest Undead)."""
-
-    target: dict
-    source: dict | None = None
-
-
-@dataclass(frozen=True)
-class UsesOutcome:
-    """`owner` used its row `row` on `target`, picked and applied in the
-    Custom Effect dialog (USES: Ice Knife's explosion after its shard)."""
-
-    owner: dict
-    target: dict
-    row: str
-
-
-@dataclass(frozen=True)
-class FailedSaveOutcome:
-    """`char` failed a DC `dc` save of `ability` ("WIS") the window rolled,
-    with `total`, against `against` ("Hold Person", "" if not known)
-    (FAILS_SAVE: Indomitable)."""
-
-    char: dict
-    ability: str
-    dc: int
-    total: int
-    against: str = ""
-
-
-@dataclass(frozen=True)
-class InitiativeOutcome:
-    """`char` rolls Initiative, as the fight starts (ROLLS_INITIATIVE:
-    Uncanny Metabolism, Superior Inspiration)."""
-
-    char: dict
-
-
-@dataclass(frozen=True)
-class DropOutcome:
-    """`damage` (after Resistance and Temporary Hit Points) would drop
-    `target` to 0 Hit Points, with `left_over` of it past 0; from `source`,
-    if known (DROPS_TO_ZERO: Relentless Endurance, asked before it drops)."""
-
-    target: dict
-    source: dict | None
-    damage: int
-    left_over: int = 0
-
-
-@dataclass(frozen=True)
-class ComingDamage:
-    """`damage` of `types` ("" for a part of no type) is about to be dealt
-    `target`, before Resistance and leaving out what it's immune to; from
-    `source`, if known (WOULD_TAKE_DAMAGE: Absorb Elements, Stone's
-    Endurance)."""
-
-    target: dict
-    source: dict | None
-    damage: int
-    types: tuple[str, ...] = ()
-
-
-def still_hits(outcome: AttackOutcome, armor: int | None) -> bool:
-    """Whether the attack of `outcome` hits AC `armor` (its target's AC now,
-    after it answered the hit): a Critical Hit always does, and a roll or
-    an AC that isn't known still hits, as the GM applied it."""
-    if outcome.critical or outcome.total is None or armor is None:
-        return True
-    return outcome.total >= armor
-
-
-@dataclass(frozen=True)
-class PendingAttack:
-    """An attack roll made in one step whose damage is applied in the next
-    (a monster's action button, the main window's Attack roll field): who
-    rolled it, whether it was a Critical Hit, the row it was made with, and
-    the targets it hit (None: whoever is targeted as the damage is applied).
-    `step` is the undo step that rolled it, to tell it's still the last."""
-
-    attacker: dict
-    critical: bool = False
-    row: str = ""
-    kind: AttackKind | None = None
-    targets: tuple[dict, ...] | None = None
-    step: object = field(default=None, compare=False)
-    total: int | None = None  # the roll's total, for a target's Shield
-    # What its hit gives each target it lands on (a monster action button's
-    # Prone): the Custom Effect dialog's CustomEffect for its row, no damage.
-    rider: object = field(default=None, compare=False)
-
-
-@dataclass(frozen=True)
-class TriggerRow:
-    """A row a combatant has with a trigger, as the picker builds it for
-    them now (effect_options.triggered_rows): its name, what it gives (the
-    conditions by name, and a line saying what it does: "Prone"), its uses
-    (left, at most) if it spends counted ones, whether using it costs
-    anything (a use, a cast, a Reaction), and the picker's row itself, which
-    the window applies. For a row that answers a hit (HIT_BY): the action it
-    takes ("Reaction": not offered once that's used this round), what its
-    badges add to its owner's AC (Shield's 5), and the dice it takes off the
-    hit's damage (Deflect Attacks')."""
-
-    name: str
-    trigger: CombatTrigger
-    conditions: tuple[str, ...] = ()
-    what: str = ""
-    uses: tuple[int, int] | None = None
-    costs: bool = False
-    option: object = field(default=None, compare=False)
-    action: str | None = None
-    armor_bonus: int = 0
-    damage_reduction: Dice | HalfDamage | None = None
-    on_self: bool = False  # what it gives goes on its owner (Shield)
-    drops_to: int = 0  # the Hit Points it drops its owner to instead of 0
-    # For a row that only restores (as a fight starts): whether it heals,
-    # whether it gives feature uses back, and how many it would now.
-    heals: bool = False
-    regains: bool = False
-    regainable: int = 0
-    # A spell's or a weapon's row: what comes `after` a casting (its later
-    # step) or a weapon's attack (its mastery) follows only the row picked in
-    # the dialog, never a hit typed in (R137, R143).
-    picked_only: bool = False
-    reroll_save: int | None = None  # the bonus it rerolls a failed save with
-    # What a once-per-turn use counts as, when it isn't `name`: one of a
-    # feature's rows per weapon ("Horde Breaker (Longbow)") is its feature's.
-    counted_as: str = ""
-
-    @property
-    def once_name(self) -> str:
-        return self.counted_as or self.name
-
-    @property
-    def takes_reaction(self) -> bool:
-        return self.trigger.reaction or self.action == ActionCost.REACTION
-
-
-class TriggerMode(StrEnum):
-    """AUTO: applied without asking (the rules say it happens, every gate
-    is checked, nothing is spent). ASK: the GM decides."""
-
-    AUTO = "auto"
-    ASK = "ask"
-
-
-@dataclass(frozen=True)
-class HitFiring:
-    """One triggered row of `owner` coming with an attack on `target`, how
-    it's used (`mode`) and, when it asks because a gate couldn't be checked,
-    why ("Ogre's size isn't known")."""
-
-    owner: dict
-    target: dict
-    row: TriggerRow
-    mode: TriggerMode
-    why: str = ""
-    # What it answers (an AttackOutcome or a DamageOutcome), for its question.
-    outcome: object = field(default=None, compare=False)
-    # For a row aimed at another creature (TriggerAim), who it can go on: the
-    # window fills them in before it asks.
-    others: tuple[dict, ...] = field(default=(), compare=False)
-
-    @property
-    def caster(self) -> str:
-        """Who uses it (a turn-column prompt's source)."""
-        return self.owner["name"]
-
-    @property
-    def pick(self) -> str:
-        """The row the Custom Effect dialog starts with picked (Edit)."""
-        return self.row.name
-
-    @property
-    def question(self) -> str:
-        """Its line in the pop-up: "Kivi hits Ogre (Large): use Hill's
-        Tumble? Prone. 2 of 2 uses left."; for what the owner answers, the
-        other way round: "Ogre hits Clover: use Shield? Shield. AC 15 + 5 =
-        20: the 17 misses." """
-        event = self.row.trigger.event
-        owner, target = self.owner["name"], self.target["name"]
-        outcome = self.outcome
-        if event is TriggerEvent.DROPS_TO_ZERO:
-            drop = outcome if isinstance(outcome, DropOutcome) else None
-            by = drop.source if drop is not None else None
-            amount = f"{drop.damage} damage" if drop is not None else "damage"
-            if by is not None and by is not self.owner:
-                head = f"{by['name']}'s {amount} would drop {owner} to 0 Hit Points"
-            else:
-                head = f"{amount.capitalize()} would drop {owner} to 0 Hit Points"
-        elif event is TriggerEvent.REDUCES_TO_ZERO:
-            head = f"{owner} reduces {target} to 0 Hit Points"
-        elif event is TriggerEvent.WOULD_TAKE_DAMAGE:
-            coming = outcome if isinstance(outcome, ComingDamage) else None
-            by = coming.source if coming is not None else None
-            kinds = " and ".join(t for t in coming.types if t) if coming else ""
-            amount = f"{coming.damage} {kinds} damage" if coming else "damage"
-            amount = " ".join(amount.split())
-            if by is not None and by is not self.owner:
-                head = f"{by['name']} is about to deal {owner} {amount}"
-            else:
-                head = f"{owner} is about to take {amount}"
-        elif event is TriggerEvent.USES:
-            used = outcome.row if isinstance(outcome, UsesOutcome) else "it"
-            head = f"{owner} uses {used} on {target}"
-        elif event is TriggerEvent.FAILS_SAVE and isinstance(
-            outcome, FailedSaveOutcome
-        ):
-            against = f" against {outcome.against}" if outcome.against else ""
-            head = (
-                f"{owner} fails a DC {outcome.dc} {outcome.ability} save{against}"
-                f" with {outcome.total}"
-            )
-        elif event is TriggerEvent.FAILS_SAVE:
-            head = f"{owner} fails a save"
-        elif event is TriggerEvent.ROLLS_INITIATIVE:
-            head = f"{owner} rolls Initiative"
-        elif event is TriggerEvent.BLOODIED:
-            by = outcome.source if isinstance(outcome, BloodiedOutcome) else None
-            whose = f"{by['name']}'s damage" if by is not None else "Damage"
-            head = f"{whose} leaves {owner} Bloodied"
-        elif event is TriggerEvent.HIT_BY:
-            head = f"{target} hits {owner}"
-        elif event is TriggerEvent.ATTACKS:
-            attacked = (
-                outcome.target["name"]
-                if isinstance(outcome, AttackRollOutcome)
-                else "a creature"
-            )
-            head = f"{target} makes an attack roll against {attacked}"
-        elif event is TriggerEvent.TAKES_DAMAGE:
-            taken = outcome.taken if isinstance(outcome, DamageOutcome) else None
-            amount = f" {taken}" if taken is not None else ""
-            head = f"{target} deals {owner}{amount} damage"
-        else:
-            # The size it has now: Enlarge makes a Medium creature Large.
-            size = size_in_use(self.target)
-            shown = f" ({size.value})" if size else ""
-            hits = outcome.hits if isinstance(outcome, AttackOutcome) else event.hits
-            verb = "hits" if hits else "misses"
-            head = f"{owner} {verb} {target}{shown}"
-        parts = [f"{head}: use {self.row.name}?"]
-        if self.row.what:
-            parts.append(f"{self.row.what}.")
-        if (
-            self.row.armor_bonus
-            and isinstance(outcome, AttackOutcome)
-            and outcome.armor is not None
-            and outcome.total is not None
-            and not outcome.critical
-        ):
-            armor = outcome.armor + self.row.armor_bonus
-            verdict = "misses" if outcome.total < armor else "still hits"
-            parts.append(
-                f"AC {outcome.armor} + {self.row.armor_bonus} = {armor}:"
-                f" the {outcome.total} {verdict}."
-            )
-        if self.row.damage_reduction is not None:
-            parts.append(f"Takes {self.row.damage_reduction} off the damage.")
-        if self.row.uses is not None:
-            left, most = self.row.uses
-            parts.append(f"{left} of {most} uses left.")
-        aim = self.row.trigger.aim
-        if aim is TriggerAim.ANOTHER:
-            parts.append(f"It goes on another creature near {target}: pick it.")
-        elif aim is TriggerAim.ALSO_OTHERS:
-            parts.append(f"On {target}, and any creature near it you add.")
-        if self.why:
-            parts.append(f"Check: {self.why}.")
-        return " ".join(parts)
-
-    @property
-    def prompt(self) -> str:
-        """Its button in the turn column: "Ogre: Kivi's Hill's Tumble (on a
-        hit)"; "Clover: Clover's Shield (hit by Ogre)"."""
-        event = self.row.trigger.event
-        why = f"; {self.why}" if self.why else ""
-        if event is TriggerEvent.DROPS_TO_ZERO:
-            drop = self.outcome if isinstance(self.outcome, DropOutcome) else None
-            by = drop.source if drop is not None else None
-            by_whom = (
-                f" by {by['name']}" if by is not None and by is not self.owner else ""
-            )
-            return f"{self.caster}: {self.row.name} (dropped to 0{by_whom}{why})"
-        if event is TriggerEvent.REDUCES_TO_ZERO:
-            return (
-                f"{self.target['name']}: {self.caster}'s {self.row.name}"
-                f" (on a knockout{why})"
-            )
-        if event is TriggerEvent.ROLLS_INITIATIVE:
-            return f"{self.caster}: {self.row.name} (on rolling Initiative{why})"
-        if event is TriggerEvent.WOULD_TAKE_DAMAGE:
-            return f"{self.caster}: {self.row.name} (before damage{why})"
-        if event is TriggerEvent.FAILS_SAVE:
-            return f"{self.caster}: {self.row.name} (a failed save{why})"
-        if event is TriggerEvent.USES:
-            return (
-                f"{self.target['name']}: {self.caster}'s {self.row.name}"
-                f" (after {self.row.trigger.after}{why})"
-            )
-        if event is TriggerEvent.BLOODIED:
-            by = (
-                self.outcome.source
-                if isinstance(self.outcome, BloodiedOutcome)
-                else None
-            )
-            by_whom = f" by {by['name']}" if by is not None else ""
-            return f"{self.caster}: {self.row.name} (Bloodied{by_whom}{why})"
-        if event in (TriggerEvent.HIT_BY, TriggerEvent.TAKES_DAMAGE):
-            how = "hit by" if event is TriggerEvent.HIT_BY else "damaged by"
-            return (
-                f"{self.caster}: {self.row.name}" f" ({how} {self.target['name']}{why})"
-            )
-        if event is TriggerEvent.ATTACKS:
-            return (
-                f"{self.target['name']}: {self.caster}'s {self.row.name}"
-                f" (before its attack roll{why})"
-            )
-        attack = self.outcome if isinstance(self.outcome, AttackOutcome) else None
-        on = "a hit" if (attack.hits if attack else event.hits) else "a miss"
-        return f"{self.target['name']}: {self.caster}'s {self.row.name} (on {on}{why})"
-
-
-@dataclass(frozen=True)
-class TriggerChoice:
-    """What the GM answered the pop-up: the firings to apply now, and those
-    to open the Custom Effect dialog for. The rest were declined. `rolled`:
-    what was rolled at the table for a firing's own roll (Deflect Attacks'
-    1d10 + 8), by firing; the rest are rolled here (plan principle 13)."""
-
-    apply: tuple[HitFiring, ...] = ()
-    edit: tuple[HitFiring, ...] = ()
-    rolled: tuple[tuple[HitFiring, int], ...] = ()
-    # For a firing aimed at other creatures (TriggerAim), those picked.
-    aimed: tuple[tuple[HitFiring, tuple[dict, ...]], ...] = ()
-
-    def rolled_for(self, firing: HitFiring) -> int | None:
-        """What was rolled at the table for firing, if it was."""
-        return next((n for f, n in self.rolled if f is firing), None)
-
-    def aimed_at(self, firing: HitFiring) -> tuple[dict, ...]:
-        """The other creatures picked for firing (none if none were)."""
-        return next((chars for f, chars in self.aimed if f is firing), ())
 
 
 # For an attack of a known kind (the key), the kinds a trigger can ask for
@@ -617,45 +174,6 @@ def reaction_lack(char: dict) -> str | None:
     return None
 
 
-@dataclass(frozen=True)
-class OpportunityAttack:
-    """An Opportunity Attack `attacker` can make on `target`, whose walk took
-    it out of attacker's reach (Rules Glossary, Opportunity Attacks): a
-    turn-column prompt whose Use / Cast dialog spends attacker's Reaction
-    (`action`) on one melee attack, `pick` picked ("" for the GM to pick).
-    `name` is what the attack is: "Reactive Strike" for Polearm Master's,
-    made as a walk enters its reach (arena step 23)."""
-
-    attacker: dict
-    target: dict
-    pick: str = ""
-    action: str = ActionCost.REACTION
-    name: str = "Opportunity Attack"
-
-    @property
-    def caster(self) -> str:
-        """Who makes it (the prompt's source)."""
-        return self.attacker["name"]
-
-    @property
-    def prompt(self) -> str:
-        """Its button in the turn column: "Tiger: Opportunity Attack on Kivi
-        (Reaction)"."""
-        return (
-            f"{self.caster}: {self.name} on {self.target['name']}" f" ({self.action})"
-        )
-
-
-Outcome = (
-    AttackOutcome
-    | DamageOutcome
-    | KnockoutOutcome
-    | BloodiedOutcome
-    | InitiativeOutcome
-    | UsesOutcome
-    | FailedSaveOutcome
-    | AttackRollOutcome
-)
 # The outcomes whose rows are the owner's own and fire on itself.
 _OWN = (BloodiedOutcome, InitiativeOutcome, FailedSaveOutcome)
 
@@ -1108,18 +626,3 @@ def _restores_anything(owner: dict, row: TriggerRow) -> bool:
     anything now: Hit Points below its maximum, or a use to regain."""
     hurt = owner.get("hp", 0) < hit_point_maximum(owner)
     return (row.heals and hurt) or row.regainable > 0
-
-
-def reduced_damage(
-    parts: list[tuple[int, str]], reduction: int
-) -> list[tuple[int, str]]:
-    """A hit's damage with `reduction` taken off it (Deflect Attacks' roll),
-    before Resistance: off its parts in turn, each part left out once it's
-    0, so [] when nothing is left."""
-    left = []
-    for amount, damage_type in parts:
-        taken = min(amount, max(reduction, 0))
-        reduction -= taken
-        if amount - taken > 0:
-            left.append((amount - taken, damage_type))
-    return left

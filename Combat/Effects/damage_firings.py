@@ -11,15 +11,9 @@ from collections.abc import Callable
 
 from Model.Content.CombatTriggers import TriggerEvent
 
-from .triggers import (
-    ComingDamage,
-    DropOutcome,
-    HitFiring,
-    TriggerMode,
-    TriggerRow,
-    is_down,
-    reaction_lack,
-)
+from .firings import HitFiring, TriggerMode, TriggerRow
+from .outcomes import ComingDamage, DropOutcome
+from .triggers import is_down, reaction_lack
 
 
 def _mode(row: TriggerRow) -> TriggerMode:

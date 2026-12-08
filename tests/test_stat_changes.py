@@ -50,7 +50,9 @@ from Combat.Effects.stats_in_use import (
 )
 from Combat.CombatUIQt.dialogs_mixin import _speed_text
 from Combat.CombatUIQt.player_view import _unit_details
-from Combat.Effects.triggers import AttackOutcome, TriggerRow, outcome_firings
+from Combat.Effects.firings import TriggerRow
+from Combat.Effects.outcomes import AttackOutcome
+from Combat.Effects.triggers import outcome_firings
 from Core.Definitions import Ability, Condition, CreatureSize, DamageType
 from Core.Dice import Dice
 from Model.Content.CombatEffect import CombatEffect, TurnEdge, TurnOf

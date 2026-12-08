@@ -24,7 +24,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from Combat.Effects.triggers import HitFiring, TriggerChoice
+from Combat.Effects.firings import HitFiring, TriggerChoice
 from Combat.Fight.saves import EffectOption
 from Model.Content.CombatEffect import HALF_DAMAGE
 from Model.Content.CombatTriggers import TriggerAim, TriggerEvent

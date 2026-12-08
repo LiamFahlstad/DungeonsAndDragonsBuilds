@@ -444,7 +444,7 @@ def test_an_action_buttons_hit_gives_what_its_row_does(tmp_path, monkeypatch):
     brings its "Molten Strike: Prone" row (DI-082), asked first as the
     attack can be melee or ranged and only a melee one (a Slam) knocks
     Prone; a miss gives nothing."""
-    from Combat.Effects.triggers import TriggerChoice
+    from Combat.Effects.firings import TriggerChoice
     from Combat.Monsters.CR_6.monsters_homebrew import ManifestationOfDurmor
 
     asked = []

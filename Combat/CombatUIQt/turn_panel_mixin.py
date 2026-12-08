@@ -31,23 +31,23 @@ from Model.Content.CombatTriggers import TriggerAim
 from Combat.Arena.lasting import AreaPrompt
 from Combat.Arena.ranges import monster_action_range
 from Combat.Effects.active_effects import ActiveEffect
-from Combat.Effects.hits import hit_notes, hit_plan
-from Combat.Effects.roll_plans import attack_plan
-from Combat.Effects.stats_in_use import hit_point_maximum
-from Combat.Effects.triggers import (
-    AttackOutcome,
-    DropOutcome,
-    attack_roll_firings,
-    badge_hit_firings,
+from Combat.Effects.firings import (
     Firing,
     HitFiring,
     OpportunityAttack,
-    Outcome,
     PendingAttack,
     TriggerChoice,
     TriggerMode,
     TriggerRow,
-    firings,
+)
+from Combat.Effects.hits import hit_notes, hit_plan
+from Combat.Effects.outcomes import AttackOutcome, DropOutcome, Outcome
+from Combat.Effects.roll_plans import attack_plan
+from Combat.Effects.stats_in_use import hit_point_maximum
+from Combat.Effects.triggers import (
+    attack_roll_firings,
+    badge_hit_firings,
+    turn_firings,
     hit_by_firings,
     outcome_firings,
 )
@@ -650,7 +650,7 @@ class TurnPanelMixin(CombatWindowState):
         Hit Points one gives with nothing to decide are given here (Heroism's
         Temporary Hit Points), and noted for the turn; anything else is a
         prompt in the turn column for the GM."""
-        for firing in firings(
+        for firing in turn_firings(
             self.characters, turn, kind, self._find_character_by_name
         ):
             if self._char_death_state(firing.target) == "dead":

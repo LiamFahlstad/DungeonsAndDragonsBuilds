@@ -21,7 +21,7 @@ from Combat.Arena.arena import MOVED_KEY, POSITION_KEY
 from Combat.Arena.geometry import Cell
 from Combat.Arena.terrain import WALL, MapObject, Spot
 from Combat.CombatUIQt.arena_view import MoveKind, move_kind
-from Combat.Effects.triggers import OpportunityAttack
+from Combat.Effects.firings import OpportunityAttack
 from Combat.LogFiles import read_json
 from Combat.Monsters.CR_1.monsters import Tiger
 from Combat.PlayerLog import is_round_key

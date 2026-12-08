@@ -39,7 +39,7 @@ from CharacterContent.Spells.SpellClasses.Cantrips import (
     TrueStrike,
 )
 from Combat.Effects.active_effects import find_effect
-from Combat.Effects.triggers import TriggerChoice
+from Combat.Effects.firings import TriggerChoice
 from Combat.Fight.attack_rolls import parse_attack_roll
 from Combat.Fight.effect_options import pick_attack_range, spell_options
 from Combat.Fight.picked import picked_effect

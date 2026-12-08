@@ -15,7 +15,7 @@ from Combat.Arena.arena import POSITION_KEY
 from Combat.Arena.geometry import Cell
 from Combat.Monsters.CR_1.monsters import Tiger
 from Combat.Fight.effect_options import opportunity_attack_row
-from Combat.Effects.triggers import OpportunityAttack
+from Combat.Effects.firings import OpportunityAttack
 from Combat.PlayerCombatant import combatant_from_character
 from Model.Content.StandardActions import DISENGAGE
 from tests._combat_ui import make_ui, open_dialog

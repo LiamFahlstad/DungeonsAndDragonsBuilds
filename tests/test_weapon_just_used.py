@@ -37,13 +37,9 @@ from CharacterContent.Features.SubClassFeatures.Ranger.RangerHunterFeatures impo
     HordeBreaker,
 )
 from CharacterContent.Species import Human
-from Combat.Effects.triggers import (
-    AttackOutcome,
-    DamageOutcome,
-    TriggerChoice,
-    TriggerMode,
-    outcome_firings,
-)
+from Combat.Effects.firings import TriggerChoice, TriggerMode
+from Combat.Effects.outcomes import AttackOutcome, DamageOutcome
+from Combat.Effects.triggers import outcome_firings
 from Combat.Fight.attack_rolls import parse_attack_roll
 from Combat.Fight.effect_options import effect_options, feature_options, triggered_rows
 from Combat.Fight.picked import picked_effect

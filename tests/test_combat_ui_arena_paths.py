@@ -13,7 +13,7 @@ from CharacterContent.Features.CharacterFeats.GeneralFeats import PolearmMaster
 from CharacterContent.Items.Weapons.SimpleMelee import Spear
 from Combat.Arena.arena import POSITION_KEY
 from Combat.Arena.geometry import Cell
-from Combat.Effects.triggers import OpportunityAttack
+from Combat.Effects.firings import OpportunityAttack
 from Combat.Monsters.CR_1.monsters import Tiger
 from Core.Definitions import Ability
 from tests._combat_ui import make_ui

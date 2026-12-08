@@ -54,14 +54,9 @@ from CharacterContent.Features.SubClassFeatures.Wizard.WizardNecromancerFeatures
 )
 from Combat.Fight.effect_options import effect_options, triggered_rows
 from Combat.Effects.damage_firings import drop_firings
-from Combat.Effects.triggers import (
-    BloodiedOutcome,
-    DropOutcome,
-    KnockoutOutcome,
-    TriggerChoice,
-    TriggerMode,
-    outcome_firings,
-)
+from Combat.Effects.firings import TriggerChoice, TriggerMode
+from Combat.Effects.outcomes import BloodiedOutcome, DropOutcome, KnockoutOutcome
+from Combat.Effects.triggers import outcome_firings
 from Combat.Monsters.CR_2.monsters import Ogre
 from Core.Definitions import CharacterClass, DamageType
 from Model.Content.CombatEffect import CombatEffect

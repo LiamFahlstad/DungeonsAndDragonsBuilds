@@ -10,7 +10,7 @@ from collections.abc import Callable
 from typing import Concatenate, ParamSpec, TypeVar
 
 from Combat.Definitions import ActionCost
-from Combat.Effects.triggers import OpportunityAttack
+from Combat.Effects.firings import OpportunityAttack
 from Combat.Fight.step import Step, StepResult
 
 from .state import CombatWindowState

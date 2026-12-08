@@ -49,17 +49,10 @@ from Combat.Fight.attack_rolls import parse_attack_roll
 from Combat.Fight.effect_options import effect_options, triggered_rows
 from Combat.Fight.monster_actions import parse_action
 from Combat.Fight.saves import CustomEffect
-from Combat.Effects.triggers import (
-    AttackOutcome,
-    DamageOutcome,
-    TriggerChoice,
-    TriggerMode,
-    hit_by_firings,
-    outcome_firings,
-    reaction_lack,
-    reduced_damage,
-    still_hits,
-)
+from Combat.Effects.firings import TriggerChoice, TriggerMode
+from Combat.Effects.hits import reduced_damage
+from Combat.Effects.outcomes import AttackOutcome, DamageOutcome, still_hits
+from Combat.Effects.triggers import hit_by_firings, outcome_firings, reaction_lack
 from Combat.Monsters.CR_2.monsters import Ogre
 from Core.Definitions import DamageType
 from Core.Dice import Dice

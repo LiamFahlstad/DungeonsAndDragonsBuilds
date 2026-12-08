@@ -67,14 +67,11 @@ from Combat.Fight.effect_options import (
     triggered_rows,
 )
 from Combat.Effects.active_effects import find_effect
+from Combat.Effects.firings import TriggerChoice, TriggerMode
+from Combat.Effects.outcomes import AttackOutcome
 from Combat.Effects.roll_plans import attack_plan, used_up_by_attack
 from Combat.Effects.stats_in_use import speed_in_use
-from Combat.Effects.triggers import (
-    AttackOutcome,
-    TriggerChoice,
-    TriggerMode,
-    outcome_firings,
-)
+from Combat.Effects.triggers import outcome_firings
 from Combat.Monsters.CR_2.monsters import Ogre
 from Combat.Monsters.CR_5.monsters import HillGiant
 from Core.Definitions import Ability, Condition, CreatureSize, DamageType

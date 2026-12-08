@@ -26,7 +26,7 @@ from Combat.Arena.ranges import (
     weapon_range,
 )
 from Combat.Definitions import ActionCost
-from Combat.Effects.triggers import TriggerRow
+from Combat.Effects.firings import TriggerRow
 from Core.Definitions import Condition
 from Core.Dice import Dice, step_at
 from Model.Content.CombatAdjustments import EffectSource, adjusted

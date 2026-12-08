@@ -38,14 +38,9 @@ from Combat.Fight.monster_effect_text import (
 )
 from Combat.Fight.saves import CustomEffect
 from Combat.CombatUIQt.trigger_prompt import TriggerPrompt
-from Combat.Effects.triggers import (
-    AttackOutcome,
-    TriggerChoice,
-    TriggerMode,
-    TriggerRow,
-    kind_fits,
-    outcome_firings,
-)
+from Combat.Effects.firings import TriggerChoice, TriggerMode, TriggerRow
+from Combat.Effects.outcomes import AttackOutcome
+from Combat.Effects.triggers import kind_fits, outcome_firings
 from Combat.Monsters.CR_2.monsters import Ogre
 from Combat.Monsters.CR_5.monsters import HillGiant
 from Core.Definitions import Condition, CreatureSize, DamageType
