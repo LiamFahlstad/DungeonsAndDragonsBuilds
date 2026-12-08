@@ -21,7 +21,7 @@ import attr
 
 from Combat.Effects.always_on import features_of
 from Combat.Effects.modifiers import AURAS_KEY, has_condition
-from Combat.Effects.triggers import on_party_side
+from Combat.Effects.sides import on_party_side
 from Core.Definitions import Condition
 from Model.Content.CombatModifiers import (
     AMOUNT_MODIFIERS,

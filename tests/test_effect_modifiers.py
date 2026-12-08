@@ -27,13 +27,10 @@ from Combat.Effects.active_effects import (
     says_something,
     upgrade_old_keys,
 )
-from Combat.Effects.modifiers import (
-    armor_class_bonus,
-    attack_plan,
-    modifiers_on,
-    resists,
-)
-from Combat.Effects.roll_plans import save_plan
+from Combat.Effects.armor_class import armor_class_bonus
+from Combat.Effects.defenses import resists
+from Combat.Effects.modifiers import modifiers_on
+from Combat.Effects.roll_plans import attack_plan, save_plan
 from Combat.Fight.saves import (
     ATTACK_ROLL,
     SPELL,
@@ -247,7 +244,7 @@ def test_a_record_from_before_modifiers_gets_none_on_a_copy():
 
 
 # ---------------------------------------------------------------------------
-# What the modifiers make of a roll (Combat/Effects/modifiers.py)
+# What the modifiers make of a roll (Combat/Effects/roll_plans.py)
 
 
 def test_an_effects_modifiers_count_while_its_badge_is_on():

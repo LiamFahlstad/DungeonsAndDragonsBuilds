@@ -31,7 +31,7 @@ from Combat.Arena.arena import (
     position,
 )
 from Combat.Arena.geometry import Cell, DistanceRule
-from Combat.Effects.modifiers import size_in_use
+from Combat.Effects.stats_in_use import size_in_use
 from Model.Content.CombatEffect import CombatPush
 from Model.Content.CombatTriggers import size_fits
 

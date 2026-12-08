@@ -1,17 +1,427 @@
-"""How a d20 roll is made once the modifiers count: a saving throw's plan, by
-what the save is against (always_on.SaveAgainst). Qt-free. The first of the
-roll plans to leave modifiers.py, which keeps the modifiers on a combatant
-(Notes/combat-ui-refactor-plan.md, step 9a: roll_plans.py takes the save and
-attack plans); the attack plan is still there.
+"""How a d20 roll is made once the modifiers on a combatant count
+(modifiers.py): an attack roll's plan and a saving throw's. Qt-free.
+
+A D20Bonus's dice are rolled and added where the roll is made. A `once`
+modifier counts for one attack roll, which uses its badge up
+(used_up_by_attack); an AttacksAgainst `by_caster` (Vex) counts only for
+that caster. One with a `when` (where the attacker is, what it can see) is
+never counted, only noted, except one that asks only how far the attacker
+is ("the attacker is within 5 feet of it"): with the distance the battle map
+gives (`distance_ft`, None when either creature is off it), that one counts
+or doesn't, and its note says which. One that asks whether one of the two
+sees the other (Invisible's "the attacker can't see it") counts or doesn't
+the same way, by the map's `Sight` (sight.py), and a target in a space the
+attacker can't see into (Heavily Obscured) is Blinded's Disadvantage for
+it. A save's plan settles what the save is against (always_on.SaveAgainst).
+A total rolled at the table counts as it is, so only the notes it can't have
+known about come with it. A roll's mode is a DiceRollCondition
+(roll_modes.py).
 """
 
 from collections.abc import Iterable
+from dataclasses import dataclass, replace
 
-from Core.Definitions import DiceRollCondition
-from Model.Content.CombatModifiers import D20Test, Modifier
+from attr import evolve
 
+from Core.Definitions import Condition, DiceRollCondition
+from Core.Dice import Dice
+from Model.Content.CombatModifiers import (
+    AttackerDistance,
+    AttacksAgainst,
+    AutoFail,
+    D20Bonus,
+    D20Mode,
+    D20Test,
+    MODE_MODIFIERS,
+    Modifier,
+    RollMode,
+    WHEN_MODIFIERS,
+    attacker_distance_text,
+)
+
+from .active_effects import ActiveEffect
 from .always_on import SaveAgainst, settled_saves
-from .modifiers import RollPlan, _label, _plan, modifiers_on
+from .modifiers import (
+    asks_distance,
+    at_distance_label,
+    counted_badge_modifiers,
+    has_condition,
+    modifiers_on,
+    settled_by_distance,
+    source_label,
+    whose_label,
+)
+from .roll_modes import NEUTRAL, combine_modes, mode_of
+from .sides import on_party_side
+from .sight import NO_SIGHT, Seen, Sight
+
+
+@dataclass(frozen=True)
+class RollPlan:
+    """How a d20 roll is made once the modifiers count: its mode, why it
+    fails without a roll (if it does), what the GM should know, and what is
+    added to it, by what gives it: (label, amount), ("Bless", 1d4),
+    ("Half Cover", 2), rolled where the roll is made."""
+
+    mode: DiceRollCondition
+    auto_fail: str = ""
+    notes: tuple[str, ...] = ()
+    bonuses: tuple[tuple[str, Dice], ...] = ()
+
+
+def bonus_reminder(plan: RollPlan) -> tuple[int, str]:
+    """What a roll made at the table adds for `plan`'s bonuses, to show
+    before it: the numbers' total and the dice, (2, "+1d4 -1d4")."""
+    flat = sum(amount.bonus for _, amount in plan.bonuses if amount.is_flat)
+    dice = " ".join(a.signed for _, a in plan.bonuses if not a.is_flat)
+    return flat, dice
+
+
+def _applies(modifier, test: D20Test, ability: str | None) -> bool:
+    if test not in modifier.tests:
+        return False
+    return not modifier.abilities or any(
+        a.short_name == ability for a in modifier.abilities
+    )
+
+
+def _uncounted(modifier) -> str:
+    """What a modifier with a `when`, or one not counted yet, says, for a
+    note: "-2 a level", "Advantage if the attacker is within 5 feet of it"."""
+    when = f" if {modifier.when}" if modifier.when else ""
+    if isinstance(modifier, D20Bonus):
+        each = " a level" if modifier.per_level else ""
+        return f"{modifier.amount.signed}{each}{when}"
+    if isinstance(modifier, AutoFail):
+        return f"automatic failure{when}"
+    return f"{modifier.mode}{when}"
+
+
+def _distance_asked(modifier: AttackerDistance):
+    """A modifier whose attacker distance the map can't settle, as a `when`
+    for the GM to judge: Prone's "the attacker is within 5 feet of it"."""
+    return evolve(
+        modifier,
+        when=attacker_distance_text(modifier),
+        within_ft=None,
+        farther_than_ft=None,
+    )
+
+
+def _settled_against(
+    sources: Iterable[tuple[str, Modifier]], distance_ft: int | None
+) -> list[tuple[str, Modifier]]:
+    """The target's AttacksAgainst with the `when`s the distance settles:
+    one that holds counts, its label saying how far the attacker is ("Tiger
+    is Prone, attacker 5 ft. away"), and one that doesn't is left out. The
+    rest stay as they are."""
+    settled: list[tuple[str, Modifier]] = []
+    for label, modifier in sources:
+        if not (isinstance(modifier, AttacksAgainst) and asks_distance(modifier)):
+            settled.append((label, modifier))
+            continue
+        holds = settled_by_distance(modifier, distance_ft)
+        if holds is None:
+            settled.append((label, _distance_asked(modifier)))
+        elif holds:
+            counted = evolve(modifier, within_ft=None, farther_than_ft=None)
+            settled.append((at_distance_label(label, distance_ft), counted))
+    return settled
+
+
+def _plan(
+    mode: DiceRollCondition,
+    sources: Iterable[tuple[str, Modifier]],
+    test: D20Test,
+    ability: str | None,
+    typed: bool,
+) -> RollPlan:
+    """The roll of `test` once `sources` count: (label, modifier) pairs, each
+    a modifier on the roller (or, for AttacksAgainst, on its target)."""
+    given: list[tuple[str, RollMode]] = []
+    bonuses: list[tuple[str, Dice]] = []
+    # What isn't counted, by what gives it: "Exhaustion (not counted): -2 a
+    # level", "Tiger is Prone (not counted): Advantage if ..., Disadvantage
+    # if ...".
+    uncounted: dict[str, list[tuple[str, DiceRollCondition | None]]] = {}
+    for label, modifier in sources:
+        if isinstance(modifier, AttacksAgainst):
+            if test != D20Test.ATTACK_ROLL:
+                continue
+        elif isinstance(modifier, (D20Mode, AutoFail, D20Bonus)):
+            if not _applies(modifier, test, ability):
+                continue
+        else:
+            continue
+        if isinstance(modifier, AutoFail) and not modifier.when:
+            return RollPlan(mode, f"{label}: automatic failure")
+        if typed:
+            continue  # rolled at the table, the way the GM saw fit
+        if isinstance(modifier, (D20Mode, AttacksAgainst)) and not modifier.when:
+            given.append((label, modifier.mode))
+        elif (
+            isinstance(modifier, D20Bonus)
+            and not modifier.when
+            and not modifier.per_level
+        ):
+            bonuses.append((label, modifier.amount))
+        else:
+            # A `when` the GM judges; Exhaustion's bonus a level, which
+            # isn't tracked.
+            judged = (
+                mode_of(modifier.mode) if isinstance(modifier, MODE_MODIFIERS) else None
+            )
+            uncounted.setdefault(label, []).append((_uncounted(modifier), judged))
+    mode, notes = combine_modes(mode, given)
+    for label, what in uncounted.items():
+        # One that would cancel the mode counted says so: an Unconscious
+        # target's Advantage, from farther than 5 feet, is a straight roll.
+        texts = [
+            (
+                f"{text}, a straight roll then"
+                if judged is not None and mode is not NEUTRAL and judged is not mode
+                else text
+            )
+            for text, judged in what
+        ]
+        notes.append(f"{label} (not counted): {'; '.join(texts)}")
+    return RollPlan(mode, "", tuple(notes), tuple(bonuses))
+
+
+def attack_plan(
+    attacker: dict | None,
+    target: dict | None,
+    mode: DiceRollCondition,
+    typed: bool = False,
+    distance_ft: int | None = None,
+    extra: Iterable[tuple[str, Modifier]] = (),
+    sight: Sight = NO_SIGHT,
+) -> RollPlan:
+    """An attack roll by attacker against target (either None: unknown, or
+    several), asked for with `mode`: the attacker's own modifiers, then the
+    target's AttacksAgainst. `typed`: rolled at the table, as save_plan.
+    `distance_ft`: how far apart the two are on the map, None when that
+    isn't known; it settles a `when` that asks only that (Prone's "within 5
+    feet"), which otherwise stays a note. `extra`: what else counts, by
+    label, as the map's range does (Long range's Disadvantage,
+    Combat/Arena/ranges.py). `sight`: whether each sees the other on the
+    map (Combat/Arena/senses.py), which settles a `when` that asks that
+    (Invisible's "the attacker can't see it", Faerie Fire's "the attacker
+    can see it", Dodge's), and a target Heavily Obscured to the attacker
+    gives Blinded's Disadvantage (and the other way round, its Advantage)."""
+    if attacker is None or target is None:
+        sight = NO_SIGHT
+    sources: list[tuple[str, Modifier]] = list(extra)
+    sources += _unseen_modifiers(attacker, target, sight)
+    if attacker is not None:
+        sources += [
+            (whose_label(attacker, c), m)
+            for c, m in modifiers_on(attacker)
+            if not isinstance(m, AttacksAgainst)
+        ]
+    if target is not None:
+        against: list[tuple[str, Modifier]] = [
+            (whose_label(target, c), _as_seen(m, attacker, target, sight.target))
+            for c, m in modifiers_on(target)
+            if isinstance(m, AttacksAgainst) and not m.by_caster and not m.by_allies
+        ]
+        against += [
+            (whose_label(target, effect["name"]), m)
+            for effect, m in _by_caster_against(target, attacker)
+        ]
+        against += [
+            (whose_label(target, effect["name"]), m)
+            for effect, m in _by_allies_against(target, attacker)
+        ]
+        known = distance_ft if attacker is not None else None
+        sources += _settled_against(against, known)
+    sources, unseen = _settled_by_sight(sources, sight)
+    plan = _plan(mode, sources, D20Test.ATTACK_ROLL, None, typed)
+    return replace(plan, notes=(*plan.notes, *unseen)) if unseen else plan
+
+
+def _as_seen(
+    modifier: AttacksAgainst, attacker: dict | None, target: dict, seen: Seen
+) -> AttacksAgainst:
+    """A `seen_attacker` AttacksAgainst (Dodge's Disadvantage) counts, unless
+    the target may not see the attacker: an Invisible attacker, or a Blinded
+    target. Then it's a `when` the GM judges (See Invisibility, Blindsight),
+    which the map's sight settles when it knows (`seen`: whether the target
+    sees the attacker)."""
+    if not modifier.seen_attacker or modifier.when or attacker is None:
+        return modifier
+    if seen.can is False:
+        return evolve(modifier, when=_TARGET_SEES)
+    if seen.can:
+        return modifier
+    if has_condition(attacker, Condition.INVISIBLE) or has_condition(
+        target, Condition.BLINDED
+    ):
+        return evolve(modifier, when=f"{target['name']} can see the attacker")
+    return modifier
+
+
+# The `when`s that ask whether one of an attack's two sees the other, which
+# the map's Sight settles, by whose sight it is and what it asks of it:
+# ("attacker", False) holds when the attacker doesn't see the target. On
+# the target's AttacksAgainst "it" is the target, on the attacker's own
+# D20Mode the attacker (Invisible's two; Faerie Fire's; Dodge's, _as_seen).
+_TARGET_SEES = "the target can see the attacker"
+
+
+_SIGHT_WHENS: dict[str, tuple[str, bool]] = {
+    "the attacker can't see it": ("attacker", False),
+    "the attacker can see it": ("attacker", True),
+    "the target can't see it": ("target", False),
+    "the target can see it": ("target", True),
+    _TARGET_SEES: ("target", True),
+}
+
+
+def _settled_by_sight(
+    sources: list[tuple[str, Modifier]], sight: Sight
+) -> tuple[list[tuple[str, Modifier]], list[str]]:
+    """`sources` with the `when`s the map's sight settles (_SIGHT_WHENS):
+    one that holds counts, its label saying who sees whom ("Ogre is
+    Invisible, the target doesn't see it"); one that doesn't is left out,
+    with a note saying why ("Ogre is Invisible: no Advantage, the target
+    sees it (Truesight 60 ft.)"). The rest stay as they are."""
+    settled: list[tuple[str, Modifier]] = []
+    notes: list[str] = []
+    for label, modifier in sources:
+        when = modifier.when if isinstance(modifier, WHEN_MODIFIERS) else ""
+        side = _SIGHT_WHENS.get(when) if when else None
+        seen: Seen | None = getattr(sight, side[0]) if side is not None else None
+        if side is None or seen is None or seen.can is None:
+            settled.append((label, modifier))
+            continue
+        how = f" ({seen.why})" if seen.why else ""
+        sees = "sees" if seen.can else "doesn't see"
+        who = f"the {side[0]} {sees} it{how}"
+        if seen.can == side[1]:
+            settled.append((f"{label}, {who}", evolve(modifier, when="")))
+        elif isinstance(modifier, (D20Mode, AttacksAgainst)):
+            notes.append(f"{label}: no {modifier.mode}, {who}")
+    return settled, notes
+
+
+def _unseen_modifiers(
+    attacker: dict | None, target: dict | None, sight: Sight
+) -> list[tuple[str, Modifier]]:
+    """What a Heavily Obscured space counts in an attack roll (Rules
+    Glossary: "You have the Blinded condition while trying to see something
+    in a Heavily Obscured space"): Blinded's Disadvantage for an attacker
+    that can't see the target for where it is, and its Advantage against a
+    target that can't see the attacker for where that is. Not again for one
+    Blinded already."""
+    if attacker is None or target is None:
+        return []
+    found: list[tuple[str, Modifier]] = []
+    seen = sight.attacker
+    if seen.can is False and seen.obscured:
+        if not has_condition(attacker, Condition.BLINDED):
+            found.append(
+                (
+                    f"{attacker['name']} can't see {target['name']} ({seen.why})",
+                    D20Mode((D20Test.ATTACK_ROLL,), RollMode.DISADVANTAGE),
+                )
+            )
+    seen = sight.target
+    if seen.can is False and seen.obscured:
+        if not has_condition(target, Condition.BLINDED):
+            found.append(
+                (
+                    f"{target['name']} can't see {attacker['name']} ({seen.why})",
+                    D20Mode((D20Test.ATTACK_ROLL,), RollMode.ADVANTAGE),
+                )
+            )
+    return found
+
+
+def _by_allies_against(
+    target: dict, attacker: dict | None
+) -> list[tuple[ActiveEffect, AttacksAgainst]]:
+    """The target's AttacksAgainst that count only for the allies of the
+    creature that gave them (Help), with their effect: for an attacker that
+    isn't the giver and isn't on the target's side (the target being the
+    giver's enemy), or, with no attacker known, each as a `when` the GM
+    judges ("the attacker is one of Edmund's allies")."""
+    found = []
+    for effect, m in counted_badge_modifiers(target):
+        if not isinstance(m, AttacksAgainst) or not m.by_allies:
+            continue
+        caster = effect.get("caster")
+        if attacker is None:
+            who = f"one of {caster}'s allies" if caster else "an ally of its giver"
+            found.append((effect, evolve(m, when=m.when or f"the attacker is {who}")))
+        elif attacker.get("name") != caster and on_party_side(
+            attacker
+        ) != on_party_side(target):
+            found.append((effect, m))
+    return found
+
+
+def _by_caster_against(
+    target: dict, attacker: dict | None
+) -> list[tuple[ActiveEffect, AttacksAgainst]]:
+    """The target's AttacksAgainst that count only for the creature that
+    gave them (Vex), with their effect: those attacker gave it, or, with no
+    attacker known, each as a `when` the GM judges ("the attacker is
+    Edmund")."""
+    found = []
+    for effect, m in counted_badge_modifiers(target):
+        if not isinstance(m, AttacksAgainst) or not m.by_caster:
+            continue
+        caster = effect.get("caster")
+        if attacker is None:
+            who = caster or "the creature that gave it"
+            found.append((effect, evolve(m, when=m.when or f"the attacker is {who}")))
+        elif caster == attacker.get("name"):
+            found.append((effect, m))
+    return found
+
+
+def used_up_by_attack(
+    attacker: dict | None, target: dict | None
+) -> list[tuple[dict, str]]:
+    """The badges an attack roll by attacker against target uses up, as
+    (who has it, its name): the attacker's own `once` D20Mode on attack
+    rolls (Sap: "its next attack roll", whoever it's against), and the
+    target's `once` AttacksAgainst that counted for it (Guiding Bolt; Vex,
+    only for the attacker that gave it). Rolled here or at the table, the
+    roll was made. One with a `when` is the GM's to take off, as it may not
+    have counted."""
+    used: list[tuple[dict, str]] = []
+    if attacker is not None:
+        used += [
+            (attacker, effect["name"])
+            for effect, m in counted_badge_modifiers(attacker)
+            if isinstance(m, D20Mode) and m.once and not m.when
+        ]
+    if target is not None:
+        used += [
+            (target, effect["name"])
+            for effect, m in counted_badge_modifiers(target)
+            if isinstance(m, AttacksAgainst)
+            and m.once
+            and not m.when
+            and not m.by_caster
+            and not m.by_allies
+        ]
+        if attacker is not None:
+            used += [
+                (target, effect["name"])
+                for effect, m in [
+                    *_by_caster_against(target, attacker),
+                    *_by_allies_against(target, attacker),
+                ]
+                if m.once and not m.when
+            ]
+    unique: list[tuple[dict, str]] = []
+    for char, name in used:
+        if not any(char is c and name == n for c, n in unique):
+            unique.append((char, name))
+    return unique
 
 
 def save_plan(
@@ -29,6 +439,8 @@ def save_plan(
     Resistance's spells, Brave's Frightened, War Caster's Concentration);
     None: not known, so those are only noted. `extra`: more (label,
     modifier) sources, already settled (an effect's save gates)."""
-    sources = settled_saves(((_label(c), m) for c, m in modifiers_on(char)), against)
+    sources = settled_saves(
+        ((source_label(c), m) for c, m in modifiers_on(char)), against
+    )
     sources += extra
     return _plan(mode, sources, D20Test.SAVING_THROW, ability, typed)

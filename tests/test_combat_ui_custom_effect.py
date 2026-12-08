@@ -38,7 +38,7 @@ from Combat.Fight.amounts import AmountError
 from Combat.Definitions import Action
 from Combat.Effects.active_effects import CUSTOM, SPELL, active_effects
 from Combat.Effects.active_effects import repeat_saves, timed_effects, timers
-from Combat.Effects.modifiers import RollPlan
+from Combat.Effects.roll_plans import RollPlan
 from Combat.Fight.attack_rolls import AttackRoll
 from Combat.Fight.saves import (
     ATTACK_ROLL,

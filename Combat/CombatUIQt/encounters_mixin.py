@@ -37,7 +37,7 @@ from Combat.EncounterLogs import (
 from Combat.LogFiles import BrokenLogError, read_json
 from Combat.PlayerCombatant import combatant_from_stat_block
 from Combat.Scenario import CombatScenario
-from Combat.Effects.modifiers import hit_point_maximum
+from Combat.Effects.stats_in_use import hit_point_maximum
 from Combat.Fight.log import join_fight, take_combatants_from
 from Combat.Fight.rebuild import Definitions
 

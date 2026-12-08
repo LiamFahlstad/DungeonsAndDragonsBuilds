@@ -12,7 +12,7 @@ Temporary Hit Points ...").
 from Model.Content.CombatModifiers import WhenHit
 
 from .active_effects import ActiveEffect
-from .modifiers import _effects_with_modifiers
+from .modifiers import counted_badge_modifiers
 
 # Each WhenHit a creature's badges give, with its badge.
 HitBadges = tuple[tuple[ActiveEffect, WhenHit], ...]
@@ -26,6 +26,6 @@ def when_hit_badges(char: dict, taken: HitBadges | None = None) -> HitBadges:
         return taken
     return tuple(
         (record, modifier)
-        for record, modifier in _effects_with_modifiers(char)
+        for record, modifier in counted_badge_modifiers(char)
         if isinstance(modifier, WhenHit)
     )

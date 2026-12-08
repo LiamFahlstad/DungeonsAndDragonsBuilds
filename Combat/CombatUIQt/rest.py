@@ -33,7 +33,7 @@ import Combat.PartyAllies as PartyAllies
 import Combat.PlayerLog as PlayerLog
 from Combat.Campaign import Campaign
 from Combat.Definitions import Action
-from Combat.Effects.modifiers import hit_point_maximum
+from Combat.Effects.stats_in_use import hit_point_maximum
 from Combat.Fight.rebuild import note_start
 from Combat.Fight.rests import (
     SHORT_REST_CADENCES,

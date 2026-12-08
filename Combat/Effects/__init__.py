@@ -1,8 +1,13 @@
-"""Lasting effects in a fight, without Qt, so the UI and the tests share them
-(Notes/combat-effects-plan/, Phase 3).
+"""Lasting effects in a fight, without Qt, so the UI and the tests share them.
 
 - active_effects: the record. Each combatant's lasting effects are one list,
   char["active_effects"]; the combat window (Combat/CombatUIQt/) calls in here
   to add, end and tick them.
-- modifiers: what those effects do to rolls, AC and damage, read from their
-  CombatModifiers."""
+- modifiers: the modifiers on a combatant and what gives each; always_on:
+  those it has all the time.
+- What the modifiers make of things: roll_plans (attack rolls and saving
+  throws), hits (Critical Hits, extra damage), armor_class, stats_in_use
+  (Hit Point maximum, speeds, size) and defenses (damage and conditions).
+- triggers, damage_firings, hit_badges: what a turn, a hit, damage or a save
+  sets off.
+- Small shared pieces: roll_modes, sight, sides."""

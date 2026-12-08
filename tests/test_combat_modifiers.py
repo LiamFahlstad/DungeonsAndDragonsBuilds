@@ -1,5 +1,5 @@
 """The rules conditions as data (Model/Content/RulesConditions.py) and what the
-combat simulator makes of them (Combat/Effects/modifiers.py): the roll modes,
+combat simulator makes of them (Combat/Effects/): the roll modes,
 automatic failures, Critical Hits, AC, Resistance and immunities they give.
 Expected values come from the 2024 Rules Glossary's condition entries
 (SourceTexts/RulesGlossary/Conditions/), not from the table itself."""
@@ -9,19 +9,12 @@ import typing
 import attr
 import pytest
 
-from Combat.Effects.modifiers import (
-    armor_class_bonus,
-    attack_plan,
-    combine_modes,
-    has_condition,
-    held_conditions,
-    hit_notes,
-    immune_to_condition,
-    makes_critical_hit,
-    resists,
-    rules_condition,
-)
-from Combat.Effects.roll_plans import save_plan
+from Combat.Effects.armor_class import armor_class_bonus
+from Combat.Effects.defenses import immune_to_condition, resists
+from Combat.Effects.hits import hit_notes, makes_critical_hit
+from Combat.Effects.modifiers import has_condition, held_conditions, rules_condition
+from Combat.Effects.roll_modes import combine_modes
+from Combat.Effects.roll_plans import attack_plan, save_plan
 from Core.Definitions import Ability, Condition, DamageType
 from Model.Content import CombatModifiers, RulesConditions
 from Model.Content.CombatModifiers import (

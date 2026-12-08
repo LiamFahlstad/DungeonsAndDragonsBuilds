@@ -33,8 +33,8 @@ from typing import Iterable
 from Combat.Arena.arena import ArenaSettings, distance_ft
 from Combat.Arena.senses import sees
 from Combat.Effects.modifiers import has_condition
+from Combat.Effects.sides import on_party_side
 from Combat.Effects.sight import NO_SIGHT, Sight
-from Combat.Effects.triggers import on_party_side
 from Combat.Fight.monster_actions import MonsterAction
 from Core.Definitions import Condition
 from Core.Weapons import WEAPON_RANGES_FT, WeaponProperty

@@ -1,0 +1,161 @@
+"""What the modifiers on the two creatures make of a hit: whether it's a
+Critical Hit whatever the d20 showed (Paralyzed's, from within 5 feet), and
+the extra damage that comes with it: the attacker's ExtraDamageOnHit, and
+the target's ExtraDamageFrom when the attacker is the caster of the effect
+it's on. The extra damage is rolled with the hit's and doubled on a Critical
+Hit. Qt-free.
+"""
+
+from collections.abc import Mapping
+from dataclasses import dataclass
+
+from Core.Dice import Dice
+from Model.Content.CombatModifiers import (
+    AttackKind,
+    CriticalHitsAgainst,
+    ExtraDamageFrom,
+    ExtraDamageOnHit,
+    attacker_distance_text,
+)
+
+from .modifiers import (
+    asks_distance,
+    at_distance_label,
+    counted_badge_modifiers,
+    modifiers_on,
+    settled_by_distance,
+    whose_label,
+)
+
+
+def _critical_hits_against(
+    target: dict, distance_ft: int | None
+) -> list[tuple[str, CriticalHitsAgainst, bool | None]]:
+    """Each CriticalHitsAgainst on target, by what gives it, and whether it
+    makes a hit by an attacker `distance_ft` away a Critical Hit: True for
+    one without a `when` or a distance, its distance settled by the map's
+    (Paralyzed's "within 5 feet"), or None, the GM's to judge."""
+    return [
+        (
+            whose_label(target, source),
+            modifier,
+            (
+                settled_by_distance(modifier, distance_ft)
+                if asks_distance(modifier)
+                else (None if modifier.when else True)
+            ),
+        )
+        for source, modifier in modifiers_on(target)
+        if isinstance(modifier, CriticalHitsAgainst)
+    ]
+
+
+def hit_notes(target: dict, distance_ft: int | None = None) -> list[str]:
+    """What the GM should know about a hit on target: a Critical Hit the
+    simulator can't tell (Paralyzed: "if the attacker is within 5 feet"),
+    or, with the attacker `distance_ft` away on the map, whether it is one
+    and why ("Tiger is Paralyzed, attacker 5 ft. away: a Critical Hit")."""
+    notes = []
+    for label, modifier, holds in _critical_hits_against(target, distance_ft):
+        if holds is None:
+            asked = attacker_distance_text(modifier)
+            notes.append(f"{label}: a Critical Hit if {asked} (not counted)")
+        elif not asks_distance(modifier):
+            notes.append(f"{label}: a Critical Hit")
+        elif holds:
+            notes.append(f"{at_distance_label(label, distance_ft)}: a Critical Hit")
+        else:
+            notes.append(f"{at_distance_label(label, distance_ft)}: not a Critical Hit")
+    return notes
+
+
+def makes_critical_hit(target: dict, distance_ft: int | None = None) -> bool:
+    """Whether a hit on target is a Critical Hit by what it has, whatever
+    the d20 showed: Paralyzed's and Unconscious's, from an attacker within
+    5 feet (`distance_ft`, the attacker's distance on the map; None when
+    that isn't known, which leaves it to the GM, hit_notes)."""
+    return any(holds for _, _, holds in _critical_hits_against(target, distance_ft))
+
+
+HitExtra = ExtraDamageFrom | ExtraDamageOnHit
+
+
+def hit_extras(
+    attacker: dict | None, target: dict | None
+) -> list[tuple[str, HitExtra]]:
+    """The extra damage that can come with a hit by attacker on target, by
+    what gives it ("Gabriel's Hunter's Mark"): the attacker's own
+    ExtraDamageOnHit, and the target's ExtraDamageFrom of an effect the
+    attacker gave it (the record's `caster`, a combatant's name, as every
+    path that gives a badge fills it in). None without an attacker; only
+    the attacker's own without a target (unknown, or several)."""
+    if attacker is None:
+        return []
+    name = attacker["name"]
+    pairs: list[tuple[str, HitExtra]] = [
+        (f"{name}'s {effect['name']}", m)
+        for effect, m in counted_badge_modifiers(attacker)
+        if isinstance(m, ExtraDamageOnHit)
+    ]
+    if target is not None:
+        pairs += [
+            (f"{name}'s {effect['name']}", m)
+            for effect, m in counted_badge_modifiers(target)
+            if isinstance(m, ExtraDamageFrom) and effect.get("caster") == name
+        ]
+    return pairs
+
+
+def extra_text(modifier: HitExtra) -> str:
+    """What a hit's extra damage is, to show: "+1d6 Force on a hit",
+    "+1d4 Radiant on a weapon hit"."""
+    hit = "a weapon hit" if modifier.attacks == AttackKind.WEAPON else "a hit"
+    when = f" if {modifier.when}" if modifier.when else ""
+    return f"+{modifier.amount} {modifier.damage_type.value} on {hit}{when}"
+
+
+@dataclass(frozen=True)
+class HitPlan:
+    """What a hit deals on top of its own damage: `extras`, (label, amount,
+    damage type) each, ("Gabriel's Hunter's Mark", 1d6, "Force"), rolled
+    where the damage is, and doubled on a Critical Hit; and what could come
+    with it but isn't counted, for the GM. `at_table`: the labels whose
+    amount is a total rolled at the table (4), to add as it is."""
+
+    extras: tuple[tuple[str, Dice, str], ...] = ()
+    notes: tuple[str, ...] = ()
+    at_table: tuple[str, ...] = ()
+
+
+def hit_plan(
+    attacker: dict | None,
+    target: dict | None,
+    weapon_attack: bool | None,
+    rolled: Mapping[str, int] | None = None,
+) -> HitPlan:
+    """The extra damage a hit by attacker on target deals (hit_extras).
+    `weapon_attack`: whether the attack was made with a weapon, None when
+    that isn't known (a monster's attack, a spell, an effect typed in).
+    What only comes with a weapon attack adds nothing to one that isn't,
+    and is noted, not counted, when that isn't known; one with a `when` is
+    noted too (plan principle 8). `rolled`: totals rolled at the table, by
+    label (principle 13); one counts whatever the rest would decide, as
+    the GM typing it is the GM deciding it applies."""
+    rolled = rolled or {}
+    extras: list[tuple[str, Dice, str]] = []
+    notes: list[str] = []
+    at_table: list[str] = []
+    for label, modifier in hit_extras(attacker, target):
+        kind = modifier.damage_type.value
+        if label in rolled:
+            extras.append((label, Dice(bonus=rolled[label]), kind))
+            at_table.append(label)
+            continue
+        weapons_only = modifier.attacks == AttackKind.WEAPON
+        if weapons_only and weapon_attack is False:
+            continue
+        if modifier.when or (weapons_only and weapon_attack is None):
+            notes.append(f"{label} (not counted): {extra_text(modifier)}")
+        else:
+            extras.append((label, modifier.amount, kind))
+    return HitPlan(tuple(extras), tuple(notes), tuple(at_table))

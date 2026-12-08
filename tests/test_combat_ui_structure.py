@@ -136,11 +136,9 @@ LONG_FILES = {
         1380,
         "9b moves the More Info panel to dialogs/more_info.py",
     ),
-    "Combat/CombatUIQt/turn_panel_mixin.py": (1148, "split in 9b, after step 7"),
+    # +1 in the clean-code plan's Effects Step 1: three imports where one was.
+    "Combat/CombatUIQt/turn_panel_mixin.py": (1149, "split in 9b, after step 7"),
     "Combat/Effects/triggers.py": (1143, "split in 9a"),
-    # +3 in dice plan step 5b: `from attr import evolve` for the model's
-    # modifiers, which moved to attrs, and the line that keeps one call short.
-    "Combat/Effects/modifiers.py": (1115, "split in 9a"),
     "Combat/CombatUIQt/arena_view.py": (
         1005,
         "stays whole: one job, drawing the map (ArenaView and the token rows"

@@ -26,24 +26,28 @@ from Combat.PlayerLog import is_round_key
 from Combat.Fight.saves import CustomEffect
 from Combat.Effects.active_effects import KEY, give_modifiers, new_effect
 from Combat.Fight.attack_rolls import armor_text
-from Combat.Effects.modifiers import (
+from Combat.Effects.armor_class import (
     armor_class,
     armor_class_bonus,
     armor_class_notes,
     armor_class_text,
+)
+from Combat.Effects.defenses import (
     defenses_from_modifiers,
-    hit_point_maximum,
-    hit_point_maximum_text,
     immune_to_damage,
     resists,
-    rolled_modifiers,
+    vulnerable_to,
+)
+from Combat.Effects.modifiers import rolled_modifiers
+from Combat.Effects.roll_plans import save_plan
+from Combat.Effects.stats_in_use import (
+    hit_point_maximum,
+    hit_point_maximum_text,
     size_in_use,
     size_text,
     speed_changes,
     speed_in_use,
-    vulnerable_to,
 )
-from Combat.Effects.roll_plans import save_plan
 from Combat.CombatUIQt.dialogs_mixin import _speed_text
 from Combat.CombatUIQt.player_view import _unit_details
 from Combat.Effects.triggers import AttackOutcome, TriggerRow, outcome_firings

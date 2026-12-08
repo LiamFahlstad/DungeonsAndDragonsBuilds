@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 
 from Combat.Definitions import Action
 from Combat.Effects.active_effects import damage_saves
-from Combat.Effects.modifiers import immune_to_damage, resists, vulnerable_to
+from Combat.Effects.defenses import immune_to_damage, resists, vulnerable_to
 from Combat.Effects.triggers import (
     BloodiedOutcome,
     DamageOutcome,

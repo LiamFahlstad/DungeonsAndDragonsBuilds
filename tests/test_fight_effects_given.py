@@ -11,7 +11,7 @@ from functools import cache
 
 from Combat.Definitions import Phase
 from Combat.Effects.active_effects import held_by_concentration, link_concentration
-from Combat.Effects.modifiers import hit_point_maximum
+from Combat.Effects.stats_in_use import hit_point_maximum
 from Combat.Fight.asker import ScriptedAsker
 from Combat.Fight.cascade import start_concentration
 from Combat.Fight.effects_given import (

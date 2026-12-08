@@ -14,8 +14,9 @@ can't be told and is said to the GM with the gate's `when` (plan principle
 from dataclasses import dataclass
 
 from Combat.Effects.always_on import SaveAgainst, features_of
-from Combat.Effects.modifiers import has_condition, size_in_use
-from Combat.Effects.triggers import on_party_side
+from Combat.Effects.modifiers import has_condition
+from Combat.Effects.sides import on_party_side
+from Combat.Effects.stats_in_use import size_in_use
 from Model.Content.CombatGates import (
     CombatGates,
     CreatureType,

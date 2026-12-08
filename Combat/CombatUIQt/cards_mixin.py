@@ -19,9 +19,9 @@ from PyQt6.QtWidgets import (
 from Combat.Definitions import ConditionRule
 from Combat.Effects.active_effects import find_effect, timers
 from Combat.Effects.always_on import KEEPS_CONCENTRATION, feature_named
+from Combat.Effects.defenses import defenses_from_modifiers
 from Combat.Effects.roll_modes import NEUTRAL
-from Combat.Effects.modifiers import (
-    defenses_from_modifiers,
+from Combat.Effects.stats_in_use import (
     hit_point_maximum,
     hit_point_maximum_text,
     size_text,

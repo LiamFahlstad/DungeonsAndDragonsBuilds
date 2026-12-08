@@ -23,7 +23,8 @@ into every distance as the ground's height does.
 
 from __future__ import annotations
 
-from Combat.Effects.modifiers import has_condition, modifiers_on, speed_in_use
+from Combat.Effects.modifiers import has_condition, modifiers_on
+from Combat.Effects.stats_in_use import speed_in_use
 from Core.Definitions import Condition, Die
 from Core.Dice import Dice
 from Model.Content.CombatModifiers import Movement

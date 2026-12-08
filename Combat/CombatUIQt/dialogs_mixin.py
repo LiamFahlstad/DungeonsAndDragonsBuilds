@@ -38,7 +38,7 @@ from Model.Creatures.MonsterAbilities import (
 from Combat.Rules import Rule, group_by_category, load_rules
 from Combat.PlayerCombatant import weapon_summary
 from Combat.WildShape import current_form
-from Combat.Effects.modifiers import (
+from Combat.Effects.stats_in_use import (
     hit_point_maximum,
     hit_point_maximum_text,
     size_text,

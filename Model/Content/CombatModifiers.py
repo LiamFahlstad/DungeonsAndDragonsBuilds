@@ -111,7 +111,7 @@ class D20Mode:
     it makes": Sap, Vicious Mockery); the badge ends once that roll is made.
 
     What a saving throw is against, which the simulator knows where it rolls
-    one (Combat/Effects/modifiers.py, SaveAgainst), and which settles these
+    one (Combat/Effects/always_on.py, SaveAgainst), and which settles these
     as a distance settles AttacksAgainst's: `against_spells` (Magic
     Resistance: "saving throws against spells and other magical effects"),
     `against_conditions` ("saving throws you make to avoid or end the

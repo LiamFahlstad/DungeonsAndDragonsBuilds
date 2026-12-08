@@ -73,7 +73,7 @@ from Combat.Arena.terrain import (
     MapObject,
     Terrain,
 )
-from Combat.Effects.triggers import on_party_side
+from Combat.Effects.sides import on_party_side
 from Combat.PlayerCombatant import combatant_from_stat_block
 from Combat.Summons import owner_name
 

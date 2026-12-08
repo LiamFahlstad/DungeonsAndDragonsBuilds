@@ -23,7 +23,8 @@ from Combat.Arena.senses import (
 )
 from Combat.Arena.terrain import DARK, WALL
 from Combat.Effects.active_effects import give_modifiers
-from Combat.Effects.modifiers import attack_plan, has_condition
+from Combat.Effects.modifiers import has_condition
+from Combat.Effects.roll_plans import attack_plan
 from Combat.Effects.sight import UNKNOWN, Seen, Sight
 from Model.Content.CombatArea import AreaSight, CombatArea, CombatAreaShape
 from Model.Content.CombatAreaText import read_obscures

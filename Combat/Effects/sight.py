@@ -1,6 +1,6 @@
 """Whether one creature sees another, as the battle map reads it
 (Combat/Arena/senses.py, the arena plan's step 28), in the shape the rules
-that ask take it: an attack roll's (modifiers.attack_plan: Invisible's
+that ask take it: an attack roll's (roll_plans.attack_plan: Invisible's
 "If a creature can somehow see you", Heavily Obscured's Blinded) and a
 trigger's ("you can see it"). Nothing here imports Qt or the map."""
 

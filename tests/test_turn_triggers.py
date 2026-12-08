@@ -35,8 +35,9 @@ from Combat.PartyAllies import mark
 from Combat.Fight.effect_options import spell_options, trigger_option
 from Combat.Fight.saves import TEMP_HP
 from Combat.Effects.active_effects import find_effect, give_modifiers, note_origin
-from Combat.Effects.modifiers import immune_to_condition
-from Combat.Effects.triggers import firings, on_party_side
+from Combat.Effects.defenses import immune_to_condition
+from Combat.Effects.sides import on_party_side
+from Combat.Effects.triggers import firings
 from Model.Content.CombatEffect import CombatHitPoints
 from Model.Content.CombatModifiers import (
     AtTurnEnd,

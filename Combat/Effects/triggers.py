@@ -25,8 +25,6 @@ from dataclasses import dataclass, field, replace
 from enum import StrEnum
 
 from Combat.Definitions import ActionCost
-from Combat.PartyAllies import is_encounter_ally, is_party_ally
-from Combat.Summons import owner_name
 from Core.Definitions import Condition
 from Core.Dice import Dice
 from Model.Content.CombatEffect import HalfDamage
@@ -49,12 +47,9 @@ from Model.Content.RulesConditions import conditions_with
 
 from .active_effects import ActiveEffect
 from .hit_badges import HitBadges, when_hit_badges
-from .modifiers import (
-    _effects_with_modifiers,
-    hit_point_maximum,
-    rules_condition,
-    size_in_use,
-)
+from .modifiers import counted_badge_modifiers, rules_condition
+from .sides import on_party_side
+from .stats_in_use import hit_point_maximum, size_in_use
 
 # How far two creatures are on the battle map, in feet, or None when it
 # isn't known (either off it, or the map not in use: the arena plan's
@@ -97,17 +92,6 @@ class Firing:
         return self.trigger.effect
 
 
-def on_party_side(char: dict) -> bool:
-    """Whether char fights on the party's side: a player, a party ally, an
-    ally of this encounter, or a player's summon."""
-    return bool(
-        char.get("_is_player")
-        or is_party_ally(char)
-        or is_encounter_ally(char)
-        or owner_name(char) is not None
-    )
-
-
 def firings(
     chars: Iterable[dict],
     turn: Iterable[dict],
@@ -123,7 +107,7 @@ def firings(
     found: list[Firing] = []
     seen: set[tuple] = set()
     for bearer in chars:
-        for effect, modifier in _effects_with_modifiers(bearer):
+        for effect, modifier in counted_badge_modifiers(bearer):
             if not isinstance(modifier, kind):
                 continue
             caster = effect.get("caster")

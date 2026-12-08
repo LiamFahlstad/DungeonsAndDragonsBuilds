@@ -52,12 +52,9 @@ from Combat.Arena.speeds import (
 )
 from Combat.Arena.terrain import Terrain
 from Combat.Definitions import ActionCost
-from Combat.Effects.modifiers import (
-    has_condition,
-    size_in_use,
-    speed_in_use,
-)
-from Combat.Effects.triggers import on_party_side
+from Combat.Effects.modifiers import has_condition
+from Combat.Effects.sides import on_party_side
+from Combat.Effects.stats_in_use import size_in_use, speed_in_use
 from Combat.Summons import owner_name
 from Core.Definitions import Condition, CreatureSize
 from Core.Weapons import WeaponProperty

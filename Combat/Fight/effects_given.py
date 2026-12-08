@@ -20,7 +20,6 @@ from html import escape
 from Combat.Arena.geometry import Cell
 from Combat.Arena.lasting import AREA_KEY, find_area, record_end
 from Combat.Definitions import Action, CombatStatus, ConditionRule
-from Combat.Effects.always_on import feature_named
 from Combat.Effects.active_effects import (
     CUSTOM,
     describe,
@@ -34,12 +33,10 @@ from Combat.Effects.active_effects import (
     set_duration,
     set_repeat_save,
 )
-from Combat.Effects.modifiers import (
-    hit_plan,
-    hit_point_maximum,
-    hit_point_maximum_notes,
-    rolled_modifiers,
-)
+from Combat.Effects.always_on import feature_named
+from Combat.Effects.hits import hit_plan
+from Combat.Effects.modifiers import rolled_modifiers
+from Combat.Effects.stats_in_use import hit_point_maximum, hit_point_maximum_notes
 from Core.Dice import Dice
 from Model.Content.CombatEffect import RepeatSave
 from Model.Content.CombatModifiers import HitPointMaximum, Modifier

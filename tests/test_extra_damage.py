@@ -45,7 +45,7 @@ from Combat.Fight.saves import (
     with_extra_damage,
 )
 from Combat.Effects.active_effects import find_effect, give_modifiers, note_origin
-from Combat.Effects.modifiers import HitPlan, hit_extras, hit_plan
+from Combat.Effects.hits import HitPlan, hit_extras, hit_plan
 from Combat.EncounterLogs import PUBLIC_KEY
 from Core.Definitions import DamageType
 from Core.Dice import Dice

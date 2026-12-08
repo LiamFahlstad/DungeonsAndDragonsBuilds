@@ -34,7 +34,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from Combat.Effects.modifiers import hit_point_maximum, size_in_use
+from Combat.Effects.stats_in_use import hit_point_maximum, size_in_use
 from Combat.Summons import is_out
 from Combat.Fight.attack_rolls import armor_in_use, known_ac_text
 from Combat.Fight.saves import ability_modifier_of, save_modifier

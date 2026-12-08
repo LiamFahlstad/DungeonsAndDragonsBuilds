@@ -7,7 +7,7 @@ shows what these do (DamageMixin)."""
 
 from dataclasses import dataclass
 
-from Combat.Effects.modifiers import hit_point_maximum
+from Combat.Effects.stats_in_use import hit_point_maximum
 
 from .stats import _default_stats
 

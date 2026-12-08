@@ -22,7 +22,7 @@ from Combat.Effects.active_effects import (
     repeat_saves,
     tick,
 )
-from Combat.Effects.modifiers import attack_plan
+from Combat.Effects.roll_plans import attack_plan
 from Combat.Effects.triggers import (
     AttackOutcome,
     FailedSaveOutcome,

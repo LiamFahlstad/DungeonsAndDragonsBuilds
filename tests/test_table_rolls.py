@@ -41,7 +41,8 @@ from Combat.Fight.monster_actions import DamageRoll
 from Combat.Fight.saves import CustomEffect, roll_extra_damage
 from Combat.CombatUIQt.trigger_prompt import TriggerPrompt
 from Combat.Effects.active_effects import give_modifiers, note_origin, repeat_saves
-from Combat.Effects.modifiers import hit_plan, hit_point_maximum
+from Combat.Effects.hits import hit_plan
+from Combat.Effects.stats_in_use import hit_point_maximum
 from Combat.Effects.triggers import TriggerChoice
 from Core.Definitions import DamageType
 from Core.Dice import Dice

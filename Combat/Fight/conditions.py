@@ -13,7 +13,8 @@ from Combat.Effects.active_effects import (
     linked_conditions,
     remove_effect,
 )
-from Combat.Effects.modifiers import hit_point_maximum, rules_condition
+from Combat.Effects.modifiers import rules_condition
+from Combat.Effects.stats_in_use import hit_point_maximum
 from Core.Definitions import Condition
 from Model.Content.RulesConditions import conditions_with
 from Model.Content.StandardActions import DASH

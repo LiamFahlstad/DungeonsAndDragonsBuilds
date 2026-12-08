@@ -7,7 +7,7 @@ is kept in the target's public keys, so undo and a saved fight keep it too."""
 import re
 from dataclasses import dataclass
 
-from Combat.Effects.modifiers import (
+from Combat.Effects.armor_class import (
     armor_class,
     armor_class_bonus,
     armor_class_text,

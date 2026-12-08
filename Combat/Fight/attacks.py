@@ -11,7 +11,8 @@ through its Use / Cast apply path."""
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from Combat.Effects.modifiers import hit_notes, makes_critical_hit, used_up_by_attack
+from Combat.Effects.hits import hit_notes, makes_critical_hit
+from Combat.Effects.roll_plans import used_up_by_attack
 from Combat.Effects.triggers import (
     AttackOutcome,
     HitFiring,

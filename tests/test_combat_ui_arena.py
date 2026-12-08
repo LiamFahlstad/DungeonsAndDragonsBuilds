@@ -662,7 +662,7 @@ def test_an_encounters_allies_start_on_the_partys_side(tmp_path):
     """Greypaw and Harat fight alongside the party in Wrath of Durmor."""
     from Combat.Campaigns.CurseOfTheLich.encounters import CONFIG as CAMPAIGN
     from Combat.EncounterLogs import encounter_ally_names, prepared_log
-    from Combat.Effects.triggers import on_party_side
+    from Combat.Effects.sides import on_party_side
     from Combat.Scenario import CombatScenario
 
     spec = next(e for e in CAMPAIGN.encounters if e.id == "wrath_of_durmor")
@@ -692,7 +692,7 @@ def test_an_encounters_allies_start_on_the_partys_side(tmp_path):
 
 def test_a_log_from_before_the_mark_gets_its_allies_marked(tmp_path):
     from Combat.Campaigns.CurseOfTheLich.encounters import CONFIG as CAMPAIGN
-    from Combat.Effects.triggers import on_party_side
+    from Combat.Effects.sides import on_party_side
     from Combat.EncounterLogs import prepared_log, write_log
     from Combat.PartyAllies import ENCOUNTER_ALLY_KEY
     from Combat.Scenario import CombatScenario

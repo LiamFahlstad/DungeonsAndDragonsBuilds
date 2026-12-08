@@ -34,16 +34,11 @@ from Combat.Arena.ranges import (
 )
 from Combat.Arena.lasting import AREA_KEY, find_area, record_origin
 from Combat.Definitions import Phase
-from Combat.Effects.modifiers import (
-    RollPlan,
-    armor_class_notes,
-    attack_plan,
-    bonus_reminder,
-    cover,
-    extra_text,
-    hit_extras,
-)
+from Combat.Effects.armor_class import armor_class_notes
+from Combat.Effects.hits import extra_text, hit_extras
+from Combat.Effects.modifiers import cover
 from Combat.Effects.roll_modes import NEUTRAL
+from Combat.Effects.roll_plans import RollPlan, attack_plan, bonus_reminder
 from Core.Definitions import DamageType
 from Core.Rules import SECONDS_PER_ROUND
 

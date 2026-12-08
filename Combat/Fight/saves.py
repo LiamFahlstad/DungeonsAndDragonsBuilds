@@ -12,15 +12,12 @@ import attr
 
 from Combat.Effects.active_effects import ActiveEffect
 from Combat.Effects.always_on import SaveAgainst
-from Combat.Effects.modifiers import (
-    HitPlan,
-    RollPlan,
-    immune_to_condition,
-    modifiers_on,
-)
+from Combat.Effects.defenses import immune_to_condition
+from Combat.Effects.hits import HitPlan
+from Combat.Effects.modifiers import modifiers_on
 from Combat.Effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL, saved_mode
-from Combat.Effects.roll_plans import save_plan
-from Combat.Effects.triggers import on_party_side
+from Combat.Effects.roll_plans import RollPlan, save_plan
+from Combat.Effects.sides import on_party_side
 from Core.Definitions import DiceRollCondition, combine_roll_conditions
 from Core.Dice import Dice
 from Core.Rules import SPELL_SAVE_DC_BASE, ability_modifier

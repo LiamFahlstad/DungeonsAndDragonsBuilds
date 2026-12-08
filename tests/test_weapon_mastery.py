@@ -67,11 +67,8 @@ from Combat.Fight.effect_options import (
     triggered_rows,
 )
 from Combat.Effects.active_effects import find_effect
-from Combat.Effects.modifiers import (
-    attack_plan,
-    speed_in_use,
-    used_up_by_attack,
-)
+from Combat.Effects.roll_plans import attack_plan, used_up_by_attack
+from Combat.Effects.stats_in_use import speed_in_use
 from Combat.Effects.triggers import (
     AttackOutcome,
     TriggerChoice,

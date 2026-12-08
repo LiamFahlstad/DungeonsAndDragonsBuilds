@@ -31,7 +31,9 @@ from Model.Content.CombatTriggers import TriggerAim
 from Combat.Arena.lasting import AreaPrompt
 from Combat.Arena.ranges import monster_action_range
 from Combat.Effects.active_effects import ActiveEffect
-from Combat.Effects.modifiers import attack_plan, hit_notes, hit_plan, hit_point_maximum
+from Combat.Effects.hits import hit_notes, hit_plan
+from Combat.Effects.roll_plans import attack_plan
+from Combat.Effects.stats_in_use import hit_point_maximum
 from Combat.Effects.triggers import (
     AttackOutcome,
     DropOutcome,

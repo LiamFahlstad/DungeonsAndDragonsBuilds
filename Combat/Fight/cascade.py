@@ -34,7 +34,8 @@ from Combat.Effects.active_effects import (
     link_concentration,
     unlink_concentration,
 )
-from Combat.Effects.modifiers import has_condition, hit_point_maximum, loses_dodge
+from Combat.Effects.modifiers import has_condition, loses_dodge
+from Combat.Effects.stats_in_use import hit_point_maximum
 from Combat.WildShape import current_form, form_badge, leave_form, wild_shape_feature
 from Core.Definitions import Condition
 from Model.Content.CombatModifiers import EndEvent, EndsWhen, modifier_from_dict

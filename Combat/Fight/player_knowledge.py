@@ -6,12 +6,8 @@ a saved fight keep it too. The players' screen and the player link show it
 (Combat/CombatUIQt/player_view.py, player_server.py)."""
 
 from Combat.Definitions import CombatStatus
-from Combat.Effects.modifiers import (
-    hit_point_maximum,
-    immune_to_condition,
-    immune_to_damage,
-    resists,
-)
+from Combat.Effects.defenses import immune_to_condition, immune_to_damage, resists
+from Combat.Effects.stats_in_use import hit_point_maximum
 from Combat.Summons import owner_name
 from Core.Definitions import Condition
 

@@ -62,7 +62,7 @@ from Combat.Arena.speeds import altitude_ft
 from Combat.Arena.geometry import Cell
 from Combat.Arena.lasting import DEFAULT_AREA_COLOR, LastingArea
 from Combat.Arena.terrain import BRIGHT, DARK, DIFFICULT, WALL, WATER
-from Combat.Effects.triggers import on_party_side
+from Combat.Effects.sides import on_party_side
 
 from Combat.Fight.player_knowledge import _can_be_seen
 
