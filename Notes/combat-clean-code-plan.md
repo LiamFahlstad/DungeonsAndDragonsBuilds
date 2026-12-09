@@ -161,7 +161,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Arena | 3 | The walk search in named parts | **Done** 2026-12-09 (R17): `_walk_search` 115 → 35 lines over `_Walker`, `StepInto`, `WalkSearch` |
 | Arena | 4 | Closed sets as enums | **Done** 2026-12-09 (R18): `Ground`, `Light`, `SpeedMode`; `AreaCover`, `AreaTiming`, `AreaSight` used as themselves |
 | Arena | 5 | Named records for the tuples; cover without `__bool__` | **Done** 2026-12-09 (R19): `Obscured`, `KeptArea`, `AreaName`, `Entered`; `CoverReading.gives_cover` |
-| Arena | 6 | The kept-area record typed; old records upgraded where a fight loads | Not started |
+| Arena | 6 | The kept-area record typed; old records upgraded where a fight loads | **Done** 2026-12-09 (R20): `AreaRecord`; `Fight/log.upgrade_kept_areas` |
 | Arena | 7 | Types, not names: weapons, Polearm Master, Vision | Not started |
 | Arena | 8 | Map files fail loudly (Q9) | Not started |
 | Arena | 9 | Text built from values | Not started |
@@ -816,7 +816,11 @@ pyright is clean on `Combat`.
 every campaign log loads and its kept areas read (a scratchpad check);
 `test_arena_lasting`, `test_combat_ui_arena_lasting`,
 `test_combat_ui_arena_area_prompts`, `test_fight_log`; pyright.
-**Status:** not started.
+**Status:** done (2026-12-09, R20). The snapshot is identical (its old
+record goes through the upgrade first). The one kept area in the 28
+campaign log files (a restarted Wrath of Durmor backup) reads after the
+upgrade. 956 Arena, arena-UI, fight-log, Use / Cast and summons tests
+pass; pyright is clean on `Combat`.
 
 ### Step 7: Types, not names
 
@@ -993,6 +997,24 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-09, R20: Arena Step 6 done, with three changes from its design.
+  `slot_level` is `NotRequired`: only a record cast with a slot has it
+  (the dialog's `_with_slot`). The upgrade runs once, in `Fight/log._join`,
+  for every combatant a log's fight is read back into (players from
+  their saved state, the others laid by `lay_fight_state`); Undo copies
+  records already in memory, and a summon or ally joins with fresh ones,
+  so neither needs it. Since every record has its key, `area_key` takes
+  only the active spell entry, and `record_rules`, `record_timing` and
+  `record_move` lose their `name` (it was only the old record's
+  fallback); their callers in `senses.py` and the arena mixin changed with
+  them. `upgrade_kept_areas` looks a missing "rules" up as `record_rules`
+  did: the first of the pick and the entry's name that is a spell gives
+  its `combat_area`, even when that is None. The two tests of the old
+  fallbacks moved from `test_arena_lasting.py` to `test_fight_log.py`,
+  where they test the upgrade, with one that it leaves a full record
+  alone. `CustomEffect.area`, the form's `area`, the dialog's
+  `_with_slot`, `effects_given.area_where` / `log_area_kept` and the
+  window state's `_log_area_kept` stub are typed `AreaRecord`.
 - 2026-12-09, R19: Arena Step 5 done, with two changes from its design.
   `AreaName`'s fields are `caster` and `name` (not `area`), and `Entered`'s
   are `who` and `area`, so a reader writes `now_in.area.name`, not

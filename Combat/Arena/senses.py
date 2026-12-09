@@ -103,7 +103,7 @@ def obscured_cells(
             record = entry.get(AREA_KEY)
             if not record:
                 continue
-            kind = area_obscures(record_rules(record, entry["name"]))
+            kind = area_obscures(record_rules(record))
             if kind is None:
                 continue
             what = f"{char['name']}'s {entry['name']}"

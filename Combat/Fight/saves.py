@@ -10,6 +10,7 @@ from functools import lru_cache
 
 import attr
 
+from Combat.Arena.lasting import AreaRecord
 from Combat.Effects.ability_scores import ability_modifier_of
 from Combat.Effects.active_effects import ActiveEffect
 from Combat.Effects.always_on import SaveAgainst
@@ -157,7 +158,7 @@ class CustomEffect:
     shields: dict[int, bool] = field(default_factory=dict)
     # An area to keep on the map, held by the source's active spell for it
     # (Combat/Arena/lasting.py's record): it may be applied with no targets.
-    area: dict | None = None
+    area: AreaRecord | None = None
     # Where an area aimed on the map for it spreads from, when that isn't
     # the source (a Fireball's cell, lasting.record_origin): the map's cover
     # against its saves is counted from there. None: from the source.

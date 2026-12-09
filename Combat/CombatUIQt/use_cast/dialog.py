@@ -32,7 +32,7 @@ from Combat.Arena.ranges import (
     RangeCheck,
     spell_range_warning,
 )
-from Combat.Arena.lasting import AREA_KEY, find_area, record_origin
+from Combat.Arena.lasting import AREA_KEY, AreaRecord, find_area, record_origin
 from Combat.Definitions import Phase
 from Combat.Effects.armor_class import armor_class_notes
 from Combat.Effects.hits import extra_text, hit_extras
@@ -407,7 +407,7 @@ def _damage_preview(text: str, chosen_type: str | None) -> str:
     return f"{text} {chosen_type}"
 
 
-def _with_slot(record: dict, slot: int | None) -> dict:
+def _with_slot(record: AreaRecord, slot: int | None) -> AreaRecord:
     """A kept area's record with the slot level it was cast with, for its
     damage when it acts again (arena step 24); as it was without a slot."""
     if slot is None:

@@ -25,9 +25,10 @@ Clicking an area on the map selects it (step 12): its key says which.
 
 What the area does while it lasts is its pick's CombatArea
 (Model/Content/CombatArea.py), kept as "rules" (None for a pick without
-one): never read from "about", which is only shown. A record kept before
-2026-11-19 has no "rules"; record_rules takes them from the spell it was
-picked as.
+one): never read from "about", which is only shown. A record saved before
+"rules", "key", "pick" and "about" were kept gets them where a fight is
+read back (Combat/Fight/log.py's upgrade_kept_areas), so every record read
+here has them (AreaRecord).
 
 An area acts (step 24): its rules say when (`record_timing`: as a creature
 enters it, as it moves onto one, as a turn starts or ends there), and each
@@ -57,7 +58,7 @@ from __future__ import annotations
 import math
 import uuid
 from dataclasses import dataclass, replace
-from typing import Iterable
+from typing import Iterable, NotRequired, TypedDict
 
 from Combat.Arena.areas import AreaOfEffect, AreaShape, area_cells, side_cells, wall_end
 from Combat.Arena.arena import ArenaSettings, footprint
@@ -72,6 +73,33 @@ AREA_KEY = "area"
 ACTIVE_SPELLS_KEY = "active_spells"
 # The area's colour when nobody picked one: the aiming shading's orange.
 DEFAULT_AREA_COLOR = "#e67e22"
+
+
+class AreaRecord(TypedDict):
+    """The record an active spell keeps of its area, under AREA_KEY: plain
+    JSON, as the module docstring shows. Cells are `[col, row]` lists."""
+
+    shape: str  # an AreaShape's value
+    size_ft: int
+    width_ft: int
+    from_source: bool
+    aim: list[int] | None  # None for one that follows its caster
+    cells: list[list[int]]  # none for one that follows its caster
+    follows: bool
+    color: str
+    key: str
+    pick: str
+    about: str
+    rules: dict | None  # its CombatArea.to_dict(), None for none
+    # The slot level it was cast with, for its damage when it acts again.
+    slot_level: NotRequired[int]
+    # A wall's: its other end (None for a ring), whether it's a ring, its
+    # damaging side and the cells by it, and what it is as terrain.
+    end: NotRequired[list[int] | None]
+    ring: NotRequired[bool]
+    side: NotRequired[int]
+    side_cells: NotRequired[list[list[int]]]
+    terrain: NotRequired[dict]
 
 
 @dataclass(frozen=True)
@@ -107,7 +135,7 @@ def area_record(
     end: Cell | None = None,
     side: int = 0,
     rules: CombatArea | None = None,
-) -> dict:
+) -> AreaRecord:
     """The "area" an active spell keeps for `area` aimed at `aim` by
     `source`: its cells now, unless it follows its caster, with a key of
     its own, what it was picked as and its rules text (`pick`, `about`,
@@ -119,7 +147,7 @@ def area_record(
     if area.is_wall and aim is not None:
         end = wall_end(area, aim, end, settings)  # where its length stops it
     cells = [] if follows else sorted(area_cells(area, source, aim, settings, end))
-    record = {
+    record: AreaRecord = {
         "shape": area.shape.value,
         "size_ft": area.size_ft,
         "width_ft": area.width_ft,
@@ -162,23 +190,10 @@ def wall_terrain(name: str, rules: CombatArea | None) -> MapObject | None:
     )
 
 
-def record_rules(record: dict, name: str = "") -> CombatArea | None:
-    """The CombatArea a kept record's pick has ("rules"). A record kept
-    before 2026-11-19 has none: those of the spell it was picked as (its
-    "pick", or `name`, its active spell's), if there's one by that name."""
-    if "rules" in record:
-        data = record["rules"]
-        return CombatArea.from_dict(data, "a kept area") if data else None
-    # Imported here: the map's rules don't otherwise need the spells.
-    from CharacterContent.Spells.SpellFactory import SpellFactory
-
-    for wanted in (record.get("pick"), name):
-        if wanted:
-            try:
-                return SpellFactory.create(wanted).combat_area
-            except ValueError:
-                continue
-    return None
+def record_rules(record: AreaRecord) -> CombatArea | None:
+    """The CombatArea a kept record's pick has ("rules"), or None."""
+    data = record["rules"]
+    return CombatArea.from_dict(data, "a kept area") if data else None
 
 
 def with_kept_walls(settings: ArenaSettings, chars: Iterable[dict]) -> ArenaSettings:
@@ -190,11 +205,10 @@ def with_kept_walls(settings: ArenaSettings, chars: Iterable[dict]) -> ArenaSett
     overlay: dict[Cell, MapObject] = {}
     for char in chars:
         for entry in char.get(ACTIVE_SPELLS_KEY) or []:
-            record = entry.get(AREA_KEY) or {}
-            data = record.get("terrain")
-            if not isinstance(data, dict):
+            record = entry.get(AREA_KEY)
+            if not record or "terrain" not in record:
                 continue
-            thing = MapObject.from_dict(data)
+            thing = MapObject.from_dict(record["terrain"])
             for cell in record_cells(record, char, settings):
                 here = overlay.get(cell)
                 if here is None or (thing.blocks and not here.blocks):
@@ -212,11 +226,9 @@ def with_kept_walls(settings: ArenaSettings, chars: Iterable[dict]) -> ArenaSett
     return replace(settings, terrain=Terrain(cells))
 
 
-def area_key(caster: dict, entry: dict) -> str:
-    """Which kept area entry's is: its record's key, or for one kept
-    without a key, its caster's and its own name."""
-    record = entry.get(AREA_KEY) or {}
-    return record.get("key") or f"{caster['name']}/{entry['name']}"
+def area_key(entry: dict) -> str:
+    """Which kept area active spell `entry` holds: its record's key."""
+    return entry[AREA_KEY]["key"]
 
 
 @dataclass(frozen=True)
@@ -233,7 +245,7 @@ def find_area(chars: Iterable[dict], key: str) -> KeptArea | None:
     still there."""
     for char in chars:
         for entry in char.get(ACTIVE_SPELLS_KEY) or []:
-            if entry.get(AREA_KEY) and area_key(char, entry) == key:
+            if entry.get(AREA_KEY) and area_key(entry) == key:
                 return KeptArea(char, entry)
     return None
 
@@ -250,24 +262,24 @@ def time_left_text(seconds: int | None) -> str:
     return f"{rounds} round{'' if rounds == 1 else 's'} left"
 
 
-def record_area(record: dict) -> AreaOfEffect:
+def record_area(record: AreaRecord) -> AreaOfEffect:
     """The AreaOfEffect a kept record describes."""
     return AreaOfEffect(
         AreaShape(record["shape"]),
-        int(record["size_ft"]),
-        int(record.get("width_ft", 5)),
-        bool(record.get("from_source", False)),
-        bool(record.get("ring", False)),
+        record["size_ft"],
+        record["width_ft"],
+        record["from_source"],
+        record.get("ring", False),
     )
 
 
-def record_end(record: dict) -> Cell | None:
+def record_end(record: AreaRecord) -> Cell | None:
     """A straight wall's other end, if its record has one."""
     end = record.get("end")
     return Cell.of(end) if end is not None else None
 
 
-def record_origin(record: dict) -> list[Cell] | None:
+def record_origin(record: AreaRecord) -> list[Cell] | None:
     """Where an aimed area spreads from, for the cover against it: the cell
     a point area was aimed at (a Fireball's), or None for one that starts
     at its source (a Cone, an Emanation), whose cover is the source's. A
@@ -275,21 +287,22 @@ def record_origin(record: dict) -> list[Cell] | None:
     nothing between it and who's in it."""
     area = record_area(record)
     if area.is_wall:
-        return [Cell.of(c) for c in record.get("cells", [])] or None
-    if area.starts_at_source or record.get("aim") is None:
+        return [Cell.of(c) for c in record["cells"]] or None
+    aim = record["aim"]
+    if area.starts_at_source or aim is None:
         return None
-    return [Cell.of(record["aim"])]
+    return [Cell.of(aim)]
 
 
-def record_cells(record: dict, caster: dict, settings: ArenaSettings) -> set[Cell]:
+def record_cells(
+    record: AreaRecord, caster: dict, settings: ArenaSettings
+) -> set[Cell]:
     """The cells a kept area covers now: around its caster where the caster
     is (none while it's off the map), or the cells it was put on."""
-    if record.get("follows"):
+    if record["follows"]:
         return area_cells(record_area(record), caster, None, settings)
     return {
-        cell
-        for cell in (Cell.of(c) for c in record.get("cells", []))
-        if settings.on_map(cell)
+        cell for cell in (Cell.of(c) for c in record["cells"]) if settings.on_map(cell)
     }
 
 
@@ -300,7 +313,7 @@ def lasting_areas(chars: Iterable[dict], settings: ArenaSettings) -> list[Lastin
     found = []
     for char in chars:
         for entry in char.get(ACTIVE_SPELLS_KEY) or []:
-            record = entry.get(AREA_KEY)
+            record: AreaRecord | None = entry.get(AREA_KEY)
             if not record:
                 continue
             cells = record_cells(record, char, settings)
@@ -312,9 +325,9 @@ def lasting_areas(chars: Iterable[dict], settings: ArenaSettings) -> list[Lastin
                     caster=char["name"],
                     name=entry["name"],
                     cells=frozenset(cells),
-                    color=record.get("color") or DEFAULT_AREA_COLOR,
+                    color=record["color"],
                     concentration=bool(entry.get("concentration")),
-                    key=area_key(char, entry),
+                    key=record["key"],
                     side=frozenset(c for c in side if settings.on_map(c)),
                 )
             )
@@ -412,9 +425,9 @@ def area_timing(rules: CombatArea | None) -> frozenset[AreaTiming]:
     return rules.timing if rules is not None else DEFAULT_TIMING
 
 
-def record_timing(record: dict, name: str = "") -> frozenset[AreaTiming]:
+def record_timing(record: AreaRecord) -> frozenset[AreaTiming]:
     """When a kept area acts on a creature, as its rules say (record_rules)."""
-    return area_timing(record_rules(record, name))
+    return area_timing(record_rules(record))
 
 
 @dataclass(frozen=True)
@@ -449,9 +462,9 @@ def move_rule(rules: CombatArea | None) -> MoveRule:
     return MoveRule(rules.move_ft, action)
 
 
-def record_move(record: dict, name: str = "") -> MoveRule:
+def record_move(record: AreaRecord) -> MoveRule:
     """How a kept area moves, as its rules say (record_rules)."""
-    return move_rule(record_rules(record, name))
+    return move_rule(record_rules(record))
 
 
 # What each time an area acts is called on its button.

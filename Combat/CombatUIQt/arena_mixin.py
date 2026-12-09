@@ -125,6 +125,7 @@ from Combat.Arena.lasting import (
     DEFAULT_AREA_COLOR,
     AreaName,
     AreaPrompt,
+    AreaRecord,
     KeptArea,
     LastingArea,
     area_key,
@@ -653,12 +654,12 @@ class ArenaMixin(CombatWindowState):
         if found is None or self.phase != Phase.COMBAT:
             return
         caster, entry = found.caster, found.entry
-        record = entry[AREA_KEY]
-        if record.get("follows") or record.get("aim") is None:
+        record: AreaRecord = entry[AREA_KEY]
+        if record["follows"] or record["aim"] is None:
             return
         if record_area(record).is_wall:
             return
-        rule = record_move(record, entry["name"])
+        rule = record_move(record)
         self._aimed_area = None
         self._area_targeting = AreaRequest(
             pick="",
@@ -667,13 +668,13 @@ class ArenaMixin(CombatWindowState):
             read=True,
             range_ft=rule.feet,
             about="",
-            move=AreaMove(area_key(caster, entry), Cell.of(record["aim"])),
+            move=AreaMove(record["key"], Cell.of(record["aim"])),
         )
         self._show_area_in_bar(record_area(record))
         self._area_keep.hide()
         self._area_color.hide()
         self._enable_area_shape(False)  # it keeps its shape as it moves
-        self._arena_view.set_area_color(record.get("color") or DEFAULT_AREA_COLOR)
+        self._arena_view.set_area_color(record["color"])
         self._begin_aiming()
 
     def _enable_area_shape(self, enabled: bool):
@@ -1115,9 +1116,9 @@ class ArenaMixin(CombatWindowState):
             self._area_panel.hide()
             return
         caster, entry = found.caster, found.entry
-        record = entry[AREA_KEY]
+        record: AreaRecord = entry[AREA_KEY]
         where = self._area_where(record)
-        if record.get("follows"):
+        if record["follows"]:
             where = f"around {caster['name']}"
         parts = [record_area(record).text + (f" {where}" if where else "")]
         parts += _wall_notes(record)
@@ -1130,13 +1131,13 @@ class ArenaMixin(CombatWindowState):
         self._area_panel_title.setText(
             f"<b>{title}</b> · " + " · ".join(escape(p, quote=False) for p in parts)
         )
-        about = record.get("about") or self._rules_text_of(record, entry)
+        about = record["about"] or self._rules_text_of(record, entry)
         # An area that follows its caster moves with it, not by itself; a
         # wall's text doesn't move it (it's ended and cast again).
         self._area_panel_move.setVisible(
-            not record.get("follows") and not record_area(record).is_wall
+            not record["follows"] and not record_area(record).is_wall
         )
-        how = record_move(record, entry["name"]).text
+        how = record_move(record).text
         self._area_panel_move.setToolTip(
             "Aim it again on the map, keeping its time and concentration"
             + (f" ({how})" if how else "")
@@ -1150,22 +1151,22 @@ class ArenaMixin(CombatWindowState):
             self._area_panel_text.setProperty("shown", shown)
             self._area_panel_text.setHtml(shown)
         self._area_panel_color.blockSignals(True)
-        show_color(self._area_panel_color, record.get("color") or DEFAULT_AREA_COLOR)
+        show_color(self._area_panel_color, record["color"])
         self._area_panel_color.blockSignals(False)
         self._area_panel.show()
 
-    def _rules_text_of(self, record: dict, entry: dict) -> str:
+    def _rules_text_of(self, record: AreaRecord, entry: dict) -> str:
         """A kept area's rules text when its record has none: the spell's
         it's named after, if it is one."""
-        spell = _spell_named(record.get("pick") or entry["name"])
+        spell = _spell_named(record["pick"] or entry["name"])
         return spell.description if spell is not None else ""
 
     def _area_panel_color_changed(self):
         found = self._selected_lasting()
         if found is None:
             return
-        record = found.entry[AREA_KEY]
-        current = record.get("color") or DEFAULT_AREA_COLOR
+        record: AreaRecord = found.entry[AREA_KEY]
+        current = record["color"]
         color = self._picked_color(self._area_panel_color, current)
         if color != current:
             self._set_area_color(found.caster, found.entry, color)
@@ -1217,8 +1218,9 @@ class ArenaMixin(CombatWindowState):
         if found is None:
             return
         caster, entry = found.caster, found.entry
-        record, settings = entry[AREA_KEY], self._map_settings()
-        rule = record_move(record, entry["name"])
+        record: AreaRecord = entry[AREA_KEY]
+        settings = self._map_settings()
+        rule = record_move(record)
         title = f"{caster['name']}'s {entry['name']}"
         if (
             rule.action is not None
@@ -1229,7 +1231,7 @@ class ArenaMixin(CombatWindowState):
         ):
             return
         before = who_is_in(self.characters, settings)
-        start = Cell.of(record["aim"]) if record.get("aim") is not None else None
+        start = Cell.of(record["aim"]) if record["aim"] is not None else None
         cells = area_cells(record_area(record), caster, cell, settings)
         record["aim"] = cell.to_list()
         record["cells"] = [c.to_list() for c in sorted(cells)]
@@ -1672,12 +1674,12 @@ class ArenaMixin(CombatWindowState):
             return inside
         return f"{feet} ft." + (f" · {inside}" if inside else "")
 
-    def _area_where(self, record: dict) -> str:
+    def _area_where(self, record: AreaRecord) -> str:
         """Where a kept area is, for the log: Combat/Fight/effects_given.py's
         area_where."""
         return run_step(self, area_where, record)
 
-    def _log_area_kept(self, holder: dict, label: str, record: dict):
+    def _log_area_kept(self, holder: dict, label: str, record: AreaRecord):
         """The GM-only log line for an area put on the map:
         effects_given.py's log_area_kept."""
         run_step(self, log_area_kept, holder, label, record)
@@ -1781,7 +1783,7 @@ class ArenaMixin(CombatWindowState):
         for entry in owner.get(ACTIVE_SPELLS_KEY) or []:
             if entry.get(AREA_KEY) and entry["name"] == area.name:
                 self._offer_area_prompt(
-                    area_key(owner, entry), char, when, prompts, self._turn_prompts
+                    area_key(entry), char, when, prompts, self._turn_prompts
                 )
         if len(prompts) != len(self._hit_prompts):
             self._hit_prompts = tuple(prompts)
@@ -1808,7 +1810,7 @@ class ArenaMixin(CombatWindowState):
         caster, entry = found.caster, found.entry
         if self._char_death_state(char) == "dead":
             return
-        if when not in record_timing(entry[AREA_KEY], entry["name"]):
+        if when not in record_timing(entry[AREA_KEY]):
             return
         if any(
             isinstance(p, AreaPrompt) and p.key == key and p.target is char
@@ -1853,7 +1855,7 @@ class ArenaMixin(CombatWindowState):
             self._show_status(f"{prompt.title} has ended.")
             return
         caster, entry = found.caster, found.entry
-        row = area_effect_row(caster, entry[AREA_KEY].get("pick") or entry["name"])
+        row = area_effect_row(caster, entry[AREA_KEY]["pick"] or entry["name"])
         self._select_character(caster)
         self._set_targets([target])
         self._refresh_views()
@@ -1872,7 +1874,7 @@ def _wall_end(area: AreaOfEffect, ends: list[Cell]) -> Cell | None:
     return ends[1] if not area.ring and len(ends) > 1 else None
 
 
-def _wall_notes(record: dict) -> list[str]:
+def _wall_notes(record: AreaRecord) -> list[str]:
     """What the area panel says of a kept wall besides its shape: its
     terrain ("blocks movement, Total Cover") and its damaging side ("the
     south side deals damage")."""
@@ -1880,16 +1882,15 @@ def _wall_notes(record: dict) -> list[str]:
     if not area.is_wall:
         return []
     notes = []
-    data = record.get("terrain")
-    if isinstance(data, dict):
-        thing = MapObject.from_dict(data)
+    if "terrain" in record:
+        thing = MapObject.from_dict(record["terrain"])
         said = thing.describe()[len(thing.name) :].strip(" ()")
         if said:
             notes.append(said)
     side = record.get("side")
-    if side and record.get("aim") is not None:
+    if side and record["aim"] is not None:
         aim = Cell.of(record["aim"])
-        name = side_name(area, aim, record_end(record), int(side))
+        name = side_name(area, aim, record_end(record), side)
         notes.append(f"the {name} side deals damage")
     return notes
 

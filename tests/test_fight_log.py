@@ -4,6 +4,7 @@ a fight, a log's combatants taken back into one, a saved fight continued on
 the turn it stopped at, and the party replayed from recorded actions (with
 Bloodied kept in step silently, Rules Glossary: Bloodied)."""
 
+from CharacterContent.Spells.SpellFactory import SpellFactory
 from Combat.Arena.arena import ArenaSettings
 from Combat.Definitions import Action, Phase
 from Combat.EncounterLogs import (
@@ -24,6 +25,7 @@ from Combat.Fight.log import (
     saved_initiative_order,
     slots_by_level,
     take_combatants_from,
+    upgrade_kept_areas,
 )
 
 
@@ -89,6 +91,73 @@ def test_a_logs_combatants_join_the_players_with_their_slots_by_level():
     assert INITIATIVE_KEY not in hero
     assert hero["active_spells"] == [{"name": "Bless"}]
     assert goblin["stats"]["damage_dealt"] == 0
+
+
+def _old_area_record() -> dict:
+    """A kept area as a log saved it before its key, pick, rules text and
+    rules were kept (a campaign log holds one)."""
+    return {
+        "shape": "Cylinder",
+        "size_ft": 5,
+        "width_ft": 5,
+        "from_source": False,
+        "aim": [8, 8],
+        "cells": [[8, 8]],
+        "follows": False,
+        "color": "#e67e22",
+    }
+
+
+def test_an_old_kept_area_gets_a_key_and_its_spells_rules_as_a_fight_loads():
+    hero = _player("Hero")
+    fight = Fight(characters=[hero])
+    saved = {"active_spells": [{"name": "Moonbeam", "area": _old_area_record()}]}
+    take_combatants_from(fight, {PLAYER_FIGHT_STATE_KEY: {"Hero": saved}})
+    record = hero["active_spells"][0]["area"]
+    assert record["key"] == "Hero/Moonbeam"
+    assert (record["pick"], record["about"]) == ("", "")
+    moonbeam = SpellFactory.create("Moonbeam").combat_area
+    assert moonbeam is not None
+    assert record["rules"] == moonbeam.to_dict()
+
+
+def test_an_old_kept_areas_rules_come_from_its_pick_else_its_name():
+    picked = {**_old_area_record(), "pick": "Flaming Sphere"}
+    named = _old_area_record()
+    neither = {**_old_area_record(), "pick": "Not a spell"}
+    caster = {
+        "name": "Clover",
+        "active_spells": [
+            {"name": "Not a spell either", "area": picked},
+            {"name": "Web", "area": named},
+            {"name": "Not a spell either", "area": neither},
+        ],
+    }
+    upgrade_kept_areas(caster)
+    for record, spell in ((picked, "Flaming Sphere"), (named, "Web")):
+        rules = SpellFactory.create(spell).combat_area
+        assert rules is not None
+        assert record["rules"] == rules.to_dict()
+    assert neither["rules"] is None
+
+
+def test_a_kept_area_with_its_keys_is_left_as_it_is():
+    record = {
+        **_old_area_record(),
+        "key": "k1",
+        "pick": "Moonbeam",
+        "about": "A beam.",
+        "rules": None,
+    }
+    upgrade_kept_areas(
+        {"name": "Clover", "active_spells": [{"name": "X", "area": record}]}
+    )
+    assert (record["key"], record["pick"], record["about"], record["rules"]) == (
+        "k1",
+        "Moonbeam",
+        "A beam.",
+        None,
+    )
 
 
 def test_a_saved_fight_continues_on_the_turn_it_stopped_at():

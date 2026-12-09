@@ -14,6 +14,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from typing import TypeVar
 
+from Combat.Arena.lasting import AreaRecord
 from Combat.Effects.roll_modes import NEUTRAL
 from Combat.Fight.amounts import parse_amount
 from Combat.Fight.attack_rolls import AttackRoll, parse_attack_roll
@@ -250,7 +251,7 @@ class FormValues:
     concentration: bool = False
     # The kept area acting again (its key), and the area aimed to keep.
     from_area: str = ""
-    area: dict | None = None
+    area: AreaRecord | None = None
     cover_origin: list | None = None
     attack_bonus: int = 0
     dc: int = 0

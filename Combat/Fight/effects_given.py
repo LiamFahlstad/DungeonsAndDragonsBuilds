@@ -18,7 +18,7 @@ from dataclasses import replace
 from html import escape
 
 from Combat.Arena.geometry import Cell
-from Combat.Arena.lasting import AREA_KEY, find_area, record_end
+from Combat.Arena.lasting import AREA_KEY, AreaRecord, find_area, record_end
 from Combat.Definitions import Action, CombatStatus, ConditionRule
 from Combat.Effects.active_effects import (
     CUSTOM,
@@ -619,12 +619,12 @@ def link_concentration_on(step: Step, caster: dict, applied: list[dict]):
             link_concentration(target, row["condition"], caster["name"])
 
 
-def area_where(step: Step, record: dict) -> str:
+def area_where(step: Step, record: AreaRecord) -> str:
     """Where a kept area is, for the log: "around its caster", or "at
     C7" (the cell it was aimed at)."""
-    if record.get("follows"):
+    if record["follows"]:
         return "around its caster"
-    aim = record.get("aim")
+    aim = record["aim"]
     if aim is None:
         return ""
     shape = step.fight.arena_settings.distance_rule.shape
@@ -634,7 +634,7 @@ def area_where(step: Step, record: dict) -> str:
     return f"at {shape.cell_name(Cell.of(aim))}"
 
 
-def log_area_kept(step: Step, holder: dict, label: str, record: dict):
+def log_area_kept(step: Step, holder: dict, label: str, record: AreaRecord):
     """The GM-only log line for an area put on the map: "Clover's
     Moonbeam stays on the map at C7."."""
     where = area_where(step, record)

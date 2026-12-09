@@ -17,7 +17,6 @@ from Combat.Arena.lasting import (
     Entered,
     LastingArea,
     MoveRule,
-    area_key,
     area_record,
     area_timing,
     areas_at,
@@ -155,15 +154,6 @@ def test_each_kept_area_has_a_key_to_find_it_by():
     assert find_area([cleric], "gone") is None
 
 
-def test_a_kept_area_without_a_key_is_found_by_its_names():
-    cleric = _at("Clover", 2, 2)
-    record = area_record(MOONBEAM, cleric, Cell(8, 8), SETTINGS)
-    del record["key"]
-    _holding(cleric, "Moonbeam", record)
-    assert area_key(cleric, cleric["active_spells"][0]) == "Clover/Moonbeam"
-    assert find_area([cleric], "Clover/Moonbeam") is not None
-
-
 def test_time_left_reads_in_the_biggest_unit_that_fits():
     assert time_left_text(3600) == "1 hour left"
     assert time_left_text(600) == "10 minutes left"
@@ -270,22 +260,6 @@ def test_a_kept_area_keeps_its_rules():
     assert record_move(record) == MoveRule(60, "Action")
     bare = area_record(MOONBEAM, cleric, Cell(8, 8), SETTINGS)
     assert record_rules(bare) is None and record_timing(bare) == DEFAULT_TIMING
-
-
-def test_a_kept_area_from_before_its_rules_were_kept_takes_its_spells():
-    """A record logged before 2026-11-19 has no "rules": those of the spell
-    it was picked as, or its active spell's name."""
-    cleric = _at("Clover", 2, 2)
-    record = area_record(MOONBEAM, cleric, Cell(8, 8), SETTINGS, pick="Moonbeam")
-    del record["rules"]
-    assert record_timing(record) == {
-        AreaTiming.ENTERS,
-        AreaTiming.MOVED_ONTO,
-        AreaTiming.ENDS,
-    }
-    record["pick"] = ""
-    assert record_move(record, "Flaming Sphere") == MoveRule(30, "Bonus Action")
-    assert record_rules(record, "Not a spell") is None
 
 
 def test_an_area_prompt_names_whose_area_whom_and_when():

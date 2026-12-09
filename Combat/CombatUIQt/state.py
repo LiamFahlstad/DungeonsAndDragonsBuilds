@@ -38,7 +38,7 @@ from Combat.Definitions import Phase
 from Combat.Arena.arena import ArenaSettings
 from Combat.Arena.cover import CoverReading
 from Combat.Arena.geometry import Cell
-from Combat.Arena.lasting import AreaPrompt
+from Combat.Arena.lasting import AreaPrompt, AreaRecord
 from Combat.Arena.ranges import AttackRange, RangeCheck
 from Combat.Effects.sight import Seen
 from Combat.Fight.asker import Asker
@@ -636,7 +636,7 @@ class CombatWindowState:
     def _hold_area(self, holder: dict, label: str, effect) -> None:
         raise NotImplementedError("ArenaMixin._hold_area")
 
-    def _log_area_kept(self, holder: dict, label: str, record: dict):
+    def _log_area_kept(self, holder: dict, label: str, record: AreaRecord):
         raise NotImplementedError("ArenaMixin._log_area_kept")
 
     def _remind_lasting_areas(self, group: list[dict], ended: list[dict] | None = None):

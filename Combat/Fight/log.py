@@ -5,7 +5,9 @@ party's state replayed from the player log's recorded actions (see
 Combat/PlayerLog.py). Reading and writing the files, the party's journal
 entry and appending events stay the combat window's (LoggingMixin)."""
 
+from CharacterContent.Spells.SpellFactory import SpellFactory
 from Combat.Arena.arena import ArenaSettings
+from Combat.Arena.lasting import ACTIVE_SPELLS_KEY, AREA_KEY
 from Combat.Definitions import Phase
 from Combat.EncounterLogs import (
     ARENA_KEY,
@@ -15,6 +17,7 @@ from Combat.EncounterLogs import (
     TURN_KEY,
 )
 from Combat.Effects.active_effects import upgrade_old_keys
+from Model.Content.CombatArea import CombatArea
 
 from .fight import INITIATIVE_KEY, Fight
 from .rebuild import Definitions, fight_state, rebuilt_combatants
@@ -99,7 +102,41 @@ def _join(fight: Fight, others: list[dict], data: dict):
             # An older log's timers, notes and repeat saves, as effects.
             saved = upgrade_old_keys(dict(player_state.get(char["name"], {})))
             char.update(saved)
+        upgrade_kept_areas(char)
         _fill_stats(char)
+
+
+def upgrade_kept_areas(char: dict):
+    """Give each area char's active spells keep on the map what a record
+    saved before they were kept lacks (Combat/Arena/lasting.py's
+    AreaRecord): a "key" from its caster's and its own name, an empty
+    "pick" and "about", and the "rules" of the spell it was picked as (its
+    pick, else its active spell's name), or None."""
+    for entry in char.get(ACTIVE_SPELLS_KEY) or []:
+        record = entry.get(AREA_KEY)
+        if not record:
+            continue
+        if not record.get("key"):
+            record["key"] = f"{char['name']}/{entry['name']}"
+        record.setdefault("pick", "")
+        record.setdefault("about", "")
+        if "rules" not in record:
+            rules = _spell_area(record["pick"], entry["name"])
+            record["rules"] = rules.to_dict() if rules is not None else None
+
+
+def _spell_area(*names: str) -> CombatArea | None:
+    """The CombatArea of the first of `names` that is a spell (None when
+    that spell has none, or none of them is one)."""
+    for name in names:
+        if not name:
+            continue
+        try:
+            spell = SpellFactory.create(name)
+        except ValueError:
+            continue
+        return spell.combat_area
+    return None
 
 
 def _fill_stats(char: dict):
