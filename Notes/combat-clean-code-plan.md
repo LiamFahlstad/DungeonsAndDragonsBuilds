@@ -168,7 +168,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Arena | 10 | Docstrings say what and when | **Done** 2026-12-09 (R24) |
 | Arena | 11 | Close the area: full suite, review, smells | **Done** 2026-12-09 (R25) |
 | Loose | 0 | Safety net: snapshot, test and pyright baseline | **Done** 2026-12-09 |
-| Loose | 1 | Into packages (the UI plan's 10b): the side readers to `Effects/sides.py`, `Logs/`, `Encounters/`, `Fight/`, `Data/` | Started: 1a-1d **done** 2026-12-10 |
+| Loose | 1 | Into packages (the UI plan's 10b): the side readers to `Effects/sides.py`, `Logs/`, `Encounters/`, `Fight/`, `Data/` | **Done** 2026-12-10 (1a-1e) |
 | Loose | 2 | One rule, one place: a log's rounds (CS-054), what carries over, matching a wanted name, a combatant's name, an id's title, the registries | Not started |
 | Loose | 3 | Closed sets as enums: a player-log entry's type, a difficulty | Not started |
 | Loose | 4 | Named records for the tuples and the dicts with known keys | Not started |
@@ -1096,6 +1096,17 @@ docstrings followed (four in `Model/` and `CharacterContent/`).
 (`cascade`, `replay`, `rebuild`, `summons`, `damage`, `fight`, `log`)
 import cleanly. Snapshot byte-identical, 4,639 tests pass, the suite
 collects, pyright clean, and the three skill scripts start.
+1e done (2026-12-10): `Combat/Data/` holds `rules_reference.py`, its
+`rules_reference.json` and `monsters_raw.json`; `scrape_monsters.py` and
+`generate_monsters.py` read and write it there (513 monsters). `Combat/`
+holds only packages, `Definitions.py` and `CHEATSHEET.md`, and the
+structure test's three allowlists are empty, as 10b's "done when" asks.
+Its other checks: an encounter opens (the `run-apps` screenshot of Wrath
+of Durmor), `RunCombatSimulator.py --difficulty` prints its report,
+`prepare_encounters` checks every campaign, and `monster_score.py` scores
+a monster. The snapshot is byte-identical, pyright clean, the suite
+collects, and the structure, layering, text-reader and monster-text tests
+pass. **Step 1 is done.**
 
 ### Step 2: One rule, one place
 

@@ -47,7 +47,7 @@ from Combat.Fight.rebuild import Definitions
 from Combat.Fight.fight import Fight
 from Combat.Effects.firings import Firing, HitFiring, OpportunityAttack, PendingAttack
 from Combat.Effects.outcomes import AttackOutcome, DropOutcome, Outcome, TriggerOutcome
-from Combat.Rules import Rule
+from Combat.Data.rules_reference import Rule
 from Combat.Encounters.scenario import CombatScenario
 from Combat.Fight.summoning import SummonOption
 from Model.Content.CombatEffect import CombatPush

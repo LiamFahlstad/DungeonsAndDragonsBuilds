@@ -35,7 +35,7 @@ from Model.Creatures.MonsterAbilities import (
     MonsterAbility,
     SavingThrowEffect,
 )
-from Combat.Rules import Rule, group_by_category, load_rules
+from Combat.Data.rules_reference import Rule, group_by_category, load_rules
 from Combat.Fight.new_combatant import weapon_summary
 from Combat.Fight.wild_shape import current_form
 from Combat.Effects.stats_in_use import (
@@ -1315,7 +1315,7 @@ class DialogsMixin(CombatWindowState):
             return
         self._show_rule_popup(condition_name, rule.heading, rule.description)
 
-    # Cover grades share a single "Cover" entry in rules.json
+    # Cover grades share a single "Cover" entry in rules_reference.json
     _VISIBILITY_RULE_NAMES = {
         "Half Cover": "Cover",
         "Three-Quarters Cover": "Cover",

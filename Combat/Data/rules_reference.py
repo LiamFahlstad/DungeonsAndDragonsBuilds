@@ -1,6 +1,6 @@
-"""Loads Combat/rules.json into structured, searchable Rule objects.
+"""Loads Combat/Data/rules_reference.json into structured, searchable Rule objects.
 
-To add or edit a rule, just edit rules.json directly -- each entry is
+To add or edit a rule, just edit rules_reference.json directly -- each entry is
 {"name": ..., "category": ..., "body": ...}. "category" is optional and
 defaults to "General" if omitted.
 """
@@ -9,7 +9,7 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-RULES_FILE = Path(__file__).parent / "rules.json"
+RULES_FILE = Path(__file__).parent / "rules_reference.json"
 
 DEFAULT_CATEGORY = "General"
 

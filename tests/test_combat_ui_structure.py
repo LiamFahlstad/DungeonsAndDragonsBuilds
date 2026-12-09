@@ -338,14 +338,9 @@ def _check_allowlist(found: set, allowlist: set, rule: str, fix: str) -> None:
     assert not stale, f"{rule}: these are gone now, take them off the list: {stale}"
 
 
-# Combat/ holds packages, these two files, and the files loose in it today,
-# which step 10 moves into packages.
+# Combat/ holds packages and these two files: no file is loose in it.
 KEPT_IN_COMBAT = {"CHEATSHEET.md", "Definitions.py"}
-LOOSE_IN_COMBAT = {
-    "Rules.py",
-    "monsters_raw.json",
-    "rules.json",
-}
+LOOSE_IN_COMBAT: set[str] = set()
 
 
 def test_no_new_files_loose_in_combat():
