@@ -447,8 +447,8 @@
      },
      {
       "mode": "Advantage",
-      "type": "AttacksAgainst",
-      "when": "the attacker can see it"
+      "sight": "the attacker can see it",
+      "type": "AttacksAgainst"
      }
     ]
    },

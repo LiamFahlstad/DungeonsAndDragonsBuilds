@@ -7,9 +7,12 @@ Combat. A badge's triggers (AtTurnStart, AtTurnEnd: what it does as a turn
 starts or ends) are in the same list, as they are what it does too.
 
 Each modifier is what one sentence of the rules says. One the simulator can't
-decide by itself, because it depends on where creatures are or what they can
-see, has a `when`, said as what follows "if" ("the target can't see it"):
-it is shown to the GM next to the roll, not counted. How far the attacker
+decide by itself has a `when`, said as what follows "if": it is shown to the
+GM next to the roll, not counted. Whether one of an attack's two creatures
+sees the other isn't a `when` but a field (`sight`: Invisible's "the
+attacker can't see it"), which the battle map's sight settles when it knows
+(Combat/Effects/roll_plans.py) and which is said to the GM otherwise. How
+far the attacker
 is isn't a `when` but fields (`within_ft`, `farther_than_ft`: Prone's "if
 the attacker is within 5 feet of it"), which the battle map's distance
 settles when both creatures are on it (Combat/Effects/modifiers.py,
@@ -53,6 +56,34 @@ class RollMode(StrEnum):
 
     ADVANTAGE = "Advantage"
     DISADVANTAGE = "Disadvantage"
+
+
+class SightGate(StrEnum):
+    """What a modifier on attack rolls asks of sight, as what follows "if":
+    whether the attacker sees "it", or the target does. "It" is the
+    modifier's bearer: the target, for its AttacksAgainst (Faerie Fire's
+    "the attacker can see it"), and the attacker, for its own D20Mode
+    (Invisible's "the target can't see it")."""
+
+    ATTACKER_SEES = "the attacker can see it"
+    ATTACKER_DOESNT_SEE = "the attacker can't see it"
+    TARGET_SEES = "the target can see it"
+    TARGET_DOESNT_SEE = "the target can't see it"
+
+    @property
+    def attackers(self) -> bool:
+        """Whether it asks of the attacker's sight (else of the target's)."""
+        return self in (SightGate.ATTACKER_SEES, SightGate.ATTACKER_DOESNT_SEE)
+
+    @property
+    def sees(self) -> bool:
+        """Whether it holds when that one sees (else when it doesn't)."""
+        return self in (SightGate.ATTACKER_SEES, SightGate.TARGET_SEES)
+
+
+def _check_sight(modifier) -> None:
+    if modifier.sight is not None and not isinstance(modifier.sight, SightGate):
+        raise ValueError(f"sight is a SightGate or None, got {modifier.sight!r}")
 
 
 def _check_tests(tests: tuple[D20Test, ...], abilities: tuple[Ability, ...]):
@@ -119,7 +150,9 @@ class D20Mode:
     throws that you make to maintain Concentration": War Caster). Where it
     isn't known it's said to the GM, as a `when` is. `unless_conditions`:
     not while its bearer has one of them (Danger Sense: "unless you have the
-    Incapacitated condition")."""
+    Incapacitated condition"). `sight`: only if the target sees its bearer,
+    or doesn't (Invisible's Advantage), which the battle map's sight
+    settles."""
 
     tests: tuple[D20Test, ...]
     mode: RollMode
@@ -130,10 +163,12 @@ class D20Mode:
     against_conditions: tuple[Condition, ...] = ()
     concentration: bool = False
     unless_conditions: tuple[Condition, ...] = ()
+    sight: SightGate | None = None
 
     def __attrs_post_init__(self):
         _check_tests(self.tests, self.abilities)
         _check_once(self)
+        _check_sight(self)
         if self.once and self.tests != (D20Test.ATTACK_ROLL,):
             raise ValueError("once is for a D20Mode of attack rolls only")
         gates = self.against_spells or self.against_conditions or self.concentration
@@ -160,7 +195,10 @@ class AttacksAgainst:
     action): counted, except against an Invisible attacker or for a Blinded
     bearer, where it's only noted, since sight is the GM's to judge then.
     `by_allies`: only attack rolls by the giver's allies, not by the giver
-    (the Help action: "the next attack roll by one of your allies")."""
+    (the Help action: "the next attack roll by one of your allies").
+    `sight`: only if the attacker sees it, or doesn't (Invisible's
+    Disadvantage, Faerie Fire's Advantage), which the battle map's sight
+    settles."""
 
     mode: RollMode
     when: str = ""
@@ -170,10 +208,12 @@ class AttacksAgainst:
     by_allies: bool = False
     within_ft: int | None = None
     farther_than_ft: int | None = None
+    sight: SightGate | None = None
 
     def __attrs_post_init__(self):
         _check_once(self)
         _check_attacker_distance(self)
+        _check_sight(self)
         if not isinstance(self.by_caster, bool):
             raise ValueError(f"by_caster is True or False, got {self.by_caster!r}")
         if not isinstance(self.by_allies, bool):
@@ -855,6 +895,7 @@ _ENUMS: dict[str, type[Enum]] = {
     "whose": WhoseTurn,
     "becomes": CreatureSize,
     "ability": Ability,
+    "sight": SightGate,
 }
 _PLAIN: dict[str, type | tuple[type, ...]] = {
     "when": str,
@@ -936,6 +977,10 @@ def modifier_from_dict(data: Any, where: str = "a modifier") -> Modifier:
     cls = MODIFIER_TYPES.get(str(data.get("type")))
     if cls is None:
         fail(f"type {data.get('type')!r} is not one of {list(MODIFIER_TYPES)}")
+    if cls in (D20Mode, AttacksAgainst) and data.get("when") in set(SightGate):
+        # Saved before `sight` was a field, when its phrase was the `when`.
+        data = {**data, "sight": data["when"]}
+        del data["when"]
     known = [field.name for field in attr.fields(cls)]
     unknown = sorted(set(data) - {"type", *known})
     if unknown:

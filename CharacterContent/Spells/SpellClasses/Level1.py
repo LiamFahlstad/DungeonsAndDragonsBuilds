@@ -66,6 +66,7 @@ from Model.Content.CombatModifiers import (
     ExtraDamageOnHit,
     Resistance,
     RollMode,
+    SightGate,
     Speed,
     Vision,
     WhenHit,
@@ -1155,7 +1156,7 @@ class FaerieFire(ClassSpell):
                         modifiers=(
                             Vision(outlined=True),
                             AttacksAgainst(
-                                RollMode.ADVANTAGE, when="the attacker can see it"
+                                RollMode.ADVANTAGE, sight=SightGate.ATTACKER_SEES
                             ),
                         ),
                     ),

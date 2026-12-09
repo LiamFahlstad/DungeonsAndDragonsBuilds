@@ -18,6 +18,7 @@ from Model.Content.CombatModifiers import (
     Note,
     Resistance,
     RollMode,
+    SightGate,
     Speed,
 )
 
@@ -93,8 +94,8 @@ CONDITION_RULES: dict[Condition, tuple[Modifier, ...]] = {
             " to be seen unless the effect's creator can somehow see it. Its"
             " equipment is concealed too."
         ),
-        AttacksAgainst(DISADVANTAGE, when="the attacker can't see it"),
-        D20Mode((ATTACK_ROLL,), ADVANTAGE, when="the target can't see it"),
+        AttacksAgainst(DISADVANTAGE, sight=SightGate.ATTACKER_DOESNT_SEE),
+        D20Mode((ATTACK_ROLL,), ADVANTAGE, sight=SightGate.TARGET_DOESNT_SEE),
     ),
     Condition.PARALYZED: (
         HasConditions((Condition.INCAPACITATED,)),

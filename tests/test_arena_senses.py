@@ -35,7 +35,13 @@ from Builds.Examples.Y2014_Barbarian_AncestralGuardian_KodiakStonewatch import (
     Y2014BarbarianAncestralGuardianKodiakStonewatchCharacterBuilder,
 )
 from Core.Definitions import Condition, Sense
-from Model.Content.CombatModifiers import AttacksAgainst, Modifier, RollMode, Vision
+from Model.Content.CombatModifiers import (
+    AttacksAgainst,
+    Modifier,
+    RollMode,
+    SightGate,
+    Vision,
+)
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
 from Model.Creatures.Combatants import Visibility
 from Combat.Effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
@@ -314,7 +320,7 @@ def test_faerie_fires_advantage_counts_when_the_attacker_sees_it():
         _creature("Ghost", conditions=["Invisible"]),
         "Faerie Fire",
         Vision(outlined=True),
-        AttacksAgainst(RollMode.ADVANTAGE, when="the attacker can see it"),
+        AttacksAgainst(RollMode.ADVANTAGE, sight=SightGate.ATTACKER_SEES),
     )
     plan = attack_plan(_creature("Fighter"), lit, NEUTRAL, sight=Sight(SEEN, SEEN))
     assert plan.mode == ADVANTAGE

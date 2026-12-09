@@ -335,10 +335,11 @@ says "within N feet" or "you can see it". A rules condition's "if the
 attacker is within 5 feet of it" is the same on a modifier: `within_ft` /
 `farther_than_ft` on `AttacksAgainst` and `CriticalHitsAgainst`
 (Model/Content/RulesConditions.py: Prone, Paralyzed, Unconscious). On a
-modifier, the sight `when`s the map settles are "the attacker can see it" /
-"can't see it" (on the target's AttacksAgainst: Faerie Fire, Invisible) and
-"the target can see it" / "can't see it" (on the attacker's own D20Mode);
-write them word for word.
+modifier, sight is the `sight` field, not a `when`: `SightGate.ATTACKER_SEES`
+/ `ATTACKER_DOESNT_SEE` on the target's AttacksAgainst (Faerie Fire,
+Invisible), `TARGET_SEES` / `TARGET_DOESNT_SEE` on the attacker's own
+D20Mode (Invisible). The map settles it, and the GM is asked its phrase
+("the attacker can see it") otherwise.
 
 **Leave it untriggered, and say why** (`untriggered = "..."`, a class
 attribute on the feature) when the event is one the simulator can't see or

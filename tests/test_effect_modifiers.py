@@ -54,6 +54,7 @@ from Model.Content.CombatModifiers import (
     Note,
     Resistance,
     RollMode,
+    SightGate,
     modifier_from_dict,
     modifier_to_dict,
 )
@@ -111,6 +112,12 @@ def _dice(monkeypatch, d20s=(), d4s=()):
         ConditionImmunity((Condition.POISONED,)),
         HasConditions((Condition.PRONE,)),
         Note("Speed 0"),
+        AttacksAgainst(RollMode.ADVANTAGE, sight=SightGate.ATTACKER_SEES),
+        D20Mode(
+            (D20Test.ATTACK_ROLL,),
+            RollMode.ADVANTAGE,
+            sight=SightGate.TARGET_DOESNT_SEE,
+        ),
     ],
 )
 def test_a_modifier_reads_back_as_it_was_written(modifier):
@@ -126,6 +133,39 @@ def test_a_modifier_is_written_with_its_type_and_only_what_isnt_default():
         "amount": "1d4",
     }
     assert modifier_to_dict(ArmorClass(2)) == {"type": "ArmorClass", "bonus": 2}
+
+
+@pytest.mark.parametrize(
+    "data, read",
+    [
+        (
+            {
+                "type": "AttacksAgainst",
+                "mode": "Advantage",
+                "when": "the attacker can see it",
+            },
+            AttacksAgainst(RollMode.ADVANTAGE, sight=SightGate.ATTACKER_SEES),
+        ),
+        (
+            {
+                "type": "D20Mode",
+                "tests": ["attack roll"],
+                "mode": "Advantage",
+                "when": "the target can't see it",
+            },
+            D20Mode(
+                (D20Test.ATTACK_ROLL,),
+                RollMode.ADVANTAGE,
+                sight=SightGate.TARGET_DOESNT_SEE,
+            ),
+        ),
+    ],
+)
+def test_a_sight_saved_as_its_when_reads_as_the_sight(data, read):
+    """A log written before `sight` was a field has its phrase as the
+    `when` (Faerie Fire's badge, saved in a fight)."""
+    assert modifier_from_dict(data) == read
+    assert modifier_to_dict(read)["sight"] == data["when"]
 
 
 @pytest.mark.parametrize(

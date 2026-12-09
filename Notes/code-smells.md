@@ -434,21 +434,6 @@ Fix: (1) HitFiring.outcome: Outcome | DropOutcome | ComingDamage | None (or add 
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-09 claude: part (1) done in clean-code plan Effects Step 4: HitFiring.outcome is a required TriggerOutcome (the base of all ten outcome records); PendingAttack and TriggerRow.option remain (Step 5)
 
-### CS-051 · The map settles 'can see' modifiers by matching their `when` text verbatim against _SIGHT_WHENS, then getattr(sight, 'attacker'/'target')
-- **Status:** open
-- **Kind:** string-for-name
-- **Area:** combat-simulator
-- **Where:** `Combat/Effects/modifiers.py:459`, `Combat/Effects/modifiers.py:507`, `Model/Content/RulesConditions.py:96`, `CharacterContent/Spells/SpellClasses/Level1.py:1158`
-
-What: _settled_by_sight looks up a modifier's free-text `when` in _SIGHT_WHENS ("the attacker can't see it" -> ("attacker", False), ...) and reads the Sight with getattr(sight, side[0]). The phrases are written by hand in RulesConditions (Invisible, Blinded) and in spells (Faerie Fire's "the attacker can see it"), plus _TARGET_SEES built in _as_seen. Notes/explicit-attributes-plan.md Phase 2 turned the distance `when`s into within_ft / farther_than_ft fields and gave triggers `sees: bool`, but sight on modifiers stayed text.
-
-Why fragile: reword one `when` ("the attacker can't see the target", a trailing period, "it" -> "them") and the map silently stops settling it: the roll falls back to asking the GM, so Advantage the rules give automatically becomes a manual note. A new content author has no way to know which exact phrases the map understands. The getattr hides the two Sight fields from rename tools.
-
-Fix: a field on the modifiers that can have it (D20Mode, AttacksAgainst): `sight: SightGate | None`, with SightGate(whose: an enum ATTACKER/TARGET, sees: bool), set in RulesConditions and the spells; `when` keeps only what's left for the GM. _settled_by_sight reads modifier.sight and `sight.attacker if gate.whose is ATTACKER else sight.target`; _SIGHT_WHENS and the getattr go.
-
-**History**
-- 2026-12-05 code-smell-hunter: found
-
 ### CS-052 · A save's ability is its short-name text, and saves.ABILITIES is a hand copy of Core's Ability enum looked up with next() and dict()
 - **Status:** open
 - **Kind:** duplication
@@ -934,6 +919,22 @@ Fix: give each outcome class the three facts as properties or fields: owner, tar
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-09 claude: marked fixed; clean-code plan Effects Step 4: each outcome class says rows_owner, sides(trigger), question_head, prompt_note; _owner_of, _OWN and _firing's chain are gone
+
+### CS-051 · The map settles 'can see' modifiers by matching their `when` text verbatim against _SIGHT_WHENS, then getattr(sight, 'attacker'/'target')
+- **Status:** fixed · 2026-12-09 · uncommitted
+- **Kind:** string-for-name
+- **Area:** combat-simulator
+- **Where:** `Combat/Effects/modifiers.py:459`, `Combat/Effects/modifiers.py:507`, `Model/Content/RulesConditions.py:96`, `CharacterContent/Spells/SpellClasses/Level1.py:1158`
+
+What: _settled_by_sight looks up a modifier's free-text `when` in _SIGHT_WHENS ("the attacker can't see it" -> ("attacker", False), ...) and reads the Sight with getattr(sight, side[0]). The phrases are written by hand in RulesConditions (Invisible, Blinded) and in spells (Faerie Fire's "the attacker can see it"), plus _TARGET_SEES built in _as_seen. Notes/explicit-attributes-plan.md Phase 2 turned the distance `when`s into within_ft / farther_than_ft fields and gave triggers `sees: bool`, but sight on modifiers stayed text.
+
+Why fragile: reword one `when` ("the attacker can't see the target", a trailing period, "it" -> "them") and the map silently stops settling it: the roll falls back to asking the GM, so Advantage the rules give automatically becomes a manual note. A new content author has no way to know which exact phrases the map understands. The getattr hides the two Sight fields from rename tools.
+
+Fix: a field on the modifiers that can have it (D20Mode, AttacksAgainst): `sight: SightGate | None`, with SightGate(whose: an enum ATTACKER/TARGET, sees: bool), set in RulesConditions and the spells; `when` keeps only what's left for the GM. _settled_by_sight reads modifier.sight and `sight.attacker if gate.whose is ATTACKER else sight.target`; _SIGHT_WHENS and the getattr go.
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+- 2026-12-09 claude: marked fixed; clean-code plan Effects step 8: D20Mode/AttacksAgainst.sight is a SightGate enum; _SIGHT_WHENS, _TARGET_SEES and the getattr are gone; old logs' phrase maps to it in modifier_from_dict
 
 ### CS-059 · Effects/modifiers._ability_bonus re-derives an ability modifier from the combatant dict beside Fight/saves.ability_modifier_of
 - **Status:** fixed · 2026-12-08 · 69676af5

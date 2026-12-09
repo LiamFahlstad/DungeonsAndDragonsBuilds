@@ -318,7 +318,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Effects | 5 | Typed payloads: `PendingAttack` to `Fight/`, `TriggerRow.option` (CS-049) | Not started; with the UI plan's 5.4 attack slice |
 | Effects | 6 | One type for "holds, doesn't, or ask the GM" | **Done** 2026-12-09 (R7): `judged.py` |
 | Effects | 7 | Named values for the plans' tuples | **Done** 2026-12-09 (R8): `RollBonus`, `ExtraDamage`, `Uses` |
-| Effects | 8 | Sight as a field, not matched text (CS-051) | Not started |
+| Effects | 8 | Sight as a field, not matched text (CS-051) | **Done** 2026-12-09 (R9): `SightGate` |
 | Effects | 9 | The effect record's duration and repeat save typed (CS-048) | Not started |
 | Effects | 10 | Text built from values | Not started |
 | Effects | 11 | Docstrings say what and when | Not started |
@@ -632,7 +632,11 @@ Check the effects plan's open steps before starting.
 
 **Verify:** snapshot identical; a test that a record saved with the old
 phrase loads as the gate; the `combat-effects` skill's check script; pyright.
-**Status:** not started.
+**Status:** done (2026-12-09, R9), with a simpler gate than designed. The
+Effects snapshot is byte-identical. The picker-row snapshots change in 7
+files, each only Faerie Fire's `"when": "the attacker can see it"` written
+as `"sight"` with the same phrase. The check script says OK. pyright on
+`Combat/` and `Model/` is clean.
 
 ### Step 9: The effect record's duration and repeat save typed
 
@@ -776,6 +780,22 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-09, R9: Step 8 done, with one change from its design. The gate
+  is one `SightGate(StrEnum)` whose values are the four phrases, with
+  `attackers` and `sees` properties, instead of `SightGate(whose, sees)`
+  with an enum inside. An enum field is written and read by
+  `modifier_to_dict` / `modifier_from_dict` as every other one is (no new
+  case in either), a saved record still reads as the phrase, and the text
+  the GM sees when the map can't settle it is the value itself. `sight` is
+  the last field of `D20Mode` and `AttacksAgainst`, so no positional call
+  moves. `_settled_by_sight` settles what the map knows. `_plan` turns a
+  `sight` still left into a `when` (`_sight_asked`, as `_distance_asked`
+  does for a distance), so a `sight` can't be counted by mistake on any
+  roll. Dodge's `_TARGET_SEES` is `SightGate.TARGET_SEES`: it is only built
+  when the map knows the target doesn't see, so its text is never shown.
+  No combat log holds a sight phrase as a modifier's `when` (three hold
+  Faerie Fire's rules text), but `modifier_from_dict` still maps one, and a
+  test reads one back.
 - 2026-12-09, R8: Step 7 done, with two changes from its design. `Fight/`
   has no damage part type of its own (`list[tuple[int, str]]` throughout),
   so `reduced_damage` stays as it is. `Uses` reaches one step further than

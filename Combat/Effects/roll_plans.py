@@ -35,7 +35,7 @@ from Model.Content.CombatModifiers import (
     MODE_MODIFIERS,
     Modifier,
     RollMode,
-    WHEN_MODIFIERS,
+    SightGate,
     attacker_distance_text,
 )
 
@@ -162,6 +162,8 @@ def _plan(
                 continue
         else:
             continue
+        if isinstance(modifier, MODE_MODIFIERS) and modifier.sight is not None:
+            modifier = _sight_asked(modifier)
         if isinstance(modifier, AutoFail) and not modifier.when:
             return RollPlan(mode, f"{label}: automatic failure")
         if typed:
@@ -260,7 +262,7 @@ def _as_seen(
     if not modifier.seen_attacker or modifier.when or attacker is None:
         return modifier
     if seen.can is False:
-        return evolve(modifier, when=_TARGET_SEES)
+        return evolve(modifier, sight=SightGate.TARGET_SEES)
     if seen.can:
         return modifier
     if has_condition(attacker, Condition.INVISIBLE) or has_condition(
@@ -270,46 +272,40 @@ def _as_seen(
     return modifier
 
 
-# The `when`s that ask whether one of an attack's two sees the other, which
-# the map's Sight settles, by whose sight it is and what it asks of it:
-# ("attacker", False) holds when the attacker doesn't see the target. On
-# the target's AttacksAgainst "it" is the target, on the attacker's own
-# D20Mode the attacker (Invisible's two; Faerie Fire's; Dodge's, _as_seen).
-_TARGET_SEES = "the target can see the attacker"
-
-
-_SIGHT_WHENS: dict[str, tuple[str, bool]] = {
-    "the attacker can't see it": ("attacker", False),
-    "the attacker can see it": ("attacker", True),
-    "the target can't see it": ("target", False),
-    "the target can see it": ("target", True),
-    _TARGET_SEES: ("target", True),
-}
+def _sight_asked(modifier: D20Mode | AttacksAgainst) -> D20Mode | AttacksAgainst:
+    """A modifier whose `sight` the map can't settle, as a `when` for the GM
+    to judge: Faerie Fire's "the attacker can see it"."""
+    assert modifier.sight is not None
+    asked = " and ".join(part for part in (modifier.sight, modifier.when) if part)
+    return evolve(modifier, sight=None, when=asked)
 
 
 def _settled_by_sight(
     sources: list[tuple[str, Modifier]], sight: Sight
 ) -> tuple[list[tuple[str, Modifier]], list[str]]:
-    """`sources` with the `when`s the map's sight settles (_SIGHT_WHENS):
-    one that holds counts, its label saying who sees whom ("Ogre is
-    Invisible, the target doesn't see it"); one that doesn't is left out,
-    with a note saying why ("Ogre is Invisible: no Advantage, the target
-    sees it (Truesight 60 ft.)"). The rest stay as they are."""
+    """`sources` with the `sight`s the map settles: one that holds counts,
+    its label saying who sees whom ("Ogre is Invisible, the target doesn't
+    see it"); one that doesn't is left out, with a note saying why ("Ogre
+    is Invisible: no Advantage, the target sees it (Truesight 60 ft.)").
+    The rest stay as they are, and _plan asks the GM about a `sight` left."""
     settled: list[tuple[str, Modifier]] = []
     notes: list[str] = []
     for label, modifier in sources:
-        when = modifier.when if isinstance(modifier, WHEN_MODIFIERS) else ""
-        side = _SIGHT_WHENS.get(when) if when else None
-        seen: Seen | None = getattr(sight, side[0]) if side is not None else None
-        if side is None or seen is None or seen.can is None:
+        if not isinstance(modifier, MODE_MODIFIERS) or modifier.sight is None:
             settled.append((label, modifier))
             continue
+        gate = modifier.sight
+        seen = sight.attacker if gate.attackers else sight.target
+        if seen.can is None:
+            settled.append((label, modifier))
+            continue
+        whose = "attacker" if gate.attackers else "target"
         how = f" ({seen.why})" if seen.why else ""
         sees = "sees" if seen.can else "doesn't see"
-        who = f"the {side[0]} {sees} it{how}"
-        if seen.can == side[1]:
-            settled.append((f"{label}, {who}", evolve(modifier, when="")))
-        elif isinstance(modifier, (D20Mode, AttacksAgainst)):
+        who = f"the {whose} {sees} it{how}"
+        if seen.can == gate.sees:
+            settled.append((f"{label}, {who}", evolve(modifier, sight=None)))
+        else:
             notes.append(f"{label}: no {modifier.mode}, {who}")
     return settled, notes
 
