@@ -128,7 +128,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 
 | Area | Size | Signals /kloc | Overlap with the UI plan | State |
 |---|---|---|---|---|
-| `Combat/Arena/` | 13 files, ~3,600 lines | 44 | step 12 (names) only | Not inventoried; next after Effects |
+| `Combat/Arena/` | 13 files, ~3,600 lines | 44 | step 12 (names) only | **In progress** (2026-12-09, R14): inventoried, Steps 1-11 designed |
 | `Combat/Effects/` | 10 files, ~3,200 lines | 52 | step 9a (splits `modifiers.py`, `triggers.py`), step 12b (`Effects/` name, Q17) | **Done but Step 5** (2026-12-09, R13): 19 files, 3,527 lines, 46.8 signals /kloc; Step 5 waits for the UI plan's 5.4, the request-side duration for Q8 |
 | `Combat/Fight/` | 39 files, ~10,000 lines | 49 | step 5.4 is still moving code in | Not inventoried |
 | `Combat/` loose modules (`Summons.py`, `EncounterLogs.py`, `EncounterDifficulty.py`, `WildShape.py`, `Combatants.py`, `EncounterConfig.py`, `PlayerCombatant.py`, `PlayerLog.py`, `PartyAllies.py`, `Scenario*.py`, `Campaign.py`, `LogFiles.py`, `Definitions.py`) | 16 files, ~3,100 lines | 21 | step 10b moves them into packages | Not inventoried |
@@ -155,6 +155,18 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Effects | 10 | Text built from values | **Done** 2026-12-09 (R11): `Core/Wording.py` (Q6) |
 | Effects | 11 | Docstrings say what and when | **Done** 2026-12-09 (R12) |
 | Effects | 12 | Close the area: full suite, review, smells | **Done** 2026-12-09 (R13), all but Step 5 and Q8 |
+| Arena | 0 | Safety net: snapshot, test and pyright baseline | **Done** 2026-12-09 |
+| Arena | 1 | Split `arena.py` by job; `monster_action_range` to `Fight/` | Not started |
+| Arena | 2 | One rule, one place: out of the fight (CS-056), speed fields, the nearest free cell, distance from another anchor, a footprint's middle, reach numbers | Not started |
+| Arena | 3 | The walk search in named parts | Not started |
+| Arena | 4 | Closed sets as enums | Not started |
+| Arena | 5 | Named records for the tuples; cover without `__bool__` | Not started |
+| Arena | 6 | The kept-area record typed; old records upgraded where a fight loads | Not started |
+| Arena | 7 | Types, not names: weapons, Polearm Master, Vision | Not started |
+| Arena | 8 | Map files fail loudly (Q9) | Not started |
+| Arena | 9 | Text built from values | Not started |
+| Arena | 10 | Docstrings say what and when | Not started |
+| Arena | 11 | Close the area: full suite, review, smells | Not started |
 
 ## Area: Combat/Effects/
 
@@ -531,6 +543,324 @@ behaviour change and eight small defects in them, fixed here. CS-050,
 CS-051 and CS-059 are closed; CS-048 stays open for its request side (Q8)
 and CS-049 for `PendingAttack` and `TriggerRow.option` (Step 5).
 
+## Area: Combat/Arena/
+
+**Files:** `Combat/Arena/` (13 modules, 3,642 lines: `arena.py` 828,
+`lasting.py` 482, `areas.py` 425, the rest under 300), and the importers of
+what moves (12 UI modules, 7 in `Fight/`, 37 test files). **Baseline
+commit:** `d3549fdf`. **Claimed** 2026-12-09: no uncommitted work, the
+arena plan (steps 1-28) and the map-painter plan (steps 1-5) are done, and
+the UI plan touches `Arena/` only in its step 12b (Q17: `lasting.py`'s
+name), not started.
+
+**Safety net (Step 0, done 2026-12-09):**
+- *Snapshot.* `arena_snapshot.py <repo> <out.jsonl>`, run from the repo
+  root (session scratchpad,
+  `C:/Users/46768/AppData/Local/Temp/claude/s/475109688773/scratchpad/`;
+  rebuild it from this recipe if the scratchpad is gone). It finds each
+  name in whichever `Combat.Arena` module defines it, so it runs unchanged
+  across moves. Combatants: every campaign's party and every monster and
+  ally its encounters build, as the Effects snapshot builds them (10 and
+  98). Each is read under 12 states (none, Prone, Incapacitated, a Dash,
+  flying at 20 ft., flying Prone, swimming, burrowing, Blinded, Invisible,
+  at 0 HP, Disengaged): its speeds, mode, movement left, standing up,
+  reach, grapple range, Polearm Master's reach, movement rules, senses,
+  falling. Three maps: the default empty one, the painted Wrath of Durmor
+  map, and a synthetic one with every ground, height, light and object.
+  On each, 6 party members and 10 others are placed (`place_at_starts`,
+  `place_new`, `place_summons`, `place_beside`, `nearest_free`); each
+  mover, in 4 states, gives its `reachable` cells and the walk, cost,
+  straight distance, `fits_at` and `can_end_at` to 4 cells, and the
+  Opportunity Attacks and Reactive Strikes of a walk there. Every pair, in
+  3 states of the second, gives distance, passing, sharing, Difficult,
+  drag cost, cover (and `with_cover`), sight both ways, `attack_sight`,
+  `check_attack_range` for 6 attacks, `spell_range_warning` and 5 pushes;
+  then `push_order`, and grapples (`grappler_of`, `grappled_by`,
+  `drags_at_a_cost`, `dragged_to`, `stretched`). Every area shape at six
+  sizes, from a point and from the source (and rings), aimed four ways
+  (walls with three ends): cells, point of origin, who's in it, a wall's
+  end, sides and side cells. Every spell with a `CombatArea` (230): its
+  area's cells, its record (key left out: it's random), the record's
+  readers, the old record a campaign log still holds, `lasting_areas`,
+  `who_is_in`/`entered`, `with_kept_walls`, sight and cover with them, and
+  each `AreaPrompt`. And the pure parts: geometry, terrain and map files
+  (an odd one too), weapon ranges for every weapon class, monster action
+  ranges, spell attack ranges, falling dice, time left. 14,106 lines,
+  1 m 46 s, and two runs are byte-identical. Baseline:
+  `arena_before.jsonl` beside it.
+- *Tests* (555 passed, 47 s): `tests/test_arena*.py`, `test_auras`,
+  `tests/test_combat_ui_arena*.py`, `test_combat_ui_map_painter`,
+  `test_combat_ui_opportunity_attacks`, `test_layering`,
+  `test_combat_ui_structure`.
+- *pyright:* `./typecheck.sh Combat/Arena`: 0 errors.
+
+### Findings
+
+Lines as of `d3549fdf`.
+
+| # | Problem | Where | Principle | Step |
+|---|---------|-------|-----------|------|
+| A1 | `arena.py` does six jobs: the map and where everyone is, how a creature may move, the walk search, grapples, placing tokens, reach and the reactions a walk sets off | `arena.py` 828 lines | P10 | 1 |
+| A2 | Once split, privates a sibling needs: `_is_ally`, `_out_of_the_fight`, `_size_index`, `_ANY_DISTANCE` | `arena.py:226`, `:231`, `:235`, `:796` | P10 | 1 |
+| A3 | `ranges.monster_action_range` imports `Combat.Fight.monster_actions`, while `Fight/` imports `Arena/`: imports point both ways. It is a one-line wrapper over `stated_range` | `ranges.py:38`, `:101` | P10 | 1 |
+| A4 | "Out of the fight" and "down at 0 HP" are written three times, each guarding the required `int` `hp` with `isinstance(hp, (int, float))` (CS-056) | `arena.py:235`, `ranges.py:193`, `cover.py:99` | P12, P8 | 2 |
+| A5 | A speed field is read with `isinstance(x, int) and not isinstance(x, bool)` in four places, and "its Speed: `speed_ground_ft`, else `speed`" twice; the `Combatant` TypedDict says `int \| None` | `arena.py:209`, `:325`, `speeds.py:97`, `:112`, `senses.py:127` | P12, P3 | 2 |
+| A6 | The same breadth-first search for the nearest cell that fits, twice | `arena.py:561`, `grapples.py:53` | P12 | 2 |
+| A7 | A whole combatant copied to measure a distance from another anchor: `dict(mover, **{POSITION_KEY: ...})` | `arena.py:702`, `grapples.py:35` | P12 | 2 |
+| A8 | The middle of a set of cells, written twice | `areas.py:129` `_centre`, `pushes.py:58` `_middle` | P12 | 2 |
+| A9 | The reach numbers twice: `reach_ft`'s 5 and 10 and `_polearm_reach_ft`'s 10 and 5 beside `ranges.MELEE_REACH_FT` and `REACH_WEAPON_FT` | `arena.py:682`, `:690`, `:767`, `ranges.py:46` | P12 | 2 |
+| A10 | `_walk_search` is 115 lines: two nested closures sharing a cache, a `tuple[bool, bool, int, bool] \| None` read as `here[0]` and `here[2]`, and a `(ends, parents)` pair returned | `arena.py:355-469` | P12, P4 | 3 |
+| A11 | Closed sets kept as text constants (terrain's ground, light and cover; speeds' modes), and enums turned back into text: `ENTERS = AreaTiming.ENTERS.value`, `DARKNESS = AreaSight.DARKNESS.value`, `STATES` of `Visibility.X.value`; `MoveRule.action: str` holding an `ActionCost`; `AreaPrompt.when: str` | `terrain.py:39-71`, `speeds.py:36-53`, `lasting.py:377-387`, `:409`, `:460`, `senses.py:53-56`, `cover.py:43-56` | P5, P3 | 4 |
+| A12 | `Movement.after` compared with `"Dash"` and `DISENGAGE` as text | `arena.py:243-250`, `Model/Content/CombatModifiers.py:448` | P5 | 4 |
+| A13 | Values that travel together as tuples: `obscured_cells -> dict[Cell, tuple[str, str]]`, `find_area -> tuple[dict, dict] \| None`, `who_is_in`/`entered`'s `(name, (caster, area))` | `senses.py:87`, `lasting.py:229`, `:348-371` | P4 | 5 |
+| A14 | `CoverReading.__bool__` means "gives some cover", read as `if not best` and `best or NO_COVER_READING`; `line_cover`'s `leave_out: set[Cell] = frozenset()  # type: ignore[assignment]` | `cover.py:68`, `:181-183`, `:131` | P12, P5 | 5 |
+| A15 | The kept-area record is a bare `dict` of 17 keys, built in `area_record` and read with `.get` defaults here and in 6 modules outside; old records (no "rules", no "key") are handled wherever they're read: `record_rules` probes `"rules" in record` and imports `SpellFactory` inside the function, `area_key` falls back to names | `lasting.py:107`, `:172-188`, `:222`, `:251-291` | P4, P8, P10 | 6 |
+| A16 | Types matched by name: a weapon's range by its classes' names through `__mro__`, Polearm Master's weapons the same and the feat by its name, a Vision's ranges by `getattr(vision, name)` | `ranges.py:110`, `Core/Weapons.py:173`, `arena.py:744-768`, `senses.py:138` | P5 | 7 |
+| A17 | Map files are read leniently: an unknown ground, light or cover becomes plain, a bad height 0, a bad starting cell or terrain entry is skipped; `Cell.of` takes a `Cell` or a list, and only a test passes a `Cell` | `terrain.py:103-111`, `:174-193`, `:277-284`, `maps.py:52-60`, `geometry.py:28` | P8, P3 | 8 |
+| A18 | Text glued from fragments: `f"a{'n' if ...}"`, plurals as `'' if count == 1 else 's'` twice, `self.name + (f" ({...})" if notes else "")`, `text += " around you"`, `far = f"/{...}" if ... else ""`, `AreaPrompt.prompt` overwriting its `when` | `lasting.py:419`, `:246`, `:248`, `:479`, `terrain.py:124`, `areas.py:115`, `ranges.py:72` | P7 | 9 |
+| A19 | Docstrings carry plan history (64 lines: "step 22", "Decision 34", "the plan's Q1", plan paths, "before 2026-11-19", "Later"); `__init__.py` lists 5 of 12 modules | every module | P11 | 10 |
+
+Not in scope (and why):
+- **CS-004** (`arena._STAT_BLOCK_SECTIONS`, one of eight copies of the stat
+  block's section names): its fix is one table beside
+  `ExtendedCombatantData` in `Model/`, for all eight at once.
+- **`lasting.py`'s name**: the UI plan's 12b (Q17) renames it
+  `lasting_areas.py`, with `Effects/`. This plan's steps keep the name.
+- **`spell_attack_range`'s regex** over a spell's text ("ranged spell
+  attack"): a spell's `CombatEffect` doesn't say melee or ranged yet. That
+  is the combat-effects model's to add (the effects plan); the regex goes
+  when it does.
+- **Typing `char` as `Combatant`**: as in Effects, it starts where the
+  dicts are built, the UI plan's step 5.
+- **`rule_named`'s fallback** to the default rule: it says why (an old log
+  whose rule was removed still opens), and there is one rule.
+- **`GridShape.center`'s `(x, y)` tuple**: a point to draw at, read by Qt
+  as a pair everywhere.
+
+### Step 1: Split `arena.py`
+
+**Goal:** A1, A2, A3. A pure move: no line of logic changes.
+- **Modules**, by what each answers, with imports pointing one way
+  (`arena` ← `movement` ← `placement` ← `grapples`, `reach` ← `walking`):
+  - `arena.py` keeps the map and where everyone is on it: the keys,
+    `SIZE_CELLS`, `ArenaSettings`, `position`, `size_cells`, `footprint_at`,
+    `footprint`, `occupied`, `distance_ft`, `straight_ft`,
+    `distance_to_cell_ft`, and the creature facts the others share
+    (`size_rank`, `are_allies`, `out_of_the_fight`).
+  - `movement.py`: how a creature may move: `MovementRules`,
+    `movement_rules`, `can_pass_through`, `can_share_space`,
+    `is_difficult_for`, `has_climb_speed`, `walking_speed_ft`, `dashes`,
+    `movement_ft`, `remaining_ft`, `stand_up_ft`.
+  - `placement.py`: where a token may stand and where new ones go:
+    `fits_at`, `can_end_at`, `nearest_free`, `place_beside`, `place_new`,
+    `place_summons`.
+  - `reach.py`: a creature's reach and who strikes as a walk leaves or
+    enters it: `reach_ft`, `opportunity_attackers`, Polearm Master's
+    `reactive_strikers`.
+  - `grapples.py` gets the grapple readers beside `dragged_to` and
+    `stretched`: `GRAPPLER_KEY`, `grappler_of`, `grappled_by`,
+    `drag_costs_extra`, `drags_at_a_cost`, `grapple_range_ft`.
+  - `walking.py`: the walk search: `reachable`, `walk_path`, `move_cost`.
+- **A private a sibling needs becomes public** under a name for what it
+  gives: `_is_ally` → `are_allies`, `_out_of_the_fight` →
+  `out_of_the_fight`, `_size_index` → `size_rank`, `_ANY_DISTANCE` →
+  `ANY_DISTANCE`.
+- **`monster_action_range` moves to `Fight/monster_actions.py`**, beside
+  `MonsterAction`, as the function it is. `Fight/` already uses
+  `AttackRange` (`effect_options.py`), and after the move nothing in
+  `Arena/` imports `Fight/`. Its three importers change.
+- Importers rewritten by a scratchpad script that parses imports (as
+  Effects' `rewrite_imports.py`), skipping `.claude/` and `.git/`.
+- *Rejected:* `arena.py` re-exporting the moved names (readers couldn't tell
+  where a name lives); one `rules.py` for movement and placement (two
+  questions, and `grapples` needs only placement's).
+
+**Verify:** each moved definition's AST is identical but for the renames;
+the snapshot byte-identical; the tests; `./typecheck.sh Combat` clean.
+**Status:** not started.
+
+### Step 2: One rule, one place
+
+**Goal:** A4-A9.
+- `arena.at_0_hp(char)` reads `char["hp"] <= 0`; `out_of_the_fight(char)` is
+  Incapacitated or `at_0_hp`. Movement and reactions read
+  `out_of_the_fight`, the close-combat check in `ranges.py` too, and cover
+  reads `at_0_hp` (a creature at 0 Hit Points lies down; an Incapacitated
+  one still stands in the way). Closes CS-056. Check no test builds a
+  combatant without `hp`.
+- `speeds.stored_speeds` is the one reader of the speed fields, with
+  `char.get(key)` and an `int` check where the TypedDict allows `None`
+  (a monster's `speed_ground_ft`). `walking_speed_ft` reads its walking
+  speed (`WALK`), else its highest of Fly and Climb as now, and
+  `has_climb_speed` reads `CLIMB`. The `bool` guards go: check first that
+  no combatant stores a `bool` in a speed or sense field (the snapshot's
+  combatants and the TypedDict). `sense_ranges` reads its fields the same
+  way.
+- `nearest_cell(starts, fits, settings)` in `placement.py`: the search
+  outward from `starts` for the first cell `fits` accepts. `nearest_free`
+  and `dragged_to` call it with their own test.
+- `distance_from(char, anchor, other, settings)` in `arena.py`: how far
+  `other` is from char standing at `anchor` (its footprint there, its
+  elevation there). `distance_ft` is it at char's position;
+  `_in_reach_along` and `_within_range` call it instead of copying the
+  combatant.
+- `GridShape.middle(cells)` in `geometry.py`, the middle of a set of cells
+  in the shape's own units; `areas._centre` and `pushes._middle` go.
+- `MELEE_REACH_FT` and `REACH_WEAPON_FT` move to `reach.py`, and
+  `reach_ft`, `_polearm_reach_ft` and `ranges.weapon_range` read them.
+  (`Core/Rules.py` has no reach constant; the Rules Glossary's Reach is
+  about attacks on the map, which is here.)
+
+**Verify:** snapshot identical; tests; pyright.
+**Status:** not started.
+
+### Step 3: The walk search in named parts
+
+**Goal:** A10.
+- `StepInto` (frozen: `can_end`, `difficult`, `height_ft`, `swims`): what
+  entering an anchor means for the walker, or None where it can't go.
+- `_Walker` (a small class built once per search): the walker, its movement
+  rules, the others by cell, its mode (flying, burrowing, swimming), its
+  extra costs (crawling, dragging, climbing), and `into(anchor) ->
+  StepInto | None` with its cache, then `step_cost(cell, here, step,
+  there)`. `_walk_search` is the uniform-cost loop over it, and returns a
+  `WalkSearch` (`ends`, `parents`) record, read by `reachable` and
+  `walk_path`.
+- *Rejected:* keeping the closures and only naming the tuple (the 115-line
+  function stays); a generic Dijkstra helper (one user).
+
+**Verify:** snapshot identical (each mover's reachable cells and walks, in
+four states, on three maps); `test_arena_movement`, `test_arena_paths`,
+`test_arena_speeds`, `test_arena_terrain`; pyright.
+**Status:** not started.
+
+### Step 4: Closed sets as enums
+
+**Goal:** A11, A12.
+- `terrain.py`: `Ground`, `Light` and `CoverDegree` `StrEnum`s with today's
+  values, so the map files and logs don't change. Their labels
+  (`GROUNDS`, `LIGHTS`, `COVERS`, `OBSCURED`, cover's `BENEFITS` and
+  `STATES`) become properties or one dict per enum, beside it.
+  `CoverDegree` is ordered by protection (cover's `_ORDER` goes).
+  `Spot.ground: Ground`, `light: Light`, `MapObject.cover: CoverDegree`.
+- `speeds.py`: `SpeedMode` `StrEnum` (`WALK` ... `BURROW`), its rule name,
+  verb and bar label as properties. `char["moving_by"]` keeps the value.
+- `lasting.py` and `senses.py` use `AreaTiming` and `AreaSight` themselves:
+  `area_timing` returns `frozenset[AreaTiming]`, `AreaPrompt.when:
+  AreaTiming`, `obscured_cells` gives `AreaSight`. `MoveRule.action:
+  ActionCost | None`. `cover.STATES` gives the `Visibility` member, and
+  `with_cover` writes its value where the combatant keeps text.
+- `Movement.after: ActionType`? It names a standard action taken this turn
+  (Dash, Disengage). **Check first** whether `Model/` has an enum of the
+  standard actions; if not, `StandardAction` `StrEnum` in
+  `Model/Content/StandardActions.py` with the two feats' `after=` and the
+  test changed. A `StrEnum` compares equal to its text, so a log or a
+  stored `"Dash"` reads the same.
+- **Probe first:** pyright on a `StrEnum` field given a plain `str` literal
+  in a test, and a `dict` keyed by the enum read with a text key.
+
+**Verify:** snapshot identical (it writes enums as their values); the
+map files and campaign logs load (a scratchpad check); tests; pyright.
+**Status:** not started.
+
+### Step 5: Named records for the tuples; cover without `__bool__`
+
+**Goal:** A13, A14.
+- `Obscured(sight: AreaSight, by: str)` for `obscured_cells`' values;
+  `KeptArea(caster: dict, entry: dict)` for `find_area`; `who_is_in`
+  returns `dict[str, set[AreaName]]`, `AreaName(caster, area)`, and
+  `entered` a list of `Entered(name, area: AreaName)`. Check the UI readers
+  of each (`arena_mixin.py`) and change them in the same commit.
+- `CoverReading.gives_cover` replaces `__bool__`; `cover_between` reads it.
+  `line_cover`'s `leave_out: AbstractSet[Cell] = frozenset()`.
+
+**Verify:** snapshot identical; tests; pyright.
+**Status:** not started.
+
+### Step 6: The kept-area record typed
+
+**Goal:** A15.
+- `AreaRecord` TypedDict in `lasting.py` (the JSON stays, as Effects' Step
+  9 did): required `shape`, `size_ft`, `width_ft`, `from_source`, `aim`,
+  `cells`, `follows`, `color`, `key`, `pick`, `about`, `rules`, `slot_level`
+  if every record has it (check); `NotRequired` the wall's `end`, `ring`,
+  `side`, `side_cells`, `terrain`. Readers use `[]` on what's required.
+- **Old records upgrade once**, where a fight's active spells are read
+  back (`Fight/log.py`, beside `upgrade_old_keys`): a missing `key` gets
+  today's fallback name, a missing `rules` the spell's `CombatArea` by its
+  `pick` or its entry's name (or None), a missing `pick` and `about` "".
+  `record_rules` then reads `record["rules"]`, and the `SpellFactory`
+  import leaves `Arena/`. One campaign log holds such a record (no
+  `rules`, `key` or `pick`).
+- **Check first** how Undo restores the active spells (a copied dict, no
+  load): the upgrade must run on every path that reads a saved record.
+
+**Verify:** snapshot identical (its old record goes through the upgrade);
+every campaign log loads and its kept areas read (a scratchpad check);
+`test_arena_lasting`, `test_combat_ui_arena_lasting`,
+`test_combat_ui_arena_area_prompts`, `test_fight_log`; pyright.
+**Status:** not started.
+
+### Step 7: Types, not names
+
+**Goal:** A16.
+- Weapon ranges keyed by class: `WEAPON_RANGES` in `ranges.py`, a tuple of
+  (weapon class, `(normal, long)`) read with `isinstance`, so a magic
+  weapon made from one keeps its range as it does through `__mro__` now.
+  `Core/Weapons.WEAPON_RANGES_FT` goes (its one reader). `Combat` may
+  import `CharacterContent`, where the classes are.
+- Polearm Master: `isinstance(feature, PolearmMaster)` and
+  `isinstance(weapon, (Quarterstaff, Spear))`.
+- `Vision.ranges() -> dict[Sense, int]` in `Model/Content/CombatModifiers.py`
+  (its three fields by name, written once), read by `sense_ranges`.
+- *Rejected:* a range field on every weapon class (16 classes in content,
+  and their `base_stats` convention, for one reader).
+
+**Verify:** snapshot identical (every weapon class's range, Polearm
+Master's reach for each combatant); tests; pyright on `Combat/` and
+`Model/`.
+**Status:** not started.
+
+### Step 8: Map files fail loudly
+
+**Goal:** A17. Waits for Q9.
+- As Q9 suggests: a key a map file or log lacks keeps its default (older
+  files), and a value it has that isn't valid raises `ValueError` naming
+  the cell and the key. `Cell.of` takes a list only.
+- **Check first** that every `Maps/*.json` and every campaign log's
+  `"arena"` reads under the strict rules.
+
+**Verify:** the snapshot changes only in its "odd map" line (an error
+now); a test per rejected value; tests; pyright.
+**Status:** not started.
+
+### Step 9: Text built from values
+
+**Goal:** A18. `Core/Wording.py` gets `plural(count, word)` ("1 round", "8
+rounds") with a docstring example; `a_or_an` for `MoveRule.text`; the
+other glued fragments list their parts and join them (`joined`, or a
+`name_with_note` like the stat blocks').
+
+**Verify:** snapshot identical (every text is in it).
+**Status:** not started.
+
+### Step 10: Docstrings say what and when
+
+**Goal:** A19. Last, after the moves. Step, decision and question numbers,
+plan paths and dates go; where one stood for a reason, the text says the
+reason. `__init__.py` lists every module.
+
+**Verify:** tests; the `map-painter` skill's index script still finds what
+it points at.
+**Status:** not started.
+
+### Step 11: Close the area
+
+Full suite; a `code-reviewer` pass on the area's commits; close CS-056 with
+`smells.py`; this area's row is **Done**.
+
+**Status:** not started.
+
 ## Area template
 
 Copy this section for an area when it is taken on.
@@ -623,6 +953,18 @@ Not in scope (and why): ...
   it), with `of` a `StrEnum`, if `CustomEffect.duration` is never written
   to a log. If it is, it waits for the Fight area, which owns how a
   `CustomEffect` is logged.
+- **Q9. Should a map file with an invalid value fail to load?** Map files
+  (`Maps/*.json`) and a fight log's `"arena"` are read leniently today: an
+  unknown ground, light or cover becomes plain ground, a height that isn't
+  a number becomes 0, and a bad starting cell or terrain entry is skipped,
+  all silently (Arena's A17). Only the Map Painter writes them.
+  *Suggestion:* a missing key keeps its default (older files have fewer),
+  and a present but invalid value raises `ValueError` naming the cell and
+  the key, so a hand-edited or damaged file is found rather than played
+  on a quietly different map. Heights stay clamped to ±500 ft., which is
+  the painter's range, not a repair. The alternative, keeping the lenient
+  reading and logging a warning, keeps every file opening but still plays
+  the wrong map.
 
 ## Revisions
 
@@ -634,6 +976,14 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-09, R14: Arena claimed. Step 0 done (snapshot of 14,106 lines,
+  555 tests, pyright clean), findings A1-A19, Steps 1-11 designed, Q9
+  asked. Arena has one open code smell of its own (CS-056) and one shared
+  with seven other places (CS-004, out of scope). Two things the area
+  list didn't foresee: `Arena/ranges.py` imports `Fight/` while `Fight/`
+  imports `Arena/` (A3, Step 1 moves the one function), and the one kept
+  area a campaign log holds is an old record with no `rules`, `key` or
+  `pick`, so Step 6 needs an upgrade where fights load.
 - 2026-12-09, R13: Step 12 done, the area closed but for Step 5 (it waits
   for the UI plan's 5.4) and Q8 (the request-side duration). The
   `code-reviewer` pass over Steps 4-11 found no behaviour change and these,
