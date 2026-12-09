@@ -16,7 +16,7 @@ import pytest
 
 import Combat.Monsters as Monsters
 from Combat import PartyAllies, Summons, WildShape
-from Combat.Arena import arena, lasting, speeds
+from Combat.Arena import arena, grapples, lasting, movement, speeds
 from Combat.Fight import player_knowledge
 from Combat.Fight import attack_rolls, fight
 from Combat.Effects import active_effects
@@ -89,9 +89,9 @@ def test_the_key_constants_are_declared():
         AC_WITHOUT_SHIELD_KEY,
         active_effects.KEY,
         arena.POSITION_KEY,
-        arena.MOVED_KEY,
-        arena.DASHES_KEY,
-        arena.GRAPPLER_KEY,
+        movement.MOVED_KEY,
+        movement.DASHES_KEY,
+        grapples.GRAPPLER_KEY,
         lasting.ACTIVE_SPELLS_KEY,
         speeds.MODE_KEY,
         speeds.ALTITUDE_KEY,
