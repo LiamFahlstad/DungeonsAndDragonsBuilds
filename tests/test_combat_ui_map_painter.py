@@ -29,6 +29,7 @@ from Combat.CombatUIQt.map_painter import (
     MapPainterDialog,
 )
 from Combat.Combatants import Pirate
+from Combat.LogFiles import read_json, write_json
 from Combat.Monsters.CR_1.monsters import Tiger
 from Combat.PlayerLog import is_round_key
 from Combat.Scenario import CombatScenario
@@ -311,6 +312,44 @@ def test_a_fight_starts_on_its_painted_map(tmp_path):
     again._load_encounter(CAVE, restart=False)
     assert again.phase == "COMBAT"
     assert again.arena_settings == ui.arena_settings  # in use too
+
+
+def _break_map(tmp_path):
+    """The Cave's map file with a height that isn't a whole number."""
+    path = map_path(tmp_path / "CombatLogs", "cave")
+    data = read_json(path)
+    data["arena"]["terrain"]["cells"][0]["height"] = 2.5
+    write_json(path, data)
+
+
+def test_a_bad_map_file_stops_a_log_loading_before_anything_changes(tmp_path):
+    _cave_map(tmp_path)
+    ui = _fight(tmp_path)
+    before = [c["name"] for c in ui.characters]
+    phase, settings = ui.phase, ui.arena_settings
+    # Not yet started, so it would play on the painted map.
+    path = tmp_path / "CombatLogs" / "bridge.json"
+    write_json(path, {"encounter": "cave", "combatants": [], "players": []})
+    _break_map(tmp_path)
+    with pytest.raises(ValueError, match="cave.json: Map cell"):
+        ui._load_log_from_path(str(path), CAVE)
+    assert [c["name"] for c in ui.characters] == before
+    assert (ui.phase, ui.arena_settings) == (phase, settings)
+
+
+def test_a_map_file_broken_after_opening_gives_no_starts_and_says_so(tmp_path):
+    _cave_map(tmp_path)
+    ui = _window(tmp_path)
+    ui._load_encounter(CAVE, restart=False)
+    _break_map(tmp_path)
+    for char, roll in zip(ui.characters, ("15", "10")):
+        ui._initiative_inputs[id(char)].setText(roll)
+    ui._start_combat()
+    assert ui.phase == "COMBAT"
+    assert all(position(c) is not None for c in ui.characters), "placed anyway"
+    assert position(_named(ui, "Pirate")) != Cell(3, 4)
+    assert "starting cells weren't read" in ui._status_label.text()
+    assert "Map cell" in ui._status_label.text()
 
 
 def test_starts_painted_before_the_fight_are_where_it_starts(tmp_path, monkeypatch):

@@ -218,8 +218,17 @@ class LoggingMixin(CombatWindowState):
         code (Combat/Fight/rebuild.py): those of `scenario` (by default,
         the one the log names, among the window's), the party's allies and
         the players' summons. One the code no longer has stops it with
-        MissingDefinition, naming it."""
+        MissingDefinition, naming it, and so does a map (the log's own, or
+        the encounter's painted one) with a value that isn't valid
+        (ValueError): both before anything in the window changes."""
         data = read_json(path)
+        # A fight keeps its own map from when it started; one that hasn't
+        # started yet plays on the encounter's painted map (map_painter.py),
+        # if it has one.
+        arena = saved_map(data)
+        if arena is None:
+            painted = self._encounter_map(data.get("encounter") or self._scenario_name)
+            arena = painted.settings.copy() if painted is not None else ArenaSettings()
         if scenario is None:
             scenario = next(
                 (s for s in self._scenarios if s.name == data.get("encounter")),
@@ -234,17 +243,7 @@ class LoggingMixin(CombatWindowState):
                 self.characters, encounter_ally_names(scenario)
             )
         self.round_number = data.get("round_number", 1)
-        # A fight keeps its own map from when it started; one that hasn't
-        # started yet plays on the encounter's painted map (map_painter.py),
-        # if it has one.
-        saved = saved_map(data)
-        if saved is not None:
-            self.arena_settings = saved
-        else:
-            painted = self._encounter_map(data.get("encounter") or self._scenario_name)
-            self.arena_settings = (
-                painted.settings.copy() if painted is not None else ArenaSettings()
-            )
+        self.arena_settings = arena
         self.history = []
         self.selected_character = None
         self.target_characters = []

@@ -988,10 +988,16 @@ class ArenaMixin(CombatWindowState):
     def _place_on_arena(self):
         """Starting cells for whoever isn't on the map yet, as a fight
         starts or is continued: the cell the encounter's painted map gives
-        them, else the party's side on the left and the rest on the right
-        (the plan's Q1). Someone put on a painted start puts the map in use
-        (Decision 29): the fight was set up on it."""
-        painted = self._encounter_map(self._scenario_name)
+        them, else the party's side on the left and the rest on the right.
+        Someone put on a painted start puts the map in use: the fight was set
+        up on it. A map file with a value that isn't valid (changed since
+        the encounter was opened) gives no starting cells, and the status
+        line says which file and value."""
+        try:
+            painted = self._encounter_map(self._scenario_name)
+        except ValueError as error:
+            self._show_status(f"The painted map's starting cells weren't read: {error}")
+            painted = None
         if painted is not None and place_at_starts(
             self.characters, painted.starts, self.arena_settings
         ):
