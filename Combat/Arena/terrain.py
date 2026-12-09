@@ -112,22 +112,42 @@ def cover_label(cover: AreaCover | None) -> str:
 _E = TypeVar("_E", bound=StrEnum)
 
 
-def _member(kind: type[_E], value: object, default: _E) -> _E:
-    """`value` as a member of `kind`, or `default` when it's none of them
-    (a map file is read leniently: an unknown key is plain ground)."""
+# A map file is read strictly: a key it lacks keeps its default (an older
+# file has fewer), and a value it has that isn't valid raises ValueError
+# naming where it is and the key, so a damaged or hand-edited file is found
+# rather than played on a quietly different map.
+
+
+def _member(kind: type[_E], value: object, where: str, key: str) -> _E:
+    """`value` as a member of `kind`; ValueError when it's none of them."""
     try:
         return kind(value)
     except ValueError:
-        return default
+        valid = ", ".join(member.value for member in kind)
+        raise ValueError(f"{where}: {key} {value!r} isn't one of {valid}") from None
 
 
-def _cover_of(value: object) -> AreaCover | None:
-    """A map file's cover key as an AreaCover; None for "none" or an
-    unknown key."""
-    try:
-        return AreaCover(value)
-    except ValueError:
+def _cover_of(value: object, where: str) -> AreaCover | None:
+    """A map file's cover key as an AreaCover; None for "none"."""
+    if value == NO_COVER_KEY:
         return None
+    return _member(AreaCover, value, where, "cover")
+
+
+def _flag(data: dict, key: str, where: str) -> bool:
+    """`data[key]` as true or false; False when it lacks it."""
+    value = data.get(key, False)
+    if not isinstance(value, bool):
+        raise ValueError(f"{where}: {key} {value!r} isn't true or false")
+    return value
+
+
+def _text(data: dict, key: str, default: str, where: str) -> str:
+    """`data[key]` as text; `default` when it lacks it."""
+    value = data.get(key, default)
+    if not isinstance(value, str):
+        raise ValueError(f"{where}: {key} {value!r} isn't text")
+    return value
 
 
 # How far the painter's heights go, in feet, either way.
@@ -160,13 +180,15 @@ class MapObject:
         return data
 
     @classmethod
-    def from_dict(cls, data: dict) -> MapObject:
+    def from_dict(cls, data: dict, where: str = "A map object") -> MapObject:
+        """The object `data` (to_dict's) describes. Raises ValueError naming
+        `where` for a value that isn't valid."""
         return cls(
-            name=str(data.get("name", "Object")),
-            blocks=bool(data.get("blocks", False)),
-            difficult=bool(data.get("difficult", False)),
-            cover=_cover_of(str(data.get("cover", NO_COVER_KEY))),
-            hazard=bool(data.get("hazard", False)),
+            name=_text(data, "name", "Object", where),
+            blocks=_flag(data, "blocks", where),
+            difficult=_flag(data, "difficult", where),
+            cover=_cover_of(data.get("cover", NO_COVER_KEY), where),
+            hazard=_flag(data, "hazard", where),
         )
 
     def describe(self) -> str:
@@ -230,25 +252,33 @@ class Spot:
         return data
 
     @classmethod
-    def from_dict(cls, data: dict) -> Spot:
+    def from_dict(cls, data: dict, where: str = "A map cell") -> Spot:
+        """The cell `data` (to_dict's) describes. Raises ValueError naming
+        `where` for a value that isn't valid."""
         thing = data.get("object")
+        if thing is not None and not isinstance(thing, dict):
+            raise ValueError(f"{where}: object {thing!r} isn't an object")
         return cls(
-            ground=_member(Ground, data.get("ground", Ground.OPEN), Ground.OPEN),
-            height_ft=_clamped_height(data.get("height", 0)),
-            light=_member(Light, data.get("light", Light.BRIGHT), Light.BRIGHT),
-            thing=MapObject.from_dict(thing) if isinstance(thing, dict) else None,
+            ground=_member(Ground, data.get("ground", Ground.OPEN), where, "ground"),
+            height_ft=_height(data.get("height", 0), where),
+            light=_member(Light, data.get("light", Light.BRIGHT), where, "light"),
+            thing=(
+                MapObject.from_dict(thing, f"{where}'s object")
+                if thing is not None
+                else None
+            ),
         )
 
 
 PLAIN = Spot()
 
 
-def _clamped_height(value) -> int:
-    try:
-        feet = int(value)
-    except (TypeError, ValueError):
-        return 0
-    return max(-MAX_HEIGHT_FT, min(MAX_HEIGHT_FT, feet))
+def _height(value: object, where: str) -> int:
+    """A cell's height in feet, within the painter's range (MAX_HEIGHT_FT
+    either way)."""
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError(f"{where}: height {value!r} isn't a whole number of feet")
+    return max(-MAX_HEIGHT_FT, min(MAX_HEIGHT_FT, value))
 
 
 @dataclass
@@ -336,11 +366,15 @@ class Terrain:
 
     @classmethod
     def from_dict(cls, data: dict | None) -> Terrain:
+        """The terrain `data` (to_dict's) describes; none for None. Raises
+        ValueError naming the cell and the key for a value that isn't
+        valid."""
         terrain = cls()
-        for entry in (data or {}).get("cells", []):
+        for index, entry in enumerate((data or {}).get("cells", [])):
             if not isinstance(entry, dict) or "at" not in entry:
-                continue
-            terrain.put(Cell.of(entry["at"]), Spot.from_dict(entry))
+                raise ValueError(f"Map terrain entry {index}: {entry!r} has no cell")
+            where = f"Map cell {entry['at']!r}"
+            terrain.put(Cell.read(entry["at"], where), Spot.from_dict(entry, where))
         return terrain
 
 

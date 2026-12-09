@@ -44,13 +44,14 @@ class MapDesign:
 
     @classmethod
     def from_dict(cls, data: dict | None) -> MapDesign:
+        """The map `data` (to_dict's) describes. Raises ValueError for a
+        value that isn't valid (Terrain.from_dict), or a starting cell that
+        isn't one."""
         data = data or {}
-        starts = {}
-        for name, at in (data.get(START_KEY) or {}).items():
-            try:
-                starts[str(name)] = Cell.of(at)
-            except (TypeError, ValueError):
-                continue
+        starts = {
+            name: Cell.read(at, f"Starting cell of {name}")
+            for name, at in (data.get(START_KEY) or {}).items()
+        }
         return cls(ArenaSettings.from_dict(data.get(ARENA_KEY)), starts)
 
     def copy(self) -> MapDesign:
@@ -72,12 +73,19 @@ def map_path(combat_log_dir: Path, encounter_id: str) -> Path:
 
 
 def read_map(path: Path) -> MapDesign | None:
-    """The map painted at `path`; None when there's none (or it's empty)."""
+    """The map painted at `path`; None when there's none (or it's empty).
+    Raises ValueError, naming the file, for one with a value that isn't
+    valid."""
     path = Path(path)
     if not path.exists():
         return None
     data = read_json(path)
-    return MapDesign.from_dict(data) if data else None
+    if not data:
+        return None
+    try:
+        return MapDesign.from_dict(data)
+    except ValueError as error:
+        raise ValueError(f"{path}: {error}") from error
 
 
 def write_map(path: Path, design: MapDesign):

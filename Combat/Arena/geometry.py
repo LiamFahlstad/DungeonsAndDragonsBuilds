@@ -12,6 +12,8 @@ interfaces, so a new shape or rule needs no change elsewhere.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 import math
 from abc import ABC, abstractmethod
 from collections.abc import Iterable
@@ -27,12 +29,23 @@ class Cell:
     row: int
 
     @classmethod
-    def of(cls, data) -> Cell:
-        """A cell from what a combatant keeps (`[col, row]`), or a Cell."""
-        if isinstance(data, Cell):
-            return data
+    def of(cls, data: Sequence[int]) -> Cell:
+        """A cell from what a combatant or a record keeps: `[col, row]`."""
         col, row = data
         return cls(int(col), int(row))
+
+    @classmethod
+    def read(cls, data: object, where: str) -> Cell:
+        """A cell from a file: `[col, row]`, two whole numbers. Raises
+        ValueError naming `where` ("Starting cell of Goblin") for anything
+        else."""
+        if (
+            isinstance(data, list)
+            and len(data) == 2
+            and all(isinstance(n, int) and not isinstance(n, bool) for n in data)
+        ):
+            return cls(data[0], data[1])
+        raise ValueError(f"{where}: {data!r} isn't a cell, [col, row]")
 
     def to_list(self) -> list[int]:
         """What a combatant keeps as its "position": plain JSON."""

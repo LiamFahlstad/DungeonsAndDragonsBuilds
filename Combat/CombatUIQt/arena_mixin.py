@@ -655,7 +655,8 @@ class ArenaMixin(CombatWindowState):
             return
         caster, entry = found.caster, found.entry
         record: AreaRecord = entry[AREA_KEY]
-        if record["follows"] or record["aim"] is None:
+        aim = record["aim"]
+        if record["follows"] or aim is None:
             return
         if record_area(record).is_wall:
             return
@@ -668,7 +669,7 @@ class ArenaMixin(CombatWindowState):
             read=True,
             range_ft=rule.feet,
             about="",
-            move=AreaMove(record["key"], Cell.of(record["aim"])),
+            move=AreaMove(record["key"], Cell.of(aim)),
         )
         self._show_area_in_bar(record_area(record))
         self._area_keep.hide()
@@ -1231,7 +1232,8 @@ class ArenaMixin(CombatWindowState):
         ):
             return
         before = who_is_in(self.characters, settings)
-        start = Cell.of(record["aim"]) if record["aim"] is not None else None
+        aim = record["aim"]
+        start = Cell.of(aim) if aim is not None else None
         cells = area_cells(record_area(record), caster, cell, settings)
         record["aim"] = cell.to_list()
         record["cells"] = [c.to_list() for c in sorted(cells)]

@@ -5,7 +5,10 @@ Climbing and Difficult Terrain), height in distances, the map file and
 where combatants start. Expected costs are worked out from the glossary's
 text, on 5-foot cells counted Manhattan."""
 
+import re
 from typing import Any
+
+import pytest
 
 from Combat.Arena.arena import (
     ArenaSettings,
@@ -82,18 +85,54 @@ def test_painting_a_cell_back_to_plain_forgets_it():
     assert not terrain
 
 
-def test_a_map_file_with_nonsense_in_it_still_opens():
+def test_a_key_a_map_file_lacks_keeps_its_default():
     terrain = Terrain.from_dict(
-        {
-            "cells": [
-                {"at": [1, 1], "ground": "lava", "light": "neon", "height": "high"},
-                {"at": [2, 2], "object": {"cover": "most"}},
-                {"no": "at"},
-            ]
-        }
+        {"cells": [{"at": [1, 1], "ground": "wall"}, {"at": [2, 2], "object": {}}]}
     )
-    assert terrain.at(Cell(1, 1)) == Spot(), "unknown values are plain ground"
+    assert terrain.at(Cell(1, 1)) == Spot(ground=Ground.WALL)
     assert terrain.at(Cell(2, 2)).thing == MapObject("Object")
+    none = Terrain.from_dict({"cells": [{"at": [3, 3], "object": {"cover": "none"}}]})
+    assert none.at(Cell(3, 3)).thing == MapObject("Object")
+
+
+def test_a_height_past_the_painters_range_is_kept_within_it():
+    terrain = Terrain.from_dict({"cells": [{"at": [1, 1], "height": 900}]})
+    assert terrain.at(Cell(1, 1)).height_ft == 500
+
+
+@pytest.mark.parametrize(
+    "entry, named",
+    [
+        ({"at": [1, 1], "ground": "lava"}, "Map cell [1, 1]: ground 'lava'"),
+        ({"at": [1, 1], "light": "neon"}, "Map cell [1, 1]: light 'neon'"),
+        ({"at": [1, 1], "height": "high"}, "Map cell [1, 1]: height 'high'"),
+        ({"at": [1, 1], "height": 2.5}, "Map cell [1, 1]: height 2.5"),
+        (
+            {"at": [1, 1], "object": {"cover": "most"}},
+            "Map cell [1, 1]'s object: cover 'most'",
+        ),
+        (
+            {"at": [1, 1], "object": {"blocks": "yes"}},
+            "Map cell [1, 1]'s object: blocks 'yes'",
+        ),
+        ({"at": [1, 1], "object": {"name": 7}}, "Map cell [1, 1]'s object: name 7"),
+        ({"at": [1, 1], "object": "Barrel"}, "Map cell [1, 1]: object 'Barrel'"),
+        ({"at": [1, "x"]}, "Map cell [1, 'x']: [1, 'x'] isn't a cell"),
+        ({"no": "at"}, "Map terrain entry 0:"),
+    ],
+)
+def test_a_map_file_value_that_isnt_valid_is_refused_naming_it(entry, named):
+    with pytest.raises(ValueError, match=re.escape(named)):
+        Terrain.from_dict({"cells": [entry]})
+
+
+def test_a_starting_cell_that_isnt_one_is_refused_naming_whose(tmp_path):
+    with pytest.raises(ValueError, match="Starting cell of Goblin: 'C4'"):
+        MapDesign.from_dict({"start": {"Goblin": "C4"}})
+    path = tmp_path / "Maps" / "goblins.json"
+    write_json(path, {"start": {"Goblin": [1, 2, 3]}})
+    with pytest.raises(ValueError, match="goblins.json: Starting cell of Goblin"):
+        read_map(path)
 
 
 def test_settings_keep_terrain_only_when_painted():

@@ -72,7 +72,7 @@ def test_tokens_start_from_the_edge_and_the_middle_row():
 
 def test_a_cell_round_trips_as_a_position():
     assert Cell.of([3, 7]) == Cell(3, 7)
-    assert Cell.of(Cell(3, 7)).to_list() == [3, 7]
+    assert Cell.of([3, 7]).to_list() == [3, 7]
 
 
 def test_an_unknown_rule_is_the_default():

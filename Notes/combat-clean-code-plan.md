@@ -163,7 +163,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Arena | 5 | Named records for the tuples; cover without `__bool__` | **Done** 2026-12-09 (R19): `Obscured`, `KeptArea`, `AreaName`, `Entered`; `CoverReading.gives_cover` |
 | Arena | 6 | The kept-area record typed; old records upgraded where a fight loads | **Done** 2026-12-09 (R20): `AreaRecord`; `Fight/log.upgrade_kept_areas` |
 | Arena | 7 | Types, not names: weapons, Polearm Master, Vision | **Done** 2026-12-09 (R21) |
-| Arena | 8 | Map files fail loudly (Q9) | Not started |
+| Arena | 8 | Map files fail loudly (Q9) | **Done** 2026-12-09 (R22, Decision 5) |
 | Arena | 9 | Text built from values | Not started |
 | Arena | 10 | Docstrings say what and when | Not started |
 | Arena | 11 | Close the area: full suite, review, smells | Not started |
@@ -855,7 +855,11 @@ clean on `Combat`, `Model` and `Core`.
 
 **Verify:** the snapshot changes only in its "odd map" line (an error
 now); a test per rejected value; tests; pyright.
-**Status:** not started.
+**Status:** done (2026-12-09, R22). The snapshot changes only in its
+"odd map" line, now an error naming the bad starting cell. The one map
+file and the four campaign logs that keep a map read under the strict
+rules. 895 Arena, arena-UI, painter, fight-log and Custom Effect tests
+pass; pyright is clean on `Combat`.
 
 ### Step 9: Text built from values
 
@@ -930,6 +934,12 @@ Not in scope (and why): ...
    constraints, into the `coding-guidelines` skill, which agents that write
    or review code preload and which `subagent-protocol` points every agent
    at. This plan keeps what is about `Combat/` (R8).
+5. **A map file with an invalid value fails to load** (Q9; the user,
+   2026-12-09: "do step 8 with your recommendations"). A key a map file or
+   a fight log's map lacks keeps its default; a value it has that isn't
+   valid raises `ValueError` naming the cell (or the combatant, for a
+   starting cell) and the key. Heights stay clamped to the painter's
+   ±500 ft.
 
 ## Open questions
 
@@ -976,7 +986,7 @@ Not in scope (and why): ...
   it), with `of` a `StrEnum`, if `CustomEffect.duration` is never written
   to a log. If it is, it waits for the Fight area, which owns how a
   `CustomEffect` is logged.
-- **Q9. Should a map file with an invalid value fail to load?** Map files
+- **Q9 (settled: Decision 5).** **Should a map file with an invalid value fail to load?** Map files
   (`Maps/*.json`) and a fight log's `"arena"` are read leniently today: an
   unknown ground, light or cover becomes plain ground, a height that isn't
   a number becomes 0, and a bad starting cell or terrain entry is skipped,
@@ -999,6 +1009,21 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-09, R22: Arena Step 8 done, and Q9 settled as suggested
+  (Decision 5), with three changes from its design. A file's cell is read
+  by a new `Cell.read(data, where)`: two whole numbers in a list, or a
+  `ValueError` naming `where`; `Cell.of` keeps reading what a combatant or
+  record holds (`Sequence[int]`, no `Cell`). An object's `blocks`,
+  `difficult` and `hazard` must be true or false and its `name` text: a
+  `bool()` read made `"false"` true, so they count as invalid values too.
+  `read_map` puts the file's path in front of the error, so the GM sees
+  which file; a fight log's map raises from `Fight/log.saved_map` without
+  one, as a missing definition already stops a log from opening (no new
+  dialog). The rest is as designed: "none" is still no cover, a missing
+  key keeps its default, a height past ±500 ft. is clamped, and an entry
+  that isn't a cell is refused. Pyright then found two readers of a kept
+  area's `aim` in the arena mixin that checked it for None and read it
+  again; each reads it once into a local.
 - 2026-12-09, R21: Arena Step 7 done, with two changes from its design.
   The weapon table stays a dict, now `dict[type[AbstractWeapon], tuple[int,
   int]]` keyed by the 16 classes (imported from `CharacterContent.Items.
