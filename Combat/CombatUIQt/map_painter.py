@@ -46,7 +46,6 @@ from PyQt6.QtWidgets import (
 
 from Combat.Definitions import Phase
 from Combat.EncounterConfig import UnknownPlayer
-from Combat import PartyAllies
 from Combat.Arena.arena import POSITION_KEY, footprint, footprint_at, position
 from Combat.Arena.placement import nearest_free
 from Combat.Arena.geometry import Cell
@@ -60,10 +59,14 @@ from Combat.Arena.terrain import (
     Terrain,
     cover_label,
 )
-from Combat.Effects.sides import on_party_side
+from Combat.Effects.sides import (
+    ENCOUNTER_ALLY_KEY,
+    PARTY_ALLY_KEY,
+    on_party_side,
+    owner_name,
+)
 from Combat.PlayerCombatant import combatant_from_stat_block
 from Model.Content.CombatArea import AreaCover
-from Combat.Summons import owner_name
 
 from .arena_view import CELL_PX, ArenaView, TokenRow, token_label
 from .state import CombatWindowState
@@ -877,11 +880,11 @@ class MapPainterMixin(CombatWindowState):
             for combatant in spec.build():
                 char = combatant_from_stat_block(combatant)
                 if char["name"] in taking_part:
-                    char[PartyAllies.PARTY_ALLY_KEY] = True
+                    char[PARTY_ALLY_KEY] = True
                     roster.append(char)
         for combatant in scenario.allies():
             char = combatant_from_stat_block(combatant)
-            char[PartyAllies.ENCOUNTER_ALLY_KEY] = True
+            char[ENCOUNTER_ALLY_KEY] = True
             roster.append(char)
         roster += [combatant_from_stat_block(c) for c in scenario.combatants()]
         return roster

@@ -15,11 +15,11 @@ from pathlib import Path
 import pytest
 
 import Combat.Monsters as Monsters
-from Combat import PartyAllies, Summons, WildShape
+from Combat import Summons, WildShape
 from Combat.Arena import arena, grapples, lasting, movement, speeds
 from Combat.Fight import player_knowledge
 from Combat.Fight import attack_rolls, fight
-from Combat.Effects import active_effects
+from Combat.Effects import active_effects, sides
 from Combat.EncounterLogs import PLAYER_FIGHT_KEYS
 from Combat.Fight.combatant import COMBATANT_KEYS, Combatant
 from Combat.PlayerCombatant import (
@@ -95,7 +95,7 @@ def test_the_key_constants_are_declared():
         lasting.ACTIVE_SPELLS_KEY,
         speeds.MODE_KEY,
         speeds.ALTITUDE_KEY,
-        Summons.SUMMON_OF_KEY,
+        sides.SUMMON_OF_KEY,
         Summons.SOURCE_KEY,
         Summons.SPEC_KEY,
         Summons.CHOICE_KEY,
@@ -104,8 +104,8 @@ def test_the_key_constants_are_declared():
         Summons.TURN_KEY,
         Summons.ON_ZERO_HP_KEY,
         WildShape.WILD_SHAPE_KEY,
-        PartyAllies.PARTY_ALLY_KEY,
-        PartyAllies.ENCOUNTER_ALLY_KEY,
+        sides.PARTY_ALLY_KEY,
+        sides.ENCOUNTER_ALLY_KEY,
         attack_rolls.SHIELD_OFF,
         fight.INITIATIVE_KEY,
         *(key for key, _ in player_knowledge._KNOWN_DEFENSES),

@@ -163,7 +163,7 @@ def test_a_turn_starting_gives_back_actions_and_movement():
 # ---- Joining and leaving the fight (step 5.3, summons) ----
 
 from Combat.Fight.fight import INITIATIVE_KEY  # noqa: E402
-from Combat.Summons import SUMMON_OF_KEY  # noqa: E402
+from Combat.Effects.sides import SUMMON_OF_KEY  # noqa: E402
 
 
 def _rolled(name: str, value: int | None) -> dict:

@@ -14,6 +14,7 @@ import Combat.Scenarios as Scenarios
 from Combat.CombatUIQt import CombatAppQt
 from Combat.CombatUIQt.rest import short_rest_dialog
 from Combat.Definitions import Action
+from Combat.Effects.sides import is_party_ally
 from Combat.Effects.active_effects import new_effect
 from Combat.EncounterConfig import (
     CampaignSpec,
@@ -112,8 +113,8 @@ def test_the_log_is_set_up_with_the_party_allies_first_and_marked():
     # As how to build them: built, the ally is marked.
     definitions = Definitions.of([], DEN)
     greypaw, tiger = (combatant_from_definition(c, definitions) for c in combatants)
-    assert PartyAllies.is_party_ally(greypaw) and greypaw["death_saves"]
-    assert not PartyAllies.is_party_ally(tiger)
+    assert is_party_ally(greypaw) and greypaw["death_saves"]
+    assert not is_party_ally(tiger)
 
 
 # ---------------------------------------------------------------------------

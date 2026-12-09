@@ -16,7 +16,8 @@ from Combat.Fight.effects_given import grant_temp_hp
 from Combat.Fight.fight import Fight
 from Combat.Fight.logger import RecordingLogger
 from Combat.Fight.step import Step
-from Combat.Summons import ON_ZERO_HP_KEY, SUMMON_OF_KEY
+from Combat.Effects.sides import SUMMON_OF_KEY
+from Combat.Summons import ON_ZERO_HP_KEY
 from Model.Content.Summons import OnZeroHp
 
 

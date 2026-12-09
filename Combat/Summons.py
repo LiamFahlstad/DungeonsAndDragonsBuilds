@@ -35,6 +35,7 @@ from dataclasses import dataclass, field
 
 from Combat.Definitions import Action
 from Combat.Effects.active_effects import ending_conditions
+from Combat.Effects.sides import SUMMON_OF_KEY, owner_name
 from Combat.Fight.combatant import FROM_KEY, DefinitionKind
 from Combat.PlayerCombatant import combatant_from_stat_block
 from Combat.PlayerLog import is_round_key
@@ -48,7 +49,6 @@ from Model.Content.Summons import (
     WhenFull,
 )
 
-SUMMON_OF_KEY = "summon_of"
 # "feature:<feature name>" (later "spell:<spell name>").
 SOURCE_KEY = "summon_source"
 # The SummonSpec's name: a source can have several specs.
@@ -212,11 +212,6 @@ def dismissed(data: dict) -> set[str]:
                 if isinstance(value, dict):
                     names |= set(value.get("names") or [])
     return names
-
-
-def owner_name(char: dict) -> str | None:
-    """The character name of the player whose summon `char` is, if any."""
-    return char.get(SUMMON_OF_KEY)
 
 
 def choice_of(char: dict) -> str | None:

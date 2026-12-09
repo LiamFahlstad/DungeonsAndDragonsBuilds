@@ -37,6 +37,7 @@ from Combat.EncounterLogs import (
 from Combat.LogFiles import BrokenLogError, read_json
 from Combat.PlayerCombatant import combatant_from_stat_block
 from Combat.Scenario import CombatScenario
+from Combat.Effects.sides import is_party_ally
 from Combat.Effects.stats_in_use import hit_point_maximum
 from Combat.Fight.log import join_fight, take_combatants_from
 from Combat.Fight.rebuild import Definitions
@@ -351,7 +352,7 @@ class EncountersMixin(CombatWindowState):
         """The party's allies a rest now applies to: those in the encounter
         loaded (not started yet), else all of them as they are now."""
         if self.phase != Phase.PARTY:
-            return [c for c in self.characters if PartyAllies.is_party_ally(c)]
+            return [c for c in self.characters if is_party_ally(c)]
         return self._party_allies_now()
 
     @staticmethod

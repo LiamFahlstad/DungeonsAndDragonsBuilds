@@ -693,9 +693,8 @@ def test_an_encounters_allies_start_on_the_partys_side(tmp_path):
 
 def test_a_log_from_before_the_mark_gets_its_allies_marked(tmp_path):
     from Combat.Campaigns.CurseOfTheLich.encounters import CONFIG as CAMPAIGN
-    from Combat.Effects.sides import on_party_side
+    from Combat.Effects.sides import ENCOUNTER_ALLY_KEY, on_party_side
     from Combat.EncounterLogs import prepared_log, write_log
-    from Combat.PartyAllies import ENCOUNTER_ALLY_KEY
     from Combat.Scenario import CombatScenario
 
     spec = next(e for e in CAMPAIGN.encounters if e.id == "wrath_of_durmor")

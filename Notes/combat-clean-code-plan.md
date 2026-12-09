@@ -168,7 +168,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Arena | 10 | Docstrings say what and when | **Done** 2026-12-09 (R24) |
 | Arena | 11 | Close the area: full suite, review, smells | **Done** 2026-12-09 (R25) |
 | Loose | 0 | Safety net: snapshot, test and pyright baseline | **Done** 2026-12-09 |
-| Loose | 1 | Into packages (the UI plan's 10b): the side readers to `Effects/sides.py`, `Logs/`, `Encounters/`, `Fight/`, `Data/` | Not started |
+| Loose | 1 | Into packages (the UI plan's 10b): the side readers to `Effects/sides.py`, `Logs/`, `Encounters/`, `Fight/`, `Data/` | Started: 1a **done** 2026-12-10 |
 | Loose | 2 | One rule, one place: a log's rounds (CS-054), what carries over, matching a wanted name, a combatant's name, an id's title, the registries | Not started |
 | Loose | 3 | Closed sets as enums: a player-log entry's type, a difficulty | Not started |
 | Loose | 4 | Named records for the tuples and the dicts with known keys | Not started |
@@ -1061,7 +1061,12 @@ byte-identical; the tests; `./typecheck.sh Combat` clean; and, as 10b's
 "done when" says, `RunCombatSimulator.py` opens an encounter and a player
 log from the command line, `prepare_encounters.py` checks a campaign and
 `monster_score.py` scores a monster.
-**Status:** not started.
+**Status:** 1a done (2026-12-10). The six names are in `Effects/sides.py`,
+and `Summons.py` and `PartyAllies.py` import them from there; their 11
+importers (4 in `Combat/`, 6 tests and `map_painter.py`'s two
+`PartyAllies.` keys) name `sides`. Nothing in `Effects/` or `Arena/`
+imports a loose module now. The snapshot is byte-identical, the area's
+3,071 tests pass, and pyright on `Combat/` is clean.
 
 ### Step 2: One rule, one place
 

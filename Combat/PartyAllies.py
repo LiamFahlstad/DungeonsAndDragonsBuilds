@@ -32,12 +32,15 @@ from typing import Callable
 import Combat.PlayerLog as PlayerLog
 from Combat.Definitions import Action
 from Combat.Effects.active_effects import ending_conditions
+from Combat.Effects.sides import (
+    ENCOUNTER_ALLY_KEY,
+    PARTY_ALLY_KEY,
+    is_party_ally,
+)
 from Combat.Fight.combatant import FROM_KEY, START_KEY, DefinitionKind
 from Combat.LogFiles import read_json
 from Core.Definitions import Condition
 
-# Marks a party ally in an encounter log's combatants.
-PARTY_ALLY_KEY = "party_ally"
 # What carries from one fight to the next until a long rest.
 CARRIED_KEYS = (
     "hp",
@@ -60,23 +63,9 @@ def mark(char: dict) -> dict:
     return char
 
 
-def is_party_ally(char: dict) -> bool:
-    return bool(char.get(PARTY_ALLY_KEY))
-
-
-# Marks an encounter's own ally (EncounterSpec.allies, such as Greypaw in a
-# goblin fight) in its log's combatants: on the party's side for that fight,
-# but not tracked from fight to fight as a party ally is.
-ENCOUNTER_ALLY_KEY = "encounter_ally"
-
-
 def mark_encounter_ally(char: dict) -> dict:
     char[ENCOUNTER_ALLY_KEY] = True
     return char
-
-
-def is_encounter_ally(char: dict) -> bool:
-    return bool(char.get(ENCOUNTER_ALLY_KEY))
 
 
 def mark_encounter_allies(chars: list[dict], ally_names: list[str]):
