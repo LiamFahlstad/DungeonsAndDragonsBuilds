@@ -12,12 +12,11 @@ GM next to the roll, not counted. Whether one of an attack's two creatures
 sees the other isn't a `when` but a field (`sight`: Invisible's "the
 attacker can't see it"), which the battle map's sight settles when it knows
 (Combat/Effects/roll_plans.py) and which is said to the GM otherwise. How
-far the attacker
-is isn't a `when` but fields (`within_ft`, `farther_than_ft`: Prone's "if
-the attacker is within 5 feet of it"), which the battle map's distance
-settles when both creatures are on it (Combat/Effects/modifiers.py,
-settled_by_distance), and which are said to the GM otherwise
-(attacker_distance_text). Anything
+far the attacker is isn't a `when` either but fields (`within_ft`,
+`farther_than_ft`: Prone's "if the attacker is within 5 feet of it"),
+which the battle map's distance settles when both creatures are on it
+(Combat/Effects/modifiers.py, settled_by_distance), and which are said to
+the GM otherwise (attacker_distance_text). Anything
 that changes no roll, AC, Hit Point maximum, Speed, size or damage is a Note.
 
 modifier_to_dict() and modifier_from_dict() are a modifier as plain data, the
@@ -81,7 +80,7 @@ class SightGate(StrEnum):
         return self in (SightGate.ATTACKER_SEES, SightGate.TARGET_SEES)
 
 
-def _check_sight(modifier) -> None:
+def _check_sight(modifier: "D20Mode | AttacksAgainst") -> None:
     if modifier.sight is not None and not isinstance(modifier.sight, SightGate):
         raise ValueError(f"sight is a SightGate or None, got {modifier.sight!r}")
 
@@ -977,9 +976,11 @@ def modifier_from_dict(data: Any, where: str = "a modifier") -> Modifier:
     cls = MODIFIER_TYPES.get(str(data.get("type")))
     if cls is None:
         fail(f"type {data.get('type')!r} is not one of {list(MODIFIER_TYPES)}")
-    if cls in (D20Mode, AttacksAgainst) and data.get("when") in set(SightGate):
+    when = data.get("when")
+    sights = {gate.value for gate in SightGate}
+    if cls in MODE_MODIFIERS and isinstance(when, str) and when in sights:
         # Saved before `sight` was a field, when its phrase was the `when`.
-        data = {**data, "sight": data["when"]}
+        data = {**data, "sight": when}
         del data["when"]
     known = [field.name for field in attr.fields(cls)]
     unknown = sorted(set(data) - {"type", *known})

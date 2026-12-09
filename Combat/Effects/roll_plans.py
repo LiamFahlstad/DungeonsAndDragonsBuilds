@@ -217,7 +217,7 @@ def attack_plan(
     feet"), which otherwise stays a note. `extra`: what else counts, by
     label, as the map's range does (Long range's Disadvantage,
     Combat/Arena/ranges.py). `sight`: whether each sees the other on the
-    map (Combat/Arena/senses.py), which settles a `when` that asks that
+    map (Combat/Arena/senses.py), which settles a modifier's `sight`
     (Invisible's "the attacker can't see it", Faerie Fire's "the attacker
     can see it", Dodge's), and a target Heavily Obscured to the attacker
     gives Blinded's Disadvantage (and the other way round, its Advantage)."""
@@ -263,6 +263,9 @@ def _as_seen(
     if not modifier.seen_attacker or modifier.when or attacker is None:
         return modifier
     if seen.can is False:
+        # The map says the target doesn't see the attacker, so this gate is
+        # settled (ruled out, with its note) and its phrase, which would read
+        # "the target can see it" of the target itself, is never asked.
         return evolve(modifier, sight=SightGate.TARGET_SEES)
     if seen.can:
         return modifier
@@ -395,14 +398,14 @@ def used_up_by_attack(
     rolls (Sap: "its next attack roll", whoever it's against), and the
     target's `once` AttacksAgainst that counted for it (Guiding Bolt; Vex,
     only for the attacker that gave it). Rolled here or at the table, the
-    roll was made. One with a `when` is the GM's to take off, as it may not
-    have counted."""
+    roll was made. One with a `when` or a `sight` is the GM's to take off,
+    as it may not have counted."""
     used: list[tuple[dict, str]] = []
     if attacker is not None:
         used += [
             (attacker, effect["name"])
             for effect, m in counted_badge_modifiers(attacker)
-            if isinstance(m, D20Mode) and m.once and not m.when
+            if isinstance(m, D20Mode) and m.once and not m.when and m.sight is None
         ]
     if target is not None:
         used += [
@@ -411,6 +414,7 @@ def used_up_by_attack(
             if isinstance(m, AttacksAgainst)
             and m.once
             and not m.when
+            and m.sight is None
             and not m.by_caster
             and not m.by_allies
         ]

@@ -12,9 +12,10 @@ class Judged:
     holds: bool
     ask: str = ""
 
+    def __post_init__(self):
+        if self.ask and not self.holds:
+            raise ValueError(f"A gate that doesn't hold asks nothing: {self.ask!r}")
+
 
 # The gate doesn't hold: whatever it guards doesn't count.
 RULED_OUT = Judged(False)
-
-# The gate holds, with nothing left to ask.
-HOLDS = Judged(True)

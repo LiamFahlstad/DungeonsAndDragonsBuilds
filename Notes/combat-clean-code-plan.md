@@ -129,7 +129,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Area | Size | Signals /kloc | Overlap with the UI plan | State |
 |---|---|---|---|---|
 | `Combat/Arena/` | 13 files, ~3,600 lines | 44 | step 12 (names) only | Not inventoried; next after Effects |
-| `Combat/Effects/` | 10 files, ~3,200 lines | 52 | step 9a (splits `modifiers.py`, `triggers.py`), step 12b (`Effects/` name, Q17) | **In progress** (2026-12-08): see **Area: Combat/Effects/** |
+| `Combat/Effects/` | 10 files, ~3,200 lines | 52 | step 9a (splits `modifiers.py`, `triggers.py`), step 12b (`Effects/` name, Q17) | **Done but Step 5** (2026-12-09, R13): 19 files, 3,527 lines, 46.8 signals /kloc; Step 5 waits for the UI plan's 5.4, the request-side duration for Q8 |
 | `Combat/Fight/` | 39 files, ~10,000 lines | 49 | step 5.4 is still moving code in | Not inventoried |
 | `Combat/` loose modules (`Summons.py`, `EncounterLogs.py`, `EncounterDifficulty.py`, `WildShape.py`, `Combatants.py`, `EncounterConfig.py`, `PlayerCombatant.py`, `PlayerLog.py`, `PartyAllies.py`, `Scenario*.py`, `Campaign.py`, `LogFiles.py`, `Definitions.py`) | 16 files, ~3,100 lines | 21 | step 10b moves them into packages | Not inventoried |
 | `Combat/Campaigns/` | 7 files, ~500 lines | 2 | step 10 touches its content | Not inventoried |
@@ -154,7 +154,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Effects | 9 | The effect record's duration and repeat save typed (CS-048) | **Done** 2026-12-09 (R10): the stored side; the request side is Q8 |
 | Effects | 10 | Text built from values | **Done** 2026-12-09 (R11): `Core/Wording.py` (Q6) |
 | Effects | 11 | Docstrings say what and when | **Done** 2026-12-09 (R12) |
-| Effects | 12 | Close the area: full suite, review, smells | Not started |
+| Effects | 12 | Close the area: full suite, review, smells | **Done** 2026-12-09 (R13), all but Step 5 and Q8 |
 
 ## Area: Combat/Effects/
 
@@ -525,6 +525,12 @@ Full suite; a `code-reviewer` pass on the area's commits; close CS-048,
 CS-049, CS-050, CS-051 and CS-059 with `smells.py`; this area's row is
 **Done**.
 
+**Status:** done (2026-12-09, R13), but for Step 5 and Q8. The full suite
+passes (13,107). The `code-reviewer` pass over Steps 4-11 found no
+behaviour change and eight small defects in them, fixed here. CS-050,
+CS-051 and CS-059 are closed; CS-048 stays open for its request side (Q8)
+and CS-049 for `PendingAttack` and `TriggerRow.option` (Step 5).
+
 ## Area template
 
 Copy this section for an area when it is taken on.
@@ -628,6 +634,27 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-09, R13: Step 12 done, the area closed but for Step 5 (it waits
+  for the UI plan's 5.4) and Q8 (the request-side duration). The
+  `code-reviewer` pass over Steps 4-11 found no behaviour change and these,
+  fixed: `modifier_from_dict`'s old-phrase check raised TypeError for a
+  list or dict `when` (now `isinstance(when, str)`, and `MODE_MODIFIERS`
+  for the hand-written pair); `used_up_by_attack` would spend a `once`
+  badge whose `sight` the map hadn't settled (now it needs `sight is None`,
+  as it needs no `when`); `attack_plan`'s docstring still said sight
+  settles a `when`; `_as_seen` says why Dodge's gate phrase is never asked;
+  `judged.HOLDS` was unused (gone), and `Judged` refuses an `ask` on a
+  gate that doesn't hold; `_check_sight` is typed; four docstrings Step 11
+  left unreflowed are reflowed; the coding-guidelines skill's P7 example
+  names `Core/Wording.py` for `joined`. Its point that `rows_owner` and
+  `sides(...).owner` must agree for every outcome but an attack's is now
+  a test (`tests/test_trigger_outcomes.py`). The two `isinstance(outcome,
+  KnockoutOutcome)` left in `triggers.py` stay: one narrows the type for
+  the nearby knockout's fields, the other is the one outcome whose target
+  may be dead. The signals (R1's count) are 46.8 per 1,000 lines, down
+  from 52. P11 history is 0. What's left is nearly all `char: dict`, the
+  combatant dict every area passes, which is a question for the Fight area
+  or a repo-wide one, not Effects'.
 - 2026-12-09, R12: Step 11 done. The 24 lines of plan history in
   `Combat/Effects/` docstrings and comments are gone: step and phase
   numbers, a Decision, DI/CS/R/Q ids, "plan principle N" and the plan

@@ -1,11 +1,11 @@
-"""What a creature answers damage with before it's dealt,
-Qt-free: its rows of
-WOULD_TAKE_DAMAGE as damage is about to be dealt it, before Resistance
-counts (coming_damage_firings: Absorb Elements' Resistance, which then
-counts against that damage; Stone's Endurance's 1d12 + Constitution off
-it), and its rows of DROPS_TO_ZERO as the damage would drop it to 0 Hit
-Points (drop_firings: Relentless Endurance's "you can drop to 1 Hit Point
-instead"). The window asks and applies them (DamageMixin._deal_damage)."""
+"""What a creature answers damage with before it's dealt, Qt-free: its
+rows of WOULD_TAKE_DAMAGE as damage is about to be dealt it, before
+Resistance counts (coming_damage_firings: Absorb Elements' Resistance,
+which then counts against that damage; Stone's Endurance's 1d12 +
+Constitution off it), and its rows of DROPS_TO_ZERO as the damage would
+drop it to 0 Hit Points (drop_firings: Relentless Endurance's "you can drop
+to 1 Hit Point instead"). The window asks and applies them
+(DamageMixin._deal_damage)."""
 
 from collections.abc import Callable
 

@@ -1,6 +1,6 @@
 """Lasting effects on a combatant: char["active_effects"], one plain dict per
-effect, so undo and
-log replay copy and save them like any other combatant state.
+effect, so undo and log replay copy and save them like any other combatant
+state.
 
 An effect is named like the badge it shows (a condition, "Bless", "Hexed",
 a Wild Shape form), and says where it came from, how long it lasts, how it

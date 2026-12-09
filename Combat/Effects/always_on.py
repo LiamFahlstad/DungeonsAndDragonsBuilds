@@ -1,7 +1,6 @@
 """What a combatant has all the time, and what a saving throw is against.
-Qt-free, and below modifiers.py,
-which reads it: modifiers_on counts these beside the rules conditions, cover
-and badges.
+Qt-free, and below modifiers.py, which reads it: modifiers_on counts these
+beside the rules conditions, cover and badges.
 
 Always on: a player's features say theirs (Feature.combat_modifiers: War
 Caster, Brave, Danger Sense), a stat block's traits theirs by name
