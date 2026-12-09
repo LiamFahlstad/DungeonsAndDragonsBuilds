@@ -55,16 +55,6 @@ def too_big(target: dict, push: CombatPush) -> bool:
     return size_fits(size_in_use(target), push.largest) is False
 
 
-def _middle(cells: Iterable[Cell], rule: DistanceRule) -> tuple[float, float]:
-    """Where the middle of a creature's cells is, in the shape's own units
-    (a cell of size 1), for the line it's pushed along."""
-    points = [rule.shape.center(cell, 1.0) for cell in cells]
-    return (
-        sum(x for x, _ in points) / len(points),
-        sum(y for _, y in points) / len(points),
-    )
-
-
 def _off_line(
     point: tuple[float, float],
     start: tuple[float, float],
@@ -117,8 +107,8 @@ def push_destination(
     target_cells = footprint(target, rule)
     if set(source_cells) & set(target_cells):
         return None
-    origin = _middle(source_cells, rule)
-    middle = _middle(target_cells, rule)
+    origin = rule.shape.middle(source_cells)
+    middle = rule.shape.middle(target_cells)
     direction = (middle[0] - origin[0], middle[1] - origin[1])
     sign = -1 if push.toward else 1
     anchor, feet = start, 0
@@ -132,7 +122,7 @@ def push_destination(
             if apart != here + sign or apart < 1:
                 continue
             candidates.append(
-                (_off_line(_middle(cells, rule), origin, direction), cell)
+                (_off_line(rule.shape.middle(cells), origin, direction), cell)
             )
         if not candidates:
             # A pull that's already next to its puller.

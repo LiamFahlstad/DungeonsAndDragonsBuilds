@@ -496,21 +496,6 @@ Fix: use !r for every text field (`combatant_type={monster.get('name', '')!r}`, 
 **History**
 - 2026-12-05 code-smell-hunter: found
 
-### CS-056 · 'Down at 0 Hit Points' / 'out of the fight' is written out separately in arena, ranges and cover, guarding an int hp with isinstance
-- **Status:** open
-- **Kind:** duplication
-- **Area:** combat-simulator
-- **Where:** `Combat/Arena/arena.py:239`, `Combat/Arena/ranges.py:190`, `Combat/Arena/cover.py:99`, `Combat/Effects/triggers.py:611`
-
-What: arena._out_of_the_fight is 'Incapacitated, or hp <= 0'; ranges' close-combat check (Disadvantage for a ranged attack with an enemy within 5 feet) inlines the same two tests rather than calling it; cover._in_the_way repeats the hp half. All three guard with `isinstance(hp, (int, float)) and hp <= 0` although the Combatant TypedDict has "hp": Required[int]. triggers.is_down is a different rule (dead: 0 HP and not making death saves, or three failures) with a similar name.
-
-Why fragile: change who blocks or threatens (a creature at 0 HP that is Stable, an Unconscious one that's already Incapacitated, a petrified statue as cover) in one copy and the others keep the old rule: a creature might block movement but not impose ranged Disadvantage. The isinstance guard suggests hp can be missing or text, which sends the next reader looking for a case that can't occur.
-
-Fix: one helper next to has_condition in Combat/Effects/modifiers.py, e.g. out_of_the_fight(char) -> bool (Incapacitated or char["hp"] <= 0), used by arena, ranges and, for the hp half, cover (or cover uses it too if the rule is the same); drop the isinstance guards.
-
-**History**
-- 2026-12-05 code-smell-hunter: found
-
 ### CS-057 · picker_names takes 'a combat dict or a stat block' and probes the stat block by computed getattr, but no caller passes one
 - **Status:** open
 - **Kind:** two-shapes
@@ -936,6 +921,22 @@ Fix: a field on the modifiers that can have it (D20Mode, AttacksAgainst): `sight
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-09 claude: marked fixed; clean-code plan Effects step 8: D20Mode/AttacksAgainst.sight is a SightGate enum; _SIGHT_WHENS, _TARGET_SEES and the getattr are gone; old logs' phrase maps to it in modifier_from_dict
+
+### CS-056 · 'Down at 0 Hit Points' / 'out of the fight' is written out separately in arena, ranges and cover, guarding an int hp with isinstance
+- **Status:** fixed · 2026-12-09 · uncommitted
+- **Kind:** duplication
+- **Area:** combat-simulator
+- **Where:** `Combat/Arena/arena.py:239`, `Combat/Arena/ranges.py:190`, `Combat/Arena/cover.py:99`, `Combat/Effects/triggers.py:611`
+
+What: arena._out_of_the_fight is 'Incapacitated, or hp <= 0'; ranges' close-combat check (Disadvantage for a ranged attack with an enemy within 5 feet) inlines the same two tests rather than calling it; cover._in_the_way repeats the hp half. All three guard with `isinstance(hp, (int, float)) and hp <= 0` although the Combatant TypedDict has "hp": Required[int]. triggers.is_down is a different rule (dead: 0 HP and not making death saves, or three failures) with a similar name.
+
+Why fragile: change who blocks or threatens (a creature at 0 HP that is Stable, an Unconscious one that's already Incapacitated, a petrified statue as cover) in one copy and the others keep the old rule: a creature might block movement but not impose ranged Disadvantage. The isinstance guard suggests hp can be missing or text, which sends the next reader looking for a case that can't occur.
+
+Fix: one helper next to has_condition in Combat/Effects/modifiers.py, e.g. out_of_the_fight(char) -> bool (Incapacitated or char["hp"] <= 0), used by arena, ranges and, for the hp half, cover (or cover uses it too if the rule is the same); drop the isinstance guards.
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+- 2026-12-09 main session (Claude Opus 5.5): marked fixed; Clean-code Arena step 2: arena.at_0_hp and out_of_the_fight read char['hp'] once; movement, reach, ranges' close combat and cover call them. triggers.is_down became has_died in Effects step 3.
 
 ### CS-059 · Effects/modifiers._ability_bonus re-derives an ability modifier from the combatant dict beside Fight/saves.ability_modifier_of
 - **Status:** fixed · 2026-12-08 · 69676af5

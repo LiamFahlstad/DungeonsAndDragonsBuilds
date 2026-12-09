@@ -94,29 +94,41 @@ def movements(char: dict) -> list[tuple[str, Movement]]:
     return found
 
 
-def _number(value) -> int | None:
-    return value if isinstance(value, int) and not isinstance(value, bool) else None
+# Each speed's field on the combatant: a monster's stat block fields, a
+# player's Speed when it has no speed_ground_ft.
+_SPEED_FIELDS = {
+    FLY: "speed_fly_ft",
+    CLIMB: "speed_climb_ft",
+    SWIM: "speed_swim_ft",
+    BURROW: "speed_burrow_ft",
+}
+
+
+def field_speeds(char: dict) -> dict[str, int]:
+    """Char's speeds as its own fields give them, before anything else: its
+    Speed (a monster's speed_ground_ft, a player's speed) and its stat
+    block's Fly, Climb, Swim and Burrow Speeds. A field that is None or
+    missing gives none; one of 0 is a speed of 0."""
+    walk = char.get("speed_ground_ft")
+    if walk is None:
+        walk = char.get("speed")
+    found = {WALK: walk}
+    for mode, key in _SPEED_FIELDS.items():
+        found[mode] = char.get(key)
+    return {mode: feet for mode, feet in found.items() if feet is not None}
 
 
 def stored_speeds(char: dict) -> dict[str, int]:
-    """Char's own speeds, before anything changes them: its Speed (a
-    monster's speed_ground_ft, a player's speed), its stat block's Fly,
-    Climb, Swim and Burrow Speeds, and those a Movement gives (the highest, where several do).
-    """
-    found: dict[str, int] = {}
+    """Char's own speeds, before anything changes them: its fields' speeds
+    (field_speeds), and those a Movement gives (the highest, where several
+    do)."""
+    found = field_speeds(char)
 
     def give(mode: str, feet: int | None):
         if feet is not None and feet > found.get(mode, -1):
             found[mode] = feet
 
-    walk = _number(char.get("speed_ground_ft"))
-    if walk is None:
-        walk = _number(char.get("speed"))
-    give(WALK, walk)
-    give(FLY, _number(char.get("speed_fly_ft")))
-    give(CLIMB, _number(char.get("speed_climb_ft")))
-    give(SWIM, _number(char.get("speed_swim_ft")))
-    give(BURROW, _number(char.get("speed_burrow_ft")))
+    walk = found.get(WALK)
     for _, movement in movements(char):
         give(FLY, movement.fly_ft)
         give(SWIM, movement.swim_ft)

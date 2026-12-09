@@ -14,15 +14,21 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from Combat.Arena.arena import are_allies, out_of_the_fight, size_rank
-from Combat.Arena.speeds import movements, speed_of_mode
+from Combat.Arena.speeds import (
+    CLIMB,
+    FLY,
+    WALK,
+    field_speeds,
+    movements,
+    speed_of_mode,
+)
 from Combat.Effects.stats_in_use import size_in_use, speed_in_use
 from Core.Definitions import CreatureSize
 from Model.Content.CombatModifiers import Movement
 from Model.Content.StandardActions import DISENGAGE
 
+# How far it has moved this turn (remaining_ft).
 MOVED_KEY = "moved_ft"
-
-
 # How many times it has taken the Dash action this turn (movement_ft).
 DASHES_KEY = "dashes"
 
@@ -31,16 +37,12 @@ def walking_speed_ft(char: dict) -> int | None:
     """The speed char's reach on the map comes from, in use (Haste doubles
     it, Grappled makes it 0): its walking speed (a monster's
     speed_ground_ft, a player's speed), or with neither its highest other
-    speed (the plan's Q7). None when it has no speed as a number."""
-    for key in ("speed_ground_ft", "speed"):
-        stored = char.get(key)
-        if isinstance(stored, int) and not isinstance(stored, bool):
-            return speed_in_use(char, stored)
-    others = [
-        char[key]
-        for key in ("speed_fly_ft", "speed_climb_ft")
-        if isinstance(char.get(key), int)
-    ]
+    speed of Fly and Climb (the plan's Q7). None when it has none of
+    them."""
+    own = field_speeds(char)
+    if WALK in own:
+        return speed_in_use(char, own[WALK])
+    others = [own[mode] for mode in (FLY, CLIMB) if mode in own]
     return speed_in_use(char, max(others)) if others else None
 
 
@@ -128,8 +130,7 @@ def is_difficult_for(mover: dict, other: dict) -> bool:
 
 def has_climb_speed(char: dict) -> bool:
     """Whether char has a Climb Speed, which climbs at no extra cost."""
-    climb = char.get("speed_climb_ft")
-    return isinstance(climb, int) and not isinstance(climb, bool) and climb > 0
+    return field_speeds(char).get(CLIMB, 0) > 0
 
 
 def stand_up_ft(char: dict) -> int | None:

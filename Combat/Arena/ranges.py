@@ -30,20 +30,15 @@ import re
 from dataclasses import dataclass, replace
 from typing import Iterable
 
-from Combat.Arena.arena import ArenaSettings, distance_ft
+from Combat.Arena.arena import ArenaSettings, are_allies, distance_ft, out_of_the_fight
+from Combat.Arena.reach import MELEE_REACH_FT, REACH_WEAPON_FT
 from Combat.Arena.senses import sees
-from Combat.Effects.modifiers import has_condition
-from Combat.Effects.sides import on_party_side
 from Combat.Effects.sight import NO_SIGHT, Sight
-from Core.Definitions import Condition
 from Core.Weapons import WEAPON_RANGES_FT, WeaponProperty
 from Model.Content.CombatModifiers import D20Mode, D20Test, Modifier, RollMode
 from Model.Content.Weapon import AbstractWeapon
 from Model.Creatures.MonsterAbilities import AttackDistances
 
-# Rules Glossary, Reach: 5 feet, 10 with a Reach weapon.
-MELEE_REACH_FT = 5
-REACH_WEAPON_FT = 10
 # "Ranged Attacks in Close Combat": an enemy within 5 feet.
 CLOSE_COMBAT_FT = 5
 
@@ -178,12 +173,9 @@ def _close_enemies(
     chars = list(chars)
     counted, unseen = [], []
     for other in chars:
-        if other is attacker or on_party_side(other) == on_party_side(attacker):
+        if other is attacker or are_allies(other, attacker):
             continue
-        hp = other.get("hp")
-        if isinstance(hp, (int, float)) and hp <= 0:
-            continue
-        if has_condition(other, Condition.INCAPACITATED):
+        if out_of_the_fight(other):
             continue
         feet = distance_ft(attacker, other, settings)
         if feet is None or feet > CLOSE_COMBAT_FT:

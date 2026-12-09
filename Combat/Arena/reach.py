@@ -9,16 +9,19 @@ from __future__ import annotations
 from typing import Iterable
 
 from Combat.Arena.arena import (
-    POSITION_KEY,
     ArenaSettings,
     are_allies,
-    distance_ft,
+    distance_from,
     out_of_the_fight,
     position,
 )
 from Combat.Arena.geometry import Cell
 from Combat.Definitions import ActionCost
 from Core.Weapons import WeaponProperty
+
+# Rules Glossary, Reach: 5 feet, 10 with a Reach weapon.
+MELEE_REACH_FT = 5
+REACH_WEAPON_FT = 10
 
 _STAT_BLOCK_SECTIONS = ("actions", "bonus_actions", "reactions", "legendary_actions")
 
@@ -28,7 +31,7 @@ def reach_ft(char: dict) -> int:
     10 with a Reach weapon): a monster's longest reach in its stat block
     (its attack effect's or a MeleeAttack's `reach_ft`), a
     player's 10 feet with a Reach weapon; else 5 feet."""
-    reaches = [5]
+    reaches = [MELEE_REACH_FT]
     for key in _STAT_BLOCK_SECTIONS:
         for ability in char.get(key) or ():
             stated = ability.stated_distances()
@@ -36,7 +39,7 @@ def reach_ft(char: dict) -> int:
                 reaches.append(stated.reach_ft)
     for weapon in char.get("_weapons_objects") or ():
         if WeaponProperty.REACH in weapon.properties:
-            reaches.append(10)
+            reaches.append(REACH_WEAPON_FT)
     return max(reaches)
 
 
@@ -47,9 +50,7 @@ def _in_reach_along(
     (its anchor on the way)."""
     inside = []
     for cell in cells:
-        feet = distance_ft(
-            dict(mover, **{POSITION_KEY: cell.to_list()}), other, settings
-        )
+        feet = distance_from(mover, cell, other, settings)
         inside.append(feet is not None and feet <= reach)
     return inside
 
@@ -115,7 +116,8 @@ def _polearm_reach_ft(char: dict) -> int | None:
             WeaponProperty.HEAVY in properties and WeaponProperty.REACH in properties
         )
         if named or heavy_reach:
-            reaches.append(10 if WeaponProperty.REACH in properties else 5)
+            reach = WeaponProperty.REACH in properties
+            reaches.append(REACH_WEAPON_FT if reach else MELEE_REACH_FT)
     return max(reaches) if reaches else None
 
 

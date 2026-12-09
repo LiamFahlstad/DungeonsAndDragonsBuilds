@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import math
 from abc import ABC, abstractmethod
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 
@@ -117,6 +118,15 @@ class GridShape(ABC):
         """The cell's name in the log and on the map's edges: "C7"."""
         column, row = self.labels(cell)
         return f"{column}{row}"
+
+    def middle(self, cells: Iterable[Cell]) -> tuple[float, float]:
+        """Where the middle of `cells` is, in cells (each a unit across): the
+        mean of their centres. What an area or a push is aimed from."""
+        points = [self.center(cell, 1.0) for cell in cells]
+        return (
+            sum(x for x, _ in points) / len(points),
+            sum(y for _, y in points) / len(points),
+        )
 
 
 def _letters(index: int) -> str:

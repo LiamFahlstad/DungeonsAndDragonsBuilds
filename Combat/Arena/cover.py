@@ -35,7 +35,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Iterable
 
-from Combat.Arena.arena import ArenaSettings, footprint
+from Combat.Arena.arena import ArenaSettings, at_0_hp, footprint
 from Combat.Arena.geometry import Cell
 from Combat.Arena.terrain import HALF, NO_COVER, THREE_QUARTERS, TOTAL, WALL
 from Model.Creatures.Combatants import Visibility
@@ -94,12 +94,6 @@ def _more(a: CoverReading, b: CoverReading) -> CoverReading:
 
 def _less(a: CoverReading, b: CoverReading) -> CoverReading:
     return b if _ORDER.index(b.degree) < _ORDER.index(a.degree) else a
-
-
-def _in_the_way(char: dict) -> bool:
-    """Whether char stands up as an obstacle: not down at 0 HP."""
-    hp = char.get("hp")
-    return not (isinstance(hp, (int, float)) and hp <= 0)
 
 
 def _cell_cover(
@@ -169,7 +163,7 @@ def cover_between(
     standing = {
         cell: char
         for char in chars
-        if not any(char is s for s in skipped) and _in_the_way(char)
+        if not any(char is s for s in skipped) and not at_0_hp(char)
         for cell in footprint(char, rule)
     }
     own = set(starts) | set(ends)

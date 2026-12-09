@@ -157,7 +157,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Effects | 12 | Close the area: full suite, review, smells | **Done** 2026-12-09 (R13), all but Step 5 and Q8 |
 | Arena | 0 | Safety net: snapshot, test and pyright baseline | **Done** 2026-12-09 |
 | Arena | 1 | Split `arena.py` by job; `monster_action_range` to `Fight/` | **Done** 2026-12-09 (R15): `arena.py` 828 → 212 lines beside `movement.py` 171, `placement.py` 144, `reach.py` 142, `walking.py` 190; `grapples.py` 103 → 153 |
-| Arena | 2 | One rule, one place: out of the fight (CS-056), speed fields, the nearest free cell, distance from another anchor, a footprint's middle, reach numbers | Not started |
+| Arena | 2 | One rule, one place: out of the fight (CS-056), speed fields, the nearest free cell, distance from another anchor, a footprint's middle, reach numbers | **Done** 2026-12-09 (R16) |
 | Arena | 3 | The walk search in named parts | Not started |
 | Arena | 4 | Closed sets as enums | Not started |
 | Arena | 5 | Named records for the tuples; cover without `__bool__` | Not started |
@@ -717,7 +717,10 @@ rewritten by `rewrite_imports.py` (session scratchpad, with
   about attacks on the map, which is here.)
 
 **Verify:** snapshot identical; tests; pyright.
-**Status:** not started.
+**Status:** done (2026-12-09, R16). The snapshot is byte-identical. 743
+arena, fight, wild shape and structure tests and 1,820 combat UI, trigger
+and picker tests pass; pyright on `Combat/` is clean. No test built a
+combatant without `hp`. CS-056 is closed.
 
 ### Step 3: The walk search in named parts
 
@@ -981,6 +984,17 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-09, R16: Arena Step 2 done, with three changes from its design.
+  The one reader of the speed fields is a new `speeds.field_speeds` (the
+  fields alone), under `stored_speeds` (which adds what a Movement gives):
+  `walking_speed_ft` and `has_climb_speed` never counted a Movement's
+  speeds, and reading `stored_speeds` would have changed that. The `bool`
+  guards are gone: the builders (`PlayerCombatant.py`, `WildShape.py`)
+  store `int` or `None`, as `Combatant` says. `nearest_cell` takes its
+  starting cells as given: `nearest_free` leaves out those off the map
+  first, as before, and `dragged_to` doesn't, so both search in the same
+  order as they did. `distance_from` and `distance_ft` share a private
+  `_distance_between`.
 - 2026-12-09, R15: Arena Step 1 done, with three changes from its design.
   `_ANY_DISTANCE` stays private: all its readers are in `walking.py`.
   `Fight/cascade.py` imported `movements` through `arena.py`, which had it

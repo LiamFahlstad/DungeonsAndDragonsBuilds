@@ -126,16 +126,6 @@ def area_of(rules: CombatArea | None) -> AreaOfEffect | None:
     return AreaOfEffect(rules.shape, rules.size_ft, rules.width_ft, rules.from_source)
 
 
-def _centre(cells: Iterable[Cell], settings: ArenaSettings) -> tuple[float, float]:
-    """The middle of `cells`, in cells (each a unit across)."""
-    shape = settings.distance_rule.shape
-    points = [shape.center(cell, 1.0) for cell in cells]
-    return (
-        sum(x for x, _ in points) / len(points),
-        sum(y for _, y in points) / len(points),
-    )
-
-
 def _within(
     settings: ArenaSettings, origins: list[Cell], feet: int, leave_out: set[Cell]
 ) -> set[Cell]:
@@ -171,7 +161,7 @@ def _along(
     Cone's spine is closed on both, so it stays even on both sides."""
     rule = settings.distance_rule
     shape = rule.shape
-    ox, oy = _centre(source, settings)
+    ox, oy = shape.middle(source)
     ax, ay = shape.center(aim, 1.0)
     dx, dy = ax - ox, ay - oy
     norm = math.hypot(dx, dy)
@@ -226,7 +216,7 @@ def _cube_beside(
             cells = shape.footprint(anchor, across)
             if own.intersection(cells) or not touching.intersection(cells):
                 continue
-            cx, cy = _centre(cells, settings)
+            cx, cy = shape.middle(cells)
             key = (math.hypot(cx - ax, cy - ay), anchor)
             if best is None or key < best:
                 best = key

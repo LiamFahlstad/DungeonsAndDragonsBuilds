@@ -7,7 +7,7 @@ its owner (place_summons).
 
 from __future__ import annotations
 
-from typing import Iterable
+from typing import Callable, Iterable
 
 from Combat.Arena.arena import (
     POSITION_KEY,
@@ -65,12 +65,27 @@ def nearest_free(
     fits, searching outward from them; None when the map is full. The cells
     in `near` themselves count when char fits there."""
     chars = list(chars)
+
+    def fits(cell: Cell) -> bool:
+        return fits_at(char, cell, chars, settings)
+
+    return nearest_cell(
+        [cell for cell in near if settings.on_map(cell)], fits, settings
+    )
+
+
+def nearest_cell(
+    starts: Iterable[Cell], fits: Callable[[Cell], bool], settings: ArenaSettings
+) -> Cell | None:
+    """The first cell `fits` accepts, searching outward from `starts` a step
+    at a time by the map's rule (`starts` first, then their neighbours on
+    the map, and so on); None when none does."""
     rule = settings.distance_rule
-    frontier = [cell for cell in near if settings.on_map(cell)]
+    frontier = list(starts)
     seen = set(frontier)
     while frontier:
         for cell in frontier:
-            if fits_at(char, cell, chars, settings):
+            if fits(cell):
                 return cell
         following = []
         for cell in frontier:

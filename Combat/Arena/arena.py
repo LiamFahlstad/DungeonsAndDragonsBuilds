@@ -164,9 +164,30 @@ def distance_ft(a: dict, b: dict, settings: ArenaSettings) -> int | None:
     height under each counts too (the map-painter plan's Decision 5): a
     goblin on a 10-foot ledge next to you is 15 ft. away."""
     rule = settings.distance_rule
-    cells_a, cells_b = footprint(a, rule), footprint(b, rule)
+    return _distance_between(a, footprint(a, rule), b, footprint(b, rule), settings)
+
+
+def distance_from(
+    char: dict, anchor: Cell, other: dict, settings: ArenaSettings
+) -> int | None:
+    """How far `other` would be from char with char's anchor at `anchor`
+    (distance_ft, char's footprint and the ground under it taken there);
+    None when other isn't on the map. Where a walk passes, or a dragged
+    creature might go."""
+    rule = settings.distance_rule
+    return _distance_between(
+        char, footprint_at(char, anchor, rule), other, footprint(other, rule), settings
+    )
+
+
+def _distance_between(
+    a: dict, cells_a: list[Cell], b: dict, cells_b: list[Cell], settings: ArenaSettings
+) -> int | None:
+    """How far apart a on `cells_a` and b on `cells_b` are (distance_ft);
+    None when either has no cells."""
     if not cells_a or not cells_b:
         return None
+    rule = settings.distance_rule
     flat = min(rule.feet(x, y, settings.cell_ft) for x in cells_a for y in cells_b)
     rise = abs(settings.elevation(a, cells_a) - settings.elevation(b, cells_b))
     return rule.with_height(flat, rise)
@@ -181,12 +202,15 @@ def are_allies(a: dict, b: dict) -> bool:
     return on_party_side(a) == on_party_side(b)
 
 
+def at_0_hp(char: dict) -> bool:
+    """Down at 0 Hit Points: it lies on the ground, so it gives no cover."""
+    return char["hp"] <= 0
+
+
 def out_of_the_fight(char: dict) -> bool:
-    """Incapacitated, or down at 0 HP (the plan's Q9): it blocks nobody."""
-    hp = char.get("hp")
-    return has_condition(char, Condition.INCAPACITATED) or (
-        isinstance(hp, (int, float)) and hp <= 0
-    )
+    """Incapacitated, or down at 0 Hit Points (the plan's Q9): it blocks
+    nobody, threatens nobody and takes no Reaction."""
+    return has_condition(char, Condition.INCAPACITATED) or at_0_hp(char)
 
 
 def straight_ft(char: dict, to: Cell, settings: ArenaSettings) -> int | None:

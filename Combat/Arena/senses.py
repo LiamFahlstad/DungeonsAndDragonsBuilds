@@ -119,7 +119,7 @@ def sense_ranges(char: dict) -> dict[Sense, int]:
 
     for sense, name in _STAT_BLOCK_FIELDS.items():
         feet = char.get(name)
-        if isinstance(feet, int) and not isinstance(feet, bool) and feet > 0:
+        if feet is not None and feet > 0:
             add(sense, feet)
     # A monster's stat block has `senses` too, but as its text: the fields
     # above are what it gives.

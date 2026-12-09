@@ -19,14 +19,14 @@ from dataclasses import dataclass
 from typing import Iterable
 
 from Combat.Arena.arena import (
-    POSITION_KEY,
     ArenaSettings,
+    distance_from,
     distance_ft,
     position,
     size_rank,
 )
 from Combat.Arena.geometry import Cell
-from Combat.Arena.placement import can_end_at
+from Combat.Arena.placement import can_end_at, nearest_cell
 from Combat.Arena.reach import reach_ft
 from Combat.Effects.modifiers import has_condition
 from Combat.Effects.stats_in_use import size_in_use
@@ -82,8 +82,7 @@ def grapple_range_ft(grappler: dict) -> int:
 def _within_range(
     held: dict, anchor: Cell, grappler: dict, settings: ArenaSettings
 ) -> bool:
-    placed = dict(held, **{POSITION_KEY: anchor.to_list()})
-    feet = distance_ft(placed, grappler, settings)
+    feet = distance_from(held, anchor, grappler, settings)
     return feet is not None and feet <= grapple_range_ft(grappler)
 
 
@@ -106,24 +105,15 @@ def dragged_to(
         return None
     rule = settings.distance_rule
     wanted = rule.shape.shifted(start, grappler_from, now)
-    frontier = [wanted]
-    seen = {wanted}
-    while frontier:
-        for cell in frontier:
-            if (
-                settings.on_map(cell)
-                and can_end_at(held, cell, chars, settings)
-                and _within_range(held, cell, grappler, settings)
-            ):
-                return cell
-        following = []
-        for cell in frontier:
-            for step in rule.neighbours(cell):
-                if step not in seen and settings.on_map(step):
-                    seen.add(step)
-                    following.append(step)
-        frontier = following
-    return None
+
+    def fits(cell: Cell) -> bool:
+        return (
+            settings.on_map(cell)
+            and can_end_at(held, cell, chars, settings)
+            and _within_range(held, cell, grappler, settings)
+        )
+
+    return nearest_cell([wanted], fits, settings)
 
 
 @dataclass(frozen=True)
