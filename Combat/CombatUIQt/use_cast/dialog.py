@@ -289,7 +289,7 @@ def _armor_text(target: dict, wielding: bool | None = None) -> str:
 
 def _bonus_notes(plan: RollPlan) -> list[str]:
     """What adds to a roll, for a tooltip: "Bless: +1d4"."""
-    return [f"{label}: {amount.signed}" for label, amount in plan.bonuses]
+    return [f"{bonus.label}: {bonus.amount.signed}" for bonus in plan.bonuses]
 
 
 def _attack_text(
@@ -387,7 +387,7 @@ def _save_row(target: dict, ability: str, plan: RollPlan) -> tuple[str, str]:
     text = f"{ability} {save_modifier(target, ability) + flat:+d}"
     if dice:
         text = f"{text} {dice}"
-    if any(label == cover(target) for label, _ in plan.bonuses):
+    if any(bonus.label == cover(target) for bonus in plan.bonuses):
         text = f"{text} (cover)"
     return (text if plan.mode is NEUTRAL else f"{text}, {plan.mode.value}"), tooltip
 

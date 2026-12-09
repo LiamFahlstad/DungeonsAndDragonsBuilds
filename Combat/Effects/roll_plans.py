@@ -57,23 +57,32 @@ from .sight import NO_SIGHT, Seen, Sight
 
 
 @dataclass(frozen=True)
+class RollBonus:
+    """What adds to a d20 roll, by what gives it: Bless's 1d4, Half
+    Cover's 2."""
+
+    label: str
+    amount: Dice
+
+
+@dataclass(frozen=True)
 class RollPlan:
     """How a d20 roll is made once the modifiers count: its mode, why it
     fails without a roll (if it does), what the GM should know, and what is
-    added to it, by what gives it: (label, amount), ("Bless", 1d4),
-    ("Half Cover", 2), rolled where the roll is made."""
+    added to it (`bonuses`), rolled where the roll is made."""
 
     mode: DiceRollCondition
     auto_fail: str = ""
     notes: tuple[str, ...] = ()
-    bonuses: tuple[tuple[str, Dice], ...] = ()
+    bonuses: tuple[RollBonus, ...] = ()
 
 
 def bonus_reminder(plan: RollPlan) -> tuple[int, str]:
     """What a roll made at the table adds for `plan`'s bonuses, to show
     before it: the numbers' total and the dice, (2, "+1d4 -1d4")."""
-    flat = sum(amount.bonus for _, amount in plan.bonuses if amount.is_flat)
-    dice = " ".join(a.signed for _, a in plan.bonuses if not a.is_flat)
+    amounts = [bonus.amount for bonus in plan.bonuses]
+    flat = sum(amount.bonus for amount in amounts if amount.is_flat)
+    dice = " ".join(amount.signed for amount in amounts if not amount.is_flat)
     return flat, dice
 
 
@@ -139,7 +148,7 @@ def _plan(
     """The roll of `test` once `sources` count: (label, modifier) pairs, each
     a modifier on the roller (or, for AttacksAgainst, on its target)."""
     given: list[tuple[str, RollMode]] = []
-    bonuses: list[tuple[str, Dice]] = []
+    bonuses: list[RollBonus] = []
     # What isn't counted, by what gives it: "Exhaustion (not counted): -2 a
     # level", "Tiger is Prone (not counted): Advantage if ..., Disadvantage
     # if ...".
@@ -164,7 +173,7 @@ def _plan(
             and not modifier.when
             and not modifier.per_level
         ):
-            bonuses.append((label, modifier.amount))
+            bonuses.append(RollBonus(label, modifier.amount))
         else:
             # A `when` the GM judges; Exhaustion's bonus a level, which
             # isn't tracked.

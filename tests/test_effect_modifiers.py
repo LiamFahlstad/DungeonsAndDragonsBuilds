@@ -30,7 +30,7 @@ from Combat.Effects.active_effects import (
 from Combat.Effects.armor_class import armor_class_bonus
 from Combat.Effects.defenses import resists
 from Combat.Effects.modifiers import modifiers_on
-from Combat.Effects.roll_plans import attack_plan, save_plan
+from Combat.Effects.roll_plans import RollBonus, attack_plan, save_plan
 from Combat.Fight.saves import (
     ATTACK_ROLL,
     SPELL,
@@ -258,9 +258,9 @@ def test_an_effects_modifiers_count_while_its_badge_is_on():
 
 def test_bless_adds_1d4_to_a_save_and_its_own_attack_rolls():
     plan = save_plan(_blessed(), "WIS", NEUTRAL)
-    assert plan.bonuses == (("Bless", Dice.parse("1d4")),)
+    assert plan.bonuses == (RollBonus("Bless", Dice.parse("1d4")),)
     attack = attack_plan(_blessed("Pirate"), _with(), NEUTRAL)
-    assert attack.bonuses == (("Pirate's Bless", Dice.parse("1d4")),)
+    assert attack.bonuses == (RollBonus("Pirate's Bless", Dice.parse("1d4")),)
     # Not to attack rolls against the blessed creature.
     assert attack_plan(_with(name="Pirate"), _blessed(), NEUTRAL).bonuses == ()
 
@@ -279,11 +279,11 @@ def test_exhaustions_bonus_a_level_stays_a_note():
 @pytest.mark.parametrize(
     "states, bonuses, ac",
     [
-        ([HALF], ((HALF, Dice(bonus=2)),), 2),
-        ([THREE_QUARTERS], ((THREE_QUARTERS, Dice(bonus=5)),), 5),
+        ([HALF], (RollBonus(HALF, Dice(bonus=2)),), 2),
+        ([THREE_QUARTERS], (RollBonus(THREE_QUARTERS, Dice(bonus=5)),), 5),
         # Only the most protective degree, in either order.
-        ([HALF, THREE_QUARTERS], ((THREE_QUARTERS, Dice(bonus=5)),), 5),
-        ([THREE_QUARTERS, HALF], ((THREE_QUARTERS, Dice(bonus=5)),), 5),
+        ([HALF, THREE_QUARTERS], (RollBonus(THREE_QUARTERS, Dice(bonus=5)),), 5),
+        ([THREE_QUARTERS, HALF], (RollBonus(THREE_QUARTERS, Dice(bonus=5)),), 5),
         ([Visibility.INVISIBLE.value], (), 0),
     ],
 )
@@ -486,7 +486,9 @@ def test_removing_the_badge_by_hand_removes_its_modifier(fight):
 def test_a_badge_whose_timer_runs_out_takes_its_modifier(fight):
     ui, _, tiger = fight
     ui._apply_custom_effect(_bless_pick(duration={"seconds": 6}))
-    assert save_plan(tiger, "WIS", NEUTRAL).bonuses == (("Bless", Dice.parse("1d4")),)
+    assert save_plan(tiger, "WIS", NEUTRAL).bonuses == (
+        RollBonus("Bless", Dice.parse("1d4")),
+    )
     ui._advance_turn()  # the Tiger's turn
     ui._advance_turn()  # round 2: the round given on the Pirate's turn passes
     assert "Bless" not in tiger["conditions"]

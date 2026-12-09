@@ -317,7 +317,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Effects | 4 | Outcomes say whose rows they fire and how they read (CS-050, CS-049's `outcome`) | **Done** 2026-12-09 (R6): `outcomes.py` 163 → 436 lines, `firings.py` 364 → 249, `triggers.py` 628 → 573; DI-149 gone |
 | Effects | 5 | Typed payloads: `PendingAttack` to `Fight/`, `TriggerRow.option` (CS-049) | Not started; with the UI plan's 5.4 attack slice |
 | Effects | 6 | One type for "holds, doesn't, or ask the GM" | **Done** 2026-12-09 (R7): `judged.py` |
-| Effects | 7 | Named values for the plans' tuples | Not started |
+| Effects | 7 | Named values for the plans' tuples | **Done** 2026-12-09 (R8): `RollBonus`, `ExtraDamage`, `Uses` |
 | Effects | 8 | Sight as a field, not matched text (CS-051) | Not started |
 | Effects | 9 | The effect record's duration and repeat save typed (CS-048) | Not started |
 | Effects | 10 | Text built from values | Not started |
@@ -609,7 +609,11 @@ trigger, effect, save, modifier and structure tests pass. pyright on
   only at `0d3be5bb`.
 
 **Verify:** snapshot identical; tests; pyright on `Combat/`.
-**Status:** not started.
+**Status:** done (2026-12-09, R8). The snapshot is byte-identical against
+a new baseline: it now prints plans as their fields and the three records
+as lists, so the old tuples and the new records read alike. 1,865 related
+tests pass. pyright on `Combat/` is clean, and on `tests/` it gives the
+same 203 errors as HEAD.
 
 ### Step 8: Sight as a field, not matched text
 
@@ -772,6 +776,15 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-09, R8: Step 7 done, with two changes from its design. `Fight/`
+  has no damage part type of its own (`list[tuple[int, str]]` throughout),
+  so `reduced_damage` stays as it is. `Uses` reaches one step further than
+  `TriggerRow`: `effect_options.feature_uses` and `_trigger_row_uses`,
+  which make the pair, return a `Uses` too, so the pair has one shape from
+  where it's counted to where it's read. `ExtraDamage.damage_type` is a
+  `DamageType`, and `roll_extra_damage` turns it into the damage part's
+  text. None of the three records is logged. The tests that compared
+  bonuses, extras and uses with tuples now build the records.
 - 2026-12-09, R7: Step 6 done as designed. `Judged` and its two constants
   are in `Combat/Effects/judged.py`. `_gate_holds` and `_asked` return it,
   and `settled_saves`, `_firing` and `badge_hit_firings` read `.holds` and

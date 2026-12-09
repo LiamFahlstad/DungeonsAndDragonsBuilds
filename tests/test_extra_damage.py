@@ -45,7 +45,7 @@ from Combat.Fight.saves import (
     with_extra_damage,
 )
 from Combat.Effects.active_effects import find_effect, give_modifiers, note_origin
-from Combat.Effects.hits import HitPlan, hit_extras, hit_plan
+from Combat.Effects.hits import ExtraDamage, HitPlan, hit_extras, hit_plan
 from Combat.EncounterLogs import PUBLIC_KEY
 from Core.Definitions import DamageType
 from Core.Dice import Dice
@@ -168,7 +168,7 @@ def test_hunters_mark_adds_to_its_casters_hits_only():
     tiger = _with_badge("Tiger", "Hunter's Mark", MARK, caster="Hanna")
     hanna, drake = {"name": "Hanna", "conditions": []}, {"name": "Drake"}
     assert hit_plan(hanna, tiger, None) == HitPlan(
-        (("Hanna's Hunter's Mark", Dice.parse("1d6"), "Force"),)
+        (ExtraDamage("Hanna's Hunter's Mark", Dice.parse("1d6"), DamageType.FORCE),)
     )
     assert hit_plan(drake, tiger, True) == HitPlan()
     assert hit_plan(None, tiger, True) == HitPlan(), "no attacker, no caster"
@@ -189,7 +189,9 @@ def test_extra_damage_counts_only_while_its_badge_is_on():
 def test_divine_favor_adds_to_weapon_hits_and_notes_one_it_cant_tell():
     edmund = _with_badge("Edmund", "Divine Favor", FAVOR, caster="Edmund")
     weapon = hit_plan(edmund, None, True)
-    assert weapon.extras == (("Edmund's Divine Favor", Dice.parse("1d4"), "Radiant"),)
+    assert weapon.extras == (
+        ExtraDamage("Edmund's Divine Favor", Dice.parse("1d4"), DamageType.RADIANT),
+    )
     assert hit_plan(edmund, None, False) == HitPlan(), "an Unarmed Strike, a spell"
     unknown = hit_plan(edmund, None, None)
     assert unknown.extras == ()
@@ -221,8 +223,8 @@ def _dice(monkeypatch, d20s=(), **dice):
 def test_a_critical_hit_doubles_the_extra_dice_not_a_number(monkeypatch):
     plan = HitPlan(
         (
-            ("Hunter's Mark", Dice.parse("1d6"), "Force"),
-            ("Rage", Dice(bonus=2), "Slashing"),
+            ExtraDamage("Hunter's Mark", Dice.parse("1d6"), DamageType.FORCE),
+            ExtraDamage("Rage", Dice(bonus=2), DamageType.SLASHING),
         )
     )
     _dice(monkeypatch, d6s=(3, 5))

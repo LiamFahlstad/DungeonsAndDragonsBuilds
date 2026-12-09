@@ -399,11 +399,12 @@ def roll_bonuses(plan: RollPlan) -> tuple[int, tuple[str, ...]]:
     the notes saying so: "Bless: +3 (1d4)", "Half Cover: +2"."""
     total = 0
     notes = []
-    for label, amount in plan.bonuses:
+    for bonus in plan.bonuses:
+        amount = bonus.amount
         rolled = amount.roll()
         total += rolled
         shown = f"{rolled:+d}" if amount.is_flat else f"{rolled:+d} ({amount})"
-        notes.append(f"{label}: {shown}")
+        notes.append(f"{bonus.label}: {shown}")
     return total, tuple(notes)
 
 
@@ -579,7 +580,9 @@ def roll_extra_damage(
     not: "+4 Force (rolled at the table)"."""
     parts = []
     lines = []
-    for label, amount, damage_type in plan.extras:
+    for extra in plan.extras:
+        label, amount = extra.label, extra.amount
+        damage_type = extra.damage_type.value
         if label in plan.at_table:
             parts.append((amount.bonus, damage_type))
             lines.append(f"{label}: +{amount} {damage_type} (rolled at the table)")

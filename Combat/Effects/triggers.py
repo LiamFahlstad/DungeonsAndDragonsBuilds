@@ -256,7 +256,7 @@ def outcome_firings(
                 continue
             if row.trigger.once_per_turn and once_key in used_this_turn:
                 continue
-            if row.uses is not None and row.uses[0] <= 0:
+            if row.uses is not None and row.uses.left <= 0:
                 line = f"{row.name}: no uses left"
                 if line not in spent:
                     spent.append(line)
@@ -297,7 +297,7 @@ def hit_by_firings(
         )
         if firing is None:
             continue
-        if row.uses is not None and row.uses[0] <= 0:
+        if row.uses is not None and row.uses.left <= 0:
             spent.append(f"{row.name}: no uses left")
             continue
         found.append(firing)
@@ -331,7 +331,7 @@ def attack_roll_firings(
         for row in rows_of(owner):
             if row.trigger.event is not TriggerEvent.ATTACKS:
                 continue
-            if row.uses is not None and row.uses[0] <= 0:
+            if row.uses is not None and row.uses.left <= 0:
                 continue
             firing = _firing(
                 outcome,

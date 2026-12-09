@@ -50,7 +50,7 @@ from Combat.Effects.stats_in_use import (
 )
 from Combat.CombatUIQt.dialogs_mixin import _speed_text
 from Combat.CombatUIQt.player_view import _unit_details
-from Combat.Effects.firings import TriggerRow
+from Combat.Effects.firings import TriggerRow, Uses
 from Combat.Effects.outcomes import AttackOutcome
 from Combat.Effects.triggers import outcome_firings
 from Core.Definitions import Ability, Condition, CreatureSize, DamageType
@@ -801,7 +801,7 @@ def _tumble_firings(target: dict):
         trigger=tumble,
         conditions=("Prone",),
         what="Prone",
-        uses=(2, 2),
+        uses=Uses(2, 2),
         costs=True,
     )
     hit = AttackOutcome(kivi, target, True, damage_dealt=7)

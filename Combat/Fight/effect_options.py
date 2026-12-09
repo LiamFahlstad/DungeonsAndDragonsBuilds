@@ -26,7 +26,7 @@ from Combat.Arena.ranges import (
     weapon_range,
 )
 from Combat.Definitions import ActionCost
-from Combat.Effects.firings import TriggerRow
+from Combat.Effects.firings import TriggerRow, Uses
 from Core.Definitions import Condition
 from Core.Dice import Dice, step_at
 from Model.Content.CombatAdjustments import EffectSource, adjusted
@@ -1138,14 +1138,14 @@ def _mastery_options(char: dict, weapon: AbstractWeapon, sheet) -> list[EffectOp
     return options
 
 
-def feature_uses(char: dict, feature, sheet) -> tuple[int, int] | None:
-    """(uses left, uses at most) of a limited feature, counted as
+def feature_uses(char: dict, feature, sheet) -> Uses | None:
+    """The uses left and at most of a limited feature, counted as
     badge_text.py's feature_uses_text counts them."""
     if feature.uses is None:
         return None
     most = feature.number_of_uses(sheet) if sheet is not None else feature.uses.max_uses
     used = char.get("feature_uses_used", {}).get(feature.name, 0)
-    return max(most - used, 0), most
+    return Uses(max(most - used, 0), most)
 
 
 def row_uses_most(char: dict, name: str) -> int | None:
@@ -1183,8 +1183,8 @@ def _feature_option(char: dict, feature) -> EffectOption:
     notes = list(text.notes) + _unknown_number_notes(text, dc, bonus)
     parts = _roll_summary(text, dc, bonus, text.damage)
     if uses is not None:
-        parts.insert(0, f"{uses[0]}/{uses[1]}")
-        if uses[0] == 0:
+        parts.insert(0, f"{uses.left}/{uses.most}")
+        if uses.left == 0:
             notes.append("No uses left.")
     return EffectOption(
         name=feature.name,
@@ -1282,17 +1282,21 @@ def _described_feature_options(
         counted_as, counts_uses = effect.name, True
         used = char.get("feature_uses_used", {}).get(counted_as, 0)
         most = effect.uses_per_long_rest
-        uses = (max(most - used, 0), most)
+        uses = Uses(max(most - used, 0), most)
     else:
         counts_uses = owner.uses is not None and effect.spends_use
         uses = feature_uses(char, owner, sheet) if counts_uses else None
     spent = effect.uses_spent if counts_uses else 1
     lead, lead_notes = [], []
     if uses is not None:
-        lead.append(f"{uses[0]}/{uses[1]}" + (f", {spent} a use" if spent > 1 else ""))
-        if uses[0] < spent:
+        lead.append(
+            f"{uses.left}/{uses.most}" + (f", {spent} a use" if spent > 1 else "")
+        )
+        if uses.left < spent:
             lead_notes.append(
-                "No uses left." if uses[0] == 0 else f"{spent} needed, {uses[0]} left."
+                "No uses left."
+                if uses.left == 0
+                else f"{spent} needed, {uses.left} left."
             )
     source = EffectSource(feature.name, feature=feature, spell=spell)
     options = [
@@ -1889,14 +1893,13 @@ def regained_uses(char: dict, regain: CombatRegain) -> int:
     )
     if uses is None:
         return 0
-    left, most = uses
-    goal = most if regain.up_to is None else min(regain.up_to, most)
-    back = max(goal - left, 0)
+    goal = uses.most if regain.up_to is None else min(regain.up_to, uses.most)
+    back = max(goal - uses.left, 0)
     return back if regain.count is None else min(back, regain.count)
 
 
-def _trigger_row_uses(char: dict, option: EffectOption) -> tuple[int, int] | None:
-    """(uses left, uses at most) of what a triggered row spends: a feature's
+def _trigger_row_uses(char: dict, option: EffectOption) -> Uses | None:
+    """The uses left and at most of what a triggered row spends: a feature's
     uses, or a monster's limited action (none left once it's spent). None
     when it spends nothing counted."""
     if option.kind == FEATURE and option.counts_uses:
@@ -1911,13 +1914,13 @@ def _trigger_row_uses(char: dict, option: EffectOption) -> tuple[int, int] | Non
             if uses is None or option.uses_spent == 1:
                 return uses
             # As many uses of the row as its cost allows (2 Focus Points each).
-            return uses[0] // option.uses_spent, uses[1] // option.uses_spent
+            return Uses(uses.left // option.uses_spent, uses.most // option.uses_spent)
         most = row_uses_most(char, name)  # its own count (Magic Initiate's Shield)
         if most is None:
             return None
         used = char.get("feature_uses_used", {}).get(name, 0)
-        return max(most - used, 0), most
+        return Uses(max(most - used, 0), most)
     action = option.monster_action
     if action is not None and action.is_limited:
-        return (0, 1) if is_spent(char, action) else (1, 1)
+        return Uses(0, 1) if is_spent(char, action) else Uses(1, 1)
     return None

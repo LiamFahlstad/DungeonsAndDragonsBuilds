@@ -72,6 +72,14 @@ class PendingAttack:
 
 
 @dataclass(frozen=True)
+class Uses:
+    """A row's counted uses: how many are left, and how many at most."""
+
+    left: int
+    most: int
+
+
+@dataclass(frozen=True)
 class TriggerRow:
     """A row a combatant has with a trigger, as the picker builds it for
     them now (effect_options.triggered_rows): its name, what it gives (the
@@ -87,7 +95,7 @@ class TriggerRow:
     trigger: CombatTrigger
     conditions: tuple[str, ...] = ()
     what: str = ""
-    uses: tuple[int, int] | None = None
+    uses: Uses | None = None
     costs: bool = False
     option: object = field(default=None, compare=False)
     action: str | None = None
@@ -171,8 +179,8 @@ class HitFiring:
         if self.row.damage_reduction is not None:
             parts.append(f"Takes {self.row.damage_reduction} off the damage.")
         if self.row.uses is not None:
-            left, most = self.row.uses
-            parts.append(f"{left} of {most} uses left.")
+            uses = self.row.uses
+            parts.append(f"{uses.left} of {uses.most} uses left.")
         target = self.target["name"]
         aim = self.row.trigger.aim
         if aim is TriggerAim.ANOTHER:

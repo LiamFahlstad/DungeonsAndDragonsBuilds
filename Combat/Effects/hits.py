@@ -9,6 +9,7 @@ Hit. Qt-free.
 from collections.abc import Mapping
 from dataclasses import dataclass
 
+from Core.Definitions import DamageType
 from Core.Dice import Dice
 from Model.Content.CombatModifiers import (
     AttackKind,
@@ -126,14 +127,23 @@ def extra_text(modifier: HitExtra) -> str:
 
 
 @dataclass(frozen=True)
-class HitPlan:
-    """What a hit deals on top of its own damage: `extras`, (label, amount,
-    damage type) each, ("Gabriel's Hunter's Mark", 1d6, "Force"), rolled
-    where the damage is, and doubled on a Critical Hit; and what could come
-    with it but isn't counted, for the GM. `at_table`: the labels whose
-    amount is a total rolled at the table (4), to add as it is."""
+class ExtraDamage:
+    """Damage a hit deals on top of its own, by what gives it: Gabriel's
+    Hunter's Mark's 1d6 Force."""
 
-    extras: tuple[tuple[str, Dice, str], ...] = ()
+    label: str
+    amount: Dice
+    damage_type: DamageType
+
+
+@dataclass(frozen=True)
+class HitPlan:
+    """What a hit deals on top of its own damage: `extras`, rolled where the
+    damage is, and doubled on a Critical Hit; and what could come with it
+    but isn't counted, for the GM. `at_table`: the labels whose amount is a
+    total rolled at the table (4), to add as it is."""
+
+    extras: tuple[ExtraDamage, ...] = ()
     notes: tuple[str, ...] = ()
     at_table: tuple[str, ...] = ()
 
@@ -153,13 +163,13 @@ def hit_plan(
     label (principle 13); one counts whatever the rest would decide, as
     the GM typing it is the GM deciding it applies."""
     rolled = rolled or {}
-    extras: list[tuple[str, Dice, str]] = []
+    extras: list[ExtraDamage] = []
     notes: list[str] = []
     at_table: list[str] = []
     for label, modifier in hit_extras(attacker, target):
-        kind = modifier.damage_type.value
+        kind = modifier.damage_type
         if label in rolled:
-            extras.append((label, Dice(bonus=rolled[label]), kind))
+            extras.append(ExtraDamage(label, Dice(bonus=rolled[label]), kind))
             at_table.append(label)
             continue
         weapons_only = modifier.attacks == AttackKind.WEAPON
@@ -168,7 +178,7 @@ def hit_plan(
         if modifier.when or (weapons_only and weapon_attack is None):
             notes.append(f"{label} (not counted): {extra_text(modifier)}")
         else:
-            extras.append((label, modifier.amount, kind))
+            extras.append(ExtraDamage(label, modifier.amount, kind))
     return HitPlan(tuple(extras), tuple(notes), tuple(at_table))
 
 

@@ -38,7 +38,7 @@ from Combat.Fight.monster_effect_text import (
 )
 from Combat.Fight.saves import CustomEffect
 from Combat.CombatUIQt.trigger_prompt import TriggerPrompt
-from Combat.Effects.firings import TriggerChoice, TriggerMode, TriggerRow
+from Combat.Effects.firings import TriggerChoice, TriggerMode, TriggerRow, Uses
 from Combat.Effects.outcomes import AttackOutcome
 from Combat.Effects.triggers import kind_fits, outcome_firings
 from Combat.Monsters.CR_2.monsters import Ogre
@@ -218,7 +218,7 @@ def test_an_attacks_kind_fits_what_a_trigger_asks_for(wanted, kind, fits):
 KIVI = {"name": "Kivi", "conditions": [], "hp": 27, "max_hp": 27, "_is_player": True}
 
 
-def _row(uses=(2, 2), trigger=TUMBLE, costs=True) -> TriggerRow:
+def _row(uses: Uses | None = Uses(2, 2), trigger=TUMBLE, costs=True) -> TriggerRow:
     return TriggerRow(
         name="Hill's Tumble",
         trigger=trigger,
@@ -283,7 +283,7 @@ def test_with_no_damage_dealt_it_gives_nothing():
 
 
 def test_with_no_uses_left_it_gives_nothing_and_says_so():
-    assert _fire(_hit(_ogre()), row=_row(uses=(0, 2))) == (
+    assert _fire(_hit(_ogre()), row=_row(uses=Uses(0, 2))) == (
         [],
         ["Hill's Tumble: no uses left"],
     )
@@ -378,12 +378,12 @@ def test_kivis_rows_with_a_trigger():
         "Hill's Tumble",
         TUMBLE,
         ("Prone",),
-        (2, 2),
+        Uses(2, 2),
         True,
     )
     kivi["feature_uses_used"] = {"Giant Ancestry": 1}
     tumble = next(r for r in triggered_rows(kivi) if r.name == "Hill's Tumble")
-    assert tumble.uses == (1, 2)
+    assert tumble.uses == Uses(1, 2)
 
 
 # ---------------------------------------------------------------------------

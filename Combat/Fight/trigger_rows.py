@@ -27,7 +27,7 @@ def free_castings_first(rows: list[TriggerRow]) -> list[TriggerRow]:
         option = option_of(row)
         if option is None or option.kind != FEATURE or not option.spell_name:
             return None
-        return row.uses[0] if row.uses is not None else None
+        return row.uses.left if row.uses is not None else None
 
     spells, free_left = set(), set()
     for row in rows:

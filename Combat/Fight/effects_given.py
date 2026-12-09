@@ -492,13 +492,13 @@ def with_hit_extras(
     in_total: list[str] = []
     if effect.typed_damage:
         in_total = [
-            f"{label}: not rolled, as the damage total typed has it"
-            for label, _, _ in plan.extras
-            if label not in plan.at_table
+            f"{extra.label}: not rolled, as the damage total typed has it"
+            for extra in plan.extras
+            if extra.label not in plan.at_table
         ]
         plan = replace(
             plan,
-            extras=tuple(e for e in plan.extras if e[0] in plan.at_table),
+            extras=tuple(e for e in plan.extras if e.label in plan.at_table),
             notes=(),
         )
     extra, lines = roll_extra_damage(plan, critical)

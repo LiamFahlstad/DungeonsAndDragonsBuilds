@@ -25,7 +25,7 @@ from Combat.Effects.active_effects import (
     unlink_concentration,
 )
 from Combat.Effects.modifiers import modifiers_on
-from Combat.Effects.roll_plans import save_plan
+from Combat.Effects.roll_plans import RollBonus, save_plan
 from Core.Definitions import Die
 from Core.Dice import Dice
 from tests._combat_ui import make_ui
@@ -65,7 +65,7 @@ def _blessed(char) -> bool:
     bonuses = save_plan(char, "WIS", NEUTRAL).bonuses
     has = "Bless" in char["conditions"]
     assert has == (find_effect(char, "Bless") is not None)
-    assert has == (bonuses == (("Bless", Dice(1, Die.D4)),))
+    assert has == (bonuses == (RollBonus("Bless", Dice(1, Die.D4)),))
     return has
 
 

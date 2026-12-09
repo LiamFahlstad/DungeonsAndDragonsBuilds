@@ -59,7 +59,7 @@ def coming_damage_firings(
             why.append(f"it's {kinds} damage")
         if row.takes_reaction and (reaction_lack(owner) is not None or is_dead(owner)):
             continue
-        if row.uses is not None and row.uses[0] <= 0:
+        if row.uses is not None and row.uses.left <= 0:
             spent.append(f"{row.name}: no uses left")
             continue
         if trigger.asks:
@@ -106,7 +106,7 @@ def drop_firings(
                 f" damage past 0, Hit Point maximum {maximum})"
             )
             continue
-        if row.uses is not None and row.uses[0] <= 0:
+        if row.uses is not None and row.uses.left <= 0:
             spent.append(f"{row.name}: no uses left")
             continue
         found.append(
