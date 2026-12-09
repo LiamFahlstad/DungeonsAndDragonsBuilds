@@ -37,7 +37,7 @@ from Combat.Monsters.CR_5.monsters_homebrew import MiraPrincessOfTheLoop
 from Combat.Monsters.CR_6.monsters_homebrew import ManifestationOfDurmor
 from Combat.Monsters.CR_8.monsters import FrostGiant
 from Combat.Monsters.CR_9.monsters_homebrew import TheBellSaint
-from Combat.PlayerCombatant import combatant_from_stat_block
+from Combat.Fight.new_combatant import combatant_from_stat_block
 from Core.Definitions import Ability, DamageType
 from Core.Rules import SPELL_SAVE_DC_BASE
 from Model.Content.ActionType import ActionType

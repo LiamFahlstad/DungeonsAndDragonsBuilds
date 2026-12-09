@@ -134,7 +134,7 @@ def test_the_features_say_what_rolling_initiative_gives():
 
 @pytest.fixture
 def kivi():
-    from Combat.PlayerCombatant import combatant_from_character
+    from Combat.Fight.new_combatant import combatant_from_character
 
     return combatant_from_character(Kivi().build())
 

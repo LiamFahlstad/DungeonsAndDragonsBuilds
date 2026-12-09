@@ -358,7 +358,7 @@ def test_an_attack_of_unknown_kind_asks():
 
 def test_kivis_rows_with_a_trigger():
     sheet = Kivi().build()
-    from Combat.PlayerCombatant import combatant_from_character
+    from Combat.Fight.new_combatant import combatant_from_character
 
     kivi = combatant_from_character(sheet)
     # Uncanny Metabolism comes with rolling Initiative (6.7) and Deflect

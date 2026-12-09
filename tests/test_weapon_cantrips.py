@@ -44,7 +44,7 @@ from Combat.Fight.attack_rolls import parse_attack_roll
 from Combat.Fight.effect_options import pick_attack_range, spell_options
 from Combat.Fight.picked import picked_effect
 from Combat.Monsters.CR_2.monsters import Ogre
-from Combat.PlayerCombatant import combatant_from_character
+from Combat.Fight.new_combatant import combatant_from_character
 from Core.Definitions import Ability, CharacterClass, DamageType
 from Model.Content.CombatEffect import CombatEffect, EffectRoll, WeaponAttack
 from tests._combat_ui import make_ui

@@ -36,8 +36,8 @@ from Model.Creatures.MonsterAbilities import (
     SavingThrowEffect,
 )
 from Combat.Rules import Rule, group_by_category, load_rules
-from Combat.PlayerCombatant import weapon_summary
-from Combat.WildShape import current_form
+from Combat.Fight.new_combatant import weapon_summary
+from Combat.Fight.wild_shape import current_form
 from Combat.Effects.stats_in_use import (
     hit_point_maximum,
     hit_point_maximum_text,
@@ -405,7 +405,7 @@ def _add_ability_score_table(panel: _InfoPanel, char: dict):
 def _add_player_details(panel: _InfoPanel, char: dict):
     sb = char.get("_stat_block")
     _add_player_summary(panel, char)
-    # In a Wild Shape form, the form's skills (Combat/WildShape.py) are shown
+    # In a Wild Shape form, the form's skills (Combat/Fight/wild_shape.py) are shown
     # with its stat block instead.
     if sb and current_form(char) is None:
         _add_player_skill_table(panel, sb)

@@ -63,7 +63,7 @@ from CharacterContent.Features.SubClassFeatures.Paladin.PaladinVengeanceFeatures
 )
 from Combat.Fight.effect_options import effect_options, feature_options
 from Combat.Fight.saves import HEALING
-from Combat.PlayerCombatant import combatant_from_character
+from Combat.Fight.new_combatant import combatant_from_character
 from Core.Definitions import (
     Ability,
     CharacterClass,

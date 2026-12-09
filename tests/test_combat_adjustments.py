@@ -340,7 +340,7 @@ def _wei():
     from Builds.Examples.Y2024_Monk_OpenHand_WeiStonefist import (
         Y2024MonkOpenHandWeiStonefistCharacterBuilder,
     )
-    from Combat.PlayerCombatant import combatant_from_character
+    from Combat.Fight.new_combatant import combatant_from_character
 
     return combatant_from_character(
         Y2024MonkOpenHandWeiStonefistCharacterBuilder().build()

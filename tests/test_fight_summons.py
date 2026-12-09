@@ -19,9 +19,9 @@ from Combat.Fight.summons import (
     summon_owner,
     summon_source,
 )
-from Combat.PlayerCombatant import combatant_from_character
+from Combat.Fight.new_combatant import combatant_from_character
 from Combat.Logs.player_log import LONG_REST, log_ref
-from Combat.Summons import CHOICE_KEY, create, feature_summons
+from Combat.Fight.summoning import CHOICE_KEY, create, feature_summons
 from Model.Character import Character
 from Model.Content.Summons import SummonContext
 from tests._snapshot_helpers import build

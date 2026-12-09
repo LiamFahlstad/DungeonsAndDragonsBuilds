@@ -49,7 +49,7 @@ from Combat.Effects.firings import Firing, HitFiring, OpportunityAttack, Pending
 from Combat.Effects.outcomes import AttackOutcome, DropOutcome, Outcome, TriggerOutcome
 from Combat.Rules import Rule
 from Combat.Encounters.scenario import CombatScenario
-from Combat.Summons import SummonOption
+from Combat.Fight.summoning import SummonOption
 from Model.Content.CombatEffect import CombatPush
 from Model.Content.Feature import Feature
 from Model.Creatures.Combatants import BasicCombatantData

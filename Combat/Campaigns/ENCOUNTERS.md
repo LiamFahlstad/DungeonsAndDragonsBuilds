@@ -135,7 +135,7 @@ Artificer's Reanimated Companion and the Drakewarden Ranger's Drake Companion)
 can summon it in any encounter they take part in, without a line in
 `encounters.py`. It isn't in the log when it's set up: it joins the fight when it's
 summoned, as "<character>'s <feature>" (e.g. "Hanna's Drake Companion",
-numbered " 2", " 3" when one owner has several). Combat/Summons.py has the
+numbered " 2", " 3" when one owner has several). Combat/Fight/summoning.py has the
 details.
 
 - **Initiative:** it has no row of its own. It takes its turn right after its

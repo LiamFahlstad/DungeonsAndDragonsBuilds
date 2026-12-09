@@ -23,10 +23,10 @@ import Combat.Encounters.party_allies as PartyAllies
 from Combat.Definitions import Action
 from Combat.Encounters.config import CombatantSpec
 from Combat.Logs.files import read_json
-from Combat.PlayerCombatant import combatant_from_stat_block
+from Combat.Fight.new_combatant import combatant_from_stat_block
 from Combat.Logs.player_log import has_round_events, round_events
 from Combat.Encounters.scenario import CombatScenario
-from Combat.Summons import SOURCE_KEY, SPEC_KEY, create, source_for
+from Combat.Fight.summoning import SOURCE_KEY, SPEC_KEY, create, source_for
 from Model.Character import Character
 from Model.Content.Summons import SummonContext
 

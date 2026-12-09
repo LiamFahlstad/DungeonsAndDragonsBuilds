@@ -6,7 +6,7 @@ sheets (Combat/Logs/player_log.py). The short-rest window logs each regain and
 asks for the heals (Combat/CombatUIQt/rest.py)."""
 
 from Combat.Effects.always_on import features_of
-from Combat.PlayerCombatant import max_pact_slots
+from Combat.Fight.new_combatant import max_pact_slots
 from Model.Content.Feature import RegainedOn
 
 from .health import DEAD, Regained, death_state, regain_hit_points

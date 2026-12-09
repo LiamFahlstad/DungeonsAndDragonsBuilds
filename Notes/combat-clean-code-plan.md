@@ -168,7 +168,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Arena | 10 | Docstrings say what and when | **Done** 2026-12-09 (R24) |
 | Arena | 11 | Close the area: full suite, review, smells | **Done** 2026-12-09 (R25) |
 | Loose | 0 | Safety net: snapshot, test and pyright baseline | **Done** 2026-12-09 |
-| Loose | 1 | Into packages (the UI plan's 10b): the side readers to `Effects/sides.py`, `Logs/`, `Encounters/`, `Fight/`, `Data/` | Started: 1a, 1b, 1c **done** 2026-12-10 |
+| Loose | 1 | Into packages (the UI plan's 10b): the side readers to `Effects/sides.py`, `Logs/`, `Encounters/`, `Fight/`, `Data/` | Started: 1a-1d **done** 2026-12-10 |
 | Loose | 2 | One rule, one place: a log's rounds (CS-054), what carries over, matching a wanted name, a combatant's name, an id's title, the registries | Not started |
 | Loose | 3 | Closed sets as enums: a player-log entry's type, a difficulty | Not started |
 | Loose | 4 | Named records for the tuples and the dicts with known keys | Not started |
@@ -1086,6 +1086,16 @@ scripts among them); the paths in 18 docstrings and docs (HOWTO.md,
 byte-identical, 4,934 tests pass (the area's and every touched test file),
 the suite collects, pyright on `Combat/` is clean, every campaign checks,
 and `python -m Combat.Encounters.difficulty` runs.
+1d done (2026-12-10): `Fight/new_combatant.py` and `Fight/summoning.py`
+are the two renamed modules, and `WildShape.py` is merged into
+`Fight/wild_shape.py` (form first, then the fight's part, one docstring
+saying both, by `merge_wild_shape.py`). All 61 definitions of the four
+old files have an identical AST. 51 importers rewritten; the paths in 19
+docstrings followed (four in `Model/` and `CharacterContent/`).
+`NAME_CLASHES` is empty. The modules that import the merged one
+(`cascade`, `replay`, `rebuild`, `summons`, `damage`, `fight`, `log`)
+import cleanly. Snapshot byte-identical, 4,639 tests pass, the suite
+collects, pyright clean, and the three skill scripts start.
 
 ### Step 2: One rule, one place
 

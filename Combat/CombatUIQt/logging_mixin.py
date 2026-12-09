@@ -21,7 +21,7 @@ from Combat.Logs.encounter_log import (
     write_log,
 )
 from Combat.Logs.files import read_json, write_json
-from Combat.PlayerCombatant import combatant_from_character
+from Combat.Fight.new_combatant import combatant_from_character
 from Combat.Logs.player_log import has_round_events, session_label
 from Combat.Encounters.scenario import CombatScenario
 from Combat.Effects.stats_in_use import hit_point_maximum

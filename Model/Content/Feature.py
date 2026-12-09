@@ -521,7 +521,7 @@ class Feature(Effect):
         summons to fight beside the character (e.g. a Reanimated Companion,
         a Drake Companion): their stat block, choices, lifetime and cost
         (Model/Content/Summons.py), so the combat simulator can summon them
-        in the character's encounters (Combat/Summons.py). Return [] (default)
+        in the character's encounters (Combat/Fight/summoning.py). Return [] (default)
         for features that summon nothing."""
         return []
 

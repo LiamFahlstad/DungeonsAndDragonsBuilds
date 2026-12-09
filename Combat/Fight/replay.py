@@ -6,7 +6,7 @@ that do can all use it."""
 
 from Combat.Definitions import Action
 from Combat.Effects.always_on import feature_named
-from Combat.WildShape import assume_form, leave_form
+from Combat.Fight.wild_shape import assume_form, leave_form
 
 from .effect_options import row_uses_most
 from .health import ALIVE, death_state, resync_bloodied

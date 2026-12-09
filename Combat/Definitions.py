@@ -51,10 +51,10 @@ class Action(str, Enum):
     # maximum ends (Aid): {"hp_delta": -3, "reason": "Aid", "target_name": ...}.
     LOSE_HIT_POINTS = "lose_hit_points"
     # A Druid taking on a Wild Shape form ({"form": "Brown Bear"}) or
-    # leaving it (Combat/WildShape.py).
+    # leaving it (Combat/Fight/wild_shape.py).
     WILD_SHAPE = "wild_shape"
     LEAVE_WILD_SHAPE = "leave_wild_shape"
-    # A player's summons coming out or leaving the fight (Combat/Summons.py),
+    # A player's summons coming out or leaving the fight (Combat/Fight/summoning.py),
     # logged on their owner with {"source": "feature:Drake Companion",
     # "choice": ..., "slot": ..., "names": [...]}; a summon made before the
     # fight adds "before_combat": True, one replaced by another

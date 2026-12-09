@@ -124,7 +124,7 @@ _PARTIES: dict[str, list[dict]] = {}
 def campaign_party(campaign_name: str) -> list[dict]:
     """The campaign's party members, as the combat UI's combatants (built
     once per run)."""
-    from Combat.PlayerCombatant import combatant_from_character
+    from Combat.Fight.new_combatant import combatant_from_character
     from Combat.Encounters.campaigns import CAMPAIGNS
 
     if campaign_name not in _PARTIES:

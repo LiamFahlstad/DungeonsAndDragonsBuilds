@@ -342,10 +342,7 @@ def _check_allowlist(found: set, allowlist: set, rule: str, fix: str) -> None:
 # which step 10 moves into packages.
 KEPT_IN_COMBAT = {"CHEATSHEET.md", "Definitions.py"}
 LOOSE_IN_COMBAT = {
-    "PlayerCombatant.py",
     "Rules.py",
-    "Summons.py",
-    "WildShape.py",
     "monsters_raw.json",
     "rules.json",
 }
@@ -371,10 +368,7 @@ REPEATED_BY_DESIGN = {
 
 # Module names under Combat/ that clash today, ignoring case and "_": the
 # name -> every module that has it.
-NAME_CLASHES: dict[str, set[str]] = {
-    "summons": {"Combat/Fight/summons.py", "Combat/Summons.py"},
-    "wildshape": {"Combat/Fight/wild_shape.py", "Combat/WildShape.py"},
-}
+NAME_CLASHES: dict[str, set[str]] = {}
 
 
 def _name_clashes() -> dict[str, set[str]]:

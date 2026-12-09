@@ -39,7 +39,7 @@ from CharacterContent.Features.SubClassFeatures.Artificer.ArtificerReanimatorFea
 from Combat.Campaigns.TimeLoopPR.campaign import CAMPAIGN
 from Combat.Fight.effect_options import effect_options, feature_options
 from Combat.Fight.saves import ATTACK_ROLL, HEALING, SAVING_THROW, TEMP_HP
-from Combat.PlayerCombatant import combatant_from_character
+from Combat.Fight.new_combatant import combatant_from_character
 from Core.Definitions import Ability, CharacterClass, DamageType
 from Model.Content.CombatEffect import (
     CombatCondition,

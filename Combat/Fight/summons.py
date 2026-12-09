@@ -3,7 +3,7 @@ step 5.3, summons): whose summon a combatant is, which of a player's summons
 a feature made, whether there's room for another, the summons a player could
 have out before the fight, and the ones the last encounter left out that come
 back in this one. The summons themselves (made, numbered, placed after their
-owners, carried over) are Combat/Summons.py. A summon leaving the fight,
+owners, carried over) are Combat/Fight/summoning.py. A summon leaving the fight,
 vanishing at 0 Hit Points or dropping with its owner is here too, logged
 (R45); the combat window summons and dismisses them and builds their menus
 (SummonsMixin)."""
@@ -15,7 +15,7 @@ import Combat.Logs.player_log as PlayerLog
 from Combat.Definitions import Action, CombatStatus, Phase
 from Combat.Effects.active_effects import held_by_concentration
 from Combat.Logs.files import read_json
-from Combat.Summons import (
+from Combat.Fight.summoning import (
     CHOICE_KEY,
     SLOT_KEY,
     VANISHED_REASON,

@@ -41,7 +41,7 @@ from Combat.Fight.effect_options import (
 )
 from Combat.Fight.saves import STANDARD_ACTION
 from Combat.Effects.roll_plans import attack_plan, save_plan
-from Combat.PlayerCombatant import combatant_from_character
+from Combat.Fight.new_combatant import combatant_from_character
 from Combat.Logs.encounter_log import TURN_PREFIX
 from Combat.Logs.player_log import is_round_key
 from Model.Content.StandardActions import (

@@ -1,5 +1,5 @@
 """Wild Shape mixin for CombatAppQt: a Druid taking on one of their Beast
-forms and leaving it (the dict side is Combat/WildShape.py).
+forms and leaving it (the dict side is Combat/Fight/wild_shape.py).
 
 Wild Shape is used from Enable Feature or from the Druid's card menu, which
 lists their forms. It spends a use and a Bonus Action (the uses left and the form's
@@ -21,7 +21,7 @@ from CharacterContent.Features.ClassFeatures.Druid.WildShapeForms import (
 )
 from Combat.Definitions import Action
 from Combat.Effects.active_effects import note_origin
-from Combat.WildShape import (
+from Combat.Fight.wild_shape import (
     assume_form,
     current_form,
     known_forms,

@@ -57,7 +57,7 @@ from Combat.Fight.player_knowledge import may_read_log_line, note_health
 from Combat.Fight.saves import CustomEffect
 from Combat.Encounters.config import CombatantSpec
 from Combat.Logs.encounter_log import prepare_log, scenario_log_path
-from Combat.PlayerCombatant import combatant_from_stat_block
+from Combat.Fight.new_combatant import combatant_from_stat_block
 from Combat.Logs.player_log import is_round_key
 from Combat.Encounters.scenario import CombatScenario
 from Core.Definitions import DamageType

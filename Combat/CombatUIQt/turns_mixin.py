@@ -28,7 +28,7 @@ from Combat.Logs.player_log import has_round_events
 from Model.Content.CombatModifiers import AtTurnEnd, AtTurnStart
 
 from Combat.Effects.outcomes import InitiativeOutcome
-from Combat.Summons import follows_owner, numbered, place_after_owners
+from Combat.Fight.summoning import follows_owner, numbered, place_after_owners
 
 from Combat.Fight.rebuild import ad_hoc_combatant, note_start
 from Combat.Effects.ability_scores import ability_modifier_of
@@ -262,7 +262,7 @@ class TurnsMixin(CombatWindowState):
 
     def _initiative_row_units(self) -> list[list[dict]]:
         """The turns that roll initiative: all but players' summons that go
-        right after their owner (Combat/Summons.py). One that rolls its own
+        right after their owner (Combat/Fight/summoning.py). One that rolls its own
         (SummonTurn.OWN_INITIATIVE) rolls with the monsters."""
         return [
             unit

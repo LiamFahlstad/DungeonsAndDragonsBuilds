@@ -45,7 +45,7 @@ from Combat.Definitions import Action
 from Combat.Effects.active_effects import KEY as ACTIVE_EFFECTS_KEY
 from Combat.Fight.combatant import FROM_KEY, START_KEY, DefinitionKind
 from Combat.Logs.files import read_json, write_json
-from Combat.PlayerCombatant import combatant_from_stat_block
+from Combat.Fight.new_combatant import combatant_from_stat_block
 from Combat.Logs.player_log import ENCOUNTER, has_round_events, log_ref, round_events
 from Core.Dice import Dice
 
@@ -167,7 +167,7 @@ def prepared_log(scenario, players: list[str], sheets: dict | None = None) -> di
     encounter can bring them to how they are now; then the encounter's own
     allies, on the party's side. Players' summons aren't in it: they join
     when they're summoned, or when one is still out from an earlier
-    encounter (Combat/Summons.py). `sheets` (the party's Characters by name)
+    encounter (Combat/Fight/summoning.py). `sheets` (the party's Characters by name)
     is accepted for the callers that pass it; older logs were prepared with a
     hidden companion for each player from them."""
     return {

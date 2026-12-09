@@ -26,8 +26,8 @@ from Combat.Fight.saves import CustomEffect
 from Combat.Fight.spells import active_spell_record
 from Combat.Fight.step import Step
 from Combat.Fight.wild_shape import can_cast_or_say
-from Combat.PlayerCombatant import combatant_from_character
-from Combat.WildShape import assume_form, form_badge
+from Combat.Fight.new_combatant import combatant_from_character
+from Combat.Fight.wild_shape import assume_form, form_badge
 from Model.Content.CombatModifiers import HitPointMaximum
 from tests._snapshot_helpers import build
 

@@ -7,7 +7,7 @@ import inspect
 import pkgutil
 
 import Combat.Monsters
-from Combat.PlayerCombatant import combatant_from_stat_block
+from Combat.Fight.new_combatant import combatant_from_stat_block
 from Model.Creatures.Combatants import ExtendedCombatantData
 from Model.Creatures.MonsterStatText import (
     DEFAULTS,

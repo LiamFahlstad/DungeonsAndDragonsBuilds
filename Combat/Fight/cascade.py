@@ -36,7 +36,12 @@ from Combat.Effects.active_effects import (
 )
 from Combat.Effects.modifiers import has_condition, loses_dodge
 from Combat.Effects.stats_in_use import hit_point_maximum
-from Combat.WildShape import current_form, form_badge, leave_form, wild_shape_feature
+from Combat.Fight.wild_shape import (
+    current_form,
+    form_badge,
+    leave_form,
+    wild_shape_feature,
+)
 from Core.Definitions import Condition
 from Model.Content.CombatModifiers import EndEvent, EndsWhen, modifier_from_dict
 from Model.Content.StandardActions import DASH, DODGE

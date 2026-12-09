@@ -32,7 +32,7 @@ from Combat.Arena.senses import sees
 from Combat.Definitions import Phase
 from Combat.Effects.hits import makes_critical_hit
 from Combat.Effects.sight import UNKNOWN, Seen
-from Combat.Summons import place_after_owners
+from Combat.Fight.summoning import place_after_owners
 
 from .auras import aura_modifiers, pack_tactics, with_auras
 from .health import DEAD, death_state

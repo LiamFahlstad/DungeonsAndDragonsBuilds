@@ -5,7 +5,7 @@ shows and what changes during a fight (HP, conditions, ...).
 combatant_from_stat_block() builds a monster's from its stat block, which is
 also how a prepared encounter log stores its starting combatants
 (Combat/Logs/encounter_log.py) and a player's summon starts as
-(Combat/Summons.py). combatant_from_character() builds a player's from their
+(Combat/Fight/summoning.py). combatant_from_character() builds a player's from their
 Character. The Character itself rides along under "_stat_block", so anything
 the dict doesn't hold is asked of it. Nothing here imports Qt, so it can be tested and
 snapshotted (tests/test_combatant_snapshots.py).
@@ -71,7 +71,7 @@ def combatant_from_stat_block(combatant: BasicCombatantData) -> dict:
         # Off the players' screen until the GM reveals it (player_view.py).
         char["hidden_from_players"] = True
     if combatant.summon_of:
-        # A player's summon, which acts after them (Combat/Summons.py).
+        # A player's summon, which acts after them (Combat/Fight/summoning.py).
         char["summon_of"] = combatant.summon_of
     if isinstance(combatant, ExtendedCombatantData):
         char.update(

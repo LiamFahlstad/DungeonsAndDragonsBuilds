@@ -40,7 +40,7 @@ from Combat.Fight.saves import (
 from Combat.Monsters.CR_1.monsters import Ghoul
 from Combat.Monsters.CR_21.monsters import Lich
 from Combat.Monsters.CR_7.monsters import MindFlayer
-from Combat.PlayerCombatant import (
+from Combat.Fight.new_combatant import (
     combatant_from_character,
     combatant_from_stat_block,
 )

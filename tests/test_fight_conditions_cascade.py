@@ -25,8 +25,8 @@ from Combat.Fight.fight import Fight
 from Combat.Fight.logger import RecordingLogger
 from Combat.Fight.spells import active_spell_record
 from Combat.Fight.step import Step
-from Combat.PlayerCombatant import combatant_from_character
-from Combat.WildShape import assume_form, current_form, form_badge
+from Combat.Fight.new_combatant import combatant_from_character
+from Combat.Fight.wild_shape import assume_form, current_form, form_badge
 from tests._snapshot_helpers import build
 
 # Circle of the Moon Druid 3 (Wild Shape costs a Bonus Action).

@@ -94,7 +94,7 @@ TEXT_READERS: dict[tuple[str, str], str] = {
     ("Combat/Fight/effect_options.py", "_NAME_ALONE"): "log",
     ("Combat/Logs/encounter_log.py", "TURN_PREFIX"): "log",
     # A Wild Shape form's shown senses say the Druid's Passive Perception.
-    ("Combat/WildShape.py", "_PASSIVE_PERCEPTION"): "log",
+    ("Combat/Fight/wild_shape.py", "_PASSIVE_PERCEPTION"): "log",
     # Card display: the level an origin label names, damage types coloured,
     # a gear label made an id.
     ("Presentation/FeatureCards.py", "_LEVEL_LABEL"): "log",
@@ -155,7 +155,7 @@ TEXT_READERS: dict[tuple[str, str], str] = {
     ("Combat/Fight/monster_actions.py", "first_number"): (
         "later: a player's AC as a number, from the sheet's AC sentence"
     ),
-    ("Combat/WildShape.py", "_MATERIAL_COST"): (
+    ("Combat/Fight/wild_shape.py", "_MATERIAL_COST"): (
         "later: a spell's Material component costs GP, from its text"
     ),
 }

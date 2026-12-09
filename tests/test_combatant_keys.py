@@ -15,14 +15,15 @@ from pathlib import Path
 import pytest
 
 import Combat.Monsters as Monsters
-from Combat import Summons, WildShape
+from Combat.Fight import summoning as Summons
+from Combat.Fight import wild_shape as WildShape
 from Combat.Arena import arena, grapples, lasting, movement, speeds
 from Combat.Fight import player_knowledge
 from Combat.Fight import attack_rolls, fight
 from Combat.Effects import active_effects, sides
 from Combat.Logs.encounter_log import PLAYER_FIGHT_KEYS
 from Combat.Fight.combatant import COMBATANT_KEYS, Combatant
-from Combat.PlayerCombatant import (
+from Combat.Fight.new_combatant import (
     AC_WITHOUT_SHIELD_KEY,
     combatant_from_character,
     combatant_from_stat_block,

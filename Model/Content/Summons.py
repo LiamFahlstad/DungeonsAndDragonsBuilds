@@ -1,6 +1,6 @@
 """What a feature (or, later, a spell) summons: SummonSpec, one description of
 the creatures a source creates or calls up to fight beside its owner, read by
-the combat simulator (Combat/Summons.py).
+the combat simulator (Combat/Fight/summoning.py).
 
 Pure data plus a stat-block builder, like the rest of Model/Content. It
 doesn't import Feature.py (Feature.py imports it), so a spec has no action

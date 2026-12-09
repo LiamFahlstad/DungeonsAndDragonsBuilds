@@ -12,7 +12,7 @@ from Combat.Fight.rests import (
     regain_feature_uses,
     regain_pact_slots,
 )
-from Combat.PlayerCombatant import combatant_from_character
+from Combat.Fight.new_combatant import combatant_from_character
 from Model.Content.Feature import RegainedOn
 from tests._snapshot_helpers import build
 

@@ -2,7 +2,7 @@
 and what it means (Notes/combat-ui-refactor-plan.md, step 2).
 
 The combat UI keeps each combatant (monster, player, summon, ally) as a plain
-dict: Combat/PlayerCombatant.py builds it, the fight adds to it, and the
+dict: Combat/Fight/new_combatant.py builds it, the fight adds to it, and the
 encounter log saves it. One dict holds several shapes at once (a player's has
 "_stat_block" and class levels, a monster's its actions and speeds), so most
 keys are optional; the required ones are those both builders always set.
@@ -66,7 +66,7 @@ class DefinitionKind(StrEnum):
 Built = TypedDict(
     "Built",
     {
-        # ---- Set by both builders (Combat/PlayerCombatant.py) ----
+        # ---- Set by both builders (Combat/Fight/new_combatant.py) ----
         # What the fight calls it: "Goblin 2", "Hanna's Drake Companion".
         "name": Required[str],
         # The name it was made under, before numbering.
@@ -217,7 +217,7 @@ FightState = TypedDict(
         "moving_by": str,
         "altitude_ft": int,
         # ---- Summons, allies and Wild Shape ----
-        # Its owner, by name, and how it was made (Combat/Summons.py).
+        # Its owner, by name, and how it was made (Combat/Fight/summoning.py).
         "summon_of": str,
         "summon_source": str,
         "summon_spec": str,
@@ -230,7 +230,7 @@ FightState = TypedDict(
         # (Combat/Encounters/party_allies.py).
         "party_ally": bool,
         "encounter_ally": bool,
-        # The form a Druid has taken and what it replaced (Combat/WildShape.py).
+        # The form a Druid has taken and what it replaced (Combat/Fight/wild_shape.py).
         "wild_shape": dict[str, Any],
         # How a non-player combatant is built again (FROM_KEY).
         "from": dict[str, Any],

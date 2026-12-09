@@ -11,7 +11,10 @@ from Combat.Encounters.config import CombatantSpec
 from Combat.Arena.lasting import AreaPrompt
 from Combat.Effects.firings import Firing
 from Combat.Fight.fight import Fight
-from Combat.PlayerCombatant import combatant_from_character, combatant_from_stat_block
+from Combat.Fight.new_combatant import (
+    combatant_from_character,
+    combatant_from_stat_block,
+)
 from Combat.Encounters.scenario import CombatScenario
 from Model.Creatures.Combatants import BasicCombatantData, Visibility
 from Utils.QtMessages import install_qt_message_handler

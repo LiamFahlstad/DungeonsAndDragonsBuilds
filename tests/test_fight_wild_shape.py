@@ -12,8 +12,8 @@ from Combat.Fight.wild_shape import (
     describe_form_badge,
     wild_shape_uses_left,
 )
-from Combat.PlayerCombatant import combatant_from_character
-from Combat.WildShape import form_badge
+from Combat.Fight.new_combatant import combatant_from_character
+from Combat.Fight.wild_shape import form_badge
 from tests._snapshot_helpers import build
 
 # Circle of the Moon Druid 3: two uses of Wild Shape (Druid table, level 3),

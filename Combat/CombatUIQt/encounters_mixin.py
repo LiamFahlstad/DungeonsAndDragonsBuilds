@@ -35,7 +35,7 @@ from Combat.Logs.encounter_log import (
     scenario_log_path,
 )
 from Combat.Logs.files import BrokenLogError, read_json
-from Combat.PlayerCombatant import combatant_from_stat_block
+from Combat.Fight.new_combatant import combatant_from_stat_block
 from Combat.Encounters.scenario import CombatScenario
 from Combat.Effects.sides import is_party_ally
 from Combat.Effects.stats_in_use import hit_point_maximum

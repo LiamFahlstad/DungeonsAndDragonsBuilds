@@ -13,7 +13,7 @@ from Combat.Effects.armor_class import (
     armor_class_text,
     cover_armor_bonus,
 )
-from Combat.PlayerCombatant import AC_WITHOUT_SHIELD_KEY
+from Combat.Fight.new_combatant import AC_WITHOUT_SHIELD_KEY
 
 from .amounts import parse_amount
 from .monster_actions import first_number

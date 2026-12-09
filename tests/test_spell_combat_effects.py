@@ -535,7 +535,7 @@ def test_healing_word_heals_with_the_modifier():
     from Builds.Characters.Y2024_Bard_Valor_Thomas import (
         Y2024BardValorThomasCharacterBuilder as Thomas,
     )
-    from Combat.PlayerCombatant import combatant_from_character
+    from Combat.Fight.new_combatant import combatant_from_character
 
     sheet = Thomas().build()
     word = _option("Healing Word", combatant_from_character(sheet))

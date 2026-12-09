@@ -1,4 +1,4 @@
-"""Players' summons in the combat window (Combat/Summons.py,
+"""Players' summons in the combat window (Combat/Fight/summoning.py,
 Combat/CombatUIQt/summons_mixin.py): Dessie's Reanimated Companion and
 Hanna's Drake Companion, as the Time Loop PR campaign has them. They're made
 when they're summoned (paid with the feature's use, or a spell slot, as their
@@ -33,7 +33,7 @@ from Combat.Monsters.CR_0.monsters import Owl
 from Combat.Monsters.CR_1.monsters import Tiger
 from Combat.Logs.player_log import is_round_key
 from Combat.Encounters.scenario import CombatScenario
-from Combat.Summons import (
+from Combat.Fight.summoning import (
     CHOICE_KEY,
     ON_ZERO_HP_KEY,
     SOURCE_KEY,

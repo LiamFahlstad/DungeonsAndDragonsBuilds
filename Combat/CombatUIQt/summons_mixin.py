@@ -1,5 +1,5 @@
 """Summons mixin for CombatAppQt: a player's summons (the dict side is
-Combat/Summons.py, the questions a fight asks of them and the carry-over
+Combat/Fight/summoning.py, the questions a fight asks of them and the carry-over
 Combat/Fight/summons.py) being summoned, dismissed, dying with their owner, coming
 back in the next encounter as they were, and joining a fight already summoned.
 
@@ -38,7 +38,7 @@ from PyQt6.QtWidgets import QMenu
 
 from Combat.Arena.placement import place_summons
 from Combat.Definitions import Action, Phase
-from Combat.Summons import (
+from Combat.Fight.summoning import (
     SummonOption,
     SummonPayment,
     choice_of,

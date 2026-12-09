@@ -13,7 +13,7 @@ from Combat.Encounters.config import (
     EncounterSpec,
     validate,
 )
-from Combat.PlayerCombatant import combatant_from_stat_block
+from Combat.Fight.new_combatant import combatant_from_stat_block
 from tests._combat_ui import make_ui
 
 

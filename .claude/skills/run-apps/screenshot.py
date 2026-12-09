@@ -164,7 +164,7 @@ def find_summon(ui, label: str):
     menu has a "Summon <spec>" entry matching `label` ("Drake Companion" or
     "Summon Drake Companion", any case)."""
     from Combat.CombatUIQt.summons_mixin import _summon_label
-    from Combat.Summons import feature_summons
+    from Combat.Fight.summoning import feature_summons
     from Model.Character import Character
 
     wanted = label.strip().lower().removeprefix("summon ").strip()
