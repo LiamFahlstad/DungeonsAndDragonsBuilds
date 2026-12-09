@@ -5,11 +5,11 @@ import pytest
 
 from Core.Definitions import DamageType
 from Core.Dice import Dice
+from Core.Wording import joined
 from Model.Content.CombatEffect import CombatDamage
 from Model.Creatures.MonsterAbilities.StatBlockText import (
     damage_text,
     dice_with_average,
-    joined,
     name_with_note,
     range_text,
     signed,

@@ -4,6 +4,7 @@
 modes as text (active_effects.py), read back with saved_mode. Qt-free."""
 
 from Core.Definitions import DiceRollCondition
+from Core.Wording import and_list
 from Model.Content.CombatModifiers import RollMode
 
 NEUTRAL = DiceRollCondition.NEUTRAL
@@ -28,12 +29,6 @@ def saved_mode(text: str | None) -> DiceRollCondition:
     return NEUTRAL if text is None or text in _OLD_NEUTRAL else DiceRollCondition(text)
 
 
-def _and(labels: list[str]) -> str:
-    if len(labels) == 1:
-        return labels[0]
-    return f"{', '.join(labels[:-1])} and {labels[-1]}"
-
-
 def combine_modes(
     mode: DiceRollCondition, given: list[tuple[str, RollMode]]
 ) -> tuple[DiceRollCondition, list[str]]:
@@ -50,6 +45,6 @@ def combine_modes(
         # Only the asked-for mode is gone: "Restrained: Disadvantage,
         # cancelling Advantage".
         theirs = given[0][1].value
-        labels = _and([label for label, _ in given])
+        labels = and_list([label for label, _ in given])
         return NEUTRAL, [f"{labels}: {theirs}, cancelling {mode.value}"]
     return NEUTRAL, [*notes, "Advantage and Disadvantage cancel out"]

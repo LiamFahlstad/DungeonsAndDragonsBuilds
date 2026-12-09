@@ -25,6 +25,7 @@ from attr import evolve
 
 from Core.Definitions import Condition, DiceRollCondition
 from Core.Dice import Dice
+from Core.Wording import if_clause
 from Model.Content.CombatModifiers import (
     AttackerDistance,
     AttacksAgainst,
@@ -97,7 +98,7 @@ def _applies(modifier, test: D20Test, ability: str | None) -> bool:
 def _uncounted(modifier) -> str:
     """What a modifier with a `when`, or one not counted yet, says, for a
     note: "-2 a level", "Advantage if the attacker is within 5 feet of it"."""
-    when = f" if {modifier.when}" if modifier.when else ""
+    when = if_clause(modifier.when)
     if isinstance(modifier, D20Bonus):
         each = " a level" if modifier.per_level else ""
         return f"{modifier.amount.signed}{each}{when}"

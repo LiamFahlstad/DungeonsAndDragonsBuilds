@@ -43,13 +43,6 @@ def signed(bonus: int) -> str:
     return f"{bonus:+d}"
 
 
-def joined(*parts: str) -> str:
-    """The parts that aren't empty, joined with spaces:
-    joined("The ogre makes two attacks.", "", "It can replace one.") is
-    "The ogre makes two attacks. It can replace one."."""
-    return " ".join(part for part in parts if part)
-
-
 def name_with_note(name: str, note: str) -> str:
     """A name with its note in parentheses, when it has one:
     "Regeneration (Slaad Only)" or "Regeneration"."""

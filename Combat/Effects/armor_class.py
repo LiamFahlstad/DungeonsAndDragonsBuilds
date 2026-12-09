@@ -10,6 +10,11 @@ from .modifiers import COVER_RULES, counted_once, cover
 ArmorModifier = ArmorClass | ArmorClassBase | ArmorClassMinimum
 
 
+def _base_text(modifier: ArmorClassBase) -> str:
+    """A base AC with the ability modifiers added to it: "13 + DEX"."""
+    return " + ".join([str(modifier.base), *(a.short_name for a in modifier.abilities)])
+
+
 def _own_armor_modifiers(char: dict) -> list[tuple[str, ArmorModifier]]:
     """The AC modifiers on char but its cover's, each once (counted_once)."""
     where = cover(char)
@@ -35,8 +40,7 @@ def _armor_class_steps(char: dict, stored: int) -> tuple[int, list[str]]:
             )
             if value > armor:
                 armor = value
-                added = "".join(f" + {a.short_name}" for a in m.abilities)
-                best = f"{label} {m.base}{added}"
+                best = f"{label} {_base_text(m)}"
     changes += [best] if best else []
     for label, m in pairs:
         if isinstance(m, ArmorClass):
@@ -97,8 +101,7 @@ def armor_class_notes(char: dict) -> list[str]:
         if isinstance(m, ArmorClass):
             notes.append(f"{label}: {m.bonus:+d} AC")
         elif isinstance(m, ArmorClassBase):
-            added = "".join(f" + {a.short_name}" for a in m.abilities)
-            notes.append(f"{label}: base AC {m.base}{added}")
+            notes.append(f"{label}: base AC {_base_text(m)}")
         elif isinstance(m, ArmorClassMinimum):
             notes.append(f"{label}: AC at least {m.value}")
     return notes

@@ -13,6 +13,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import ClassVar
 
+from Core.Wording import joined
 from Model.Content.CombatModifiers import AttackKind
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
 
@@ -403,7 +404,7 @@ class ComingDamage(TriggerOutcome):
 
     def question_head(self, event: TriggerEvent, owner: dict, target: dict) -> str:
         kinds = " and ".join(t for t in self.types if t)
-        amount = " ".join(f"{self.damage} {kinds} damage".split())
+        amount = joined(str(self.damage), kinds, "damage")
         by = self.source
         if by is not None and by is not owner:
             return f"{by['name']} is about to deal {owner['name']} {amount}"

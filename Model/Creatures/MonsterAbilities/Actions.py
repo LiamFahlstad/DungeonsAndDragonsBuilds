@@ -10,8 +10,9 @@ the pattern)."""
 
 from dataclasses import dataclass, field
 
+from Core.Wording import joined
 from Model.Creatures.MonsterAbilities.Base import MonsterAbility
-from Model.Creatures.MonsterAbilities.StatBlockText import joined, subject
+from Model.Creatures.MonsterAbilities.StatBlockText import subject
 
 
 @dataclass(kw_only=True, repr=False)

@@ -11,6 +11,7 @@ from dataclasses import dataclass
 
 from Core.Definitions import DamageType
 from Core.Dice import Dice
+from Core.Wording import if_clause
 from Model.Content.CombatModifiers import (
     AttackKind,
     CriticalHitsAgainst,
@@ -122,7 +123,7 @@ def extra_text(modifier: HitExtra) -> str:
     """What a hit's extra damage is, to show: "+1d6 Force on a hit",
     "+1d4 Radiant on a weapon hit"."""
     hit = "a weapon hit" if modifier.attacks == AttackKind.WEAPON else "a hit"
-    when = f" if {modifier.when}" if modifier.when else ""
+    when = if_clause(modifier.when)
     return f"+{modifier.amount} {modifier.damage_type.value} on {hit}{when}"
 
 

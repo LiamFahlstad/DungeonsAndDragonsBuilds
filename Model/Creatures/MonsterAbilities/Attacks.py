@@ -4,6 +4,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import ClassVar, Optional
 
+from Core.Wording import joined
 from Model.Content.CombatEffect import (
     CombatCondition,
     CombatDamage,
@@ -13,7 +14,6 @@ from Model.Content.CombatEffect import (
 from Model.Creatures.MonsterAbilities.Base import AttackDistances, MonsterAbility
 from Model.Creatures.MonsterAbilities.StatBlockText import (
     damage_text,
-    joined,
     signed,
 )
 

@@ -7,9 +7,9 @@ written by the class (MonsterAbility explains the pattern)."""
 from dataclasses import dataclass, field
 from typing import Optional
 
+from Core.Wording import joined
 from Model.Creatures.MonsterAbilities.Base import MonsterAbility
 from Model.Creatures.MonsterAbilities.StatBlockText import (
-    joined,
     name_with_note,
     subject,
 )

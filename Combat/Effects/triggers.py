@@ -24,6 +24,7 @@ from dataclasses import replace
 
 from Combat.Definitions import ActionCost
 from Core.Definitions import Condition
+from Core.Wording import a_or_an
 from Model.Content.CombatModifiers import (
     AttackKind,
     AtTurnEnd,
@@ -140,10 +141,6 @@ def kind_fits(wanted: AttackKind, kind: AttackKind | None) -> bool | None:
     if wanted in never:
         return False
     return None
-
-
-def _a(text: str) -> str:
-    return f"an {text}" if text[:1] in "aeiou" else f"a {text}"
 
 
 def has_died(char: dict) -> bool:
@@ -386,7 +383,7 @@ def badge_hit_firings(
             continue  # farther than its "within N feet"
         why = [f"if {judged.ask}"] if judged.ask else []
         if fits is None:
-            why.append(f"if it was {_a(modifier.attacks.value)}")
+            why.append(f"if it was {a_or_an(modifier.attacks.value)}")
         found.append(
             HitFiring(
                 owner=bearer,
@@ -478,7 +475,7 @@ def _firing(
         if fits is False:
             return None
         if fits is None:
-            why.append(f"if it was {_a(trigger.attacks.value)}")
+            why.append(f"if it was {a_or_an(trigger.attacks.value)}")
         if trigger.critical_only and not attack.critical:
             return None
         if trigger.needs_damage:

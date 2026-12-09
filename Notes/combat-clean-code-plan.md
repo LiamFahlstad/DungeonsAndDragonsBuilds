@@ -152,7 +152,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Effects | 7 | Named values for the plans' tuples | **Done** 2026-12-09 (R8): `RollBonus`, `ExtraDamage`, `Uses` |
 | Effects | 8 | Sight as a field, not matched text (CS-051) | **Done** 2026-12-09 (R9): `SightGate` |
 | Effects | 9 | The effect record's duration and repeat save typed (CS-048) | **Done** 2026-12-09 (R10): the stored side; the request side is Q8 |
-| Effects | 10 | Text built from values | Not started |
+| Effects | 10 | Text built from values | **Done** 2026-12-09 (R11): `Core/Wording.py` (Q6) |
 | Effects | 11 | Docstrings say what and when | Not started |
 | Effects | 12 | Close the area: full suite, review, smells | Not started |
 
@@ -503,7 +503,9 @@ Nothing patches text it wrote. `_a` in `Fight/gates.py` and `_and` in
 `arena_mixin.py` switch in their own areas.
 
 **Verify:** snapshot identical (every question, prompt and note is in it).
-**Status:** not started.
+**Status:** done (2026-12-09, R11). The snapshot is byte-identical. 1,654
+stat-block, monster, picker, effect, trigger and structure tests pass.
+pyright on `Combat/`, `Model/` and `Core/` is clean.
 
 ### Step 11: Docstrings say what and when
 
@@ -591,7 +593,7 @@ Not in scope (and why): ...
   snapshot), and `combat-simulator` (opus) for the design steps, one at a
   time, each briefed with its step's text, the snapshot recipe and the
   off-limits files.
-- **Q6. Where do the plain-English text helpers live?** `_a` ("a"/"an") and
+- **Q6 (settled, main session, 2026-12-09, R11: the suggestion).** **Where do the plain-English text helpers live?** `_a` ("a"/"an") and
   `_and` (an "and" list) are copied in `Effects/`, `Fight/gates.py` and
   `arena_mixin.py`. MonsterAbilities' `StatBlockText.joined` is the same
   kind of helper. *Suggestion:* a small `Core/Wording.py` (`a_or_an`,
@@ -630,6 +632,22 @@ Not in scope (and why): ...
   still hold. Q4's suggestion (a `repr` or logging text may change) is
   written there as the rule. Q1 stays open; the skill says only to use
   what the package already uses.
+- 2026-12-09, R11: Step 10 done, and Q6 settled as suggested.
+  `Core/Wording.py` has `a_or_an`, `and_list`, `if_clause` and `joined`.
+  `joined` moved from `StatBlockText.py`, and its four MonsterAbilities
+  importers, its test and the `monster-stat-blocks` skill's list now name
+  `Core.Wording`. In Effects, `triggers._a` and `roll_modes._and` are gone,
+  `hits.extra_text` and `roll_plans._uncounted` use `if_clause`,
+  `armor_class._base_text` lists a base and its abilities and joins them
+  ("13 + DEX"), and `ComingDamage` joins its amount's parts instead of
+  splitting out the double space it made. The other `" (x)" if x else ""`
+  fragments stay: each is one optional part, read where it's used.
+  `Fight/gates._a` and `arena_mixin._and` switch in their own areas. Also a
+  fix to Step 9: its `typing.cast` for old timers broke
+  `test_layering.test_no_cast`, a test Step 9's run left out. `upgrade_old_keys`
+  now converts an old timer with `_old_duration`: a timer keeps the keys it
+  has, a turn edge is rebuilt, and one with neither shape gets no duration
+  (it could never run down).
 - 2026-12-09, R10: Step 9 done, with two changes from its design.
   `TimerDuration`'s `duration` and `ticks_on` are `NotRequired`, not
   filled in by `upgrade_old_keys`: a timer kept from before

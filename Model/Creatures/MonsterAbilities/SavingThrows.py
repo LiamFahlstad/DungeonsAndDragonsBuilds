@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from typing import Optional
 
 from Core.Definitions import Ability
+from Core.Wording import joined
 from Model.Content.CombatArea import CombatArea
 from Model.Content.CombatEffect import (
     CombatCondition,
@@ -13,7 +14,7 @@ from Model.Content.CombatEffect import (
     RepeatSave,
 )
 from Model.Creatures.MonsterAbilities.Base import MonsterAbility
-from Model.Creatures.MonsterAbilities.StatBlockText import damage_text, joined
+from Model.Creatures.MonsterAbilities.StatBlockText import damage_text
 
 
 @dataclass(kw_only=True, repr=False)

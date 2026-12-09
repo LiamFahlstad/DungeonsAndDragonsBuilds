@@ -48,7 +48,7 @@ turns them into records, and is the only code that reads them. It also gives
 a record from before `modifiers` existed none. Nothing here imports Qt."""
 
 from collections.abc import Iterable
-from typing import Literal, NotRequired, TypedDict, cast
+from typing import Literal, NotRequired, TypedDict
 
 from Core.Definitions import DiceRollCondition
 from Core.Rules import SECONDS_PER_ROUND
@@ -470,6 +470,27 @@ def ending_conditions(char: dict) -> set[str]:
     return ending
 
 
+def _old_duration(entry: dict) -> Duration | None:
+    """An old timer's duration (timed_conditions), with the keys it has: a
+    timer, or a turn edge. One with neither can't run down, so it has none
+    and lasts until removed."""
+    if "time_left" in entry:
+        timer = TimerDuration(time_left=entry["time_left"])
+        if "duration" in entry:
+            timer["duration"] = entry["duration"]
+        if "ticks_on" in entry:
+            timer["ticks_on"] = entry["ticks_on"]
+        return timer
+    if "until" in entry:
+        return TurnDuration(
+            until=entry["until"],
+            of=entry["of"],
+            turns_left=entry["turns_left"],
+            text=entry["text"],
+        )
+    return None
+
+
 def upgrade_old_keys(char: dict) -> dict:
     """`char` (a combatant dict, or a player's saved fight state) with the
     keys logs used before active_effects (OLD_KEYS) turned into its effects,
@@ -487,9 +508,7 @@ def upgrade_old_keys(char: dict) -> dict:
     # Read as leniently as the old readers did: an entry may lack a key.
     for entry in char.pop(_OLD_TIMERS, None) or []:
         if entry.get("name") is not None:
-            # An old timer had a Duration's keys, beside its name.
-            duration = cast(Duration, {k: v for k, v in entry.items() if k != "name"})
-            effect_for(char, entry["name"])["duration"] = duration
+            effect_for(char, entry["name"])["duration"] = _old_duration(entry)
     for entry in char.pop(_OLD_SAVES, None) or []:
         if entry.get("condition") is not None:
             effect_for(char, entry["condition"])["repeat_save"] = {
