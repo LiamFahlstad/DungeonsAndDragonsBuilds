@@ -6,6 +6,7 @@ model: opus
 memory: project
 skills:
   - subagent-protocol
+  - coding-guidelines
   - run-apps
 ---
 

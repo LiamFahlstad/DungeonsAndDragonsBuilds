@@ -46,6 +46,10 @@ Work through `git diff` (or the agent's claimed files) with these questions. Eac
 - Every golden change explained by the change itself (`snapshot-diffs` skill)? A changed golden for a build the change shouldn't touch is a finding.
 - Placeholder player choices marked and reported? Multiclass prerequisites met, not bumped?
 
+**Code design (the `coding-guidelines` skill)**
+- Do the added lines follow P1-P12? Grep them for the skill's Signals table: a new `getattr` with a literal name, `object`/`Any` parameter, `int | str` field, positional tuple, swallowed `except`, glued text fragment or plan history in a docstring is a finding, named by its principle. Old code that breaks a principle is not precedent and not this change's fault.
+- A refactor: is behaviour unchanged (snapshot or goldens identical, or each change listed), and is a pure move kept apart from design changes and bug fixes?
+
 **Scope and hygiene**
 - Only the files the task named? No edit under `.claude/worktrees/`? No reformatting of unrelated files (`format.sh` hits the whole repo; `format_changed.sh` doesn't)?
 - New behaviour has a test whose expected value comes from the rules, not from the code's output (the `test-bughunter` standard)?

@@ -6,6 +6,7 @@ model: sonnet
 memory: project
 skills:
   - subagent-protocol
+  - coding-guidelines
   - monster-stat-blocks
 ---
 

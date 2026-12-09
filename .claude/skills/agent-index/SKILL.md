@@ -17,34 +17,34 @@ Every row comes from the agent's or skill's own frontmatter, so this can't drift
 
 | Agent | Model | Preloads | Use for | Points to |
 |---|---|---|---|---|
-| [`character-creator-gui`](../../agents/builds/character-creator-gui.md) | opus | `subagent-protocol`, `run-apps` | Any Character Creator UI task | `character-engine-dev`, `combat-simulator` |
-| [`character-engine-dev`](../../agents/builds/character-engine-dev.md) | opus | `subagent-protocol`, `multiclass-builds`, `snapshot-diffs` | Any D&D character build task | - |
-| [`equipment-inventory`](../../agents/builds/equipment-inventory.md) | opus | `subagent-protocol`, `snapshot-diffs` | Any D&D character equipment/item task | `character-engine-dev`, `combat-simulator` |
-| [`subclass-implementer`](../../agents/builds/subclass-implementer.md) | opus | `subagent-protocol`, `snapshot-diffs` | The user provides source text for a new D&D 5e subclass | `character-engine-dev` |
+| [`character-creator-gui`](../../agents/builds/character-creator-gui.md) | opus | `subagent-protocol`, `coding-guidelines`, `run-apps` | Any Character Creator UI task | `character-engine-dev`, `combat-simulator` |
+| [`character-engine-dev`](../../agents/builds/character-engine-dev.md) | opus | `subagent-protocol`, `coding-guidelines`, `multiclass-builds`, `snapshot-diffs` | Any D&D character build task | - |
+| [`equipment-inventory`](../../agents/builds/equipment-inventory.md) | opus | `subagent-protocol`, `coding-guidelines`, `snapshot-diffs` | Any D&D character equipment/item task | `character-engine-dev`, `combat-simulator` |
+| [`subclass-implementer`](../../agents/builds/subclass-implementer.md) | opus | `subagent-protocol`, `coding-guidelines`, `snapshot-diffs` | The user provides source text for a new D&D 5e subclass | `character-engine-dev` |
 
 ### combat/
 
 | Agent | Model | Preloads | Use for | Points to |
 |---|---|---|---|---|
-| [`combat-simulator`](../../agents/combat/combat-simulator.md) | opus | `subagent-protocol`, `run-apps` | Any combat simulator task | `monster-balancer`, `monster-designer` |
+| [`combat-simulator`](../../agents/combat/combat-simulator.md) | opus | `subagent-protocol`, `coding-guidelines`, `run-apps` | Any combat simulator task | `monster-balancer`, `monster-designer` |
 | [`combat-ui-tester`](../../agents/combat/combat-ui-tester.md) | opus | `subagent-protocol`, `combat-ui-explore`, `rules-glossary`, `discovered-issues` | Try out the PyQt6 combat UI the way a GM uses it and hunt for bugs - combinations that break it, state that drifts, exceptions in… | `combat-simulator`, `monster-balancer`, `rules-checker`, `test-bughunter` |
-| [`monster-ability-converter`](../../agents/combat/monster-ability-converter.md) | sonnet | `subagent-protocol`, `monster-stat-blocks` | Convert a monster's freeform `MonsterAbility(name=..., description="...")` trait/action entries into the matching structured… | `monster-designer` |
+| [`monster-ability-converter`](../../agents/combat/monster-ability-converter.md) | sonnet | `subagent-protocol`, `coding-guidelines`, `monster-stat-blocks` | Convert a monster's freeform `MonsterAbility(name=..., description="...")` trait/action entries into the matching structured… | `monster-designer` |
 | [`monster-balancer`](../../agents/combat/monster-balancer.md) | sonnet | `subagent-protocol`, `balance-monster`, `monster-stat-blocks` | Check and rebalance homebrew D&D 5e monsters against Combat\Tools\monster_score.py's CR-relative power score | `monster-ability-converter`, `monster-designer` |
-| [`monster-designer`](../../agents/combat/monster-designer.md) | opus | `subagent-protocol`, `monster-stat-blocks`, `balance-monster` | Creating new homebrew D&D 5e monsters as ExtendedCombatantData classes | `combat-simulator`, `monster-balancer` |
+| [`monster-designer`](../../agents/combat/monster-designer.md) | opus | `subagent-protocol`, `coding-guidelines`, `monster-stat-blocks`, `balance-monster` | Creating new homebrew D&D 5e monsters as ExtendedCombatantData classes | `combat-simulator`, `monster-balancer` |
 
 ### features/
 
 | Agent | Model | Preloads | Use for | Points to |
 |---|---|---|---|---|
 | [`feature-card-tagger`](../../agents/features/feature-card-tagger.md) | haiku | `subagent-protocol`, `usage-tags` | Audit D&D Feature classes and add action-economy/duration/range/usage tags | `character-engine-dev` |
-| [`feature-combat-effects`](../../agents/features/feature-combat-effects.md) | opus | `subagent-protocol`, `combat-effects` | Add, review or fix features' combat effects - what using a class, subclass, species or feat feature does in a fight - as… | `character-engine-dev`, `combat-simulator`, `feature-card-tagger`, `feature-extension-auditor`, `spell-combat-effects` |
-| [`feature-extension-auditor`](../../agents/features/feature-extension-auditor.md) | opus | `subagent-protocol` | Audit D&D class/subclass level features and convert ones that are thematically a rider/upgrade of an earlier feature into… | - |
+| [`feature-combat-effects`](../../agents/features/feature-combat-effects.md) | opus | `subagent-protocol`, `coding-guidelines`, `combat-effects` | Add, review or fix features' combat effects - what using a class, subclass, species or feat feature does in a fight - as… | `character-engine-dev`, `combat-simulator`, `feature-card-tagger`, `feature-extension-auditor`, `spell-combat-effects` |
+| [`feature-extension-auditor`](../../agents/features/feature-extension-auditor.md) | opus | `subagent-protocol`, `coding-guidelines` | Audit D&D class/subclass level features and convert ones that are thematically a rider/upgrade of an earlier feature into… | - |
 
 ### spells/
 
 | Agent | Model | Preloads | Use for | Points to |
 |---|---|---|---|---|
-| [`spell-combat-effects`](../../agents/spells/spell-combat-effects.md) | sonnet | `subagent-protocol`, `combat-effects` | Add, review or fix spells' combat effects - what casting a spell rolls and does - as CombatEffect objects in each spell's class… | `combat-simulator`, `feature-combat-effects`, `spell-improved-descriptions` |
+| [`spell-combat-effects`](../../agents/spells/spell-combat-effects.md) | sonnet | `subagent-protocol`, `coding-guidelines`, `combat-effects` | Add, review or fix spells' combat effects - what casting a spell rolls and does - as CombatEffect objects in each spell's class… | `combat-simulator`, `feature-combat-effects`, `spell-improved-descriptions` |
 | [`spell-improved-descriptions`](../../agents/spells/spell-improved-descriptions.md) | sonnet | `subagent-protocol` | Write, audit or fix improved descriptions for D&D spells | `character-engine-dev` |
 
 ### tooling/
@@ -52,19 +52,20 @@ Every row comes from the agent's or skill's own frontmatter, so this can't drift
 | Agent | Model | Preloads | Use for | Points to |
 |---|---|---|---|---|
 | [`code-lookup`](../../agents/tooling/code-lookup.md) | haiku | `subagent-protocol` | Find where something is in this repo and report it with file:line - where a class, feature, spell, monster, constant or function… | `code-reviewer`, `rules-checker`, `test-bughunter` |
-| [`code-reviewer`](../../agents/tooling/code-reviewer.md) | opus | `subagent-protocol`, `review-house-rules`, `snapshot-diffs` | Review a change before it's committed or reported done - the working tree, the staged changes, a branch, or the files a subagent… | `character-engine-dev`, `git-commit`, `rules-checker`, `test-bughunter` |
-| [`code-smell-hunter`](../../agents/tooling/code-smell-hunter.md) | opus | `subagent-protocol`, `code-smells` | Sweep a part of the code for code smells and log them in Notes/code-smells.md - code that works today but breaks quietly on a… | `code-reviewer`, `rules-checker`, `test-bughunter` |
-| [`content-scraper`](../../agents/tooling/content-scraper.md) | opus | `subagent-protocol`, `new-content-check` | Any task involving scraping structured D&D content from Wikidot-hosted wikis | - |
+| [`code-reviewer`](../../agents/tooling/code-reviewer.md) | opus | `subagent-protocol`, `coding-guidelines`, `review-house-rules`, `snapshot-diffs` | Review a change before it's committed or reported done - the working tree, the staged changes, a branch, or the files a subagent… | `character-engine-dev`, `git-commit`, `rules-checker`, `test-bughunter` |
+| [`code-smell-hunter`](../../agents/tooling/code-smell-hunter.md) | opus | `subagent-protocol`, `coding-guidelines`, `code-smells` | Sweep a part of the code for code smells and log them in Notes/code-smells.md - code that works today but breaks quietly on a… | `code-reviewer`, `rules-checker`, `test-bughunter` |
+| [`content-scraper`](../../agents/tooling/content-scraper.md) | opus | `subagent-protocol`, `coding-guidelines`, `new-content-check` | Any task involving scraping structured D&D content from Wikidot-hosted wikis | - |
 | [`git-commit`](../../agents/tooling/git-commit.md) | sonnet | `subagent-protocol`, `commit-plans` | Commit work in this repo's main checkout on main | - |
 | [`rules-checker`](../../agents/tooling/rules-checker.md) | opus | `subagent-protocol`, `rules-glossary` | Check an implementation against the D&D 2024 rules as written in the local Rules Glossary - features, feats, spells, species… | `character-engine-dev`, `combat-simulator`, `code-reviewer`, `test-bughunter` |
-| [`test-bughunter`](../../agents/tooling/test-bughunter.md) | opus | `subagent-protocol` | Write pytest tests for this D&D 5e engine AND hunt for bugs while doing it | `character-engine-dev`, `combat-simulator` |
+| [`test-bughunter`](../../agents/tooling/test-bughunter.md) | opus | `subagent-protocol`, `coding-guidelines` | Write pytest tests for this D&D 5e engine AND hunt for bugs while doing it | `character-engine-dev`, `combat-simulator` |
 
-## Skills (17)
+## Skills (18)
 
 | Skill | Preloaded by | Scripts | Use for |
 |---|---|---|---|
 | [`balance-monster`](../../skills/balance-monster/SKILL.md) | `monster-balancer`, `monster-designer` | `check_monster.py` | Balance a homebrew D&D monster so its monster_score.py "score" lands in 0.4-0.6 for its CR, and check it is done with one script |
 | [`code-smells`](../../skills/code-smells/SKILL.md) | `code-smell-hunter` | `smells.py` | The shared log of code smells - code that gives the right result today but breaks quietly when something changes, or is unclean… |
+| [`coding-guidelines`](../../skills/coding-guidelines/SKILL.md) | `character-creator-gui`, `character-engine-dev`, `equipment-inventory`, `subclass-implementer`, `combat-simulator`, `monster-ability-converter`, `monster-designer`, `feature-combat-effects`, `feature-extension-auditor`, `spell-combat-effects`, `code-reviewer`, `code-smell-hunter`, `content-scraper`, `test-bughunter` | - | This repo's coding guidelines - the clean-code principles P1-P12 every Python change follows, the signals to grep for, and how to… |
 | [`combat-effects`](../../skills/combat-effects/SKILL.md) | `feature-combat-effects`, `spell-combat-effects` | `combat_effects.py` | Combat effects - what a spell or feature does in a fight (saving throw or attack roll, which ability, damage dice and types, half… |
 | [`combat-ui-explore`](../../skills/combat-ui-explore/SKILL.md) | `combat-ui-tester` | `explore.py` | Exploratory testing of the PyQt6 combat UI through the real CombatAppQt - a harness that opens an encounter on a temp log and… |
 | [`commit-plans`](../../skills/commit-plans/SKILL.md) | `git-commit` | `commit_plan.py` | Commit plans - commits written down instead of made, so committing stays safe while many agents edit, stage and commit in the… |

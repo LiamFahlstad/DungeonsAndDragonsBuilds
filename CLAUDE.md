@@ -14,6 +14,7 @@ python Combat/Tools/monster_score.py -v "<monster>"   # homebrew monster balance
 
 ## Project rules
 
+- **Code follows the coding guidelines** in the `coding-guidelines` skill ([.claude/skills/coding-guidelines/SKILL.md](.claude/skills/coding-guidelines/SKILL.md)): the clean-code principles P1-P12, the signals to grep for, and how to change existing code safely. Readable beats short, standard beats clever, and more code is fine when it is plainer. Read it before writing or reviewing code.
 - **2024 engine, 2014 content on top.** Subclasses always start at level 3, even 2014 ones that said 1 or 2; this is intended. If a subclass has a 2024 reprint (including renamed ones, e.g. School of Evocation → Evoker), the 2014 version is not added. 2024 base-class features win over overlapping 2014 subclass features.
 - **A feature's `origin=` is its category**, the label a player reads ("Origin Feat", "General Feat Level 4+", "Bard Level 9"), never the sourcebook or release. Old code with sourcebook text in `origin` is not precedent.
 - **Homebrew monsters** (`Combat/Monsters/CR_*/monsters_homebrew.py`): at most 4 `MonsterAbility` entries in total, preferably at least one trait. Balance them before calling them done: the `score` column (not median/mean) of `monster_score.py` must land in 0.4-0.6. The `balance-monster` and `monster-stat-blocks` skills have the procedure and format.

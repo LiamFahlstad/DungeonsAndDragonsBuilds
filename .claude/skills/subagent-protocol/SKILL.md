@@ -29,6 +29,10 @@ You have persistent memory (`memory: project`): `.claude/agent-memory/<your-name
 - **Re-read `MEMORY.md` right before you edit it.** Another run of the same agent may have changed it.
 - **Don't edit your own agent file, a skill or CLAUDE.md.** Those are shared, tested and reviewed. Put the exact change you want under **Lessons**, and the orchestrator applies it.
 
+## Coding guidelines
+
+Every line of code you write or change follows the repo's coding guidelines: the `coding-guidelines` skill ([SKILL.md](../coding-guidelines/SKILL.md)), with the principles P1-P12, the signals to grep for and how to change existing code safely. If your agent doesn't preload it, read it before you write or review code. When a guideline doesn't fit what you met, propose the change under **Lessons**.
+
 ## Bugs outside your task
 
 `Notes/discovered-issues.md` is the list of known problems that every agent shares. When you find a bug, rules mismatch or gap that your task doesn't cover, don't fix it out of scope. Log it with the `discovered-issues` skill's script (`python .claude/skills/discovered-issues/issues.py add ...`) after checking `issues.py list --grep <words>` for an existing entry. If your task fixes a logged entry, mark it `in-progress` when you start and `fixed` when done. Only ever write to that file through the script: it locks the file so several agents can write at once, and it writes to the main checkout even from a worktree. The skill's SKILL.md has the full rules.
