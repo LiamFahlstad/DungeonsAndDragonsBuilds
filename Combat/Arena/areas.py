@@ -1,5 +1,6 @@
-"""Areas of effect on the battle map, with no Qt: which cells a Sphere, Cylinder, Cube, Cone, Line or Emanation
-covers, aimed at a cell, and which creatures stand in them.
+"""Areas of effect on the battle map, with no Qt: which cells a Sphere,
+Cylinder, Cube, Cone, Line or Emanation covers, aimed at a cell, and which
+creatures stand in them.
 
 The shapes are the Rules Glossary's (Areas of Effect). On the grid:
 
@@ -36,9 +37,10 @@ text says, it's one cell thick (1 to 5 feet in every wall here). A wall
 with a damaging side (Wall of Fire's "One side of the wall") keeps the
 cells within the distance its text says of that side (`side_cells`).
 
-Cells are reached through geometry's GridShape and DistanceRule only, so a
-new grid shape needs no change here: directions are worked out from the shape's cell
-centres, never from a cell's coordinates.
+Cells are reached through geometry's GridShape and DistanceRule: directions
+are worked out from the shape's cell centres. The one exception is
+side_name, which reads a straight wall's direction from its two ends'
+columns and rows, as on squares.
 """
 
 from __future__ import annotations

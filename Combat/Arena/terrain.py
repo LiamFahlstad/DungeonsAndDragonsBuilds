@@ -1,8 +1,10 @@
-"""What a battle map is made of besides its grid, with no Qt: each cell's ground (open, a wall, Difficult
-Terrain, water), its height, its light, and an object standing on it (a
-table, a barrel, a campfire), as the Map Painter paints them.
+"""What a battle map is made of besides its grid, with no Qt: each cell's
+ground (open, a wall, Difficult Terrain, water), its height, its light, and
+an object standing on it (a table, a barrel, a campfire), as the Map
+Painter paints them.
 
-The rules the arena counts from it (Combat/Arena/arena.py):
+The rules the arena counts from it (Combat/Arena/movement.py, walking.py
+and placement.py):
 
 - Nobody enters or ends a move on a wall, or on an object that blocks
   movement (a barrel, a pillar).

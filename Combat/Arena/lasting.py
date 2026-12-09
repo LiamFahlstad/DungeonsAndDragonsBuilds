@@ -1,5 +1,6 @@
-"""Areas that stay on the battle map, with no Qt: Moonbeam's Cylinder, Spirit Guardians' Emanation, Web's Cube,
-Grease's square, left where they were aimed for as long as the effect runs.
+"""Areas that stay on the battle map, with no Qt: Moonbeam's Cylinder,
+Spirit Guardians' Emanation, Web's Cube, Grease's square, left where they
+were aimed for as long as the effect runs.
 
 An area that stays is held by an active spell (the caster's
 "active_spells" entry, as the Custom Effect makes one), under its "area"
@@ -430,8 +431,8 @@ def record_timing(record: AreaRecord) -> frozenset[AreaTiming]:
 @dataclass(frozen=True)
 class MoveRule:
     """How a kept area is moved: up to `feet` (None: its rules don't say),
-    costing its caster `action` (ActionCost.ACTION or ActionCost.BONUS_ACTION; None: nothing, or
-    its rules don't say)."""
+    costing its caster `action` (ActionCost.ACTION or
+    ActionCost.BONUS_ACTION; None: nothing, or its rules don't say)."""
 
     feet: int | None = None
     action: ActionCost | None = None

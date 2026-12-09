@@ -537,6 +537,17 @@ DODGE, DASH, DISENGAGE, ... are plain text constants, and Movement.after: str = 
 **History**
 - 2026-12-09 main session (clean-code Arena step 4): found
 
+### CS-061 · areas.side_name reads a wall's direction from cell coordinates, the one place outside geometry that does
+- **Status:** open
+- **Kind:** duplication
+- **Area:** combat-simulator
+- **Where:** `Combat/Arena/areas.py:349`
+
+side_name computes dx, dy = end.col - aim.col, end.row - aim.row to name the way a wall's damaging side faces. Everything else in Combat/Arena goes through geometry's GridShape (cell centres, crossed, neighbours), so a new grid shape (hex) needs no change there; this function would quietly name the wrong side on one. Found by the code-reviewer pass that closed the Arena clean-code area. Fix: work the direction out from shape.center(aim) and shape.center(end), as areas.py does for every other direction, so the screen direction it names is the one drawn.
+
+**History**
+- 2026-12-09 main session (Claude Opus 5.5): found
+
 ## Fixed
 
 ### CS-001 · CombatEffect's _is_rules_condition duplicates modifiers.py's rules_condition

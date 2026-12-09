@@ -128,7 +128,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 
 | Area | Size | Signals /kloc | Overlap with the UI plan | State |
 |---|---|---|---|---|
-| `Combat/Arena/` | 13 files, ~3,600 lines | 44 | step 12 (names) only | **In progress** (2026-12-09, R14): inventoried, Steps 1-11 designed |
+| `Combat/Arena/` | 13 files, ~3,600 lines | 44 | step 12 (names) only | **Done** (2026-12-09, R25): 17 files, 3,993 lines |
 | `Combat/Effects/` | 10 files, ~3,200 lines | 52 | step 9a (splits `modifiers.py`, `triggers.py`), step 12b (`Effects/` name, Q17) | **Done but Step 5** (2026-12-09, R13): 19 files, 3,527 lines, 46.8 signals /kloc; Step 5 waits for the UI plan's 5.4, the request-side duration for Q8 |
 | `Combat/Fight/` | 39 files, ~10,000 lines | 49 | step 5.4 is still moving code in | Not inventoried |
 | `Combat/` loose modules (`Summons.py`, `EncounterLogs.py`, `EncounterDifficulty.py`, `WildShape.py`, `Combatants.py`, `EncounterConfig.py`, `PlayerCombatant.py`, `PlayerLog.py`, `PartyAllies.py`, `Scenario*.py`, `Campaign.py`, `LogFiles.py`, `Definitions.py`) | 16 files, ~3,100 lines | 21 | step 10b moves them into packages | Not inventoried |
@@ -166,7 +166,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Arena | 8 | Map files fail loudly (Q9) | **Done** 2026-12-09 (R22, Decision 5) |
 | Arena | 9 | Text built from values | **Done** 2026-12-09 (R23): `plural`, `name_with_note` in `Core/Wording.py` |
 | Arena | 10 | Docstrings say what and when | **Done** 2026-12-09 (R24) |
-| Arena | 11 | Close the area: full suite, review, smells | Not started |
+| Arena | 11 | Close the area: full suite, review, smells | **Done** 2026-12-09 (R25) |
 
 ## Area: Combat/Effects/
 
@@ -891,7 +891,9 @@ commands run.
 Full suite; a `code-reviewer` pass on the area's commits; close CS-056 with
 `smells.py`; this area's row is **Done**.
 
-**Status:** not started.
+**Status:** done (2026-12-09, R25). Full suite: 13,131 passed, 7
+skipped, 19 xfailed. The review's one bug (a bad map left the window half
+loaded) is fixed with two tests; CS-056 was closed in Step 2; CS-061 logged.
 
 ## Area template
 
@@ -1014,6 +1016,32 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-09, R25: Arena Step 11 done, and the area closed. The full suite
+  passed (13,131 passed, 7 skipped, 19 xfailed). The `code-reviewer` pass
+  over Steps 1-10 found no behaviour change but Step 8's, and in it a bug,
+  fixed here: a map that fails to load stopped the window halfway.
+  `_load_log_from_path` read the map after the log's combatants had
+  joined, so a log or painted map with a bad value left the window with
+  the new combatants and the old log; it now reads and checks the map
+  first. And `_place_on_arena` reads the painted map again as a fight
+  starts, after the phase has changed; a file broken since the encounter
+  opened now gives no starting cells and the status line says which file
+  and value, instead of stopping the switch to combat. R22's "as a missing
+  definition already stops a log" was wrong: that one raises before
+  anything changes. Two tests cover them (`test_combat_ui_map_painter.py`).
+  It also found docstrings that weren't true, fixed: `walking_speed_ft`
+  said "there is no Swim Speed field" (there is; it doesn't count),
+  `geometry.py` and `areas.py` said nothing outside geometry reads a
+  cell's coordinates (`areas.side_name` does: logged as CS-061),
+  `terrain.py` pointed at `arena.py` for the movement rules (they are in
+  `movement.py`, `walking.py` and `placement.py`), five module headers had
+  first lines over 100 characters, and `maps.py` ended "as before". The
+  other things it checked held: no truth test of a `CoverReading`, no
+  tuple read of the new records, no `Cell` passed to `Cell.of`, every
+  saved kept area upgraded on the one path that reads them back, and the
+  Map Painter can't write a map the strict reading refuses (300 random
+  maps round-trip). CS-056 was closed in Step 2. CS-004 and CS-060 stay
+  open, out of this area's scope.
 - 2026-12-09, R24: Arena Step 10 done as designed. The 54 lines of plan
   history in `Combat/Arena/` docstrings and comments are gone: plan paths,
   step, Decision and Q numbers, "Later" and "before step 24". Where one

@@ -1,4 +1,5 @@
-"""An encounter's painted map, with no Qt: the map's settings and terrain, and where its combatants start, kept in
+"""An encounter's painted map, with no Qt: the map's settings and terrain,
+and where its combatants start, kept in
 Combat/Campaigns/<Campaign>/Maps/<encounter id>.json and written by the
 Map Painter.
 
@@ -6,7 +7,7 @@ A fight that starts reads it: its map becomes the fight's own (the log's
 "arena" key, which keeps it from then on, so a fight continued later plays
 on the map it started on), and whoever has a starting cell starts there.
 An encounter with no map file plays on the default empty map, the party on
-the left and everyone else on the right, as before."""
+the left and everyone else on the right."""
 
 from __future__ import annotations
 

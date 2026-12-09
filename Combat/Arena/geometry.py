@@ -5,9 +5,9 @@ drawn, which are next to each other) and the distance rule (how far apart
 two cells are on that shape). Several rules share one shape, so each
 DistanceRule names the GridShape it works on, and RULES lists them by key.
 
-Nothing outside this module does arithmetic on a cell's coordinates: the
-arena and the view go through these two
-interfaces, so a new shape or rule needs no change elsewhere.
+Outside this module the arena and the view go through these two interfaces
+rather than a cell's coordinates, so a new shape or rule needs little change
+elsewhere (areas.side_name is the one place that reads them).
 """
 
 from __future__ import annotations

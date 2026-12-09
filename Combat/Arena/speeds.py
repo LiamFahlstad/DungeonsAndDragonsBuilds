@@ -1,5 +1,5 @@
-"""A creature's speeds on the battle map, with no Qt: which ones it has, which one it moves by, how high it flies, and
-when it falls.
+"""A creature's speeds on the battle map, with no Qt: which ones it has,
+which one it moves by, how high it flies, and when it falls.
 
 Rules Glossary, Speed: "If you have more than one speed, choose which one to
 use when you move; you can switch between the speeds during your move.
