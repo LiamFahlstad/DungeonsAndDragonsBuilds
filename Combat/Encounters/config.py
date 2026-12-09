@@ -123,6 +123,12 @@ class UnknownPlayer(KeyError):
     bug) is never mistaken for a config mistake. args[0] is the message."""
 
 
+def names_matching(want: str, names: list[str]) -> list[str]:
+    """The names of `names` that `want` names: each one that has `want` in
+    it, case ignored ("ann" names "Anna Bell")."""
+    return [name for name in names if want.lower() in name.lower()]
+
+
 def resolve_players(wanted: list[str] | None, party_names: list[str]) -> list[str]:
     """The party members `wanted` names, in party order: each entry is a
     character name or a case-insensitive part of exactly one. None means the
@@ -131,7 +137,7 @@ def resolve_players(wanted: list[str] | None, party_names: list[str]) -> list[st
         return list(party_names)
     chosen = set()
     for want in wanted:
-        matches = [n for n in party_names if want.lower() in n.lower()]
+        matches = names_matching(want, party_names)
         if len(matches) != 1:
             raise UnknownPlayer(
                 f"player {want!r} matches {matches or 'no one'} in the party {party_names}"
@@ -188,7 +194,7 @@ def _ally_matches(wanted: list[str], ally_names: list[str]):
     """Without the members' names, only what names an ally can be checked:
     raises UnknownPlayer for an entry matching more than one of them."""
     for want in wanted:
-        matches = [n for n in ally_names if want.lower() in n.lower()]
+        matches = names_matching(want, ally_names)
         if len(matches) > 1:
             raise UnknownPlayer(
                 f"player {want!r} matches {matches} in the party's allies"

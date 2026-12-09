@@ -39,10 +39,12 @@ entry itself instead of pointing to a log, and had "adventure" entries with
 logs of their own; those entries are still read."""
 
 import os
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
 from Combat.Logs.files import read_json, write_json
+from Core.Wording import title_from_id
 
 LONG_REST = "long_rest"
 SHORT_REST = "short_rest"
@@ -53,27 +55,15 @@ BETWEEN_ENCOUNTERS_DIR = "BetweenEncounters"
 BETWEEN_ENCOUNTERS_TITLE = "Between encounters"
 
 
-_LOWERCASE_TITLE_WORDS = {"a", "an", "and", "at", "in", "of", "on", "the", "to"}
-
-
 def now() -> str:
     return datetime.now().isoformat(timespec="seconds")
-
-
-def scenario_title(name: str) -> str:
-    """e.g. "wrath_of_durmor" -> "Wrath of Durmor"."""
-    words = name.split("_")
-    return " ".join(
-        word if i and word in _LOWERCASE_TITLE_WORDS else word.capitalize()
-        for i, word in enumerate(words)
-    )
 
 
 def session_label(session: dict) -> str:
     """e.g. "Encounter: Wrath of Durmor", "Long rest", "Adventure"."""
     label = session.get("type", "session").replace("_", " ").capitalize()
     if session.get("scenario"):
-        label += f": {scenario_title(session['scenario'])}"
+        label += f": {title_from_id(session['scenario'])}"
     return label
 
 
@@ -81,25 +71,43 @@ def is_round_key(key: str) -> bool:
     return key.startswith("round_") and key.split("_", 1)[1].isdigit()
 
 
+@dataclass(frozen=True)
+class Round:
+    """One round of an encounter log: its number and its events, in order.
+    Every event is a dict: an old log's plain-text line is {"text": line}."""
+
+    number: int
+    events: list[dict]
+
+
+def _as_event(event: dict | str) -> dict:
+    """An event as a dict, whichever way the log stored it."""
+    return event if isinstance(event, dict) else {"text": event}
+
+
+def rounds(data: dict) -> list[Round]:
+    """The "round_<n>" lists of an encounter log (or of an old player-log
+    entry that embedded its events), in round order."""
+    found = []
+    for key, events in data.items():
+        if is_round_key(key):
+            number = int(key.split("_", 1)[1])
+            found.append(Round(number, [_as_event(event) for event in events]))
+    return sorted(found, key=lambda each: each.number)
+
+
 def round_events(data: dict) -> list[dict]:
     """The structured events (with an "action") of an encounter log, in the
     order they happened: round by round, each round's in its order."""
-    keys = sorted(
-        (key for key in data if is_round_key(key)),
-        key=lambda key: int(key.split("_", 1)[1]),
-    )
     return [
-        event
-        for key in keys
-        for event in data[key]
-        if isinstance(event, dict) and "action" in event
+        event for each in rounds(data) for event in each.events if "action" in event
     ]
 
 
 def has_round_events(data: dict) -> bool:
     """True if any "round_<n>" list in an encounter log or an old embedded
     player-log session has an entry."""
-    return any(is_round_key(key) and value for key, value in data.items())
+    return any(each.events for each in rounds(data))
 
 
 def log_ref(player_log_path: str | Path, log_path: str | Path) -> str:

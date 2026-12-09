@@ -45,7 +45,7 @@ from Combat.Definitions import Action
 from Combat.Effects.active_effects import KEY as ACTIVE_EFFECTS_KEY
 from Combat.Fight.combatant import FROM_KEY, START_KEY, DefinitionKind
 from Combat.Logs.files import read_json, write_json
-from Combat.Fight.new_combatant import combatant_from_stat_block
+from Combat.Fight.new_combatant import combatant_name, create_name
 from Combat.Logs.player_log import ENCOUNTER, has_round_events, log_ref, round_events
 from Core.Dice import Dice
 
@@ -190,17 +190,16 @@ def prepared_log(scenario, players: list[str], sheets: dict | None = None) -> di
 def _definition_of(stat_block, kind: DefinitionKind) -> dict:
     """A prepared log's entry for the combatant `stat_block` makes: its name
     and how to build it again."""
-    char = combatant_from_stat_block(stat_block)
     origin: dict[str, str] = {"kind": kind.value}
     if kind is DefinitionKind.ENCOUNTER:
-        origin["create_name"] = char["create_name"]
-    return {"name": char["name"], FROM_KEY: origin}
+        origin["create_name"] = create_name(stat_block)
+    return {"name": combatant_name(stat_block), FROM_KEY: origin}
 
 
 def encounter_ally_names(scenario) -> list[str]:
     """The names the combatants of `scenario`'s own allies (a CombatScenario's
     `allies`) have in its log."""
-    return [combatant_from_stat_block(c)["name"] for c in scenario.allies()]
+    return [combatant_name(c) for c in scenario.allies()]
 
 
 def is_prepared(path: str | Path) -> bool:

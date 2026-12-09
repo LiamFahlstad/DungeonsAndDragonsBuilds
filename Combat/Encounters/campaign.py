@@ -4,6 +4,7 @@ from typing import Callable
 
 import Combat.Encounters.config as EncounterConfig
 from Combat.Encounters.scenario import CombatScenario
+from Core.Wording import title_from_id
 
 
 @dataclass
@@ -34,7 +35,7 @@ class Campaign:
 
     @property
     def display_title(self) -> str:
-        return self.title or self.name.replace("_", " ").title()
+        return self.title or title_from_id(self.name)
 
     @property
     def player_log_dir(self) -> Path:

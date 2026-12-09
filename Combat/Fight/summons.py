@@ -187,7 +187,7 @@ def carry_summons_over(
     fight.characters[:] = place_after_owners(fight.characters, new)
 
 
-# What a summon carried over starts its fight with (Summons.carried_state).
+# What a summon carried over starts its fight with (summoning.carried_state).
 _CARRIED = ("hp", "temp_hp", "conditions")
 
 

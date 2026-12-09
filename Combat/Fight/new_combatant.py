@@ -35,22 +35,29 @@ from Model.Creatures.Combatants import (
 AC_WITHOUT_SHIELD_KEY = "ac_without_shield"
 
 
+def combatant_name(combatant: BasicCombatantData) -> str:
+    """The name a stat-block combatant has in a fight: "<name> (<type>)"
+    when it has a name of its own ("Greypaw (Wolf)"), else its type."""
+    if combatant.name and combatant.name != combatant.combatant_type:
+        return f"{combatant.name} ({combatant.combatant_type})"
+    return combatant.combatant_type
+
+
+def create_name(combatant: BasicCombatantData) -> str:
+    """The name a stat-block combatant is built again by: its create_name,
+    else its type."""
+    if combatant.create_name is not None:
+        return combatant.create_name
+    return combatant.combatant_type
+
+
 def combatant_from_stat_block(combatant: BasicCombatantData) -> dict:
     """The combat UI's dict for a monster, NPC or other stat-block combatant,
-    named "<name> (<type>)" when it has a name of its own. The battle
-    statistics ("stats") are the UI's own and aren't included."""
-    if combatant.name and combatant.name != combatant.combatant_type:
-        display_name = f"{combatant.name} ({combatant.combatant_type})"
-    else:
-        display_name = combatant.combatant_type
-
+    named by combatant_name. The battle statistics ("stats") are the UI's
+    own and aren't included."""
     char = {
-        "name": display_name,
-        "create_name": (
-            combatant.create_name
-            if combatant.create_name is not None
-            else combatant.combatant_type
-        ),
+        "name": combatant_name(combatant),
+        "create_name": create_name(combatant),
         "combatant_type": combatant.combatant_type,
         "hp": combatant.hp,
         "max_hp": combatant.max_hp,

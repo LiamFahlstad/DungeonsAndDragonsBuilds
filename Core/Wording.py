@@ -35,6 +35,20 @@ def name_with_note(name: str, note: str) -> str:
     return f"{name} ({note})" if note else name
 
 
+# Words a title keeps in lower case unless they come first.
+_SMALL_TITLE_WORDS = {"a", "an", "and", "at", "in", "of", "on", "the", "to"}
+
+
+def title_from_id(name: str) -> str:
+    """A snake_case id as a title: title_from_id("wrath_of_durmor") is
+    "Wrath of Durmor"."""
+    words = name.split("_")
+    return " ".join(
+        word if i and word in _SMALL_TITLE_WORDS else word.capitalize()
+        for i, word in enumerate(words)
+    )
+
+
 def joined(*parts: str) -> str:
     """The parts that aren't empty, joined with spaces:
     joined("The ogre makes two attacks.", "", "It can replace one.") is

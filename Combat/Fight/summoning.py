@@ -34,11 +34,11 @@ out (is_out). Nothing here imports Qt.
 from dataclasses import dataclass, field
 
 from Combat.Definitions import Action
-from Combat.Effects.active_effects import ending_conditions
+from Combat.Effects.active_effects import carried_past_the_fight
 from Combat.Effects.sides import SUMMON_OF_KEY, owner_name
 from Combat.Fight.combatant import FROM_KEY, DefinitionKind
 from Combat.Fight.new_combatant import combatant_from_stat_block
-from Combat.Logs.player_log import is_round_key
+from Combat.Logs.player_log import round_events
 from Model.Character import Character
 from Model.Content.Feature import Feature
 from Model.Content.Summons import (
@@ -203,14 +203,11 @@ def dismissed(data: dict) -> set[str]:
     """The names of the summons the encounter log `data` took out of the
     fight with an Action.DISMISS (dismissed, or replaced by another)."""
     names: set[str] = set()
-    for key, events in data.items():
-        if not is_round_key(key) or not isinstance(events, list):
-            continue
-        for event in events:
-            if isinstance(event, dict) and event.get("action") == Action.DISMISS:
-                value = event.get("value")
-                if isinstance(value, dict):
-                    names |= set(value.get("names") or [])
+    for event in round_events(data):
+        if event["action"] == Action.DISMISS:
+            value = event.get("value")
+            if isinstance(value, dict):
+                names |= set(value.get("names") or [])
     return names
 
 
@@ -363,11 +360,8 @@ def carried_state(previous: dict, rested: bool = False) -> dict:
     it's out. One that died is gone until it's summoned again. `rested`: its
     owner finished a long rest since, and one that lasts past it (its
     SummonSpec's lifetime) is back at full Hit Points with nothing on it."""
-    state = {key: previous[key] for key in CARRIED_KEYS if key in previous}
+    state = carried_past_the_fight(previous, CARRIED_KEYS)
     state.setdefault("hidden_from_players", False)
-    ending = ending_conditions(previous)
-    if "conditions" in state:
-        state["conditions"] = [c for c in state["conditions"] if c not in ending]
     if state.get("hp", 1) <= 0:
         state["hidden_from_players"] = True
     elif rested:

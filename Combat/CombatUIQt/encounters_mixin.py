@@ -41,6 +41,7 @@ from Combat.Effects.sides import is_party_ally
 from Combat.Effects.stats_in_use import hit_point_maximum
 from Combat.Fight.log import join_fight, take_combatants_from
 from Combat.Fight.rebuild import Definitions
+from Core.Wording import title_from_id
 
 from .state import CombatWindowState
 
@@ -58,7 +59,7 @@ class EncountersMixin(CombatWindowState):
 
     def _scenario_title(self, name: str) -> str:
         scenario = self._scenario(name)
-        return scenario.display_title if scenario else PlayerLog.scenario_title(name)
+        return scenario.display_title if scenario else title_from_id(name)
 
     def _ask_continue_or_restart(self, path: Path, title: str) -> str | None:
         """CONTINUE or RESTART for the encounter log at `path`, asking the GM

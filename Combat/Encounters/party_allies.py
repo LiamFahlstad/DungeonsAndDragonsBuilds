@@ -31,7 +31,7 @@ from typing import Callable
 
 import Combat.Logs.player_log as PlayerLog
 from Combat.Definitions import Action
-from Combat.Effects.active_effects import ending_conditions
+from Combat.Effects.active_effects import carried_past_the_fight
 from Combat.Effects.sides import (
     ENCOUNTER_ALLY_KEY,
     PARTY_ALLY_KEY,
@@ -77,24 +77,14 @@ def mark_encounter_allies(chars: list[dict], ally_names: list[str]):
             mark_encounter_ally(char)
 
 
-def _left_fight_as(char: dict) -> dict:
-    """What of char, as an encounter log's combatants left it, carries into
-    the next fight, with its "max_hp" to cap healing at."""
-    state = {key: char[key] for key in CARRIED_KEYS if key in char}
-    ending = ending_conditions(char)
-    if "conditions" in state:
-        state["conditions"] = [c for c in state["conditions"] if c not in ending]
-    state["max_hp"] = char.get("max_hp", char.get("hp", 0))
-    return state
-
-
-def _heal(state: dict, amount: int):
-    """state healed by `amount`, as a short rest's heal: back up from 0 Hit
-    Points, it's no longer Unconscious, and its death saves start over."""
+def _heal(state: dict, amount: int, max_hp: int):
+    """state healed by `amount`, up to `max_hp`, as a short rest's heal: back
+    up from 0 Hit Points, it's no longer Unconscious, and its death saves
+    start over."""
     if amount <= 0:
         return
     was_down = state.get("hp", 0) <= 0
-    state["hp"] = min(state.get("hp", 0) + amount, state["max_hp"])
+    state["hp"] = min(state.get("hp", 0) + amount, max_hp)
     if was_down and state["hp"] > 0:
         state["death_saves_fail"] = state["death_saves_success"] = 0
         unconscious = Condition.UNCONSCIOUS.value
@@ -118,6 +108,7 @@ def ally_state(
     log with its party allies as it left them (one that keeps only how to
     build them needs Definitions.read_log)."""
     state: dict | None = None
+    max_hp = 0  # what the ally had as it left its last fight, to cap healing at
     for session in sessions:
         kind = session.get("type")
         if kind == PlayerLog.LONG_REST:
@@ -130,16 +121,15 @@ def ally_state(
                     and event.get("character") == name
                     and event.get("action") == Action.HEAL
                 ):
-                    _heal(state, int(event["value"].get("heal", 0)))
+                    _heal(state, int(event["value"].get("heal", 0)), max_hp)
         elif session.get("log") and session["log"] != skip_log:
             path = PlayerLog.resolve_log(player_log_path, session["log"])
             if not path.exists():
                 continue
             for char in read_log(path).get("combatants", []):
                 if char.get("name") == name:
-                    state = _left_fight_as(char)
-    if state is not None:
-        del state["max_hp"]
+                    state = carried_past_the_fight(char, CARRIED_KEYS)
+                    max_hp = char.get("max_hp", char.get("hp", 0))
     return state
 
 

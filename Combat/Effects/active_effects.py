@@ -470,6 +470,17 @@ def ending_conditions(char: dict) -> set[str]:
     return ending
 
 
+def carried_past_the_fight(char: dict, keys: tuple[str, ...]) -> dict:
+    """Those of `keys` that char (a combatant dict, as a log of any age has
+    it) has, with its conditions less the ending_conditions: what of it
+    carries into the next fight."""
+    state = {key: char[key] for key in keys if key in char}
+    if "conditions" in state:
+        ending = ending_conditions(char)
+        state["conditions"] = [c for c in state["conditions"] if c not in ending]
+    return state
+
+
 def _old_duration(entry: dict) -> Duration | None:
     """An old timer's duration (timed_conditions), with the keys it has: a
     timer, or a turn edge. One with neither can't run down, so it has none

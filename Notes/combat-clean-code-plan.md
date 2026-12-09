@@ -169,7 +169,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Arena | 11 | Close the area: full suite, review, smells | **Done** 2026-12-09 (R25) |
 | Loose | 0 | Safety net: snapshot, test and pyright baseline | **Done** 2026-12-09 |
 | Loose | 1 | Into packages (the UI plan's 10b): the side readers to `Effects/sides.py`, `Logs/`, `Encounters/`, `Fight/`, `Data/` | **Done** 2026-12-10 (1a-1e) |
-| Loose | 2 | One rule, one place: a log's rounds (CS-054), what carries over, matching a wanted name, a combatant's name, an id's title, the registries | Not started |
+| Loose | 2 | One rule, one place: a log's rounds (CS-054), what carries over, matching a wanted name, a combatant's name, an id's title, the registries | **Done** 2026-12-10 (R27) |
 | Loose | 3 | Closed sets as enums: a player-log entry's type, a difficulty | Not started |
 | Loose | 4 | Named records for the tuples and the dicts with known keys | Not started |
 | Loose | 5 | The encounters config typed | Not started |
@@ -1138,7 +1138,17 @@ pass. **Step 1 is done.**
   `SCENARIO_CAMPAIGNS` in a function it calls once.
 
 **Verify:** snapshot identical; tests; pyright.
-**Status:** not started.
+**Status:** done 2026-12-10, with four changes from the design (R27).
+`player_log.rounds(data)` gives `Round` records (number, events, each a
+dict) in order, and `round_events`, `has_round_events` and
+`summoning.dismissed` read it (`_standing` already read `round_events`).
+`carried_past_the_fight(char, keys)` in `Effects/active_effects.py` serves
+`carried_state` and `ally_state`, and `_heal` takes `max_hp`.
+`config.names_matching`, `new_combatant.combatant_name` and `create_name`,
+`Core/Wording.title_from_id` and `campaigns._campaigns_by_scenario` are the
+other rules' one place. Snapshot byte-identical, the area's 3,066 tests
+pass (the same ids the baseline commit collects), pyright clean on
+`Combat` and `Core`.
 
 ### Step 3: Closed sets as enums
 
@@ -1417,6 +1427,17 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-10, R27: loose Step 2 done, with four changes from its design.
+  `rounds` gives a `Round` record now, not the tuple Step 4 would have
+  turned into one. `title_from_id` lives in `Core/Wording.py`, not
+  `Encounters/campaign.py`: the session labels in `Logs/` and the UI use it
+  too, and it is wording, not a campaign rule; no test read the fallback
+  title, so none changed. `event_text` stays, because the UI's log feed
+  and Undo read bare lines; `session_rounds` keeps its dict of round lists,
+  because replay and statistics read that shape. Both switch in their own
+  areas, and CS-054 stays open for them. The carry-over helper is named
+  `carried_past_the_fight`, and the name rule got a sibling,
+  `create_name`, which `_definition_of` needed too.
 - 2026-12-09, R26: the loose modules claimed, next after Arena. Every area
   left waits for a UI plan step. `Fight/` waits for its 5.4, an XL step
   still moving code in. The loose modules wait for its 10b, which is only

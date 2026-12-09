@@ -6,6 +6,7 @@ encounters are in that folder's encounters.py (Combat/Campaigns/ENCOUNTERS.md),
 which its campaign.py loads. To add a campaign, create its folder and add its
 CAMPAIGN to the tuple below."""
 
+from collections.abc import Iterable
 from pathlib import Path
 
 from Combat.Encounters.campaign import Campaign
@@ -20,18 +21,29 @@ CAMPAIGNS: dict[str, Campaign] = {
 }
 DEFAULT_CAMPAIGN = CURSE_OF_THE_LICH.name
 
-# Scenario name -> scenario, and scenario name -> the campaign it belongs to.
-SCENARIOS: dict[str, CombatScenario] = {}
-SCENARIO_CAMPAIGNS: dict[str, Campaign] = {}
-for _campaign in CAMPAIGNS.values():
-    for _scenario in _campaign.scenarios:
-        if _scenario.name in SCENARIOS:
-            raise ValueError(
-                f"Scenario '{_scenario.name}' is defined by both "
-                f"'{SCENARIO_CAMPAIGNS[_scenario.name].name}' and '{_campaign.name}'"
-            )
-        SCENARIOS[_scenario.name] = _scenario
-        SCENARIO_CAMPAIGNS[_scenario.name] = _campaign
+
+def _campaigns_by_scenario(campaigns: Iterable[Campaign]) -> dict[str, Campaign]:
+    """Each scenario's name, and the campaign it belongs to. Raises
+    ValueError for a name two campaigns use."""
+    found: dict[str, Campaign] = {}
+    for campaign in campaigns:
+        for scenario in campaign.scenarios:
+            if scenario.name in found:
+                raise ValueError(
+                    f"Scenario '{scenario.name}' is defined by both "
+                    f"'{found[scenario.name].name}' and '{campaign.name}'"
+                )
+            found[scenario.name] = campaign
+    return found
+
+
+# Scenario name -> the campaign it belongs to, and scenario name -> scenario.
+SCENARIO_CAMPAIGNS = _campaigns_by_scenario(CAMPAIGNS.values())
+SCENARIOS: dict[str, CombatScenario] = {
+    scenario.name: scenario
+    for campaign in CAMPAIGNS.values()
+    for scenario in campaign.scenarios
+}
 
 
 def campaign_of_player_log(path: str | Path) -> Campaign | None:

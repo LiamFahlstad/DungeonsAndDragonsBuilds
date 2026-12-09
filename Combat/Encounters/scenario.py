@@ -5,8 +5,10 @@ from Combat.Encounters.config import (
     CombatantSpec,
     EncounterSpec,
     PartySpec,
+    names_matching,
     split_taking_part,
 )
+from Core.Wording import title_from_id
 from Model.Creatures.Combatants import BasicCombatantData
 
 
@@ -60,7 +62,7 @@ class CombatScenario:
 
     @property
     def display_title(self) -> str:
-        return self.title or self.name.replace("_", " ").title()
+        return self.title or title_from_id(self.name)
 
     @property
     def party_ally_names(self) -> list[str]:
@@ -79,8 +81,8 @@ class CombatScenario:
         names = self.party_ally_names
         if self.players is None:
             return names
-        wanted = [w.lower() for w in self.players]
-        return [n for n in names if any(w in n.lower() for w in wanted)]
+        named = {name for want in self.players for name in names_matching(want, names)}
+        return [name for name in names if name in named]
 
     def build_combatants(self) -> list[BasicCombatantData]:
         return self.combatants()
