@@ -14,6 +14,7 @@ reminders, rolled at the table."""
 
 from Combat.Effects.active_effects import (
     ActiveEffect,
+    RepeatSaveRecord,
     drop_repeat_save,
     find_effect,
     link_badge,
@@ -26,7 +27,7 @@ from .saves import ABILITIES, roll_repeat_save
 from .step import Step
 
 
-def ability_name(entry: dict) -> str:
+def ability_name(entry: RepeatSaveRecord) -> str:
     """The full name of a repeat save record's ability ("Wisdom" for "WIS")."""
     return next(full for full, short in ABILITIES if short == entry["ability"])
 
@@ -43,7 +44,10 @@ def reminder(char: dict, effect: ActiveEffect, *, on_damage: bool = False) -> st
     Incapacitated, or Unconscious"."""
     entry = effect["repeat_save"]
     assert entry is not None  # the caller checks
-    mode = f" with {entry['on_damage']}" if on_damage else ""
+    mode = ""
+    if on_damage:
+        assert "on_damage" in entry  # only a damage save's record is asked so
+        mode = f" with {entry['on_damage']}"
     worse = entry.get("on_fail")
     otherwise = f", or {' and '.join(worse)}" if worse else ""
     return (

@@ -78,7 +78,7 @@ def turn_firings(
         for effect, modifier in counted_badge_modifiers(bearer):
             if not isinstance(modifier, kind):
                 continue
-            caster = effect.get("caster")
+            caster = effect["caster"]
             if modifier.whose is WhoseTurn.BEARER:
                 targets = [c for c in turn if c is bearer]
             else:
@@ -99,7 +99,7 @@ def turn_firings(
                     Firing(
                         bearer=bearer,
                         badge=effect["name"],
-                        source=effect.get("source"),
+                        source=effect["source"],
                         caster=caster,
                         trigger=modifier,
                         target=target,

@@ -113,7 +113,7 @@ def hit_extras(
         pairs += [
             (f"{name}'s {effect['name']}", m)
             for effect, m in counted_badge_modifiers(target)
-            if isinstance(m, ExtraDamageFrom) and effect.get("caster") == name
+            if isinstance(m, ExtraDamageFrom) and effect["caster"] == name
         ]
     return pairs
 

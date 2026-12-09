@@ -117,7 +117,7 @@ def _badge_modifiers(char: dict) -> list[tuple[ActiveEffect, Modifier]]:
         )
         for effect in active_effects(char)
         if effect["name"] in badges
-        for data in effect.get("modifiers") or ()
+        for data in effect["modifiers"]
     ]
 
 

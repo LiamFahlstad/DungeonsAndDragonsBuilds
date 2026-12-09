@@ -319,7 +319,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Effects | 6 | One type for "holds, doesn't, or ask the GM" | **Done** 2026-12-09 (R7): `judged.py` |
 | Effects | 7 | Named values for the plans' tuples | **Done** 2026-12-09 (R8): `RollBonus`, `ExtraDamage`, `Uses` |
 | Effects | 8 | Sight as a field, not matched text (CS-051) | **Done** 2026-12-09 (R9): `SightGate` |
-| Effects | 9 | The effect record's duration and repeat save typed (CS-048) | Not started |
+| Effects | 9 | The effect record's duration and repeat save typed (CS-048) | **Done** 2026-12-09 (R10): the stored side; the request side is Q8 |
 | Effects | 10 | Text built from values | Not started |
 | Effects | 11 | Docstrings say what and when | Not started |
 | Effects | 12 | Close the area: full suite, review, smells | Not started |
@@ -656,7 +656,11 @@ as `"sight"` with the same phrase. The check script says OK. pyright on
 **Verify:** snapshot identical; `test_active_effects`; reopening each
 campaign's logs (a scratchpad check that every `CombatLogs/*.json` loads
 and its effects tick); pyright.
-**Status:** not started.
+**Status:** done (2026-12-09, R10). The snapshot is byte-identical. 1,293
+effect, duration, save, condition and turn tests pass. The scratchpad
+check reads every combatant in the campaigns' logs (13, with 9 timers, 2
+turn durations and 3 repeat saves), upgrades it, ticks each duration and
+reads each save. pyright on `Combat/` is clean.
 
 ### Step 10: Text built from values
 
@@ -780,6 +784,21 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-09, R10: Step 9 done, with two changes from its design.
+  `TimerDuration`'s `duration` and `ticks_on` are `NotRequired`, not
+  filled in by `upgrade_old_keys`: a timer kept from before
+  active_effects may lack them, and the card and `tick` already read them
+  with `.get`. So that stays one honest type rather than a second upgrade
+  step. Old timers are cast to `Duration` where they're read, with a
+  comment. `RepeatSaveRecord`'s `on_damage` and `on_fail` are
+  `NotRequired` as the module docstring says; `reminder` asserts
+  `on_damage` is there before reading it. `set_duration` reorders
+  `char[KEY]` itself, not what `active_effects()` returned.
+  `ending_conditions` reads `["also"]`, and Effects reads `caster`,
+  `source` and `modifiers` with `[]` (`hits.py`, `modifiers.py`,
+  `roll_plans.py`, `triggers.py`). The spells' timers
+  (`char["active_spells"]`, `Fight/spells.py`) are another record, left
+  to the Fight area. The `.get`s in `Fight/` and the UI stay too.
 - 2026-12-09, R9: Step 8 done, with one change from its design. The gate
   is one `SightGate(StrEnum)` whose values are the four phrases, with
   `attackers` and `sees` properties, instead of `SightGate(whose, sees)`

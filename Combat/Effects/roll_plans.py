@@ -355,7 +355,7 @@ def _by_allies_against(
     for effect, m in counted_badge_modifiers(target):
         if not isinstance(m, AttacksAgainst) or not m.by_allies:
             continue
-        caster = effect.get("caster")
+        caster = effect["caster"]
         if attacker is None:
             who = f"one of {caster}'s allies" if caster else "an ally of its giver"
             found.append((effect, evolve(m, when=m.when or f"the attacker is {who}")))
@@ -377,7 +377,7 @@ def _by_caster_against(
     for effect, m in counted_badge_modifiers(target):
         if not isinstance(m, AttacksAgainst) or not m.by_caster:
             continue
-        caster = effect.get("caster")
+        caster = effect["caster"]
         if attacker is None:
             who = caster or "the creature that gave it"
             found.append((effect, evolve(m, when=m.when or f"the attacker is {who}")))

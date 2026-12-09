@@ -417,6 +417,7 @@ Fix: keep the JSON shape (undo and logs copy it), but declare it: TypedDicts Tim
 
 **History**
 - 2026-12-05 code-smell-hunter: found
+- 2026-12-09 claude: stored side done in clean-code plan Effects step 9: TimerDuration | TurnDuration and RepeatSaveRecord TypedDicts on ActiveEffect; the request side ({'seconds'}/{'until','of'} and EffectOption.until) is the plan's Q8
 
 ### CS-049 · Trigger records type their payloads `object`: HitFiring.outcome beside its own Outcome union, TriggerRow.option, PendingAttack.rider and .step
 - **Status:** open

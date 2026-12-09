@@ -48,7 +48,7 @@ turns them into records, and is the only code that reads them. It also gives
 a record from before `modifiers` existed none. Nothing here imports Qt."""
 
 from collections.abc import Iterable
-from typing import NotRequired, TypedDict
+from typing import Literal, NotRequired, TypedDict, cast
 
 from Core.Definitions import DiceRollCondition
 from Core.Rules import SECONDS_PER_ROUND
@@ -82,6 +82,43 @@ OLD_KEYS = (
 )
 
 
+class TimerDuration(TypedDict):
+    """An effect's duration as a timer: the seconds left and given, and
+    whose turn a round passes on (None: at each round's start). A timer
+    from before active_effects may lack the last two."""
+
+    time_left: int
+    duration: NotRequired[int]
+    ticks_on: NotRequired[str | None]
+
+
+class TurnDuration(TypedDict):
+    """An effect's duration to a turn's start or end: whose turn, how many
+    of those turns are left, and what the card says."""
+
+    until: Literal["start", "end"]
+    of: str
+    turns_left: int
+    text: str
+
+
+# Told apart by "time_left" in it, which narrows it for pyright too.
+Duration = TimerDuration | TurnDuration
+
+
+class RepeatSaveRecord(TypedDict):
+    """A save an effect's bearer repeats at the end of each of its turns
+    (set_repeat_save; the module docstring has its keys)."""
+
+    ability: str
+    dc: int
+    mode: str
+    use_legendary_resistance: bool
+    also: list[str]
+    on_damage: NotRequired[str]
+    on_fail: NotRequired[list[str]]
+
+
 class ActiveEffect(TypedDict):
     """One lasting effect on a combatant (see the module docstring)."""
 
@@ -89,8 +126,8 @@ class ActiveEffect(TypedDict):
     source: str | None
     caster: str | None
     concentration: str | None
-    duration: dict | None
-    repeat_save: dict | None
+    duration: Duration | None
+    repeat_save: RepeatSaveRecord | None
     tooltip: str | None
     tooltip_from: str | None
     color: str | None
@@ -273,7 +310,7 @@ def held_by_concentration(
 
 def duration_entry(
     duration: dict | None, source: str | None, target: str, turn: list[str]
-) -> dict | None:
+) -> Duration | None:
     """The `duration` an effect lasting `duration` (a Custom Condition
     duration: {"seconds": n}, or {"until": "start" | "end", "of": "source" |
     "target"}, or {"until": "end", "of": "current"}: the end of the turn
@@ -283,37 +320,37 @@ def duration_entry(
     if duration is None:
         return None
     if "seconds" in duration:
-        return {
-            "time_left": duration["seconds"],
-            "duration": duration["seconds"],
-            "ticks_on": turn[0] if turn else None,
-        }
+        return TimerDuration(
+            time_left=duration["seconds"],
+            duration=duration["seconds"],
+            ticks_on=turn[0] if turn else None,
+        )
     until = duration["until"]
     if duration["of"] == "current":
         # The end of the turn being taken now; outside combat there is none.
         if not turn:
             return None
-        return {
-            "until": "end",
-            "of": turn[0],
-            "turns_left": 1,
-            "text": f"Until the end of {turn[0]}'s turn",
-        }
+        return TurnDuration(
+            until="end",
+            of=turn[0],
+            turns_left=1,
+            text=f"Until the end of {turn[0]}'s turn",
+        )
     whose = source if duration["of"] == "source" else target
     if whose is None:
         return None
     # The end of `whose` next turn is the end of the one after this, if this
     # is their turn; the start of their next turn is always the first to come.
     taking_turn = whose in turn
-    return {
-        "until": until,
-        "of": whose,
-        "turns_left": 2 if until == "end" and taking_turn else 1,
-        "text": f"Until the {until} of {whose}'s next turn",
-    }
+    return TurnDuration(
+        until=until,
+        of=whose,
+        turns_left=2 if until == "end" and taking_turn else 1,
+        text=f"Until the {until} of {whose}'s next turn",
+    )
 
 
-def set_duration(char: dict, name: str, duration: dict | None):
+def set_duration(char: dict, name: str, duration: Duration | None):
     """char's effect `name` lasts `duration` (duration_entry's), or until
     removed (None). A duration puts the effect last, as the card lists the
     timers in the order they were given."""
@@ -325,9 +362,8 @@ def set_duration(char: dict, name: str, duration: dict | None):
         return
     effect = effect_for(char, name)
     effect["duration"] = duration
-    effects = active_effects(char)
-    effects.remove(effect)
-    effects.append(effect)
+    char[KEY].remove(effect)
+    char[KEY].append(effect)
 
 
 def timed_effects(char: dict) -> list[ActiveEffect]:
@@ -342,7 +378,7 @@ def timers(char: dict) -> list[dict]:
 
 
 def tick(
-    duration: dict,
+    duration: Duration,
     ended: set[str],
     started: set[str],
     new_round: bool,
@@ -382,13 +418,13 @@ def set_repeat_save(
     takes damage, with the mode `on_damage`, if given; and only once, a
     failure giving the conditions `on_fail`, if any are given. The record
     keeps the modes as their text."""
-    entry = {
-        "ability": ability,
-        "dc": dc,
-        "mode": mode.value,
-        "use_legendary_resistance": use_legendary_resistance,
-        "also": list(also),
-    }
+    entry = RepeatSaveRecord(
+        ability=ability,
+        dc=dc,
+        mode=mode.value,
+        use_legendary_resistance=use_legendary_resistance,
+        also=list(also),
+    )
     if on_damage:
         entry["on_damage"] = on_damage.value
     if on_fail:
@@ -414,11 +450,12 @@ def damage_saves(char: dict) -> list[ActiveEffect]:
     record's "on_damage": Tasha's Hideous Laughter), while it has their
     condition."""
     held = char.get("conditions") or []
-    return [
-        e
-        for e in repeat_saves(char)
-        if (e["repeat_save"] or {}).get("on_damage") and e["name"] in held
-    ]
+    found = []
+    for effect in repeat_saves(char):
+        entry = effect["repeat_save"]
+        if entry is not None and entry.get("on_damage") and effect["name"] in held:
+            found.append(effect)
+    return found
 
 
 def ending_conditions(char: dict) -> set[str]:
@@ -429,7 +466,7 @@ def ending_conditions(char: dict) -> set[str]:
     ending = {e["name"] for e in effects if e["duration"] is not None}
     for effect in effects:
         if effect["repeat_save"] is not None:
-            ending |= {effect["name"], *effect["repeat_save"].get("also", ())}
+            ending |= {effect["name"], *effect["repeat_save"]["also"]}
     return ending
 
 
@@ -450,7 +487,8 @@ def upgrade_old_keys(char: dict) -> dict:
     # Read as leniently as the old readers did: an entry may lack a key.
     for entry in char.pop(_OLD_TIMERS, None) or []:
         if entry.get("name") is not None:
-            duration = {k: v for k, v in entry.items() if k != "name"}
+            # An old timer had a Duration's keys, beside its name.
+            duration = cast(Duration, {k: v for k, v in entry.items() if k != "name"})
             effect_for(char, entry["name"])["duration"] = duration
     for entry in char.pop(_OLD_SAVES, None) or []:
         if entry.get("condition") is not None:
