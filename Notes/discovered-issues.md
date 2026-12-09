@@ -618,16 +618,6 @@ Found while moving structured attacks' effects into hit_notes/extra_effects (Not
 **History**
 - 2026-12-06 main-session: found
 
-### DI-149 · pyright: turn_panel_mixin._use_trigger passes firing.outcome (typed object) as _apply_row's Outcome | None
-- **Status:** open
-- **Area:** combat-simulator
-- **Where:** `Combat/CombatUIQt/turn_panel_mixin.py:1052`
-
-./typecheck.sh Combat/CombatUIQt reports 1 error (reportArgumentType): HitFiring.outcome is typed object, _apply_row's answers is Outcome | None. Not from the lean-logs work; the file is unchanged in it. Type HitFiring.outcome as Outcome | None (Combat/Effects/triggers.py) or narrow it.
-
-**History**
-- 2026-12-06 combat-simulator: found
-
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount
@@ -1624,6 +1614,17 @@ test_a_party_members_rows[curse_of_the_lich-Y2024BardValorCloverCharacterBuilder
 **History**
 - 2026-12-06 combat-simulator: found
 - 2026-12-07 main-session: marked fixed; Golden regenerated: only 3 added rows (Obsidian Emberblade attack, Booming Blade and Green-Flame Blade with it), +7 = Shortsword +5 plus the item's +2 to attack rolls only, damage 1d6 + 3 as the Shortsword's.
+
+### DI-149 · pyright: turn_panel_mixin._use_trigger passes firing.outcome (typed object) as _apply_row's Outcome | None
+- **Status:** fixed · 2026-12-09 · uncommitted
+- **Area:** combat-simulator
+- **Where:** `Combat/CombatUIQt/turn_panel_mixin.py:1052`
+
+./typecheck.sh Combat/CombatUIQt reports 1 error (reportArgumentType): HitFiring.outcome is typed object, _apply_row's answers is Outcome | None. Not from the lean-logs work; the file is unchanged in it. Type HitFiring.outcome as Outcome | None (Combat/Effects/triggers.py) or narrow it.
+
+**History**
+- 2026-12-06 combat-simulator: found
+- 2026-12-09 claude: marked fixed; clean-code plan Effects Step 4: HitFiring.outcome is TriggerOutcome and the answers: parameters take TriggerOutcome | None; pyright on Combat/ is clean
 
 ### DI-150 · A structured attack with a negative attack bonus writes '+-1' in its stat-block text
 - **Status:** fixed · 2026-12-07 · uncommitted

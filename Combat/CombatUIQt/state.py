@@ -46,7 +46,7 @@ from Combat.Fight.logger import Logger
 from Combat.Fight.rebuild import Definitions
 from Combat.Fight.fight import Fight
 from Combat.Effects.firings import Firing, HitFiring, OpportunityAttack, PendingAttack
-from Combat.Effects.outcomes import AttackOutcome, DropOutcome, Outcome
+from Combat.Effects.outcomes import AttackOutcome, DropOutcome, Outcome, TriggerOutcome
 from Combat.Rules import Rule
 from Combat.Scenario import CombatScenario
 from Combat.Summons import SummonOption
@@ -398,7 +398,7 @@ class CombatWindowState:
         owner: dict,
         target: dict,
         option: EffectOption,
-        answers: Outcome | None = None,
+        answers: TriggerOutcome | None = None,
     ) -> bool:
         raise NotImplementedError("ConditionsMixin._apply_row")
 

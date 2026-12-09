@@ -25,7 +25,7 @@ from Combat.Effects.active_effects import (
 from Combat.Effects.outcomes import (
     AttackOutcome,
     FailedSaveOutcome,
-    Outcome,
+    TriggerOutcome,
     UsesOutcome,
 )
 from Combat.Effects.roll_plans import attack_plan
@@ -524,7 +524,7 @@ class ConditionsMixin(CombatWindowState):
         owner: dict,
         target: dict,
         option: EffectOption,
-        answers: Outcome | None = None,
+        answers: TriggerOutcome | None = None,
     ) -> bool:
         """Use one picker row of owner's on target, as picking it in the
         Custom Effect dialog and applying it as it's filled in would: what

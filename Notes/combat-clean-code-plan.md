@@ -314,7 +314,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Effects | 1 | Split `modifiers.py` (the UI plan's 9a), cross-module privates public, `on_party_side` out of `triggers.py` | **Done** 2026-12-08 (R3): `modifiers.py` 1,089 → 243 lines beside `roll_plans.py` 446, `hits.py` 161, `armor_class.py` 118, `stats_in_use.py` 156, `defenses.py` 76, `sides.py` 16 |
 | Effects | 2 | Split `triggers.py` (the UI plan's 9a) | **Done** 2026-12-08 (R4): `triggers.py` 1,141 → 628 lines beside `outcomes.py` 163 and `firings.py` 364; `reduced_damage` in `hits.py` |
 | Effects | 3 | One rule, one place: the "each once" collectors, Dodge's loss, the ability modifier (CS-059), damage defenses, `is_down` | **Done** 2026-12-08 (R5) |
-| Effects | 4 | Outcomes say whose rows they fire and how they read (CS-050, CS-049's `outcome`) | Not started |
+| Effects | 4 | Outcomes say whose rows they fire and how they read (CS-050, CS-049's `outcome`) | **Done** 2026-12-09 (R6): `outcomes.py` 163 → 436 lines, `firings.py` 364 → 249, `triggers.py` 628 → 573; DI-149 gone |
 | Effects | 5 | Typed payloads: `PendingAttack` to `Fight/`, `TriggerRow.option` (CS-049) | Not started; with the UI plan's 5.4 attack slice |
 | Effects | 6 | One type for "holds, doesn't, or ask the GM" | Not started |
 | Effects | 7 | Named values for the plans' tuples | Not started |
@@ -548,7 +548,11 @@ area's and the related UI tests pass (1,897 in 46 files). pyright on
 
 **Verify:** snapshot identical (the synthetic rows read every event); the
 trigger tests; pyright.
-**Status:** not started.
+**Status:** done (2026-12-09, R6), with no `HitByOutcome`: `_firing` takes
+the owner whose rows it reads and fires only when `sides(trigger).owner`
+is that owner. The snapshot is byte-identical. 1,492 trigger, effect and
+structure tests pass. pyright on `Combat/` is clean (DI-149 was the
+`answers` type this step changes).
 
 ### Step 5: Typed payloads
 
@@ -765,6 +769,22 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-09, R6: Step 4 done, with one change from its design. There is no
+  `HitByOutcome`. `_firing(outcome, row, owner, ...)` takes the creature
+  whose rows it reads, and a row fires only when `outcome.sides(trigger)`
+  makes that creature its owner. An `AttackOutcome` gives the creature hit
+  as the owner of HIT_BY rows and the attacker as the owner of HIT, MISS
+  and HIT_OR_MISS rows, so `outcome_firings` (the attacker's rows) never
+  fires HIT_BY and `hit_by_firings` (the target's rows) never fires HIT:
+  what `before_damage` decided, without the flag. A wrapper would have
+  made a HIT_BY firing's `outcome` something other than the
+  `AttackOutcome`, and `picked_effect` reads that. The restore check for
+  ROLLS_INITIATIVE stays in `_firing`, keyed on the trigger's event. `_OWN`
+  became the class attribute `on_itself`. The three `answers:` parameters
+  outside Effects (`Fight/picked.py`, `conditions_mixin.py`, `state.py`)
+  take `TriggerOutcome | None`, since a firing's outcome can be any of the
+  ten records (DI-149). The `Outcome` union stays, for what
+  `outcome_firings` is given.
 - 2026-12-08, R5: Step 3 done, with one change from its design.
   `counted_once(char)` takes no kinds: it returns every modifier counted
   once, and each reader keeps its kinds with `isinstance` in a

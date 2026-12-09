@@ -14,19 +14,9 @@ from Combat.Definitions import ActionCost
 from Core.Dice import Dice
 from Model.Content.CombatEffect import HalfDamage
 from Model.Content.CombatModifiers import AttackKind, Trigger
-from Model.Content.CombatTriggers import CombatTrigger, TriggerAim, TriggerEvent
+from Model.Content.CombatTriggers import CombatTrigger, TriggerAim
 
-from .outcomes import (
-    AttackOutcome,
-    AttackRollOutcome,
-    BloodiedOutcome,
-    ComingDamage,
-    DamageOutcome,
-    DropOutcome,
-    FailedSaveOutcome,
-    UsesOutcome,
-)
-from .stats_in_use import size_in_use
+from .outcomes import TriggerOutcome
 
 
 @dataclass(frozen=True)
@@ -146,9 +136,9 @@ class HitFiring:
     target: dict
     row: TriggerRow
     mode: TriggerMode
+    # What happened that it answers, which says how it reads.
+    outcome: TriggerOutcome = field(compare=False)
     why: str = ""
-    # What it answers (an AttackOutcome or a DamageOutcome), for its question.
-    outcome: object = field(default=None, compare=False)
     # For a row aimed at another creature (TriggerAim), who it can go on: the
     # window fills them in before it asks.
     others: tuple[dict, ...] = field(default=(), compare=False)
@@ -170,88 +160,20 @@ class HitFiring:
         other way round: "Ogre hits Clover: use Shield? Shield. AC 15 + 5 =
         20: the 17 misses." """
         event = self.row.trigger.event
-        owner, target = self.owner["name"], self.target["name"]
-        outcome = self.outcome
-        if event is TriggerEvent.DROPS_TO_ZERO:
-            drop = outcome if isinstance(outcome, DropOutcome) else None
-            by = drop.source if drop is not None else None
-            amount = f"{drop.damage} damage" if drop is not None else "damage"
-            if by is not None and by is not self.owner:
-                head = f"{by['name']}'s {amount} would drop {owner} to 0 Hit Points"
-            else:
-                head = f"{amount.capitalize()} would drop {owner} to 0 Hit Points"
-        elif event is TriggerEvent.REDUCES_TO_ZERO:
-            head = f"{owner} reduces {target} to 0 Hit Points"
-        elif event is TriggerEvent.WOULD_TAKE_DAMAGE:
-            coming = outcome if isinstance(outcome, ComingDamage) else None
-            by = coming.source if coming is not None else None
-            kinds = " and ".join(t for t in coming.types if t) if coming else ""
-            amount = f"{coming.damage} {kinds} damage" if coming else "damage"
-            amount = " ".join(amount.split())
-            if by is not None and by is not self.owner:
-                head = f"{by['name']} is about to deal {owner} {amount}"
-            else:
-                head = f"{owner} is about to take {amount}"
-        elif event is TriggerEvent.USES:
-            used = outcome.row if isinstance(outcome, UsesOutcome) else "it"
-            head = f"{owner} uses {used} on {target}"
-        elif event is TriggerEvent.FAILS_SAVE and isinstance(
-            outcome, FailedSaveOutcome
-        ):
-            against = f" against {outcome.against}" if outcome.against else ""
-            head = (
-                f"{owner} fails a DC {outcome.dc} {outcome.ability} save{against}"
-                f" with {outcome.total}"
-            )
-        elif event is TriggerEvent.FAILS_SAVE:
-            head = f"{owner} fails a save"
-        elif event is TriggerEvent.ROLLS_INITIATIVE:
-            head = f"{owner} rolls Initiative"
-        elif event is TriggerEvent.BLOODIED:
-            by = outcome.source if isinstance(outcome, BloodiedOutcome) else None
-            whose = f"{by['name']}'s damage" if by is not None else "Damage"
-            head = f"{whose} leaves {owner} Bloodied"
-        elif event is TriggerEvent.HIT_BY:
-            head = f"{target} hits {owner}"
-        elif event is TriggerEvent.ATTACKS:
-            attacked = (
-                outcome.target["name"]
-                if isinstance(outcome, AttackRollOutcome)
-                else "a creature"
-            )
-            head = f"{target} makes an attack roll against {attacked}"
-        elif event is TriggerEvent.TAKES_DAMAGE:
-            taken = outcome.taken if isinstance(outcome, DamageOutcome) else None
-            amount = f" {taken}" if taken is not None else ""
-            head = f"{target} deals {owner}{amount} damage"
-        else:
-            # The size it has now: Enlarge makes a Medium creature Large.
-            size = size_in_use(self.target)
-            shown = f" ({size.value})" if size else ""
-            hits = outcome.hits if isinstance(outcome, AttackOutcome) else event.hits
-            verb = "hits" if hits else "misses"
-            head = f"{owner} {verb} {target}{shown}"
+        head = self.outcome.question_head(event, self.owner, self.target)
         parts = [f"{head}: use {self.row.name}?"]
         if self.row.what:
             parts.append(f"{self.row.what}.")
-        if (
-            self.row.armor_bonus
-            and isinstance(outcome, AttackOutcome)
-            and outcome.armor is not None
-            and outcome.total is not None
-            and not outcome.critical
-        ):
-            armor = outcome.armor + self.row.armor_bonus
-            verdict = "misses" if outcome.total < armor else "still hits"
-            parts.append(
-                f"AC {outcome.armor} + {self.row.armor_bonus} = {armor}:"
-                f" the {outcome.total} {verdict}."
-            )
+        if self.row.armor_bonus:
+            verdict = self.outcome.armor_verdict(self.row.armor_bonus)
+            if verdict:
+                parts.append(verdict)
         if self.row.damage_reduction is not None:
             parts.append(f"Takes {self.row.damage_reduction} off the damage.")
         if self.row.uses is not None:
             left, most = self.row.uses
             parts.append(f"{left} of {most} uses left.")
+        target = self.target["name"]
         aim = self.row.trigger.aim
         if aim is TriggerAim.ANOTHER:
             parts.append(f"It goes on another creature near {target}: pick it.")
@@ -264,53 +186,16 @@ class HitFiring:
     @property
     def prompt(self) -> str:
         """Its button in the turn column: "Ogre: Kivi's Hill's Tumble (on a
-        hit)"; "Clover: Clover's Shield (hit by Ogre)"."""
+        hit)"; "Clover: Shield (hit by Ogre)"."""
         event = self.row.trigger.event
+        note = self.outcome.prompt_note(event, self.owner, self.target)
         why = f"; {self.why}" if self.why else ""
-        if event is TriggerEvent.DROPS_TO_ZERO:
-            drop = self.outcome if isinstance(self.outcome, DropOutcome) else None
-            by = drop.source if drop is not None else None
-            by_whom = (
-                f" by {by['name']}" if by is not None and by is not self.owner else ""
-            )
-            return f"{self.caster}: {self.row.name} (dropped to 0{by_whom}{why})"
-        if event is TriggerEvent.REDUCES_TO_ZERO:
+        if self.outcome.in_target_column(event):
             return (
                 f"{self.target['name']}: {self.caster}'s {self.row.name}"
-                f" (on a knockout{why})"
+                f" ({note}{why})"
             )
-        if event is TriggerEvent.ROLLS_INITIATIVE:
-            return f"{self.caster}: {self.row.name} (on rolling Initiative{why})"
-        if event is TriggerEvent.WOULD_TAKE_DAMAGE:
-            return f"{self.caster}: {self.row.name} (before damage{why})"
-        if event is TriggerEvent.FAILS_SAVE:
-            return f"{self.caster}: {self.row.name} (a failed save{why})"
-        if event is TriggerEvent.USES:
-            return (
-                f"{self.target['name']}: {self.caster}'s {self.row.name}"
-                f" (after {self.row.trigger.after}{why})"
-            )
-        if event is TriggerEvent.BLOODIED:
-            by = (
-                self.outcome.source
-                if isinstance(self.outcome, BloodiedOutcome)
-                else None
-            )
-            by_whom = f" by {by['name']}" if by is not None else ""
-            return f"{self.caster}: {self.row.name} (Bloodied{by_whom}{why})"
-        if event in (TriggerEvent.HIT_BY, TriggerEvent.TAKES_DAMAGE):
-            how = "hit by" if event is TriggerEvent.HIT_BY else "damaged by"
-            return (
-                f"{self.caster}: {self.row.name}" f" ({how} {self.target['name']}{why})"
-            )
-        if event is TriggerEvent.ATTACKS:
-            return (
-                f"{self.target['name']}: {self.caster}'s {self.row.name}"
-                f" (before its attack roll{why})"
-            )
-        attack = self.outcome if isinstance(self.outcome, AttackOutcome) else None
-        on = "a hit" if (attack.hits if attack else event.hits) else "a miss"
-        return f"{self.target['name']}: {self.caster}'s {self.row.name} (on {on}{why})"
+        return f"{self.caster}: {self.row.name} ({note}{why})"
 
 
 @dataclass(frozen=True)

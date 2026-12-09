@@ -41,13 +41,9 @@ from .modifiers import counted_badge_modifiers, rules_condition
 from .outcomes import (
     AttackOutcome,
     AttackRollOutcome,
-    BloodiedOutcome,
-    DamageOutcome,
-    FailedSaveOutcome,
-    InitiativeOutcome,
     KnockoutOutcome,
     Outcome,
-    UsesOutcome,
+    TriggerOutcome,
 )
 from .sides import on_party_side
 from .stats_in_use import hit_point_maximum, size_in_use
@@ -174,31 +170,6 @@ def reaction_lack(char: dict) -> str | None:
     return None
 
 
-# The outcomes whose rows are the owner's own and fire on itself.
-_OWN = (BloodiedOutcome, InitiativeOutcome, FailedSaveOutcome)
-
-
-def _owner_of(outcome: Outcome) -> dict:
-    """Whose rows come with outcome: the attacker's (HIT, MISS), those of
-    the creature that took the damage (TAKES_DAMAGE), or of the one that
-    reduced a creature to 0 Hit Points (REDUCES_TO_ZERO)."""
-    if isinstance(outcome, DamageOutcome):
-        return outcome.target
-    if isinstance(outcome, KnockoutOutcome):
-        return outcome.source
-    if isinstance(outcome, BloodiedOutcome):
-        return outcome.target
-    if isinstance(outcome, InitiativeOutcome):
-        return outcome.char
-    if isinstance(outcome, UsesOutcome):
-        return outcome.owner
-    if isinstance(outcome, FailedSaveOutcome):
-        return outcome.char
-    if isinstance(outcome, AttackRollOutcome):
-        return outcome.owner
-    return outcome.attacker
-
-
 def outcome_firings(
     outcomes: Iterable[Outcome],
     rows_of: Callable[[dict], list[TriggerRow]],
@@ -248,12 +219,17 @@ def outcome_firings(
     others = list(others)
 
     def candidates(outcome: Outcome):
-        owner = _owner_of(outcome)
+        owner = outcome.rows_owner
         if id(owner) not in rows_by_owner:
             rows_by_owner[id(owner)] = rows_of(owner)
         for row in rows_by_owner[id(owner)]:
             yield owner, row, _firing(
-                outcome, row, is_dead, distance_of=distance_of, sees_of=sees_of
+                outcome,
+                row,
+                owner,
+                is_dead,
+                distance_of=distance_of,
+                sees_of=sees_of,
             )
         if not isinstance(outcome, KnockoutOutcome):
             return
@@ -313,8 +289,8 @@ def hit_by_firings(
         firing = _firing(
             outcome,
             row,
+            owner,
             is_dead,
-            before_damage=True,
             distance_of=distance_of,
             sees_of=sees_of,
         )
@@ -357,7 +333,12 @@ def attack_roll_firings(
             if row.uses is not None and row.uses[0] <= 0:
                 continue
             firing = _firing(
-                outcome, row, is_dead, distance_of=distance_of, sees_of=sees_of
+                outcome,
+                row,
+                owner,
+                is_dead,
+                distance_of=distance_of,
+                sees_of=sees_of,
             )
             if firing is not None:
                 found.append(firing)
@@ -451,67 +432,31 @@ def _asked(
 
 
 def _firing(
-    outcome: Outcome,
+    outcome: TriggerOutcome,
     row: TriggerRow,
+    owner: dict,
     is_dead: Callable[[dict], bool],
     *,
-    before_damage: bool = False,
     distance_of: DistanceOf | None = None,
     sees_of: SeesOf | None = None,
 ) -> HitFiring | None:
-    """row's firing for outcome, if its gates let it fire (uses aside).
-    `before_damage`: the hit's HIT_BY rows, of the creature hit. A `when`
-    the map settles (`distance_of`, `sees_of`: _asked) is no longer
-    asked, and one it rules out doesn't fire."""
+    """owner's row's firing for outcome, if its gates let it fire (uses
+    aside). It fires only when outcome makes owner the row's owner: the
+    attacker's HIT rows, the hit creature's HIT_BY rows. A `when` the map
+    settles (`distance_of`, `sees_of`: _asked) is no longer asked, and one
+    it rules out doesn't fire."""
     trigger = row.trigger
-    event = trigger.event
-    if isinstance(outcome, DamageOutcome):
-        if event is not TriggerEvent.TAKES_DAMAGE or outcome.taken <= 0:
-            return None
-        owner, target = outcome.target, outcome.source
-    elif isinstance(outcome, KnockoutOutcome):
-        if event is not TriggerEvent.REDUCES_TO_ZERO:
-            return None
-        owner, target = outcome.source, outcome.target
-    elif isinstance(outcome, BloodiedOutcome):
-        if event is not TriggerEvent.BLOODIED:
-            return None
-        owner = target = outcome.target  # it's the owner's own
-    elif isinstance(outcome, UsesOutcome):
-        if event is not TriggerEvent.USES or trigger.after != outcome.row:
-            return None
-        owner, target = outcome.owner, outcome.target
-    elif isinstance(outcome, FailedSaveOutcome):
-        if event is not TriggerEvent.FAILS_SAVE:
-            return None
-        owner = target = outcome.char
-    elif isinstance(outcome, AttackRollOutcome):
-        if event is not TriggerEvent.ATTACKS:
-            return None
-        owner, target = outcome.owner, outcome.attacker
-    elif isinstance(outcome, InitiativeOutcome):
-        if event is not TriggerEvent.ROLLS_INITIATIVE:
-            return None
-        owner = target = outcome.char
-        if (row.heals or row.regains) and not _restores_anything(owner, row):
-            return None  # nothing to regain: keep the use
-    elif before_damage:
-        if event is not TriggerEvent.HIT_BY or not outcome.hits:
-            return None
-        owner, target = outcome.target, outcome.attacker
-    elif event is TriggerEvent.HIT:
-        if not outcome.hits:
-            return None
-        owner, target = outcome.attacker, outcome.target
-    elif event is TriggerEvent.MISS:
-        if outcome.hits:
-            return None
-        owner, target = outcome.attacker, outcome.target
-    elif event is TriggerEvent.HIT_OR_MISS:
-        owner, target = outcome.attacker, outcome.target
-    else:
-        return None  # not this outcome's event
-    if owner is target and not isinstance(outcome, _OWN):
+    sides = outcome.sides(trigger)
+    if sides is None or sides.owner is not owner:
+        return None  # not this outcome's event, or not owner's to answer
+    target = sides.target
+    if (
+        trigger.event is TriggerEvent.ROLLS_INITIATIVE
+        and (row.heals or row.regains)
+        and not _restores_anything(owner, row)
+    ):
+        return None  # nothing to regain: keep the use
+    if owner is target and not outcome.on_itself:
         return None  # its own damage (Hellish Rebuke answers another's)
     if row.takes_reaction and reaction_lack(owner) is not None:
         return None
@@ -607,7 +552,7 @@ def _knockout_nearby(
     feet_limit = row.trigger.others_within_ft
     if is_dead(owner):
         return None
-    firing = _firing(replace(outcome, source=owner), row, is_dead)
+    firing = _firing(replace(outcome, source=owner), row, owner, is_dead)
     if firing is None or feet_limit is None:
         return None
     feet = distance_of(owner, outcome.target) if distance_of is not None else None

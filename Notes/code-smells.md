@@ -432,21 +432,7 @@ Fix: (1) HitFiring.outcome: Outcome | DropOutcome | ComingDamage | None (or add 
 
 **History**
 - 2026-12-05 code-smell-hunter: found
-
-### CS-050 · Whose rows an outcome fires, and against whom, is a separate isinstance chain in _owner_of, _firing and HitFiring.question
-- **Status:** open
-- **Kind:** duplication
-- **Area:** combat-simulator
-- **Where:** `Combat/Effects/triggers.py:679`, `Combat/Effects/triggers.py:951`, `Combat/Effects/triggers.py:402`
-
-What: each outcome class (DamageOutcome, KnockoutOutcome, BloodiedOutcome, UsesOutcome, FailedSaveOutcome, AttackRollOutcome, InitiativeOutcome, AttackOutcome) has an owner, a target and the TriggerEvent it answers. _owner_of picks the owner with one isinstance chain, _firing picks owner and target again with a second chain that also checks the event (141 lines, the chain being its first 45), _OWN lists the self-targeted ones, and HitFiring.question has a third chain keyed by event that re-reads each outcome's fields for the prompt text.
-
-Why fragile: adding an outcome (a new TriggerEvent such as 'when a creature casts a spell') means extending the Outcome union, _owner_of, _firing, _OWN and question in step; miss _owner_of and its rows are looked up on the wrong creature (the fall-through returns outcome.attacker, which raises AttributeError only if the class has none); miss _firing and the rows never fire; miss question and the prompt says '<owner> hits <target>'. A reader must compare the chains to see they agree (they do today, apart from HIT_BY's before_damage case).
-
-Fix: give each outcome class the three facts as properties or fields: owner, target, events (frozenset of TriggerEvent it answers) and a describe() for the question head. _owner_of becomes outcome.owner, the top of _firing becomes `if event not in outcome.events: return None; owner, target = outcome.owner, outcome.target` plus the few per-class gates (taken > 0, after == row), and question calls outcome.describe(...). A new outcome is then one class.
-
-**History**
-- 2026-12-05 code-smell-hunter: found
+- 2026-12-09 claude: part (1) done in clean-code plan Effects Step 4: HitFiring.outcome is a required TriggerOutcome (the base of all ten outcome records); PendingAttack and TriggerRow.option remain (Step 5)
 
 ### CS-051 · The map settles 'can see' modifiers by matching their `when` text verbatim against _SIGHT_WHENS, then getattr(sight, 'attacker'/'target')
 - **Status:** open
@@ -568,18 +554,6 @@ Fix: instance.hp_formula directly; the section walk uses the shared section tabl
 
 **History**
 - 2026-12-05 code-smell-hunter: found
-
-### CS-059 · Effects/modifiers._ability_bonus re-derives an ability modifier from the combatant dict beside Fight/saves.ability_modifier_of
-- **Status:** in-progress
-- **Kind:** duplication
-- **Area:** combat-simulator
-- **Where:** `Combat/Effects/modifiers.py:749`, `Combat/Fight/saves.py:381`
-
-What: _ability_bonus (an ArmorClassBase's added ability modifiers) reads char['Ability Scores'][ability.short_name] and converts it itself, with an isinstance(int) guard; saves.ability_modifier_of (CS-016) does the same for the views and saves. Why fragile: a change to where a score comes from (a Wild Shape form's, a badge's) has to be made twice. saves.py imports modifiers.py, so modifiers can't import it back. Fix: move ability_modifier_of down into Combat/Effects (a small module of its own; modifiers.py is at its LONG_FILES cap) and have both modifiers._ability_bonus and saves.save_modifier use it.
-
-**History**
-- 2026-12-05 combat-simulator: found
-- 2026-12-08 main session: marked in-progress; clean-code plan, Effects Step 3: ability_modifier_of moves down to Combat/Effects/ability_scores.py
 
 ## Fixed
 
@@ -944,6 +918,35 @@ What: since CS-010, ItemImprovement is Generic[ItemT] (contravariant, bound Item
 **History**
 - 2026-12-05 equipment-inventory: found
 - 2026-12-05 main session (Claude Opus 5.5): marked fixed; WeaponImprovement and ArmorImprovement now subclass ItemImprovement[AbstractWeapon] / [AbstractArmor]
+
+### CS-050 · Whose rows an outcome fires, and against whom, is a separate isinstance chain in _owner_of, _firing and HitFiring.question
+- **Status:** fixed · 2026-12-09 · uncommitted
+- **Kind:** duplication
+- **Area:** combat-simulator
+- **Where:** `Combat/Effects/triggers.py:679`, `Combat/Effects/triggers.py:951`, `Combat/Effects/triggers.py:402`
+
+What: each outcome class (DamageOutcome, KnockoutOutcome, BloodiedOutcome, UsesOutcome, FailedSaveOutcome, AttackRollOutcome, InitiativeOutcome, AttackOutcome) has an owner, a target and the TriggerEvent it answers. _owner_of picks the owner with one isinstance chain, _firing picks owner and target again with a second chain that also checks the event (141 lines, the chain being its first 45), _OWN lists the self-targeted ones, and HitFiring.question has a third chain keyed by event that re-reads each outcome's fields for the prompt text.
+
+Why fragile: adding an outcome (a new TriggerEvent such as 'when a creature casts a spell') means extending the Outcome union, _owner_of, _firing, _OWN and question in step; miss _owner_of and its rows are looked up on the wrong creature (the fall-through returns outcome.attacker, which raises AttributeError only if the class has none); miss _firing and the rows never fire; miss question and the prompt says '<owner> hits <target>'. A reader must compare the chains to see they agree (they do today, apart from HIT_BY's before_damage case).
+
+Fix: give each outcome class the three facts as properties or fields: owner, target, events (frozenset of TriggerEvent it answers) and a describe() for the question head. _owner_of becomes outcome.owner, the top of _firing becomes `if event not in outcome.events: return None; owner, target = outcome.owner, outcome.target` plus the few per-class gates (taken > 0, after == row), and question calls outcome.describe(...). A new outcome is then one class.
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+- 2026-12-09 claude: marked fixed; clean-code plan Effects Step 4: each outcome class says rows_owner, sides(trigger), question_head, prompt_note; _owner_of, _OWN and _firing's chain are gone
+
+### CS-059 · Effects/modifiers._ability_bonus re-derives an ability modifier from the combatant dict beside Fight/saves.ability_modifier_of
+- **Status:** fixed · 2026-12-08 · 69676af5
+- **Kind:** duplication
+- **Area:** combat-simulator
+- **Where:** `Combat/Effects/modifiers.py:749`, `Combat/Fight/saves.py:381`
+
+What: _ability_bonus (an ArmorClassBase's added ability modifiers) reads char['Ability Scores'][ability.short_name] and converts it itself, with an isinstance(int) guard; saves.ability_modifier_of (CS-016) does the same for the views and saves. Why fragile: a change to where a score comes from (a Wild Shape form's, a badge's) has to be made twice. saves.py imports modifiers.py, so modifiers can't import it back. Fix: move ability_modifier_of down into Combat/Effects (a small module of its own; modifiers.py is at its LONG_FILES cap) and have both modifiers._ability_bonus and saves.save_modifier use it.
+
+**History**
+- 2026-12-05 combat-simulator: found
+- 2026-12-08 main session: marked in-progress; clean-code plan, Effects Step 3: ability_modifier_of moves down to Combat/Effects/ability_scores.py
+- 2026-12-08 main session: marked fixed in 69676af5; ability_modifier_of in Combat/Effects/ability_scores.py, used by armor_class.py and Fight/saves.py
 
 ## Won't fix
 
