@@ -30,11 +30,31 @@ import re
 from dataclasses import dataclass, replace
 from typing import Iterable
 
+from CharacterContent.Items.Weapons.MartialMelee import Trident
+from CharacterContent.Items.Weapons.Ranged import (
+    Blowgun,
+    Dart,
+    HandCrossbow,
+    HeavyCrossbow,
+    LightCrossbow,
+    Longbow,
+    Musket,
+    Pistol,
+    Shortbow,
+    Sling,
+)
+from CharacterContent.Items.Weapons.SimpleMelee import (
+    Dagger,
+    Handaxe,
+    Javelin,
+    LightHammer,
+    Spear,
+)
 from Combat.Arena.arena import ArenaSettings, are_allies, distance_ft, out_of_the_fight
 from Combat.Arena.reach import MELEE_REACH_FT, REACH_WEAPON_FT
 from Combat.Arena.senses import sees
 from Combat.Effects.sight import NO_SIGHT, Sight
-from Core.Weapons import WEAPON_RANGES_FT, WeaponProperty
+from Core.Weapons import WeaponProperty
 from Model.Content.CombatModifiers import D20Mode, D20Test, Modifier, RollMode
 from Model.Content.Weapon import AbstractWeapon
 from Model.Creatures.MonsterAbilities import AttackDistances
@@ -92,10 +112,36 @@ def stated_range(stated: AttackDistances | None, name: str = "") -> AttackRange 
     )
 
 
-def _table_range(weapon) -> tuple[int, int] | None:
-    for kind in type(weapon).__mro__:
-        if kind.__name__ in WEAPON_RANGES_FT:
-            return WEAPON_RANGES_FT[kind.__name__]
+# Each weapon's range in feet, normal and long, from the Player's Handbook's
+# Weapons table ("Range (80/320)", "Thrown (Range 20/60)"), by its class: a
+# magic weapon made from one (a Marksman's Longbow) is one, so it has its
+# range. None of these classes is made from another.
+WEAPON_RANGES_FT: dict[type[AbstractWeapon], tuple[int, int]] = {
+    Dagger: (20, 60),
+    Handaxe: (20, 60),
+    Javelin: (30, 120),
+    LightHammer: (20, 60),
+    Spear: (20, 60),
+    Trident: (20, 60),
+    Dart: (20, 60),
+    LightCrossbow: (80, 320),
+    Shortbow: (80, 320),
+    Sling: (30, 120),
+    Blowgun: (25, 100),
+    HandCrossbow: (30, 120),
+    HeavyCrossbow: (100, 400),
+    Longbow: (150, 600),
+    Musket: (40, 120),
+    Pistol: (30, 90),
+}
+
+
+def _table_range(weapon: AbstractWeapon) -> tuple[int, int] | None:
+    """The weapon's (normal, long) range from WEAPON_RANGES_FT, if it's one
+    of its weapons."""
+    for kind, feet in WEAPON_RANGES_FT.items():
+        if isinstance(weapon, kind):
+            return feet
     return None
 
 

@@ -31,7 +31,7 @@ from typing import Any, NoReturn
 
 import attr
 
-from Core.Definitions import Ability, Condition, CreatureSize, DamageType
+from Core.Definitions import Ability, Condition, CreatureSize, DamageType, Sense
 from Core.Dice import Dice
 
 
@@ -499,6 +499,16 @@ class Vision:
     truesight_ft: int | None = None
     sees_invisible: bool = False
     outlined: bool = False
+
+    def ranges(self) -> dict[Sense, int]:
+        """The senses it gives, each's range in feet ({DARKVISION: 150} for
+        the Darkvision spell); none for the ones it doesn't give."""
+        given = {
+            Sense.DARKVISION: self.darkvision_ft,
+            Sense.BLINDSIGHT: self.blindsight_ft,
+            Sense.TRUESIGHT: self.truesight_ft,
+        }
+        return {sense: feet for sense, feet in given.items() if feet is not None}
 
     def __attrs_post_init__(self):
         for name in ("darkvision_ft", "blindsight_ft", "truesight_ft"):

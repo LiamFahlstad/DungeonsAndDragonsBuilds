@@ -56,11 +56,6 @@ _STAT_BLOCK_FIELDS = {
     Sense.TRUESIGHT: "truesight_ft",
     Sense.TREMORSENSE: "tremorsense_ft",
 }
-_VISION_FIELDS = {
-    Sense.DARKVISION: "darkvision_ft",
-    Sense.BLINDSIGHT: "blindsight_ft",
-    Sense.TRUESIGHT: "truesight_ft",
-}
 
 
 def area_obscures(rules: CombatArea | None) -> AreaSight | None:
@@ -135,10 +130,8 @@ def sense_ranges(char: dict) -> dict[Sense, int]:
             if feet > 0:
                 add(sense, feet)
     for vision in _visions(char):
-        for sense, name in _VISION_FIELDS.items():
-            feet = getattr(vision, name)
-            if feet:
-                add(sense, feet)
+        for sense, feet in vision.ranges().items():
+            add(sense, feet)
     return ranges
 
 

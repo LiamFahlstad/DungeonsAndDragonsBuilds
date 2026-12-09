@@ -162,7 +162,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Arena | 4 | Closed sets as enums | **Done** 2026-12-09 (R18): `Ground`, `Light`, `SpeedMode`; `AreaCover`, `AreaTiming`, `AreaSight` used as themselves |
 | Arena | 5 | Named records for the tuples; cover without `__bool__` | **Done** 2026-12-09 (R19): `Obscured`, `KeptArea`, `AreaName`, `Entered`; `CoverReading.gives_cover` |
 | Arena | 6 | The kept-area record typed; old records upgraded where a fight loads | **Done** 2026-12-09 (R20): `AreaRecord`; `Fight/log.upgrade_kept_areas` |
-| Arena | 7 | Types, not names: weapons, Polearm Master, Vision | Not started |
+| Arena | 7 | Types, not names: weapons, Polearm Master, Vision | **Done** 2026-12-09 (R21) |
 | Arena | 8 | Map files fail loudly (Q9) | Not started |
 | Arena | 9 | Text built from values | Not started |
 | Arena | 10 | Docstrings say what and when | Not started |
@@ -840,7 +840,9 @@ pass; pyright is clean on `Combat`.
 **Verify:** snapshot identical (every weapon class's range, Polearm
 Master's reach for each combatant); tests; pyright on `Combat/` and
 `Model/`.
-**Status:** not started.
+**Status:** done (2026-12-09, R21). The snapshot is identical. 1,450
+Arena, arena-UI, modifiers, feats and Custom Effect tests pass; pyright is
+clean on `Combat`, `Model` and `Core`.
 
 ### Step 8: Map files fail loudly
 
@@ -997,6 +999,19 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-09, R21: Arena Step 7 done, with two changes from its design.
+  The weapon table stays a dict, now `dict[type[AbstractWeapon], tuple[int,
+  int]]` keyed by the 16 classes (imported from `CharacterContent.Items.
+  Weapons`), and keeps its name `WEAPON_RANGES_FT`, in `ranges.py`;
+  `_table_range` returns the first class the weapon is an instance of.
+  That is the same answer as the `__mro__` walk because no class in it is
+  made from another (checked). Its (normal, long) pair stays a tuple: it
+  is unpacked where it's read, and `weapon_range` turns it into an
+  `AttackRange`. `Vision.ranges()` leaves out a sense the Vision doesn't
+  give (`None`), as `sense_ranges` left out a falsy one: a given range is
+  above 0 (`__attrs_post_init__`). Its check of the three fields still
+  loops over their names, for its error text. `reach.POLEARM_MASTER` had no
+  other reader and is gone.
 - 2026-12-09, R20: Arena Step 6 done, with three changes from its design.
   `slot_level` is `NotRequired`: only a record cast with a slot has it
   (the dialog's `_with_slot`). The upgrade runs once, in `Fight/log._join`,

@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from typing import Iterable
 
+from CharacterContent.Features.CharacterFeats.GeneralFeats import PolearmMaster
+from CharacterContent.Items.Weapons.SimpleMelee import Quarterstaff, Spear
 from Combat.Arena.arena import (
     ArenaSettings,
     are_allies,
@@ -91,13 +93,10 @@ def opportunity_attackers(
     return found
 
 
-POLEARM_MASTER = "Polearm Master"
-
-
-# The weapons Polearm Master's Reactive Strike is made with, by class name
-# (a magic Spear's class comes from Spear's; a Javelin shares Spear's
-# family, SpearMedium, but not its class), besides any Heavy Reach one.
-_POLEARMS = ("Quarterstaff", "Spear")
+# The weapons Polearm Master's Reactive Strike is made with, besides any
+# Heavy Reach one: a magic Spear is a Spear; a Javelin shares Spear's
+# family, SpearMedium, but isn't one.
+_POLEARMS = (Quarterstaff, Spear)
 
 
 def _polearm_reach_ft(char: dict) -> int | None:
@@ -105,13 +104,13 @@ def _polearm_reach_ft(char: dict) -> int | None:
     Reactive Strike is made with (a Quarterstaff, a Spear, or one with the
     Heavy and Reach properties), when it has the feat; None otherwise. A
     player's weapons are taken to be held, as the picker lists them."""
-    feats = [f.name for f in char.get("_feature_objects") or ()]
-    if POLEARM_MASTER not in feats:
+    features = char.get("_feature_objects") or ()
+    if not any(isinstance(f, PolearmMaster) for f in features):
         return None
     reaches = []
     for weapon in char.get("_weapons_objects") or ():
         properties = weapon.properties
-        named = any(kind.__name__ in _POLEARMS for kind in type(weapon).__mro__)
+        named = isinstance(weapon, _POLEARMS)
         heavy_reach = (
             WeaponProperty.HEAVY in properties and WeaponProperty.REACH in properties
         )
