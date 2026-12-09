@@ -131,7 +131,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | `Combat/Arena/` | 13 files, ~3,600 lines | 44 | step 12 (names) only | **Done** (2026-12-09, R25): 17 files, 3,993 lines |
 | `Combat/Effects/` | 10 files, ~3,200 lines | 52 | step 9a (splits `modifiers.py`, `triggers.py`), step 12b (`Effects/` name, Q17) | **Done but Step 5** (2026-12-09, R13): 19 files, 3,527 lines, 46.8 signals /kloc; Step 5 waits for the UI plan's 5.4, the request-side duration for Q8 |
 | `Combat/Fight/` | 39 files, ~10,000 lines | 49 | step 5.4 is still moving code in | Not inventoried |
-| `Combat/` loose modules (`Summons.py`, `EncounterLogs.py`, `EncounterDifficulty.py`, `WildShape.py`, `Combatants.py`, `EncounterConfig.py`, `PlayerCombatant.py`, `PlayerLog.py`, `PartyAllies.py`, `Scenario*.py`, `Campaign.py`, `LogFiles.py`, `Definitions.py`) | 16 files, ~3,100 lines | 21 | step 10b moves them into packages | Not inventoried |
+| `Combat/` loose modules (`Summons.py`, `EncounterLogs.py`, `EncounterDifficulty.py`, `WildShape.py`, `Combatants.py`, `EncounterConfig.py`, `PlayerCombatant.py`, `PlayerLog.py`, `PartyAllies.py`, `Scenario*.py`, `Campaign.py`, `LogFiles.py`, `Definitions.py`) | 16 files, ~3,100 lines | 21 | step 10b moves them into packages: this area's Step 1 does it (R26) | **In progress** (2026-12-09, R26): inventoried, Steps 1-12 designed |
 | `Combat/Campaigns/` | 7 files, ~500 lines | 2 | step 10 touches its content | Not inventoried |
 | `Combat/Tools/` | 9 files, ~2,900 lines | 12 | step 11f, step 12 | Not inventoried |
 | `Combat/CombatUIQt/` | 44 files, ~19,400 lines | 38 | steps 6, 7, 9b, 10d own its structure | Not inventoried; after the UI plan's step 7 |
@@ -167,6 +167,19 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Arena | 9 | Text built from values | **Done** 2026-12-09 (R23): `plural`, `name_with_note` in `Core/Wording.py` |
 | Arena | 10 | Docstrings say what and when | **Done** 2026-12-09 (R24) |
 | Arena | 11 | Close the area: full suite, review, smells | **Done** 2026-12-09 (R25) |
+| Loose | 0 | Safety net: snapshot, test and pyright baseline | **Done** 2026-12-09 |
+| Loose | 1 | Into packages (the UI plan's 10b): the side readers to `Effects/sides.py`, `Logs/`, `Encounters/`, `Fight/`, `Data/` | Not started |
+| Loose | 2 | One rule, one place: a log's rounds (CS-054), what carries over, matching a wanted name, a combatant's name, an id's title, the registries | Not started |
+| Loose | 3 | Closed sets as enums: a player-log entry's type, a difficulty | Not started |
+| Loose | 4 | Named records for the tuples and the dicts with known keys | Not started |
+| Loose | 5 | The encounters config typed | Not started |
+| Loose | 6 | The difficulty result: one number once, the ally offset with it (CS-042's rule) | Not started |
+| Loose | 7 | A combatant's AC and size in one shape (CS-044, CS-053) | Not started; waits for Q10 |
+| Loose | 8 | Wild Shape's form statistics from the stat block, not names (CS-004's part) | Not started |
+| Loose | 9 | Text built from values | Not started |
+| Loose | 10 | Other modules' keys by name | Not started |
+| Loose | 11 | Docstrings say what and when | Not started |
+| Loose | 12 | Close the area: full suite, review, smells | Not started |
 
 ## Area: Combat/Effects/
 
@@ -895,6 +908,340 @@ Full suite; a `code-reviewer` pass on the area's commits; close CS-056 with
 skipped, 19 xfailed. The review's one bug (a bad map left the window half
 loaded) is fixed with two tests; CS-056 was closed in Step 2; CS-061 logged.
 
+## Area: Combat/'s loose modules
+
+**Files:** the 14 Python modules loose in `Combat/` (3,135 lines with
+`Definitions.py`, which stays: `Summons.py` 428, `EncounterLogs.py` 385,
+`EncounterDifficulty.py` 322, `WildShape.py` 276, `Combatants.py` 249,
+`EncounterConfig.py` 241, `PlayerCombatant.py` 225, `PlayerLog.py` 215,
+`PartyAllies.py` 191, `Scenario.py` 102, the rest under 100), `rules.json`
+and `monsters_raw.json`, and the importers of what moves (about 200 files
+across `Combat/`, `tests/`, `Run*.py` and the skills' scripts). **Baseline
+commit:** `1289f3ed`. **Claimed** 2026-12-09: no uncommitted work in the
+tree. The UI plan's 10b (moving these modules) isn't started; this area's
+Step 1 does it, as Effects' Steps 1-2 did its 9a (R26). Its 5.4 is still
+open but moves attack, push and trigger code, none of these modules.
+`Summons.py` and `WildShape.py` were last touched by its 5.3 slices (R26,
+R27, R45), which are done.
+
+**Safety net (Step 0, done 2026-12-09):**
+- *Snapshot.* `loose_snapshot.py <repo> <out.jsonl>`, run from the repo
+  root (session scratchpad,
+  `C:/Users/46768/AppData/Local/Temp/claude/s/432293739105/scratchpad/`;
+  rebuild it from this recipe if the scratchpad is gone). It looks each name
+  up at its home before and after Step 1 (`HOMES`), so it runs unchanged
+  across the moves. Each campaign: its config's `validate` (with and
+  without the members' names), title, folder, player log and party. Each
+  scenario: title, who takes part, summaries, what it builds, its encounter
+  allies, its `prepared_log` (as JSON) and its difficulty for the party's
+  levels. Every party member's `combatant_from_character` dict (objects
+  named, not dumped), Pact slots and weapon lines; every monster's, ally's
+  and party ally's `combatant_from_stat_block` dict (100), and the ten
+  basic stat blocks'. Every Druid form put on (the dict, its state, which
+  spells can be cast) and taken off (the dict as before). Every summon
+  feature's specs: payments (and with nothing to pay), the creatures made
+  for each choice with and without a slot, their reads (follows, vanishes,
+  owner, choice, out, `source_for`), events, carried state (hurt, rested,
+  dead), room for 0-3 out and placement in the order; an older log's
+  summon without its keys. Every campaign log file (25): status,
+  `is_prepared`, `empty_log` and `prepare_log` (not written), events,
+  dismissals, who's standing, summons' `last_seen`. The player logs'
+  sessions (labels, since the last long rest, worth keeping, rounds,
+  references), party allies' `ally_state` and each scenario's `carry_over`.
+  The difficulty tables and their errors, the rules reference, and the
+  config and text helpers. 357 lines, 3 s, and two runs are
+  byte-identical. Baseline: `loose_before.jsonl` beside it.
+- *Tests* (3,071 passed, 168 s with `-n auto`): the 84 test files that
+  import one of these modules (listed in `test_files.txt` beside the
+  snapshot), `test_layering`, `test_combat_ui_structure`.
+- *pyright:* `./typecheck.sh Combat`: 0 errors.
+
+### Findings
+
+Lines as of `1289f3ed`.
+
+| # | Problem | Where | Principle | Step |
+|---|---------|-------|-----------|------|
+| L1 | Fourteen modules and two data files loose in `Combat/`, two named like `Fight/` modules (`Summons`, `WildShape`) | `Combat/*.py`, `LOOSE_IN_COMBAT`, `NAME_CLASHES` in `tests/test_combat_ui_structure.py:344`, `:384` | P10 | 1 |
+| L2 | `Effects/` and `Arena/` import `owner_name`, `is_party_ally` and `is_encounter_ally` from `Summons.py` and `PartyAllies.py`, which import `Effects/active_effects.py`: imports point both ways | `Effects/sides.py:4-5`, `Arena/placement.py:24`, `Summons.py:37`, `PartyAllies.py:33` | P10 | 1 |
+| L3 | The UI plan's merge of `Summons.py` into `Fight/summons.py` makes three import cycles: `fight.py`, `rebuild.py` and `player_knowledge.py` import it, and `Fight/summons.py` imports them | `Fight/fight.py`, `Fight/rebuild.py:29`, `Fight/player_knowledge.py`, `Fight/summons.py:20-46` | P10 | 1 |
+| L4 | Walking a log's rounds and reading their events is written in several places, each deciding what to do with an old log's plain-text lines (CS-054): `round_events`, `has_round_events`, `session_rounds`, `dismissed` (unsorted), `event_text`, `_standing` | `PlayerLog.py:80-130`, `Summons.py:202`, `EncounterLogs.py:145`, `:318` | P12 | 2 |
+| L5 | What carries over to the next fight, without the conditions ending on a timer or a save, is written twice; `_left_fight_as` adds a `max_hp` to the state for `_heal` and `ally_state` deletes it at the end | `Summons.py:364`, `PartyAllies.py:91`, `:162` | P12, P4 | 2 |
+| L6 | "This entry names that party member" (`want.lower() in n.lower()`) is written three times | `EncounterConfig.py:134`, `:191`, `Scenario.py:79` | P12 | 2 |
+| L7 | A combatant's name ("<name> (<type>)") is found by building its whole dict | `EncounterLogs.py:193`, `:203`, `PlayerCombatant.py:42` | P12 | 2 |
+| L8 | An id made a title two ways: `Campaign.display_title` and `CombatScenario.display_title` give "Wrath Of Durmor", `PlayerLog.scenario_title` "Wrath of Durmor" | `Campaign.py:39`, `Scenario.py:63`, `PlayerLog.py:63` | P12 | 2 |
+| L9 | The campaign registries are filled by a module-level loop over `_campaign` and `_scenario` globals | `Scenarios.py:24-34` | P12 | 2 |
+| L10 | Closed sets as text constants: a player-log entry's type, an encounter's difficulty | `PlayerLog.py:47-50`, `EncounterDifficulty.py:166-169` | P5 | 3 |
+| L11 | Values that travel together as tuples: (feature, spec) from `feature_summons` and `source_for`; (log, rested) into and out of `last_seen`; (members, allies) from `split_taking_part`; (name, level, ability) in `spells_with_level`, unpacked by 5 readers | `Summons.py:238`, `:247`, `:383`, `EncounterConfig.py:143`, `PlayerCombatant.py:130` | P4 | 4 |
+| L12 | Records with known keys as bare dicts: the `wild_shape` state (`form`, `kept`, `added`), a summon event's value (`dict[str, object]`, read back with `isinstance(value, dict)` and `.get("names") or []`) | `WildShape.py:115`, `Summons.py:169-214`, `EncounterLogs.py:327` | P4, P5 | 4 |
+| L13 | `CampaignSpec.party: PartySpec \| list[type]`, made one in `__post_init__` and read through `party_spec`'s `assert`; every config passes a `PartySpec` | `EncounterConfig.py:102-112` | P3, P5 | 5 |
+| L14 | Types the checker can't see: `PartySpec.members: list[type]`, `build_party -> list`, `Campaign.players: Callable[[], list]`, `scenario` untyped in `prepared_log`, `encounter_ally_names` and `prepare_log`, `CombatantSpec.build`'s `# type: ignore[call-arg]` | `EncounterConfig.py:43`, `:69`, `:115`, `Campaign.py:22`, `EncounterLogs.py:160`, `:200`, `:215` | P5 | 5 |
+| L15 | `validate` catches any `KeyError` to report an `UnknownPlayer` | `EncounterConfig.py:239` | P8 | 5 |
+| L16 | `prepared_log` and `prepare_log` take a `sheets` they don't use ("accepted for the callers that pass it") | `EncounterLogs.py:160`, `:220` | P12 | 5 |
+| L17 | `Campaign` keeps copies of what its config holds (`party_allies`, `party_id`, `title`) | `Campaign.py:27-36`, `:68-73` | P2 | 5 |
+| L18 | The difficulty result holds one number three times (`base_xp`, `xp_awarded`, `adjusted_xp: float`, kept "for a future rules change"), writes `as_dict` by hand, and a `__main__` block of asserts checks it; the allies' offset exists only in `RunCombatSimulator.py`'s prints (CS-042) | `EncounterDifficulty.py:186-247`, `:270`, `RunCombatSimulator.py:117-170` | P2, P1, P12 | 6 |
+| L19 | A player's `"ac"` is the card's sentence, which every attack parses back with a regex (CS-044); a player's and a Wild Shape form's `"size"` is text where a monster's is the enum (CS-053) | `PlayerCombatant.py:142`, `:171`, `WildShape.py:189`, `Fight/attack_rolls.py:101`, `Fight/attacks.py:112` | P3 | 7 |
+| L20 | Wild Shape copies a form's stat block by a list of field names read with `getattr`: a second copy of what `combatant_from_stat_block` writes (CS-004's Wild Shape part) | `WildShape.py:51-73`, `:181` | P5, P12 | 8 |
+| L21 | Text glued or patched: `use{'' if ... else 's'}`, `session_label`'s `.replace("_", " ")` and `+=`, `CombatantSpec.summary` reassigning its label three times, a between-encounters log's file name made with `.replace` on the text `now()` wrote | `Summons.py:100`, `PlayerLog.py:74`, `:189`, `EncounterConfig.py:51` | P7 | 9 |
+| L22 | Other modules' keys written as text: `PLAYER_FIGHT_KEYS` lists "position", "moved_ft", "dashes", "grappled_by", "moving_by" and "altitude_ft", with comments naming the constants they copy | `EncounterLogs.py:65-88` | P5 | 10 |
+| L23 | Docstrings carry plan history and stale paths: `Notes/lean-encounter-logs-plan.md`, "plan step 9.8", "a follow-up (Notes/engine-simplification-plan.md, section 7)", "as requested by the API contract", "the task spec", "(later "spell:<spell name>")" | every module | P11 | 11 |
+
+Not in scope (and why):
+- **`Definitions.py`** stays where it is (the UI plan's 10b keeps it: 53
+  importers, the counterpart of `Core/Definitions.py`).
+- **`Combatants.py`'s stat blocks** (`temp_hp=0, conditions=[]` in each):
+  content that 40 test files build fights from. Step 1 moves the file only.
+- **CS-004's other copies** of the stat block's section names: one table
+  beside `ExtendedCombatantData` in `Model/`. Step 8 removes only Wild
+  Shape's own list.
+- **Wild Shape's `senses` regex** (it writes the Druid's Passive Perception
+  into the form's senses text) and **`_has_costly_material`'s** (a cost in
+  a spell's Material text): both read content as written. They go when the
+  stat block's senses and a spell's component cost are fields in `Model/`.
+- **`_stat_block` holding a `Character` or a stat block** (`max_pact_slots`'
+  and `can_cast_in_form`'s `isinstance` guards), and **typing `char` as
+  `Combatant`**: as in Effects, they start where the dicts are built, the
+  UI plan's step 5.
+- **`CombatScenario`'s copies of `EncounterSpec`'s fields**: 10 test files
+  build a `CombatScenario` without a spec, which is how they set up a
+  fight. `Campaign`'s copies (L17) are different: every `Campaign` is made
+  `from_config`.
+- **`LogJSONEncoder`'s own recursion**: neither `dataclasses.asdict` nor
+  `attr.asdict` handles the other kind of record or a `Dice` as its text.
+  An encoder's `default` is the standard place for that.
+- **Old log shapes** (a player-log entry with embedded rounds or a short
+  rest's `"events"`, an old summon without its keys): old logs still
+  open through them, and they stay. Step 2 gives each one place.
+- **The rules reference's second copy** (`rules.json` beside the Rules
+  Glossary): the UI plan's own question. Step 1 only moves it.
+- **`RunCombatSimulator.py`'s main block** (CS-042's split into
+  functions): the script's own cleanup. Step 6 moves only the rule.
+
+### Step 1: Into packages
+
+**Goal:** L1, L2, L3. The UI plan's 10b, as its layout table has it,
+with two changes. Pure moves: no line of logic changes. One commit each:
+- **1a. The side readers** move to `Effects/sides.py`, beside
+  `on_party_side`, which reads them: `SUMMON_OF_KEY` and `owner_name`
+  (from `Summons.py`), `PARTY_ALLY_KEY`, `is_party_ally`,
+  `ENCOUNTER_ALLY_KEY` and `is_encounter_ally` (from `PartyAllies.py`).
+  After it, nothing in `Effects/` or `Arena/` imports a loose module.
+- **1b. `Combat/Logs/`:** `encounter_log.py`, `player_log.py`, `files.py`.
+- **1c. `Combat/Encounters/`:** `campaign.py`, `scenario.py`,
+  `campaigns.py` (was `Scenarios.py`), `config.py`, `difficulty.py`,
+  `party_allies.py`, `basic_stat_blocks.py` (was `Combatants.py`).
+- **1d. `Fight/`:** `PlayerCombatant.py` → `new_combatant.py`;
+  `WildShape.py` merged into `wild_shape.py` (no cycle: nothing `wild_shape`
+  imports imports `cascade` or `replay`; check by importing);
+  `Summons.py` → **`summoning.py`**, not merged (L3; the UI plan's Q10
+  keeps two modules when a merge makes a cycle). Q10's fallback name,
+  `summon_options.py`, names one small class of the module. `summoning.py`
+  makes a summon and holds the rules it follows (marks, payments, room,
+  carrying over, placing after its owner), with no `Fight`. `summons.py`
+  is summons in a fight.
+- **1e. `Combat/Data/`:** `rules_reference.py` and `rules_reference.json`,
+  `monsters_raw.json` (its writer `scrape_monsters.py` and reader
+  `generate_monsters.py` follow).
+- Each new package gets an `__init__.py` whose docstring lists its modules.
+  Importers are rewritten by a scratchpad script that parses imports (the
+  Arena area's `rewrite_imports.py`, extended for `import X as Y` and
+  `import Combat.X as X`), over the repo but `.git/` and
+  `.claude/worktrees/`, with `.claude/skills/*/*.py` included. Paths in
+  living docs follow (HOWTO.md, CLAUDE.md, `Combat/Campaigns/ENCOUNTERS.md`,
+  `CHEATSHEET.md`, the agents and skills, `.claude/settings.json`,
+  `pyrightconfig.json`, `typecheck.sh`); plans' revisions are history and
+  stay as written.
+- `LOOSE_IN_COMBAT` and `NAME_CLASHES` shrink with each commit and end
+  empty. The UI plan's 10b row says this area did it.
+- *Rejected:* re-exports from the old paths (readers couldn't tell where a
+  name lives, and the move would never finish).
+
+**Verify:** each moved definition's AST is identical; the snapshot
+byte-identical; the tests; `./typecheck.sh Combat` clean; and, as 10b's
+"done when" says, `RunCombatSimulator.py` opens an encounter and a player
+log from the command line, `prepare_encounters.py` checks a campaign and
+`monster_score.py` scores a monster.
+**Status:** not started.
+
+### Step 2: One rule, one place
+
+**Goal:** L4-L9.
+- **A log's rounds** (CS-054): `player_log.rounds(data) -> list[tuple[int,
+  list[dict]]]` in order, each old plain-text line turned into `{"text":
+  line}` once there; `round_events`, `has_round_events`, `session_rounds`,
+  `summoning.dismissed` (sorted, which changes nothing it returns: a set)
+  and `encounter_log._standing` read it, and `event_text` goes once
+  nothing reads a bare line. The copies in `Fight/` and the UI switch in
+  their own areas, and CS-054 stays open for them. (Step 4 makes the pair
+  a record.)
+- **What carries over:** one `left_fight_as(char, keys)` beside
+  `ending_conditions` in `Effects/active_effects.py` (the keys of `char`,
+  without its conditions ending on a timer or a save), used by
+  `carried_state` and `party_allies`. `_heal` takes the `max_hp` as an
+  argument, so the state never holds a key it doesn't carry.
+- **Matching a wanted name:** `config.names_matching(want, names)`, used by
+  `resolve_players`, `_ally_matches` and `party_allies_taking_part`.
+- **A combatant's name:** `new_combatant.combatant_name(stat_block)`;
+  `combatant_from_stat_block`, `_definition_of` and `encounter_ally_names`
+  call it.
+- **An id's title:** `player_log.scenario_title` moves to
+  `Encounters/campaign.py` as `title_from_id`, and both `display_title`
+  fallbacks use it. Every config gives its campaign and encounters a title,
+  so the fallback is reached only by tests that build a `CombatScenario`
+  without one; the step lists what they now read.
+- **The registries:** `campaigns.py` builds `SCENARIOS` and
+  `SCENARIO_CAMPAIGNS` in a function it calls once.
+
+**Verify:** snapshot identical; tests; pyright.
+**Status:** not started.
+
+### Step 3: Closed sets as enums
+
+**Goal:** L10. `SessionType(StrEnum)` (`LONG_REST`, `SHORT_REST`,
+`ENCOUNTER`, `BETWEEN_ENCOUNTERS`, and the old `ADVENTURE`) in
+`player_log.py`, and `Difficulty(StrEnum)` (`TRIVIAL` ... `HIGH`) in
+`difficulty.py`. A `StrEnum` compares equal to its text, so the player logs
+read and write the same JSON. The constants' importers use the members.
+
+**Verify:** snapshot identical; the player logs round-trip to the same
+JSON; tests; pyright.
+**Status:** not started.
+
+### Step 4: Named records
+
+**Goal:** L11, L12.
+- `SummonSource(feature, spec)` from `feature_summons` and `source_for`;
+  `PlayedLog(data, rested)` into `last_seen` and `LastSeen(char, rested)`
+  out of it; `TakingPart(members, allies)` from `split_taking_part`;
+  `Round(number, events)` from Step 2's `rounds`.
+- `spells_with_level`: `KnownSpell(name, level, ability)`. Its 5 readers
+  in `Fight/` and the UI change in the same commit.
+- TypedDicts where the dict stays: `WildShapeState` (`form`, `kept`,
+  `added`; in memory only: no log holds it, checked) and `SummonEvent`
+  (`source`, `choice`, `slot`, `names`, and `NotRequired` `before_combat`,
+  `replaced`, `reason`, `initiative`), which the logs keep as they are.
+  `dismissed` and `_standing` read an event's value as one.
+- **Probe first:** a TypedDict with `NotRequired` keys narrowed from a
+  log's `dict` value.
+
+**Verify:** snapshot identical; tests; pyright.
+**Status:** not started.
+
+### Step 5: The encounters config typed
+
+**Goal:** L13-L17.
+- `CampaignSpec.party: PartySpec`; `__post_init__` and `party_spec` go,
+  and readers use `.party`. All three configs already pass one.
+- `PartySpec.members: list[type[CharacterBuilder]]`, `build_party ->
+  list[Character]`, `Campaign.players: Callable[[], list[Character]]`.
+  `scenario: CombatScenario` where `encounter_log.py` takes one.
+  `CombatantSpec.monster` gets a type whose call takes no arguments, so
+  the `# type: ignore` goes. **Probe first:** a `Protocol` with `__name__`
+  and `__call__(self) -> BasicCombatantData`, given a stat-block class.
+- `validate` catches `UnknownPlayer`.
+- `sheets` leaves `prepared_log` and `prepare_log`, and its two test
+  callers stop passing it.
+- `Campaign` keeps its `config` (required) and reads its party's allies,
+  its id and its title from it, as properties.
+
+**Verify:** snapshot identical; the configs load and `validate` says what
+it said; tests; pyright on `Combat/` and the campaigns.
+**Status:** not started.
+
+### Step 6: The difficulty result
+
+**Goal:** L18.
+- `EncounterDifficultyResult` keeps one `xp` (an `int`), `monster_count`,
+  `thresholds` and `difficulty: Difficulty`; `as_dict` is
+  `dataclasses.asdict`. Its one reader (`RunCombatSimulator.py`'s
+  `--difficulty`) prints what it printed: the "Adjusted XP" line and "XP
+  awarded" read the one number. The as-dict text is tool output nothing
+  reads back.
+- The allies' offset (CS-042's rule): `evaluate_encounter_combatants(levels,
+  monsters, allies=())` gives the monsters' XP, the allies' and the net
+  difficulty, and `RunCombatSimulator.py` prints from it. CS-042 stays
+  open for splitting the script's main block.
+- The `__main__` self-check becomes tests in a new
+  `tests/test_encounter_difficulty.py` (every assert in it, and the
+  example), expected values from the 2024 tables.
+
+**Verify:** `--difficulty` prints the same report for each campaign's
+scenarios (a scratchpad diff); the snapshot changes only in the result's
+fields; tests; pyright.
+**Status:** not started.
+
+### Step 7: A combatant's AC and size in one shape
+
+**Goal:** L19 (CS-044, CS-053). Waits for Q10.
+- `"ac"` is a number for everyone: `combatant_from_character` stores
+  `calculate_armor_class()`, and the card's sentence ("18 (with Shield) and
+  16 (without Shield)") is built where it's shown, from `"ac"` and
+  `AC_WITHOUT_SHIELD_KEY`. `stored_armor` and `check_attack` read the
+  number, and `first_number` leaves the AC readers. `Combatant`'s `"ac"`
+  is `int | None`.
+- `"size"` is a `CreatureSize`: players and Wild Shape forms store the
+  member. `Combatant`'s `"size"` loses `| str`, and the `try`/`except
+  ValueError` conversions in `Fight/gates.py` and `Effects/stats_in_use.py`
+  go.
+- **Check first** that no log stores a player's `"ac"` or `"size"`, or a
+  Wild Shape state (players are rebuilt from their sheets; `Fight/log.py`).
+
+**Verify:** snapshot changes only in the players' and forms' `ac` and
+`size` (now a number and the enum's value); the card shows the same
+sentence (a test); the attack-roll tests; pyright.
+**Status:** not started.
+
+### Step 8: Wild Shape's form statistics
+
+**Goal:** L20. `new_combatant.py` writes a stat block's game statistics in
+one function, `stat_block_statistics(block) -> dict` (the AC note, speeds,
+senses and their ranges, vulnerabilities, condition immunities, traits,
+actions, bonus actions, reactions and CR, read as attributes), which
+`combatant_from_stat_block` and Wild Shape's `_form_statistics` both call.
+`_STAT_BLOCK_KEYS` and its `getattr` go.
+
+**Verify:** snapshot identical (every form's card and every monster's);
+`test_fight_wild_shape`, `test_combat_ui_wild_shape`; pyright.
+**Status:** not started.
+
+### Step 9: Text built from values
+
+**Goal:** L21. `SummonPayment.text` uses `plural`; `session_label` names
+each `SessionType` (a property, with the old `"session"` fallback);
+`CombatantSpec.summary` lists its parts and joins them;
+`between_encounters_log_path` takes the start time as a `datetime` and
+formats its file name from it.
+
+**Verify:** snapshot identical.
+**Status:** not started.
+
+### Step 10: Other modules' keys by name
+
+**Goal:** L22. `PLAYER_FIGHT_KEYS` imports the constants it copies
+(`POSITION_KEY`, `MOVED_KEY`, `DASHES_KEY`, `GRAPPLER_KEY`, `MODE_KEY`,
+`ALTITUDE_KEY`), and the comments that named them go. `Logs/` may import
+`Arena/`, which imports nothing above it.
+
+**Verify:** snapshot identical; the fight-log tests; pyright.
+**Status:** not started.
+
+### Step 11: Docstrings say what and when
+
+**Goal:** L23. Last, after the moves. History, plan paths and steps go;
+where one stood for a reason, the text says the reason. The new packages'
+`__init__.py` list every module.
+
+**Verify:** tests; the skills' scripts that name these modules still run.
+**Status:** not started.
+
+### Step 12: Close the area
+
+Full suite; a `code-reviewer` pass on the area's commits; update CS-054,
+CS-044, CS-053, CS-042 and CS-004 with `smells.py`; this area's row is
+**Done**.
+
+**Status:** not started.
+
 ## Area template
 
 Copy this section for an area when it is taken on.
@@ -1005,6 +1352,15 @@ Not in scope (and why): ...
   the painter's range, not a repair. The alternative, keeping the lenient
   reading and logging a warning, keeps every file opening but still plays
   the wrong map.
+- **Q10. Does the loose modules' Step 7 reach into `Fight/` and the UI?**
+  A player's `"ac"` as a number (CS-044) and `"size"` as the enum (CS-053)
+  are made in `new_combatant.py` and `wild_shape.py`, but read in
+  `Fight/attack_rolls.py`, `Fight/attacks.py`, `Fight/gates.py`,
+  `Effects/stats_in_use.py` and the card's AC text in the UI.
+  *Suggestion:* yes, as one step, like Effects' Step 8 reached `Model/`:
+  the readers change in the same commit as the shape, and the card shows
+  the same sentence. The alternative, waiting for the Fight area, leaves
+  the regex on every attack until then.
 
 ## Revisions
 
@@ -1016,6 +1372,19 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-09, R26: the loose modules claimed, next after Arena. Every area
+  left waits for a UI plan step. `Fight/` waits for its 5.4, an XL step
+  still moving code in. The loose modules wait for its 10b, which is only
+  moves and is designed. So this area's Step 1 does 10b, as Effects' Steps
+  1-2 did 9a. Step 0 done (snapshot of 357 lines, 3,071 tests, pyright
+  clean), findings L1-L23, Steps 1-12 designed, Q10 asked. Two things
+  10b's layout didn't foresee. Its merge of `Summons.py` into
+  `Fight/summons.py` makes three import cycles (L3), so the two stay apart
+  as its Q10 says, under the name `summoning.py`. And `Effects/` and
+  `Arena/` import three one-key readers from `Summons.py` and
+  `PartyAllies.py`, which import `Effects/` back (L2), so those readers
+  move to `Effects/sides.py` first. The area has four open code smells of
+  its own (CS-042, CS-044, CS-053, CS-054) and a part of CS-004.
 - 2026-12-09, R25: Arena Step 11 done, and the area closed. The full suite
   passed (13,131 passed, 7 skipped, 19 xfailed). The `code-reviewer` pass
   over Steps 1-10 found no behaviour change but Step 8's, and in it a bug,
