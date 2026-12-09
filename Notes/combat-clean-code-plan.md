@@ -153,7 +153,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Effects | 8 | Sight as a field, not matched text (CS-051) | **Done** 2026-12-09 (R9): `SightGate` |
 | Effects | 9 | The effect record's duration and repeat save typed (CS-048) | **Done** 2026-12-09 (R10): the stored side; the request side is Q8 |
 | Effects | 10 | Text built from values | **Done** 2026-12-09 (R11): `Core/Wording.py` (Q6) |
-| Effects | 11 | Docstrings say what and when | Not started |
+| Effects | 11 | Docstrings say what and when | **Done** 2026-12-09 (R12) |
 | Effects | 12 | Close the area: full suite, review, smells | Not started |
 
 ## Area: Combat/Effects/
@@ -514,7 +514,10 @@ moves. History goes to the plans: step numbers, DI, R and Q ids.
 
 **Verify:** tests; the `agent-index` and skill scripts still find what they
 point at.
-**Status:** not started.
+**Status:** done (2026-12-09, R12). No step, phase, decision, DI, CS, R or
+Q id, plan principle or plan path is left in `Combat/Effects/`. 258 rule,
+agent-index, skill and effects tests pass, and the combat-effects check
+says OK.
 
 ### Step 12: Close the area
 
@@ -625,6 +628,14 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-09, R12: Step 11 done. The 24 lines of plan history in
+  `Combat/Effects/` docstrings and comments are gone: step and phase
+  numbers, a Decision, DI/CS/R/Q ids, "plan principle N" and the plan
+  paths. Where an id stood for a reason, the text says the reason
+  ("not outcome_firings' status line" for Q42). Two headers were stale
+  after the moves: the package's list now names `outcomes`, `firings`,
+  `ability_scores` and `judged`, and `roll_plans.py` says a sight is a
+  field the map settles, as a distance is.
 - 2026-12-09, R8: the principles became the repo's coding guidelines
   (Decision 4). P1-P12, the Signals table and the general rules of the
   process and constraints moved to the `coding-guidelines` skill, worded

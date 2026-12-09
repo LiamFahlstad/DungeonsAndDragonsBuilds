@@ -1,5 +1,5 @@
-"""A d20 roll's mode as the combat code passes it: Core's DiceRollCondition
-(CS-005). Text only at the edges: a box or a log line shows the mode's
+"""A d20 roll's mode as the combat code passes it: Core's DiceRollCondition.
+Text only at the edges: a box or a log line shows the mode's
 `.value` ("Advantage"), and a lasting effect's saved repeat save keeps its
 modes as text (active_effects.py), read back with saved_mode. Qt-free."""
 

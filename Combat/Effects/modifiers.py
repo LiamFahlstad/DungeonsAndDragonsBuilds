@@ -74,7 +74,7 @@ def held_conditions(char: dict) -> list[Condition]:
     """The rules conditions char has, with those they give (Unconscious gives
     Incapacitated and Prone), each once. One that another makes it immune to
     "doesn't affect you in any way" (Petrified's Poisoned), so it's left out.
-    The GM's Invisible visibility state is the Invisible condition (DI-068),
+    The GM's Invisible visibility state is the Invisible condition,
     as the Invisibility spell gives it."""
     held: list[Condition] = []
     names = list(char.get("conditions", []))

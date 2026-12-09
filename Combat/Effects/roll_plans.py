@@ -4,13 +4,13 @@
 A D20Bonus's dice are rolled and added where the roll is made. A `once`
 modifier counts for one attack roll, which uses its badge up
 (used_up_by_attack); an AttacksAgainst `by_caster` (Vex) counts only for
-that caster. One with a `when` (where the attacker is, what it can see) is
-never counted, only noted, except one that asks only how far the attacker
-is ("the attacker is within 5 feet of it"): with the distance the battle map
-gives (`distance_ft`, None when either creature is off it), that one counts
-or doesn't, and its note says which. One that asks whether one of the two
-sees the other (Invisible's "the attacker can't see it") counts or doesn't
-the same way, by the map's `Sight` (sight.py), and a target in a space the
+that caster. One with a `when` is never counted, only noted. One that asks
+how far the attacker is ("the attacker is within 5 feet of it") counts or
+doesn't by the distance the battle map gives (`distance_ft`, None when
+either creature is off it), and its note says which; one that asks whether
+one of the two sees the other (its `sight`: Invisible's "the attacker can't
+see it") the same way, by the map's `Sight` (sight.py). Either is noted, as
+a `when` is, when the map doesn't know. A target in a space the
 attacker can't see into (Heavily Obscured) is Blinded's Disadvantage for
 it. A save's plan settles what the save is against (always_on.SaveAgainst).
 A total rolled at the table counts as it is, so only the notes it can't have

@@ -1,5 +1,5 @@
-"""What a combatant has all the time, and what a saving throw is against
-(Notes/combat-effects-plan/, step 9.2). Qt-free, and below modifiers.py,
+"""What a combatant has all the time, and what a saving throw is against.
+Qt-free, and below modifiers.py,
 which reads it: modifiers_on counts these beside the rules conditions, cover
 and badges.
 
@@ -14,7 +14,7 @@ What a save is against (SaveAgainst), where the simulator rolls one, settles
 a D20Mode that counts only against some saves, as a distance settles
 Prone's AttacksAgainst: Magic Resistance's Advantage counts against a spell,
 Brave's against Frightened, War Caster's in a Concentration save. One that
-can't be told stays a note for the GM, as a `when` is (plan principle 8):
+can't be told stays a note for the GM, as a `when` is:
 Magic Resistance against a feature's effect, which may be magical.
 """
 
@@ -46,7 +46,7 @@ TRAIT_MODIFIERS: dict[str, tuple[Modifier, ...]] = {
     "Magic Resistance": (
         D20Mode((D20Test.SAVING_THROW,), RollMode.ADVANTAGE, against_spells=True),
     ),
-    # A monster's Evasion reads as the Rogue's (plan step 9.5).
+    # A monster's Evasion reads as the Rogue's.
     "Evasion": (Evasion(),),
 }
 

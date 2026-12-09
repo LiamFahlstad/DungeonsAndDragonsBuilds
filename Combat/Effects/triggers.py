@@ -51,13 +51,13 @@ from .sides import on_party_side
 from .stats_in_use import hit_point_maximum, size_in_use
 
 # How far two creatures are on the battle map, in feet, or None when it
-# isn't known (either off it, or the map not in use: the arena plan's
-# Decision 29). The window's _attacker_distance_ft.
+# isn't known (either off it, or the map not in use). The window's
+# _attacker_distance_ft.
 DistanceOf = Callable[[dict, dict], int | None]
 
 
 # Whether the first creature sees the second on the battle map, or None when
-# it isn't known (arena plan step 28; the window's _sees_of).
+# it isn't known (the window's _sees_of).
 SeesOf = Callable[[dict, dict], bool | None]
 
 
@@ -195,13 +195,13 @@ def outcome_firings(
     already has every condition the row gives, or it takes a Reaction its
     owner can't take (used this round, Incapacitated). With no uses left
     it's left out too, and said in the second list ("Hill's Tumble: no uses
-    left", Q42).
+    left").
 
     A row is AUTO when it isn't optional, has no `when`, costs nothing and
     every gate was checked; otherwise ASK, with `why` for each gate that
     couldn't be (the target's size, the attack's kind, which row hit). A
-    `when` the map's distance settles isn't asked (`distance_of`, step 27),
-    nor its "you can see it" (`sees_of`, step 28).
+    `when` the map's distance settles isn't asked (`distance_of`),
+    nor its "you can see it" (`sees_of`).
 
     A knockout also fires the REDUCES_TO_ZERO rows of each of `others` (the
     fight's creatures) with `others_within_ft`, for an enemy of theirs
@@ -318,7 +318,7 @@ def attack_roll_firings(
     against the attacker, with the gates of outcome_firings (an enemy of
     the owner, a Reaction it can still take, uses left). It comes with
     every attack roll the simulator makes, so a row with no uses left is
-    left out without a word (not Q42's status line), and only creatures
+    left out without a word (not outcome_firings' status line), and only creatures
     that can still take a Reaction are looked at."""
     found: list[HitFiring] = []
     for owner in others:
@@ -352,14 +352,14 @@ def badge_hit_firings(
     sees_of: SeesOf | None = None,
 ) -> list[HitFiring]:
     """What the badges of the creature `outcome` hits answer the hit with,
-    once its damage is dealt (WhenHit, plan Q57: Armor of Agathys' Cold
+    once its damage is dealt (WhenHit: Armor of Agathys' Cold
     damage, Fire Shield's): one firing per WhenHit, its bearer the owner and
     the attacker the target. `row_of(bearer, record, modifier)` is the row
     the modifier names, as its caster has it (None: there's no such row).
     Left out on a miss, against a dead attacker, or for an attack surely
     not of the modifier's kind. AUTO when the kind is surely the modifier's
     and there's no `when` (or the map's distance settles it: Fire Shield's
-    "within 5 feet", step 27); otherwise ASK, saying why."""
+    "within 5 feet"); otherwise ASK, saying why."""
     bearer, attacker = outcome.target, outcome.attacker
     if not outcome.hit or attacker is bearer or is_dead(attacker):
         return []
@@ -409,7 +409,7 @@ def _asked(
 ) -> Judged:
     """Whether a trigger (or a WhenHit) holds for `target`, as the map leaves
     it: ruled out when the map says so (farther than `within_ft` feet from
-    owner, arena plan step 27; unseen by owner with `sees`, step 28); else
+    owner; unseen by owner with `sees`); else
     it holds, asking what the map couldn't settle of the two and `when`,
     with the distance it settled said: "you can see it (25 ft. away)"."""
     feet = None

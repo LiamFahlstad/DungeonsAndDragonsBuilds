@@ -160,8 +160,8 @@ def hit_plan(
     that isn't known (a monster's attack, a spell, an effect typed in).
     What only comes with a weapon attack adds nothing to one that isn't,
     and is noted, not counted, when that isn't known; one with a `when` is
-    noted too (plan principle 8). `rolled`: totals rolled at the table, by
-    label (principle 13); one counts whatever the rest would decide, as
+    noted too. `rolled`: totals rolled at the table, by
+    label; one counts whatever the rest would decide, as
     the GM typing it is the GM deciding it applies."""
     rolled = rolled or {}
     extras: list[ExtraDamage] = []

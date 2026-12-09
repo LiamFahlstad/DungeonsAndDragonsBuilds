@@ -110,7 +110,7 @@ class TriggerRow:
     regainable: int = 0
     # A spell's or a weapon's row: what comes `after` a casting (its later
     # step) or a weapon's attack (its mastery) follows only the row picked in
-    # the dialog, never a hit typed in (R137, R143).
+    # the dialog, never a hit typed in.
     picked_only: bool = False
     reroll_save: int | None = None  # the bonus it rerolls a failed save with
     # What a once-per-turn use counts as, when it isn't `name`: one of a
@@ -211,7 +211,7 @@ class TriggerChoice:
     """What the GM answered the pop-up: the firings to apply now, and those
     to open the Custom Effect dialog for. The rest were declined. `rolled`:
     what was rolled at the table for a firing's own roll (Deflect Attacks'
-    1d10 + 8), by firing; the rest are rolled here (plan principle 13)."""
+    1d10 + 8), by firing; the rest are rolled here."""
 
     apply: tuple[HitFiring, ...] = ()
     edit: tuple[HitFiring, ...] = ()
@@ -235,7 +235,7 @@ class OpportunityAttack:
     turn-column prompt whose Use / Cast dialog spends attacker's Reaction
     (`action`) on one melee attack, `pick` picked ("" for the GM to pick).
     `name` is what the attack is: "Reactive Strike" for Polearm Master's,
-    made as a walk enters its reach (arena step 23)."""
+    made as a walk enters its reach."""
 
     attacker: dict
     target: dict

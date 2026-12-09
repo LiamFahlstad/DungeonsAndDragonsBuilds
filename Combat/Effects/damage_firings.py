@@ -1,5 +1,5 @@
-"""What a creature answers damage with before it's dealt
-(Notes/combat-effects-plan/, steps 6.6 and 9.11), Qt-free: its rows of
+"""What a creature answers damage with before it's dealt,
+Qt-free: its rows of
 WOULD_TAKE_DAMAGE as damage is about to be dealt it, before Resistance
 counts (coming_damage_firings: Absorb Elements' Resistance, which then
 counts against that damage; Stone's Endurance's 1d12 + Constitution off
@@ -88,7 +88,7 @@ def drop_firings(
     can drop to 1 Hit Point instead"): its rows of that event, each firing
     on itself. None if it's killed outright, the damage past 0 being at
     least its Hit Point maximum `maximum` (the rules' Instant Death, which
-    the simulator doesn't apply itself: DI-002), said in the second list as
+    the simulator doesn't apply itself), said in the second list as
     rows with no uses left are. A row is AUTO when it isn't optional, has no
     `when` and costs nothing; otherwise ASK."""
     owner = outcome.target

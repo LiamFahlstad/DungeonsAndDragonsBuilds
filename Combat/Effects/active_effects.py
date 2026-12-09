@@ -1,5 +1,5 @@
 """Lasting effects on a combatant: char["active_effects"], one plain dict per
-effect (Notes/combat-effects-plan/, Phase 3 and Decision 5), so undo and
+effect, so undo and
 log replay copy and save them like any other combatant state.
 
 An effect is named like the badge it shows (a condition, "Bless", "Hexed",
@@ -25,7 +25,7 @@ ends and what its badge shows when hovered:
 "end", "of": whose turn, "turns_left": n, "text": what the card says}.
 `repeat_save` is {"ability": "Wis", "dc": 13, "mode": "Normal",
 "use_legendary_resistance": False, "also": [the other conditions it ends]},
-and, from a described row's RepeatSave (plan step 9.10), "on_damage": the
+and, from a described row's RepeatSave, "on_damage": the
 mode of the save it also repeats as it takes damage ("Advantage": Tasha's
 Hideous Laughter), or "on_fail": what failing its one save gives instead
 (["Unconscious"]: Sleep); a record without them has neither.
@@ -36,7 +36,7 @@ Combat/Effects/modifiers.py counts them while the badge is on.
 ("Friends" beside "Charmed"), so the card says which spell they're from: the
 conditions it stands for. Taking the badge off takes them off, unless another
 badge stands for them too, and taking the last of them off takes the badge
-off (linked_badges_left_without, R125). A record without it links nothing.
+off (linked_badges_left_without). A record without it links nothing.
 
 A record lasts while it says something (a tooltip, a duration, a repeat save,
 a concentration link or modifiers) and goes with its badge: ConditionsMixin
