@@ -1,6 +1,6 @@
 """Long rests and the short-rest healing window.
 
-A long rest is one line in the party's player log (Combat/PlayerLog.py): the
+A long rest is one line in the party's player log (Combat/Logs/player_log.py): the
 party's state is replayed only from what came after the last one, onto
 character sheets that are always built at full HP, full spell slots and zero
 feature uses spent, so the party is fully rested on the next run. Nothing
@@ -30,7 +30,7 @@ from PyQt6.QtWidgets import (
 )
 
 import Combat.PartyAllies as PartyAllies
-import Combat.PlayerLog as PlayerLog
+import Combat.Logs.player_log as PlayerLog
 from Combat.Campaign import Campaign
 from Combat.Definitions import Action
 from Combat.Effects.stats_in_use import hit_point_maximum

@@ -2,9 +2,9 @@
 
 from pathlib import Path
 
-import Combat.PlayerLog as PlayerLog
+import Combat.Logs.player_log as PlayerLog
 from Combat.Definitions import Action
-from Combat.LogFiles import read_json
+from Combat.Logs.files import read_json
 from Core.Definitions import DamageType
 
 SPELL_SLOT_LEVELS = range(1, 10)
@@ -147,7 +147,7 @@ def long_rest_archive_sessions(player_log_path: str | Path) -> list[dict]:
 
 def player_log_history(player_log_path: str | Path) -> dict:
     """The player log's entries, each with its encounter log's events filled
-    in (Combat/PlayerLog.py), with the sessions older long rests archived in
+    in (Combat/Logs/player_log.py), with the sessions older long rests archived in
     front: everything compute_player_log_stats needs for lifetime stats."""
     path = Path(player_log_path)
     sessions = PlayerLog.with_events(PlayerLog.load(path)["sessions"], path)

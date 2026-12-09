@@ -29,9 +29,9 @@ from Combat.CombatUIQt.map_painter import (
     MapPainterDialog,
 )
 from Combat.Combatants import Pirate
-from Combat.LogFiles import read_json, write_json
+from Combat.Logs.files import read_json, write_json
 from Combat.Monsters.CR_1.monsters import Tiger
-from Combat.PlayerLog import is_round_key
+from Combat.Logs.player_log import is_round_key
 from Combat.Scenario import CombatScenario
 from tests._combat_ui import open_dialog, qapp
 

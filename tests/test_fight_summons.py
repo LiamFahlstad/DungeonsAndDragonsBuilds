@@ -20,7 +20,7 @@ from Combat.Fight.summons import (
     summon_source,
 )
 from Combat.PlayerCombatant import combatant_from_character
-from Combat.PlayerLog import LONG_REST, log_ref
+from Combat.Logs.player_log import LONG_REST, log_ref
 from Combat.Summons import CHOICE_KEY, create, feature_summons
 from Model.Character import Character
 from Model.Content.Summons import SummonContext

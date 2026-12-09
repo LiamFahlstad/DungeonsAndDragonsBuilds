@@ -1,9 +1,9 @@
 """Encounter mixin for CombatAppQt: play the campaign's encounters from their
-logs (Combat/EncounterLogs.py), at launch (--scenario) or from the Load
+logs (Combat/Logs/encounter_log.py), at launch (--scenario) or from the Load
 Encounter dialog, setting up an empty log from its config when it's opened,
 continuing a fight in progress or restarting it; end one; and the party
 between encounters, where what the party does (spells, heals, damage, ...)
-is logged without turns to the between-encounters log (Combat/PlayerLog.py)."""
+is logged without turns to the between-encounters log (Combat/Logs/player_log.py)."""
 
 import logging
 from pathlib import Path
@@ -22,10 +22,10 @@ from PyQt6.QtWidgets import (
 )
 
 import Combat.PartyAllies as PartyAllies
-import Combat.PlayerLog as PlayerLog
+import Combat.Logs.player_log as PlayerLog
 from Combat.Definitions import Phase
 from Combat.EncounterConfig import UnknownPlayer
-from Combat.EncounterLogs import (
+from Combat.Logs.encounter_log import (
     ENDED_KEY,
     is_prepared,
     prepare_log,
@@ -34,7 +34,7 @@ from Combat.EncounterLogs import (
     restart_log,
     scenario_log_path,
 )
-from Combat.LogFiles import BrokenLogError, read_json
+from Combat.Logs.files import BrokenLogError, read_json
 from Combat.PlayerCombatant import combatant_from_stat_block
 from Combat.Scenario import CombatScenario
 from Combat.Effects.sides import is_party_ally

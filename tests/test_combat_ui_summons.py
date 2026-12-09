@@ -18,7 +18,7 @@ from functools import cache
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-import Combat.PlayerLog as PlayerLog
+import Combat.Logs.player_log as PlayerLog
 from CharacterContent.Features.SubClassFeatures.Artificer.ArtificerReanimatorFeatures import (
     ReanimatedCompanion,
 )
@@ -28,10 +28,10 @@ from Combat.Fight.player_knowledge import _can_be_seen
 from Combat.Definitions import Action
 from Combat.Effects.active_effects import KEY as ACTIVE_EFFECTS
 from Combat.Effects.active_effects import new_effect
-from Combat.EncounterLogs import prepare_log, scenario_log_path
+from Combat.Logs.encounter_log import prepare_log, scenario_log_path
 from Combat.Monsters.CR_0.monsters import Owl
 from Combat.Monsters.CR_1.monsters import Tiger
-from Combat.PlayerLog import is_round_key
+from Combat.Logs.player_log import is_round_key
 from Combat.Scenario import CombatScenario
 from Combat.Summons import (
     CHOICE_KEY,

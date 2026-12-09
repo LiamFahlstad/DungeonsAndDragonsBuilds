@@ -24,7 +24,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-import Combat.PlayerLog as PlayerLog
+import Combat.Logs.player_log as PlayerLog
 from Combat.Definitions import Phase
 from Model.Content.CombatModifiers import WhenHit
 from Model.Content.CombatTriggers import TriggerAim

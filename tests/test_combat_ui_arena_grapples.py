@@ -15,11 +15,11 @@ from Combat.Arena.arena import POSITION_KEY
 from Combat.Arena.geometry import Cell
 from Combat.CombatUIQt.arena_view import MoveKind
 from Combat.Fight.effect_options import effect_options
-from Combat.EncounterLogs import PLAYER_FIGHT_KEYS
+from Combat.Logs.encounter_log import PLAYER_FIGHT_KEYS
 from Combat.Effects.firings import OpportunityAttack
-from Combat.LogFiles import read_json
+from Combat.Logs.files import read_json
 from Combat.Monsters.CR_1.monsters import Tiger
-from Combat.PlayerLog import is_round_key
+from Combat.Logs.player_log import is_round_key
 from Model.Content.UnarmedStrikeEffects import GRAPPLE
 from tests._combat_ui import make_ui
 

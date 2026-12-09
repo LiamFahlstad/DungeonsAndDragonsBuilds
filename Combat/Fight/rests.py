@@ -2,7 +2,7 @@
 rests): the feature uses and Pact Magic slots a player regains, and the Hit
 Points their Hit Dice give back. A long rest needs none of this: it's a line
 in the player log, and the party is replayed from after it onto rested
-sheets (Combat/PlayerLog.py). The short-rest window logs each regain and
+sheets (Combat/Logs/player_log.py). The short-rest window logs each regain and
 asks for the heals (Combat/CombatUIQt/rest.py)."""
 
 from Combat.Effects.always_on import features_of

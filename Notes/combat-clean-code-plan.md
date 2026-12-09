@@ -168,7 +168,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Arena | 10 | Docstrings say what and when | **Done** 2026-12-09 (R24) |
 | Arena | 11 | Close the area: full suite, review, smells | **Done** 2026-12-09 (R25) |
 | Loose | 0 | Safety net: snapshot, test and pyright baseline | **Done** 2026-12-09 |
-| Loose | 1 | Into packages (the UI plan's 10b): the side readers to `Effects/sides.py`, `Logs/`, `Encounters/`, `Fight/`, `Data/` | Started: 1a **done** 2026-12-10 |
+| Loose | 1 | Into packages (the UI plan's 10b): the side readers to `Effects/sides.py`, `Logs/`, `Encounters/`, `Fight/`, `Data/` | Started: 1a, 1b **done** 2026-12-10 |
 | Loose | 2 | One rule, one place: a log's rounds (CS-054), what carries over, matching a wanted name, a combatant's name, an id's title, the registries | Not started |
 | Loose | 3 | Closed sets as enums: a player-log entry's type, a difficulty | Not started |
 | Loose | 4 | Named records for the tuples and the dicts with known keys | Not started |
@@ -1067,6 +1067,13 @@ importers (4 in `Combat/`, 6 tests and `map_painter.py`'s two
 `PartyAllies.` keys) name `sides`. Nothing in `Effects/` or `Arena/`
 imports a loose module now. The snapshot is byte-identical, the area's
 3,071 tests pass, and pyright on `Combat/` is clean.
+1b done (2026-12-10): `Combat/Logs/` holds `encounter_log.py`,
+`player_log.py` and `files.py`. `move_modules.py` (session scratchpad)
+rewrote 54 importers, the two skill scripts among them; the paths named in
+20 docstrings, the `combat-simulator` agent and `test_text_readers`' key
+followed. The snapshot is byte-identical, 3,084 tests pass, the whole
+suite collects, pyright on `Combat/` is clean, and `python -m
+Combat.Tools.prepare_encounters --all --check` reads every campaign.
 
 ### Step 2: One rule, one place
 

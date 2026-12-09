@@ -28,7 +28,7 @@ from Combat.CombatUIQt.arena_mixin import ARENA_PAGE, area_lasts
 from Combat.Fight.effect_options import _spell_named
 from Combat.Fight.saves import MONSTER_ACTION, SPELL, EffectOption
 from Combat.Combatants import Pirate
-from Combat.EncounterLogs import TURN_PREFIX
+from Combat.Logs.encounter_log import TURN_PREFIX
 from Combat.Monsters.CR_0.monsters import IceMephit
 from Combat.Monsters.CR_1.monsters import Tiger
 from tests._combat_ui import make_ui, qapp

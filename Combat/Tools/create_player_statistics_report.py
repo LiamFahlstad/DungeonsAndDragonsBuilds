@@ -11,7 +11,7 @@ Or pick another campaign, or a custom log and output:
 
 Reads the campaign's PlayerLogs/main_party.json, the encounter logs its
 entries point to, and the sessions older long rests archived
-(main_party_long_rest_*.json; see Combat/PlayerLog.py), and writes
+(main_party_long_rest_*.json; see Combat/Logs/player_log.py), and writes
 player_statistics_report.html into the campaign's folder (or custom --log /
 --output) with lifetime player statistics.
 """
@@ -19,7 +19,7 @@ player_statistics_report.html into the campaign's folder (or custom --log /
 import argparse
 from pathlib import Path
 
-import Combat.PlayerLog as PlayerLog
+import Combat.Logs.player_log as PlayerLog
 import Combat.Scenarios as Scenarios
 from Combat.Campaign import Campaign
 from Combat.Fight.stats import (

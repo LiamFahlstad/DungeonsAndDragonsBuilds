@@ -15,7 +15,7 @@ from Combat.Arena.speeds import ALTITUDE_KEY, MODE_KEY, SpeedMode, speeds
 from Combat.CombatUIQt.arena_view import token_rows
 from Combat.Fight.effect_options import effect_options
 from Combat.Combatants import Pirate
-from Combat.EncounterLogs import TURN_PREFIX
+from Combat.Logs.encounter_log import TURN_PREFIX
 from Combat.Monsters.CR_1.monsters import GiantEagle
 from tests._combat_ui import answer_out_of_resources, make_ui
 from tests._snapshot_helpers import build

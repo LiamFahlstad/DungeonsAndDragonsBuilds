@@ -22,7 +22,7 @@ from CharacterContent.Features.ClassFeatures.Barbarian.BarbarianFeatures import 
 from CharacterContent.Spells.SpellFactory import SpellFactory
 from Combat.Combatants import Pirate, Tiger
 from Combat.Fight.player_knowledge import note_damage_defense
-from Combat.PlayerLog import is_round_key
+from Combat.Logs.player_log import is_round_key
 from Combat.Fight.saves import CustomEffect
 from Combat.Effects.active_effects import KEY, give_modifiers, new_effect
 from Combat.Fight.attack_rolls import armor_text

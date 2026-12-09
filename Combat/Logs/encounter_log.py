@@ -17,7 +17,7 @@ too, in turn order) and TURN_KEY (whose turn it is), which continuing the
 fight starts from. Each event is {"text": ..., "character": ..., "action": ...,
 "value": ...}; the last three are there when the event changed someone's
 state (damage, a spell slot, a condition, ...), which is what the party's
-state is replayed from (see Combat/PlayerLog.py). Logs written before that
+state is replayed from (see Combat/Logs/player_log.py). Logs written before that
 hold plain text strings. An event players may read on the player link also has
 PUBLIC_KEY, set when it was logged; without it, it stays the GM's.
 
@@ -44,9 +44,9 @@ import attr
 from Combat.Definitions import Action
 from Combat.Effects.active_effects import KEY as ACTIVE_EFFECTS_KEY
 from Combat.Fight.combatant import FROM_KEY, START_KEY, DefinitionKind
-from Combat.LogFiles import read_json, write_json
+from Combat.Logs.files import read_json, write_json
 from Combat.PlayerCombatant import combatant_from_stat_block
-from Combat.PlayerLog import ENCOUNTER, has_round_events, log_ref, round_events
+from Combat.Logs.player_log import ENCOUNTER, has_round_events, log_ref, round_events
 from Core.Dice import Dice
 
 # When the fight was ended, in an encounter log and in its player-log entry.
@@ -148,7 +148,7 @@ def event_text(event) -> str:
 
 
 def write_log(path: str | Path, data: dict):
-    """Write the encounter log at `path` all at once (Combat/LogFiles.py)."""
+    """Write the encounter log at `path` all at once (Combat/Logs/files.py)."""
     write_json(path, data, LogJSONEncoder)
 
 

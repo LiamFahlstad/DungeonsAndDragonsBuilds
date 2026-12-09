@@ -4,8 +4,8 @@ import sys
 
 import Combat.Scenarios as Scenarios
 from Combat.CombatUIQt import CombatAppQt
-from Combat.EncounterLogs import scenario_log_path
-from Combat.LogFiles import BrokenLogError
+from Combat.Logs.encounter_log import scenario_log_path
+from Combat.Logs.files import BrokenLogError
 
 if __name__ == "__main__":
     # What the window says in the terminal (a log set up or restarted, a line

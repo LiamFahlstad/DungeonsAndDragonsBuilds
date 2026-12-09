@@ -30,9 +30,9 @@ from Combat.CombatUIQt.arena_mixin import ARENA_PAGE, CARDS_PAGE
 from Combat.CombatUIQt.arena_view import TokenRow, token_label, token_rows
 from Combat.Combatants import Pirate
 from Combat.CombatUIQt.undo import UndoPoint
-from Combat.EncounterLogs import ARENA_KEY
-from Combat.LogFiles import read_json, write_json
-from Combat.PlayerLog import is_round_key
+from Combat.Logs.encounter_log import ARENA_KEY
+from Combat.Logs.files import read_json, write_json
+from Combat.Logs.player_log import is_round_key
 from Combat.Monsters.CR_1.monsters import Tiger
 from tests._combat_ui import _ENCOUNTERS, make_ui, qapp, reopen
 from tests._snapshot_helpers import build
@@ -662,7 +662,7 @@ def test_whose_turn_it_is_stands_on_gold(tmp_path):
 def test_an_encounters_allies_start_on_the_partys_side(tmp_path):
     """Greypaw and Harat fight alongside the party in Wrath of Durmor."""
     from Combat.Campaigns.CurseOfTheLich.encounters import CONFIG as CAMPAIGN
-    from Combat.EncounterLogs import encounter_ally_names, prepared_log
+    from Combat.Logs.encounter_log import encounter_ally_names, prepared_log
     from Combat.Effects.sides import on_party_side
     from Combat.Scenario import CombatScenario
 
@@ -694,7 +694,7 @@ def test_an_encounters_allies_start_on_the_partys_side(tmp_path):
 def test_a_log_from_before_the_mark_gets_its_allies_marked(tmp_path):
     from Combat.Campaigns.CurseOfTheLich.encounters import CONFIG as CAMPAIGN
     from Combat.Effects.sides import ENCOUNTER_ALLY_KEY, on_party_side
-    from Combat.EncounterLogs import prepared_log, write_log
+    from Combat.Logs.encounter_log import prepared_log, write_log
     from Combat.Scenario import CombatScenario
 
     spec = next(e for e in CAMPAIGN.encounters if e.id == "wrath_of_durmor")

@@ -4,7 +4,7 @@ players are. Nothing here imports Qt.
 
 A party ally joins every encounter its party does, unless the encounter's
 `players` leaves it out. Its encounter log is set up with it at full Hit
-Points and marked PARTY_ALLY_KEY (EncounterLogs.prepared_log); when the
+Points and marked PARTY_ALLY_KEY (encounter_log.prepared_log); when the
 encounter is opened, the player log brings it to how it is now (carry_over):
 
 - the last encounter log since the last long rest that has it says how it
@@ -29,7 +29,7 @@ import copy
 from pathlib import Path
 from typing import Callable
 
-import Combat.PlayerLog as PlayerLog
+import Combat.Logs.player_log as PlayerLog
 from Combat.Definitions import Action
 from Combat.Effects.active_effects import ending_conditions
 from Combat.Effects.sides import (
@@ -38,7 +38,7 @@ from Combat.Effects.sides import (
     is_party_ally,
 )
 from Combat.Fight.combatant import FROM_KEY, START_KEY, DefinitionKind
-from Combat.LogFiles import read_json
+from Combat.Logs.files import read_json
 from Core.Definitions import Condition
 
 # What carries from one fight to the next until a long rest.

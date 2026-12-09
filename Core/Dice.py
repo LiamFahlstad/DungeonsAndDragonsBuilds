@@ -56,7 +56,7 @@ class Dice:
 
     An attrs class, not a dataclass: dataclasses.asdict keeps it whole
     instead of opening it into terms and bonus. A writer of JSON must give
-    its text (Combat/EncounterLogs.py does)."""
+    its text (Combat/Logs/encounter_log.py does)."""
 
     terms: tuple[tuple[int, Die], ...]
     bonus: int

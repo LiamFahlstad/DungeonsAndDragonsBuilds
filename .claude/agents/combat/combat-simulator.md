@@ -33,8 +33,8 @@ RunCombatSimulator.py  --scenario <id> [--player-log <path>]
             ├─ Combat/Scenario.py       — CombatScenario (one encounter, from the config)
             ├─ Combat/Campaign.py       — Campaign.from_config (party, scenarios, log folders)
             ├─ Combat/Scenarios.py      — CAMPAIGNS / SCENARIOS registry aggregated from every campaign
-            ├─ Combat/EncounterLogs.py  — prepared encounter logs: prepare, status, restart
-            ├─ Combat/PlayerLog.py      — the party's journal (where they've been) and replaying it
+            ├─ Combat/Logs/encounter_log.py  — prepared encounter logs: prepare, status, restart
+            ├─ Combat/Logs/player_log.py      — the party's journal (where they've been) and replaying it
             └─ Combat/Campaigns/<Campaign>/  — self-contained campaign: encounters.py, Campaign.py
                                               (one line), CHEATSHEET.md, PlayerLogs/, CombatLogs/
 ```
@@ -120,7 +120,7 @@ from `prepare_encounters`. `CombatAppQt._write_log(data)` keeps `round_number`
 and the non-player `combatants` current; `_log_event` appends events (with
 `character`/`action`/`value` when they change state — the party's state is
 replayed from those). Players' state is never stored in the encounter log; the
-player log (`Combat/PlayerLog.py`) only lists where the party has been.
+player log (`Combat/Logs/player_log.py`) only lists where the party has been.
 
 ## Running
 

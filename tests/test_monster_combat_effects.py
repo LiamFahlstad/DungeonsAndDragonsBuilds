@@ -24,7 +24,7 @@ from Combat.Fight.saves import (
     TEMP_HP,
     known_spell_attack_bonus,
 )
-from Combat.EncounterLogs import LogJSONEncoder
+from Combat.Logs.encounter_log import LogJSONEncoder
 from Combat.Monsters.CR_0.monsters_homebrew import DwarfLifeCleric
 from Combat.Monsters.CR_1.monsters import Tiger
 from Combat.Monsters.CR_1.monsters_homebrew import HumanPaladinOfDevotion

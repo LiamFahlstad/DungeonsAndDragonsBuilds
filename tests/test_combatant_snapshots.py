@@ -13,7 +13,7 @@ import json
 
 import pytest
 
-from Combat.EncounterLogs import LogJSONEncoder
+from Combat.Logs.encounter_log import LogJSONEncoder
 from Combat.PlayerCombatant import combatant_from_character, weapon_summary
 from tests._snapshot_helpers import (
     BUILD_PARAMS,

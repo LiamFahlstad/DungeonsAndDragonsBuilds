@@ -15,7 +15,7 @@ from Combat.Arena.geometry import Cell
 from Combat.Arena.lasting import AREA_KEY, AreaPrompt, lasting_areas
 from Combat.Fight.effect_options import effect_options
 from Combat.Combatants import Pirate
-from Combat.EncounterLogs import TURN_PREFIX
+from Combat.Logs.encounter_log import TURN_PREFIX
 from Combat.Monsters.CR_1.monsters import Tiger
 from tests._combat_ui import answer_out_of_resources, make_ui, qapp
 from tests._snapshot_helpers import build

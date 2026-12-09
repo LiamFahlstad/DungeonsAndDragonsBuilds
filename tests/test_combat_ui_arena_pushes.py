@@ -17,9 +17,9 @@ from Combat.Arena.geometry import Cell
 from Combat.Arena.terrain import Ground, Spot
 from Combat.Fight.effect_options import effect_options
 from Combat.Effects.firings import OpportunityAttack
-from Combat.LogFiles import read_json
+from Combat.Logs.files import read_json
 from Combat.Monsters.CR_1.monsters import Tiger
-from Combat.PlayerLog import is_round_key
+from Combat.Logs.player_log import is_round_key
 from Core.Definitions import CreatureSize
 from Model.Content.CombatEffect import CombatPush
 from Model.Content.UnarmedStrikeEffects import SHOVE_PRONE, SHOVE_PUSH

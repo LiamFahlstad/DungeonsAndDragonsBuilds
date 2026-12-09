@@ -1,4 +1,4 @@
-"""Combat/LogFiles.py: logs are written all at once (a failed write leaves the
+"""Combat/Logs/files.py: logs are written all at once (a failed write leaves the
 old log as it was) and a log that isn't valid JSON is reported with how to get
 it back."""
 
@@ -7,8 +7,8 @@ import os
 
 import pytest
 
-import Combat.LogFiles as LogFiles
-from Combat.LogFiles import BrokenLogError, read_json, write_json
+import Combat.Logs.files as LogFiles
+from Combat.Logs.files import BrokenLogError, read_json, write_json
 
 
 def test_a_write_replaces_the_log_and_leaves_no_temporary_file(tmp_path):

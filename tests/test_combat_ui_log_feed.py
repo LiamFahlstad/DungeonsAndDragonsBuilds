@@ -10,7 +10,7 @@ from PyQt6.QtWidgets import QApplication
 
 from Combat.Combatants import Pirate, Tiger
 from Combat.CombatUIQt.log_feed import log_feed_html
-from Combat.EncounterLogs import PUBLIC_KEY, TURN_KEY
+from Combat.Logs.encounter_log import PUBLIC_KEY, TURN_KEY
 from tests._combat_ui import _ENCOUNTERS, make_ui
 
 MANY = 80

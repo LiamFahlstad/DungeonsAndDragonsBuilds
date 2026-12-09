@@ -4,7 +4,7 @@ The combat UI keeps every combatant - monster or player - as a dict of what it
 shows and what changes during a fight (HP, conditions, ...).
 combatant_from_stat_block() builds a monster's from its stat block, which is
 also how a prepared encounter log stores its starting combatants
-(Combat/EncounterLogs.py) and a player's summon starts as
+(Combat/Logs/encounter_log.py) and a player's summon starts as
 (Combat/Summons.py). combatant_from_character() builds a player's from their
 Character. The Character itself rides along under "_stat_block", so anything
 the dict doesn't hold is asked of it. Nothing here imports Qt, so it can be tested and

@@ -18,7 +18,7 @@ from typing import Iterable
 from Combat.Arena.arena import IN_USE_KEY, POSITION_KEY, ArenaSettings, position
 from Combat.Arena.geometry import Cell
 from Combat.Arena.placement import fits_at, nearest_free
-from Combat.LogFiles import read_json, write_json
+from Combat.Logs.files import read_json, write_json
 
 MAPS_DIR = "Maps"
 ARENA_KEY = "arena"

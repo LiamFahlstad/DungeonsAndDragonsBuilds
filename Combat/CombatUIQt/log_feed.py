@@ -7,8 +7,8 @@ from html import escape
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QTextEdit
 
-from Combat.EncounterLogs import TURN_PREFIX, event_text
-from Combat.PlayerLog import is_between_encounters_log, is_round_key
+from Combat.Logs.encounter_log import TURN_PREFIX, event_text
+from Combat.Logs.player_log import is_between_encounters_log, is_round_key
 
 _MINIMUM_HEIGHT = 120
 _ROUND_STYLE = "color: #c9a84c; font-weight: bold; margin: 8px 0 0 0;"

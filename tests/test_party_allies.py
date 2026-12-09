@@ -9,7 +9,7 @@ import pytest
 from PyQt6.QtWidgets import QLineEdit, QPushButton
 
 import Combat.PartyAllies as PartyAllies
-import Combat.PlayerLog as PlayerLog
+import Combat.Logs.player_log as PlayerLog
 import Combat.Scenarios as Scenarios
 from Combat.CombatUIQt import CombatAppQt
 from Combat.CombatUIQt.rest import short_rest_dialog
@@ -23,7 +23,7 @@ from Combat.EncounterConfig import (
     PartySpec,
     validate,
 )
-from Combat.EncounterLogs import prepared_log
+from Combat.Logs.encounter_log import prepared_log
 from Combat.Fight.rebuild import Definitions, combatant_from_definition
 from Combat.Monsters.CR_0.monsters import Wolf
 from Combat.Monsters.CR_1.monsters import Tiger

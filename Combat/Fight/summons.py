@@ -11,10 +11,10 @@ vanishing at 0 Hit Points or dropping with its owner is here too, logged
 from pathlib import Path
 from typing import Callable
 
-import Combat.PlayerLog as PlayerLog
+import Combat.Logs.player_log as PlayerLog
 from Combat.Definitions import Action, CombatStatus, Phase
 from Combat.Effects.active_effects import held_by_concentration
-from Combat.LogFiles import read_json
+from Combat.Logs.files import read_json
 from Combat.Summons import (
     CHOICE_KEY,
     SLOT_KEY,

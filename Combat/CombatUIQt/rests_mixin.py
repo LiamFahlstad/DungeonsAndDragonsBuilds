@@ -1,7 +1,7 @@
 """Rests mixin for CombatAppQt: the Short Rest and Long Rest buttons, for the
 tracked party between encounters or before a loaded encounter is started.
 
-A rest is an entry of its own in the player log (Combat/PlayerLog.py), and
+A rest is an entry of its own in the player log (Combat/Logs/player_log.py), and
 the party's state is replayed in that order. A long rest's entry is just the
 rest; a short rest's carries its few events (heals, regained feature uses
 and Pact Magic slots). A loaded encounter that hasn't started, or the
@@ -13,9 +13,9 @@ from typing import Callable
 
 from PyQt6.QtWidgets import QMessageBox
 
-import Combat.PlayerLog as PlayerLog
+import Combat.Logs.player_log as PlayerLog
 from Combat.Definitions import Phase
-from Combat.EncounterLogs import read_log_status
+from Combat.Logs.encounter_log import read_log_status
 
 from .state import CombatWindowState
 

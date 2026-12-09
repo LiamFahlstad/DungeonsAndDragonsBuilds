@@ -6,8 +6,8 @@ what they say, but it can't show more of the fight than they do."""
 import re
 
 from Combat.Definitions import Action, CombatStatus
-from Combat.EncounterLogs import PUBLIC_KEY, TURN_PREFIX
-from Combat.PlayerLog import is_round_key
+from Combat.Logs.encounter_log import PUBLIC_KEY, TURN_PREFIX
+from Combat.Logs.player_log import is_round_key
 
 # After it, what the GM should know about how it was rolled ("Tiger is
 # Restrained: Advantage"), which a player doesn't read here.

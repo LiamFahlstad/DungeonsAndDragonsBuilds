@@ -13,7 +13,7 @@ from Combat.CombatUIQt import CombatAppQt
 from Combat.Fight.effect_options import PactSlot, spell_slot_choices
 from Combat.Definitions import Action
 from Combat.EncounterConfig import resolve_players
-from Combat.EncounterLogs import prepare_log, scenario_log_path
+from Combat.Logs.encounter_log import prepare_log, scenario_log_path
 from Combat.Monsters.CR_1.monsters import Tiger
 from Combat.PlayerCombatant import combatant_from_character
 from Combat.Scenario import CombatScenario

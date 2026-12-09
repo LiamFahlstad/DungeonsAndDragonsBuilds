@@ -10,8 +10,8 @@ from Combat.Combatants import Pirate, Tiger
 from Combat.CombatUIQt import CombatAppQt
 from Combat.Fight.attack_rolls import AttackRoll, parse_attack_roll
 from Combat.Fight.monster_actions import MonsterAction
-from Combat.EncounterLogs import prepare_log, scenario_log_path
-from Combat.PlayerLog import is_round_key
+from Combat.Logs.encounter_log import prepare_log, scenario_log_path
+from Combat.Logs.player_log import is_round_key
 from Combat.Scenario import CombatScenario
 from Core.Definitions import DamageType
 from tests._combat_ui import make_ui, qapp

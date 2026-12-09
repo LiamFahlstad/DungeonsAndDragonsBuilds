@@ -18,7 +18,7 @@ from Combat.Combatants import Priest
 from Combat.CombatUIQt import CombatAppQt
 from Combat.CombatUIQt.rest import short_rest_dialog
 from Combat.EncounterConfig import CombatantSpec, resolve_players
-from Combat.EncounterLogs import (
+from Combat.Logs.encounter_log import (
     PLAYER_FIGHT_KEYS,
     prepare_log,
     read_log_status,
@@ -26,7 +26,7 @@ from Combat.EncounterLogs import (
 )
 from Combat.Fight.combatant import FIGHT_STATE_KEYS, FROM_KEY, REPLAYED_KEYS
 from Combat.Fight.rebuild import Definitions, MissingDefinition, rebuilt_combatants
-from Combat.LogFiles import read_json
+from Combat.Logs.files import read_json
 from Combat.Monsters.CR_0.monsters import DraconicSpirit, Wolf
 from Combat.Monsters.CR_1.monsters import Tiger
 from Combat.Scenario import CombatScenario

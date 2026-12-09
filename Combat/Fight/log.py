@@ -2,14 +2,14 @@
 5.3, the log): what an encounter log saves of a fight, a log's combatants
 taken back into one, a saved fight continued in its turn order, and the
 party's state replayed from the player log's recorded actions (see
-Combat/PlayerLog.py). Reading and writing the files, the party's journal
+Combat/Logs/player_log.py). Reading and writing the files, the party's journal
 entry and appending events stay the combat window's (LoggingMixin)."""
 
 from CharacterContent.Spells.SpellFactory import SpellFactory
 from Combat.Arena.arena import ArenaSettings
 from Combat.Arena.lasting import ACTIVE_SPELLS_KEY, AREA_KEY
 from Combat.Definitions import Phase
-from Combat.EncounterLogs import (
+from Combat.Logs.encounter_log import (
     ARENA_KEY,
     ORDER_KEY,
     PLAYER_FIGHT_KEYS,

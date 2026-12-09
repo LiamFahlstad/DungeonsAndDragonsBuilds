@@ -27,7 +27,7 @@ from Combat.Arena.maps import (
     write_map,
 )
 from Combat.Arena.terrain import OBJECT_PRESETS, Ground, Light, MapObject, Spot, Terrain
-from Combat.LogFiles import write_json
+from Combat.Logs.files import write_json
 from Model.Content.CombatArea import AreaCover
 
 

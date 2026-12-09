@@ -12,9 +12,9 @@ from Combat.CombatUIQt import CombatAppQt
 from Combat.Fight.stats import compute_player_log_stats, player_log_history
 from Combat.Definitions import Action
 from Combat.EncounterConfig import resolve_players
-from Combat.EncounterLogs import prepare_log, scenario_log_path
+from Combat.Logs.encounter_log import prepare_log, scenario_log_path
 from Combat.Monsters.CR_1.monsters import Tiger
-from Combat.PlayerLog import is_round_key
+from Combat.Logs.player_log import is_round_key
 from Combat.Scenario import CombatScenario
 from tests._combat_ui import make_ui, qapp
 from tests._snapshot_helpers import build

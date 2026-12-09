@@ -1,10 +1,10 @@
 """Encounters: a campaign's encounters.py (Combat/EncounterConfig.py), the
-logs prepared from it (Combat/EncounterLogs.py, Combat/Tools/
+logs prepared from it (Combat/Logs/encounter_log.py, Combat/Tools/
 prepare_encounters.py), and the combat window playing them
 (Combat/CombatUIQt/encounters_mixin.py, rests_mixin.py): Load Encounter,
 Continue / Restart, End Encounter, the party between encounters and its
 between-encounters log, rests, and how the encounter logs and the player log
-(Combat/PlayerLog.py) split the work."""
+(Combat/Logs/player_log.py) split the work."""
 
 import dataclasses
 import json
@@ -21,7 +21,7 @@ from PyQt6.QtWidgets import (
     QPushButton,
 )
 
-import Combat.PlayerLog as PlayerLog
+import Combat.Logs.player_log as PlayerLog
 import Combat.Scenarios as Scenarios
 from Builds.Characters.Y2024_Bard_Valor_Clover import (
     Y2024BardValorCloverCharacterBuilder,
@@ -42,7 +42,7 @@ from Combat.EncounterConfig import (
     validate,
 )
 from Combat.Definitions import Action
-from Combat.EncounterLogs import (
+from Combat.Logs.encounter_log import (
     ENDED_KEY,
     UNDONE_SESSIONS_KEY,
     empty_log,

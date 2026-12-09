@@ -22,9 +22,9 @@ from typing import Callable
 import Combat.PartyAllies as PartyAllies
 from Combat.Definitions import Action
 from Combat.EncounterConfig import CombatantSpec
-from Combat.LogFiles import read_json
+from Combat.Logs.files import read_json
 from Combat.PlayerCombatant import combatant_from_stat_block
-from Combat.PlayerLog import has_round_events, round_events
+from Combat.Logs.player_log import has_round_events, round_events
 from Combat.Scenario import CombatScenario
 from Combat.Summons import SOURCE_KEY, SPEC_KEY, create, source_for
 from Model.Character import Character

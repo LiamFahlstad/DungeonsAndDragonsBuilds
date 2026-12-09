@@ -823,7 +823,7 @@ class CombatEffect:
     @classmethod
     def from_dict(cls, data: Any, where: str = "a combat effect") -> "CombatEffect":
         """The effect `data` describes: what to_dict writes, or what a saved
-        fight's log holds (every field written, as Combat/EncounterLogs.py's
+        fight's log holds (every field written, as Combat/Logs/encounter_log.py's
         encoder writes a dataclass, dice as their text).
         ValueError naming `where` and the field when anything is unknown,
         missing or of the wrong kind."""

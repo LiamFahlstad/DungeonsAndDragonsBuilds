@@ -163,7 +163,7 @@ class Session:
         from Combat.CombatUIQt import CombatAppQt
         from Combat.CombatUIQt.styles import QSS
         from Combat.EncounterConfig import resolve_players
-        from Combat.EncounterLogs import prepare_log, scenario_log_path
+        from Combat.Logs.encounter_log import prepare_log, scenario_log_path
 
         if name is None:
             name = Scenarios.CAMPAIGNS[Scenarios.DEFAULT_CAMPAIGN].scenarios[0].name

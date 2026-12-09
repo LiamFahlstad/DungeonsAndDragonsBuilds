@@ -82,7 +82,7 @@ class CombatAppQt(
     ):
         """`character_sheets` is the tracked party. Encounters come from the
         campaign's `scenarios`, each played from its log in `combat_log_dir`
-        (Combat/EncounterLogs.py), which is set up from its config when the
+        (Combat/Logs/encounter_log.py), which is set up from its config when the
         encounter is opened (an empty {} until then), with those of
         `party_names` (the campaign's party, by default the tracked one) who
         take part in it:
@@ -93,7 +93,7 @@ class CombatAppQt(
           (tests and scripts).
         - With neither, the window shows the party between encounters,
           where what they do is logged, without turns, to the
-          between-encounters log (Combat/PlayerLog.py) when the party is
+          between-encounters log (Combat/Logs/player_log.py) when the party is
           tracked, and nothing is logged when it isn't.
 
         `party_allies` are the allies who travel with the party

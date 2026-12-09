@@ -24,7 +24,7 @@ from Combat.Fight.fight import (
     start_turn,
     unit_label,
 )
-from Combat.PlayerLog import has_round_events
+from Combat.Logs.player_log import has_round_events
 from Model.Content.CombatModifiers import AtTurnEnd, AtTurnStart
 
 from Combat.Effects.outcomes import InitiativeOutcome

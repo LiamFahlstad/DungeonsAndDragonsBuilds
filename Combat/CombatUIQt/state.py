@@ -210,7 +210,7 @@ class CombatWindowState:
     _rest_events: list[dict] | None
     _initiative_widget: QWidget | None
     player_log_data: dict
-    # This run's entry in the party's journal (see Combat/PlayerLog.py).
+    # This run's entry in the party's journal (see Combat/Logs/player_log.py).
     _player_log_session: dict | None
     _scenario_name: str | None
     # The campaign's scenarios, offered by Load Encounter, and the folder

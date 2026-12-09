@@ -38,7 +38,7 @@ from Combat.Effects.active_effects import ending_conditions
 from Combat.Effects.sides import SUMMON_OF_KEY, owner_name
 from Combat.Fight.combatant import FROM_KEY, DefinitionKind
 from Combat.PlayerCombatant import combatant_from_stat_block
-from Combat.PlayerLog import is_round_key
+from Combat.Logs.player_log import is_round_key
 from Model.Character import Character
 from Model.Content.Feature import Feature
 from Model.Content.Summons import (

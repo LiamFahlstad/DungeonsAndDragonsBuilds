@@ -5,7 +5,7 @@ logs it points to gives the party's current state.
 The two logs split the work:
 
 - An encounter log (CombatLogs/<encounter id>.json, prepared from the
-  campaign's encounters.py; see Combat/EncounterLogs.py) holds everything
+  campaign's encounters.py; see Combat/Logs/encounter_log.py) holds everything
   that happened in one fight, in detail: every event, players' included, with
   its structured action and value.
 - A between-encounters log (CombatLogs/BetweenEncounters/<started>.json)
@@ -42,7 +42,7 @@ import os
 from datetime import datetime
 from pathlib import Path
 
-from Combat.LogFiles import read_json, write_json
+from Combat.Logs.files import read_json, write_json
 
 LONG_REST = "long_rest"
 SHORT_REST = "short_rest"

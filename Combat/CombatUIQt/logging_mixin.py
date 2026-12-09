@@ -9,10 +9,10 @@ from pathlib import Path
 from PyQt6.QtWidgets import QDialog, QMessageBox, QPushButton, QTextEdit, QVBoxLayout
 
 import Combat.PartyAllies as PartyAllies
-import Combat.PlayerLog as PlayerLog
+import Combat.Logs.player_log as PlayerLog
 from Combat.Definitions import Phase
 from Combat.Arena.arena import ArenaSettings
-from Combat.EncounterLogs import (
+from Combat.Logs.encounter_log import (
     PUBLIC_KEY,
     LogJSONEncoder,
     encounter_ally_names,
@@ -20,9 +20,9 @@ from Combat.EncounterLogs import (
     read_log_status,
     write_log,
 )
-from Combat.LogFiles import read_json, write_json
+from Combat.Logs.files import read_json, write_json
 from Combat.PlayerCombatant import combatant_from_character
-from Combat.PlayerLog import has_round_events, session_label
+from Combat.Logs.player_log import has_round_events, session_label
 from Combat.Scenario import CombatScenario
 from Combat.Effects.stats_in_use import hit_point_maximum
 
@@ -122,7 +122,7 @@ class LoggingMixin(CombatWindowState):
     ) -> bool:
         """Append an event to the encounter log. One that changes someone's
         state carries `character`, `action` and `value`, which is what the
-        party's state is replayed from on the next run (see Combat/PlayerLog.py).
+        party's state is replayed from on the next run (see Combat/Logs/player_log.py).
         Without an action, `value` isn't kept: {"condition": name} just says what
         the line is about, for may_read_log_line. `public` False keeps a line off
         the player link whatever it says. Between encounters it goes to the
@@ -286,7 +286,7 @@ class LoggingMixin(CombatWindowState):
     def _init_player_log(self):
         """Load the party's player log and bring the freshly built players to
         their current state: replay the events of every encounter log it lists
-        since the last long rest (see Combat/PlayerLog.py)."""
+        since the last long rest (see Combat/Logs/player_log.py)."""
         player_log_file = self.player_log_file
         assert player_log_file is not None  # only called when there is one
         self.player_log_data = PlayerLog.load(player_log_file)
