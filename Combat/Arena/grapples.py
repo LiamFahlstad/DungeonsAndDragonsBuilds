@@ -1,4 +1,4 @@
-"""Grapples on the battle map (Notes/combat-arena-plan.md, step 22), Qt-free.
+"""Grapples on the battle map, with no Qt.
 
 Rules Glossary, Grappled: "Movable. The grappler can drag or carry you
 when it moves, but every foot of movement costs it 1 extra foot unless you
@@ -10,7 +10,7 @@ grapple's range."
 Who grapples whom is on the grappled creature (GRAPPLER_KEY), and here is
 who has whom Grappled, what dragging costs (counted into a walk by
 walking.reachable) and how far a grapple holds. And where a dragged
-creature ends up as its grappler walks (`dragged_to`, Decision 34), and
+creature ends up as its grappler walks (`dragged_to`), and
 which grapples a move has stretched past their range (`stretched`)."""
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ from Combat.Effects.modifiers import has_condition
 from Combat.Effects.stats_in_use import size_in_use
 from Core.Definitions import Condition, CreatureSize
 
-# Who has a Grappled creature grappled, by name (step 22).
+# Who has a Grappled creature grappled, by name.
 GRAPPLER_KEY = "grappled_by"
 
 
@@ -75,7 +75,7 @@ def grapple_range_ft(grappler: dict) -> int:
     """How far apart a grapple holds (Rules Glossary, Grappling: it ends
     "if the distance between the Grappled target and the grappler exceeds
     the grapple's range"): the grappler's reach, as the attack or Unarmed
-    Strike that grappled was made within it (Decision 34)."""
+    Strike that grappled was made within it."""
     return reach_ft(grappler)
 
 

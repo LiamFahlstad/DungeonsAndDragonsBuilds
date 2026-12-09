@@ -1,5 +1,4 @@
-"""How far an attack reaches, checked on the battle map, with no Qt
-(Notes/combat-arena-plan.md, step 20).
+"""How far an attack reaches, checked on the battle map, with no Qt.
 
 The rules (Player's Handbook, Making an Attack; Rules Glossary, Reach and
 Range):
@@ -13,12 +12,13 @@ Range):
   while the attacker is within 5 feet of an enemy that can see it and
   doesn't have the Incapacitated condition.
 
-On the map (Decision 31): what has Disadvantage is counted into the roll;
+On the map: what has Disadvantage is counted into the roll;
 an attack past its reach or range is warned about, not refused, as an area
-aimed past its range is (Decision 19). A weapon that's both (a Dagger, which
+aimed past its range is: the GM may know better (a Spell Sniper, a
+reading gone wrong). A weapon that's both (a Dagger, which
 can be thrown) is a melee attack within its reach and a thrown one past it.
 Whether the enemy close by can see the attacker is counted from the map's
-sight (Combat/Arena/senses.py, step 28): one that can't (Blinded, the
+sight (Combat/Arena/senses.py): one that can't (Blinded, the
 attacker Invisible or in Darkness to it) imposes nothing, and says so.
 
 The check also carries the map's `Sight` of the two (whether each sees the

@@ -1,5 +1,4 @@
-"""A creature's speeds on the battle map, with no Qt (Notes/combat-arena-plan.md,
-step 26): which ones it has, which one it moves by, how high it flies, and
+"""A creature's speeds on the battle map, with no Qt: which ones it has, which one it moves by, how high it flies, and
 when it falls.
 
 Rules Glossary, Speed: "If you have more than one speed, choose which one to

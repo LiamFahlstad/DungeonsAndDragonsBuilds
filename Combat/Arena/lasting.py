@@ -1,5 +1,4 @@
-"""Areas that stay on the battle map, with no Qt (Notes/combat-arena-plan.md,
-step 11): Moonbeam's Cylinder, Spirit Guardians' Emanation, Web's Cube,
+"""Areas that stay on the battle map, with no Qt: Moonbeam's Cylinder, Spirit Guardians' Emanation, Web's Cube,
 Grease's square, left where they were aimed for as long as the effect runs.
 
 An area that stays is held by an active spell (the caster's
@@ -7,7 +6,7 @@ An area that stays is held by an active spell (the caster's
 key, so it ends with that entry: when its time runs out, when concentration
 on it ends (a failed save, Incapacitated, a new concentration, the C keys),
 or when the GM ends it on the card. Undo and the saved fight state carry it
-with the entry, as plain JSON (the plan's Decision 4):
+with the entry, as plain JSON:
 
     entry["area"] = {
         "shape": "Cylinder", "size_ft": 5, "width_ft": 5, "from_source": False,
@@ -21,7 +20,7 @@ with the entry, as plain JSON (the plan's Decision 4):
         "rules": {"shape": "Cylinder", "size_ft": 5, "acts": [...], ...},
     }
 
-Clicking an area on the map selects it (step 12): its key says which.
+Clicking an area on the map selects it: its key says which.
 
 What the area does while it lasts is its pick's CombatArea
 (Model/Content/CombatArea.py), kept as "rules" (None for a pick without
@@ -30,7 +29,7 @@ one): never read from "about", which is only shown. A record saved before
 read back (Combat/Fight/log.py's upgrade_kept_areas), so every record read
 here has them (AreaRecord).
 
-An area acts (step 24): its rules say when (`record_timing`: as a creature
+An area acts: its rules say when (`record_timing`: as a creature
 enters it, as it moves onto one, as a turn starts or ends there), and each
 time is an `AreaPrompt`, a turn-column button that opens its effect again
 on that creature. Moonbeam and Flaming Sphere can be moved (`record_move`:
@@ -43,7 +42,7 @@ its caster, worked out from where the caster is now; any other stays on the
 cells it covered when it was put down (a Cone or Line aimed from the caster
 doesn't swing round as the caster walks on).
 
-A wall (step 25) keeps its other "end" (none for a ring, aimed at its
+A wall keeps its other "end" (none for a ring, aimed at its
 middle), "ring", and, for one with a damaging side (Wall of Fire), the
 "side" picked and its "side_cells", where a turn ending acts too. A wall
 whose rules block movement (Wall of Force), or give cover or make its space
@@ -407,9 +406,8 @@ def entered(
 # When a kept area acts on a creature (record_timing, AreaTiming): as it
 # enters the area, as the area moves onto it (moved, or an Emanation
 # following its caster), and as its turn starts or ends there
-# (CombatArea.acts). What an area whose rules say none of these does: what
-# the reminders said before step 24, a creature entering it or starting its
-# turn in it.
+# (CombatArea.acts). An area whose rules say none of these acts on a
+# creature entering it or starting its turn in it.
 DEFAULT_TIMING = frozenset(_DEFAULT_ACTS)
 _ACTION_NAMES = {
     ActionType.ACTION: ActionCost.ACTION,
@@ -475,7 +473,7 @@ _WHEN_TEXT = {
 
 @dataclass(frozen=True)
 class AreaPrompt:
-    """A kept area acting on `target` (arena step 24): a turn-column button
+    """A kept area acting on `target`: a turn-column button
     that opens the Use / Cast dialog on the area's effect (`pick`) with its
     caster `owner` the source and `target` targeted, spending nothing, as
     its cast was spent already. `key` is the area's (area_key), `area` its
@@ -487,7 +485,7 @@ class AreaPrompt:
     key: str
     when: AreaTiming
     pick: str = ""
-    # A turn that ended by a wall's damaging side, not in the wall (step 25).
+    # A turn that ended by a wall's damaging side, not in the wall.
     beside: bool = False
 
     @property

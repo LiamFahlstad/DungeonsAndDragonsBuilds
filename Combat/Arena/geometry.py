@@ -1,12 +1,12 @@
-"""The battle map's geometry, with no Qt (Notes/combat-arena-plan.md, step 1).
+"""The battle map's geometry, with no Qt.
 
 Two separate choices make a map: the grid's shape (how cells are laid out and
 drawn, which are next to each other) and the distance rule (how far apart
 two cells are on that shape). Several rules share one shape, so each
 DistanceRule names the GridShape it works on, and RULES lists them by key.
 
-Nothing outside this module does arithmetic on a cell's coordinates
-(the plan's Decision 3): the arena and the view go through these two
+Nothing outside this module does arithmetic on a cell's coordinates: the
+arena and the view go through these two
 interfaces, so a new shape or rule needs no change elsewhere.
 """
 
@@ -23,7 +23,7 @@ from dataclasses import dataclass
 @dataclass(frozen=True, order=True)
 class Cell:
     """One cell of the map. On squares, its column and row from the top-left
-    (0, 0); a hex grid (later) keeps axial (q, r) in the same two fields."""
+    (0, 0). A hex grid would keep axial (q, r) in the same two fields."""
 
     col: int
     row: int
@@ -101,7 +101,7 @@ class GridShape(ABC):
     def from_edge(self, width: int, height: int, left: bool) -> list[Cell]:
         """Every cell, from the left (or right) edge inward column by
         column, and in each column from the middle row outward: where
-        tokens start (the plan's Q1)."""
+        tokens start."""
 
     @abstractmethod
     def between(self, a: Cell, b: Cell) -> list[Cell]:
@@ -269,7 +269,7 @@ class DistanceRule(ABC):
 
     def with_height(self, flat_ft: int, rise_ft: int) -> int:
         """How far apart two points are, `flat_ft` across the map and
-        `rise_ft` up or down (Notes/map-painter-plan.md, Decision 5): by
+        `rise_ft` up or down: by
         default up counts as one more direction to step in, as Manhattan
         counts across and down, so the two add up."""
         return flat_ft + rise_ft

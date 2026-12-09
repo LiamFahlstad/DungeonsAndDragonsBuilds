@@ -1,9 +1,9 @@
-"""Where a push or a pull leaves a creature on the battle map (arena plan,
-step 21): Thunderwave's 10 feet away, a Shove's 5, the Push mastery's "up
+"""Where a push or a pull leaves a creature on the battle map, with no Qt:
+Thunderwave's 10 feet away, a Shove's 5, the Push mastery's "up
 to 10 feet straight away from yourself", Thorn Whip's pull "up to 10 feet
 closer to you". Qt-free, like the rest of Combat/Arena.
 
-"Straight away" on a grid (Decision 32): each 5 feet is one step to a
+"Straight away" on a grid: each 5 feet is one step to a
 neighbouring cell that puts the creature one step farther from its pusher
 (nearer, for a pull), by the map's distance rule, and of those the one
 nearest the straight line from the pusher's middle through the creature's

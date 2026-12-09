@@ -1,5 +1,4 @@
-"""What a battle map is made of besides its grid, with no Qt
-(Notes/map-painter-plan.md): each cell's ground (open, a wall, Difficult
+"""What a battle map is made of besides its grid, with no Qt: each cell's ground (open, a wall, Difficult
 Terrain, water), its height, its light, and an object standing on it (a
 table, a barrel, a campfire), as the Map Painter paints them.
 
@@ -10,7 +9,7 @@ The rules the arena counts from it (Combat/Arena/arena.py):
 - Difficult Terrain and furniture make a step cost 1 extra foot a foot
   (Rules Glossary, Difficult Terrain: "isn't cumulative", so a creature's
   space on top of it costs no more).
-- Water is swum (Rules Glossary, Swimming, step 26 of the arena plan): 1
+- Water is swum (Rules Glossary, Swimming): 1
   extra foot a foot, 2 in Difficult Terrain (an enemy's space in it), none
   for a creature swimming by its Swim Speed or flying over it.
 - A step between two heights is a climb (Rules Glossary, Climbing: each foot
@@ -18,7 +17,7 @@ The rules the arena counts from it (Combat/Arena/arena.py):
   Speed), and height counts into the distance between two creatures.
 - Dim light is Lightly Obscured and Darkness Heavily Obscured (Rules
   Glossary, Dim Light and Darkness): shown, and Darkness hides who's in it
-  from sight (Combat/Arena/senses.py, the arena plan's step 28).
+  from sight (Combat/Arena/senses.py).
 - An object's cover (Rules Glossary, Cover) is shown on the hover, and
   counted between two creatures (Combat/Arena/cover.py); a wall is Total
   Cover. A hazard (a campfire, a trap) is a reminder to whoever enters it or
@@ -26,8 +25,8 @@ The rules the arena counts from it (Combat/Arena/arena.py):
 
 Everything is plain JSON in the encounter's map file and the fight's log
 (`Terrain.to_dict`), and only cells that differ from open, level, brightly
-lit ground are kept. Nothing here does arithmetic on a cell's coordinates
-(the arena plan's Decision 3)."""
+lit ground are kept. Nothing here does arithmetic on a cell's
+coordinates."""
 
 from __future__ import annotations
 

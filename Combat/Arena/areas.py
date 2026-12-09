@@ -1,5 +1,4 @@
-"""Areas of effect on the battle map, with no Qt (Notes/combat-arena-plan.md,
-step 10): which cells a Sphere, Cylinder, Cube, Cone, Line or Emanation
+"""Areas of effect on the battle map, with no Qt: which cells a Sphere, Cylinder, Cube, Cone, Line or Emanation
 covers, aimed at a cell, and which creatures stand in them.
 
 The shapes are the Rules Glossary's (Areas of Effect). On the grid:
@@ -25,7 +24,7 @@ The shapes are the Rules Glossary's (Areas of Effect). On the grid:
 - A Cube is centred on the cell aimed at, or, from the source (Thunderwave),
   set against the side of the source's space nearest the cell aimed at.
 
-A wall (Wall of Fire, Wall of Force, Blade Barrier, Wall of Thorns; step 25)
+A wall (Wall of Fire, Wall of Force, Blade Barrier, Wall of Thorns)
 isn't one of the glossary's six shapes and has no point of origin, so
 nothing it crosses cuts it. On the grid it's a Wall: a straight one is the
 cells a line between its two ends' middles crosses (both ends in it, a
@@ -37,8 +36,8 @@ text says, it's one cell thick (1 to 5 feet in every wall here). A wall
 with a damaging side (Wall of Fire's "One side of the wall") keeps the
 cells within the distance its text says of that side (`side_cells`).
 
-Cells are reached through geometry's GridShape and DistanceRule only (the
-plan's Decision 3): directions are worked out from the shape's cell
+Cells are reached through geometry's GridShape and DistanceRule only, so a
+new grid shape needs no change here: directions are worked out from the shape's cell
 centres, never from a cell's coordinates.
 """
 

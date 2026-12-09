@@ -34,7 +34,7 @@ POSITION_KEY = "position"
 # How many cells across a creature of each size covers on a 5-foot grid
 # (Rules Glossary, Creature Size: Tiny 2.5 ft., Small and Medium 5 ft.,
 # Large 10 ft., Huge 15 ft., Gargantuan 20 ft.). A Tiny creature takes a
-# whole cell on the map; several Tiny creatures in one cell is Later.
+# whole cell on the map: the map has no room for several in one cell.
 SIZE_CELLS = {
     CreatureSize.TINY: 1,
     CreatureSize.SMALL: 1,
@@ -56,12 +56,12 @@ IN_USE_KEY = "in_use"
 class ArenaSettings:
     """The fight's map: `width` by `height` cells of `cell_ft` feet, counted
     by the distance rule named `rule` (geometry.RULES), with the `terrain`
-    the Map Painter painted on it. The plan's Q1 suggestion gives the size:
-    24 x 16 cells of 5 ft. for a fight with no map painted.
+    the Map Painter painted on it. A fight with no map painted is 24 x 16
+    cells of 5 ft.: room for a party and a few groups of foes.
 
     `in_use`: the fight is being played on the map (a token was moved, or
     the painted map's starting cells placed someone), so its distances
-    count in the rules that ask for one (Decision 29). Until then the
+    count in the rules that ask for one. Until then the
     tokens stand where place_new put them, which says nothing about the
     fight, and those rules stay notes for the GM."""
 
@@ -124,7 +124,7 @@ class ArenaSettings:
 
     def elevation(self, char: dict, cells: Iterable[Cell]) -> int:
         """How high char is with its footprint on `cells`: the ground's
-        height there and the altitude it flies at (step 26)."""
+        height there and the altitude it flies at."""
         return self.height_of(cells) + altitude_ft(char)
 
 
@@ -159,9 +159,9 @@ def occupied(chars: Iterable[dict], rule: DistanceRule) -> dict[Cell, dict]:
 
 def distance_ft(a: dict, b: dict, settings: ArenaSettings) -> int | None:
     """How far apart two creatures are, in feet, between their nearest cells
-    (the plan's Decision 8): a Large creature is 5 ft. from anything next to
-    any of its cells. None when either isn't on the map. The ground's
-    height under each counts too (the map-painter plan's Decision 5): a
+    a Large creature is 5 ft. from anything next to any of its cells.
+    None when either isn't on the map. The ground's height under each
+    counts too: a
     goblin on a 10-foot ledge next to you is 15 ft. away."""
     rule = settings.distance_rule
     return _distance_between(a, footprint(a, rule), b, footprint(b, rule), settings)
@@ -208,7 +208,7 @@ def at_0_hp(char: dict) -> bool:
 
 
 def out_of_the_fight(char: dict) -> bool:
-    """Incapacitated, or down at 0 Hit Points (the plan's Q9): it blocks
+    """Incapacitated, or down at 0 Hit Points: it blocks
     nobody, threatens nobody and takes no Reaction."""
     return has_condition(char, Condition.INCAPACITATED) or at_0_hp(char)
 
@@ -224,7 +224,7 @@ def straight_ft(char: dict, to: Cell, settings: ArenaSettings) -> int | None:
 
 
 def distance_to_cell_ft(char: dict, cell: Cell, settings: ArenaSettings) -> int | None:
-    """How far `cell` is from char, from char's nearest cell (Decision 8),
+    """How far `cell` is from char, from char's nearest cell,
     the ground's height under both counted in; None when char isn't on the
     map."""
     rule = settings.distance_rule

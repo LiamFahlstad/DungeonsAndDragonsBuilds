@@ -111,7 +111,7 @@ def place_beside(
 
 
 def place_new(chars: Iterable[dict], settings: ArenaSettings) -> list[dict]:
-    """Give everyone without a position a starting cell (the plan's Q1): the
+    """Give everyone without a position a starting cell: the
     party's side along the left edge, everyone else along the right, from
     the middle row outward and then inward column by column, never on
     anyone. Sets each one's "position" and returns those placed."""

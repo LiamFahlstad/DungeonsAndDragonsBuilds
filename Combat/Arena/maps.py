@@ -1,5 +1,4 @@
-"""An encounter's painted map, with no Qt (Notes/map-painter-plan.md): the
-map's settings and terrain, and where its combatants start, kept in
+"""An encounter's painted map, with no Qt: the map's settings and terrain, and where its combatants start, kept in
 Combat/Campaigns/<Campaign>/Maps/<encounter id>.json and written by the
 Map Painter.
 

@@ -1,5 +1,4 @@
-"""Cover from the battle map, with no Qt (Notes/combat-arena-plan.md, step
-19; the map-painter plan's Q2).
+"""Cover from the battle map, with no Qt.
 
 The Rules Glossary (Cover): "Half Cover (+2 bonus to AC and Dexterity saving
 throws), Three-Quarters Cover (+5 bonus to AC and Dexterity saving throws),
@@ -9,7 +8,7 @@ Player's Handbook names what gives Half Cover: "a low wall, a large piece of
 furniture, a narrow tree trunk, or a creature, whether that creature is an
 enemy or a friend".
 
-On the grid (Decision 30):
+On the grid:
 
 - Cover is counted along the straight line between the middles of a cell of
   the attacker's (or of an area's point of origin) and a cell of the
@@ -27,7 +26,8 @@ On the grid (Decision 30):
   isn't in it); there only the terrain counts, as a creature never gives
   Total Cover.
 
-Cells are reached through geometry's GridShape only (the plan's Decision 3).
+Cells are reached through geometry's GridShape only, so a new grid shape
+needs no change here.
 """
 
 from __future__ import annotations

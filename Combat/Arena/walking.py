@@ -48,8 +48,8 @@ def walk_path(
     char: dict, chars: Iterable[dict], settings: ArenaSettings, to: Cell
 ) -> list[Cell] | None:
     """The cells char's anchor goes through on the cheapest walk to `to`,
-    its own cell first and `to` last (step 23: the GM clicks where a walk
-    ends, and this is the way it's taken to have gone); None when no walk
+    its own cell first and `to` last (the GM clicks where a walk ends, and
+    this is the way it's taken to have gone); None when no walk
     gets there, or char isn't on the map."""
     search = _walk_search(char, chars, settings, _ANY_DISTANCE)
     if to not in search.ends:

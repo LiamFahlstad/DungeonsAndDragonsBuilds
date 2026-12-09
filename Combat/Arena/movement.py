@@ -30,8 +30,8 @@ def walking_speed_ft(char: dict) -> int | None:
     """The speed char's reach on the map comes from, in use (Haste doubles
     it, Grappled makes it 0): its walking speed (a monster's
     speed_ground_ft, a player's speed), or with neither its highest other
-    speed of Fly and Climb (the plan's Q7). None when it has none of
-    them."""
+    speed of Fly and Climb (there is no Swim Speed field). None when it has
+    none of them."""
     own = field_speeds(char)
     if SpeedMode.WALK in own:
         return speed_in_use(char, own[SpeedMode.WALK])

@@ -1,6 +1,5 @@
-"""What a creature can see on the battle map, with no Qt
-(Notes/combat-arena-plan.md, step 28; the map painter plan's Q5), from the
-Rules Glossary's Vision and Senses:
+"""What a creature can see on the battle map, with no Qt, from the Rules
+Glossary's Vision and Senses:
 
 - Darkness is Heavily Obscured, and "You have the Blinded condition while
   trying to see something in a Heavily Obscured space": a creature every
@@ -24,7 +23,7 @@ A viewer's senses are its stat block's (`blindsight_ft`, `darkvision_ft`,
 spell). Tremorsense isn't sight. Whether a creature behind Total Cover is
 seen by eyes, and Dim Light (Lightly Obscured: Perception only), are the
 GM's: neither changes what's returned. Nothing here does arithmetic on a
-cell's coordinates (Decision 3)."""
+cell's coordinates."""
 
 from __future__ import annotations
 

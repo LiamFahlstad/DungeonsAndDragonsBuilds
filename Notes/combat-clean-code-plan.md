@@ -165,7 +165,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Arena | 7 | Types, not names: weapons, Polearm Master, Vision | **Done** 2026-12-09 (R21) |
 | Arena | 8 | Map files fail loudly (Q9) | **Done** 2026-12-09 (R22, Decision 5) |
 | Arena | 9 | Text built from values | **Done** 2026-12-09 (R23): `plural`, `name_with_note` in `Core/Wording.py` |
-| Arena | 10 | Docstrings say what and when | Not started |
+| Arena | 10 | Docstrings say what and when | **Done** 2026-12-09 (R24) |
 | Arena | 11 | Close the area: full suite, review, smells | Not started |
 
 ## Area: Combat/Effects/
@@ -881,7 +881,10 @@ reason. `__init__.py` lists every module.
 
 **Verify:** tests; the `map-painter` skill's index script still finds what
 it points at.
-**Status:** not started.
+**Status:** done (2026-12-09, R24). Each module's syntax tree, docstrings
+left out, is the same as before; 540 Arena, arena-UI, painter, layering
+and structure tests pass; the `map-painter` skill's index and maps
+commands run.
 
 ### Step 11: Close the area
 
@@ -1011,6 +1014,15 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-09, R24: Arena Step 10 done as designed. The 54 lines of plan
+  history in `Combat/Arena/` docstrings and comments are gone: plan paths,
+  step, Decision and Q numbers, "Later" and "before step 24". Where one
+  stood for a reason, the text gives the reason: a new grid shape needs
+  no change outside `geometry.py` (the arena plan's Decision 3), an aim
+  past a range is warned about because the GM may know better (its
+  Decision 19), there is no Swim Speed field (its Q7), the default map is
+  24 x 16 cells (its Q1). Most already said the rule beside the number,
+  which is now all that's left. `__init__.py` lists all 16 modules.
 - 2026-12-09, R23: Arena Step 9 done, with one change from its design.
   `name_with_note` moved from `StatBlockText.py` to `Core/Wording.py`
   beside the new `plural`, as `joined` did in R11: it is English, and
