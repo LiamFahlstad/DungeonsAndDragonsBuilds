@@ -316,7 +316,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Effects | 3 | One rule, one place: the "each once" collectors, Dodge's loss, the ability modifier (CS-059), damage defenses, `is_down` | **Done** 2026-12-08 (R5) |
 | Effects | 4 | Outcomes say whose rows they fire and how they read (CS-050, CS-049's `outcome`) | **Done** 2026-12-09 (R6): `outcomes.py` 163 → 436 lines, `firings.py` 364 → 249, `triggers.py` 628 → 573; DI-149 gone |
 | Effects | 5 | Typed payloads: `PendingAttack` to `Fight/`, `TriggerRow.option` (CS-049) | Not started; with the UI plan's 5.4 attack slice |
-| Effects | 6 | One type for "holds, doesn't, or ask the GM" | Not started |
+| Effects | 6 | One type for "holds, doesn't, or ask the GM" | **Done** 2026-12-09 (R7): `judged.py` |
 | Effects | 7 | Named values for the plans' tuples | Not started |
 | Effects | 8 | Sight as a field, not matched text (CS-051) | Not started |
 | Effects | 9 | The effect record's duration and repeat save typed (CS-048) | Not started |
@@ -591,7 +591,10 @@ on `Combat/`.
   typed); an enum plus a text (two fields anyway).
 
 **Verify:** snapshot identical; tests; pyright.
-**Status:** not started.
+**Status:** done (2026-12-09, R7) as designed. The record is
+`CriticalHitReading` in `hits.py`. The snapshot is byte-identical. 1,525
+trigger, effect, save, modifier and structure tests pass. pyright on
+`Combat/` is clean.
 
 ### Step 7: Named values for the plans' tuples
 
@@ -769,6 +772,16 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-09, R7: Step 6 done as designed. `Judged` and its two constants
+  are in `Combat/Effects/judged.py`. `_gate_holds` and `_asked` return it,
+  and `settled_saves`, `_firing` and `badge_hit_firings` read `.holds` and
+  `.ask`. `settled_saves` joins the modifier's own `when` and the GM's
+  question as parts instead of choosing between two f-strings.
+  `_critical_hits_against` returns `CriticalHitReading` records. Its
+  `holds` stays `bool | None`, as the design said: a `Judged` there would
+  need `holds and not ask` in `makes_critical_hit`, which reads worse than
+  None. Step 5 was skipped for now: it still waits for the UI plan's 5.4
+  attack slice.
 - 2026-12-09, R6: Step 4 done, with one change from its design. There is no
   `HitByOutcome`. `_firing(outcome, row, owner, ...)` takes the creature
   whose rows it reads, and a row fires only when `outcome.sides(trigger)`

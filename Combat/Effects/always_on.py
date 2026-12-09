@@ -37,6 +37,8 @@ from Model.Content.CombatModifiers import (
 )
 from Model.Content.RulesConditions import rules_condition
 
+from .judged import RULED_OUT, Judged
+
 # Stat-block traits that are always-on rules for rolls, by name: every Magic
 # Resistance, structured (MagicResistance) or as generated text, reads "has
 # Advantage on saving throws against spells and other magical effects".
@@ -121,10 +123,10 @@ class SaveAgainst:
 KEEPS_CONCENTRATION = SaveAgainst(spell=False, concentration=True)
 
 
-def _gate_holds(modifier: D20Mode, against: SaveAgainst | None) -> bool | str:
+def _gate_holds(modifier: D20Mode, against: SaveAgainst | None) -> Judged:
     """Whether a D20Mode's save gates hold for a save `against` that (None:
-    nothing known about it): True, False, or what the GM is to judge, for a
-    `when` ("the effect is magical")."""
+    nothing known about it), asking the GM what can't be told ("the effect
+    is magical")."""
     judged: list[str] = []
     if modifier.against_spells:
         # "spells and other magical effects": a spell's counts; anything
@@ -140,13 +142,13 @@ def _gate_holds(modifier: D20Mode, against: SaveAgainst | None) -> bool | str:
         else:
             given = {rules_condition(name) for name in against.conditions}
             if not given & set(modifier.against_conditions):
-                return False
+                return RULED_OUT
     if modifier.concentration:
         if against is None:
             judged.append("the save is to keep Concentration")
         elif not against.concentration:
-            return False
-    return " and ".join(judged) if judged else True
+            return RULED_OUT
+    return Judged(True, " and ".join(judged))
 
 
 def settled_saves(
@@ -166,14 +168,14 @@ def settled_saves(
             settled.append((label, modifier))
             continue
         assert isinstance(modifier, D20Mode)
-        holds = _gate_holds(modifier, against)
-        if holds is False:
+        judged = _gate_holds(modifier, against)
+        if not judged.holds:
             continue
         plain = attr.evolve(
             modifier, against_spells=False, against_conditions=(), concentration=False
         )
-        if holds is not True:
-            when = f"{modifier.when} and {holds}" if modifier.when else holds
+        if judged.ask:
+            when = " and ".join(w for w in (modifier.when, judged.ask) if w)
             plain = attr.evolve(plain, when=when)
         settled.append((label, plain))
     return settled

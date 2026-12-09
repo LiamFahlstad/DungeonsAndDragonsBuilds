@@ -37,6 +37,7 @@ from Model.Content.RulesConditions import conditions_with
 from .active_effects import ActiveEffect
 from .firings import Firing, HitFiring, TriggerMode, TriggerRow
 from .hit_badges import when_hit_badges
+from .judged import RULED_OUT, Judged
 from .modifiers import counted_badge_modifiers, rules_condition
 from .outcomes import (
     AttackOutcome,
@@ -373,7 +374,7 @@ def badge_hit_firings(
         row = row_of(bearer, record, modifier)
         if row is None:
             continue
-        when = _asked(
+        judged = _asked(
             modifier.when,
             bearer,
             attacker,
@@ -381,9 +382,9 @@ def badge_hit_firings(
             sees_of,
             within_ft=modifier.within_ft,
         )
-        if when is None:
+        if not judged.holds:
             continue  # farther than its "within N feet"
-        why = [f"if {when}"] if when else []
+        why = [f"if {judged.ask}"] if judged.ask else []
         if fits is None:
             why.append(f"if it was {_a(modifier.attacks.value)}")
         found.append(
@@ -408,27 +409,26 @@ def _asked(
     *,
     within_ft: int | None = None,
     sees: bool = False,
-):
-    """What a trigger (or a WhenHit) asks about `target`, as the map leaves
-    it: None when the map rules it out (farther than `within_ft` feet from
+) -> Judged:
+    """Whether a trigger (or a WhenHit) holds for `target`, as the map leaves
+    it: ruled out when the map says so (farther than `within_ft` feet from
     owner, arena plan step 27; unseen by owner with `sees`, step 28); else
-    what's still to ask ("" for nothing), what the map couldn't settle of
-    the two and `when`, with the distance it settled said: "you can see it
-    (25 ft. away)"."""
+    it holds, asking what the map couldn't settle of the two and `when`,
+    with the distance it settled said: "you can see it (25 ft. away)"."""
     feet = None
     if within_ft is not None and distance_of is not None:
         feet = distance_of(owner, target)
         if feet is not None and feet > within_ft:
-            return None
+            return RULED_OUT
     seen = None
     if sees and sees_of is not None:
         seen = sees_of(owner, target)
         if seen is False:
-            return None
+            return RULED_OUT
     left = asked_text(when, within_ft if feet is None else None, sees and seen is None)
     if feet is not None and left:
-        return f"{left} ({feet} ft. away)"
-    return left
+        return Judged(True, f"{left} ({feet} ft. away)")
+    return Judged(True, left)
 
 
 def _firing(
@@ -507,7 +507,7 @@ def _firing(
     conditions = gets.get("conditions") or []
     if row.conditions and all(c in conditions for c in row.conditions):
         return None
-    when = _asked(
+    judged = _asked(
         trigger.when,
         owner,
         target,
@@ -516,17 +516,17 @@ def _firing(
         within_ft=trigger.within_ft,
         sees=trigger.sees,
     )
-    if when is None:
+    if not judged.holds:
         return None  # farther than its "within N feet", or unseen
     automatic = not (
         trigger.optional
-        or when
+        or judged.ask
         or row.costs
         or row.takes_reaction
         or trigger.aim is not TriggerAim.TARGET
     )
-    if when:
-        why.insert(0, f"if {when}")
+    if judged.ask:
+        why.insert(0, f"if {judged.ask}")
     mode = TriggerMode.AUTO if automatic and not why else TriggerMode.ASK
     return HitFiring(
         owner=owner,

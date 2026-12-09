@@ -28,26 +28,36 @@ from .modifiers import (
 )
 
 
+@dataclass(frozen=True)
+class CriticalHitReading:
+    """One CriticalHitsAgainst on a target, by what gives it (`label`), and
+    whether it makes a hit a Critical Hit: True or False, or None when the GM
+    is to judge (a `when`, or a distance the map doesn't know)."""
+
+    label: str
+    modifier: CriticalHitsAgainst
+    holds: bool | None
+
+
 def _critical_hits_against(
     target: dict, distance_ft: int | None
-) -> list[tuple[str, CriticalHitsAgainst, bool | None]]:
-    """Each CriticalHitsAgainst on target, by what gives it, and whether it
-    makes a hit by an attacker `distance_ft` away a Critical Hit: True for
-    one without a `when` or a distance, its distance settled by the map's
-    (Paralyzed's "within 5 feet"), or None, the GM's to judge."""
-    return [
-        (
-            whose_label(target, source),
-            modifier,
-            (
-                settled_by_distance(modifier, distance_ft)
-                if asks_distance(modifier)
-                else (None if modifier.when else True)
-            ),
+) -> list[CriticalHitReading]:
+    """Each CriticalHitsAgainst on target, read for a hit by an attacker
+    `distance_ft` away: it holds without a `when` or a distance, its
+    distance is settled by the map's (Paralyzed's "within 5 feet"), and a
+    `when` is the GM's."""
+    readings: list[CriticalHitReading] = []
+    for source, modifier in modifiers_on(target):
+        if not isinstance(modifier, CriticalHitsAgainst):
+            continue
+        if asks_distance(modifier):
+            holds = settled_by_distance(modifier, distance_ft)
+        else:
+            holds = None if modifier.when else True
+        readings.append(
+            CriticalHitReading(whose_label(target, source), modifier, holds)
         )
-        for source, modifier in modifiers_on(target)
-        if isinstance(modifier, CriticalHitsAgainst)
-    ]
+    return readings
 
 
 def hit_notes(target: dict, distance_ft: int | None = None) -> list[str]:
@@ -56,13 +66,14 @@ def hit_notes(target: dict, distance_ft: int | None = None) -> list[str]:
     or, with the attacker `distance_ft` away on the map, whether it is one
     and why ("Tiger is Paralyzed, attacker 5 ft. away: a Critical Hit")."""
     notes = []
-    for label, modifier, holds in _critical_hits_against(target, distance_ft):
-        if holds is None:
-            asked = attacker_distance_text(modifier)
+    for reading in _critical_hits_against(target, distance_ft):
+        label = reading.label
+        if reading.holds is None:
+            asked = attacker_distance_text(reading.modifier)
             notes.append(f"{label}: a Critical Hit if {asked} (not counted)")
-        elif not asks_distance(modifier):
+        elif not asks_distance(reading.modifier):
             notes.append(f"{label}: a Critical Hit")
-        elif holds:
+        elif reading.holds:
             notes.append(f"{at_distance_label(label, distance_ft)}: a Critical Hit")
         else:
             notes.append(f"{at_distance_label(label, distance_ft)}: not a Critical Hit")
@@ -74,7 +85,7 @@ def makes_critical_hit(target: dict, distance_ft: int | None = None) -> bool:
     the d20 showed: Paralyzed's and Unconscious's, from an attacker within
     5 feet (`distance_ft`, the attacker's distance on the map; None when
     that isn't known, which leaves it to the GM, hit_notes)."""
-    return any(holds for _, _, holds in _critical_hits_against(target, distance_ft))
+    return any(reading.holds for reading in _critical_hits_against(target, distance_ft))
 
 
 HitExtra = ExtraDamageFrom | ExtraDamageOnHit
