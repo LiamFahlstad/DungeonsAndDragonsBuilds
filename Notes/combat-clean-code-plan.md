@@ -158,7 +158,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Arena | 0 | Safety net: snapshot, test and pyright baseline | **Done** 2026-12-09 |
 | Arena | 1 | Split `arena.py` by job; `monster_action_range` to `Fight/` | **Done** 2026-12-09 (R15): `arena.py` 828 → 212 lines beside `movement.py` 171, `placement.py` 144, `reach.py` 142, `walking.py` 190; `grapples.py` 103 → 153 |
 | Arena | 2 | One rule, one place: out of the fight (CS-056), speed fields, the nearest free cell, distance from another anchor, a footprint's middle, reach numbers | **Done** 2026-12-09 (R16) |
-| Arena | 3 | The walk search in named parts | Not started |
+| Arena | 3 | The walk search in named parts | **Done** 2026-12-09 (R17): `_walk_search` 115 → 35 lines over `_Walker`, `StepInto`, `WalkSearch` |
 | Arena | 4 | Closed sets as enums | Not started |
 | Arena | 5 | Named records for the tuples; cover without `__bool__` | Not started |
 | Arena | 6 | The kept-area record typed; old records upgraded where a fight loads | Not started |
@@ -740,7 +740,9 @@ combatant without `hp`. CS-056 is closed.
 **Verify:** snapshot identical (each mover's reachable cells and walks, in
 four states, on three maps); `test_arena_movement`, `test_arena_paths`,
 `test_arena_speeds`, `test_arena_terrain`; pyright.
-**Status:** not started.
+**Status:** done (2026-12-09, R17). The snapshot is byte-identical. 521
+arena, combat UI arena, Opportunity Attack, layering and structure tests
+pass. pyright on `Combat/Arena` is clean.
 
 ### Step 4: Closed sets as enums
 
@@ -984,6 +986,12 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-09, R17: Arena Step 3 done as designed. `_Walker.step_cost`
+  takes the height it steps from, since the start's height is the
+  search's (its own anchor may be a cell `into` refuses, as for a swimmer
+  out of the water). The rules `_walk_search`'s docstring listed are now
+  in `_Walker._entering`'s and `step_cost`'s, each beside its code. The
+  copy of `occupied`'s dict the closure kept is gone.
 - 2026-12-09, R16: Arena Step 2 done, with three changes from its design.
   The one reader of the speed fields is a new `speeds.field_speeds` (the
   fields alone), under `stored_speeds` (which adds what a Movement gives):

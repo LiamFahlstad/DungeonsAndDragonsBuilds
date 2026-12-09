@@ -17,6 +17,7 @@ none by a Swim Speed.
 from __future__ import annotations
 
 import heapq
+from dataclasses import dataclass
 from itertools import count
 from typing import Iterable
 
@@ -40,7 +41,7 @@ def reachable(
 ) -> dict[Cell, int]:
     """Where char can end a move of up to `feet` feet, with what each costs
     (_walk_search)."""
-    return _walk_search(char, chars, settings, feet)[0]
+    return _walk_search(char, chars, settings, feet).ends
 
 
 def walk_path(
@@ -50,101 +51,149 @@ def walk_path(
     its own cell first and `to` last (step 23: the GM clicks where a walk
     ends, and this is the way it's taken to have gone); None when no walk
     gets there, or char isn't on the map."""
-    ends, parents = _walk_search(char, chars, settings, _ANY_DISTANCE)
-    if to not in ends:
+    search = _walk_search(char, chars, settings, _ANY_DISTANCE)
+    if to not in search.ends:
         return None
     path = [to]
-    while path[-1] in parents:
-        path.append(parents[path[-1]])
+    while path[-1] in search.parents:
+        path.append(search.parents[path[-1]])
     return path[::-1]
 
 
-def _walk_search(
-    char: dict, chars: Iterable[dict], settings: ArenaSettings, feet: int
-) -> tuple[dict[Cell, int], dict[Cell, Cell]]:
-    """Where char can end a move of up to `feet` feet, as its anchor cell,
-    with what getting there costs: a uniform-cost search over the rule's
-    steps. A step into another creature's space is Difficult Terrain unless
-    it's Tiny or an ally, as is a step onto painted Difficult Terrain (1
-    extra foot per foot, not cumulative), and Prone char crawls (1 extra
-    foot per foot, both together 2); a step up or down a height difference
-    climbs it, each foot costing 1 extra (2 in Difficult Terrain, none with
-    a Climb Speed). It can't pass a creature it can't move through, a wall
-    or a blocking object, can't end on anyone, and stays on the map. Char's
-    own cell costs 0. Empty when char isn't on the map.
+@dataclass(frozen=True)
+class WalkSearch:
+    """What a walk search found: each anchor a move can end on, with what
+    getting there costs in feet (`ends`), and the cell each anchor was
+    reached from on its cheapest way (`parents`, for walk_path)."""
 
-    What char has changes that (movement_rules): it passes whoever
-    can_pass_through says, and ends where can_end_at would let it; walls and
-    blocking objects are Difficult Terrain to it with `through_objects`;
-    Difficult Terrain costs it nothing extra with `ignores_difficult`, and
-    climbing nothing with `climbs`.
+    ends: dict[Cell, int]
+    parents: dict[Cell, Cell]
 
-    So does the speed it moves by (mode_of, step 26): flying, the ground's
-    Difficult Terrain (painted, water, furniture) and its heights cost
-    nothing, only another creature's space is Difficult; burrowing, it
-    passes under anyone (ending on nobody) and no Difficult Terrain or
-    height costs anything; swimming, it goes only where water is. A step
-    into water is swum otherwise (Rules Glossary, Swimming): 1 extra foot a
-    foot, as well as Difficult Terrain's."""
-    start = position(char)
-    if start is None:
-        return {}, {}
-    chars = list(chars)
-    rule, cell_ft = settings.distance_rule, settings.cell_ft
-    rules = movement_rules(char)
-    others = {
-        cell: other
-        for cell, other in occupied((c for c in chars if c is not char), rule).items()
-    }
-    crawling = has_condition(char, Condition.PRONE)
-    # Dragging a creature it grapples: 1 extra foot a foot (Grappled: Movable).
-    dragging = drags_at_a_cost(char, chars)
-    mode = mode_of(char)
-    flying, burrowing, swimming = mode == FLY, mode == BURROW, mode == SWIM
-    climb_extra = 0 if has_climb_speed(char) or rules.climbs else 1
-    terrain = settings.terrain
-    seen: dict[Cell, tuple[bool, bool, int, bool] | None] = {}
 
-    def entered(anchor: Cell) -> tuple[bool, bool, int, bool] | None:
-        """Whether char's footprint at `anchor` can end a move there,
-        whether it's Difficult Terrain there, the ground's height, and
-        whether it swims there; None when it can't go there."""
-        if anchor not in seen:
-            seen[anchor] = _entering(anchor)
-        return seen[anchor]
+@dataclass(frozen=True)
+class StepInto:
+    """What standing with its anchor on a cell means for a walker: whether a
+    move can end there, whether the step there is Difficult Terrain to it,
+    the ground's height under its footprint there, and whether it swims
+    there."""
 
-    def _entering(anchor: Cell) -> tuple[bool, bool, int, bool] | None:
-        cells = footprint_at(char, anchor, rule)
+    can_end: bool
+    difficult: bool
+    height_ft: int
+    swims: bool
+
+
+class _Walker:
+    """One creature walking on one map: what it has that changes its walk
+    (its movement rules, the speed it moves by, crawling, dragging), what
+    each anchor it could step to means for it (`into`), and what a step
+    costs (`step_cost`). Built once per search."""
+
+    def __init__(self, char: dict, chars: list[dict], settings: ArenaSettings):
+        self.char = char
+        self.settings = settings
+        self.rule = settings.distance_rule
+        self.rules = movement_rules(char)
+        self.others = occupied((c for c in chars if c is not char), self.rule)
+        self.crawling = has_condition(char, Condition.PRONE)
+        # Dragging a creature it grapples: 1 extra foot a foot (Grappled:
+        # Movable).
+        self.dragging = drags_at_a_cost(char, chars)
+        mode = mode_of(char)
+        self.flying = mode == FLY
+        self.burrowing = mode == BURROW
+        self.swimming = mode == SWIM
+        self.climb_extra = 0 if has_climb_speed(char) or self.rules.climbs else 1
+        self._seen: dict[Cell, StepInto | None] = {}
+
+    def into(self, anchor: Cell) -> StepInto | None:
+        """What the walker's footprint at `anchor` means for it (_entering);
+        None when it can't go there. Each anchor is worked out once."""
+        if anchor not in self._seen:
+            self._seen[anchor] = self._entering(anchor)
+        return self._seen[anchor]
+
+    def _entering(self, anchor: Cell) -> StepInto | None:
+        """It stays on the map, enters no wall or blocking object (with
+        `through_objects` they are Difficult Terrain to it), passes nobody
+        can_pass_through refuses, and can end only where can_share_space
+        lets it. Painted Difficult Terrain and another creature's space
+        (unless it's Tiny or an ally: is_difficult_for) are Difficult
+        Terrain, which costs nothing extra with `ignores_difficult`. Flying,
+        the ground's Difficult Terrain doesn't count; burrowing, it passes
+        under anyone and only what it's inside of is Difficult; swimming,
+        it goes only where water is. A step into water is swum unless it
+        flies, burrows or swims by its Swim Speed."""
+        settings, terrain, rules = self.settings, self.settings.terrain, self.rules
+        cells = footprint_at(self.char, anchor, self.rule)
         if not all(settings.on_map(cell) for cell in cells):
             return None
         wet = any(terrain.water(cell) for cell in cells)
-        if swimming and not wet:
+        if self.swimming and not wet:
             return None
         inside = [cell for cell in cells if terrain.blocks(cell)]
         if inside and not rules.through_objects:
             return None
         met: list[dict] = []
         for cell in cells:
-            other = others.get(cell)
+            other = self.others.get(cell)
             if other is not None and not any(other is m for m in met):
-                if not burrowing and not can_pass_through(char, other, rules):
+                if not self.burrowing and not can_pass_through(self.char, other, rules):
                     return None
                 met.append(other)
-        ground = not flying and any(terrain.difficult(c) for c in cells)
-        difficult = (
-            bool(inside)
-            or ground
-            or (not burrowing and any(is_difficult_for(char, o) for o in met))
-        ) and not rules.ignores_difficult
-        if burrowing:
+        ground = not self.flying and any(terrain.difficult(c) for c in cells)
+        crowded = not self.burrowing and any(
+            is_difficult_for(self.char, o) for o in met
+        )
+        difficult = (bool(inside) or ground or crowded) and not rules.ignores_difficult
+        if self.burrowing:
             difficult = bool(inside) and not rules.ignores_difficult
-        can_end = all(can_share_space(char, o, rules) for o in met)
-        swims = wet and not flying and not swimming and not burrowing
-        return can_end, difficult, settings.height_of(cells), swims
+        return StepInto(
+            can_end=all(can_share_space(self.char, o, rules) for o in met),
+            difficult=difficult,
+            height_ft=settings.height_of(cells),
+            swims=(
+                wet and not self.flying and not self.swimming and not self.burrowing
+            ),
+        )
 
+    def step_cost(self, cell: Cell, height_ft: int, step: Cell, there: StepInto) -> int:
+        """What the step from `cell` (the ground `height_ft` high) to its
+        neighbour `step` costs, in feet: the step itself, 1 extra foot a foot
+        for each of crawling while Prone, Difficult Terrain (not
+        cumulative), dragging and swimming; and climbing the height between,
+        each foot costing 1 extra (2 in Difficult Terrain, none with a Climb
+        Speed or `climbs`). Flying over a ledge or burrowing under it climbs
+        nothing."""
+        extra = (
+            int(self.crawling)
+            + int(there.difficult)
+            + int(self.dragging)
+            + int(there.swims)
+        )
+        climbed = abs(there.height_ft - height_ft) * (
+            1 + self.climb_extra + int(there.difficult)
+        )
+        if self.flying or self.burrowing:
+            climbed = 0  # over the ledge, or under it
+        walked = self.rule.step_cost(cell, step) * self.settings.cell_ft * (1 + extra)
+        return int(walked) + climbed
+
+
+def _walk_search(
+    char: dict, chars: Iterable[dict], settings: ArenaSettings, feet: int
+) -> WalkSearch:
+    """Where char can end a move of up to `feet` feet, as its anchor cell,
+    with what getting there costs: a uniform-cost search over the rule's
+    steps, each costed by _Walker.step_cost into what _Walker.into allows.
+    Char's own cell costs 0. Nothing when char isn't on the map."""
+    start = position(char)
+    if start is None:
+        return WalkSearch({}, {})
+    walker = _Walker(char, list(chars), settings)
+    rule = settings.distance_rule
     start_height = settings.height_of(footprint_at(char, start, rule))
     best: dict[Cell, int] = {start: 0}
-    # The cell each was reached from on its cheapest way (walk_path).
     parents: dict[Cell, Cell] = {}
     ends: dict[Cell, int] = {}
     tie = count()
@@ -153,27 +202,20 @@ def _walk_search(
         cost, _, cell = heapq.heappop(queue)
         if cost > best.get(cell, cost):
             continue
-        here = entered(cell) if cell != start else None
-        if cell == start or (here is not None and here[0]):
+        here = walker.into(cell) if cell != start else None
+        if cell == start or (here is not None and here.can_end):
             ends[cell] = cost
-        height = here[2] if here is not None else start_height
+        height = here.height_ft if here is not None else start_height
         for step in rule.neighbours(cell):
-            there = entered(step)
+            there = walker.into(step)
             if there is None:
                 continue
-            _, difficult, step_height, swims = there
-            extra = int(crawling) + int(difficult) + int(dragging) + int(swims)
-            climbed = abs(step_height - height) * (1 + climb_extra + int(difficult))
-            if flying or burrowing:
-                climbed = 0  # over the ledge, or under it
-            new_cost = (
-                cost + int(rule.step_cost(cell, step) * cell_ft * (1 + extra)) + climbed
-            )
+            new_cost = cost + walker.step_cost(cell, height, step, there)
             if new_cost <= feet and new_cost < best.get(step, new_cost + 1):
                 best[step] = new_cost
                 parents[step] = cell
                 heapq.heappush(queue, (new_cost, next(tie), step))
-    return ends, parents
+    return WalkSearch(ends, parents)
 
 
 # A walk no map is long enough to need: reachable's limit when it's a cost
