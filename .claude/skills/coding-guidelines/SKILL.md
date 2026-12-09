@@ -67,7 +67,7 @@ An object is complete before anything reads it. A base class never calls an over
 
 Text is written in one place from typed values, with helpers named for what they write. A fragment never carries punctuation or spacing for its neighbour.
 - *Smell:* a field that "has to start with a space"; `f" {x}" if x else ""` repeated; `"+" + str(n)` (which gives "+-1"); `str.replace` to patch text the code itself wrote; parsing back text the code generated.
-- *Treatment:* a module of small pure text functions with a docstring example each (`Core/Wording.py`: `joined`, `and_list`, `a_or_an`, `if_clause`; stat blocks' `StatBlockText.py`: `signed`, `name_with_note`, `dice_with_average`); list the parts and join them.
+- *Treatment:* a module of small pure text functions with a docstring example each (`Core/Wording.py`: `joined`, `and_list`, `a_or_an`, `if_clause`, `plural`, `name_with_note`; stat blocks' `StatBlockText.py`: `signed`, `dice_with_average`); list the parts and join them.
 - *Example:* `Model/Creatures/MonsterAbilities/StatBlockText.py`.
 
 ### P8. Fail loudly at the boundary

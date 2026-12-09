@@ -23,6 +23,18 @@ def if_clause(condition: str) -> str:
     return f" if {condition}" if condition else ""
 
 
+def plural(count: int, word: str) -> str:
+    """The count with its word, plural unless the count is one: plural(1,
+    "round") is "1 round", plural(8, "round") "8 rounds"."""
+    return f"{count} {word}" if count == 1 else f"{count} {word}s"
+
+
+def name_with_note(name: str, note: str) -> str:
+    """A name with its note in parentheses, when it has one:
+    "Regeneration (Slaad Only)" or "Regeneration"."""
+    return f"{name} ({note})" if note else name
+
+
 def joined(*parts: str) -> str:
     """The parts that aren't empty, joined with spaces:
     joined("The ogre makes two attacks.", "", "It can replace one.") is

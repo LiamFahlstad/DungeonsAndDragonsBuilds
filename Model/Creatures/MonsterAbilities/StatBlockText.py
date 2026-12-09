@@ -43,12 +43,6 @@ def signed(bonus: int) -> str:
     return f"{bonus:+d}"
 
 
-def name_with_note(name: str, note: str) -> str:
-    """A name with its note in parentheses, when it has one:
-    "Regeneration (Slaad Only)" or "Regeneration"."""
-    return f"{name} ({note})" if note else name
-
-
 def subject(creature_name: str, use_article: bool = True) -> str:
     """The creature as a sentence starts with it: "The troll", or the name
     alone for a proper name ("Garron")."""

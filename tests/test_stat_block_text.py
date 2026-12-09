@@ -5,12 +5,11 @@ import pytest
 
 from Core.Definitions import DamageType
 from Core.Dice import Dice
-from Core.Wording import joined
+from Core.Wording import joined, name_with_note, plural
 from Model.Content.CombatEffect import CombatDamage
 from Model.Creatures.MonsterAbilities.StatBlockText import (
     damage_text,
     dice_with_average,
-    name_with_note,
     range_text,
     signed,
     subject,
@@ -80,6 +79,12 @@ def test_joined_leaves_out_the_empty_parts():
 def test_name_with_note():
     assert name_with_note("Regeneration", "Slaad Only") == "Regeneration (Slaad Only)"
     assert name_with_note("Regeneration", "") == "Regeneration"
+
+
+def test_plural():
+    assert plural(1, "round") == "1 round"
+    assert plural(8, "round") == "8 rounds"
+    assert plural(0, "minute") == "0 minutes"
 
 
 def test_subject_takes_the_article_unless_a_proper_name():

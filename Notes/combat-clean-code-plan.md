@@ -164,7 +164,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Arena | 6 | The kept-area record typed; old records upgraded where a fight loads | **Done** 2026-12-09 (R20): `AreaRecord`; `Fight/log.upgrade_kept_areas` |
 | Arena | 7 | Types, not names: weapons, Polearm Master, Vision | **Done** 2026-12-09 (R21) |
 | Arena | 8 | Map files fail loudly (Q9) | **Done** 2026-12-09 (R22, Decision 5) |
-| Arena | 9 | Text built from values | Not started |
+| Arena | 9 | Text built from values | **Done** 2026-12-09 (R23): `plural`, `name_with_note` in `Core/Wording.py` |
 | Arena | 10 | Docstrings say what and when | Not started |
 | Arena | 11 | Close the area: full suite, review, smells | Not started |
 
@@ -869,7 +869,9 @@ other glued fragments list their parts and join them (`joined`, or a
 `name_with_note` like the stat blocks').
 
 **Verify:** snapshot identical (every text is in it).
-**Status:** not started.
+**Status:** done (2026-12-09, R23). The snapshot is identical. 582
+Arena, arena-UI, painter, layering, structure and stat-block tests pass;
+pyright is clean on `Combat`, `Model` and `Core`.
 
 ### Step 10: Docstrings say what and when
 
@@ -1009,6 +1011,18 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-09, R23: Arena Step 9 done, with one change from its design.
+  `name_with_note` moved from `StatBlockText.py` to `Core/Wording.py`
+  beside the new `plural`, as `joined` did in R11: it is English, and
+  `MapObject.describe` and the stat blocks' traits both use it now. Its
+  importer (`Traits.py`), its test and the two skills that list the
+  helpers (`coding-guidelines`, `monster-stat-blocks`) name
+  `Core.Wording`. `time_left_text` uses `plural`, `MoveRule.text`
+  `a_or_an`, and `AreaOfEffect.text` joins its size, shape and "around
+  you" / "from you" with `joined` instead of appending to the text.
+  `AttackRange.range_text` writes its two whole texts ("80/320 ft.", "120
+  ft.") instead of gluing an optional "/320", and `AreaPrompt.prompt`
+  picks its "when" with if / else instead of overwriting it.
 - 2026-12-09, R22: Arena Step 8 done, and Q9 settled as suggested
   (Decision 5), with three changes from its design. A file's cell is read
   by a new `Cell.read(data, where)`: two whole numbers in a list, or a

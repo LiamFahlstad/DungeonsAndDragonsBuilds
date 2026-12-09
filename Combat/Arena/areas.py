@@ -51,6 +51,7 @@ from typing import Iterable
 from Combat.Arena.arena import ArenaSettings, footprint
 from Combat.Arena.cover import reaches
 from Combat.Arena.geometry import Cell
+from Core.Wording import joined
 from Model.Content.CombatArea import CombatArea
 from Model.Content.CombatArea import CombatAreaShape as AreaShape
 
@@ -101,20 +102,20 @@ class AreaOfEffect:
         """ "20-foot-radius Sphere", "15-foot Cone", "100-foot-long,
         5-foot-wide Line", "15-foot Cube from you", "60-foot-long Wall",
         "Wall in a 20-foot ring"."""
-        shape = self.shape.value
         if self.shape is AreaShape.WALL:
             if self.ring:
                 return f"Wall in a {self.size_ft}-foot ring"
             return f"{self.size_ft}-foot-long Wall"
         if self.shape in _BY_RADIUS:
-            text = f"{self.size_ft}-foot-radius {shape}"
+            size = f"{self.size_ft}-foot-radius"
         elif self.shape is AreaShape.LINE:
-            text = f"{self.size_ft}-foot-long, {self.width_ft}-foot-wide {shape}"
+            size = f"{self.size_ft}-foot-long, {self.width_ft}-foot-wide"
         else:
-            text = f"{self.size_ft}-foot {shape}"
+            size = f"{self.size_ft}-foot"
+        where = ""
         if self.from_source and self.shape not in _FROM_SOURCE:
-            text += " around you" if self.shape in _BY_RADIUS else " from you"
-        return text
+            where = "around you" if self.shape in _BY_RADIUS else "from you"
+        return joined(size, self.shape.value, where)
 
 
 def area_of(rules: CombatArea | None) -> AreaOfEffect | None:

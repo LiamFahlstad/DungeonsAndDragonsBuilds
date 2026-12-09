@@ -65,6 +65,7 @@ from Combat.Arena.arena import ArenaSettings, footprint
 from Combat.Arena.geometry import Cell
 from Combat.Arena.terrain import Ground, MapObject, Terrain
 from Combat.Definitions import ActionCost
+from Core.Wording import a_or_an, plural
 from Model.Content.ActionType import ActionType
 from Model.Content.CombatArea import DEFAULT_TIMING as _DEFAULT_ACTS
 from Model.Content.CombatArea import AreaTiming, CombatArea
@@ -256,10 +257,8 @@ def time_left_text(seconds: int | None) -> str:
         return ""
     for unit, size in (("hour", 3600), ("minute", 60)):
         if seconds % size == 0:
-            count = seconds // size
-            return f"{count} {unit}{'' if count == 1 else 's'} left"
-    rounds = math.ceil(seconds / 6)
-    return f"{rounds} round{'' if rounds == 1 else 's'} left"
+            return f"{plural(seconds // size, unit)} left"
+    return f"{plural(math.ceil(seconds / 6), 'round')} left"
 
 
 def record_area(record: AreaRecord) -> AreaOfEffect:
@@ -446,9 +445,7 @@ class MoveRule:
         if self.feet is not None:
             parts.append(f"up to {self.feet} ft.")
         if self.action is not None:
-            parts.append(
-                f"a{'n' if self.action == ActionCost.ACTION else ''} {self.action}"
-            )
+            parts.append(a_or_an(self.action.value))
         return ", ".join(parts)
 
 
@@ -507,7 +504,8 @@ class AreaPrompt:
     def prompt(self) -> str:
         """Its button in the turn column: "Clover's Moonbeam on Goblin
         (entered it)", "... (ended its turn by its damaging side)"."""
-        when = _WHEN_TEXT[self.when]
         if self.beside:
             when = "ended its turn by its damaging side"
+        else:
+            when = _WHEN_TEXT[self.when]
         return f"{self.title} on {self.target['name']} ({when})"

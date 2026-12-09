@@ -83,8 +83,9 @@ class AttackRange:
         """ "80/320 ft.", "120 ft." for a spell; "" with no range."""
         if self.normal_ft is None:
             return ""
-        far = f"/{self.long_ft}" if self.long_ft else ""
-        return f"{self.normal_ft}{far} ft."
+        if self.long_ft:
+            return f"{self.normal_ft}/{self.long_ft} ft."
+        return f"{self.normal_ft} ft."
 
     @property
     def text(self) -> str:
