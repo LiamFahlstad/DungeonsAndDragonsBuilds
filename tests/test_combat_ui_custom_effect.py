@@ -33,7 +33,7 @@ from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
 from CharacterContent.Spells.SpellFactory import SpellFactory
-from Combat.Combatants import Pirate, Tiger
+from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
 from Combat.Fight.amounts import AmountError
 from Combat.Definitions import Action
 from Combat.Effects.active_effects import CUSTOM, SPELL, active_effects

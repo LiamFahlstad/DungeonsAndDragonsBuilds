@@ -2,8 +2,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
-import Combat.EncounterConfig as EncounterConfig
-from Combat.Scenario import CombatScenario
+import Combat.Encounters.config as EncounterConfig
+from Combat.Encounters.scenario import CombatScenario
 
 
 @dataclass
@@ -13,7 +13,7 @@ class Campaign:
 
     `name` is the key used on the command line (--campaign). `players` builds
     the party's members, tracked by --player-log, and `party_allies` the
-    allies who travel with them (Combat/PartyAllies.py). Player logs live in
+    allies who travel with them (Combat/Encounters/party_allies.py). Player logs live in
     `<folder>/PlayerLogs/` (the party's is `<party_id>.json`), encounter logs
     in `<folder>/CombatLogs/`. Campaigns are made from their encounters.py
     config (from_config)."""

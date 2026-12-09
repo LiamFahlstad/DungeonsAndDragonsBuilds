@@ -27,7 +27,7 @@ from Combat.Arena.lasting import AREA_KEY, lasting_areas
 from Combat.CombatUIQt.arena_mixin import ARENA_PAGE, area_lasts
 from Combat.Fight.effect_options import _spell_named
 from Combat.Fight.saves import MONSTER_ACTION, SPELL, EffectOption
-from Combat.Combatants import Pirate
+from Combat.Encounters.basic_stat_blocks import Pirate
 from Combat.Logs.encounter_log import TURN_PREFIX
 from Combat.Monsters.CR_0.monsters import IceMephit
 from Combat.Monsters.CR_1.monsters import Tiger

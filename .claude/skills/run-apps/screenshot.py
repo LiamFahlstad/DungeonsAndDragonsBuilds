@@ -89,10 +89,10 @@ def grab(app, widget, path: Path, size) -> None:
 
 def combat(args, out: Path) -> None:
     app = qt_app()
-    import Combat.Scenarios as Scenarios
+    import Combat.Encounters.campaigns as Scenarios
     from Combat.CombatUIQt import CombatAppQt
     from Combat.CombatUIQt.styles import QSS
-    from Combat.EncounterConfig import resolve_players
+    from Combat.Encounters.config import resolve_players
     from Combat.Logs.encounter_log import prepare_log, scenario_log_path
 
     if args.scenario and args.scenario not in Scenarios.SCENARIOS:

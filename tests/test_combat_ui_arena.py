@@ -28,7 +28,7 @@ from Combat.Arena.arena import POSITION_KEY, ArenaSettings, footprint
 from Combat.Arena.geometry import Cell
 from Combat.CombatUIQt.arena_mixin import ARENA_PAGE, CARDS_PAGE
 from Combat.CombatUIQt.arena_view import TokenRow, token_label, token_rows
-from Combat.Combatants import Pirate
+from Combat.Encounters.basic_stat_blocks import Pirate
 from Combat.CombatUIQt.undo import UndoPoint
 from Combat.Logs.encounter_log import ARENA_KEY
 from Combat.Logs.files import read_json, write_json
@@ -664,7 +664,7 @@ def test_an_encounters_allies_start_on_the_partys_side(tmp_path):
     from Combat.Campaigns.CurseOfTheLich.encounters import CONFIG as CAMPAIGN
     from Combat.Logs.encounter_log import encounter_ally_names, prepared_log
     from Combat.Effects.sides import on_party_side
-    from Combat.Scenario import CombatScenario
+    from Combat.Encounters.scenario import CombatScenario
 
     spec = next(e for e in CAMPAIGN.encounters if e.id == "wrath_of_durmor")
     scenario = CombatScenario.from_spec(spec, CAMPAIGN.party_spec)
@@ -695,7 +695,7 @@ def test_a_log_from_before_the_mark_gets_its_allies_marked(tmp_path):
     from Combat.Campaigns.CurseOfTheLich.encounters import CONFIG as CAMPAIGN
     from Combat.Effects.sides import ENCOUNTER_ALLY_KEY, on_party_side
     from Combat.Logs.encounter_log import prepared_log, write_log
-    from Combat.Scenario import CombatScenario
+    from Combat.Encounters.scenario import CombatScenario
 
     spec = next(e for e in CAMPAIGN.encounters if e.id == "wrath_of_durmor")
     scenario = CombatScenario.from_spec(spec, CAMPAIGN.party_spec)

@@ -33,7 +33,7 @@ from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
 from CharacterContent.Spells.SpellFactory import SpellFactory
-from Combat.Combatants import BugbearWarrior, Pirate, Tiger
+from Combat.Encounters.basic_stat_blocks import BugbearWarrior, Pirate, Tiger
 from Combat.Fight.monster_actions import DamageRoll, MonsterAction
 from Combat.Fight.saves import (
     ATTACK_ROLL,

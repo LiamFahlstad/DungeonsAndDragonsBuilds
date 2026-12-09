@@ -15,7 +15,12 @@ from Builds.Characters.Y2024_Druid_Moon_Maggie import (
 from Builds.Characters.Y2024_Ranger_Drakewarden_Hanna import (
     Y2024RangerDrakewardenHannaCharacterBuilder,
 )
-from Combat.EncounterConfig import CampaignSpec, CombatantSpec, EncounterSpec, PartySpec
+from Combat.Encounters.config import (
+    CampaignSpec,
+    CombatantSpec,
+    EncounterSpec,
+    PartySpec,
+)
 from Combat.Monsters.CR_0.monsters import Cat, Wolf
 from Combat.Monsters.CR_0.monsters_homebrew import Child, DwarfLifeCleric
 from Combat.Monsters.CR_1.monsters import (

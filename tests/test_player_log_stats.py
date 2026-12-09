@@ -7,7 +7,7 @@ import sys
 
 import pytest
 
-import Combat.Scenarios as Scenarios
+import Combat.Encounters.campaigns as Scenarios
 from Combat.CombatUIQt.rest import apply_long_rest
 from Combat.Fight.stats import (
     compute_player_log_stats,

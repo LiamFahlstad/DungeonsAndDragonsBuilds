@@ -342,15 +342,8 @@ def _check_allowlist(found: set, allowlist: set, rule: str, fix: str) -> None:
 # which step 10 moves into packages.
 KEPT_IN_COMBAT = {"CHEATSHEET.md", "Definitions.py"}
 LOOSE_IN_COMBAT = {
-    "Campaign.py",
-    "Combatants.py",
-    "EncounterConfig.py",
-    "EncounterDifficulty.py",
-    "PartyAllies.py",
     "PlayerCombatant.py",
     "Rules.py",
-    "Scenario.py",
-    "Scenarios.py",
     "Summons.py",
     "WildShape.py",
     "monsters_raw.json",

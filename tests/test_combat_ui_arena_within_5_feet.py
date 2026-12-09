@@ -17,7 +17,7 @@ import pytest
 from Combat.Arena.arena import IN_USE_KEY, POSITION_KEY, ArenaSettings, distance_ft
 from Combat.Arena.geometry import Cell
 from Combat.Arena.maps import ARENA_KEY, MapDesign
-from Combat.Combatants import Pirate, Tiger
+from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
 from Combat.Fight.monster_actions import DamageRoll, MonsterAction
 from Combat.Fight.saves import CustomEffect
 from Core.Definitions import DamageType

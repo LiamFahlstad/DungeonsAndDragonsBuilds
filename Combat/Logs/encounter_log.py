@@ -163,7 +163,7 @@ def prepared_log(scenario, players: list[str], sheets: dict | None = None) -> di
     it (FROM_KEY: Notes/lean-encounter-logs-plan.md), never its stat block:
     opening the encounter builds them from the code, at full HP. `players`
     are the character names of the party members taking part. The party's
-    allies taking part come first (Combat/PartyAllies.py), so opening the
+    allies taking part come first (Combat/Encounters/party_allies.py), so opening the
     encounter can bring them to how they are now; then the encounter's own
     allies, on the party's side. Players' summons aren't in it: they join
     when they're summoned, or when one is still out from an earlier

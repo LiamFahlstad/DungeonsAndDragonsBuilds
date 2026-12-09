@@ -168,7 +168,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Arena | 10 | Docstrings say what and when | **Done** 2026-12-09 (R24) |
 | Arena | 11 | Close the area: full suite, review, smells | **Done** 2026-12-09 (R25) |
 | Loose | 0 | Safety net: snapshot, test and pyright baseline | **Done** 2026-12-09 |
-| Loose | 1 | Into packages (the UI plan's 10b): the side readers to `Effects/sides.py`, `Logs/`, `Encounters/`, `Fight/`, `Data/` | Started: 1a, 1b **done** 2026-12-10 |
+| Loose | 1 | Into packages (the UI plan's 10b): the side readers to `Effects/sides.py`, `Logs/`, `Encounters/`, `Fight/`, `Data/` | Started: 1a, 1b, 1c **done** 2026-12-10 |
 | Loose | 2 | One rule, one place: a log's rounds (CS-054), what carries over, matching a wanted name, a combatant's name, an id's title, the registries | Not started |
 | Loose | 3 | Closed sets as enums: a player-log entry's type, a difficulty | Not started |
 | Loose | 4 | Named records for the tuples and the dicts with known keys | Not started |
@@ -1074,6 +1074,18 @@ rewrote 54 importers, the two skill scripts among them; the paths named in
 followed. The snapshot is byte-identical, 3,084 tests pass, the whole
 suite collects, pyright on `Combat/` is clean, and `python -m
 Combat.Tools.prepare_encounters --all --check` reads every campaign.
+(`git mv` stages a file before its imports are rewritten, and the commit
+plan refused the mismatch: from 1c on, the moved files are staged again
+after the rewrite.)
+1c done (2026-12-10): `Combat/Encounters/` holds `campaign.py`,
+`scenario.py`, `campaigns.py`, `config.py`, `difficulty.py`,
+`party_allies.py` and `basic_stat_blocks.py`. 82 importers rewritten
+(the three campaigns' `campaign.py` and `encounters.py`, three skill
+scripts among them); the paths in 18 docstrings and docs (HOWTO.md,
+`ENCOUNTERS.md`, `CHEATSHEET.md`, the agent) followed. The snapshot is
+byte-identical, 4,934 tests pass (the area's and every touched test file),
+the suite collects, pyright on `Combat/` is clean, every campaign checks,
+and `python -m Combat.Encounters.difficulty` runs.
 
 ### Step 2: One rule, one place
 

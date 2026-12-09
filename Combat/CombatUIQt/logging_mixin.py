@@ -8,7 +8,7 @@ from pathlib import Path
 
 from PyQt6.QtWidgets import QDialog, QMessageBox, QPushButton, QTextEdit, QVBoxLayout
 
-import Combat.PartyAllies as PartyAllies
+import Combat.Encounters.party_allies as PartyAllies
 import Combat.Logs.player_log as PlayerLog
 from Combat.Definitions import Phase
 from Combat.Arena.arena import ArenaSettings
@@ -23,7 +23,7 @@ from Combat.Logs.encounter_log import (
 from Combat.Logs.files import read_json, write_json
 from Combat.PlayerCombatant import combatant_from_character
 from Combat.Logs.player_log import has_round_events, session_label
-from Combat.Scenario import CombatScenario
+from Combat.Encounters.scenario import CombatScenario
 from Combat.Effects.stats_in_use import hit_point_maximum
 
 from Combat.Fight.rebuild import Definitions
@@ -268,7 +268,7 @@ class LoggingMixin(CombatWindowState):
         """Bring the party's allies in the encounter log at `log_path` (one
         not started yet) to how the player log says they are now: as the
         last fight left them, healed by short rests since, or rested to full
-        by a long rest (Combat/PartyAllies.py). The earlier logs are read
+        by a long rest (Combat/Encounters/party_allies.py). The earlier logs are read
         with their allies built from `definitions`."""
         if not self.player_log_file:
             return

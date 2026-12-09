@@ -21,10 +21,10 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-import Combat.PartyAllies as PartyAllies
+import Combat.Encounters.party_allies as PartyAllies
 import Combat.Logs.player_log as PlayerLog
 from Combat.Definitions import Phase
-from Combat.EncounterConfig import UnknownPlayer
+from Combat.Encounters.config import UnknownPlayer
 from Combat.Logs.encounter_log import (
     ENDED_KEY,
     is_prepared,
@@ -36,7 +36,7 @@ from Combat.Logs.encounter_log import (
 )
 from Combat.Logs.files import BrokenLogError, read_json
 from Combat.PlayerCombatant import combatant_from_stat_block
-from Combat.Scenario import CombatScenario
+from Combat.Encounters.scenario import CombatScenario
 from Combat.Effects.sides import is_party_ally
 from Combat.Effects.stats_in_use import hit_point_maximum
 from Combat.Fight.log import join_fight, take_combatants_from

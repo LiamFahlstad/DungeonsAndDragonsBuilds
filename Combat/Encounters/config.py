@@ -64,7 +64,7 @@ class PartySpec:
     are tracked from fight to fight in the player log PlayerLogs/<id>.json:
     their Hit Points and conditions carry into the next fight until a long
     rest. Each ally needs a `name`, which is how it's tracked
-    (Combat/PartyAllies.py)."""
+    (Combat/Encounters/party_allies.py)."""
 
     members: list[type] = field(default_factory=list)
     allies: list[CombatantSpec] = field(default_factory=list)

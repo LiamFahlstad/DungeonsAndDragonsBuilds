@@ -26,7 +26,7 @@ from CharacterContent.Spells.SpellFactory import SpellFactory
 from Builds.Characters.Y2024_Artificer_Cartographer_ObmarStalskagg import (
     Y2024ArtificerCartographerObmarStalskaggCharacterBuilder as Obmar,
 )
-from Combat.Combatants import Pirate, Tiger
+from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
 from Combat.Definitions import Action
 from Combat.CombatUIQt.player_view import player_view_rows
 from Combat.Fight.monster_actions import parse_action

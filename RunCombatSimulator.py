@@ -2,7 +2,7 @@ import argparse
 import logging
 import sys
 
-import Combat.Scenarios as Scenarios
+import Combat.Encounters.campaigns as Scenarios
 from Combat.CombatUIQt import CombatAppQt
 from Combat.Logs.encounter_log import scenario_log_path
 from Combat.Logs.files import BrokenLogError
@@ -129,7 +129,7 @@ if __name__ == "__main__":
                 "encounters.py has no party taking part in this encounter"
             )
 
-        from Combat.EncounterDifficulty import (
+        from Combat.Encounters.difficulty import (
             classify_difficulty,
             combatant_cr,
             cr_to_xp,

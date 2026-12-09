@@ -32,7 +32,7 @@ from Combat.Logs.encounter_log import prepare_log, scenario_log_path
 from Combat.Monsters.CR_0.monsters import Owl
 from Combat.Monsters.CR_1.monsters import Tiger
 from Combat.Logs.player_log import is_round_key
-from Combat.Scenario import CombatScenario
+from Combat.Encounters.scenario import CombatScenario
 from Combat.Summons import (
     CHOICE_KEY,
     ON_ZERO_HP_KEY,

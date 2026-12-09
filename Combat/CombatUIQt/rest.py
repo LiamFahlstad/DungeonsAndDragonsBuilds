@@ -29,9 +29,9 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-import Combat.PartyAllies as PartyAllies
+import Combat.Encounters.party_allies as PartyAllies
 import Combat.Logs.player_log as PlayerLog
-from Combat.Campaign import Campaign
+from Combat.Encounters.campaign import Campaign
 from Combat.Definitions import Action
 from Combat.Effects.stats_in_use import hit_point_maximum
 from Combat.Fight.rebuild import note_start
@@ -114,7 +114,7 @@ def short_rest_dialog(app: CombatAppQt, parent: QWidget | None = None) -> QDialo
     away, and the
     window built here lets each player be healed a manually-entered amount
     (Hit Dice spent), and so can each of the party's allies
-    (Combat/PartyAllies.py). Returned unopened; the caller exec()s it."""
+    (Combat/Encounters/party_allies.py). Returned unopened; the caller exec()s it."""
     players = [c for c in app.characters if c.get("_is_player")]
     for char in players:
         _restore_feature_uses(app, char, SHORT_REST_CADENCES, RegainedOn.SHORT_REST)

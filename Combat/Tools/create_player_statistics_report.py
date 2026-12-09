@@ -20,8 +20,8 @@ import argparse
 from pathlib import Path
 
 import Combat.Logs.player_log as PlayerLog
-import Combat.Scenarios as Scenarios
-from Combat.Campaign import Campaign
+import Combat.Encounters.campaigns as Scenarios
+from Combat.Encounters.campaign import Campaign
 from Combat.Fight.stats import (
     SPELL_SLOT_LEVELS,
     compute_player_log_stats,

@@ -159,10 +159,10 @@ class Session:
         return True  # the report shows it; the probe's caller still gets s.report()
 
     def _open(self, name: str | None) -> None:
-        import Combat.Scenarios as Scenarios
+        import Combat.Encounters.campaigns as Scenarios
         from Combat.CombatUIQt import CombatAppQt
         from Combat.CombatUIQt.styles import QSS
-        from Combat.EncounterConfig import resolve_players
+        from Combat.Encounters.config import resolve_players
         from Combat.Logs.encounter_log import prepare_log, scenario_log_path
 
         if name is None:
@@ -677,7 +677,7 @@ def main() -> None:
     sub.add_parser("scenarios", help="list the scenarios, by campaign")
     args = parser.parse_args()
 
-    import Combat.Scenarios as Scenarios
+    import Combat.Encounters.campaigns as Scenarios
 
     if args.command == "scenarios":
         for name, campaign in Scenarios.CAMPAIGNS.items():

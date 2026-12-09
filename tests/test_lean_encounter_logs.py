@@ -14,10 +14,10 @@ from functools import cache
 import pytest
 from PyQt6.QtWidgets import QDialog, QLineEdit, QMessageBox, QPushButton
 
-from Combat.Combatants import Priest
+from Combat.Encounters.basic_stat_blocks import Priest
 from Combat.CombatUIQt import CombatAppQt
 from Combat.CombatUIQt.rest import short_rest_dialog
-from Combat.EncounterConfig import CombatantSpec, resolve_players
+from Combat.Encounters.config import CombatantSpec, resolve_players
 from Combat.Logs.encounter_log import (
     PLAYER_FIGHT_KEYS,
     prepare_log,
@@ -29,7 +29,7 @@ from Combat.Fight.rebuild import Definitions, MissingDefinition, rebuilt_combata
 from Combat.Logs.files import read_json
 from Combat.Monsters.CR_0.monsters import DraconicSpirit, Wolf
 from Combat.Monsters.CR_1.monsters import Tiger
-from Combat.Scenario import CombatScenario
+from Combat.Encounters.scenario import CombatScenario
 from CharacterContent.Spells.SpellFactory import SpellFactory
 from tests._combat_ui import qapp
 from tests._snapshot_helpers import build

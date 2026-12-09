@@ -48,7 +48,7 @@ from Combat.Fight.fight import Fight
 from Combat.Effects.firings import Firing, HitFiring, OpportunityAttack, PendingAttack
 from Combat.Effects.outcomes import AttackOutcome, DropOutcome, Outcome, TriggerOutcome
 from Combat.Rules import Rule
-from Combat.Scenario import CombatScenario
+from Combat.Encounters.scenario import CombatScenario
 from Combat.Summons import SummonOption
 from Model.Content.CombatEffect import CombatPush
 from Model.Content.Feature import Feature
@@ -204,7 +204,7 @@ class CombatWindowState:
     # log is prepared with (EncountersMixin._prepare_if_missing).
     _party_names: list[str]
     # The allies who travel with the party (PartySpec.allies, CombatantSpecs),
-    # tracked from fight to fight (Combat/PartyAllies.py).
+    # tracked from fight to fight (Combat/Encounters/party_allies.py).
     _party_ally_specs: list
     # A short rest's events while it's being taken (RestsMixin).
     _rest_events: list[dict] | None

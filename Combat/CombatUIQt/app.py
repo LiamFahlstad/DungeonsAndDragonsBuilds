@@ -7,12 +7,12 @@ from PyQt6.QtCore import QSettings
 from PyQt6.QtWidgets import QApplication
 
 from Combat.Definitions import ActionCost, Phase, tracked_condition_names
-from Combat.EncounterConfig import CombatantSpec
+from Combat.Encounters.config import CombatantSpec
 from Combat.Arena.lasting import AreaPrompt
 from Combat.Effects.firings import Firing
 from Combat.Fight.fight import Fight
 from Combat.PlayerCombatant import combatant_from_character, combatant_from_stat_block
-from Combat.Scenario import CombatScenario
+from Combat.Encounters.scenario import CombatScenario
 from Model.Creatures.Combatants import BasicCombatantData, Visibility
 from Utils.QtMessages import install_qt_message_handler
 
@@ -98,7 +98,7 @@ class CombatAppQt(
 
         `party_allies` are the allies who travel with the party
         (PartySpec.allies): the party view and a short rest show them as
-        the player log says they are now (Combat/PartyAllies.py)."""
+        the player log says they are now (Combat/Encounters/party_allies.py)."""
         self.combatants_per_column = combatants_per_column
 
         # ---- data ----

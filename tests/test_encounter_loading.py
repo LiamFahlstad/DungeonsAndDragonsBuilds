@@ -1,4 +1,4 @@
-"""Encounters: a campaign's encounters.py (Combat/EncounterConfig.py), the
+"""Encounters: a campaign's encounters.py (Combat/Encounters/config.py), the
 logs prepared from it (Combat/Logs/encounter_log.py, Combat/Tools/
 prepare_encounters.py), and the combat window playing them
 (Combat/CombatUIQt/encounters_mixin.py, rests_mixin.py): Load Encounter,
@@ -22,19 +22,19 @@ from PyQt6.QtWidgets import (
 )
 
 import Combat.Logs.player_log as PlayerLog
-import Combat.Scenarios as Scenarios
+import Combat.Encounters.campaigns as Scenarios
 from Builds.Characters.Y2024_Bard_Valor_Clover import (
     Y2024BardValorCloverCharacterBuilder,
 )
 from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder,
 )
-from Combat.Campaign import Campaign
-from Combat.Combatants import Pirate
+from Combat.Encounters.campaign import Campaign
+from Combat.Encounters.basic_stat_blocks import Pirate
 from Combat.CombatUIQt import CombatAppQt
 from Combat.CombatUIQt.encounters_mixin import CONTINUE, RESTART
 from Combat.CombatUIQt.rest import apply_long_rest
-from Combat.EncounterConfig import (
+from Combat.Encounters.config import (
     CampaignSpec,
     CombatantSpec,
     EncounterSpec,
@@ -55,7 +55,7 @@ from Combat.Logs.encounter_log import (
 )
 from Combat.Fight.combatant import FROM_KEY, DefinitionKind
 from Combat.Monsters.CR_1.monsters import GoblinBoss, Tiger
-from Combat.Scenario import CombatScenario
+from Combat.Encounters.scenario import CombatScenario
 from Combat.Tools.prepare_encounters import (
     BROKEN,
     logs_without_encounter,

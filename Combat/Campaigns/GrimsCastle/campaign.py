@@ -4,7 +4,7 @@ CHEATSHEET.md next to this file for the commands."""
 
 from pathlib import Path
 
-from Combat.Campaign import Campaign
+from Combat.Encounters.campaign import Campaign
 from Combat.Campaigns.GrimsCastle.encounters import CONFIG
 
 CAMPAIGN = Campaign.from_config(CONFIG, Path(__file__).resolve().parent)

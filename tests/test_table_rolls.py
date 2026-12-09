@@ -35,7 +35,7 @@ from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
 from CharacterContent.Spells.SpellFactory import SpellFactory
-from Combat.Combatants import Pirate, Tiger
+from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
 from Combat.CombatUIQt import turn_panel_mixin as turn_panel
 from Combat.Fight.monster_actions import DamageRoll
 from Combat.Fight.saves import CustomEffect, roll_extra_damage

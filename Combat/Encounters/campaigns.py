@@ -8,11 +8,11 @@ CAMPAIGN to the tuple below."""
 
 from pathlib import Path
 
-from Combat.Campaign import Campaign
+from Combat.Encounters.campaign import Campaign
 from Combat.Campaigns.CurseOfTheLich.campaign import CAMPAIGN as CURSE_OF_THE_LICH
 from Combat.Campaigns.GrimsCastle.campaign import CAMPAIGN as GRIMS_CASTLE
 from Combat.Campaigns.TimeLoopPR.campaign import CAMPAIGN as TIME_LOOP_PR
-from Combat.Scenario import CombatScenario
+from Combat.Encounters.scenario import CombatScenario
 
 CAMPAIGNS: dict[str, Campaign] = {
     campaign.name: campaign

@@ -19,13 +19,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
-import Combat.PartyAllies as PartyAllies
+import Combat.Encounters.party_allies as PartyAllies
 from Combat.Definitions import Action
-from Combat.EncounterConfig import CombatantSpec
+from Combat.Encounters.config import CombatantSpec
 from Combat.Logs.files import read_json
 from Combat.PlayerCombatant import combatant_from_stat_block
 from Combat.Logs.player_log import has_round_events, round_events
-from Combat.Scenario import CombatScenario
+from Combat.Encounters.scenario import CombatScenario
 from Combat.Summons import SOURCE_KEY, SPEC_KEY, create, source_for
 from Model.Character import Character
 from Model.Content.Summons import SummonContext
@@ -251,7 +251,7 @@ def rebuilt_combatants(data: dict, definitions: Definitions) -> list[dict]:
 def expanded(data: dict, definitions: Definitions) -> dict:
     """The log `data` with its party allies and summons as it left them
     (rebuilt_combatants), for the carry-overs that read how they left an
-    earlier fight (Combat/PartyAllies.py's ally_state, carry_summons_over).
+    earlier fight (Combat/Encounters/party_allies.py's ally_state, carry_summons_over).
     One whose definition is gone (an ally no longer with the party, a summon
     of a player not in this fight) and the encounter's own stay as the log
     holds them: nothing carries them over."""

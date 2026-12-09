@@ -12,11 +12,11 @@ from PyQt6.QtWidgets import QDialog, QLabel, QMessageBox
 from Combat.CombatUIQt import CombatAppQt
 from Combat.Fight.effect_options import PactSlot, spell_slot_choices
 from Combat.Definitions import Action
-from Combat.EncounterConfig import resolve_players
+from Combat.Encounters.config import resolve_players
 from Combat.Logs.encounter_log import prepare_log, scenario_log_path
 from Combat.Monsters.CR_1.monsters import Tiger
 from Combat.PlayerCombatant import combatant_from_character
-from Combat.Scenario import CombatScenario
+from Combat.Encounters.scenario import CombatScenario
 from tests._combat_ui import make_ui, qapp
 from tests._snapshot_helpers import build
 

@@ -5,9 +5,9 @@ own card and stat block."""
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-from Combat.Combatants import Bull, Pirate, Tiger
+from Combat.Encounters.basic_stat_blocks import Bull, Pirate, Tiger
 from Combat.Fight.fight import initiative_units, unit_label
-from Combat.EncounterConfig import (
+from Combat.Encounters.config import (
     CampaignSpec,
     CombatantSpec,
     EncounterSpec,

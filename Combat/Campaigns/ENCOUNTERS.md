@@ -25,7 +25,7 @@ from Builds.Characters.Y2024_Bard_Valor_Clover import Y2024BardValorCloverCharac
 from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder,
 )
-from Combat.EncounterConfig import CampaignSpec, CombatantSpec, EncounterSpec, PartySpec
+from Combat.Encounters.config import CampaignSpec, CombatantSpec, EncounterSpec, PartySpec
 from Combat.Monsters.CR_0.monsters import GoblinWarrior
 from Combat.Monsters.CR_1.monsters import GoblinBoss
 from Combat.Monsters.CR_1.monsters_homebrew import GreypawCR1
@@ -121,7 +121,7 @@ Each line is one stat block, optionally several of it:
 
 | Field | Required | Meaning |
 |---|---|---|
-| `monster` | yes | The stat block's class, imported from `Combat/Monsters/CR_<x>/` (official `monsters.py` or `monsters_homebrew.py`), e.g. `GoblinBoss`, `GreypawCR1`. A few old ones live in `Combat/Combatants.py` (`Bull`, `Player1`); when two modules share a class name, import one under another name, e.g. `import Combat.Combatants as Combatants` and `Combatants.Priest`. |
+| `monster` | yes | The stat block's class, imported from `Combat/Monsters/CR_<x>/` (official `monsters.py` or `monsters_homebrew.py`), e.g. `GoblinBoss`, `GreypawCR1`. A few old ones live in `Combat/Encounters/basic_stat_blocks.py` (`Bull`, `Player1`); when two modules share a class name, import one under another name, e.g. `import Combat.Encounters.basic_stat_blocks as Combatants` and `Combatants.Priest`. |
 | `name` | no | What it's called in the fight. With a `count`, they're numbered: `"Goblin Boss"` ×2 → Goblin Boss 1, Goblin Boss 2. Leave it out to use the stat block's own name. |
 | `count` | no | How many (default 1). |
 | `group` | no | Lines with the same `group` share one turn, as a GM runs a pack of the same monster: one initiative roll (with the first one's modifier), one row on the initiative screen ("Goblin Warriors (4)"), and they all take their turn together. Each keeps its own card and stat block. Monsters and allies can't share a group. |

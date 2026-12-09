@@ -20,7 +20,7 @@ from PyQt6.QtWidgets import QDialog, QMessageBox
 
 from CharacterContent.Features.ClassFeatures.Barbarian.BarbarianFeatures import Rage
 from CharacterContent.Spells.SpellFactory import SpellFactory
-from Combat.Combatants import Pirate, Tiger
+from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
 from Combat.Fight.player_knowledge import note_damage_defense
 from Combat.Logs.player_log import is_round_key
 from Combat.Fight.saves import CustomEffect

@@ -227,7 +227,7 @@ FightState = TypedDict(
         "summon_turn": str,
         "summon_on_zero_hp": str,
         # Allies travelling with the party, or the encounter's own
-        # (Combat/PartyAllies.py).
+        # (Combat/Encounters/party_allies.py).
         "party_ally": bool,
         "encounter_ally": bool,
         # The form a Druid has taken and what it replaced (Combat/WildShape.py).

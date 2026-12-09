@@ -101,7 +101,7 @@ TEXT_READERS: dict[tuple[str, str], str] = {
     ("Presentation/Html.py", "_DAMAGE_TYPE_PATTERN"): "log",
     ("Presentation/Html.py", "carrying_checkbox_id"): "log",
     # Validation
-    ("Combat/EncounterConfig.py", "ID_PATTERN"): "validation",
+    ("Combat/Encounters/config.py", "ID_PATTERN"): "validation",
     # combat_effects.py check: a trigger's `when` that should be a field.
     ("Model/Content/CombatTriggers.py", "_FIELD_IN_WHEN"): "validation",
     # Phase 5: EffectText, an undescribed spell's or feature's text. Frozen.

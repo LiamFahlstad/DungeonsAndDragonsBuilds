@@ -33,7 +33,7 @@ from Combat.Arena.movement import DASHES_KEY, MOVED_KEY, movement_ft, remaining_
 from Combat.Arena.arena import POSITION_KEY
 from Combat.Arena.reach import opportunity_attackers, reach_ft
 from Combat.Arena.geometry import Cell
-from Combat.Combatants import Tiger
+from Combat.Encounters.basic_stat_blocks import Tiger
 from Combat.Fight.effect_options import (
     STANDARD_ACTIONS,
     effect_options,

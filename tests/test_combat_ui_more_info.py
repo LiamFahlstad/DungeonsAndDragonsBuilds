@@ -11,7 +11,7 @@ from functools import cache
 import pytest
 from PyQt6.QtWidgets import QLabel, QPushButton
 
-from Combat.Combatants import Pirate
+from Combat.Encounters.basic_stat_blocks import Pirate
 from Combat.Monsters.CR_0.monsters import DraconicSpirit, SwarmOfBats
 from Combat.Monsters.CR_12.monsters import Arcanaloth
 from Combat.Monsters.CR_17.monsters import SphinxOfValor

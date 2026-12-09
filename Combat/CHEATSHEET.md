@@ -19,7 +19,7 @@ Combat/Campaigns/<Campaign>/
 ```
 
 To add a campaign, create that folder with an `encounters.py` and a
-one-line `Campaign.py`, and register its `CAMPAIGN` in `Combat/Scenarios.py`.
+one-line `Campaign.py`, and register its `CAMPAIGN` in `Combat/Encounters/campaigns.py`.
 Encounter ids must be unique across all campaigns. A log is an empty `{}`
 until its encounter is opened, which sets it up from `encounters.py`. After
 changing an `encounters.py`, check it (this empties the logs of fights not

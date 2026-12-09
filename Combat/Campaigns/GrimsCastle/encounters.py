@@ -3,8 +3,8 @@ Combat/Campaigns/ENCOUNTERS.md). Each encounter's log is an empty {} until the
 encounter is opened, which sets it up from here. After changing this, check it:
 python -m Combat.Tools.prepare_encounters --campaign grims_castle"""
 
-from Combat.Combatants import Bull, Player1
-from Combat.EncounterConfig import (
+from Combat.Encounters.basic_stat_blocks import Bull, Player1
+from Combat.Encounters.config import (
     CampaignSpec,
     CombatantSpec,
     EncounterSpec,

@@ -40,7 +40,7 @@ from CharacterContent.Features.SpeciesFeatures.HalflingFeatures import Brave
 from CharacterContent.Features.SpeciesFeatures.KalashtarFeatures import DualMind
 from Combat.CombatUIQt.steps import run_step
 from Combat.Fight.repeat_saves import roll_repeat
-from Combat.Combatants import Pirate, Tiger
+from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
 from Combat.Effects.active_effects import repeat_saves
 from Combat.Effects.always_on import (
     KEEPS_CONCENTRATION,

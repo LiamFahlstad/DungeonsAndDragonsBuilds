@@ -113,7 +113,7 @@ def effect_problems(name: str, effects: list[CombatEffect], spell) -> list[str]:
 
 def campaign_names() -> list[str]:
     """The campaigns that have a party."""
-    from Combat.Scenarios import CAMPAIGNS
+    from Combat.Encounters.campaigns import CAMPAIGNS
 
     return sorted(n for n, c in CAMPAIGNS.items() if c.config is not None)
 
@@ -125,7 +125,7 @@ def campaign_party(campaign_name: str) -> list[dict]:
     """The campaign's party members, as the combat UI's combatants (built
     once per run)."""
     from Combat.PlayerCombatant import combatant_from_character
-    from Combat.Scenarios import CAMPAIGNS
+    from Combat.Encounters.campaigns import CAMPAIGNS
 
     if campaign_name not in _PARTIES:
         campaign = CAMPAIGNS.get(campaign_name)

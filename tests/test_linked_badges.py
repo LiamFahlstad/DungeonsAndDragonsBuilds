@@ -13,7 +13,7 @@ from Builds.Characters.Y2024_Cleric_Light_GabrielGreybeard import (
     Y2024ClericLightGabrielGreybeardCharacterBuilder as Gabriel,
 )
 from CharacterContent.Spells.SpellFactory import SpellFactory
-from Combat.Combatants import Pirate, Tiger
+from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
 from Combat.Fight.effect_options import (
     EffectOption,
     effect_options,

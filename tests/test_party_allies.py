@@ -1,4 +1,4 @@
-"""The party's allies (PartySpec.allies, Combat/PartyAllies.py): set up with the
+"""The party's allies (PartySpec.allies, Combat/Encounters/party_allies.py): set up with the
 party in every encounter, tracked from fight to fight like the players, and
 the campaign a player log belongs to (Scenarios.pick_campaign)."""
 
@@ -8,15 +8,15 @@ from pathlib import Path
 import pytest
 from PyQt6.QtWidgets import QLineEdit, QPushButton
 
-import Combat.PartyAllies as PartyAllies
+import Combat.Encounters.party_allies as PartyAllies
 import Combat.Logs.player_log as PlayerLog
-import Combat.Scenarios as Scenarios
+import Combat.Encounters.campaigns as Scenarios
 from Combat.CombatUIQt import CombatAppQt
 from Combat.CombatUIQt.rest import short_rest_dialog
 from Combat.Definitions import Action
 from Combat.Effects.sides import is_party_ally
 from Combat.Effects.active_effects import new_effect
-from Combat.EncounterConfig import (
+from Combat.Encounters.config import (
     CampaignSpec,
     CombatantSpec,
     EncounterSpec,
@@ -27,7 +27,7 @@ from Combat.Logs.encounter_log import prepared_log
 from Combat.Fight.rebuild import Definitions, combatant_from_definition
 from Combat.Monsters.CR_0.monsters import Wolf
 from Combat.Monsters.CR_1.monsters import Tiger
-from Combat.Scenario import CombatScenario
+from Combat.Encounters.scenario import CombatScenario
 from Core.Definitions import DamageType
 from tests._combat_ui import qapp
 

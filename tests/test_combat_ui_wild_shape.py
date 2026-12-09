@@ -15,11 +15,11 @@ from CharacterContent.Spells.SpellFactory import SpellFactory
 from Combat.CombatUIQt import CombatAppQt
 from Combat.Fight.monster_actions import first_number
 from Combat.Definitions import Action
-from Combat.EncounterConfig import resolve_players
+from Combat.Encounters.config import resolve_players
 from Combat.Logs.encounter_log import prepare_log, scenario_log_path
 from Combat.Monsters.CR_1.monsters import BrownBear, Tiger
 from Combat.PlayerCombatant import combatant_from_character
-from Combat.Scenario import CombatScenario
+from Combat.Encounters.scenario import CombatScenario
 from Combat.CombatUIQt.rest import _restore_feature_uses
 from Combat.Fight.rests import SHORT_REST_CADENCES
 from Model.Content.Feature import RegainedOn

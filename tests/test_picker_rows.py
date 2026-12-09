@@ -23,7 +23,7 @@ from Combat.Monsters.CR_3.monsters_homebrew import MirelleTheGildedKnight
 from Combat.Monsters.CR_5.monsters_homebrew import MiraPrincessOfTheLoop
 from Combat.PlayerCombatant import combatant_from_character, combatant_from_stat_block
 from Model.Content.CombatModifiers import modifier_to_dict
-from Combat.Scenarios import CAMPAIGNS
+from Combat.Encounters.campaigns import CAMPAIGNS
 from tests._combat_ui import check_golden
 from tests._snapshot_helpers import SNAPSHOT_DIR
 

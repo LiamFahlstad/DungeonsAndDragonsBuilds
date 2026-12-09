@@ -30,8 +30,8 @@ from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
 from CharacterContent.Spells.SpellFactory import SpellFactory
-from Combat.Combatants import Pirate, Tiger
-from Combat.PartyAllies import mark
+from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
+from Combat.Encounters.party_allies import mark
 from Combat.Fight.effect_options import spell_options, trigger_option
 from Combat.Fight.saves import TEMP_HP
 from Combat.Effects.active_effects import find_effect, give_modifiers, note_origin

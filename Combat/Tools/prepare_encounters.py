@@ -24,9 +24,9 @@ import argparse
 import sys
 from pathlib import Path
 
-import Combat.Scenarios as Scenarios
-from Combat.Campaign import Campaign
-from Combat.EncounterConfig import validate
+import Combat.Encounters.campaigns as Scenarios
+from Combat.Encounters.campaign import Campaign
+from Combat.Encounters.config import validate
 from Combat.Logs.encounter_log import empty_log, scenario_log_path
 from Combat.Logs.files import BrokenLogError
 

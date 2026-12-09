@@ -1,7 +1,7 @@
 from dataclasses import dataclass, field
 from typing import Callable
 
-from Combat.EncounterConfig import (
+from Combat.Encounters.config import (
     CombatantSpec,
     EncounterSpec,
     PartySpec,
@@ -19,7 +19,7 @@ class CombatScenario:
 
     `combatants` are the hostile side; `allies` are friendly NPCs fighting with the
     party in this encounter only. `party_allies` are the party's own allies
-    (PartySpec.allies), tracked from fight to fight (Combat/PartyAllies.py):
+    (PartySpec.allies), tracked from fight to fight (Combat/Encounters/party_allies.py):
     those of them `players` names take part. All are shown in the combat
     window, but only `combatants` count toward the encounter's XP and
     difficulty."""

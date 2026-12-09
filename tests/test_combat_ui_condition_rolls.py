@@ -11,7 +11,7 @@ import pytest
 from PyQt6.QtWidgets import QDialog, QLabel, QMessageBox, QPushButton, QWidget
 
 from Combat.Arena.arena import POSITION_KEY
-from Combat.Combatants import Pirate, Tiger
+from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
 from Combat.Fight.monster_actions import MonsterAction
 from Combat.Fight.public_log import _ATTACK
 from Combat.Fight.saves import ATTACK_ROLL, CustomEffect

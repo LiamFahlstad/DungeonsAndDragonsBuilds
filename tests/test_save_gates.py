@@ -41,7 +41,7 @@ from CharacterContent.Spells.SpellClasses import (
     Shatter,
     Sleep,
 )
-from Combat.Combatants import Pirate, Tiger
+from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
 from Combat.Effects.always_on import SaveAgainst
 from Combat.Fight.effect_options import spell_options
 from Combat.Fight.gates import creature_type_of, gated_save, unaffected_text

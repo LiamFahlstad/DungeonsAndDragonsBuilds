@@ -25,7 +25,7 @@ from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
 )
 from Combat.CombatUIQt.steps import run_step
 from Combat.Fight.repeat_saves import roll_repeat
-from Combat.Combatants import Tiger
+from Combat.Encounters.basic_stat_blocks import Tiger
 from Combat.Fight.saves import CustomEffect
 from Combat.Effects.active_effects import repeat_saves
 from tests._combat_ui import make_ui, open_dialog

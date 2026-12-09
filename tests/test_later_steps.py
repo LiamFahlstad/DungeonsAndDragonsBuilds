@@ -20,7 +20,7 @@ import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
 from CharacterContent.Spells.SpellFactory import SpellFactory
-from Combat.Combatants import Pirate, Tiger
+from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
 from Combat.Definitions import ActionCost
 from Combat.Effects.active_effects import find_effect
 from Combat.Fight.effect_options import spell_options

@@ -8,7 +8,7 @@ from Model.Creatures.MonsterAbilities import MonsterAbility
 from Combat.Arena.movement import MOVED_KEY, walking_speed_ft
 from Combat.Arena.arena import POSITION_KEY, position
 from Combat.Arena.geometry import Cell
-from Combat.Combatants import Pirate
+from Combat.Encounters.basic_stat_blocks import Pirate
 from Combat.Monsters.CR_1.monsters import Tiger
 from tests._combat_ui import make_ui
 

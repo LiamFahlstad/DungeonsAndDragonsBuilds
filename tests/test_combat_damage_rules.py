@@ -24,7 +24,7 @@ from functools import cache
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox, QPushButton
 
-from Combat.Combatants import Pirate
+from Combat.Encounters.basic_stat_blocks import Pirate
 from Combat.CombatUIQt import CombatAppQt
 from Combat.Monsters.CR_0.monsters import DraconicSpirit
 from Combat.Monsters.CR_1.monsters import Tiger

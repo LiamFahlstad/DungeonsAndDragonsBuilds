@@ -34,7 +34,7 @@ against a fresh printing/errata; everything else is plumbing.
 
 Usage:
 
-    from Combat.EncounterDifficulty import evaluate_encounter
+    from Combat.Encounters.difficulty import evaluate_encounter
 
     result = evaluate_encounter(
         character_levels=[5, 5, 6, 6],

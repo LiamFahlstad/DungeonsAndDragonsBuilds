@@ -23,7 +23,7 @@ from Builds.Examples.Y2024_Rogue_Phantom_WraithGrimscar import (
 )
 from CharacterContent.Features.ClassFeatures.Monk import MonkFeatures
 from CharacterContent.Features.ClassFeatures.Rogue import RogueFeatures
-from Combat.Combatants import Pirate, Tiger
+from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
 from Combat.Effects.always_on import always_on_modifiers
 from Combat.Effects.firings import TriggerChoice
 from Combat.Effects.modifiers import held_conditions

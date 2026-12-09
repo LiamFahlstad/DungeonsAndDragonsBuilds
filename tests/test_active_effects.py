@@ -12,7 +12,7 @@ from PyQt6.QtWidgets import QLabel
 from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
-from Combat.Combatants import Tiger
+from Combat.Encounters.basic_stat_blocks import Tiger
 from Combat.Effects.active_effects import (
     CUSTOM,
     FEATURE,
@@ -42,7 +42,7 @@ from Combat.Fight.saves import CustomEffect
 from Combat.Definitions import Action
 from Combat.Logs.encounter_log import PLAYER_FIGHT_STATE_KEY
 from Combat.Logs.player_log import is_round_key
-from Combat.Scenario import CombatScenario
+from Combat.Encounters.scenario import CombatScenario
 from tests._combat_ui import _ENCOUNTERS, make_ui
 from Combat.Effects.roll_modes import NEUTRAL
 
