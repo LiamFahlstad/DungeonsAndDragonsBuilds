@@ -478,7 +478,7 @@ class UseCastDialog:
             find_area(self.app.characters, self.kept_area) if self.kept_area else None
         )
         again_record: dict | None = (
-            self.again[1][AREA_KEY] if self.again is not None else None
+            self.again.entry[AREA_KEY] if self.again is not None else None
         )
         self.again_level = (again_record or {}).get("slot_level")
         if again_record is not None:
@@ -935,7 +935,7 @@ class UseCastDialog:
         if self.again is not None:
             at = f", at level {int(self.again_level)}" if self.again_level else ""
             free_lbl = QLabel(
-                f"{self.again[0]['name']}'s {self.again[1]['name']} acting again: its"
+                f"{self.again.caster['name']}'s {self.again.entry['name']} acting again: its"
                 f" cast is spent already, so this costs nothing{at}."
             )
             free_lbl.setObjectName("keptAreaFree")

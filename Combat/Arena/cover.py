@@ -33,7 +33,7 @@ Cells are reached through geometry's GridShape only (the plan's Decision 3).
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Iterable
+from typing import AbstractSet, Iterable
 
 from Combat.Arena.arena import ArenaSettings, at_0_hp, footprint
 from Combat.Arena.geometry import Cell
@@ -66,7 +66,9 @@ class CoverReading:
     degree: AreaCover | None = None
     by: str = ""
 
-    def __bool__(self) -> bool:
+    @property
+    def gives_cover(self) -> bool:
+        """Whether the line gives any cover at all."""
         return self.degree is not None
 
     @property
@@ -123,7 +125,7 @@ def line_cover(
     b: Cell,
     settings: ArenaSettings,
     standing: dict[Cell, dict],
-    leave_out: set[Cell] = frozenset(),  # type: ignore[assignment]
+    leave_out: AbstractSet[Cell] = frozenset(),
 ) -> CoverReading:
     """The cover the straight line from a to b crosses: the most protective
     step's, a corner's two cells counting as the less protective one.
@@ -173,9 +175,9 @@ def cover_between(
         for end in ends:
             here = line_cover(start, end, settings, standing, own)
             best = here if best is None else _less(best, here)
-            if not best:
+            if not best.gives_cover:
                 return best
-    return best or NO_COVER_READING
+    return best if best is not None else NO_COVER_READING
 
 
 def cover_from(

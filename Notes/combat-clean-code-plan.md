@@ -160,7 +160,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Arena | 2 | One rule, one place: out of the fight (CS-056), speed fields, the nearest free cell, distance from another anchor, a footprint's middle, reach numbers | **Done** 2026-12-09 (R16) |
 | Arena | 3 | The walk search in named parts | **Done** 2026-12-09 (R17): `_walk_search` 115 → 35 lines over `_Walker`, `StepInto`, `WalkSearch` |
 | Arena | 4 | Closed sets as enums | **Done** 2026-12-09 (R18): `Ground`, `Light`, `SpeedMode`; `AreaCover`, `AreaTiming`, `AreaSight` used as themselves |
-| Arena | 5 | Named records for the tuples; cover without `__bool__` | Not started |
+| Arena | 5 | Named records for the tuples; cover without `__bool__` | **Done** 2026-12-09 (R19): `Obscured`, `KeptArea`, `AreaName`, `Entered`; `CoverReading.gives_cover` |
 | Arena | 6 | The kept-area record typed; old records upgraded where a fight loads | Not started |
 | Arena | 7 | Types, not names: weapons, Polearm Master, Vision | Not started |
 | Arena | 8 | Map files fail loudly (Q9) | Not started |
@@ -789,7 +789,10 @@ clean on `Combat`, `CombatArea.py` and `GeneralFeats.py`.
   `line_cover`'s `leave_out: AbstractSet[Cell] = frozenset()`.
 
 **Verify:** snapshot identical; tests; pyright.
-**Status:** not started.
+**Status:** done (2026-12-09, R19). The snapshot is identical (its script
+reads the records back into the lists it wrote before). 576 Arena,
+arena-UI, painter, layering, structure and `test_fight` tests pass;
+pyright is clean on `Combat`.
 
 ### Step 6: The kept-area record typed
 
@@ -990,6 +993,20 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-09, R19: Arena Step 5 done, with two changes from its design.
+  `AreaName`'s fields are `caster` and `name` (not `area`), and `Entered`'s
+  are `who` and `area`, so a reader writes `now_in.area.name`, not
+  `.area.area`. `AreaName` is `order=True`, so `entered` sorts each
+  creature's new areas by caster, then name, as it sorted the tuples.
+  `arena_mixin._area_entered` takes the `AreaName` instead of a caster and
+  a name. `senses._stronger`, which compared the tuples' first items, is
+  now `_hides_more(a, b)`, the same test on two `AreaSight`s. Removing
+  `__bool__` is a change pyright can't see (a dataclass is always true),
+  so every reader of a `CoverReading` was found by hand: the one in
+  `arena_mixin._distance_note` (`elif reading:`) and nine test asserts now
+  read `.gives_cover`. The readers of `find_area` unpack the record as
+  `found.caster, found.entry` where they used both.
+
 - 2026-12-09, R18: Arena Step 4 done, with three changes from its design.
   Cover uses the model's `AreaCover` ("the battle map's terrain cover
   keys") as `AreaCover | None` instead of a new `CoverDegree`: one enum for

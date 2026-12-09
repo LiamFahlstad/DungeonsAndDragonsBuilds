@@ -282,7 +282,7 @@ def test_wall_of_force_blocks_and_is_total_cover_without_changing_the_map():
     assert settings is not SETTINGS and not SETTINGS.terrain, "a copy"
     assert settings.terrain.blocks(Cell(6, 5))
     assert cover_from(left, right, chars, settings).total
-    assert not cover_from(left, right, chars, SETTINGS)
+    assert not cover_from(left, right, chars, SETTINGS).gives_cover
     assert all(cell.col < 6 for cell in reachable(left, chars, settings, 30))
     fireball = AreaOfEffect(AreaShape.SPHERE, 20)
     assert Cell(7, 5) not in area_cells(fireball, None, Cell(5, 5), settings)

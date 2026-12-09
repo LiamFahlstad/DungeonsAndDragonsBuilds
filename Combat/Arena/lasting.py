@@ -219,13 +219,22 @@ def area_key(caster: dict, entry: dict) -> str:
     return record.get("key") or f"{caster['name']}/{entry['name']}"
 
 
-def find_area(chars: Iterable[dict], key: str) -> tuple[dict, dict] | None:
+@dataclass(frozen=True)
+class KeptArea:
+    """A kept area found by its key: the caster keeping it, and the active
+    spell entry that holds its record (under AREA_KEY)."""
+
+    caster: dict
+    entry: dict
+
+
+def find_area(chars: Iterable[dict], key: str) -> KeptArea | None:
     """The caster and active spell holding the kept area `key`, if it's
     still there."""
     for char in chars:
         for entry in char.get(ACTIVE_SPELLS_KEY) or []:
             if entry.get(AREA_KEY) and area_key(char, entry) == key:
-                return char, entry
+                return KeptArea(char, entry)
     return None
 
 
@@ -338,29 +347,48 @@ def areas_beside(
     ]
 
 
+@dataclass(frozen=True, order=True)
+class AreaName:
+    """A kept area by its caster's name and its own ("Clover", "Spirit
+    Guardians"); sorted by caster, then name."""
+
+    caster: str
+    name: str
+
+
+@dataclass(frozen=True)
+class Entered:
+    """Creature `who` is in kept area `area` now, and wasn't before."""
+
+    who: str
+    area: AreaName
+
+
 def who_is_in(
     chars: Iterable[dict], settings: ArenaSettings
-) -> dict[str, set[tuple[str, str]]]:
-    """For each of `chars` on the map, the areas it stands in, by (caster,
-    name): what entered() compares from before a move to after it."""
+) -> dict[str, set[AreaName]]:
+    """For each of `chars` on the map, by name, the areas it stands in: what
+    entered() compares from before a move to after it."""
     chars = list(chars)
     areas = lasting_areas(chars, settings)
     return {
-        char["name"]: {(a.caster, a.name) for a in areas_holding(char, areas, settings)}
+        char["name"]: {
+            AreaName(a.caster, a.name) for a in areas_holding(char, areas, settings)
+        }
         for char in chars
     }
 
 
 def entered(
-    before: dict[str, set[tuple[str, str]]], after: dict[str, set[tuple[str, str]]]
-) -> list[tuple[str, tuple[str, str]]]:
-    """Who is in an area now that they weren't in before, as (name,
-    (caster, area name)), in `after`'s order: a creature that walked in, or
-    one an Emanation moved onto as its caster walked."""
+    before: dict[str, set[AreaName]], after: dict[str, set[AreaName]]
+) -> list[Entered]:
+    """Who is in an area now that they weren't in before, in `after`'s
+    order and each one's areas sorted: a creature that walked in, or one an
+    Emanation moved onto as its caster walked."""
     return [
-        (name, key)
-        for name, keys in after.items()
-        for key in sorted(keys - before.get(name, set()))
+        Entered(name, area)
+        for name, areas in after.items()
+        for area in sorted(areas - before.get(name, set()))
     ]
 
 

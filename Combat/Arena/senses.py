@@ -29,6 +29,7 @@ cell's coordinates (Decision 3)."""
 from __future__ import annotations
 
 from collections.abc import Iterable
+from dataclasses import dataclass
 
 from Combat.Arena.arena import ArenaSettings, distance_ft, footprint
 from Combat.Arena.cover import cover_from
@@ -70,20 +71,30 @@ def area_obscures(rules: CombatArea | None) -> AreaSight | None:
     return rules.obscures if rules is not None else None
 
 
-def _stronger(a: AreaSight | None, b: AreaSight) -> AreaSight:
-    return b if a is None or _STRENGTH.index(b) > _STRENGTH.index(a) else a
+@dataclass(frozen=True)
+class Obscured:
+    """What a cell is to sight (DARKNESS, HEAVILY_OBSCURED, ...), and what
+    makes it so ("Darkness at C4", "Clover's Fog Cloud")."""
+
+    sight: AreaSight
+    by: str
+
+
+def _hides_more(a: AreaSight, b: AreaSight) -> bool:
+    """Whether a cell that is `a` hides more than one that is `b`."""
+    return _STRENGTH.index(a) > _STRENGTH.index(b)
 
 
 def obscured_cells(
     settings: ArenaSettings, chars: Iterable[dict]
-) -> dict[Cell, tuple[AreaSight, str]]:
+) -> dict[Cell, Obscured]:
     """Each cell sight can't plainly see into, with what it is and what
-    makes it so: (DARKNESS, "Darkness at C4") for painted Darkness,
-    (HEAVILY_OBSCURED, "Clover's Fog Cloud") for a kept area; the most
+    makes it so: DARKNESS by "Darkness at C4" for painted Darkness,
+    HEAVILY_OBSCURED by "Clover's Fog Cloud" for a kept area; the most
     hiding one where several are."""
     shape = settings.distance_rule.shape
-    found: dict[Cell, tuple[AreaSight, str]] = {
-        cell: (AreaSight.DARKNESS, f"Darkness at {shape.cell_name(cell)}")
+    found: dict[Cell, Obscured] = {
+        cell: Obscured(AreaSight.DARKNESS, f"Darkness at {shape.cell_name(cell)}")
         for cell, spot in settings.terrain.cells.items()
         if spot.light is Light.DARK
     }
@@ -98,8 +109,8 @@ def obscured_cells(
             what = f"{char['name']}'s {entry['name']}"
             for cell in record_cells(record, char, settings):
                 here = found.get(cell)
-                if here is None or _stronger(here[0], kind) != here[0]:
-                    found[cell] = (kind, what)
+                if here is None or _hides_more(kind, here.sight):
+                    found[cell] = Obscured(kind, what)
     return found
 
 
@@ -221,13 +232,12 @@ def _seen_in_light(
         here = hidden.get(cell)
         if here is None:
             return Seen(True, how)
-        kind, what = here
-        if kind is AreaSight.DARKNESS and darkvision:
+        if here.sight is AreaSight.DARKNESS and darkvision:
             through.append(_sense_text(ranges, Sense.DARKVISION))
-        elif kind in (AreaSight.DARKNESS, AreaSight.DEEP_DARKNESS) and truesight:
+        elif here.sight in (AreaSight.DARKNESS, AreaSight.DEEP_DARKNESS) and truesight:
             through.append(_sense_text(ranges, Sense.TRUESIGHT))
         elif not why:
-            why = what
+            why = here.by
     if through:
         return Seen(True, how or through[0])
     return Seen(False, why, obscured=True)

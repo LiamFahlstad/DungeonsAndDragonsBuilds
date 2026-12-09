@@ -406,11 +406,10 @@ def test_clicks_on_overlapping_areas_go_from_one_to_the_next(fight, monkeypatch)
     names = []
     for _ in range(3):
         view.click_cell(Cell(12, 2))
-        caster, entry = ui._selected_lasting()
-        names.append(entry["name"])
+        names.append(ui._selected_lasting().entry["name"])
     assert names == ["Moonbeam", "Grease", "Moonbeam"]
     view.click_cell(Cell(12, 1))  # Moonbeam's alone
-    assert ui._selected_lasting()[1]["name"] == "Moonbeam"
+    assert ui._selected_lasting().entry["name"] == "Moonbeam"
 
 
 def test_the_panel_changes_the_areas_colour_as_one_undo_step(fight, monkeypatch):
@@ -430,8 +429,9 @@ def test_the_panel_changes_the_areas_colour_as_one_undo_step(fight, monkeypatch)
     assert entry[AREA_KEY]["color"] == "#123456"
     ui._undo_last()
     qapp().processEvents()
-    caster, entry = ui._selected_lasting()
-    assert entry[AREA_KEY]["color"] == BLUE, "undo goes one colour back"
+    assert (
+        ui._selected_lasting().entry[AREA_KEY]["color"] == BLUE
+    ), "undo goes one colour back"
     assert ui._area_panel_color.currentData() == BLUE
 
 

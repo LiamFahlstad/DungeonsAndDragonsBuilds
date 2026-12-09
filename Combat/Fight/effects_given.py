@@ -554,7 +554,7 @@ def hold_with_area(step: Step, key: str, applied: list[dict]):
     found = find_area(step.fight.characters, key)
     if found is None or not applied:
         return
-    caster, entry = found
+    caster, entry = found.caster, found.entry
     if not entry.get("concentration"):
         return
     held = entry.setdefault("applied", [])

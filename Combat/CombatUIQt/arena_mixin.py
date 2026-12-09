@@ -123,7 +123,9 @@ from Combat.Arena.lasting import (
     ACTIVE_SPELLS_KEY,
     AREA_KEY,
     DEFAULT_AREA_COLOR,
+    AreaName,
     AreaPrompt,
+    KeptArea,
     LastingArea,
     area_key,
     area_record,
@@ -650,7 +652,7 @@ class ArenaMixin(CombatWindowState):
         found = self._selected_lasting()
         if found is None or self.phase != Phase.COMBAT:
             return
-        caster, entry = found
+        caster, entry = found.caster, found.entry
         record = entry[AREA_KEY]
         if record.get("follows") or record.get("aim") is None:
             return
@@ -1087,7 +1089,7 @@ class ArenaMixin(CombatWindowState):
         self._area_panel = panel
         return panel
 
-    def _selected_lasting(self) -> tuple[dict, dict] | None:
+    def _selected_lasting(self) -> KeptArea | None:
         """The caster and active spell of the kept area selected, if any."""
         if self._selected_area is None:
             return None
@@ -1112,7 +1114,7 @@ class ArenaMixin(CombatWindowState):
         if found is None:
             self._area_panel.hide()
             return
-        caster, entry = found
+        caster, entry = found.caster, found.entry
         record = entry[AREA_KEY]
         where = self._area_where(record)
         if record.get("follows"):
@@ -1162,11 +1164,11 @@ class ArenaMixin(CombatWindowState):
         found = self._selected_lasting()
         if found is None:
             return
-        record = found[1][AREA_KEY]
+        record = found.entry[AREA_KEY]
         current = record.get("color") or DEFAULT_AREA_COLOR
         color = self._picked_color(self._area_panel_color, current)
         if color != current:
-            self._set_area_color(found[0], found[1], color)
+            self._set_area_color(found.caster, found.entry, color)
         else:
             self._refresh_area_panel()
 
@@ -1182,7 +1184,7 @@ class ArenaMixin(CombatWindowState):
         found = self._selected_lasting()
         if found is None:
             return
-        caster, entry = found
+        caster, entry = found.caster, found.entry
         cells = record_cells(entry[AREA_KEY], caster, self._map_settings())
         inside = creatures_in(self.characters, cells, self.arena_settings)
         if not inside:
@@ -1198,7 +1200,7 @@ class ArenaMixin(CombatWindowState):
         if found is None:
             return
         self._selected_area = None
-        self._remove_active_spell(*found)
+        self._remove_active_spell(found.caster, found.entry)
         self._refresh_views()
 
     @undoable
@@ -1214,7 +1216,7 @@ class ArenaMixin(CombatWindowState):
         found = find_area(self.characters, key)
         if found is None:
             return
-        caster, entry = found
+        caster, entry = found.caster, found.entry
         record, settings = entry[AREA_KEY], self._map_settings()
         rule = record_move(record, entry["name"])
         title = f"{caster['name']}'s {entry['name']}"
@@ -1248,11 +1250,12 @@ class ArenaMixin(CombatWindowState):
         if rule.action is not None:
             self._add_action_use(rule.action, caster, ask=False)
         after = who_is_in(self.characters, settings)
-        for who, (owner, area) in entered(before, after):
-            text = f"{who} is in {owner}'s {area} now."
+        for now_in in entered(before, after):
+            who, area = now_in.who, now_in.area
+            text = f"{who} is in {area.caster}'s {area.name} now."
             self._log_event(text, character=who, public=False)
             lines.append(text)
-            self._area_entered(who, owner, area, AreaTiming.MOVED_ONTO)
+            self._area_entered(who, area, AreaTiming.MOVED_ONTO)
         self._show_status(" ".join(lines))
         self._refresh_views()
 
@@ -1422,12 +1425,13 @@ class ArenaMixin(CombatWindowState):
         # someone its Emanation moved onto. Each gets the area's button, when
         # its rules say it acts then (step 24).
         after = who_is_in(self.characters, settings)
-        for who, (caster, area) in entered(before, after):
-            line = f"{who} enters {caster}'s {area}."
+        for now_in in entered(before, after):
+            who, area = now_in.who, now_in.area
+            line = f"{who} enters {area.caster}'s {area.name}."
             self._log_event(line, character=who, public=False)
             warnings.append(line)
             when = AreaTiming.ENTERS if who == name else AreaTiming.MOVED_ONTO
-            self._area_entered(who, caster, area, when)
+            self._area_entered(who, area, when)
         for hazard in hazards_under(char, settings):
             if hazard not in hazards_before:
                 line = f"{name} enters a hazard: {hazard}."
@@ -1624,7 +1628,7 @@ class ArenaMixin(CombatWindowState):
             reading = self._map_cover(source, target)
             if reading.total:
                 notes.append(f"Total Cover from {reading.by}: can't be targeted")
-            elif reading:
+            elif reading.gives_cover:
                 notes.append(f"{reading.state} from {reading.by}")
         obscured = obscured_text(target, self.arena_settings)
         seen = self._sees(source, target) if source is not target else None
@@ -1765,17 +1769,17 @@ class ArenaMixin(CombatWindowState):
                         f"{char['name']} starts its turn in {', '.join(hazards)}."
                     )
 
-    def _area_entered(self, who: str, caster: str, area: str, when: AreaTiming):
-        """`who` is in caster's kept area `area` now (walked in, ENTERS, or
-        the area came onto it, MOVED_ONTO): its button, when its rules act
-        then, kept with the hit prompts for the rest of the turn."""
+    def _area_entered(self, who: str, area: AreaName, when: AreaTiming):
+        """`who` is in kept area `area` now (walked in, ENTERS, or the area
+        came onto it, MOVED_ONTO): its button, when its rules act then, kept
+        with the hit prompts for the rest of the turn."""
         char = self._arena_char(who)
-        owner = self._arena_char(caster)
+        owner = self._arena_char(area.caster)
         if char is None or owner is None:
             return
         prompts = list(self._hit_prompts)
         for entry in owner.get(ACTIVE_SPELLS_KEY) or []:
-            if entry.get(AREA_KEY) and entry["name"] == area:
+            if entry.get(AREA_KEY) and entry["name"] == area.name:
                 self._offer_area_prompt(
                     area_key(owner, entry), char, when, prompts, self._turn_prompts
                 )
@@ -1801,7 +1805,7 @@ class ArenaMixin(CombatWindowState):
         found = find_area(self.characters, key)
         if self.phase != Phase.COMBAT or found is None:
             return
-        caster, entry = found
+        caster, entry = found.caster, found.entry
         if self._char_death_state(char) == "dead":
             return
         if when not in record_timing(entry[AREA_KEY], entry["name"]):
@@ -1848,7 +1852,7 @@ class ArenaMixin(CombatWindowState):
             self._refresh_turn_prompts()
             self._show_status(f"{prompt.title} has ended.")
             return
-        caster, entry = found
+        caster, entry = found.caster, found.entry
         row = area_effect_row(caster, entry[AREA_KEY].get("pick") or entry["name"])
         self._select_character(caster)
         self._set_targets([target])

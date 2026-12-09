@@ -12,7 +12,9 @@ from Combat.Arena.lasting import (
     AREA_KEY,
     DEFAULT_AREA_COLOR,
     DEFAULT_TIMING,
+    AreaName,
     AreaPrompt,
+    Entered,
     LastingArea,
     MoveRule,
     area_key,
@@ -126,11 +128,13 @@ def test_entered_names_who_is_in_an_area_now_and_wasnt_before():
     assert before == {
         "Clover": set(),
         "Goblin": set(),
-        "Orc": {("Clover", "Spirit Guardians")},
+        "Orc": {AreaName("Clover", "Spirit Guardians")},
     }
     cleric[POSITION_KEY] = [9, 5]  # the Emanation moves onto the goblin
     after = who_is_in(chars, SETTINGS)
-    assert entered(before, after) == [("Goblin", ("Clover", "Spirit Guardians"))]
+    assert entered(before, after) == [
+        Entered("Goblin", AreaName("Clover", "Spirit Guardians"))
+    ]
     assert entered(after, after) == []
 
 
@@ -145,8 +149,9 @@ def test_each_kept_area_has_a_key_to_find_it_by():
     first, second = lasting_areas([cleric], SETTINGS)
     assert (first.key, second.key) == (one["key"], two["key"])
     assert not first.selected
-    caster, entry = find_area([cleric], two["key"])
-    assert caster is cleric and entry["name"] == "Grease"
+    found = find_area([cleric], two["key"])
+    assert found is not None
+    assert found.caster is cleric and found.entry["name"] == "Grease"
     assert find_area([cleric], "gone") is None
 
 

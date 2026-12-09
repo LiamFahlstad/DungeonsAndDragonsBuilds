@@ -140,24 +140,28 @@ def test_a_creature_in_the_way_gives_half_cover_friend_or_foe():
 def test_a_creature_down_at_0_hp_gives_none():
     archer, goblin = _player("Archer", (0, 0)), _monster("Goblin", (4, 0))
     fallen = _monster("Fallen", (2, 0), hp=0)
-    assert not _cover(_settings(), archer, goblin, fallen)
+    assert not _cover(_settings(), archer, goblin, fallen).gives_cover
 
 
 def test_what_stands_on_either_creatures_own_cell_gives_none():
     """A goblin standing on a table isn't behind it."""
     archer, goblin = _player("Archer", (0, 0)), _monster("Goblin", (4, 0))
-    assert not _cover(_settings({(4, 0): TABLE, (0, 0): TABLE}), archer, goblin)
+    assert not _cover(
+        _settings({(4, 0): TABLE, (0, 0): TABLE}), archer, goblin
+    ).gives_cover
 
 
 def test_beside_the_line_gives_none():
     archer, goblin = _player("Archer", (0, 0)), _monster("Goblin", (4, 0))
-    assert not _cover(_settings({(2, 1): STONE, (2, 2): STONE}), archer, goblin)
+    assert not _cover(
+        _settings({(2, 1): STONE, (2, 2): STONE}), archer, goblin
+    ).gives_cover
 
 
 def test_a_corner_squeezed_past_is_covered_as_its_open_side():
     """Diagonally past one wall's corner: the line has open ground beside it."""
     archer, goblin = _player("Archer", (0, 0)), _monster("Goblin", (2, 2))
-    assert not _cover(_settings({(1, 0): STONE}), archer, goblin)
+    assert not _cover(_settings({(1, 0): STONE}), archer, goblin).gives_cover
 
 
 def test_a_gap_between_two_walls_corners_is_total_cover():
@@ -172,7 +176,7 @@ def test_a_large_attacker_picks_its_least_covered_line():
     ogre = _monster("Ogre", (0, 0), size="Large")
     archer = _player("Archer", (5, 1))
     walled = _settings({(3, 0): STONE})
-    assert not cover_from(ogre, archer, [ogre, archer], walled)
+    assert not cover_from(ogre, archer, [ogre, archer], walled).gives_cover
     both = _settings({(3, 0): STONE, (3, 1): STONE})
     assert cover_from(ogre, archer, [ogre, archer], both).total
 
@@ -180,7 +184,7 @@ def test_a_large_attacker_picks_its_least_covered_line():
 def test_off_the_map_there_is_no_cover():
     archer = _player("Archer", (0, 0))
     goblin = {"name": "Goblin", "size": "Medium", "hp": 7}
-    assert not _cover(_settings({(2, 0): STONE}), archer, goblin)
+    assert not _cover(_settings({(2, 0): STONE}), archer, goblin).gives_cover
 
 
 def test_cover_from_a_point_of_origin_leaves_the_caster_out():
@@ -188,7 +192,9 @@ def test_cover_from_a_point_of_origin_leaves_the_caster_out():
     caster, goblin = _player("Caster", (2, 0)), _monster("Goblin", (4, 0))
     chars = [caster, goblin]
     assert cover_between([Cell(0, 0)], goblin, chars, _settings()).by == "Caster"
-    assert not cover_between([Cell(0, 0)], goblin, chars, _settings(), [caster])
+    assert not cover_between(
+        [Cell(0, 0)], goblin, chars, _settings(), [caster]
+    ).gives_cover
 
 
 # ---------------------------------------------------------------------------

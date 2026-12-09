@@ -153,7 +153,7 @@ def test_ending_it_takes_the_wall_away_and_undo_brings_it_back(fight, monkeypatc
     ui._select_character(rowan)
     ui._shortcut_remove_concentration()
     assert not ui._map_settings().terrain.blocks(Cell(6, 5))
-    assert not ui._map_cover(rowan, pirate)
+    assert not ui._map_cover(rowan, pirate).gives_cover
     assert any(c.col > 6 for c in ui._arena_reach(ROWAN))
     ui._undo_last()
     assert ui._map_settings().terrain.blocks(Cell(6, 5))
