@@ -11,16 +11,17 @@ import pytest
 
 from Combat.Arena.arena import POSITION_KEY
 from Combat.Arena.geometry import Cell
-from Combat.Arena.terrain import HALF, TOTAL, WALL, MapObject, Spot
+from Combat.Arena.terrain import Ground, MapObject, Spot
 from Combat.Combatants import Pirate, Tiger
 from Combat.Fight.monster_actions import DamageRoll, MonsterAction
 from Combat.Fight.saves import CustomEffect, save_modifier
 from Core.Definitions import DamageType
 from tests._combat_ui import make_ui
+from Model.Content.CombatArea import AreaCover
 
 FIRE = DamageType.FIRE.value
-BARREL = Spot(thing=MapObject("Barrel", blocks=True, cover=HALF))
-DOOR = Spot(thing=MapObject("Door", blocks=True, cover=TOTAL))
+BARREL = Spot(thing=MapObject("Barrel", blocks=True, cover=AreaCover.HALF))
+DOOR = Spot(thing=MapObject("Door", blocks=True, cover=AreaCover.TOTAL))
 BETWEEN = Cell(2, 0)  # between the Pirate at A1 and the Tiger at E1
 # A +0 attack: an 11 hits AC 10, and misses it with Half Cover's +2.
 PUNCH = {"damage": [(5, FIRE)], "attack_bonus": 0}
@@ -185,7 +186,7 @@ def test_a_wall_keeps_a_fireball_off_whoever_is_behind_it(fight):
     fireball = AreaOfEffect(AreaShape.SPHERE, 20)
     cells = area_cells(fireball, pirate, Cell(2, 0), ui.arena_settings)
     assert tiger in creatures_in(ui.characters, cells, ui.arena_settings)
-    _paint(ui, Cell(3, 0), Spot(ground=WALL))
-    _paint(ui, Cell(3, 1), Spot(ground=WALL))
+    _paint(ui, Cell(3, 0), Spot(ground=Ground.WALL))
+    _paint(ui, Cell(3, 1), Spot(ground=Ground.WALL))
     cells = area_cells(fireball, pirate, Cell(2, 0), ui.arena_settings)
     assert tiger not in creatures_in(ui.characters, cells, ui.arena_settings)

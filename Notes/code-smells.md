@@ -526,6 +526,17 @@ Fix: instance.hp_formula directly; the section walk uses the shared section tabl
 **History**
 - 2026-12-05 code-smell-hunter: found
 
+### CS-060 · The standard actions are text constants, and Movement.after is a str naming one
+- **Status:** open
+- **Kind:** string-for-name
+- **Area:** character-engine-dev
+- **Where:** `Model/Content/StandardActions.py:50`, `Model/Content/CombatModifiers.py:448`, `Combat/Arena/movement.py:52`
+
+DODGE, DASH, DISENGAGE, ... are plain text constants, and Movement.after: str = "" names the action a Movement counts after (Charger's Dash, the Disengage feat). Arena step 4 made both feats and movement._in_force use the DASH/DISENGAGE constants instead of literals, but nothing stops a typo like after="Dashed": the Movement then never counts, silently. Fix: a StandardAction StrEnum in StandardActions.py (values unchanged, so logs and stored text still compare equal), Movement.after: StandardAction | None, and the constants' users moved to it.
+
+**History**
+- 2026-12-09 main session (clean-code Arena step 4): found
+
 ## Fixed
 
 ### CS-001 · CombatEffect's _is_rules_condition duplicates modifiers.py's rules_condition

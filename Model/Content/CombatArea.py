@@ -183,10 +183,9 @@ class CombatArea:
         return self.shape is CombatAreaShape.WALL
 
     @property
-    def timing(self) -> frozenset[str]:
-        """When it acts, as plain text ("enters", "starts"): `acts`, or
-        DEFAULT_TIMING when it says none."""
-        return frozenset(when.value for when in (self.acts or DEFAULT_TIMING))
+    def timing(self) -> frozenset[AreaTiming]:
+        """When it acts: `acts`, or DEFAULT_TIMING when it says none."""
+        return frozenset(self.acts or DEFAULT_TIMING)
 
     def to_dict(self) -> dict:
         """The area as plain data, leaving out what's at its default."""

@@ -159,7 +159,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Arena | 1 | Split `arena.py` by job; `monster_action_range` to `Fight/` | **Done** 2026-12-09 (R15): `arena.py` 828 → 212 lines beside `movement.py` 171, `placement.py` 144, `reach.py` 142, `walking.py` 190; `grapples.py` 103 → 153 |
 | Arena | 2 | One rule, one place: out of the fight (CS-056), speed fields, the nearest free cell, distance from another anchor, a footprint's middle, reach numbers | **Done** 2026-12-09 (R16) |
 | Arena | 3 | The walk search in named parts | **Done** 2026-12-09 (R17): `_walk_search` 115 → 35 lines over `_Walker`, `StepInto`, `WalkSearch` |
-| Arena | 4 | Closed sets as enums | Not started |
+| Arena | 4 | Closed sets as enums | **Done** 2026-12-09 (R18): `Ground`, `Light`, `SpeedMode`; `AreaCover`, `AreaTiming`, `AreaSight` used as themselves |
 | Arena | 5 | Named records for the tuples; cover without `__bool__` | Not started |
 | Arena | 6 | The kept-area record typed; old records upgraded where a fight loads | Not started |
 | Arena | 7 | Types, not names: weapons, Polearm Master, Vision | Not started |
@@ -771,7 +771,11 @@ pass. pyright on `Combat/Arena` is clean.
 
 **Verify:** snapshot identical (it writes enums as their values); the
 map files and campaign logs load (a scratchpad check); tests; pyright.
-**Status:** not started.
+**Status:** done (2026-12-09, R18). The snapshot is identical apart from
+no cover, which is now `None` in memory where it was `"none"` (the map
+files still write no key). The CurseOfTheLich map round-trips to the same
+JSON. 517 Arena, arena-UI, painter and layering tests pass; pyright is
+clean on `Combat`, `CombatArea.py` and `GeneralFeats.py`.
 
 ### Step 5: Named records for the tuples; cover without `__bool__`
 
@@ -986,6 +990,21 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-09, R18: Arena Step 4 done, with three changes from its design.
+  Cover uses the model's `AreaCover` ("the battle map's terrain cover
+  keys") as `AreaCover | None` instead of a new `CoverDegree`: one enum for
+  one set of keys, though its name says "area". `None` is no cover, and
+  map files read `"none"`, a missing key or an unknown one as `None`. So
+  `cover._ORDER` stays, as `AreaCover` has no order. There is no enum of
+  the standard actions, and adding one would reach far past Arena, so
+  `movement._in_force` and the two feats use the `DASH` and `DISENGAGE`
+  constants. `Movement.after` stays text, logged as CS-060. The constants
+  `ENTERS` ... `ENDS`, `DARKNESS`, `DEEP_DARKNESS` and `FOG` are gone:
+  callers use `AreaTiming` and `AreaSight` themselves, and
+  `CombatArea.timing` returns `frozenset[AreaTiming]`. The Map Painter
+  converts Qt's plain text back to `Ground` and `Light` where it reads a
+  radio button, and picks cover by the combo's index (`_COVER_CHOICES`).
+  The arena bar does the same with `SpeedMode`.
 - 2026-12-09, R17: Arena Step 3 done as designed. `_Walker.step_cost`
   takes the height it steps from, since the start's height is the
   search's (its own anchor may be a cell `into` refuses, as for a swimmer

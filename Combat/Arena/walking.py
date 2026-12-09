@@ -31,7 +31,7 @@ from Combat.Arena.movement import (
     is_difficult_for,
     movement_rules,
 )
-from Combat.Arena.speeds import BURROW, FLY, SWIM, mode_of
+from Combat.Arena.speeds import SpeedMode, mode_of
 from Combat.Effects.modifiers import has_condition
 from Core.Definitions import Condition
 
@@ -100,9 +100,9 @@ class _Walker:
         # Movable).
         self.dragging = drags_at_a_cost(char, chars)
         mode = mode_of(char)
-        self.flying = mode == FLY
-        self.burrowing = mode == BURROW
-        self.swimming = mode == SWIM
+        self.flying = mode is SpeedMode.FLY
+        self.burrowing = mode is SpeedMode.BURROW
+        self.swimming = mode is SpeedMode.SWIM
         self.climb_extra = 0 if has_climb_speed(char) or self.rules.climbs else 1
         self._seen: dict[Cell, StepInto | None] = {}
 

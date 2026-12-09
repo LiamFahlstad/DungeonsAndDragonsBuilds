@@ -13,15 +13,8 @@ from CharacterContent.Spells.SpellFactory import SpellFactory
 from Combat.Arena.arena import ArenaSettings
 from Combat.Arena.geometry import Cell
 from Combat.Arena.ranges import AttackRange, check_attack_range
-from Combat.Arena.senses import (
-    DARKNESS,
-    DEEP_DARKNESS,
-    FOG,
-    area_obscures,
-    sees,
-    sense_ranges,
-)
-from Combat.Arena.terrain import DARK, WALL
+from Combat.Arena.senses import area_obscures, sees, sense_ranges
+from Combat.Arena.terrain import Ground, Light
 from Combat.Effects.active_effects import give_modifiers
 from Combat.Effects.modifiers import has_condition
 from Combat.Effects.roll_plans import attack_plan
@@ -63,7 +56,7 @@ def _badge(char: dict, name: str, *modifiers: Modifier) -> dict:
 def _dark(*cells) -> ArenaSettings:
     settings = ArenaSettings()
     for cell in cells:
-        settings.terrain.change(Cell.of(cell), light=DARK)
+        settings.terrain.change(Cell.of(cell), light=Light.DARK)
     return settings
 
 
@@ -105,10 +98,13 @@ FOG_TEXT = (
 @pytest.mark.parametrize(
     "text, kind",
     [
-        (DARKNESS_TEXT, DEEP_DARKNESS),
-        (FOG_TEXT, FOG),
-        ("A 20-foot-radius Sphere of Darkness appears", DARKNESS),  # Hunger of Hadar
-        ("The fog is magical Darkness and lasts for the duration", DARKNESS),
+        (DARKNESS_TEXT, AreaSight.DEEP_DARKNESS),
+        (FOG_TEXT, AreaSight.HEAVILY_OBSCURED),
+        (
+            "A 20-foot-radius Sphere of Darkness appears",
+            AreaSight.DARKNESS,
+        ),  # Hunger of Hadar
+        ("The fog is magical Darkness and lasts for the duration", AreaSight.DARKNESS),
         ("A silvery beam of pale light shines down in a 5-foot-radius", None),
     ],
 )
@@ -118,8 +114,14 @@ def test_what_an_area_hides_is_drafted_from_its_text(text, kind):
 
 
 def test_area_obscures_is_its_rules():
-    assert area_obscures(SpellFactory.create("Darkness").combat_area) == DEEP_DARKNESS
-    assert area_obscures(SpellFactory.create("Fog Cloud").combat_area) == FOG
+    assert (
+        area_obscures(SpellFactory.create("Darkness").combat_area)
+        == AreaSight.DEEP_DARKNESS
+    )
+    assert (
+        area_obscures(SpellFactory.create("Fog Cloud").combat_area)
+        == AreaSight.HEAVILY_OBSCURED
+    )
     assert area_obscures(SpellFactory.create("Fireball").combat_area) is None
     assert area_obscures(None) is None
 
@@ -204,7 +206,7 @@ def test_a_blinded_viewer_sees_only_by_blindsight_and_not_past_total_cover():
     blinded["blindsight_ft"] = 10
     assert _sees(blinded, goblin) == Seen(True, "Blindsight 10 ft.")
     settings = ArenaSettings()
-    settings.terrain.change(Cell.of((1, 0)), ground=WALL)
+    settings.terrain.change(Cell.of((1, 0)), ground=Ground.WALL)
     behind = _creature("Goblin", (2, 0))
     assert _sees(blinded, behind, settings).can is False
 

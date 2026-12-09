@@ -18,7 +18,7 @@ from PyQt6.QtWidgets import QDialog, QMessageBox
 from Combat.Arena.arena import ArenaSettings, distance_ft, footprint, position
 from Combat.Arena.geometry import Cell
 from Combat.Arena.maps import MapDesign, map_path, read_map, write_map
-from Combat.Arena.terrain import DARK, WALL, MapObject, Spot
+from Combat.Arena.terrain import Ground, Light, MapObject, Spot
 from Combat.CombatUIQt import CombatAppQt
 from Combat.CombatUIQt.map_painter import (
     GROUND_TAB,
@@ -70,7 +70,7 @@ def _cave_map(tmp_path) -> MapDesign:
         ArenaSettings(width=12, height=10),
         {"Pirate": Cell(3, 4), "Tiger": Cell(8, 2)},
     )
-    design.settings.terrain.put(Cell(5, 5), Spot(ground=WALL))
+    design.settings.terrain.put(Cell(5, 5), Spot(ground=Ground.WALL))
     write_map(map_path(tmp_path / "CombatLogs", "cave"), design)
     return design
 
@@ -154,7 +154,7 @@ def test_a_drag_paints_walls_and_a_right_drag_clears_them():
     dialog = _painter()
     terrain = dialog.design.settings.terrain
     dialog.tabs.setCurrentIndex(GROUND_TAB)
-    dialog.pick_choice(WALL)
+    dialog.pick_choice(Ground.WALL)
     _drag(dialog, [Cell(2, 2), Cell(3, 2), Cell(4, 2)])
     assert {c for c in terrain.cells if terrain.blocks(c)} == {
         Cell(2, 2),
@@ -171,7 +171,7 @@ def test_a_drag_paints_walls_and_a_right_drag_clears_them():
 def test_shift_drag_fills_a_block_shown_while_it_is_dragged():
     dialog = _painter()
     dialog.tabs.setCurrentIndex(LIGHT_TAB)
-    dialog.pick_choice(DARK)
+    dialog.pick_choice(Light.DARK)
     view, viewport = dialog.view, dialog.view.viewport()
     shift = Qt.KeyboardModifier.ShiftModifier
     start, end = view.cell_center(Cell(1, 5)).toPoint(), view.cell_center(Cell(3, 6))
@@ -182,7 +182,7 @@ def test_shift_drag_fills_a_block_shown_while_it_is_dragged():
     QTest.mouseRelease(viewport, Qt.MouseButton.LeftButton, shift, end.toPoint())
     terrain = dialog.design.settings.terrain
     assert len(terrain.cells) == 6
-    assert all(terrain.at(c).light == DARK for c in terrain.cells)
+    assert all(terrain.at(c).light == Light.DARK for c in terrain.cells)
     assert not view.block_shown()
 
 
@@ -361,7 +361,7 @@ def test_the_hover_names_what_is_painted(tmp_path):
 
 def test_the_target_label_says_when_a_target_is_obscured(tmp_path):
     design = _cave_map(tmp_path)
-    design.settings.terrain.put(Cell(3, 4), Spot(light=DARK))
+    design.settings.terrain.put(Cell(3, 4), Spot(light=Light.DARK))
     write_map(map_path(tmp_path / "CombatLogs", "cave"), design)
     ui = _fight(tmp_path)
     pirate, tiger = _named(ui, "Pirate"), _named(ui, "Tiger")

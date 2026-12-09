@@ -14,7 +14,7 @@ from Combat.Arena.arena import ArenaSettings, position
 from Combat.Arena.reach import opportunity_attackers, reactive_strikers
 from Combat.Arena.walking import walk_path
 from Combat.Arena.geometry import Cell
-from Combat.Arena.terrain import WALL, Spot
+from Combat.Arena.terrain import Ground, Spot
 from Core.Definitions import Ability
 
 
@@ -47,16 +47,16 @@ def test_the_path_starts_where_it_is_and_ends_where_it_goes():
 
 def test_the_path_goes_round_a_wall():
     settings = ArenaSettings()
-    settings.terrain.put(Cell(3, 5), Spot(ground=WALL))
+    settings.terrain.put(Cell(3, 5), Spot(ground=Ground.WALL))
     edmund = _char("Edmund", 2, _is_player=True)
     path = walk_path(edmund, [edmund], settings, Cell(4, 5))
     assert path is not None
     assert Cell(3, 5) not in path
     assert len(path) == 5, "round the wall: 4 steps"
     walled = _char("Walled", 0)
-    settings.terrain.put(Cell(1, 5), Spot(ground=WALL))
-    settings.terrain.put(Cell(0, 4), Spot(ground=WALL))
-    settings.terrain.put(Cell(0, 6), Spot(ground=WALL))
+    settings.terrain.put(Cell(1, 5), Spot(ground=Ground.WALL))
+    settings.terrain.put(Cell(0, 4), Spot(ground=Ground.WALL))
+    settings.terrain.put(Cell(0, 6), Spot(ground=Ground.WALL))
     assert walk_path(walled, [walled], settings, Cell(5, 5)) is None
 
 

@@ -11,7 +11,7 @@ import pytest
 
 from Combat.Arena.arena import POSITION_KEY
 from Combat.Arena.geometry import Cell
-from Combat.Arena.terrain import DARK
+from Combat.Arena.terrain import Light
 from Combat.Combatants import Pirate, Tiger
 from Combat.Fight.effect_options import MONSTER_ACTION
 from Combat.Fight.monster_actions import DamageRoll, MonsterAction
@@ -65,7 +65,7 @@ def test_in_the_light_the_claws_hit(fight):
 
 def test_a_tiger_in_darkness_is_clawed_at_with_disadvantage(fight):
     ui, _, tiger = fight
-    ui.arena_settings.terrain.change(Cell.of([1, 0]), light=DARK)
+    ui.arena_settings.terrain.change(Cell.of([1, 0]), light=Light.DARK)
     assert "Pirate can't see it: Darkness at B1" in ui._distance_note(tiger)
     _claw(ui)
     assert tiger["hp"] == tiger["max_hp"]
@@ -85,6 +85,6 @@ def test_an_invisible_tiger_is_clawed_at_with_disadvantage(fight):
 def test_before_the_map_is_in_use_nothing_is_counted(fight):
     ui, _, tiger = fight
     ui.arena_settings.in_use = False
-    ui.arena_settings.terrain.change(Cell.of([1, 0]), light=DARK)
+    ui.arena_settings.terrain.change(Cell.of([1, 0]), light=Light.DARK)
     _claw(ui)
     assert tiger["hp"] < tiger["max_hp"]

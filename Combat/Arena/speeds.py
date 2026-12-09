@@ -23,6 +23,8 @@ into every distance as the ground's height does.
 
 from __future__ import annotations
 
+from enum import StrEnum
+
 from Combat.Effects.modifiers import has_condition, modifiers_on
 from Combat.Effects.stats_in_use import speed_in_use
 from Core.Definitions import Condition, Die
@@ -32,25 +34,54 @@ from Model.Content.CombatModifiers import Movement
 MODE_KEY = "moving_by"
 ALTITUDE_KEY = "altitude_ft"
 
-# The speeds, in the order the map offers them.
-WALK = "walk"
-FLY = "fly"
-SWIM = "swim"
-CLIMB = "climb"
-BURROW = "burrow"
-MODES = (WALK, FLY, SWIM, CLIMB, BURROW)
-# Each one's name in the rules ("Fly Speed") and the verb a move by it takes
-# in the log ("Wyvern flies from ...").
-SPEED_NAMES = {
-    WALK: "Speed",
-    FLY: "Fly Speed",
-    SWIM: "Swim Speed",
-    CLIMB: "Climb Speed",
-    BURROW: "Burrow Speed",
+
+class SpeedMode(StrEnum):
+    """A speed a creature moves by, in the order the map offers them; its
+    value is what char[MODE_KEY] keeps."""
+
+    WALK = "walk"
+    FLY = "fly"
+    SWIM = "swim"
+    CLIMB = "climb"
+    BURROW = "burrow"
+
+    @property
+    def rule_name(self) -> str:
+        """Its name in the rules: "Speed", "Fly Speed"."""
+        return _RULE_NAMES[self]
+
+    @property
+    def verb(self) -> str:
+        """The verb a move by it takes in the log: "Wyvern flies from ..."."""
+        return _VERBS[self]
+
+    @property
+    def label(self) -> str:
+        """The bar's name for it: "Walk", "Fly"."""
+        return _LABELS[self]
+
+
+_RULE_NAMES = {
+    SpeedMode.WALK: "Speed",
+    SpeedMode.FLY: "Fly Speed",
+    SpeedMode.SWIM: "Swim Speed",
+    SpeedMode.CLIMB: "Climb Speed",
+    SpeedMode.BURROW: "Burrow Speed",
 }
-VERBS = {WALK: "moves", FLY: "flies", SWIM: "swims", CLIMB: "climbs", BURROW: "burrows"}
-# The bar's name for each.
-LABELS = {WALK: "Walk", FLY: "Fly", SWIM: "Swim", CLIMB: "Climb", BURROW: "Burrow"}
+_VERBS = {
+    SpeedMode.WALK: "moves",
+    SpeedMode.FLY: "flies",
+    SpeedMode.SWIM: "swims",
+    SpeedMode.CLIMB: "climbs",
+    SpeedMode.BURROW: "burrows",
+}
+_LABELS = {
+    SpeedMode.WALK: "Walk",
+    SpeedMode.FLY: "Fly",
+    SpeedMode.SWIM: "Swim",
+    SpeedMode.CLIMB: "Climb",
+    SpeedMode.BURROW: "Burrow",
+}
 
 # How high the bar lets a flyer go, in feet.
 MAX_ALTITUDE_FT = 1000
@@ -97,14 +128,14 @@ def movements(char: dict) -> list[tuple[str, Movement]]:
 # Each speed's field on the combatant: a monster's stat block fields, a
 # player's Speed when it has no speed_ground_ft.
 _SPEED_FIELDS = {
-    FLY: "speed_fly_ft",
-    CLIMB: "speed_climb_ft",
-    SWIM: "speed_swim_ft",
-    BURROW: "speed_burrow_ft",
+    SpeedMode.FLY: "speed_fly_ft",
+    SpeedMode.CLIMB: "speed_climb_ft",
+    SpeedMode.SWIM: "speed_swim_ft",
+    SpeedMode.BURROW: "speed_burrow_ft",
 }
 
 
-def field_speeds(char: dict) -> dict[str, int]:
+def field_speeds(char: dict) -> dict[SpeedMode, int]:
     """Char's speeds as its own fields give them, before anything else: its
     Speed (a monster's speed_ground_ft, a player's speed) and its stat
     block's Fly, Climb, Swim and Burrow Speeds. A field that is None or
@@ -112,34 +143,34 @@ def field_speeds(char: dict) -> dict[str, int]:
     walk = char.get("speed_ground_ft")
     if walk is None:
         walk = char.get("speed")
-    found = {WALK: walk}
+    found = {SpeedMode.WALK: walk}
     for mode, key in _SPEED_FIELDS.items():
         found[mode] = char.get(key)
     return {mode: feet for mode, feet in found.items() if feet is not None}
 
 
-def stored_speeds(char: dict) -> dict[str, int]:
+def stored_speeds(char: dict) -> dict[SpeedMode, int]:
     """Char's own speeds, before anything changes them: its fields' speeds
     (field_speeds), and those a Movement gives (the highest, where several
     do)."""
     found = field_speeds(char)
 
-    def give(mode: str, feet: int | None):
+    def give(mode: SpeedMode, feet: int | None):
         if feet is not None and feet > found.get(mode, -1):
             found[mode] = feet
 
-    walk = found.get(WALK)
+    walk = found.get(SpeedMode.WALK)
     for _, movement in movements(char):
-        give(FLY, movement.fly_ft)
-        give(SWIM, movement.swim_ft)
+        give(SpeedMode.FLY, movement.fly_ft)
+        give(SpeedMode.SWIM, movement.swim_ft)
         if walk is not None:
-            give(FLY, walk if movement.flies else None)
-            give(SWIM, walk if movement.swims else None)
-    return {mode: found[mode] for mode in MODES if mode in found}
+            give(SpeedMode.FLY, walk if movement.flies else None)
+            give(SpeedMode.SWIM, walk if movement.swims else None)
+    return {mode: found[mode] for mode in SpeedMode if mode in found}
 
 
-def speeds(char: dict) -> dict[str, int]:
-    """Char's speeds in use, in MODES order: each from its own with what
+def speeds(char: dict) -> dict[SpeedMode, int]:
+    """Char's speeds in use, in SpeedMode order: each from its own with what
     changes its Speed (Haste doubles a Fly Speed too, Grappled makes every
     one 0)."""
     return {
@@ -155,15 +186,15 @@ def hovers(char: dict) -> bool:
     return any(m.hovers for _, m in movements(char))
 
 
-def mode_of(char: dict) -> str:
+def mode_of(char: dict) -> SpeedMode:
     """The speed char moves by: the one it was set to, while it still has
     it; else its Speed; else its first speed (a creature that only flies)."""
     have = stored_speeds(char)
     chosen = char.get(MODE_KEY)
     if chosen in have:
-        return chosen
-    if WALK in have or not have:
-        return WALK
+        return SpeedMode(chosen)
+    if SpeedMode.WALK in have or not have:
+        return SpeedMode.WALK
     return next(iter(have))
 
 
@@ -176,7 +207,7 @@ def altitude_ft(char: dict) -> int:
     """How high above the ground char is: the altitude it was flown to
     while it was set to fly (kept even once its Fly Speed is gone, until it
     falls: fall_reason), else 0."""
-    if char.get(MODE_KEY) != FLY:
+    if char.get(MODE_KEY) != SpeedMode.FLY:
         return 0
     feet = char.get(ALTITUDE_KEY)
     return feet if isinstance(feet, int) and feet > 0 else 0
@@ -189,7 +220,7 @@ def fall_reason(char: dict) -> str | None:
     None when it doesn't (on the ground, hovering, or flying as it may)."""
     if altitude_ft(char) <= 0:
         return None
-    if FLY not in stored_speeds(char):
+    if SpeedMode.FLY not in stored_speeds(char):
         return "it can't fly any more" if not hovers(char) else None
     if hovers(char):
         return None
@@ -197,7 +228,7 @@ def fall_reason(char: dict) -> str | None:
         return Condition.PRONE.value
     if has_condition(char, Condition.INCAPACITATED):
         return Condition.INCAPACITATED.value
-    if not speeds(char).get(FLY):
+    if not speeds(char).get(SpeedMode.FLY):
         return "its Fly Speed is 0"
     return None
 

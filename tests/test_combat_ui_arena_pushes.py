@@ -14,7 +14,7 @@ from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
 from Combat.Arena.movement import MOVED_KEY
 from Combat.Arena.arena import POSITION_KEY
 from Combat.Arena.geometry import Cell
-from Combat.Arena.terrain import WALL, Spot
+from Combat.Arena.terrain import Ground, Spot
 from Combat.Fight.effect_options import effect_options
 from Combat.Effects.firings import OpportunityAttack
 from Combat.LogFiles import read_json
@@ -158,7 +158,7 @@ def test_the_push_is_undone_with_the_rest_of_the_apply(tmp_path, monkeypatch):
 
 def test_a_push_stopped_by_a_wall_says_so(tmp_path, monkeypatch):
     ui, player, tiger = _fight(tmp_path, monkeypatch)
-    ui.arena_settings.terrain.put(Cell(9, 5), Spot(ground=WALL))
+    ui.arena_settings.terrain.put(Cell(9, 5), Spot(ground=Ground.WALL))
     _cast(ui, monkeypatch, "Thunderwave")
     assert _at(tiger) == Cell(7, 5)
     line = "Tiger stops after 5 of 10 ft.: a wall or an object."

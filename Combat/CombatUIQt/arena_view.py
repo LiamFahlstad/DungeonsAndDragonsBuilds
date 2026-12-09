@@ -61,7 +61,7 @@ from Combat.Arena.arena import ArenaSettings, footprint
 from Combat.Arena.speeds import altitude_ft
 from Combat.Arena.geometry import Cell
 from Combat.Arena.lasting import DEFAULT_AREA_COLOR, LastingArea
-from Combat.Arena.terrain import BRIGHT, DARK, DIFFICULT, WALL, WATER
+from Combat.Arena.terrain import Ground, Light
 from Combat.Effects.sides import on_party_side
 
 from Combat.Fight.player_knowledge import _can_be_seen
@@ -927,11 +927,11 @@ def draw_terrain(scene: QGraphicsScene, settings: ArenaSettings):
     for cell in cells:
         spot = terrain.at(cell)
         tip = "\n".join([shape.cell_name(cell), *terrain.describe(cell)])
-        if spot.ground == WALL:
+        if spot.ground is Ground.WALL:
             item = scene.addPolygon(outline(cell), QPen(_WALL_EDGE), QBrush(_WALL))
-        elif spot.ground == WATER:
+        elif spot.ground is Ground.WATER:
             item = scene.addPolygon(outline(cell), none, QBrush(_WATER))
-        elif spot.ground == DIFFICULT:
+        elif spot.ground is Ground.DIFFICULT:
             item = scene.addPolygon(
                 outline(cell), none, QBrush(_DIFFICULT, Qt.BrushStyle.Dense6Pattern)
             )
@@ -963,9 +963,9 @@ def draw_terrain(scene: QGraphicsScene, settings: ArenaSettings):
             _draw_object(scene, settings, cell, thing)
     for cell in cells:
         light = terrain.at(cell).light
-        if light != BRIGHT:
+        if light is not Light.BRIGHT:
             scene.addPolygon(
-                outline(cell), none, QBrush(_DARKNESS if light == DARK else _DIM)
+                outline(cell), none, QBrush(_DARKNESS if light is Light.DARK else _DIM)
             )
 
 

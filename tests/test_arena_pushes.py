@@ -12,7 +12,7 @@ import pytest
 from Combat.Arena.arena import ArenaSettings
 from Combat.Arena.geometry import Cell
 from Combat.Arena.pushes import PushResult, push_destination, push_order, too_big
-from Combat.Arena.terrain import WALL, Spot
+from Combat.Arena.terrain import Ground, Spot
 from Core.Definitions import CreatureSize
 from Model.Content.CombatEffect import CombatEffect, CombatPush
 
@@ -55,7 +55,7 @@ def test_a_push_stops_short_of_someone_else():
 
 def test_a_push_stops_at_a_wall_and_at_the_maps_edge():
     settings = ArenaSettings()
-    settings.terrain.put(Cell(5, 5), Spot(ground=WALL))
+    settings.terrain.put(Cell(5, 5), Spot(ground=Ground.WALL))
     pusher, goblin = _char("Edmund", 2, 5), _char("Goblin", 3, 5)
     result = _push(goblin, pusher, CombatPush(15), settings=settings)
     assert result == PushResult(Cell(4, 5), 5, "a wall or an object")

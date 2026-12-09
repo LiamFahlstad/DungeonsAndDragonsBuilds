@@ -62,7 +62,7 @@ from typing import Iterable
 from Combat.Arena.areas import AreaOfEffect, AreaShape, area_cells, side_cells, wall_end
 from Combat.Arena.arena import ArenaSettings, footprint
 from Combat.Arena.geometry import Cell
-from Combat.Arena.terrain import NO_COVER, WALL, MapObject, Terrain
+from Combat.Arena.terrain import Ground, MapObject, Terrain
 from Combat.Definitions import ActionCost
 from Model.Content.ActionType import ActionType
 from Model.Content.CombatArea import DEFAULT_TIMING as _DEFAULT_ACTS
@@ -157,8 +157,9 @@ def wall_terrain(name: str, rules: CombatArea | None) -> MapObject | None:
         return None
     if not (rules.blocks or rules.cover or rules.difficult):
         return None
-    cover = rules.cover.value if rules.cover is not None else NO_COVER
-    return MapObject(name, blocks=rules.blocks, difficult=rules.difficult, cover=cover)
+    return MapObject(
+        name, blocks=rules.blocks, difficult=rules.difficult, cover=rules.cover
+    )
 
 
 def record_rules(record: dict, name: str = "") -> CombatArea | None:
@@ -203,7 +204,7 @@ def with_kept_walls(settings: ArenaSettings, chars: Iterable[dict]) -> ArenaSett
     cells = dict(settings.terrain.cells)
     for cell, thing in overlay.items():
         spot = settings.terrain.at(cell)
-        if spot.ground == WALL:
+        if spot.ground is Ground.WALL:
             continue
         if spot.thing is not None and spot.thing.blocks and not thing.blocks:
             continue
@@ -363,30 +364,27 @@ def entered(
     ]
 
 
-# When a kept area acts on a creature (record_timing): as it enters the
-# area, as the area moves onto it (moved, or an Emanation following its
-# caster), and as its turn starts or ends there (CombatArea.acts).
-ENTERS = AreaTiming.ENTERS.value
-MOVED_ONTO = AreaTiming.MOVED_ONTO.value
-STARTS = AreaTiming.STARTS.value
-ENDS = AreaTiming.ENDS.value
-# What an area whose rules say none of these does: what the reminders said
-# before step 24, a creature entering it or starting its turn in it.
-DEFAULT_TIMING = frozenset(when.value for when in _DEFAULT_ACTS)
+# When a kept area acts on a creature (record_timing, AreaTiming): as it
+# enters the area, as the area moves onto it (moved, or an Emanation
+# following its caster), and as its turn starts or ends there
+# (CombatArea.acts). What an area whose rules say none of these does: what
+# the reminders said before step 24, a creature entering it or starting its
+# turn in it.
+DEFAULT_TIMING = frozenset(_DEFAULT_ACTS)
 _ACTION_NAMES = {
     ActionType.ACTION: ActionCost.ACTION,
     ActionType.BONUS_ACTION: ActionCost.BONUS_ACTION,
 }
 
 
-def area_timing(rules: CombatArea | None) -> frozenset[str]:
+def area_timing(rules: CombatArea | None) -> frozenset[AreaTiming]:
     """When an area with `rules` acts on a creature: ENTERS, MOVED_ONTO,
     STARTS and ENDS as its `acts` say (Moonbeam's ENTERS, MOVED_ONTO and
     ENDS), DEFAULT_TIMING for rules that say none, or none."""
     return rules.timing if rules is not None else DEFAULT_TIMING
 
 
-def record_timing(record: dict, name: str = "") -> frozenset[str]:
+def record_timing(record: dict, name: str = "") -> frozenset[AreaTiming]:
     """When a kept area acts on a creature, as its rules say (record_rules)."""
     return area_timing(record_rules(record, name))
 
@@ -398,7 +396,7 @@ class MoveRule:
     its rules don't say)."""
 
     feet: int | None = None
-    action: str | None = None
+    action: ActionCost | None = None
 
     @property
     def text(self) -> str:
@@ -430,10 +428,10 @@ def record_move(record: dict, name: str = "") -> MoveRule:
 
 # What each time an area acts is called on its button.
 _WHEN_TEXT = {
-    ENTERS: "entered it",
-    MOVED_ONTO: "it moved onto them",
-    STARTS: "starts its turn in it",
-    ENDS: "ended its turn in it",
+    AreaTiming.ENTERS: "entered it",
+    AreaTiming.MOVED_ONTO: "it moved onto them",
+    AreaTiming.STARTS: "starts its turn in it",
+    AreaTiming.ENDS: "ended its turn in it",
 }
 
 
@@ -449,7 +447,7 @@ class AreaPrompt:
     target: dict
     area: str
     key: str
-    when: str
+    when: AreaTiming
     pick: str = ""
     # A turn that ended by a wall's damaging side, not in the wall (step 25).
     beside: bool = False

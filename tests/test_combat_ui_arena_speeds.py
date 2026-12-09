@@ -11,7 +11,7 @@ from PyQt6.QtWidgets import QComboBox, QDialog, QPushButton, QSpinBox
 from Combat.Arena.movement import MOVED_KEY
 from Combat.Arena.arena import POSITION_KEY, distance_ft
 from Combat.Arena.geometry import Cell
-from Combat.Arena.speeds import ALTITUDE_KEY, FLY, MODE_KEY, WALK, speeds
+from Combat.Arena.speeds import ALTITUDE_KEY, MODE_KEY, SpeedMode, speeds
 from Combat.CombatUIQt.arena_view import token_rows
 from Combat.Fight.effect_options import effect_options
 from Combat.Combatants import Pirate
@@ -76,8 +76,8 @@ def _bar(ui):
 
 def _fly(ui, char: dict):
     _, mode, _ = _bar(ui)
-    mode.setCurrentIndex(mode.findData(FLY))
-    assert char.get(MODE_KEY) == FLY
+    mode.setCurrentIndex(mode.findData(SpeedMode.FLY))
+    assert char.get(MODE_KEY) == SpeedMode.FLY
 
 
 def test_the_speed_bar_offers_the_sources_speeds(fight):
@@ -88,7 +88,7 @@ def test_the_speed_bar_offers_the_sources_speeds(fight):
         "Walk 10 ft.",
         "Fly 80 ft.",
     ]
-    assert mode.currentData() == WALK and altitude.isHidden()
+    assert mode.currentData() == SpeedMode.WALK and altitude.isHidden()
     ui._select_character(pirate)  # one speed: no bar
     ui._refresh_views()
     assert bar.isHidden()
@@ -142,12 +142,12 @@ def test_it_lands_before_it_walks(fight):
     _fly(ui, eagle)
     _, mode, altitude = _bar(ui)
     altitude.setValue(20)
-    mode.setCurrentIndex(mode.findData(WALK))
-    assert eagle[MODE_KEY] == FLY, "refused"
+    mode.setCurrentIndex(mode.findData(SpeedMode.WALK))
+    assert eagle[MODE_KEY] == SpeedMode.FLY, "refused"
     assert "bring it down to 0 ft. to land first" in ui._status_label.text()
-    assert mode.currentData() == FLY, "the bar shows it still flying"
+    assert mode.currentData() == SpeedMode.FLY, "the bar shows it still flying"
     altitude.setValue(0)
-    mode.setCurrentIndex(mode.findData(WALK))
+    mode.setCurrentIndex(mode.findData(SpeedMode.WALK))
     assert MODE_KEY not in eagle
 
 
@@ -185,14 +185,14 @@ def test_the_fly_spell_gives_a_fly_speed_and_falling_follows_its_end(
     fight, monkeypatch
 ):
     ui, eagle, pirate, rowan = fight
-    assert FLY not in speeds(rowan)
+    assert SpeedMode.FLY not in speeds(rowan)
     _cast_fly_on(ui, monkeypatch, rowan, rowan)
     assert "Fly" in rowan["conditions"]
-    assert speeds(rowan)[FLY] == 60
+    assert speeds(rowan)[SpeedMode.FLY] == 60
     ui._select_character(rowan)
     ui._refresh_views()
     _, mode, altitude = _bar(ui)
-    assert mode.itemText(mode.findData(FLY)) == "Fly 60 ft. (hover)"
+    assert mode.itemText(mode.findData(SpeedMode.FLY)) == "Fly 60 ft. (hover)"
     _fly(ui, rowan)
     altitude.setValue(20)
     ui._add_condition_to(rowan, "Prone")

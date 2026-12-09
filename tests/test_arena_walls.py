@@ -29,8 +29,6 @@ from Combat.Arena.geometry import Cell
 from Combat.Arena.lasting import (
     AREA_KEY,
     AreaPrompt,
-    ENDS,
-    ENTERS,
     area_record,
     area_timing,
     areas_beside,
@@ -39,9 +37,9 @@ from Combat.Arena.lasting import (
     wall_terrain,
     with_kept_walls,
 )
-from Combat.Arena.terrain import HALF, THREE_QUARTERS, TOTAL, WALL, MapObject, Spot
+from Combat.Arena.terrain import Ground, MapObject, Spot
 from Combat.Fight.effect_options import _spell_named
-from Model.Content.CombatArea import CombatArea
+from Model.Content.CombatArea import AreaCover, AreaTiming, CombatArea
 from Model.Content.CombatAreaText import parse_area as read_area
 
 SETTINGS = ArenaSettings()  # 24 x 16 cells of 5 ft., Manhattan
@@ -108,7 +106,7 @@ def test_only_wall_of_fire_has_a_damaging_side():
 
 def test_wall_of_fire_acts_as_a_creature_enters_it_or_ends_its_turn():
     timing = area_timing(_rules("Wall of Fire"))
-    assert ENTERS in timing and ENDS in timing
+    assert AreaTiming.ENTERS in timing and AreaTiming.ENDS in timing
 
 
 def test_a_lights_radius_is_no_area():
@@ -169,7 +167,7 @@ def test_a_wall_has_no_point_of_origin_to_be_cut_off_from():
     """A painted wall doesn't stop a wall cast across it, as it would a
     Fireball's spread."""
     settings = ArenaSettings()
-    settings.terrain.put(Cell(4, 5), Spot(ground=WALL))
+    settings.terrain.put(Cell(4, 5), Spot(ground=Ground.WALL))
     assert Cell(6, 5) in area_cells(
         WALL_OF_FIRE, None, Cell(2, 5), settings, Cell(8, 5)
     )
@@ -234,7 +232,9 @@ def test_wall_of_fire_keeps_its_side_and_who_ends_a_turn_by_it():
     assert [a.name for a in areas_beside(by_it, areas, SETTINGS)] == ["Wall of Fire"]
     assert areas_beside(in_it, areas, SETTINGS) == [], "in it, not beside it"
     assert areas_beside(far, areas, SETTINGS) == []
-    prompt = AreaPrompt(caster, by_it, "Wall of Fire", areas[0].key, ENDS, beside=True)
+    prompt = AreaPrompt(
+        caster, by_it, "Wall of Fire", areas[0].key, AreaTiming.ENDS, beside=True
+    )
     assert prompt.prompt == (
         "Clover's Wall of Fire on Goblin (ended its turn by its damaging side)"
     )
@@ -251,9 +251,11 @@ def test_a_walls_cover_origin_is_itself():
 
 def test_what_each_wall_is_as_terrain():
     force = wall_terrain("Wall of Force", _rules("Wall of Force"))
-    assert force == MapObject("Wall of Force", blocks=True, cover=TOTAL)
+    assert force == MapObject("Wall of Force", blocks=True, cover=AreaCover.TOTAL)
     blades = wall_terrain("Blade Barrier", _rules("Blade Barrier"))
-    assert blades == MapObject("Blade Barrier", difficult=True, cover=THREE_QUARTERS)
+    assert blades == MapObject(
+        "Blade Barrier", difficult=True, cover=AreaCover.THREE_QUARTERS
+    )
     assert wall_terrain("Wall of Fire", _rules("Wall of Fire")) is None
     assert wall_terrain("Wall of Thorns", _rules("Wall of Thorns")) is None
 
@@ -299,9 +301,9 @@ def test_no_wall_leaves_the_map_as_it_is():
 
 def test_what_is_painted_under_a_wall_stays_painted():
     settings = ArenaSettings()
-    settings.terrain.put(Cell(6, 3), Spot(ground=WALL))
+    settings.terrain.put(Cell(6, 3), Spot(ground=Ground.WALL))
     settings.terrain.put(Cell(6, 4), Spot(height_ft=10))
-    barrel = MapObject("Barrel", blocks=True, cover=HALF)
+    barrel = MapObject("Barrel", blocks=True, cover=AreaCover.HALF)
     settings.terrain.put(Cell(6, 7), Spot(thing=barrel))
     blades = AreaOfEffect(AreaShape.WALL, 100, 5)
     record = area_record(
@@ -314,7 +316,7 @@ def test_what_is_painted_under_a_wall_stays_painted():
         end=Cell(6, 15),
     )
     ruled = with_kept_walls(settings, [_caster_with(record, name="Blade Barrier")])
-    assert ruled.terrain.at(Cell(6, 3)).ground == WALL
+    assert ruled.terrain.at(Cell(6, 3)).ground == Ground.WALL
     assert ruled.terrain.at(Cell(6, 4)).height_ft == 10
     thing = ruled.terrain.at(Cell(6, 4)).thing
     assert thing is not None and thing.name == "Blade Barrier"

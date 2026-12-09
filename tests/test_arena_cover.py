@@ -27,26 +27,19 @@ from Combat.Arena.cover import (
 )
 from Combat.Arena.geometry import SQUARE_GRID, Cell
 from Combat.Arena.lasting import area_record, record_origin
-from Combat.Arena.terrain import (
-    HALF,
-    NO_COVER,
-    THREE_QUARTERS,
-    TOTAL,
-    WALL,
-    MapObject,
-    Spot,
-)
+from Combat.Arena.terrain import Ground, MapObject, Spot
 from Combat.Fight.effect_options import _spell_named, read_effect_text
 from Combat.Effects.armor_class import armor_class
 from Combat.Effects.roll_plans import RollBonus, save_plan
 from Core.Dice import Dice
 from Combat.Effects.roll_modes import NEUTRAL
+from Model.Content.CombatArea import AreaCover
 
-BARREL = Spot(thing=MapObject("Barrel", blocks=True, cover=HALF))
-PILLAR = Spot(thing=MapObject("Pillar", blocks=True, cover=THREE_QUARTERS))
-DOOR = Spot(thing=MapObject("Door", blocks=True, cover=TOTAL))
-TABLE = Spot(thing=MapObject("Table", difficult=True, cover=HALF))
-STONE = Spot(ground=WALL)
+BARREL = Spot(thing=MapObject("Barrel", blocks=True, cover=AreaCover.HALF))
+PILLAR = Spot(thing=MapObject("Pillar", blocks=True, cover=AreaCover.THREE_QUARTERS))
+DOOR = Spot(thing=MapObject("Door", blocks=True, cover=AreaCover.TOTAL))
+TABLE = Spot(thing=MapObject("Table", difficult=True, cover=AreaCover.HALF))
+STONE = Spot(ground=Ground.WALL)
 
 
 def _monster(name: str, at, size: str = "Medium", **keys: Any) -> dict:
@@ -111,7 +104,7 @@ def test_open_ground_gives_none():
 def test_a_barrel_between_gives_half_cover():
     archer, goblin = _player("Archer", (0, 0)), _monster("Goblin", (4, 0))
     reading = _cover(_settings({(2, 0): BARREL}), archer, goblin)
-    assert (reading.degree, reading.by) == (HALF, "Barrel at C1")
+    assert (reading.degree, reading.by) == (AreaCover.HALF, "Barrel at C1")
     assert reading.state == "Half Cover"
     assert reading.text == "Half Cover from Barrel at C1: +2 AC and DEX saves"
 
@@ -133,7 +126,7 @@ def test_a_wall_and_a_closed_door_are_total_cover():
 def test_only_the_most_protective_degree_counts():
     archer, goblin = _player("Archer", (0, 0)), _monster("Goblin", (5, 0))
     reading = _cover(_settings({(1, 0): BARREL, (3, 0): PILLAR}), archer, goblin)
-    assert (reading.degree, reading.by) == (THREE_QUARTERS, "Pillar at D1")
+    assert (reading.degree, reading.by) == (AreaCover.THREE_QUARTERS, "Pillar at D1")
 
 
 def test_a_creature_in_the_way_gives_half_cover_friend_or_foe():
@@ -141,7 +134,7 @@ def test_a_creature_in_the_way_gives_half_cover_friend_or_foe():
     friend = _player("Friend", (2, 0))
     foe = _monster("Other goblin", (2, 0))
     assert _cover(_settings(), archer, goblin, friend).by == "Friend"
-    assert _cover(_settings(), archer, goblin, foe).degree == HALF
+    assert _cover(_settings(), archer, goblin, foe).degree == AreaCover.HALF
 
 
 def test_a_creature_down_at_0_hp_gives_none():
@@ -250,7 +243,7 @@ def test_sacred_flame_and_the_bypass_cover_feats_ignore_cover():
         "Your attack rolls for spells ignore Half Cover and Three-Quarters Cover."
     )
     assert not ignores_cover("A target with Half Cover has a +2 bonus.")
-    assert NO_COVER_READING.degree == NO_COVER
+    assert NO_COVER_READING.degree is None
 
 
 # ---------------------------------------------------------------------------

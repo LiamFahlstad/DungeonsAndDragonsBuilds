@@ -23,7 +23,7 @@ from Combat.Arena.arena import ArenaSettings
 from Combat.Arena.walking import reachable
 from Combat.Arena.geometry import Cell
 from Combat.Arena.grapples import dragged_to, stretched
-from Combat.Arena.terrain import WALL, Spot
+from Combat.Arena.terrain import Ground, Spot
 
 
 def _char(name: str, col: int | None, row: int = 5, **extra) -> dict:
@@ -85,7 +85,7 @@ def test_the_dragged_creature_keeps_its_place_beside_the_grappler():
 
 def test_the_dragged_creature_goes_round_a_wall_within_the_grapple():
     settings = ArenaSettings()
-    settings.terrain.put(Cell(8, 5), Spot(ground=WALL))
+    settings.terrain.put(Cell(8, 5), Spot(ground=Ground.WALL))
     edmund = _char("Edmund", 7)
     goblin = _held("Goblin", 11, "Edmund")
     to = dragged_to(goblin, edmund, Cell(10, 5), [edmund, goblin], settings)

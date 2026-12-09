@@ -34,7 +34,7 @@ from Combat.Arena.arena import ArenaSettings, distance_ft, footprint
 from Combat.Arena.cover import cover_from
 from Combat.Arena.geometry import Cell
 from Combat.Arena.lasting import ACTIVE_SPELLS_KEY, AREA_KEY, record_cells, record_rules
-from Combat.Arena.terrain import DARK as PAINTED_DARK
+from Combat.Arena.terrain import Light
 from Combat.Effects.modifiers import has_condition, modifiers_on
 from Combat.Effects.sight import UNKNOWN, Seen
 from Core.Definitions import Condition, Sense
@@ -45,10 +45,7 @@ from Model.Content.CombatModifiers import Vision
 # What a space is to sight, from the least hidden: Darkness (Darkvision and
 # Truesight see in it), magical Darkness Darkvision can't see through
 # (Truesight only) and a Heavily Obscured fog (no sight but Blindsight).
-DARKNESS = AreaSight.DARKNESS.value
-DEEP_DARKNESS = AreaSight.DEEP_DARKNESS.value
-FOG = AreaSight.HEAVILY_OBSCURED.value
-_STRENGTH = (DARKNESS, DEEP_DARKNESS, FOG)
+_STRENGTH = (AreaSight.DARKNESS, AreaSight.DEEP_DARKNESS, AreaSight.HEAVILY_OBSCURED)
 
 # A stat block's field for each sense's range (its `senses` text is only
 # shown).
@@ -65,32 +62,30 @@ _VISION_FIELDS = {
 }
 
 
-def area_obscures(rules: CombatArea | None) -> str | None:
+def area_obscures(rules: CombatArea | None) -> AreaSight | None:
     """What an area with `rules` makes its space to sight (its `obscures`):
     DEEP_DARKNESS (the Darkness spell: "Darkvision can't see through it"),
-    DARKNESS (Hunger of Hadar's "Sphere of Darkness"), FOG (Fog Cloud,
-    Stinking Cloud), or None."""
-    if rules is None or rules.obscures is None:
-        return None
-    return rules.obscures.value
+    DARKNESS (Hunger of Hadar's "Sphere of Darkness"), HEAVILY_OBSCURED
+    (Fog Cloud, Stinking Cloud), or None."""
+    return rules.obscures if rules is not None else None
 
 
-def _stronger(a: str | None, b: str) -> str:
+def _stronger(a: AreaSight | None, b: AreaSight) -> AreaSight:
     return b if a is None or _STRENGTH.index(b) > _STRENGTH.index(a) else a
 
 
 def obscured_cells(
     settings: ArenaSettings, chars: Iterable[dict]
-) -> dict[Cell, tuple[str, str]]:
+) -> dict[Cell, tuple[AreaSight, str]]:
     """Each cell sight can't plainly see into, with what it is and what
-    makes it so: (DARKNESS, "Darkness at C4") for painted Darkness, (FOG,
-    "Clover's Fog Cloud") for a kept area; the most hiding one where
-    several are."""
+    makes it so: (DARKNESS, "Darkness at C4") for painted Darkness,
+    (HEAVILY_OBSCURED, "Clover's Fog Cloud") for a kept area; the most
+    hiding one where several are."""
     shape = settings.distance_rule.shape
-    found: dict[Cell, tuple[str, str]] = {
-        cell: (DARKNESS, f"Darkness at {shape.cell_name(cell)}")
+    found: dict[Cell, tuple[AreaSight, str]] = {
+        cell: (AreaSight.DARKNESS, f"Darkness at {shape.cell_name(cell)}")
         for cell, spot in settings.terrain.cells.items()
-        if spot.light == PAINTED_DARK
+        if spot.light is Light.DARK
     }
     for char in chars:
         for entry in char.get(ACTIVE_SPELLS_KEY) or []:
@@ -227,9 +222,9 @@ def _seen_in_light(
         if here is None:
             return Seen(True, how)
         kind, what = here
-        if kind == DARKNESS and darkvision:
+        if kind is AreaSight.DARKNESS and darkvision:
             through.append(_sense_text(ranges, Sense.DARKVISION))
-        elif kind in (DARKNESS, DEEP_DARKNESS) and truesight:
+        elif kind in (AreaSight.DARKNESS, AreaSight.DEEP_DARKNESS) and truesight:
             through.append(_sense_text(ranges, Sense.TRUESIGHT))
         elif not why:
             why = what

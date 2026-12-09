@@ -12,16 +12,12 @@ from Combat.Arena.lasting import (
     AREA_KEY,
     DEFAULT_AREA_COLOR,
     DEFAULT_TIMING,
-    ENDS,
-    ENTERS,
-    MOVED_ONTO,
-    STARTS,
     AreaPrompt,
     LastingArea,
     MoveRule,
+    area_key,
     area_record,
     area_timing,
-    area_key,
     areas_at,
     areas_holding,
     entered,
@@ -198,10 +194,20 @@ def _timing(text: str) -> set[str]:
 
 def test_when_an_area_acts_is_drafted_from_its_text():
     """For writing a spell's class (Model/Content/CombatAreaText.py)."""
-    assert _timing(MOONBEAM_TEXT) == {ENTERS, MOVED_ONTO, ENDS}
-    assert _timing(FLAMING_SPHERE_TEXT) == {MOVED_ONTO, ENDS}
-    assert _timing(WEB_TEXT) == {ENTERS, MOVED_ONTO, STARTS}
-    assert _timing("Any creature that starts its turn in the area") == {STARTS}
+    assert _timing(MOONBEAM_TEXT) == {
+        AreaTiming.ENTERS,
+        AreaTiming.MOVED_ONTO,
+        AreaTiming.ENDS,
+    }
+    assert _timing(FLAMING_SPHERE_TEXT) == {AreaTiming.MOVED_ONTO, AreaTiming.ENDS}
+    assert _timing(WEB_TEXT) == {
+        AreaTiming.ENTERS,
+        AreaTiming.MOVED_ONTO,
+        AreaTiming.STARTS,
+    }
+    assert _timing("Any creature that starts its turn in the area") == {
+        AreaTiming.STARTS
+    }
     assert read_timing("") == ()
 
 
@@ -213,14 +219,22 @@ def test_how_an_area_moves_is_drafted_from_its_text():
 
 def test_when_an_area_acts_is_its_rules():
     moonbeam = SpellFactory.create("Moonbeam").combat_area
-    assert area_timing(moonbeam) == {ENTERS, MOVED_ONTO, ENDS}
+    assert area_timing(moonbeam) == {
+        AreaTiming.ENTERS,
+        AreaTiming.MOVED_ONTO,
+        AreaTiming.ENDS,
+    }
     sphere = SpellFactory.create("Flaming Sphere").combat_area
-    assert area_timing(sphere) == {MOVED_ONTO, ENDS}
+    assert area_timing(sphere) == {AreaTiming.MOVED_ONTO, AreaTiming.ENDS}
     web = SpellFactory.create("Web").combat_area
-    assert area_timing(web) == {ENTERS, MOVED_ONTO, STARTS}
+    assert area_timing(web) == {
+        AreaTiming.ENTERS,
+        AreaTiming.MOVED_ONTO,
+        AreaTiming.STARTS,
+    }
     plain = CombatArea(CombatAreaShape.SPHERE, 20)
     assert area_timing(plain) == area_timing(None) == DEFAULT_TIMING
-    assert DEFAULT_TIMING == {ENTERS, STARTS}
+    assert DEFAULT_TIMING == {AreaTiming.ENTERS, AreaTiming.STARTS}
 
 
 def test_how_an_area_moves_is_its_rules():
@@ -247,7 +261,7 @@ def test_a_kept_area_keeps_its_rules():
     record = area_record(MOONBEAM, cleric, Cell(8, 8), SETTINGS, rules=rules)
     assert json.loads(json.dumps(record)) == record, "plain JSON"
     assert record_rules(record) == rules
-    assert record_timing(record) == {ENDS}
+    assert record_timing(record) == {AreaTiming.ENDS}
     assert record_move(record) == MoveRule(60, "Action")
     bare = area_record(MOONBEAM, cleric, Cell(8, 8), SETTINGS)
     assert record_rules(bare) is None and record_timing(bare) == DEFAULT_TIMING
@@ -259,7 +273,11 @@ def test_a_kept_area_from_before_its_rules_were_kept_takes_its_spells():
     cleric = _at("Clover", 2, 2)
     record = area_record(MOONBEAM, cleric, Cell(8, 8), SETTINGS, pick="Moonbeam")
     del record["rules"]
-    assert record_timing(record) == {ENTERS, MOVED_ONTO, ENDS}
+    assert record_timing(record) == {
+        AreaTiming.ENTERS,
+        AreaTiming.MOVED_ONTO,
+        AreaTiming.ENDS,
+    }
     record["pick"] = ""
     assert record_move(record, "Flaming Sphere") == MoveRule(30, "Bonus Action")
     assert record_rules(record, "Not a spell") is None
@@ -267,12 +285,12 @@ def test_a_kept_area_from_before_its_rules_were_kept_takes_its_spells():
 
 def test_an_area_prompt_names_whose_area_whom_and_when():
     clover, goblin = {"name": "Clover"}, {"name": "Goblin"}
-    prompt = AreaPrompt(clover, goblin, "Moonbeam", "k1", ENTERS)
+    prompt = AreaPrompt(clover, goblin, "Moonbeam", "k1", AreaTiming.ENTERS)
     assert prompt.caster == "Clover"
     assert prompt.prompt == "Clover's Moonbeam on Goblin (entered it)"
-    assert AreaPrompt(clover, goblin, "Web", "k2", STARTS).prompt == (
+    assert AreaPrompt(clover, goblin, "Web", "k2", AreaTiming.STARTS).prompt == (
         "Clover's Web on Goblin (starts its turn in it)"
     )
-    assert AreaPrompt(clover, goblin, "Moonbeam", "k1", ENDS).prompt == (
+    assert AreaPrompt(clover, goblin, "Moonbeam", "k1", AreaTiming.ENDS).prompt == (
         "Clover's Moonbeam on Goblin (ended its turn in it)"
     )

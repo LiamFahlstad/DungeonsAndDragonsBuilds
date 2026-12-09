@@ -28,7 +28,7 @@ from Combat.Arena.placement import can_end_at
 from Combat.Arena.walking import move_cost, reachable
 from Combat.Arena.movement import movement_rules, stand_up_ft
 from Combat.Arena.geometry import Cell
-from Combat.Arena.terrain import DIFFICULT, WALL, Spot
+from Combat.Arena.terrain import Ground, Spot
 from Combat.Effects.active_effects import give_modifiers
 from Core.Definitions import Ability
 from Model.Content.CombatModifiers import (
@@ -132,7 +132,7 @@ _INCORPOREAL = [MonsterAbility("Incorporeal Movement", "...")]
 
 def test_a_ghost_moves_through_creatures_and_walls_as_difficult_terrain():
     settings = ArenaSettings(width=10, height=1)
-    settings.terrain.put(Cell(3, 0), Spot(ground=WALL))
+    settings.terrain.put(Cell(3, 0), Spot(ground=Ground.WALL))
     fighter = _player("Fighter", (1, 0))
     ghost = _monster("Ghost", (0, 0), traits=_INCORPOREAL)
     reach = reachable(ghost, [ghost, fighter], settings, 30)
@@ -169,7 +169,7 @@ def test_a_swarm_ends_its_move_on_a_creature_and_a_creature_on_it():
 
 def _rubble_and_an_enemy() -> tuple[ArenaSettings, dict]:
     settings = ArenaSettings(width=10, height=1)
-    settings.terrain.put(Cell(1, 0), Spot(ground=DIFFICULT))
+    settings.terrain.put(Cell(1, 0), Spot(ground=Ground.DIFFICULT))
     return settings, _monster("Goblin", (3, 0), "Medium")
 
 

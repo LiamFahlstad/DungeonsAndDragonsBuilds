@@ -123,10 +123,6 @@ from Combat.Arena.lasting import (
     ACTIVE_SPELLS_KEY,
     AREA_KEY,
     DEFAULT_AREA_COLOR,
-    ENDS,
-    ENTERS,
-    MOVED_ONTO,
-    STARTS,
     AreaPrompt,
     LastingArea,
     area_key,
@@ -150,22 +146,19 @@ from Combat.Arena.grapples import dragged_to, stretched
 from Combat.Arena.pushes import push_destination, push_order, too_big
 from Combat.Arena.speeds import (
     ALTITUDE_KEY,
-    FLY,
-    LABELS,
     MAX_ALTITUDE_FT,
     MODE_KEY,
-    SPEED_NAMES,
-    VERBS,
-    WALK,
+    SpeedMode,
     altitude_ft,
     hovers,
     mode_of,
     speed_of_mode,
     speeds,
 )
-from Combat.Arena.terrain import BRIGHT, DARK, DIM, OBSCURED, MapObject
+from Combat.Arena.terrain import Light, MapObject
 from Combat.Effects.firings import OpportunityAttack
 from Combat.Effects.modifiers import has_condition
+from Model.Content.CombatArea import AreaTiming
 from Model.Content.CombatEffect import CombatPush
 from Model.Content.StandardActions import DISENGAGE
 from Core.Definitions import Condition
@@ -332,11 +325,11 @@ class ArenaMixin(CombatWindowState):
         self._move_mode.blockSignals(True)
         self._move_mode.clear()
         for key, feet in have.items():
-            hover = " (hover)" if key == FLY and hovers(char) else ""
-            self._move_mode.addItem(f"{LABELS[key]} {feet} ft.{hover}", key)
+            hover = " (hover)" if key is SpeedMode.FLY and hovers(char) else ""
+            self._move_mode.addItem(f"{key.label} {feet} ft.{hover}", key)
         self._move_mode.setCurrentIndex(max(0, self._move_mode.findData(mode)))
         self._move_mode.blockSignals(False)
-        flying = mode == FLY
+        flying = mode is SpeedMode.FLY
         self._altitude_label.setVisible(flying)
         self._move_altitude.setVisible(flying)
         self._move_altitude.blockSignals(True)
@@ -346,8 +339,10 @@ class ArenaMixin(CombatWindowState):
 
     def _move_mode_picked(self):
         char = self.selected_character
-        mode = self._move_mode.currentData()
-        if char is not None and mode and mode != mode_of(char):
+        data = self._move_mode.currentData()
+        # Qt hands the item's data back as plain text.
+        mode = SpeedMode(data) if data else None
+        if char is not None and mode is not None and mode is not mode_of(char):
             self._set_move_mode(char, mode)
 
     def _altitude_picked(self):
@@ -356,28 +351,29 @@ class ArenaMixin(CombatWindowState):
             self._set_altitude(char, self._move_altitude.value())
 
     @undoable
-    def _set_move_mode(self, char: dict, mode: str):
+    def _set_move_mode(self, char: dict, mode: SpeedMode):
         """Char moves by `mode` from now on (one undo step): what it has
         moved this turn counts against that speed (Rules Glossary, Speed).
         It can't stop flying while it's aloft: it lands first. A GM-only
         log line says what's left."""
         name = char["name"]
-        if mode_of(char) == FLY and mode != FLY and altitude_ft(char) > 0:
+        flying = mode_of(char) is SpeedMode.FLY
+        if flying and mode is not SpeedMode.FLY and altitude_ft(char) > 0:
             self._show_status(
                 f"{name} is {altitude_ft(char)} ft. up: bring it down to 0 ft."
                 " to land first."
             )
             self._refresh_views()
             return
-        if mode == WALK:
+        if mode is SpeedMode.WALK:
             char.pop(MODE_KEY, None)
         else:
-            char[MODE_KEY] = mode
-        if mode != FLY:
+            char[MODE_KEY] = mode.value
+        if mode is not SpeedMode.FLY:
             char.pop(ALTITUDE_KEY, None)
         speed = speed_of_mode(char)
         left = remaining_ft(char)
-        line = f"{name} moves by its {SPEED_NAMES[mode_of(char)]} now" + (
+        line = f"{name} moves by its {mode_of(char).rule_name} now" + (
             f" ({speed} ft.; {left} ft. left this turn)." if speed is not None else "."
         )
         self._log_event(line, character=name, public=False)
@@ -391,7 +387,7 @@ class ArenaMixin(CombatWindowState):
         put in use; going past its movement is warned about, not refused,
         as a walk's is (Q2)."""
         name = char["name"]
-        if mode_of(char) != FLY:
+        if mode_of(char) is not SpeedMode.FLY:
             return
         before = altitude_ft(char)
         change = abs(feet - before)
@@ -1256,7 +1252,7 @@ class ArenaMixin(CombatWindowState):
             text = f"{who} is in {owner}'s {area} now."
             self._log_event(text, character=who, public=False)
             lines.append(text)
-            self._area_entered(who, owner, area, MOVED_ONTO)
+            self._area_entered(who, owner, area, AreaTiming.MOVED_ONTO)
         self._show_status(" ".join(lines))
         self._refresh_views()
 
@@ -1401,7 +1397,7 @@ class ArenaMixin(CombatWindowState):
             if movement is not None and char[MOVED_KEY] > movement:
                 with_dash = f" ({movement} ft. with its {_dashes_text(char)})"
                 warnings.append(
-                    f"{name} moved {char[MOVED_KEY]} ft., {SPEED_NAMES[mode]}"
+                    f"{name} moved {char[MOVED_KEY]} ft., {mode.rule_name}"
                     f" {speed} ft." + (with_dash if dashes(char) else "")
                 )
             # Dragged first: the creature it holds is still beside it when
@@ -1430,7 +1426,8 @@ class ArenaMixin(CombatWindowState):
             line = f"{who} enters {caster}'s {area}."
             self._log_event(line, character=who, public=False)
             warnings.append(line)
-            self._area_entered(who, caster, area, ENTERS if who == name else MOVED_ONTO)
+            when = AreaTiming.ENTERS if who == name else AreaTiming.MOVED_ONTO
+            self._area_entered(who, caster, area, when)
         for hazard in hazards_under(char, settings):
             if hazard not in hazards_before:
                 line = f"{name} enters a hazard: {hazard}."
@@ -1728,8 +1725,8 @@ class ArenaMixin(CombatWindowState):
         settings = self._map_settings()
         areas = lasting_areas(self.characters, settings)
         for when, chars, verb in (
-            (ENDS, ended or [], "ends"),
-            (STARTS, group, "starts"),
+            (AreaTiming.ENDS, ended or [], "ends"),
+            (AreaTiming.STARTS, group, "starts"),
         ):
             for char in chars:
                 if self._char_death_state(char) == "dead":
@@ -1742,7 +1739,7 @@ class ArenaMixin(CombatWindowState):
                 # By a wall's damaging side (Wall of Fire): as a turn ends.
                 beside = (
                     areas_beside(char, areas, settings)
-                    if areas and when == ENDS
+                    if areas and when is AreaTiming.ENDS
                     else []
                 )
                 for area in beside:
@@ -1754,7 +1751,9 @@ class ArenaMixin(CombatWindowState):
                     )
                     self._log_event(line, character=char["name"], public=False)
                 names = [area.title for area in holding]
-                hazards = hazards_under(char, settings) if when == STARTS else []
+                hazards = (
+                    hazards_under(char, settings) if when is AreaTiming.STARTS else []
+                )
                 if not names and not hazards:
                     continue
                 line = (
@@ -1766,7 +1765,7 @@ class ArenaMixin(CombatWindowState):
                         f"{char['name']} starts its turn in {', '.join(hazards)}."
                     )
 
-    def _area_entered(self, who: str, caster: str, area: str, when: str):
+    def _area_entered(self, who: str, caster: str, area: str, when: AreaTiming):
         """`who` is in caster's kept area `area` now (walked in, ENTERS, or
         the area came onto it, MOVED_ONTO): its button, when its rules act
         then, kept with the hit prompts for the rest of the turn."""
@@ -1788,7 +1787,7 @@ class ArenaMixin(CombatWindowState):
         self,
         key: str,
         char: dict,
-        when: str,
+        when: AreaTiming,
         prompts: list,
         also: Iterable = (),
         beside: bool = False,
@@ -1910,9 +1909,9 @@ def obscured_text(char: dict, settings: ArenaSettings) -> str:
     if not cells:
         return ""
     lights = {settings.terrain.at(cell).light for cell in cells}
-    if BRIGHT in lights:
+    if Light.BRIGHT in lights:
         return ""
-    return OBSCURED[DIM] if DIM in lights else OBSCURED[DARK]
+    return Light.DIM.obscured if Light.DIM in lights else Light.DARK.obscured
 
 
 def area_reading(option: EffectOption | None) -> tuple[AreaOfEffect | None, int | None]:
@@ -1999,7 +1998,7 @@ def move_line(
     walked: bool,
     speed: int | None,
     settings: ArenaSettings,
-    mode: str = WALK,
+    mode: SpeedMode = SpeedMode.WALK,
 ) -> str:
     """The encounter log's line for char's move from `start` to `to`, which
     cost `feet` (char's "moved_ft" already counts it): "Clover moves from A7
@@ -2011,7 +2010,7 @@ def move_line(
     where = f"from {shape.cell_name(start) if start else '?'} to {shape.cell_name(to)}"
     name = char["name"]
     head = (
-        f"{name} {VERBS[mode]} {where}"
+        f"{name} {mode.verb} {where}"
         if walked
         else f"{name} goes {where}, with no way to walk there"
     )
@@ -2021,7 +2020,7 @@ def move_line(
     moved = int(char.get(MOVED_KEY, 0))
     # With a Dash, its Speed more (movement_ft).
     total = speed + dashes(char) * (walking_speed_ft(char) or speed)
-    speed_name = SPEED_NAMES[mode]
+    speed_name = mode.rule_name
     of = f"its {total} ft. with its {_dashes_text(char)}" if dashes(char) else ""
     if moved < total:
         left = f"{total - moved} of {total} ft. left this turn"

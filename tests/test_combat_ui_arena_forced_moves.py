@@ -20,7 +20,7 @@ from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
 from Combat.Arena.movement import MOVED_KEY
 from Combat.Arena.arena import POSITION_KEY
 from Combat.Arena.geometry import Cell
-from Combat.Arena.terrain import WALL, MapObject, Spot
+from Combat.Arena.terrain import Ground, MapObject, Spot
 from Combat.CombatUIQt.arena_view import MoveKind, move_kind
 from Combat.Effects.firings import OpportunityAttack
 from Combat.LogFiles import read_json
@@ -136,7 +136,7 @@ def test_a_teleport_or_a_push_cant_end_on_someone_or_a_wall(tmp_path, kind):
     ui._move_combatant(player, Cell(7, 6), kind)  # in the Tiger's space
     assert _at(player) == Cell(5, 5)
     assert "someone else's space" in ui._status_label.text()
-    ui.arena_settings.terrain.put(Cell(2, 5), Spot(ground=WALL))
+    ui.arena_settings.terrain.put(Cell(2, 5), Spot(ground=Ground.WALL))
     ui._move_combatant(player, Cell(2, 5), kind)
     assert _at(player) == Cell(5, 5)
     assert "a wall" in ui._status_label.text()

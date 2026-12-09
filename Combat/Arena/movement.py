@@ -14,18 +14,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from Combat.Arena.arena import are_allies, out_of_the_fight, size_rank
-from Combat.Arena.speeds import (
-    CLIMB,
-    FLY,
-    WALK,
-    field_speeds,
-    movements,
-    speed_of_mode,
-)
+from Combat.Arena.speeds import SpeedMode, field_speeds, movements, speed_of_mode
 from Combat.Effects.stats_in_use import size_in_use, speed_in_use
 from Core.Definitions import CreatureSize
 from Model.Content.CombatModifiers import Movement
-from Model.Content.StandardActions import DISENGAGE
+from Model.Content.StandardActions import DASH, DISENGAGE
 
 # How far it has moved this turn (remaining_ft).
 MOVED_KEY = "moved_ft"
@@ -40,16 +33,16 @@ def walking_speed_ft(char: dict) -> int | None:
     speed of Fly and Climb (the plan's Q7). None when it has none of
     them."""
     own = field_speeds(char)
-    if WALK in own:
-        return speed_in_use(char, own[WALK])
-    others = [own[mode] for mode in (FLY, CLIMB) if mode in own]
+    if SpeedMode.WALK in own:
+        return speed_in_use(char, own[SpeedMode.WALK])
+    others = [own[mode] for mode in (SpeedMode.FLY, SpeedMode.CLIMB) if mode in own]
     return speed_in_use(char, max(others)) if others else None
 
 
 def _in_force(char: dict, movement: Movement) -> bool:
     """Whether `movement` counts now: always, or one `after` an action only
     once char took it this turn (its Dash counted, its Disengage badge)."""
-    if movement.after == "Dash":
+    if movement.after == DASH:
         return dashes(char) > 0
     if movement.after == DISENGAGE:
         return DISENGAGE in (char.get("conditions") or ())
@@ -130,7 +123,7 @@ def is_difficult_for(mover: dict, other: dict) -> bool:
 
 def has_climb_speed(char: dict) -> bool:
     """Whether char has a Climb Speed, which climbs at no extra cost."""
-    return field_speeds(char).get(CLIMB, 0) > 0
+    return field_speeds(char).get(SpeedMode.CLIMB, 0) > 0
 
 
 def stand_up_ft(char: dict) -> int | None:

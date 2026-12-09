@@ -65,7 +65,7 @@ from Model.Content.CombatModifiers import (
 )
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
 from Model.Content.UnarmedStrikeEffects import GRAPPLE, unarmed_strike_rows
-from Model.Content.StandardActions import DASH, DODGE, HIDE, take_actions
+from Model.Content.StandardActions import DASH, DISENGAGE, DODGE, HIDE, take_actions
 from Core.Definitions import Die
 from Core.Dice import Dice
 from CharacterContent.Spells import SpellClasses as Spells
@@ -1609,7 +1609,7 @@ class Speedy(_AbilityScoreFeat):
         SpeedBonus(10).apply(ledger_writer)
 
     def movement(self, character: CharacterView) -> Movement:
-        return Movement(ignores_difficult=True, after="Dash")
+        return Movement(ignores_difficult=True, after=DASH)
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -1987,7 +1987,7 @@ class FairyTrickster(_AbilityScoreFeat):
     )
 
     def movement(self, character: CharacterView) -> Movement:
-        return Movement(ignores_difficult=True, after="Disengage")
+        return Movement(ignores_difficult=True, after=DISENGAGE)
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         # Flustering Strike's uses are in the panel below.

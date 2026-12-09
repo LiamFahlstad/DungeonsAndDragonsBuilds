@@ -37,50 +37,51 @@ from typing import Iterable
 
 from Combat.Arena.arena import ArenaSettings, at_0_hp, footprint
 from Combat.Arena.geometry import Cell
-from Combat.Arena.terrain import HALF, NO_COVER, THREE_QUARTERS, TOTAL, WALL
+from Combat.Arena.terrain import Ground
+from Model.Content.CombatArea import AreaCover
 from Model.Creatures.Combatants import Visibility
 
-# The terrain's cover keys from the least protective, and the cover each is
-# as a target's visibility state (Combat/Effects/modifiers.py's COVER_RULES).
-_ORDER = (NO_COVER, HALF, THREE_QUARTERS, TOTAL)
+# The degrees of cover from the least protective, None for none.
+_ORDER = (None, AreaCover.HALF, AreaCover.THREE_QUARTERS, AreaCover.TOTAL)
+# The cover each is as a target's visibility state (Combat/Effects/
+# modifiers.py's COVER_RULES).
 STATES = {
-    HALF: Visibility.HALF_COVER.value,
-    THREE_QUARTERS: Visibility.THREE_QUARTERS_COVER.value,
-    TOTAL: Visibility.TOTAL_COVER.value,
+    AreaCover.HALF: Visibility.HALF_COVER,
+    AreaCover.THREE_QUARTERS: Visibility.THREE_QUARTERS_COVER,
+    AreaCover.TOTAL: Visibility.TOTAL_COVER,
 }
 # What each gives, for the target label.
 BENEFITS = {
-    HALF: "+2 AC and DEX saves",
-    THREE_QUARTERS: "+5 AC and DEX saves",
-    TOTAL: "can't be targeted directly",
+    AreaCover.HALF: "+2 AC and DEX saves",
+    AreaCover.THREE_QUARTERS: "+5 AC and DEX saves",
+    AreaCover.TOTAL: "can't be targeted directly",
 }
 
 
 @dataclass(frozen=True)
 class CoverReading:
-    """How much cover a line gives (a terrain cover key: terrain.HALF), and
-    what gives it ("Barrel at C4", "Goblin", "Wall at D5"); NO_COVER and ""
-    for none."""
+    """How much cover a line gives (None for none), and what gives it
+    ("Barrel at C4", "Goblin", "Wall at D5"; "" for none)."""
 
-    degree: str = NO_COVER
+    degree: AreaCover | None = None
     by: str = ""
 
     def __bool__(self) -> bool:
-        return self.degree != NO_COVER
+        return self.degree is not None
 
     @property
     def total(self) -> bool:
-        return self.degree == TOTAL
+        return self.degree is AreaCover.TOTAL
 
     @property
     def state(self) -> str | None:
         """The target's visibility state it is ("Half Cover"), or None."""
-        return STATES.get(self.degree)
+        return STATES[self.degree].value if self.degree is not None else None
 
     @property
     def text(self) -> str:
         """ "Half Cover from Barrel at C4: +2 AC and DEX saves"; "" for none."""
-        if not self:
+        if self.degree is None:
             return ""
         return f"{self.state} from {self.by}: {BENEFITS[self.degree]}"
 
@@ -106,14 +107,14 @@ def _cell_cover(
     shape = settings.distance_rule.shape
     where = shape.cell_name(cell)
     spot = settings.terrain.at(cell)
-    if spot.ground == WALL:
-        return CoverReading(TOTAL, f"Wall at {where}")
+    if spot.ground == Ground.WALL:
+        return CoverReading(AreaCover.TOTAL, f"Wall at {where}")
     found = NO_COVER_READING
-    if spot.thing is not None and spot.thing.cover != NO_COVER:
+    if spot.thing is not None and spot.thing.cover is not None:
         found = CoverReading(spot.thing.cover, f"{spot.thing.name} at {where}")
     creature = standing.get(cell)
     if creature is not None:
-        found = _more(found, CoverReading(HALF, creature["name"]))
+        found = _more(found, CoverReading(AreaCover.HALF, creature["name"]))
     return found
 
 

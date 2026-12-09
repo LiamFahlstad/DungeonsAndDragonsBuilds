@@ -23,19 +23,9 @@ from Combat.Arena.maps import (
     read_map,
     write_map,
 )
-from Combat.Arena.terrain import (
-    DARK,
-    DIFFICULT,
-    DIM,
-    HALF,
-    OBJECT_PRESETS,
-    WALL,
-    WATER,
-    MapObject,
-    Spot,
-    Terrain,
-)
+from Combat.Arena.terrain import OBJECT_PRESETS, Ground, Light, MapObject, Spot, Terrain
 from Combat.LogFiles import write_json
+from Model.Content.CombatArea import AreaCover
 
 
 def _monster(name: str, at=None, size: str = "Medium", **keys: Any) -> dict:
@@ -68,9 +58,11 @@ def _settings(**cells: Spot) -> ArenaSettings:
 
 def test_only_painted_cells_are_kept_and_they_round_trip():
     terrain = Terrain()
-    terrain.put(Cell(2, 3), Spot(ground=WALL))
-    terrain.put(Cell(4, 1), Spot(height_ft=10, light=DIM))
-    terrain.put(Cell(5, 5), Spot(thing=MapObject("Barrel", blocks=True, cover=HALF)))
+    terrain.put(Cell(2, 3), Spot(ground=Ground.WALL))
+    terrain.put(Cell(4, 1), Spot(height_ft=10, light=Light.DIM))
+    terrain.put(
+        Cell(5, 5), Spot(thing=MapObject("Barrel", blocks=True, cover=AreaCover.HALF))
+    )
     terrain.put(Cell(6, 6), Spot())  # plain: not kept
     assert set(terrain.cells) == {Cell(2, 3), Cell(4, 1), Cell(5, 5)}
     data = terrain.to_dict()
@@ -84,8 +76,8 @@ def test_only_painted_cells_are_kept_and_they_round_trip():
 
 def test_painting_a_cell_back_to_plain_forgets_it():
     terrain = Terrain()
-    assert terrain.change(Cell(1, 1), ground=WATER)
-    assert not terrain.change(Cell(1, 1), ground=WATER), "nothing changed"
+    assert terrain.change(Cell(1, 1), ground=Ground.WATER)
+    assert not terrain.change(Cell(1, 1), ground=Ground.WATER), "nothing changed"
     assert terrain.change(Cell(1, 1), ground="open")
     assert not terrain
 
@@ -107,10 +99,10 @@ def test_a_map_file_with_nonsense_in_it_still_opens():
 def test_settings_keep_terrain_only_when_painted():
     plain = ArenaSettings()
     assert "terrain" not in plain.to_dict()
-    painted = _settings(c_3_3=Spot(ground=WALL))
+    painted = _settings(c_3_3=Spot(ground=Ground.WALL))
     assert ArenaSettings.from_dict(painted.to_dict()) == painted
     copy = painted.copy()
-    copy.terrain.put(Cell(0, 0), Spot(ground=WATER))
+    copy.terrain.put(Cell(0, 0), Spot(ground=Ground.WATER))
     assert Cell(0, 0) not in painted.terrain.cells, "a copy paints on its own"
 
 
@@ -119,10 +111,10 @@ def test_what_the_hover_says_of_a_cell():
     terrain.put(
         Cell(1, 1),
         Spot(
-            ground=DIFFICULT,
+            ground=Ground.DIFFICULT,
             height_ft=-5,
-            light=DARK,
-            thing=MapObject("Table", difficult=True, cover=HALF),
+            light=Light.DARK,
+            thing=MapObject("Table", difficult=True, cover=AreaCover.HALF),
         ),
     )
     assert terrain.describe(Cell(1, 1)) == [
@@ -145,7 +137,8 @@ def test_every_preset_is_something_the_map_counts():
 
 def test_nobody_stands_on_a_wall_or_a_barrel():
     settings = _settings(
-        c_5_5=Spot(ground=WALL), c_6_5=Spot(thing=MapObject("Barrel", blocks=True))
+        c_5_5=Spot(ground=Ground.WALL),
+        c_6_5=Spot(thing=MapObject("Barrel", blocks=True)),
     )
     goblin = _monster("Goblin", (4, 5))
     assert not fits_at(goblin, Cell(5, 5), [goblin], settings)
@@ -159,7 +152,7 @@ def test_a_wall_is_walked_around():
     # A wall from row 0 to row 4 in column 5, a goblin at its foot's left.
     settings = ArenaSettings()
     for row in range(5):
-        settings.terrain.put(Cell(5, row), Spot(ground=WALL))
+        settings.terrain.put(Cell(5, row), Spot(ground=Ground.WALL))
     goblin = _monster("Goblin", (4, 0))
     reach = reachable(goblin, [goblin], settings, 30)
     assert not any(cell.col == 5 and cell.row < 5 for cell in reach)
@@ -170,11 +163,11 @@ def test_a_wall_is_walked_around():
 def test_difficult_terrain_costs_double():
     settings = ArenaSettings()
     for col in (1, 2):
-        settings.terrain.put(Cell(col, 0), Spot(ground=DIFFICULT))
+        settings.terrain.put(Cell(col, 0), Spot(ground=Ground.DIFFICULT))
     goblin = _monster("Goblin", (0, 0))
     assert move_cost(goblin, [goblin], settings, Cell(2, 0)) == 20
     assert move_cost(goblin, [goblin], settings, Cell(3, 0)) == 25, "out costs 5"
-    settings.terrain.put(Cell(1, 0), Spot(ground=WATER))
+    settings.terrain.put(Cell(1, 0), Spot(ground=Ground.WATER))
     assert move_cost(goblin, [goblin], settings, Cell(1, 0)) == 10, "water too"
     table = MapObject("Table", difficult=True)
     settings.terrain.put(Cell(1, 0), Spot(thing=table))
@@ -185,7 +178,7 @@ def test_difficult_terrain_isnt_cumulative():
     """Rules Glossary, Difficult Terrain: "either a space is Difficult
     Terrain or it isn't" - an enemy's space on rubble costs 10 ft. a cell,
     not 15."""
-    settings = _settings(c_1_0=Spot(ground=DIFFICULT))
+    settings = _settings(c_1_0=Spot(ground=Ground.DIFFICULT))
     clover = _player("Clover", (0, 0))
     fallen = _monster("Goblin", (1, 0), hp=0)  # at 0 HP: passed through
     assert move_cost(clover, [clover, fallen], settings, Cell(2, 0)) == 15
@@ -193,7 +186,7 @@ def test_difficult_terrain_isnt_cumulative():
 
 def test_crawling_through_difficult_terrain_adds_up():
     """Crawling and Difficult Terrain each cost 1 extra foot: 3 ft. a foot."""
-    settings = _settings(c_1_0=Spot(ground=DIFFICULT))
+    settings = _settings(c_1_0=Spot(ground=Ground.DIFFICULT))
     prone = _monster("Goblin", (0, 0), conditions=["Prone"])
     assert move_cost(prone, [prone], settings, Cell(1, 0)) == 15
 
@@ -216,7 +209,7 @@ def test_a_step_up_a_ledge_is_a_climb():
     assert move_cost(goblin, [goblin], ledge, Cell(2, 0)) == 50, "up and down again"
     spider = _monster("Spider", (0, 0), speed_climb_ft=30)
     assert move_cost(spider, [spider], settings, Cell(1, 0)) == 15
-    settings.terrain.put(Cell(1, 0), Spot(ground=DIFFICULT, height_ft=10))
+    settings.terrain.put(Cell(1, 0), Spot(ground=Ground.DIFFICULT, height_ft=10))
     assert move_cost(goblin, [goblin], settings, Cell(1, 0)) == 10 + 30
 
 
@@ -257,14 +250,14 @@ def test_with_height_adds_for_manhattan():
 def test_new_tokens_never_start_on_a_wall():
     settings = ArenaSettings()
     for row in range(settings.height):
-        settings.terrain.put(Cell(0, row), Spot(ground=WALL))
+        settings.terrain.put(Cell(0, row), Spot(ground=Ground.WALL))
     party = [_player("Clover"), _player("Edmund")]
     place_new(party, settings)
     assert all(footprint(c, settings.distance_rule)[0].col == 1 for c in party)
 
 
 def test_combatants_start_where_the_map_says():
-    settings = _settings(c_10_5=Spot(ground=WALL))
+    settings = _settings(c_10_5=Spot(ground=Ground.WALL))
     goblin, boss = _monster("Goblin 1"), _monster("Goblin Boss")
     clover = _player("Clover", (3, 3))
     starts = {"Goblin 1": Cell(12, 5), "Goblin Boss": Cell(10, 5), "Clover": Cell(1, 1)}
@@ -299,7 +292,7 @@ def test_a_map_is_saved_and_read_back(tmp_path):
     path = tmp_path / "Maps" / "goblins.json"
     assert read_map(path) is None
     design = MapDesign(ArenaSettings(width=12, height=10), {"Goblin": Cell(3, 4)})
-    design.settings.terrain.put(Cell(1, 1), Spot(ground=WALL))
+    design.settings.terrain.put(Cell(1, 1), Spot(ground=Ground.WALL))
     write_map(path, design)
     assert read_map(path) == design
     write_json(path, {})
@@ -308,8 +301,8 @@ def test_a_map_is_saved_and_read_back(tmp_path):
 
 def test_a_smaller_map_drops_what_is_past_its_edge():
     design = MapDesign(ArenaSettings(width=10, height=10))
-    design.settings.terrain.put(Cell(9, 9), Spot(ground=WALL))
-    design.settings.terrain.put(Cell(2, 2), Spot(ground=WALL))
+    design.settings.terrain.put(Cell(9, 9), Spot(ground=Ground.WALL))
+    design.settings.terrain.put(Cell(2, 2), Spot(ground=Ground.WALL))
     design.starts = {"Near": Cell(1, 1), "Far": Cell(8, 8)}
     design.settings.width = design.settings.height = 5
     cropped = design.cropped()

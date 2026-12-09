@@ -12,12 +12,8 @@ from Combat.Arena.walking import move_cost, reachable
 from Combat.Arena.geometry import Cell
 from Combat.Arena.speeds import (
     ALTITUDE_KEY,
-    BURROW,
-    CLIMB,
-    FLY,
     MODE_KEY,
-    SWIM,
-    WALK,
+    SpeedMode,
     altitude_ft,
     fall_reason,
     falling_dice,
@@ -26,7 +22,7 @@ from Combat.Arena.speeds import (
     speeds,
     stored_speeds,
 )
-from Combat.Arena.terrain import DIFFICULT, WATER, Spot
+from Combat.Arena.terrain import Ground, Spot
 from Core.Dice import Dice
 from Model.Content.CombatModifiers import Movement
 from Model.Content.Feature import Feature
@@ -67,13 +63,17 @@ def test_a_stat_blocks_speeds_from_its_fields():
         speed_fly_ft=60,
         speed_swim_ft=30,
     )
-    assert speeds(dragon) == {WALK: 30, FLY: 60, SWIM: 30}
+    assert speeds(dragon) == {SpeedMode.WALK: 30, SpeedMode.FLY: 60, SpeedMode.SWIM: 30}
     bulette = _creature(
         "Bulette", speed_ground_ft=40, speed_burrow_ft=20, speed_swim_ft=30
     )
-    assert speeds(bulette) == {WALK: 40, SWIM: 30, BURROW: 20}
+    assert speeds(bulette) == {
+        SpeedMode.WALK: 40,
+        SpeedMode.SWIM: 30,
+        SpeedMode.BURROW: 20,
+    }
     spider = _creature("Spider", speed_ground_ft=30, speed_climb_ft=30)
-    assert speeds(spider) == {WALK: 30, CLIMB: 30}
+    assert speeds(spider) == {SpeedMode.WALK: 30, SpeedMode.CLIMB: 30}
 
 
 def test_hovering_is_read_from_the_stat_block_or_a_movement():
@@ -83,13 +83,17 @@ def test_hovering_is_read_from_the_stat_block_or_a_movement():
     assert not hovers(_creature("Eagle", speed_ground_ft=10, speed_fly_ft=80))
     fly = _creature("Clover", speed=30)
     fly["_feature_objects"] = [_Wings(Movement(fly_ft=60, hovers=True))]
-    assert speeds(fly) == {WALK: 30, FLY: 60} and hovers(fly)
+    assert speeds(fly) == {SpeedMode.WALK: 30, SpeedMode.FLY: 60} and hovers(fly)
 
 
 def test_a_speed_equal_to_its_speed():
     winged = _creature("Aarakocra", speed=30)
     winged["_feature_objects"] = [_Wings(Movement(flies=True, swims=True))]
-    assert stored_speeds(winged) == {WALK: 30, FLY: 30, SWIM: 30}
+    assert stored_speeds(winged) == {
+        SpeedMode.WALK: 30,
+        SpeedMode.FLY: 30,
+        SpeedMode.SWIM: 30,
+    }
 
 
 def test_every_speed_changes_as_its_speed_does():
@@ -97,7 +101,7 @@ def test_every_speed_changes_as_its_speed_does():
     Climb Speed, your Climb Speed is also reduced to 0"."""
     eagle = _creature("Eagle", speed_ground_ft=10, speed_fly_ft=80)
     eagle["conditions"] = ["Grappled"]
-    assert speeds(eagle) == {WALK: 0, FLY: 0}
+    assert speeds(eagle) == {SpeedMode.WALK: 0, SpeedMode.FLY: 0}
 
 
 # ---------------------------------------------------------------------------
@@ -106,13 +110,13 @@ def test_every_speed_changes_as_its_speed_does():
 
 def test_it_moves_by_its_speed_until_set_to_another():
     dragon = _creature("Dragon", speed_ground_ft=30, speed_fly_ft=60)
-    assert mode_of(dragon) == WALK and movement_ft(dragon) == 30
-    dragon[MODE_KEY] = FLY
-    assert mode_of(dragon) == FLY and movement_ft(dragon) == 60
-    dragon[MODE_KEY] = SWIM  # one it doesn't have
-    assert mode_of(dragon) == WALK
+    assert mode_of(dragon) == SpeedMode.WALK and movement_ft(dragon) == 30
+    dragon[MODE_KEY] = SpeedMode.FLY
+    assert mode_of(dragon) == SpeedMode.FLY and movement_ft(dragon) == 60
+    dragon[MODE_KEY] = SpeedMode.SWIM  # one it doesn't have
+    assert mode_of(dragon) == SpeedMode.WALK
     flier = _creature("Stirge", speed_fly_ft=40)
-    assert mode_of(flier) == FLY, "a creature that only flies"
+    assert mode_of(flier) == SpeedMode.FLY, "a creature that only flies"
 
 
 def test_switching_counts_what_it_moved_against_the_new_speed():
@@ -120,12 +124,12 @@ def test_switching_counts_what_it_moved_against_the_new_speed():
     40, you could fly 10 feet, walk 10 feet, and leap into the air to fly
     20 feet more"."""
     you = _creature("You", speed=30, speed_fly_ft=40)
-    you[MODE_KEY], you[MOVED_KEY] = FLY, 10
+    you[MODE_KEY], you[MOVED_KEY] = SpeedMode.FLY, 10
     assert remaining_ft(you) == 30
     you.pop(MODE_KEY)
     you[MOVED_KEY] = 20  # walked 10
     assert remaining_ft(you) == 10
-    you[MODE_KEY] = FLY
+    you[MODE_KEY] = SpeedMode.FLY
     assert remaining_ft(you) == 20
 
 
@@ -133,7 +137,7 @@ def test_a_dash_adds_its_speed_whatever_it_moves_by():
     """Dash: "The increase equals your Speed after applying any
     modifiers"."""
     dragon = _creature("Dragon", speed_ground_ft=30, speed_fly_ft=60, dashes=1)
-    dragon[MODE_KEY] = FLY
+    dragon[MODE_KEY] = SpeedMode.FLY
     assert movement_ft(dragon) == 90
 
 
@@ -144,8 +148,8 @@ def test_a_dash_adds_its_speed_whatever_it_moves_by():
 def test_flying_over_difficult_terrain_water_and_a_ledge_costs_nothing_extra():
     settings = _settings(
         {
-            (1, 0): Spot(ground=DIFFICULT),
-            (2, 0): Spot(ground=WATER),
+            (1, 0): Spot(ground=Ground.DIFFICULT),
+            (2, 0): Spot(ground=Ground.WATER),
             (3, 0): Spot(height_ft=10),
         }
     )
@@ -153,7 +157,7 @@ def test_flying_over_difficult_terrain_water_and_a_ledge_costs_nothing_extra():
     # Walking: Difficult Terrain 10, water swum 10, and the ledge 5 across
     # and 10 up, each foot of the climb costing 1 extra.
     assert move_cost(bird, [bird], settings, Cell(3, 0)) == 10 + 10 + 5 + 20
-    bird[MODE_KEY] = FLY
+    bird[MODE_KEY] = SpeedMode.FLY
     assert move_cost(bird, [bird], settings, Cell(3, 0)) == 15
 
 
@@ -162,7 +166,7 @@ def test_flying_over_an_enemy_is_still_difficult_terrain():
     # Difficult Terrain to it in the air as on the ground.
     bird = _creature("Owl", speed_ground_ft=5, speed_fly_ft=60, _is_player=True)
     bird["size"] = "Tiny"
-    bird[MODE_KEY] = FLY
+    bird[MODE_KEY] = SpeedMode.FLY
     goblin = _creature("Goblin", at=(1, 0))
     assert move_cost(bird, [bird, goblin], _settings(), Cell(2, 0)) == 15
 
@@ -171,7 +175,7 @@ def test_water_is_swum():
     """Swimming: "each foot of movement costs 1 extra foot (2 extra feet in
     Difficult Terrain). You ignore this extra cost if you have a Swim Speed
     and use it to swim"."""
-    settings = _settings({(c, 0): Spot(ground=WATER) for c in range(1, 4)})
+    settings = _settings({(c, 0): Spot(ground=Ground.WATER) for c in range(1, 4)})
     assert not settings.terrain.difficult(Cell(1, 0)) and settings.terrain.water(
         Cell(1, 0)
     )
@@ -180,22 +184,22 @@ def test_water_is_swum():
     goblin = _creature("Goblin", at=(1, 0))
     assert move_cost(walker, [walker, goblin], settings, Cell(2, 0)) == 15 + 10
     dragon = _creature("Dragon", speed_ground_ft=30, speed_swim_ft=30)
-    dragon[MODE_KEY] = SWIM
+    dragon[MODE_KEY] = SpeedMode.SWIM
     assert move_cost(dragon, [dragon], settings, Cell(3, 0)) == 15
 
 
 def test_swimming_stays_in_the_water():
-    settings = _settings({(c, 0): Spot(ground=WATER) for c in range(1, 3)})
+    settings = _settings({(c, 0): Spot(ground=Ground.WATER) for c in range(1, 3)})
     dragon = _creature("Dragon", speed_ground_ft=30, speed_swim_ft=30)
-    dragon[MODE_KEY] = SWIM
+    dragon[MODE_KEY] = SpeedMode.SWIM
     reach = reachable(dragon, [dragon], settings, 30)
     assert set(reach) == {Cell(0, 0), Cell(1, 0), Cell(2, 0)}
 
 
 def test_burrowing_goes_under_creatures_and_difficult_terrain():
-    settings = _settings({(1, 0): Spot(ground=DIFFICULT)})
+    settings = _settings({(1, 0): Spot(ground=Ground.DIFFICULT)})
     bulette = _creature("Bulette", speed_ground_ft=40, speed_burrow_ft=20)
-    bulette[MODE_KEY] = BURROW
+    bulette[MODE_KEY] = SpeedMode.BURROW
     knight = _creature("Knight", at=(2, 0), _is_player=True, size="Medium")
     assert move_cost(bulette, [bulette, knight], settings, Cell(3, 0)) == 15
     assert Cell(2, 0) not in reachable(bulette, [bulette, knight], settings, 40)
@@ -207,7 +211,7 @@ def test_burrowing_goes_under_creatures_and_difficult_terrain():
 
 def test_altitude_counts_into_distances():
     bird = _creature("Eagle", speed_ground_ft=10, speed_fly_ft=80)
-    bird[MODE_KEY], bird[ALTITUDE_KEY] = FLY, 30
+    bird[MODE_KEY], bird[ALTITUDE_KEY] = SpeedMode.FLY, 30
     goblin = _creature("Goblin", at=(1, 0))
     assert altitude_ft(bird) == 30
     assert distance_ft(bird, goblin, _settings()) == 35
@@ -217,7 +221,7 @@ def test_altitude_counts_into_distances():
 
 def test_a_flyer_falls_when_prone_incapacitated_or_its_fly_speed_is_0():
     bird = _creature("Eagle", speed_ground_ft=10, speed_fly_ft=80)
-    bird[MODE_KEY], bird[ALTITUDE_KEY] = FLY, 30
+    bird[MODE_KEY], bird[ALTITUDE_KEY] = SpeedMode.FLY, 30
     assert fall_reason(bird) is None
     bird["conditions"] = ["Prone"]
     assert fall_reason(bird) == "Prone"
@@ -232,7 +236,7 @@ def test_a_flyer_falls_when_prone_incapacitated_or_its_fly_speed_is_0():
 def test_a_flyer_whose_fly_speed_is_gone_falls():
     """Fly: "When the spell ends, the target falls if it is still aloft"."""
     clover = _creature("Clover", speed=30)
-    clover[MODE_KEY], clover[ALTITUDE_KEY] = FLY, 20
+    clover[MODE_KEY], clover[ALTITUDE_KEY] = SpeedMode.FLY, 20
     assert fall_reason(clover) == "it can't fly any more"
     clover["_feature_objects"] = [_Wings(Movement(fly_ft=60, hovers=True))]
     assert fall_reason(clover) is None

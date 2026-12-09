@@ -52,24 +52,17 @@ from Combat.Arena.placement import nearest_free
 from Combat.Arena.geometry import Cell
 from Combat.Arena.maps import MapDesign, map_path, read_map, write_map
 from Combat.Arena.terrain import (
-    BRIGHT,
-    COVERS,
-    DARK,
-    DIFFICULT,
-    DIM,
-    GROUNDS,
-    LIGHTS,
     MAX_HEIGHT_FT,
-    NO_COVER,
     OBJECT_PRESETS,
-    OPEN,
-    WALL,
-    WATER,
+    Ground,
+    Light,
     MapObject,
     Terrain,
+    cover_label,
 )
 from Combat.Effects.sides import on_party_side
 from Combat.PlayerCombatant import combatant_from_stat_block
+from Model.Content.CombatArea import AreaCover
 from Combat.Summons import owner_name
 
 from .arena_view import CELL_PX, ArenaView, TokenRow, token_label
@@ -224,14 +217,20 @@ def _note(text: str) -> QLabel:
     return label
 
 
+# The Objects tab's cover choices, in its combo's order.
+_COVER_CHOICES: tuple[AreaCover | None, ...] = (None, *AreaCover)
+
+
 def _radio_group(
-    parent: QVBoxLayout, choices: dict[str, str], keys: list[str]
+    parent: QVBoxLayout, choices: list[Ground] | list[Light]
 ) -> QButtonGroup:
+    """A radio button for each of `choices`, the first checked; each keeps
+    its choice's value as its "key" property."""
     group = QButtonGroup(parent)
-    for index, key in enumerate(keys):
-        button = QRadioButton(choices[key])
-        button.setObjectName(f"choice_{key}")
-        button.setProperty("key", key)
+    for index, choice in enumerate(choices):
+        button = QRadioButton(choice.label)
+        button.setObjectName(f"choice_{choice.value}")
+        button.setProperty("key", choice.value)
         button.setChecked(index == 0)
         group.addButton(button)
         parent.addWidget(button)
@@ -348,7 +347,9 @@ class MapPainterDialog(QDialog):
     def _ground_tab(self) -> QWidget:
         page = QWidget()
         column = QVBoxLayout(page)
-        self.ground_group = _radio_group(column, GROUNDS, [WALL, DIFFICULT, WATER])
+        self.ground_group = _radio_group(
+            column, [Ground.WALL, Ground.DIFFICULT, Ground.WATER]
+        )
         column.addWidget(
             _note(
                 "Nobody enters a wall. Difficult Terrain and water cost 1 extra"
@@ -384,7 +385,7 @@ class MapPainterDialog(QDialog):
     def _light_tab(self) -> QWidget:
         page = QWidget()
         column = QVBoxLayout(page)
-        self.light_group = _radio_group(column, LIGHTS, [DIM, DARK])
+        self.light_group = _radio_group(column, [Light.DIM, Light.DARK])
         column.addWidget(
             _note(
                 "Dim Light is Lightly Obscured (Disadvantage on Perception to"
@@ -419,8 +420,8 @@ class MapPainterDialog(QDialog):
         cover_row = QHBoxLayout()
         cover_row.addWidget(QLabel("Cover"))
         self.object_cover = QComboBox()
-        for key, label in COVERS.items():
-            self.object_cover.addItem(label, key)
+        for cover in _COVER_CHOICES:
+            self.object_cover.addItem(cover_label(cover))
         cover_row.addWidget(self.object_cover)
         column.addLayout(cover_row)
         column.addWidget(
@@ -556,7 +557,7 @@ class MapPainterDialog(QDialog):
         self.object_blocks.setChecked(preset.blocks)
         self.object_difficult.setChecked(preset.difficult)
         self.object_hazard.setChecked(preset.hazard)
-        self.object_cover.setCurrentIndex(self.object_cover.findData(preset.cover))
+        self.object_cover.setCurrentIndex(_COVER_CHOICES.index(preset.cover))
 
     def set_object(self, thing: MapObject):
         """Fill the Objects tab with `thing` (tests)."""
@@ -565,14 +566,14 @@ class MapPainterDialog(QDialog):
         self.object_blocks.setChecked(thing.blocks)
         self.object_difficult.setChecked(thing.difficult)
         self.object_hazard.setChecked(thing.hazard)
-        self.object_cover.setCurrentIndex(self.object_cover.findData(thing.cover))
+        self.object_cover.setCurrentIndex(_COVER_CHOICES.index(thing.cover))
 
     def current_object(self) -> MapObject:
         return MapObject(
             name=self.object_name.text().strip() or "Object",
             blocks=self.object_blocks.isChecked(),
             difficult=self.object_difficult.isChecked(),
-            cover=self.object_cover.currentData() or NO_COVER,
+            cover=_COVER_CHOICES[self.object_cover.currentIndex()],
             hazard=self.object_hazard.isChecked(),
         )
 
@@ -581,11 +582,11 @@ class MapPainterDialog(QDialog):
         button = group.checkedButton()
         return button.property("key") if button is not None else ""
 
-    def pick_choice(self, key: str):
-        """Check the Ground or Light tab's choice `key` (tests)."""
+    def pick_choice(self, choice: Ground | Light):
+        """Check the Ground or Light tab's `choice` (tests)."""
         for group in (self.ground_group, self.light_group):
             for button in group.buttons():
-                if button.property("key") == key:
+                if button.property("key") == choice.value:
                     button.setChecked(True)
 
     def _paint(self, cells: list[Cell], erase: bool):
@@ -599,13 +600,21 @@ class MapPainterDialog(QDialog):
         changed = False
         for cell in cells:
             if tool == GROUND_TAB:
-                ground = OPEN if erase else self._checked_key(self.ground_group)
+                ground = (
+                    Ground.OPEN
+                    if erase
+                    else Ground(self._checked_key(self.ground_group))
+                )
                 changed |= terrain.change(cell, ground=ground)
             elif tool == HEIGHT_TAB:
                 feet = 0 if erase else self.height_value.value()
                 changed |= terrain.change(cell, height_ft=feet)
             elif tool == LIGHT_TAB:
-                light = BRIGHT if erase else self._checked_key(self.light_group)
+                light = (
+                    Light.BRIGHT
+                    if erase
+                    else Light(self._checked_key(self.light_group))
+                )
                 changed |= terrain.change(cell, light=light)
             elif tool == OBJECT_TAB:
                 thing = None if erase else self.current_object()

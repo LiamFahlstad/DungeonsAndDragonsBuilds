@@ -11,7 +11,7 @@ from functools import cache
 from Combat.Arena.grapples import GRAPPLER_KEY
 from Combat.Arena.movement import MOVED_KEY
 from Combat.Arena.arena import POSITION_KEY
-from Combat.Arena.speeds import ALTITUDE_KEY, FLY, MODE_KEY
+from Combat.Arena.speeds import ALTITUDE_KEY, MODE_KEY, SpeedMode
 from Combat.Definitions import Phase
 from Combat.Effects.active_effects import link_concentration
 from Combat.Fight.asker import ScriptedAsker
@@ -244,7 +244,7 @@ def test_a_druid_aloft_falls_as_it_leaves_its_form():
     grapple ends."""
     druid = _in_form(combatant_from_character(_sheet()))
     goblin = _creature("Goblin")
-    druid[MODE_KEY], druid[ALTITUDE_KEY] = FLY, 30
+    druid[MODE_KEY], druid[ALTITUDE_KEY] = SpeedMode.FLY, 30
     step = _step(druid, goblin)
     add_condition(step, goblin, "Grappled", druid)
 

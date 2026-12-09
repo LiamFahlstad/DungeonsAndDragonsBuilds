@@ -23,16 +23,7 @@ sys.path.insert(0, str(ROOT))
 
 from Combat.Arena.geometry import Cell  # noqa: E402
 from Combat.Arena.maps import MapDesign, read_map, write_map  # noqa: E402
-from Combat.Arena.terrain import (  # noqa: E402
-    DARK,
-    DIFFICULT,
-    DIM,
-    GROUNDS,
-    LIGHTS,
-    OBJECT_PRESETS,
-    WALL,
-    WATER,
-)
+from Combat.Arena.terrain import OBJECT_PRESETS, Ground, Light  # noqa: E402
 
 # The painter's code, and in shared files only the parts that are the painter's.
 FILES: dict[str, set[str] | None] = {
@@ -138,7 +129,7 @@ def _counts(design: MapDesign) -> str:
     spots = design.settings.terrain.cells.values()
     parts = [
         f"{sum(s.ground == g for s in spots)} {g}"
-        for g in (WALL, DIFFICULT, WATER)
+        for g in (Ground.WALL, Ground.DIFFICULT, Ground.WATER)
         if any(s.ground == g for s in spots)
     ]
     if any(s.height_ft for s in spots):
@@ -163,7 +154,7 @@ def list_maps():
         )
 
 
-_GROUND_CH = {WALL: "#", DIFFICULT: ":", WATER: "~"}
+_GROUND_CH = {Ground.WALL: "#", Ground.DIFFICULT: ":", Ground.WATER: "~"}
 
 
 def show(target: str):
@@ -194,9 +185,9 @@ def show(target: str):
                 ch = letters[spot.thing.name]
             if cell in starts:
                 ch = "@"
-            if spot.light == DARK and ch == ".":
+            if spot.light is Light.DARK and ch == ".":
                 ch = " "
-            elif spot.light == DIM and ch == ".":
+            elif spot.light is Light.DIM and ch == ".":
                 ch = ","
             heights |= bool(spot.height_ft)
             row.append(ch)
@@ -244,10 +235,10 @@ def _load(target: str) -> tuple[Path, MapDesign]:
 def paint(target: str, layer: str, value: str, specs: list[str]):
     path, design = _load(target)
     terrain = design.settings.terrain
-    if layer == "ground" and value in GROUNDS:
-        change = {"ground": value}
-    elif layer == "light" and value in LIGHTS:
-        change = {"light": value}
+    if layer == "ground" and value in {g.value for g in Ground}:
+        change = {"ground": Ground(value)}
+    elif layer == "light" and value in {light.value for light in Light}:
+        change = {"light": Light(value)}
     elif layer == "height" and re.fullmatch(r"-?\d+", value):
         change = {"height_ft": int(value)}
     elif layer == "object":

@@ -32,43 +32,103 @@ lit ground are kept. Nothing here does arithmetic on a cell's coordinates
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
+from enum import StrEnum
+from typing import TypeVar
 
 from Combat.Arena.geometry import Cell
+from Model.Content.CombatArea import AreaCover
 
-# A cell's ground.
-OPEN = "open"
-WALL = "wall"
-DIFFICULT = "difficult"
-WATER = "water"
-GROUNDS = {
-    OPEN: "Open ground",
-    WALL: "Wall",
-    DIFFICULT: "Difficult Terrain",
-    WATER: "Water (swimming)",
+
+class Ground(StrEnum):
+    """A cell's ground; its value is what the map file keeps."""
+
+    OPEN = "open"
+    WALL = "wall"
+    DIFFICULT = "difficult"
+    WATER = "water"
+
+    @property
+    def label(self) -> str:
+        """What the painter and the hover call it: "Water (swimming)"."""
+        return _GROUND_LABELS[self]
+
+
+_GROUND_LABELS = {
+    Ground.OPEN: "Open ground",
+    Ground.WALL: "Wall",
+    Ground.DIFFICULT: "Difficult Terrain",
+    Ground.WATER: "Water (swimming)",
 }
 
-# A cell's light (Rules Glossary, Vision and Senses).
-BRIGHT = "bright"
-DIM = "dim"
-DARK = "dark"
-LIGHTS = {
-    BRIGHT: "Bright Light",
-    DIM: "Dim Light (Lightly Obscured)",
-    DARK: "Darkness (Heavily Obscured)",
-}
-OBSCURED = {DIM: "Lightly Obscured", DARK: "Heavily Obscured"}
 
-# An object's cover (Rules Glossary, Cover).
-NO_COVER = "none"
-HALF = "half"
-THREE_QUARTERS = "three_quarters"
-TOTAL = "total"
-COVERS = {
-    NO_COVER: "No cover",
-    HALF: "Half Cover",
-    THREE_QUARTERS: "Three-Quarters Cover",
-    TOTAL: "Total Cover",
+class Light(StrEnum):
+    """A cell's light (Rules Glossary, Vision and Senses); its value is what
+    the map file keeps."""
+
+    BRIGHT = "bright"
+    DIM = "dim"
+    DARK = "dark"
+
+    @property
+    def label(self) -> str:
+        """What the painter and the hover call it: "Dim Light (Lightly
+        Obscured)"."""
+        return _LIGHT_LABELS[self]
+
+    @property
+    def obscured(self) -> str:
+        """What it makes a creature in it: "Lightly Obscured", "Heavily
+        Obscured"; "" in Bright Light."""
+        return _OBSCURED[self]
+
+
+_LIGHT_LABELS = {
+    Light.BRIGHT: "Bright Light",
+    Light.DIM: "Dim Light (Lightly Obscured)",
+    Light.DARK: "Darkness (Heavily Obscured)",
 }
+_OBSCURED = {
+    Light.BRIGHT: "",
+    Light.DIM: "Lightly Obscured",
+    Light.DARK: "Heavily Obscured",
+}
+
+# An object's cover (Rules Glossary, Cover), None for none: the model's
+# AreaCover, which a wall area gives too. The map file keeps its value, and
+# "none" for none.
+NO_COVER_KEY = "none"
+_COVER_LABELS = {
+    AreaCover.HALF: "Half Cover",
+    AreaCover.THREE_QUARTERS: "Three-Quarters Cover",
+    AreaCover.TOTAL: "Total Cover",
+}
+
+
+def cover_label(cover: AreaCover | None) -> str:
+    """ "Half Cover", "No cover" for None."""
+    return _COVER_LABELS[cover] if cover is not None else "No cover"
+
+
+_E = TypeVar("_E", bound=StrEnum)
+
+
+def _member(kind: type[_E], value: object, default: _E) -> _E:
+    """`value` as a member of `kind`, or `default` when it's none of them
+    (a map file is read leniently: an unknown key is plain ground)."""
+    try:
+        return kind(value)
+    except ValueError:
+        return default
+
+
+def _cover_of(value: object) -> AreaCover | None:
+    """A map file's cover key as an AreaCover; None for "none" or an
+    unknown key."""
+    try:
+        return AreaCover(value)
+    except ValueError:
+        return None
+
 
 # How far the painter's heights go, in feet, either way.
 MAX_HEIGHT_FT = 500
@@ -84,7 +144,7 @@ class MapObject:
     name: str
     blocks: bool = False
     difficult: bool = False
-    cover: str = NO_COVER
+    cover: AreaCover | None = None
     hazard: bool = False
 
     def to_dict(self) -> dict:
@@ -93,20 +153,19 @@ class MapObject:
             data["blocks"] = True
         if self.difficult:
             data["difficult"] = True
-        if self.cover != NO_COVER:
-            data["cover"] = self.cover
+        if self.cover is not None:
+            data["cover"] = self.cover.value
         if self.hazard:
             data["hazard"] = True
         return data
 
     @classmethod
     def from_dict(cls, data: dict) -> MapObject:
-        cover = str(data.get("cover", NO_COVER))
         return cls(
             name=str(data.get("name", "Object")),
             blocks=bool(data.get("blocks", False)),
             difficult=bool(data.get("difficult", False)),
-            cover=cover if cover in COVERS else NO_COVER,
+            cover=_cover_of(str(data.get("cover", NO_COVER_KEY))),
             hazard=bool(data.get("hazard", False)),
         )
 
@@ -117,8 +176,8 @@ class MapObject:
             notes.append("blocks movement")
         if self.difficult:
             notes.append("Difficult Terrain")
-        if self.cover != NO_COVER:
-            notes.append(COVERS[self.cover])
+        if self.cover is not None:
+            notes.append(cover_label(self.cover))
         if self.hazard:
             notes.append("hazard")
         return self.name + (f" ({', '.join(notes)})" if notes else "")
@@ -128,15 +187,15 @@ class MapObject:
 # Cover as the Player's Handbook's examples give it: a low wall or large
 # furniture half, a thick tree trunk three-quarters.
 OBJECT_PRESETS: tuple[MapObject, ...] = (
-    MapObject("Table", difficult=True, cover=HALF),
-    MapObject("Low wall", difficult=True, cover=HALF),
-    MapObject("Barrel", blocks=True, cover=HALF),
-    MapObject("Crate", blocks=True, cover=HALF),
-    MapObject("Pillar", blocks=True, cover=THREE_QUARTERS),
-    MapObject("Tree", blocks=True, cover=THREE_QUARTERS),
-    MapObject("Boulder", blocks=True, cover=THREE_QUARTERS),
-    MapObject("Statue", blocks=True, cover=THREE_QUARTERS),
-    MapObject("Door", blocks=True, cover=TOTAL),
+    MapObject("Table", difficult=True, cover=AreaCover.HALF),
+    MapObject("Low wall", difficult=True, cover=AreaCover.HALF),
+    MapObject("Barrel", blocks=True, cover=AreaCover.HALF),
+    MapObject("Crate", blocks=True, cover=AreaCover.HALF),
+    MapObject("Pillar", blocks=True, cover=AreaCover.THREE_QUARTERS),
+    MapObject("Tree", blocks=True, cover=AreaCover.THREE_QUARTERS),
+    MapObject("Boulder", blocks=True, cover=AreaCover.THREE_QUARTERS),
+    MapObject("Statue", blocks=True, cover=AreaCover.THREE_QUARTERS),
+    MapObject("Door", blocks=True, cover=AreaCover.TOTAL),
     MapObject("Rubble", difficult=True),
     MapObject("Bushes", difficult=True),
     MapObject("Campfire", hazard=True),
@@ -148,9 +207,9 @@ OBJECT_PRESETS: tuple[MapObject, ...] = (
 class Spot:
     """What one cell is: its ground, height in feet, light and object."""
 
-    ground: str = OPEN
+    ground: Ground = Ground.OPEN
     height_ft: int = 0
-    light: str = BRIGHT
+    light: Light = Light.BRIGHT
     thing: MapObject | None = None
 
     @property
@@ -160,24 +219,23 @@ class Spot:
 
     def to_dict(self, cell: Cell) -> dict:
         data: dict = {"at": cell.to_list()}
-        if self.ground != OPEN:
-            data["ground"] = self.ground
+        if self.ground != Ground.OPEN:
+            data["ground"] = self.ground.value
         if self.height_ft:
             data["height"] = self.height_ft
-        if self.light != BRIGHT:
-            data["light"] = self.light
+        if self.light != Light.BRIGHT:
+            data["light"] = self.light.value
         if self.thing is not None:
             data["object"] = self.thing.to_dict()
         return data
 
     @classmethod
     def from_dict(cls, data: dict) -> Spot:
-        ground, light = data.get("ground", OPEN), data.get("light", BRIGHT)
         thing = data.get("object")
         return cls(
-            ground=ground if ground in GROUNDS else OPEN,
+            ground=_member(Ground, data.get("ground", Ground.OPEN), Ground.OPEN),
             height_ft=_clamped_height(data.get("height", 0)),
-            light=light if light in LIGHTS else BRIGHT,
+            light=_member(Light, data.get("light", Light.BRIGHT), Light.BRIGHT),
             thing=MapObject.from_dict(thing) if isinstance(thing, dict) else None,
         )
 
@@ -226,19 +284,21 @@ class Terrain:
     def blocks(self, cell: Cell) -> bool:
         """Nobody can enter it: a wall, or an object that blocks movement."""
         spot = self.at(cell)
-        return spot.ground == WALL or (spot.thing is not None and spot.thing.blocks)
+        return spot.ground == Ground.WALL or (
+            spot.thing is not None and spot.thing.blocks
+        )
 
     def difficult(self, cell: Cell) -> bool:
         """Difficult Terrain: its ground, or furniture on it. Water isn't:
         it's swum (water)."""
         spot = self.at(cell)
-        return spot.ground == DIFFICULT or (
+        return spot.ground == Ground.DIFFICULT or (
             spot.thing is not None and spot.thing.difficult
         )
 
     def water(self, cell: Cell) -> bool:
         """Water to swim in (Rules Glossary, Swimming)."""
-        return self.at(cell).ground == WATER
+        return self.at(cell).ground == Ground.WATER
 
     def height(self, cell: Cell) -> int:
         return self.at(cell).height_ft
@@ -253,12 +313,12 @@ class Terrain:
         "Barrel (blocks movement, Half Cover)"]; nothing for plain ground."""
         spot = self.at(cell)
         parts = []
-        if spot.ground != OPEN:
-            parts.append(GROUNDS[spot.ground])
+        if spot.ground != Ground.OPEN:
+            parts.append(spot.ground.label)
         if spot.height_ft:
             parts.append(height_text(spot.height_ft))
-        if spot.light != BRIGHT:
-            parts.append(LIGHTS[spot.light])
+        if spot.light != Light.BRIGHT:
+            parts.append(spot.light.label)
         if spot.thing is not None:
             parts.append(spot.thing.describe())
         return parts
