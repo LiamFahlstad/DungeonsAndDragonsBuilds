@@ -26,11 +26,11 @@ from Combat.Arena.ranges import (
     NO_RANGE_CHECK,
     AttackRange,
     check_attack_range,
-    monster_action_range,
     spell_attack_range,
     spell_range_warning,
     weapon_range,
 )
+from Combat.Fight.monster_actions import monster_action_range
 from Combat.Effects.roll_plans import attack_plan
 from Combat.Fight.monster_actions import parse_action
 from Combat.Effects.sight import NO_SIGHT

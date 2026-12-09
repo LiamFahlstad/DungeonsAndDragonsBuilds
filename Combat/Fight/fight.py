@@ -11,7 +11,8 @@ Fight; until then this is the state they share."""
 
 from dataclasses import dataclass, field, replace
 
-from Combat.Arena.arena import DASHES_KEY, MOVED_KEY, ArenaSettings, distance_ft
+from Combat.Arena.movement import DASHES_KEY, MOVED_KEY
+from Combat.Arena.arena import ArenaSettings, distance_ft
 from Combat.Arena.cover import (
     NO_COVER_READING,
     CoverReading,

@@ -11,16 +11,16 @@ grapple's range"."""
 from Model.Content.CombatEffect import CombatEffect, EffectRoll
 from Model.Creatures.MonsterAbilities import MonsterAbility
 
-from Combat.Arena.arena import (
+from Combat.Arena.grapples import (
     GRAPPLER_KEY,
-    ArenaSettings,
     drag_costs_extra,
     drags_at_a_cost,
     grapple_range_ft,
     grappled_by,
     grappler_of,
-    reachable,
 )
+from Combat.Arena.arena import ArenaSettings
+from Combat.Arena.walking import reachable
 from Combat.Arena.geometry import Cell
 from Combat.Arena.grapples import dragged_to, stretched
 from Combat.Arena.terrain import WALL, Spot

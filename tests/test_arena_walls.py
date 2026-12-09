@@ -22,7 +22,8 @@ from Combat.Arena.areas import (
     wall_cells,
     wall_end,
 )
-from Combat.Arena.arena import ArenaSettings, reachable
+from Combat.Arena.arena import ArenaSettings
+from Combat.Arena.walking import reachable
 from Combat.Arena.cover import cover_from
 from Combat.Arena.geometry import Cell
 from Combat.Arena.lasting import (

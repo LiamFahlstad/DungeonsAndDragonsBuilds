@@ -17,7 +17,8 @@ from PyQt6.QtTest import QTest
 from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
-from Combat.Arena.arena import MOVED_KEY, POSITION_KEY
+from Combat.Arena.movement import MOVED_KEY
+from Combat.Arena.arena import POSITION_KEY
 from Combat.Arena.geometry import Cell
 from Combat.Arena.terrain import WALL, MapObject, Spot
 from Combat.CombatUIQt.arena_view import MoveKind, move_kind

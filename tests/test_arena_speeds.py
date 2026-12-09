@@ -6,15 +6,9 @@ altitude in distances, and falling (Flying, Falling)."""
 
 from typing import Any
 
-from Combat.Arena.arena import (
-    MOVED_KEY,
-    ArenaSettings,
-    distance_ft,
-    move_cost,
-    movement_ft,
-    reachable,
-    remaining_ft,
-)
+from Combat.Arena.movement import MOVED_KEY, movement_ft, remaining_ft
+from Combat.Arena.arena import ArenaSettings, distance_ft
+from Combat.Arena.walking import move_cost, reachable
 from Combat.Arena.geometry import Cell
 from Combat.Arena.speeds import (
     ALTITUDE_KEY,

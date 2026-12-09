@@ -351,7 +351,7 @@ def test_a_continued_fight_keeps_the_failed_death_saves(tmp_path):
 def test_a_continued_fight_keeps_a_players_dash(tmp_path):
     """The Dash action's movement this turn (Combat/Arena/arena.py's
     DASHES_KEY) and its badge come back with the fight."""
-    from Combat.Arena.arena import DASHES_KEY, movement_ft
+    from Combat.Arena.movement import DASHES_KEY, movement_ft
 
     ui = _fight(tmp_path)
     player = _player(ui)

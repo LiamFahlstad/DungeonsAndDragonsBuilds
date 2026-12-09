@@ -15,15 +15,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterable
 
-from Combat.Arena.arena import (
-    IN_USE_KEY,
-    POSITION_KEY,
-    ArenaSettings,
-    fits_at,
-    nearest_free,
-    position,
-)
+from Combat.Arena.arena import IN_USE_KEY, POSITION_KEY, ArenaSettings, position
 from Combat.Arena.geometry import Cell
+from Combat.Arena.placement import fits_at, nearest_free
 from Combat.LogFiles import read_json, write_json
 
 MAPS_DIR = "Maps"

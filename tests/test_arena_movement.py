@@ -23,14 +23,10 @@ from CharacterContent.Features.SpeciesFeatures.HalflingFeatures import (
 )
 from CharacterContent.Spells.SpellClasses.Level2 import SpiderClimb
 from CharacterContent.Spells.SpellClasses.Level4 import FreedomOfMovement
-from Combat.Arena.arena import (
-    ArenaSettings,
-    can_end_at,
-    move_cost,
-    movement_rules,
-    reachable,
-    stand_up_ft,
-)
+from Combat.Arena.arena import ArenaSettings
+from Combat.Arena.placement import can_end_at
+from Combat.Arena.walking import move_cost, reachable
+from Combat.Arena.movement import movement_rules, stand_up_ft
 from Combat.Arena.geometry import Cell
 from Combat.Arena.terrain import DIFFICULT, WALL, Spot
 from Combat.Effects.active_effects import give_modifiers

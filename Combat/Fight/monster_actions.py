@@ -10,6 +10,7 @@ import re
 
 import attr
 
+from Combat.Arena.ranges import AttackRange, stated_range
 from Core.Definitions import DamageType
 from Core.Dice import Dice
 from Model.Content.CombatEffect import CombatEffect, EffectRoll, attack_kind_of
@@ -113,6 +114,15 @@ class MonsterAction:
         if self.half_on_save:
             parts.append("half on save")
         return "  ".join(parts)
+
+
+def monster_action_range(
+    action: MonsterAction | None, name: str = ""
+) -> AttackRange | None:
+    """A stat block's attack's reach and range (a MonsterAction): its attack
+    effect's fields, or a structured attack's (stated_range); None when it
+    states neither."""
+    return stated_range(action.stated_range if action is not None else None, name)
 
 
 def legendary_actions_left(char: dict) -> int:

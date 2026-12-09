@@ -5,7 +5,7 @@ A condition doesn't stack with itself (Rules Glossary, Conditions: "a
 condition doesn't get more severe if you have it more than once"), so
 gaining one you have changes nothing; Grappled names its grappler."""
 
-from Combat.Arena.arena import GRAPPLER_KEY
+from Combat.Arena.grapples import GRAPPLER_KEY
 from Combat.Effects.active_effects import effect_for, find_effect, give_modifiers
 from Combat.Effects.stats_in_use import hit_point_maximum
 from Combat.Fight.conditions import gain_condition, lose_condition

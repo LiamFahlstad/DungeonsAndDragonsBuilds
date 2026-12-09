@@ -7,7 +7,8 @@ remove_condition."""
 
 from dataclasses import dataclass
 
-from Combat.Arena.arena import DASHES_KEY, GRAPPLER_KEY
+from Combat.Arena.movement import DASHES_KEY
+from Combat.Arena.grapples import GRAPPLER_KEY
 from Combat.Effects.active_effects import (
     linked_badges_left_without,
     linked_conditions,

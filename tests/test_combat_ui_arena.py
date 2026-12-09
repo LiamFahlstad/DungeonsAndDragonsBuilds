@@ -23,7 +23,8 @@ from PyQt6.QtWidgets import (
     QPushButton,
 )
 
-from Combat.Arena.arena import MOVED_KEY, POSITION_KEY, ArenaSettings, footprint
+from Combat.Arena.movement import MOVED_KEY
+from Combat.Arena.arena import POSITION_KEY, ArenaSettings, footprint
 from Combat.Arena.geometry import Cell
 from Combat.CombatUIQt.arena_mixin import ARENA_PAGE, CARDS_PAGE
 from Combat.CombatUIQt.arena_view import TokenRow, token_label, token_rows
@@ -678,7 +679,7 @@ def test_an_encounters_allies_start_on_the_partys_side(tmp_path):
     assert all(sides[name] for name in allies)
     assert not sides["Goblin King"]
 
-    from Combat.Arena.arena import place_new
+    from Combat.Arena.placement import place_new
 
     settings = ArenaSettings()
     place_new(combatants, settings)

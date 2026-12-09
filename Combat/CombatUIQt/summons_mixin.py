@@ -36,7 +36,7 @@ from pathlib import Path
 from PyQt6.QtGui import QCursor
 from PyQt6.QtWidgets import QMenu
 
-from Combat.Arena.arena import place_summons
+from Combat.Arena.placement import place_summons
 from Combat.Definitions import Action, Phase
 from Combat.Summons import (
     SummonOption,

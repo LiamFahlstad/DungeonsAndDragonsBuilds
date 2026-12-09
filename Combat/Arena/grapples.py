@@ -7,8 +7,9 @@ also ends if the grappler has the Incapacitated condition or if the
 distance between the Grappled target and the grappler exceeds the
 grapple's range."
 
-Who grapples whom is on the grappled creature (arena.GRAPPLER_KEY); the
-extra cost of a walk is counted by arena.reachable. Here: where a dragged
+Who grapples whom is on the grappled creature (GRAPPLER_KEY), and here is
+who has whom Grappled, what dragging costs (counted into a walk by
+walking.reachable) and how far a grapple holds. And where a dragged
 creature ends up as its grappler walks (`dragged_to`, Decision 34), and
 which grapples a move has stretched past their range (`stretched`)."""
 
@@ -20,13 +21,62 @@ from typing import Iterable
 from Combat.Arena.arena import (
     POSITION_KEY,
     ArenaSettings,
-    can_end_at,
     distance_ft,
-    grapple_range_ft,
-    grappler_of,
     position,
+    size_rank,
 )
 from Combat.Arena.geometry import Cell
+from Combat.Arena.placement import can_end_at
+from Combat.Arena.reach import reach_ft
+from Combat.Effects.modifiers import has_condition
+from Combat.Effects.stats_in_use import size_in_use
+from Core.Definitions import Condition, CreatureSize
+
+# Who has a Grappled creature grappled, by name (step 22).
+GRAPPLER_KEY = "grappled_by"
+
+
+def grappler_of(char: dict, chars: Iterable[dict]) -> dict | None:
+    """Who has char Grappled, among `chars`: the one it names (GRAPPLER_KEY)
+    while it's Grappled; None when it isn't, or the grappler isn't known
+    (Grappled given by hand with no source) or has left the fight."""
+    name = char.get(GRAPPLER_KEY)
+    if not name or not has_condition(char, Condition.GRAPPLED):
+        return None
+    return next((c for c in chars if c is not char and c.get("name") == name), None)
+
+
+def grappled_by(grappler: dict, chars: Iterable[dict]) -> list[dict]:
+    """The creatures among `chars` that `grappler` has Grappled."""
+    chars = list(chars)
+    return [c for c in chars if grappler_of(c, chars) is grappler]
+
+
+def drag_costs_extra(grappler: dict, grappled: dict) -> bool:
+    """Whether dragging `grappled` costs `grappler` 1 extra foot a foot
+    (Rules Glossary, Grappled: Movable): unless it's Tiny or two or more
+    sizes smaller."""
+    if size_in_use(grappled) == CreatureSize.TINY:
+        return False
+    return size_rank(grappler) - size_rank(grappled) < 2
+
+
+def drags_at_a_cost(grappler: dict, chars: Iterable[dict]) -> bool:
+    """Whether `grappler` walking now drags someone at a cost: one it has
+    Grappled, on the map, not Tiny or two sizes smaller. Several cost no
+    more than one (each foot costs 1 extra foot, whoever is dragged)."""
+    return any(
+        position(held) is not None and drag_costs_extra(grappler, held)
+        for held in grappled_by(grappler, chars)
+    )
+
+
+def grapple_range_ft(grappler: dict) -> int:
+    """How far apart a grapple holds (Rules Glossary, Grappling: it ends
+    "if the distance between the Grappled target and the grappler exceeds
+    the grapple's range"): the grappler's reach, as the attack or Unarmed
+    Strike that grappled was made within it (Decision 34)."""
+    return reach_ft(grappler)
 
 
 def _within_range(

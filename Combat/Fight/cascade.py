@@ -14,18 +14,18 @@ gain_condition and lose_condition; the window's ConditionsMixin,
 DamageMixin, SpellsMixin and WildShapeMixin keep their methods of the same
 names as wrappers (Combat/CombatUIQt/steps.py's run_step)."""
 
-from Combat.Arena.arena import (
+from Combat.Arena.movement import (
     DASHES_KEY,
     MOVED_KEY,
     dashes,
-    grappled_by,
     movement_ft,
-    movements,
-    position,
     remaining_ft,
     stand_up_ft,
     walking_speed_ft,
 )
+from Combat.Arena.grapples import grappled_by
+from Combat.Arena.arena import position
+from Combat.Arena.speeds import movements
 from Combat.Definitions import Action, CombatStatus, Phase
 from Combat.Effects.active_effects import (
     active_effects,

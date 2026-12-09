@@ -56,19 +56,11 @@ from __future__ import annotations
 
 import math
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Iterable
 
-from dataclasses import replace
-
+from Combat.Arena.areas import AreaOfEffect, AreaShape, area_cells, side_cells, wall_end
 from Combat.Arena.arena import ArenaSettings, footprint
-from Combat.Arena.areas import (
-    AreaOfEffect,
-    AreaShape,
-    area_cells,
-    side_cells,
-    wall_end,
-)
 from Combat.Arena.geometry import Cell
 from Combat.Arena.terrain import NO_COVER, WALL, MapObject, Terrain
 from Combat.Definitions import ActionCost

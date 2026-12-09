@@ -8,7 +8,9 @@ Druid's Wild Shape text (SourceTexts/ClassTexts/druid.txt)."""
 
 from functools import cache
 
-from Combat.Arena.arena import GRAPPLER_KEY, MOVED_KEY, POSITION_KEY
+from Combat.Arena.grapples import GRAPPLER_KEY
+from Combat.Arena.movement import MOVED_KEY
+from Combat.Arena.arena import POSITION_KEY
 from Combat.Arena.speeds import ALTITUDE_KEY, FLY, MODE_KEY
 from Combat.Definitions import Phase
 from Combat.Effects.active_effects import link_concentration

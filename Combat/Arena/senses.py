@@ -33,12 +33,7 @@ from collections.abc import Iterable
 from Combat.Arena.arena import ArenaSettings, distance_ft, footprint
 from Combat.Arena.cover import cover_from
 from Combat.Arena.geometry import Cell
-from Combat.Arena.lasting import (
-    ACTIVE_SPELLS_KEY,
-    AREA_KEY,
-    record_cells,
-    record_rules,
-)
+from Combat.Arena.lasting import ACTIVE_SPELLS_KEY, AREA_KEY, record_cells, record_rules
 from Combat.Arena.terrain import DARK as PAINTED_DARK
 from Combat.Effects.modifiers import has_condition, modifiers_on
 from Combat.Effects.sight import UNKNOWN, Seen

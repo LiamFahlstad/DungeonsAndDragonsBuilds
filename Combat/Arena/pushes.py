@@ -24,13 +24,13 @@ from typing import Iterable
 
 from Combat.Arena.arena import (
     ArenaSettings,
-    can_end_at,
     footprint,
     footprint_at,
     occupied,
     position,
 )
 from Combat.Arena.geometry import Cell, DistanceRule
+from Combat.Arena.placement import can_end_at
 from Combat.Effects.stats_in_use import size_in_use
 from Model.Content.CombatEffect import CombatPush
 from Model.Content.CombatTriggers import size_fits

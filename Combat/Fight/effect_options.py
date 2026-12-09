@@ -20,11 +20,11 @@ from CharacterContent.Spells.SpellFactory import SpellFactory
 from Model.Content.SpellEnums import RangeType
 from Combat.Arena.ranges import (
     AttackRange,
-    monster_action_range,
     spell_attack_range,
     stated_range,
     weapon_range,
 )
+from Combat.Fight.monster_actions import monster_action_range
 from Combat.Definitions import ActionCost
 from Combat.Effects.firings import TriggerRow, Uses
 from Core.Definitions import Condition

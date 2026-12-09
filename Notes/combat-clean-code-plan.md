@@ -156,7 +156,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Effects | 11 | Docstrings say what and when | **Done** 2026-12-09 (R12) |
 | Effects | 12 | Close the area: full suite, review, smells | **Done** 2026-12-09 (R13), all but Step 5 and Q8 |
 | Arena | 0 | Safety net: snapshot, test and pyright baseline | **Done** 2026-12-09 |
-| Arena | 1 | Split `arena.py` by job; `monster_action_range` to `Fight/` | Not started |
+| Arena | 1 | Split `arena.py` by job; `monster_action_range` to `Fight/` | **Done** 2026-12-09 (R15): `arena.py` 828 → 212 lines beside `movement.py` 171, `placement.py` 144, `reach.py` 142, `walking.py` 190; `grapples.py` 103 → 153 |
 | Arena | 2 | One rule, one place: out of the fight (CS-056), speed fields, the nearest free cell, distance from another anchor, a footprint's middle, reach numbers | Not started |
 | Arena | 3 | The walk search in named parts | Not started |
 | Arena | 4 | Closed sets as enums | Not started |
@@ -677,7 +677,12 @@ Not in scope (and why):
 
 **Verify:** each moved definition's AST is identical but for the renames;
 the snapshot byte-identical; the tests; `./typecheck.sh Combat` clean.
-**Status:** not started.
+**Status:** done (2026-12-09, R15). All 79 moved definitions have an
+identical AST after the renames. The snapshot is byte-identical. 1,009
+arena, fight, picker, layering and structure tests, with every touched
+test file, pass. pyright on `Combat/` is clean. 29 importers were
+rewritten by `rewrite_imports.py` (session scratchpad, with
+`split_arena.py`, `sort_imports.py` and `ast_compare.py`).
 
 ### Step 2: One rule, one place
 
@@ -976,6 +981,17 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-09, R15: Arena Step 1 done, with three changes from its design.
+  `_ANY_DISTANCE` stays private: all its readers are in `walking.py`.
+  `Fight/cascade.py` imported `movements` through `arena.py`, which had it
+  only because it imported it from `speeds.py`; it now imports it from
+  `speeds.py` (pyright found it, as the rewriter only moves names a module
+  defines). `grapples.py`'s header named `arena.GRAPPLER_KEY` and
+  `arena.reachable`, and now says what the module holds. The imports of
+  every `Arena/` module are grouped and sorted again (no isort here: a
+  scratchpad script); elsewhere the rewritten import stands where the old
+  one stood. The `map-painter` skill's index and text name the new
+  modules.
 - 2026-12-09, R14: Arena claimed. Step 0 done (snapshot of 14,106 lines,
   555 tests, pyright clean), findings A1-A19, Steps 1-11 designed, Q9
   asked. Arena has one open code smell of its own (CS-056) and one shared

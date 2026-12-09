@@ -8,7 +8,8 @@ from functools import cache
 import pytest
 from PyQt6.QtWidgets import QComboBox, QDialog, QPushButton, QSpinBox
 
-from Combat.Arena.arena import MOVED_KEY, POSITION_KEY, distance_ft
+from Combat.Arena.movement import MOVED_KEY
+from Combat.Arena.arena import POSITION_KEY, distance_ft
 from Combat.Arena.geometry import Cell
 from Combat.Arena.speeds import ALTITUDE_KEY, FLY, MODE_KEY, WALK, speeds
 from Combat.CombatUIQt.arena_view import token_rows

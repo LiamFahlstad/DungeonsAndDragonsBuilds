@@ -10,13 +10,9 @@ you have with that weapon"."""
 from CharacterContent.Items.Weapons.MartialMelee import Glaive
 from CharacterContent.Features.CharacterFeats.GeneralFeats import PolearmMaster
 from CharacterContent.Items.Weapons.SimpleMelee import Javelin, Quarterstaff, Spear
-from Combat.Arena.arena import (
-    ArenaSettings,
-    opportunity_attackers,
-    position,
-    reactive_strikers,
-    walk_path,
-)
+from Combat.Arena.arena import ArenaSettings, position
+from Combat.Arena.reach import opportunity_attackers, reactive_strikers
+from Combat.Arena.walking import walk_path
 from Combat.Arena.geometry import Cell
 from Combat.Arena.terrain import WALL, Spot
 from Core.Definitions import Ability

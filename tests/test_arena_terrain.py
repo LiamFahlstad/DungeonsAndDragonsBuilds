@@ -11,12 +11,10 @@ from Combat.Arena.arena import (
     ArenaSettings,
     distance_ft,
     distance_to_cell_ft,
-    fits_at,
     footprint,
-    move_cost,
-    place_new,
-    reachable,
 )
+from Combat.Arena.placement import fits_at, place_new
+from Combat.Arena.walking import move_cost, reachable
 from Combat.Arena.geometry import SQUARE_GRID, Cell, rule_named
 from Combat.Arena.maps import (
     MapDesign,

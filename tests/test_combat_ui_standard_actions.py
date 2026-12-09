@@ -29,15 +29,9 @@ from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
 from Builds.Characters.Y2024_Rogue_Assassin_LysandraNightblade import (
     Y2024RogueAssassinLysandraNightbladeCharacterBuilder as Lysandra,
 )
-from Combat.Arena.arena import (
-    DASHES_KEY,
-    MOVED_KEY,
-    POSITION_KEY,
-    movement_ft,
-    opportunity_attackers,
-    reach_ft,
-    remaining_ft,
-)
+from Combat.Arena.movement import DASHES_KEY, MOVED_KEY, movement_ft, remaining_ft
+from Combat.Arena.arena import POSITION_KEY
+from Combat.Arena.reach import opportunity_attackers, reach_ft
 from Combat.Arena.geometry import Cell
 from Combat.Combatants import Tiger
 from Combat.Fight.effect_options import (

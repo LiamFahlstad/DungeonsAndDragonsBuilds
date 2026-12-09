@@ -84,33 +84,29 @@ from PyQt6.QtWidgets import (
 )
 
 from Combat.Definitions import Phase
-from Combat.Arena.arena import (
+from Combat.Arena.movement import (
     MOVED_KEY,
-    POSITION_KEY,
-    ArenaSettings,
-    can_end_at,
-    distance_ft,
-    distance_to_cell_ft,
-    drag_costs_extra,
-    footprint,
-    grappled_by,
     dashes,
-    move_cost,
     movement_ft,
     movement_rules,
-    nearest_free,
-    opportunity_attackers,
-    occupied,
-    reactive_strikers,
-    place_new,
-    position,
-    reachable,
     remaining_ft,
     stand_up_ft,
-    straight_ft,
-    walk_path,
     walking_speed_ft,
 )
+from Combat.Arena.arena import (
+    POSITION_KEY,
+    ArenaSettings,
+    distance_ft,
+    distance_to_cell_ft,
+    footprint,
+    occupied,
+    position,
+    straight_ft,
+)
+from Combat.Arena.placement import can_end_at, nearest_free, place_new
+from Combat.Arena.grapples import drag_costs_extra, grappled_by
+from Combat.Arena.walking import move_cost, reachable, walk_path
+from Combat.Arena.reach import opportunity_attackers, reactive_strikers
 from Combat.Arena.areas import (
     AreaOfEffect,
     AreaShape,

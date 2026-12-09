@@ -29,7 +29,7 @@ from Combat.Definitions import Phase
 from Model.Content.CombatModifiers import WhenHit
 from Model.Content.CombatTriggers import TriggerAim
 from Combat.Arena.lasting import AreaPrompt
-from Combat.Arena.ranges import monster_action_range
+from Combat.Fight.monster_actions import monster_action_range
 from Combat.Effects.active_effects import ActiveEffect
 from Combat.Effects.firings import (
     Firing,

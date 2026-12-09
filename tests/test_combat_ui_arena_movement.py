@@ -5,7 +5,8 @@ can end where a rule lets it (a Swarm's space)."""
 
 from Model.Creatures.MonsterAbilities import MonsterAbility
 
-from Combat.Arena.arena import MOVED_KEY, POSITION_KEY, position, walking_speed_ft
+from Combat.Arena.movement import MOVED_KEY, walking_speed_ft
+from Combat.Arena.arena import POSITION_KEY, position
 from Combat.Arena.geometry import Cell
 from Combat.Combatants import Pirate
 from Combat.Monsters.CR_1.monsters import Tiger

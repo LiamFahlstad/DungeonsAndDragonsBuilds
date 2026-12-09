@@ -47,13 +47,8 @@ from PyQt6.QtWidgets import (
 from Combat.Definitions import Phase
 from Combat.EncounterConfig import UnknownPlayer
 from Combat import PartyAllies
-from Combat.Arena.arena import (
-    POSITION_KEY,
-    footprint,
-    footprint_at,
-    nearest_free,
-    position,
-)
+from Combat.Arena.arena import POSITION_KEY, footprint, footprint_at, position
+from Combat.Arena.placement import nearest_free
 from Combat.Arena.geometry import Cell
 from Combat.Arena.maps import MapDesign, map_path, read_map, write_map
 from Combat.Arena.terrain import (

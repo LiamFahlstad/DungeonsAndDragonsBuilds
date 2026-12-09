@@ -4,17 +4,10 @@ tokens go."""
 
 from typing import Any
 
-from Combat.Arena.arena import (
-    ArenaSettings,
-    distance_ft,
-    footprint,
-    occupied,
-    place_beside,
-    place_new,
-    place_summons,
-    reachable,
-    walking_speed_ft,
-)
+from Combat.Arena.arena import ArenaSettings, distance_ft, footprint, occupied
+from Combat.Arena.placement import place_beside, place_new, place_summons
+from Combat.Arena.walking import reachable
+from Combat.Arena.movement import walking_speed_ft
 from Combat.Arena.geometry import Cell
 from Combat.Effects.active_effects import give_modifiers
 from Model.Content.CombatModifiers import Size, Speed
@@ -281,7 +274,9 @@ def test_summons_come_out_beside_owners_on_the_map():
 
 
 def test_a_move_costs_the_cheapest_walk():
-    from Combat.Arena.arena import move_cost, remaining_ft, straight_ft
+    from Combat.Arena.walking import move_cost
+    from Combat.Arena.movement import remaining_ft
+    from Combat.Arena.arena import straight_ft
 
     corridor = ArenaSettings(width=10, height=3)
     fighter = _player("Fighter", (0, 1))

@@ -88,7 +88,7 @@ def test_a_hit_on_the_paralyzed_from_within_5_feet_is_critical():
 
 # ---- The turn order (step 5.3) ----
 
-from Combat.Arena.arena import DASHES_KEY, MOVED_KEY  # noqa: E402
+from Combat.Arena.movement import DASHES_KEY, MOVED_KEY
 from Combat.Fight.fight import start_turn  # noqa: E402
 
 
