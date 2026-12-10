@@ -112,9 +112,7 @@ def combat(args, out: Path) -> None:
     sheets = {cs.character_name: cs for cs in party}
     logs = Path(tempfile.mkdtemp(prefix="dnd-combat-logs-"))
     path = scenario_log_path(logs, name)
-    prepare_log(
-        path, scenario, resolve_players(scenario.players, list(sheets)), sheets=sheets
-    )
+    prepare_log(path, scenario, resolve_players(scenario.players, list(sheets)))
     ui = CombatAppQt(
         combatants=[],
         character_sheets=party,

@@ -184,10 +184,7 @@ class Session:
         if self.player_log_path is not None:
             self.player_log_path.parent.mkdir(parents=True)
         prepare_log(
-            self.log_path,
-            scenario,
-            resolve_players(scenario.players, list(sheets)),
-            sheets=sheets,
+            self.log_path, scenario, resolve_players(scenario.players, list(sheets))
         )
         self._make_ui = lambda: CombatAppQt(
             combatants=[],

@@ -133,7 +133,7 @@ def campaign_party(campaign_name: str) -> list[dict]:
             sys.exit(f"No campaign {campaign_name!r}; known: {campaign_names()}")
         _PARTIES[campaign_name] = [
             combatant_from_character(builder().build())
-            for builder in campaign.config.party_spec.members
+            for builder in campaign.config.party.members
         ]
     return _PARTIES[campaign_name]
 

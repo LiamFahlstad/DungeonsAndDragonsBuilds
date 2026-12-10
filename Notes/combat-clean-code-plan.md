@@ -1527,6 +1527,11 @@ Not in scope (and why): ...
   party went with the feature, and the test of a prepared log without
   summons lost its unused sheets (and `HANNA_BUILD`).
   `ENCOUNTERS.md` no longer offers a plain list.
+  It missed three callers in `.claude/skills/` (the run-apps and
+  combat-ui-explore scripts' `sheets=`, `combat_effects.py`'s
+  `party_spec`), which a repo-wide search for the old names finds; they
+  were fixed after Step 7 (DI-154). A step that removes a name greps
+  `.claude/skills/` too.
 - 2026-12-10, R30: loose Step 4b done, with one change from its design.
   The probe showed `isinstance(value, dict)` doesn't narrow to a
   TypedDict, so a `TypeGuard`, `summoning.is_summon_event`, reads a log
