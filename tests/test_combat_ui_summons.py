@@ -25,6 +25,7 @@ from CharacterContent.Features.SubClassFeatures.Artificer.ArtificerReanimatorFea
 from Combat.CombatUIQt import CombatAppQt
 from Combat.Fight.combatant import FROM_KEY
 from Combat.Fight.player_knowledge import _can_be_seen
+from Combat.Fight.saves import CustomEffect
 from Combat.Definitions import Action
 from Combat.Effects.active_effects import KEY as ACTIVE_EFFECTS
 from Combat.Effects.active_effects import new_effect
@@ -1223,6 +1224,34 @@ def test_a_damage_effect_skips_its_condition_on_a_summon_that_vanished(tmp_path)
     ui._deal_damage(drake, [(5, "Slashing")], _char(ui, "Tiger"), False, False)
     assert DRAKE not in _names(ui)
     assert "Unconscious" not in drake["conditions"]
+
+
+def test_an_effect_gives_its_condition_to_the_targets_left_not_a_vanished_one(
+    tmp_path,
+):
+    """One effect with damage, a condition and Concentration on a drake at
+    1 HP and the Tiger: the drake vanishes from the damage, so it isn't
+    given the condition, nor held by the caster's concentration; the Tiger
+    is."""
+    ui = _in_fight(tmp_path)
+    _summon(ui, "Hanna", "Cold")
+    drake, tiger, dessie = _char(ui, DRAKE), _char(ui, "Tiger"), _char(ui, "Dessie")
+    drake["hp"] = 1
+    ui._select_character(dessie)
+    ui._set_targets([drake, tiger])
+    ui._apply_custom_effect(
+        CustomEffect(
+            name="Crushing Weight",
+            condition="Prone",
+            damage=[(5, "Bludgeoning")],
+            concentration=True,
+        )
+    )
+    assert DRAKE not in _names(ui)
+    assert "Prone" not in drake["conditions"]
+    assert "Prone" in tiger["conditions"]
+    (held,) = dessie["active_spells"]
+    assert [row["target"] for row in held["applied"]] == ["Tiger"]
 
 
 # ---------------------------------------------------------------------------

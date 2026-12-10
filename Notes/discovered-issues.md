@@ -15,26 +15,6 @@ with Edit/Write. The `discovered-issues` skill has the rules for when to add, fi
 
 ## Open
 
-### DI-002 · No instant death from massive damage
-- **Status:** open
-- **Area:** combat-simulator
-- **Where:** `Combat/CombatUIQt/damage_mixin.py:_do_apply_damage`
-
-A 20/20 creature with 10 temp HP takes 70: it ends at 0 HP and 'dying'. 2024 rule (Playing the Game > Instant Death): if damage reduces you to 0 HP and the remainder equals or exceeds your HP maximum, you die. Fix: compute the overflow before clamping HP to 0; if overflow >= max_hp, set death_saves_fail = 3.
-
-**History**
-- 2026-10-28 rules-checker: found
-
-### DI-005 · No buttons for a natural 20 or natural 1 on a death save
-- **Status:** open
-- **Area:** combat-simulator
-- **Where:** `Combat/CombatUIQt/cards_mixin.py`
-
-A 20 should restore 1 HP; a 1 counts as two failures. Today the GM clicks Fail twice or heals 1 by hand.
-
-**History**
-- 2026-10-28 rules-checker: found
-
 ### DI-007 · Bloodied is removed when a creature drops to 0 HP
 - **Status:** open
 - **Area:** combat-simulator
@@ -44,6 +24,7 @@ should_be_bloodied = hp > 0 and hp <= max_hp / 2. Bloodied.md: 'A creature is Bl
 
 **History**
 - 2026-10-28 rules-checker: found
+- 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: still open; the check is now Combat/Fight/health.py:44 bloodied_change (hp > 0 and hp <= max_hp / 2).
 
 ### DI-013 · Boon effects that apply only while Bloodied are text only
 - **Status:** open
@@ -159,6 +140,7 @@ classify_difficulty uses the 2014 '>= threshold' convention: 800 XP against four
 
 **History**
 - 2026-11-02 main-session: found
+- 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: still open, unchanged; now Combat/Encounters/difficulty.py:182 classify_difficulty.
 
 ### DI-037 · Combat UI: features that spend a Wild Shape use don't take it from Wild Shape's count
 - **Status:** open
@@ -172,6 +154,7 @@ Uses are counted per feature name in char['feature_uses_used'], so Starry Form, 
 - 2026-11-28 feature-combat-effects: Land's Aid now has rows (thorns, healing) that would spend Wild Shape's use once CharacterContent/Classes/SubClasses2024/DruidLand.py adds it with extends=DruidFeatures.WildShape (as Archdruid is); until then the picker counts no use. Nature's Sanctuary the same when described.
 - 2026-11-28 feature-combat-effects: Correction to the note above: Land's Aid was left undescribed after all (its healing step is a spends_use=False row, which DI-121 makes cost a second Magic action). It still needs extends=DruidFeatures.WildShape in DruidLand.py when described.
 - 2026-11-29 main session (Claude Opus 5.5): Land's Aid, Nature's Sanctuary, Wrath of the Sea and Starry Form are now extends=DruidFeatures.WildShape, so their described picker rows will spend Wild Shape's uses (Starry Form's text-read row, DI-119, is gone with it: an undescribed extension has no row). Left open for the card menu's Enable Feature path, which this didn't check.
+- 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: mostly fixed. Starry Form, Land's Aid, Nature's Sanctuary and Wrath of the Sea are extends=WildShape, so their picker rows spend Wild Shape's uses; Summon Wildfire Spirit's summon costs SummonCost(feature_use='Wild Shape'). Enable Feature (_apply_feature) has no window caller any more, only tests. Left: Wild Companion (its row says to spend the slot or use by hand) and 2014 Spores' Symbiotic Entity (no uses, no Wild Shape cost).
 
 ### DI-038 · Combat UI: a Wild Shape form's duration (hours = half Druid level) isn't tracked
 - **Status:** open
@@ -182,6 +165,7 @@ Wild Shape: 'You stay in that form for a number of hours equal to half your Drui
 
 **History**
 - 2026-11-04 main session (Claude Opus 5.5): found
+- 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: still open; Combat/WildShape.py is now Combat/Fight/wild_shape.py, and nothing counts a form's hours.
 
 ### DI-039 · Combat UI: merged equipment's bonuses still apply in a Wild Shape form
 - **Status:** open
@@ -192,16 +176,7 @@ Wild Shape: 'Equipment that merges with the form has no effect while you're in t
 
 **History**
 - 2026-11-04 main session (Claude Opus 5.5): found
-
-### DI-040 · Combat UI: a Druid's weapons are still offered while in a Wild Shape form
-- **Status:** open
-- **Area:** combat-simulator
-- **Where:** `Combat/CombatUIQt/effect_options.py`, `Combat/WildShape.py`
-
-Wild Shape: 'Your ability to handle objects is determined by the form's limbs rather than your own.' effect_options() lists char['_weapons_objects'] under Attacks whatever the form, so the Custom Effect dialog offers a Brown Bear's Druid a Quarterstaff attack with the Druid's own bonuses. Fix: hide the Attacks category while current_form(char) is set (the form's attacks are already listed from char['actions']).
-
-**History**
-- 2026-11-04 main session (Claude Opus 5.5): found
+- 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: still open; now Combat/Fight/wild_shape.py _saving_throws/_skills (own modifier minus the ability modifier keeps item bonuses).
 
 ### DI-041 · Combat UI: species damage resistances carry into a Wild Shape form
 - **Status:** open
@@ -212,6 +187,7 @@ Wild Shape keeps only creature type, HP, Hit Dice, INT/WIS/CHA, class features, 
 
 **History**
 - 2026-11-04 main session (Claude Opus 5.5): found
+- 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: still open; now Combat/Fight/wild_shape.py _form_statistics (resistances/immunities are the Druid's plus the form's); PlayerCombatant is now Combat/Fight/new_combatant.py.
 
 ### DI-042 · Combat UI: damage riders on a Wild Shape form's attacks aren't applied
 - **Status:** open
@@ -232,6 +208,7 @@ Archdruid (Druid 20), Evergreen Wild Shape: 'Whenever you roll Initiative and ha
 
 **History**
 - 2026-11-04 main session (Claude Opus 5.5): found
+- 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: Evergreen Wild Shape is done: Archdruid.combat_effects has a ROLLS_INITIATIVE row with CombatRegain('Wild Shape', up_to=1) (1387cd28). Wild Resurgence is still open: it has no combat effects, so nothing trades a slot for a use.
 
 ### DI-052 · 2024 spell usage_tags that don't match the spell text (heal on polymorph spells, control on Find Steed); Conjure X summon tags inconsistent
 - **Status:** open
@@ -252,6 +229,7 @@ When the combatant removed by _vanish_at_zero_hp (S2.10) is the current turn, _r
 
 **History**
 - 2026-11-05 main-session: found
+- 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: still open; the removal is now Combat/Fight/summons.py:232 remove_from_fight and Combat/Fight/fight.py:369 Fight.remove, which only moves current_turn_idx.
 
 ### DI-054 · Combat UI: conditions timed on a removed summon's turn never end
 - **Status:** open
@@ -262,16 +240,7 @@ turns_left condition entries whose 'of' is a combatant that leaves the fight (a 
 
 **History**
 - 2026-11-05 main-session: found
-
-### DI-055 · Test gap: no test drives _apply_custom_effect on a summon that vanishes
-- **Status:** open
-- **Area:** combat-simulator
-- **Where:** `Combat/CombatUIQt/conditions_mixin.py:387`, `tests/test_combat_ui_summons.py`
-
-S2.10 added a `continue` in the custom-effect path so a target that vanished from the damage isn't given the effect's condition or recorded in the caster's active_spells 'applied'. The code is right (code-reviewer probe), but test_a_damage_effect_skips_its_condition_on_a_summon_that_vanished calls _deal_damage directly, with no condition, so removing the `continue` fails nothing. Fix: drive _apply_custom_effect(CustomEffect(condition='Prone', damage=[(5, 'Bludgeoning')], concentration=True)) on [drake at 1 HP, another target]; assert the drake is gone and the caster's active_spells[0]['applied'] doesn't name it.
-
-**History**
-- 2026-11-05 main-session: found
+- 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: still open; Combat/Effects/active_effects.py:380 tick falls back for time_left entries but a turn-edge entry whose 'of' left the fight never counts down.
 
 ### DI-056 · Combat UI: an older log's summon resolves to the first spec when one source has two specs of the same creature type
 - **Status:** open
@@ -282,6 +251,7 @@ Since S2.11, summons carry summon_source + summon_spec, so new logs are fine. A 
 
 **History**
 - 2026-11-05 main-session: found
+- 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: still open; now Combat/Fight/summoning.py:267 source_for and Combat/Fight/summons.py:202 _earlier_names.
 
 ### DI-057 · Summon plan: S4.5/S4.7 need Monster Manual stat blocks that CharacterContent can't import
 - **Status:** open
@@ -304,16 +274,6 @@ One full ./run_tests.sh -q run on 2026-11-05 ended '9303 passed ... 1 warning' w
 **History**
 - 2026-11-05 main-session: found
 
-### DI-073 · Combat UI: a non-concentration spell cast with Cast Spell keeps its badge after its duration runs out (Divine Favor, Mage Armor)
-- **Status:** open
-- **Area:** combat-simulator
-- **Where:** `Combat/CombatUIQt/spells_mixin.py:580 (_apply_cast_spell: applied is filled only for concentration spells)`
-
-Cast Spell starts a timer on the caster's active_spells for any spell with a duration, but its applied rows (what _end_spell_effects takes off) are only filled for concentration spells. So when a 1-minute Divine Favor expires the log says it expires, yet the Divine Favor badge (and since step 3.4 its ExtraDamageOnHit) stays on the caster until taken off by hand. Reproduced 2026-11-10: Pirate casts Divine Favor, 12 rounds pass, active_spells is empty and conditions still holds Divine Favor. The Custom Effect dialog's pick of the same spell gives the badge its own timer, which does end it. Fix idea: record applied rows for non-concentration spells too (without linking concentration), or give their badges a duration_entry as the dialog does.
-
-**History**
-- 2026-11-10 combat-simulator: found
-
 ### DI-077 · Extra-damage test gaps: monster button on a Critical Hit; a weapon pick's damage edited to other dice
 - **Status:** open
 - **Area:** test-bughunter
@@ -333,6 +293,7 @@ The Custom Effect dialog's slot box is both the cost and the upcast level. A row
 
 **History**
 - 2026-11-10 main session (combat effects 3.5): found
+- 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: partly done. A kept area acting again uses the slot level it was cast with (use_cast/dialog.py again_level, arena step 24). A later-step row picked by hand (Ice Knife's explosion, Heroism's temp HP) still only upcasts by spending a slot.
 
 ### DI-079 · Cast Spell gives a hand-given badge its spell's modifiers, which then outlive the concentration
 - **Status:** open
@@ -343,6 +304,7 @@ A target with a Bless badge typed by hand (Custom Condition) that is then Blesse
 
 **History**
 - 2026-11-10 claude (combat effects 3.6): found
+- 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: Cast Spell is test-only now (see DI-073), but the Use / Cast path has the same flaw: Combat/Fight/effects_given.py give_effect_conditions leaves a badge the target already had (and nobody holds) out of applied/linked, while give_effect_condition still gives it give_badge_modifiers.
 
 ### DI-089 · A subclass can't replace a base-class feature or the level-2 Fighting Style choice (Demon Hunter: Improved Spectral Sight vs Feral Senses, Void Warrior)
 - **Status:** open
@@ -374,6 +336,7 @@ Arena step 21 added CombatEffect.push, which the battle map moves targets by. Fi
 
 **History**
 - 2026-11-18 main-session: found
+- 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: now with CombatPush: Tavern Brawler's Push, Wrath of the Sea, Elemental Attunement, Open Hand Technique (plus Thunderwave, Push mastery and Shove from before). The other spells and features listed are still text only.
 
 ### DI-097 · Kept walls other than Wall of Force and Blade Barrier aren't terrain on the map (Wall of Stone, Wall of Ice walk-through)
 - **Status:** open
@@ -384,6 +347,7 @@ Step 25 reads a kept wall's terrain from its text (wall_terrain): one it calls a
 
 **History**
 - 2026-11-18 main session (arena step 25): found
+- 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: Wall of Stone and Wall of Ice now block and give Total Cover (CombatArea blocks=True, cover=TOTAL). Still left: Prismatic Wall, Wind Wall, Wall of Thorns' 4 ft cost, Wall of Fire's opacity.
 
 ### DI-098 · Fly and Swim Speeds given by features and spells other than Fly are text only, so the battle map can't move them by it
 - **Status:** open
@@ -394,6 +358,7 @@ Step 26 lets a Movement give a speed (Model/Content/CombatModifiers.py: fly_ft, 
 
 **History**
 - 2026-11-18 main session (arena step 26): found
+- 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: now given by a Movement: Circle of the Sea's Aquatic Affinity (swim) and Stormborn (fly), Vengeance's Avenging Angel, Draconic Sorcerer's Dragon Wings, Freedom of Movement (swim) and Fly. The rest of the list is still text only.
 
 ### DI-099 · Battle map: light that spells and carried sources give (Light, Daylight, Flaming Sphere, Moonbeam, a torch) doesn't light painted Darkness
 - **Status:** open
@@ -466,6 +431,8 @@ Four catalog abilities say '(... Recharges after a Long Rest)' or '(Recharge aft
 **History**
 - 2026-11-19 main session (Opus 5.5): found
 - 2026-11-19 main session (Opus 5.5): Where: the three spirit forms are in the files listed by grep 'Recharges after a Long Rest' Combat/Monsters; Phantasms is CR_8/monsters.py (not CR_5).
+- 2026-12-10 main session (Claude Opus 5.5): marked in-progress
+- 2026-12-10 main session (Claude Opus 5.5): marked open; Not done: the fix belongs in read_costs plus a regeneration, and regenerating doesn't reproduce today's files (DI-156). Do it after DI-156.
 
 ### DI-108 · Combat UI: the catalog's 2024 spell-summon stat blocks (Giant Insect, Aberrant Spirit, ...) have no combat effects, so their attacks don't roll and their reach isn't known
 - **Status:** open
@@ -504,26 +471,6 @@ Fix (needs a decision: should a trait like Death Burst be a picker row?): give r
 **History**
 - 2026-11-19 main session (explicit-attributes Phase 6): found
 
-### DI-112 · pyright error in test_roll_sites: visit_AsyncFunctionDef = visit_FunctionDef
-- **Status:** open
-- **Area:** test-bughunter
-- **Where:** `tests/test_roll_sites.py:135`
-
-pyright (standard) rejects assigning Visitor.visit_FunctionDef (node: FunctionDef) to visit_AsyncFunctionDef (node: AsyncFunctionDef). Pre-existing; seen when the file was type-checked during step 3c. Fix: define visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) that does the same push/visit/pop (or type node as FunctionDef | AsyncFunctionDef in a shared helper).
-
-**History**
-- 2026-11-22 main session (combat-ui-refactor-plan step 3c): found
-
-### DI-113 · Combat UI: a Wild Shape badge's source and caster aren't saved until the next logged event
-- **Status:** open
-- **Area:** combat-simulator
-- **Where:** `Combat/CombatUIQt/wild_shape_mixin.py:127`
-
-_assume_wild_shape gives the badge with _add_condition_to (which logs, and so writes the encounter log with the players' fight state) and only then calls note_origin(char, badge, source='Wild Shape', caster=<druid>). Nothing writes the log after that, so a fight reopened right after a Wild Shape (or after the app closes) has the badge's active_effects record with source and caster None. Repro: combat-ui-explore Session('time_loop_pr_square'), start, ui._assume_wild_shape(Maggie, 'Brown Bear'), s.replay_matches() -> combatants.Maggie.active_effects[0].source 'Wild Shape' -> None, .caster 'Maggie' -> None. Same order before the refactor (1e01a850), so not caused by it. Fix: call note_origin before _add_condition_to (as describe() is), or _save_fight_state() after it.
-
-**History**
-- 2026-11-23 main session (combat-ui-explore probe, refactor step 5 review): found
-
 ### DI-114 · Combat UI: a grappler that leaves the fight (a summon vanishing at 0 HP, dismissed) leaves its target Grappled
 - **Status:** open
 - **Area:** combat-simulator
@@ -543,16 +490,7 @@ Heal a player at 0 HP to 5 HP (of a larger maximum): the live fight has conditio
 
 **History**
 - 2026-11-24 main-session: found
-
-### DI-116 · generate_monster_cr_distributions.py needs a template that .gitignore keeps out of git
-- **Status:** open
-- **Area:** combat-simulator
-- **Where:** `Combat/Tools/generate_monster_cr_distributions.py:37`, `.gitignore:210`
-
-The script reads Combat/Tools/monster_cr_distributions_template.html (TEMPLATE_HTML) and fills its placeholder, but .gitignore's '*.html' (line 210) ignores the template, so it exists only on the machine that wrote it: on a fresh clone the script fails with FileNotFoundError. Fix: track the template (a '!' line in .gitignore, as for player_page.html, or rename it to a non-.html extension) and write the generated reports somewhere ignored (combat-ui-refactor-plan Q15). Found while surveying Combat/ for the plan's step 11, 2026-11-24.
-
-**History**
-- 2026-11-24 main session (claude-opus-5-5): found
+- 2026-12-10 main session (Claude Opus 5.5): Re-reproduced 2026-12-10 with the issue's probe: live ['Prone', 'Bloodied'], reopened ['Bloodied', 'Prone']. Left for after the clean-code plan's log steps.
 
 ### DI-117 · commit_plan.py can't record a case-only rename on Windows
 - **Status:** open
@@ -598,16 +536,6 @@ The cadence is now typed (CS-007), so the duplication is also a smell: uses.rega
 **History**
 - 2026-12-05 main session (Claude Opus 5.5): found
 
-### DI-146 · Start-of-turn reader misses proper-name monsters ("each of his turns", "Harald's turns")
-- **Status:** open
-- **Area:** combat-simulator
-- **Where:** `Model/Creatures/MonsterAbilityText.py:43`
-
-_START_OF_TURN only matches 'start of (each of) its turns' or 'the X's turns'. A named homebrew boss written in prose ('Harald regains 10 Hit Points at the start of each of his turns') gets no at_turn_start, and test_every_abilitys_fields_say_what_its_text_says fails if the field is set by hand. Workaround used in HaraldCursed (CR_8 homebrew): 'the clan leader's turns'. Fix: also accept his/her/their and '<Proper Name>'s'.
-
-**History**
-- 2026-12-06 monster-designer: found
-
 ### DI-147 · Homebrew attacks whose hit forces an old-style save carry it only as a note, with no save row
 - **Status:** open
 - **Area:** monster-ability-converter
@@ -628,6 +556,26 @@ python RunCombatSimulator.py --scenario yellow_capes_patrol --difficulty raises 
 **History**
 - 2026-12-10 main session (loose Step 6): found
 
+### DI-155 · pyright errors in test_fight_damage_dealt: step.logger.texts on a Logger
+- **Status:** open
+- **Area:** test-bughunter
+- **Where:** `tests/test_fight_damage_dealt.py:69`, `tests/test_fight_damage_dealt.py:149`
+
+Step.logger is typed Logger, which has no texts; the tests read step.logger.texts from a RecordingLogger. Fix: have _step return the RecordingLogger too (or a helper that asserts isinstance), as the instant-death test does at :104.
+
+**History**
+- 2026-12-10 main session (Claude Opus 5.5): found
+
+### DI-156 · generate_monsters.py no longer reproduces the committed monsters.py files
+- **Status:** open
+- **Area:** combat-simulator
+- **Where:** `Combat/Tools/generate_monsters.py`, `Combat/Monsters/CR_*/monsters.py`
+
+Running python -m Combat.Tools.generate_monsters and then Black on the output (2026-12-10, HEAD a815ed72) changes all 29 CR_*/monsters.py: about +2,900/-1,500 lines, e.g. a description="" on every stat block, Ability imported on its own line and merged differently, other field differences. So the committed files were changed in place by later migrations, and any regeneration (needed for a reader change such as DI-107's) would bring all of that in. Fix: bring the generator up to what the files hold (diff a regenerated tree against HEAD until it's empty, Black included), then add a test that generating gives the committed files.
+
+**History**
+- 2026-12-10 main session (Claude Opus 5.5): found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount
@@ -641,6 +589,19 @@ _apply_temp_hp adds new temp HP to the old (5 + 8 = 13); replay does the same. 2
 - 2026-10-28 rules-checker: found
 - 2026-10-28 main-session: marked fixed; Temp HP keep max(old, new) live and on replay; log line says which amount was kept (uncommitted)
 - 2026-10-28 main-session: Committed in ff16d3a1
+
+### DI-002 · No instant death from massive damage
+- **Status:** fixed · 2026-12-10 · uncommitted
+- **Area:** combat-simulator
+- **Where:** `Combat/CombatUIQt/damage_mixin.py:_do_apply_damage`
+
+A 20/20 creature with 10 temp HP takes 70: it ends at 0 HP and 'dying'. 2024 rule (Playing the Game > Instant Death): if damage reduces you to 0 HP and the remainder equals or exceeds your HP maximum, you die. Fix: compute the overflow before clamping HP to 0; if overflow >= max_hp, set death_saves_fail = 3.
+
+**History**
+- 2026-10-28 rules-checker: found
+- 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: half done. Damage taken while already at 0 HP now kills when it is at least the HP maximum (Combat/Fight/health.py damage_at_zero_hp, 'massive'). Damage that drops a creature from above 0 with the remainder >= its maximum still leaves it dying: Combat/Fight/damage.py take_damage/damage_target, and drop_firings' docstring (Combat/Effects/damage_firings.py:90) says the simulator doesn't apply it.
+- 2026-12-10 main session (Claude Opus 5.5): marked in-progress
+- 2026-12-10 main session (Claude Opus 5.5): marked fixed; deal_damage kills a dying creature whose damage past 0 is at least its HP maximum (health.dies_outright, damage.die_outright), logged as a massive DEATH_SAVE_FAIL so the replay agrees; tests in test_fight_damage_dealt.py.
 
 ### DI-003 · Damage at 0 HP adds no failed death save and doesn't end Stable
 - **Status:** fixed · 2026-11-15 · uncommitted
@@ -666,6 +627,18 @@ Knockout drops Concentration but never adds the Unconscious condition, so its ef
 - 2026-10-28 rules-checker: found
 - 2026-10-28 main-session: marked fixed; Knockout adds Unconscious to creatures that make death saves; healing/short rest/revive remove it (uncommitted)
 - 2026-10-28 main-session: Committed in ff16d3a1
+
+### DI-005 · No buttons for a natural 20 or natural 1 on a death save
+- **Status:** fixed · 2026-12-10 · uncommitted
+- **Area:** combat-simulator
+- **Where:** `Combat/CombatUIQt/cards_mixin.py`
+
+A 20 should restore 1 HP; a 1 counts as two failures. Today the GM clicks Fail twice or heals 1 by hand.
+
+**History**
+- 2026-10-28 rules-checker: found
+- 2026-12-10 main session (Claude Opus 5.5): marked in-progress
+- 2026-12-10 main session (Claude Opus 5.5): marked fixed; The dying card has Nat 1 (two failures, logged with failures=2 for the replay) and Nat 20 (regains 1 HP through heal_target) buttons; DamageMixin builds the row (_death_save_buttons), replacing two window-state stubs. Tests in test_combat_damage_rules.py.
 
 ### DI-006 · Healing brings a dead creature back to life
 - **Status:** fixed · 2026-10-28 · uncommitted
@@ -888,6 +861,19 @@ Saving throws in the Custom Effect dialog count conditions per target (saves.py 
 - 2026-11-09 main-session: marked in-progress; Plan step 3.2: conditions as data (Combat/Effects)
 - 2026-11-09 main-session: marked fixed; Plan step 3.2 (R27): the Custom dialog's rolls and a monster's action buttons count the attacker's and target's conditions from Model/Content/RulesConditions.py; position/sight-dependent ones (Prone, Paralyzed/Unconscious crits, Invisible, Frightened, Grappled) are noted, not counted; a typed roll stays as typed.
 
+### DI-040 · Combat UI: a Druid's weapons are still offered while in a Wild Shape form
+- **Status:** fixed · 2026-12-10 · uncommitted
+- **Area:** combat-simulator
+- **Where:** `Combat/CombatUIQt/effect_options.py`, `Combat/WildShape.py`
+
+Wild Shape: 'Your ability to handle objects is determined by the form's limbs rather than your own.' effect_options() lists char['_weapons_objects'] under Attacks whatever the form, so the Custom Effect dialog offers a Brown Bear's Druid a Quarterstaff attack with the Druid's own bonuses. Fix: hide the Attacks category while current_form(char) is set (the form's attacks are already listed from char['actions']).
+
+**History**
+- 2026-11-04 main session (Claude Opus 5.5): found
+- 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: still open; now Combat/Fight/effect_options.py:1628 (ATTACKS lists _weapons_objects whatever current_form says).
+- 2026-12-10 main session (Claude Opus 5.5): marked in-progress
+- 2026-12-10 main session (Claude Opus 5.5): marked fixed; effect_options.wielded_weapons gives none in a form: the picker drops Attacks and opportunity_attack_row picks the form's attack; test in test_combat_ui_wild_shape.py.
+
 ### DI-044 · Short Rest gave back every spent use of a feature that regains only one
 - **Status:** fixed
 - **Area:** combat-simulator
@@ -986,6 +972,18 @@ damage_mixin only notes what players learn from an attack roll (known AC etc.) w
 - 2026-11-05 combat-simulator: found
 - 2026-11-05 combat-simulator: marked in-progress
 - 2026-11-05 combat-simulator: marked fixed; _resolve_attack_roll uses player_view._seen(source, _player_names(...)); test test_an_invisible_players_summons_attack_roll_shows_the_targets_ac; uncommitted
+
+### DI-055 · Test gap: no test drives _apply_custom_effect on a summon that vanishes
+- **Status:** fixed · 2026-12-10 · uncommitted
+- **Area:** combat-simulator
+- **Where:** `Combat/CombatUIQt/conditions_mixin.py:387`, `tests/test_combat_ui_summons.py`
+
+S2.10 added a `continue` in the custom-effect path so a target that vanished from the damage isn't given the effect's condition or recorded in the caster's active_spells 'applied'. The code is right (code-reviewer probe), but test_a_damage_effect_skips_its_condition_on_a_summon_that_vanished calls _deal_damage directly, with no condition, so removing the `continue` fails nothing. Fix: drive _apply_custom_effect(CustomEffect(condition='Prone', damage=[(5, 'Bludgeoning')], concentration=True)) on [drake at 1 HP, another target]; assert the drake is gone and the caster's active_spells[0]['applied'] doesn't name it.
+
+**History**
+- 2026-11-05 main-session: found
+- 2026-12-10 main session (Claude Opus 5.5): marked in-progress
+- 2026-12-10 main session (Claude Opus 5.5): marked fixed; test_an_effect_gives_its_condition_to_the_targets_left_not_a_vanished_one drives _apply_custom_effect on [drake at 1 HP, Tiger]. Mutation check: dropping the continue (conditions_mixin.py:441) still passes, because give_effect_condition already refuses a dead target (a vanished summon is at 0 HP without death saves); the test pins the behaviour, the continue is a second guard.
 
 ### DI-058 · Pyright: 18 errors in tests/test_combat_ui_summons.py around lines 830-864
 - **Status:** fixed · 2026-11-21 · uncommitted
@@ -1363,6 +1361,42 @@ MonsterAbilityText.py (Model layer) imported CharacterContent lazily for its spe
 **History**
 - 2026-11-19 main session (explicit-attributes Phase 6): found
 
+### DI-112 · pyright error in test_roll_sites: visit_AsyncFunctionDef = visit_FunctionDef
+- **Status:** fixed · 2026-12-10 · uncommitted
+- **Area:** test-bughunter
+- **Where:** `tests/test_roll_sites.py:135`
+
+pyright (standard) rejects assigning Visitor.visit_FunctionDef (node: FunctionDef) to visit_AsyncFunctionDef (node: AsyncFunctionDef). Pre-existing; seen when the file was type-checked during step 3c. Fix: define visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) that does the same push/visit/pop (or type node as FunctionDef | AsyncFunctionDef in a shared helper).
+
+**History**
+- 2026-11-22 main session (combat-ui-refactor-plan step 3c): found
+- 2026-12-10 main session (Claude Opus 5.5): marked in-progress
+- 2026-12-10 main session (Claude Opus 5.5): marked fixed; Visitor has typed visit_FunctionDef/visit_AsyncFunctionDef sharing _visit_function; pyright clean.
+
+### DI-113 · Combat UI: a Wild Shape badge's source and caster aren't saved until the next logged event
+- **Status:** fixed · 2026-12-10 · uncommitted
+- **Area:** combat-simulator
+- **Where:** `Combat/CombatUIQt/wild_shape_mixin.py:127`
+
+_assume_wild_shape gives the badge with _add_condition_to (which logs, and so writes the encounter log with the players' fight state) and only then calls note_origin(char, badge, source='Wild Shape', caster=<druid>). Nothing writes the log after that, so a fight reopened right after a Wild Shape (or after the app closes) has the badge's active_effects record with source and caster None. Repro: combat-ui-explore Session('time_loop_pr_square'), start, ui._assume_wild_shape(Maggie, 'Brown Bear'), s.replay_matches() -> combatants.Maggie.active_effects[0].source 'Wild Shape' -> None, .caster 'Maggie' -> None. Same order before the refactor (1e01a850), so not caused by it. Fix: call note_origin before _add_condition_to (as describe() is), or _save_fight_state() after it.
+
+**History**
+- 2026-11-23 main session (combat-ui-explore probe, refactor step 5 review): found
+- 2026-12-10 main session (Claude Opus 5.5): marked in-progress
+- 2026-12-10 main session (Claude Opus 5.5): marked fixed; note_origin now runs before _add_condition_to; the issue's repro (replay_matches after _assume_wild_shape) passes.
+
+### DI-116 · generate_monster_cr_distributions.py needs a template that .gitignore keeps out of git
+- **Status:** fixed · 2026-12-10 · uncommitted
+- **Area:** combat-simulator
+- **Where:** `Combat/Tools/generate_monster_cr_distributions.py:37`, `.gitignore:210`
+
+The script reads Combat/Tools/monster_cr_distributions_template.html (TEMPLATE_HTML) and fills its placeholder, but .gitignore's '*.html' (line 210) ignores the template, so it exists only on the machine that wrote it: on a fresh clone the script fails with FileNotFoundError. Fix: track the template (a '!' line in .gitignore, as for player_page.html, or rename it to a non-.html extension) and write the generated reports somewhere ignored (combat-ui-refactor-plan Q15). Found while surveying Combat/ for the plan's step 11, 2026-11-24.
+
+**History**
+- 2026-11-24 main session (claude-opus-5-5): found
+- 2026-12-10 main session (Claude Opus 5.5): marked in-progress
+- 2026-12-10 main session (Claude Opus 5.5): marked fixed; .gitignore now keeps Combat/Tools/monster_cr_distributions_template.html (the filled report stays ignored); the template still has to be committed.
+
 ### DI-118 · Deflect Attacks tests patch turn_panel.roll_dice, but the roll moved to Combat/Fight/attacks.py, so they roll real dice and fail at random
 - **Status:** fixed · 2026-11-30 · uncommitted
 - **Area:** combat-simulator
@@ -1614,6 +1648,18 @@ Fix: use the key, `self.registry.subclasses().get(self.current_subclass_key())`.
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-05 main session (Claude Opus 5.5): marked fixed; apply_spec looks the subclass up by current_subclass_key(); tests/test_creator_window_roundtrip.py loads every build with starter args through the window (14 pass, Kagen xfail)
 
+### DI-146 · Start-of-turn reader misses proper-name monsters ("each of his turns", "Harald's turns")
+- **Status:** fixed · 2026-12-10 · uncommitted
+- **Area:** combat-simulator
+- **Where:** `Model/Creatures/MonsterAbilityText.py:43`
+
+_START_OF_TURN only matches 'start of (each of) its turns' or 'the X's turns'. A named homebrew boss written in prose ('Harald regains 10 Hit Points at the start of each of his turns') gets no at_turn_start, and test_every_abilitys_fields_say_what_its_text_says fails if the field is set by hand. Workaround used in HaraldCursed (CR_8 homebrew): 'the clan leader's turns'. Fix: also accept his/her/their and '<Proper Name>'s'.
+
+**History**
+- 2026-12-06 monster-designer: found
+- 2026-12-10 main session (Claude Opus 5.5): marked in-progress
+- 2026-12-10 main session (Claude Opus 5.5): marked fixed; _START_OF_TURN also reads his/her/their and a capitalised name's ('Harald's'); it then found Marshal Virel's Wordless Coordination and the Choirmaster's Throat-Strain ('each of his turns') without at_turn_start, now set. Harald's 'clan leader's turns' workaround can stay.
+
 ### DI-148 · Clover's picker-row golden is stale since the Obsidian Emberblade was added (test_picker_rows fails)
 - **Status:** fixed · 2026-12-07 · uncommitted
 - **Area:** test-bughunter
@@ -1672,6 +1718,18 @@ The name says '(3/Day)' but per_day, which the combat UI counts uses by, stays N
 - 2026-12-07 main-session: MonsterAbilities.py is now the Model/Creatures/MonsterAbilities/ package (cleanup plan step 1); the code is in Attacks.py, Traits.py and Actions.py
 - 2026-12-07 main-session: marked fixed; Cleanup plan step 6: derived_options (at_turn_start, uses_ability) aren't arguments, so replace() works them out again; LegendaryResistance and Rampage build their name from per_day itself. test_what_an_ability_works_out_is_worked_out_again_by_replace
 
+### DI-154 · combat-ui-explore and run-apps screenshot crash: prepare_log no longer takes sheets=
+- **Status:** fixed · 2026-12-10 · a815ed72
+- **Area:** combat-simulator
+- **Where:** `.claude/skills/combat-ui-explore/explore.py:186`, `.claude/skills/run-apps/screenshot.py:115`
+
+74f57e06 (clean-code loose step 5, L16) dropped the unused sheets parameter from Combat/Logs/encounter_log.py prepare_log, but both skill scripts still pass sheets=sheets, so Session('time_loop_pr_square').__enter__ raises TypeError: prepare_log() got an unexpected keyword argument 'sheets' and no exploratory probe or combat screenshot can run. Fix: drop sheets=sheets from both calls (scripted edits skip .claude/, which is likely why they were missed).
+
+**History**
+- 2026-12-10 main session (Claude Opus 5.5): found
+- 2026-12-10 main session (Claude Opus 5.5): marked in-progress; Fixing: the two skill scripts stop passing sheets=
+- 2026-12-10 main session (Claude Opus 5.5): marked fixed in a815ed72; Both skill scripts stop passing sheets=; combat_effects.py's party_spec, the same miss, reads config.party
+
 ## Won't fix
 
 ### DI-015 · UPDATE_SNAPSHOTS=1 under xdist corrupts shared golden JSON files
@@ -1705,6 +1763,18 @@ check_monster.py 'Mira, Princess of the Loop': score 0.55 OK, implied CR 5.15 OK
 **History**
 - 2026-11-08 main-session: found
 - 2026-11-21 main session (Claude Opus 5.5): marked wontfix; The user, 2026-11-21: Mira keeps her 6 abilities; this one should not be fixed
+
+### DI-073 · Combat UI: a non-concentration spell cast with Cast Spell keeps its badge after its duration runs out (Divine Favor, Mage Armor)
+- **Status:** wontfix
+- **Area:** combat-simulator
+- **Where:** `Combat/CombatUIQt/spells_mixin.py:580 (_apply_cast_spell: applied is filled only for concentration spells)`
+
+Cast Spell starts a timer on the caster's active_spells for any spell with a duration, but its applied rows (what _end_spell_effects takes off) are only filled for concentration spells. So when a 1-minute Divine Favor expires the log says it expires, yet the Divine Favor badge (and since step 3.4 its ExtraDamageOnHit) stays on the caster until taken off by hand. Reproduced 2026-11-10: Pirate casts Divine Favor, 12 rounds pass, active_spells is empty and conditions still holds Divine Favor. The Custom Effect dialog's pick of the same spell gives the badge its own timer, which does end it. Fix idea: record applied rows for non-concentration spells too (without linking concentration), or give their badges a duration_entry as the dialog does.
+
+**History**
+- 2026-11-10 combat-simulator: found
+- 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: likely outdated. Cast Spell (_apply_cast_spell, spells_mixin.py:211) has no window path any more; its docstring says only tests call it, kept until step 5.4's Use / Cast slice (plan R43). The Use / Cast dialog, the only way to cast now, gives the badge its own timer. Close or won't-fix is the user's call.
+- 2026-12-10 main session (Claude Opus 5.5): marked wontfix; User, 2026-12-10, asked whether to won't-fix it since Cast Spell is test-only and going away: 'Start fixing and tagging issues appropriately'. The Use / Cast dialog, the only cast path, times the badge.
 
 ### DI-129 · Combat UI: Turn Undead's own badge is counted in conditions_received (3, not 2); test_linked_badges fails on main
 - **Status:** wontfix

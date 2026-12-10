@@ -127,12 +127,16 @@ def _calls_in(tree: ast.AST, file: str) -> set[tuple[str, str, str]]:
     stack: list[str] = []
 
     class Visitor(ast.NodeVisitor):
-        def visit_FunctionDef(self, node):
+        def _visit_function(self, node: ast.FunctionDef | ast.AsyncFunctionDef):
             stack.append(node.name)
             self.generic_visit(node)
             stack.pop()
 
-        visit_AsyncFunctionDef = visit_FunctionDef
+        def visit_FunctionDef(self, node: ast.FunctionDef):
+            self._visit_function(node)
+
+        def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef):
+            self._visit_function(node)
 
         def visit_Call(self, node):
             func = node.func

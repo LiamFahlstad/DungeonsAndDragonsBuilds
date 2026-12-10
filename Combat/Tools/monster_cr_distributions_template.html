@@ -1,0 +1,1379 @@
+<title>Stat Blocks by Threat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --surface:      #f8f9fb;
+    --page:         #eef0f4;
+    --card-border:  rgba(20,24,31,0.10);
+    --ink:          #14181f;
+    --ink-secondary:#545b66;
+    --ink-muted:    #898f9c;
+    --grid:         #e2e5ea;
+    --baseline:     #c7cbd4;
+    --rug:          #14181f;
+    --tab-active-bg:#14181f;
+    --tab-active-fg:#f8f9fb;
+    --tooltip-bg:   #14181f;
+    --tooltip-fg:   #f8f9fb;
+    --focus-ring:   #2a78d6;
+    --pos:          #2a78d6;
+    --neg:          #e34948;
+    --meter-track:  #dbe9fb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --surface:      #14171c;
+      --page:         #0d0e11;
+      --card-border:  rgba(242,244,247,0.10);
+      --ink:          #f2f4f7;
+      --ink-secondary:#b9bfc9;
+      --ink-muted:    #7d838f;
+      --grid:         #262b33;
+      --baseline:     #383e48;
+      --rug:          #f2f4f7;
+      --tab-active-bg:#f2f4f7;
+      --tab-active-fg:#14171c;
+      --tooltip-bg:   #f2f4f7;
+      --tooltip-fg:   #14171c;
+      --focus-ring:   #6da7ec;
+      --pos:          #3987e5;
+      --neg:          #e66767;
+      --meter-track:  #1f2c40;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --surface:      #14171c;
+    --page:         #0d0e11;
+    --card-border:  rgba(242,244,247,0.10);
+    --ink:          #f2f4f7;
+    --ink-secondary:#b9bfc9;
+    --ink-muted:    #7d838f;
+    --grid:         #262b33;
+    --baseline:     #383e48;
+    --rug:          #f2f4f7;
+    --tab-active-bg:#f2f4f7;
+    --tab-active-fg:#14171c;
+    --tooltip-bg:   #f2f4f7;
+    --tooltip-fg:   #14171c;
+    --focus-ring:   #6da7ec;
+    --pos:          #3987e5;
+    --neg:          #e66767;
+    --meter-track:  #1f2c40;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-family: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 48px 28px 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  header.page-head {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .eyebrow {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  h1 {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    font-size: clamp(30px, 4vw, 42px);
+    line-height: 1.1;
+    margin: 0;
+    text-wrap: balance;
+    letter-spacing: -0.01em;
+  }
+  .dek {
+    max-width: 66ch;
+    color: var(--ink-secondary);
+    font-size: 15.5px;
+    line-height: 1.6;
+    margin: 0;
+  }
+  .dek b { color: var(--ink); font-weight: 600; }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1px;
+    background: var(--card-border);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .stat-tile {
+    background: var(--surface);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .stat-tile .value {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .stat-tile .label {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 6px;
+  }
+  .tab {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+  .tab:hover { background: var(--grid); color: var(--ink); }
+  .tab[aria-selected="true"] {
+    background: var(--tab-active-bg);
+    color: var(--tab-active-fg);
+  }
+  .tab:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 22px 24px 26px;
+  }
+
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 10px;
+  }
+  .card-head h2 {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    font-size: 21px;
+    margin: 0 0 3px;
+  }
+  .card-head p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink-muted);
+    max-width: 52ch;
+  }
+
+  .ramp-legend {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 11px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+  .ramp-legend .bar {
+    width: 120px;
+    height: 8px;
+    border-radius: 4px;
+    border: 1px solid var(--card-border);
+  }
+
+  .chart-scroll {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  svg.chart {
+    display: block;
+    min-width: 720px;
+  }
+  .row-hit { fill: transparent; cursor: pointer; }
+  .ridge-path { transition: opacity 0.1s ease; }
+  .row-group.is-muted .ridge-path { opacity: 0.35; }
+  .row-group.is-muted .rug-dot { opacity: 0.25; }
+  .rug-dot { opacity: 0.85; }
+  .axis-line { stroke: var(--baseline); stroke-width: 1; }
+  .tick-line { stroke: var(--grid); stroke-width: 1; }
+  .tick-label, .row-label, .row-n {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    fill: var(--ink-muted);
+  }
+  .row-label { fill: var(--ink-secondary); font-weight: 500; }
+  .axis-caption {
+    font-family: "Public Sans", sans-serif;
+    fill: var(--ink-muted);
+  }
+  .no-data-tick { stroke: var(--ink-muted); stroke-dasharray: 2 2; }
+
+  #tooltip {
+    position: fixed;
+    pointer-events: none;
+    background: var(--tooltip-bg);
+    color: var(--tooltip-fg);
+    font-size: 12.5px;
+    line-height: 1.5;
+    border-radius: 8px;
+    padding: 9px 12px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.1s ease, transform 0.1s ease;
+    z-index: 50;
+    max-width: 240px;
+  }
+  #tooltip.visible { opacity: 1; transform: translateY(0); }
+  #tooltip .t-cr {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 3px;
+  }
+  #tooltip .t-row { display: flex; justify-content: space-between; gap: 14px; }
+  #tooltip .t-row .k { opacity: 0.7; }
+  #tooltip .t-row .v { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+
+  .table-wrap {
+    margin-top: 22px;
+    border-top: 1px solid var(--card-border);
+    padding-top: 16px;
+  }
+  .table-wrap summary {
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    list-style: none;
+  }
+  .table-wrap summary::-webkit-details-marker { display: none; }
+  .table-wrap summary::before {
+    content: "▸ ";
+    display: inline-block;
+    transition: transform 0.1s ease;
+  }
+  .table-wrap[open] summary::before { transform: rotate(90deg); }
+  .table-scroll { overflow-x: auto; margin-top: 12px; }
+  table.data-table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 560px;
+    font-size: 13px;
+  }
+  table.data-table th, table.data-table td {
+    text-align: right;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--grid);
+    font-variant-numeric: tabular-nums;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+  }
+  table.data-table th:first-child, table.data-table td:first-child {
+    text-align: left;
+    font-family: "Public Sans", sans-serif;
+    font-weight: 600;
+  }
+  table.data-table thead th {
+    color: var(--ink-muted);
+    font-weight: 500;
+    font-family: "Public Sans", sans-serif;
+    text-transform: uppercase;
+    font-size: 10.5px;
+    letter-spacing: 0.05em;
+  }
+  table.data-table tbody tr:hover { background: var(--grid); }
+
+  /* --- Power score section --- */
+  .score-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .score-controls input[type="search"],
+  .score-controls select {
+    font-family: inherit;
+    font-size: 13.5px;
+    color: var(--ink);
+    background: var(--page);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 8px 12px;
+  }
+  .score-controls input[type="search"] { min-width: 220px; flex: 1 1 220px; }
+  .score-controls input[type="search"]:focus-visible,
+  .score-controls select:focus-visible,
+  table.score-table tbody tr:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 1px;
+  }
+  .score-count {
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-left: auto;
+  }
+
+  .score-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(260px, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 760px) {
+    .score-layout { grid-template-columns: 1fr; }
+  }
+
+  .score-table-scroll {
+    max-height: 560px;
+    overflow-y: auto;
+    overflow-x: auto;
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+  }
+  table.score-table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 420px;
+    font-size: 13px;
+  }
+  table.score-table thead th {
+    position: sticky;
+    top: 0;
+    background: var(--surface);
+    color: var(--ink-muted);
+    font-weight: 500;
+    font-family: "Public Sans", sans-serif;
+    text-transform: uppercase;
+    font-size: 10.5px;
+    letter-spacing: 0.05em;
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--card-border);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+  table.score-table thead th.sorted { color: var(--ink); }
+  table.score-table thead th .arrow { font-size: 9px; margin-left: 3px; opacity: 0.7; }
+  table.score-table td {
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--grid);
+    vertical-align: middle;
+  }
+  table.score-table td.num { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; text-align: right; }
+  table.score-table tbody tr { cursor: pointer; }
+  table.score-table tbody tr:hover { background: var(--grid); }
+  table.score-table tbody tr.selected { background: var(--meter-track); }
+  table.score-table .name-cell { font-weight: 600; }
+  table.score-table .k-note { color: var(--ink-muted); font-weight: 400; font-size: 11.5px; margin-left: 4px; }
+  .hb-badge {
+    display: inline-block;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-weight: 500;
+    font-size: 9.5px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--ink-secondary);
+    background: var(--grid);
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    padding: 1px 5px;
+    margin-left: 6px;
+    vertical-align: 1px;
+  }
+
+  .meter-cell { display: flex; align-items: center; gap: 8px; }
+  .meter-track {
+    width: 68px;
+    height: 7px;
+    border-radius: 4px;
+    background: var(--meter-track);
+    overflow: hidden;
+    flex: none;
+  }
+  .meter-fill {
+    height: 100%;
+    background: var(--focus-ring);
+    border-radius: 4px;
+  }
+  .meter-value {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 12.5px;
+    min-width: 34px;
+  }
+
+  .detail-card {
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    position: sticky;
+    top: 12px;
+  }
+  .detail-empty {
+    color: var(--ink-muted);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .detail-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 2px;
+  }
+  .detail-head h3 {
+    font-family: "Fraunces", Georgia, serif;
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0;
+  }
+  .detail-cr {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+  .detail-score {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin: 6px 0 2px;
+  }
+  .detail-score-label {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    margin-bottom: 16px;
+  }
+  .diverge-row {
+    display: grid;
+    grid-template-columns: 34px 1fr 46px;
+    align-items: center;
+    gap: 8px;
+    height: 22px;
+  }
+  .diverge-row + .diverge-row { margin-top: 4px; }
+  .diverge-label {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 11px;
+    color: var(--ink-secondary);
+  }
+  .diverge-track {
+    position: relative;
+    height: 12px;
+    background: var(--grid);
+    border-radius: 3px;
+  }
+  .diverge-mid {
+    position: absolute;
+    top: -3px; bottom: -3px;
+    left: 50%;
+    width: 1px;
+    background: var(--baseline);
+  }
+  .diverge-bar {
+    position: absolute;
+    top: 1px;
+    height: 10px;
+    border-radius: 3px;
+  }
+  .diverge-z {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+    color: var(--ink-muted);
+    text-align: right;
+  }
+  .detail-na {
+    color: var(--ink-muted);
+    font-size: 11.5px;
+  }
+  .detail-methodology {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--card-border);
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    line-height: 1.6;
+  }
+
+  footer.notes {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    line-height: 1.7;
+    max-width: 74ch;
+  }
+  footer.notes code {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    background: var(--grid);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+
+<div class="wrap">
+  <header class="page-head">
+    <span class="eyebrow">Compendium analytics · 513 stat blocks</span>
+    <h1>How monster stats scale with Challenge Rating</h1>
+    <p class="dek">Every non-homebrew monster in the compendium, grouped by Challenge Rating and fit to a normal
+      distribution per attribute. Each ridge is a curve fit to that CR tier's <b>mean</b> and <b>standard
+      deviation</b> — the dots beneath it are the real stat blocks it was fit from.</p>
+  </header>
+
+  <div class="stat-row" id="stat-row"></div>
+
+  <div class="tabs" role="tablist" id="tabs" aria-label="Attribute"></div>
+
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2 id="chart-title">Hit Points</h2>
+        <p id="chart-sub">Fitted normal distribution per CR tier, with individual stat blocks shown as dots.</p>
+      </div>
+      <div class="ramp-legend">
+        <span>CR 0</span>
+        <span class="bar" id="ramp-bar"></span>
+        <span>CR 30</span>
+      </div>
+    </div>
+    <div class="chart-scroll">
+      <svg class="chart" id="chart"></svg>
+    </div>
+    <details class="table-wrap" id="table-wrap">
+      <summary>View the underlying numbers as a table</summary>
+      <div class="table-scroll">
+        <table class="data-table" id="data-table">
+          <thead>
+            <tr><th>CR</th><th>n</th><th>Mean</th><th>SD</th><th>Min</th><th>Max</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2>Monster power score</h2>
+        <p>Every attribute's z-score against its CR tier's fitted distribution, averaged and converted to a
+          0–1 percentile. Homebrew monsters are scored the same way but never feed the distributions themselves.
+          Search, sort, or click a row for the full breakdown.</p>
+      </div>
+    </div>
+
+    <div class="score-controls">
+      <input type="search" id="score-search" placeholder="Search monster name…" aria-label="Search monster name">
+      <select id="score-cr-filter" aria-label="Filter by CR"></select>
+      <select id="score-source-filter" aria-label="Filter by source">
+        <option value="all">Official + homebrew</option>
+        <option value="official">Official only</option>
+        <option value="homebrew">Homebrew only</option>
+      </select>
+      <span class="score-count" id="score-count"></span>
+    </div>
+
+    <div class="score-layout">
+      <div class="score-table-scroll">
+        <table class="score-table" id="score-table">
+          <thead>
+            <tr>
+              <th data-sort="name">Monster</th>
+              <th data-sort="cr">CR</th>
+              <th data-sort="score">Score</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="detail-card" id="score-detail">
+        <p class="detail-empty">Click any monster in the table to see how its stats compare to the rest of its
+          CR tier — one bar per attribute, showing standard deviations above or below the tier mean.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="notes">
+    <p>Data pulled directly from every <code>Combat/Monsters/CR_*/monsters.py</code> stat block (homebrew files
+    excluded). 10 scaling "summon" stat blocks (Ranger Beast Master companions, Find Familiar spirits, etc.) carry
+    <code>hp=0</code> as a placeholder because their real HP derives from the summoner's level elsewhere — those
+    are excluded from the HP distribution only; their AC and ability scores are fixed and still counted. CR tiers
+    with a single stat block (marked <code>n=1</code>) show that one value as a dot rather than a fitted curve,
+    since a standard deviation needs at least two points.</p>
+    <p><b>Power score methodology.</b> For each attribute, a monster gets a z-score against its own CR tier's
+    fitted mean/SD: <code>z = (value − mean) / SD</code> — 0 at the mean, positive above it, negative below,
+    magnitude scaled by how unlikely that value is under the tier's distribution. Those z-scores are averaged
+    across whichever attributes have a usable tier distribution (<code>n≥2</code>; HP is excluded for scaling
+    summons, and Attack Roll Bonus / Damage per Hit are excluded for monsters with no parseable "Attack Roll:"
+    or "Hit: N" text, e.g. pure save-or-suffer casters) to get one composite value per monster, then that average
+    is standardized by the number of attributes it drew from (dividing by <code>√k</code>, since the average of
+    <code>k</code> roughly-independent z-scores has variance <code>1/k</code>) and passed through the standard
+    normal CDF. That last step is what turns an unbounded composite z into a genuine 0–1 percentile — 0.5 is
+    exactly average for the tier, not a min–max stretch of whatever monsters happen to exist today, so scores
+    stay comparable if more monsters are added later. Every attribute is oriented so higher z is better except
+    Damage Vulnerabilities, where fewer is better — its z is flipped before scoring (and in the breakdown bars)
+    so "positive/blue" means "better" consistently across every attribute. The one caveat: it treats all 17
+    attributes as independent, which they aren't fully — a monster built to be strong tends to be strong across
+    several stats at once, so real scores cluster a bit closer to 0.5 than a true independent model would
+    predict. Homebrew monsters are scored against these same official distributions but never contribute to
+    fitting them, so a homebrew stat block can't inflate or distort the curve it's being measured against.</p>
+  </footer>
+</div>
+
+<div id="tooltip" role="status" aria-live="polite"></div>
+
+<script id="monster-data" type="application/json">__MONSTER_DATA_JSON__</script>
+<script>
+(function () {
+  "use strict";
+
+  var RAW = JSON.parse(document.getElementById('monster-data').textContent);
+  var MONSTERS = RAW.monsters;
+  var HOMEBREW = RAW.homebrew || [];
+  var CR_ORDER = RAW.cr_order;
+
+  var ATTRS = [
+    { key: 'hp',  label: 'Hit Points',    short: 'HP',  scale: 'sqrt',   domainMin: 0 },
+    { key: 'ac',  label: 'Armor Class',   short: 'AC',  scale: 'linear', shared: null },
+    { key: 'str', label: 'Strength',      short: 'STR', scale: 'linear', shared: 'ability' },
+    { key: 'dex', label: 'Dexterity',     short: 'DEX', scale: 'linear', shared: 'ability' },
+    { key: 'con', label: 'Constitution',  short: 'CON', scale: 'linear', shared: 'ability' },
+    { key: 'int', label: 'Intelligence',  short: 'INT', scale: 'linear', shared: 'ability' },
+    { key: 'wis', label: 'Wisdom',        short: 'WIS', scale: 'linear', shared: 'ability' },
+    { key: 'cha', label: 'Charisma',      short: 'CHA', scale: 'linear', shared: 'ability' },
+    { key: 'atk',      label: 'Attack Roll Bonus',      short: 'ATK',    scale: 'linear', shared: null },
+    { key: 'dmg',      label: 'Damage per Hit',         short: 'DMG',    scale: 'linear', shared: null, scored: false },
+    { key: 'dpr',      label: 'Damage per Round',       short: 'DPR',    scale: 'linear', shared: null, scored: false },
+    { key: 'strsave',  label: 'Strength Save',          short: 'STR-SV', scale: 'linear', shared: null },
+    { key: 'dexsave',  label: 'Dexterity Save',         short: 'DEX-SV', scale: 'linear', shared: null },
+    { key: 'consave',  label: 'Constitution Save',      short: 'CON-SV', scale: 'linear', shared: null },
+    { key: 'intsave',  label: 'Intelligence Save',      short: 'INT-SV', scale: 'linear', shared: null },
+    { key: 'wissave',  label: 'Wisdom Save',            short: 'WIS-SV', scale: 'linear', shared: null },
+    { key: 'chasave',  label: 'Charisma Save',          short: 'CHA-SV', scale: 'linear', shared: null },
+    { key: 'dc',       label: 'Save DC',                short: 'DC',     scale: 'linear', shared: null },
+    { key: 'condimm',  label: 'Condition Immunities',   short: 'C-IMM',  scale: 'linear', shared: null },
+    { key: 'dmgimm',   label: 'Damage Immunities',      short: 'D-IMM',  scale: 'linear', shared: null },
+    { key: 'dmgres',   label: 'Damage Resistances',     short: 'D-RES',  scale: 'linear', shared: null },
+    { key: 'dmgvuln',  label: 'Damage Vulnerabilities', short: 'D-VULN', scale: 'linear', shared: null, invert: true },
+    { key: 'actions',  label: 'Actions',                short: 'ACT',    scale: 'linear', shared: null },
+    { key: 'bonusact', label: 'Bonus Actions',          short: 'B-ACT',  scale: 'linear', shared: null },
+    { key: 'speed',    label: 'Speed (Ground)',         short: 'SPD',    scale: 'linear', shared: null }
+  ];
+  var SCORED_ATTR_COUNT = ATTRS.filter(function (a) { return a.scored !== false; }).length;
+
+  var LIGHT_RAMP = ['#86b6ef','#6da7ec','#5598e7','#3987e5','#2a78d6','#256abf','#1c5cab','#184f95','#104281'];
+  var DARK_RAMP  = ['#184f95','#1c5cab','#256abf','#2a78d6','#3987e5','#5598e7','#6da7ec','#86b6ef','#b7d3f6'];
+
+  function isDark() {
+    var attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'dark') return true;
+    if (attr === 'light') return false;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+
+  function hexToRgb(hex) {
+    var v = parseInt(hex.slice(1), 16);
+    return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+  }
+  function rgbToHex(r, g, b) {
+    function h(c) { return Math.round(Math.max(0, Math.min(255, c))).toString(16).padStart(2, '0'); }
+    return '#' + h(r) + h(g) + h(b);
+  }
+  function rampColor(t, ramp) {
+    t = Math.max(0, Math.min(1, t));
+    var pos = t * (ramp.length - 1);
+    var i0 = Math.floor(pos);
+    var i1 = Math.min(i0 + 1, ramp.length - 1);
+    var frac = pos - i0;
+    var c0 = hexToRgb(ramp[i0]), c1 = hexToRgb(ramp[i1]);
+    return rgbToHex(
+      c0[0] + (c1[0] - c0[0]) * frac,
+      c0[1] + (c1[1] - c0[1]) * frac,
+      c0[2] + (c1[2] - c0[2]) * frac
+    );
+  }
+
+  // --- Aggregate monsters by CR for each attribute ---
+  function groupStats(attrKey) {
+    var byCr = {};
+    CR_ORDER.forEach(function (cr) { byCr[cr] = []; });
+    MONSTERS.forEach(function (m) {
+      var v = m[attrKey];
+      if (v === null || v === undefined) return;
+      if (!byCr[m.cr]) byCr[m.cr] = [];
+      byCr[m.cr].push(v);
+    });
+    return CR_ORDER.map(function (cr) {
+      var vals = (byCr[cr] || []).slice().sort(function (a, b) { return a - b; });
+      var n = vals.length;
+      var mean = 0, std = 0, min = null, max = null;
+      if (n > 0) {
+        mean = vals.reduce(function (a, b) { return a + b; }, 0) / n;
+        min = vals[0]; max = vals[n - 1];
+        if (n > 1) {
+          var sq = vals.reduce(function (a, b) { return a + (b - mean) * (b - mean); }, 0);
+          std = Math.sqrt(sq / (n - 1));
+        }
+      }
+      return { cr: cr, n: n, mean: mean, std: std, min: min, max: max, values: vals };
+    });
+  }
+
+  function crLabel(cr) { return 'CR ' + cr; }
+
+  // --- Domains ---
+  var ABILITY_DOMAIN = [0, 32];
+  function niceCeil(x, step) { return Math.ceil(x / step) * step; }
+
+  function domainFor(attr, groups) {
+    if (attr.shared === 'ability') return ABILITY_DOMAIN.slice();
+    if (attr.key === 'hp') {
+      var maxHp = 0;
+      groups.forEach(function (g) { if (g.max !== null) maxHp = Math.max(maxHp, g.max); });
+      return [0, niceCeil(maxHp * 1.08, 25)];
+    }
+    // ac
+    var lo = Infinity, hi = -Infinity;
+    groups.forEach(function (g) {
+      if (g.min !== null) { lo = Math.min(lo, g.min); hi = Math.max(hi, g.max); }
+    });
+    return [Math.max(0, lo - 2), hi + 2];
+  }
+
+  function ticksFor(attr, domain) {
+    if (attr.key === 'hp') {
+      return [0, 25, 50, 100, 200, 300, 400, 500, 600, 700].filter(function (t) { return t <= domain[1]; });
+    }
+    if (attr.shared === 'ability') return [0, 5, 10, 15, 20, 25, 30].filter(function (t) { return t <= domain[1]; });
+    var out = [];
+    for (var t = Math.ceil(domain[0] / 5) * 5; t <= domain[1]; t += 5) out.push(t);
+    return out;
+  }
+
+  function makeScale(attr, domain, pxWidth) {
+    if (attr.key === 'hp') {
+      var s1 = Math.sqrt(domain[1] - domain[0]) || 1;
+      return function (v) { return Math.sqrt(Math.max(0, v - domain[0])) / s1 * pxWidth; };
+    }
+    var span = (domain[1] - domain[0]) || 1;
+    return function (v) { return (v - domain[0]) / span * pxWidth; };
+  }
+
+  // --- Layout constants ---
+  var MARGIN = { top: 34, right: 28, bottom: 40, left: 96 };
+  var ROW_H = 24;
+  var OVERLAP = 2.05; // peak height as a multiple of row height
+  var CHART_W = 780;
+
+  var svgNS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(svgNS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  var svg = document.getElementById('chart');
+  var tooltip = document.getElementById('tooltip');
+  var tabsEl = document.getElementById('tabs');
+  var statRow = document.getElementById('stat-row');
+  var rampBar = document.getElementById('ramp-bar');
+
+  var currentAttr = ATTRS[0].key;
+
+  function showTooltip(evt, g, color) {
+    var html = document.createElement('div');
+    var crRow = document.createElement('div');
+    crRow.className = 't-cr';
+    crRow.textContent = crLabel(g.cr);
+    html.appendChild(crRow);
+
+    var rows = [['n', g.n]];
+    if (g.n === 1) {
+      rows.push(['value', g.values[0]]);
+    } else if (g.n > 1) {
+      rows.push(['mean', g.mean.toFixed(1)]);
+      rows.push(['sd', g.std.toFixed(1)]);
+      rows.push(['range', g.min + '–' + g.max]);
+    } else {
+      rows.push(['—', 'no data']);
+    }
+    rows.forEach(function (r) {
+      var row = document.createElement('div');
+      row.className = 't-row';
+      var k = document.createElement('span'); k.className = 'k'; k.textContent = r[0];
+      var v = document.createElement('span'); v.className = 'v'; v.textContent = r[1];
+      row.appendChild(k); row.appendChild(v);
+      html.appendChild(row);
+    });
+
+    tooltip.innerHTML = '';
+    tooltip.appendChild(html);
+    tooltip.classList.add('visible');
+    positionTooltip(evt);
+  }
+  function positionTooltip(evt) {
+    var x = evt.clientX, y = evt.clientY;
+    var pad = 14;
+    var rect = tooltip.getBoundingClientRect();
+    var left = x + pad, top = y + pad;
+    if (left + rect.width > window.innerWidth - 8) left = x - rect.width - pad;
+    if (top + rect.height > window.innerHeight - 8) top = y - rect.height - pad;
+    tooltip.style.left = left + 'px';
+    tooltip.style.top = top + 'px';
+  }
+  function hideTooltip() { tooltip.classList.remove('visible'); }
+
+  function renderRampBar() {
+    var ramp = isDark() ? DARK_RAMP : LIGHT_RAMP;
+    var stops = ramp.map(function (c, i) {
+      return c + ' ' + (i / (ramp.length - 1) * 100).toFixed(0) + '%';
+    }).join(', ');
+    rampBar.style.background = 'linear-gradient(90deg, ' + stops + ')';
+  }
+
+  function renderStatTiles() {
+    var total = MONSTERS.length;
+    var hpN = MONSTERS.filter(function (m) { return m.hp !== null; }).length;
+    var tiles = [
+      [String(total), 'Official stat blocks (fit the curves)'],
+      [String(HOMEBREW.length), 'Homebrew monsters (scored only)'],
+      [String(CR_ORDER.length), 'CR tiers (0 – 30)'],
+      [String(ATTRS.length), 'Attributes charted'],
+      [String(total - hpN), 'Scaling summons excluded from HP']
+    ];
+    statRow.innerHTML = '';
+    tiles.forEach(function (t) {
+      var tile = document.createElement('div');
+      tile.className = 'stat-tile';
+      var val = document.createElement('div'); val.className = 'value'; val.textContent = t[0];
+      var lab = document.createElement('div'); lab.className = 'label'; lab.textContent = t[1];
+      tile.appendChild(val); tile.appendChild(lab);
+      statRow.appendChild(tile);
+    });
+  }
+
+  function renderTabs() {
+    tabsEl.setAttribute('role', 'tablist');
+    tabsEl.innerHTML = '';
+    ATTRS.forEach(function (attr) {
+      var btn = document.createElement('button');
+      btn.className = 'tab';
+      btn.type = 'button';
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', attr.key === currentAttr ? 'true' : 'false');
+      btn.textContent = attr.short;
+      btn.title = attr.label;
+      btn.addEventListener('click', function () {
+        currentAttr = attr.key;
+        Array.prototype.forEach.call(tabsEl.children, function (c) {
+          c.setAttribute('aria-selected', c === btn ? 'true' : 'false');
+        });
+        renderChart();
+      });
+      tabsEl.appendChild(btn);
+    });
+  }
+
+  function renderTable(attr, groups) {
+    var tbody = document.querySelector('#data-table tbody');
+    tbody.innerHTML = '';
+    groups.forEach(function (g) {
+      var tr = document.createElement('tr');
+      var cells = [
+        crLabel(g.cr),
+        String(g.n),
+        g.n > 0 ? g.mean.toFixed(1) : '—',
+        g.n > 1 ? g.std.toFixed(1) : '—',
+        g.min !== null ? String(g.min) : '—',
+        g.max !== null ? String(g.max) : '—'
+      ];
+      cells.forEach(function (c) {
+        var td = document.createElement('td');
+        td.textContent = c;
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderChart() {
+    var attr = ATTRS.filter(function (a) { return a.key === currentAttr; })[0];
+    var groups = groupStats(attr.key);
+    var domain = domainFor(attr, groups);
+    var ticks = ticksFor(attr, domain);
+    var xScale = makeScale(attr, domain, CHART_W);
+    var ramp = isDark() ? DARK_RAMP : LIGHT_RAMP;
+
+    document.getElementById('chart-title').textContent = attr.label;
+    document.getElementById('chart-sub').textContent =
+      'Fitted normal distribution per CR tier (' + groups.filter(function(g){return g.n>1;}).length +
+      ' tiers with n≥2), dots are individual stat blocks. n=1 tiers show a single point.';
+
+    var totalH = MARGIN.top + groups.length * ROW_H + MARGIN.bottom;
+    var totalW = MARGIN.left + CHART_W + MARGIN.right;
+    svg.setAttribute('viewBox', '0 0 ' + totalW + ' ' + totalH);
+    svg.setAttribute('width', totalW);
+    svg.setAttribute('height', totalH);
+    svg.innerHTML = '';
+
+    var plot = el('g', { transform: 'translate(' + MARGIN.left + ',' + MARGIN.top + ')' }, svg);
+
+    // gridlines + top ticks
+    ticks.forEach(function (t) {
+      var x = xScale(t);
+      el('line', {
+        class: 'tick-line', x1: x, x2: x, y1: -6, y2: groups.length * ROW_H
+      }, plot);
+      var lbl = el('text', {
+        class: 'tick-label', x: x, y: -12, 'font-size': 10.5, 'text-anchor': 'middle'
+      }, plot);
+      lbl.textContent = t;
+    });
+
+    groups.forEach(function (g, i) {
+      var t = groups.length > 1 ? i / (groups.length - 1) : 0;
+      var color = rampColor(t, ramp);
+      var baseY = (i + 1) * ROW_H;
+      var rowG = el('g', { class: 'row-group', 'data-idx': i }, plot);
+
+      if (g.n === 0) {
+        // nothing to draw
+      } else if (g.n === 1 || g.std < 1e-6) {
+        // single point / degenerate spread: draw a slim spike marker instead of a fabricated curve
+        var x0 = xScale(g.values[0]);
+        el('line', {
+          x1: x0, x2: x0, y1: baseY, y2: baseY - ROW_H * 1.15,
+          stroke: color, 'stroke-width': 2, 'stroke-linecap': 'round',
+          class: 'ridge-path', opacity: 0.9
+        }, rowG);
+        el('circle', {
+          cx: x0, cy: baseY - ROW_H * 1.15, r: 4.5, fill: color, class: 'rug-dot'
+        }, rowG);
+      } else {
+        var mean = g.mean, std = g.std;
+        var N = 80;
+        var pts = [];
+        for (var k = 0; k <= N; k++) {
+          var xv = domain[0] + (domain[1] - domain[0]) * k / N;
+          var z = (xv - mean) / std;
+          var yNorm = Math.exp(-0.5 * z * z);
+          pts.push([xScale(xv), baseY - yNorm * ROW_H * OVERLAP]);
+        }
+        var d = 'M ' + xScale(domain[0]).toFixed(1) + ' ' + baseY.toFixed(1) + ' ';
+        pts.forEach(function (p) { d += 'L ' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ' '; });
+        d += 'L ' + xScale(domain[1]).toFixed(1) + ' ' + baseY.toFixed(1) + ' Z';
+
+        el('path', {
+          d: d, fill: color, 'fill-opacity': 0.82,
+          stroke: 'var(--surface)', 'stroke-width': 1.5, class: 'ridge-path'
+        }, rowG);
+        el('path', {
+          d: d.replace(/ Z$/, ''), fill: 'none', stroke: color, 'stroke-width': 2,
+          'stroke-linejoin': 'round', 'stroke-linecap': 'round', class: 'ridge-path'
+        }, rowG);
+
+        g.values.forEach(function (v) {
+          el('circle', {
+            cx: xScale(v), cy: baseY, r: 2.6, fill: 'var(--rug)', class: 'rug-dot', 'fill-opacity': 0.55
+          }, rowG);
+        });
+      }
+
+      el('line', {
+        class: 'axis-line', x1: 0, x2: CHART_W, y1: baseY, y2: baseY, opacity: 0.35
+      }, rowG);
+
+      var label = el('text', {
+        class: 'row-label', x: -10, y: baseY - 4, 'text-anchor': 'end', 'font-size': 12
+      }, plot);
+      label.textContent = crLabel(g.cr);
+      var nLabel = el('text', {
+        class: 'row-n', x: -10, y: baseY + 9, 'text-anchor': 'end', 'font-size': 9.5
+      }, plot);
+      nLabel.textContent = 'n=' + g.n;
+
+      var hit = el('rect', {
+        class: 'row-hit', x: 0, y: baseY - ROW_H, width: CHART_W, height: ROW_H,
+        tabindex: 0, role: 'img',
+        'aria-label': crLabel(g.cr) + ', n=' + g.n + (g.n > 1 ? (', mean ' + g.mean.toFixed(1) + ', sd ' + g.std.toFixed(1)) : '')
+      }, rowG);
+      hit.addEventListener('pointerenter', function (e) { showTooltip(e, g, color); highlightRow(i); });
+      hit.addEventListener('pointermove', positionTooltip);
+      hit.addEventListener('pointerleave', function () { hideTooltip(); unhighlightRows(); });
+      hit.addEventListener('focus', function (e) {
+        var r = hit.getBoundingClientRect();
+        showTooltip({ clientX: r.right, clientY: r.top }, g, color);
+        highlightRow(i);
+      });
+      hit.addEventListener('blur', function () { hideTooltip(); unhighlightRows(); });
+    });
+
+    // x-axis caption
+    var caption = el('text', {
+      class: 'axis-caption', x: CHART_W / 2, y: groups.length * ROW_H + 30,
+      'text-anchor': 'middle', 'font-size': 12
+    }, plot);
+    caption.textContent = attr.label + (attr.key === 'hp' ? ' (√ scale)' : '');
+
+    renderTable(attr, groups);
+  }
+
+  function highlightRow(idx) {
+    Array.prototype.forEach.call(document.querySelectorAll('.row-group'), function (rg) {
+      var i = Number(rg.getAttribute('data-idx'));
+      rg.classList.toggle('is-muted', i !== idx);
+    });
+  }
+  function unhighlightRows() {
+    Array.prototype.forEach.call(document.querySelectorAll('.row-group'), function (rg) {
+      rg.classList.remove('is-muted');
+    });
+  }
+
+  function rerenderAll() {
+    renderRampBar();
+    renderChart();
+  }
+
+  // ============================================================
+  // Power score: per-attribute z vs. this monster's CR tier,
+  // averaged, standardized by sample size, mapped to a 0-1
+  // percentile via the standard normal CDF.
+  // ============================================================
+
+  function normalCdf(x) {
+    // Abramowitz & Stegun 7.1.26 erf approximation (accurate to ~1e-7)
+    var sign = x < 0 ? -1 : 1;
+    var ax = Math.abs(x) / Math.SQRT2;
+    var a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741,
+        a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
+    var t = 1 / (1 + p * ax);
+    var y = 1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-ax * ax);
+    return 0.5 * (1 + sign * y);
+  }
+
+  // statsByAttrCr[attrKey][cr] = { mean, std, n }
+  var statsByAttrCr = {};
+  ATTRS.forEach(function (attr) {
+    var byCr = {};
+    groupStats(attr.key).forEach(function (g) { byCr[g.cr] = g; });
+    statsByAttrCr[attr.key] = byCr;
+  });
+
+  function scoreMonster(m, isHomebrew) {
+    var breakdown = [];
+    var zs = [];
+    ATTRS.forEach(function (attr) {
+      var v = m[attr.key];
+      var g = statsByAttrCr[attr.key][m.cr];
+      var entry = { key: attr.key, short: attr.short, label: attr.label, value: v };
+      if (v === null || v === undefined || !g || g.n < 2) {
+        entry.available = false;
+      } else {
+        entry.available = true;
+        entry.mean = g.mean;
+        entry.std = g.std;
+        var rawZ = g.std > 1e-9 ? (v - g.mean) / g.std : 0;
+        // "Less is better" attributes (e.g. damage vulnerabilities) get their
+        // z flipped here so a positive z always means "better," consistently,
+        // for every attribute -- both for scoring and for the diverging bars.
+        entry.z = attr.invert ? -rawZ : rawZ;
+        // DMG/DPR are still shown in the breakdown but excluded from the
+        // score itself -- see the "scored: false" note by their ATTRS
+        // entries (kept in sync with monster_score.py's ATTRS).
+        if (attr.scored !== false) zs.push(entry.z);
+      }
+      breakdown.push(entry);
+    });
+    var k = zs.length;
+    var avgZ = k > 0 ? zs.reduce(function (a, b) { return a + b; }, 0) / k : 0;
+    var standardized = avgZ * Math.sqrt(k);
+    var score = k > 0 ? normalCdf(standardized) : 0.5;
+    return { name: m.name, cr: m.cr, score: score, k: k, breakdown: breakdown, homebrew: !!isHomebrew };
+  }
+
+  // Homebrew monsters never feed statsByAttrCr (built from MONSTERS only,
+  // above) -- they're only ever scored against the canonical distribution,
+  // never part of deriving it.
+  var MONSTER_SCORES = MONSTERS.map(function (m) { return scoreMonster(m, false); })
+    .concat(HOMEBREW.map(function (m) { return scoreMonster(m, true); }));
+
+  var scoreSort = { field: 'score', dir: 'desc' };
+  var scoreFilter = { query: '', cr: 'all', source: 'all' };
+  var selectedMonster = null;
+
+  function populateCrFilter() {
+    var sel = document.getElementById('score-cr-filter');
+    var opt = document.createElement('option');
+    opt.value = 'all'; opt.textContent = 'All CR tiers';
+    sel.appendChild(opt);
+    CR_ORDER.forEach(function (cr) {
+      var o = document.createElement('option');
+      o.value = cr; o.textContent = crLabel(cr);
+      sel.appendChild(o);
+    });
+    sel.addEventListener('change', function () { scoreFilter.cr = sel.value; renderScoreTable(); });
+
+    document.getElementById('score-source-filter').addEventListener('change', function (e) {
+      scoreFilter.source = e.target.value;
+      renderScoreTable();
+    });
+  }
+
+  function crSortKey(cr) {
+    if (cr.indexOf('/') >= 0) { var p = cr.split('/'); return parseFloat(p[0]) / parseFloat(p[1]); }
+    return parseFloat(cr);
+  }
+
+  function getFilteredSorted() {
+    var q = scoreFilter.query.trim().toLowerCase();
+    var rows = MONSTER_SCORES.filter(function (r) {
+      if (scoreFilter.cr !== 'all' && r.cr !== scoreFilter.cr) return false;
+      if (scoreFilter.source === 'official' && r.homebrew) return false;
+      if (scoreFilter.source === 'homebrew' && !r.homebrew) return false;
+      if (q && r.name.toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+    var field = scoreSort.field, dir = scoreSort.dir === 'asc' ? 1 : -1;
+    rows.sort(function (a, b) {
+      var av, bv;
+      if (field === 'name') { av = a.name.toLowerCase(); bv = b.name.toLowerCase(); }
+      else if (field === 'cr') { av = crSortKey(a.cr); bv = crSortKey(b.cr); }
+      else { av = a.score; bv = b.score; }
+      if (av < bv) return -1 * dir;
+      if (av > bv) return 1 * dir;
+      return 0;
+    });
+    return rows;
+  }
+
+  function renderScoreTable() {
+    var rows = getFilteredSorted();
+    document.getElementById('score-count').textContent = rows.length + ' of ' + MONSTER_SCORES.length + ' monsters';
+
+    Array.prototype.forEach.call(document.querySelectorAll('#score-table thead th'), function (th) {
+      var f = th.getAttribute('data-sort');
+      var active = f === scoreSort.field;
+      th.classList.toggle('sorted', active);
+      th.innerHTML = '';
+      th.appendChild(document.createTextNode(th.getAttribute('data-label') || th.textContent));
+      if (active) {
+        var arrow = document.createElement('span');
+        arrow.className = 'arrow';
+        arrow.textContent = scoreSort.dir === 'asc' ? '▲' : '▼';
+        th.appendChild(arrow);
+      }
+    });
+
+    var tbody = document.querySelector('#score-table tbody');
+    tbody.innerHTML = '';
+    var frag = document.createDocumentFragment();
+    rows.forEach(function (r) {
+      var tr = document.createElement('tr');
+      tr.tabIndex = 0;
+      if (selectedMonster && selectedMonster.name === r.name && selectedMonster.cr === r.cr) {
+        tr.classList.add('selected');
+      }
+
+      var tdName = document.createElement('td');
+      tdName.className = 'name-cell';
+      tdName.textContent = r.name;
+      if (r.homebrew) {
+        var hbBadge = document.createElement('span');
+        hbBadge.className = 'hb-badge';
+        hbBadge.textContent = 'Homebrew';
+        hbBadge.title = 'Homebrew monster: scored against the official CR distributions, but not used to derive them';
+        tdName.appendChild(hbBadge);
+      }
+      if (r.k < SCORED_ATTR_COUNT) {
+        var note = document.createElement('span');
+        note.className = 'k-note';
+        note.textContent = '(' + r.k + '/' + SCORED_ATTR_COUNT + ')';
+        note.title = 'Only ' + r.k + ' of ' + SCORED_ATTR_COUNT + ' scored attributes had a usable CR-tier distribution for this monster';
+        tdName.appendChild(note);
+      }
+
+      var tdCr = document.createElement('td');
+      tdCr.className = 'num';
+      tdCr.textContent = r.cr;
+
+      var tdScore = document.createElement('td');
+      var meterWrap = document.createElement('div');
+      meterWrap.className = 'meter-cell';
+      var track = document.createElement('div');
+      track.className = 'meter-track';
+      var fill = document.createElement('div');
+      fill.className = 'meter-fill';
+      fill.style.width = (r.score * 100).toFixed(0) + '%';
+      track.appendChild(fill);
+      var val = document.createElement('span');
+      val.className = 'meter-value';
+      val.textContent = r.score.toFixed(2);
+      meterWrap.appendChild(track);
+      meterWrap.appendChild(val);
+      tdScore.appendChild(meterWrap);
+
+      tr.appendChild(tdName);
+      tr.appendChild(tdCr);
+      tr.appendChild(tdScore);
+
+      function select() { selectedMonster = r; renderScoreTable(); renderDetail(r); }
+      tr.addEventListener('click', select);
+      tr.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(); } });
+
+      frag.appendChild(tr);
+    });
+    tbody.appendChild(frag);
+  }
+
+  function renderDetail(r) {
+    var panel = document.getElementById('score-detail');
+    panel.innerHTML = '';
+
+    var head = document.createElement('div');
+    head.className = 'detail-head';
+    var h3 = document.createElement('h3'); h3.textContent = r.name;
+    if (r.homebrew) {
+      var hbBadge2 = document.createElement('span');
+      hbBadge2.className = 'hb-badge';
+      hbBadge2.textContent = 'Homebrew';
+      h3.appendChild(hbBadge2);
+    }
+    var crSpan = document.createElement('span'); crSpan.className = 'detail-cr'; crSpan.textContent = crLabel(r.cr);
+    head.appendChild(h3); head.appendChild(crSpan);
+    panel.appendChild(head);
+
+    var scoreEl = document.createElement('div');
+    scoreEl.className = 'detail-score';
+    scoreEl.textContent = r.score.toFixed(2);
+    panel.appendChild(scoreEl);
+
+    var scoreLabel = document.createElement('div');
+    scoreLabel.className = 'detail-score-label';
+    scoreLabel.textContent = 'Percentile among ' + crLabel(r.cr) + ' monsters (0.50 = average) · based on ' + r.k + ' of ' + SCORED_ATTR_COUNT + ' scored attributes';
+    panel.appendChild(scoreLabel);
+
+    var maxAbsZ = 1;
+    r.breakdown.forEach(function (e) { if (e.available) maxAbsZ = Math.max(maxAbsZ, Math.abs(e.z)); });
+    maxAbsZ = Math.max(maxAbsZ * 1.15, 1.5);
+
+    r.breakdown.forEach(function (e) {
+      var row = document.createElement('div');
+      row.className = 'diverge-row';
+      var label = document.createElement('span'); label.className = 'diverge-label'; label.textContent = e.short;
+      row.appendChild(label);
+
+      if (!e.available) {
+        var track0 = document.createElement('div'); track0.className = 'diverge-track';
+        var mid0 = document.createElement('div'); mid0.className = 'diverge-mid';
+        track0.appendChild(mid0);
+        row.appendChild(track0);
+        var na = document.createElement('span'); na.className = 'detail-na'; na.textContent = 'n/a';
+        row.appendChild(na);
+      } else {
+        var track = document.createElement('div'); track.className = 'diverge-track';
+        var mid = document.createElement('div'); mid.className = 'diverge-mid';
+        track.appendChild(mid);
+
+        var pct = Math.min(1, Math.abs(e.z) / maxAbsZ) * 50;
+        var bar = document.createElement('div');
+        bar.className = 'diverge-bar';
+        bar.style.background = e.z >= 0 ? 'var(--pos)' : 'var(--neg)';
+        if (e.z >= 0) {
+          bar.style.left = '50%'; bar.style.width = pct + '%';
+          bar.style.borderRadius = '0 3px 3px 0'; // square at the zero baseline, rounded at the data end
+        } else {
+          bar.style.right = '50%'; bar.style.width = pct + '%';
+          bar.style.borderRadius = '3px 0 0 3px';
+        }
+        track.appendChild(bar);
+        row.appendChild(track);
+
+        var zLabel = document.createElement('span');
+        zLabel.className = 'diverge-z';
+        zLabel.textContent = (e.z >= 0 ? '+' : '') + e.z.toFixed(2);
+        zLabel.title = e.value + ' vs. tier mean ' + e.mean.toFixed(1) + ' (SD ' + e.std.toFixed(1) + ')';
+        row.appendChild(zLabel);
+      }
+      panel.appendChild(row);
+    });
+
+    var meth = document.createElement('div');
+    meth.className = 'detail-methodology';
+    meth.textContent = 'Bars show standard deviations from the ' + crLabel(r.cr) + ' mean for each attribute — blue is above average, red is below.';
+    panel.appendChild(meth);
+  }
+
+  document.getElementById('score-search').addEventListener('input', function (e) {
+    scoreFilter.query = e.target.value;
+    renderScoreTable();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#score-table thead th'), function (th) {
+    th.setAttribute('data-label', th.textContent);
+    th.addEventListener('click', function () {
+      var field = th.getAttribute('data-sort');
+      if (scoreSort.field === field) {
+        scoreSort.dir = scoreSort.dir === 'asc' ? 'desc' : 'asc';
+      } else {
+        scoreSort.field = field;
+        scoreSort.dir = field === 'name' ? 'asc' : 'desc';
+      }
+      renderScoreTable();
+    });
+  });
+
+  populateCrFilter();
+  renderScoreTable();
+
+  renderStatTiles();
+  renderTabs();
+  rerenderAll();
+
+  if (window.matchMedia) {
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rerenderAll);
+  }
+  new MutationObserver(rerenderAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+})();
+</script>
