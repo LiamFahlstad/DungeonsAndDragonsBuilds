@@ -171,7 +171,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Loose | 1 | Into packages (the UI plan's 10b): the side readers to `Effects/sides.py`, `Logs/`, `Encounters/`, `Fight/`, `Data/` | **Done** 2026-12-10 (1a-1e) |
 | Loose | 2 | One rule, one place: a log's rounds (CS-054), what carries over, matching a wanted name, a combatant's name, an id's title, the registries | **Done** 2026-12-10 (R27) |
 | Loose | 3 | Closed sets as enums: a player-log entry's type, a difficulty | **Done** 2026-12-10 (R28) |
-| Loose | 4 | Named records for the tuples and the dicts with known keys | In progress: 4a done 2026-12-10 (R29), 4b (the TypedDicts) next |
+| Loose | 4 | Named records for the tuples and the dicts with known keys | **Done** 2026-12-10 (4a, 4b; R29, R30) |
 | Loose | 5 | The encounters config typed | Not started |
 | Loose | 6 | The difficulty result: one number once, the ally offset with it (CS-042's rule) | Not started |
 | Loose | 7 | A combatant's AC and size in one shape (CS-044, CS-053) | Not started; waits for Q10 |
@@ -1196,7 +1196,15 @@ mixins and three tests read them by field. Snapshot byte-identical (its
 script reads the records as the tuples they were); `combatants.json`
 regenerated, with only `spells_with_level` changed and to the same values
 (a record is written field by field); 3,235 tests pass; pyright clean.
-4b, the TypedDicts and their probe, is next.
+4b done 2026-12-10: `SummonEvent` and `WildShapeState` are TypedDicts;
+`summon_event` returns the one, `assume_form`, `current_form` and
+`leave_form` hold the other. The probe found pyright won't narrow a log's
+`dict` to a TypedDict by `isinstance`, so `is_summon_event` (a
+`TypeGuard`: a dict whose "names" is a list) replaces the
+`isinstance(value, dict)` and `.get("names") or []` pair in `dismissed`,
+`_standing` and `rebuild`'s copy. Every summon and dismiss event in the
+repo's logs passes it, and none holds a Wild Shape state. Snapshot
+byte-identical, 3,235 tests pass, pyright clean. **Step 4 is done.**
 
 ### Step 5: The encounters config typed
 
@@ -1443,6 +1451,12 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-10, R30: loose Step 4b done, with one change from its design.
+  The probe showed `isinstance(value, dict)` doesn't narrow to a
+  TypedDict, so a `TypeGuard`, `summoning.is_summon_event`, reads a log
+  event's value as a `SummonEvent`, with no `cast`. `Fight/rebuild.py` had
+  a third copy of the check; it reads the guard too, so the rule has one
+  place.
 - 2026-12-10, R29: loose Step 4 split in two: 4a the records, 4b the
   TypedDicts after their probe. In 4a `Round` was already there (Step 2,
   R27). `KnownSpell` lives in `Fight/combatant.py`, not `new_combatant.py`,

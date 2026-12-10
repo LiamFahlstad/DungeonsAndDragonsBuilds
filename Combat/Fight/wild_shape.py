@@ -20,6 +20,7 @@ too.
 """
 
 import re
+from typing import TypedDict
 
 from CharacterContent.Features.ClassFeatures.Druid.DruidFeatures import (
     AdditionalWildShapeForms,
@@ -101,9 +102,20 @@ def wild_shape_feature(char: dict) -> WildShape | None:
     )
 
 
+class WildShapeState(TypedDict):
+    """What a combatant in a Wild Shape form keeps under WILD_SHAPE_KEY (in
+    memory only: a log keeps the Action.WILD_SHAPE event instead): the
+    form's name, its own statistics the form replaced, and the ones it
+    added."""
+
+    form: str
+    kept: dict
+    added: list[str]
+
+
 def current_form(char: dict) -> str | None:
     """The name of the form char is in, or None if it isn't shape-shifted."""
-    state = char.get(WILD_SHAPE_KEY)
+    state: WildShapeState | None = char.get(WILD_SHAPE_KEY)
     return state["form"] if state else None
 
 
@@ -121,18 +133,18 @@ def assume_form(char: dict, form: str) -> None:
     stat_block = wild_shape_form(known_forms(character)[form], character)
     leave_form(char)
     statistics = _form_statistics(char, character, stat_block)
-    char[WILD_SHAPE_KEY] = {
-        "form": form,
-        "kept": {key: char[key] for key in statistics if key in char},
-        "added": [key for key in statistics if key not in char],
-    }
+    char[WILD_SHAPE_KEY] = WildShapeState(
+        form=form,
+        kept={key: char[key] for key in statistics if key in char},
+        added=[key for key in statistics if key not in char],
+    )
     char.update(statistics)
 
 
 def leave_form(char: dict) -> str | None:
     """Take char's form off, putting back what it replaced. Returns the form's
     name, or None if it wasn't in one."""
-    state = char.pop(WILD_SHAPE_KEY, None)
+    state: WildShapeState | None = char.pop(WILD_SHAPE_KEY, None)
     if state is None:
         return None
     for key in state["added"]:

@@ -32,6 +32,7 @@ out (is_out). Nothing here imports Qt.
 """
 
 from dataclasses import dataclass, field
+from typing import NotRequired, TypedDict, TypeGuard
 
 from Combat.Definitions import Action
 from Combat.Effects.active_effects import carried_past_the_fight
@@ -166,6 +167,26 @@ def vanishes_at_zero_hp(char: dict) -> bool:
     return char.get(ON_ZERO_HP_KEY) == OnZeroHp.VANISHES.value
 
 
+class SummonEvent(TypedDict):
+    """The value of an Action.SUMMON or Action.DISMISS event, as the log
+    keeps it (see summon_event)."""
+
+    source: str | None
+    choice: str | None
+    slot: int | None
+    names: list[str]
+    before_combat: NotRequired[bool]
+    replaced: NotRequired[bool]
+    reason: NotRequired[str]
+    initiative: NotRequired[dict[str, int]]
+
+
+def is_summon_event(value: object) -> TypeGuard[SummonEvent]:
+    """Whether a log event's value is a SummonEvent: one with the names of
+    the summons it's about."""
+    return isinstance(value, dict) and isinstance(value.get("names"), list)
+
+
 def summon_event(
     summons: list[dict],
     *,
@@ -173,7 +194,7 @@ def summon_event(
     replaced: bool = False,
     reason: str | None = None,
     initiative: dict[str, int] | None = None,
-) -> dict[str, object]:
+) -> SummonEvent:
     """The value of an Action.SUMMON or Action.DISMISS event about `summons`
     (all of one source): where they came from, with which choice and slot
     (SummonContext: for a feature's, the slot that paid for it), and their
@@ -182,7 +203,7 @@ def summon_event(
     fight on its own ("0 hp": it vanished), and the "initiative" each one
     that rolls its own rolled, by name."""
     first = summons[0] if summons else {}
-    value: dict[str, object] = {
+    value: SummonEvent = {
         "source": first.get(SOURCE_KEY),
         "choice": choice_of(first),
         "slot": first.get(SLOT_KEY),
@@ -204,10 +225,9 @@ def dismissed(data: dict) -> set[str]:
     fight with an Action.DISMISS (dismissed, or replaced by another)."""
     names: set[str] = set()
     for event in round_events(data):
-        if event["action"] == Action.DISMISS:
-            value = event.get("value")
-            if isinstance(value, dict):
-                names |= set(value.get("names") or [])
+        value = event.get("value")
+        if event["action"] == Action.DISMISS and is_summon_event(value):
+            names |= set(value["names"])
     return names
 
 

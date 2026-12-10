@@ -26,7 +26,13 @@ from Combat.Logs.files import read_json
 from Combat.Fight.new_combatant import combatant_from_stat_block
 from Combat.Logs.player_log import has_round_events, round_events
 from Combat.Encounters.scenario import CombatScenario
-from Combat.Fight.summoning import SOURCE_KEY, SPEC_KEY, create, source_for
+from Combat.Fight.summoning import (
+    SOURCE_KEY,
+    SPEC_KEY,
+    create,
+    is_summon_event,
+    source_for,
+)
 from Model.Character import Character
 from Model.Content.Summons import SummonContext
 
@@ -198,8 +204,9 @@ def replay_log_onto(chars: list[dict], data: dict):
     events = round_events(data)
     first: dict[str, int] = {}
     for at, event in enumerate(events):
-        if event["action"] == Action.SUMMON and isinstance(event.get("value"), dict):
-            for name in event["value"].get("names") or []:
+        value = event.get("value")
+        if event["action"] == Action.SUMMON and is_summon_event(value):
+            for name in value["names"]:
                 first[name] = at + 1
     for char in chars:
         name = char["name"]

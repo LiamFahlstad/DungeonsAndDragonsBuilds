@@ -46,6 +46,7 @@ from Combat.Effects.active_effects import KEY as ACTIVE_EFFECTS_KEY
 from Combat.Fight.combatant import FROM_KEY, START_KEY, DefinitionKind
 from Combat.Logs.files import read_json, write_json
 from Combat.Fight.new_combatant import combatant_name, create_name
+from Combat.Fight.summoning import is_summon_event
 from Combat.Logs.player_log import (
     SessionType,
     has_round_events,
@@ -328,8 +329,8 @@ def _standing(entry: dict, data: dict) -> bool:
     up = entry.get(FROM_KEY, {}).get(START_KEY, {}).get("hp", 1) > 0
     for event in round_events(data):
         action, value = event["action"], event.get("value")
-        if action == Action.SUMMON and isinstance(value, dict):
-            up = up or name in (value.get("names") or [])
+        if action == Action.SUMMON and is_summon_event(value):
+            up = up or name in value["names"]
         if event.get("character") != name or not isinstance(value, dict):
             continue
         if action in (Action.DAMAGE, Action.LOSE_HIT_POINTS) and value.get("knockout"):
