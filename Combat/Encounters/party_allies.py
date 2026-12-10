@@ -111,9 +111,9 @@ def ally_state(
     max_hp = 0  # what the ally had as it left its last fight, to cap healing at
     for session in sessions:
         kind = session.get("type")
-        if kind == PlayerLog.LONG_REST:
+        if kind == PlayerLog.SessionType.LONG_REST:
             state = None
-        elif kind == PlayerLog.SHORT_REST:
+        elif kind == PlayerLog.SessionType.SHORT_REST:
             for event in session.get("events", []):
                 if (
                     state is not None

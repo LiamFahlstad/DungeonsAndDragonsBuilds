@@ -170,7 +170,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Loose | 0 | Safety net: snapshot, test and pyright baseline | **Done** 2026-12-09 |
 | Loose | 1 | Into packages (the UI plan's 10b): the side readers to `Effects/sides.py`, `Logs/`, `Encounters/`, `Fight/`, `Data/` | **Done** 2026-12-10 (1a-1e) |
 | Loose | 2 | One rule, one place: a log's rounds (CS-054), what carries over, matching a wanted name, a combatant's name, an id's title, the registries | **Done** 2026-12-10 (R27) |
-| Loose | 3 | Closed sets as enums: a player-log entry's type, a difficulty | Not started |
+| Loose | 3 | Closed sets as enums: a player-log entry's type, a difficulty | **Done** 2026-12-10 (R28) |
 | Loose | 4 | Named records for the tuples and the dicts with known keys | Not started |
 | Loose | 5 | The encounters config typed | Not started |
 | Loose | 6 | The difficulty result: one number once, the ally offset with it (CS-042's rule) | Not started |
@@ -1160,7 +1160,14 @@ read and write the same JSON. The constants' importers use the members.
 
 **Verify:** snapshot identical; the player logs round-trip to the same
 JSON; tests; pyright.
-**Status:** not started.
+**Status:** done 2026-12-10, with one change from the design (R28).
+`player_log.SessionType` and `difficulty.Difficulty` replace the eight
+constants; their 12 readers in `Logs/`, `Encounters/`, `Fight/summons.py`,
+the UI's logging and rests mixins, the statistics report and two tests use
+the members. Snapshot byte-identical; the 10 entries of the repo's two
+player logs write the same JSON with a member as their type, and none has
+a type outside the enum; `--difficulty` prints the same report; 3,066 area
+tests pass; pyright clean.
 
 ### Step 4: Named records
 
@@ -1427,6 +1434,12 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-10, R28: loose Step 3 done, with one change from its design.
+  `SessionType` has no `ADVENTURE`: nothing reads or writes that type (old
+  adventure entries are read by their keys, not their type), so a member
+  would be dead. The `difficulty.py` self-check under `__main__` now
+  prints the result's `as_dict()` with the member's repr; nothing else
+  reads `as_dict`, and Step 6 replaces both.
 - 2026-12-10, R27: loose Step 2 done, with four changes from its design.
   `rounds` gives a `Round` record now, not the tuple Step 4 would have
   turned into one. `title_from_id` lives in `Core/Wording.py`, not

@@ -44,6 +44,7 @@ Usage:
 """
 
 from dataclasses import dataclass
+from enum import StrEnum
 
 from Model.Creatures.Combatants import BasicCombatantData, ExtendedCombatantData
 
@@ -163,24 +164,28 @@ def party_thresholds(character_levels: list[int]) -> PartyThresholds:
     return PartyThresholds(low=low, moderate=moderate, high=high)
 
 
-DIFFICULTY_TRIVIAL = "Trivial"
-DIFFICULTY_LOW = "Low"
-DIFFICULTY_MODERATE = "Moderate"
-DIFFICULTY_HIGH = "High"
+class Difficulty(StrEnum):
+    """How hard an encounter is for a party: the 2024 rules' Low, Moderate
+    and High, and Trivial below Low."""
+
+    TRIVIAL = "Trivial"
+    LOW = "Low"
+    MODERATE = "Moderate"
+    HIGH = "High"
 
 
-def classify_difficulty(adjusted_xp: float, thresholds: PartyThresholds) -> str:
+def classify_difficulty(adjusted_xp: float, thresholds: PartyThresholds) -> Difficulty:
     """Standard 5e ">=" convention: an encounter is classified by the
     highest tier its Adjusted XP has reached or passed. Below the party's
     Low threshold, the encounter is "Trivial" (not a 2024 DMG term, but a
     useful bottom bucket -- the DMG only names Low/Moderate/High)."""
     if adjusted_xp >= thresholds.high:
-        return DIFFICULTY_HIGH
+        return Difficulty.HIGH
     if adjusted_xp >= thresholds.moderate:
-        return DIFFICULTY_MODERATE
+        return Difficulty.MODERATE
     if adjusted_xp >= thresholds.low:
-        return DIFFICULTY_LOW
-    return DIFFICULTY_TRIVIAL
+        return Difficulty.LOW
+    return Difficulty.TRIVIAL
 
 
 @dataclass(frozen=True)
@@ -201,7 +206,7 @@ class EncounterDifficultyResult:
     adjusted_xp: float
     monster_count: int
     thresholds: PartyThresholds
-    difficulty: str
+    difficulty: Difficulty
 
     def as_dict(self) -> dict:
         return {
@@ -316,7 +321,7 @@ if __name__ == "__main__":
     # as having reached that tier (">=" convention).
     boundary_thresholds = party_thresholds([1])
     at_low = classify_difficulty(boundary_thresholds.low, boundary_thresholds)
-    assert at_low == DIFFICULTY_LOW
+    assert at_low == Difficulty.LOW
     print(
         f"[OK] Adjusted XP == Low threshold ({boundary_thresholds.low}) classifies as Low"
     )

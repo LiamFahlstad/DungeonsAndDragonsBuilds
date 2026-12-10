@@ -129,12 +129,15 @@ def _played(tmp_path: Path, name: str, **greypaw) -> dict:
     path = tmp_path / "CombatLogs" / f"{name}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"combatants": [char]}), encoding="utf-8")
-    return {"type": PlayerLog.ENCOUNTER, "log": f"../CombatLogs/{name}.json"}
+    return {
+        "type": PlayerLog.SessionType.ENCOUNTER,
+        "log": f"../CombatLogs/{name}.json",
+    }
 
 
 def _short_rest(heal: int) -> dict:
     event = {"character": "Greypaw", "action": Action.HEAL, "value": {"heal": heal}}
-    return {"type": PlayerLog.SHORT_REST, "events": [event]}
+    return {"type": PlayerLog.SessionType.SHORT_REST, "events": [event]}
 
 
 def _state(tmp_path, sessions, skip=None):

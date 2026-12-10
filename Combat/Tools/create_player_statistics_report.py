@@ -98,7 +98,7 @@ def main() -> None:
 
     # Session summary: long rests are entries of their own now, archives before.
     entries = log_data.get("sessions", [])
-    sessions = [s for s in entries if s.get("type") != PlayerLog.LONG_REST]
+    sessions = [s for s in entries if s.get("type") != PlayerLog.SessionType.LONG_REST]
     long_rest_count = len(long_rest_archives(args.log)) + len(entries) - len(sessions)
     session_count = len(sessions)
 

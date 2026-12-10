@@ -41,15 +41,23 @@ logs of their own; those entries are still read."""
 import os
 from dataclasses import dataclass
 from datetime import datetime
+from enum import StrEnum
 from pathlib import Path
 
 from Combat.Logs.files import read_json, write_json
 from Core.Wording import title_from_id
 
-LONG_REST = "long_rest"
-SHORT_REST = "short_rest"
-ENCOUNTER = "encounter"
-BETWEEN_ENCOUNTERS = "between_encounters"
+
+class SessionType(StrEnum):
+    """A player-log entry's "type". The log keeps the text, which a member
+    equals."""
+
+    ENCOUNTER = "encounter"
+    SHORT_REST = "short_rest"
+    LONG_REST = "long_rest"
+    BETWEEN_ENCOUNTERS = "between_encounters"
+
+
 # The folder, inside a campaign's CombatLogs/, of its between-encounters logs.
 BETWEEN_ENCOUNTERS_DIR = "BetweenEncounters"
 BETWEEN_ENCOUNTERS_TITLE = "Between encounters"
@@ -154,7 +162,7 @@ def since_long_rest(sessions: list[dict]) -> list[dict]:
     """The entries after the last long rest: what the party's current state
     is made of."""
     last_rest = max(
-        (i for i, s in enumerate(sessions) if s.get("type") == LONG_REST),
+        (i for i, s in enumerate(sessions) if s.get("type") == SessionType.LONG_REST),
         default=-1,
     )
     return sessions[last_rest + 1 :]
@@ -164,7 +172,7 @@ def worth_keeping(session: dict, player_log_path: str | Path) -> bool:
     """False for an entry in which nothing happened: an old embedded session
     without events, or one whose encounter log exists but is empty. An entry
     whose log isn't on this machine is kept."""
-    if session.get("type") == LONG_REST or "combatants" in session:
+    if session.get("type") == SessionType.LONG_REST or "combatants" in session:
         return True
     if "log" not in session:
         return has_round_events(session) or bool(session.get("events"))
@@ -186,7 +194,7 @@ def load(player_log_path: str | Path) -> dict:
 def long_rest_entry() -> dict:
     """A long rest: from here on the party starts from their full character
     sheets again. Earlier entries stay for the statistics."""
-    return {"type": LONG_REST, "started_at": now()}
+    return {"type": SessionType.LONG_REST, "started_at": now()}
 
 
 def between_encounters_log_path(combat_log_dir: str | Path, started_at: str) -> Path:
@@ -205,13 +213,13 @@ def between_encounters_log_path(combat_log_dir: str | Path, started_at: str) -> 
 
 def is_between_encounters_log(data: dict) -> bool:
     """Whether `data` is a between-encounters log (its header's "type")."""
-    return data.get("type") == BETWEEN_ENCOUNTERS
+    return data.get("type") == SessionType.BETWEEN_ENCOUNTERS
 
 
 def current_between_encounters(sessions: list[dict]) -> dict | None:
     """The between-encounters entry the party is still in: the last entry,
     when it is one. An encounter or a rest after it ends that stretch."""
-    if sessions and sessions[-1].get("type") == BETWEEN_ENCOUNTERS:
+    if sessions and sessions[-1].get("type") == SessionType.BETWEEN_ENCOUNTERS:
         return sessions[-1]
     return None
 

@@ -84,7 +84,7 @@ class LoggingMixin(CombatWindowState):
         if not self.log_file.exists():
             if self.phase == Phase.PARTY:
                 return {
-                    "type": PlayerLog.BETWEEN_ENCOUNTERS,
+                    "type": PlayerLog.SessionType.BETWEEN_ENCOUNTERS,
                     "title": PlayerLog.BETWEEN_ENCOUNTERS_TITLE,
                     "players": [
                         c["name"] for c in self.characters if c.get("_is_player")
@@ -334,7 +334,7 @@ class LoggingMixin(CombatWindowState):
         self._player_log_session = next(
             (s for s in sessions if s.get("log") == ref),
             {
-                "type": PlayerLog.ENCOUNTER,
+                "type": PlayerLog.SessionType.ENCOUNTER,
                 "scenario": self._scenario_name,
                 "log": ref,
                 "started_at": PlayerLog.now(),
@@ -363,7 +363,7 @@ class LoggingMixin(CombatWindowState):
         path = PlayerLog.between_encounters_log_path(self._combat_log_dir, started_at)
         self.log_file = path
         self._player_log_session = {
-            "type": PlayerLog.BETWEEN_ENCOUNTERS,
+            "type": PlayerLog.SessionType.BETWEEN_ENCOUNTERS,
             "log": PlayerLog.log_ref(self.player_log_file, path),
             "started_at": started_at,
         }
@@ -508,7 +508,7 @@ class LoggingMixin(CombatWindowState):
         for i, session in reversed(list(enumerate(sessions))):
             line = f"  {session.get('started_at', '')[:16].replace('T', ' ')}  "
             line += session_label(session)
-            between = session.get("type") == PlayerLog.BETWEEN_ENCOUNTERS
+            between = session.get("type") == PlayerLog.SessionType.BETWEEN_ENCOUNTERS
             if "log" in session and not between:
                 status = read_log_status(
                     PlayerLog.resolve_log(self.player_log_file, session["log"])

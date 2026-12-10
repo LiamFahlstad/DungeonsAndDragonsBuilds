@@ -46,7 +46,12 @@ from Combat.Effects.active_effects import KEY as ACTIVE_EFFECTS_KEY
 from Combat.Fight.combatant import FROM_KEY, START_KEY, DefinitionKind
 from Combat.Logs.files import read_json, write_json
 from Combat.Fight.new_combatant import combatant_name, create_name
-from Combat.Logs.player_log import ENCOUNTER, has_round_events, log_ref, round_events
+from Combat.Logs.player_log import (
+    SessionType,
+    has_round_events,
+    log_ref,
+    round_events,
+)
 from Core.Dice import Dice
 
 # When the fight was ended, in an encounter log and in its player-log entry.
@@ -350,7 +355,7 @@ def attempt_entries(
         if s.get("log") == ref
         or (
             "log" not in s
-            and s.get("type") == ENCOUNTER
+            and s.get("type") == SessionType.ENCOUNTER
             and s.get("scenario") == scenario
         )
     ]

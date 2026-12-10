@@ -139,7 +139,7 @@ def carry_summons_over(
     # Each encounter log played, with whether a long rest came after it.
     played: list[tuple[dict, bool]] = []
     for session in player_log_data["sessions"]:
-        if session.get("type") == PlayerLog.LONG_REST:
+        if session.get("type") == PlayerLog.SessionType.LONG_REST:
             played = [(data, True) for data, _ in played]
             continue
         if not session.get("log") or session["log"] == ref:

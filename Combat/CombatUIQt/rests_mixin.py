@@ -81,7 +81,7 @@ class RestsMixin(CombatWindowState):
         if events:
             self.player_log_data["sessions"].append(
                 {
-                    "type": PlayerLog.SHORT_REST,
+                    "type": PlayerLog.SessionType.SHORT_REST,
                     "started_at": PlayerLog.now(),
                     "events": events,
                 }
