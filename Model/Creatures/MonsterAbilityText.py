@@ -41,7 +41,12 @@ DEFAULTS = {
 _RECHARGE = re.compile(r"\(Recharge\s+(\d)(?:\D\d)?\)")
 _PER_DAY = re.compile(r"\((\d+)/Day")
 _LEGENDARY_COST = re.compile(r"\(Costs\s+(\d+)\s+Actions?\)")
-_START_OF_TURN = re.compile(r"start of (?:each of )?(?:its|the [\w -]+?'s) turns?")
+# Whose turn: "its", "his", "her", "their", "the troll's" or a named
+# monster's ("Harald's").
+_START_OF_TURN = re.compile(
+    r"start of (?:each of )?(?:its|his|her|their|the [\w -]+?'s|[A-Z][\w-]*'s)"
+    r" turns?"
+)
 _SENTENCE = re.compile(r"(?<=[.!?])\s+")
 # "The lich casts Fear, using ...", "uses Spellcasting to cast Mind Spike
 # (level 3 version).", "casts Cure Wounds (level 2 version), Lesser

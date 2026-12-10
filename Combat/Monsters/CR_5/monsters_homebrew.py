@@ -88,6 +88,7 @@ class TheChoirmasterOfHollowHymns(ExtendedCombatantData):
                 MonsterAbility(
                     name="Throat-Strain",
                     description="The Choirmaster's voice is an instrument played upon his own ruined throat, and every note costs him blood. Each time he uses Warding Rasp or Hollow Hymn, he gains one stack of Throat-Strain (maximum 5 stacks). At the start of each of his turns, he takes 1d6 Necrotic damage per stack of Throat-Strain he has, and while he has 3 or more stacks he has Disadvantage on Constitution saving throws as the wound threatens to tear open fully. If this damage would reduce the Choirmaster to 0 Hit Points, he instead drops to 1 Hit Point, loses all stacks of Throat-Strain, and can't use Warding Rasp or Hollow Hymn again until he finishes a Short or Long Rest, his instrument silenced along with his throat.",
+                    at_turn_start="At the start of each of his turns, he takes 1d6 Necrotic damage per stack of Throat-Strain he has, and while he has 3 or more stacks he has Disadvantage on Constitution saving throws as the wound threatens to tear open fully.",
                 ),
             ],
             actions=[

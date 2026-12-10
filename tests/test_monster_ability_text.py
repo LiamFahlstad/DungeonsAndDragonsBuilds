@@ -51,6 +51,16 @@ def test_the_turn_start_sentence():
     assert read_turn_start("It sees far.") == ""
 
 
+def test_the_turn_start_sentence_of_a_named_monster():
+    """A named boss's text says "his" or its name, not "its"."""
+    regains = "Harald regains 10 Hit Points at the start of each of his turns."
+    assert read_turn_start(regains) == regains
+    assert read_turn_start("At the start of Harald's turn, he roars.") == (
+        "At the start of Harald's turn, he roars."
+    )
+    assert read_turn_start("Their wounds close at the start of their turns.") != ""
+
+
 def test_the_spells_it_casts():
     assert read_casts(
         "The lich casts Fear, using Spellcasting.", spell_name_in_list

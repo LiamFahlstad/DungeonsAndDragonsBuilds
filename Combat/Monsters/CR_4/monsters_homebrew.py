@@ -73,6 +73,7 @@ class MarshalVirel(ExtendedCombatantData):
                 MonsterAbility(
                     name="Wordless Coordination",
                     description="At the start of each of his turns, Virel can silently direct up to two allies within 30 feet of him that can see him. Each of them has Advantage on the next attack roll or saving throw it makes before the start of Virel's next turn.",
+                    at_turn_start="At the start of each of his turns, Virel can silently direct up to two allies within 30 feet of him that can see him.",
                 ),
             ],
             actions=[
