@@ -52,8 +52,9 @@ LONG_FUNCTIONS = {
 # can type its app as CombatWindowState instead of importing ConditionsMixin;
 # -1 at step 5.3's summons slice (_place_as_in_turn_order is Fight's, R26),
 # -1 at the log's (_take_combatants_from is Combat/Fight/log.py's, R29);
-# -1 at step 11a (_forget_effect_on had no callers, R40).
-MAX_WINDOW_STATE_STUBS = 208
+# -1 at step 11a (_forget_effect_on had no callers, R40);
+# -1 as the card's death-save buttons became DamageMixin's own row.
+MAX_WINDOW_STATE_STUBS = 207
 MAX_INLINE_STYLES = 23
 
 

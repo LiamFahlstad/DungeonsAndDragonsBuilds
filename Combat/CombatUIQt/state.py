@@ -21,6 +21,7 @@ from PyQt6.QtWidgets import (
     QDialog,
     QFrame,
     QGridLayout,
+    QHBoxLayout,
     QLabel,
     QLineEdit,
     QMainWindow,
@@ -305,14 +306,8 @@ class CombatWindowState:
     def _apply_damage_checked(self):
         raise NotImplementedError("DamageMixin._apply_damage_checked")
 
-    def _apply_failed_death_save(self, char: dict):
-        raise NotImplementedError("DamageMixin._apply_failed_death_save")
-
     def _apply_heal(self):
         raise NotImplementedError("DamageMixin._apply_heal")
-
-    def _apply_success_death_save(self, char: dict):
-        raise NotImplementedError("DamageMixin._apply_success_death_save")
 
     def _apply_temp_hp(self):
         raise NotImplementedError("DamageMixin._apply_temp_hp")
@@ -350,6 +345,9 @@ class CombatWindowState:
 
     def _start_concentration(self, source: dict, name: str):
         raise NotImplementedError("SpellsMixin._start_concentration")
+
+    def _death_save_buttons(self, char: dict) -> QHBoxLayout:
+        raise NotImplementedError("DamageMixin._death_save_buttons")
 
     def _deal_damage(
         self,

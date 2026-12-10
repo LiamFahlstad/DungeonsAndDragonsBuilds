@@ -589,7 +589,7 @@
       "cursor": "PointingHandCursor",
       "mouse_transparent": true,
       "object_name": "secondary",
-      "text": "AC: 12 (no Shield)   Speed: 30 ft.",
+      "text": "AC: 12   Speed: 30 ft.",
       "type": "QLabel",
       "word_wrap": true
      },
@@ -928,6 +928,22 @@
        {
         "cursor": "PointingHandCursor",
         "fixed_height": 24,
+        "object_name": "deathFailBtn",
+        "text": "Nat 1",
+        "tooltip": "Rolled a 1: two failures",
+        "type": "QPushButton"
+       },
+       {
+        "cursor": "PointingHandCursor",
+        "fixed_height": 24,
+        "object_name": "deathSuccessBtn",
+        "text": "Nat 20",
+        "tooltip": "Rolled a 20: regain 1 Hit Point",
+        "type": "QPushButton"
+       },
+       {
+        "cursor": "PointingHandCursor",
+        "fixed_height": 24,
         "object_name": "deathSuccessBtn",
         "text": "\u2713 Save",
         "type": "QPushButton"
@@ -973,7 +989,7 @@
       "cursor": "PointingHandCursor",
       "mouse_transparent": true,
       "object_name": "secondary",
-      "text": "AC: 12 (no Shield)   Speed: 30 ft.",
+      "text": "AC: 12   Speed: 30 ft.",
       "type": "QLabel",
       "word_wrap": true
      },
@@ -1104,6 +1120,21 @@
      "Draven Curseblade"
     ],
     {}
+   ],
+   [
+    "click",
+    "Nat 1"
+   ],
+   [
+    "_select_character",
+    [
+     "Draven Curseblade"
+    ],
+    {}
+   ],
+   [
+    "click",
+    "Nat 20"
    ],
    [
     "click",
@@ -1739,7 +1770,7 @@
       "cursor": "PointingHandCursor",
       "mouse_transparent": true,
       "object_name": "secondary",
-      "text": "AC: 12 (no Shield)   Speed: 30 ft.",
+      "text": "AC: 12   Speed: 30 ft.",
       "type": "QLabel",
       "word_wrap": true
      },
@@ -3670,7 +3701,7 @@
       "cursor": "PointingHandCursor",
       "mouse_transparent": true,
       "object_name": "secondary",
-      "text": "AC: 12 (no Shield)   Speed: 30 ft.",
+      "text": "AC: 12   Speed: 30 ft.",
       "type": "QLabel",
       "word_wrap": true
      },
@@ -3838,7 +3869,7 @@
       "cursor": "PointingHandCursor",
       "mouse_transparent": true,
       "object_name": "secondary",
-      "text": "AC: 12 (no Shield)   Speed: 30 ft.",
+      "text": "AC: 12   Speed: 30 ft.",
       "type": "QLabel",
       "word_wrap": true
      },

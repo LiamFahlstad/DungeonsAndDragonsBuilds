@@ -31,7 +31,7 @@ from .cascade import (
     note_health_change,
     remove_condition,
 )
-from .health import damage_at_zero_hp, death_state
+from .health import DEATH_SAVES_TO_END, damage_at_zero_hp, death_state, dies_outright
 from .player_knowledge import note_damage_defense
 from .stats import _default_stats, damage_dealt_key, damage_taken_key
 from .step import Step
@@ -176,7 +176,8 @@ def deal_damage(
     ask_concentration: bool,
 ) -> DamageDealt:
     """One hit on target, of each (amount, damage type) in parts, and what
-    the hit does to it: falling Unconscious, a Concentration save owed,
+    the hit does to it: falling Unconscious, or dying outright when the
+    damage past 0 is at least its Hit Point maximum, a Concentration save owed,
     failed Death Saving Throws if it was at 0 Hit Points already
     (`state_before`, its death state before the hit: two if the hit is
     `critical`, see take_damage_at_zero_hp). It drops to no fewer than
@@ -186,6 +187,7 @@ def deal_damage(
     taken = 0
     knockout = False
     was_bloodied = "Bloodied" in target.get("conditions", [])
+    hp_before, temp_hp_before = target["hp"], target["temp_hp"]
     for amount, damage_type in parts:
         dmg, downed = damage_target(
             step,
@@ -220,6 +222,9 @@ def deal_damage(
     # A summon whose spec says so vanishes at 0 HP (a drake), once
     # what it was concentrating on has ended.
     vanishes = knockout and vanishes_at_zero_hp(target)
+    if knockout and not vanishes:
+        left_over = max(taken - temp_hp_before, 0) - hp_before
+        die_outright(step, target, left_over)
 
     # A creature that makes Death Saving Throws falls Unconscious at
     # 0 HP (which also ends its Concentration); any other one dies.
@@ -315,6 +320,30 @@ def damage_target(
 
     step.result.change(target)
     return dmg, knockout
+
+
+def die_outright(step: Step, char: dict, left_over: int):
+    """char has just dropped to 0 Hit Points with `left_over` damage past 0:
+    if that is at least its Hit Point maximum it dies instead of dying (2024
+    rules, Instant Death). It's logged as a killing hit at 0 Hit Points is
+    (take_damage_at_zero_hp), so the replay counts it the same way."""
+    if not dies_outright(char, left_over):
+        return
+    name = char["name"]
+    step.log(
+        f"{name} dies: {left_over} damage past 0 HP is at least their"
+        " Hit Point maximum",
+        character=name,
+        action=Action.DEATH_SAVE_FAIL,
+        value={
+            "newly_dead": True,
+            "failures": DEATH_SAVES_TO_END,
+            "ends_stable": False,
+            "massive": True,
+            "target_name": name,
+        },
+    )
+    summons_die_with(step, char)
 
 
 def take_damage_at_zero_hp(step: Step, char: dict, damage: int, critical: bool):

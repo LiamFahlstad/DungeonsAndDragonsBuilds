@@ -239,10 +239,13 @@ def test_damage_soaked_by_temp_hp_still_forces_a_save(fight, save_requests):
 # 4. Who makes Death Saving Throws
 
 
+DEATH_SAVE_BUTTONS = ["✗ Fail", "Nat 1", "Nat 20", "✓ Save"]
+
+
 def _death_buttons(ui, char) -> list[str]:
     card = ui._make_card(char)
     return [
-        b.objectName()
+        b.text()
         for b in card.findChildren(QPushButton)
         if b.objectName() in ("deathFailBtn", "deathSuccessBtn")
     ]
@@ -271,7 +274,7 @@ def test_monster_opting_in_to_death_saves_is_dying(tmp_path):
     (tiger,) = ui.characters
     tiger["hp"] = 0
     assert ui._char_death_state(tiger) == "dying"
-    assert _death_buttons(ui, tiger) == ["deathFailBtn", "deathSuccessBtn"]
+    assert _death_buttons(ui, tiger) == DEATH_SAVE_BUTTONS
 
 
 def test_player_at_zero_hp_is_dying(tmp_path):
@@ -279,7 +282,7 @@ def test_player_at_zero_hp_is_dying(tmp_path):
     (player,) = ui.characters
     player["hp"] = 0
     assert ui._char_death_state(player) == "dying"
-    assert _death_buttons(ui, player) == ["deathFailBtn", "deathSuccessBtn"]
+    assert _death_buttons(ui, player) == DEATH_SAVE_BUTTONS
 
 
 def test_monster_killed_by_damage_takes_no_death_saves(fight):
@@ -395,6 +398,50 @@ def test_healing_ends_unconscious_and_resets_death_saves(dying_tiger):
     assert tiger["hp"] == 3
     assert "Unconscious" not in tiger["conditions"]
     assert (tiger["death_saves_fail"], tiger["death_saves_success"]) == (0, 0)
+
+
+def test_a_natural_1_on_a_death_save_is_two_failures(dying_tiger):
+    """Death Saving Throws: "When you roll a 1 on the d20 for a Death Saving
+    Throw, you suffer two failures." """
+    ui, _, tiger = dying_tiger
+    _damage(ui, 40)
+    ui._apply_natural_1_death_save(tiger)
+    assert tiger["death_saves_fail"] == 2
+    ui._apply_natural_1_death_save(tiger)
+    assert ui._char_death_state(tiger) == "dead"
+    ui._undo_last()
+    assert tiger["death_saves_fail"] == 2
+
+
+def test_a_natural_20_on_a_death_save_regains_1_hit_point(dying_tiger):
+    """Death Saving Throws: "If you roll a 20 on the d20, you regain 1 Hit
+    Point." Regaining any ends Unconscious and starts the saves over."""
+    ui, _, tiger = dying_tiger
+    _damage(ui, 40)
+    ui._apply_failed_death_save(tiger)
+    ui._apply_natural_20_death_save(tiger)
+    assert tiger["hp"] == 1
+    assert ui._char_death_state(tiger) == "alive"
+    assert "Unconscious" not in tiger["conditions"]
+    assert tiger["death_saves_fail"] == 0
+
+
+def test_replayed_natural_1_counts_two_failures():
+    dying = {
+        "name": "Hero",
+        "hp": 0,
+        "max_hp": 20,
+        "temp_hp": 0,
+        "conditions": ["Unconscious"],
+        "death_saves_fail": 1,
+        "death_saves_success": 0,
+        "_is_player": True,
+    }
+    app = CombatAppQt.__new__(CombatAppQt)
+    value = {"newly_dead": True, "failures": 2, "ends_stable": False}
+    app._apply_replay_action(dying, "death_save_fail", {**value, "massive": False})
+    assert dying["death_saves_fail"] == 3
+    assert CombatAppQt._char_death_state(dying) == "dead"
 
 
 def test_a_creature_whose_unconscious_ends_is_left_prone(dying_tiger):

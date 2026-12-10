@@ -300,23 +300,7 @@ class CardsMixin(CombatWindowState):
             layout.addWidget(pips_lbl)
 
         if death_state == "dying":
-            btn_row = QHBoxLayout()
-            btn_row.setSpacing(4)
-            fail_btn = QPushButton("✗ Fail")
-            fail_btn.setObjectName("deathFailBtn")
-            fail_btn.setFixedHeight(24)
-            fail_btn.clicked.connect(
-                lambda _=False, c=char: self._apply_failed_death_save(c)
-            )
-            save_btn = QPushButton("✓ Save")
-            save_btn.setObjectName("deathSuccessBtn")
-            save_btn.setFixedHeight(24)
-            save_btn.clicked.connect(
-                lambda _=False, c=char: self._apply_success_death_save(c)
-            )
-            btn_row.addWidget(fail_btn)
-            btn_row.addWidget(save_btn)
-            layout.addLayout(btn_row)
+            layout.addLayout(self._death_save_buttons(char))
 
         if death_state == "dead":
             revive_btn = QPushButton("✚ Revive")

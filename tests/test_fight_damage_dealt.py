@@ -87,6 +87,36 @@ def test_dropping_to_0_knocks_a_player_out_and_ends_concentration():
     assert [type(o) for o in dealt.outcomes] == [DamageOutcome, KnockoutOutcome]
 
 
+def test_a_remainder_past_0_of_the_hit_point_maximum_kills_outright():
+    """Instant Death: "When damage reduces you to 0 Hit Points and damage
+    remains, you die if the remainder equals or exceeds your Hit Point
+    maximum." 20/20 with 10 Temporary Hit Points takes 50: 10 to the
+    Temporary ones, 20 to 0, 20 left over, which is its maximum."""
+    wizard = _creature("Wizard", temp_hp=10, _is_player=True)
+    step = _step(wizard)
+
+    _hit(step, wizard, 50)
+
+    assert wizard["death_saves_fail"] == 3
+    assert "Unconscious" not in wizard["conditions"]
+    logger = step.logger
+    assert isinstance(logger, RecordingLogger)
+    assert (
+        "Wizard dies: 20 damage past 0 HP is at least their Hit Point maximum"
+        in logger.texts
+    )
+
+
+def test_a_remainder_short_of_the_hit_point_maximum_leaves_it_dying():
+    wizard = _creature("Wizard", temp_hp=10, _is_player=True)
+    step = _step(wizard)
+
+    _hit(step, wizard, 49)
+
+    assert wizard.get("death_saves_fail", 0) == 0
+    assert "Unconscious" in wizard["conditions"]
+
+
 def test_damage_at_0_hit_points_is_a_failed_death_save_two_on_a_critical():
     """Damage at 0 Hit Points: any damage is a Death Saving Throw failure,
     two if it's from a Critical Hit."""

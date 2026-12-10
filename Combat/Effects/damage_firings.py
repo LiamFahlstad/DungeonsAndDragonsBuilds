@@ -87,8 +87,8 @@ def drop_firings(
     use instead, before it drops (DROPS_TO_ZERO: Relentless Endurance's "you
     can drop to 1 Hit Point instead"): its rows of that event, each firing
     on itself. None if it's killed outright, the damage past 0 being at
-    least its Hit Point maximum `maximum` (the rules' Instant Death, which
-    the simulator doesn't apply itself), said in the second list as
+    least its Hit Point maximum `maximum` (the rules' Instant Death:
+    Combat/Fight/damage.py's die_outright), said in the second list as
     rows with no uses left are. A row is AUTO when it isn't optional, has no
     `when` and costs nothing; otherwise ASK."""
     owner = outcome.target

@@ -126,9 +126,10 @@ def _fail(char: dict, failures: int) -> bool:
     return newly_dead
 
 
-def fail_death_save(char: dict) -> bool:
-    """char fails one Death Saving Throw; True if it's the third."""
-    return _fail(char, 1)
+def fail_death_save(char: dict, failures: int = 1) -> bool:
+    """char fails a Death Saving Throw: one failure, or two for a roll of 1
+    on the d20. True if that makes three."""
+    return _fail(char, failures)
 
 
 def succeed_death_save(char: dict) -> bool:
@@ -148,6 +149,15 @@ class ZeroHitPointDamage:
     massive: bool  # at least its Hit Point maximum: it dies
     ends_stable: bool  # it was Stable, and isn't any more
     newly_dead: bool
+
+
+def dies_outright(char: dict, left_over: int) -> bool:
+    """char, just dropped to 0 Hit Points with `left_over` damage past 0,
+    dies at once if that is at least its Hit Point maximum (Instant Death)
+    instead of dying. True if it died."""
+    if death_state(char) != DYING or left_over < hit_point_maximum(char):
+        return False
+    return _fail(char, DEATH_SAVES_TO_END)
 
 
 def damage_at_zero_hp(char: dict, damage: int, critical: bool) -> ZeroHitPointDamage:

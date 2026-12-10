@@ -1,5 +1,7 @@
 """Damage/healing mixin for CombatAppQt."""
 
+from PyQt6.QtWidgets import QHBoxLayout, QPushButton
+
 from Combat.Arena.cover import (
     CoverReading,
 )
@@ -772,8 +774,34 @@ class DamageMixin(CombatWindowState):
         self._apply_bloodied_condition(char)
         self._rebuild_card(char)
 
+    def _death_save_buttons(self, char: dict) -> QHBoxLayout:
+        """The dying char's card row of Death Saving Throw buttons: Fail, a
+        roll of 1 (two failures), a roll of 20 (regain 1 Hit Point) and Save."""
+        row = QHBoxLayout()
+        row.setSpacing(4)
+        fail = _death_save_button("✗ Fail", "deathFailBtn")
+        fail.clicked.connect(lambda _=False: self._apply_failed_death_save(char))
+        row.addWidget(fail)
+        natural_1 = _death_save_button("Nat 1", "deathFailBtn")
+        natural_1.setToolTip("Rolled a 1: two failures")
+        natural_1.clicked.connect(
+            lambda _=False: self._apply_natural_1_death_save(char)
+        )
+        row.addWidget(natural_1)
+        natural_20 = _death_save_button("Nat 20", "deathSuccessBtn")
+        natural_20.setToolTip("Rolled a 20: regain 1 Hit Point")
+        natural_20.clicked.connect(
+            lambda _=False: self._apply_natural_20_death_save(char)
+        )
+        row.addWidget(natural_20)
+        save = _death_save_button("✓ Save", "deathSuccessBtn")
+        save.clicked.connect(lambda _=False: self._apply_success_death_save(char))
+        row.addWidget(save)
+        return row
+
     @undoable
     def _apply_failed_death_save(self, char: dict):
+        """char fails a Death Saving Throw (the card's Fail button)."""
         if death_state(char) != DYING:
             return
         self._select_character(char)
@@ -793,6 +821,49 @@ class DamageMixin(CombatWindowState):
                 action=Action.DEATH_SAVE_FAIL,
                 value=newly_dead,
             )
+        self._after_failed_death_save(char, newly_dead)
+
+    @undoable
+    def _apply_natural_1_death_save(self, char: dict):
+        """char rolls a 1 on a Death Saving Throw: two failures (the card's
+        Nat 1 button)."""
+        if death_state(char) != DYING:
+            return
+        self._select_character(char)
+        newly_dead = fail_death_save(char, failures=2)
+        died = " and dies" if newly_dead else ""
+        self._log_event(
+            f"{char['name']} rolls a 1 on a death save: two failures"
+            f" ({char['death_saves_fail']}/3 fails){died}",
+            character=char["name"],
+            action=Action.DEATH_SAVE_FAIL,
+            # The replay (Combat/Fight/replay.py) reads the failures from it.
+            value={
+                "newly_dead": newly_dead,
+                "failures": 2,
+                "ends_stable": False,
+                "massive": False,
+                "target_name": char["name"],
+            },
+        )
+        self._after_failed_death_save(char, newly_dead)
+
+    @undoable
+    def _apply_natural_20_death_save(self, char: dict):
+        """char rolls a 20 on a Death Saving Throw and regains 1 Hit Point
+        (the card's Nat 20 button)."""
+        if death_state(char) != DYING:
+            return
+        self._select_character(char)
+        self._log_event(
+            f"{char['name']} rolls a 20 on a death save", character=char["name"]
+        )
+        self._heal_target(char, 1, source=None)
+        self._rebuild_card(char)
+
+    def _after_failed_death_save(self, char: dict, newly_dead: bool):
+        """What a failed Death Saving Throw that kills char ends with it:
+        its Concentration and the summons that drop with it."""
         if newly_dead and "Concentrating" in char.get("conditions", []):
             self._remove_condition_from(char, "Concentrating", source=char)
         if newly_dead:
@@ -835,3 +906,12 @@ class DamageMixin(CombatWindowState):
         """Give target `amount` temporary Hit Points from source:
         Combat/Fight/effects_given.py's grant_temp_hp."""
         run_step(self, grant_temp_hp, target, amount, source)
+
+
+def _death_save_button(text: str, style: str) -> QPushButton:
+    """One of a card's Death Saving Throw buttons, styled as a failure
+    (deathFailBtn) or a success (deathSuccessBtn)."""
+    button = QPushButton(text)
+    button.setObjectName(style)
+    button.setFixedHeight(24)
+    return button
