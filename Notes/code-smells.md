@@ -325,6 +325,7 @@ Fix: move the ally offset into EncounterDifficulty (e.g. `evaluate_encounter_com
 
 **History**
 - 2026-12-05 code-smell-hunter: found
+- 2026-12-10 main session (loose Step 6): The ally offset is in Combat/Encounters/difficulty.py now (evaluate_encounter_combatants(levels, monsters, allies); result.net_xp, .difficulty, .monsters_difficulty); the report prints from it. Open for splitting the script's main block.
 
 ### CS-043 · Utils.StringUtils.wrap_text is unused and its `html` flag does nothing
 - **Status:** open

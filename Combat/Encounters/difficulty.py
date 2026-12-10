@@ -17,14 +17,17 @@ things that changed between 2014 and 2024, implemented here:
    that scaled with monster count (and, in 2014, party size too). The
    2024 SRD 5.2.1 encounter-building rules drop this step completely --
    you simply sum each monster's XP against the party's budget with no
-   multiplier of any kind. This module therefore always has
-   `adjusted_xp == base_xp`; see the "Adjusted XP" section below for why
-   the field still exists as its own name rather than being collapsed
-   into `base_xp`.
+   multiplier of any kind. So an encounter has one XP number: what the
+   party earns for winning is what is set against its thresholds.
 
 3. CR -> XP table. The 2024 rules' CR-to-XP table gives CR 0 a flat 10 XP
    (2014 split CR 0 into "0 or 10" depending on whether the monster has
    any actions). CR 1/8 through CR 30 are unchanged from 2014.
+
+One rule here is this repo's, not the DMG's: friendly NPCs fighting beside
+the party offset the monsters by their own XP, and the encounter is rated
+on what is left (`EncounterDifficultyResult.net_xp`). The party still earns
+the monsters' whole XP.
 
 Sources consulted: D&D SRD 5.2.1 (via Roll20 Compendium, cross-checked
 against other sources), "Building Combat Encounters" section (XP Budget
@@ -39,10 +42,12 @@ Usage:
     result = evaluate_encounter(
         character_levels=[5, 5, 6, 6],
         monster_crs=["6", "3", "3"],
+        ally_crs=["1"],
     )
-    print(result.difficulty, result.adjusted_xp, result.xp_awarded)
+    print(result.difficulty, result.net_xp, result.xp)
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -138,7 +143,7 @@ XP_THRESHOLDS_BY_LEVEL: dict[int, LevelThreshold] = {
 class PartyThresholds:
     """Party-wide XP thresholds -- the sum of every character's own
     per-level threshold. An encounter is considered to have reached a tier
-    once its Adjusted XP is >= that tier's number (standard 5e convention:
+    once its XP is >= that tier's number (standard 5e convention:
     thresholds are inclusive floors, not exclusive ceilings)."""
 
     low: int
@@ -174,93 +179,79 @@ class Difficulty(StrEnum):
     HIGH = "High"
 
 
-def classify_difficulty(adjusted_xp: float, thresholds: PartyThresholds) -> Difficulty:
+def classify_difficulty(xp: int, thresholds: PartyThresholds) -> Difficulty:
     """Standard 5e ">=" convention: an encounter is classified by the
-    highest tier its Adjusted XP has reached or passed. Below the party's
-    Low threshold, the encounter is "Trivial" (not a 2024 DMG term, but a
+    highest tier its XP has reached or passed. Below the party's Low
+    threshold, the encounter is "Trivial" (not a 2024 DMG term, but a
     useful bottom bucket -- the DMG only names Low/Moderate/High)."""
-    if adjusted_xp >= thresholds.high:
+    if xp >= thresholds.high:
         return Difficulty.HIGH
-    if adjusted_xp >= thresholds.moderate:
+    if xp >= thresholds.moderate:
         return Difficulty.MODERATE
-    if adjusted_xp >= thresholds.low:
+    if xp >= thresholds.low:
         return Difficulty.LOW
     return Difficulty.TRIVIAL
 
 
 @dataclass(frozen=True)
 class EncounterDifficultyResult:
-    """Everything a caller needs to both use and explain a difficulty
-    verdict. `xp_awarded` (raw monster XP sum, what the party actually earns
-    for winning) and `adjusted_xp` (the value compared against the party's
-    thresholds to classify difficulty) are kept as two explicitly separate
-    fields, as requested by the API contract -- even though, per the
-    verified 2024 SRD 5.2.1 rules, there is no multi-monster adjustment
-    step, so `adjusted_xp` always equals `base_xp` today. Keeping them
-    distinct (rather than collapsing to one field) means a future rules
-    change that reintroduces some adjustment wouldn't require an API
-    change here."""
+    """An encounter rated for a party: the monsters' XP, the allies' that
+    offsets it, and the party's thresholds; the difficulties follow from
+    them. `xp` is what the party earns for winning."""
 
-    base_xp: int
-    xp_awarded: int
-    adjusted_xp: float
+    xp: int
+    ally_xp: int
     monster_count: int
     thresholds: PartyThresholds
-    difficulty: Difficulty
 
-    def as_dict(self) -> dict:
-        return {
-            "base_xp": self.base_xp,
-            "xp_awarded": self.xp_awarded,
-            "adjusted_xp": self.adjusted_xp,
-            "monster_count": self.monster_count,
-            "thresholds": {
-                "low": self.thresholds.low,
-                "moderate": self.thresholds.moderate,
-                "high": self.thresholds.high,
-            },
-            "difficulty": self.difficulty,
-        }
+    @property
+    def net_xp(self) -> int:
+        """The monsters' XP less the allies': what the encounter is rated on."""
+        return self.xp - self.ally_xp
+
+    @property
+    def difficulty(self) -> Difficulty:
+        """How hard the encounter is, with the allies' help counted."""
+        return classify_difficulty(self.net_xp, self.thresholds)
+
+    @property
+    def monsters_difficulty(self) -> Difficulty:
+        """How hard the monsters alone are, as if no ally fought beside the
+        party. The same as `difficulty` when there are no allies."""
+        return classify_difficulty(self.xp, self.thresholds)
 
 
 def evaluate_encounter(
-    character_levels: list[int], monster_crs: list[str]
+    character_levels: list[int],
+    monster_crs: Sequence[str],
+    ally_crs: Sequence[str] = (),
 ) -> EncounterDifficultyResult:
-    """Full 2024-rules pipeline: CR->XP sum (Base XP, also XP awarded) ->
-    classify against the party's summed thresholds. `monster_crs` takes one
-    CR string per monster in the encounter (duplicate the CR string per
-    monster for multiples, e.g. ["3", "3"] for two CR 3 monsters).
-
-    Per the verified 2024 SRD 5.2.1 rules, there is NO multiple-monster XP
-    multiplier step (that 2014 DMG mechanic was removed entirely) -- Base
-    XP is compared directly against the party's thresholds, so
-    `adjusted_xp` always equals `base_xp`."""
+    """Rate an encounter for a party: its monsters' XP, less its allies', set
+    against the party's summed thresholds. `monster_crs` and `ally_crs` take
+    one CR string per creature (["3", "3"] for two CR 3 monsters). Raises
+    ValueError for an encounter without monsters, an unknown CR or a level
+    outside 1-20."""
     if not monster_crs:
         raise ValueError("monster_crs must contain at least one monster")
-    base_xp = sum(cr_to_xp(cr) for cr in monster_crs)
-    monster_count = len(monster_crs)
-    adjusted_xp = float(base_xp)  # no 2024-rules adjustment step -- see docstring
-    thresholds = party_thresholds(character_levels)
-    difficulty = classify_difficulty(adjusted_xp, thresholds)
     return EncounterDifficultyResult(
-        base_xp=base_xp,
-        xp_awarded=base_xp,
-        adjusted_xp=adjusted_xp,
-        monster_count=monster_count,
-        thresholds=thresholds,
-        difficulty=difficulty,
+        xp=sum(cr_to_xp(cr) for cr in monster_crs),
+        ally_xp=sum(cr_to_xp(cr) for cr in ally_crs),
+        monster_count=len(monster_crs),
+        thresholds=party_thresholds(character_levels),
     )
 
 
 def evaluate_encounter_combatants(
-    character_levels: list[int], monsters: list
+    character_levels: list[int],
+    monsters: Sequence[BasicCombatantData],
+    allies: Sequence[BasicCombatantData] = (),
 ) -> EncounterDifficultyResult:
-    """Convenience wrapper for callers already holding combatant objects
-    (e.g. `ExtendedCombatantData` instances from Combat/Monsters/CR_*/) --
-    pulls each monster's `.cr` attribute rather than requiring the caller
-    to extract CR strings by hand."""
+    """`evaluate_encounter` for stat blocks (e.g. from Combat/Monsters/CR_*/):
+    reads each one's CR. Raises ValueError for a stat block without one."""
     return evaluate_encounter(
-        character_levels, [combatant_cr(monster) for monster in monsters]
+        character_levels,
+        [combatant_cr(monster) for monster in monsters],
+        [combatant_cr(ally) for ally in allies],
     )
 
 
@@ -270,58 +261,3 @@ def combatant_cr(combatant: BasicCombatantData) -> str:
     if not isinstance(combatant, ExtendedCombatantData) or not combatant.cr:
         raise ValueError(f"Combatant {combatant!r} has no usable `cr` attribute")
     return combatant.cr
-
-
-if __name__ == "__main__":
-    # Example from the task spec: 4 characters (levels 5, 5, 6, 6) vs.
-    # 1x CR 6 + 2x CR 3.
-    levels = [5, 5, 6, 6]
-    crs = ["6", "3", "3"]
-    result = evaluate_encounter(levels, crs)
-
-    print(f"Party levels: {levels}")
-    print("Encounter: 1x CR 6, 2x CR 3")
-    print(f"Base XP: {result.base_xp}")
-    print(f"Monster count: {result.monster_count} (no 2024-rules multiplier)")
-    print(f"Adjusted XP: {result.adjusted_xp}")
-    print(
-        "Party thresholds -- "
-        f"Low: {result.thresholds.low}, "
-        f"Moderate: {result.thresholds.moderate}, "
-        f"High: {result.thresholds.high}"
-    )
-    print(f"Difficulty: {result.difficulty}")
-    print(f"XP awarded: {result.xp_awarded}")
-
-    # --- Edge case sanity checks ---
-
-    # Single-monster encounter: adjusted_xp must equal base_xp (always true
-    # under the 2024 rules, but especially clear-cut with only 1 monster).
-    solo = evaluate_encounter([3], ["1"])
-    assert solo.adjusted_xp == solo.base_xp
-    print(
-        "\n[OK] Single monster / single character: adjusted_xp == base_xp ->",
-        solo.as_dict(),
-    )
-
-    # Fractional CRs.
-    fractional = evaluate_encounter([1, 1, 1, 1], ["1/8", "1/4", "1/2"])
-    print("[OK] Fractional CRs handled ->", fractional.as_dict())
-
-    # Many-monster encounter: still no multiplier under the 2024 rules --
-    # adjusted_xp must equal base_xp even with a large monster count.
-    swarm = evaluate_encounter([10, 10, 10, 10], ["1/4"] * 20)
-    assert swarm.adjusted_xp == swarm.base_xp
-    print(
-        "[OK] 20-monster swarm -> still no multiplier, adjusted_xp == base_xp ->",
-        swarm.as_dict(),
-    )
-
-    # Threshold boundary: Adjusted XP exactly equal to a threshold counts
-    # as having reached that tier (">=" convention).
-    boundary_thresholds = party_thresholds([1])
-    at_low = classify_difficulty(boundary_thresholds.low, boundary_thresholds)
-    assert at_low == Difficulty.LOW
-    print(
-        f"[OK] Adjusted XP == Low threshold ({boundary_thresholds.low}) classifies as Low"
-    )

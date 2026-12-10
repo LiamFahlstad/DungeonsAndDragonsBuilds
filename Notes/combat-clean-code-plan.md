@@ -173,7 +173,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Loose | 3 | Closed sets as enums: a player-log entry's type, a difficulty | **Done** 2026-12-10 (R28) |
 | Loose | 4 | Named records for the tuples and the dicts with known keys | **Done** 2026-12-10 (4a, 4b; R29, R30) |
 | Loose | 5 | The encounters config typed | **Done** 2026-12-10 (R31) |
-| Loose | 6 | The difficulty result: one number once, the ally offset with it (CS-042's rule) | Not started |
+| Loose | 6 | The difficulty result: one number once, the ally offset with it (CS-042's rule) | **Done** 2026-12-10 (R32) |
 | Loose | 7 | A combatant's AC and size in one shape (CS-044, CS-053) | Not started; waits for Q10 |
 | Loose | 8 | Wild Shape's form statistics from the stat block, not names (CS-004's part) | Not started |
 | Loose | 9 | Text built from values | Not started |
@@ -1260,7 +1260,19 @@ pyright is clean on `Combat` and `Core`.
 **Verify:** `--difficulty` prints the same report for each campaign's
 scenarios (a scratchpad diff); the snapshot changes only in the result's
 fields; tests; pyright.
-**Status:** not started.
+**Status:** done 2026-12-10, with three changes from the design (R32).
+`EncounterDifficultyResult` holds `xp`, `ally_xp`, `monster_count` and
+`thresholds`. `net_xp`, `difficulty` (rated on the net) and
+`monsters_difficulty` are properties, and `as_dict` is gone.
+`evaluate_encounter` takes `ally_crs` and `evaluate_encounter_combatants`
+takes `allies`. `RunCombatSimulator.py` prints the report from the result
+and no longer imports `cr_to_xp`, `combatant_cr` or `classify_difficulty`.
+The `__main__` block is gone; its checks, the example, the ally offset and
+the errors are 18 tests in `tests/test_encounter_difficulty.py`. The
+snapshot reads both shapes through `rated` (session scratchpad), which
+checks that the old three numbers agree, and it is byte-identical. The 18
+scenarios' reports are the same but for the ".0". Pyright is clean on
+`Combat`. CS-042 stays open for splitting the script's main block.
 
 ### Step 7: A combatant's AC and size in one shape
 
@@ -1464,6 +1476,16 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-10, R32: loose Step 6 done, with three changes from its design.
+  The difficulties are properties, not fields: they follow from the XP and
+  the thresholds (P2), and with allies there are two of them
+  (`difficulty`, rated on `net_xp`, and `monsters_difficulty`). `as_dict`
+  went instead of becoming `dataclasses.asdict`: once the `__main__` block
+  was tests, nothing read it. The `--difficulty` report is the same but for
+  its numbers' ".0": "Adjusted XP" and "Net XP" printed the old float.
+  Running the report for every scenario found `yellow_capes_patrol`
+  crashing on a basic stat block without a CR (DI-153), the same before and
+  after; it isn't this step's to fix.
 - 2026-12-10, R31: loose Step 5 done, with three changes from its design.
   A builder class called with nothing fits `Callable[[], CharacterBuilder]`,
   so `PartySpec.members` needs no Protocol of its own. Typing

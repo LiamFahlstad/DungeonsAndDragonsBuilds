@@ -618,6 +618,16 @@ Found while moving structured attacks' effects into hit_notes/extra_effects (Not
 **History**
 - 2026-12-06 main-session: found
 
+### DI-153 · --difficulty crashes on an encounter with a basic stat block (no CR): yellow_capes_patrol
+- **Status:** open
+- **Area:** combat-simulator
+- **Where:** `Combat/Encounters/difficulty.py:267`
+
+python RunCombatSimulator.py --scenario yellow_capes_patrol --difficulty raises ValueError from combatant_cr: the encounter's Yellow Cape Enforcers are Priest, a BasicCombatantData from Combat/Encounters/basic_stat_blocks.py, which has no cr. The ten basic stat blocks are 2014-style NPCs (Priest, Pirate, ...) without a challenge rating, so any encounter that uses one can't be rated. Fix: give the basic stat blocks their CR (the 2024 Monster Manual's for the NPCs that have one), or have the report say which combatant has no CR instead of a traceback.
+
+**History**
+- 2026-12-10 main session (loose Step 6): found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount

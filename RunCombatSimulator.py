@@ -129,23 +129,18 @@ if __name__ == "__main__":
                 "encounters.py has no party taking part in this encounter"
             )
 
-        from Combat.Encounters.difficulty import (
-            classify_difficulty,
-            combatant_cr,
-            cr_to_xp,
-            evaluate_encounter_combatants,
-        )
+        from Combat.Encounters.difficulty import evaluate_encounter_combatants
 
         character_levels = [cs.character_level for cs in character_sheets]
-        result = evaluate_encounter_combatants(character_levels, combatants)
+        result = evaluate_encounter_combatants(character_levels, combatants, allies)
 
         print(f"Scenario: {args.scenario}")
         print(f"Party levels: {character_levels}")
         print(f"Monsters: {[c.combatant_type for c in combatants]}")
         if allies:
             print(f"Allies: {[c.combatant_type for c in allies]}")
-        print(f"Base XP: {result.base_xp}")
-        print(f"Adjusted XP: {result.adjusted_xp}")
+        print(f"Base XP: {result.xp}")
+        print(f"Adjusted XP: {result.xp}")
         print(
             "Party thresholds -- "
             f"Low: {result.thresholds.low}, "
@@ -153,17 +148,11 @@ if __name__ == "__main__":
             f"High: {result.thresholds.high}"
         )
         if allies:
-            # Friendly NPCs offset the monsters: rate the fight on monster XP
-            # minus the allies' own XP value.
-            ally_xp = sum(cr_to_xp(combatant_cr(a)) for a in allies)
-            net_xp = result.adjusted_xp - ally_xp
-            print(f"Difficulty (monsters only): {result.difficulty}")
-            print(f"Ally XP: -{ally_xp}")
-            print(f"Net XP (monsters - allies): {net_xp}")
-            print(f"Difficulty: {classify_difficulty(net_xp, result.thresholds)}")
-        else:
-            print(f"Difficulty: {result.difficulty}")
-        print(f"XP awarded: {result.xp_awarded}")
+            print(f"Difficulty (monsters only): {result.monsters_difficulty}")
+            print(f"Ally XP: -{result.ally_xp}")
+            print(f"Net XP (monsters - allies): {result.net_xp}")
+        print(f"Difficulty: {result.difficulty}")
+        print(f"XP awarded: {result.xp}")
         sys.exit(0)
 
     log_path = None
