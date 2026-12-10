@@ -11,6 +11,7 @@ from Combat.Encounters.config import (
     CampaignSpec,
     CombatantSpec,
     EncounterSpec,
+    PartySpec,
     validate,
 )
 from Combat.Fight.new_combatant import combatant_from_stat_block
@@ -32,7 +33,9 @@ def _config(monsters, allies=()) -> CampaignSpec:
     encounter = EncounterSpec(
         id="pack", title="Pack", monsters=list(monsters), allies=list(allies)
     )
-    return CampaignSpec("test_campaign", "", "", party=[], encounters=[encounter])
+    return CampaignSpec(
+        "test_campaign", "", "", party=PartySpec(), encounters=[encounter]
+    )
 
 
 def test_a_group_reaches_every_combatant_it_names():

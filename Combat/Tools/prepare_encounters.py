@@ -39,8 +39,7 @@ def prepare_campaign(
 ) -> tuple[list[str], list[tuple[str, str]]]:
     """(problems, [(encounter id, what happened to its log)]). Nothing is
     written when there are problems."""
-    assert campaign.config is not None, f"{campaign.name} has no encounters.py"
-    party_names = [cs.character_name for cs in campaign.players()]
+    party_names = campaign.member_names()
     problems = validate(campaign.config, party_names)
     known = {s.name for s in campaign.scenarios}
     problems += [

@@ -5,6 +5,7 @@ from typing import Callable
 import Combat.Encounters.config as EncounterConfig
 from Combat.Encounters.scenario import CombatScenario
 from Core.Wording import title_from_id
+from Model.Character import Character
 
 
 @dataclass
@@ -21,17 +22,36 @@ class Campaign:
 
     name: str
     folder: Path
-    players: Callable[[], list]
+    players: Callable[[], list[Character]]
+    # The encounters.py config it was made from (from_config).
+    config: EncounterConfig.CampaignSpec
     scenarios: list[CombatScenario] = field(default_factory=list)
-    # How the statistics report names it, e.g. "Curse of the Lich"; defaults to
-    # `name` title-cased.
-    title: str = ""
-    # The encounters.py config it was made from (from_config), for checking it.
-    config: EncounterConfig.CampaignSpec | None = None
-    # The party's allies (PartySpec.allies), and the party's id, which names
-    # its player log.
-    party_allies: list[EncounterConfig.CombatantSpec] = field(default_factory=list)
-    party_id: str = "main_party"
+
+    @property
+    def title(self) -> str:
+        """How the statistics report names it, e.g. "Curse of the Lich"."""
+        return self.config.title
+
+    @property
+    def party_allies(self) -> list[EncounterConfig.CombatantSpec]:
+        """The allies who travel with the party (PartySpec.allies)."""
+        return self.config.party.allies
+
+    @property
+    def party_id(self) -> str:
+        """The party's id, which names its player log."""
+        return self.config.party.id
+
+    def member_names(self) -> list[str]:
+        """The character names of the party's members (`players`). Raises
+        ValueError for a member without one, which a finished character
+        always has (CS-062)."""
+        names = []
+        for character in self.players():
+            if character.character_name is None:
+                raise ValueError(f"{self.name}: a party member has no character name")
+            names.append(character.character_name)
+        return names
 
     @property
     def display_title(self) -> str:
@@ -60,14 +80,12 @@ class Campaign:
     ) -> "Campaign":
         """The campaign `spec` (its encounters.py CONFIG, see
         Combat/Campaigns/ENCOUNTERS.md) describes, with its logs in `folder`."""
-        party = spec.party_spec
         return cls(
             name=spec.name,
-            title=spec.title,
             folder=Path(folder),
             players=lambda: EncounterConfig.build_party(spec),
-            scenarios=[CombatScenario.from_spec(e, party) for e in spec.encounters],
             config=spec,
-            party_allies=list(party.allies),
-            party_id=party.id,
+            scenarios=[
+                CombatScenario.from_spec(e, spec.party) for e in spec.encounters
+            ],
         )

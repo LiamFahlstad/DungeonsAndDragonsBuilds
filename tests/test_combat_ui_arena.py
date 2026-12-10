@@ -667,7 +667,7 @@ def test_an_encounters_allies_start_on_the_partys_side(tmp_path):
     from Combat.Encounters.scenario import CombatScenario
 
     spec = next(e for e in CAMPAIGN.encounters if e.id == "wrath_of_durmor")
-    scenario = CombatScenario.from_spec(spec, CAMPAIGN.party_spec)
+    scenario = CombatScenario.from_spec(spec, CAMPAIGN.party)
     from Combat.Fight.rebuild import Definitions, rebuilt_combatants
 
     log = prepared_log(scenario, [])
@@ -698,7 +698,7 @@ def test_a_log_from_before_the_mark_gets_its_allies_marked(tmp_path):
     from Combat.Encounters.scenario import CombatScenario
 
     spec = next(e for e in CAMPAIGN.encounters if e.id == "wrath_of_durmor")
-    scenario = CombatScenario.from_spec(spec, CAMPAIGN.party_spec)
+    scenario = CombatScenario.from_spec(spec, CAMPAIGN.party)
     log = prepared_log(scenario, [])
     for char in log["combatants"]:
         char.pop(ENCOUNTER_ALLY_KEY, None)

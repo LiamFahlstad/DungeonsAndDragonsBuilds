@@ -67,7 +67,7 @@ CONFIG = CampaignSpec(
 | `name` | yes | The campaign's id, snake_case. It's what `--campaign` takes. |
 | `title` | yes | How it's shown, e.g. in the statistics report. |
 | `description` | yes | Free text (may be `""`). |
-| `party` | yes | The tracked party, a `PartySpec` (below). A plain list of `CharacterBuilder` classes is a party of just those members; `[]` for a campaign without character sheets. |
+| `party` | yes | The tracked party, a `PartySpec` (below); `PartySpec()` for a campaign without character sheets. |
 | `encounters` | yes | The encounters, in the order Load Encounter lists them. The first one is what `RunCombatSimulator.py` runs with no flags. |
 
 ### The party: `PartySpec`

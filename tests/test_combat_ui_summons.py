@@ -111,7 +111,7 @@ def _ui(tmp_path) -> CombatAppQt:
     for scenario in (DEN, LAIR, CAVE):
         path = scenario_log_path(logs, scenario.name)
         if not path.exists():
-            prepare_log(path, scenario, list(sheets), sheets=sheets)
+            prepare_log(path, scenario, list(sheets))
     ui = CombatAppQt(
         [],
         _party(),

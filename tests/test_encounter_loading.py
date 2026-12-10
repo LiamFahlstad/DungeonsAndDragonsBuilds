@@ -38,6 +38,7 @@ from Combat.Encounters.config import (
     CampaignSpec,
     CombatantSpec,
     EncounterSpec,
+    PartySpec,
     resolve_players,
     validate,
 )
@@ -70,8 +71,6 @@ EDMUND_BUILD = "Y2024_Paladin_Devotion_Edmund"
 CLOVER_BUILD = "Y2024_Bard_Valor_Clover"
 # A Reanimator Artificer, with a Reanimated Companion to summon.
 DESSIE_BUILD = "Y2024_Artificer_Reanimator_Dessie"
-# A Drakewarden Ranger (Fire), with a Drake Companion to summon.
-HANNA_BUILD = "Y2024_Ranger_Drakewarden_Hanna"
 
 PIRATES = CombatScenario(
     name="pirate_ambush",
@@ -139,7 +138,7 @@ def _config(encounters, party=PARTY) -> CampaignSpec:
         name="test_campaign",
         title="Test Campaign",
         description="",
-        party=list(party),
+        party=PartySpec(members=list(party)),
         encounters=list(encounters),
     )
 
@@ -270,11 +269,7 @@ def test_a_prepared_log_holds_the_encounter_and_who_takes_part():
 def test_a_prepared_log_holds_no_summons_of_who_takes_part():
     # They join when they're summoned, or still out from an earlier
     # encounter (tests/test_combat_ui_summons.py).
-    sheets = {
-        cs.character_name: cs
-        for cs in (_sheet(DESSIE_BUILD), _sheet(HANNA_BUILD), *_party())
-    }
-    log = prepared_log(TIGER, ["Dessie", "Hanna", "Edmund"], sheets)
+    log = prepared_log(TIGER, ["Dessie", "Hanna", "Edmund"])
     assert [c["name"] for c in log["combatants"]] == ["Tiger"]
 
 
@@ -283,7 +278,7 @@ def test_setting_up_a_log_adds_no_party_summons(tmp_path):
     path = scenario_log_path(tmp_path, "tiger_den")
     scenario = dataclasses.replace(TIGER, players=None)
     sheets = {dessie.character_name: dessie}
-    assert prepare_log(path, scenario, list(sheets), sheets=sheets) == "prepared"
+    assert prepare_log(path, scenario, list(sheets)) == "prepared"
     data = json.loads(path.read_text())
     assert [c["name"] for c in data["combatants"]] == ["Tiger"]
 

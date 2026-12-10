@@ -7,12 +7,26 @@ The config imports the stat-block and builder classes it uses, so a typo in
 one fails at import. Nothing here imports Qt."""
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
+from typing import Protocol
 
+from Builds.CharacterBuilder import CharacterBuilder
+from Model.Character import Character
 from Model.Creatures.Combatants import BasicCombatantData
 
 # Encounter ids name their log (CombatLogs/<id>.json) and the --scenario flag.
 ID_PATTERN = re.compile(r"^[a-z][a-z0-9_]*$")
+
+
+class StatBlockClass(Protocol):
+    """A stat-block class (Combat/Monsters, basic_stat_blocks): called with
+    nothing, it makes the combatant, filling in the base class's fields
+    itself."""
+
+    __name__: str
+
+    def __call__(self) -> BasicCombatantData: ...
 
 
 @dataclass(frozen=True)
@@ -24,7 +38,7 @@ class CombatantSpec:
     `hidden_from_players`, they're off the players' screen until the GM
     reveals them, for ones that join the fight later."""
 
-    monster: type[BasicCombatantData]
+    monster: StatBlockClass
     name: str | None = None
     count: int = 1
     group: str | None = None
@@ -39,8 +53,7 @@ class CombatantSpec:
     def build(self) -> list[BasicCombatantData]:
         combatants = []
         for name in self.names():
-            # Stat-block classes fill in the base class's fields themselves.
-            combatant = self.monster()  # type: ignore[call-arg]
+            combatant = self.monster()
             if name:
                 combatant.set_name(name)
             combatant.initiative_group = self.group
@@ -66,7 +79,7 @@ class PartySpec:
     rest. Each ally needs a `name`, which is how it's tracked
     (Combat/Encounters/party_allies.py)."""
 
-    members: list[type] = field(default_factory=list)
+    members: list[Callable[[], CharacterBuilder]] = field(default_factory=list)
     allies: list[CombatantSpec] = field(default_factory=list)
     # Names the player log, PlayerLogs/<id>.json.
     id: str = "main_party"
@@ -97,23 +110,13 @@ class CampaignSpec:
     name: str
     title: str
     description: str
-    # The tracked party. A plain list of CharacterBuilder classes (e.g.
-    # Y2024PaladinDevotionEdmundCharacterBuilder) is a party of just them.
-    party: PartySpec | list[type]
+    # The tracked party.
+    party: PartySpec
     encounters: list[EncounterSpec]
 
-    def __post_init__(self):
-        if not isinstance(self.party, PartySpec):
-            self.party = PartySpec(members=list(self.party))
 
-    @property
-    def party_spec(self) -> PartySpec:
-        assert isinstance(self.party, PartySpec)  # __post_init__ made it one
-        return self.party
-
-
-def build_party(spec: CampaignSpec) -> list:
-    return [builder().build() for builder in spec.party_spec.members]
+def build_party(spec: CampaignSpec) -> list[Character]:
+    return [builder().build() for builder in spec.party.members]
 
 
 class UnknownPlayer(KeyError):
@@ -218,7 +221,7 @@ def validate(spec: CampaignSpec, party_names: list[str] | None = None) -> list[s
     problems = []
     if not ID_PATTERN.match(spec.name):
         problems.append(f"campaign name {spec.name!r} must be snake_case")
-    party = spec.party_spec
+    party = spec.party
     problems += _party_problems(party, party_names)
     ally_names = party.ally_names()
     party_groups = {c.group for c in party.allies if c.group}
@@ -250,6 +253,6 @@ def validate(spec: CampaignSpec, party_names: list[str] | None = None) -> list[s
                 split_taking_part(encounter.players, party_names, ally_names)
             elif encounter.players is not None:
                 _ally_matches(encounter.players, ally_names)
-        except KeyError as error:
+        except UnknownPlayer as error:
             problems.append(f"{where}: {error.args[0]}")
     return problems

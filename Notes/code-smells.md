@@ -548,6 +548,17 @@ side_name computes dx, dy = end.col - aim.col, end.row - aim.row to name the way
 **History**
 - 2026-12-09 main session (Claude Opus 5.5): found
 
+### CS-062 · Character.character_name is Optional even on a validated Character, so every reader handles a None that can't happen
+- **Status:** open
+- **Kind:** other
+- **Area:** character-engine-dev
+- **Where:** `Model/Character.py:95`, `Combat/Fight/summoning.py:333`, `Combat/Encounters/campaign.py`
+
+A finished Character always has a name (_validate_sources requires it), but the property is Optional[str] because CharacterSources holds sources Optional while a build is in progress. Once Campaign.players was typed list[Character], pyright flagged each reader: Combat handles it with 'or ""' (summoning.py:333), a loud check (Campaign.member_names) or an 'is None' test (CurseOfTheLich/players.py). Fix: a validated Character exposes its name as str (the other _required sources too), so readers need no None handling.
+
+**History**
+- 2026-12-10 main session (combat clean-code plan, loose step 5): found
+
 ## Fixed
 
 ### CS-001 · CombatEffect's _is_rules_condition duplicates modifiers.py's rules_condition

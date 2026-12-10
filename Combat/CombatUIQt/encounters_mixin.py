@@ -137,7 +137,6 @@ class EncountersMixin(CombatWindowState):
             path,
             scenario,
             self._encounter_players(scenario, path),
-            sheets=self._party_sheets,
         )
         _LOG.info(f"Set up {path} from {scenario.name}'s config")
 
@@ -157,7 +156,6 @@ class EncountersMixin(CombatWindowState):
             fresh = prepared_log(
                 scenario,
                 self._encounter_players(scenario, path),
-                self._party_sheets,
             )
             session_count = len(self.player_log_data["sessions"])
             backup = restart_log(

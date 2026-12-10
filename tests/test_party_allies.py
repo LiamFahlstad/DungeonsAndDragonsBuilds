@@ -46,18 +46,12 @@ DEN = CombatScenario.from_spec(_encounter("den"), PARTY)
 LAIR = CombatScenario.from_spec(_encounter("lair"), PARTY)
 
 
-def _campaign(party, encounters) -> CampaignSpec:
+def _campaign(party: PartySpec, encounters) -> CampaignSpec:
     return CampaignSpec("test", "Test", "", party=party, encounters=encounters)
 
 
 # ---------------------------------------------------------------------------
 # The config
-
-
-def test_a_plain_list_is_a_party_of_just_those_members():
-    spec = _campaign([], [])
-    assert spec.party == PartySpec()
-    assert spec.party_spec.id == "main_party"
 
 
 def test_party_allies_need_names_of_their_own():

@@ -172,7 +172,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Loose | 2 | One rule, one place: a log's rounds (CS-054), what carries over, matching a wanted name, a combatant's name, an id's title, the registries | **Done** 2026-12-10 (R27) |
 | Loose | 3 | Closed sets as enums: a player-log entry's type, a difficulty | **Done** 2026-12-10 (R28) |
 | Loose | 4 | Named records for the tuples and the dicts with known keys | **Done** 2026-12-10 (4a, 4b; R29, R30) |
-| Loose | 5 | The encounters config typed | Not started |
+| Loose | 5 | The encounters config typed | **Done** 2026-12-10 (R31) |
 | Loose | 6 | The difficulty result: one number once, the ally offset with it (CS-042's rule) | Not started |
 | Loose | 7 | A combatant's AC and size in one shape (CS-044, CS-053) | Not started; waits for Q10 |
 | Loose | 8 | Wild Shape's form statistics from the stat block, not names (CS-004's part) | Not started |
@@ -1225,7 +1225,20 @@ byte-identical, 3,235 tests pass, pyright clean. **Step 4 is done.**
 
 **Verify:** snapshot identical; the configs load and `validate` says what
 it said; tests; pyright on `Combat/` and the campaigns.
-**Status:** not started.
+**Status:** done 2026-12-10, with three changes from the design (R31).
+`CampaignSpec.party` is a `PartySpec`. `CombatantSpec.monster` is a
+`StatBlockClass` Protocol (the probe: the stat-block classes fit it, and
+the base classes, which need their fields, don't), so the `# type:
+ignore` is gone. `PartySpec.members` is `list[Callable[[],
+CharacterBuilder]]`. `build_party` and `Campaign.players` give
+`list[Character]`, and `encounter_log` takes a `CombatScenario`.
+`validate` catches `UnknownPlayer`. `prepared_log` and `prepare_log` take
+no `sheets`, nor do their callers (the UI and two tests). `Campaign` keeps
+its required `config` and reads `title`, `party_allies` and `party_id`
+from it. The snapshot is byte-identical. `validate`, the titles, party ids
+and allies are the same as HEAD's for all three campaigns, and
+`prepare_encounters --all --check` passes. The area's tests pass and
+pyright is clean on `Combat` and `Core`.
 
 ### Step 6: The difficulty result
 
@@ -1451,6 +1464,17 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-10, R31: loose Step 5 done, with three changes from its design.
+  A builder class called with nothing fits `Callable[[], CharacterBuilder]`,
+  so `PartySpec.members` needs no Protocol of its own. Typing
+  `Campaign.players` showed that `Character.character_name` is Optional
+  even on a finished character (CS-062, logged for `Model/`, which is
+  outside this area). `Campaign.member_names()` reads the names and raises
+  ValueError for a missing one; `prepare_encounters` uses it, and the
+  Curse of the Lich party filter checks for None. The test of a plain-list
+  party went with the feature, and the test of a prepared log without
+  summons lost its unused sheets (and `HANNA_BUILD`).
+  `ENCOUNTERS.md` no longer offers a plain list.
 - 2026-12-10, R30: loose Step 4b done, with one change from its design.
   The probe showed `isinstance(value, dict)` doesn't narrow to a
   TypedDict, so a `TypeGuard`, `summoning.is_summon_event`, reads a log

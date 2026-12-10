@@ -45,6 +45,7 @@ from Combat.Definitions import Action
 from Combat.Effects.active_effects import KEY as ACTIVE_EFFECTS_KEY
 from Combat.Fight.combatant import FROM_KEY, START_KEY, DefinitionKind
 from Combat.Logs.files import read_json, write_json
+from Combat.Encounters.scenario import CombatScenario
 from Combat.Fight.new_combatant import combatant_name, create_name
 from Combat.Fight.summoning import is_summon_event
 from Combat.Logs.player_log import (
@@ -163,7 +164,7 @@ def _plain(data: dict) -> dict:
     return json.loads(json.dumps(data, cls=LogJSONEncoder))
 
 
-def prepared_log(scenario, players: list[str], sheets: dict | None = None) -> dict:
+def prepared_log(scenario: CombatScenario, players: list[str]) -> dict:
     """What the log of `scenario` (a CombatScenario) starts as: its header,
     round 1, and its allies and monsters, each as its name and how to build
     it (FROM_KEY: Notes/lean-encounter-logs-plan.md), never its stat block:
@@ -173,9 +174,8 @@ def prepared_log(scenario, players: list[str], sheets: dict | None = None) -> di
     encounter can bring them to how they are now; then the encounter's own
     allies, on the party's side. Players' summons aren't in it: they join
     when they're summoned, or when one is still out from an earlier
-    encounter (Combat/Fight/summoning.py). `sheets` (the party's Characters by name)
-    is accepted for the callers that pass it; older logs were prepared with a
-    hidden companion for each player from them."""
+    encounter (Combat/Fight/summoning.py); older logs were prepared with a
+    hidden companion for each player."""
     return {
         "encounter": scenario.name,
         "title": scenario.display_title,
@@ -202,7 +202,7 @@ def _definition_of(stat_block, kind: DefinitionKind) -> dict:
     return {"name": combatant_name(stat_block), FROM_KEY: origin}
 
 
-def encounter_ally_names(scenario) -> list[str]:
+def encounter_ally_names(scenario: CombatScenario) -> list[str]:
     """The names the combatants of `scenario`'s own allies (a CombatScenario's
     `allies`) have in its log."""
     return [combatant_name(c) for c in scenario.allies()]
@@ -219,19 +219,18 @@ def is_prepared(path: str | Path) -> bool:
 
 def prepare_log(
     path: str | Path,
-    scenario,
+    scenario: CombatScenario,
     players: list[str],
     write: bool = True,
-    sheets: dict | None = None,
 ) -> str:
     """Set up the log of `scenario` at `path` from its config (unless `write`
-    is False; `sheets` as for prepared_log), and say what happened:
+    is False), and say what happened:
     "prepared" (it was missing or empty, {}), "updated" (not started, but the
     config changed), "unchanged", or "in progress" for a fight that got
     going, which is left as it is except for a header it didn't have yet
     ("in progress, header added"; its last-played time is kept)."""
     path = Path(path)
-    fresh = _plain(prepared_log(scenario, players, sheets))
+    fresh = _plain(prepared_log(scenario, players))
     data = read_json(path) if path.exists() else {}
     if not data:
         if write:
