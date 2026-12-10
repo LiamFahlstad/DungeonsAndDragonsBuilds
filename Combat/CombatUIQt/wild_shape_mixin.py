@@ -123,8 +123,9 @@ class WildShapeMixin(CombatWindowState):
         )
         self._give_temp_hp(char, wild_shape_temp_hp(sheet), source=None)
         badge = describe_form_badge(char, sheet, form)
-        self._add_condition_to(char, badge, source=char)
+        # Before the badge is given: giving it logs, which saves the fight.
         note_origin(char, badge, source=feature.name, caster=char["name"])
+        self._add_condition_to(char, badge, source=char)
         self._rebuild_card(char)
         self._refresh_views()
 

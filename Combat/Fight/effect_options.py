@@ -90,6 +90,7 @@ from .weapon_rows import (
     weapon_option,
     with_weapon_rows,
 )
+from .wild_shape import current_form
 
 # EffectOption, what this module makes, is in saves.py beside CustomEffect,
 # which holds the one picked.
@@ -1625,7 +1626,7 @@ def effect_options(
         )
         for title, actions in sections
     ]
-    weapons = who.get("_weapons_objects") or []
+    weapons = wielded_weapons(who)
     features = [*(who.get("_feature_objects") or ()), *(who.get("_item_objects") or ())]
     categories += [
         (
@@ -1673,16 +1674,25 @@ def standard_action_options(char: dict) -> list[EffectOption]:
     return options
 
 
+def wielded_weapons(char: dict) -> list[AbstractWeapon]:
+    """The weapons char attacks with: a player's own, but none in a Wild
+    Shape form, whose limbs handle objects instead (Wild Shape); the form's
+    attacks are among its actions."""
+    if current_form(char) is not None:
+        return []
+    return char.get("_weapons_objects") or []
+
+
 def opportunity_attack_row(char: dict) -> str:
     """The picker row an Opportunity Attack by char starts with picked: "one
     melee attack with a weapon or an Unarmed Strike" (Rules Glossary,
     Opportunity Attacks). A player's first melee weapon, else its Unarmed
     Strike; a monster's first melee attack among its Actions (one that can be
     melee or ranged if it has none). "" when it has none: the GM picks."""
-    for weapon in char.get("_weapons_objects") or []:
+    for weapon in wielded_weapons(char):
         if weapon.traits.is_melee and not weapon.is_unarmed_strike:
             return weapon.name
-    for weapon in char.get("_weapons_objects") or []:
+    for weapon in wielded_weapons(char):
         if weapon.is_unarmed_strike:
             return weapon.name
     actions = dict(monster_actions(char)).get("Actions", [])

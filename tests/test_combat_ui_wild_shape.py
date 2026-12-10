@@ -17,6 +17,12 @@ from Combat.Definitions import Action
 from Combat.Encounters.config import resolve_players
 from Combat.Logs.encounter_log import prepare_log, scenario_log_path
 from Combat.Monsters.CR_1.monsters import BrownBear, Tiger
+from Combat.Fight.effect_options import (
+    ATTACKS,
+    effect_options,
+    opportunity_attack_row,
+    wielded_weapons,
+)
 from Combat.Fight.new_combatant import combatant_from_character
 from Combat.Encounters.scenario import CombatScenario
 from Combat.CombatUIQt.rest import _restore_feature_uses
@@ -86,6 +92,20 @@ def test_a_form_brings_the_beasts_body_and_the_druid_keeps_their_mind():
     assert char["speed_climb_ft"] == 30
     assert char["size"] == "Large"
     assert [a.name for a in char["actions"]] == ["Multiattack", "Bite", "Claw"]
+
+
+def test_a_form_attacks_with_its_own_limbs_not_the_druids_weapons():
+    """Wild Shape: "Your ability to handle objects is determined by the
+    form's limbs rather than your own." The picker's Attacks (the Druid's
+    weapons) go, and an Opportunity Attack is the form's."""
+    char = _druid()
+    assert wielded_weapons(char)
+    assume_form(char, "Brown Bear")
+    assert wielded_weapons(char) == []
+    assert ATTACKS not in dict(effect_options(char, all_spells=[]))
+    assert opportunity_attack_row(char) in ("Bite", "Claw")
+    leave_form(char)
+    assert wielded_weapons(char)
 
 
 def test_circle_forms_ac_is_13_plus_wisdom_when_higher_than_the_beasts():
