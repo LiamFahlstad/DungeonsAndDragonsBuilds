@@ -207,7 +207,7 @@ def _form_statistics(
             # A beast wields no Shield: the Druid's is part of the form.
             AC_WITHOUT_SHIELD_KEY: None,
             "speed": form.speed_ground_ft or 0,
-            "size": form.size.value if form.size else char.get("size"),
+            "size": form.size or char.get("size"),
             "Ability Scores": scores,
             "Saving Throws": _saving_throws(character, form, scores),
             "skills": skills,

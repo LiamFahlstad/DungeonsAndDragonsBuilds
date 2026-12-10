@@ -774,7 +774,7 @@
           "word_wrap": true
          },
          {
-          "text": "<b>AC:</b> 12 (no Shield)",
+          "text": "<b>AC:</b> 12",
           "type": "QLabel",
           "word_wrap": true
          },
@@ -3628,7 +3628,7 @@
           "word_wrap": true
          },
          {
-          "text": "<b>AC:</b> 12 (no Shield)",
+          "text": "<b>AC:</b> 12",
           "type": "QLabel",
           "word_wrap": true
          },
@@ -4268,7 +4268,7 @@
           "word_wrap": true
          },
          {
-          "text": "<b>AC:</b> 12 (no Shield)",
+          "text": "<b>AC:</b> 12",
           "type": "QLabel",
           "word_wrap": true
          },
@@ -4792,7 +4792,7 @@
           "word_wrap": true
          },
          {
-          "text": "<b>AC:</b> 12 (no Shield)",
+          "text": "<b>AC:</b> 12",
           "type": "QLabel",
           "word_wrap": true
          },
@@ -5438,7 +5438,7 @@
           "word_wrap": true
          },
          {
-          "text": "<b>AC:</b> 12 (no Shield)",
+          "text": "<b>AC:</b> 12",
           "type": "QLabel",
           "word_wrap": true
          },
@@ -6078,7 +6078,7 @@
           "word_wrap": true
          },
          {
-          "text": "<b>AC:</b> 12 (no Shield)",
+          "text": "<b>AC:</b> 12",
           "type": "QLabel",
           "word_wrap": true
          },

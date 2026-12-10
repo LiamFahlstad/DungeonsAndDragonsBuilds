@@ -19,7 +19,6 @@ from Combat.Fight.amounts import (
 )
 from Combat.Fight.monster_actions import (
     DamageRoll,
-    first_number,
     monster_actions,
     parse_action,
     start_of_turn_traits,
@@ -359,12 +358,6 @@ def test_start_of_turn_traits():
         ),
         ("Aura", "At the start of the wight's turn, shadows gather."),
     ]
-
-
-def test_first_number():
-    assert first_number(13) == 13
-    assert first_number("18 (with Shield) and 16 (without Shield)") == 18
-    assert first_number("no idea") is None
 
 
 def _all_monsters():

@@ -23,13 +23,20 @@ from Combat.Arena.speeds import (
     stored_speeds,
 )
 from Combat.Arena.terrain import Ground, Spot
+from Core.Definitions import CreatureSize
 from Core.Dice import Dice
 from Model.Content.CombatModifiers import Movement
 from Model.Content.Feature import Feature
 
 
 def _creature(name: str, at=(0, 0), **keys: Any) -> dict:
-    char = {"name": name, "size": "Medium", "hp": 10, "conditions": [], **keys}
+    char = {
+        "name": name,
+        "size": CreatureSize.MEDIUM,
+        "hp": 10,
+        "conditions": [],
+        **keys,
+    }
     char["position"] = list(at)
     return char
 
@@ -165,7 +172,7 @@ def test_flying_over_an_enemy_is_still_difficult_terrain():
     # A Tiny bird passes a Medium enemy (two sizes larger), which is
     # Difficult Terrain to it in the air as on the ground.
     bird = _creature("Owl", speed_ground_ft=5, speed_fly_ft=60, _is_player=True)
-    bird["size"] = "Tiny"
+    bird["size"] = CreatureSize.TINY
     bird[MODE_KEY] = SpeedMode.FLY
     goblin = _creature("Goblin", at=(1, 0))
     assert move_cost(bird, [bird, goblin], _settings(), Cell(2, 0)) == 15
@@ -200,7 +207,7 @@ def test_burrowing_goes_under_creatures_and_difficult_terrain():
     settings = _settings({(1, 0): Spot(ground=Ground.DIFFICULT)})
     bulette = _creature("Bulette", speed_ground_ft=40, speed_burrow_ft=20)
     bulette[MODE_KEY] = SpeedMode.BURROW
-    knight = _creature("Knight", at=(2, 0), _is_player=True, size="Medium")
+    knight = _creature("Knight", at=(2, 0), _is_player=True, size=CreatureSize.MEDIUM)
     assert move_cost(bulette, [bulette, knight], settings, Cell(3, 0)) == 15
     assert Cell(2, 0) not in reachable(bulette, [bulette, knight], settings, 40)
 

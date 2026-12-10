@@ -246,10 +246,3 @@ def picker_names(char) -> set[str]:
     abilities = [a for key, _ in ACTION_SECTIONS for a in get(key)]
     abilities += [t for t in get("traits") if t.combat_effects]
     return {name_alone(a.name).lower() for a in abilities}
-
-
-def first_number(value) -> int | None:
-    """The number an AC starts with: a monster's is a number, a player's a
-    text like "18 (with Shield) and 16 (without Shield)"."""
-    match = re.match(r"\s*(\d+)", str(value))
-    return int(match.group(1)) if match else None

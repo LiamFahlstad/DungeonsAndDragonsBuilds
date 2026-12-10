@@ -31,6 +31,7 @@ from Combat.Arena.terrain import Ground, MapObject, Spot
 from Combat.Fight.effect_options import _spell_named, read_effect_text
 from Combat.Effects.armor_class import armor_class
 from Combat.Effects.roll_plans import RollBonus, save_plan
+from Core.Definitions import CreatureSize
 from Core.Dice import Dice
 from Combat.Effects.roll_modes import NEUTRAL
 from Model.Content.CombatArea import AreaCover
@@ -49,7 +50,7 @@ def _monster(name: str, at, size: str = "Medium", **keys: Any) -> dict:
 
 
 def _player(name: str, at, **keys: Any) -> dict:
-    char = {"name": name, "_is_player": True, "size": "Medium", "hp": 20}
+    char = {"name": name, "_is_player": True, "size": CreatureSize.MEDIUM, "hp": 20}
     char.update(keys, position=list(at))
     return char
 
@@ -173,7 +174,7 @@ def test_a_gap_between_two_walls_corners_is_total_cover():
 def test_a_large_attacker_picks_its_least_covered_line():
     """The archer at F2: the lines from the ogre's top row cross the wall
     at D1, its bottom row's run along row 2."""
-    ogre = _monster("Ogre", (0, 0), size="Large")
+    ogre = _monster("Ogre", (0, 0), size=CreatureSize.LARGE)
     archer = _player("Archer", (5, 1))
     walled = _settings({(3, 0): STONE})
     assert not cover_from(ogre, archer, [ogre, archer], walled).gives_cover
@@ -183,7 +184,7 @@ def test_a_large_attacker_picks_its_least_covered_line():
 
 def test_off_the_map_there_is_no_cover():
     archer = _player("Archer", (0, 0))
-    goblin = {"name": "Goblin", "size": "Medium", "hp": 7}
+    goblin = {"name": "Goblin", "size": CreatureSize.MEDIUM, "hp": 7}
     assert not _cover(_settings({(2, 0): STONE}), archer, goblin).gives_cover
 
 

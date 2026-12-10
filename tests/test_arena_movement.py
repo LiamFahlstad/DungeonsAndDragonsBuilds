@@ -30,7 +30,7 @@ from Combat.Arena.movement import movement_rules, stand_up_ft
 from Combat.Arena.geometry import Cell
 from Combat.Arena.terrain import Ground, Spot
 from Combat.Effects.active_effects import give_modifiers
-from Core.Definitions import Ability
+from Core.Definitions import Ability, CreatureSize
 from Model.Content.CombatModifiers import (
     Movement,
     modifier_from_dict,
@@ -56,7 +56,7 @@ def _player(name: str, at=None, *features, **keys: Any) -> dict:
     char = {
         "name": name,
         "_is_player": True,
-        "size": "Medium",
+        "size": CreatureSize.MEDIUM,
         "hp": 20,
         "speed": 30,
         "conditions": [],
@@ -105,10 +105,12 @@ def test_a_movement_that_says_nothing_or_nonsense_is_refused(keys):
 
 def test_a_halfling_moves_through_a_larger_enemy_but_cant_stop_there():
     goblin = _monster("Bandit", (1, 0))  # Medium: one size larger
-    plain = _player("Halfling", (0, 0), size="Small")
+    plain = _player("Halfling", (0, 0), size=CreatureSize.SMALL)
     assert Cell(2, 0) not in reachable(plain, [plain, goblin], CORRIDOR, 30)
 
-    halfling = _player("Halfling", (0, 0), HalflingNimbleness(), size="Small")
+    halfling = _player(
+        "Halfling", (0, 0), HalflingNimbleness(), size=CreatureSize.SMALL
+    )
     reach = reachable(halfling, [halfling, goblin], CORRIDOR, 30)
     assert Cell(1, 0) not in reach, "can't stop in the same space"
     # The Bandit's space is still Difficult Terrain: 10, then 5 out.
@@ -118,7 +120,9 @@ def test_a_halfling_moves_through_a_larger_enemy_but_cant_stop_there():
 
 def test_nimbleness_doesnt_pass_a_creature_its_own_size():
     goblin = _monster("Goblin", (1, 0), "Small")
-    halfling = _player("Halfling", (0, 0), HalflingNimbleness(), size="Small")
+    halfling = _player(
+        "Halfling", (0, 0), HalflingNimbleness(), size=CreatureSize.SMALL
+    )
     assert Cell(2, 0) not in reachable(halfling, [halfling, goblin], CORRIDOR, 30)
 
 
@@ -178,7 +182,7 @@ def test_freedom_of_movement_ignores_difficult_terrain_and_enemy_spaces():
     enemy's space is Difficult Terrain (Rules Glossary). The badge is the
     one the spell's combat effect gives."""
     settings, goblin = _rubble_and_an_enemy()
-    goblin["size"] = "Tiny"  # passed, and its space isn't Difficult anyway
+    goblin["size"] = CreatureSize.TINY  # passed, and its space isn't Difficult anyway
     cleric = _player("Cleric", (0, 0))
     assert move_cost(cleric, [cleric, goblin], settings, Cell(2, 0)) == 15
     (badge,) = FreedomOfMovement().combat_effects()[0].conditions
@@ -186,7 +190,7 @@ def test_freedom_of_movement_ignores_difficult_terrain_and_enemy_spaces():
     assert move_cost(cleric, [cleric, goblin], settings, Cell(2, 0)) == 10
 
     bear = _monster("Bear", (3, 0), "Large")
-    halfling = _player("Halfling", (2, 0), size="Small")
+    halfling = _player("Halfling", (2, 0), size=CreatureSize.SMALL)
     _with_badge(halfling, badge.name, *badge.modifiers)
     # Small and Large are two sizes apart, so it passes the Bear's space (2
     # cells on this one-row map), at no extra cost: 3 steps.

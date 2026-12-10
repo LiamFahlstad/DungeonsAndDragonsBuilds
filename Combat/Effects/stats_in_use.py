@@ -93,12 +93,8 @@ SIZES = tuple(CreatureSize)
 
 
 def _stored_size(char: dict) -> CreatureSize | None:
-    """Char's own size: a monster's card keeps its CreatureSize, a player's
-    and a log's its text ("Medium"). None when it isn't known."""
-    try:
-        return CreatureSize(char["size"]) if char.get("size") else None
-    except ValueError:
-        return None
+    """Char's own size. None when it isn't known."""
+    return char.get("size")
 
 
 def _size_steps(char: dict) -> tuple[CreatureSize | None, list[str]]:

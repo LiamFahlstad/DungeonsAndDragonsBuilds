@@ -546,9 +546,9 @@ def test_the_roll_mode_counts(dragon, monkeypatch, mode, rolls, total):
     assert f"rolled {total}" in ui._action_result_label.text()
 
 
-def test_a_players_text_ac_is_read(dragon, monkeypatch):
+def test_a_shield_wielders_ac_is_the_one_with_it(dragon, monkeypatch):
     ui, _, tiger, _ = dragon
-    tiger["ac"] = "18 (with Shield) and 16 (without Shield)"
+    tiger.update(ac=18, ac_without_shield=16)
     _dice(monkeypatch, 12, 4)
     _action(ui, "Bite").click()  # 17 misses the 18
     assert "vs AC 18" in ui._action_result_label.text()
@@ -982,21 +982,19 @@ def test_a_real_player_shows_their_size_ac_and_speed(tmp_path):
 @pytest.mark.parametrize(
     "armor, shown",
     [
-        ("16 (no Shield)", "AC 16"),
-        ("18 (with Shield) and 16 (without Shield)", "AC 18"),
+        ({"ac": 16, "ac_without_shield": None}, "AC 16"),
+        ({"ac": 18, "ac_without_shield": 16}, "AC 18"),
     ],
 )
 def test_a_player_shows_the_ac_they_have_now(fight, armor, shown):
     ui, _, tiger, _ = fight
-    tiger.update(_is_player=True, ac=armor)
+    tiger.update(_is_player=True, **armor)
     assert next(r for r in _rows(ui) if r.name == "Tiger").details == shown
 
 
-@pytest.mark.parametrize("size", [CreatureSize.LARGE, "Large"])
-def test_a_monster_shows_its_size_ac_and_speed(fight, size):
-    """A fresh stat block has the enum, and a resumed fight the plain text."""
+def test_a_monster_shows_its_size_ac_and_speed(fight):
     ui, _, tiger, _ = fight
-    tiger.update(size=size, speed_ground_ft=40, speed_fly_ft=60)
+    tiger.update(size=CreatureSize.LARGE, speed_ground_ft=40, speed_fly_ft=60)
     row = next(r for r in _rows(ui) if r.name == "Tiger")
     assert row.details == "Large · AC 13 · Speed 40 ft., fly 60 ft."
 
@@ -1064,8 +1062,8 @@ def test_a_group_says_what_its_members_share_once(tmp_path):
     )
     ui._initiative_inputs[id(ui.characters[0])].setText("9")
     ui._start_combat()
-    ui.characters[0].update(size="Large", speed_ground_ft=40)
-    ui.characters[1].update(size="Large", speed_ground_ft=40)
+    ui.characters[0].update(size=CreatureSize.LARGE, speed_ground_ft=40)
+    ui.characters[1].update(size=CreatureSize.LARGE, speed_ground_ft=40)
     assert _rows(ui)[0].details == "Large · AC 13 · Speed 40 ft."
 
 

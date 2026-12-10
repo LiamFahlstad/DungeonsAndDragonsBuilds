@@ -19,13 +19,23 @@ import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
 from CharacterContent.Features.ClassFeatures.Barbarian.BarbarianFeatures import Rage
+from Builds.Characters.Y2024_Barbarian_Berserker_YmiraSkullcrusher import (
+    Y2024BarbarianBerserkerYmiraSkullcrusherCharacterBuilder as Ymira,
+)
+from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
+    Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
+)
 from CharacterContent.Spells.SpellFactory import SpellFactory
 from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
 from Combat.Fight.player_knowledge import note_damage_defense
 from Combat.Logs.player_log import is_round_key
 from Combat.Fight.saves import CustomEffect
 from Combat.Effects.active_effects import KEY, give_modifiers, new_effect
-from Combat.Fight.attack_rolls import armor_text
+from Combat.Fight.attack_rolls import SHIELD_OFF, armor_text
+from Combat.Fight.new_combatant import (
+    AC_WITHOUT_SHIELD_KEY,
+    combatant_from_character,
+)
 from Combat.Effects.armor_class import (
     armor_class,
     armor_class_bonus,
@@ -609,11 +619,34 @@ def test_the_ac_text_says_what_changes_it():
     assert armor_class_text(armored, 18) == "18", "a base that doesn't beat it"
 
 
-def test_a_players_ac_sentence_stays_when_nothing_changes_it():
+def test_a_shield_wielders_ac_says_it_with_and_without_when_nothing_changes_it():
+    shield = {"ac": 18, AC_WITHOUT_SHIELD_KEY: 16}
     sentence = "18 (with Shield) and 16 (without Shield)"
-    assert armor_text({"name": "Edmund", "conditions": [], "ac": sentence}) == sentence
-    faith = _with({"Shield of Faith": (SHIELD_OF_FAITH,)}, ac=sentence)
+    assert armor_text(_with({}, **shield)) == sentence
+    faith = _with({"Shield of Faith": (SHIELD_OF_FAITH,)}, **shield)
     assert armor_text(faith) == "20 (18; Shield of Faith +2)"
+    assert (
+        armor_text(_with({}, **shield, **{SHIELD_OFF: True})) == "16 (Shield set down)"
+    )
+
+
+def test_an_ac_without_a_shield_is_the_number():
+    assert armor_text(_with({}, ac=15, **{AC_WITHOUT_SHIELD_KEY: None})) == "15"
+    assert armor_text(_with({}, ac=13)) == "13"
+
+
+def test_a_players_card_shows_their_ac_with_and_without_their_shield():
+    """The sentence is built from the sheet's two numbers, which is what the
+    combatant keeps."""
+    edmund = Edmund().build()
+    sentence = (
+        f"{edmund.calculate_armor_class()} (with Shield) and"
+        f" {edmund.calculate_armor_class(ignore_shield=True)} (without Shield)"
+    )
+    assert armor_text(combatant_from_character(edmund)) == sentence
+    ymira = Ymira().build()
+    shown = armor_text(combatant_from_character(ymira))
+    assert shown == str(ymira.calculate_armor_class())
 
 
 def test_the_hit_point_maximum_text():
@@ -784,10 +817,12 @@ def test_the_size_in_use(size, badges, in_use):
 
 
 def test_the_size_text():
-    assert size_text(_with({}, size="Medium")) == ""
-    enlarged = _with({"Enlarge/Reduce": (ENLARGE,)}, size="Medium")
+    assert size_text(_with({}, size=CreatureSize.MEDIUM)) == ""
+    enlarged = _with({"Enlarge/Reduce": (ENLARGE,)}, size=CreatureSize.MEDIUM)
     assert size_text(enlarged) == "Large (Medium; Enlarge/Reduce +1)"
-    goliath = _with({"Large Form": (Size(becomes=CreatureSize.LARGE),)}, size="Medium")
+    goliath = _with(
+        {"Large Form": (Size(becomes=CreatureSize.LARGE),)}, size=CreatureSize.MEDIUM
+    )
     assert size_text(goliath) == "Large (Medium; Large Form)"
 
 
@@ -811,11 +846,15 @@ def _tumble_firings(target: dict):
 def test_hills_tumble_goes_by_the_size_in_use():
     """An Enlarged Large Ogre is Huge: no Tumble. A Reduced Huge giant is
     Large: Tumble asks, naming the size it is now. Both go with the badge."""
-    ogre = _with({"Enlarge/Reduce": (ENLARGE,)}, name="Ogre", size="Large", hp=60)
+    ogre = _with(
+        {"Enlarge/Reduce": (ENLARGE,)}, name="Ogre", size=CreatureSize.LARGE, hp=60
+    )
     assert _tumble_firings(ogre) == []
     ogre["conditions"].remove("Enlarge/Reduce")
     assert len(_tumble_firings(ogre)) == 1
-    giant = _with({"Enlarge/Reduce": (REDUCE,)}, name="Giant", size="Huge", hp=100)
+    giant = _with(
+        {"Enlarge/Reduce": (REDUCE,)}, name="Giant", size=CreatureSize.HUGE, hp=100
+    )
     (firing,) = _tumble_firings(giant)
     assert firing.question.startswith("Kivi hits Giant (Large): use Hill's Tumble?")
     giant["conditions"].remove("Enlarge/Reduce")
@@ -859,7 +898,7 @@ def test_the_card_shows_speed_and_size_in_use(fight):
     Both go when the badges end; the player view shows only the speed and
     size in use."""
     ui, pirate, tiger = fight
-    tiger.update(size="Large", speed_ground_ft=40)
+    tiger.update(size=CreatureSize.LARGE, speed_ground_ft=40)
     ui._select_character(pirate)
     ui._apply_cast_spell(SpellFactory.create("Haste"))
     tiger["conditions"].append("Enlarge/Reduce")

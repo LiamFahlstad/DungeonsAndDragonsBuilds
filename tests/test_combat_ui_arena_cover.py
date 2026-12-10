@@ -15,7 +15,7 @@ from Combat.Arena.terrain import Ground, MapObject, Spot
 from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
 from Combat.Fight.monster_actions import DamageRoll, MonsterAction
 from Combat.Fight.saves import CustomEffect, save_modifier
-from Core.Definitions import DamageType
+from Core.Definitions import CreatureSize, DamageType
 from tests._combat_ui import make_ui
 from Model.Content.CombatArea import AreaCover
 
@@ -90,7 +90,7 @@ def test_before_the_map_is_in_use_the_barrel_counts_nothing(fight, monkeypatch):
 def test_a_creature_between_gives_half_cover(fight, monkeypatch):
     ui, pirate, tiger = fight
     ui.characters.append(
-        {"name": "Goblin", "size": "Small", "hp": 7, POSITION_KEY: [2, 0]}
+        {"name": "Goblin", "size": CreatureSize.SMALL, "hp": 7, POSITION_KEY: [2, 0]}
     )
     _d20s(monkeypatch, 11, 11)
     ui._apply_custom_effect(CustomEffect(**PUNCH))

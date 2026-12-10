@@ -5,6 +5,7 @@ combat window's attributes of the same names are its."""
 from Combat.Arena.arena import ArenaSettings
 from Combat.Definitions import Phase
 from Combat.Fight.fight import Fight
+from Core.Definitions import CreatureSize
 from tests._combat_ui import make_ui
 
 
@@ -49,7 +50,7 @@ def _on_map(name: str, at: tuple[int, int], **keys) -> dict:
         "hp": 10,
         "max_hp": 10,
         "conditions": [],
-        "size": "Medium",
+        "size": CreatureSize.MEDIUM,
         "position": list(at),
         **keys,
     }

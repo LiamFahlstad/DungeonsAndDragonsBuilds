@@ -8,6 +8,7 @@ or two or more sizes smaller than it." Grappling: the condition ends "if
 the distance between the Grappled target and the grappler exceeds the
 grapple's range"."""
 
+from Core.Definitions import CreatureSize
 from Model.Content.CombatEffect import CombatEffect, EffectRoll
 from Model.Creatures.MonsterAbilities import MonsterAbility
 
@@ -51,15 +52,15 @@ def test_who_grapples_whom_is_read_from_the_grappled_creature():
 
 
 def test_dragging_costs_1_extra_foot_a_foot_unless_tiny_or_two_sizes_smaller():
-    edmund = _char("Edmund", 5, size="Medium")
-    assert drag_costs_extra(edmund, _char("Goblin", 6, size="Small"))
-    assert drag_costs_extra(edmund, _char("Tiger", 6, size="Large"))
-    assert not drag_costs_extra(edmund, _char("Rat", 6, size="Tiny"))
-    ogre = _char("Ogre", 5, size="Large")
-    assert drag_costs_extra(ogre, _char("Edmund", 7, size="Medium"))
-    assert not drag_costs_extra(ogre, _char("Goblin", 7, size="Small"))
-    giant = _char("Giant", 5, size="Huge")
-    assert not drag_costs_extra(giant, _char("Goblin", 8, size="Small"))
+    edmund = _char("Edmund", 5, size=CreatureSize.MEDIUM)
+    assert drag_costs_extra(edmund, _char("Goblin", 6, size=CreatureSize.SMALL))
+    assert drag_costs_extra(edmund, _char("Tiger", 6, size=CreatureSize.LARGE))
+    assert not drag_costs_extra(edmund, _char("Rat", 6, size=CreatureSize.TINY))
+    ogre = _char("Ogre", 5, size=CreatureSize.LARGE)
+    assert drag_costs_extra(ogre, _char("Edmund", 7, size=CreatureSize.MEDIUM))
+    assert not drag_costs_extra(ogre, _char("Goblin", 7, size=CreatureSize.SMALL))
+    giant = _char("Giant", 5, size=CreatureSize.HUGE)
+    assert not drag_costs_extra(giant, _char("Goblin", 8, size=CreatureSize.SMALL))
 
 
 def test_a_grappler_dragging_reaches_half_as_far():

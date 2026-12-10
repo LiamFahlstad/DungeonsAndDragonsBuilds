@@ -33,6 +33,7 @@ from Combat.Logs.files import read_json, write_json
 from Combat.Monsters.CR_1.monsters import Tiger
 from Combat.Logs.player_log import is_round_key
 from Combat.Encounters.scenario import CombatScenario
+from Core.Definitions import CreatureSize
 from tests._combat_ui import open_dialog, qapp
 
 CAVE = CombatScenario(
@@ -224,8 +225,8 @@ def test_a_smaller_map_crops_what_is_saved():
 
 def test_starting_cells_are_clicked_in_list_order():
     roster = [
-        {"name": "Pirate", "size": "Medium"},
-        {"name": "Tiger", "size": "Large"},
+        {"name": "Pirate", "size": CreatureSize.MEDIUM},
+        {"name": "Tiger", "size": CreatureSize.LARGE},
         {"name": "Clover", "_is_player": True},
     ]
     dialog = _painter(roster=roster)

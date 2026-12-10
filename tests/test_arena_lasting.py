@@ -33,6 +33,7 @@ from Combat.Arena.lasting import (
     who_is_in,
 )
 from CharacterContent.Spells.SpellFactory import SpellFactory
+from Core.Definitions import CreatureSize
 from Model.Content.ActionType import ActionType
 from Model.Content.CombatArea import AreaTiming, CombatArea, CombatAreaShape
 from Model.Content.CombatAreaText import read_move, read_timing
@@ -108,7 +109,9 @@ def test_an_active_spell_without_an_area_is_not_on_the_map():
 def test_who_stands_in_an_area_by_any_of_their_cells():
     cleric = _at("Clover", 2, 2)
     _holding(cleric, "Moonbeam", area_record(MOONBEAM, cleric, Cell(8, 8), SETTINGS))
-    ogre = _at("Ogre", 6, 7, size="Large")  # G8, H8, G9, H9: H9 is in the beam
+    ogre = _at(
+        "Ogre", 6, 7, size=CreatureSize.LARGE
+    )  # G8, H8, G9, H9: H9 is in the beam
     goblin = _at("Goblin", 12, 12)
     areas = lasting_areas([cleric, ogre, goblin], SETTINGS)
     assert [a.name for a in areas_holding(ogre, areas, SETTINGS)] == ["Moonbeam"]

@@ -174,7 +174,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Loose | 4 | Named records for the tuples and the dicts with known keys | **Done** 2026-12-10 (4a, 4b; R29, R30) |
 | Loose | 5 | The encounters config typed | **Done** 2026-12-10 (R31) |
 | Loose | 6 | The difficulty result: one number once, the ally offset with it (CS-042's rule) | **Done** 2026-12-10 (R32) |
-| Loose | 7 | A combatant's AC and size in one shape (CS-044, CS-053) | Not started; waits for Q10 |
+| Loose | 7 | A combatant's AC and size in one shape (CS-044, CS-053) | **Done** 2026-12-10 (R33; Q10 settled) |
 | Loose | 8 | Wild Shape's form statistics from the stat block, not names (CS-004's part) | Not started |
 | Loose | 9 | Text built from values | Not started |
 | Loose | 10 | Other modules' keys by name | Not started |
@@ -1293,7 +1293,24 @@ scenarios' reports are the same but for the ".0". Pyright is clean on
 **Verify:** snapshot changes only in the players' and forms' `ac` and
 `size` (now a number and the enum's value); the card shows the same
 sentence (a test); the attack-roll tests; pyright.
-**Status:** not started.
+**Status:** done 2026-12-10, with two changes from the design (R33).
+A player's `"ac"` is `calculate_armor_class()`, and `armor_text` builds
+the card's "18 (with Shield) and 16 (without Shield)" from it and
+`AC_WITHOUT_SHIELD_KEY`. `stored_armor` and `check_attack` read the
+number, and `first_number` is gone (its test and `test_text_readers`'
+entry with it). Players and Wild Shape forms store a `CreatureSize`, so
+`_stored_size` reads the key as it is, and the player view's fallback
+for a size that isn't a rules one went. `Combatant`'s `"ac"` is `int |
+None` and its `"size"` a `CreatureSize`. No log holds either: combatants
+are rebuilt from their definitions, and `FightState` has neither key. The
+snapshot changes only in the players' `"ac"` (each the first number of
+its old text). The `combatants.json` golden changes in the same way (153
+builders, checked by script) and More Info's in its player cases' AC
+line. The cards say the same for every party member, with and without
+the Shield and in every form, but for the listed change. A new test
+builds Edmund's and Ymira's cards from their sheets. The tests that set a
+sentence as the AC or a size as text use the numbers and the members.
+The area's 3,395 tests pass and pyright is clean on `Combat`.
 
 ### Step 8: Wild Shape's form statistics
 
@@ -1456,7 +1473,7 @@ Not in scope (and why): ...
   the painter's range, not a repair. The alternative, keeping the lenient
   reading and logging a warning, keeps every file opening but still plays
   the wrong map.
-- **Q10. Does the loose modules' Step 7 reach into `Fight/` and the UI?**
+- **Q10 (settled, main session, 2026-12-10, R33: the suggestion).** **Does the loose modules' Step 7 reach into `Fight/` and the UI?**
   A player's `"ac"` as a number (CS-044) and `"size"` as the enum (CS-053)
   are made in `new_combatant.py` and `wild_shape.py`, but read in
   `Fight/attack_rolls.py`, `Fight/attacks.py`, `Fight/gates.py`,
@@ -1476,6 +1493,19 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-10, R33: loose Step 7 done, and Q10 settled as suggested (the
+  readers in `Fight/`, `Effects/` and the UI changed in the same commit).
+  Two changes from its design. A player without a Shield shows only their
+  AC on the card ("15", which was "15 (no Shield)"): the sentence is
+  shown only with a Shield (`has_shield`), as a monster or Wild Shape
+  form already showed the number alone. Keeping "(no Shield)" would have
+  needed a key that is there but None to mean something its absence
+  doesn't, and a form (which sets it to None) would have started saying
+  it. The `try`/`except ValueError` was in `Effects/stats_in_use.py`
+  only (`Fight/gates.py` already read `size_in_use`). About 60 test dicts
+  across 25 files gave a size as text. They give the member now, and the
+  turn list's test case of a "resumed fight's" text size went, since no fight
+  holds one.
 - 2026-12-10, R32: loose Step 6 done, with three changes from its design.
   The difficulties are properties, not fields: they follow from the XP and
   the thresholds (P2), and with allies there are two of them

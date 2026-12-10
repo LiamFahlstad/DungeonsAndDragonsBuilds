@@ -27,7 +27,7 @@ from Combat.Effects.triggers import outcome_firings
 from Builds.Examples.Y2014_Barbarian_AncestralGuardian_KodiakStonewatch import (
     Y2014BarbarianAncestralGuardianKodiakStonewatchCharacterBuilder,
 )
-from Core.Definitions import Condition, Sense
+from Core.Definitions import Condition, CreatureSize, Sense
 from Model.Content.CombatModifiers import (
     AttacksAgainst,
     Modifier,
@@ -41,7 +41,7 @@ from Combat.Effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
 
 
 def _creature(name: str, at=None, **keys: Any) -> dict:
-    char: dict = {"name": name, "size": "Medium", "hp": 20, "conditions": []}
+    char: dict = {"name": name, "size": CreatureSize.MEDIUM, "hp": 20, "conditions": []}
     if at is not None:
         char["position"] = list(at)
     return {**char, **keys}
@@ -172,7 +172,7 @@ def test_darkness_hides_from_eyes_but_not_from_darkvision_in_range():
 
 
 def test_a_creature_partly_in_the_light_is_seen():
-    ogre = _creature("Ogre", (3, 0), size="Large")  # D1, E1, D2, E2
+    ogre = _creature("Ogre", (3, 0), size=CreatureSize.LARGE)  # D1, E1, D2, E2
     assert _sees(_creature("A", (0, 0)), ogre, _dark((3, 0), (4, 0), (3, 1))).can
 
 

@@ -74,7 +74,7 @@ def _against(spell, row: int = 0, user_side: bool | None = None) -> SaveAgainst:
     )
 
 
-def _monster(kind: str = "", size: str = "", **more) -> dict:
+def _monster(kind: str = "", size: CreatureSize | None = None, **more) -> dict:
     char = {"name": "Ogre", "conditions": [], "traits": [], **more}
     if kind:
         char["monster_type"] = kind
@@ -210,10 +210,10 @@ def test_shatters_disadvantage_counts_in_the_roll():
 @pytest.mark.parametrize(
     "size, modes",
     [
-        ("Large", [("Ensnaring Strike", "Advantage", "")]),
-        ("Gargantuan", [("Ensnaring Strike", "Advantage", "")]),
-        ("Medium", []),
-        ("", [("Ensnaring Strike", "Advantage", "it's Large or larger")]),
+        (CreatureSize.LARGE, [("Ensnaring Strike", "Advantage", "")]),
+        (CreatureSize.GARGANTUAN, [("Ensnaring Strike", "Advantage", "")]),
+        (CreatureSize.MEDIUM, []),
+        (None, [("Ensnaring Strike", "Advantage", "it's Large or larger")]),
     ],
 )
 def test_ensnaring_strike_gives_a_large_creature_advantage(size, modes):

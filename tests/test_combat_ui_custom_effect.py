@@ -1918,8 +1918,8 @@ def test_the_typed_attacks_wait_for_an_attack_roll(armored, monkeypatch):
     assert box.isVisibleTo(dlg)
 
 
-# A player wielding a Shield, as their combat dict has it (PlayerCombatant).
-SHIELD_AC = {"ac": "18 (with Shield) and 16 (without Shield)", "ac_without_shield": 16}
+# A player wielding a Shield, as their combat dict has it (new_combatant).
+SHIELD_AC = {"ac": 18, "ac_without_shield": 16}
 
 
 def _shield_box(dlg) -> QCheckBox:

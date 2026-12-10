@@ -75,8 +75,9 @@ Built = TypedDict(
         "hp": Required[int],
         # The stored maximum; badges change it (hit_point_maximum).
         "max_hp": Required[int],
-        # A monster's number, or a player's text: "15 (no Shield)".
-        "ac": Required[int | str | None],
+        # Its AC before effects and cover (a player's while wielding their
+        # Shield; AC_WITHOUT_SHIELD_KEY has it without).
+        "ac": Required[int | None],
         "temp_hp": Required[int],
         # Rules conditions and statuses, by name.
         "conditions": Required[list[str]],
@@ -101,7 +102,7 @@ StatBlock = TypedDict(
         "monster_type": MonsterType | str,
         "monster_type_note": str,
         "alignment": Alignment | str,
-        "size": CreatureSize | str,
+        "size": CreatureSize,
         "ac_note": str,
         "hp_formula": str,
         "speed_ground_ft": int | None,

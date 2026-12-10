@@ -146,7 +146,7 @@ def combatant_from_character(character: Character) -> dict:
         "create_name": character.character_name,
         "hp": hp,
         "max_hp": hp,
-        "ac": _armor_class_text(character),
+        "ac": character.calculate_armor_class(),
         AC_WITHOUT_SHIELD_KEY: _armor_class_without_shield(character),
         "temp_hp": 0,
         "conditions": [],
@@ -175,7 +175,7 @@ def combatant_from_character(character: Character) -> dict:
         "subclass": character.character_subclass or "",
         "proficiency_bonus": character.get_proficiency_bonus(),
         "speed": character.calculate_speed(),
-        "size": character.size.value,
+        "size": character.size,
         "spells_with_level": spells_with_level,
         "_spell_objects": spell_objects,
         "features": [feature.name for feature in character.features],
@@ -211,17 +211,6 @@ def _armor_class_without_shield(character: Character) -> int | None:
     if any(armor.is_shield and armor.is_wearing for armor in character.armors):
         return character.calculate_armor_class(ignore_shield=True)
     return None
-
-
-def _armor_class_text(character: Character) -> str:
-    """The AC, and while wielding a Shield also the AC without it, as the
-    card shows it. Only shown: the number without it is its own key
-    (AC_WITHOUT_SHIELD_KEY)."""
-    ac = character.calculate_armor_class()
-    without = _armor_class_without_shield(character)
-    if without is not None:
-        return f"{ac} (with Shield) and {without} (without Shield)"
-    return f"{ac} (no Shield)"
 
 
 def weapon_summary(weapon: AbstractWeapon, character: Character) -> str:

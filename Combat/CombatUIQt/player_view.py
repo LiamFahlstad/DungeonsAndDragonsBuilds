@@ -176,11 +176,10 @@ def _unit_speeds(unit: list[dict]) -> list[str]:
 
 def _unit_details(unit: list[dict]) -> str:
     """Everyone's size, Challenge Rating (monsters and summons have one), AC
-    and speed. A player's AC is a sentence once they have a Shield, so only
-    the number they have now is shown."""
-    # The size in use (an Enlarged Medium creature is Large); a size that
-    # isn't a rules one is shown as it is.
-    sizes = [_display(size_in_use(c) or c["size"]) for c in unit if c.get("size")]
+    and speed. A player's card shows their AC with and without their Shield,
+    so only the number they have now is shown."""
+    # The size in use (an Enlarged Medium creature is Large).
+    sizes = [_display(size_in_use(c)) for c in unit if c.get("size")]
     ratings = [f"CR {c['cr']}" for c in unit if c.get("cr")]
     armor = [f"AC {armor_in_use(c)}" for c in unit if armor_in_use(c) is not None]
     return " · ".join(dict.fromkeys(sizes + ratings + armor + _unit_speeds(unit)))

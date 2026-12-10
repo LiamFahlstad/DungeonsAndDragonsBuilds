@@ -232,7 +232,7 @@ def _row(uses: Uses | None = Uses(2, 2), trigger=TUMBLE, costs=True) -> TriggerR
 def _ogre(**changes) -> dict:
     return {
         "name": "Ogre",
-        "size": "Large",
+        "size": CreatureSize.LARGE,
         "conditions": [],
         "hp": 60,
         "max_hp": 68,
@@ -269,7 +269,7 @@ def test_large_or_smaller_creatures_can_be_tumbled(size):
 
 
 def test_on_a_huge_target_it_gives_nothing():
-    assert _fire(_hit(_ogre(size="Huge"))) == ([], [])
+    assert _fire(_hit(_ogre(size=CreatureSize.HUGE))) == ([], [])
     assert _fire(_hit(_ogre(size=CreatureSize.GARGANTUAN))) == ([], [])
 
 
@@ -771,7 +771,7 @@ def _attack(hit: str) -> dict:
 
 def test_tree_clubs_prone_is_a_row_of_its_own_that_comes_as_it_hits():
     giant = HillGiant()
-    char = {"name": "Hill Giant", "actions": giant.actions, "size": "Huge"}
+    char = {"name": "Hill Giant", "actions": giant.actions, "size": CreatureSize.HUGE}
     (actions,) = [
         rows for title, rows in effect_options(char, ()) if title == "Actions"
     ]
@@ -957,7 +957,7 @@ def test_tree_clubs_rider_on_a_large_target_is_automatic():
     hit = AttackOutcome(giant, _ogre(), True, row="Tree Club", damage_dealt=20)
     (firing,), _ = outcome_firings([hit], _club_rows)
     assert (firing.mode, firing.why) == (TriggerMode.AUTO, "")
-    huge = replace(hit, target=_ogre(size="Huge"))
+    huge = replace(hit, target=_ogre(size=CreatureSize.HUGE))
     assert outcome_firings([huge], _club_rows) == ([], [])
     assert outcome_firings([replace(hit, hit=False)], _club_rows) == ([], [])
     assert outcome_firings([replace(hit, row="Trash Lob")], _club_rows) == ([], [])
@@ -1031,7 +1031,7 @@ def test_the_giants_button_and_enter_knock_the_ogre_prone(giants_turn, monkeypat
 
 def test_the_giants_button_does_nothing_to_a_huge_target(giants_turn, monkeypatch):
     ui, _, ogre, giant, answers = giants_turn
-    ogre["size"] = "Huge"
+    ogre["size"] = CreatureSize.HUGE
     monkeypatch.setattr(random, "randint", lambda a, b: min(b, 15))
     ui._roll_action(_tree_club(giant), giant)
     ui._apply_damage_checked()
@@ -1060,7 +1060,7 @@ def test_the_dialogs_tree_club_does_nothing_to_a_huge_target_or_on_a_miss(
     ui, _, ogre, giant, answers = giants_turn
     _dialog_club(ui, giant, ogre, roll="2")
     assert "Prone" not in ogre["conditions"]
-    ogre["size"] = "Huge"
+    ogre["size"] = CreatureSize.HUGE
     _dialog_club(ui, giant, ogre)
     assert ogre["hp"] == 68 - 18
     assert (answers.asked, "Prone" in ogre["conditions"]) == ([], False)

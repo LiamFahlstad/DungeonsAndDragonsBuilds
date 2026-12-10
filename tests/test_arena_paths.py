@@ -15,7 +15,7 @@ from Combat.Arena.reach import opportunity_attackers, reactive_strikers
 from Combat.Arena.walking import walk_path
 from Combat.Arena.geometry import Cell
 from Combat.Arena.terrain import Ground, Spot
-from Core.Definitions import Ability
+from Core.Definitions import Ability, CreatureSize
 
 
 def _char(name: str, col: int, row: int = 5, **extra) -> dict:
@@ -78,7 +78,7 @@ def test_walking_past_an_enemy_provokes_though_both_ends_are_out_of_reach():
 def test_staying_in_reach_all_the_way_provokes_nothing():
     settings = ArenaSettings()
     edmund = _char("Edmund", 5, _is_player=True)
-    tiger = _char("Tiger", 6, size="Large")
+    tiger = _char("Tiger", 6, size=CreatureSize.LARGE)
     path = _walk(edmund, Cell(5, 6), [edmund, tiger], settings)
     assert opportunity_attackers(edmund, path[0], [edmund, tiger], settings, path) == []
 

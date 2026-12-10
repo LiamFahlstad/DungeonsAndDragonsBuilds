@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 
 import pytest
 
-from Core.Definitions import DamageType
+from Core.Definitions import CreatureSize, DamageType
 from Model.Creatures.Combatants import DamageTypeEntry
 from Model.Creatures.MonsterAbilities import MonsterAbility
 from PyQt6.QtCore import QSettings
@@ -239,7 +239,7 @@ def test_state_is_the_player_screens_rows(fight):
 
 def test_a_players_numbers_size_and_speed_are_on_the_page(fight):
     ui, _, tiger, _ = fight
-    tiger.update(_is_player=True, hp=12, temp_hp=4, size="Small", speed=25)
+    tiger.update(_is_player=True, hp=12, temp_hp=4, size=CreatureSize.SMALL, speed=25)
     ui._refresh_views()
     (row,) = [r for r in _state(ui)["rows"] if r["name"] == "Tiger"]
     assert _hp(row) == ["12 / 30 (+4 temp)"]
@@ -248,7 +248,7 @@ def test_a_players_numbers_size_and_speed_are_on_the_page(fight):
 
 def test_a_monsters_cr_is_on_the_informative_page_not_the_limited_one(fight):
     ui, _, tiger, _ = fight
-    tiger.update(cr="1/2", size="Large")
+    tiger.update(cr="1/2", size=CreatureSize.LARGE)
     ui._refresh_views()
     assert _row_of(ui, "Tiger")["details"] == "Large · CR 1/2 · AC 13"
     ui.settings.limited_player_view = True
@@ -439,8 +439,9 @@ def test_a_players_numbers_stay_on_limited(limited):
         hp=5,
         max_hp=40,
         temp_hp=4,
-        size="Small",
-        ac="18 (with Shield) and 16 (without Shield)",
+        size=CreatureSize.SMALL,
+        ac=18,
+        ac_without_shield=16,
         speed=25,
         speed_ground_ft=None,
         conditions=["Bloodied", "Blessed"],
@@ -1210,7 +1211,7 @@ def test_limited_sends_none_of_a_monsters_hidden_numbers(limited):
         max_hp=293,
         temp_hp=59,
         ac=471,
-        size="Gargantuan",
+        size=CreatureSize.GARGANTUAN,
         speed=613,
         speed_ground_ft=613,
     )

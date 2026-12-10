@@ -10,6 +10,7 @@ from Combat.Arena.walking import reachable
 from Combat.Arena.movement import walking_speed_ft
 from Combat.Arena.geometry import Cell
 from Combat.Effects.active_effects import give_modifiers
+from Core.Definitions import CreatureSize
 from Model.Content.CombatModifiers import Size, Speed
 
 SETTINGS = ArenaSettings()
@@ -24,7 +25,13 @@ def _monster(name: str, at=None, size: str = "Medium", **keys: Any) -> dict:
 
 
 def _player(name: str, at=None, **keys: Any) -> dict:
-    char = {"name": name, "_is_player": True, "size": "Medium", "hp": 20, "speed": 30}
+    char = {
+        "name": name,
+        "_is_player": True,
+        "size": CreatureSize.MEDIUM,
+        "hp": 20,
+        "speed": 30,
+    }
     char.update(keys)
     if at is not None:
         char["position"] = list(at)
@@ -173,7 +180,7 @@ def test_a_passable_enemy_is_difficult_terrain():
     """A Tiny-or-two-sizes-apart creature can be passed; a creature that
     isn't Tiny or an ally makes its space Difficult Terrain."""
     corridor = ArenaSettings(width=10, height=1)
-    halfling = _player("Halfling", (0, 0), size="Small")
+    halfling = _player("Halfling", (0, 0), size=CreatureSize.SMALL)
     ogre = _monster("Ogre", (2, 0), "Large")
     reach = reachable(halfling, [halfling, ogre], corridor, 30)
     # The Ogre's two cells on this one-row map cost double: 5 + 10 + 10, and
@@ -230,7 +237,7 @@ def test_off_the_map_reaches_nothing():
 def test_place_new_puts_the_sides_apart_without_overlaps():
     party = [_player(f"P{i}") for i in range(4)]
     enemies = [_monster(f"Goblin {i}") for i in range(5)] + [
-        _monster("Ogre", size="Large")
+        _monster("Ogre", size=CreatureSize.LARGE)
     ]
     already = _monster("Scout", (12, 8))
     everyone = party + enemies + [already]

@@ -152,9 +152,6 @@ TEXT_READERS: dict[tuple[str, str], str] = {
     ("Combat/Fight/weapon_rows.py", "_NOT_ALWAYS"): (
         "later: a weapon's extra damage that isn't always dealt, from its note"
     ),
-    ("Combat/Fight/monster_actions.py", "first_number"): (
-        "later: a player's AC as a number, from the sheet's AC sentence"
-    ),
     ("Combat/Fight/wild_shape.py", "_MATERIAL_COST"): (
         "later: a spell's Material component costs GP, from its text"
     ),

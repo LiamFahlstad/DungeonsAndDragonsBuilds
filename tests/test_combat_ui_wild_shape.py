@@ -13,7 +13,6 @@ from PyQt6.QtWidgets import QMenu, QPushButton
 
 from CharacterContent.Spells.SpellFactory import SpellFactory
 from Combat.CombatUIQt import CombatAppQt
-from Combat.Fight.monster_actions import first_number
 from Combat.Definitions import Action
 from Combat.Encounters.config import resolve_players
 from Combat.Logs.encounter_log import prepare_log, scenario_log_path
@@ -257,7 +256,7 @@ def test_the_forms_attacks_are_on_the_turn_column(fight):
 def test_attacks_against_a_druid_in_a_form_use_its_ac(fight):
     ui, char, _ = fight
     ui._assume_wild_shape(char, "Brown Bear")
-    assert first_number(char["ac"]) == 16
+    assert char["ac"] == 16
 
 
 def test_no_uses_left_asks_before_wild_shape(fight, monkeypatch):

@@ -28,6 +28,7 @@ from Combat.Arena.maps import (
 )
 from Combat.Arena.terrain import OBJECT_PRESETS, Ground, Light, MapObject, Spot, Terrain
 from Combat.Logs.files import write_json
+from Core.Definitions import CreatureSize
 from Model.Content.CombatArea import AreaCover
 
 
@@ -39,7 +40,13 @@ def _monster(name: str, at=None, size: str = "Medium", **keys: Any) -> dict:
 
 
 def _player(name: str, at=None, **keys: Any) -> dict:
-    char = {"name": name, "_is_player": True, "size": "Medium", "hp": 20, "speed": 30}
+    char = {
+        "name": name,
+        "_is_player": True,
+        "size": CreatureSize.MEDIUM,
+        "hp": 20,
+        "speed": 30,
+    }
     char.update(keys)
     if at is not None:
         char["position"] = list(at)
@@ -183,7 +190,7 @@ def test_nobody_stands_on_a_wall_or_a_barrel():
     assert not fits_at(goblin, Cell(5, 5), [goblin], settings)
     assert not fits_at(goblin, Cell(6, 5), [goblin], settings)
     assert fits_at(goblin, Cell(7, 5), [goblin], settings)
-    ogre = _monster("Ogre", (0, 0), size="Large")
+    ogre = _monster("Ogre", (0, 0), size=CreatureSize.LARGE)
     assert not fits_at(ogre, Cell(4, 4), [ogre], settings), "one of its 4 cells"
 
 
@@ -273,7 +280,7 @@ def test_height_counts_into_distances():
 
 def test_a_large_creature_stands_on_its_highest_cell():
     settings = _settings(c_1_1=Spot(height_ft=10))
-    ogre = _monster("Ogre", (0, 0), size="Large")
+    ogre = _monster("Ogre", (0, 0), size=CreatureSize.LARGE)
     goblin = _monster("Goblin", (2, 0))
     assert distance_ft(ogre, goblin, settings) == 5 + 10
 

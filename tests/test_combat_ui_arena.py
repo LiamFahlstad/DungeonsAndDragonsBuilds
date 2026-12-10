@@ -34,6 +34,7 @@ from Combat.Logs.encounter_log import ARENA_KEY
 from Combat.Logs.files import read_json, write_json
 from Combat.Logs.player_log import is_round_key
 from Combat.Monsters.CR_1.monsters import Tiger
+from Core.Definitions import CreatureSize
 from tests._combat_ui import _ENCOUNTERS, make_ui, qapp, reopen
 from tests._snapshot_helpers import build
 
@@ -158,7 +159,7 @@ def test_token_rows_carry_what_the_cards_show():
     settings = ArenaSettings()
     hero = {"name": "Hero", "_is_player": True, "hp": 10, "max_hp": 20}
     hero[POSITION_KEY] = [0, 0]
-    ogre = {"name": "Ogre", "size": "Large", "hp": 0, "max_hp": 59}
+    ogre = {"name": "Ogre", "size": CreatureSize.LARGE, "hp": 0, "max_hp": 59}
     ogre[POSITION_KEY] = [5, 5]
     ghost = {"name": "Ghost", "hp": 5, "max_hp": 5, "hidden_from_players": True}
     ghost[POSITION_KEY] = [9, 9]

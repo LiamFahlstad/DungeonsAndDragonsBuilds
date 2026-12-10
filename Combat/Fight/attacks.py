@@ -28,7 +28,6 @@ from .attack_rolls import (
 )
 from .cascade import end_when, remove_condition
 from .fight import Fight
-from .monster_actions import first_number
 from .player_knowledge import _player_names, _seen
 from .step import Step
 
@@ -107,10 +106,12 @@ def resolve_attack_roll(
     seen, armor, bonus, hit = check.seen, check.armor, check.bonus, check.hit
     # A player's summon is seen as its owner is, even while Invisible.
     if source is None or _seen(source, _player_names(step.fight.characters)):
-        # Noted against the stored AC's first number, so a Shield set
-        # down counts as what changed it, like cover.
-        first = first_number(target.get("ac"))
-        seen_bonus = bonus if armor is None or first is None else armor + bonus - first
+        # Noted against the stored AC, so a Shield set down counts as what
+        # changed it, like cover.
+        stored = target.get("ac")
+        seen_bonus = (
+            bonus if armor is None or stored is None else armor + bonus - stored
+        )
         note_attack_roll(target, roll, hit, seen_bonus)
     is_critical, notes = check.critical, check.notes
     name = target["name"]

@@ -39,6 +39,7 @@ from Combat.Arena.lasting import (
 )
 from Combat.Arena.terrain import Ground, MapObject, Spot
 from Combat.Fight.effect_options import _spell_named
+from Core.Definitions import CreatureSize
 from Model.Content.CombatArea import AreaCover, AreaTiming, CombatArea
 from Model.Content.CombatAreaText import parse_area as read_area
 
@@ -55,7 +56,13 @@ def _rules(name: str) -> CombatArea | None:
 
 
 def _creature(name: str, at, **keys: Any) -> dict:
-    char = {"name": name, "size": "Medium", "hp": 7, "speed_ground_ft": 30, **keys}
+    char = {
+        "name": name,
+        "size": CreatureSize.MEDIUM,
+        "hp": 7,
+        "speed_ground_ft": 30,
+        **keys,
+    }
     char["position"] = list(at)
     return char
 

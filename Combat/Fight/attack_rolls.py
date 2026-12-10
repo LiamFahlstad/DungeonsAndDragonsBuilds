@@ -16,7 +16,6 @@ from Combat.Effects.armor_class import (
 from Combat.Fight.new_combatant import AC_WITHOUT_SHIELD_KEY
 
 from .amounts import parse_amount
-from .monster_actions import first_number
 
 _NATURAL = re.compile(r"\s*nat(?:ural)?\s*(1|20)\s*", re.IGNORECASE)
 _ALWAYS_HITS = 20
@@ -93,12 +92,11 @@ def is_shield_off(char: dict) -> bool:
 
 
 def stored_armor(char: dict) -> int | None:
-    """Char's AC before its effects and cover: its stored AC's first number,
-    or its AC without its Shield while it isn't wielding it. None with no
-    AC."""
+    """Char's AC before its effects and cover: its stored AC, or its AC
+    without its Shield while it isn't wielding it. None with no AC."""
     if is_shield_off(char):
         return armor_without_shield(char)
-    return first_number(char.get("ac"))
+    return char.get("ac")
 
 
 def armor_bonus(char: dict) -> int:
@@ -117,15 +115,22 @@ def armor_in_use(char: dict) -> int | None:
 
 
 def armor_text(char: dict) -> str:
-    """Char's AC as its card and More Info show it: the stored text when
-    nothing changes it (a player's "18 (with Shield) and 16 (without
-    Shield)"), else the AC in use with what changes it, "17 (15; Shield of
-    Faith +2)". Without its Shield: "16 (Shield set down)"."""
+    """Char's AC as its card and More Info show it: the stored AC when
+    nothing changes it, and with a Shield the AC without it too, "18 (with
+    Shield) and 16 (without Shield)"; else the AC in use with what changes
+    it, "17 (15; Shield of Faith +2)". Without its Shield: "16 (Shield set
+    down)"."""
     stored = stored_armor(char)
     text = "" if stored is None else armor_class_text(char, stored)
     if stored is not None and text != str(stored):
         return f"{text}, Shield set down" if is_shield_off(char) else text
-    return f"{stored} (Shield set down)" if is_shield_off(char) else str(char["ac"])
+    if is_shield_off(char):
+        return f"{stored} (Shield set down)"
+    if has_shield(char):
+        return (
+            f"{stored} (with Shield) and {armor_without_shield(char)} (without Shield)"
+        )
+    return str(stored)
 
 
 def note_attack_roll(char: dict, roll: AttackRoll, hit: bool | None, bonus: int = 0):

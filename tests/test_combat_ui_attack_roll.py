@@ -151,7 +151,7 @@ def test_a_natural_1_misses_any_ac(fight):
 
 def test_a_players_ac_is_the_number_they_have_now(fight):
     ui, pirate, tiger, _ = fight
-    tiger["ac"] = "18 (with Shield) and 16 (without Shield)"
+    tiger.update(ac=18, ac_without_shield=16)  # wielding their Shield
     _roll(ui, "17")
     assert _lines(ui) == ["[Pirate's turn] Pirate's attack roll of 17 misses Tiger"]
 

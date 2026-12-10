@@ -200,7 +200,7 @@ def test_an_unarmed_strikes_shove_pushes_5_feet_or_knocks_prone(tmp_path, monkey
 def test_too_big_for_the_push_stays_and_is_logged(tmp_path, monkeypatch):
     """The Push mastery's "if it is Large or smaller", on a Huge Tiger."""
     ui, player, tiger = _fight(tmp_path, monkeypatch)
-    tiger["size"] = "Huge"
+    tiger["size"] = CreatureSize.HUGE
     mastery = CombatPush(10, up_to=True, largest=CreatureSize.LARGE)
     lines = ui._push_targets(player, mastery, [tiger], "Push")
     assert _at(tiger) == Cell(6, 5)

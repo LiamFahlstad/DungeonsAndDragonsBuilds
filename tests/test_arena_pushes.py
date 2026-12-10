@@ -68,7 +68,7 @@ def test_a_push_stops_at_a_wall_and_at_the_maps_edge():
 def test_a_large_creature_is_pushed_whole():
     """A Large Tiger covers 2 by 2 cells: its anchor moves, and its cells
     all have to fit."""
-    pusher, tiger = _char("Edmund", 5, 5), _char("Tiger", 6, 5, size="Large")
+    pusher, tiger = _char("Edmund", 5, 5), _char("Tiger", 6, 5, size=CreatureSize.LARGE)
     assert _push(tiger, pusher, CombatPush(10)) == PushResult(Cell(8, 5), 10)
     orc = _char("Orc", 9, 6)  # in the way of its lower row only
     assert _push(tiger, pusher, CombatPush(10), orc).stopped_by == "Orc's space"
@@ -94,10 +94,10 @@ def test_no_push_off_the_map_or_from_the_same_space():
 
 def test_too_big_is_by_the_size_in_use():
     push = CombatPush(10, up_to=True, largest=CreatureSize.LARGE)
-    assert not too_big({"size": "Large"}, push)
-    assert too_big({"size": "Huge"}, push)
+    assert not too_big({"size": CreatureSize.LARGE}, push)
+    assert too_big({"size": CreatureSize.HUGE}, push)
     assert not too_big({}, push), "a size not known is the GM's"
-    assert not too_big({"size": "Gargantuan"}, CombatPush(10))
+    assert not too_big({"size": CreatureSize.GARGANTUAN}, CombatPush(10))
 
 
 def test_the_farthest_is_pushed_first_and_the_nearest_pulled_first():

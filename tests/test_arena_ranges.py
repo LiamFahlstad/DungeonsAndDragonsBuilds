@@ -35,7 +35,7 @@ from Combat.Effects.roll_plans import attack_plan
 from Combat.Fight.monster_actions import parse_action
 from Combat.Effects.sight import NO_SIGHT
 from Combat.Fight.monster_effect_text import read_distances, read_effects
-from Core.Definitions import Ability, DamageType
+from Core.Definitions import Ability, CreatureSize, DamageType
 from Model.Content.CombatEffect import CombatDamage, CombatEffect, EffectRoll
 from Model.Content.CombatModifiers import AttackKind
 from Model.Creatures.MonsterAbilities import (
@@ -53,11 +53,17 @@ THROWN = AttackRange(reach_ft=5, normal_ft=20, long_ft=60, what="Dagger")
 
 
 def _monster(name: str, at, **keys: Any) -> dict:
-    return {"name": name, "size": "Medium", "hp": 7, "position": list(at), **keys}
+    return {
+        "name": name,
+        "size": CreatureSize.MEDIUM,
+        "hp": 7,
+        "position": list(at),
+        **keys,
+    }
 
 
 def _player(name: str, at, **keys: Any) -> dict:
-    char = {"name": name, "_is_player": True, "size": "Medium", "hp": 20}
+    char = {"name": name, "_is_player": True, "size": CreatureSize.MEDIUM, "hp": 20}
     return {**char, **keys, "position": list(at)}
 
 
