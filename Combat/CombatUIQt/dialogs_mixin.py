@@ -479,7 +479,8 @@ def _add_player_skill_table(panel: _InfoPanel, sb: Character):
 def _add_spellcasting_numbers(panel: _InfoPanel, char: dict, sb: Character):
     """Spell save DC and spell attack bonus for each spellcasting ability."""
     by_ability: dict = {}
-    for _, _, ability in char.get("spells_with_level", []):
+    for spell in char.get("spells_with_level", []):
+        ability = spell.ability
         if ability not in by_ability:
             by_ability[ability] = (
                 sb.calculate_difficulty_class_for_ability(ability),
@@ -506,7 +507,8 @@ def _add_player_spells(panel: _InfoPanel, char: dict):
     spell_objects = char.get("_spell_objects", {})
     panel.section("Spells")
     current_level = -1
-    for spell_name, level, _ in sorted(spells_with_level, key=lambda s: (s[1], s[0])):
+    for spell in sorted(spells_with_level, key=lambda s: (s.level, s.name)):
+        spell_name, level = spell.name, spell.level
         if level != current_level:
             current_level = level
             level_label = "Cantrips" if level == 0 else f"Level {level}"

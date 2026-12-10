@@ -116,7 +116,8 @@ class SummonsMixin(CombatWindowState):
         elif char.get("_is_player") and isinstance(char.get("_stat_block"), Character):
             sheet = char["_stat_block"]
             entries = []
-            for feature, spec in feature_summons(sheet):
+            for source in feature_summons(sheet):
+                feature, spec = source.feature, source.spec
                 out = [
                     c
                     for c in same_summons(self.fight, char, feature, spec)

@@ -12,6 +12,7 @@ import pytest
 from PyQt6.QtWidgets import QLabel, QPushButton
 
 from Combat.Encounters.basic_stat_blocks import Pirate
+from Combat.Fight.combatant import KnownSpell
 from Combat.Monsters.CR_0.monsters import DraconicSpirit, SwarmOfBats
 from Combat.Monsters.CR_12.monsters import Arcanaloth
 from Combat.Monsters.CR_17.monsters import SphinxOfValor
@@ -132,7 +133,7 @@ def _features_list_only(char):
 def _unknown_spell(char):
     char["spells_with_level"] = [
         *char["spells_with_level"],
-        ("Homebrew Hex", 1, char["spells_with_level"][0][2]),
+        KnownSpell("Homebrew Hex", 1, char["spells_with_level"][0].ability),
     ]
 
 

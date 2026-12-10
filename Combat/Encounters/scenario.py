@@ -73,7 +73,9 @@ class CombatScenario:
         """The party members (of `member_names`, their character names) who
         take part. Raises UnknownPlayer for a `players` entry that matches none
         or several of the party's members and allies."""
-        return split_taking_part(self.players, member_names, self.party_ally_names)[0]
+        return split_taking_part(
+            self.players, member_names, self.party_ally_names
+        ).members
 
     def party_allies_taking_part(self) -> list[str]:
         """The names of the party allies who take part: all of them, unless

@@ -65,11 +65,12 @@ def _summoned(fight: Fight, owner: str, feature_name: str, choice=None) -> dict:
 
 
 def _spec(player: dict, feature_name: str):
-    return next(
-        (f, s)
-        for f, s in feature_summons(player["_stat_block"])
-        if f.name == feature_name
+    source = next(
+        s
+        for s in feature_summons(player["_stat_block"])
+        if s.feature.name == feature_name
     )
+    return source.feature, source.spec
 
 
 def test_a_summon_knows_its_owner_and_where_it_came_from():

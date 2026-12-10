@@ -146,15 +146,23 @@ def resolve_players(wanted: list[str] | None, party_names: list[str]) -> list[st
     return [n for n in party_names if n in chosen]
 
 
+@dataclass(frozen=True)
+class TakingPart:
+    """Who of a party takes part in an encounter, each in party order."""
+
+    members: list[str]
+    allies: list[str]
+
+
 def split_taking_part(
     wanted: list[str] | None, member_names: list[str], ally_names: list[str]
-) -> tuple[list[str], list[str]]:
+) -> TakingPart:
     """The party members and the party allies `wanted` names (as
-    resolve_players does, against both at once), each in party order."""
+    resolve_players does, against both at once)."""
     chosen = resolve_players(wanted, member_names + ally_names)
-    return (
-        [n for n in member_names if n in chosen],
-        [n for n in ally_names if n in chosen],
+    return TakingPart(
+        members=[n for n in member_names if n in chosen],
+        allies=[n for n in ally_names if n in chosen],
     )
 
 

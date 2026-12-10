@@ -30,10 +30,11 @@ or from a plain `dict`, so they switch to Combatant module by module as step
 5 moves the fight's code into Combat/Fight/.
 """
 
+from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any, Required, TypedDict
 
-from Core.Definitions import CreatureSize
+from Core.Definitions import Ability, CreatureSize
 from Model.Character import Character
 from Model.Creatures.Combatants import Alignment, DamageTypeEntry, MonsterType
 from Model.Creatures.MonsterAbilities import MonsterAbility
@@ -141,6 +142,17 @@ StatBlock = TypedDict(
     total=False,
 )
 
+
+@dataclass(frozen=True)
+class KnownSpell:
+    """A spell a player has: its name as their sheet gives it, its level (0:
+    a cantrip) and the ability they cast it with."""
+
+    name: str
+    level: int
+    ability: Ability
+
+
 PlayerKeys = TypedDict(
     "PlayerKeys",
     {
@@ -152,8 +164,7 @@ PlayerKeys = TypedDict(
         "subclass": str,
         "proficiency_bonus": int,
         "speed": int,
-        # (display name, level, Ability) per spell.
-        "spells_with_level": list,
+        "spells_with_level": list[KnownSpell],
         "features": list[str],
         "invocations": list,
         "_is_player": bool,

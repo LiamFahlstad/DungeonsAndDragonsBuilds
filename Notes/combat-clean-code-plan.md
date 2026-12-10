@@ -171,7 +171,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Loose | 1 | Into packages (the UI plan's 10b): the side readers to `Effects/sides.py`, `Logs/`, `Encounters/`, `Fight/`, `Data/` | **Done** 2026-12-10 (1a-1e) |
 | Loose | 2 | One rule, one place: a log's rounds (CS-054), what carries over, matching a wanted name, a combatant's name, an id's title, the registries | **Done** 2026-12-10 (R27) |
 | Loose | 3 | Closed sets as enums: a player-log entry's type, a difficulty | **Done** 2026-12-10 (R28) |
-| Loose | 4 | Named records for the tuples and the dicts with known keys | Not started |
+| Loose | 4 | Named records for the tuples and the dicts with known keys | In progress: 4a done 2026-12-10 (R29), 4b (the TypedDicts) next |
 | Loose | 5 | The encounters config typed | Not started |
 | Loose | 6 | The difficulty result: one number once, the ally offset with it (CS-042's rule) | Not started |
 | Loose | 7 | A combatant's AC and size in one shape (CS-044, CS-053) | Not started; waits for Q10 |
@@ -1187,7 +1187,16 @@ tests pass; pyright clean.
   log's `dict` value.
 
 **Verify:** snapshot identical; tests; pyright.
-**Status:** not started.
+**Status:** in two commits (R29). 4a done 2026-12-10: `SummonSource`,
+`PlayedLog`, `LastSeen` (`Fight/summoning.py`), `TakingPart`
+(`Encounters/config.py`) and `KnownSpell` (`Fight/combatant.py`, beside
+the `PlayerKeys` that types it) are frozen dataclasses, and their readers
+in `Fight/summons.py`, `Fight/rebuild.py`, the UI's summons and dialogs
+mixins and three tests read them by field. Snapshot byte-identical (its
+script reads the records as the tuples they were); `combatants.json`
+regenerated, with only `spells_with_level` changed and to the same values
+(a record is written field by field); 3,235 tests pass; pyright clean.
+4b, the TypedDicts and their probe, is next.
 
 ### Step 5: The encounters config typed
 
@@ -1434,6 +1443,16 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-10, R29: loose Step 4 split in two: 4a the records, 4b the
+  TypedDicts after their probe. In 4a `Round` was already there (Step 2,
+  R27). `KnownSpell` lives in `Fight/combatant.py`, not `new_combatant.py`,
+  so `PlayerKeys` can name it without an import cycle. The golden
+  `combatants.json` changed: it writes a combatant through
+  `LogJSONEncoder`, which writes a record field by field. No log holds a
+  player's `spells_with_level` (a log keeps only `PLAYER_FIGHT_KEYS` of a
+  player), so no file a GM keeps changes. `summons.summon_source` still
+  returns a 4-tuple (owner, sheet, feature, spec): it is `Fight/`'s, for
+  its area.
 - 2026-12-10, R28: loose Step 3 done, with one change from its design.
   `SessionType` has no `ADVENTURE`: nothing reads or writes that type (old
   adventure entries are read by their keys, not their type), so a member

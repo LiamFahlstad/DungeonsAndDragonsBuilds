@@ -227,16 +227,24 @@ def feature_source(feature: Feature) -> str:
     return f"feature:{feature.name}"
 
 
-def feature_summons(sheet: Character) -> list[tuple[Feature, SummonSpec]]:
+@dataclass(frozen=True)
+class SummonSource:
+    """A feature that summons, and one of its SummonSpecs."""
+
+    feature: Feature
+    spec: SummonSpec
+
+
+def feature_summons(sheet: Character) -> list[SummonSource]:
     """Each SummonSpec of `sheet`'s features, with its feature."""
     return [
-        (feature, spec)
+        SummonSource(feature, spec)
         for feature in sheet.iter_features_with_extensions()
         for spec in feature.summons(sheet)
     ]
 
 
-def source_for(sheet: Character, summon: dict) -> tuple[Feature, SummonSpec] | None:
+def source_for(sheet: Character, summon: dict) -> SummonSource | None:
     """The feature of `sheet` (the owner's character) that summons `summon`,
     and its SummonSpec: by SOURCE_KEY and SPEC_KEY (a feature can have
     several specs), or in an older log without them by the stat block's
@@ -244,19 +252,19 @@ def source_for(sheet: Character, summon: dict) -> tuple[Feature, SummonSpec] | N
     source = summon.get(SOURCE_KEY)
     spec_name = summon.get(SPEC_KEY)
     found = []
-    for feature, spec in feature_summons(sheet):
-        if source is not None and feature_source(feature) != source:
+    for each in feature_summons(sheet):
+        if source is not None and feature_source(each.feature) != source:
             continue
-        if spec_name is not None and spec.name != spec_name:
+        if spec_name is not None and each.spec.name != spec_name:
             continue
-        found.append((feature, spec))
+        found.append(each)
     if source is not None and len(found) == 1:
         return found[0]
     return next(
         (
-            (feature, spec)
-            for feature, spec in found
-            if spec.build(sheet, SummonContext()).combatant_type
+            each
+            for each in found
+            if each.spec.build(sheet, SummonContext()).combatant_type
             == summon.get("combatant_type")
         ),
         None,
@@ -369,25 +377,41 @@ def carried_state(previous: dict, rested: bool = False) -> dict:
     return state
 
 
+@dataclass(frozen=True)
+class PlayedLog:
+    """An encounter log played, and whether a long rest came after it."""
+
+    data: dict
+    rested: bool
+
+
+@dataclass(frozen=True)
+class LastSeen:
+    """A combatant as an encounter log left it, and whether a long rest came
+    after that log."""
+
+    char: dict
+    rested: bool
+
+
 def last_seen(
-    name: str, logs: list[tuple[dict, bool]], aliases: tuple[str, ...] = ()
-) -> tuple[dict, bool] | None:
+    name: str, logs: list[PlayedLog], aliases: tuple[str, ...] = ()
+) -> LastSeen | None:
     """The combatant called `name` (or one of `aliases`, the names older logs
     gave it) as the last of the encounter logs `logs` (in the order they were
-    played, each with whether a long rest came after it) that has one left
-    it, and that log's long-rest flag. None when a log after the last that
-    has it dismissed it (Action.DISMISS): one taken out of the fight isn't in
-    that log's combatants, so an earlier log's would bring it back."""
+    played) that has one left it. None when a log after the last that has it
+    dismissed it (Action.DISMISS): one taken out of the fight isn't in that
+    log's combatants, so an earlier log's would bring it back."""
     names = {name, *aliases}
     found = None
-    for data, rested in logs:
+    for played in logs:
         here = None
-        for char in data.get("combatants", []):
+        for char in played.data.get("combatants", []):
             if char.get("name") in names:
-                here = (char, rested)
+                here = LastSeen(char, played.rested)
         if here is not None:
             found = here
-        elif names & dismissed(data):
+        elif names & dismissed(played.data):
             found = None
     return found
 

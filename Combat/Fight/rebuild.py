@@ -183,7 +183,7 @@ def _summon(name: str, origin: dict, sheets: dict[str, Character]) -> dict:
             f"{name}: {owner}'s sheet no longer summons {origin.get('spec')}"
             f" ({origin.get('source')})"
         )
-    feature, spec = found
+    feature, spec = found.feature, found.spec
     ctx = SummonContext(choice=origin.get("choice"), slot_level=origin.get("slot"))
     char = create(sheet, feature, spec, ctx, set())[0]
     char["name"] = name

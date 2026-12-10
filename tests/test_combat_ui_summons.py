@@ -40,6 +40,8 @@ from Combat.Fight.summoning import (
     SPEC_KEY,
     SUMMON_OF_KEY,
     VANISHED_REASON,
+    LastSeen,
+    PlayedLog,
     SummonOption,
     SummonPayment,
     carried_state,
@@ -96,7 +98,8 @@ def _party() -> list:
 
 def _spec_of(sheet: Character, feature_name: str) -> tuple[Feature, SummonSpec]:
     """(feature, spec) of sheet's summon feature called feature_name."""
-    return next((f, s) for f, s in feature_summons(sheet) if f.name == feature_name)
+    source = next(s for s in feature_summons(sheet) if s.feature.name == feature_name)
+    return source.feature, source.spec
 
 
 def _ui(tmp_path) -> CombatAppQt:
@@ -878,17 +881,16 @@ def test_last_seen_forgets_a_summon_a_later_log_dismissed():
     dismiss = {"action": "dismiss", "value": {"names": [DRAKE]}, "text": "x"}
     first = {"combatants": [out]}
     later = {"combatants": [], "round_1": [dismiss]}
-    assert last_seen(DRAKE, [(first, False)]) == (out, False)
-    assert last_seen(DRAKE, [(first, False), (later, False)]) is None
+    played = PlayedLog(first, rested=False)
+    assert last_seen(DRAKE, [played]) == LastSeen(out, rested=False)
+    assert last_seen(DRAKE, [played, PlayedLog(later, rested=False)]) is None
     # Not in a later log, and not dismissed there: still the earlier one.
-    assert last_seen(DRAKE, [(first, False), ({"combatants": []}, True)]) == (
-        out,
-        False,
-    )
+    rested = PlayedLog({"combatants": []}, rested=True)
+    assert last_seen(DRAKE, [played, rested]) == LastSeen(out, rested=False)
     # Dismissed, then summoned again in that log.
     again = {"name": DRAKE, "hp": 20}
-    both = {"combatants": [again], "round_1": [dismiss]}
-    assert last_seen(DRAKE, [(first, False), (both, False)]) == (again, False)
+    both = PlayedLog({"combatants": [again], "round_1": [dismiss]}, rested=False)
+    assert last_seen(DRAKE, [played, both]) == LastSeen(again, rested=False)
 
 
 # ---------------------------------------------------------------------------

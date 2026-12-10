@@ -21,6 +21,7 @@ Combat/Fight/combatant.py (Combatant); a new key is declared there first
 """
 
 import Core.Definitions as Definitions
+from Combat.Fight.combatant import KnownSpell
 from Model.Character import Character
 from Model.Content.Spell import Spell
 from Model.Content.Weapon import AbstractWeapon
@@ -133,12 +134,11 @@ def combatant_from_character(character: Character) -> dict:
     character = character.validate()
     hp = character.calculate_hit_points()
 
-    # Pre-compute spell levels (display_name, level, Ability enum)
-    spells_with_level = []
+    spells_with_level: list[KnownSpell] = []
     spell_objects: dict[str, Spell] = {}
     for grant in character.spells:
         spell_obj = grant.spell(grant.ability, grant.ruling)
-        spells_with_level.append((grant.name, spell_obj.level, grant.ability))
+        spells_with_level.append(KnownSpell(grant.name, spell_obj.level, grant.ability))
         spell_objects[grant.name] = spell_obj
 
     return {
