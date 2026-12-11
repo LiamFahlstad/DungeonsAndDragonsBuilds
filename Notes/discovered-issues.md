@@ -142,20 +142,6 @@ classify_difficulty uses the 2014 '>= threshold' convention: 800 XP against four
 - 2026-11-02 main-session: found
 - 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: still open, unchanged; now Combat/Encounters/difficulty.py:182 classify_difficulty.
 
-### DI-037 · Combat UI: features that spend a Wild Shape use don't take it from Wild Shape's count
-- **Status:** open
-- **Area:** combat-simulator
-- **Where:** `Combat/CombatUIQt/features_mixin.py`, `CharacterContent/Features/ClassFeatures/Druid/DruidFeatures.py`
-
-Uses are counted per feature name in char['feature_uses_used'], so Starry Form, Land's Aid, Wild Companion, Wildfire Spirit and similar features that cost 'a use of Wild Shape' count their own uses (if any) and leave Wild Shape's untouched. Scenario: a Stars Druid with 2 Wild Shape uses enables Starry Form twice, then can still Wild Shape twice (the card menu says '2 left'). Fix: let a feature declare that it spends another feature's uses, and have _count_feature_use charge that one.
-
-**History**
-- 2026-11-04 main session (Claude Opus 5.5): found
-- 2026-11-28 feature-combat-effects: Land's Aid now has rows (thorns, healing) that would spend Wild Shape's use once CharacterContent/Classes/SubClasses2024/DruidLand.py adds it with extends=DruidFeatures.WildShape (as Archdruid is); until then the picker counts no use. Nature's Sanctuary the same when described.
-- 2026-11-28 feature-combat-effects: Correction to the note above: Land's Aid was left undescribed after all (its healing step is a spends_use=False row, which DI-121 makes cost a second Magic action). It still needs extends=DruidFeatures.WildShape in DruidLand.py when described.
-- 2026-11-29 main session (Claude Opus 5.5): Land's Aid, Nature's Sanctuary, Wrath of the Sea and Starry Form are now extends=DruidFeatures.WildShape, so their described picker rows will spend Wild Shape's uses (Starry Form's text-read row, DI-119, is gone with it: an undescribed extension has no row). Left open for the card menu's Enable Feature path, which this didn't check.
-- 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: mostly fixed. Starry Form, Land's Aid, Nature's Sanctuary and Wrath of the Sea are extends=WildShape, so their picker rows spend Wild Shape's uses; Summon Wildfire Spirit's summon costs SummonCost(feature_use='Wild Shape'). Enable Feature (_apply_feature) has no window caller any more, only tests. Left: Wild Companion (its row says to spend the slot or use by hand) and 2014 Spores' Symbiotic Entity (no uses, no Wild Shape cost).
-
 ### DI-038 · Combat UI: a Wild Shape form's duration (hours = half Druid level) isn't tracked
 - **Status:** open
 - **Area:** combat-simulator
@@ -263,16 +249,6 @@ One full ./run_tests.sh -q run on 2026-11-05 ended '9303 passed ... 1 warning' w
 **History**
 - 2026-11-05 main-session: found
 
-### DI-077 · Extra-damage test gaps: monster button on a Critical Hit; a weapon pick's damage edited to other dice
-- **Status:** open
-- **Area:** test-bughunter
-- **Where:** `tests/test_extra_damage.py`
-
-No test covers roll_extra_damage(plan, critical) from turn_panel_mixin.py:368 (passing False survives), nor the not _DICELESS.search(...) half of typed_damage at conditions_mixin.py:1753 (probe: Longsword edited to '1d8 + 6 Slashing' correctly still got +2 Radiant). Add one test each.
-
-**History**
-- 2026-11-10 code-reviewer: found
-
 ### DI-078 · Combat UI: a later step of a casting (spends_use=False) can upcast only by spending a slot
 - **Status:** open
 - **Area:** combat-simulator
@@ -283,17 +259,6 @@ The Custom Effect dialog's slot box is both the cost and the upcast level. A row
 **History**
 - 2026-11-10 main session (combat effects 3.5): found
 - 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: partly done. A kept area acting again uses the slot level it was cast with (use_cast/dialog.py again_level, arena step 24). A later-step row picked by hand (Ice Knife's explosion, Heroism's temp HP) still only upcasts by spending a slot.
-
-### DI-079 · Cast Spell gives a hand-given badge its spell's modifiers, which then outlive the concentration
-- **Status:** open
-- **Area:** combat-simulator
-- **Where:** `Combat/CombatUIQt/spells_mixin.py`
-
-A target with a Bless badge typed by hand (Custom Condition) that is then Blessed with Cast Spell isn't in the active spell's applied (the cast didn't put the badge on), so it isn't linked to the caster's concentration; but give_modifiers still gives it Bless's 1d4 and describe the spell's tooltip. When the caster's concentration ends the badge stays and keeps adding 1d4 forever. Fix: either count the badge as the spell's (applied + link) when the cast gives it modifiers, or give modifiers only to badges the cast put on. Plan Q32.
-
-**History**
-- 2026-11-10 claude (combat effects 3.6): found
-- 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: Cast Spell is test-only now (see DI-073), but the Use / Cast path has the same flaw: Combat/Fight/effects_given.py give_effect_conditions leaves a badge the target already had (and nobody holds) out of applied/linked, while give_effect_condition still gives it give_badge_modifiers.
 
 ### DI-089 · A subclass can't replace a base-class feature or the level-2 Fighting Style choice (Demon Hunter: Improved Spectral Sight vs Feral Senses, Void Warrior)
 - **Status:** open
@@ -520,16 +485,6 @@ python RunCombatSimulator.py --scenario yellow_capes_patrol --difficulty raises 
 
 **History**
 - 2026-12-10 main session (loose Step 6): found
-
-### DI-155 · pyright errors in test_fight_damage_dealt: step.logger.texts on a Logger
-- **Status:** open
-- **Area:** test-bughunter
-- **Where:** `tests/test_fight_damage_dealt.py:69`, `tests/test_fight_damage_dealt.py:149`
-
-Step.logger is typed Logger, which has no texts; the tests read step.logger.texts from a RecordingLogger. Fix: have _step return the RecordingLogger too (or a helper that asserts isinstance), as the instant-death test does at :104.
-
-**History**
-- 2026-12-10 main session (Claude Opus 5.5): found
 
 ### DI-156 · generate_monsters.py no longer reproduces the committed monsters.py files
 - **Status:** open
@@ -828,6 +783,23 @@ Saving throws in the Custom Effect dialog count conditions per target (saves.py 
 - 2026-11-09 main-session: marked in-progress; Plan step 3.2: conditions as data (Combat/Effects)
 - 2026-11-09 main-session: marked fixed; Plan step 3.2 (R27): the Custom dialog's rolls and a monster's action buttons count the attacker's and target's conditions from Model/Content/RulesConditions.py; position/sight-dependent ones (Prone, Paralyzed/Unconscious crits, Invisible, Frightened, Grappled) are noted, not counted; a typed roll stays as typed.
 
+### DI-037 · Combat UI: features that spend a Wild Shape use don't take it from Wild Shape's count
+- **Status:** fixed · 2026-12-11 · 69768e41
+- **Area:** combat-simulator
+- **Where:** `Combat/CombatUIQt/features_mixin.py`, `CharacterContent/Features/ClassFeatures/Druid/DruidFeatures.py`
+
+Uses are counted per feature name in char['feature_uses_used'], so Starry Form, Land's Aid, Wild Companion, Wildfire Spirit and similar features that cost 'a use of Wild Shape' count their own uses (if any) and leave Wild Shape's untouched. Scenario: a Stars Druid with 2 Wild Shape uses enables Starry Form twice, then can still Wild Shape twice (the card menu says '2 left'). Fix: let a feature declare that it spends another feature's uses, and have _count_feature_use charge that one.
+
+**History**
+- 2026-11-04 main session (Claude Opus 5.5): found
+- 2026-11-28 feature-combat-effects: Land's Aid now has rows (thorns, healing) that would spend Wild Shape's use once CharacterContent/Classes/SubClasses2024/DruidLand.py adds it with extends=DruidFeatures.WildShape (as Archdruid is); until then the picker counts no use. Nature's Sanctuary the same when described.
+- 2026-11-28 feature-combat-effects: Correction to the note above: Land's Aid was left undescribed after all (its healing step is a spends_use=False row, which DI-121 makes cost a second Magic action). It still needs extends=DruidFeatures.WildShape in DruidLand.py when described.
+- 2026-11-29 main session (Claude Opus 5.5): Land's Aid, Nature's Sanctuary, Wrath of the Sea and Starry Form are now extends=DruidFeatures.WildShape, so their described picker rows will spend Wild Shape's uses (Starry Form's text-read row, DI-119, is gone with it: an undescribed extension has no row). Left open for the card menu's Enable Feature path, which this didn't check.
+- 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: mostly fixed. Starry Form, Land's Aid, Nature's Sanctuary and Wrath of the Sea are extends=WildShape, so their picker rows spend Wild Shape's uses; Summon Wildfire Spirit's summon costs SummonCost(feature_use='Wild Shape'). Enable Feature (_apply_feature) has no window caller any more, only tests. Left: Wild Companion (its row says to spend the slot or use by hand) and 2014 Spores' Symbiotic Entity (no uses, no Wild Shape cost).
+- 2026-12-11 main session (Claude Opus 5.5): marked in-progress
+- 2026-12-11 main session (Claude Opus 5.5): marked fixed; Wild Companion and Symbiotic Entity now extend Wild Shape. Wild Companion has two rows: 'Wild Shape' spends a use of it, 'Spell Slot' spends none (the slot by hand). Symbiotic Entity described: 4 x Druid level Temporary HP, a 10-minute badge with 1d6 Necrotic on melee weapon hits (noted, not counted: extra damage can't tell melee from ranged) and Halo of Spores' note. Druid sheets show both under Wild Shape. tests/test_wild_shape_costs.py.
+- 2026-12-11 git-commit: marked fixed in 69768e41
+
 ### DI-040 · Combat UI: a Druid's weapons are still offered while in a Wild Shape form
 - **Status:** fixed · 2026-12-11 · ad560221
 - **Area:** combat-simulator
@@ -843,7 +815,7 @@ Wild Shape: 'Your ability to handle objects is determined by the form's limbs ra
 - 2026-12-11 main session (Claude Opus 5.5): marked fixed in ad560221
 
 ### DI-043 · Combat UI: Evergreen Wild Shape and Wild Resurgence don't give back Wild Shape uses
-- **Status:** fixed · 2026-12-11 · uncommitted
+- **Status:** fixed · 2026-12-11 · 2c517997
 - **Area:** combat-simulator
 - **Where:** `CharacterContent/Features/ClassFeatures/Druid/DruidFeatures.py`, `Combat/CombatUIQt/wild_shape_mixin.py`, `Combat/CombatUIQt/turns_mixin.py`
 
@@ -853,6 +825,7 @@ Archdruid (Druid 20), Evergreen Wild Shape: 'Whenever you roll Initiative and ha
 - 2026-11-04 main session (Claude Opus 5.5): found
 - 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: Evergreen Wild Shape is done: Archdruid.combat_effects has a ROLLS_INITIATIVE row with CombatRegain('Wild Shape', up_to=1) (1387cd28). Wild Resurgence is still open: it has no combat effects, so nothing trades a slot for a use.
 - 2026-12-11 main session (Claude Opus 5.5): marked fixed; Wild Resurgence has picker rows: 'Spell Slot into Wild Shape' regains Wild Shape up to 1 (only with none left) and spends no use; the slot is spent by hand, as Wild Companion's is (a feature row can't spend a slot yet). 'Wild Shape into Spell Slot' spends a Wild Shape use, the level 1 slot added by hand. tests/test_wild_resurgence.py.
+- 2026-12-11 git-commit: marked fixed in 2c517997
 
 ### DI-044 · Short Rest gave back every spent use of a feature that regains only one
 - **Status:** fixed
@@ -1143,6 +1116,33 @@ The dialog never redirects a Self spell's badge to the caster (R47 documents it)
 **History**
 - 2026-11-10 code-reviewer: found
 - 2026-11-21 main session (Claude Opus 5.5): marked fixed; The picker already sends a targets_self effect to its user; Divine Favor was the only one of the 85 SELF-target spells whose badge effect lacked targets_self=True. Added it. Test: test_divine_favor_picked_with_an_enemy_targeted_goes_on_its_caster (fails on the old code)
+
+### DI-077 · Extra-damage test gaps: monster button on a Critical Hit; a weapon pick's damage edited to other dice
+- **Status:** fixed · 2026-12-11 · 003235ad
+- **Area:** test-bughunter
+- **Where:** `tests/test_extra_damage.py`
+
+No test covers roll_extra_damage(plan, critical) from turn_panel_mixin.py:368 (passing False survives), nor the not _DICELESS.search(...) half of typed_damage at conditions_mixin.py:1753 (probe: Longsword edited to '1d8 + 6 Slashing' correctly still got +2 Radiant). Add one test each.
+
+**History**
+- 2026-11-10 code-reviewer: found
+- 2026-12-11 main session (Claude Opus 5.5): marked in-progress
+- 2026-12-11 main session (Claude Opus 5.5): marked fixed; Tests added in tests/test_extra_damage.py: a monster button's Critical Hit doubles the mark's dice (fails if turn_panel_mixin passes False), and a weapon pick's damage edited to other dice keeps Divine Favor (fails without the DICELESS check in use_cast/form.py).
+- 2026-12-11 git-commit: marked fixed in 003235ad
+
+### DI-079 · Cast Spell gives a hand-given badge its spell's modifiers, which then outlive the concentration
+- **Status:** fixed · 2026-12-11 · f8aeeb1d
+- **Area:** combat-simulator
+- **Where:** `Combat/CombatUIQt/spells_mixin.py`
+
+A target with a Bless badge typed by hand (Custom Condition) that is then Blessed with Cast Spell isn't in the active spell's applied (the cast didn't put the badge on), so it isn't linked to the caster's concentration; but give_modifiers still gives it Bless's 1d4 and describe the spell's tooltip. When the caster's concentration ends the badge stays and keeps adding 1d4 forever. Fix: either count the badge as the spell's (applied + link) when the cast gives it modifiers, or give modifiers only to badges the cast put on. Plan Q32.
+
+**History**
+- 2026-11-10 claude (combat effects 3.6): found
+- 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: Cast Spell is test-only now (see DI-073), but the Use / Cast path has the same flaw: Combat/Fight/effects_given.py give_effect_conditions leaves a badge the target already had (and nobody holds) out of applied/linked, while give_effect_condition still gives it give_badge_modifiers.
+- 2026-12-11 main session (Claude Opus 5.5): marked in-progress
+- 2026-12-11 main session (Claude Opus 5.5): marked fixed; Plan Q32 built (R188): give_effect_conditions counts a badge the target already had as the effect's (applied + link) when the pick gives it modifiers, so a hand-typed Bless then cast loses its 1d4 with the concentration. A condition it gives no modifiers stays whoever gave it. tests/test_fight_effects_given.py.
+- 2026-12-11 git-commit: marked fixed in f8aeeb1d
 
 ### DI-080 · A magic weapon didn't count its kind's Weapon Mastery
 - **Status:** fixed · 2026-11-12 · uncommitted
@@ -1618,7 +1618,7 @@ sense_ranges read getattr(char['_stat_block'], 'senses', None) and kept it only 
 - 2026-12-04 claude-main-session: marked fixed; sense_ranges reads sheet.senses() when the sheet is a Character; test_arena_senses uses a real build's sheet
 
 ### DI-143 · Combat UI: Roll / Roll for All initiative adds only the Dexterity modifier (no Alert Proficiency Bonus, no stat block initiative_bonus)
-- **Status:** fixed · 2026-12-11 · uncommitted
+- **Status:** fixed · 2026-12-11 · b72535bd
 - **Area:** combat-simulator
 - **Where:** `Combat/CombatUIQt/turns_mixin.py:446`, `Combat/CombatUIQt/turns_mixin.py:244`, `Combat/CombatUIQt/turns_mixin.py:302`
 
@@ -1627,6 +1627,7 @@ The initiative screen's Roll button (_add_initiative_row's _roll), Roll for All 
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-11 main session (Claude Opus 5.5): marked fixed; Combatants carry initiative_extra (what they add beyond Dexterity: calculate_initiative() minus the Dex modifier for a player, a stat block's initiative_bonus minus its Dex modifier); fight.initiative_modifier adds the current Dex modifier (a Wild Shape form's in one), used by Roll, Roll for All and _roll_into_turn_order. tests/test_fight_initiative.py; combatants.json gains the key only.
+- 2026-12-11 git-commit: marked fixed in b72535bd
 
 ### DI-144 · Character Creator drops a loaded build's subclass starter arguments (Monk unarmed_strike reverts to Strength)
 - **Status:** fixed · 2026-12-05 · uncommitted
@@ -1644,7 +1645,7 @@ Fix: use the key, `self.registry.subclasses().get(self.current_subclass_key())`.
 - 2026-12-05 main session (Claude Opus 5.5): marked fixed; apply_spec looks the subclass up by current_subclass_key(); tests/test_creator_window_roundtrip.py loads every build with starter args through the window (14 pass, Kagen xfail)
 
 ### DI-145 · Combat rests never refill 44 features whose uses say when they come back (regained_on left None)
-- **Status:** fixed · 2026-12-11 · uncommitted
+- **Status:** fixed · 2026-12-11 · 25e42b07
 - **Area:** character-engine-dev
 - **Where:** `Model/Content/Feature.py:503`, `Combat/Fight/rests.py`
 
@@ -1657,6 +1658,7 @@ The cadence is now typed (CS-007), so the duplication is also a smell: uses.rega
 **History**
 - 2026-12-05 main session (Claude Opus 5.5): found
 - 2026-12-11 main session (Claude Opus 5.5): marked fixed; Feature.regained_on defaults to uses.regain_all. A Long Rest already refilled everything (the party log replays from it), so the change that shows is 10 Short-or-Long-Rest features now refilled on a Short Rest (Hexblade's Curse, Fathomless Plunge, ...). 92 overrides that only repeated uses.regain_all were deleted, separately; regained_on is identical for all 749 feature classes of the registered builds before and after.
+- 2026-12-11 git-commit: marked fixed in 25e42b07
 
 ### DI-146 · Start-of-turn reader misses proper-name monsters ("each of his turns", "Harald's turns")
 - **Status:** fixed · 2026-12-11 · bffff5ee
@@ -1740,6 +1742,19 @@ The name says '(3/Day)' but per_day, which the combat UI counts uses by, stays N
 - 2026-12-10 main session (Claude Opus 5.5): found
 - 2026-12-10 main session (Claude Opus 5.5): marked in-progress; Fixing: the two skill scripts stop passing sheets=
 - 2026-12-10 main session (Claude Opus 5.5): marked fixed in a815ed72; Both skill scripts stop passing sheets=; combat_effects.py's party_spec, the same miss, reads config.party
+
+### DI-155 · pyright errors in test_fight_damage_dealt: step.logger.texts on a Logger
+- **Status:** fixed · 2026-12-11 · 003235ad
+- **Area:** test-bughunter
+- **Where:** `tests/test_fight_damage_dealt.py:69`, `tests/test_fight_damage_dealt.py:149`
+
+Step.logger is typed Logger, which has no texts; the tests read step.logger.texts from a RecordingLogger. Fix: have _step return the RecordingLogger too (or a helper that asserts isinstance), as the instant-death test does at :104.
+
+**History**
+- 2026-12-10 main session (Claude Opus 5.5): found
+- 2026-12-11 main session (Claude Opus 5.5): marked in-progress
+- 2026-12-11 main session (Claude Opus 5.5): marked fixed; A typed _logged(step) helper asserts the RecordingLogger; tests/test_fight_damage_dealt.py is pyright-clean.
+- 2026-12-11 git-commit: marked fixed in 003235ad
 
 ## Won't fix
 
