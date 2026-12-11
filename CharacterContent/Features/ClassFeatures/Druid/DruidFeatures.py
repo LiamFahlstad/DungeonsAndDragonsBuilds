@@ -482,6 +482,30 @@ class WildResurgence(Feature):
         )
         return description
 
+    def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
+        return [
+            CombatEffect(
+                name="Wild Resurgence: Spell Slot into Wild Shape",
+                targets_self=True,
+                # It gives a use of Wild Shape rather than spending one.
+                spends_use=False,
+                # Only with none left: back up to one.
+                regains=(CombatRegain("Wild Shape", up_to=1),),
+                notes=(
+                    "Once on each of your turns, with no uses of Wild Shape left"
+                    " (no action): spend a spell slot by hand.",
+                ),
+            ),
+            CombatEffect(
+                name="Wild Resurgence: Wild Shape into Spell Slot",
+                # Picking it spends a use of Wild Shape (its parent's).
+                notes=(
+                    "Once per Long Rest (no action): add a level 1 spell slot by"
+                    " hand.",
+                ),
+            ),
+        ]
+
 
 class PotentSpellcasting(Feature):
     def __init__(self):

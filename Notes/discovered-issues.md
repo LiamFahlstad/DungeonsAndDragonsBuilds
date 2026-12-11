@@ -199,17 +199,6 @@ The form's attack buttons roll the stat block's damage only. Not applied: Lunar 
 **History**
 - 2026-11-04 main session (Claude Opus 5.5): found
 
-### DI-043 · Combat UI: Evergreen Wild Shape and Wild Resurgence don't give back Wild Shape uses
-- **Status:** open
-- **Area:** combat-simulator
-- **Where:** `CharacterContent/Features/ClassFeatures/Druid/DruidFeatures.py`, `Combat/CombatUIQt/wild_shape_mixin.py`, `Combat/CombatUIQt/turns_mixin.py`
-
-Archdruid (Druid 20), Evergreen Wild Shape: 'Whenever you roll Initiative and have no uses of Wild Shape left, you regain one expended use of it.' Nothing does this when combat starts. Wild Resurgence (Druid 5): 'Once on each of your turns, if you have no uses of Wild Shape left, you can give yourself one use by expending a spell slot'. Enabling it counts its own use and spends no slot, and Wild Shape stays at 0 left, so _assume_wild_shape refuses. Fix: at _start_combat, regain one Wild Shape use for an Archdruid at 0; give Wild Resurgence a handler that spends a slot and logs REGAIN_FEATURE_CHARGE for Wild Shape. Related: DI-037.
-
-**History**
-- 2026-11-04 main session (Claude Opus 5.5): found
-- 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: Evergreen Wild Shape is done: Archdruid.combat_effects has a ROLLS_INITIATIVE row with CombatRegain('Wild Shape', up_to=1) (1387cd28). Wild Resurgence is still open: it has no combat effects, so nothing trades a slot for a use.
-
 ### DI-052 · 2024 spell usage_tags that don't match the spell text (heal on polymorph spells, control on Find Steed); Conjure X summon tags inconsistent
 - **Status:** open
 - **Area:** character-engine
@@ -512,30 +501,6 @@ Dazzling Footwork says an Unarmed Strike can use Dexterity for its attack rolls 
 **History**
 - 2026-11-28 feature-combat-effects: found
 
-### DI-143 · Combat UI: Roll / Roll for All initiative adds only the Dexterity modifier (no Alert Proficiency Bonus, no stat block initiative_bonus)
-- **Status:** open
-- **Area:** combat-simulator
-- **Where:** `Combat/CombatUIQt/turns_mixin.py:446`, `Combat/CombatUIQt/turns_mixin.py:244`, `Combat/CombatUIQt/turns_mixin.py:302`
-
-The initiative screen's Roll button (_add_initiative_row's _roll), Roll for All (_roll_initiative, which also rolls for players) and _roll_into_turn_order (a summon joining mid-fight) all roll randint(1, 20) + _dex_mod(char). A player's Initiative is Character.calculate_initiative() (Alert's Initiative Proficiency adds the Proficiency Bonus), and ExtendedCombatantData has initiative_bonus (set by the Warlock Vestige stat block), but the combatant dict carries neither, so a character with Alert gets an initiative roll short by their Proficiency Bonus when the GM uses Roll for All. Fix: put the combatant's initiative modifier on the dict where PlayerCombatant builds it (calculate_initiative() for a player, initiative_bonus or the Dex modifier for a stat block) and have one roll_initiative(char) helper used by all three sites. Found during a code-smell sweep; not reproduced in the running UI.
-
-**History**
-- 2026-12-05 code-smell-hunter: found
-
-### DI-145 · Combat rests never refill 44 features whose uses say when they come back (regained_on left None)
-- **Status:** open
-- **Area:** character-engine-dev
-- **Where:** `Model/Content/Feature.py:503`, `Combat/Fight/rests.py`
-
-Feature.regained_on() defaults to None, and the combat rests (Combat/Fight/rests.py regain_feature_uses, Combat/CombatUIQt/rest.py) only refill a feature whose regained_on returns a cadence. A feature that sets uses=FeatureUses(..., regain_all=RegainedOn.LONG_REST) but doesn't also override regained_on is never refilled by a Short or Long Rest in the combat UI.
-
-Measured over every registered build (scratch probe): 44 feature classes, e.g. PaladinFeatures.PaladinsSmite, OrcFeatures.RelentlessEndurance, WarlockHexbladeFeatures.HexbladesCurse (short or long rest), RangerHorizonWalkerFeatures.EtherealStep, WizardChronurgyFeatures.ArcaneAbeyance, MonkMercyFeatures.HandOfUltimateMercy, the Genie/Fathomless/Undying/Scribes subclass features. Scenario: a Paladin spends Paladin's Smite's free cast, takes a Long Rest in the combat UI: the use stays spent.
-
-The cadence is now typed (CS-007), so the duplication is also a smell: uses.regain_all and regained_on() say the same thing twice. Fix: Feature.regained_on defaults to `self.uses.regain_all if self.uses else None` (overrides stay for features whose resource isn't `uses`, e.g. hit points), then delete the overrides that just repeat uses.regain_all. Behaviour change by design: check tests/test_combatant_snapshots.py and the rest tests, and explain each golden change.
-
-**History**
-- 2026-12-05 main session (Claude Opus 5.5): found
-
 ### DI-147 · Homebrew attacks whose hit forces an old-style save carry it only as a note, with no save row
 - **Status:** open
 - **Area:** monster-ability-converter
@@ -591,7 +556,7 @@ _apply_temp_hp adds new temp HP to the old (5 + 8 = 13); replay does the same. 2
 - 2026-10-28 main-session: Committed in ff16d3a1
 
 ### DI-002 · No instant death from massive damage
-- **Status:** fixed · 2026-12-10 · uncommitted
+- **Status:** fixed · 2026-12-11 · 2f49220a
 - **Area:** combat-simulator
 - **Where:** `Combat/CombatUIQt/damage_mixin.py:_do_apply_damage`
 
@@ -602,6 +567,7 @@ A 20/20 creature with 10 temp HP takes 70: it ends at 0 HP and 'dying'. 2024 rul
 - 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: half done. Damage taken while already at 0 HP now kills when it is at least the HP maximum (Combat/Fight/health.py damage_at_zero_hp, 'massive'). Damage that drops a creature from above 0 with the remainder >= its maximum still leaves it dying: Combat/Fight/damage.py take_damage/damage_target, and drop_firings' docstring (Combat/Effects/damage_firings.py:90) says the simulator doesn't apply it.
 - 2026-12-10 main session (Claude Opus 5.5): marked in-progress
 - 2026-12-10 main session (Claude Opus 5.5): marked fixed; deal_damage kills a dying creature whose damage past 0 is at least its HP maximum (health.dies_outright, damage.die_outright), logged as a massive DEATH_SAVE_FAIL so the replay agrees; tests in test_fight_damage_dealt.py.
+- 2026-12-11 main session (Claude Opus 5.5): marked fixed in 2f49220a
 
 ### DI-003 · Damage at 0 HP adds no failed death save and doesn't end Stable
 - **Status:** fixed · 2026-11-15 · uncommitted
@@ -629,7 +595,7 @@ Knockout drops Concentration but never adds the Unconscious condition, so its ef
 - 2026-10-28 main-session: Committed in ff16d3a1
 
 ### DI-005 · No buttons for a natural 20 or natural 1 on a death save
-- **Status:** fixed · 2026-12-10 · uncommitted
+- **Status:** fixed · 2026-12-11 · 2f49220a
 - **Area:** combat-simulator
 - **Where:** `Combat/CombatUIQt/cards_mixin.py`
 
@@ -639,6 +605,7 @@ A 20 should restore 1 HP; a 1 counts as two failures. Today the GM clicks Fail t
 - 2026-10-28 rules-checker: found
 - 2026-12-10 main session (Claude Opus 5.5): marked in-progress
 - 2026-12-10 main session (Claude Opus 5.5): marked fixed; The dying card has Nat 1 (two failures, logged with failures=2 for the replay) and Nat 20 (regains 1 HP through heal_target) buttons; DamageMixin builds the row (_death_save_buttons), replacing two window-state stubs. Tests in test_combat_damage_rules.py.
+- 2026-12-11 main session (Claude Opus 5.5): marked fixed in 2f49220a
 
 ### DI-006 · Healing brings a dead creature back to life
 - **Status:** fixed · 2026-10-28 · uncommitted
@@ -862,7 +829,7 @@ Saving throws in the Custom Effect dialog count conditions per target (saves.py 
 - 2026-11-09 main-session: marked fixed; Plan step 3.2 (R27): the Custom dialog's rolls and a monster's action buttons count the attacker's and target's conditions from Model/Content/RulesConditions.py; position/sight-dependent ones (Prone, Paralyzed/Unconscious crits, Invisible, Frightened, Grappled) are noted, not counted; a typed roll stays as typed.
 
 ### DI-040 · Combat UI: a Druid's weapons are still offered while in a Wild Shape form
-- **Status:** fixed · 2026-12-10 · uncommitted
+- **Status:** fixed · 2026-12-11 · ad560221
 - **Area:** combat-simulator
 - **Where:** `Combat/CombatUIQt/effect_options.py`, `Combat/WildShape.py`
 
@@ -873,6 +840,19 @@ Wild Shape: 'Your ability to handle objects is determined by the form's limbs ra
 - 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: still open; now Combat/Fight/effect_options.py:1628 (ATTACKS lists _weapons_objects whatever current_form says).
 - 2026-12-10 main session (Claude Opus 5.5): marked in-progress
 - 2026-12-10 main session (Claude Opus 5.5): marked fixed; effect_options.wielded_weapons gives none in a form: the picker drops Attacks and opportunity_attack_row picks the form's attack; test in test_combat_ui_wild_shape.py.
+- 2026-12-11 main session (Claude Opus 5.5): marked fixed in ad560221
+
+### DI-043 · Combat UI: Evergreen Wild Shape and Wild Resurgence don't give back Wild Shape uses
+- **Status:** fixed · 2026-12-11 · uncommitted
+- **Area:** combat-simulator
+- **Where:** `CharacterContent/Features/ClassFeatures/Druid/DruidFeatures.py`, `Combat/CombatUIQt/wild_shape_mixin.py`, `Combat/CombatUIQt/turns_mixin.py`
+
+Archdruid (Druid 20), Evergreen Wild Shape: 'Whenever you roll Initiative and have no uses of Wild Shape left, you regain one expended use of it.' Nothing does this when combat starts. Wild Resurgence (Druid 5): 'Once on each of your turns, if you have no uses of Wild Shape left, you can give yourself one use by expending a spell slot'. Enabling it counts its own use and spends no slot, and Wild Shape stays at 0 left, so _assume_wild_shape refuses. Fix: at _start_combat, regain one Wild Shape use for an Archdruid at 0; give Wild Resurgence a handler that spends a slot and logs REGAIN_FEATURE_CHARGE for Wild Shape. Related: DI-037.
+
+**History**
+- 2026-11-04 main session (Claude Opus 5.5): found
+- 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: Evergreen Wild Shape is done: Archdruid.combat_effects has a ROLLS_INITIATIVE row with CombatRegain('Wild Shape', up_to=1) (1387cd28). Wild Resurgence is still open: it has no combat effects, so nothing trades a slot for a use.
+- 2026-12-11 main session (Claude Opus 5.5): marked fixed; Wild Resurgence has picker rows: 'Spell Slot into Wild Shape' regains Wild Shape up to 1 (only with none left) and spends no use; the slot is spent by hand, as Wild Companion's is (a feature row can't spend a slot yet). 'Wild Shape into Spell Slot' spends a Wild Shape use, the level 1 slot added by hand. tests/test_wild_resurgence.py.
 
 ### DI-044 · Short Rest gave back every spent use of a feature that regains only one
 - **Status:** fixed
@@ -974,7 +954,7 @@ damage_mixin only notes what players learn from an attack roll (known AC etc.) w
 - 2026-11-05 combat-simulator: marked fixed; _resolve_attack_roll uses player_view._seen(source, _player_names(...)); test test_an_invisible_players_summons_attack_roll_shows_the_targets_ac; uncommitted
 
 ### DI-055 · Test gap: no test drives _apply_custom_effect on a summon that vanishes
-- **Status:** fixed · 2026-12-10 · uncommitted
+- **Status:** fixed · 2026-12-11 · 91b6a6c7
 - **Area:** combat-simulator
 - **Where:** `Combat/CombatUIQt/conditions_mixin.py:387`, `tests/test_combat_ui_summons.py`
 
@@ -984,6 +964,7 @@ S2.10 added a `continue` in the custom-effect path so a target that vanished fro
 - 2026-11-05 main-session: found
 - 2026-12-10 main session (Claude Opus 5.5): marked in-progress
 - 2026-12-10 main session (Claude Opus 5.5): marked fixed; test_an_effect_gives_its_condition_to_the_targets_left_not_a_vanished_one drives _apply_custom_effect on [drake at 1 HP, Tiger]. Mutation check: dropping the continue (conditions_mixin.py:441) still passes, because give_effect_condition already refuses a dead target (a vanished summon is at 0 HP without death saves); the test pins the behaviour, the continue is a second guard.
+- 2026-12-11 main session (Claude Opus 5.5): marked fixed in 91b6a6c7
 
 ### DI-058 · Pyright: 18 errors in tests/test_combat_ui_summons.py around lines 830-864
 - **Status:** fixed · 2026-11-21 · uncommitted
@@ -1362,7 +1343,7 @@ MonsterAbilityText.py (Model layer) imported CharacterContent lazily for its spe
 - 2026-11-19 main session (explicit-attributes Phase 6): found
 
 ### DI-112 · pyright error in test_roll_sites: visit_AsyncFunctionDef = visit_FunctionDef
-- **Status:** fixed · 2026-12-10 · uncommitted
+- **Status:** fixed · 2026-12-11 · 91b6a6c7
 - **Area:** test-bughunter
 - **Where:** `tests/test_roll_sites.py:135`
 
@@ -1372,9 +1353,10 @@ pyright (standard) rejects assigning Visitor.visit_FunctionDef (node: FunctionDe
 - 2026-11-22 main session (combat-ui-refactor-plan step 3c): found
 - 2026-12-10 main session (Claude Opus 5.5): marked in-progress
 - 2026-12-10 main session (Claude Opus 5.5): marked fixed; Visitor has typed visit_FunctionDef/visit_AsyncFunctionDef sharing _visit_function; pyright clean.
+- 2026-12-11 main session (Claude Opus 5.5): marked fixed in 91b6a6c7
 
 ### DI-113 · Combat UI: a Wild Shape badge's source and caster aren't saved until the next logged event
-- **Status:** fixed · 2026-12-10 · uncommitted
+- **Status:** fixed · 2026-12-11 · ad560221
 - **Area:** combat-simulator
 - **Where:** `Combat/CombatUIQt/wild_shape_mixin.py:127`
 
@@ -1384,9 +1366,10 @@ _assume_wild_shape gives the badge with _add_condition_to (which logs, and so wr
 - 2026-11-23 main session (combat-ui-explore probe, refactor step 5 review): found
 - 2026-12-10 main session (Claude Opus 5.5): marked in-progress
 - 2026-12-10 main session (Claude Opus 5.5): marked fixed; note_origin now runs before _add_condition_to; the issue's repro (replay_matches after _assume_wild_shape) passes.
+- 2026-12-11 main session (Claude Opus 5.5): marked fixed in ad560221
 
 ### DI-116 · generate_monster_cr_distributions.py needs a template that .gitignore keeps out of git
-- **Status:** fixed · 2026-12-10 · uncommitted
+- **Status:** fixed · 2026-12-11 · 91b6a6c7
 - **Area:** combat-simulator
 - **Where:** `Combat/Tools/generate_monster_cr_distributions.py:37`, `.gitignore:210`
 
@@ -1396,6 +1379,7 @@ The script reads Combat/Tools/monster_cr_distributions_template.html (TEMPLATE_H
 - 2026-11-24 main session (claude-opus-5-5): found
 - 2026-12-10 main session (Claude Opus 5.5): marked in-progress
 - 2026-12-10 main session (Claude Opus 5.5): marked fixed; .gitignore now keeps Combat/Tools/monster_cr_distributions_template.html (the filled report stays ignored); the template still has to be committed.
+- 2026-12-11 main session (Claude Opus 5.5): marked fixed in 91b6a6c7
 
 ### DI-118 · Deflect Attacks tests patch turn_panel.roll_dice, but the roll moved to Combat/Fight/attacks.py, so they roll real dice and fail at random
 - **Status:** fixed · 2026-11-30 · uncommitted
@@ -1633,6 +1617,17 @@ sense_ranges read getattr(char['_stat_block'], 'senses', None) and kept it only 
 - 2026-12-04 claude-main-session: found
 - 2026-12-04 claude-main-session: marked fixed; sense_ranges reads sheet.senses() when the sheet is a Character; test_arena_senses uses a real build's sheet
 
+### DI-143 · Combat UI: Roll / Roll for All initiative adds only the Dexterity modifier (no Alert Proficiency Bonus, no stat block initiative_bonus)
+- **Status:** fixed · 2026-12-11 · uncommitted
+- **Area:** combat-simulator
+- **Where:** `Combat/CombatUIQt/turns_mixin.py:446`, `Combat/CombatUIQt/turns_mixin.py:244`, `Combat/CombatUIQt/turns_mixin.py:302`
+
+The initiative screen's Roll button (_add_initiative_row's _roll), Roll for All (_roll_initiative, which also rolls for players) and _roll_into_turn_order (a summon joining mid-fight) all roll randint(1, 20) + _dex_mod(char). A player's Initiative is Character.calculate_initiative() (Alert's Initiative Proficiency adds the Proficiency Bonus), and ExtendedCombatantData has initiative_bonus (set by the Warlock Vestige stat block), but the combatant dict carries neither, so a character with Alert gets an initiative roll short by their Proficiency Bonus when the GM uses Roll for All. Fix: put the combatant's initiative modifier on the dict where PlayerCombatant builds it (calculate_initiative() for a player, initiative_bonus or the Dex modifier for a stat block) and have one roll_initiative(char) helper used by all three sites. Found during a code-smell sweep; not reproduced in the running UI.
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+- 2026-12-11 main session (Claude Opus 5.5): marked fixed; Combatants carry initiative_extra (what they add beyond Dexterity: calculate_initiative() minus the Dex modifier for a player, a stat block's initiative_bonus minus its Dex modifier); fight.initiative_modifier adds the current Dex modifier (a Wild Shape form's in one), used by Roll, Roll for All and _roll_into_turn_order. tests/test_fight_initiative.py; combatants.json gains the key only.
+
 ### DI-144 · Character Creator drops a loaded build's subclass starter arguments (Monk unarmed_strike reverts to Strength)
 - **Status:** fixed · 2026-12-05 · uncommitted
 - **Area:** character-creator-gui
@@ -1648,8 +1643,23 @@ Fix: use the key, `self.registry.subclasses().get(self.current_subclass_key())`.
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-05 main session (Claude Opus 5.5): marked fixed; apply_spec looks the subclass up by current_subclass_key(); tests/test_creator_window_roundtrip.py loads every build with starter args through the window (14 pass, Kagen xfail)
 
+### DI-145 · Combat rests never refill 44 features whose uses say when they come back (regained_on left None)
+- **Status:** fixed · 2026-12-11 · uncommitted
+- **Area:** character-engine-dev
+- **Where:** `Model/Content/Feature.py:503`, `Combat/Fight/rests.py`
+
+Feature.regained_on() defaults to None, and the combat rests (Combat/Fight/rests.py regain_feature_uses, Combat/CombatUIQt/rest.py) only refill a feature whose regained_on returns a cadence. A feature that sets uses=FeatureUses(..., regain_all=RegainedOn.LONG_REST) but doesn't also override regained_on is never refilled by a Short or Long Rest in the combat UI.
+
+Measured over every registered build (scratch probe): 44 feature classes, e.g. PaladinFeatures.PaladinsSmite, OrcFeatures.RelentlessEndurance, WarlockHexbladeFeatures.HexbladesCurse (short or long rest), RangerHorizonWalkerFeatures.EtherealStep, WizardChronurgyFeatures.ArcaneAbeyance, MonkMercyFeatures.HandOfUltimateMercy, the Genie/Fathomless/Undying/Scribes subclass features. Scenario: a Paladin spends Paladin's Smite's free cast, takes a Long Rest in the combat UI: the use stays spent.
+
+The cadence is now typed (CS-007), so the duplication is also a smell: uses.regain_all and regained_on() say the same thing twice. Fix: Feature.regained_on defaults to `self.uses.regain_all if self.uses else None` (overrides stay for features whose resource isn't `uses`, e.g. hit points), then delete the overrides that just repeat uses.regain_all. Behaviour change by design: check tests/test_combatant_snapshots.py and the rest tests, and explain each golden change.
+
+**History**
+- 2026-12-05 main session (Claude Opus 5.5): found
+- 2026-12-11 main session (Claude Opus 5.5): marked fixed; Feature.regained_on defaults to uses.regain_all. A Long Rest already refilled everything (the party log replays from it), so the change that shows is 10 Short-or-Long-Rest features now refilled on a Short Rest (Hexblade's Curse, Fathomless Plunge, ...). 92 overrides that only repeated uses.regain_all were deleted, separately; regained_on is identical for all 749 feature classes of the registered builds before and after.
+
 ### DI-146 · Start-of-turn reader misses proper-name monsters ("each of his turns", "Harald's turns")
-- **Status:** fixed · 2026-12-10 · uncommitted
+- **Status:** fixed · 2026-12-11 · bffff5ee
 - **Area:** combat-simulator
 - **Where:** `Model/Creatures/MonsterAbilityText.py:43`
 
@@ -1659,6 +1669,7 @@ _START_OF_TURN only matches 'start of (each of) its turns' or 'the X's turns'. A
 - 2026-12-06 monster-designer: found
 - 2026-12-10 main session (Claude Opus 5.5): marked in-progress
 - 2026-12-10 main session (Claude Opus 5.5): marked fixed; _START_OF_TURN also reads his/her/their and a capitalised name's ('Harald's'); it then found Marshal Virel's Wordless Coordination and the Choirmaster's Throat-Strain ('each of his turns') without at_turn_start, now set. Harald's 'clan leader's turns' workaround can stay.
+- 2026-12-11 main session (Claude Opus 5.5): marked fixed in bffff5ee
 
 ### DI-148 · Clover's picker-row golden is stale since the Obsidian Emberblade was added (test_picker_rows fails)
 - **Status:** fixed · 2026-12-07 · uncommitted
