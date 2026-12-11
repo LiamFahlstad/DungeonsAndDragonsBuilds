@@ -124,9 +124,6 @@ class HolyDeliverance(Feature):
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.ALLY
 
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.LONG_REST
-
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         # The once-per-Long-Rest box is in the panel below.
         return [

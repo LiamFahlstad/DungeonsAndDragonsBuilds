@@ -73,9 +73,6 @@ class ArcaneRecovery(Feature):
         )
         return text
 
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.LONG_REST
-
 
 class Scholar(Feature):
     SKILL_POOL = [

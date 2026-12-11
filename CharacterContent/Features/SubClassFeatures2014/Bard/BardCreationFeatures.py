@@ -151,9 +151,6 @@ class PerformanceOfCreation(Feature):
         )
         return description
 
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.LONG_REST
-
 
 def _build_dancing_item(
     character: CharacterView, ctx: SummonContext
@@ -370,9 +367,6 @@ class AnimatingPerformance(Feature):
             "Force-Empowered Slam. Melee Weapon Attack: your spell attack modifier to hit, reach 5 ft., one target you can see. Hit: 1d10 + PB force damage."
         )
         return description
-
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.LONG_REST
 
     def summons(self, character: CharacterView) -> list[SummonSpec]:
         return [

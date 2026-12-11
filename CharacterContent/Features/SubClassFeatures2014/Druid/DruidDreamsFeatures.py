@@ -65,9 +65,6 @@ class BalmOfTheSummerCourt(Feature):
         description += f"\nRight now: {level}d6 in the pool, up to {max(1, level // 2)} dice at a time."
         return description
 
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.LONG_REST
-
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.ALLY
 

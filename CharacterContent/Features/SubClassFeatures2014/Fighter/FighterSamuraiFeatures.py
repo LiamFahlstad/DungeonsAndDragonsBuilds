@@ -107,9 +107,6 @@ class FightingSpirit(Feature):
         description += f"\nRight now: {5 + 5 * (level >= 10) + 5 * (level >= 15)} temporary hit points."
         return description
 
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.LONG_REST
-
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.SELF
 

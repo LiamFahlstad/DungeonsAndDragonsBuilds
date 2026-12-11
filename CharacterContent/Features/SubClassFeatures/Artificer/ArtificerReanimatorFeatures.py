@@ -109,9 +109,6 @@ class ReanimatorSkillSet(Feature):
     def calculate_dc(self, character: CharacterView) -> int:
         return character.calculate_difficulty_class_for_ability(Ability.INTELLIGENCE)
 
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.LONG_REST
-
     def number_of_uses(self, character: CharacterView) -> int:
         return max(1, character.get_intelligence_modifier())
 
@@ -324,9 +321,6 @@ class ReanimatedCompanion(Feature):
             # Again before a Long Rest only by expending a spell slot.
             uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
-
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.LONG_REST
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [

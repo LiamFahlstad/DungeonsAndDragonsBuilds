@@ -140,9 +140,6 @@ class ConsultTheSpirits(Feature):
         )
         return description
 
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.SHORT_OR_LONG_REST
-
 
 class VengefulAncestors(Feature):
     def __init__(self):

@@ -48,9 +48,6 @@ class DeathCoil(Feature):
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.CREATURE
 
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.LONG_REST
-
     def number_of_uses(self, character: CharacterView) -> int:
         return max(1, 1 + character.get_charisma_modifier())
 
@@ -99,9 +96,6 @@ class RunicSmite(Feature):
             origin=_ORIGIN_3,
             uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
-
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.LONG_REST
 
     def granted_spells(self) -> list[FeatureSpell]:
         return [
@@ -357,9 +351,6 @@ class UndeadSteed(Feature):
             uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.LONG_REST
-
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         # Ghostly Stride's once-per-Long-Rest box is in the panel below.
         return [
@@ -503,9 +494,6 @@ class RunicMastery(Feature):
             uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.LONG_REST
-
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         # The once-per-Long-Rest box is in the panel below.
         return [
@@ -594,9 +582,6 @@ class AspectOfTheHorsemen(Feature):
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.SELF
-
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.LONG_REST
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         # The once-per-Long-Rest box is in the panel below.

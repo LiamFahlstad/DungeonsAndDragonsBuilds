@@ -59,9 +59,6 @@ class MagicAwareness(Feature):
         )
         return description
 
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.LONG_REST
-
     def number_of_uses(self, character: CharacterView) -> int:
         return character.get_proficiency_bonus()
 

@@ -262,9 +262,6 @@ class MonksFocus(Feature):
     def calculate_dc(self, character: CharacterView) -> int:
         return 8 + character.get_wisdom_modifier() + character.get_proficiency_bonus()
 
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.SHORT_OR_LONG_REST
-
     def number_of_uses(self, character: CharacterView) -> int:
         monk_level = character.get_class_level(Definitions.CharacterClass.MONK)
         return LEVEL_TO_FOCUS_POINTS.get(monk_level, 0)
@@ -531,9 +528,6 @@ class UncannyMetabolism(Feature):
             "Once you use this feature, you can't use it again until you finish a Long Rest."
         )
         return description
-
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.LONG_REST
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.SELF

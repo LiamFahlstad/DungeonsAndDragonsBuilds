@@ -158,9 +158,6 @@ class SpiritTotem(Feature):
         description += f"\nRight now: Bear {5 + level} temporary hit points; Unicorn {level} hit points."
         return description
 
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.SHORT_OR_LONG_REST
-
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.AREA
 

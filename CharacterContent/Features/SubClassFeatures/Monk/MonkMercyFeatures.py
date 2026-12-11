@@ -325,9 +325,6 @@ class FlurryOfHealingAndHarm(Feature):
             ),
         ]
 
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.LONG_REST
-
     def number_of_uses(self, character: CharacterView) -> int:
         return max(1, character.get_wisdom_modifier())
 

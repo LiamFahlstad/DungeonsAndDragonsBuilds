@@ -73,9 +73,6 @@ class LargeForm(Feature):
     def get_description(self, character: CharacterView) -> str:
         return "Starting at character level 5, you can change your size to Large as a Bonus Action if you're in a big enough space. This transformation lasts for 10 minutes or until you end it (no action required). For that duration, you have Advantage on Strength checks, and your Speed increases by 10 feet. Once you use this trait, you can't use it again until you finish a Long Rest."
 
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.LONG_REST
-
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.SELF
 
@@ -249,9 +246,6 @@ class GiantAncestry(Feature):
         if self.giant_ancestry_type == GiantAncestryType.STONE_GIANT:
             text += f"\nRight now you reduce the damage by {Dice(1, Die.D12) + character.get_constitution_modifier()}."
         return text
-
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.LONG_REST
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         if self.giant_ancestry_type == GiantAncestryType.CLOUD_GIANT:

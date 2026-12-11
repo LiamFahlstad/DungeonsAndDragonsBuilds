@@ -201,9 +201,6 @@ class GiantsMight(Feature):
             dice=GIANTS_MIGHT_DICE,
         )
 
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.LONG_REST
-
     def number_of_uses(self, character: CharacterView) -> int:
         return character.get_proficiency_bonus()
 
@@ -296,9 +293,6 @@ class RunicShield(Feature):
             "You can use this feature a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
         )
         return description
-
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.LONG_REST
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.ALLY

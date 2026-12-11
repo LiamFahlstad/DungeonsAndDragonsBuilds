@@ -248,9 +248,6 @@ class MortalBulwark(Feature):
             uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.LONG_REST
-
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         # The once-per-long-rest box is in the panel below.
         return [

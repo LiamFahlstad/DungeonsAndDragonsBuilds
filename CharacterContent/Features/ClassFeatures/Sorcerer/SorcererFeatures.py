@@ -121,9 +121,6 @@ class InnateSorcery(Feature):
         )
         return description
 
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.LONG_REST
-
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.SELF
 
@@ -214,9 +211,6 @@ class FontOfMagic(Feature):
         )
         return description
 
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.LONG_REST
-
     def number_of_uses(self, character: CharacterView) -> int:
         return character.get_class_level(Definitions.CharacterClass.SORCERER)
 
@@ -298,9 +292,6 @@ class SorcerousRestoration(Feature):
     def get_description(self, character: CharacterView) -> str:
         description = "When you finish a Short Rest, you can regain expended Sorcery Points, but no more than a number equal to half your Sorcerer level (round down). Once you use this feature, you can't do so again until you finish a Long Rest."
         return description
-
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.LONG_REST
 
 
 class SorceryIncarnate(Feature):

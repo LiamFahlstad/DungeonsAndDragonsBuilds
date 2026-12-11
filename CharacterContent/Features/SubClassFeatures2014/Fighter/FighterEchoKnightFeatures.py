@@ -207,9 +207,6 @@ class UnleashIncarnation(Feature):
         )
         return description
 
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.LONG_REST
-
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.ENEMY
 
@@ -333,9 +330,6 @@ class ReclaimPotential(Feature):
         )
         description += f"\nRight now: {Dice(2, Die.D6) + character.get_constitution_modifier()} temporary hit points."
         return description
-
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.LONG_REST
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.SELF

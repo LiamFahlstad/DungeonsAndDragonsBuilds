@@ -208,9 +208,6 @@ class ActionSurge(Feature):
         )
         return description
 
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.SHORT_OR_LONG_REST
-
     def number_of_uses(self, character: CharacterView) -> int:
         fighter_level = character.get_class_level(CharacterClass.FIGHTER)
         return 2 if fighter_level >= 17 else 1
@@ -315,9 +312,6 @@ class Indomitable(Feature):
             "You can use this feature twice before a Long Rest starting at level 13 and three times before a Long Rest starting at level 17."
         )
         return description
-
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.LONG_REST
 
     def number_of_uses(self, character: CharacterView) -> int:
         fighter_level = character.get_class_level(CharacterClass.FIGHTER)

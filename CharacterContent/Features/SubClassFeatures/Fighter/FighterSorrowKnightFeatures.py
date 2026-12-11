@@ -79,9 +79,6 @@ class DespairingStrikes(Feature):
             character.get_class_level(CharacterClass.FIGHTER)
         )[1]
 
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.SHORT_OR_LONG_REST
-
     def calculate_dc(self, character: CharacterView) -> int:
         return _sorrow_knight_dc(character)
 
@@ -182,9 +179,6 @@ class SolemnGaze(Feature):
     def number_of_uses(self, character: CharacterView) -> int:
         return max(1, character.get_wisdom_modifier())
 
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.LONG_REST
-
     def calculate_dc(self, character: CharacterView) -> int:
         return _sorrow_knight_dc(character)
 
@@ -258,9 +252,6 @@ class DreadedAppearance(Feature):
             usage_tags=["damage", "control"],
             uses=FeatureUses(max_uses=1, regain_all=RegainedOn.SHORT_OR_LONG_REST),
         )
-
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.SHORT_OR_LONG_REST
 
     def calculate_dc(self, character: CharacterView) -> int:
         return _sorrow_knight_dc(character)

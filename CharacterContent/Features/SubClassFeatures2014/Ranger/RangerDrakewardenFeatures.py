@@ -230,9 +230,6 @@ class DrakeCompanion(Feature):
         )
         self.damage_type = damage_type
 
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.LONG_REST
-
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
             Paragraph(
@@ -476,6 +473,3 @@ class PerfectedBond(Feature):
             "    * Reflexive Resistance. When either you or the drake takes damage while you're within 30 feet of each other, you can use your reaction to give yourself or the drake resistance to that instance of damage. You can use this reaction a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a long rest."
         )
         return description
-
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.LONG_REST

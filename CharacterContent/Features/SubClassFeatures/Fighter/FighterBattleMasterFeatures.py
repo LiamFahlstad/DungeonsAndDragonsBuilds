@@ -77,9 +77,6 @@ class SuperiorityDice(Feature):
 
         return base_text
 
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.SHORT_OR_LONG_REST
-
 
 class CombatSuperiority(Feature):
     def __init__(self):

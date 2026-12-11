@@ -233,9 +233,6 @@ class DreadLord(Feature):
             uses=FeatureUses(max_uses=1, regain_all=RegainedOn.LONG_REST),
         )
 
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.LONG_REST
-
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.AREA
 

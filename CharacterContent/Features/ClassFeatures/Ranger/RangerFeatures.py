@@ -138,9 +138,6 @@ class FavoredEnemy(Feature):
         )
         return description
 
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.LONG_REST
-
     def number_of_uses(self, character: CharacterView) -> int:
         ranger_level = character.get_class_level(CharacterClass.RANGER)
         if ranger_level < 5:
@@ -338,9 +335,6 @@ class Tireless(Feature):
         )
         return description
 
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.LONG_REST
-
     def number_of_uses(self, character: CharacterView) -> int:
         return character.get_wisdom_modifier()
 
@@ -405,9 +399,6 @@ class NaturesVeil(Feature):
             "You can use this feature a number of times equal to your Wisdom modifier (minimum of once), and you regain all expended uses when you finish a Long Rest."
         )
         return description
-
-    def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        return RegainedOn.LONG_REST
 
     def number_of_uses(self, character: CharacterView) -> int:
         return character.get_wisdom_modifier()
