@@ -175,3 +175,11 @@ Better solutions found while building, numbered R1 onwards across four files: [R
     `after` Dreadful Strike, another feature's row; 9.17), Soul of
     Vengeance (an answer to another creature's attack roll, gated by its
     owner's badge on it).
+- **R188. A cast takes over a hand-typed badge it gives modifiers to**
+  (2026-12-11, Q32, DI-079). `give_effect_conditions`
+  (`Combat/Fight/effects_given.py`) counts a badge the target already had
+  as the effect's own, an `applied` row and a badge link, when the pick
+  gives that badge modifiers: a hand-typed Bless then Blessed by a cast
+  loses its 1d4 when the caster's concentration ends. A condition with no
+  modifiers it gives (a Paralyzed from elsewhere before Hold Person) stays
+  whoever gave it, as before (`tests/test_fight_effects_given.py`).

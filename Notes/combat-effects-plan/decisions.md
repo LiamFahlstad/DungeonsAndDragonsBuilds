@@ -120,7 +120,7 @@ suggested.
     - **Q31.** Spirit Guardians keeps asking about every enemy of its
       caster. A right-click "Not in Spirit Guardians" comes only if the GM
       finds it noisy.
-    - **Q32.** A cast that gives modifiers to a hand-typed badge of the same
+    - **Q32.** **Built** (R188). A cast that gives modifiers to a hand-typed badge of the same
       name takes that badge over: an `applied` row and a concentration link
       (DI-079).
     - **Q33.** Monsters dropped when the next encounter loads end their

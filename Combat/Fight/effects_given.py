@@ -137,17 +137,25 @@ def give_effect_conditions(
     to doesn't), its pick's badge and its repeat save: what the Use / Cast
     dialog does to a target it hit or that failed its save, and a
     monster's action button to the target its hit lands on. Returns the
-    ({"target", "condition"}) rows a running effect now holds."""
+    ({"target", "condition"}) rows a running effect now holds.
+
+    A condition the target already had stays whoever gave it, except a
+    badge this effect gives its modifiers to (a hand-typed Bless, then
+    Bless cast): the effect takes that badge over, so the modifiers end
+    with it (plan Q32)."""
     applied, linked = [], []
     for condition in effect.conditions:
         row = {"target": target["name"], "condition": condition}
         already_had = condition in target["conditions"]
         held_by_a_spell = holder_of(step.fight.characters, row) is not None
         held_by_a_badge = is_linked(target, condition)
+        taken_over = effect.pick is not None and bool(
+            effect.pick.modifiers_for(condition)
+        )
         if give_effect_condition(step, target, effect, condition, source):
-            if held_by_a_spell or not already_had:
+            if held_by_a_spell or taken_over or not already_had:
                 applied.append(row)
-            if held_by_a_badge or not already_had:
+            if held_by_a_badge or taken_over or not already_had:
                 linked.append(condition)
     give_pick_badge(step, target, effect, linked, source)
     if effect.repeat_save and effect.ability is not None:

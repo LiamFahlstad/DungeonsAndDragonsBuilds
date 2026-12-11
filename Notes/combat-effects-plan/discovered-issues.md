@@ -51,7 +51,7 @@ Part of the [combat effects plan](README.md).
   with (Q29).
 - **DI-080** (fixed in 6.9, R148): `AbstractWeapon.has_mastery` compared
   exact types, so a magic weapon didn't count its kind's mastery.
-- **DI-079** (open, found in 3.6): a badge typed by hand and then given by
+- **DI-079** (fixed in R188, found in 3.6): a badge typed by hand and then given by
   Cast Spell gets the spell's modifiers without a concentration link, so
   Bless's 1d4 outlives the concentration on it (Q32).
 - **DI-070** (open, found in 3.3): `SpellClassConverter`'s `_IMPORTS` has no

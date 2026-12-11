@@ -10,7 +10,11 @@ own text and the Druid's (SourceTexts/ClassTexts/druid.txt)."""
 from functools import cache
 
 from Combat.Definitions import Phase
-from Combat.Effects.active_effects import held_by_concentration, link_concentration
+from Combat.Effects.active_effects import (
+    find_effect,
+    held_by_concentration,
+    link_concentration,
+)
 from Combat.Effects.stats_in_use import hit_point_maximum
 from Combat.Fight.asker import ScriptedAsker
 from Combat.Fight.cascade import start_concentration
@@ -22,14 +26,16 @@ from Combat.Fight.effects_given import (
 from Combat.Fight.fight import Fight
 from Combat.Fight.logger import RecordingLogger
 from Combat.Fight.resources import effect_lacks
-from Combat.Fight.saves import CustomEffect
+from Combat.Fight.saves import SPELL, CustomEffect, EffectOption
 from Combat.Fight.spells import active_spell_record
 from Combat.Fight.step import Step
 from Combat.Fight.wild_shape import can_cast_or_say
 from Combat.Fight.new_combatant import combatant_from_character
 from Combat.Fight.wild_shape import assume_form, form_badge
-from Model.Content.CombatModifiers import HitPointMaximum
+from Model.Content.CombatModifiers import D20Bonus, D20Test, HitPointMaximum
 from tests._snapshot_helpers import build
+
+BLESS = D20Bonus((D20Test.ATTACK_ROLL, D20Test.SAVING_THROW), "1d4")
 
 # Circle of the Moon Druid 3: Moonbeam is one of its Circle of the Moon Spells.
 MOON = "Y2024DruidMoonBriarWolfshadeCharacterBuilder"
@@ -134,6 +140,52 @@ def test_a_new_concentration_ends_the_old_one():
         "Cleric's Bless ends (concentration broken by casting Hold Person)"
         in _texts(step)
     )
+
+
+def _cast_bless_on(step: Step, cleric: dict, target: dict) -> None:
+    """Bless cast through the Use / Cast dialog's pick: its badge and 1d4
+    given, held by the cleric's concentration."""
+    option = EffectOption(
+        name="Bless",
+        kind=SPELL,
+        condition="Bless",
+        badge_modifiers=(("Bless", (BLESS,)),),
+    )
+    effect = CustomEffect("Bless", "Bless", concentration=True, pick=option)
+    applied = give_effect_conditions(step, target, effect, cleric)
+    hold_concentration(step, cleric, "Bless", effect, applied)
+
+
+def test_a_cast_takes_over_a_hand_typed_badge_it_gives_modifiers():
+    """Bless lasts while its caster concentrates (Concentration). A Bless
+    badge typed by hand and then Blessed by a cast is the spell's: its 1d4
+    ends with the concentration instead of staying for good (DI-079,
+    plan Q32)."""
+    cleric, fighter = _creature("Cleric", "Concentrating"), _creature(
+        "Fighter", "Bless"
+    )
+    step = _step(cleric, fighter)
+    _cast_bless_on(step, cleric, fighter)
+    blessed = find_effect(fighter, "Bless")
+    assert blessed is not None and blessed["modifiers"]
+
+    start_concentration(step, cleric, "Hold Person")
+
+    assert "Bless" not in fighter["conditions"]
+    assert find_effect(fighter, "Bless") is None
+
+
+def test_a_condition_it_already_had_stays_whoever_gave_it():
+    """A creature Paralyzed by something else before Hold Person lands
+    keeps that Paralyzed when the caster's concentration ends: the spell
+    didn't give it."""
+    wizard, ogre = _creature("Wizard", "Concentrating"), _creature("Ogre", "Paralyzed")
+    step = _step(wizard, ogre)
+    effect = CustomEffect("Hold Person", "Paralyzed", concentration=True)
+
+    applied = give_effect_conditions(step, ogre, effect, wizard)
+
+    assert applied == []
 
 
 def test_a_druid_in_a_beast_form_casts_only_its_circle_spells():
