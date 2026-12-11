@@ -45,6 +45,9 @@ from Model.Creatures.MonsterAbilities import MonsterAbility
 # with when that isn't its definition's (Hit Points carried over from an
 # earlier fight, or set on the initiative screen).
 FROM_KEY = "from"
+# What a combatant adds to its initiative roll beyond its Dexterity modifier
+# (Alert's Proficiency Bonus, a stat block's stated Initiative); absent: none.
+INITIATIVE_EXTRA_KEY = "initiative_extra"
 # FROM_KEY's part for what it started the fight with.
 START_KEY = "start"
 
@@ -88,6 +91,8 @@ Built = TypedDict(
         # By ability short name ("STR").
         "Ability Scores": Required[dict],
         "Saving Throws": Required[dict],
+        # INITIATIVE_EXTRA_KEY: what it adds to initiative beyond Dexterity.
+        "initiative_extra": int,
     },
     total=False,
 )

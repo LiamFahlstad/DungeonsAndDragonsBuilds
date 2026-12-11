@@ -53,6 +53,7 @@
    "Skilled"
   ],
   "hp": 68,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 68,
   "name": "Spell Slot Test Paladin 4 Wizard 3",
@@ -208,6 +209,7 @@
    "Skilled"
   ],
   "hp": 49,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 49,
   "name": "Spell Slot Test Paladin 5",
@@ -345,6 +347,7 @@
    "Skilled"
   ],
   "hp": 35,
+  "initiative_extra": 3,
   "invocations": [
    "Eldritch Mind",
    "Agonizing Blast",
@@ -522,6 +525,7 @@
    "Skilled"
   ],
   "hp": 27,
+  "initiative_extra": 3,
   "invocations": [],
   "max_hp": 27,
   "name": "Spell Slot Test Wizard 5",
@@ -670,6 +674,7 @@
    "Relentless Endurance"
   ],
   "hp": 305,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 305,
   "name": "Kodiak Stonewatch",
@@ -753,6 +758,7 @@
    "Stonecunning"
   ],
   "hp": 325,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 325,
   "name": "Grudda Ironscar",
@@ -837,6 +843,7 @@
    "Relentless Endurance"
   ],
   "hp": 305,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 305,
   "name": "Torvid Stormcaller",
@@ -913,6 +920,7 @@
    "Relentless Endurance"
   ],
   "hp": 305,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 305,
   "name": "Fenwick Chaosborn",
@@ -989,6 +997,7 @@
    "Stonecunning"
   ],
   "hp": 129,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 129,
   "name": "Piper Wrenhollow",
@@ -1173,6 +1182,7 @@
    "Tough"
   ],
   "hp": 143,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 143,
   "name": "Corvinus Talebright",
@@ -1358,6 +1368,7 @@
    "Tough"
   ],
   "hp": 143,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 143,
   "name": "Perrin Bladesong",
@@ -1543,6 +1554,7 @@
    "Tough"
   ],
   "hp": 129,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 129,
   "name": "Nyra Hollowecho",
@@ -1728,6 +1740,7 @@
    "Skilled"
   ],
   "hp": 173,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 173,
   "name": "Mortimer Grimvale",
@@ -1951,6 +1964,7 @@
    "Stonecunning"
   ],
   "hp": 190,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 190,
   "name": "Brenna Hearthforge",
@@ -2154,6 +2168,7 @@
    "Skilled"
   ],
   "hp": 173,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 173,
   "name": "Willowdale Fernstep",
@@ -2357,6 +2372,7 @@
    "Skilled"
   ],
   "hp": 156,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 156,
   "name": "Castellan Trueward",
@@ -2559,6 +2575,7 @@
    "Skilled"
   ],
   "hp": 173,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 173,
   "name": "Halcyon Meadowlight",
@@ -2763,6 +2780,7 @@
    "Skilled"
   ],
   "hp": 156,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 156,
   "name": "Storm Wavecrest",
@@ -2967,6 +2985,7 @@
    "Skilled"
   ],
   "hp": 173,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 173,
   "name": "Vesper Nightsong",
@@ -3169,6 +3188,7 @@
    "Skilled"
   ],
   "hp": 143,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 143,
   "name": "Somna Driftwillow",
@@ -3360,6 +3380,7 @@
    "Skilled"
   ],
   "hp": 143,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 143,
   "name": "Meridian Flockward",
@@ -3552,6 +3573,7 @@
    "Skilled"
   ],
   "hp": 143,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 143,
   "name": "Mossen Rotbloom",
@@ -3742,6 +3764,7 @@
    "Skilled"
   ],
   "hp": 143,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 143,
   "name": "Ember Ashgrove",
@@ -3939,6 +3962,7 @@
    "Skilled"
   ],
   "hp": 220,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 220,
   "name": "Percival Steelmount",
@@ -4015,6 +4039,7 @@
    "Alert"
   ],
   "hp": 238,
+  "initiative_extra": 6,
   "invocations": [],
   "max_hp": 238,
   "name": "Lucian Mirrorstrike",
@@ -4090,6 +4115,7 @@
    "Skilled"
   ],
   "hp": 238,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 238,
   "name": "Bjorn Giantforge",
@@ -4166,6 +4192,7 @@
    "Skilled"
   ],
   "hp": 220,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 220,
   "name": "Kaito Stormedge",
@@ -4232,6 +4259,7 @@
    "Skilled"
   ],
   "hp": 105,
+  "initiative_extra": 6,
   "invocations": [],
   "max_hp": 105,
   "name": "Indra Starform",
@@ -4300,6 +4328,7 @@
    "Skilled"
   ],
   "hp": 105,
+  "initiative_extra": 6,
   "invocations": [],
   "max_hp": 105,
   "name": "Chen Wobblejar",
@@ -4370,6 +4399,7 @@
    "Skilled"
   ],
   "hp": 105,
+  "initiative_extra": 6,
   "invocations": [],
   "max_hp": 105,
   "name": "Hana Steeldrift",
@@ -4437,6 +4467,7 @@
    "Skilled"
   ],
   "hp": 105,
+  "initiative_extra": 6,
   "invocations": [],
   "max_hp": 105,
   "name": "Yorrin Palebone",
@@ -4504,6 +4535,7 @@
    "Skilled"
   ],
   "hp": 105,
+  "initiative_extra": 6,
   "invocations": [],
   "max_hp": 105,
   "name": "Solara Brightpalm",
@@ -4582,6 +4614,7 @@
    "Alert"
   ],
   "hp": 204,
+  "initiative_extra": 6,
   "invocations": [],
   "max_hp": 204,
   "name": "Malachar Ironwill",
@@ -4803,6 +4836,7 @@
    "Alert"
   ],
   "hp": 204,
+  "initiative_extra": 6,
   "invocations": [],
   "max_hp": 204,
   "name": "Regalia Trueheart",
@@ -5024,6 +5058,7 @@
    "Alert"
   ],
   "hp": 204,
+  "initiative_extra": 6,
   "invocations": [],
   "max_hp": 204,
   "name": "Vorlag Cursebound",
@@ -5245,6 +5280,7 @@
    "Alert"
   ],
   "hp": 204,
+  "initiative_extra": 6,
   "invocations": [],
   "max_hp": 204,
   "name": "Pax Mercyward",
@@ -5464,6 +5500,7 @@
    "Skilled"
   ],
   "hp": 164,
+  "initiative_extra": 6,
   "invocations": [],
   "max_hp": 164,
   "name": "Argus Farwatch",
@@ -5683,6 +5720,7 @@
    "Alert"
   ],
   "hp": 191,
+  "initiative_extra": 6,
   "invocations": [],
   "max_hp": 191,
   "name": "Wyrmhild Scaleborn",
@@ -5850,6 +5888,7 @@
    "Skilled"
   ],
   "hp": 140,
+  "initiative_extra": 6,
   "invocations": [],
   "max_hp": 140,
   "name": "Dashiell Farstride",
@@ -6040,6 +6079,7 @@
    "Skilled"
   ],
   "hp": 140,
+  "initiative_extra": 6,
   "invocations": [],
   "max_hp": 140,
   "name": "Vantha Beastbane",
@@ -6226,6 +6266,7 @@
    "Skilled"
   ],
   "hp": 140,
+  "initiative_extra": 6,
   "invocations": [],
   "max_hp": 140,
   "name": "Wisp Thornwhistle",
@@ -6418,6 +6459,7 @@
    "Skilled"
   ],
   "hp": 105,
+  "initiative_extra": 6,
   "invocations": [],
   "max_hp": 105,
   "name": "Delphine Websworn",
@@ -6497,6 +6539,7 @@
    "Darkvision"
   ],
   "hp": 105,
+  "initiative_extra": 6,
   "invocations": [],
   "max_hp": 105,
   "name": "Fennick Quickstep",
@@ -6591,6 +6634,7 @@
    "Darkvision"
   ],
   "hp": 105,
+  "initiative_extra": 10,
   "invocations": [],
   "max_hp": 105,
   "name": "Cosimo Duelaire",
@@ -6678,6 +6722,7 @@
    "Skilled"
   ],
   "hp": 128,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 128,
   "name": "Seraphel Lightborn",
@@ -6887,6 +6932,7 @@
    "Skilled"
   ],
   "hp": 128,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 128,
   "name": "Selene Moonflare",
@@ -7206,6 +7252,7 @@
    "Skilled"
   ],
   "hp": 128,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 128,
   "name": "Zephyra Galewind",
@@ -7427,6 +7474,7 @@
    "Alert"
   ],
   "hp": 101,
+  "initiative_extra": 5,
   "invocations": [
    "Armor of Shadows",
    "Agonizing Blast",
@@ -7607,6 +7655,7 @@
    "Alert"
   ],
   "hp": 101,
+  "initiative_extra": 5,
   "invocations": [
    "Armor of Shadows",
    "Agonizing Blast",
@@ -7776,6 +7825,7 @@
    "Alert"
   ],
   "hp": 143,
+  "initiative_extra": 5,
   "invocations": [
    "Armor of Shadows",
    "Agonizing Blast",
@@ -7946,6 +7996,7 @@
    "Alert"
   ],
   "hp": 101,
+  "initiative_extra": 5,
   "invocations": [
    "Armor of Shadows",
    "Agonizing Blast",
@@ -8113,6 +8164,7 @@
    "Rock Gnome Prestidigitation"
   ],
   "hp": 100,
+  "initiative_extra": 5,
   "invocations": [],
   "max_hp": 100,
   "name": "Aurelio Timeward",
@@ -8316,6 +8368,7 @@
    "Rock Gnome Prestidigitation"
   ],
   "hp": 100,
+  "initiative_extra": 5,
   "invocations": [],
   "max_hp": 100,
   "name": "Orbeck Gravewell",
@@ -8517,6 +8570,7 @@
    "Rock Gnome Prestidigitation"
   ],
   "hp": 100,
+  "initiative_extra": 5,
   "invocations": [],
   "max_hp": 100,
   "name": "Quillon Inkbound",
@@ -8724,6 +8778,7 @@
    "Stonecunning"
   ],
   "hp": 27,
+  "initiative_extra": 2,
   "invocations": [],
   "max_hp": 27,
   "name": "Junia Coglance",
@@ -8833,6 +8888,7 @@
    "Relentless Endurance"
   ],
   "hp": 38,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 38,
   "name": "Rurik Bloodfang",
@@ -8906,6 +8962,7 @@
    "Relentless Endurance"
   ],
   "hp": 187,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 187,
   "name": "Korga Emberfrost",
@@ -9008,6 +9065,7 @@
    "Stonecunning"
   ],
   "hp": 145,
+  "initiative_extra": 5,
   "invocations": [],
   "max_hp": 145,
   "name": "Hilda Spiritward",
@@ -9085,6 +9143,7 @@
    "Powerful Build"
   ],
   "hp": 49,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 49,
   "name": "Branna Rootshield",
@@ -9163,6 +9222,7 @@
    "Celestial Revelation"
   ],
   "hp": 27,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 27,
   "name": "Sable Quickstep",
@@ -9300,6 +9360,7 @@
    "Celestial Revelation"
   ],
   "hp": 31,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 31,
   "name": "Faelan Silvertongue",
@@ -9441,6 +9502,7 @@
    "Forest Gnome Speak with Animals"
   ],
   "hp": 183,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 183,
   "name": "Odalys Verseholt",
@@ -9691,6 +9753,7 @@
    "Celestial Revelation"
   ],
   "hp": 31,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 31,
   "name": "Marlowe Duskfiddle",
@@ -9833,6 +9896,7 @@
    "Specialized Design"
   ],
   "hp": 173,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 173,
   "name": "Maelis Runeward",
@@ -10117,6 +10181,7 @@
    "Darkvision"
   ],
   "hp": 223,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 223,
   "name": "Seraphine Lightmend",
@@ -10390,6 +10455,7 @@
    "Darkvision"
   ],
   "hp": 30,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 30,
   "name": "Ansel Duskvale",
@@ -10545,6 +10611,7 @@
    "Specialized Design"
   ],
   "hp": 39,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 39,
   "name": "Iolanthe Pagewell",
@@ -10698,6 +10765,7 @@
    "Darkvision"
   ],
   "hp": 30,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 30,
   "name": "Amara Sunkindle",
@@ -10849,6 +10917,7 @@
    "Darkvision"
   ],
   "hp": 223,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 223,
   "name": "Morvane Duskwhisper",
@@ -11144,6 +11213,7 @@
    "Alert"
   ],
   "hp": 163,
+  "initiative_extra": 6,
   "invocations": [],
   "max_hp": 163,
   "name": "Rowan Thistledown",
@@ -11398,6 +11468,7 @@
    "Forest Gnome Speak with Animals"
   ],
   "hp": 30,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 30,
   "name": "Briar Wolfshade",
@@ -11537,6 +11608,7 @@
    "Darkvision"
   ],
   "hp": 30,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 30,
   "name": "Coral Tidewalker",
@@ -11680,6 +11752,7 @@
    "Forest Gnome Speak with Animals"
   ],
   "hp": 30,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 30,
   "name": "Celestine Skyfarer",
@@ -11825,6 +11898,7 @@
    "Skilled"
   ],
   "hp": 166,
+  "initiative_extra": 6,
   "invocations": [],
   "max_hp": 166,
   "name": "Sylvaine Farshot",
@@ -11905,6 +11979,7 @@
    "Skilled"
   ],
   "hp": 202,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 202,
   "name": "Roderick Vanguard",
@@ -11975,6 +12050,7 @@
    "Skilled"
   ],
   "hp": 37,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 37,
   "name": "Aldric Stormblade",
@@ -12047,6 +12123,7 @@
    "Stonecunning"
   ],
   "hp": 36,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 36,
   "name": "Brant Oakenshield",
@@ -12120,6 +12197,7 @@
    "Stonecunning"
   ],
   "hp": 36,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 36,
   "name": "Garrick Platewell",
@@ -12191,6 +12269,7 @@
    "Stonecunning"
   ],
   "hp": 36,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 36,
   "name": "Vance Bladewright",
@@ -12285,6 +12364,7 @@
    "Stonecunning"
   ],
   "hp": 184,
+  "initiative_extra": 6,
   "invocations": [],
   "max_hp": 184,
   "name": "Merric Spellblade",
@@ -12370,6 +12450,7 @@
    "Skilled"
   ],
   "hp": 202,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 202,
   "name": "Kestrel Mindshard",
@@ -12462,6 +12543,7 @@
    "Relentless Endurance"
   ],
   "hp": 184,
+  "initiative_extra": 6,
   "invocations": [],
   "max_hp": 184,
   "name": "Moira Ashenveil",
@@ -12538,6 +12620,7 @@
    "Darkvision"
   ],
   "hp": 105,
+  "initiative_extra": 6,
   "invocations": [],
   "max_hp": 105,
   "name": "Kaida Emberfist",
@@ -12636,6 +12719,7 @@
    "Darkvision"
   ],
   "hp": 122,
+  "initiative_extra": 6,
   "invocations": [],
   "max_hp": 122,
   "name": "Amrita Softhand",
@@ -12731,6 +12815,7 @@
    "Darkvision"
   ],
   "hp": 105,
+  "initiative_extra": 6,
   "invocations": [],
   "max_hp": 105,
   "name": "Zephyr Moonpetal",
@@ -12829,6 +12914,7 @@
    "Skilled"
   ],
   "hp": 105,
+  "initiative_extra": 6,
   "invocations": [],
   "max_hp": 105,
   "name": "Barley Stoutfist",
@@ -12907,6 +12993,7 @@
    "Darkvision"
   ],
   "hp": 105,
+  "initiative_extra": 6,
   "invocations": [],
   "max_hp": 105,
   "name": "Wei Stonefist",
@@ -12986,6 +13073,7 @@
    "Darkvision"
   ],
   "hp": 21,
+  "initiative_extra": 2,
   "invocations": [],
   "max_hp": 21,
   "name": "Kira Nightstep",
@@ -13070,6 +13158,7 @@
    "Darkvision"
   ],
   "hp": 25,
+  "initiative_extra": 2,
   "invocations": [],
   "max_hp": 25,
   "name": "Sylvana Greenward",
@@ -13182,6 +13271,7 @@
    "Alert"
   ],
   "hp": 34,
+  "initiative_extra": 2,
   "invocations": [],
   "max_hp": 34,
   "name": "Gareth Lightbearer",
@@ -13319,6 +13409,7 @@
    "Skilled"
   ],
   "hp": 224,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 224,
   "name": "Mordric Ebonhand",
@@ -13536,6 +13627,7 @@
    "Draconic Flight"
   ],
   "hp": 31,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 31,
   "name": "Jasmindra Windbound",
@@ -13669,6 +13761,7 @@
    "Skilled"
   ],
   "hp": 244,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 244,
   "name": "Titus Battleglory",
@@ -13884,6 +13977,7 @@
    "Skilled"
   ],
   "hp": 184,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 184,
   "name": "Liora Dawnmend",
@@ -14089,6 +14183,7 @@
    "Magic Initiate (Wizard)"
   ],
   "hp": 37,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 37,
   "name": "Seraphine Wrathbound",
@@ -14218,6 +14313,7 @@
    "Rock Gnome Prestidigitation"
   ],
   "hp": 204,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 204,
   "name": "Fenn Wildstrider",
@@ -14396,6 +14492,7 @@
    "Darkvision"
   ],
   "hp": 164,
+  "initiative_extra": 6,
   "invocations": [],
   "max_hp": 164,
   "name": "Vaelin Felbrand",
@@ -14631,6 +14728,7 @@
    "Darkvision"
   ],
   "hp": 25,
+  "initiative_extra": 2,
   "invocations": [],
   "max_hp": 25,
   "name": "Alder Mistwalker",
@@ -14748,6 +14846,7 @@
    "Draconic Flight"
   ],
   "hp": 25,
+  "initiative_extra": 5,
   "invocations": [],
   "max_hp": 25,
   "name": "Raven Duskrunner",
@@ -14847,6 +14946,7 @@
    "Relentless Endurance"
   ],
   "hp": 34,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 34,
   "name": "Bramble Hollowguard",
@@ -14947,6 +15047,7 @@
    "Tough"
   ],
   "hp": 31,
+  "initiative_extra": 2,
   "invocations": [],
   "max_hp": 31,
   "name": "Talon Swiftarrow",
@@ -15056,6 +15157,7 @@
    "Stonecunning"
   ],
   "hp": 31,
+  "initiative_extra": 2,
   "invocations": [],
   "max_hp": 31,
   "name": "Frost Icevane",
@@ -15157,6 +15259,7 @@
    "Darkvision"
   ],
   "hp": 31,
+  "initiative_extra": 2,
   "invocations": [],
   "max_hp": 31,
   "name": "Vex Shadowmark",
@@ -15247,6 +15350,7 @@
    "Darkvision"
   ],
   "hp": 139,
+  "initiative_extra": 6,
   "invocations": [],
   "max_hp": 139,
   "name": "Wraith Grimscar",
@@ -15340,6 +15444,7 @@
    "Darkvision"
   ],
   "hp": 122,
+  "initiative_extra": 10,
   "invocations": [],
   "max_hp": 122,
   "name": "Isabeau Quickblade",
@@ -15435,6 +15540,7 @@
    "Skilled"
   ],
   "hp": 110,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 110,
   "name": "Nyssa Voidwhisper",
@@ -15703,6 +15809,7 @@
    "Draconic Flight"
   ],
   "hp": 37,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 37,
   "name": "Pyrrhus Scaleheart",
@@ -15873,6 +15980,7 @@
    "Skilled"
   ],
   "hp": 24,
+  "initiative_extra": 0,
   "invocations": [
    "Eldritch Mind",
    "Agonizing Blast",
@@ -16014,6 +16122,7 @@
    "Skilled"
   ],
   "hp": 115,
+  "initiative_extra": 0,
   "invocations": [
    "Armor of Shadows",
    "Agonizing Blast",
@@ -16243,6 +16352,7 @@
    "Skilled"
   ],
   "hp": 115,
+  "initiative_extra": 0,
   "invocations": [
    "Armor of Shadows",
    "Agonizing Blast",
@@ -16454,6 +16564,7 @@
    "Darkvision"
   ],
   "hp": 20,
+  "initiative_extra": 2,
   "invocations": [],
   "max_hp": 20,
   "name": "Lithea Songblade",
@@ -16588,6 +16699,7 @@
    "Rock Gnome Prestidigitation"
   ],
   "hp": 202,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 202,
   "name": "Corvin Farsummon",
@@ -16869,6 +16981,7 @@
    "Darkvision"
   ],
   "hp": 20,
+  "initiative_extra": 2,
   "invocations": [],
   "max_hp": 20,
   "name": "Elowen Fatereader",
@@ -17015,6 +17128,7 @@
    "Darkvision"
   ],
   "hp": 202,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 202,
   "name": "Seraphine Silvertongue",
@@ -17320,6 +17434,7 @@
    "Skilled"
   ],
   "hp": 202,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 202,
   "name": "Mordecai Ashgrave",
@@ -17611,6 +17726,7 @@
    "Rock Gnome Prestidigitation"
   ],
   "hp": 202,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 202,
   "name": "Alistair Formbend",
@@ -17911,6 +18027,7 @@
    "Stonecunning"
   ],
   "hp": 27,
+  "initiative_extra": 2,
   "invocations": [],
   "max_hp": 27,
   "name": "Petra Gearhollow",
@@ -18032,6 +18149,7 @@
    "Stonecunning"
   ],
   "hp": 36,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 36,
   "name": "Obmar St\u00e5lsk\u00e4gg",
@@ -18146,6 +18264,7 @@
    "Naturally Stealthy"
   ],
   "hp": 27,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 27,
   "name": "Dessie",
@@ -18275,6 +18394,7 @@
    "Relentless Endurance"
   ],
   "hp": 38,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 38,
   "name": "Ymira Skullcrusher",
@@ -18340,6 +18460,7 @@
    "Powerful Build"
   ],
   "hp": 49,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 49,
   "name": "Dagny Evergrasp",
@@ -18418,6 +18539,7 @@
    "Celestial Revelation"
   ],
   "hp": 31,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 31,
   "name": "Iselle Moonweave",
@@ -18550,6 +18672,7 @@
    "Alert"
   ],
   "hp": 24,
+  "initiative_extra": 2,
   "invocations": [],
   "max_hp": 24,
   "name": "Thomas",
@@ -18675,6 +18798,7 @@
    "Forest Gnome Speak with Animals"
   ],
   "hp": 183,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 183,
   "name": "Tobias Greyquill",
@@ -18910,6 +19034,7 @@
    "Lucky"
   ],
   "hp": 24,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 24,
   "name": "Thomas",
@@ -19019,6 +19144,7 @@
    "Magic Initiate (Wizard)"
   ],
   "hp": 31,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 31,
   "name": "Clover",
@@ -19155,6 +19281,7 @@
    "Skill Versatility"
   ],
   "hp": 24,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 24,
   "name": "Thomas",
@@ -19277,6 +19404,7 @@
    "Specialized Design"
   ],
   "hp": 39,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 39,
   "name": "Thaddeus Loreweaver",
@@ -19438,6 +19566,7 @@
    "Stonecunning"
   ],
   "hp": 43,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 43,
   "name": "Gabriel Greybeard",
@@ -19582,6 +19711,7 @@
    "Darkvision"
   ],
   "hp": 30,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 30,
   "name": "Solenne Brightward",
@@ -19726,6 +19856,7 @@
    "Naturally Stealthy"
   ],
   "hp": 27,
+  "initiative_extra": 2,
   "invocations": [],
   "max_hp": 27,
   "name": "Maggie",
@@ -19854,6 +19985,7 @@
    "Forest Gnome Speak with Animals"
   ],
   "hp": 30,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 30,
   "name": "Ursaline Nightpelt",
@@ -19992,6 +20124,7 @@
    "Skilled"
   ],
   "hp": 37,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 37,
   "name": "Reynard Steelvow",
@@ -20064,6 +20197,7 @@
    "Stonecunning"
   ],
   "hp": 36,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 36,
   "name": "Osric Ironheart",
@@ -20136,6 +20270,7 @@
    "Stonecunning"
   ],
   "hp": 28,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 28,
   "name": "Talia Swiftguard",
@@ -20217,6 +20352,7 @@
    "Powerful Build"
   ],
   "hp": 27,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 27,
   "name": "Kivi J\u00e4tti",
@@ -20285,6 +20421,7 @@
    "Powerful Build"
   ],
   "hp": 24,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 24,
   "name": "Krag Stormfist",
@@ -20354,6 +20491,7 @@
    "Darkvision"
   ],
   "hp": 21,
+  "initiative_extra": 2,
   "invocations": [],
   "max_hp": 21,
   "name": "Umbra Silentfang",
@@ -20446,6 +20584,7 @@
    "Fiendish Legacy"
   ],
   "hp": 44,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 44,
   "name": "Edmund",
@@ -20585,6 +20724,7 @@
    "Skilled"
   ],
   "hp": 183,
+  "initiative_extra": 0,
   "invocations": [
    "Pact of the Blade"
   ],
@@ -20841,6 +20981,7 @@
    "Skilled"
   ],
   "hp": 244,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 244,
   "name": "Balder Sunoath",
@@ -21046,6 +21187,7 @@
    "Magic Initiate (Wizard)"
   ],
   "hp": 37,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 37,
   "name": "Nadia Ironvow",
@@ -21175,6 +21317,7 @@
    "Rock Gnome Prestidigitation"
   ],
   "hp": 204,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 204,
   "name": "Orin Packleader",
@@ -21346,6 +21489,7 @@
    "Alert"
   ],
   "hp": 28,
+  "initiative_extra": 2,
   "invocations": [],
   "max_hp": 28,
   "name": "Hanna",
@@ -21453,6 +21597,7 @@
    "Draconic Flight"
   ],
   "hp": 25,
+  "initiative_extra": 5,
   "invocations": [],
   "max_hp": 25,
   "name": "Nyx Shadowtracker",
@@ -21562,6 +21707,7 @@
    "Stonecunning"
   ],
   "hp": 31,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 31,
   "name": "Thum Schtock",
@@ -21680,6 +21826,7 @@
    "Darkvision"
   ],
   "hp": 31,
+  "initiative_extra": 2,
   "invocations": [],
   "max_hp": 31,
   "name": "Lysandra Nightblade",
@@ -21774,6 +21921,7 @@
    "Naturally Stealthy"
   ],
   "hp": 143,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 143,
   "name": "Kagen Voidstep",
@@ -21859,6 +22007,7 @@
    "Draconic Flight"
   ],
   "hp": 37,
+  "initiative_extra": 0,
   "invocations": [],
   "max_hp": 37,
   "name": "Ignatia Emberscale",
@@ -22035,6 +22184,7 @@
    "Skilled"
   ],
   "hp": 65,
+  "initiative_extra": 0,
   "invocations": [
    "Pact of the Blade",
    "Agonizing Blast",
@@ -22190,6 +22340,7 @@
    "Skilled"
   ],
   "hp": 24,
+  "initiative_extra": 0,
   "invocations": [
    "Eldritch Mind",
    "Agonizing Blast",
@@ -22316,6 +22467,7 @@
    "Darkvision"
   ],
   "hp": 20,
+  "initiative_extra": 2,
   "invocations": [],
   "max_hp": 20,
   "name": "Ilyana Bladesong",
@@ -22440,6 +22592,7 @@
    "Darkvision"
   ],
   "hp": 20,
+  "initiative_extra": 2,
   "invocations": [],
   "max_hp": 20,
   "name": "Percival Farsight",

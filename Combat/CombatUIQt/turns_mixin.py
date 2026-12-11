@@ -20,6 +20,7 @@ from PyQt6.QtWidgets import (
 from Combat.Definitions import Phase
 from Combat.Fight.fight import (
     INITIATIVE_KEY,
+    initiative_modifier,
     initiative_units,
     start_turn,
     unit_label,
@@ -205,7 +206,7 @@ class TurnsMixin(CombatWindowState):
         modifier). Used both while building the initiative screen from scratch
         and to append a row for a combatant added mid-setup via Add Combatant."""
         char = unit[0]
-        mod = ability_modifier_of(char, "DEX")
+        mod = initiative_modifier(char)
 
         row_widget = QWidget()
         row_layout = QHBoxLayout(row_widget)
@@ -291,7 +292,7 @@ class TurnsMixin(CombatWindowState):
         """Roll char's initiative (a summon with its own, summoned during the
         fight) and put it in the turn order by it (Fight.place_in_turn_order).
         Returns the roll."""
-        value = random.randint(1, 20) + ability_modifier_of(char, "DEX")
+        value = random.randint(1, 20) + initiative_modifier(char)
         self.fight.place_in_turn_order(char, value)
         return value
 
@@ -421,7 +422,7 @@ class TurnsMixin(CombatWindowState):
         return container
 
     def _roll_initiative(self, unit: list[dict]):
-        result = random.randint(1, 20) + ability_modifier_of(unit[0], "DEX")
+        result = random.randint(1, 20) + initiative_modifier(unit[0])
         inp = self._initiative_inputs[id(unit[0])]
         inp.setText(str(result))
         inp.setStyleSheet("background-color: #1a3a1a; border: 1px solid #2ecc71;")

@@ -30,16 +30,25 @@ from Combat.Arena.ranges import (
 )
 from Combat.Arena.senses import sees
 from Combat.Definitions import Phase
+from Combat.Effects.ability_scores import ability_modifier_of
 from Combat.Effects.hits import makes_critical_hit
 from Combat.Effects.sight import UNKNOWN, Seen
 from Combat.Fight.summoning import place_after_owners
 
 from .auras import aura_modifiers, pack_tactics, with_auras
+from .combatant import INITIATIVE_EXTRA_KEY
 from .health import DEAD, death_state
 
 # Each combatant's initiative roll this fight, once it's started. Not
 # logged ("_"): a fight continued from its log has only the turn order.
 INITIATIVE_KEY = "_initiative"
+
+
+def initiative_modifier(char: dict) -> int:
+    """What char adds to its initiative roll: its Dexterity modifier as it is
+    now (a Wild Shape form's, in one) and what it adds beyond that
+    (INITIATIVE_EXTRA_KEY: Alert's Proficiency Bonus)."""
+    return ability_modifier_of(char, "DEX") + char.get(INITIATIVE_EXTRA_KEY, 0)
 
 
 def initiative_units(chars: list[dict]) -> list[list[dict]]:

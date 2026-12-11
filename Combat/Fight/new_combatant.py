@@ -21,7 +21,8 @@ Combat/Fight/combatant.py (Combatant); a new key is declared there first
 """
 
 import Core.Definitions as Definitions
-from Combat.Fight.combatant import KnownSpell
+from Combat.Effects.ability_scores import ability_modifier_of
+from Combat.Fight.combatant import INITIATIVE_EXTRA_KEY, KnownSpell
 from Model.Character import Character
 from Model.Content.Spell import Spell
 from Model.Content.Weapon import AbstractWeapon
@@ -125,6 +126,11 @@ def combatant_from_stat_block(combatant: BasicCombatantData) -> dict:
                 "death_saves": combatant.death_saves,
             }
         )
+        if combatant.initiative_bonus is not None:
+            # The stat block's Initiative, which can be more than its Dexterity.
+            char[INITIATIVE_EXTRA_KEY] = combatant.initiative_bonus - (
+                ability_modifier_of(char, "DEX")
+            )
     return char
 
 
@@ -165,6 +171,8 @@ def combatant_from_character(character: Character) -> dict:
         },
         "damage_resistances": _damage_entries(character.damage_resistances()),
         "damage_immunities": _damage_entries(character.damage_immunities()),
+        INITIATIVE_EXTRA_KEY: character.calculate_initiative()
+        - character.get_ability_modifier(Definitions.Ability.DEXTERITY),
         "_is_player": True,
         "_stat_block": character,
         "_weapons_objects": list(character.weapons),
