@@ -9,6 +9,7 @@ from CharacterContent.Classes.BaseClasses.DruidBase import (
 )
 from Model.Grants import Grants
 from Core.Definitions import DruidSubclass2014, Skill
+from CharacterContent.Features.ClassFeatures.Druid import DruidFeatures
 from CharacterContent.Features.SubClassFeatures2014.Druid import DruidSporesFeatures
 from Model.Content.SpellList import SpellPick
 
@@ -22,7 +23,9 @@ class DruidSporesLevel3(ClassBuilder.SubclassLevel3):
     ) -> None:
         data.add_feature(DruidSporesFeatures.CircleSporesSpells())
         data.add_feature(DruidSporesFeatures.HaloOfSpores())
-        data.add_feature(DruidSporesFeatures.SymbioticEntity())
+        data.add_feature(
+            DruidSporesFeatures.SymbioticEntity(), extends=DruidFeatures.WildShape
+        )
 
 
 @attr.dataclass

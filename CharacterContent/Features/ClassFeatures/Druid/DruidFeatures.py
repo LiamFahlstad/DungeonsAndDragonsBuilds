@@ -397,15 +397,20 @@ class WildCompanion(Feature):
         )
 
     def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
+        familiar = "The familiar is Fey and disappears when you finish a Long Rest."
         return [
+            # Wild Companion extends Wild Shape, so this row spends its use.
             CombatEffect(
+                name="Wild Companion: Wild Shape",
                 spell="Find Familiar",
-                notes=(
-                    "It casts Find Familiar: spend a spell slot or a use of Wild"
-                    " Shape by hand.",
-                    "The familiar is Fey and disappears when you finish a Long Rest.",
-                ),
-            )
+                notes=(familiar,),
+            ),
+            CombatEffect(
+                name="Wild Companion: Spell Slot",
+                spell="Find Familiar",
+                spends_use=False,
+                notes=("Spend the spell slot by hand.", familiar),
+            ),
         ]
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

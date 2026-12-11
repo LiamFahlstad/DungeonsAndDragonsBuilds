@@ -192,7 +192,7 @@ def test_every_feature_of_the_party_is_described(sheet):
     [
         (Dessie, ["Shield (Magic Initiate)", "Tinker's Magic", "Jolt to Life"]),
         (Hanna, ["Portal Step", "Hunter's Mark (Favored Enemy)"]),
-        (Maggie, ["Wild Companion"]),
+        (Maggie, ["Wild Companion: Wild Shape", "Wild Companion: Spell Slot"]),
         (Thomas, ["Bardic Inspiration"]),
     ],
     ids=["Dessie", "Hanna", "Maggie", "Thomas"],
@@ -289,10 +289,17 @@ def test_favored_enemy_casts_hunters_mark_without_a_slot():
 
 
 def test_wild_companion_takes_the_action_and_says_what_it_costs():
-    row = _rows(Maggie)["Wild Companion"]
-    assert row.action_cost == "Action"
-    assert not row.counts_uses  # a slot or a Wild Shape use, by hand
-    assert "spell slot or a use of Wild Shape" in row.note
+    """ "As a Magic action, you can expend a spell slot or a use of Wild
+    Shape to cast the Find Familiar spell": a row for each, the first
+    spending Wild Shape's use (DI-037), the second leaving the slot to the
+    GM."""
+    rows = _rows(Maggie)
+    by_wild_shape = rows["Wild Companion: Wild Shape"]
+    by_slot = rows["Wild Companion: Spell Slot"]
+    assert by_wild_shape.action_cost == by_slot.action_cost == "Action"
+    assert by_wild_shape.counts_uses and by_wild_shape.feature_name == "Wild Shape"
+    assert not by_slot.counts_uses
+    assert "Spend the spell slot by hand" in by_slot.note
 
 
 def test_wild_shape_is_left_to_its_own_menu():

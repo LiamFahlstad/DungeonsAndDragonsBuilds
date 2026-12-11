@@ -62,7 +62,7 @@ class DruidLevel2(ClassBuilder.BaseClassLevel2):
         data: Grants,
     ) -> None:
         data.add_feature(DruidFeatures.WildShape(known_forms=self.known_forms))
-        data.add_feature(DruidFeatures.WildCompanion())
+        data.add_feature(DruidFeatures.WildCompanion(), extends=DruidFeatures.WildShape)
         data.add_spell(self.spell, source=SpellSource.CHOSEN)
 
 

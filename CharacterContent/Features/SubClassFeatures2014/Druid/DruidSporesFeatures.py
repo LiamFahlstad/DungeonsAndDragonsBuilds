@@ -1,4 +1,6 @@
-from Core.Definitions import Ability, CharacterClass, Condition
+from Core.Definitions import Ability, CharacterClass, Condition, DamageType
+from Model.Content.CombatEffect import CombatCondition, CombatEffect, CombatHitPoints
+from Model.Content.CombatModifiers import AttackKind, ExtraDamageOnHit, Note
 from Model.Content.Feature import (
     Feature,
     FeatureUses,
@@ -181,6 +183,36 @@ class SymbioticEntity(Feature):
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.SELF
+
+    def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
+        # Symbiotic Entity extends Wild Shape, so using it spends Wild
+        # Shape's use.
+        druid_level = character.get_class_level(CharacterClass.DRUID)
+        return [
+            CombatEffect(
+                targets_self=True,
+                temp_hp=CombatHitPoints(Dice(bonus=4 * druid_level)),
+                conditions=(
+                    CombatCondition(
+                        "Symbiotic Entity",
+                        duration_seconds=10 * 60,
+                        modifiers=(
+                            ExtraDamageOnHit(
+                                "1d6",
+                                DamageType.NECROTIC,
+                                AttackKind.WEAPON,
+                                when="it's a melee weapon attack",
+                            ),
+                            Note("Halo of Spores rolls its damage die twice"),
+                        ),
+                    ),
+                ),
+                notes=(
+                    "It ends early when these Temporary Hit Points are gone or"
+                    " you use Wild Shape again: take the badge off then.",
+                ),
+            )
+        ]
 
 
 class FungalInfestation(Feature):
