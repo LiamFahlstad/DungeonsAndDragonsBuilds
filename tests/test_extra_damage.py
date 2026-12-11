@@ -348,7 +348,8 @@ def test_re_adding_a_badge_by_hand_keeps_its_caster(fight):
     _mark(ui, pirate, tiger)
     ui._select_character(bugbear)
     ui._add_custom_condition("Hunter's Mark", targets=[tiger])
-    assert find_effect(tiger, "Hunter's Mark")["caster"] == "Pirate"
+    mark = find_effect(tiger, "Hunter's Mark")
+    assert mark is not None and mark["caster"] == "Pirate"
 
 
 def test_the_extra_damage_line_is_for_the_gm(fight, monkeypatch):
@@ -602,6 +603,20 @@ def test_a_monsters_action_adds_the_mark_to_its_hit(fight, monkeypatch):
     assert "Pirate's Hunter's Mark: +4 Force (1d6)" in ui._action_result_label.text()
 
 
+def test_a_monsters_critical_hit_doubles_the_marks_dice(fight, monkeypatch):
+    """A Critical Hit rolls the attack's damage dice twice (Critical Hits),
+    the mark's 1d6 among them: the Bite's 3 + 4 and the mark's 5 + 6."""
+    ui, pirate, tiger, _ = fight
+    _mark(ui, pirate, tiger)
+    _dice(monkeypatch, d20s=(20, 1), d6s=(3, 4, 5, 6))
+    ui._roll_action(_bite(), pirate)
+    assert ui.damage_input.text() == "7 Piercing + 11 Force"
+    assert (
+        "Pirate's Hunter's Mark: +11 Force (2d6, critical hit)"
+        in ui._action_result_label.text()
+    )
+
+
 def test_another_monsters_action_adds_nothing(fight, monkeypatch):
     ui, pirate, tiger, bugbear = fight
     _mark(ui, pirate, tiger)
@@ -737,6 +752,21 @@ def test_a_damage_total_typed_over_the_pick_gets_none(paladin, monkeypatch):
     assert _damage_lines(ui) == [
         "[Edmund's turn] Tiger takes 12 Slashing damage from Edmund"
     ]
+
+
+def test_a_picks_damage_edited_to_other_dice_still_gets_divine_favor(
+    paladin, monkeypatch
+):
+    """Damage with dice is still rolled here, not a total from the table:
+    the Longsword edited to 1d8 + 6 (a 2: 8 Slashing) keeps Divine
+    Favor's 1d4 (a 2)."""
+    ui, _, tiger = paladin
+    dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
+    _pick(dlg, "Longsword")
+    dlg.findChild(QLineEdit, "effectDamage").setText("1d8 + 6 Slashing")
+    _apply(dlg)
+    assert any("Edmund's Divine Favor: +2 Radiant (1d4)" in e for e in _events(ui))
+    assert tiger["hp"] == 30 - 8 - 2
 
 
 def test_each_time_of_a_picked_weapon_gets_divine_favor(paladin, monkeypatch):

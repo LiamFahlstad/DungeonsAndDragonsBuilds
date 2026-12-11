@@ -265,7 +265,9 @@ def test_an_ally_joins_the_next_fight_as_the_last_one_left_it(tmp_path):
 def test_an_ally_at_0_hp_is_dying_not_dead_and_stays_down(tmp_path):
     ui = _ui(tmp_path)
     _fight(ui, DEN)
-    _hit_greypaw(ui, 99)
+    # Exactly its Hit Points: damage left over equal to its maximum would
+    # kill it outright (Instant Death).
+    _hit_greypaw(ui, _char(ui, GREYPAW)["hp"])
     assert ui._char_death_state(_char(ui, GREYPAW)) == "dying"
     ui._load_encounter(LAIR, restart=False)
     assert _char(ui, GREYPAW)["hp"] == 0

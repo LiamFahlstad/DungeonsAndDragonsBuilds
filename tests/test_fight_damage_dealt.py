@@ -40,6 +40,12 @@ def _step(*chars: dict) -> Step:
     return Step(fight, RecordingLogger(), ScriptedAsker())
 
 
+def _logged(step: Step) -> list[str]:
+    """The lines the step's RecordingLogger was given."""
+    assert isinstance(step.logger, RecordingLogger)
+    return step.logger.texts
+
+
 def _hit(step, target, amount, source=None, *, critical=False, state="alive"):
     return deal_damage(
         step,
@@ -66,7 +72,7 @@ def test_damage_while_concentrating_owes_a_constitution_save():
 
     assert dealt.taken == 7 and wizard["hp"] == 13
     assert dealt.concentration_save
-    assert "Wizard takes 7 Slashing damage from Ogre" in step.logger.texts
+    assert "Wizard takes 7 Slashing damage from Ogre" in _logged(step)
 
 
 def test_dropping_to_0_knocks_a_player_out_and_ends_concentration():
@@ -99,11 +105,9 @@ def test_a_remainder_past_0_of_the_hit_point_maximum_kills_outright():
 
     assert wizard["death_saves_fail"] == 3
     assert "Unconscious" not in wizard["conditions"]
-    logger = step.logger
-    assert isinstance(logger, RecordingLogger)
     assert (
         "Wizard dies: 20 damage past 0 HP is at least their Hit Point maximum"
-        in logger.texts
+        in _logged(step)
     )
 
 
@@ -146,7 +150,7 @@ def test_a_summon_that_vanishes_at_0_leaves_the_fight():
     assert drake not in step.fight.characters
     assert drake not in step.fight.initiative_order
     assert step.result.removed == [drake]
-    assert "Drake drops to 0 HP and vanishes" in step.logger.texts
+    assert "Drake drops to 0 HP and vanishes" in _logged(step)
 
 
 def test_temporary_hit_points_dont_stack():
