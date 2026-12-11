@@ -501,12 +501,12 @@ class Feature(Effect):
         return None
 
     def regained_on(self, character: CharacterView) -> "RegainedOn | None":
-        """Override to return when this feature's expended resource (uses, hit
-        points, etc.) is regained (e.g. a short rest, long rest, or an
-        initiative roll), so the value can be reused anywhere it's needed
-        instead of being re-parsed from prose. Return None (default) for
-        features with nothing to regain."""
-        return None
+        """When this feature's expended resource comes back, which the combat
+        rests read: by default when its uses all do (uses.regain_all), None
+        for a feature without uses. Override it for a resource other than
+        uses (hit points), or one that comes back sooner than all of it
+        (Wild Shape: one use on a Short Rest)."""
+        return self.uses.regain_all if self.uses is not None else None
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         """Override to return what this feature's effect can be aimed at

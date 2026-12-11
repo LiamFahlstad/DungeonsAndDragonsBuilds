@@ -47,6 +47,16 @@ def test_wild_shape_gets_one_expended_use_back_on_a_short_rest():
     assert druid["feature_uses_used"]["Wild Shape"] == 1
 
 
+def test_a_feature_regains_its_uses_on_the_rest_its_uses_say():
+    """Hexblade's Curse: "You can't use this feature again until you finish a
+    short or long rest." Its uses say so (regain_all), and that's enough."""
+    warlock = _player("Y2014WarlockHexbladeDravenCursebladeCharacterBuilder")
+    warlock["feature_uses_used"] = {"Hexblade's Curse": 1}
+    regained = regain_feature_uses(warlock, SHORT_REST_CADENCES, RegainedOn.SHORT_REST)
+    assert regained == ["Hexblade's Curse"]
+    assert warlock["feature_uses_used"]["Hexblade's Curse"] == 0
+
+
 def test_an_extension_with_its_own_uses_gets_them_back():
     # Dreaded Appearance is granted as an extension (not in
     # "_feature_objects"), with uses of its own back on a Short or Long Rest.
