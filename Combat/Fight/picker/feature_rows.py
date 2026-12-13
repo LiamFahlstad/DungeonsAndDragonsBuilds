@@ -36,7 +36,13 @@ def feature_uses(char: dict, feature, sheet) -> Uses | None:
     if feature.uses is None:
         return None
     most = feature.number_of_uses(sheet) if sheet is not None else feature.uses.max_uses
-    used = char.get("feature_uses_used", {}).get(feature.name, 0)
+    return counted_uses(char, feature.name, most)
+
+
+def counted_uses(char: dict, name: str, most: int) -> Uses:
+    """The uses left of `most` that char counts as `name` (a feature, or a
+    row that counts its own), from its char["feature_uses_used"]."""
+    used = char.get("feature_uses_used", {}).get(name, 0)
     return Uses(max(most - used, 0), most)
 
 
@@ -170,9 +176,7 @@ def described_feature_options(
     if effect.uses_per_long_rest:
         # Its own count, not the feature's (Fey Touched's free castings).
         counted_as, counts_uses = effect.name, True
-        used = char.get("feature_uses_used", {}).get(counted_as, 0)
-        most = effect.uses_per_long_rest
-        uses = Uses(max(most - used, 0), most)
+        uses = counted_uses(char, counted_as, effect.uses_per_long_rest)
     else:
         counts_uses = owner.uses is not None and effect.spends_use
         uses = feature_uses(char, owner, sheet) if counts_uses else None

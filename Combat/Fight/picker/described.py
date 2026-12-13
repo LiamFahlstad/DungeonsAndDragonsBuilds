@@ -9,7 +9,12 @@ import attr
 
 from Core.Dice import Dice, step_at
 from Model.Content.CombatArea import CombatArea
-from Model.Content.CombatEffect import CombatCondition, CombatDamage, CombatEffect
+from Model.Content.CombatEffect import (
+    CombatCondition,
+    CombatDamage,
+    CombatEffect,
+    EffectRoll,
+)
 from Model.Creatures.MonsterAbilities import AttackDistances
 
 from ..monster_actions import DamageRoll
@@ -70,8 +75,8 @@ def described_option(
     adds (None: not known), `level` the spell's (0: nothing upcasts). `lead`
     goes before its numbers in the row (a feature's uses), `lead_notes` after
     its own notes, and `fields` straight onto the EffectOption."""
-    is_save = effect.roll == "save"
-    is_attack = effect.roll == "attack"
+    is_save = effect.roll == EffectRoll.SAVE
+    is_attack = effect.roll == EffectRoll.ATTACK
     ability = effect.save_ability.short_name if effect.save_ability else None
     dc = None
     if is_save:

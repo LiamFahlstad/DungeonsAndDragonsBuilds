@@ -8,7 +8,7 @@ from functools import lru_cache
 from CharacterContent.Spells.SpellFactory import SpellFactory
 from Core.Dice import Dice
 from Model.Content.CombatAdjustments import EffectSource, adjusted
-from Model.Content.CombatEffect import CombatEffect
+from Model.Content.CombatEffect import CombatEffect, EffectRoll
 
 from ..monster_actions import DamageRoll
 from ..saves import (
@@ -118,8 +118,10 @@ def _described_spell_options(
     (weapon_rows.py: True Strike)."""
     casts = effect.spends_use
     source = EffectSource(spell.name, spell=spell, with_slot=casts and spell.level > 0)
-    dc = _spell_save_dc(spell, who) if effect.roll == "save" else None
-    bonus = _spell_attack_bonus(spell, who) if effect.roll == "attack" else None
+    dc = _spell_save_dc(spell, who) if effect.roll == EffectRoll.SAVE else None
+    bonus = (
+        _spell_attack_bonus(spell, who) if effect.roll == EffectRoll.ATTACK else None
+    )
     slot = spell_slot_choices(who, spell.level)[0][1] if casts else None
     no_slot = []
     if casts and spell.level and has_slots(who) and slot is None:

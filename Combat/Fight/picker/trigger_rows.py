@@ -21,7 +21,7 @@ from ..saves import (
     condition_names,
 )
 from .effect_options import effect_options
-from .feature_rows import feature_options, feature_uses, row_uses_most
+from .feature_rows import counted_uses, feature_options, feature_uses, row_uses_most
 from .row_notes import plus, regain_text
 from .spell_rows import spell_named, spell_options
 from .weapon_rows import after_its_weapon
@@ -161,14 +161,10 @@ def _trigger_row_uses(char: dict, option: EffectOption) -> Uses | None:
     uses, or a monster's limited action (none left once it's spent). None
     when it spends nothing counted."""
     if option.kind == FEATURE and option.counts_uses:
-        sheet = char.get("_stat_block")
         name = option.feature_name or option.name
-        features = list(char.get("_feature_objects") or [])
-        if sheet is not None:
-            features += list(sheet.iter_features_with_extensions())
-        feature = next((f for f in features if f.name == name), None)
+        feature = owned_feature(char, name)
         if feature is not None:
-            uses = feature_uses(char, feature, sheet)
+            uses = feature_uses(char, feature, char.get("_stat_block"))
             if uses is None or option.uses_spent == 1:
                 return uses
             # As many uses of the row as its cost allows (2 Focus Points each).
@@ -176,8 +172,7 @@ def _trigger_row_uses(char: dict, option: EffectOption) -> Uses | None:
         most = row_uses_most(char, name)  # its own count (Magic Initiate's Shield)
         if most is None:
             return None
-        used = char.get("feature_uses_used", {}).get(name, 0)
-        return Uses(max(most - used, 0), most)
+        return counted_uses(char, name, most)
     action = option.monster_action
     if action is not None and action.is_limited:
         return Uses(0, 1) if is_spent(char, action) else Uses(1, 1)

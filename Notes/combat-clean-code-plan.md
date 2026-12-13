@@ -199,7 +199,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Campaigns | 4 | Close the area: full suite, review | **Done** 2026-12-13 (R48) |
 | Picker | 0 | Safety net: goldens, test and pyright baseline | **Done** 2026-12-13 |
 | Picker | 1 | Into a `Fight/picker/` package (the UI plan's 9a) | **Done** 2026-12-13 (R51): `effect_options.py` 1,936 → 179 lines beside ten modules, the longest `effect_text.py` 502 |
-| Picker | 2 | One rule, one place: a feature by name, a row's own uses, actions by name, `EffectRoll` members | Not started |
+| Picker | 2 | One rule, one place: a feature by name, a row's own uses, actions by name, `EffectRoll` members | **Done** 2026-12-13 |
 | Picker | 3 | Action costs by member (CS-046's picker part) | Not started |
 | Picker | 4 | Named records for the results | Not started |
 | Picker | 5 | Types for the parameters | Not started |
@@ -2029,7 +2029,16 @@ goldens are unchanged; 1,897 tests pass; pyright is clean on
 - `EffectRoll.SAVE` and `EffectRoll.ATTACK` instead of the text.
 
 **Verify:** goldens; the picker tests; pyright.
-**Status:** not started.
+**Status:** done 2026-12-13 as designed. `trigger_rows._trigger_row_uses`
+finds its feature with `owned_feature`; `feature_rows.counted_uses(char,
+name, most)` is the uses left of what char counts by name, read by
+`feature_uses`, a row with its own count and a triggered row's;
+`monster_rows.actions_by_name` (the first of a name wins) is read by
+`effect_options` and `opportunity_attack_row`, and `_NAME_ALONE` is
+private again. None of the 559 stat blocks has two Actions of one name, so
+the Opportunity Attack row picks the same action. The six comparisons use
+`EffectRoll`'s members. Goldens unchanged; 1,897 tests pass; pyright
+clean on `Combat/Fight`.
 
 ### Step 3: Action costs by member
 
@@ -2247,7 +2256,9 @@ Not in scope (and why): ...
   The split script also showed `_ANY_UPCAST` and `_with_cantrip_level`
   crossing modules, which the design's list missed. The UI plan's 9a row
   for `effect_options.py` is done by it; its file-size allowlist entry is
-  gone.
+  gone. Process note: `git mv` leaves the moves staged, and a commit plan
+  refuses a path with staged changes of its own; `git restore --staged`
+  them before handing the commit over.
 - 2026-12-08, R1: Q2 settled by counting. A scratchpad script counts the
   Signals table's patterns per area (per 1,000 lines: Effects 52, Fight 49,
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also

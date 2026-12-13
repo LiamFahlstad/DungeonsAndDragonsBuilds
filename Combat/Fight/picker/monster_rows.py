@@ -3,9 +3,10 @@ each, the spells it casts, the other action it makes or uses, or only the
 use it spends (its recharge, uses per day or legendary actions)."""
 
 import re
+from collections.abc import Iterable
 from dataclasses import replace
 
-from Model.Content.CombatEffect import CombatEffect
+from Model.Content.CombatEffect import CombatEffect, EffectRoll
 from Model.Content.CombatTriggers import TriggerEvent
 
 from ..monster_actions import MonsterAction, is_spent, legendary_actions_left
@@ -87,7 +88,7 @@ def _described_monster_option(
         when.append("once per turn")
     if trigger.when:
         when.append(f"if {trigger.when}")
-    if effect.roll == "save":
+    if effect.roll == EffectRoll.SAVE:
         when.insert(0, option.summary)
     return replace(option, summary=", ".join(when))
 
@@ -174,7 +175,18 @@ def _without_slot_note(note: str) -> str:
 
 
 # An ability's name without its "(Recharge 5-6)", for its row's name.
-NAME_ALONE = re.compile(r"\s*\(.*")
+_NAME_ALONE = re.compile(r"\s*\(.*")
+
+
+def actions_by_name(actions: Iterable[MonsterAction]) -> dict[str, MonsterAction]:
+    """`actions` by their name alone, in lower case, recharge and cost left
+    off. The first of a name wins: a legendary action named after the attack
+    it makes ("Molten Strike (Costs 3 Actions)") mustn't stand in for that
+    attack, or it finds itself and has nothing to roll."""
+    by_name: dict[str, MonsterAction] = {}
+    for action in actions:
+        by_name.setdefault(_NAME_ALONE.sub("", action.name).lower(), action)
+    return by_name
 
 
 def _action_it_uses(
@@ -201,7 +213,7 @@ def _as_other_action(
         else _monster_action_option(char, other)
     )
     row_name, unavailable = _availability(char, action, action.name)
-    base = NAME_ALONE.sub("", other.name)
+    base = _NAME_ALONE.sub("", other.name)
     doing = f"makes one {base} attack" if other.to_hit is not None else f"uses {base}"
     note = f"It {doing}." + (f" {used.note}" if used.note else "")
     if action.moves_first:

@@ -17,11 +17,11 @@ from CharacterContent.Spells.SpellFactory import SpellFactory
 from Model.Content.CombatModifiers import AttackKind
 from Model.Content.StandardActions import standard_action_effects, standard_action_rules
 
-from ..monster_actions import MonsterAction, monster_actions, parse_action
+from ..monster_actions import monster_actions, parse_action
 from ..saves import ATTACK_ROLL, EffectOption, STANDARD_ACTION
 from .described import described_option
 from .feature_rows import feature_options
-from .monster_rows import NAME_ALONE, monster_action_options
+from .monster_rows import actions_by_name, monster_action_options
 from .spell_rows import is_applicable, spell_options
 from .weapon_rows import weapon_options, wielded_weapons
 
@@ -70,13 +70,7 @@ def effect_options(
     ]
     if described_traits:
         sections.append((TRAITS, described_traits))
-    # The first of a name wins: a legendary action named after the attack it
-    # makes ("Molten Strike (Costs 3 Actions)") mustn't stand in for that
-    # attack, or it finds itself and has nothing to roll (DI-081).
-    by_name: dict[str, MonsterAction] = {}
-    for _, actions in sections:
-        for action in actions:
-            by_name.setdefault(NAME_ALONE.sub("", action.name).lower(), action)
+    by_name = actions_by_name(a for _, actions in sections for a in actions)
     categories = [
         (
             title,
@@ -149,7 +143,7 @@ def opportunity_attack_row(char: dict) -> str:
         if weapon.is_unarmed_strike:
             return weapon.name
     actions = dict(monster_actions(char)).get("Actions", [])
-    by_name = {NAME_ALONE.sub("", a.name).lower(): a for a in actions}
+    by_name = actions_by_name(actions)
     attacks = [a for a in actions if a.to_hit is not None]
     for action in sorted(attacks, key=lambda a: a.attack_kind is None):
         if action.attack_kind is AttackKind.RANGED:

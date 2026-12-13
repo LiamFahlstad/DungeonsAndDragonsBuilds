@@ -22,7 +22,7 @@ import attr
 from Combat.Definitions import ActionCost
 from Core.Dice import Dice
 from Core.Weapons import WeaponDamageRolls
-from Model.Content.CombatEffect import WeaponAttack
+from Model.Content.CombatEffect import EffectRoll, WeaponAttack
 from Model.Content.CombatTriggers import TriggerAim, TriggerEvent
 from Model.Content.UnarmedStrikeEffects import (
     UNARMED_STRIKE_RULES,
@@ -92,7 +92,7 @@ def _mastery_options(char: dict, weapon: AbstractWeapon, sheet) -> list[EffectOp
             name=weapon.name,
             kind=WEAPON,
             tooltip=MASTERY_RULES[mastery],
-            weapon_attack=effect.roll == "attack" or None,
+            weapon_attack=effect.roll == EffectRoll.ATTACK or None,
         )
         trigger = effect.trigger
         assert trigger is not None

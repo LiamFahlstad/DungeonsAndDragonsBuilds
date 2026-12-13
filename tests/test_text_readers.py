@@ -91,7 +91,7 @@ TEXT_READERS: dict[tuple[str, str], str] = {
     ("Combat/Fight/public_log.py", "_event_lines"): "log",
     ("Combat/Fight/picker/monster_rows.py", "_without_slot_note"): "log",
     # An ability's name without its "(Recharge 5-6)", for its row's name.
-    ("Combat/Fight/picker/monster_rows.py", "NAME_ALONE"): "log",
+    ("Combat/Fight/picker/monster_rows.py", "_NAME_ALONE"): "log",
     ("Combat/Logs/encounter_log.py", "TURN_PREFIX"): "log",
     # A Wild Shape form's shown senses say the Druid's Passive Perception.
     ("Combat/Fight/wild_shape.py", "_PASSIVE_PERCEPTION"): "log",
