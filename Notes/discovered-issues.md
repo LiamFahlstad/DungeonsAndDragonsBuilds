@@ -506,6 +506,16 @@ python .claude/skills/combat-effects/combat_effects.py draft --level 1 --out <di
 **History**
 - 2026-12-13 main-session: found
 
+### DI-159 · Combat UI: a Grappled creature dragged into a kept area is logged as entering it twice, the second time as 'moved onto'
+- **Status:** open
+- **Area:** combat-simulator
+- **Where:** `Combat/Fight/moves.py:188`
+
+relocate() takes the walker's 'before' (who_is_in) before drag() runs, and drag() calls relocate() for the held creature, which logs 'Goblin enters Clover's Moonbeam.' and records it (ENTERS). The walker's own 'after' then sees the dragged creature as newly in too, so the same line is logged again, put in the status again, and a second AreaEntered goes out as MOVED_ONTO (the window's _offer_area_prompt dedups the button, so only the log/status show it). Probe: Edmund at F6 grappling a Goblin at G6, Moonbeam (5-ft. Cylinder) on G9; move_combatant(step, edmund, Cell(5, 8)) logs 'Goblin enters Clover's Moonbeam.' twice. Same at HEAD 6d3b9b7d (ArenaMixin._relocate), so not caused by the R46 move. Fix: take the walker's 'before' after the drag, or leave out of the walker's entered() whoever drag() moved.
+
+**History**
+- 2026-12-13 code-reviewer: found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount
