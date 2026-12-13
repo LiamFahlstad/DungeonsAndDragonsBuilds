@@ -486,6 +486,7 @@ Fix: use !r for every text field (`combatant_type={monster.get('name', '')!r}`, 
 
 **History**
 - 2026-12-05 code-smell-hunter: found
+- 2026-12-13 main-session: Left open by the clean-code Tools area (closed 2026-12-13): it waits for DI-156, since fixing the quoting means regenerating, and today's generator doesn't reproduce the committed CR_*/monsters.py. The hand-quoted fields are still in generate_monster_class's f-string (combatant_type, cr, ac_note, hp_formula, senses, languages).
 
 ### CS-057 · picker_names takes 'a combat dict or a stat block' and probes the stat block by computed getattr, but no caller passes one
 - **Status:** open

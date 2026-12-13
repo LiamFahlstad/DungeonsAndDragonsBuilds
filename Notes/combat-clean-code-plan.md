@@ -133,7 +133,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | `Combat/Fight/` | 39 files, ~10,000 lines | 49 | step 5.4 is still moving code in | Not inventoried |
 | `Combat/` loose modules (`Summons.py`, `EncounterLogs.py`, `EncounterDifficulty.py`, `WildShape.py`, `Combatants.py`, `EncounterConfig.py`, `PlayerCombatant.py`, `PlayerLog.py`, `PartyAllies.py`, `Scenario*.py`, `Campaign.py`, `LogFiles.py`, `Definitions.py`) | 16 files, ~3,100 lines | 21 | step 10b moves them into packages: this area's Step 1 does it (R26) | **Done** (2026-12-13, R37): `Logs/`, `Encounters/`, `Data/` (14 files) and three `Fight/` modules, 3,037 lines |
 | `Combat/Campaigns/` | 7 files, ~500 lines | 2 | step 10 touches its content | Not inventoried |
-| `Combat/Tools/` | 9 files, ~2,900 lines | 12 | step 11f, step 12 | **In progress** (2026-12-13, R38): inventoried, Steps 1-10 designed |
+| `Combat/Tools/` | 9 files, ~2,900 lines | 12 | step 11f, step 12 | **Done** (2026-12-13, R45): 10 files, 3,146 lines (`monster_stats.py` new) |
 | `Combat/CombatUIQt/` | 44 files, ~19,400 lines | 38 | steps 6, 7, 9b, 10d own its structure | Not inventoried; after the UI plan's step 7 |
 | `Combat/Monsters/` (hand-maintained files only: `monsters_homebrew.py`, the marked `monsters.py`) | content | not counted | none | Not inventoried; content, mostly out of scope |
 | `Model/Creatures/MonsterAbilities/` | done | | none | Done: [monster-abilities-cleanup-plan.md](monster-abilities-cleanup-plan.md) |
@@ -190,7 +190,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Tools | 7 | generate_monsters in parts | **Done** 2026-12-13 |
 | Tools | 8 | monster_enum_format from the enums | **Done** 2026-12-13 (R44) |
 | Tools | 9 | Docstrings say what and when | **Done** 2026-12-13 |
-| Tools | 10 | Close the area: full suite, review, smells | Not started |
+| Tools | 10 | Close the area: full suite, review, smells | **Done** 2026-12-13 (R45) |
 
 ## Area: Combat/Effects/
 
@@ -1760,7 +1760,20 @@ data.
 Full suite; a `code-reviewer` pass on the area's commits; close CS-058, note
 CS-004 and CS-055; this area's row is **Done**.
 
-**Status:** not started.
+**Status:** done 2026-12-13 (R45). The full suite passes (13,172 passed, 7
+skipped, 19 xfailed). The `code-reviewer` pass over `13aabd8a..bb974644`
+found no unlisted behaviour change and no missed caller, and six small
+things, all fixed here: a stale "monster_score.py's ATTRS" comment in the
+distributions template; `check_monster.py`'s dmg/dpr comment left above
+an unrelated import; a local `html` in the player report's `main` that
+hid the `html` module; the report's `(label, key)` and `(heading, key,
+css_class)` tuples and `detail_sections`' pairs, now `CardStat`, `BarStat`
+and `DetailSection`; tuple notation in two parser docstrings; and
+`MONSTERS_DIR` defined twice (`generate_monsters` imports it from
+`monster_stats`). The snapshot differs from the baseline only in that
+template comment, and the distributions HTML's size by the 5 bytes it
+adds. CS-058 was fixed in Step 4 and CS-004 noted there. CS-055 stays
+open with a note: it waits for DI-156.
 
 ## Area template
 
@@ -1892,6 +1905,12 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-13, R45: the Combat/Tools area is done. Its ten steps are
+  pushed (158010e9 to bb974644, then the review fixes). Two process notes
+  for the next area: comparing against HEAD with `git stash` is unsafe
+  while commit agents run (use `git show HEAD:<file>` into the
+  scratchpad), and two git-commit agents at once share a message file in
+  the scratchpad, so run them one at a time.
 - 2026-12-13, R44: Tools Step 8 done, with two changes. The size names
   (`_SIZE_NAMES`, a seventh hand copy) come from `CreatureSize` too. The
   derived condition map lacks the old map's "bloodied" and

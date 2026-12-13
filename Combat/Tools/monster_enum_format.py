@@ -174,7 +174,8 @@ _SIZE_OR_QUALIFIER_RE = re.compile(
 
 
 def parse_monster_type(raw: str) -> MonsterTypeText:
-    """'Medium Dragon (Metallic), Chaotic Good' -> (MEDIUM, 'Dragon (Metallic)', CHAOTIC_GOOD, flags).
+    """'Medium Dragon (Metallic), Chaotic Good' -> size MEDIUM, type_text
+    'Dragon (Metallic)', alignment CHAOTIC_GOOD.
 
     flags lists anything that couldn't be cleanly resolved (compound sizes like
     "Huge or Gargantuan" are reduced to their first/primary size and flagged).
@@ -228,9 +229,9 @@ def _singularize_creature_type(word: str) -> str:
 
 
 def parse_creature_type(raw: str) -> CreatureTypeText:
-    """'Dragon (Metallic)' -> (DRAGON, 'Metallic', []).
-    'Swarm of Tiny Beasts' -> (BEAST, 'Swarm of Tiny', []).
-    'swarm of Medium Fiends (Devil)' -> (FIEND, 'Swarm of Medium; Devil', []).
+    """'Dragon (Metallic)' -> type DRAGON, note 'Metallic'.
+    'Swarm of Tiny Beasts' -> type BEAST, note 'Swarm of Tiny'.
+    'swarm of Medium Fiends (Devil)' -> type FIEND, note 'Swarm of Medium; Devil'.
 
     The type is None when unparseable, e.g. a "Celestial or Fey or Fiend
     (Your Choice)" multi-type entry; the note carries the parenthetical

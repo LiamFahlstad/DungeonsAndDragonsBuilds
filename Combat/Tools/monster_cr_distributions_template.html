@@ -1122,7 +1122,7 @@
         entry.z = attr.invert ? -rawZ : rawZ;
         // DMG/DPR are still shown in the breakdown but excluded from the
         // score itself -- see the "scored: false" note by their ATTRS
-        // entries (kept in sync with monster_score.py's ATTRS).
+        // entries (kept in sync with monster_stats.py's ATTRIBUTES).
         if (attr.scored !== false) zs.push(entry.z);
       }
       breakdown.push(entry);

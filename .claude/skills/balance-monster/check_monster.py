@@ -41,7 +41,6 @@ from Combat.Tools.monster_stats import (  # noqa: E402
 BAND = (0.40, 0.60)
 MAX_ABILITIES = 4
 CR_TOLERANCE = 1.0
-# dmg/dpr are shown by monster_score.py but never scored, so they are never "what to tune".
 from Combat.Tools.generate_monsters import FIELDS_AFTER  # noqa: E402
 
 # The order generate_monsters.py emits, plus the optional homebrew-only `description`, which every
@@ -116,6 +115,7 @@ def check(m, is_homebrew, stats, attr_tiers, cr_nums, classes) -> bool:
         note = "OK" if abs(delta) <= CR_TOLERANCE else "CHECK cr= looks off"
         lines.append(f"  implied CR  {implied.text}   delta {delta:+.2f}  {note}")
 
+    # dmg/dpr are shown by monster_score.py but never scored, so they are never "what to tune".
     scored = [(r.attribute.label, r.z) for r in result.readings if r.z is not None and r.attribute.scored]
     top = sorted(scored, key=lambda item: abs(item[1]), reverse=True)[:3]
     lines.append("  outliers    " + ", ".join(f"{label} {z:+.1f}" for label, z in top))

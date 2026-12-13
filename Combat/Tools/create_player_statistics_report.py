@@ -62,26 +62,52 @@ def _stat_by_name(header: str, key: str, name: str) -> Column:
     return Column(header, lambda stats: stats.get(key, {}).get(name, 0))
 
 
-# The stats on each player's card, by label.
+@dataclass(frozen=True)
+class DetailSection:
+    """A detail table: its label and its columns."""
+
+    label: str
+    columns: list[Column]
+
+
+@dataclass(frozen=True)
+class CardStat:
+    """A stat on each player's card: its label and its key in the stats."""
+
+    label: str
+    key: str
+
+
+@dataclass(frozen=True)
+class BarStat:
+    """A stat the players are compared on in bars: its heading, its key in
+    the stats and its bars' CSS class."""
+
+    heading: str
+    key: str
+    css_class: str
+
+
+# The stats on each player's card.
 _CARD_STATS = (
-    ("Damage Dealt", "damage_dealt"),
-    ("Damage Taken", "damage_taken"),
-    ("Healing Done", "healing_done"),
-    ("Healing Received", "healing_received"),
-    ("Knockouts", "knockouts"),
-    ("Times Downed", "times_downed"),
-    ("Deaths", "deaths"),
-    ("Spells Cast", "spells_cast"),
-    ("Conditions Given", "conditions_given"),
-    ("Conditions Received", "conditions_received"),
+    CardStat("Damage Dealt", "damage_dealt"),
+    CardStat("Damage Taken", "damage_taken"),
+    CardStat("Healing Done", "healing_done"),
+    CardStat("Healing Received", "healing_received"),
+    CardStat("Knockouts", "knockouts"),
+    CardStat("Times Downed", "times_downed"),
+    CardStat("Deaths", "deaths"),
+    CardStat("Spells Cast", "spells_cast"),
+    CardStat("Conditions Given", "conditions_given"),
+    CardStat("Conditions Received", "conditions_received"),
 )
 
-# The stats compared in bars, by heading, each with its bar's CSS class.
+# The stats compared in bars.
 _BAR_STATS = (
-    ("Damage Dealt", "damage_dealt", "dealt"),
-    ("Damage Taken", "damage_taken", "taken"),
-    ("Healing Done", "healing_done", "heal"),
-    ("Spells Cast", "spells_cast", "spells"),
+    BarStat("Damage Dealt", "damage_dealt", "dealt"),
+    BarStat("Damage Taken", "damage_taken", "taken"),
+    BarStat("Healing Done", "healing_done", "heal"),
+    BarStat("Spells Cast", "spells_cast", "spells"),
 )
 
 _CSS = """
@@ -177,8 +203,8 @@ def summary_chips(log_data: dict, log: Path) -> list[str]:
     ]
 
 
-def detail_sections(player_stats: dict[str, dict]) -> list[tuple[str, list[Column]]]:
-    """The detail tables, by label, each its columns. Conditions and spells
+def detail_sections(player_stats: dict[str, dict]) -> list[DetailSection]:
+    """The detail tables. Conditions and spells
     get a column for each one some player gave, received or cast."""
     conditions = sorted(
         {
@@ -243,11 +269,11 @@ def detail_sections(player_stats: dict[str, dict]) -> list[tuple[str, list[Colum
         _stat("Deaths", "deaths"),
     ]
     return [
-        ("Damage", damage),
-        ("Healing", healing),
-        ("Conditions", condition_columns),
-        ("Spells", spell_columns),
-        ("Outcomes", outcomes),
+        DetailSection("Damage", damage),
+        DetailSection("Healing", healing),
+        DetailSection("Conditions", condition_columns),
+        DetailSection("Spells", spell_columns),
+        DetailSection("Outcomes", outcomes),
     ]
 
 
@@ -278,19 +304,19 @@ def table(columns: list[Column], player_stats: dict[str, dict]) -> str:
 def player_card(name: str, stats: dict) -> str:
     """A player's card in the party overview."""
     rows = [
-        f'<div class="stat-row"><span>{label}</span>'
-        f'<span class="value">{stats.get(key, 0)}</span></div>'
-        for label, key in _CARD_STATS
+        f'<div class="stat-row"><span>{stat.label}</span>'
+        f'<span class="value">{stats.get(stat.key, 0)}</span></div>'
+        for stat in _CARD_STATS
     ]
     return "\n".join(
         ['<div class="player-card">', f"<h3>{escape(name)}</h3>", *rows, "</div>"]
     )
 
 
-def bar_section(key: str, css_class: str, player_stats: dict[str, dict]) -> str:
+def bar_section(stat: BarStat, player_stats: dict[str, dict]) -> str:
     """The players compared on one stat, highest first, each a bar as long
     as its share of the highest."""
-    values = [(name, stats.get(key, 0)) for name, stats in player_stats.items()]
+    values = [(name, stats.get(stat.key, 0)) for name, stats in player_stats.items()]
     values.sort(key=lambda x: x[1], reverse=True)
     if all(v == 0 for _, v in values):
         return '<p class="empty-note">No data yet.</p>'
@@ -301,23 +327,21 @@ def bar_section(key: str, css_class: str, player_stats: dict[str, dict]) -> str:
         pct = (value / highest * 100) if highest > 0 else 0
         rows.append(
             f'<div class="bar-row"><span>{escape(name)}</span><div class="bar-track">'
-            f'<div class="bar-fill {css_class}" style="width:{pct}%"></div></div>'
+            f'<div class="bar-fill {stat.css_class}" style="width:{pct}%"></div></div>'
             f"<span>{value}</span></div>"
         )
     return '<div class="bar-section">' + "".join(rows) + "</div>"
 
 
-def details(
-    sections: list[tuple[str, list[Column]]], player_stats: dict[str, dict]
-) -> str:
+def details(sections: list[DetailSection], player_stats: dict[str, dict]) -> str:
     """Each detail table, folded under its label."""
     return "".join(f"""<details>
-<summary>{escape(label)}</summary>
+<summary>{escape(section.label)}</summary>
 <div class="table-wrap">
-{table(columns, player_stats)}
+{table(section.columns, player_stats)}
 </div>
 </details>
-""" for label, columns in sections)
+""" for section in sections)
 
 
 def page(
@@ -338,8 +362,8 @@ def page(
         + "</div>"
     )
     bars = "\n\n".join(
-        f"<h2>{heading}</h2>\n{bar_section(key, css_class, player_stats)}"
-        for heading, key, css_class in _BAR_STATS
+        f"<h2>{stat.heading}</h2>\n{bar_section(stat, player_stats)}"
+        for stat in _BAR_STATS
     )
     return f"""<!doctype html>
 <html lang="en">
@@ -388,10 +412,10 @@ def main() -> None:
     player_stats = {
         name: stats_by_name.get(name, {}) for name in campaign.member_names()
     }
-    html = page(
+    report = page(
         campaign.display_title, title_from_id(log.stem), log, player_stats, log_data
     )
-    output.write_text(html, encoding="utf-8")
+    output.write_text(report, encoding="utf-8")
     print(f"Wrote {output}")
 
 
