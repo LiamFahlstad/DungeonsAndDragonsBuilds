@@ -35,8 +35,8 @@ RunCombatSimulator.py  --scenario <id> [--player-log <path>]
             ├─ Combat/Encounters/campaigns.py      — CAMPAIGNS / SCENARIOS registry aggregated from every campaign
             ├─ Combat/Logs/encounter_log.py  — prepared encounter logs: prepare, status, restart
             ├─ Combat/Logs/player_log.py      — the party's journal (where they've been) and replaying it
-            └─ Combat/Campaigns/<Campaign>/  — self-contained campaign: encounters.py, Campaign.py
-                                              (one line), CHEATSHEET.md, PlayerLogs/, CombatLogs/
+            └─ Combat/Campaigns/<Campaign>/  — self-contained campaign: encounters.py,
+                                              CHEATSHEET.md, PlayerLogs/, CombatLogs/
 ```
 
 Long `Combat/` modules may not grow (`tests/test_combat_ui_structure.py`, `LONG_FILES`): even a refactor that adds a dataclass or helper to one fails it. New classes and helpers go in a new module of their own. Check `wc -l` before running the tests.
@@ -51,7 +51,7 @@ Long `Combat/` modules may not grow (`tests/test_combat_ui_structure.py`, `LONG_
 | `Model/Creatures/Combatants.py` | `BasicCombatantData`, `ExtendedCombatantData`, `MonsterType`, `Alignment`, `Visibility`, `DamageTypeEntry` |
 | `Model/Creatures/MonsterAbilities/` | `MonsterAbility` and its structured subclasses (`MeleeAttack`, `SavingThrowEffect`, ...) |
 | `Combat/Encounters/basic_stat_blocks.py` | Predefined combatant subclasses (monsters, players) |
-| `Combat/Campaigns/<Campaign>/` | Self-contained campaign: `encounters.py` (the party and every encounter — add new encounters here; format in `Combat/Campaigns/ENCOUNTERS.md`), `Campaign.py` (one line: `Campaign.from_config`), `CHEATSHEET.md`, `PlayerLogs/`, `CombatLogs/` |
+| `Combat/Campaigns/<Campaign>/` | Self-contained campaign: `encounters.py` (the party and every encounter — add new encounters here; format in `Combat/Campaigns/ENCOUNTERS.md`), `CHEATSHEET.md`, `PlayerLogs/`, `CombatLogs/`; its `Campaign` is made and registered in `Combat/Encounters/campaigns.py` |
 | `Combat/Tools/` | `prepare_encounters.py` (check a campaign's encounters.py and prepare each encounter's log), `scrape_monsters.py` (fetch raw stat blocks) → `generate_monsters.py` (codegen `Combat/Monsters/CR_*/`) |
 | `Combat/Campaigns/<Campaign>/CombatLogs/` | One prepared log per encounter, `<id>.json` (format below). Nothing else writes new logs |
 

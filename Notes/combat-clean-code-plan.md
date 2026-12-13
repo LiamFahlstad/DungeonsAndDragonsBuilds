@@ -132,7 +132,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | `Combat/Effects/` | 10 files, ~3,200 lines | 52 | step 9a (splits `modifiers.py`, `triggers.py`), step 12b (`Effects/` name, Q17) | **Done but Step 5** (2026-12-09, R13): 19 files, 3,527 lines, 46.8 signals /kloc; Step 5 waits for the UI plan's 5.4, the request-side duration for Q8 |
 | `Combat/Fight/` | 39 files, ~10,000 lines | 49 | step 5.4 is still moving code in | Not inventoried |
 | `Combat/` loose modules (`Summons.py`, `EncounterLogs.py`, `EncounterDifficulty.py`, `WildShape.py`, `Combatants.py`, `EncounterConfig.py`, `PlayerCombatant.py`, `PlayerLog.py`, `PartyAllies.py`, `Scenario*.py`, `Campaign.py`, `LogFiles.py`, `Definitions.py`) | 16 files, ~3,100 lines | 21 | step 10b moves them into packages: this area's Step 1 does it (R26) | **Done** (2026-12-13, R37): `Logs/`, `Encounters/`, `Data/` (14 files) and three `Fight/` modules, 3,037 lines |
-| `Combat/Campaigns/` | 7 files, ~500 lines | 2 | step 10 touches its content | **In progress** (2026-12-13, R46) |
+| `Combat/Campaigns/` | 7 files, ~500 lines | 2 | step 10 touches its content | **Done** (2026-12-13, R48): 4 files, 499 lines (the three `campaign.py` gone) |
 | `Combat/Tools/` | 9 files, ~2,900 lines | 12 | step 11f, step 12 | **Done** (2026-12-13, R45): 10 files, 3,146 lines (`monster_stats.py` new) |
 | `Combat/CombatUIQt/` | 44 files, ~19,400 lines | 38 | steps 6, 7, 9b, 10d own its structure | Not inventoried; after the UI plan's step 7 |
 | `Combat/Monsters/` (hand-maintained files only: `monsters_homebrew.py`, the marked `monsters.py`) | content | not counted | none | Not inventoried; content, mostly out of scope |
@@ -195,7 +195,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Campaigns | 1 | Names and docstrings | **Done** 2026-12-13 |
 | Campaigns | 2 | The party without Obmar by his builder | **Done** 2026-12-13 |
 | Campaigns | 3 | Each campaign made in one place | **Done** 2026-12-13 (R47): three `campaign.py` gone |
-| Campaigns | 4 | Close the area: full suite, review | Not started |
+| Campaigns | 4 | Close the area: full suite, review | **Done** 2026-12-13 (R48) |
 
 ## Area: Combat/Effects/
 
@@ -1885,7 +1885,13 @@ The snapshot is byte-identical; 177 tests pass; pyright is clean.
 Full suite; a `code-reviewer` pass on the area's commits; this area's row
 is **Done**.
 
-**Status:** not started.
+**Status:** done 2026-12-13 (R48). The full suite passes (13,172 passed, 7
+skipped, 19 xfailed). The `code-reviewer` pass over `efbfc653..4a0302ca`
+found no behaviour change, no import cycle and the same folders, and two
+stale references, both fixed here: the `combat-simulator` agent's prompt
+still listed a `Campaign.py` in each campaign folder (twice), and CS-062
+still named `players.py` as one of its readers (a note now says Step 2
+removed it; the smell stays open for its other readers).
 
 ## Area template
 
@@ -2026,6 +2032,13 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-13, R48: the Combat/Campaigns area is done (7d28496d, ed8f5183,
+  4a0302ca, then the review fixes). A lesson for the next area: when a
+  step deletes or renames a file, grep `.claude/agents/` and
+  `.claude/skills/` for its name case-insensitively too; Step 3's grep
+  matched the folder path and missed the agent prompt's bare
+  `Campaign.py`. The areas left are `Fight/` (after the UI plan's 5.4) and
+  `CombatUIQt/` (after its step 7).
 - 2026-12-13, R47: Campaigns Step 3 done. Besides `ENCOUNTERS.md`, two
   more documents told a new campaign to copy a one-line `Campaign.py`:
   `Combat/CHEATSHEET.md` (its layout tree too) and `HOWTO.md`; both now say

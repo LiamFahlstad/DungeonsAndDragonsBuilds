@@ -535,6 +535,7 @@ A finished Character always has a name (_validate_sources requires it), but the 
 
 **History**
 - 2026-12-10 main session (combat clean-code plan, loose step 5): found
+- 2026-12-13 main session: Campaigns Step 2 (ed8f5183): CurseOfTheLich/players.py no longer reads character_name; it leaves out Obmar's builder class. The other readers stay.
 
 ## Fixed
 
