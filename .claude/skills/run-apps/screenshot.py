@@ -171,10 +171,10 @@ def find_summon(ui, label: str):
         sheet = char.get("_stat_block")
         if not char.get("_is_player") or not isinstance(sheet, Character):
             continue
-        for feature, spec in feature_summons(sheet):
-            known.append(f"{char['name']}: {_summon_label(spec)}")
-            if spec.name.lower() == wanted:
-                return char, feature, spec
+        for source in feature_summons(sheet):
+            known.append(f"{char['name']}: {_summon_label(source.spec)}")
+            if source.spec.name.lower() == wanted:
+                return char, source.feature, source.spec
     sys.exit(
         f"No player here can {label!r}. Their summons: {', '.join(known) or 'none'}"
     )
