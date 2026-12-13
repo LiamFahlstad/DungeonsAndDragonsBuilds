@@ -126,7 +126,7 @@ MAX_FILE_LINES = 1000  # Q6
 # Repo-relative path -> the most lines it may have, and what happens to it:
 # split in step 9a or 9b, or why it stays whole.
 LONG_FILES = {
-    "Combat/CombatUIQt/arena_mixin.py": (2072, "split in 9b, after step 7"),
+    "Combat/CombatUIQt/arena_mixin.py": (1660, "split in 9b, after step 7"),
     "Combat/Fight/effect_options.py": (1941, "split in 9a (Fight/picker/)"),
     "Combat/CombatUIQt/use_cast/dialog.py": (
         1908,
@@ -139,11 +139,6 @@ LONG_FILES = {
     ),
     # +1 in the clean-code plan's Effects Step 1: three imports where one was.
     "Combat/CombatUIQt/turn_panel_mixin.py": (1149, "split in 9b, after step 7"),
-    "Combat/CombatUIQt/arena_view.py": (
-        1005,
-        "stays whole: one job, drawing the map (ArenaView and the token rows"
-        " and terrain it draws)",
-    ),
 }
 
 

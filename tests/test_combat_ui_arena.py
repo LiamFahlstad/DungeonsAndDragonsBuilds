@@ -714,7 +714,7 @@ def test_a_log_from_before_the_mark_gets_its_allies_marked(tmp_path):
 
 
 def test_the_move_line_says_from_where_to_where_and_what_is_left():
-    from Combat.CombatUIQt.arena_mixin import move_line
+    from Combat.Fight.moves import move_line
 
     settings = ArenaSettings()
     clover = {"name": "Clover", MOVED_KEY: 10}

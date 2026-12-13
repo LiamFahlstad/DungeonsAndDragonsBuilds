@@ -70,7 +70,7 @@ and the few others a step touches, not the character-sheet tests. Steps 3,
 | 2 | A typed combatant (`Combatant` TypedDict) | M | **Done** 2026-11-22, revised (R8): the schema and a key test; annotating signatures moved to step 5 |
 | 3 | The Use / Cast dialog as a class, its form-to-effects logic Qt-free | L | 3a **done** 2026-11-22 (R9): `use_cast/form.py`, dialog 1,580 → 1,440 lines; 3b **done** 2026-11-22 (R10): `_UseCastDialog`, `run()` 616 lines + 44 methods; 3c's move **done** (R11): `use_cast/dialog.py`, `conditions_mixin.py` 3,500 → 1,674 lines; 3c's split **done**, revised (R12): `run()` is 14 lines calling 10 builder methods, the longest 126; 3d **done** (R13): `do_apply` 146 → 50 lines over Qt-free `read_amount`, `check_applicable` and `build_effect`; reviewed (R14): no behaviour change; **step 3 done** |
 | 4 | The window built from panels, shortcuts as a table | M | **Done** 2026-11-23 (R15, R16): `_build_window` 680 → 13 lines over 12 builders (the longest 111); the shortcuts a table (`shortcuts.py`) checked against KEYBOARD_SHORTCUTS.md |
-| 5 | The Qt-free fight core (`Combat/Fight/`), one mixin at a time | XL | 5.1 **done** 2026-11-23 (R17): seven Qt-free modules moved to `Combat/Fight/`; 5.5's guard test in place; 5.2 **done** (R18): `Fight` holds the fight's state; 5.3 started (R19, R20): damage's defenses and arithmetic in `Combat/Fight/damage.py`, health (death state, healing, Temporary Hit Points, Death Saving Throws) in `Combat/Fight/health.py`; the map's questions (distance, sight, cover, range, Critical Hits within 5 feet) are `Fight` methods (R21); an attack roll's check is `Combat/Fight/attacks.py` (R22); gaining and losing a condition is `Combat/Fight/conditions.py` (R23); the turn order is `Fight`'s (R24); casting's slots, recipients and timers are `Combat/Fight/spells.py` (R25); joining and leaving the turn order are `Fight`'s, summons' questions and carry-over `Combat/Fight/summons.py` (R26); Wild Shape's uses and badge `Combat/Fight/wild_shape.py` (R27); a short rest's regains and Hit Dice `Combat/Fight/rests.py` (R28); saving, loading and replaying the fight `Combat/Fight/log.py` (R29); 5.3's areas are each started; what's left of them (features, triggers, the cascades a condition sets off, `_log_event`) waits for 5.4's `Asker` and step 6; 5.4 started (R30): the `Asker` asks "out of resources, go ahead anyway?", and the checks are `Combat/Fight/resources.py`; the core logs through a `Logger` (Decision 4, R32), first spending an Action, a feature use or a slot; what the players know is `Combat/Fight/player_knowledge.py` (R33); conditions and their cascades are `Combat/Fight/cascade.py`, run on a `Step` whose `StepResult` the window draws (R34); the Use / Cast apply path's pieces (what an effect gives each target, what holds it, what using the pick spends) are `Combat/Fight/effects_given.py`, `badge_text.py` and additions to `resources.py` (R44); one hit's damage and what it sets off is `Combat/Fight/damage.py`'s `deal_damage`, a summon leaving the fight `summons.py`'s (R45); **5.4 continues with the attack roll's resolution and pushes, then `_apply_effect_to_targets` itself and the triggers (R44's order)** |
+| 5 | The Qt-free fight core (`Combat/Fight/`), one mixin at a time | XL | 5.1 **done** 2026-11-23 (R17): seven Qt-free modules moved to `Combat/Fight/`; 5.5's guard test in place; 5.2 **done** (R18): `Fight` holds the fight's state; 5.3 started (R19, R20): damage's defenses and arithmetic in `Combat/Fight/damage.py`, health (death state, healing, Temporary Hit Points, Death Saving Throws) in `Combat/Fight/health.py`; the map's questions (distance, sight, cover, range, Critical Hits within 5 feet) are `Fight` methods (R21); an attack roll's check is `Combat/Fight/attacks.py` (R22); gaining and losing a condition is `Combat/Fight/conditions.py` (R23); the turn order is `Fight`'s (R24); casting's slots, recipients and timers are `Combat/Fight/spells.py` (R25); joining and leaving the turn order are `Fight`'s, summons' questions and carry-over `Combat/Fight/summons.py` (R26); Wild Shape's uses and badge `Combat/Fight/wild_shape.py` (R27); a short rest's regains and Hit Dice `Combat/Fight/rests.py` (R28); saving, loading and replaying the fight `Combat/Fight/log.py` (R29); 5.3's areas are each started; what's left of them (features, triggers, the cascades a condition sets off, `_log_event`) waits for 5.4's `Asker` and step 6; 5.4 started (R30): the `Asker` asks "out of resources, go ahead anyway?", and the checks are `Combat/Fight/resources.py`; the core logs through a `Logger` (Decision 4, R32), first spending an Action, a feature use or a slot; what the players know is `Combat/Fight/player_knowledge.py` (R33); conditions and their cascades are `Combat/Fight/cascade.py`, run on a `Step` whose `StepResult` the window draws (R34); the Use / Cast apply path's pieces (what an effect gives each target, what holds it, what using the pick spends) are `Combat/Fight/effects_given.py`, `badge_text.py` and additions to `resources.py` (R44); one hit's damage and what it sets off is `Combat/Fight/damage.py`'s `deal_damage`, a summon leaving the fight `summons.py`'s (R45); moves on the map (a walk, a teleport, a push or pull, a drag, grapples stretched past their range) are `Combat/Fight/moves.py`, with the turn-column buttons a move offers in `StepResult.prompts` (R46); **5.4 continues with `_apply_effect_to_targets` itself, with what's left of the attack roll's resolution (`_before_attack_roll`, `_before_hit` and the trigger pop-up joining the `Asker`), then the triggers** |
 | 6 | One refresh path after every GM operation | M | Not started |
 | 7 | Mixins into composed views and one module per dialog; `CombatWindowState` gone | L | Not started |
 | 8 | Docs, agents and skills point at the new layout | S | Not started |
@@ -2235,6 +2235,118 @@ when" commands still run, plus the moved scraper and report script start.
     the trigger pop-up joining the `Asker`), pushes (`_push_targets`,
     `_relocate`), then `_apply_effect_to_targets` itself, which then lets
     the triggers' rows apply through the core.
+- **R46 (step 5.4, moves and pushes, 2026-12-13).** A creature's own walk,
+  a teleport, a push or pull from the Use / Cast dialog, a Grappled
+  creature dragged along and a grapple pulled past its range are
+  `Combat/Fight/moves.py`, functions of a `Step` as R34's:
+  - **Moved from `ArenaMixin`:** `move_combatant` (`_move_combatant`'s
+    body), `relocate`, `drag`, `end_stretched_grapples`, `push_targets` and
+    `opportunity_attack_reminders`, with the pure helpers only they use
+    (`move_line`, `forced_move_line`, `hazards_under`, `_has_trait`,
+    `_dashes_text`). `_and` is `Core/Wording.py`'s `and_list`, which says
+    the same. `MoveKind` moved unchanged from `arena_view.py`, which
+    imports it from there; the three tests that import it from
+    `arena_view` still do. `test_combat_ui_arena`'s import of `move_line`
+    and the Map Painter skill's index entry for `hazards_under` follow it
+    (the coordinator widened the scope by exactly these).
+  - **The window** keeps `_move_combatant` (`@undoable`, the arena view's
+    and many tests' entry) and `_push_targets` (`ConditionsMixin`'s apply
+    path and `test_combat_ui_arena_pushes`) as wrappers. `_relocate`,
+    `_drag`, `_end_stretched_grapples` and `_opportunity_attack_reminders`
+    went: only the moved code called them, and no test. `_area_entered`
+    stays the window's, as `_move_area` calls it too.
+  - **`StepResult.prompts`:** the turn-column buttons a move came to, in
+    order, each an `OpportunityAttack` (or Reactive Strike) or an
+    `AreaEntered` (who, which area, `ENTERS` or `MOVED_ONTO`; a new frozen
+    record in `step.py`). One ordered list, not two, because a walk that
+    drags someone comes to the dragged creature's areas, then the walker's
+    Opportunity Attacks, then the walker's areas, and the buttons show in
+    that order. `show_step` adds them after the cards and before the
+    status, as the old methods did partway: an Opportunity Attack unless
+    the same attacker, mover and kind has a button already (compared by
+    identity, as the old `id()` keys were), then `_refresh_turn_prompts`
+    once; an area's through `_area_entered`, which reads the buttons added
+    before it. This is section 2's `prompts`, the first operation that
+    needed it.
+  - **Stubs:** `show_step` calls `_area_entered`, so it has a
+    `CombatWindowState` stub now; `_log_area_kept`'s went, as only
+    `ArenaMixin` itself calls it. The count stays 207.
+  - **Condition removal:** `end_stretched_grapples` calls `cascade.py`'s
+    `remove_condition` where the window's `@undoable`
+    `_remove_condition_from` ran its own `run_step`, so Grappled coming off
+    is drawn with the rest of the move at the end.
+  - **Order arguments**, as R34's, R44's and R45's:
+    - Cards are redrawn (the Grappled creature's, from `remove_condition`)
+      at the end of the wrapper instead of partway; `_rebuild_card` writes
+      nothing into a combatant (R34).
+    - The turn-column buttons are added at the end of the wrapper instead
+      of as each was found. Nothing in the core reads `_hit_prompts` or
+      `_turn_prompts`, and `_refresh_turn_prompts` only draws. Within the
+      wrapper they're added in the order found, so `_area_entered`'s check
+      for an area button already there sees the Opportunity Attacks before
+      it, as it did. Old code redrew the turn column once per batch of
+      Opportunity Attacks, even one with nothing new; now once.
+    - `_area_entered` reads the fight at the end of the move instead of
+      the moment the area was entered. What runs in between is the rest
+      of the move, the drag and the grapples ending, which kill nobody,
+      change no phase and end no kept area: a spell entry ends with its
+      conditions (`forget_effect_on`) only when `ends_with_conditions`,
+      which `hold_concentration` never sets on an entry with an area, and
+      `clear_concentration_if_unused` then ends only Concentrating.
+    - The status line: `_move_combatant`'s joined lines are `say`'d after
+      every line is logged, so they're the status, as before. A status
+      Grappled coming off could say (none does: no Hit Point maximum,
+      Prone or Wild Shape form goes with Grappled) would be cleared by the
+      grapple's line right after it, as `_log_event` cleared it.
+    - `_refresh_views` runs at the end of the wrapper, as it did
+      (`StepResult.views`), after the status.
+  - **Undo:** `_move_combatant` stays `@undoable`, and `_push_targets` runs
+    inside the Apply's undo step (`_apply_effect_to_targets`). The core
+    calling the core `remove_condition` opens no step of its own, as in
+    R34: no GM operation reaches the grapple ending without one open.
+  - **Checked against the code before it:** the recorded-behaviour check
+    of R44 over the 83 window test files (2,476 tests, every `_log_event`
+    and `_show_status` call, `random` seeded per test), recorded on HEAD
+    6d3b9b7d and on the change: 2,475 passed and 1 xfailed both times, 0
+    tests differ of 7,001 calls. Each moved body differs from its HEAD
+    version only by the substitutions above: `step.fight` for the window's
+    `characters`, `arena_settings`, `_map_settings()` and
+    `_current_turn_group()`, `step.log` for `_log_event`, the buttons put
+    in the result, and `and_list`.
+  - **Tests:** `tests/test_fight_moves.py`, 5 tests without Qt, expected
+    values from the Rules Glossary (Grappled's Movable, Grappling's range)
+    and the Push mastery: a push stopped by the map's edge, a Huge creature
+    too big for a push, a walk dragging a Grappled creature at double cost,
+    a grapple ending past its range after a teleport, and a kept area
+    walked into. The Qt-free `test_fight*`, layering and structure tests
+    pass (172), and `./typecheck.sh Combat` is clean.
+  - **Lines:** `arena_mixin.py` 2,072 → 1,660 (its `LONG_FILES` cap
+    follows), `arena_view.py` 1,005 → 992 (off `LONG_FILES`),
+    `steps.py` 69 → 105, `Fight/step.py` 88 → 107. New: `moves.py` 451.
+  - **Not done here:** `Notes/combat-arena-plan.md` still names
+    `_relocate`, `_opportunity_attack_reminders` and
+    `_end_stretched_grapples` as `ArenaMixin`'s; it's another plan's, so
+    untouched.
+  - **Checked against the code before it** by the main session, as R44's:
+    the 83 window test files on HEAD and on the change, `random` seeded per
+    test, every `_log_event` and `_show_status` call recorded (2,476 tests,
+    7,001 calls): identical in every test.
+  - **Review:** the `code-reviewer` found no behaviour change. It compared
+    each moved body with HEAD's by AST (only the substitutions above),
+    checked that `_area_entered` reading the fight at the end of the move
+    sees nothing the rest of the move changes, the de-duplication against
+    the old `id()` keys, an AST walk for Undo, the saved file, and that no
+    core module loads Qt. Its four small findings are fixed: the three tests
+    that imported `MoveKind` from `arena_view.py` import it from
+    `moves.py`; `Combat/Arena/pushes.py`'s docstring and the map-painter
+    index point at `relocate`; a split string literal and a plan reference
+    in `moves.py`'s docstring are gone. It found DI-159 (a creature dragged
+    into a kept area is logged as entering it twice), which HEAD's
+    `_relocate` has too, and logged it.
+  - **Next:** `_apply_effect_to_targets` itself, with what's left of the
+    attack roll's resolution (`_before_attack_roll`, `_before_hit`, the
+    trigger pop-up joining the `Asker`; `resolve_attack_roll` and
+    `settle_answered_hit` are in `attacks.py` already), then the triggers.
 
 ## Discovered issues
 

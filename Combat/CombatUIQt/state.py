@@ -39,7 +39,7 @@ from Combat.Definitions import Phase
 from Combat.Arena.arena import ArenaSettings
 from Combat.Arena.cover import CoverReading
 from Combat.Arena.geometry import Cell
-from Combat.Arena.lasting import AreaPrompt, AreaRecord
+from Combat.Arena.lasting import AreaName, AreaPrompt
 from Combat.Arena.ranges import AttackRange, RangeCheck
 from Combat.Effects.sight import Seen
 from Combat.Fight.asker import Asker
@@ -51,6 +51,7 @@ from Combat.Effects.outcomes import AttackOutcome, DropOutcome, Outcome, Trigger
 from Combat.Data.rules_reference import Rule
 from Combat.Encounters.scenario import CombatScenario
 from Combat.Fight.summoning import SummonOption
+from Model.Content.CombatArea import AreaTiming
 from Model.Content.CombatEffect import CombatPush
 from Model.Content.Feature import Feature
 from Model.Creatures.Combatants import BasicCombatantData
@@ -634,8 +635,8 @@ class CombatWindowState:
     def _hold_area(self, holder: dict, label: str, effect) -> None:
         raise NotImplementedError("ArenaMixin._hold_area")
 
-    def _log_area_kept(self, holder: dict, label: str, record: AreaRecord):
-        raise NotImplementedError("ArenaMixin._log_area_kept")
+    def _area_entered(self, who: str, area: AreaName, when: AreaTiming):
+        raise NotImplementedError("ArenaMixin._area_entered")
 
     def _remind_lasting_areas(self, group: list[dict], ended: list[dict] | None = None):
         raise NotImplementedError("ArenaMixin._remind_lasting_areas")

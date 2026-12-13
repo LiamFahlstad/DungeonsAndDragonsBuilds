@@ -11,9 +11,24 @@ instead, and the window does it once, when the operation is over
 from dataclasses import dataclass, field
 from typing import Any
 
+from Combat.Arena.lasting import AreaName
+from Combat.Effects.firings import OpportunityAttack
+from Model.Content.CombatArea import AreaTiming
+
 from .asker import Asker
 from .fight import Fight
 from .logger import Logger
+
+
+@dataclass(frozen=True)
+class AreaEntered:
+    """`who` is in kept area `area` now that wasn't: walked in (ENTERS), or
+    the area came onto it (MOVED_ONTO). The window offers the area's button
+    for it, when the area's rules act then."""
+
+    who: str
+    area: AreaName
+    when: AreaTiming
 
 
 @dataclass
@@ -46,6 +61,10 @@ class StepResult:
     # highlight, tracker and turn buttons up to date.
     all_cards: bool = False
     turn: bool = False
+    # The turn-column buttons a move came to, in order: an Opportunity
+    # Attack (or Reactive Strike) its walk allows, and whoever entered a
+    # kept area. The window adds them to its hit prompts.
+    prompts: list[OpportunityAttack | AreaEntered] = field(default_factory=list)
 
     def change(self, char: dict):
         """char's card needs redrawing."""

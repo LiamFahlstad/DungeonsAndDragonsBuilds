@@ -10,8 +10,9 @@ from collections.abc import Callable
 from typing import Concatenate, ParamSpec, TypeVar
 
 from Combat.Definitions import ActionCost
-from Combat.Effects.firings import OpportunityAttack
-from Combat.Fight.step import Step, StepResult
+from Combat.Arena.lasting import AreaPrompt
+from Combat.Effects.firings import HitFiring, OpportunityAttack
+from Combat.Fight.step import AreaEntered, Step, StepResult
 
 from .state import CombatWindowState
 
@@ -34,9 +35,10 @@ def run_step(
 
 
 def show_step(app: CombatWindowState, result: StepResult):
-    """Redraw the cards of who changed, say the status, take away a spent
-    Reaction's Opportunity Attack buttons (arena step 23), save the fight
-    state and bring the views up to date, as the operation asked."""
+    """Redraw the cards of who changed, add the turn-column buttons a move
+    came to, say the status, take away a spent Reaction's Opportunity
+    Attack buttons (arena step 23), save the fight state and bring the views
+    up to date, as the operation asked."""
     for char in result.removed:
         app._forget_removed(char)
     if result.all_cards:
@@ -44,6 +46,7 @@ def show_step(app: CombatWindowState, result: StepResult):
     else:
         for char in result.changed:
             app._rebuild_card(char)
+    _offer_prompts(app, result.prompts)
     for text in result.status:
         app._show_status(text)
     for char, action_type in result.spent:
@@ -67,3 +70,36 @@ def show_step(app: CombatWindowState, result: StepResult):
         app._refresh_turn()
     if result.views:
         app._refresh_views()
+
+
+def _offer_prompts(
+    app: CombatWindowState, prompts: list[OpportunityAttack | AreaEntered]
+):
+    """Add a move's turn-column buttons in the order it came to them: an
+    Opportunity Attack unless the same attacker, mover and kind has one
+    already (one button however often it walks), and a kept area's button
+    for whoever entered it, when its rules act then (ArenaMixin's
+    _area_entered)."""
+    attacks = False
+    for prompt in prompts:
+        if isinstance(prompt, AreaEntered):
+            app._area_entered(prompt.who, prompt.area, prompt.when)
+            continue
+        attacks = True
+        if not any(_same_attack(prompt, p) for p in app._hit_prompts):
+            app._hit_prompts = (*app._hit_prompts, prompt)
+    if attacks:
+        app._refresh_turn_prompts()
+
+
+def _same_attack(
+    attack: OpportunityAttack, prompt: HitFiring | OpportunityAttack | AreaPrompt
+) -> bool:
+    """Whether `prompt` is a button for the same attacker on the same mover,
+    of the same kind (an Opportunity Attack or a Reactive Strike)."""
+    return (
+        isinstance(prompt, OpportunityAttack)
+        and prompt.attacker is attack.attacker
+        and prompt.target is attack.target
+        and prompt.name == attack.name
+    )

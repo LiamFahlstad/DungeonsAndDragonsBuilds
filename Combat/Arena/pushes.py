@@ -15,7 +15,7 @@ blocks movement, or anyone else's space (where the move couldn't end:
 a space). A pull stops next to its puller.
 
 Nothing here moves a token: the window does, as a Push move (no movement
-spent, no Opportunity Attack; arena_mixin._move_combatant)."""
+spent, no Opportunity Attack; Combat/Fight/moves.py's relocate)."""
 
 from __future__ import annotations
 

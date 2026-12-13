@@ -13,7 +13,7 @@ from Combat.Arena.grapples import GRAPPLER_KEY
 from Combat.Arena.movement import MOVED_KEY
 from Combat.Arena.arena import POSITION_KEY
 from Combat.Arena.geometry import Cell
-from Combat.CombatUIQt.arena_view import MoveKind
+from Combat.Fight.moves import MoveKind
 from Combat.Fight.effect_options import effect_options
 from Combat.Logs.encounter_log import PLAYER_FIGHT_KEYS
 from Combat.Effects.firings import OpportunityAttack

@@ -84,29 +84,17 @@ from PyQt6.QtWidgets import (
 )
 
 from Combat.Definitions import Phase
-from Combat.Arena.movement import (
-    MOVED_KEY,
-    dashes,
-    movement_ft,
-    movement_rules,
-    remaining_ft,
-    stand_up_ft,
-    walking_speed_ft,
-)
+from Combat.Arena.movement import MOVED_KEY, movement_ft, remaining_ft
 from Combat.Arena.arena import (
-    POSITION_KEY,
     ArenaSettings,
     distance_ft,
     distance_to_cell_ft,
     footprint,
     occupied,
     position,
-    straight_ft,
 )
-from Combat.Arena.placement import can_end_at, nearest_free, place_new
-from Combat.Arena.grapples import drag_costs_extra, grappled_by
-from Combat.Arena.walking import move_cost, reachable, walk_path
-from Combat.Arena.reach import opportunity_attackers, reactive_strikers
+from Combat.Arena.placement import place_new
+from Combat.Arena.walking import reachable
 from Combat.Arena.areas import (
     AreaOfEffect,
     AreaShape,
@@ -145,8 +133,6 @@ from Combat.Arena.lasting import (
     who_is_in,
 )
 from Combat.Arena.maps import place_at_starts
-from Combat.Arena.grapples import dragged_to, stretched
-from Combat.Arena.pushes import push_destination, push_order, too_big
 from Combat.Arena.speeds import (
     ALTITUDE_KEY,
     MAX_ALTITUDE_FT,
@@ -159,22 +145,18 @@ from Combat.Arena.speeds import (
     speeds,
 )
 from Combat.Arena.terrain import Light, MapObject
-from Combat.Effects.firings import OpportunityAttack
-from Combat.Effects.modifiers import has_condition
 from Model.Content.CombatArea import AreaTiming
 from Model.Content.CombatEffect import CombatPush
-from Model.Content.StandardActions import DISENGAGE
-from Core.Definitions import Condition
 from Core.Rules import SECONDS_PER_ROUND
 
 from .area_request import AreaMove, AreaRequest
-from .arena_view import ArenaView, MoveKind, token_rows
+from .arena_view import ArenaView, token_rows
 from Combat.Fight.effects_given import area_where, log_area_kept
 from Combat.Fight.falling import land_fallers
+from Combat.Fight.moves import MoveKind, hazards_under, move_combatant, push_targets
 from Combat.Fight.effect_options import (
     _spell_named,
     area_effect_row,
-    opportunity_attack_row,
     spell_range_ft,
 )
 from Combat.Fight.saves import SPELL, CustomEffect, EffectOption
@@ -1313,315 +1295,17 @@ class ArenaMixin(CombatWindowState):
 
     @undoable
     def _move_combatant(self, char: dict, cell: Cell, kind: MoveKind = MoveKind.WALK):
-        """Put char's anchor on `cell`: one undo step. One not on the map yet
-        is placed there, or on the nearest free cell (the plan's Q4), and
-        moves nothing. One on it walks there, by the cheapest way, and its
-        feet moved this turn grow by that, or by the straight distance when
-        no walk gets there (walled in); it can't end on anyone (Q4), but
-        where what it has lets it (can_end_at: a Swarm's space, inside a
-        wall with Incorporeal Movement). The move is a GM-only log line
-        (Q3), and going past its Speed is warned about, not refused (Q2).
-
-        A teleport or a push (`kind`, step 17) isn't char's own movement:
-        it spends none (Rules Glossary, Teleportation: it "doesn't expend
-        movement"), reminds of no Opportunity Attack ("never provokes"), and
-        its line says which, with the straight distance. It ends only where
-        a walk could (a teleport onto someone appears "in the nearest
-        unoccupied space of your choice": the GM clicks that one), and
-        areas and hazards entered are reminded of as for a walk."""
-        lines = self._relocate(char, cell, kind)
-        lines += self._end_stretched_grapples()
-        if lines:
-            self._show_status(" ".join(lines))
-        self._refresh_views()
-
-    def _relocate(
-        self,
-        char: dict,
-        cell: Cell,
-        kind: MoveKind = MoveKind.WALK,
-        pulled: bool = False,
-    ) -> list[str]:
-        """_move_combatant's move, without the status line or the redraw:
-        what it has to say (a refusal, the warnings and reminders), for the
-        caller to show. A push from the Custom Effect moves several in one
-        Apply this way (_push_targets)."""
-        settings, name = self._map_settings(), char["name"]
-        if position(char) is None:
-            anchor = nearest_free(char, [cell], self.characters, settings)
-            if anchor is None:
-                return [f"No room on the map for {name}."]
-            char[POSITION_KEY] = anchor.to_list()
-            self.arena_settings.in_use = True
-            return []
-        if position(char) == cell:
-            return []
-        if not can_end_at(char, cell, self.characters, settings):
-            what = {
-                MoveKind.WALK: "end a move",
-                MoveKind.TELEPORT: "teleport",
-                MoveKind.PUSH: "be pushed",
-                MoveKind.DRAG: "be dragged",
-            }[kind]
-            nearest = (
-                " A teleport there appears in the nearest unoccupied space of"
-                " your choice instead (Teleportation): click that one."
-                if kind is MoveKind.TELEPORT
-                else ""
-            )
-            return [
-                f"{name} can't {what} there: it's off the map, a wall,"
-                " an object that blocks movement or someone else's space." + nearest
-            ]
-        start = position(char)
-        before = who_is_in(self.characters, settings)
-        hazards_before = hazards_under(char, settings)
-        # Someone moved on the map: it's in use, and its distances count
-        # from now on (Decision 29).
-        settings.in_use = self.arena_settings.in_use = True
-        warnings = []
-        if kind is not MoveKind.WALK:
-            feet = straight_ft(char, cell, settings) or 0
-            char[POSITION_KEY] = cell.to_list()
-            line = forced_move_line(char, start, cell, feet, kind, settings, pulled)
-            self._log_event(line, public=False)
-            warnings.append(line)
-        else:
-            walked = move_cost(char, self.characters, settings, cell)
-            # The way it's taken to have walked, for whose reach it passed.
-            path = walk_path(char, self.characters, settings, cell)
-            feet = walked if walked is not None else straight_ft(char, cell, settings)
-            feet = feet or 0
-            # Whom it drags along (Rules Glossary, Grappled: Movable).
-            held = [h for h in grappled_by(char, self.characters) if position(h)]
-            char[POSITION_KEY] = cell.to_list()
-            char[MOVED_KEY] = int(char.get(MOVED_KEY, 0)) + feet
-            mode = mode_of(char)
-            speed = speed_of_mode(char)
-            if speed is None:
-                speed = walking_speed_ft(char)
-            self._log_event(
-                move_line(
-                    char, start, cell, feet, walked is not None, speed, settings, mode
-                ),
-                public=False,
-            )
-            movement = movement_ft(char)
-            if movement is not None and char[MOVED_KEY] > movement:
-                with_dash = f" ({movement} ft. with its {_dashes_text(char)})"
-                warnings.append(
-                    f"{name} moved {char[MOVED_KEY]} ft., {mode.rule_name}"
-                    f" {speed} ft." + (with_dash if dashes(char) else "")
-                )
-            # Dragged first: the creature it holds is still beside it when
-            # its walk is measured for Opportunity Attacks.
-            if held and start is not None:
-                warnings += self._drag(char, start, held)
-            if walked is not None and start is not None:
-                warnings += self._opportunity_attack_reminders(char, start, path)
-        if kind is MoveKind.WALK and has_condition(char, Condition.PRONE):
-            stand = stand_up_ft(char)
-            costs = "half its Speed" if stand is None else f"{stand} ft."
-            warnings.append(f"{name} is Prone and crawls; standing up costs {costs}.")
-        if any(
-            settings.terrain.blocks(c) for c in footprint(char, settings.distance_rule)
-        ):
-            sources = ", ".join(movement_rules(char).sources)
-            warnings.append(
-                f"{name} is inside a wall or an object ({sources}): Incorporeal"
-                " Movement deals 1d10 Force damage if its turn ends there."
-            )
-        # Whoever is in an area now that wasn't: the mover walking in, or
-        # someone its Emanation moved onto. Each gets the area's button, when
-        # its rules say it acts then (step 24).
-        after = who_is_in(self.characters, settings)
-        for now_in in entered(before, after):
-            who, area = now_in.who, now_in.area
-            line = f"{who} enters {area.caster}'s {area.name}."
-            self._log_event(line, character=who, public=False)
-            warnings.append(line)
-            when = AreaTiming.ENTERS if who == name else AreaTiming.MOVED_ONTO
-            self._area_entered(who, area, when)
-        for hazard in hazards_under(char, settings):
-            if hazard not in hazards_before:
-                line = f"{name} enters a hazard: {hazard}."
-                self._log_event(line, character=name, public=False)
-                warnings.append(line)
-        return warnings
-
-    def _drag(self, grappler: dict, start: Cell, held: list[dict]) -> list[str]:
-        """Take each of `held`, Grappled by `grappler`, along on its walk
-        from `start` (grapples.dragged_to: as far and the same way, else the
-        nearest cell within the grapple's range), as a drag: no movement of
-        its own spent, no Opportunity Attack for it. Says what it cost the
-        grappler: 1 extra foot a foot unless the creature is Tiny or two
-        sizes smaller, counted in the walk already (arena.reachable). One
-        with nowhere to go stays, and the grapple's range may end it."""
-        settings = self._map_settings()
-        lines = []
-        for creature in held:
-            to = dragged_to(creature, grappler, start, self.characters, settings)
-            if to is not None and to != position(creature):
-                lines += self._relocate(creature, to, MoveKind.DRAG)
-        costly = [h["name"] for h in held if drag_costs_extra(grappler, h)]
-        if costly:
-            lines.append(
-                f"{grappler['name']} drags {_and(costly)}: each foot of the walk"
-                " costs 1 extra foot."
-            )
-        return lines
-
-    def _end_stretched_grapples(self) -> list[str]:
-        """End each grapple a move has pulled past its range (Rules
-        Glossary, Grappling: it ends "if the distance between the Grappled
-        target and the grappler exceeds the grapple's range"): Grappled
-        comes off, logged, and a line for the status."""
-        lines = []
-        for gap in stretched(self.characters, self._map_settings()):
-            name = gap.held["name"]
-            self._remove_condition_from(
-                gap.held, Condition.GRAPPLED.value, source=gap.grappler
-            )
-            line = (
-                f"{gap.grappler['name']}'s grapple on {name} ends: {gap.feet} ft."
-                f" apart, past its {gap.range_ft} ft. range."
-            )
-            self._log_event(line, character=name, public=False)
-            lines.append(line)
-        return lines
+        """Put char's anchor on `cell`, one undo step: Combat/Fight/moves.py's
+        move_combatant."""
+        run_step(self, move_combatant, char, cell, kind)
 
     def _push_targets(
         self, pusher: dict, push: CombatPush, targets: list[dict], label: str
     ) -> list[str]:
         """Move each of `targets` (those `label` landed on) as `push` says,
-        straight away from `pusher` or toward it (Combat/Arena/pushes.py), as
-        Push moves: no movement spent, no Opportunity Attack, areas and
-        hazards entered reminded of. Only once the map is in use (Decision
-        29) and with both on it; one too big for it ("Large or smaller")
-        stays. Part of the Apply's undo step. Returns the lines to show:
-        each move's, and what stopped one short ("Goblin stops after 5 of
-        10 ft.: the map's edge.")."""
-        settings = self._map_settings()
-        if not settings.in_use or position(pusher) is None:
-            return []
-        lines = []
-        for target in push_order(targets, pusher, push, settings):
-            if not any(target is c for c in self.characters):
-                continue  # a summon that vanished
-            name = target["name"]
-            if too_big(target, push):
-                size = push.largest.value if push.largest else ""
-                line = f"{name} isn't moved by {label}: only {size} or smaller is."
-                self._log_event(line, character=name, public=False)
-                lines.append(line)
-                continue
-            result = push_destination(target, pusher, push, self.characters, settings)
-            if result is None:
-                continue
-            if result.feet:
-                lines += self._relocate(target, result.to, MoveKind.PUSH, push.toward)
-            if result.stopped_by:
-                line = (
-                    f"{name} stops after {result.feet} of {push.feet} ft.:"
-                    f" {result.stopped_by}."
-                )
-                self._log_event(line, character=name, public=False)
-                lines.append(line)
-        return lines + self._end_stretched_grapples()
-
-    def _opportunity_attack_reminders(
-        self, char: dict, start: Cell, path: list[Cell] | None = None
-    ) -> list[str]:
-        """Who can make an Opportunity Attack on char, whose walk from
-        `start` on its own turn took it out of their reach anywhere along
-        `path`, the way it walked (opportunity_attackers, step 23), as
-        GM-only log lines and for the status line, and a turn-column button
-        for each that opens Use / Cast with it as the source, char as the
-        target, its melee attack picked and its Reaction as the cost: none
-        for a Disengaged char (Rules Glossary, Disengage); for one with
-        Flyby, the GM judges whether it flew. Polearm Master's Reactive
-        Strike too, for a walk that entered such a reach, Disengaged or
-        not. A creature char drags isn't one: it went along. A move on
-        someone else's turn (a shove, a correction) reminds of nothing: it
-        may not be char's own movement."""
-        if not any(char is c for c in self._current_turn_group()):
-            return []
-        dragged = grappled_by(char, self.characters)
-        attackers = [
-            a
-            for a in opportunity_attackers(
-                char, start, self.characters, self._map_settings(), path
-            )
-            if not any(a is d for d in dragged)
-        ]
-        strikers = [
-            a
-            for a in (
-                reactive_strikers(char, path, self.characters, self._map_settings())
-                if path
-                else []
-            )
-            if not any(a is d for d in dragged)
-        ]
-        name = char["name"]
-        lines = []
-        new: list[OpportunityAttack] = []
-        if attackers:
-            names = _and([a["name"] for a in attackers])
-            if DISENGAGE in char["conditions"]:
-                line = (
-                    f"{name} leaves {names}'s reach, Disengaged: no Opportunity"
-                    " Attack."
-                )
-            elif _has_trait(char, "Flyby"):
-                line = (
-                    f"{name} leaves {names}'s reach: no Opportunity Attack if it"
-                    " flies (Flyby)."
-                )
-            else:
-                each = " each" if len(attackers) > 1 else ""
-                line = (
-                    f"{name} leaves {names}'s reach: an Opportunity Attack{each},"
-                    " a Reaction, if they can see it. Disengage would have"
-                    " stopped it."
-                )
-            lines.append(line)
-            if DISENGAGE not in char["conditions"]:
-                new += [
-                    OpportunityAttack(a, char, opportunity_attack_row(a))
-                    for a in attackers
-                ]
-        if strikers:
-            names = _and([a["name"] for a in strikers])
-            lines.append(
-                f"{name} enters {names}'s reach: Reactive Strike (Polearm"
-                " Master), a Reaction."
-            )
-            new += [
-                OpportunityAttack(
-                    a, char, opportunity_attack_row(a), name="Reactive Strike"
-                )
-                for a in strikers
-            ]
-        if new:
-            # One button per attacker, mover and kind, however often it walks.
-            pending = {
-                (id(p.attacker), id(p.target), p.name)
-                for p in self._hit_prompts
-                if isinstance(p, OpportunityAttack)
-            }
-            self._hit_prompts = (
-                *self._hit_prompts,
-                *(
-                    p
-                    for p in new
-                    if (id(p.attacker), id(p.target), p.name) not in pending
-                ),
-            )
-            self._refresh_turn_prompts()
-        for line in lines:
-            self._log_event(line, character=name, public=False)
-        return lines
+        part of the Apply's undo step: Combat/Fight/moves.py's push_targets.
+        Returns the lines to show."""
+        return run_step(self, push_targets, pusher, push, targets, label)
 
     def _distance_note(self, target: dict) -> str:
         """ " (25 ft.)": how far `target` is from the source, for the target
@@ -1903,17 +1587,6 @@ def _wall_notes(record: AreaRecord) -> list[str]:
     return notes
 
 
-def hazards_under(char: dict, settings: ArenaSettings) -> list[str]:
-    """The hazards painted under char ("Campfire at C7"), in cell order."""
-    shape = settings.distance_rule.shape
-    found = []
-    for cell in sorted(footprint(char, settings.distance_rule)):
-        hazard = settings.terrain.hazard(cell)
-        if hazard is not None:
-            found.append(f"{hazard.name} at {shape.cell_name(cell)}")
-    return found
-
-
 def obscured_text(char: dict, settings: ArenaSettings) -> str:
     """ "Heavily Obscured" when every cell char is on is in Darkness,
     "Lightly Obscured" when none is brighter than Dim Light, else "" (a
@@ -1985,88 +1658,3 @@ def _swatch(color: str) -> QIcon:
     pixmap = QPixmap(_SWATCH_PX, _SWATCH_PX)
     pixmap.fill(QColor(color))
     return QIcon(pixmap)
-
-
-def _and(names: list[str]) -> str:
-    """ "A", "A and B", "A, B and C"."""
-    return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
-
-
-def _has_trait(char: dict, name: str) -> bool:
-    """Whether char's stat block has a trait called `name` (Flyby)."""
-    return any(t.name == name for t in char.get("traits") or ())
-
-
-def _dashes_text(char: dict) -> str:
-    """ "Dash", "2 Dashes": the Dash actions char took this turn."""
-    count = dashes(char)
-    return "Dash" if count == 1 else f"{count} Dashes"
-
-
-def move_line(
-    char: dict,
-    start: Cell | None,
-    to: Cell,
-    feet: int,
-    walked: bool,
-    speed: int | None,
-    settings: ArenaSettings,
-    mode: SpeedMode = SpeedMode.WALK,
-) -> str:
-    """The encounter log's line for char's move from `start` to `to`, which
-    cost `feet` (char's "moved_ft" already counts it): "Clover moves from A7
-    to C8 (15 ft.; 15 of 30 ft. left this turn)." With no walk there (walled
-    in), it "goes" and the feet are the straight line's. By another speed
-    (`mode`, step 26), its verb and that speed's name: "Wyvern flies from
-    ... (all of its 80 ft. Fly Speed used)"."""
-    shape = settings.distance_rule.shape
-    where = f"from {shape.cell_name(start) if start else '?'} to {shape.cell_name(to)}"
-    name = char["name"]
-    head = (
-        f"{name} {mode.verb} {where}"
-        if walked
-        else f"{name} goes {where}, with no way to walk there"
-    )
-    cost = f"{feet} ft." if walked else f"{feet} ft. in a straight line"
-    if speed is None:
-        return f"{head} ({cost})."
-    moved = int(char.get(MOVED_KEY, 0))
-    # With a Dash, its Speed more (movement_ft).
-    total = speed + dashes(char) * (walking_speed_ft(char) or speed)
-    speed_name = mode.rule_name
-    of = f"its {total} ft. with its {_dashes_text(char)}" if dashes(char) else ""
-    if moved < total:
-        left = f"{total - moved} of {total} ft. left this turn"
-        if of:
-            left += f" ({_dashes_text(char)})"
-    elif moved == total:
-        left = (
-            f"all of {of} used" if of else f"all of its {speed} ft. {speed_name} used"
-        )
-    else:
-        left = f"{moved - total} ft. past {of or f'its {speed} ft. {speed_name}'}"
-    return f"{head} ({cost}; {left})."
-
-
-def forced_move_line(
-    char: dict,
-    start: Cell | None,
-    to: Cell,
-    feet: int,
-    kind: MoveKind,
-    settings: ArenaSettings,
-    pulled: bool = False,
-) -> str:
-    """The encounter log's line for a move that isn't char's own (step 17),
-    `feet` the straight distance: "Kivi teleports from A7 to D7 (15 ft.;
-    no movement spent)." or "Goblin is pushed from C4 to C5 (5 ft.; no
-    movement spent)." for a push ("is pulled" for a pull, step 21)."""
-    shape = settings.distance_rule.shape
-    where = f"from {shape.cell_name(start) if start else '?'} to {shape.cell_name(to)}"
-    if kind is MoveKind.TELEPORT:
-        verb = "teleports"
-    elif kind is MoveKind.DRAG:
-        verb = "is dragged"
-    else:
-        verb = "is pulled" if pulled else "is pushed"
-    return f"{char['name']} {verb} {where} ({feet} ft.; no movement spent)."

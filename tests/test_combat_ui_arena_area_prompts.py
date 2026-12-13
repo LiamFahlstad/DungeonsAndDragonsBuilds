@@ -21,7 +21,7 @@ from PyQt6.QtWidgets import (
 from Combat.Arena.arena import POSITION_KEY
 from Combat.Arena.geometry import Cell
 from Combat.Arena.lasting import AREA_KEY, AreaPrompt, lasting_areas
-from Combat.CombatUIQt.arena_view import MoveKind
+from Combat.Fight.moves import MoveKind
 from Combat.Fight.effect_options import effect_options
 from Combat.Encounters.basic_stat_blocks import Pirate
 from Combat.Logs.encounter_log import TURN_PREFIX

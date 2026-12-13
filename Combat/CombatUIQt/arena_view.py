@@ -34,7 +34,6 @@ from __future__ import annotations
 import re
 
 from dataclasses import dataclass
-from enum import Enum
 from typing import Callable
 
 from PyQt6.QtCore import QPointF, QRectF, Qt
@@ -64,6 +63,7 @@ from Combat.Arena.lasting import DEFAULT_AREA_COLOR, LastingArea
 from Combat.Arena.terrain import Ground, Light
 from Combat.Effects.sides import on_party_side
 
+from Combat.Fight.moves import MoveKind
 from Combat.Fight.player_knowledge import _can_be_seen
 
 CELL_PX = 40.0
@@ -115,19 +115,6 @@ _BLOCKING = QColor(125, 104, 78, 230)
 _FURNITURE = QColor(160, 138, 96, 170)
 _DIM = QColor(0, 0, 0, 80)
 _DARKNESS = QColor(0, 0, 0, 165)
-
-
-class MoveKind(Enum):
-    """How a token dropped on a cell gets there (step 17). A walk is the
-    creature's own movement. A teleport (Rules Glossary, Teleportation) and
-    a push (a Shove, Thunderwave) aren't: they spend no movement and
-    provoke no Opportunity Attack. A drag (step 22) is a Grappled creature
-    taken along by its grappler's walk: no key asks for it."""
-
-    WALK = "walk"
-    TELEPORT = "teleport"
-    PUSH = "push"
-    DRAG = "drag"
 
 
 def move_kind(modifiers) -> MoveKind:
