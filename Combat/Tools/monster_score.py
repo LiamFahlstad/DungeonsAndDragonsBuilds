@@ -64,7 +64,7 @@ def main():
             ok = False
             continue
         if len(matches) > 1:
-            listed = ", ".join(m.name for m, _ in matches[:8])
+            listed = ", ".join(match.monster.name for match in matches[:8])
             more = "..." if len(matches) > 8 else ""
             print(
                 f'"{name}": {len(matches)} matches, be more specific -> {listed}{more}'
@@ -72,27 +72,33 @@ def main():
             ok = False
             continue
 
-        m, is_homebrew = matches[0]
-        scores, k, breakdown = score_monster(m, stats)
-        tag = "  [homebrew]" if is_homebrew else ""
-        print(f"{m.name:<32} CR {m.cr:<5} ({k}/{SCORED_ATTR_COUNT} scored attrs){tag}")
-        cols = [f"{key} {scores[key]:.2f}" for key, _desc in AGGREGATIONS]
+        match = matches[0]
+        m = match.monster
+        score = score_monster(m, stats)
+        tag = "  [homebrew]" if match.homebrew else ""
+        print(
+            f"{m.name:<32} CR {m.cr:<5} "
+            f"({score.scored_count}/{SCORED_ATTR_COUNT} scored attrs){tag}"
+        )
+        cols = [f"{key} {score.scores[key]:.2f}" for key, _desc in AGGREGATIONS]
         per_row = 4
         for i in range(0, len(cols), per_row):
             print(
                 "    " + "   ".join(f"{c:<14}" for c in cols[i : i + per_row]).rstrip()
             )
         if args.verbose:
-            for label, v, mean, std, median, lo, hi, z in breakdown:
+            for reading in score.readings:
+                label, v, tier = reading.attribute.label, reading.value, reading.tier
                 v_str = f"{v:.1f}" if isinstance(v, float) else str(v)
-                if z is None:
+                if tier is None or reading.z is None:
                     print(
                         f"    {label:<7} {v_str:>6}   n/a (insufficient CR-tier data)"
                     )
                 else:
                     print(
-                        f"    {label:<7} {v_str:>6}   mean {mean:6.1f}  median {median:6.1f}  "
-                        f"sd {std:5.1f}   min {lo:6.1f}  max {hi:6.1f}   z {z:+.2f}"
+                        f"    {label:<7} {v_str:>6}   mean {tier.mean:6.1f}  "
+                        f"median {tier.median:6.1f}  sd {tier.std:5.1f}   "
+                        f"min {tier.low:6.1f}  max {tier.high:6.1f}   z {reading.z:+.2f}"
                     )
 
     sys.exit(0 if ok else 1)

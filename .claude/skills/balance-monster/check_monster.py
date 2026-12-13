@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
 from Combat.Tools.monster_stats import (  # noqa: E402
-    ATTRIBUTES,
+    Match,
     build_continuous_stats,
     build_stats,
     cr_key,
@@ -43,7 +43,6 @@ BAND = (0.40, 0.60)
 MAX_ABILITIES = 4
 CR_TOLERANCE = 1.0
 # dmg/dpr are shown by monster_score.py but never scored, so they are never "what to tune".
-SCORED_LABELS = {attribute.label for attribute in ATTRIBUTES if attribute.scored}
 from Combat.Tools.generate_monsters import FIELDS_AFTER  # noqa: E402
 
 # The order generate_monsters.py emits, plus the optional homebrew-only `description`, which every
@@ -101,8 +100,8 @@ def field_problems(keywords: list[str]) -> list[str]:
 
 
 def check(m, is_homebrew, stats, attr_tiers, cr_nums, classes) -> bool:
-    scores, k, breakdown = score_monster(m, stats)
-    score = scores["score"]
+    result = score_monster(m, stats)
+    score, k = result.scores["score"], result.scored_count
     lines, failed = [], False
 
     in_band = BAND[0] <= score <= BAND[1]
@@ -112,16 +111,15 @@ def check(m, is_homebrew, stats, attr_tiers, cr_nums, classes) -> bool:
     verdict = "OK" if in_band else f"{outcome} too {'strong' if score > BAND[1] else 'weak'}"
     lines.append(f"  score       {score:.2f}   {verdict} (target {BAND[0]:.2f}-{BAND[1]:.2f}, {k} scored attrs)")
 
-    cr_val, clamped = implied_cr(m, attr_tiers, cr_nums)
-    if cr_val is None:
+    implied = implied_cr(m, attr_tiers, cr_nums)
+    if implied.value is None:
         lines.append("  implied CR  n/a")
     else:
-        delta = cr_val - cr_key(m.cr)
-        prefix = {"low": "<=", "high": ">="}.get(clamped or "", "")
+        delta = implied.value - cr_key(m.cr)
         note = "OK" if abs(delta) <= CR_TOLERANCE else "CHECK cr= looks off"
-        lines.append(f"  implied CR  {prefix}{cr_val:.2f}   delta {delta:+.2f}  {note}")
+        lines.append(f"  implied CR  {implied.text}   delta {delta:+.2f}  {note}")
 
-    scored = [(row[0], row[-1]) for row in breakdown if row[-1] is not None and row[0] in SCORED_LABELS]
+    scored = [(r.attribute.label, r.z) for r in result.readings if r.z is not None and r.attribute.scored]
     top = sorted(scored, key=lambda item: abs(item[1]), reverse=True)[:3]
     lines.append("  outliers    " + ", ".join(f"{label} {z:+.1f}" for label, z in top))
 
@@ -167,17 +165,17 @@ def main() -> int:
 
     targets, ok = [], True
     if args.all_homebrew:
-        targets = [(m, True) for m in data.homebrew]
+        targets = [Match(m, True) for m in data.homebrew]
     for name in args.names:
         matches = find_matches(name, data.monsters, data.homebrew)
         if len(matches) != 1:
-            listed = ", ".join(m.name for m, _ in matches[:8]) or "none"
+            listed = ", ".join(match.monster.name for match in matches[:8]) or "none"
             print(f'"{name}": {len(matches)} matches ({listed}); use the exact combatant_type\n')
             ok = False
             continue
         targets.append(matches[0])
 
-    results = [check(m, hb, stats, attr_tiers, cr_nums, classes) for m, hb in targets]
+    results = [check(t.monster, t.homebrew, stats, attr_tiers, cr_nums, classes) for t in targets]
     if len(results) > 1:
         print(f"{sum(results)}/{len(results)} PASS")
     return 0 if ok and all(results) else 1

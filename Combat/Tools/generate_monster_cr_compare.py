@@ -45,18 +45,20 @@ def build_rows(data):
     rows = []
     for m in data.monsters:  # official only -- homebrew excluded by design
         assigned = cr_key(m.cr)
-        cr_val, clamped = implied_cr(m, attr_tiers, cr_order_nums)
-        scores, k, _breakdown = score_monster(m, stats)
+        implied = implied_cr(m, attr_tiers, cr_order_nums)
+        score = score_monster(m, stats)
         rows.append(
             {
                 "name": m.name,
                 "cr": m.cr,
                 "crNum": assigned,
-                "implied": cr_val,
-                "clamped": clamped,
-                "delta": (cr_val - assigned) if cr_val is not None else None,
-                "score": scores["score"],
-                "k": k,
+                "implied": implied.value,
+                "clamped": implied.clamp,
+                "delta": (
+                    (implied.value - assigned) if implied.value is not None else None
+                ),
+                "score": score.scores["score"],
+                "k": score.scored_count,
             }
         )
     return rows

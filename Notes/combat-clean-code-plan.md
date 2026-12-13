@@ -183,7 +183,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Tools | 0 | Safety net: snapshot, test and pyright baseline | **Done** 2026-12-13 |
 | Tools | 1 | The monster statistics model in one module | **Done** 2026-12-13: `monster_stats.py` 521 lines; `monster_score.py` 265 → 104, `monster_cr_compare.py` 210 → 122, the distributions report 312 → 77 |
 | Tools | 2 | One table for the attributes | **Done** 2026-12-13 (R39) |
-| Tools | 3 | Named records for the results | Not started |
+| Tools | 3 | Named records for the results | **Done** 2026-12-13 (R41) |
 | Tools | 4 | One rule, one place: the name lookup, a report's data in its HTML, the stat-block classes, a save modifier, declared fields (CS-058) | Not started |
 | Tools | 5 | prepare_encounters reads outcomes, not text | **Done** 2026-12-13 (R40) |
 | Tools | 6 | The player statistics report in parts | Not started |
@@ -1573,7 +1573,19 @@ reports' HTML included. The 108 tests pass, and pyright is clean on
 
 **Verify:** snapshot byte-identical; tests; pyright, `check_monster.py` and
 the CLIs run by name.
-**Status:** not started.
+**Status:** done 2026-12-13, with two additions to the design (R41).
+`TierStats`, `Reading`, `MonsterScore`, `TierPoint` (a mean and std at a
+numeric CR, which `build_continuous_stats` gives and `_interp` returns
+instead of a pair or `(None, None)`), `CompositeZ`, `Clamp`, `ImpliedCr`
+and `Match` are frozen records. `MonsterData` came in Step 2. The model's
+functions are typed with them. The two CLIs, the compare report and
+`check_monster.py` read them by field, and `check_monster.py`'s
+`SCORED_LABELS` went with the positional rows it filtered. The compare
+report's `"clamped"` is the `Clamp` member, which `json.dumps` writes as
+its text. The snapshot is byte-identical, both reports' HTML included.
+The 108 tests pass, and pyright is clean on `Combat/Tools` and
+`check_monster.py`. A grep for `for a, b in` over the model's results
+finds none left.
 
 ### Step 4: One rule, one place
 
@@ -1827,6 +1839,13 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-13, R41: Tools Step 3 done, with two additions. `ImpliedCr.text`
+  ("<=0.00", ">=30.00", "4.37", "n/a") is the one place a clamped value
+  gets its prefix. The CLI and `check_monster.py` each wrote that mapping
+  themselves, which was Step 4's kind of finding, but it comes with the
+  record. `monster_cr_compare.py`'s table rows were 7-tuples sorted by
+  `r[3]`, and are now a private `_Row(match, assigned_cr, implied,
+  score)`.
 - 2026-12-13, R40: Tools Step 5 done. A broken log's outcome is its
   `BrokenLogError`, not `None` plus an error text: one field that is either
   what happened or why nothing could, read in one place (`Prepared.text`).

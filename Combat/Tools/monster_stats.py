@@ -18,6 +18,7 @@ import re
 import statistics
 from collections.abc import Callable
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
 
 from Model.Creatures.Combatants import ExtendedCombatantData
@@ -351,8 +352,23 @@ def extract_all() -> tuple[MonsterData, list[str]]:
     return MonsterData(monsters, homebrew, cr_order), errors
 
 
-def build_stats(official_monsters):
-    """stats[attr][cr] = (mean, std, median, min, max, n), fit from official monsters only."""
+@dataclass(frozen=True)
+class TierStats:
+    """An attribute's numbers over one CR tier's official monsters."""
+
+    mean: float
+    std: float
+    median: float
+    low: float
+    high: float
+    count: int
+
+
+def build_stats(
+    official_monsters: list[MonsterStats],
+) -> dict[str, dict[str, TierStats]]:
+    """stats[attribute key][cr], fit from official monsters only; a tier
+    with fewer than two values for an attribute has none."""
     by_cr = {}
     for m in official_monsters:
         by_cr.setdefault(m.cr, []).append(m)
@@ -365,13 +381,13 @@ def build_stats(official_monsters):
             if len(values) >= 2:
                 # Sample standard deviation (n-1), matching groupStats() in
                 # the distributions report's JS -- keep these two tools' numbers in sync.
-                stats[key][cr] = (
-                    statistics.mean(values),
-                    statistics.stdev(values),
-                    statistics.median(values),
-                    min(values),
-                    max(values),
-                    len(values),
+                stats[key][cr] = TierStats(
+                    mean=statistics.mean(values),
+                    std=statistics.stdev(values),
+                    median=statistics.median(values),
+                    low=min(values),
+                    high=max(values),
+                    count=len(values),
                 )
     return stats
 
@@ -443,85 +459,138 @@ def aggregate_scores(zs):
     }
 
 
-def score_monster(m, stats):
-    """Returns (scores, k, breakdown) where scores is {method_key: 0-1
-    score} (see AGGREGATIONS) and breakdown is a list of
-    (label, value, mean, std, median, lo, hi, z) with mean/std/median/lo/hi/z
-    = None when that attribute had no usable CR-tier distribution. z is
-    already sign-flipped for "lower is better" attributes, so positive
-    always means "better." Every ATTRIBUTES entry appears in breakdown (for
-    the -v display), but only scored ones feed the z-scores behind `scores`
-    and `k` -- see the ATTRIBUTES comment for why DMG/DPR are excluded."""
+@dataclass(frozen=True)
+class Reading:
+    """One attribute of a monster against its CR tier: its value, the tier's
+    numbers and its z-score (positive is better: flipped for one where lower
+    is better). Tier and z are None when the monster has no value or the
+    tier no distribution."""
+
+    attribute: Attribute
+    value: float | None
+    tier: TierStats | None = None
+    z: float | None = None
+
+
+@dataclass(frozen=True)
+class MonsterScore:
+    """A monster's 0-1 scores by AGGREGATIONS key, how many scored
+    attributes fed them, and every attribute's reading (the -v breakdown;
+    see the ATTRIBUTES comment for why DMG/DPR aren't scored)."""
+
+    scores: dict[str, float]
+    scored_count: int
+    readings: list[Reading]
+
+
+def score_monster(
+    m: MonsterStats, stats: dict[str, dict[str, TierStats]]
+) -> MonsterScore:
+    """m scored against its own CR tier."""
     zs = []
-    breakdown = []
+    readings = []
     for attribute in ATTRIBUTES:
-        label = attribute.label
         v = m.values[attribute.key]
         tier = stats[attribute.key].get(m.cr)
         if v is None or tier is None:
-            breakdown.append((label, v, None, None, None, None, None, None))
+            readings.append(Reading(attribute, v))
             continue
-        mean, std, median, lo, hi, _n = tier
-        raw_z = (v - mean) / std if std > 1e-9 else 0.0
+        raw_z = (v - tier.mean) / tier.std if tier.std > 1e-9 else 0.0
         z = -raw_z if attribute.lower_is_better else raw_z
         if attribute.scored:
             zs.append(z)
-        breakdown.append((label, v, mean, std, median, lo, hi, z))
-
-    k = len(zs)
-    scores = aggregate_scores(zs)
-    return scores, k, breakdown
+        readings.append(Reading(attribute, v, tier, z))
+    return MonsterScore(aggregate_scores(zs), len(zs), readings)
 
 
-def find_matches(name, official, homebrew):
+@dataclass(frozen=True)
+class Match:
+    """A monster a name found, and whether it is homebrew."""
+
+    monster: MonsterStats
+    homebrew: bool
+
+
+def find_matches(
+    name: str, official: list[MonsterStats], homebrew: list[MonsterStats]
+) -> list[Match]:
+    """The monsters called `name` (any case), or failing that, the ones
+    whose name holds it."""
     needle = name.lower()
-    pool = [(m, False) for m in official] + [(m, True) for m in homebrew]
-    exact = [pair for pair in pool if pair[0].name.lower() == needle]
+    pool = [Match(m, False) for m in official] + [Match(m, True) for m in homebrew]
+    exact = [match for match in pool if match.monster.name.lower() == needle]
     if exact:
         return exact
-    return [pair for pair in pool if needle in pair[0].name.lower()]
+    return [match for match in pool if needle in match.monster.name.lower()]
 
 
-def build_continuous_stats(official_monsters):
-    """attr_tiers[key] = sorted [(cr_num, mean, std), ...] -- the same
-    per-CR-tier fitted means/stds build_stats() computes,
-    just also keyed by numeric CR (via cr_key) so they can be interpolated
-    between tiers instead of only looked up at one exact tier."""
+@dataclass(frozen=True)
+class TierPoint:
+    """An attribute's mean and standard deviation at a numeric CR."""
+
+    cr: float
+    mean: float
+    std: float
+
+
+def build_continuous_stats(
+    official_monsters: list[MonsterStats],
+) -> dict[str, list[TierPoint]]:
+    """attr_tiers[attribute key], sorted by CR -- the same per-CR-tier
+    fitted means/stds build_stats() computes, just also keyed by numeric CR
+    (via cr_key) so they can be interpolated between tiers instead of only
+    looked up at one exact tier."""
     stats = build_stats(official_monsters)
     attr_tiers = {}
     for attribute in ATTRIBUTES:
         tiers = [
-            (cr_key(cr), mean, std)
-            for cr, (mean, std, _median, _lo, _hi, _n) in stats[attribute.key].items()
+            TierPoint(cr_key(cr), tier.mean, tier.std)
+            for cr, tier in stats[attribute.key].items()
         ]
-        tiers.sort(key=lambda t: t[0])
+        tiers.sort(key=lambda point: point.cr)
         attr_tiers[attribute.key] = tiers
     return attr_tiers
 
 
-def _interp(tiers, cr_num):
-    """Piecewise-linear interpolation of (mean, std) at cr_num from a
-    sorted [(cr_num, mean, std), ...] list. Flat-extrapolates (clamps to
-    the nearest known tier) outside the data's CR range -- implied_cr()
-    only ever searches within that range, so this only matters for the
-    exact boundary points."""
+def _interp(tiers: list[TierPoint], cr_num: float) -> TierPoint | None:
+    """Piecewise-linear interpolation of the mean and std at cr_num from
+    tiers sorted by CR; None when there are no tiers. Flat-extrapolates
+    (clamps to the nearest known tier) outside the data's CR range --
+    implied_cr() only ever searches within that range, so this only matters
+    for the exact boundary points."""
     if not tiers:
-        return None, None
-    if cr_num <= tiers[0][0]:
-        return tiers[0][1], tiers[0][2]
-    if cr_num >= tiers[-1][0]:
-        return tiers[-1][1], tiers[-1][2]
-    for (c0, m0, s0), (c1, m1, s1) in zip(tiers, tiers[1:]):
-        if c0 <= cr_num <= c1:
-            t = (cr_num - c0) / (c1 - c0) if c1 > c0 else 0.0
-            return m0 + t * (m1 - m0), s0 + t * (s1 - s0)
-    return tiers[-1][1], tiers[-1][2]
+        return None
+    first, last = tiers[0], tiers[-1]
+    if cr_num <= first.cr:
+        return TierPoint(cr_num, first.mean, first.std)
+    if cr_num >= last.cr:
+        return TierPoint(cr_num, last.mean, last.std)
+    for below, above in zip(tiers, tiers[1:]):
+        if below.cr <= cr_num <= above.cr:
+            span = above.cr - below.cr
+            t = (cr_num - below.cr) / span if span > 0 else 0.0
+            return TierPoint(
+                cr_num,
+                below.mean + t * (above.mean - below.mean),
+                below.std + t * (above.std - below.std),
+            )
+    return TierPoint(cr_num, last.mean, last.std)
 
 
-def composite_z(m, cr_num, attr_tiers):
+@dataclass(frozen=True)
+class CompositeZ:
+    """A monster's average z-score at one CR and how many attributes it
+    averages; average is None when none had usable data."""
+
+    average: float | None
+    count: int
+
+
+def composite_z(
+    m: MonsterStats, cr_num: float, attr_tiers: dict[str, list[TierPoint]]
+) -> CompositeZ:
     """Plain average z-score (same recipe as aggregate_scores' "mean") of m's stats against the CR-cr_num distribution
-    interpolated from attr_tiers, using only scored ATTRIBUTES. Returns (avg_z, k); avg_z is None if no attribute had
-    usable data at that CR."""
+    interpolated from attr_tiers, using only scored ATTRIBUTES."""
     zs = []
     for attribute in ATTRIBUTES:
         if not attribute.scored:
@@ -529,40 +598,67 @@ def composite_z(m, cr_num, attr_tiers):
         v = m.values[attribute.key]
         if v is None:
             continue
-        mean, std = _interp(attr_tiers[attribute.key], cr_num)
-        if mean is None or std is None or std <= 1e-9:
+        point = _interp(attr_tiers[attribute.key], cr_num)
+        if point is None or point.std <= 1e-9:
             continue
-        z = (v - mean) / std
+        z = (v - point.mean) / point.std
         zs.append(-z if attribute.lower_is_better else z)
-    return (sum(zs) / len(zs), len(zs)) if zs else (None, 0)
+    if not zs:
+        return CompositeZ(None, 0)
+    return CompositeZ(sum(zs) / len(zs), len(zs))
 
 
-def implied_cr(m, attr_tiers, cr_order_nums):
+class Clamp(StrEnum):
+    """The end of the official tiers an implied CR stopped at: the monster's
+    numbers are at or below the lowest tier's average (LOW) or at or above
+    the highest's (HIGH)."""
+
+    LOW = "low"
+    HIGH = "high"
+
+
+@dataclass(frozen=True)
+class ImpliedCr:
+    """The CR a monster's numbers are average for: None when no attribute
+    had usable data; with a clamp, it is that end tier's CR, not a genuine
+    root."""
+
+    value: float | None
+    clamp: Clamp | None = None
+
+    @property
+    def text(self) -> str:
+        """As the tools print it: "4.37", "<=0.00", ">=30.00", or "n/a"."""
+        if self.value is None:
+            return "n/a"
+        prefix = {Clamp.LOW: "<=", Clamp.HIGH: ">=", None: ""}[self.clamp]
+        return f"{prefix}{self.value:.2f}"
+
+
+def implied_cr(
+    m: MonsterStats, attr_tiers: dict[str, list[TierPoint]], cr_order_nums: list[float]
+) -> ImpliedCr:
     """The continuous CR at which m's composite z-score crosses zero (i.e.
     where it would be exactly average), found by bracketing a sign change
     across the official CR tiers and linearly interpolating within that
-    bracket. Returns (cr_value, clamped): clamped is "low"/"high" when the
-    monster is stronger/weaker than every official tier (cr_value is then
-    just that tier's boundary, not a genuine root), or None for a real
-    interpolated root. cr_value is None only when no attribute had usable
-    data at all."""
+    bracket."""
     lo, hi = cr_order_nums[0], cr_order_nums[-1]
-    f_lo, _ = composite_z(m, lo, attr_tiers)
-    f_hi, _ = composite_z(m, hi, attr_tiers)
+    f_lo = composite_z(m, lo, attr_tiers).average
+    f_hi = composite_z(m, hi, attr_tiers).average
     if f_lo is None or f_hi is None:
-        return None, None
+        return ImpliedCr(None)
     if f_lo <= 0:
-        return lo, "low"
+        return ImpliedCr(lo, Clamp.LOW)
     if f_hi >= 0:
-        return hi, "high"
+        return ImpliedCr(hi, Clamp.HIGH)
 
     prev_cr, prev_f = lo, f_lo
     for cr_num in cr_order_nums[1:]:
-        f, _ = composite_z(m, cr_num, attr_tiers)
+        f = composite_z(m, cr_num, attr_tiers).average
         if f is None:
             continue
         if f <= 0:
             t = 0.0 if prev_f == f else prev_f / (prev_f - f)
-            return prev_cr + t * (cr_num - prev_cr), None
+            return ImpliedCr(prev_cr + t * (cr_num - prev_cr))
         prev_cr, prev_f = cr_num, f
-    return hi, "high"
+    return ImpliedCr(hi, Clamp.HIGH)

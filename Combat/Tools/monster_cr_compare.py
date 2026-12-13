@@ -24,6 +24,7 @@ Usage (from the repo root):
 
 import argparse
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -37,9 +38,22 @@ from Combat.Tools.monster_stats import (  # noqa: E402
     cr_key,
     extract_all,
     find_matches,
+    ImpliedCr,
+    Match,
+    MonsterScore,
     implied_cr,
     score_monster,
 )
+
+
+@dataclass(frozen=True)
+class _Row:
+    """One monster's line in the table."""
+
+    match: Match
+    assigned_cr: float
+    implied: ImpliedCr
+    score: MonsterScore
 
 
 def main():
@@ -73,7 +87,7 @@ def main():
             ok = False
             continue
         if len(matches) > 1:
-            listed = ", ".join(m.name for m, _ in matches[:8])
+            listed = ", ".join(match.monster.name for match in matches[:8])
             more = "..." if len(matches) > 8 else ""
             print(
                 f'"{name}": {len(matches)} matches, be more specific -> {listed}{more}'
@@ -81,39 +95,51 @@ def main():
             ok = False
             continue
 
-        m, is_homebrew = matches[0]
-        assigned_cr_num = cr_key(m.cr)
-        cr_val, clamped = implied_cr(m, attr_tiers, cr_order_nums)
-        scores, k, _breakdown = score_monster(m, stats)
-        results.append((m, is_homebrew, assigned_cr_num, cr_val, clamped, scores, k))
+        m = matches[0].monster
+        results.append(
+            _Row(
+                matches[0],
+                cr_key(m.cr),
+                implied_cr(m, attr_tiers, cr_order_nums),
+                score_monster(m, stats),
+            )
+        )
 
     if results:
         # Sort strongest-implied-CR first so monsters from different tiers
         # line up on the one scale this tool exists to provide.
-        results.sort(key=lambda r: r[3] if r[3] is not None else -1, reverse=True)
+        results.sort(
+            key=lambda row: (
+                row.implied.value if row.implied.value is not None else -1
+            ),
+            reverse=True,
+        )
 
         print(
             f"{'Name':<32} {'CR':<7} {'Implied CR':<12} {'Delta':<8} {'Score':<7} Attrs"
         )
-        for m, is_homebrew, assigned, cr_val, clamped, scores, k in results:
-            tag = "  [homebrew]" if is_homebrew else ""
-            if cr_val is None:
-                implied_str, delta_str = "n/a", "n/a"
-            else:
-                prefix = (
-                    "<=" if clamped == "low" else (">=" if clamped == "high" else "")
-                )
-                implied_str = f"{prefix}{cr_val:.2f}"
-                delta_str = f"{cr_val - assigned:+.2f}"
+        for row in results:
+            m = row.match.monster
+            tag = "  [homebrew]" if row.match.homebrew else ""
+            implied = row.implied
+            delta_str = (
+                "n/a"
+                if implied.value is None
+                else f"{implied.value - row.assigned_cr:+.2f}"
+            )
             print(
-                f"{m.name:<32} {m.cr:<7} {implied_str:<12} {delta_str:<8} "
-                f"{scores['score']:<7.2f} {k}/{SCORED_ATTR_COUNT}{tag}"
+                f"{m.name:<32} {m.cr:<7} {implied.text:<12} {delta_str:<8} "
+                f"{row.score.scores['score']:<7.2f} "
+                f"{row.score.scored_count}/{SCORED_ATTR_COUNT}{tag}"
             )
             if args.verbose:
                 for cr_num in cr_order_nums:
-                    f, n = composite_z(m, cr_num, attr_tiers)
+                    composite = composite_z(m, cr_num, attr_tiers)
+                    f = composite.average
                     f_str = f"{f:+.2f}" if f is not None else "n/a"
-                    print(f"    CR {cr_num:<6} avg z {f_str:<7} ({n} attrs)")
+                    print(
+                        f"    CR {cr_num:<6} avg z {f_str:<7} ({composite.count} attrs)"
+                    )
 
     sys.exit(0 if ok else 1)
 
