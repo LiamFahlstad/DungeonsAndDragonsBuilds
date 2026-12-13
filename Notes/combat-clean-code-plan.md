@@ -188,7 +188,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Tools | 5 | prepare_encounters reads outcomes, not text | **Done** 2026-12-13 (R40) |
 | Tools | 6 | The player statistics report in parts | **Done** 2026-12-13 (R42) |
 | Tools | 7 | generate_monsters in parts | **Done** 2026-12-13 |
-| Tools | 8 | monster_enum_format from the enums | Not started |
+| Tools | 8 | monster_enum_format from the enums | **Done** 2026-12-13 (R44) |
 | Tools | 9 | Docstrings say what and when | Not started |
 | Tools | 10 | Close the area: full suite, review, smells | Not started |
 
@@ -1727,7 +1727,15 @@ reaches `draft_module`: logged as DI-158.
 
 **Verify:** snapshot byte-identical; `test_monster_ability_text`,
 `test_monster_effect_text`; pyright.
-**Status:** not started.
+**Status:** done 2026-12-13, with the size list derived too and two
+condition entries gone (R44). The maps are one line each, from the enums,
+and give members; `Formatted`, `MonsterTypeText`, `CreatureTypeText` and
+`SpeedText` hold members or None, not names or "". `generate_monsters`
+reads them by field. The imports are at the top (importing the module, the
+effect-text module first and `generate_monsters` all work). A scratchpad
+check compared each derived map with today's. The snapshot is
+byte-identical, 134 tests pass (the 108 plus the two ability-text test
+files), and pyright is clean on `Combat/Tools` and `check_monster.py`.
 
 ### Step 9: Docstrings say what and when
 
@@ -1874,6 +1882,13 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-13, R44: Tools Step 8 done, with two changes. The size names
+  (`_SIZE_NAMES`, a seventh hand copy) come from `CreatureSize` too. The
+  derived condition map lacks the old map's "bloodied" and
+  "concentrating", which `Condition` has no members for: the old map would
+  have written `Condition.BLOODIED`, a name that doesn't exist, into a
+  generated file. Now such a value is kept as text and flagged like any
+  other unmapped one. No raw monster has either, so no output changes.
 - 2026-12-13, R43: Tools Step 4 done, with two changes from the design.
   The lookup is `find_one -> Match`, raising `MonsterNotFound`, not
   `Match | str` or a `Lookup` record: the CLIs print the error and go on

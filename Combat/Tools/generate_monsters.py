@@ -78,50 +78,39 @@ def generate_monster_class(monster: dict) -> str:
     name = monster.get("name", "Unknown")
     ability_scores_str = format_ability_scores(monster.get("ability_scores", {}))
     saving_throws_str = format_ability_scores(monster.get("saving_throws", {}))
-    skills_str, unmapped_skills = format_skills(monster.get("skills", {}))
+    skills = format_skills(monster.get("skills", {}))
+    damage_vuln = format_damage_entries(monster.get("damage_vulnerabilities", []))
+    damage_resist = format_damage_entries(monster.get("damage_resistances", []))
+    damage_immune = format_damage_entries(monster.get("damage_immunities", []))
+    cond_immune = format_condition_list(monster.get("condition_immunities", []))
 
-    damage_vuln_str, unmapped_vuln = format_damage_entries(
-        monster.get("damage_vulnerabilities", [])
-    )
-    damage_resist_str, unmapped_resist = format_damage_entries(
-        monster.get("damage_resistances", [])
-    )
-    damage_immune_str, unmapped_immune = format_damage_entries(
-        monster.get("damage_immunities", [])
-    )
-    cond_immune_str, unmapped_conditions = format_condition_list(
-        monster.get("condition_immunities", [])
-    )
-
-    size_name, monster_type_text, alignment_name, type_flags = parse_monster_type(
-        monster.get("type", "")
-    )
-    creature_type_name, monster_type_note, creature_type_flags = parse_creature_type(
-        monster_type_text
-    )
-    ground_ft, fly_ft, climb_ft, speed_special, speed_flags = parse_speed(
-        monster.get("speed", "")
-    )
+    monster_type = parse_monster_type(monster.get("type", ""))
+    creature_type = parse_creature_type(monster_type.type_text)
+    speed = parse_speed(monster.get("speed", ""))
 
     for label, unmapped in (
-        ("skill", unmapped_skills),
-        ("damage vulnerability", unmapped_vuln),
-        ("damage resistance", unmapped_resist),
-        ("damage immunity", unmapped_immune),
-        ("condition immunity", unmapped_conditions),
-        ("monster type", type_flags),
-        ("creature type", creature_type_flags),
-        ("speed", speed_flags),
+        ("skill", skills.unmapped),
+        ("damage vulnerability", damage_vuln.unmapped),
+        ("damage resistance", damage_resist.unmapped),
+        ("damage immunity", damage_immune.unmapped),
+        ("condition immunity", cond_immune.unmapped),
+        ("monster type", monster_type.flags),
+        ("creature type", creature_type.flags),
+        ("speed", speed.flags),
     ):
         if unmapped:
             print(
                 f"  ! {name}: unmapped {label} value(s), kept as raw text: {unmapped}"
             )
 
-    size_str = f"CreatureSize.{size_name}" if size_name else "None"
-    alignment_str = f"Alignment.{alignment_name}" if alignment_name else "None"
+    size = monster_type.size
+    alignment = monster_type.alignment
+    size_str = f"CreatureSize.{size.name}" if size is not None else "None"
+    alignment_str = f"Alignment.{alignment.name}" if alignment is not None else "None"
     creature_type_str = (
-        f"MonsterType.{creature_type_name}" if creature_type_name else "None"
+        f"MonsterType.{creature_type.type.name}"
+        if creature_type.type is not None
+        else "None"
     )
 
     # Each ability's recharge, uses, cost, casts, ... as fields (Phase 4.2).
@@ -141,7 +130,7 @@ def generate_monster_class(monster: dict) -> str:
     # The fight reads these fields, not the text (Notes/explicit-attributes-
     # plan.md, Phase 4.1).
     read = read_stat_block(
-        speed_special,
+        speed.note,
         monster.get("senses", ""),
         monster,
     )
@@ -162,20 +151,20 @@ def generate_monster_class(monster: dict) -> str:
             spell_slots={{}},
             cr="{monster.get('cr', '')}",
             monster_type={creature_type_str},
-            monster_type_note={monster_type_note!r},
+            monster_type_note={creature_type.note!r},
             alignment={alignment_str},
             size={size_str},
             ac_note="{monster.get('ac_note', '')}",
             hp_formula="{monster.get('hp_formula', '')}",
-            speed_ground_ft={ground_ft!r},
-            speed_fly_ft={fly_ft!r},
-            speed_climb_ft={climb_ft!r},
-            speed_special_rules={speed_special!r},
-{speed_fields}            skills={skills_str},
-            damage_vulnerabilities={damage_vuln_str},
-            damage_resistances={damage_resist_str},
-            damage_immunities={damage_immune_str},
-            condition_immunities={cond_immune_str},
+            speed_ground_ft={speed.ground!r},
+            speed_fly_ft={speed.fly!r},
+            speed_climb_ft={speed.climb!r},
+            speed_special_rules={speed.note!r},
+{speed_fields}            skills={skills.source},
+            damage_vulnerabilities={damage_vuln.source},
+            damage_resistances={damage_resist.source},
+            damage_immunities={damage_immune.source},
+            condition_immunities={cond_immune.source},
             senses="{monster.get('senses', '')}",
 {sense_fields}            languages="{monster.get('languages', '')}",
             description={monster.get('description', '')!r},
