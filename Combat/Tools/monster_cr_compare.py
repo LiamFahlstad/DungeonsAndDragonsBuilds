@@ -37,9 +37,10 @@ from Combat.Tools.monster_stats import (  # noqa: E402
     composite_z,
     cr_key,
     extract_all,
-    find_matches,
+    find_one,
     ImpliedCr,
     Match,
+    MonsterNotFound,
     MonsterScore,
     implied_cr,
     score_monster,
@@ -81,24 +82,17 @@ def main():
     ok = True
     results = []
     for name in args.names:
-        matches = find_matches(name, data.monsters, data.homebrew)
-        if not matches:
-            print(f'"{name}": no monster found')
-            ok = False
-            continue
-        if len(matches) > 1:
-            listed = ", ".join(match.monster.name for match in matches[:8])
-            more = "..." if len(matches) > 8 else ""
-            print(
-                f'"{name}": {len(matches)} matches, be more specific -> {listed}{more}'
-            )
+        try:
+            match = find_one(name, data.monsters, data.homebrew)
+        except MonsterNotFound as error:
+            print(error)
             ok = False
             continue
 
-        m = matches[0].monster
+        m = match.monster
         results.append(
             _Row(
-                matches[0],
+                match,
                 cr_key(m.cr),
                 implied_cr(m, attr_tiers, cr_order_nums),
                 score_monster(m, stats),

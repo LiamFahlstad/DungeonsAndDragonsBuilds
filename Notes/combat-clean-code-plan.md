@@ -184,7 +184,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Tools | 1 | The monster statistics model in one module | **Done** 2026-12-13: `monster_stats.py` 521 lines; `monster_score.py` 265 → 104, `monster_cr_compare.py` 210 → 122, the distributions report 312 → 77 |
 | Tools | 2 | One table for the attributes | **Done** 2026-12-13 (R39) |
 | Tools | 3 | Named records for the results | **Done** 2026-12-13 (R41) |
-| Tools | 4 | One rule, one place: the name lookup, a report's data in its HTML, the stat-block classes, a save modifier, declared fields (CS-058) | Not started |
+| Tools | 4 | One rule, one place: the name lookup, a report's data in its HTML, the stat-block classes, a save modifier, declared fields (CS-058) | **Done** 2026-12-13 (R43) |
 | Tools | 5 | prepare_encounters reads outcomes, not text | **Done** 2026-12-13 (R40) |
 | Tools | 6 | The player statistics report in parts | **Done** 2026-12-13 (R42) |
 | Tools | 7 | generate_monsters in parts | Not started |
@@ -1609,7 +1609,19 @@ finds none left.
   CS-058 closes; CS-004 gets a note.
 
 **Verify:** snapshot byte-identical; tests; pyright.
-**Status:** not started.
+**Status:** done 2026-12-13, with the lookup as an exception and
+`check_monster.py`'s own message kept (R43). `monster_stats` has
+`find_one` (raises `MonsterNotFound`, whose text is the message both CLIs
+print), `fill_template` (escapes `</`, raises `ValueError` unless the
+marker is there once), `stat_block_classes(module)` (read by
+`extract_module` and `check_monster.homebrew_classes`), a save modifier
+that reads one ability's listed save or `ability_modifier` of its score
+(`_SAVE_ABILITIES` and `_save_mods` go), and `_action_like_abilities`, the
+six sections read as fields. `_fixed_hp` reads `block.hp_formula`. CS-058
+is fixed and CS-004 has a note. The snapshot is byte-identical; the CLIs'
+"no monster found" and "48 matches, be more specific" output and exit code
+match HEAD; the 108 tests pass; pyright is clean on `Combat/Tools` and
+`check_monster.py`.
 
 ### Step 5: prepare_encounters reads outcomes, not text
 
@@ -1848,6 +1860,15 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-13, R43: Tools Step 4 done, with two changes from the design.
+  The lookup is `find_one -> Match`, raising `MonsterNotFound`, not
+  `Match | str` or a `Lookup` record: the CLIs print the error and go on
+  to the next name, and a `str` beside a `Match` would be one value with
+  two shapes. `check_monster.py` keeps its own lookup: it prints a
+  different message ("use the exact combatant_type") for the agents that
+  run it, so only the walk over a module's classes is shared with it.
+  `fill_template` lives in `monster_stats` beside the data both reports
+  embed.
 - 2026-12-13, R42: Tools Step 6 done. The roster is
   `campaign.member_names()`, not `character_names(campaign.players())` as
   designed: `member_names` already returns exactly that, so the report and

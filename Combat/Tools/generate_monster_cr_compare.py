@@ -29,6 +29,7 @@ from Combat.Tools.monster_stats import (  # noqa: E402
     build_stats,
     cr_key,
     extract_all,
+    fill_template,
     implied_cr,
     score_monster,
 )
@@ -434,10 +435,8 @@ def main() -> None:
         "cr_labels": data.cr_order,
     }
 
-    # Escape "</" so a monster name/data value can never prematurely close
-    # the surrounding <script> tag.
-    payload_json = json.dumps(payload, separators=(",", ":")).replace("</", "<\\/")
-    output = HTML_TEMPLATE.replace(PLACEHOLDER, payload_json)
+    payload_json = json.dumps(payload, separators=(",", ":"))
+    output = fill_template(HTML_TEMPLATE, PLACEHOLDER, payload_json)
     OUTPUT_HTML.write_text(output, encoding="utf-8")
     print(f"Wrote {OUTPUT_HTML} ({len(output):,} bytes)", file=sys.stderr)
 

@@ -23,11 +23,10 @@ Writes Combat/Tools/monster_cr_distributions.html
 """
 
 import json
-import re
 import sys
 from pathlib import Path
 
-from Combat.Tools.monster_stats import extract_all
+from Combat.Tools.monster_stats import extract_all, fill_template
 
 TEMPLATE_HTML = (
     Path(__file__).resolve().parent / "monster_cr_distributions_template.html"
@@ -62,12 +61,7 @@ def main() -> None:
     template = TEMPLATE_HTML.read_text(encoding="utf-8")
     payload = json.dumps(data.as_json(), separators=(",", ":"))
 
-    pattern = re.compile(re.escape(PLACEHOLDER))
-    output, n = pattern.subn(lambda _m: payload, template)
-    if n != 1:
-        raise SystemExit(
-            f"Expected exactly one {PLACEHOLDER} marker in the template, found {n}."
-        )
+    output = fill_template(template, PLACEHOLDER, payload)
 
     OUTPUT_HTML.write_text(output, encoding="utf-8")
     print(f"Wrote {OUTPUT_HTML} ({len(output):,} bytes)", file=sys.stderr)

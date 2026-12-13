@@ -20,7 +20,6 @@ so this never disagrees with them. Use `monster_score.py -v` for the full per-at
 import argparse
 import ast
 import importlib
-import inspect
 import sys
 from pathlib import Path
 
@@ -36,8 +35,8 @@ from Combat.Tools.monster_stats import (  # noqa: E402
     find_matches,
     implied_cr,
     score_monster,
+    stat_block_classes,
 )
-from Model.Creatures.Combatants import ExtendedCombatantData  # noqa: E402
 
 BAND = (0.40, 0.60)
 MAX_ABILITIES = 4
@@ -67,10 +66,8 @@ def homebrew_classes() -> dict[str, tuple[type, Path]]:
     found = {}
     for path in sorted((ROOT / "Combat" / "Monsters").glob("CR_*/monsters_homebrew.py")):
         module_name = f"Combat.Monsters.{path.parent.name}.monsters_homebrew"
-        module = importlib.import_module(module_name)
-        for _, cls in inspect.getmembers(module, inspect.isclass):
-            if cls.__module__ == module_name and issubclass(cls, ExtendedCombatantData):
-                found[cls().combatant_type] = (cls, path)  # pyright: ignore[reportCallIssue]
+        for cls in stat_block_classes(importlib.import_module(module_name)):
+            found[cls().combatant_type] = (cls, path)  # pyright: ignore[reportCallIssue]
     return found
 
 

@@ -20,9 +20,16 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
+from types import ModuleType
 
+from Core.Rules import ability_modifier
 from Model.Creatures.Combatants import ExtendedCombatantData
-from Model.Creatures.MonsterAbilities import MeleeAttack, Multiattack, SavingThrowEffect
+from Model.Creatures.MonsterAbilities import (
+    MeleeAttack,
+    MonsterAbility,
+    Multiattack,
+    SavingThrowEffect,
+)
 
 MONSTERS_DIR = Path(__file__).resolve().parent.parent / "Monsters"
 
@@ -40,16 +47,6 @@ _DAMAGE_HIT_RE = re.compile(r"Hit:\s*(\d+)")
 
 
 _SAVE_DC_RE = re.compile(r"DC\s*(\d+)")
-
-
-_ACTION_LIKE_FIELDS = (
-    "actions",
-    "bonus_actions",
-    "reactions",
-    "legendary_actions",
-    "mythic_actions",
-    "lair_actions",
-)
 
 
 # Leading count word/digit in a Multiattack's `attacks_text` (e.g. "two Rend
@@ -109,13 +106,25 @@ def _ability_save_dc(ability):
     return float(m.group(1)) if m else None
 
 
+def _action_like_abilities(block: ExtendedCombatantData) -> list[MonsterAbility]:
+    """Its actions, bonus actions, reactions, legendary, mythic and lair
+    actions, in that order."""
+    return [
+        *(block.actions or []),
+        *(block.bonus_actions or []),
+        *(block.reactions or []),
+        *(block.legendary_actions or []),
+        *(block.mythic_actions or []),
+        *(block.lair_actions or []),
+    ]
+
+
 def _avg_ability_value(instance, value_fn):
     values = []
-    for field in _ACTION_LIKE_FIELDS:
-        for ability in getattr(instance, field, None) or []:
-            v = value_fn(ability)
-            if v is not None:
-                values.append(v)
+    for ability in _action_like_abilities(instance):
+        v = value_fn(ability)
+        if v is not None:
+            values.append(v)
     return sum(values) / len(values) if values else None
 
 
@@ -149,29 +158,6 @@ def _damage_per_round(instance):
     return avg_hit * count if count else avg_hit
 
 
-_SAVE_ABILITIES = ("STR", "DEX", "CON", "INT", "WIS", "CHA")
-
-
-def _save_mods(instance):
-    """Per-ability saving throw modifier for all six abilities: the listed
-    stat-block value from `saving_throws` where the monster is proficient
-    (e.g. {WIS: 0} for a Zombie's mediocre Wisdom save), otherwise the
-    plain ability modifier floor((score - 10) / 2) -- so every monster gets
-    a save mod for every ability, proficient or not. Returns a dict keyed
-    by short ability name ("STR".."CHA"), values None only when the
-    ability score itself is missing."""
-    throws = instance.saving_throws or {}
-    scores = instance.ability_scores or {}
-    mods = {}
-    for short in _SAVE_ABILITIES:
-        if throws.get(short) is not None:
-            mods[short] = throws[short]
-        else:
-            score = scores.get(short)
-            mods[short] = (score - 10) // 2 if score is not None else None
-    return mods
-
-
 def _damage_type_count(entries) -> int:
     """Counts individual damage types across all entries, e.g. one entry
     covering [BLUDGEONING, PIERCING, SLASHING] counts as 3, not 1."""
@@ -183,8 +169,7 @@ def _fixed_hp(block: ExtendedCombatantData) -> float | None:
     Master companion, a Find Familiar spirit, ...): those have hp=0 and no
     hp_formula as a placeholder, their real Hit Points coming from the
     summoner's level, so they aren't a fixed number to compare."""
-    hp_formula = getattr(block, "hp_formula", "") or ""
-    return block.hp if hp_formula.strip() else None
+    return block.hp if block.hp_formula.strip() else None
 
 
 def _ability_score(short: str) -> Callable[[ExtendedCombatantData], float | None]:
@@ -193,8 +178,19 @@ def _ability_score(short: str) -> Callable[[ExtendedCombatantData], float | None
 
 
 def _save_modifier(short: str) -> Callable[[ExtendedCombatantData], float | None]:
-    """A reader of one ability's saving throw modifier (_save_mods)."""
-    return lambda block: _save_mods(block)[short]
+    """A reader of one ability's ("STR") saving throw modifier: the stat
+    block's listed save where it has one (a Zombie's Wisdom save of +0),
+    otherwise the ability's modifier, so every monster has all six. None
+    when it has neither the save nor the score."""
+
+    def read(block: ExtendedCombatantData) -> float | None:
+        listed = (block.saving_throws or {}).get(short)
+        if listed is not None:
+            return listed
+        score = (block.ability_scores or {}).get(short)
+        return ability_modifier(score) if score is not None else None
+
+    return read
 
 
 @dataclass(frozen=True)
@@ -305,6 +301,16 @@ class MonsterData:
         }
 
 
+def stat_block_classes(module: ModuleType) -> list[type[ExtendedCombatantData]]:
+    """The stat block classes a module defines (not the ones it imports), by
+    class name."""
+    return [
+        cls
+        for _, cls in inspect.getmembers(module, inspect.isclass)
+        if cls.__module__ == module.__name__ and issubclass(cls, ExtendedCombatantData)
+    ]
+
+
 def extract_module(
     cr_folder: Path, filename: str, errors: list[str]
 ) -> list[MonsterStats]:
@@ -320,16 +326,12 @@ def extract_module(
         return []
 
     out = []
-    for name, obj in inspect.getmembers(module, inspect.isclass):
-        if obj.__module__ != module_name:
-            continue
-        if not issubclass(obj, ExtendedCombatantData):
-            continue
+    for cls in stat_block_classes(module):
         try:
             # Catalog monsters take no arguments; one that does is reported below.
-            instance = obj()  # pyright: ignore[reportCallIssue]
+            instance = cls()  # pyright: ignore[reportCallIssue]
         except Exception as e:
-            errors.append(f"{module_name}.{name}: instantiation failed: {e}")
+            errors.append(f"{module_name}.{cls.__name__}: instantiation failed: {e}")
             continue
         out.append(MonsterStats.of(instance))
     return out
@@ -524,6 +526,28 @@ def find_matches(
     return [match for match in pool if needle in match.monster.name.lower()]
 
 
+class MonsterNotFound(LookupError):
+    """A name that picks out no monster, or several; its text says which,
+    as the command-line tools print it."""
+
+
+def find_one(
+    name: str, official: list[MonsterStats], homebrew: list[MonsterStats]
+) -> Match:
+    """The one monster `name` picks out (find_matches). Raises
+    MonsterNotFound when it picks out none or several."""
+    matches = find_matches(name, official, homebrew)
+    if not matches:
+        raise MonsterNotFound(f'"{name}": no monster found')
+    if len(matches) > 1:
+        listed = ", ".join(match.monster.name for match in matches[:8])
+        more = "..." if len(matches) > 8 else ""
+        raise MonsterNotFound(
+            f'"{name}": {len(matches)} matches, be more specific -> {listed}{more}'
+        )
+    return matches[0]
+
+
 @dataclass(frozen=True)
 class TierPoint:
     """An attribute's mean and standard deviation at a numeric CR."""
@@ -662,3 +686,16 @@ def implied_cr(
             return ImpliedCr(prev_cr + t * (cr_num - prev_cr))
         prev_cr, prev_f = cr_num, f
     return ImpliedCr(hi, Clamp.HIGH)
+
+
+def fill_template(template: str, marker: str, payload: str) -> str:
+    """A report's HTML template with its data (JSON text) in place of its
+    marker. "</" in the data is escaped, so no value can close the <script>
+    tag around it. Raises ValueError unless the marker is in the template
+    exactly once."""
+    found = template.count(marker)
+    if found != 1:
+        raise ValueError(
+            f"Expected exactly one {marker} marker in the template, found {found}."
+        )
+    return template.replace(marker, payload.replace("</", "<\\/"))

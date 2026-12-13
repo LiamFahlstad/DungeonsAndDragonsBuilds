@@ -31,7 +31,8 @@ from Combat.Tools.monster_stats import (  # noqa: E402
     SCORED_ATTR_COUNT,
     build_stats,
     extract_all,
-    find_matches,
+    MonsterNotFound,
+    find_one,
     score_monster,
 )
 
@@ -58,21 +59,13 @@ def main():
 
     ok = True
     for name in args.names:
-        matches = find_matches(name, data.monsters, data.homebrew)
-        if not matches:
-            print(f'"{name}": no monster found')
-            ok = False
-            continue
-        if len(matches) > 1:
-            listed = ", ".join(match.monster.name for match in matches[:8])
-            more = "..." if len(matches) > 8 else ""
-            print(
-                f'"{name}": {len(matches)} matches, be more specific -> {listed}{more}'
-            )
+        try:
+            match = find_one(name, data.monsters, data.homebrew)
+        except MonsterNotFound as error:
+            print(error)
             ok = False
             continue
 
-        match = matches[0]
         m = match.monster
         score = score_monster(m, stats)
         tag = "  [homebrew]" if match.homebrew else ""

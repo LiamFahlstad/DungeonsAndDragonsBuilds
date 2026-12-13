@@ -36,6 +36,7 @@ Fix: one table next to ExtendedCombatantData, e.g. ABILITY_SECTIONS: tuple[tuple
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-05 code-smell-hunter: WildShape._STAT_BLOCK_KEYS also mirrors the non-ability keys combatant_from_stat_block (Combat/PlayerCombatant.py:75) copies (speeds, senses, ac_note, cr), so a new stat-block field must be added to both; and Combat/Tools/generate_monster_cr_distributions.py:53 _ACTION_LIKE_FIELDS is another copy of the section names.
 - 2026-12-13 main-session: Wild Shape's copy (_STAT_BLOCK_KEYS) gone: wild_shape and combatant_from_stat_block share new_combatant.stat_block_statistics (clean-code loose step 8). Seven copies left.
+- 2026-12-13 main-session: Combat/Tools' copy (_ACTION_LIKE_FIELDS, read with getattr) is gone: monster_stats._action_like_abilities reads the action-like sections as fields, a subset pyright checks (clean-code Tools step 4). Six copies left.
 
 ### CS-006 · A logged event's action and value are untyped: each Action's payload shape lives only in its writer and in apply_replay_action
 - **Status:** open
@@ -501,21 +502,6 @@ Fix: annotate char: dict in both, delete the getattr branch and the 'or a stat b
 **History**
 - 2026-12-05 code-smell-hunter: found
 
-### CS-058 · generate_monster_cr_distributions reads declared stat-block fields with getattr by literal and computed name (Combat/Tools is outside the guard)
-- **Status:** open
-- **Kind:** getattr-probe
-- **Area:** combat-simulator
-- **Where:** `Combat/Tools/generate_monster_cr_distributions.py:212`, `Combat/Tools/generate_monster_cr_distributions.py:53`, `Combat/Tools/generate_monster_cr_distributions.py:120`
-
-What: extract_module does `getattr(instance, "hp_formula", "") or ""` on an ExtendedCombatantData, whose hp_formula: str = "" is declared; _avg_ability_value walks _ACTION_LIKE_FIELDS (a seventh hand copy of the section names, see CS-004) with getattr(instance, field, None). tests/test_reflection_sites.py skips Combat/Tools/, so neither is listed anywhere.
-
-Why fragile: rename hp_formula (or a section) and the CR distribution report quietly treats every monster as a scaling summon with no fixed HP (or no actions), skewing the averages the balance work relies on, with no error.
-
-Fix: instance.hp_formula directly; the section walk uses the shared section table / ability_sections() method CS-004 proposes.
-
-**History**
-- 2026-12-05 code-smell-hunter: found
-
 ### CS-060 · The standard actions are text constants, and Movement.after is a str naming one
 - **Status:** open
 - **Kind:** string-for-name
@@ -976,6 +962,22 @@ Fix: one helper next to has_condition in Combat/Effects/modifiers.py, e.g. out_o
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-09 main session (Claude Opus 5.5): marked fixed; Clean-code Arena step 2: arena.at_0_hp and out_of_the_fight read char['hp'] once; movement, reach, ranges' close combat and cover call them. triggers.is_down became has_died in Effects step 3.
+
+### CS-058 · generate_monster_cr_distributions reads declared stat-block fields with getattr by literal and computed name (Combat/Tools is outside the guard)
+- **Status:** fixed · 2026-12-13 · uncommitted
+- **Kind:** getattr-probe
+- **Area:** combat-simulator
+- **Where:** `Combat/Tools/generate_monster_cr_distributions.py:212`, `Combat/Tools/generate_monster_cr_distributions.py:53`, `Combat/Tools/generate_monster_cr_distributions.py:120`
+
+What: extract_module does `getattr(instance, "hp_formula", "") or ""` on an ExtendedCombatantData, whose hp_formula: str = "" is declared; _avg_ability_value walks _ACTION_LIKE_FIELDS (a seventh hand copy of the section names, see CS-004) with getattr(instance, field, None). tests/test_reflection_sites.py skips Combat/Tools/, so neither is listed anywhere.
+
+Why fragile: rename hp_formula (or a section) and the CR distribution report quietly treats every monster as a scaling summon with no fixed HP (or no actions), skewing the averages the balance work relies on, with no error.
+
+Fix: instance.hp_formula directly; the section walk uses the shared section table / ability_sections() method CS-004 proposes.
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+- 2026-12-13 main-session: marked fixed; Both reads are now fields: _fixed_hp reads block.hp_formula, and monster_stats._action_like_abilities reads the six action-like sections as block.actions, block.bonus_actions, ... (pyright sees them), so _ACTION_LIKE_FIELDS and its getattr are gone (clean-code Tools step 4).
 
 ### CS-059 · Effects/modifiers._ability_bonus re-derives an ability modifier from the combatant dict beside Fight/saves.ability_modifier_of
 - **Status:** fixed · 2026-12-08 · 69676af5
