@@ -9,6 +9,7 @@ from CharacterContent.Spells.SpellFactory import SpellFactory
 from Core.Dice import Dice
 from Model.Content.CombatAdjustments import EffectSource, adjusted
 from Model.Content.CombatEffect import CombatEffect, EffectRoll
+from Model.Content.Spell import Spell
 
 from ..monster_actions import DamageRoll
 from ..saves import (
@@ -52,21 +53,21 @@ def _gain_note(gain: HitPointGain, level: int, modifier: int | None) -> str:
     return f"It also {verb} {amount}{more}: apply that by hand."
 
 
-def _spell_save_dc(spell, char: dict) -> int | None:
+def _spell_save_dc(spell: Spell, char: dict) -> int | None:
     sheet = char.get("_stat_block")
     if sheet is not None and spell.spell_casting_ability is not None:
         return sheet.calculate_difficulty_class_for_ability(spell.spell_casting_ability)
     return known_save_dc(char)
 
 
-def _spell_attack_bonus(spell, char: dict) -> int | None:
+def _spell_attack_bonus(spell: Spell, char: dict) -> int | None:
     sheet = char.get("_stat_block")
     if sheet is not None and spell.spell_casting_ability is not None:
         return sheet.calculate_attack_bonus_for_ability(spell.spell_casting_ability)
     return known_spell_attack_bonus(char)
 
 
-def _spell_modifier(spell, char: dict) -> int | None:
+def _spell_modifier(spell: Spell, char: dict) -> int | None:
     """The modifier of the ability char casts `spell` with, if that's known."""
     sheet = char.get("_stat_block")
     if sheet is None:
@@ -75,14 +76,14 @@ def _spell_modifier(spell, char: dict) -> int | None:
     return None if ability is None else sheet.get_ability_modifier(ability)
 
 
-def is_applicable(spell) -> bool:
+def is_applicable(spell: Spell) -> bool:
     """Whether the spell has anything for the Custom Effect form to apply.
     Only a described spell says it hasn't (Alarm's []); unchecked spells are
     offered."""
     return spell.combat_effects() != []
 
 
-def spell_options(spell, char: dict | None) -> list[EffectOption]:
+def spell_options(spell: Spell, char: dict | None) -> list[EffectOption]:
     """The picker's rows for casting `spell`, for char (or nobody yet): one
     per way to cast it its combat effects describe (Command's five), one
     that only spends the cast for a spell with nothing to apply (Alarm), or
@@ -101,13 +102,13 @@ def spell_options(spell, char: dict | None) -> list[EffectOption]:
     ]
 
 
-def spell_option(spell, char: dict | None) -> EffectOption:
+def spell_option(spell: Spell, char: dict | None) -> EffectOption:
     """The first of spell_options: what casting `spell` fills in."""
     return spell_options(spell, char)[0]
 
 
 def _described_spell_options(
-    spell, who: dict, effect: CombatEffect
+    spell: Spell, who: dict, effect: CombatEffect
 ) -> list[EffectOption]:
     """What one way to cast a spell its combat effects describe fills in (and
     the ways the caster's features add: variants), with the caster's DC,
@@ -157,7 +158,7 @@ def _described_spell_options(
     ]
 
 
-def _text_spell_option(spell, who: dict) -> EffectOption:
+def _text_spell_option(spell: Spell, who: dict) -> EffectOption:
     """What casting a spell without combat effects fills in, read from its
     text: the GM checks it."""
     text = read_effect_text(spell.description)
@@ -235,10 +236,10 @@ def _text_spell_option(spell, who: dict) -> EffectOption:
     )
 
 
-def spell_named(name: str):
+def spell_named(name: str) -> Spell | None:
     return _spells_by_name().get(name.lower())
 
 
 @lru_cache(maxsize=1)
-def _spells_by_name() -> dict:
+def _spells_by_name() -> dict[str, Spell]:
     return {spell.name.lower(): spell for spell in SpellFactory.all_spells()}

@@ -9,6 +9,7 @@ from Combat.Effects.firings import TriggerRow, Uses
 from Model.Content.CombatEffect import CombatRegain
 from Model.Content.CombatModifiers import ArmorClass, WhenHit
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
+from Model.Content.Feature import Feature
 
 from ..monster_actions import is_spent
 from ..saves import (
@@ -130,7 +131,7 @@ def triggered_rows(char: dict) -> list[TriggerRow]:
     return free_castings_first(rows)
 
 
-def owned_feature(char: dict, name: str):
+def owned_feature(char: dict, name: str) -> Feature | None:
     """char's feature called `name` (one of its extensions too), or None."""
     features = list(char.get("_feature_objects") or [])
     sheet = char.get("_stat_block")
@@ -189,7 +190,7 @@ def free_castings_first(rows: list[TriggerRow]) -> list[TriggerRow]:
     def option_of(row: TriggerRow) -> EffectOption | None:
         return row.option if isinstance(row.option, EffectOption) else None
 
-    def key(row: TriggerRow, option: EffectOption):
+    def key(row: TriggerRow, option: EffectOption) -> tuple[str, TriggerEvent]:
         return (option.spell_name or option.name, row.trigger.event)
 
     def uses_left(row: TriggerRow) -> int | None:

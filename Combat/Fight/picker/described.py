@@ -19,7 +19,7 @@ from Model.Content.CombatEffect import (
 )
 from Model.Creatures.MonsterAbilities import AttackDistances
 
-from ..monster_actions import DamageRoll
+from ..monster_actions import DamageRoll, MonsterAction
 from ..saves import (
     ATTACK_ROLL,
     CONDITION_JOINER,
@@ -67,7 +67,15 @@ def described_option(
     lead: Iterable[str] = (),
     lead_notes: Iterable[str] = (),
     default_area: CombatArea | None = None,
-    **fields,
+    row_name: str = "",
+    slot_level: int | None = None,
+    spell_level: int = 0,
+    counts_uses: bool = False,
+    uses_spent: int = 1,
+    feature_name: str = "",
+    monster_action: MonsterAction | None = None,
+    is_unavailable: bool = False,
+    weapon_attack: bool | None = None,
 ) -> EffectOption:
     """What a CombatEffect fills in, for a spell, a feature's use or a
     monster's ability: exactly what it says, and for what it leaves unset, its
@@ -76,7 +84,8 @@ def described_option(
     char's own known DC and spell attack bonus. `modifier` is the spellcasting ability modifier an amount
     adds (None: not known), `level` the spell's (0: nothing upcasts). `lead`
     goes before its numbers in the row (a feature's uses), `lead_notes` after
-    its own notes, and `fields` straight onto the EffectOption."""
+    its own notes. The fields from `row_name` on go straight onto the
+    EffectOption."""
     is_save = effect.roll == EffectRoll.SAVE
     is_attack = effect.roll == EffectRoll.ATTACK
     ability = effect.save_ability.short_name if effect.save_ability else None
@@ -188,7 +197,15 @@ def described_option(
         ignores_cover=effect.ignores_cover,
         gates=effect.gates,
         distances=AttackDistances.stated_by(effect),
-        **fields,
+        row_name=row_name,
+        slot_level=slot_level,
+        spell_level=spell_level,
+        counts_uses=counts_uses,
+        uses_spent=uses_spent,
+        feature_name=feature_name,
+        monster_action=monster_action,
+        is_unavailable=is_unavailable,
+        weapon_attack=weapon_attack,
     )
 
 

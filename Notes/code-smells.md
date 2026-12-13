@@ -539,6 +539,17 @@ A finished Character always has a name (_validate_sources requires it), but the 
 - 2026-12-10 main session (combat clean-code plan, loose step 5): found
 - 2026-12-13 main session: Campaigns Step 2 (ed8f5183): CurseOfTheLich/players.py no longer reads character_name; it leaves out Obmar's builder class. The other readers stay.
 
+### CS-063 · FeatureActivation.action_type is typed 'ActionType or its text' though __post_init__ always makes it the member
+- **Status:** open
+- **Kind:** two-shapes
+- **Area:** character-engine-dev
+- **Where:** `Model/Content/Feature.py:283`
+
+What: the dataclass field is annotated ActionType | Literal['action', 'bonus_action', 'reaction'] | None so features can write action_type="action"; __post_init__ converts the text to the member. Readers therefore see a union pyright can't narrow: Combat/Fight/picker/costs.py's feature_action_cost converts again with ActionType(...) only for the type checker. Why fragile: the declared type says text may reach readers; a reader that trusts it compares text, one that trusts the runtime compares members, and pyright can't tell which is right. Fix: an attrs field with converter=ActionType (or an InitVar), so the attribute's type is ActionType | None while the constructor still takes the text; then drop the conversion in costs.py.
+
+**History**
+- 2026-12-14 main-session: found
+
 ## Fixed
 
 ### CS-001 · CombatEffect's _is_rules_condition duplicates modifiers.py's rules_condition

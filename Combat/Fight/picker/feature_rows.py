@@ -5,6 +5,8 @@ what its text says; with the uses left of what each spends."""
 from Combat.Effects.firings import Uses
 from Model.Content.CombatAdjustments import EffectSource, adjusted
 from Model.Content.CombatEffect import CombatEffect
+from Model.Character import Character
+from Model.Content.Feature import Feature
 
 from ..saves import (
     ATTACK_ROLL,
@@ -30,7 +32,7 @@ def _casting_modifier(char: dict) -> int | None:
     return sheet.get_ability_modifier(sheet.spell_casting_ability)
 
 
-def feature_uses(char: dict, feature, sheet) -> Uses | None:
+def feature_uses(char: dict, feature: Feature, sheet: Character | None) -> Uses | None:
     """The uses left and at most of a limited feature, counted as
     badge_text.py's feature_uses_text counts them."""
     if feature.uses is None:
@@ -62,12 +64,12 @@ def row_uses_most(char: dict, name: str) -> int | None:
     return None
 
 
-def _feature_duration(feature) -> int | None:
+def _feature_duration(feature: Feature) -> int | None:
     seconds = feature.activation.duration_to_seconds() if feature.activation else None
     return seconds if isinstance(seconds, int) else None
 
 
-def _feature_option(char: dict, feature) -> EffectOption:
+def _feature_option(char: dict, feature: Feature) -> EffectOption:
     """What using a feature fills in. Most have no numbers to find, so it's
     their name and what they cost."""
     sheet = char.get("_stat_block")
@@ -106,7 +108,7 @@ def _feature_option(char: dict, feature) -> EffectOption:
     )
 
 
-def feature_options(char: dict, feature) -> list[EffectOption]:
+def feature_options(char: dict, feature: Feature) -> list[EffectOption]:
     """The picker's rows for a feature: one per use its combat_effects()
     describes, or, for one it doesn't describe, what its text says. A passive
     feature it doesn't describe only changes the stat block, so it has none."""
@@ -119,7 +121,7 @@ def feature_options(char: dict, feature) -> list[EffectOption]:
     return rows + _extension_options(char, feature)
 
 
-def _extension_options(char: dict, parent) -> list[EffectOption]:
+def _extension_options(char: dict, parent: Feature) -> list[EffectOption]:
     """The rows of the features granted as extensions of `parent`: more ways
     to use it (Radiance of the Dawn, a use of Channel Divinity). One that
     only changes the parent's own effect (Combat Inspiration) says so with
@@ -137,7 +139,10 @@ def _extension_options(char: dict, parent) -> list[EffectOption]:
 
 
 def described_feature_options(
-    char: dict, feature, effect: CombatEffect, parent=None
+    char: dict,
+    feature: Feature,
+    effect: CombatEffect,
+    parent: Feature | None = None,
 ) -> list[EffectOption]:
     """What one use a feature describes fills in (and the ways the character's
     features add: variants, Model/Content/CombatAdjustments.py). What it leaves unset is the

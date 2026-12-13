@@ -202,7 +202,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Picker | 2 | One rule, one place: a feature by name, a row's own uses, actions by name, `EffectRoll` members | **Done** 2026-12-13 |
 | Picker | 3 | Action costs by member (CS-046's picker part) | **Done** 2026-12-13 |
 | Picker | 4 | Named records for the results | **Done** 2026-12-13 |
-| Picker | 5 | Types for the parameters | Not started |
+| Picker | 5 | Types for the parameters | **Done** 2026-12-14 (R52) |
 | Picker | 6 | Text built from values | Not started |
 | Picker | 7 | The described row in named parts | Not started |
 | Picker | 8 | Docstrings say what and when | Not started |
@@ -2100,7 +2100,22 @@ fields it passes on by name.
 
 **Verify:** goldens; the picker tests; pyright on `Combat/Fight` and
 `Combat/CombatUIQt`.
-**Status:** not started.
+**Status:** done 2026-12-14, with what the types found (R52). Every
+parameter and return in `picker/` has a type: `spell: Spell`, `feature`
+and `parent: Feature` (an item is a `Feature` too), `sheet: Character` or
+`Character | None` where the code handles none, `spell_named -> Spell |
+None`, `owned_feature -> Feature | None`, `weapon_rolls`' parts a
+`list[BonusPart]`. `described_option` names the nine fields it passed on
+(`row_name` to `weapon_attack`), which takes it to 158 lines: the
+long-function ratchet lists it at that until Step 7 splits it. The types
+found two things. The weapon rows take `sheet: Character`: a combatant
+with weapons is a player, which has its sheet, so `effect_options` reads
+`who["_stat_block"]` beside them and `_shove_options` and
+`_mastery_options` lose their dead `sheet is None` checks. And
+`FeatureActivation.action_type` is declared as the enum or its text,
+though it is always the member once built (CS-063, a `Model/` change):
+`feature_action_cost` converts with `ActionType(...)` until that's fixed.
+Goldens unchanged; 2,226 tests pass; pyright clean on `Combat/`.
 
 ### Step 6: Text built from values
 
@@ -2284,6 +2299,11 @@ Not in scope (and why): ...
   gone. Process note: `git mv` leaves the moves staged, and a commit plan
   refuses a path with staged changes of its own; `git restore --staged`
   them before handing the commit over.
+- 2026-12-14, R52: Picker Step 5 done. Naming `described_option`'s
+  pass-through fields took it over the 150-line cap; it is on
+  `LONG_FUNCTIONS` at 158 until Step 7 splits it, rather than squeezed.
+  The types showed `FeatureActivation.action_type`'s declared type is
+  wider than its value (CS-063, logged for `Model/`).
 - 2026-12-08, R1: Q2 settled by counting. A scratchpad script counts the
   Signals table's patterns per area (per 1,000 lines: Effects 52, Fight 49,
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also

@@ -8,6 +8,7 @@ from Combat.Arena.ranges import (
     weapon_range,
 )
 from Model.Content.SpellEnums import RangeType
+from Model.Content.Spell import Spell
 
 from ..monster_actions import monster_action_range
 from ..saves import ATTACK_ROLL, EffectOption, SPELL
@@ -17,7 +18,7 @@ from .spell_rows import spell_named
 TOUCH_FT = 5
 
 
-def spell_range_ft(spell) -> int | None:
+def spell_range_ft(spell: Spell) -> int | None:
     """How far `spell` reaches, from its Range: its feet ("150 feet", "1
     mile" in feet), 5 for Touch; None for Self, Sight, Unlimited and
     Special, which a point can't be checked against."""
@@ -27,7 +28,7 @@ def spell_range_ft(spell) -> int | None:
     return spec.feet
 
 
-def _pick_spell(option: EffectOption):
+def _pick_spell(option: EffectOption) -> Spell | None:
     """The spell a pick casts (its own row, or a feature's or a monster's
     use of one), or None."""
     name = option.spell_name or (option.name if option.kind == SPELL else "")

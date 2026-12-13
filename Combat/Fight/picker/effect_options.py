@@ -55,7 +55,6 @@ def effect_options(
     picker shows them, empty categories left out. `all_spells` is every spell
     in the game, sorted, if the caller has them already."""
     who = char if char is not None else {}
-    sheet = who.get("_stat_block")
     if all_spells is None:
         all_spells = sorted(SpellFactory.all_spells(), key=lambda s: (s.level, s.name))
     own_spells = sorted(
@@ -87,7 +86,11 @@ def effect_options(
     categories += [
         (
             ATTACKS,
-            [o for weapon in weapons for o in weapon_options(who, weapon, sheet)],
+            [
+                o
+                for weapon in weapons
+                for o in weapon_options(who, weapon, who["_stat_block"])
+            ],
         ),
         (
             f"{who.get('name')}'s Spells",

@@ -6,7 +6,9 @@ from dataclasses import dataclass
 
 from Combat.Definitions import ActionCost
 from Model.Content.ActionType import ActionType
+from Model.Content.Feature import Feature
 from Model.Content.SpellEnums import CastingTimeType
+from Model.Content.Spell import Spell
 
 # The action a feature's activation (or a CombatEffect's action_type) takes,
 # as the fight counts it. No action at all has none.
@@ -71,12 +73,16 @@ def spell_slot_choices(char: dict, spell_level: int) -> list[SlotChoice]:
     return paid + [SlotChoice("No slot (ritual, item or feature)", None)]
 
 
-def casting_time_cost(spell) -> ActionCost | None:
+def casting_time_cost(spell: Spell) -> ActionCost | None:
     """The action a spell takes, if it's one the fight counts."""
     return CASTING_TIME_COSTS.get(spell.casting_time_type)
 
 
-def feature_action_cost(feature) -> ActionCost | None:
+def feature_action_cost(feature: Feature) -> ActionCost | None:
     """The action a feature takes, if it's one the fight counts."""
     action_type = feature.activation.action_type if feature.activation else None
-    return None if action_type is None else FEATURE_ACTION_COSTS.get(action_type)
+    if action_type is None:
+        return None
+    # FeatureActivation makes its text the member as it's built; its type
+    # still says either.
+    return FEATURE_ACTION_COSTS.get(ActionType(action_type))

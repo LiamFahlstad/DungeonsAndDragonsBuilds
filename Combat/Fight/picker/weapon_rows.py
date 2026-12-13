@@ -28,12 +28,13 @@ from Model.Content.UnarmedStrikeEffects import (
     UNARMED_STRIKE_RULES,
     unarmed_strike_effects,
 )
-from Model.Content.Weapon import AbstractWeapon
+from Model.Content.Weapon import AbstractWeapon, BonusPart
 from Model.Content.WeaponMasteryEffects import (
     MASTERY_RULES,
     mastery_effects,
     mastery_note,
 )
+from Model.Character import Character
 
 from ..attack_action import attack_action_cost
 from ..monster_actions import DamageRoll
@@ -43,7 +44,9 @@ from .described import described_option
 from .row_line import UNKNOWN_BONUS
 
 
-def weapon_options(char: dict, weapon: AbstractWeapon, sheet) -> list[EffectOption]:
+def weapon_options(
+    char: dict, weapon: AbstractWeapon, sheet: Character
+) -> list[EffectOption]:
     """A weapon's row, then its mastery's when char has that mastery, or an
     Unarmed Strike's Grapple and Shove rows."""
     return [
@@ -53,13 +56,15 @@ def weapon_options(char: dict, weapon: AbstractWeapon, sheet) -> list[EffectOpti
     ]
 
 
-def _shove_options(char: dict, weapon: AbstractWeapon, sheet) -> list[EffectOption]:
+def _shove_options(
+    char: dict, weapon: AbstractWeapon, sheet: Character
+) -> list[EffectOption]:
     """An Unarmed Strike's Grapple and Shove, a row for each choice
     (Model/Content/UnarmedStrikeEffects.py): "Unarmed Strike: Shove (push)"
     moves its target 5 feet on the battle map (arena step 21), and the
     Grapple's target names its grappler (step 22). Each is one of the
     Attack action's attacks, costing the Action as the weapon's row does."""
-    if sheet is None or not weapon.is_unarmed_strike:
+    if not weapon.is_unarmed_strike:
         return []
     acted = char.get("action_uses", {}).get(ActionCost.ACTION, 0) > 0
     return [
@@ -75,14 +80,16 @@ def _shove_options(char: dict, weapon: AbstractWeapon, sheet) -> list[EffectOpti
     ]
 
 
-def _mastery_options(char: dict, weapon: AbstractWeapon, sheet) -> list[EffectOption]:
+def _mastery_options(
+    char: dict, weapon: AbstractWeapon, sheet: Character
+) -> list[EffectOption]:
     """The row of the weapon's mastery property, if char has its mastery
     (Model/Content/WeaponMasteryEffects.py): "Longsword: Sap", which the
     simulator applies or asks about as the weapon hits or misses (6.9). It
     spends nothing: the attack did. Its summary says when, as a monster's
     rider's does ("on a hit, deals damage")."""
     mastery = weapon.mastery
-    if sheet is None or mastery is None or not has_mastery(char, weapon):
+    if mastery is None or not has_mastery(char, weapon):
         return []
     options = []
     for effect in mastery_effects(weapon, sheet):
@@ -140,7 +147,9 @@ class WeaponHit:
     notes: tuple[str, ...]
 
 
-def weapon_rolls(weapon, sheet, change: int = 0) -> WeaponHit:
+def weapon_rolls(
+    weapon: AbstractWeapon, sheet: Character, change: int = 0
+) -> WeaponHit:
     """What a hit deals, as the sheet's weapon card has it (its flat bonus
     `change` more: another ability's modifier instead), and a note for
     extra damage it doesn't always deal. A die of 1 is an Unarmed Strike's
@@ -161,7 +170,7 @@ def weapon_rolls(weapon, sheet, change: int = 0) -> WeaponHit:
     return WeaponHit(tuple(rolls), tuple(notes))
 
 
-def weapon_option(char: dict, weapon: AbstractWeapon, sheet) -> EffectOption:
+def weapon_option(char: dict, weapon: AbstractWeapon, sheet: Character) -> EffectOption:
     """An attack with the weapon: the Action and all the Attack action's
     attacks while char hasn't used its Action this turn, one free one after
     (attack_action.py: Extra Attack); an Opportunity Attack is the GM's."""
@@ -187,7 +196,7 @@ def weapon_option(char: dict, weapon: AbstractWeapon, sheet) -> EffectOption:
     )
 
 
-def fits(weapon: AbstractWeapon, attack: WeaponAttack, sheet) -> bool:
+def fits(weapon: AbstractWeapon, attack: WeaponAttack, sheet: Character) -> bool:
     """Whether the weapon can be the one used in the casting: a weapon (an
     Unarmed Strike isn't one, unless `attack` says it will do), melee if
     `attack` says so, and one its wielder is proficient with if it says
@@ -199,7 +208,7 @@ def fits(weapon: AbstractWeapon, attack: WeaponAttack, sheet) -> bool:
     return not attack.proficient or weapon.is_proficient(sheet)
 
 
-def _ability_modifier(parts) -> int | None:
+def _ability_modifier(parts: list[BonusPart]) -> int | None:
     """The ability modifier among a roll's bonus parts (the sheet's "Str
     Mod" or "Dex Mod", which comes first); None for a fixed bonus."""
     first = parts[0] if parts else None
@@ -223,7 +232,7 @@ def with_weapon_rows(
         for weapon in char.get("_weapons_objects") or ()
         if sheet is not None and fits(weapon, attack, sheet)
     ]
-    if not weapons:
+    if sheet is None or not weapons:
         return [_made_with(option, option.bonus, (), [attack.text])]
     return [_with_weapon(option, attack, weapon, sheet, modifier) for weapon in weapons]
 
@@ -239,7 +248,11 @@ def after_its_weapon(option: EffectOption) -> bool:
 
 
 def _with_weapon(
-    option: EffectOption, attack: WeaponAttack, weapon, sheet, modifier: int | None
+    option: EffectOption,
+    attack: WeaponAttack,
+    weapon: AbstractWeapon,
+    sheet: Character,
+    modifier: int | None,
 ) -> EffectOption:
     """`option` made with `weapon`: its attack bonus and damage."""
     notes = []
