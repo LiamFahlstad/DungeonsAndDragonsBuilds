@@ -339,14 +339,7 @@ def draft_module(drafts: dict[str, tuple[str, list[str]]]) -> str:
         body.append(f"    {name!r}: {source},")
     body.append("}")
     code = "\n".join(body) + "\n"
-    names = converter._names_used(code)
-    by_module: dict[str, set[str]] = {}
-    for name in names:
-        by_module.setdefault(converter._IMPORTS[name], set()).add(name)
-    imports = [
-        f"from {module} import {', '.join(sorted(items))}"
-        for module, items in sorted(by_module.items())
-    ]
+    imports = converter.effect_import_lines(code)
     return _DRAFT_HEAD + "\n" + "\n".join(imports) + "\n\n" + code
 
 

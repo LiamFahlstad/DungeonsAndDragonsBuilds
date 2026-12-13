@@ -496,6 +496,16 @@ Running python -m Combat.Tools.generate_monsters and then Black on the output (2
 **History**
 - 2026-12-10 main session (Claude Opus 5.5): found
 
+### DI-158 · combat_effects.py draft crashes on an upcast Dice: draft_entry tests upcast[index] for truth
+- **Status:** open
+- **Area:** spell-combat-effects
+- **Where:** `.claude/skills/combat-effects/combat_effects.py:254`
+
+python .claude/skills/combat-effects/combat_effects.py draft --level 1 --out <dir> raises TypeError: Dice('1d6') has no truth value (Core/Dice.py __bool__), at 'if upcast and upcast[index]:'. eo._upcast_dice returns Dice (or None) per damage roll, and Dice refuses bool(). Same at HEAD 15bce80c; found while checking clean-code Tools step 7. Fix: 'if upcast and upcast[index] is not None:' (check what _upcast_dice gives for a roll that doesn't scale: None, or a zero Dice, then .is_zero).
+
+**History**
+- 2026-12-13 main-session: found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount

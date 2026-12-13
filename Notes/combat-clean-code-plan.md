@@ -187,7 +187,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Tools | 4 | One rule, one place: the name lookup, a report's data in its HTML, the stat-block classes, a save modifier, declared fields (CS-058) | **Done** 2026-12-13 (R43) |
 | Tools | 5 | prepare_encounters reads outcomes, not text | **Done** 2026-12-13 (R40) |
 | Tools | 6 | The player statistics report in parts | **Done** 2026-12-13 (R42) |
-| Tools | 7 | generate_monsters in parts | Not started |
+| Tools | 7 | generate_monsters in parts | **Done** 2026-12-13 |
 | Tools | 8 | monster_enum_format from the enums | Not started |
 | Tools | 9 | Docstrings say what and when | Not started |
 | Tools | 10 | Close the area: full suite, review, smells | Not started |
@@ -1694,7 +1694,21 @@ clean on `Combat/Tools`.
 
 **Verify:** snapshot byte-identical (every tier's text); the combat-effects
 script's `--check`; tests; pyright.
-**Status:** not started.
+**Status:** done 2026-12-13, as designed. `main()` is `read_raw_monsters`,
+`group_by_tier`, `write_tier` and `package_init`; the raw file and the
+Monsters folder are module constants. `file_header(class_codes)` lists the
+import lines, `MonsterCast` among them when a class casts.
+`SpellClassConverter.effect_import_lines(code, already=...)` is imported at
+the top, and `combat_effects.py`'s `draft_module` calls it too.
+`cr_to_tier` raises on a CR that is neither `1/<n>` nor an integer (all
+513 raw CRs are one or the other). Verified: the snapshot is
+byte-identical; HEAD's script and the new `main()`, each writing into a
+scratch folder, write identical trees (54 files) and print the same;
+`draft_module` gives the same file at HEAD and now for a probe of drafts;
+the 108 tests and `test_spell_classes` pass (1,484); pyright is clean on
+`Combat/Tools`, the converter and `combat_effects.py`. The script's
+`draft` command crashes on an upcast `Dice` at HEAD and now, before it
+reaches `draft_module`: logged as DI-158.
 
 ### Step 8: monster_enum_format from the enums
 

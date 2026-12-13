@@ -537,6 +537,20 @@ def _names_used(text: str) -> set[str]:
     return used & set(_IMPORTS)
 
 
+def effect_import_lines(code: str, already: frozenset[str] = frozenset()) -> list[str]:
+    """The "from <module> import <names>" lines for the importable names the
+    code in `code` uses (CombatEffect, EffectRoll, Ability, ...), one per
+    module, both sorted. Names in `already` are left out: the ones a file's
+    fixed header imports itself."""
+    by_module: dict[str, set[str]] = {}
+    for name in _names_used(code) - already:
+        by_module.setdefault(_IMPORTS[name], set()).add(name)
+    return [
+        f"from {module} import {', '.join(sorted(names))}"
+        for module, names in sorted(by_module.items())
+    ]
+
+
 def add_to_module(path: Path, level: int, classes: dict[str, str]) -> str:
     """The module at `path` with `classes` ({class name: source}) added before
     its SPELLS list, its imports and SPELLS list brought up to date. What's
