@@ -2,6 +2,8 @@
 can be paid with, and the action a spell or feature takes, as the turn
 column counts them."""
 
+from dataclasses import dataclass
+
 from Combat.Definitions import ActionCost
 from Model.Content.ActionType import ActionType
 from Model.Content.SpellEnums import CastingTimeType
@@ -36,29 +38,37 @@ def has_slots(char: dict) -> bool:
     return bool(char.get("spell_slots") or char.get("pact_slots"))
 
 
-def spell_slot_choices(char: dict, spell_level: int) -> list[tuple[str, int | None]]:
-    """What char can pay for a spell of spell_level with, as (label, slot
-    level), cheapest first: its spell slots and Pact Magic slots (a PactSlot)
+@dataclass(frozen=True)
+class SlotChoice:
+    """One way to pay for a spell: its label in the dialog, and the slot
+    level it spends (a PactSlot for a Pact Magic slot; None for none)."""
+
+    label: str
+    level: int | None
+
+
+def spell_slot_choices(char: dict, spell_level: int) -> list[SlotChoice]:
+    """What char can pay for a spell of spell_level with, cheapest first: its spell slots and Pact Magic slots (a PactSlot)
     of that level or higher that have any left, a spell slot before a Pact
     Magic slot of the same level, then casting without one (a ritual, an
     item, a feature). A cantrip needs no slot, and neither does a caster
     whose slots aren't tracked."""
     if spell_level == 0:
-        return [("Cantrip: no slot", None)]
+        return [SlotChoice("Cantrip: no slot", None)]
     if not has_slots(char):
-        return [("No slots tracked", None)]
-    paid: list[tuple[str, int | None]] = [
-        (f"Level {level} slot ({count} left)", level)
+        return [SlotChoice("No slots tracked", None)]
+    paid = [
+        SlotChoice(f"Level {level} slot ({count} left)", level)
         for level, count in (char.get("spell_slots") or {}).items()
         if level >= spell_level and count > 0
     ]
     paid += [
-        (f"Level {level} Pact Magic slot ({count} left)", PactSlot(level))
+        SlotChoice(f"Level {level} Pact Magic slot ({count} left)", PactSlot(level))
         for level, count in (char.get("pact_slots") or {}).items()
         if level >= spell_level and count > 0
     ]
-    paid.sort(key=lambda choice: (choice[1], isinstance(choice[1], PactSlot)))
-    return paid + [("No slot (ritual, item or feature)", None)]
+    paid.sort(key=lambda choice: (choice.level, isinstance(choice.level, PactSlot)))
+    return paid + [SlotChoice("No slot (ritual, item or feature)", None)]
 
 
 def casting_time_cost(spell) -> ActionCost | None:

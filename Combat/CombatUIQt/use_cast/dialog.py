@@ -858,9 +858,9 @@ class UseCastDialog:
         self.slot_combo = QComboBox()
         self.slot_combo.setObjectName("spellSlot")
         self.slot_combo.addItem("No spell slot", None)
-        for label, level in spell_slot_choices(self.caster or {}, 1):
-            if level is not None:
-                self.slot_combo.addItem(label, level)
+        for choice in spell_slot_choices(self.caster or {}, 1):
+            if choice.level is not None:
+                self.slot_combo.addItem(choice.label, choice.level)
         cost_box.addWidget(self.slot_combo)
         # How many creatures the pick may target (Bless: 3), at the slot chosen.
         self.target_count_lbl = QLabel("")

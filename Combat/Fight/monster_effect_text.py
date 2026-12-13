@@ -346,8 +346,8 @@ def _outcome_condition(
     for rider in riders:
         # Its own effect gives it, as the attack hits.
         text = text.replace(rider.text, "")
-    condition, _, until, _ = inflicted_condition(text)
-    return condition, until
+    condition = inflicted_condition(text)
+    return condition.name, condition.until
 
 
 def _condition(name: str, until: tuple[str, str] | None) -> CombatCondition:

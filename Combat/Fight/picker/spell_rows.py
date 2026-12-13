@@ -122,7 +122,7 @@ def _described_spell_options(
     bonus = (
         _spell_attack_bonus(spell, who) if effect.roll == EffectRoll.ATTACK else None
     )
-    slot = spell_slot_choices(who, spell.level)[0][1] if casts else None
+    slot = spell_slot_choices(who, spell.level)[0].level if casts else None
     no_slot = []
     if casts and spell.level and has_slots(who) and slot is None:
         no_slot.append(f"No slot of level {spell.level} or higher left.")
@@ -175,7 +175,7 @@ def _text_spell_option(spell, who: dict) -> EffectOption:
     rolls = tuple(with_modifier(roll, modifier or 0) for roll in rolls)
     if spell.level > 0 and rolls:
         upcast = upcast_dice(rolls, text.upgrades)
-    slot = spell_slot_choices(who, spell.level)[0][1]
+    slot = spell_slot_choices(who, spell.level)[0].level
     notes = list(text.notes) + unknown_number_notes(text, dc, bonus)
     if text.adds_modifier and modifier is None:
         notes.append("Add the spellcasting ability modifier to the damage.")

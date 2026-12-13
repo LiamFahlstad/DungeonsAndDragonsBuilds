@@ -4,6 +4,7 @@ for what it leaves unset, its source's defaults; with its amounts at the
 user's level and the notes on what the form can't hold."""
 
 from collections.abc import Iterable
+from dataclasses import dataclass
 
 import attr
 
@@ -90,9 +91,8 @@ def described_option(
         )
         bonus = bonus if bonus is not None else known_spell_attack_bonus(char)
     char_level = character_level(char)
-    rolls, upcast, amount_kind, amount_notes = _effect_amounts(
-        effect, level, char_level, modifier
-    )
+    amounts = _effect_amounts(effect, level, char_level, modifier)
+    rolls, amount_kind = amounts.rolls, amounts.kind
     conditions = effect.conditions
     first = conditions[0] if conditions else None
     shown_name = effect.name or name
@@ -111,7 +111,7 @@ def described_option(
             choices = ", ".join(choice.value for choice in damage.choices)
             notes.append(f"Its damage is of a type to choose ({choices}): give one.")
     notes += unknown_number_notes(text, dc, bonus)
-    notes += amount_notes
+    notes += amounts.notes
     notes += _condition_notes(conditions)
     notes += lead_notes
     parts = [*lead, *roll_summary(text, dc, bonus, rolls, amount_kind)]
@@ -155,7 +155,7 @@ def described_option(
         action_cost=action_cost,
         concentration=effect.holds_concentration(concentration),
         spell_name=spell_name or effect.spell or "",
-        upcast=upcast,
+        upcast=amounts.upcast,
         amount_kind=amount_kind,
         is_described=True,
         instances=count,
@@ -222,9 +222,21 @@ def _condition_notes(conditions: tuple[CombatCondition, ...]) -> list[str]:
     ]
 
 
+@dataclass(frozen=True)
+class EffectAmounts:
+    """What goes in the form's amount box: its parts, what each gains per
+    slot level above the spell's (() when nothing does), the amount's kind,
+    and notes on it for the GM."""
+
+    rolls: tuple[DamageRoll, ...] = ()
+    upcast: tuple[Dice | None, ...] = ()
+    kind: str = DAMAGE_AMOUNT
+    notes: tuple[str, ...] = ()
+
+
 def _effect_amounts(
     effect: CombatEffect, level: int, char_level: int, modifier: int | None
-) -> tuple[tuple[DamageRoll, ...], tuple[Dice | None, ...], str, list[str]]:
+) -> EffectAmounts:
     """What goes in the form's amount box for a described effect: its damage,
     or else its healing or Temporary Hit Points (an amount of "" is the
     user's to type, as Lay on Hands' pool), at the user's character level
@@ -245,11 +257,11 @@ def _effect_amounts(
             notes.append("Add the spellcasting ability modifier to the damage.")
         upcast = tuple(d.upcast for d in always)
         grows = any(more is not None for more in upcast)
-        return (
+        return EffectAmounts(
             tuple(rolls),
             upcast if level > 0 and grows else (),
             DAMAGE_AMOUNT,
-            notes,
+            tuple(notes),
         )
     for points, kind in ((effect.healing, HEALING), (effect.temp_hp, TEMP_HP)):
         if points is None:
@@ -261,11 +273,11 @@ def _effect_amounts(
                     f"Type in the spellcasting ability modifier: it's the whole"
                     f" {kind.lower()}."
                 )
-            return (), (), kind, notes
+            return EffectAmounts(kind=kind, notes=tuple(notes))
         if points.dice is None:
             # The modifier alone (Heroism).
             alone = Dice(bonus=max(modifier or 0, 0))
-            return (DamageRoll(alone, None),), upcast, kind, notes
+            return EffectAmounts((DamageRoll(alone, None),), upcast, kind, tuple(notes))
         roll = DamageRoll(points.dice, None)
         if points.add_modifier:
             roll = with_modifier(roll, modifier or 0)
@@ -273,8 +285,8 @@ def _effect_amounts(
                 notes.append(
                     f"Add the spellcasting ability modifier to the {kind.lower()}."
                 )
-        return (roll,), upcast, kind, notes
-    return (), (), DAMAGE_AMOUNT, notes
+        return EffectAmounts((roll,), upcast, kind, tuple(notes))
+    return EffectAmounts(notes=tuple(notes))
 
 
 def _damage_roll(

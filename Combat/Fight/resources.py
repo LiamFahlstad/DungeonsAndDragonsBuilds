@@ -99,7 +99,7 @@ def spell_slot_lack(char: dict, spell_level: int, slot_level: int | None) -> str
     if slot_level is not None or spell_level == 0 or not has_slots(char):
         return None
     choices = spell_slot_choices(char, spell_level)
-    if any(level is not None for _, level in choices):
+    if any(choice.level is not None for choice in choices):
         return None
     return f"Spell slots: none of level {spell_level} or higher left"
 

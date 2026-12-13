@@ -9,7 +9,7 @@ from PyQt6.QtWidgets import QDialog, QMessageBox, QPushButton
 
 from CharacterContent.Spells.SpellFactory import SpellFactory
 from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
-from Combat.Fight.picker.costs import spell_slot_choices
+from Combat.Fight.picker.costs import SlotChoice, spell_slot_choices
 from Core.Definitions import DamageType
 from tests._combat_ui import make_ui
 
@@ -124,10 +124,11 @@ def test_the_slot_is_spent_only_if_the_cast_happens(caster):
 
 def test_slot_choices():
     char = {"spell_slots": {1: 2, 2: 0, 3: 1, 4: 1}}
-    assert [level for _, level in spell_slot_choices(char, 2)] == [3, 4, None]
-    assert [level for _, level in spell_slot_choices(char, 0)] == [None]
-    assert spell_slot_choices({"spell_slots": {}}, 2) == [("No slots tracked", None)]
-    assert spell_slot_choices({}, 2) == [("No slots tracked", None)]
+    assert [c.level for c in spell_slot_choices(char, 2)] == [3, 4, None]
+    assert [c.level for c in spell_slot_choices(char, 0)] == [None]
+    untracked = [SlotChoice("No slots tracked", None)]
+    assert spell_slot_choices({"spell_slots": {}}, 2) == untracked
+    assert spell_slot_choices({}, 2) == untracked
 
 
 # ---------------------------------------------------------------------------

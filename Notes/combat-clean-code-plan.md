@@ -201,7 +201,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Picker | 1 | Into a `Fight/picker/` package (the UI plan's 9a) | **Done** 2026-12-13 (R51): `effect_options.py` 1,936 → 179 lines beside ten modules, the longest `effect_text.py` 502 |
 | Picker | 2 | One rule, one place: a feature by name, a row's own uses, actions by name, `EffectRoll` members | **Done** 2026-12-13 |
 | Picker | 3 | Action costs by member (CS-046's picker part) | **Done** 2026-12-13 |
-| Picker | 4 | Named records for the results | Not started |
+| Picker | 4 | Named records for the results | **Done** 2026-12-13 |
 | Picker | 5 | Types for the parameters | Not started |
 | Picker | 6 | Text built from values | Not started |
 | Picker | 7 | The described row in named parts | Not started |
@@ -2076,7 +2076,20 @@ and `StepResult.spent` for the Fight area.
 dialog's and `resources.py`'s of `spell_slot_choices` too.
 
 **Verify:** goldens; the picker tests; pyright.
-**Status:** not started.
+**Status:** done 2026-12-13, with two changes from the design. The
+records are `InflictedCondition` (name, other, until, note) and
+`RollDamage` (rolls, after, adds_modifier) in `effect_text.py`,
+`EffectAmounts` (rolls, upcast, kind, notes) in `described.py`,
+`Availability` (row_name, unavailable; the design's `RowName`, named for
+the function that makes it) and `SpellCast` (its spell a `Spell`) in
+`monster_rows.py`, and `SlotChoice` in `costs.py`. `_monster_spell_options`
+and `_monster_spell_option` take a `SpellCast` instead of its three
+values. Added: `WeaponHit` (rolls, notes) for `weapon_rolls`, a pair the
+findings missed. Readers changed with them: `monster_effect_text.py`
+(`inflicted_condition`), `resources.py`, the Use / Cast dialog and two
+tests (`spell_slot_choices`). Goldens unchanged; 2,235 tests pass;
+pyright clean on `Combat/` (the one error in
+`test_combat_ui_pact_slots.py:185` is CS-062's, from before).
 
 ### Step 5: Types for the parameters
 

@@ -8,7 +8,7 @@ a note."""
 
 import re
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 
 import attr
@@ -271,11 +271,20 @@ def _until_a_turn(text: str) -> tuple[str, str] | None:
     return match[1].lower(), whose
 
 
-def inflicted_condition(
-    text: str,
-) -> tuple[str, str, tuple[str, str] | None, str]:
-    """The first rules condition `text` puts on someone, the one it offers
-    instead, how long it lasts if that's a turn, and a note. Only "has the
+@dataclass(frozen=True)
+class InflictedCondition:
+    """The rules condition a text puts on someone ("" for none), the one it
+    offers instead, how long it lasts if that's a turn, and a note for the
+    GM."""
+
+    name: str = ""
+    other: str = ""
+    until: tuple[str, str] | None = None
+    note: str = ""
+
+
+def inflicted_condition(text: str) -> InflictedCondition:
+    """The first rules condition `text` puts on someone. Only "has the
     Stunned condition" counts: a bare "Stunned" could be anything, like what a
     spell cures. One only in an option ("Grovel. ...") isn't what it always
     does, so it's the note that says it."""
@@ -288,12 +297,16 @@ def inflicted_condition(
         if option is not None:
             in_options.setdefault(match[1], []).append(option[1])
             continue
-        return match[1], match[2] or "", _until_a_turn(text[match.end() :]), ""
+        return InflictedCondition(
+            match[1], match[2] or "", _until_a_turn(text[match.end() :])
+        )
     if not in_options:
-        return "", "", None, ""
+        return InflictedCondition()
     condition, options = next(iter(in_options.items()))
     names = ", ".join(dict.fromkeys(options))
-    return "", "", None, f"{condition} only with one of its options ({names})."
+    return InflictedCondition(
+        note=f"{condition} only with one of its options ({names})."
+    )
 
 
 def _targets_save(body: str, save: re.Match[str]) -> bool:
@@ -306,7 +319,17 @@ def _targets_save(body: str, save: re.Match[str]) -> bool:
     return not (save["verb"] == "make" and _SAID_TO_THE_CASTER.search(before))
 
 
-def _joined_rolls(text: str) -> tuple[tuple[DamageRoll, ...], str, bool]:
+@dataclass(frozen=True)
+class RollDamage:
+    """The damage a roll deals, read from a text: its parts, the text after
+    them, and whether they add the spellcasting ability modifier."""
+
+    rolls: tuple[DamageRoll, ...] = ()
+    after: str = ""
+    adds_modifier: bool = False
+
+
+def _joined_rolls(text: str) -> RollDamage:
     """The first damage in `text` with any joined straight onto it, what comes
     after, and whether it adds a spellcasting modifier. As
     monster_actions._damage_rolls has it, for a sentence that's already the
@@ -331,12 +354,10 @@ def _joined_rolls(text: str) -> tuple[tuple[DamageRoll, ...], str, bool]:
         rolls.append(DamageRoll(Dice.parse(dice), None if chosen else damage_type))
         adds_modifier = adds_modifier or bool(match["modifier"])
         position = match.end()
-    return tuple(rolls), text[position:], adds_modifier
+    return RollDamage(tuple(rolls), text[position:], adds_modifier)
 
 
-def _damage_of_the_roll(
-    body: str, roll: re.Match[str], is_attack: bool
-) -> tuple[tuple[DamageRoll, ...], str, bool]:
+def _damage_of_the_roll(body: str, roll: re.Match[str], is_attack: bool) -> RollDamage:
     """_joined_rolls for the damage a hit or failed save deals, from the roll's
     own sentence or a later one tied to how it went, with the next sentence
     added to what comes after. Damage anywhere else is for something else:
@@ -346,11 +367,11 @@ def _damage_of_the_roll(
     for index, sentence in enumerate(sentences):
         if index and not tied.search(sentence):
             continue
-        rolls, rest, adds_modifier = _joined_rolls(sentence)
-        if rolls:
-            after = " ".join([rest, *sentences[index + 1 : index + 2]])
-            return rolls, after, adds_modifier
-    return (), "", False
+        joined = _joined_rolls(sentence)
+        if joined.rolls:
+            after = " ".join([joined.after, *sentences[index + 1 : index + 2]])
+            return replace(joined, after=after)
+    return RollDamage()
 
 
 def _roll_notes(
@@ -391,20 +412,19 @@ def read_effect_text(text: str) -> EffectText:
     is_attack = attack is not None and (not saves or attack.start() < saves[0].start())
     is_save = bool(saves) and not is_attack
     roll = attack if is_attack else saves[0] if saves else None
-    rolls: tuple[DamageRoll, ...] = ()
-    after = ""
-    adds_modifier = False
+    damage = RollDamage()
     if roll is not None:
-        rolls, after, adds_modifier = _damage_of_the_roll(body, roll, is_attack)
-    condition, other_condition, until, option_note = inflicted_condition(body)
-    notes = _roll_notes(saves, attack, rolls, after)
+        damage = _damage_of_the_roll(body, roll, is_attack)
+    rolls = damage.rolls
+    condition = inflicted_condition(body)
+    notes = _roll_notes(saves, attack, rolls, damage.after)
     states_damage = bool(_ANY_DAMAGE.search(body))
     if not rolls and states_damage:
         notes.append("Its text states damage that isn't filled in: check it.")
-    if other_condition:
-        notes.append(f"The condition can be {other_condition} instead.")
-    if option_note:
-        notes.append(option_note)
+    if condition.other:
+        notes.append(f"The condition can be {condition.other} instead.")
+    if condition.note:
+        notes.append(condition.note)
     if is_save:
         sentence = _last_sentence(body[: saves[0].end()])
         if "unwilling" in sentence.lower():
@@ -420,12 +440,12 @@ def read_effect_text(text: str) -> EffectText:
             for sentence in _SENTENCE_END.split(body)
         ),
         damage=rolls,
-        condition=condition,
+        condition=condition.name,
         notes=tuple(notes),
-        adds_modifier=adds_modifier,
+        adds_modifier=damage.adds_modifier,
         states_damage=states_damage,
         heals=bool(_HEALS.search(body)),
-        until=until,
+        until=condition.until,
         upgrades=upgrades,
         gain=read_gain(body, upgrades),
         ignores_cover=bool(_IGNORES_COVER.search(body)),

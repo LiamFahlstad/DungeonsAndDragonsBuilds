@@ -15,7 +15,7 @@ one comes after it too: Sneak Attack, Divine Favor's damage, the weapon's
 mastery."""
 
 import re
-from dataclasses import replace
+from dataclasses import dataclass, replace
 
 import attr
 
@@ -131,9 +131,16 @@ def has_mastery(char: dict, weapon: AbstractWeapon) -> bool:
     return weapon.has_mastery(char.get("_weapon_masteries") or [])
 
 
-def weapon_rolls(
-    weapon, sheet, change: int = 0
-) -> tuple[tuple[DamageRoll, ...], list[str]]:
+@dataclass(frozen=True)
+class WeaponHit:
+    """What a hit with a weapon deals, and notes on extra damage it doesn't
+    always deal."""
+
+    rolls: tuple[DamageRoll, ...]
+    notes: tuple[str, ...]
+
+
+def weapon_rolls(weapon, sheet, change: int = 0) -> WeaponHit:
     """What a hit deals, as the sheet's weapon card has it (its flat bonus
     `change` more: another ability's modifier instead), and a note for
     extra damage it doesn't always deal. A die of 1 is an Unarmed Strike's
@@ -151,7 +158,7 @@ def weapon_rolls(
             notes.append(f"Not counted: {extra.format_damage()} ({extra.note}).")
         else:
             rolls.append(DamageRoll(extra.damage_roll.value, extra.damage_type.value))
-    return tuple(rolls), notes
+    return WeaponHit(tuple(rolls), tuple(notes))
 
 
 def weapon_option(char: dict, weapon: AbstractWeapon, sheet) -> EffectOption:
@@ -159,7 +166,8 @@ def weapon_option(char: dict, weapon: AbstractWeapon, sheet) -> EffectOption:
     attacks while char hasn't used its Action this turn, one free one after
     (attack_action.py: Extra Attack); an Opportunity Attack is the GM's."""
     bonus = weapon.calculate_total_attack_roll_bonus_int(sheet)
-    rolls, notes = weapon_rolls(weapon, sheet)
+    hit = weapon_rolls(weapon, sheet)
+    rolls, notes = hit.rolls, list(hit.notes)
     if has_mastery(char, weapon) and mastery_note(weapon):
         notes.append(mastery_note(weapon))
     return EffectOption(
@@ -247,8 +255,9 @@ def _with_weapon(
             " rolls instead of the weapon's."
         )
     bonus = weapon.calculate_total_attack_roll_bonus_int(sheet) + attack_change
-    rolls, weapon_notes = weapon_rolls(weapon, sheet, damage_change)
-    notes += weapon_notes
+    hit = weapon_rolls(weapon, sheet, damage_change)
+    rolls = hit.rolls
+    notes += hit.notes
     own = weapon.damage_type.value
     if attack.damage_type is not None and attack.damage_type.value != own:
         notes.append(

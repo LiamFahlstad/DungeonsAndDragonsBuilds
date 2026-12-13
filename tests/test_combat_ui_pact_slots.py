@@ -10,7 +10,7 @@ import pytest
 from PyQt6.QtWidgets import QDialog, QLabel, QMessageBox
 
 from Combat.CombatUIQt import CombatAppQt
-from Combat.Fight.picker.costs import PactSlot, spell_slot_choices
+from Combat.Fight.picker.costs import PactSlot, SlotChoice, spell_slot_choices
 from Combat.Definitions import Action
 from Combat.Encounters.config import resolve_players
 from Combat.Logs.encounter_log import prepare_log, scenario_log_path
@@ -66,26 +66,28 @@ def test_a_warlock_brings_its_pact_magic_slots():
 def test_the_slot_choices_keep_the_two_pools_apart():
     char = combatant_from_character(_sheet(MULTICLASS))
     choices = spell_slot_choices(char, 2)
-    assert [label for label, _ in choices] == [
+    assert [choice.label for choice in choices] == [
         "Level 2 slot (2 left)",
         "Level 2 Pact Magic slot (2 left)",
         "No slot (ritual, item or feature)",
     ]
-    assert not isinstance(choices[0][1], PactSlot)
-    assert isinstance(choices[1][1], PactSlot) and choices[1][1] == 2
+    assert not isinstance(choices[0].level, PactSlot)
+    assert isinstance(choices[1].level, PactSlot) and choices[1].level == 2
 
 
 def test_a_warlocks_spell_is_paid_with_a_pact_magic_slot():
     char = combatant_from_character(_sheet(WARLOCK))
-    label, slot = spell_slot_choices(char, 1)[0]
-    assert label == "Level 2 Pact Magic slot (2 left)"
-    assert isinstance(slot, PactSlot) and slot == 2
+    choice = spell_slot_choices(char, 1)[0]
+    assert choice.label == "Level 2 Pact Magic slot (2 left)"
+    assert isinstance(choice.level, PactSlot) and choice.level == 2
 
 
 def test_a_warlock_out_of_pact_slots_is_not_untracked():
     char = combatant_from_character(_sheet(WARLOCK))
     char["pact_slots"] = {2: 0}
-    assert spell_slot_choices(char, 1) == [("No slot (ritual, item or feature)", None)]
+    assert spell_slot_choices(char, 1) == [
+        SlotChoice("No slot (ritual, item or feature)", None)
+    ]
 
 
 # ---------------------------------------------------------------------------
