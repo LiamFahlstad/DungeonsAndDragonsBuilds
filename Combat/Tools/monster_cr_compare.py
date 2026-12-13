@@ -29,105 +29,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT))
 
-from Combat.Tools.generate_monster_cr_distributions import (
+from Combat.Tools.monster_stats import (  # noqa: E402
+    SCORED_ATTR_COUNT,
+    build_continuous_stats,
+    build_stats,
+    composite_z,
     cr_key,
     extract_all,
-)  # noqa: E402
-from Combat.Tools.monster_score import (  # noqa: E402
-    ATTRS,
-    SCORED_ATTR_COUNT,
-    build_stats,
     find_matches,
+    implied_cr,
     score_monster,
 )
-
-
-def build_continuous_stats(official_monsters):
-    """attr_tiers[key] = sorted [(cr_num, mean, std), ...] -- the same
-    per-CR-tier fitted means/stds monster_score.build_stats() computes,
-    just also keyed by numeric CR (via cr_key) so they can be interpolated
-    between tiers instead of only looked up at one exact tier."""
-    stats = build_stats(official_monsters)
-    attr_tiers = {}
-    for key, _label, _invert, _scored in ATTRS:
-        tiers = [
-            (cr_key(cr), mean, std)
-            for cr, (mean, std, _median, _lo, _hi, _n) in stats[key].items()
-        ]
-        tiers.sort(key=lambda t: t[0])
-        attr_tiers[key] = tiers
-    return attr_tiers
-
-
-def _interp(tiers, cr_num):
-    """Piecewise-linear interpolation of (mean, std) at cr_num from a
-    sorted [(cr_num, mean, std), ...] list. Flat-extrapolates (clamps to
-    the nearest known tier) outside the data's CR range -- implied_cr()
-    only ever searches within that range, so this only matters for the
-    exact boundary points."""
-    if not tiers:
-        return None, None
-    if cr_num <= tiers[0][0]:
-        return tiers[0][1], tiers[0][2]
-    if cr_num >= tiers[-1][0]:
-        return tiers[-1][1], tiers[-1][2]
-    for (c0, m0, s0), (c1, m1, s1) in zip(tiers, tiers[1:]):
-        if c0 <= cr_num <= c1:
-            t = (cr_num - c0) / (c1 - c0) if c1 > c0 else 0.0
-            return m0 + t * (m1 - m0), s0 + t * (s1 - s0)
-    return tiers[-1][1], tiers[-1][2]
-
-
-def composite_z(m, cr_num, attr_tiers):
-    """Plain average z-score (same recipe as monster_score's "mean"
-    aggregation) of m's stats against the CR-cr_num distribution
-    interpolated from attr_tiers, using only ATTRS entries with
-    scored=True. Returns (avg_z, k); avg_z is None if no attribute had
-    usable data at that CR."""
-    zs = []
-    for key, _label, invert, scored in ATTRS:
-        if not scored:
-            continue
-        v = m[key]
-        if v is None:
-            continue
-        mean, std = _interp(attr_tiers[key], cr_num)
-        if mean is None or std is None or std <= 1e-9:
-            continue
-        z = (v - mean) / std
-        zs.append(-z if invert else z)
-    return (sum(zs) / len(zs), len(zs)) if zs else (None, 0)
-
-
-def implied_cr(m, attr_tiers, cr_order_nums):
-    """The continuous CR at which m's composite z-score crosses zero (i.e.
-    where it would be exactly average), found by bracketing a sign change
-    across the official CR tiers and linearly interpolating within that
-    bracket. Returns (cr_value, clamped): clamped is "low"/"high" when the
-    monster is stronger/weaker than every official tier (cr_value is then
-    just that tier's boundary, not a genuine root), or None for a real
-    interpolated root. cr_value is None only when no attribute had usable
-    data at all."""
-    lo, hi = cr_order_nums[0], cr_order_nums[-1]
-    f_lo, _ = composite_z(m, lo, attr_tiers)
-    f_hi, _ = composite_z(m, hi, attr_tiers)
-    if f_lo is None or f_hi is None:
-        return None, None
-    if f_lo <= 0:
-        return lo, "low"
-    if f_hi >= 0:
-        return hi, "high"
-
-    prev_cr, prev_f = lo, f_lo
-    for cr_num in cr_order_nums[1:]:
-        f, _ = composite_z(m, cr_num, attr_tiers)
-        if f is None:
-            continue
-        if f <= 0:
-            t = 0.0 if prev_f == f else prev_f / (prev_f - f)
-            return prev_cr + t * (cr_num - prev_cr), None
-        prev_cr, prev_f = cr_num, f
-    return hi, "high"
 
 
 def main():

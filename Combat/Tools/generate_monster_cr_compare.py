@@ -23,19 +23,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT))
 
-from Combat.Tools.generate_monster_cr_distributions import (
+from Combat.Tools.monster_stats import (  # noqa: E402
+    SCORED_ATTR_COUNT,
+    build_continuous_stats,
+    build_stats,
     cr_key,
     extract_all,
-)  # noqa: E402
-from Combat.Tools.monster_cr_compare import (
-    build_continuous_stats,
     implied_cr,
-)  # noqa: E402
-from Combat.Tools.monster_score import (
-    SCORED_ATTR_COUNT,
-    build_stats,
     score_monster,
-)  # noqa: E402
+)
 
 OUTPUT_HTML = Path(__file__).resolve().parent / "monster_cr_compare.html"
 PLACEHOLDER = "__MONSTER_CR_COMPARE_DATA_JSON__"

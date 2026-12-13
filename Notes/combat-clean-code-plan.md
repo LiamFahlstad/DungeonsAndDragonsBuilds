@@ -133,7 +133,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | `Combat/Fight/` | 39 files, ~10,000 lines | 49 | step 5.4 is still moving code in | Not inventoried |
 | `Combat/` loose modules (`Summons.py`, `EncounterLogs.py`, `EncounterDifficulty.py`, `WildShape.py`, `Combatants.py`, `EncounterConfig.py`, `PlayerCombatant.py`, `PlayerLog.py`, `PartyAllies.py`, `Scenario*.py`, `Campaign.py`, `LogFiles.py`, `Definitions.py`) | 16 files, ~3,100 lines | 21 | step 10b moves them into packages: this area's Step 1 does it (R26) | **Done** (2026-12-13, R37): `Logs/`, `Encounters/`, `Data/` (14 files) and three `Fight/` modules, 3,037 lines |
 | `Combat/Campaigns/` | 7 files, ~500 lines | 2 | step 10 touches its content | Not inventoried |
-| `Combat/Tools/` | 9 files, ~2,900 lines | 12 | step 11f, step 12 | Not inventoried |
+| `Combat/Tools/` | 9 files, ~2,900 lines | 12 | step 11f, step 12 | **In progress** (2026-12-13, R38): inventoried, Steps 1-10 designed |
 | `Combat/CombatUIQt/` | 44 files, ~19,400 lines | 38 | steps 6, 7, 9b, 10d own its structure | Not inventoried; after the UI plan's step 7 |
 | `Combat/Monsters/` (hand-maintained files only: `monsters_homebrew.py`, the marked `monsters.py`) | content | not counted | none | Not inventoried; content, mostly out of scope |
 | `Model/Creatures/MonsterAbilities/` | done | | none | Done: [monster-abilities-cleanup-plan.md](monster-abilities-cleanup-plan.md) |
@@ -180,6 +180,17 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Loose | 10 | Other modules' keys by name | **Done** 2026-12-13 (R36) |
 | Loose | 11 | Docstrings say what and when | **Done** 2026-12-13 |
 | Loose | 12 | Close the area: full suite, review, smells | **Done** 2026-12-13 (R37) |
+| Tools | 0 | Safety net: snapshot, test and pyright baseline | **Done** 2026-12-13 |
+| Tools | 1 | The monster statistics model in one module | **Done** 2026-12-13: `monster_stats.py` 521 lines; `monster_score.py` 265 → 104, `monster_cr_compare.py` 210 → 122, the distributions report 312 → 77 |
+| Tools | 2 | One table for the attributes | Not started |
+| Tools | 3 | Named records for the results | Not started |
+| Tools | 4 | One rule, one place: the name lookup, a report's data in its HTML, the stat-block classes, a save modifier, declared fields (CS-058) | Not started |
+| Tools | 5 | prepare_encounters reads outcomes, not text | Not started |
+| Tools | 6 | The player statistics report in parts | Not started |
+| Tools | 7 | generate_monsters in parts | Not started |
+| Tools | 8 | monster_enum_format from the enums | Not started |
+| Tools | 9 | Docstrings say what and when | Not started |
+| Tools | 10 | Close the area: full suite, review, smells | Not started |
 
 ## Area: Combat/Effects/
 
@@ -1407,6 +1418,266 @@ script and two tests). CS-044 is closed. CS-053 (size done; `monster_type`
 and `alignment` still take text), CS-054 (`Fight/` and UI copies), CS-042
 (the script's main block) and CS-004 (seven copies) stay open with notes.
 
+## Area: Combat/Tools/
+
+**Files:** the nine scripts in `Combat/Tools/` (2,942 lines:
+`scrape_monsters.py` 457, `generate_monster_cr_compare.py` 448 (330 of
+them its HTML), `monster_enum_format.py` 412, `create_player_statistics_report.py`
+385, `generate_monsters.py` 329, `generate_monster_cr_distributions.py` 312,
+`monster_score.py` 265, `monster_cr_compare.py` 210, `prepare_encounters.py`
+124), and what imports them: the balance-monster skill's `check_monster.py`,
+the combat-effects skill's `combat_effects.py`, and four test files.
+**Baseline commit:** `13aabd8a`. **Claimed** 2026-12-13: no uncommitted
+work in these files. The UI plan touches `Tools/` in two steps, both open:
+its 11f (where the reports are written, after its Q15) and its 12f (it
+moves `scrape_monsters.py` to `Scrapers/` and renames
+`create_player_statistics_report.py`). This area changes neither path nor
+output location.
+
+**Safety net (Step 0, done 2026-12-13):**
+- *Snapshot.* `tools_snapshot.py <out.txt>`, run from the repo root (session
+  scratchpad, `C:/Users/46768/AppData/Local/Temp/claude/s/028608782997/scratchpad/`;
+  rebuild it from this recipe if the scratchpad is gone). It reads outputs,
+  not insides, so it runs unchanged while the modules are moved and
+  reshaped: `monster_score.py -v` and `monster_cr_compare.py -v` over all
+  561 monster names (official and homebrew; a name held twice gives the
+  "N matches" path), plus a name that matches nothing and "Goblin", which
+  matches nine; `check_monster.py --all-homebrew`; both HTML reports and
+  what they print, written to a temp folder; `generate_monsters`' text for
+  every CR tier's `monsters.py` and `__init__.py`, and what it prints, from
+  `monsters_raw.json` (nothing in `Combat/Monsters/` is written); the
+  player statistics report for both campaigns with a player log; and
+  `prepare_encounters --all --check`. 62,686 lines, 12 s, and two runs are
+  byte-identical. Baseline: `tools_before.txt` beside it.
+- *Tests* (108 passed): `test_player_log_stats`, `test_monster_ability_text`,
+  `test_monster_effect_text`, `test_encounter_loading`,
+  `test_combat_ui_structure`, `test_reflection_sites`, `test_text_readers`,
+  `test_layering` (listed in `tools_tests.txt` beside the snapshot).
+- *pyright:* `./typecheck.sh Combat/Tools`: 0 errors; the two skill scripts
+  are checked by name (R37).
+
+### Findings
+
+Lines as of `13aabd8a`.
+
+| # | Problem | Where | Principle | Step |
+|---|---------|-------|-----------|------|
+| T1 | The monster statistics model is spread over four scripts that import each other's insides: reading the stat blocks and `cr_key` live in the distributions report's script, the fit and the score in `monster_score.py`'s CLI, implied CR in `monster_cr_compare.py`'s CLI; `generate_monster_cr_compare.py` and `check_monster.py` import from all three | `generate_monster_cr_distributions.py:85-255`, `monster_score.py:33-180`, `monster_cr_compare.py:44-125` | P10 | 1 |
+| T2 | An attribute is written in three places that must agree: its key and label, whether lower is better and whether it's scored in `ATTRS` (4-tuples unpacked positionally in six loops and in `check_monster.py`), and how it is read from a stat block in `extract_module`'s 27-key dict | `monster_score.py:41-67`, `generate_monster_cr_distributions.py:213-251` | P2, P4 | 2 |
+| T3 | Results as tuples and text: `build_stats`' `(mean, std, median, min, max, n)`, `score_monster`'s `(scores, k, breakdown)` with 8-tuple rows full of `None`, `implied_cr`'s `(value, "low" \| "high" \| None)`, `composite_z`'s `(avg_z, k)`, `find_matches`' `(monster, is_homebrew)` pairs, `extract_all`'s `dict` with three known keys | `monster_score.py:72`, `:158`, `:183`, `monster_cr_compare.py:79`, `:99`, `generate_monster_cr_distributions.py:254` | P4, P3 | 3 |
+| T4 | Rules written twice: the name lookup and its two messages ("no monster found", "N matches, be more specific") in both CLIs; splicing data into a report's HTML two ways (one escapes `</` and doesn't check the marker, the other checks the marker and doesn't escape); the walk over a module's stat-block classes in the report and in `check_monster.py`; a save modifier as `(score - 10) // 2` beside `Core.Rules.ability_modifier`, over a hand-written list of the six abbreviations | `monster_score.py:209-226`, `monster_cr_compare.py:144-160`, `generate_monster_cr_compare.py:441`, `generate_monster_cr_distributions.py:300`, `:198`, `check_monster.py:59`, `generate_monster_cr_distributions.py:155-176` | P12 | 4 |
+| T5 | Declared fields read by name: `getattr(instance, field, None)` over `_ACTION_LIKE_FIELDS` (CS-058; one of CS-004's copies) and `getattr(instance, "hp_formula", "")` | `generate_monster_cr_distributions.py:119`, `:211` | P5 | 4 |
+| T6 | `prepare_encounters` reads `empty_log`'s result as text: it maps two texts to "would be ..." texts and finds a broken log by `what.startswith(BROKEN)`, a text it glued an error onto; results are `(id, text)` pairs | `prepare_encounters.py:32`, `:55-58`, `:106-111`, `Combat/Logs/encounter_log.py:258` | P3, P4, P7 | 5 |
+| T7 | `create_player_statistics_report.main` is 330 lines with four nested functions; HTML glued with `+=`; a home-made `escape` beside `html.escape`; a column's key is a text or a `(dict key, name)` tuple; `player_roster` catches any `Exception` around an attribute read that can't raise; `stats_by_name.get(name) or {}` five times | `create_player_statistics_report.py:37-51`, `:54-381`, `:203` | P12, P1, P3, P8, P7 | 6 |
+| T8 | `generate_monsters.py` does its work in a 60-line `__main__` block; it writes its file header and then patches it with `.replace`; `effect_imports` imports `SpellClassConverter`'s privates (`_names_used`, `_IMPORTS`) inside the function, and the combat-effects skill's script copies the same five lines; `cr_to_tier` turns an unreadable CR into tier 0; `generate_init_file` takes a list it never reads | `generate_monsters.py:197-208`, `:224-242`, `:46-58`, `:253`, `:262-329`, `combat_effects.py:340-347` | P12, P7, P10, P8 | 7 |
+| T9 | `monster_enum_format.py` keeps six hand-written copies of enums' member names (`_ABILITY_ABBR_TO_ENUM`, `_SKILL_NAME_TO_ENUM`, `_DAMAGE_TYPE_TO_ENUM`, `_CONDITION_NAME_TO_ENUM`, `_CREATURE_TYPE_TO_ENUM`, `_ALIGNMENT_TO_ENUM`); its parsers return 3-, 4- and 5-tuples and `(text, unmapped)` pairs; `monster=None` is untyped; three function-level imports | `monster_enum_format.py:19-84`, `:181-194`, `:231-246`, `:86-175`, `:198`, `:270`, `:315`, `:356-398` | P2, P4, P5, P10 | 8 |
+| T10 | Comments and docstrings carry history and change notes: "(Phase 4.2)", "(Notes/explicit-attributes-plan.md, Phase 4.1)", "the original metric (unchanged)", "Kept exactly as before"; `monster_enum_format`'s header names an `ast.literal_eval` use that no longer exists | `generate_monsters.py:126`, `:140`, `monster_score.py:96-98`, `:121`, `monster_enum_format.py:1-12` | P11 | 9 |
+
+Not in scope (and why):
+- **`scrape_monsters.py`**: it reads a web site, and there is no saved page
+  to check a change against offline. The UI plan's 12f moves it to
+  `Scrapers/`, and its cleanup goes with the scrapers' (the
+  `content-scraper` agent's), as does its unused `DAMAGE_TYPES` set.
+- **Where the reports are written** (the UI plan's 11f, Q15) and **the
+  scripts' names** (its 12f).
+- **`sys.path.insert` in three scripts**: CLAUDE.md, HOWTO.md and the
+  balance-monster skill run `python Combat/Tools/monster_score.py` by path,
+  which needs it. Running them with `-m` everywhere is a docs change of
+  its own.
+- **`print` for output**: these are command-line tools, and their prints
+  are their output (the UI plan's 11e leaves `Tools/` out for that reason).
+- **CS-055** (`generate_monsters` writes text inside hand-typed quotes):
+  `repr` changes the generated text, which DI-156 (the generator no longer
+  reproduces the committed files) has to settle first. That fix brings the
+  generator up to the files, and CS-055 goes with it.
+- **`or []` / `or {}` on stat-block fields** (`instance.actions or []`): the
+  fields are typed `list | None` in `Model/Creatures/Combatants.py`, though
+  `__attrs_post_init__` fills them. Narrowing those types is `Model/`'s
+  change, for every reader at once.
+- **The statistics in the distributions report's JavaScript**: the browser
+  draws the curves from the data, and `build_stats`' comment says the two
+  must agree. It stays a comment.
+
+### Step 1: The monster statistics model in one module
+
+**Goal:** T1. A pure move: no line of logic changes.
+- `Combat/Tools/monster_stats.py` gets the model: reading the stat blocks
+  (`extract_all`, `extract_module`, `cr_key`, the per-ability readers and
+  their regexes), fitting the tiers (`build_stats`), scoring (`ATTRS`,
+  `SCORED_ATTR_COUNT`, `AGGREGATIONS`, `aggregate_scores`, `normal_cdf`,
+  `score_monster`), implied CR (`build_continuous_stats`, `_interp`,
+  `composite_z`, `implied_cr`) and the name lookup (`find_matches`).
+- The four scripts keep their command lines, output and HTML, and import
+  the model: `monster_score.py` and `monster_cr_compare.py` become their
+  `main`s, and the two report scripts keep their templates and writing.
+  `check_monster.py` imports from `monster_stats` only.
+- *Rejected:* leaving the model in `monster_score.py` and having the others
+  import it (a CLI that other code imports is what T1 is about); a package
+  (four small scripts and one model).
+
+**Verify:** each moved definition's AST is identical; the snapshot
+byte-identical; the tests; pyright on `Combat/Tools` and `check_monster.py`.
+**Status:** done 2026-12-13. `split_tools.py` (session scratchpad) moved
+the 31 definitions, each with the comment above it, in the files' order.
+All 31 have an identical AST, and the scripts' `main`s are unchanged. Three
+moved docstrings named a function's old home (`monster_score.build_stats()`,
+`monster_score's "mean"`, "the HTML report's JS") and now name it as it
+is. The four scripts and `check_monster.py` import the model from
+`monster_stats`. No doc names where these functions live. The snapshot is
+byte-identical, the 108 tests pass, and pyright is clean on `Combat/Tools`
+and `check_monster.py`.
+
+### Step 2: One table for the attributes
+
+**Goal:** T2.
+- `Attribute` (frozen): `key`, `label`, `read: Callable[[ExtendedCombatantData],
+  float | None]`, `lower_is_better`, `scored`. `ATTRIBUTES` holds the 25
+  rows in today's order, each reading its stat-block field or calling the
+  reader that works it out (`_damage_per_round`, a save modifier, ...).
+- `MonsterStats` (frozen): `name`, `cr`, `values: dict[str, float | None]`
+  keyed by `Attribute.key`, built as `{a.key: a.read(block) for a in
+  ATTRIBUTES}`. `as_json()` gives today's dict (`name`, `cr`, then the
+  values in table order), so both reports' data, and the HTML, stay
+  byte-identical. Readers use `monster.values[attribute.key]` and
+  `attribute.label`, `.lower_is_better`, `.scored`, not positions.
+- *Rejected:* a field per attribute on `MonsterStats` (25 fields, and every
+  loop over the table would need `getattr` by the key); keeping `ATTRS` and
+  only naming its tuple (the read stays in a second place).
+
+**Verify:** snapshot byte-identical; the tests; pyright.
+**Status:** not started.
+
+### Step 3: Named records for the results
+
+**Goal:** T3.
+- `TierStats` (`mean`, `std`, `median`, `low`, `high`, `count`) from
+  `build_stats`; `Reading` (`attribute`, `value`, `tier: TierStats | None`,
+  `z: float | None`) for each row of a score's breakdown; `MonsterScore`
+  (`scores`, `scored_count`, `readings`); `Clamp` (`StrEnum`: `LOW`,
+  `HIGH`) and `ImpliedCr` (`value`, `clamp: Clamp | None`); `CompositeZ`
+  (`average`, `count`); `Match` (`monster`, `homebrew`); and
+  `MonsterData` (`monsters`, `homebrew`, `cr_order`, with `as_json()` for
+  the reports) from `extract_all`.
+- Their readers in the CLIs, both reports and `check_monster.py` change in
+  the same commit (R37: `for a, b in fn(` greps too).
+
+**Verify:** snapshot byte-identical; tests; pyright, `check_monster.py` and
+the CLIs run by name.
+**Status:** not started.
+
+### Step 4: One rule, one place
+
+**Goal:** T4, T5.
+- **The name lookup:** `find_one(name, data) -> Match | str` (the match, or
+  the message the CLIs print) in `monster_stats`, used by both CLIs and
+  `check_monster.py` if it repeats it. Check whether a `Match | str` reads
+  better as a small `Lookup` record first.
+- **A report's data in its HTML:** `fill_template(template, marker,
+  payload) -> str` escapes `</` and raises unless the marker is there
+  exactly once; both report scripts call it. No monster's data holds `</`,
+  so both HTML files stay the same (the snapshot shows it).
+- **The stat-block classes of a module:** `stat_block_classes(module)` in
+  `monster_stats`, read by `extract_module` and `check_monster.py`'s
+  `homebrew_classes`.
+- **A save modifier:** `Ability` and `Core.Rules.ability_modifier` instead
+  of `_SAVE_ABILITIES` and `(score - 10) // 2`. Check that they agree for
+  every score the stat blocks hold (both floor).
+- **Declared fields read as fields:** the action-like sections as
+  `(block.actions, block.bonus_actions, ...)`, and `block.hp_formula`.
+  CS-058 closes; CS-004 gets a note.
+
+**Verify:** snapshot byte-identical; tests; pyright.
+**Status:** not started.
+
+### Step 5: prepare_encounters reads outcomes, not text
+
+**Goal:** T6. Reaches into `Combat/Logs/encounter_log.py`, whose area is
+closed; the change is one return type.
+- `empty_log` returns a `LogPreparation(StrEnum)` (`CREATED_EMPTY`, `EMPTY`,
+  `EMPTIED`, `IN_PROGRESS`, `ENDED`). A member equals its text, so its
+  tests keep passing. The member gives the "would be ..." wording of a
+  check (a property), so the dict of texts goes.
+- `prepare_campaign` returns `Prepared(encounter, outcome: LogPreparation
+  | None, error: str)` records: a broken log is `outcome=None` with its
+  error, not a text with the error glued on.
+
+**Verify:** snapshot byte-identical (the `--check` output); the encounter
+loading tests; pyright.
+**Status:** not started.
+
+### Step 6: The player statistics report in parts
+
+**Goal:** T7.
+- `main` parses the arguments, reads the history and writes the file. The
+  page is built by small functions, one per part: the summary chips, the
+  party cards, a bar section, a table, the details, the page. Each lists
+  its pieces and joins them. `html.escape(..., quote=False)` replaces
+  `escape` (the same three replacements).
+- `Column(header, value: Callable[[dict], int])` replaces the text-or-tuple
+  key, so `_column_value`'s `isinstance` goes.
+- The roster is `campaign.character_names(campaign.players())` (R37);
+  `player_roster` and its `except` go, and `test_player_log_stats` reads
+  the helper. `stats_by_name.get(name, {})` reads once per player.
+- The party's name is `title_from_id(args.log.stem)` ("main_party" gives
+  "Main Party" either way).
+
+**Verify:** snapshot byte-identical (both campaigns' HTML);
+`test_player_log_stats`; pyright.
+**Status:** not started.
+
+### Step 7: generate_monsters in parts
+
+**Goal:** T8.
+- `main()` does what the `__main__` block does, in named parts (read the
+  raw file, group by tier, write a tier, write the package `__init__`).
+- The file header is built from its parts: the `Model.Creatures.MonsterAbilities`
+  import names `MonsterCast` when a class uses it, instead of a `.replace`
+  on the written text.
+- `SpellClassConverter` gets a public `effect_import_lines(code,
+  already=...)` (from its `_names_used` and `_IMPORTS`), which
+  `generate_monsters` and the combat-effects skill's script both call.
+- `cr_to_tier` reads a fraction as 0 and an integer as itself, and raises on
+  anything else (every raw monster's CR parses: check first).
+  `generate_init_file` takes no argument.
+
+**Verify:** snapshot byte-identical (every tier's text); the combat-effects
+script's `--check`; tests; pyright.
+**Status:** not started.
+
+### Step 8: monster_enum_format from the enums
+
+**Goal:** T9.
+- The six name maps come from the enums (`Ability`, `Skill`, `DamageType`,
+  `Condition`, `MonsterType`, `Alignment`): a lookup by the lower-cased
+  text a stat block uses, built once. Check first that each derived map
+  equals today's (the snapshot proves the output, a scratchpad check the
+  maps).
+- `MonsterTypeText` (`size`, `type_text`, `alignment`, `flags`),
+  `CreatureTypeText` (`type`, `note`, `flags`), `SpeedText` (`ground`,
+  `fly`, `climb`, `note`, `flags`) and `Formatted` (`source`, `unmapped`)
+  for the parsers' results; `generate_monsters` reads them by field.
+- `monster: dict | None`; the imports at the top, if nothing imports in a
+  cycle (check by importing).
+
+**Verify:** snapshot byte-identical; `test_monster_ability_text`,
+`test_monster_effect_text`; pyright.
+**Status:** not started.
+
+### Step 9: Docstrings say what and when
+
+**Goal:** T10. Last, after the moves. Each script's header says what it
+does and how to run it; history and plan ids go.
+
+**Verify:** tests; the scripts' `--help` runs.
+**Status:** not started.
+
+### Step 10: Close the area
+
+Full suite; a `code-reviewer` pass on the area's commits; close CS-058, note
+CS-004 and CS-055; this area's row is **Done**.
+
+**Status:** not started.
+
 ## Area template
 
 Copy this section for an area when it is taken on.
@@ -1537,6 +1808,14 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-13, R38: `Combat/Tools/` claimed and inventoried (T1-T10), with
+  Steps 1-10 designed. The area's core is the monster statistics model that
+  `monster_score.py`, `monster_cr_compare.py`, both reports and the
+  balance-monster skill share. Its one table of attributes (Step 2) is the
+  center of the cleanup. `scrape_monsters.py` is left out: it is
+  network-bound, and the UI plan's 12f moves it to `Scrapers/`. The
+  snapshot reads only outputs (CLI text, HTML, generated code), so it
+  needs no lookup by home across the moves, as Effects' and Arena's did.
 - 2026-12-13, R37: the loose modules' area closed. Its review found that
   Steps 4a and 5 had missed callers in scripts no check covers: a skill
   script and the root `RunCombatSimulator.py`. R31 had already noted that

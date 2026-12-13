@@ -27,9 +27,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
-from Combat.Tools.generate_monster_cr_distributions import cr_key, extract_all  # noqa: E402
-from Combat.Tools.monster_cr_compare import build_continuous_stats, implied_cr  # noqa: E402
-from Combat.Tools.monster_score import ATTRS, build_stats, find_matches, score_monster  # noqa: E402
+from Combat.Tools.monster_stats import (  # noqa: E402
+    ATTRS,
+    build_continuous_stats,
+    build_stats,
+    cr_key,
+    extract_all,
+    find_matches,
+    implied_cr,
+    score_monster,
+)
 from Model.Creatures.Combatants import ExtendedCombatantData  # noqa: E402
 
 BAND = (0.40, 0.60)
