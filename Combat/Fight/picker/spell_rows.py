@@ -33,7 +33,7 @@ from .effect_text import (
     upcast_dice,
     with_cantrip_level,
 )
-from .row_line import roll_summary, unknown_number_notes
+from .row_line import RollNumbers, roll_summary, unknown_number_notes
 from .weapon_rows import fitting_weapons, with_weapon_rows
 
 
@@ -186,7 +186,8 @@ def _text_spell_option(spell: Spell, who: dict, cast_at: int | None) -> EffectOp
     if spell.level > 0 and rolls:
         upcast = upcast_dice(rolls, text.upgrades)
     slot = spell_slot_choices(who, spell.level)[0].level if cast_at is None else None
-    notes = list(text.notes) + unknown_number_notes(text, dc, bonus)
+    numbers = RollNumbers(text.is_attack, text.ability, dc, bonus)
+    notes = list(text.notes) + unknown_number_notes(numbers)
     if text.adds_modifier and modifier is None:
         notes.append("Add the spellcasting ability modifier to the damage.")
     amount_kind = DAMAGE_AMOUNT
@@ -222,7 +223,9 @@ def _text_spell_option(spell: Spell, who: dict, cast_at: int | None) -> EffectOp
     return EffectOption(
         name=spell.name,
         kind=SPELL,
-        summary="  ".join(roll_summary(text, dc, bonus, rolls, amount_kind)),
+        summary="  ".join(
+            roll_summary(numbers, rolls, amount_kind, text.half_on_save, text.condition)
+        ),
         tooltip=spell.description,
         note=" ".join(notes),
         roll=ATTACK_ROLL if text.is_attack else SAVING_THROW,

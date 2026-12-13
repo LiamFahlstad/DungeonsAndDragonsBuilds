@@ -34,8 +34,7 @@ from ..saves import (
     upcast_rolls,
 )
 from .costs import FEATURE_ACTION_COSTS
-from .effect_text import EffectText
-from .row_line import roll_summary, unknown_number_notes
+from .row_line import RollNumbers, roll_summary, unknown_number_notes
 from .row_notes import effect_notes
 
 
@@ -48,6 +47,18 @@ def with_modifier(roll: DamageRoll, modifier: int) -> DamageRoll:
 
 def character_level(char: dict) -> int:
     return sum((char.get("class_levels") or {}).values())
+
+
+@dataclass(frozen=True)
+class EffectAmounts:
+    """What goes in the form's amount box: its parts, what each gains per
+    slot level above the spell's (() when nothing does), the amount's kind,
+    and notes on it for the GM."""
+
+    rolls: tuple[DamageRoll, ...] = ()
+    upcast: tuple[Dice | None, ...] = ()
+    kind: str = DAMAGE_AMOUNT
+    notes: tuple[str, ...] = ()
 
 
 def described_option(
@@ -92,56 +103,18 @@ def described_option(
     spell at: its amounts are at that level, with nothing left to upcast.
     `bonus_from_weapon` says each of the row's weapons gives its attack
     bonus, so an unknown one isn't noted."""
-    is_save = effect.roll == EffectRoll.SAVE
-    is_attack = effect.roll == EffectRoll.ATTACK
-    ability = effect.save_ability.short_name if effect.save_ability else None
-    dc = None
-    if is_save:
-        dc = effect.dc if effect.dc is not None else default_dc
-        dc = dc if dc is not None else known_save_dc(char)
-    bonus = None
-    if is_attack:
-        bonus = (
-            effect.attack_bonus if effect.attack_bonus is not None else default_bonus
-        )
-        bonus = bonus if bonus is not None else known_spell_attack_bonus(char)
+    roll = _roll_numbers(char, effect, default_dc, default_bonus)
     char_level = character_level(char)
     amounts = _effect_amounts(effect, level, char_level, modifier)
     if cast_at is not None:
         amounts = _cast_at(amounts, max(cast_at - level, 0))
-    rolls, amount_kind = amounts.rolls, amounts.kind
     conditions = effect.conditions
     first = conditions[0] if conditions else None
     shown_name = effect.name or name
-    text = EffectText(
-        ability=ability,
-        is_attack=is_attack,
-        half_on_save=effect.half_on_success,
-        # A badge of its own name says nothing more in its row.
-        condition=CONDITION_JOINER.join(
-            c.name for c in conditions if c.name not in (shown_name, name)
-        ),
-    )
-    notes = effect_notes(effect)
-    for damage in effect.damage:
-        if damage.damage_type is None:
-            choices = ", ".join(choice.value for choice in damage.choices)
-            notes.append(f"Its damage is of a type to choose ({choices}): give one.")
-    if not bonus_from_weapon:
-        notes += unknown_number_notes(text, dc, bonus)
-    notes += amounts.notes
-    notes += _condition_notes(conditions)
-    notes += lead_notes
-    parts = [*lead, *roll_summary(text, dc, bonus, rolls, amount_kind)]
-    if effect.ends_conditions:
-        parts.append(f"ends {' or '.join(effect.ends_conditions)}")
-    if effect.push is not None:
-        parts.append(effect.push.text)
     instances = effect.instances
     count = instances.at(char_level, 0) if instances is not None else 1
-    if count > 1:
-        noun = instances.noun if instances is not None else ""
-        parts.insert(len(list(lead)), f"{count} {noun}s" if noun else f"{count}×")
+    notes = [*_notes(effect, roll, amounts, not bonus_from_weapon), *lead_notes]
+    line = _line(effect, roll, amounts, tuple(lead), count, (shown_name, name))
     if first is not None and first.duration_seconds is not None:
         duration_seconds = first.duration_seconds
     if effect.action_type is not None:  # NO_ACTION: none
@@ -149,24 +122,17 @@ def described_option(
     return EffectOption(
         name=shown_name,
         kind=kind,
-        summary="  ".join(parts),
+        summary=line,
         tooltip=tooltip,
         note=" ".join(notes),
-        roll=ATTACK_ROLL if is_attack else SAVING_THROW,
-        ability=ability,
-        dc=dc,
-        bonus=bonus,
+        roll=ATTACK_ROLL if roll.is_attack else SAVING_THROW,
+        ability=roll.ability,
+        dc=roll.dc,
+        bonus=roll.bonus,
         half_on_save=effect.half_on_success,
         repeat_save=effect.repeat_save,
-        rolls=rolls,
-        type_choices=tuple(
-            dict.fromkeys(
-                choice.value
-                for damage in effect.damage
-                if damage.damage_type is None
-                for choice in damage.choices
-            )
-        ),
+        rolls=amounts.rolls,
+        type_choices=_type_choices(effect),
         condition=CONDITION_JOINER.join(c.name for c in conditions),
         duration_seconds=duration_seconds,
         until=first.until if first is not None else None,
@@ -174,22 +140,14 @@ def described_option(
         concentration=effect.holds_concentration(concentration),
         spell_name=spell_name or effect.spell or "",
         upcast=amounts.upcast,
-        amount_kind=amount_kind,
+        amount_kind=amounts.kind,
         is_described=True,
         instances=count,
         instances_upcast=(
             instances.upcast if instances is not None and level > 0 else 0
         ),
         badge_modifiers=tuple((c.name, c.modifiers) for c in conditions if c.modifiers),
-        condition_untils=(
-            tuple(
-                (c.name, c.until)
-                for c in conditions
-                if c.until is not None or _lasts_until_removed(c)
-            )
-            if len(conditions) > 1 and conditions[0].until is not None
-            else ()
-        ),
+        condition_untils=_condition_untils(conditions),
         ends_conditions=effect.ends_conditions,
         targets_self=effect.targets_self,
         target_count=effect.targets.count if effect.targets is not None else None,
@@ -215,6 +173,106 @@ def described_option(
         monster_action=monster_action,
         is_unavailable=is_unavailable,
         weapon_attack=weapon_attack,
+    )
+
+
+def _roll_numbers(
+    char: dict,
+    effect: CombatEffect,
+    default_dc: int | None,
+    default_bonus: int | None,
+) -> RollNumbers:
+    """The roll `effect` makes and its numbers: what it says, else its
+    source's default, else char's own known save DC or spell attack bonus
+    (None when none of them knows it)."""
+    ability = effect.save_ability.short_name if effect.save_ability else None
+    if effect.roll == EffectRoll.ATTACK:
+        bonus = effect.attack_bonus
+        bonus = bonus if bonus is not None else default_bonus
+        bonus = bonus if bonus is not None else known_spell_attack_bonus(char)
+        return RollNumbers(is_attack=True, ability=ability, bonus=bonus)
+    if effect.roll == EffectRoll.SAVE:
+        dc = effect.dc if effect.dc is not None else default_dc
+        dc = dc if dc is not None else known_save_dc(char)
+        return RollNumbers(ability=ability, dc=dc)
+    return RollNumbers(ability=ability)
+
+
+def _notes(
+    effect: CombatEffect,
+    roll: RollNumbers,
+    amounts: EffectAmounts,
+    notes_unknown_numbers: bool,
+) -> list[str]:
+    """The row's notes on what the form can't hold, in order: the effect's
+    own, a damage type to choose, an unknown DC or attack bonus (when
+    `notes_unknown_numbers`), its amounts' and its conditions'."""
+    notes = effect_notes(effect)
+    for damage in effect.damage:
+        if damage.damage_type is None:
+            choices = ", ".join(choice.value for choice in damage.choices)
+            notes.append(f"Its damage is of a type to choose ({choices}): give one.")
+    if notes_unknown_numbers:
+        notes += unknown_number_notes(roll)
+    notes += amounts.notes
+    notes += _condition_notes(effect.conditions)
+    return notes
+
+
+def _line(
+    effect: CombatEffect,
+    roll: RollNumbers,
+    amounts: EffectAmounts,
+    lead: tuple[str, ...],
+    count: int,
+    own_names: tuple[str, str],
+) -> str:
+    """The row's line: `lead` (a feature's uses), how many instances it makes
+    when `count` is above one, its roll and amount, the conditions it gives
+    but a badge of one of its `own_names` (which says nothing more in its
+    row), the conditions it ends and its push."""
+    parts = list(lead)
+    if count > 1:
+        noun = effect.instances.noun if effect.instances is not None else ""
+        parts.append(f"{count} {noun}s" if noun else f"{count}×")
+    condition = CONDITION_JOINER.join(
+        c.name for c in effect.conditions if c.name not in own_names
+    )
+    parts += roll_summary(
+        roll, amounts.rolls, amounts.kind, effect.half_on_success, condition
+    )
+    if effect.ends_conditions:
+        parts.append(f"ends {' or '.join(effect.ends_conditions)}")
+    if effect.push is not None:
+        parts.append(effect.push.text)
+    return "  ".join(parts)
+
+
+def _type_choices(effect: CombatEffect) -> tuple[str, ...]:
+    """The damage types to choose from, for the damage of no type of its own,
+    once each in the order given."""
+    return tuple(
+        dict.fromkeys(
+            choice.value
+            for damage in effect.damage
+            if damage.damage_type is None
+            for choice in damage.choices
+        )
+    )
+
+
+def _condition_untils(
+    conditions: tuple[CombatCondition, ...],
+) -> tuple[tuple[str, tuple[str, str] | None], ...]:
+    """Each condition's own end, when it has several and the first lasts
+    until a turn (EffectOption.condition_untils): the ones that last until a
+    turn, or until removed; () otherwise."""
+    if len(conditions) < 2 or conditions[0].until is None:
+        return ()
+    return tuple(
+        (c.name, c.until)
+        for c in conditions
+        if c.until is not None or _lasts_until_removed(c)
     )
 
 
@@ -246,18 +304,6 @@ def _condition_notes(conditions: tuple[CombatCondition, ...]) -> list[str]:
     return [
         f"{', '.join(differ)} lasts another time than {first.name}: set it by hand."
     ]
-
-
-@dataclass(frozen=True)
-class EffectAmounts:
-    """What goes in the form's amount box: its parts, what each gains per
-    slot level above the spell's (() when nothing does), the amount's kind,
-    and notes on it for the GM."""
-
-    rolls: tuple[DamageRoll, ...] = ()
-    upcast: tuple[Dice | None, ...] = ()
-    kind: str = DAMAGE_AMOUNT
-    notes: tuple[str, ...] = ()
 
 
 def _effect_amounts(

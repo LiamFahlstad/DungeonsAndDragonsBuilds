@@ -2,32 +2,45 @@
 on save"), and the notes for the numbers nobody knows."""
 
 from collections.abc import Iterable
+from dataclasses import dataclass
 
 from ..monster_actions import DamageRoll
 from ..saves import DAMAGE_AMOUNT, HEALING, TEMP_HP, damage_text
-from .effect_text import EffectText
+
+
+@dataclass(frozen=True)
+class RollNumbers:
+    """What a row rolls and the numbers it's known by: an attack and its
+    bonus, a save's ability (short, "DEX") and DC, or neither. A number is
+    None when nobody knows it."""
+
+    is_attack: bool = False
+    ability: str | None = None
+    dc: int | None = None
+    bonus: int | None = None
 
 
 def roll_summary(
-    text: EffectText,
-    dc: int | None,
-    bonus: int | None,
+    roll: RollNumbers,
     rolls: Iterable[DamageRoll],
     amount_kind: str = DAMAGE_AMOUNT,
+    half_on_save: bool = False,
+    condition: str = "",
 ) -> list[str]:
-    """The numbers a row shows for what `text` says."""
+    """The numbers a row shows: its roll, its amount, half on a save, and
+    the condition it gives."""
     parts = []
-    if text.is_attack:
-        parts.append("attack" if bonus is None else f"{bonus:+d}")
-    elif text.ability is not None:
-        parts.append(f"DC {dc or '?'} {text.ability}")
+    if roll.is_attack:
+        parts.append("attack" if roll.bonus is None else f"{roll.bonus:+d}")
+    elif roll.ability is not None:
+        parts.append(f"DC {roll.dc or '?'} {roll.ability}")
     amount = damage_text(rolls)
     if amount:
         parts.append(amount_text(amount, amount_kind))
-    if text.half_on_save:
+    if half_on_save:
         parts.append("half on save")
-    if text.condition:
-        parts.append(text.condition)
+    if condition:
+        parts.append(condition)
     return parts
 
 
@@ -40,12 +53,11 @@ def amount_text(amount: str, amount_kind: str) -> str:
     return amount
 
 
-def unknown_number_notes(
-    text: EffectText, dc: int | None, bonus: int | None
-) -> list[str]:
-    if text.is_attack and bonus is None:
+def unknown_number_notes(roll: RollNumbers) -> list[str]:
+    """The note for the number of `roll` nobody knows, for the GM to set."""
+    if roll.is_attack and roll.bonus is None:
         return [UNKNOWN_BONUS]
-    if text.ability is not None and dc is None:
+    if roll.ability is not None and roll.dc is None:
         return ["The DC isn't known: set it."]
     return []
 

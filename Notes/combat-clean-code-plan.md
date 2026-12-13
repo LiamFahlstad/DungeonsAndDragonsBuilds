@@ -204,7 +204,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Picker | 4 | Named records for the results | **Done** 2026-12-13 |
 | Picker | 5 | Types for the parameters | **Done** 2026-12-14 (R52) |
 | Picker | 6 | Text built from values | **Done** 2026-12-14 (R53) |
-| Picker | 7 | The described row in named parts | Not started |
+| Picker | 7 | The described row in named parts | **Done** 2026-12-14: `described_option` 166 → 113 lines, off the ratchet |
 | Picker | 8 | Docstrings say what and when | Not started |
 | Picker | 9 | Close the area: full suite, review, smells | Not started |
 
@@ -2147,7 +2147,12 @@ the line and the notes; `roll_summary` and `unknown_number_notes` take
 the values they read, not an `EffectText`.
 
 **Verify:** goldens; the picker tests; pyright.
-**Status:** not started.
+**Status:** done 2026-12-14. `row_line.RollNumbers` (attack or save, ability,
+DC, bonus) is what `roll_summary` and `unknown_number_notes` read; the
+half-on-save and the condition shown are plain arguments. `described.py`
+has `_roll_numbers`, `_notes`, `_line`, `_type_choices` and
+`_condition_untils`, and builds no `EffectText`. Goldens unchanged, 2,251
+picker and structure tests pass, pyright clean on `Combat/`.
 
 ### Step 8: Docstrings say what and when
 

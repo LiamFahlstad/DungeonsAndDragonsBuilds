@@ -19,7 +19,7 @@ from ..saves import (
 from .costs import casting_time_cost, feature_action_cost
 from .described import described_option
 from .effect_text import read_effect_text
-from .row_line import roll_summary, unknown_number_notes
+from .row_line import RollNumbers, roll_summary, unknown_number_notes
 from .spell_rows import spell_named
 from .weapon_rows import fitting_weapons, with_weapon_rows
 
@@ -80,8 +80,11 @@ def _feature_option(char: dict, feature: Feature) -> EffectOption:
         dc = known_save_dc(char)
     bonus = known_spell_attack_bonus(char) if text.is_attack else None
     uses = feature_uses(char, feature, sheet)
-    notes = list(text.notes) + unknown_number_notes(text, dc, bonus)
-    parts = roll_summary(text, dc, bonus, text.damage)
+    numbers = RollNumbers(text.is_attack, text.ability, dc, bonus)
+    notes = list(text.notes) + unknown_number_notes(numbers)
+    parts = roll_summary(
+        numbers, text.damage, half_on_save=text.half_on_save, condition=text.condition
+    )
     if uses is not None:
         parts.insert(0, f"{uses.left}/{uses.most}")
         if uses.left == 0:
