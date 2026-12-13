@@ -125,7 +125,7 @@ def test_in_app_player_stats_include_archives(tmp_path, party_log):
 
 def test_report_covers_the_campaign_history(tmp_path, monkeypatch):
     campaign = Scenarios.CAMPAIGNS["time_loop_pr"]
-    first, second = report.player_roster(campaign)[:2]
+    first, second = campaign.member_names()[:2]
     log = tmp_path / "main_party.json"
     _write(
         tmp_path / "main_party_long_rest_20261010_193313.json",

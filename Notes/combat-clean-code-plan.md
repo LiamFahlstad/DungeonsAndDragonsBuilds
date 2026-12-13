@@ -186,7 +186,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Tools | 3 | Named records for the results | **Done** 2026-12-13 (R41) |
 | Tools | 4 | One rule, one place: the name lookup, a report's data in its HTML, the stat-block classes, a save modifier, declared fields (CS-058) | Not started |
 | Tools | 5 | prepare_encounters reads outcomes, not text | **Done** 2026-12-13 (R40) |
-| Tools | 6 | The player statistics report in parts | Not started |
+| Tools | 6 | The player statistics report in parts | **Done** 2026-12-13 (R42) |
 | Tools | 7 | generate_monsters in parts | Not started |
 | Tools | 8 | monster_enum_format from the enums | Not started |
 | Tools | 9 | Docstrings say what and when | Not started |
@@ -1654,7 +1654,16 @@ pass (two of the tool's tests read records now), and pyright is clean on
 
 **Verify:** snapshot byte-identical (both campaigns' HTML);
 `test_player_log_stats`; pyright.
-**Status:** not started.
+**Status:** done 2026-12-13, with the roster read differently (R42).
+`main` parses, reads the history, builds the page and writes it. The page
+comes from `summary_chips`, `detail_sections` (each table's label and
+`Column`s), `table`, `player_card` (the card's stats are a `(label, key)`
+table), `bar_section` (the four bar charts are a table too), `details` and
+`page`. The CSS is a module constant. `escape` is `html.escape(text,
+quote=False)`. The per-player stats are read once into a dict by name, in
+roster order. The snapshot is byte-identical, the 108 tests pass
+(`test_player_log_stats` reads `campaign.member_names()`), and pyright is
+clean on `Combat/Tools`.
 
 ### Step 7: generate_monsters in parts
 
@@ -1839,6 +1848,13 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-13, R42: Tools Step 6 done. The roster is
+  `campaign.member_names()`, not `character_names(campaign.players())` as
+  designed: `member_names` already returns exactly that, so the report and
+  its test read the campaign's own method. A player whose builder fails
+  now stops the report with the builder's error, where `player_roster`
+  printed a warning and left the player out (the `except` the design
+  removes).
 - 2026-12-13, R41: Tools Step 3 done, with two additions. `ImpliedCr.text`
   ("<=0.00", ">=30.00", "4.37", "n/a") is the one place a clamped value
   gets its prefix. The CLI and `check_monster.py` each wrote that mapping

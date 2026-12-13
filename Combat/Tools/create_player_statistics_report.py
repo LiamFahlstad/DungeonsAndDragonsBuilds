@@ -17,11 +17,13 @@ player_statistics_report.html into the campaign's folder (or custom --log /
 """
 
 import argparse
+from collections.abc import Callable
+from dataclasses import dataclass
+import html
 from pathlib import Path
 
 import Combat.Logs.player_log as PlayerLog
 import Combat.Encounters.campaigns as Scenarios
-from Combat.Encounters.campaign import Campaign
 from Combat.Fight.stats import (
     SPELL_SLOT_LEVELS,
     compute_player_log_stats,
@@ -32,272 +34,57 @@ from Combat.Fight.stats import (
     spell_slots_used_key,
 )
 from Core.Definitions import DamageType
-
-
-def player_roster(campaign: Campaign) -> list[str]:
-    """Load the canonical player roster (character names) from the campaign's
-    Players group. Skip and warn if a character builder raises."""
-    names = []
-    for cs in campaign.players():
-        try:
-            names.append(cs.character_name)
-        except Exception as exc:
-            print(f"  ! skipping a player in the roster: {exc}")
-    return names
+from Core.Wording import title_from_id
 
 
 def escape(text: str) -> str:
-    """Escape HTML special characters."""
-    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    """Text with its HTML special characters (&, <, >) escaped; quotes kept."""
+    return html.escape(text, quote=False)
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(
-        description="Generate an HTML report of lifetime player statistics from a player log."
-    )
-    parser.add_argument(
-        "--campaign",
-        choices=sorted(Scenarios.CAMPAIGNS.keys()),
-        default=Scenarios.DEFAULT_CAMPAIGN,
-        help=f"Campaign whose party the log tracks (default: {Scenarios.DEFAULT_CAMPAIGN})",
-    )
-    parser.add_argument(
-        "--log",
-        type=Path,
-        default=None,
-        help="Path to the player log JSON file "
-        "(default: the campaign's PlayerLogs/main_party.json)",
-    )
-    parser.add_argument(
-        "--output",
-        type=Path,
-        default=None,
-        help="Path to write the HTML report "
-        "(default: player_statistics_report.html in the campaign's folder)",
-    )
-    args = parser.parse_args()
-    campaign = Scenarios.CAMPAIGNS[args.campaign]
-    if args.log is None:
-        args.log = campaign.default_player_log
-    if args.output is None:
-        args.output = campaign.folder / "player_statistics_report.html"
+@dataclass(frozen=True)
+class Column:
+    """A column of a detail table: its header, and its value from a
+    player's stats."""
 
-    if not args.log.exists():
-        raise SystemExit(
-            f"No player log for campaign '{campaign.name}' at {args.log}. Run a "
-            "session with --player-log first, or pass --log."
-        )
+    header: str
+    value: Callable[[dict], int]
 
-    # The whole history: the sessions older long rests archived, then the
-    # log's own entries with their encounter logs' events.
-    log_data = player_log_history(args.log)
 
-    # Compute stats
-    stats_by_name = compute_player_log_stats(log_data)
-    names = player_roster(campaign)
+def _stat(header: str, key: str) -> Column:
+    """A column of one stat ("damage_dealt"); 0 when the player has none."""
+    return Column(header, lambda stats: stats.get(key, 0))
 
-    # Session summary: long rests are entries of their own now, archives before.
-    entries = log_data.get("sessions", [])
-    sessions = [s for s in entries if s.get("type") != PlayerLog.SessionType.LONG_REST]
-    long_rest_count = len(long_rest_archives(args.log)) + len(entries) - len(sessions)
-    session_count = len(sessions)
 
-    started_ats = [s.get("started_at") for s in sessions if s.get("started_at")]
-    first_session = min(started_ats) if started_ats else None
-    last_session = max(started_ats) if started_ats else None
+def _stat_by_name(header: str, key: str, name: str) -> Column:
+    """A column of one entry of a stat by name ("spells_cast_by_name",
+    "Fireball"); 0 when the player has none."""
+    return Column(header, lambda stats: stats.get(key, {}).get(name, 0))
 
-    # Scenario breakdown
-    scenario_counts = {}
-    for s in sessions:
-        scenario = s.get("scenario") or "Freeform adventure"
-        scenario_counts[scenario] = scenario_counts.get(scenario, 0) + 1
-    scenario_items = sorted(
-        scenario_counts.items(),
-        key=lambda x: (-x[1], x[0]),
-    )
 
-    campaign_title = campaign.display_title
-    party_name = args.log.stem.replace("_", " ").title()
+# The stats on each player's card, by label.
+_CARD_STATS = (
+    ("Damage Dealt", "damage_dealt"),
+    ("Damage Taken", "damage_taken"),
+    ("Healing Done", "healing_done"),
+    ("Healing Received", "healing_received"),
+    ("Knockouts", "knockouts"),
+    ("Times Downed", "times_downed"),
+    ("Deaths", "deaths"),
+    ("Spells Cast", "spells_cast"),
+    ("Conditions Given", "conditions_given"),
+    ("Conditions Received", "conditions_received"),
+)
 
-    # Build summary chip content
-    session_chip = f"Sessions: {session_count}"
-    long_rest_chip = f"Long rests: {long_rest_count}"
-    first_chip = (
-        f"First session: {first_session[:10]}" if first_session else "First session: —"
-    )
-    last_chip = (
-        f"Latest session: {last_session[:10]}" if last_session else "Latest session: —"
-    )
-    scenario_chip = "Scenarios: " + ", ".join(
-        f"{escape(name)} ({count})" for name, count in scenario_items
-    )
+# The stats compared in bars, by heading, each with its bar's CSS class.
+_BAR_STATS = (
+    ("Damage Dealt", "damage_dealt", "dealt"),
+    ("Damage Taken", "damage_taken", "taken"),
+    ("Healing Done", "healing_done", "heal"),
+    ("Spells Cast", "spells_cast", "spells"),
+)
 
-    # Damage columns (flat keys + per-type breakdowns)
-    damage_columns = (
-        [("Damage Dealt", "damage_dealt")]
-        + [
-            (f"Dealt: {dtype.value}", damage_dealt_key(dtype.value))
-            for dtype in DamageType
-        ]
-        + [("Damage Taken", "damage_taken")]
-        + [
-            (f"Taken: {dtype.value}", damage_taken_key(dtype.value))
-            for dtype in DamageType
-        ]
-    )
-
-    # Healing columns
-    healing_columns = [
-        ("Healing Done", "healing_done"),
-        ("Healing Received", "healing_received"),
-        ("Temp HP Granted", "temp_hp_granted"),
-        ("Temp HP Received", "temp_hp_received"),
-    ]
-
-    # Outcome columns
-    outcome_columns = [
-        ("Knockouts", "knockouts"),
-        ("Times Downed", "times_downed"),
-        ("Deaths", "deaths"),
-    ]
-
-    # Condition columns (dynamic per actually-used conditions)
-    condition_names = set()
-    for name in names:
-        stats = stats_by_name.get(name) or {}
-        condition_names.update(stats.get("conditions_given_by_name", {}).keys())
-        condition_names.update(stats.get("conditions_received_by_name", {}).keys())
-    sorted_condition_names = sorted(condition_names)
-    condition_columns = (
-        [
-            ("Given (Total)", "conditions_given"),
-            ("Received (Total)", "conditions_received"),
-        ]
-        + [
-            (f"Given: {name}", ("conditions_given_by_name", name))
-            for name in sorted_condition_names
-        ]
-        + [
-            (f"Received: {name}", ("conditions_received_by_name", name))
-            for name in sorted_condition_names
-        ]
-    )
-
-    # Spell columns (dynamic per actually-cast spells)
-    spell_names = set()
-    for name in names:
-        stats = stats_by_name.get(name) or {}
-        spell_names.update(stats.get("spells_cast_by_name", {}).keys())
-    sorted_spell_names = sorted(spell_names)
-    spell_columns = (
-        [("Spell Slots Used", "spell_slots_used")]
-        + [
-            (f"Level {level}", spell_slots_used_key(level))
-            for level in SPELL_SLOT_LEVELS
-        ]
-        + [("Spells Cast", "spells_cast")]
-        + [
-            (f"Cast: {name}", ("spells_cast_by_name", name))
-            for name in sorted_spell_names
-        ]
-    )
-
-    def _column_value(stats, key):
-        """key is either a flat stats key, or a (dict_key, name) nested lookup."""
-        if isinstance(key, tuple):
-            dict_key, name = key
-            return stats.get(dict_key, {}).get(name, 0)
-        return stats.get(key, 0)
-
-    def _build_table_html(columns):
-        """Build an HTML table for the given (header, key) columns."""
-        rows = ["<tr><th>Player</th>"]
-        for header, _ in columns:
-            rows[0] += f"<th>{escape(header)}</th>"
-        rows[0] += "</tr>"
-
-        for name in names:
-            stats = stats_by_name.get(name) or {}
-            row = f"<tr><td>{escape(name)}</td>"
-            for _, key in columns:
-                value = _column_value(stats, key)
-                row += f"<td>{value}</td>"
-            row += "</tr>"
-            rows.append(row)
-
-        return (
-            "<table>"
-            + "<thead>"
-            + rows[0]
-            + "</thead><tbody>"
-            + "".join(rows[1:])
-            + "</tbody></table>"
-        )
-
-    party_cards = []
-    for name in names:
-        stats = stats_by_name.get(name) or {}
-        card = f"""<div class="player-card">
-<h3>{escape(name)}</h3>
-<div class="stat-row"><span>Damage Dealt</span><span class="value">{stats.get('damage_dealt', 0)}</span></div>
-<div class="stat-row"><span>Damage Taken</span><span class="value">{stats.get('damage_taken', 0)}</span></div>
-<div class="stat-row"><span>Healing Done</span><span class="value">{stats.get('healing_done', 0)}</span></div>
-<div class="stat-row"><span>Healing Received</span><span class="value">{stats.get('healing_received', 0)}</span></div>
-<div class="stat-row"><span>Knockouts</span><span class="value">{stats.get('knockouts', 0)}</span></div>
-<div class="stat-row"><span>Times Downed</span><span class="value">{stats.get('times_downed', 0)}</span></div>
-<div class="stat-row"><span>Deaths</span><span class="value">{stats.get('deaths', 0)}</span></div>
-<div class="stat-row"><span>Spells Cast</span><span class="value">{stats.get('spells_cast', 0)}</span></div>
-<div class="stat-row"><span>Conditions Given</span><span class="value">{stats.get('conditions_given', 0)}</span></div>
-<div class="stat-row"><span>Conditions Received</span><span class="value">{stats.get('conditions_received', 0)}</span></div>
-</div>"""
-        party_cards.append(card)
-
-    party_grid = '<div class="player-grid">' + "".join(party_cards) + "</div>"
-
-    def _build_bar_section(stat_key, css_class):
-        """Build a bar-chart comparison section for a single stat."""
-        values = [
-            (name, stats_by_name.get(name, {}).get(stat_key, 0)) for name in names
-        ]
-        # Sort descending by value
-        values.sort(key=lambda x: x[1], reverse=True)
-
-        if all(v == 0 for _, v in values):
-            return '<p class="empty-note">No data yet.</p>'
-
-        max_val = max((v for _, v in values), default=1)
-        rows = []
-        for name, value in values:
-            pct = (value / max_val * 100) if max_val > 0 else 0
-            rows.append(
-                f'<div class="bar-row"><span>{escape(name)}</span><div class="bar-track"><div class="bar-fill {css_class}" style="width:{pct}%"></div></div><span>{value}</span></div>'
-            )
-        return '<div class="bar-section">' + "".join(rows) + "</div>"
-
-    damage_dealt_section = _build_bar_section("damage_dealt", "dealt")
-    damage_taken_section = _build_bar_section("damage_taken", "taken")
-    healing_done_section = _build_bar_section("healing_done", "heal")
-    spells_cast_section = _build_bar_section("spells_cast", "spells")
-
-    detailed_tables = [
-        ("Damage", _build_table_html(damage_columns)),
-        ("Healing", _build_table_html(healing_columns)),
-        ("Conditions", _build_table_html(condition_columns)),
-        ("Spells", _build_table_html(spell_columns)),
-        ("Outcomes", _build_table_html(outcome_columns)),
-    ]
-
-    details_html = ""
-    for label, table_html in detailed_tables:
-        details_html += f"""<details>
-<summary>{escape(label)}</summary>
-<div class="table-wrap">
-{table_html}
-</div>
-</details>
-"""
-
-    CSS = """
+_CSS = """
 :root {
   --bg: #1a1a2e; --panel: #16213e; --panel-border: #0f3460;
   --gold: #c9a84c; --text: #eaeaea; --muted: #a0a0b0;
@@ -335,50 +122,277 @@ td { color: var(--text); }
 .empty-note { color: var(--muted); font-style: italic; padding: 1rem 0; }
 """
 
-    html = f"""<!doctype html>
+
+def _parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Generate an HTML report of lifetime player statistics from a player log."
+    )
+    parser.add_argument(
+        "--campaign",
+        choices=sorted(Scenarios.CAMPAIGNS.keys()),
+        default=Scenarios.DEFAULT_CAMPAIGN,
+        help=f"Campaign whose party the log tracks (default: {Scenarios.DEFAULT_CAMPAIGN})",
+    )
+    parser.add_argument(
+        "--log",
+        type=Path,
+        default=None,
+        help="Path to the player log JSON file "
+        "(default: the campaign's PlayerLogs/main_party.json)",
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=None,
+        help="Path to write the HTML report "
+        "(default: player_statistics_report.html in the campaign's folder)",
+    )
+    return parser.parse_args()
+
+
+def summary_chips(log_data: dict, log: Path) -> list[str]:
+    """The chips above the report: how many sessions and long rests, the
+    first and latest session's dates, and the scenarios played."""
+    entries = log_data.get("sessions", [])
+    sessions = [s for s in entries if s.get("type") != PlayerLog.SessionType.LONG_REST]
+    long_rest_count = len(long_rest_archives(log)) + len(entries) - len(sessions)
+
+    started_ats = [s.get("started_at") for s in sessions if s.get("started_at")]
+    first = min(started_ats)[:10] if started_ats else "—"
+    latest = max(started_ats)[:10] if started_ats else "—"
+
+    scenario_counts: dict[str, int] = {}
+    for s in sessions:
+        scenario = s.get("scenario") or "Freeform adventure"
+        scenario_counts[scenario] = scenario_counts.get(scenario, 0) + 1
+    by_count = sorted(scenario_counts.items(), key=lambda x: (-x[1], x[0]))
+    scenarios = ", ".join(f"{escape(name)} ({count})" for name, count in by_count)
+
+    return [
+        f"Sessions: {len(sessions)}",
+        f"Long rests: {long_rest_count}",
+        f"First session: {first}",
+        f"Latest session: {latest}",
+        f"Scenarios: {scenarios}",
+    ]
+
+
+def detail_sections(player_stats: dict[str, dict]) -> list[tuple[str, list[Column]]]:
+    """The detail tables, by label, each its columns. Conditions and spells
+    get a column for each one some player gave, received or cast."""
+    conditions = sorted(
+        {
+            name
+            for stats in player_stats.values()
+            for key in ("conditions_given_by_name", "conditions_received_by_name")
+            for name in stats.get(key, {})
+        }
+    )
+    spells = sorted(
+        {
+            name
+            for stats in player_stats.values()
+            for name in stats.get("spells_cast_by_name", {})
+        }
+    )
+    damage = [
+        _stat("Damage Dealt", "damage_dealt"),
+        *(
+            _stat(f"Dealt: {kind.value}", damage_dealt_key(kind.value))
+            for kind in DamageType
+        ),
+        _stat("Damage Taken", "damage_taken"),
+        *(
+            _stat(f"Taken: {kind.value}", damage_taken_key(kind.value))
+            for kind in DamageType
+        ),
+    ]
+    healing = [
+        _stat("Healing Done", "healing_done"),
+        _stat("Healing Received", "healing_received"),
+        _stat("Temp HP Granted", "temp_hp_granted"),
+        _stat("Temp HP Received", "temp_hp_received"),
+    ]
+    condition_columns = [
+        _stat("Given (Total)", "conditions_given"),
+        _stat("Received (Total)", "conditions_received"),
+        *(
+            _stat_by_name(f"Given: {name}", "conditions_given_by_name", name)
+            for name in conditions
+        ),
+        *(
+            _stat_by_name(f"Received: {name}", "conditions_received_by_name", name)
+            for name in conditions
+        ),
+    ]
+    spell_columns = [
+        _stat("Spell Slots Used", "spell_slots_used"),
+        *(
+            _stat(f"Level {level}", spell_slots_used_key(level))
+            for level in SPELL_SLOT_LEVELS
+        ),
+        _stat("Spells Cast", "spells_cast"),
+        *(
+            _stat_by_name(f"Cast: {name}", "spells_cast_by_name", name)
+            for name in spells
+        ),
+    ]
+    outcomes = [
+        _stat("Knockouts", "knockouts"),
+        _stat("Times Downed", "times_downed"),
+        _stat("Deaths", "deaths"),
+    ]
+    return [
+        ("Damage", damage),
+        ("Healing", healing),
+        ("Conditions", condition_columns),
+        ("Spells", spell_columns),
+        ("Outcomes", outcomes),
+    ]
+
+
+def table(columns: list[Column], player_stats: dict[str, dict]) -> str:
+    """A table with a row per player and a cell per column."""
+    header = "".join(
+        [
+            "<tr><th>Player</th>",
+            *(f"<th>{escape(c.header)}</th>" for c in columns),
+            "</tr>",
+        ]
+    )
+    rows = [
+        "".join(
+            [
+                f"<tr><td>{escape(name)}</td>",
+                *(f"<td>{c.value(stats)}</td>" for c in columns),
+                "</tr>",
+            ]
+        )
+        for name, stats in player_stats.items()
+    ]
+    return "".join(
+        ["<table>", "<thead>", header, "</thead><tbody>", *rows, "</tbody></table>"]
+    )
+
+
+def player_card(name: str, stats: dict) -> str:
+    """A player's card in the party overview."""
+    rows = [
+        f'<div class="stat-row"><span>{label}</span>'
+        f'<span class="value">{stats.get(key, 0)}</span></div>'
+        for label, key in _CARD_STATS
+    ]
+    return "\n".join(
+        ['<div class="player-card">', f"<h3>{escape(name)}</h3>", *rows, "</div>"]
+    )
+
+
+def bar_section(key: str, css_class: str, player_stats: dict[str, dict]) -> str:
+    """The players compared on one stat, highest first, each a bar as long
+    as its share of the highest."""
+    values = [(name, stats.get(key, 0)) for name, stats in player_stats.items()]
+    values.sort(key=lambda x: x[1], reverse=True)
+    if all(v == 0 for _, v in values):
+        return '<p class="empty-note">No data yet.</p>'
+
+    highest = max((v for _, v in values), default=1)
+    rows = []
+    for name, value in values:
+        pct = (value / highest * 100) if highest > 0 else 0
+        rows.append(
+            f'<div class="bar-row"><span>{escape(name)}</span><div class="bar-track">'
+            f'<div class="bar-fill {css_class}" style="width:{pct}%"></div></div>'
+            f"<span>{value}</span></div>"
+        )
+    return '<div class="bar-section">' + "".join(rows) + "</div>"
+
+
+def details(
+    sections: list[tuple[str, list[Column]]], player_stats: dict[str, dict]
+) -> str:
+    """Each detail table, folded under its label."""
+    return "".join(f"""<details>
+<summary>{escape(label)}</summary>
+<div class="table-wrap">
+{table(columns, player_stats)}
+</div>
+</details>
+""" for label, columns in sections)
+
+
+def page(
+    campaign_title: str,
+    party_name: str,
+    log: Path,
+    player_stats: dict[str, dict],
+    log_data: dict,
+) -> str:
+    """The whole report."""
+    chips = "\n".join(
+        f'<div class="summary-chip">{chip}</div>'
+        for chip in summary_chips(log_data, log)
+    )
+    party_grid = (
+        '<div class="player-grid">'
+        + "".join(player_card(name, stats) for name, stats in player_stats.items())
+        + "</div>"
+    )
+    bars = "\n\n".join(
+        f"<h2>{heading}</h2>\n{bar_section(key, css_class, player_stats)}"
+        for heading, key, css_class in _BAR_STATS
+    )
+    return f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <title>Player Statistics - {escape(campaign_title)}</title>
 <style>
-{CSS}
+{_CSS}
 </style>
 </head>
 <body>
 <h1>Player Statistics — {escape(campaign_title)} ({escape(party_name)})</h1>
-<p class="subtitle">{escape(str(args.log))} and its long-rest archives</p>
+<p class="subtitle">{escape(str(log))} and its long-rest archives</p>
 <div class="summary-bar">
-<div class="summary-chip">{session_chip}</div>
-<div class="summary-chip">{long_rest_chip}</div>
-<div class="summary-chip">{first_chip}</div>
-<div class="summary-chip">{last_chip}</div>
-<div class="summary-chip">{scenario_chip}</div>
+{chips}
 </div>
 
 <h2>Party Overview</h2>
 {party_grid}
 
-<h2>Damage Dealt</h2>
-{damage_dealt_section}
-
-<h2>Damage Taken</h2>
-{damage_taken_section}
-
-<h2>Healing Done</h2>
-{healing_done_section}
-
-<h2>Spells Cast</h2>
-{spells_cast_section}
+{bars}
 
 <h2>Detailed Breakdown</h2>
-{details_html}
+{details(detail_sections(player_stats), player_stats)}
 
 </body>
 </html>
 """
 
-    args.output.write_text(html, encoding="utf-8")
-    print(f"Wrote {args.output}")
+
+def main() -> None:
+    args = _parse_args()
+    campaign = Scenarios.CAMPAIGNS[args.campaign]
+    log: Path = args.log or campaign.default_player_log
+    output: Path = args.output or campaign.folder / "player_statistics_report.html"
+    if not log.exists():
+        raise SystemExit(
+            f"No player log for campaign '{campaign.name}' at {log}. Run a "
+            "session with --player-log first, or pass --log."
+        )
+
+    # The whole history: the sessions older long rests archived, then the
+    # log's own entries with their encounter logs' events.
+    log_data = player_log_history(log)
+    stats_by_name = compute_player_log_stats(log_data)
+    player_stats = {
+        name: stats_by_name.get(name, {}) for name in campaign.member_names()
+    }
+    html = page(
+        campaign.display_title, title_from_id(log.stem), log, player_stats, log_data
+    )
+    output.write_text(html, encoding="utf-8")
+    print(f"Wrote {output}")
 
 
 if __name__ == "__main__":
