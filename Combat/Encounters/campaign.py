@@ -43,15 +43,9 @@ class Campaign:
         return self.config.party.id
 
     def member_names(self) -> list[str]:
-        """The character names of the party's members (`players`). Raises
-        ValueError for a member without one, which a finished character
-        always has."""
-        names = []
-        for character in self.players():
-            if character.character_name is None:
-                raise ValueError(f"{self.name}: a party member has no character name")
-            names.append(character.character_name)
-        return names
+        """The character names of the party's members (`players`), building
+        the party; character_names reads a party already built."""
+        return character_names(self.players())
 
     @property
     def display_title(self) -> str:
@@ -89,3 +83,14 @@ class Campaign:
                 CombatScenario.from_spec(e, spec.party) for e in spec.encounters
             ],
         )
+
+
+def character_names(party: list[Character]) -> list[str]:
+    """The character names of a built party. Raises ValueError for a member
+    without one, which a finished character always has."""
+    names = []
+    for character in party:
+        if character.character_name is None:
+            raise ValueError("a party member has no character name")
+        names.append(character.character_name)
+    return names

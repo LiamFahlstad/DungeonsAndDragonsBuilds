@@ -327,6 +327,7 @@ Fix: move the ally offset into EncounterDifficulty (e.g. `evaluate_encounter_com
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-10 main session (loose Step 6): The ally offset is in Combat/Encounters/difficulty.py now (evaluate_encounter_combatants(levels, monsters, allies); result.net_xp, .difficulty, .monsters_difficulty); the report prints from it. Open for splitting the script's main block.
+- 2026-12-13 main-session: The ally offset is in Encounters/difficulty.py since 0a101b0d (evaluate_encounter_combatants(allies=...), net_xp, difficulty on the net); RunCombatSimulator prints from the result. Splitting the main block remains.
 
 ### CS-043 · Utils.StringUtils.wrap_text is unused and its `html` flag does nothing
 - **Status:** open
@@ -339,21 +340,6 @@ What: wrap_text(description, max_sentence_length, html=False) has no caller in t
 Why it's a problem: a reader looking for how descriptions are wrapped for the sheet finds this and assumes it is the path (and that `html=True` changes something); a later change may 'fix' it to no effect.
 
 Fix: delete wrap_text (StringUtils keeps compress_level_progression). Utils/DamageCalculator's calculate_average_damage and damage_report are likewise used only by its own __main__; delete them too if nobody runs it, keeping probability_of_success, which the combat dialogs import.
-
-**History**
-- 2026-12-05 code-smell-hunter: found
-
-### CS-044 · A combatant's "ac" is a number for a monster but the card's text for a player, which every attack parses back with a regex
-- **Status:** open
-- **Kind:** two-shapes
-- **Area:** combat-simulator
-- **Where:** `Combat/PlayerCombatant.py:142`, `Combat/Fight/combatant.py:45`, `Combat/Fight/attack_rolls.py:95`, `Combat/Fight/attacks.py:115`, `Combat/Fight/monster_actions.py:333`
-
-What: combatant_from_character stores "ac" as _armor_class_text(character), the display sentence "18 (with Shield) and 16 (without Shield)" / "15 (no Shield)"; a monster's and a Wild Shape form's "ac" is an int. The Combatant TypedDict declares it int | str | None. stored_armor (attack_rolls.py) and check_attack's note (attacks.py) recover the number with monster_actions.first_number, a regex for the first digits of str(value); armor_text shows str(char["ac"]) as is. The number itself (character.calculate_armor_class()) is thrown away at the builder.
-
-Why fragile: the card's wording is the rule. Reword the sentence so it doesn't start with the AC ("With Shield: 18, without: 16", "AC 18 ...") and first_number returns None: stored_armor says "no AC", armor_in_use is None, and every attack against that player is logged as unchecked instead of hit or miss, with no error. A reader of "ac" must also remember it may be text in any new code (a sum, a comparison), and pyright can't help since the key is int | str. CLAUDE.md: text is for display, not a value the code splits.
-
-Fix: store the number, "ac": character.calculate_armor_class() (int, like a monster's), keep AC_WITHOUT_SHIELD_KEY as it is, and build the shown sentence where it's shown (armor_text: from "ac" and "ac_without_shield"). Narrow the TypedDict to "ac": Required[int | None]; first_number then only reads old logs, in combatant_from_log / the player upgrade path, once.
 
 **History**
 - 2026-12-05 code-smell-hunter: found
@@ -467,6 +453,7 @@ Fix: one shape on the dict, the enum: PlayerCombatant and WildShape store the me
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-07 main session: Lean logs phase 3: combatant_from_log is gone and a reopened fight rebuilds its monsters from the code, so a monster's size/monster_type/alignment are enums after a reload too. Players (combatant_from_character) and Wild Shape forms still store text, so the smell remains for them.
+- 2026-12-13 main-session: Size done in 6146c930 (players and Wild Shape forms store CreatureSize; Combatant's size has no | str; _stored_size's try/except gone). monster_type and alignment are still MonsterType | str and Alignment | str: left for the Fight area.
 
 ### CS-054 · Walking a log's rounds in order is re-implemented in five places, each re-deciding what to do with an old log's plain-text events
 - **Status:** open
@@ -482,6 +469,7 @@ Fix: one generator in Combat/PlayerLog.py, rounds(data) -> Iterator[tuple[int, l
 
 **History**
 - 2026-12-05 code-smell-hunter: found
+- 2026-12-13 main-session: Combat/Logs and summoning done in 19562b50: player_log.rounds(data) gives Round records in order, read by round_events, has_round_events and summoning.dismissed. Fight/stats.py, Fight/log.py, Fight/public_log.py, logging_mixin and log_feed still walk the keys themselves: their own areas.
 
 ### CS-055 · generate_monsters.py writes text fields into generated code inside hand-typed quotes instead of repr()
 - **Status:** open
@@ -924,6 +912,22 @@ What: since CS-010, ItemImprovement is Generic[ItemT] (contravariant, bound Item
 **History**
 - 2026-12-05 equipment-inventory: found
 - 2026-12-05 main session (Claude Opus 5.5): marked fixed; WeaponImprovement and ArmorImprovement now subclass ItemImprovement[AbstractWeapon] / [AbstractArmor]
+
+### CS-044 · A combatant's "ac" is a number for a monster but the card's text for a player, which every attack parses back with a regex
+- **Status:** fixed · 2026-12-13 · 6146c930
+- **Kind:** two-shapes
+- **Area:** combat-simulator
+- **Where:** `Combat/PlayerCombatant.py:142`, `Combat/Fight/combatant.py:45`, `Combat/Fight/attack_rolls.py:95`, `Combat/Fight/attacks.py:115`, `Combat/Fight/monster_actions.py:333`
+
+What: combatant_from_character stores "ac" as _armor_class_text(character), the display sentence "18 (with Shield) and 16 (without Shield)" / "15 (no Shield)"; a monster's and a Wild Shape form's "ac" is an int. The Combatant TypedDict declares it int | str | None. stored_armor (attack_rolls.py) and check_attack's note (attacks.py) recover the number with monster_actions.first_number, a regex for the first digits of str(value); armor_text shows str(char["ac"]) as is. The number itself (character.calculate_armor_class()) is thrown away at the builder.
+
+Why fragile: the card's wording is the rule. Reword the sentence so it doesn't start with the AC ("With Shield: 18, without: 16", "AC 18 ...") and first_number returns None: stored_armor says "no AC", armor_in_use is None, and every attack against that player is logged as unchecked instead of hit or miss, with no error. A reader of "ac" must also remember it may be text in any new code (a sum, a comparison), and pyright can't help since the key is int | str. CLAUDE.md: text is for display, not a value the code splits.
+
+Fix: store the number, "ac": character.calculate_armor_class() (int, like a monster's), keep AC_WITHOUT_SHIELD_KEY as it is, and build the shown sentence where it's shown (armor_text: from "ac" and "ac_without_shield"). Narrow the TypedDict to "ac": Required[int | None]; first_number then only reads old logs, in combatant_from_log / the player upgrade path, once.
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+- 2026-12-13 main-session: marked fixed in 6146c930; A player's "ac" is calculate_armor_class(); armor_text builds the card's sentence; first_number gone (clean-code loose step 7).
 
 ### CS-050 · Whose rows an outcome fires, and against whom, is a separate isinstance chain in _owner_of, _firing and HitFiring.question
 - **Status:** fixed · 2026-12-09 · uncommitted

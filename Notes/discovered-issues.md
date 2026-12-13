@@ -1756,6 +1756,17 @@ Step.logger is typed Logger, which has no texts; the tests read step.logger.text
 - 2026-12-11 main session (Claude Opus 5.5): marked fixed; A typed _logged(step) helper asserts the RecordingLogger; tests/test_fight_damage_dealt.py is pyright-clean.
 - 2026-12-11 git-commit: marked fixed in 003235ad
 
+### DI-157 · run-apps screenshot.py --summon crashes: it unpacks feature_summons' SummonSource records as tuples
+- **Status:** fixed · 2026-12-13 · uncommitted
+- **Area:** run-apps
+- **Where:** `.claude/skills/run-apps/screenshot.py:174`
+
+Since 32ed44fc (clean-code loose step 4a) feature_summons returns SummonSource(feature, spec) records, but find_summon still did 'for feature, spec in feature_summons(sheet)', so every 'screenshot.py combat --summon <label>' run raised TypeError: cannot unpack non-iterable SummonSource object. Fix: read source.feature and source.spec. Tests and pyright don't cover .claude/skills scripts, which is why it slipped.
+
+**History**
+- 2026-12-13 code-reviewer: found
+- 2026-12-13 main-session: marked fixed; find_summon reads source.feature and source.spec; fixed in 'run-apps screenshot --summon reads SummonSource by field (DI-157)'
+
 ## Won't fix
 
 ### DI-015 · UPDATE_SNAPSHOTS=1 under xdist corrupts shared golden JSON files

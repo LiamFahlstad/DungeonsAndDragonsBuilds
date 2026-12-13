@@ -4,6 +4,7 @@ import sys
 
 import Combat.Encounters.campaigns as Scenarios
 from Combat.CombatUIQt import CombatAppQt
+from Combat.Encounters.campaign import character_names
 from Combat.Logs.encounter_log import scenario_log_path
 from Combat.Logs.files import BrokenLogError
 
@@ -121,7 +122,7 @@ if __name__ == "__main__":
             )
         allies = scenario.build_allies()
         party = campaign.players()
-        taking_part = scenario.members_taking_part([cs.character_name for cs in party])
+        taking_part = scenario.members_taking_part(character_names(party))
         character_sheets = [cs for cs in party if cs.character_name in taking_part]
         if not character_sheets:
             parser.error(
@@ -170,7 +171,7 @@ if __name__ == "__main__":
             player_log_path=args.player_log,
             scenario_name=args.scenario,
             scenarios=campaign.scenarios,
-            party_names=[cs.character_name for cs in party],
+            party_names=character_names(party),
             party_allies=campaign.party_allies,
         )
         app.run()

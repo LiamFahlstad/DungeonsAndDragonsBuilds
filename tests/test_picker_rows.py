@@ -71,7 +71,6 @@ _FIELDS = (
 MEMBERS = [
     (name, builder)
     for name, campaign in sorted(CAMPAIGNS.items())
-    if campaign.config is not None
     for builder in campaign.config.party.members
 ]
 MONSTERS = [

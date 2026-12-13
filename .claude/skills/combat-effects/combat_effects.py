@@ -129,7 +129,7 @@ def campaign_party(campaign_name: str) -> list[dict]:
 
     if campaign_name not in _PARTIES:
         campaign = CAMPAIGNS.get(campaign_name)
-        if campaign is None or campaign.config is None:
+        if campaign is None:
             sys.exit(f"No campaign {campaign_name!r}; known: {campaign_names()}")
         _PARTIES[campaign_name] = [
             combatant_from_character(builder().build())

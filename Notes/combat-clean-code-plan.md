@@ -131,7 +131,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | `Combat/Arena/` | 13 files, ~3,600 lines | 44 | step 12 (names) only | **Done** (2026-12-09, R25): 17 files, 3,993 lines |
 | `Combat/Effects/` | 10 files, ~3,200 lines | 52 | step 9a (splits `modifiers.py`, `triggers.py`), step 12b (`Effects/` name, Q17) | **Done but Step 5** (2026-12-09, R13): 19 files, 3,527 lines, 46.8 signals /kloc; Step 5 waits for the UI plan's 5.4, the request-side duration for Q8 |
 | `Combat/Fight/` | 39 files, ~10,000 lines | 49 | step 5.4 is still moving code in | Not inventoried |
-| `Combat/` loose modules (`Summons.py`, `EncounterLogs.py`, `EncounterDifficulty.py`, `WildShape.py`, `Combatants.py`, `EncounterConfig.py`, `PlayerCombatant.py`, `PlayerLog.py`, `PartyAllies.py`, `Scenario*.py`, `Campaign.py`, `LogFiles.py`, `Definitions.py`) | 16 files, ~3,100 lines | 21 | step 10b moves them into packages: this area's Step 1 does it (R26) | **In progress** (2026-12-09, R26): inventoried, Steps 1-12 designed |
+| `Combat/` loose modules (`Summons.py`, `EncounterLogs.py`, `EncounterDifficulty.py`, `WildShape.py`, `Combatants.py`, `EncounterConfig.py`, `PlayerCombatant.py`, `PlayerLog.py`, `PartyAllies.py`, `Scenario*.py`, `Campaign.py`, `LogFiles.py`, `Definitions.py`) | 16 files, ~3,100 lines | 21 | step 10b moves them into packages: this area's Step 1 does it (R26) | **Done** (2026-12-13, R37): `Logs/`, `Encounters/`, `Data/` (14 files) and three `Fight/` modules, 3,037 lines |
 | `Combat/Campaigns/` | 7 files, ~500 lines | 2 | step 10 touches its content | Not inventoried |
 | `Combat/Tools/` | 9 files, ~2,900 lines | 12 | step 11f, step 12 | Not inventoried |
 | `Combat/CombatUIQt/` | 44 files, ~19,400 lines | 38 | steps 6, 7, 9b, 10d own its structure | Not inventoried; after the UI plan's step 7 |
@@ -179,7 +179,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Loose | 9 | Text built from values | **Done** 2026-12-13 (R35) |
 | Loose | 10 | Other modules' keys by name | **Done** 2026-12-13 (R36) |
 | Loose | 11 | Docstrings say what and when | **Done** 2026-12-13 |
-| Loose | 12 | Close the area: full suite, review, smells | Not started |
+| Loose | 12 | Close the area: full suite, review, smells | **Done** 2026-12-13 (R37) |
 
 ## Area: Combat/Effects/
 
@@ -1394,7 +1394,18 @@ Full suite; a `code-reviewer` pass on the area's commits; update CS-054,
 CS-044, CS-053, CS-042 and CS-004 with `smells.py`; this area's row is
 **Done**.
 
-**Status:** not started.
+**Status:** done 2026-12-13 (R37). The full suite passes (13,172 passed,
+7 skipped, 19 xfailed). The `code-reviewer` pass over Steps 2-11 found
+the GM's view, the logs and the goldens unchanged apart from the listed
+changes. It also found three missed callers, all fixed here:
+`run-apps/screenshot.py --summon` crashed on 4a's `SummonSource`
+(DI-157); `RunCombatSimulator.py` read `character_name`, an `Optional`,
+into lists of names (two pyright errors since Step 5), and now uses
+`campaign.character_names(party)`, which `member_names` uses too; and
+three `config is None` checks left by Step 5 went (the combat-effects
+script and two tests). CS-044 is closed. CS-053 (size done; `monster_type`
+and `alignment` still take text), CS-054 (`Fight/` and UI copies), CS-042
+(the script's main block) and CS-004 (seven copies) stay open with notes.
 
 ## Area template
 
@@ -1526,6 +1537,15 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-13, R37: the loose modules' area closed. Its review found that
+  Steps 4a and 5 had missed callers in scripts no check covers: a skill
+  script and the root `RunCombatSimulator.py`. R31 had already noted that
+  kind of miss once. So the `coding-guidelines` skill's "Changing existing
+  code safely" now says to grep those scripts, run pyright on them by name,
+  and look for callers that unpack a changed return shape. The
+  `character_names(party)` helper exists because the runner already holds
+  the built party, and `member_names()` would build it again. Its error no
+  longer names the campaign, but no finished character reaches it.
 - 2026-12-13, R36: loose Step 10 done, with one name more than designed.
   `"active_spells"` has a constant too (`Arena/lasting.ACTIVE_SPELLS_KEY`),
   so it switched as well. `"concentration_checks"`, `"action_uses"`,
@@ -1953,3 +1973,6 @@ Not in scope (and why): ...
 ## Discovered issues
 
 (ids of `discovered-issues` entries found while working through this plan)
+
+- DI-157 (loose Step 12): `run-apps/screenshot.py --summon` unpacked
+  `feature_summons`' records as tuples since Step 4a. Fixed in Step 12.

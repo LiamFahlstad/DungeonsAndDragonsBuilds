@@ -155,7 +155,6 @@ TIGER_CONFIG = EncounterSpec(
 @pytest.mark.parametrize("campaign", sorted(Scenarios.CAMPAIGNS))
 def test_every_campaign_config_is_valid(campaign):
     campaign = Scenarios.CAMPAIGNS[campaign]
-    assert campaign.config is not None
     party = [cs.character_name for cs in campaign.players()]
     assert validate(campaign.config, party) == []
 
