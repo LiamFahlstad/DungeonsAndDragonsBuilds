@@ -176,8 +176,8 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Loose | 6 | The difficulty result: one number once, the ally offset with it (CS-042's rule) | **Done** 2026-12-10 (R32) |
 | Loose | 7 | A combatant's AC and size in one shape (CS-044, CS-053) | **Done** 2026-12-10 (R33; Q10 settled) |
 | Loose | 8 | Wild Shape's form statistics from the stat block, not names (CS-004's part) | **Done** 2026-12-13 (R34) |
-| Loose | 9 | Text built from values | Not started |
-| Loose | 10 | Other modules' keys by name | Not started |
+| Loose | 9 | Text built from values | **Done** 2026-12-13 (R35) |
+| Loose | 10 | Other modules' keys by name | **Done** 2026-12-13 (R36) |
 | Loose | 11 | Docstrings say what and when | Not started |
 | Loose | 12 | Close the area: full suite, review, smells | Not started |
 
@@ -1340,7 +1340,17 @@ each `SessionType` (a property, with the old `"session"` fallback);
 formats its file name from it.
 
 **Verify:** snapshot identical.
-**Status:** not started.
+**Status:** done 2026-12-13, with one change from the design (R35).
+`SummonPayment.text` uses `plural`. `session_label` reads one table,
+`_SESSION_LABELS`, keyed by the entry's type, and falls back to "Session".
+`CombatantSpec.summary` lists its parts and joins them.
+`between_encounters_log_path` takes a `datetime` and formats its file
+name with `strftime`. The one caller (`logging_mixin.py`) writes the same
+moment through the new `player_log.timestamp`, which `now()` uses too. The
+snapshot is byte-identical. Its script now passes a `datetime` when the
+function takes one, and it labels a short rest and an old adventure entry
+as well, on a baseline taken again at HEAD. 817 tests in the 23 files that
+read these sites pass, and pyright on `Combat` is clean.
 
 ### Step 10: Other modules' keys by name
 
@@ -1350,7 +1360,12 @@ formats its file name from it.
 `Arena/`, which imports nothing above it.
 
 **Verify:** snapshot identical; the fight-log tests; pyright.
-**Status:** not started.
+**Status:** done 2026-12-13 (R36). The tuple is the same, in the same
+order (checked by import). It also names `ACTIVE_SPELLS_KEY`
+(`Arena/lasting.py`). Importing `Arena/` pulls in no `Combat` module
+outside `Arena/`, `Effects/` and `Definitions`. The snapshot is
+byte-identical. 1,428 tests in the 27 files that read the encounter log,
+with layering and structure, pass, and pyright on `Combat` is clean.
 
 ### Step 11: Docstrings say what and when
 
@@ -1499,6 +1514,21 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-13, R36: loose Step 10 done, with one name more than designed.
+  `"active_spells"` has a constant too (`Arena/lasting.ACTIVE_SPELLS_KEY`),
+  so it switched as well. `"concentration_checks"`, `"action_uses"`,
+  `"ac_above"` and `"ac_at_most"` stay as text, because no module defines
+  them as constants. They are the UI's and `Fight/`'s, so they get their
+  constants in those areas.
+- 2026-12-13, R35: loose Step 9 done, with one change from its design.
+  `session_label` reads a table, not a property on `SessionType`. It also
+  has to name an older log's `"adventure"` entries, and R28 kept that type
+  out of the enum. A table keyed by the stored text holds both, and an
+  entry with no type the feed knows reads "Session". Before, a made-up
+  type was spelled out from its text, but no log has one. To give the new
+  log's file name a `datetime`, the caller needs the time as both the
+  `datetime` and the stored text. So `player_log.timestamp(moment)` holds
+  the format, and `now()` uses it.
 - 2026-12-13, R34: loose Step 8 done as designed. `stat_block_statistics`
   holds the 21 entries a stat block gives as written. Its docstring says
   what it leaves to each builder (AC, size, scores, saves, skills,

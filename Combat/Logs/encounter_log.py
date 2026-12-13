@@ -41,6 +41,11 @@ from pathlib import Path
 
 import attr
 
+from Combat.Arena.arena import POSITION_KEY
+from Combat.Arena.grapples import GRAPPLER_KEY
+from Combat.Arena.lasting import ACTIVE_SPELLS_KEY
+from Combat.Arena.movement import DASHES_KEY, MOVED_KEY
+from Combat.Arena.speeds import ALTITUDE_KEY, MODE_KEY
 from Combat.Definitions import Action
 from Combat.Effects.active_effects import KEY as ACTIVE_EFFECTS_KEY
 from Combat.Fight.combatant import FROM_KEY, START_KEY, DefinitionKind
@@ -70,21 +75,19 @@ TURN_KEY = "turn"
 # (Combat/Effects/active_effects.py's OLD_KEYS, read by upgrade_old_keys).
 PLAYER_FIGHT_STATE_KEY = "player_fight_state"
 PLAYER_FIGHT_KEYS = (
-    "active_spells",
+    ACTIVE_SPELLS_KEY,
     "concentration_checks",
     ACTIVE_EFFECTS_KEY,
     # Where a player is on the battle map, how far they moved this turn and
-    # how many times they took the Dash action in it (Combat/Arena/arena.py's
-    # POSITION_KEY, MOVED_KEY and DASHES_KEY).
-    "position",
-    "moved_ft",
-    "dashes",
-    # Who has them Grappled, by name (Combat/Arena/arena.py's GRAPPLER_KEY).
-    "grappled_by",
-    # The speed they move by and how high they fly (Combat/Arena/speeds.py's
-    # MODE_KEY and ALTITUDE_KEY).
-    "moving_by",
-    "altitude_ft",
+    # how many times they took the Dash action in it.
+    POSITION_KEY,
+    MOVED_KEY,
+    DASHES_KEY,
+    # Who has them Grappled, by name.
+    GRAPPLER_KEY,
+    # The speed they move by and how high they fly.
+    MODE_KEY,
+    ALTITUDE_KEY,
     # What they've spent of their turn (an Action, their Reaction), and what
     # the attack rolls against them tell of their AC (attack_rolls.py).
     # Their in-fight "stats" aren't kept here: replaying the party's history
