@@ -1,14 +1,17 @@
 """Curse of the Lich's party, from its encounters.py, for scripts that
 build the characters themselves (RunBuildGroups.py)."""
 
-from Combat.Campaigns.CurseOfTheLich.campaign import CAMPAIGN
+from Builds.Characters.Y2024_Artificer_Cartographer_ObmarStalskagg import (
+    Y2024ArtificerCartographerObmarStalskaggCharacterBuilder,
+)
+from Combat.Campaigns.CurseOfTheLich.encounters import CONFIG
 from Model.Character import Character
 
 
 def get_players_group_not_obmar() -> list[Character]:
-    """The party without Obmar."""
+    """The party without Obmar, built, in party order."""
     return [
-        cs
-        for cs in CAMPAIGN.players()
-        if cs.character_name is None or not cs.character_name.startswith("Obmar")
+        builder().build()
+        for builder in CONFIG.party.members
+        if builder is not Y2024ArtificerCartographerObmarStalskaggCharacterBuilder
     ]
