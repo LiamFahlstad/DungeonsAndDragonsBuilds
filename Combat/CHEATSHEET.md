@@ -12,14 +12,13 @@ own cheat sheet with the exact commands to run it:
 ```
 Combat/Campaigns/<Campaign>/
 ├─ encounters.py    CONFIG: the party and every encounter (format: Campaigns/ENCOUNTERS.md)
-├─ Campaign.py      CAMPAIGN = Campaign.from_config(CONFIG, <this folder>)
 ├─ CHEATSHEET.md    commands for this campaign
 ├─ PlayerLogs/      main_party.json: where the party has been (encounters, rests)
 └─ CombatLogs/      <encounter id>.json: one log per encounter, {} until it's opened
 ```
 
-To add a campaign, create that folder with an `encounters.py` and a
-one-line `Campaign.py`, and register its `CAMPAIGN` in `Combat/Encounters/campaigns.py`.
+To add a campaign, create that folder with an `encounters.py`, and make
+its `Campaign` from it in `Combat/Encounters/campaigns.py` and add it to `CAMPAIGNS` there.
 Encounter ids must be unique across all campaigns. A log is an empty `{}`
 until its encounter is opened, which sets it up from `encounters.py`. After
 changing an `encounters.py`, check it (this empties the logs of fights not

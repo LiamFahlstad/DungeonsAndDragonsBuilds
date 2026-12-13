@@ -91,7 +91,7 @@ python RunCombatSimulator.py --campaign time_loop_pr --player-log               
 ```
 
 Exact per-campaign commands: [CurseOfTheLich](Combat/Campaigns/CurseOfTheLich/CHEATSHEET.md), [TimeLoopPR](Combat/Campaigns/TimeLoopPR/CHEATSHEET.md), [GrimsCastle](Combat/Campaigns/GrimsCastle/CHEATSHEET.md).
-To add a campaign, create `Combat/Campaigns/<Name>/` with an `encounters.py` and a one-line `Campaign.py` (copy another campaign's), and register its `CAMPAIGN` in `Combat/Encounters/campaigns.py`.
+To add a campaign, create `Combat/Campaigns/<Name>/` with an `encounters.py`, and make its `Campaign` from it in `Combat/Encounters/campaigns.py` and add it to `CAMPAIGNS` there.
 
 Every encounter keeps its fight in its `CombatLogs/<id>.json`. When that log holds a fight in progress, the window asks **Continue Encounter** (pick up where it stopped) or **Restart Encounter** (set up again from the config, fight undone for the party; the old log is kept as `<id>_restarted_<timestamp>.json`).
 

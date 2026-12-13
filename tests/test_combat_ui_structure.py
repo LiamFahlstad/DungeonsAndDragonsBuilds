@@ -358,7 +358,7 @@ def test_no_new_files_loose_in_combat():
 # each campaign's (Combat/Campaigns/<Campaign>/) and each generated CR tier's
 # (Combat/Monsters/CR_<x>/). Matched with their case.
 REPEATED_BY_DESIGN = {
-    "Campaigns": {"campaign.py", "encounters.py"},
+    "Campaigns": {"encounters.py"},
     "Monsters": {"monsters.py", "monsters_homebrew.py"},
 }
 

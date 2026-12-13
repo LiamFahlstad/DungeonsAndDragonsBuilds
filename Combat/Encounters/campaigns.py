@@ -3,17 +3,33 @@
 
 Each campaign lives entirely in Combat/Campaigns/<Campaign>/: its party and
 encounters are in that folder's encounters.py (Combat/Campaigns/ENCOUNTERS.md),
-which its campaign.py loads. To add a campaign, create its folder and add its
-CAMPAIGN to the tuple below."""
+and its logs in folders beside it. To add a campaign, create its folder with
+an encounters.py, and make its Campaign below and add it to CAMPAIGNS."""
 
 from collections.abc import Iterable
 from pathlib import Path
+from types import ModuleType
 
+from Combat.Campaigns.CurseOfTheLich import encounters as curse_of_the_lich
+from Combat.Campaigns.GrimsCastle import encounters as grims_castle
+from Combat.Campaigns.TimeLoopPR import encounters as time_loop_pr
 from Combat.Encounters.campaign import Campaign
-from Combat.Campaigns.CurseOfTheLich.campaign import CAMPAIGN as CURSE_OF_THE_LICH
-from Combat.Campaigns.GrimsCastle.campaign import CAMPAIGN as GRIMS_CASTLE
-from Combat.Campaigns.TimeLoopPR.campaign import CAMPAIGN as TIME_LOOP_PR
 from Combat.Encounters.scenario import CombatScenario
+
+
+def campaign_folder(encounters: ModuleType) -> Path:
+    """The campaign folder that holds `encounters`, a campaign's
+    encounters.py, and so its logs."""
+    if encounters.__file__ is None:
+        raise ValueError(f"{encounters.__name__} is not a file")
+    return Path(encounters.__file__).resolve().parent
+
+
+CURSE_OF_THE_LICH = Campaign.from_config(
+    curse_of_the_lich.CONFIG, campaign_folder(curse_of_the_lich)
+)
+TIME_LOOP_PR = Campaign.from_config(time_loop_pr.CONFIG, campaign_folder(time_loop_pr))
+GRIMS_CASTLE = Campaign.from_config(grims_castle.CONFIG, campaign_folder(grims_castle))
 
 CAMPAIGNS: dict[str, Campaign] = {
     campaign.name: campaign

@@ -36,7 +36,7 @@ from Builds.Characters.Y2024_Ranger_Drakewarden_Hanna import (
 from CharacterContent.Features.SubClassFeatures.Artificer.ArtificerReanimatorFeatures import (
     ReanimatorSkillSet,
 )
-from Combat.Campaigns.TimeLoopPR.campaign import CAMPAIGN
+from Combat.Encounters.campaigns import TIME_LOOP_PR
 from Combat.Fight.effect_options import effect_options, feature_options
 from Combat.Fight.saves import ATTACK_ROLL, HEALING, SAVING_THROW, TEMP_HP
 from Combat.Fight.new_combatant import combatant_from_character
@@ -177,7 +177,9 @@ def test_a_feature_says_nothing_by_default():
 # The TimeLoopPR party: every feature used in play is described
 
 
-@pytest.mark.parametrize("sheet", CAMPAIGN.players(), ids=lambda s: s.character_name)
+@pytest.mark.parametrize(
+    "sheet", TIME_LOOP_PR.players(), ids=lambda s: s.character_name
+)
 def test_every_feature_of_the_party_is_described(sheet):
     undescribed = [
         f.name

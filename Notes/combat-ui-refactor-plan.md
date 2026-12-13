@@ -583,8 +583,7 @@ there today (2026-11-23):
   is renamed for its case only when it moves anyway.
 - No two modules under `Combat/` share a name, ignoring case and `_`
   (`Summons.py` and `summons.py` clash), apart from `__init__.py` and the
-  files every campaign folder has by design (`campaign.py`,
-  `encounters.py`).
+  file every campaign folder has by design (`encounters.py`).
 - `Combat/` itself holds packages, `Definitions.py` (the combat enums: 53
   importers, the counterpart of `Core/Definitions.py`) and `CHEATSHEET.md`.
 - Nothing outside `Tools/` imports `Combat.Tools`.
