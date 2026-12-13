@@ -46,6 +46,7 @@ from Combat.Definitions import Action
 from Combat.Logs.encounter_log import (
     ENDED_KEY,
     UNDONE_SESSIONS_KEY,
+    LogPreparation,
     empty_log,
     is_prepared,
     prepare_log,
@@ -59,6 +60,7 @@ from Combat.Monsters.CR_1.monsters import GoblinBoss, Tiger
 from Combat.Encounters.scenario import CombatScenario
 from Combat.Tools.prepare_encounters import (
     BROKEN,
+    Prepared,
     logs_without_encounter,
     prepare_campaign,
 )
@@ -383,11 +385,14 @@ def test_the_prepare_tool_empties_each_encounter_log(tmp_path):
     campaign = Campaign.from_config(_config([TIGER_CONFIG, second]), tmp_path)
     assert prepare_campaign(campaign, write=False) == (
         [],
-        [("tiger_den", "created empty"), ("second_den", "created empty")],
+        [
+            Prepared("tiger_den", LogPreparation.CREATED_EMPTY),
+            Prepared("second_den", LogPreparation.CREATED_EMPTY),
+        ],
     )
     assert prepare_campaign(campaign, only=["tiger_den"]) == (
         [],
-        [("tiger_den", "created empty")],
+        [Prepared("tiger_den", LogPreparation.CREATED_EMPTY)],
     )
     assert json.loads((tmp_path / "CombatLogs" / "tiger_den.json").read_text()) == {}
     assert not (tmp_path / "CombatLogs" / "second_den.json").exists()
@@ -933,9 +938,10 @@ def test_the_prepare_tool_leaves_a_broken_log_and_lists_stray_logs(tmp_path):
     (logs / "old_tiger_den.json").write_text("{}", encoding="utf-8")
     (logs / "tiger_den_restarted_2026-11-05_20-00-00.json").write_text("{}")
 
-    problems, [(name, what)] = prepare_campaign(campaign)
-    assert problems == [] and name == "tiger_den"
-    assert what.startswith(BROKEN) and "tiger_den.json" in what
+    problems, [prepared] = prepare_campaign(campaign)
+    assert problems == [] and prepared.encounter == "tiger_den" and prepared.broken
+    assert prepared.text(write=True).startswith(BROKEN)
+    assert "tiger_den.json" in prepared.text(write=True)
     assert broken.read_text(encoding="utf-8") == '{"round_1": ['
     # A renamed or removed encounter's log; restart backups aren't listed.
     assert logs_without_encounter(campaign) == [logs / "old_tiger_den.json"]

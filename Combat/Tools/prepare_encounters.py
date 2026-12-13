@@ -22,22 +22,47 @@ Combat/Campaigns/ENCOUNTERS.md documents the config.
 
 import argparse
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 import Combat.Encounters.campaigns as Scenarios
 from Combat.Encounters.campaign import Campaign
 from Combat.Encounters.config import validate
-from Combat.Logs.encounter_log import empty_log, scenario_log_path
+from Combat.Logs.encounter_log import LogPreparation, empty_log, scenario_log_path
 from Combat.Logs.files import BrokenLogError
 
-# What a log that can't be read gets, in prepare_campaign's results.
+# What the tool says of a log that can't be read.
 BROKEN = "can't be read, left as it is"
+# What a check (writing nothing) says it would do instead.
+_WOULD_BE = {LogPreparation.CREATED_EMPTY, LogPreparation.EMPTIED}
+
+
+@dataclass(frozen=True)
+class Prepared:
+    """What happened to one encounter's log: what empty_log did, or the
+    error that kept a broken log from being read (it is left as it is)."""
+
+    encounter: str
+    outcome: LogPreparation | BrokenLogError
+
+    @property
+    def broken(self) -> bool:
+        return isinstance(self.outcome, BrokenLogError)
+
+    def text(self, write: bool) -> str:
+        """What the tool prints for it; with write False (a check), what
+        writing would do: "would be emptied"."""
+        if isinstance(self.outcome, BrokenLogError):
+            return f"{BROKEN}\n{self.outcome}"
+        if not write and self.outcome in _WOULD_BE:
+            return f"would be {self.outcome}"
+        return self.outcome
 
 
 def prepare_campaign(
     campaign: Campaign, only: list[str] | None = None, write: bool = True
-) -> tuple[list[str], list[tuple[str, str]]]:
-    """(problems, [(encounter id, what happened to its log)]). Nothing is
+) -> tuple[list[str], list[Prepared]]:
+    """(problems, what happened to each encounter's log). Nothing is
     written when there are problems."""
     party_names = campaign.member_names()
     problems = validate(campaign.config, party_names)
@@ -53,9 +78,9 @@ def prepare_campaign(
             continue
         path = scenario_log_path(campaign.combat_log_dir, scenario.name)
         try:
-            results.append((scenario.name, empty_log(path, write)))
+            results.append(Prepared(scenario.name, empty_log(path, write)))
         except BrokenLogError as error:
-            results.append((scenario.name, f"{BROKEN}\n{error}"))
+            results.append(Prepared(scenario.name, error))
     return problems, results
 
 
@@ -104,14 +129,9 @@ def main(argv: list[str] | None = None) -> int:
         for problem in problems:
             print(f"  PROBLEM: {problem}")
         failed |= bool(problems)
-        for name, what in results:
-            if args.check:
-                what = {
-                    "created empty": "would be created empty",
-                    "emptied": "would be emptied",
-                }.get(what, what)
-            failed |= what.startswith(BROKEN)
-            print(f"  {name:<40} {what}")
+        for prepared in results:
+            failed |= prepared.broken
+            print(f"  {prepared.encounter:<40} {prepared.text(not args.check)}")
         for path in logs_without_encounter(campaign):
             print(
                 f"  NO ENCOUNTER: {path.name} matches no encounter id in "

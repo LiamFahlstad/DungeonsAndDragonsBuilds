@@ -36,7 +36,7 @@ import os
 import re
 from dataclasses import dataclass
 from datetime import datetime
-from enum import Enum
+from enum import Enum, StrEnum
 from pathlib import Path
 
 import attr
@@ -255,25 +255,39 @@ def prepare_log(
     return "updated"
 
 
-def empty_log(path: str | Path, write: bool = True) -> str:
+class LogPreparation(StrEnum):
+    """What empty_log did to an encounter's log, as the prepare tool says it."""
+
+    # It was missing.
+    CREATED_EMPTY = "created empty"
+    # It already was.
+    EMPTY = "empty"
+    # Set up, but not started: the config sets it up again when it's opened.
+    EMPTIED = "emptied"
+    # A fight that got going, left as it is.
+    IN_PROGRESS = "in progress"
+    ENDED = "ended"
+
+
+def empty_log(path: str | Path, write: bool = True) -> LogPreparation:
     """Make the log at `path` an empty {} until its encounter is opened,
     unless its fight started (unless `write` is False), and say what
-    happened: "created empty" (it was missing), "empty" (already), "emptied"
-    (set up, but not started: the config sets it up again when it's opened),
-    or "in progress" / "ended" for a fight that got going, left as it is."""
+    happened."""
     path = Path(path)
     if not path.exists():
         if write:
             write_log(path, {})
-        return "created empty"
+        return LogPreparation.CREATED_EMPTY
     data = read_json(path)
     if not data:
-        return "empty"
+        return LogPreparation.EMPTY
     if has_round_events(data):
-        return "ended" if ENDED_KEY in data else "in progress"
+        if ENDED_KEY in data:
+            return LogPreparation.ENDED
+        return LogPreparation.IN_PROGRESS
     if write:
         write_log(path, {})
-    return "emptied"
+    return LogPreparation.EMPTIED
 
 
 @dataclass

@@ -185,7 +185,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Tools | 2 | One table for the attributes | **Done** 2026-12-13 (R39) |
 | Tools | 3 | Named records for the results | Not started |
 | Tools | 4 | One rule, one place: the name lookup, a report's data in its HTML, the stat-block classes, a save modifier, declared fields (CS-058) | Not started |
-| Tools | 5 | prepare_encounters reads outcomes, not text | Not started |
+| Tools | 5 | prepare_encounters reads outcomes, not text | **Done** 2026-12-13 (R40) |
 | Tools | 6 | The player statistics report in parts | Not started |
 | Tools | 7 | generate_monsters in parts | Not started |
 | Tools | 8 | monster_enum_format from the enums | Not started |
@@ -1613,7 +1613,16 @@ closed; the change is one return type.
 
 **Verify:** snapshot byte-identical (the `--check` output); the encounter
 loading tests; pyright.
-**Status:** not started.
+**Status:** done 2026-12-13, with one change from the design (R40).
+`empty_log` returns a `LogPreparation` member, and its tests, which compare
+it with the text, pass unchanged. `prepare_campaign` gives `Prepared`
+records. A broken log's outcome is its `BrokenLogError`, and
+`Prepared.text(write)` says what the tool prints, the "would be ..." of a
+check included. The dict of texts and `startswith(BROKEN)` are gone. The
+snapshot is byte-identical. A scratchpad probe prints every outcome with
+and without writing, at HEAD and now, and they are the same. The 108 tests
+pass (two of the tool's tests read records now), and pyright is clean on
+`Combat/Tools` and `Combat/Logs`.
 
 ### Step 6: The player statistics report in parts
 
@@ -1818,6 +1827,14 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-13, R40: Tools Step 5 done. A broken log's outcome is its
+  `BrokenLogError`, not `None` plus an error text: one field that is either
+  what happened or why nothing could, read in one place (`Prepared.text`).
+  The "would be ..." wording stays in the tool. It is what the tool says,
+  not what happened to the log, so `LogPreparation` holds only the
+  outcomes. `prepare_log`'s results ("prepared", "updated", ...) are text
+  too, but only tests read them, so they stay text until something reads
+  them.
 - 2026-12-13, R39: Tools Step 2 done, with `MonsterData` brought forward
   from Step 3. Once `extract_module` gave `MonsterStats` records,
   `extract_all`'s dict of lists could no longer go into the reports'
