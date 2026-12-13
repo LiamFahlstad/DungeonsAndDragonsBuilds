@@ -62,10 +62,15 @@ class CombatantSpec:
         return combatants
 
     def summary(self) -> str:
-        label = self.name or self.monster.__name__
-        label = f"{self.count}× {label}" if self.count > 1 else label
-        label = f"{label} (one turn: {self.group})" if self.group else label
-        return f"{label} (hidden at first)" if self.hidden_from_players else label
+        """One line for the encounter list: "3× Tiger (one turn: Tigers)",
+        "Mirelle (hidden at first)"."""
+        name = self.name or self.monster.__name__
+        parts = [f"{self.count}× {name}" if self.count > 1 else name]
+        if self.group:
+            parts.append(f"(one turn: {self.group})")
+        if self.hidden_from_players:
+            parts.append("(hidden at first)")
+        return " ".join(parts)
 
 
 @dataclass

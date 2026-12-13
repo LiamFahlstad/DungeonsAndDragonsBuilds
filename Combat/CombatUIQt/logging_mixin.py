@@ -4,6 +4,7 @@ log saves of the fight, a log's combatants taken back into it, a continued
 fight's turn order and the party's replay are Combat/Fight/log.py."""
 
 import logging
+from datetime import datetime
 from pathlib import Path
 
 from PyQt6.QtWidgets import QDialog, QMessageBox, QPushButton, QTextEdit, QVBoxLayout
@@ -359,13 +360,13 @@ class LoggingMixin(CombatWindowState):
                 self.log_file = path
                 self._player_log_session = session
                 return read_json(path)
-        started_at = PlayerLog.now()
-        path = PlayerLog.between_encounters_log_path(self._combat_log_dir, started_at)
+        started = datetime.now()
+        path = PlayerLog.between_encounters_log_path(self._combat_log_dir, started)
         self.log_file = path
         self._player_log_session = {
             "type": PlayerLog.SessionType.BETWEEN_ENCOUNTERS,
             "log": PlayerLog.log_ref(self.player_log_file, path),
-            "started_at": started_at,
+            "started_at": PlayerLog.timestamp(started),
         }
         return None
 

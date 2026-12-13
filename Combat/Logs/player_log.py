@@ -58,20 +58,37 @@ class SessionType(StrEnum):
     BETWEEN_ENCOUNTERS = "between_encounters"
 
 
+# What the log's feed calls each kind of entry, by its "type". An older
+# log's "adventure" entries are named too.
+_SESSION_LABELS: dict[str, str] = {
+    SessionType.ENCOUNTER: "Encounter",
+    SessionType.SHORT_REST: "Short rest",
+    SessionType.LONG_REST: "Long rest",
+    SessionType.BETWEEN_ENCOUNTERS: "Between encounters",
+    "adventure": "Adventure",
+}
+
 # The folder, inside a campaign's CombatLogs/, of its between-encounters logs.
 BETWEEN_ENCOUNTERS_DIR = "BetweenEncounters"
 BETWEEN_ENCOUNTERS_TITLE = "Between encounters"
 
 
+def timestamp(moment: datetime) -> str:
+    """How a log writes a time: "2026-11-07T14:02:11"."""
+    return moment.isoformat(timespec="seconds")
+
+
 def now() -> str:
-    return datetime.now().isoformat(timespec="seconds")
+    """The time now, as a log writes it (timestamp)."""
+    return timestamp(datetime.now())
 
 
 def session_label(session: dict) -> str:
-    """e.g. "Encounter: Wrath of Durmor", "Long rest", "Adventure"."""
-    label = session.get("type", "session").replace("_", " ").capitalize()
+    """e.g. "Encounter: Wrath of Durmor", "Long rest", "Adventure";
+    "Session" for an entry with no type the feed knows."""
+    label = _SESSION_LABELS.get(session.get("type", ""), "Session")
     if session.get("scenario"):
-        label += f": {title_from_id(session['scenario'])}"
+        return f"{label}: {title_from_id(session['scenario'])}"
     return label
 
 
@@ -197,12 +214,12 @@ def long_rest_entry() -> dict:
     return {"type": SessionType.LONG_REST, "started_at": now()}
 
 
-def between_encounters_log_path(combat_log_dir: str | Path, started_at: str) -> Path:
-    """A new between-encounters log for a stretch that started at
-    `started_at` (now()): CombatLogs/BetweenEncounters/<its time>.json,
+def between_encounters_log_path(combat_log_dir: str | Path, started: datetime) -> Path:
+    """A new between-encounters log for a stretch that started at `started`:
+    CombatLogs/BetweenEncounters/<its time>.json ("2026-11-07_14-02-11"),
     numbered when one of that name is already there."""
     folder = Path(combat_log_dir) / BETWEEN_ENCOUNTERS_DIR
-    stem = started_at.replace("T", "_").replace(":", "-")
+    stem = started.strftime("%Y-%m-%d_%H-%M-%S")
     path = folder / f"{stem}.json"
     number = 2
     while path.exists():

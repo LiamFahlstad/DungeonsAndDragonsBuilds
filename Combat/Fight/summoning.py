@@ -40,6 +40,7 @@ from Combat.Effects.sides import SUMMON_OF_KEY, owner_name
 from Combat.Fight.combatant import FROM_KEY, DefinitionKind
 from Combat.Fight.new_combatant import combatant_from_stat_block
 from Combat.Logs.player_log import round_events
+from Core.Wording import plural
 from Model.Character import Character
 from Model.Content.Feature import Feature
 from Model.Content.Summons import (
@@ -98,7 +99,7 @@ class SummonPayment:
     def text(self) -> str:
         """What the card menu says it costs: "1 use left", "a level 2 slot"."""
         if self.feature_use is not None:
-            uses = f"{self.uses_left} use{'' if self.uses_left == 1 else 's'} left"
+            uses = f"{plural(self.uses_left, 'use')} left"
             return uses if self.own_use else f"a {self.feature_use} use, {uses}"
         if self.slot_level is not None:
             kind = "Pact Magic slot" if self.pact else "slot"
