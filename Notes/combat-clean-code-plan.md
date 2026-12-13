@@ -182,7 +182,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Loose | 12 | Close the area: full suite, review, smells | **Done** 2026-12-13 (R37) |
 | Tools | 0 | Safety net: snapshot, test and pyright baseline | **Done** 2026-12-13 |
 | Tools | 1 | The monster statistics model in one module | **Done** 2026-12-13: `monster_stats.py` 521 lines; `monster_score.py` 265 → 104, `monster_cr_compare.py` 210 → 122, the distributions report 312 → 77 |
-| Tools | 2 | One table for the attributes | Not started |
+| Tools | 2 | One table for the attributes | **Done** 2026-12-13 (R39) |
 | Tools | 3 | Named records for the results | Not started |
 | Tools | 4 | One rule, one place: the name lookup, a report's data in its HTML, the stat-block classes, a save modifier, declared fields (CS-058) | Not started |
 | Tools | 5 | prepare_encounters reads outcomes, not text | Not started |
@@ -1545,7 +1545,17 @@ and `check_monster.py`.
   only naming its tuple (the read stays in a second place).
 
 **Verify:** snapshot byte-identical; the tests; pyright.
-**Status:** not started.
+**Status:** done 2026-12-13, with one change from the design (R39).
+`ATTRIBUTES` is one table of 25 `Attribute` rows. Each row reads its value
+with a small reader (`_fixed_hp`, `_ability_score("STR")`,
+`_save_modifier("STR")`) or a one-line lambda. The table's comment says why
+DMG and DPR are unscored. `MonsterStats.of(block)` builds the values from
+the table, and `extract_module` calls it, so its 27-key dict and the old
+`ATTRS` are gone. The model's six loops and `check_monster.py` read
+`attribute.key`, `.label`, `.lower_is_better`, `.scored`, and
+`monster.name`, `.cr`, `.values`. The snapshot is byte-identical, both
+reports' HTML included. The 108 tests pass, and pyright is clean on
+`Combat/Tools` and `check_monster.py`.
 
 ### Step 3: Named records for the results
 
@@ -1557,7 +1567,7 @@ and `check_monster.py`.
   `HIGH`) and `ImpliedCr` (`value`, `clamp: Clamp | None`); `CompositeZ`
   (`average`, `count`); `Match` (`monster`, `homebrew`); and
   `MonsterData` (`monsters`, `homebrew`, `cr_order`, with `as_json()` for
-  the reports) from `extract_all`.
+  the reports) from `extract_all` (done in Step 2, R39).
 - Their readers in the CLIs, both reports and `check_monster.py` change in
   the same commit (R37: `for a, b in fn(` greps too).
 
@@ -1808,6 +1818,12 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-13, R39: Tools Step 2 done, with `MonsterData` brought forward
+  from Step 3. Once `extract_module` gave `MonsterStats` records,
+  `extract_all`'s dict of lists could no longer go into the reports'
+  `json.dumps` as it was. So its record, with `as_json()`, came in the
+  same step. The alternative was converting the dicts back in both
+  reports, only for Step 3 to undo that.
 - 2026-12-13, R38: `Combat/Tools/` claimed and inventoried (T1-T10), with
   Steps 1-10 designed. The area's core is the monster statistics model that
   `monster_score.py`, `monster_cr_compare.py`, both reports and the

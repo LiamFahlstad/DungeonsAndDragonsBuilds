@@ -41,9 +41,9 @@ def main() -> None:
     data, errors = extract_all()
 
     print(
-        f"Extracted {len(data['monsters'])} official monsters, "
-        f"{len(data['homebrew'])} homebrew monsters, "
-        f"{len(data['cr_order'])} CR tiers",
+        f"Extracted {len(data.monsters)} official monsters, "
+        f"{len(data.homebrew)} homebrew monsters, "
+        f"{len(data.cr_order)} CR tiers",
         file=sys.stderr,
     )
     if errors:
@@ -60,7 +60,7 @@ def main() -> None:
         )
 
     template = TEMPLATE_HTML.read_text(encoding="utf-8")
-    payload = json.dumps(data, separators=(",", ":"))
+    payload = json.dumps(data.as_json(), separators=(",", ":"))
 
     pattern = re.compile(re.escape(PLACEHOLDER))
     output, n = pattern.subn(lambda _m: payload, template)

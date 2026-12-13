@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
 from Combat.Tools.monster_stats import (  # noqa: E402
-    ATTRS,
+    ATTRIBUTES,
     build_continuous_stats,
     build_stats,
     cr_key,
@@ -43,7 +43,7 @@ BAND = (0.40, 0.60)
 MAX_ABILITIES = 4
 CR_TOLERANCE = 1.0
 # dmg/dpr are shown by monster_score.py but never scored, so they are never "what to tune".
-SCORED_LABELS = {label for _key, label, _invert, scored in ATTRS if scored}
+SCORED_LABELS = {attribute.label for attribute in ATTRIBUTES if attribute.scored}
 from Combat.Tools.generate_monsters import FIELDS_AFTER  # noqa: E402
 
 # The order generate_monsters.py emits, plus the optional homebrew-only `description`, which every
@@ -116,7 +116,7 @@ def check(m, is_homebrew, stats, attr_tiers, cr_nums, classes) -> bool:
     if cr_val is None:
         lines.append("  implied CR  n/a")
     else:
-        delta = cr_val - cr_key(m["cr"])
+        delta = cr_val - cr_key(m.cr)
         prefix = {"low": "<=", "high": ">="}.get(clamped or "", "")
         note = "OK" if abs(delta) <= CR_TOLERANCE else "CHECK cr= looks off"
         lines.append(f"  implied CR  {prefix}{cr_val:.2f}   delta {delta:+.2f}  {note}")
@@ -125,8 +125,8 @@ def check(m, is_homebrew, stats, attr_tiers, cr_nums, classes) -> bool:
     top = sorted(scored, key=lambda item: abs(item[1]), reverse=True)[:3]
     lines.append("  outliers    " + ", ".join(f"{label} {z:+.1f}" for label, z in top))
 
-    if is_homebrew and m["name"] in classes:
-        cls, path = classes[m["name"]]
+    if is_homebrew and m.name in classes:
+        cls, path = classes[m.name]
         instance = cls()  # pyright: ignore[reportCallIssue]
         traits = len(instance.traits or [])
         total = traits + sum(len(getattr(instance, f) or []) for f in ("actions", "bonus_actions", "reactions"))
@@ -142,7 +142,7 @@ def check(m, is_homebrew, stats, attr_tiers, cr_nums, classes) -> bool:
     else:
         where = "official" if not is_homebrew else "homebrew (class not found)"
 
-    print(f"{m['name']}  (CR {m['cr']}, {where})")
+    print(f"{m.name}  (CR {m.cr}, {where})")
     print("\n".join(lines))
     result = "FAIL" if failed else ("PASS" if is_homebrew else "n/a (official monster)")
     print(f"  RESULT      {result}\n")
@@ -160,18 +160,18 @@ def main() -> int:
     data, errors = extract_all()
     for error in errors:
         print(f"warning: {error}", file=sys.stderr)
-    stats = build_stats(data["monsters"])
-    attr_tiers = build_continuous_stats(data["monsters"])
-    cr_nums = sorted({cr_key(cr) for cr in data["cr_order"]})
+    stats = build_stats(data.monsters)
+    attr_tiers = build_continuous_stats(data.monsters)
+    cr_nums = sorted({cr_key(cr) for cr in data.cr_order})
     classes = homebrew_classes()
 
     targets, ok = [], True
     if args.all_homebrew:
-        targets = [(m, True) for m in data["homebrew"]]
+        targets = [(m, True) for m in data.homebrew]
     for name in args.names:
-        matches = find_matches(name, data["monsters"], data["homebrew"])
+        matches = find_matches(name, data.monsters, data.homebrew)
         if len(matches) != 1:
-            listed = ", ".join(m["name"] for m, _ in matches[:8]) or "none"
+            listed = ", ".join(m.name for m, _ in matches[:8]) or "none"
             print(f'"{name}": {len(matches)} matches ({listed}); use the exact combatant_type\n')
             ok = False
             continue

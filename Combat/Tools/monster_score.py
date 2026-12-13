@@ -54,17 +54,17 @@ def main():
     data, errors = extract_all()
     for e in errors:
         print(f"warning: {e}", file=sys.stderr)
-    stats = build_stats(data["monsters"])
+    stats = build_stats(data.monsters)
 
     ok = True
     for name in args.names:
-        matches = find_matches(name, data["monsters"], data["homebrew"])
+        matches = find_matches(name, data.monsters, data.homebrew)
         if not matches:
             print(f'"{name}": no monster found')
             ok = False
             continue
         if len(matches) > 1:
-            listed = ", ".join(m["name"] for m, _ in matches[:8])
+            listed = ", ".join(m.name for m, _ in matches[:8])
             more = "..." if len(matches) > 8 else ""
             print(
                 f'"{name}": {len(matches)} matches, be more specific -> {listed}{more}'
@@ -75,9 +75,7 @@ def main():
         m, is_homebrew = matches[0]
         scores, k, breakdown = score_monster(m, stats)
         tag = "  [homebrew]" if is_homebrew else ""
-        print(
-            f"{m['name']:<32} CR {m['cr']:<5} ({k}/{SCORED_ATTR_COUNT} scored attrs){tag}"
-        )
+        print(f"{m.name:<32} CR {m.cr:<5} ({k}/{SCORED_ATTR_COUNT} scored attrs){tag}")
         cols = [f"{key} {scores[key]:.2f}" for key, _desc in AGGREGATIONS]
         per_row = 4
         for i in range(0, len(cols), per_row):

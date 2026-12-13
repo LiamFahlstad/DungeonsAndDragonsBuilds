@@ -38,19 +38,19 @@ PLACEHOLDER = "__MONSTER_CR_COMPARE_DATA_JSON__"
 
 
 def build_rows(data):
-    stats = build_stats(data["monsters"])
-    attr_tiers = build_continuous_stats(data["monsters"])
-    cr_order_nums = sorted({cr_key(cr) for cr in data["cr_order"]})
+    stats = build_stats(data.monsters)
+    attr_tiers = build_continuous_stats(data.monsters)
+    cr_order_nums = sorted({cr_key(cr) for cr in data.cr_order})
 
     rows = []
-    for m in data["monsters"]:  # official only -- homebrew excluded by design
-        assigned = cr_key(m["cr"])
+    for m in data.monsters:  # official only -- homebrew excluded by design
+        assigned = cr_key(m.cr)
         cr_val, clamped = implied_cr(m, attr_tiers, cr_order_nums)
         scores, k, _breakdown = score_monster(m, stats)
         rows.append(
             {
-                "name": m["name"],
-                "cr": m["cr"],
+                "name": m.name,
+                "cr": m.cr,
                 "crNum": assigned,
                 "implied": cr_val,
                 "clamped": clamped,
@@ -416,8 +416,8 @@ def main() -> None:
     data, errors = extract_all()
 
     print(
-        f"Extracted {len(data['monsters'])} official monsters "
-        f"({len(data['cr_order'])} CR tiers)",
+        f"Extracted {len(data.monsters)} official monsters "
+        f"({len(data.cr_order)} CR tiers)",
         file=sys.stderr,
     )
     if errors:
@@ -429,7 +429,7 @@ def main() -> None:
     payload = {
         "rows": rows,
         "n_attrs": SCORED_ATTR_COUNT,
-        "cr_labels": data["cr_order"],
+        "cr_labels": data.cr_order,
     }
 
     # Escape "</" so a monster name/data value can never prematurely close

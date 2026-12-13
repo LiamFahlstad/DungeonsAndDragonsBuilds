@@ -16,6 +16,8 @@ import inspect
 import math
 import re
 import statistics
+from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 
 from Model.Creatures.Combatants import ExtendedCombatantData
@@ -175,7 +177,136 @@ def _damage_type_count(entries) -> int:
     return sum(len(e.damage_types) for e in (entries or []))
 
 
-def extract_module(cr_folder: Path, filename: str, errors: list[str]) -> list[dict]:
+def _fixed_hp(block: ExtendedCombatantData) -> float | None:
+    """Its Hit Points, or None for a "scaling summon" (a Ranger's Beast
+    Master companion, a Find Familiar spirit, ...): those have hp=0 and no
+    hp_formula as a placeholder, their real Hit Points coming from the
+    summoner's level, so they aren't a fixed number to compare."""
+    hp_formula = getattr(block, "hp_formula", "") or ""
+    return block.hp if hp_formula.strip() else None
+
+
+def _ability_score(short: str) -> Callable[[ExtendedCombatantData], float | None]:
+    """A reader of one ability's score ("STR"), None when it has none."""
+    return lambda block: (block.ability_scores or {}).get(short)
+
+
+def _save_modifier(short: str) -> Callable[[ExtendedCombatantData], float | None]:
+    """A reader of one ability's saving throw modifier (_save_mods)."""
+    return lambda block: _save_mods(block)[short]
+
+
+@dataclass(frozen=True)
+class Attribute:
+    """One number the model compares monsters by: its key in the reports'
+    data, its label in the command-line breakdown, how it's read from a stat
+    block (None: the block has no usable value), whether lower is better
+    (its z is then flipped, so a positive z always means better), and
+    whether it counts toward a monster's scores. An unscored one is still
+    shown in the -v breakdown."""
+
+    key: str
+    label: str
+    read: Callable[[ExtendedCombatantData], float | None]
+    lower_is_better: bool = False
+    scored: bool = True
+
+
+# Damage per hit and per round aren't scored: they're read off free ability
+# text by a regex where an ability has no structured damage, and swing with
+# how a Multiattack is phrased, so they're shown but don't drive the score.
+ATTRIBUTES = (
+    Attribute("hp", "HP", _fixed_hp),
+    Attribute("ac", "AC", lambda block: block.ac),
+    Attribute("str", "STR", _ability_score("STR")),
+    Attribute("dex", "DEX", _ability_score("DEX")),
+    Attribute("con", "CON", _ability_score("CON")),
+    Attribute("int", "INT", _ability_score("INT")),
+    Attribute("wis", "WIS", _ability_score("WIS")),
+    Attribute("cha", "CHA", _ability_score("CHA")),
+    Attribute(
+        "atk", "ATK", lambda block: _avg_ability_value(block, _ability_attack_value)
+    ),
+    Attribute(
+        "dmg",
+        "DMG",
+        lambda block: _avg_ability_value(block, _ability_damage_value),
+        scored=False,
+    ),
+    Attribute("dpr", "DPR", _damage_per_round, scored=False),
+    Attribute("strsave", "STR-SV", _save_modifier("STR")),
+    Attribute("dexsave", "DEX-SV", _save_modifier("DEX")),
+    Attribute("consave", "CON-SV", _save_modifier("CON")),
+    Attribute("intsave", "INT-SV", _save_modifier("INT")),
+    Attribute("wissave", "WIS-SV", _save_modifier("WIS")),
+    Attribute("chasave", "CHA-SV", _save_modifier("CHA")),
+    Attribute("dc", "DC", lambda block: _avg_ability_value(block, _ability_save_dc)),
+    Attribute("condimm", "C-IMM", lambda block: len(block.condition_immunities or [])),
+    Attribute(
+        "dmgimm", "D-IMM", lambda block: _damage_type_count(block.damage_immunities)
+    ),
+    Attribute(
+        "dmgres", "D-RES", lambda block: _damage_type_count(block.damage_resistances)
+    ),
+    Attribute(
+        "dmgvuln",
+        "D-VULN",
+        lambda block: _damage_type_count(block.damage_vulnerabilities),
+        lower_is_better=True,
+    ),
+    Attribute("actions", "ACT", lambda block: len(block.actions or [])),
+    Attribute("bonusact", "B-ACT", lambda block: len(block.bonus_actions or [])),
+    Attribute("speed", "SPD", lambda block: block.speed_ground_ft),
+)
+
+SCORED_ATTR_COUNT = sum(1 for attribute in ATTRIBUTES if attribute.scored)
+
+
+@dataclass(frozen=True)
+class MonsterStats:
+    """A monster's numbers: its name (combatant_type), its CR as the stat
+    block writes it ("1/4") and each attribute's value by its key."""
+
+    name: str
+    cr: str
+    values: dict[str, float | None]
+
+    @classmethod
+    def of(cls, block: ExtendedCombatantData) -> "MonsterStats":
+        return cls(
+            name=block.combatant_type,
+            cr=block.cr,
+            values={attribute.key: attribute.read(block) for attribute in ATTRIBUTES},
+        )
+
+    def as_json(self) -> dict:
+        """The monster as the reports' data holds it: name, cr, then each
+        attribute's value under its key, in table order."""
+        return {"name": self.name, "cr": self.cr, **self.values}
+
+
+@dataclass(frozen=True)
+class MonsterData:
+    """Every monster's numbers, official and homebrew, and the official CR
+    tiers in order, which are the ones with a fitted distribution: a
+    homebrew-only tier has none."""
+
+    monsters: list[MonsterStats]
+    homebrew: list[MonsterStats]
+    cr_order: list[str]
+
+    def as_json(self) -> dict:
+        """The data as the reports embed it."""
+        return {
+            "monsters": [monster.as_json() for monster in self.monsters],
+            "homebrew": [monster.as_json() for monster in self.homebrew],
+            "cr_order": self.cr_order,
+        }
+
+
+def extract_module(
+    cr_folder: Path, filename: str, errors: list[str]
+) -> list[MonsterStats]:
     module_stem = filename[:-3]  # strip ".py"
     module_file = cr_folder / filename
     if not module_file.exists():
@@ -199,122 +330,38 @@ def extract_module(cr_folder: Path, filename: str, errors: list[str]) -> list[di
         except Exception as e:
             errors.append(f"{module_name}.{name}: instantiation failed: {e}")
             continue
-
-        abilities = instance.ability_scores or {}
-        hp_formula = getattr(instance, "hp_formula", "") or ""
-        # A handful of "scaling summon" stat blocks (Ranger Beast Master
-        # companions, Find Familiar spirits, etc.) use hp=0 with an empty
-        # hp_formula as a placeholder because their real HP is derived from
-        # the summoner's level elsewhere. That's not a real fixed stat, so
-        # exclude it from HP specifically (AC/ability scores are still
-        # fixed and valid).
-        hp_value = instance.hp if hp_formula.strip() else None
-        save_mods = _save_mods(instance)
-        out.append(
-            {
-                "name": instance.combatant_type,
-                "cr": instance.cr,
-                "hp": hp_value,
-                "ac": instance.ac,
-                "str": abilities.get("STR"),
-                "dex": abilities.get("DEX"),
-                "con": abilities.get("CON"),
-                "int": abilities.get("INT"),
-                "wis": abilities.get("WIS"),
-                "cha": abilities.get("CHA"),
-                "atk": _avg_ability_value(instance, _ability_attack_value),
-                "dmg": _avg_ability_value(instance, _ability_damage_value),
-                "dpr": _damage_per_round(instance),
-                "strsave": save_mods["STR"],
-                "dexsave": save_mods["DEX"],
-                "consave": save_mods["CON"],
-                "intsave": save_mods["INT"],
-                "wissave": save_mods["WIS"],
-                "chasave": save_mods["CHA"],
-                "dc": _avg_ability_value(instance, _ability_save_dc),
-                "condimm": len(instance.condition_immunities or []),
-                "dmgimm": _damage_type_count(instance.damage_immunities),
-                "dmgres": _damage_type_count(instance.damage_resistances),
-                "dmgvuln": _damage_type_count(instance.damage_vulnerabilities),
-                "actions": len(instance.actions or []),
-                "bonusact": len(instance.bonus_actions or []),
-                "speed": instance.speed_ground_ft,
-            }
-        )
+        out.append(MonsterStats.of(instance))
     return out
 
 
-def extract_all() -> tuple[dict, list[str]]:
+def extract_all() -> tuple[MonsterData, list[str]]:
     cr_folders = sorted(
         (p for p in MONSTERS_DIR.iterdir() if p.is_dir() and p.name.startswith("CR_")),
         key=lambda p: int(p.name.split("_")[1]),
     )
 
     errors: list[str] = []
-    monsters: list[dict] = []
-    homebrew: list[dict] = []
+    monsters: list[MonsterStats] = []
+    homebrew: list[MonsterStats] = []
     for cr_folder in cr_folders:
         monsters.extend(extract_module(cr_folder, "monsters.py", errors))
         homebrew.extend(extract_module(cr_folder, "monsters_homebrew.py", errors))
 
-    # cr_order drives the distribution rows, so it's derived from official
-    # monsters only -- a homebrew-only CR tier doesn't get a fitted curve,
-    # it just falls back to "insufficient data" for that tier.
-    cr_order = sorted({m["cr"] for m in monsters}, key=cr_key)
-
-    return {"monsters": monsters, "homebrew": homebrew, "cr_order": cr_order}, errors
-
-
-# (key, label, invert, scored) -- invert=True means "lower is better" (e.g.
-# fewer vulnerabilities), so its z is flipped before scoring/display so
-# positive always means "better," consistently across every attribute.
-# scored=False means the attribute is still shown (in the -v breakdown) but
-# excluded from every aggregate score: DMG/DPR are read straight off
-# freeform ability text via a fragile regex fallback and swing wildly with
-# multiattack phrasing, so they're informative to look at but too noisy to
-# let drive "how good is this monster."
-ATTRS = [
-    ("hp", "HP", False, True),
-    ("ac", "AC", False, True),
-    ("str", "STR", False, True),
-    ("dex", "DEX", False, True),
-    ("con", "CON", False, True),
-    ("int", "INT", False, True),
-    ("wis", "WIS", False, True),
-    ("cha", "CHA", False, True),
-    ("atk", "ATK", False, True),
-    ("dmg", "DMG", False, False),
-    ("dpr", "DPR", False, False),
-    ("strsave", "STR-SV", False, True),
-    ("dexsave", "DEX-SV", False, True),
-    ("consave", "CON-SV", False, True),
-    ("intsave", "INT-SV", False, True),
-    ("wissave", "WIS-SV", False, True),
-    ("chasave", "CHA-SV", False, True),
-    ("dc", "DC", False, True),
-    ("condimm", "C-IMM", False, True),
-    ("dmgimm", "D-IMM", False, True),
-    ("dmgres", "D-RES", False, True),
-    ("dmgvuln", "D-VULN", True, True),
-    ("actions", "ACT", False, True),
-    ("bonusact", "B-ACT", False, True),
-    ("speed", "SPD", False, True),
-]
-
-
-SCORED_ATTR_COUNT = sum(1 for _key, _label, _invert, scored in ATTRS if scored)
+    cr_order = sorted({m.cr for m in monsters}, key=cr_key)
+    return MonsterData(monsters, homebrew, cr_order), errors
 
 
 def build_stats(official_monsters):
     """stats[attr][cr] = (mean, std, median, min, max, n), fit from official monsters only."""
     by_cr = {}
     for m in official_monsters:
-        by_cr.setdefault(m["cr"], []).append(m)
+        by_cr.setdefault(m.cr, []).append(m)
 
-    stats = {key: {} for key, _label, _invert, _scored in ATTRS}
+    stats = {attribute.key: {} for attribute in ATTRIBUTES}
     for cr, group in by_cr.items():
-        for key, _label, _invert, _scored in ATTRS:
-            values = [m[key] for m in group if m[key] is not None]
+        for attribute in ATTRIBUTES:
+            key = attribute.key
+            values = [m.values[key] for m in group if m.values[key] is not None]
             if len(values) >= 2:
                 # Sample standard deviation (n-1), matching groupStats() in
                 # the distributions report's JS -- keep these two tools' numbers in sync.
@@ -334,7 +381,7 @@ def normal_cdf(x):
 
 
 # (key, label) -- ways to collapse a monster's per-attribute z-scores (one
-# per ATTRS entry, positive always meaning "better") into a single 0-1
+# per ATTRIBUTES entry, positive always meaning "better") into a single 0-1
 # power score. "score" is the original metric (unchanged); the rest are
 # alternate views over the same z-scores, computed in aggregate_scores().
 AGGREGATIONS = [
@@ -402,21 +449,22 @@ def score_monster(m, stats):
     (label, value, mean, std, median, lo, hi, z) with mean/std/median/lo/hi/z
     = None when that attribute had no usable CR-tier distribution. z is
     already sign-flipped for "lower is better" attributes, so positive
-    always means "better." Every ATTRS entry appears in breakdown (for the
-    -v display), but only scored=True attributes feed the z-scores behind
-    `scores` and `k` -- see the ATTRS comment for why DMG/DPR are excluded."""
+    always means "better." Every ATTRIBUTES entry appears in breakdown (for
+    the -v display), but only scored ones feed the z-scores behind `scores`
+    and `k` -- see the ATTRIBUTES comment for why DMG/DPR are excluded."""
     zs = []
     breakdown = []
-    for key, label, invert, scored in ATTRS:
-        v = m[key]
-        tier = stats[key].get(m["cr"])
+    for attribute in ATTRIBUTES:
+        label = attribute.label
+        v = m.values[attribute.key]
+        tier = stats[attribute.key].get(m.cr)
         if v is None or tier is None:
             breakdown.append((label, v, None, None, None, None, None, None))
             continue
         mean, std, median, lo, hi, _n = tier
         raw_z = (v - mean) / std if std > 1e-9 else 0.0
-        z = -raw_z if invert else raw_z
-        if scored:
+        z = -raw_z if attribute.lower_is_better else raw_z
+        if attribute.scored:
             zs.append(z)
         breakdown.append((label, v, mean, std, median, lo, hi, z))
 
@@ -428,10 +476,10 @@ def score_monster(m, stats):
 def find_matches(name, official, homebrew):
     needle = name.lower()
     pool = [(m, False) for m in official] + [(m, True) for m in homebrew]
-    exact = [pair for pair in pool if pair[0]["name"].lower() == needle]
+    exact = [pair for pair in pool if pair[0].name.lower() == needle]
     if exact:
         return exact
-    return [pair for pair in pool if needle in pair[0]["name"].lower()]
+    return [pair for pair in pool if needle in pair[0].name.lower()]
 
 
 def build_continuous_stats(official_monsters):
@@ -441,13 +489,13 @@ def build_continuous_stats(official_monsters):
     between tiers instead of only looked up at one exact tier."""
     stats = build_stats(official_monsters)
     attr_tiers = {}
-    for key, _label, _invert, _scored in ATTRS:
+    for attribute in ATTRIBUTES:
         tiers = [
             (cr_key(cr), mean, std)
-            for cr, (mean, std, _median, _lo, _hi, _n) in stats[key].items()
+            for cr, (mean, std, _median, _lo, _hi, _n) in stats[attribute.key].items()
         ]
         tiers.sort(key=lambda t: t[0])
-        attr_tiers[key] = tiers
+        attr_tiers[attribute.key] = tiers
     return attr_tiers
 
 
@@ -472,21 +520,20 @@ def _interp(tiers, cr_num):
 
 def composite_z(m, cr_num, attr_tiers):
     """Plain average z-score (same recipe as aggregate_scores' "mean") of m's stats against the CR-cr_num distribution
-    interpolated from attr_tiers, using only ATTRS entries with
-    scored=True. Returns (avg_z, k); avg_z is None if no attribute had
+    interpolated from attr_tiers, using only scored ATTRIBUTES. Returns (avg_z, k); avg_z is None if no attribute had
     usable data at that CR."""
     zs = []
-    for key, _label, invert, scored in ATTRS:
-        if not scored:
+    for attribute in ATTRIBUTES:
+        if not attribute.scored:
             continue
-        v = m[key]
+        v = m.values[attribute.key]
         if v is None:
             continue
-        mean, std = _interp(attr_tiers[key], cr_num)
+        mean, std = _interp(attr_tiers[attribute.key], cr_num)
         if mean is None or std is None or std <= 1e-9:
             continue
         z = (v - mean) / std
-        zs.append(-z if invert else z)
+        zs.append(-z if attribute.lower_is_better else z)
     return (sum(zs) / len(zs), len(zs)) if zs else (None, 0)
 
 

@@ -60,20 +60,20 @@ def main():
     data, errors = extract_all()
     for e in errors:
         print(f"warning: {e}", file=sys.stderr)
-    stats = build_stats(data["monsters"])
-    attr_tiers = build_continuous_stats(data["monsters"])
-    cr_order_nums = sorted({cr_key(cr) for cr in data["cr_order"]})
+    stats = build_stats(data.monsters)
+    attr_tiers = build_continuous_stats(data.monsters)
+    cr_order_nums = sorted({cr_key(cr) for cr in data.cr_order})
 
     ok = True
     results = []
     for name in args.names:
-        matches = find_matches(name, data["monsters"], data["homebrew"])
+        matches = find_matches(name, data.monsters, data.homebrew)
         if not matches:
             print(f'"{name}": no monster found')
             ok = False
             continue
         if len(matches) > 1:
-            listed = ", ".join(m["name"] for m, _ in matches[:8])
+            listed = ", ".join(m.name for m, _ in matches[:8])
             more = "..." if len(matches) > 8 else ""
             print(
                 f'"{name}": {len(matches)} matches, be more specific -> {listed}{more}'
@@ -82,7 +82,7 @@ def main():
             continue
 
         m, is_homebrew = matches[0]
-        assigned_cr_num = cr_key(m["cr"])
+        assigned_cr_num = cr_key(m.cr)
         cr_val, clamped = implied_cr(m, attr_tiers, cr_order_nums)
         scores, k, _breakdown = score_monster(m, stats)
         results.append((m, is_homebrew, assigned_cr_num, cr_val, clamped, scores, k))
@@ -106,7 +106,7 @@ def main():
                 implied_str = f"{prefix}{cr_val:.2f}"
                 delta_str = f"{cr_val - assigned:+.2f}"
             print(
-                f"{m['name']:<32} {m['cr']:<7} {implied_str:<12} {delta_str:<8} "
+                f"{m.name:<32} {m.cr:<7} {implied_str:<12} {delta_str:<8} "
                 f"{scores['score']:<7.2f} {k}/{SCORED_ATTR_COUNT}{tag}"
             )
             if args.verbose:
