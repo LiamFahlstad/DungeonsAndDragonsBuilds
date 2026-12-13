@@ -1,9 +1,8 @@
 """Curse of the Lich: the party and every encounter it can run (format:
 Combat/Campaigns/ENCOUNTERS.md). Each encounter's log is an empty {} until the
 encounter is opened, which sets it up from here. After changing this, check it:
-python -m Combat.Tools.prepare_encounters"""
+python -m Combat.Tools.prepare_encounters --campaign curse_of_the_lich"""
 
-import Combat.Encounters.basic_stat_blocks as Combatants
 from Builds.Characters.Y2024_Artificer_Cartographer_ObmarStalskagg import (
     Y2024ArtificerCartographerObmarStalskaggCharacterBuilder,
 )
@@ -22,6 +21,7 @@ from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
 from Builds.Characters.Y2024_Rogue_ArcaneTrickster_ThumSchtock import (
     Y2024RogueArcaneTricksterThumSchtockCharacterBuilder,
 )
+from Combat.Encounters.basic_stat_blocks import Priest
 from Combat.Encounters.config import (
     CampaignSpec,
     CombatantSpec,
@@ -216,7 +216,7 @@ CONFIG = CampaignSpec(
             description="Marshal Virel with two Yellow Cape Enforcers.",
             monsters=[
                 CombatantSpec(MarshalVirel, "Marshal Virel"),
-                CombatantSpec(Combatants.Priest, "Yellow Cape Enforcer", count=2),
+                CombatantSpec(Priest, "Yellow Cape Enforcer", count=2),
             ],
         ),
         EncounterSpec(

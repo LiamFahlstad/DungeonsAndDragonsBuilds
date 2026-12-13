@@ -132,7 +132,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | `Combat/Effects/` | 10 files, ~3,200 lines | 52 | step 9a (splits `modifiers.py`, `triggers.py`), step 12b (`Effects/` name, Q17) | **Done but Step 5** (2026-12-09, R13): 19 files, 3,527 lines, 46.8 signals /kloc; Step 5 waits for the UI plan's 5.4, the request-side duration for Q8 |
 | `Combat/Fight/` | 39 files, ~10,000 lines | 49 | step 5.4 is still moving code in | Not inventoried |
 | `Combat/` loose modules (`Summons.py`, `EncounterLogs.py`, `EncounterDifficulty.py`, `WildShape.py`, `Combatants.py`, `EncounterConfig.py`, `PlayerCombatant.py`, `PlayerLog.py`, `PartyAllies.py`, `Scenario*.py`, `Campaign.py`, `LogFiles.py`, `Definitions.py`) | 16 files, ~3,100 lines | 21 | step 10b moves them into packages: this area's Step 1 does it (R26) | **Done** (2026-12-13, R37): `Logs/`, `Encounters/`, `Data/` (14 files) and three `Fight/` modules, 3,037 lines |
-| `Combat/Campaigns/` | 7 files, ~500 lines | 2 | step 10 touches its content | Not inventoried |
+| `Combat/Campaigns/` | 7 files, ~500 lines | 2 | step 10 touches its content | **In progress** (2026-12-13, R46) |
 | `Combat/Tools/` | 9 files, ~2,900 lines | 12 | step 11f, step 12 | **Done** (2026-12-13, R45): 10 files, 3,146 lines (`monster_stats.py` new) |
 | `Combat/CombatUIQt/` | 44 files, ~19,400 lines | 38 | steps 6, 7, 9b, 10d own its structure | Not inventoried; after the UI plan's step 7 |
 | `Combat/Monsters/` (hand-maintained files only: `monsters_homebrew.py`, the marked `monsters.py`) | content | not counted | none | Not inventoried; content, mostly out of scope |
@@ -191,6 +191,11 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Tools | 8 | monster_enum_format from the enums | **Done** 2026-12-13 (R44) |
 | Tools | 9 | Docstrings say what and when | **Done** 2026-12-13 |
 | Tools | 10 | Close the area: full suite, review, smells | **Done** 2026-12-13 (R45) |
+| Campaigns | 0 | Safety net: snapshot, test and pyright baseline | **Done** 2026-12-13 |
+| Campaigns | 1 | Names and docstrings | **Done** 2026-12-13 |
+| Campaigns | 2 | The party without Obmar by his builder | **Done** 2026-12-13 |
+| Campaigns | 3 | Each campaign made in one place | **Done** 2026-12-13 (R47): three `campaign.py` gone |
+| Campaigns | 4 | Close the area: full suite, review | Not started |
 
 ## Area: Combat/Effects/
 
@@ -1775,6 +1780,113 @@ template comment, and the distributions HTML's size by the 5 bytes it
 adds. CS-058 was fixed in Step 4 and CS-004 noted there. CS-055 stays
 open with a note: it waits for DI-156.
 
+## Area: Combat/Campaigns/
+
+**Files:** the seven modules in `Combat/Campaigns/` (526 lines:
+`CurseOfTheLich/encounters.py` 334, `TimeLoopPR/encounters.py` 116,
+`GrimsCastle/encounters.py` 32, three `campaign.py` of 10 lines,
+`CurseOfTheLich/players.py` 14), `ENCOUNTERS.md`, and what reads them:
+`Combat/Encounters/campaigns.py`, `RunBuildGroups.py`,
+`tests/test_feature_combat_effects.py`, `tests/test_combat_ui_arena.py`.
+**Baseline commit:** `efbfc653`. **Claimed** 2026-12-13: no uncommitted
+work. The UI plan's step 10 touches the campaigns' content and its 12c
+their `CombatLogs/` name; this area changes neither the logs nor their
+folders. Most of the area is content (the GM's encounters), which stays
+as written: the steps change only the code around it.
+
+**Safety net (Step 0, done 2026-12-13):**
+- *Snapshot.* `campaigns_snapshot.py <out.txt>`, run from the repo root
+  (session scratchpad, `C:/Users/46768/AppData/Local/Temp/claude/s/703203919281/scratchpad/`;
+  rebuild it from this recipe if the scratchpad is gone). It reads
+  outputs through `Combat.Encounters.campaigns`, so it runs unchanged
+  while the modules move: per campaign its name, title, folder, default
+  player log, description, members, allies and `validate`'s problems; per
+  scenario its campaign, its record (without the lambdas' addresses), the
+  names and classes it builds for monsters and allies, and its specs'
+  summaries; and `get_players_group_not_obmar()`'s names. 168 lines; two
+  runs are byte-identical. Baseline: `before.txt` beside it.
+- *Tests* (92 passed): `test_encounter_loading`, `test_party_allies`,
+  `test_player_log_stats`, `test_layering`, `test_combat_ui_structure`.
+- *pyright:* `./typecheck.sh Combat/Campaigns`, `Combat/Encounters` and
+  `RunBuildGroups.py`: 0 errors.
+
+### Findings
+
+Lines as of `efbfc653`.
+
+| # | Problem | Where | Principle | Step |
+|---|---------|-------|-----------|------|
+| G1 | `basic_stat_blocks` imported as `Combatants`, the name of the module it replaced (`Combat/Combatants.py`, moved in loose Step 1), so `Combatants.Priest` reads like a member of a class; the other two campaigns import their stat blocks by name | `CurseOfTheLich/encounters.py:6`, `:223` | P11 | 1 |
+| G2 | Curse of the Lich's docstring gives the check command without `--campaign`, which works only while it is `DEFAULT_CAMPAIGN`; the other two name theirs | `CurseOfTheLich/encounters.py:4` | P11 | 1 |
+| G3 | The party without Obmar is picked by a name test of its own (`character_name.startswith("Obmar")`), beside the config's rule for naming a member (`names_matching`, a case-insensitive part), and keeps a member without a name, which a built character never is (CS-062). The member is a builder class in the config, so the class says who he is | `CurseOfTheLich/players.py:10-14` | P5, P12 | 2 |
+| G4 | Three `campaign.py` files hold the same line (`Campaign.from_config(CONFIG, Path(__file__).resolve().parent)`) and the same docstring; a new campaign copies one, `ENCOUNTERS.md` lists it as a file "nobody" writes, and the registry imports the three `CAMPAIGN`s by alias | `*/campaign.py`, `Combat/Encounters/campaigns.py:13-20` | P12 | 3 |
+
+Not in scope (and why):
+- **The encounters' text** (titles, descriptions, `difficulty=`, the
+  combatants' names): the GM's content. Two notes on it are open
+  questions: the XP sums in `difficulty=` are worked out by hand (Q11),
+  and each campaign's description repeats how its logs work, which
+  `ENCOUNTERS.md` says once.
+- **`RunBuildGroups.py`'s hard-coded group name**: a root script, not this
+  area. Step 2 keeps its import working.
+- **The cheat sheets' "(ended)", "(in progress, round 4)"**: the GM's
+  notes, and Load Encounter shows each fight's state live.
+
+### Step 1: Names and docstrings
+
+**Goal:** G1, G2.
+- `from Combat.Encounters.basic_stat_blocks import Priest`, and
+  `CombatantSpec(Priest, ...)`, as Grim's Castle imports `Bull`.
+- The docstring's command gets `--campaign curse_of_the_lich`.
+
+**Verify:** the snapshot is byte-identical; pyright.
+**Status:** done 2026-12-13 as designed. The snapshot is byte-identical.
+
+### Step 2: The party without Obmar by his builder
+
+**Goal:** G3.
+- `players.py` builds the config's members but
+  `Y2024ArtificerCartographerObmarStalskaggCharacterBuilder`, in party
+  order, from `CONFIG` (so it stops importing the campaign). The
+  alternative, `resolve_players` with every other name, writes the party
+  out a second time.
+- `RunBuildGroups.py` keeps calling `get_players_group_not_obmar()`.
+
+**Verify:** the snapshot's `not_obmar` line is identical; pyright on
+`RunBuildGroups.py`.
+**Status:** done 2026-12-13 as designed. The snapshot is byte-identical,
+and `RunBuildGroups.py` imports.
+
+### Step 3: Each campaign made in one place
+
+**Goal:** G4.
+- `Combat/Encounters/campaigns.py` makes each campaign from its
+  `encounters` module: `Campaign.from_config(module.CONFIG,
+  campaign_folder(module))`, where `campaign_folder` is the folder of the
+  module's file (and raises for a module without one). The three
+  `campaign.py` files go. `CURSE_OF_THE_LICH`, `TIME_LOOP_PR` and
+  `GRIMS_CASTLE` stay as the registry's names, and
+  `test_feature_combat_effects.py` imports `TIME_LOOP_PR` from there.
+- Rejected: reading `CONFIG` off a `ModuleType` in a loop (an attribute
+  read by name, P5), and a folder name typed next to each config (a string
+  that can drift from the folder's).
+- `ENCOUNTERS.md` loses its `campaign.py` row, and `campaigns.py`'s
+  docstring says a new campaign is a folder with an `encounters.py` and a
+  line in the registry.
+
+**Verify:** the snapshot is byte-identical (the folders and player logs
+are the same paths); the tests above and `test_feature_combat_effects`;
+`test_layering`; pyright.
+**Status:** done 2026-12-13, with three more readers than designed (R47).
+The snapshot is byte-identical; 177 tests pass; pyright is clean.
+
+### Step 4: Close the area
+
+Full suite; a `code-reviewer` pass on the area's commits; this area's row
+is **Done**.
+
+**Status:** not started.
+
 ## Area template
 
 Copy this section for an area when it is taken on.
@@ -1894,6 +2006,15 @@ Not in scope (and why): ...
   the readers change in the same commit as the shape, and the card shows
   the same sentence. The alternative, waiting for the Fight area, leaves
   the regex on every attack until then.
+- **Q11. The XP sums in an encounter's `difficulty=`.** Texts such as
+  "Moderate for the full party (6x level 4): 2500 XP, 2300 net of
+  Greypaw" are worked out by hand from the stat blocks' CRs, which
+  balancing a homebrew monster changes, and nothing checks them.
+  `Combat/Encounters/difficulty.py` computes the same numbers.
+  *Suggestion:* leave the texts as they are in this plan: they are the
+  GM's notes, and computing them changes what the GM sees. A later change
+  could show the computed rating beside the note in Load Encounter, or
+  have `prepare_encounters --check` warn when a note's XP differs.
 
 ## Revisions
 
@@ -1905,6 +2026,17 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-13, R47: Campaigns Step 3 done. Besides `ENCOUNTERS.md`, two
+  more documents told a new campaign to copy a one-line `Campaign.py`:
+  `Combat/CHEATSHEET.md` (its layout tree too) and `HOWTO.md`; both now say
+  to make its `Campaign` in `campaigns.py`. `test_combat_ui_structure.py`'s
+  `REPEATED_BY_DESIGN` keeps only `encounters.py` for a campaign folder,
+  and the UI plan's rule on name clashes says the same.
+- 2026-12-13, R46: Combat/Campaigns/ claimed, the next area Decision 3's
+  rule allows (`Fight/` still waits for the UI plan's 5.4, `CombatUIQt/`
+  for its step 7). Step 0 done (snapshot, 92 tests, pyright clean),
+  findings G1-G4, Steps 1-4 designed, Q11 opened. The area is mostly
+  content, so it has four small steps.
 - 2026-12-13, R45: the Combat/Tools area is done. Its ten steps are
   pushed (158010e9 to bb974644, then the review fixes). Two process notes
   for the next area: comparing against HEAD with `git stash` is unsafe
