@@ -189,7 +189,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Tools | 6 | The player statistics report in parts | **Done** 2026-12-13 (R42) |
 | Tools | 7 | generate_monsters in parts | **Done** 2026-12-13 |
 | Tools | 8 | monster_enum_format from the enums | **Done** 2026-12-13 (R44) |
-| Tools | 9 | Docstrings say what and when | Not started |
+| Tools | 9 | Docstrings say what and when | **Done** 2026-12-13 |
 | Tools | 10 | Close the area: full suite, review, smells | Not started |
 
 ## Area: Combat/Effects/
@@ -1743,7 +1743,17 @@ files), and pyright is clean on `Combat/Tools` and `check_monster.py`.
 does and how to run it; history and plan ids go.
 
 **Verify:** tests; the scripts' `--help` runs.
-**Status:** not started.
+**Status:** done 2026-12-13. `generate_monsters` and `monster_enum_format`
+have headers that say what they write and how to run them (the
+`ast.literal_eval` use the old header named is gone); the "Phase 4.1/4.2"
+and plan-path comments go. `monster_score`, `monster_cr_compare` and both
+report scripts name `monster_stats.py` as the model's home instead of each
+other ("monster_score.py's ATTRS list"), and "the original metric
+(unchanged)" and "Kept exactly as before" go. The snapshot is
+byte-identical, the 134 tests pass, pyright is clean on `Combat/Tools`, and
+every script with options answers `--help`. The two report scripts take no
+options, so `--help` regenerates their (git-ignored) HTML, with the same
+data.
 
 ### Step 10: Close the area
 

@@ -1,18 +1,17 @@
-"""Quick CLI: print a monster's CR-relative power score.
+"""Print a monster's CR-relative power score.
 
-Same statistical model as generate_monster_cr_distributions.py -- each CR
-tier's mean and standard deviation (HP, AC, the six ability scores, attack
-roll bonus, damage per hit, multiattack-aware damage per round,
-per-ability saving throw modifiers, save DC, action economy, and
-defensive tags) are fit from
-the *official* monsters.py stat blocks only, then the monster you name
-(official or homebrew) is scored by how many standard deviations its stats
-sit from that tier's mean (0.5 = exactly average for its CR).
+The model is monster_stats.py's: each CR tier's mean and standard deviation
+(HP, AC, the six ability scores, attack roll bonus, damage per hit,
+multiattack-aware damage per round, per-ability saving throw modifiers,
+save DC, action economy, and defensive tags) are fit from the *official*
+monsters.py stat blocks only, then the monster you name (official or
+homebrew) is scored by how many standard deviations its stats sit from
+that tier's mean (0.5 = exactly average for its CR).
 
 Those per-attribute z-scores are combined into a single number several
-different ways (see AGGREGATIONS below) -- "score" is the original combined
-significance score, the rest are alternate views of the same underlying
-z-scores, printed alongside it.
+different ways (monster_stats.AGGREGATIONS): "score", the combined
+significance score, is the one homebrew balancing reads; the rest are
+other views of the same z-scores, printed alongside it.
 
 Usage (from the repo root):
     python Combat/Tools/monster_score.py "Air Elemental" "Barbed Devil"

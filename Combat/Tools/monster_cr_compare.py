@@ -1,4 +1,4 @@
-"""Quick CLI: compare monsters' power level across *different* CR tiers.
+"""Compare monsters' power level across *different* CR tiers.
 
 monster_score.py's score is always relative to a monster's own CR tier --
 a 0.90 at CR 2 and a 0.90 at CR 15 both mean "strong for its own CR," but
@@ -6,10 +6,10 @@ say nothing about how those two monsters would actually fare against each
 other. This script instead computes each monster's *implied CR*: the
 continuous CR value (interpolated between official CR tiers' fitted stat
 distributions) at which its raw stats would be exactly average (composite
-z-score = 0). It reuses monster_score.py's ATTRS list and scored/invert
-choices directly (same fitted means/stds, same excluded DMG/DPR noise), so
-the two tools can't drift apart -- this just asks a different question of
-the same underlying model.
+z-score = 0). It uses the same model as monster_score.py
+(monster_stats.py: the same attributes, fitted means and standard
+deviations, the same unscored DMG/DPR), so the two tools can't drift apart
+-- this just asks a different question of it.
 
 Comparing implied CR (instead of assigned CR or per-tier score) puts
 monsters from different CR tiers on one common scale, and the "delta"

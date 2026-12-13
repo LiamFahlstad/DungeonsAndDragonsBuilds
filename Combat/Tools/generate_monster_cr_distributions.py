@@ -1,11 +1,12 @@
 """Regenerate Combat/Tools/monster_cr_distributions.html.
 
-Imports every CR_*/monsters.py (official) and CR_*/monsters_homebrew.py
-(homebrew) stat block, computes per-CR-tier means and standard deviations
-(HP, AC, the six ability scores, attack roll bonus, damage per hit,
-multiattack-aware damage per round, per-ability saving throw modifiers,
-save DC, action economy, and defensive tags) from the *official* monsters
-only, and writes a self-contained interactive HTML report:
+Reads every CR_*/monsters.py (official) and CR_*/monsters_homebrew.py
+(homebrew) stat block's numbers through monster_stats.py (HP, AC, the six
+ability scores, attack roll bonus, damage per hit, multiattack-aware
+damage per round, per-ability saving throw modifiers, save DC, action
+economy, and defensive tags) and writes them into a self-contained
+interactive HTML report, which fits each CR tier's means and standard
+deviations from the *official* monsters only and shows:
 
   - a ridgeline (joyplot) chart per attribute showing the fitted normal
     distribution for each CR tier, with real stat blocks plotted as dots

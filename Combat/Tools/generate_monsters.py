@@ -1,6 +1,13 @@
-"""
-Generator for Python monster classes from Combat/Data/monsters_raw.json
-Creates subdirectories under Combat/Monsters/ organized by CR tier
+"""Write the official monsters' stat block classes from the scraped
+Combat/Data/monsters_raw.json (scrape_monsters.py): one
+Combat/Monsters/CR_<tier>/monsters.py per CR tier (fractions are tier 0),
+its __init__.py, and Combat/Monsters/__init__.py. Every file it writes is
+overwritten; homebrew monsters live in monsters_homebrew.py, which it
+never touches. It prints each value it couldn't map onto an enum (kept as
+text in the class) for review.
+
+Run from the repo root:
+    python -m Combat.Tools.generate_monsters
 """
 
 import json
@@ -113,7 +120,7 @@ def generate_monster_class(monster: dict) -> str:
         else "None"
     )
 
-    # Each ability's recharge, uses, cost, casts, ... as fields (Phase 4.2).
+    # Each ability's recharge, uses, cost, casts, ... as fields.
     def abilities(section: str) -> str:
         return format_ability_list(monster.get(section, []), section, monster)
 
@@ -127,8 +134,8 @@ def generate_monster_class(monster: dict) -> str:
 
     legendary_resistances = monster.get("legendary_resistances", 0)
 
-    # The fight reads these fields, not the text (Notes/explicit-attributes-
-    # plan.md, Phase 4.1).
+    # The speed and sense fields the text gives; the fight reads these, not
+    # the text.
     read = read_stat_block(
         speed.note,
         monster.get("senses", ""),

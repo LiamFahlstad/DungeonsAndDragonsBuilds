@@ -1,7 +1,7 @@
 """Regenerate Combat/Tools/monster_cr_compare.html.
 
-Runs monster_cr_compare.py's implied-CR model (see that file for the full
-explanation) over every *official* monster instead of a few named on a
+Runs the implied-CR model (monster_stats.py; monster_cr_compare.py explains
+it) over every *official* monster instead of a few named on a
 command line, and writes a self-contained, sortable/filterable HTML table
 with one row per monster: assigned CR, implied CR, delta (implied minus
 assigned), and per-tier score.

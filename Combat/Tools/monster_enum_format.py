@@ -1,14 +1,12 @@
-"""Shared source-text formatting helpers for monster stat-block fields.
+"""Source text for a monster class's fields, from a scraped stat block's
+raw values (monsters_raw.json), for generate_monsters.py.
 
-Used by `generate_monsters.py` (fresh codegen from monsters_raw.json), so it
-emits enum/dataclass-based Python source.
-
-Each `format_*` function takes plain-literal input (str/int/dict/list — the
-shape you'd get from raw scraped JSON or from `ast.literal_eval`-ing existing
-generated source) and returns source text to splice into a monster class body.
-Functions that can fail to map a value onto a known enum also return the list
-of raw strings they couldn't confidently map, so callers can flag them for
-manual review instead of silently losing information.
+Each `format_*` function takes the raw value (str/int/dict/list) and gives
+source text to splice into a monster class body, written with the enums
+(Ability.STRENGTH, DamageType.FIRE, ...). The `parse_*` functions read the
+type and Speed lines into records. A value that can't be mapped onto an
+enum is kept as text and listed (`unmapped`, `flags`), so the generator
+can flag it for review instead of losing it.
 """
 
 import dataclasses

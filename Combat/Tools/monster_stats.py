@@ -400,10 +400,11 @@ def normal_cdf(x):
 
 # (key, label) -- ways to collapse a monster's per-attribute z-scores (one
 # per ATTRIBUTES entry, positive always meaning "better") into a single 0-1
-# power score. "score" is the original metric (unchanged); the rest are
-# alternate views over the same z-scores, computed in aggregate_scores().
+# power score. "score" is the default, the one homebrew balancing reads;
+# the rest are other views of the same z-scores, computed in
+# aggregate_scores().
 AGGREGATIONS = [
-    ("score", "combined significance score, original/default metric"),
+    ("score", "combined significance score, the default"),
     ("mean", "percentile of the plain average z-score"),
     ("median", "percentile of the median z-score (robust to outlier attrs)"),
     ("min", "percentile of the single weakest attribute (bottleneck)"),
@@ -424,7 +425,7 @@ def aggregate_scores(zs):
     avg_z = sum(zs) / k
     # "score": treat the mean of k z-scores as itself ~N(0, 1/k) under the
     # null hypothesis of an average monster, so this sharpens toward 0/1 as
-    # more attributes agree. Kept exactly as before.
+    # more attributes agree.
     combined = normal_cdf(avg_z * math.sqrt(k))
     # "mean": the average z-score's own percentile, with no sqrt(k)
     # amplification -- reads like "how far above/below average overall."
