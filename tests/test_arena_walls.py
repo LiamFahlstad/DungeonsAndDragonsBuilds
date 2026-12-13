@@ -38,7 +38,7 @@ from Combat.Arena.lasting import (
     with_kept_walls,
 )
 from Combat.Arena.terrain import Ground, MapObject, Spot
-from Combat.Fight.effect_options import _spell_named
+from Combat.Fight.picker.spell_rows import spell_named
 from Core.Definitions import CreatureSize
 from Model.Content.CombatArea import AreaCover, AreaTiming, CombatArea
 from Model.Content.CombatAreaText import parse_area as read_area
@@ -50,7 +50,7 @@ RING = AreaOfEffect(AreaShape.WALL, 20, 1, ring=True)
 
 def _rules(name: str) -> CombatArea | None:
     """The area the spell `name`'s class gives (SpellRules.area)."""
-    spell = _spell_named(name)
+    spell = spell_named(name)
     assert spell is not None, name
     return spell.combat_area
 

@@ -10,7 +10,7 @@ import pytest
 from PyQt6.QtWidgets import QDialog, QLabel, QMessageBox
 
 from Combat.CombatUIQt import CombatAppQt
-from Combat.Fight.effect_options import PactSlot, spell_slot_choices
+from Combat.Fight.picker.costs import PactSlot, spell_slot_choices
 from Combat.Definitions import Action
 from Combat.Encounters.config import resolve_players
 from Combat.Logs.encounter_log import prepare_log, scenario_log_path

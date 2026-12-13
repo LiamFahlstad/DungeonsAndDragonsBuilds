@@ -9,7 +9,7 @@ from PyQt6.QtWidgets import QDialog, QMessageBox, QPushButton
 
 from CharacterContent.Spells.SpellFactory import SpellFactory
 from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
-from Combat.Fight.effect_options import spell_slot_choices
+from Combat.Fight.picker.costs import spell_slot_choices
 from Core.Definitions import DamageType
 from tests._combat_ui import make_ui
 

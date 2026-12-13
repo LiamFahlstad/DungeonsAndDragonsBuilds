@@ -2002,7 +2002,7 @@ def test_a_bad_typed_attack_says_so(paladin_fight, monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# Picking what was used (effect_options.py): it fills in the form, and Apply
+# Picking what was used (Combat/Fight/picker/): it fills in the form, and Apply
 # spends it as Cast Spell, Enable Feature and the turn column's buttons do.
 
 SCIMITAR = described(

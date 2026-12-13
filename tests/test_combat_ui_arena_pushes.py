@@ -15,7 +15,7 @@ from Combat.Arena.movement import MOVED_KEY
 from Combat.Arena.arena import POSITION_KEY
 from Combat.Arena.geometry import Cell
 from Combat.Arena.terrain import Ground, Spot
-from Combat.Fight.effect_options import effect_options
+from Combat.Fight.picker.effect_options import effect_options
 from Combat.Effects.firings import OpportunityAttack
 from Combat.Logs.files import read_json
 from Combat.Monsters.CR_1.monsters import Tiger

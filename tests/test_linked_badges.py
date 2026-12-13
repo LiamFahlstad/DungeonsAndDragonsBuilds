@@ -14,11 +14,9 @@ from Builds.Characters.Y2024_Cleric_Light_GabrielGreybeard import (
 )
 from CharacterContent.Spells.SpellFactory import SpellFactory
 from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
-from Combat.Fight.effect_options import (
-    EffectOption,
-    effect_options,
-    spell_options,
-)
+from Combat.Fight.picker.effect_options import effect_options
+from Combat.Fight.picker.spell_rows import spell_options
+from Combat.Fight.saves import EffectOption
 from Combat.Fight.badge_text import FEATURE_BADGE_COLOR
 from Combat.Fight.saves import MONSTER_ACTION, WEAPON, CustomEffect
 from Combat.Effects.active_effects import (

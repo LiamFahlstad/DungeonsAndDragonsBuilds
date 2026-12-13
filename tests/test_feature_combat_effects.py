@@ -37,7 +37,8 @@ from CharacterContent.Features.SubClassFeatures.Artificer.ArtificerReanimatorFea
     ReanimatorSkillSet,
 )
 from Combat.Encounters.campaigns import TIME_LOOP_PR
-from Combat.Fight.effect_options import effect_options, feature_options
+from Combat.Fight.picker.effect_options import effect_options
+from Combat.Fight.picker.feature_rows import feature_options
 from Combat.Fight.saves import ATTACK_ROLL, HEALING, SAVING_THROW, TEMP_HP
 from Combat.Fight.new_combatant import combatant_from_character
 from Core.Definitions import Ability, CharacterClass, DamageType

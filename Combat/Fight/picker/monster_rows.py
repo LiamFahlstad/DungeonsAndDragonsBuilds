@@ -1,0 +1,237 @@
+"""The picker's rows for a stat block's abilities: the uses written on
+each, the spells it casts, the other action it makes or uses, or only the
+use it spends (its recharge, uses per day or legendary actions)."""
+
+import re
+from dataclasses import replace
+
+from Model.Content.CombatEffect import CombatEffect
+from Model.Content.CombatTriggers import TriggerEvent
+
+from ..monster_actions import MonsterAction, is_spent, legendary_actions_left
+from ..saves import EffectOption, MONSTER_ACTION, SAVING_THROW, damage_text
+from .described import described_option
+from .spell_rows import spell_named, spell_options
+
+
+def _availability(char: dict, action: MonsterAction, name: str) -> tuple[str, bool]:
+    """(the row's name, whether it's greyed out): spent, or a legendary
+    action costing more than are left."""
+    spent = action.is_limited and is_spent(char, action)
+    left = legendary_actions_left(char)
+    if spent:
+        return f"{name} (spent)", True
+    if action.legendary_cost > left:
+        return f"{name} ({left} left)", True
+    return name, False
+
+
+def monster_action_options(
+    char: dict, action: MonsterAction, by_name: dict[str, MonsterAction]
+) -> list[EffectOption]:
+    """The picker's rows for one of char's stat-block abilities: one per
+    combat effect written on it; else the spells it casts ("The lich casts
+    Fear", "uses Spellcasting to cast Mind Spike (level 3 version)"); else
+    the action it's another way to use ("makes one Rend attack", "uses
+    Dreadful Glare"), from `by_name` (char's actions by name, recharge and
+    cost left off); else what its own text says. Each spends this ability:
+    its recharge, its uses per day or its legendary actions."""
+    if action.effects:
+        return [_described_monster_option(char, action, e) for e in action.effects]
+    spells = _spells_it_casts(action)
+    if spells:
+        return [
+            option
+            for cast in spells
+            for option in _monster_spell_options(char, action, *cast)
+        ]
+    other = _action_it_uses(action, by_name)
+    if other is not None:
+        return [_as_other_action(char, action, other)]
+    return [_monster_action_option(char, action)]
+
+
+def _described_monster_option(
+    char: dict, action: MonsterAction, effect: CombatEffect
+) -> EffectOption:
+    """What one use written on a monster's ability fills in. Its action is the
+    stat block's section, which the turn column spends, so none is filled in
+    unless the effect says so."""
+    row_name, unavailable = _availability(char, action, effect.name or action.name)
+    spent: MonsterAction | None = action
+    if not effect.spends_use:
+        # It spends nothing (Tree Club: Prone, as Tree Club hits): the
+        # attack did, so it's there even once that's spent.
+        row_name, unavailable, spent = "", False, None
+    option = described_option(
+        char,
+        effect,
+        name=action.name,
+        kind=MONSTER_ACTION,
+        tooltip=action.description,
+        row_name=row_name,
+        monster_action=spent,
+        is_unavailable=unavailable,
+    )
+    trigger = effect.trigger
+    after_events = (TriggerEvent.HIT, TriggerEvent.USES)
+    if trigger is None or trigger.event not in after_events or not trigger.after:
+        return option
+    # A row applied as another of its attacks hits (or after it, hit or
+    # miss) says when, not again what: "Tree Club: Prone  on a hit, Large or
+    # smaller".
+    when = ["on a hit" if trigger.event is TriggerEvent.HIT else "hit or miss"]
+    if trigger.largest_target is not None:
+        when.append(f"{trigger.largest_target.value} or smaller")
+    if trigger.once_per_turn:
+        when.append("once per turn")
+    if trigger.when:
+        when.append(f"if {trigger.when}")
+    if effect.roll == "save":
+        when.insert(0, option.summary)
+    return replace(option, summary=", ".join(when))
+
+
+def _spells_it_casts(
+    action: MonsterAction,
+) -> list[tuple[object, int | None, int | None]]:
+    """(spell, the level it's cast at if the stat block says, its uses per
+    day if its Spellcasting gives them) for each spell the ability casts
+    (its `casts`) that there is."""
+    found = []
+    for cast in action.casts:
+        spell = spell_named(cast.spell)
+        if spell is not None:
+            found.append((spell, cast.level, cast.per_day))
+    return found
+
+
+def _monster_spell_options(
+    char: dict,
+    action: MonsterAction,
+    spell,
+    level: int | None,
+    per_day: int | None = None,
+) -> list[EffectOption]:
+    """Casting `spell` as `action`, a row per way to cast it, at `level` if
+    it's a higher one, with char's spell save DC and attack bonus. It spends
+    the action, not a slot or the spell's casting time: the turn column counts
+    the stat block's section. Its condition is the spell's badge. `per_day`
+    is how often its Spellcasting allows it ("2/Day each"), for the GM to
+    keep count of."""
+    options = spell_options(spell, char)
+    several = len(_spells_it_casts(action)) > 1 or len(options) > 1
+    return [
+        _monster_spell_option(char, action, spell, option, level, per_day, several)
+        for option in options
+    ]
+
+
+def _monster_spell_option(
+    char: dict,
+    action: MonsterAction,
+    spell,
+    option: EffectOption,
+    level: int | None,
+    per_day: int | None,
+    several: bool,
+) -> EffectOption:
+    """One row of _monster_spell_options."""
+    rolls = option.rolls_at(level)
+    name = f"{action.name}: {option.name}" if several else action.name
+    row_name, unavailable = _availability(char, action, name)
+    at_level = f" at level {level}" if level and level > spell.level else ""
+    how_often = f" ({per_day}/Day)" if per_day else ""
+    note = f"It casts {spell.name}{at_level}{how_often}." + (
+        f" {option.note}" if option.note else ""
+    )
+    summary = option.summary
+    if rolls != option.rolls:
+        summary = summary.replace(damage_text(option.rolls), damage_text(rolls))
+    levels_up = max((level or spell.level) - spell.level, 0)
+    return replace(
+        option,
+        name=name,
+        summary=summary,
+        kind=MONSTER_ACTION,
+        row_name=row_name,
+        note=_without_slot_note(note),
+        rolls=rolls,
+        upcast=(),
+        instances=option.instances_at(spell.level + levels_up),
+        instances_upcast=0,
+        slot_level=None,
+        action_cost=None,
+        spell_name=spell.name,
+        monster_action=action,
+        is_unavailable=unavailable,
+    )
+
+
+def _without_slot_note(note: str) -> str:
+    """A monster's spell spends no slot of the caster's."""
+    return re.sub(r"\s*No slot of level \d+ or higher left\.", "", note).strip()
+
+
+# An ability's name without its "(Recharge 5-6)", for its row's name.
+NAME_ALONE = re.compile(r"\s*\(.*")
+
+
+def _action_it_uses(
+    action: MonsterAction, by_name: dict[str, MonsterAction]
+) -> MonsterAction | None:
+    """The other action this one makes or uses (its `uses_ability`), when its
+    whole point is that (Pounce, Tail Swipe, a lich's Glare), and char has
+    it."""
+    if action.is_rollable or action.save_ability is not None:
+        return None
+    other = by_name.get(action.uses_ability.lower())
+    if other is not None and other.name != action.name:
+        return other
+    return None
+
+
+def _as_other_action(
+    char: dict, action: MonsterAction, other: MonsterAction
+) -> EffectOption:
+    """What `other` fills in, used as `action`, which is what's spent."""
+    used = (
+        _described_monster_option(char, other, other.effects[0])
+        if other.effects
+        else _monster_action_option(char, other)
+    )
+    row_name, unavailable = _availability(char, action, action.name)
+    base = NAME_ALONE.sub("", other.name)
+    doing = f"makes one {base} attack" if other.to_hit is not None else f"uses {base}"
+    note = f"It {doing}." + (f" {used.note}" if used.note else "")
+    if action.moves_first:
+        note += " It moves first: move it by hand."
+    return replace(
+        used,
+        name=action.name,
+        row_name=row_name,
+        note=note,
+        tooltip=action.description,
+        monster_action=action,
+        is_unavailable=unavailable,
+    )
+
+
+def _monster_action_option(char: dict, action: MonsterAction) -> EffectOption:
+    """The row of an ability with no combat effects: nothing to fill in
+    (Multiattack, a trait-like action), only the use to spend."""
+    row_name, unavailable = _availability(char, action, action.name)
+    notes = []
+    if action.name.startswith("Multiattack"):
+        notes.append("Pick each of its attacks in turn.")
+    return EffectOption(
+        name=action.name,
+        kind=MONSTER_ACTION,
+        row_name=row_name,
+        summary=action.summary,
+        tooltip=action.description,
+        note=" ".join(notes),
+        roll=SAVING_THROW,
+        monster_action=action,
+        is_unavailable=unavailable,
+    )

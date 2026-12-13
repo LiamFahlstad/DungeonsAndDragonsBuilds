@@ -1,0 +1,242 @@
+"""The picker's rows for casting a spell: one per way to cast it its
+combat effects describe, or for a spell not described, what its text says;
+with the caster's spell save DC, attack bonus and modifier, and the
+cheapest slot left."""
+
+from functools import lru_cache
+
+from CharacterContent.Spells.SpellFactory import SpellFactory
+from Core.Dice import Dice
+from Model.Content.CombatAdjustments import EffectSource, adjusted
+from Model.Content.CombatEffect import CombatEffect
+
+from ..monster_actions import DamageRoll
+from ..saves import (
+    ATTACK_ROLL,
+    DAMAGE_AMOUNT,
+    EffectOption,
+    HEALING,
+    SAVING_THROW,
+    SPELL,
+    TEMP_HP,
+    known_save_dc,
+    known_spell_attack_bonus,
+)
+from .costs import casting_time_cost, has_slots, spell_slot_choices
+from .described import character_level, described_option, with_modifier
+from .effect_text import (
+    ANY_UPCAST,
+    HitPointGain,
+    read_effect_text,
+    upcast_dice,
+    with_cantrip_level,
+)
+from .row_line import roll_summary, unknown_number_notes
+from .weapon_rows import with_weapon_rows
+
+
+def _gain_note(gain: HitPointGain, level: int, modifier: int | None) -> str:
+    """The Hit Points a spell that also deals damage gives, which the form's
+    one amount box can't hold beside the damage."""
+    dice = gain.dice
+    if gain.add_modifier and modifier is not None:
+        dice = with_modifier(DamageRoll(dice, None), modifier).dice
+    what = "Temporary Hit Points" if gain.temporary else "Hit Points"
+    amount = f"{dice} {what}"
+    if gain.add_modifier and modifier is None:
+        amount += " plus the spellcasting ability modifier"
+    more = ""
+    if gain.upcast is not None:
+        more = f" ({gain.upcast} more per slot level above {level})"
+    verb = "gives" if gain.temporary else "heals"
+    return f"It also {verb} {amount}{more}: apply that by hand."
+
+
+def _spell_save_dc(spell, char: dict) -> int | None:
+    sheet = char.get("_stat_block")
+    if sheet is not None and spell.spell_casting_ability is not None:
+        return sheet.calculate_difficulty_class_for_ability(spell.spell_casting_ability)
+    return known_save_dc(char)
+
+
+def _spell_attack_bonus(spell, char: dict) -> int | None:
+    sheet = char.get("_stat_block")
+    if sheet is not None and spell.spell_casting_ability is not None:
+        return sheet.calculate_attack_bonus_for_ability(spell.spell_casting_ability)
+    return known_spell_attack_bonus(char)
+
+
+def _spell_modifier(spell, char: dict) -> int | None:
+    """The modifier of the ability char casts `spell` with, if that's known."""
+    sheet = char.get("_stat_block")
+    if sheet is None:
+        return None
+    ability = spell.spell_casting_ability or sheet.spell_casting_ability
+    return None if ability is None else sheet.get_ability_modifier(ability)
+
+
+def is_applicable(spell) -> bool:
+    """Whether the spell has anything for the Custom Effect form to apply.
+    Only a described spell says it hasn't (Alarm's []); unchecked spells are
+    offered."""
+    return spell.combat_effects() != []
+
+
+def spell_options(spell, char: dict | None) -> list[EffectOption]:
+    """The picker's rows for casting `spell`, for char (or nobody yet): one
+    per way to cast it its combat effects describe (Command's five), one
+    that only spends the cast for a spell with nothing to apply (Alarm), or
+    for a spell not described, what its text says. A monster's cantrip stays
+    at its own level: it has no character level."""
+    who = char if char is not None else {}
+    effects = spell.combat_effects()
+    if effects is None:
+        return [_text_spell_option(spell, who)]
+    # Nothing to apply (Alarm): casting it still spends the slot and the
+    # action, and holds Concentration.
+    return [
+        option
+        for effect in effects or [CombatEffect()]
+        for option in _described_spell_options(spell, who, effect)
+    ]
+
+
+def spell_option(spell, char: dict | None) -> EffectOption:
+    """The first of spell_options: what casting `spell` fills in."""
+    return spell_options(spell, char)[0]
+
+
+def _described_spell_options(
+    spell, who: dict, effect: CombatEffect
+) -> list[EffectOption]:
+    """What one way to cast a spell its combat effects describe fills in (and
+    the ways the caster's features add: variants), with the caster's DC,
+    attack bonus and modifier, the spell's casting time, duration and
+    Concentration, and the cheapest slot left. A way that's part of a cast
+    already counted (spends_use=False: Ice Knife's explosion) spends nothing.
+    One whose attack is made with a weapon is a row per weapon that fits
+    (weapon_rows.py: True Strike)."""
+    casts = effect.spends_use
+    source = EffectSource(spell.name, spell=spell, with_slot=casts and spell.level > 0)
+    dc = _spell_save_dc(spell, who) if effect.roll == "save" else None
+    bonus = _spell_attack_bonus(spell, who) if effect.roll == "attack" else None
+    slot = spell_slot_choices(who, spell.level)[0][1] if casts else None
+    no_slot = []
+    if casts and spell.level and has_slots(who) and slot is None:
+        no_slot.append(f"No slot of level {spell.level} or higher left.")
+    modifier = _spell_modifier(spell, who)
+    options = [
+        described_option(
+            who,
+            row.effect,
+            name=spell.name,
+            kind=SPELL,
+            tooltip=spell.description + row.changed_by,
+            default_dc=dc,
+            default_bonus=bonus,
+            modifier=modifier,
+            level=spell.level,
+            duration_seconds=spell.duration_seconds,
+            action_cost=casting_time_cost(spell) if casts else None,
+            concentration=spell.is_concentration and casts,
+            spell_name=spell.name,
+            lead_notes=no_slot,
+            slot_level=slot,
+            spell_level=spell.level,
+            counts_uses=casts,
+            default_area=spell.combat_area,
+        )
+        for row in adjusted(who.get("_stat_block"), source, effect).rows
+    ]
+    if effect.weapon is None:
+        return options
+    return [
+        o for a in options for o in with_weapon_rows(a, effect.weapon, who, modifier)
+    ]
+
+
+def _text_spell_option(spell, who: dict) -> EffectOption:
+    """What casting a spell without combat effects fills in, read from its
+    text: the GM checks it."""
+    text = read_effect_text(spell.description)
+    dc = _spell_save_dc(spell, who) if text.ability is not None else None
+    bonus = _spell_attack_bonus(spell, who) if text.is_attack else None
+    gain = text.gain
+    gains_modifier = gain is not None and gain.add_modifier
+    modifier = (
+        _spell_modifier(spell, who) if text.adds_modifier or gains_modifier else 0
+    )
+    upcast: tuple[Dice | None, ...] = ()
+    rolls = text.damage
+    if spell.level == 0:
+        rolls = with_cantrip_level(rolls, text.upgrades, character_level(who))
+    rolls = tuple(with_modifier(roll, modifier or 0) for roll in rolls)
+    if spell.level > 0 and rolls:
+        upcast = upcast_dice(rolls, text.upgrades)
+    slot = spell_slot_choices(who, spell.level)[0][1]
+    notes = list(text.notes) + unknown_number_notes(text, dc, bonus)
+    if text.adds_modifier and modifier is None:
+        notes.append("Add the spellcasting ability modifier to the damage.")
+    amount_kind = DAMAGE_AMOUNT
+    if gain is not None and rolls:
+        # One amount box: the damage goes in it, the Hit Points by hand.
+        notes.append(_gain_note(gain, spell.level, modifier))
+    elif gain is not None:
+        amount_kind = TEMP_HP if gain.temporary else HEALING
+        roll = DamageRoll(gain.dice, None)
+        rolls = (with_modifier(roll, modifier or 0) if gain.add_modifier else roll,)
+        upcast = (gain.upcast,) if spell.level > 0 and gain.upcast is not None else ()
+        if gain.add_modifier and modifier is None:
+            notes.append(
+                f"Add the spellcasting ability modifier to the {amount_kind.lower()}."
+            )
+        if gain.is_the_casters:
+            notes.append("They're the caster's: pick the caster as the target.")
+    elif rolls and not upcast and any(map(ANY_UPCAST.search, text.upgrades)):
+        notes.append("Upcasting won't change the damage: work it out if you do.")
+    if spell.level and has_slots(who) and slot is None:
+        notes.append(f"No slot of level {spell.level} or higher left.")
+    # Like Cast Spell's badge, when there's nothing else to show it happened:
+    # not for damage (typed in by hand, it would leave the badge behind), nor
+    # healing, nor a spell that's over as soon as it's cast. A described
+    # spell says whether it has a badge instead.
+    badge = not (
+        rolls or text.states_damage or text.heals or spell.duration_seconds == 0
+    )
+    condition = text.condition or (spell.name if badge else "")
+    return EffectOption(
+        name=spell.name,
+        kind=SPELL,
+        summary="  ".join(roll_summary(text, dc, bonus, rolls, amount_kind)),
+        tooltip=spell.description,
+        note=" ".join(notes),
+        roll=ATTACK_ROLL if text.is_attack else SAVING_THROW,
+        ability=text.ability,
+        dc=dc,
+        bonus=bonus,
+        half_on_save=text.half_on_save,
+        repeat_save=text.repeat_save,
+        rolls=rolls,
+        condition=condition,
+        duration_seconds=spell.duration_seconds,
+        until=text.until if text.condition else None,
+        slot_level=slot,
+        action_cost=casting_time_cost(spell),
+        concentration=spell.is_concentration,
+        upcast=upcast,
+        amount_kind=amount_kind,
+        spell_level=spell.level,
+        spell_name=spell.name,
+        counts_uses=True,
+        area=spell.combat_area,
+        ignores_cover=text.ignores_cover,
+    )
+
+
+def spell_named(name: str):
+    return _spells_by_name().get(name.lower())
+
+
+@lru_cache(maxsize=1)
+def _spells_by_name() -> dict:
+    return {spell.name.lower(): spell for spell in SpellFactory.all_spells()}

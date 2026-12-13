@@ -5,7 +5,7 @@ Angel, Quivering Palm, Hand of Harm, Hand of Healing, Flurry of Healing and
 Harm, Land's Aid, Wrath of the Sea, Stormborn, Aquatic Affinity's Swim Speed
 and Guarded Mind. Each expected value is the rules text's, worked out for the
 character's level and abilities; the picker rows are the ones the combat UI
-lists (Combat/Fight/effect_options.py)."""
+lists (Combat/Fight/picker/effect_options.py)."""
 
 from functools import cache
 
@@ -61,7 +61,8 @@ from CharacterContent.Features.SubClassFeatures.Paladin.PaladinVengeanceFeatures
     AvengingAngel,
     VowOfEnmity,
 )
-from Combat.Fight.effect_options import effect_options, feature_options
+from Combat.Fight.picker.effect_options import effect_options
+from Combat.Fight.picker.feature_rows import feature_options
 from Combat.Fight.saves import HEALING
 from Combat.Fight.new_combatant import combatant_from_character
 from Core.Definitions import (

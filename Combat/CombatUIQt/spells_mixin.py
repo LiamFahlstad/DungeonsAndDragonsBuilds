@@ -19,7 +19,7 @@ from Combat.Effects.active_effects import (
     note_origin,
 )
 from Combat.Fight.new_combatant import max_pact_slots
-from Combat.Fight.effect_options import PactSlot, casting_time_cost
+from Combat.Fight.picker.costs import PactSlot, casting_time_cost
 from Model.Content.CombatAdjustments import EffectSource, adjusted_effects
 from Combat.Fight.resources import spell_slot_lack
 from Combat.Fight.cascade import (

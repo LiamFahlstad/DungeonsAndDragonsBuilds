@@ -8,7 +8,7 @@ from Combat.Definitions import Action
 from Combat.Effects.always_on import feature_named
 from Combat.Fight.wild_shape import assume_form, leave_form
 
-from .effect_options import row_uses_most
+from .picker.feature_rows import row_uses_most
 from .health import ALIVE, death_state, resync_bloodied
 from .stats import (
     _default_stats,

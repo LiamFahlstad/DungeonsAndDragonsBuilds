@@ -1,4 +1,4 @@
-"""Golden rows of the combat UI's Custom Effect picker (effect_options.py):
+"""Golden rows of the combat UI's Custom Effect picker (Combat/Fight/picker/):
 every row of each campaign party member and of the homebrew monsters that
 describe their abilities, and every spell with combat effects, cast by a
 monster with a known DC and attack bonus.
@@ -16,7 +16,7 @@ import pytest
 from Model.Creatures.MonsterAbilities import MonsterAbility
 
 from CharacterContent.Spells.SpellFactory import SpellFactory
-from Combat.Fight.effect_options import ALL_SPELLS, effect_options
+from Combat.Fight.picker.effect_options import ALL_SPELLS, effect_options
 from Combat.Monsters.CR_0.monsters_homebrew import DwarfLifeCleric
 from Combat.Monsters.CR_1.monsters_homebrew import HumanPaladinOfDevotion
 from Combat.Monsters.CR_3.monsters_homebrew import MirelleTheGildedKnight

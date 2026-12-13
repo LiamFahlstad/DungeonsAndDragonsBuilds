@@ -32,12 +32,9 @@ from Combat.Effects.roll_plans import attack_plan
 from Combat.Effects.triggers import outcome_firings
 from Combat.Fight.attack_rolls import armor_in_use
 from Combat.Fight.attacks import apply_reduction
-from Combat.Fight.effect_options import (
-    COLLAPSED_CATEGORIES,
-    effect_options,
-    pick_attack_range,
-    triggered_rows,
-)
+from Combat.Fight.picker.effect_options import COLLAPSED_CATEGORIES, effect_options
+from Combat.Fight.picker.pick_ranges import pick_attack_range
+from Combat.Fight.picker.trigger_rows import triggered_rows
 from Combat.Fight.effects_given import (
     add_custom_condition,
     give_badge_modifiers,

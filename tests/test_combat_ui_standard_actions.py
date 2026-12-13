@@ -34,11 +34,8 @@ from Combat.Arena.arena import POSITION_KEY
 from Combat.Arena.reach import opportunity_attackers, reach_ft
 from Combat.Arena.geometry import Cell
 from Combat.Encounters.basic_stat_blocks import Tiger
-from Combat.Fight.effect_options import (
-    STANDARD_ACTIONS,
-    effect_options,
-    feature_options,
-)
+from Combat.Fight.picker.effect_options import STANDARD_ACTIONS, effect_options
+from Combat.Fight.picker.feature_rows import feature_options
 from Combat.Fight.saves import STANDARD_ACTION
 from Combat.Effects.roll_plans import attack_plan, save_plan
 from Combat.Fight.new_combatant import combatant_from_character

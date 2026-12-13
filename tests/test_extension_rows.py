@@ -32,7 +32,7 @@ from CharacterContent.Features.SubClassFeatures.Monk.MonkMercyFeatures import (
     PhysiciansTouch,
 )
 from Combat.Effects.outcomes import AttackOutcome
-from Combat.Fight.effect_options import _described_feature_options
+from Combat.Fight.picker.feature_rows import described_feature_options
 from Combat.Fight.monster_actions import DamageRoll
 from Combat.Fight.picked import _typed_like_the_hit
 from Combat.Fight.saves import EffectOption
@@ -51,14 +51,14 @@ def test_an_extensions_free_row_costs_no_action_of_its_parents():
     free = CombatEffect(
         targets_self=True, spends_use=False, regains=(CombatRegain(Rage().name),)
     )
-    (row,) = _described_feature_options(char, PersistentRage(), free, rage)
+    (row,) = described_feature_options(char, PersistentRage(), free, rage)
     assert row.action_cost is None
 
 
 def test_a_use_of_the_parent_takes_its_action():
     char = _rurik()
     rage = next(f for f in char["_stat_block"].top_level_features() if f.name == "Rage")
-    (row,) = _described_feature_options(
+    (row,) = described_feature_options(
         char, PersistentRage(), CombatEffect(targets_self=True), rage
     )
     assert row.action_cost == "Bonus Action"
@@ -106,7 +106,7 @@ def test_the_picker_row_keeps_its_damage_choices():
     effect = CombatEffect(
         damage=(CombatDamage("1d6", None, (DamageType.NECROTIC, DamageType.RADIANT)),)
     )
-    (row,) = _described_feature_options(char, PersistentRage(), effect)
+    (row,) = described_feature_options(char, PersistentRage(), effect)
     assert row.type_choices == ("Necrotic", "Radiant")
 
 

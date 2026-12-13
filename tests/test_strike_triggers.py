@@ -45,7 +45,7 @@ from CharacterContent.Features.ClassFeatures.Monk.MonkFeatures import StunningSt
 from CharacterContent.Spells.SpellFactory import SpellFactory
 from Combat.Effects.firings import TriggerChoice
 from Combat.Fight.attack_rolls import parse_attack_roll
-from Combat.Fight.effect_options import ATTACKS, FEATURES, effect_options
+from Combat.Fight.picker.effect_options import ATTACKS, FEATURES, effect_options
 from Combat.Fight.saves import ATTACK_ROLL, CustomEffect
 from Combat.Monsters.CR_2.monsters import Ogre
 from Core.Definitions import Ability, CharacterClass, Condition, DamageType

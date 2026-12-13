@@ -25,7 +25,7 @@ from Combat.Arena.arena import POSITION_KEY
 from Combat.Arena.geometry import Cell
 from Combat.Arena.lasting import AREA_KEY, lasting_areas
 from Combat.CombatUIQt.arena_mixin import ARENA_PAGE, area_lasts
-from Combat.Fight.effect_options import _spell_named
+from Combat.Fight.picker.spell_rows import spell_named
 from Combat.Fight.saves import MONSTER_ACTION, SPELL, EffectOption
 from Combat.Encounters.basic_stat_blocks import Pirate
 from Combat.Logs.encounter_log import TURN_PREFIX
@@ -69,7 +69,7 @@ def fight(tmp_path):
 
 
 def _spell(name: str) -> EffectOption:
-    spell = _spell_named(name)
+    spell = spell_named(name)
     return EffectOption(
         name=name,
         kind=SPELL,

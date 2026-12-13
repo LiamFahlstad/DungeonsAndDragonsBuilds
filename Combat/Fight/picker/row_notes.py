@@ -1,7 +1,7 @@
 """What a described picker row says to the GM about its CombatEffect beyond
 its numbers: the fields the dialog doesn't fill in by itself (what answers
 a hit, a failed save or a drop to 0), who it goes on and works on, and what
-it gives back (Combat/Fight/effect_options.py's _described_option). Qt-free.
+it gives back (Combat/Fight/effect_options.py's described_option). Qt-free.
 """
 
 from Model.Content.CombatEffect import CombatEffect, CombatRegain

@@ -178,7 +178,7 @@ def outcome_firings(
     sees_of: SeesOf | None = None,
     others: Iterable[dict] = (),
 ) -> tuple[list[HitFiring], list[str]]:
-    """The triggered rows (`rows_of`, effect_options.triggered_rows) that
+    """The triggered rows (`rows_of`, picker/trigger_rows.py's triggered_rows) that
     come with `outcomes` (one Apply's: Times 3 is three, Multiattack's two
     attacks two): an attacker's for its hits and misses, for damage a
     creature took, that creature's (Hellish Rebuke, against the one that

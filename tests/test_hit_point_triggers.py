@@ -52,7 +52,8 @@ from CharacterContent.Features.SubClassFeatures.Warlock.WarlockFiendFeatures imp
 from CharacterContent.Features.SubClassFeatures.Wizard.WizardNecromancerFeatures import (
     HarvestUndead,
 )
-from Combat.Fight.effect_options import effect_options, triggered_rows
+from Combat.Fight.picker.effect_options import effect_options
+from Combat.Fight.picker.trigger_rows import triggered_rows
 from Combat.Effects.damage_firings import drop_firings
 from Combat.Effects.firings import TriggerChoice, TriggerMode
 from Combat.Effects.outcomes import BloodiedOutcome, DropOutcome, KnockoutOutcome

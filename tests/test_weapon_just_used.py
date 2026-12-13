@@ -41,7 +41,9 @@ from Combat.Effects.firings import TriggerChoice, TriggerMode
 from Combat.Effects.outcomes import AttackOutcome, DamageOutcome
 from Combat.Effects.triggers import outcome_firings
 from Combat.Fight.attack_rolls import parse_attack_roll
-from Combat.Fight.effect_options import effect_options, feature_options, triggered_rows
+from Combat.Fight.picker.effect_options import effect_options
+from Combat.Fight.picker.feature_rows import feature_options
+from Combat.Fight.picker.trigger_rows import triggered_rows
 from Combat.Fight.picked import picked_effect
 from Combat.Monsters.CR_2.monsters import Ogre
 from Combat.Fight.new_combatant import combatant_from_character

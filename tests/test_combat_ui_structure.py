@@ -127,7 +127,6 @@ MAX_FILE_LINES = 1000  # Q6
 # split in step 9a or 9b, or why it stays whole.
 LONG_FILES = {
     "Combat/CombatUIQt/arena_mixin.py": (1660, "split in 9b, after step 7"),
-    "Combat/Fight/effect_options.py": (1941, "split in 9a (Fight/picker/)"),
     "Combat/CombatUIQt/use_cast/dialog.py": (
         1908,
         "9b moves its text helpers to use_cast/texts.py; UseCastDialog"

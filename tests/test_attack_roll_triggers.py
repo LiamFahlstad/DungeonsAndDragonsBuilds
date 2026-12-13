@@ -25,7 +25,8 @@ from Builds.Characters.Y2024_Cleric_Light_GabrielGreybeard import (
     Y2024ClericLightGabrielGreybeardCharacterBuilder as Gabriel,
 )
 from Combat.Fight.attack_rolls import parse_attack_roll
-from Combat.Fight.effect_options import effect_options, triggered_rows
+from Combat.Fight.picker.effect_options import effect_options
+from Combat.Fight.picker.trigger_rows import triggered_rows
 from Combat.Fight.monster_actions import parse_action
 from Combat.Fight.saves import CustomEffect
 from Combat.Effects.firings import TriggerChoice, TriggerMode

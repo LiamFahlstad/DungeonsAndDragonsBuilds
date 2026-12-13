@@ -13,7 +13,7 @@ from Combat.Arena.arena import POSITION_KEY
 from Combat.Arena.geometry import Cell
 from Combat.Arena.terrain import Light
 from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
-from Combat.Fight.effect_options import MONSTER_ACTION
+from Combat.Fight.saves import MONSTER_ACTION
 from Combat.Fight.monster_actions import DamageRoll, MonsterAction
 from Combat.Fight.saves import ATTACK_ROLL, CustomEffect, EffectOption
 from Core.Definitions import DamageType

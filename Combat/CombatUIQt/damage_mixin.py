@@ -42,7 +42,7 @@ from Combat.Fight.damage import (
     damage_type_modifier,
     deal_damage,
 )
-from Combat.Fight.effect_options import triggered_rows
+from Combat.Fight.picker.trigger_rows import triggered_rows
 from Combat.Fight.effects_given import grant_temp_hp
 from Combat.Fight.attack_rolls import (
     AttackRoll,

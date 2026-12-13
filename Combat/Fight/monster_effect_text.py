@@ -18,10 +18,10 @@ import re
 from dataclasses import asdict, dataclass
 from functools import lru_cache
 
-from Combat.Fight.effect_options import (
-    _REPEATS_THE_SAVE,
-    _inflicted_condition,
-    _read_gain,
+from Combat.Fight.picker.effect_text import (
+    REPEATS_THE_SAVE,
+    inflicted_condition,
+    read_gain,
 )
 from Combat.Fight.monster_actions import (
     ACTION_SECTIONS,
@@ -346,7 +346,7 @@ def _outcome_condition(
     for rider in riders:
         # Its own effect gives it, as the attack hits.
         text = text.replace(rider.text, "")
-    condition, _, until, _ = _inflicted_condition(text)
+    condition, _, until, _ = inflicted_condition(text)
     return condition, until
 
 
@@ -378,7 +378,7 @@ def _save_effect(name: str, description: str, save: re.Match) -> CombatEffect:
         save_ability=Ability(reading.save_ability),
         dc=reading.save_dc,
         half_on_success=reading.half_on_save,
-        repeat_save=bool(_REPEATS_THE_SAVE.search(text)),
+        repeat_save=bool(REPEATS_THE_SAVE.search(text)),
         damage=reading.damage,
         conditions=(_condition(condition, until),) if condition else (),
         spends_use=False,
@@ -430,7 +430,7 @@ def read_effects(name: str, description: str) -> tuple[CombatEffect, ...]:
     condition, until = _outcome_condition(description, is_attack, reading.riders)
     gain = None
     if not (reading.has_own_roll):
-        gain = _read_gain(description, ())
+        gain = read_gain(description, ())
     forced = _SAVE.search(description) if is_attack else None
     # A save its hit forces has its own area (the Dao's Earth Burst).
     area = read_combat_area(
@@ -457,7 +457,7 @@ def read_effects(name: str, description: str) -> tuple[CombatEffect, ...]:
         save_ability=Ability(reading.save_ability) if is_save else None,
         dc=reading.save_dc if is_save else None,
         half_on_success=is_save and reading.half_on_save,
-        repeat_save=is_save and bool(_REPEATS_THE_SAVE.search(description)),
+        repeat_save=is_save and bool(REPEATS_THE_SAVE.search(description)),
         attack_bonus=reading.to_hit,
         damage=reading.damage,
         healing=(

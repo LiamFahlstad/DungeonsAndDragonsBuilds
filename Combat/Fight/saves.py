@@ -134,7 +134,7 @@ class CustomEffect:
     repeat_save: bool = False
     # Totals rolled at the table, by the combatant's id(); the rest are rolled.
     typed_totals: dict[int, int] = field(default_factory=dict)
-    # What it was picked as in the dialog (effect_options.py), if it was: the
+    # What it was picked as in the dialog (picker/), if it was: the
     # source uses it up (a spell cast, a feature's use, a monster's recharge)
     # along with the rest. Defined below, as effect_options needs this module.
     pick: "EffectOption | None" = None

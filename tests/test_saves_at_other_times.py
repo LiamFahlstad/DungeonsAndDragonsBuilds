@@ -24,7 +24,7 @@ from PyQt6.QtWidgets import QDialog, QMessageBox
 from CharacterContent.Spells.SpellFactory import SpellFactory
 from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
 from Combat.Effects.active_effects import find_effect, repeat_saves
-from Combat.Fight.effect_options import spell_options
+from Combat.Fight.picker.spell_rows import spell_options
 from Combat.Fight.picked import picked_effect
 from Combat.Fight.repeat_saves import reminder
 from Model.Content.CombatEffect import CombatEffect, EffectRoll, RepeatSave

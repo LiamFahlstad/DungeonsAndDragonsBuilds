@@ -19,21 +19,109 @@ from dataclasses import replace
 
 import attr
 
+from Combat.Definitions import ActionCost
 from Core.Dice import Dice
 from Core.Weapons import WeaponDamageRolls
 from Model.Content.CombatEffect import WeaponAttack
+from Model.Content.CombatTriggers import TriggerAim, TriggerEvent
+from Model.Content.UnarmedStrikeEffects import (
+    UNARMED_STRIKE_RULES,
+    unarmed_strike_effects,
+)
 from Model.Content.Weapon import AbstractWeapon
-from Model.Content.WeaponMasteryEffects import mastery_note
+from Model.Content.WeaponMasteryEffects import (
+    MASTERY_RULES,
+    mastery_effects,
+    mastery_note,
+)
 
-from .attack_action import attack_action_cost
-from .monster_actions import DamageRoll
-from .saves import ATTACK_ROLL, WEAPON, EffectOption, condition_names, damage_text
+from ..attack_action import attack_action_cost
+from ..monster_actions import DamageRoll
+from ..saves import ATTACK_ROLL, EffectOption, WEAPON, condition_names, damage_text
+from ..wild_shape import current_form
+from .described import described_option
+from .row_line import UNKNOWN_BONUS
+
+
+def weapon_options(char: dict, weapon: AbstractWeapon, sheet) -> list[EffectOption]:
+    """A weapon's row, then its mastery's when char has that mastery, or an
+    Unarmed Strike's Grapple and Shove rows."""
+    return [
+        weapon_option(char, weapon, sheet),
+        *_mastery_options(char, weapon, sheet),
+        *_shove_options(char, weapon, sheet),
+    ]
+
+
+def _shove_options(char: dict, weapon: AbstractWeapon, sheet) -> list[EffectOption]:
+    """An Unarmed Strike's Grapple and Shove, a row for each choice
+    (Model/Content/UnarmedStrikeEffects.py): "Unarmed Strike: Shove (push)"
+    moves its target 5 feet on the battle map (arena step 21), and the
+    Grapple's target names its grappler (step 22). Each is one of the
+    Attack action's attacks, costing the Action as the weapon's row does."""
+    if sheet is None or not weapon.is_unarmed_strike:
+        return []
+    acted = char.get("action_uses", {}).get(ActionCost.ACTION, 0) > 0
+    return [
+        described_option(
+            char,
+            effect,
+            name=weapon.name,
+            kind=WEAPON,
+            tooltip=UNARMED_STRIKE_RULES,
+            action_cost=None if acted else ActionCost.ACTION,
+        )
+        for effect in unarmed_strike_effects(weapon, sheet)
+    ]
+
+
+def _mastery_options(char: dict, weapon: AbstractWeapon, sheet) -> list[EffectOption]:
+    """The row of the weapon's mastery property, if char has its mastery
+    (Model/Content/WeaponMasteryEffects.py): "Longsword: Sap", which the
+    simulator applies or asks about as the weapon hits or misses (6.9). It
+    spends nothing: the attack did. Its summary says when, as a monster's
+    rider's does ("on a hit, deals damage")."""
+    mastery = weapon.mastery
+    if sheet is None or mastery is None or not has_mastery(char, weapon):
+        return []
+    options = []
+    for effect in mastery_effects(weapon, sheet):
+        option = described_option(
+            char,
+            effect,
+            name=weapon.name,
+            kind=WEAPON,
+            tooltip=MASTERY_RULES[mastery],
+            weapon_attack=effect.roll == "attack" or None,
+        )
+        trigger = effect.trigger
+        assert trigger is not None
+        when = ["on a miss" if trigger.event is TriggerEvent.MISS else "on a hit"]
+        if trigger.needs_damage:
+            when.append("deals damage")
+        if trigger.largest_target is not None:
+            when.append(f"{trigger.largest_target.value} or smaller")
+        if trigger.once_per_turn:
+            when.append("once per turn")
+        if trigger.aim is TriggerAim.ANOTHER:
+            when.append("another creature")
+        options.append(
+            replace(option, summary=f"{option.summary}  {', '.join(when)}".strip())
+        )
+    return options
+
+
+def wielded_weapons(char: dict) -> list[AbstractWeapon]:
+    """The weapons char attacks with: a player's own, but none in a Wild
+    Shape form, whose limbs handle objects instead (Wild Shape); the form's
+    attacks are among its actions."""
+    if current_form(char) is not None:
+        return []
+    return char.get("_weapons_objects") or []
+
 
 # What an ExtraDamage's note says when the weapon doesn't always deal it.
 _NOT_ALWAYS = re.compile(r"\b(?:activate|chosen|when|while|if|only)\b", re.IGNORECASE)
-# What a described attack row says when nobody's spell attack bonus is known,
-# which a weapon row's bonus makes untrue.
-UNKNOWN_BONUS = "The attack bonus isn't known: set it."
 
 
 def has_mastery(char: dict, weapon: AbstractWeapon) -> bool:

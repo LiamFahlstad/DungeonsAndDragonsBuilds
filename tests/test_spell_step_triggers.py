@@ -27,7 +27,8 @@ from Builds.Characters.Y2024_Bard_Valor_Clover import (
 )
 from CharacterContent.Spells.SpellClasses.Cantrips import GreenFlameBlade
 from CharacterContent.Spells.SpellClasses.Level1 import IceKnife
-from Combat.Fight.effect_options import effect_options, triggered_rows
+from Combat.Fight.picker.effect_options import effect_options
+from Combat.Fight.picker.trigger_rows import triggered_rows
 from Combat.Effects.firings import TriggerChoice, TriggerMode
 from Combat.Effects.outcomes import AttackOutcome, UsesOutcome
 from Combat.Effects.triggers import outcome_firings

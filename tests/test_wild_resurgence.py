@@ -6,7 +6,8 @@ hand."""
 
 from Combat.Definitions import Phase
 from Combat.Fight.asker import ScriptedAsker
-from Combat.Fight.effect_options import EffectOption, effect_options
+from Combat.Fight.picker.effect_options import effect_options
+from Combat.Fight.saves import EffectOption
 from Combat.Fight.effects_given import regain_feature_uses
 from Combat.Fight.fight import Fight
 from Combat.Fight.logger import RecordingLogger

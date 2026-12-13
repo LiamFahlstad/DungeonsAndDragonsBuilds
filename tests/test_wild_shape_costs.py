@@ -14,7 +14,8 @@ transforming into a beast form, and you gain temporary hit points equal to
 
 from Combat.Definitions import Phase
 from Combat.Fight.asker import ScriptedAsker
-from Combat.Fight.effect_options import EffectOption, effect_options
+from Combat.Fight.picker.effect_options import effect_options
+from Combat.Fight.saves import EffectOption
 from Combat.Fight.fight import Fight
 from Combat.Fight.logger import RecordingLogger
 from Combat.Fight.new_combatant import combatant_from_character

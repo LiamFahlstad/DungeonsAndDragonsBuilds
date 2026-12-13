@@ -68,9 +68,9 @@ from Combat.Fight.monster_actions import (
 from .player_server import PLAYER_PORT
 from Combat.Fight.resources import legendary_resistance_lack, spend_monster_action
 from .conditions_mixin import hit_rider
-from Combat.Fight.effect_options import (
+from Combat.Fight.picker.monster_rows import monster_action_options
+from Combat.Fight.picker.trigger_rows import (
     badge_trigger_row,
-    monster_action_options,
     trigger_option,
     triggered_rows,
 )

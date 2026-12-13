@@ -14,7 +14,7 @@ from Combat.Arena.movement import MOVED_KEY
 from Combat.Arena.arena import POSITION_KEY
 from Combat.Arena.geometry import Cell
 from Combat.Fight.moves import MoveKind
-from Combat.Fight.effect_options import effect_options
+from Combat.Fight.picker.effect_options import effect_options
 from Combat.Logs.encounter_log import PLAYER_FIGHT_KEYS
 from Combat.Effects.firings import OpportunityAttack
 from Combat.Logs.files import read_json

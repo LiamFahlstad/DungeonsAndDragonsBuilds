@@ -24,7 +24,7 @@ from Builds.Examples.Y2024_Fighter_ArcaneArcher_SylvaineFarshot import (
 from CharacterContent.Features.ClassFeatures.Fighter.FighterFeatures import (
     Indomitable,
 )
-from Combat.Fight.effect_options import triggered_rows
+from Combat.Fight.picker.trigger_rows import triggered_rows
 from Combat.Fight.saves import CustomEffect, save_modifier
 from Combat.Effects.firings import TriggerChoice, TriggerMode
 from Combat.Effects.outcomes import FailedSaveOutcome

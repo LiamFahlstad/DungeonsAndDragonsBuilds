@@ -31,7 +31,7 @@ from CharacterContent.Features.SubClassFeatures.Wizard.WizardEvokerFeatures impo
 from CharacterContent.Spells.SpellFactory import ClassSpell
 from Core.Definitions import Ability, Condition, DamageType
 from Model.Content.ActionType import ActionType
-from Combat.Fight.effect_options import feature_options
+from Combat.Fight.picker.feature_rows import feature_options
 from Model.Content.CombatAdjustments import (
     PARENT,
     AddDamage,

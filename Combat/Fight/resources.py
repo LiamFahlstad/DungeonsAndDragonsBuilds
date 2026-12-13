@@ -26,7 +26,8 @@ from .saves import FEATURE, SPELL, STANDARD_ACTION, CustomEffect
 from .spells import log_spell_cast
 from .stats import _default_stats, increment_named_stat
 from .step import Step
-from .effect_options import has_slots, row_uses_most, spell_slot_choices
+from .picker.costs import has_slots, spell_slot_choices
+from .picker.feature_rows import row_uses_most
 from .monster_actions import (
     MonsterAction,
     is_spent,

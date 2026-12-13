@@ -130,7 +130,8 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 |---|---|---|---|---|
 | `Combat/Arena/` | 13 files, ~3,600 lines | 44 | step 12 (names) only | **Done** (2026-12-09, R25): 17 files, 3,993 lines |
 | `Combat/Effects/` | 10 files, ~3,200 lines | 52 | step 9a (splits `modifiers.py`, `triggers.py`), step 12b (`Effects/` name, Q17) | **Done but Step 5** (2026-12-09, R13): 19 files, 3,527 lines, 46.8 signals /kloc; Step 5 waits for the UI plan's 5.4, the request-side duration for Q8 |
-| `Combat/Fight/` | 39 files, ~10,000 lines | 49 | step 5.4 is still moving code in | Not inventoried |
+| `Combat/Fight/` | 39 files, ~10,000 lines | 49 | step 5.4 is still moving code in | Not inventoried, but for its picker (next row) |
+| `Combat/Fight/`'s picker (`effect_options.py`, `weapon_rows.py`, `trigger_rows.py`, `row_notes.py`) | 4 files, 2,278 lines | in `Fight/`'s | none: 5.4 reads it, between slices | **In progress** (2026-12-13, R50) |
 | `Combat/` loose modules (`Summons.py`, `EncounterLogs.py`, `EncounterDifficulty.py`, `WildShape.py`, `Combatants.py`, `EncounterConfig.py`, `PlayerCombatant.py`, `PlayerLog.py`, `PartyAllies.py`, `Scenario*.py`, `Campaign.py`, `LogFiles.py`, `Definitions.py`) | 16 files, ~3,100 lines | 21 | step 10b moves them into packages: this area's Step 1 does it (R26) | **Done** (2026-12-13, R37): `Logs/`, `Encounters/`, `Data/` (14 files) and three `Fight/` modules, 3,037 lines |
 | `Combat/Campaigns/` | 7 files, ~500 lines | 2 | step 10 touches its content | **Done** (2026-12-13, R48): 4 files, 499 lines (the three `campaign.py` gone) |
 | `Combat/Tools/` | 9 files, ~2,900 lines | 12 | step 11f, step 12 | **Done** (2026-12-13, R45): 10 files, 3,146 lines (`monster_stats.py` new) |
@@ -196,6 +197,16 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Campaigns | 2 | The party without Obmar by his builder | **Done** 2026-12-13 |
 | Campaigns | 3 | Each campaign made in one place | **Done** 2026-12-13 (R47): three `campaign.py` gone |
 | Campaigns | 4 | Close the area: full suite, review | **Done** 2026-12-13 (R48) |
+| Picker | 0 | Safety net: goldens, test and pyright baseline | **Done** 2026-12-13 |
+| Picker | 1 | Into a `Fight/picker/` package (the UI plan's 9a) | **Done** 2026-12-13 (R51): `effect_options.py` 1,936 → 179 lines beside ten modules, the longest `effect_text.py` 502 |
+| Picker | 2 | One rule, one place: a feature by name, a row's own uses, actions by name, `EffectRoll` members | Not started |
+| Picker | 3 | Action costs by member (CS-046's picker part) | Not started |
+| Picker | 4 | Named records for the results | Not started |
+| Picker | 5 | Types for the parameters | Not started |
+| Picker | 6 | Text built from values | Not started |
+| Picker | 7 | The described row in named parts | Not started |
+| Picker | 8 | Docstrings say what and when | Not started |
+| Picker | 9 | Close the area: full suite, review, smells | Not started |
 
 ## Area: Combat/Effects/
 
@@ -1893,6 +1904,201 @@ still listed a `Campaign.py` in each campaign folder (twice), and CS-062
 still named `players.py` as one of its readers (a note now says Step 2
 removed it; the smell stays open for its other readers).
 
+## Area: Combat/Fight/'s picker
+
+A sub-area of `Combat/Fight/` (R50): what the Custom Effect picker offers,
+which the UI plan's 5.4 doesn't move. The rest of `Fight/` waits for 5.4.
+
+**Files:** `Combat/Fight/effect_options.py` (1,936 lines) and the three
+pieces cut off it at its line cap, `weapon_rows.py` 212, `trigger_rows.py`
+67 and `row_notes.py` 63; and the importers of what moves (8 UI modules, 6
+`Fight/` modules, about 55 tests, the `combat-effects` skill and two agent
+prompts). **Baseline commit:** `2bda19df`. **Claimed** 2026-12-13: no
+uncommitted work. The UI plan's 5.4 is between slices (R46 done); its next
+ones (`_apply_effect_to_targets`, the attack roll's resolution, the
+triggers) read `EffectOption` and call `triggered_rows`, so each step here
+lands as one commit before 5.4 moves on.
+
+**Safety net (Step 0, done 2026-12-13):**
+- *Goldens.* `tests/test_picker_rows.py` holds every row of each campaign
+  party member, of the homebrew monsters with described abilities and of
+  every spell with combat effects, field by field. It is the snapshot.
+- *Tests* (1,897 passed, 126 s): the 62 test files that import
+  `effect_options`, `weapon_rows`, `row_notes`, `trigger_rows` or
+  `monster_effect_text`, with `test_layering`, `test_combat_ui_structure`
+  and `test_text_readers` (the list: `grep -l -E
+  "effect_options|weapon_rows|row_notes|trigger_rows|monster_effect_text"
+  tests/*.py`, plus those three).
+- *pyright:* `./typecheck.sh Combat/Fight`: 0 errors.
+
+### Findings
+
+Lines in `effect_options.py` as of `2bda19df`.
+
+| # | Problem | Where | Principle | Step |
+|---|---------|-------|-----------|------|
+| K1 | One module, eleven jobs: reading rules text, slots and action costs, a row's line, spell rows, monster rows, weapon rows, feature rows, a described effect's row, the categories, how far a pick reaches, triggered rows. It is over the 1,000-line limit (allowlisted "split in 9a"), and `weapon_rows.py`, `trigger_rows.py` and `row_notes.py` were cut off it at its cap | the whole file | P10 | 1 |
+| K2 | Private names imported across modules: `_REPEATS_THE_SAVE`, `_inflicted_condition`, `_read_gain` (by `monster_effect_text.py`), `_spell_named` (by `arena_mixin.py` and four tests), `_described_feature_options` (by a test) | `monster_effect_text.py:17`, `arena_mixin.py` | P10 | 1 |
+| K3 | One rule written twice: a feature of char's by name (`owned_feature`, and again inside `_trigger_row_uses`); the uses left of a row that counts its own (three times); char's actions by their name alone (`effect_options` lets the first of a name win, `opportunity_attack_row` the last) | `:1885`, `:1916`; `:1284`, `:1931`, `:1148`; `:1614`, `:1699` | P13 | 2 |
+| K4 | `CombatEffect.roll`, the `EffectRoll` enum, compared with the text `"save"` and `"attack"` (CS-047's picker half); `monster_actions.py` compares it with the members | `:727`, `:728`, `:915`, `:1123`, `:1359`, `:1360` | P5 | 2 |
+| K5 | Action costs matched by their text (CS-046): `FEATURE_ACTION_COSTS` is keyed by `ActionType`'s text, and `casting_time_cost` keeps a `CastingTimeType`'s text when it is `in ACTION_COSTS`; both return `str` | `:111`, `:117`, `:592`, `:601`, `:1410` | P5 | 3 |
+| K6 | Results that travel as positional tuples: `_inflicted_condition` (four), `_joined_rolls` and `_damage_of_the_roll` (three), `_effect_amounts` (four), `_spells_it_casts` (three, its spell typed `object`), `_availability` (two), `spell_slot_choices` (a label and a level) | `:322`, `:357`, `:385`, `:1505`, `:920`, `:842`, `:567` | P4 | 4 |
+| K7 | Untyped parameters: `spell`, `feature`, `parent` and `sheet` throughout; `_spell_named` returns an untyped value and `_spells_by_name` a bare `dict`; `_described_option(**fields)` passes anything on to `EffectOption` | throughout; `:1349` | P5 | 5 |
+| K8 | Text unpicked after it is built: `_without_slot_note` removes with a regex the slot note that `spell_options` wrote, `_monster_spell_option` swaps the damage inside a finished summary with `str.replace`, and a weapon row cuts `UNKNOWN_BONUS` out of its spell's note | `:1005`, `:984`, `weapon_rows.py:178` | P7 | 6 |
+| K9 | `_described_option` is 142 lines doing three jobs (the roll's numbers, the row's line and notes, the option's fields), and it builds an `EffectText`, the text reader's record, only to hand four of its fields to `_roll_summary` and `_unknown_number_notes` | `:1331`, `:1379` | P10, P3 | 7 |
+| K10 | Docstrings and comments carry plan history ("arena step 21", "step 22", "(6.9)", "DI-121", "DI-081", "arena step 24", "step 9.11", "at its line cap", plan paths) | `:1087`, `:1109`, `:1266`, `:1613`, `:1712`, `weapon_rows.py:1`, `trigger_rows.py:1` | P11 | 8 |
+
+Not in scope (and why):
+- **The rest of CS-047** (`EffectOption.kind`, `.roll` and `.amount_kind`
+  as enums): they are defined in `saves.py` and compared about 80 times in
+  `Fight/` and the UI's apply path, which 5.4 moves next. The Fight area
+  does it.
+- **`PactSlot`**, an `int` subclass that carries "paid with Pact Magic":
+  its readers spend slots (`Fight/resources.py`, `spells_mixin.py`), on
+  5.4's path. The Fight area.
+- **`EffectText` and the text readers**: the explicit-attributes plan's
+  Phase 5 retires them as content gets described; `test_text_readers`
+  lists the regexes. Step 1 only moves them.
+- **`monster_actions.py` and `monster_effect_text.py`**: the turn column
+  and the tools read them too. The Fight area decides whether they join
+  `picker/`.
+- **`EffectOption.until` as a `(str, str)`**: Q8. **`char: dict`**: Q3.
+
+### Step 1: Into a `Fight/picker/` package
+
+**Goal:** K1, K2 (the UI plan's 9a for `effect_options.py`).
+- `Combat/Fight/picker/`, one module per job, each named so it clashes
+  with no other module in `Combat/` (`Arena/ranges.py` and `Fight/spells.py`
+  exist):
+
+  | Module | What | From |
+  |---|---|---|
+  | `effect_text.py` | reading an effect from its rules text: the regexes, `HitPointGain`, `EffectText`, `read_effect_text`, upcast and cantrip dice | `:107-551` |
+  | `costs.py` | what a row costs: `PactSlot`, the slots to pay with, the action a spell or feature takes | `:553-604` |
+  | `row_line.py` | a row's line and the notes on its numbers: `roll_summary`, `amount_text`, `unknown_number_notes`, `with_modifier`, `gain_note`, `character_level` | `:282-303`, `:638-681` |
+  | `described.py` | a row from a `CombatEffect`: `described_option` and its amounts and condition notes | `:1331-1587` |
+  | `spell_rows.py` | spell rows, the caster's DC, bonus and modifier, `spell_named` | `:607-635`, `:684-840`, `:934-941` |
+  | `monster_rows.py` | a stat block's rows | `:842-1072` (but `_spell_named`) |
+  | `weapon_rows.py` | moved; gains the weapon, mastery and Shove rows and `wielded_weapons` | `:1074-1140`, `:1677-1683` |
+  | `feature_rows.py` | feature rows and their uses | `:1142-1328` |
+  | `effect_options.py` | moved; keeps the categories, `effect_options`, the standard actions, the Opportunity Attack and area rows | `:98-105`, `:1589-1726` |
+  | `pick_ranges.py` | how far a pick reaches | `:1729-1779` |
+  | `trigger_rows.py` | moved; gains the triggered rows, a badge's row, regained uses | `:1782-1936` |
+  | `row_notes.py` | moved as it is | |
+
+- A private name another module reads becomes public (no underscore).
+  `picker/__init__.py` lists the modules; it re-exports nothing.
+- Importers change in the same commit; `test_text_readers`' keys follow
+  the regexes; the file-size allowlist loses its entry; the
+  `combat-effects` skill, its script and the two agents name the new
+  paths. The plans' history keeps the old ones.
+
+**Verify:** every moved definition's syntax tree is the old one but for
+the renames (a scratchpad script); the picker goldens; the 62 test files;
+pyright on `Combat/Fight` and `Combat/CombatUIQt`.
+**Status:** done 2026-12-13, as designed but for one move (R51).
+`Combat/Fight/picker/` has the twelve modules (2,473 lines; the longest
+`effect_text.py` 502, then `described.py` and `weapon_rows.py` 300).
+`UNKNOWN_BONUS` moved from `weapon_rows.py` to `row_line.py`, since
+`described` reads it through `row_line` and `weapon_rows` reads
+`described`: in `weapon_rows` it made an import cycle. Sixteen names went
+public: `REPEATS_THE_SAVE`, `ANY_UPCAST`, `CANTRIP_STEP`,
+`inflicted_condition`, `read_gain`, `upcast_dice`, `with_cantrip_level`,
+`roll_summary`, `unknown_number_notes`, `with_modifier`,
+`character_level`, `described_option`, `spell_named`, `NAME_ALONE`,
+`weapon_options` (beside the weapon's own `weapon_option`, as
+`spell_options` sits beside `spell_option`) and
+`described_feature_options`. 46 importers changed (9 UI modules, 6 in
+`Fight/`, 31 tests; five took `EffectOption` or `MONSTER_ACTION`, which
+`effect_options` only imported, from `saves`), and the `combat-effects`
+skill's script, which had `effect_options as eo`. All 138 moved
+definitions have the old syntax tree but for the renames. The picker
+goldens are unchanged; 1,897 tests pass; pyright is clean on
+`Combat/Fight`, `Combat/CombatUIQt` and the skill's script.
+
+### Step 2: One rule, one place
+
+**Goal:** K3, K4.
+- `_trigger_row_uses` finds its feature with `owned_feature`.
+- `own_uses(char, name, most) -> Uses`: the uses left of a row that
+  counts its own, read by the three places.
+- `actions_by_name(actions)`, the first of a name winning (the rule
+  `effect_options` already keeps for DI-081), read by `effect_options`
+  and `opportunity_attack_row`. The second changes only for two Actions of
+  one name; check that no stat block has that.
+- `EffectRoll.SAVE` and `EffectRoll.ATTACK` instead of the text.
+
+**Verify:** goldens; the picker tests; pyright.
+**Status:** not started.
+
+### Step 3: Action costs by member
+
+**Goal:** K5, CS-046's picker part.
+- `FEATURE_ACTION_COSTS: dict[ActionType, ActionCost]` and
+  `CASTING_TIME_COSTS: dict[CastingTimeType, ActionCost]`, read with
+  `.get(member)`; `feature_action_cost` and `casting_time_cost` return
+  `ActionCost | None`. `ACTION_COSTS` goes if nothing else reads it.
+  Find out first why `casting_time_cost` catches `ValueError`.
+- `EffectOption.action_cost` typed `ActionCost | None`. `CustomEffect`,
+  `resources.py` and `StepResult.spent` stay `str` for the Fight area;
+  `ActionCost` is a `StrEnum`, so they take it as they are.
+
+**Verify:** goldens; the picker tests; pyright.
+**Status:** not started.
+
+### Step 4: Named records for the results
+
+**Goal:** K6. Frozen dataclasses: `InflictedCondition`, `RollDamage`
+(rolls, what follows, whether it adds the modifier), `EffectAmounts`,
+`SpellCast` (its spell a `Spell`), `RowName` (name, greyed out),
+`SlotChoice` (label, level). Readers change in the same commit, the
+dialog's and `resources.py`'s of `spell_slot_choices` too.
+
+**Verify:** goldens; the picker tests; pyright.
+**Status:** not started.
+
+### Step 5: Types for the parameters
+
+**Goal:** K7. `spell: Spell`, `feature` and `parent: Feature`, `sheet:
+Character | None`, checked against the layering test first;
+`spells_by_name() -> dict[str, Spell]`; `described_option` takes the
+fields it passes on by name.
+
+**Verify:** goldens; the picker tests; pyright on `Combat/Fight` and
+`Combat/CombatUIQt`.
+**Status:** not started.
+
+### Step 6: Text built from values
+
+**Goal:** K8. A monster's spell row is built without the slot note
+instead of having it cut out, and its summary is built from the rolls at
+its level instead of being patched.
+
+**Verify:** goldens; the picker tests.
+**Status:** not started.
+
+### Step 7: The described row in named parts
+
+**Goal:** K9. `described_option` calls named parts for the roll's numbers,
+the line and the notes; `roll_summary` and `unknown_number_notes` take
+the values they read, not an `EffectText`.
+
+**Verify:** goldens; the picker tests; pyright.
+**Status:** not started.
+
+### Step 8: Docstrings say what and when
+
+**Goal:** K10, and the module headers say what each module holds.
+
+**Verify:** the syntax trees are identical but for docstrings; tests.
+**Status:** not started.
+
+### Step 9: Close the area
+
+Full suite; a `code-reviewer` pass on the area's commits; close the code
+smells it fixed (CS-046 and CS-047 get notes on what is left).
+**Status:** not started.
+
 ## Area template
 
 Copy this section for an area when it is taken on.
@@ -2027,6 +2233,21 @@ Not in scope (and why): ...
 - 2026-12-07: skeleton written from the MonsterAbilities cleanup (Steps 0-10).
   Principles P1-P12, the Signals table, the process and the area list.
   No area is inventoried yet.
+- 2026-12-13, R50: with every area Decision 3 allows done, `Fight/`'s
+  picker is claimed as a sub-area (main session). The process allows
+  splitting an area and working between the UI plan's slices; 5.4's next
+  slices read the picker's rows but don't move its code, and it holds
+  the largest Qt-free file left (`effect_options.py`, 1,936 lines, which
+  the UI plan's 9a splits). Step 0 done, findings K1-K10, Steps 1-9
+  designed.
+- 2026-12-13, R51: Picker Step 1 done. `UNKNOWN_BONUS` (the note a
+  described attack row gives when nobody's bonus is known) went to
+  `row_line.py` instead of staying in `weapon_rows.py`, which would have
+  made `described` → `row_line` → `weapon_rows` → `described` a cycle.
+  The split script also showed `_ANY_UPCAST` and `_with_cantrip_level`
+  crossing modules, which the design's list missed. The UI plan's 9a row
+  for `effect_options.py` is done by it; its file-size allowlist entry is
+  gone.
 - 2026-12-08, R1: Q2 settled by counting. A scratchpad script counts the
   Signals table's patterns per area (per 1,000 lines: Effects 52, Fight 49,
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also

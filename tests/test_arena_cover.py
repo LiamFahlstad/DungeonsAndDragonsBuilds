@@ -28,7 +28,8 @@ from Combat.Arena.cover import (
 from Combat.Arena.geometry import SQUARE_GRID, Cell
 from Combat.Arena.lasting import area_record, record_origin
 from Combat.Arena.terrain import Ground, MapObject, Spot
-from Combat.Fight.effect_options import _spell_named, read_effect_text
+from Combat.Fight.picker.effect_text import read_effect_text
+from Combat.Fight.picker.spell_rows import spell_named
 from Combat.Effects.armor_class import armor_class
 from Combat.Effects.roll_plans import RollBonus, save_plan
 from Core.Definitions import CreatureSize
@@ -240,7 +241,7 @@ def ignores_cover(text: str) -> bool:
 
 
 def test_sacred_flame_and_the_bypass_cover_feats_ignore_cover():
-    sacred_flame = _spell_named("Sacred Flame").combat_effects()
+    sacred_flame = spell_named("Sacred Flame").combat_effects()
     assert [effect.ignores_cover for effect in sacred_flame] == [True]
     assert ignores_cover(
         "The target gains no benefit from Half Cover or Three-Quarters Cover"

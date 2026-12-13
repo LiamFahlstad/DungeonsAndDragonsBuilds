@@ -82,7 +82,7 @@ class Uses:
 @dataclass(frozen=True)
 class TriggerRow:
     """A row a combatant has with a trigger, as the picker builds it for
-    them now (effect_options.triggered_rows): its name, what it gives (the
+    them now (picker/trigger_rows.py's triggered_rows): its name, what it gives (the
     conditions by name, and a line saying what it does: "Prone"), its uses
     (left, at most) if it spends counted ones, whether using it costs
     anything (a use, a cast, a Reaction), and the picker's row itself, which

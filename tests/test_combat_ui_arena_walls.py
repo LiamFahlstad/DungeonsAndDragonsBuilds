@@ -13,7 +13,7 @@ from Combat.Arena.arena import POSITION_KEY
 from Combat.Arena.areas import AreaShape
 from Combat.Arena.geometry import Cell
 from Combat.Arena.lasting import AREA_KEY, AreaPrompt, lasting_areas
-from Combat.Fight.effect_options import effect_options
+from Combat.Fight.picker.effect_options import effect_options
 from Combat.Encounters.basic_stat_blocks import Pirate
 from Combat.Logs.encounter_log import TURN_PREFIX
 from Combat.Monsters.CR_1.monsters import Tiger

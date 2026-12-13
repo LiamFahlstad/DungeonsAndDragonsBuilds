@@ -55,7 +55,7 @@ rubric for every field and its Features section.
 - **Never edit** anything else in a feature class (its text, `apply()`,
   uses, tags, `origin`), `Model/Content/CombatEffect.py`,
   `Model/Content/CombatModifiers.py`, `Model/Content/Feature.py`,
-  `Model/Content/CombatAdjustments.py`, `effect_options.py`, the combat
+  `Model/Content/CombatAdjustments.py`, `Combat/Fight/picker/`, the combat
   UI, spell classes or any test. A note you write for a third feature or
   spell is a missing field (`combat_effects.py notes`): report it.
 - Don't replace effects a feature already has unless your task says to fix

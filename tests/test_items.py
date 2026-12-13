@@ -29,7 +29,7 @@ from Builds.Characters.Y2024_Monk_Elements_KiviJatti import (
 from CharacterContent.Items.Items import Potions
 from CharacterContent.Items.Items.Potions import USED_UP
 from Combat.Definitions import ActionCost
-from Combat.Fight.effect_options import FEATURES, effect_options
+from Combat.Fight.picker.effect_options import FEATURES, effect_options
 from Combat.Fight.picked import picked_effect
 from Combat.Monsters.CR_2.monsters import Ogre
 from Combat.Fight.new_combatant import combatant_from_character

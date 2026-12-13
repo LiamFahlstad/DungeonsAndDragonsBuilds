@@ -23,7 +23,7 @@ from CharacterContent.Spells.SpellFactory import SpellFactory
 from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
 from Combat.Definitions import ActionCost
 from Combat.Effects.active_effects import find_effect
-from Combat.Fight.effect_options import spell_options
+from Combat.Fight.picker.spell_rows import spell_options
 from Combat.Fight.picked import picked_effect
 from Core.Definitions import DamageType
 from Model.Content.CombatModifiers import ExtraDamageFrom

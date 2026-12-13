@@ -17,12 +17,12 @@ from Combat.Definitions import Action
 from Combat.Encounters.config import resolve_players
 from Combat.Logs.encounter_log import prepare_log, scenario_log_path
 from Combat.Monsters.CR_1.monsters import BrownBear, Tiger
-from Combat.Fight.effect_options import (
+from Combat.Fight.picker.effect_options import (
     ATTACKS,
     effect_options,
     opportunity_attack_row,
-    wielded_weapons,
 )
+from Combat.Fight.picker.weapon_rows import wielded_weapons
 from Combat.Fight.new_combatant import combatant_from_character
 from Combat.Encounters.scenario import CombatScenario
 from Combat.CombatUIQt.rest import _restore_feature_uses

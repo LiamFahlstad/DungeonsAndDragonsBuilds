@@ -15,14 +15,9 @@ import pytest
 from Model.Creatures.MonsterAbilities import MonsterAbility
 
 from CharacterContent.Spells.SpellFactory import DataSpell, SpellFactory
-from Combat.Fight.effect_options import (
-    ALL_SPELLS,
-    effect_options,
-    is_applicable,
-    read_effect_text,
-    spell_option,
-    spell_options,
-)
+from Combat.Fight.picker.effect_options import ALL_SPELLS, effect_options
+from Combat.Fight.picker.effect_text import read_effect_text
+from Combat.Fight.picker.spell_rows import is_applicable, spell_option, spell_options
 from Combat.Fight.saves import ATTACK_ROLL, HEALING, SAVING_THROW, TEMP_HP
 from Core.Definitions import Ability, Condition, DamageType
 from Core.Dice import coerce_steps

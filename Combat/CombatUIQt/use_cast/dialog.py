@@ -60,12 +60,9 @@ from ..effect_dialog_widgets import (
     section,
     target_roll_rows,
 )
-from Combat.Fight.effect_options import (
-    amount_text as _amount_text,
-    pick_attack_range,
-    pick_spell_range_ft,
-    spell_slot_choices,
-)
+from Combat.Fight.picker.costs import spell_slot_choices
+from Combat.Fight.picker.pick_ranges import pick_attack_range, pick_spell_range_ft
+from Combat.Fight.picker.row_line import amount_text as _amount_text
 from Combat.Fight.monster_actions import legendary_resistances_left
 from Combat.Fight.saves import (
     ABILITIES,

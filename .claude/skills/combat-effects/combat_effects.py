@@ -52,7 +52,12 @@ from CharacterContent.Spells.SpellFactory import (
     DataSpell,
     SpellFactory,
 )  # noqa: E402
-from Combat.Fight import effect_options as eo  # noqa: E402
+from Combat.Fight.picker.effect_text import (  # noqa: E402
+    CANTRIP_STEP,
+    read_effect_text,
+    upcast_dice,
+)
+from Combat.Fight.picker.spell_rows import spell_option  # noqa: E402
 from Core.Definitions import Ability, Condition  # noqa: E402
 from Model.Content.CombatAdjustments import Adjustment  # noqa: E402
 from Model.Content.CombatEffect import CombatEffect  # noqa: E402
@@ -234,7 +239,7 @@ def improved_reading(spell) -> dict:
 def draft_entry(spell) -> tuple[list, list[str]]:
     """A draft entry (one effect, as to_dict() data) read from the spell's
     text, and what to check about it."""
-    text = eo.read_effect_text(spell.description)
+    text = read_effect_text(spell.description)
     effect: dict = {}
     if text.is_attack:
         effect["roll"] = "attack"
@@ -245,7 +250,7 @@ def draft_entry(spell) -> tuple[list, list[str]]:
             effect["half_on_success"] = True
         if text.repeat_save:
             effect["repeat_save"] = True
-    upcast = eo._upcast_dice(text.damage, text.upgrades) if spell.level else ()
+    upcast = upcast_dice(text.damage, text.upgrades) if spell.level else ()
     damage = []
     for index, roll in enumerate(text.damage):
         part: dict = {"dice": roll.dice, "damage_type": roll.damage_type}
@@ -260,7 +265,7 @@ def draft_entry(spell) -> tuple[list, list[str]]:
         steps = dict(
             (at, dice)
             for upgrade in text.upgrades
-            for at, dice in eo._CANTRIP_STEP.findall(upgrade)
+            for at, dice in CANTRIP_STEP.findall(upgrade)
         )
         if set(steps) == {"5", "11", "17"}:
             damage[0]["cantrip"] = steps
@@ -511,8 +516,8 @@ def cmd_compare(args) -> int:
         if record is None:
             print(f"{spell.name}: no scraped record, no text reading to compare")
             continue
-        described = eo.spell_option(spell, CASTER)
-        read = eo.spell_option(record, CASTER)
+        described = spell_option(spell, CASTER)
+        read = spell_option(record, CASTER)
         differences = [
             f"{label}: checked {get(described)!r}, text {get(read)!r}"
             for label, get in _COMPARED
@@ -552,7 +557,7 @@ def walk_features(combatant: dict):
 
 
 def feature_state(feature, parent, effects) -> str:
-    """What the picker makes of a feature (effect_options.feature_options):
+    """What the picker makes of a feature (picker/feature_rows.feature_options):
     its described rows, none, or a row read from its text. An undescribed
     passive feature or extension has no row at all; an extension that is a
     way to use its parent (Radiance of the Dawn) wants combat effects, one

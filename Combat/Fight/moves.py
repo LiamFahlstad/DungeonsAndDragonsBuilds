@@ -45,7 +45,7 @@ from Model.Content.CombatEffect import CombatPush
 from Model.Content.StandardActions import DISENGAGE
 
 from .cascade import remove_condition
-from .effect_options import opportunity_attack_row
+from .picker.effect_options import opportunity_attack_row
 from .step import AreaEntered, Step
 
 

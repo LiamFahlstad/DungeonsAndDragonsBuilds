@@ -9,7 +9,7 @@ its owner (combat-effects plan Q63). The distance and the sight are fields
 
 import pytest
 
-from Combat.Fight.effect_options import badge_trigger_row
+from Combat.Fight.picker.trigger_rows import badge_trigger_row
 from Combat.Effects.active_effects import give_modifiers
 from Combat.Effects.firings import TriggerMode, TriggerRow
 from Combat.Effects.outcomes import AttackOutcome, DamageOutcome, KnockoutOutcome

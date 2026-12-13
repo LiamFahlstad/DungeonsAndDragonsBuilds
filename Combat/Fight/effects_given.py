@@ -56,7 +56,7 @@ from .cascade import (
     holder_of,
     keep_hit_points_in_maximum,
 )
-from .effect_options import regained_uses
+from .picker.trigger_rows import regained_uses
 from .gates import unaffected_text
 from .health import death_state, give_temp_hp
 from .player_knowledge import note_condition_immunity

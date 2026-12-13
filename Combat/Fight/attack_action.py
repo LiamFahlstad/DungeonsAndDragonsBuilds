@@ -7,7 +7,7 @@ once whenever you take the Attack action on your turn" (three times with Two
 Extra Attacks, four with Three): a weapon's row opens with Times at that
 many while its owner's Action is unspent this turn, the first of the Attack
 action's attacks, and at 1 after, as each further one costs nothing
-(effect_options._weapon_option). The GM can still change it. Action Surge:
+(picker/weapon_rows.py's weapon_option). The GM can still change it. Action Surge:
 "On your turn, you can take one additional action": using it gives back the
 turn's Action (Feature.gives_actions), so the next weapon row costs it and
 opens with every attack again.

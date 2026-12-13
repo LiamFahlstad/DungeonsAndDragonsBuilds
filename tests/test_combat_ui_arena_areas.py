@@ -23,7 +23,7 @@ from Combat.Arena.areas import AreaOfEffect, AreaShape
 from Combat.Arena.arena import POSITION_KEY
 from Combat.Arena.geometry import Cell
 from Combat.CombatUIQt.arena_mixin import ARENA_PAGE, CARDS_PAGE, area_reading
-from Combat.Fight.effect_options import _spell_named, spell_option
+from Combat.Fight.picker.spell_rows import spell_named, spell_option
 from Combat.Fight.saves import MONSTER_ACTION, SPELL, EffectOption
 from Combat.Encounters.basic_stat_blocks import Pirate
 from Combat.Monsters.CR_0.monsters import IceMephit
@@ -280,7 +280,7 @@ def test_the_bar_remembers_the_last_area_for_a_pick_without_one(fight, monkeypat
 
 def _spell_pick(name: str) -> EffectOption:
     """The picker's row for the spell `name`, cast by a caster with slots."""
-    return spell_option(_spell_named(name), {"name": "Caster"})
+    return spell_option(spell_named(name), {"name": "Caster"})
 
 
 def test_a_spells_area_and_range_are_its_classs():

@@ -1,0 +1,300 @@
+"""The picker row of a CombatEffect, for a spell, a feature's use, a
+monster's ability or a standard action: exactly what the effect says, and
+for what it leaves unset, its source's defaults; with its amounts at the
+user's level and the notes on what the form can't hold."""
+
+from collections.abc import Iterable
+
+import attr
+
+from Core.Dice import Dice, step_at
+from Model.Content.CombatArea import CombatArea
+from Model.Content.CombatEffect import CombatCondition, CombatDamage, CombatEffect
+from Model.Creatures.MonsterAbilities import AttackDistances
+
+from ..monster_actions import DamageRoll
+from ..saves import (
+    ATTACK_ROLL,
+    CONDITION_JOINER,
+    DAMAGE_AMOUNT,
+    EffectOption,
+    HEALING,
+    SAVING_THROW,
+    TEMP_HP,
+    damage_text,
+    known_save_dc,
+    known_spell_attack_bonus,
+)
+from .costs import FEATURE_ACTION_COSTS
+from .effect_text import EffectText
+from .row_line import roll_summary, unknown_number_notes
+from .row_notes import effect_notes
+
+
+def with_modifier(roll: DamageRoll, modifier: int) -> DamageRoll:
+    if roll.dice.is_zero:
+        # The modifier alone (Green-Flame Blade's fire before level 5).
+        return attr.evolve(roll, dice=Dice(bonus=max(modifier, 0)))
+    return attr.evolve(roll, dice=roll.dice + modifier)
+
+
+def character_level(char: dict) -> int:
+    return sum((char.get("class_levels") or {}).values())
+
+
+def described_option(
+    char: dict,
+    effect: CombatEffect,
+    *,
+    name: str,
+    kind: str,
+    tooltip: str,
+    default_dc: int | None = None,
+    default_bonus: int | None = None,
+    modifier: int | None = None,
+    level: int = 0,
+    duration_seconds: int | None = None,
+    action_cost: str | None = None,
+    concentration: bool = False,
+    spell_name: str = "",
+    lead: Iterable[str] = (),
+    lead_notes: Iterable[str] = (),
+    default_area: CombatArea | None = None,
+    **fields,
+) -> EffectOption:
+    """What a CombatEffect fills in, for a spell, a feature's use or a
+    monster's ability: exactly what it says, and for what it leaves unset, its
+    source's defaults (`default_dc`, `default_bonus`, `duration_seconds`,
+    `action_cost`, `concentration`, `default_area`: its spell's area), then
+    char's own known DC and spell attack bonus. `modifier` is the spellcasting ability modifier an amount
+    adds (None: not known), `level` the spell's (0: nothing upcasts). `lead`
+    goes before its numbers in the row (a feature's uses), `lead_notes` after
+    its own notes, and `fields` straight onto the EffectOption."""
+    is_save = effect.roll == "save"
+    is_attack = effect.roll == "attack"
+    ability = effect.save_ability.short_name if effect.save_ability else None
+    dc = None
+    if is_save:
+        dc = effect.dc if effect.dc is not None else default_dc
+        dc = dc if dc is not None else known_save_dc(char)
+    bonus = None
+    if is_attack:
+        bonus = (
+            effect.attack_bonus if effect.attack_bonus is not None else default_bonus
+        )
+        bonus = bonus if bonus is not None else known_spell_attack_bonus(char)
+    char_level = character_level(char)
+    rolls, upcast, amount_kind, amount_notes = _effect_amounts(
+        effect, level, char_level, modifier
+    )
+    conditions = effect.conditions
+    first = conditions[0] if conditions else None
+    shown_name = effect.name or name
+    text = EffectText(
+        ability=ability,
+        is_attack=is_attack,
+        half_on_save=effect.half_on_success,
+        # A badge of its own name says nothing more in its row.
+        condition=CONDITION_JOINER.join(
+            c.name for c in conditions if c.name not in (shown_name, name)
+        ),
+    )
+    notes = effect_notes(effect)
+    for damage in effect.damage:
+        if damage.damage_type is None:
+            choices = ", ".join(choice.value for choice in damage.choices)
+            notes.append(f"Its damage is of a type to choose ({choices}): give one.")
+    notes += unknown_number_notes(text, dc, bonus)
+    notes += amount_notes
+    notes += _condition_notes(conditions)
+    notes += lead_notes
+    parts = [*lead, *roll_summary(text, dc, bonus, rolls, amount_kind)]
+    if effect.ends_conditions:
+        parts.append(f"ends {' or '.join(effect.ends_conditions)}")
+    if effect.push is not None:
+        parts.append(effect.push.text)
+    instances = effect.instances
+    count = instances.at(char_level, 0) if instances is not None else 1
+    if count > 1:
+        noun = instances.noun if instances is not None else ""
+        parts.insert(len(list(lead)), f"{count} {noun}s" if noun else f"{count}×")
+    if first is not None and first.duration_seconds is not None:
+        duration_seconds = first.duration_seconds
+    if effect.action_type is not None:  # NO_ACTION: none
+        action_cost = FEATURE_ACTION_COSTS.get(effect.action_type.value)
+    return EffectOption(
+        name=shown_name,
+        kind=kind,
+        summary="  ".join(parts),
+        tooltip=tooltip,
+        note=" ".join(notes),
+        roll=ATTACK_ROLL if is_attack else SAVING_THROW,
+        ability=ability,
+        dc=dc,
+        bonus=bonus,
+        half_on_save=effect.half_on_success,
+        repeat_save=effect.repeat_save,
+        rolls=rolls,
+        type_choices=tuple(
+            dict.fromkeys(
+                choice.value
+                for damage in effect.damage
+                if damage.damage_type is None
+                for choice in damage.choices
+            )
+        ),
+        condition=CONDITION_JOINER.join(c.name for c in conditions),
+        duration_seconds=duration_seconds,
+        until=first.until if first is not None else None,
+        action_cost=action_cost,
+        concentration=effect.holds_concentration(concentration),
+        spell_name=spell_name or effect.spell or "",
+        upcast=upcast,
+        amount_kind=amount_kind,
+        is_described=True,
+        instances=count,
+        instances_upcast=(
+            instances.upcast if instances is not None and level > 0 else 0
+        ),
+        badge_modifiers=tuple((c.name, c.modifiers) for c in conditions if c.modifiers),
+        condition_untils=(
+            tuple(
+                (c.name, c.until)
+                for c in conditions
+                if c.until is not None or _lasts_until_removed(c)
+            )
+            if len(conditions) > 1 and conditions[0].until is not None
+            else ()
+        ),
+        ends_conditions=effect.ends_conditions,
+        targets_self=effect.targets_self,
+        target_count=effect.targets.count if effect.targets is not None else None,
+        target_upcast=(
+            effect.targets.upcast if effect.targets is not None and level > 0 else 0
+        ),
+        trigger=effect.trigger,
+        damage_reduction=effect.damage_reduction,
+        drops_to=effect.drops_to,
+        regains=effect.regains,
+        reroll_save=effect.reroll_save,
+        push=effect.push,
+        area=effect.area or default_area,
+        ignores_cover=effect.ignores_cover,
+        gates=effect.gates,
+        distances=AttackDistances.stated_by(effect),
+        **fields,
+    )
+
+
+def _lasts_until_removed(condition: CombatCondition) -> bool:
+    """It has no duration of its own: it lasts until something ends it (the
+    Hide action's Hidden)."""
+    return condition.until is None and condition.duration_seconds is None
+
+
+def _condition_notes(conditions: tuple[CombatCondition, ...]) -> list[str]:
+    """What the form can't hold about several conditions: it gives them one
+    duration, the first's. One that lasts until a turn, or until removed,
+    when the first lasts until a turn keeps its own
+    (EffectOption.condition_untils: Patient Defense's Disengage ends with the
+    turn, its Dodge at the start of the next; Shrouding Spells' Hidden stays
+    after its Dash ends)."""
+    first, *others = conditions or (None,)
+    if first is None:
+        return []
+    differ = [
+        c.name
+        for c in others
+        if (c.until, c.duration_seconds) != (first.until, first.duration_seconds)
+        and (c.until is None or first.until is None)
+        and not (first.until is not None and _lasts_until_removed(c))
+    ]
+    if not differ:
+        return []
+    return [
+        f"{', '.join(differ)} lasts another time than {first.name}: set it by hand."
+    ]
+
+
+def _effect_amounts(
+    effect: CombatEffect, level: int, char_level: int, modifier: int | None
+) -> tuple[tuple[DamageRoll, ...], tuple[Dice | None, ...], str, list[str]]:
+    """What goes in the form's amount box for a described effect: its damage,
+    or else its healing or Temporary Hit Points (an amount of "" is the
+    user's to type, as Lay on Hands' pool), at the user's character level
+    (cantrip dice) and with `modifier` added where it says so. Also what
+    each part gains per slot level above `level` (() when nothing does, or
+    nothing upcasts), the amount's kind, and a note if the modifier it adds
+    isn't known."""
+    notes = []
+    always = [damage for damage in effect.damage if not damage.when]
+    for damage in effect.damage:
+        if damage.when:
+            notes.append(_conditional_damage_note(damage, level, char_level, modifier))
+    if always:
+        rolls = []
+        for damage in always:
+            rolls.append(_damage_roll(damage, char_level, modifier))
+        if any(damage.add_modifier for damage in always) and modifier is None:
+            notes.append("Add the spellcasting ability modifier to the damage.")
+        upcast = tuple(d.upcast for d in always)
+        grows = any(more is not None for more in upcast)
+        return (
+            tuple(rolls),
+            upcast if level > 0 and grows else (),
+            DAMAGE_AMOUNT,
+            notes,
+        )
+    for points, kind in ((effect.healing, HEALING), (effect.temp_hp, TEMP_HP)):
+        if points is None:
+            continue
+        upcast = (points.upcast,) if level > 0 and points.upcast is not None else ()
+        if points.dice is None and not (points.add_modifier and modifier is not None):
+            if points.add_modifier:
+                notes.append(
+                    f"Type in the spellcasting ability modifier: it's the whole"
+                    f" {kind.lower()}."
+                )
+            return (), (), kind, notes
+        if points.dice is None:
+            # The modifier alone (Heroism).
+            alone = Dice(bonus=max(modifier or 0, 0))
+            return (DamageRoll(alone, None),), upcast, kind, notes
+        roll = DamageRoll(points.dice, None)
+        if points.add_modifier:
+            roll = with_modifier(roll, modifier or 0)
+            if modifier is None:
+                notes.append(
+                    f"Add the spellcasting ability modifier to the {kind.lower()}."
+                )
+        return (roll,), upcast, kind, notes
+    return (), (), DAMAGE_AMOUNT, notes
+
+
+def _damage_roll(
+    damage: CombatDamage, char_level: int, modifier: int | None
+) -> DamageRoll:
+    """A part of described damage, at the user's character level (a
+    cantrip's first die swapped for its step reached), with the modifier
+    added if it says so."""
+    step = step_at(damage.cantrip, char_level)
+    dice = damage.dice if step is None else damage.dice.with_first_die(step)
+    damage_type = damage.damage_type.value if damage.damage_type else None
+    roll = DamageRoll(dice, damage_type)
+    return with_modifier(roll, modifier or 0) if damage.add_modifier else roll
+
+
+def _conditional_damage_note(
+    damage: CombatDamage, level: int, char_level: int, modifier: int | None
+) -> str:
+    """Damage only some targets take, which the GM adds for those: "If the
+    target is a Fiend or an Undead: 1d8 Radiant more (1d8 more per slot
+    level above 1)." """
+    roll = _damage_roll(damage, char_level, modifier)
+    what = damage_text([roll])
+    if roll.damage_type is None:
+        what += f" ({', '.join(choice.value for choice in damage.choices)})"
+    more = ""
+    if level > 0 and damage.upcast is not None:
+        more = f" ({damage.upcast} more per slot level above {level})"
+    return f"If {damage.when}: {what} more{more}. Add it for those targets."

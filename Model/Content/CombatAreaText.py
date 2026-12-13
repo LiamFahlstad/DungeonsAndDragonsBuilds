@@ -9,7 +9,8 @@ spell's SpellRules.area with it, for a person to check, and a spell's class
 keeps the area as fields from then on. The battle map reads only the
 fields. The one exception, until the plan's Phase 4 gives stat blocks
 fields of their own, is a monster ability without combat effects
-(effect_options.py reads its description with read_combat_area).
+(Combat/Fight/monster_effect_text.py reads its description with
+read_combat_area).
 """
 
 import re
