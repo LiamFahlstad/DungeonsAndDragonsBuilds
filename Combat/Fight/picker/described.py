@@ -4,7 +4,7 @@ for what it leaves unset, its source's defaults; with its amounts at the
 user's level and the notes on what the form can't hold."""
 
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import attr
 
@@ -31,6 +31,7 @@ from ..saves import (
     damage_text,
     known_save_dc,
     known_spell_attack_bonus,
+    upcast_rolls,
 )
 from .costs import FEATURE_ACTION_COSTS
 from .effect_text import EffectText
@@ -76,6 +77,8 @@ def described_option(
     monster_action: MonsterAction | None = None,
     is_unavailable: bool = False,
     weapon_attack: bool | None = None,
+    cast_at: int | None = None,
+    bonus_from_weapon: bool = False,
 ) -> EffectOption:
     """What a CombatEffect fills in, for a spell, a feature's use or a
     monster's ability: exactly what it says, and for what it leaves unset, its
@@ -84,8 +87,11 @@ def described_option(
     char's own known DC and spell attack bonus. `modifier` is the spellcasting ability modifier an amount
     adds (None: not known), `level` the spell's (0: nothing upcasts). `lead`
     goes before its numbers in the row (a feature's uses), `lead_notes` after
-    its own notes. The fields from `row_name` on go straight onto the
-    EffectOption."""
+    its own notes. The fields from `row_name` to `weapon_attack` go straight
+    onto the EffectOption. `cast_at` is the level a stat block casts the
+    spell at: its amounts are at that level, with nothing left to upcast.
+    `bonus_from_weapon` says each of the row's weapons gives its attack
+    bonus, so an unknown one isn't noted."""
     is_save = effect.roll == EffectRoll.SAVE
     is_attack = effect.roll == EffectRoll.ATTACK
     ability = effect.save_ability.short_name if effect.save_ability else None
@@ -101,6 +107,8 @@ def described_option(
         bonus = bonus if bonus is not None else known_spell_attack_bonus(char)
     char_level = character_level(char)
     amounts = _effect_amounts(effect, level, char_level, modifier)
+    if cast_at is not None:
+        amounts = _cast_at(amounts, max(cast_at - level, 0))
     rolls, amount_kind = amounts.rolls, amounts.kind
     conditions = effect.conditions
     first = conditions[0] if conditions else None
@@ -119,7 +127,8 @@ def described_option(
         if damage.damage_type is None:
             choices = ", ".join(choice.value for choice in damage.choices)
             notes.append(f"Its damage is of a type to choose ({choices}): give one.")
-    notes += unknown_number_notes(text, dc, bonus)
+    if not bonus_from_weapon:
+        notes += unknown_number_notes(text, dc, bonus)
     notes += amounts.notes
     notes += _condition_notes(conditions)
     notes += lead_notes
@@ -304,6 +313,13 @@ def _effect_amounts(
                 )
         return EffectAmounts((roll,), upcast, kind, tuple(notes))
     return EffectAmounts(notes=tuple(notes))
+
+
+def _cast_at(amounts: EffectAmounts, levels_up: int) -> EffectAmounts:
+    """`amounts` cast `levels_up` slot levels above the spell's by a stat
+    block, which has nothing left to upcast."""
+    rolls = upcast_rolls(amounts.rolls, amounts.upcast, levels_up)
+    return replace(amounts, rolls=rolls, upcast=())
 
 
 def _damage_roll(

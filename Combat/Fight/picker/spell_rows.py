@@ -22,6 +22,7 @@ from ..saves import (
     TEMP_HP,
     known_save_dc,
     known_spell_attack_bonus,
+    upcast_rolls,
 )
 from .costs import casting_time_cost, has_slots, spell_slot_choices
 from .described import character_level, described_option, with_modifier
@@ -33,7 +34,7 @@ from .effect_text import (
     with_cantrip_level,
 )
 from .row_line import roll_summary, unknown_number_notes
-from .weapon_rows import with_weapon_rows
+from .weapon_rows import fitting_weapons, with_weapon_rows
 
 
 def _gain_note(gain: HitPointGain, level: int, modifier: int | None) -> str:
@@ -83,22 +84,26 @@ def is_applicable(spell: Spell) -> bool:
     return spell.combat_effects() != []
 
 
-def spell_options(spell: Spell, char: dict | None) -> list[EffectOption]:
+def spell_options(
+    spell: Spell, char: dict | None, cast_at: int | None = None
+) -> list[EffectOption]:
     """The picker's rows for casting `spell`, for char (or nobody yet): one
     per way to cast it its combat effects describe (Command's five), one
     that only spends the cast for a spell with nothing to apply (Alarm), or
     for a spell not described, what its text says. A monster's cantrip stays
-    at its own level: it has no character level."""
+    at its own level: it has no character level. `cast_at` is the level a
+    stat block casts it at, which spends no slot: its amounts are at that
+    level."""
     who = char if char is not None else {}
     effects = spell.combat_effects()
     if effects is None:
-        return [_text_spell_option(spell, who)]
+        return [_text_spell_option(spell, who, cast_at)]
     # Nothing to apply (Alarm): casting it still spends the slot and the
     # action, and holds Concentration.
     return [
         option
         for effect in effects or [CombatEffect()]
-        for option in _described_spell_options(spell, who, effect)
+        for option in _described_spell_options(spell, who, effect, cast_at)
     ]
 
 
@@ -108,7 +113,7 @@ def spell_option(spell: Spell, char: dict | None) -> EffectOption:
 
 
 def _described_spell_options(
-    spell: Spell, who: dict, effect: CombatEffect
+    spell: Spell, who: dict, effect: CombatEffect, cast_at: int | None
 ) -> list[EffectOption]:
     """What one way to cast a spell its combat effects describe fills in (and
     the ways the caster's features add: variants), with the caster's DC,
@@ -123,11 +128,13 @@ def _described_spell_options(
     bonus = (
         _spell_attack_bonus(spell, who) if effect.roll == EffectRoll.ATTACK else None
     )
-    slot = spell_slot_choices(who, spell.level)[0].level if casts else None
+    pays = casts and cast_at is None
+    slot = spell_slot_choices(who, spell.level)[0].level if pays else None
     no_slot = []
-    if casts and spell.level and has_slots(who) and slot is None:
+    if pays and spell.level and has_slots(who) and slot is None:
         no_slot.append(f"No slot of level {spell.level} or higher left.")
     modifier = _spell_modifier(spell, who)
+    weapons = fitting_weapons(who, effect.weapon) if effect.weapon else []
     options = [
         described_option(
             who,
@@ -148,6 +155,8 @@ def _described_spell_options(
             spell_level=spell.level,
             counts_uses=casts,
             default_area=spell.combat_area,
+            cast_at=cast_at,
+            bonus_from_weapon=bool(weapons),
         )
         for row in adjusted(who.get("_stat_block"), source, effect).rows
     ]
@@ -158,7 +167,7 @@ def _described_spell_options(
     ]
 
 
-def _text_spell_option(spell: Spell, who: dict) -> EffectOption:
+def _text_spell_option(spell: Spell, who: dict, cast_at: int | None) -> EffectOption:
     """What casting a spell without combat effects fills in, read from its
     text: the GM checks it."""
     text = read_effect_text(spell.description)
@@ -176,7 +185,7 @@ def _text_spell_option(spell: Spell, who: dict) -> EffectOption:
     rolls = tuple(with_modifier(roll, modifier or 0) for roll in rolls)
     if spell.level > 0 and rolls:
         upcast = upcast_dice(rolls, text.upgrades)
-    slot = spell_slot_choices(who, spell.level)[0].level
+    slot = spell_slot_choices(who, spell.level)[0].level if cast_at is None else None
     notes = list(text.notes) + unknown_number_notes(text, dc, bonus)
     if text.adds_modifier and modifier is None:
         notes.append("Add the spellcasting ability modifier to the damage.")
@@ -197,8 +206,11 @@ def _text_spell_option(spell: Spell, who: dict) -> EffectOption:
             notes.append("They're the caster's: pick the caster as the target.")
     elif rolls and not upcast and any(map(ANY_UPCAST.search, text.upgrades)):
         notes.append("Upcasting won't change the damage: work it out if you do.")
-    if spell.level and has_slots(who) and slot is None:
+    if cast_at is None and spell.level and has_slots(who) and slot is None:
         notes.append(f"No slot of level {spell.level} or higher left.")
+    if cast_at is not None:
+        rolls = upcast_rolls(rolls, upcast, max(cast_at - spell.level, 0))
+        upcast = ()
     # Like Cast Spell's badge, when there's nothing else to show it happened:
     # not for damage (typed in by hand, it would leave the badge behind), nor
     # healing, nor a spell that's over as soon as it's cast. A described

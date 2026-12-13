@@ -203,7 +203,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Picker | 3 | Action costs by member (CS-046's picker part) | **Done** 2026-12-13 |
 | Picker | 4 | Named records for the results | **Done** 2026-12-13 |
 | Picker | 5 | Types for the parameters | **Done** 2026-12-14 (R52) |
-| Picker | 6 | Text built from values | Not started |
+| Picker | 6 | Text built from values | **Done** 2026-12-14 (R53) |
 | Picker | 7 | The described row in named parts | Not started |
 | Picker | 8 | Docstrings say what and when | Not started |
 | Picker | 9 | Close the area: full suite, review, smells | Not started |
@@ -2124,7 +2124,21 @@ instead of having it cut out, and its summary is built from the rolls at
 its level instead of being patched.
 
 **Verify:** goldens; the picker tests.
-**Status:** not started.
+**Status:** done 2026-12-14, all three, by giving each row builder the
+value before it writes the text (R53). `spell_options` takes `cast_at`,
+the level a stat block casts the spell at, which spends no slot: its rows
+are built without a slot or the slot note, with their amounts at that
+level and nothing left to upcast (`described_option`'s `cast_at`, through
+`_cast_at`, and `_text_spell_option`'s). `_monster_spell_option` passes it
+and no longer patches the summary, recomputes the rolls or cuts the note;
+`_without_slot_note` and its regex are gone. The arithmetic of "each part
+gains its upcast per level above" is `saves.upcast_rolls`, which
+`EffectOption.rolls_at` reads too. A spell's or feature's attack made
+with a weapon asks `weapon_rows.fitting_weapons` first, and with a weapon
+that fits, `described_option(bonus_from_weapon=True)` leaves out the
+unknown-bonus note that `_with_weapon` used to cut. Goldens unchanged;
+2,226 tests pass; pyright clean on `Combat/`. `described_option` is 166
+lines now (its cap raised again, for Step 7).
 
 ### Step 7: The described row in named parts
 
@@ -2304,6 +2318,12 @@ Not in scope (and why): ...
   `LONG_FUNCTIONS` at 158 until Step 7 splits it, rather than squeezed.
   The types showed `FeatureActivation.action_type`'s declared type is
   wider than its value (CS-063, logged for `Model/`).
+- 2026-12-14, R53: Picker Step 6 done with a different shape from the
+  design. Rather than building a monster's row and fixing its summary, the
+  level travels into the row builders (`cast_at`), so the slot note is
+  never written and the summary's damage is the row's own; the weapon
+  rows likewise ask first whether a weapon fits. The new parameters took
+  `described_option` to 166 lines; its ratchet entry follows until Step 7.
 - 2026-12-08, R1: Q2 settled by counting. A scratchpad script counts the
   Signals table's patterns per area (per 1,000 lines: Effects 52, Fight 49,
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also

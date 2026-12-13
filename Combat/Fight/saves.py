@@ -346,16 +346,7 @@ class EffectOption:
         """`rolls` with a spell cast using a slot of slot_level (None: at its
         own level): each gains its upcast once per slot level above."""
         levels_up = max((slot_level or self.spell_level) - self.spell_level, 0)
-        if not levels_up or not self.upcast:
-            return self.rolls
-        return tuple(
-            (
-                roll
-                if more is None
-                else attr.evolve(roll, dice=roll.dice + more * levels_up)
-            )
-            for roll, more in zip(self.rolls, self.upcast)
-        )
+        return upcast_rolls(self.rolls, self.upcast, levels_up)
 
     @property
     def is_tracked(self) -> bool:
@@ -368,6 +359,19 @@ class EffectOption:
             return self.counts_uses or self.action_cost is not None
         # Taking an action spends it, with nothing else (Search).
         return self.kind in (SPELL, STANDARD_ACTION)
+
+
+def upcast_rolls(
+    rolls: tuple[DamageRoll, ...], upcast: tuple[Dice | None, ...], levels_up: int
+) -> tuple[DamageRoll, ...]:
+    """`rolls` cast `levels_up` slot levels above the spell's: each part
+    gains its `upcast` (None: nothing) once per level."""
+    if not levels_up or not upcast:
+        return rolls
+    return tuple(
+        roll if more is None else attr.evolve(roll, dice=roll.dice + more * levels_up)
+        for roll, more in zip(rolls, upcast)
+    )
 
 
 def damage_text(rolls: Iterable[DamageRoll]) -> str:

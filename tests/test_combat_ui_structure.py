@@ -46,9 +46,9 @@ MAX_FUNCTION_LINES = 150
 LONG_FUNCTIONS = {
     "Combat/CombatUIQt/conditions_mixin.py::ConditionsMixin._apply_effect_to_targets": 236,
     "Combat/CombatUIQt/dialogs_mixin.py::DialogsMixin._show_statistics": 177,
-    # Its pass-through fields named (clean-code Picker step 5); split in its
-    # Step 7.
-    "Combat/Fight/picker/described.py::described_option": 158,
+    # Its pass-through fields named (clean-code Picker step 5) and two more
+    # (step 6); split in its Step 7.
+    "Combat/Fight/picker/described.py::described_option": 166,
 }
 
 # 207 at step 0; +4 at step 3c, so the Use / Cast dialog (use_cast/dialog.py)

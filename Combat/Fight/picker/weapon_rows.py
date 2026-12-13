@@ -41,7 +41,6 @@ from ..monster_actions import DamageRoll
 from ..saves import ATTACK_ROLL, EffectOption, WEAPON, condition_names, damage_text
 from ..wild_shape import current_form
 from .described import described_option
-from .row_line import UNKNOWN_BONUS
 
 
 def weapon_options(
@@ -227,14 +226,23 @@ def with_weapon_rows(
     `option` itself, saying what to give, when char has no such weapon (a
     monster, or nobody yet). Either is a weapon attack."""
     sheet = char.get("_stat_block")
-    weapons = [
-        weapon
-        for weapon in char.get("_weapons_objects") or ()
-        if sheet is not None and fits(weapon, attack, sheet)
-    ]
+    weapons = fitting_weapons(char, attack)
     if sheet is None or not weapons:
         return [_made_with(option, option.bonus, (), [attack.text])]
     return [_with_weapon(option, attack, weapon, sheet, modifier) for weapon in weapons]
+
+
+def fitting_weapons(char: dict, attack: WeaponAttack) -> list[AbstractWeapon]:
+    """char's weapons that an attack made with a weapon (`attack`) can use;
+    none for a combatant without a sheet (a monster, or nobody yet)."""
+    sheet = char.get("_stat_block")
+    if sheet is None:
+        return []
+    return [
+        weapon
+        for weapon in char.get("_weapons_objects") or ()
+        if fits(weapon, attack, sheet)
+    ]
 
 
 def after_its_weapon(option: EffectOption) -> bool:
@@ -285,7 +293,6 @@ def _with_weapon(
     return replace(
         made,
         row_name=f"{option.row_name or option.name} ({weapon.name})",
-        note=" ".join(made.note.replace(UNKNOWN_BONUS, "").split()),
         weapon=weapon.name,
         trigger=trigger,
         # "A weapon attack is an attack roll made with a weapon" (Rules

@@ -11,7 +11,7 @@ from Model.Content.CombatTriggers import TriggerEvent
 from Model.Content.Spell import Spell
 
 from ..monster_actions import MonsterAction, is_spent, legendary_actions_left
-from ..saves import EffectOption, MONSTER_ACTION, SAVING_THROW, damage_text
+from ..saves import EffectOption, MONSTER_ACTION, SAVING_THROW
 from .described import described_option
 from .spell_rows import spell_named, spell_options
 
@@ -131,7 +131,7 @@ def _monster_spell_options(
     column counts the stat block's section. Its condition is the spell's
     badge. Its uses per day ("2/Day each") are for the GM to keep count
     of."""
-    options = spell_options(cast.spell, char)
+    options = spell_options(cast.spell, char, cast.level or cast.spell.level)
     several = len(_spells_it_casts(action)) > 1 or len(options) > 1
     return [
         _monster_spell_option(char, action, cast, option, several) for option in options
@@ -147,7 +147,6 @@ def _monster_spell_option(
 ) -> EffectOption:
     """One row of _monster_spell_options."""
     spell, level, per_day = cast.spell, cast.level, cast.per_day
-    rolls = option.rolls_at(level)
     name = f"{action.name}: {option.name}" if several else action.name
     shown = _availability(char, action, name)
     at_level = f" at level {level}" if level and level > spell.level else ""
@@ -155,32 +154,20 @@ def _monster_spell_option(
     note = f"It casts {spell.name}{at_level}{how_often}." + (
         f" {option.note}" if option.note else ""
     )
-    summary = option.summary
-    if rolls != option.rolls:
-        summary = summary.replace(damage_text(option.rolls), damage_text(rolls))
     levels_up = max((level or spell.level) - spell.level, 0)
     return replace(
         option,
         name=name,
-        summary=summary,
         kind=MONSTER_ACTION,
         row_name=shown.row_name,
-        note=_without_slot_note(note),
-        rolls=rolls,
-        upcast=(),
+        note=note,
         instances=option.instances_at(spell.level + levels_up),
         instances_upcast=0,
-        slot_level=None,
         action_cost=None,
         spell_name=spell.name,
         monster_action=action,
         is_unavailable=shown.unavailable,
     )
-
-
-def _without_slot_note(note: str) -> str:
-    """A monster's spell spends no slot of the caster's."""
-    return re.sub(r"\s*No slot of level \d+ or higher left\.", "", note).strip()
 
 
 # An ability's name without its "(Recharge 5-6)", for its row's name.

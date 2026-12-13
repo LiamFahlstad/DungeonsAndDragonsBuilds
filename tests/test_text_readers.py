@@ -89,7 +89,6 @@ TEXT_READERS: dict[tuple[str, str], str] = {
     ("Combat/CombatUIQt/player_view.py", "_scaled_style"): "log",
     ("Combat/Fight/public_log.py", "_ATTACK"): "log",
     ("Combat/Fight/public_log.py", "_event_lines"): "log",
-    ("Combat/Fight/picker/monster_rows.py", "_without_slot_note"): "log",
     # An ability's name without its "(Recharge 5-6)", for its row's name.
     ("Combat/Fight/picker/monster_rows.py", "_NAME_ALONE"): "log",
     ("Combat/Logs/encounter_log.py", "TURN_PREFIX"): "log",

@@ -21,7 +21,7 @@ from .described import described_option
 from .effect_text import read_effect_text
 from .row_line import roll_summary, unknown_number_notes
 from .spell_rows import spell_named
-from .weapon_rows import with_weapon_rows
+from .weapon_rows import fitting_weapons, with_weapon_rows
 
 
 def _casting_modifier(char: dict) -> int | None:
@@ -198,6 +198,7 @@ def described_feature_options(
                 else f"{spent} needed, {uses.left} left."
             )
     source = EffectSource(feature.name, feature=feature, spell=spell)
+    weapons = fitting_weapons(char, effect.weapon) if effect.weapon else []
     options = [
         described_option(
             char,
@@ -216,6 +217,7 @@ def described_feature_options(
             uses_spent=spent,
             feature_name=counted_as,
             default_area=spell.combat_area if spell is not None else None,
+            bonus_from_weapon=bool(weapons),
         )
         for row in adjusted(sheet, source, effect).rows
     ]
