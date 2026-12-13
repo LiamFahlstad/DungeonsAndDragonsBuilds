@@ -175,7 +175,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Loose | 5 | The encounters config typed | **Done** 2026-12-10 (R31) |
 | Loose | 6 | The difficulty result: one number once, the ally offset with it (CS-042's rule) | **Done** 2026-12-10 (R32) |
 | Loose | 7 | A combatant's AC and size in one shape (CS-044, CS-053) | **Done** 2026-12-10 (R33; Q10 settled) |
-| Loose | 8 | Wild Shape's form statistics from the stat block, not names (CS-004's part) | Not started |
+| Loose | 8 | Wild Shape's form statistics from the stat block, not names (CS-004's part) | **Done** 2026-12-13 (R34) |
 | Loose | 9 | Text built from values | Not started |
 | Loose | 10 | Other modules' keys by name | Not started |
 | Loose | 11 | Docstrings say what and when | Not started |
@@ -1323,7 +1323,13 @@ actions, bonus actions, reactions and CR, read as attributes), which
 
 **Verify:** snapshot identical (every form's card and every monster's);
 `test_fight_wild_shape`, `test_combat_ui_wild_shape`; pyright.
-**Status:** not started.
+**Status:** done 2026-12-13 (R34). `combatant_from_stat_block` and
+`_form_statistics` both call `stat_block_statistics`, and
+`_STAT_BLOCK_KEYS` and its `getattr` are gone. The snapshot is
+byte-identical: every form put on and taken off, and every monster's,
+ally's and party ally's dict. 380 Wild Shape, combatant-key, combatant
+golden, layering and structure tests pass, and pyright on `Combat` is
+clean.
 
 ### Step 9: Text built from values
 
@@ -1493,6 +1499,15 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-13, R34: loose Step 8 done as designed. `stat_block_statistics`
+  holds the 21 entries a stat block gives as written. Its docstring says
+  what it leaves to each builder (AC, size, scores, saves, skills,
+  resistances), so a reader can tell it is a subset on purpose. The keys
+  come in the same order as `_STAT_BLOCK_KEYS` did, so the form's `kept`
+  and `added` lists don't change. A monster's dict now gets its keys in
+  another order, which nothing reads: the goldens and the snapshot sort
+  them, and undo copies by key. CS-004 stays open for its other seven
+  copies. It gets a note that the Wild Shape copy is gone.
 - 2026-12-10, R33: loose Step 7 done, and Q10 settled as suggested (the
   readers in `Fight/`, `Effects/` and the UI changed in the same commit).
   Two changes from its design. A player without a Shield shows only their

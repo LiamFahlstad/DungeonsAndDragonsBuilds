@@ -53,6 +53,38 @@ def create_name(combatant: BasicCombatantData) -> str:
     return combatant.combatant_type
 
 
+def stat_block_statistics(block: ExtendedCombatantData) -> dict:
+    """The dict entries a stat block gives as written, both to a monster's
+    combatant and to a Druid in its Wild Shape form (Combat/Fight/wild_shape.py):
+    the AC's note, speeds, senses and their ranges, vulnerabilities,
+    condition immunities, traits, actions, bonus actions, reactions and CR.
+    What a form works out with the Druid's own (AC, size, ability scores,
+    saves, skills, resistances and immunities) each builder writes itself."""
+    return {
+        "ac_note": block.ac_note,
+        "speed_ground_ft": block.speed_ground_ft,
+        "speed_fly_ft": block.speed_fly_ft,
+        "speed_climb_ft": block.speed_climb_ft,
+        "speed_special_rules": block.speed_special_rules,
+        "speed_swim_ft": block.speed_swim_ft,
+        "speed_burrow_ft": block.speed_burrow_ft,
+        "hover": block.hover,
+        "senses": block.senses,
+        "darkvision_ft": block.darkvision_ft,
+        "blindsight_ft": block.blindsight_ft,
+        "blind_beyond": block.blind_beyond,
+        "truesight_ft": block.truesight_ft,
+        "tremorsense_ft": block.tremorsense_ft,
+        "damage_vulnerabilities": block.damage_vulnerabilities,
+        "condition_immunities": block.condition_immunities,
+        "traits": block.traits,
+        "actions": block.actions,
+        "bonus_actions": block.bonus_actions,
+        "reactions": block.reactions,
+        "cr": block.cr,
+    }
+
+
 def combatant_from_stat_block(combatant: BasicCombatantData) -> dict:
     """The combat UI's dict for a monster, NPC or other stat-block combatant,
     named by combatant_name. The battle statistics ("stats") are the UI's
@@ -83,42 +115,22 @@ def combatant_from_stat_block(combatant: BasicCombatantData) -> dict:
         # A player's summon, which acts after them (Combat/Fight/summoning.py).
         char["summon_of"] = combatant.summon_of
     if isinstance(combatant, ExtendedCombatantData):
+        char.update(stat_block_statistics(combatant))
         char.update(
             {
-                "cr": combatant.cr,
                 "monster_type": combatant.monster_type,
                 "monster_type_note": combatant.monster_type_note,
                 "alignment": combatant.alignment,
                 "size": combatant.size,
-                "ac_note": combatant.ac_note,
                 "hp_formula": combatant.hp_formula,
-                "speed_ground_ft": combatant.speed_ground_ft,
-                "speed_fly_ft": combatant.speed_fly_ft,
-                "speed_climb_ft": combatant.speed_climb_ft,
-                "speed_special_rules": combatant.speed_special_rules,
-                "speed_swim_ft": combatant.speed_swim_ft,
-                "speed_burrow_ft": combatant.speed_burrow_ft,
-                "hover": combatant.hover,
                 "skills": combatant.skills,
-                "damage_vulnerabilities": combatant.damage_vulnerabilities,
                 "damage_resistances": combatant.damage_resistances,
                 "damage_immunities": combatant.damage_immunities,
-                "condition_immunities": combatant.condition_immunities,
-                "senses": combatant.senses,
-                "darkvision_ft": combatant.darkvision_ft,
-                "blindsight_ft": combatant.blindsight_ft,
-                "blind_beyond": combatant.blind_beyond,
-                "truesight_ft": combatant.truesight_ft,
-                "tremorsense_ft": combatant.tremorsense_ft,
                 "passive_perception": combatant.passive_perception,
                 "spell_save_dc": combatant.spell_save_dc,
                 "spell_attack_bonus": combatant.spell_attack_bonus,
                 "languages": combatant.languages,
                 "description": combatant.description,
-                "traits": combatant.traits,
-                "actions": combatant.actions,
-                "bonus_actions": combatant.bonus_actions,
-                "reactions": combatant.reactions,
                 "legendary_actions": combatant.legendary_actions,
                 "legendary_resistances": combatant.legendary_resistances,
                 "lair_actions": combatant.lair_actions,

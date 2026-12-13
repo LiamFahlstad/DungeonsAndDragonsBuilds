@@ -44,7 +44,7 @@ from Model.Content.ClassSpell import ClassSpell
 from Model.Creatures.Combatants import CreatureForm, ExtendedCombatantData
 from Model.Ledger.Skills import DEFAULT_SKILL_ABILITIES
 
-from .new_combatant import AC_WITHOUT_SHIELD_KEY
+from .new_combatant import AC_WITHOUT_SHIELD_KEY, stat_block_statistics
 from .step import Step
 
 WILD_SHAPE_KEY = "wild_shape"
@@ -55,32 +55,6 @@ _MATERIAL_COST = re.compile(r"\d[\d,]*\+?\s*GP", re.IGNORECASE)
 # The scores a form replaces; the Druid keeps their Intelligence, Wisdom and
 # Charisma.
 FORM_ABILITIES = (Ability.STRENGTH, Ability.DEXTERITY, Ability.CONSTITUTION)
-
-# The parts of a form's stat block a combatant's dict shows, read by the info
-# dialog and the turn column like a monster's.
-_STAT_BLOCK_KEYS = (
-    "ac_note",
-    "speed_ground_ft",
-    "speed_fly_ft",
-    "speed_climb_ft",
-    "speed_special_rules",
-    "speed_swim_ft",
-    "speed_burrow_ft",
-    "hover",
-    "senses",
-    "darkvision_ft",
-    "blindsight_ft",
-    "blind_beyond",
-    "truesight_ft",
-    "tremorsense_ft",
-    "damage_vulnerabilities",
-    "condition_immunities",
-    "traits",
-    "actions",
-    "bonus_actions",
-    "reactions",
-    "cr",
-)
 
 
 def known_forms(character: Character) -> dict[str, CreatureForm]:
@@ -199,7 +173,7 @@ def _form_statistics(
         )
         for ability in Ability
     }
-    statistics = {key: getattr(form, key) for key in _STAT_BLOCK_KEYS}
+    statistics = stat_block_statistics(form)
     skills = _skills(character, form, scores)
     statistics.update(
         {
