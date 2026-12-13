@@ -19,7 +19,7 @@ One that's out stays out as long as its spec's lifetime says (a Reanimated
 Companion until a long rest, a drake until it drops to 0 Hit Points): the next
 encounter re-creates it as the last one left it (carried_state, last_seen):
 built anew from its owner's sheet as it is now, with the choice and slot it
-was summoned with (FROM_KEY, Notes/lean-encounter-logs-plan.md).
+was summoned with (FROM_KEY).
 One that vanishes at 0 Hit Points (vanishes_at_zero_hp: a drake, not a
 Reanimated Companion, whose body stays) leaves the fight then. Summoning,
 dismissing and vanishing are logged as Action.SUMMON and Action.DISMISS
@@ -51,7 +51,7 @@ from Model.Content.Summons import (
     WhenFull,
 )
 
-# "feature:<feature name>" (later "spell:<spell name>").
+# The feature a summon comes from: "feature:<feature name>".
 SOURCE_KEY = "summon_source"
 # The SummonSpec's name: a source can have several specs.
 SPEC_KEY = "summon_spec"

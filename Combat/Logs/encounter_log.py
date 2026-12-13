@@ -170,7 +170,7 @@ def _plain(data: dict) -> dict:
 def prepared_log(scenario: CombatScenario, players: list[str]) -> dict:
     """What the log of `scenario` (a CombatScenario) starts as: its header,
     round 1, and its allies and monsters, each as its name and how to build
-    it (FROM_KEY: Notes/lean-encounter-logs-plan.md), never its stat block:
+    it (FROM_KEY), never its stat block:
     opening the encounter builds them from the code, at full HP. `players`
     are the character names of the party members taking part. The party's
     allies taking part come first (Combat/Encounters/party_allies.py), so opening the

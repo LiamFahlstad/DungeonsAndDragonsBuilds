@@ -45,7 +45,7 @@ class Campaign:
     def member_names(self) -> list[str]:
         """The character names of the party's members (`players`). Raises
         ValueError for a member without one, which a finished character
-        always has (CS-062)."""
+        always has."""
         names = []
         for character in self.players():
             if character.character_name is None:

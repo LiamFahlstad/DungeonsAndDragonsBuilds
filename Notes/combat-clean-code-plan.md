@@ -178,7 +178,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Loose | 8 | Wild Shape's form statistics from the stat block, not names (CS-004's part) | **Done** 2026-12-13 (R34) |
 | Loose | 9 | Text built from values | **Done** 2026-12-13 (R35) |
 | Loose | 10 | Other modules' keys by name | **Done** 2026-12-13 (R36) |
-| Loose | 11 | Docstrings say what and when | Not started |
+| Loose | 11 | Docstrings say what and when | **Done** 2026-12-13 |
 | Loose | 12 | Close the area: full suite, review, smells | Not started |
 
 ## Area: Combat/Effects/
@@ -1374,7 +1374,19 @@ where one stood for a reason, the text says the reason. The new packages'
 `__init__.py` list every module.
 
 **Verify:** tests; the skills' scripts that name these modules still run.
-**Status:** not started.
+**Status:** done 2026-12-13. Most of L23 had already gone with the moves
+and Steps 2-10. Six notes were left: two pointers to
+`Notes/lean-encounter-logs-plan.md` (`encounter_log.prepared_log`,
+`summoning.py`'s header, both now just name `FROM_KEY`), the
+engine-simplification follow-up and "plan step 9.8" in `new_combatant.py`,
+"(CS-062)" in `campaign.py`, and `SOURCE_KEY`'s "(later "spell:...")". That
+note said `SOURCE_KEY` would also hold spells one day, which nothing
+writes, so it now says only what the key holds. No step, plan, DI, CS, R
+or Q id is left in the area. Every file path its text names exists, apart
+from templates such as `CombatLogs/<id>.json`. The three packages'
+`__init__.py` already listed every module. `prepare_encounters --all
+--check` passes, and 489 key, golden, encounter, summon, agent-index,
+layering and structure tests pass.
 
 ### Step 12: Close the area
 

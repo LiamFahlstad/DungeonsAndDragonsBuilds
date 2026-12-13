@@ -11,9 +11,7 @@ the dict doesn't hold is asked of it. Nothing here imports Qt, so it can be test
 snapshotted (tests/test_combatant_snapshots.py).
 
 Combat state (current HP, conditions, spent slots) lives in the dict, never
-on the Character, which doesn't change. Replacing the dicts with a
-combat-side object that holds a Character is a follow-up
-(Notes/engine-simplification-plan.md, section 7).
+on the Character, which doesn't change.
 
 Every key the dicts may hold is declared, typed and explained in
 Combat/Fight/combatant.py (Combatant); a new key is declared there first
@@ -201,7 +199,7 @@ def combatant_from_character(character: Character) -> dict:
         "features": [feature.name for feature in character.features],
         "_feature_objects": list(character.features),
         # The items it carries that say what using them does in a fight
-        # (a Potion of Healing), each a picker row (plan step 9.8).
+        # (a Potion of Healing), each a picker row.
         "_item_objects": [
             item
             for item, _ in character.items
