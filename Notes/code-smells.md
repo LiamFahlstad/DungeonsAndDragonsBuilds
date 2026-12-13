@@ -376,6 +376,7 @@ Fix: key the maps by member, not text: FEATURE_ACTION_COSTS: dict[ActionType, Ac
 
 **History**
 - 2026-12-05 code-smell-hunter: found
+- 2026-12-13 main-session: Picker half done (clean-code Picker step 3): FEATURE_ACTION_COSTS and CASTING_TIME_COSTS keyed by member in Combat/Fight/picker/costs.py, the cost functions and EffectOption.action_cost typed ActionCost | None. Left: CustomEffect.action_cost, resources.py's action_type, StepResult.spent (the Fight area).
 
 ### CS-047 · EffectOption's kind, roll and amount_kind are text constants, and the picker compares CombatEffect.roll with 'save'/'attack' literals
 - **Status:** open
@@ -391,6 +392,7 @@ Fix: StrEnums in saves.py: OptionKind (MONSTER_ACTION, WEAPON, SPELL, FEATURE, S
 
 **History**
 - 2026-12-05 code-smell-hunter: found
+- 2026-12-13 main-session: The picker's literal 'save'/'attack' comparisons are EffectRoll members now (clean-code Picker step 2). Left: EffectOption.kind/roll/amount_kind as enums (the Fight area).
 
 ### CS-048 · An effect's duration is an untyped dict in four key sets (two requested, two stored), told apart by probing for 'seconds' or 'time_left'
 - **Status:** open

@@ -200,7 +200,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Picker | 0 | Safety net: goldens, test and pyright baseline | **Done** 2026-12-13 |
 | Picker | 1 | Into a `Fight/picker/` package (the UI plan's 9a) | **Done** 2026-12-13 (R51): `effect_options.py` 1,936 → 179 lines beside ten modules, the longest `effect_text.py` 502 |
 | Picker | 2 | One rule, one place: a feature by name, a row's own uses, actions by name, `EffectRoll` members | **Done** 2026-12-13 |
-| Picker | 3 | Action costs by member (CS-046's picker part) | Not started |
+| Picker | 3 | Action costs by member (CS-046's picker part) | **Done** 2026-12-13 |
 | Picker | 4 | Named records for the results | Not started |
 | Picker | 5 | Types for the parameters | Not started |
 | Picker | 6 | Text built from values | Not started |
@@ -2053,7 +2053,19 @@ clean on `Combat/Fight`.
   `ActionCost` is a `StrEnum`, so they take it as they are.
 
 **Verify:** goldens; the picker tests; pyright.
-**Status:** not started.
+**Status:** done 2026-12-13, with one listed change. `costs.py` has
+`FEATURE_ACTION_COSTS: dict[ActionType, ActionCost]` (read by
+`feature_action_cost` and `described_option` with the member) and
+`CASTING_TIME_COSTS: dict[CastingTimeType, ActionCost]`; both functions
+return `ActionCost | None`, as do `described_option`'s `action_cost` and
+`EffectOption.action_cost`. `ACTION_COSTS` is gone. `casting_time_cost`
+no longer catches `ValueError`: every spell's casting time reads
+(`test_spell_fields`' every-record test checks it, and none of the game's
+spells raises), so a casting time that can't be read now fails loudly
+instead of costing no action (P8). Goldens unchanged; 2,264 tests pass
+(the picker's, `test_combat_ui_custom_effect`, `test_spell_fields`);
+pyright clean on `Combat/`. CS-046 keeps `CustomEffect`, `resources.py`
+and `StepResult.spent` for the Fight area.
 
 ### Step 4: Named records for the results
 

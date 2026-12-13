@@ -3,17 +3,23 @@ can be paid with, and the action a spell or feature takes, as the turn
 column counts them."""
 
 from Combat.Definitions import ActionCost
+from Model.Content.ActionType import ActionType
+from Model.Content.SpellEnums import CastingTimeType
 
-# The action types a feature's activation names, as the UI calls them.
-FEATURE_ACTION_COSTS = {
-    "action": ActionCost.ACTION,
-    "bonus_action": ActionCost.BONUS_ACTION,
-    "reaction": ActionCost.REACTION,
+# The action a feature's activation (or a CombatEffect's action_type) takes,
+# as the fight counts it. No action at all has none.
+FEATURE_ACTION_COSTS: dict[ActionType, ActionCost] = {
+    ActionType.ACTION: ActionCost.ACTION,
+    ActionType.BONUS_ACTION: ActionCost.BONUS_ACTION,
+    ActionType.REACTION: ActionCost.REACTION,
 }
-
-
-# The action economy the UI counts.
-ACTION_COSTS = tuple(ActionCost)
+# The action a spell's casting time takes, as the fight counts it. One of
+# minutes or hours takes none.
+CASTING_TIME_COSTS: dict[CastingTimeType, ActionCost] = {
+    CastingTimeType.ACTION: ActionCost.ACTION,
+    CastingTimeType.BONUS_ACTION: ActionCost.BONUS_ACTION,
+    CastingTimeType.REACTION: ActionCost.REACTION,
+}
 
 
 class PactSlot(int):
@@ -55,16 +61,12 @@ def spell_slot_choices(char: dict, spell_level: int) -> list[tuple[str, int | No
     return paid + [("No slot (ritual, item or feature)", None)]
 
 
-def casting_time_cost(spell) -> str | None:
-    """The action a spell takes, if it's one the UI counts."""
-    try:
-        cost = spell.casting_time_type.value
-    except ValueError:
-        return None  # a casting time the spell's data doesn't say plainly
-    return cost if cost in ACTION_COSTS else None
+def casting_time_cost(spell) -> ActionCost | None:
+    """The action a spell takes, if it's one the fight counts."""
+    return CASTING_TIME_COSTS.get(spell.casting_time_type)
 
 
-def feature_action_cost(feature) -> str | None:
-    """The action a feature takes, if it's one the UI counts."""
+def feature_action_cost(feature) -> ActionCost | None:
+    """The action a feature takes, if it's one the fight counts."""
     action_type = feature.activation.action_type if feature.activation else None
-    return None if action_type is None else FEATURE_ACTION_COSTS.get(action_type.value)
+    return None if action_type is None else FEATURE_ACTION_COSTS.get(action_type)

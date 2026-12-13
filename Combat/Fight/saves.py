@@ -11,6 +11,7 @@ from functools import lru_cache
 import attr
 
 from Combat.Arena.lasting import AreaRecord
+from Combat.Definitions import ActionCost
 from Combat.Effects.ability_scores import ability_modifier_of
 from Combat.Effects.active_effects import ActiveEffect
 from Combat.Effects.always_on import SaveAgainst
@@ -203,7 +204,7 @@ class EffectOption:
     # "target"), as CUSTOM_CONDITION_DURATIONS has it. It comes first.
     until: tuple[str, str] | None = None
     slot_level: int | None = None
-    action_cost: str | None = None
+    action_cost: ActionCost | None = None
     concentration: bool = False
     # A monster's action, which TurnPanelMixin spends, and whether it can't be
     # used now (spent, or more legendary actions than are left).

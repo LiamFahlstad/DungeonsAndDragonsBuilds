@@ -7,6 +7,7 @@ from collections.abc import Iterable
 
 import attr
 
+from Combat.Definitions import ActionCost
 from Core.Dice import Dice, step_at
 from Model.Content.CombatArea import CombatArea
 from Model.Content.CombatEffect import (
@@ -59,7 +60,7 @@ def described_option(
     modifier: int | None = None,
     level: int = 0,
     duration_seconds: int | None = None,
-    action_cost: str | None = None,
+    action_cost: ActionCost | None = None,
     concentration: bool = False,
     spell_name: str = "",
     lead: Iterable[str] = (),
@@ -126,7 +127,7 @@ def described_option(
     if first is not None and first.duration_seconds is not None:
         duration_seconds = first.duration_seconds
     if effect.action_type is not None:  # NO_ACTION: none
-        action_cost = FEATURE_ACTION_COSTS.get(effect.action_type.value)
+        action_cost = FEATURE_ACTION_COSTS.get(effect.action_type)
     return EffectOption(
         name=shown_name,
         kind=kind,
