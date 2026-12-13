@@ -23,7 +23,7 @@ It checks **added lines only**, because old code that breaks a rule is not prece
 | `generated-file` | A plain `Combat/Monsters/CR_*/monsters.py` or `__init__.py` is overwritten by `generate_monsters.py`. Fix the generator or put the monster in `monsters_homebrew.py`. Files whose header says "hand-edited" (CR_10) are exempt. |
 | `spell-source` | `spells_{dnd2024,dnd5e,aidedd}.json` are scraper output. Tags, improved descriptions and combat effects go in the spell's class (`CharacterContent/Spells/SpellClasses/`). |
 | `origin` | `origin=` is the category the player reads ("Origin Feat", "Bard Level 9", "Path Of The Ancestral Guardian Barbarian Level 3"), never a book, edition or year. |
-| `rules-constant` | `range(1, 21)` and `(score - 10) // 2` come from `Core/Rules.py` (`ALL_LEVELS`, `ability_modifier()`). |
+| `rules-constant` | `range(1, 21)` and `(score - 10) // 2` come from `Core/Rules.py` (`ALL_LEVELS`, `ability_modifier()`): the `coding-guidelines` skill's Repo conventions. |
 | `debug` | No `print()` / `breakpoint()` left in `Model/`, `Core/`, `CharacterContent/`. A module with an `if __name__ == "__main__":` block is a command-line tool (`SpellClassConverter.py`): its `print()` calls are output, so only `breakpoint()`/`pdb` are flagged there. |
 | `scratch-file` | Scratch scripts go in the scratchpad, never the repo. |
 | `2014-reprint` | A new 2014 subclass whose name has a 2024 file. |
@@ -47,7 +47,7 @@ Work through `git diff` (or the agent's claimed files) with these questions. Eac
 - Placeholder player choices marked and reported? Multiclass prerequisites met, not bumped?
 
 **Code design (the `coding-guidelines` skill)**
-- Do the added lines follow P1-P12? Grep them for the skill's Signals table: a new `getattr` with a literal name, `object`/`Any` parameter, `int | str` field, positional tuple, swallowed `except`, glued text fragment or plan history in a docstring is a finding, named by its principle. Old code that breaks a principle is not precedent and not this change's fault.
+- Do the added lines follow P1-P16, and its added tests the skill's **Tests** section? Grep them for the skill's Signals table: a new `getattr` with a literal name, `object`/`Any` parameter, `int | str` field, positional tuple, swallowed `except`, glued text fragment or plan history in a docstring is a finding, named by its principle. Old code that breaks a principle is not precedent and not this change's fault.
 - A refactor: is behaviour unchanged (snapshot or goldens identical, or each change listed), and is a pure move kept apart from design changes and bug fixes?
 
 **Scope and hygiene**

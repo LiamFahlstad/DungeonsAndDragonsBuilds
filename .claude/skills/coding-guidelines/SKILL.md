@@ -1,6 +1,6 @@
 ---
 name: coding-guidelines
-description: This repo's coding guidelines - the clean-code principles P1-P12 every Python change follows (standard tools over home-made machinery, one fact one field, one value one shape, named value objects over tuples and dicts, rules the type checker can see, no construction-order traps, text built from values, fail loudly at the boundary, a hierarchy that says what is shared, small modules, docstrings that say what and when, simple over clever), the signals to grep for, and how to change existing code safely (behaviour kept, moves apart from design apart from fixes, callers found by pattern, import paths, logs, generated files). Use before writing or changing any Python code here, when designing a class, data shape or module, when reviewing a change or hunting code smells, when planning a cleanup or refactor, and whenever someone asks "is this clean?", "how should I structure this?" or "what are the coding rules?".
+description: This repo's coding guidelines - the clean-code principles P1-P16 every Python change follows (standard tools over home-made machinery, one fact one field, one value one shape, named value objects over tuples and dicts, rules the type checker can see, no construction-order traps, text built from values, fail loudly at the boundary, a hierarchy that says what is shared, small modules, docstrings that say what and when, simple over clever, one rule one place, layers that point down, rules as fields not parsed text, readers that don't change state), the signals to grep for, how to change existing code safely (behaviour kept, moves apart from design apart from fixes, callers found by pattern, import paths, logs, generated files), the standard for tests (expected values from the rules, strict xfail for a bug) and the repo's conventions (Core/Rules numbers, order-independent apply(), module names, typecheck and format). Use before writing or changing any Python code or test here, when designing a class, data shape or module, when reviewing a change or hunting code smells, when planning a cleanup or refactor, and whenever someone asks "is this clean?", "how should I structure this?", "how should I test this?" or "what are the coding rules?".
 ---
 
 # Coding guidelines
@@ -17,13 +17,13 @@ The examples come from the `Model/Creatures/MonsterAbilities/` cleanup ([its pla
 - **Don't widen your change to clean up the neighbourhood.** A problem outside your task's files goes into the code-smells log (`code-smells` skill, `smells.py add`), naming the principle it breaks. Whole-area cleanups are planned and done in steps, as [combat-clean-code-plan.md](../../../Notes/combat-clean-code-plan.md) does for `Combat/`.
 - **Don't add a new smell** to get your task done: use the declared attribute, annotate the parameter, convert the value where it enters.
 - **A principle that proves wrong or incomplete** is revised here, in the same change as the code that showed it, with the reason in the commit. Agents propose the change in their report's **Lessons**; the main session makes it.
-- The repo's content rules (`origin=` categories, 2014/2024 subclasses, generated files, `Dice` for amounts, homebrew monster limits) are in CLAUDE.md and the `review-house-rules` skill. They sit beside these.
+- Below the principles: the **Signals** to grep for, **Changing existing code safely**, the standard for **Tests**, and the **Repo conventions** that are about this codebase rather than clean code in general.
 
 ## Principles
 
 ### P1. Standard tools over home-made machinery
 
-If the language or a well-known library already does it, use that. Don't rebuild it with reflection or conventions.
+If the language or a well-known library already does it, use that. Don't rebuild it with reflection or conventions: program logic never inspects our own types (no `getattr`/`hasattr` on them, no `vars()` walks, no MRO or module-path sniffing), because a rule found by reflection is one nobody can see or check (P5).
 - *Smell:* `inspect.signature`, `typing.get_type_hints`, `vars(self)`, `__dict__`, a hand-written `__eq__`/`__repr__`/`__hash__` that a dataclass would generate, `raise NotImplementedError` standing in for `abc`.
 - *Treatment:* dataclasses (or attrs), `dataclasses.replace`, `dataclasses.fields`, `abc.ABC` with `@abstractmethod`, `enum`. Use what the package already uses (attrs in `Model/`, mostly dataclasses in `Combat/`); don't convert existing types only for consistency.
 - *Example:* `ability_arguments()` read every `__init__` signature to build `replace()`, `==` and `repr`. Making every monster ability a dataclass deleted it.
@@ -44,7 +44,7 @@ A field or parameter has one type. "Sometimes a number, sometimes prose" or "an 
 
 ### P4. Name it: value objects over bare tuples and dicts
 
-When several values travel together, they get a type with named fields.
+When several values travel together, they get a type with named fields. A function returns one thing: two results get a small record with named fields.
 - *Smell:* `tuple[int | None, int | None, int | None]` read as `x[0]`; `dict[str, Any]` with known keys; a function returning a tuple that callers unpack by position.
 - *Treatment:* a frozen dataclass (`AttackDistances(reach_ft, range_ft, long_range_ft)`), or a TypedDict where the dict has to stay (logs, JSON).
 - *Example:* `AttackDistances` in `Model/Creatures/MonsterAbilities/Attacks.py`.
@@ -53,7 +53,7 @@ When several values travel together, they get a type with named fields.
 
 A rule the code relies on is one pyright can check, not one held up by a comment, a naming convention or a test alone.
 - *Smell:* `# pyright: ignore`, `# type: ignore`, `cast(...)`, a parameter typed `object` or `Any`, a `getattr`/`hasattr` with a literal name, a convention ("keep each argument as an attribute of the same name") that only a test enforces, a TypeError you only get at runtime.
-- *Treatment:* types that make the wrong call a type error: `field(init=False)` for what a caller mustn't pass, abstract methods for what a subclass must provide, `Literal`/enums for closed sets, precise parameter types, the declared attribute instead of a probe.
+- *Treatment:* types that make the wrong call a type error: `field(init=False)` for what a caller mustn't pass, abstract methods for what a subclass must provide, an `Enum` for a closed set the code chooses between (never a string compared in several places, nor a `Literal` plus a tuple of its values; `Literal` only where the text itself is the interface, such as a JSON key or a value an external API takes), precise parameter types, the declared attribute instead of a probe.
 - *Example:* four `# pyright: ignore[reportCallIssue]` lines went away once the derived options were `init=False` fields.
 
 ### P6. No construction-order traps
@@ -91,18 +91,46 @@ A module holds one kind of thing, and its imports point one way. Loose helpers m
 - *Treatment:* a module per family; pure helpers in their own module; a private name another module needs becomes public under a name for what it gives. A package may re-export its names when its import path is public; inside a codebase, prefer importers that name where a thing lives.
 - *Example:* `MonsterAbilities.py` (968 lines) became a package of 7 modules. `Combat/Effects/modifiers.py` (1,089 lines) became seven modules by job.
 
-### P11. Docstrings say what and when, not history
+### P11. Docstrings and comments say what, when and why, not history
 
-A docstring says what the thing is, when to use it (and when not), and the arguments that aren't obvious. History, plan step numbers, issue ids and "in the current corpus" claims go in commits and plans.
+A docstring says what the thing is, when to use it (and when not), and the arguments that aren't obvious. A comment says why, not what the next line does. History, plan step numbers, issue ids and "in the current corpus" claims go in commits and plans.
 - *Smell:* "plan step 9.5", "DI-081", "Phase 4.3", "for now" in a docstring; a 38-line class docstring; a docstring that describes code that has moved; a comment that restates the code.
 - *Treatment:* a sentence or two, plus an example; background moves to the skill doc or the plan.
 
 ### P12. Simple over clever, explicit over implicit
 
-No dynamic class factories, no metaprogramming, no dense one-liners to decode. Repeating code is better than a trick that hides it. The best fix is a design in which the repetition never arises (P9).
-- *Smell:* a chained assignment that also mutates a dict; a comprehension doing three jobs; behaviour that depends on a Python quirk; a function over ~60 lines doing several jobs; nesting over 3 levels; names that don't say what a thing is (`data`, `tmp`, `x2`); a flag argument that switches behaviour.
-- *Treatment:* plain statements, one job each; a named helper; one function per job.
+No dynamic class factories, no metaprogramming, no dense one-liners to decode. Repeating a few plain lines is better than a trick that hides them. Repeating a *rule* is not: see P13. The best fix is a design in which the repetition never arises (P9).
+- *Smell:* a chained assignment that also mutates a dict; a comprehension doing three jobs; `next(x for x in ... if ...)` or a nested comprehension where a loop would read plainly; behaviour that depends on a Python quirk; a function over ~60 lines doing several jobs; nesting over 3 levels; names that don't say what a thing is (`data`, `tmp`, `x2`); a flag argument that switches behaviour.
+- *Treatment:* plain statements, one job each; a loop with a condition written as a loop; a named helper; one function per job.
 - *Example:* `per_day = options["per_day"] = options.get("per_day") or 1` became a redeclared field and one check.
+
+### P13. One rule, one place
+
+A rule of the game or of the code is written once, and everything that needs it calls that one place. There is one way to do each thing: one way to grant, to record a bonus, to read a value.
+- *Smell:* the same check in two modules (losing Dodge, an ability modifier); two helpers that do the same job under different names; a second way to grant something beside the builder's.
+- *Treatment:* one function or method, in the lowest layer that needs it; the copies call it.
+- *Example:* `ability_modifier_of` lives once, in `Combat/Effects/ability_scores.py`, and the AC rules and the UI call it (CS-059). One `counted_once` collector in `Combat/Effects/modifiers.py` replaced three.
+
+### P14. Layers point down; describe apart from render
+
+Every module belongs to a layer, and imports only point down (`tests/test_layering.py`). Data and rules describe; presentation renders.
+- *Smell:* content importing `Combat`; a Qt import in `Combat/Fight/`, `Combat/Effects/` or `Combat/Arena/`; HTML or widget code inside a feature; a view refresh that changes the fight; a `TYPE_CHECKING` block hiding an upward import.
+- *Treatment:* move the code to its layer; the lower layer owns the interface (a Protocol such as `Model/View.py`'s `CharacterView`) and the higher one implements it; rules return results and the UI draws them.
+- *Example:* `Combat/Effects/` and `Combat/Arena/` are Qt-free and imported by the UI, never the other way round. The counter-example: `_refresh_views` lands whoever falls (`_land_fallers`), so drawing the views changes the fight.
+
+### P15. Rules are fields, not parsed text
+
+A rule the code acts on is a typed field. Text is parsed at most once, where it enters: content as written, a log or JSON file, what the GM types, a scraper or generator, where a person or a golden test reviews the result. Past that point nobody parses it. Amounts are `Dice`. (P3 is about one type per value and P7 about writing text; this is about reading it.)
+- *Smell:* a regex or `in` test on rules text at runtime; splitting on `"d"` or `" + "`; a `when` string compared against known phrases.
+- *Treatment:* a field on the content object, filled by the author or the generator; `Dice.parse` or a field converter at the boundary; `str(dice)` only for display.
+- *Example:* `CombatDamage("2d6 + 3", ...)` turns its text into a `Dice` as it is built (`converter=Dice.coerce`). Sight is a `SightGate` field (`Model/Content/CombatModifiers.py`), not matched `when` text.
+
+### P16. Readers don't change state; values don't change
+
+A function that reads doesn't change what it read, and doesn't hand back live state for its caller to change. Value objects are frozen.
+- *Smell:* a getter that returns the stored list (or a throwaway `[]` when there is none) and a caller that mutates it; a value object with setters; a "query" that also records something.
+- *Treatment:* frozen dataclasses or attrs classes for values; a reader returns a copy or a tuple; a writer is named for what it changes and works on the stored state itself.
+- *Example:* `active_effects(char)` returns the stored list or a throwaway `[]`, so `set_duration` changing what it returned was lost when there was none. `set_duration` now works on `char`'s stored list itself.
 
 ## Signals: what to grep for
 
@@ -128,6 +156,13 @@ Not every hit is a problem. Each hit is a question: answer it before you add cod
 | an `import` inside a function, `from <module> import _private` | P10 |
 | a docstring with "plan", "step", "Phase", "DI-", "currently", "for now" | P11 |
 | a function over ~60 lines, or nesting over 3 levels | P12 |
+| `next(` with a generator and a condition | P12 |
+| `Literal[` beside a tuple of the same values; `== "SOME_STATE"` | P5 |
+| the same condition or formula in two modules | P13 |
+| `import PyQt6` under `Combat/Fight`, `Effects`, `Arena`; HTML in `Model/` or `CharacterContent/` | P14 |
+| `re.` or `in` on rules text outside a scraper, generator or parser; `.split("d")` | P15 |
+| a function returning a stored list or dict that callers append to | P16 |
+| a rulebook number outside `Core/Rules.py` | Repo conventions |
 
 ## Changing existing code safely
 
@@ -142,3 +177,21 @@ Not every hit is a problem. Each hit is a question: answer it before you add cod
 - **Layering stays:** `tests/test_layering.py` (imports point down; no `TYPE_CHECKING` blocks) and `tests/test_combat_ui_structure.py` keep passing.
 - **Generated files are never hand-edited:** change their generator.
 - **Verify:** the tests the change touches, `./typecheck.sh <folder>` with no new errors, and the snapshot or goldens identical unless the change lists why not.
+
+## Tests
+
+The `test-bughunter` agent's prompt has the full method; this is the standard every test meets.
+- **Expected values come from the rules** (the PHB's tables and text, the Rules Glossary, a spell's or feature's own text) or from hand arithmetic shown in a comment, typed into the test. Never from the code's own output or its own table.
+- **Every test calls the code under test.** A test that works the answer out with the code's own formula, or never calls the code, proves nothing.
+- **A confirmed bug** becomes `@pytest.mark.xfail(strict=True, reason="BUG: ...")` with the correct expected value, and goes into the discovered-issues log. Never change the expected value to make it pass.
+- **New behaviour comes with a test.** A refactor comes with an unchanged safety net (**Changing existing code safely**, above).
+- **Parametrize a rules table** instead of writing one test per row.
+
+## Repo conventions
+
+Rules about this codebase rather than clean code in general.
+- **Rulebook numbers** get a name in `Core/Rules.py` (`ALL_LEVELS`, `ability_modifier()`). A number that is one feature's own rule stays in that feature. A presentation number (CSS, a column width) stays where it is used.
+- **The character engine is order-independent.** A feature's `apply()` only records, through the write-only `LedgerWriter` (`Model/Ledger/LedgerWriter.py`); anything that depends on another stat is a formula worked out when it is read. `tests/test_feature_apply_order.py`, `tests/test_order_invariance.py` and `tests/test_part_merge_rules.py` check it.
+- **Module names follow their folder:** CamelCase in `Core/`, `Model/` and `CharacterContent/`; snake_case in `Combat/`'s packages. A new top-level folder's modules are snake_case (PEP 8). An old module is renamed only when it moves anyway.
+- **Tools:** every new or changed signature is annotated; `./typecheck.sh <folder>` shows no new errors; format only your own files, with `./format_changed.sh`, never the whole repo with `./format.sh`.
+- **Content rules** (`origin=` categories, 2014/2024 subclasses, generated files, `Dice` for amounts, homebrew monster limits) are in CLAUDE.md and the `review-house-rules` skill.

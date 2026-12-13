@@ -53,14 +53,14 @@ Where each missing rule is already decided:
 
 | Step | What | State |
 |---|---|---|
-| 1 | Fix the two contradictions (P5's `Literal`, P12's repetition) | Not started |
-| 2 | New principles P13-P16 | Not started |
-| 3 | A **Tests** section | Not started |
-| 4 | A **Repo conventions** section | Not started |
-| 5 | Fold the small rules into P4, P11, P12 | Not started |
-| 6 | Signals table rows for the new rules | Not started |
-| 7 | Point the rest of the setup at the new parts | Not started |
-| 8 | Verify and commit | Not started |
+| 1 | Fix the two contradictions (P5's `Literal`, P12's repetition) | **Done** 2026-12-13 |
+| 2 | New principles P13-P16 | **Done** 2026-12-13 (R1) |
+| 3 | A **Tests** section | **Done** 2026-12-13 |
+| 4 | A **Repo conventions** section | **Done** 2026-12-13 (R1) |
+| 5 | Fold the small rules into P1, P4, P11, P12 | **Done** 2026-12-13 |
+| 6 | Signals table rows for the new rules | **Done** 2026-12-13 |
+| 7 | Point the rest of the setup at the new parts | **Done** 2026-12-13 (R1) |
+| 8 | Verify and commit | **Done** 2026-12-13 |
 
 ## Step 1: Fix the two contradictions
 
@@ -233,6 +233,13 @@ New rows:
    plan's findings and the smells log use them.
 2. **This plan edits documents only** (main session, 2026-12-09). Code that
    breaks a new rule is found and fixed by the cleanup plans.
+3. **Q1-Q5 settled by their suggestions** (main session, 2026-12-13, as
+   the plan's rule says when nobody answers): the seven agents that don't
+   preload the skill keep their pointer through `subagent-protocol` (Q1);
+   order independence is in the skill's Repo conventions (Q2); `Literal`
+   only where the text is the interface (Q3); module names follow their
+   folder, a new top-level folder snake_case (Q4); the skill stays one file
+   (Q5: 197 lines, under the ~300 line mark).
 
 ## Open questions
 
@@ -262,6 +269,16 @@ New rows:
 
 ## Revisions
 
+- 2026-12-13, R1: Steps 1-8 done in one change, with four changes from
+  the text above, each because the code has moved on since 2026-12-09.
+  P13's example: `Fight/saves.py` no longer calls `ability_modifier_of`;
+  the AC rules and the UI do. P16's example: Effects Step 9 already made
+  `set_duration` work on the stored list, so the example says what went
+  wrong and what it does now. Repo conventions: the engine's write-only
+  record is `LedgerWriter` (`Model/Ledger/LedgerWriter.py`), no longer
+  named `Effects`. Step 7: `subagent-protocol` and the combat clean-code
+  plan's Principles section also said "P1-P12", and now say P1-P16; the
+  combat plan's Decisions and Revisions keep "P1-P12" as history.
 - 2026-12-09: plan written from the gap review of the skill against the
   engine-simplification, explicit-attributes, dice-object, combat UI
   refactor and combat clean-code plans, CLAUDE.md, the code-smells skill,

@@ -64,7 +64,7 @@ Like the other plans:
 
 ## Principles and signals
 
-The principles (P1-P12) and the Signals table are the repo's coding
+The principles (P1-P16) and the Signals table are the repo's coding
 guidelines and live in one place: the `coding-guidelines` skill
 ([.claude/skills/coding-guidelines/SKILL.md](../.claude/skills/coding-guidelines/SKILL.md)),
 which every agent that writes or reviews code preloads (Decision 4). This
@@ -2032,6 +2032,11 @@ Not in scope (and why): ...
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also
   counts open code smells (Effects 8, Arena 2). Effects comes first
   (Decision 3). The Areas table now has the counts.
+- 2026-12-13, R49: the `coding-guidelines` skill has P13-P16
+  ([coding-guidelines-plan.md](coding-guidelines-plan.md)), and findings
+  from here on may name them. Of the findings so far, E4-E6 and every
+  area's "one rule, one place" step are P13, E15 is P15, E17 is P16; they
+  keep the P12 and P5 they were filed under.
 - 2026-12-13, R48: the Combat/Campaigns area is done (7d28496d, ed8f5183,
   4a0302ca, then the review fixes). A lesson for the next area: when a
   step deletes or renames a file, grep `.claude/agents/` and

@@ -13,6 +13,8 @@ You are a test engineer and bug hunter for this D&D 5e character sheet builder. 
 
 ## The core rule: the oracle must be independent
 
+This is the standard of the `coding-guidelines` skill's **Tests** section, which every agent that writes tests follows; this prompt holds the detailed method.
+
 Expected values come from the **rules** (PHB tables and text) or from **hand arithmetic you can show in a comment**. They never come from running the code and pasting its output.
 
 - ❌ `assert sum({PALADIN: 4, WIZARD: 3}.values()) == 7`. This is tautological and never calls the engine.

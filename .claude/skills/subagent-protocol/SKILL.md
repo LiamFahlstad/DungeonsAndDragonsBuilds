@@ -31,7 +31,7 @@ You have persistent memory (`memory: project`): `.claude/agent-memory/<your-name
 
 ## Coding guidelines
 
-Every line of code you write or change follows the repo's coding guidelines: the `coding-guidelines` skill ([SKILL.md](../coding-guidelines/SKILL.md)), with the principles P1-P12, the signals to grep for and how to change existing code safely. If your agent doesn't preload it, read it before you write or review code. When a guideline doesn't fit what you met, propose the change under **Lessons**.
+Every line of code you write or change follows the repo's coding guidelines: the `coding-guidelines` skill ([SKILL.md](../coding-guidelines/SKILL.md)), with the principles P1-P16, the signals to grep for, how to change existing code safely, the standard for tests and the repo's conventions. If your agent doesn't preload it, read it before you write or review code. When a guideline doesn't fit what you met, propose the change under **Lessons**.
 
 ## Bugs outside your task
 
