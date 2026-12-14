@@ -13,16 +13,12 @@ from functools import lru_cache
 
 import attr
 
-from Core.Definitions import Condition
+from Core.Definitions import Ability, Condition
 from Core.Dice import Dice
 
 from ..monster_actions import DAMAGE, DAMAGE_TYPE_NAMES, DamageRoll, JOINED
-from ..saves import ABILITIES
 
-_ABILITY_SHORT_NAMES = dict(ABILITIES)
-
-
-_ABILITY_NAMES = "|".join(_ABILITY_SHORT_NAMES)
+_ABILITY_NAMES = "|".join(ability.value for ability in Ability)
 
 
 _CONDITION_NAMES = "|".join(condition.value for condition in Condition)
@@ -431,7 +427,7 @@ def read_effect_text(text: str) -> EffectText:
         if "unwilling" in sentence.lower():
             notes.append("Only an unwilling target rolls this save.")
     return EffectText(
-        ability=_ABILITY_SHORT_NAMES[saves[0]["ability"]] if is_save else None,
+        ability=Ability(saves[0]["ability"]).short_name if is_save else None,
         is_attack=is_attack,
         half_on_save=is_save and bool(_HALF.search(body)),
         repeat_save=is_save

@@ -48,12 +48,12 @@ from Combat.Fight.effects_given import (
     set_shield,
     with_hit_extras,
 )
+from Core.Definitions import Ability
 from Combat.Fight.health import death_state
 from Combat.Fight.monster_actions import legendary_resistances_left
 from Combat.Fight.picked import attack_made_with, option_duration, picked_effect
 from Combat.Fight.resources import effect_lacks, use_pick
 from Combat.Fight.saves import (
-    ABILITIES,
     SPELL,
     CustomEffect,
     EffectOption,
@@ -682,7 +682,7 @@ class ConditionsMixin(CombatWindowState):
         )
         typed = effect.typed_totals.get(id(target))
         result = roll_effect_save(covered, effect, typed, source)
-        ability = next(full for full, short in ABILITIES if short == effect.ability)
+        ability = Ability.from_short_name(effect.ability).value
         against = f" against {effect.name}" if effect.name else ""
         rolled = "" if result.total is None else f", rolled {result.total}"
         note = f", {result.note}" if result.note else ""

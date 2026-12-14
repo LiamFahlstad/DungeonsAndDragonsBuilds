@@ -39,7 +39,7 @@ from Combat.Effects.hits import extra_text, hit_extras
 from Combat.Effects.modifiers import cover
 from Combat.Effects.roll_modes import NEUTRAL
 from Combat.Effects.roll_plans import RollPlan, attack_plan, bonus_reminder
-from Core.Definitions import DamageType
+from Core.Definitions import Ability, DamageType
 from Core.Rules import SECONDS_PER_ROUND
 
 from Combat.Fight.amounts import AmountError
@@ -65,7 +65,6 @@ from Combat.Fight.picker.pick_ranges import pick_attack_range, pick_spell_range_
 from Combat.Fight.picker.row_line import amount_text as _amount_text
 from Combat.Fight.monster_actions import legendary_resistances_left
 from Combat.Fight.saves import (
-    ABILITIES,
     AMOUNT_KINDS,
     ATTACK_ROLL,
     DAMAGE_AMOUNT,
@@ -621,8 +620,8 @@ class UseCastDialog:
         self.ability_combo = QComboBox()
         self.ability_combo.setObjectName("saveAbility")
         self.ability_combo.addItem("No saving throw", None)
-        for full, short in ABILITIES:
-            self.ability_combo.addItem(full, short)
+        for ability in Ability:
+            self.ability_combo.addItem(ability.value, ability.short_name)
         self.ability_combo.setCurrentIndex(
             max(self.ability_combo.findData(self.app._custom_save["ability"]), 0)
         )
@@ -646,7 +645,7 @@ class UseCastDialog:
         save_layout.setSpacing(8)
         ability_chips = chip_row(
             self.ability_combo,
-            [(i, short, full) for i, (full, short) in enumerate(ABILITIES, start=1)],
+            [(i, a.short_name, a.value) for i, a in enumerate(Ability, start=1)],
             "saveAbilityButtons",
         )
         save_layout.addWidget(ability_chips, stretch=1)

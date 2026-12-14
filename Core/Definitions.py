@@ -148,6 +148,16 @@ class Ability(str, Enum):
         }
         return short_names[self]
 
+    @classmethod
+    def from_short_name(cls, short_name: str) -> "Ability":
+        """The ability whose short name ("WIS") `short_name` is; ValueError
+        for any other text."""
+        for ability in cls:
+            if ability.short_name == short_name:
+                return ability
+        known = ", ".join(ability.short_name for ability in cls)
+        raise ValueError(f"{short_name!r} is not an ability's short name ({known})")
+
 
 class Skill(str, Enum):
     ACROBATICS = "Acrobatics"  # Dexterity

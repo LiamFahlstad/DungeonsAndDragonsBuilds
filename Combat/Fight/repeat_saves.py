@@ -23,13 +23,15 @@ from Combat.Effects.active_effects import (
 
 from .cascade import add_condition, remove_condition
 from .monster_actions import legendary_resistances_left
-from .saves import ABILITIES, roll_repeat_save
+from Core.Definitions import Ability
+
+from .saves import roll_repeat_save
 from .step import Step
 
 
 def ability_name(entry: RepeatSaveRecord) -> str:
     """The full name of a repeat save record's ability ("Wisdom" for "WIS")."""
-    return next(full for full, short in ABILITIES if short == entry["ability"])
+    return Ability.from_short_name(entry["ability"]).value
 
 
 def escalates(effect: ActiveEffect) -> bool:
