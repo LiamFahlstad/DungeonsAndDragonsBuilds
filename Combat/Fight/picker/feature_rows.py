@@ -230,4 +230,8 @@ def described_feature_options(
         return options
     # An attack with one of its owner's weapons (Horde Breaker, Retaliation):
     # a row per weapon that fits, as a spell's (weapon_rows.py).
-    return [o for a in options for o in with_weapon_rows(a, effect.weapon, char, None)]
+    return [
+        row
+        for option in options
+        for row in with_weapon_rows(option, effect.weapon, weapons, char, None)
+    ]

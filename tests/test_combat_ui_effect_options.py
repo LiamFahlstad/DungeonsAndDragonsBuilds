@@ -25,6 +25,11 @@ from Combat.Fight.picker.effect_options import (
     effect_options,
 )
 from Combat.Fight.picker.effect_text import read_effect_text
+from Combat.Fight.picker.row_line import (
+    UNKNOWN_BONUS,
+    RollNumbers,
+    unknown_number_notes,
+)
 from Combat.Fight.picker.spell_rows import spell_option
 from Combat.Fight.saves import (
     EffectOption,
@@ -383,7 +388,8 @@ def _weapon(die: str, bonus: int, extra=()):
 
 
 def _weapon_option(weapon):
-    char = {"_weapons_objects": [weapon], "_stat_block": None}
+    # A combatant with weapons has a sheet; the fake weapon's numbers ignore it.
+    char = {"_weapons_objects": [weapon], "_stat_block": SimpleNamespace()}
     return dict(effect_options(char, []))["Attacks"][0]
 
 
@@ -687,3 +693,15 @@ def test_the_casters_own_temporary_hit_points():
 def test_a_creatures_healing_is_a_targets():
     """Cure Wounds: "A creature you touch regains ..."."""
     assert "caster as the target" not in spell_option(_spell("Cure Wounds"), {}).note
+
+
+def test_a_weapons_bonus_drops_only_the_unknown_bonus_note():
+    """A row whose weapons each give its attack bonus has no bonus to set,
+    but an unknown DC is still the GM's to set."""
+    no_bonus = RollNumbers(is_attack=True)
+    assert unknown_number_notes(no_bonus) == [UNKNOWN_BONUS]
+    assert unknown_number_notes(no_bonus, bonus_from_weapon=True) == []
+    no_dc = RollNumbers(is_attack=True, ability="CON", bonus=5)
+    assert unknown_number_notes(no_dc, bonus_from_weapon=True) == [
+        "The DC isn't known: set it."
+    ]

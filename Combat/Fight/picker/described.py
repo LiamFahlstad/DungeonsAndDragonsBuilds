@@ -117,7 +117,7 @@ def described_option(
     shown_name = effect.name or name
     instances = effect.instances
     count = instances.at(char_level, 0) if instances is not None else 1
-    notes = [*_notes(effect, roll, amounts, not bonus_from_weapon), *lead_notes]
+    notes = [*_notes(effect, roll, amounts, bonus_from_weapon), *lead_notes]
     line = _line(effect, roll, amounts, tuple(lead), count, (shown_name, name))
     if first is not None and first.duration_seconds is not None:
         duration_seconds = first.duration_seconds
@@ -206,18 +206,18 @@ def _notes(
     effect: CombatEffect,
     roll: RollNumbers,
     amounts: EffectAmounts,
-    notes_unknown_numbers: bool,
+    bonus_from_weapon: bool,
 ) -> list[str]:
     """The row's notes on what the form can't hold, in order: the effect's
-    own, a damage type to choose, an unknown DC or attack bonus (when
-    `notes_unknown_numbers`), its amounts' and its conditions'."""
+    own, a damage type to choose, an unknown DC or attack bonus (not one
+    its weapons give: `bonus_from_weapon`), its amounts' and its
+    conditions'."""
     notes = effect_notes(effect)
     for damage in effect.damage:
         if damage.damage_type is None:
             choices = ", ".join(choice.value for choice in damage.choices)
             notes.append(f"Its damage is of a type to choose ({choices}): give one.")
-    if notes_unknown_numbers:
-        notes += unknown_number_notes(roll)
+    notes += unknown_number_notes(roll, bonus_from_weapon)
     notes += amounts.notes
     notes += _condition_notes(effect.conditions)
     return notes

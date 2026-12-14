@@ -216,18 +216,22 @@ def _ability_modifier(parts: list[BonusPart]) -> int | None:
 
 
 def with_weapon_rows(
-    option: EffectOption, attack: WeaponAttack, char: dict, modifier: int | None
+    option: EffectOption,
+    attack: WeaponAttack,
+    weapons: list[AbstractWeapon],
+    char: dict,
+    modifier: int | None,
 ) -> list[EffectOption]:
     """The rows of a spell's described `option` whose attack is made with a
-    weapon (`attack`): one per weapon of char's that fits it, "Green-Flame
-    Blade (Longsword)", with `modifier` (the spellcasting ability modifier,
-    None if not known) for the weapon's ability when `attack` says so; or
-    `option` itself, saying what to give, when char has no such weapon (a
-    monster, or nobody yet). Either is a weapon attack."""
-    sheet = char.get("_stat_block")
-    weapons = fitting_weapons(char, attack)
-    if sheet is None or not weapons:
+    weapon (`attack`): one per weapon of char's that fits it (`weapons`, as
+    fitting_weapons gives them), "Green-Flame Blade (Longsword)", with
+    `modifier` (the spellcasting ability modifier, None if not known) for
+    the weapon's ability when `attack` says so; or `option` itself, saying
+    what to give, when char has no such weapon (a monster, or nobody yet).
+    Either is a weapon attack."""
+    if not weapons:
         return [_made_with(option, option.bonus, (), [attack.text])]
+    sheet = char["_stat_block"]
     return [_with_weapon(option, attack, weapon, sheet, modifier) for weapon in weapons]
 
 

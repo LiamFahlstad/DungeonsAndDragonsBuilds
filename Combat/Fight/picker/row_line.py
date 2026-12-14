@@ -53,10 +53,14 @@ def amount_text(amount: str, amount_kind: str) -> str:
     return amount
 
 
-def unknown_number_notes(roll: RollNumbers) -> list[str]:
-    """The note for the number of `roll` nobody knows, for the GM to set."""
+def unknown_number_notes(
+    roll: RollNumbers, bonus_from_weapon: bool = False
+) -> list[str]:
+    """The note for the number of `roll` nobody knows, for the GM to set;
+    none for an attack bonus each of the row's weapons gives
+    (`bonus_from_weapon`)."""
     if roll.is_attack and roll.bonus is None:
-        return [UNKNOWN_BONUS]
+        return [] if bonus_from_weapon else [UNKNOWN_BONUS]
     if roll.ability is not None and roll.dc is None:
         return ["The DC isn't known: set it."]
     return []

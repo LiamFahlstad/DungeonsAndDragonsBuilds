@@ -62,7 +62,7 @@ should be filled in **by one model, through one code path**, so that:
 
 **Where the code lives now** ([combat-ui-refactor-plan.md](../combat-ui-refactor-plan.md),
 2026-11-22 to 24). The fight's rules are leaving `Combat/CombatUIQt/`'s
-mixins for the Qt-free `Combat/Fight/`: the picker (`effect_options.py`),
+mixins for the Qt-free `Combat/Fight/`: the picker (`picker/`),
 damage (`damage.py`), Hit Points and Death Saving Throws (`health.py`),
 attack rolls (`attacks.py`), slots and recipients (`spells.py`), gaining
 and losing a condition (`conditions.py`) and what it sets off: ending
@@ -122,7 +122,7 @@ Dice(1, Die.D8) + 4 == Dice.parse("1d8 + 4")   # was with_bonus("1d8", 4), remov
 "Alarm": []
 ```
 
-### The picker (`Combat/Fight/effect_options.py`)
+### The picker (`Combat/Fight/picker/`)
 
 - `spell_options(spell, char)`: `None` → the text reading; `[]` → a row that
   only spends the cast; else one row per effect. Every spell row carries
@@ -131,10 +131,11 @@ Dice(1, Die.D8) + 4 == Dice.parse("1d8 + 4")   # was with_bonus("1d8", 4), remov
 - `feature_options(char, feature)`: its own rows (or the text reading), then
   `_extension_options`: each described extension's rows, spending the parent's
   uses unless the extension has its own.
-- `_described_feature_option`: a use with `spell=` takes that spell's effect
-  (`_casting`); defaults come from the effect, then the feature (or its
-  parent), then the spell. Then the hooks (`_adjusted`).
-- `_described_option` fills the `EffectOption`. Several conditions are joined
+- `described_feature_options` (`feature_rows.py`): a use with `spell=` takes
+  that spell's effect (`spell_named`); defaults come from the effect, then the
+  feature (or its parent), then the spell. Then the hooks (`adjusted`, in
+  `Model/Content/CombatAdjustments.py`).
+- `described_option` (`described.py`) fills the `EffectOption`. Several conditions are joined
   with `CONDITION_JOINER` (" + ") into its `condition`; `instances` and
   `instances_upcast` give the Times count (`instances_at(slot)`); damage with a
   `when` becomes a note ("If the target is a Fiend or an Undead: 1d8 Radiant

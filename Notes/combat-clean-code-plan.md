@@ -131,7 +131,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | `Combat/Arena/` | 13 files, ~3,600 lines | 44 | step 12 (names) only | **Done** (2026-12-09, R25): 17 files, 3,993 lines |
 | `Combat/Effects/` | 10 files, ~3,200 lines | 52 | step 9a (splits `modifiers.py`, `triggers.py`), step 12b (`Effects/` name, Q17) | **Done but Step 5** (2026-12-09, R13): 19 files, 3,527 lines, 46.8 signals /kloc; Step 5 waits for the UI plan's 5.4, the request-side duration for Q8 |
 | `Combat/Fight/` | 39 files, ~10,000 lines | 49 | step 5.4 is still moving code in | Not inventoried, but for its picker (next row) |
-| `Combat/Fight/`'s picker (`effect_options.py`, `weapon_rows.py`, `trigger_rows.py`, `row_notes.py`) | 4 files, 2,278 lines | in `Fight/`'s | none: 5.4 reads it, between slices | **In progress** (2026-12-13, R50) |
+| `Combat/Fight/`'s picker (`effect_options.py`, `weapon_rows.py`, `trigger_rows.py`, `row_notes.py`) | 4 files, 2,278 lines | in `Fight/`'s | none: 5.4 reads it, between slices | **Done** 2026-12-14 (R50-R54): now `Combat/Fight/picker/`, 13 modules |
 | `Combat/` loose modules (`Summons.py`, `EncounterLogs.py`, `EncounterDifficulty.py`, `WildShape.py`, `Combatants.py`, `EncounterConfig.py`, `PlayerCombatant.py`, `PlayerLog.py`, `PartyAllies.py`, `Scenario*.py`, `Campaign.py`, `LogFiles.py`, `Definitions.py`) | 16 files, ~3,100 lines | 21 | step 10b moves them into packages: this area's Step 1 does it (R26) | **Done** (2026-12-13, R37): `Logs/`, `Encounters/`, `Data/` (14 files) and three `Fight/` modules, 3,037 lines |
 | `Combat/Campaigns/` | 7 files, ~500 lines | 2 | step 10 touches its content | **Done** (2026-12-13, R48): 4 files, 499 lines (the three `campaign.py` gone) |
 | `Combat/Tools/` | 9 files, ~2,900 lines | 12 | step 11f, step 12 | **Done** (2026-12-13, R45): 10 files, 3,146 lines (`monster_stats.py` new) |
@@ -206,7 +206,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Picker | 6 | Text built from values | **Done** 2026-12-14 (R53) |
 | Picker | 7 | The described row in named parts | **Done** 2026-12-14: `described_option` 166 → 113 lines, off the ratchet |
 | Picker | 8 | Docstrings say what and when | **Done** 2026-12-14 |
-| Picker | 9 | Close the area: full suite, review, smells | Not started |
+| Picker | 9 | Close the area: full suite, review, smells | **Done** 2026-12-14 (R54) |
 
 ## Area: Combat/Effects/
 
@@ -2171,7 +2171,13 @@ docstrings left out, with the one before: all 13 identical.
 
 Full suite; a `code-reviewer` pass on the area's commits; close the code
 smells it fixed (CS-046 and CS-047 get notes on what is left).
-**Status:** not started.
+**Status:** done 2026-12-14 (R54). The full suite passed at 5409803c
+(13,177 passed, 7 skipped, 19 xfailed). The `code-reviewer` dumped every
+EffectOption field of 24,147 rows (153 builds, all 559 stat blocks) from
+exports of 2bda19df and 5409803c and found them byte-identical, so the
+area changed no behaviour. Its four low findings are fixed: see R54.
+CS-046 and CS-047 have notes on what's left (the Fight area's half), and
+CS-046, CS-047, CS-049 and CS-052 have their new picker locations.
 
 ## Area template
 
@@ -2335,6 +2341,17 @@ Not in scope (and why): ...
   never written and the summary's damage is the row's own; the weapon
   rows likewise ask first whether a weapon fits. The new parameters took
   `described_option` to 166 lines; its ratchet entry follows until Step 7.
+- 2026-12-14, R54: Picker Step 9 closes the area, with four review fixes.
+  (1) Step 6's `bonus_from_weapon` dropped every unknown-number note, not
+  only the attack bonus's: `unknown_number_notes(roll, bonus_from_weapon)`
+  now drops just that one (a test pins it). The caller's weapons are
+  worked out once and passed to `with_weapon_rows`, which no longer looks
+  them up again. (2) `effect_options`' `all_spells` is
+  `Iterable[Spell]`. (3) A test fake gave its weapons no sheet (`None`
+  against `sheet: Character`); it has one now. (4) Stale paths in
+  `combat-effects-plan/design.md` and an agent memory. Left for later:
+  `effect_options` still returns (category, rows) pairs that callers
+  unpack by position (not a K finding).
 - 2026-12-08, R1: Q2 settled by counting. A scratchpad script counts the
   Signals table's patterns per area (per 1,000 lines: Effects 52, Fight 49,
   Arena 44, CombatUIQt 38, loose 21, Tools 12, Campaigns 2). It also

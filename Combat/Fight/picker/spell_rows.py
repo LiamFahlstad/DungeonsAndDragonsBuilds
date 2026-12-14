@@ -168,7 +168,9 @@ def _described_spell_options(
     if effect.weapon is None:
         return options
     return [
-        o for a in options for o in with_weapon_rows(a, effect.weapon, who, modifier)
+        row
+        for option in options
+        for row in with_weapon_rows(option, effect.weapon, weapons, who, modifier)
     ]
 
 

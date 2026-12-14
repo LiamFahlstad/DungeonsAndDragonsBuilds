@@ -15,6 +15,7 @@ from dataclasses import replace
 
 from CharacterContent.Spells.SpellFactory import SpellFactory
 from Model.Content.CombatModifiers import AttackKind
+from Model.Content.Spell import Spell
 from Model.Content.StandardActions import standard_action_effects, standard_action_rules
 
 from ..monster_actions import monster_actions, parse_action
@@ -49,7 +50,7 @@ COLLAPSED_CATEGORIES = (ALL_SPELLS,)
 
 
 def effect_options(
-    char: dict | None, all_spells: Iterable | None = None
+    char: dict | None, all_spells: Iterable[Spell] | None = None
 ) -> list[tuple[str, list[EffectOption]]]:
     """Everything char can use, as (category, options), in the order the
     picker shows them, empty categories left out. `all_spells` is every spell
