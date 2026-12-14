@@ -732,7 +732,9 @@ class ArenaMixin(CombatWindowState):
             return None
         first, end = ends[0], (None if area.ring else ends[1])
         side = side_of(area, first, end, aim, settings) if aim is not None else 0
-        which = f" (the {side_name(area, first, end, side)} side)" if side else ""
+        which = (
+            f" (the {side_name(area, first, end, side, settings)} side)" if side else ""
+        )
         return (
             f"click the side that deals damage{which}: within"
             f" {request.side_ft} ft. of it."
@@ -899,7 +901,7 @@ class ArenaMixin(CombatWindowState):
             "record": record,
             "text": area.text
             + (
-                f", its {side_name(area, aim, end, side)} side dealing damage"
+                f", its {side_name(area, aim, end, side, settings)} side dealing damage"
                 if side and aim is not None
                 else ""
             ),
@@ -1108,7 +1110,7 @@ class ArenaMixin(CombatWindowState):
         if record["follows"]:
             where = f"around {caster['name']}"
         parts = [record_area(record).text + (f" {where}" if where else "")]
-        parts += _wall_notes(record)
+        parts += _wall_notes(record, self._map_settings())
         if entry.get("concentration"):
             parts.append("Concentration")
         left = time_left_text(entry.get("time_left"))
@@ -1564,7 +1566,7 @@ def _wall_end(area: AreaOfEffect, ends: list[Cell]) -> Cell | None:
     return ends[1] if not area.ring and len(ends) > 1 else None
 
 
-def _wall_notes(record: AreaRecord) -> list[str]:
+def _wall_notes(record: AreaRecord, settings: ArenaSettings) -> list[str]:
     """What the area panel says of a kept wall besides its shape: its
     terrain ("blocks movement, Total Cover") and its damaging side ("the
     south side deals damage")."""
@@ -1580,7 +1582,7 @@ def _wall_notes(record: AreaRecord) -> list[str]:
     side = record.get("side")
     if side and record["aim"] is not None:
         aim = Cell.of(record["aim"])
-        name = side_name(area, aim, record_end(record), side)
+        name = side_name(area, aim, record_end(record), side, settings)
         notes.append(f"the {name} side deals damage")
     return notes
 

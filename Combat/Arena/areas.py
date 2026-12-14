@@ -38,9 +38,7 @@ with a damaging side (Wall of Fire's "One side of the wall") keeps the
 cells within the distance its text says of that side (`side_cells`).
 
 Cells are reached through geometry's GridShape and DistanceRule: directions
-are worked out from the shape's cell centres. The one exception is
-side_name, which reads a straight wall's direction from its two ends'
-columns and rows, as on squares.
+are worked out from the shape's cell centres.
 """
 
 from __future__ import annotations
@@ -339,15 +337,20 @@ def side_cells(
     }
 
 
-def side_name(area: AreaOfEffect, aim: Cell, end: Cell | None, side: int) -> str:
+def side_name(
+    area: AreaOfEffect, aim: Cell, end: Cell | None, side: int, settings: ArenaSettings
+) -> str:
     """ "inside" or "outside" a ring; for a straight wall, the way its side
-    faces ("north", "south-west"), by the side's direction on the map (up is
-    north)."""
+    faces ("north", "south-west"), by the side's direction on the map as
+    drawn, between its ends' cell centres (up is north)."""
     if area.ring:
         return "inside" if side > 0 else "outside"
     if end is None or side == 0:
         return ""
-    dx, dy = end.col - aim.col, end.row - aim.row
+    shape = settings.distance_rule.shape
+    ax, ay = shape.center(aim, 1.0)
+    bx, by = shape.center(end, 1.0)
+    dx, dy = bx - ax, by - ay
     # The side's normal: to the right of the wall's direction for side 1
     # (y grows downward, so a positive cross is clockwise of it).
     nx, ny = (-dy, dx) if side > 0 else (dy, -dx)

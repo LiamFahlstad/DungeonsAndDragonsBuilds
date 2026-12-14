@@ -7,7 +7,7 @@ DistanceRule names the GridShape it works on, and RULES lists them by key.
 
 Outside this module the arena and the view go through these two interfaces
 rather than a cell's coordinates, so a new shape or rule needs little change
-elsewhere (areas.side_name is the one place that reads them).
+elsewhere.
 """
 
 from __future__ import annotations

@@ -190,18 +190,18 @@ def test_a_straight_walls_sides_and_their_names():
     north = side_of(WALL_OF_FIRE, aim, end, Cell(4, 3), SETTINGS)
     assert {south, north} == {1, -1}
     assert side_of(WALL_OF_FIRE, aim, end, Cell(10, 5), SETTINGS) == 0, "on its line"
-    assert side_name(WALL_OF_FIRE, aim, end, south) == "south"
-    assert side_name(WALL_OF_FIRE, aim, end, north) == "north"
+    assert side_name(WALL_OF_FIRE, aim, end, south, SETTINGS) == "south"
+    assert side_name(WALL_OF_FIRE, aim, end, north, SETTINGS) == "north"
     upright = (Cell(6, 0), Cell(6, 10))
     east = side_of(WALL_OF_FIRE, *upright, Cell(8, 5), SETTINGS)
-    assert side_name(WALL_OF_FIRE, *upright, east) == "east"
+    assert side_name(WALL_OF_FIRE, *upright, east, SETTINGS) == "east"
 
 
 def test_a_rings_sides_are_inside_and_outside():
     assert side_of(RING, Cell(10, 8), None, Cell(10, 8), SETTINGS) == 1
     assert side_of(RING, Cell(10, 8), None, Cell(14, 8), SETTINGS) == -1
-    assert side_name(RING, Cell(10, 8), None, 1) == "inside"
-    assert side_name(RING, Cell(10, 8), None, -1) == "outside"
+    assert side_name(RING, Cell(10, 8), None, 1, SETTINGS) == "inside"
+    assert side_name(RING, Cell(10, 8), None, -1, SETTINGS) == "outside"
 
 
 def test_the_damaging_side_reaches_10_feet_from_the_wall():
