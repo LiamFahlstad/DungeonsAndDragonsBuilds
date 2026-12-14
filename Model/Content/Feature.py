@@ -269,29 +269,30 @@ class FeatureDuration:
         return self.text
 
 
-@dataclass
+def _to_action_type(
+    value: ActionType | Literal["action", "bonus_action", "reaction"] | None,
+) -> ActionType | None:
+    """An activation's action_type as the member: features may write the
+    text ("action"), readers always get the ActionType."""
+    return None if value is None else ActionType(value)
+
+
+@attr.define
 class FeatureActivation:
     """Action economy, duration, and range/shape for how a feature is activated,
     rendered as tag chips on its card (mirrors FeatureUses' role for limited-use tracking).
 
+    `action_type` takes the member or its text and is always the member.
     `duration` is a FeatureDuration when it's a length of time (its badge
     gets a timer), else plain card text. `range_shape` is an area-of-effect
     shape (e.g. "Cone", "Emanation", "Radius") shown with the range ("30
     Feet"); None when no shape is stated (e.g. "30 Feet", "Self", "Touch").
     """
 
-    action_type: "ActionType | Literal['action', 'bonus_action', 'reaction'] | None" = (
-        None
-    )
+    action_type: ActionType | None = attr.field(default=None, converter=_to_action_type)
     duration: "FeatureDuration | str | None" = None
     range: str | None = None
     range_shape: str | None = None
-
-    def __post_init__(self):
-        if self.action_type is not None and not isinstance(
-            self.action_type, ActionType
-        ):
-            self.action_type = ActionType(self.action_type)
 
     @property
     def duration_text(self) -> str | None:

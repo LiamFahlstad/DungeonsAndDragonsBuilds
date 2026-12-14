@@ -330,21 +330,6 @@ Fix: move the ally offset into EncounterDifficulty (e.g. `evaluate_encounter_com
 - 2026-12-10 main session (loose Step 6): The ally offset is in Combat/Encounters/difficulty.py now (evaluate_encounter_combatants(levels, monsters, allies); result.net_xp, .difficulty, .monsters_difficulty); the report prints from it. Open for splitting the script's main block.
 - 2026-12-13 main-session: The ally offset is in Encounters/difficulty.py since 0a101b0d (evaluate_encounter_combatants(allies=...), net_xp, difficulty on the net); RunCombatSimulator prints from the result. Splitting the main block remains.
 
-### CS-043 · Utils.StringUtils.wrap_text is unused and its `html` flag does nothing
-- **Status:** open
-- **Kind:** unclean-code
-- **Area:** character-engine-dev
-- **Where:** `Utils/StringUtils.py:4`
-
-What: wrap_text(description, max_sentence_length, html=False) has no caller in the repo (only compress_level_progression in StringUtils is used), and its `html` parameter is never read.
-
-Why it's a problem: a reader looking for how descriptions are wrapped for the sheet finds this and assumes it is the path (and that `html=True` changes something); a later change may 'fix' it to no effect.
-
-Fix: delete wrap_text (StringUtils keeps compress_level_progression). Utils/DamageCalculator's calculate_average_damage and damage_report are likewise used only by its own __main__; delete them too if nobody runs it, keeping probability_of_success, which the combat dialogs import.
-
-**History**
-- 2026-12-05 code-smell-hunter: found
-
 ### CS-045 · What each logged event adds to a combatant's stats is written three times: live, on replay, and for lifetime stats; they already disagree
 - **Status:** open
 - **Kind:** duplication
@@ -377,6 +362,7 @@ Fix: key the maps by member, not text: FEATURE_ACTION_COSTS: dict[ActionType, Ac
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-13 main-session: Picker half done (clean-code Picker step 3): FEATURE_ACTION_COSTS and CASTING_TIME_COSTS keyed by member in Combat/Fight/picker/costs.py, the cost functions and EffectOption.action_cost typed ActionCost | None. Left: CustomEffect.action_cost, resources.py's action_type, StepResult.spent (the Fight area).
+- 2026-12-14 main-session: Picker area closed (clean-code Picker step 9): its effect_options.py lines now live in Combat/Fight/picker/costs.py, keyed by member. All that is left is in the Fight area: CustomEffect.action_cost, resources.py's action_type and StepResult.spent are still typed str.
 
 ### CS-047 · EffectOption's kind, roll and amount_kind are text constants, and the picker compares CombatEffect.roll with 'save'/'attack' literals
 - **Status:** open
@@ -393,6 +379,7 @@ Fix: StrEnums in saves.py: OptionKind (MONSTER_ACTION, WEAPON, SPELL, FEATURE, S
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-13 main-session: The picker's literal 'save'/'attack' comparisons are EffectRoll members now (clean-code Picker step 2). Left: EffectOption.kind/roll/amount_kind as enums (the Fight area).
+- 2026-12-14 main-session: Picker area closed (clean-code Picker step 9): no 'save'/'attack' literals are left in Combat/Fight/picker/, and its effect_options.py lines moved there in step 1. All that is left is in the Fight area: EffectOption.kind, roll and amount_kind become enums in saves.py.
 
 ### CS-048 · An effect's duration is an untyped dict in four key sets (two requested, two stored), told apart by probing for 'seconds' or 'time_left'
 - **Status:** open
@@ -504,6 +491,8 @@ Fix: annotate char: dict in both, delete the getattr branch and the 'or a stat b
 
 **History**
 - 2026-12-05 code-smell-hunter: found
+- 2026-12-14 main-session: marked in-progress
+- 2026-12-14 main-session: marked open; Premise is wrong: the stat-block branch is live. tests/test_monster_ability_text.py:166 passes an ExtendedCombatantData to read_ability_fields. The fix needs a typed route for that caller (e.g. one function reading the declared section fields), not just deleting the branch.
 
 ### CS-060 · The standard actions are text constants, and Movement.after is a str naming one
 - **Status:** open
@@ -538,17 +527,6 @@ A finished Character always has a name (_validate_sources requires it), but the 
 **History**
 - 2026-12-10 main session (combat clean-code plan, loose step 5): found
 - 2026-12-13 main session: Campaigns Step 2 (ed8f5183): CurseOfTheLich/players.py no longer reads character_name; it leaves out Obmar's builder class. The other readers stay.
-
-### CS-063 · FeatureActivation.action_type is typed 'ActionType or its text' though __post_init__ always makes it the member
-- **Status:** open
-- **Kind:** two-shapes
-- **Area:** character-engine-dev
-- **Where:** `Model/Content/Feature.py:283`
-
-What: the dataclass field is annotated ActionType | Literal['action', 'bonus_action', 'reaction'] | None so features can write action_type="action"; __post_init__ converts the text to the member. Readers therefore see a union pyright can't narrow: Combat/Fight/picker/costs.py's feature_action_cost converts again with ActionType(...) only for the type checker. Why fragile: the declared type says text may reach readers; a reader that trusts it compares text, one that trusts the runtime compares members, and pyright can't tell which is right. Fix: an attrs field with converter=ActionType (or an InitVar), so the attribute's type is ActionType | None while the constructor still takes the text; then drop the conversion in costs.py.
-
-**History**
-- 2026-12-14 main-session: found
 
 ## Fixed
 
@@ -914,6 +892,23 @@ What: since CS-010, ItemImprovement is Generic[ItemT] (contravariant, bound Item
 - 2026-12-05 equipment-inventory: found
 - 2026-12-05 main session (Claude Opus 5.5): marked fixed; WeaponImprovement and ArmorImprovement now subclass ItemImprovement[AbstractWeapon] / [AbstractArmor]
 
+### CS-043 · Utils.StringUtils.wrap_text is unused and its `html` flag does nothing
+- **Status:** fixed · 2026-12-14 · uncommitted
+- **Kind:** unclean-code
+- **Area:** character-engine-dev
+- **Where:** `Utils/StringUtils.py:4`
+
+What: wrap_text(description, max_sentence_length, html=False) has no caller in the repo (only compress_level_progression in StringUtils is used), and its `html` parameter is never read.
+
+Why it's a problem: a reader looking for how descriptions are wrapped for the sheet finds this and assumes it is the path (and that `html=True` changes something); a later change may 'fix' it to no effect.
+
+Fix: delete wrap_text (StringUtils keeps compress_level_progression). Utils/DamageCalculator's calculate_average_damage and damage_report are likewise used only by its own __main__; delete them too if nobody runs it, keeping probability_of_success, which the combat dialogs import.
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+- 2026-12-14 main-session: marked in-progress
+- 2026-12-14 main-session: marked fixed; Deleted wrap_text. Kept Utils/DamageCalculator's calculate_average_damage and damage_report: HOWTO.md documents 'python -m Utils.DamageCalculator' as a script.
+
 ### CS-044 · A combatant's "ac" is a number for a monster but the card's text for a player, which every attack parses back with a regex
 - **Status:** fixed · 2026-12-13 · 6146c930
 - **Kind:** two-shapes
@@ -1006,6 +1001,19 @@ What: _ability_bonus (an ArmorClassBase's added ability modifiers) reads char['A
 - 2026-12-05 combat-simulator: found
 - 2026-12-08 main session: marked in-progress; clean-code plan, Effects Step 3: ability_modifier_of moves down to Combat/Effects/ability_scores.py
 - 2026-12-08 main session: marked fixed in 69676af5; ability_modifier_of in Combat/Effects/ability_scores.py, used by armor_class.py and Fight/saves.py
+
+### CS-063 · FeatureActivation.action_type is typed 'ActionType or its text' though __post_init__ always makes it the member
+- **Status:** fixed · 2026-12-14 · uncommitted
+- **Kind:** two-shapes
+- **Area:** character-engine-dev
+- **Where:** `Model/Content/Feature.py:283`
+
+What: the dataclass field is annotated ActionType | Literal['action', 'bonus_action', 'reaction'] | None so features can write action_type="action"; __post_init__ converts the text to the member. Readers therefore see a union pyright can't narrow: Combat/Fight/picker/costs.py's feature_action_cost converts again with ActionType(...) only for the type checker. Why fragile: the declared type says text may reach readers; a reader that trusts it compares text, one that trusts the runtime compares members, and pyright can't tell which is right. Fix: an attrs field with converter=ActionType (or an InitVar), so the attribute's type is ActionType | None while the constructor still takes the text; then drop the conversion in costs.py.
+
+**History**
+- 2026-12-14 main-session: found
+- 2026-12-14 main-session: marked in-progress
+- 2026-12-14 main-session: marked fixed; FeatureActivation is an attr.define with converter=_to_action_type: it takes the text, and its action_type is ActionType | None. costs.py's feature_action_cost no longer converts it again, and FeatureCards._action_tag_html takes the member (_ACTION_LABELS is keyed by member).
 
 ## Won't fix
 

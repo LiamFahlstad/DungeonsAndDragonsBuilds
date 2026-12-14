@@ -3,7 +3,7 @@ supplies content (name, description hooks, uses, activation, usage tags);
 everything here turns that into HTML."""
 
 import re
-from typing import Literal, Sequence, TextIO
+from typing import Sequence, TextIO
 
 from Model.Content.Feature import ActionType, Feature, FeatureUses
 from Model.Content.FeatureText import (
@@ -972,23 +972,17 @@ def _header_tags_html(
 
 
 _ACTION_LABELS = {
-    "action": "Action",
-    "bonus_action": "Bonus Action",
-    "reaction": "Reaction",
+    ActionType.ACTION: "Action",
+    ActionType.BONUS_ACTION: "Bonus Action",
+    ActionType.REACTION: "Reaction",
 }
 
 
-def _action_tag_html(
-    action_type: "ActionType | Literal['action', 'bonus_action', 'reaction'] | None",
-) -> str:
+def _action_tag_html(action_type: ActionType | None) -> str:
     if action_type is None:
         return ""
-    if isinstance(action_type, ActionType):
-        value = action_type.value
-    else:
-        value = action_type
-    label = _ACTION_LABELS[value]
-    return f"<span class='feature-action-tag tag-{value}'>{label}</span>"
+    label = _ACTION_LABELS[action_type]
+    return f"<span class='feature-action-tag tag-{action_type.value}'>{label}</span>"
 
 
 def _duration_tag_html(duration: str | None) -> str:

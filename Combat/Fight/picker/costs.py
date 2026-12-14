@@ -83,6 +83,4 @@ def feature_action_cost(feature: Feature) -> ActionCost | None:
     action_type = feature.activation.action_type if feature.activation else None
     if action_type is None:
         return None
-    # FeatureActivation makes its text the member as it's built; its type
-    # still says either.
-    return FEATURE_ACTION_COSTS.get(ActionType(action_type))
+    return FEATURE_ACTION_COSTS.get(action_type)
