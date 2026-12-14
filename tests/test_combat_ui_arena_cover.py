@@ -15,7 +15,7 @@ from Combat.Arena.terrain import Ground, MapObject, Spot
 from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
 from Combat.Fight.monster_actions import DamageRoll, MonsterAction
 from Combat.Fight.saves import CustomEffect, save_modifier
-from Core.Definitions import CreatureSize, DamageType
+from Core.Definitions import Ability, CreatureSize, DamageType
 from tests._combat_ui import make_ui
 from Model.Content.CombatArea import AreaCover
 
@@ -139,10 +139,12 @@ def test_a_monsters_button_counts_the_maps_cover(fight, monkeypatch):
 def test_a_dexterity_save_gets_the_cover_bonus(fight, monkeypatch):
     ui, _, tiger = fight
     _paint(ui, BETWEEN, BARREL)
-    dc = save_modifier(tiger, "DEX") + 11  # a 10 fails it, +2 makes it
+    dc = save_modifier(tiger, Ability.DEXTERITY) + 11  # a 10 fails it, +2 makes it
     _d20s(monkeypatch, 10, 10)
     ui._apply_custom_effect(
-        CustomEffect(damage=[(8, FIRE)], ability="DEX", dc=dc, half_on_save=True)
+        CustomEffect(
+            damage=[(8, FIRE)], ability=Ability.DEXTERITY, dc=dc, half_on_save=True
+        )
     )
     assert "Tiger makes a DC" in _log(ui)
     assert "Half Cover: +2" in _log(ui)
@@ -154,17 +156,21 @@ def test_an_areas_save_counts_cover_from_its_point_of_origin(fight, monkeypatch)
     E3 is."""
     ui, _, tiger = fight
     _paint(ui, BETWEEN, BARREL)
-    dc = save_modifier(tiger, "DEX") + 11
+    dc = save_modifier(tiger, Ability.DEXTERITY) + 11
     burst = [Cell(4, 4)]
     _d20s(monkeypatch, 10, 10)
     ui._apply_custom_effect(
-        CustomEffect(damage=[(8, FIRE)], ability="DEX", dc=dc, cover_origin=burst)
+        CustomEffect(
+            damage=[(8, FIRE)], ability=Ability.DEXTERITY, dc=dc, cover_origin=burst
+        )
     )
     assert "Tiger fails a DC" in _log(ui)
     _paint(ui, Cell(4, 2), BARREL)
     _d20s(monkeypatch, 10, 10)
     ui._apply_custom_effect(
-        CustomEffect(damage=[(8, FIRE)], ability="DEX", dc=dc, cover_origin=burst)
+        CustomEffect(
+            damage=[(8, FIRE)], ability=Ability.DEXTERITY, dc=dc, cover_origin=burst
+        )
     )
     assert "Tiger makes a DC" in _log(ui)
 

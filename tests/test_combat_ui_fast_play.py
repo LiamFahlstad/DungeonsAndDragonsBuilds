@@ -27,7 +27,7 @@ from Builds.Characters.Y2024_Artificer_Cartographer_ObmarStalskagg import (
     Y2024ArtificerCartographerObmarStalskaggCharacterBuilder as Obmar,
 )
 from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
-from Combat.Definitions import Action
+from Combat.Definitions import Action, ActionCost
 from Combat.CombatUIQt.player_view import player_view_rows
 from Combat.Fight.monster_actions import parse_action
 from Combat.CombatUIQt.settings import SETTING_SECTIONS
@@ -1260,7 +1260,7 @@ def test_a_monster_reloaded_from_a_log_can_cast(tmp_path):
     (pirate,) = ui.characters
     _start(ui, 5)
     ui._select_character(pirate)
-    ui._add_action_use("Action")  # so the log has a fight to continue
+    ui._add_action_use(ActionCost.ACTION)  # so the log has a fight to continue
 
     fresh = reopen(tmp_path, ui)
     (loaded,) = fresh.characters
@@ -1309,7 +1309,7 @@ def test_next_laps_once_in_turns_not_combatants(tmp_path):
 def test_previous_laps_once_too(tmp_path):
     ui = _all_dead_with_a_group(tmp_path)
     ui.round_number = 6
-    ui._add_action_use("Action")
+    ui._add_action_use(ActionCost.ACTION)
     ui._previous_turn()
     assert ui.round_number == 5
 
@@ -1354,7 +1354,7 @@ def test_healing_the_living_among_the_dead_says_who_wasnt(fight):
 @pytest.mark.parametrize(
     "act, words",
     [
-        (lambda ui: ui._remove_action_use("Action"), "no Action logged"),
+        (lambda ui: ui._remove_action_use(ActionCost.ACTION), "no Action logged"),
         (lambda ui: ui._remove_condition(), "no target has"),
         (lambda ui: ui._undo_last(), "Nothing to undo"),
     ],

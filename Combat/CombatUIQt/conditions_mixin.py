@@ -13,6 +13,7 @@ from PyQt6.QtWidgets import (
 )
 
 from Combat.Definitions import (
+    ActionCost,
     CombatStatus,
     Phase,
 )
@@ -48,7 +49,6 @@ from Combat.Fight.effects_given import (
     set_shield,
     with_hit_extras,
 )
-from Core.Definitions import Ability
 from Combat.Fight.health import death_state
 from Combat.Fight.monster_actions import legendary_resistances_left
 from Combat.Fight.picked import attack_made_with, option_duration, picked_effect
@@ -682,7 +682,7 @@ class ConditionsMixin(CombatWindowState):
         )
         typed = effect.typed_totals.get(id(target))
         result = roll_effect_save(covered, effect, typed, source)
-        ability = Ability.from_short_name(effect.ability).value
+        ability = effect.ability.value
         against = f" against {effect.name}" if effect.name else ""
         rolled = "" if result.total is None else f", rolled {result.total}"
         note = f", {result.note}" if result.note else ""
@@ -789,7 +789,7 @@ class ConditionsMixin(CombatWindowState):
         if effect.ability is not None:
             saved = sum(results)
             words.append(
-                f"DC {effect.dc} {effect.ability}: {saved} saved,"
+                f"DC {effect.dc} {effect.ability.short_name}: {saved} saved,"
                 f" {len(results) - saved} failed"
             )
         words += [f"{amount} {damage_type}" for amount, damage_type in effect.damage]
@@ -805,7 +805,7 @@ class ConditionsMixin(CombatWindowState):
         self._action_result_label.setToolTip("")
 
     def _show_custom_condition_dialog(
-        self, pick: str = "", cost: str | None = None, kept_area: str = ""
+        self, pick: str = "", cost: ActionCost | None = None, kept_area: str = ""
     ):
         """Set up an effect on every target (see _apply_custom_effect): what
         it costs the source, a saving throw or an attack roll, damage, and a
@@ -866,7 +866,7 @@ class ConditionsMixin(CombatWindowState):
 
     @undoable
     def _add_action_use(
-        self, action_type: str, char: dict | None = None, *, ask: bool = True
+        self, action_type: ActionCost, char: dict | None = None, *, ask: bool = True
     ):
         """Log a use of Action/Bonus Action/Reaction for char (the source if
         None), this round. Tallies reset when it becomes that combatant's turn
@@ -891,7 +891,7 @@ class ConditionsMixin(CombatWindowState):
         run_step(self, spend_action, char, action_type)
 
     @undoable
-    def _remove_action_use(self, action_type: str):
+    def _remove_action_use(self, action_type: ActionCost):
         """Correct a mis-logged Action/Bonus Action/Reaction use for the source."""
         if not self.selected_character:
             self._show_status("Nothing logged: left-click a card to pick a source.")

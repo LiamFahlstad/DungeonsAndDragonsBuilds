@@ -20,7 +20,7 @@ from Combat.Effects.firings import OpportunityAttack
 from Combat.Logs.files import read_json
 from Combat.Monsters.CR_1.monsters import Tiger
 from Combat.Logs.player_log import is_round_key
-from Core.Definitions import CreatureSize
+from Core.Definitions import Ability, CreatureSize
 from Model.Content.CombatEffect import CombatPush
 from Model.Content.UnarmedStrikeEffects import SHOVE_PRONE, SHOVE_PUSH
 from tests._combat_ui import make_ui
@@ -184,7 +184,7 @@ def test_an_unarmed_strikes_shove_pushes_5_feet_or_knocks_prone(tmp_path, monkey
     push = _row(player, SHOVE_PUSH)
     prone = _row(player, SHOVE_PRONE)
     expected_dc = 8 + sheet.get_strength_modifier() + sheet.get_proficiency_bonus()
-    assert push.ability == prone.ability == "STR"
+    assert push.ability == prone.ability == Ability.STRENGTH
     assert push.dc == prone.dc == expected_dc
     assert push.push == CombatPush(5)
     assert "pushed 5 ft." in push.summary

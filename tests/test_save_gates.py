@@ -200,11 +200,11 @@ def test_shatter_gives_a_construct_disadvantage():
 
 
 def test_shatters_disadvantage_counts_in_the_roll():
-    plan = save_reminder(_monster("Construct"), "CON", _against(Shatter))
+    plan = save_reminder(_monster("Construct"), Ability.CONSTITUTION, _against(Shatter))
     assert plan.mode == DISADVANTAGE
-    assert save_reminder(_monster("Humanoid"), "CON", _against(Shatter)).mode == (
-        NEUTRAL
-    )
+    assert save_reminder(
+        _monster("Humanoid"), Ability.CONSTITUTION, _against(Shatter)
+    ).mode == (NEUTRAL)
 
 
 @pytest.mark.parametrize(
@@ -227,7 +227,9 @@ def test_sleep_on_a_creature_immune_to_exhaustion_succeeds():
     undead = _monster("Undead", condition_immunities=["Exhaustion"])
     gated = gated_save(undead, _against(Sleep), "Sleep")
     assert gated.succeeds.startswith("Sleep: a creature with Immunity to Exhaustion")
-    result = roll_save(undead, "WIS", 30, NEUTRAL, typed=1, against=_against(Sleep))
+    result = roll_save(
+        undead, Ability.WISDOM, 30, NEUTRAL, typed=1, against=_against(Sleep)
+    )
     assert result.success and result.total is None
 
 
@@ -252,7 +254,7 @@ def test_charm_person_has_advantage_against_one_its_user_is_fighting():
 @pytest.mark.parametrize("row", [0, 1])  # Enlarge, Reduce
 def test_enlarge_reduces_willing_target_makes_no_save(row):
     against = _against(EnlargeReduce, row, user_side=True)
-    willing = roll_save(PLAYER, "CON", 15, NEUTRAL, against=against)
+    willing = roll_save(PLAYER, Ability.CONSTITUTION, 15, NEUTRAL, against=against)
     assert (willing.success, willing.skipped, willing.total) == (False, True, None)
     assert "makes no save" in willing.note
     unwilling = gated_save(_monster("Giant"), against, "Enlarge/Reduce")

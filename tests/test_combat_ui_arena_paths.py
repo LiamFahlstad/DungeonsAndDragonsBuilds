@@ -6,6 +6,7 @@ its Reaction."""
 
 import pytest
 
+from Combat.Definitions import ActionCost
 from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
@@ -80,7 +81,7 @@ def test_spending_the_reaction_takes_the_attackers_buttons_away(tmp_path):
     ui, player, tiger = _fight(tmp_path)
     ui._move_combatant(player, Cell(5, 8))
     assert _prompts(ui)
-    ui._add_action_use("Reaction", tiger, ask=False)
+    ui._add_action_use(ActionCost.REACTION, tiger, ask=False)
     assert _prompts(ui) == []
     assert not any("Opportunity Attack" in b for b in _buttons(ui))
 

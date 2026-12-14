@@ -17,6 +17,7 @@ from typing import TypeVar
 from Combat.Arena.lasting import AreaRecord
 from Combat.Effects.roll_modes import NEUTRAL
 from Combat.Fight.amounts import parse_amount
+from Combat.Definitions import ActionCost
 from Combat.Fight.attack_rolls import AttackRoll, parse_attack_roll
 from Combat.Fight.saves import (
     ATTACK_ROLL,
@@ -30,7 +31,7 @@ from Combat.Fight.saves import (
     read_damage,
     read_hit_points,
 )
-from Core.Definitions import DiceRollCondition
+from Core.Definitions import Ability, DiceRollCondition
 
 _NATURAL_ROLL = re.compile(r"nat(?:ural)?\s*\d+", re.IGNORECASE)
 _WHOLE_NUMBER = re.compile(r"-?\d+")
@@ -151,6 +152,18 @@ def typed_maximum(text: str, target_keys: list[int]) -> dict[int, int]:
     return dict(zip(target_keys, values))
 
 
+def save_ability_of(item_data: str | None) -> Ability | None:
+    """The saving throw ability box's choice, from its item data (the
+    short name, "DEX"); None for "No saving throw"."""
+    return Ability.from_short_name(item_data) if item_data is not None else None
+
+
+def action_cost_of(item_data: str | None) -> ActionCost | None:
+    """The action cost box's choice, from its item data (the member's
+    text: see ActionCost); None for "No action"."""
+    return ActionCost(item_data) if item_data is not None else None
+
+
 def nth(lists: dict, index: int) -> dict:
     """What was typed for time `index` (from 0), by key; a nested dict (the
     extras) by its keys too. A blank or missing one is left out, so it's
@@ -223,7 +236,7 @@ class FormValues:
     # The roll: ATTACK_ROLL, or a saving throw (and its ability, None for no
     # roll at all).
     roll: str
-    ability: str | None
+    ability: Ability | None
     # The Condition box as typed, and the condition names it may match.
     condition_text: str
     suggestions: list[str]
@@ -247,7 +260,7 @@ class FormValues:
     duration: dict | None = None
     count_resistances: bool = True
     slot_level: int | None = None
-    action_cost: str | None = None
+    action_cost: ActionCost | None = None
     concentration: bool = False
     # The kept area acting again (its key), and the area aimed to keep.
     from_area: str = ""
@@ -269,7 +282,7 @@ class FormValues:
         return self.roll == ATTACK_ROLL
 
     @property
-    def save_ability(self) -> str | None:
+    def save_ability(self) -> Ability | None:
         """The saving throw's ability; None for an attack or no roll."""
         return None if self.is_attack else self.ability
 

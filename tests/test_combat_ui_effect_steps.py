@@ -17,6 +17,7 @@ import pytest
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QComboBox, QPushButton, QSpinBox, QTreeWidget
 
+from Core.Definitions import Ability
 from Builds.Characters.Y2024_Cleric_Light_GabrielGreybeard import (
     Y2024ClericLightGabrielGreybeardCharacterBuilder as Gabriel,
 )
@@ -115,7 +116,7 @@ def test_one_repeat_save_ends_every_condition_the_effect_gave(edmund, monkeypatc
         CustomEffect(
             name="Tasha's Hideous Laughter",
             condition="Incapacitated + Prone",
-            ability="WIS",
+            ability=Ability.WISDOM,
             dc=30,
             repeat_save=True,
         )

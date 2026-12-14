@@ -25,7 +25,7 @@ from PyQt6.QtWidgets import (
 
 import Core.Definitions as Definitions
 from Combat.Definitions import ConditionRule
-from Core.Definitions import DamageType, enum_text
+from Core.Definitions import Ability, DamageType, enum_text
 from Model.Character import Character
 from Model.Content.CombatEffect import EffectRoll
 from Model.Content.Weapon import AbstractWeapon
@@ -375,7 +375,7 @@ def _add_ability_score_table(panel: _InfoPanel, char: dict):
     cells_h = cells_v = cells_m = cells_s = ""
     for key, val in scores.items():
         mod = ability_modifier_of(char, key)
-        sv = save_modifier(char, key)
+        sv = save_modifier(char, Ability.from_short_name(key))
         cells_h += f"<td style='{td}'><b>{key}</b></td>"
         cells_v += f"<td style='{td}'>{val}</td>"
         cells_m += f"<td style='{tds}'>{mod:+}</td>"

@@ -270,24 +270,6 @@ Fix: one function in stats.py, count_event(stats_of: Callable[[str], dict], char
 **History**
 - 2026-12-05 code-smell-hunter: found
 
-### CS-046 · Three action-economy enums (ActionType, CastingTimeType, ActionCost) are mapped to each other by their text, and the cost is typed str
-- **Status:** open
-- **Kind:** string-for-name
-- **Area:** combat-simulator
-- **Where:** `Combat/Fight/effect_options.py:109`, `Combat/Fight/effect_options.py:590`, `Combat/Fight/effect_options.py:599`, `Combat/Fight/saves.py:115`, `Combat/Fight/saves.py:205`, `Combat/Fight/resources.py:39`, `Combat/Fight/cascade.py:349`
-
-What: a feature's cost is Model's ActionType ("bonus_action"), a spell's is CastingTimeType ("Bonus Action"), and the fight counts ActionCost ("Bonus Action"). FEATURE_ACTION_COSTS maps ActionType by its .value text ("action" -> ActionCost.ACTION), and casting_time_cost keeps `spell.casting_time_type.value` only if that text is `in ACTION_COSTS`, i.e. relies on CastingTimeType's values being spelled exactly like ActionCost's. CustomEffect.action_cost, EffectOption.action_cost, action_lack/use_action/spend_action(action_type) and StepResult.spent are typed str although every writer passes an ActionCost.
-
-Why fragile: rename a value in one enum (CastingTimeType.BONUS_ACTION = "Bonus action", ActionType.BONUS_ACTION = "bonus") and every such spell or feature silently costs no action: casting_time_cost returns None and FEATURE_ACTION_COSTS.get returns None, so nothing is spent and no 'already used' warning appears. With str annotations pyright can't flag a plain string passed where a cost is meant.
-
-Fix: key the maps by member, not text: FEATURE_ACTION_COSTS: dict[ActionType, ActionCost] = {ActionType.ACTION: ActionCost.ACTION, ...} read with .get(action_type), and CASTING_TIME_COSTS: dict[CastingTimeType, ActionCost] likewise; annotate action_cost / action_type as ActionCost | None throughout (it's a StrEnum, so logs and action_uses keys stay the same text).
-
-**History**
-- 2026-12-05 code-smell-hunter: found
-- 2026-12-13 main-session: Picker half done (clean-code Picker step 3): FEATURE_ACTION_COSTS and CASTING_TIME_COSTS keyed by member in Combat/Fight/picker/costs.py, the cost functions and EffectOption.action_cost typed ActionCost | None. Left: CustomEffect.action_cost, resources.py's action_type, StepResult.spent (the Fight area).
-- 2026-12-14 main-session: Picker area closed (clean-code Picker step 9): its effect_options.py lines now live in Combat/Fight/picker/costs.py, keyed by member. All that is left is in the Fight area: CustomEffect.action_cost, resources.py's action_type and StepResult.spent are still typed str.
-- 2026-12-14 main-session: Where, now: Combat/Fight/picker/costs.py:15 and :22 (the member-keyed maps). The effect_options.py lines in Where are gone.
-
 ### CS-047 · EffectOption's kind, roll and amount_kind are text constants, and the picker compares CombatEffect.roll with 'save'/'attack' literals
 - **Status:** open
 - **Kind:** string-for-name
@@ -338,25 +320,6 @@ Fix: (1) HitFiring.outcome: Outcome | DropOutcome | ComingDamage | None (or add 
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-09 claude: part (1) done in clean-code plan Effects Step 4: HitFiring.outcome is a required TriggerOutcome (the base of all ten outcome records); PendingAttack and TriggerRow.option remain (Step 5)
 - 2026-12-14 main-session: Location moved (clean-code Picker step 1): Combat/Fight/trigger_rows.py:20 is now Combat/Fight/picker/trigger_rows.py:191 (option_of's isinstance).
-
-### CS-052 · A save's ability is its short-name text, and saves.ABILITIES is a hand copy of Core's Ability enum looked up with next() and dict()
-- **Status:** open
-- **Kind:** duplication
-- **Area:** combat-simulator
-- **Where:** `Combat/Fight/saves.py:44`, `Combat/Fight/repeat_saves.py:31`, `Combat/Fight/effect_options.py:105`, `Combat/CombatUIQt/conditions_mixin.py:688`, `Combat/Effects/modifiers.py:233`
-
-What: saves.ABILITIES is (("Strength", "STR"), ...), the same table as Core.Definitions.Ability (value = full name, .short_name = "STR"). CustomEffect.ability, EffectOption.ability, the repeat-save record and FailedSaveOutcome carry the short name as text; to get the full name back, repeat_saves and conditions_mixin do `next(full for full, short in ABILITIES if short == ...)`, and effect_options builds _ABILITY_SHORT_NAMES = dict(ABILITIES) to go the other way. modifiers._applies compares `a.short_name == ability` against the text.
-
-Why fragile: an ability text that isn't one of the six short names (a log written with "Wis", as the active_effects docstring's own example has it, or a full name) raises StopIteration out of a generator in the repeat-save prompt, or KeyError in the picker, far from where the text was made; a typo in a comparison is never reported. Two tables for the six abilities must stay in the same order and spelling.
-
-Fix: carry Ability (the enum) in CustomEffect.ability, EffectOption.ability and the in-memory records, converting at the dialog and at log load (Ability.from_short_name, or a dict built from the enum: {a.short_name: a for a in Ability}); display uses ability.value / ability.short_name. Delete saves.ABILITIES and _ABILITY_SHORT_NAMES; the combo boxes iterate Ability.
-
-**History**
-- 2026-12-05 code-smell-hunter: found
-- 2026-12-14 main-session: Location moved (clean-code Picker step 1): Combat/Fight/effect_options.py:105 is now Combat/Fight/picker/effect_text.py:22 (_ABILITY_SHORT_NAMES = dict(ABILITIES)).
-- 2026-12-14 main-session: marked in-progress
-- 2026-12-14 main-session: marked open; Half done: saves.ABILITIES and effect_text's _ABILITY_SHORT_NAMES are deleted. Ability.from_short_name (Core/Definitions.py) replaces the next(...) lookups in repeat_saves and conditions_mixin (a ValueError naming the text, no bare StopIteration). The Custom dialog's combo and chips iterate Ability. Left: carry Ability itself in CustomEffect.ability, EffectOption.ability and the repeat-save records, converting at the dialog and at log load; modifiers._applies still compares short_name text.
-- 2026-12-14 main-session: First slice committed in 87cd07dc (users) and 3f82aafe (saves.ABILITIES deleted).
 
 ### CS-053 · The combatant dict's size, monster_type and alignment are an enum when built and text after a log or Wild Shape; readers convert with try/except
 - **Status:** open
@@ -893,6 +856,25 @@ Fix: store the number, "ac": character.calculate_armor_class() (int, like a mons
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-13 main-session: marked fixed in 6146c930; A player's "ac" is calculate_armor_class(); armor_text builds the card's sentence; first_number gone (clean-code loose step 7).
 
+### CS-046 · Three action-economy enums (ActionType, CastingTimeType, ActionCost) are mapped to each other by their text, and the cost is typed str
+- **Status:** fixed · 2026-12-14 · uncommitted
+- **Kind:** string-for-name
+- **Area:** combat-simulator
+- **Where:** `Combat/Fight/effect_options.py:109`, `Combat/Fight/effect_options.py:590`, `Combat/Fight/effect_options.py:599`, `Combat/Fight/saves.py:115`, `Combat/Fight/saves.py:205`, `Combat/Fight/resources.py:39`, `Combat/Fight/cascade.py:349`
+
+What: a feature's cost is Model's ActionType ("bonus_action"), a spell's is CastingTimeType ("Bonus Action"), and the fight counts ActionCost ("Bonus Action"). FEATURE_ACTION_COSTS maps ActionType by its .value text ("action" -> ActionCost.ACTION), and casting_time_cost keeps `spell.casting_time_type.value` only if that text is `in ACTION_COSTS`, i.e. relies on CastingTimeType's values being spelled exactly like ActionCost's. CustomEffect.action_cost, EffectOption.action_cost, action_lack/use_action/spend_action(action_type) and StepResult.spent are typed str although every writer passes an ActionCost.
+
+Why fragile: rename a value in one enum (CastingTimeType.BONUS_ACTION = "Bonus action", ActionType.BONUS_ACTION = "bonus") and every such spell or feature silently costs no action: casting_time_cost returns None and FEATURE_ACTION_COSTS.get returns None, so nothing is spent and no 'already used' warning appears. With str annotations pyright can't flag a plain string passed where a cost is meant.
+
+Fix: key the maps by member, not text: FEATURE_ACTION_COSTS: dict[ActionType, ActionCost] = {ActionType.ACTION: ActionCost.ACTION, ...} read with .get(action_type), and CASTING_TIME_COSTS: dict[CastingTimeType, ActionCost] likewise; annotate action_cost / action_type as ActionCost | None throughout (it's a StrEnum, so logs and action_uses keys stay the same text).
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+- 2026-12-13 main-session: Picker half done (clean-code Picker step 3): FEATURE_ACTION_COSTS and CASTING_TIME_COSTS keyed by member in Combat/Fight/picker/costs.py, the cost functions and EffectOption.action_cost typed ActionCost | None. Left: CustomEffect.action_cost, resources.py's action_type, StepResult.spent (the Fight area).
+- 2026-12-14 main-session: Picker area closed (clean-code Picker step 9): its effect_options.py lines now live in Combat/Fight/picker/costs.py, keyed by member. All that is left is in the Fight area: CustomEffect.action_cost, resources.py's action_type and StepResult.spent are still typed str.
+- 2026-12-14 main-session: Where, now: Combat/Fight/picker/costs.py:15 and :22 (the member-keyed maps). The effect_options.py lines in Where are gone.
+- 2026-12-14 main-session: marked fixed; Fight area done (uncommitted): CustomEffect.action_cost, FormValues.action_cost, Firing.action, OpportunityAttack.action, action_lack/counted_action_lack/use_action/spend_action, StepResult.spent, the window's _add_action_use/_remove_action_use/_action_lack/_show_custom_condition_dialog and ACTION_ECONOMY_TYPES are typed ActionCost. Qt item data stays text, read back with use_cast/form.py action_cost_of and ActionCost(currentText()).
+
 ### CS-050 · Whose rows an outcome fires, and against whom, is a separate isinstance chain in _owner_of, _firing and HitFiring.question
 - **Status:** fixed · 2026-12-09 · uncommitted
 - **Kind:** duplication
@@ -924,6 +906,26 @@ Fix: a field on the modifiers that can have it (D20Mode, AttacksAgainst): `sight
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-09 claude: marked fixed; clean-code plan Effects step 8: D20Mode/AttacksAgainst.sight is a SightGate enum; _SIGHT_WHENS, _TARGET_SEES and the getattr are gone; old logs' phrase maps to it in modifier_from_dict
+
+### CS-052 · A save's ability is its short-name text, and saves.ABILITIES is a hand copy of Core's Ability enum looked up with next() and dict()
+- **Status:** fixed · 2026-12-14 · uncommitted
+- **Kind:** duplication
+- **Area:** combat-simulator
+- **Where:** `Combat/Fight/saves.py:44`, `Combat/Fight/repeat_saves.py:31`, `Combat/Fight/effect_options.py:105`, `Combat/CombatUIQt/conditions_mixin.py:688`, `Combat/Effects/modifiers.py:233`
+
+What: saves.ABILITIES is (("Strength", "STR"), ...), the same table as Core.Definitions.Ability (value = full name, .short_name = "STR"). CustomEffect.ability, EffectOption.ability, the repeat-save record and FailedSaveOutcome carry the short name as text; to get the full name back, repeat_saves and conditions_mixin do `next(full for full, short in ABILITIES if short == ...)`, and effect_options builds _ABILITY_SHORT_NAMES = dict(ABILITIES) to go the other way. modifiers._applies compares `a.short_name == ability` against the text.
+
+Why fragile: an ability text that isn't one of the six short names (a log written with "Wis", as the active_effects docstring's own example has it, or a full name) raises StopIteration out of a generator in the repeat-save prompt, or KeyError in the picker, far from where the text was made; a typo in a comparison is never reported. Two tables for the six abilities must stay in the same order and spelling.
+
+Fix: carry Ability (the enum) in CustomEffect.ability, EffectOption.ability and the in-memory records, converting at the dialog and at log load (Ability.from_short_name, or a dict built from the enum: {a.short_name: a for a in Ability}); display uses ability.value / ability.short_name. Delete saves.ABILITIES and _ABILITY_SHORT_NAMES; the combo boxes iterate Ability.
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+- 2026-12-14 main-session: Location moved (clean-code Picker step 1): Combat/Fight/effect_options.py:105 is now Combat/Fight/picker/effect_text.py:22 (_ABILITY_SHORT_NAMES = dict(ABILITIES)).
+- 2026-12-14 main-session: marked in-progress
+- 2026-12-14 main-session: marked open; Half done: saves.ABILITIES and effect_text's _ABILITY_SHORT_NAMES are deleted. Ability.from_short_name (Core/Definitions.py) replaces the next(...) lookups in repeat_saves and conditions_mixin (a ValueError naming the text, no bare StopIteration). The Custom dialog's combo and chips iterate Ability. Left: carry Ability itself in CustomEffect.ability, EffectOption.ability and the repeat-save records, converting at the dialog and at log load; modifiers._applies still compares short_name text.
+- 2026-12-14 main-session: First slice committed in 87cd07dc (users) and 3f82aafe (saves.ABILITIES deleted).
+- 2026-12-14 main-session: marked fixed; Second half done (uncommitted): CustomEffect.ability, EffectOption.ability, RollNumbers.ability, EffectText.ability, FormValues.ability, FailedSaveOutcome.ability, save_modifier/roll_save/save_reminder/save_plan and set_repeat_save carry Ability; roll_plans._applies and evades compare members. Text stays only where it is stored: Qt item data (form.py save_ability_of), the repeat-save record (short name, read with Ability.from_short_name) and the stat dicts' keys.
 
 ### CS-056 · 'Down at 0 Hit Points' / 'out of the fight' is written out separately in arena, ranges and cover, guarding an int hp with isinstance
 - **Status:** fixed · 2026-12-09 · uncommitted

@@ -168,13 +168,16 @@ _FAILS_STRENGTH_AND_DEXTERITY = {
 
 
 @pytest.mark.parametrize("condition", list(Condition))
-@pytest.mark.parametrize("ability", ["STR", "DEX", "CON", "INT", "WIS", "CHA"])
+@pytest.mark.parametrize("ability", list(Ability))
 def test_saving_throws_with_each_condition(condition, ability):
     plan = save_plan(_with(condition.value), ability, NEUTRAL)
-    fails = condition in _FAILS_STRENGTH_AND_DEXTERITY and ability in ("STR", "DEX")
+    fails = condition in _FAILS_STRENGTH_AND_DEXTERITY and ability in (
+        Ability.STRENGTH,
+        Ability.DEXTERITY,
+    )
     assert bool(plan.auto_fail) is fails
     # Restrained: "You have Disadvantage on Dexterity saving throws."
-    restrained_dex = condition == Condition.RESTRAINED and ability == "DEX"
+    restrained_dex = condition == Condition.RESTRAINED and ability == Ability.DEXTERITY
     assert plan.mode == (DISADVANTAGE if restrained_dex else NEUTRAL)
 
 
@@ -276,7 +279,7 @@ def test_the_attackers_distance_settles_the_critical_hit(condition, feet, critic
 def test_exhaustion_is_noted_on_every_d20_test():
     """ "When you make a D20 Test, the roll is reduced by 2 times your
     Exhaustion level." Its level isn't tracked, so it's a note."""
-    assert save_plan(_with("Exhaustion"), "WIS", NEUTRAL).notes == (
+    assert save_plan(_with("Exhaustion"), Ability.WISDOM, NEUTRAL).notes == (
         "Exhaustion (not counted): -2 a level",
     )
     attack = attack_plan(_with("Exhaustion", name="Pirate"), _with(), NEUTRAL)
@@ -328,16 +331,19 @@ def test_combine_modes(asked, given, mode):
 
 
 def test_a_cancelled_mode_says_what_cancelled_it():
-    plan = save_plan(_with("Restrained"), "DEX", ADVANTAGE)
+    plan = save_plan(_with("Restrained"), Ability.DEXTERITY, ADVANTAGE)
     assert plan.notes == ("Restrained: Disadvantage, cancelling Advantage",)
 
 
 def test_a_typed_total_gets_only_its_automatic_failure():
     """A total rolled at the table was rolled as the GM saw fit."""
     assert (
-        save_plan(_with("Restrained", "Exhaustion"), "DEX", NEUTRAL, True).notes == ()
+        save_plan(
+            _with("Restrained", "Exhaustion"), Ability.DEXTERITY, NEUTRAL, True
+        ).notes
+        == ()
     )
-    assert save_plan(_with("Stunned"), "DEX", NEUTRAL, True).auto_fail
+    assert save_plan(_with("Stunned"), Ability.DEXTERITY, NEUTRAL, True).auto_fail
     assert attack_plan(None, _with("Prone"), NEUTRAL, typed=True).notes == ()
 
 

@@ -9,6 +9,7 @@ from dataclasses import replace
 
 import pytest
 
+from Core.Definitions import Ability
 from Builds.Characters.Y2024_Cleric_Light_GabrielGreybeard import (
     Y2024ClericLightGabrielGreybeardCharacterBuilder as Gabriel,
 )
@@ -173,7 +174,7 @@ def test_ending_the_concentration_ends_both(fight):
 def test_a_successful_save_gives_neither(fight, monkeypatch):
     ui, _, tiger = fight
     monkeypatch.setattr("random.randint", lambda a, b: b)
-    _cast(ui, _friends(), ability="WIS", dc=5)
+    _cast(ui, _friends(), ability=Ability.WISDOM, dc=5)
     assert tiger["conditions"] == []
 
 

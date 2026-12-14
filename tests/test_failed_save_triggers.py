@@ -18,6 +18,7 @@ import random
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
+from Core.Definitions import Ability
 from Builds.Examples.Y2024_Fighter_ArcaneArcher_SylvaineFarshot import (
     Y2024FighterArcaneArcherSylvaineFarshotCharacterBuilder as Sylvaine,
 )
@@ -96,7 +97,7 @@ def window(tmp_path, monkeypatch):
 def test_indomitable_asks_about_a_failed_save(window):
     ui, sylvaine, _, _ = window
     ui._start_combat()
-    failed = FailedSaveOutcome(sylvaine, "WIS", 20, 9, "Hold Person")
+    failed = FailedSaveOutcome(sylvaine, Ability.WISDOM, 20, 9, "Hold Person")
     found, _ = outcome_firings([failed], triggered_rows)
     (firing,) = [f for f in found if f.row.name == "Indomitable"]
     assert firing.mode is TriggerMode.ASK
@@ -109,7 +110,9 @@ def test_indomitable_asks_about_a_failed_save(window):
 def _hold_person(ui, target, dc):
     ui._set_targets([target])
     ui._apply_custom_effect(
-        CustomEffect(name="Hold Person", condition="Paralyzed", ability="WIS", dc=dc)
+        CustomEffect(
+            name="Hold Person", condition="Paralyzed", ability=Ability.WISDOM, dc=dc
+        )
     )
 
 
@@ -127,7 +130,7 @@ def test_the_reroll_with_18_saves_her(window, monkeypatch):
     ui._start_combat()
     ui._select_character(ogre)
     monkeypatch.setattr(random, "randint", lambda a, b: min(b, 5))
-    mod = save_modifier(sylvaine, "WIS")
+    mod = save_modifier(sylvaine, Ability.WISDOM)
     dc = 5 + mod + 10  # 5 fails it; 5 + 18 makes it
     _hold_person(ui, sylvaine, dc)
     assert len(answers.asked) == 1
@@ -170,7 +173,7 @@ def test_a_save_typed_in_from_the_table_isnt_asked_about(window):
         CustomEffect(
             name="Hold Person",
             condition="Paralyzed",
-            ability="WIS",
+            ability=Ability.WISDOM,
             dc=99,
             typed_totals={id(sylvaine): 3},
         )

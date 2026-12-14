@@ -42,7 +42,7 @@ from Combat.Encounters.config import (
     resolve_players,
     validate,
 )
-from Combat.Definitions import Action
+from Combat.Definitions import Action, ActionCost
 from Combat.Logs.encounter_log import (
     ENDED_KEY,
     UNDONE_SESSIONS_KEY,
@@ -504,7 +504,7 @@ def test_between_encounters_the_window_shows_the_party_cards(tmp_path):
     assert ui._add_combatant_btn.isEnabled()
     assert not ui._end_encounter_btn.isEnabled()
     # There are no turns, so no action economy to count.
-    ui._add_action_use("Action")
+    ui._add_action_use(ActionCost.ACTION)
     assert not ui.characters[0].get("action_uses")
     # Nothing is written until something happens.
     assert not log.exists() and _journal(tmp_path) == []

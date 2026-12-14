@@ -3,6 +3,7 @@ question are Combat/Fight/resources.py): the action economy counted only
 during turns, and the question asked through the window's Asker
 (Combat/CombatUIQt/window_asker.py)."""
 
+from Combat.Definitions import ActionCost
 from Combat.Fight.resources import counted_action_lack, go_ahead_anyway
 from .state import CombatWindowState
 
@@ -10,7 +11,7 @@ from .state import CombatWindowState
 class ResourcesMixin(CombatWindowState):
     """The question asked before using something char has run out of."""
 
-    def _action_lack(self, char: dict, action_type: str | None) -> str | None:
+    def _action_lack(self, char: dict, action_type: ActionCost | None) -> str | None:
         """counted_action_lack: not between encounters, where there are no
         turns (see _add_action_use)."""
         return counted_action_lack(self.phase, char, action_type)

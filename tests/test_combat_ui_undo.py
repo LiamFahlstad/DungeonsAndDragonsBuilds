@@ -6,6 +6,7 @@ is replayed from on the next run)."""
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
+from Combat.Definitions import ActionCost
 from CharacterContent.Spells.SpellFactory import SpellFactory
 from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
 from Combat.CombatUIQt.undo import _combat_data
@@ -85,7 +86,7 @@ def test_undo_takes_back_operations_newest_first(fight):
     start = _everything(ui)
     _damage(ui, 5)
     after_damage = _everything(ui)
-    ui._add_action_use("Action")
+    ui._add_action_use(ActionCost.ACTION)
 
     ui._undo_last()
     assert _everything(ui) == after_damage
@@ -101,9 +102,9 @@ def test_an_undone_hit_leaves_the_log(fight, monkeypatch):
     # The log is replayed to rebuild the party next session, so an undone
     # action must not stay in it.
     ui, _, _ = fight
-    ui._add_action_use("Action")
+    ui._add_action_use(ActionCost.ACTION)
     _damage(ui, 5)
-    ui._add_action_use("Action")
+    ui._add_action_use(ActionCost.ACTION)
     ui._undo_last()
     ui._undo_last()
 
@@ -176,7 +177,7 @@ def test_undo_next_turn(fight):
         {"name": "Bless", "time_left": 6, "duration": 60, "concentration": False}
     ]
     ui._advance_turn()  # Tiger's turn
-    ui._add_action_use("Action")
+    ui._add_action_use(ActionCost.ACTION)
     before = _everything(ui)
 
     ui._advance_turn()  # Round 2: Bless runs out, the Pirate's tallies reset
@@ -236,7 +237,7 @@ def test_operations_that_change_nothing_leave_no_undo_step(fight):
     ui._apply_damage()
     ui._remove_condition_from(tiger, "Prone")
     ui._clear_selection()
-    ui._add_action_use("Action")
+    ui._add_action_use(ActionCost.ACTION)
     assert ui.history == []
 
 

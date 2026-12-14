@@ -5,6 +5,7 @@ completely; after anything else it only moves the turn back."""
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
+from Combat.Definitions import ActionCost
 from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
 from Combat.CombatUIQt.undo import _combat_data
 from tests._combat_ui import make_ui
@@ -68,7 +69,7 @@ def test_previous_right_after_next_undoes_it(fight):
         {"name": "Bless", "time_left": 6, "duration": 60, "concentration": False}
     ]
     ui._advance_turn()  # Tiger's turn
-    ui._add_action_use("Action")
+    ui._add_action_use(ActionCost.ACTION)
     before = _everything(ui)
     ui._advance_turn()  # Round 2: Bless runs out, the Pirate's tallies reset
     assert ui.round_number == 2 and pirate["active_spells"] == []

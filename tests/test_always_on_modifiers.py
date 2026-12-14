@@ -87,7 +87,7 @@ def _player(*features, conditions=()) -> dict:
     }
 
 
-def _mode(char: dict, ability: str, against: SaveAgainst | None) -> str:
+def _mode(char: dict, ability: Ability, against: SaveAgainst | None) -> str:
     return save_plan(char, ability, NEUTRAL, against=against).mode
 
 
@@ -167,7 +167,7 @@ def test_a_feature_changes_no_roll_unless_it_says_so():
     ],
 )
 def test_magic_resistance_gives_advantage_on_a_save_against_a_spell(trait):
-    plan = save_plan(_monster(trait), "WIS", NEUTRAL, against=SPELL_SAVE)
+    plan = save_plan(_monster(trait), Ability.WISDOM, NEUTRAL, against=SPELL_SAVE)
     assert plan.mode == ADVANTAGE
     assert plan.notes == ("Magic Resistance: Advantage",)
 
@@ -175,7 +175,9 @@ def test_magic_resistance_gives_advantage_on_a_save_against_a_spell(trait):
 def test_magic_resistance_against_something_else_is_the_gms_to_judge():
     """ "Other magical effects" count too, which only the GM can tell: a
     feature's or a monster's ability may be magical."""
-    plan = save_plan(_monster(MagicResistance()), "WIS", NEUTRAL, against=FEATURE_SAVE)
+    plan = save_plan(
+        _monster(MagicResistance()), Ability.WISDOM, NEUTRAL, against=FEATURE_SAVE
+    )
     assert plan.mode == NEUTRAL
     assert plan.notes == (
         "Magic Resistance (not counted): Advantage if the effect is magical",
@@ -183,7 +185,7 @@ def test_magic_resistance_against_something_else_is_the_gms_to_judge():
 
 
 def test_magic_resistance_with_nothing_known_about_the_save_is_noted():
-    plan = save_plan(_monster(MagicResistance()), "WIS", NEUTRAL)
+    plan = save_plan(_monster(MagicResistance()), Ability.WISDOM, NEUTRAL)
     assert plan.mode == NEUTRAL
     assert plan.notes == (
         "Magic Resistance (not counted): Advantage if the save is against a"
@@ -194,14 +196,14 @@ def test_magic_resistance_with_nothing_known_about_the_save_is_noted():
 def test_magic_resistance_and_disadvantage_cancel_out():
     """Restrained: Disadvantage on Dexterity saving throws."""
     char = _monster(MagicResistance(), conditions=["Restrained"])
-    assert _mode(char, "DEX", SPELL_SAVE) == NEUTRAL
-    assert _mode(char, "WIS", SPELL_SAVE) == ADVANTAGE
+    assert _mode(char, Ability.DEXTERITY, SPELL_SAVE) == NEUTRAL
+    assert _mode(char, Ability.WISDOM, SPELL_SAVE) == ADVANTAGE
 
 
 def test_a_monster_without_the_trait_gets_nothing():
     char = _monster(MonsterAbility("Pack Tactics", "..."))
     assert always_on_modifiers(char, held_conditions(char)) == []
-    assert _mode(char, "WIS", SPELL_SAVE) == NEUTRAL
+    assert _mode(char, Ability.WISDOM, SPELL_SAVE) == NEUTRAL
 
 
 def test_a_rolled_save_against_a_spell_takes_the_higher_d20(monkeypatch):
@@ -209,7 +211,7 @@ def test_a_rolled_save_against_a_spell_takes_the_higher_d20(monkeypatch):
     monkeypatch.setattr(random, "randint", lambda low, high: next(d20s))
     char = _monster(MagicResistance())
     char["Saving Throws"] = {"WIS": 2}
-    result = roll_save(char, "WIS", 15, NEUTRAL, against=SPELL_SAVE)
+    result = roll_save(char, Ability.WISDOM, 15, NEUTRAL, against=SPELL_SAVE)
     assert (result.total, result.success) == (19, True)
     assert result.note == "Magic Resistance: Advantage"
 
@@ -230,13 +232,16 @@ def test_a_rolled_save_against_a_spell_takes_the_higher_d20(monkeypatch):
 def test_advantage_on_saves_to_avoid_or_end_one_condition(feature, condition, other):
     char = _player(feature)
     # To avoid it: a save against an effect that gives it, alone or with more.
-    assert _mode(char, "WIS", SaveAgainst(True, (condition,))) == ADVANTAGE
-    assert _mode(char, "CON", SaveAgainst(False, ("Prone", condition))) == ADVANTAGE
+    assert _mode(char, Ability.WISDOM, SaveAgainst(True, (condition,))) == ADVANTAGE
+    assert (
+        _mode(char, Ability.CONSTITUTION, SaveAgainst(False, ("Prone", condition)))
+        == ADVANTAGE
+    )
     # Not a save against anything else.
-    assert _mode(char, "WIS", SaveAgainst(True, (other,))) == NEUTRAL
-    assert _mode(char, "WIS", SaveAgainst(True)) == NEUTRAL
+    assert _mode(char, Ability.WISDOM, SaveAgainst(True, (other,))) == NEUTRAL
+    assert _mode(char, Ability.WISDOM, SaveAgainst(True)) == NEUTRAL
     # Not known: the GM's to judge.
-    plan = save_plan(char, "WIS", NEUTRAL)
+    plan = save_plan(char, Ability.WISDOM, NEUTRAL)
     assert plan.mode == NEUTRAL
     assert plan.notes == (
         f"{feature.name} (not counted): Advantage if the save is to avoid or"
@@ -255,14 +260,14 @@ def test_save_against_reads_the_conditions_an_effect_gives():
 
 def test_war_caster_gives_advantage_on_a_concentration_save():
     char = _player(WarCaster(4, Ability.INTELLIGENCE))
-    plan = save_plan(char, "CON", NEUTRAL, against=KEEPS_CONCENTRATION)
+    plan = save_plan(char, Ability.CONSTITUTION, NEUTRAL, against=KEEPS_CONCENTRATION)
     assert (plan.mode, plan.notes) == (ADVANTAGE, ("War Caster: Advantage",))
 
 
 def test_war_caster_gives_nothing_on_any_other_save():
     char = _player(WarCaster(4, Ability.INTELLIGENCE))
-    assert _mode(char, "CON", SPELL_SAVE) == NEUTRAL
-    assert _mode(char, "WIS", KEEPS_CONCENTRATION) == NEUTRAL
+    assert _mode(char, Ability.CONSTITUTION, SPELL_SAVE) == NEUTRAL
+    assert _mode(char, Ability.WISDOM, KEEPS_CONCENTRATION) == NEUTRAL
 
 
 # ---------------------------------------------------------------------------
@@ -271,9 +276,11 @@ def test_war_caster_gives_nothing_on_any_other_save():
 
 def test_danger_sense_gives_advantage_on_dexterity_saves():
     char = _player(DangerSenseText())
-    assert _mode(char, "DEX", FEATURE_SAVE) == ADVANTAGE
-    assert _mode(char, "DEX", None) == ADVANTAGE  # it asks nothing of the save
-    assert _mode(char, "WIS", FEATURE_SAVE) == NEUTRAL
+    assert _mode(char, Ability.DEXTERITY, FEATURE_SAVE) == ADVANTAGE
+    assert (
+        _mode(char, Ability.DEXTERITY, None) == ADVANTAGE
+    )  # it asks nothing of the save
+    assert _mode(char, Ability.WISDOM, FEATURE_SAVE) == NEUTRAL
 
 
 @pytest.mark.parametrize("held", ["Incapacitated", "Stunned"])
@@ -286,13 +293,16 @@ def test_danger_sense_is_lost_while_incapacitated(held):
 @pytest.mark.parametrize(
     "feature, abilities",
     [
-        (GnomishCunning(), ("INT", "WIS", "CHA")),
-        (DualMind(), ("WIS", "CHA")),
+        (
+            GnomishCunning(),
+            (Ability.INTELLIGENCE, Ability.WISDOM, Ability.CHARISMA),
+        ),
+        (DualMind(), (Ability.WISDOM, Ability.CHARISMA)),
     ],
 )
 def test_advantage_on_saves_of_these_abilities(feature, abilities):
     char = _player(feature)
-    for ability in ("STR", "DEX", "CON", "INT", "WIS", "CHA"):
+    for ability in Ability:
         expected = ADVANTAGE if ability in abilities else NEUTRAL
         assert _mode(char, ability, SPELL_SAVE) == expected, ability
 
@@ -334,7 +344,7 @@ def _d20s(monkeypatch, *rolls):
 
 def _save_effect(kind: str, **pick) -> CustomEffect:
     option = EffectOption(name="Hold", kind=kind, **pick)
-    return CustomEffect(name="Hold", ability="WIS", dc=14, pick=option)
+    return CustomEffect(name="Hold", ability=Ability.WISDOM, dc=14, pick=option)
 
 
 def test_the_dialogs_save_against_a_spell_counts_magic_resistance(fight, monkeypatch):
@@ -366,7 +376,7 @@ def test_a_repeat_save_to_end_a_spells_condition_counts_it(fight, monkeypatch):
         CustomEffect(
             name="Hold Person",
             condition="Paralyzed",
-            ability="WIS",
+            ability=Ability.WISDOM,
             dc=14,
             repeat_save=True,
         )

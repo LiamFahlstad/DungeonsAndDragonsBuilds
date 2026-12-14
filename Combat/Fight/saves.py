@@ -21,7 +21,7 @@ from Combat.Effects.modifiers import modifiers_on
 from Combat.Effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL, saved_mode
 from Combat.Effects.roll_plans import RollPlan, save_plan
 from Combat.Effects.sides import on_party_side
-from Core.Definitions import DiceRollCondition, combine_roll_conditions
+from Core.Definitions import Ability, DiceRollCondition, combine_roll_conditions
 from Core.Dice import Dice
 from Core.Rules import SAVE_DC_BASE
 from Model.Content.CombatArea import CombatArea
@@ -105,7 +105,7 @@ class CustomEffect:
     temp_hp: int = 0
     # What it costs the source.
     slot_level: int | None = None
-    action_cost: str | None = None
+    action_cost: ActionCost | None = None
     concentration: bool = False
     # The key of the kept area whose effect this is again, as a creature
     # enters it or a turn starts or ends in it (arena step 24): it costs
@@ -117,7 +117,7 @@ class CustomEffect:
     typed_attacks: dict[int, AttackRoll] = field(default_factory=dict)
     # The saving throw, if there is one. Without one or an attack roll, everyone
     # is affected.
-    ability: str | None = None
+    ability: Ability | None = None
     dc: int = 0
     mode: DiceRollCondition = NEUTRAL  # for the attack roll too
     half_on_save: bool = True
@@ -178,7 +178,7 @@ class EffectOption:
     tooltip: str = ""  # its rules text
     note: str = ""  # what the GM should check
     roll: str = SAVING_THROW
-    ability: str | None = None
+    ability: Ability | None = None
     dc: int | None = None
     bonus: int | None = None
     half_on_save: bool = False
@@ -374,14 +374,14 @@ def damage_text(rolls: Iterable[DamageRoll]) -> str:
     )
 
 
-def save_modifier(char: dict, ability: str) -> int:
-    """What char adds to a saving throw of `ability` ("STR", ...): its saving
-    throw if the stat block lists one, otherwise its ability modifier. The
-    cards, the info panel and the Player Screen show this too."""
+def save_modifier(char: dict, ability: Ability) -> int:
+    """What char adds to a saving throw of `ability`: its saving throw if
+    the stat block lists one, otherwise its ability modifier. The cards,
+    the info panel and the Player Screen show this too."""
     saving_throws = char.get("Saving Throws") or {}
-    if ability in saving_throws:
-        return saving_throws[ability]
-    return ability_modifier_of(char, ability)
+    if ability.short_name in saving_throws:
+        return saving_throws[ability.short_name]
+    return ability_modifier_of(char, ability.short_name)
 
 
 def _roll_d20(mode: DiceRollCondition) -> int:
@@ -407,7 +407,7 @@ def roll_bonuses(plan: RollPlan) -> tuple[int, tuple[str, ...]]:
 
 def roll_save(
     char: dict,
-    ability: str,
+    ability: Ability,
     dc: int,
     mode: DiceRollCondition,
     typed: int | None = None,
@@ -449,7 +449,7 @@ def roll_save(
 
 
 def save_reminder(
-    char: dict, ability: str, against: SaveAgainst | None = None
+    char: dict, ability: Ability, against: SaveAgainst | None = None
 ) -> RollPlan:
     """What char's modifiers do to its save of `ability`, for the GM to roll
     it that way at the table; `against` as roll_save's. An automatic
@@ -493,7 +493,7 @@ def evades(char: dict, effect: "CustomEffect") -> bool:
     if effect.ability is None or not effect.half_on_save:
         return False
     return any(
-        isinstance(m, Evasion) and m.ability.short_name == effect.ability
+        isinstance(m, Evasion) and m.ability == effect.ability
         for _, m in modifiers_on(char)
     )
 
@@ -551,7 +551,8 @@ def roll_repeat_save(
     if on_damage:
         both = (mode, saved_mode(entry.get("on_damage")))
         mode = combine_roll_conditions(both)
-    return roll_save(char, entry["ability"], entry["dc"], mode, typed, against=against)
+    ability = Ability.from_short_name(entry["ability"])
+    return roll_save(char, ability, entry["dc"], mode, typed, against=against)
 
 
 def roll_planned_attack(

@@ -297,7 +297,7 @@ def test_an_effects_modifiers_count_while_its_badge_is_on():
 
 
 def test_bless_adds_1d4_to_a_save_and_its_own_attack_rolls():
-    plan = save_plan(_blessed(), "WIS", NEUTRAL)
+    plan = save_plan(_blessed(), Ability.WISDOM, NEUTRAL)
     assert plan.bonuses == (RollBonus("Bless", Dice.parse("1d4")),)
     attack = attack_plan(_blessed("Pirate"), _with(), NEUTRAL)
     assert attack.bonuses == (RollBonus("Pirate's Bless", Dice.parse("1d4")),)
@@ -306,12 +306,12 @@ def test_bless_adds_1d4_to_a_save_and_its_own_attack_rolls():
 
 
 def test_a_typed_total_gets_no_bonus():
-    assert save_plan(_blessed(), "WIS", NEUTRAL, typed=True).bonuses == ()
+    assert save_plan(_blessed(), Ability.WISDOM, NEUTRAL, typed=True).bonuses == ()
     assert attack_plan(_blessed("Pirate"), None, NEUTRAL, typed=True).bonuses == ()
 
 
 def test_exhaustions_bonus_a_level_stays_a_note():
-    plan = save_plan(_with("Exhaustion"), "WIS", NEUTRAL)
+    plan = save_plan(_with("Exhaustion"), Ability.WISDOM, NEUTRAL)
     assert plan.bonuses == ()
     assert plan.notes == ("Exhaustion (not counted): -2 a level",)
 
@@ -329,8 +329,8 @@ def test_exhaustions_bonus_a_level_stays_a_note():
 )
 def test_cover_adds_to_dexterity_saves_and_ac(states, bonuses, ac):
     char = _with(visibility_states=states)
-    assert save_plan(char, "DEX", NEUTRAL).bonuses == bonuses
-    assert save_plan(char, "WIS", NEUTRAL).bonuses == ()
+    assert save_plan(char, Ability.DEXTERITY, NEUTRAL).bonuses == bonuses
+    assert save_plan(char, Ability.WISDOM, NEUTRAL).bonuses == ()
     assert armor_class_bonus(char) == ac
 
 
@@ -358,14 +358,14 @@ def test_a_rolled_save_adds_blesss_d4_and_says_so(monkeypatch):
     _dice(monkeypatch, d20s=(10, 1), d4s=(3,))
     char = _blessed()
     char["Saving Throws"] = {"WIS": 1}
-    result = roll_save(char, "WIS", 14, NEUTRAL)
+    result = roll_save(char, Ability.WISDOM, 14, NEUTRAL)
     assert (result.total, result.success) == (14, True)  # 10 + 1 + 3
     assert result.note == "Bless: +3 (1d4)"
 
 
 def test_a_typed_save_stays_as_typed(monkeypatch):
     monkeypatch.setattr(random, "randint", lambda *a: pytest.fail("rolled"))
-    result = roll_save(_blessed(), "WIS", 14, NEUTRAL, typed=13)
+    result = roll_save(_blessed(), Ability.WISDOM, 14, NEUTRAL, typed=13)
     assert (result.total, result.success, result.note) == (13, False, "")
 
 
@@ -374,11 +374,11 @@ def test_a_dexterity_save_behind_cover(monkeypatch, states, bonus):
     _dice(monkeypatch, d20s=(10, 1))
     char = _with(visibility_states=states)
     char["Saving Throws"] = {"DEX": 3}
-    result = roll_save(char, "DEX", 15, NEUTRAL)
+    result = roll_save(char, Ability.DEXTERITY, 15, NEUTRAL)
     assert result.total == 13 + bonus
     assert result.note == f"{states[0]}: +{bonus}"
     _dice(monkeypatch, d20s=(10, 1))
-    assert roll_save(char, "WIS", 15, NEUTRAL).total == 10  # only Dexterity
+    assert roll_save(char, Ability.WISDOM, 15, NEUTRAL).total == 10  # only Dexterity
 
 
 # ---------------------------------------------------------------------------
@@ -453,7 +453,7 @@ def test_a_blessed_targets_rolled_save_adds_1d4_in_the_log(fight, monkeypatch):
     _cast_bless(ui, pirate, tiger)
     ui._select_character(pirate)
     _dice(monkeypatch, d20s=(10, 1), d4s=(3,))
-    ui._apply_custom_effect(CustomEffect(name="Sleep", ability="WIS", dc=14))
+    ui._apply_custom_effect(CustomEffect(name="Sleep", ability=Ability.WISDOM, dc=14))
     assert (
         "Tiger makes a DC 14 Wisdom save against Sleep, rolled 14, Bless: +3 (1d4)"
         in _log(ui)
@@ -520,20 +520,20 @@ def test_removing_the_badge_by_hand_removes_its_modifier(fight):
     _cast_bless(ui, pirate, tiger)
     ui._remove_condition_from(tiger, "Bless")  # the badge's right-click
     assert find_effect(tiger, "Bless") is None
-    assert save_plan(tiger, "WIS", NEUTRAL).bonuses == ()
+    assert save_plan(tiger, Ability.WISDOM, NEUTRAL).bonuses == ()
 
 
 def test_a_badge_whose_timer_runs_out_takes_its_modifier(fight):
     ui, _, tiger = fight
     ui._apply_custom_effect(_bless_pick(duration={"seconds": 6}))
-    assert save_plan(tiger, "WIS", NEUTRAL).bonuses == (
+    assert save_plan(tiger, Ability.WISDOM, NEUTRAL).bonuses == (
         RollBonus("Bless", Dice.parse("1d4")),
     )
     ui._advance_turn()  # the Tiger's turn
     ui._advance_turn()  # round 2: the round given on the Pirate's turn passes
     assert "Bless" not in tiger["conditions"]
     assert find_effect(tiger, "Bless") is None, "the record goes with its badge"
-    assert save_plan(tiger, "WIS", NEUTRAL).bonuses == ()
+    assert save_plan(tiger, Ability.WISDOM, NEUTRAL).bonuses == ()
 
 
 def test_a_broken_concentration_takes_blesss_modifier(fight):
@@ -599,8 +599,8 @@ def test_the_bonus_dice_are_rolled_for_each_roll(monkeypatch):
     char = _blessed()
     char["Saving Throws"] = {"WIS": 1}
     _dice(monkeypatch, d20s=(10, 1, 10, 1), d4s=(1, 4))
-    first = roll_save(char, "WIS", 30, NEUTRAL)
-    second = roll_save(char, "WIS", 30, NEUTRAL)
+    first = roll_save(char, Ability.WISDOM, 30, NEUTRAL)
+    second = roll_save(char, Ability.WISDOM, 30, NEUTRAL)
     assert (first.total, second.total) == (12, 15)
     assert (first.note, second.note) == ("Bless: +1 (1d4)", "Bless: +4 (1d4)")
 

@@ -35,7 +35,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from Combat.Definitions import Phase
+from Combat.Definitions import ActionCost, Phase
 from Combat.Arena.arena import ArenaSettings
 from Combat.Arena.cover import CoverReading
 from Combat.Arena.geometry import Cell
@@ -72,7 +72,7 @@ def saved_label(saved: bool) -> str:
 class CombatWindowState:
     # ── Class constants (CombatAppQt) ──────────────────────────────────────
 
-    ACTION_ECONOMY_TYPES: list[str]
+    ACTION_ECONOMY_TYPES: list[ActionCost]
 
     # ── Data (CombatAppQt.__init__) and widgets (WindowMixin, TimerMixin) ─
 
@@ -264,11 +264,11 @@ class CombatWindowState:
     # ── Methods one mixin calls on another ──────────────────────────────────
 
     def _add_action_use(
-        self, action_type: str, char: dict | None = None, *, ask: bool = True
+        self, action_type: ActionCost, char: dict | None = None, *, ask: bool = True
     ):
         raise NotImplementedError("ConditionsMixin._add_action_use")
 
-    def _action_lack(self, char: dict, action_type: str | None) -> str | None:
+    def _action_lack(self, char: dict, action_type: ActionCost | None) -> str | None:
         raise NotImplementedError("ResourcesMixin._action_lack")
 
     def _go_ahead_anyway(self, char: dict, doing: str, lacks: list[str | None]) -> bool:
@@ -809,7 +809,7 @@ class CombatWindowState:
     def _regain_spell_slot(self):
         raise NotImplementedError("SpellsMixin._regain_spell_slot")
 
-    def _remove_action_use(self, action_type: str):
+    def _remove_action_use(self, action_type: ActionCost):
         raise NotImplementedError("ConditionsMixin._remove_action_use")
 
     def _remove_active_feature(self, char: dict, entry: dict):
@@ -866,7 +866,7 @@ class CombatWindowState:
         raise NotImplementedError("DialogsMixin._show_condition_info")
 
     def _show_custom_condition_dialog(
-        self, pick: str = "", cost: str | None = None, kept_area: str = ""
+        self, pick: str = "", cost: ActionCost | None = None, kept_area: str = ""
     ):
         raise NotImplementedError("ConditionsMixin._show_custom_condition_dialog")
 

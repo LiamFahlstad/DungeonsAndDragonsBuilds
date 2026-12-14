@@ -6,6 +6,7 @@ the grappler is Incapacitated (Grappling)."""
 
 import pytest
 
+from Core.Definitions import Ability
 from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
@@ -74,7 +75,7 @@ def test_the_grapple_row_names_its_grappler(tmp_path, monkeypatch):
     grapple = next(
         o for _, options in effect_options(player) for o in options if o.name == GRAPPLE
     )
-    assert grapple.dc == dc and grapple.ability == "STR"
+    assert grapple.dc == dc and grapple.ability == Ability.STRENGTH
     assert f"Escape DC {dc}" in grapple.note
     assert "grappled_by" in PLAYER_FIGHT_KEYS, "kept with a player's fight"
 

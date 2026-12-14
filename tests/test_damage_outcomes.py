@@ -44,7 +44,11 @@ from Model.CharacterSources import CharacterSources
 # of the character.
 NO_SHEET: CharacterView = Character(CharacterSources())
 FIREBALL = CustomEffect(
-    name="Fireball", damage=[(20, "Fire")], ability="DEX", dc=15, half_on_save=True
+    name="Fireball",
+    damage=[(20, "Fire")],
+    ability=Ability.DEXTERITY,
+    dc=15,
+    half_on_save=True,
 )
 
 
@@ -87,9 +91,13 @@ def test_a_monsters_evasion_trait_gives_it():
 def test_evasion_counts_on_a_dexterity_save_for_half_damage_only():
     char = _evader()
     assert evades(char, FIREBALL)
-    wisdom = CustomEffect(damage=[(20, "Psychic")], ability="WIS", half_on_save=True)
+    wisdom = CustomEffect(
+        damage=[(20, "Psychic")], ability=Ability.WISDOM, half_on_save=True
+    )
     assert not evades(char, wisdom)
-    no_half = CustomEffect(damage=[(20, "Fire")], ability="DEX", half_on_save=False)
+    no_half = CustomEffect(
+        damage=[(20, "Fire")], ability=Ability.DEXTERITY, half_on_save=False
+    )
     assert not evades(char, no_half)
     assert not evades({**char, "traits": []}, FIREBALL)
 
@@ -189,7 +197,7 @@ def test_evasion_on_a_fireball_save(fight, total, taken, said):
         CustomEffect(
             name="Fireball",
             damage=[(20, "Fire")],
-            ability="DEX",
+            ability=Ability.DEXTERITY,
             dc=15,
             half_on_save=True,
             typed_totals={id(tiger): total},

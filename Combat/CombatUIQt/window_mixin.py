@@ -20,7 +20,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from Combat.Definitions import Phase
+from Combat.Definitions import ActionCost, Phase
 from Core.Definitions import DamageType
 from Core.Definitions import get_damage_type_color
 from .roll_mode_box import add_roll_modes
@@ -621,11 +621,15 @@ class WindowMixin(CombatWindowState):
         action_economy_row = QHBoxLayout()
         add_action_btn = QPushButton("Add (A/B/R)")
         add_action_btn.clicked.connect(
-            lambda: self._add_action_use(self.action_economy_combo.currentText())
+            lambda: self._add_action_use(
+                ActionCost(self.action_economy_combo.currentText())
+            )
         )
         rm_action_btn = QPushButton("Remove")
         rm_action_btn.clicked.connect(
-            lambda: self._remove_action_use(self.action_economy_combo.currentText())
+            lambda: self._remove_action_use(
+                ActionCost(self.action_economy_combo.currentText())
+            )
         )
         action_economy_row.addWidget(add_action_btn)
         action_economy_row.addWidget(rm_action_btn)

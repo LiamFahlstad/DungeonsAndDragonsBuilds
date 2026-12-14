@@ -4,6 +4,7 @@ action that silently does nothing, and pressing Next past dead monsters."""
 
 import pytest
 
+from Combat.Definitions import ActionCost
 from Model.Creatures.Combatants import DamageTypeEntry
 from PyQt6.QtWidgets import QDialog, QMessageBox, QPushButton
 
@@ -206,8 +207,8 @@ def test_no_source_says_so(fight):
     ui, _, _, _ = fight
     ui._clear_selection()
     for action in (
-        lambda: ui._add_action_use("Action"),
-        lambda: ui._remove_action_use("Action"),
+        lambda: ui._add_action_use(ActionCost.ACTION),
+        lambda: ui._remove_action_use(ActionCost.ACTION),
         lambda: ui._cast_spell_slot_level(1),
         ui._regain_spell_slot,
         ui._add_visibility,
@@ -378,7 +379,7 @@ def test_previous_skips_the_dead_too(fight):
     ui, _, tiger, _ = fight
     tiger["hp"] = 0
     ui._advance_turn()  # past the dead Tiger, to the Bandit
-    ui._add_action_use("Action")  # so Previous steps back, not undoes the Next
+    ui._add_action_use(ActionCost.ACTION)  # so Previous steps back, not undoes the Next
     ui._previous_turn()
     assert _turn_name(ui) == "Pirate"
 
@@ -392,6 +393,6 @@ def test_previous_stops_at_the_first_turn(tmp_path):
     ui._advance_turn()  # the Bandit's turn
     ui.settings.skip_dead_turns = True
     pirate["hp"] = tiger["hp"] = 0
-    ui._add_action_use("Action")
+    ui._add_action_use(ActionCost.ACTION)
     ui._previous_turn()
     assert (ui.round_number, _turn_name(ui)) == (1, "Pirate")

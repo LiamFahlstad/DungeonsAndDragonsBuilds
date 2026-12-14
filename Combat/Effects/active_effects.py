@@ -23,7 +23,7 @@ ends and what its badge shows when hovered:
 `duration` is a timer, {"time_left": seconds, "duration": seconds,
 "ticks_on": whose turn a round passes on}, or a turn edge, {"until": "start" |
 "end", "of": whose turn, "turns_left": n, "text": what the card says}.
-`repeat_save` is {"ability": "Wis", "dc": 13, "mode": "Normal",
+`repeat_save` is {"ability": "WIS", "dc": 13, "mode": "Normal",
 "use_legendary_resistance": False, "also": [the other conditions it ends]},
 and, from a described row's RepeatSave, "on_damage": the
 mode of the save it also repeats as it takes damage ("Advantage": Tasha's
@@ -50,7 +50,7 @@ a record from before `modifiers` existed none. Nothing here imports Qt."""
 from collections.abc import Iterable
 from typing import Literal, NotRequired, TypedDict
 
-from Core.Definitions import DiceRollCondition
+from Core.Definitions import Ability, DiceRollCondition
 from Core.Rules import SECONDS_PER_ROUND
 from Model.Content.CombatEffect import CombatEffect
 from Model.Content.CombatModifiers import Modifier, RollMode, modifier_to_dict
@@ -110,7 +110,7 @@ class RepeatSaveRecord(TypedDict):
     """A save an effect's bearer repeats at the end of each of its turns
     (set_repeat_save; the module docstring has its keys)."""
 
-    ability: str
+    ability: str  # its short name, "WIS"
     dc: int
     mode: str
     use_legendary_resistance: bool
@@ -404,7 +404,7 @@ def tick(
 def set_repeat_save(
     char: dict,
     name: str,
-    ability: str,
+    ability: Ability,
     dc: int,
     mode: DiceRollCondition,
     use_legendary_resistance: bool,
@@ -417,9 +417,9 @@ def set_repeat_save(
     turns, ending `name` and the conditions `also` on a success; also as it
     takes damage, with the mode `on_damage`, if given; and only once, a
     failure giving the conditions `on_fail`, if any are given. The record
-    keeps the modes as their text."""
+    keeps the ability and the modes as their text."""
     entry = RepeatSaveRecord(
-        ability=ability,
+        ability=ability.short_name,
         dc=dc,
         mode=mode.value,
         use_legendary_resistance=use_legendary_resistance,

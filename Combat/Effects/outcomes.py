@@ -13,6 +13,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import ClassVar
 
+from Core.Definitions import Ability
 from Core.Wording import joined
 from Model.Content.CombatModifiers import AttackKind
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
@@ -287,12 +288,12 @@ class UsesOutcome(TriggerOutcome):
 
 @dataclass(frozen=True)
 class FailedSaveOutcome(TriggerOutcome):
-    """`char` failed a DC `dc` save of `ability` ("WIS") the window rolled,
+    """`char` failed a DC `dc` save of `ability` the window rolled,
     with `total`, against `against` ("Hold Person", "" if not known)
     (FAILS_SAVE: Indomitable)."""
 
     char: dict
-    ability: str
+    ability: Ability
     dc: int
     total: int
     against: str = ""
@@ -311,7 +312,8 @@ class FailedSaveOutcome(TriggerOutcome):
     def question_head(self, event: TriggerEvent, owner: dict, target: dict) -> str:
         against = f" against {self.against}" if self.against else ""
         return (
-            f"{owner['name']} fails a DC {self.dc} {self.ability} save{against}"
+            f"{owner['name']} fails a DC {self.dc} {self.ability.short_name} save"
+            f"{against}"
             f" with {self.total}"
         )
 

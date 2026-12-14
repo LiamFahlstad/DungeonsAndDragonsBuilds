@@ -33,7 +33,7 @@ from Combat.Arena.ranges import (
     spell_range_warning,
 )
 from Combat.Arena.lasting import AREA_KEY, AreaRecord, find_area, record_origin
-from Combat.Definitions import Phase
+from Combat.Definitions import ActionCost, Phase
 from Combat.Effects.armor_class import armor_class_notes
 from Combat.Effects.hits import extra_text, hit_extras
 from Combat.Effects.modifiers import cover
@@ -370,17 +370,18 @@ def _attack_tooltip(
     )
 
 
-def _save_row(target: dict, ability: str, plan: RollPlan) -> tuple[str, str]:
+def _save_row(target: dict, ability: Ability, plan: RollPlan) -> tuple[str, str]:
     """A target's row for a saving throw made as `plan` says, and its tooltip:
     its bonus with what its modifiers add, and what they do to the roll, to
     roll it that way at the table ("DEX +3, Disadvantage", "DEX +5 (cover)",
     "WIS +1 +1d4", "DEX fails"), and why."""
     why = [plan.auto_fail] if plan.auto_fail else [*plan.notes, *_bonus_notes(plan)]
-    tooltip = "\n".join([f"{target['name']}'s {ability} saving throw bonus", *why])
+    short = ability.short_name
+    tooltip = "\n".join([f"{target['name']}'s {short} saving throw bonus", *why])
     if plan.auto_fail:
-        return f"{ability} fails", tooltip
+        return f"{short} fails", tooltip
     flat, dice = bonus_reminder(plan)
-    text = f"{ability} {save_modifier(target, ability) + flat:+d}"
+    text = f"{short} {save_modifier(target, ability) + flat:+d}"
     if dice:
         text = f"{text} {dice}"
     if any(bonus.label == cover(target) for bonus in plan.bonuses):
@@ -445,7 +446,7 @@ class UseCastDialog:
     def __init__(self, app: CombatWindowState):
         self.app = app
 
-    def run(self, pick: str, cost: str | None, kept_area: str):
+    def run(self, pick: str, cost: ActionCost | None, kept_area: str):
         self.pick = pick
         self.cost = cost
         self.kept_area = kept_area
@@ -1359,9 +1360,9 @@ class UseCastDialog:
             widget.setVisible(self.duration_combo.currentData() == "custom")
 
     def show_save_bonuses(self):
-        ability = self.ability_combo.currentData()
+        ability = use_cast_form.save_ability_of(self.ability_combo.currentData())
         if ability is not None:
-            self.last_ability["value"] = ability
+            self.last_ability["value"] = ability.short_name
         against = save_against(self.picked["option"], self.name_combo.currentText())
         for target in self.targets:
             info = self.save_infos[id(target)]
@@ -1575,7 +1576,7 @@ class UseCastDialog:
         acting_again = self.again is not None
         return use_cast_form.FormValues(
             roll=self.roll_combo.currentText(),
-            ability=self.ability_combo.currentData(),
+            ability=use_cast_form.save_ability_of(self.ability_combo.currentData()),
             condition_text=self.name_combo.currentText(),
             suggestions=list(self.suggestions),
             amount_kind=self.amount_kind(),
@@ -1594,7 +1595,7 @@ class UseCastDialog:
             slot_level=(
                 self.again_level if acting_again else self.slot_combo.currentData()
             ),
-            action_cost=self.action_combo.currentData(),
+            action_cost=use_cast_form.action_cost_of(self.action_combo.currentData()),
             concentration=self.concentrate_box.isChecked(),
             from_area=self.kept_area if acting_again else "",
             area=(
@@ -1638,7 +1639,7 @@ class UseCastDialog:
         self.applied.append(True)
         self.app._custom_save = {
             "roll": values.roll,
-            "ability": values.ability,
+            "ability": self.ability_combo.currentData(),  # its item data
             "dc": values.dc,
             "half": values.half_on_save,
             "bonus": values.attack_bonus,
@@ -1709,7 +1710,9 @@ class UseCastDialog:
         self.note_lbl.setVisible(bool(option.note))
         self.roll_combo.setCurrentText(option.roll)
         self.ability_combo.setCurrentIndex(
-            max(self.ability_combo.findData(option.ability), 0) if option.ability else 0
+            max(self.ability_combo.findData(option.ability.short_name), 0)
+            if option.ability
+            else 0
         )
         if option.dc is not None:
             self.dc_input.setValue(option.dc)

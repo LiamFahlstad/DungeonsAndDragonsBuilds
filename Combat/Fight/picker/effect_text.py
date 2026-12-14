@@ -228,7 +228,7 @@ class HitPointGain:
 class EffectText:
     """What a spell's or feature's rules text says its effect is."""
 
-    ability: str | None = None  # short, as the dialog has it ("DEX")
+    ability: Ability | None = None
     is_attack: bool = False
     half_on_save: bool = False
     repeat_save: bool = False
@@ -427,7 +427,7 @@ def read_effect_text(text: str) -> EffectText:
         if "unwilling" in sentence.lower():
             notes.append("Only an unwilling target rolls this save.")
     return EffectText(
-        ability=Ability(saves[0]["ability"]).short_name if is_save else None,
+        ability=Ability(saves[0]["ability"]) if is_save else None,
         is_attack=is_attack,
         half_on_save=is_save and bool(_HALF.search(body)),
         repeat_save=is_save

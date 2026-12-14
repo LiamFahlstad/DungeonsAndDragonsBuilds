@@ -68,7 +68,7 @@ class CombatAppQt(
     RollsMixin,
     WindowMixin,
 ):
-    ACTION_ECONOMY_TYPES: list[str] = list(ActionCost)
+    ACTION_ECONOMY_TYPES: list[ActionCost] = list(ActionCost)
 
     def __init__(
         self,

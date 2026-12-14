@@ -3,7 +3,7 @@ Combat/Fight/spells.py, logged through Combat/Fight/logger.py's Logger,
 Notes/combat-ui-refactor-plan.md step 5.4): each use is counted and logged
 with the action the party's replay reads, so the next run spends it too."""
 
-from Combat.Definitions import Action
+from Combat.Definitions import Action, ActionCost
 from Combat.Fight.log import apply_replay_action
 from Combat.Fight.logger import RecordingLogger
 from Combat.Fight.resources import count_feature_use, use_action
@@ -13,7 +13,7 @@ from Combat.Fight.spells import use_slot
 def test_an_action_used_is_counted_for_the_turn_and_logged():
     logger = RecordingLogger()
     fighter = {"name": "Fighter"}
-    use_action(logger, fighter, "Bonus Action")
+    use_action(logger, fighter, ActionCost.BONUS_ACTION)
     assert fighter["action_uses"] == {"Bonus Action": 1}
     assert logger.texts == ["Fighter uses Bonus Action"]
     assert logger.lines[0].character == "Fighter"

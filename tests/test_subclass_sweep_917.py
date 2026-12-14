@@ -65,6 +65,7 @@ from Combat.Fight.picker.effect_options import effect_options
 from Combat.Fight.picker.feature_rows import feature_options
 from Combat.Fight.saves import HEALING
 from Combat.Fight.new_combatant import combatant_from_character
+from Core.Definitions import Ability
 from Core.Definitions import (
     Ability,
     CharacterClass,
@@ -230,7 +231,7 @@ def test_avenging_angel_gives_wings_and_a_frightful_aura(make_sources):
     assert aura in modifiers
 
     fear = rows["Avenging Angel: Frightful Aura"]
-    assert fear.ability == "WIS"
+    assert fear.ability == Ability.WISDOM
     # A Paladin's spell save DC: 8 + Charisma modifier (+5) + PB (+6).
     assert fear.dc == 8 + 5 + 6
     assert fear.condition == "Frightened + Frightful Aura"
@@ -277,7 +278,7 @@ def test_ending_the_vibrations_then_a_constitution_save_for_10d12_force(end, act
         r for r in rows.values() if r.trigger is not None and r.trigger.after == end
     ]
     assert burst.trigger.event is TriggerEvent.USES and not burst.trigger.optional
-    assert burst.ability == "CON" and burst.half_on_save
+    assert burst.ability == Ability.CONSTITUTION and burst.half_on_save
     assert [(str(r.dice), r.damage_type) for r in burst.rolls] == [("10d12", "Force")]
     # The Focus save DC: 8 + Wisdom modifier + Proficiency Bonus.
     focus_dc = 8 + sheet.get_wisdom_modifier() + sheet.get_proficiency_bonus()
@@ -356,7 +357,7 @@ def test_lands_aid_thorns_then_flowers():
     thorns = rows["Land's Aid: thorns"]
     # Druid level 20: 4d6 (2d6, 3d6 at level 10, 4d6 at 14).
     assert [(str(r.dice), r.damage_type) for r in thorns.rolls] == [("4d6", "Necrotic")]
-    assert thorns.ability == "CON" and thorns.half_on_save
+    assert thorns.ability == Ability.CONSTITUTION and thorns.half_on_save
     assert thorns.dc == sheet.calculate_difficulty_class_for_ability(Ability.WISDOM)
     assert thorns.action_cost == "Action"
     assert thorns.counts_uses and thorns.feature_name == "Wild Shape"
@@ -397,7 +398,7 @@ def test_wrath_of_the_sea_spends_wild_shape_and_sprays_as_it_is_manifested():
     first = rows["Wrath of the Sea: spray"]
     later = rows["Wrath of the Sea: spray (later turns)"]
     for spray in (first, later):
-        assert spray.ability == "CON"
+        assert spray.ability == Ability.CONSTITUTION
         assert spray.dc == sheet.calculate_difficulty_class_for_ability(Ability.WISDOM)
         assert [(str(r.dice), r.damage_type) for r in spray.rolls] == [(dice, "Cold")]
         assert (spray.push.feet, spray.push.up_to, spray.push.largest) == (

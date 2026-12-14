@@ -20,7 +20,7 @@ from Combat.Effects.hits import extra_text, hit_extras
 from Combat.Effects.outcomes import AttackOutcome, ComingDamage, DropOutcome
 from Combat.Effects.roll_modes import NEUTRAL
 from Combat.Effects.sight import Seen
-from Core.Definitions import Condition
+from Core.Definitions import Ability, Condition
 from Combat.Fight.amounts import AmountError, parse_amount, parse_damage
 from Combat.Fight.attacks import (
     answered_reduction,
@@ -657,7 +657,7 @@ class DamageMixin(CombatWindowState):
 
     def _con_save_mod(self, char: dict) -> int:
         """Return the CON saving throw modifier for a character."""
-        return save_modifier(char, "CON")
+        return save_modifier(char, Ability.CONSTITUTION)
 
     def _ask_concentration_save(self, char: dict, dmg: int):
         """Ask for the Constitution save that dmg forces: on char's card, or
@@ -677,7 +677,7 @@ class DamageMixin(CombatWindowState):
         and the log says how."""
         result = roll_save(
             self.fight.with_auras(char),  # Aura of Protection's bonus
-            "CON",
+            Ability.CONSTITUTION,
             dc,
             NEUTRAL,
             one_die_if_straight=True,

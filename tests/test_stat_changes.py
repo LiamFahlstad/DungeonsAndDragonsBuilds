@@ -334,8 +334,8 @@ def test_rage_resists_weapons_and_gives_strength_advantage():
     assert condition.duration_seconds == 600  # "up to 10 minutes"
     raging = _with({"Rage": condition.modifiers})
     assert resists(raging, SLASHING) and not resists(raging, FIRE)
-    assert save_plan(raging, "STR", NEUTRAL).mode == ADVANTAGE
-    assert save_plan(raging, "DEX", NEUTRAL).mode == NEUTRAL
+    assert save_plan(raging, Ability.STRENGTH, NEUTRAL).mode == ADVANTAGE
+    assert save_plan(raging, Ability.DEXTERITY, NEUTRAL).mode == NEUTRAL
     notes = [m.text for m in condition.modifiers if isinstance(m, Note)]
     assert "+2 damage on attacks using Strength (Rage Damage)" in notes
 

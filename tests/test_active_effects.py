@@ -9,6 +9,7 @@ import random
 import pytest
 from PyQt6.QtWidgets import QLabel
 
+from Core.Definitions import Ability
 from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
@@ -213,7 +214,7 @@ def test_tick_a_turn_edge():
 
 def test_a_repeat_save_and_dropping_it():
     char: dict = {}
-    set_repeat_save(char, "Paralyzed", "WIS", 15, NEUTRAL, False, ["Prone"])
+    set_repeat_save(char, "Paralyzed", Ability.WISDOM, 15, NEUTRAL, False, ["Prone"])
     describe(char, "Prone", "note", None, CUSTOM)
     assert [e["name"] for e in repeat_saves(char)] == ["Paralyzed"]
     effect = find_effect(char, "Paralyzed")

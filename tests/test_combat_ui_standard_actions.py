@@ -185,8 +185,8 @@ def test_dodge_gives_disadvantage_against_it_and_advantage_on_dex_saves(
     assert StandardAction.DODGE not in tiger["conditions"]
     assert player["action_uses"] == {"Action": 1}
     assert attack_plan(tiger, player, NEUTRAL).mode == DISADVANTAGE
-    assert save_plan(player, "DEX", NEUTRAL).mode == ADVANTAGE
-    assert save_plan(player, "STR", NEUTRAL).mode == NEUTRAL
+    assert save_plan(player, Ability.DEXTERITY, NEUTRAL).mode == ADVANTAGE
+    assert save_plan(player, Ability.STRENGTH, NEUTRAL).mode == NEUTRAL
 
 
 def test_dodge_isnt_counted_against_an_attacker_it_cant_see(tmp_path, monkeypatch):
@@ -223,7 +223,7 @@ def test_dodge_counts_for_nothing_while_its_speed_is_0(tmp_path, monkeypatch):
     plan = attack_plan(tiger, player, NEUTRAL)
     # Restrained's own Advantage only, not cancelled by the Dodge.
     assert plan.mode == ADVANTAGE
-    assert save_plan(player, "DEX", NEUTRAL).mode == DISADVANTAGE
+    assert save_plan(player, Ability.DEXTERITY, NEUTRAL).mode == DISADVANTAGE
 
 
 # ---------------------------------------------------------------------------

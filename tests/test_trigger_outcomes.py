@@ -7,6 +7,7 @@ creature hit answers the hit (HIT_BY) through hit_by_firings."""
 
 import pytest
 
+from Core.Definitions import Ability
 from Combat.Effects.outcomes import (
     AttackOutcome,
     AttackRollOutcome,
@@ -39,7 +40,7 @@ C = {"name": "Goblin", "conditions": [], "hp": 7, "max_hp": 7}
             CombatTrigger(TriggerEvent.USES, after="Ice Knife"),
         ),
         (
-            FailedSaveOutcome(A, "WIS", 13, 9),
+            FailedSaveOutcome(A, Ability.WISDOM, 13, 9),
             CombatTrigger(TriggerEvent.FAILS_SAVE),
         ),
         (InitiativeOutcome(A), CombatTrigger(TriggerEvent.ROLLS_INITIATIVE)),

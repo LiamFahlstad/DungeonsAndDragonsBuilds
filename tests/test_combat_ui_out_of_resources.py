@@ -9,6 +9,7 @@ behavior; this file covers the action economy and the question itself."""
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
+from Combat.Definitions import ActionCost
 from CharacterContent.Spells.SpellFactory import SpellFactory
 from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
 from Combat.Fight.resources import action_lack
@@ -48,7 +49,7 @@ def _uses_logged(ui, action_type: str) -> int:
 def test_the_first_of_each_action_asks_nothing(fight, monkeypatch):
     ui, pirate, _ = fight
     asked = answer_out_of_resources(monkeypatch, yes=False)
-    for action_type in ("Action", "Bonus Action", "Reaction"):
+    for action_type in ActionCost:
         ui._add_action_use(action_type)
     assert asked == []
     assert pirate["action_uses"] == {"Action": 1, "Bonus Action": 1, "Reaction": 1}
@@ -56,10 +57,10 @@ def test_the_first_of_each_action_asks_nothing(fight, monkeypatch):
 
 def test_a_second_action_asks_and_no_logs_nothing(fight, monkeypatch):
     ui, pirate, _ = fight
-    ui._add_action_use("Action")
+    ui._add_action_use(ActionCost.ACTION)
     steps = len(ui.history)
     asked = answer_out_of_resources(monkeypatch, yes=False)
-    ui._add_action_use("Action")
+    ui._add_action_use(ActionCost.ACTION)
     assert asked == [
         "Pirate is out of:\n\n•  Action: already used this turn\n\n"
         "Log another Action anyway?"
@@ -73,9 +74,9 @@ def test_a_second_action_asks_and_no_logs_nothing(fight, monkeypatch):
 def test_a_second_action_with_yes_is_logged(fight, monkeypatch):
     # Action Surge, Haste: the UI doesn't know, so the GM says yes.
     ui, pirate, _ = fight
-    ui._add_action_use("Action")
+    ui._add_action_use(ActionCost.ACTION)
     answer_out_of_resources(monkeypatch, yes=True)
-    ui._add_action_use("Action")
+    ui._add_action_use(ActionCost.ACTION)
     assert pirate["action_uses"] == {"Action": 2}
     assert _uses_logged(ui, "Action") == 2
     ui._undo_last()
@@ -85,21 +86,21 @@ def test_a_second_action_with_yes_is_logged(fight, monkeypatch):
 def test_a_used_reaction_says_when_it_comes_back(fight):
     _, pirate, _ = fight
     pirate["action_uses"] = {"Reaction": 1}
-    assert action_lack(pirate, "Reaction") == (
+    assert action_lack(pirate, ActionCost.REACTION) == (
         "Reaction: already used (it comes back at the start of their turn)"
     )
-    assert action_lack(pirate, "Action") is None
+    assert action_lack(pirate, ActionCost.ACTION) is None
     assert action_lack(pirate, None) is None
 
 
 def test_a_new_turn_gives_the_actions_back(fight, monkeypatch):
     ui, pirate, _ = fight
-    ui._add_action_use("Action")
+    ui._add_action_use(ActionCost.ACTION)
     ui._advance_turn()  # the Tiger's turn
     ui._advance_turn()  # the Pirate's again
     ui._select_character(pirate)
     asked = answer_out_of_resources(monkeypatch, yes=False)
-    ui._add_action_use("Action")
+    ui._add_action_use(ActionCost.ACTION)
     assert asked == []
     assert pirate["action_uses"] == {"Action": 1}
 

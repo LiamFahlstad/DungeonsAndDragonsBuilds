@@ -31,7 +31,7 @@ from Combat.Fight.health import death_state
 from Combat.Effects.ability_scores import ability_modifier_of
 from Combat.Fight.saves import save_modifier, save_reminder
 from .dialogs_mixin import _damage_entry_text, _speed_text
-from Core.Definitions import enum_text
+from Core.Definitions import Ability, enum_text
 from Combat.Fight.monster_actions import (
     LEGENDARY_ACTIONS_PER_ROUND,
     legendary_actions_left,
@@ -333,7 +333,9 @@ class CardsMixin(CombatWindowState):
             # The mode its modifiers give, to roll it so at the table (War
             # Caster's Advantage).
             reading = self.fight.with_auras(char)
-            mode = save_reminder(reading, "CON", KEEPS_CONCENTRATION).mode
+            mode = save_reminder(
+                reading, Ability.CONSTITUTION, KEEPS_CONCENTRATION
+            ).mode
             how = "" if mode is NEUTRAL else f", {mode.value}"
             label = QLabel(f"DC {dc} CON ({self._con_save_mod(char):+d}{how})")
             label.setObjectName("statusLabel")
@@ -800,7 +802,11 @@ def _add_ability_rows(layout: QVBoxLayout, char: dict):
     # Always scores: no stat block or campaign log holds modifiers here, and a
     # Commoner's 10s are scores (+0), not +10 modifiers.
     entries = [
-        (name, ability_modifier_of(char, name), save_modifier(char, name))
+        (
+            name,
+            ability_modifier_of(char, name),
+            save_modifier(char, Ability.from_short_name(name)),
+        )
         for name in ability_scores
     ]
 

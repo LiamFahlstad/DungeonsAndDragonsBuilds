@@ -281,7 +281,7 @@ def test_fireball():
     fireball = _option("Fireball")
     assert fireball.is_described
     assert fireball.roll == SAVING_THROW
-    assert fireball.ability == "DEX"
+    assert fireball.ability == Ability.DEXTERITY
     assert fireball.dc == 15
     assert fireball.half_on_save
     assert fireball.damage == "8d6 Fire"
@@ -291,7 +291,7 @@ def test_fireball():
 
 def test_hold_person():
     hold = _option("Hold Person")
-    assert hold.ability == "WIS"
+    assert hold.ability == Ability.WISDOM
     assert hold.condition == "Paralyzed"
     assert hold.repeat_save
     assert hold.concentration
@@ -398,7 +398,7 @@ def test_a_spell_with_two_steps_has_a_row_for_each():
     assert shard.counts_uses and shard.action_cost == "Action"
     assert (burst.name, burst.ability, burst.damage_at(3)) == (
         "Ice Knife: explosion",
-        "DEX",
+        Ability.DEXTERITY,
         "4d6 Cold",
     )
     # Part of the same casting: no slot, no action, no cast counted.
@@ -417,7 +417,7 @@ def test_command_has_a_row_per_option():
         "Command: Halt",
     ]
     grovel, halt = rows[3], rows[4]
-    assert (grovel.ability, grovel.condition) == ("WIS", "Prone")
+    assert (grovel.ability, grovel.condition) == (Ability.WISDOM, "Prone")
     # The others mark the target until the end of its next turn.
     assert (halt.condition, halt.until) == ("Command", ("end", "target"))
 
@@ -513,7 +513,7 @@ def test_hunters_mark_is_a_badge_not_damage_to_fill_in():
 
 def test_hideous_laughter_gives_prone_and_incapacitated():
     laughter = _option("Tasha's Hideous Laughter")
-    assert laughter.ability == "WIS"
+    assert laughter.ability == Ability.WISDOM
     assert laughter.condition == "Incapacitated + Prone"
     assert laughter.repeat_save
 

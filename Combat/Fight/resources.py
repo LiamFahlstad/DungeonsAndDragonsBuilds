@@ -37,9 +37,8 @@ from .monster_actions import (
 from .wild_shape import can_cast_or_say
 
 
-def action_lack(char: dict, action_type: str | None) -> str | None:
-    """char has used up its `action_type` ("Action", "Bonus Action",
-    "Reaction") this round."""
+def action_lack(char: dict, action_type: ActionCost | None) -> str | None:
+    """char has used up its `action_type` this round."""
     if action_type is None:
         return None
     used = (char.get("action_uses") or {}).get(action_type, 0)
@@ -51,7 +50,7 @@ def action_lack(char: dict, action_type: str | None) -> str | None:
 
 
 def counted_action_lack(
-    phase: Phase, char: dict, action_type: str | None
+    phase: Phase, char: dict, action_type: ActionCost | None
 ) -> str | None:
     """action_lack, while the action economy is counted: not between
     encounters (Phase.PARTY), where there are no turns."""
@@ -137,9 +136,8 @@ def go_ahead_anyway(
 # ---- Spending them ----
 
 
-def use_action(logger: Logger, char: dict, action_type: str):
-    """char uses its `action_type` ("Action", "Bonus Action", "Reaction")
-    this round: counted until its next turn starts (fight.start_turn), and
+def use_action(logger: Logger, char: dict, action_type: ActionCost):
+    """char uses its `action_type` this round: counted until its next turn starts (fight.start_turn), and
     logged."""
     counts = char.setdefault("action_uses", {})
     counts[action_type] = counts.get(action_type, 0) + 1

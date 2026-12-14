@@ -96,6 +96,7 @@ CASTER = {
 def _row(option) -> dict:
     row = {field: getattr(option, field) for field in _FIELDS}
     row["slot_level"] = repr(option.slot_level)  # a PactSlot isn't a plain level
+    row["ability"] = option.ability.short_name if option.ability else None
     row["upcast"] = ["" if more is None else str(more) for more in option.upcast]
     if not isinstance(option.repeat_save, bool):  # a RepeatSave (Sleep's)
         row["repeat_save"] = option.repeat_save.to_dict()

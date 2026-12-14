@@ -4,6 +4,8 @@ on save"), and the notes for the numbers nobody knows."""
 from collections.abc import Iterable
 from dataclasses import dataclass
 
+from Core.Definitions import Ability
+
 from ..monster_actions import DamageRoll
 from ..saves import DAMAGE_AMOUNT, HEALING, TEMP_HP, damage_text
 
@@ -11,11 +13,11 @@ from ..saves import DAMAGE_AMOUNT, HEALING, TEMP_HP, damage_text
 @dataclass(frozen=True)
 class RollNumbers:
     """What a row rolls and the numbers it's known by: an attack and its
-    bonus, a save's ability (short, "DEX") and DC, or neither. A number is
+    bonus, a save's ability and DC, or neither. A number is
     None when nobody knows it."""
 
     is_attack: bool = False
-    ability: str | None = None
+    ability: Ability | None = None
     dc: int | None = None
     bonus: int | None = None
 
@@ -33,7 +35,7 @@ def roll_summary(
     if roll.is_attack:
         parts.append("attack" if roll.bonus is None else f"{roll.bonus:+d}")
     elif roll.ability is not None:
-        parts.append(f"DC {roll.dc or '?'} {roll.ability}")
+        parts.append(f"DC {roll.dc or '?'} {roll.ability.short_name}")
     amount = damage_text(rolls)
     if amount:
         parts.append(amount_text(amount, amount_kind))

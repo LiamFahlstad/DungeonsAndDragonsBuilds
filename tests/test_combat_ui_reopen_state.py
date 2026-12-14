@@ -10,7 +10,7 @@ from PyQt6.QtWidgets import QDialog, QMessageBox
 
 from Combat.CombatUIQt import CombatAppQt
 from Combat.Fight.stats import compute_player_log_stats, player_log_history
-from Combat.Definitions import Action
+from Combat.Definitions import Action, ActionCost
 from Combat.Encounters.config import resolve_players
 from Combat.Logs.encounter_log import prepare_log, scenario_log_path
 from Combat.Monsters.CR_1.monsters import Tiger
@@ -131,8 +131,8 @@ def _fight_stats(char: dict) -> dict:
 def test_a_continued_fight_keeps_what_a_player_spent_of_the_round(tmp_path):
     ui = _fight(tmp_path)
     player = _player(ui)
-    ui._add_action_use("Action", player)
-    ui._add_action_use("Reaction", player)
+    ui._add_action_use(ActionCost.ACTION, player)
+    ui._add_action_use(ActionCost.REACTION, player)
     assert player["action_uses"] == {"Action": 1, "Reaction": 1}
 
     again = _player(_reopened(tmp_path))

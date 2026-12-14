@@ -35,7 +35,7 @@ from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
 from CharacterContent.Spells.SpellFactory import SpellFactory
 from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
 from Combat.Fight.amounts import AmountError
-from Combat.Definitions import Action
+from Combat.Definitions import Action, ActionCost
 from Combat.Effects.active_effects import CUSTOM, SPELL, active_effects
 from Combat.Effects.active_effects import repeat_saves, timed_effects, timers
 from Combat.Effects.roll_plans import RollPlan
@@ -59,7 +59,7 @@ from Combat.Fight.saves import (
     rolled_damage,
     save_modifier,
 )
-from Core.Definitions import Condition, DamageType
+from Core.Definitions import Ability, Condition, DamageType
 from Model.Content.Feature import Feature
 from Model.Creatures.Combatants import DamageTypeEntry, Visibility
 from tests._combat_ui import answer_out_of_resources, make_ui, open_dialog, reopen
@@ -140,7 +140,10 @@ def _custom_notes(char: dict) -> dict[str, str | None]:
     }
 
 
-FIREBALL = {"damage": [(20, FIRE)], "ability": "DEX", "dc": 15}
+STR, DEX = Ability.STRENGTH, Ability.DEXTERITY
+
+
+FIREBALL = {"damage": [(20, FIRE)], "ability": Ability.DEXTERITY, "dc": 15}
 
 
 # ---------------------------------------------------------------------------
@@ -150,11 +153,11 @@ FIREBALL = {"damage": [(20, FIRE)], "ability": "DEX", "dc": 15}
 @pytest.mark.parametrize(
     "char, ability, modifier",
     [
-        ({"Saving Throws": {"DEX": 6}, "Ability Scores": {"DEX": 10}}, "DEX", 6),
-        ({"Saving Throws": {"WIS": 6}, "Ability Scores": {"DEX": 16}}, "DEX", 3),
-        ({"Saving Throws": {}, "Ability Scores": {"STR": 8, "DEX": 16}}, "STR", -1),
-        ({"Saving Throws": {}, "Ability Scores": {"STR": 10, "DEX": 10}}, "STR", 0),
-        ({}, "STR", 0),
+        ({"Saving Throws": {"DEX": 6}, "Ability Scores": {"DEX": 10}}, DEX, 6),
+        ({"Saving Throws": {"WIS": 6}, "Ability Scores": {"DEX": 16}}, DEX, 3),
+        ({"Saving Throws": {}, "Ability Scores": {"STR": 8, "DEX": 16}}, STR, -1),
+        ({"Saving Throws": {}, "Ability Scores": {"STR": 10, "DEX": 10}}, STR, 0),
+        ({}, STR, 0),
     ],
 )
 def test_save_modifier(char, ability, modifier):
@@ -164,19 +167,23 @@ def test_save_modifier(char, ability, modifier):
 @pytest.mark.parametrize("d20, success", [(12, True), (11, False)])
 def test_meeting_the_dc_saves(monkeypatch, d20, success):
     _d20s(monkeypatch, d20)
-    result = roll_save({"Saving Throws": {"DEX": 3}}, "DEX", 15, NEUTRAL)
+    result = roll_save({"Saving Throws": {"DEX": 3}}, Ability.DEXTERITY, 15, NEUTRAL)
     assert result.success is success
     assert result.total == d20 + 3
 
 
 def test_a_natural_20_is_nothing_special_on_a_save(monkeypatch):
     _d20s(monkeypatch, 20)
-    assert not roll_save({"Saving Throws": {"DEX": -1}}, "DEX", 25, NEUTRAL).success
+    assert not roll_save(
+        {"Saving Throws": {"DEX": -1}}, Ability.DEXTERITY, 25, NEUTRAL
+    ).success
 
 
 def test_a_natural_1_is_nothing_special_on_a_save(monkeypatch):
     _d20s(monkeypatch, 1)
-    assert roll_save({"Saving Throws": {"DEX": 9}}, "DEX", 10, NEUTRAL).success
+    assert roll_save(
+        {"Saving Throws": {"DEX": 9}}, Ability.DEXTERITY, 10, NEUTRAL
+    ).success
 
 
 @pytest.mark.parametrize(
@@ -185,16 +192,16 @@ def test_a_natural_1_is_nothing_special_on_a_save(monkeypatch):
 def test_roll_modes(monkeypatch, mode, total):
     rolls = iter([4, 17])
     monkeypatch.setattr(random, "randint", lambda low, high: next(rolls))
-    assert roll_save({}, "DEX", 10, mode).total == total
+    assert roll_save({}, Ability.DEXTERITY, 10, mode).total == total
 
 
 @pytest.mark.parametrize(
     "condition", ["Paralyzed", "Petrified", "Stunned", "Unconscious"]
 )
-@pytest.mark.parametrize("ability", ["STR", "DEX"])
+@pytest.mark.parametrize("ability", [STR, DEX])
 def test_automatic_failures(condition, ability):
     result = roll_save(
-        {"conditions": [condition], "Saving Throws": {ability: 99}},
+        {"conditions": [condition], "Saving Throws": {ability.short_name: 99}},
         ability,
         5,
         NEUTRAL,
@@ -205,18 +212,20 @@ def test_automatic_failures(condition, ability):
 
 
 def test_an_automatic_failure_beats_a_typed_total():
-    assert not roll_save({"conditions": ["Stunned"]}, "DEX", 5, NEUTRAL, 30).success
+    assert not roll_save(
+        {"conditions": ["Stunned"]}, Ability.DEXTERITY, 5, NEUTRAL, 30
+    ).success
 
 
 def test_automatic_failure_is_only_strength_and_dexterity(monkeypatch):
     _d20s(monkeypatch, 15)
-    assert roll_save({"conditions": ["Stunned"]}, "WIS", 10, NEUTRAL).success
+    assert roll_save({"conditions": ["Stunned"]}, Ability.WISDOM, 10, NEUTRAL).success
 
 
 def test_restrained_gives_disadvantage_on_dexterity(monkeypatch):
     rolls = iter([4, 17])
     monkeypatch.setattr(random, "randint", lambda low, high: next(rolls))
-    result = roll_save({"conditions": ["Restrained"]}, "DEX", 10, NEUTRAL)
+    result = roll_save({"conditions": ["Restrained"]}, Ability.DEXTERITY, 10, NEUTRAL)
     assert result.total == 4
     assert "Disadvantage" in result.note
 
@@ -224,18 +233,31 @@ def test_restrained_gives_disadvantage_on_dexterity(monkeypatch):
 def test_restrained_cancels_advantage(monkeypatch):
     rolls = iter([4, 17])
     monkeypatch.setattr(random, "randint", lambda low, high: next(rolls))
-    assert roll_save({"conditions": ["Restrained"]}, "DEX", 10, ADVANTAGE).total == 4
+    assert (
+        roll_save(
+            {"conditions": ["Restrained"]}, Ability.DEXTERITY, 10, ADVANTAGE
+        ).total
+        == 4
+    )
 
 
 def test_restrained_is_only_dexterity(monkeypatch):
     rolls = iter([17, 4])
     monkeypatch.setattr(random, "randint", lambda low, high: next(rolls))
-    assert roll_save({"conditions": ["Restrained"]}, "WIS", 10, NEUTRAL).total == 17
+    assert (
+        roll_save({"conditions": ["Restrained"]}, Ability.WISDOM, 10, NEUTRAL).total
+        == 17
+    )
 
 
 def test_a_typed_total_is_used_as_it_is():
-    assert roll_save({"Saving Throws": {"DEX": 99}}, "DEX", 15, NEUTRAL, 14).total == 14
-    assert roll_save({}, "DEX", 15, NEUTRAL, 15).success
+    assert (
+        roll_save(
+            {"Saving Throws": {"DEX": 99}}, Ability.DEXTERITY, 15, NEUTRAL, 14
+        ).total
+        == 14
+    )
+    assert roll_save({}, Ability.DEXTERITY, 15, NEUTRAL, 15).success
 
 
 @pytest.mark.parametrize(
@@ -343,7 +365,9 @@ def test_resistance_counts_after_the_save(fight, monkeypatch):
     ui, _, tiger, _ = fight
     tiger["damage_resistances"] = [DamageTypeEntry(damage_types=[DamageType.FIRE])]
     _d20s(monkeypatch, 20, 20)
-    ui._apply_custom_effect(CustomEffect(damage=[(25, FIRE)], ability="DEX", dc=15))
+    ui._apply_custom_effect(
+        CustomEffect(damage=[(25, FIRE)], ability=Ability.DEXTERITY, dc=15)
+    )
     assert tiger["hp"] == tiger["max_hp"] - 6  # 25 -> 12 -> 6
 
 
@@ -351,7 +375,9 @@ def test_a_condition_lands_only_on_a_failed_save(fight, monkeypatch):
     ui, _, tiger, bandit = fight
     _d20s(monkeypatch, 20, 1)
     ui._apply_custom_effect(
-        CustomEffect(condition="Prone", ability="DEX", dc=15, notes="Knocked flat")
+        CustomEffect(
+            condition="Prone", ability=Ability.DEXTERITY, dc=15, notes="Knocked flat"
+        )
     )
     assert "Prone" not in tiger["conditions"]
     assert "Prone" in bandit["conditions"]
@@ -362,7 +388,12 @@ def test_a_condition_has_its_duration(fight, monkeypatch):
     ui, _, _, bandit = fight
     _d20s(monkeypatch, 1, 1)
     ui._apply_custom_effect(
-        CustomEffect(condition="Hexed", ability="DEX", dc=15, duration={"seconds": 60})
+        CustomEffect(
+            condition="Hexed",
+            ability=Ability.DEXTERITY,
+            dc=15,
+            duration={"seconds": 60},
+        )
     )
     assert timers(bandit)[0]["time_left"] == 60
 
@@ -379,7 +410,9 @@ def test_a_creature_immune_to_the_condition_is_spared(fight, monkeypatch):
     ui, _, tiger, _ = fight
     tiger["condition_immunities"] = [Condition.PRONE]
     _d20s(monkeypatch, 1, 1)
-    ui._apply_custom_effect(CustomEffect(condition="Prone", ability="DEX", dc=15))
+    ui._apply_custom_effect(
+        CustomEffect(condition="Prone", ability=Ability.DEXTERITY, dc=15)
+    )
     assert "Prone" not in tiger["conditions"]
     assert "Tiger is immune to Prone" in _log(ui)
 
@@ -389,7 +422,9 @@ def test_the_dead_get_no_condition(fight, monkeypatch):
     tiger["hp"] = 1
     _d20s(monkeypatch, 1, 1)
     ui._apply_custom_effect(
-        CustomEffect(damage=[(20, FIRE)], condition="Prone", ability="DEX", dc=15)
+        CustomEffect(
+            damage=[(20, FIRE)], condition="Prone", ability=Ability.DEXTERITY, dc=15
+        )
     )
     assert "Prone" not in tiger["conditions"]
 
@@ -665,7 +700,7 @@ def test_a_monster_sources_dc_starts_from_its_spellcasting(fight, monkeypatch):
 )
 def test_low_scores_arent_read_as_modifiers(scores, modifier):
     """A Commoner has no score over 10: its saves were +10."""
-    assert save_modifier({"Ability Scores": scores}, "DEX") == modifier
+    assert save_modifier({"Ability Scores": scores}, Ability.DEXTERITY) == modifier
 
 
 def test_a_players_condition_immunity_counts():
@@ -692,7 +727,7 @@ def test_exhaustion_is_flagged_since_its_levels_arent_tracked(monkeypatch):
     _d20s(monkeypatch, 10)
     assert (
         "Exhaustion"
-        in roll_save({"conditions": ["Exhaustion"]}, "DEX", 5, NEUTRAL).note
+        in roll_save({"conditions": ["Exhaustion"]}, Ability.DEXTERITY, 5, NEUTRAL).note
     )
 
 
@@ -727,7 +762,7 @@ def test_a_condition_in_lower_case_is_the_real_one(fight, monkeypatch):
     [("Stunned by the blast", True), ("Stunnedish", False)],
 )
 def test_a_longer_custom_name_counts_as_the_condition(condition, auto_fails):
-    result = roll_save({"conditions": [condition]}, "DEX", 1, NEUTRAL)
+    result = roll_save({"conditions": [condition]}, Ability.DEXTERITY, 1, NEUTRAL)
     assert (result.total is None) is auto_fails
 
 
@@ -844,7 +879,7 @@ def test_a_spell_slot_and_action_are_spent(fight):
     ui, pirate, *_ = _source_fight(fight)
     pirate["spell_slots"] = {3: 2}
     ui._apply_custom_effect(
-        CustomEffect(damage=[(5, FIRE)], slot_level=3, action_cost="Action")
+        CustomEffect(damage=[(5, FIRE)], slot_level=3, action_cost=ActionCost.ACTION)
     )
     assert pirate["spell_slots"] == {3: 1}
     assert pirate["action_uses"] == {"Action": 1}
@@ -870,7 +905,7 @@ def test_a_slot_and_action_undo_with_the_effect(fight):
     ui, pirate, *_ = _source_fight(fight)
     pirate["spell_slots"] = {3: 2}
     ui._apply_custom_effect(
-        CustomEffect(damage=[(5, FIRE)], slot_level=3, action_cost="Action")
+        CustomEffect(damage=[(5, FIRE)], slot_level=3, action_cost=ActionCost.ACTION)
     )
     ui._undo_last()
     assert pirate["spell_slots"] == {3: 2}
@@ -909,7 +944,7 @@ def test_losing_concentration_ends_the_condition_on_the_targets(fight):
 def test_only_those_who_failed_are_freed(fight, monkeypatch):
     ui, pirate, tiger, bandit = _source_fight(fight)
     _d20s(monkeypatch, 20, 1)
-    ui._apply_custom_effect(_web(ability="DEX", dc=15))
+    ui._apply_custom_effect(_web(ability=Ability.DEXTERITY, dc=15))
     (entry,) = pirate["active_spells"]
     assert [a["condition"] for a in entry["applied"]] == ["Restrained"]
     assert "Restrained" in bandit["conditions"]
@@ -957,7 +992,7 @@ def _hold(**kwargs):
     return CustomEffect(
         name="Hold",
         condition="Paralyzed",
-        ability="WIS",
+        ability=Ability.WISDOM,
         dc=15,
         repeat_save=True,
         **kwargs,
@@ -1242,7 +1277,7 @@ def test_a_repeat_isnt_rolled_for_a_condition_ending_that_turn(fight, monkeypatc
     ui._apply_custom_effect(
         CustomEffect(
             condition="Paralyzed",
-            ability="WIS",
+            ability=Ability.WISDOM,
             dc=15,
             repeat_save=True,
             duration={"until": "end", "of": "target"},
@@ -1304,7 +1339,9 @@ def test_a_repeat_says_why_it_failed(fight, monkeypatch):
     ui, _, tiger, _ = fight
     _d20s(monkeypatch, 1, 1)
     ui._apply_custom_effect(
-        CustomEffect(condition="Paralyzed", ability="DEX", dc=15, repeat_save=True)
+        CustomEffect(
+            condition="Paralyzed", ability=Ability.DEXTERITY, dc=15, repeat_save=True
+        )
     )
     ui._advance_turn()
     ui._advance_turn()

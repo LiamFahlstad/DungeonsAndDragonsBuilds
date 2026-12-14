@@ -98,7 +98,7 @@ class TriggerRow:
     uses: Uses | None = None
     costs: bool = False
     option: object = field(default=None, compare=False)
-    action: str | None = None
+    action: ActionCost | None = None
     armor_bonus: int = 0
     damage_reduction: Dice | HalfDamage | None = None
     on_self: bool = False  # what it gives goes on its owner (Shield)
@@ -240,7 +240,7 @@ class OpportunityAttack:
     attacker: dict
     target: dict
     pick: str = ""
-    action: str = ActionCost.REACTION
+    action: ActionCost = ActionCost.REACTION
     name: str = "Opportunity Attack"
 
     @property

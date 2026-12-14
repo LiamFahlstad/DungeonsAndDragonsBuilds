@@ -28,7 +28,7 @@ from Combat.Arena.arena import POSITION_KEY
 from Combat.Effects.roll_plans import RollBonus, attack_plan, save_plan
 from Combat.Fight.auras import aura_modifiers, pack_tactics, with_auras
 from Combat.Monsters.CR_0.monsters import Wolf
-from Core.Definitions import CharacterClass
+from Core.Definitions import Ability, CharacterClass
 from Core.Dice import Dice
 from tests._combat_ui import make_ui
 from Combat.Effects.roll_modes import ADVANTAGE, NEUTRAL
@@ -83,7 +83,7 @@ def _feet(table: dict):
 
 def _save_bonuses(char, chars, distance) -> tuple:
     reading = with_auras(char, aura_modifiers(char, chars, distance))
-    return save_plan(reading, "WIS", NEUTRAL).bonuses
+    return save_plan(reading, Ability.WISDOM, NEUTRAL).bonuses
 
 
 # ---------------------------------------------------------------------------
@@ -107,7 +107,7 @@ def test_off_the_map_it_is_noted_not_counted():
     edmund, clover = _paladin(), _player()
     plan = save_plan(
         with_auras(clover, aura_modifiers(clover, [edmund, clover], _feet({}))),
-        "WIS",
+        Ability.WISDOM,
         NEUTRAL,
     )
     assert plan.bonuses == ()
@@ -248,11 +248,13 @@ def test_the_fight_gives_an_allys_save_the_aura_from_the_map(tmp_path):
     ui.characters.extend([edmund, clover])
     ui.arena_settings.in_use = True
     edmund[POSITION_KEY], clover[POSITION_KEY] = [0, 0], [2, 0]  # 10 ft.
-    assert save_plan(ui.fight.with_auras(clover), "WIS", NEUTRAL).bonuses == (
+    assert save_plan(ui.fight.with_auras(clover), Ability.WISDOM, NEUTRAL).bonuses == (
         RollBonus("Edmund's Aura of Protection", Dice(bonus=3)),
     )
-    assert save_plan(ui.fight.covered(None, clover), "WIS", NEUTRAL).bonuses == (
+    assert save_plan(
+        ui.fight.covered(None, clover), Ability.WISDOM, NEUTRAL
+    ).bonuses == (
         RollBonus("Edmund's Aura of Protection", Dice(bonus=3)),
     )
     clover[POSITION_KEY] = [3, 0]  # 15 ft.
-    assert save_plan(ui.fight.with_auras(clover), "WIS", NEUTRAL).bonuses == ()
+    assert save_plan(ui.fight.with_auras(clover), Ability.WISDOM, NEUTRAL).bonuses == ()

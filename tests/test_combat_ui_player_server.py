@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 
 import pytest
 
-from Core.Definitions import CreatureSize, DamageType
+from Core.Definitions import Ability, CreatureSize, DamageType
 from Model.Creatures.Combatants import DamageTypeEntry
 from Model.Creatures.MonsterAbilities import MonsterAbility
 from PyQt6.QtCore import QSettings
@@ -1645,7 +1645,7 @@ def test_a_players_concentration_is_in_the_log(fight):
 
 def test_a_save_against_a_private_effect_stays_out_of_the_log(fight):
     ui, _, tiger, _ = fight
-    effect = CustomEffect("Secret pact", "Bound by pact", ability="WIS", dc=30)
+    effect = CustomEffect("Secret pact", "Bound by pact", ability=Ability.WISDOM, dc=30)
     ui._roll_effect_save(tiger, effect)
     QApplication.processEvents()
     assert "against Secret pact" in _gm_log(ui)
@@ -1656,7 +1656,7 @@ def test_a_save_against_a_private_effect_stays_out_of_the_log(fight):
 def test_a_save_against_a_visible_effect_is_in_the_log(fight, condition):
     ui, _, tiger, _ = fight
     ui._roll_effect_save(
-        tiger, CustomEffect("Fireball", condition, ability="DEX", dc=30)
+        tiger, CustomEffect("Fireball", condition, ability=Ability.DEXTERITY, dc=30)
     )
     QApplication.processEvents()
     assert "against Fireball" in _lines(ui)[0]

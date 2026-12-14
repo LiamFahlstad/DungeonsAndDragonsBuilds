@@ -189,7 +189,7 @@ def _roll_numbers(
     """The roll `effect` makes and its numbers: what it says, else its
     source's default, else char's own known save DC or spell attack bonus
     (None when none of them knows it)."""
-    ability = effect.save_ability.short_name if effect.save_ability else None
+    ability = effect.save_ability
     if effect.roll == EffectRoll.ATTACK:
         bonus = effect.attack_bonus
         bonus = bonus if bonus is not None else default_bonus

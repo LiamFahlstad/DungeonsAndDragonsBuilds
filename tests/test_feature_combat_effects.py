@@ -226,7 +226,7 @@ def test_jolt_to_life_in_the_picker():
     sheet = _sheet(Dessie)
     row = _rows(Dessie)["Jolt to Life"]
     dc = 8 + sheet.get_intelligence_modifier() + sheet.get_proficiency_bonus()
-    assert (row.roll, row.ability, row.dc) == (SAVING_THROW, "DEX", dc)
+    assert (row.roll, row.ability, row.dc) == (SAVING_THROW, Ability.DEXTERITY, dc)
     assert row.damage == "2d4 Lightning" and row.half_on_save
     assert row.action_cost == "Action"
     # Its uses are Reanimator's Skill Set's.
@@ -394,7 +394,7 @@ def test_its_own_dc_and_a_condition_until_a_turn():
         ),
     )
     (row,) = _options(_Described([effect]))
-    assert (row.ability, row.dc, row.repeat_save) == ("WIS", 15, True)
+    assert (row.ability, row.dc, row.repeat_save) == (Ability.WISDOM, 15, True)
     assert (row.condition, row.until) == ("Frightened", ("end", "source"))
 
 
@@ -437,7 +437,11 @@ def test_a_use_that_casts_a_spell_takes_the_spells_effect():
     (row,) = _options(
         _Described([CombatEffect(spell="Fireball", notes=("Without a slot.",))])
     )
-    assert (row.ability, row.half_on_save, row.damage) == ("DEX", True, "8d6 Fire")
+    assert (row.ability, row.half_on_save, row.damage) == (
+        Ability.DEXTERITY,
+        True,
+        "8d6 Fire",
+    )
     assert row.note.startswith("Without a slot.")
     assert row.action_cost == "Action" and not row.concentration
     assert row.slot_level is None
@@ -546,7 +550,7 @@ def test_divine_spark_heals_or_harms():
     wisdom = _sheet(Gabriel).get_wisdom_modifier()
     heal, harm = rows["Divine Spark: heal"], rows["Divine Spark: harm"]
     assert (heal.amount_kind, heal.damage) == (HEALING, f"1d8 + {wisdom}")
-    assert (harm.ability, harm.half_on_save) == ("CON", True)
+    assert (harm.ability, harm.half_on_save) == (Ability.CONSTITUTION, True)
     assert harm.damage == f"1d8 + {wisdom}"
     assert "Necrotic, Radiant" in harm.note
     for row in (heal, harm):
@@ -557,7 +561,7 @@ def test_divine_spark_heals_or_harms():
 def test_turn_undead_frightens_and_incapacitates_for_a_minute():
     row = _rows(Gabriel)["Turn Undead"]
     assert (row.ability, row.dc) == (
-        "WIS",
+        Ability.WISDOM,
         _sheet(Gabriel).calculate_difficulty_class_for_ability(Ability.WISDOM),
     )
     # Its own badge comes too: it ends both as the creature takes damage (9.6).
@@ -571,7 +575,7 @@ def test_radiance_of_the_dawn_is_a_use_of_channel_divinity():
     Cleric level Radiant damage, half on a success."""
     row = _rows(Gabriel)["Radiance of the Dawn"]
     level = _level(Gabriel, CharacterClass.CLERIC)
-    assert (row.ability, row.half_on_save) == ("CON", True)
+    assert (row.ability, row.half_on_save) == (Ability.CONSTITUTION, True)
     assert row.damage == f"2d10 + {level} Radiant"
     assert row.feature_name == "Channel Divinity" and row.counts_uses
 

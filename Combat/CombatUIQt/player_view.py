@@ -39,6 +39,7 @@ from Combat.Fight.summoning import is_out
 from Combat.Fight.attack_rolls import armor_in_use, known_ac_text
 from Combat.Effects.ability_scores import ability_modifier_of
 from Combat.Fight.saves import save_modifier
+from Core.Definitions import Ability
 from .cards_mixin import _hp_chunk_color
 from .dialogs_mixin import (
     _MONSTER_ABILITY_SECTIONS,
@@ -234,9 +235,10 @@ def _ability_scores_text(char: dict) -> str:
         for name, score in scores.items()
     ]
     saves = [
-        f"{name} {save_modifier(char, name):+}"
+        f"{name} {save_modifier(char, Ability.from_short_name(name)):+}"
         for name in char.get("Saving Throws") or {}
-        if save_modifier(char, name) != ability_modifier_of(char, name)
+        if save_modifier(char, Ability.from_short_name(name))
+        != ability_modifier_of(char, name)
     ]
     if saves:
         parts.append(_unbroken("Saving Throws ") + ", ".join(saves))

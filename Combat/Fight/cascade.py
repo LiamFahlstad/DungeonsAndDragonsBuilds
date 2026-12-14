@@ -26,7 +26,7 @@ from Combat.Arena.movement import (
 from Combat.Arena.grapples import grappled_by
 from Combat.Arena.arena import position
 from Combat.Arena.speeds import movements
-from Combat.Definitions import Action, CombatStatus, Phase
+from Combat.Definitions import Action, ActionCost, CombatStatus, Phase
 from Combat.Effects.active_effects import (
     active_effects,
     held_by_concentration,
@@ -357,7 +357,7 @@ def note_health_change(step: Step, char: dict):
 # ---- Wild Shape ----
 
 
-def spend_action(step: Step, char: dict, action_type: str):
+def spend_action(step: Step, char: dict, action_type: ActionCost):
     """char uses its `action_type` (use_action, logged), unless it's
     between encounters, where there are no turns to spend it in."""
     if step.fight.phase == Phase.PARTY:

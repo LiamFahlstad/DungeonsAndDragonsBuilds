@@ -5,19 +5,20 @@ of, and the question the fight asks the GM through its Asker, answered here
 by a ScriptedAsker. One Action, one Bonus Action and one Reaction a round
 (Rules Glossary: Action, Bonus Action, Reaction)."""
 
+from Combat.Definitions import ActionCost
 from Combat.Fight.asker import ScriptedAsker
 from Combat.Fight.resources import action_lack, feature_lack, go_ahead_anyway
 
 
 def test_one_action_of_each_kind_a_turn():
     fighter = {"name": "Fighter", "action_uses": {"Action": 1}}
-    assert action_lack(fighter, "Action") == "Action: already used this turn"
-    assert action_lack(fighter, "Bonus Action") is None
+    assert action_lack(fighter, ActionCost.ACTION) == "Action: already used this turn"
+    assert action_lack(fighter, ActionCost.BONUS_ACTION) is None
     assert action_lack(fighter, None) is None
     fighter["action_uses"]["Reaction"] = 1
     assert action_lack(
         fighter,
-        "Reaction",
+        ActionCost.REACTION,
     ).startswith("Reaction: already used")
 
 

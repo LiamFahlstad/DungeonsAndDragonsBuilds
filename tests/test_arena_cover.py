@@ -32,7 +32,7 @@ from Combat.Fight.picker.effect_text import read_effect_text
 from Combat.Fight.picker.spell_rows import spell_named
 from Combat.Effects.armor_class import armor_class
 from Combat.Effects.roll_plans import RollBonus, save_plan
-from Core.Definitions import CreatureSize
+from Core.Definitions import Ability, CreatureSize
 from Core.Dice import Dice
 from Combat.Effects.roll_modes import NEUTRAL
 from Model.Content.CombatArea import AreaCover
@@ -216,9 +216,9 @@ def test_with_cover_adds_the_maps_cover_to_a_copy():
 def test_a_dexterity_save_gets_the_cover_bonus():
     goblin = _monster("Goblin", (4, 0))
     reading = _cover(_settings({(2, 0): PILLAR}), _player("Archer", (0, 0)), goblin)
-    plan = save_plan(with_cover(goblin, reading), "DEX", NEUTRAL)
+    plan = save_plan(with_cover(goblin, reading), Ability.DEXTERITY, NEUTRAL)
     assert RollBonus("Three-Quarters Cover", Dice(bonus=5)) in plan.bonuses
-    assert save_plan(with_cover(goblin, reading), "WIS", NEUTRAL).bonuses == ()
+    assert save_plan(with_cover(goblin, reading), Ability.WISDOM, NEUTRAL).bonuses == ()
 
 
 def test_the_targets_own_cover_counts_if_it_is_more_protective():

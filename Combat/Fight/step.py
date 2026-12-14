@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from Combat.Arena.lasting import AreaName
+from Combat.Definitions import ActionCost
 from Combat.Effects.firings import OpportunityAttack
 from Model.Content.CombatArea import AreaTiming
 
@@ -50,10 +51,10 @@ class StepResult:
     # Whether to bring the turn column, the map and the players' screen up
     # to date (leaving a Wild Shape form changes the turn column's buttons).
     views: bool = False
-    # The actions spent, (who, "Action" / "Bonus Action" / "Reaction"): a
+    # The actions spent, (who, which): a
     # spent Reaction takes away its Opportunity Attack buttons, and the
     # selected card shows what's left.
-    spent: list[tuple[dict, str]] = field(default_factory=list)
+    spent: list[tuple[dict, ActionCost]] = field(default_factory=list)
     # Who left the fight (a summon vanishing at 0 Hit Points): the window
     # takes them off the initiative screen, the selection and the targets.
     removed: list[dict] = field(default_factory=list)

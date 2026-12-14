@@ -348,7 +348,7 @@ def test_compelled_duel():
     """ "must succeed on a DC 11 Wisdom saving throw or, for 1 minute
     (Concentration), ..." - not the stat-block sentence the reader knows."""
     row = _row(HumanPaladinOfDevotion(), "Compelled Duel (1/Day)")
-    assert (row.roll, row.ability, row.dc) == (SAVING_THROW, "WIS", 11)
+    assert (row.roll, row.ability, row.dc) == (SAVING_THROW, Ability.WISDOM, 11)
     assert row.condition == "Compelled Duel"
     assert row.duration_seconds == 60 and row.concentration
     assert row.is_described and row.monster_action is not None
@@ -496,7 +496,7 @@ def test_a_spell_it_casts_at_its_own_dc():
     """The lich's Frightening Gaze casts Fear (a Wisdom save) at the DC of its
     Spellcasting, 20, spending the legendary action, not a slot."""
     gaze = _row(Lich(), "Frightening Gaze")
-    assert (gaze.ability, gaze.dc) == ("WIS", 20)
+    assert (gaze.ability, gaze.dc) == (Ability.WISDOM, 20)
     assert gaze.spell_name == "Fear"
     assert gaze.kind == MONSTER_ACTION
     assert gaze.slot_level is None and gaze.action_cost is None
@@ -663,6 +663,6 @@ def test_a_spellcasting_list_has_a_row_per_spell():
         "Spellcasting: Bestow Curse",
     }
     hold = rows["Spellcasting: Hold Person"]
-    assert (hold.ability, hold.dc, hold.condition) == ("WIS", 12, "Paralyzed")
+    assert (hold.ability, hold.dc, hold.condition) == (Ability.WISDOM, 12, "Paralyzed")
     assert "(2/Day)" in hold.note
     assert "(At will)" not in rows["Spellcasting: Thaumaturgy"].note

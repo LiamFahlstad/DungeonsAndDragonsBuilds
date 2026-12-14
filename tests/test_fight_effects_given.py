@@ -9,7 +9,7 @@ own text and the Druid's (SourceTexts/ClassTexts/druid.txt)."""
 
 from functools import cache
 
-from Combat.Definitions import Phase
+from Combat.Definitions import ActionCost, Phase
 from Combat.Effects.active_effects import (
     find_effect,
     held_by_concentration,
@@ -208,7 +208,7 @@ def test_between_encounters_an_effect_spends_no_action():
     turns, so a used one doesn't stop an effect there."""
     cleric = _creature("Cleric")
     cleric["action_uses"] = {"Action": 1}
-    effect = CustomEffect("Cure Wounds", action_cost="Action")
+    effect = CustomEffect("Cure Wounds", action_cost=ActionCost.ACTION)
 
     assert effect_lacks(Phase.PARTY, cleric, effect) == [None]
     assert effect_lacks(Phase.COMBAT, cleric, effect)[0]

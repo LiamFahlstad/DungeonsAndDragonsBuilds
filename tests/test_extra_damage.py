@@ -47,7 +47,7 @@ from Combat.Fight.saves import (
 from Combat.Effects.active_effects import find_effect, give_modifiers, note_origin
 from Combat.Effects.hits import ExtraDamage, HitPlan, hit_extras, hit_plan
 from Combat.Logs.encounter_log import PUBLIC_KEY
-from Core.Definitions import DamageType
+from Core.Definitions import Ability, DamageType
 from Core.Dice import Dice
 from Model.Content.CombatModifiers import (
     AttackKind,
@@ -395,7 +395,12 @@ def test_a_save_effect_adds_nothing(fight, monkeypatch):
     _mark(ui, pirate, tiger)
     _dice(monkeypatch, d20s=(2, 1))  # the Tiger fails; no d6 to roll
     ui._apply_custom_effect(
-        CustomEffect(name="Burning Hands", damage=[(10, "Fire")], ability="DEX", dc=15)
+        CustomEffect(
+            name="Burning Hands",
+            damage=[(10, "Fire")],
+            ability=Ability.DEXTERITY,
+            dc=15,
+        )
     )
     assert tiger["hp"] == 30 - 10
 

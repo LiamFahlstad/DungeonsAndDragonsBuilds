@@ -23,7 +23,7 @@ from dataclasses import dataclass, replace
 
 from attr import evolve
 
-from Core.Definitions import Condition, DiceRollCondition
+from Core.Definitions import Ability, Condition, DiceRollCondition
 from Core.Dice import Dice
 from Core.Wording import if_clause
 from Model.Content.CombatModifiers import (
@@ -87,12 +87,10 @@ def bonus_reminder(plan: RollPlan) -> tuple[int, str]:
     return flat, dice
 
 
-def _applies(modifier, test: D20Test, ability: str | None) -> bool:
+def _applies(modifier, test: D20Test, ability: Ability | None) -> bool:
     if test not in modifier.tests:
         return False
-    return not modifier.abilities or any(
-        a.short_name == ability for a in modifier.abilities
-    )
+    return not modifier.abilities or ability in modifier.abilities
 
 
 def _uncounted(modifier) -> str:
@@ -143,7 +141,7 @@ def _plan(
     mode: DiceRollCondition,
     sources: Iterable[tuple[str, Modifier]],
     test: D20Test,
-    ability: str | None,
+    ability: Ability | None,
     typed: bool,
 ) -> RollPlan:
     """The roll of `test` once `sources` count: (label, modifier) pairs, each
@@ -436,13 +434,13 @@ def used_up_by_attack(
 
 def save_plan(
     char: dict,
-    ability: str,
+    ability: Ability,
     mode: DiceRollCondition,
     typed: bool = False,
     against: SaveAgainst | None = None,
     extra: Iterable[tuple[str, Modifier]] = (),
 ) -> RollPlan:
-    """Char's saving throw of `ability` ("DEX"), asked for with `mode`.
+    """Char's saving throw of `ability`, asked for with `mode`.
     `typed`: a total rolled at the table, which only an automatic failure
     changes; its mode and bonuses are the GM's. `against`: what the save is
     against, which settles a modifier that counts only against some (Magic

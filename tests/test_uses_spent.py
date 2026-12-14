@@ -17,7 +17,7 @@ from Combat.Fight.picker.effect_options import effect_options
 from Combat.Fight.resources import feature_lack
 from Combat.Definitions import Action
 from Combat.Monsters.CR_2.monsters import Ogre
-from Core.Definitions import DamageType
+from Core.Definitions import Ability, DamageType
 from Model.Content.CombatEffect import CombatEffect, EffectRoll
 from tests._combat_ui import make_ui
 
@@ -86,7 +86,7 @@ def test_elemental_burst_is_a_dexterity_save_for_two_focus_points(fight):
     _, kaida, _ = fight
     burst = _burst(kaida)
     assert burst.feature_name == FOCUS and burst.uses_spent == 2
-    assert burst.ability == "DEX"
+    assert burst.ability == Ability.DEXTERITY
     # Three rolls of the d12 Martial Arts die at Monk 17, of a type picked.
     assert [str(roll.dice) for roll in burst.rolls] == ["3d12"]
     assert burst.summary.startswith("17/17, 2 a use")

@@ -9,6 +9,8 @@ from dataclasses import replace
 
 import pytest
 
+from Combat.Definitions import ActionCost
+from Core.Definitions import Ability
 from Combat.Fight.attack_rolls import AttackRoll
 from Combat.Fight.saves import DAMAGE_AMOUNT, HEALING, CustomEffect
 from Combat.CombatUIQt.use_cast.form import (
@@ -90,7 +92,7 @@ def test_times_copies_cost_once_and_take_their_own_rolls():
         name="Scorching Ray",
         damage=[(7, "Fire")],
         slot_level=2,
-        action_cost="Action",
+        action_cost=ActionCost.ACTION,
         concentration=True,
         attack_bonus=5,
         typed_attacks={1: AttackRoll(total=17)},
@@ -205,7 +207,7 @@ def test_apply_needs_something_to_do():
     none = Amount([], 0)
     with pytest.raises(FormError, match="Add a saving throw"):
         check_applicable(_form(), none)
-    assert check_applicable(_form(ability="WIS"), none)
+    assert check_applicable(_form(ability=Ability.WISDOM), none)
     assert check_applicable(_form(roll=ATTACK_ROLL), none)
     assert check_applicable(_form(condition_text="Prone"), none)
     # A spell picked is enough: casting it spends the slot (Search, Bless...).
@@ -218,13 +220,13 @@ def test_apply_needs_something_to_do():
 
 def test_the_effect_carries_the_form():
     values = _form(
-        ability="DEX",
+        ability=Ability.DEXTERITY,
         dc=15,
         name="  Fireball ",
         condition_text="prone",
         amount_text="8d6 fire",
         slot_level=3,
-        action_cost="Action",
+        action_cost=ActionCost.ACTION,
         concentration=False,
         shields={1: True},
     )
@@ -233,7 +235,7 @@ def test_the_effect_carries_the_form():
     )
     assert (effect.name, effect.ability, effect.dc, effect.condition) == (
         "Fireball",
-        "DEX",
+        Ability.DEXTERITY,
         15,
         "Prone",
     )
@@ -248,7 +250,7 @@ def test_the_effect_carries_the_form():
 def test_an_attack_rolls_its_critical_damage_and_takes_typed_rolls():
     values = _form(
         roll=ATTACK_ROLL,
-        ability="STR",
+        ability=Ability.STRENGTH,
         attack_bonus=5,
         amount_text="1d8+3 slashing",
         shields={1: False},

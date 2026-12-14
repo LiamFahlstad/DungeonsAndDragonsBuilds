@@ -9,6 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from Core.Definitions import Ability
 from Model.Creatures.MonsterAbilities import MonsterAbility
 
 from Builds.Characters.Y2024_Barbarian_Berserker_YmiraSkullcrusher import (
@@ -126,7 +127,7 @@ def _option(name: str, char: dict | None = None):
 def test_fireball():
     fireball = _option("Fireball")
     assert fireball.roll == SAVING_THROW
-    assert fireball.ability == "DEX"
+    assert fireball.ability == Ability.DEXTERITY
     assert fireball.dc == 15
     assert fireball.half_on_save
     assert fireball.damage == "8d6 Fire"
@@ -137,7 +138,7 @@ def test_fireball():
 
 def test_hold_person():
     hold = _option("Hold Person")
-    assert hold.ability == "WIS"
+    assert hold.ability == Ability.WISDOM
     assert hold.condition == "Paralyzed"
     assert hold.concentration
     assert hold.repeat_save
@@ -155,14 +156,14 @@ def test_guiding_bolt_is_an_attack():
 
 def test_webs_fire_damage_is_for_the_webs():
     web = _option("Web")
-    assert web.ability == "DEX"
+    assert web.ability == Ability.DEXTERITY
     assert web.condition == "Restrained"
     assert web.damage == ""
 
 
 def test_toll_the_dead_fills_the_first_die_and_says_so():
     toll = _option("Toll the Dead")
-    assert toll.ability == "WIS"
+    assert toll.ability == Ability.WISDOM
     assert toll.damage == "1d8 Necrotic"
     assert toll.note
 
@@ -177,7 +178,7 @@ def test_toll_the_dead_fills_the_first_die_and_says_so():
 )
 def test_damage_joined_onto_the_first(name, damage):
     option = _option(name)
-    assert option.ability == "DEX"
+    assert option.ability == Ability.DEXTERITY
     assert option.half_on_save
     assert option.damage == damage
 
@@ -209,7 +210,7 @@ def test_healing_is_not_damage():
 
 def test_slow_has_a_save_and_no_condition_of_the_rules():
     slow = _option("Slow")
-    assert slow.ability == "WIS"
+    assert slow.ability == Ability.WISDOM
     assert slow.condition == "Slow"
     assert slow.repeat_save
 
@@ -325,7 +326,7 @@ def test_a_monsters_attack():
 
 def test_a_monsters_save():
     (breath,) = dict(effect_options({"actions": [BREATH]}, []))["Actions"]
-    assert breath.ability == "DEX"
+    assert breath.ability == Ability.DEXTERITY
     assert breath.dc == 13
     assert breath.half_on_save
     assert breath.damage == "4d6 Fire"
@@ -585,7 +586,7 @@ def test_hold_person_lasts_its_minute():
 def test_a_condition_only_in_one_option_isnt_filled():
     """Command: only "Grovel. The target has the Prone condition"."""
     command = _option("Command")
-    assert command.ability == "WIS"
+    assert command.ability == Ability.WISDOM
     assert command.condition == ""
     assert "Prone only with one of its options (Grovel)" in command.note
 
@@ -701,7 +702,7 @@ def test_a_weapons_bonus_drops_only_the_unknown_bonus_note():
     no_bonus = RollNumbers(is_attack=True)
     assert unknown_number_notes(no_bonus) == [UNKNOWN_BONUS]
     assert unknown_number_notes(no_bonus, bonus_from_weapon=True) == []
-    no_dc = RollNumbers(is_attack=True, ability="CON", bonus=5)
+    no_dc = RollNumbers(is_attack=True, ability=Ability.CONSTITUTION, bonus=5)
     assert unknown_number_notes(no_dc, bonus_from_weapon=True) == [
         "The DC isn't known: set it."
     ]
