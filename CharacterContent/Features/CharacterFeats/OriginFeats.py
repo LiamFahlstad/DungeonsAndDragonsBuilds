@@ -13,7 +13,8 @@ from Model.Content.Feature import (
 from Model.Content.CombatEffect import CombatEffect, CombatPush
 from Model.Content.CombatModifiers import AttackKind
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
-from Model.Content.StandardActions import DASH, DISENGAGE, DODGE, take_actions
+from Model.Content.StandardActions import take_actions
+from Model.Content.StandardAction import StandardAction
 from Model.Content.Improvements import (
     DamageResistance,
     GrantLanguage,
@@ -45,6 +46,7 @@ from Model.Content.FeatureText import (
     dc_formula,
 )
 from CharacterContent.Spells import SpellClasses as Spells
+from Core.Rules import save_dc
 
 
 class OriginFeat(Feature):
@@ -675,7 +677,7 @@ class CultOfTheDragonInitiate(OriginFeat):
     def calculate_dc(self, character: CharacterView) -> int:
         wisdom_modifier = character.get_wisdom_modifier()
         proficiency_bonus = character.get_proficiency_bonus()
-        return 8 + wisdom_modifier + proficiency_bonus
+        return save_dc(wisdom_modifier, proficiency_bonus)
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.ENEMY
@@ -1202,7 +1204,7 @@ class ArcaneInfiltrator(_SpellcastingOriginFeat):
         return [
             take_actions(
                 "Cunning Diversion: Dodge",
-                DODGE,
+                StandardAction.DODGE,
                 action_type=ActionType.BONUS_ACTION,
             )
         ]
@@ -1664,7 +1666,7 @@ class VampiresPlaything(OriginFeat):
                 action,
                 action_type=ActionType.BONUS_ACTION,
             )
-            for action in (DASH, DISENGAGE)
+            for action in (StandardAction.DASH, StandardAction.DISENGAGE)
         ]
 
     def number_of_uses(self, character: CharacterView) -> int:

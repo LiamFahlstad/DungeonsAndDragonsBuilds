@@ -13,7 +13,8 @@ from Model.Content.Feature import (
     TimeUnit,
 )
 from Model.Content.CombatEffect import CombatEffect
-from Model.Content.StandardActions import DISENGAGE, take_actions
+from Model.Content.StandardActions import take_actions
+from Model.Content.StandardAction import StandardAction
 from Model.Content.Improvements import (
     AbilityScoreBonus,
     ConditionImmunity,
@@ -33,6 +34,7 @@ from Model.Spells import FeatureSpell
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Table, dc_formula
 from CharacterContent.Spells import SpellClasses as Spells
+from Core.Rules import save_dc
 
 
 class EpicBoon(Feature):
@@ -188,10 +190,8 @@ class BoonOfEnergyResistance(_AbilityScoreEpicBoon):
             resistance.apply(ledger_writer)
 
     def calculate_dc(self, character: CharacterView) -> int:
-        return (
-            8
-            + character.get_constitution_modifier()
-            + character.get_proficiency_bonus()
+        return save_dc(
+            character.get_constitution_modifier(), character.get_proficiency_bonus()
         )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -561,7 +561,7 @@ class BoonOfSpeed(_AbilityScoreEpicBoon):
         return [
             take_actions(
                 "Escape Artist: Disengage",
-                DISENGAGE,
+                StandardAction.DISENGAGE,
                 action_type=ActionType.BONUS_ACTION,
                 ends_conditions=(Condition.GRAPPLED,),
             )
@@ -1056,7 +1056,9 @@ class BoonOfTerror(_AbilityScoreEpicBoon):
         self._intimidation_expertise.apply(ledger_writer)
 
     def calculate_dc(self, character: CharacterView) -> int:
-        return 8 + character.get_charisma_modifier() + character.get_proficiency_bonus()
+        return save_dc(
+            character.get_charisma_modifier(), character.get_proficiency_bonus()
+        )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [

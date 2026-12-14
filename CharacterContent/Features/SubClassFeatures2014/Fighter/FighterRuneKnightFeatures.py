@@ -19,6 +19,7 @@ from Model.Ledger.LedgerWriter import LedgerWriter
 from Core.Rules import MAX_PROFICIENCY_BONUS, levels_gained, proficiency_bonus
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table, dc_formula
+from Core.Rules import save_dc
 
 
 class BonusProficiencies(Feature):
@@ -59,7 +60,7 @@ class RuneCarver(Feature):
     def calculate_dc(self, character: CharacterView) -> int:
         constitution_modifier = character.get_constitution_modifier()
         proficiency_bonus = character.get_proficiency_bonus()
-        return 8 + proficiency_bonus + constitution_modifier
+        return save_dc(constitution_modifier, proficiency_bonus)
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [

@@ -14,6 +14,7 @@ from Model.Content.Improvements import DamageResistance
 from Model.Ledger.LedgerWriter import LedgerWriter
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, dc_formula
+from Core.Rules import save_dc
 
 _STORM_SOUL_RESISTANCE = {
     Definitions.BarbarianStormEnvironment.DESERT: Definitions.DamageType.FIRE,
@@ -74,7 +75,7 @@ class StormAura(Feature):
     def calculate_dc(self, character: CharacterView) -> int:
         proficiency_bonus = character.get_proficiency_bonus()
         constitution_modifier = character.get_constitution_modifier()
-        return 8 + proficiency_bonus + constitution_modifier
+        return save_dc(constitution_modifier, proficiency_bonus)
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         # The Sea's lightning dice are in the panel below.

@@ -16,6 +16,7 @@ from Model.Content.FeatureText import (
     dc_formula,
 )
 from CharacterContent.Spells import SpellClasses as Spells
+from Core.Rules import SAVE_DC_BASE, save_dc
 
 
 def _raging_elements_current_values(character: CharacterView) -> str:
@@ -24,7 +25,7 @@ def _raging_elements_current_values(character: CharacterView) -> str:
     attack_bonus = (
         character.get_constitution_modifier() + character.get_proficiency_bonus()
     )
-    dc = 8 + attack_bonus
+    dc = SAVE_DC_BASE + attack_bonus
     return (
         f"Right now: Icefury {dice}d8, Lava Burst {dice}d4, Lightning Bolt {dice}d6; "
         f"spell attack +{attack_bonus}, save DC {dc}."
@@ -45,7 +46,7 @@ class RagingElements(Feature):
     def calculate_dc(self, character: CharacterView) -> int:
         constitution_modifier = character.get_constitution_modifier()
         proficiency_bonus = character.get_proficiency_bonus()
-        return 8 + constitution_modifier + proficiency_bonus
+        return save_dc(constitution_modifier, proficiency_bonus)
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.ENEMY
@@ -199,7 +200,7 @@ class ElementalOverload(Feature):
     def calculate_dc(self, character: CharacterView) -> int:
         constitution_modifier = character.get_constitution_modifier()
         proficiency_bonus = character.get_proficiency_bonus()
-        return 8 + constitution_modifier + proficiency_bonus
+        return save_dc(constitution_modifier, proficiency_bonus)
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.ENEMY

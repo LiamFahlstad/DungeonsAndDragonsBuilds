@@ -18,7 +18,7 @@ from Combat.Arena.speeds import SpeedMode, field_speeds, movements, speed_of_mod
 from Combat.Effects.stats_in_use import size_in_use, speed_in_use
 from Core.Definitions import CreatureSize
 from Model.Content.CombatModifiers import Movement
-from Model.Content.StandardActions import DASH, DISENGAGE
+from Model.Content.StandardAction import StandardAction
 
 # How far it has moved this turn (remaining_ft).
 MOVED_KEY = "moved_ft"
@@ -42,10 +42,10 @@ def walking_speed_ft(char: dict) -> int | None:
 def _in_force(char: dict, movement: Movement) -> bool:
     """Whether `movement` counts now: always, or one `after` an action only
     once char took it this turn (its Dash counted, its Disengage badge)."""
-    if movement.after == DASH:
+    if movement.after == StandardAction.DASH:
         return dashes(char) > 0
-    if movement.after == DISENGAGE:
-        return DISENGAGE in (char.get("conditions") or ())
+    if movement.after == StandardAction.DISENGAGE:
+        return StandardAction.DISENGAGE in (char.get("conditions") or ())
     return True
 
 

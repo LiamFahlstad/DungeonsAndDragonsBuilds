@@ -40,7 +40,7 @@ from Model.Content.RulesConditions import (  # rules_condition: re-exported
     conditions_given_by,
     rules_condition,
 )
-from Model.Content.StandardActions import DODGE
+from Model.Content.StandardAction import StandardAction
 from Model.Creatures.Combatants import Visibility
 
 from .active_effects import ActiveEffect, active_effects
@@ -146,10 +146,12 @@ def counted_badge_modifiers(char: dict) -> list[tuple[ActiveEffect, Modifier]]:
     effect's count while char has its badge. The Dodge action's count only
     while char can keep them (loses_dodge)."""
     pairs = _badge_modifiers(char)
-    if not any(effect["name"] == DODGE for effect, _ in pairs):
+    if not any(effect["name"] == StandardAction.DODGE for effect, _ in pairs):
         return pairs
     if _loses_dodge(char, pairs):
-        return [(effect, m) for effect, m in pairs if effect["name"] != DODGE]
+        return [
+            (effect, m) for effect, m in pairs if effect["name"] != StandardAction.DODGE
+        ]
     return pairs
 
 

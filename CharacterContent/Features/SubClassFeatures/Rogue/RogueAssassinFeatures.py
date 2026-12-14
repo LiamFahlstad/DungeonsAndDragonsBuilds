@@ -9,6 +9,7 @@ from Model.Ledger.LedgerWriter import LedgerWriter
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph, dc_formula
 from Core.Definitions import Ability
+from Core.Rules import save_dc
 
 
 class Assassinate(Feature):
@@ -157,7 +158,7 @@ class DeathStrike(Feature):
     def calculate_dc(self, character: CharacterView) -> int:
         dexterity_modifier = character.get_dexterity_modifier()
         proficiency_bonus = character.get_proficiency_bonus()
-        return 8 + dexterity_modifier + proficiency_bonus
+        return save_dc(dexterity_modifier, proficiency_bonus)
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [

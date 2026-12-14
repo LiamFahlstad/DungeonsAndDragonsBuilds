@@ -33,6 +33,7 @@ from Model.Content.Summons import (
     SummonSpec,
     WhenFull,
 )
+from Core.Rules import save_dc
 
 # The damage types a drake's Draconic Essence can be.
 DRACONIC_ESSENCE_TYPES = (
@@ -422,7 +423,7 @@ class DrakesBreath(Feature):
     def calculate_dc(self, character: CharacterView) -> int:
         proficiency_bonus = character.get_proficiency_bonus()
         wisdom_modifier = character.get_wisdom_modifier()
-        return 8 + proficiency_bonus + wisdom_modifier
+        return save_dc(wisdom_modifier, proficiency_bonus)
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.AREA

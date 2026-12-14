@@ -53,6 +53,7 @@ import attr
 from Core.Definitions import Ability, Condition, CreatureSize, DamageType
 from Core.Dice import Dice, coerce_steps
 from Model.Content.ActionType import ActionType
+from Model.Content.StandardAction import StandardAction
 from Model.Content.CombatArea import CombatArea
 from Model.Content.CombatGates import CombatGates
 from Model.Content.CombatModifiers import (
@@ -215,7 +216,7 @@ class CombatCondition:
     def __attrs_post_init__(self):
         # A rules condition can be given as itself (Condition.PRONE); it's
         # kept as its name, as a badge's is, so logs and the dialog see text.
-        if isinstance(self.name, Condition):
+        if isinstance(self.name, (Condition, StandardAction)):
             object.__setattr__(self, "name", self.name.value)
         if not self.name.strip():
             raise ValueError("A condition needs a name")

@@ -42,7 +42,7 @@ from Core.Definitions import Condition
 from Core.Wording import and_list
 from Model.Content.CombatArea import AreaTiming
 from Model.Content.CombatEffect import CombatPush
-from Model.Content.StandardActions import DISENGAGE
+from Model.Content.StandardAction import StandardAction
 
 from .cascade import remove_condition
 from .picker.effect_options import opportunity_attack_row
@@ -319,7 +319,7 @@ def opportunity_attack_reminders(
     lines = []
     if attackers:
         names = and_list([a["name"] for a in attackers])
-        if DISENGAGE in char["conditions"]:
+        if StandardAction.DISENGAGE in char["conditions"]:
             line = f"{name} leaves {names}'s reach, Disengaged: no Opportunity Attack."
         elif _has_trait(char, "Flyby"):
             line = (
@@ -334,7 +334,7 @@ def opportunity_attack_reminders(
                 " stopped it."
             )
         lines.append(line)
-        if DISENGAGE not in char["conditions"]:
+        if StandardAction.DISENGAGE not in char["conditions"]:
             step.result.prompts += [
                 OpportunityAttack(a, char, opportunity_attack_row(a)) for a in attackers
             ]

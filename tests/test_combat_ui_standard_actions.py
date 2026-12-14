@@ -41,15 +41,8 @@ from Combat.Effects.roll_plans import attack_plan, save_plan
 from Combat.Fight.new_combatant import combatant_from_character
 from Combat.Logs.encounter_log import TURN_PREFIX
 from Combat.Logs.player_log import is_round_key
-from Model.Content.StandardActions import (
-    DASH,
-    DISENGAGE,
-    DODGE,
-    HELP,
-    HIDDEN,
-    STANDARD_ACTION_RULES,
-    take_actions,
-)
+from Model.Content.StandardActions import HIDDEN, STANDARD_ACTION_RULES, take_actions
+from Model.Content.StandardAction import StandardAction
 from CharacterContent.Features.CharacterFeats.EpicBoon import BoonOfSpeed
 from CharacterContent.Features.CharacterFeats.GeneralFeats import (
     ElusiveBrawler,
@@ -162,7 +155,7 @@ def test_every_combatant_has_the_standard_actions_each_spending_an_action():
         assert {row.kind for row in rows} == {STANDARD_ACTION}
         # Each row's tooltip is its Rules Glossary text.
         dodge = next(row for row in rows if row.name == "Dodge")
-        assert dodge.tooltip == STANDARD_ACTION_RULES[DODGE]
+        assert dodge.tooltip == STANDARD_ACTION_RULES[StandardAction.DODGE]
         help_row = next(row for row in rows if row.name.startswith("Help:"))
         assert "Assist an Attack Roll" in help_row.tooltip
 
@@ -188,8 +181,8 @@ def test_dodge_gives_disadvantage_against_it_and_advantage_on_dex_saves(
     ui, player, tiger = _fight(tmp_path)
     _take(ui, monkeypatch, "Dodge")
     # It goes on the one who took it, not the target.
-    assert DODGE in player["conditions"]
-    assert DODGE not in tiger["conditions"]
+    assert StandardAction.DODGE in player["conditions"]
+    assert StandardAction.DODGE not in tiger["conditions"]
     assert player["action_uses"] == {"Action": 1}
     assert attack_plan(tiger, player, NEUTRAL).mode == DISADVANTAGE
     assert save_plan(player, "DEX", NEUTRAL).mode == ADVANTAGE
@@ -209,16 +202,16 @@ def test_dodge_lasts_until_the_start_of_its_takers_next_turn(tmp_path, monkeypat
     ui, player, tiger = _fight(tmp_path)
     _take(ui, monkeypatch, "Dodge")
     _next_turn(ui)  # the Tiger's turn: still Dodging
-    assert DODGE in player["conditions"]
+    assert StandardAction.DODGE in player["conditions"]
     _next_turn(ui)  # the player's next turn starts
-    assert DODGE not in player["conditions"]
+    assert StandardAction.DODGE not in player["conditions"]
 
 
 def test_dodge_ends_when_its_taker_is_grappled(tmp_path, monkeypatch):
     ui, player, tiger = _fight(tmp_path)
     _take(ui, monkeypatch, "Dodge")
     ui._add_condition_to(player, "Grappled", source=tiger)
-    assert DODGE not in player["conditions"]
+    assert StandardAction.DODGE not in player["conditions"]
     assert attack_plan(tiger, player, NEUTRAL).mode == NEUTRAL
 
 
@@ -242,7 +235,7 @@ def test_dash_gives_its_speed_again_on_the_map_this_turn(tmp_path, monkeypatch):
     speed = movement_ft(player)
     assert speed == 30
     _take(ui, monkeypatch, "Dash")
-    assert DASH in player["conditions"]
+    assert StandardAction.DASH in player["conditions"]
     assert player[DASHES_KEY] == 1
     assert movement_ft(player) == 60
     assert remaining_ft(player) == 60
@@ -257,7 +250,7 @@ def test_dash_gives_its_speed_again_on_the_map_this_turn(tmp_path, monkeypatch):
     # The Dash, and the feet moved, end as its next turn starts.
     _next_turn(ui)
     _next_turn(ui)
-    assert DASH not in player["conditions"]
+    assert StandardAction.DASH not in player["conditions"]
     assert DASHES_KEY not in player
     assert movement_ft(player) == 30
 
@@ -298,12 +291,12 @@ def test_disengage_means_no_opportunity_attack(tmp_path, monkeypatch):
     ui, player, tiger = _fight(tmp_path)
     _side_by_side(ui, player, tiger)
     _take(ui, monkeypatch, "Disengage")
-    assert DISENGAGE in player["conditions"]
+    assert StandardAction.DISENGAGE in player["conditions"]
     ui._move_combatant(player, Cell(2, 5))
     assert "Disengaged: no Opportunity Attack" in ui._status_label.text()
     # It's over as the turn ends.
     _next_turn(ui)
-    assert DISENGAGE not in player["conditions"]
+    assert StandardAction.DISENGAGE not in player["conditions"]
 
 
 def test_no_reminder_for_a_used_reaction_but_one_for_rounding_a_corner(tmp_path):
@@ -360,8 +353,8 @@ def test_leaving_a_10_foot_reach_takes_two_cells(tmp_path):
 def test_help_gives_the_next_attack_against_the_enemy_advantage(tmp_path, monkeypatch):
     ui, player, tiger = _fight(tmp_path)
     _take(ui, monkeypatch, "Help: Assist an Attack Roll")
-    assert HELP in tiger["conditions"]
-    assert HELP not in player["conditions"]
+    assert StandardAction.HELP in tiger["conditions"]
+    assert StandardAction.HELP not in player["conditions"]
     # "the next attack roll by one of your allies": not the helper's own,
     # nor the Tiger's allies'.
     ally = {"name": "Clover", "_is_player": True, "conditions": []}
@@ -370,11 +363,11 @@ def test_help_gives_the_next_attack_against_the_enemy_advantage(tmp_path, monkey
     assert attack_plan(player, tiger, NEUTRAL).mode == NEUTRAL
     assert attack_plan(tigers_friend, tiger, NEUTRAL).mode == NEUTRAL
     ui._use_up_badges(player, tiger)
-    assert HELP in tiger["conditions"]
+    assert StandardAction.HELP in tiger["conditions"]
     assert f"{player['name']} takes the Help action (Assist an Attack Roll)" in _log(ui)
     # The ally's roll uses it up.
     ui._use_up_badges(ally, tiger)
-    assert HELP not in tiger["conditions"]
+    assert StandardAction.HELP not in tiger["conditions"]
 
 
 # ---------------------------------------------------------------------------
@@ -428,17 +421,17 @@ def test_cunning_action_has_a_bonus_action_row_for_dash_disengage_and_hide():
 def test_patient_defense_gives_the_dodge_actions_badge(tmp_path, monkeypatch):
     ui, monk, tiger = _fight(tmp_path, Kivi)
     _take(ui, monkeypatch, "Patient Defense: Disengage and Dodge")
-    assert DODGE in monk["conditions"]
-    assert DISENGAGE in monk["conditions"]
+    assert StandardAction.DODGE in monk["conditions"]
+    assert StandardAction.DISENGAGE in monk["conditions"]
     assert attack_plan(tiger, monk, NEUTRAL).mode == DISADVANTAGE
     assert monk["action_uses"] == {"Bonus Action": 1}
     # Each keeps its own duration: the Disengage ends with this turn, the
     # Dodge at the start of the monk's next.
     _next_turn(ui)
-    assert DISENGAGE not in monk["conditions"]
-    assert DODGE in monk["conditions"]
+    assert StandardAction.DISENGAGE not in monk["conditions"]
+    assert StandardAction.DODGE in monk["conditions"]
     _next_turn(ui)
-    assert DODGE not in monk["conditions"]
+    assert StandardAction.DODGE not in monk["conditions"]
 
 
 def test_step_of_the_wind_dashes(tmp_path, monkeypatch):
@@ -446,7 +439,7 @@ def test_step_of_the_wind_dashes(tmp_path, monkeypatch):
     speed = movement_ft(monk)
     _take(ui, monkeypatch, "Step of the Wind: Dash")
     assert movement_ft(monk) == 2 * speed
-    assert DISENGAGE not in monk["conditions"]
+    assert StandardAction.DISENGAGE not in monk["conditions"]
 
 
 def test_undo_takes_a_dash_back(tmp_path, monkeypatch):
@@ -454,7 +447,7 @@ def test_undo_takes_a_dash_back(tmp_path, monkeypatch):
     _take(ui, monkeypatch, "Dash")
     ui._undo_last()
     assert DASHES_KEY not in player
-    assert DASH not in player["conditions"]
+    assert StandardAction.DASH not in player["conditions"]
     assert not player.get("action_uses")
 
 
@@ -466,7 +459,7 @@ def test_a_dash_ends_with_its_badge(tmp_path, monkeypatch):
     _take(ui, monkeypatch, "Dash")
     assert tiger[DASHES_KEY] == 1
     _next_turn(ui)  # the player's turn ends: so does the Tiger's Dash
-    assert DASH not in tiger["conditions"]
+    assert StandardAction.DASH not in tiger["conditions"]
     assert DASHES_KEY not in tiger
 
 
@@ -484,28 +477,40 @@ def _rows_of(feature, builder=Edmund):
         # "As a Bonus Action, you can take the Disengage action"
         (
             lambda: BoonOfSpeed(Ability.DEXTERITY),
-            [("Escape Artist: Disengage", "Bonus Action", DISENGAGE)],
+            [("Escape Artist: Disengage", "Bonus Action", StandardAction.DISENGAGE)],
         ),
         # "You can take the Dodge action as a Bonus Action"
         (
             lambda: ArcaneInfiltrator(Ability.CHARISMA),
-            [("Cunning Diversion: Dodge", "Bonus Action", DODGE)],
+            [("Cunning Diversion: Dodge", "Bonus Action", StandardAction.DODGE)],
         ),
         # "a Bonus Action to take the Dash action or the Disengage action"
         (
             VampiresPlaything,
             [
-                ("Timely Retreat: Dash", "Bonus Action", DASH),
-                ("Timely Retreat: Disengage", "Bonus Action", DISENGAGE),
+                ("Timely Retreat: Dash", "Bonus Action", StandardAction.DASH),
+                ("Timely Retreat: Disengage", "Bonus Action", StandardAction.DISENGAGE),
             ],
         ),
         # "You can take the Dash action as a Bonus Action"
-        (AdrenalineRush, [("Adrenaline Rush: Dash", "Bonus Action", DASH)]),
-        (BattleragerCharge, [("Battlerager Charge: Dash", "Bonus Action", DASH)]),
+        (
+            AdrenalineRush,
+            [("Adrenaline Rush: Dash", "Bonus Action", StandardAction.DASH)],
+        ),
+        (
+            BattleragerCharge,
+            [("Battlerager Charge: Dash", "Bonus Action", StandardAction.DASH)],
+        ),
         # "As a Bonus Action, you can expend one Superiority Die and take the
         # Disengage / Dash action"
-        (EvasiveFootwork, [("Evasive Footwork: Disengage", "Bonus Action", DISENGAGE)]),
-        (LungingAttack, [("Lunging Attack: Dash", "Bonus Action", DASH)]),
+        (
+            EvasiveFootwork,
+            [("Evasive Footwork: Disengage", "Bonus Action", StandardAction.DISENGAGE)],
+        ),
+        (
+            LungingAttack,
+            [("Lunging Attack: Dash", "Bonus Action", StandardAction.DASH)],
+        ),
         # "you can take both the Dash and Hide actions as a Bonus Action"
         (
             lambda: SpellSubterfuge(4, Ability.WISDOM),
@@ -513,20 +518,20 @@ def _rows_of(feature, builder=Edmund):
                 (
                     "Shrouding Spells: Dash and Hide",
                     "Bonus Action",
-                    f"{DASH} + {HIDDEN} + Invisible",
+                    f"{StandardAction.DASH} + {HIDDEN} + Invisible",
                 )
             ],
         ),
         # "you can take a Reaction to take the Dodge action"
         (
             lambda: ElusiveBrawler(4, Ability.DEXTERITY),
-            [("Reactive Dodge", "Reaction", DODGE)],
+            [("Reactive Dodge", "Reaction", StandardAction.DODGE)],
         ),
         # "you gain the benefit of the Disengage action" with Flurry of Blows,
         # whose Bonus Action it rides on
         (
             DrunkenTechnique,
-            [("Drunken Technique: Disengage", None, DISENGAGE)],
+            [("Drunken Technique: Disengage", None, StandardAction.DISENGAGE)],
         ),
     ],
 )
@@ -554,7 +559,7 @@ def test_battlerager_charge_spends_no_rage():
 
 def test_take_actions_refuses_an_action_it_has_no_badges_for():
     with pytest.raises(ValueError):
-        take_actions("Help as a Bonus Action", HELP)
+        take_actions("Help as a Bonus Action", StandardAction.HELP)
 
 
 def test_shrouding_spells_hidden_outlasts_its_dash(tmp_path, monkeypatch):
@@ -565,9 +570,9 @@ def test_shrouding_spells_hidden_outlasts_its_dash(tmp_path, monkeypatch):
     speed = movement_ft(player)
     _take(ui, monkeypatch, "Shrouding Spells: Dash and Hide")
     assert movement_ft(player) == 2 * speed
-    assert {DASH, HIDDEN, "Invisible"} <= set(player["conditions"])
+    assert {StandardAction.DASH, HIDDEN, "Invisible"} <= set(player["conditions"])
     assert player["action_uses"] == {"Bonus Action": 1}
     _next_turn(ui)
-    assert DASH not in player["conditions"]
+    assert StandardAction.DASH not in player["conditions"]
     assert HIDDEN in player["conditions"]
     assert "Invisible" in player["conditions"]

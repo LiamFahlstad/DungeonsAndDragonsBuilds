@@ -16,6 +16,7 @@ from Model.Ledger.LedgerWriter import LedgerWriter
 from Core.Rules import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph, dc_formula
+from Core.Rules import save_dc
 
 SPEED = 30  # Given by your species
 
@@ -118,7 +119,7 @@ class Howl(Feature):
     def calculate_dc(self, character: CharacterView) -> int:
         constitution_modifier = character.get_constitution_modifier()
         proficiency_bonus = character.get_proficiency_bonus()
-        return 8 + constitution_modifier + proficiency_bonus
+        return save_dc(constitution_modifier, proficiency_bonus)
 
     def regained_on(self, character: CharacterView) -> "RegainedOn | None":
         return RegainedOn.LONG_REST

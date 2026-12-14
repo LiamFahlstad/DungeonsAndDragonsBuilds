@@ -23,6 +23,7 @@ from Model.Content.FeatureText import (
     Paragraph,
     dc_formula,
 )
+from Core.Rules import save_dc
 
 PSIONIC_ENERGY_DIE = FeatureDice.from_function(
     "Psionic Energy Die",
@@ -303,7 +304,7 @@ class RendMind(Feature):
     def calculate_dc(self, character: CharacterView) -> int:
         dexterity_modifier = character.get_dexterity_modifier()
         proficiency_bonus = character.get_proficiency_bonus()
-        return 8 + dexterity_modifier + proficiency_bonus
+        return save_dc(dexterity_modifier, proficiency_bonus)
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.ENEMY

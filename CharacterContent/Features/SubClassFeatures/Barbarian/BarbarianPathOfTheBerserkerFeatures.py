@@ -37,6 +37,7 @@ from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph, dc_formula
 from Core.Dice import Dice
 from Core.Definitions import Die
+from Core.Rules import save_dc
 
 
 class Frenzy(Feature):
@@ -242,7 +243,7 @@ class IntimidatingPresence(Feature):
     def calculate_dc(self, character: CharacterView) -> int:
         strength_modifier = character.get_strength_modifier()
         proficiency_bonus = character.get_proficiency_bonus()
-        return 8 + strength_modifier + proficiency_bonus
+        return save_dc(strength_modifier, proficiency_bonus)
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.AREA

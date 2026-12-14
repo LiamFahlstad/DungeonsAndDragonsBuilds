@@ -31,6 +31,7 @@ from Model.Content.FeatureText import (
     dc_formula,
 )
 from CharacterContent.Spells import SpellClasses as Spells
+from Core.Rules import save_dc
 
 PSIONIC_ENERGY_DIE = FeatureDice.from_function(
     "Psionic Energy Die",
@@ -188,7 +189,7 @@ class TelekineticAdept(Feature):
     def calculate_dc(self, character: CharacterView) -> int:
         intelligence_modifier = character.get_intelligence_modifier()
         proficiency_bonus = character.get_proficiency_bonus()
-        return 8 + intelligence_modifier + proficiency_bonus
+        return save_dc(intelligence_modifier, proficiency_bonus)
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [

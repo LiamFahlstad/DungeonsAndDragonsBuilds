@@ -42,6 +42,7 @@ from Model.Content.CombatModifiers import (
 from Model.Content.CombatTriggers import CombatTrigger, TriggerAim, TriggerEvent
 from Model.View import CharacterView
 from Core.Dice import Dice
+from Core.Rules import save_dc
 
 MASTERY_RULES: dict[WeaponMastery, str] = {
     WeaponMastery.CLEAVE: (
@@ -132,7 +133,7 @@ def mastery_effects(
                 name=name,
                 roll=EffectRoll.SAVE,
                 save_ability=Ability.CONSTITUTION,
-                dc=8 + modifier + character.get_proficiency_bonus(),
+                dc=save_dc(modifier, character.get_proficiency_bonus()),
                 conditions=(CombatCondition(Condition.PRONE),),
                 spends_use=False,
                 trigger=CombatTrigger(TriggerEvent.HIT, after=after),

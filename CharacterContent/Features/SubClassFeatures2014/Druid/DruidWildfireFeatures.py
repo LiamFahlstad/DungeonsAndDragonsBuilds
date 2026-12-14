@@ -25,7 +25,7 @@ from Model.Content.Feature import (
 from Presentation.CreatureStatBlocks import format_creature_stat_block
 from Core.Rules import (
     MAX_PROFICIENCY_BONUS,
-    SPELL_SAVE_DC_BASE,
+    SAVE_DC_BASE,
     levels_gained,
     proficiency_bonus,
 )
@@ -124,7 +124,7 @@ def _build_wildfire_spirit(
                     CombatEffect(
                         roll=EffectRoll.SAVE,
                         save_ability=Ability.DEXTERITY,
-                        dc=SPELL_SAVE_DC_BASE + spell_attack_modifier,
+                        dc=SAVE_DC_BASE + spell_attack_modifier,
                         damage=(
                             CombatDamage(
                                 Dice(1, Die.D6) + proficiency_bonus, DamageType.FIRE

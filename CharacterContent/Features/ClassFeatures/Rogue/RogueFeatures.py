@@ -30,16 +30,11 @@ from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table, dc_formula
 from Model.Content.CombatEffect import CombatCondition, TurnEdge, TurnOf
 from Model.Content.CombatModifiers import D20Mode, D20Test, RollMode, Speed
-from Model.Content.StandardActions import (
-    DASH,
-    DISENGAGE,
-    HIDE,
-    dash,
-    disengage,
-    hide,
-)
+from Model.Content.StandardActions import dash, disengage, hide
+from Model.Content.StandardAction import StandardAction
 from Core.Dice import Dice
 from Core.Definitions import Die
+from Core.Rules import save_dc
 
 
 class Expertise(Feature):
@@ -254,7 +249,11 @@ class CunningAction(Feature):
         # feature's Bonus Action.
         return [
             attr.evolve(action(ActionType.BONUS_ACTION), name=f"Cunning Action: {name}")
-            for name, action in ((DASH, dash), (DISENGAGE, disengage), (HIDE, hide))
+            for name, action in (
+                (StandardAction.DASH, dash),
+                (StandardAction.DISENGAGE, disengage),
+                (StandardAction.HIDE, hide),
+            )
         ]
 
 
@@ -371,8 +370,8 @@ class CunningStrike(Feature):
         return description
 
     def calculate_dc(self, character: CharacterView) -> int:
-        return (
-            8 + character.get_dexterity_modifier() + character.get_proficiency_bonus()
+        return save_dc(
+            character.get_dexterity_modifier(), character.get_proficiency_bonus()
         )
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":

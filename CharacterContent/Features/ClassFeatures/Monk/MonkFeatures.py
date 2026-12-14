@@ -55,6 +55,7 @@ from Model.Content.StandardActions import (
     dodge_condition,
 )
 from Core.Definitions import DamageType
+from Core.Rules import save_dc
 
 LEVEL_TO_MARTIAL_ARTS_DIE = {
     1: WeaponDamageRolls.D6,
@@ -260,7 +261,9 @@ class MonksFocus(Feature):
         return "Focus Point save DC: 8 plus your Wisdom modifier and Proficiency Bonus."
 
     def calculate_dc(self, character: CharacterView) -> int:
-        return 8 + character.get_wisdom_modifier() + character.get_proficiency_bonus()
+        return save_dc(
+            character.get_wisdom_modifier(), character.get_proficiency_bonus()
+        )
 
     def number_of_uses(self, character: CharacterView) -> int:
         monk_level = character.get_class_level(Definitions.CharacterClass.MONK)

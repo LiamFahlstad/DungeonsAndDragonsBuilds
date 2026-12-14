@@ -10,6 +10,7 @@ from Model.Content.Feature import (
 from Core.Rules import MAX_ABILITY_MODIFIER
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph
+from Core.Rules import save_dc
 
 
 class BonusProficiency(Feature):
@@ -263,7 +264,7 @@ class FerociousCharger(Feature):
     def calculate_dc(self, character: CharacterView) -> int:
         proficiency_bonus = character.get_proficiency_bonus()
         strength_modifier = character.get_strength_modifier()
-        return 8 + proficiency_bonus + strength_modifier
+        return save_dc(strength_modifier, proficiency_bonus)
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.ENEMY

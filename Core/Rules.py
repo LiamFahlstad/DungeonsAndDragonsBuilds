@@ -99,8 +99,16 @@ UNARMORED_AC_BASE = 10
 # involves Strength or Dexterity.
 UNTRAINED_ARMOR_ABILITIES = (Ability.STRENGTH, Ability.DEXTERITY)
 
-# Spell save DC = 8 + spellcasting ability modifier + proficiency bonus.
-SPELL_SAVE_DC_BASE = 8
+# A save DC = 8 + an ability modifier + Proficiency Bonus: the spell save DC,
+# and every feature's, feat's or species trait's that sets one (save_dc).
+SAVE_DC_BASE = 8
+
+
+def save_dc(ability_modifier: int, proficiency_bonus: int) -> int:
+    """The DC of a save something of a creature's forces: 8 + the
+    modifier of the ability it uses + the creature's Proficiency Bonus."""
+    return SAVE_DC_BASE + ability_modifier + proficiency_bonus
+
 
 # A creature can be attuned to at most three magic items at once.
 MAX_ATTUNED_ITEMS = 3

@@ -38,6 +38,7 @@ CharacterContent/Spells/IMPROVED_DESCRIPTIONS.md.
 from dataclasses import dataclass, field
 
 from Core.Definitions import Ability
+from Core.Rules import SAVE_DC_BASE
 
 
 @dataclass(frozen=True)
@@ -121,4 +122,4 @@ Block = Paragraph | Facts | Table | LevelTrack | Option | StatBlock
 
 def dc_formula(ability: Ability) -> str:
     """A save DC as its formula: "8 + Wisdom modifier + Proficiency Bonus"."""
-    return f"8 + {ability.value} modifier + Proficiency Bonus"
+    return f"{SAVE_DC_BASE} + {ability.value} modifier + Proficiency Bonus"

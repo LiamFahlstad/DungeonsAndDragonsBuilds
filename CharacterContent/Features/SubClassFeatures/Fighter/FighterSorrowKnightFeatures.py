@@ -22,6 +22,7 @@ from Model.Content.FeatureText import (
 from Model.Content.Improvements import DamageResistance, GrantOrExtendSense
 from Model.Ledger.LedgerWriter import LedgerWriter
 from Model.View import CharacterView
+from Core.Rules import save_dc
 
 # The Despairing Strike Dice table: (Fighter level, die size, number of dice).
 _DESPAIRING_STRIKE_DICE = (
@@ -57,7 +58,7 @@ _DESPAIRING_STRIKE_DIE_FORMULA = (
 
 
 def _sorrow_knight_dc(character: CharacterView) -> int:
-    return 8 + character.get_wisdom_modifier() + character.get_proficiency_bonus()
+    return save_dc(character.get_wisdom_modifier(), character.get_proficiency_bonus())
 
 
 class DespairingStrikes(Feature):

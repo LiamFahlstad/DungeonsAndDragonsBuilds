@@ -23,7 +23,7 @@ from Combat.Effects.roll_plans import RollPlan, save_plan
 from Combat.Effects.sides import on_party_side
 from Core.Definitions import DiceRollCondition, combine_roll_conditions
 from Core.Dice import Dice
-from Core.Rules import SPELL_SAVE_DC_BASE
+from Core.Rules import SAVE_DC_BASE
 from Model.Content.CombatArea import CombatArea
 from Model.Content.CombatEffect import (
     CombatPush,
@@ -41,15 +41,6 @@ from .attack_rolls import AttackRoll, rolled_attack
 from .gates import gated_save
 from .monster_actions import DamageRoll, MonsterAction, parse_action
 
-# The saving throws, as (the name, the short name a combatant's scores use).
-ABILITIES = (
-    ("Strength", "STR"),
-    ("Dexterity", "DEX"),
-    ("Constitution", "CON"),
-    ("Intelligence", "INT"),
-    ("Wisdom", "WIS"),
-    ("Charisma", "CHA"),
-)
 DEFAULT_SAVE_DC = 13
 DEFAULT_ATTACK_BONUS = 0
 # How the Custom dialog decides who an effect lands on.
@@ -660,7 +651,7 @@ def known_spell_attack_bonus(char: dict | None) -> int | None:
         # Many stat blocks give only the DC. It's 8 + the same modifier and
         # Proficiency Bonus the attack adds, so the attack is the DC - 8.
         dc = _stated_number(char, "spell_save_dc")
-        bonus = None if dc is None else dc - SPELL_SAVE_DC_BASE
+        bonus = None if dc is None else dc - SAVE_DC_BASE
     return bonus
 
 

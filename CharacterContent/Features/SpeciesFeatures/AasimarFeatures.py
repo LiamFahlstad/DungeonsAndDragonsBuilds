@@ -18,6 +18,7 @@ from Model.Content.Improvements import DamageResistance, GrantSense
 from Model.Ledger.LedgerWriter import LedgerWriter
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, dc_formula
+from Core.Rules import save_dc
 
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.MEDIUM  # Given by your species
@@ -181,4 +182,4 @@ class CelestialRevelation(Feature):
     def calculate_dc(self, character: CharacterView) -> int:
         charisma_modifier = character.get_charisma_modifier()
         proficiency_bonus = character.get_proficiency_bonus()
-        return 8 + charisma_modifier + proficiency_bonus
+        return save_dc(charisma_modifier, proficiency_bonus)

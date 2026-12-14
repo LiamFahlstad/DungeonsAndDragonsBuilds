@@ -35,6 +35,7 @@ from Core.Definitions import Ability, DamageType, Language, Sense, Skill
 from CharacterContent.Items.Weapons import WeaponProficiency
 from Model.Ledger.LedgerWriter import LedgerWriter
 from Core.Rules import (
+    save_dc,
     ALL_LEVELS,
     MIN_LEVEL,
     PROFICIENCY_BONUS_GAINED_AT,
@@ -65,7 +66,8 @@ from Model.Content.CombatModifiers import (
 )
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
 from Model.Content.UnarmedStrikeEffects import GRAPPLE, unarmed_strike_rows
-from Model.Content.StandardActions import DASH, DISENGAGE, DODGE, HIDE, take_actions
+from Model.Content.StandardActions import take_actions
+from Model.Content.StandardAction import StandardAction
 from Core.Definitions import Die
 from Core.Dice import Dice
 from CharacterContent.Spells import SpellClasses as Spells
@@ -207,7 +209,7 @@ class Actor(_AbilityScoreFeat):
     def calculate_dc(self, character: CharacterView) -> int:
         charisma_modifier = character.get_charisma_modifier()
         proficiency_bonus = character.get_proficiency_bonus()
-        return 8 + charisma_modifier + proficiency_bonus
+        return save_dc(charisma_modifier, proficiency_bonus)
 
 
 class Athlete(_AbilityScoreFeat):
@@ -1081,7 +1083,7 @@ class Poisoner(_AbilityScoreFeat):
     def calculate_dc(self, character: CharacterView) -> int:
         modifier = character.get_ability_modifier(self.ability)
         proficiency_bonus = character.get_proficiency_bonus()
-        return 8 + modifier + proficiency_bonus
+        return save_dc(modifier, proficiency_bonus)
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -1472,7 +1474,7 @@ class ShieldMaster(_AbilityScoreFeat):
     def calculate_dc(self, character: CharacterView) -> int:
         strength_modifier = character.get_strength_modifier()
         proficiency_bonus = character.get_proficiency_bonus()
-        return 8 + strength_modifier + proficiency_bonus
+        return save_dc(strength_modifier, proficiency_bonus)
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.ENEMY
@@ -1609,7 +1611,7 @@ class Speedy(_AbilityScoreFeat):
         SpeedBonus(10).apply(ledger_writer)
 
     def movement(self, character: CharacterView) -> Movement:
-        return Movement(ignores_difficult=True, after=DASH)
+        return Movement(ignores_difficult=True, after=StandardAction.DASH)
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -1725,7 +1727,7 @@ class Telekinetic(_AbilityScoreFeat):
     def calculate_dc(self, character: CharacterView) -> int:
         modifier = character.get_ability_modifier(self.ability)
         proficiency_bonus = character.get_proficiency_bonus()
-        return 8 + modifier + proficiency_bonus
+        return save_dc(modifier, proficiency_bonus)
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.CREATURE
@@ -1987,7 +1989,7 @@ class FairyTrickster(_AbilityScoreFeat):
     )
 
     def movement(self, character: CharacterView) -> Movement:
-        return Movement(ignores_difficult=True, after=DISENGAGE)
+        return Movement(ignores_difficult=True, after=StandardAction.DISENGAGE)
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         # Flustering Strike's uses are in the panel below.
@@ -2032,7 +2034,7 @@ class FairyTrickster(_AbilityScoreFeat):
     def calculate_dc(self, character: CharacterView) -> int:
         modifier = character.get_ability_modifier(self.ability)
         proficiency_bonus = character.get_proficiency_bonus()
-        return 8 + modifier + proficiency_bonus
+        return save_dc(modifier, proficiency_bonus)
 
     def number_of_uses(self, character: CharacterView) -> int:
         return character.get_proficiency_bonus()
@@ -2167,7 +2169,7 @@ class MythalTouched(_AbilityScoreFeat):
     def calculate_dc(self, character: CharacterView) -> int:
         modifier = character.get_ability_modifier(self.ability)
         proficiency_bonus = character.get_proficiency_bonus()
-        return 8 + modifier + proficiency_bonus
+        return save_dc(modifier, proficiency_bonus)
 
     def number_of_uses(self, character: CharacterView) -> int:
         return character.get_proficiency_bonus()
@@ -3624,8 +3626,8 @@ class SpellSubterfuge(_AbilityScoreFeat):
         return [
             take_actions(
                 "Shrouding Spells: Dash and Hide",
-                DASH,
-                HIDE,
+                StandardAction.DASH,
+                StandardAction.HIDE,
                 action_type=ActionType.BONUS_ACTION,
                 notes=(
                     "Right after it casts a spell with a casting time of an"
@@ -3726,10 +3728,9 @@ class ShiftingCombatant(_AbilityScoreFeat):
         )
 
     def calculate_dc(self, character: CharacterView) -> int:
-        return (
-            8
-            + character.get_ability_modifier(self.ability)
-            + character.get_proficiency_bonus()
+        return save_dc(
+            character.get_ability_modifier(self.ability),
+            character.get_proficiency_bonus(),
         )
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
@@ -3982,7 +3983,9 @@ class GreaterMarkOfHandling(_GreaterDragonmarkFeat):
         )
 
     def calculate_dc(self, character: CharacterView) -> int:
-        return 8 + character.get_wisdom_modifier() + character.get_proficiency_bonus()
+        return save_dc(
+            character.get_wisdom_modifier(), character.get_proficiency_bonus()
+        )
 
     def number_of_uses(self, character: CharacterView) -> int:
         return character.get_proficiency_bonus()
@@ -4547,10 +4550,9 @@ class FeyTormentor(_GreaterPlanarPact):
         )
 
     def calculate_dc(self, character: CharacterView) -> int | None:
-        return (
-            8
-            + character.get_ability_modifier(self.ability)
-            + character.get_proficiency_bonus()
+        return save_dc(
+            character.get_ability_modifier(self.ability),
+            character.get_proficiency_bonus(),
         )
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
@@ -4729,10 +4731,9 @@ class InfernalDragoon(_GreaterPlanarPact):
         )
 
     def calculate_dc(self, character: CharacterView) -> int | None:
-        return (
-            8
-            + character.get_ability_modifier(self.ability)
-            + character.get_proficiency_bonus()
+        return save_dc(
+            character.get_ability_modifier(self.ability),
+            character.get_proficiency_bonus(),
         )
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
@@ -4791,10 +4792,9 @@ class ShadowTrapper(_GreaterPlanarPact):
         )
 
     def calculate_dc(self, character: CharacterView) -> int | None:
-        return (
-            8
-            + character.get_ability_modifier(self.ability)
-            + character.get_proficiency_bonus()
+        return save_dc(
+            character.get_ability_modifier(self.ability),
+            character.get_proficiency_bonus(),
         )
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
@@ -4971,7 +4971,7 @@ class ElusiveBrawler(_WarcraftFeat):
         return [
             take_actions(
                 "Reactive Dodge",
-                DODGE,
+                StandardAction.DODGE,
                 trigger=CombatTrigger(TriggerEvent.TAKES_DAMAGE),
             )
         ]

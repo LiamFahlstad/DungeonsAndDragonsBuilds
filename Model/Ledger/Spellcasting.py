@@ -1,7 +1,7 @@
 from typing import Sequence
 
 from Core.Definitions import Ability, CharacterClass
-from Core.Rules import SPELL_SAVE_DC_BASE
+from Core.Rules import SAVE_DC_BASE
 from Core.SpellcastingRules import (
     CasterType,
     SlotProgression,
@@ -62,7 +62,7 @@ class Spellcasting:
     def difficulty_class(self, ability: Ability, view: CharacterView) -> int:
         """Spell save DC when casting with `ability`."""
         return (
-            SPELL_SAVE_DC_BASE
+            SAVE_DC_BASE
             + view.get_proficiency_bonus()
             + view.get_ability_modifier(ability)
             + self.spell_save_dc_bonus

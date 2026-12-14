@@ -13,6 +13,7 @@ from Model.Content.FeatureText import (
     Paragraph,
     dc_formula,
 )
+from Core.Rules import save_dc
 
 
 def _vitality_current_values(character: CharacterView) -> str:
@@ -73,7 +74,7 @@ class BranchesOfTheTree(Feature):
     def calculate_dc(self, character: CharacterView) -> int:
         strength_modifier = character.get_strength_modifier()
         proficiency_bonus = character.get_proficiency_bonus()
-        return 8 + strength_modifier + proficiency_bonus
+        return save_dc(strength_modifier, proficiency_bonus)
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.ENEMY

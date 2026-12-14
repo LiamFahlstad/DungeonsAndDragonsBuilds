@@ -18,7 +18,7 @@ from Combat.Effects.modifiers import rules_condition
 from Combat.Effects.stats_in_use import hit_point_maximum
 from Core.Definitions import Condition
 from Model.Content.RulesConditions import conditions_with
-from Model.Content.StandardActions import DASH
+from Model.Content.StandardAction import StandardAction
 
 from .stats import _default_stats, increment_named_stat
 
@@ -90,7 +90,7 @@ def lose_condition(char: dict, cond: str) -> LostCondition | None:
     stands_for = linked_conditions(char, cond)
     char["conditions"].remove(cond)
     remove_effect(char, cond)
-    if cond == DASH:
+    if cond == StandardAction.DASH:
         char.pop(DASHES_KEY, None)
     if cond == Condition.GRAPPLED.value:
         char.pop(GRAPPLER_KEY, None)

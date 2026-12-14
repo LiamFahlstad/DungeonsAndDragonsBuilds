@@ -44,7 +44,7 @@ from Combat.Fight.wild_shape import (
 )
 from Core.Definitions import Condition
 from Model.Content.CombatModifiers import EndEvent, EndsWhen, modifier_from_dict
-from Model.Content.StandardActions import DASH, DODGE
+from Model.Content.StandardAction import StandardAction
 
 from .conditions import gain_condition, incapacitates, lose_condition
 from .picker.costs import feature_action_cost
@@ -71,7 +71,7 @@ def add_condition(
     """char gets `cond` from `source`, logged. Not `counted` in the fight's
     stats: a spell's badge beside the conditions it gave (Friends beside
     Charmed), which aren't one more condition."""
-    if cond == DASH:
+    if cond == StandardAction.DASH:
         # Each Dash this turn is its Speed again on the map, a second
         # one (Cunning Action's) too, which the badge it has can't say.
         take_dash(step, char)
@@ -116,8 +116,12 @@ def add_condition(
                 remove_condition(step, held, Condition.GRAPPLED.value, source=char)
         # The Dodge action's benefits are lost to Incapacitated or a
         # Speed of 0 (Grappled); they don't count from then on anyway.
-        if cond != DODGE and DODGE in char["conditions"] and loses_dodge(char):
-            remove_condition(step, char, DODGE)
+        if (
+            cond != StandardAction.DODGE
+            and StandardAction.DODGE in char["conditions"]
+            and loses_dodge(char)
+        ):
+            remove_condition(step, char, StandardAction.DODGE)
         # A badge that ends as its bearer is Incapacitated (Elemental
         # Attunement).
         if incapacitates(cond):

@@ -33,6 +33,7 @@ Actions). Nothing here imports Combat."""
 
 from Core.Definitions import Ability, Condition
 from Model.Content.ActionType import ActionType
+from Model.Content.StandardAction import StandardAction
 from Model.Content.CombatEffect import (
     CombatCondition,
     CombatEffect,
@@ -47,21 +48,12 @@ from Model.Content.CombatModifiers import (
     RollMode,
 )
 
-DODGE = "Dodge"
-DASH = "Dash"
-DISENGAGE = "Disengage"
-HELP = "Help"
-HIDE = "Hide"
+# The badge a successful Hide gives (with the Invisible condition).
 HIDDEN = "Hidden"
-READY = "Ready"
-INFLUENCE = "Influence"
-SEARCH = "Search"
-STUDY = "Study"
-UTILIZE = "Utilize"
 
 # Each action's rules, as the Rules Glossary words them (its tables as lines).
-STANDARD_ACTION_RULES: dict[str, str] = {
-    DASH: (
+STANDARD_ACTION_RULES: dict[StandardAction, str] = {
+    StandardAction.DASH: (
         "When you take the Dash action, you gain extra movement for the current"
         " turn. The increase equals your Speed after applying any modifiers."
         " With a Speed of 30 feet, for example, you can move up to 60 feet on"
@@ -71,11 +63,11 @@ STANDARD_ACTION_RULES: dict[str, str] = {
         " can use that speed instead of your Speed when you take this action."
         " You choose which speed to use each time you take it."
     ),
-    DISENGAGE: (
+    StandardAction.DISENGAGE: (
         "If you take the Disengage action, your movement doesn't provoke"
         " Opportunity Attacks for the rest of the current turn."
     ),
-    DODGE: (
+    StandardAction.DODGE: (
         "If you take the Dodge action, you gain the following benefits: until"
         " the start of your next turn, any attack roll made against you has"
         " Disadvantage if you can see the attacker, and you make Dexterity"
@@ -83,7 +75,7 @@ STANDARD_ACTION_RULES: dict[str, str] = {
         "You lose these benefits if you have the Incapacitated condition or if"
         " your Speed is 0."
     ),
-    HELP: (
+    StandardAction.HELP: (
         "When you take the Help action, you do one of the following.\n"
         "Assist an Ability Check. Choose one of your skill or tool proficiencies"
         " and one ally who is near enough for you to assist verbally or"
@@ -97,7 +89,7 @@ STANDARD_ACTION_RULES: dict[str, str] = {
         " against that enemy. This benefit expires at the start of your next"
         " turn."
     ),
-    HIDE: (
+    StandardAction.HIDE: (
         "With the Hide action, you try to conceal yourself. To do so, you must"
         " succeed on a DC 15 Dexterity (Stealth) check while you're Heavily"
         " Obscured or behind Three-Quarters Cover or Total Cover, and you must"
@@ -110,7 +102,7 @@ STANDARD_ACTION_RULES: dict[str, str] = {
         " you make a sound louder than a whisper, an enemy finds you, you make"
         " an attack roll, or you cast a spell with a Verbal component."
     ),
-    INFLUENCE: (
+    StandardAction.INFLUENCE: (
         "With the Influence action, you urge a monster to do something."
         " Describe or roleplay how you're communicating with the monster. Are"
         " you trying to deceive, intimidate, amuse, or gently persuade? The DM"
@@ -135,7 +127,7 @@ STANDARD_ACTION_RULES: dict[str, str] = {
         " persuade a monster that understands you; Wisdom (Animal Handling) to"
         " gently coax a Beast or Monstrosity."
     ),
-    READY: (
+    StandardAction.READY: (
         "You take the Ready action to wait for a particular circumstance before"
         " you act. To do so, you take this action on your turn, which lets you"
         " act by taking a Reaction before the start of your next turn.\n"
@@ -153,7 +145,7 @@ STANDARD_ACTION_RULES: dict[str, str] = {
         " your next turn. If your Concentration is broken, the spell dissipates"
         " without taking effect."
     ),
-    SEARCH: (
+    StandardAction.SEARCH: (
         "When you take the Search action, you make a Wisdom check to discern"
         " something that isn't obvious.\n"
         "Search: Wisdom (Insight) for a creature's state of mind; Wisdom"
@@ -161,7 +153,7 @@ STANDARD_ACTION_RULES: dict[str, str] = {
         " (Perception) for a concealed creature or object; Wisdom (Survival)"
         " for tracks or food."
     ),
-    STUDY: (
+    StandardAction.STUDY: (
         "When you take the Study action, you make an Intelligence check to study"
         " your memory, a book, a clue, or another source of knowledge and call"
         " to mind an important piece of information about it.\n"
@@ -176,7 +168,7 @@ STANDARD_ACTION_RULES: dict[str, str] = {
         " religious hierarchies and rites, holy symbols, cults, and Celestials,"
         " Fiends, and Undead."
     ),
-    UTILIZE: (
+    StandardAction.UTILIZE: (
         "You normally interact with an object while doing something else, such"
         " as when you draw a sword as part of the Attack action. When an object"
         " requires an action for its use, you take the Utilize action."
@@ -190,7 +182,7 @@ _THIS_TURN = (TurnEdge.END, TurnOf.CURRENT)
 def dodge_condition() -> CombatCondition:
     """The Dodge action's badge, on the creature that took it."""
     return CombatCondition(
-        DODGE,
+        StandardAction.DODGE,
         until=_UNTIL_ITS_NEXT_TURN,
         modifiers=(
             AttacksAgainst(RollMode.DISADVANTAGE, seen_attacker=True),
@@ -206,7 +198,7 @@ def dash_condition() -> CombatCondition:
     """The Dash action's badge, for the current turn: the battle map counts
     each Dash taken as its Speed again in movement."""
     return CombatCondition(
-        DASH,
+        StandardAction.DASH,
         until=_THIS_TURN,
         modifiers=(
             Note("Extra movement this turn, equal to its Speed, for each Dash taken."),
@@ -217,7 +209,7 @@ def dash_condition() -> CombatCondition:
 def disengage_condition() -> CombatCondition:
     """The Disengage action's badge, for the current turn."""
     return CombatCondition(
-        DISENGAGE,
+        StandardAction.DISENGAGE,
         until=_THIS_TURN,
         modifiers=(
             Note("Its movement doesn't provoke Opportunity Attacks this turn."),
@@ -245,7 +237,7 @@ def hidden_conditions() -> tuple[CombatCondition, ...]:
 
 
 def _action(
-    name: str,
+    name: StandardAction,
     action_type: ActionType,
     *conditions: CombatCondition,
     row: str = "",
@@ -253,7 +245,7 @@ def _action(
     notes: tuple[str, ...] = (),
 ) -> CombatEffect:
     return CombatEffect(
-        name=row or name,
+        name=row or name.value,
         conditions=conditions,
         targets_self=targets_self,
         action_type=action_type,
@@ -262,15 +254,15 @@ def _action(
 
 
 def dash(action_type: ActionType = ActionType.ACTION) -> CombatEffect:
-    return _action(DASH, action_type, dash_condition())
+    return _action(StandardAction.DASH, action_type, dash_condition())
 
 
 def disengage(action_type: ActionType = ActionType.ACTION) -> CombatEffect:
-    return _action(DISENGAGE, action_type, disengage_condition())
+    return _action(StandardAction.DISENGAGE, action_type, disengage_condition())
 
 
 def dodge(action_type: ActionType = ActionType.ACTION) -> CombatEffect:
-    return _action(DODGE, action_type, dodge_condition())
+    return _action(StandardAction.DODGE, action_type, dodge_condition())
 
 
 _HIDE_NOTE = (
@@ -282,21 +274,23 @@ _HIDE_NOTE = (
 
 
 def hide(action_type: ActionType = ActionType.ACTION) -> CombatEffect:
-    return _action(HIDE, action_type, *hidden_conditions(), notes=(_HIDE_NOTE,))
+    return _action(
+        StandardAction.HIDE, action_type, *hidden_conditions(), notes=(_HIDE_NOTE,)
+    )
 
 
 # The badges taking each of these actions gives its taker.
 _BADGES_OF = {
-    DASH: lambda: (dash_condition(),),
-    DISENGAGE: lambda: (disengage_condition(),),
-    DODGE: lambda: (dodge_condition(),),
-    HIDE: hidden_conditions,
+    StandardAction.DASH: lambda: (dash_condition(),),
+    StandardAction.DISENGAGE: lambda: (disengage_condition(),),
+    StandardAction.DODGE: lambda: (dodge_condition(),),
+    StandardAction.HIDE: hidden_conditions,
 }
 
 
 def take_actions(
     row: str,
-    *actions: str,
+    *actions: StandardAction,
     action_type: ActionType | None = None,
     notes: tuple[str, ...] = (),
     **fields,
@@ -318,7 +312,7 @@ def take_actions(
         raise ValueError(f"take_actions takes {', '.join(_BADGES_OF)}, got {actions!r}")
     conditions = [c for a in actions for c in _BADGES_OF[a]()]
     conditions.sort(key=lambda c: c.until is None)  # stable: the order given
-    if HIDE in actions:
+    if StandardAction.HIDE in actions:
         notes = (*notes, _HIDE_NOTE)
     return CombatEffect(
         name=row,
@@ -333,10 +327,10 @@ def take_actions(
 def help_attack() -> CombatEffect:
     """Help's Assist an Attack Roll: on the enemy distracted."""
     return _action(
-        HELP,
+        StandardAction.HELP,
         ActionType.ACTION,
         CombatCondition(
-            HELP,
+            StandardAction.HELP,
             until=_UNTIL_ITS_NEXT_TURN,
             modifiers=(AttacksAgainst(RollMode.ADVANTAGE, by_allies=True, once=True),),
         ),
@@ -349,10 +343,10 @@ def help_attack() -> CombatEffect:
 def help_check() -> CombatEffect:
     """Help's Assist an Ability Check: on the ally helped."""
     return _action(
-        HELP,
+        StandardAction.HELP,
         ActionType.ACTION,
         CombatCondition(
-            HELP,
+            StandardAction.HELP,
             until=_UNTIL_ITS_NEXT_TURN,
             modifiers=(
                 D20Mode(
@@ -373,10 +367,10 @@ def help_check() -> CombatEffect:
 
 def ready() -> CombatEffect:
     return _action(
-        READY,
+        StandardAction.READY,
         ActionType.ACTION,
         CombatCondition(
-            READY,
+            StandardAction.READY,
             until=_UNTIL_ITS_NEXT_TURN,
             modifiers=(
                 Note(
@@ -393,7 +387,7 @@ def ready() -> CombatEffect:
     )
 
 
-def _check(name: str, note: str) -> CombatEffect:
+def _check(name: StandardAction, note: str) -> CombatEffect:
     return _action(name, ActionType.ACTION, notes=(note,))
 
 
@@ -408,18 +402,18 @@ def standard_action_effects() -> list[CombatEffect]:
         help_check(),
         hide(),
         _check(
-            INFLUENCE,
+            StandardAction.INFLUENCE,
             "Roll the check at the table: DC 15 or the monster's Intelligence"
             " score, whichever is higher.",
         ),
         ready(),
-        _check(SEARCH, "Roll the Wisdom check at the table."),
-        _check(STUDY, "Roll the Intelligence check at the table."),
-        _check(UTILIZE, "Using an object that takes an action."),
+        _check(StandardAction.SEARCH, "Roll the Wisdom check at the table."),
+        _check(StandardAction.STUDY, "Roll the Intelligence check at the table."),
+        _check(StandardAction.UTILIZE, "Using an object that takes an action."),
     ]
 
 
 def standard_action_rules(row: str) -> str:
     """The rules text of a standard action's row ("Help: Assist an Attack
     Roll" is Help's)."""
-    return STANDARD_ACTION_RULES[row.split(":")[0]]
+    return STANDARD_ACTION_RULES[StandardAction(row.split(":")[0])]

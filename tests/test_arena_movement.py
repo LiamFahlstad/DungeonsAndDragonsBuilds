@@ -31,6 +31,7 @@ from Combat.Arena.geometry import Cell
 from Combat.Arena.terrain import Ground, Spot
 from Combat.Effects.active_effects import give_modifiers
 from Core.Definitions import Ability, CreatureSize
+from Model.Content.StandardAction import StandardAction
 from Model.Content.CombatModifiers import (
     Movement,
     modifier_from_dict,
@@ -81,7 +82,7 @@ def _with_badge(char: dict, name: str, *modifiers) -> dict:
 def test_a_movement_round_trips_as_a_log_keeps_it():
     for movement in (
         Movement(past_larger=True),
-        Movement(ignores_difficult=True, after="Dash"),
+        Movement(ignores_difficult=True, after=StandardAction.DASH),
         Movement(climbs=True, stands_up_ft=5),
         Movement(through_creatures=True, through_objects=True),
     ):

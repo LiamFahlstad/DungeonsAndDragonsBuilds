@@ -3,7 +3,9 @@ from Core.Definitions import CharacterClass
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts
 from Model.Content.CombatEffect import CombatEffect
-from Model.Content.StandardActions import DASH, DISENGAGE, take_actions
+from Model.Content.StandardActions import take_actions
+from Model.Content.StandardAction import StandardAction
+from Core.Rules import save_dc
 
 
 class Maneuver(Feature):
@@ -26,7 +28,7 @@ class ManeuverWithSavingThrow(Maneuver):
         proficiency_bonus = character.get_proficiency_bonus()
         str_mod = character.get_strength_modifier()
         dex_mod = character.get_dexterity_modifier()
-        return 8 + proficiency_bonus + max(str_mod, dex_mod)
+        return save_dc(max(str_mod, dex_mod), proficiency_bonus)
 
     def calculate_dc(self, character: CharacterView) -> int:
         return self.get_saving_throw_dc(character)
@@ -276,7 +278,7 @@ class EvasiveFootwork(Maneuver):
         return [
             take_actions(
                 "Evasive Footwork: Disengage",
-                DISENGAGE,
+                StandardAction.DISENGAGE,
                 notes=(
                     "Roll the Superiority Die: it adds the number to its AC"
                     " until the start of its next turn.",
@@ -415,7 +417,7 @@ class LungingAttack(Maneuver):
         return [
             take_actions(
                 "Lunging Attack: Dash",
-                DASH,
+                StandardAction.DASH,
                 notes=(
                     "If it moves at least 5 feet in a straight line right"
                     " before hitting with a melee attack as part of the Attack"

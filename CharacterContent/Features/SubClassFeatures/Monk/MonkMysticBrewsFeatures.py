@@ -19,6 +19,7 @@ from Model.Ledger.LedgerWriter import LedgerWriter
 from Model.View import CharacterView
 from Model.Content.CombatModifiers import Movement
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, dc_formula
+from Core.Rules import save_dc
 
 
 class BonusProficiencies(Feature):
@@ -177,7 +178,9 @@ class MysticBrew(Feature):
 
     def calculate_dc(self, character: CharacterView) -> int | None:
         # Cinnamon Dragon's breath.
-        return 8 + character.get_wisdom_modifier() + character.get_proficiency_bonus()
+        return save_dc(
+            character.get_wisdom_modifier(), character.get_proficiency_bonus()
+        )
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [

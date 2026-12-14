@@ -70,21 +70,6 @@ Fix: one shared encoder in one module (CombatEffect._compact's rules: Dice -> st
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-07 main session: Lean logs phase 3 deleted MonsterAbility.to_dict/from_dict and MonsterAbilities._plain: five codecs left (CombatArea, gates, modifiers, CombatTrigger, CombatEffect).
 
-### CS-017 · The save DC formula 8 + modifier + Proficiency Bonus is written by hand about 40 times; only the spell DC uses SPELL_SAVE_DC_BASE
-- **Status:** open
-- **Kind:** duplication
-- **Area:** character-engine-dev
-- **Where:** `Model/Content/WeaponMasteryEffects.py:135`, `Model/Content/UnarmedStrikeEffects.py:66`, `Core/Rules.py:103`
-
-What: Core/Rules.py has SPELL_SAVE_DC_BASE = 8 and the Spellcasting ledger uses it, but every other save DC is spelled out: Topple's `dc=8 + modifier + character.get_proficiency_bonus()`, unarmed_strike_dc's `8 + weapon.attack_ability_modifier(character) + character.get_proficiency_bonus()` (the same formula twice in Model/Content), and about 40 more `8 + ... + proficiency_bonus` in CharacterContent (27 files: feats, maneuvers, species breath weapons, subclass features).
-
-Why fragile: the house rule is 'Core/Rules constants instead of magic numbers', and the formula is one rule written 40 ways. A rule change (a homebrew DC bonus, an item that raises all your save DCs as some do for spell DCs) has to find every copy; the ones missed keep the old DC on the sheet and in the combat picker with nothing to flag them.
-
-Fix: `def save_dc(modifier: int, proficiency_bonus: int) -> int: return SAVE_DC_BASE + modifier + proficiency_bonus` in Core/Rules.py (rename the constant SAVE_DC_BASE, keep SPELL_SAVE_DC_BASE as an alias if wanted), used by Topple and unarmed_strike_dc first; the CharacterContent copies can move over in one mechanical pass checked by the build snapshots (no output change).
-
-**History**
-- 2026-12-05 code-smell-hunter: found
-
 ### CS-020 · Spell cards recover a subclass's name by regex-parsing feature origin labels, with FeatureCards' private pattern
 - **Status:** open
 - **Kind:** string-for-name
@@ -399,6 +384,8 @@ Fix: carry Ability (the enum) in CustomEffect.ability, EffectOption.ability and 
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-14 main-session: Location moved (clean-code Picker step 1): Combat/Fight/effect_options.py:105 is now Combat/Fight/picker/effect_text.py:22 (_ABILITY_SHORT_NAMES = dict(ABILITIES)).
+- 2026-12-14 main-session: marked in-progress
+- 2026-12-14 main-session: marked open; Half done: saves.ABILITIES and effect_text's _ABILITY_SHORT_NAMES are deleted. Ability.from_short_name (Core/Definitions.py) replaces the next(...) lookups in repeat_saves and conditions_mixin (a ValueError naming the text, no bare StopIteration). The Custom dialog's combo and chips iterate Ability. Left: carry Ability itself in CustomEffect.ability, EffectOption.ability and the repeat-save records, converting at the dialog and at log load; modifiers._applies still compares short_name text.
 
 ### CS-053 · The combatant dict's size, monster_type and alignment are an enum when built and text after a log or Wild Shape; readers convert with try/except
 - **Status:** open
@@ -448,34 +435,6 @@ Fix: use !r for every text field (`combatant_type={monster.get('name', '')!r}`, 
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-13 main-session: Left open by the clean-code Tools area (closed 2026-12-13): it waits for DI-156, since fixing the quoting means regenerating, and today's generator doesn't reproduce the committed CR_*/monsters.py. The hand-quoted fields are still in generate_monster_class's f-string (combatant_type, cr, ac_note, hp_formula, senses, languages).
-
-### CS-057 · picker_names takes 'a combat dict or a stat block' and probes the stat block by computed getattr, but no caller passes one
-- **Status:** open
-- **Kind:** two-shapes
-- **Area:** combat-simulator
-- **Where:** `Combat/Fight/monster_actions.py:231`, `Combat/Fight/monster_effect_text.py:515`
-
-What: picker_names(char) (untyped) has an inner get(key) that does char.get(key) for a dict and getattr(char, key, None) otherwise, over ACTION_SECTIONS names; read_ability_fields(char, ...) passes its untyped char through with the same 'combat dict or a stat block' docstring. Both callers (monster_actions.upgrade_ability_keys and Combat/Tools/monster_enum_format via _with_abilities) pass a dict, so the stat-block branch is dead.
-
-Why fragile: the dead branch is a getattr over computed names that the reflection guard doesn't list, and the docstring tells the next caller a stat block is fine; when one does pass an ExtendedCombatantData whose sections are renamed (CS-004), it silently gets no names and the ability readers miss cross-references ('uses its Rend') with no error.
-
-Fix: annotate char: dict in both, delete the getattr branch and the 'or a stat block' wording; if a stat-block caller ever appears, give it its own small function reading the declared fields.
-
-**History**
-- 2026-12-05 code-smell-hunter: found
-- 2026-12-14 main-session: marked in-progress
-- 2026-12-14 main-session: marked open; Premise is wrong: the stat-block branch is live. tests/test_monster_ability_text.py:166 passes an ExtendedCombatantData to read_ability_fields. The fix needs a typed route for that caller (e.g. one function reading the declared section fields), not just deleting the branch.
-
-### CS-060 · The standard actions are text constants, and Movement.after is a str naming one
-- **Status:** open
-- **Kind:** string-for-name
-- **Area:** character-engine-dev
-- **Where:** `Model/Content/StandardActions.py:50`, `Model/Content/CombatModifiers.py:448`, `Combat/Arena/movement.py:52`
-
-DODGE, DASH, DISENGAGE, ... are plain text constants, and Movement.after: str = "" names the action a Movement counts after (Charger's Dash, the Disengage feat). Arena step 4 made both feats and movement._in_force use the DASH/DISENGAGE constants instead of literals, but nothing stops a typo like after="Dashed": the Movement then never counts, silently. Fix: a StandardAction StrEnum in StandardActions.py (values unchanged, so logs and stored text still compare equal), Movement.after: StandardAction | None, and the constants' users moved to it.
-
-**History**
-- 2026-12-09 main session (clean-code Arena step 4): found
 
 ## Fixed
 
@@ -692,6 +651,23 @@ Fix: an ability_modifier_of(char, ability) next to save_modifier in Combat/Fight
 - 2026-12-05 combat-simulator: marked in-progress
 - 2026-12-05 combat-simulator: marked fixed; Added saves.ability_modifier_of next to save_modifier; the creature card, info panel, Player Screen and initiative call them; _dex_mod and its four-spelling loop are gone (every saved log already uses the short keys)
 
+### CS-017 · The save DC formula 8 + modifier + Proficiency Bonus is written by hand about 40 times; only the spell DC uses SPELL_SAVE_DC_BASE
+- **Status:** fixed · 2026-12-14 · uncommitted
+- **Kind:** duplication
+- **Area:** character-engine-dev
+- **Where:** `Model/Content/WeaponMasteryEffects.py:135`, `Model/Content/UnarmedStrikeEffects.py:66`, `Core/Rules.py:103`
+
+What: Core/Rules.py has SPELL_SAVE_DC_BASE = 8 and the Spellcasting ledger uses it, but every other save DC is spelled out: Topple's `dc=8 + modifier + character.get_proficiency_bonus()`, unarmed_strike_dc's `8 + weapon.attack_ability_modifier(character) + character.get_proficiency_bonus()` (the same formula twice in Model/Content), and about 40 more `8 + ... + proficiency_bonus` in CharacterContent (27 files: feats, maneuvers, species breath weapons, subclass features).
+
+Why fragile: the house rule is 'Core/Rules constants instead of magic numbers', and the formula is one rule written 40 ways. A rule change (a homebrew DC bonus, an item that raises all your save DCs as some do for spell DCs) has to find every copy; the ones missed keep the old DC on the sheet and in the combat picker with nothing to flag them.
+
+Fix: `def save_dc(modifier: int, proficiency_bonus: int) -> int: return SAVE_DC_BASE + modifier + proficiency_bonus` in Core/Rules.py (rename the constant SAVE_DC_BASE, keep SPELL_SAVE_DC_BASE as an alias if wanted), used by Topple and unarmed_strike_dc first; the CharacterContent copies can move over in one mechanical pass checked by the build snapshots (no output change).
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+- 2026-12-14 main-session: marked in-progress
+- 2026-12-14 main-session: marked fixed; Core/Rules.py has save_dc(ability_modifier, proficiency_bonus), and SPELL_SAVE_DC_BASE is renamed SAVE_DC_BASE (5 users). The 38 hand-written formulas in 25 files (CharacterContent, Topple, unarmed_strike_dc) call save_dc. Elements' 'dc = 8 + attack_bonus' and FeatureText.dc_formula's text use SAVE_DC_BASE. Rules text as written still says '8 + ...'. Snapshots are unchanged.
+
 ### CS-018 · The sheet writer unpacks the character into 20 locals and passes them positionally to page writers with up to 23 parameters
 - **Status:** fixed · 2026-12-05 · uncommitted
 - **Kind:** unclean-code
@@ -842,7 +818,7 @@ What: since CS-010, ItemImprovement is Generic[ItemT] (contravariant, bound Item
 - 2026-12-05 main session (Claude Opus 5.5): marked fixed; WeaponImprovement and ArmorImprovement now subclass ItemImprovement[AbstractWeapon] / [AbstractArmor]
 
 ### CS-039 · Each class's spellcasting ability and caster type are written twice in its base file, and its multiclass builder sets self.subclass twice
-- **Status:** fixed · 2026-12-14 · uncommitted
+- **Status:** fixed · 2026-12-14 · fe8e51b9
 - **Kind:** duplication
 - **Area:** character-engine-dev
 - **Where:** `CharacterContent/Classes/BaseClasses/ClericBase.py:333`, `CharacterContent/Classes/BaseClasses/ClericBase.py:355`, `CharacterContent/Classes/BaseClasses/WizardBase.py:285`, `CharacterContent/Classes/BaseClasses/WizardBase.py:307`, `CharacterContent/Classes/BaseClasses/PaladinBase.py:267`, `CharacterContent/Classes/BaseClasses/PaladinBase.py:288`, `CharacterContent/Classes/BaseClasses/FighterBase.py:257`
@@ -856,9 +832,10 @@ Fix: one table next to the others, e.g. `CLASS_SPELLCASTING: dict[CharacterClass
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-14 main-session: marked fixed; Core/SpellcastingRules.py holds CLASS_SPELLCASTING_ABILITY and CLASS_CASTER_TYPES. ClassBuilder._grant_spellcasting reads them for both the starter and multiclass builders. caster_type stays a parameter only for a subclass's own (Eldritch Knight, Mystic Arts, Arcane Trickster). The 12 redundant self.subclass lines are deleted. Snapshots are unchanged. Side effect: a non-casting Monk multiclass no longer sets the spellcasting ability to WIS (it did before; no build hits it).
+- 2026-12-14 main-session: marked fixed in fe8e51b9
 
 ### CS-042 · RunCombatSimulator's main block holds the encounter-difficulty report, including an ally-XP rule EncounterDifficulty doesn't know
-- **Status:** fixed · 2026-12-14 · uncommitted
+- **Status:** fixed · 2026-12-14 · c7b46590
 - **Kind:** unclean-code
 - **Area:** combat-simulator
 - **Where:** `RunCombatSimulator.py:117`, `RunCombatSimulator.py:158`
@@ -874,6 +851,7 @@ Fix: move the ally offset into EncounterDifficulty (e.g. `evaluate_encounter_com
 - 2026-12-10 main session (loose Step 6): The ally offset is in Combat/Encounters/difficulty.py now (evaluate_encounter_combatants(levels, monsters, allies); result.net_xp, .difficulty, .monsters_difficulty); the report prints from it. Open for splitting the script's main block.
 - 2026-12-13 main-session: The ally offset is in Encounters/difficulty.py since 0a101b0d (evaluate_encounter_combatants(allies=...), net_xp, difficulty on the net); RunCombatSimulator prints from the result. Splitting the main block remains.
 - 2026-12-14 main-session: marked fixed; The ally-XP offset had already moved into Combat/Encounters/difficulty.py (ally_xp, net_xp). RunCombatSimulator's main block is now main() calling make_parser, pick_campaign, run_rest, print_difficulty and launch. Checked: --difficulty output is identical to the old script for all 18 scenarios (yellow_capes_patrol still crashes, DI-153).
+- 2026-12-14 main-session: marked fixed in c7b46590
 
 ### CS-043 · Utils.StringUtils.wrap_text is unused and its `html` flag does nothing
 - **Status:** fixed · 2026-12-14 · 712eacb1
@@ -957,6 +935,25 @@ Fix: one helper next to has_condition in Combat/Effects/modifiers.py, e.g. out_o
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-09 main session (Claude Opus 5.5): marked fixed; Clean-code Arena step 2: arena.at_0_hp and out_of_the_fight read char['hp'] once; movement, reach, ranges' close combat and cover call them. triggers.is_down became has_died in Effects step 3.
 
+### CS-057 · picker_names takes 'a combat dict or a stat block' and probes the stat block by computed getattr, but no caller passes one
+- **Status:** fixed · 2026-12-14 · uncommitted
+- **Kind:** two-shapes
+- **Area:** combat-simulator
+- **Where:** `Combat/Fight/monster_actions.py:231`, `Combat/Fight/monster_effect_text.py:515`
+
+What: picker_names(char) (untyped) has an inner get(key) that does char.get(key) for a dict and getattr(char, key, None) otherwise, over ACTION_SECTIONS names; read_ability_fields(char, ...) passes its untyped char through with the same 'combat dict or a stat block' docstring. Both callers (monster_actions.upgrade_ability_keys and Combat/Tools/monster_enum_format via _with_abilities) pass a dict, so the stat-block branch is dead.
+
+Why fragile: the dead branch is a getattr over computed names that the reflection guard doesn't list, and the docstring tells the next caller a stat block is fine; when one does pass an ExtendedCombatantData whose sections are renamed (CS-004), it silently gets no names and the ability readers miss cross-references ('uses its Rend') with no error.
+
+Fix: annotate char: dict in both, delete the getattr branch and the 'or a stat block' wording; if a stat-block caller ever appears, give it its own small function reading the declared fields.
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+- 2026-12-14 main-session: marked in-progress
+- 2026-12-14 main-session: marked open; Premise is wrong: the stat-block branch is live. tests/test_monster_ability_text.py:166 passes an ExtendedCombatantData to read_ability_fields. The fix needs a typed route for that caller (e.g. one function reading the declared section fields), not just deleting the branch.
+- 2026-12-14 main-session: marked in-progress
+- 2026-12-14 main-session: marked fixed; picker_names and read_ability_fields take the combat dict (char: dict), and the stat-block getattr branch is gone. The one stat-block caller, test_monster_ability_text, now passes combatant_from_stat_block(monster) and reads its sections from that dict.
+
 ### CS-058 · generate_monster_cr_distributions reads declared stat-block fields with getattr by literal and computed name (Combat/Tools is outside the guard)
 - **Status:** fixed · 2026-12-13 · uncommitted
 - **Kind:** getattr-probe
@@ -986,8 +983,21 @@ What: _ability_bonus (an ArmorClassBase's added ability modifiers) reads char['A
 - 2026-12-08 main session: marked in-progress; clean-code plan, Effects Step 3: ability_modifier_of moves down to Combat/Effects/ability_scores.py
 - 2026-12-08 main session: marked fixed in 69676af5; ability_modifier_of in Combat/Effects/ability_scores.py, used by armor_class.py and Fight/saves.py
 
-### CS-061 · areas.side_name reads a wall's direction from cell coordinates, the one place outside geometry that does
+### CS-060 · The standard actions are text constants, and Movement.after is a str naming one
 - **Status:** fixed · 2026-12-14 · uncommitted
+- **Kind:** string-for-name
+- **Area:** character-engine-dev
+- **Where:** `Model/Content/StandardActions.py:50`, `Model/Content/CombatModifiers.py:448`, `Combat/Arena/movement.py:52`
+
+DODGE, DASH, DISENGAGE, ... are plain text constants, and Movement.after: str = "" names the action a Movement counts after (Charger's Dash, the Disengage feat). Arena step 4 made both feats and movement._in_force use the DASH/DISENGAGE constants instead of literals, but nothing stops a typo like after="Dashed": the Movement then never counts, silently. Fix: a StandardAction StrEnum in StandardActions.py (values unchanged, so logs and stored text still compare equal), Movement.after: StandardAction | None, and the constants' users moved to it.
+
+**History**
+- 2026-12-09 main session (clean-code Arena step 4): found
+- 2026-12-14 main-session: marked in-progress
+- 2026-12-14 main-session: marked fixed; StandardAction StrEnum in Model/Content/StandardAction.py (its own module, as StandardActions imports CombatModifiers). Movement.after is StandardAction | None, decoded through _ENUMS, and MOVEMENT_AFTER is built from members. take_actions, STANDARD_ACTION_RULES and _action take members, and every user moved off the text constants. CombatCondition keeps a StandardAction as its text, as it does a Condition. HIDDEN stays a text constant: it's a badge, not an action.
+
+### CS-061 · areas.side_name reads a wall's direction from cell coordinates, the one place outside geometry that does
+- **Status:** fixed · 2026-12-14 · 8b455d5d
 - **Kind:** duplication
 - **Area:** combat-simulator
 - **Where:** `Combat/Arena/areas.py:349`
@@ -997,9 +1007,10 @@ side_name computes dx, dy = end.col - aim.col, end.row - aim.row to name the way
 **History**
 - 2026-12-09 main session (Claude Opus 5.5): found
 - 2026-12-14 main-session: marked fixed; side_name takes settings and reads the wall's direction from shape.center() of its ends, like side_of; the 'one exception' wording is gone from areas.py's and geometry.py's docstrings.
+- 2026-12-14 main-session: marked fixed in 8b455d5d
 
 ### CS-062 · Character.character_name is Optional even on a validated Character, so every reader handles a None that can't happen
-- **Status:** fixed · 2026-12-14 · uncommitted
+- **Status:** fixed · 2026-12-14 · e617d2c1
 - **Kind:** other
 - **Area:** character-engine-dev
 - **Where:** `Model/Character.py:95`, `Combat/Fight/summoning.py:333`, `Combat/Encounters/campaign.py`
@@ -1010,6 +1021,7 @@ A finished Character always has a name (_validate_sources requires it), but the 
 - 2026-12-10 main session (combat clean-code plan, loose step 5): found
 - 2026-12-13 main session: Campaigns Step 2 (ed8f5183): CurseOfTheLich/players.py no longer reads character_name; it leaves out Obmar's builder class. The other readers stay.
 - 2026-12-14 main-session: marked fixed; Character.character_name is str: it reads through _required, so a character without a name raises MissingSource. Dropped the None handling in campaign.character_names, summoning.py ('or ""') and CharacterSheetWriters.get_output_folder. character_subclass and base_class stay Optional; the Creator's empty character may read them.
+- 2026-12-14 main-session: marked fixed in e617d2c1
 
 ### CS-063 · FeatureActivation.action_type is typed 'ActionType or its text' though __post_init__ always makes it the member
 - **Status:** fixed · 2026-12-14 · 712eacb1

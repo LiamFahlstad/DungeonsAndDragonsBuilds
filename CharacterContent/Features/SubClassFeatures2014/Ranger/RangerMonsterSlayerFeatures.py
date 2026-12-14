@@ -10,6 +10,7 @@ from Core.Definitions import Ability
 from Core.Rules import MAX_ABILITY_MODIFIER
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph, Table, dc_formula
+from Core.Rules import save_dc
 
 
 class MonsterSlayerMagic(Feature):
@@ -196,7 +197,7 @@ class MagicUsersNemesis(Feature):
     def calculate_dc(self, character: CharacterView) -> int:
         proficiency_bonus = character.get_proficiency_bonus()
         wisdom_modifier = character.get_wisdom_modifier()
-        return 8 + proficiency_bonus + wisdom_modifier
+        return save_dc(wisdom_modifier, proficiency_bonus)
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         # The once-per-Short-or-Long-Rest box is in the panel below.

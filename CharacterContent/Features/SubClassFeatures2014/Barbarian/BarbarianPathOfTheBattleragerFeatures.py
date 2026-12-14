@@ -1,6 +1,7 @@
 from Model.Content.Feature import Feature, FeatureActivation, ActionType, FeatureTarget
 from Model.Content.CombatEffect import CombatEffect
-from Model.Content.StandardActions import DASH, take_actions
+from Model.Content.StandardActions import take_actions
+from Model.Content.StandardAction import StandardAction
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts
 
@@ -106,7 +107,7 @@ class BattleragerCharge(Feature):
         return [
             take_actions(
                 "Battlerager Charge: Dash",
-                DASH,
+                StandardAction.DASH,
                 spends_use=False,
                 notes=("While raging.",),
             )

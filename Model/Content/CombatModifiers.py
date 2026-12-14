@@ -33,6 +33,7 @@ import attr
 
 from Core.Definitions import Ability, Condition, CreatureSize, DamageType, Sense
 from Core.Dice import Dice
+from Model.Content.StandardAction import StandardAction
 
 
 class D20Test(StrEnum):
@@ -403,8 +404,8 @@ class Size:
 
 
 # The actions a Movement's `after` can name: taken on its turn, they turn it
-# on for the rest of that turn (Model/Content/StandardActions.py's names).
-MOVEMENT_AFTER = ("Dash", "Disengage")
+# on for the rest of that turn.
+MOVEMENT_AFTER = (StandardAction.DASH, StandardAction.DISENGAGE)
 
 
 @attr.frozen
@@ -445,7 +446,7 @@ class Movement:
     through_objects: bool = False
     shares_space: bool = False
     ignores_difficult: bool = False
-    after: str = ""
+    after: StandardAction | None = None
     climbs: bool = False
     stands_up_ft: int | None = None
     fly_ft: int | None = None
@@ -455,11 +456,11 @@ class Movement:
     hovers: bool = False
 
     def __attrs_post_init__(self):
-        if self.after and self.after not in MOVEMENT_AFTER:
+        if self.after is not None and self.after not in MOVEMENT_AFTER:
             raise ValueError(
                 f"A Movement's after is one of {MOVEMENT_AFTER}, got {self.after!r}"
             )
-        if self.after and not self.ignores_difficult:
+        if self.after is not None and not self.ignores_difficult:
             raise ValueError("A Movement's after is when it ignores_difficult")
         if self.stands_up_ft is not None:
             _check_whole_number(self, "stands_up_ft")
@@ -905,6 +906,7 @@ _ENUMS: dict[str, type[Enum]] = {
     "becomes": CreatureSize,
     "ability": Ability,
     "sight": SightGate,
+    "after": StandardAction,
 }
 _PLAIN: dict[str, type | tuple[type, ...]] = {
     "when": str,
@@ -933,7 +935,6 @@ _PLAIN: dict[str, type | tuple[type, ...]] = {
     "through_objects": bool,
     "shares_space": bool,
     "ignores_difficult": bool,
-    "after": str,
     "climbs": bool,
     "stands_up_ft": int,
     "fly_ft": int,

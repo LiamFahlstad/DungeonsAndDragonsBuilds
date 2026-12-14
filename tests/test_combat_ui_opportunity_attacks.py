@@ -17,7 +17,7 @@ from Combat.Monsters.CR_1.monsters import Tiger
 from Combat.Fight.picker.effect_options import opportunity_attack_row
 from Combat.Effects.firings import OpportunityAttack
 from Combat.Fight.new_combatant import combatant_from_character
-from Model.Content.StandardActions import DISENGAGE
+from Model.Content.StandardAction import StandardAction
 from tests._combat_ui import make_ui, open_dialog
 from tests._combat_ui import described
 
@@ -111,7 +111,7 @@ def test_the_reaction_stays_the_cost_when_the_gm_picks_another_row(
 
 def test_no_button_when_disengaged_or_the_reaction_is_used(tmp_path):
     ui, player, tiger = _fight(tmp_path)
-    player["conditions"].append(DISENGAGE)
+    player["conditions"].append(StandardAction.DISENGAGE)
     ui._move_combatant(player, Cell(2, 5))
     assert _opportunity_prompts(ui) == []
     ui, player, tiger = _fight(tmp_path / "again")

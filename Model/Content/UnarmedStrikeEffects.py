@@ -30,6 +30,7 @@ from Model.Content.CombatEffect import (
 )
 from Model.Content.Weapon import AbstractWeapon
 from Model.View import CharacterView
+from Core.Rules import save_dc
 
 GRAPPLE = "Unarmed Strike: Grapple"
 SHOVE_PUSH = "Unarmed Strike: Shove (push)"
@@ -63,10 +64,8 @@ _CHOOSES = (
 def unarmed_strike_dc(weapon: AbstractWeapon, character: CharacterView) -> int:
     """The Grapple's and the Shove's DC for the wielder of `weapon`, an
     Unarmed Strike: 8 + its ability modifier + Proficiency Bonus."""
-    return (
-        8
-        + weapon.attack_ability_modifier(character)
-        + character.get_proficiency_bonus()
+    return save_dc(
+        weapon.attack_ability_modifier(character), character.get_proficiency_bonus()
     )
 
 

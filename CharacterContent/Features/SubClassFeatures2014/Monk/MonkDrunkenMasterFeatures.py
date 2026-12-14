@@ -1,6 +1,7 @@
 from Model.Content.Feature import Feature, FeatureActivation, ActionType, FeatureTarget
 from Model.Content.CombatEffect import CombatEffect
-from Model.Content.StandardActions import DISENGAGE, take_actions
+from Model.Content.StandardActions import take_actions
+from Model.Content.StandardAction import StandardAction
 from Model.View import CharacterView
 from Model.Content.CombatModifiers import Movement
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph
@@ -65,7 +66,7 @@ class DrunkenTechnique(Feature):
         return [
             take_actions(
                 "Drunken Technique: Disengage",
-                DISENGAGE,
+                StandardAction.DISENGAGE,
                 notes=(
                     "Use it with Flurry of Blows, which spends the Bonus Action."
                     " Its walking Speed is also 10 feet higher until the end"

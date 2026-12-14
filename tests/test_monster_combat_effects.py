@@ -39,7 +39,7 @@ from Combat.Monsters.CR_8.monsters import FrostGiant
 from Combat.Monsters.CR_9.monsters_homebrew import TheBellSaint
 from Combat.Fight.new_combatant import combatant_from_stat_block
 from Core.Definitions import Ability, DamageType
-from Core.Rules import SPELL_SAVE_DC_BASE
+from Core.Rules import SAVE_DC_BASE
 from Model.Content.ActionType import ActionType
 from Model.Content.CombatEffect import (
     CombatCondition,
@@ -514,7 +514,7 @@ def test_a_spell_cast_at_a_higher_level():
     light = _row(AncientGoldDragon(), "Guiding Light")
     assert light.damage == "7d6 Radiant"
     assert "7d6" in light.summary
-    assert light.bonus == 24 - SPELL_SAVE_DC_BASE
+    assert light.bonus == 24 - SAVE_DC_BASE
 
 
 def test_a_spell_list_with_a_level_for_one():
