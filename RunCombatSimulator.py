@@ -4,13 +4,15 @@ import sys
 
 import Combat.Encounters.campaigns as Scenarios
 from Combat.CombatUIQt import CombatAppQt
-from Combat.Encounters.campaign import character_names
+from Combat.Encounters.campaign import Campaign, character_names
+from Combat.Encounters.scenario import CombatScenario
 from Combat.Logs.encounter_log import scenario_log_path
 from Combat.Logs.files import BrokenLogError
 
-if __name__ == "__main__":
-    # What the window says in the terminal (a log set up or restarted, a line
-    # not logged, an Undo): its message alone on stdout, at every level.
+
+def show_combat_log_in_terminal() -> None:
+    """What the window says in the terminal (a log set up or restarted, a
+    line not logged, an Undo): its message alone on stdout, at every level."""
     terminal = logging.StreamHandler(sys.stdout)
     terminal.setFormatter(logging.Formatter("%(message)s"))
     combat_log = logging.getLogger("Combat")
@@ -18,6 +20,9 @@ if __name__ == "__main__":
     combat_log.setLevel(logging.DEBUG)
     combat_log.propagate = False
 
+
+def make_parser() -> argparse.ArgumentParser:
+    """The command line's options."""
     parser = argparse.ArgumentParser(description="DnD Combat Engine")
     parser.add_argument(
         "--scenario",
@@ -72,14 +77,14 @@ if __name__ == "__main__":
         "levels of the players taking part (from encounters.py), then exit without "
         "opening the application window.",
     )
-    args = parser.parse_args()
+    return parser
 
-    if args.rest and args.player_log is None:
-        parser.error("--rest requires --player-log")
 
-    if args.difficulty and args.rest:
-        parser.error("--difficulty cannot be combined with --rest")
-
+def pick_campaign(
+    parser: argparse.ArgumentParser, args: argparse.Namespace
+) -> Campaign:
+    """The campaign the options name, with a bare --player-log made that
+    campaign's own party log in `args`."""
     try:
         campaign = Scenarios.pick_campaign(
             args.scenario, args.campaign, args.player_log or None
@@ -96,66 +101,73 @@ if __name__ == "__main__":
         )
     if args.player_log:
         print(f"Campaign: {campaign.display_title}, party log {args.player_log}")
+    return campaign
 
-    if args.rest:
-        from Combat.CombatUIQt.rest import apply_long_rest, run_short_rest
 
-        if args.rest == "long":
-            apply_long_rest(args.player_log)
-            print(
-                f"Long rest recorded in {args.player_log}: the party is fully rested "
-                "from the next run on."
-            )
-        else:
-            run_short_rest(args.player_log, campaign)
-        sys.exit(0)
+def run_rest(rest: str, player_log: str, campaign: Campaign) -> None:
+    """A long rest recorded in the party log, or the short-rest healing window."""
+    from Combat.CombatUIQt.rest import apply_long_rest, run_short_rest
 
-    if args.scenario is None and not args.player_log:
-        args.scenario = campaign.scenarios[0].name
-
-    scenario = Scenarios.SCENARIOS[args.scenario] if args.scenario else None
-
-    if args.difficulty:
-        if scenario is None or not (combatants := scenario.build_combatants()):
-            parser.error(
-                "--difficulty requires --scenario to have monsters to evaluate"
-            )
-        allies = scenario.build_allies()
-        party = campaign.players()
-        taking_part = scenario.members_taking_part(character_names(party))
-        character_sheets = [cs for cs in party if cs.character_name in taking_part]
-        if not character_sheets:
-            parser.error(
-                f"--difficulty requires character levels, and {campaign.name}'s "
-                "encounters.py has no party taking part in this encounter"
-            )
-
-        from Combat.Encounters.difficulty import evaluate_encounter_combatants
-
-        character_levels = [cs.character_level for cs in character_sheets]
-        result = evaluate_encounter_combatants(character_levels, combatants, allies)
-
-        print(f"Scenario: {args.scenario}")
-        print(f"Party levels: {character_levels}")
-        print(f"Monsters: {[c.combatant_type for c in combatants]}")
-        if allies:
-            print(f"Allies: {[c.combatant_type for c in allies]}")
-        print(f"Base XP: {result.xp}")
-        print(f"Adjusted XP: {result.xp}")
+    if rest == "long":
+        apply_long_rest(player_log)
         print(
-            "Party thresholds -- "
-            f"Low: {result.thresholds.low}, "
-            f"Moderate: {result.thresholds.moderate}, "
-            f"High: {result.thresholds.high}"
+            f"Long rest recorded in {player_log}: the party is fully rested "
+            "from the next run on."
         )
-        if allies:
-            print(f"Difficulty (monsters only): {result.monsters_difficulty}")
-            print(f"Ally XP: -{result.ally_xp}")
-            print(f"Net XP (monsters - allies): {result.net_xp}")
-        print(f"Difficulty: {result.difficulty}")
-        print(f"XP awarded: {result.xp}")
-        sys.exit(0)
+    else:
+        run_short_rest(player_log, campaign)
 
+
+def print_difficulty(
+    parser: argparse.ArgumentParser,
+    scenario: CombatScenario | None,
+    campaign: Campaign,
+) -> None:
+    """The D&D 2024 difficulty of `scenario`'s monsters, less its allies,
+    against the levels of the party members taking part."""
+    if scenario is None or not (combatants := scenario.build_combatants()):
+        parser.error("--difficulty requires --scenario to have monsters to evaluate")
+    allies = scenario.build_allies()
+    party = campaign.players()
+    taking_part = scenario.members_taking_part(character_names(party))
+    character_sheets = [cs for cs in party if cs.character_name in taking_part]
+    if not character_sheets:
+        parser.error(
+            f"--difficulty requires character levels, and {campaign.name}'s "
+            "encounters.py has no party taking part in this encounter"
+        )
+
+    from Combat.Encounters.difficulty import evaluate_encounter_combatants
+
+    character_levels = [cs.character_level for cs in character_sheets]
+    result = evaluate_encounter_combatants(character_levels, combatants, allies)
+
+    print(f"Scenario: {scenario.name}")
+    print(f"Party levels: {character_levels}")
+    print(f"Monsters: {[c.combatant_type for c in combatants]}")
+    if allies:
+        print(f"Allies: {[c.combatant_type for c in allies]}")
+    print(f"Base XP: {result.xp}")
+    print(f"Adjusted XP: {result.xp}")
+    print(
+        "Party thresholds -- "
+        f"Low: {result.thresholds.low}, "
+        f"Moderate: {result.thresholds.moderate}, "
+        f"High: {result.thresholds.high}"
+    )
+    if allies:
+        print(f"Difficulty (monsters only): {result.monsters_difficulty}")
+        print(f"Ally XP: -{result.ally_xp}")
+        print(f"Net XP (monsters - allies): {result.net_xp}")
+    print(f"Difficulty: {result.difficulty}")
+    print(f"XP awarded: {result.xp}")
+
+
+def launch(
+    scenario: CombatScenario | None, campaign: Campaign, player_log: str | None
+) -> None:
+    """Open the combat window on `scenario` (None: the party between
+    encounters), with the party tracked by `player_log` if one is given."""
     log_path = None
     if scenario is not None:
         log_path = scenario_log_path(campaign.combat_log_dir, scenario.name)
@@ -164,12 +176,12 @@ if __name__ == "__main__":
     try:
         app = CombatAppQt(
             combatants=[],
-            character_sheets=party if args.player_log else [],
+            character_sheets=party if player_log else [],
             combat_log_dir=campaign.combat_log_dir,
             combatants_per_column=scenario.combatants_per_column if scenario else 4,
             log_path=log_path,
-            player_log_path=args.player_log,
-            scenario_name=args.scenario,
+            player_log_path=player_log,
+            scenario_name=scenario.name if scenario else None,
             scenarios=campaign.scenarios,
             party_names=character_names(party),
             party_allies=campaign.party_allies,
@@ -179,3 +191,34 @@ if __name__ == "__main__":
         # The party is replayed from its logs: say which one is broken and
         # how to get it back, instead of a traceback.
         sys.exit(str(error))
+
+
+def main() -> None:
+    show_combat_log_in_terminal()
+    parser = make_parser()
+    args = parser.parse_args()
+
+    if args.rest and args.player_log is None:
+        parser.error("--rest requires --player-log")
+    if args.difficulty and args.rest:
+        parser.error("--difficulty cannot be combined with --rest")
+
+    campaign = pick_campaign(parser, args)
+
+    if args.rest:
+        run_rest(args.rest, args.player_log, campaign)
+        sys.exit(0)
+
+    if args.scenario is None and not args.player_log:
+        args.scenario = campaign.scenarios[0].name
+    scenario = Scenarios.SCENARIOS[args.scenario] if args.scenario else None
+
+    if args.difficulty:
+        print_difficulty(parser, scenario, campaign)
+        sys.exit(0)
+
+    launch(scenario, campaign, args.player_log)
+
+
+if __name__ == "__main__":
+    main()
