@@ -268,21 +268,6 @@ Fix: give features that take choices a documented example (a `handout_example()`
 **History**
 - 2026-12-05 code-smell-hunter: found
 
-### CS-039 · Each class's spellcasting ability and caster type are written twice in its base file, and its multiclass builder sets self.subclass twice
-- **Status:** open
-- **Kind:** duplication
-- **Area:** character-engine-dev
-- **Where:** `CharacterContent/Classes/BaseClasses/ClericBase.py:333`, `CharacterContent/Classes/BaseClasses/ClericBase.py:355`, `CharacterContent/Classes/BaseClasses/WizardBase.py:285`, `CharacterContent/Classes/BaseClasses/WizardBase.py:307`, `CharacterContent/Classes/BaseClasses/PaladinBase.py:267`, `CharacterContent/Classes/BaseClasses/PaladinBase.py:288`, `CharacterContent/Classes/BaseClasses/FighterBase.py:257`
-
-What: every caster's <Class>CustomStarterClassArgs and <Class>MulticlassBuilder both pass `spell_casting_ability=Ability.X, caster_type=SpellSlots.CasterType.Y` (Artificer, Bard, Cleric, Druid, Paladin, Ranger, Sorcerer, Warlock, Wizard), and Fighter/Rogue repeat `Ability.INTELLIGENCE if caster_type is not None else None` in both. Meanwhile saving throws, skill pools and multiclass proficiencies are already one table per fact keyed by CharacterClass in ClassProficiencies.py. 12 of the 13 multiclass builders (all but Paladin) also do `self.subclass = subclass` right before `super().__init__(subclass=subclass, ...)`, which sets it again.
-
-Why fragile: correct a class's casting ability or caster type (a homebrew tweak, a 2014/2024 difference) in one constructor and the character is right as a starting class but wrong when multiclassed into, with nothing failing. The dead self.subclass line suggests to a reader that ClassBuilder doesn't store the subclass.
-
-Fix: one table next to the others, e.g. `CLASS_SPELLCASTING: dict[CharacterClass, tuple[Ability, CasterType]]` (Fighter/Rogue keep their opt-in caster_type), read by both ClassBuilder subclasses from base_class; delete the 12 `self.subclass = subclass` lines.
-
-**History**
-- 2026-12-05 code-smell-hunter: found
-
 ### CS-040 · The spell converter's import table maps ~80 class names to modules by hand; a class missing from it gets no import
 - **Status:** open
 - **Kind:** string-for-name
@@ -312,23 +297,6 @@ Fix: read the link from the code: give each <X>CustomStarterClassArgs a class at
 
 **History**
 - 2026-12-05 code-smell-hunter: found
-
-### CS-042 · RunCombatSimulator's main block holds the encounter-difficulty report, including an ally-XP rule EncounterDifficulty doesn't know
-- **Status:** open
-- **Kind:** unclean-code
-- **Area:** combat-simulator
-- **Where:** `RunCombatSimulator.py:117`, `RunCombatSimulator.py:158`
-
-What: the script's single `if __name__ == "__main__":` block (about 180 lines) parses arguments, picks the campaign, applies rests, and for --difficulty works out which players take part, evaluates the encounter and prints the report inline. The rule that friendly NPCs offset the monsters (`ally_xp = sum(cr_to_xp(combatant_cr(a)) for a in allies)`, net XP re-classified with classify_difficulty) exists only in these print lines.
-
-Why it's a problem: anything else that rates an encounter (a GUI difficulty label, a test, the encounter list) calls Combat/EncounterDifficulty.py and gets a different difficulty for an encounter with allies, because the rule isn't there. A reader of EncounterDifficulty can't see it either.
-
-Fix: move the ally offset into EncounterDifficulty (e.g. `evaluate_encounter_combatants(levels, monsters, allies=...)` returning the net figures), and split main into `parse_args()`, `run_rest(...)`, `print_difficulty(scenario, campaign)` and `launch(...)`.
-
-**History**
-- 2026-12-05 code-smell-hunter: found
-- 2026-12-10 main session (loose Step 6): The ally offset is in Combat/Encounters/difficulty.py now (evaluate_encounter_combatants(levels, monsters, allies); result.net_xp, .difficulty, .monsters_difficulty); the report prints from it. Open for splitting the script's main block.
-- 2026-12-13 main-session: The ally offset is in Encounters/difficulty.py since 0a101b0d (evaluate_encounter_combatants(allies=...), net_xp, difficulty on the net); RunCombatSimulator prints from the result. Splitting the main block remains.
 
 ### CS-045 · What each logged event adds to a combatant's stats is written three times: live, on replay, and for lifetime stats; they already disagree
 - **Status:** open
@@ -363,6 +331,7 @@ Fix: key the maps by member, not text: FEATURE_ACTION_COSTS: dict[ActionType, Ac
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-13 main-session: Picker half done (clean-code Picker step 3): FEATURE_ACTION_COSTS and CASTING_TIME_COSTS keyed by member in Combat/Fight/picker/costs.py, the cost functions and EffectOption.action_cost typed ActionCost | None. Left: CustomEffect.action_cost, resources.py's action_type, StepResult.spent (the Fight area).
 - 2026-12-14 main-session: Picker area closed (clean-code Picker step 9): its effect_options.py lines now live in Combat/Fight/picker/costs.py, keyed by member. All that is left is in the Fight area: CustomEffect.action_cost, resources.py's action_type and StepResult.spent are still typed str.
+- 2026-12-14 main-session: Where, now: Combat/Fight/picker/costs.py:15 and :22 (the member-keyed maps). The effect_options.py lines in Where are gone.
 
 ### CS-047 · EffectOption's kind, roll and amount_kind are text constants, and the picker compares CombatEffect.roll with 'save'/'attack' literals
 - **Status:** open
@@ -380,6 +349,7 @@ Fix: StrEnums in saves.py: OptionKind (MONSTER_ACTION, WEAPON, SPELL, FEATURE, S
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-13 main-session: The picker's literal 'save'/'attack' comparisons are EffectRoll members now (clean-code Picker step 2). Left: EffectOption.kind/roll/amount_kind as enums (the Fight area).
 - 2026-12-14 main-session: Picker area closed (clean-code Picker step 9): no 'save'/'attack' literals are left in Combat/Fight/picker/, and its effect_options.py lines moved there in step 1. All that is left is in the Fight area: EffectOption.kind, roll and amount_kind become enums in saves.py.
+- 2026-12-14 main-session: Where, now: Combat/Fight/picker/described.py:132 (EffectRoll translated to ATTACK_ROLL/SAVING_THROW). The effect_options.py lines in Where are gone.
 
 ### CS-048 · An effect's duration is an untyped dict in four key sets (two requested, two stored), told apart by probing for 'seconds' or 'time_left'
 - **Status:** open
@@ -412,6 +382,7 @@ Fix: (1) HitFiring.outcome: Outcome | DropOutcome | ComingDamage | None (or add 
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-09 claude: part (1) done in clean-code plan Effects Step 4: HitFiring.outcome is a required TriggerOutcome (the base of all ten outcome records); PendingAttack and TriggerRow.option remain (Step 5)
+- 2026-12-14 main-session: Location moved (clean-code Picker step 1): Combat/Fight/trigger_rows.py:20 is now Combat/Fight/picker/trigger_rows.py:191 (option_of's isinstance).
 
 ### CS-052 · A save's ability is its short-name text, and saves.ABILITIES is a hand copy of Core's Ability enum looked up with next() and dict()
 - **Status:** open
@@ -427,6 +398,7 @@ Fix: carry Ability (the enum) in CustomEffect.ability, EffectOption.ability and 
 
 **History**
 - 2026-12-05 code-smell-hunter: found
+- 2026-12-14 main-session: Location moved (clean-code Picker step 1): Combat/Fight/effect_options.py:105 is now Combat/Fight/picker/effect_text.py:22 (_ABILITY_SHORT_NAMES = dict(ABILITIES)).
 
 ### CS-053 · The combatant dict's size, monster_type and alignment are an enum when built and text after a log or Wild Shape; readers convert with try/except
 - **Status:** open
@@ -504,29 +476,6 @@ DODGE, DASH, DISENGAGE, ... are plain text constants, and Movement.after: str = 
 
 **History**
 - 2026-12-09 main session (clean-code Arena step 4): found
-
-### CS-061 · areas.side_name reads a wall's direction from cell coordinates, the one place outside geometry that does
-- **Status:** open
-- **Kind:** duplication
-- **Area:** combat-simulator
-- **Where:** `Combat/Arena/areas.py:349`
-
-side_name computes dx, dy = end.col - aim.col, end.row - aim.row to name the way a wall's damaging side faces. Everything else in Combat/Arena goes through geometry's GridShape (cell centres, crossed, neighbours), so a new grid shape (hex) needs no change there; this function would quietly name the wrong side on one. Found by the code-reviewer pass that closed the Arena clean-code area. Fix: work the direction out from shape.center(aim) and shape.center(end), as areas.py does for every other direction, so the screen direction it names is the one drawn.
-
-**History**
-- 2026-12-09 main session (Claude Opus 5.5): found
-
-### CS-062 · Character.character_name is Optional even on a validated Character, so every reader handles a None that can't happen
-- **Status:** open
-- **Kind:** other
-- **Area:** character-engine-dev
-- **Where:** `Model/Character.py:95`, `Combat/Fight/summoning.py:333`, `Combat/Encounters/campaign.py`
-
-A finished Character always has a name (_validate_sources requires it), but the property is Optional[str] because CharacterSources holds sources Optional while a build is in progress. Once Campaign.players was typed list[Character], pyright flagged each reader: Combat handles it with 'or ""' (summoning.py:333), a loud check (Campaign.member_names) or an 'is None' test (CurseOfTheLich/players.py). Fix: a validated Character exposes its name as str (the other _required sources too), so readers need no None handling.
-
-**History**
-- 2026-12-10 main session (combat clean-code plan, loose step 5): found
-- 2026-12-13 main session: Campaigns Step 2 (ed8f5183): CurseOfTheLich/players.py no longer reads character_name; it leaves out Obmar's builder class. The other readers stay.
 
 ## Fixed
 
@@ -892,8 +841,42 @@ What: since CS-010, ItemImprovement is Generic[ItemT] (contravariant, bound Item
 - 2026-12-05 equipment-inventory: found
 - 2026-12-05 main session (Claude Opus 5.5): marked fixed; WeaponImprovement and ArmorImprovement now subclass ItemImprovement[AbstractWeapon] / [AbstractArmor]
 
-### CS-043 · Utils.StringUtils.wrap_text is unused and its `html` flag does nothing
+### CS-039 · Each class's spellcasting ability and caster type are written twice in its base file, and its multiclass builder sets self.subclass twice
 - **Status:** fixed · 2026-12-14 · uncommitted
+- **Kind:** duplication
+- **Area:** character-engine-dev
+- **Where:** `CharacterContent/Classes/BaseClasses/ClericBase.py:333`, `CharacterContent/Classes/BaseClasses/ClericBase.py:355`, `CharacterContent/Classes/BaseClasses/WizardBase.py:285`, `CharacterContent/Classes/BaseClasses/WizardBase.py:307`, `CharacterContent/Classes/BaseClasses/PaladinBase.py:267`, `CharacterContent/Classes/BaseClasses/PaladinBase.py:288`, `CharacterContent/Classes/BaseClasses/FighterBase.py:257`
+
+What: every caster's <Class>CustomStarterClassArgs and <Class>MulticlassBuilder both pass `spell_casting_ability=Ability.X, caster_type=SpellSlots.CasterType.Y` (Artificer, Bard, Cleric, Druid, Paladin, Ranger, Sorcerer, Warlock, Wizard), and Fighter/Rogue repeat `Ability.INTELLIGENCE if caster_type is not None else None` in both. Meanwhile saving throws, skill pools and multiclass proficiencies are already one table per fact keyed by CharacterClass in ClassProficiencies.py. 12 of the 13 multiclass builders (all but Paladin) also do `self.subclass = subclass` right before `super().__init__(subclass=subclass, ...)`, which sets it again.
+
+Why fragile: correct a class's casting ability or caster type (a homebrew tweak, a 2014/2024 difference) in one constructor and the character is right as a starting class but wrong when multiclassed into, with nothing failing. The dead self.subclass line suggests to a reader that ClassBuilder doesn't store the subclass.
+
+Fix: one table next to the others, e.g. `CLASS_SPELLCASTING: dict[CharacterClass, tuple[Ability, CasterType]]` (Fighter/Rogue keep their opt-in caster_type), read by both ClassBuilder subclasses from base_class; delete the 12 `self.subclass = subclass` lines.
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+- 2026-12-14 main-session: marked fixed; Core/SpellcastingRules.py holds CLASS_SPELLCASTING_ABILITY and CLASS_CASTER_TYPES. ClassBuilder._grant_spellcasting reads them for both the starter and multiclass builders. caster_type stays a parameter only for a subclass's own (Eldritch Knight, Mystic Arts, Arcane Trickster). The 12 redundant self.subclass lines are deleted. Snapshots are unchanged. Side effect: a non-casting Monk multiclass no longer sets the spellcasting ability to WIS (it did before; no build hits it).
+
+### CS-042 · RunCombatSimulator's main block holds the encounter-difficulty report, including an ally-XP rule EncounterDifficulty doesn't know
+- **Status:** fixed · 2026-12-14 · uncommitted
+- **Kind:** unclean-code
+- **Area:** combat-simulator
+- **Where:** `RunCombatSimulator.py:117`, `RunCombatSimulator.py:158`
+
+What: the script's single `if __name__ == "__main__":` block (about 180 lines) parses arguments, picks the campaign, applies rests, and for --difficulty works out which players take part, evaluates the encounter and prints the report inline. The rule that friendly NPCs offset the monsters (`ally_xp = sum(cr_to_xp(combatant_cr(a)) for a in allies)`, net XP re-classified with classify_difficulty) exists only in these print lines.
+
+Why it's a problem: anything else that rates an encounter (a GUI difficulty label, a test, the encounter list) calls Combat/EncounterDifficulty.py and gets a different difficulty for an encounter with allies, because the rule isn't there. A reader of EncounterDifficulty can't see it either.
+
+Fix: move the ally offset into EncounterDifficulty (e.g. `evaluate_encounter_combatants(levels, monsters, allies=...)` returning the net figures), and split main into `parse_args()`, `run_rest(...)`, `print_difficulty(scenario, campaign)` and `launch(...)`.
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+- 2026-12-10 main session (loose Step 6): The ally offset is in Combat/Encounters/difficulty.py now (evaluate_encounter_combatants(levels, monsters, allies); result.net_xp, .difficulty, .monsters_difficulty); the report prints from it. Open for splitting the script's main block.
+- 2026-12-13 main-session: The ally offset is in Encounters/difficulty.py since 0a101b0d (evaluate_encounter_combatants(allies=...), net_xp, difficulty on the net); RunCombatSimulator prints from the result. Splitting the main block remains.
+- 2026-12-14 main-session: marked fixed; The ally-XP offset had already moved into Combat/Encounters/difficulty.py (ally_xp, net_xp). RunCombatSimulator's main block is now main() calling make_parser, pick_campaign, run_rest, print_difficulty and launch. Checked: --difficulty output is identical to the old script for all 18 scenarios (yellow_capes_patrol still crashes, DI-153).
+
+### CS-043 · Utils.StringUtils.wrap_text is unused and its `html` flag does nothing
+- **Status:** fixed · 2026-12-14 · 712eacb1
 - **Kind:** unclean-code
 - **Area:** character-engine-dev
 - **Where:** `Utils/StringUtils.py:4`
@@ -908,6 +891,7 @@ Fix: delete wrap_text (StringUtils keeps compress_level_progression). Utils/Dama
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-14 main-session: marked in-progress
 - 2026-12-14 main-session: marked fixed; Deleted wrap_text. Kept Utils/DamageCalculator's calculate_average_damage and damage_report: HOWTO.md documents 'python -m Utils.DamageCalculator' as a script.
+- 2026-12-14 main-session: marked fixed in 712eacb1
 
 ### CS-044 · A combatant's "ac" is a number for a monster but the card's text for a player, which every attack parses back with a regex
 - **Status:** fixed · 2026-12-13 · 6146c930
@@ -1002,8 +986,33 @@ What: _ability_bonus (an ArmorClassBase's added ability modifiers) reads char['A
 - 2026-12-08 main session: marked in-progress; clean-code plan, Effects Step 3: ability_modifier_of moves down to Combat/Effects/ability_scores.py
 - 2026-12-08 main session: marked fixed in 69676af5; ability_modifier_of in Combat/Effects/ability_scores.py, used by armor_class.py and Fight/saves.py
 
-### CS-063 · FeatureActivation.action_type is typed 'ActionType or its text' though __post_init__ always makes it the member
+### CS-061 · areas.side_name reads a wall's direction from cell coordinates, the one place outside geometry that does
 - **Status:** fixed · 2026-12-14 · uncommitted
+- **Kind:** duplication
+- **Area:** combat-simulator
+- **Where:** `Combat/Arena/areas.py:349`
+
+side_name computes dx, dy = end.col - aim.col, end.row - aim.row to name the way a wall's damaging side faces. Everything else in Combat/Arena goes through geometry's GridShape (cell centres, crossed, neighbours), so a new grid shape (hex) needs no change there; this function would quietly name the wrong side on one. Found by the code-reviewer pass that closed the Arena clean-code area. Fix: work the direction out from shape.center(aim) and shape.center(end), as areas.py does for every other direction, so the screen direction it names is the one drawn.
+
+**History**
+- 2026-12-09 main session (Claude Opus 5.5): found
+- 2026-12-14 main-session: marked fixed; side_name takes settings and reads the wall's direction from shape.center() of its ends, like side_of; the 'one exception' wording is gone from areas.py's and geometry.py's docstrings.
+
+### CS-062 · Character.character_name is Optional even on a validated Character, so every reader handles a None that can't happen
+- **Status:** fixed · 2026-12-14 · uncommitted
+- **Kind:** other
+- **Area:** character-engine-dev
+- **Where:** `Model/Character.py:95`, `Combat/Fight/summoning.py:333`, `Combat/Encounters/campaign.py`
+
+A finished Character always has a name (_validate_sources requires it), but the property is Optional[str] because CharacterSources holds sources Optional while a build is in progress. Once Campaign.players was typed list[Character], pyright flagged each reader: Combat handles it with 'or ""' (summoning.py:333), a loud check (Campaign.member_names) or an 'is None' test (CurseOfTheLich/players.py). Fix: a validated Character exposes its name as str (the other _required sources too), so readers need no None handling.
+
+**History**
+- 2026-12-10 main session (combat clean-code plan, loose step 5): found
+- 2026-12-13 main session: Campaigns Step 2 (ed8f5183): CurseOfTheLich/players.py no longer reads character_name; it leaves out Obmar's builder class. The other readers stay.
+- 2026-12-14 main-session: marked fixed; Character.character_name is str: it reads through _required, so a character without a name raises MissingSource. Dropped the None handling in campaign.character_names, summoning.py ('or ""') and CharacterSheetWriters.get_output_folder. character_subclass and base_class stay Optional; the Creator's empty character may read them.
+
+### CS-063 · FeatureActivation.action_type is typed 'ActionType or its text' though __post_init__ always makes it the member
+- **Status:** fixed · 2026-12-14 · 712eacb1
 - **Kind:** two-shapes
 - **Area:** character-engine-dev
 - **Where:** `Model/Content/Feature.py:283`
@@ -1014,6 +1023,7 @@ What: the dataclass field is annotated ActionType | Literal['action', 'bonus_act
 - 2026-12-14 main-session: found
 - 2026-12-14 main-session: marked in-progress
 - 2026-12-14 main-session: marked fixed; FeatureActivation is an attr.define with converter=_to_action_type: it takes the text, and its action_type is ActionType | None. costs.py's feature_action_cost no longer converts it again, and FeatureCards._action_tag_html takes the member (_ACTION_LABELS is keyed by member).
+- 2026-12-14 main-session: marked fixed in 712eacb1
 
 ## Won't fix
 

@@ -86,11 +86,5 @@ class Campaign:
 
 
 def character_names(party: list[Character]) -> list[str]:
-    """The character names of a built party. Raises ValueError for a member
-    without one, which a finished character always has."""
-    names = []
-    for character in party:
-        if character.character_name is None:
-            raise ValueError("a party member has no character name")
-        names.append(character.character_name)
-    return names
+    """The character names of a built party."""
+    return [character.character_name for character in party]

@@ -331,7 +331,7 @@ def create(
     """The creatures `feature` of `sheet` summons with `ctx`: spec.count of
     them, out at full Hit Points, each named uniquely among `taken` (the
     names in the fight) and each other."""
-    owner = sheet.character_name or ""
+    owner = sheet.character_name
     taken = set(taken)
     made = []
     for _ in range(spec.count(sheet, ctx)):

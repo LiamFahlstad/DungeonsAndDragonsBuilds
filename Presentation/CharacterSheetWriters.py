@@ -52,8 +52,6 @@ from Utils import DamageCalculator
 def get_output_folder(
     data: "Character",
 ) -> str:
-    if data.character_name is None:
-        raise ValueError("Character name must be set to generate file path.")
     if data.character_subclass is None:
         raise ValueError("Character subclass must be set to generate file path.")
     if data.base_class is None:

@@ -92,8 +92,10 @@ class Character:
     # ── Sources: what the character has ──────────────────────────────────────
 
     @property
-    def character_name(self) -> Optional[str]:
-        return self._sources.character_name
+    def character_name(self) -> str:
+        """Every finished character has one; raises MissingSource for one
+        that doesn't yet (the Creator's empty character)."""
+        return _required(self._sources.character_name, "name")
 
     @property
     def is_example(self) -> bool:
@@ -404,7 +406,7 @@ class Character:
         self._validate_extensions()
         self._validate_spells()
         self._validate_feats_taken_once()
-        _required(self.character_name, "name")
+        _required(self._sources.character_name, "name")
         _required(self.character_subclass, "subclass")
         _required(self._sources.base_abilities, "abilities")
         _required(self._sources.base_speed, "speed")
