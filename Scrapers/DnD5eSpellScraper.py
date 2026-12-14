@@ -1,12 +1,13 @@
 import json
 import re
-import time
-from concurrent.futures import ThreadPoolExecutor, as_completed
+import sys
+from pathlib import Path
 from typing import TextIO
 
-import requests
 from bs4 import BeautifulSoup, Tag
-from tqdm import tqdm
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ScraperTools import fetch_all, get_page, report_failures
 
 BASE_URL = "https://dnd5e.wikidot.com/"
 
@@ -58,7 +59,7 @@ def fetch_all_spells() -> list[tuple[str, str]]:
     "Hand of Radiance (UA)" -> /spell:hand-of-radiance).
     """
     url = f"{BASE_URL}spells"
-    response = requests.get(url)
+    response = get_page(url)
     response.raise_for_status()
     soup = BeautifulSoup(response.text, "html.parser")
 
@@ -146,7 +147,7 @@ class DnD5eSpellParser:
         last_status = None
         for slug in slugs:
             self.url = f"{BASE_URL}spell:{slug}"
-            response = requests.get(self.url)
+            response = get_page(self.url)
             last_status = response.status_code
             if response.status_code == 200:
                 candidate_soup = BeautifulSoup(response.text, "html.parser")
@@ -290,9 +291,6 @@ class DnD5eSpellParser:
             return first_text[len("Source:") :].strip()
         return None
 
-    def _get_text(self, element):
-        return element.get_text(" ", strip=True) if element else ""
-
     def to_dict(self):
         """Return all spell info as a dictionary."""
         level_school = self.get_level_and_school()
@@ -322,20 +320,10 @@ class DnD5eSpellParser:
             file.write(f"{key.title().replace('_', ' ')}: {value}\n")
 
 
-def fetch_spell(
-    spell_name: str, slug: str | None = None, max_retries: int = 3
-) -> tuple[str, dict]:
-    last_exc: Exception | None = None
-    for attempt in range(max_retries):
-        try:
-            spell = DnD5eSpellParser(spell_name, slug=slug)
-            spell.fetch()
-            return spell_name, spell.to_dict()
-        except (requests.exceptions.ConnectionError, requests.exceptions.Timeout) as e:
-            last_exc = e
-            if attempt < max_retries - 1:
-                time.sleep(2**attempt)
-    raise last_exc or RuntimeError(f"fetch_spell({spell_name!r}) failed")
+def fetch_spell(spell_name: str, slug: str | None = None) -> dict:
+    spell = DnD5eSpellParser(spell_name, slug=slug)
+    spell.fetch()
+    return spell.to_dict()
 
 
 if __name__ == "__main__":
@@ -343,30 +331,12 @@ if __name__ == "__main__":
     spells = fetch_all_spells()
     print(f"Found {len(spells)} spells.")
 
-    results: dict[str, dict] = {}
-    failed: list[str] = []
-
-    MAX_WORKERS = 4
-
-    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
-        futures = {
-            executor.submit(fetch_spell, spell_name, slug): spell_name
-            for spell_name, slug in spells
-        }
-
-        for future in tqdm(
-            as_completed(futures),
-            total=len(futures),
-            desc="Fetching spells",
-        ):
-            spell_name = futures[future]
-            try:
-                name, data = future.result()
-                results[name] = data
-            except Exception as e:
-                print(f"  FAILED {spell_name}: {e}")
-                failed.append(spell_name)
-
+    slugs = dict(spells)
+    results, failures = fetch_all(
+        slugs,
+        lambda spell_name: fetch_spell(spell_name, slugs[spell_name]),
+        "Fetching spells",
+    )
     sorted_results = dict(sorted(results.items()))
 
     out_path = "CharacterContent/Spells/spells_dnd5e.json"
@@ -374,5 +344,4 @@ if __name__ == "__main__":
         json.dump(sorted_results, f, indent=4, ensure_ascii=False)
 
     print(f"\nWrote {len(sorted_results)} spells -> {out_path}")
-    if failed:
-        print(f"Failed ({len(failed)}): {', '.join(failed)}")
+    report_failures(failures)

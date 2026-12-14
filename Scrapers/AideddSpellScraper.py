@@ -1,12 +1,19 @@
 import json
 import re
-import time
-from concurrent.futures import ThreadPoolExecutor, as_completed
+import sys
+from pathlib import Path
 from typing import TextIO
 
-import requests
 from bs4 import BeautifulSoup
-from tqdm import tqdm
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ScraperTools import (
+    element_text,
+    fetch_all,
+    get_page,
+    labelled_value,
+    report_failures,
+)
 
 
 class SpellNotFoundError(Exception):
@@ -62,7 +69,7 @@ class SpellParser:
 
     def fetch(self):
         """Download the spell page HTML and prepare the soup object."""
-        response = requests.get(self.url)
+        response = get_page(self.url)
         response.raise_for_status()
         self.soup = BeautifulSoup(response.text, "html.parser")
         self.col1 = self.soup.find("div", class_="col1")
@@ -81,11 +88,11 @@ class SpellParser:
         return text.replace("´", "'")
 
     def get_name(self):
-        text = self._get_text(self.col1.find("h1"))
+        text = element_text(self.col1.find("h1"))
         return self.format_text(text)
 
     def get_level_and_school(self) -> dict:
-        text = self._get_text(self.col1.find("div", class_="ecole"))
+        text = element_text(self.col1.find("div", class_="ecole"))
         text = self.format_text(text)
         pattern = r"^Level\s+(\d+)\s+([A-Za-z ]+)\s+\(([^)]+)\)"
         match = re.match(pattern, text)
@@ -99,36 +106,28 @@ class SpellParser:
         return {"level": level, "school": school, "classes": classes}
 
     def get_casting_time(self):
-        text = self._clean_field(self.col1.find("div", class_="t"))
+        text = labelled_value(self.col1.find("div", class_="t"))
         return self.format_text(text)
 
     def get_range(self):
-        text = self._clean_field(self.col1.find("div", class_="r"))
+        text = labelled_value(self.col1.find("div", class_="r"))
         return self.format_text(text)
 
     def get_components(self):
-        text = self._clean_field(self.col1.find("div", class_="c"))
+        text = labelled_value(self.col1.find("div", class_="c"))
         return self.format_text(text)
 
     def get_duration(self):
-        text = self._clean_field(self.col1.find("div", class_="d"))
+        text = labelled_value(self.col1.find("div", class_="d"))
         return self.format_text(text)
 
     def get_description(self):
-        text = self._get_text(self.col1.find("div", class_="description"))
+        text = element_text(self.col1.find("div", class_="description"))
         return self.format_text(text)
 
     def get_source(self):
-        text = self._get_text(self.col1.find("div", class_="source"))
+        text = element_text(self.col1.find("div", class_="source"))
         return self.format_text(text)
-
-    def _get_text(self, element):
-        return element.get_text(" ", strip=True) if element else ""
-
-    def _clean_field(self, div):
-        """Remove the bold label part (e.g. 'Casting Time:') and return just the value."""
-        text = self._get_text(div)
-        return text.split(":", 1)[-1].strip() if ":" in text else text
 
     def to_dict(self):
         """Return all spell info as a dictionary."""
@@ -158,25 +157,17 @@ class SpellParser:
             file.write(f"{key.title().replace('_', ' ')}: {value}\n")
 
 
-def fetch_spell(spell_name: str, max_retries: int = 3) -> tuple[str, dict]:
-    last_exc: Exception | None = None
-    for attempt in range(max_retries):
-        try:
-            spell = SpellParser(spell_name)
-            spell.fetch()
-            data = spell.to_dict()
-            # Key by the name AideDD itself uses, not the input candidate -
-            # different candidate spellings (e.g. "Power Word: Heal" from
-            # dnd5e vs "Power Word Heal" from dnd2024) can resolve to the
-            # same AideDD page, and we don't want two entries for one spell.
-            name = normalize_spell_name(data["name"])
-            data["name"] = name
-            return name, data
-        except (requests.exceptions.ConnectionError, requests.exceptions.Timeout) as e:
-            last_exc = e
-            if attempt < max_retries - 1:
-                time.sleep(2**attempt)
-    raise last_exc or RuntimeError(f"fetch_spell({spell_name!r}) failed")
+def fetch_spell(spell_name: str) -> tuple[str, dict]:
+    spell = SpellParser(spell_name)
+    spell.fetch()
+    data = spell.to_dict()
+    # Key by the name AideDD itself uses, not the input candidate -
+    # different candidate spellings (e.g. "Power Word: Heal" from
+    # dnd5e vs "Power Word Heal" from dnd2024) can resolve to the
+    # same AideDD page, and we don't want two entries for one spell.
+    name = normalize_spell_name(data["name"])
+    data["name"] = name
+    return name, data
 
 
 def _candidate_names() -> list[str]:
@@ -203,33 +194,20 @@ if __name__ == "__main__":
     spells = _candidate_names()
     print(f"Found {len(spells)} candidate spell names.")
 
-    results: dict[str, dict] = {}
-    not_found: list[str] = []
-    failed: list[str] = []
+    fetched, failures = fetch_all(spells, fetch_spell, "Fetching spells")
+    not_found = [
+        spell_name
+        for spell_name, error in failures.items()
+        if isinstance(error, SpellNotFoundError)
+    ]
+    failed = {
+        spell_name: error
+        for spell_name, error in failures.items()
+        if not isinstance(error, SpellNotFoundError)
+    }
 
-    MAX_WORKERS = 4
-
-    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
-        futures = {
-            executor.submit(fetch_spell, spell_name): spell_name
-            for spell_name in spells
-        }
-
-        for future in tqdm(
-            as_completed(futures),
-            total=len(futures),
-            desc="Fetching spells",
-        ):
-            spell_name = futures[future]
-            try:
-                name, data = future.result()
-                results[name] = data
-            except SpellNotFoundError:
-                not_found.append(spell_name)
-            except Exception as e:
-                print(f"  FAILED {spell_name}: {e}")
-                failed.append(spell_name)
-
+    # Candidates that resolved to one AideDD page collapse into one entry.
+    results = dict(fetched.values())
     sorted_results = dict(sorted(results.items()))
 
     out_path = "CharacterContent/Spells/spells_aidedd.json"
@@ -238,5 +216,4 @@ if __name__ == "__main__":
 
     print(f"\nWrote {len(sorted_results)} spells -> {out_path}")
     print(f"Not found on AideDD ({len(not_found)}): {', '.join(not_found)}")
-    if failed:
-        print(f"Failed ({len(failed)}): {', '.join(failed)}")
+    report_failures(failed)

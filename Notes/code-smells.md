@@ -88,21 +88,6 @@ Fix: give the subclass its display name as data (the subclass enum or the builde
 - 2026-12-05 character-engine-dev: marked open; Stopped: no structured subclass display name exists. 'Light Domain Cleric' is only in feature origin text and the names are irregular ('Path Of The Elements Barbarian', 'Aberrant Sorcerer' vs 'Lunar Sorcery Sorcerer', Monk Shadow shows 'Shadow Monk' in 2 builds and 'Warrior of Shadow Monk' in 1). Recording it needs ClassBuilder._grant_levels/Model/Grants.py (stamp) and a per-subclass label (ClassLevels or subclass builders), all outside this task's scope
 - 2026-12-05 code-smell-hunter: Two more places make their own subclass display name: Scrapers/GenerateClassHandouts.py:947 and :1124 hand-write one per subclass ('Path of the Berserker', 'Way of the Kensei'), and the Character Creator derives one from the module stem (Builds/CharacterCreator/Ui.py:1839 strips the class prefix and a hard-coded 'PathOfThe'). A structured subclass label would serve all three (see CS-037, CS-041).
 
-### CS-028 · The Character Creator's registry skips any class, subclass, species or feature module that fails to import, with no message
-- **Status:** open
-- **Kind:** swallowed-exception
-- **Area:** character-creator-gui
-- **Where:** `Builds/CharacterCreator/Registry.py:344`, `Builds/CharacterCreator/Registry.py:399`, `Builds/CharacterCreator/Registry.py:454`, `Builds/CharacterCreator/Registry.py:555`, `Builds/CharacterCreator/Registry.py:575`, `Builds/CharacterCreator/Registry.py:590`, `Builds/CharacterCreator/Registry.py:713`, `Builds/CharacterCreator/Ui.py:416`
-
-What: Registry.classes(), subclasses() and species() wrap each importlib.import_module in `except Exception: continue`; name_to_import() does the same per feature module and `except Exception: pass` for the invocations module; level_params() and signature_params() turn a failing typing.get_type_hints into `hints = {}`. Ui._instantiate_from_expr returns None on any import or constructor error.
-
-Why fragile: a new subclass with a typo, a circular import or a module-level error doesn't fail anywhere: it is just missing from the subclass dropdown (or a whole class from the class dropdown). A feature module that fails drops out of name_to_import, so the codegen writes a build that uses e.g. `Maneuvers.PrecisionAttack()` without importing it, and the generated file fails with NameError when it's built, far from the cause. A failing get_type_hints leaves string annotations, so resolve_annotation falls back to a raw text editor instead of a dropdown, again silently.
-
-Fix: let import errors raise (the Creator can't offer a coherent choice list with a broken content module anyway), or collect them into a `registry.load_errors: list[str]` that the window shows once at startup and the round-trip test asserts is empty. Same for get_type_hints: let it raise; an unresolvable annotation is a bug in the content class.
-
-**History**
-- 2026-12-05 code-smell-hunter: found
-
 ### CS-029 · BuildSpec's expression fields are listed by hand in the loader and the codegen, two of the lists as attribute-name strings
 - **Status:** open
 - **Kind:** duplication
@@ -204,21 +189,6 @@ What: _lossless_set (set_expr, then check get_expr gives the same value back, el
 Why fragile: a hand-written build that passes a skill list or bonuses through a name (`skills=MY_SKILLS`), or any value one of these editors can't represent, loads without a warning and is then regenerated with the editor's default or empty value. The user sees a normal-looking form; the change shows up only in a diff of the generated file.
 
 Fix: one place that sets a loaded value: `_set_loaded(editor, expr)` tries _lossless_set and, on ValueError, swaps in a RawEditor holding the text (or adds a load warning), used by the level, species and starter-argument rows.
-
-**History**
-- 2026-12-05 code-smell-hunter: found
-
-### CS-036 · Each scraper has its own copy of the fetch-with-retry loop; the copies have drifted and none sets a request timeout
-- **Status:** open
-- **Kind:** duplication
-- **Area:** content-scraper
-- **Where:** `Scrapers/AideddSpellScraper.py:161`, `Scrapers/DnD2024SpellScraper.py:343`, `Scrapers/DnD5eSpellScraper.py:325`, `Scrapers/WikiDotClassScraper.py:101`, `Scrapers/WikiDotSubclassScraper2014.py:229`, `Scrapers/WikiDotSubclassScraper2024.py:89`, `Scrapers/DnD2024SpellScraper.py:123`
-
-What: six scrapers write the same `for attempt in range(max_retries): try: parser.fetch() ... except (...): time.sleep(2**attempt)` function, the same ThreadPoolExecutor/tqdm __main__ loop, and (four of them) the same _get_text/_clean_field helpers. They already differ: only DnD2024SpellScraper raises HTTPError for a 5xx so it is retried; the others treat a server error as a parse failure. Every `requests.get(...)` in Scrapers/ is called without `timeout=`, so the `requests.exceptions.Timeout` all six catch is never raised.
-
-Why fragile: a fix to one scraper's networking (the 5xx retry, a timeout, a User-Agent) doesn't reach the others, and a stalled connection hangs a worker thread for good instead of being retried, so a full re-scrape can stop near the end with no error.
-
-Fix: a Scrapers/_http.py with `get_page(url, *, retries=3, timeout=30) -> BeautifulSoup` (5xx and connection errors retried with backoff, 404 raised as-is) and `run_parallel(names, fetch, workers=4) -> (results, failed)`, used by every scraper; the shared text helpers go there too.
 
 **History**
 - 2026-12-05 code-smell-hunter: found
@@ -386,6 +356,7 @@ Fix: carry Ability (the enum) in CustomEffect.ability, EffectOption.ability and 
 - 2026-12-14 main-session: Location moved (clean-code Picker step 1): Combat/Fight/effect_options.py:105 is now Combat/Fight/picker/effect_text.py:22 (_ABILITY_SHORT_NAMES = dict(ABILITIES)).
 - 2026-12-14 main-session: marked in-progress
 - 2026-12-14 main-session: marked open; Half done: saves.ABILITIES and effect_text's _ABILITY_SHORT_NAMES are deleted. Ability.from_short_name (Core/Definitions.py) replaces the next(...) lookups in repeat_saves and conditions_mixin (a ValueError naming the text, no bare StopIteration). The Custom dialog's combo and chips iterate Ability. Left: carry Ability itself in CustomEffect.ability, EffectOption.ability and the repeat-save records, converting at the dialog and at log load; modifiers._applies still compares short_name text.
+- 2026-12-14 main-session: First slice committed in 87cd07dc (users) and 3f82aafe (saves.ABILITIES deleted).
 
 ### CS-053 · The combatant dict's size, monster_type and alignment are an enum when built and text after a log or Wild Shape; readers convert with try/except
 - **Status:** open
@@ -652,7 +623,7 @@ Fix: an ability_modifier_of(char, ability) next to save_modifier in Combat/Fight
 - 2026-12-05 combat-simulator: marked fixed; Added saves.ability_modifier_of next to save_modifier; the creature card, info panel, Player Screen and initiative call them; _dex_mod and its four-spelling loop are gone (every saved log already uses the short keys)
 
 ### CS-017 · The save DC formula 8 + modifier + Proficiency Bonus is written by hand about 40 times; only the spell DC uses SPELL_SAVE_DC_BASE
-- **Status:** fixed · 2026-12-14 · uncommitted
+- **Status:** fixed · 2026-12-14 · 3f82aafe
 - **Kind:** duplication
 - **Area:** character-engine-dev
 - **Where:** `Model/Content/WeaponMasteryEffects.py:135`, `Model/Content/UnarmedStrikeEffects.py:66`, `Core/Rules.py:103`
@@ -667,6 +638,7 @@ Fix: `def save_dc(modifier: int, proficiency_bonus: int) -> int: return SAVE_DC_
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-14 main-session: marked in-progress
 - 2026-12-14 main-session: marked fixed; Core/Rules.py has save_dc(ability_modifier, proficiency_bonus), and SPELL_SAVE_DC_BASE is renamed SAVE_DC_BASE (5 users). The 38 hand-written formulas in 25 files (CharacterContent, Topple, unarmed_strike_dc) call save_dc. Elements' 'dc = 8 + attack_bonus' and FeatureText.dc_formula's text use SAVE_DC_BASE. Rules text as written still says '8 + ...'. Snapshots are unchanged.
+- 2026-12-14 main-session: marked fixed in 3f82aafe
 
 ### CS-018 · The sheet writer unpacks the character into 20 locals and passes them positionally to page writers with up to 23 parameters
 - **Status:** fixed · 2026-12-05 · uncommitted
@@ -817,6 +789,40 @@ What: since CS-010, ItemImprovement is Generic[ItemT] (contravariant, bound Item
 - 2026-12-05 equipment-inventory: found
 - 2026-12-05 main session (Claude Opus 5.5): marked fixed; WeaponImprovement and ArmorImprovement now subclass ItemImprovement[AbstractWeapon] / [AbstractArmor]
 
+### CS-028 · The Character Creator's registry skips any class, subclass, species or feature module that fails to import, with no message
+- **Status:** fixed · 2026-12-14 · uncommitted
+- **Kind:** swallowed-exception
+- **Area:** character-creator-gui
+- **Where:** `Builds/CharacterCreator/Registry.py:344`, `Builds/CharacterCreator/Registry.py:399`, `Builds/CharacterCreator/Registry.py:454`, `Builds/CharacterCreator/Registry.py:555`, `Builds/CharacterCreator/Registry.py:575`, `Builds/CharacterCreator/Registry.py:590`, `Builds/CharacterCreator/Registry.py:713`, `Builds/CharacterCreator/Ui.py:416`
+
+What: Registry.classes(), subclasses() and species() wrap each importlib.import_module in `except Exception: continue`; name_to_import() does the same per feature module and `except Exception: pass` for the invocations module; level_params() and signature_params() turn a failing typing.get_type_hints into `hints = {}`. Ui._instantiate_from_expr returns None on any import or constructor error.
+
+Why fragile: a new subclass with a typo, a circular import or a module-level error doesn't fail anywhere: it is just missing from the subclass dropdown (or a whole class from the class dropdown). A feature module that fails drops out of name_to_import, so the codegen writes a build that uses e.g. `Maneuvers.PrecisionAttack()` without importing it, and the generated file fails with NameError when it's built, far from the cause. A failing get_type_hints leaves string annotations, so resolve_annotation falls back to a raw text editor instead of a dropdown, again silently.
+
+Fix: let import errors raise (the Creator can't offer a coherent choice list with a broken content module anyway), or collect them into a `registry.load_errors: list[str]` that the window shows once at startup and the round-trip test asserts is empty. Same for get_type_hints: let it raise; an unresolvable annotation is a bug in the content class.
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+- 2026-12-14 main-session: marked in-progress
+- 2026-12-14 main-session: marked fixed; Registry.classes/subclasses/species/name_to_import import their modules without a catch, and level_params/signature_params let get_type_hints raise (checked first: every CharacterContent module imports and every content class's hints resolve; the only __init__ hints that don't are six internal Model attrs classes the Creator never offers). Ui._instantiate_from_expr lets import errors raise, catches only SyntaxError on parse, and keeps the constructor catch with a comment: the description updates while parameters are half-filled.
+
+### CS-036 · Each scraper has its own copy of the fetch-with-retry loop; the copies have drifted and none sets a request timeout
+- **Status:** fixed · 2026-12-14 · uncommitted
+- **Kind:** duplication
+- **Area:** content-scraper
+- **Where:** `Scrapers/AideddSpellScraper.py:161`, `Scrapers/DnD2024SpellScraper.py:343`, `Scrapers/DnD5eSpellScraper.py:325`, `Scrapers/WikiDotClassScraper.py:101`, `Scrapers/WikiDotSubclassScraper2014.py:229`, `Scrapers/WikiDotSubclassScraper2024.py:89`, `Scrapers/DnD2024SpellScraper.py:123`
+
+What: six scrapers write the same `for attempt in range(max_retries): try: parser.fetch() ... except (...): time.sleep(2**attempt)` function, the same ThreadPoolExecutor/tqdm __main__ loop, and (four of them) the same _get_text/_clean_field helpers. They already differ: only DnD2024SpellScraper raises HTTPError for a 5xx so it is retried; the others treat a server error as a parse failure. Every `requests.get(...)` in Scrapers/ is called without `timeout=`, so the `requests.exceptions.Timeout` all six catch is never raised.
+
+Why fragile: a fix to one scraper's networking (the 5xx retry, a timeout, a User-Agent) doesn't reach the others, and a stalled connection hangs a worker thread for good instead of being retried, so a full re-scrape can stop near the end with no error.
+
+Fix: a Scrapers/_http.py with `get_page(url, *, retries=3, timeout=30) -> BeautifulSoup` (5xx and connection errors retried with backoff, 404 raised as-is) and `run_parallel(names, fetch, workers=4) -> (results, failed)`, used by every scraper; the shared text helpers go there too.
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+- 2026-12-14 main-session: marked in-progress
+- 2026-12-14 main-session: marked fixed; Scrapers/ScraperTools.py holds get_page (30 s timeout; connection errors, timeouts and 5xx retried after 1 s and 2 s, then raised; other statuses returned), fetch_all (the 4-thread tqdm loop, returning results and failures), report_failures, and element_text/labelled_value. All eight scrapers use them; each fetch_* is now a plain call, and DnD2024's own 5xx check is gone. Checked offline with a stubbed requests.get; the content-scraper agent's fetch notes point to the module.
+
 ### CS-039 · Each class's spellcasting ability and caster type are written twice in its base file, and its multiclass builder sets self.subclass twice
 - **Status:** fixed · 2026-12-14 · fe8e51b9
 - **Kind:** duplication
@@ -936,7 +942,7 @@ Fix: one helper next to has_condition in Combat/Effects/modifiers.py, e.g. out_o
 - 2026-12-09 main session (Claude Opus 5.5): marked fixed; Clean-code Arena step 2: arena.at_0_hp and out_of_the_fight read char['hp'] once; movement, reach, ranges' close combat and cover call them. triggers.is_down became has_died in Effects step 3.
 
 ### CS-057 · picker_names takes 'a combat dict or a stat block' and probes the stat block by computed getattr, but no caller passes one
-- **Status:** fixed · 2026-12-14 · uncommitted
+- **Status:** fixed · 2026-12-14 · 0f9e7cd6
 - **Kind:** two-shapes
 - **Area:** combat-simulator
 - **Where:** `Combat/Fight/monster_actions.py:231`, `Combat/Fight/monster_effect_text.py:515`
@@ -953,6 +959,7 @@ Fix: annotate char: dict in both, delete the getattr branch and the 'or a stat b
 - 2026-12-14 main-session: marked open; Premise is wrong: the stat-block branch is live. tests/test_monster_ability_text.py:166 passes an ExtendedCombatantData to read_ability_fields. The fix needs a typed route for that caller (e.g. one function reading the declared section fields), not just deleting the branch.
 - 2026-12-14 main-session: marked in-progress
 - 2026-12-14 main-session: marked fixed; picker_names and read_ability_fields take the combat dict (char: dict), and the stat-block getattr branch is gone. The one stat-block caller, test_monster_ability_text, now passes combatant_from_stat_block(monster) and reads its sections from that dict.
+- 2026-12-14 main-session: marked fixed in 0f9e7cd6
 
 ### CS-058 · generate_monster_cr_distributions reads declared stat-block fields with getattr by literal and computed name (Combat/Tools is outside the guard)
 - **Status:** fixed · 2026-12-13 · uncommitted
@@ -984,7 +991,7 @@ What: _ability_bonus (an ArmorClassBase's added ability modifiers) reads char['A
 - 2026-12-08 main session: marked fixed in 69676af5; ability_modifier_of in Combat/Effects/ability_scores.py, used by armor_class.py and Fight/saves.py
 
 ### CS-060 · The standard actions are text constants, and Movement.after is a str naming one
-- **Status:** fixed · 2026-12-14 · uncommitted
+- **Status:** fixed · 2026-12-14 · 3f82aafe
 - **Kind:** string-for-name
 - **Area:** character-engine-dev
 - **Where:** `Model/Content/StandardActions.py:50`, `Model/Content/CombatModifiers.py:448`, `Combat/Arena/movement.py:52`
@@ -995,6 +1002,7 @@ DODGE, DASH, DISENGAGE, ... are plain text constants, and Movement.after: str = 
 - 2026-12-09 main session (clean-code Arena step 4): found
 - 2026-12-14 main-session: marked in-progress
 - 2026-12-14 main-session: marked fixed; StandardAction StrEnum in Model/Content/StandardAction.py (its own module, as StandardActions imports CombatModifiers). Movement.after is StandardAction | None, decoded through _ENUMS, and MOVEMENT_AFTER is built from members. take_actions, STANDARD_ACTION_RULES and _action take members, and every user moved off the text constants. CombatCondition keeps a StandardAction as its text, as it does a Condition. HIDDEN stays a text constant: it's a badge, not an action.
+- 2026-12-14 main-session: marked fixed in 3f82aafe
 
 ### CS-061 · areas.side_name reads a wall's direction from cell coordinates, the one place outside geometry that does
 - **Status:** fixed · 2026-12-14 · 8b455d5d

@@ -1,7 +1,11 @@
+import sys
+from pathlib import Path
 from typing import TextIO
 
-import requests
 from bs4 import BeautifulSoup
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ScraperTools import element_text, get_page
 
 
 class InvocationNotFoundError(Exception):
@@ -38,7 +42,7 @@ class InvocationParser:
 
     def fetch(self):
         """Download the invocation page HTML and prepare the soup object."""
-        response = requests.get(self.url)
+        response = get_page(self.url)
         response.raise_for_status()
         self.soup = BeautifulSoup(response.text, "html.parser")
         self.col1 = self.soup.find("div", class_="col1")
@@ -54,14 +58,14 @@ class InvocationParser:
             )
 
     def get_name(self):
-        return self._get_text(self.col1.find("h1"))
+        return element_text(self.col1.find("h1"))
 
     def get_description(self):
-        return self._get_text(self.col1.find("div", class_="description"))
+        return element_text(self.col1.find("div", class_="description"))
 
     def get_prerequisite(self):
         return (
-            self._get_text(self.col1.find("div", class_="prerequis"))
+            element_text(self.col1.find("div", class_="prerequis"))
             .split("Prerequisite: ")[-1]
             .strip()
         )
@@ -73,15 +77,7 @@ class InvocationParser:
         return int(prerequisite.split("Level ")[-1].strip().split("+")[0])
 
     def get_source(self):
-        return self._get_text(self.col1.find("div", class_="source"))
-
-    def _get_text(self, element):
-        return element.get_text(" ", strip=True) if element else ""
-
-    def _clean_field(self, div):
-        """Remove the bold label part (e.g. 'Casting Time:') and return just the value."""
-        text = self._get_text(div)
-        return text.split(":", 1)[-1].strip() if ":" in text else text
+        return element_text(self.col1.find("div", class_="source"))
 
     def to_dict(self):
         """Return all invocation info as a dictionary."""

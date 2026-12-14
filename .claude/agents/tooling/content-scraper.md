@@ -74,8 +74,8 @@ Index/list pages are how you enumerate all slugs of a type before fetching each 
 
 ## Fetch mechanics
 
-- Concurrency: `ThreadPoolExecutor(max_workers=4)` + `tqdm` progress bar, matching the existing scrapers. Wikidot and aidedd are shared hosts — don't raise worker count without a reason.
-- Retry only on `ConnectionError`/`Timeout` with exponential backoff (`2**attempt`) — never retry a 404, that means the slug is wrong, not that the request is transient. Treat a source-specific "not found" exception (`SpellNotFoundError`, etc.) as a normal skip in bulk runs, not a crash — report the skip count at the end instead.
+- Fetch through [Scrapers/ScraperTools.py](../../../Scrapers/ScraperTools.py), never `requests.get` directly: `get_page(url)` has the 30 s timeout and retries a connection error, a timeout or a 5xx with backoff, and returns any other status (a 404 means the slug is wrong: never retried). `fetch_all(items, fetch, description)` runs a bulk fetch in 4 threads with a `tqdm` bar and returns `(results, failures)`; `report_failures(failures)` prints them. Its `element_text`/`labelled_value` read text out of the soup. Wikidot and aidedd are shared hosts — don't raise `WORKERS` without a reason.
+- Treat a source-specific "not found" exception (`SpellNotFoundError`, etc.) as a normal skip in bulk runs, not a crash — report the skip count at the end instead.
 - If a name-derived slug might not match the site's actual slug, try known slugify variants in order (see `_slugify1`/`_slugify2` in `DnD2024SpellScraper.py`/`DnD5eSpellScraper.py`) and take the first that returns 200. On dnd5e, try a discovery-captured slug first (see UA note above) before falling back to slugify variants.
 
 ## The spell data pipeline (output + downstream regeneration)

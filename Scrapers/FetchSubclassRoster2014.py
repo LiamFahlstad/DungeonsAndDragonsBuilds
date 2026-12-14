@@ -7,15 +7,12 @@ Usage: python Scrapers/FetchSubclassRoster2014.py
 """
 
 import sys
-from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-from tqdm import tqdm
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ScraperTools import fetch_all, report_failures
 from WikiDotSubclassScraper2014 import (
     OUTPUT_DIR,
-    SubclassParser,
     discover_all_subclasses,
     fetch_subclass,
     resolve_subclass_page_ref,
@@ -70,22 +67,7 @@ if __name__ == "__main__":
     # could in principle resolve to the same page_ref).
     page_refs = sorted(set(resolved.values()))
 
-    results: dict[str, SubclassParser] = {}
-    fetch_failed: list[str] = []
-
-    MAX_WORKERS = 4
-    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
-        futures = {executor.submit(fetch_subclass, page): page for page in page_refs}
-        for future in tqdm(
-            as_completed(futures), total=len(futures), desc="Fetching subclasses"
-        ):
-            page_ref = futures[future]
-            try:
-                _, parser = future.result()
-                results[page_ref] = parser
-            except Exception as e:
-                print(f"  FAILED {page_ref}: {e}")
-                fetch_failed.append(page_ref)
+    results, failures = fetch_all(page_refs, fetch_subclass, "Fetching subclasses")
 
     # slug_to_filename() drops the class prefix (e.g. "barbarian:wild-magic" and
     # "sorcerer:wild-magic" both -> "wild_magic.txt"); disambiguate any such
@@ -110,7 +92,7 @@ if __name__ == "__main__":
     print(f"Requested: {len(roster)}")
     print(f"Resolved: {len(resolved)}")
     print(f"Fetched+written: {len(results)}")
-    print(f"Fetch failures ({len(fetch_failed)}): {', '.join(fetch_failed)}")
+    report_failures(failures)
     if unresolved:
         print(f"Unresolved ({len(unresolved)}):")
         for class_name, display_name in unresolved:

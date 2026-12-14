@@ -1,12 +1,13 @@
 import json
 import re
-import time
-from concurrent.futures import ThreadPoolExecutor, as_completed
+import sys
+from pathlib import Path
 from typing import TextIO
 
-import requests
 from bs4 import BeautifulSoup, Tag
-from tqdm import tqdm
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ScraperTools import fetch_all, get_page, report_failures
 
 BASE_URL = "https://dnd2024.wikidot.com/"
 
@@ -43,7 +44,7 @@ def normalize_spell_name(name: str) -> str:
 def fetch_all_spell_names() -> list[str]:
     """Fetch all spell names from http://dnd2024.wikidot.com/spell:all."""
     url = f"{BASE_URL}spell:all"
-    response = requests.get(url)
+    response = get_page(url)
     response.raise_for_status()
     soup = BeautifulSoup(response.text, "html.parser")
 
@@ -120,13 +121,8 @@ class DnD2024SpellParser:
         for slugify in slugygifies:
             spell_name_slug = slugify(self.original_name)
             self.url = f"{BASE_URL}spell:{spell_name_slug}"
-            response = requests.get(self.url)
+            response = get_page(self.url)
             last_status = response.status_code
-            if response.status_code >= 500:
-                # Server hiccup, not a wrong slug: let fetch_spell retry.
-                raise requests.exceptions.HTTPError(
-                    f"HTTP {response.status_code} for {self.url}", response=response
-                )
             if response.status_code == 200:
                 self.soup = BeautifulSoup(response.text, "html.parser")
                 break
@@ -309,9 +305,6 @@ class DnD2024SpellParser:
             return first_text[len("Source:") :].strip()
         return None
 
-    def _get_text(self, element):
-        return element.get_text(" ", strip=True) if element else ""
-
     def to_dict(self):
         """Return all spell info as a dictionary."""
         level_school = self.get_level_and_school()
@@ -340,22 +333,10 @@ class DnD2024SpellParser:
             file.write(f"{key.title().replace('_', ' ')}: {value}\n")
 
 
-def fetch_spell(spell_name: str, max_retries: int = 3) -> tuple[str, dict]:
-    last_exc: Exception | None = None
-    for attempt in range(max_retries):
-        try:
-            spell = DnD2024SpellParser(spell_name)
-            spell.fetch()
-            return spell_name, spell.to_dict()
-        except (
-            requests.exceptions.ConnectionError,
-            requests.exceptions.Timeout,
-            requests.exceptions.HTTPError,  # only raised for 5xx, see fetch()
-        ) as e:
-            last_exc = e
-            if attempt < max_retries - 1:
-                time.sleep(2**attempt)
-    raise last_exc or RuntimeError(f"fetch_spell({spell_name!r}) failed")
+def fetch_spell(spell_name: str) -> dict:
+    spell = DnD2024SpellParser(spell_name)
+    spell.fetch()
+    return spell.to_dict()
 
 
 if __name__ == "__main__":
@@ -363,30 +344,7 @@ if __name__ == "__main__":
     spells = fetch_all_spell_names()
     print(f"Found {len(spells)} spells.")
 
-    results: dict[str, dict] = {}
-    failed: list[str] = []
-
-    MAX_WORKERS = 4
-
-    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
-        futures = {
-            executor.submit(fetch_spell, spell_name): spell_name
-            for spell_name in spells
-        }
-
-        for future in tqdm(
-            as_completed(futures),
-            total=len(futures),
-            desc="Fetching spells",
-        ):
-            spell_name = futures[future]
-            try:
-                name, data = future.result()
-                results[name] = data
-            except Exception as e:
-                print(f"  FAILED {spell_name}: {e}")
-                failed.append(spell_name)
-
+    results, failures = fetch_all(spells, fetch_spell, "Fetching spells")
     sorted_results = dict(sorted(results.items()))
 
     out_path = "CharacterContent/Spells/spells_dnd2024.json"
@@ -394,5 +352,4 @@ if __name__ == "__main__":
         json.dump(sorted_results, f, indent=4, ensure_ascii=False)
 
     print(f"\nWrote {len(sorted_results)} spells -> {out_path}")
-    if failed:
-        print(f"Failed ({len(failed)}): {', '.join(failed)}")
+    report_failures(failures)

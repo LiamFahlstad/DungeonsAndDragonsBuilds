@@ -1,13 +1,10 @@
 import sys
-import time
-from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-import requests
 from bs4 import BeautifulSoup
-from tqdm import tqdm
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ScraperTools import fetch_all, get_page, report_failures
 from WikiDotPageRenderer import render_content_lines
 
 BASE_URL = "https://dnd2024.wikidot.com/"
@@ -35,7 +32,7 @@ class SubclassParser:
 
     def fetch(self):
         """Download the subclass page HTML and prepare the soup object."""
-        response = requests.get(self.url)
+        response = get_page(self.url)
 
         self.soup = BeautifulSoup(response.text, "html.parser")
         self.content = self.soup.find("div", id="page-content")
@@ -86,18 +83,10 @@ def slug_to_filename(page_ref: str) -> str:
     return slug.replace("-", "_") + ".txt"
 
 
-def fetch_subclass(page_ref: str, max_retries: int = 3) -> tuple[str, SubclassParser]:
-    last_exc: Exception | None = None
-    for attempt in range(max_retries):
-        try:
-            parser = SubclassParser(page_ref)
-            parser.fetch()
-            return page_ref, parser
-        except (requests.exceptions.ConnectionError, requests.exceptions.Timeout) as e:
-            last_exc = e
-            if attempt < max_retries - 1:
-                time.sleep(2**attempt)
-    raise last_exc or RuntimeError(f"fetch_subclass({page_ref!r}) failed")
+def fetch_subclass(page_ref: str) -> SubclassParser:
+    parser = SubclassParser(page_ref)
+    parser.fetch()
+    return parser
 
 
 DEFAULT_PAGES = [
@@ -113,26 +102,7 @@ OUTPUT_DIR = REPO_ROOT / "SourceTexts" / "SubclassTexts2024"
 if __name__ == "__main__":
     pages = sys.argv[1:] if len(sys.argv) > 1 else DEFAULT_PAGES
 
-    results: dict[str, SubclassParser] = {}
-    failed: list[str] = []
-
-    MAX_WORKERS = 4
-
-    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
-        futures = {executor.submit(fetch_subclass, page): page for page in pages}
-
-        for future in tqdm(
-            as_completed(futures),
-            total=len(futures),
-            desc="Fetching subclasses",
-        ):
-            page_ref = futures[future]
-            try:
-                _, parser = future.result()
-                results[page_ref] = parser
-            except Exception as e:
-                print(f"  FAILED {page_ref}: {e}")
-                failed.append(page_ref)
+    results, failures = fetch_all(pages, fetch_subclass, "Fetching subclasses")
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     for page_ref, parser in results.items():
@@ -140,5 +110,4 @@ if __name__ == "__main__":
         parser.write_to_path(out_path)
         print(f"Wrote {page_ref} -> {out_path}")
 
-    if failed:
-        print(f"Failed ({len(failed)}): {', '.join(failed)}")
+    report_failures(failures)
