@@ -14,6 +14,7 @@ from Combat.Fight.monster_actions import (
     parse_action,
 )
 from Combat.Fight.monster_effect_text import read_ability_fields
+from Combat.Fight.new_combatant import combatant_from_stat_block
 from Combat.Tools.monster_enum_format import format_ability_list
 from Model.Creatures.Combatants import ExtendedCombatantData
 from Model.Creatures.MonsterAbilities import MonsterAbility, MonsterCast
@@ -161,9 +162,10 @@ def test_every_abilitys_fields_say_what_its_text_says():
     too (generate_monsters.py writes them; a homebrew one, by hand)."""
     wrong = {}
     for monster in _stat_blocks():
+        char = combatant_from_stat_block(monster)
         for section in ABILITY_SECTIONS:
-            for ability in getattr(monster, section, None) or []:
-                said = {**DEFAULTS, **read_ability_fields(monster, ability, section)}
+            for ability in char.get(section) or []:
+                said = {**DEFAULTS, **read_ability_fields(char, ability, section)}
                 has = {name: getattr(ability, name) for name in ABILITY_FIELDS}
                 if has != said:
                     wrong[f"{monster.combatant_type}: {ability.name}"] = {

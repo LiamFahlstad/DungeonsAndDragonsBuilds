@@ -509,10 +509,10 @@ def read_ability_effects(
     return read_effects(ability.name, ability.description)
 
 
-def read_ability_fields(char, ability: MonsterAbility, section: str) -> dict:
+def read_ability_fields(char: dict, ability: MonsterAbility, section: str) -> dict:
     """What `ability`'s name and text say its MonsterAbility fields are
-    (Model/Creatures/MonsterAbilityText.py), as one of char's `section`:
-    only the ones it gives. `char` is a combat dict or a stat block."""
+    (Model/Creatures/MonsterAbilityText.py), as one of the combat dict
+    char's `section`: only the ones it gives."""
     name, description = ability.name, ability.description
     effects = ability.combat_effects
     if effects:

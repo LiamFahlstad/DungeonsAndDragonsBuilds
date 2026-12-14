@@ -232,17 +232,11 @@ ABILITY_SECTIONS = (
 )
 
 
-def picker_names(char) -> set[str]:
+def picker_names(char: dict) -> set[str]:
     """The names, lowercased and without their "(Recharge ...)", of the
     abilities the picker knows by name, which another can use (its action
-    sections' and the traits with combat effects written on them).
-    `char` is a combat dict or a stat block."""
-
-    def get(key):
-        if isinstance(char, dict):
-            return char.get(key) or []
-        return getattr(char, key, None) or []
-
-    abilities = [a for key, _ in ACTION_SECTIONS for a in get(key)]
-    abilities += [t for t in get("traits") if t.combat_effects]
+    sections' and the traits with combat effects written on them), of the
+    combat dict `char`."""
+    abilities = [a for key, _ in ACTION_SECTIONS for a in char.get(key) or []]
+    abilities += [t for t in char.get("traits") or [] if t.combat_effects]
     return {name_alone(a.name).lower() for a in abilities}
