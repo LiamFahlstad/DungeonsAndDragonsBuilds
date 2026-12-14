@@ -162,9 +162,9 @@ Hand-made monsters go in `Combat/Monsters/CR_<x>/monsters_homebrew.py`.
 
 | Command | Output |
 |---|---|
-| `python Scrapers/DnD2024SpellScraper.py` | `CharacterContent/Spells/spells_dnd2024.json` |
-| `python Scrapers/DnD5eSpellScraper.py` | `CharacterContent/Spells/spells_dnd5e.json` |
-| `python Scrapers/AideddSpellScraper.py` | `CharacterContent/Spells/spells_aidedd.json` (for names already in the two files above) |
+| `python -m Scrapers.DnD2024SpellScraper` | `CharacterContent/Spells/spells_dnd2024.json` |
+| `python -m Scrapers.DnD5eSpellScraper` | `CharacterContent/Spells/spells_dnd5e.json` |
+| `python -m Scrapers.AideddSpellScraper` | `CharacterContent/Spells/spells_aidedd.json` (for names already in the two files above) |
 | `python -m CharacterContent.Spells.SpellClassConverter --name <spell>` (or `--described`, `--level N`, `--all`; `--dry-run`) | Turns spells' JSON into classes in `CharacterContent/Spells/SpellClasses/`, which the factory then uses; checks each against its JSON. Every spell is a class: this is for a spell scraped since. Skips spells that have a class |
 | `python -m CharacterContent.Spells.SpellClassConverter --drift` | **Run after any spell re-scrape.** Lists spell classes whose scraped record changed since they were converted, and how their rules now differ; merge by hand, then `--accept <spell>` (repeatable) re-stamps the class |
 | `python Presentation/SpellCompendium.py` | `CharacterContent/Spells/AllSpells.html` (every spell, grouped by level) |
@@ -173,12 +173,12 @@ Hand-made monsters go in `Combat/Monsters/CR_<x>/monsters_homebrew.py`.
 
 | Command | Output |
 |---|---|
-| `python Scrapers/WikiDotSubclassScraper2024.py [class:slug …]` | `SourceTexts/SubclassTexts2024/` (e.g. `paladin:oath-of-the-ancients`). Without arguments it uses the built-in list |
-| `python Scrapers/WikiDotSubclassScraper2014.py [class:slug …]` | `SourceTexts/SubclassTexts2014/` (e.g. `druid:spores`) |
-| `python Scrapers/FetchSubclassRoster2014.py` | Fetches every subclass listed in `Scrapers/subclasses2014.txt` into `SourceTexts/SubclassTexts2014/` |
-| `python Scrapers/WikiDotClassScraper.py [class:main …]` | `SourceTexts/ClassTexts/` |
-| `python Scrapers/InvocationScrapers.py` | Regenerates `CharacterContent/Invocations/Definitions.py` |
-| `python Scrapers/GenerateClassHandouts.py` | `Output/ClassHandouts/index.html` + one page per 2024 class |
+| `python -m Scrapers.WikiDotSubclassScraper2024 [class:slug …]` | `SourceTexts/SubclassTexts2024/` (e.g. `paladin:oath-of-the-ancients`). Without arguments it uses the built-in list |
+| `python -m Scrapers.WikiDotSubclassScraper2014 [class:slug …]` | `SourceTexts/SubclassTexts2014/` (e.g. `druid:spores`) |
+| `python -m Scrapers.FetchSubclassRoster2014` | Fetches every subclass listed in `Scrapers/subclasses2014.txt` into `SourceTexts/SubclassTexts2014/` |
+| `python -m Scrapers.WikiDotClassScraper [class:main …]` | `SourceTexts/ClassTexts/` |
+| `python -m Scrapers.InvocationScrapers` | Regenerates `CharacterContent/Invocations/Definitions.py` |
+| `python -m Scrapers.GenerateClassHandouts` | `Output/ClassHandouts/index.html` + one page per 2024 class |
 | `cd CharacterContent && python Features/FeatureGeneration/GenerateFeatures.py` | Turns `Input.txt` ("Level N: Name" + text) into Feature class stubs in `Output.py` |
 
 ---

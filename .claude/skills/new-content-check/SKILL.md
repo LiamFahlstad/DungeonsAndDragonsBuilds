@@ -64,7 +64,7 @@ Exit status is 1 when anything tracked is new, removed or moved, else 0.
 ## After a run
 
 1. **Report** what's new (name, page, source/group) to the user. Don't scrape or implement anything unless asked.
-2. **Scraping**: subclass text via `python Scrapers/WikiDotSubclassScraper2024.py <class:slug>` (writes `SourceTexts/SubclassTexts2024/`). New spells via the spell pipeline (`content-scraper`). A new kind of index or page is `content-scraper` work too.
+2. **Scraping**: subclass text via `python -m Scrapers.WikiDotSubclassScraper2024 <class:slug>` (writes `SourceTexts/SubclassTexts2024/`). New spells via the spell pipeline (`content-scraper`). A new kind of index or page is `content-scraper` work too.
 3. **Implementing**: a new subclass goes to `subclass-implementer`, which takes the scraped text; species and feats go to `character-engine-dev`; a new tool to `equipment-inventory`. Apply the CLAUDE.md rules: a 2014 subclass with a 2024 reprint is not added, and so on.
 4. **Accept** with `--update` once the user has seen the report, so the next run only shows what is newer. Commit `baseline_2024.json` with the work that changed it.
 

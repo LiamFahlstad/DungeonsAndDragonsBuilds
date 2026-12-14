@@ -3,15 +3,13 @@ Scrapers/subclasses2014.txt against dnd5e.wikidot.com's discovered subclass
 pages (see discover_all_subclasses() in WikiDotSubclassScraper2014.py), fetch
 every match, and write it to SourceTexts/SubclassTexts2014/.
 
-Usage: python Scrapers/FetchSubclassRoster2014.py
+Usage: python -m Scrapers.FetchSubclassRoster2014
 """
 
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from ScraperTools import fetch_all, report_failures
-from WikiDotSubclassScraper2014 import (
+from Scrapers.ScraperTools import fetch_all, report_failures
+from Scrapers.WikiDotSubclassScraper2014 import (
     OUTPUT_DIR,
     discover_all_subclasses,
     fetch_subclass,

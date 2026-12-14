@@ -4,7 +4,7 @@ subclasses: flavor text (from SourceTexts), a hand-written mechanical summary,
 and every class/subclass feature (pulled live from the Feature classes so it
 never drifts from the actual character-sheet code).
 
-Run: python Scrapers/GenerateClassHandouts.py
+Run: python -m Scrapers.GenerateClassHandouts
 Output: Output/ClassHandouts/index.html + one file per class.
 """
 
@@ -12,14 +12,12 @@ import importlib
 import inspect
 import io
 import re
-import sys
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
 from typing import Optional
 
 REPO = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO))
 
 from Model.Content.Feature import Feature
 from Core.Definitions import Ability, CharacterClass, Skill

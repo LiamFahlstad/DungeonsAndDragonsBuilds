@@ -1,11 +1,8 @@
-import sys
-from pathlib import Path
 from typing import TextIO
 
 from bs4 import BeautifulSoup
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from ScraperTools import element_text, get_page
+from Scrapers.ScraperTools import element_text, get_page
 
 
 class InvocationNotFoundError(Exception):

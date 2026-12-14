@@ -1,13 +1,10 @@
 import json
 import re
-import sys
-from pathlib import Path
 from typing import TextIO
 
 from bs4 import BeautifulSoup, Tag
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from ScraperTools import fetch_all, get_page, report_failures
+from Scrapers.ScraperTools import fetch_all, get_page, report_failures
 
 BASE_URL = "https://dnd5e.wikidot.com/"
 
