@@ -39,6 +39,8 @@ from .row_notes import effect_notes
 
 
 def with_modifier(roll: DamageRoll, modifier: int) -> DamageRoll:
+    """`roll` with `modifier` added: a roll of no dice becomes the modifier
+    alone, never below 0."""
     if roll.dice.is_zero:
         # The modifier alone (Green-Flame Blade's fire before level 5).
         return attr.evolve(roll, dice=Dice(bonus=max(modifier, 0)))
@@ -46,6 +48,8 @@ def with_modifier(roll: DamageRoll, modifier: int) -> DamageRoll:
 
 
 def character_level(char: dict) -> int:
+    """char's character level, its class levels summed (0 for a stat block
+    with none), which a cantrip's dice and a feature's uses go by."""
     return sum((char.get("class_levels") or {}).values())
 
 

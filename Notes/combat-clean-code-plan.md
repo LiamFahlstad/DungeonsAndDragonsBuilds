@@ -205,7 +205,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Picker | 5 | Types for the parameters | **Done** 2026-12-14 (R52) |
 | Picker | 6 | Text built from values | **Done** 2026-12-14 (R53) |
 | Picker | 7 | The described row in named parts | **Done** 2026-12-14: `described_option` 166 → 113 lines, off the ratchet |
-| Picker | 8 | Docstrings say what and when | Not started |
+| Picker | 8 | Docstrings say what and when | **Done** 2026-12-14 |
 | Picker | 9 | Close the area: full suite, review, smells | Not started |
 
 ## Area: Combat/Effects/
@@ -2159,7 +2159,13 @@ picker and structure tests pass, pyright clean on `Combat/`.
 **Goal:** K10, and the module headers say what each module holds.
 
 **Verify:** the syntax trees are identical but for docstrings; tests.
-**Status:** not started.
+**Status:** done 2026-12-14. The plan history is gone from the package's
+docstrings and comments (arena steps 21, 22 and 24, 6.9, 9.11, DI-121, Q42,
+the plan path, "moved out of effect_options.py"), and `row_notes`'s header
+names `described.described_option` instead of its old path. The eight
+functions without a docstring that aren't a `__repr__` or a one-line
+closure have one. A scratchpad script compared every module's syntax tree,
+docstrings left out, with the one before: all 13 identical.
 
 ### Step 9: Close the area
 

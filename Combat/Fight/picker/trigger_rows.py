@@ -1,7 +1,7 @@
 """The rows Combat/Effects/triggers.py asks about, as the picker builds them
 (effect_options.triggered_rows): what one does, in a line for the pop-up,
 and which of a spell's castings is asked when a feature's row casts it free.
-Moved out of effect_options.py (at its line cap). Nothing here imports Qt."""
+Nothing here imports Qt."""
 
 from dataclasses import replace
 
@@ -184,7 +184,7 @@ def free_castings_first(rows: list[TriggerRow]) -> list[TriggerRow]:
     """rows with one of a spell's castings where a feature's row casts it
     too (Magic Initiate's free Shield): while the free one has a use left,
     it's the one asked; once it's spent, the spell's own, with a slot, and
-    the spent one isn't said (Q42) since the spell is still offered. The
+    the spent one isn't said since the spell is still offered. The
     picker still has both."""
 
     def option_of(row: TriggerRow) -> EffectOption | None:

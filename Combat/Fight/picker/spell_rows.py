@@ -55,6 +55,8 @@ def _gain_note(gain: HitPointGain, level: int, modifier: int | None) -> str:
 
 
 def _spell_save_dc(spell: Spell, char: dict) -> int | None:
+    """char's save DC for `spell`, with the ability it casts it with if its
+    sheet says; else char's known spell save DC (None if not known)."""
     sheet = char.get("_stat_block")
     if sheet is not None and spell.spell_casting_ability is not None:
         return sheet.calculate_difficulty_class_for_ability(spell.spell_casting_ability)
@@ -62,6 +64,9 @@ def _spell_save_dc(spell: Spell, char: dict) -> int | None:
 
 
 def _spell_attack_bonus(spell: Spell, char: dict) -> int | None:
+    """char's attack bonus for `spell`, with the ability it casts it with if
+    its sheet says; else char's known spell attack bonus (None if not
+    known)."""
     sheet = char.get("_stat_block")
     if sheet is not None and spell.spell_casting_ability is not None:
         return sheet.calculate_attack_bonus_for_ability(spell.spell_casting_ability)
@@ -252,9 +257,11 @@ def _text_spell_option(spell: Spell, who: dict, cast_at: int | None) -> EffectOp
 
 
 def spell_named(name: str) -> Spell | None:
+    """The spell of that name, in any case; None for no such spell."""
     return _spells_by_name().get(name.lower())
 
 
 @lru_cache(maxsize=1)
 def _spells_by_name() -> dict[str, Spell]:
+    """Every spell, keyed by its name in lower case; read once."""
     return {spell.name.lower(): spell for spell in SpellFactory.all_spells()}

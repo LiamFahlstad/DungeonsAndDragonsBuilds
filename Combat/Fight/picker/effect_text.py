@@ -256,6 +256,7 @@ class EffectText:
 
 
 def _last_sentence(text: str) -> str:
+    """The last sentence of `text` (all of it when it has one)."""
     return _SENTENCE_END.split(text)[-1]
 
 

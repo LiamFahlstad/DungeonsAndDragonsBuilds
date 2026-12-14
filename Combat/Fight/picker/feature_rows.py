@@ -65,6 +65,8 @@ def row_uses_most(char: dict, name: str) -> int | None:
 
 
 def _feature_duration(feature: Feature) -> int | None:
+    """How long using `feature` lasts, in seconds; None when its activation
+    says no duration, or one that isn't a number of seconds."""
     seconds = feature.activation.duration_to_seconds() if feature.activation else None
     return seconds if isinstance(seconds, int) else None
 
@@ -166,7 +168,7 @@ def described_feature_options(
         if effect.spends_use:
             # A use of the parent takes its action too (Radiance of the
             # Dawn, Channel Divinity's Magic action); a row that spends none
-            # of it (Frenzy, Relentless Rage) costs only its own (DI-121).
+            # of it (Frenzy, Relentless Rage) costs only its own.
             action_cost = action_cost or feature_action_cost(parent)
         if dc is None and sheet is not None:
             dc = parent.calculate_dc(sheet)

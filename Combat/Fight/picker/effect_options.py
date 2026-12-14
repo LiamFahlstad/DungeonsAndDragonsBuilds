@@ -158,9 +158,8 @@ def opportunity_attack_row(char: dict) -> str:
 
 
 def area_effect_row(char: dict, pick: str) -> str:
-    """The picker row a kept area's prompt starts with picked (arena step
-    24): a row of its own pick's that spends nothing and rolls or deals
-    something ("Spirit Guardians: damage", the badge's damage row), else
+    """The picker row a kept area's prompt starts with picked: a row of
+    its own pick's that spends nothing and rolls or deals something ("Spirit Guardians: damage", the badge's damage row), else
     the pick itself (Moonbeam's one row, its cost left out by the dialog)."""
     if not pick:
         return ""

@@ -1,11 +1,10 @@
 """A character's weapon rows in the Custom Effect picker, and a spell's rows
 for an attack with the weapon used in its casting (CombatEffect.weapon:
-True Strike, Green-Flame Blade, Booming Blade; Notes/combat-effects-plan/,
-step 9.11), or a feature's for an attack with one of its owner's weapons
-(Retaliation's) or the one just used (Horde Breaker's: each weapon's row
-comes after that weapon's attacks only). Moved out of effect_options.py,
-which builds every other row and calls these. Nothing here is rolled or
-spent, and nothing imports Qt.
+True Strike, Green-Flame Blade, Booming Blade), or a feature's for an
+attack with one of its owner's weapons (Retaliation's) or the one just used
+(Horde Breaker's: each weapon's row comes after that weapon's attacks only).
+effect_options builds every other row and calls these. Nothing here is
+rolled or spent, and nothing imports Qt.
 
 A spell's weapon row is the spell's row (its cost, its Concentration, its
 badges and later steps) with the weapon's attack bonus and damage, and the
@@ -60,8 +59,8 @@ def _shove_options(
 ) -> list[EffectOption]:
     """An Unarmed Strike's Grapple and Shove, a row for each choice
     (Model/Content/UnarmedStrikeEffects.py): "Unarmed Strike: Shove (push)"
-    moves its target 5 feet on the battle map (arena step 21), and the
-    Grapple's target names its grappler (step 22). Each is one of the
+    moves its target 5 feet on the battle map, and the Grapple's target
+    names its grappler. Each is one of the
     Attack action's attacks, costing the Action as the weapon's row does."""
     if not weapon.is_unarmed_strike:
         return []
@@ -84,7 +83,7 @@ def _mastery_options(
 ) -> list[EffectOption]:
     """The row of the weapon's mastery property, if char has its mastery
     (Model/Content/WeaponMasteryEffects.py): "Longsword: Sap", which the
-    simulator applies or asks about as the weapon hits or misses (6.9). It
+    simulator applies or asks about as the weapon hits or misses. It
     spends nothing: the attack did. Its summary says when, as a monster's
     rider's does ("on a hit, deals damage")."""
     mastery = weapon.mastery
