@@ -248,7 +248,6 @@ class BarbarianMulticlassBuilder(ClassBuilder.MulticlassBuilder):
         subclass: str,
         replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
-        self.subclass = subclass
         super().__init__(
             base_class=CharacterClass.BARBARIAN,
             base_class_level_features=barbarian_level_features,

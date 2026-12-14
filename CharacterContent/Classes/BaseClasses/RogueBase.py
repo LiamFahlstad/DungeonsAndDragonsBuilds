@@ -5,7 +5,7 @@ import attr
 import Core.Definitions as Definitions
 from CharacterContent.Classes.BaseClasses import ClassBuilder
 from Model.Grants import Grants
-from Core.Definitions import Ability, CharacterClass, Skill
+from Core.Definitions import CharacterClass, Skill
 from CharacterContent.Features.CharacterFeats import EpicBoon, GeneralFeats
 from CharacterContent.Features.ClassFeatures import SpellSlots
 from CharacterContent.Items import Armor, Weapons
@@ -220,9 +220,6 @@ class RogueCustomStarterClassArgs(ClassBuilder.CustomStarterClassArgs):
                 Weapons.WeaponProficiency.SIMPLE,
                 Weapons.WeaponProficiency.MARTIAL_FINESSE_OR_LIGHT,
             ],
-            spell_casting_ability=(
-                Ability.INTELLIGENCE if caster_type is not None else None
-            ),
             caster_type=caster_type,
             default_pack=Packs.BurglarsPack(),
         )
@@ -238,15 +235,11 @@ class RogueMulticlassBuilder(ClassBuilder.MulticlassBuilder):
         replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
         caster_type: Optional[SpellSlots.CasterType] = None,
     ):
-        self.subclass = subclass
         super().__init__(
             base_class=CharacterClass.ROGUE,
             base_class_level_features=rogue_level_features,
             base_class_level=rogue_level,
             subclass=subclass,
             replace_spells=replace_spells,
-            spell_casting_ability=(
-                Ability.INTELLIGENCE if caster_type is not None else None
-            ),
             caster_type=caster_type,
         )

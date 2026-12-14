@@ -6,10 +6,9 @@ import Core.Definitions as Definitions
 from Model.Grants import Grants
 from CharacterContent.Classes.BaseClasses import ClassBuilder
 from CharacterContent.Features.CharacterFeats import EpicBoon, GeneralFeats
-from CharacterContent.Features.ClassFeatures import SpellSlots
 from CharacterContent.Features.ClassFeatures.Cleric import ClericFeatures
 from CharacterContent.Items import Armor, Packs, Weapons
-from Core.Definitions import Ability, CharacterClass, Skill
+from Core.Definitions import CharacterClass, Skill
 from Model.FeatureGrants import IfParentMissing
 from Model.CharacterSources import SpellSource
 from CharacterContent.Spells import Lists
@@ -330,8 +329,6 @@ class ClericCustomStarterClassArgs(ClassBuilder.CustomStarterClassArgs):
                 Definitions.ArmorType.SHIELD,
             ],
             weapon_proficiencies=[Weapons.WeaponProficiency.SIMPLE],
-            spell_casting_ability=Ability.WISDOM,
-            caster_type=SpellSlots.CasterType.FULL_CASTER,
             default_pack=Packs.PriestsPack(),
         )
 
@@ -345,13 +342,10 @@ class ClericMulticlassBuilder(ClassBuilder.MulticlassBuilder):
         subclass: str,
         replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
-        self.subclass = subclass
         super().__init__(
             base_class=CharacterClass.CLERIC,
             base_class_level_features=cleric_level_features,
             base_class_level=cleric_level,
             subclass=subclass,
             replace_spells=replace_spells,
-            spell_casting_ability=Ability.WISDOM,
-            caster_type=SpellSlots.CasterType.FULL_CASTER,
         )

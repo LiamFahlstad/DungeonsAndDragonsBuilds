@@ -5,12 +5,11 @@ import attr
 import Core.Definitions as Definitions
 from CharacterContent.Classes.BaseClasses import ClassBuilder
 from Model.Grants import Grants
-from Core.Definitions import Ability, CharacterClass, Skill
+from Core.Definitions import CharacterClass, Skill
 from CharacterContent.Features.CharacterFeats import EpicBoon, GeneralFeats
 from CharacterContent.Features.CombatFeatures import FightingStyles
 from CharacterContent.Items import Armor, Weapons
 from CharacterContent.Items import Packs
-from CharacterContent.Features.ClassFeatures import SpellSlots
 from CharacterContent.Features.ClassFeatures.Paladin import PaladinFeatures
 from Model.CharacterSources import SpellSource
 from CharacterContent.Spells import Lists
@@ -264,8 +263,6 @@ class PaladinCustomStarterClassArgs(ClassBuilder.CustomStarterClassArgs):
                 Weapons.WeaponProficiency.SIMPLE,
                 Weapons.WeaponProficiency.MARTIAL,
             ],
-            spell_casting_ability=Ability.CHARISMA,
-            caster_type=SpellSlots.CasterType.HALF_CASTER,
             default_pack=Packs.PriestsPack(),
         )
 
@@ -285,6 +282,4 @@ class PaladinMulticlassBuilder(ClassBuilder.MulticlassBuilder):
             base_class_level=paladin_level,
             subclass=subclass,
             replace_spells=replace_spells,
-            spell_casting_ability=Ability.CHARISMA,
-            caster_type=SpellSlots.CasterType.HALF_CASTER,
         )

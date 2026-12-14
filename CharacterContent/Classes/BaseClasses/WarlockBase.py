@@ -5,11 +5,10 @@ import attr
 import Core.Definitions as Definitions
 from CharacterContent.Classes.BaseClasses import ClassBuilder
 from Model.Grants import Grants
-from Core.Definitions import Ability, CharacterClass, Skill
+from Core.Definitions import CharacterClass, Skill
 from CharacterContent.Features.CharacterFeats import EpicBoon, GeneralFeats
 from CharacterContent.Items import Armor, Weapons
 from CharacterContent.Items import Packs
-from CharacterContent.Features.ClassFeatures import SpellSlots
 from CharacterContent.Features.ClassFeatures.Warlock import WarlockFeatures
 from CharacterContent.Invocations.Definitions import (
     InvocationsLevel0,
@@ -314,8 +313,6 @@ class WarlockCustomStarterClassArgs(ClassBuilder.CustomStarterClassArgs):
             skills=skills,
             armor_proficiencies=[Definitions.ArmorType.LIGHT],
             weapon_proficiencies=[Weapons.WeaponProficiency.SIMPLE],
-            spell_casting_ability=Ability.CHARISMA,
-            caster_type=SpellSlots.CasterType.WARLOCK_CASTER,
             default_pack=Packs.ScholarsPack(),
         )
 
@@ -329,13 +326,10 @@ class WarlockMulticlassBuilder(ClassBuilder.MulticlassBuilder):
         subclass: str,
         replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
-        self.subclass = subclass
         super().__init__(
             base_class=CharacterClass.WARLOCK,
             base_class_level_features=warlock_level_features,
             base_class_level=warlock_level,
             subclass=subclass,
             replace_spells=replace_spells,
-            spell_casting_ability=Ability.CHARISMA,
-            caster_type=SpellSlots.CasterType.WARLOCK_CASTER,
         )

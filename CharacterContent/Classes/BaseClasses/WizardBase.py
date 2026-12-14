@@ -4,11 +4,10 @@ import attr
 
 from CharacterContent.Classes.BaseClasses import ClassBuilder
 from Model.Grants import Grants
-from Core.Definitions import Ability, CharacterClass, Skill
+from Core.Definitions import CharacterClass, Skill
 from CharacterContent.Features.CharacterFeats import EpicBoon, GeneralFeats
 from CharacterContent.Items import Weapons
 from CharacterContent.Items import Packs
-from CharacterContent.Features.ClassFeatures import SpellSlots
 from CharacterContent.Features.ClassFeatures.Wizard import WizardFeatures
 from Model.CharacterSources import SpellSource
 from CharacterContent.Spells import Lists
@@ -282,8 +281,6 @@ class WizardCustomStarterClassArgs(ClassBuilder.CustomStarterClassArgs):
             skills=skills,
             armor_proficiencies=None,
             weapon_proficiencies=[Weapons.WeaponProficiency.SIMPLE],
-            spell_casting_ability=Ability.INTELLIGENCE,
-            caster_type=SpellSlots.CasterType.FULL_CASTER,
             default_pack=Packs.ScholarsPack(),
         )
 
@@ -297,13 +294,10 @@ class WizardMulticlassBuilder(ClassBuilder.MulticlassBuilder):
         subclass: str,
         replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
-        self.subclass = subclass
         super().__init__(
             base_class=CharacterClass.WIZARD,
             base_class_level_features=wizard_level_features,
             base_class_level=wizard_level,
             subclass=subclass,
             replace_spells=replace_spells,
-            spell_casting_ability=Ability.INTELLIGENCE,
-            caster_type=SpellSlots.CasterType.FULL_CASTER,
         )

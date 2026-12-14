@@ -9,6 +9,7 @@ from enum import Enum
 from typing import Mapping, NamedTuple
 
 import Core.Definitions as Definitions
+from Core.Definitions import Ability, CharacterClass
 from Core.Rules import MAX_LEVEL, MIN_LEVEL
 
 
@@ -17,6 +18,40 @@ class CasterType(Enum):
     HALF_CASTER = 2
     WARLOCK_CASTER = 3
     THIRD_CASTER = 4
+
+
+# The ability each class casts its spells with. Fighter, Monk and Rogue cast
+# only through a subclass (Eldritch Knight, Warrior of Mystic Arts, Arcane
+# Trickster), which supplies the caster type; their ability is still the
+# class's.
+CLASS_SPELLCASTING_ABILITY: Mapping[CharacterClass, Ability] = {
+    CharacterClass.ARTIFICER: Ability.INTELLIGENCE,
+    CharacterClass.BARD: Ability.CHARISMA,
+    CharacterClass.CLERIC: Ability.WISDOM,
+    CharacterClass.DRUID: Ability.WISDOM,
+    CharacterClass.FIGHTER: Ability.INTELLIGENCE,
+    CharacterClass.MONK: Ability.WISDOM,
+    CharacterClass.PALADIN: Ability.CHARISMA,
+    CharacterClass.RANGER: Ability.WISDOM,
+    CharacterClass.ROGUE: Ability.INTELLIGENCE,
+    CharacterClass.SORCERER: Ability.CHARISMA,
+    CharacterClass.WARLOCK: Ability.CHARISMA,
+    CharacterClass.WIZARD: Ability.INTELLIGENCE,
+}
+
+# How each spellcasting class's levels count for spell slots. A class missing
+# here casts only through a subclass that passes its own caster type.
+CLASS_CASTER_TYPES: Mapping[CharacterClass, CasterType] = {
+    CharacterClass.ARTIFICER: CasterType.HALF_CASTER,
+    CharacterClass.BARD: CasterType.FULL_CASTER,
+    CharacterClass.CLERIC: CasterType.FULL_CASTER,
+    CharacterClass.DRUID: CasterType.FULL_CASTER,
+    CharacterClass.PALADIN: CasterType.HALF_CASTER,
+    CharacterClass.RANGER: CasterType.HALF_CASTER,
+    CharacterClass.SORCERER: CasterType.FULL_CASTER,
+    CharacterClass.WARLOCK: CasterType.WARLOCK_CASTER,
+    CharacterClass.WIZARD: CasterType.FULL_CASTER,
+}
 
 
 _FULL_CASTER_SLOTS = [
@@ -127,7 +162,7 @@ def get_spell_slots_for_level(level: int, caster_type: CasterType) -> list[int]:
 
 
 def _compute_effective_caster_level(
-    casters: Mapping[Definitions.CharacterClass, CasterType],
+    casters: Mapping[CharacterClass, CasterType],
     level_per_class: Mapping[Definitions.CharacterClass, int],
 ) -> int:
     """The multiclass caster level of every non-Warlock class in `casters`."""
@@ -153,7 +188,7 @@ class SlotTable(NamedTuple):
 
 
 def calculate_spell_slots(
-    casters: Mapping[Definitions.CharacterClass, CasterType],
+    casters: Mapping[CharacterClass, CasterType],
     level_per_class: Mapping[Definitions.CharacterClass, int],
 ) -> SlotTable:
     """The slots of a character with `casters` at `level_per_class`. A caster

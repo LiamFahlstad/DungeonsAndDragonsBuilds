@@ -5,11 +5,10 @@ import attr
 import Core.Definitions as Definitions
 from CharacterContent.Classes.BaseClasses import ClassBuilder
 from Model.CharacterSources import SpellSource
-from Core.Definitions import Ability, CharacterClass, Skill
+from Core.Definitions import CharacterClass, Skill
 from CharacterContent.Features.CharacterFeats import EpicBoon, GeneralFeats
 from CharacterContent.Items import Armor, Weapons
 from CharacterContent.Items import Packs
-from CharacterContent.Features.ClassFeatures import SpellSlots
 from CharacterContent.Features.ClassFeatures.Druid import DruidFeatures
 from Model.Grants import Grants
 from Model.FeatureGrants import IfParentMissing
@@ -313,8 +312,6 @@ class DruidCustomStarterClassArgs(ClassBuilder.CustomStarterClassArgs):
                 Definitions.ArmorType.SHIELD,
             ],
             weapon_proficiencies=[Weapons.WeaponProficiency.SIMPLE],
-            spell_casting_ability=Ability.WISDOM,
-            caster_type=SpellSlots.CasterType.FULL_CASTER,
             default_pack=Packs.ExplorersPack(),
         )
 
@@ -328,13 +325,10 @@ class DruidMulticlassBuilder(ClassBuilder.MulticlassBuilder):
         subclass: str,
         replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
-        self.subclass = subclass
         super().__init__(
             base_class=CharacterClass.DRUID,
             base_class_level_features=druid_level_features,
             base_class_level=druid_level,
             subclass=subclass,
             replace_spells=replace_spells,
-            spell_casting_ability=Ability.WISDOM,
-            caster_type=SpellSlots.CasterType.FULL_CASTER,
         )

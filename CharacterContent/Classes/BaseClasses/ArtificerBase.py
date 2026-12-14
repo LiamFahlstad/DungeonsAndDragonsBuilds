@@ -5,12 +5,11 @@ import attr
 import Core.Definitions as Definitions
 from Model.Grants import Grants
 from CharacterContent.Classes.BaseClasses import ClassBuilder
-from Core.Definitions import Ability, CharacterClass, Skill
+from Core.Definitions import CharacterClass, Skill
 from CharacterContent.Features.CharacterFeats import (
     EpicBoon,
     GeneralFeats,
 )
-from CharacterContent.Features.ClassFeatures import SpellSlots
 from CharacterContent.Features.ClassFeatures.Artificer import ArtificerFeatures
 from CharacterContent.Items import Armor, Weapons
 from CharacterContent.Items import Packs
@@ -281,8 +280,6 @@ class ArtificerCustomStarterClassArgs(ClassBuilder.CustomStarterClassArgs):
                 Definitions.ArmorType.SHIELD,
             ],
             weapon_proficiencies=[Weapons.WeaponProficiency.SIMPLE],
-            spell_casting_ability=Ability.INTELLIGENCE,
-            caster_type=SpellSlots.CasterType.HALF_CASTER,
             default_pack=Packs.DungeoneersPack(),
         )
 
@@ -296,13 +293,10 @@ class ArtificerMulticlassBuilder(ClassBuilder.MulticlassBuilder):
         subclass: str,
         replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
-        self.subclass = subclass
         super().__init__(
             base_class=CharacterClass.ARTIFICER,
             base_class_level_features=artificer_level_features,
             base_class_level=artificer_level,
             subclass=subclass,
             replace_spells=replace_spells,
-            spell_casting_ability=Ability.INTELLIGENCE,
-            caster_type=SpellSlots.CasterType.HALF_CASTER,
         )

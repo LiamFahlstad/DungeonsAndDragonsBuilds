@@ -245,7 +245,6 @@ class MonkCustomStarterClassArgs(ClassBuilder.CustomStarterClassArgs):
                 Weapons.WeaponProficiency.SIMPLE,
                 Weapons.WeaponProficiency.MARTIAL_LIGHT,
             ],
-            spell_casting_ability=Ability.WISDOM if caster_type is not None else None,
             caster_type=caster_type,
             default_pack=Packs.ExplorersPack(),
         )
@@ -261,13 +260,11 @@ class MonkMulticlassBuilder(ClassBuilder.MulticlassBuilder):
         replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
         caster_type: Optional[SpellSlots.CasterType] = None,
     ):
-        self.subclass = subclass
         super().__init__(
             base_class=CharacterClass.MONK,
             base_class_level_features=monk_level_features,
             base_class_level=monk_level,
             subclass=subclass,
             replace_spells=replace_spells,
-            spell_casting_ability=Ability.WISDOM,
             caster_type=caster_type,
         )

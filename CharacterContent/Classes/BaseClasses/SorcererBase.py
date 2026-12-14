@@ -4,11 +4,10 @@ import attr
 
 from CharacterContent.Classes.BaseClasses import ClassBuilder
 from Model.Grants import Grants
-from Core.Definitions import Ability, CharacterClass, Skill
+from Core.Definitions import CharacterClass, Skill
 from CharacterContent.Features.CharacterFeats import EpicBoon, GeneralFeats
 from CharacterContent.Items import Weapons
 from CharacterContent.Items import Packs
-from CharacterContent.Features.ClassFeatures import SpellSlots
 from CharacterContent.Features.ClassFeatures.Sorcerer import SorcererFeatures
 from Model.CharacterSources import SpellSource
 from CharacterContent.Spells import Lists
@@ -286,8 +285,6 @@ class SorcererCustomStarterClassArgs(ClassBuilder.CustomStarterClassArgs):
             skills=skills,
             armor_proficiencies=None,
             weapon_proficiencies=[Weapons.WeaponProficiency.SIMPLE],
-            spell_casting_ability=Ability.CHARISMA,
-            caster_type=SpellSlots.CasterType.FULL_CASTER,
             default_pack=Packs.DungeoneersPack(),
         )
 
@@ -301,13 +298,10 @@ class SorcererMulticlassBuilder(ClassBuilder.MulticlassBuilder):
         subclass: str,
         replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
     ):
-        self.subclass = subclass
         super().__init__(
             base_class=CharacterClass.SORCERER,
             base_class_level_features=sorcerer_level_features,
             base_class_level=sorcerer_level,
             subclass=subclass,
             replace_spells=replace_spells,
-            spell_casting_ability=Ability.CHARISMA,
-            caster_type=SpellSlots.CasterType.FULL_CASTER,
         )

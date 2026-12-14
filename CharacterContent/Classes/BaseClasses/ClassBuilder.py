@@ -6,7 +6,7 @@ import attr
 import Core.Definitions as Definitions
 from Model.CharacterSources import CharacterSources
 from Model.Grants import Grants
-from Core.Definitions import Ability, CharacterClass, Skill
+from Core.Definitions import CharacterClass, Skill
 from CharacterContent.Features.CharacterFeats import Backgrounds, OriginFeats
 from CharacterContent.Items import Armor, Weapons
 from CharacterContent.Features.ClassFeatures import ClassProficiencies, SpellSlots
@@ -15,6 +15,7 @@ from Model.AbilityScores import AbilityScores
 from Model.Content.SpellList import SpellChoices, SpellPick
 from CharacterContent.ToolProficiencies.Proficiencies import ToolProficiency
 from Core.Rules import MAX_LEVEL, MIN_LEVEL
+from Core.SpellcastingRules import CLASS_CASTER_TYPES, CLASS_SPELLCASTING_ABILITY
 from Model.Records.GrantStamp import GrantKind
 
 
@@ -396,6 +397,24 @@ class ClassBuilder(ABC):
         subclass_levels = self.base_class_level_features.subclass_features_by_level
         return any(level <= self.base_class_level for level in subclass_levels)
 
+    def _grant_spellcasting(
+        self,
+        sources: CharacterSources,
+        grants: Optional[Grants],
+        subclass_caster_type: Optional[SpellSlots.CasterType],
+    ) -> None:
+        """If the class casts spells, make its ability the spellcasting
+        ability and add its SpellSlots to `grants` (None when resuming: the
+        builder that introduced the class already did). The caster type is
+        the class's (CLASS_CASTER_TYPES), or for Fighter, Monk and Rogue the
+        one their spellcasting subclass passes."""
+        caster_type = CLASS_CASTER_TYPES.get(self.base_class, subclass_caster_type)
+        if caster_type is None:
+            return
+        sources.spell_casting_ability = CLASS_SPELLCASTING_ABILITY[self.base_class]
+        if grants is not None:
+            grants.add_feature(SpellSlots.SpellSlots(caster_type, self.base_class))
+
 
 class CustomStarterClassArgs:
     def __init__(
@@ -404,7 +423,6 @@ class CustomStarterClassArgs:
         default_equipment: list[Weapons.AbstractWeapon | Armor.AbstractArmor],
         skills: list[Skill],
         subclass: str,
-        spell_casting_ability: Optional[Ability] = None,
         caster_type: Optional[SpellSlots.CasterType] = None,
         armor_proficiencies: Optional[list[Definitions.ArmorType]] = None,
         weapon_proficiencies: Optional[list[Weapons.WeaponProficiency]] = None,
@@ -418,7 +436,9 @@ class CustomStarterClassArgs:
         # ClassProficiencies - neither is a caller argument).
         self.skills = skills
         self.subclass = subclass
-        self.spell_casting_ability = spell_casting_ability
+        # Only for a class that casts through its subclass (Eldritch Knight):
+        # the subclass's caster type. A spellcasting class's own comes from
+        # Core.SpellcastingRules.CLASS_CASTER_TYPES.
         self.caster_type = caster_type
         self.armor_proficiencies = armor_proficiencies
         self.weapon_proficiencies = weapon_proficiencies
@@ -469,8 +489,6 @@ class StarterClassBuilder(ClassBuilder):
         args = self.non_generic_arguments
         sources.class_levels.base_class = self.base_class
         sources.base_abilities = self.abilities
-        if args.spell_casting_ability is not None:
-            sources.spell_casting_ability = args.spell_casting_ability
 
         background = Grants(sources, 1, "Background", GrantKind.BACKGROUND)
         background.add_feature(self.background_ability_bonuses)
@@ -478,8 +496,7 @@ class StarterClassBuilder(ClassBuilder):
         self.origin_feat.grant_to(background)
 
         grants = Grants(sources, 1, self.base_class.value, GrantKind.CLASS)
-        if args.caster_type is not None:
-            grants.add_feature(SpellSlots.SpellSlots(args.caster_type, self.base_class))
+        self._grant_spellcasting(sources, grants, args.caster_type)
         grants.add_feature(
             ClassProficiencies.ClassProficiencies(
                 self.base_class,
@@ -509,7 +526,6 @@ class MulticlassBuilder(ClassBuilder):
         base_class_level: int,
         subclass: str,
         replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
-        spell_casting_ability: Optional[Definitions.Ability] = None,
         caster_type: Optional[SpellSlots.CasterType] = None,
     ):
         super().__init__(
@@ -519,18 +535,16 @@ class MulticlassBuilder(ClassBuilder):
             subclass=subclass,
             replace_spells=replace_spells,
         )
-        self.spell_casting_ability = spell_casting_ability
+        # As CustomStarterClassArgs.caster_type: only a subclass's.
         self.caster_type = caster_type
 
     def _grant_class(self, sources: CharacterSources, is_resuming: bool) -> None:
-        if self.spell_casting_ability is not None:
-            sources.spell_casting_ability = self.spell_casting_ability
         if is_resuming:
             # The builder that introduced the class already registered its
             # SpellSlots feature and granted its proficiencies.
+            self._grant_spellcasting(sources, None, self.caster_type)
             return
         grants = Grants(sources, 1, self.base_class.value, GrantKind.CLASS)
-        if self.caster_type is not None:
-            grants.add_feature(SpellSlots.SpellSlots(self.caster_type, self.base_class))
+        self._grant_spellcasting(sources, grants, self.caster_type)
         # Only part of the class's proficiencies.
         grants.add_feature(ClassProficiencies.MulticlassProficiencies(self.base_class))
