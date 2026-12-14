@@ -389,18 +389,20 @@ def _clean_description_text(text):
 
 
 def _instantiate_from_expr(expr, registry):
-    """Best-effort eval of a build-file expression into a live object.
+    """Eval a build-file expression into a live object, for its description.
 
     Resolves identifiers via registry.name_to_import() -- the same mapping
     codegen uses to build import statements -- then evaluates the expression
-    in a namespace built from those imports. Returns None on any failure
-    (unknown identifier, import error, constructor error, ...).
+    in a namespace built from those imports. Returns None for text that
+    isn't Python, a name the mapping doesn't know, or a constructor that
+    fails on the parameters filled in so far. A module the mapping names
+    that fails to import is a bug in the content, so it raises.
     """
     if not expr:
         return None
     try:
         tree = ast.parse(expr, mode="eval")
-    except Exception:
+    except SyntaxError:
         return None
     names = {node.id for node in ast.walk(tree) if isinstance(node, ast.Name)}
     mapping = registry.name_to_import()
@@ -410,14 +412,13 @@ def _instantiate_from_expr(expr, registry):
             return None
         module_name, imported_name = mapping[name]
         real_name = imported_name.split(" as ")[0]
-        try:
-            module = importlib.import_module(module_name)
-            namespace[name] = getattr(module, real_name)
-        except Exception:
-            return None
+        module = importlib.import_module(module_name)
+        namespace[name] = getattr(module, real_name)
     try:
         return eval(expr, {"__builtins__": {}}, namespace)
     except Exception:
+        # The description updates while the parameters are still being
+        # filled in; a half-filled constructor call shows no description.
         return None
 
 

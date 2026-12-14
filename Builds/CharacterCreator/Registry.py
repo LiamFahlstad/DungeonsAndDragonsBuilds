@@ -337,12 +337,9 @@ class Registry:
         base_dir = REPO_ROOT / "CharacterContent" / "Classes" / "BaseClasses"
         for path in sorted(base_dir.glob("*Base.py")):
             key = path.stem[: -len("Base")]
-            try:
-                module = importlib.import_module(
-                    f"CharacterContent.Classes.BaseClasses.{path.stem}"
-                )
-            except Exception:
-                continue
+            module = importlib.import_module(
+                f"CharacterContent.Classes.BaseClasses.{path.stem}"
+            )
             level_classes = _collect_level_classes(module, base_bases)
             if not level_classes:
                 continue
@@ -392,12 +389,9 @@ class Registry:
             for path in sorted(sub_dir.glob("*.py")):
                 if path.stem.startswith("__"):
                     continue
-                try:
-                    module = importlib.import_module(
-                        f"CharacterContent.Classes.{package}.{path.stem}"
-                    )
-                except Exception:
-                    continue
+                module = importlib.import_module(
+                    f"CharacterContent.Classes.{package}.{path.stem}"
+                )
                 args_class = None
                 for cls in _classes_defined_in(module):
                     if cls.__name__.endswith("CustomStarterClassArgs"):
@@ -447,12 +441,7 @@ class Registry:
         for path in sorted(species_dir.glob("*.py")):
             if path.stem in ("SpeciesBuilder", "__init__"):
                 continue
-            try:
-                module = importlib.import_module(
-                    f"CharacterContent.Species.{path.stem}"
-                )
-            except Exception:
-                continue
+            module = importlib.import_module(f"CharacterContent.Species.{path.stem}")
             for cls in _classes_defined_in(module):
                 if (
                     issubclass(cls, SpeciesBuilder)
@@ -550,10 +539,7 @@ class Registry:
                     continue
                 module_dotted = ".".join(path.parent.relative_to(REPO_ROOT).parts)
                 mapping.setdefault(path.stem, (module_dotted, path.stem))
-                try:
-                    module = importlib.import_module(f"{module_dotted}.{path.stem}")
-                except Exception:
-                    continue
+                module = importlib.import_module(f"{module_dotted}.{path.stem}")
                 for name, obj in vars(module).items():
                     if (
                         inspect.isclass(obj)
@@ -563,17 +549,14 @@ class Registry:
                         mapping.setdefault(name, (f"{module_dotted}.{path.stem}", name))
 
         # Warlock invocations, e.g. InvocationsLevel2.AGONIZING_BLAST.
-        try:
-            invocations = importlib.import_module(
-                "CharacterContent.Invocations.Definitions"
-            )
-            for name, obj in vars(invocations).items():
-                if inspect.isclass(obj) and obj.__module__ == invocations.__name__:
-                    mapping.setdefault(
-                        name, ("CharacterContent.Invocations.Definitions", name)
-                    )
-        except Exception:
-            pass
+        invocations = importlib.import_module(
+            "CharacterContent.Invocations.Definitions"
+        )
+        for name, obj in vars(invocations).items():
+            if inspect.isclass(obj) and obj.__module__ == invocations.__name__:
+                mapping.setdefault(
+                    name, ("CharacterContent.Invocations.Definitions", name)
+                )
 
         mapping.setdefault("Definitions", ("Core", "Definitions"))
 
@@ -585,10 +568,7 @@ class Registry:
     def level_params(self, cls) -> list:
         """[(param name, resolved annotation)] for an attrs level class."""
         params = []
-        try:
-            hints = typing.get_type_hints(cls, include_extras=True)
-        except Exception:
-            hints = {}
+        hints = typing.get_type_hints(cls, include_extras=True)
         for field in attr.fields(cls):
             if not field.init:
                 continue
@@ -706,12 +686,10 @@ def signature_params(cls) -> list:
         signature = inspect.signature(cls.__init__)
     except (TypeError, ValueError):
         return []
-    try:
-        # Resolves quoted annotations (e.g. damage_roll: "WeaponDamageRolls")
-        # that inspect.signature leaves as strings.
-        hints = typing.get_type_hints(cls.__init__, include_extras=True)
-    except Exception:
-        hints = {}
+    # Resolves quoted annotations (e.g. damage_roll: "WeaponDamageRolls")
+    # that inspect.signature leaves as strings. One that can't be resolved
+    # is a bug in the content class, so it raises.
+    hints = typing.get_type_hints(cls.__init__, include_extras=True)
     params = []
     for name, param in signature.parameters.items():
         if name == "self" or param.kind in (
