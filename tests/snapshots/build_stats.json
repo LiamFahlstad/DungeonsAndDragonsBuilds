@@ -12859,6 +12859,193 @@
    ]
   ]
  },
+ "Y2024DruidVerminMirelaGutterwhiskCharacterBuilder": {
+  "ac": 16,
+  "carry": 10,
+  "expertise": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "hp": 101,
+  "immune": [],
+  "init": 8,
+  "init_roll": "DiceRollCondition.NEUTRAL",
+  "pact": [],
+  "resist": [],
+  "save_prof": [
+   false,
+   false,
+   false,
+   true,
+   true,
+   false
+  ],
+  "saves": [
+   -1,
+   3,
+   2,
+   5,
+   10,
+   1
+  ],
+  "scores": [
+   8,
+   16,
+   14,
+   10,
+   20,
+   12
+  ],
+  "senses": [],
+  "skill_abilities": [
+   "Ability.DEXTERITY",
+   "Ability.WISDOM",
+   "Ability.INTELLIGENCE",
+   "Ability.STRENGTH",
+   "Ability.CHARISMA",
+   "Ability.INTELLIGENCE",
+   "Ability.WISDOM",
+   "Ability.CHARISMA",
+   "Ability.INTELLIGENCE",
+   "Ability.WISDOM",
+   "Ability.INTELLIGENCE",
+   "Ability.WISDOM",
+   "Ability.CHARISMA",
+   "Ability.CHARISMA",
+   "Ability.INTELLIGENCE",
+   "Ability.DEXTERITY",
+   "Ability.DEXTERITY",
+   "Ability.WISDOM"
+  ],
+  "skill_rolls": [
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]",
+   "DiceRollCondition.NEUTRAL[]"
+  ],
+  "skill_sources": [
+   [],
+   [],
+   [
+    "5:Primal Order"
+   ],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [
+    "5:Primal Order"
+   ],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "skills": [
+   3,
+   10,
+   5,
+   -1,
+   1,
+   0,
+   5,
+   1,
+   0,
+   5,
+   5,
+   10,
+   1,
+   1,
+   0,
+   3,
+   8,
+   10
+  ],
+  "slots": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    6,
+    1
+   ],
+   [
+    7,
+    1
+   ]
+  ],
+  "speed": 30,
+  "weapons": [
+   [
+    "Unarmed Strike",
+    4,
+    -1
+   ],
+   [
+    "Sickle",
+    4,
+    -1
+   ],
+   [
+    "Quarterstaff",
+    4,
+    -1
+   ]
+  ]
+ },
  "Y2024FighterArcaneArcherSylvaineFarshotCharacterBuilder": {
   "ac": 17,
   "carry": 3,

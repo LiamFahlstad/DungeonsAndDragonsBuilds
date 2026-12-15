@@ -11831,6 +11831,245 @@
    "Quarterstaff  1d20+1  dmg 1d6 -1"
   ]
  },
+ "Y2024DruidVerminMirelaGutterwhiskCharacterBuilder": {
+  "Ability Scores": {
+   "CHA": 12,
+   "CON": 14,
+   "DEX": 16,
+   "INT": 10,
+   "STR": 8,
+   "WIS": 20
+  },
+  "Saving Throws": {
+   "CHA": 1,
+   "CON": 2,
+   "DEX": 3,
+   "INT": 5,
+   "STR": -1,
+   "WIS": 10
+  },
+  "ac": 16,
+  "ac_without_shield": 14,
+  "class_levels": {
+   "Druid": 14
+  },
+  "conditions": [],
+  "create_name": "Mirela Gutterwhisk",
+  "damage_immunities": [],
+  "damage_resistances": [],
+  "death_saves_fail": 0,
+  "death_saves_success": 0,
+  "features": [
+   "Free Background Ability Bonus",
+   "Free Background Skill Proficiency",
+   "Alert",
+   "Spell Slots",
+   "Druid Proficiencies",
+   "Class Skill Proficiencies",
+   "Spellcasting",
+   "Druidic",
+   "Primal Order",
+   "Wild Shape",
+   "War Caster",
+   "Potent Spellcasting",
+   "Ability Score Improvement",
+   "Ability Score Improvement",
+   "Circle of Vermin Spells",
+   "Vermin Protectors",
+   "Brave",
+   "Luck",
+   "Halfling Nimbleness",
+   "Naturally Stealthy"
+  ],
+  "hp": 101,
+  "initiative_extra": 5,
+  "invocations": [],
+  "max_hp": 101,
+  "name": "Mirela Gutterwhisk",
+  "pact_slots": {},
+  "proficiency_bonus": 5,
+  "size": "Small",
+  "speed": 30,
+  "spell_slots": {
+   "1": 4,
+   "2": 3,
+   "3": 3,
+   "4": 3,
+   "5": 2,
+   "6": 1,
+   "7": 1
+  },
+  "spells_with_level": [
+   {
+    "ability": "Wisdom",
+    "level": 1,
+    "name": "Entangle"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 1,
+    "name": "Goodberry"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 1,
+    "name": "Healing Word"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 0,
+    "name": "Poison Spray"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 1,
+    "name": "Speak with Animals"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 0,
+    "name": "Thorn Whip"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 1,
+    "name": "Thunderwave"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 1,
+    "name": "Faerie Fire"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 1,
+    "name": "Animal Friendship"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 2,
+    "name": "Animal Messenger"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 1,
+    "name": "Expeditious Retreat"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 2,
+    "name": "Pass without Trace"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 2,
+    "name": "Spike Growth"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 2,
+    "name": "Barkskin"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 0,
+    "name": "Guidance"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 3,
+    "name": "Call Lightning"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 3,
+    "name": "Conjure Animals"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 3,
+    "name": "Dispel Magic"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 3,
+    "name": "Fear"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 3,
+    "name": "Plant Growth"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 4,
+    "name": "Conjure Vermin"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 4,
+    "name": "Giant Insect"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 4,
+    "name": "Phantasmal Killer"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 4,
+    "name": "Dominate Beast"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 5,
+    "name": "Contagion"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 5,
+    "name": "Insect Plague"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 5,
+    "name": "Wall of Stone"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 5,
+    "name": "Yolande's Regal Presence"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 5,
+    "name": "Antilife Shell"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 0,
+    "name": "Druidcraft"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 6,
+    "name": "Sunbeam"
+   },
+   {
+    "ability": "Wisdom",
+    "level": 7,
+    "name": "Fire Storm"
+   }
+  ],
+  "subclass": "Circle of Vermin",
+  "temp_hp": 0,
+  "visibility_states": [],
+  "weapons": [
+   "Unarmed Strike  1d20+4  dmg 1d1 -1",
+   "Sickle  1d20+4  dmg 1d4 -1",
+   "Quarterstaff  1d20+4  dmg 1d6 -1"
+  ]
+ },
  "Y2024FighterArcaneArcherSylvaineFarshotCharacterBuilder": {
   "Ability Scores": {
    "CHA": 8,

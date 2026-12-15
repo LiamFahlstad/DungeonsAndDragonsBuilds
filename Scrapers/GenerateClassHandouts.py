@@ -332,6 +332,12 @@ SUBCLASS_SUMMARIES: dict[str, str] = {
         "buff instead of a physical Beast form. The Circle for a Druid who wants Wild-Shape-like "
         "resource spending without becoming a melee beast."
     ),
+    "DruidVermin": (
+        "A summoner/controller Circle built on Wild Companion: your familiar can be a Swarm of "
+        "Bats, Rats or Piranhas that bites whoever it shares a space with and turns the ground "
+        "around it into Difficult Terrain for enemies. Later the swarm gets tougher, you climb "
+        "walls, and a spirit swarm lets you Dash and Disengage while infecting targets you hit."
+    ),
     # --- Fighter ---
     "FighterArcaneArcher": (
         "A magical archer: a pool of Arcane Shot uses (Intelligence-based) adds options like "
@@ -1007,6 +1013,7 @@ _SUBCLASS_RAW: dict[str, list[tuple[str, str, tuple[Path, str, str]]]] = {
         ("DruidMoon", "Circle of the Moon", _s2024("circle_of_the_moon")),
         ("DruidSea", "Circle of the Sea", _s2024("circle_of_the_sea")),
         ("DruidStars", "Circle of the Stars", _s2024("circle_of_the_stars")),
+        ("DruidVermin", "Circle of Vermin", _s2024("circle_of_vermin")),
     ],
     "Fighter": [
         ("FighterArcaneArcher", "Arcane Archer", _s2024("arcane_archer")),

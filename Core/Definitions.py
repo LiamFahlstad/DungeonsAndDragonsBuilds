@@ -353,6 +353,7 @@ class DruidSubclass(str, Enum):
     SHELL = "Circle of the Shell"
     SEA = "Circle of the Sea"
     STARS = "Circle of the Stars"
+    VERMIN = "Circle of Vermin"
 
 
 class DruidSubclass2014(str, Enum):

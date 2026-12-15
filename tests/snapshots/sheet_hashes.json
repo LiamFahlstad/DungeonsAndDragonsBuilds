@@ -1489,6 +1489,27 @@
    "items.html": "84f259ce004da09c62076b9b5b89441f5b53770139bb23587e6064f4d20e93a2"
   }
  },
+ "Y2024DruidVerminMirelaGutterwhiskCharacterBuilder": {
+  "full": {
+   "character.html": "b0abaf9b1a99beecf0562edc005b2ed841f763928f92786d5589ae74a64c31b0",
+   "features/level_01.html": "b3921d6b3c0ff4d487444fc54333f31171241cf9994028fa2006d4fe0f3fa2f1",
+   "features/level_02.html": "27f3a246c821832f24cf92a34791331e16695b39c53536214fe506f2c8848d56",
+   "features/level_03.html": "44e1903488c1ce83ace26d218950838a0df7b930e702e5f30cb0880c94f25443",
+   "features/level_04.html": "1632b8266cde28893750263cf5b963fe3c76da483955748e81a43bae39402114",
+   "features/level_05.html": "babb3f5338fe6d3467e2c0fd873c0e6f30e146a48c6cdf4db58a3fd1ea517ca9",
+   "features/level_06.html": "87547b74e342203e4fefa5972357d306530e69bca2e4c128c57f659586e3604a",
+   "features/level_07.html": "1caf88033246da32526e50365d3dfbdd23368959adada0c95e218bfb754b97a2",
+   "features/level_08.html": "4734608fa3b9e649c683406f0f09c3ab9cfaf4d683f25c3e123192940de508c4",
+   "features/level_09.html": "4045fd719376de3a2f98626bccdcf4e5a254eed733181293e0522ef2d03fad70",
+   "features/level_10.html": "16f2c9b0fd16cbc058fb50a9e0fc4cb9ab5d96c482c64ab1fde13ca640570ffa",
+   "features/level_11.html": "302cbf1e8a2c85ce5879a4e31ff18d816304ca579b6f182b301133e57378e894",
+   "features/level_12.html": "295b768b45e46277e1eb8dd21294f0f449d484a50036c8abf5fe7e30f0fe4ea8",
+   "features/level_13.html": "0e55819c13ab2f44efc1d52932e76ecced12d475e89927aea183acc8a7a81f0a",
+   "features/level_14.html": "1c8afdb72c726862010d977ab270f3d812667156ebb0f56045c273a66429c916",
+   "full_character_sheet.html": "a62a0f474b319ec6f9b587d9c4c2f8f5313674e88b902e206fb975ef3a864537",
+   "items.html": "cfc4855aa293363fc479308f0afe53de6f2f1e55c8b4632060f23ac0f2bd4232"
+  }
+ },
  "Y2024FighterArcaneArcherSylvaineFarshotCharacterBuilder": {
   "full": {
    "character.html": "66e634b4f5ee50ffa0f43a66541e1c8edc85f928c00495ef6c0ec1c122d9825e",

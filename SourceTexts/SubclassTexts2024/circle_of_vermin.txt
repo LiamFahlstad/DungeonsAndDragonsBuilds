@@ -1,0 +1,52 @@
+Source: D&D Beyond Drops - December 2026
+
+Find Power in Pernicious Pests
+
+Druids of the Circle of Vermin find solace and power in the company of creatures shunned by polite society. They are friends with and champions of the tiny, unobserved beasts living in the shadows beneath our feet and lurking in our walls.
+
+1d6	You Are Drawn to Vermin Because…
+1	They were your closest friends and companions growing up in the city streets.
+2	You believe the power of many is always mightier than the strength of a few.
+3	You, like they, are often feared and misunderstood.
+4	You are fascinated by their incredible diversity.
+5	They are the unsung heroes that steward the natural and necessary cycles of life and death.
+6	You draw immense comfort in knowing that wherever you go, one of your friends is always nearby.
+Level 3: Circle of Vermin Spells
+When you reach a Druid level specified in the Circle of Vermin Spells table, you thereafter always have the listed spells prepared.
+
+Druid Level	Circle Spells
+3	Animal Friendship, Animal Messenger, Expeditious Retreat, Pass Without Trace
+5	Conjure Animals, Fear
+7	Conjure Vermin, Phantasmal Killer
+9	Insect Plague, Yolande's Regal Presence
+Level 3: Vermin Companions
+When you use your Wild Companion feature to cast Find Familiar, you can choose one of the normal forms for your familiar or one of the following special forms: Swarm of Bats, Swarm of Piranhas, or Swarm of Rats. In addition to the normal benefits of the Find Familiar spell, when your familiar uses a swarm form, it gains the following benefits.
+
+Biting Menace. If the swarm is occupying another creature’s space when the swarm ends its turn, that creature takes 1d10 Piercing damage.
+
+Underfoot. The space within a 5-foot Emanation originating from the swarm is Difficult Terrain for your enemies, unless the swarm has the Incapacitated condition or its Speed is reduced to 0.
+
+Level 6: Strengthened Swarm
+Your Vermin Companions feature grants the following benefits while you have a familiar with a swarm form summoned.
+
+Greater Vigor. When you summon your swarm familiar, its Hit Points and Hit Point maximum increases by a number equal to three times your Druid level. In addition, it gains a bonus to its AC equal to your Wisdom modifier.
+
+Scamper. You gain the ability to move up, down, and across vertical surfaces and along ceilings, while leaving your hands free. You also gain a Climb Speed equal to your Speed.
+
+Vile Bites. Your swarm familiar’s Biting Menace can deal its normal damage type or Necrotic damage. You make this choice each time your swarm familiar deals damage.
+
+Level 10: Vermin Protectors
+As a Bonus Action, you can manifest a 5-foot Emanation that appears as a swarm of intangible nature spirits (appearing as vermin of your choice) that surrounds you for 10 minutes. It ends early if you dismiss it (no action required), manifest it again, or have the Incapacitated condition. While active, the spirits confer the following benefits.
+
+Cloak of Scurrying Limbs. When you manifest the Emanation, you can take the Disengage and Dash actions as part of that Bonus Action. While the Emanation is active, you can take a Bonus Action to take both of those actions.
+
+Infectious Bites. When you hit a creature with a melee or ranged attack roll or your swarm familiar deals damage using Biting Menace, you can confer an infestation of your spirit swarm to the target. The target must succeed on a Constitution saving throw against your spell save DC, or it takes 1d8 Necrotic damage and is pushed 10 feet away from you.
+
+Once you use this feature, you can’t do so again until you finish a Long Rest. You can also restore a use of the feature by expending a use of Wild Shape (no action required).
+
+Level 14: Vermin Dominion
+Your Vermin Companions feature grants the following benefits while you have a familiar with a swarm form summoned.
+
+Biting Assault. When your swarm familiar deals damage using Biting Menace, the target must succeed on a Strength saving throw against your spell save DC or have the Prone condition.
+
+Swarm Defense. While Vermin Protectors is active, you gain Resistance to Bludgeoning, Piercing, and Slashing damage.
