@@ -33,9 +33,9 @@ For a candidate `data.add_feature(XFeature())` call, convert to an extension onl
 
 If a feature grants its own independent benefit (e.g. Barbarian `FeralInstinct` — Advantage on Initiative, unrelated to any earlier feature) it stays top-level. Contrast with `InstinctivePounce` in the same level, which explicitly rides on the Bonus Action from `Rage` and does become `data.add_feature(InstinctivePounce(), extends=Rage)`. Both are in `CharacterContent/Classes/BaseClasses/BarbarianBase.py` `BarbarianLevel7` — use that pair as your reference for the distinction.
 
-Finding the parent: it must be a feature granted plainly via `data.add_feature(ParentFeature())` somewhere in the same build (any level of the same base class, or — for subclass files — a base-class feature, since subclass builders share the same `data`). Granting order doesn't matter. A type parent only matches top-level features, not other extensions.
+Finding the parent: it must be a feature granted plainly via `data.add_feature(ParentFeature())` somewhere in the same build (any level of the same base class, or — for subclass files — a base-class feature, since subclass builders share the same `data`). Granting order doesn't matter. A type parent matches a top-level feature first; when none is of that type, it matches the one extension of that type (`Model/FeatureGrants._find_parent`; e.g. Physician's Touch extends Hand of Harm, itself an extension of Monk's Focus). Two or more matches raise, so extend an instance then.
 
-**Before converting**, grep the whole repo for `get_features_by_type(Module.XFeature)`, `has_feature(Module.XFeature)` and `extends=Module.XFeature` — `get_features_by_type` and `has_feature` only see top-level features, and a type parent only matches top-level features, so converting X into an extension orphans both. If you find such a caller, stop and flag it instead of converting.
+**Before converting**, grep the whole repo for `get_features_by_type(Module.XFeature)`, `has_feature(Module.XFeature)` and `extends=Module.XFeature` — `get_features_by_type` and `has_feature` only see top-level features, so converting X into an extension orphans them (an `extends=Module.XFeature` still finds X while X is the only extension of its type). If you find such a caller, stop and flag it instead of converting.
 
 ## Rewrite pattern
 

@@ -77,10 +77,10 @@ Copy the structure of the nearest existing subclass file for the same base class
 
 **Spells a feature grants** (a ritual, an always-prepared spell, a cantrip the player picks for a feature) are declared on that feature, not added in the builder: override `granted_spells(self) -> list[FeatureSpell]` (`from Model.Spells import FeatureSpell`) and the character grants them with the feature, stamped like it - e.g. `FighterBanneretFeatures.KnightlyEnvoy`, `WizardTransmuterFeatures.ShapeShifter`. The subclass's own spell table (Domain/Oath/Patron/Circle Spells, one batch per level) stays `data.add_spell(...)` in the level builder.
 
-**Critical gotcha — feature nesting**: an upgrade to an earlier feature is a declared extension: `data.add_feature(Upgrade(), extends=ParentFeature)`. A type parent only matches **top-level** features (granted plainly with `data.add_feature(...)`), never other extensions, and `Character.get_features_by_type()` only lists top-level features too. So:
-- You can only extend a feature type that is itself granted plainly at some level (the order of levels doesn't matter).
-- If a later feature narratively "upgrades" something that only exists as an extension of another feature (e.g. inside a class's Focus/Ki-point container), extend that instance (`extends=instance`) if you have it in the same method; otherwise add the upgrade as its own standalone `data.add_feature(...)`.
-- When deciding whether *your* new feature should be standalone vs. an extension of an existing container, check whether later-level features in the source text need to extend it — if yes, grant it standalone (top-level) so it stays matchable.
+**Critical gotcha — feature nesting**: an upgrade to an earlier feature is a declared extension: `data.add_feature(Upgrade(), extends=ParentFeature)`. A type parent matches a top-level feature of that type (granted plainly with `data.add_feature(...)`) first; if there is none, it matches the one extension of that type (`Model/FeatureGrants._find_parent`; e.g. Circle of Vermin's Vermin Companions extends `WildCompanion`, itself an extension of `WildShape`, and Strengthened Swarm extends Vermin Companions). `Character.get_features_by_type()` still lists top-level features only. So:
+- The order of levels doesn't matter.
+- Use `extends=instance` only when two or more granted features match the type (that raises), and you have the instance in the same method.
+- Don't grant a feature standalone just so a later feature can extend it; an extension stays matchable by type as long as it is the only one of its type.
 - Never change a feature after granting it (`get_features_by_type(...)[0].something(...)`) — anything a later level adds is its own grant.
 
 ### 6. Example build

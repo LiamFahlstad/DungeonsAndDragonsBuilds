@@ -195,6 +195,10 @@ The rubric above applies; on top of it:
 - **Subclasses with no party member** aren't listed by `features
   --campaign`: read the feature file's classes directly, and run each
   `combat_effects()` on a bare `Character` at levels 3, 11 and 20.
+  `check`, `notes` and `triggers` skip them too, so an OK proves nothing:
+  run `trigger_problems(feature.name, effects)`
+  (Model/Content/CombatTriggers.py) and `effect_options(...)` on the
+  example build in a scratch script.
 
 ### Adjustments (one feature changing another's effect)
 
