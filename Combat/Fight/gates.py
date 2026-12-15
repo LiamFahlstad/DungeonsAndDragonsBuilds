@@ -44,11 +44,10 @@ def creature_type_of(char: dict) -> CreatureType | None:
     if char.get("_is_player"):
         return CreatureType.HUMANOID
     stated = char.get("monster_type")
-    try:
-        # A MonsterType (or its text, from a log) has CreatureType's values.
-        return CreatureType(stated)
-    except ValueError:
+    if stated is None:
         return None
+    # MonsterType has CreatureType's values.
+    return CreatureType(stated.value)
 
 
 def _a(kind: CreatureType) -> str:

@@ -47,6 +47,7 @@ from Combat.Fight.picker.spell_rows import spell_options
 from Combat.Fight.gates import creature_type_of, gated_save, unaffected_text
 from Combat.Fight.saves import CustomEffect, roll_save, save_against, save_reminder
 from Core.Definitions import Ability, CharacterClass, Condition, CreatureSize
+from Model.Creatures.Combatants import MonsterType
 from Model.Content.CombatEffect import CombatEffect, EffectRoll
 from Model.Content.CombatGates import (
     CombatGates,
@@ -74,9 +75,11 @@ def _against(spell, row: int = 0, user_side: bool | None = None) -> SaveAgainst:
     )
 
 
-def _monster(kind: str = "", size: CreatureSize | None = None, **more) -> dict:
+def _monster(
+    kind: MonsterType | None = None, size: CreatureSize | None = None, **more
+) -> dict:
     char = {"name": "Ogre", "conditions": [], "traits": [], **more}
-    if kind:
+    if kind is not None:
         char["monster_type"] = kind
     if size:
         char["size"] = size
@@ -150,7 +153,7 @@ def test_the_picker_row_says_its_gates():
 
 def test_creature_types():
     assert creature_type_of(PLAYER) is CreatureType.HUMANOID
-    assert creature_type_of(_monster("Giant")) is CreatureType.GIANT
+    assert creature_type_of(_monster(MonsterType.GIANT)) is CreatureType.GIANT
     # A summon's "Celestial or Fey or Fiend (your choice)" is no one type.
     assert creature_type_of(_monster()) is None
     undead = {**PLAYER, "_feature_objects": [DeathCoil()]}
@@ -160,7 +163,7 @@ def test_creature_types():
 def test_hold_person_passes_over_a_non_humanoid():
     gates = _gates(HoldPerson)
     assert (
-        unaffected_text(_monster("Giant"), gates, "Hold Person")
+        unaffected_text(_monster(MonsterType.GIANT), gates, "Hold Person")
         == "Ogre is a Giant: Hold Person affects only a Humanoid"
     )
     assert unaffected_text(PLAYER, gates, "Hold Person") == ""
@@ -172,7 +175,9 @@ def test_turn_undead_works_only_on_undead(make_character):
     cleric = make_character(levels={CharacterClass.CLERIC: 2})
     effects = ChannelDivinity().combat_effects(cleric)
     (turn,) = [e for e in effects if e.name == "Turn Undead"]
-    assert unaffected_text(_monster("Undead"), turn.gates, "Turn Undead") == ""
+    assert (
+        unaffected_text(_monster(MonsterType.UNDEAD), turn.gates, "Turn Undead") == ""
+    )
     assert unaffected_text(PLAYER, turn.gates, "Turn Undead")
     undead = {**PLAYER, "_feature_objects": [DeathCoil()]}
     assert unaffected_text(undead, turn.gates, "Turn Undead") == ""
@@ -180,7 +185,7 @@ def test_turn_undead_works_only_on_undead(make_character):
 
 
 def test_friends_works_only_on_humanoids():
-    assert unaffected_text(_monster("Beast"), _gates(Friends), "Friends")
+    assert unaffected_text(_monster(MonsterType.BEAST), _gates(Friends), "Friends")
 
 
 # ---------------------------------------------------------------------------
@@ -192,18 +197,25 @@ def _modes(gated) -> list[tuple[str, str, str]]:
 
 
 def test_shatter_gives_a_construct_disadvantage():
-    construct = gated_save(_monster("Construct"), _against(Shatter), "Shatter")
+    construct = gated_save(
+        _monster(MonsterType.CONSTRUCT), _against(Shatter), "Shatter"
+    )
     assert _modes(construct) == [("Shatter", "Disadvantage", "")]
-    assert gated_save(_monster("Giant"), _against(Shatter), "Shatter").sources == ()
+    assert (
+        gated_save(_monster(MonsterType.GIANT), _against(Shatter), "Shatter").sources
+        == ()
+    )
     unknown = gated_save(_monster(), _against(Shatter), "Shatter")
     assert _modes(unknown) == [("Shatter", "Disadvantage", "it's a Construct")]
 
 
 def test_shatters_disadvantage_counts_in_the_roll():
-    plan = save_reminder(_monster("Construct"), Ability.CONSTITUTION, _against(Shatter))
+    plan = save_reminder(
+        _monster(MonsterType.CONSTRUCT), Ability.CONSTITUTION, _against(Shatter)
+    )
     assert plan.mode == DISADVANTAGE
     assert save_reminder(
-        _monster("Humanoid"), Ability.CONSTITUTION, _against(Shatter)
+        _monster(MonsterType.HUMANOID), Ability.CONSTITUTION, _against(Shatter)
     ).mode == (NEUTRAL)
 
 
@@ -224,7 +236,7 @@ def test_ensnaring_strike_gives_a_large_creature_advantage(size, modes):
 
 
 def test_sleep_on_a_creature_immune_to_exhaustion_succeeds():
-    undead = _monster("Undead", condition_immunities=["Exhaustion"])
+    undead = _monster(MonsterType.UNDEAD, condition_immunities=["Exhaustion"])
     gated = gated_save(undead, _against(Sleep), "Sleep")
     assert gated.succeeds.startswith("Sleep: a creature with Immunity to Exhaustion")
     result = roll_save(
@@ -234,7 +246,7 @@ def test_sleep_on_a_creature_immune_to_exhaustion_succeeds():
 
 
 def test_sleep_on_anyone_else_notes_that_one_that_doesnt_sleep_succeeds():
-    gated = gated_save(_monster("Humanoid"), _against(Sleep), "Sleep")
+    gated = gated_save(_monster(MonsterType.HUMANOID), _against(Sleep), "Sleep")
     assert not gated.succeeds
     assert gated.notes == (
         "Sleep: succeeds automatically if it doesn't sleep (an Elf, for one)",
@@ -243,7 +255,9 @@ def test_sleep_on_anyone_else_notes_that_one_that_doesnt_sleep_succeeds():
 
 def test_charm_person_has_advantage_against_one_its_user_is_fighting():
     # The user is on the party's side; the Ogre isn't.
-    fighting = gated_save(_monster("Humanoid"), _against(CharmPerson, 0, True), "Charm")
+    fighting = gated_save(
+        _monster(MonsterType.HUMANOID), _against(CharmPerson, 0, True), "Charm"
+    )
     assert _modes(fighting) == [("Charm", "Advantage", "")]
     ally = gated_save(PLAYER, _against(CharmPerson, 0, True), "Charm")
     assert ally.sources == ()
@@ -257,7 +271,7 @@ def test_enlarge_reduces_willing_target_makes_no_save(row):
     willing = roll_save(PLAYER, Ability.CONSTITUTION, 15, NEUTRAL, against=against)
     assert (willing.success, willing.skipped, willing.total) == (False, True, None)
     assert "makes no save" in willing.note
-    unwilling = gated_save(_monster("Giant"), against, "Enlarge/Reduce")
+    unwilling = gated_save(_monster(MonsterType.GIANT), against, "Enlarge/Reduce")
     assert unwilling == type(unwilling)()  # it saves, as anyone does
 
 
@@ -291,7 +305,8 @@ def fight(tmp_path):
     for char, value in zip(ui.characters, (15, 10)):
         ui._initiative_inputs[id(char)].setText(str(value))
     ui._start_combat()
-    pirate["monster_type"], tiger["monster_type"] = "Humanoid", "Beast"
+    pirate["monster_type"] = MonsterType.HUMANOID
+    tiger["monster_type"] = MonsterType.BEAST
     ui._select_character(pirate)
     ui._select_target_character(tiger)
     return ui, pirate, tiger
@@ -329,7 +344,7 @@ def test_enlarge_on_an_ally_lands_without_a_save(fight, monkeypatch):
 
 def test_shatter_on_a_construct_rolls_with_disadvantage(fight, monkeypatch):
     ui, pirate, tiger = fight
-    tiger["monster_type"] = "Construct"
+    tiger["monster_type"] = MonsterType.CONSTRUCT
     rolls = iter((15, 3))
     monkeypatch.setattr(random, "randint", lambda low, high: next(rolls, 4))
     ui._apply_custom_effect(_effect(Shatter, pirate, damage=[(10, "Thunder")]))

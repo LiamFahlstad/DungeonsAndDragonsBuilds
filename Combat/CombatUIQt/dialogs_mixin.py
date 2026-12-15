@@ -77,9 +77,9 @@ def _creature_type_text(char: dict) -> str:
     multi-type entry like 'Celestial or Fey or Fiend (Your Choice)')."""
     monster_type = char.get("monster_type")
     note = char.get("monster_type_note") or ""
-    if not monster_type:
+    if monster_type is None:
         return note
-    creature_text = _display(monster_type)
+    creature_text = monster_type.value
     swarm_prefix = ""
     extra_notes = []
     for segment in note.split("; "):
@@ -111,9 +111,9 @@ def _monster_type_text(char: dict) -> str:
     if creature_text:
         parts.append(creature_text)
     text = " ".join(parts)
-    if char.get("alignment"):
-        alignment_text = _display(char["alignment"])
-        text = f"{text}, {alignment_text}" if text else alignment_text
+    alignment = char.get("alignment")
+    if alignment is not None:
+        text = f"{text}, {alignment.value}" if text else alignment.value
     return text
 
 

@@ -303,23 +303,6 @@ Fix: (1) HitFiring.outcome: Outcome | DropOutcome | ComingDamage | None (or add 
 - 2026-12-09 claude: part (1) done in clean-code plan Effects Step 4: HitFiring.outcome is a required TriggerOutcome (the base of all ten outcome records); PendingAttack and TriggerRow.option remain (Step 5)
 - 2026-12-14 main-session: Location moved (clean-code Picker step 1): Combat/Fight/trigger_rows.py:20 is now Combat/Fight/picker/trigger_rows.py:191 (option_of's isinstance).
 
-### CS-053 · The combatant dict's size, monster_type and alignment are an enum when built and text after a log or Wild Shape; readers convert with try/except
-- **Status:** open
-- **Kind:** two-shapes
-- **Area:** combat-simulator
-- **Where:** `Combat/Fight/combatant.py:62`, `Combat/PlayerCombatant.py:83`, `Combat/PlayerCombatant.py:171`, `Combat/WildShape.py:189`, `Combat/Fight/log.py:114`, `Combat/Fight/gates.py:45`, `Combat/Effects/modifiers.py:953`
-
-What: combatant_from_stat_block stores the CreatureSize / MonsterType / Alignment members; combatant_from_character stores character.size.value (text), assume_form stores form.size.value, and combatant_from_log restores ability and damage objects but not these, so after a reload they are text. The TypedDict says MonsterType | str, Alignment | str, CreatureSize | str. Readers each convert: gates.creature_type does CreatureType(stated) in try/except ValueError, modifiers._stored_size CreatureSize(char["size"]) in try/except ValueError, dialogs_mixin/_display and player_view handle both for display. Notes/getattr-cleanup-plan.md Phase 3.2 ("restore the enum as the log loads") is marked done, but these three keys still arrive as text.
-
-Why fragile: a new reader that compares `char["size"] is CreatureSize.LARGE` or reads `.value` works for a fresh monster and fails for a player, a Wild Shape form or any reloaded fight. The try/except turns a misspelt size into 'size unknown', so a size gate quietly asks the GM instead of deciding.
-
-Fix: one shape on the dict, the enum: PlayerCombatant and WildShape store the member (character.size, form.size), combatant_from_log converts the three keys once (CreatureSize(text) etc., where an unknown text is a load error, or None with a log line), the TypedDict loses `| str`, and gates/_stored_size read the field directly. These are StrEnums or str enums, so the JSON written to logs doesn't change.
-
-**History**
-- 2026-12-05 code-smell-hunter: found
-- 2026-12-07 main session: Lean logs phase 3: combatant_from_log is gone and a reopened fight rebuilds its monsters from the code, so a monster's size/monster_type/alignment are enums after a reload too. Players (combatant_from_character) and Wild Shape forms still store text, so the smell remains for them.
-- 2026-12-13 main-session: Size done in 6146c930 (players and Wild Shape forms store CreatureSize; Combatant's size has no | str; _stored_size's try/except gone). monster_type and alignment are still MonsterType | str and Alignment | str: left for the Fight area.
-
 ### CS-054 · Walking a log's rounds in order is re-implemented in five places, each re-deciding what to do with an old log's plain-text events
 - **Status:** open
 - **Kind:** duplication
@@ -351,6 +334,21 @@ Fix: use !r for every text field (`combatant_type={monster.get('name', '')!r}`, 
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-13 main-session: Left open by the clean-code Tools area (closed 2026-12-13): it waits for DI-156, since fixing the quoting means regenerating, and today's generator doesn't reproduce the committed CR_*/monsters.py. The hand-quoted fields are still in generate_monster_class's f-string (combatant_type, cr, ac_note, hp_formula, senses, languages).
+
+### CS-064 · MonsterType and CreatureType are two copies of the Monster Manual's creature types
+- **Status:** open
+- **Kind:** duplication
+- **Area:** character-engine-dev
+- **Where:** `Model/Creatures/Combatants.py:37`, `Model/Content/CombatGates.py:34`, `Combat/Fight/gates.py:45`
+
+What: Model/Creatures/Combatants.py's MonsterType (str, Enum) and Model/Content/CombatGates.py's CreatureType (StrEnum) list the same 14 creature types with the same values; CreatureType's docstring says CombatGates can't import Combatants. gates.creature_type_of converts one into the other by value (CreatureType(monster_type.value)).
+
+Why fragile: adding a type to one and not the other (a 2014-only type, a homebrew one) makes creature_type_of raise ValueError for every monster of that type, at the first save gate checked against it. P13: one rule, one place.
+
+Fix: one enum in the lower layer (CreatureType in Model/Content, or Core/Definitions beside CreatureSize); ExtendedCombatantData.monster_type typed with it and MonsterType deleted (generate_monsters.py writes MonsterType.X into generated CR_*/monsters.py, so regenerate or keep MonsterType as an alias there); creature_type_of then reads the field directly.
+
+**History**
+- 2026-12-15 main-session: found
 
 ## Fixed
 
@@ -930,6 +928,25 @@ Fix: carry Ability (the enum) in CustomEffect.ability, EffectOption.ability and 
 - 2026-12-14 main-session: First slice committed in 87cd07dc (users) and 3f82aafe (saves.ABILITIES deleted).
 - 2026-12-14 main-session: marked fixed; Second half done (uncommitted): CustomEffect.ability, EffectOption.ability, RollNumbers.ability, EffectText.ability, FormValues.ability, FailedSaveOutcome.ability, save_modifier/roll_save/save_reminder/save_plan and set_repeat_save carry Ability; roll_plans._applies and evades compare members. Text stays only where it is stored: Qt item data (form.py save_ability_of), the repeat-save record (short name, read with Ability.from_short_name) and the stat dicts' keys.
 - 2026-12-14 main-session: Committed and pushed
+
+### CS-053 · The combatant dict's size, monster_type and alignment are an enum when built and text after a log or Wild Shape; readers convert with try/except
+- **Status:** fixed · 2026-12-15 · uncommitted
+- **Kind:** two-shapes
+- **Area:** combat-simulator
+- **Where:** `Combat/Fight/combatant.py:62`, `Combat/PlayerCombatant.py:83`, `Combat/PlayerCombatant.py:171`, `Combat/WildShape.py:189`, `Combat/Fight/log.py:114`, `Combat/Fight/gates.py:45`, `Combat/Effects/modifiers.py:953`
+
+What: combatant_from_stat_block stores the CreatureSize / MonsterType / Alignment members; combatant_from_character stores character.size.value (text), assume_form stores form.size.value, and combatant_from_log restores ability and damage objects but not these, so after a reload they are text. The TypedDict says MonsterType | str, Alignment | str, CreatureSize | str. Readers each convert: gates.creature_type does CreatureType(stated) in try/except ValueError, modifiers._stored_size CreatureSize(char["size"]) in try/except ValueError, dialogs_mixin/_display and player_view handle both for display. Notes/getattr-cleanup-plan.md Phase 3.2 ("restore the enum as the log loads") is marked done, but these three keys still arrive as text.
+
+Why fragile: a new reader that compares `char["size"] is CreatureSize.LARGE` or reads `.value` works for a fresh monster and fails for a player, a Wild Shape form or any reloaded fight. The try/except turns a misspelt size into 'size unknown', so a size gate quietly asks the GM instead of deciding.
+
+Fix: one shape on the dict, the enum: PlayerCombatant and WildShape store the member (character.size, form.size), combatant_from_log converts the three keys once (CreatureSize(text) etc., where an unknown text is a load error, or None with a log line), the TypedDict loses `| str`, and gates/_stored_size read the field directly. These are StrEnums or str enums, so the JSON written to logs doesn't change.
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+- 2026-12-07 main session: Lean logs phase 3: combatant_from_log is gone and a reopened fight rebuilds its monsters from the code, so a monster's size/monster_type/alignment are enums after a reload too. Players (combatant_from_character) and Wild Shape forms still store text, so the smell remains for them.
+- 2026-12-13 main-session: Size done in 6146c930 (players and Wild Shape forms store CreatureSize; Combatant's size has no | str; _stored_size's try/except gone). monster_type and alignment are still MonsterType | str and Alignment | str: left for the Fight area.
+- 2026-12-15 main-session: marked in-progress; monster_type and alignment as the enum on every combatant
+- 2026-12-15 main-session: marked fixed; monster_type and alignment done: Combatant's TypedDict says MonsterType | None and Alignment | None (only combatant_from_stat_block writes them, from ExtendedCombatantData's Optional enums; players and Wild Shape forms don't set them, and a reopened fight rebuilds monsters from code). gates.creature_type_of converts the member with no try/except; More Info reads .value; test_save_gates sets MonsterType members, not text.
 
 ### CS-056 · 'Down at 0 Hit Points' / 'out of the fight' is written out separately in arena, ranges and cover, guarding an int hp with isinstance
 - **Status:** fixed · 2026-12-09 · uncommitted
