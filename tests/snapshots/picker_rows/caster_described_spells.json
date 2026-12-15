@@ -416,6 +416,61 @@
    "until": null,
    "upcast": []
   },
+  "All spells | Bolster from Death": {
+   "ability": null,
+   "action_cost": "Bonus Action",
+   "amount_kind": "Temp HP",
+   "badge_modifiers": {
+    "Bolster from Death": [
+     {
+      "bonus": 15,
+      "type": "Speed"
+     },
+     {
+      "abilities": [
+       "Strength",
+       "Dexterity",
+       "Constitution"
+      ],
+      "mode": "Advantage",
+      "tests": [
+       "saving throw"
+      ],
+      "type": "D20Mode"
+     },
+     {
+      "amount": "2d6",
+      "damage_type": "Necrotic",
+      "type": "ExtraDamageOnHit",
+      "when": "it is the first hit you make with an attack roll this round"
+     }
+    ]
+   },
+   "bonus": null,
+   "concentration": false,
+   "condition": "Bolster from Death",
+   "counts_uses": true,
+   "damage": "15",
+   "dc": null,
+   "duration_seconds": 600,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "It goes on its user, whoever is targeted. The spell ends early if you have no Temporary Hit Points. Cast with a higher slot: 5 more Temporary Hit Points and 1d6 more Bolstered Attacks damage per level above 3 (the badge counts 2d6; add the extra dice by hand).",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 3,
+   "spell_name": "Bolster from Death",
+   "summary": "15 temp HP",
+   "targets_self": true,
+   "until": null,
+   "upcast": [
+    "5"
+   ]
+  },
   "All spells | Booming Blade": {
    "ability": null,
    "action_cost": "Action",
@@ -560,6 +615,37 @@
     "end",
     "source"
    ],
+   "upcast": []
+  },
+  "All spells | Chilling Fog": {
+   "ability": null,
+   "action_cost": "Action",
+   "amount_kind": "Damage",
+   "area": {
+    "obscures": "Heavily Obscured",
+    "shape": "Emanation",
+    "size_ft": 20
+   },
+   "bonus": null,
+   "concentration": true,
+   "condition": "",
+   "counts_uses": true,
+   "damage": "",
+   "dc": null,
+   "duration_seconds": 600,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "Every creature within the Emanation has Resistance to Fire damage. You and the creatures you designate when you cast it see normally in the Emanation; it is Heavily Obscured for all others. Cast with a higher slot: the Emanation is 10 feet larger per level above 3.",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 3,
+   "spell_name": "Chilling Fog",
+   "summary": "",
+   "until": null,
    "upcast": []
   },
   "All spells | Chromatic Orb": {
@@ -751,6 +837,37 @@
     "target"
    ],
    "upcast": []
+  },
+  "All spells | Conjure Vermin": {
+   "ability": "DEX",
+   "action_cost": "Action",
+   "amount_kind": "Damage",
+   "bonus": null,
+   "concentration": true,
+   "condition": "Poisoned",
+   "counts_uses": true,
+   "damage": "3d10 Piercing",
+   "dc": 15,
+   "duration_seconds": 600,
+   "feature_name": "",
+   "half_on_save": true,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "The swarm forces the save whenever a creature you can see enters its space or starts its turn within 5 feet of it; a creature makes this save only once per turn. Poisoned only on a failed save; on a success the target takes half damage only. You have Half Cover while within 5 feet of the swarm, and when you move on your turn you can also move the swarm up to 15 feet to an unoccupied space you can see.",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 4,
+   "spell_name": "Conjure Vermin",
+   "summary": "DC 15 DEX  3d10 Piercing  half on save  Poisoned",
+   "until": [
+    "start",
+    "target"
+   ],
+   "upcast": [
+    "1d10"
+   ]
   },
   "All spells | Cure Wounds": {
    "ability": null,
