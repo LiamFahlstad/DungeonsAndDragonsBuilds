@@ -809,6 +809,23 @@
         "description": "Your body becomes blurred. For the duration, any creature has Disadvantage on attack rolls against you. An attacker is immune to this effect if it perceives you with Blindsight or Truesight.",
         "source": "Player's Handbook"
     },
+    "Bolster from Death": {
+        "name": "Bolster from Death",
+        "level": 3,
+        "school": "Necromancy",
+        "classes": [
+            "Cleric",
+            "Druid",
+            "Sorcerer",
+            "Warlock"
+        ],
+        "casting_time": "Bonus Action",
+        "range": "Touch",
+        "components": "V,S,M (2 Silver Pieces, which the spell consumes)",
+        "duration": "10 Minutes",
+        "description": "You touch the corpse of a creature other than a Construct or Undead that has died within the last minute to draw upon its lingering life. You gain 15 Temporary Hit Points; the spell ends early if you have no Temporary Hit Points.\nFor the duration, you gain the following benefits.\nSpeed. Your Speed increases by 15 feet.\nStrengthened Resolve. You have Advantage on Strength, Dexterity, and Constitution saving throws.\nBolstered Attacks. Once per round when you hit a creature with an attack roll, the target takes an extra 2d6 Necrotic damage.\nUsing a Higher-Level Spell Slot. For each spell slot level above 3, the number of Temporary Hit Points you gain from this spell increases by 5, and the damage of Bolstered Attacks increases by 1d6.",
+        "source": "D&D Beyond Drops - December 2026"
+    },
     "Bonestorm": {
         "name": "Bonestorm",
         "level": 5,
@@ -1019,6 +1036,22 @@
         "duration": "Instantaneous",
         "description": "Channeling the chill of the grave, make a melee spell attack against a target within reach. On a hit, the target takes 1d10 Necrotic damage, and it can’t regain Hit Points until the end of your next turn.\nCantrip Upgrade. The damage increases by 1d10 when you reach levels 5 (2d10), 11 (3d10), and 17 (4d10).",
         "source": "Player's Handbook"
+    },
+    "Chilling Fog": {
+        "name": "Chilling Fog",
+        "level": 3,
+        "school": "Conjuration",
+        "classes": [
+            "Cleric",
+            "Druid",
+            "Ranger"
+        ],
+        "casting_time": "Action",
+        "range": "Self",
+        "components": "V, S",
+        "duration": "Concentration, up to 10 minutes",
+        "description": "A wave of cold fog radiates in a 20-foot Emanation from you for the duration of the spell. When you cast the spell, you can designate one or more creatures. You and creatures you designate can see normally within the Emanation. The Emanation is Heavily Obscured for all other creatures.\nAdditionally, all creatures within the Emanation have Resistance to Fire damage.\nUsing a Higher-Level Spell Slot. The Emanation increases by 10 feet for each spell slot level above 3.",
+        "source": "D&D Beyond Drops - December 2026"
     },
     "Chromatic Orb": {
         "name": "Chromatic Orb",
@@ -1413,6 +1446,21 @@
         "duration": "8 hours",
         "description": "This spell creates a set of Artisan’s Tools of your choice. You have proficiency with these tools. At the end of the spell’s duration, the tools vanish, but any items created or transformed by the tools remain. The spell ends early if you cast it again or if the tools are more than 10 feet away from you.\nUsing a Higher-Level Spell Slot. If cast with a level 3 spell slot, you work as efficiently as two characters when determining how much time it takes to craft nonmagical items using the tools.",
         "source": "D&D Beyond Drops - September 2026"
+    },
+    "Conjure Vermin": {
+        "name": "Conjure Vermin",
+        "level": 4,
+        "school": "Conjuration",
+        "classes": [
+            "Druid",
+            "Ranger"
+        ],
+        "casting_time": "Action",
+        "range": "60 ft",
+        "components": "V, S",
+        "duration": "Concentration, up to 10 Minutes",
+        "description": "You conjure a group of unruly spirits that appear as a Large swarm of urban pests in an unoccupied space you can see within range. The swarm lasts for the duration, and you choose the spirits’ form, such as insects, rodents, or bats.\nYou have Half Cover while you’re within 5 feet of the swarm, and when you move on your turn, you can also move the swarm up to 15 feet to an unoccupied space you can see.\nWhenever a creature you can see enters the swarm’s space or starts its turn within 5 feet of the swarm, you can force that creature to make a Dexterity saving throw. On a failed save, the target takes 3d10 Piercing damage and has the Poisoned condition until the start of their next turn. On a successful save, the target takes half as much damage only. A creature makes this save only once per turn.\nUsing a Higher-Level Spell Slot. The damage increases by 1d10 for each spell slot level above 4.",
+        "source": "D&D Beyond Drops - December 2026"
     },
     "Conjure Volley": {
         "name": "Conjure Volley",

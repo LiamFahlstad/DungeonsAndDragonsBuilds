@@ -3,32 +3,15 @@ which SpellFactory uses instead of their JSON records. Written by
 CharacterContent/Spells/SpellClassConverter.py; edit them by hand from
 then on: each class is its spell's one source."""
 
-from Model.Content.ClassSpell import (
-    ClassSpell,
-    RecordStamp,
-    SpellRules,
-)
-from Model.Content.SpellEnums import (
-    AreaShape,
-    CastingTimeType,
-    DurationType,
-    RangeType,
-    School,
-)
-from Model.Content.SpellFields import (
-    Area,
-    CastingTime,
-    Components,
-    Duration,
-    Range,
-)
 from Core.Definitions import Ability, CharacterClass, Condition, DamageType
 from Model.Content.ActionType import ActionType
+from Model.Content.ClassSpell import ClassSpell, RecordStamp, SpellRules
 from Model.Content.CombatArea import AreaSight, AreaTiming, CombatArea, CombatAreaShape
 from Model.Content.CombatEffect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
+    CombatHitPoints,
     CombatTargets,
     EffectRoll,
     TurnEdge,
@@ -39,6 +22,7 @@ from Model.Content.CombatModifiers import (
     AtTurnEnd,
     D20Mode,
     D20Test,
+    ExtraDamageOnHit,
     Movement,
     Note,
     Resistance,
@@ -48,6 +32,14 @@ from Model.Content.CombatModifiers import (
 )
 from Model.Content.Feature import FeatureTarget
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table
+from Model.Content.SpellEnums import (
+    AreaShape,
+    CastingTimeType,
+    DurationType,
+    RangeType,
+    School,
+)
+from Model.Content.SpellFields import Area, CastingTime, Components, Duration, Range
 from Model.View import CharacterView
 
 
@@ -5614,6 +5606,207 @@ class SoulReap(ClassSpell):
     converted_from = RecordStamp("spells_dnd2024.json", "8531d568e6c83e04")
 
 
+class BolsterFromDeath(ClassSpell):
+    rules = SpellRules(
+        name="Bolster from Death",
+        level=3,
+        school=School.NECROMANCY,
+        classes=(
+            CharacterClass.CLERIC,
+            CharacterClass.DRUID,
+            CharacterClass.SORCERER,
+            CharacterClass.WARLOCK,
+        ),
+        casting_time=CastingTime(CastingTimeType.BONUS_ACTION),
+        range=Range(RangeType.TOUCH),
+        components=Components(
+            verbal=True,
+            somatic=True,
+            material="2 Silver Pieces, which the spell consumes",
+        ),
+        duration=Duration(DurationType.MINUTE, 10),
+        source="D&D Beyond Drops - December 2026",
+        description=(
+            "You touch the corpse of a creature other than a Construct or Undead that has died within the last minute to draw upon its lingering life. You gain 15 Temporary Hit Points; the spell ends early if you have no Temporary Hit Points.\n"
+            "For the duration, you gain the following benefits.\n"
+            "Speed. Your Speed increases by 15 feet.\n"
+            "Strengthened Resolve. You have Advantage on Strength, Dexterity, and Constitution saving throws.\n"
+            "Bolstered Attacks. Once per round when you hit a creature with an attack roll, the target takes an extra 2d6 Necrotic damage.\n"
+            "Using a Higher-Level Spell Slot. For each spell slot level above 3, the number of Temporary Hit Points you gain from this spell increases by 5, and the damage of Bolstered Attacks increases by 1d6."
+        ),
+        usage_tags=("buff", "damage", "heal"),
+        target=FeatureTarget.SELF,
+    )
+    converted_from = RecordStamp("spells_dnd2024.json", "75c27c44148c783e")
+
+    @property
+    def improved_description(self) -> list[Block]:
+        return [
+            Facts(
+                (
+                    (
+                        "Target",
+                        "The corpse of a creature other than a Construct or Undead that has died within the last minute",
+                    ),
+                    ("Effect", "You gain 15 Temporary Hit Points"),
+                    ("Ends early", "If you have no Temporary Hit Points"),
+                )
+            ),
+            Option(
+                "Benefits",
+                (
+                    Facts(
+                        (
+                            ("Speed", "Your Speed increases by 15 feet"),
+                            (
+                                "Strengthened Resolve",
+                                "You have Advantage on Strength, Dexterity, and Constitution saving throws",
+                            ),
+                            (
+                                "Bolstered Attacks",
+                                "Once per round when you hit a creature with an attack roll, the target takes an extra 2d6 Necrotic damage",
+                            ),
+                        )
+                    ),
+                ),
+            ),
+            Option(
+                "Using a Higher-Level Spell Slot",
+                (
+                    Facts(
+                        (
+                            (
+                                "Temporary HP",
+                                "+5 for each spell slot level above 3",
+                            ),
+                            (
+                                "Bolstered Attacks",
+                                "The damage increases by 1d6 for each spell slot level above 3",
+                            ),
+                        )
+                    ),
+                ),
+            ),
+        ]
+
+    def combat_effects(
+        self, character: CharacterView | None = None
+    ) -> list[CombatEffect]:
+        return [
+            CombatEffect(
+                temp_hp=CombatHitPoints(dice="15", upcast="5"),
+                conditions=(
+                    CombatCondition(
+                        "Bolster from Death",
+                        modifiers=(
+                            Speed(bonus=15),
+                            D20Mode(
+                                (D20Test.SAVING_THROW,),
+                                RollMode.ADVANTAGE,
+                                abilities=(
+                                    Ability.STRENGTH,
+                                    Ability.DEXTERITY,
+                                    Ability.CONSTITUTION,
+                                ),
+                            ),
+                            ExtraDamageOnHit(
+                                "2d6",
+                                DamageType.NECROTIC,
+                                when="it is the first hit you make with an attack roll this round",
+                            ),
+                        ),
+                    ),
+                ),
+                targets_self=True,
+                notes=(
+                    "The spell ends early if you have no Temporary Hit Points.",
+                    "Cast with a higher slot: 5 more Temporary Hit Points and 1d6 more Bolstered Attacks damage per level above 3 (the badge counts 2d6; add the extra dice by hand).",
+                ),
+            )
+        ]
+
+
+class ChillingFog(ClassSpell):
+    rules = SpellRules(
+        name="Chilling Fog",
+        level=3,
+        school=School.CONJURATION,
+        classes=(CharacterClass.CLERIC, CharacterClass.DRUID, CharacterClass.RANGER),
+        casting_time=CastingTime(CastingTimeType.ACTION),
+        range=Range(RangeType.SELF),
+        components=Components(verbal=True, somatic=True),
+        duration=Duration(DurationType.MINUTE, 10, concentration=True),
+        source="D&D Beyond Drops - December 2026",
+        description=(
+            "A wave of cold fog radiates in a 20-foot Emanation from you for the duration of the spell. When you cast the spell, you can designate one or more creatures. You and creatures you designate can see normally within the Emanation. The Emanation is Heavily Obscured for all other creatures.\n"
+            "Additionally, all creatures within the Emanation have Resistance to Fire damage.\n"
+            "Using a Higher-Level Spell Slot. The Emanation increases by 10 feet for each spell slot level above 3."
+        ),
+        usage_tags=("buff", "control"),
+        target=FeatureTarget.AREA,
+        area=CombatArea(
+            CombatAreaShape.EMANATION, 20, obscures=AreaSight.HEAVILY_OBSCURED
+        ),
+    )
+    converted_from = RecordStamp("spells_dnd2024.json", "90af8c7ec6d0e68d")
+
+    @property
+    def improved_description(self) -> list[Block]:
+        return [
+            Facts(
+                (
+                    (
+                        "Flavor",
+                        "A wave of cold fog radiates in a 20-foot Emanation from you for the duration of the spell.",
+                    ),
+                    ("Area", "20-foot Emanation from you"),
+                    (
+                        "Designate",
+                        "When you cast the spell, you can designate one or more creatures",
+                    ),
+                    (
+                        "Sight",
+                        "You and creatures you designate can see normally within the Emanation",
+                    ),
+                    (
+                        "Obscured",
+                        "The Emanation is Heavily Obscured for all other creatures",
+                    ),
+                    (
+                        "Resistance",
+                        "Additionally, all creatures within the Emanation have Resistance to Fire damage",
+                    ),
+                )
+            ),
+            Option(
+                "Using a Higher-Level Spell Slot",
+                (
+                    Facts(
+                        (
+                            (
+                                "Area",
+                                "The Emanation increases by 10 feet for each spell slot level above 3",
+                            ),
+                        )
+                    ),
+                ),
+            ),
+        ]
+
+    def combat_effects(
+        self, character: CharacterView | None = None
+    ) -> list[CombatEffect]:
+        return [
+            CombatEffect(
+                notes=(
+                    "Every creature within the Emanation has Resistance to Fire damage.",
+                    "You and the creatures you designate when you cast it see normally in the Emanation; it is Heavily Obscured for all others.",
+                    "Cast with a higher slot: the Emanation is 10 feet larger per level above 3.",
+                )
+            )
+        ]
+
+
 SPELLS = [
     AnimateDead,
     Antagonize,
@@ -5625,9 +5818,11 @@ SPELLS = [
     BlindingSmite,
     Blink,
     BlisteringScales,
+    BolsterFromDeath,
     CacophonicShield,
     CallLightning,
     Catnap,
+    ChillingFog,
     Clairvoyance,
     ConjureAnimals,
     ConjureBarrage,

@@ -3,25 +3,9 @@ which SpellFactory uses instead of their JSON records. Written by
 CharacterContent/Spells/SpellClassConverter.py; edit them by hand from
 then on: each class is its spell's one source."""
 
-from Model.Content.ClassSpell import (
-    ClassSpell,
-    RecordStamp,
-    SpellRules,
-)
-from Model.Content.SpellEnums import (
-    CastingTimeType,
-    DurationType,
-    RangeType,
-    School,
-)
-from Model.Content.SpellFields import (
-    CastingTime,
-    Components,
-    Duration,
-    Range,
-)
-from Core.Definitions import Ability, CharacterClass, DamageType
+from Core.Definitions import Ability, CharacterClass, Condition, DamageType
 from Model.Content.ActionType import ActionType
+from Model.Content.ClassSpell import ClassSpell, RecordStamp, SpellRules
 from Model.Content.CombatArea import AreaSight, AreaTiming, CombatArea, CombatAreaShape
 from Model.Content.CombatEffect import (
     CombatCondition,
@@ -29,10 +13,14 @@ from Model.Content.CombatEffect import (
     CombatEffect,
     CombatTargets,
     EffectRoll,
+    TurnEdge,
+    TurnOf,
 )
 from Model.Content.CombatModifiers import Movement, Note, Resistance, WhenHit
 from Model.Content.Feature import FeatureTarget
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table
+from Model.Content.SpellEnums import CastingTimeType, DurationType, RangeType, School
+from Model.Content.SpellFields import CastingTime, Components, Duration, Range
 from Model.View import CharacterView
 
 
@@ -4466,6 +4454,112 @@ class Upheaval(ClassSpell):
     converted_from = RecordStamp("spells_dnd2024.json", "86e32b138925318d")
 
 
+class ConjureVermin(ClassSpell):
+    rules = SpellRules(
+        name="Conjure Vermin",
+        level=4,
+        school=School.CONJURATION,
+        classes=(CharacterClass.DRUID, CharacterClass.RANGER),
+        casting_time=CastingTime(CastingTimeType.ACTION),
+        range=Range(RangeType.FOOT, 60),
+        components=Components(verbal=True, somatic=True),
+        duration=Duration(DurationType.MINUTE, 10, concentration=True),
+        source="D&D Beyond Drops - December 2026",
+        description=(
+            "You conjure a group of unruly spirits that appear as a Large swarm of urban pests in an unoccupied space you can see within range. The swarm lasts for the duration, and you choose the spirits’ form, such as insects, rodents, or bats.\n"
+            "You have Half Cover while you’re within 5 feet of the swarm, and when you move on your turn, you can also move the swarm up to 15 feet to an unoccupied space you can see.\n"
+            "Whenever a creature you can see enters the swarm’s space or starts its turn within 5 feet of the swarm, you can force that creature to make a Dexterity saving throw. On a failed save, the target takes 3d10 Piercing damage and has the Poisoned condition until the start of their next turn. On a successful save, the target takes half as much damage only. A creature makes this save only once per turn.\n"
+            "Using a Higher-Level Spell Slot. The damage increases by 1d10 for each spell slot level above 4."
+        ),
+        usage_tags=("buff", "control", "damage", "summon"),
+        target=FeatureTarget.ENEMY,
+    )
+    converted_from = RecordStamp("spells_dnd2024.json", "192dbd8ead57d227")
+
+    @property
+    def improved_description(self) -> list[Block]:
+        return [
+            Facts(
+                (
+                    (
+                        "Appears",
+                        "A Large swarm of urban pests, made of a group of unruly spirits, in an unoccupied space you can see within range",
+                    ),
+                    ("Lasts", "The swarm lasts for the duration"),
+                    (
+                        "Form",
+                        "You choose the spirits' form, such as insects, rodents, or bats",
+                    ),
+                    (
+                        "Cover",
+                        "You have Half Cover while you're within 5 feet of the swarm",
+                    ),
+                    (
+                        "Moving",
+                        "When you move on your turn, you can also move the swarm up to 15 feet to an unoccupied space you can see",
+                    ),
+                    (
+                        "Trigger",
+                        "A creature you can see enters the swarm's space or starts its turn within 5 feet of the swarm",
+                    ),
+                    (
+                        "Effect",
+                        "Whenever that happens, you can force that creature to make a Dexterity saving throw",
+                    ),
+                    ("Save", "Dexterity"),
+                    (
+                        "Once per turn",
+                        "A creature makes this save only once per turn",
+                    ),
+                )
+            ),
+            Table(
+                ("Failed save", "Successful save"),
+                (
+                    (
+                        "3d10 Piercing damage and the target has the Poisoned condition until the start of their next turn",
+                        "Half as much damage only",
+                    ),
+                ),
+            ),
+            Option(
+                "Using a Higher-Level Spell Slot",
+                (
+                    Facts(
+                        (
+                            (
+                                "Damage",
+                                "The damage increases by 1d10 for each spell slot level above 4",
+                            ),
+                        )
+                    ),
+                ),
+            ),
+        ]
+
+    def combat_effects(
+        self, character: CharacterView | None = None
+    ) -> list[CombatEffect]:
+        return [
+            CombatEffect(
+                roll=EffectRoll.SAVE,
+                save_ability=Ability.DEXTERITY,
+                half_on_success=True,
+                damage=(CombatDamage("3d10", DamageType.PIERCING, upcast="1d10"),),
+                conditions=(
+                    CombatCondition(
+                        Condition.POISONED, until=(TurnEdge.START, TurnOf.TARGET)
+                    ),
+                ),
+                notes=(
+                    "The swarm forces the save whenever a creature you can see enters its space or starts its turn within 5 feet of it; a creature makes this save only once per turn.",
+                    "Poisoned only on a failed save; on a success the target takes half damage only.",
+                    "You have Half Cover while within 5 feet of the swarm, and when you move on your turn you can also move the swarm up to 15 feet to an unoccupied space you can see.",
+                ),
+            )
+        ]
+
+
 SPELLS = [
     ArcaneEye,
     AuraOfLife,
@@ -4480,6 +4574,7 @@ SPELLS = [
     Compulsion,
     Confusion,
     ConjureMinorElementals,
+    ConjureVermin,
     ConjureWoodlandBeings,
     ControlWater,
     DeathWard,
