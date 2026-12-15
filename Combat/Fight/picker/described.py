@@ -9,6 +9,7 @@ from dataclasses import dataclass, replace
 import attr
 
 from Combat.Definitions import ActionCost
+from Combat.Effects.active_effects import UntilTurn
 from Core.Dice import Dice, step_at
 from Model.Content.CombatArea import CombatArea
 from Model.Content.CombatEffect import (
@@ -16,6 +17,8 @@ from Model.Content.CombatEffect import (
     CombatDamage,
     CombatEffect,
     EffectRoll,
+    TurnEdge,
+    TurnOf,
 )
 from Model.Creatures.MonsterAbilities import AttackDistances
 
@@ -136,7 +139,7 @@ def described_option(
         type_choices=_type_choices(effect),
         condition=CONDITION_JOINER.join(c.name for c in conditions),
         duration_seconds=duration_seconds,
-        until=first.until if first is not None else None,
+        until=_until_turn(first.until) if first is not None else None,
         action_cost=action_cost,
         concentration=effect.holds_concentration(concentration),
         spell_name=spell_name or effect.spell or "",
@@ -264,17 +267,22 @@ def _type_choices(effect: CombatEffect) -> tuple[str, ...]:
 
 def _condition_untils(
     conditions: tuple[CombatCondition, ...],
-) -> tuple[tuple[str, tuple[str, str] | None], ...]:
+) -> tuple[tuple[str, UntilTurn | None], ...]:
     """Each condition's own end, when it has several and the first lasts
     until a turn (EffectOption.condition_untils): the ones that last until a
     turn, or until removed; () otherwise."""
     if len(conditions) < 2 or conditions[0].until is None:
         return ()
     return tuple(
-        (c.name, c.until)
+        (c.name, _until_turn(c.until))
         for c in conditions
         if c.until is not None or _lasts_until_removed(c)
     )
+
+
+def _until_turn(until: tuple[TurnEdge, TurnOf] | None) -> UntilTurn | None:
+    """A CombatCondition's `until` pair as the duration a row asks for."""
+    return UntilTurn(*until) if until is not None else None
 
 
 def _lasts_until_removed(condition: CombatCondition) -> bool:

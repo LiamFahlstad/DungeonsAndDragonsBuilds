@@ -64,7 +64,8 @@ from Combat.Fight.picker.costs import spell_slot_choices
 from Combat.Fight.picker.pick_ranges import pick_attack_range, pick_spell_range_ft
 from Combat.Fight.picker.row_line import amount_text as _amount_text
 from Combat.Fight.monster_actions import legendary_resistances_left
-from Model.Content.CombatEffect import EffectRoll
+from Combat.Effects.active_effects import DurationRequest, ForSeconds, UntilTurn
+from Model.Content.CombatEffect import EffectRoll, TurnEdge, TurnOf
 from Combat.Fight.saves import (
     EffectOption,
     known_attack_bonus,
@@ -83,23 +84,25 @@ from . import form as use_cast_form
 from .form import DICELESS, read_or_say
 from .hit_point_maximum import rolled_maximum
 
-# The durations the Custom Condition dialog offers, as (label, duration). A
-# duration is None (until removed), {"seconds": n} (counted down a round at a
-# time, on the turn it was given in), or {"until": "start" | "end", "of":
-# "source" | "target"} (ends at the start or end of the source's, or each
-# target's, next turn), or {"until": "end", "of": "current"} (ends as the
-# turn being taken ends). "{source}" in a label is the source's name.
-CUSTOM_CONDITION_DURATIONS: list[tuple[str, dict | None]] = [
+# The durations the Custom Condition dialog offers, as (label, duration);
+# None lasts until removed. "{source}" in a label is the source's name.
+CUSTOM_CONDITION_DURATIONS: list[tuple[str, DurationRequest | None]] = [
     ("Until removed", None),
-    ("Until the end of this turn", {"until": "end", "of": "current"}),
-    ("Until the start of {source}'s next turn", {"until": "start", "of": "source"}),
-    ("Until the end of {source}'s next turn", {"until": "end", "of": "source"}),
-    ("Until the start of the target's next turn", {"until": "start", "of": "target"}),
-    ("Until the end of the target's next turn", {"until": "end", "of": "target"}),
-    ("1 round (6 seconds)", {"seconds": SECONDS_PER_ROUND}),
-    ("1 minute (10 rounds)", {"seconds": 60}),
-    ("10 minutes", {"seconds": 10 * 60}),
-    ("1 hour", {"seconds": 60 * 60}),
+    ("Until the end of this turn", UntilTurn(TurnEdge.END, TurnOf.CURRENT)),
+    (
+        "Until the start of {source}'s next turn",
+        UntilTurn(TurnEdge.START, TurnOf.SOURCE),
+    ),
+    ("Until the end of {source}'s next turn", UntilTurn(TurnEdge.END, TurnOf.SOURCE)),
+    (
+        "Until the start of the target's next turn",
+        UntilTurn(TurnEdge.START, TurnOf.TARGET),
+    ),
+    ("Until the end of the target's next turn", UntilTurn(TurnEdge.END, TurnOf.TARGET)),
+    ("1 round (6 seconds)", ForSeconds(SECONDS_PER_ROUND)),
+    ("1 minute (10 rounds)", ForSeconds(60)),
+    ("10 minutes", ForSeconds(10 * 60)),
+    ("1 hour", ForSeconds(60 * 60)),
 ]
 
 
@@ -822,7 +825,7 @@ class UseCastDialog:
         self.duration_combo.setObjectName("conditionDuration")
         self.duration_combo.setToolTip("How long the condition lasts")
         for label, duration in CUSTOM_CONDITION_DURATIONS:
-            if duration is not None and duration.get("of") == "source":
+            if isinstance(duration, UntilTurn) and duration.of is TurnOf.SOURCE:
                 if self.source is None:
                     continue
                 label = label.format(source=self.source["name"])
@@ -1572,7 +1575,7 @@ class UseCastDialog:
         duration = self.duration_combo.currentData()
         if duration == "custom":
             unit = CUSTOM_DURATION_UNITS[self.unit_combo.currentText()]
-            duration = {"seconds": self.amount_input.value() * unit}
+            duration = ForSeconds(self.amount_input.value() * unit)
         acting_again = self.again is not None
         return use_cast_form.FormValues(
             roll=EffectRoll(self.roll_combo.currentText()),
@@ -1670,30 +1673,21 @@ class UseCastDialog:
             _option_details(option) if option is not None else _DETAILS_HINT
         )
 
-    def show_duration(self, seconds: int | None, until: tuple[str, str] | None):
+    def duration_index(self, wanted: DurationRequest) -> int:
+        """The duration box's item for `wanted`, or -1 if it has none."""
+        for i in range(self.duration_combo.count()):
+            if self.duration_combo.itemData(i) == wanted:
+                return i
+        return -1
+
+    def show_duration(self, seconds: int | None, until: UntilTurn | None):
         """Select a pick's duration: a turn, a time, or until removed. A
         turn of a source that isn't there falls back to until removed."""
         index = 0
         if until is not None:
-            wanted_turn = {"until": until[0], "of": until[1]}
-            index = next(
-                (
-                    i
-                    for i in range(self.duration_combo.count())
-                    if self.duration_combo.itemData(i) == wanted_turn
-                ),
-                0,
-            )
+            index = max(self.duration_index(until), 0)
         elif seconds:
-            wanted = {"seconds": seconds}
-            index = next(
-                (
-                    i
-                    for i in range(self.duration_combo.count())
-                    if self.duration_combo.itemData(i) == wanted
-                ),
-                -1,
-            )
+            index = self.duration_index(ForSeconds(seconds))
             fit = custom_duration(seconds) if index < 0 else None
             if fit is not None:
                 self.amount_input.setValue(fit[0])

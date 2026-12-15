@@ -48,11 +48,12 @@ turns them into records, and is the only code that reads them. It also gives
 a record from before `modifiers` existed none. Nothing here imports Qt."""
 
 from collections.abc import Iterable
+from dataclasses import dataclass
 from typing import Literal, NotRequired, TypedDict
 
 from Core.Definitions import Ability, DiceRollCondition
 from Core.Rules import SECONDS_PER_ROUND
-from Model.Content.CombatEffect import CombatEffect
+from Model.Content.CombatEffect import CombatEffect, TurnEdge, TurnOf
 from Model.Content.CombatModifiers import Modifier, RollMode, modifier_to_dict
 
 KEY = "active_effects"
@@ -104,6 +105,40 @@ class TurnDuration(TypedDict):
 
 # Told apart by "time_left" in it, which narrows it for pyright too.
 Duration = TimerDuration | TurnDuration
+
+
+@dataclass(frozen=True)
+class ForSeconds:
+    """A requested duration counted down a round at a time, on the turn it
+    was given in: ForSeconds(60) is 1 minute."""
+
+    seconds: int
+
+
+@dataclass(frozen=True)
+class UntilTurn:
+    """A requested duration that ends at the start or end of a turn: the
+    source's or the target's next one, or the turn being taken
+    (UntilTurn(TurnEdge.END, TurnOf.CURRENT), "until the end of this turn").
+    A CombatCondition's `until` says the same as a pair."""
+
+    edge: TurnEdge
+    of: TurnOf
+
+
+# How long the Custom dialog or a picked row asks an effect to last;
+# duration_entry turns it into the stored Duration. None: until removed.
+DurationRequest = ForSeconds | UntilTurn
+
+
+def longest_seconds(duration: DurationRequest | None) -> int | None:
+    """The most `duration` can last: its seconds, or a round for one that
+    ends with a turn. None for one that lasts until removed."""
+    if isinstance(duration, ForSeconds):
+        return duration.seconds
+    if isinstance(duration, UntilTurn):
+        return SECONDS_PER_ROUND
+    return None
 
 
 class RepeatSaveRecord(TypedDict):
@@ -309,24 +344,25 @@ def held_by_concentration(
 
 
 def duration_entry(
-    duration: dict | None, source: str | None, target: str, turn: list[str]
+    duration: DurationRequest | None,
+    source: str | None,
+    target: str,
+    turn: list[str],
 ) -> Duration | None:
-    """The `duration` an effect lasting `duration` (a Custom Condition
-    duration: {"seconds": n}, or {"until": "start" | "end", "of": "source" |
-    "target"}, or {"until": "end", "of": "current"}: the end of the turn
-    being taken) on `target` (a name) has, given by `source` (a name, or None)
-    during the turn of `turn` (names: [] outside combat). None when it lasts
-    until removed, or until a turn of a source there isn't."""
+    """The stored duration of an effect asked to last `duration` on `target`
+    (a name), given by `source` (a name, or None) during the turn of `turn`
+    (names: [] outside combat). None when it lasts until removed, or until
+    a turn of a source there isn't."""
     if duration is None:
         return None
-    if "seconds" in duration:
+    if isinstance(duration, ForSeconds):
         return TimerDuration(
-            time_left=duration["seconds"],
-            duration=duration["seconds"],
+            time_left=duration.seconds,
+            duration=duration.seconds,
             ticks_on=turn[0] if turn else None,
         )
-    until = duration["until"]
-    if duration["of"] == "current":
+    until = duration.edge.value
+    if duration.of is TurnOf.CURRENT:
         # The end of the turn being taken now; outside combat there is none.
         if not turn:
             return None
@@ -336,7 +372,7 @@ def duration_entry(
             turns_left=1,
             text=f"Until the end of {turn[0]}'s turn",
         )
-    whose = source if duration["of"] == "source" else target
+    whose = source if duration.of is TurnOf.SOURCE else target
     if whose is None:
         return None
     # The end of `whose` next turn is the end of the one after this, if this

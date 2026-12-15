@@ -32,6 +32,7 @@ from Model.Content.CombatEffect import (
     TurnEdge,
     TurnOf,
 )
+from Combat.Effects.active_effects import UntilTurn
 
 # A monster whose Spellcasting says its numbers.
 CASTER = {
@@ -311,14 +312,14 @@ def test_ray_of_sickness_poisons_until_the_end_of_the_casters_next_turn():
     ray = _option("Ray of Sickness")
     assert ray.roll == EffectRoll.ATTACK
     assert ray.condition == "Poisoned"
-    assert ray.until == ("end", "source")
+    assert ray.until == UntilTurn(TurnEdge.END, TurnOf.SOURCE)
 
 
 def test_sleep_incapacitates_until_the_end_of_the_targets_next_turn():
     sleep = _option("Sleep")
     # Its own badge comes too: it wakes the target as it takes damage (9.6).
     assert sleep.condition == "Incapacitated + Sleep"
-    assert sleep.until == ("end", "target")
+    assert sleep.until == UntilTurn(TurnEdge.END, TurnOf.TARGET)
     # Its second save, once, a failure Unconscious (9.10's RepeatSave).
     assert sleep.repeat_save == RepeatSave(on_fail=("Unconscious",))
     assert "Sleep badge off" in sleep.note
@@ -419,7 +420,10 @@ def test_command_has_a_row_per_option():
     grovel, halt = rows[3], rows[4]
     assert (grovel.ability, grovel.condition) == (Ability.WISDOM, "Prone")
     # The others mark the target until the end of its next turn.
-    assert (halt.condition, halt.until) == ("Command", ("end", "target"))
+    assert (halt.condition, halt.until) == (
+        "Command",
+        UntilTurn(TurnEdge.END, TurnOf.TARGET),
+    )
 
 
 def test_toll_the_dead_has_a_row_for_a_hurt_target():
@@ -465,7 +469,10 @@ def test_divine_smite_against_a_fiend_or_undead_is_a_note():
 def test_chill_touch_marks_its_target_until_the_end_of_the_casters_turn():
     touch = _option("Chill Touch")
     assert (touch.roll, touch.damage) == (EffectRoll.ATTACK, "1d10 Necrotic")
-    assert (touch.condition, touch.until) == ("Chill Touch", ("end", "source"))
+    assert (touch.condition, touch.until) == (
+        "Chill Touch",
+        UntilTurn(TurnEdge.END, TurnOf.SOURCE),
+    )
 
 
 def test_a_spell_without_an_entry_is_read_from_its_text():

@@ -45,6 +45,8 @@ from Core.Dice import Dice
 from Core.Weapons import WeaponDamageRolls, WeaponDamageTypes
 from Model.Content.ExtraDamage import ExtraDamage
 from tests._combat_ui import described
+from Combat.Effects.active_effects import UntilTurn
+from Model.Content.CombatEffect import TurnEdge, TurnOf
 
 # A monster whose Spellcasting says its numbers, as a reloaded fight has it.
 CASTER = {
@@ -532,9 +534,19 @@ def test_a_hits_own_condition_stays():
     [
         # "has the Paralyzed condition until the start of the lich's next turn"
         # (its hit's rider row, 6.4)
-        (Lich, "Paralyzing Touch: Paralyzed", "Paralyzed", ("start", "source")),
+        (
+            Lich,
+            "Paralyzing Touch: Paralyzed",
+            "Paralyzed",
+            UntilTurn(TurnEdge.START, TurnOf.SOURCE),
+        ),
         # "has the Stunned condition until the end of the mind flayer's next turn"
-        (MindFlayer, "Mind Blast (Recharge 5–6)", "Stunned", ("end", "source")),
+        (
+            MindFlayer,
+            "Mind Blast (Recharge 5–6)",
+            "Stunned",
+            UntilTurn(TurnEdge.END, TurnOf.SOURCE),
+        ),
     ],
 )
 def test_a_monsters_condition_lasts_till_a_turn(monster, name, condition, until):
@@ -552,16 +564,16 @@ def test_its_next_turn_is_the_targets():
         }
     )
     (option,) = dict(effect_options({"actions": [gaze]}, []))["Actions"]
-    assert option.until == ("end", "target")
+    assert option.until == UntilTurn(TurnEdge.END, TurnOf.TARGET)
 
 
 @pytest.mark.parametrize(
     "name, condition, until",
     [
         # "has the Blinded condition until the end of your next turn"
-        ("Color Spray", "Blinded", ("end", "source")),
+        ("Color Spray", "Blinded", UntilTurn(TurnEdge.END, TurnOf.SOURCE)),
         # "has the Incapacitated condition until the end of its next turn"
-        ("Sleep", "Incapacitated", ("end", "target")),
+        ("Sleep", "Incapacitated", UntilTurn(TurnEdge.END, TurnOf.TARGET)),
     ],
 )
 def test_a_spells_condition_lasts_till_a_turn(name, condition, until):

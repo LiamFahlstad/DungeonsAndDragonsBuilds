@@ -22,6 +22,9 @@ from Combat.Arena.lasting import AREA_KEY, AreaRecord, find_area, record_end
 from Combat.Definitions import Action, CombatStatus, ConditionRule
 from Combat.Effects.active_effects import (
     CUSTOM,
+    DurationRequest,
+    ForSeconds,
+    UntilTurn,
     describe,
     duration_entry,
     find_effect,
@@ -82,7 +85,7 @@ LONGEST_CONCENTRATION = 60 * 60
 def add_custom_condition(
     step: Step,
     cond: str,
-    duration: dict | None,
+    duration: DurationRequest | None,
     notes: str,
     targets: list[dict],
     source: dict | None,
@@ -91,7 +94,7 @@ def add_custom_condition(
 ):
     """Give each of `targets` `cond`, any text (a rules condition or an
     effect like "Hexed" or "-2 AC"), attributed to `source`, for `duration`
-    (see CUSTOM_CONDITION_DURATIONS) and with `notes` as its tooltip. Giving
+    (None: until removed) and with `notes` as its tooltip. Giving
     it again replaces its duration. Not `counted`: left out of the
     statistics (a badge beside the conditions it stands for)."""
     cond = cond.strip()
@@ -530,8 +533,11 @@ def hold_concentration(
     and the area it keeps on the map, if any (arena step 11). If the
     effect itself just ended that concentration (the caster was among
     its targets), it's over already."""
-    duration = effect.duration or {}
-    seconds = duration.get("seconds", LONGEST_CONCENTRATION)
+    duration = effect.duration
+    if isinstance(duration, ForSeconds):
+        seconds = duration.seconds
+    else:
+        seconds = LONGEST_CONCENTRATION
     turn = step.fight.current_turn_group()
     entry = {
         "name": label,
@@ -542,7 +548,7 @@ def hold_concentration(
         "ticks_on": turn[0]["name"] if turn else None,
         # With a turn for a duration, the conditions are what end first;
         # not while an area on the map lasts with the concentration.
-        "ends_with_conditions": "until" in duration
+        "ends_with_conditions": isinstance(duration, UntilTurn)
         and bool(applied)
         and effect.area is None,
     }

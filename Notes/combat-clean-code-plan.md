@@ -129,7 +129,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Area | Size | Signals /kloc | Overlap with the UI plan | State |
 |---|---|---|---|---|
 | `Combat/Arena/` | 13 files, ~3,600 lines | 44 | step 12 (names) only | **Done** (2026-12-09, R25): 17 files, 3,993 lines |
-| `Combat/Effects/` | 10 files, ~3,200 lines | 52 | step 9a (splits `modifiers.py`, `triggers.py`), step 12b (`Effects/` name, Q17) | **Done but Step 5** (2026-12-09, R13): 19 files, 3,527 lines, 46.8 signals /kloc; Step 5 waits for the UI plan's 5.4, the request-side duration for Q8 |
+| `Combat/Effects/` | 10 files, ~3,200 lines | 52 | step 9a (splits `modifiers.py`, `triggers.py`), step 12b (`Effects/` name, Q17) | **Done but Step 5** (2026-12-09, R13): 19 files, 3,527 lines, 46.8 signals /kloc; Step 5 waits for the UI plan's 5.4. Q8's request-side duration done 2026-12-15: `ForSeconds` / `UntilTurn` in `active_effects.py` |
 | `Combat/Fight/` | 39 files, ~10,000 lines | 49 | step 5.4 is still moving code in | Not inventoried, but for its picker (next row) |
 | `Combat/Fight/`'s picker (`effect_options.py`, `weapon_rows.py`, `trigger_rows.py`, `row_notes.py`) | 4 files, 2,278 lines | in `Fight/`'s | none: 5.4 reads it, between slices | **Done** 2026-12-14 (R50-R54): now `Combat/Fight/picker/`, 13 modules |
 | `Combat/` loose modules (`Summons.py`, `EncounterLogs.py`, `EncounterDifficulty.py`, `WildShape.py`, `Combatants.py`, `EncounterConfig.py`, `PlayerCombatant.py`, `PlayerLog.py`, `PartyAllies.py`, `Scenario*.py`, `Campaign.py`, `LogFiles.py`, `Definitions.py`) | 16 files, ~3,100 lines | 21 | step 10b moves them into packages: this area's Step 1 does it (R26) | **Done** (2026-12-13, R37): `Logs/`, `Encounters/`, `Data/` (14 files) and three `Fight/` modules, 3,037 lines |
@@ -2269,7 +2269,7 @@ Not in scope (and why): ...
   *Suggestion:* yes, as one step, since the reader is in `Effects/` and
   the meaning of the content doesn't change. Check the effects plan's open
   steps first.
-- **Q8. A requested duration (`CustomEffect.duration`, `EffectOption.until`)
+- **Q8 (settled 2026-12-15: done, CS-048).** **A requested duration (`CustomEffect.duration`, `EffectOption.until`)
   as a record?** CS-048's request side is a dict (`{"seconds": n}`,
   `{"until", "of": "source" | "target" | "current"}`) or a `(str, str)`
   tuple, made in `Fight/` and the dialog. *Suggestion:* a frozen

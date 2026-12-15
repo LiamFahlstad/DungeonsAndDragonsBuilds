@@ -46,6 +46,8 @@ from Combat.Logs.player_log import is_round_key
 from Combat.Encounters.scenario import CombatScenario
 from tests._combat_ui import _ENCOUNTERS, make_ui
 from Combat.Effects.roll_modes import NEUTRAL
+from Combat.Effects.active_effects import ForSeconds, UntilTurn
+from Model.Content.CombatEffect import TurnEdge, TurnOf
 
 SAVE = {
     "ability": "WIS",
@@ -174,25 +176,30 @@ def test_no_duration_clears_it_and_an_empty_effect_goes():
 
 def test_duration_entry():
     assert duration_entry(None, "Pirate", "Tiger", ["Pirate"]) is None
-    assert duration_entry({"seconds": 60}, "Pirate", "Tiger", ["Pirate"]) == {
+    assert duration_entry(ForSeconds(60), "Pirate", "Tiger", ["Pirate"]) == {
         "time_left": 60,
         "duration": 60,
         "ticks_on": "Pirate",
     }
-    outside_combat = duration_entry({"seconds": 6}, None, "Tiger", [])
+    outside_combat = duration_entry(ForSeconds(6), None, "Tiger", [])
     assert outside_combat is not None and outside_combat["ticks_on"] is None
     # The end of the source's next turn, given on its turn, is a turn later.
     assert duration_entry(
-        {"until": "end", "of": "source"}, "Pirate", "Tiger", ["Pirate"]
+        UntilTurn(TurnEdge.END, TurnOf.SOURCE), "Pirate", "Tiger", ["Pirate"]
     ) == {
         "until": "end",
         "of": "Pirate",
         "turns_left": 2,
         "text": "Until the end of Pirate's next turn",
     }
-    start = duration_entry({"until": "start", "of": "target"}, "Pirate", "Tiger", [])
+    start = duration_entry(
+        UntilTurn(TurnEdge.START, TurnOf.TARGET), "Pirate", "Tiger", []
+    )
     assert start is not None and (start["of"], start["turns_left"]) == ("Tiger", 1)
-    assert duration_entry({"until": "end", "of": "source"}, None, "Tiger", []) is None
+    assert (
+        duration_entry(UntilTurn(TurnEdge.END, TurnOf.SOURCE), None, "Tiger", [])
+        is None
+    )
 
 
 def test_tick_a_timer():

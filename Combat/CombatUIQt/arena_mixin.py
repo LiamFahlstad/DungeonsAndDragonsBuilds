@@ -85,6 +85,7 @@ from PyQt6.QtWidgets import (
 
 from Combat.Definitions import Phase
 from Combat.Arena.movement import MOVED_KEY, movement_ft, remaining_ft
+from Combat.Effects.active_effects import longest_seconds
 from Combat.Arena.arena import (
     ArenaSettings,
     distance_ft,
@@ -147,7 +148,6 @@ from Combat.Arena.speeds import (
 from Combat.Arena.terrain import Light, MapObject
 from Model.Content.CombatArea import AreaTiming
 from Model.Content.CombatEffect import CombatPush
-from Core.Rules import SECONDS_PER_ROUND
 
 from .area_request import AreaMove, AreaRequest
 from .arena_view import ArenaView, token_rows
@@ -1390,10 +1390,7 @@ class ArenaMixin(CombatWindowState):
         spell = spell_named(name) if name else None
         seconds = spell.duration_seconds if spell is not None else None
         if not seconds:
-            duration = effect.duration or {}
-            seconds = duration.get("seconds")
-            if seconds is None and "until" in duration:
-                seconds = SECONDS_PER_ROUND
+            seconds = longest_seconds(effect.duration)
         seconds = seconds or LONGEST_AREA
         turn = self._current_turn_group()
         holder.setdefault("active_spells", []).append(

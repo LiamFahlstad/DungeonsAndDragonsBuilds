@@ -18,6 +18,7 @@ from Combat.Definitions import (
     Phase,
 )
 from Combat.Effects.active_effects import (
+    DurationRequest,
     active_effects,
     drop_repeat_save,
     repeat_saves,
@@ -189,7 +190,7 @@ class ConditionsMixin(CombatWindowState):
     def _add_custom_condition(
         self,
         cond: str,
-        duration: dict | None = None,
+        duration: DurationRequest | None = None,
         notes: str = "",
         targets: list[dict] | None = None,
     ):

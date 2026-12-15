@@ -30,6 +30,7 @@ from Combat.Fight.monster_actions import (
     JOINED,
     picker_names,
 )
+from Combat.Effects.active_effects import UntilTurn
 from Combat.Fight.saves import CONDITION_JOINER
 from Core.Definitions import Ability, Condition, CreatureSize, DamageType
 from Core.Dice import Dice
@@ -126,15 +127,15 @@ class HitRider:
     """A condition an attack's hit gives, read from one sentence of its
     Hit: text (`text`, as it was in the rider): the conditions, the largest
     target it lands on ("If the target is a Large or smaller creature"),
-    how long the first lasts if that's a turn (("end", "target") for "until
-    the end of its next turn"), whether it's once per turn, what only the GM
+    how long the first lasts if that's a turn (UntilTurn(END, TARGET) for
+    "until the end of its next turn"), whether it's once per turn, what only the GM
     can tell (`when`, said as what follows "if"), and a note for the badge
     ("Escape DC 13, from one of two claws.")."""
 
     text: str
     conditions: tuple[str, ...]
     largest_target: CreatureSize | None = None
-    until: tuple[str, str] | None = None
+    until: UntilTurn | None = None
     once_per_turn: bool = False
     when: str = ""
     note: str = ""
@@ -222,8 +223,12 @@ def _read_rider(sentence: str) -> HitRider | None:
     )
     until = None
     if match["edge"]:
-        whose = "target" if _THE_TARGETS_TURN.fullmatch(match["whose"]) else "source"
-        until = (match["edge"], whose)
+        whose = (
+            TurnOf.TARGET
+            if _THE_TARGETS_TURN.fullmatch(match["whose"])
+            else TurnOf.SOURCE
+        )
+        until = UntilTurn(TurnEdge(match["edge"]), whose)
     notes = []
     if match["escape"]:
         holds = f", {match['holds']}" if match["holds"] else ""
@@ -329,7 +334,7 @@ def read_text(description: str) -> AbilityReading:
 
 def _outcome_condition(
     description: str, is_attack: bool, riders: tuple[HitRider, ...]
-) -> tuple[str, tuple[str, str] | None]:
+) -> tuple[str, UntilTurn | None]:
     """The condition its Hit: or Failure: text gives, and how long for if
     that's a turn. A hit's text stops where a save it forces begins: that
     save's condition is only for who fails it, so it's the save's own
@@ -350,10 +355,9 @@ def _outcome_condition(
     return condition.name, condition.until
 
 
-def _condition(name: str, until: tuple[str, str] | None) -> CombatCondition:
+def _condition(name: str, until: UntilTurn | None) -> CombatCondition:
     return CombatCondition(
-        name,
-        until=(TurnEdge(until[0]), TurnOf(until[1])) if until is not None else None,
+        name, until=(until.edge, until.of) if until is not None else None
     )
 
 

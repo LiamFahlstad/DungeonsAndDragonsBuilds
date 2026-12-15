@@ -53,6 +53,7 @@ from Model.Content.CombatEffect import (
 )
 from Model.Content.CombatAdjustments import AddNote, Adjustment, Applies
 from Model.Content.Feature import ActionType, Feature, FeatureActivation, RegainedOn
+from Combat.Effects.active_effects import UntilTurn
 
 HOUR = 60 * 60
 
@@ -395,7 +396,10 @@ def test_its_own_dc_and_a_condition_until_a_turn():
     )
     (row,) = _options(_Described([effect]))
     assert (row.ability, row.dc, row.repeat_save) == (Ability.WISDOM, 15, True)
-    assert (row.condition, row.until) == ("Frightened", ("end", "source"))
+    assert (row.condition, row.until) == (
+        "Frightened",
+        UntilTurn(TurnEdge.END, TurnOf.SOURCE),
+    )
 
 
 def test_a_damage_type_to_choose_is_left_to_the_user():
@@ -461,7 +465,9 @@ def test_what_the_use_says_wins_over_the_spell():
             ]
         )
     )
-    assert row.condition == "Marked" and row.until == ("end", "source")
+    assert row.condition == "Marked" and row.until == UntilTurn(
+        TurnEdge.END, TurnOf.SOURCE
+    )
     assert row.action_cost == "Reaction"
     assert row.concentration  # still the spell's
     assert "1d6 Force" in row.note  # and its notes

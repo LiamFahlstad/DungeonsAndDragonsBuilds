@@ -55,6 +55,7 @@ from Model.Content.CombatModifiers import (
 from Model.Creatures.Combatants import Visibility
 from tests._combat_ui import make_ui, open_dialog
 from Combat.Effects.roll_modes import ADVANTAGE, NEUTRAL
+from Combat.Effects.active_effects import ForSeconds
 
 BLESS = D20Bonus((D20Test.ATTACK_ROLL, D20Test.SAVING_THROW), "1d4")
 HALF, THREE_QUARTERS = (
@@ -519,7 +520,7 @@ def test_removing_the_badge_by_hand_removes_its_modifier(fight):
 
 def test_a_badge_whose_timer_runs_out_takes_its_modifier(fight):
     ui, _, tiger = fight
-    ui._apply_custom_effect(_bless_pick(duration={"seconds": 6}))
+    ui._apply_custom_effect(_bless_pick(duration=ForSeconds(6)))
     assert save_plan(tiger, Ability.WISDOM, NEUTRAL).bonuses == (
         RollBonus("Bless", Dice.parse("1d4")),
     )

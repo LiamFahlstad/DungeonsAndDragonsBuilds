@@ -13,8 +13,10 @@ from functools import lru_cache
 
 import attr
 
+from Combat.Effects.active_effects import UntilTurn
 from Core.Definitions import Ability, Condition
 from Core.Dice import Dice
+from Model.Content.CombatEffect import TurnEdge, TurnOf
 
 from ..monster_actions import DAMAGE, DAMAGE_TYPE_NAMES, DamageRoll, JOINED
 
@@ -241,7 +243,7 @@ class EffectText:
     states_damage: bool = False
     heals: bool = False
     # The condition's duration, when that's a turn (see EffectOption.until).
-    until: tuple[str, str] | None = None
+    until: UntilTurn | None = None
     # Hit Points it gives each target now, if any.
     gain: HitPointGain | None = None
     # The upcasting and cantrip paragraphs, for working out higher levels.
@@ -256,16 +258,16 @@ def _last_sentence(text: str) -> str:
     return _SENTENCE_END.split(text)[-1]
 
 
-def _until_a_turn(text: str) -> tuple[str, str] | None:
-    """("start" or "end", "source" or "target") for "until the end of its next
-    turn" and the like at the start of `text`'s first sentence's rest. "Its" is
-    the target's; "your" or "the lich's" the source's."""
+def _until_a_turn(text: str) -> UntilTurn | None:
+    """UntilTurn(END, TARGET) for "until the end of its next turn" and the
+    like at the start of `text`'s first sentence's rest. "Its" is the
+    target's; "your" or "the lich's" the source's."""
     sentence = _SENTENCE_END.split(text)[0]
     match = _UNTIL_A_TURN.search(sentence)
     if match is None:
         return None
-    whose = "target" if _THE_TARGETS.fullmatch(match[2]) else "source"
-    return match[1].lower(), whose
+    whose = TurnOf.TARGET if _THE_TARGETS.fullmatch(match[2]) else TurnOf.SOURCE
+    return UntilTurn(TurnEdge(match[1].lower()), whose)
 
 
 @dataclass(frozen=True)
@@ -276,7 +278,7 @@ class InflictedCondition:
 
     name: str = ""
     other: str = ""
-    until: tuple[str, str] | None = None
+    until: UntilTurn | None = None
     note: str = ""
 
 

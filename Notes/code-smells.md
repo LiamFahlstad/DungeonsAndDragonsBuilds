@@ -270,22 +270,6 @@ Fix: one function in stats.py, count_event(stats_of: Callable[[str], dict], char
 **History**
 - 2026-12-05 code-smell-hunter: found
 
-### CS-048 · An effect's duration is an untyped dict in four key sets (two requested, two stored), told apart by probing for 'seconds' or 'time_left'
-- **Status:** open
-- **Kind:** two-shapes
-- **Area:** combat-simulator
-- **Where:** `Combat/Effects/active_effects.py:85`, `Combat/Effects/active_effects.py:274`, `Combat/Effects/active_effects.py:344`, `Combat/Fight/saves.py:103`, `Combat/Fight/saves.py:204`, `Combat/Fight/effects_given.py:526`
-
-What: a requested duration (CustomEffect.duration, EffectOption.duration_for) is {"seconds": n} or {"until": "start"|"end", "of": "source"|"target"|"current"}; EffectOption.until is the same pair as tuple[str, str]. duration_entry turns it into the stored ActiveEffect["duration"], which is {"time_left", "duration", "ticks_on"} or {"until", "of" (now a name), "turns_left", "text"}. ActiveEffect is a TypedDict but types both duration and repeat_save as bare `dict`, so readers (tick, timers, effects_given.hold_concentration's "until" in duration, the cards and use_cast dialog) tell the shapes apart with `"seconds" in duration` / `"time_left" in duration` and read keys by literal. Note "of" means a role ("source") in the request and a combatant's name in the record.
-
-Why fragile: a misspelt key or a third shape (a duration "until the end of the source's next turn or 1 minute") is a KeyError at the turn the timer ticks, far from where the dict was built, or a silent fall into the other branch. A combatant literally named "source" or "current" would be read as a role. Pyright checks none of it.
-
-Fix: keep the JSON shape (undo and logs copy it), but declare it: TypedDicts TimerDuration and TurnDuration with ActiveEffect.duration: TimerDuration | TurnDuration | None and a RepeatSaveRecord TypedDict; for the request side, a small frozen record (Duration with seconds: int | None, until: TurnEdge | None, of: DurationOf StrEnum SOURCE/TARGET/CURRENT) instead of a dict or a (str, str) tuple. A `kind` key or a helper is_timer(duration) replaces the scattered `in` probes.
-
-**History**
-- 2026-12-05 code-smell-hunter: found
-- 2026-12-09 claude: stored side done in clean-code plan Effects step 9: TimerDuration | TurnDuration and RepeatSaveRecord TypedDicts on ActiveEffect; the request side ({'seconds'}/{'until','of'} and EffectOption.until) is the plan's Q8
-
 ### CS-049 · Trigger records type their payloads `object`: HitFiring.outcome beside its own Outcome union, TriggerRow.option, PendingAttack.rider and .step
 - **Status:** open
 - **Kind:** untyped-param
@@ -875,6 +859,24 @@ Fix: StrEnums in saves.py: OptionKind (MONSTER_ACTION, WEAPON, SPELL, FEATURE, S
 - 2026-12-14 main-session: Where, now: Combat/Fight/picker/described.py:132 (EffectRoll translated to ATTACK_ROLL/SAVING_THROW). The effect_options.py lines in Where are gone.
 - 2026-12-15 main-session: marked in-progress; OptionKind and AmountKind StrEnums in saves.py; EffectOption.roll and the Custom dialog's roll as EffectRoll
 - 2026-12-15 main-session: marked fixed; Fight area done: saves.py's OptionKind (EffectOption.kind) and AmountKind (EffectOption.amount_kind, FormValues.amount_kind, the described row's kind, roll_summary/amount_text) are StrEnums with the old text as values; EffectOption.roll, FormValues.roll and the Custom dialog's roll_kind are EffectRoll (NONE replaces the dialog's NO_ROLL). SAVING_THROW/ATTACK_ROLL, the amount and kind constants and AMOUNT_KINDS are gone. The picker goldens' roll field reads save/attack instead of Saving throw/Attack roll; nothing else in them changed. Logs don't store these fields.
+
+### CS-048 · An effect's duration is an untyped dict in four key sets (two requested, two stored), told apart by probing for 'seconds' or 'time_left'
+- **Status:** fixed · 2026-12-15 · uncommitted
+- **Kind:** two-shapes
+- **Area:** combat-simulator
+- **Where:** `Combat/Effects/active_effects.py:85`, `Combat/Effects/active_effects.py:274`, `Combat/Effects/active_effects.py:344`, `Combat/Fight/saves.py:103`, `Combat/Fight/saves.py:204`, `Combat/Fight/effects_given.py:526`
+
+What: a requested duration (CustomEffect.duration, EffectOption.duration_for) is {"seconds": n} or {"until": "start"|"end", "of": "source"|"target"|"current"}; EffectOption.until is the same pair as tuple[str, str]. duration_entry turns it into the stored ActiveEffect["duration"], which is {"time_left", "duration", "ticks_on"} or {"until", "of" (now a name), "turns_left", "text"}. ActiveEffect is a TypedDict but types both duration and repeat_save as bare `dict`, so readers (tick, timers, effects_given.hold_concentration's "until" in duration, the cards and use_cast dialog) tell the shapes apart with `"seconds" in duration` / `"time_left" in duration` and read keys by literal. Note "of" means a role ("source") in the request and a combatant's name in the record.
+
+Why fragile: a misspelt key or a third shape (a duration "until the end of the source's next turn or 1 minute") is a KeyError at the turn the timer ticks, far from where the dict was built, or a silent fall into the other branch. A combatant literally named "source" or "current" would be read as a role. Pyright checks none of it.
+
+Fix: keep the JSON shape (undo and logs copy it), but declare it: TypedDicts TimerDuration and TurnDuration with ActiveEffect.duration: TimerDuration | TurnDuration | None and a RepeatSaveRecord TypedDict; for the request side, a small frozen record (Duration with seconds: int | None, until: TurnEdge | None, of: DurationOf StrEnum SOURCE/TARGET/CURRENT) instead of a dict or a (str, str) tuple. A `kind` key or a helper is_timer(duration) replaces the scattered `in` probes.
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+- 2026-12-09 claude: stored side done in clean-code plan Effects step 9: TimerDuration | TurnDuration and RepeatSaveRecord TypedDicts on ActiveEffect; the request side ({'seconds'}/{'until','of'} and EffectOption.until) is the plan's Q8
+- 2026-12-15 main-session: marked in-progress; Request side: a typed duration request instead of {'seconds'}/{'until','of'} dicts and EffectOption.until tuples
+- 2026-12-15 main-session: marked fixed; Request side done (the plan's Q8): Combat/Effects/active_effects.py has frozen ForSeconds(seconds) and UntilTurn(edge: TurnEdge, of: TurnOf), DurationRequest = ForSeconds | UntilTurn, and longest_seconds. CustomEffect.duration, FormValues.duration, add_custom_condition, duration_entry, EffectOption.until/condition_untils/duration_for and the dialog's CUSTOM_CONDITION_DURATIONS use them; the text parsers (effect_text._until_a_turn, monster_effect_text's riders) read a turn into an UntilTurn once, and described rows convert a CombatCondition's pair in one helper. No 'seconds'/'until' key probes are left on the request side. Nothing is logged (undo snapshots state), so logs are unchanged; the picker goldens are byte-identical.
 
 ### CS-050 · Whose rows an outcome fires, and against whom, is a separate isinstance chain in _owner_of, _firing and HitFiring.question
 - **Status:** fixed · 2026-12-09 · uncommitted

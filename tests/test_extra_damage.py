@@ -55,6 +55,7 @@ from Model.Content.CombatModifiers import (
     modifier_to_dict,
 )
 from tests._combat_ui import make_ui, open_dialog
+from Combat.Effects.active_effects import ForSeconds
 
 MARK = ExtraDamageFrom("1d6", DamageType.FORCE)
 FAVOR = ExtraDamageOnHit("1d4", DamageType.RADIANT, AttackKind.WEAPON)
@@ -568,7 +569,7 @@ def test_a_badge_whose_timer_runs_out_ends_its_extra_damage(fight, monkeypatch):
         CustomEffect(
             name="Divine Favor",
             condition="Divine Favor",
-            duration={"seconds": 6},
+            duration=ForSeconds(6),
             pick=favor,
         )
     )

@@ -19,6 +19,7 @@ from dataclasses import replace
 
 import attr
 
+from Combat.Effects.active_effects import DurationRequest, ForSeconds
 from Combat.Effects.outcomes import AttackOutcome, TriggerOutcome
 from Model.Content.CombatModifiers import AttackKind
 
@@ -54,12 +55,12 @@ def attack_made_with(effect: CustomEffect) -> dict:
     }
 
 
-def option_duration(option: EffectOption) -> dict | None:
+def option_duration(option: EffectOption) -> DurationRequest | None:
     """How long what a picked row gives lasts, as a CustomEffect says it."""
     if option.until is not None:
-        return {"until": option.until[0], "of": option.until[1]}
+        return option.until
     if option.duration_seconds:
-        return {"seconds": option.duration_seconds}
+        return ForSeconds(option.duration_seconds)
     return None
 
 

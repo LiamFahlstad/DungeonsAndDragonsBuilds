@@ -49,6 +49,8 @@ from Model.Content.CombatEffect import CombatCondition, CombatEffect
 from Model.Content.CombatModifiers import AttackKind, ExtraDamageOnHit
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent, trigger_problems
 from tests._combat_ui import make_ui
+from Combat.Effects.active_effects import UntilTurn
+from Model.Content.CombatEffect import TurnEdge, TurnOf
 
 TUMBLE = CombatTrigger(
     TriggerEvent.HIT, needs_damage=True, largest_target=CreatureSize.LARGE
@@ -795,7 +797,10 @@ def test_tree_clubs_prone_is_a_row_of_its_own_that_comes_as_it_hits():
     assert prone.row_text == "Tree Club: Prone  on a hit, Large or smaller"
     assert prone.monster_action is None  # it spends nothing: the attack did
     poisoned = by_name["Trash Lob: Poisoned"]
-    assert (poisoned.condition, poisoned.until) == ("Poisoned", ("end", "target"))
+    assert (poisoned.condition, poisoned.until) == (
+        "Poisoned",
+        UntilTurn(TurnEdge.END, TurnOf.TARGET),
+    )
     assert poisoned.trigger is not None
     assert poisoned.trigger.largest_target is None
     assert by_name["Trash Lob"].condition == ""
@@ -826,7 +831,7 @@ def test_the_turn_columns_also_line_no_longer_says_the_rider():
             " condition until the start of the centipede's next turn.",
             ("Poisoned",),
             None,
-            ("start", "source"),
+            UntilTurn(TurnEdge.START, TurnOf.SOURCE),
             "",
         ),
         (
@@ -834,7 +839,7 @@ def test_the_turn_columns_also_line_no_longer_says_the_rider():
             " Deafened conditions until the start of the giant's next turn.",
             ("Blinded", "Deafened"),
             None,
-            ("start", "source"),
+            UntilTurn(TurnEdge.START, TurnOf.SOURCE),
             "",
         ),
         (

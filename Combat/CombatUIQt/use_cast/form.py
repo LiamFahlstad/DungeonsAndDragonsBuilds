@@ -19,6 +19,7 @@ from Combat.Effects.roll_modes import NEUTRAL
 from Combat.Fight.amounts import parse_amount
 from Combat.Definitions import ActionCost
 from Combat.Fight.attack_rolls import AttackRoll, parse_attack_roll
+from Combat.Effects.active_effects import DurationRequest
 from Model.Content.CombatEffect import EffectRoll
 from Combat.Fight.saves import (
     CONDITION_JOINER,
@@ -255,7 +256,7 @@ class FormValues:
     keeps_area: bool
     name: str = ""
     notes: str = ""
-    duration: dict | None = None
+    duration: DurationRequest | None = None
     count_resistances: bool = True
     slot_level: int | None = None
     action_cost: ActionCost | None = None

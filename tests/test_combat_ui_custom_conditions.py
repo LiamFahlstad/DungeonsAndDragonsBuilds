@@ -11,12 +11,14 @@ from Combat.Effects.active_effects import CUSTOM, KEY as ACTIVE_EFFECTS
 from Combat.Effects.active_effects import active_effects, find_effect
 from Combat.Effects.active_effects import timed_effects, timers
 from tests._combat_ui import make_ui, open_dialog
+from Combat.Effects.active_effects import ForSeconds, UntilTurn
+from Model.Content.CombatEffect import TurnEdge, TurnOf
 
-UNTIL_START_OF_SOURCE = {"until": "start", "of": "source"}
-UNTIL_END_OF_SOURCE = {"until": "end", "of": "source"}
-UNTIL_START_OF_TARGET = {"until": "start", "of": "target"}
-UNTIL_END_OF_TARGET = {"until": "end", "of": "target"}
-UNTIL_END_OF_CURRENT = {"until": "end", "of": "current"}
+UNTIL_START_OF_SOURCE = UntilTurn(TurnEdge.START, TurnOf.SOURCE)
+UNTIL_END_OF_SOURCE = UntilTurn(TurnEdge.END, TurnOf.SOURCE)
+UNTIL_START_OF_TARGET = UntilTurn(TurnEdge.START, TurnOf.TARGET)
+UNTIL_END_OF_TARGET = UntilTurn(TurnEdge.END, TurnOf.TARGET)
+UNTIL_END_OF_CURRENT = UntilTurn(TurnEdge.END, TurnOf.CURRENT)
 
 
 @pytest.fixture
@@ -122,8 +124,13 @@ def test_the_dialog_offers_the_current_turn(fight, monkeypatch):
     ui, _, _ = fight
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
     duration_combo = dlg.findChild(QComboBox, "conditionDuration")
-    index = duration_combo.findData(UNTIL_END_OF_CURRENT)
-    assert duration_combo.itemText(index) == "Until the end of this turn"
+    # findData compares Python objects by identity, so compare each item.
+    labels = [
+        duration_combo.itemText(i)
+        for i in range(duration_combo.count())
+        if duration_combo.itemData(i) == UNTIL_END_OF_CURRENT
+    ]
+    assert labels == ["Until the end of this turn"]
 
 
 def test_target_durations_follow_each_target_own_turn(fight):
@@ -144,7 +151,7 @@ def test_one_round_lasts_until_the_same_turn_next_round(fight):
     ui, _, tiger = fight
     _turns(ui, 1)  # given on the Tiger's turn
     ui._select_target_character(tiger)  # targets clear when the turn changes
-    ui._add_custom_condition("Off Balance", {"seconds": 6})
+    ui._add_custom_condition("Off Balance", ForSeconds(6))
 
     _turns(ui, 1)  # round 2, the Pirate's turn
     assert "Off Balance" in tiger["conditions"]
@@ -154,7 +161,7 @@ def test_one_round_lasts_until_the_same_turn_next_round(fight):
 
 def test_one_minute_lasts_ten_rounds(fight):
     ui, _, tiger = fight
-    ui._add_custom_condition("Blessed", {"seconds": 60})
+    ui._add_custom_condition("Blessed", ForSeconds(60))
 
     _turns(ui, 19)  # round 10, the Tiger's turn
     assert _whose_turn(ui) == (10, "Tiger")
@@ -166,8 +173,8 @@ def test_one_minute_lasts_ten_rounds(fight):
 
 def test_giving_it_again_replaces_its_duration(fight):
     ui, _, tiger = fight
-    ui._add_custom_condition("Marked", {"seconds": 6})
-    ui._add_custom_condition("Marked", {"seconds": 60})
+    ui._add_custom_condition("Marked", ForSeconds(6))
+    ui._add_custom_condition("Marked", ForSeconds(60))
 
     assert tiger["conditions"].count("Marked") == 1
     assert [t["time_left"] for t in timers(tiger)] == [60]
@@ -178,7 +185,7 @@ def test_giving_it_again_replaces_its_duration(fight):
 
 def test_removing_the_condition_drops_its_timer(fight):
     ui, _, tiger = fight
-    ui._add_custom_condition("Marked", {"seconds": 60}, "a note")
+    ui._add_custom_condition("Marked", ForSeconds(60), "a note")
 
     ui._remove_condition_from(tiger, "Marked")
 
@@ -188,7 +195,7 @@ def test_removing_the_condition_drops_its_timer(fight):
 
 def test_undo_takes_it_back(fight):
     ui, _, tiger = fight
-    ui._add_custom_condition("Marked", {"seconds": 60}, "a note")
+    ui._add_custom_condition("Marked", ForSeconds(60), "a note")
 
     ui._undo_last()
 

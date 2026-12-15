@@ -98,6 +98,8 @@ def _row(option) -> dict:
     row["slot_level"] = repr(option.slot_level)  # a PactSlot isn't a plain level
     row["ability"] = option.ability.short_name if option.ability else None
     row["upcast"] = ["" if more is None else str(more) for more in option.upcast]
+    if option.until is not None:  # as the pair a CombatCondition says it in
+        row["until"] = [option.until.edge.value, option.until.of.value]
     if not isinstance(option.repeat_save, bool):  # a RepeatSave (Sleep's)
         row["repeat_save"] = option.repeat_save.to_dict()
     # Only the rows whose badges give modifiers (Bless, Shield of Faith) say

@@ -281,8 +281,8 @@ def draft_entry(spell) -> tuple[list, list[str]]:
             effect[key]["add_modifier"] = True
     if text.condition:
         condition: dict = {"name": text.condition}
-        if text.until:
-            condition["until"] = list(text.until)
+        if text.until is not None:
+            condition["until"] = [text.until.edge.value, text.until.of.value]
         effect["conditions"] = [condition]
     elif not (damage or gain or spell.duration_seconds == 0):
         # What the picker did before entries said so: a spell with nothing

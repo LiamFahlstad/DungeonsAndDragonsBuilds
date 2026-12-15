@@ -13,6 +13,8 @@ from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
 from Combat.Fight.picker.costs import SlotChoice, spell_slot_choices
 from Core.Definitions import DamageType
 from tests._combat_ui import make_ui
+from Combat.Effects.active_effects import UntilTurn
+from Model.Content.CombatEffect import TurnEdge, TurnOf
 
 FIRE = DamageType.FIRE.value
 
@@ -343,7 +345,7 @@ def test_durations_count_skipped_turns(fight):
     ui._select_target_character(bandit)
     # Given by the Tiger, so it ends when the Tiger's turn starts.
     ui._select_character(tiger)
-    ui._add_custom_condition("Marked", {"until": "start", "of": "source"})
+    ui._add_custom_condition("Marked", UntilTurn(TurnEdge.START, TurnOf.SOURCE))
     ui._select_character(pirate)
     assert "Marked" in bandit["conditions"]
     tiger["hp"] = 0

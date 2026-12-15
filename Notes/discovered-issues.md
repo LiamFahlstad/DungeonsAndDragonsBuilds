@@ -505,6 +505,8 @@ python .claude/skills/combat-effects/combat_effects.py draft --level 1 --out <di
 
 **History**
 - 2026-12-13 main-session: found
+- 2026-12-14 code-reviewer: Also crashes for a cantrip, before the upcast check: 'draft --name "Ray of Frost"' raises AttributeError: 'Dice' object has no attribute 'split' at draft_entry's 'part["dice"].split()[0]' (combat_effects.py:304 at 5409803c, 299 at 2bda19df). Same at both refs, so not the Picker clean-up's.
+- 2026-12-15 main-session: A second crash, before the upcast one: 'draft --name "Color Spray"' raises KeyError: <Ability.CONSTITUTION> at draft_entry's _SHORT_ABILITY[text.ability] (combat_effects.py:248): EffectText.ability is an Ability since 1ff54429, and _SHORT_ABILITY is keyed by short name. Fix: text.ability.value.
 
 ### DI-159 · Combat UI: a Grappled creature dragged into a kept area is logged as entering it twice, the second time as 'moved onto'
 - **Status:** open
@@ -515,6 +517,16 @@ relocate() takes the walker's 'before' (who_is_in) before drag() runs, and drag(
 
 **History**
 - 2026-12-13 code-reviewer: found
+
+### DI-160 · test_picker_rows' described-spells golden lacks the three spells 79287db7 added, so test_every_described_spell fails
+- **Status:** open
+- **Area:** spell-combat-effects
+- **Where:** `tests/snapshots/picker_rows/caster_described_spells.json`, `tests/test_picker_rows.py`
+
+At 79287db7 ('Add Bolster from Death, Chilling Fog and Conjure Vermin spells') tests/test_picker_rows.py::test_every_described_spell fails: the picker now lists rows for the three new spells, and the golden has none. Regenerating it (UPDATE_SNAPSHOTS=1 python -m pytest tests/test_picker_rows.py -k test_every_described_spell) only adds their rows (+117 lines, Bolster from Death's starts at 'All spells | Bolster from Death'); nothing else changes. Fix: whoever owns those spells reviews the new rows and commits the regenerated golden.
+
+**History**
+- 2026-12-15 main-session: found
 
 ## Fixed
 

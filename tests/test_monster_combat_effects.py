@@ -57,6 +57,7 @@ from Model.Creatures.MonsterAbilities import (
     Regeneration,
     SavingThrowEffect,
 )
+from Combat.Effects.active_effects import UntilTurn
 
 STUTTER = CombatEffect(
     roll=EffectRoll.SAVE,
@@ -399,7 +400,7 @@ def test_stutter_time_repeats_its_save():
 def test_temporal_shift_lasts_until_miras_next_turn():
     row = _row(MiraPrincessOfTheLoop(), "Temporal Shift")
     assert row.condition == "Temporal Shift"
-    assert row.until == ("start", "source")
+    assert row.until == UntilTurn(TurnEdge.START, TurnOf.SOURCE)
 
 
 def test_rewind_gives_temporary_hit_points():

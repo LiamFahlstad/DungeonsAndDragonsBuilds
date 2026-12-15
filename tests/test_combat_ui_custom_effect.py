@@ -61,6 +61,8 @@ from Model.Creatures.Combatants import DamageTypeEntry, Visibility
 from tests._combat_ui import answer_out_of_resources, make_ui, open_dialog, reopen
 from tests._combat_ui import described
 from Combat.Effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
+from Combat.Effects.active_effects import ForSeconds, UntilTurn
+from Model.Content.CombatEffect import TurnEdge, TurnOf
 
 FIRE = DamageType.FIRE.value
 
@@ -388,7 +390,7 @@ def test_a_condition_has_its_duration(fight, monkeypatch):
             condition="Hexed",
             ability=Ability.DEXTERITY,
             dc=15,
-            duration={"seconds": 60},
+            duration=ForSeconds(60),
         )
     )
     assert timers(bandit)[0]["time_left"] == 60
@@ -913,7 +915,7 @@ def _web(**kwargs):
     return CustomEffect(
         name="Web",
         condition="Restrained",
-        duration={"seconds": 3600},
+        duration=ForSeconds(3600),
         concentration=True,
         **kwargs,
     )
@@ -1131,7 +1133,7 @@ def test_a_players_part_of_a_fight_survives_a_restart(tmp_path):
         )
     )
     ui._select_target_character(edmund)
-    ui._add_custom_condition("Slowed", {"seconds": 60}, "Half speed")
+    ui._add_custom_condition("Slowed", ForSeconds(60), "Half speed")
 
     fresh = reopen(tmp_path, ui, [Edmund().build()])
     loaded = next(c for c in fresh.characters if c.get("_is_player"))
@@ -1203,7 +1205,7 @@ def test_a_late_casters_round_lasts_a_round(fight):
     ui._select_character(bandit)
     ui._set_targets([tiger])
     ui._apply_custom_effect(
-        CustomEffect(condition="Stunned", duration={"seconds": 6}, concentration=True)
+        CustomEffect(condition="Stunned", duration=ForSeconds(6), concentration=True)
     )
     ui._advance_turn()  # round 2
     assert "Stunned" in tiger["conditions"]
@@ -1244,7 +1246,7 @@ def test_a_turn_long_effect_ends_with_its_condition(fight):
     ui._apply_custom_effect(
         CustomEffect(
             condition="Dazed",
-            duration={"until": "end", "of": "source"},
+            duration=UntilTurn(TurnEdge.END, TurnOf.SOURCE),
             concentration=True,
         )
     )
@@ -1276,7 +1278,7 @@ def test_a_repeat_isnt_rolled_for_a_condition_ending_that_turn(fight, monkeypatc
             ability=Ability.WISDOM,
             dc=15,
             repeat_save=True,
-            duration={"until": "end", "of": "target"},
+            duration=UntilTurn(TurnEdge.END, TurnOf.TARGET),
         )
     )
     ui._advance_turn()
@@ -2440,7 +2442,7 @@ def test_picking_a_spell(paladin, monkeypatch):
     assert form["dc"] == known_save_dc(edmund)
     assert form["condition"] == "Paralyzed"
     assert form["repeat"] and form["concentrates"]
-    assert form["duration"] == {"seconds": 60}
+    assert form["duration"] == ForSeconds(60)
     assert form["action"] == "Action"
     assert form["damage"] == ""
     assert "No slot of level 2" in form["note"]  # Edmund has level 1 slots only
@@ -2484,7 +2486,7 @@ def test_a_second_pick_replaces_the_first(paladin, monkeypatch):
     form = _form(dlg)
     assert form["ability"] is None
     assert not form["repeat"]
-    assert form["duration"] == {"seconds": 60}
+    assert form["duration"] == ForSeconds(60)
 
 
 def test_a_pick_clears_a_type_left_from_before(monster, monkeypatch):
@@ -2927,14 +2929,14 @@ def test_a_condition_till_a_turn_gets_that_duration(monster, monkeypatch):
     _pick(dlg, "Paralyzing Touch: Paralyzed")  # its hit's rider row (6.4)
     form = _form(dlg)
     assert form["condition"] == "Paralyzed"
-    assert form["duration"] == {"until": "start", "of": "source"}
+    assert form["duration"] == UntilTurn(TurnEdge.START, TurnOf.SOURCE)
 
 
 def test_a_spells_turn_long_condition_gets_that_duration(paladin, monkeypatch):
     ui, *_ = paladin
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
     _pick(dlg, "Sleep")  # "until the end of its next turn"
-    assert _form(dlg)["duration"] == {"until": "end", "of": "target"}
+    assert _form(dlg)["duration"] == UntilTurn(TurnEdge.END, TurnOf.TARGET)
 
 
 def test_enter_after_a_new_search_picks_again(paladin, monkeypatch):
