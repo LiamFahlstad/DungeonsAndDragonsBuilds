@@ -2618,6 +2618,36 @@
    "until": null,
    "upcast": []
   },
+  "All spells | Mass Polymorph": {
+   "ability": "WIS",
+   "action_cost": "Action",
+   "amount_kind": "Damage",
+   "area": {
+    "shape": "Emanation",
+    "size_ft": 30
+   },
+   "bonus": null,
+   "concentration": true,
+   "condition": "Mass Polymorph",
+   "counts_uses": true,
+   "damage": "",
+   "dc": 15,
+   "duration_seconds": 3600,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "A target that fails shape-shifts into one Beast of Challenge Rating 0 that you choose (Goat is recommended), and its statistics are replaced by that stat block, but it keeps its alignment, personality, creature type, Hit Points and Hit Point Dice. Each target gains Temporary Hit Points equal to the Hit Points of the Beast form, and the spell ends early on a target with no Temporary Hit Points left. A target can't speak or cast spells, is limited in its actions by the anatomy of its new form, and its gear melds into the new form, so it can't use or benefit from it. It affects only a Beast or a Giant or a Humanoid or a Monstrosity.",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 9,
+   "spell_name": "Mass Polymorph",
+   "summary": "DC 15 WIS",
+   "until": null,
+   "upcast": []
+  },
   "All spells | Moonbeam": {
    "ability": "CON",
    "action_cost": "Action",

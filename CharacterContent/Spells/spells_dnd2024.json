@@ -4802,6 +4802,20 @@
         "description": "Up to six creatures of your choice that you can see within range regain Hit Points equal to 2d4 plus your spellcasting ability modifier.\nUsing a Higher-Level Spell Slot. The healing increases by 1d4 for each spell slot level above 3.",
         "source": "Player's Handbook"
     },
+    "Mass Polymorph": {
+        "name": "Mass Polymorph",
+        "level": 9,
+        "school": "Transmutation",
+        "classes": [
+            "Wizard"
+        ],
+        "casting_time": "Action",
+        "range": "Self",
+        "components": "V, S, M (a caterpillar cocoon)",
+        "duration": "Concentration, up to 1 hour",
+        "description": "You attempt to transform any number of creatures in a 30-foot Emanation originating from you into identical Beasts. Each creature in the Emanation must succeed on a Wisdom saving throw or shape-shift into a Beast form for the duration. A creature that isn’t a Beast, a Giant, a Humanoid, or a Monstrosity automatically succeeds on its saving throw.\nThe new form can be any Beast you choose that has a Challenge Rating of 0 (Goat is recommended). Each target’s game statistics are replaced by the stat block of the chosen Beast, but the target retains its alignment, personality, creature type, Hit Points, and Hit Point Dice.\nEach target gains a number of Temporary Hit Points equal to the Hit Points of the Beast form. The spell ends early on the target if it has no Temporary Hit Points left.\nThe targets are limited in the actions they can perform by the anatomy of their new form, and they can’t speak or cast spells.\nEach target’s gear melds into the new form. The creature can’t use or otherwise benefit from any of that equipment.",
+        "source": "World of Warcraft"
+    },
     "Mass Suggestion": {
         "name": "Mass Suggestion",
         "level": 6,

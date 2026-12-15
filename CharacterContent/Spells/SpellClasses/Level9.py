@@ -3,26 +3,16 @@ which SpellFactory uses instead of their JSON records. Written by
 CharacterContent/Spells/SpellClassConverter.py; edit them by hand from
 then on: each class is its spell's one source."""
 
-from Model.Content.ClassSpell import (
-    ClassSpell,
-    RecordStamp,
-    SpellRules,
-)
-from Model.Content.SpellEnums import (
-    CastingTimeType,
-    DurationType,
-    RangeType,
-    School,
-)
-from Model.Content.SpellFields import (
-    CastingTime,
-    Components,
-    Duration,
-    Range,
-)
-from Core.Definitions import CharacterClass
+from Core.Definitions import Ability, CharacterClass
+from Model.Content.ClassSpell import ClassSpell, RecordStamp, SpellRules
 from Model.Content.CombatArea import AreaCover, AreaTiming, CombatArea, CombatAreaShape
+from Model.Content.CombatEffect import CombatCondition, CombatEffect, EffectRoll
+from Model.Content.CombatGates import CombatGates, CreatureType
 from Model.Content.Feature import FeatureTarget
+from Model.Content.FeatureText import Block, Facts, Option, Paragraph
+from Model.Content.SpellEnums import CastingTimeType, DurationType, RangeType, School
+from Model.Content.SpellFields import CastingTime, Components, Duration, Range
+from Model.View import CharacterView
 
 
 class AstralProjection(ClassSpell):
@@ -255,32 +245,6 @@ class MassHeal(ClassSpell):
         target=FeatureTarget.ALLY,
     )
     converted_from = RecordStamp("spells_dnd2024.json", "dc970f400daf246a")
-
-
-class MassPolymorph(ClassSpell):
-    rules = SpellRules(
-        name="Mass Polymorph",
-        level=9,
-        school=School.TRANSMUTATION,
-        classes=(CharacterClass.BARD, CharacterClass.SORCERER, CharacterClass.WIZARD),
-        casting_time=CastingTime(CastingTimeType.ACTION),
-        range=Range(RangeType.FOOT, 120),
-        components=Components(
-            verbal=True, somatic=True, material="a caterpillar cocoon"
-        ),
-        duration=Duration(DurationType.HOUR, 1, concentration=True),
-        source="Xanathar's Guide to Everything",
-        description=(
-            "You transform up to ten creatures of your choice that you can see within range. An unwilling target must succeed on a Wisdom saving throw to resist the transformation. An unwilling shapechanger automatically succeeds on the save.\n"
-            "Each target assumes a beast form of your choice, and you can choose the same form or different ones for each target. The new form can be any beast you have seen whose challenge rating is equal to or less than the target's (or half the target's level, if the target doesn't have a challenge rating). The target's game statistics, including mental ability scores, are replaced by the statistics of the chosen beast, but the target retains its hit points, alignment, and personality.\n"
-            "Each target gains a number of temporary hit points equal to the hit points of its new form. These temporary hit points can't be replaced by temporary hit points from another source. A target reverts to its normal form when it has no more temporary hit points or it dies. If the spell ends before then, the creature loses all its temporary hit points and reverts to its normal form.\n"
-            "The creature is limited in the actions it can perform by the nature of its new form. It can't speak, cast spells, or do anything else that requires hands or speech. The target's gear melds into the new form.\n"
-            "The target can't activate, use, wield, or otherwise benefit from any of its equipment."
-        ),
-        usage_tags=("control", "heal", "utility"),
-        target=FeatureTarget.ENEMY,
-    )
-    converted_from = RecordStamp("spells_dnd5e.json", "85ff71d5d51ce106")
 
 
 class MeteorSwarm(ClassSpell):
@@ -708,6 +672,136 @@ class Apotheosis(ClassSpell):
         usage_tags=("buff",),
     )
     converted_from = RecordStamp("spells_dnd2024.json", "304c125da325d86f")
+
+
+class MassPolymorph(ClassSpell):
+    rules = SpellRules(
+        name="Mass Polymorph",
+        level=9,
+        school=School.TRANSMUTATION,
+        classes=(CharacterClass.WIZARD,),
+        casting_time=CastingTime(CastingTimeType.ACTION),
+        range=Range(RangeType.SELF),
+        components=Components(
+            verbal=True, somatic=True, material="a caterpillar cocoon"
+        ),
+        duration=Duration(DurationType.HOUR, 1, concentration=True),
+        source="World of Warcraft",
+        description=(
+            "You attempt to transform any number of creatures in a 30-foot Emanation originating from you into identical Beasts. Each creature in the Emanation must succeed on a Wisdom saving throw or shape-shift into a Beast form for the duration. A creature that isn’t a Beast, a Giant, a Humanoid, or a Monstrosity automatically succeeds on its saving throw.\n"
+            "The new form can be any Beast you choose that has a Challenge Rating of 0 (Goat is recommended). Each target’s game statistics are replaced by the stat block of the chosen Beast, but the target retains its alignment, personality, creature type, Hit Points, and Hit Point Dice.\n"
+            "Each target gains a number of Temporary Hit Points equal to the Hit Points of the Beast form. The spell ends early on the target if it has no Temporary Hit Points left.\n"
+            "The targets are limited in the actions they can perform by the anatomy of their new form, and they can’t speak or cast spells.\n"
+            "Each target’s gear melds into the new form. The creature can’t use or otherwise benefit from any of that equipment."
+        ),
+        usage_tags=("control", "heal"),
+        target=FeatureTarget.ENEMY,
+        area=CombatArea(CombatAreaShape.EMANATION, 30),
+    )
+    converted_from = RecordStamp("spells_dnd2024.json", "789b40ae7c60b56b")
+
+    @property
+    def improved_description(self) -> list[Block]:
+        return [
+            Paragraph(
+                "You attempt to transform any number of creatures into identical Beasts."
+            ),
+            Facts(
+                (
+                    ("Targets", "Any number of creatures in the Emanation"),
+                    ("Area", "30-foot Emanation originating from you"),
+                    ("Save", "Wisdom, made by each creature in the Emanation"),
+                    (
+                        "Failed save",
+                        "The creature shape-shifts into a Beast form for the duration",
+                    ),
+                    (
+                        "Exempt",
+                        "A creature that isn't a Beast, a Giant, a Humanoid, or a Monstrosity automatically succeeds on its saving throw",
+                    ),
+                )
+            ),
+            Option(
+                "New Form",
+                (
+                    Facts(
+                        (
+                            (
+                                "Form",
+                                "Any Beast you choose that has a Challenge Rating of 0 (Goat is recommended)",
+                            ),
+                            (
+                                "Replaced",
+                                "Each target's game statistics are replaced by the stat block of the chosen Beast",
+                            ),
+                            (
+                                "Retained",
+                                "The target retains its alignment, personality, creature type, Hit Points, and Hit Point Dice",
+                            ),
+                        )
+                    ),
+                ),
+            ),
+            Option(
+                "Temporary Hit Points",
+                (
+                    Facts(
+                        (
+                            (
+                                "Gain",
+                                "Each target gains a number of Temporary Hit Points equal to the Hit Points of the Beast form",
+                            ),
+                            (
+                                "Ends early",
+                                "The spell ends early on the target if it has no Temporary Hit Points left",
+                            ),
+                        )
+                    ),
+                ),
+            ),
+            Option(
+                "While Transformed",
+                (
+                    Facts(
+                        (
+                            (
+                                "Actions",
+                                "The targets are limited in the actions they can perform by the anatomy of their new form",
+                            ),
+                            ("Speech", "The targets can't speak or cast spells"),
+                            (
+                                "Gear",
+                                "Each target's gear melds into the new form. The creature can't use or otherwise benefit from any of that equipment",
+                            ),
+                        )
+                    ),
+                ),
+            ),
+        ]
+
+    def combat_effects(
+        self, character: CharacterView | None = None
+    ) -> list[CombatEffect]:
+        return [
+            CombatEffect(
+                roll=EffectRoll.SAVE,
+                save_ability=Ability.WISDOM,
+                conditions=(CombatCondition("Mass Polymorph"),),
+                notes=(
+                    "A target that fails shape-shifts into one Beast of Challenge Rating 0 that you choose (Goat is recommended), and its statistics are replaced by that stat block, but it keeps its alignment, personality, creature type, Hit Points and Hit Point Dice.",
+                    "Each target gains Temporary Hit Points equal to the Hit Points of the Beast form, and the spell ends early on a target with no Temporary Hit Points left.",
+                    "A target can't speak or cast spells, is limited in its actions by the anatomy of its new form, and its gear melds into the new form, so it can't use or benefit from it.",
+                ),
+                gates=CombatGates(
+                    creature_types=(
+                        CreatureType.BEAST,
+                        CreatureType.GIANT,
+                        CreatureType.HUMANOID,
+                        CreatureType.MONSTROSITY,
+                    )
+                ),
+            )
+        ]
 
 
 SPELLS = [
