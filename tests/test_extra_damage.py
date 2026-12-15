@@ -36,13 +36,11 @@ from CharacterContent.Spells.SpellFactory import SpellFactory
 from Combat.Encounters.basic_stat_blocks import BugbearWarrior, Pirate, Tiger
 from Combat.Fight.monster_actions import DamageRoll, MonsterAction
 from Combat.Fight.saves import (
-    ATTACK_ROLL,
-    FEATURE,
-    SPELL,
     CustomEffect,
     EffectOption,
     roll_extra_damage,
     with_extra_damage,
+    OptionKind,
 )
 from Combat.Effects.active_effects import find_effect, give_modifiers, note_origin
 from Combat.Effects.hits import ExtraDamage, HitPlan, hit_extras, hit_plan
@@ -526,7 +524,7 @@ def test_the_dialogs_pick_notes_its_caster_for_extra_damage(fight, monkeypatch):
     ui, pirate, tiger, _ = fight
     pick = EffectOption(
         name="Mark",
-        kind=FEATURE,
+        kind=OptionKind.FEATURE,
         condition="Marked",
         badge_modifiers=(("Marked", (MARK,)),),
     )
@@ -561,7 +559,7 @@ def test_a_badge_whose_timer_runs_out_ends_its_extra_damage(fight, monkeypatch):
     ui, pirate, tiger, _ = fight
     favor = EffectOption(
         name="Divine Favor",
-        kind=SPELL,
+        kind=OptionKind.SPELL,
         condition="Divine Favor",
         badge_modifiers=(("Divine Favor", (FAVOR,)),),
     )
@@ -659,7 +657,7 @@ def test_the_dialog_reminds_of_the_marks_extra_damage(fight, monkeypatch):
     _mark(ui, pirate, tiger)
     monkeypatch.undo()  # the dialog's exec, for open_dialog
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
-    _chips(dlg, "rollKindButtons")[ATTACK_ROLL].click()
+    _chips(dlg, "rollKindButtons")["Attack roll"].click()
     ((text, tooltip),) = _rows(dlg)
     assert text == "AC 15"  # the mark has a row of its own (plan step 8.1)
     assert "Pirate's Hunter's Mark: +1d6 Force on a hit" in tooltip
@@ -673,7 +671,7 @@ def test_the_dialog_shows_no_mark_for_another_source(fight, monkeypatch):
     ui._select_character(bugbear)
     monkeypatch.undo()
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
-    _chips(dlg, "rollKindButtons")[ATTACK_ROLL].click()
+    _chips(dlg, "rollKindButtons")["Attack roll"].click()
     ((text, tooltip),) = _rows(dlg)
     assert text == "AC 15"
     assert "Hunter's Mark" not in tooltip

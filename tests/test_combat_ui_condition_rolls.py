@@ -14,7 +14,7 @@ from Combat.Arena.arena import POSITION_KEY
 from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
 from Combat.Fight.monster_actions import MonsterAction
 from Combat.Fight.public_log import _ATTACK
-from Combat.Fight.saves import ATTACK_ROLL, CustomEffect
+from Combat.Fight.saves import CustomEffect
 from Core.Definitions import Condition, DamageType
 from Model.Content import RulesConditions
 from Model.Content.CombatModifiers import ArmorClass
@@ -184,7 +184,7 @@ def test_the_dialog_shows_what_conditions_do_to_each_roll(fight, monkeypatch):
     assert _infos(dlg) == ["DEX +3, Disadvantage"]
     _chips(dlg, "saveAbilityButtons")["WIS"].click()
     assert "," not in _infos(dlg)[0]  # only Dexterity saves
-    _chips(dlg, "rollKindButtons")[ATTACK_ROLL].click()
+    _chips(dlg, "rollKindButtons")["Attack roll"].click()
     assert _infos(dlg) == ["AC 15, Advantage"]
 
 

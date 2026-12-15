@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from Core.Definitions import Ability
 
 from ..monster_actions import DamageRoll
-from ..saves import DAMAGE_AMOUNT, HEALING, TEMP_HP, damage_text
+from ..saves import damage_text, AmountKind
 
 
 @dataclass(frozen=True)
@@ -25,7 +25,7 @@ class RollNumbers:
 def roll_summary(
     roll: RollNumbers,
     rolls: Iterable[DamageRoll],
-    amount_kind: str = DAMAGE_AMOUNT,
+    amount_kind: AmountKind = AmountKind.DAMAGE,
     half_on_save: bool = False,
     condition: str = "",
 ) -> list[str]:
@@ -46,11 +46,11 @@ def roll_summary(
     return parts
 
 
-def amount_text(amount: str, amount_kind: str) -> str:
+def amount_text(amount: str, amount_kind: AmountKind) -> str:
     """ "8d6 Fire", "heals 2d4 + 3", "2d4 + 4 temp HP"."""
-    if amount_kind == HEALING:
+    if amount_kind == AmountKind.HEALING:
         return f"heals {amount}"
-    if amount_kind == TEMP_HP:
+    if amount_kind == AmountKind.TEMP_HP:
         return f"{amount} temp HP"
     return amount
 

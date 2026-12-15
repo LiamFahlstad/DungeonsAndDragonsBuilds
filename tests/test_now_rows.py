@@ -23,10 +23,9 @@ from CharacterContent.Features.SubClassFeatures.Monk.MonkElementsFeatures import
 from CharacterContent.Spells.SpellFactory import SpellFactory
 from Combat.Definitions import ActionCost
 from Combat.Fight.picker.spell_rows import spell_options
-from Combat.Fight.saves import ATTACK_ROLL
 from Core.Definitions import Ability
 from Model.Content.ActionType import ActionType
-from Model.Content.CombatEffect import CombatPush
+from Model.Content.CombatEffect import CombatPush, EffectRoll
 from Model.Content.CombatModifiers import Movement
 from Model.View import CharacterView
 from Model.Character import Character
@@ -45,7 +44,7 @@ def test_spiritual_weapons_later_attack_costs_a_bonus_action_and_no_slot():
     rows = _rows("Spiritual Weapon")
     cast_row = next(o for o in rows.values() if o.counts_uses)
     again = rows["Spiritual Weapon: attack again"]
-    assert again.roll == cast_row.roll == ATTACK_ROLL
+    assert again.roll == cast_row.roll == EffectRoll.ATTACK
     assert again.damage_at(None) == cast_row.damage_at(None)
     assert again.action_cost == ActionCost.BONUS_ACTION
     assert not again.counts_uses and again.slot_level is None

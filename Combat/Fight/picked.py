@@ -22,16 +22,14 @@ import attr
 from Combat.Effects.outcomes import AttackOutcome, TriggerOutcome
 from Model.Content.CombatModifiers import AttackKind
 
+from Model.Content.CombatEffect import EffectRoll
 from .saves import (
-    ATTACK_ROLL,
-    DAMAGE_AMOUNT,
     DEFAULT_SAVE_DC,
-    HEALING,
-    TEMP_HP,
     CustomEffect,
     EffectOption,
     read_damage,
     read_hit_points,
+    AmountKind,
 )
 
 # What a hit made with a weapon's row (True) or an Unarmed Strike's (False)
@@ -110,12 +108,12 @@ def picked_effect(
     if not isinstance(answers, AttackOutcome) or answers.attacker is not owner:
         answers = None  # not owner's own hit: nothing of it counts here
     option = _typed_like_the_hit(option, answers) if answers is not None else option
-    is_attack = option.roll == ATTACK_ROLL
+    is_attack = option.roll == EffectRoll.ATTACK
     text = option.damage_at(option.slot_level)
     damage: list[tuple[int, str]] = []
     critical: list[tuple[int, str]] = []
     hit_points = 0
-    if option.amount_kind == DAMAGE_AMOUNT:
+    if option.amount_kind == AmountKind.DAMAGE:
         damage, problem = read_damage(text)
         if not problem:
             critical, problem = read_damage(text, critical=True)
@@ -133,8 +131,8 @@ def picked_effect(
         duration=option_duration(option),
         damage=damage,
         critical_damage=critical if is_attack else [],
-        healing=hit_points if option.amount_kind == HEALING else 0,
-        temp_hp=hit_points if option.amount_kind == TEMP_HP else 0,
+        healing=hit_points if option.amount_kind == AmountKind.HEALING else 0,
+        temp_hp=hit_points if option.amount_kind == AmountKind.TEMP_HP else 0,
         slot_level=option.slot_level,
         action_cost=option.action_cost,
         concentration=option.concentration,

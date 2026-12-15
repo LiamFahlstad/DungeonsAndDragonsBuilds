@@ -63,7 +63,7 @@ from CharacterContent.Features.SubClassFeatures.Paladin.PaladinVengeanceFeatures
 )
 from Combat.Fight.picker.effect_options import effect_options
 from Combat.Fight.picker.feature_rows import feature_options
-from Combat.Fight.saves import HEALING
+from Combat.Fight.saves import AmountKind, OptionKind
 from Combat.Fight.new_combatant import combatant_from_character
 from Core.Definitions import Ability
 from Core.Definitions import (
@@ -98,7 +98,7 @@ def _rows(builder) -> dict:
         option.name: option
         for _, options in effect_options(char)
         for option in options
-        if option.kind == "feature"
+        if option.kind == OptionKind.FEATURE
     }
 
 
@@ -313,7 +313,7 @@ def test_hand_of_harm_spends_a_focus_point_on_an_unarmed_strike_that_deals_damag
 def test_hand_of_healing_a_magic_action_or_free_in_a_flurry_of_blows():
     rows = _rows(Amrita)
     heal = rows["Hand of Healing"]
-    assert heal.amount_kind == HEALING
+    assert heal.amount_kind == AmountKind.HEALING
     assert [str(r.dice) for r in heal.rolls] == [_mercy_amount()]
     assert heal.action_cost == "Action"
     assert heal.counts_uses and heal.feature_name == "Monk's Focus"
@@ -362,7 +362,7 @@ def test_lands_aid_thorns_then_flowers():
     assert thorns.action_cost == "Action"
     assert thorns.counts_uses and thorns.feature_name == "Wild Shape"
     flowers = rows["Land's Aid: flowers"]
-    assert flowers.amount_kind == HEALING
+    assert flowers.amount_kind == AmountKind.HEALING
     assert [str(r.dice) for r in flowers.rolls] == ["4d6"]
     assert flowers.target_count == 1
     assert flowers.action_cost is None and not flowers.counts_uses

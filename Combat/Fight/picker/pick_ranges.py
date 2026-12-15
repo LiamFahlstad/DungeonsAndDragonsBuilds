@@ -11,7 +11,8 @@ from Model.Content.SpellEnums import RangeType
 from Model.Content.Spell import Spell
 
 from ..monster_actions import monster_action_range
-from ..saves import ATTACK_ROLL, EffectOption, SPELL
+from Model.Content.CombatEffect import EffectRoll
+from ..saves import EffectOption, OptionKind
 from .spell_rows import spell_named
 
 # Touch, as a distance: a target next to the caster.
@@ -31,7 +32,7 @@ def spell_range_ft(spell: Spell) -> int | None:
 def _pick_spell(option: EffectOption) -> Spell | None:
     """The spell a pick casts (its own row, or a feature's or a monster's
     use of one), or None."""
-    name = option.spell_name or (option.name if option.kind == SPELL else "")
+    name = option.spell_name or (option.name if option.kind == OptionKind.SPELL else "")
     return spell_named(name) if name else None
 
 
@@ -43,7 +44,7 @@ def pick_attack_range(
     monster's by its attack's fields (a structured attack's own), an attack
     with char's weapon (a spell's too: True Strike) by the weapon; None for
     a pick that isn't an attack roll, or one whose reach can't be told."""
-    if option is None or option.roll != ATTACK_ROLL:
+    if option is None or option.roll != EffectRoll.ATTACK:
         return None
     weapons = (char or {}).get("_weapons_objects") or []
     for weapon in weapons if option.weapon else []:

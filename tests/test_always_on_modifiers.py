@@ -50,12 +50,11 @@ from Combat.Effects.always_on import (
 from Combat.Effects.modifiers import held_conditions
 from Combat.Effects.roll_plans import save_plan
 from Combat.Fight.saves import (
-    FEATURE,
-    SPELL,
     CustomEffect,
     EffectOption,
     roll_save,
     save_against,
+    OptionKind,
 )
 from Core.Definitions import Ability, Condition
 from Model.Content.CombatModifiers import (
@@ -342,7 +341,7 @@ def _d20s(monkeypatch, *rolls):
     monkeypatch.setattr(random, "randint", lambda low, high: next(d20s))
 
 
-def _save_effect(kind: str, **pick) -> CustomEffect:
+def _save_effect(kind: OptionKind, **pick) -> CustomEffect:
     option = EffectOption(name="Hold", kind=kind, **pick)
     return CustomEffect(name="Hold", ability=Ability.WISDOM, dc=14, pick=option)
 
@@ -350,7 +349,7 @@ def _save_effect(kind: str, **pick) -> CustomEffect:
 def test_the_dialogs_save_against_a_spell_counts_magic_resistance(fight, monkeypatch):
     ui, _, tiger = fight
     _d20s(monkeypatch, 3, 15)
-    ui._apply_custom_effect(_save_effect(SPELL, spell_name="Hold Person"))
+    ui._apply_custom_effect(_save_effect(OptionKind.SPELL, spell_name="Hold Person"))
     assert (
         "Tiger makes a DC 14 Wisdom save against Hold, rolled 16,"
         " Magic Resistance: Advantage" in str(ui._read_log())
@@ -360,7 +359,7 @@ def test_the_dialogs_save_against_a_spell_counts_magic_resistance(fight, monkeyp
 def test_the_dialogs_save_against_a_feature_only_notes_it(fight, monkeypatch):
     ui, _, tiger = fight
     _d20s(monkeypatch, 3, 15)
-    ui._apply_custom_effect(_save_effect(FEATURE))
+    ui._apply_custom_effect(_save_effect(OptionKind.FEATURE))
     assert (
         "Tiger fails a DC 14 Wisdom save against Hold, rolled 4,"
         " Magic Resistance (not counted): Advantage if the effect is magical"

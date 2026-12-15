@@ -270,24 +270,6 @@ Fix: one function in stats.py, count_event(stats_of: Callable[[str], dict], char
 **History**
 - 2026-12-05 code-smell-hunter: found
 
-### CS-047 · EffectOption's kind, roll and amount_kind are text constants, and the picker compares CombatEffect.roll with 'save'/'attack' literals
-- **Status:** open
-- **Kind:** string-for-name
-- **Area:** combat-simulator
-- **Where:** `Combat/Fight/saves.py:55`, `Combat/Fight/saves.py:63`, `Combat/Fight/saves.py:69`, `Combat/Fight/saves.py:183`, `Combat/Fight/effect_options.py:1353`, `Combat/Fight/effect_options.py:725`, `Combat/Fight/effect_options.py:913`
-
-What: saves.py defines three enum-like vocabularies as module strings: SAVING_THROW/ATTACK_ROLL ("Saving throw"/"Attack roll") for EffectOption.roll and the Custom dialog, DAMAGE_AMOUNT/HEALING/TEMP_HP for amount_kind, and MONSTER_ACTION/WEAPON/SPELL/FEATURE/STANDARD_ACTION for kind; the fields are typed str. Meanwhile Model's CombatEffect.roll is the EffectRoll StrEnum (save/attack/none), and effect_options compares it with the literals `effect.roll == "save"` / `== "attack"` (lines 725, 726, 913, 1121, 1353, 1354) while monster_actions.py compares the same field with EffectRoll.SAVE. _described_option then translates EffectRoll into the second vocabulary (ATTACK_ROLL if is_attack else SAVING_THROW).
-
-Why fragile: about 80 comparisons on kind/roll/amount_kind, all against str. A typo ("Attack Roll", "spells") or a renamed EffectRoll value is never reported: the comparison is just False, so an attack is treated as a save or a spell's use isn't counted as a cast. Two names for one idea (EffectRoll.ATTACK and ATTACK_ROLL) invite a reader to compare the wrong one.
-
-Fix: StrEnums in saves.py: OptionKind (MONSTER_ACTION, WEAPON, SPELL, FEATURE, STANDARD_ACTION) and AmountKind (DAMAGE, HEALING, TEMP_HP); type EffectOption.roll / CustomEffect's roll choice as EffectRoll (one vocabulary; the dialog shows its own label for each). Replace the "save"/"attack" literals with EffectRoll.SAVE/ATTACK. Values can keep today's text so the dialog and logs don't change.
-
-**History**
-- 2026-12-05 code-smell-hunter: found
-- 2026-12-13 main-session: The picker's literal 'save'/'attack' comparisons are EffectRoll members now (clean-code Picker step 2). Left: EffectOption.kind/roll/amount_kind as enums (the Fight area).
-- 2026-12-14 main-session: Picker area closed (clean-code Picker step 9): no 'save'/'attack' literals are left in Combat/Fight/picker/, and its effect_options.py lines moved there in step 1. All that is left is in the Fight area: EffectOption.kind, roll and amount_kind become enums in saves.py.
-- 2026-12-14 main-session: Where, now: Combat/Fight/picker/described.py:132 (EffectRoll translated to ATTACK_ROLL/SAVING_THROW). The effect_options.py lines in Where are gone.
-
 ### CS-048 · An effect's duration is an untyped dict in four key sets (two requested, two stored), told apart by probing for 'seconds' or 'time_left'
 - **Status:** open
 - **Kind:** two-shapes
@@ -874,6 +856,27 @@ Fix: key the maps by member, not text: FEATURE_ACTION_COSTS: dict[ActionType, Ac
 - 2026-12-14 main-session: Picker area closed (clean-code Picker step 9): its effect_options.py lines now live in Combat/Fight/picker/costs.py, keyed by member. All that is left is in the Fight area: CustomEffect.action_cost, resources.py's action_type and StepResult.spent are still typed str.
 - 2026-12-14 main-session: Where, now: Combat/Fight/picker/costs.py:15 and :22 (the member-keyed maps). The effect_options.py lines in Where are gone.
 - 2026-12-14 main-session: marked fixed; Fight area done (uncommitted): CustomEffect.action_cost, FormValues.action_cost, Firing.action, OpportunityAttack.action, action_lack/counted_action_lack/use_action/spend_action, StepResult.spent, the window's _add_action_use/_remove_action_use/_action_lack/_show_custom_condition_dialog and ACTION_ECONOMY_TYPES are typed ActionCost. Qt item data stays text, read back with use_cast/form.py action_cost_of and ActionCost(currentText()).
+- 2026-12-14 main-session: Committed and pushed
+
+### CS-047 · EffectOption's kind, roll and amount_kind are text constants, and the picker compares CombatEffect.roll with 'save'/'attack' literals
+- **Status:** fixed · 2026-12-15 · uncommitted
+- **Kind:** string-for-name
+- **Area:** combat-simulator
+- **Where:** `Combat/Fight/saves.py:55`, `Combat/Fight/saves.py:63`, `Combat/Fight/saves.py:69`, `Combat/Fight/saves.py:183`, `Combat/Fight/effect_options.py:1353`, `Combat/Fight/effect_options.py:725`, `Combat/Fight/effect_options.py:913`
+
+What: saves.py defines three enum-like vocabularies as module strings: SAVING_THROW/ATTACK_ROLL ("Saving throw"/"Attack roll") for EffectOption.roll and the Custom dialog, DAMAGE_AMOUNT/HEALING/TEMP_HP for amount_kind, and MONSTER_ACTION/WEAPON/SPELL/FEATURE/STANDARD_ACTION for kind; the fields are typed str. Meanwhile Model's CombatEffect.roll is the EffectRoll StrEnum (save/attack/none), and effect_options compares it with the literals `effect.roll == "save"` / `== "attack"` (lines 725, 726, 913, 1121, 1353, 1354) while monster_actions.py compares the same field with EffectRoll.SAVE. _described_option then translates EffectRoll into the second vocabulary (ATTACK_ROLL if is_attack else SAVING_THROW).
+
+Why fragile: about 80 comparisons on kind/roll/amount_kind, all against str. A typo ("Attack Roll", "spells") or a renamed EffectRoll value is never reported: the comparison is just False, so an attack is treated as a save or a spell's use isn't counted as a cast. Two names for one idea (EffectRoll.ATTACK and ATTACK_ROLL) invite a reader to compare the wrong one.
+
+Fix: StrEnums in saves.py: OptionKind (MONSTER_ACTION, WEAPON, SPELL, FEATURE, STANDARD_ACTION) and AmountKind (DAMAGE, HEALING, TEMP_HP); type EffectOption.roll / CustomEffect's roll choice as EffectRoll (one vocabulary; the dialog shows its own label for each). Replace the "save"/"attack" literals with EffectRoll.SAVE/ATTACK. Values can keep today's text so the dialog and logs don't change.
+
+**History**
+- 2026-12-05 code-smell-hunter: found
+- 2026-12-13 main-session: The picker's literal 'save'/'attack' comparisons are EffectRoll members now (clean-code Picker step 2). Left: EffectOption.kind/roll/amount_kind as enums (the Fight area).
+- 2026-12-14 main-session: Picker area closed (clean-code Picker step 9): no 'save'/'attack' literals are left in Combat/Fight/picker/, and its effect_options.py lines moved there in step 1. All that is left is in the Fight area: EffectOption.kind, roll and amount_kind become enums in saves.py.
+- 2026-12-14 main-session: Where, now: Combat/Fight/picker/described.py:132 (EffectRoll translated to ATTACK_ROLL/SAVING_THROW). The effect_options.py lines in Where are gone.
+- 2026-12-15 main-session: marked in-progress; OptionKind and AmountKind StrEnums in saves.py; EffectOption.roll and the Custom dialog's roll as EffectRoll
+- 2026-12-15 main-session: marked fixed; Fight area done: saves.py's OptionKind (EffectOption.kind) and AmountKind (EffectOption.amount_kind, FormValues.amount_kind, the described row's kind, roll_summary/amount_text) are StrEnums with the old text as values; EffectOption.roll, FormValues.roll and the Custom dialog's roll_kind are EffectRoll (NONE replaces the dialog's NO_ROLL). SAVING_THROW/ATTACK_ROLL, the amount and kind constants and AMOUNT_KINDS are gone. The picker goldens' roll field reads save/attack instead of Saving throw/Attack roll; nothing else in them changed. Logs don't store these fields.
 
 ### CS-050 · Whose rows an outcome fires, and against whom, is a separate isinstance chain in _owner_of, _firing and HitFiring.question
 - **Status:** fixed · 2026-12-09 · uncommitted
@@ -926,6 +929,7 @@ Fix: carry Ability (the enum) in CustomEffect.ability, EffectOption.ability and 
 - 2026-12-14 main-session: marked open; Half done: saves.ABILITIES and effect_text's _ABILITY_SHORT_NAMES are deleted. Ability.from_short_name (Core/Definitions.py) replaces the next(...) lookups in repeat_saves and conditions_mixin (a ValueError naming the text, no bare StopIteration). The Custom dialog's combo and chips iterate Ability. Left: carry Ability itself in CustomEffect.ability, EffectOption.ability and the repeat-save records, converting at the dialog and at log load; modifiers._applies still compares short_name text.
 - 2026-12-14 main-session: First slice committed in 87cd07dc (users) and 3f82aafe (saves.ABILITIES deleted).
 - 2026-12-14 main-session: marked fixed; Second half done (uncommitted): CustomEffect.ability, EffectOption.ability, RollNumbers.ability, EffectText.ability, FormValues.ability, FailedSaveOutcome.ability, save_modifier/roll_save/save_reminder/save_plan and set_repeat_save carry Ability; roll_plans._applies and evades compare members. Text stays only where it is stored: Qt item data (form.py save_ability_of), the repeat-save record (short name, read with Ability.from_short_name) and the stat dicts' keys.
+- 2026-12-14 main-session: Committed and pushed
 
 ### CS-056 · 'Down at 0 Hit Points' / 'out of the fight' is written out separately in arena, ranges and cover, guarding an int hp with isinstance
 - **Status:** fixed · 2026-12-09 · uncommitted

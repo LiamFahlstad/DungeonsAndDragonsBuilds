@@ -11,7 +11,7 @@ from Model.Content.CombatTriggers import TriggerEvent
 from Model.Content.Spell import Spell
 
 from ..monster_actions import MonsterAction, is_spent, legendary_actions_left
-from ..saves import EffectOption, MONSTER_ACTION, SAVING_THROW
+from ..saves import EffectOption, OptionKind
 from .described import described_option
 from .spell_rows import spell_named, spell_options
 
@@ -87,7 +87,7 @@ def _described_monster_option(
         char,
         effect,
         name=action.name,
-        kind=MONSTER_ACTION,
+        kind=OptionKind.MONSTER_ACTION,
         tooltip=action.description,
         row_name=shown.row_name,
         monster_action=spent,
@@ -158,7 +158,7 @@ def _monster_spell_option(
     return replace(
         option,
         name=name,
-        kind=MONSTER_ACTION,
+        kind=OptionKind.MONSTER_ACTION,
         row_name=shown.row_name,
         note=note,
         instances=option.instances_at(spell.level + levels_up),
@@ -234,12 +234,12 @@ def _monster_action_option(char: dict, action: MonsterAction) -> EffectOption:
         notes.append("Pick each of its attacks in turn.")
     return EffectOption(
         name=action.name,
-        kind=MONSTER_ACTION,
+        kind=OptionKind.MONSTER_ACTION,
         row_name=shown.row_name,
         summary=action.summary,
         tooltip=action.description,
         note=" ".join(notes),
-        roll=SAVING_THROW,
+        roll=EffectRoll.SAVE,
         monster_action=action,
         is_unavailable=shown.unavailable,
     )

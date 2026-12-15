@@ -22,7 +22,7 @@ from Core.Rules import ACTIONS_PER_TURN
 from .asker import Asker
 from .attack_action import give_back_actions
 from .logger import Logger
-from .saves import FEATURE, SPELL, STANDARD_ACTION, CustomEffect
+from .saves import CustomEffect, OptionKind
 from .spells import log_spell_cast
 from .stats import _default_stats, increment_named_stat
 from .step import Step
@@ -176,9 +176,9 @@ def effect_lacks(phase: Phase, caster: dict, effect: CustomEffect) -> list[str |
     option = effect.pick
     if option is None:
         return lacks
-    if option.kind == SPELL and option.counts_uses:
+    if option.kind == OptionKind.SPELL and option.counts_uses:
         lacks.insert(0, spell_slot_lack(caster, option.spell_level, effect.slot_level))
-    elif option.kind == FEATURE and option.counts_uses:
+    elif option.kind == OptionKind.FEATURE and option.counts_uses:
         lacks.insert(
             0,
             feature_lack(caster, option.feature_name or option.name, option.uses_spent),
@@ -219,7 +219,7 @@ def use_pick(step: Step, caster: dict, effect: CustomEffect) -> bool | None:
     logged its use, or None, having said why, if it can't be used now."""
     option = effect.pick
     assert option is not None  # the caller checks
-    if option.kind == SPELL:
+    if option.kind == OptionKind.SPELL:
         if not option.counts_uses:
             return False  # part of a cast already counted (Ice Knife's burst)
         spell = option.spell_name or option.name
@@ -232,7 +232,7 @@ def use_pick(step: Step, caster: dict, effect: CustomEffect) -> bool | None:
 
         end_when(step, caster, EndEvent.CASTS_SPELL)
         return True
-    if option.kind == FEATURE:
+    if option.kind == OptionKind.FEATURE:
         name = option.feature_name or option.name
         count_feature_use(step, caster, name, option.counts_uses, option.uses_spent)
         # Action Surge's one more Action this turn (attack_action.py).
@@ -241,7 +241,7 @@ def use_pick(step: Step, caster: dict, effect: CustomEffect) -> bool | None:
     if option.monster_action is not None:
         # The Apply asked already if it's spent (effect_lacks).
         return spend_monster_action(step, caster, option.monster_action, ask=False)
-    if option.kind == STANDARD_ACTION:
+    if option.kind == OptionKind.STANDARD_ACTION:
         # "Clover takes the Help action (Assist an Attack Roll)".
         action, _, how = option.name.partition(": ")
         how = f" ({how})" if how else ""

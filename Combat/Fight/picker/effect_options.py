@@ -19,7 +19,8 @@ from Model.Content.Spell import Spell
 from Model.Content.StandardActions import standard_action_effects, standard_action_rules
 
 from ..monster_actions import monster_actions, parse_action
-from ..saves import ATTACK_ROLL, EffectOption, STANDARD_ACTION
+from Model.Content.CombatEffect import EffectRoll
+from ..saves import EffectOption, OptionKind
 from .described import described_option
 from .feature_rows import feature_options
 from .monster_rows import actions_by_name, monster_action_options
@@ -125,7 +126,7 @@ def standard_action_options(char: dict) -> list[EffectOption]:
             char,
             effect,
             name=effect.name,
-            kind=STANDARD_ACTION,
+            kind=OptionKind.STANDARD_ACTION,
             tooltip=standard_action_rules(effect.name),
         )
         if not effect.conditions:
@@ -153,7 +154,7 @@ def opportunity_attack_row(char: dict) -> str:
         if action.attack_kind is AttackKind.RANGED:
             continue
         for option in monster_action_options(char, action, by_name):
-            if option.roll == ATTACK_ROLL:
+            if option.roll == EffectRoll.ATTACK:
                 return option.name
     return ""
 
@@ -170,7 +171,7 @@ def area_effect_row(char: dict, pick: str) -> str:
             if (
                 option.name.startswith(own)
                 and not option.counts_uses
-                and (option.rolls or option.ability or option.roll == ATTACK_ROLL)
+                and (option.rolls or option.ability or option.roll == EffectRoll.ATTACK)
             ):
                 return option.name
     return pick

@@ -17,9 +17,9 @@ from CharacterContent.Spells.SpellFactory import SpellFactory
 from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
 from Combat.Fight.picker.effect_options import effect_options
 from Combat.Fight.picker.spell_rows import spell_options
-from Combat.Fight.saves import EffectOption
+from Combat.Fight.saves import EffectOption, OptionKind
 from Combat.Fight.badge_text import FEATURE_BADGE_COLOR
-from Combat.Fight.saves import MONSTER_ACTION, WEAPON, CustomEffect
+from Combat.Fight.saves import CustomEffect
 from Combat.Effects.active_effects import (
     FEATURE,
     SPELL,
@@ -180,7 +180,7 @@ def test_a_successful_save_gives_neither(fight, monkeypatch):
 
 def test_a_spell_whose_badge_is_its_name_gets_no_second_one(fight):
     ui, _, tiger = fight
-    bless = EffectOption(name="Bless", kind=SPELL, condition="Bless")
+    bless = EffectOption(name="Bless", kind=OptionKind.SPELL, condition="Bless")
     _cast(ui, bless)
     assert tiger["conditions"] == ["Bless"]
 
@@ -251,7 +251,7 @@ def test_the_features_badge_goes_with_the_last_condition(cleric_fight):
     assert tiger["conditions"] == []
 
 
-@pytest.mark.parametrize("kind", [MONSTER_ACTION, WEAPON])
+@pytest.mark.parametrize("kind", [OptionKind.MONSTER_ACTION, OptionKind.WEAPON])
 def test_a_monsters_action_or_a_weapon_gets_no_badge(fight, kind):
     ui, _, tiger = fight
     _cast(ui, EffectOption(name="Tree Club: Prone", kind=kind, condition="Prone"))

@@ -64,16 +64,8 @@ from Combat.Fight.picker.costs import spell_slot_choices
 from Combat.Fight.picker.pick_ranges import pick_attack_range, pick_spell_range_ft
 from Combat.Fight.picker.row_line import amount_text as _amount_text
 from Combat.Fight.monster_actions import legendary_resistances_left
+from Model.Content.CombatEffect import EffectRoll
 from Combat.Fight.saves import (
-    AMOUNT_KINDS,
-    ATTACK_ROLL,
-    DAMAGE_AMOUNT,
-    FEATURE,
-    HEALING,
-    MONSTER_ACTION,
-    SAVING_THROW,
-    SPELL,
-    TEMP_HP,
     EffectOption,
     known_attack_bonus,
     known_save_dc,
@@ -81,6 +73,8 @@ from Combat.Fight.saves import (
     save_against,
     save_modifier,
     save_reminder,
+    AmountKind,
+    OptionKind,
 )
 from ..roll_mode_box import add_roll_modes, roll_mode_in
 from ..state import CombatWindowState
@@ -149,22 +143,18 @@ _TARGET_BUTTON_WIDTH = 28
 _NO_TARGET = "— Pick a target —"
 
 
-# The roll kind with neither a saving throw nor an attack roll.
-NO_ROLL = "No roll"
-
-
 # The amount box's title and hint, for what it holds.
 _AMOUNT_TITLES = {
-    DAMAGE_AMOUNT: "Damage",
-    HEALING: "Healing (every target)",
-    TEMP_HP: "Temporary Hit Points (every target)",
+    AmountKind.DAMAGE: "Damage",
+    AmountKind.HEALING: "Healing (every target)",
+    AmountKind.TEMP_HP: "Temporary Hit Points (every target)",
 }
 
 
 _AMOUNT_HINTS = {
-    DAMAGE_AMOUNT: "e.g. 8d6, 28, 2d6 sl + 1d4 fi",
-    HEALING: "e.g. 2d8 + 3, 10",
-    TEMP_HP: "e.g. 2d4 + 4, 5",
+    AmountKind.DAMAGE: "e.g. 8d6, 28, 2d6 sl + 1d4 fi",
+    AmountKind.HEALING: "e.g. 2d8 + 3, 10",
+    AmountKind.TEMP_HP: "e.g. 2d4 + 4, 5",
 }
 
 
@@ -209,11 +199,11 @@ def custom_duration(seconds: int) -> tuple[int, str] | None:
 def _where_from(option: EffectOption) -> str:
     """Where a spell's or feature's pick got its numbers, or "" for an attack
     or a monster's action, whose numbers are its own."""
-    if option.kind == SPELL:
+    if option.kind == OptionKind.SPELL:
         if option.is_described:
             return "Filled in from checked spell data."
         return "Read from its rules text: check the form."
-    if option.kind == FEATURE:
+    if option.kind == OptionKind.FEATURE:
         of = ""
         if option.feature_name and option.feature_name != option.name:
             of = f"{escape(option.feature_name, quote=False)}: "
@@ -221,7 +211,11 @@ def _where_from(option: EffectOption) -> str:
             return f"{of}filled in from the feature's combat data."
         return f"{of}read from its rules text: check the form."
     action = option.monster_action
-    if option.kind == MONSTER_ACTION and option.is_described and action is not None:
+    if (
+        option.kind == OptionKind.MONSTER_ACTION
+        and option.is_described
+        and action is not None
+    ):
         of = ""
         if action.name != option.name:
             of = f"{escape(action.name, quote=False)}: "
@@ -614,7 +608,7 @@ class UseCastDialog:
         # attack, or a saving throw with an ability, or None for no roll.
         self.roll_combo = QComboBox()
         self.roll_combo.setObjectName("rollKind")
-        self.roll_combo.addItems((SAVING_THROW, ATTACK_ROLL))
+        self.roll_combo.addItems((EffectRoll.SAVE, EffectRoll.ATTACK))
         self.roll_combo.setCurrentText(self.app._custom_save["roll"])
         self.roll_combo.hide()
         roll_box.addWidget(self.roll_combo)
@@ -631,9 +625,11 @@ class UseCastDialog:
         kind_row, kind_layout = row_widget("rollKindButtons")
         kind_layout.setSpacing(3)
         self.kind_buttons = {
-            NO_ROLL: chip("&No roll", "Damage and the condition for everyone (Alt+N)"),
-            SAVING_THROW: chip("&Saving throw", "Each target saves (Alt+S)"),
-            ATTACK_ROLL: chip(
+            EffectRoll.NONE: chip(
+                "&No roll", "Damage and the condition for everyone (Alt+N)"
+            ),
+            EffectRoll.SAVE: chip("&Saving throw", "Each target saves (Alt+S)"),
+            EffectRoll.ATTACK: chip(
                 "&Attack roll", "The source rolls against each target's AC (Alt+A)"
             ),
         }
@@ -739,14 +735,14 @@ class UseCastDialog:
         self.effect_col.addWidget(damage_frame)
         self.amount_combo = QComboBox()
         self.amount_combo.setObjectName("amountKind")
-        self.amount_combo.addItems(AMOUNT_KINDS)
+        self.amount_combo.addItems([kind.value for kind in AmountKind])
         damage_box.addWidget(self.amount_combo)
         amount_chips = chip_row(
             self.amount_combo,
             [
-                (0, DAMAGE_AMOUNT, "Each target it lands on takes it"),
-                (1, HEALING, "Every target regains it, whatever the roll"),
-                (2, TEMP_HP, "Every target gains it, whatever the roll"),
+                (0, AmountKind.DAMAGE, "Each target it lands on takes it"),
+                (1, AmountKind.HEALING, "Every target regains it, whatever the roll"),
+                (2, AmountKind.TEMP_HP, "Every target gains it, whatever the roll"),
             ],
             "amountKindButtons",
         )
@@ -1303,14 +1299,14 @@ class UseCastDialog:
             )
         )
 
-    def amount_kind(self) -> str:
-        return self.amount_combo.currentText()
+    def amount_kind(self) -> AmountKind:
+        return AmountKind(self.amount_combo.currentText())
 
     def show_amount_controls(self):
         """The box's title, hint and the damage-only controls, for what
         the amount is."""
         kind = self.amount_kind()
-        is_damage = kind == DAMAGE_AMOUNT
+        is_damage = kind == AmountKind.DAMAGE
         self.amount_header.setText(_AMOUNT_TITLES[kind])
         self.damage_input.setPlaceholderText(_AMOUNT_HINTS[kind])
         self.damage_input.setToolTip(
@@ -1338,18 +1334,22 @@ class UseCastDialog:
         self.area_request.append(True)
         self.dlg.reject()
 
-    def roll_kind(self) -> str:
-        if self.roll_combo.currentText() == ATTACK_ROLL:
-            return ATTACK_ROLL
-        return SAVING_THROW if self.ability_combo.currentData() is not None else NO_ROLL
+    def roll_kind(self) -> EffectRoll:
+        """The roll the chips show: an attack, a saving throw, or none (a
+        saving throw with no ability picked)."""
+        if EffectRoll(self.roll_combo.currentText()) is EffectRoll.ATTACK:
+            return EffectRoll.ATTACK
+        if self.ability_combo.currentData() is None:
+            return EffectRoll.NONE
+        return EffectRoll.SAVE
 
-    def choose_kind(self, kind: str):
+    def choose_kind(self, kind: EffectRoll):
         self.roll_combo.setCurrentText(
-            ATTACK_ROLL if kind == ATTACK_ROLL else SAVING_THROW
+            EffectRoll.ATTACK if kind == EffectRoll.ATTACK else EffectRoll.SAVE
         )
-        if kind == NO_ROLL:
+        if kind is EffectRoll.NONE:
             self.ability_combo.setCurrentIndex(0)
-        elif kind == SAVING_THROW and self.ability_combo.currentData() is None:
+        elif kind == EffectRoll.SAVE and self.ability_combo.currentData() is None:
             self.ability_combo.setCurrentIndex(
                 max(self.ability_combo.findData(self.last_ability["value"]), 1)
             )
@@ -1377,25 +1377,25 @@ class UseCastDialog:
 
     def show_roll_controls(self):
         kind = self.roll_kind()
-        is_attack = kind == ATTACK_ROLL
-        has_save = kind == SAVING_THROW
+        is_attack = kind == EffectRoll.ATTACK
+        has_save = kind == EffectRoll.SAVE
         for name, button in self.kind_buttons.items():
             button.setChecked(name == kind)
         self.save_line.setVisible(not is_attack)
         for widget in (self.dc_label, self.dc_input):
             widget.setVisible(has_save)
         self.attack_line.setVisible(is_attack)
-        self.mode_chips.setVisible(kind != NO_ROLL)
+        self.mode_chips.setVisible(kind is not EffectRoll.NONE)
         self.repeat_box.setVisible(has_save)
         # Hit Points aren't halved by a save: every target gets them.
-        self.half_box.setVisible(has_save and self.amount_kind() == DAMAGE_AMOUNT)
+        self.half_box.setVisible(has_save and self.amount_kind() == AmountKind.DAMAGE)
         self.resist_box.setVisible(bool(self.resisters()) and has_save)
-        self.rolls_hint.setVisible(kind != NO_ROLL)
+        self.rolls_hint.setVisible(kind is not EffectRoll.NONE)
         self.roll_rows["save"].setVisible(bool(self.typed_inputs) and has_save)
         self.roll_rows["attack"].setVisible(bool(self.attack_inputs) and is_attack)
         for row in self.extra_rows.values():
             for widget in row:
-                widget.setVisible(self.amount_kind() == DAMAGE_AMOUNT)
+                widget.setVisible(self.amount_kind() == AmountKind.DAMAGE)
         self.mode_combo.setEnabled(has_save or is_attack)
         for widget in (self.dc_input, self.half_box, self.repeat_box, self.resist_box):
             widget.setEnabled(has_save)
@@ -1403,14 +1403,14 @@ class UseCastDialog:
             total_input.setEnabled(has_save)
         self.condition_header.setText(
             {
-                ATTACK_ROLL: "Condition (on a hit)",
-                SAVING_THROW: "Condition (on a failed save)",
+                EffectRoll.ATTACK: "Condition (on a hit)",
+                EffectRoll.SAVE: "Condition (on a failed save)",
             }.get(kind, "Condition")
         )
         self.show_save_bonuses()
 
     def show_typed_type(self, text: str):
-        if self.amount_kind() != DAMAGE_AMOUNT:
+        if self.amount_kind() != AmountKind.DAMAGE:
             return  # healing has no type
         try:
             parts = rolled_damage(DICELESS.sub("1", text))
@@ -1424,21 +1424,21 @@ class UseCastDialog:
         lands. Nothing here is rolled."""
         kind = self.roll_kind()
         mode = roll_mode_in(self.mode_combo)
-        straight = kind == NO_ROLL or mode is NEUTRAL
+        straight = kind is EffectRoll.NONE or mode is NEUTRAL
         with_mode = "" if straight else f" with {mode.value}"
         parts = []
-        if kind == SAVING_THROW:
+        if kind == EffectRoll.SAVE:
             parts.append(
                 f"DC {self.dc_input.value()} {self.ability_combo.currentText()} save{with_mode}"
             )
-        elif kind == ATTACK_ROLL:
+        elif kind == EffectRoll.ATTACK:
             parts.append(f"Attack {self.bonus_input.value():+d} vs AC{with_mode}")
         amount = self.amount_kind()
-        if amount == DAMAGE_AMOUNT:
+        if amount == AmountKind.DAMAGE:
             damage = _damage_preview(
                 self.damage_input.text(), self.type_combo.currentData()
             )
-            if damage and kind == SAVING_THROW:
+            if damage and kind == EffectRoll.SAVE:
                 damage += (
                     ", half on a save"
                     if self.half_box.isChecked()
@@ -1457,7 +1457,7 @@ class UseCastDialog:
                 lasts = f"{self.amount_input.value()} {self.unit_combo.currentText()}"
             if self.duration_combo.currentData() is not None:
                 condition += f" ({lasts[0].lower()}{lasts[1:]})"
-            if kind == SAVING_THROW and self.repeat_box.isChecked():
+            if kind == EffectRoll.SAVE and self.repeat_box.isChecked():
                 condition += ", save ends"
             parts.append(condition)
         costs = []
@@ -1575,7 +1575,7 @@ class UseCastDialog:
             duration = {"seconds": self.amount_input.value() * unit}
         acting_again = self.again is not None
         return use_cast_form.FormValues(
-            roll=self.roll_combo.currentText(),
+            roll=EffectRoll(self.roll_combo.currentText()),
             ability=use_cast_form.save_ability_of(self.ability_combo.currentData()),
             condition_text=self.name_combo.currentText(),
             suggestions=list(self.suggestions),
@@ -1628,7 +1628,7 @@ class UseCastDialog:
         )
         if not checked:
             return
-        is_damage = values.amount_kind == DAMAGE_AMOUNT
+        is_damage = values.amount_kind == AmountKind.DAMAGE
         totals = self.typed_totals() if values.save_ability is not None else {}
         attacks = self.typed_attacks() if values.is_attack else {}
         extras = self.typed_extras() if values.is_attack and is_damage else {}

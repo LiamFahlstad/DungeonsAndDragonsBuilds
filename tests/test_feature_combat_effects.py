@@ -39,7 +39,7 @@ from CharacterContent.Features.SubClassFeatures.Artificer.ArtificerReanimatorFea
 from Combat.Encounters.campaigns import TIME_LOOP_PR
 from Combat.Fight.picker.effect_options import effect_options
 from Combat.Fight.picker.feature_rows import feature_options
-from Combat.Fight.saves import ATTACK_ROLL, HEALING, SAVING_THROW, TEMP_HP
+from Combat.Fight.saves import AmountKind
 from Combat.Fight.new_combatant import combatant_from_character
 from Core.Definitions import Ability, CharacterClass, DamageType
 from Model.Content.CombatEffect import (
@@ -226,7 +226,7 @@ def test_jolt_to_life_in_the_picker():
     sheet = _sheet(Dessie)
     row = _rows(Dessie)["Jolt to Life"]
     dc = 8 + sheet.get_intelligence_modifier() + sheet.get_proficiency_bonus()
-    assert (row.roll, row.ability, row.dc) == (SAVING_THROW, Ability.DEXTERITY, dc)
+    assert (row.roll, row.ability, row.dc) == (EffectRoll.SAVE, Ability.DEXTERITY, dc)
     assert row.damage == "2d4 Lightning" and row.half_on_save
     assert row.action_cost == "Action"
     # Its uses are Reanimator's Skill Set's.
@@ -260,7 +260,7 @@ def test_jolt_to_life_grows_at_artificer_levels_11_and_17(level, dice):
 
 def test_tinkers_magic_spends_a_use_and_the_action():
     row = _rows(Dessie)["Tinker's Magic"]
-    assert row.roll == SAVING_THROW and row.ability is None  # no roll
+    assert row.roll == EffectRoll.SAVE and row.ability is None  # no roll
     assert row.action_cost == "Action" and row.counts_uses
     assert row.is_tracked  # applying it alone spends it
     assert "nothing happens to the targets" in row.note
@@ -380,7 +380,7 @@ def test_an_attack_takes_the_users_spell_attack_bonus():
         )
     )
     attack = sheet.get_charisma_modifier() + sheet.get_proficiency_bonus()
-    assert (row.roll, row.bonus, row.damage) == (ATTACK_ROLL, attack, "1d10 Fire")
+    assert (row.roll, row.bonus, row.damage) == (EffectRoll.ATTACK, attack, "1d10 Fire")
 
 
 def test_its_own_dc_and_a_condition_until_a_turn():
@@ -419,13 +419,13 @@ def test_a_use_that_spends_nothing():
 
 def test_a_feature_that_heals_fills_the_healing_box():
     (row,) = _options(_Described([CombatEffect(healing=CombatHitPoints("1d10 + 3"))]))
-    assert (row.amount_kind, row.damage) == (HEALING, "1d10 + 3")
+    assert (row.amount_kind, row.damage) == (AmountKind.HEALING, "1d10 + 3")
     assert row.summary == "heals 1d10 + 3"
 
 
 def test_a_feature_that_gives_temporary_hit_points():
     (row,) = _options(_Described([CombatEffect(temp_hp=CombatHitPoints("5"))]))
-    assert (row.amount_kind, row.damage) == (TEMP_HP, "5")
+    assert (row.amount_kind, row.damage) == (AmountKind.TEMP_HP, "5")
 
 
 # A use that casts a spell, and features that change other effects
@@ -549,7 +549,7 @@ def test_divine_spark_heals_or_harms():
     rows = _rows(Gabriel)
     wisdom = _sheet(Gabriel).get_wisdom_modifier()
     heal, harm = rows["Divine Spark: heal"], rows["Divine Spark: harm"]
-    assert (heal.amount_kind, heal.damage) == (HEALING, f"1d8 + {wisdom}")
+    assert (heal.amount_kind, heal.damage) == (AmountKind.HEALING, f"1d8 + {wisdom}")
     assert (harm.ability, harm.half_on_save) == (Ability.CONSTITUTION, True)
     assert harm.damage == f"1d8 + {wisdom}"
     assert "Necrotic, Radiant" in harm.note
@@ -590,7 +590,7 @@ def test_warding_flare_is_a_reaction_with_its_own_uses():
 def test_lay_on_hands_heals_what_the_gm_types_from_the_pool():
     row = _rows(Edmund)["Lay on Hands"]
     pool = 5 * _level(Edmund, CharacterClass.PALADIN)
-    assert (row.amount_kind, row.damage) == (HEALING, "")
+    assert (row.amount_kind, row.damage) == (AmountKind.HEALING, "")
     assert row.action_cost == "Bonus Action"
     assert f"({pool} after a Long Rest)" in row.note
     assert "Poisoned" not in row.note  # a row of its own now (Q7)

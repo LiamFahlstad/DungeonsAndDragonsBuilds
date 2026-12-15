@@ -36,7 +36,7 @@ from Combat.Arena.geometry import Cell
 from Combat.Encounters.basic_stat_blocks import Tiger
 from Combat.Fight.picker.effect_options import STANDARD_ACTIONS, effect_options
 from Combat.Fight.picker.feature_rows import feature_options
-from Combat.Fight.saves import STANDARD_ACTION
+from Combat.Fight.saves import OptionKind
 from Combat.Effects.roll_plans import attack_plan, save_plan
 from Combat.Fight.new_combatant import combatant_from_character
 from Combat.Logs.encounter_log import TURN_PREFIX
@@ -152,7 +152,7 @@ def test_every_combatant_has_the_standard_actions_each_spending_an_action():
             "Utilize",
         ]
         assert {row.action_cost for row in rows} == {"Action"}
-        assert {row.kind for row in rows} == {STANDARD_ACTION}
+        assert {row.kind for row in rows} == {OptionKind.STANDARD_ACTION}
         # Each row's tooltip is its Rules Glossary text.
         dodge = next(row for row in rows if row.name == "Dodge")
         assert dodge.tooltip == STANDARD_ACTION_RULES[StandardAction.DODGE]

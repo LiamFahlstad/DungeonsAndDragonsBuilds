@@ -34,7 +34,7 @@ from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
 from Combat.Encounters.party_allies import mark
 from Combat.Fight.picker.spell_rows import spell_options
 from Combat.Fight.picker.trigger_rows import trigger_option
-from Combat.Fight.saves import TEMP_HP
+from Combat.Fight.saves import AmountKind
 from Combat.Effects.active_effects import find_effect, give_modifiers, note_origin
 from Combat.Effects.defenses import immune_to_condition
 from Combat.Effects.sides import on_party_side
@@ -249,7 +249,7 @@ def test_heroisms_temp_hp_row_is_the_casters_modifier(fight):
     _, edmund, _, _ = fight
     option = trigger_option(edmund, "Heroism", HEROISM.effect)
     assert option is not None
-    assert (option.amount_kind, option.damage_at(None)) == (TEMP_HP, "2")
+    assert (option.amount_kind, option.damage_at(None)) == (AmountKind.TEMP_HP, "2")
 
 
 def test_a_modifier_alone_not_known_is_typed_in():

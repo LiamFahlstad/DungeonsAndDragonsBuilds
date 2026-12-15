@@ -24,7 +24,7 @@ from Combat.Arena.arena import POSITION_KEY
 from Combat.Arena.geometry import Cell
 from Combat.CombatUIQt.arena_mixin import ARENA_PAGE, CARDS_PAGE, area_reading
 from Combat.Fight.picker.spell_rows import spell_named, spell_option
-from Combat.Fight.saves import MONSTER_ACTION, SPELL, EffectOption
+from Combat.Fight.saves import EffectOption, OptionKind
 from Combat.Encounters.basic_stat_blocks import Pirate
 from Combat.Monsters.CR_0.monsters import IceMephit
 from Combat.Monsters.CR_1.monsters import Tiger
@@ -312,7 +312,7 @@ def test_the_bar_says_how_far_the_point_is_against_the_range(fight, monkeypatch)
     ui, mephit, pirate, tiger, draven = fight
     burst = EffectOption(
         name="Radiant Burst",
-        kind=MONSTER_ACTION,
+        kind=OptionKind.MONSTER_ACTION,
         tooltip=(
             "Dexterity Saving Throw: DC 10, each creature in a 10-foot-radius"
             " Sphere centered on a point within 30 feet."

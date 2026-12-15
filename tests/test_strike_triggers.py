@@ -46,7 +46,7 @@ from CharacterContent.Spells.SpellFactory import SpellFactory
 from Combat.Effects.firings import TriggerChoice
 from Combat.Fight.attack_rolls import parse_attack_roll
 from Combat.Fight.picker.effect_options import ATTACKS, FEATURES, effect_options
-from Combat.Fight.saves import ATTACK_ROLL, CustomEffect
+from Combat.Fight.saves import CustomEffect
 from Combat.Monsters.CR_2.monsters import Ogre
 from Core.Definitions import Ability, CharacterClass, Condition, DamageType
 from Model.Content.CombatEffect import EffectRoll
@@ -160,7 +160,9 @@ def fight(tmp_path, monkeypatch):
 def _weapon_hit(ui, thum, ogre, roll: str):
     """The Use / Cast dialog's Apply of Thum's first weapon, its attack roll
     typed in, 5 Piercing on a hit."""
-    row, *_ = [o for o in dict(effect_options(thum))[ATTACKS] if o.roll == ATTACK_ROLL]
+    row, *_ = [
+        o for o in dict(effect_options(thum))[ATTACKS] if o.roll == EffectRoll.ATTACK
+    ]
     attack = parse_attack_roll(roll)
     assert attack is not None
     ui._set_targets([ogre])

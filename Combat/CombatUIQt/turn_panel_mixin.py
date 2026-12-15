@@ -74,14 +74,13 @@ from Combat.Fight.picker.trigger_rows import (
     trigger_option,
     triggered_rows,
 )
+from Model.Content.CombatEffect import EffectRoll
 from Combat.Fight.saves import (
-    ATTACK_ROLL,
-    HEALING,
-    TEMP_HP,
     EffectOption,
     _roll_d20,
     roll_bonuses,
     roll_extra_damage,
+    AmountKind,
 )
 from .roll_mode_box import roll_mode_in
 from .trigger_prompt import ask_triggers
@@ -514,7 +513,7 @@ class TurnPanelMixin(CombatWindowState):
             (
                 o
                 for o in monster_action_options(char, action, {})
-                if o.roll == ATTACK_ROLL
+                if o.roll == EffectRoll.ATTACK
             ),
             None,
         )
@@ -671,8 +670,8 @@ class TurnPanelMixin(CombatWindowState):
         if (
             option is None
             or option.ability is not None
-            or option.roll == ATTACK_ROLL
-            or option.amount_kind not in (HEALING, TEMP_HP)
+            or option.roll == EffectRoll.ATTACK
+            or option.amount_kind not in (AmountKind.HEALING, AmountKind.TEMP_HP)
             or not option.rolls
         ):
             return False
@@ -684,7 +683,7 @@ class TurnPanelMixin(CombatWindowState):
             return False
         amount = sum(roll.dice.roll() for roll in rolls)
         target = firing.target
-        if option.amount_kind == TEMP_HP:
+        if option.amount_kind == AmountKind.TEMP_HP:
             if amount > 0:
                 self._give_temp_hp(target, amount, caster)
             text = f"{amount} temp HP"

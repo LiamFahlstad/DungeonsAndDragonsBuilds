@@ -18,7 +18,7 @@ from CharacterContent.Spells.SpellFactory import DataSpell, SpellFactory
 from Combat.Fight.picker.effect_options import ALL_SPELLS, effect_options
 from Combat.Fight.picker.effect_text import read_effect_text
 from Combat.Fight.picker.spell_rows import is_applicable, spell_option, spell_options
-from Combat.Fight.saves import ATTACK_ROLL, HEALING, SAVING_THROW, TEMP_HP
+from Combat.Fight.saves import AmountKind
 from Core.Definitions import Ability, Condition, DamageType
 from Core.Dice import coerce_steps
 from Model.Content.CombatEffect import (
@@ -280,7 +280,7 @@ def test_a_scraped_record_has_no_combat_effects():
 def test_fireball():
     fireball = _option("Fireball")
     assert fireball.is_described
-    assert fireball.roll == SAVING_THROW
+    assert fireball.roll == EffectRoll.SAVE
     assert fireball.ability == Ability.DEXTERITY
     assert fireball.dc == 15
     assert fireball.half_on_save
@@ -301,7 +301,7 @@ def test_hold_person():
 
 def test_guiding_bolt_is_an_attack():
     bolt = _option("Guiding Bolt")
-    assert bolt.roll == ATTACK_ROLL
+    assert bolt.roll == EffectRoll.ATTACK
     assert bolt.bonus == 7
     assert bolt.ability is None
     assert bolt.damage_at(3) == "6d6 Radiant"
@@ -309,7 +309,7 @@ def test_guiding_bolt_is_an_attack():
 
 def test_ray_of_sickness_poisons_until_the_end_of_the_casters_next_turn():
     ray = _option("Ray of Sickness")
-    assert ray.roll == ATTACK_ROLL
+    assert ray.roll == EffectRoll.ATTACK
     assert ray.condition == "Poisoned"
     assert ray.until == ("end", "source")
 
@@ -364,7 +364,7 @@ def test_healing_fills_the_amount_box():
     """Cure Wounds: 2d8 plus the modifier, 2d8 more per slot level above 1.
     This caster's modifier isn't known, so the note says to add it."""
     cure = _option("Cure Wounds")
-    assert cure.amount_kind == HEALING
+    assert cure.amount_kind == AmountKind.HEALING
     assert cure.damage == "2d8"
     assert cure.damage_at(3) == "6d8"
     assert cure.ability is None
@@ -392,7 +392,7 @@ def test_a_spell_with_two_steps_has_a_row_for_each():
     shard, burst = spell_options(SpellFactory.create("Ice Knife"), CASTER)
     assert (shard.name, shard.roll, shard.damage) == (
         "Ice Knife: shard",
-        ATTACK_ROLL,
+        EffectRoll.ATTACK,
         "1d10 Piercing",
     )
     assert shard.counts_uses and shard.action_cost == "Action"
@@ -447,7 +447,7 @@ def test_magic_missile_darts_hit_without_a_roll():
     darts = _option("Magic Missile")
     assert (darts.ability, darts.roll, darts.damage) == (
         None,
-        SAVING_THROW,
+        EffectRoll.SAVE,
         "1d4 + 1 Force",
     )
     assert (darts.instances_at(1), darts.instances_at(4)) == (3, 6)
@@ -464,7 +464,7 @@ def test_divine_smite_against_a_fiend_or_undead_is_a_note():
 
 def test_chill_touch_marks_its_target_until_the_end_of_the_casters_turn():
     touch = _option("Chill Touch")
-    assert (touch.roll, touch.damage) == (ATTACK_ROLL, "1d10 Necrotic")
+    assert (touch.roll, touch.damage) == (EffectRoll.ATTACK, "1d10 Necrotic")
     assert (touch.condition, touch.until) == ("Chill Touch", ("end", "source"))
 
 
@@ -492,7 +492,7 @@ def test_a_casters_own_spell_with_nothing_to_apply_is_still_listed():
     (row,) = options["Cultist's Spells"]
     assert row.name == "Alarm"
     assert (row.roll, row.ability, row.damage, row.condition) == (
-        SAVING_THROW,
+        EffectRoll.SAVE,
         None,
         "",
         "",
@@ -520,7 +520,7 @@ def test_hideous_laughter_gives_prone_and_incapacitated():
 
 def test_true_strike_is_a_weapon_attack():
     strike = _option("True Strike")
-    assert strike.roll == ATTACK_ROLL
+    assert strike.roll == EffectRoll.ATTACK
     assert strike.damage == ""
     assert "weapon" in strike.note
 
@@ -542,7 +542,7 @@ def test_false_life_gives_temporary_hit_points():
     """2d4 + 4 Temporary Hit Points, 5 more per slot level above 1, to the
     caster."""
     life = _option("False Life")
-    assert life.amount_kind == TEMP_HP
+    assert life.amount_kind == AmountKind.TEMP_HP
     assert life.damage == "2d4 + 4"
     assert life.damage_at(3) == "2d4 + 14"
     assert life.targets_self  # "You gain": on the caster, whoever is targeted

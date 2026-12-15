@@ -13,9 +13,10 @@ from Combat.Arena.arena import POSITION_KEY
 from Combat.Arena.geometry import Cell
 from Combat.Arena.terrain import Light
 from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
-from Combat.Fight.saves import MONSTER_ACTION
+from Model.Content.CombatEffect import EffectRoll
+from Combat.Fight.saves import OptionKind
 from Combat.Fight.monster_actions import DamageRoll, MonsterAction
-from Combat.Fight.saves import ATTACK_ROLL, CustomEffect, EffectOption
+from Combat.Fight.saves import CustomEffect, EffectOption
 from Core.Definitions import DamageType
 from Model.Creatures.Combatants import Visibility
 from tests._combat_ui import make_ui
@@ -27,7 +28,10 @@ CLAWS = MonsterAction(
     damage=(DamageRoll("1d6", "Slashing"),),
 )
 PICK = EffectOption(
-    name="Claws", kind=MONSTER_ACTION, roll=ATTACK_ROLL, monster_action=CLAWS
+    name="Claws",
+    kind=OptionKind.MONSTER_ACTION,
+    roll=EffectRoll.ATTACK,
+    monster_action=CLAWS,
 )
 
 

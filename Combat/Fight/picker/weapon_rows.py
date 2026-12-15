@@ -37,7 +37,7 @@ from Model.Character import Character
 
 from ..attack_action import attack_action_cost
 from ..monster_actions import DamageRoll
-from ..saves import ATTACK_ROLL, EffectOption, WEAPON, condition_names, damage_text
+from ..saves import EffectOption, condition_names, damage_text, OptionKind
 from ..wild_shape import current_form
 from .described import described_option
 
@@ -70,7 +70,7 @@ def _shove_options(
             char,
             effect,
             name=weapon.name,
-            kind=WEAPON,
+            kind=OptionKind.WEAPON,
             tooltip=UNARMED_STRIKE_RULES,
             action_cost=None if acted else ActionCost.ACTION,
         )
@@ -95,7 +95,7 @@ def _mastery_options(
             char,
             effect,
             name=weapon.name,
-            kind=WEAPON,
+            kind=OptionKind.WEAPON,
             tooltip=MASTERY_RULES[mastery],
             weapon_attack=effect.roll == EffectRoll.ATTACK or None,
         )
@@ -179,11 +179,11 @@ def weapon_option(char: dict, weapon: AbstractWeapon, sheet: Character) -> Effec
         notes.append(mastery_note(weapon))
     return EffectOption(
         name=weapon.name,
-        kind=WEAPON,
+        kind=OptionKind.WEAPON,
         summary=f"{bonus:+d}  {damage_text(rolls)}",
         tooltip=weapon.description_text,
         note=" ".join(notes),
-        roll=ATTACK_ROLL,
+        roll=EffectRoll.ATTACK,
         bonus=bonus,
         rolls=rolls,
         **attack_action_cost(char),

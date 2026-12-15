@@ -26,7 +26,7 @@ from Combat.Fight.effects_given import (
 from Combat.Fight.fight import Fight
 from Combat.Fight.logger import RecordingLogger
 from Combat.Fight.resources import effect_lacks
-from Combat.Fight.saves import SPELL, CustomEffect, EffectOption
+from Combat.Fight.saves import CustomEffect, EffectOption, OptionKind
 from Combat.Fight.spells import active_spell_record
 from Combat.Fight.step import Step
 from Combat.Fight.wild_shape import can_cast_or_say
@@ -147,7 +147,7 @@ def _cast_bless_on(step: Step, cleric: dict, target: dict) -> None:
     given, held by the cleric's concentration."""
     option = EffectOption(
         name="Bless",
-        kind=SPELL,
+        kind=OptionKind.SPELL,
         condition="Bless",
         badge_modifiers=(("Bless", (BLESS,)),),
     )

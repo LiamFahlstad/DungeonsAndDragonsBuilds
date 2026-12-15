@@ -37,7 +37,8 @@ from .rolls_mixin import RollsMixin
 from .settings import ARENA_VIEW_KEY, CombatSettings, open_settings_store
 from .spells_mixin import SpellsMixin
 from Combat.Fight.stats import _default_stats
-from Combat.Fight.saves import DEFAULT_ATTACK_BONUS, DEFAULT_SAVE_DC, SAVING_THROW
+from Model.Content.CombatEffect import EffectRoll
+from Combat.Fight.saves import DEFAULT_ATTACK_BONUS, DEFAULT_SAVE_DC
 from .styles import QSS
 from .summons_mixin import SummonsMixin
 from .timer_mixin import TimerMixin
@@ -130,7 +131,7 @@ class CombatAppQt(
         self._saved_targets: list[dict] = []
         # The Custom dialog's saving throw or attack roll, as last used.
         self._custom_save = {
-            "roll": SAVING_THROW,
+            "roll": EffectRoll.SAVE,
             "ability": None,
             "dc": DEFAULT_SAVE_DC,
             "half": True,

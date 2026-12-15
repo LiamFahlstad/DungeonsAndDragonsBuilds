@@ -44,7 +44,8 @@ from Combat.Fight.attack_action import (
     give_back_actions,
 )
 from Combat.Fight.picker.effect_options import FEATURES, ATTACKS, effect_options
-from Combat.Fight.saves import ATTACK_ROLL, CustomEffect
+from Model.Content.CombatEffect import EffectRoll
+from Combat.Fight.saves import CustomEffect
 from Combat.Monsters.CR_2.monsters import Ogre
 from Combat.Fight.new_combatant import combatant_from_character
 from Model.Content.Feature import Feature
@@ -159,7 +160,7 @@ def test_after_the_action_one_more_attack_costs_nothing(sylvaine):
 
 def _weapon_rows(char: dict):
     rows = dict(effect_options(char))[ATTACKS]
-    return [o for o in rows if o.roll == ATTACK_ROLL and o.name == rows[0].name]
+    return [o for o in rows if o.roll == EffectRoll.ATTACK and o.name == rows[0].name]
 
 
 def test_the_pickers_weapon_rows_open_at_the_attack_count(sylvaine):

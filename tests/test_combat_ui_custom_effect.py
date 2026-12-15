@@ -40,14 +40,8 @@ from Combat.Effects.active_effects import CUSTOM, SPELL, active_effects
 from Combat.Effects.active_effects import repeat_saves, timed_effects, timers
 from Combat.Effects.roll_plans import RollPlan
 from Combat.Fight.attack_rolls import AttackRoll
+from Model.Content.CombatEffect import EffectRoll
 from Combat.Fight.saves import (
-    ATTACK_ROLL,
-    DAMAGE_AMOUNT,
-    FEATURE,
-    HEALING,
-    MONSTER_ACTION,
-    SAVING_THROW,
-    TEMP_HP,
     CustomEffect,
     EffectOption,
     is_immune_to,
@@ -58,6 +52,8 @@ from Combat.Fight.saves import (
     roll_save,
     rolled_damage,
     save_modifier,
+    AmountKind,
+    OptionKind,
 )
 from Core.Definitions import Ability, Condition, DamageType
 from Model.Content.Feature import Feature
@@ -601,12 +597,12 @@ def test_the_dialog_fits_the_smallest_window(fight, monkeypatch):
 def test_legendary_resistance_shows_only_when_a_target_has_any(fight, monkeypatch):
     ui, _, tiger, _ = fight
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
-    _choose_roll(dlg, SAVING_THROW)
+    _choose_roll(dlg, "Saving throw")
     box = dlg.findChild(QCheckBox, "useLegendaryResistance")
     assert not box.isVisibleTo(dlg)
     tiger["legendary_resistances"] = 3
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
-    _choose_roll(dlg, SAVING_THROW)
+    _choose_roll(dlg, "Saving throw")
     assert dlg.findChild(QCheckBox, "useLegendaryResistance").isVisibleTo(dlg)
 
 
@@ -1596,14 +1592,14 @@ def test_a_player_with_no_spellcasting_has_no_attack_bonus():
 
 def _attack_dialog(ui, monkeypatch):
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
-    _combo(dlg, "rollKind").setCurrentText(ATTACK_ROLL)
+    _combo(dlg, "rollKind").setCurrentText(EffectRoll.ATTACK)
     return dlg
 
 
 def test_the_dialog_asks_for_a_bonus_instead_of_a_dc(fight, monkeypatch):
     ui, *_ = fight
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
-    _choose_roll(dlg, SAVING_THROW)
+    _choose_roll(dlg, "Saving throw")
     dc = dlg.findChild(QSpinBox, "saveDc")
     bonus = dlg.findChild(QSpinBox, "attackBonus")
     abilities = dlg.findChild(QWidget, "saveAbilityButtons")
@@ -1615,7 +1611,7 @@ def test_the_dialog_asks_for_a_bonus_instead_of_a_dc(fight, monkeypatch):
     assert not bonus.isVisibleTo(dlg)
     assert "Condition (on a failed save)" in labels()
 
-    _combo(dlg, "rollKind").setCurrentText(ATTACK_ROLL)
+    _combo(dlg, "rollKind").setCurrentText(EffectRoll.ATTACK)
     assert bonus.isVisibleTo(dlg)
     assert not dc.isVisibleTo(dlg) and not abilities.isVisibleTo(dlg)
     assert _combo(dlg, "saveMode").isEnabled()
@@ -1626,15 +1622,15 @@ def test_the_save_only_ticks_go_away_for_an_attack(fight, monkeypatch):
     ui, _, tiger, _ = fight
     tiger["legendary_resistances"] = 3
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
-    _choose_roll(dlg, SAVING_THROW)
+    _choose_roll(dlg, "Saving throw")
     boxes = [
         dlg.findChild(QCheckBox, name)
         for name in ("halfOnSave", "repeatSave", "useLegendaryResistance")
     ]
     assert all(box.isVisibleTo(dlg) for box in boxes)
-    _combo(dlg, "rollKind").setCurrentText(ATTACK_ROLL)
+    _combo(dlg, "rollKind").setCurrentText(EffectRoll.ATTACK)
     assert not any(box.isVisibleTo(dlg) for box in boxes)
-    _combo(dlg, "rollKind").setCurrentText("Saving throw")
+    _combo(dlg, "rollKind").setCurrentText(EffectRoll.SAVE)
     assert all(box.isVisibleTo(dlg) for box in boxes)
 
 
@@ -1646,7 +1642,7 @@ def test_no_roll_hides_both_rolls_controls(fight, monkeypatch):
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
     _choose_roll(dlg, "No roll")
     assert _combo(dlg, "saveAbility").currentData() is None
-    assert _combo(dlg, "rollKind").currentText() == SAVING_THROW
+    assert _combo(dlg, "rollKind").currentText() == EffectRoll.SAVE
     for name in ("saveDc", "attackBonus"):
         assert not dlg.findChild(QSpinBox, name).isVisibleTo(dlg), name
     for name in ("halfOnSave", "repeatSave"):
@@ -1667,12 +1663,12 @@ def test_the_roll_chip_shows_the_roll(fight, monkeypatch):
     def checked() -> list[str]:
         return [text for text, chip in chips.items() if chip.isChecked()]
 
-    _choose_roll(dlg, ATTACK_ROLL)
-    assert checked() == [ATTACK_ROLL]
-    _combo(dlg, "rollKind").setCurrentText(SAVING_THROW)  # a pick sets the combos
+    _choose_roll(dlg, "Attack roll")
+    assert checked() == ["Attack roll"]
+    _combo(dlg, "rollKind").setCurrentText(EffectRoll.SAVE)  # a pick sets the combos
     combo = _combo(dlg, "saveAbility")
     combo.setCurrentIndex(combo.findData("WIS"))
-    assert checked() == [SAVING_THROW]
+    assert checked() == ["Saving throw"]
     _choose_roll(dlg, "No roll")
     assert checked() == ["No roll"]
     _chips(dlg, "rollKindButtons")["No roll"].click()  # clicked again: stays
@@ -1684,14 +1680,14 @@ def test_a_saving_throw_after_no_roll_goes_back_to_its_ability(fight, monkeypatc
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
     _chips(dlg, "saveAbilityButtons")["WIS"].click()
     _choose_roll(dlg, "No roll")
-    _choose_roll(dlg, SAVING_THROW)
+    _choose_roll(dlg, "Saving throw")
     assert _combo(dlg, "saveAbility").currentData() == "WIS"
 
 
 def test_a_saving_throw_starts_on_dexterity(fight, monkeypatch):
     ui, *_ = fight
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
-    _choose_roll(dlg, SAVING_THROW)
+    _choose_roll(dlg, "Saving throw")
     assert _combo(dlg, "saveAbility").currentData() == "DEX"
 
 
@@ -1701,7 +1697,7 @@ def test_an_ability_chip_makes_it_a_saving_throw(fight, monkeypatch):
     _choose_roll(dlg, "No roll")
     _chips(dlg, "saveAbilityButtons")["CON"].click()
     assert _combo(dlg, "saveAbility").currentData() == "CON"
-    assert _chips(dlg, "rollKindButtons")[SAVING_THROW].isChecked()
+    assert _chips(dlg, "rollKindButtons")["Saving throw"].isChecked()
     assert dlg.findChild(QSpinBox, "saveDc").isVisibleTo(dlg)
 
 
@@ -1709,8 +1705,8 @@ def test_an_attack_keeps_the_ability_for_a_save_after(fight, monkeypatch):
     ui, *_ = fight
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
     _chips(dlg, "saveAbilityButtons")["INT"].click()
-    _choose_roll(dlg, ATTACK_ROLL)
-    _choose_roll(dlg, SAVING_THROW)
+    _choose_roll(dlg, "Attack roll")
+    _choose_roll(dlg, "Saving throw")
     assert _combo(dlg, "saveAbility").currentData() == "INT"
 
 
@@ -1720,7 +1716,7 @@ def test_the_mode_and_action_chips_set_their_values(fight, monkeypatch):
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
     _chips(dlg, "saveModeButtons")["Advantage"].click()  # no roll: nothing to
     assert _combo(dlg, "saveMode").currentText() == "Neutral"
-    _choose_roll(dlg, SAVING_THROW)
+    _choose_roll(dlg, "Saving throw")
     _chips(dlg, "saveModeButtons")["Advantage"].click()
     assert _combo(dlg, "saveMode").currentText() == "Advantage"
     _chips(dlg, "actionCostButtons")["Bonus Action"].click()
@@ -1751,7 +1747,7 @@ def test_each_target_shows_its_save_bonus_and_ac(fight, monkeypatch):
     assert infos() == ["DEX +3", "DEX +5 (cover)"]
     _chips(dlg, "saveAbilityButtons")["STR"].click()
     assert infos() == ["STR +3", "STR +0"]  # their Strength modifiers: 17, 10
-    _choose_roll(dlg, ATTACK_ROLL)
+    _choose_roll(dlg, "Attack roll")
     # Half cover adds 2 to the Bandit's AC.
     assert infos() == [f"AC {tiger['ac']}", f"AC {bandit['ac'] + 2} (cover)"]
 
@@ -1790,7 +1786,7 @@ def test_legendary_resistance_stays_away_with_none_left_after_an_attack(
 ):
     ui, *_ = fight
     dlg = _attack_dialog(ui, monkeypatch)
-    _combo(dlg, "rollKind").setCurrentText("Saving throw")
+    _combo(dlg, "rollKind").setCurrentText(EffectRoll.SAVE)
     box = dlg.findChild(QCheckBox, "useLegendaryResistance")
     assert not box.isVisibleTo(dlg)
 
@@ -1799,7 +1795,7 @@ def test_a_hidden_tick_doesnt_carry_over_to_an_attack(armored, monkeypatch):
     ui, _, tiger, _ = armored
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
     dlg.findChild(QCheckBox, "repeatSave").setChecked(True)
-    _combo(dlg, "rollKind").setCurrentText(ATTACK_ROLL)
+    _combo(dlg, "rollKind").setCurrentText(EffectRoll.ATTACK)
     dlg.findChild(QSpinBox, "attackBonus").setValue(5)
     _combo(dlg, "conditionName").setCurrentText("Prone")
     _d20s(monkeypatch, 10, 10)
@@ -1844,13 +1840,13 @@ def test_the_dialog_remembers_the_attack(armored, monkeypatch):
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
     ability = _combo(dlg, "saveAbility")
     ability.setCurrentIndex(ability.findData("WIS"))
-    _combo(dlg, "rollKind").setCurrentText(ATTACK_ROLL)
+    _combo(dlg, "rollKind").setCurrentText(EffectRoll.ATTACK)
     dlg.findChild(QSpinBox, "attackBonus").setValue(7)
     _d20s(monkeypatch, 1, 1)
     _apply(dlg)
 
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
-    assert _combo(dlg, "rollKind").currentText() == ATTACK_ROLL
+    assert _combo(dlg, "rollKind").currentText() == EffectRoll.ATTACK
     assert dlg.findChild(QSpinBox, "attackBonus").value() == 7
     assert dlg.findChild(QSpinBox, "attackBonus").isVisibleTo(dlg)
     assert _combo(dlg, "saveAbility").currentData() == "WIS"
@@ -1951,7 +1947,7 @@ def test_the_typed_attacks_wait_for_an_attack_roll(armored, monkeypatch):
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
     box = dlg.findChildren(QLineEdit, "typedAttack")[0]
     assert not box.isVisibleTo(dlg)
-    _combo(dlg, "rollKind").setCurrentText(ATTACK_ROLL)
+    _combo(dlg, "rollKind").setCurrentText(EffectRoll.ATTACK)
     assert box.isVisibleTo(dlg)
 
 
@@ -2351,7 +2347,7 @@ def test_a_picked_actions_badge_shows_its_rules_text(fight, monkeypatch):
     ui, _, tiger, _ = fight
     action = EffectOption(
         name="Sticky Web",
-        kind=MONSTER_ACTION,
+        kind=OptionKind.MONSTER_ACTION,
         tooltip="Dexterity Saving Throw: DC 12.\nFailure: the target is webbed.",
     )
     ui._give_effect_condition(
@@ -2366,7 +2362,7 @@ def test_a_picked_actions_badge_shows_its_rules_text(fight, monkeypatch):
 def test_a_picked_features_badge_shows_the_feature(paladin, monkeypatch):
     ui, edmund, tiger = paladin
     feature = edmund["_feature_objects"][0]
-    option = EffectOption(name=feature.name, kind=FEATURE)
+    option = EffectOption(name=feature.name, kind=OptionKind.FEATURE)
     ui._give_effect_condition(
         tiger, CustomEffect(feature.name, "Blessed", pick=option), "Blessed"
     )
@@ -2411,7 +2407,7 @@ def test_picking_a_monsters_attack(monster, monkeypatch):
     _pick(dlg, "Scimitar")
     form = _form(dlg)
     assert form["name"] == "Scimitar"
-    assert form["roll"] == ATTACK_ROLL
+    assert form["roll"] == EffectRoll.ATTACK
     assert form["bonus"] == 4
     assert form["damage"] == "1d6 + 2 Slashing"
     assert form["type"] == DamageType.SLASHING.value  # as typing it would set it
@@ -2422,7 +2418,7 @@ def test_picking_a_monsters_save(monster, monkeypatch):
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
     _pick(dlg, BREATH.name)
     form = _form(dlg)
-    assert (form["roll"], form["ability"], form["dc"]) == (SAVING_THROW, "DEX", 13)
+    assert (form["roll"], form["ability"], form["dc"]) == (EffectRoll.SAVE, "DEX", 13)
     assert form["half"]
     assert form["damage"] == "4d6 Fire"
 
@@ -2467,7 +2463,7 @@ def test_picking_a_weapon(paladin, monkeypatch):
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
     _pick(dlg, "Longsword")
     form = _form(dlg)
-    assert form["roll"] == ATTACK_ROLL
+    assert form["roll"] == EffectRoll.ATTACK
     assert form["bonus"] == longsword.calculate_total_attack_roll_bonus_int(sheet)
     assert form["action"] == "Action"
 
@@ -2903,7 +2899,7 @@ def test_a_passive_feature_cant_be_applied_by_itself(paladin, monkeypatch):
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
     options = [row.data(0, Qt.ItemDataRole.UserRole) for row in _rows(dlg)]
     passive = next(
-        o for o in options if o.kind == "feature" and o.name == "Plain Feature"
+        o for o in options if o.kind == OptionKind.FEATURE and o.name == "Plain Feature"
     )
     assert not passive.is_tracked
     _pick(dlg, passive.name)
@@ -3060,7 +3056,7 @@ def test_the_dialog_fits_with_eight_targets(tmp_path, monkeypatch):
     dlg = _save_dialog(ui, monkeypatch)
     assert len(dlg.findChildren(QLineEdit, "typedTotal")) == 8
     assert _height(dlg) <= 600
-    _combo(dlg, "rollKind").setCurrentText(ATTACK_ROLL)
+    _combo(dlg, "rollKind").setCurrentText(EffectRoll.ATTACK)
     assert _height(dlg) <= 600
 
 
@@ -3163,7 +3159,7 @@ def test_healing_heals_every_target(fight, monkeypatch):
     _hurt(tiger, 10)
     _hurt(bandit, 3)
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
-    _amount_kind(dlg, HEALING)
+    _amount_kind(dlg, AmountKind.HEALING)
     dlg.findChild(QLineEdit, "effectDamage").setText("5")
     _apply(dlg)
     assert tiger["hp"] == tiger["max_hp"] - 5
@@ -3180,7 +3176,7 @@ def test_healing_dice_are_rolled_once_for_everyone(fight, monkeypatch):
     rolls = iter([3, 5])
     monkeypatch.setattr(random, "randint", lambda low, high: next(rolls))
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
-    _amount_kind(dlg, HEALING)
+    _amount_kind(dlg, AmountKind.HEALING)
     dlg.findChild(QLineEdit, "effectDamage").setText("2d8 + 3")
     _apply(dlg)
     assert tiger["hp"] == bandit["hp"] - bandit["max_hp"] + tiger["max_hp"]
@@ -3194,7 +3190,7 @@ def test_healing_brings_a_player_at_0_hit_points_to(paladin_fight, monkeypatch):
     edmund["conditions"].append("Unconscious")
     edmund["death_saves_fail"] = 1
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
-    _amount_kind(dlg, HEALING)
+    _amount_kind(dlg, AmountKind.HEALING)
     dlg.findChild(QLineEdit, "effectDamage").setText("4")
     _apply(dlg)
     assert edmund["hp"] == 4
@@ -3212,7 +3208,7 @@ def test_healing_goes_to_every_target_whatever_the_save(fight, monkeypatch):
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
     _chips(dlg, "saveAbilityButtons")["DEX"].click()
     dlg.findChild(QSpinBox, "saveDc").setValue(15)
-    _amount_kind(dlg, HEALING)
+    _amount_kind(dlg, AmountKind.HEALING)
     dlg.findChild(QLineEdit, "effectDamage").setText("6")
     _combo(dlg, "conditionName").setCurrentText("Prone")
     _apply(dlg)
@@ -3226,7 +3222,7 @@ def test_temporary_hit_points_for_every_target(fight, monkeypatch):
     ui, _, tiger, bandit = fight
     bandit["temp_hp"] = 9  # they don't stack: the higher stays
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
-    _amount_kind(dlg, TEMP_HP)
+    _amount_kind(dlg, AmountKind.TEMP_HP)
     dlg.findChild(QLineEdit, "effectDamage").setText("7")
     _apply(dlg)
     assert tiger["temp_hp"] == 7
@@ -3239,7 +3235,7 @@ def test_healing_has_no_damage_type(fight, monkeypatch):
     ui, _, tiger, _ = fight
     _hurt(tiger, 10)
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
-    _amount_kind(dlg, HEALING)
+    _amount_kind(dlg, AmountKind.HEALING)
     dlg.findChild(QLineEdit, "effectDamage").setText("5 fire")
     _apply(dlg)
     assert tiger["hp"] == tiger["max_hp"] - 10
@@ -3253,7 +3249,7 @@ def test_healing_alone_is_enough_to_apply(fight, monkeypatch):
     _hurt(tiger, 2)
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
     _choose_roll(dlg, "No roll")
-    _amount_kind(dlg, HEALING)
+    _amount_kind(dlg, AmountKind.HEALING)
     dlg.findChild(QLineEdit, "effectDamage").setText("2")
     _apply(dlg)
     assert tiger["hp"] == tiger["max_hp"]
@@ -3262,17 +3258,17 @@ def test_healing_alone_is_enough_to_apply(fight, monkeypatch):
 def test_the_damage_only_controls_go_away_for_healing(fight, monkeypatch):
     ui, *_ = fight
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
-    _choose_roll(dlg, SAVING_THROW)
+    _choose_roll(dlg, "Saving throw")
     damage_only = [
         _combo(dlg, "damageType"),
         dlg.findChild(QCheckBox, "countResistances"),
         dlg.findChild(QCheckBox, "halfOnSave"),
     ]
     assert all(widget.isVisibleTo(dlg) for widget in damage_only)
-    for kind in (HEALING, TEMP_HP):
+    for kind in (AmountKind.HEALING, AmountKind.TEMP_HP):
         _amount_kind(dlg, kind)
         assert not any(widget.isVisibleTo(dlg) for widget in damage_only), kind
-    _amount_kind(dlg, DAMAGE_AMOUNT)
+    _amount_kind(dlg, AmountKind.DAMAGE)
     assert all(widget.isVisibleTo(dlg) for widget in damage_only)
     labels = [label.text() for label in dlg.findChildren(QLabel)]
     assert "Damage" in labels
@@ -3283,7 +3279,7 @@ def test_the_preview_of_healing(fight, monkeypatch):
     monkeypatch.setattr(random, "randint", lambda *a: pytest.fail("rolled"))
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
     _choose_roll(dlg, "No roll")
-    _amount_kind(dlg, HEALING)
+    _amount_kind(dlg, AmountKind.HEALING)
     dlg.findChild(QLineEdit, "effectDamage").setText("2d8 + 3")
     preview = dlg.findChild(QLabel, "effectPreview").text()
     assert preview == "On 2 targets: heals 2d8 + 3 for all"
@@ -3297,7 +3293,7 @@ def test_picking_cure_wounds_fills_in_healing(paladin, monkeypatch):
     _search(dlg).setText("cure wounds")
     _search(dlg).returnPressed.emit()
     modifier = edmund["_stat_block"].get_charisma_modifier()
-    assert _combo(dlg, "amountKind").currentText() == HEALING
+    assert _combo(dlg, "amountKind").currentText() == AmountKind.HEALING
     assert _form(dlg)["damage"] == f"2d8 + {modifier}"
     assert not _combo(dlg, "damageType").isVisibleTo(dlg)
     _apply(dlg)
@@ -3312,7 +3308,7 @@ def test_picking_a_damage_spell_after_healing_is_damage_again(paladin, monkeypat
     _search(dlg).returnPressed.emit()
     _search(dlg).setText("fireball")
     _search(dlg).returnPressed.emit()
-    assert _combo(dlg, "amountKind").currentText() == DAMAGE_AMOUNT
+    assert _combo(dlg, "amountKind").currentText() == AmountKind.DAMAGE
     assert _form(dlg)["damage"] == "8d6 Fire"
 
 
@@ -3483,7 +3479,7 @@ def test_a_target_added_gets_its_own_roll_row(paladin, monkeypatch):
     """What was typed for a target already there stays as it was."""
     ui, edmund, tiger = paladin
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
-    _choose_roll(dlg, SAVING_THROW)
+    _choose_roll(dlg, "Saving throw")
     (tiger_total,) = dlg.findChildren(QLineEdit, "typedTotal")
     tiger_total.setText("14")
     dlg.findChild(QPushButton, "addTarget").click()

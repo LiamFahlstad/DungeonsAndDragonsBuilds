@@ -15,9 +15,10 @@ from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
 from Combat.Effects.sides import ENCOUNTER_ALLY_KEY
 from Combat.CombatUIQt.use_cast.dialog import _attack_text
 from Combat.Fight.picker.pick_ranges import pick_attack_range
-from Combat.Fight.saves import MONSTER_ACTION
+from Model.Content.CombatEffect import EffectRoll
+from Combat.Fight.saves import OptionKind
 from Combat.Fight.monster_actions import DamageRoll, MonsterAction
-from Combat.Fight.saves import ATTACK_ROLL, CustomEffect, EffectOption
+from Combat.Fight.saves import CustomEffect, EffectOption
 from Core.Definitions import DamageType
 from Model.Creatures.MonsterAbilities import AttackDistances
 from tests._combat_ui import make_ui
@@ -43,7 +44,10 @@ CLAWS = MonsterAction(
 
 def _pick(action: MonsterAction) -> EffectOption:
     return EffectOption(
-        name=action.name, kind=MONSTER_ACTION, roll=ATTACK_ROLL, monster_action=action
+        name=action.name,
+        kind=OptionKind.MONSTER_ACTION,
+        roll=EffectRoll.ATTACK,
+        monster_action=action,
     )
 
 

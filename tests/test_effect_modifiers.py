@@ -31,13 +31,7 @@ from Combat.Effects.armor_class import armor_class_bonus
 from Combat.Effects.defenses import resists
 from Combat.Effects.modifiers import modifiers_on
 from Combat.Effects.roll_plans import RollBonus, attack_plan, save_plan
-from Combat.Fight.saves import (
-    ATTACK_ROLL,
-    SPELL,
-    CustomEffect,
-    EffectOption,
-    roll_save,
-)
+from Combat.Fight.saves import CustomEffect, EffectOption, roll_save, OptionKind
 from Core.Definitions import Ability, Condition, DamageType
 from Core.Dice import Dice
 from Model.Content.CombatEffect import CombatCondition, CombatEffect
@@ -419,7 +413,7 @@ def _bless_pick(**kwargs) -> CustomEffect:
     particular (so nothing is spent)."""
     option = EffectOption(
         name="Bless",
-        kind=SPELL,
+        kind=OptionKind.SPELL,
         condition="Bless",
         badge_modifiers=(("Bless", (BLESS,)),),
     )
@@ -654,7 +648,7 @@ def test_the_dialog_reminds_of_the_bonus_for_a_roll_at_the_table(fight, monkeypa
     _chips(dlg, "saveAbilityButtons")["DEX"].click()
     assert _infos(dlg) == ["DEX +5 +1d4 (cover)"]
     assert "Half Cover: +2" in _tooltips(dlg)[0]
-    _chips(dlg, "rollKindButtons")[ATTACK_ROLL].click()
+    _chips(dlg, "rollKindButtons")["Attack roll"].click()
     assert _infos(dlg) == ["AC 17 (cover), +1d4 to hit"]
     assert "Pirate's Bless: +1d4" in _tooltips(dlg)[0]
 
@@ -665,6 +659,6 @@ def test_shield_of_faith_shows_in_the_dialogs_ac(fight, monkeypatch):
     ui._apply_cast_spell(SpellFactory.create("Shield of Faith"))
     monkeypatch.undo()
     dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
-    _chips(dlg, "rollKindButtons")[ATTACK_ROLL].click()
+    _chips(dlg, "rollKindButtons")["Attack roll"].click()
     assert _infos(dlg) == ["AC 17"]
     assert "Shield of Faith: +2 AC" in _tooltips(dlg)[0]

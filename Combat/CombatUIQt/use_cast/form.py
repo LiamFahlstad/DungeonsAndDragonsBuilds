@@ -19,17 +19,15 @@ from Combat.Effects.roll_modes import NEUTRAL
 from Combat.Fight.amounts import parse_amount
 from Combat.Definitions import ActionCost
 from Combat.Fight.attack_rolls import AttackRoll, parse_attack_roll
+from Model.Content.CombatEffect import EffectRoll
 from Combat.Fight.saves import (
-    ATTACK_ROLL,
     CONDITION_JOINER,
-    DAMAGE_AMOUNT,
-    HEALING,
-    TEMP_HP,
     CustomEffect,
     EffectOption,
     condition_names,
     read_damage,
     read_hit_points,
+    AmountKind,
 )
 from Core.Definitions import Ability, DiceRollCondition
 
@@ -185,7 +183,7 @@ def repeated(
     *,
     amount_text: str,
     damage_type: str | None,
-    kind: str,
+    kind: AmountKind,
     typed_rolls: dict[str, dict],
 ) -> list[CustomEffect]:
     """`effect` `times` over: each with its own damage roll (from
@@ -201,7 +199,7 @@ def repeated(
             damage: list[tuple[int, str]] = []
             critical: list[tuple[int, str]] = []
             hit_points = 0
-            if kind == DAMAGE_AMOUNT:
+            if kind == AmountKind.DAMAGE:
                 damage, _ = read_damage(amount_text, damage_type)
                 if effect.attack_bonus is not None:
                     critical, _ = read_damage(amount_text, damage_type, critical=True)
@@ -211,8 +209,8 @@ def repeated(
                 each,
                 damage=damage,
                 critical_damage=critical,
-                healing=hit_points if kind == HEALING else 0,
-                temp_hp=hit_points if kind == TEMP_HP else 0,
+                healing=hit_points if kind == AmountKind.HEALING else 0,
+                temp_hp=hit_points if kind == AmountKind.TEMP_HP else 0,
                 slot_level=None,
                 action_cost=None,
                 concentration=False,
@@ -233,16 +231,16 @@ class FormValues:
     (UseCastDialog._read_form reads them). Everything building the effect
     needs is here, so it's built and checked without Qt."""
 
-    # The roll: ATTACK_ROLL, or a saving throw (and its ability, None for no
+    # The roll: an attack, or a saving throw (and its ability, None for no
     # roll at all).
-    roll: str
+    roll: EffectRoll
     ability: Ability | None
     # The Condition box as typed, and the condition names it may match.
     condition_text: str
     suggestions: list[str]
-    # The Damage box, what it holds (DAMAGE_AMOUNT, HEALING, TEMP_HP) and the
-    # damage type picked for damage with none typed.
-    amount_kind: str
+    # The Damage box, what it holds and the damage type picked for damage
+    # with none typed.
+    amount_kind: AmountKind
     amount_text: str
     damage_type: str | None
     # What was picked, the damage text it filled in, and whether the source
@@ -279,7 +277,7 @@ class FormValues:
 
     @property
     def is_attack(self) -> bool:
-        return self.roll == ATTACK_ROLL
+        return self.roll == EffectRoll.ATTACK
 
     @property
     def save_ability(self) -> Ability | None:
@@ -309,7 +307,7 @@ class TypedRolls:
 
 def read_amount(values: FormValues) -> Amount:
     """The Damage box's damage or Hit Points."""
-    if values.amount_kind == DAMAGE_AMOUNT:
+    if values.amount_kind == AmountKind.DAMAGE:
         damage, problem = read_damage(values.amount_text, values.damage_type)
         hit_points = 0
     else:
@@ -362,7 +360,7 @@ def build_effect(values: FormValues, amount: Amount, rolls: TypedRolls) -> Custo
     pick = values.pick
     kind = values.amount_kind
     critical_damage = []
-    if values.is_attack and kind == DAMAGE_AMOUNT:
+    if values.is_attack and kind == AmountKind.DAMAGE:
         critical_damage, _ = read_damage(
             values.amount_text, values.damage_type, critical=True
         )
@@ -374,8 +372,8 @@ def build_effect(values: FormValues, amount: Amount, rolls: TypedRolls) -> Custo
         damage=amount.damage,
         critical_damage=critical_damage,
         count_resistances=values.count_resistances,
-        healing=amount.hit_points if kind == HEALING else 0,
-        temp_hp=amount.hit_points if kind == TEMP_HP else 0,
+        healing=amount.hit_points if kind == AmountKind.HEALING else 0,
+        temp_hp=amount.hit_points if kind == AmountKind.TEMP_HP else 0,
         slot_level=values.slot_level,
         action_cost=values.action_cost,
         concentration=values.concentration,

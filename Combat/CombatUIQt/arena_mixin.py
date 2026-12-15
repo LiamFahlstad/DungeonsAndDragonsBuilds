@@ -157,7 +157,7 @@ from Combat.Fight.moves import MoveKind, hazards_under, move_combatant, push_tar
 from Combat.Fight.picker.effect_options import area_effect_row
 from Combat.Fight.picker.pick_ranges import spell_range_ft
 from Combat.Fight.picker.spell_rows import spell_named
-from Combat.Fight.saves import SPELL, CustomEffect, EffectOption
+from Combat.Fight.saves import CustomEffect, EffectOption, OptionKind
 from .settings import ARENA_VIEW_KEY
 from .state import CombatWindowState
 from .steps import run_step
@@ -1608,7 +1608,7 @@ def area_reading(option: EffectOption | None) -> tuple[AreaOfEffect | None, int 
     (None, None) for no pick; (None, range) for a pick without an area."""
     if option is None:
         return None, None
-    name = option.spell_name or (option.name if option.kind == SPELL else "")
+    name = option.spell_name or (option.name if option.kind == OptionKind.SPELL else "")
     spell = spell_named(name) if name else None
     range_ft = spell_range_ft(spell) if spell is not None else None
     rules = option.area
@@ -1623,7 +1623,7 @@ def area_lasts(option: EffectOption | None) -> bool:
     isn't Instantaneous, anything else when it needs Concentration."""
     if option is None:
         return False
-    name = option.spell_name or (option.name if option.kind == SPELL else "")
+    name = option.spell_name or (option.name if option.kind == OptionKind.SPELL else "")
     spell = spell_named(name) if name else None
     if spell is not None:
         return bool(spell.duration_seconds)

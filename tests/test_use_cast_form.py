@@ -12,7 +12,8 @@ import pytest
 from Combat.Definitions import ActionCost
 from Core.Definitions import Ability
 from Combat.Fight.attack_rolls import AttackRoll
-from Combat.Fight.saves import DAMAGE_AMOUNT, HEALING, CustomEffect
+from Model.Content.CombatEffect import EffectRoll
+from Combat.Fight.saves import CustomEffect, AmountKind
 from Combat.CombatUIQt.use_cast.form import (
     FormError,
     nth,
@@ -107,7 +108,7 @@ def test_times_copies_cost_once_and_take_their_own_rolls():
         3,
         amount_text="7 fire",
         damage_type=None,
-        kind=DAMAGE_AMOUNT,
+        kind=AmountKind.DAMAGE,
         typed_rolls=rolls,
     )
     assert [c.name for c in copies] == [
@@ -139,7 +140,7 @@ def test_healing_copies_heal_and_deal_nothing():
         2,
         amount_text="5",
         damage_type=None,
-        kind=HEALING,
+        kind=AmountKind.HEALING,
         typed_rolls={"attacks": {}, "totals": {}, "extras": {}},
     )
     assert copies[1].healing == 5 and copies[1].damage == []
@@ -147,8 +148,7 @@ def test_healing_copies_heal_and_deal_nothing():
 
 # ---- Apply: the form read, checked and built into an effect (step 3d) ----
 
-from Combat.Fight.saves import ATTACK_ROLL, SAVING_THROW, TEMP_HP  # noqa: E402
-from Combat.Fight.saves import EffectOption  # noqa: E402
+from Combat.Fight.saves import EffectOption, OptionKind
 from Combat.CombatUIQt.use_cast.form import (  # noqa: E402
     Amount,
     FormValues,
@@ -161,11 +161,11 @@ from Combat.CombatUIQt.use_cast.form import (  # noqa: E402
 
 # A blank form: a saving throw with no ability (no roll), a target picked.
 _BLANK = FormValues(
-    roll=SAVING_THROW,
+    roll=EffectRoll.SAVE,
     ability=None,
     condition_text="",
     suggestions=["Stunned", "Frightened", "Incapacitated", "Prone"],
-    amount_kind=DAMAGE_AMOUNT,
+    amount_kind=AmountKind.DAMAGE,
     amount_text="",
     damage_type=None,
     pick=None,
@@ -183,7 +183,9 @@ def _form(**changes) -> FormValues:
 
 def test_the_damage_box_is_read_once_as_damage_or_hit_points():
     assert read_amount(_form(amount_text="12 fire")) == Amount([(12, "Fire")], 0)
-    assert read_amount(_form(amount_kind=HEALING, amount_text="7")) == Amount([], 7)
+    assert read_amount(
+        _form(amount_kind=AmountKind.HEALING, amount_text="7")
+    ) == Amount([], 7)
     with pytest.raises(FormError):
         read_amount(_form(amount_text="12 zz"))
 
@@ -208,10 +210,10 @@ def test_apply_needs_something_to_do():
     with pytest.raises(FormError, match="Add a saving throw"):
         check_applicable(_form(), none)
     assert check_applicable(_form(ability=Ability.WISDOM), none)
-    assert check_applicable(_form(roll=ATTACK_ROLL), none)
+    assert check_applicable(_form(roll=EffectRoll.ATTACK), none)
     assert check_applicable(_form(condition_text="Prone"), none)
     # A spell picked is enough: casting it spends the slot (Search, Bless...).
-    spell = EffectOption(name="Bless", kind="spell")
+    spell = EffectOption(name="Bless", kind=OptionKind.SPELL)
     assert check_applicable(_form(pick=spell), none)
     # ... but only when there's a caster to spend it.
     with pytest.raises(FormError):
@@ -249,7 +251,7 @@ def test_the_effect_carries_the_form():
 
 def test_an_attack_rolls_its_critical_damage_and_takes_typed_rolls():
     values = _form(
-        roll=ATTACK_ROLL,
+        roll=EffectRoll.ATTACK,
         ability=Ability.STRENGTH,
         attack_bonus=5,
         amount_text="1d8+3 slashing",
@@ -278,6 +280,8 @@ def test_a_total_typed_at_the_table_is_marked_as_typed():
 
 def test_temporary_hit_points_go_to_temp_hp():
     effect = build_effect(
-        _form(amount_kind=TEMP_HP, amount_text="5"), Amount([], 5), TypedRolls()
+        _form(amount_kind=AmountKind.TEMP_HP, amount_text="5"),
+        Amount([], 5),
+        TypedRolls(),
     )
     assert (effect.temp_hp, effect.healing, effect.damage) == (5, 0, [])

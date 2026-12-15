@@ -32,17 +32,8 @@ from Combat.Fight.picker.row_line import (
     unknown_number_notes,
 )
 from Combat.Fight.picker.spell_rows import spell_option
-from Combat.Fight.saves import (
-    EffectOption,
-    ATTACK_ROLL,
-    DAMAGE_AMOUNT,
-    FEATURE,
-    HEALING,
-    MONSTER_ACTION,
-    SAVING_THROW,
-    TEMP_HP,
-    read_damage,
-)
+from Model.Content.CombatEffect import EffectRoll
+from Combat.Fight.saves import EffectOption, read_damage, AmountKind, OptionKind
 from Combat.Monsters.CR_1.monsters import Ghoul
 from Combat.Monsters.CR_21.monsters import Lich
 from Combat.Monsters.CR_7.monsters import MindFlayer
@@ -126,7 +117,7 @@ def _option(name: str, char: dict | None = None):
 
 def test_fireball():
     fireball = _option("Fireball")
-    assert fireball.roll == SAVING_THROW
+    assert fireball.roll == EffectRoll.SAVE
     assert fireball.ability == Ability.DEXTERITY
     assert fireball.dc == 15
     assert fireball.half_on_save
@@ -148,7 +139,7 @@ def test_hold_person():
 
 def test_guiding_bolt_is_an_attack():
     bolt = _option("Guiding Bolt")
-    assert bolt.roll == ATTACK_ROLL
+    assert bolt.roll == EffectRoll.ATTACK
     assert bolt.bonus == 7
     assert bolt.ability is None
     assert bolt.damage == "4d6 Radiant"
@@ -186,7 +177,7 @@ def test_damage_joined_onto_the_first(name, damage):
 def test_a_spell_with_nothing_to_roll_is_its_own_condition():
     bless = _option("Bless")
     assert bless.ability is None
-    assert bless.roll == SAVING_THROW  # with "No saving throw"
+    assert bless.roll == EffectRoll.SAVE  # with "No saving throw"
     assert bless.damage == ""
     assert bless.condition == "Bless"
     assert bless.concentration
@@ -203,7 +194,7 @@ def test_damage_with_no_roll_isnt_filled_in_but_said(name):
 def test_healing_is_not_damage():
     """It fills the amount box as healing, with no damage type."""
     cure = _option("Cure Wounds")
-    assert cure.amount_kind == HEALING
+    assert cure.amount_kind == AmountKind.HEALING
     assert [roll.damage_type for roll in cure.rolls] == [None]
     assert cure.ability is None
 
@@ -317,8 +308,8 @@ def test_rage_and_danger_sense_have_no_save():
 
 def test_a_monsters_attack():
     (scimitar,) = dict(effect_options({"actions": [SLASH]}, []))["Actions"]
-    assert scimitar.kind == MONSTER_ACTION
-    assert scimitar.roll == ATTACK_ROLL
+    assert scimitar.kind == OptionKind.MONSTER_ACTION
+    assert scimitar.roll == EffectRoll.ATTACK
     assert scimitar.bonus == 4
     assert scimitar.damage == "1d6 + 2 Slashing"
     assert scimitar.row_text == "Scimitar  +4  1d6 + 2 Slashing"
@@ -407,7 +398,7 @@ def _weapon_option(weapon):
 def test_a_weapons_damage(die, bonus, damage):
     option = _weapon_option(_weapon(die, bonus))
     assert option.damage == damage
-    assert option.roll == ATTACK_ROLL
+    assert option.roll == EffectRoll.ATTACK
     assert option.bonus == 5
     assert option.action_cost == "Action"
 
@@ -515,7 +506,7 @@ def test_a_hits_save_doesnt_give_its_condition_on_the_hit():
     Failure: The target has the Paralyzed condition". Only a failed save
     paralyzes, so the hit doesn't, and the GM is told to apply the save."""
     claw = _monster_option(Ghoul(), "Claw")
-    assert claw.roll == ATTACK_ROLL
+    assert claw.roll == EffectRoll.ATTACK
     assert claw.damage == "1d4 + 2 Slashing"
     assert claw.condition == ""
     assert "Constitution save" in claw.note
@@ -633,7 +624,7 @@ def test_only_a_feature_thats_used_can_be_applied_by_itself(
 ):
     """Tough or Darkvision is always on: there's nothing to spend."""
     option = EffectOption(
-        "Feature", FEATURE, counts_uses=counts_uses, action_cost=action_cost
+        "Feature", OptionKind.FEATURE, counts_uses=counts_uses, action_cost=action_cost
     )
     assert option.is_tracked is tracked
 
@@ -646,12 +637,12 @@ def test_only_a_feature_thats_used_can_be_applied_by_itself(
     "name, kind, amount, at_slot",
     [
         # "regain Hit Points equal to 2d4 plus your spellcasting ability modifier"
-        ("Mass Healing Word", HEALING, "2d4", {3: "2d4"}),
+        ("Mass Healing Word", AmountKind.HEALING, "2d4", {3: "2d4"}),
         # "regain 2d8 Hit Points"; "The healing increases by 1d8" above 2
-        ("Prayer of Healing", HEALING, "2d8", {3: "3d8"}),
-        ("Regenerate", HEALING, "4d8 + 15", {}),
+        ("Prayer of Healing", AmountKind.HEALING, "2d8", {3: "3d8"}),
+        ("Regenerate", AmountKind.HEALING, "4d8 + 15", {}),
         # "You gain 5 Temporary Hit Points"; they "increase by 5" above 1
-        ("Armor of Agathys", TEMP_HP, "5", {3: "15"}),
+        ("Armor of Agathys", AmountKind.TEMP_HP, "5", {3: "15"}),
     ],
 )
 def test_hit_points_from_the_text(name, kind, amount, at_slot):
@@ -672,7 +663,7 @@ def test_hit_points_from_the_text(name, kind, amount, at_slot):
 )
 def test_hit_points_that_arent_given_now(name):
     option = spell_option(_spell(name), {})
-    assert option.amount_kind == DAMAGE_AMOUNT
+    assert option.amount_kind == AmountKind.DAMAGE
     assert not any(roll.damage_type is None for roll in option.rolls)
 
 
@@ -680,7 +671,7 @@ def test_damage_stays_in_the_box_and_hit_points_become_a_note():
     """Conjure Constructs deals 3d6 Force damage and gives the target 1d6 +
     the modifier Temporary Hit Points: one amount box, so the damage."""
     option = spell_option(_spell("Conjure Constructs"), CASTER)
-    assert option.amount_kind == DAMAGE_AMOUNT
+    assert option.amount_kind == AmountKind.DAMAGE
     assert "Force" in option.damage
     assert "It also gives 1d6" in option.note and "Temporary Hit Points" in option.note
 

@@ -21,17 +21,14 @@ from Model.Creatures.MonsterAbilities import AttackDistances
 
 from ..monster_actions import DamageRoll, MonsterAction
 from ..saves import (
-    ATTACK_ROLL,
     CONDITION_JOINER,
-    DAMAGE_AMOUNT,
     EffectOption,
-    HEALING,
-    SAVING_THROW,
-    TEMP_HP,
     damage_text,
     known_save_dc,
     known_spell_attack_bonus,
     upcast_rolls,
+    AmountKind,
+    OptionKind,
 )
 from .costs import FEATURE_ACTION_COSTS
 from .row_line import RollNumbers, roll_summary, unknown_number_notes
@@ -61,7 +58,7 @@ class EffectAmounts:
 
     rolls: tuple[DamageRoll, ...] = ()
     upcast: tuple[Dice | None, ...] = ()
-    kind: str = DAMAGE_AMOUNT
+    kind: AmountKind = AmountKind.DAMAGE
     notes: tuple[str, ...] = ()
 
 
@@ -70,7 +67,7 @@ def described_option(
     effect: CombatEffect,
     *,
     name: str,
-    kind: str,
+    kind: OptionKind,
     tooltip: str,
     default_dc: int | None = None,
     default_bonus: int | None = None,
@@ -129,7 +126,7 @@ def described_option(
         summary=line,
         tooltip=tooltip,
         note=" ".join(notes),
-        roll=ATTACK_ROLL if roll.is_attack else SAVING_THROW,
+        roll=EffectRoll.ATTACK if roll.is_attack else EffectRoll.SAVE,
         ability=roll.ability,
         dc=roll.dc,
         bonus=roll.bonus,
@@ -336,10 +333,13 @@ def _effect_amounts(
         return EffectAmounts(
             tuple(rolls),
             upcast if level > 0 and grows else (),
-            DAMAGE_AMOUNT,
+            AmountKind.DAMAGE,
             tuple(notes),
         )
-    for points, kind in ((effect.healing, HEALING), (effect.temp_hp, TEMP_HP)):
+    for points, kind in (
+        (effect.healing, AmountKind.HEALING),
+        (effect.temp_hp, AmountKind.TEMP_HP),
+    ):
         if points is None:
             continue
         upcast = (points.upcast,) if level > 0 and points.upcast is not None else ()

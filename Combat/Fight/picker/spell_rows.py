@@ -13,16 +13,12 @@ from Model.Content.Spell import Spell
 
 from ..monster_actions import DamageRoll
 from ..saves import (
-    ATTACK_ROLL,
-    DAMAGE_AMOUNT,
     EffectOption,
-    HEALING,
-    SAVING_THROW,
-    SPELL,
-    TEMP_HP,
     known_save_dc,
     known_spell_attack_bonus,
     upcast_rolls,
+    AmountKind,
+    OptionKind,
 )
 from .costs import casting_time_cost, has_slots, spell_slot_choices
 from .described import character_level, described_option, with_modifier
@@ -145,7 +141,7 @@ def _described_spell_options(
             who,
             row.effect,
             name=spell.name,
-            kind=SPELL,
+            kind=OptionKind.SPELL,
             tooltip=spell.description + row.changed_by,
             default_dc=dc,
             default_bonus=bonus,
@@ -197,12 +193,12 @@ def _text_spell_option(spell: Spell, who: dict, cast_at: int | None) -> EffectOp
     notes = list(text.notes) + unknown_number_notes(numbers)
     if text.adds_modifier and modifier is None:
         notes.append("Add the spellcasting ability modifier to the damage.")
-    amount_kind = DAMAGE_AMOUNT
+    amount_kind = AmountKind.DAMAGE
     if gain is not None and rolls:
         # One amount box: the damage goes in it, the Hit Points by hand.
         notes.append(_gain_note(gain, spell.level, modifier))
     elif gain is not None:
-        amount_kind = TEMP_HP if gain.temporary else HEALING
+        amount_kind = AmountKind.TEMP_HP if gain.temporary else AmountKind.HEALING
         roll = DamageRoll(gain.dice, None)
         rolls = (with_modifier(roll, modifier or 0) if gain.add_modifier else roll,)
         upcast = (gain.upcast,) if spell.level > 0 and gain.upcast is not None else ()
@@ -229,13 +225,13 @@ def _text_spell_option(spell: Spell, who: dict, cast_at: int | None) -> EffectOp
     condition = text.condition or (spell.name if badge else "")
     return EffectOption(
         name=spell.name,
-        kind=SPELL,
+        kind=OptionKind.SPELL,
         summary="  ".join(
             roll_summary(numbers, rolls, amount_kind, text.half_on_save, text.condition)
         ),
         tooltip=spell.description,
         note=" ".join(notes),
-        roll=ATTACK_ROLL if text.is_attack else SAVING_THROW,
+        roll=EffectRoll.ATTACK if text.is_attack else EffectRoll.SAVE,
         ability=text.ability,
         dc=dc,
         bonus=bonus,

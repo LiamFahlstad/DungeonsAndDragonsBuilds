@@ -54,12 +54,12 @@ from Combat.Fight.monster_actions import legendary_resistances_left
 from Combat.Fight.picked import attack_made_with, option_duration, picked_effect
 from Combat.Fight.resources import effect_lacks, use_pick
 from Combat.Fight.saves import (
-    SPELL,
     CustomEffect,
     EffectOption,
     evades,
     roll_effect_save,
     roll_planned_attack,
+    OptionKind,
 )
 from Combat.Fight.cascade import (
     add_condition,
@@ -279,7 +279,7 @@ class ConditionsMixin(CombatWindowState):
             pick = effect.pick
             if (
                 pick is not None
-                and pick.kind == SPELL
+                and pick.kind == OptionKind.SPELL
                 and pick.counts_uses
                 and not self._can_cast_or_say(caster, pick.spell_name or pick.name)
             ):

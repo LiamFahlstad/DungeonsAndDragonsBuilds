@@ -26,7 +26,7 @@ from Combat.Arena.geometry import Cell
 from Combat.Arena.lasting import AREA_KEY, lasting_areas
 from Combat.CombatUIQt.arena_mixin import ARENA_PAGE, area_lasts
 from Combat.Fight.picker.spell_rows import spell_named
-from Combat.Fight.saves import MONSTER_ACTION, SPELL, EffectOption
+from Combat.Fight.saves import EffectOption, OptionKind
 from Combat.Encounters.basic_stat_blocks import Pirate
 from Combat.Logs.encounter_log import TURN_PREFIX
 from Combat.Monsters.CR_0.monsters import IceMephit
@@ -72,7 +72,7 @@ def _spell(name: str) -> EffectOption:
     spell = spell_named(name)
     return EffectOption(
         name=name,
-        kind=SPELL,
+        kind=OptionKind.SPELL,
         tooltip=spell.description,
         concentration=spell.is_concentration,
         area=spell.combat_area,
@@ -146,9 +146,11 @@ def test_a_spell_that_lasts_is_kept_by_default_and_an_instant_one_isnt():
     assert area_lasts(_spell("Moonbeam"))
     assert area_lasts(_spell("Grease")), "1 minute, no concentration"
     assert not area_lasts(_spell("Fireball"))
-    breath = EffectOption(name="Frost Breath", kind=MONSTER_ACTION)
+    breath = EffectOption(name="Frost Breath", kind=OptionKind.MONSTER_ACTION)
     assert not area_lasts(breath)
-    assert area_lasts(EffectOption(name="Fog", kind=MONSTER_ACTION, concentration=True))
+    assert area_lasts(
+        EffectOption(name="Fog", kind=OptionKind.MONSTER_ACTION, concentration=True)
+    )
     assert not area_lasts(None)
 
 

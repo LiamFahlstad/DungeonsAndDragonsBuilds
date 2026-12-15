@@ -35,7 +35,7 @@ from Combat.Effects.outcomes import AttackOutcome
 from Combat.Fight.picker.feature_rows import described_feature_options
 from Combat.Fight.monster_actions import DamageRoll
 from Combat.Fight.picked import _typed_like_the_hit
-from Combat.Fight.saves import EffectOption
+from Combat.Fight.saves import EffectOption, OptionKind
 from Combat.Fight.new_combatant import combatant_from_character
 from Core.Definitions import DamageType
 from Model.Content.CombatEffect import CombatEffect, CombatRegain
@@ -77,7 +77,7 @@ def _longsword_hit() -> AttackOutcome:
 def _fired(choices: tuple[str, ...]) -> EffectOption:
     return EffectOption(
         name="Row",
-        kind="feature",
+        kind=OptionKind.FEATURE,
         rolls=(DamageRoll("1d6 + 2", None),),
         type_choices=choices,
     )

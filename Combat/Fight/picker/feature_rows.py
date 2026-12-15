@@ -4,18 +4,11 @@ what its text says; with the uses left of what each spends."""
 
 from Combat.Effects.firings import Uses
 from Model.Content.CombatAdjustments import EffectSource, adjusted
-from Model.Content.CombatEffect import CombatEffect
+from Model.Content.CombatEffect import CombatEffect, EffectRoll
 from Model.Character import Character
 from Model.Content.Feature import Feature
 
-from ..saves import (
-    ATTACK_ROLL,
-    EffectOption,
-    FEATURE,
-    SAVING_THROW,
-    known_save_dc,
-    known_spell_attack_bonus,
-)
+from ..saves import EffectOption, known_save_dc, known_spell_attack_bonus, OptionKind
 from .costs import casting_time_cost, feature_action_cost
 from .described import described_option
 from .effect_text import read_effect_text
@@ -93,11 +86,11 @@ def _feature_option(char: dict, feature: Feature) -> EffectOption:
             notes.append("No uses left.")
     return EffectOption(
         name=feature.name,
-        kind=FEATURE,
+        kind=OptionKind.FEATURE,
         summary="  ".join(parts),
         tooltip=description,
         note=" ".join(notes),
-        roll=ATTACK_ROLL if text.is_attack else SAVING_THROW,
+        roll=EffectRoll.ATTACK if text.is_attack else EffectRoll.SAVE,
         ability=text.ability,
         dc=dc,
         bonus=bonus,
@@ -209,7 +202,7 @@ def described_feature_options(
             char,
             row.effect,
             name=feature.name,
-            kind=FEATURE,
+            kind=OptionKind.FEATURE,
             tooltip=description + row.changed_by,
             default_dc=dc,
             modifier=_casting_modifier(char),

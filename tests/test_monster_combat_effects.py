@@ -15,15 +15,7 @@ import pytest
 from CharacterContent.Spells.SpellFactory import SpellFactory
 from Combat.Fight.picker.effect_options import effect_options
 from Combat.Fight.monster_actions import parse_action
-from Combat.Fight.saves import (
-    ATTACK_ROLL,
-    DAMAGE_AMOUNT,
-    HEALING,
-    MONSTER_ACTION,
-    SAVING_THROW,
-    TEMP_HP,
-    known_spell_attack_bonus,
-)
+from Combat.Fight.saves import known_spell_attack_bonus, AmountKind, OptionKind
 from Combat.Logs.encounter_log import LogJSONEncoder
 from Combat.Monsters.CR_0.monsters_homebrew import DwarfLifeCleric
 from Combat.Monsters.CR_1.monsters import Tiger
@@ -348,7 +340,7 @@ def test_compelled_duel():
     """ "must succeed on a DC 11 Wisdom saving throw or, for 1 minute
     (Concentration), ..." - not the stat-block sentence the reader knows."""
     row = _row(HumanPaladinOfDevotion(), "Compelled Duel (1/Day)")
-    assert (row.roll, row.ability, row.dc) == (SAVING_THROW, Ability.WISDOM, 11)
+    assert (row.roll, row.ability, row.dc) == (EffectRoll.SAVE, Ability.WISDOM, 11)
     assert row.condition == "Compelled Duel"
     assert row.duration_seconds == 60 and row.concentration
     assert row.is_described and row.monster_action is not None
@@ -356,7 +348,7 @@ def test_compelled_duel():
 
 def test_lay_on_hands_is_healing_from_a_pool():
     row = _row(HumanPaladinOfDevotion(), "Lay on Hands")
-    assert row.amount_kind == HEALING
+    assert row.amount_kind == AmountKind.HEALING
     assert row.damage == ""  # the GM types what it spends
     assert "pool of 15" in row.note
 
@@ -376,10 +368,10 @@ def test_traits_without_effects_arent_listed():
 def test_life_domain_magic_has_a_row_per_use():
     rows = {n: o for (t, n), o in _rows(DwarfLifeCleric()).items()}
     cure, bless, preserve = rows["Cure Wounds"], rows["Bless"], rows["Preserve Life"]
-    assert (cure.amount_kind, cure.damage) == (HEALING, "2d8 + 4")
+    assert (cure.amount_kind, cure.damage) == (AmountKind.HEALING, "2d8 + 4")
     assert bless.condition == "Bless" and bless.concentration
     assert bless.spell_name == "Bless"  # its badge shows the spell
-    assert preserve.amount_kind == HEALING and preserve.damage == ""
+    assert preserve.amount_kind == AmountKind.HEALING and preserve.damage == ""
     # Each is a use of Life Domain Magic.
     assert {o.monster_action.name for o in (cure, bless, preserve)} == {
         "Life Domain Magic"
@@ -389,7 +381,11 @@ def test_life_domain_magic_has_a_row_per_use():
 def test_gilded_greatsword_doesnt_knock_prone_on_every_hit():
     """Prone only with Advantage, once per turn: the GM's to add."""
     row = _row(MirelleTheGildedKnight(), "Gilded Greatsword")
-    assert (row.roll, row.bonus, row.damage) == (ATTACK_ROLL, 5, "2d6 + 3 Slashing")
+    assert (row.roll, row.bonus, row.damage) == (
+        EffectRoll.ATTACK,
+        5,
+        "2d6 + 3 Slashing",
+    )
     assert row.condition == ""
     assert "Prone" in row.note
 
@@ -408,7 +404,7 @@ def test_temporal_shift_lasts_until_miras_next_turn():
 
 def test_rewind_gives_temporary_hit_points():
     row = _row(MiraPrincessOfTheLoop(), "Rewind (2/Day)")
-    assert (row.amount_kind, row.damage) == (TEMP_HP, "10")
+    assert (row.amount_kind, row.damage) == (AmountKind.TEMP_HP, "10")
 
 
 # ---------------------------------------------------------------------------
@@ -418,13 +414,13 @@ def test_rewind_gives_temporary_hit_points():
 def test_healing_from_a_stat_block_sentence():
     """ "regains 9 (2d4 + 4) Hit Points": the dice, not the average."""
     row = _row(DwarfLifeCleric(), "Healing Word (2/Day)")
-    assert (row.amount_kind, row.damage) == (HEALING, "2d4 + 4")
+    assert (row.amount_kind, row.damage) == (AmountKind.HEALING, "2d4 + 4")
 
 
 def test_temporary_hit_points_from_a_stat_block_sentence():
     """Frost Giant's War Cry: "gains 16 (2d10 + 5) Temporary Hit Points"."""
     row = _row(FrostGiant(), "War Cry (Recharge 5–6)")
-    assert (row.amount_kind, row.damage) == (TEMP_HP, "2d10 + 5")
+    assert (row.amount_kind, row.damage) == (AmountKind.TEMP_HP, "2d10 + 5")
 
 
 def test_a_legendary_action_that_makes_another_attack():
@@ -462,7 +458,7 @@ def test_a_legendary_action_named_after_its_attack_rolls_it(monster, legendary, 
         if title == "Actions" and o.monster_action.name == attack
     )
     row = rows[("Legendary Actions", legendary)]
-    assert row.roll == ATTACK_ROLL
+    assert row.roll == EffectRoll.ATTACK
     assert (row.bonus, row.damage, row.condition) == (
         made.bonus,
         made.damage,
@@ -498,7 +494,7 @@ def test_a_spell_it_casts_at_its_own_dc():
     gaze = _row(Lich(), "Frightening Gaze")
     assert (gaze.ability, gaze.dc) == (Ability.WISDOM, 20)
     assert gaze.spell_name == "Fear"
-    assert gaze.kind == MONSTER_ACTION
+    assert gaze.kind == OptionKind.MONSTER_ACTION
     assert gaze.slot_level is None and gaze.action_cost is None
     assert gaze.monster_action.legendary_cost == 1
 
@@ -522,7 +518,7 @@ def test_a_spell_list_with_a_level_for_one():
     Restoration, or Remove Curse."""
     rows = {n: o for (t, n), o in _rows(Solar()).items()}
     cure = rows["Divine Aid (3/Day): Cure Wounds"]
-    assert cure.amount_kind == HEALING
+    assert cure.amount_kind == AmountKind.HEALING
     assert cure.damage.startswith("4d8")  # 2d8, and 2d8 more at level 2
     assert "Divine Aid (3/Day): Remove Curse" in rows
 
@@ -547,7 +543,7 @@ def test_a_catalog_attack_fills_in_from_the_effects_its_text_gave():
     Notes/explicit-attributes-plan.md); the picker reads them."""
     row = _row(Tiger(), "Rend")
     assert (row.bonus, row.damage, row.condition) == (5, "2d6 + 3 Slashing", "")
-    assert row.amount_kind == DAMAGE_AMOUNT and row.is_described
+    assert row.amount_kind == AmountKind.DAMAGE and row.is_described
     # Its Prone is a row of its own, given as Rend hits (6.4).
     rider = _row(Tiger(), "Rend: Prone")
     assert rider.condition == "Prone" and rider.is_described
@@ -622,7 +618,7 @@ def test_lay_on_hands_heals_what_the_gm_types(tmp_path, monkeypatch):
 
     ui, _, tiger = _monster_fight(tmp_path, HumanPaladinOfDevotion())
     dlg, kind = _pick(ui, monkeypatch, "lay on")
-    assert kind == HEALING
+    assert kind == AmountKind.HEALING
     amount = dlg.findChild(QLineEdit, "effectDamage")
     assert amount.text() == ""
     amount.setText("7")
@@ -633,7 +629,7 @@ def test_lay_on_hands_heals_what_the_gm_types(tmp_path, monkeypatch):
 def test_divine_smite_spends_one_of_its_two_a_day(tmp_path, monkeypatch):
     ui, paladin, tiger = _monster_fight(tmp_path, HumanPaladinOfDevotion())
     dlg, kind = _pick(ui, monkeypatch, "divine smite")
-    assert kind == DAMAGE_AMOUNT
+    assert kind == AmountKind.DAMAGE
     _apply(dlg)
     assert tiger["hp"] < tiger["max_hp"] - 20  # 2d8 Radiant more
     assert paladin["spent_abilities"] == {"Divine Smite (2/Day)": 1}

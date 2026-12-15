@@ -12,15 +12,7 @@ from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
 from Model.Content.Feature import Feature
 
 from ..monster_actions import is_spent
-from ..saves import (
-    EffectOption,
-    FEATURE,
-    HEALING,
-    SPELL,
-    TEMP_HP,
-    WEAPON,
-    condition_names,
-)
+from ..saves import EffectOption, condition_names, AmountKind, OptionKind
 from .effect_options import effect_options
 from .feature_rows import counted_uses, feature_options, feature_uses, row_uses_most
 from .row_notes import plus, regain_text
@@ -68,7 +60,7 @@ def badge_trigger_row(
     option = trigger_option(caster, source, modifier.effect)
     if option is None:
         return None
-    if modifier.levels_up and option.kind == SPELL:
+    if modifier.levels_up and option.kind == OptionKind.SPELL:
         option = replace(option, slot_level=option.spell_level + modifier.levels_up)
     return TriggerRow(
         name=option.name,
@@ -99,7 +91,7 @@ def triggered_rows(char: dict) -> list[TriggerRow]:
             uses = _trigger_row_uses(char, option)
             # A feature's row per weapon is asked as itself (Retaliation's
             # Greataxe or Handaxe), counted once a turn as its feature.
-            own = option.weapon and option.kind != WEAPON and option.row_name
+            own = option.weapon and option.kind != OptionKind.WEAPON and option.row_name
             rows.append(
                 TriggerRow(
                     name=own or option.name,
@@ -120,10 +112,11 @@ def triggered_rows(char: dict) -> list[TriggerRow]:
                     damage_reduction=option.damage_reduction,
                     on_self=option.targets_self,
                     drops_to=option.drops_to,
-                    heals=option.amount_kind == HEALING and bool(option.rolls),
+                    heals=option.amount_kind == AmountKind.HEALING
+                    and bool(option.rolls),
                     regainable=sum(regained_uses(char, r) for r in option.regains),
                     regains=bool(option.regains),
-                    picked_only=option.kind in (SPELL, WEAPON)
+                    picked_only=option.kind in (OptionKind.SPELL, OptionKind.WEAPON)
                     or after_its_weapon(option),
                     reroll_save=option.reroll_save,
                 )
@@ -161,7 +154,7 @@ def _trigger_row_uses(char: dict, option: EffectOption) -> Uses | None:
     """The uses left and at most of what a triggered row spends: a feature's
     uses, or a monster's limited action (none left once it's spent). None
     when it spends nothing counted."""
-    if option.kind == FEATURE and option.counts_uses:
+    if option.kind == OptionKind.FEATURE and option.counts_uses:
         name = option.feature_name or option.name
         feature = owned_feature(char, name)
         if feature is not None:
@@ -196,14 +189,14 @@ def free_castings_first(rows: list[TriggerRow]) -> list[TriggerRow]:
     def uses_left(row: TriggerRow) -> int | None:
         """A free casting's uses left; None for any other row."""
         option = option_of(row)
-        if option is None or option.kind != FEATURE or not option.spell_name:
+        if option is None or option.kind != OptionKind.FEATURE or not option.spell_name:
             return None
         return row.uses.left if row.uses is not None else None
 
     spells, free_left = set(), set()
     for row in rows:
         option = option_of(row)
-        if option is not None and option.kind == SPELL:
+        if option is not None and option.kind == OptionKind.SPELL:
             spells.add(key(row, option))
         left = uses_left(row)
         if option is not None and left is not None and left > 0:
@@ -212,7 +205,7 @@ def free_castings_first(rows: list[TriggerRow]) -> list[TriggerRow]:
     for row in rows:
         option = option_of(row)
         if option is not None:
-            if option.kind == SPELL and key(row, option) in free_left:
+            if option.kind == OptionKind.SPELL and key(row, option) in free_left:
                 continue
             if uses_left(row) == 0 and key(row, option) in spells:
                 continue
@@ -231,7 +224,10 @@ def trigger_row_what(option: EffectOption) -> str:
         points = "Hit Point" if option.drops_to == 1 else "Hit Points"
         parts.append(f"Drops to {option.drops_to} {points} instead")
     if option.damage:
-        kind = {HEALING: " Hit Points", TEMP_HP: " Temporary Hit Points"}
+        kind = {
+            AmountKind.HEALING: " Hit Points",
+            AmountKind.TEMP_HP: " Temporary Hit Points",
+        }
         parts.append(option.damage + kind.get(option.amount_kind, ""))
     parts += condition_names(option.condition)
     parts += [regain_text(regain) for regain in option.regains]

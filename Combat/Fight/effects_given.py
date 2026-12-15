@@ -61,13 +61,12 @@ from .gates import unaffected_text
 from .health import death_state, give_temp_hp
 from .player_knowledge import note_condition_immunity
 from .saves import (
-    FEATURE,
-    SPELL,
     CustomEffect,
     EffectOption,
     is_immune_to,
     roll_extra_damage,
     with_extra_damage,
+    OptionKind,
 )
 from .spells import spell_called
 from .step import Step
@@ -230,7 +229,7 @@ def is_badge_beside_conditions(effect: CustomEffect, condition: str) -> bool:
     if option is None:
         return False
     badge = option.spell_name or (
-        option.name if option.kind in (SPELL, FEATURE) else ""
+        option.name if option.kind in (OptionKind.SPELL, OptionKind.FEATURE) else ""
     )
     return condition == badge and any(
         other != condition and ConditionRule.from_name(other) is not None
@@ -276,7 +275,9 @@ def give_pick_badge(
         link_badge(target, HIDDEN, rules)
         return
     # A spell's badge, for a spell or a feature's use that casts one.
-    badge = option.spell_name or (option.name if option.kind == SPELL else "")
+    badge = option.spell_name or (
+        option.name if option.kind == OptionKind.SPELL else ""
+    )
     if badge:
         spell = spell_called(badge)
         if spell is not None and badge not in effect.conditions:
@@ -285,9 +286,9 @@ def give_pick_badge(
                 badge,
                 spell_badge_description(spell),
                 spell_badge_color(spell),
-                SPELL,
+                OptionKind.SPELL,
             )
-    elif option.kind == FEATURE:
+    elif option.kind == OptionKind.FEATURE:
         badge = option.name
         feature = picked_feature(source, option) if source is not None else None
         if (
@@ -300,7 +301,7 @@ def give_pick_badge(
                 badge,
                 feature_condition_tooltip(source, feature),
                 FEATURE_BADGE_COLOR,
-                FEATURE,
+                OptionKind.FEATURE,
             )
     if not badge:
         return
@@ -361,7 +362,9 @@ def describe_effect_condition(
     notes = escape(effect.notes.strip(), quote=False)
     notes = f"<i>{notes}</i><br><br>" if notes else ""
     # A spell's card, for a spell or a feature's use that casts one.
-    spell_name = option.spell_name or (option.name if option.kind == SPELL else "")
+    spell_name = option.spell_name or (
+        option.name if option.kind == OptionKind.SPELL else ""
+    )
     if spell_name:
         spell = spell_called(spell_name)
         if spell is not None:
@@ -370,10 +373,10 @@ def describe_effect_condition(
                 cond,
                 notes + spell_badge_description(spell),
                 spell_badge_color(spell),
-                SPELL,
+                OptionKind.SPELL,
             )
             return
-    if option.kind == FEATURE and owner is not None:
+    if option.kind == OptionKind.FEATURE and owner is not None:
         feature = picked_feature(owner, option)
         if feature is not None:
             describe(
@@ -381,7 +384,7 @@ def describe_effect_condition(
                 cond,
                 notes + feature_condition_tooltip(owner, feature),
                 FEATURE_BADGE_COLOR,
-                FEATURE,
+                OptionKind.FEATURE,
             )
             return
     if option.tooltip:
@@ -394,7 +397,7 @@ def describe_effect_condition(
             f"{notes}<b style='color:#c9a84c; font-size:14px;'>{name}</b>"
             f"<br><br>{text}",
             None,
-            FEATURE,
+            OptionKind.FEATURE,
         )
 
 
@@ -576,7 +579,7 @@ def is_later_step(effect: CustomEffect) -> bool:
     spends no use: Hunter's Mark's move), whose badges its caster's
     concentration on the spell holds."""
     pick = effect.pick
-    return pick is not None and pick.kind == SPELL and not pick.counts_uses
+    return pick is not None and pick.kind == OptionKind.SPELL and not pick.counts_uses
 
 
 def hold_given(

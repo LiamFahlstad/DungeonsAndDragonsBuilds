@@ -26,6 +26,7 @@ from Combat.Effects.active_effects import find_effect
 from Combat.Fight.picker.spell_rows import spell_options
 from Combat.Fight.picked import picked_effect
 from Core.Definitions import DamageType
+from Model.Content.CombatEffect import EffectRoll
 from Model.Content.CombatModifiers import ExtraDamageFrom
 from tests._combat_ui import make_ui
 
@@ -68,7 +69,7 @@ def test_hex_deals_1d6_necrotic_on_its_casters_hits():
 def test_witch_bolts_later_damage_needs_no_roll():
     later = _rows("Witch Bolt")["Witch Bolt: later turn"]
     assert later.damage_at(None) == "1d12 Lightning"
-    assert later.roll != "Attack roll"
+    assert later.roll is not EffectRoll.ATTACK
 
 
 # ---------------------------------------------------------------------------

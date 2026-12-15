@@ -6,6 +6,7 @@ import random
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
+from enum import StrEnum
 from functools import lru_cache
 
 import attr
@@ -28,6 +29,7 @@ from Model.Content.CombatArea import CombatArea
 from Model.Content.CombatEffect import (
     CombatPush,
     CombatRegain,
+    EffectRoll,
     HalfDamage,
     RepeatSave,
 )
@@ -43,28 +45,30 @@ from .monster_actions import DamageRoll, MonsterAction, parse_action
 
 DEFAULT_SAVE_DC = 13
 DEFAULT_ATTACK_BONUS = 0
-# How the Custom dialog decides who an effect lands on.
-SAVING_THROW = "Saving throw"
-ATTACK_ROLL = "Attack roll"
 
 _DICE = re.compile(r"\d+d[1-9]\d*")
 
 
-# What the Custom dialog's amount box is: damage, Hit Points regained, or
-# Temporary Hit Points.
-DAMAGE_AMOUNT = "Damage"
-HEALING = "Healing"
-TEMP_HP = "Temp HP"
-AMOUNT_KINDS = (DAMAGE_AMOUNT, HEALING, TEMP_HP)
+class AmountKind(StrEnum):
+    """What the Custom dialog's amount box holds, and what an EffectOption's
+    rolls are. Its text is the box's item text."""
 
-# What an EffectOption is, which decides what using it counts as.
-MONSTER_ACTION = "monster action"
-WEAPON = "weapon"
-SPELL = "spell"
-FEATURE = "feature"
-# One of the actions every creature can take (Model/Content/StandardActions.py:
-# Dodge, Dash, Help, ...).
-STANDARD_ACTION = "standard action"
+    DAMAGE = "Damage"
+    HEALING = "Healing"  # Hit Points regained
+    TEMP_HP = "Temp HP"  # Temporary Hit Points given
+
+
+class OptionKind(StrEnum):
+    """What an EffectOption is, which decides what using it counts as."""
+
+    MONSTER_ACTION = "monster action"
+    WEAPON = "weapon"
+    SPELL = "spell"
+    FEATURE = "feature"
+    # One of the actions every creature can take
+    # (Model/Content/StandardActions.py: Dodge, Dash, Help, ...).
+    STANDARD_ACTION = "standard action"
+
 
 # Between the conditions one effect gives, in the Condition box: "Frightened
 # + Incapacitated". Each lands on every target, and they end together.
@@ -172,12 +176,12 @@ class EffectOption:
     bonus keeps the dialog's value; anything else empty clears that field."""
 
     name: str
-    kind: str
+    kind: OptionKind
     row_name: str = ""  # its name in its row, if that says more
     summary: str = ""  # its numbers, for its row
     tooltip: str = ""  # its rules text
     note: str = ""  # what the GM should check
-    roll: str = SAVING_THROW
+    roll: EffectRoll = EffectRoll.SAVE
     ability: Ability | None = None
     dc: int | None = None
     bonus: int | None = None
@@ -217,7 +221,7 @@ class EffectOption:
     upcast: tuple[Dice | None, ...] = ()
     # What `rolls` are: damage (with types), or Hit Points regained or
     # Temporary Hit Points given (without).
-    amount_kind: str = DAMAGE_AMOUNT
+    amount_kind: AmountKind = AmountKind.DAMAGE
     spell_level: int = 0
     # A spell, feature or monster ability filled in from its combat effects,
     # not read from its text.
@@ -345,11 +349,11 @@ class EffectOption:
         action = self.monster_action
         if action is not None:
             return action.is_limited or bool(action.legendary_cost)
-        if self.kind == FEATURE:
+        if self.kind == OptionKind.FEATURE:
             # One used, not one that's always on, like Tough or Darkvision.
             return self.counts_uses or self.action_cost is not None
         # Taking an action spends it, with nothing else (Search).
-        return self.kind in (SPELL, STANDARD_ACTION)
+        return self.kind in (OptionKind.SPELL, OptionKind.STANDARD_ACTION)
 
 
 def upcast_rolls(
@@ -708,7 +712,7 @@ def read_damage(
     return complete, ""
 
 
-def read_hit_points(text: str, kind: str) -> tuple[int, str]:
+def read_hit_points(text: str, kind: AmountKind) -> tuple[int, str]:
     """Hit Points regained or Temporary Hit Points (`kind`, HEALING or
     TEMP_HP) from the Custom dialog, with any dice rolled once, as (amount,
     what's wrong with it, if anything). 0 for nothing typed."""
