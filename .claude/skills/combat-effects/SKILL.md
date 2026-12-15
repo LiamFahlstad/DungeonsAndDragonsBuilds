@@ -198,7 +198,10 @@ The rubric above applies; on top of it:
   `check`, `notes` and `triggers` skip them too, so an OK proves nothing:
   run `trigger_problems(feature.name, effects)`
   (Model/Content/CombatTriggers.py) and `effect_options(...)` on the
-  example build in a scratch script.
+  example build in a scratch script. For a species, set
+  `builder.species_builder` on a registered build: a level-20 one and a
+  level-3 example (some Barbarian/Monk builds have no Unarmed Strike,
+  DI-164).
 
 ### Adjustments (one feature changing another's effect)
 

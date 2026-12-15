@@ -1,0 +1,5 @@
+# test-bughunter lessons
+
+- 2026-12-15: `species_character()` in tests/test_species.py builds without ability scores, so any ledger query (senses, resistances, AC, HP) raises MissingSource. Use its `wow_sources()`/`wow_character()` helpers (they set AbilityScores) for those.
+- 2026-12-15: A player's creature type comes only from a feature's `creature_type` class attribute (Model/Content/Feature.py; read by Combat/Fight/gates.py, default Humanoid). Check it for any species/feature whose rules name a non-Humanoid type (DI-163).
+- 2026-12-15: `run_tests.sh` runs xdist; a one-off "Different tests were collected between gw0 and gw1" error came from other agents editing content mid-run. Rerun before debugging.
