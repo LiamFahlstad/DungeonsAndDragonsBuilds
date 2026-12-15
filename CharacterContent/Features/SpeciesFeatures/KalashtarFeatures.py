@@ -12,11 +12,15 @@ from Model.Content.Improvements import DamageResistance, SavingThrowAdvantage
 from Model.Ledger.LedgerWriter import LedgerWriter
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts
+from Model.Content.CombatGates import CreatureType
 
 SPEED = 30  # Given by your species
 
 
 class DualMind(Feature):
+    # "Kalashtar Traits: Creature Type: Aberration" in species.txt (Combat/Fight/gates.py reads it; DI-163).
+    creature_type = CreatureType.ABERRATION
+
     def __init__(self):
         super().__init__(
             name="Dual Mind",

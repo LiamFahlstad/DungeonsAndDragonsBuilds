@@ -4,6 +4,7 @@ from Model.Content.Improvements import SkillProficiencyChoice
 from Model.Ledger.LedgerWriter import LedgerWriter
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph
+from Model.Content.CombatGates import CreatureType
 
 SPEED = 30  # Given by your species
 
@@ -45,6 +46,9 @@ class ChangelingInstincts(Feature):
 
 
 class ShapeShifter(Feature):
+    # "Changeling Traits: Creature Type: Fey" in species.txt (Combat/Fight/gates.py reads it; DI-163).
+    creature_type = CreatureType.FEY
+
     def __init__(self):
         super().__init__(
             name="Shape-Shifter",

@@ -58,7 +58,9 @@ from CharacterContent.Items import Armor, Weapons
 # TODO: Replace 'Dwarf' with your desired species. Available species:
 #   CharacterContent/Species/ has: Human, Elf, Dwarf, Halfling, Tiefling, Dragonborn,
 #   Gnome, Orc, Aasimar, Changeling, Dhampir, Goliath, Hexblood, Kalashtar, Khoravar,
-#   Lupin, Reborn, Shifter, Warforged
+#   Lupin, Reborn, Shifter, Warforged, and from World of Warcraft: Dracthyr, Draenei,
+#   DwarfWarcraft, Earthen, ElfWarcraft, Forsaken, GnomeWarcraft (also Mechagnome),
+#   Goblin, Haranir, HumanWarcraft, OrcWarcraft, Pandaren, Tauren, Troll, Vulpera, Worgen
 from CharacterContent.Species import Dwarf
 from Model.AbilityScores import StandardArrayAbilityScores
 

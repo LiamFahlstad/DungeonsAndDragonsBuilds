@@ -1,0 +1,295 @@
+import attr
+
+from Core.Dice import Dice
+from Core.Definitions import Ability, CreatureSize, DamageType, Die
+from Core.Rules import save_dc
+from Model.Content.CombatEffect import CombatEffect, CombatPush
+from Model.Content.CombatModifiers import AttackKind
+from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
+from Model.Content.Feature import (
+    Feature,
+    FeatureActivation,
+    ActionType,
+    FeatureTarget,
+)
+from Model.Content.Improvements import ArmorClassBonus, DamageResistance
+from Model.Ledger.LedgerWriter import LedgerWriter
+from Model.View import CharacterView
+from Model.Content.FeatureText import Block, Facts, Paragraph, dc_formula
+from Model.Content.UnarmedStrikeEffects import (
+    SHOVE_PRONE,
+    SHOVE_PUSH,
+    unarmed_strike_rows,
+)
+
+SPEED = 30  # Given by your species
+SIZE = CreatureSize.MEDIUM  # Given by your species
+
+# "the DC equals 8 plus your Strength, Constitution, or Wisdom modifier
+# (choose when you select the lineage) and Proficiency Bonus."
+LINEAGE_DC_ABILITIES = (Ability.STRENGTH, Ability.CONSTITUTION, Ability.WISDOM)
+
+
+def _check_dc_ability(dc_ability: Ability, lineage: str) -> None:
+    if dc_ability not in LINEAGE_DC_ABILITIES:
+        raise ValueError(
+            f"{lineage}: the save DC uses Strength, Constitution or Wisdom, not {dc_ability.value}."
+        )
+
+
+def _lineage_dc(character: CharacterView, dc_ability: Ability) -> int:
+    return save_dc(
+        character.get_ability_modifier(dc_ability), character.get_proficiency_bonus()
+    )
+
+
+class Horns(Feature):
+    untriggered = "It changes the Unarmed Strike's own damage, and nothing changes a weapon row yet (adjustments reach spell and feature rows only): type the 1d6 + Strength modifier Piercing in the Unarmed Strike's row."
+
+    def __init__(self):
+        super().__init__(name="Horns", origin="Tauren Trait", usage_tags=["damage"])
+
+    def get_improved_description(self, character: CharacterView) -> list[Block]:
+        damage = Dice(1, Die.D6) + character.get_strength_modifier()
+        return [
+            Facts(
+                (
+                    ("Trigger", "You hit with your Unarmed Strike and deal damage"),
+                    (
+                        "Damage",
+                        f"1d6 + Strength modifier Piercing (now {damage}), instead of the normal Unarmed Strike damage",
+                    ),
+                )
+            ),
+        ]
+
+    def get_description(self, character: CharacterView) -> str:
+        return "Your horns are powerful natural weapons. When you hit with your Unarmed Strike and deal damage, you can deal Piercing damage equal to 1d6 plus your Strength modifier instead of the normal damage of an Unarmed Strike."
+
+    def target(self, character: CharacterView) -> "FeatureTarget | None":
+        return FeatureTarget.ENEMY
+
+
+class GoringRush(Feature):
+    untriggered = "Taking the Dash action and moving 20 feet isn't an event a row can come with, and no row makes an attack with the Unarmed Strike alone: use the Unarmed Strike's row and spend the Bonus Action by hand."
+
+    def __init__(self):
+        super().__init__(
+            name="Goring Rush",
+            origin="Tauren Trait",
+            activation=FeatureActivation(action_type=ActionType.BONUS_ACTION),
+            usage_tags=["damage"],
+        )
+
+    def get_improved_description(self, character: CharacterView) -> list[Block]:
+        return [
+            Facts(
+                (
+                    (
+                        "Trigger",
+                        "Immediately after you take the Dash action on your turn and move at least 20 feet",
+                    ),
+                    ("Action", "Bonus Action: make one Unarmed Strike"),
+                )
+            ),
+        ]
+
+    def get_description(self, character: CharacterView) -> str:
+        return "Immediately after you take the Dash action on your turn and move at least 20 feet, you can make one Unarmed Strike as a Bonus Action."
+
+    def target(self, character: CharacterView) -> "FeatureTarget | None":
+        return FeatureTarget.ENEMY
+
+
+class HammeringHorns(Feature):
+    def __init__(self):
+        super().__init__(
+            name="Hammering Horns",
+            origin="Tauren Trait",
+            activation=FeatureActivation(
+                action_type=ActionType.BONUS_ACTION, range="5 Feet"
+            ),
+            usage_tags=["control"],
+        )
+
+    def get_improved_description(self, character: CharacterView) -> list[Block]:
+        return [
+            Facts(
+                (
+                    (
+                        "Trigger",
+                        "Immediately after you hit a creature with a melee attack as part of the Attack action on your turn",
+                    ),
+                    (
+                        "Action",
+                        "Bonus Action: shove that target with an Unarmed Strike, if it's within 5 feet of you",
+                    ),
+                    ("Push", "Up to 10 feet away, instead of 5 feet"),
+                )
+            ),
+        ]
+
+    def get_description(self, character: CharacterView) -> str:
+        return "Immediately after you hit a creature with a melee attack as part of the Attack action on your turn, you can use a Bonus Action to shove that target with an Unarmed Strike as long as the target is within 5 feet of you. When you shove a target in this way, you can push the target up to 10 feet away instead of 5 feet."
+
+    def target(self, character: CharacterView) -> "FeatureTarget | None":
+        return FeatureTarget.ENEMY
+
+    def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
+        # The Unarmed Strike's Shove (UnarmedStrikeEffects.py), push or
+        # Prone, as this feature's Bonus Action, asked as a melee attack hits
+        # a creature within 5 feet; the push goes up to 10 feet.
+        dc = character.unarmed_strike_dc()
+        if dc is None:  # a sheet without an Unarmed Strike has no Shove
+            return []
+        trigger = CombatTrigger(
+            TriggerEvent.HIT,
+            attacks=AttackKind.MELEE,
+            within_ft=5,
+            # A Shove's "no more than one size larger than you", for a
+            # Medium Tauren.
+            largest_target=CreatureSize.LARGE,
+            when="the hit was part of the Attack action on your turn",
+        )
+        shoves = {row.name: row for row in unarmed_strike_rows(dc)}
+        return [
+            attr.evolve(
+                shoves[SHOVE_PUSH],
+                name="Hammering Horns: Shove (push)",
+                push=CombatPush(10, up_to=True),
+                trigger=trigger,
+                spends_use=True,
+            ),
+            attr.evolve(
+                shoves[SHOVE_PRONE],
+                name="Hammering Horns: Shove (Prone)",
+                trigger=trigger,
+                spends_use=True,
+            ),
+        ]
+
+
+class MulgoreTauren(Feature):
+    """Tauren Lineage: Mulgore Tauren's war stomp."""
+
+    def __init__(self, dc_ability: Ability):
+        _check_dc_ability(dc_ability, "Mulgore Tauren")
+        self.dc_ability = dc_ability
+        super().__init__(
+            name="Tauren Lineage (Mulgore Tauren)",
+            origin="Tauren Trait",
+            activation=FeatureActivation(range="5 Feet", range_shape="Emanation"),
+            usage_tags=["control"],
+        )
+
+    def get_improved_description(self, character: CharacterView) -> list[Block]:
+        return [
+            Paragraph(
+                "Replace one of the attacks of your Attack action with a magically empowered stomp on the ground."
+            ),
+            Facts(
+                (
+                    ("Action", "One attack of the Attack action on your turn"),
+                    (
+                        "Not usable",
+                        "While you have the Prone condition, or are flying, climbing, or swimming",
+                    ),
+                    ("Area", "Each creature of your choice within a 5-foot Emanation"),
+                    ("Save", f"Constitution, DC {dc_formula(self.dc_ability)}"),
+                    ("Failed", "Stunned until the end of your current turn"),
+                )
+            ),
+        ]
+
+    def get_description(self, character: CharacterView) -> str:
+        return (
+            "When you take the Attack action on your turn, you can replace one of the attacks with a magically empowered stomp on the ground. "
+            "You can't use this feature if you have the Prone condition or if you are flying, climbing, or swimming. "
+            "When you use your war stomp, each creature of your choice within a 5-foot Emanation originating from you makes a Constitution saving throw "
+            f"(DC 8 plus your {self.dc_ability.value} modifier and Proficiency Bonus). "
+            "On a failed save, a creature has the Stunned condition until the end of your current turn."
+        )
+
+    def calculate_dc(self, character: CharacterView) -> int:
+        return _lineage_dc(character, self.dc_ability)
+
+    def target(self, character: CharacterView) -> "FeatureTarget | None":
+        return FeatureTarget.AREA
+
+
+class HighmountainTauren(Feature):
+    """Tauren Lineage: Highmountain Tauren's charge."""
+
+    def __init__(self, dc_ability: Ability):
+        _check_dc_ability(dc_ability, "Highmountain Tauren")
+        self.dc_ability = dc_ability
+        super().__init__(
+            name="Tauren Lineage (Highmountain Tauren)",
+            origin="Tauren Trait",
+            activation=FeatureActivation(action_type=ActionType.ACTION),
+            usage_tags=["damage", "control"],
+        )
+
+    def get_improved_description(self, character: CharacterView) -> list[Block]:
+        return [
+            Facts(
+                (
+                    ("Action", "Action"),
+                    (
+                        "Movement",
+                        "Move up to your Speed without provoking Opportunity Attacks, and through the spaces of other creatures",
+                    ),
+                    (
+                        "Targets",
+                        "Each Medium or smaller creature whose space you enter",
+                    ),
+                    ("Save", f"Strength, DC {dc_formula(self.dc_ability)}"),
+                    (
+                        "Failed",
+                        "Damage equal to your Proficiency Bonus + Strength modifier, and the Prone condition",
+                    ),
+                    ("Limit", "A creature takes this damage only once per turn"),
+                )
+            ),
+        ]
+
+    def get_description(self, character: CharacterView) -> str:
+        return (
+            "As an action, you can move up to your Speed without provoking Opportunity Attacks and can move through the spaces of other creatures. "
+            "Each Medium or smaller creature whose space you enter makes a Strength saving throw "
+            f"(DC 8 plus your {self.dc_ability.value} modifier and Proficiency Bonus). "
+            "On a failed save, a creature takes damage equal to your Proficiency Bonus plus your Strength modifier and has the Prone condition. "
+            "A creature can take this damage only once per turn."
+        )
+
+    def calculate_dc(self, character: CharacterView) -> int:
+        return _lineage_dc(character, self.dc_ability)
+
+    def target(self, character: CharacterView) -> "FeatureTarget | None":
+        return FeatureTarget.ENEMY
+
+
+class Taunka(Feature):
+    """Tauren Lineage: Taunka's shaggy hide."""
+
+    def __init__(self):
+        super().__init__(
+            name="Tauren Lineage (Taunka)",
+            origin="Tauren Trait",
+            passive=True,
+            usage_tags=["buff"],
+        )
+        self._armor_class = ArmorClassBonus(1)
+        self._resistance = DamageResistance(DamageType.COLD)
+
+    def apply(self, ledger_writer: LedgerWriter):
+        self._armor_class.apply(ledger_writer)
+        self._resistance.apply(ledger_writer)
+
+    def get_improved_description(self, character: CharacterView) -> list[Block]:
+        return [
+            Facts((("Armor Class", "+1"), ("Resistance", "Cold damage"))),
+        ]
+
+    def get_description(self, character: CharacterView) -> str:
+        return "Your shaggy hide gives you a +1 bonus to Armor Class and Resistance to Cold damage."

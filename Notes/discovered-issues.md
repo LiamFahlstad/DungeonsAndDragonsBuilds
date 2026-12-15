@@ -516,6 +516,36 @@ At 79287db7 ('Add Bolster from Death, Chilling Fog and Conjure Vermin spells') t
 **History**
 - 2026-12-15 main-session: found
 
+### DI-161 · SpellClassConverter's _IMPORTS has no gate names (CombatGates, CreatureType), so combat_effects.py add can't write a gated effect into a module that doesn't import them yet
+- **Status:** open
+- **Area:** spell-combat-effects
+- **Where:** `CharacterContent/Spells/SpellClassConverter.py (_IMPORTS)`
+
+Same gap as DI-070 had for modifier names. Writing Mass Polymorph's effect (gates=CombatGates(creature_types=...)) into Level9.py failed with NameError: CombatGates; add rolled itself back, and the import had to be added by hand before rerunning add. Fix: add CombatGates and CreatureType (Model.Content.CombatGates) to the names the converter imports when an effect uses them.
+
+**History**
+- 2026-12-15 main-session: found
+
+### DI-162 · PHB Human is always Medium; the 2024 Human chooses Medium or Small
+- **Status:** open
+- **Area:** character-engine-dev
+- **Where:** `CharacterContent/Species/Human.py`, `CharacterContent/Features/SpeciesFeatures/HumanFeatures.py:9`
+
+species.txt (Human Traits): 'Size: Medium (about 4-7 feet tall) or Small (about 2-4 feet tall), chosen when you select this species'. HumanSpeciesBuilder sets data.size = HumanFeatures.SIZE (MEDIUM) and takes no size choice, so a Small Human can't be built. Fix: a size: CreatureSize = MEDIUM parameter validated to Medium/Small, as HumanWarcraftSpeciesBuilder (CharacterContent/Species/HumanWarcraft.py) does. Also the comment above OriginFeats.ArathiHeritage ('there is no World of Warcraft Human species') is stale now that HumanWarcraft.py exists.
+
+**History**
+- 2026-12-15 character-engine-dev: found
+
+### DI-164 · A Barbarian or Monk build with add_default_equipment=False has no Unarmed Strike
+- **Status:** open
+- **Area:** character-engine-dev
+- **Where:** `Builds/StartingEquipment.py:38`, `CharacterContent/Classes/BaseClasses/BarbarianBase.py:225`
+
+set_starting_equipment makes an Unarmed Strike only when the class's default_equipment doesn't list one, but the default one is kept only with add_default_equipment=True. Barbarian and Monk list Weapons.UnarmedStrike() in default_equipment, so with add_default_equipment=False the character has no Unarmed Strike at all: Builds/Examples/Y2024_Barbarian_Berserker_RurikBloodfang.py's weapons are [Maul] only, character.unarmed_strike_dc() is None, the sheet and the combat picker have no Unarmed Strike row, and features built on it (Punch and Grab, the Unarmed Strike's Grapple/Shove rows) give nothing. Every creature can make an Unarmed Strike (Rules Glossary). Fix: keep the default Unarmed Strike (or make one) whatever add_default_equipment says.
+
+**History**
+- 2026-12-15 feature-combat-effects: found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount
@@ -1800,6 +1830,18 @@ python .claude/skills/combat-effects/combat_effects.py draft --level 1 --out <di
 - 2026-12-15 main-session: A second crash, before the upcast one: 'draft --name "Color Spray"' raises KeyError: <Ability.CONSTITUTION> at draft_entry's _SHORT_ABILITY[text.ability] (combat_effects.py:248): EffectText.ability is an Ability since 1ff54429, and _SHORT_ABILITY is keyed by short name. Fix: text.ability.value.
 - 2026-12-15 main-session: marked in-progress
 - 2026-12-15 main-session: marked fixed; draft_entry fixed: save_ability is text.ability.value; damage and Hit Point amounts go into the to_dict() data as text (str(Dice)), and an upcast or a gain's upcast is tested 'is not None'. 'draft --level N' runs for every level 0-9, and the level-1 draft file compiles (60 drafts).
+
+### DI-163 · Non-Humanoid species never declare their creature type, so combat gates treat the player as a Humanoid (Forsaken Undead, Mechagnome Construct, Dracthyr Dragon, ...)
+- **Status:** fixed · 2026-12-15 · uncommitted
+- **Area:** character-engine-dev
+- **Where:** `CharacterContent/Features/SpeciesFeatures/ForsakenFeatures.py`, `CharacterContent/Features/SpeciesFeatures/GnomeWarcraftFeatures.py`, `CharacterContent/Features/SpeciesFeatures/DracthyrFeatures.py`, `Combat/Fight/gates.py:37`
+
+species.txt gives Forsaken 'Creature Type: Undead', Mechagnome 'Construct', Dracthyr 'Dragon' (also, untested: Warforged 'Construct', Changeling and Hexblood 'Fey'). The engine's way to say a creature type is Feature.creature_type (Model/Content/Feature.py:340), which Combat/Fight/gates.py creature_type_of reads before defaulting a player to Humanoid. No species feature sets it, so in combat Hold Person (2024: 'Choose a Humanoid') holds a Forsaken/Mechagnome/Dracthyr player and Turn Undead skips a Forsaken. Fix: set creature_type on one trait per species (e.g. a species-level trait) or give the species a creature type the gate reads. Strict xfail: tests/test_species.py::TestWarcraftCreatureType::test_non_humanoid_species_declare_their_type (asserts the character's features declare exactly that type).
+
+**History**
+- 2026-12-15 test-bughunter: found
+- 2026-12-15 main-session: marked in-progress; Fixing all seven: the three Warcraft species plus Changeling and Hexblood (Fey), Warforged (Construct) and Kalashtar (Aberration, missing from the list above).
+- 2026-12-15 main-session: marked fixed; creature_type set on Everlasting (Forsaken, Undead), Mechanical Nature (Mechagnome, Construct), Visage (Dracthyr, Dragon), Shape-Shifter (Changeling, Fey), Eerie Token (Hexblood, Fey), Dual Mind (Kalashtar, Aberration) and Construct Resilience (Warforged, Construct). The xfails pass now; tests for the four older species added.
 
 ## Won't fix
 

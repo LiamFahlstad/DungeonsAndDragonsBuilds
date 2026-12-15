@@ -5,8 +5,11 @@ CharacterContent/Features/SpeciesFeatures/*.py feature classes they assemble).
 Expected values come from the species rules text reproduced in
 CharacterContent/Species/species.txt (2024 Player's Handbook for the "common"
 species, Eberron: Heroes of Eberron for Changeling/Kalashtar/Khoravar/Shifter/
-Warforged, and Ravenloft: The Horrors Within for Dhampir/Hexblood/Lupin/Reborn),
-never from running the engine and copying its output.
+Warforged, Ravenloft: The Horrors Within for Dhampir/Hexblood/Lupin/Reborn, and
+the "WARCRAFT SPECIES (World of Warcraft)" section for Dracthyr, Draenei, Dwarf
+(Warcraft), Earthen, Elf (Warcraft), Forsaken, Gnome (Warcraft), Mechagnome,
+Goblin, Haranir, Human (Warcraft), Orc (Warcraft), Pandaren, Tauren, Troll,
+Vulpera and Worgen), never from running the engine and copying its output.
 
 Key 2014-vs-2024 note: the 2014 PHB granted ability score increases per species
 (e.g. Dwarf +2 Constitution, Hill Dwarf +1 Wisdom). The 2024 PHB moved all
@@ -15,6 +18,9 @@ never touch ability scores. Every builder here is written to the 2024 rule
 (confirmed by grep: no Species file references AbilityScoreBonus);
 TestSpeciesNeverChangeAbilityScores asserts that directly.
 """
+
+from collections.abc import Callable
+from dataclasses import dataclass, field
 
 from Core.Dice import Dice
 import pytest
@@ -61,8 +67,10 @@ from CharacterContent.Species.Reborn import RebornSpeciesBuilder
 from CharacterContent.Species.Shifter import ShifterSpeciesBuilder
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder
 from CharacterContent.Species.Tiefling import FiendishLineage, TieflingSpeciesBuilder
+from CharacterContent.Species.Warforged import WarforgedSpeciesBuilder
 from Core.Definitions import (
     Ability,
+    ArmorType,
     CharacterClass,
     CreatureSize,
     DamageType,
@@ -70,9 +78,43 @@ from Core.Definitions import (
     Skill,
 )
 from tests._grants import grant
+from Model.AbilityScores import AbilityScores
 from Model.CharacterSources import CharacterSources
 from Model.ClassLevels import ClassLevels
+from Model.Content.Feature import Feature, RegainedOn
+from Model.Content.CombatGates import CreatureType
+from Model.Content.Improvements import GrantArmorTraining
+from CharacterContent.Items import Armor
 from CharacterContent.Spells import SpellClasses as Spells
+from CharacterContent.ToolProficiencies import Proficiencies as Tools
+from CharacterContent.Features.SpeciesFeatures import (
+    DracthyrFeatures,
+    EarthenFeatures,
+    ForsakenFeatures,
+)
+from CharacterContent.Features.SpeciesFeatures.DraeneiFeatures import DraeneiLineage
+from CharacterContent.Features.SpeciesFeatures.ElfWarcraftFeatures import (
+    AzerothElvenLineage,
+)
+from CharacterContent.Species.Dracthyr import DracthyrSpeciesBuilder
+from CharacterContent.Species.Draenei import DraeneiSpeciesBuilder
+from CharacterContent.Species.DwarfWarcraft import DwarfWarcraftSpeciesBuilder
+from CharacterContent.Species.Earthen import EarthenSpeciesBuilder
+from CharacterContent.Species.ElfWarcraft import ElfWarcraftSpeciesBuilder
+from CharacterContent.Species.Forsaken import ForsakenSpeciesBuilder
+from CharacterContent.Species.GnomeWarcraft import (
+    GnomeWarcraftSpeciesBuilder,
+    MechagnomeSpeciesBuilder,
+)
+from CharacterContent.Species.Goblin import GoblinSpeciesBuilder
+from CharacterContent.Species.Haranir import HaranirSpeciesBuilder
+from CharacterContent.Species.HumanWarcraft import HumanWarcraftSpeciesBuilder
+from CharacterContent.Species.OrcWarcraft import OrcWarcraftSpeciesBuilder
+from CharacterContent.Species.Pandaren import PandarenSpeciesBuilder
+from CharacterContent.Species.Tauren import TaurenLineage, TaurenSpeciesBuilder
+from CharacterContent.Species.Troll import TrollLineage, TrollSpeciesBuilder
+from CharacterContent.Species.Vulpera import VulperaSpeciesBuilder
+from CharacterContent.Species.Worgen import WorgenSpeciesBuilder
 
 
 def bug(reason):
@@ -825,3 +867,855 @@ class TestSpeciesChoiceValidation:
                 skill_versatility=Skill.PERSUASION,
                 spell_casting_ability=Ability.DEXTERITY,
             )
+
+
+# ── World of Warcraft species ───────────────────────────────────────────────
+#
+# Every expected value below is typed in from the "WARCRAFT SPECIES (World of
+# Warcraft)" section of species.txt: each species' Traits block (Size, Speed,
+# Darkvision, Resistances, proficiencies) and its lineage tables. Dwarf, Human
+# and Orc (Warcraft) say they have the Player's Handbook traits.
+
+
+def wow_sources(
+    builder: SpeciesBuilder,
+    level: int = 1,
+    spell_casting_ability: Ability = Ability.INTELLIGENCE,
+    levels: dict[CharacterClass, int] | None = None,
+    strength: int = 10,
+    dexterity: int = 10,
+    constitution: int = 10,
+    intelligence: int = 10,
+    wisdom: int = 10,
+    charisma: int = 10,
+) -> CharacterSources:
+    """Sources with ability scores and only `builder`'s species, at character
+    level `level` (all Wizard) unless `levels` gives the class levels. Size
+    and speed are left unset, so only the species can set them."""
+    levels = levels or {CharacterClass.WIZARD: level}
+    sources = CharacterSources(
+        character_name="Test Character",
+        class_levels=ClassLevels(
+            base_class=next(iter(levels)),
+            level_per_class=levels,
+            first_subclass="Test Subclass",
+        ),
+        base_abilities=AbilityScores(
+            strength, dexterity, constitution, intelligence, wisdom, charisma
+        ),
+    )
+    return builder.build(sources, spell_casting_ability)
+
+
+def wow_character(builder: SpeciesBuilder, level: int = 1, **kwargs) -> Character:
+    return Character(wow_sources(builder, level, **kwargs))
+
+
+def species_feature(character: Character, name: str) -> Feature:
+    matches = [f for f in character.features if f.name == name]
+    assert len(matches) == 1, f"expected one {name!r}, got {len(matches)}"
+    return matches[0]
+
+
+def known_spells(character: Character) -> set[str]:
+    # Case-folded: species.txt writes "Pass Without Trace", the spell data
+    # "Pass without Trace".
+    return {name.casefold() for name in spell_names(character)}
+
+
+@dataclass(frozen=True)
+class WowSpecies:
+    """One species (or lineage) as its rules text gives it. `darkvision` is
+    None for a species without it; `spells` maps a character level to the
+    spells first learned at that level."""
+
+    build: Callable[[], SpeciesBuilder]
+    size: CreatureSize
+    speed: int
+    darkvision: int | None
+    resistances: frozenset[DamageType] = frozenset()
+    skills: frozenset[Skill] = frozenset()
+    spells: dict[int, tuple[str, ...]] = field(default_factory=dict)
+
+
+MECHAGNOME_TOOLS = [Tools.ThievesTools(), Tools.SmithsTools()]
+
+WOW_SPECIES: dict[str, WowSpecies] = {
+    # Dracthyr: Medium, 30 ft, Darkvision 60.
+    "dracthyr": WowSpecies(
+        lambda: DracthyrSpeciesBuilder(), CreatureSize.MEDIUM, 30, 60
+    ),
+    # Draenei: Medium, 30 ft, Darkvision 60, plus the Eredar Lineages table
+    # (Level 1 Resistance and cantrip, Level 3 and Level 5 spells).
+    "draenei_draenei": WowSpecies(
+        lambda: DraeneiSpeciesBuilder(DraeneiLineage.DRAENEI, Ability.WISDOM),
+        CreatureSize.MEDIUM,
+        30,
+        60,
+        frozenset({DamageType.NECROTIC}),
+        spells={
+            1: ("Spare the Dying",),
+            3: ("Healing Word",),
+            5: ("Prayer of Healing",),
+        },
+    ),
+    "draenei_krokul": WowSpecies(
+        lambda: DraeneiSpeciesBuilder(DraeneiLineage.KROKUL, Ability.WISDOM),
+        CreatureSize.MEDIUM,
+        30,
+        60,
+        frozenset({DamageType.POISON}),
+        spells={1: ("Poison Spray",), 3: ("Ray of Sickness",), 5: ("Hold Person",)},
+    ),
+    "draenei_lightforged": WowSpecies(
+        lambda: DraeneiSpeciesBuilder(DraeneiLineage.LIGHTFORGED, Ability.WISDOM),
+        CreatureSize.MEDIUM,
+        30,
+        60,
+        frozenset({DamageType.RADIANT}),
+        spells={1: ("Sacred Flame",), 3: ("Guiding Bolt",), 5: ("Aid",)},
+    ),
+    "draenei_manari": WowSpecies(
+        lambda: DraeneiSpeciesBuilder(DraeneiLineage.MANARI, Ability.WISDOM),
+        CreatureSize.MEDIUM,
+        30,
+        60,
+        frozenset({DamageType.FIRE}),
+        spells={1: ("Fire Bolt",), 3: ("Hellish Rebuke",), 5: ("Darkness",)},
+    ),
+    # Dwarf (Warcraft): Medium, 30 ft, Darkvision 120, Poison Resistance.
+    "dwarf": WowSpecies(
+        lambda: DwarfWarcraftSpeciesBuilder(),
+        CreatureSize.MEDIUM,
+        30,
+        120,
+        frozenset({DamageType.POISON}),
+    ),
+    # Earthen: Medium, 30 ft, Darkvision 120, Earthen Resilience (Poison).
+    "earthen": WowSpecies(
+        lambda: EarthenSpeciesBuilder(),
+        CreatureSize.MEDIUM,
+        30,
+        120,
+        frozenset({DamageType.POISON}),
+    ),
+    # Elf (Warcraft): Medium, 30 ft, Darkvision 60 (120 for Nightborne and
+    # Void Elf), Keen Senses (Insight, Perception or Survival), and the Azeroth
+    # Elven Lineages table.
+    "elf_blood_elf": WowSpecies(
+        lambda: ElfWarcraftSpeciesBuilder(
+            AzerothElvenLineage.BLOOD_ELF, Skill.INSIGHT, Ability.CHARISMA
+        ),
+        CreatureSize.MEDIUM,
+        30,
+        60,
+        skills=frozenset({Skill.INSIGHT}),
+        spells={1: ("Prestidigitation",), 3: ("Detect Magic",), 5: ("Arcane Vigor",)},
+    ),
+    "elf_high_elf": WowSpecies(
+        lambda: ElfWarcraftSpeciesBuilder(
+            AzerothElvenLineage.HIGH_ELF, Skill.PERCEPTION, Ability.INTELLIGENCE
+        ),
+        CreatureSize.MEDIUM,
+        30,
+        60,
+        skills=frozenset({Skill.PERCEPTION}),
+        spells={1: ("Prestidigitation",), 3: ("Detect Magic",), 5: ("Misty Step",)},
+    ),
+    # Night Elf: no cantrip; Stealth proficiency at level 1.
+    "elf_night_elf": WowSpecies(
+        lambda: ElfWarcraftSpeciesBuilder(
+            AzerothElvenLineage.NIGHT_ELF, Skill.SURVIVAL, Ability.WISDOM
+        ),
+        CreatureSize.MEDIUM,
+        30,
+        60,
+        skills=frozenset({Skill.STEALTH, Skill.SURVIVAL}),
+        spells={3: ("Longstrider",), 5: ("Pass Without Trace",)},
+    ),
+    "elf_nightborne": WowSpecies(
+        lambda: ElfWarcraftSpeciesBuilder(
+            AzerothElvenLineage.NIGHTBORNE, Skill.INSIGHT, Ability.INTELLIGENCE
+        ),
+        CreatureSize.MEDIUM,
+        30,
+        120,
+        skills=frozenset({Skill.INSIGHT}),
+        spells={1: ("Arcane Pulse",), 3: ("Faerie Fire",), 5: ("Darkness",)},
+    ),
+    "elf_void_elf": WowSpecies(
+        lambda: ElfWarcraftSpeciesBuilder(
+            AzerothElvenLineage.VOID_ELF, Skill.INSIGHT, Ability.INTELLIGENCE
+        ),
+        CreatureSize.MEDIUM,
+        30,
+        120,
+        skills=frozenset({Skill.INSIGHT}),
+        spells={1: ("Mind Sliver",), 3: ("Entropic Embrace",), 5: ("Misty Step",)},
+    ),
+    # Forsaken: Medium or Small (chosen), 30 ft, Darkvision 60, Deathly
+    # Endurance (Necrotic).
+    "forsaken_medium": WowSpecies(
+        lambda: ForsakenSpeciesBuilder(CreatureSize.MEDIUM),
+        CreatureSize.MEDIUM,
+        30,
+        60,
+        frozenset({DamageType.NECROTIC}),
+    ),
+    "forsaken_small": WowSpecies(
+        lambda: ForsakenSpeciesBuilder(CreatureSize.SMALL),
+        CreatureSize.SMALL,
+        30,
+        60,
+        frozenset({DamageType.NECROTIC}),
+    ),
+    # Gnome (Warcraft): Small, 30 ft, Darkvision 60, Gnomish Lineage cantrips.
+    "gnome": WowSpecies(
+        lambda: GnomeWarcraftSpeciesBuilder(),
+        CreatureSize.SMALL,
+        30,
+        60,
+        spells={1: ("Mending", "Prestidigitation")},
+    ),
+    # Mechagnome: Small, 30 ft, no Darkvision trait, Mechanical Nature (Poison).
+    "mechagnome": WowSpecies(
+        lambda: MechagnomeSpeciesBuilder(MECHAGNOME_TOOLS),
+        CreatureSize.SMALL,
+        30,
+        None,
+        frozenset({DamageType.POISON}),
+    ),
+    # Goblin: Small, 30 ft, Darkvision 60.
+    "goblin": WowSpecies(lambda: GoblinSpeciesBuilder(), CreatureSize.SMALL, 30, 60),
+    # Haranir: Medium, 30 ft, Darkvision 120, Nature and Survival, Druidcraft
+    # and Thorn Whip; Entangle at level 3, Spike Growth at level 5.
+    "haranir": WowSpecies(
+        lambda: HaranirSpeciesBuilder(),
+        CreatureSize.MEDIUM,
+        30,
+        120,
+        skills=frozenset({Skill.NATURE, Skill.SURVIVAL}),
+        spells={
+            1: ("Druidcraft", "Thorn Whip"),
+            3: ("Entangle",),
+            5: ("Spike Growth",),
+        },
+    ),
+    # Human (Warcraft) = PHB Human: Medium or Small, 30 ft, no Darkvision,
+    # Skillful. (Tough is the Origin feat here: it grants no spells.)
+    "human_medium": WowSpecies(
+        lambda: HumanWarcraftSpeciesBuilder(OriginFeats.Tough(), Skill.STEALTH),
+        CreatureSize.MEDIUM,
+        30,
+        None,
+        skills=frozenset({Skill.STEALTH}),
+    ),
+    "human_small": WowSpecies(
+        lambda: HumanWarcraftSpeciesBuilder(
+            OriginFeats.Tough(), Skill.ARCANA, CreatureSize.SMALL
+        ),
+        CreatureSize.SMALL,
+        30,
+        None,
+        skills=frozenset({Skill.ARCANA}),
+    ),
+    # Orc (Warcraft): Medium, 30 ft, Darkvision 120.
+    "orc": WowSpecies(
+        lambda: OrcWarcraftSpeciesBuilder(), CreatureSize.MEDIUM, 30, 120
+    ),
+    # Pandaren: Medium, 30 ft, Darkvision 60. Bouncy is Resistance to
+    # Bludgeoning damage *from falling* only, so no sheet-wide Resistance.
+    "pandaren": WowSpecies(
+        lambda: PandarenSpeciesBuilder(), CreatureSize.MEDIUM, 30, 60
+    ),
+    # Tauren: Medium, 30 ft, no Darkvision trait. Taunka: Cold Resistance.
+    "tauren_mulgore": WowSpecies(
+        lambda: TaurenSpeciesBuilder(TaurenLineage.MULGORE_TAUREN, Ability.STRENGTH),
+        CreatureSize.MEDIUM,
+        30,
+        None,
+    ),
+    "tauren_highmountain": WowSpecies(
+        lambda: TaurenSpeciesBuilder(
+            TaurenLineage.HIGHMOUNTAIN_TAUREN, Ability.CONSTITUTION
+        ),
+        CreatureSize.MEDIUM,
+        30,
+        None,
+    ),
+    "tauren_taunka": WowSpecies(
+        lambda: TaurenSpeciesBuilder(TaurenLineage.TAUNKA),
+        CreatureSize.MEDIUM,
+        30,
+        None,
+        frozenset({DamageType.COLD}),
+    ),
+    # Troll: Medium, 30 ft, Darkvision 60, whatever the lineage.
+    "troll_amani": WowSpecies(
+        lambda: TrollSpeciesBuilder(TrollLineage.AMANI_TROLL),
+        CreatureSize.MEDIUM,
+        30,
+        60,
+    ),
+    "troll_darkspear": WowSpecies(
+        lambda: TrollSpeciesBuilder(TrollLineage.DARKSPEAR_TROLL),
+        CreatureSize.MEDIUM,
+        30,
+        60,
+    ),
+    "troll_zandalari": WowSpecies(
+        lambda: TrollSpeciesBuilder(TrollLineage.ZANDALARI_TROLL),
+        CreatureSize.MEDIUM,
+        30,
+        60,
+    ),
+    # Vulpera: Small, 30 ft, Darkvision 60, Fire Resistance.
+    "vulpera": WowSpecies(
+        lambda: VulperaSpeciesBuilder(),
+        CreatureSize.SMALL,
+        30,
+        60,
+        frozenset({DamageType.FIRE}),
+    ),
+    # Worgen: Medium, 30 ft. The +10 ft Speed, Necrotic Resistance and
+    # Darkvision 60 come only "in your bestial form" (Darkflight), so the
+    # sheet's normal form has none of them.
+    "worgen": WowSpecies(lambda: WorgenSpeciesBuilder(), CreatureSize.MEDIUM, 30, None),
+}
+
+WOW_IDS = list(WOW_SPECIES)
+
+
+def spells_known_at(species: WowSpecies, level: int) -> set[str]:
+    """The species' spells a character of `level` knows: every row of its
+    table at or below that level."""
+    known: set[str] = set()
+    for learned_at, names in species.spells.items():
+        if learned_at <= level:
+            known.update(name.casefold() for name in names)
+    return known
+
+
+class TestWarcraftSpeciesTraits:
+    @pytest.mark.parametrize("species_id", WOW_IDS)
+    def test_size_and_speed(self, species_id):
+        species = WOW_SPECIES[species_id]
+        character = wow_character(species.build())
+        assert character.size == species.size
+        assert character.base_speed == species.speed
+        assert character.calculate_speed() == species.speed
+
+    @pytest.mark.parametrize("species_id", WOW_IDS)
+    def test_senses(self, species_id):
+        species = WOW_SPECIES[species_id]
+        character = wow_character(species.build(), level=5)
+        expected = (
+            {} if species.darkvision is None else {Sense.DARKVISION: species.darkvision}
+        )
+        assert dict(character.senses()) == expected
+
+    @pytest.mark.parametrize("species_id", WOW_IDS)
+    def test_damage_resistances(self, species_id):
+        species = WOW_SPECIES[species_id]
+        character = wow_character(species.build(), level=5)
+        assert set(character.damage_resistances()) == species.resistances
+
+    @pytest.mark.parametrize("species_id", WOW_IDS)
+    def test_skill_proficiencies(self, species_id):
+        species = WOW_SPECIES[species_id]
+        character = wow_character(species.build())
+        proficient = {
+            skill for skill in Skill if character.is_proficient_in_skill(skill)
+        }
+        assert proficient == species.skills
+
+    @pytest.mark.parametrize("species_id", WOW_IDS)
+    def test_tool_proficiencies(self, species_id):
+        # Only the Mechagnome's Specialized Design grants tools (two).
+        character = wow_character(WOW_SPECIES[species_id].build())
+        expected = (
+            {"Thieves' Tools", "Smith's Tools"} if species_id == "mechagnome" else set()
+        )
+        assert {tool.name for tool in character.tool_proficiencies()} == expected
+
+    @pytest.mark.parametrize("level", [1, 2, 3, 4, 5, 20])
+    @pytest.mark.parametrize("species_id", WOW_IDS)
+    def test_spells_known_by_character_level(self, species_id, level):
+        # Lineage spells arrive at character levels 3 and 5, never earlier.
+        species = WOW_SPECIES[species_id]
+        character = wow_character(species.build(), level=level)
+        assert known_spells(character) == spells_known_at(species, level)
+
+    @pytest.mark.parametrize("species_id", WOW_IDS)
+    def test_no_ability_score_change(self, species_id):
+        # Like the 2024 PHB species, none of these grants an ability score.
+        scores = dict(
+            strength=13,
+            dexterity=13,
+            constitution=13,
+            intelligence=13,
+            wisdom=13,
+            charisma=13,
+        )
+        character = wow_character(WOW_SPECIES[species_id].build(), level=5, **scores)
+        for ability in Ability:
+            assert character.get_ability_score(ability) == 13
+
+    @pytest.mark.parametrize("species_id", WOW_IDS)
+    def test_one_builder_builds_the_same_character_twice(self, species_id):
+        # A builder shares its choices (and Tauren its lineage feature) across
+        # builds: nothing may stack onto them.
+        builder = WOW_SPECIES[species_id].build()
+        first = wow_character(builder, level=5, dexterity=14)
+        second = wow_character(builder, level=5, dexterity=14)
+        assert second.calculate_armor_class() == first.calculate_armor_class()
+        assert second.calculate_hit_points() == first.calculate_hit_points()
+        assert sorted(spell_names(second)) == sorted(spell_names(first))
+        assert dict(second.senses()) == dict(first.senses())
+
+
+class TestWarcraftSpeciesSpells:
+    @pytest.mark.parametrize(
+        "build, chosen, builds_best",
+        [
+            pytest.param(
+                lambda a: DraeneiSpeciesBuilder(DraeneiLineage.DRAENEI, a),
+                Ability.CHARISMA,
+                Ability.INTELLIGENCE,
+                id="draenei_charisma",
+            ),
+            pytest.param(
+                lambda a: DraeneiSpeciesBuilder(DraeneiLineage.MANARI, a),
+                Ability.INTELLIGENCE,
+                Ability.WISDOM,
+                id="draenei_intelligence",
+            ),
+            pytest.param(
+                lambda a: ElfWarcraftSpeciesBuilder(
+                    AzerothElvenLineage.VOID_ELF, Skill.INSIGHT, a
+                ),
+                Ability.WISDOM,
+                Ability.CHARISMA,
+                id="void_elf_wisdom",
+            ),
+        ],
+    )
+    def test_lineage_spells_use_the_chosen_ability(self, build, chosen, builds_best):
+        # "Intelligence, Wisdom, or Charisma is your spellcasting ability for
+        # the spells you cast with this trait (choose when you select the
+        # lineage)" - the choice wins over the build's best mental ability.
+        character = wow_character(
+            build(chosen), level=5, spell_casting_ability=builds_best
+        )
+        assert len(character.spells) == 3
+        assert {grant.ability for grant in character.spells} == {chosen}
+
+    def test_lineage_spells_follow_total_character_level(self):
+        # "When you reach character level 3": a Wizard 2 / Fighter 1 is a
+        # level 3 character, though no class is at level 3.
+        character = wow_character(
+            HaranirSpeciesBuilder(),
+            levels={CharacterClass.WIZARD: 2, CharacterClass.FIGHTER: 1},
+        )
+        assert known_spells(character) == {"druidcraft", "thorn whip", "entangle"}
+
+    @pytest.mark.parametrize("level, has_flight", [(1, False), (4, False), (5, True)])
+    def test_draconic_flight_from_character_level_5(self, level, has_flight):
+        # Draconic Flight: "When you reach character level 5".
+        character = wow_character(DracthyrSpeciesBuilder(), level=level)
+        assert (
+            bool(character.get_features_by_type(DracthyrFeatures.DraconicFlight))
+            == has_flight
+        )
+
+
+class TestWarcraftSpeciesChoiceValidation:
+    @pytest.mark.parametrize("size", [CreatureSize.TINY, CreatureSize.LARGE])
+    def test_forsaken_is_medium_or_small(self, size):
+        # Forsaken Size: "Medium ... or Small ..., chosen when you select this species".
+        with pytest.raises(ValueError):
+            ForsakenSpeciesBuilder(size)
+
+    @pytest.mark.parametrize("size", [CreatureSize.TINY, CreatureSize.LARGE])
+    def test_human_is_medium_or_small(self, size):
+        # PHB 2024 Human: Medium or Small, chosen when you select this species.
+        with pytest.raises(ValueError):
+            HumanWarcraftSpeciesBuilder(OriginFeats.Tough(), Skill.STEALTH, size)
+
+    @pytest.mark.parametrize(
+        "ability", [Ability.STRENGTH, Ability.DEXTERITY, Ability.CONSTITUTION]
+    )
+    def test_draenei_casting_ability_is_mental(self, ability):
+        # Eredar Lineage: "Intelligence, Wisdom, or Charisma is your
+        # spellcasting ability".
+        with pytest.raises(ValueError):
+            wow_character(DraeneiSpeciesBuilder(DraeneiLineage.DRAENEI, ability))
+
+    @pytest.mark.parametrize(
+        "ability", [Ability.STRENGTH, Ability.DEXTERITY, Ability.CONSTITUTION]
+    )
+    def test_elf_casting_ability_is_mental(self, ability):
+        # Elven Lineage: "Intelligence, Wisdom, or Charisma is your
+        # spellcasting ability".
+        with pytest.raises(ValueError):
+            wow_character(
+                ElfWarcraftSpeciesBuilder(
+                    AzerothElvenLineage.HIGH_ELF, Skill.INSIGHT, ability
+                )
+            )
+
+    @pytest.mark.parametrize("skill", [Skill.STEALTH, Skill.ATHLETICS])
+    def test_elf_keen_senses_is_insight_perception_or_survival(self, skill):
+        # Keen Senses: "proficiency in the Insight, Perception, or Survival skill".
+        with pytest.raises(ValueError):
+            wow_character(
+                ElfWarcraftSpeciesBuilder(
+                    AzerothElvenLineage.NIGHT_ELF, skill, Ability.WISDOM
+                )
+            )
+
+    @pytest.mark.parametrize(
+        "tools",
+        [
+            pytest.param([], id="none"),
+            pytest.param([Tools.ThievesTools()], id="one"),
+            pytest.param(
+                [Tools.ThievesTools(), Tools.SmithsTools(), Tools.TinkersTools()],
+                id="three",
+            ),
+            pytest.param([Tools.ThievesTools(), Tools.ThievesTools()], id="same_twice"),
+        ],
+    )
+    def test_mechagnome_takes_exactly_two_different_tools(self, tools):
+        # Specialized Design: "proficiency with two tools of your choice".
+        with pytest.raises(ValueError):
+            wow_character(MechagnomeSpeciesBuilder(tools))
+
+    def test_taunka_takes_no_dc_ability(self):
+        # Taunka's +1 AC and Cold Resistance allow no saving throw.
+        with pytest.raises(ValueError):
+            TaurenSpeciesBuilder(TaurenLineage.TAUNKA, Ability.STRENGTH)
+
+    @pytest.mark.parametrize(
+        "lineage",
+        [TaurenLineage.MULGORE_TAUREN, TaurenLineage.HIGHMOUNTAIN_TAUREN],
+    )
+    def test_save_lineages_need_a_dc_ability(self, lineage):
+        with pytest.raises(ValueError):
+            TaurenSpeciesBuilder(lineage)
+
+    @pytest.mark.parametrize(
+        "ability", [Ability.DEXTERITY, Ability.INTELLIGENCE, Ability.CHARISMA]
+    )
+    @pytest.mark.parametrize(
+        "lineage",
+        [TaurenLineage.MULGORE_TAUREN, TaurenLineage.HIGHMOUNTAIN_TAUREN],
+    )
+    def test_dc_ability_is_strength_constitution_or_wisdom(self, lineage, ability):
+        # Tauren Lineage: "8 plus your Strength, Constitution, or Wisdom modifier".
+        with pytest.raises(ValueError):
+            TaurenSpeciesBuilder(lineage, ability)
+
+
+class TestWarcraftSaveDCs:
+    # Every DC is 8 + the named ability's modifier + Proficiency Bonus
+    # (PB 2 at levels 1-4, 3 at 5-8, 4 at 9-12, 6 at 17-20).
+    @pytest.mark.parametrize(
+        "lineage, dc_ability, level, expected_dc",
+        [
+            # STR 16 (+3), level 1 (PB 2): 8 + 3 + 2.
+            (TaurenLineage.MULGORE_TAUREN, Ability.STRENGTH, 1, 13),
+            # CON 14 (+2), level 5 (PB 3): 8 + 2 + 3.
+            (TaurenLineage.MULGORE_TAUREN, Ability.CONSTITUTION, 5, 13),
+            # WIS 8 (-1), level 9 (PB 4): 8 - 1 + 4.
+            (TaurenLineage.MULGORE_TAUREN, Ability.WISDOM, 9, 11),
+            # STR 16 (+3), level 17 (PB 6): 8 + 3 + 6.
+            (TaurenLineage.HIGHMOUNTAIN_TAUREN, Ability.STRENGTH, 17, 17),
+            # CON 14 (+2), level 1 (PB 2): 8 + 2 + 2.
+            (TaurenLineage.HIGHMOUNTAIN_TAUREN, Ability.CONSTITUTION, 1, 12),
+            # WIS 8 (-1), level 5 (PB 3): 8 - 1 + 3.
+            (TaurenLineage.HIGHMOUNTAIN_TAUREN, Ability.WISDOM, 5, 10),
+        ],
+    )
+    def test_tauren_lineage_dc_uses_the_chosen_ability(
+        self, lineage, dc_ability, level, expected_dc
+    ):
+        character = wow_character(
+            TaurenSpeciesBuilder(lineage, dc_ability),
+            level=level,
+            strength=16,
+            constitution=14,
+            wisdom=8,
+        )
+        feature = species_feature(character, f"Tauren Lineage ({lineage.value})")
+        assert feature.calculate_dc(character) == expected_dc
+
+    @pytest.mark.parametrize(
+        "constitution, level, expected_dc",
+        [
+            (14, 1, 12),  # 8 + 2 + 2
+            (8, 17, 13),  # 8 - 1 + 6
+        ],
+    )
+    def test_earthen_azerite_surge_dc(self, constitution, level, expected_dc):
+        # Azerite Surge: "DC 8 plus your Constitution modifier and your
+        # Proficiency Bonus". STR 18 shows no other ability leaks in.
+        character = wow_character(
+            EarthenSpeciesBuilder(),
+            level=level,
+            strength=18,
+            constitution=constitution,
+        )
+        feature = species_feature(character, "Azerite Surge")
+        assert feature.calculate_dc(character) == expected_dc
+
+    @pytest.mark.parametrize(
+        "level, expected_dice",
+        [
+            (1, "1d10"),
+            (4, "1d10"),
+            (5, "2d10"),
+            (10, "2d10"),
+            (11, "3d10"),
+            (16, "3d10"),
+            (17, "4d10"),
+            (20, "4d10"),
+        ],
+    )
+    def test_earthen_azerite_surge_dice(self, level, expected_dice):
+        # "increase by 1d10 when you reach character levels 5 (2d10), 11
+        # (3d10), and 17 (4d10)".
+        character = wow_character(EarthenSpeciesBuilder(), level=level)
+        assert EarthenFeatures.AZERITE_SURGE_DICE.at(character) == Dice.parse(
+            expected_dice
+        )
+
+
+class TestForsakenTouchOfTheGrave:
+    @pytest.mark.parametrize(
+        "level, expected_dice",
+        # "a number of d4s equal to your Proficiency Bonus": PB 2 at 1-4,
+        # 3 at 5-8, 4 at 9-12, 5 at 13-16, 6 at 17-20.
+        [(1, "2d4"), (4, "2d4"), (5, "3d4"), (9, "4d4"), (13, "5d4"), (20, "6d4")],
+    )
+    def test_dice_equal_proficiency_bonus(self, level, expected_dice):
+        character = wow_character(
+            ForsakenSpeciesBuilder(CreatureSize.MEDIUM), level=level
+        )
+        assert ForsakenFeatures.TOUCH_OF_THE_GRAVE_DICE.at(character) == Dice.parse(
+            expected_dice
+        )
+
+
+# Proficiency Bonus by character level (PHB): 2 at 1-4, 3 at 5-8, 4 at 9-12,
+# 5 at 13-16, 6 at 17-20.
+PB_BY_LEVEL = [(1, 2), (4, 2), (5, 3), (9, 4), (13, 5), (17, 6)]
+
+
+class TestWarcraftFeatureUses:
+    @pytest.mark.parametrize("level, proficiency_bonus", PB_BY_LEVEL)
+    @pytest.mark.parametrize(
+        "build, feature_name, regained",
+        [
+            # "a number of times equal to your Proficiency Bonus, and you
+            # regain all expended uses when you finish a Long Rest"
+            (EarthenSpeciesBuilder, "Azerite Surge", RegainedOn.LONG_REST),
+            (
+                lambda: MechagnomeSpeciesBuilder(MECHAGNOME_TOOLS),
+                "Built for Success",
+                RegainedOn.LONG_REST,
+            ),
+            (GoblinSpeciesBuilder, "Fury of the Small", RegainedOn.LONG_REST),
+            (WorgenSpeciesBuilder, "Darkflight", RegainedOn.LONG_REST),
+            (DwarfWarcraftSpeciesBuilder, "Stonecunning", RegainedOn.LONG_REST),
+            # Adrenaline Rush: "... when you finish a Short or Long Rest".
+            (
+                OrcWarcraftSpeciesBuilder,
+                "Adrenaline Rush",
+                RegainedOn.SHORT_OR_LONG_REST,
+            ),
+        ],
+    )
+    def test_proficiency_bonus_uses(
+        self, build, feature_name, regained, level, proficiency_bonus
+    ):
+        character = wow_character(build(), level=level)
+        feature = species_feature(character, feature_name)
+        assert feature.number_of_uses(character) == proficiency_bonus
+        assert feature.regained_on(character) == regained
+
+    @pytest.mark.parametrize(
+        "build, feature_name, regained",
+        [
+            # "Once you use this trait, you can't use it again until you
+            # finish a Long Rest."
+            (DracthyrSpeciesBuilder, "Draconic Flight", RegainedOn.LONG_REST),
+            (
+                lambda: ForsakenSpeciesBuilder(CreatureSize.MEDIUM),
+                "Touch of the Grave",
+                RegainedOn.LONG_REST,
+            ),
+            (OrcWarcraftSpeciesBuilder, "Relentless Endurance", RegainedOn.LONG_REST),
+            # "... until you finish a Short or Long Rest."
+            (
+                lambda: MechagnomeSpeciesBuilder(MECHAGNOME_TOOLS),
+                "Emergency Fail-Safe",
+                RegainedOn.SHORT_OR_LONG_REST,
+            ),
+            # Heroic Presence: "once, and you regain the ability to do so
+            # when you finish a Short or Long Rest."
+            (
+                lambda: DraeneiSpeciesBuilder(DraeneiLineage.DRAENEI, Ability.WISDOM),
+                "Heroic Presence",
+                RegainedOn.SHORT_OR_LONG_REST,
+            ),
+        ],
+    )
+    @pytest.mark.parametrize("level", [5, 17])
+    def test_once_per_rest_traits(self, build, feature_name, regained, level):
+        character = wow_character(build(), level=level)
+        feature = species_feature(character, feature_name)
+        assert feature.number_of_uses(character) == 1
+        assert feature.regained_on(character) == regained
+
+
+class TestWarcraftDefensesAndHitPoints:
+    def test_taunka_adds_one_armor_class_unarmored(self):
+        # Unarmored 10 + DEX 14 (+2) + Taunka's +1.
+        character = wow_character(
+            TaurenSpeciesBuilder(TaurenLineage.TAUNKA), dexterity=14
+        )
+        assert character.calculate_armor_class() == 13
+
+    def test_taunka_adds_one_armor_class_in_armor(self):
+        # "+1 bonus to Armor Class" has no armor condition. Chain Shirt 13
+        # + DEX 14 (+2, medium armor's max) + 1.
+        sources = wow_sources(TaurenSpeciesBuilder(TaurenLineage.TAUNKA), dexterity=14)
+        sources.add_effect(GrantArmorTraining([ArmorType.MEDIUM]))
+        sources.add_armor(Armor.ChainShirtArmor())
+        assert Character(sources).calculate_armor_class() == 16
+
+    @pytest.mark.parametrize(
+        "lineage", [TaurenLineage.MULGORE_TAUREN, TaurenLineage.HIGHMOUNTAIN_TAUREN]
+    )
+    def test_other_tauren_lineages_add_no_armor_class(self, lineage):
+        # Unarmored 10 + DEX 14 (+2).
+        character = wow_character(
+            TaurenSpeciesBuilder(lineage, Ability.STRENGTH), dexterity=14
+        )
+        assert character.calculate_armor_class() == 12
+
+    @pytest.mark.parametrize(
+        "level, expected_hp",
+        [
+            # Wizard, CON 10: 6 at level 1, +4 per later level; Dwarven
+            # Toughness adds 1 per level.
+            (1, 6 + 1),
+            (5, 6 + 4 * 4 + 5),
+            (20, 6 + 19 * 4 + 20),
+        ],
+    )
+    def test_dwarven_toughness(self, level, expected_hp):
+        character = wow_character(DwarfWarcraftSpeciesBuilder(), level=level)
+        assert character.calculate_hit_points() == expected_hp
+
+    def test_gnomish_cunning_advantage_on_mental_saves_only(self):
+        # Gnomish Cunning: "Advantage on Intelligence, Wisdom, and Charisma
+        # saving throws".
+        character = wow_character(GnomeWarcraftSpeciesBuilder())
+        advantaged = {a for a in Ability if character.has_advantage_in_saving_throw(a)}
+        assert advantaged == {Ability.INTELLIGENCE, Ability.WISDOM, Ability.CHARISMA}
+
+    @pytest.mark.parametrize(
+        "species_id",
+        [
+            "elf_high_elf",  # Fey Ancestry: only vs the Charmed condition
+            "goblin",  # Fey Ancestry
+            "forsaken_medium",  # Will of the Forsaken: Charmed or Frightened
+            "mechagnome",  # Mechanical Nature: Paralyzed or Poisoned
+            "earthen",  # Earthen Resilience: Poisoned
+            "dwarf",  # Dwarven Resilience: Poisoned
+        ],
+    )
+    def test_condition_save_advantage_is_not_blanket(self, species_id):
+        # These give Advantage only on saves against a condition, never on
+        # every save of an ability.
+        character = wow_character(WOW_SPECIES[species_id].build())
+        assert not any(character.has_advantage_in_saving_throw(a) for a in Ability)
+
+
+NON_HUMANOID_WOW_SPECIES = {
+    "dracthyr": CreatureType.DRAGON,  # "Creature Type: Dragon"
+    "forsaken_medium": CreatureType.UNDEAD,  # "Creature Type: Undead"
+    "forsaken_small": CreatureType.UNDEAD,
+    "mechagnome": CreatureType.CONSTRUCT,  # "Creature Type: Construct"
+}
+
+
+def declared_creature_types(character: Character) -> set[CreatureType]:
+    """The creature types the character's features say it is. None of them
+    means Humanoid, which the combat gates assume for a player."""
+    declared = set()
+    for feature in character.iter_features_with_extensions():
+        if feature.creature_type is not None:
+            declared.add(feature.creature_type)
+    return declared
+
+
+class TestWarcraftCreatureType:
+    @pytest.mark.parametrize(
+        "species_id",
+        [i for i in WOW_IDS if i not in NON_HUMANOID_WOW_SPECIES],
+    )
+    def test_humanoid_species_declare_no_other_type(self, species_id):
+        # Every other Warcraft species' traits say "Creature Type: Humanoid".
+        character = wow_character(WOW_SPECIES[species_id].build())
+        assert declared_creature_types(character) <= {CreatureType.HUMANOID}
+
+    # DI-163: these declared no type, so the combat gates took them for a
+    # Humanoid (Hold Person held them; Turn Undead skipped a Forsaken).
+    @pytest.mark.parametrize("species_id", list(NON_HUMANOID_WOW_SPECIES))
+    def test_non_humanoid_species_declare_their_type(self, species_id):
+        character = wow_character(WOW_SPECIES[species_id].build())
+        assert declared_creature_types(character) == {
+            NON_HUMANOID_WOW_SPECIES[species_id]
+        }
+
+
+class TestNonHumanoidSpeciesCreatureType:
+    """The Eberron and Ravenloft species whose traits name a creature type
+    other than Humanoid (species.txt), the same gap as DI-163."""
+
+    @pytest.mark.parametrize(
+        "builder, creature_type",
+        [
+            pytest.param(
+                lambda: ChangelingSpeciesBuilder(
+                    size=CreatureSize.MEDIUM,
+                    instinct_skills=[Skill.DECEPTION, Skill.INSIGHT],
+                ),
+                CreatureType.FEY,  # "Creature Type: Fey"
+                id="changeling",
+            ),
+            pytest.param(
+                lambda: HexbloodSpeciesBuilder(
+                    size=CreatureSize.MEDIUM, spell_casting_ability=Ability.WISDOM
+                ),
+                CreatureType.FEY,  # "Creature Type: Fey"
+                id="hexblood",
+            ),
+            pytest.param(
+                KalashtarSpeciesBuilder,
+                CreatureType.ABERRATION,  # "Creature Type: Aberration"
+                id="kalashtar",
+            ),
+            pytest.param(
+                lambda: WarforgedSpeciesBuilder(skill=Skill.PERCEPTION),
+                CreatureType.CONSTRUCT,  # "Creature Type: Construct"
+                id="warforged",
+            ),
+        ],
+    )
+    def test_declares_its_type(self, builder, creature_type):
+        character = wow_character(builder())
+        assert declared_creature_types(character) == {creature_type}
