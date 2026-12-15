@@ -9,7 +9,7 @@ New 2024 content found by the `new-content-check` skill on 2026-12-15:
 | Spell (level 3) | Chilling Fog | `spell:chilling-fog` |
 | Spell (level 4) | Conjure Vermin | `spell:conjure-vermin` |
 
-**Status (2026-12-15):** done. The only follow-up left is the summon-framework step below. The spells were committed and pushed as `79287db7`; the subclass and baseline are in the second commit.
+**Status (2026-12-15):** done. The swarm familiar's combat effects wait for summon-framework step S5.8. The spells were committed and pushed as `79287db7`; the subclass and baseline are in the second commit.
 
 **Running beside the clean-code refactor.** Another agent is changing `Combat/` and `tests/` at the same time (including `tests/snapshots/picker_rows/`). So agents on this plan treat those folders as off-limits, and snapshots are regenerated only with a `-k` filter for the new build, never with a blanket `UPDATE_SNAPSHOTS=1`.
 
@@ -48,4 +48,4 @@ New 2024 content found by the `new-content-check` skill on 2026-12-15:
 ## Follow-ups
 
 - ~~**`caster_described_spells.json` stale.**~~ Fixed once the clean-code agent's `UntilTurn` work landed (`60431de7`): regenerated with `-k test_every_described_spell`. The diff adds the three new spells' rows (117 lines) and removes nothing.
-- **Summon framework:** the plan has no step for Circle of Vermin's swarm familiar forms (Swarm of Bats/Rats/Piranhas with Biting Menace, Underfoot, Greater Vigor, Vile Bites and Biting Assault). It belongs under Phase 5 modifiers, next to S5.4 (extra familiar forms). Until then the three summon-boosting features stay `None`.
+- ~~**Summon framework.**~~ Added as step S5.8 in `Notes/summon-framework-plan.md` (the swarm familiar forms and their traits, after S4.5 and S5.4). Vermin Companions, Strengthened Swarm and Vermin Dominion get their combat effects there.

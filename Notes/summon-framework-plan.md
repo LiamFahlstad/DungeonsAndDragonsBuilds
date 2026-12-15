@@ -540,6 +540,18 @@ Each is a `summons()` override around the feature's existing `_build_*`.
 - [ ] **S5.6** Durable Summons (Conjurer 6).
 - [ ] **S5.7** Splintered Summons (Conjurer 14): the cast-time prompt
   (3.3).
+- [ ] **S5.8** Circle of Vermin's swarm familiar (2024 Druid, December 2026
+  drop; `CharacterContent/Features/SubClassFeatures/Druid/DruidVerminFeatures.py`).
+  Vermin Companions (3) adds Swarm of Bats, Swarm of Rats and Swarm of
+  Piranhas as forms for the familiar that Wild Companion casts, which is like
+  S5.4's extra forms. While a swarm form is summoned, it gains Biting Menace
+  (1d10 Piercing to a creature whose space it is in as it ends its turn) and
+  Underfoot (Difficult Terrain for enemies within 5 ft). Strengthened Swarm
+  (6) adds +3 × Druid level HP, +Wis modifier AC and Necrotic as a choice for
+  Biting Menace, plus the druid's Climb Speed while the swarm is summoned.
+  Vermin Dominion (14) adds a Strength save or Prone on Biting Menace, plus
+  the druid's B/P/S Resistance while Vermin Protectors is active. All three
+  features' `combat_effects()` are `None` until then. After S4.5 and S5.4.
 
 ### Later (not scheduled)
 
@@ -791,6 +803,9 @@ them up.
   `CharacterContent/Summons/SpellSummons.py`.
   `tests/test_spell_summons.py` checks that an override gets the copy's
   casting ability and that every class with one is Summon-tagged.
+- 2026-12-15: S5.8 added: the Circle of Vermin swarm familiar (December 2026
+  drop). Conjure Vermin, from the same drop, is not a summon step: like
+  2024 Conjure Animals, its swarm is an area with no stat block.
 
 ## Appendix A. Spell classification
 
