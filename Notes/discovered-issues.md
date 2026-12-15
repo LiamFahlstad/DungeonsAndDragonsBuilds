@@ -496,18 +496,6 @@ Running python -m Combat.Tools.generate_monsters and then Black on the output (2
 **History**
 - 2026-12-10 main session (Claude Opus 5.5): found
 
-### DI-158 · combat_effects.py draft crashes on an upcast Dice: draft_entry tests upcast[index] for truth
-- **Status:** open
-- **Area:** spell-combat-effects
-- **Where:** `.claude/skills/combat-effects/combat_effects.py:254`
-
-python .claude/skills/combat-effects/combat_effects.py draft --level 1 --out <dir> raises TypeError: Dice('1d6') has no truth value (Core/Dice.py __bool__), at 'if upcast and upcast[index]:'. eo._upcast_dice returns Dice (or None) per damage roll, and Dice refuses bool(). Same at HEAD 15bce80c; found while checking clean-code Tools step 7. Fix: 'if upcast and upcast[index] is not None:' (check what _upcast_dice gives for a roll that doesn't scale: None, or a zero Dice, then .is_zero).
-
-**History**
-- 2026-12-13 main-session: found
-- 2026-12-14 code-reviewer: Also crashes for a cantrip, before the upcast check: 'draft --name "Ray of Frost"' raises AttributeError: 'Dice' object has no attribute 'split' at draft_entry's 'part["dice"].split()[0]' (combat_effects.py:304 at 5409803c, 299 at 2bda19df). Same at both refs, so not the Picker clean-up's.
-- 2026-12-15 main-session: A second crash, before the upcast one: 'draft --name "Color Spray"' raises KeyError: <Ability.CONSTITUTION> at draft_entry's _SHORT_ABILITY[text.ability] (combat_effects.py:248): EffectText.ability is an Ability since 1ff54429, and _SHORT_ABILITY is keyed by short name. Fix: text.ability.value.
-
 ### DI-159 · Combat UI: a Grappled creature dragged into a kept area is logged as entering it twice, the second time as 'moved onto'
 - **Status:** open
 - **Area:** combat-simulator
@@ -1798,6 +1786,20 @@ Since 32ed44fc (clean-code loose step 4a) feature_summons returns SummonSource(f
 **History**
 - 2026-12-13 code-reviewer: found
 - 2026-12-13 main-session: marked fixed; find_summon reads source.feature and source.spec; fixed in 'run-apps screenshot --summon reads SummonSource by field (DI-157)'
+
+### DI-158 · combat_effects.py draft crashes on an upcast Dice: draft_entry tests upcast[index] for truth
+- **Status:** fixed · 2026-12-15 · uncommitted
+- **Area:** spell-combat-effects
+- **Where:** `.claude/skills/combat-effects/combat_effects.py:254`
+
+python .claude/skills/combat-effects/combat_effects.py draft --level 1 --out <dir> raises TypeError: Dice('1d6') has no truth value (Core/Dice.py __bool__), at 'if upcast and upcast[index]:'. eo._upcast_dice returns Dice (or None) per damage roll, and Dice refuses bool(). Same at HEAD 15bce80c; found while checking clean-code Tools step 7. Fix: 'if upcast and upcast[index] is not None:' (check what _upcast_dice gives for a roll that doesn't scale: None, or a zero Dice, then .is_zero).
+
+**History**
+- 2026-12-13 main-session: found
+- 2026-12-14 code-reviewer: Also crashes for a cantrip, before the upcast check: 'draft --name "Ray of Frost"' raises AttributeError: 'Dice' object has no attribute 'split' at draft_entry's 'part["dice"].split()[0]' (combat_effects.py:304 at 5409803c, 299 at 2bda19df). Same at both refs, so not the Picker clean-up's.
+- 2026-12-15 main-session: A second crash, before the upcast one: 'draft --name "Color Spray"' raises KeyError: <Ability.CONSTITUTION> at draft_entry's _SHORT_ABILITY[text.ability] (combat_effects.py:248): EffectText.ability is an Ability since 1ff54429, and _SHORT_ABILITY is keyed by short name. Fix: text.ability.value.
+- 2026-12-15 main-session: marked in-progress
+- 2026-12-15 main-session: marked fixed; draft_entry fixed: save_ability is text.ability.value; damage and Hit Point amounts go into the to_dict() data as text (str(Dice)), and an upcast or a gain's upcast is tested 'is not None'. 'draft --level N' runs for every level 0-9, and the level-1 draft file compiles (60 drafts).
 
 ## Won't fix
 

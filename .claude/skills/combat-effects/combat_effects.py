@@ -245,7 +245,7 @@ def draft_entry(spell) -> tuple[list, list[str]]:
         effect["roll"] = "attack"
     elif text.ability is not None:
         effect["roll"] = "save"
-        effect["save_ability"] = _SHORT_ABILITY[text.ability]
+        effect["save_ability"] = text.ability.value
         if text.half_on_save:
             effect["half_on_success"] = True
         if text.repeat_save:
@@ -253,11 +253,13 @@ def draft_entry(spell) -> tuple[list, list[str]]:
     upcast = upcast_dice(text.damage, text.upgrades) if spell.level else ()
     damage = []
     for index, roll in enumerate(text.damage):
-        part: dict = {"dice": roll.dice, "damage_type": roll.damage_type}
+        # to_dict() data: an amount is its text.
+        part: dict = {"dice": str(roll.dice), "damage_type": roll.damage_type}
         if roll.damage_type is None:
             part["choices"] = []
-        if upcast and upcast[index]:
-            part["upcast"] = upcast[index]
+        more = upcast[index] if upcast else None
+        if more is not None:
+            part["upcast"] = str(more)
         if text.adds_modifier:
             part["add_modifier"] = True
         damage.append(part)
@@ -274,9 +276,9 @@ def draft_entry(spell) -> tuple[list, list[str]]:
     gain = text.gain  # the combat UI's own reading of healing
     if gain is not None and not damage:
         key = "temp_hp" if gain.temporary else "healing"
-        effect[key] = {"dice": gain.dice}
-        if gain.upcast:
-            effect[key]["upcast"] = gain.upcast
+        effect[key] = {"dice": str(gain.dice)}
+        if gain.upcast is not None:
+            effect[key]["upcast"] = str(gain.upcast)
         if gain.add_modifier:
             effect[key]["add_modifier"] = True
     if text.condition:
