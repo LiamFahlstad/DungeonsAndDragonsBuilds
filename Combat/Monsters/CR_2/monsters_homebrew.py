@@ -416,8 +416,11 @@ class HaratCR2(ExtendedCombatantData):
 class GreypawCR2(ExtendedCombatantData):
     """Greypaw's second tier (CR 2), between GreypawCR1 (CR 1, built on the
     official Dire Wolf) and GreypawCR3 (CR 3). New at this tier: Multiattack
-    (two Bites) and the Bite's knock-Prone rider. Bloodied Frenzy and the
-    heavier 2d8 Bite come at CR 3."""
+    (two Bites) and the Bite's knock-Prone rider, the Hold for the Axe bonus
+    action that pins a creature the Bite knocked Prone, and the Stonehill
+    Guardian reaction that takes a dwarf ally's damage. Bloodied Frenzy and
+    the heavier 2d8 Bite come at CR 3. Greypaw is a party ally, so he is
+    allowed more than the usual 4 abilities (the user, 2026-12-16)."""
 
     def __init__(self):
         super().__init__(
@@ -488,8 +491,30 @@ class GreypawCR2(ExtendedCombatantData):
                     ),
                 ),
             ],
-            bonus_actions=[],
-            reactions=[],
+            bonus_actions=[
+                MonsterAbility(
+                    name="Hold for the Axe",
+                    description="Strength Saving Throw: DC 12, one Medium or smaller creature within 5 feet of Greypaw that has the Prone condition. Failure: The target has the Grappled condition (escape DC 12).",
+                    combat_effects=(
+                        CombatEffect(
+                            roll=EffectRoll.SAVE,
+                            save_ability=Ability.STRENGTH,
+                            dc=12,
+                            conditions=(CombatCondition(Condition.GRAPPLED),),
+                            notes=(
+                                "Only a Medium or smaller creature that has the Prone condition",
+                                "Also: The target has the Grappled condition (escape DC 12)",
+                            ),
+                        ),
+                    ),
+                ),
+            ],
+            reactions=[
+                MonsterAbility(
+                    name="Stonehill Guardian",
+                    description="Trigger: An attack roll hits a Dwarf ally within 5 feet of Greypaw. Response: Greypaw throws himself into the blow and takes all of the attack's damage instead of the ally. Any other effect of the hit still applies to the ally.",
+                ),
+            ],
             legendary_actions=[],
             legendary_resistances=0,
             lair_actions=[],

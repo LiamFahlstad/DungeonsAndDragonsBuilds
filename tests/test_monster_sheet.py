@@ -107,7 +107,6 @@ def test_traits_and_actions_are_listed_with_their_text(greypaw_sheet):
 
 
 def test_sections_without_entries_are_left_out(greypaw_sheet):
-    assert "<h2>Reactions</h2>" not in greypaw_sheet
     assert "<h2>Legendary Actions</h2>" not in greypaw_sheet
     assert "<h2>Spell Slots</h2>" not in greypaw_sheet
 
