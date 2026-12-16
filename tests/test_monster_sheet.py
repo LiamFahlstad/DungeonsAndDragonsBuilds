@@ -12,6 +12,7 @@ rules, worked by hand:
   save DC of 20.
 - Lich (CR 21): immune to Charmed, Exhaustion, Frightened, Paralyzed and
   Poisoned.
+- Goblin Warrior (CR 1/4): HP 10, worth 50 XP each.
 """
 
 import pytest
@@ -19,14 +20,20 @@ import pytest
 from Combat.Monsters.CR_3.monsters_homebrew import GreypawCR3
 from Combat.Monsters.CR_17.monsters import AdultRedDragon
 from Combat.Monsters.CR_21.monsters import Lich
-from Presentation.MonsterSheetWriter import monster_sheet_html, write_monster_sheet
+from Combat.Encounters.campaigns import SCENARIO_CAMPAIGNS
+from Combat.Monsters.CR_0.monsters import GoblinWarrior
 from Combat.Monsters.catalog import catalog_monsters
-from RunMonsterSheets import matching
+from Presentation.MonsterSheetWriter import (
+    SheetCreatures,
+    monster_sheet_html,
+    write_monster_sheet,
+)
+from RunMonsterSheets import SheetRequestError, encounter_sheets, matching
 
 
 @pytest.fixture(scope="module")
 def greypaw_sheet() -> str:
-    return monster_sheet_html(GreypawCR3())
+    return monster_sheet_html(SheetCreatures(GreypawCR3()))
 
 
 def test_overview_tiles_show_the_stat_block(greypaw_sheet):
@@ -121,12 +128,12 @@ def test_a_monster_that_makes_death_saves_gets_the_tracker():
     # No catalog monster makes Death Saves; an important NPC would.
     greypaw = GreypawCR3()
     greypaw.death_saves = True
-    sheet = monster_sheet_html(greypaw)
+    sheet = monster_sheet_html(SheetCreatures(greypaw))
     assert _tracker("Death Saves") in sheet
 
 
 def test_legendary_monster():
-    sheet = monster_sheet_html(AdultRedDragon())
+    sheet = monster_sheet_html(SheetCreatures(AdultRedDragon()))
     assert "XP 18,000" in sheet
     assert "<span class='stat-tile-value'>+6</span>" in sheet
     assert "<h2>Legendary Actions</h2>" in sheet
@@ -136,7 +143,7 @@ def test_legendary_monster():
 
 
 def test_daily_uses_get_a_box_each():
-    sheet = monster_sheet_html(AdultRedDragon())
+    sheet = monster_sheet_html(SheetCreatures(AdultRedDragon()))
     legendary_resistance = sheet.split("Legendary Resistance (3/Day", 1)[1]
     legendary_resistance = legendary_resistance.split("</div>\n</div>", 1)[0]
     assert legendary_resistance.count('class="slot-box"') == 3
@@ -144,7 +151,7 @@ def test_daily_uses_get_a_box_each():
 
 
 def test_a_recharge_gets_one_box_and_says_when_it_comes_back():
-    sheet = monster_sheet_html(AdultRedDragon())
+    sheet = monster_sheet_html(SheetCreatures(AdultRedDragon()))
     fire_breath = sheet.split("Fire Breath (Recharge", 1)[1]
     fire_breath = fire_breath.split("</div>\n</div>", 1)[0]
     assert fire_breath.count('class="slot-box"') == 1
@@ -152,7 +159,7 @@ def test_a_recharge_gets_one_box_and_says_when_it_comes_back():
 
 
 def test_condition_immunities_are_struck_from_the_conditions_grid():
-    sheet = monster_sheet_html(Lich())
+    sheet = monster_sheet_html(SheetCreatures(Lich()))
     assert (
         "<span class='status-chip status-chip-immune'>Charmed <em>immune</em></span>"
         in sheet
@@ -161,12 +168,12 @@ def test_condition_immunities_are_struck_from_the_conditions_grid():
 
 
 def test_an_exhaustion_immune_monster_has_no_exhaustion_boxes():
-    sheet = monster_sheet_html(Lich())
+    sheet = monster_sheet_html(SheetCreatures(Lich()))
     assert _tracker("Exhaustion") not in sheet
 
 
 def test_write_monster_sheet_names_the_file_after_the_monster(tmp_path):
-    path = write_monster_sheet(GreypawCR3(), tmp_path)
+    path = write_monster_sheet(SheetCreatures(GreypawCR3()), tmp_path)
     assert path == tmp_path / "greypaw.html"
     assert "<title>Greypaw</title>" in path.read_text(encoding="utf-8")
 
@@ -189,3 +196,73 @@ def test_exact_finds_only_the_whole_name(monsters):
 def test_catalog_holds_official_and_homebrew_monsters(monsters):
     names = {m.combatant_type for m in monsters}
     assert {"Adult Red Dragon", "Greypaw (Young)"} <= names
+
+
+# ── Group sheets ─────────────────────────────────────────────────────────────
+
+
+@pytest.fixture(scope="module")
+def goblins_sheet() -> str:
+    return monster_sheet_html(SheetCreatures(GoblinWarrior(), count=3))
+
+
+def test_a_group_sheet_is_titled_with_its_count(goblins_sheet):
+    assert "<h1>Goblin Warrior ×3</h1>" in goblins_sheet
+    assert "XP 50 each" in goblins_sheet
+
+
+def test_a_group_has_a_roster_row_per_creature_instead_of_the_hp_tile(goblins_sheet):
+    for number in (1, 2, 3):
+        assert f"<td class='roster-name'>Goblin Warrior {number}</td>" in goblins_sheet
+    assert "<td class='roster-name'>Goblin Warrior 4</td>" not in goblins_sheet
+    assert goblins_sheet.count("<span class='roster-max'>10</span>") == 3
+    assert "hp-slash" not in goblins_sheet.split("<h2>Overview</h2>", 1)[1]
+
+
+def test_a_group_has_a_numbered_box_per_creature_for_each_condition(goblins_sheet):
+    grid = goblins_sheet.split(
+        "<div class='conditions-grid conditions-grid-group'>", 1
+    )[1].split("</div>", 1)[0]
+    blinded = grid.split("Blinded", 1)[0].rsplit("<span class='status-chip'>", 1)[1]
+    assert blinded.count("pen-box") == 3
+
+
+def test_a_group_has_a_set_of_use_boxes_per_creature():
+    sheet = monster_sheet_html(SheetCreatures(AdultRedDragon(), count=2))
+    fire_breath = sheet.split("Fire Breath (Recharge", 1)[1]
+    fire_breath = fire_breath.split("</div></div>\n</div>", 1)[0]
+    assert fire_breath.count("group-uses-creature") == 2
+    assert fire_breath.count('class="slot-box"') == 2
+    legendary = sheet.split("<h2>Legendary Actions</h2>", 1)[1].split(
+        "monster-ability", 1
+    )[0]
+    assert legendary.count('class="slot-box"') == 2 * 3
+
+
+def test_a_named_group_numbers_its_creatures_by_that_name():
+    creatures = SheetCreatures(GoblinWarrior(), count=2, name="Goblin Warrior A")
+    assert creatures.names == ["Goblin Warrior A 1", "Goblin Warrior A 2"]
+    assert creatures.file_name == "goblin_warrior_a_x2.html"
+    assert "Goblin Warrior: Small" in monster_sheet_html(creatures)
+
+
+def test_a_sheet_tracks_at_least_one_creature():
+    with pytest.raises(ValueError):
+        SheetCreatures(GoblinWarrior(), count=0)
+
+
+def test_an_encounter_gives_a_sheet_per_monster_line():
+    """Each monster line of the encounter's config, with its count and name."""
+    campaign = SCENARIO_CAMPAIGNS["goblin_warband_ambush"]
+    (encounter,) = [
+        e for e in campaign.config.encounters if e.id == "goblin_warband_ambush"
+    ]
+    sheets = encounter_sheets("goblin_warband_ambush")
+    assert [(s.base_name, s.count) for s in sheets] == [
+        (line.name, line.count) for line in encounter.monsters
+    ]
+
+
+def test_an_unknown_encounter_is_refused():
+    with pytest.raises(SheetRequestError):
+        encounter_sheets("no_such_encounter")

@@ -162,24 +162,40 @@ def death_saves_tracker_html() -> str:
     )
 
 
+def numbered_pen_boxes_html(count: int) -> str:
+    """`count` boxes with 1, 2, 3, ... under them: Exhaustion's levels, or a
+    box per creature on a group's sheet. (The CSS classes are named for
+    Exhaustion, their first use.)"""
+    return "".join(
+        f"<span class='exhaustion-level'>{PEN_BOX}"
+        f"<span class='exhaustion-num'>{number}</span></span>"
+        for number in range(1, count + 1)
+    )
+
+
 def exhaustion_tracker_html() -> str:
     """Six numbered boxes, one per Exhaustion level."""
-    boxes = "".join(
-        f"<span class='exhaustion-level'>{PEN_BOX}"
-        f"<span class='exhaustion-num'>{level}</span></span>"
-        for level in range(1, MAX_EXHAUSTION_LEVEL + 1)
-    )
+    boxes = numbered_pen_boxes_html(MAX_EXHAUSTION_LEVEL)
     return status_tracker_html(
         "Exhaustion", f"<span class='status-marks'>{boxes}</span>"
     )
 
 
-def conditions_grid_html(immune: Iterable[Condition] = ()) -> str:
-    """A box per condition (Exhaustion has its own tracker). A condition the
-    creature is immune to is struck through and marked, with no box."""
+def conditions_grid_html(immune: Iterable[Condition] = (), creatures: int = 1) -> str:
+    """A box per condition (Exhaustion has its own tracker), or with several
+    `creatures`, a numbered box per creature. A condition the creature is
+    immune to is struck through and marked, with no box."""
     immune_to = set(immune)
+    if creatures == 1:
+        boxes = PEN_BOX
+        grid_class = "conditions-grid"
+    else:
+        boxes = (
+            f"<span class='status-marks'>{numbered_pen_boxes_html(creatures)}</span>"
+        )
+        grid_class = "conditions-grid conditions-grid-group"
     parts = [
-        "<div class='conditions-grid'>\n",
+        f"<div class='{grid_class}'>\n",
         "<span class='status-tracker-label conditions-label'>Conditions</span>\n",
     ]
     for condition in Condition.list_sorted():
@@ -191,9 +207,7 @@ def conditions_grid_html(immune: Iterable[Condition] = ()) -> str:
                 f"{condition.value} <em>immune</em></span>\n"
             )
         else:
-            parts.append(
-                f"<span class='status-chip'>{PEN_BOX}{condition.value}</span>\n"
-            )
+            parts.append(f"<span class='status-chip'>{boxes}{condition.value}</span>\n")
     parts.append("</div>\n")
     return "".join(parts)
 

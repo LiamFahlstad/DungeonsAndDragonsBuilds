@@ -53,15 +53,19 @@ python RunItemSheets.py                  # every *_item_sheet() function in Buil
 python RunMonsterSheets.py Greypaw       # a printable sheet for every monster whose name holds "Greypaw"
 python RunMonsterSheets.py "Adult Red Dragon" Lich
 python RunMonsterSheets.py Wolf --exact  # only the monster called exactly "Wolf"
+python RunMonsterSheets.py "Goblin Warrior" --exact --count 3   # one sheet for three goblins
+python RunMonsterSheets.py --encounter goblin_warband_ambush     # a sheet per monster line of an encounter
 ```
 
 | Script | Output |
 |---|---|
 | `RunBuildGroups.py` | `Output/BuildGroups/Players (not Obmar)[_levelN]/`. The group is hardcoded to Curse of the Lich's party minus Obmar |
 | `RunItemSheets.py` | `Output/ItemSheets/…`. To add a sheet, add a function ending in `_item_sheet` to a module in `Builds/ItemSheets/` |
-| `RunMonsterSheets.py` | `Output/MonsterSheets/<name>.html`, one per monster, official or homebrew. A name matching more than 12 monsters is refused (be more specific, or `--exact`) |
+| `RunMonsterSheets.py` | `Output/MonsterSheets/<name>.html`, one per monster, official or homebrew (`<name>_x3.html` for a group); an encounter's in `Output/MonsterSheets/<encounter id>/`. A name matching more than 12 monsters is refused (be more specific, or `--exact`) |
 
 **Monster sheets** are laid out like the character sheets and made to be printed and marked during a fight: HP to fill in (with the Bloodied threshold), AC, Initiative and its score, Speed, CR with XP and Proficiency Bonus, Exhaustion (unless immune), Death Saves (only for a monster that makes them), Concentration (for a spellcaster), a Notes box, condition boxes (immunities struck through), ability tiles with saves, every skill, then its traits, actions, bonus actions, reactions and legendary actions, with a box per daily use, a box for a recharge and three for legendary actions per round. A simple monster fits on one page.
+
+**Group sheets** (`--count N`, or an encounter line with a `count`) print the stat block once for several identical monsters. A roster has a row per creature ("Goblin Warrior 1", numbered as the combat simulator numbers them) for its HP, Temp HP, Exhaustion, Concentration and Death Saves where they apply, and notes. Each condition and each limited use gets a numbered box per creature. `--encounter` takes an id from a campaign's `encounters.py` and writes its monsters, not its allies.
 
 ---
 

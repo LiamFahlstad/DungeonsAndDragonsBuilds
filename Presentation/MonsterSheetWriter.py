@@ -4,18 +4,24 @@ for conditions and Exhaustion (and Death Saves for a monster that makes
 them), ability tiles with saves, every skill, and each trait and action as a
 card with boxes for its recharge or daily uses.
 
+A group of identical monsters (three Goblin Warriors) shares one sheet: the
+stat block once, and a roster row per creature for its HP, Temp HP and
+trackers, with a numbered box per creature for each condition and use.
+
 For the short stat-block table that wild shapes and companions show on a
 character sheet, use CreatureStatBlocks.format_creature_stat_block instead."""
 
 import html
 import io
-from dataclasses import dataclass
 import re
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Optional
 
 from Core.Definitions import Ability, Condition, Skill, enum_text
 from Core.Rules import (
     LEGENDARY_ACTIONS_PER_ROUND,
+    MAX_EXHAUSTION_LEVEL,
     ability_modifier,
     bloodied_hit_points,
     cr_to_xp,
@@ -109,6 +115,94 @@ MONSTER_SHEET_CSS = """/* ── Monster sheets ──────────�
             border-bottom: 1px solid #c9b48e;
         }
 
+        /* A group's roster: a row per creature, tall enough to write in. */
+        table.monster-roster {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0 0 0.5rem 0;
+            font-size: 0.85rem;
+        }
+
+        table.monster-roster th {
+            font-size: 0.62rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #6a5636;
+            text-align: left;
+            padding: 2px 6px;
+            border-bottom: 2px solid #b89060;
+        }
+
+        table.monster-roster td {
+            padding: 6px 6px;
+            border-bottom: 1px solid #d8c8a8;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        table.monster-roster td.roster-notes {
+            width: 100%;
+        }
+
+        table.monster-roster .status-marks {
+            flex-wrap: nowrap;
+        }
+
+        .roster-name {
+            font-weight: 700;
+            color: #4a3020;
+        }
+
+        .roster-blank {
+            display: inline-block;
+            width: 2.4rem;
+            border-bottom: 1px solid #999;
+            margin-right: 0.2rem;
+        }
+
+        .roster-max {
+            font-weight: 700;
+        }
+
+        .roster-mark-label {
+            font-size: 0.7rem;
+            color: var(--muted-color);
+            margin: 0 0.2rem;
+        }
+
+        /* Wider cells: a condition's label beside a box per creature. */
+        .conditions-grid.conditions-grid-group {
+            grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+        }
+
+        /* A use box row per creature, each led by the creature's number. */
+        .group-uses {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.3rem 1.1rem;
+            max-width: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .group-uses-creature {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .group-uses-number {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #6a5636;
+        }
+
+        .group-uses .slot-box-group {
+            margin: 0;
+            padding: 0;
+        }
+
         @media print {
             .monster-subtitle {
                 margin-top: -0.2rem;
@@ -129,6 +223,52 @@ _STAT_BLOCK_LABEL = re.compile(
 
 
 @dataclass(frozen=True)
+class SheetCreatures:
+    """The creatures one sheet tracks: `count` of one stat block, called
+    `name` (numbered 1..count when there are several), or by the stat
+    block's name when `name` is None. More than one makes a group sheet."""
+
+    monster: ExtendedCombatantData
+    count: int = 1
+    name: Optional[str] = None
+
+    def __post_init__(self) -> None:
+        if self.count < 1:
+            raise ValueError(f"A sheet tracks at least one creature, not {self.count}")
+
+    @property
+    def base_name(self) -> str:
+        return self.name or self.monster.combatant_type
+
+    @property
+    def is_group(self) -> bool:
+        return self.count > 1
+
+    @property
+    def names(self) -> list[str]:
+        """Each creature's name: "Goblin Warrior 1", "Goblin Warrior 2", ...
+        as the combat simulator numbers an encounter's monsters."""
+        if not self.is_group:
+            return [self.base_name]
+        return [f"{self.base_name} {number}" for number in range(1, self.count + 1)]
+
+    @property
+    def title(self) -> str:
+        """ "Goblin Warrior ×3", or one monster's name."""
+        if not self.is_group:
+            return self.base_name
+        return f"{self.base_name} ×{self.count}"
+
+    @property
+    def file_name(self) -> str:
+        """ "goblin_warrior_x3.html", or "goblin_warrior.html" for one."""
+        stem = slugify_name(self.base_name)
+        if self.is_group:
+            stem = f"{stem}_x{self.count}"
+        return f"{stem}.html"
+
+
+@dataclass(frozen=True)
 class _AbilitySection:
     """One heading of the sheet's abilities ("Actions") with its cards, and
     what the stat block says before them, as HTML."""
@@ -138,43 +278,51 @@ class _AbilitySection:
     intro_html: str = ""
 
 
-def write_monster_sheet(monster: ExtendedCombatantData, folder: Path) -> Path:
-    """Write the monster's sheet to `folder`/<its name>.html and return the
-    path."""
+def write_monster_sheet(creatures: SheetCreatures, folder: Path) -> Path:
+    """Write the creatures' sheet to `folder`/creatures.file_name and return
+    the path."""
     folder.mkdir(parents=True, exist_ok=True)
-    path = folder / f"{slugify_name(monster.combatant_type)}.html"
-    path.write_text(monster_sheet_html(monster), encoding="utf-8")
+    path = folder / creatures.file_name
+    path.write_text(monster_sheet_html(creatures), encoding="utf-8")
     return path
 
 
-def monster_sheet_html(monster: ExtendedCombatantData) -> str:
-    """The monster's whole sheet as one HTML page."""
-    title = html.escape(monster.combatant_type)
+def monster_sheet_html(creatures: SheetCreatures) -> str:
+    """The creatures' whole sheet as one HTML page."""
+    monster = creatures.monster
     style = Html.render_style_block(
         Html.BASE_CHARACTER_SHEET_CSS, FEATURE_CARD_CSS, MONSTER_SHEET_CSS
     )
     body = "".join(
         [
-            _title_html(monster),
-            _overview_html(monster),
+            _title_html(creatures),
+            _overview_html(creatures),
             _abilities_and_skills_html(monster),
-            _spell_slots_html(monster),
-            *(_section_html(section) for section in _ability_sections(monster)),
+            _spell_slots_html(creatures),
+            *(
+                _section_html(section, creatures.count)
+                for section in _ability_sections(monster, creatures.count)
+            ),
         ]
     )
     return (
         "<!DOCTYPE html>\n<html>\n<head>\n<meta charset='utf-8'>\n"
-        f"<title>{title}</title>\n{style}\n</head>\n<body>\n{body}</body>\n</html>\n"
+        f"<title>{html.escape(creatures.title)}</title>\n{style}\n</head>\n"
+        f"<body>\n{body}</body>\n</html>\n"
     )
 
 
 # ── Title and overview ───────────────────────────────────────────────────────
 
 
-def _title_html(monster: ExtendedCombatantData) -> str:
+def _title_html(creatures: SheetCreatures) -> str:
+    monster = creatures.monster
+    subtitle = monster_type_text(monster)
+    if creatures.base_name != monster.combatant_type:
+        subtitle = f"{monster.combatant_type}: {subtitle}"
     parts = [
-        f"<h1>{html.escape(monster.combatant_type)}</h1>\n",
-        f"<p class='monster-subtitle'>{html.escape(monster_type_text(monster))}</p>\n",
+        f"<h1>{html.escape(creatures.title)}</h1>\n",
+        f"<p class='monster-subtitle'>{html.escape(subtitle)}</p>\n",
     ]
     if monster.description:
         parts.append(
@@ -183,32 +331,44 @@ def _title_html(monster: ExtendedCombatantData) -> str:
     return "".join(parts)
 
 
-def _overview_html(monster: ExtendedCombatantData) -> str:
+def _overview_html(creatures: SheetCreatures) -> str:
     """The tiles checked every round (HP, AC, Initiative, Speed, CR), the
-    trackers marked during the fight, then the rest of the stat block's
-    header as compact chips."""
+    trackers marked during the fight (a roster row per creature for a
+    group), then the rest of the stat block's header as compact chips."""
+    if creatures.is_group:
+        trackers = _roster_html(creatures) + _group_status_html(creatures)
+    else:
+        trackers = _status_section_html(creatures.monster)
     return (
         "<h2>Overview</h2>\n<div class='overview-section'>\n"
-        + _overview_tiles_html(monster)
-        + _status_section_html(monster)
-        + _details_html(monster)
+        + _overview_tiles_html(creatures)
+        + trackers
+        + _details_html(creatures.monster)
         + "</div>\n"
     )
 
 
-def _overview_tiles_html(monster: ExtendedCombatantData) -> str:
+def _overview_tiles_html(creatures: SheetCreatures) -> str:
+    """HP (on a group's roster instead), AC, Initiative, Speed, CR with its
+    XP (each, for a group) and Proficiency Bonus."""
+    monster = creatures.monster
     initiative = initiative_modifier(monster)
     speed = (
         f"{monster.speed_ground_ft} ft" if monster.speed_ground_ft is not None else "–"
     )
-    tiles = [
-        Html.hp_tile_html("HP", str(monster.hp)),
+    xp = f"XP {cr_to_xp(monster.cr):,}"
+    tiles = []
+    if creatures.is_group:
+        xp = f"{xp} each"
+    else:
+        tiles.append(Html.hp_tile_html("HP", str(monster.hp)))
+    tiles += [
         Html.stat_tile_html("AC", str(monster.ac), sub=html.escape(monster.ac_note)),
         Html.stat_tile_html(
             "Initiative", f"{initiative:+}", sub=f"Score {initiative_score(initiative)}"
         ),
         Html.stat_tile_html("Speed", speed),
-        Html.stat_tile_html("CR", monster.cr, sub=f"XP {cr_to_xp(monster.cr):,}"),
+        Html.stat_tile_html("CR", monster.cr, sub=xp),
         Html.stat_tile_html(
             "Prof. Bonus", f"{monster_proficiency_bonus(monster.cr):+}"
         ),
@@ -216,15 +376,28 @@ def _overview_tiles_html(monster: ExtendedCombatantData) -> str:
     return "<div class='overview-tiles'>\n" + "".join(tiles) + "</div>\n"
 
 
-def _status_section_html(monster: ExtendedCombatantData) -> str:
-    """Death Saves (only for a monster that makes them), Exhaustion (unless
-    it's immune), Concentration (for a spellcaster) and lines for notes,
-    then a box per condition it can get."""
-    immune = [
+def _condition_immunities(monster: ExtendedCombatantData) -> list[Condition]:
+    """The conditions it's immune to, leaving out a qualified immunity the
+    enum can't express ("Charmed (with Mind Blank)"), which is only shown."""
+    return [
         immunity
         for immunity in monster.condition_immunities or []
         if isinstance(immunity, Condition)
     ]
+
+
+def _concentration_html() -> str:
+    return (
+        f"<span class='status-marks'>{Html.PEN_BOX}"
+        "<span class='concentration-blank'></span></span>"
+    )
+
+
+def _status_section_html(monster: ExtendedCombatantData) -> str:
+    """Death Saves (only for a monster that makes them), Exhaustion (unless
+    it's immune), Concentration (for a spellcaster) and lines for notes,
+    then a box per condition it can get."""
+    immune = _condition_immunities(monster)
     trackers = []
     if monster.death_saves:
         trackers.append(Html.death_saves_tracker_html())
@@ -232,11 +405,7 @@ def _status_section_html(monster: ExtendedCombatantData) -> str:
         trackers.append(Html.exhaustion_tracker_html())
     if _casts_spells(monster):
         trackers.append(
-            Html.status_tracker_html(
-                "Concentration",
-                f"<span class='status-marks'>{Html.PEN_BOX}"
-                "<span class='concentration-blank'></span></span>",
-            )
+            Html.status_tracker_html("Concentration", _concentration_html())
         )
     trackers.append(
         Html.status_tracker_html(
@@ -250,6 +419,59 @@ def _status_section_html(monster: ExtendedCombatantData) -> str:
         + "".join(trackers)
         + "</div>\n"
         + Html.conditions_grid_html(immune)
+        + "</div>\n"
+    )
+
+
+def _roster_html(creatures: SheetCreatures) -> str:
+    """A row per creature of a group: its name, HP and Temp HP to fill in,
+    the trackers its stat block calls for, and room for notes."""
+    monster = creatures.monster
+    columns: list[tuple[str, str]] = [
+        (
+            "HP",
+            f"<span class='roster-blank'></span>/ <span class='roster-max'>{monster.hp}</span>",
+        ),
+        ("Temp", "<span class='roster-blank'></span>"),
+    ]
+    if Condition.EXHAUSTION not in _condition_immunities(monster):
+        columns.append(
+            (
+                "Exhaustion",
+                "<span class='status-marks'>"
+                f"{Html.numbered_pen_boxes_html(MAX_EXHAUSTION_LEVEL)}</span>",
+            )
+        )
+    if monster.death_saves:
+        circles = Html.PEN_CIRCLE * 3
+        columns.append(
+            (
+                "Death Saves",
+                f"<span class='roster-mark-label'>S</span>{circles}"
+                f"<span class='roster-mark-label'>F</span>{circles}",
+            )
+        )
+    if _casts_spells(monster):
+        columns.append(("Concentration", _concentration_html()))
+    header = "".join(f"<th>{label}</th>" for label, _ in columns)
+    cells = "".join(f"<td>{cell}</td>" for _, cell in columns)
+    rows = "".join(
+        f"<tr><td class='roster-name'>{html.escape(name)}</td>{cells}"
+        "<td class='roster-notes'></td></tr>\n"
+        for name in creatures.names
+    )
+    return (
+        "<table class='monster-roster'>\n"
+        f"<tr><th>Creature</th>{header}<th>Notes</th></tr>\n{rows}</table>\n"
+    )
+
+
+def _group_status_html(creatures: SheetCreatures) -> str:
+    """A numbered box per creature for each condition it can get."""
+    immune = _condition_immunities(creatures.monster)
+    return (
+        "<div class='status-section'>\n"
+        + Html.conditions_grid_html(immune, creatures=creatures.count)
         + "</div>\n"
     )
 
@@ -368,12 +590,19 @@ def _skills_html(monster: ExtendedCombatantData) -> str:
     return "<div class='skills-columns'>\n" + "".join(entries) + "</div>\n"
 
 
-def _spell_slots_html(monster: ExtendedCombatantData) -> str:
-    if not monster.spell_slots:
+def _spell_slots_html(creatures: SheetCreatures) -> str:
+    """The slot boxes, a set per creature for a group."""
+    slots = creatures.monster.spell_slots
+    if not slots:
         return ""
-    slots = io.StringIO()
-    Html.write_slot_table(monster.spell_slots, slots, "Regained on: Long Rest")
-    return "<h2>Spell Slots</h2>\n" + slots.getvalue()
+    parts = ["<h2>Spell Slots</h2>\n"]
+    for name in creatures.names:
+        if creatures.is_group:
+            parts.append(f"<p class='roster-name'>{html.escape(name)}</p>\n")
+        table = io.StringIO()
+        Html.write_slot_table(slots, table, "Regained on: Long Rest")
+        parts.append(table.getvalue())
+    return "".join(parts)
 
 
 # ── Traits and actions ───────────────────────────────────────────────────────
@@ -381,14 +610,17 @@ def _spell_slots_html(monster: ExtendedCombatantData) -> str:
 
 def _all_abilities(monster: ExtendedCombatantData) -> list[MonsterAbility]:
     abilities: list[MonsterAbility] = []
-    for section in _ability_sections(monster):
+    for section in _ability_sections(monster, count=1):
         abilities.extend(section.abilities)
     return abilities
 
 
-def _ability_sections(monster: ExtendedCombatantData) -> list[_AbilitySection]:
+def _ability_sections(
+    monster: ExtendedCombatantData, count: int
+) -> list[_AbilitySection]:
     """The stat block's ability headings, in stat block order; a heading
-    with nothing under it is left out."""
+    with nothing under it is left out. `count` is how many creatures the
+    sheet tracks, for the legendary action boxes."""
     sections = [
         _AbilitySection("Traits", monster.traits or []),
         _AbilitySection("Actions", monster.actions or []),
@@ -397,7 +629,7 @@ def _ability_sections(monster: ExtendedCombatantData) -> list[_AbilitySection]:
         _AbilitySection(
             "Legendary Actions",
             monster.legendary_actions or [],
-            _legendary_actions_intro_html(),
+            _legendary_actions_intro_html(count),
         ),
         _AbilitySection("Lair Actions", monster.lair_actions or []),
         _AbilitySection("Mythic Actions", monster.mythic_actions or []),
@@ -405,49 +637,69 @@ def _ability_sections(monster: ExtendedCombatantData) -> list[_AbilitySection]:
     return [section for section in sections if section.abilities]
 
 
-def _legendary_actions_intro_html() -> str:
-    boxes = Html.render_slot_boxes(
-        LEGENDARY_ACTIONS_PER_ROUND,
-        current_formula="Regains all expended uses at the start of each of its turns.",
-    )
+def _legendary_actions_intro_html(count: int) -> str:
     return (
         "<p class='section-intro'>Immediately after another creature's turn, it "
         "can expend a use to take one of these actions.</p>\n"
-        "<div class='feature-stats'><span class='feature-stat-label'>Uses</span>"
-        f"<div class='feature-stat-value'>{boxes}</div></div>\n"
+        + _uses_panel_html(
+            LEGENDARY_ACTIONS_PER_ROUND,
+            count,
+            "Regains all expended uses at the start of each of its turns.",
+        )
     )
 
 
-def _section_html(section: _AbilitySection) -> str:
-    entries = "".join(_ability_html(ability) for ability in section.abilities)
+def _section_html(section: _AbilitySection, count: int) -> str:
+    entries = "".join(_ability_html(ability, count) for ability in section.abilities)
     return f"<h2>{section.title}</h2>\n{section.intro_html}{entries}"
 
 
-def _ability_html(ability: MonsterAbility) -> str:
+def _ability_html(ability: MonsterAbility, count: int) -> str:
     """The ability as a stat block writes it, its name running into its
-    text, with boxes under it to mark a recharge or a daily use spent."""
+    text, with boxes under it to mark a recharge or a daily use spent (a
+    set per creature when the sheet tracks `count` of them)."""
     text = description_to_html(html.escape(ability.description, quote=False))
     return (
         "<div class='monster-ability'>\n"
         f"<span class='monster-ability-name'>{html.escape(ability.name)}.</span>\n"
         + _STAT_BLOCK_LABEL.sub(r"<em>\1:</em>", text)
-        + _uses_html(ability)
+        + _uses_html(ability, count)
         + "</div>\n"
     )
 
 
-def _uses_html(ability: MonsterAbility) -> str:
+def _uses_html(ability: MonsterAbility, count: int) -> str:
     """A "Uses" panel for an ability with a recharge or uses per day; empty
     for one usable at will."""
-    rows = []
+    panels = []
     if ability.recharge is not None:
-        rows.append(Html.render_slot_boxes(1, current_formula=_recharge_note(ability)))
+        panels.append(_uses_panel_html(1, count, _recharge_note(ability)))
     if ability.per_day is not None:
-        rows.append(Html.render_slot_boxes(ability.per_day, regain_all_on="Long Rest"))
-    return "".join(
+        panels.append(
+            _uses_panel_html(ability.per_day, count, "Regain all on a Long Rest.")
+        )
+    return "".join(panels)
+
+
+def _uses_panel_html(boxes: int, count: int, note: str) -> str:
+    """A "Uses" panel: `boxes` boxes for each of `count` creatures, each set
+    led by the creature's number when there are several, then `note`."""
+    if count == 1:
+        marks = Html.render_slot_boxes(boxes, current_formula=note)
+    else:
+        sets = "".join(
+            "<span class='group-uses-creature'>"
+            f"<span class='group-uses-number'>{number}</span>"
+            f"{Html.render_slot_boxes(boxes)}</span>"
+            for number in range(1, count + 1)
+        )
+        marks = (
+            f"<div class='group-uses'>{sets}</div>\n"
+            f"<span class='slot-reset-label'>{note}</span>"
+        )
+    return (
         "<div class='feature-stats'><span class='feature-stat-label'>Uses</span>"
-        f"<div class='feature-stat-value'>{row}</div></div>\n"
-        for row in rows
+        f"<div class='feature-stat-value'>{marks}</div></div>\n"
     )
 
 
