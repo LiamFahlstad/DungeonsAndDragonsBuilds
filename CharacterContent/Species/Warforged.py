@@ -1,5 +1,5 @@
 from Model.Grants import Grants
-from Core.Definitions import Skill
+from Core.Definitions import Skill, Sourcebook
 from CharacterContent.Features.SpeciesFeatures import WarForgedFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder
 
@@ -11,6 +11,7 @@ class WarforgedSpeciesBuilder(SpeciesBuilder):
     ):
         super().__init__(
             name="WarForged",
+            source=Sourcebook.HEROES_OF_EBERRON,
         )
         self.skill = skill
 

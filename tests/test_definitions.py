@@ -2,13 +2,22 @@
 Tests for Core/Definitions.py - enums and constants for D&D mechanics.
 """
 
+import inspect
+import re
+from enum import Enum
+
+import Core.Definitions as Definitions
 from Core.Definitions import (
     Ability,
+    BardSubclass,
+    BardSubclass2014,
     Skill,
     CharacterClass,
     Species,
     SkillConfig,
     HomeBrewSkill,
+    Sourcebook,
+    Subclass,
 )
 from Core.Rules import MAX_ABILITY_MODIFIER, MAX_PROFICIENCY_BONUS
 
@@ -164,6 +173,30 @@ class TestSpeciesEnum:
         species_list = list(Species)
         assert Species.HUMAN in species_list
         assert Species.ORC in species_list
+
+
+class TestSubclassSource:
+    def test_every_subclass_enum_is_a_subclass_with_a_source(self):
+        subclass_enums = [
+            enum
+            for name, enum in inspect.getmembers(Definitions, inspect.isclass)
+            if issubclass(enum, Enum) and re.fullmatch(r"\w+Subclass(2014)?", name)
+        ]
+        assert len(subclass_enums) == 25  # 13 classes, all but Artificer twice
+        for enum in subclass_enums:
+            assert issubclass(enum, Subclass), enum.__name__
+            for member in enum:
+                assert isinstance(member.source, Sourcebook), member
+
+    def test_value_is_the_name_alone(self):
+        # College of Lore: 2024 Player's Handbook.
+        assert BardSubclass.LORE.value == "College of Lore"
+        assert BardSubclass("College of Lore") is BardSubclass.LORE
+        assert BardSubclass.LORE.source is Sourcebook.PLAYERS_HANDBOOK
+
+    def test_same_name_in_both_editions_keeps_each_source(self):
+        # College of Swords: Xanathar's Guide to Everything (2014 only).
+        assert BardSubclass2014.SWORD.source is Sourcebook.XANATHARS_GUIDE_TO_EVERYTHING
 
 
 class TestSkillConfig:

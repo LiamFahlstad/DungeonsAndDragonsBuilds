@@ -1,5 +1,5 @@
 from Model.Grants import Grants
-from Core.Definitions import Ability, CreatureSize
+from Core.Definitions import Ability, CreatureSize, Sourcebook
 from CharacterContent.Features.SpeciesFeatures import HexbloodFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder
 from CharacterContent.Spells import SpellClasses as Spells
@@ -13,6 +13,7 @@ class HexbloodSpeciesBuilder(SpeciesBuilder):
     ):
         super().__init__(
             name="Hexblood",
+            source=Sourcebook.THE_HORRORS_WITHIN,
         )
         self.size = size
         assert spell_casting_ability in [

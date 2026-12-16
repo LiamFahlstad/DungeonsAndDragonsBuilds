@@ -1,3 +1,4 @@
+from Core.Definitions import Sourcebook
 from Model.Grants import Grants
 from CharacterContent.Features.SpeciesFeatures import OrcFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder
@@ -9,6 +10,7 @@ class OrcSpeciesBuilder(SpeciesBuilder):
     ):
         super().__init__(
             name="Orc",
+            source=Sourcebook.PLAYERS_HANDBOOK,
         )
 
     def _grant(self, data: Grants) -> None:

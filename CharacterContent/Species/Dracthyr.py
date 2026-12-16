@@ -1,3 +1,4 @@
+from Core.Definitions import Sourcebook
 from CharacterContent.Features.SpeciesFeatures import DracthyrFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder, SpeciesGrants
 
@@ -6,6 +7,7 @@ class DracthyrSpeciesBuilder(SpeciesBuilder):
     def __init__(self):
         super().__init__(
             name="Dracthyr",
+            source=Sourcebook.WORLD_OF_WARCRAFT,
         )
 
     def _grant(self, data: SpeciesGrants) -> None:

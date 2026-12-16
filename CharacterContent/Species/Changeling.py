@@ -1,5 +1,5 @@
 from Model.Grants import Grants
-from Core.Definitions import CreatureSize, Skill
+from Core.Definitions import CreatureSize, Skill, Sourcebook
 from CharacterContent.Features.SpeciesFeatures import ChangelingFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder
 
@@ -12,6 +12,7 @@ class ChangelingSpeciesBuilder(SpeciesBuilder):
     ):
         super().__init__(
             name="Changeling",
+            source=Sourcebook.HEROES_OF_EBERRON,
         )
         self.size = size
         self.instinct_skills = instinct_skills

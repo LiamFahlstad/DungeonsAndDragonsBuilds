@@ -1,3 +1,4 @@
+from Core.Definitions import Sourcebook
 from Model.Grants import Grants
 import Core.Definitions as Definitions
 from CharacterContent.Features.CharacterFeats import OriginFeats
@@ -15,6 +16,7 @@ class HumanSpeciesBuilder(SpeciesBuilder):
         self.skill_proficiency = skill_proficiency
         super().__init__(
             name="Human",
+            source=Sourcebook.PLAYERS_HANDBOOK,
         )
 
     def _grant(self, data: Grants) -> None:

@@ -1,4 +1,4 @@
-from Core.Definitions import CreatureSize
+from Core.Definitions import CreatureSize, Sourcebook
 from CharacterContent.Features.SpeciesFeatures import ForsakenFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder, SpeciesGrants
 
@@ -13,6 +13,7 @@ class ForsakenSpeciesBuilder(SpeciesBuilder):
         self.size = size
         super().__init__(
             name="Forsaken",
+            source=Sourcebook.WORLD_OF_WARCRAFT,
         )
 
     def _grant(self, data: SpeciesGrants) -> None:

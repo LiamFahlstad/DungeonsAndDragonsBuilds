@@ -1,3 +1,4 @@
+from Core.Definitions import Sourcebook
 import Core.Definitions as Definitions
 from CharacterContent.Features.CharacterFeats import OriginFeats
 from CharacterContent.Features.SpeciesFeatures import HumanFeatures
@@ -26,6 +27,7 @@ class HumanWarcraftSpeciesBuilder(SpeciesBuilder):
         self.size = size
         super().__init__(
             name="Human (Warcraft)",
+            source=Sourcebook.WORLD_OF_WARCRAFT,
         )
 
     def _grant(self, data: SpeciesGrants) -> None:

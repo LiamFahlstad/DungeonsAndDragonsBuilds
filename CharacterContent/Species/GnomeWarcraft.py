@@ -1,3 +1,4 @@
+from Core.Definitions import Sourcebook
 from CharacterContent.Features.SpeciesFeatures import (
     GnomeFeatures,
     GnomeWarcraftFeatures,
@@ -15,6 +16,7 @@ class GnomeWarcraftSpeciesBuilder(SpeciesBuilder):
     def __init__(self):
         super().__init__(
             name="Gnome (Warcraft)",
+            source=Sourcebook.WORLD_OF_WARCRAFT,
         )
 
     def _grant(self, data: SpeciesGrants) -> None:
@@ -36,6 +38,7 @@ class MechagnomeSpeciesBuilder(SpeciesBuilder):
         self.tools = tools
         super().__init__(
             name="Mechagnome",
+            source=Sourcebook.WORLD_OF_WARCRAFT,
         )
 
     def _grant(self, data: SpeciesGrants) -> None:

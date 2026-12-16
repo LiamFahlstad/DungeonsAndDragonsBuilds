@@ -1,4 +1,4 @@
-from Core.Definitions import Ability, Skill
+from Core.Definitions import Ability, Skill, Sourcebook
 from CharacterContent.Features.SpeciesFeatures import ElfFeatures, ElfWarcraftFeatures
 from CharacterContent.Features.SpeciesFeatures.ElfWarcraftFeatures import (
     AzerothElvenLineage,
@@ -22,6 +22,7 @@ class ElfWarcraftSpeciesBuilder(SpeciesBuilder):
         self.spell_casting_ability = spell_casting_ability
         super().__init__(
             name="Elf (Warcraft)",
+            source=Sourcebook.WORLD_OF_WARCRAFT,
         )
 
     def _grant(self, data: SpeciesGrants) -> None:

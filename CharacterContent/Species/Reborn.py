@@ -1,5 +1,5 @@
 from Model.Grants import Grants
-from Core.Definitions import CreatureSize, DamageType, Skill
+from Core.Definitions import CreatureSize, DamageType, Skill, Sourcebook
 from CharacterContent.Features.SpeciesFeatures import RebornFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder
 
@@ -13,6 +13,7 @@ class RebornSpeciesBuilder(SpeciesBuilder):
     ):
         super().__init__(
             name="Reborn",
+            source=Sourcebook.THE_HORRORS_WITHIN,
         )
         self.size = size
         self.knowledge_skill = knowledge_skill

@@ -1,5 +1,5 @@
 from Model.Grants import Grants
-from Core.Definitions import CreatureSize, Skill
+from Core.Definitions import CreatureSize, Skill, Sourcebook
 from CharacterContent.Features.SpeciesFeatures import LupinFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder
 
@@ -12,6 +12,7 @@ class LupinSpeciesBuilder(SpeciesBuilder):
     ):
         super().__init__(
             name="Lupin",
+            source=Sourcebook.THE_HORRORS_WITHIN,
         )
         self.size = size
         self.werewolf_instincts_skill = werewolf_instincts_skill

@@ -1,5 +1,5 @@
 from Model.Grants import Grants
-from Core.Definitions import CreatureSize
+from Core.Definitions import CreatureSize, Sourcebook
 from CharacterContent.Features.SpeciesFeatures import KalashtarFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder
 
@@ -8,6 +8,7 @@ class KalashtarSpeciesBuilder(SpeciesBuilder):
     def __init__(self):
         super().__init__(
             name="Kalashtar",
+            source=Sourcebook.HEROES_OF_EBERRON,
         )
 
     def _grant(self, data: Grants) -> None:

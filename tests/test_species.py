@@ -19,8 +19,12 @@ never touch ability scores. Every builder here is written to the 2024 rule
 TestSpeciesNeverChangeAbilityScores asserts that directly.
 """
 
+import importlib
+import inspect
+import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from Core.Dice import Dice
 import pytest
@@ -76,6 +80,7 @@ from Core.Definitions import (
     DamageType,
     Sense,
     Skill,
+    Sourcebook,
 )
 from tests._grants import grant
 from Model.AbilityScores import AbilityScores
@@ -1719,3 +1724,106 @@ class TestNonHumanoidSpeciesCreatureType:
     def test_declares_its_type(self, builder, creature_type):
         character = wow_character(builder())
         assert declared_creature_types(character) == {creature_type}
+
+
+# ── Sourcebook ──────────────────────────────────────────────────────────────
+
+
+SPECIES_DIR = Path(__file__).resolve().parents[1] / "CharacterContent" / "Species"
+
+# Each species' "Source:" line in species.txt, by its section heading.
+SOURCE_BY_SECTION = {
+    section.casefold(): Sourcebook(source)
+    for section, source in re.findall(
+        r"^Home » Species » (.+)\nSource: (.+)$",
+        (SPECIES_DIR / "species.txt").read_text(encoding="utf-8"),
+        flags=re.MULTILINE,
+    )
+}
+
+# Builders named differently from their species.txt section.
+SECTION_OF_BUILDER_NAME = {
+    "Forest Gnome": "Gnome",
+    "Rock Gnome": "Gnome",
+    "Mechagnome": "Gnome (Warcraft)",
+}
+
+EVERY_SPECIES: list[Callable[[], SpeciesBuilder]] = [
+    lambda: AasimarSpeciesBuilder(),
+    lambda: ChangelingSpeciesBuilder(CreatureSize.MEDIUM, [Skill.DECEPTION]),
+    lambda: DhampirSpeciesBuilder(CreatureSize.MEDIUM),
+    lambda: DracthyrSpeciesBuilder(),
+    lambda: DraeneiSpeciesBuilder(DraeneiLineage.DRAENEI, Ability.WISDOM),
+    lambda: DragonbornSpeciesBuilder(DragonbornFeatures.DragonColor.RED),
+    lambda: DwarfSpeciesBuilder(),
+    lambda: DwarfWarcraftSpeciesBuilder(),
+    lambda: EarthenSpeciesBuilder(),
+    lambda: ElfSpeciesBuilder(ElvenLineage.HIGH_ELF, Skill.PERCEPTION),
+    lambda: ElfWarcraftSpeciesBuilder(
+        AzerothElvenLineage.BLOOD_ELF, Skill.PERCEPTION, Ability.INTELLIGENCE
+    ),
+    lambda: ForsakenSpeciesBuilder(CreatureSize.MEDIUM),
+    lambda: ForestGnomeSpeciesBuilder(Ability.INTELLIGENCE),
+    lambda: RockGnomeSpeciesBuilder(),
+    lambda: GnomeWarcraftSpeciesBuilder(),
+    lambda: MechagnomeSpeciesBuilder(MECHAGNOME_TOOLS),
+    lambda: GoblinSpeciesBuilder(),
+    lambda: GoliathSpeciesBuilder(GoliathFeatures.GiantAncestryType.HILL_GIANT),
+    lambda: HalflingSpeciesBuilder(),
+    lambda: HaranirSpeciesBuilder(),
+    lambda: HexbloodSpeciesBuilder(CreatureSize.MEDIUM, Ability.CHARISMA),
+    lambda: HumanSpeciesBuilder(OriginFeats.Tough(), Skill.PERCEPTION),
+    lambda: HumanWarcraftSpeciesBuilder(OriginFeats.Tough(), Skill.STEALTH),
+    lambda: KalashtarSpeciesBuilder(),
+    lambda: KhoravarSpeciesBuilder(
+        CreatureSize.MEDIUM, Skill.PERSUASION, Ability.CHARISMA
+    ),
+    lambda: LupinSpeciesBuilder(CreatureSize.MEDIUM, Skill.SURVIVAL),
+    lambda: OrcSpeciesBuilder(),
+    lambda: OrcWarcraftSpeciesBuilder(),
+    lambda: PandarenSpeciesBuilder(),
+    lambda: RebornSpeciesBuilder(
+        CreatureSize.MEDIUM, Skill.HISTORY, DamageType.NECROTIC
+    ),
+    lambda: ShifterSpeciesBuilder(
+        Skill.ACROBATICS, CreatureSize.MEDIUM, ShifterFeatures.ShiftForm.SWIFTSTRIDE
+    ),
+    lambda: TaurenSpeciesBuilder(TaurenLineage.TAUNKA),
+    lambda: TieflingSpeciesBuilder(FiendishLineage.ABYSSAL),
+    lambda: TrollSpeciesBuilder(TrollLineage.DARKSPEAR_TROLL),
+    lambda: VulperaSpeciesBuilder(),
+    lambda: WarforgedSpeciesBuilder(Skill.ATHLETICS),
+    lambda: WorgenSpeciesBuilder(),
+]
+
+
+def species_builder_classes() -> set[type[SpeciesBuilder]]:
+    """Every species builder class defined in CharacterContent/Species."""
+    classes = set()
+    for path in SPECIES_DIR.glob("*.py"):
+        module = importlib.import_module(f"CharacterContent.Species.{path.stem}")
+        for cls in vars(module).values():
+            if (
+                inspect.isclass(cls)
+                and issubclass(cls, SpeciesBuilder)
+                and cls is not SpeciesBuilder
+                and cls.__module__ == module.__name__
+            ):
+                classes.add(cls)
+    return classes
+
+
+class TestSpeciesSource:
+    def test_every_species_builder_is_checked(self):
+        checked = {type(build()) for build in EVERY_SPECIES}
+        assert species_builder_classes() == checked
+
+    @pytest.mark.parametrize(
+        "build", EVERY_SPECIES, ids=lambda build: type(build()).__name__
+    )
+    def test_source_is_the_one_species_txt_gives(
+        self, build: Callable[[], SpeciesBuilder]
+    ):
+        builder = build()
+        section = SECTION_OF_BUILDER_NAME.get(builder.name, builder.name)
+        assert builder.source == SOURCE_BY_SECTION[section.casefold()]

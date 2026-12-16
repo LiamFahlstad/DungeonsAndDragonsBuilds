@@ -1,4 +1,4 @@
-from Core.Definitions import Ability
+from Core.Definitions import Ability, Sourcebook
 from CharacterContent.Features.SpeciesFeatures import AasimarFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder, SpeciesGrants
 from CharacterContent.Spells import SpellClasses as Spells
@@ -8,6 +8,7 @@ class AasimarSpeciesBuilder(SpeciesBuilder):
     def __init__(self):
         super().__init__(
             name="Aasimar",
+            source=Sourcebook.PLAYERS_HANDBOOK,
         )
 
     def _grant(self, data: SpeciesGrants) -> None:

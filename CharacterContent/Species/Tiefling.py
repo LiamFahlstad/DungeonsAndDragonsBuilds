@@ -1,5 +1,6 @@
 from enum import Enum
 
+from Core.Definitions import Sourcebook
 from CharacterContent.Features.SpeciesFeatures import TieflingFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder, SpeciesGrants
 from CharacterContent.Spells import SpellClasses as Spells
@@ -19,6 +20,7 @@ class TieflingSpeciesBuilder(SpeciesBuilder):
         self.fiendish_lineage = fiendish_lineage
         super().__init__(
             name="Tiefling",
+            source=Sourcebook.PLAYERS_HANDBOOK,
         )
 
     def _grant(self, data: SpeciesGrants) -> None:

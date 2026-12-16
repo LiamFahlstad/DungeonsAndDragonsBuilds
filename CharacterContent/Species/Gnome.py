@@ -1,6 +1,6 @@
 from Model.Grants import Grants
 import Core.Definitions as Definitions
-from Core.Definitions import Ability
+from Core.Definitions import Ability, Sourcebook
 from CharacterContent.Features.SpeciesFeatures import GnomeFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder
 from CharacterContent.Spells import SpellClasses as Spells
@@ -14,6 +14,7 @@ class ForestGnomeSpeciesBuilder(SpeciesBuilder):
         self.spell_casting_ability = spell_casting_ability
         super().__init__(
             name="Forest Gnome",
+            source=Sourcebook.PLAYERS_HANDBOOK,
         )
 
     def _grant(self, data: Grants) -> None:
@@ -38,6 +39,7 @@ class RockGnomeSpeciesBuilder(SpeciesBuilder):
     ):
         super().__init__(
             name="Rock Gnome",
+            source=Sourcebook.PLAYERS_HANDBOOK,
         )
 
     def _grant(self, data: Grants) -> None:

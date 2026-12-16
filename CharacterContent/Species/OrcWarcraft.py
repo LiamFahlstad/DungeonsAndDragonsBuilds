@@ -1,3 +1,4 @@
+from Core.Definitions import Sourcebook
 from CharacterContent.Features.SpeciesFeatures import OrcFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder, SpeciesGrants
 
@@ -9,6 +10,7 @@ class OrcWarcraftSpeciesBuilder(SpeciesBuilder):
     def __init__(self):
         super().__init__(
             name="Orc (Warcraft)",
+            source=Sourcebook.WORLD_OF_WARCRAFT,
         )
 
     def _grant(self, data: SpeciesGrants) -> None:

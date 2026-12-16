@@ -1,6 +1,6 @@
 from enum import Enum
 
-from Core.Definitions import Ability
+from Core.Definitions import Ability, Sourcebook
 from CharacterContent.Features.SpeciesFeatures import TaurenFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder, SpeciesGrants
 from Model.Content.Feature import Feature
@@ -44,6 +44,7 @@ class TaurenSpeciesBuilder(SpeciesBuilder):
         self.lineage_feature = _lineage_feature(tauren_lineage, dc_ability)
         super().__init__(
             name="Tauren",
+            source=Sourcebook.WORLD_OF_WARCRAFT,
         )
 
     def _grant(self, data: SpeciesGrants) -> None:

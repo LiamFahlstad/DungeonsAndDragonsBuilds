@@ -125,6 +125,33 @@ class Species(str, Enum):
     DRAGONBORN = "Dragonborn"
 
 
+class Sourcebook(str, Enum):
+    """The published book a piece of content comes from, written as the
+    wiki's "Source:" line gives it (CharacterContent/Species/species.txt,
+    SourceTexts/SubclassTexts*/). The 2014 Player's Handbook and Dungeon
+    Master's Guide, which the 2014 wiki also calls plain "Player's Handbook"
+    and "Dungeon Master's Guide", say "(2014)"."""
+
+    PLAYERS_HANDBOOK = "Player's Handbook"
+    PLAYERS_HANDBOOK_2014 = "Player's Handbook (2014)"
+    DUNGEON_MASTERS_GUIDE_2014 = "Dungeon Master's Guide (2014)"
+    ARCANA_UNLEASHED = "Arcana Unleashed"
+    DDB_DROPS_OCTOBER_2026 = "D&D Beyond Drops - October 2026"
+    DDB_DROPS_DECEMBER_2026 = "D&D Beyond Drops - December 2026"
+    DRAGONLANCE_SHADOW_OF_THE_DRAGON_QUEEN = "Dragonlance: Shadow of the Dragon Queen"
+    EXPLORERS_GUIDE_TO_WILDEMOUNT = "Explorer's Guide to Wildemount"
+    FIZBANS_TREASURY_OF_DRAGONS = "Fizban's Treasury of Dragons"
+    FORGE_OF_THE_ARTIFICER = "Eberron - Forge of the Artificer"
+    HEROES_OF_EBERRON = "Eberron - Heroes of Eberron"
+    HEROES_OF_FAERUN = "Forgotten Realms - Heroes of Faerun"
+    SWORD_COAST_ADVENTURERS_GUIDE = "Sword Coast Adventurer's Guide"
+    TASHAS_CAULDRON_OF_EVERYTHING = "Tasha's Cauldron of Everything"
+    THE_HORRORS_WITHIN = "Ravenloft - The Horrors Within"
+    VAN_RICHTENS_GUIDE_TO_RAVENLOFT = "Van Richten's Guide to Ravenloft"
+    WORLD_OF_WARCRAFT = "World of Warcraft"
+    XANATHARS_GUIDE_TO_EVERYTHING = "Xanathar's Guide to Everything"
+
+
 ###### ABILITIES AND SKILLS ######
 
 
@@ -250,33 +277,48 @@ def combine_roll_conditions(conditions) -> DiceRollCondition:
     return DiceRollCondition.ADVANTAGE if advantage else DiceRollCondition.DISADVANTAGE
 
 
-class ArtificerSubclass(str, Enum):
-    ALCHEMIST = "Alchemist"
-    ARMORER = "Armorer"
-    ARTILLERIST = "Artillerist"
-    BATTLE_SMITH = "Battle Smith"
-    CARTOGRAPHER = "Cartographer"
-    REANIMATOR = "Reanimator"
+###### SUBCLASSES ######
 
 
-class PaladinSubclass(str, Enum):
-    OATH_OF_DEVOTION = "Oath of Devotion"
-    OATH_OF_THE_ANCIENTS = "Oath of the Ancients"
-    OATH_OF_GLORY = "Oath of Glory"
-    OATH_OF_VENGEANCE = "Oath of Vengeance"
-    OATH_OF_CONQUEST = "Oath of Conquest"
-    OATH_OF_REDEMPTION = "Oath of Redemption"
-    OATH_OF_GENIES = "Oath of Genies"
-    OATH_OF_THE_EBON_BLADE = "Oath of the Ebon Blade"
-    OATH_OF_THE_HOLY = "Oath of the Holy"
+class Subclass(str, Enum):
+    """A subclass: its name is the member's value and `source` is the book
+    it comes from. Each member is written `LORE = "College of Lore",
+    Sourcebook.PLAYERS_HANDBOOK`; the value is still the name alone."""
+
+    source: Sourcebook
+
+    def __new__(cls, name: str, source: Sourcebook) -> "Subclass":
+        member = str.__new__(cls, name)
+        member._value_ = name
+        member.source = source
+        return member
 
 
-class PaladinSubclass2014(str, Enum):
-    OATHBREAKER = "Oathbreaker"
-    REDEMPTION = "Oath of Redemption"
-    CONQUEST = "Oath of Conquest"
-    CROWN = "Oath of the Crown"
-    WATCHERS = "Oath of the Watchers"
+class ArtificerSubclass(Subclass):
+    ALCHEMIST = "Alchemist", Sourcebook.FORGE_OF_THE_ARTIFICER
+    ARMORER = "Armorer", Sourcebook.FORGE_OF_THE_ARTIFICER
+    ARTILLERIST = "Artillerist", Sourcebook.FORGE_OF_THE_ARTIFICER
+    BATTLE_SMITH = "Battle Smith", Sourcebook.FORGE_OF_THE_ARTIFICER
+    CARTOGRAPHER = "Cartographer", Sourcebook.FORGE_OF_THE_ARTIFICER
+    REANIMATOR = "Reanimator", Sourcebook.THE_HORRORS_WITHIN
+
+
+class PaladinSubclass(Subclass):
+    OATH_OF_DEVOTION = "Oath of Devotion", Sourcebook.PLAYERS_HANDBOOK
+    OATH_OF_THE_ANCIENTS = "Oath of the Ancients", Sourcebook.PLAYERS_HANDBOOK
+    OATH_OF_GLORY = "Oath of Glory", Sourcebook.PLAYERS_HANDBOOK
+    OATH_OF_VENGEANCE = "Oath of Vengeance", Sourcebook.PLAYERS_HANDBOOK
+    OATH_OF_GENIES = "Oath of Genies", Sourcebook.HEROES_OF_FAERUN
+    OATH_OF_THE_EBON_BLADE = "Oath of the Ebon Blade", Sourcebook.WORLD_OF_WARCRAFT
+    OATH_OF_THE_HOLY = "Oath of the Holy", Sourcebook.WORLD_OF_WARCRAFT
+
+
+class PaladinSubclass2014(Subclass):
+    OATHBREAKER = "Oathbreaker", Sourcebook.DUNGEON_MASTERS_GUIDE_2014
+    REDEMPTION = "Oath of Redemption", Sourcebook.XANATHARS_GUIDE_TO_EVERYTHING
+    CONQUEST = "Oath of Conquest", Sourcebook.XANATHARS_GUIDE_TO_EVERYTHING
+    CROWN = "Oath of the Crown", Sourcebook.SWORD_COAST_ADVENTURERS_GUIDE
+    WATCHERS = "Oath of the Watchers", Sourcebook.TASHAS_CAULDRON_OF_EVERYTHING
 
 
 class PaladinEbonBladeRune(str, Enum):
@@ -287,80 +329,73 @@ class PaladinEbonBladeRune(str, Enum):
     UNHOLY = "Unholy"
 
 
-class ClericSubclass(str, Enum):
-    LIGHT = "Light"
-    LIFE = "Life"
-    WAR = "War"
-    KNOWLEDGE = "Knowledge"
-    NATURE = "Nature"
-    TEMPEST = "Tempest"
-    TRICKERY = "Trickery"
-    DEATH = "Death"
-    GRAVE = "Grave"
-    ARCANA = "Arcana"
-    DISCIPLINE = "Discipline"
-    SHADOW = "Shadow"
+class ClericSubclass(Subclass):
+    LIGHT = "Light", Sourcebook.PLAYERS_HANDBOOK
+    LIFE = "Life", Sourcebook.PLAYERS_HANDBOOK
+    WAR = "War", Sourcebook.PLAYERS_HANDBOOK
+    KNOWLEDGE = "Knowledge", Sourcebook.HEROES_OF_FAERUN
+    TRICKERY = "Trickery", Sourcebook.PLAYERS_HANDBOOK
+    GRAVE = "Grave", Sourcebook.XANATHARS_GUIDE_TO_EVERYTHING
+    ARCANA = "Arcana", Sourcebook.ARCANA_UNLEASHED
+    DISCIPLINE = "Discipline", Sourcebook.WORLD_OF_WARCRAFT
+    SHADOW = "Shadow", Sourcebook.WORLD_OF_WARCRAFT
 
 
-class ClericSubclass2014(str, Enum):
-    FORGE = "Forge"
-    DEATH = "Death"
-    NATURE = "Nature"
-    ORDER = "Order"
-    PEACE = "Peace"
-    TEMPEST = "Tempest"
-    TWILIGHT = "Twilight"
+class ClericSubclass2014(Subclass):
+    FORGE = "Forge", Sourcebook.XANATHARS_GUIDE_TO_EVERYTHING
+    DEATH = "Death", Sourcebook.DUNGEON_MASTERS_GUIDE_2014
+    NATURE = "Nature", Sourcebook.PLAYERS_HANDBOOK_2014
+    ORDER = "Order", Sourcebook.TASHAS_CAULDRON_OF_EVERYTHING
+    PEACE = "Peace", Sourcebook.TASHAS_CAULDRON_OF_EVERYTHING
+    TEMPEST = "Tempest", Sourcebook.PLAYERS_HANDBOOK_2014
+    TWILIGHT = "Twilight", Sourcebook.TASHAS_CAULDRON_OF_EVERYTHING
 
 
-class RogueSubclass(str, Enum):
-    THIEF = "Thief"
-    ASSASSIN = "Assassin"
-    ARCANE_TRICKSTER = "Arcane Trickster"
-    SOUL_KNIFE = "Soul Knife"
-    SCION_OF_THE_THREE = "Scion of the Three"
-    PHANTOM = "Phantom"
-    SWASHBUCKLER = "Swashbuckler"
+class RogueSubclass(Subclass):
+    THIEF = "Thief", Sourcebook.PLAYERS_HANDBOOK
+    ASSASSIN = "Assassin", Sourcebook.PLAYERS_HANDBOOK
+    ARCANE_TRICKSTER = "Arcane Trickster", Sourcebook.PLAYERS_HANDBOOK
+    SOUL_KNIFE = "Soul Knife", Sourcebook.PLAYERS_HANDBOOK
+    SCION_OF_THE_THREE = "Scion of the Three", Sourcebook.HEROES_OF_FAERUN
+    PHANTOM = "Phantom", Sourcebook.TASHAS_CAULDRON_OF_EVERYTHING
+    SWASHBUCKLER = "Swashbuckler", Sourcebook.WORLD_OF_WARCRAFT
 
 
-class RogueSubclass2014(str, Enum):
-    SWASHBUCKLER = "Swashbuckler"
-    MASTERMIND = "Mastermind"
-    SCOUT = "Scout"
+class RogueSubclass2014(Subclass):
+    SWASHBUCKLER = "Swashbuckler", Sourcebook.XANATHARS_GUIDE_TO_EVERYTHING
+    MASTERMIND = "Mastermind", Sourcebook.XANATHARS_GUIDE_TO_EVERYTHING
+    SCOUT = "Scout", Sourcebook.XANATHARS_GUIDE_TO_EVERYTHING
 
 
-class BardSubclass(str, Enum):
-    LORE = "College of Lore"
-    VALOR = "College of Valor"
-    GLAMOUR = "College of Glamour"
-    SWORD = "College of Swords"
-    WHISPERS = "College of Whispers"
-    MOON = "College of the Moon"
-    DANCE = "College of Dance"
-    SPIRITS = "College of Spirits"
+class BardSubclass(Subclass):
+    LORE = "College of Lore", Sourcebook.PLAYERS_HANDBOOK
+    VALOR = "College of Valor", Sourcebook.PLAYERS_HANDBOOK
+    GLAMOUR = "College of Glamour", Sourcebook.PLAYERS_HANDBOOK
+    MOON = "College of the Moon", Sourcebook.HEROES_OF_FAERUN
+    DANCE = "College of Dance", Sourcebook.PLAYERS_HANDBOOK
+    SPIRITS = "College of Spirits", Sourcebook.VAN_RICHTENS_GUIDE_TO_RAVENLOFT
 
 
-class BardSubclass2014(str, Enum):
-    ELOQUENCE = "College of Eloquence"
-    WHISPERS = "College of Whispers"
-    SWORD = "College of Swords"
-    CREATION = "College of Creation"
+class BardSubclass2014(Subclass):
+    ELOQUENCE = "College of Eloquence", Sourcebook.TASHAS_CAULDRON_OF_EVERYTHING
+    WHISPERS = "College of Whispers", Sourcebook.XANATHARS_GUIDE_TO_EVERYTHING
+    SWORD = "College of Swords", Sourcebook.XANATHARS_GUIDE_TO_EVERYTHING
+    CREATION = "College of Creation", Sourcebook.TASHAS_CAULDRON_OF_EVERYTHING
 
 
-class DruidSubclass(str, Enum):
-    MOON = "Circle of the Moon"
-    LAND = "Circle of the Land"
-    DREAMS = "Circle of Dreams"
-    SHELL = "Circle of the Shell"
-    SEA = "Circle of the Sea"
-    STARS = "Circle of the Stars"
-    VERMIN = "Circle of Vermin"
+class DruidSubclass(Subclass):
+    MOON = "Circle of the Moon", Sourcebook.PLAYERS_HANDBOOK
+    LAND = "Circle of the Land", Sourcebook.PLAYERS_HANDBOOK
+    SEA = "Circle of the Sea", Sourcebook.PLAYERS_HANDBOOK
+    STARS = "Circle of the Stars", Sourcebook.PLAYERS_HANDBOOK
+    VERMIN = "Circle of Vermin", Sourcebook.DDB_DROPS_DECEMBER_2026
 
 
-class DruidSubclass2014(str, Enum):
-    SPORES = "Circle of Spores"
-    DREAMS = "Circle of Dreams"
-    SHEPHERD = "Circle of the Shepherd"
-    WILDFIRE = "Circle of Wildfire"
+class DruidSubclass2014(Subclass):
+    SPORES = "Circle of Spores", Sourcebook.TASHAS_CAULDRON_OF_EVERYTHING
+    DREAMS = "Circle of Dreams", Sourcebook.XANATHARS_GUIDE_TO_EVERYTHING
+    SHEPHERD = "Circle of the Shepherd", Sourcebook.XANATHARS_GUIDE_TO_EVERYTHING
+    WILDFIRE = "Circle of Wildfire", Sourcebook.TASHAS_CAULDRON_OF_EVERYTHING
 
 
 class DruidLandType(str, Enum):
@@ -370,54 +405,54 @@ class DruidLandType(str, Enum):
     TROPICAL = "Tropical"
 
 
-class WizardSubclass(str, Enum):
-    ABJURER = "Abjurer"
-    DIVINER = "Diviner"
-    EVOKER = "Evoker"
-    ILLUSIONIST = "Illusionist"
-    BLADESINGER = "Bladesinger"
-    TRANSMUTER = "Transmuter"
-    CONJURER = "Conjurer"
-    ENCHANTER = "Enchanter"
-    NECROMANCER = "Necromancer"
+class WizardSubclass(Subclass):
+    ABJURER = "Abjurer", Sourcebook.PLAYERS_HANDBOOK
+    DIVINER = "Diviner", Sourcebook.PLAYERS_HANDBOOK
+    EVOKER = "Evoker", Sourcebook.PLAYERS_HANDBOOK
+    ILLUSIONIST = "Illusionist", Sourcebook.PLAYERS_HANDBOOK
+    BLADESINGER = "Bladesinger", Sourcebook.HEROES_OF_FAERUN
+    TRANSMUTER = "Transmuter", Sourcebook.ARCANA_UNLEASHED
+    CONJURER = "Conjurer", Sourcebook.ARCANA_UNLEASHED
+    ENCHANTER = "Enchanter", Sourcebook.ARCANA_UNLEASHED
+    NECROMANCER = "Necromancer", Sourcebook.ARCANA_UNLEASHED
 
 
-class WizardSubclass2014(str, Enum):
-    ORDER_OF_SCRIBES = "Order of Scribes"
-    CHRONURGY = "Chronurgy"
-    GRAVITURGY = "Graviturgy"
+class WizardSubclass2014(Subclass):
+    ORDER_OF_SCRIBES = "Order of Scribes", Sourcebook.TASHAS_CAULDRON_OF_EVERYTHING
+    CHRONURGY = "Chronurgy", Sourcebook.EXPLORERS_GUIDE_TO_WILDEMOUNT
+    GRAVITURGY = "Graviturgy", Sourcebook.EXPLORERS_GUIDE_TO_WILDEMOUNT
 
 
-class SorcererSubclass(str, Enum):
-    ABERRANT = "Aberrant Sorcery"
-    CLOCKWORK = "Clockwork Sorcery"
-    DRACONIC = "Draconic Sorcery"
-    SHADOW = "Shadow Sorcery"
-    SPELLFIRE = "Spellfire Sorcery"
-    WILD_MAGIC = "Wild Magic Sorcery"
+class SorcererSubclass(Subclass):
+    ABERRANT = "Aberrant Sorcery", Sourcebook.PLAYERS_HANDBOOK
+    CLOCKWORK = "Clockwork Sorcery", Sourcebook.PLAYERS_HANDBOOK
+    DRACONIC = "Draconic Sorcery", Sourcebook.PLAYERS_HANDBOOK
+    SHADOW = "Shadow Sorcery", Sourcebook.THE_HORRORS_WITHIN
+    SPELLFIRE = "Spellfire Sorcery", Sourcebook.HEROES_OF_FAERUN
+    WILD_MAGIC = "Wild Magic Sorcery", Sourcebook.PLAYERS_HANDBOOK
 
 
-class SorcererSubclass2014(str, Enum):
-    STORM = "Storm"
-    DRACONIC = "Draconic"
-    DIVINE_SOUL = "Divine Soul"
-    LUNAR_SORCERY = "Lunar Sorcery"
+class SorcererSubclass2014(Subclass):
+    STORM = "Storm", Sourcebook.XANATHARS_GUIDE_TO_EVERYTHING
+    DRACONIC = "Draconic", Sourcebook.PLAYERS_HANDBOOK_2014
+    DIVINE_SOUL = "Divine Soul", Sourcebook.XANATHARS_GUIDE_TO_EVERYTHING
+    LUNAR_SORCERY = "Lunar Sorcery", Sourcebook.DRAGONLANCE_SHADOW_OF_THE_DRAGON_QUEEN
 
 
-class WarlockSubclass(str, Enum):
-    THE_FIEND = "The Fiend"
-    THE_ARCHFEY = "The Archfey"
-    THE_GREAT_OLD_ONE = "The Great Old One"
-    THE_UNDEAD = "The Undead"
-    THE_CELESTIAL = "The Celestial"
-    THE_VESTIGE = "The Vestige"
+class WarlockSubclass(Subclass):
+    THE_FIEND = "The Fiend", Sourcebook.PLAYERS_HANDBOOK
+    THE_ARCHFEY = "The Archfey", Sourcebook.PLAYERS_HANDBOOK
+    THE_GREAT_OLD_ONE = "The Great Old One", Sourcebook.PLAYERS_HANDBOOK
+    THE_UNDEAD = "The Undead", Sourcebook.THE_HORRORS_WITHIN
+    THE_CELESTIAL = "The Celestial", Sourcebook.PLAYERS_HANDBOOK
+    THE_VESTIGE = "The Vestige", Sourcebook.ARCANA_UNLEASHED
 
 
-class WarlockSubclass2014(str, Enum):
-    HEXBLADE = "Hexblade"
-    THE_FATHOMLESS = "The Fathomless"
-    THE_GENIE = "The Genie"
-    THE_UNDYING = "The Undying"
+class WarlockSubclass2014(Subclass):
+    HEXBLADE = "Hexblade", Sourcebook.XANATHARS_GUIDE_TO_EVERYTHING
+    THE_FATHOMLESS = "The Fathomless", Sourcebook.TASHAS_CAULDRON_OF_EVERYTHING
+    THE_GENIE = "The Genie", Sourcebook.TASHAS_CAULDRON_OF_EVERYTHING
+    THE_UNDYING = "The Undying", Sourcebook.SWORD_COAST_ADVENTURERS_GUIDE
 
 
 class WarlockGenieKind(str, Enum):
@@ -440,71 +475,83 @@ class WarlockVestigeDomain(str, Enum):
     WAR = "War"
 
 
-class FighterSubclass(str, Enum):
-    BANNERET = "Banneret"
-    BATTLE_MASTER = "Battle Master"
-    CHAMPION = "Champion"
-    ELDRITCH_KNIGHT = "Eldritch Knight"
-    PSI_WARRIOR = "Psi Warrior"
-    ARCANE_ARCHER = "Arcane Archer"
-    SORROW_KNIGHT = "Sorrow Knight"
+class FighterSubclass(Subclass):
+    BANNERET = "Banneret", Sourcebook.SWORD_COAST_ADVENTURERS_GUIDE
+    BATTLE_MASTER = "Battle Master", Sourcebook.PLAYERS_HANDBOOK
+    CHAMPION = "Champion", Sourcebook.PLAYERS_HANDBOOK
+    ELDRITCH_KNIGHT = "Eldritch Knight", Sourcebook.PLAYERS_HANDBOOK
+    PSI_WARRIOR = "Psi Warrior", Sourcebook.PLAYERS_HANDBOOK
+    ARCANE_ARCHER = "Arcane Archer", Sourcebook.ARCANA_UNLEASHED
+    SORROW_KNIGHT = "Sorrow Knight", Sourcebook.DDB_DROPS_OCTOBER_2026
 
 
-class FighterSubclass2014(str, Enum):
-    RUNE_KNIGHT = "Rune Knight"
-    CAVALIER = "Cavalier"
-    ECHO_KNIGHT = "Echo Knight"
-    SAMURAI = "Samurai"
+class FighterSubclass2014(Subclass):
+    RUNE_KNIGHT = "Rune Knight", Sourcebook.TASHAS_CAULDRON_OF_EVERYTHING
+    CAVALIER = "Cavalier", Sourcebook.XANATHARS_GUIDE_TO_EVERYTHING
+    ECHO_KNIGHT = "Echo Knight", Sourcebook.EXPLORERS_GUIDE_TO_WILDEMOUNT
+    SAMURAI = "Samurai", Sourcebook.XANATHARS_GUIDE_TO_EVERYTHING
 
 
-class RangerSubclass(str, Enum):
-    BEAST_MASTER = "Beast Master"
-    HUNTER = "Hunter"
-    FEY_WANDERER = "Fey Wanderer"
-    GLOOM_STALKER = "Gloom Stalker"
-    HOLLOW_WARDEN = "Hollow Warden"
-    WINTER_WALKER = "Winter Walker"
-    DEMON_HUNTER = "Demon Hunter"
+class RangerSubclass(Subclass):
+    BEAST_MASTER = "Beast Master", Sourcebook.PLAYERS_HANDBOOK
+    HUNTER = "Hunter", Sourcebook.PLAYERS_HANDBOOK
+    FEY_WANDERER = "Fey Wanderer", Sourcebook.PLAYERS_HANDBOOK
+    GLOOM_STALKER = "Gloom Stalker", Sourcebook.PLAYERS_HANDBOOK
+    HOLLOW_WARDEN = "Hollow Warden", Sourcebook.THE_HORRORS_WITHIN
+    WINTER_WALKER = "Winter Walker", Sourcebook.HEROES_OF_FAERUN
+    DEMON_HUNTER = "Demon Hunter", Sourcebook.WORLD_OF_WARCRAFT
 
 
-class RangerSubclass2014(str, Enum):
-    HORIZON_WALKER = "Horizon Walker"
-    SWARMKEEPER = "Swarmkeeper"
-    MONSTER_SLAYER = "Monster Slayer"
-    DRAKEWARDEN = "Drakewarden"
+class RangerSubclass2014(Subclass):
+    HORIZON_WALKER = "Horizon Walker", Sourcebook.XANATHARS_GUIDE_TO_EVERYTHING
+    SWARMKEEPER = "Swarmkeeper", Sourcebook.TASHAS_CAULDRON_OF_EVERYTHING
+    MONSTER_SLAYER = "Monster Slayer", Sourcebook.XANATHARS_GUIDE_TO_EVERYTHING
+    DRAKEWARDEN = "Drakewarden", Sourcebook.FIZBANS_TREASURY_OF_DRAGONS
 
 
-class MonkSubclass(str, Enum):
-    SHADOW = "Shadow"
-    MYSTIC_ARTS = "Mystic Arts"
-    MERCY = "Mercy"
-    ELEMENTS = "the Elements"
-    OPEN_HAND = "Open Hand"
-    MYSTIC_BREWS = "Mystic Brews"
+class MonkSubclass(Subclass):
+    SHADOW = "Shadow", Sourcebook.PLAYERS_HANDBOOK
+    MYSTIC_ARTS = "Mystic Arts", Sourcebook.ARCANA_UNLEASHED
+    MERCY = "Mercy", Sourcebook.PLAYERS_HANDBOOK
+    ELEMENTS = "the Elements", Sourcebook.PLAYERS_HANDBOOK
+    OPEN_HAND = "Open Hand", Sourcebook.PLAYERS_HANDBOOK
+    MYSTIC_BREWS = "Mystic Brews", Sourcebook.WORLD_OF_WARCRAFT
 
 
-class MonkSubclass2014(str, Enum):
-    KENSEI = "Kensei"
-    SUN_SOUL = "Sun Soul"
-    ASTRAL_SELF = "Astral Self"
-    DRUNKEN_MASTER = "Drunken Master"
-    LONG_DEATH = "Long Death"
+class MonkSubclass2014(Subclass):
+    KENSEI = "Kensei", Sourcebook.XANATHARS_GUIDE_TO_EVERYTHING
+    SUN_SOUL = "Sun Soul", Sourcebook.XANATHARS_GUIDE_TO_EVERYTHING
+    ASTRAL_SELF = "Astral Self", Sourcebook.TASHAS_CAULDRON_OF_EVERYTHING
+    DRUNKEN_MASTER = "Drunken Master", Sourcebook.XANATHARS_GUIDE_TO_EVERYTHING
+    LONG_DEATH = "Long Death", Sourcebook.SWORD_COAST_ADVENTURERS_GUIDE
 
 
-class BarbarianSubclass(str, Enum):
-    PATH_OF_THE_BERSERKER = "Path of the Berserker"
-    PATH_OF_THE_ZEALOT = "Path of the Zealot"
-    PATH_OF_THE_WORLD_TREE = "Path of the World Tree"
-    PATH_OF_THE_WILD_HEART = "Path of the Wild Heart"
-    PATH_OF_THE_ELEMENTS = "Path of the Elements"
-    PATH_OF_THE_SPIRITUAL_GUARDIAN = "Path of the Spiritual Guardian"
+class BarbarianSubclass(Subclass):
+    PATH_OF_THE_BERSERKER = "Path of the Berserker", Sourcebook.PLAYERS_HANDBOOK
+    PATH_OF_THE_ZEALOT = "Path of the Zealot", Sourcebook.PLAYERS_HANDBOOK
+    PATH_OF_THE_WORLD_TREE = "Path of the World Tree", Sourcebook.PLAYERS_HANDBOOK
+    PATH_OF_THE_WILD_HEART = "Path of the Wild Heart", Sourcebook.PLAYERS_HANDBOOK
+    PATH_OF_THE_ELEMENTS = "Path of the Elements", Sourcebook.WORLD_OF_WARCRAFT
+    PATH_OF_THE_SPIRITUAL_GUARDIAN = (
+        "Path of the Spiritual Guardian",
+        Sourcebook.WORLD_OF_WARCRAFT,
+    )
 
 
-class BarbarianSubclass2014(str, Enum):
-    PATH_OF_THE_STORM_HERALD = "Path of the Storm Herald"
-    PATH_OF_THE_ANCESTRAL_GUARDIAN = "Path of the Ancestral Guardian"
-    PATH_OF_THE_BATTLERAGER = "Path of the Battlerager"
-    PATH_OF_WILD_MAGIC = "Path of Wild Magic"
+class BarbarianSubclass2014(Subclass):
+    PATH_OF_THE_STORM_HERALD = (
+        "Path of the Storm Herald",
+        Sourcebook.XANATHARS_GUIDE_TO_EVERYTHING,
+    )
+    PATH_OF_THE_ANCESTRAL_GUARDIAN = (
+        "Path of the Ancestral Guardian",
+        Sourcebook.XANATHARS_GUIDE_TO_EVERYTHING,
+    )
+    PATH_OF_THE_BATTLERAGER = (
+        "Path of the Battlerager",
+        Sourcebook.SWORD_COAST_ADVENTURERS_GUIDE,
+    )
+    PATH_OF_WILD_MAGIC = "Path of Wild Magic", Sourcebook.TASHAS_CAULDRON_OF_EVERYTHING
 
 
 class BarbarianStormEnvironment(str, Enum):

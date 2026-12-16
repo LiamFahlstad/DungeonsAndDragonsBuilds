@@ -1,3 +1,4 @@
+from Core.Definitions import Sourcebook
 from CharacterContent.Features.SpeciesFeatures import GoblinFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder, SpeciesGrants
 
@@ -6,6 +7,7 @@ class GoblinSpeciesBuilder(SpeciesBuilder):
     def __init__(self):
         super().__init__(
             name="Goblin",
+            source=Sourcebook.WORLD_OF_WARCRAFT,
         )
 
     def _grant(self, data: SpeciesGrants) -> None:

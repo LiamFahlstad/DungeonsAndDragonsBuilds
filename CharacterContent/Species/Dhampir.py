@@ -1,4 +1,4 @@
-from Core.Definitions import CreatureSize
+from Core.Definitions import CreatureSize, Sourcebook
 from CharacterContent.Features.SpeciesFeatures import DhampirFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder, SpeciesGrants
 
@@ -10,6 +10,7 @@ class DhampirSpeciesBuilder(SpeciesBuilder):
     ):
         super().__init__(
             name="Dhampir",
+            source=Sourcebook.THE_HORRORS_WITHIN,
         )
         self.size = size
 

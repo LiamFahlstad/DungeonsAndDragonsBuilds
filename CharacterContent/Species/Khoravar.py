@@ -1,5 +1,5 @@
 from Model.Grants import Grants
-from Core.Definitions import Ability, CreatureSize, Skill
+from Core.Definitions import Ability, CreatureSize, Skill, Sourcebook
 from CharacterContent.Features.SpeciesFeatures import KhoravarFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder
 from CharacterContent.Spells import SpellClasses as Spells
@@ -14,6 +14,7 @@ class KhoravarSpeciesBuilder(SpeciesBuilder):
     ):
         super().__init__(
             name="Khoravar",
+            source=Sourcebook.HEROES_OF_EBERRON,
         )
         assert size in [
             CreatureSize.SMALL,

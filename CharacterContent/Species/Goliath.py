@@ -1,3 +1,4 @@
+from Core.Definitions import Sourcebook
 from Model.Grants import Grants
 from CharacterContent.Features.SpeciesFeatures import GoliathFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder
@@ -11,6 +12,7 @@ class GoliathSpeciesBuilder(SpeciesBuilder):
         self.giant_ancestry_type = giant_ancestry_type
         super().__init__(
             name="Goliath",
+            source=Sourcebook.PLAYERS_HANDBOOK,
         )
 
     def _grant(self, data: Grants) -> None:

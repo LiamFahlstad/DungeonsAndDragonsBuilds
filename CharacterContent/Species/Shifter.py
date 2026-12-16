@@ -1,5 +1,5 @@
 from Model.Grants import Grants
-from Core.Definitions import CreatureSize, Skill
+from Core.Definitions import CreatureSize, Skill, Sourcebook
 from CharacterContent.Features.SpeciesFeatures import ShifterFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder
 
@@ -13,6 +13,7 @@ class ShifterSpeciesBuilder(SpeciesBuilder):
     ):
         super().__init__(
             name="Shifter",
+            source=Sourcebook.HEROES_OF_EBERRON,
         )
         self.skill = skill
         self.shifter_form = shifter_form

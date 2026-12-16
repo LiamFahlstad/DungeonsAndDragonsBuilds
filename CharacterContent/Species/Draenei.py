@@ -1,4 +1,4 @@
-from Core.Definitions import Ability
+from Core.Definitions import Ability, Sourcebook
 from CharacterContent.Features.SpeciesFeatures import DraeneiFeatures
 from CharacterContent.Features.SpeciesFeatures.DraeneiFeatures import DraeneiLineage
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder, SpeciesGrants
@@ -14,6 +14,7 @@ class DraeneiSpeciesBuilder(SpeciesBuilder):
         self.spell_casting_ability = spell_casting_ability
         super().__init__(
             name="Draenei",
+            source=Sourcebook.WORLD_OF_WARCRAFT,
         )
 
     def _grant(self, data: SpeciesGrants) -> None:

@@ -1,5 +1,6 @@
 from enum import Enum
 
+from Core.Definitions import Sourcebook
 import Core.Definitions as Definitions
 from CharacterContent.Features.SpeciesFeatures import ElfFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder, SpeciesGrants
@@ -24,6 +25,7 @@ class ElfSpeciesBuilder(SpeciesBuilder):
         self.skill_proficiency = skill_proficiency
         super().__init__(
             name="Elf",
+            source=Sourcebook.PLAYERS_HANDBOOK,
         )
 
     def _grant(self, data: SpeciesGrants) -> None:

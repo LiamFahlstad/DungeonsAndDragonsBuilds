@@ -1,3 +1,4 @@
+from Core.Definitions import Sourcebook
 from CharacterContent.Features.SpeciesFeatures import DwarfFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder, SpeciesGrants
 
@@ -9,6 +10,7 @@ class DwarfWarcraftSpeciesBuilder(SpeciesBuilder):
     def __init__(self):
         super().__init__(
             name="Dwarf (Warcraft)",
+            source=Sourcebook.WORLD_OF_WARCRAFT,
         )
 
     def _grant(self, data: SpeciesGrants) -> None:

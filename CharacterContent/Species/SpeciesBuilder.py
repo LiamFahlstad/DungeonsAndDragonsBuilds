@@ -1,6 +1,6 @@
 from abc import abstractmethod
 
-from Core.Definitions import Ability
+from Core.Definitions import Ability, Sourcebook
 from Model.CharacterSources import CharacterSources
 from Model.Grants import Grants
 from Model.Records.GrantStamp import GrantKind
@@ -31,11 +31,16 @@ class SpeciesGrants(Grants):
 
 
 class SpeciesBuilder:
+    """A species: its name, the book its rules come from, and the traits it
+    grants (`_grant`)."""
+
     def __init__(
         self,
         name: str,
+        source: Sourcebook,
     ):
         self.name = name
+        self.source = source
 
     def build(
         self, sources: CharacterSources, spell_casting_ability: Ability
