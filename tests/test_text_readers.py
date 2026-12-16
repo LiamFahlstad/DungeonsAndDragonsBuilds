@@ -99,6 +99,7 @@ TEXT_READERS: dict[tuple[str, str], str] = {
     ("Presentation/FeatureCards.py", "_LEVEL_LABEL"): "log",
     ("Presentation/Html.py", "_DAMAGE_TYPE_PATTERN"): "log",
     ("Presentation/Html.py", "carrying_checkbox_id"): "log",
+    ("Presentation/MonsterSheetWriter.py", "_STAT_BLOCK_LABEL"): "log",
     # Validation
     ("Combat/Encounters/config.py", "ID_PATTERN"): "validation",
     # combat_effects.py check: a trigger's `when` that should be a field.

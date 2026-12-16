@@ -54,6 +54,7 @@ LAYER_OF = {
     "RunCharacterCreatorUI": "apps",
     "RunCombatSimulator": "apps",
     "RunItemSheets": "apps",
+    "RunMonsterSheets": "apps",
     "Scrapers": "apps",
     "tests": "apps",
 }

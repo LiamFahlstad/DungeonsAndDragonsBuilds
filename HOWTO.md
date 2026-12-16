@@ -43,19 +43,25 @@ Notes: the GUI tabs are Basics / Level features / Equipment / Advanced. Multicla
 
 ---
 
-## 3. Party & item sheets
+## 3. Party, item & monster sheets
 
 ```bash
 python RunBuildGroups.py                 # joint features/spells/items/weapons pages for the party
 python RunBuildGroups.py --level 4       # only features/spells gained at level 4
 python RunBuildGroups.py --level 4-6     # inclusive level range
 python RunItemSheets.py                  # every *_item_sheet() function in Builds/ItemSheets/
+python RunMonsterSheets.py Greypaw       # a printable sheet for every monster whose name holds "Greypaw"
+python RunMonsterSheets.py "Adult Red Dragon" Lich
+python RunMonsterSheets.py Wolf --exact  # only the monster called exactly "Wolf"
 ```
 
 | Script | Output |
 |---|---|
 | `RunBuildGroups.py` | `Output/BuildGroups/Players (not Obmar)[_levelN]/`. The group is hardcoded to Curse of the Lich's party minus Obmar |
 | `RunItemSheets.py` | `Output/ItemSheets/…`. To add a sheet, add a function ending in `_item_sheet` to a module in `Builds/ItemSheets/` |
+| `RunMonsterSheets.py` | `Output/MonsterSheets/<name>.html`, one per monster, official or homebrew. A name matching more than 12 monsters is refused (be more specific, or `--exact`) |
+
+**Monster sheets** are laid out like the character sheets and made to be printed and marked during a fight: HP to fill in (with the Bloodied threshold), AC, Initiative and its score, Speed, CR with XP and Proficiency Bonus, Exhaustion (unless immune), Death Saves (only for a monster that makes them), Concentration (for a spellcaster), a Notes box, condition boxes (immunities struck through), ability tiles with saves, every skill, then its traits, actions, bonus actions, reactions and legendary actions, with a box per daily use, a box for a recharge and three for legendary actions per round. A simple monster fits on one page.
 
 ---
 
@@ -217,6 +223,7 @@ SNAPSHOT_DUMP_DIR=/some/dir ./run_tests.sh tests/test_build_snapshots.py   # als
 |---|---|
 | `Output/<build>/` | Character sheets (`character.html`, features/, spells, items) |
 | `Output/BuildGroups/`, `Output/ItemSheets/`, `Output/ClassHandouts/` | Party, item and handout pages |
+| `Output/MonsterSheets/` | Printable monster sheets (`RunMonsterSheets.py`) |
 | `Combat/Campaigns/<C>/PlayerLogs/` | `main_party.json`, where the party has been (plus older `*_long_rest_<timestamp>.json` archives). Local, git-ignored |
 | `Combat/Campaigns/<C>/encounters.py` | The campaign's party and encounters ([format](Combat/Campaigns/ENCOUNTERS.md)) |
 | `Combat/Campaigns/<C>/CombatLogs/` | One log per encounter (`{}` until it's opened), with every event of its fight. Local, git-ignored, like the `*_restarted_*` backups |
