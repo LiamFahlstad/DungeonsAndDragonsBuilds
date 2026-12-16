@@ -7,8 +7,10 @@ from Model.Creatures.Combatants import (
 )
 from Model.Creatures.MonsterAbilities import (
     MeleeAttack,
+    MeleeOrRangedAttack,
     MonsterAbility,
     Multiattack,
+    PackTactics,
     RangedAttack,
     SavingThrowEffect,
 )
@@ -741,6 +743,76 @@ class Child(ExtendedCombatantData):
                 ),
             ],
             actions=[],
+            bonus_actions=[],
+            reactions=[],
+            legendary_actions=[],
+            legendary_resistances=0,
+            lair_actions=[],
+            mythic_actions=[],
+        )
+
+
+class TyrDwarfOfStonehill(ExtendedCombatantData):
+    """A dwarf of Stonehill who fights alongside the party. Not a warrior by
+    trade: a single dagger, melee or thrown, and Pack Tactics to make the
+    most of standing beside his friends."""
+
+    def __init__(self):
+        super().__init__(
+            combatant_type="Tyr, Dwarf of Stonehill",
+            description="A dwarf of the Stonehill clan and a friend of the party. No warrior, but he won't leave his companions to fight alone.",
+            hp=16,
+            ac=12,
+            temp_hp=0,
+            conditions=[],
+            ability_scores={
+                Ability.STRENGTH: 10,
+                Ability.DEXTERITY: 14,
+                Ability.CONSTITUTION: 13,
+                Ability.INTELLIGENCE: 8,
+                Ability.WISDOM: 10,
+                Ability.CHARISMA: 8,
+            },
+            saving_throws={},
+            spell_slots={},
+            cr="1/2",
+            monster_type=MonsterType.HUMANOID,
+            monster_type_note="Dwarf",
+            alignment=Alignment.NEUTRAL_GOOD,
+            size=CreatureSize.MEDIUM,
+            ac_note="leather armor",
+            hp_formula="3d8 + 3",
+            speed_ground_ft=30,
+            speed_fly_ft=None,
+            speed_climb_ft=None,
+            speed_special_rules="",
+            skills={},
+            damage_vulnerabilities=[],
+            damage_resistances=[
+                DamageTypeEntry(damage_types=[DamageType.POISON], note=""),
+            ],
+            damage_immunities=[],
+            condition_immunities=[],
+            senses="Darkvision 60 ft., Passive Perception 10",
+            darkvision_ft=60,
+            passive_perception=10,
+            languages="Common, Dwarvish",
+            traits=[
+                MonsterAbility(
+                    name="Dwarven Resilience",
+                    description="Tyr has Advantage on saving throws he makes to avoid or end the Poisoned condition.",
+                ),
+                PackTactics(creature_name="dwarf"),
+            ],
+            actions=[
+                MeleeOrRangedAttack(
+                    name="Dagger",
+                    attack_bonus=4,
+                    range_ft=20,
+                    long_range_ft=60,
+                    damage=(CombatDamage("1d4 + 2", DamageType.PIERCING),),
+                ),
+            ],
             bonus_actions=[],
             reactions=[],
             legendary_actions=[],

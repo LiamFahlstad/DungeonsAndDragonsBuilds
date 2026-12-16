@@ -8,6 +8,7 @@ from Model.Creatures.Combatants import (
 from Model.Creatures.MonsterAbilities import (
     MeleeAttack,
     MonsterAbility,
+    MonsterCast,
     Multiattack,
     SavingThrowEffect,
 )
@@ -533,6 +534,92 @@ class MirelleTheGildedKnight(ExtendedCombatantData):
             reactions=[],
             legendary_actions=[],
             legendary_resistances=1,
+            lair_actions=[],
+            mythic_actions=[],
+        )
+
+
+class VoldWarlordOfTheBlackTongues(ExtendedCombatantData):
+    def __init__(self):
+        super().__init__(
+            combatant_type="Vold, Warlord of the Black Tongues",
+            description="Orc warlord of the Black Tongues, the cult spreading the curse of Noc'tra, and the one who poured the curse into Harald, Clan Leader of Stonehill. He leads from the front with a black-rusted greataxe and keeps a few binding prayers to the lich for those who get too close. Vold is the anchor of Harald's Vessel of Noc'tra: while Vold is within 60 feet of Harald and isn't Incapacitated, Harald heals each turn and hits harder, so killing or incapacitating Vold shuts the Vessel off.",
+            hp=82,
+            ac=16,
+            temp_hp=0,
+            conditions=[],
+            ability_scores={
+                Ability.STRENGTH: 16,
+                Ability.DEXTERITY: 10,
+                Ability.CONSTITUTION: 16,
+                Ability.INTELLIGENCE: 8,
+                Ability.WISDOM: 10,
+                Ability.CHARISMA: 14,
+            },
+            saving_throws={},
+            spell_slots={},
+            cr="3",
+            monster_type=MonsterType.HUMANOID,
+            monster_type_note="Orc",
+            alignment=Alignment.NEUTRAL_EVIL,
+            size=CreatureSize.MEDIUM,
+            ac_note="chain mail",
+            hp_formula="11d8 + 33",
+            speed_ground_ft=30,
+            speed_fly_ft=None,
+            speed_climb_ft=None,
+            speed_special_rules="",
+            skills={Skill.ATHLETICS: 5, Skill.INTIMIDATION: 4},
+            damage_vulnerabilities=[],
+            damage_resistances=[
+                DamageTypeEntry(damage_types=[DamageType.NECROTIC], note=""),
+            ],
+            damage_immunities=[],
+            condition_immunities=[],
+            senses="Darkvision 60 ft., Passive Perception 10",
+            darkvision_ft=60,
+            passive_perception=10,
+            spell_save_dc=12,
+            spell_attack_bonus=4,
+            languages="Common, Orc",
+            traits=[
+                MonsterAbility(
+                    name="Relentless (1/Day)",
+                    description="If Vold is reduced to 0 Hit Points but not killed outright, he drops to 1 Hit Point instead, the curse in his black tongue refusing to let its anchor fall.",
+                    per_day=1,
+                ),
+            ],
+            actions=[
+                Multiattack(
+                    creature_name="Vold",
+                    attacks_text="two Noc'tra Greataxe attacks",
+                    extra_ruling="He can replace one attack with a use of Spellcasting to cast Command.",
+                    use_article=False,
+                    casts=(MonsterCast("Command"),),
+                ),
+                MeleeAttack(
+                    name="Noc'tra Greataxe",
+                    attack_bonus=5,
+                    reach_ft=5,
+                    damage=(
+                        CombatDamage("1d12 + 3", DamageType.SLASHING),
+                        CombatDamage("1d6", DamageType.NECROTIC),
+                    ),
+                ),
+                MonsterAbility(
+                    name="Spellcasting",
+                    description="Vold casts one of the following spells, using Charisma as the spellcasting ability (spell save DC 12, +4 to hit with spell attacks): 2/Day each: Bane, Command. 1/Day: Hold Person.",
+                    casts=(
+                        MonsterCast("Bane", per_day=2),
+                        MonsterCast("Command", per_day=2),
+                        MonsterCast("Hold Person", per_day=1),
+                    ),
+                ),
+            ],
+            bonus_actions=[],
+            reactions=[],
+            legendary_actions=[],
+            legendary_resistances=0,
             lair_actions=[],
             mythic_actions=[],
         )

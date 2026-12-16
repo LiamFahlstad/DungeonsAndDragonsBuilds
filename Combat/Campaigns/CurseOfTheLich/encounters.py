@@ -36,6 +36,7 @@ from Combat.Monsters.CR_0.monsters_homebrew import (
     CurseHighAccursed,
     FreshAccursed,
     PhysicalAccursed,
+    TyrDwarfOfStonehill,
 )
 from Combat.Monsters.CR_1.monsters import GoblinBoss
 from Combat.Monsters.CR_1.monsters_homebrew import (
@@ -50,7 +51,8 @@ from Combat.Monsters.CR_1.monsters_homebrew import (
 )
 from Combat.Monsters.CR_2.monsters_homebrew import (
     AccursedGroupOf5,
-    CurseChannelerOfTheBlackTongues,
+    GreypawCR2,
+    HaratCR2,
     PriestOfTheBlackTongues,
 )
 from Combat.Monsters.CR_3.monsters import GoblinHexer
@@ -58,13 +60,13 @@ from Combat.Monsters.CR_3.monsters_homebrew import (
     CantorOfTheBlackChoir,
     GarronTheKindly,
     SerCaldusTheVowOfSilence,
+    VoldWarlordOfTheBlackTongues,
 )
 from Combat.Monsters.CR_4.monsters_homebrew import (
     BraudTheBroad,
     GoblinKingCR4,
     MarshalVirel,
 )
-from Combat.Monsters.CR_5.monsters_homebrew import HaragrimCR5
 from Combat.Monsters.CR_6.monsters_homebrew import (
     ManifestationOfDurmor,
     TheMouthThatWalks,
@@ -312,21 +314,22 @@ CONFIG = CampaignSpec(
         EncounterSpec(
             id="cursed_harald",
             title="Cursed Harald",
-            description="Harald, Clan Leader of Stonehill, pumped full of cursed energy by the Black Tongues. Two Curse Channelers keep the curse flowing into him: while either of them stands, he heals every turn and his axe hits harder, and they feed him temporary Hit Points and shield him. Harat and Haragrim, Harald's father and the strongest warrior of Stonehill, fight alongside the party.",
-            difficulty="High for five level 4 players (everyone but Kivi): 4800 XP, 2800 net of Harat and Haragrim.",
-            players=["Obmar", "Edmund", "Clover", "Gabriel", "Thum"],
+            description="Harald, Clan Leader of Stonehill, pumped full of cursed energy by the Black Tongues, and Vold, the orc warlord who leads them. Vold keeps the curse flowing into Harald: while Vold is within 60 feet of him and not Incapacitated, Harald heals every turn and his axe hits harder. Clover and Thum are away; Greypaw, Harat, Tyr and three friendly goblin warriors fight alongside the other four.",
+            difficulty="High for the full party (6x level 4): 4600 XP, 3450 net of Greypaw, Harat, Tyr and the friendly goblins. Only Obmar, Edmund, Gabriel and Kivi fight, so it is harder for them than its rating.",
+            players=["Obmar", "Edmund", "Gabriel", "Kivi"],
             monsters=[
                 CombatantSpec(HaraldCursed, "Harald"),
-                CombatantSpec(
-                    CurseChannelerOfTheBlackTongues,
-                    "Curse Channeler",
-                    count=2,
-                    group="Curse Channelers",
-                ),
+                CombatantSpec(VoldWarlordOfTheBlackTongues, "Vold"),
             ],
             allies=[
-                CombatantSpec(HaratCR1, "Harat (Ally)"),
-                CombatantSpec(HaragrimCR5, "Haragrim (Ally)"),
+                CombatantSpec(GreypawCR2, "Greypaw (Ally)"),
+                CombatantSpec(HaratCR2, "Harat (Ally)"),
+                CombatantSpec(TyrDwarfOfStonehill, "Tyr (Ally)"),
+                CombatantSpec(GoblinWarrior, "Mask", group="Friendly Goblin Warriors"),
+                CombatantSpec(GoblinWarrior, "Bror", group="Friendly Goblin Warriors"),
+                CombatantSpec(
+                    GoblinWarrior, "Kamrat", group="Friendly Goblin Warriors"
+                ),
             ],
             combatants_per_column=5,
         ),

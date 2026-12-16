@@ -22,13 +22,13 @@ from Model.Content.CombatEffect import (
 class HaraldCursed(ExtendedCombatantData):
     """Harald, Clan Leader of the Stonehill dwarves (father of Harat, son of
     Haragrim), pumped full of the curse by the Black Tongues. Boss of the
-    Curse of the Lich fight "Cursed Harald", where three Curse Channelers of
-    the Black Tongues (CR 2) feed his Vessel of Noc'tra trait."""
+    Curse of the Lich fight "Cursed Harald", where Vold, Warlord of the Black
+    Tongues (CR 3), fights beside him and feeds his Vessel of Noc'tra trait."""
 
     def __init__(self):
         super().__init__(
             combatant_type="Harald, Cursed Clan Leader",
-            description="Clan Leader of the Stonehill dwarves, father of Harat and son of Haragrim. The Black Tongues have poured the curse into him until his veins run black, and three Curse Channelers stand back chanting Noc'tra to keep it flowing. He still fights like the warlord of Stonehill, only harder. Harald can take 3 legendary actions per round, one at a time, each immediately after another creature's turn; he regains them at the start of his turn.",
+            description="Clan Leader of the Stonehill dwarves, father of Harat and son of Haragrim. The Black Tongues have poured the curse into him until his veins run black, and Vold, their orc warlord, fights at his side chanting Noc'tra to keep it flowing. He still fights like the warlord of Stonehill, only harder. Harald can take 3 legendary actions per round, one at a time, each immediately after another creature's turn; he regains them at the start of his turn.",
             hp=153,
             ac=17,
             temp_hp=0,
@@ -77,15 +77,15 @@ class HaraldCursed(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Vessel of Noc'tra",
-                    description="While at least one Curse Channeler of the Black Tongues within 60 feet of Harald doesn't have the Incapacitated condition, the curse pours into him and this trait is active. While it is active, Harald regains 10 Hit Points at the start of each of the clan leader's turns, and his Clanbreaker Axe deals an extra 7 (2d6) Necrotic damage on a hit. When no such channeler remains, the black light in his veins gutters and the trait stops working until one does.",
+                    description="While Vold, Warlord of the Black Tongues, is within 60 feet of Harald and doesn't have the Incapacitated condition, the curse pours into him and this trait is active. While it is active, Harald regains 10 Hit Points at the start of each of the clan leader's turns, and his Clanbreaker Axe deals an extra 7 (2d6) Necrotic damage on a hit. When Vold falls, is Incapacitated or is farther away, the black light in his veins gutters and the trait stops working until Vold is back.",
                     combat_effects=(
                         CombatEffect(
                             name="Vessel of Noc'tra",
                             healing=CombatHitPoints("10"),
                             targets_self=True,
                             notes=(
-                                "Only while a Curse Channeler of the Black Tongues"
-                                " within 60 feet of Harald isn't Incapacitated.",
+                                "Only while Vold, Warlord of the Black Tongues, is"
+                                " within 60 feet of Harald and isn't Incapacitated.",
                             ),
                         ),
                     ),
@@ -128,8 +128,8 @@ class HaraldCursed(ExtendedCombatantData):
                     use_article=False,
                 ),
                 MonsterAbility(
-                    name="Guard the Channelers (Costs 2 Actions)",
-                    description="Harald moves up to his Speed to a space within 5 feet of a Curse Channeler of the Black Tongues without provoking Opportunity Attacks, and he makes one Clanbreaker Axe attack. The attack has Advantage if its target damaged a Curse Channeler since the end of Harald's last turn.",
+                    name="Guard the Warlord (Costs 2 Actions)",
+                    description="Harald moves up to his Speed to a space within 5 feet of Vold without provoking Opportunity Attacks, and he makes one Clanbreaker Axe attack. The attack has Advantage if its target damaged Vold since the end of Harald's last turn.",
                     uses_ability="Clanbreaker Axe",
                     moves_first=True,
                     legendary_cost=2,
