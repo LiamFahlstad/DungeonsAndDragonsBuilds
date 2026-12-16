@@ -20,12 +20,12 @@ from Combat.Encounters.difficulty import (
     Difficulty,
     PartyThresholds,
     classify_difficulty,
-    cr_to_xp,
     evaluate_encounter,
     evaluate_encounter_combatants,
     party_thresholds,
 )
 from Combat.Monsters.CR_0.monsters import GoblinWarrior, Wolf
+from Core.Rules import cr_to_xp
 
 
 def test_mixed_party_against_three_monsters_is_moderate():

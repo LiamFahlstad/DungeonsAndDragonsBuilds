@@ -58,9 +58,9 @@ def get_output_folder(
         raise ValueError("Base class must be set to generate file path.")
     example_prefix = "example_" if data.is_example else ""
     return (
-        f"Output/{example_prefix}{_slugify_name(data.base_class)}_"
-        f"{_slugify_name(data.character_subclass.replace(' / ', ' '))}_"
-        f"{_slugify_name(data.character_name)}"
+        f"Output/{example_prefix}{slugify_name(data.base_class)}_"
+        f"{slugify_name(data.character_subclass.replace(' / ', ' '))}_"
+        f"{slugify_name(data.character_name)}"
     )
 
 
@@ -70,7 +70,7 @@ _TRANSLITERATIONS = str.maketrans(
 )
 
 
-def _slugify_name(name: str) -> str:
+def slugify_name(name: str) -> str:
     """Convert a name into the folder-name format used for output sheets:
     lowercase ASCII, accents dropped from their letters ("Stålskägg" ->
     "stalskagg") and spaces as underscores."""
@@ -198,103 +198,22 @@ class HtmlCharacterSheetWriter:
 
     def _write_status_section(self, file: TextIO):
         """Write pen-fillable status trackers: Inspiration, Death Saves,
-        Exhaustion, then the remaining Conditions.
-
-        The sheet is meant to be printed and marked by hand, so these are plain
-        empty boxes (matching the .pen-box used for spell slots elsewhere) rather
-        than interactive <input type='checkbox'> elements. Death saves use
-        circles, as on the official sheet, so they read apart from the boxes.
-        """
-
-        def tracker(label: str, body: str, extra_class: str = "") -> str:
-            classes = f"status-tracker {extra_class}".strip()
-            return (
-                f"<div class='{classes}'>"
-                f"<span class='status-tracker-label'>{label}</span>"
-                f"{body}</div>\n"
-            )
-
-        def row(label: str, marks: str) -> str:
-            return (
-                "<span class='status-tracker-row'>"
-                f"<span class='status-row-label'>{label}</span>"
-                f"<span class='status-marks'>{marks}</span></span>"
-            )
-
-        pen_box = "<span class='pen-box'></span>"
-        pen_circle = "<span class='pen-box pen-circle'></span>"
-
+        Exhaustion, then the remaining Conditions."""
         file.write("<div class='status-section'>\n")
         file.write("<div class='status-trackers'>\n")
-
         file.write(
-            tracker(
+            Html.status_tracker_html(
                 "Inspiration",
                 "<span class='status-marks'>"
                 "<span class='pen-box pen-box-lg'></span></span>",
                 "status-tracker-inspiration",
             )
         )
-
-        file.write(
-            tracker(
-                "Death Saves",
-                row("Successes", pen_circle * 3) + row("Failures", pen_circle * 3),
-            )
-        )
-
-        exhaustion_boxes = "".join(
-            f"<span class='exhaustion-level'>{pen_box}"
-            f"<span class='exhaustion-num'>{level}</span></span>"
-            for level in range(1, 7)
-        )
-        file.write(
-            tracker(
-                "Exhaustion",
-                f"<span class='status-marks'>{exhaustion_boxes}</span>",
-            )
-        )
-
+        file.write(Html.death_saves_tracker_html())
+        file.write(Html.exhaustion_tracker_html())
         file.write("</div>\n")
-
-        file.write("<div class='conditions-grid'>\n")
-        file.write(
-            "<span class='status-tracker-label conditions-label'>Conditions</span>\n"
-        )
-        for condition in Definitions.Condition.list_sorted():
-            if condition == Definitions.Condition.EXHAUSTION:
-                continue
-            file.write(f"<span class='status-chip'>{pen_box}{condition.value}</span>\n")
+        file.write(Html.conditions_grid_html())
         file.write("</div>\n")
-
-        file.write("</div>\n")
-
-    @staticmethod
-    def _stat_tile(label: str, value, sub: str = "", hero: bool = False) -> str:
-        classes = "stat-tile stat-tile-hero" if hero else "stat-tile"
-        sub_html = f"<span class='stat-tile-sub'>{sub}</span>" if sub else ""
-        return (
-            f"<div class='{classes}'>"
-            f"<span class='stat-tile-label'>{label}</span>"
-            f"<span class='stat-tile-value'>{value}</span>"
-            f"{sub_html}"
-            "</div>\n"
-        )
-
-    @staticmethod
-    def _stat_tile_hp(label: str, value) -> str:
-        """Render HP tile with format: blank/max_hp for player to fill in
-        current HP, plus a Temp HP blank underneath."""
-        return (
-            f"<div class='stat-tile stat-tile-hero'>"
-            f"<span class='stat-tile-label'>{label}</span>"
-            f"<span class='stat-tile-value'>"
-            f"<span class='hp-blank'></span>"
-            f"<span class='hp-slash'>/</span>{value}"
-            f"</span>"
-            f"<span class='stat-tile-sub hp-temp'>Temp <span class='hp-temp-blank'></span></span>"
-            "</div>\n"
-        )
 
     def _write_overview(
         self,
@@ -327,18 +246,18 @@ class HtmlCharacterSheetWriter:
             initiative_sub = character.initiative_roll_condition.value
 
         file.write("<div class='overview-tiles'>\n")
-        file.write(self._stat_tile_hp("HP", character.calculate_hit_points()))
-        file.write(self._stat_tile("AC", ac, sub=ac_sub))
+        file.write(Html.hp_tile_html("HP", str(character.calculate_hit_points())))
+        file.write(Html.stat_tile_html("AC", str(ac), sub=ac_sub))
         file.write(
-            self._stat_tile(
+            Html.stat_tile_html(
                 "Initiative",
                 f"{character.calculate_initiative():+}",
                 sub=initiative_sub,
             )
         )
-        file.write(self._stat_tile("Speed", f"{character.calculate_speed()} ft"))
+        file.write(Html.stat_tile_html("Speed", f"{character.calculate_speed()} ft"))
         file.write(
-            self._stat_tile("Prof. Bonus", f"{character.get_proficiency_bonus():+}")
+            Html.stat_tile_html("Prof. Bonus", f"{character.get_proficiency_bonus():+}")
         )
         file.write("</div>\n")
         self._write_status_section(file)
@@ -1638,11 +1557,11 @@ class HtmlCharacterSheetWriter:
             file.write("<div class='overview-section'>\n")
 
             file.write("<div class='overview-tiles'>\n")
-            file.write(self._stat_tile_hp("HP", blank_sm))
-            file.write(self._stat_tile("AC", blank_sm))
-            file.write(self._stat_tile("Initiative", blank_sm))
-            file.write(self._stat_tile("Speed", f"{blank_sm} ft"))
-            file.write(self._stat_tile("Prof. Bonus", blank_sm))
+            file.write(Html.hp_tile_html("HP", blank_sm))
+            file.write(Html.stat_tile_html("AC", blank_sm))
+            file.write(Html.stat_tile_html("Initiative", blank_sm))
+            file.write(Html.stat_tile_html("Speed", f"{blank_sm} ft"))
+            file.write(Html.stat_tile_html("Prof. Bonus", blank_sm))
             file.write("</div>\n")
             self._write_status_section(file)
 

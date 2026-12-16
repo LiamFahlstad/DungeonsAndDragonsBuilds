@@ -13,6 +13,7 @@ import attr
 from Combat.Arena.ranges import AttackRange, stated_range
 from Core.Definitions import DamageType
 from Core.Dice import Dice
+from Core.Rules import LEGENDARY_ACTIONS_PER_ROUND
 from Model.Content.CombatEffect import CombatEffect, EffectRoll, attack_kind_of
 from Model.Content.CombatModifiers import AttackKind
 from Model.Creatures.MonsterAbilities import (
@@ -21,9 +22,6 @@ from Model.Creatures.MonsterAbilities import (
     MonsterCast,
 )
 from Model.Creatures.MonsterAbilityText import name_alone
-
-# The stat blocks don't record this; nearly every legendary creature has 3.
-LEGENDARY_ACTIONS_PER_ROUND = 3
 
 # The sections of a stat block shown on a monster's turn, as (key, title).
 ACTION_SECTIONS = (

@@ -1,9 +1,11 @@
 """Generic HTML generation primitives and character sheet CSS fragments."""
 
 import re
+from collections.abc import Iterable
 from typing import Optional, TextIO
 
-from Core.Definitions import DAMAGE_TYPE_COLORS, DiceRollCondition
+from Core.Definitions import Condition, DAMAGE_TYPE_COLORS, DiceRollCondition
+from Core.Rules import MAX_EXHAUSTION_LEVEL
 
 _DAMAGE_TYPE_PATTERN = re.compile(
     r"\b(" + "|".join(re.escape(name) for name in DAMAGE_TYPE_COLORS) + r")\b",
@@ -93,6 +95,107 @@ def render_slot_boxes(
     if extra_html_parts:
         return boxes_div + "\n" + "\n".join(extra_html_parts)
     return boxes_div
+
+
+# ── Overview tiles and pen-and-paper trackers ──────────────────────────────
+# Shared by character and monster sheets. The sheets are printed and marked
+# by hand, so trackers are plain empty boxes, not <input> elements.
+
+PEN_BOX = "<span class='pen-box'></span>"
+PEN_CIRCLE = "<span class='pen-box pen-circle'></span>"
+
+
+def stat_tile_html(label: str, value: str, sub: str = "") -> str:
+    """An overview tile: a small label over a large value, with an optional
+    small line under it ("w/o Shield 13")."""
+    sub_html = f"<span class='stat-tile-sub'>{sub}</span>" if sub else ""
+    return (
+        "<div class='stat-tile'>"
+        f"<span class='stat-tile-label'>{label}</span>"
+        f"<span class='stat-tile-value'>{value}</span>"
+        f"{sub_html}"
+        "</div>\n"
+    )
+
+
+def hp_tile_html(label: str, maximum: str) -> str:
+    """The large HP tile: a blank to write current HP in, "/" and the
+    maximum, with a Temp HP blank underneath."""
+    return (
+        "<div class='stat-tile stat-tile-hero'>"
+        f"<span class='stat-tile-label'>{label}</span>"
+        "<span class='stat-tile-value'>"
+        "<span class='hp-blank'></span>"
+        f"<span class='hp-slash'>/</span>{maximum}"
+        "</span>"
+        "<span class='stat-tile-sub hp-temp'>Temp <span class='hp-temp-blank'></span></span>"
+        "</div>\n"
+    )
+
+
+def status_tracker_html(label: str, body: str, extra_class: str = "") -> str:
+    """A bordered tracker box (Death Saves, Exhaustion, ...) holding `body`."""
+    classes = f"status-tracker {extra_class}".strip()
+    return (
+        f"<div class='{classes}'>"
+        f"<span class='status-tracker-label'>{label}</span>"
+        f"{body}</div>\n"
+    )
+
+
+def status_tracker_row_html(label: str, marks: str) -> str:
+    """One labelled row of marks in a tracker ("Successes ○○○")."""
+    return (
+        "<span class='status-tracker-row'>"
+        f"<span class='status-row-label'>{label}</span>"
+        f"<span class='status-marks'>{marks}</span></span>"
+    )
+
+
+def death_saves_tracker_html() -> str:
+    """Three circles each for successes and failures, as on the official
+    sheet, so they read apart from the boxes."""
+    return status_tracker_html(
+        "Death Saves",
+        status_tracker_row_html("Successes", PEN_CIRCLE * 3)
+        + status_tracker_row_html("Failures", PEN_CIRCLE * 3),
+    )
+
+
+def exhaustion_tracker_html() -> str:
+    """Six numbered boxes, one per Exhaustion level."""
+    boxes = "".join(
+        f"<span class='exhaustion-level'>{PEN_BOX}"
+        f"<span class='exhaustion-num'>{level}</span></span>"
+        for level in range(1, MAX_EXHAUSTION_LEVEL + 1)
+    )
+    return status_tracker_html(
+        "Exhaustion", f"<span class='status-marks'>{boxes}</span>"
+    )
+
+
+def conditions_grid_html(immune: Iterable[Condition] = ()) -> str:
+    """A box per condition (Exhaustion has its own tracker). A condition the
+    creature is immune to is struck through and marked, with no box."""
+    immune_to = set(immune)
+    parts = [
+        "<div class='conditions-grid'>\n",
+        "<span class='status-tracker-label conditions-label'>Conditions</span>\n",
+    ]
+    for condition in Condition.list_sorted():
+        if condition == Condition.EXHAUSTION:
+            continue
+        if condition in immune_to:
+            parts.append(
+                "<span class='status-chip status-chip-immune'>"
+                f"{condition.value} <em>immune</em></span>\n"
+            )
+        else:
+            parts.append(
+                f"<span class='status-chip'>{PEN_BOX}{condition.value}</span>\n"
+            )
+    parts.append("</div>\n")
+    return "".join(parts)
 
 
 def tables_to_html(description: str) -> str:

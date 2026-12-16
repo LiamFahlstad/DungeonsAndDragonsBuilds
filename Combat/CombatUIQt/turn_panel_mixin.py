@@ -56,8 +56,8 @@ from Combat.Effects.damage_firings import drop_firings
 from Combat.Fight.attack_rolls import armor_bonus, stored_armor
 from Combat.Fight.attacks import settle_answered_hit
 from .log_feed import LogFeed
+from Core.Rules import LEGENDARY_ACTIONS_PER_ROUND
 from Combat.Fight.monster_actions import (
-    LEGENDARY_ACTIONS_PER_ROUND,
     MonsterAction,
     is_spent,
     legendary_actions_left,

@@ -81,9 +81,9 @@ WILDSHAPE_CARD_CSS = """/* ── Wild Shape form cards ────────
         }
 
         """
-from Model.Creatures.Combatants import ExtendedCombatantData
+from Model.Creatures.Combatants import DamageTypeEntry, ExtendedCombatantData
 from Core.Definitions import Ability, enum_text
-from Core.Rules import ability_modifier
+from Core.Rules import ability_modifier, initiative_score
 
 _MENTAL_ABILITIES = (
     Ability.INTELLIGENCE.short_name,
@@ -146,7 +146,8 @@ def _creature_type_text(monster: ExtendedCombatantData) -> str:
     return creature_text
 
 
-def _monster_type_text(monster: ExtendedCombatantData) -> str:
+def monster_type_text(monster: ExtendedCombatantData) -> str:
+    """ "Large Beast (Mutated), Unaligned": size, creature type and alignment."""
     parts = []
     if monster.size:
         parts.append(_display(monster.size))
@@ -160,7 +161,8 @@ def _monster_type_text(monster: ExtendedCombatantData) -> str:
     return text
 
 
-def _speed_text(monster: ExtendedCombatantData) -> str:
+def speed_text(monster: ExtendedCombatantData) -> str:
+    """ "40 ft., climb 30 ft. (hover)": every speed the stat block gives."""
     parts = []
     if monster.speed_ground_ft is not None:
         parts.append(f"{monster.speed_ground_ft} ft.")
@@ -176,6 +178,29 @@ def _speed_text(monster: ExtendedCombatantData) -> str:
             else monster.speed_special_rules
         )
     return text
+
+
+def initiative_modifier(monster: ExtendedCombatantData) -> int:
+    """The Initiative modifier the stat block gives, or else its Dexterity
+    modifier."""
+    if monster.initiative_bonus is not None:
+        return monster.initiative_bonus
+    return ability_modifier(
+        (monster.ability_scores or {}).get(Ability.DEXTERITY.short_name, 10)
+    )
+
+
+def damage_entries_text(entries: list[DamageTypeEntry]) -> str:
+    """Resistances, immunities or vulnerabilities as a stat block lists
+    them: "Fire, Poison; Bludgeoning, Piercing, Slashing from Nonmagical
+    Attacks"."""
+    parts = []
+    for entry in entries:
+        text = ", ".join(_display(damage_type) for damage_type in entry.damage_types)
+        if entry.note:
+            text = f"{text} {entry.note}" if text else entry.note
+        parts.append(text)
+    return "; ".join(parts)
 
 
 def format_creature_stat_block(
@@ -195,7 +220,7 @@ def format_creature_stat_block(
     """
     rows = [
         f'<tr><th class="wsf-name" colspan="2">{monster.combatant_type}'
-        f'<span class="wsf-subtitle">CR {monster.cr} &middot; {_monster_type_text(monster)}</span></th></tr>'
+        f'<span class="wsf-subtitle">CR {monster.cr} &middot; {monster_type_text(monster)}</span></th></tr>'
     ]
 
     if monster.description:
@@ -206,14 +231,12 @@ def format_creature_stat_block(
     ac_text = f"{monster.ac}" + (f" ({monster.ac_note})" if monster.ac_note else "")
     rows.append(_row("Armor Class", ac_text))
 
-    initiative = monster.initiative_bonus
-    if initiative is None:
-        initiative = ability_modifier(
-            (monster.ability_scores or {}).get(Ability.DEXTERITY.short_name, 10)
-        )
-    rows.append(_row("Initiative", f"{_fmt_mod(initiative)} ({10 + initiative})"))
+    initiative = initiative_modifier(monster)
+    rows.append(
+        _row("Initiative", f"{_fmt_mod(initiative)} ({initiative_score(initiative)})")
+    )
 
-    speed = _speed_text(monster)
+    speed = speed_text(monster)
     if speed:
         rows.append(_row("Speed", speed))
 
@@ -296,13 +319,7 @@ def format_creature_stat_block(
     ):
         entries = getattr(monster, attribute_name)
         if entries:
-            parts = []
-            for e in entries:
-                text = ", ".join(_display(t) for t in e.damage_types)
-                if e.note:
-                    text = f"{text} {e.note}" if text else e.note
-                parts.append(text)
-            rows.append(_row(label, "; ".join(parts)))
+            rows.append(_row(label, damage_entries_text(entries)))
 
     if monster.condition_immunities:
         rows.append(

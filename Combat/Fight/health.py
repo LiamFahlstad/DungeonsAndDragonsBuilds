@@ -8,6 +8,7 @@ shows what these do (DamageMixin)."""
 from dataclasses import dataclass
 
 from Combat.Effects.stats_in_use import hit_point_maximum
+from Core.Rules import bloodied_hit_points
 
 from .stats import _default_stats
 
@@ -41,7 +42,7 @@ def bloodied_change(char: dict) -> bool | None:
     max_hp = hit_point_maximum(char) if "max_hp" in char else 1
     hp = char.get("hp", 0)
     is_bloodied = "Bloodied" in char.get("conditions", [])
-    should_be_bloodied = hp > 0 and hp <= max_hp / 2
+    should_be_bloodied = 0 < hp <= bloodied_hit_points(max_hp)
     if should_be_bloodied and not is_bloodied:
         return True
     if not should_be_bloodied and is_bloodied:

@@ -31,9 +31,10 @@ the monsters' whole XP.
 
 Sources consulted: D&D SRD 5.2.1 (via Roll20 Compendium, cross-checked
 against other sources), "Building Combat Encounters" section (XP Budget
-per Character table, CR-to-XP table). CR_TO_XP and XP_THRESHOLDS_BY_LEVEL
-below are the two tables to revisit if these rules are ever re-verified
-against a fresh printing/errata; everything else is plumbing.
+per Character table, CR-to-XP table). CR_TO_XP (in Core/Rules.py) and
+XP_THRESHOLDS_BY_LEVEL below are the two tables to revisit if these rules
+are ever re-verified against a fresh printing/errata; everything else is
+plumbing.
 
 Usage:
 
@@ -51,57 +52,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 
+from Core.Rules import cr_to_xp
 from Model.Creatures.Combatants import BasicCombatantData, ExtendedCombatantData
-
-# ---------------------------------------------------------------------------
-# CR -> XP (2024 DMG). Keys match the `cr` string format already used by
-# `ExtendedCombatantData.cr` in Combat/Definitions.py (e.g. cr="1/2", cr="7").
-# ---------------------------------------------------------------------------
-CR_TO_XP: dict[str, int] = {
-    "0": 10,
-    "1/8": 25,
-    "1/4": 50,
-    "1/2": 100,
-    "1": 200,
-    "2": 450,
-    "3": 700,
-    "4": 1100,
-    "5": 1800,
-    "6": 2300,
-    "7": 2900,
-    "8": 3900,
-    "9": 5000,
-    "10": 5900,
-    "11": 7200,
-    "12": 8400,
-    "13": 10000,
-    "14": 11500,
-    "15": 13000,
-    "16": 15000,
-    "17": 18000,
-    "18": 20000,
-    "19": 22000,
-    "20": 25000,
-    "21": 33000,
-    "22": 41000,
-    "23": 50000,
-    "24": 62000,
-    "25": 75000,
-    "26": 90000,
-    "27": 105000,
-    "28": 120000,
-    "29": 135000,
-    "30": 155000,
-}
-
-
-def cr_to_xp(cr: str) -> int:
-    """Look up a monster's XP value from its CR string, e.g. "1/2", "7",
-    "30". Raises ValueError for an unrecognized CR."""
-    key = str(cr).strip()
-    if key not in CR_TO_XP:
-        raise ValueError(f"Unrecognized challenge rating: {cr!r}")
-    return CR_TO_XP[key]
 
 
 # ---------------------------------------------------------------------------

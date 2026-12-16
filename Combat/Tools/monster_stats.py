@@ -12,7 +12,6 @@ official tiers, at which a monster's numbers would be exactly average.
 """
 
 import importlib
-import inspect
 import math
 import re
 import statistics
@@ -20,8 +19,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
-from types import ModuleType
 
+from Combat.Monsters.catalog import MONSTERS_DIR, stat_block_classes
 from Core.Rules import ability_modifier
 from Model.Creatures.Combatants import ExtendedCombatantData
 from Model.Creatures.MonsterAbilities import (
@@ -30,9 +29,6 @@ from Model.Creatures.MonsterAbilities import (
     Multiattack,
     SavingThrowEffect,
 )
-
-MONSTERS_DIR = Path(__file__).resolve().parent.parent / "Monsters"
-
 
 # `MeleeAttack` abilities carry structured attack_bonus and damage (its first
 # CombatDamage's dice) fields, so their to-hit and damage-per-hit are read straight
@@ -299,16 +295,6 @@ class MonsterData:
             "homebrew": [monster.as_json() for monster in self.homebrew],
             "cr_order": self.cr_order,
         }
-
-
-def stat_block_classes(module: ModuleType) -> list[type[ExtendedCombatantData]]:
-    """The stat block classes a module defines (not the ones it imports), by
-    class name."""
-    return [
-        cls
-        for _, cls in inspect.getmembers(module, inspect.isclass)
-        if cls.__module__ == module.__name__ and issubclass(cls, ExtendedCombatantData)
-    ]
 
 
 def extract_module(
