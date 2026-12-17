@@ -389,7 +389,10 @@ def badge_hit_firings(
                 owner=bearer,
                 target=attacker,
                 row=row,
-                mode=TriggerMode.ASK if why else TriggerMode.AUTO,
+                # A Reaction is its owner's to take or not: always asked.
+                mode=(
+                    TriggerMode.ASK if why or row.takes_reaction else TriggerMode.AUTO
+                ),
                 why="; ".join(why),
                 outcome=outcome,
             )

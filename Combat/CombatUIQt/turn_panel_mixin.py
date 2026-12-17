@@ -882,7 +882,8 @@ class TurnPanelMixin(CombatWindowState):
         ask about the rest in one pop-up (with the setting ask_triggers off,
         as turn-column buttons instead). What's applied goes through the Custom Effect
         dialog's path (_apply_row), inside the hit's undo step; a declined
-        one logs a line for the GM only (Q45). Rows with no uses left are
+        one logs a line for the GM only (Q45), but for a Reaction, which
+        logs nothing (R191). Rows with no uses left are
         left out and said in the status line (Q42). `done`: the AUTO
         firings applied already, as their hit came (Q67)."""
         if not outcomes:
@@ -910,7 +911,8 @@ class TurnPanelMixin(CombatWindowState):
     ) -> list[tuple[HitFiring, int | None]]:
         """Ask the GM about `asks` in one pop-up and do what they answer:
         apply the checked ones, open the Custom Effect dialog for those to
-        edit, and log a line for the GM about each declined one (Q45).
+        edit, and log a line for the GM about each declined one (Q45), but
+        a Reaction: skipping one does nothing at all (R191).
         Returns the firings applied, each with what was rolled at the table
         for its own roll, if anything (TriggerChoice.rolled)."""
         # A row aimed at other creatures offers who it can go on.
@@ -934,7 +936,10 @@ class TurnPanelMixin(CombatWindowState):
                     continue
                 if self._use_trigger(firing, notes, targets):
                     applied.append((firing, choice.rolled_for(firing)))
-            elif not any(firing is f for f in choice.edit):
+            elif (
+                not any(firing is f for f in choice.edit)
+                and not firing.row.takes_reaction
+            ):
                 self._log_event(
                     f"{firing.caster} didn't use {firing.row.name}"
                     f" on {firing.target['name']}",

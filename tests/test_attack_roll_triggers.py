@@ -218,7 +218,8 @@ def test_skipped_the_roll_is_as_it_was(fight, monkeypatch):
     ui._use_monster_action(ogre, CLUB)
     assert "HIT" in ui._action_result_label.text()
     assert not gabriel.get("feature_uses_used")
-    assert "Gabriel Greybeard didn't use Warding Flare on Ogre" in _log(ui)
+    # A skipped Reaction leaves nothing in the log (R191).
+    assert "Warding Flare" not in _log(ui)
 
 
 def test_with_the_setting_off_nothing_is_asked(fight, monkeypatch):

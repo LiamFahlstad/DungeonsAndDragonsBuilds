@@ -283,3 +283,10 @@ suggested.
     it" is a variant row next to the source's, never a change made in
     place; "no action" and "no Concentration" are values of their own, not
     the absence of one. *Built (R181)*: Phase 10's "Second pass".
+28. **A skipped Reaction leaves nothing behind** (the user, 2026-12-17:
+    "For skipped reactions, I don't need them to be logged ... If I skip
+    the reaction you don't have to do anything in particular. Also for
+    reaction, double check that there is always an option to skip them").
+    Q45's GM-only "didn't use" line stays for other declined rows (Hill's
+    Tumble, Relentless Endurance), not for one that takes a Reaction; and
+    a Reaction is never applied without asking. *Built (R191)*.

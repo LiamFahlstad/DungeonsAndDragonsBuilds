@@ -226,3 +226,47 @@ Better solutions found while building, numbered R1 onwards across four files: [R
     they ask at every enemy attack roll the simulator makes (no gate on
     the attack's target yet); Guard the Black Tongues' Advantage and
     Greypaw's Stonehill Guardian (taking an ally's damage) are the GM's.
+- **R190. The Use / Cast dialog keeps up with the model** (2026-12-17).
+  A sweep of every described row of the Cursed Harald and Black Tongues
+  ritual fights, and every described spell, through the real dialog
+  (pick, Apply) found two fields the form still left to the GM:
+  - **A damage type to choose** (`CombatDamage.choices`,
+    `EffectOption.type_choices`) reached only a triggered row
+    (`picked.py`); the dialog emptied its type box and listed all 13
+    types, so Chromatic Orb, Sneak Attack, Divine Spark's harm, Deflect
+    Attacks' redirect and Harald's and Harat's hammers were each refused
+    with "Damage needs a type". The type box now offers only the row's
+    choices (every type again once the GM types another name). Choosing
+    stays the GM's: nothing is preselected.
+  - **Damage only some targets take** (`CombatDamage.when`: Divine
+    Smite's 1d8 more for a Fiend or an Undead, a charge's or "if the
+    target is a Humanoid" rider) was a note ("Add it for those
+    targets"), added by hand after Apply. It is a row's
+    `EffectOption.conditional` now (`ConditionalRoll`: when, roll,
+    upcast; cast at a stat block's level like the rest). The dialog shows
+    a line per part under Damage, "+1d8 Radiant if the target is a Fiend
+    or an Undead:", with a box per target, none ticked; the preview
+    names who gets it. Apply rolls it once for the ticked
+    (`form.roll_conditional`, twice over for an attack, again for each
+    of the Times) and adds it to their damage before a hit's extras,
+    Deflect Attacks' reduction and the save's halving
+    (`CustomEffect.conditional_on`).
+  - Not changed: a row the trigger pop-up applies straight away still
+    leaves its conditional damage out (it has no per-target question);
+    Edit opens the dialog, which asks. A monster's at-will action with
+    nothing to apply (Spellcasting: Thaumaturgy) is still refused, as
+    using it spends nothing the dialog tracks (the turn panel spends a
+    monster's Action).
+- **R191. Skipping a Reaction does nothing** (2026-12-17, Decision 28).
+  `_answer_firings`, which every pop-up goes through (a hit, an attack
+  roll about to be made, damage about to land, a drop to 0, a failed
+  save), no longer logs "X didn't use Y on Z" for a declined row that
+  takes a Reaction (`TriggerRow.takes_reaction`: its action, or
+  `CombatTrigger.reaction`). Checked that a Reaction can always be
+  skipped: the rule-based firings never make one AUTO (`_mode`,
+  `_firing`); the pop-up has Skip, Esc and a box per row; with
+  ask_triggers off, and for Opportunity Attacks, it's a turn-column
+  button, which logs nothing and goes as the turn moves on. The one
+  path that could have applied one unasked, a badge's WhenHit row
+  (Armor of Agathys, Fire Shield: neither a Reaction), now asks if its
+  row takes a Reaction.

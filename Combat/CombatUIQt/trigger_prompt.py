@@ -104,7 +104,10 @@ class TriggerPrompt(QDialog):
         )
         self.skip_button = QPushButton("Skip")
         self.skip_button.setObjectName("triggerSkip")
-        self.skip_button.setToolTip("Use none of them. The log notes it for the GM.")
+        self.skip_button.setToolTip(
+            "Use none of them. The log notes it for the GM, but not a skipped"
+            " Reaction. Unchecking one skips just that one."
+        )
         self.edit_button = QPushButton("Edit...")
         self.edit_button.setObjectName("triggerEdit")
         self.edit_button.setToolTip(

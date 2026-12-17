@@ -370,14 +370,15 @@ def test_after_shield_the_next_hit_asks_nothing_and_meets_ac_23(fight):
     assert clover["hp"] == hp  # 22 misses AC 23
 
 
-def test_skip_deals_the_hit_and_logs_a_line_for_the_gm(fight):
+def test_skip_deals_the_hit_and_logs_nothing_of_the_reaction(fight):
     ui, clover, _, _, answers = fight
     answers.answer = "skip"
     hp = clover["hp"]
     _typed_hit(ui, clover)
     assert clover["hp"] == hp - 13
     assert "Shield" not in clover["conditions"]
-    assert "Clover didn't use Shield on Ogre" in _lines(ui)
+    # A skipped Reaction leaves nothing in the log (R191).
+    assert not any("Shield" in line for line in _lines(ui))
 
 
 def test_one_undo_takes_back_the_hit_and_the_shield(fight):
