@@ -24,10 +24,18 @@ things that changed between 2014 and 2024, implemented here:
    (2014 split CR 0 into "0 or 10" depending on whether the monster has
    any actions). CR 1/8 through CR 30 are unchanged from 2014.
 
-One rule here is this repo's, not the DMG's: friendly NPCs fighting beside
-the party offset the monsters by their own XP, and the encounter is rated
-on what is left (`EncounterDifficultyResult.net_xp`). The party still earns
-the monsters' whole XP.
+Two rules here are this repo's, not the DMG's:
+
+- Friendly NPCs fighting beside the party offset the monsters by their own
+  XP, and the encounter is rated on what is left
+  (`EncounterDifficultyResult.net_xp`). The party still earns the monsters'
+  whole XP.
+- A boss fight is also rated on budgets BOSS_FIGHT_BUDGET_SCALE times the
+  DMG's (`EncounterDifficultyResult.boss_difficulty`). The 2024 tables
+  rate one fight of several between long rests: their Moderate is only
+  lethal "if the characters have been stripped of their resources". A boss
+  fight is the day's last or only one, met by a party that can spend
+  everything on it, so it takes more XP to be as dangerous.
 
 Sources consulted: D&D SRD 5.2.1 (via Roll20 Compendium, cross-checked
 against other sources), "Building Combat Encounters" section (XP Budget
@@ -48,6 +56,7 @@ Usage:
     print(result.difficulty, result.net_xp, result.xp)
 """
 
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import StrEnum
@@ -101,6 +110,23 @@ class PartyThresholds:
     low: int
     moderate: int
     high: int
+
+    def scaled(self, factor: float) -> "PartyThresholds":
+        """Every threshold times `factor`, rounded up (an encounter has to
+        reach the whole scaled amount)."""
+        return PartyThresholds(
+            low=math.ceil(self.low * factor),
+            moderate=math.ceil(self.moderate * factor),
+            high=math.ceil(self.high * factor),
+        )
+
+
+# This repo's rule for a boss fight (the day's last or only fight, met with
+# every resource left): its budgets are the DMG's times this. 1.5 because a
+# fresh party can spend about three High fights' worth of resources in a day
+# (the 2014 DMG's adventuring-day budget), but a fight lasts only a few
+# rounds, so it can't spend them all on one.
+BOSS_FIGHT_BUDGET_SCALE = 1.5
 
 
 def party_thresholds(character_levels: list[int]) -> PartyThresholds:
@@ -171,6 +197,25 @@ class EncounterDifficultyResult:
         """How hard the monsters alone are, as if no ally fought beside the
         party. The same as `difficulty` when there are no allies."""
         return classify_difficulty(self.xp, self.thresholds)
+
+    @property
+    def high_budget_ratio(self) -> float:
+        """`net_xp` as a multiple of the party's High threshold: how far past
+        High an encounter goes, which `difficulty` doesn't say (1.5 for an
+        encounter half again over High)."""
+        return self.net_xp / self.thresholds.high
+
+    @property
+    def boss_thresholds(self) -> PartyThresholds:
+        """The party's thresholds for a boss fight (this repo's rule,
+        BOSS_FIGHT_BUDGET_SCALE)."""
+        return self.thresholds.scaled(BOSS_FIGHT_BUDGET_SCALE)
+
+    @property
+    def boss_difficulty(self) -> Difficulty:
+        """How hard the encounter is as a boss fight, against a party with
+        all its resources: `net_xp` against `boss_thresholds`."""
+        return classify_difficulty(self.net_xp, self.boss_thresholds)
 
 
 def evaluate_encounter(

@@ -11,6 +11,8 @@ Expected values come from the 2024 tables, worked by hand:
   its monsters' XP, however many there are.
 - This repo's rule: allies' XP offsets the monsters' when the encounter is
   rated; the party still earns the monsters' whole XP.
+- This repo's rule: a boss fight is also rated on budgets 1.5x the DMG's,
+  rounded up.
 """
 
 import pytest
@@ -92,6 +94,35 @@ def test_without_allies_both_difficulties_agree():
     assert result.ally_xp == 0
     assert result.net_xp == result.xp
     assert result.difficulty == result.monsters_difficulty == Difficulty.HIGH
+
+
+def test_a_boss_fight_is_rated_on_budgets_half_again_bigger():
+    # Four level-4 characters: 1,000 / 1,500 / 2,000; as a boss fight
+    # 1,500 / 2,250 / 3,000. CR 7, CR 3 and CR 1 monsters (2,900 + 700 + 200
+    # = 3,800 XP) beside a CR 2 ally (450): rated on 3,350, past both Highs.
+    result = evaluate_encounter([4] * 4, ["7", "3", "1"], ally_crs=["2"])
+
+    assert result.net_xp == 3350
+    assert result.difficulty == Difficulty.HIGH
+    assert result.boss_thresholds == PartyThresholds(low=1500, moderate=2250, high=3000)
+    assert result.boss_difficulty == Difficulty.HIGH
+    assert result.high_budget_ratio == pytest.approx(3350 / 2000)
+
+
+def test_a_high_fight_can_be_only_moderate_as_a_boss_fight():
+    # Four level-4 characters, High 2,000, boss-fight Moderate 2,250 and High
+    # 3,000. A CR 7 monster: 2,900 XP, High by the DMG, Moderate as a boss fight.
+    result = evaluate_encounter([4] * 4, ["7"])
+
+    assert result.difficulty == Difficulty.HIGH
+    assert result.boss_difficulty == Difficulty.MODERATE
+
+
+def test_boss_fight_thresholds_round_up():
+    # One level-1 character: 50 / 75 / 100, times 1.5 is 75 / 112.5 / 150.
+    assert party_thresholds([1]).scaled(1.5) == PartyThresholds(
+        low=75, moderate=113, high=150
+    )
 
 
 def test_stat_blocks_are_rated_by_their_cr():

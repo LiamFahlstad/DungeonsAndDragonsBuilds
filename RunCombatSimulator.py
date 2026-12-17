@@ -137,7 +137,10 @@ def print_difficulty(
             "encounters.py has no party taking part in this encounter"
         )
 
-    from Combat.Encounters.difficulty import evaluate_encounter_combatants
+    from Combat.Encounters.difficulty import (
+        BOSS_FIGHT_BUDGET_SCALE,
+        evaluate_encounter_combatants,
+    )
 
     character_levels = [cs.character_level for cs in character_sheets]
     result = evaluate_encounter_combatants(character_levels, combatants, allies)
@@ -160,6 +163,16 @@ def print_difficulty(
         print(f"Ally XP: -{result.ally_xp}")
         print(f"Net XP (monsters - allies): {result.net_xp}")
     print(f"Difficulty: {result.difficulty}")
+    print(f"Net XP / High threshold: {result.high_budget_ratio:.2f}x")
+    if scenario.boss:
+        print(
+            f"Boss fight thresholds (x{BOSS_FIGHT_BUDGET_SCALE}, a party with "
+            "all its resources) -- "
+            f"Low: {result.boss_thresholds.low}, "
+            f"Moderate: {result.boss_thresholds.moderate}, "
+            f"High: {result.boss_thresholds.high}"
+        )
+        print(f"Difficulty as a boss fight: {result.boss_difficulty}")
     print(f"XP awarded: {result.xp}")
 
 

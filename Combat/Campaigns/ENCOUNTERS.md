@@ -108,6 +108,7 @@ encounter's `allies` instead: it starts every fight at full Hit Points.
 | `title` | yes | How Load Encounter, the window title and the player log show it. |
 | `description` | no | What the encounter is, shown in Load Encounter. |
 | `difficulty` | no | A note on how hard it is, shown in Load Encounter. `--difficulty` computes the real rating. |
+| `boss` | no | `True` for a boss fight: the day's last or only fight, which the party meets with all its resources. The 2024 budgets assume several fights between long rests, so `--difficulty` also rates a boss fight on budgets 1.5× the DMG's (this repo's rule). Default `False`. |
 | `players` | no | Who of the party takes part, members and party allies alike, by name or a part of one ("Kivi" for "Kivi Jätti"). Leave it out for the whole party; a party ally not named here stays out. |
 | `monsters` | no | The hostile side (see below). They count toward XP and difficulty. |
 | `allies` | no | Friendly NPCs fighting with the party in this encounter only (see below), at full HP. They're subtracted from the difficulty, as the party allies taking part are. |

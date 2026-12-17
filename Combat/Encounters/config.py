@@ -102,6 +102,9 @@ class EncounterSpec:
     title: str
     description: str = ""
     difficulty: str = ""
+    # The day's last or only fight, met with every resource left: --difficulty
+    # also rates it on the bigger boss-fight budgets (Combat/Encounters/difficulty.py).
+    boss: bool = False
     # Who takes part, as (parts of) the names of the party's members and
     # allies; None means the whole party.
     players: list[str] | None = None

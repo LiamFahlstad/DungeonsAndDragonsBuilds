@@ -33,6 +33,8 @@ class CombatScenario:
     title: str = ""
     description: str = ""
     difficulty: str = ""
+    # A boss fight (EncounterSpec.boss): rated on the boss-fight budgets too.
+    boss: bool = False
     # Who takes part, as (parts of) the names of the party's members and
     # allies; None means the whole party.
     players: list[str] | None = None
@@ -54,6 +56,7 @@ class CombatScenario:
             title=spec.title,
             description=spec.description,
             difficulty=spec.difficulty,
+            boss=spec.boss,
             players=spec.players,
             monster_summary=[s.summary() for s in spec.monsters],
             ally_summary=[s.summary() for s in spec.allies],
