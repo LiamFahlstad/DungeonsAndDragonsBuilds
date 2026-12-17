@@ -162,6 +162,15 @@ class ConditionsMixin(CombatWindowState):
         run_step(self, remove_condition, char, cond, source)
 
     @undoable
+    def _remove_all_conditions_from(self, char: dict, source: dict | None = None):
+        """char loses every condition it has, in one undo step, each as
+        _remove_condition_from does it. One ended by another's going (a
+        spell's badges, as its Concentrating ends) isn't removed twice."""
+        for cond in list(char["conditions"]):
+            if cond in char["conditions"]:
+                self._remove_condition_from(char, cond, source=source)
+
+    @undoable
     def _add_condition(self):
         """Add the selected condition to every target, attributed to the source
         (mirrors Damage/Heal/Temp HP's source → target model)."""
@@ -335,7 +344,9 @@ class ConditionsMixin(CombatWindowState):
                 # would have dropped to instead of 0, it comes back up to.
                 self._heal_target(target, drops_to, source)
             saved = any(target is s for s in self._saved_targets)
-            damage = effect.damage
+            # With what only some targets take, if this is one (Divine
+            # Smite's 1d8 more for a Fiend or an Undead).
+            damage = effect.damage + effect.conditional_on(target)
             hit: bool | None = None
             critical = False
             if effect.attack_bonus is not None:
@@ -414,7 +425,9 @@ class ConditionsMixin(CombatWindowState):
                     continue
                 saved = False
                 if critical:
-                    damage = effect.critical_damage or damage
+                    damage = (
+                        effect.critical_damage or effect.damage
+                    ) + effect.conditional_on(target, critical=True)
                 if damage:
                     damage = self._with_hit_extras(
                         source, target, damage, effect, critical

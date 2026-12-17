@@ -824,6 +824,9 @@ class CombatWindowState:
     def _remove_condition_from(self, char: dict, cond: str, source: dict | None = None):
         raise NotImplementedError("ConditionsMixin._remove_condition_from")
 
+    def _remove_all_conditions_from(self, char: dict, source: dict | None = None):
+        raise NotImplementedError("ConditionsMixin._remove_all_conditions_from")
+
     def _remove_visibility(self):
         raise NotImplementedError("ConditionsMixin._remove_visibility")
 

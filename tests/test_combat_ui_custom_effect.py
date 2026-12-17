@@ -3517,3 +3517,174 @@ def test_a_self_row_needs_no_target(paladin, monkeypatch):
     assert not dlg.findChild(QLabel, "targetItself").isHidden()
     _apply(dlg)
     assert edmund["temp_hp"] > 0
+
+
+# ---------------------------------------------------------------------------
+# What a combat effect says that the form shows as more than a note: a damage
+# type to choose, and damage only some targets take (CombatDamage.when)
+
+
+@pytest.fixture
+def smite_fight(tmp_path):
+    """Edmund, a paladin, the source, targeting a Tiger and a Pirate."""
+    ui = make_ui(tmp_path, [Tiger(), Pirate()], [Edmund().build()])
+    edmund, tiger, pirate = ui.characters
+    for char, initiative in ((edmund, "15"), (tiger, "10"), (pirate, "5")):
+        ui._initiative_inputs[id(char)].setText(initiative)
+    ui._start_combat()
+    ui._select_character(edmund)
+    ui._select_target_character(tiger)
+    ui._select_target_character(pirate, ctrl=True)
+    return ui, edmund, tiger, pirate
+
+
+def _types(dlg) -> list[str | None]:
+    box = _combo(dlg, "damageType")
+    return [box.itemData(i) for i in range(box.count())]
+
+
+def test_a_damage_type_to_choose_offers_only_its_choices(smite_fight, monkeypatch):
+    """Chromatic Orb: "You choose Acid, Cold, Fire, Lightning, Poison, or
+    Thunder for the type of orb"."""
+    ui, *_ = smite_fight
+    dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
+    _pick(dlg, "Chromatic Orb")
+    assert _types(dlg)[0] is None  # "— Type —": it's the GM's to choose
+    assert set(_types(dlg)[1:]) == {
+        "Acid",
+        "Cold",
+        "Fire",
+        "Lightning",
+        "Poison",
+        "Thunder",
+    }
+    # Typing another name makes it the GM's own effect: any type again.
+    name = dlg.findChild(QLineEdit, "effectName")
+    name.setText("Hand-made orb")
+    name.textEdited.emit("Hand-made orb")
+    assert len(_types(dlg)) == len(DamageType) + 1
+
+
+def test_a_type_chosen_from_the_choices_is_dealt(smite_fight, monkeypatch):
+    ui, _, tiger, pirate = smite_fight
+    ui._select_target_character(tiger)  # the Tiger alone
+    dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
+    _pick(dlg, "Chromatic Orb")
+    _apply(dlg)
+    status = dlg.findChild(QLabel, "statusLabel").text()
+    assert status == "Damage needs a type: pick one, or type 8d6 fire."
+    box = _combo(dlg, "damageType")
+    box.setCurrentIndex(box.findData(FIRE))
+    dlg.findChild(QLineEdit, "typedAttack").setText("30")  # a hit
+    monkeypatch.setattr(random, "randint", lambda low, high: 1)
+    before = tiger["hp"]
+    _apply(dlg)
+    assert before - tiger["hp"] == 3  # 3d8 Fire, each die a 1
+    assert "Fire" in _log(ui)
+
+
+def _conditional_boxes(dlg) -> dict[str, QCheckBox]:
+    return {
+        b.accessibleName(): b for b in dlg.findChildren(QCheckBox, "conditionalTarget")
+    }
+
+
+def test_divine_smites_fiend_or_undead_dice_go_to_the_targets_ticked(
+    smite_fight, monkeypatch
+):
+    """Divine Smite: 2d8 Radiant, and "The damage increases by 1d8 if the
+    target is a Fiend or an Undead": the GM ticks who that's true of, and
+    only they take it."""
+    ui, _, tiger, pirate = smite_fight
+    dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
+    _pick(dlg, "Divine Smite")
+    when = dlg.findChild(QLabel, "conditionalWhen").text()
+    assert when == "+1d8 Radiant if the target is a Fiend or an Undead:"
+    boxes = _conditional_boxes(dlg)
+    assert set(boxes) == {tiger["name"], pirate["name"]}
+    assert not any(box.isChecked() for box in boxes.values())
+    boxes[pirate["name"]].setChecked(True)
+    preview = dlg.findChild(QLabel, "effectPreview").text()
+    assert f"+1d8 Radiant for {pirate['name']}" in preview
+    monkeypatch.setattr(random, "randint", lambda low, high: 1)
+    tiger_hp, pirate_hp = tiger["hp"], pirate["hp"]
+    _apply(dlg)
+    assert tiger_hp - tiger["hp"] == 2  # 2d8
+    assert pirate_hp - pirate["hp"] == 3  # 2d8 + 1d8
+
+
+def test_a_tick_stays_as_the_slot_changes_and_goes_with_its_target(
+    smite_fight, monkeypatch
+):
+    ui, _, tiger, pirate = smite_fight
+    dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
+    _pick(dlg, "Divine Smite")
+    _conditional_boxes(dlg)[pirate["name"]].setChecked(True)
+    slot = _combo(dlg, "spellSlot")
+    slot.setCurrentIndex(slot.count() - 1)
+    assert _conditional_boxes(dlg)[pirate["name"]].isChecked()
+    # The Pirate's box taken away: it's no longer offered.
+    pirate_slot = next(
+        combo
+        for combo in dlg.findChildren(QComboBox, "targetPick")
+        if combo.currentText().startswith(pirate["name"])
+    )
+    pirate_slot.setCurrentIndex(0)
+    assert set(_conditional_boxes(dlg)) == {tiger["name"]}
+
+
+# ---------------------------------------------------------------------------
+# The card menu's Remove condition: whatever a combatant has, a spell's badge
+# too, comes off from its right-click menu
+
+
+def _remove_menu(ui, char):
+    """The card menu's Remove condition submenu, or None without one."""
+    menu = ui._card_menu(char)
+    return next(
+        (
+            action.menu()
+            for action in menu.actions()
+            if action.menu() is not None and action.text() == "Remove condition"
+        ),
+        None,
+    )
+
+
+def _menu_action(menu, text: str):
+    return next(action for action in menu.actions() if action.text() == text)
+
+
+def test_a_spells_badge_comes_off_from_the_card_menu(paladin_fight, monkeypatch):
+    ui, edmund, _ = paladin_fight
+    ui._set_targets([edmund])
+    dlg = open_dialog(monkeypatch, ui._show_custom_condition_dialog)
+    _pick(dlg, "Shield of Faith")
+    _apply(dlg)
+    assert "Shield of Faith" in edmund["conditions"]
+    remove = _remove_menu(ui, edmund)
+    assert remove is not None
+    _menu_action(remove, "Shield of Faith").trigger()
+    assert "Shield of Faith" not in edmund["conditions"]
+    ui._undo_last()
+    assert "Shield of Faith" in edmund["conditions"]
+
+
+def test_all_conditions_come_off_in_one_undo_step(paladin_fight):
+    ui, edmund, tiger = paladin_fight
+    ui._add_condition_to(tiger, "Prone", source=edmund)
+    ui._add_condition_to(tiger, "Poisoned", source=edmund)
+    remove = _remove_menu(ui, tiger)
+    assert remove is not None
+    texts = [action.text() for action in remove.actions() if action.text()]
+    assert texts == ["Prone", "Poisoned", "All conditions"]
+    _menu_action(remove, "All conditions").trigger()
+    assert tiger["conditions"] == []
+    ui._undo_last()
+    assert {"Prone", "Poisoned"} <= set(tiger["conditions"])
+
+
+def test_no_remove_menu_without_a_condition(paladin_fight):
+    ui, _, tiger = paladin_fight
+    assert tiger["conditions"] == []
+    assert _remove_menu(ui, tiger) is None

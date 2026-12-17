@@ -373,9 +373,10 @@ class CardsMixin(CombatWindowState):
             self._card_menu(char).popup(QCursor.pos())
 
     def _card_menu(self, char: dict) -> QMenu:
-        """An attack roll, Damage, Heal and Temp HP for this target, and the
-        common conditions a click away. It isn't modal: it closes with any click
-        elsewhere."""
+        """An attack roll, Damage, Heal and Temp HP for this target, the
+        common conditions a click away, and every condition it has to remove
+        (a spell's badge too: Shield of Faith). It isn't modal: it closes with
+        any click elsewhere."""
         menu = QMenu(self._window)
         menu.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         menu.setStyleSheet(QSS)
@@ -392,6 +393,9 @@ class CardsMixin(CombatWindowState):
             action.triggered.connect(
                 lambda _=False, c=char, name=cond: self._toggle_condition_on(c, name)
             )
+        remove = self._remove_conditions_menu(char, menu)
+        if remove is not None:
+            menu.addMenu(remove)
         menu.addSeparator()
         menu.addAction("Use / Cast... (Shift+C)", self._show_custom_condition_dialog)
         wild_shape = self._wild_shape_menu(char)
@@ -411,6 +415,34 @@ class CardsMixin(CombatWindowState):
                 lambda _=False, c=char: self._toggle_hidden_from_players(c)
             )
         return menu
+
+    def _remove_conditions_menu(self, char: dict, parent: QMenu) -> QMenu | None:
+        """The card menu's "Remove condition" submenu: each condition char
+        has (what Use / Cast gave too, Shield of Faith or Bless), and all of
+        them at once when it has several. None when it has none."""
+        conditions = list(char.get("conditions") or [])
+        if not conditions:
+            return None
+        submenu = QMenu("Remove condition", parent)
+        submenu.setObjectName("removeConditionMenu")
+        submenu.setStyleSheet(QSS)
+        source = self.selected_character or self._current_turn_character()
+        for cond in conditions:
+            submenu.addAction(
+                cond,
+                lambda _=False, c=char, name=cond, s=source: self._remove_condition_from(
+                    c, name, source=s
+                ),
+            )
+        if len(conditions) > 1:
+            submenu.addSeparator()
+            submenu.addAction(
+                "All conditions",
+                lambda _=False, c=char, s=source: self._remove_all_conditions_from(
+                    c, source=s
+                ),
+            )
+        return submenu
 
     def _toggle_condition_on(self, char: dict, cond: str):
         source = self.selected_character or self._current_turn_character()
