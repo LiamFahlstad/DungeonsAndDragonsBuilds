@@ -6,13 +6,14 @@ from Model.Creatures.Combatants import (
     MonsterType,
 )
 from Model.Creatures.MonsterAbilities import (
+    CreatureSpecies,
     MeleeAttack,
     MonsterAbility,
     MonsterCast,
     Multiattack,
     SavingThrowEffect,
 )
-from Core.Definitions import Ability
+from Core.Definitions import Ability, Species
 from Model.Content.CombatEffect import (
     CombatDamage,
     CombatEffect,
@@ -272,6 +273,7 @@ class SerCaldusTheVowOfSilence(ExtendedCombatantData):
             cr="3",
             monster_type=MonsterType.HUMANOID,
             monster_type_note="Orc",
+            species=CreatureSpecies(Species.ORC, "Ser Caldus", use_article=False),
             alignment=Alignment.LAWFUL_NEUTRAL,
             size=CreatureSize.MEDIUM,
             ac_note="half plate armor",
@@ -299,11 +301,6 @@ class SerCaldusTheVowOfSilence(ExtendedCombatantData):
                 MonsterAbility(
                     name="Names Unspoken",
                     description="Every tongue Ser Caldus has taken is recorded as a tattooed name on his forearm, so that someone still remembers what its owner can no longer say. He has Advantage on any Wisdom (Insight) or Intelligence (History) check made to recall the identity or history of a creature he has silenced.",
-                ),
-                MonsterAbility(
-                    name="Undying Vow (1/Day)",
-                    description="If damage would reduce Ser Caldus to 0 Hit Points, he instead drops to 1 Hit Point, his vow unwilling to let him fall before a rite is complete.",
-                    per_day=1,
                 ),
             ],
             actions=[
@@ -543,7 +540,7 @@ class VoldWarlordOfTheBlackTongues(ExtendedCombatantData):
     def __init__(self):
         super().__init__(
             combatant_type="Vold, Warlord of the Black Tongues",
-            description="Orc warlord of the Black Tongues, the cult spreading the curse of Noc'tra, and the one who poured the curse into Harald, Clan Leader of Stonehill. He leads from the front with a black-rusted greataxe and keeps a few binding prayers to the lich for those who get too close. Vold is the anchor of Harald's Vessel of Noc'tra: while Vold is within 60 feet of Harald and isn't Incapacitated, Harald heals each turn and hits harder, so killing or incapacitating Vold shuts the Vessel off.",
+            description="Orc warlord of the Black Tongues, the cult spreading the curse of Noc'tra, and the one who poured the curse into Harald, Clan Leader of Stonehill. He leads from the front with Clan Ender, a black-rusted two-handed axe, and keeps a few binding prayers to the lich for those who get too close. Vold is the anchor of Harald's Vessel of Noc'tra: while Vold is within 60 feet of Harald and isn't Incapacitated, Harald heals each turn and hits harder, so killing or incapacitating Vold shuts the Vessel off.",
             hp=82,
             ac=16,
             temp_hp=0,
@@ -561,6 +558,7 @@ class VoldWarlordOfTheBlackTongues(ExtendedCombatantData):
             cr="3",
             monster_type=MonsterType.HUMANOID,
             monster_type_note="Orc",
+            species=CreatureSpecies(Species.ORC, "Vold", use_article=False),
             alignment=Alignment.NEUTRAL_EVIL,
             size=CreatureSize.MEDIUM,
             ac_note="chain mail",
@@ -576,29 +574,27 @@ class VoldWarlordOfTheBlackTongues(ExtendedCombatantData):
             ],
             damage_immunities=[],
             condition_immunities=[],
-            senses="Darkvision 60 ft., Passive Perception 10",
-            darkvision_ft=60,
+            senses="Passive Perception 10",
             passive_perception=10,
             spell_save_dc=12,
             spell_attack_bonus=4,
             languages="Common, Orc",
             traits=[
                 MonsterAbility(
-                    name="Relentless (1/Day)",
-                    description="If Vold is reduced to 0 Hit Points but not killed outright, he drops to 1 Hit Point instead, the curse in his black tongue refusing to let its anchor fall.",
-                    per_day=1,
+                    name="Warlord's Fury",
+                    description="While Bloodied, Vold has Advantage on attack rolls and saving throws, the orc's battle fury burning hotter with every wound.",
                 ),
             ],
             actions=[
                 Multiattack(
                     creature_name="Vold",
-                    attacks_text="two Noc'tra Greataxe attacks",
+                    attacks_text="two Clan Ender attacks",
                     extra_ruling="He can replace one attack with a use of Spellcasting to cast Command.",
                     use_article=False,
                     casts=(MonsterCast("Command"),),
                 ),
                 MeleeAttack(
-                    name="Noc'tra Greataxe",
+                    name="Clan Ender",
                     attack_bonus=5,
                     reach_ft=5,
                     damage=(

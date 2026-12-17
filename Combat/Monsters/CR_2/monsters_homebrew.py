@@ -6,13 +6,14 @@ from Model.Creatures.Combatants import (
     MonsterType,
 )
 from Model.Creatures.MonsterAbilities import (
+    CreatureSpecies,
     MonsterCast,
     MeleeAttack,
     MonsterAbility,
     Multiattack,
     SavingThrowEffect,
 )
-from Core.Definitions import Ability
+from Core.Definitions import Ability, Species
 from Model.Content.CombatArea import CombatArea, CombatAreaShape
 from Model.Content.CombatEffect import (
     CombatCondition,
@@ -314,14 +315,14 @@ class HaratCR2(ExtendedCombatantData):
         super().__init__(
             combatant_type="Harat, Thunder of Stonehill",
             description="Harat has grown into the hammer his father entrusted him with. When Thunder strikes the ground, the whole battle line hears it.",
-            hp=45,
-            ac=16,
+            hp=39,
+            ac=15,
             temp_hp=0,
             conditions=[],
             ability_scores={
                 Ability.STRENGTH: 16,
                 Ability.DEXTERITY: 10,
-                Ability.CONSTITUTION: 16,
+                Ability.CONSTITUTION: 14,
                 Ability.INTELLIGENCE: 9,
                 Ability.WISDOM: 11,
                 Ability.CHARISMA: 11,
@@ -331,30 +332,24 @@ class HaratCR2(ExtendedCombatantData):
             cr="2",
             monster_type=MonsterType.HUMANOID,
             monster_type_note="Dwarf",
+            species=CreatureSpecies(Species.DWARF, "Harat", use_article=False),
             alignment=Alignment.LAWFUL_GOOD,
             size=CreatureSize.MEDIUM,
             ac_note="scale mail, shield",
-            hp_formula="6d8 + 18",
+            hp_formula="6d8 + 12",
             speed_ground_ft=25,
             speed_fly_ft=None,
             speed_climb_ft=None,
             speed_special_rules="",
             skills={Skill.ATHLETICS: 5},
             damage_vulnerabilities=[],
-            damage_resistances=[
-                DamageTypeEntry(damage_types=[DamageType.POISON], note=""),
-            ],
+            damage_resistances=[],
             damage_immunities=[],
             condition_immunities=[],
-            senses="Darkvision 60 ft., Passive Perception 10",
-            darkvision_ft=60,
+            senses="Passive Perception 10",
             passive_perception=10,
             languages="Common, Dwarvish",
             traits=[
-                MonsterAbility(
-                    name="Dwarven Resilience",
-                    description="Harat has Advantage on saving throws he makes to avoid or end the Poisoned condition.",
-                ),
                 MonsterAbility(
                     name="Stubborn as Stone",
                     description="Harat has Advantage on saving throws against the Charmed and Frightened conditions, and on Strength checks and saving throws made to resist being shoved, moved, or knocked Prone.",
@@ -384,7 +379,7 @@ class HaratCR2(ExtendedCombatantData):
                 SavingThrowEffect(
                     name="Thunderclap (Recharge 5-6)",
                     ability=Ability.CONSTITUTION,
-                    dc=13,
+                    dc=12,
                     target="each creature of Harat's choice in a 10-foot Emanation originating from him",
                     damage=(CombatDamage("2d8", DamageType.THUNDER),),
                     half_on_success=True,

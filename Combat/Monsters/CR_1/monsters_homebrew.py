@@ -6,6 +6,7 @@ from Model.Creatures.Combatants import (
     MonsterType,
 )
 from Model.Creatures.MonsterAbilities import (
+    CreatureSpecies,
     MeleeAttack,
     MonsterAbility,
     Multiattack,
@@ -19,9 +20,10 @@ from Model.Content.CombatEffect import (
     CombatHitPoints,
     EffectRoll,
 )
-from Core.Definitions import Ability
+from Core.Definitions import Ability, Species
 from Model.Content.CombatArea import CombatArea, CombatAreaShape
 from Model.Content.CombatModifiers import ArmorClass
+from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
 
 
 class CommonCultist(ExtendedCombatantData):
@@ -487,6 +489,7 @@ class HaratCR1(ExtendedCombatantData):
             cr="1",
             monster_type=MonsterType.HUMANOID,
             monster_type_note="Dwarf",
+            species=CreatureSpecies(Species.DWARF, "Harat", use_article=False),
             alignment=Alignment.LAWFUL_GOOD,
             size=CreatureSize.MEDIUM,
             ac_note="scale mail, shield",
@@ -497,20 +500,13 @@ class HaratCR1(ExtendedCombatantData):
             speed_special_rules="",
             skills={Skill.ATHLETICS: 4},
             damage_vulnerabilities=[],
-            damage_resistances=[
-                DamageTypeEntry(damage_types=[DamageType.POISON], note=""),
-            ],
+            damage_resistances=[],
             damage_immunities=[],
             condition_immunities=[],
-            senses="Darkvision 60 ft., Passive Perception 10",
-            darkvision_ft=60,
+            senses="Passive Perception 10",
             passive_perception=10,
             languages="Common, Dwarvish",
             traits=[
-                MonsterAbility(
-                    name="Dwarven Resilience",
-                    description="Harat has Advantage on saving throws he makes to avoid or end the Poisoned condition.",
-                ),
                 MonsterAbility(
                     name="Stubborn as Stone",
                     description="Harat has Advantage on saving throws against the Charmed and Frightened conditions, and on Strength checks and saving throws made to resist being shoved, moved, or knocked Prone.",
@@ -850,6 +846,7 @@ class OrcAssassin(ExtendedCombatantData):
             cr="1",
             monster_type=MonsterType.HUMANOID,
             monster_type_note="Orc, Rogue",
+            species=CreatureSpecies(Species.ORC, "assassin"),
             alignment=Alignment.NEUTRAL_EVIL,
             size=CreatureSize.MEDIUM,
             ac_note="leather armor",
@@ -867,19 +864,13 @@ class OrcAssassin(ExtendedCombatantData):
             damage_resistances=[],
             damage_immunities=[],
             condition_immunities=[],
-            senses="Darkvision 120 ft., Passive Perception 12",
-            darkvision_ft=120,
+            senses="Passive Perception 12",
             passive_perception=12,
             languages="Common, Orc, Thieves' Cant",
             traits=[
                 MonsterAbility(
                     name="Assassinate and Sneak Attack",
                     description="The assassin has Advantage on Initiative rolls, and during the first round of combat it has Advantage on attack rolls against any creature that hasn't taken a turn yet. Once per turn, it deals an extra 7 (2d6) damage when it hits with a weapon attack that has Advantage, or when the target is within 5 feet of one of its allies that doesn't have the Incapacitated condition.",
-                ),
-                MonsterAbility(
-                    name="Relentless Endurance (1/Day)",
-                    description="When the assassin is reduced to 0 Hit Points but not killed outright, it drops to 1 Hit Point instead.",
-                    per_day=1,
                 ),
             ],
             actions=[
@@ -985,16 +976,18 @@ class Marda(ExtendedCombatantData):
 
 
 class CurseChannelerOfTheBlackTongues(ExtendedCombatantData):
-    """Support cultist for the Curse of the Lich fight "Cursed Harald": three
-    of them stand back while Vold anchors the Vessel of Noc'tra, each one
-    raising Harald's (HaraldCursed, CR 7) AC by 1, feeding him Temporary Hit
-    Points and letting him reroll a failed save. Fragile and low-damage on
-    purpose: a priority target, not a threat of its own. CR 1."""
+    """Cultist of the Curse of the Lich fight "Cursed Harald": three of them
+    stand back while Vold anchors the Vessel of Noc'tra, each spending its
+    Bonus Action to raise Harald's (HaraldCursed, CR 7) AC by 1. Not only
+    support: it lashes back at whoever hurts it (after the Hellish Rebuke
+    spell) and bursts with the curse when it dies (after the Death Burst of
+    the official mephits and Gas Spore Fungus). Fragile on purpose: a
+    priority target. CR 1."""
 
     def __init__(self):
         super().__init__(
             combatant_type="Curse Channeler of the Black Tongues",
-            description="A cultist whose black tongue murmurs Noc'tra without end, propping up Harald: each living channeler near him raises his AC, feeds him Temporary Hit Points and turns his failed saves. Weak on its own; the party should want to kill the channelers first.",
+            description="A cultist whose black tongue murmurs Noc'tra without end. Each channeler that chants toward Harald raises his AC, so the party should want to kill them first, but the curse in them spits back at whoever hurts them and bursts out when they die.",
             hp=24,
             ac=12,
             temp_hp=0,
@@ -1033,25 +1026,26 @@ class CurseChannelerOfTheBlackTongues(ExtendedCombatantData):
             languages="Common, Deep Speech",
             traits=[
                 MonsterAbility(
-                    name="Chorus of Noc'tra",
-                    description="The channeler's black tongue never stops murmuring Noc'tra. While the channeler is within 60 feet of Harald and doesn't have the Incapacitated condition, Harald gains a +1 bonus to AC. This bonus stacks with the bonus from other Curse Channelers, to a maximum of +3.",
-                    combat_effects=tuple(
+                    name="Curse Burst",
+                    description="The channeler bursts when it dies, the curse in it spilling out. Constitution Saving Throw: DC 12, each creature in a 10-foot Emanation originating from the channeler. Failure: 7 (2d6) Necrotic damage. Success: Half damage.",
+                    combat_effects=(
                         CombatEffect(
-                            name=f"Chorus of Noc'tra: {bonus:+d} AC",
-                            conditions=(
-                                CombatCondition(
-                                    f"Chorus of Noc'tra {bonus:+d}",
-                                    modifiers=(ArmorClass(bonus),),
-                                ),
+                            name="Curse Burst",
+                            roll=EffectRoll.SAVE,
+                            save_ability=Ability.CONSTITUTION,
+                            dc=12,
+                            half_on_success=True,
+                            damage=(CombatDamage("2d6", DamageType.NECROTIC),),
+                            area=CombatArea(CombatAreaShape.EMANATION, 10),
+                            trigger=CombatTrigger(
+                                TriggerEvent.DROPS_TO_ZERO,
+                                optional=False,
                             ),
                             notes=(
-                                f"On Harald, with {bonus} of the Curse Channelers"
-                                " within 60 feet of him and not Incapacitated."
-                                " Keep one Chorus badge on him, and swap it as"
-                                " that number changes.",
+                                "Each creature within 10 feet of the channeler"
+                                " as it dies.",
                             ),
-                        )
-                        for bonus in (1, 2, 3)
+                        ),
                     ),
                 ),
             ],
@@ -1065,24 +1059,48 @@ class CurseChannelerOfTheBlackTongues(ExtendedCombatantData):
             ],
             bonus_actions=[
                 MonsterAbility(
-                    name="Feed the Vessel",
-                    description="The channeler spits a word of Noc'tra toward Harald or Vold, Warlord of the Black Tongues. If the target is within 60 feet of the channeler and it can see the target, the target gains 10 (3d6) Temporary Hit Points.",
-                    combat_effects=(
+                    name="Chorus of Noc'tra",
+                    description="The channeler chants Noc'tra toward Harald. If he is within 60 feet of the channeler and it can see him, Harald gains a +1 bonus to AC until the start of the channeler's next turn. This bonus stacks with the bonus from other Curse Channelers' Chorus of Noc'tra, to a maximum of +3.",
+                    combat_effects=tuple(
                         CombatEffect(
-                            name="Feed the Vessel",
-                            temp_hp=CombatHitPoints("3d6"),
-                            notes=(
-                                "On Harald or Vold, if within 60 feet and the"
-                                " channeler can see the target.",
+                            name=f"Chorus of Noc'tra: {bonus:+d} AC",
+                            conditions=(
+                                CombatCondition(
+                                    f"Chorus of Noc'tra {bonus:+d}",
+                                    modifiers=(ArmorClass(bonus),),
+                                ),
                             ),
-                        ),
+                            notes=(
+                                f"On Harald, while {bonus} of the Curse Channelers"
+                                " have chanted since the start of their last"
+                                " turns. Keep one Chorus badge on him, and swap"
+                                " it as that number changes.",
+                            ),
+                        )
+                        for bonus in (1, 2, 3)
                     ),
                 ),
             ],
             reactions=[
                 MonsterAbility(
-                    name="Whispered Defiance",
-                    description="Trigger: Harald fails a saving throw while he is within 60 feet of the channeler and the channeler can see him. Response: The channeler hisses Noc'tra's name, and Harald rerolls the save and must use the new roll.",
+                    name="Spiteful Whisper",
+                    description="Trigger: The channeler takes damage from a creature it can see within 60 feet of it. Response: The channeler hisses a curse at that creature. Wisdom Saving Throw: DC 12, the triggering creature. Failure: 7 (2d6) Psychic damage. Success: Half damage.",
+                    combat_effects=(
+                        CombatEffect(
+                            name="Spiteful Whisper",
+                            roll=EffectRoll.SAVE,
+                            save_ability=Ability.WISDOM,
+                            dc=12,
+                            half_on_success=True,
+                            damage=(CombatDamage("2d6", DamageType.PSYCHIC),),
+                            trigger=CombatTrigger(
+                                TriggerEvent.TAKES_DAMAGE,
+                                reaction=True,
+                                within_ft=60,
+                                sees=True,
+                            ),
+                        ),
+                    ),
                 ),
             ],
             legendary_actions=[],

@@ -6,13 +6,14 @@ from Model.Creatures.Combatants import (
     MonsterType,
 )
 from Model.Creatures.MonsterAbilities import (
+    CreatureSpecies,
     MeleeAttack,
     MonsterAbility,
     Multiattack,
     RangedAttack,
     SavingThrowEffect,
 )
-from Core.Definitions import Ability
+from Core.Definitions import Ability, Species
 from Model.Content.CombatEffect import (
     CombatCondition,
     CombatDamage,
@@ -289,6 +290,7 @@ class HaragrimCR5(ExtendedCombatantData):
             cr="5",
             monster_type=MonsterType.HUMANOID,
             monster_type_note="Dwarf",
+            species=CreatureSpecies(Species.DWARF, "Haragrim", use_article=False),
             alignment=Alignment.LAWFUL_GOOD,
             size=CreatureSize.MEDIUM,
             ac_note="chain mail",
@@ -299,19 +301,16 @@ class HaragrimCR5(ExtendedCombatantData):
             speed_special_rules="",
             skills={Skill.ATHLETICS: 8, Skill.PERCEPTION: 4},
             damage_vulnerabilities=[],
-            damage_resistances=[
-                DamageTypeEntry(damage_types=[DamageType.POISON], note=""),
-            ],
+            damage_resistances=[],
             damage_immunities=[],
             condition_immunities=[],
-            senses="Darkvision 60 ft., Passive Perception 14",
-            darkvision_ft=60,
+            senses="Passive Perception 14",
             passive_perception=14,
             languages="Common, Dwarvish",
             traits=[
                 MonsterAbility(
                     name="Old Stone of Stonehill",
-                    description="Haragrim has Advantage on saving throws he makes to avoid or end the Charmed, Frightened, or Poisoned condition. The curse that took his son finds no purchase in him.",
+                    description="Haragrim has Advantage on saving throws he makes to avoid or end the Charmed or Frightened condition. The curse that took his son finds no purchase in him.",
                 ),
             ],
             actions=[

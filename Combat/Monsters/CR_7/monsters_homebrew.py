@@ -6,6 +6,7 @@ from Model.Creatures.Combatants import (
     MonsterType,
 )
 from Model.Creatures.MonsterAbilities import (
+    CreatureSpecies,
     LegendaryResistance,
     MeleeAttack,
     MonsterAbility,
@@ -13,7 +14,7 @@ from Model.Creatures.MonsterAbilities import (
     NamedAttackAction,
     SavingThrowEffect,
 )
-from Core.Definitions import Ability
+from Core.Definitions import Ability, Species
 from Model.Content.CombatEffect import (
     CombatCondition,
     CombatDamage,
@@ -241,8 +242,8 @@ class HaraldCursed(ExtendedCombatantData):
     def __init__(self):
         super().__init__(
             combatant_type="Harald, Cursed Clan Leader",
-            description="Clan Leader of the Stonehill dwarves, father of Harat and son of Haragrim. The Black Tongues have poured the curse into him until his veins run black, and Vold, their orc warlord, fights at his side chanting Noc'tra to keep it flowing, while Curse Channelers prop him up: each one near him raises his AC by 1, feeds him Temporary Hit Points and lets him reroll a failed save (see their stat block). He still fights like the warlord of Stonehill, only harder. Harald can take 3 legendary actions per round, one at a time, each immediately after another creature's turn; he regains them at the start of his turn.",
-            hp=136,
+            description="Clan Leader of the Stonehill dwarves, father of Harat and son of Haragrim. The Black Tongues have poured the curse into him until his veins run black, and Vold, their orc warlord, fights at his side chanting Noc'tra to keep it flowing, while Curse Channelers prop him up: each one that chants toward him with its Bonus Action raises his AC by 1 (see their stat block). He still fights like the warlord of Stonehill, only harder, swinging Lightning, the twin of the hammer Thunder that his son Harat carries. Harald can take 3 legendary actions per round, one at a time, each immediately after another creature's turn; he regains them at the start of his turn.",
+            hp=119,
             ac=17,
             temp_hp=0,
             conditions=[],
@@ -262,10 +263,11 @@ class HaraldCursed(ExtendedCombatantData):
             cr="7",
             monster_type=MonsterType.HUMANOID,
             monster_type_note="Dwarf",
+            species=CreatureSpecies(Species.DWARF, "Harald", use_article=False),
             alignment=Alignment.NEUTRAL_EVIL,
             size=CreatureSize.MEDIUM,
             ac_note="splint armor",
-            hp_formula="16d8 + 64",
+            hp_formula="14d8 + 56",
             speed_ground_ft=25,
             speed_fly_ft=None,
             speed_climb_ft=None,
@@ -274,12 +276,10 @@ class HaraldCursed(ExtendedCombatantData):
             damage_vulnerabilities=[],
             damage_resistances=[
                 DamageTypeEntry(damage_types=[DamageType.NECROTIC], note=""),
-                DamageTypeEntry(damage_types=[DamageType.POISON], note=""),
             ],
             damage_immunities=[],
             condition_immunities=[Condition.CHARMED, Condition.FRIGHTENED],
-            senses="Darkvision 60 ft., Passive Perception 12",
-            darkvision_ft=60,
+            senses="Passive Perception 12",
             passive_perception=12,
             languages="Common, Dwarvish",
             traits=[
@@ -290,7 +290,7 @@ class HaraldCursed(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Vessel of Noc'tra",
-                    description="While Vold, Warlord of the Black Tongues, is within 60 feet of Harald and doesn't have the Incapacitated condition, the curse pours into him and this trait is active. While it is active, Harald regains 10 Hit Points at the start of each of the clan leader's turns, and his Clanbreaker Axe deals an extra 7 (2d6) Necrotic damage on a hit. When Vold falls, is Incapacitated or is farther away, the black light in his veins gutters and the trait stops working until Vold is back.",
+                    description="While Vold, Warlord of the Black Tongues, is within 60 feet of Harald and doesn't have the Incapacitated condition, the curse pours into him and this trait is active. While it is active, Harald regains 10 Hit Points at the start of each of the clan leader's turns, and his hammer, Lightning, deals an extra 7 (2d6) Necrotic damage on a hit. When Vold falls, is Incapacitated or is farther away, the black light in his veins gutters and the trait stops working until Vold is back.",
                     combat_effects=(
                         CombatEffect(
                             name="Vessel of Noc'tra",
@@ -302,28 +302,31 @@ class HaraldCursed(ExtendedCombatantData):
                             ),
                         ),
                     ),
-                    at_turn_start="While it is active, Harald regains 10 Hit Points at the start of each of the clan leader's turns, and his Clanbreaker Axe deals an extra 7 (2d6) Necrotic damage on a hit.",
+                    at_turn_start="While it is active, Harald regains 10 Hit Points at the start of each of the clan leader's turns, and his hammer, Lightning, deals an extra 7 (2d6) Necrotic damage on a hit.",
                 ),
             ],
             actions=[
                 Multiattack(
                     creature_name="Harald",
-                    attacks_text="two Clanbreaker Axe attacks",
+                    attacks_text="two Lightning attacks",
                     use_article=False,
                 ),
                 MeleeAttack(
-                    name="Clanbreaker Axe",
-                    attack_bonus=8,
+                    name="Lightning",
+                    attack_bonus=9,
                     reach_ft=5,
-                    damage=(CombatDamage("1d12 + 5", DamageType.SLASHING),),
-                    additional_ruling="While Vessel of Noc'tra is active, the target also takes 7 (2d6) Necrotic damage.",
+                    damage=(CombatDamage("1d6 + 6", DamageType.BLUDGEONING),),
+                    additional_ruling="Harald can choose to deal Lightning damage instead of Bludgeoning damage. While Vessel of Noc'tra is active, the target also takes 7 (2d6) Necrotic damage.",
+                    hit_notes=(
+                        "Also: Harald can choose to deal Lightning damage instead of Bludgeoning damage",
+                    ),
                     extra_effects=(
                         CombatEffect(
-                            name="Clanbreaker Axe (Vessel active)",
+                            name="Lightning (Vessel active)",
                             roll=EffectRoll.ATTACK,
-                            attack_bonus=8,
+                            attack_bonus=9,
                             damage=(
-                                CombatDamage("1d12 + 5", DamageType.SLASHING),
+                                CombatDamage("1d6 + 6", DamageType.BLUDGEONING),
                                 CombatDamage("2d6", DamageType.NECROTIC),
                             ),
                             notes=("While Vessel of Noc'tra is active.",),
@@ -335,15 +338,15 @@ class HaraldCursed(ExtendedCombatantData):
             reactions=[],
             legendary_actions=[
                 NamedAttackAction(
-                    name="Clanbreaker Axe (Costs 1 Action)",
+                    name="Lightning (Costs 1 Action)",
                     creature_name="Harald",
-                    attack_name="Clanbreaker Axe",
+                    attack_name="Lightning",
                     use_article=False,
                 ),
                 MonsterAbility(
                     name="Guard the Warlord (Costs 2 Actions)",
-                    description="Harald moves up to his Speed to a space within 5 feet of Vold without provoking Opportunity Attacks, and he makes one Clanbreaker Axe attack. The attack has Advantage if its target damaged Vold since the end of Harald's last turn.",
-                    uses_ability="Clanbreaker Axe",
+                    description="Harald moves up to his Speed to a space within 5 feet of Vold without provoking Opportunity Attacks, and he makes one Lightning attack. The attack has Advantage if its target damaged Vold since the end of Harald's last turn.",
+                    uses_ability="Lightning",
                     moves_first=True,
                     legendary_cost=2,
                 ),

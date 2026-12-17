@@ -6,6 +6,7 @@ from Model.Creatures.Combatants import (
     MonsterType,
 )
 from Model.Creatures.MonsterAbilities import (
+    CreatureSpecies,
     MeleeAttack,
     MeleeOrRangedAttack,
     MonsterAbility,
@@ -14,7 +15,7 @@ from Model.Creatures.MonsterAbilities import (
     RangedAttack,
     SavingThrowEffect,
 )
-from Core.Definitions import Ability, Skill
+from Core.Definitions import Ability, Skill, Species
 from Model.Content.CombatEffect import (
     CombatCondition,
     CombatEffect,
@@ -446,6 +447,7 @@ class HaratCR1_2(ExtendedCombatantData):
             cr="1/2",
             monster_type=MonsterType.HUMANOID,
             monster_type_note="Dwarf",
+            species=CreatureSpecies(Species.DWARF, "Harat", use_article=False),
             alignment=Alignment.LAWFUL_GOOD,
             size=CreatureSize.MEDIUM,
             ac_note="scale mail",
@@ -456,20 +458,13 @@ class HaratCR1_2(ExtendedCombatantData):
             speed_special_rules="",
             skills={Skill.ATHLETICS: 4},
             damage_vulnerabilities=[],
-            damage_resistances=[
-                DamageTypeEntry(damage_types=[DamageType.POISON], note=""),
-            ],
+            damage_resistances=[],
             damage_immunities=[],
             condition_immunities=[],
-            senses="Darkvision 60 ft., Passive Perception 10",
-            darkvision_ft=60,
+            senses="Passive Perception 10",
             passive_perception=10,
             languages="Common, Dwarvish",
             traits=[
-                MonsterAbility(
-                    name="Dwarven Resilience",
-                    description="Harat has Advantage on saving throws he makes to avoid or end the Poisoned condition.",
-                ),
                 MonsterAbility(
                     name="Stubborn as Stone",
                     description="Harat has Advantage on saving throws against the Charmed and Frightened conditions, and on Strength checks and saving throws made to resist being shoved, moved, or knocked Prone.",
@@ -520,6 +515,7 @@ class DwarfLifeCleric(ExtendedCombatantData):
             cr="1/2",
             monster_type=MonsterType.HUMANOID,
             monster_type_note="Dwarf, Cleric",
+            species=CreatureSpecies(Species.DWARF, "cleric"),
             alignment=Alignment.LAWFUL_NEUTRAL,
             size=CreatureSize.MEDIUM,
             ac_note="scale mail",
@@ -534,21 +530,13 @@ class DwarfLifeCleric(ExtendedCombatantData):
                 Skill.RELIGION: 1,
             },
             damage_vulnerabilities=[],
-            damage_resistances=[
-                DamageTypeEntry(damage_types=[DamageType.POISON], note=""),
-            ],
+            damage_resistances=[],
             damage_immunities=[],
             condition_immunities=[],
-            senses="Darkvision 120 ft., Passive Perception 11",
-            darkvision_ft=120,
+            senses="Passive Perception 11",
             passive_perception=11,
             languages="Common, Dwarvish",
-            traits=[
-                MonsterAbility(
-                    name="Dwarven Resilience",
-                    description="The cleric has Advantage on saving throws it makes to avoid or end the Poisoned condition.",
-                ),
-            ],
+            traits=[],
             actions=[
                 SavingThrowEffect(
                     name="Sacred Flame",
@@ -778,6 +766,7 @@ class TyrDwarfOfStonehill(ExtendedCombatantData):
             cr="1/2",
             monster_type=MonsterType.HUMANOID,
             monster_type_note="Dwarf",
+            species=CreatureSpecies(Species.DWARF, "Tyr", use_article=False),
             alignment=Alignment.NEUTRAL_GOOD,
             size=CreatureSize.MEDIUM,
             ac_note="leather armor",
@@ -788,20 +777,13 @@ class TyrDwarfOfStonehill(ExtendedCombatantData):
             speed_special_rules="",
             skills={},
             damage_vulnerabilities=[],
-            damage_resistances=[
-                DamageTypeEntry(damage_types=[DamageType.POISON], note=""),
-            ],
+            damage_resistances=[],
             damage_immunities=[],
             condition_immunities=[],
-            senses="Darkvision 60 ft., Passive Perception 10",
-            darkvision_ft=60,
+            senses="Passive Perception 10",
             passive_perception=10,
             languages="Common, Dwarvish",
             traits=[
-                MonsterAbility(
-                    name="Dwarven Resilience",
-                    description="Tyr has Advantage on saving throws he makes to avoid or end the Poisoned condition.",
-                ),
                 PackTactics(creature_name="dwarf"),
             ],
             actions=[
