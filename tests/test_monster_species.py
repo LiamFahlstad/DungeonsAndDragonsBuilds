@@ -15,10 +15,8 @@ from Combat.Monsters.CR_0.monsters_homebrew import (
 )
 from Combat.Monsters.CR_1.monsters_homebrew import HaratCR1, OrcAssassin
 from Combat.Monsters.CR_2.monsters_homebrew import HaratCR2
-from Combat.Monsters.CR_3.monsters_homebrew import (
-    SerCaldusTheVowOfSilence,
-    VoldWarlordOfTheBlackTongues,
-)
+from Combat.Monsters.CR_3.monsters_homebrew import SerCaldusTheVowOfSilence
+from Combat.Monsters.CR_4.monsters_homebrew import VoldWarlordOfTheBlackTongues
 from Combat.Monsters.CR_5.monsters_homebrew import HaragrimCR5
 from Combat.Monsters.CR_7.monsters_homebrew import HaraldCursed
 from Core.Definitions import DamageType, Species

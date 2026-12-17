@@ -13,16 +13,14 @@ rules, worked by hand:
 - Lich (CR 21): immune to Charmed, Exhaustion, Frightened, Paralyzed and
   Poisoned.
 - Goblin Warrior (CR 1/4): HP 10, worth 50 XP each.
-- Vold (CR 3): Spellcasting casts Bane, Command and Blindness/Deafness, and
+- Vold (CR 4): Spellcasting casts Bane, Command and Blindness/Deafness, and
   his Multiattack can swap an attack for Command.
 """
 
 import pytest
 
-from Combat.Monsters.CR_3.monsters_homebrew import (
-    GreypawCR3,
-    VoldWarlordOfTheBlackTongues,
-)
+from Combat.Monsters.CR_3.monsters_homebrew import GreypawCR3
+from Combat.Monsters.CR_4.monsters_homebrew import VoldWarlordOfTheBlackTongues
 from Combat.Monsters.CR_17.monsters import AdultRedDragon
 from Combat.Monsters.CR_21.monsters import Lich
 from Combat.Encounters.campaigns import SCENARIO_CAMPAIGNS

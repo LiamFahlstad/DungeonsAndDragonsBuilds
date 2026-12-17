@@ -5,9 +5,12 @@ from Model.Creatures.Combatants import (
     ExtendedCombatantData,
     MonsterType,
 )
+from Core.Definitions import Species
 from Model.Creatures.MonsterAbilities import (
+    CreatureSpecies,
     MeleeAttack,
     MonsterAbility,
+    MonsterCast,
     Multiattack,
 )
 from Model.Content.CombatEffect import (
@@ -338,6 +341,91 @@ class BraudTheBroad(ExtendedCombatantData):
                     description="Trigger: A creature Braud can see targets Marda with an attack while she is within 5 feet of him. Response: Braud steps into the way, and the attack targets Braud instead.",
                 ),
             ],
+            legendary_actions=[],
+            legendary_resistances=0,
+            lair_actions=[],
+            mythic_actions=[],
+        )
+
+
+class VoldWarlordOfTheBlackTongues(ExtendedCombatantData):
+    def __init__(self):
+        super().__init__(
+            combatant_type="Vold, Warlord of the Black Tongues",
+            description="Orc warlord of the Black Tongues, the cult spreading the curse of Noc'tra, and the one who poured the curse into Harald, Clan Leader of Stonehill. He leads from the front with Clan Ender, a black-rusted two-handed axe, and keeps a few binding prayers to the lich for those who get too close. In the fight for Stonehill he holds the front beside Harald while his Curse Channelers keep the curse flowing into the clan leader.",
+            hp=82,
+            ac=16,
+            temp_hp=0,
+            conditions=[],
+            ability_scores={
+                Ability.STRENGTH: 17,
+                Ability.DEXTERITY: 12,
+                Ability.CONSTITUTION: 16,
+                Ability.INTELLIGENCE: 8,
+                Ability.WISDOM: 10,
+                Ability.CHARISMA: 16,
+            },
+            saving_throws={Ability.CONSTITUTION: 5},
+            spell_slots={},
+            cr="4",
+            monster_type=MonsterType.HUMANOID,
+            monster_type_note="Orc",
+            species=CreatureSpecies(Species.ORC, "Vold", use_article=False),
+            alignment=Alignment.NEUTRAL_EVIL,
+            size=CreatureSize.MEDIUM,
+            ac_note="chain mail",
+            hp_formula="11d8 + 33",
+            speed_ground_ft=30,
+            speed_fly_ft=None,
+            speed_climb_ft=None,
+            speed_special_rules="",
+            skills={Skill.ATHLETICS: 5, Skill.INTIMIDATION: 5},
+            damage_vulnerabilities=[],
+            damage_resistances=[
+                DamageTypeEntry(damage_types=[DamageType.NECROTIC], note=""),
+            ],
+            damage_immunities=[],
+            condition_immunities=[],
+            senses="Passive Perception 10",
+            passive_perception=10,
+            spell_save_dc=13,
+            spell_attack_bonus=5,
+            languages="Common, Orc",
+            traits=[
+                MonsterAbility(
+                    name="Warlord's Fury",
+                    description="While Bloodied, Vold has Advantage on attack rolls, the orc's battle fury burning hotter with every wound.",
+                ),
+            ],
+            actions=[
+                Multiattack(
+                    creature_name="Vold",
+                    attacks_text="two Clan Ender attacks",
+                    extra_ruling="He can replace one attack with a use of Spellcasting to cast Command.",
+                    use_article=False,
+                    casts=(MonsterCast("Command"),),
+                ),
+                MeleeAttack(
+                    name="Clan Ender",
+                    attack_bonus=5,
+                    reach_ft=5,
+                    damage=(
+                        CombatDamage("1d12 + 3", DamageType.SLASHING),
+                        CombatDamage("1d6", DamageType.NECROTIC),
+                    ),
+                ),
+                MonsterAbility(
+                    name="Spellcasting",
+                    description="Vold casts one of the following spells, using Charisma as the spellcasting ability (spell save DC 13, +5 to hit with spell attacks): 2/Day each: Bane, Command. 1/Day: Blindness/Deafness.",
+                    casts=(
+                        MonsterCast("Bane", per_day=2),
+                        MonsterCast("Command", per_day=2),
+                        MonsterCast("Blindness/Deafness", per_day=1),
+                    ),
+                ),
+            ],
+            bonus_actions=[],
+            reactions=[],
             legendary_actions=[],
             legendary_resistances=0,
             lair_actions=[],

@@ -61,12 +61,12 @@ from Combat.Monsters.CR_3.monsters_homebrew import (
     CantorOfTheBlackChoir,
     GarronTheKindly,
     SerCaldusTheVowOfSilence,
-    VoldWarlordOfTheBlackTongues,
 )
 from Combat.Monsters.CR_4.monsters_homebrew import (
     BraudTheBroad,
     GoblinKingCR4,
     MarshalVirel,
+    VoldWarlordOfTheBlackTongues,
 )
 from Combat.Monsters.CR_6.monsters_homebrew import (
     ManifestationOfDurmor,
@@ -315,8 +315,9 @@ CONFIG = CampaignSpec(
         EncounterSpec(
             id="cursed_harald",
             title="Cursed Harald",
-            description="Harald, Clan Leader of Stonehill, pumped full of cursed energy by the Black Tongues, and Vold, the orc warlord who leads them. The curse has woken the storm in his hammer, Lightning: when Stormfall recharges, he brings it down and lightning tears through everyone of his choice within 15 feet (DC 15 Dexterity, 44 (8d10) Lightning and Prone, half on a success), so don't crowd him. Three Curse Channelers stand back propping Harald up: each one spends its Bonus Action chanting to give him +1 AC (AC 20 with all three) and its Reaction healing him 5 (1d6 + 2) Hit Points when he's attacked, so the party should take them out first, but each one bursts with the curse when it dies. Setup: Harald and Vold hold the front; the channelers chant 40-50 feet behind them, on higher ground or behind half cover, still within 60 feet. Show the link: black threads of curse run from each channeler's mouth into Harald and flicker out when one falls. Clover and Thum are away; Greypaw, Harat, Tyr and three friendly goblin warriors fight alongside the other four.",
-            difficulty="High for the full party (6x level 4): 4200 XP, 3050 net of Greypaw, Harat, Tyr and the friendly goblins. Only Obmar, Edmund, Gabriel and Kivi fight, so it is harder for them than its rating.",
+            description="Harald, Clan Leader of Stonehill, pumped full of cursed energy by the Black Tongues, and Vold, the orc warlord who leads them. The curse has woken the storm in his hammer, Lightning: when Stormfall recharges, he brings it down and lightning tears through everyone of his choice within 15 feet (DC 15 Dexterity, 44 (8d10) Lightning and Prone, half on a success), so don't crowd him. Three Curse Channelers stand back propping Harald up: each one spends its Bonus Action chanting to give him +1 AC (AC 20 with all three) and its Reaction healing him 5 (1d6 + 2) Hit Points when he's attacked, so the party should take them out first, but each one bursts with the curse when it dies. A Priest of the Black Tongues guards the channelers, holding back whoever comes for them with Hold Person, Silence and its Curse-Throat Wail. Setup: Harald and Vold hold the front; the channelers chant 40-50 feet behind them, on higher ground or behind half cover, still within 60 feet, with the priest between them and the front. Show the link: black threads of curse run from each channeler's mouth into Harald and flicker out when one falls. Clover and Thum are away; Greypaw, Harat, Tyr and three friendly goblin warriors fight alongside the other four.",
+            difficulty="Boss fight built as 1.3x High for the full party (6x level 4, High 3000): 5050 XP, 3900 net of Greypaw, Harat, Tyr and the friendly goblins. With Clover and Thum away, the four taking part face about 2x their High budget (2000), 1.3x their boss-fight High (3000).",
+            boss=True,
             players=["Obmar", "Edmund", "Gabriel", "Kivi"],
             monsters=[
                 CombatantSpec(HaraldCursed, "Harald"),
@@ -327,6 +328,7 @@ CONFIG = CampaignSpec(
                     count=3,
                     group="Curse Channelers",
                 ),
+                CombatantSpec(PriestOfTheBlackTongues, "Priest of the Black Tongues"),
             ],
             allies=[
                 CombatantSpec(GreypawCR2, "Greypaw (Ally)"),
