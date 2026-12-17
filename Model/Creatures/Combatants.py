@@ -10,7 +10,16 @@ from typing import Callable, Optional
 import attr
 
 from Core.Definitions import Ability, Condition, CreatureSize, DamageType, Skill
-from Model.Creatures.MonsterAbilities import MonsterAbility
+from Core.Dice import Dice
+from Core.Rules import monster_proficiency_bonus
+from Model.Creatures.MonsterAbilities import (
+    CreatureSpecies,
+    MonsterAbility,
+    SpeciesGifts,
+    SpeciesTrait,
+    species_gifts,
+)
+from Model.Creatures.MonsterStatText import read_senses
 
 
 def _normalize_ability_keyed_dict(d: Optional[dict]) -> dict:
@@ -144,6 +153,9 @@ class ExtendedCombatantData(BasicCombatantData):
     monster_type_note: str = (
         ""  # e.g. "Metallic" or "Swarm of Tiny" -- subtype/swarm qualifier alongside monster_type
     )
+    # A playable species (a dwarf or orc NPC): its species traits are added
+    # as the stat block is built (_take_species_gifts).
+    species: Optional[CreatureSpecies] = None
     alignment: Optional[Alignment] = None
     size: Optional[CreatureSize] = None
     ac_note: str = ""  # e.g. "natural armor"
@@ -221,6 +233,57 @@ class ExtendedCombatantData(BasicCombatantData):
                 setattr(self, field, [])
         if self.legendary_resistances is None:
             self.legendary_resistances = 0
+        if self.species is not None:
+            self._take_species_gifts(
+                species_gifts(self.species, monster_proficiency_bonus(self.cr))
+            )
+
+    def _take_species_gifts(self, gifts: SpeciesGifts) -> None:
+        """Adds what its species gives: the species traits and bonus actions
+        after its own, the Darkvision (its field, and first in the senses
+        text), the Resistances, and the extra Hit Points per Hit Die on top
+        of the hp, max_hp and hp_formula it's written with. The stat block
+        states none of these itself: one that does raises ValueError, so
+        nothing is ever added twice."""
+        self._refuse_written_species_gifts(gifts)
+        self.traits = [*(self.traits or []), *gifts.traits]
+        self.bonus_actions = [*(self.bonus_actions or []), *gifts.bonus_actions]
+        if gifts.darkvision_ft is not None:
+            self.darkvision_ft = gifts.darkvision_ft
+            darkvision = f"Darkvision {gifts.darkvision_ft} ft."
+            self.senses = ", ".join(part for part in (darkvision, self.senses) if part)
+        if gifts.resistances:
+            resistance = DamageTypeEntry(damage_types=list(gifts.resistances))
+            self.damage_resistances = [*(self.damage_resistances or []), resistance]
+        if gifts.hit_points_per_hit_die:
+            formula = Dice.parse(self.hp_formula)
+            extra = gifts.hit_points_per_hit_die * formula.dice_count
+            self.hp_formula = str(formula + extra)
+            self.hp += extra
+            assert self.max_hp is not None  # BasicCombatantData sets it
+            self.max_hp += extra
+
+    def _refuse_written_species_gifts(self, gifts: SpeciesGifts) -> None:
+        """Raises ValueError, naming the stat block and the field, if it
+        writes something its species gives itself."""
+        problems = []
+        sections = (self.traits, self.actions, self.bonus_actions, self.reactions)
+        if any(isinstance(a, SpeciesTrait) for s in sections for a in s or []):
+            problems.append("writes a species trait in its own abilities")
+        has_darkvision = "darkvision_ft" in read_senses(self.senses)
+        if gifts.darkvision_ft is not None and (self.darkvision_ft or has_darkvision):
+            problems.append("writes Darkvision in darkvision_ft or senses")
+        resisted = {t for e in self.damage_resistances or [] for t in e.damage_types}
+        for damage_type in sorted(resisted & set(gifts.resistances)):
+            problems.append(f"writes {damage_type.value} in damage_resistances")
+        if gifts.hit_points_per_hit_die and not self.hp_formula:
+            problems.append("has no hp_formula to count its Hit Dice from")
+        if problems:
+            raise ValueError(
+                f"{self.combatant_type}'s species gives its Darkvision,"
+                f" Resistances, Hit Points and species traits, but it"
+                f" {'; '.join(problems)}"
+            )
 
 
 # A stat block class from the monster catalog, built with no arguments

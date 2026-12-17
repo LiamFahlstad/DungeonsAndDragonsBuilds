@@ -32,7 +32,7 @@ SAMPLES = {"damage": (CombatDamage("1d8 + 3", DamageType.SLASHING),)}
 
 
 # The package's modules in reading order: the classes are listed module by module.
-MODULE_ORDER = ["Base", "Attacks", "SavingThrows", "Traits", "Actions"]
+MODULE_ORDER = ["Base", "Attacks", "SavingThrows", "Traits", "Actions", "SpeciesTraits"]
 
 
 def subclasses() -> list[type]:

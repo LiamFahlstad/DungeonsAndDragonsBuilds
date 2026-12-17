@@ -7,6 +7,7 @@ from the encounter's log, as plain dicts, so most checks go through that.
 Expected values come from the stat blocks and the rules, not from the code."""
 
 import dataclasses
+import inspect
 import json
 from dataclasses import replace
 
@@ -43,7 +44,6 @@ from Model.Content.CombatEffect import (
     TurnOf,
 )
 from Model.Creatures.MonsterAbilities import (
-    AttackAbility,
     AttackDistances,
     LegendaryResistance,
     MeleeAttack,
@@ -228,7 +228,9 @@ def _every_ability_class() -> list[type[MonsterAbility]]:
         kind = todo.pop()
         found.append(kind)
         todo += kind.__subclasses__()
-    return [kind for kind in found if kind is not AttackAbility]
+    # A base class (AttackAbility, SpeciesTrait) is abstract: only its
+    # subclasses are built.
+    return [kind for kind in found if not inspect.isabstract(kind)]
 
 
 @pytest.mark.parametrize("kind", _every_ability_class(), ids=lambda k: k.__name__)

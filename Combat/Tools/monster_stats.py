@@ -28,6 +28,7 @@ from Model.Creatures.MonsterAbilities import (
     MonsterAbility,
     Multiattack,
     SavingThrowEffect,
+    SpeciesTrait,
 )
 
 # `MeleeAttack` abilities carry structured attack_bonus and damage (its first
@@ -100,6 +101,20 @@ def _ability_save_dc(ability):
         return float(ability.dc)
     m = _SAVE_DC_RE.search(ability.description)
     return float(m.group(1)) if m else None
+
+
+def _own_bonus_actions(block: ExtendedCombatantData) -> list[MonsterAbility]:
+    """Its bonus actions, less those its species gives (a Dwarf's
+    Stonecunning, an Orc's Adrenaline Rush): every member of the species has
+    them, player characters included, so they aren't the monster's own power
+    and would otherwise count as much as an attack. What a species gives
+    that does matter in a fight still counts through the block's numbers
+    (Dwarven Toughness's Hit Points, Dwarven Resilience's Resistance)."""
+    return [
+        ability
+        for ability in block.bonus_actions or []
+        if not isinstance(ability, SpeciesTrait)
+    ]
 
 
 def _action_like_abilities(block: ExtendedCombatantData) -> list[MonsterAbility]:
@@ -248,7 +263,7 @@ ATTRIBUTES = (
         lower_is_better=True,
     ),
     Attribute("actions", "ACT", lambda block: len(block.actions or [])),
-    Attribute("bonusact", "B-ACT", lambda block: len(block.bonus_actions or [])),
+    Attribute("bonusact", "B-ACT", lambda block: len(_own_bonus_actions(block))),
     Attribute("speed", "SPD", lambda block: block.speed_ground_ft),
 )
 

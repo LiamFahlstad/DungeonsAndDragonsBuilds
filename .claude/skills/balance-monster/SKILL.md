@@ -30,7 +30,7 @@ It exits 1 on any FAIL, so **a clean run is the definition of done**. Run it bef
 - `score` = Φ(avg_z·√23). The √23 amplifies: a small average lean gets far from 0.5 quickly. So the attribute z-scores must roughly **cancel** (sum within about ±1.3), and fixing 2-4 big outliers beats nudging everything.
 - `dmg`/`dpr` are shown but never scored (a fragile regex reads them from ability text). Don't chase them; the checker already leaves them out of its outliers.
 - **Action economy is expensive.** At low CR each extra bonus action is about +1.9 z. Fold minor options into a trait or an existing action instead of adding entries.
-- **House rule: at most 4 ability entries** (traits + actions + bonus actions + reactions; Multiattack counts), preferably at least one trait. Stat blocks that run quickly at the table matter more here than completeness. Cutting entries lowers `score`, so compensate with HP, AC or ability scores.
+- **House rule: at most 4 ability entries** (traits + actions + bonus actions + reactions; Multiattack counts), preferably at least one trait. Species traits (what a dwarf or orc NPC's `species=` adds) don't count, but they are scored like any other entry: an Orc's Adrenaline Rush or a Dwarf's Stonecunning is a bonus action (B-ACT), and Dwarven Toughness raises HP. Stat blocks that run quickly at the table matter more here than completeness. Cutting entries lowers `score`, so compensate with HP, AC or ability scores.
 
 ## Workflow
 

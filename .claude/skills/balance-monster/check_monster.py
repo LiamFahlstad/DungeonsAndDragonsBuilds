@@ -9,7 +9,8 @@ For each monster:
   score       monster_score.py's `score`; FAIL outside 0.40-0.60
   implied CR  monster_cr_compare.py's implied CR and its distance from cr=; CHECK beyond 1 CR
   outliers    the three scored attributes furthest from the CR tier's mean (what to tune first)
-  abilities   homebrew only: traits + actions + bonus actions + reactions; FAIL above 4, CHECK with no trait
+  abilities   homebrew only: traits + actions + bonus actions + reactions, leaving out the species traits
+              its species= gives; FAIL above 4, CHECK with no trait of its own
   fields      homebrew only: super().__init__ keywords in the template's order; WARN on a deviation
 Exit code 1 when any monster FAILs, so a clean run is the definition of "done".
 
@@ -26,6 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
+from Model.Creatures.MonsterAbilities import MonsterAbility, SpeciesTrait  # noqa: E402
 from Combat.Tools.monster_stats import (  # noqa: E402
     Match,
     build_continuous_stats,
@@ -44,13 +46,14 @@ CR_TOLERANCE = 1.0
 from Combat.Tools.generate_monsters import FIELDS_AFTER  # noqa: E402
 
 # The order generate_monsters.py emits, plus the optional homebrew-only `description`, which every
-# homebrew monster that has one places right after `combatant_type`. The fields read from the
+# homebrew monster that has one places right after `combatant_type`, and `species` (a dwarf or orc
+# NPC), right after `monster_type_note`. The fields read from the
 # speed and senses text (FIELDS_AFTER: speed_swim_ft, darkvision_ft, spell_save_dc, ...) come
 # right after their text's line, only the ones it gives.
-OPTIONAL_FIELDS = {"description", *(n for names in FIELDS_AFTER.values() for n in names)}
+OPTIONAL_FIELDS = {"description", "species", *(n for names in FIELDS_AFTER.values() for n in names)}
 FIELD_ORDER = [
     "combatant_type", "description", "hp", "ac", "temp_hp", "conditions", "ability_scores", "saving_throws",
-    "spell_slots", "cr", "monster_type", "monster_type_note", "alignment", "size", "ac_note",
+    "spell_slots", "cr", "monster_type", "monster_type_note", "species", "alignment", "size", "ac_note",
     "hp_formula", "speed_ground_ft", "speed_fly_ft", "speed_climb_ft", "speed_special_rules",
     *FIELDS_AFTER["speed_special_rules"],
     "skills", "damage_vulnerabilities", "damage_resistances", "damage_immunities",
@@ -78,6 +81,12 @@ def init_keywords(cls: type, path: Path) -> list[str]:
                 if isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute) and call.func.attr == "__init__":
                     return [k.arg for k in call.keywords if k.arg]
     return []
+
+
+def own_abilities(abilities: list[MonsterAbility] | None) -> list[MonsterAbility]:
+    """The abilities the stat block writes itself: not the species traits its species= adds, which
+    the house rule's count leaves out."""
+    return [a for a in abilities or [] if not isinstance(a, SpeciesTrait)]
 
 
 def field_problems(keywords: list[str]) -> list[str]:
@@ -123,8 +132,10 @@ def check(m, is_homebrew, stats, attr_tiers, cr_nums, classes) -> bool:
     if is_homebrew and m.name in classes:
         cls, path = classes[m.name]
         instance = cls()  # pyright: ignore[reportCallIssue]
-        traits = len(instance.traits or [])
-        total = traits + sum(len(getattr(instance, f) or []) for f in ("actions", "bonus_actions", "reactions"))
+        traits = len(own_abilities(instance.traits))
+        total = traits + sum(
+            len(own_abilities(section)) for section in (instance.actions, instance.bonus_actions, instance.reactions)
+        )
         if total > MAX_ABILITIES:
             failed = True
             note = f"FAIL house rule is at most {MAX_ABILITIES}"
