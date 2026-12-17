@@ -557,6 +557,16 @@ ExtendedCombatantData has legendary_actions (the options) but no count of uses p
 **History**
 - 2026-12-17 main-session: found
 
+### DI-168 · The trigger pop-up's Apply leaves out a row's damage for some targets (Divine Smite's Fiend or Undead 1d8)
+- **Status:** open
+- **Area:** combat-simulator
+- **Where:** `Combat/Fight/picked.py:107 (picked_effect)`
+
+A triggered row whose CombatEffect has CombatDamage.when (Divine Smite's 1d8 Radiant more if the target is a Fiend or an Undead, Colossus Slayer-style riders on monster attacks) applied from the trigger pop-up's Apply goes through picked_effect, which builds the CustomEffect with no conditional_damage: the extra dice are silently dropped, and since R190 the row has no note about them either. The Use / Cast dialog asks per target (EffectOption.conditional, R190), so Edit works. Fix: in TriggerPrompt, a box under a firing for each ConditionalRoll (unticked), passed through TriggerChoice and picked_effect into CustomEffect.conditional_damage with form.roll_conditional.
+
+**History**
+- 2026-12-17 claude: found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount

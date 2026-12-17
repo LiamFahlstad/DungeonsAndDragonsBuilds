@@ -23,6 +23,7 @@ from Combat.Effects.active_effects import DurationRequest
 from Model.Content.CombatEffect import EffectRoll
 from Combat.Fight.saves import (
     CONDITION_JOINER,
+    ConditionalDamage,
     CustomEffect,
     EffectOption,
     condition_names,
@@ -178,6 +179,22 @@ def nth(lists: dict, index: int) -> dict:
     return picked
 
 
+def roll_conditional(
+    part: ConditionalDamage, chosen_type: str | None, is_attack: bool
+) -> ConditionalDamage:
+    """`part` with its dice rolled, once for every target ticked, and twice
+    over for an attack's Critical Hit. A part with no type of its own takes
+    `chosen_type`, the Damage box's dropdown."""
+    damage_type = part.damage_type or chosen_type
+    damage, problem = read_damage(part.text, damage_type)
+    if problem:
+        raise FormError(f"If {part.when}: {problem}")
+    critical: list[tuple[int, str]] = []
+    if is_attack:
+        critical, _ = read_damage(part.text, damage_type, critical=True)
+    return replace(part, damage=tuple(damage), critical_damage=tuple(critical))
+
+
 def repeated(
     effect: CustomEffect,
     times: int,
@@ -192,7 +209,7 @@ def repeated(
     log, only the first costing the source anything, and each with its own
     of the rolls typed in ("17, 9": the first time's 17, the second's 9).
     `typed_rolls` holds the "totals", "attacks" and "extras" read for all
-    the times."""
+    the times. Its conditional damage is rolled again for each time too."""
     effects = []
     for index in range(times):
         each = replace(effect, name=f"{effect.name} ({index + 1} of {times})")
@@ -206,10 +223,15 @@ def repeated(
                     critical, _ = read_damage(amount_text, damage_type, critical=True)
             else:
                 hit_points, _ = read_hit_points(amount_text, kind)
+            conditional = tuple(
+                roll_conditional(part, damage_type, effect.attack_bonus is not None)
+                for part in effect.conditional_damage
+            )
             each = replace(
                 each,
                 damage=damage,
                 critical_damage=critical,
+                conditional_damage=conditional,
                 healing=hit_points if kind == AmountKind.HEALING else 0,
                 temp_hp=hit_points if kind == AmountKind.TEMP_HP else 0,
                 slot_level=None,
@@ -275,6 +297,9 @@ class FormValues:
     shields: dict[int, bool] = field(default_factory=dict)
     # The push box is shown and ticked.
     pushes: bool = False
+    # The pick's damage only some targets take, each with the targets
+    # ticked for it (none ticked: left out), not rolled yet.
+    conditional: tuple[ConditionalDamage, ...] = ()
 
     @property
     def is_attack(self) -> bool:
@@ -288,11 +313,13 @@ class FormValues:
 
 @dataclass(frozen=True)
 class Amount:
-    """The Damage box read once: damage by type, or Hit Points. Reading it
-    rolls its dice, so it's read once and passed on."""
+    """The Damage box read once: damage by type, or Hit Points, and the
+    conditional damage ticked for some targets. Reading it rolls its dice,
+    so it's read once and passed on."""
 
     damage: list[tuple[int, str]]
     hit_points: int
+    conditional: tuple[ConditionalDamage, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -307,16 +334,24 @@ class TypedRolls:
 
 
 def read_amount(values: FormValues) -> Amount:
-    """The Damage box's damage or Hit Points."""
+    """The Damage box's damage or Hit Points, and the conditional damage
+    ticked for some targets."""
+    conditional: tuple[ConditionalDamage, ...] = ()
     if values.amount_kind == AmountKind.DAMAGE:
         damage, problem = read_damage(values.amount_text, values.damage_type)
         hit_points = 0
+        if not problem:
+            conditional = tuple(
+                roll_conditional(part, values.damage_type, values.is_attack)
+                for part in values.conditional
+                if part.target_keys
+            )
     else:
         hit_points, problem = read_hit_points(values.amount_text, values.amount_kind)
         damage = []
     if problem:
         raise FormError(problem)
-    return Amount(damage, hit_points)
+    return Amount(damage, hit_points, conditional)
 
 
 def condition_of(values: FormValues) -> str:
@@ -345,6 +380,7 @@ def check_applicable(values: FormValues, amount: Amount) -> bool:
         and not values.is_attack
         and values.save_ability is None
         and not amount.damage
+        and not amount.conditional
         and not amount.hit_points
         and not condition_of(values)
         and not spends
@@ -372,6 +408,7 @@ def build_effect(values: FormValues, amount: Amount, rolls: TypedRolls) -> Custo
         notes=values.notes,
         damage=amount.damage,
         critical_damage=critical_damage,
+        conditional_damage=amount.conditional,
         count_resistances=values.count_resistances,
         healing=amount.hit_points if kind == AmountKind.HEALING else 0,
         temp_hp=amount.hit_points if kind == AmountKind.TEMP_HP else 0,

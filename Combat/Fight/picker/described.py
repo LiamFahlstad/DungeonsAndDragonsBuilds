@@ -25,8 +25,8 @@ from Model.Creatures.MonsterAbilities import AttackDistances
 from ..monster_actions import DamageRoll, MonsterAction
 from ..saves import (
     CONDITION_JOINER,
+    ConditionalRoll,
     EffectOption,
-    damage_text,
     known_save_dc,
     known_spell_attack_bonus,
     upcast_rolls,
@@ -57,12 +57,14 @@ def character_level(char: dict) -> int:
 class EffectAmounts:
     """What goes in the form's amount box: its parts, what each gains per
     slot level above the spell's (() when nothing does), the amount's kind,
-    and notes on it for the GM."""
+    notes on it for the GM, and the damage only some targets take
+    (CombatDamage.when), which the dialog asks about per target."""
 
     rolls: tuple[DamageRoll, ...] = ()
     upcast: tuple[Dice | None, ...] = ()
     kind: AmountKind = AmountKind.DAMAGE
     notes: tuple[str, ...] = ()
+    conditional: tuple[ConditionalRoll, ...] = ()
 
 
 def described_option(
@@ -137,6 +139,7 @@ def described_option(
         repeat_save=effect.repeat_save,
         rolls=amounts.rolls,
         type_choices=_type_choices(effect),
+        conditional=amounts.conditional,
         condition=CONDITION_JOINER.join(c.name for c in conditions),
         duration_seconds=duration_seconds,
         until=_until_turn(first.until) if first is not None else None,
@@ -324,25 +327,31 @@ def _effect_amounts(
     (cantrip dice) and with `modifier` added where it says so. Also what
     each part gains per slot level above `level` (() when nothing does, or
     nothing upcasts), the amount's kind, and a note if the modifier it adds
-    isn't known."""
+    isn't known. Damage only some targets take (CombatDamage.when) is kept
+    apart, for the dialog to ask about."""
     notes = []
     always = [damage for damage in effect.damage if not damage.when]
-    for damage in effect.damage:
-        if damage.when:
-            notes.append(_conditional_damage_note(damage, level, char_level, modifier))
-    if always:
-        rolls = []
-        for damage in always:
-            rolls.append(_damage_roll(damage, char_level, modifier))
-        if any(damage.add_modifier for damage in always) and modifier is None:
-            notes.append("Add the spellcasting ability modifier to the damage.")
+    conditional = tuple(
+        ConditionalRoll(
+            damage.when,
+            _damage_roll(damage, char_level, modifier),
+            damage.upcast if level > 0 else None,
+        )
+        for damage in effect.damage
+        if damage.when
+    )
+    if any(damage.add_modifier for damage in effect.damage) and modifier is None:
+        notes.append("Add the spellcasting ability modifier to the damage.")
+    if always or conditional:
+        rolls = tuple(_damage_roll(damage, char_level, modifier) for damage in always)
         upcast = tuple(d.upcast for d in always)
         grows = any(more is not None for more in upcast)
         return EffectAmounts(
-            tuple(rolls),
+            rolls,
             upcast if level > 0 and grows else (),
             AmountKind.DAMAGE,
             tuple(notes),
+            conditional,
         )
     for points, kind in (
         (effect.healing, AmountKind.HEALING),
@@ -377,7 +386,13 @@ def _cast_at(amounts: EffectAmounts, levels_up: int) -> EffectAmounts:
     """`amounts` cast `levels_up` slot levels above the spell's by a stat
     block, which has nothing left to upcast."""
     rolls = upcast_rolls(amounts.rolls, amounts.upcast, levels_up)
-    return replace(amounts, rolls=rolls, upcast=())
+    conditional = tuple(
+        ConditionalRoll(
+            part.when, upcast_rolls((part.roll,), (part.upcast,), levels_up)[0]
+        )
+        for part in amounts.conditional
+    )
+    return replace(amounts, rolls=rolls, upcast=(), conditional=conditional)
 
 
 def _damage_roll(
@@ -391,19 +406,3 @@ def _damage_roll(
     damage_type = damage.damage_type.value if damage.damage_type else None
     roll = DamageRoll(dice, damage_type)
     return with_modifier(roll, modifier or 0) if damage.add_modifier else roll
-
-
-def _conditional_damage_note(
-    damage: CombatDamage, level: int, char_level: int, modifier: int | None
-) -> str:
-    """Damage only some targets take, which the GM adds for those: "If the
-    target is a Fiend or an Undead: 1d8 Radiant more (1d8 more per slot
-    level above 1)." """
-    roll = _damage_roll(damage, char_level, modifier)
-    what = damage_text([roll])
-    if roll.damage_type is None:
-        what += f" ({', '.join(choice.value for choice in damage.choices)})"
-    more = ""
-    if level > 0 and damage.upcast is not None:
-        more = f" ({damage.upcast} more per slot level above {level})"
-    return f"If {damage.when}: {what} more{more}. Add it for those targets."

@@ -121,6 +121,10 @@ Part of the [combat effects plan](README.md).
   `TYPE_CHECKING` block and imports a layer above content, and six Phase 9
   test files use `typing.cast`. DI-127's two `test_badge_hit_triggers.py`
   failures are still there too.
+- **DI-168** (open, seen in R190): a triggered row applied from the trigger
+  pop-up's Apply (`picked_effect`) leaves out its damage for some targets
+  (`CombatDamage.when`: Divine Smite's 1d8 for a Fiend or an Undead); the
+  pop-up's Edit opens the dialog, which asks per target.
 - Found and fixed: `test_an_entry_rides_only_on_its_own_sources_record` found
   no subject once every spell in both sources was a class; it hides the
   classes now (S.4). `tag_report.py` ignored class spells (R24); the text-reading tests dropped a spell's data by its old

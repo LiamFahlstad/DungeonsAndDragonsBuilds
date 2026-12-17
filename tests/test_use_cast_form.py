@@ -285,3 +285,81 @@ def test_temporary_hit_points_go_to_temp_hp():
         TypedRolls(),
     )
     assert (effect.temp_hp, effect.healing, effect.damage) == (5, 0, [])
+
+
+# ---- Damage only some targets take (CombatDamage.when: Divine Smite) ----
+
+from Combat.Fight.saves import ConditionalDamage  # noqa: E402
+from Combat.CombatUIQt.use_cast.form import roll_conditional  # noqa: E402
+
+# Divine Smite's "1d8 Radiant more if the target is a Fiend or an Undead",
+# ticked for the target keyed 2.
+_SMITE_MORE = ConditionalDamage(
+    when="the target is a Fiend or an Undead",
+    text="1d8 Radiant",
+    damage_type="Radiant",
+    target_keys=frozenset({2}),
+)
+
+
+def _max_dice(monkeypatch):
+    """Every die rolls its highest face."""
+    import random
+
+    monkeypatch.setattr(random, "randint", lambda low, high: high)
+
+
+def test_conditional_damage_is_rolled_once_and_twice_over_for_an_attack(monkeypatch):
+    """Critical Hit (Rules Glossary): "roll the attack's damage dice twice"."""
+    _max_dice(monkeypatch)
+    rolled = roll_conditional(_SMITE_MORE, None, is_attack=True)
+    assert rolled.damage == ((8, "Radiant"),)
+    assert rolled.critical_damage == ((16, "Radiant"),)
+    assert roll_conditional(_SMITE_MORE, None, is_attack=False).critical_damage == ()
+
+
+def test_conditional_damage_with_no_type_takes_the_dropdowns(monkeypatch):
+    _max_dice(monkeypatch)
+    untyped = replace(_SMITE_MORE, text="1d8", damage_type=None)
+    assert roll_conditional(untyped, "Necrotic", False).damage == ((8, "Necrotic"),)
+    with pytest.raises(FormError, match="If the target is a Fiend or an Undead"):
+        roll_conditional(untyped, None, False)
+
+
+def test_conditional_damage_goes_to_the_targets_ticked_only(monkeypatch):
+    _max_dice(monkeypatch)
+    fiend, human = {"name": "Imp"}, {"name": "Bandit"}
+    ticked = replace(_SMITE_MORE, target_keys=frozenset({id(fiend)}))
+    values = _form(amount_text="2d8 radiant", conditional=(ticked,))
+    effect = build_effect(values, read_amount(values), TypedRolls())
+    assert effect.damage == [(16, "Radiant")]
+    assert effect.conditional_on(fiend) == [(8, "Radiant")]
+    assert effect.conditional_on(human) == []
+
+
+def test_conditional_damage_alone_is_something_to_do(monkeypatch):
+    _max_dice(monkeypatch)
+    values = _form(conditional=(_SMITE_MORE,))
+    assert check_applicable(values, read_amount(values))
+
+
+def test_times_copies_roll_their_conditional_damage_again(monkeypatch):
+    rolls = iter([3, 5, 7, 2])
+    import random
+
+    monkeypatch.setattr(random, "randint", lambda low, high: next(rolls))
+    values = _form(amount_text="1d8 radiant", conditional=(_SMITE_MORE,))
+    first = build_effect(values, read_amount(values), TypedRolls())
+    copies = repeated(
+        first,
+        2,
+        amount_text="1d8 radiant",
+        damage_type=None,
+        kind=AmountKind.DAMAGE,
+        typed_rolls={"attacks": {}, "totals": {}, "extras": {}},
+    )
+    assert [c.damage for c in copies] == [[(3, "Radiant")], [(7, "Radiant")]]
+    assert [c.conditional_damage[0].damage for c in copies] == [
+        ((5, "Radiant"),),
+        ((2, "Radiant"),),
+    ]

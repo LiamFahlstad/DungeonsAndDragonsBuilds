@@ -18,7 +18,7 @@ from CharacterContent.Spells.SpellFactory import DataSpell, SpellFactory
 from Combat.Fight.picker.effect_options import ALL_SPELLS, effect_options
 from Combat.Fight.picker.effect_text import read_effect_text
 from Combat.Fight.picker.spell_rows import is_applicable, spell_option, spell_options
-from Combat.Fight.saves import AmountKind
+from Combat.Fight.saves import AmountKind, damage_text
 from Core.Definitions import Ability, Condition, DamageType
 from Core.Dice import coerce_steps
 from Model.Content.CombatEffect import (
@@ -457,13 +457,17 @@ def test_magic_missile_darts_hit_without_a_roll():
     assert (darts.instances_at(1), darts.instances_at(4)) == (3, 6)
 
 
-def test_divine_smite_against_a_fiend_or_undead_is_a_note():
+def test_divine_smite_against_a_fiend_or_undead_is_damage_for_some_targets():
     """2d8 Radiant, 1d8 more per slot level above 1, and 1d8 more if the
-    target is a Fiend or an Undead."""
+    target is a Fiend or an Undead, which the dialog asks about per target
+    (not a note the GM adds by hand)."""
     smite = _option("Divine Smite")
     assert smite.damage == "2d8 Radiant"
     assert smite.damage_at(2) == "3d8 Radiant"
-    assert "If the target is a Fiend or an Undead: 1d8 Radiant more." in smite.note
+    (more,) = smite.conditional_at(2)
+    assert more.when == "the target is a Fiend or an Undead"
+    assert damage_text([more.roll]) == "1d8 Radiant"  # it doesn't upcast
+    assert "Fiend" not in smite.note
 
 
 def test_chill_touch_marks_its_target_until_the_end_of_the_casters_turn():

@@ -637,7 +637,9 @@ def test_paladins_smite_counts_its_one_free_casting():
     assert feature_lack(char, "Paladin's Smite") is None
     char["feature_uses_used"] = {"Paladin's Smite": 1}
     assert feature_lack(char, "Paladin's Smite") == "Paladin's Smite: no uses left"
-    assert "If the target is a Fiend or an Undead: 1d8 Radiant more" in row.note
+    assert [part.when for part in row.conditional] == [
+        "the target is a Fiend or an Undead"
+    ]
 
 
 def test_sneak_attack_is_its_dice_of_the_weapons_type():

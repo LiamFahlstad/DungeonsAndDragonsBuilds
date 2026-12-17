@@ -67,7 +67,9 @@ from Combat.Fight.monster_actions import legendary_resistances_left
 from Combat.Effects.active_effects import DurationRequest, ForSeconds, UntilTurn
 from Model.Content.CombatEffect import EffectRoll, TurnEdge, TurnOf
 from Combat.Fight.saves import (
+    ConditionalDamage,
     EffectOption,
+    damage_text,
     known_attack_bonus,
     known_save_dc,
     rolled_damage,
@@ -144,6 +146,11 @@ _TARGET_BUTTON_WIDTH = 28
 
 
 _NO_TARGET = "— Pick a target —"
+
+
+# The widest a target's name is in a conditional damage box before it's cut
+# short: what the Damage column holds beside the box's indicator.
+_CONDITIONAL_NAME_WIDTH = 230
 
 
 # The amount box's title and hint, for what it holds.
@@ -758,9 +765,7 @@ class UseCastDialog:
         damage_row.addWidget(self.damage_input, stretch=3)
         self.type_combo = QComboBox()
         self.type_combo.setObjectName("damageType")
-        self.type_combo.addItem("— Type —", None)
-        for damage_type in DamageType:
-            self.type_combo.addItem(damage_type.value, damage_type.value)
+        self.show_type_choices(())
         if self.source is not None and self.app.settings.remember_damage_type:
             self.type_combo.setCurrentIndex(
                 max(self.type_combo.findData(self.source.get("_last_damage_type")), 0)
@@ -772,6 +777,18 @@ class UseCastDialog:
         self.resistances_box.setObjectName("countResistances")
         self.resistances_box.setChecked(True)
         damage_box.addWidget(self.resistances_box)
+        # Damage only some targets take (CombatDamage.when: Divine Smite's
+        # 1d8 more for a Fiend or an Undead): a line per part of the pick's,
+        # with a box per target for the GM to tick (show_conditional).
+        self.conditional_holder = QWidget()
+        self.conditional_holder.setObjectName("conditionalDamage")
+        self.conditional_layout = QVBoxLayout(self.conditional_holder)
+        self.conditional_layout.setContentsMargins(0, 0, 0, 0)
+        self.conditional_layout.setSpacing(2)
+        self.conditional_holder.hide()
+        damage_box.addWidget(self.conditional_holder)
+        # The boxes, by (the part's index, id(target)).
+        self.conditional_boxes: dict[tuple[int, int], QCheckBox] = {}
         times_line, times_layout = row_widget()
         times_layout.addWidget(QLabel("Times"))
         self.times_input = QSpinBox()
@@ -1319,6 +1336,119 @@ class UseCastDialog:
         )
         for widget in (self.type_combo, self.resistances_box):
             widget.setVisible(is_damage)
+        self.conditional_holder.setVisible(
+            is_damage and self.conditional_layout.count() > 0
+        )
+
+    def show_type_choices(self, choices: tuple[str, ...]):
+        """The damage type box's types: a pick's to choose from (Divine
+        Spark's Necrotic or Radiant), else every type, keeping the one
+        chosen if it's still there."""
+        chosen = self.type_combo.currentData()
+        self.type_combo.clear()
+        self.type_combo.addItem("— Type —", None)
+        for damage_type in choices or [t.value for t in DamageType]:
+            self.type_combo.addItem(damage_type, damage_type)
+        self.type_combo.setCurrentIndex(max(self.type_combo.findData(chosen), 0))
+        self.type_combo.setToolTip(
+            f"Its damage is {' or '.join(choices)}, the user's choice"
+            if choices
+            else "The type of damage typed with no type of its own"
+        )
+
+    def pick_level(self) -> int | None:
+        """The slot level the pick is used at: a kept area's, acting again,
+        else the slot box's (None: its own level)."""
+        return (
+            self.again_level
+            if self.again is not None
+            else self.slot_combo.currentData()
+        )
+
+    def conditional_targets(self) -> list[dict]:
+        """Who a conditional part can be ticked for: the source, for a pick
+        that goes on its user, else the targets."""
+        if self.on_itself(self.picked["option"]):
+            return [self.source] if self.source is not None else []
+        return list(self.targets)
+
+    def show_conditional(self):
+        """A line for each part of the pick's damage only some targets take
+        ("+1d8 Radiant if the target is a Fiend or an Undead"), at the slot
+        chosen, with a box per target for the GM to tick: none ticked to
+        start with, and one ticked before stays so while it's targeted."""
+        ticked = {key for key, box in self.conditional_boxes.items() if box.isChecked()}
+        self.conditional_boxes.clear()
+        while self.conditional_layout.count():
+            item = self.conditional_layout.takeAt(0)
+            widget = item.widget() if item is not None else None
+            if widget is not None:
+                widget.setParent(None)
+                widget.deleteLater()
+        option = self.picked["option"]
+        parts = option.conditional_at(self.pick_level()) if option is not None else ()
+        targets = self.conditional_targets()
+        for index, part in enumerate(parts):
+            what = QLabel(f"+{damage_text([part.roll])} if {part.when}:")
+            what.setObjectName("conditionalWhen")
+            what.setWordWrap(True)
+            self.conditional_layout.addWidget(what)
+            # A box to a line: the column is narrow, and a long name is
+            # cut short (its tooltip has it whole).
+            boxes = QWidget()
+            lines = QVBoxLayout(boxes)
+            lines.setContentsMargins(12, 0, 0, 0)
+            lines.setSpacing(2)
+            for target in targets:
+                box = QCheckBox()
+                box.setObjectName("conditionalTarget")
+                box.setAccessibleName(target["name"])
+                box.ensurePolished()  # the stylesheet's font, to measure with
+                box.setText(
+                    box.fontMetrics().elidedText(
+                        target["name"],
+                        Qt.TextElideMode.ElideRight,
+                        _CONDITIONAL_NAME_WIDTH,
+                    )
+                )
+                box.setToolTip(
+                    f"Tick if {part.when}, for {target['name']}: it takes"
+                    f" {damage_text([part.roll])} more, rolled once for all"
+                    " ticked, twice over on a Critical Hit."
+                )
+                box.setChecked((index, id(target)) in ticked)
+                box.toggled.connect(lambda _=False: self.show_preview())
+                lines.addWidget(box)
+                self.conditional_boxes[(index, id(target))] = box
+            if not targets:
+                lines.addWidget(QLabel("Pick a target to tick it for."))
+            self.conditional_layout.addWidget(boxes)
+        self.show_amount_controls()
+
+    def conditional_ticked(self) -> tuple[ConditionalDamage, ...]:
+        """The pick's conditional parts with a target ticked, unrolled."""
+        option = self.picked["option"]
+        if option is None:
+            return ()
+        targets = self.conditional_targets()
+        picked = []
+        for index, part in enumerate(option.conditional_at(self.pick_level())):
+            keys = frozenset(
+                id(target)
+                for target in targets
+                if (box := self.conditional_boxes.get((index, id(target)))) is not None
+                and box.isChecked()
+            )
+            if keys:
+                picked.append(
+                    ConditionalDamage(
+                        when=part.when,
+                        text=damage_text([part.roll]),
+                        damage_type=part.roll.damage_type,
+                        target_keys=keys,
+                    )
+                )
+        return tuple(picked)
 
     def show_push(self, option: EffectOption | None):
         push = option.push if option is not None else None
@@ -1419,8 +1549,9 @@ class UseCastDialog:
             parts = rolled_damage(DICELESS.sub("1", text))
         except AmountError:
             return
-        if parts[0][1] is not None:
-            self.type_combo.setCurrentIndex(self.type_combo.findData(parts[0][1]))
+        typed = parts[0][1]
+        if typed is not None and self.type_combo.findData(typed) >= 0:
+            self.type_combo.setCurrentIndex(self.type_combo.findData(typed))
 
     def show_preview(self):
         """What Apply will do, in a line, so a wrong pick shows before it
@@ -1449,6 +1580,13 @@ class UseCastDialog:
                 )
             if damage:
                 parts.append(damage)
+            for part in self.conditional_ticked():
+                names = [
+                    t["name"]
+                    for t in self.conditional_targets()
+                    if id(t) in part.target_keys
+                ]
+                parts.append(f"+{part.text} for {', '.join(names)}")
         elif self.damage_input.text().strip():
             parts.append(
                 _amount_text(self.damage_input.text().strip(), amount) + " for all"
@@ -1539,6 +1677,7 @@ class UseCastDialog:
             self.build_roll_rows()
             self.show_roll_controls()
             self.show_target_count(self.picked["option"])
+            self.show_conditional()
             self.show_preview()
         self.show_target_slots(self.picked["option"])
 
@@ -1615,6 +1754,7 @@ class UseCastDialog:
             repeat_save=self.repeat_box.isChecked(),
             shields={key: box.isChecked() for key, box in self.shield_boxes.items()},
             pushes=not self.push_box.isHidden() and self.push_box.isChecked(),
+            conditional=self.conditional_ticked(),
         )
 
     def do_apply(self):
@@ -1736,8 +1876,10 @@ class UseCastDialog:
         action_index = self.action_combo.findData(str(spends))
         self.action_combo.setCurrentIndex(max(action_index, 0) if spends else 0)
         self.concentrate_box.setChecked(option.concentration and self.again is None)
-        # A type left from before would disagree with the pick's damage.
+        # A type left from before would disagree with the pick's damage; a
+        # type to choose offers only its choices.
         self.type_combo.setCurrentIndex(0)
+        self.show_type_choices(option.type_choices)
         self.amount_combo.setCurrentText(option.amount_kind)
         level = (
             self.again_level
@@ -1759,7 +1901,9 @@ class UseCastDialog:
         self.picked.update(
             option=option, damage=damage, times=times, search=self.search_box.text()
         )
+        self.show_conditional()
         self.show_pick_rows()
+        self.show_preview()
 
     def drop_pick(self, name: str):
         """Typing another name makes it the GM's own effect: nothing is
@@ -1775,6 +1919,8 @@ class UseCastDialog:
         self.show_target_count(None)
         self.show_maximum_box(None)
         self.show_push(None)
+        self.show_type_choices(())
+        self.show_conditional()
         self.show_pick_rows()
 
     def show_maximum_box(self, option: EffectOption | None):
@@ -1814,6 +1960,7 @@ class UseCastDialog:
         been edited."""
         option = self.picked["option"]
         self.show_target_count(option)
+        self.show_conditional()
         if option is None:
             return
         if self.times_input.value() == self.picked["times"]:

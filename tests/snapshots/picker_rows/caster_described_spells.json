@@ -1113,7 +1113,7 @@
    "half_on_save": false,
    "is_described": true,
    "is_unavailable": false,
-   "note": "Picked by hand after a Critical Hit, roll the dice twice. If the target is a Fiend or an Undead: 1d8 Radiant more. Add it for those targets.",
+   "note": "Picked by hand after a Critical Hit, roll the dice twice.",
    "repeat_save": false,
    "roll": "save",
    "row_name": "",

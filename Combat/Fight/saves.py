@@ -90,6 +90,34 @@ class SaveResult:
     skipped: bool = False
 
 
+@dataclass(frozen=True)
+class ConditionalRoll:
+    """Damage a use deals only to a target it's true of, as the GM judges
+    (CombatDamage.when): Divine Smite's 1d8 Radiant more "if the target is a
+    Fiend or an Undead". `when` is what follows "if"; `upcast`, what it gains
+    per slot level above the spell's (None: nothing)."""
+
+    when: str
+    roll: DamageRoll
+    upcast: Dice | None = None
+
+
+@dataclass(frozen=True)
+class ConditionalDamage:
+    """A ConditionalRoll as the dialog applies it: its text at the slot used
+    ("1d8 Radiant"; `damage_type` is its own type, None for one that takes
+    the dialog's), the targets the GM ticked it for, by id(), and its dice
+    rolled once for all of them (`damage`), twice over for an attack's
+    Critical Hit (`critical_damage`). Unrolled until form.roll_conditional."""
+
+    when: str
+    text: str
+    damage_type: str | None
+    target_keys: frozenset[int]
+    damage: tuple[tuple[int, str], ...] = ()
+    critical_damage: tuple[tuple[int, str], ...] = ()
+
+
 @dataclass
 class CustomEffect:
     """What the Custom dialog applies to every target."""
@@ -102,6 +130,9 @@ class CustomEffect:
     damage: list[tuple[int, str]] = field(default_factory=list)
     # The same with its dice rolled twice over, for a critical hit.
     critical_damage: list[tuple[int, str]] = field(default_factory=list)
+    # Damage only the targets the GM ticked take, on top (Divine Smite's
+    # 1d8 more for a Fiend or an Undead), rolled once for them.
+    conditional_damage: tuple[ConditionalDamage, ...] = ()
     count_resistances: bool = True
     # Hit Points regained, and Temporary Hit Points given, rolled once for
     # everyone. Every target gets them, whatever the roll.
@@ -169,6 +200,18 @@ class CustomEffect:
         CONDITION_JOINER ("Frightened + Incapacitated")."""
         return condition_names(self.condition)
 
+    def conditional_on(
+        self, target: dict, critical: bool = False
+    ) -> list[tuple[int, str]]:
+        """The conditional damage the GM ticked for `target`, its dice rolled
+        twice over for a Critical Hit."""
+        parts: list[tuple[int, str]] = []
+        for conditional in self.conditional_damage:
+            if id(target) in conditional.target_keys:
+                rolled = conditional.critical_damage if critical else ()
+                parts += rolled or conditional.damage
+        return parts
+
 
 @dataclass(frozen=True)
 class EffectOption:
@@ -193,6 +236,9 @@ class EffectOption:
     # The types a roll whose type is left to choose (None) can take, if its
     # effect says them (Divine Fury: Necrotic, Radiant). Empty: any.
     type_choices: tuple[str, ...] = ()
+    # Damage only some targets take, as the GM judges (CombatDamage.when:
+    # Divine Smite's 1d8 more for a Fiend or an Undead), besides `rolls`.
+    conditional: tuple[ConditionalRoll, ...] = ()
     condition: str = ""
     duration_seconds: int | None = None
     # A duration that's a turn instead. It comes first.
@@ -343,6 +389,18 @@ class EffectOption:
         own level): each gains its upcast once per slot level above."""
         levels_up = max((slot_level or self.spell_level) - self.spell_level, 0)
         return upcast_rolls(self.rolls, self.upcast, levels_up)
+
+    def conditional_at(self, slot_level: int | None) -> tuple[ConditionalRoll, ...]:
+        """`conditional` with a spell cast using a slot of slot_level (None:
+        at its own level), each having gained its upcast."""
+        levels_up = max((slot_level or self.spell_level) - self.spell_level, 0)
+        return tuple(
+            replace(
+                part,
+                roll=upcast_rolls((part.roll,), (part.upcast,), levels_up)[0],
+            )
+            for part in self.conditional
+        )
 
     @property
     def is_tracked(self) -> bool:
