@@ -13,11 +13,16 @@ rules, worked by hand:
 - Lich (CR 21): immune to Charmed, Exhaustion, Frightened, Paralyzed and
   Poisoned.
 - Goblin Warrior (CR 1/4): HP 10, worth 50 XP each.
+- Vold (CR 3): Spellcasting casts Bane, Command and Blindness/Deafness, and
+  his Multiattack can swap an attack for Command.
 """
 
 import pytest
 
-from Combat.Monsters.CR_3.monsters_homebrew import GreypawCR3
+from Combat.Monsters.CR_3.monsters_homebrew import (
+    GreypawCR3,
+    VoldWarlordOfTheBlackTongues,
+)
 from Combat.Monsters.CR_17.monsters import AdultRedDragon
 from Combat.Monsters.CR_21.monsters import Lich
 from Combat.Encounters.campaigns import SCENARIO_CAMPAIGNS
@@ -139,6 +144,19 @@ def test_legendary_monster():
     assert "Immunities</span>Fire" in sheet
     assert "Spell Save DC</span>20" in sheet
     assert _tracker("Concentration") in sheet
+
+
+def test_a_spellcaster_gets_a_card_for_each_spell_it_casts():
+    sheet = monster_sheet_html(SheetCreatures(VoldWarlordOfTheBlackTongues()))
+    spells = sheet.split("<h2>Spells</h2>", 1)[1]
+    for spell in ("Command", "Bane", "Blindness/Deafness"):
+        # Command is cast by two abilities but gets one card.
+        assert spells.count(f"<span class='spell-name'>{spell} ") == 1, spell
+    assert "one-word command" in spells
+
+
+def test_a_monster_that_casts_nothing_has_no_spells_section(greypaw_sheet):
+    assert "<h2>Spells</h2>" not in greypaw_sheet
 
 
 def test_daily_uses_get_a_box_each():

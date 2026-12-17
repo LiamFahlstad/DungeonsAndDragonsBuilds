@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
+from CharacterContent.Spells.SpellFactory import SpellFactory
 from Core.Definitions import Ability, Condition, Skill, enum_text
 from Core.Rules import (
     LEGENDARY_ACTIONS_PER_ROUND,
@@ -29,7 +30,7 @@ from Core.Rules import (
     monster_proficiency_bonus,
 )
 from Model.Creatures.Combatants import ExtendedCombatantData
-from Model.Creatures.MonsterAbilities import MonsterAbility
+from Model.Creatures.MonsterAbilities import MonsterAbility, SpeciesTrait
 from Model.Ledger.Skills import DEFAULT_SKILL_ABILITIES
 from Presentation import Html
 from Presentation.CharacterSheetWriters import slugify_name
@@ -40,6 +41,7 @@ from Presentation.CreatureStatBlocks import (
     speed_text,
 )
 from Presentation.FeatureCards import FEATURE_CARD_CSS, description_to_html
+from Presentation.SpellCards import SPELL_CARD_CSS, write_spell_to_file
 
 MONSTER_SHEET_CSS = """/* ── Monster sheets ──────────────────────────────────────────────── */
         .monster-subtitle {
@@ -96,6 +98,12 @@ MONSTER_SHEET_CSS = """/* ── Monster sheets ──────────�
 
         .monster-ability p {
             margin: 0.1em 0;
+        }
+
+        /* "(Dwarf Trait)" after a species trait's name. */
+        .monster-ability-origin {
+            font-weight: 400;
+            font-style: italic;
         }
 
         .monster-ability .feature-stats {
@@ -291,7 +299,10 @@ def monster_sheet_html(creatures: SheetCreatures) -> str:
     """The creatures' whole sheet as one HTML page."""
     monster = creatures.monster
     style = Html.render_style_block(
-        Html.BASE_CHARACTER_SHEET_CSS, FEATURE_CARD_CSS, MONSTER_SHEET_CSS
+        Html.BASE_CHARACTER_SHEET_CSS,
+        FEATURE_CARD_CSS,
+        SPELL_CARD_CSS,
+        MONSTER_SHEET_CSS,
     )
     body = "".join(
         [
@@ -303,6 +314,7 @@ def monster_sheet_html(creatures: SheetCreatures) -> str:
                 _section_html(section, creatures.count)
                 for section in _ability_sections(monster, creatures.count)
             ),
+            _spells_html(monster),
         ]
     )
     return (
@@ -649,6 +661,30 @@ def _legendary_actions_intro_html(count: int) -> str:
     )
 
 
+def _spells_html(monster: ExtendedCombatantData) -> str:
+    """A "Spells" heading with a card for each spell the stat block's
+    abilities cast, so the GM has the spells' rules at hand; empty for a
+    monster that casts none."""
+    names = _cast_spell_names(monster)
+    if not names:
+        return ""
+    cards = io.StringIO()
+    for name in names:
+        write_spell_to_file(SpellFactory.create(name), cards)
+    return f"<h2>Spells</h2>\n{cards.getvalue()}"
+
+
+def _cast_spell_names(monster: ExtendedCombatantData) -> list[str]:
+    """The names of the spells the stat block's abilities cast, each once,
+    in stat block order."""
+    names: list[str] = []
+    for ability in _all_abilities(monster):
+        for cast in ability.casts:
+            if cast.spell not in names:
+                names.append(cast.spell)
+    return names
+
+
 def _section_html(section: _AbilitySection, count: int) -> str:
     entries = "".join(_ability_html(ability, count) for ability in section.abilities)
     return f"<h2>{section.title}</h2>\n{section.intro_html}{entries}"
@@ -661,11 +697,21 @@ def _ability_html(ability: MonsterAbility, count: int) -> str:
     text = description_to_html(html.escape(ability.description, quote=False))
     return (
         "<div class='monster-ability'>\n"
-        f"<span class='monster-ability-name'>{html.escape(ability.name)}.</span>\n"
+        f"<span class='monster-ability-name'>{_ability_name_html(ability)}.</span>\n"
         + _STAT_BLOCK_LABEL.sub(r"<em>\1:</em>", text)
         + _uses_html(ability, count)
         + "</div>\n"
     )
+
+
+def _ability_name_html(ability: MonsterAbility) -> str:
+    """Its name, and for a species trait its label: "Darkvision (Dwarf
+    Trait)"."""
+    name = html.escape(ability.name)
+    if not isinstance(ability, SpeciesTrait):
+        return name
+    label = html.escape(ability.label)
+    return f"{name} <span class='monster-ability-origin'>({label})</span>"
 
 
 def _uses_html(ability: MonsterAbility, count: int) -> str:
