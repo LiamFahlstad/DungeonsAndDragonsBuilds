@@ -475,6 +475,7 @@ Found while moving structured attacks' effects into hit_notes/extra_effects (Not
 
 **History**
 - 2026-12-06 main-session: found
+- 2026-12-17 main session (Claude Opus 5.5): 2026-12-17: Greypaw (Grown) (CR 2) and Greypaw (CR 3) Bites now have the extra_effects save row (HIT, after='Bite', largest_target Medium, Prone); Greypaw (Young) (CR 1) has no rider. Still open: Marshal Virel's Throat Strike and the Curse-High Accursed's Clinging Euphoria
 
 ### DI-153 · --difficulty crashes on an encounter with a basic stat block (no CR): yellow_capes_patrol
 - **Status:** open
@@ -505,16 +506,6 @@ relocate() takes the walker's 'before' (who_is_in) before drag() runs, and drag(
 
 **History**
 - 2026-12-13 code-reviewer: found
-
-### DI-160 · test_picker_rows' described-spells golden lacks the three spells 79287db7 added, so test_every_described_spell fails
-- **Status:** open
-- **Area:** spell-combat-effects
-- **Where:** `tests/snapshots/picker_rows/caster_described_spells.json`, `tests/test_picker_rows.py`
-
-At 79287db7 ('Add Bolster from Death, Chilling Fog and Conjure Vermin spells') tests/test_picker_rows.py::test_every_described_spell fails: the picker now lists rows for the three new spells, and the golden has none. Regenerating it (UPDATE_SNAPSHOTS=1 python -m pytest tests/test_picker_rows.py -k test_every_described_spell) only adds their rows (+117 lines, Bolster from Death's starts at 'All spells | Bolster from Death'); nothing else changes. Fix: whoever owns those spells reviews the new rows and commits the regenerated golden.
-
-**History**
-- 2026-12-15 main-session: found
 
 ### DI-161 · SpellClassConverter's _IMPORTS has no gate names (CombatGates, CreatureType), so combat_effects.py add can't write a gated effect into a module that doesn't import them yet
 - **Status:** open
@@ -565,16 +556,6 @@ ExtendedCombatantData has legendary_actions (the options) but no count of uses p
 
 **History**
 - 2026-12-17 main-session: found
-
-### DI-167 · A triggered row with reaction=True but no Reaction action never spends its owner's Reaction
-- **Status:** open
-- **Area:** combat-simulator
-- **Where:** `Combat/CombatUIQt/turn_panel_mixin.py (_use_trigger), Combat/Fight/picked.py:138`
-
-CombatTrigger.reaction's docstring says the row is 'not offered once it's used, and spent as the row is', and TriggerRow.takes_reaction gates it (reaction_lack), but _use_trigger -> _apply_row spends only what option.action_cost says. A monster row has no action_cost unless its effect sets action_type, so a reaction=True row (Black Mending, Shield of Stonehill before 2026-12-17) was offered again at every attack roll in the same round. Workaround used: action_type=ActionType.REACTION on the effect (no content uses reaction=True now). Fix: spend the Reaction in _use_trigger when row.trigger.reaction and the option's action_cost isn't REACTION, or drop the field.
-
-**History**
-- 2026-12-17 main session (Claude Opus 5.5): found
 
 ## Fixed
 
@@ -1862,6 +1843,17 @@ python .claude/skills/combat-effects/combat_effects.py draft --level 1 --out <di
 - 2026-12-15 main-session: marked in-progress
 - 2026-12-15 main-session: marked fixed; draft_entry fixed: save_ability is text.ability.value; damage and Hit Point amounts go into the to_dict() data as text (str(Dice)), and an upcast or a gain's upcast is tested 'is not None'. 'draft --level N' runs for every level 0-9, and the level-1 draft file compiles (60 drafts).
 
+### DI-160 · test_picker_rows' described-spells golden lacks the three spells 79287db7 added, so test_every_described_spell fails
+- **Status:** fixed · 2026-12-17 · uncommitted
+- **Area:** spell-combat-effects
+- **Where:** `tests/snapshots/picker_rows/caster_described_spells.json`, `tests/test_picker_rows.py`
+
+At 79287db7 ('Add Bolster from Death, Chilling Fog and Conjure Vermin spells') tests/test_picker_rows.py::test_every_described_spell fails: the picker now lists rows for the three new spells, and the golden has none. Regenerating it (UPDATE_SNAPSHOTS=1 python -m pytest tests/test_picker_rows.py -k test_every_described_spell) only adds their rows (+117 lines, Bolster from Death's starts at 'All spells | Bolster from Death'); nothing else changes. Fix: whoever owns those spells reviews the new rows and commits the regenerated golden.
+
+**History**
+- 2026-12-15 main-session: found
+- 2026-12-17 main session (Claude Opus 5.5): marked fixed; Stale: the golden already has the rows of Bolster from Death, Chilling Fog and Conjure Vermin; regenerating it on 2026-12-17 added only Bane and Blindness/Deafness (commit ec706ec9)
+
 ### DI-163 · Non-Humanoid species never declare their creature type, so combat gates treat the player as a Humanoid (Forsaken Undead, Mechagnome Construct, Dracthyr Dragon, ...)
 - **Status:** fixed · 2026-12-15 · uncommitted
 - **Area:** character-engine-dev
@@ -1873,6 +1865,18 @@ species.txt gives Forsaken 'Creature Type: Undead', Mechagnome 'Construct', Drac
 - 2026-12-15 test-bughunter: found
 - 2026-12-15 main-session: marked in-progress; Fixing all seven: the three Warcraft species plus Changeling and Hexblood (Fey), Warforged (Construct) and Kalashtar (Aberration, missing from the list above).
 - 2026-12-15 main-session: marked fixed; creature_type set on Everlasting (Forsaken, Undead), Mechanical Nature (Mechagnome, Construct), Visage (Dracthyr, Dragon), Shape-Shifter (Changeling, Fey), Eerie Token (Hexblood, Fey), Dual Mind (Kalashtar, Aberration) and Construct Resilience (Warforged, Construct). The xfails pass now; tests for the four older species added.
+
+### DI-167 · A triggered row with reaction=True but no Reaction action never spends its owner's Reaction
+- **Status:** fixed · 2026-12-17 · uncommitted
+- **Area:** combat-simulator
+- **Where:** `Combat/CombatUIQt/turn_panel_mixin.py (_use_trigger), Combat/Fight/picked.py:138`
+
+CombatTrigger.reaction's docstring says the row is 'not offered once it's used, and spent as the row is', and TriggerRow.takes_reaction gates it (reaction_lack), but _use_trigger -> _apply_row spends only what option.action_cost says. A monster row has no action_cost unless its effect sets action_type, so a reaction=True row (Black Mending, Shield of Stonehill before 2026-12-17) was offered again at every attack roll in the same round. Workaround used: action_type=ActionType.REACTION on the effect (no content uses reaction=True now). Fix: spend the Reaction in _use_trigger when row.trigger.reaction and the option's action_cost isn't REACTION, or drop the field.
+
+**History**
+- 2026-12-17 main session (Claude Opus 5.5): found
+- 2026-12-17 main session (Claude Opus 5.5): marked in-progress
+- 2026-12-17 main session (Claude Opus 5.5): marked fixed; TriggerRow.reaction_unsaid (a reaction=True row whose action isn't a Reaction): TurnPanelMixin._use_trigger spends the Reaction once the row is applied, and _use_turn_prompt opens the dialog with cost=Reaction for it. Test: tests/test_death_burst_triggers.py::test_a_reaction_only_its_trigger_says_is_spent_as_its_used
 
 ## Won't fix
 

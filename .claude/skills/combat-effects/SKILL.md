@@ -602,8 +602,9 @@ Names are the Python ones; `Ability`, `Condition` and `DamageType` come from
   leaping fire), `ALSO_OTHERS` (it and those the GM adds: Ice Knife's
   explosion) or `OTHERS` (those the GM picks and not it: a Death Burst);
   any but `TARGET` asks. A monster's Reaction row says
-  `action_type=ActionType.REACTION`: that both gates it and spends the
-  Reaction, which `reaction=True` alone doesn't. `ATTACKS` is asked of everyone else
+  `action_type=ActionType.REACTION` (Black Mending); `reaction=True` is for
+  a row whose action can't say it, and either way the Reaction is spent as
+  it's used. `ATTACKS` is asked of everyone else
   in the fight as a creature is about to make an attack roll the dialog or
   a monster's button rolls (not one typed in): Warding Flare,
   `enemy_only=True, when="you can see it within 30 feet of you"`, gives the

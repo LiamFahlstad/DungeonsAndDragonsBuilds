@@ -25,7 +25,7 @@ from PyQt6.QtWidgets import (
 )
 
 import Combat.Logs.player_log as PlayerLog
-from Combat.Definitions import Phase
+from Combat.Definitions import ActionCost, Phase
 from Model.Content.CombatModifiers import WhenHit
 from Model.Content.CombatTriggers import TriggerAim
 from Combat.Arena.lasting import AreaPrompt
@@ -755,10 +755,10 @@ class TurnPanelMixin(CombatWindowState):
             self._select_character(caster)
         self._set_targets(targets)
         self._refresh_views()
-        if isinstance(firing, OpportunityAttack):
-            self._show_custom_condition_dialog(pick=firing.pick, cost=firing.action)
-        else:
-            self._show_custom_condition_dialog(pick=firing.pick)
+        cost = firing.action if isinstance(firing, OpportunityAttack) else None
+        if isinstance(firing, HitFiring) and firing.row.reaction_unsaid:
+            cost = ActionCost.REACTION  # its row's action doesn't say (DI-167)
+        self._show_custom_condition_dialog(pick=firing.pick, cost=cost)
 
     # ── What a hit triggers ─────────────────────────────────────────────────
 
@@ -1053,6 +1053,8 @@ class TurnPanelMixin(CombatWindowState):
                 notes.append(f"{firing.row.name} not used on {target['name']}")
         if not used:
             return False
+        if firing.row.reaction_unsaid:  # spent here, not by its row (DI-167)
+            self._add_action_use(ActionCost.REACTION, firing.owner, ask=False)
         if firing.row.trigger.once_per_turn:
             turn, used = self._trigger_uses
             used = used if turn == self._turn_key() else frozenset()

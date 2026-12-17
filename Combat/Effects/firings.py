@@ -125,6 +125,13 @@ class TriggerRow:
     def takes_reaction(self) -> bool:
         return self.trigger.reaction or self.action == ActionCost.REACTION
 
+    @property
+    def reaction_unsaid(self) -> bool:
+        """Whether it takes a Reaction its row's action doesn't say
+        (`CombatTrigger.reaction`), which the window then spends itself, as
+        the row's own action is spent by applying it."""
+        return self.trigger.reaction and self.action != ActionCost.REACTION
+
 
 class TriggerMode(StrEnum):
     """AUTO: applied without asking (the rules say it happens, every gate

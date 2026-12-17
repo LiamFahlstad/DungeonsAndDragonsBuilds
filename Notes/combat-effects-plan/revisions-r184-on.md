@@ -211,10 +211,13 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   - **A monster's Reaction row** says `action_type=ActionType.REACTION`
     (Black Mending, Shield of Stonehill): `reaction=True` alone gated the
     row but nothing spent the Reaction, so it was offered again and again
-    in one round.
+    in one round. That gap is closed too (DI-167): a row whose Reaction
+    only its trigger says (`TriggerRow.reaction_unsaid`) has it spent as
+    it's applied from the pop-up, and its turn-column button opens the
+    dialog costing the Reaction.
   - **Content.** Vold's Warlord's Fury (a `BLOODIED` self badge with
     Advantage on attack rolls), Greypaw's Bite Prone save (`HIT`,
-    `after="Bite"`, Medium or smaller), Harat's Too Stubborn to Fall
+    `after="Bite"`, Medium or smaller; Greypaw at CR 3 too, DI-147), Harat's Too Stubborn to Fall
     (`drops_to=1`) and Shield of Stonehill (`ATTACKS`, a badge of
     Disadvantage on that roll), and the spells Vold casts: Bane (a `-1d4`
     `D20Bonus`) and Blindness/Deafness (a row per condition, repeat save).

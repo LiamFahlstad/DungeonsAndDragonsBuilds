@@ -706,7 +706,9 @@ def test_with_the_setting_off_it_asks_with_a_turn_column_button(fight, monkeypat
     assert prompt.prompt == f"Ogre: {kivi['name']}'s Hill's Tumble (on a hit)"
     opened: list[str] = []
     monkeypatch.setattr(
-        ui, "_show_custom_condition_dialog", lambda pick="": opened.append(pick)
+        ui,
+        "_show_custom_condition_dialog",
+        lambda pick="", cost=None: opened.append(pick),
     )
     ui._use_turn_prompt(prompt)
     assert opened == ["Hill's Tumble"]

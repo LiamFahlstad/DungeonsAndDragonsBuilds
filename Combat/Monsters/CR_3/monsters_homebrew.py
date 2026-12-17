@@ -20,6 +20,7 @@ from Model.Content.CombatEffect import (
     EffectRoll,
 )
 from Model.Content.CombatArea import CombatArea, CombatAreaShape
+from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
 from Model.Content.CombatEffect import (
     CombatCondition,
     CombatHitPoints,
@@ -410,8 +411,21 @@ class GreypawCR3(ExtendedCombatantData):
                     reach_ft=5,
                     damage=(CombatDamage("2d8 + 4", DamageType.PIERCING),),
                     additional_ruling="If the target is a Medium or smaller creature, it must succeed on a DC 12 Strength saving throw or be knocked Prone.",
-                    hit_notes=(
-                        "Also: If the target is a Medium or smaller creature, it must succeed on a DC 12 Strength saving throw or be knocked Prone",
+                    extra_effects=(
+                        CombatEffect(
+                            name="Bite: Strength save",
+                            roll=EffectRoll.SAVE,
+                            save_ability=Ability.STRENGTH,
+                            dc=12,
+                            conditions=(CombatCondition(Condition.PRONE),),
+                            spends_use=False,
+                            trigger=CombatTrigger(
+                                TriggerEvent.HIT,
+                                optional=False,
+                                after="Bite",
+                                largest_target=CreatureSize.MEDIUM,
+                            ),
+                        ),
                     ),
                 ),
             ],
@@ -426,8 +440,9 @@ class GreypawCR3(ExtendedCombatantData):
                             dc=12,
                             conditions=(CombatCondition(Condition.GRAPPLED),),
                             notes=(
-                                "Only a Medium or smaller creature that has the Prone condition",
-                                "Also: The target has the Grappled condition (escape DC 12)",
+                                "Only a Medium or smaller creature within 5 feet"
+                                " of Greypaw that has the Prone condition.",
+                                "Escape DC 12.",
                             ),
                         ),
                     ),

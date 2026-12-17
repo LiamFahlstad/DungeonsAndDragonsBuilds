@@ -2,11 +2,13 @@
 lands on the creatures around it (a Death Burst: the Curse Channeler of the
 Black Tongues' Curse Burst, "bursts when it dies ... each creature in a
 10-foot Emanation originating from the channeler"), aimed with
-TriggerAim.OTHERS; and the turn column's button for a legendary action that
-makes another attack (Harald's "Lightning (Costs 1 Action)")."""
+TriggerAim.OTHERS; the turn column's button for a legendary action that
+makes another attack (Harald's "Lightning (Costs 1 Action)"); and a triggered
+row whose Reaction only its trigger says (`reaction=True`, DI-167)."""
 
 import random
 
+import attr
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
@@ -14,6 +16,7 @@ from Builds.Characters.Y2024_Barbarian_Berserker_YmiraSkullcrusher import (
     Y2024BarbarianBerserkerYmiraSkullcrusherCharacterBuilder as Ymira,
 )
 from Combat.Effects.damage_firings import drop_firings
+from Combat.Effects.triggers import attack_roll_firings
 from Combat.Effects.firings import TriggerChoice, TriggerMode
 from Combat.Effects.outcomes import DropOutcome
 from Combat.Fight.monster_actions import monster_actions
@@ -22,6 +25,7 @@ from Combat.Monsters.CR_1.monsters_homebrew import CurseChannelerOfTheBlackTongu
 from Combat.Monsters.CR_4.monsters_homebrew import VoldWarlordOfTheBlackTongues
 from Combat.Monsters.CR_7.monsters_homebrew import HaraldCursed
 from Model.Content.CombatTriggers import CombatTrigger, TriggerAim, TriggerEvent
+from Model.Creatures.MonsterAbilities import MonsterAbility
 from tests._combat_ui import make_ui
 
 
@@ -156,3 +160,54 @@ def test_warlords_fury_gives_vold_advantage_once_he_is_bloodied(fight):
     ui._apply_damage_checked()
     assert "Bloodied" in vold["conditions"]
     assert "Warlord's Fury" in vold["conditions"]
+
+
+def _channeler_whose_trigger_says_its_reaction():
+    """A Curse Channeler whose Black Mending says its Reaction only as
+    `reaction=True` on its trigger, not as its action."""
+    channeler = CurseChannelerOfTheBlackTongues()
+    assert channeler.reactions is not None
+    (mending,) = channeler.reactions
+    (effect,) = mending.combat_effects
+    effect = attr.evolve(
+        effect,
+        action_type=None,
+        trigger=attr.evolve(effect.trigger, reaction=True),
+    )
+    channeler.reactions = [
+        MonsterAbility(
+            name=mending.name,
+            description=mending.description,
+            combat_effects=(effect,),
+        )
+    ]
+    return channeler
+
+
+def test_a_reaction_only_its_trigger_says_is_spent_as_its_used(tmp_path):
+    ui = make_ui(
+        tmp_path,
+        [_channeler_whose_trigger_says_its_reaction(), HaraldCursed()],
+        [Ymira().build()],
+    )
+    ymira, channeler, harald = (
+        ui.characters[0],
+        _named(ui, "Channeler"),
+        _named(ui, "Harald"),
+    )
+    for char, value in zip(ui.characters, (20, 15, 10)):
+        ui._initiative_inputs[id(char)].setText(str(value))
+    ui._start_combat()
+
+    def mendings():
+        found = attack_roll_firings(ymira, harald, ui.characters, triggered_rows)
+        return [f for f in found if f.owner is channeler]
+
+    (firing,) = mendings()
+    assert firing.row.reaction_unsaid
+    hp = harald["hp"] = harald["hp"] - 20
+    assert ui._use_trigger(firing, [], [harald])
+    assert harald["hp"] > hp  # healed
+    assert channeler["action_uses"]["Reaction"] == 1
+    # Its Reaction used, it isn't offered again this round.
+    assert mendings() == []
