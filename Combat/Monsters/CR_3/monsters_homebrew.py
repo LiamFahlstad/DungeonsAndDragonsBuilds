@@ -608,11 +608,11 @@ class VoldWarlordOfTheBlackTongues(ExtendedCombatantData):
                 ),
                 MonsterAbility(
                     name="Spellcasting",
-                    description="Vold casts one of the following spells, using Charisma as the spellcasting ability (spell save DC 12, +4 to hit with spell attacks): 2/Day each: Bane, Command. 1/Day: Hold Person.",
+                    description="Vold casts one of the following spells, using Charisma as the spellcasting ability (spell save DC 12, +4 to hit with spell attacks): 2/Day each: Bane, Command. 1/Day: Blindness/Deafness.",
                     casts=(
                         MonsterCast("Bane", per_day=2),
                         MonsterCast("Command", per_day=2),
-                        MonsterCast("Hold Person", per_day=1),
+                        MonsterCast("Blindness/Deafness", per_day=1),
                     ),
                 ),
             ],

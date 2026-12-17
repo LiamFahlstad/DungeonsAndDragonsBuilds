@@ -43,6 +43,7 @@ from Combat.Monsters.CR_1.monsters_homebrew import (
     AccursedGroupOf3,
     CommonCultist,
     CurseBodyBroken,
+    CurseChannelerOfTheBlackTongues,
     CurseCracked,
     CurseMindBroken,
     GreypawCR1,
@@ -71,7 +72,7 @@ from Combat.Monsters.CR_6.monsters_homebrew import (
     ManifestationOfDurmor,
     TheMouthThatWalks,
 )
-from Combat.Monsters.CR_8.monsters_homebrew import HaraldCursed
+from Combat.Monsters.CR_7.monsters_homebrew import HaraldCursed
 
 CONFIG = CampaignSpec(
     name="curse_of_the_lich",
@@ -314,12 +315,18 @@ CONFIG = CampaignSpec(
         EncounterSpec(
             id="cursed_harald",
             title="Cursed Harald",
-            description="Harald, Clan Leader of Stonehill, pumped full of cursed energy by the Black Tongues, and Vold, the orc warlord who leads them. Vold keeps the curse flowing into Harald: while Vold is within 60 feet of him and not Incapacitated, Harald heals every turn and his axe hits harder. Clover and Thum are away; Greypaw, Harat, Tyr and three friendly goblin warriors fight alongside the other four.",
-            difficulty="High for the full party (6x level 4): 4600 XP, 3450 net of Greypaw, Harat, Tyr and the friendly goblins. Only Obmar, Edmund, Gabriel and Kivi fight, so it is harder for them than its rating.",
+            description="Harald, Clan Leader of Stonehill, pumped full of cursed energy by the Black Tongues, and Vold, the orc warlord who leads them. Vold keeps the curse flowing into Harald: while Vold is within 60 feet of him and not Incapacitated, Harald heals every turn and his axe hits harder. Three Curse Channelers stand back propping Harald up: each one near him gives him +1 AC (AC 20 with all three), feeds him temporary Hit Points and lets him reroll a failed save, so the party should take them out first. Setup: Harald and Vold hold the front; the channelers chant 40-50 feet behind them, on higher ground or behind half cover, still within 60 feet. Show the link: black threads of curse run from each channeler's mouth into Harald and flicker out when one falls. Clover and Thum are away; Greypaw, Harat, Tyr and three friendly goblin warriors fight alongside the other four.",
+            difficulty="High for the full party (6x level 4): 4200 XP, 3050 net of Greypaw, Harat, Tyr and the friendly goblins. Only Obmar, Edmund, Gabriel and Kivi fight, so it is harder for them than its rating.",
             players=["Obmar", "Edmund", "Gabriel", "Kivi"],
             monsters=[
                 CombatantSpec(HaraldCursed, "Harald"),
                 CombatantSpec(VoldWarlordOfTheBlackTongues, "Vold"),
+                CombatantSpec(
+                    CurseChannelerOfTheBlackTongues,
+                    "Curse Channeler",
+                    count=3,
+                    group="Curse Channelers",
+                ),
             ],
             allies=[
                 CombatantSpec(GreypawCR2, "Greypaw (Ally)"),

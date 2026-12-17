@@ -546,6 +546,16 @@ set_starting_equipment makes an Unarmed Strike only when the class's default_equ
 **History**
 - 2026-12-15 feature-combat-effects: found
 
+### DI-165 · A FAILS_SAVE trigger fires only on the creature that failed, so an ally's reroll reaction can't be a combat_effects row
+- **Status:** open
+- **Area:** combat-simulator
+- **Where:** `Combat/Effects/outcomes.py:307`, `Model/Content/CombatEffect.py:691`
+
+FailedSaveOutcome.sides returns Sides(char, char): only the failer's own rows answer. CR 1 Curse Channeler's reaction 'Whispered Defiance' (Trigger: Harald fails a saving throw within 60 ft of the channeler and it can see him; Harald rerolls) has no way to be offered when Harald fails a save, and reroll_save requires a FAILS_SAVE trigger, so the reaction is text-only for now. Fix: let a FAILS_SAVE row fire for another creature within within_ft (like REDUCES_TO_ZERO's others_within_ft), rerolling the failer's save.
+
+**History**
+- 2026-12-16 monster-designer: found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount

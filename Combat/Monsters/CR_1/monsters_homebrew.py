@@ -21,6 +21,7 @@ from Model.Content.CombatEffect import (
 )
 from Core.Definitions import Ability
 from Model.Content.CombatArea import CombatArea, CombatAreaShape
+from Model.Content.CombatModifiers import ArmorClass
 
 
 class CommonCultist(ExtendedCombatantData):
@@ -976,6 +977,114 @@ class Marda(ExtendedCombatantData):
             ],
             bonus_actions=[],
             reactions=[],
+            legendary_actions=[],
+            legendary_resistances=0,
+            lair_actions=[],
+            mythic_actions=[],
+        )
+
+
+class CurseChannelerOfTheBlackTongues(ExtendedCombatantData):
+    """Support cultist for the Curse of the Lich fight "Cursed Harald": three
+    of them stand back while Vold anchors the Vessel of Noc'tra, each one
+    raising Harald's (HaraldCursed, CR 7) AC by 1, feeding him Temporary Hit
+    Points and letting him reroll a failed save. Fragile and low-damage on
+    purpose: a priority target, not a threat of its own. CR 1."""
+
+    def __init__(self):
+        super().__init__(
+            combatant_type="Curse Channeler of the Black Tongues",
+            description="A cultist whose black tongue murmurs Noc'tra without end, propping up Harald: each living channeler near him raises his AC, feeds him Temporary Hit Points and turns his failed saves. Weak on its own; the party should want to kill the channelers first.",
+            hp=24,
+            ac=12,
+            temp_hp=0,
+            conditions=[],
+            ability_scores={
+                Ability.STRENGTH: 9,
+                Ability.DEXTERITY: 14,
+                Ability.CONSTITUTION: 14,
+                Ability.INTELLIGENCE: 10,
+                Ability.WISDOM: 12,
+                Ability.CHARISMA: 10,
+            },
+            saving_throws={},
+            spell_slots={},
+            cr="1",
+            monster_type=MonsterType.HUMANOID,
+            monster_type_note="Cultist",
+            alignment=Alignment.NEUTRAL_EVIL,
+            size=CreatureSize.MEDIUM,
+            ac_note="leather vestments",
+            hp_formula="5d8 + 2",
+            speed_ground_ft=30,
+            speed_fly_ft=None,
+            speed_climb_ft=None,
+            speed_special_rules="",
+            skills={Skill.RELIGION: 2},
+            damage_vulnerabilities=[],
+            damage_resistances=[
+                DamageTypeEntry(damage_types=[DamageType.NECROTIC], note=""),
+            ],
+            damage_immunities=[],
+            condition_immunities=[Condition.FRIGHTENED],
+            senses="Darkvision 60 ft., Passive Perception 11",
+            darkvision_ft=60,
+            passive_perception=11,
+            languages="Common, Deep Speech",
+            traits=[
+                MonsterAbility(
+                    name="Chorus of Noc'tra",
+                    description="The channeler's black tongue never stops murmuring Noc'tra. While the channeler is within 60 feet of Harald and doesn't have the Incapacitated condition, Harald gains a +1 bonus to AC. This bonus stacks with the bonus from other Curse Channelers, to a maximum of +3.",
+                    combat_effects=tuple(
+                        CombatEffect(
+                            name=f"Chorus of Noc'tra: {bonus:+d} AC",
+                            conditions=(
+                                CombatCondition(
+                                    f"Chorus of Noc'tra {bonus:+d}",
+                                    modifiers=(ArmorClass(bonus),),
+                                ),
+                            ),
+                            notes=(
+                                f"On Harald, with {bonus} of the Curse Channelers"
+                                " within 60 feet of him and not Incapacitated."
+                                " Keep one Chorus badge on him, and swap it as"
+                                " that number changes.",
+                            ),
+                        )
+                        for bonus in (1, 2, 3)
+                    ),
+                ),
+            ],
+            actions=[
+                RangedAttack(
+                    name="Black Whisper",
+                    attack_bonus=3,
+                    range_ft=60,
+                    damage=(CombatDamage("1d6 + 1", DamageType.NECROTIC),),
+                ),
+            ],
+            bonus_actions=[
+                MonsterAbility(
+                    name="Feed the Vessel",
+                    description="The channeler spits a word of Noc'tra toward Harald or Vold, Warlord of the Black Tongues. If the target is within 60 feet of the channeler and it can see the target, the target gains 10 (3d6) Temporary Hit Points.",
+                    combat_effects=(
+                        CombatEffect(
+                            name="Feed the Vessel",
+                            temp_hp=CombatHitPoints("3d6"),
+                            notes=(
+                                "On Harald or Vold, if within 60 feet and the"
+                                " channeler can see the target.",
+                            ),
+                        ),
+                    ),
+                ),
+            ],
+            reactions=[
+                MonsterAbility(
+                    name="Whispered Defiance",
+                    description="Trigger: Harald fails a saving throw while he is within 60 feet of the channeler and the channeler can see him. Response: The channeler hisses Noc'tra's name, and Harald rerolls the save and must use the new roll.",
+                ),
+            ],
             legendary_actions=[],
             legendary_resistances=0,
             lair_actions=[],

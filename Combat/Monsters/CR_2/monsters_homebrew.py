@@ -10,7 +10,6 @@ from Model.Creatures.MonsterAbilities import (
     MeleeAttack,
     MonsterAbility,
     Multiattack,
-    RangedAttack,
     SavingThrowEffect,
 )
 from Core.Definitions import Ability
@@ -19,7 +18,6 @@ from Model.Content.CombatEffect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
-    CombatHitPoints,
     EffectRoll,
 )
 
@@ -513,94 +511,6 @@ class GreypawCR2(ExtendedCombatantData):
                 MonsterAbility(
                     name="Stonehill Guardian",
                     description="Trigger: An attack roll hits a Dwarf ally within 5 feet of Greypaw. Response: Greypaw throws himself into the blow and takes all of the attack's damage instead of the ally. Any other effect of the hit still applies to the ally.",
-                ),
-            ],
-            legendary_actions=[],
-            legendary_resistances=0,
-            lair_actions=[],
-            mythic_actions=[],
-        )
-
-
-class CurseChannelerOfTheBlackTongues(ExtendedCombatantData):
-    """Support cultist for the Curse of the Lich fight "Cursed Harald": three
-    of them stand back and keep Harald's Vessel of Noc'tra trait active
-    (HaraldCursed, CR 8), feed him Temporary Hit Points and turn blows aside.
-    Built to be worth killing, not to deal damage."""
-
-    def __init__(self):
-        super().__init__(
-            combatant_type="Curse Channeler of the Black Tongues",
-            hp=40,
-            ac=12,
-            temp_hp=0,
-            conditions=[],
-            ability_scores={
-                Ability.STRENGTH: 9,
-                Ability.DEXTERITY: 14,
-                Ability.CONSTITUTION: 14,
-                Ability.INTELLIGENCE: 10,
-                Ability.WISDOM: 13,
-                Ability.CHARISMA: 12,
-            },
-            saving_throws={},
-            spell_slots={},
-            cr="2",
-            monster_type=MonsterType.HUMANOID,
-            monster_type_note="Cultist",
-            alignment=Alignment.NEUTRAL_EVIL,
-            size=CreatureSize.MEDIUM,
-            ac_note="leather vestments",
-            hp_formula="9d8",
-            speed_ground_ft=30,
-            speed_fly_ft=None,
-            speed_climb_ft=None,
-            speed_special_rules="",
-            skills={Skill.RELIGION: 2},
-            damage_vulnerabilities=[],
-            damage_resistances=[
-                DamageTypeEntry(damage_types=[DamageType.NECROTIC], note=""),
-            ],
-            damage_immunities=[],
-            condition_immunities=[Condition.FRIGHTENED],
-            senses="Darkvision 60 ft., Passive Perception 11",
-            darkvision_ft=60,
-            passive_perception=11,
-            languages="Common, Deep Speech",
-            traits=[
-                MonsterAbility(
-                    name="Curse Channel",
-                    description="The channeler's black tongue never stops murmuring Noc'tra, and the curse flows through it into Harald. While the channeler is within 60 feet of Harald and doesn't have the Incapacitated condition, it keeps his Vessel of Noc'tra trait active. Curse-marked, the channeler has Resistance to Necrotic damage and can't be Frightened.",
-                ),
-            ],
-            actions=[
-                RangedAttack(
-                    name="Black Whisper",
-                    attack_bonus=4,
-                    range_ft=60,
-                    damage=(CombatDamage("1d8 + 2", DamageType.NECROTIC),),
-                ),
-            ],
-            bonus_actions=[
-                MonsterAbility(
-                    name="Feed the Vessel",
-                    description="The channeler spits a word of Noc'tra toward Harald. If he is within 60 feet of the channeler and it can see him, Harald gains 10 (3d6) Temporary Hit Points.",
-                    combat_effects=(
-                        CombatEffect(
-                            name="Feed the Vessel",
-                            temp_hp=CombatHitPoints("3d6"),
-                            notes=(
-                                "On Harald, if he is within 60 feet and the"
-                                " channeler can see him.",
-                            ),
-                        ),
-                    ),
-                ),
-            ],
-            reactions=[
-                MonsterAbility(
-                    name="Ward of Whispers",
-                    description="Trigger: An attack roll hits Harald while he is within 60 feet of the channeler. Response: A veil of whispering shadow wraps Harald, who gains a +2 bonus to AC against the triggering attack, possibly causing it to miss.",
                 ),
             ],
             legendary_actions=[],
