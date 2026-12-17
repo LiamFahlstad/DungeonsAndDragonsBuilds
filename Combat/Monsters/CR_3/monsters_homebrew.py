@@ -540,8 +540,8 @@ class VoldWarlordOfTheBlackTongues(ExtendedCombatantData):
     def __init__(self):
         super().__init__(
             combatant_type="Vold, Warlord of the Black Tongues",
-            description="Orc warlord of the Black Tongues, the cult spreading the curse of Noc'tra, and the one who poured the curse into Harald, Clan Leader of Stonehill. He leads from the front with Clan Ender, a black-rusted two-handed axe, and keeps a few binding prayers to the lich for those who get too close. Vold is the anchor of Harald's Vessel of Noc'tra: while Vold is within 60 feet of Harald and isn't Incapacitated, Harald heals each turn and hits harder, so killing or incapacitating Vold shuts the Vessel off.",
-            hp=82,
+            description="Orc warlord of the Black Tongues, the cult spreading the curse of Noc'tra, and the one who poured the curse into Harald, Clan Leader of Stonehill. He leads from the front with Clan Ender, a black-rusted two-handed axe, and keeps a few binding prayers to the lich for those who get too close. In the fight for Stonehill he holds the front beside Harald while his Curse Channelers keep the curse flowing into the clan leader.",
+            hp=67,
             ac=16,
             temp_hp=0,
             conditions=[],
@@ -562,7 +562,7 @@ class VoldWarlordOfTheBlackTongues(ExtendedCombatantData):
             alignment=Alignment.NEUTRAL_EVIL,
             size=CreatureSize.MEDIUM,
             ac_note="chain mail",
-            hp_formula="11d8 + 33",
+            hp_formula="9d8 + 27",
             speed_ground_ft=30,
             speed_fly_ft=None,
             speed_climb_ft=None,
@@ -582,7 +582,7 @@ class VoldWarlordOfTheBlackTongues(ExtendedCombatantData):
             traits=[
                 MonsterAbility(
                     name="Warlord's Fury",
-                    description="While Bloodied, Vold has Advantage on attack rolls and saving throws, the orc's battle fury burning hotter with every wound.",
+                    description="While Bloodied, Vold has Advantage on attack rolls, the orc's battle fury burning hotter with every wound.",
                 ),
             ],
             actions=[

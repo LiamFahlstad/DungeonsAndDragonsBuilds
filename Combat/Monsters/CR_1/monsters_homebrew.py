@@ -23,7 +23,7 @@ from Model.Content.CombatEffect import (
 from Core.Definitions import Ability, Species
 from Model.Content.CombatArea import CombatArea, CombatAreaShape
 from Model.Content.CombatModifiers import ArmorClass
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
+from Model.Content.CombatTriggers import CombatTrigger, TriggerAim, TriggerEvent
 
 
 class CommonCultist(ExtendedCombatantData):
@@ -472,14 +472,14 @@ class HaratCR1(ExtendedCombatantData):
         super().__init__(
             combatant_type="Harat, Shield of Stonehill",
             description="Harald's son has started to earn his place in the clan: still stubborn, but now he plants himself in front of his friends instead of charging ahead.",
-            hp=39,
-            ac=16,
+            hp=26,
+            ac=15,
             temp_hp=0,
             conditions=[],
             ability_scores={
                 Ability.STRENGTH: 15,
                 Ability.DEXTERITY: 10,
-                Ability.CONSTITUTION: 15,
+                Ability.CONSTITUTION: 14,
                 Ability.INTELLIGENCE: 9,
                 Ability.WISDOM: 10,
                 Ability.CHARISMA: 11,
@@ -492,8 +492,8 @@ class HaratCR1(ExtendedCombatantData):
             species=CreatureSpecies(Species.DWARF, "Harat", use_article=False),
             alignment=Alignment.LAWFUL_GOOD,
             size=CreatureSize.MEDIUM,
-            ac_note="scale mail, shield",
-            hp_formula="6d8 + 12",
+            ac_note="chain shirt, shield",
+            hp_formula="4d8 + 8",
             speed_ground_ft=25,
             speed_fly_ft=None,
             speed_climb_ft=None,
@@ -977,25 +977,25 @@ class Marda(ExtendedCombatantData):
 
 class CurseChannelerOfTheBlackTongues(ExtendedCombatantData):
     """Cultist of the Curse of the Lich fight "Cursed Harald": three of them
-    stand back while Vold anchors the Vessel of Noc'tra, each spending its
-    Bonus Action to raise Harald's (HaraldCursed, CR 7) AC by 1. Not only
-    support: it lashes back at whoever hurts it (after the Hellish Rebuke
-    spell) and bursts with the curse when it dies (after the Death Burst of
-    the official mephits and Gas Spore Fungus). Fragile on purpose: a
-    priority target. CR 1."""
+    stand back and boost Harald (HaraldCursed, CR 7): each spends its Bonus
+    Action to raise his AC by 1 and its Reaction to heal him when he's
+    attacked (after the Warding Flare trigger, "a creature makes an attack
+    roll"). It bursts with the curse when it dies
+    (after the Death Burst of the official mephits and Gas Spore Fungus).
+    Fragile on purpose: a priority target. CR 1."""
 
     def __init__(self):
         super().__init__(
             combatant_type="Curse Channeler of the Black Tongues",
-            description="A cultist whose black tongue murmurs Noc'tra without end. Each channeler that chants toward Harald raises his AC, so the party should want to kill them first, but the curse in them spits back at whoever hurts them and bursts out when they die.",
-            hp=24,
+            description="A cultist whose black tongue murmurs Noc'tra without end. Each one that chants toward Harald raises his AC, and each one knits his wounds shut when he's attacked, so the party should want to kill them first, but the curse in them bursts out when they die.",
+            hp=22,
             ac=12,
             temp_hp=0,
             conditions=[],
             ability_scores={
                 Ability.STRENGTH: 9,
                 Ability.DEXTERITY: 14,
-                Ability.CONSTITUTION: 14,
+                Ability.CONSTITUTION: 12,
                 Ability.INTELLIGENCE: 10,
                 Ability.WISDOM: 12,
                 Ability.CHARISMA: 10,
@@ -1008,7 +1008,7 @@ class CurseChannelerOfTheBlackTongues(ExtendedCombatantData):
             alignment=Alignment.NEUTRAL_EVIL,
             size=CreatureSize.MEDIUM,
             ac_note="leather vestments",
-            hp_formula="5d8 + 2",
+            hp_formula="5d8",
             speed_ground_ft=30,
             speed_fly_ft=None,
             speed_climb_ft=None,
@@ -1052,9 +1052,9 @@ class CurseChannelerOfTheBlackTongues(ExtendedCombatantData):
             actions=[
                 RangedAttack(
                     name="Black Whisper",
-                    attack_bonus=3,
+                    attack_bonus=4,
                     range_ft=60,
-                    damage=(CombatDamage("1d6 + 1", DamageType.NECROTIC),),
+                    damage=(CombatDamage("1d8 + 2", DamageType.NECROTIC),),
                 ),
             ],
             bonus_actions=[
@@ -1083,21 +1083,22 @@ class CurseChannelerOfTheBlackTongues(ExtendedCombatantData):
             ],
             reactions=[
                 MonsterAbility(
-                    name="Spiteful Whisper",
-                    description="Trigger: The channeler takes damage from a creature it can see within 60 feet of it. Response: The channeler hisses a curse at that creature. Wisdom Saving Throw: DC 12, the triggering creature. Failure: 7 (2d6) Psychic damage. Success: Half damage.",
+                    name="Black Mending",
+                    description="Trigger: A creature the channeler can see makes an attack roll against Harald while he is within 60 feet of the channeler. Response: The channeler hisses Noc'tra at Harald's wounds, and he regains 5 (1d6 + 2) Hit Points.",
                     combat_effects=(
                         CombatEffect(
-                            name="Spiteful Whisper",
-                            roll=EffectRoll.SAVE,
-                            save_ability=Ability.WISDOM,
-                            dc=12,
-                            half_on_success=True,
-                            damage=(CombatDamage("2d6", DamageType.PSYCHIC),),
+                            name="Black Mending",
+                            healing=CombatHitPoints("1d6 + 2"),
                             trigger=CombatTrigger(
-                                TriggerEvent.TAKES_DAMAGE,
+                                TriggerEvent.ATTACKS,
                                 reaction=True,
-                                within_ft=60,
+                                enemy_only=True,
                                 sees=True,
+                                when="the attack roll is against Harald, within 60 feet of the channeler",
+                                aim=TriggerAim.ANOTHER,
+                            ),
+                            notes=(
+                                "Pick Harald: the heal goes on him, not the attacker.",
                             ),
                         ),
                     ),

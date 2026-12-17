@@ -19,9 +19,9 @@ from Model.Content.CombatEffect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
-    CombatHitPoints,
     EffectRoll,
 )
+from Model.Content.CombatArea import CombatArea, CombatAreaShape
 
 
 class TheCrownWithoutAKing(ExtendedCombatantData):
@@ -236,13 +236,18 @@ class TheRoadChoir(ExtendedCombatantData):
 class HaraldCursed(ExtendedCombatantData):
     """Harald, Clan Leader of the Stonehill dwarves (father of Harat, son of
     Haragrim), pumped full of the curse by the Black Tongues. Boss of the
-    Curse of the Lich fight "Cursed Harald", where Vold, Warlord of the Black
-    Tongues (CR 3), fights beside him and feeds his Vessel of Noc'tra trait."""
+    Curse of the Lich fight "Cursed Harald", where Curse Channelers of the
+    Black Tongues (CR 1) chant his AC up and heal him, and Vold, Warlord of
+    the Black Tongues (CR 3), fights beside him. Stormfall is sized after the
+    CR 7 area recharges (Young Black Dragon's 49 (14d6) Acid Breath, Young
+    Copper Dragon's 40 (9d8), Mind Flayer's 31 (6d8 + 4) Mind Blast) and the
+    Young Bronze Dragon's (CR 8) 49 (9d10) Lightning Breath: their damage, in
+    a smaller area around him that spares his allies."""
 
     def __init__(self):
         super().__init__(
             combatant_type="Harald, Cursed Clan Leader",
-            description="Clan Leader of the Stonehill dwarves, father of Harat and son of Haragrim. The Black Tongues have poured the curse into him until his veins run black, and Vold, their orc warlord, fights at his side chanting Noc'tra to keep it flowing, while Curse Channelers prop him up: each one that chants toward him with its Bonus Action raises his AC by 1 (see their stat block). He still fights like the warlord of Stonehill, only harder, swinging Lightning, the twin of the hammer Thunder that his son Harat carries. Harald can take 3 legendary actions per round, one at a time, each immediately after another creature's turn; he regains them at the start of his turn.",
+            description="Clan Leader of the Stonehill dwarves, father of Harat and son of Haragrim. The Black Tongues have poured the curse into him until his veins run black, and their Curse Channelers prop him up: each one that chants toward him with its Bonus Action raises his AC by 1, and each one heals him when he's attacked (see their stat block). Vold, their orc warlord, fights at his side. He still fights like the warlord of Stonehill, only harder, swinging Lightning, the twin of the hammer Thunder that his son Harat carries, and the curse has woken the storm in it: when he brings it down, lightning tears through everyone around him. Harald can take 1 legendary action per round, immediately after another creature's turn; he regains it at the start of his turn.",
             hp=119,
             ac=17,
             temp_hp=0,
@@ -284,25 +289,9 @@ class HaraldCursed(ExtendedCombatantData):
             languages="Common, Dwarvish",
             traits=[
                 MonsterAbility(
-                    name="Legendary Resistance (2/Day)",
+                    name="Legendary Resistance (1/Day)",
                     description="If Harald fails a saving throw, he can choose to succeed instead, as the curse in his veins forces his body to obey.",
-                    per_day=2,
-                ),
-                MonsterAbility(
-                    name="Vessel of Noc'tra",
-                    description="While Vold, Warlord of the Black Tongues, is within 60 feet of Harald and doesn't have the Incapacitated condition, the curse pours into him and this trait is active. While it is active, Harald regains 10 Hit Points at the start of each of the clan leader's turns, and his hammer, Lightning, deals an extra 7 (2d6) Necrotic damage on a hit. When Vold falls, is Incapacitated or is farther away, the black light in his veins gutters and the trait stops working until Vold is back.",
-                    combat_effects=(
-                        CombatEffect(
-                            name="Vessel of Noc'tra",
-                            healing=CombatHitPoints("10"),
-                            targets_self=True,
-                            notes=(
-                                "Only while Vold, Warlord of the Black Tongues, is"
-                                " within 60 feet of Harald and isn't Incapacitated.",
-                            ),
-                        ),
-                    ),
-                    at_turn_start="While it is active, Harald regains 10 Hit Points at the start of each of the clan leader's turns, and his hammer, Lightning, deals an extra 7 (2d6) Necrotic damage on a hit.",
+                    per_day=1,
                 ),
             ],
             actions=[
@@ -313,25 +302,26 @@ class HaraldCursed(ExtendedCombatantData):
                 ),
                 MeleeAttack(
                     name="Lightning",
-                    attack_bonus=9,
+                    attack_bonus=8,
                     reach_ft=5,
                     damage=(CombatDamage("1d6 + 6", DamageType.BLUDGEONING),),
-                    additional_ruling="Harald can choose to deal Lightning damage instead of Bludgeoning damage. While Vessel of Noc'tra is active, the target also takes 7 (2d6) Necrotic damage.",
+                    additional_ruling="Harald can choose to deal Lightning damage instead of Bludgeoning damage.",
                     hit_notes=(
                         "Also: Harald can choose to deal Lightning damage instead of Bludgeoning damage",
                     ),
-                    extra_effects=(
-                        CombatEffect(
-                            name="Lightning (Vessel active)",
-                            roll=EffectRoll.ATTACK,
-                            attack_bonus=9,
-                            damage=(
-                                CombatDamage("1d6 + 6", DamageType.BLUDGEONING),
-                                CombatDamage("2d6", DamageType.NECROTIC),
-                            ),
-                            notes=("While Vessel of Noc'tra is active.",),
-                        ),
-                    ),
+                ),
+                SavingThrowEffect(
+                    name="Stormfall (Recharge 5-6)",
+                    ability=Ability.DEXTERITY,
+                    dc=15,
+                    target="each creature of Harald's choice in a 15-foot Emanation originating from him",
+                    damage=(CombatDamage("8d10", DamageType.LIGHTNING),),
+                    half_on_success=True,
+                    failure_conditions=(CombatCondition(Condition.PRONE),),
+                    save_notes=("Also: and the target has the Prone condition",),
+                    area=CombatArea(CombatAreaShape.EMANATION, 15),
+                    failure_effect="and the target has the Prone condition",
+                    recharge=5,
                 ),
             ],
             bonus_actions=[],
@@ -344,14 +334,13 @@ class HaraldCursed(ExtendedCombatantData):
                     use_article=False,
                 ),
                 MonsterAbility(
-                    name="Guard the Warlord (Costs 2 Actions)",
-                    description="Harald moves up to his Speed to a space within 5 feet of Vold without provoking Opportunity Attacks, and he makes one Lightning attack. The attack has Advantage if its target damaged Vold since the end of Harald's last turn.",
+                    name="Guard the Black Tongues",
+                    description="Harald moves up to his Speed to a space within 5 feet of Vold or a Curse Channeler without provoking Opportunity Attacks, and he makes one Lightning attack. The attack has Advantage if its target damaged that creature since the end of Harald's last turn.",
                     uses_ability="Lightning",
                     moves_first=True,
-                    legendary_cost=2,
                 ),
             ],
-            legendary_resistances=2,
+            legendary_resistances=1,
             lair_actions=[],
             mythic_actions=[],
         )

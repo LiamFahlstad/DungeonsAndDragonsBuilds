@@ -556,6 +556,16 @@ FailedSaveOutcome.sides returns Sides(char, char): only the failer's own rows an
 **History**
 - 2026-12-16 monster-designer: found
 
+### DI-166 · Monster sheets always print 3 legendary-action boxes; no field for a monster's legendary action uses
+- **Status:** open
+- **Area:** combat-simulator
+- **Where:** `Presentation/MonsterSheetWriter.py:657`, `Model/Creatures/Combatants.py:201`
+
+ExtendedCombatantData has legendary_actions (the options) but no count of uses per round; the count lives only in description text. MonsterSheetWriter draws LEGENDARY_ACTIONS_PER_ROUND (3) boxes for every monster with legendary actions. Scenario: HaraldCursed (CR 7) has 1 legendary action per round, but Output/MonsterSheets/cursed_harald/harald.html shows 3 boxes. Fix: add a legendary_action_uses field (default 3) to ExtendedCombatantData and draw that many boxes (also usable by the combat UI).
+
+**History**
+- 2026-12-17 main-session: found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount
