@@ -340,6 +340,48 @@
     "5"
    ]
   },
+  "All spells | Bane": {
+   "ability": "CHA",
+   "action_cost": "Action",
+   "amount_kind": "Damage",
+   "badge_modifiers": {
+    "Bane": [
+     {
+      "amount": "-1d4",
+      "tests": [
+       "attack roll",
+       "saving throw"
+      ],
+      "type": "D20Bonus"
+     }
+    ]
+   },
+   "bonus": null,
+   "concentration": true,
+   "condition": "Bane",
+   "counts_uses": true,
+   "damage": "",
+   "dc": 15,
+   "duration_seconds": 60,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "",
+   "repeat_save": false,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 1,
+   "spell_name": "Bane",
+   "summary": "DC 15 CHA",
+   "targets": [
+    3,
+    1
+   ],
+   "until": null,
+   "upcast": []
+  },
   "All spells | Barkskin": {
    "ability": null,
    "action_cost": "Bonus Action",
@@ -411,6 +453,66 @@
    "summary": "",
    "targets": [
     3,
+    1
+   ],
+   "until": null,
+   "upcast": []
+  },
+  "All spells | Blindness/Deafness: Blinded": {
+   "ability": "CON",
+   "action_cost": "Action",
+   "amount_kind": "Damage",
+   "bonus": null,
+   "concentration": false,
+   "condition": "Blinded",
+   "counts_uses": true,
+   "damage": "",
+   "dc": 15,
+   "duration_seconds": 60,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "",
+   "repeat_save": true,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 2,
+   "spell_name": "Blindness/Deafness",
+   "summary": "DC 15 CON  Blinded",
+   "targets": [
+    1,
+    1
+   ],
+   "until": null,
+   "upcast": []
+  },
+  "All spells | Blindness/Deafness: Deafened": {
+   "ability": "CON",
+   "action_cost": "Action",
+   "amount_kind": "Damage",
+   "bonus": null,
+   "concentration": false,
+   "condition": "Deafened",
+   "counts_uses": true,
+   "damage": "",
+   "dc": 15,
+   "duration_seconds": 60,
+   "feature_name": "",
+   "half_on_save": false,
+   "is_described": true,
+   "is_unavailable": false,
+   "note": "",
+   "repeat_save": true,
+   "roll": "save",
+   "row_name": "",
+   "slot_level": "None",
+   "spell_level": 2,
+   "spell_name": "Blindness/Deafness",
+   "summary": "DC 15 CON  Deafened",
+   "targets": [
+    1,
     1
    ],
    "until": null,

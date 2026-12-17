@@ -19,8 +19,14 @@ from Model.Content.CombatEffect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
+    CombatPush,
     EffectRoll,
+    TurnEdge,
+    TurnOf,
 )
+from Model.Content.CombatModifiers import D20Mode, D20Test, RollMode
+from Model.Content.ActionType import ActionType
+from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
 
 
 class PriestOfTheBlackTongues(ExtendedCombatantData):
@@ -358,6 +364,16 @@ class HaratCR2(ExtendedCombatantData):
                     name="Too Stubborn to Fall (1/Day)",
                     description="If Harat would be reduced to 0 Hit Points but not killed outright, he drops to 1 Hit Point instead.",
                     per_day=1,
+                    combat_effects=(
+                        CombatEffect(
+                            name="Too Stubborn to Fall",
+                            targets_self=True,
+                            trigger=CombatTrigger(
+                                TriggerEvent.DROPS_TO_ZERO, optional=False
+                            ),
+                            drops_to=1,
+                        ),
+                    ),
                 ),
             ],
             actions=[
@@ -370,11 +386,14 @@ class HaratCR2(ExtendedCombatantData):
                     name="Thunder",
                     attack_bonus=6,
                     reach_ft=5,
-                    damage=(CombatDamage("1d6 + 4", DamageType.BLUDGEONING),),
-                    additional_ruling="Harat can choose to deal Thunder damage instead of Bludgeoning damage.",
-                    hit_notes=(
-                        "Also: Harat can choose to deal Thunder damage instead of Bludgeoning damage",
+                    damage=(
+                        CombatDamage(
+                            "1d6 + 4",
+                            None,
+                            (DamageType.BLUDGEONING, DamageType.THUNDER),
+                        ),
                     ),
+                    additional_ruling="Harat chooses the damage type.",
                 ),
                 SavingThrowEffect(
                     name="Thunderclap (Recharge 5-6)",
@@ -385,9 +404,13 @@ class HaratCR2(ExtendedCombatantData):
                     half_on_success=True,
                     failure_conditions=(CombatCondition(Condition.PRONE),),
                     save_notes=(
-                        "Also: and the target is pushed 10 feet straight away from Harat and has the Prone condition",
+                        "A target that fails is also pushed 10 feet straight"
+                        " away from Harat and has the Prone condition.",
+                        "Only the creatures of Harat's choice in the area:"
+                        " leave his allies out.",
                     ),
                     area=CombatArea(CombatAreaShape.EMANATION, 10),
+                    push=CombatPush(10),
                     failure_effect="and the target is pushed 10 feet straight away from Harat and has the Prone condition",
                     recharge=5,
                 ),
@@ -397,6 +420,35 @@ class HaratCR2(ExtendedCombatantData):
                 MonsterAbility(
                     name="Shield of Stonehill",
                     description="Trigger: A creature Harat can see makes an attack roll against an ally within 5 feet of him. Response: Harat interposes his shield, imposing Disadvantage on the attack roll.",
+                    combat_effects=(
+                        CombatEffect(
+                            name="Shield of Stonehill",
+                            action_type=ActionType.REACTION,
+                            conditions=(
+                                CombatCondition(
+                                    "Shield of Stonehill",
+                                    until=(TurnEdge.END, TurnOf.TARGET),
+                                    modifiers=(
+                                        D20Mode(
+                                            (D20Test.ATTACK_ROLL,),
+                                            RollMode.DISADVANTAGE,
+                                            once=True,
+                                        ),
+                                    ),
+                                ),
+                            ),
+                            trigger=CombatTrigger(
+                                TriggerEvent.ATTACKS,
+                                enemy_only=True,
+                                sees=True,
+                                when="the attack roll is against an ally of Harat's within 5 feet of him",
+                            ),
+                            notes=(
+                                "Picked by hand, pick the attacker before its"
+                                " roll: the badge gives that roll Disadvantage.",
+                            ),
+                        ),
+                    ),
                 ),
             ],
             legendary_actions=[],
@@ -479,8 +531,21 @@ class GreypawCR2(ExtendedCombatantData):
                     reach_ft=5,
                     damage=(CombatDamage("1d8 + 3", DamageType.PIERCING),),
                     additional_ruling="If the target is a Medium or smaller creature, it must succeed on a DC 12 Strength saving throw or be knocked Prone.",
-                    hit_notes=(
-                        "Also: If the target is a Medium or smaller creature, it must succeed on a DC 12 Strength saving throw or be knocked Prone",
+                    extra_effects=(
+                        CombatEffect(
+                            name="Bite: Strength save",
+                            roll=EffectRoll.SAVE,
+                            save_ability=Ability.STRENGTH,
+                            dc=12,
+                            conditions=(CombatCondition(Condition.PRONE),),
+                            spends_use=False,
+                            trigger=CombatTrigger(
+                                TriggerEvent.HIT,
+                                optional=False,
+                                after="Bite",
+                                largest_target=CreatureSize.MEDIUM,
+                            ),
+                        ),
                     ),
                 ),
             ],
@@ -495,8 +560,9 @@ class GreypawCR2(ExtendedCombatantData):
                             dc=12,
                             conditions=(CombatCondition(Condition.GRAPPLED),),
                             notes=(
-                                "Only a Medium or smaller creature that has the Prone condition",
-                                "Also: The target has the Grappled condition (escape DC 12)",
+                                "Only a Medium or smaller creature within 5 feet"
+                                " of Greypaw that has the Prone condition.",
+                                "Escape DC 12.",
                             ),
                         ),
                     ),

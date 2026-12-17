@@ -3,35 +3,10 @@ which SpellFactory uses instead of their JSON records. Written by
 CharacterContent/Spells/SpellClassConverter.py; edit them by hand from
 then on: each class is its spell's one source."""
 
-from Model.Content.ClassSpell import (
-    ClassSpell,
-    RecordStamp,
-    SpellRules,
-)
-from Model.Content.SpellEnums import (
-    AreaShape,
-    CastingTimeType,
-    DurationType,
-    RangeType,
-    School,
-)
-from Model.Content.SpellFields import (
-    Area,
-    CastingTime,
-    Components,
-    Duration,
-    Range,
-)
 from Core.Definitions import Ability, CharacterClass, Condition, DamageType
 from Model.Content.ActionType import ActionType
+from Model.Content.ClassSpell import ClassSpell, RecordStamp, SpellRules
 from Model.Content.CombatArea import AreaSight, AreaTiming, CombatArea, CombatAreaShape
-from Model.Content.CombatGates import (
-    CombatGates,
-    CreatureType,
-    GateSide,
-    SaveGate,
-    SaveGateResult,
-)
 from Model.Content.CombatEffect import (
     CombatCondition,
     CombatDamage,
@@ -40,11 +15,20 @@ from Model.Content.CombatEffect import (
     CombatTargets,
     EffectRoll,
 )
+from Model.Content.CombatGates import (
+    CombatGates,
+    CreatureType,
+    GateSide,
+    SaveGate,
+    SaveGateResult,
+)
 from Model.Content.CombatModifiers import (
     ArmorClassMinimum,
     D20Mode,
     D20Test,
     DamageImmunity,
+    EndEvent,
+    EndsWhen,
     HitPointMaximum,
     Movement,
     Note,
@@ -52,9 +36,16 @@ from Model.Content.CombatModifiers import (
     Size,
     Vision,
 )
-from Model.Content.CombatModifiers import EndEvent, EndsWhen
 from Model.Content.Feature import FeatureTarget
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table
+from Model.Content.SpellEnums import (
+    AreaShape,
+    CastingTimeType,
+    DurationType,
+    RangeType,
+    School,
+)
+from Model.Content.SpellFields import Area, CastingTime, Components, Duration, Range
 from Model.View import CharacterView
 
 
@@ -1276,6 +1267,28 @@ class BlindnessDeafness(ClassSpell):
                         (("Targets", "+1 creature for each spell slot level above 2"),)
                     ),
                 ),
+            ),
+        ]
+
+    def combat_effects(
+        self, character: CharacterView | None = None
+    ) -> list[CombatEffect]:
+        return [
+            CombatEffect(
+                name="Blindness/Deafness: Blinded",
+                roll=EffectRoll.SAVE,
+                save_ability=Ability.CONSTITUTION,
+                repeat_save=True,
+                conditions=(CombatCondition(Condition.BLINDED),),
+                targets=CombatTargets(1, upcast=1),
+            ),
+            CombatEffect(
+                name="Blindness/Deafness: Deafened",
+                roll=EffectRoll.SAVE,
+                save_ability=Ability.CONSTITUTION,
+                repeat_save=True,
+                conditions=(CombatCondition(Condition.DEAFENED),),
+                targets=CombatTargets(1, upcast=1),
             ),
         ]
 

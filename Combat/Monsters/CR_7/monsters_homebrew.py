@@ -304,11 +304,14 @@ class HaraldCursed(ExtendedCombatantData):
                     name="Lightning",
                     attack_bonus=8,
                     reach_ft=5,
-                    damage=(CombatDamage("1d6 + 6", DamageType.BLUDGEONING),),
-                    additional_ruling="Harald can choose to deal Lightning damage instead of Bludgeoning damage.",
-                    hit_notes=(
-                        "Also: Harald can choose to deal Lightning damage instead of Bludgeoning damage",
+                    damage=(
+                        CombatDamage(
+                            "1d6 + 6",
+                            None,
+                            (DamageType.BLUDGEONING, DamageType.LIGHTNING),
+                        ),
                     ),
+                    additional_ruling="Harald chooses the damage type.",
                 ),
                 SavingThrowEffect(
                     name="Stormfall (Recharge 5-6)",
@@ -318,7 +321,11 @@ class HaraldCursed(ExtendedCombatantData):
                     damage=(CombatDamage("8d10", DamageType.LIGHTNING),),
                     half_on_success=True,
                     failure_conditions=(CombatCondition(Condition.PRONE),),
-                    save_notes=("Also: and the target has the Prone condition",),
+                    save_notes=(
+                        "A target that fails also has the Prone condition.",
+                        "Only the creatures of Harald's choice in the area:"
+                        " leave his allies out.",
+                    ),
                     area=CombatArea(CombatAreaShape.EMANATION, 15),
                     failure_effect="and the target has the Prone condition",
                     recharge=5,

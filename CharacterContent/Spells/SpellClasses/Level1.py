@@ -4,26 +4,6 @@ CharacterContent/Spells/SpellClassConverter.py; edit them by hand from
 then on: each class is its spell's one source."""
 
 import attr
-
-from Model.Content.ClassSpell import (
-    ClassSpell,
-    RecordStamp,
-    SpellRules,
-)
-from Model.Content.SpellEnums import (
-    AreaShape,
-    CastingTimeType,
-    DurationType,
-    RangeType,
-    School,
-)
-from Model.Content.SpellFields import (
-    Area,
-    CastingTime,
-    Components,
-    Duration,
-    Range,
-)
 from Core.Definitions import (
     Ability,
     CharacterClass,
@@ -31,14 +11,9 @@ from Core.Definitions import (
     CreatureSize,
     DamageType,
 )
+from Model.Content.ActionType import ActionType
+from Model.Content.ClassSpell import ClassSpell, RecordStamp, SpellRules
 from Model.Content.CombatArea import AreaSight, AreaTiming, CombatArea, CombatAreaShape
-from Model.Content.CombatGates import (
-    CombatGates,
-    CreatureType,
-    GateSide,
-    SaveGate,
-    SaveGateResult,
-)
 from Model.Content.CombatEffect import (
     CombatCondition,
     CombatDamage,
@@ -52,6 +27,13 @@ from Model.Content.CombatEffect import (
     TurnEdge,
     TurnOf,
 )
+from Model.Content.CombatGates import (
+    CombatGates,
+    CreatureType,
+    GateSide,
+    SaveGate,
+    SaveGateResult,
+)
 from Model.Content.CombatModifiers import (
     ArmorClass,
     ArmorClassBase,
@@ -61,9 +43,11 @@ from Model.Content.CombatModifiers import (
     ConditionImmunity,
     D20Bonus,
     D20Test,
+    EndEvent,
+    EndsWhen,
     ExtraDamageFrom,
-    Note,
     ExtraDamageOnHit,
+    Note,
     Resistance,
     RollMode,
     SightGate,
@@ -71,11 +55,17 @@ from Model.Content.CombatModifiers import (
     Vision,
     WhenHit,
 )
-from Model.Content.CombatModifiers import EndEvent, EndsWhen
-from Model.Content.ActionType import ActionType
 from Model.Content.CombatTriggers import CombatTrigger, TriggerAim, TriggerEvent
 from Model.Content.Feature import FeatureTarget
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table
+from Model.Content.SpellEnums import (
+    AreaShape,
+    CastingTimeType,
+    DurationType,
+    RangeType,
+    School,
+)
+from Model.Content.SpellFields import Area, CastingTime, Components, Duration, Range
 from Model.View import CharacterView
 
 
@@ -2569,6 +2559,27 @@ class Bane(ClassSpell):
                     ),
                 ),
             ),
+        ]
+
+    def combat_effects(
+        self, character: CharacterView | None = None
+    ) -> list[CombatEffect]:
+        return [
+            CombatEffect(
+                roll=EffectRoll.SAVE,
+                save_ability=Ability.CHARISMA,
+                conditions=(
+                    CombatCondition(
+                        "Bane",
+                        modifiers=(
+                            D20Bonus(
+                                (D20Test.ATTACK_ROLL, D20Test.SAVING_THROW), "-1d4"
+                            ),
+                        ),
+                    ),
+                ),
+                targets=CombatTargets(3, upcast=1),
+            )
         ]
 
 

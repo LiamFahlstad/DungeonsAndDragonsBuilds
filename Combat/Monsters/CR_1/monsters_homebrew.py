@@ -23,6 +23,7 @@ from Model.Content.CombatEffect import (
 from Core.Definitions import Ability, Species
 from Model.Content.CombatArea import CombatArea, CombatAreaShape
 from Model.Content.CombatModifiers import ArmorClass
+from Model.Content.ActionType import ActionType
 from Model.Content.CombatTriggers import CombatTrigger, TriggerAim, TriggerEvent
 
 
@@ -1040,10 +1041,11 @@ class CurseChannelerOfTheBlackTongues(ExtendedCombatantData):
                             trigger=CombatTrigger(
                                 TriggerEvent.DROPS_TO_ZERO,
                                 optional=False,
+                                aim=TriggerAim.OTHERS,
                             ),
                             notes=(
                                 "Each creature within 10 feet of the channeler"
-                                " as it dies.",
+                                " as it dies, its allies too.",
                             ),
                         ),
                     ),
@@ -1088,10 +1090,10 @@ class CurseChannelerOfTheBlackTongues(ExtendedCombatantData):
                     combat_effects=(
                         CombatEffect(
                             name="Black Mending",
+                            action_type=ActionType.REACTION,
                             healing=CombatHitPoints("1d6 + 2"),
                             trigger=CombatTrigger(
                                 TriggerEvent.ATTACKS,
-                                reaction=True,
                                 enemy_only=True,
                                 sees=True,
                                 when="the attack roll is against Harald, within 60 feet of the channeler",

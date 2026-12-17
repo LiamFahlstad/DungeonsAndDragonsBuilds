@@ -18,7 +18,7 @@ from Model.Content.CombatEffect import (
     CombatDamage,
     CombatEffect,
 )
-from Model.Content.CombatModifiers import ArmorClass
+from Model.Content.CombatModifiers import ArmorClass, D20Mode, D20Test, RollMode
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
 from Model.Content.CombatEffect import EffectRoll
 
@@ -395,6 +395,31 @@ class VoldWarlordOfTheBlackTongues(ExtendedCombatantData):
                 MonsterAbility(
                     name="Warlord's Fury",
                     description="While Bloodied, Vold has Advantage on attack rolls, the orc's battle fury burning hotter with every wound.",
+                    combat_effects=(
+                        CombatEffect(
+                            name="Warlord's Fury",
+                            targets_self=True,
+                            conditions=(
+                                CombatCondition(
+                                    "Warlord's Fury",
+                                    modifiers=(
+                                        D20Mode(
+                                            (D20Test.ATTACK_ROLL,),
+                                            RollMode.ADVANTAGE,
+                                        ),
+                                    ),
+                                ),
+                            ),
+                            trigger=CombatTrigger(
+                                TriggerEvent.BLOODIED,
+                                optional=False,
+                            ),
+                            notes=(
+                                "Take the badge off if Vold is healed above half"
+                                " his Hit Points.",
+                            ),
+                        ),
+                    ),
                 ),
             ],
             actions=[
