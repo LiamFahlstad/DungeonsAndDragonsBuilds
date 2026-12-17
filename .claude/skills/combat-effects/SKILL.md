@@ -315,7 +315,10 @@ those that do neither, and a test runs it for each party.
 turn" `once_per_turn=True`; "an enemy" `enemy_only=True`; a Reaction its
 action doesn't say `reaction=True`; "a different creature", "each creature
 within 5 feet of it" `aim=TriggerAim.ANOTHER` / `ALSO_OTHERS` (the GM picks
-them in the pop-up); "when you take Fire or Cold damage"
+them in the pop-up); "each creature within 10 feet of it" as it drops to 0
+(a Death Burst: Curse Burst) `aim=TriggerAim.OTHERS`, which a
+`DROPS_TO_ZERO` row may have too and which goes off even when its owner is
+killed outright; "when you take Fire or Cold damage"
 `damage_types=(DamageType.FIRE, DamageType.COLD)` (`WOULD_TAKE_DAMAGE`
 only; when what it gives depends on the type, as Absorb Elements'
 Resistance does, a row per type, each gated by its own). A row that only heals or gives uses back is left out
@@ -596,8 +599,11 @@ Names are the Python ones; `Ability`, `Condition` and `DamageType` come from
   in the dialog, never a hit typed in. `aim`: who it goes on,
   `TriggerAim.TARGET` (the other creature of the event), `ANOTHER` (one
   other creature near it the GM picks in the pop-up: Green-Flame Blade's
-  leaping fire) or `ALSO_OTHERS` (it and those the GM adds: Ice Knife's
-  explosion); any but `TARGET` asks. `ATTACKS` is asked of everyone else
+  leaping fire), `ALSO_OTHERS` (it and those the GM adds: Ice Knife's
+  explosion) or `OTHERS` (those the GM picks and not it: a Death Burst);
+  any but `TARGET` asks. A monster's Reaction row says
+  `action_type=ActionType.REACTION`: that both gates it and spends the
+  Reaction, which `reaction=True` alone doesn't. `ATTACKS` is asked of everyone else
   in the fight as a creature is about to make an attack roll the dialog or
   a monster's button rolls (not one typed in): Warding Flare,
   `enemy_only=True, when="you can see it within 30 feet of you"`, gives the

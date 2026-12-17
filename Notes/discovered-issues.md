@@ -566,6 +566,16 @@ ExtendedCombatantData has legendary_actions (the options) but no count of uses p
 **History**
 - 2026-12-17 main-session: found
 
+### DI-167 · A triggered row with reaction=True but no Reaction action never spends its owner's Reaction
+- **Status:** open
+- **Area:** combat-simulator
+- **Where:** `Combat/CombatUIQt/turn_panel_mixin.py (_use_trigger), Combat/Fight/picked.py:138`
+
+CombatTrigger.reaction's docstring says the row is 'not offered once it's used, and spent as the row is', and TriggerRow.takes_reaction gates it (reaction_lack), but _use_trigger -> _apply_row spends only what option.action_cost says. A monster row has no action_cost unless its effect sets action_type, so a reaction=True row (Black Mending, Shield of Stonehill before 2026-12-17) was offered again at every attack roll in the same round. Workaround used: action_type=ActionType.REACTION on the effect (no content uses reaction=True now). Fix: spend the Reaction in _use_trigger when row.trigger.reaction and the option's action_cost isn't REACTION, or drop the field.
+
+**History**
+- 2026-12-17 main session (Claude Opus 5.5): found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount
@@ -1235,6 +1245,7 @@ effect_options builds by_name keyed by the name with '(Costs N Actions)' strippe
 **History**
 - 2026-11-12 main-session: found
 - 2026-11-21 main session (Claude Opus 5.5): marked fixed; Three causes: NamedAttackAction never set uses_ability (now defaults to attack_name); MonsterAbilityText.read_uses treated 'Chain Lash (Costs 1 Action)' as itself (a legendary cost now makes it another ability; '(Recharge 6)' still is itself); effect_options' by_name let the legendary entry overwrite the attack (first of a name now wins). Bell Saint's Chain Lash and Durmor's Molten Strike legendary rows now roll their attack (Molten Strike with its Prone)
+- 2026-12-17 main session (Claude Opus 5.5): 2026-12-17: the turn column's button for such an action now rolls the attack it makes too (turn_panel_mixin _rolled_as), so the workaround is no longer needed
 
 ### DI-082 · Turn-panel button of a monster action with combat_effects drops the effect's condition and notes
 - **Status:** fixed · 2026-11-21 · uncommitted

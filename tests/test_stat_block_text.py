@@ -50,11 +50,13 @@ def test_damage_text_needs_some_damage():
         damage_text("Claw", ())
 
 
-def test_damage_text_needs_each_damage_type():
+def test_damage_text_names_the_types_a_damage_is_chosen_from():
     chosen = CombatDamage("1d6", None, choices=(DamageType.FIRE, DamageType.COLD))
     damage = (CombatDamage("1d8 + 3", DamageType.SLASHING), chosen)
-    with pytest.raises(ValueError, match="Claw: each damage needs its damage_type"):
+    assert (
         damage_text("Claw", damage)
+        == "7 (1d8 + 3) Slashing damage plus 3 (1d6) Fire or Cold damage"
+    )
 
 
 def test_range_text():

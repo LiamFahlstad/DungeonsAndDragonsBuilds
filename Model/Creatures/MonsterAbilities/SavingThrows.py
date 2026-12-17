@@ -10,6 +10,7 @@ from Model.Content.CombatEffect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
+    CombatPush,
     EffectRoll,
     RepeatSave,
 )
@@ -33,8 +34,9 @@ class SavingThrowEffect(MonsterAbility):
     "Success: Half damage." ("Half damage only." when the failure says more
     than its damage); any other success is `success_effect`'s text. What the
     fields can't say is added: `failure_conditions` (the conditions a
-    failure gives), `save_notes` (the row's notes), `area` and `repeat_save`
-    (as CombatEffect has them)."""
+    failure gives), `save_notes` (the row's notes), `area`, `repeat_save`
+    and `push` (as CombatEffect has them: a failure's "pushed 10 feet
+    straight away")."""
 
     ability: Ability = Ability.DEXTERITY
     dc: Optional[int] = 10
@@ -48,6 +50,7 @@ class SavingThrowEffect(MonsterAbility):
     save_notes: tuple[str, ...] = ()
     area: Optional[CombatArea] = None
     repeat_save: bool | RepeatSave = False
+    push: Optional[CombatPush] = None
     # Written by the class, not passed in:
     description: str = field(init=False)
     combat_effects: tuple[CombatEffect, ...] = field(init=False, default=())
@@ -78,6 +81,7 @@ class SavingThrowEffect(MonsterAbility):
             conditions=self.failure_conditions,
             notes=self.save_notes,
             area=self.area,
+            push=self.push,
         )
 
     def _save_sentence(self) -> str:

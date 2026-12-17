@@ -104,11 +104,15 @@ class TriggerAim(StrEnum):
     happened (the one hit). ANOTHER: one other creature near it, which the GM
     picks (Green-Flame Blade's fire "leaps from the target to a different
     creature"). ALSO_OTHERS: it and the creatures near it the GM adds (Ice
-    Knife's explosion: "the target and each creature within 5 feet of it")."""
+    Knife's explosion: "the target and each creature within 5 feet of it").
+    OTHERS: the creatures near it the GM picks, and not it (a Death Burst's
+    "each creature within 10 feet of it" as it drops to 0 Hit Points), so,
+    unlike the others, it needs no other creature in the event."""
 
     TARGET = "target"
     ANOTHER = "another"
     ALSO_OTHERS = "also others"
+    OTHERS = "others"
 
 
 @attr.frozen
@@ -184,7 +188,10 @@ class CombatTrigger:
         object.__setattr__(self, "damage_types", tuple(DamageType(t) for t in types))
         if types and self.event is not TriggerEvent.WOULD_TAKE_DAMAGE:
             raise ValueError("damage_types is for 'would take damage' only")
-        if self.aim is not TriggerAim.TARGET and self.event not in TARGET_EVENTS:
+        if (
+            self.aim not in (TriggerAim.TARGET, TriggerAim.OTHERS)
+            and self.event not in TARGET_EVENTS
+        ):
             raise ValueError(
                 f"aim needs an event with another creature in it, not"
                 f" {TriggerEvent(self.event).value!r}"

@@ -187,9 +187,25 @@ class HitFiring:
             parts.append(f"It goes on another creature near {target}: pick it.")
         elif aim is TriggerAim.ALSO_OTHERS:
             parts.append(f"On {target}, and any creature near it you add.")
+        elif aim is TriggerAim.OTHERS:
+            parts.append(f"It goes on the creatures near {target}: pick them.")
         if self.why:
             parts.append(f"Check: {self.why}.")
         return " ".join(parts)
+
+    def aimed_targets(self, picked: tuple[dict, ...]) -> list[dict]:
+        """Who it goes on once applied, `picked` being the others the GM
+        checked in the pop-up: its target; for a row aimed at another
+        creature the one picked; its target and those added (ALSO_OTHERS);
+        or those picked alone (OTHERS: a Death Burst)."""
+        aim = self.row.trigger.aim
+        if aim is TriggerAim.ANOTHER:
+            return list(picked[:1])
+        if aim is TriggerAim.OTHERS:
+            return list(picked)
+        if aim is TriggerAim.ALSO_OTHERS:
+            return [self.target, *(c for c in picked if c is not self.target)]
+        return [self.target]
 
     @property
     def prompt(self) -> str:

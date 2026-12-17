@@ -183,3 +183,43 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   loses its 1d4 when the caster's concentration ends. A condition with no
   modifiers it gives (a Paralyzed from elsewhere before Hold Person) stays
   whoever gave it, as before (`tests/test_fight_effects_given.py`).
+- **R189. The Cursed Harald fight's stat blocks, a Death Burst aimed at
+  others** (2026-12-17). Going through the Curse of the Lich encounter
+  `cursed_harald` in the cards view:
+  - **`TriggerAim.OTHERS`**: the creatures near it the GM picks, and not
+    it. Curse Burst (Curse Channeler of the Black Tongues) was a
+    `DROPS_TO_ZERO` save row, and `drop_firings` aims every such row at its
+    owner, so it rolled the save for the dying channeler itself. OTHERS
+    needs no other creature in the event (`CombatTrigger` allows it on any
+    event), always asks, and offers everyone alive but the owner, as
+    ANOTHER does. `drop_firings` now leaves out only a row that keeps its
+    owner up (`drops_to`) when it's killed outright: a Death Burst goes off
+    either way. Picked by nobody, it isn't used (the status line says so).
+    This is the trigger DI-110 asks for once catalog Death Bursts get
+    effects.
+  - **The turn column's button for an ability that makes another attack**
+    (a legendary "Lightning (Costs 1 Action)", "Guard the Black Tongues")
+    spent the legendary action and rolled nothing (DI-081's workaround). It
+    now rolls the attack it makes (`action_it_uses`, the picker's own
+    lookup) and shows that attack's numbers.
+  - **A damage type to choose in a stat block** (`CombatDamage(dice, None,
+    choices)`): `damage_text` writes "Bludgeoning or Lightning damage"
+    instead of refusing it. Harald's Lightning and Harat's Thunder use it in
+    place of a note.
+  - **`SavingThrowEffect.push`**, passed to its row: Harat's Thunderclap
+    pushes on the battle map.
+  - **A monster's Reaction row** says `action_type=ActionType.REACTION`
+    (Black Mending, Shield of Stonehill): `reaction=True` alone gated the
+    row but nothing spent the Reaction, so it was offered again and again
+    in one round.
+  - **Content.** Vold's Warlord's Fury (a `BLOODIED` self badge with
+    Advantage on attack rolls), Greypaw's Bite Prone save (`HIT`,
+    `after="Bite"`, Medium or smaller), Harat's Too Stubborn to Fall
+    (`drops_to=1`) and Shield of Stonehill (`ATTACKS`, a badge of
+    Disadvantage on that roll), and the spells Vold casts: Bane (a `-1d4`
+    `D20Bonus`) and Blindness/Deafness (a row per condition, repeat save).
+  - Not built: Black Mending's "an attack roll against Harald" and Shield
+    of Stonehill's "against an ally within 5 feet of him" are `when`s, so
+    they ask at every enemy attack roll the simulator makes (no gate on
+    the attack's target yet); Guard the Black Tongues' Advantage and
+    Greypaw's Stonehill Guardian (taking an ally's damage) are the GM's.

@@ -9,7 +9,7 @@ to 1 Hit Point instead"). The window asks and applies them
 
 from collections.abc import Callable
 
-from Model.Content.CombatTriggers import TriggerEvent
+from Model.Content.CombatTriggers import TriggerAim, TriggerEvent
 
 from .firings import HitFiring, TriggerMode, TriggerRow
 from .outcomes import ComingDamage, DropOutcome
@@ -85,12 +85,15 @@ def drop_firings(
 ) -> tuple[list[HitFiring], list[str]]:
     """What the creature `outcome`'s damage would drop to 0 Hit Points can
     use instead, before it drops (DROPS_TO_ZERO: Relentless Endurance's "you
-    can drop to 1 Hit Point instead"): its rows of that event, each firing
-    on itself. None if it's killed outright, the damage past 0 being at
-    least its Hit Point maximum `maximum` (the rules' Instant Death:
-    Combat/Fight/damage.py's die_outright), said in the second list as
-    rows with no uses left are. A row is AUTO when it isn't optional, has no
-    `when` and costs nothing; otherwise ASK."""
+    can drop to 1 Hit Point instead"), or does as it drops (a Death Burst):
+    its rows of that event, each firing on itself. One that keeps it up
+    (`drops_to`) is left out if it's killed outright, the damage past 0
+    being at least its Hit Point maximum `maximum` (the rules' Instant Death:
+    Combat/Fight/damage.py's die_outright), said in the second list as rows
+    with no uses left are; a Death Burst goes off either way. A row is AUTO
+    when it isn't optional, has no `when`, costs nothing and goes on its
+    owner; otherwise ASK (a Death Burst's TriggerAim.OTHERS: the GM picks
+    who's near)."""
     owner = outcome.target
     found: list[HitFiring] = []
     spent: list[str] = []
@@ -100,7 +103,7 @@ def drop_firings(
             continue
         if row.takes_reaction and reaction_lack(owner) is not None:
             continue
-        if outcome.left_over >= maximum > 0:
+        if row.drops_to and outcome.left_over >= maximum > 0:
             spent.append(
                 f"{row.name}: not when killed outright ({outcome.left_over}"
                 f" damage past 0, Hit Point maximum {maximum})"
@@ -114,7 +117,9 @@ def drop_firings(
                 owner=owner,
                 target=owner,
                 row=row,
-                mode=_mode(row),
+                mode=(
+                    _mode(row) if trigger.aim is TriggerAim.TARGET else TriggerMode.ASK
+                ),
                 why=f"if {trigger.asks}" if trigger.asks else "",
                 outcome=outcome,
             )

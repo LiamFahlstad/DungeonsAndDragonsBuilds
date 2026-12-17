@@ -16,18 +16,20 @@ def dice_with_average(dice: Dice) -> str:
 
 
 def damage_text(ability_name: str, damage: tuple[CombatDamage, ...]) -> str:
-    """Each damage with its type, joined with "plus":
-    "7 (1d8 + 3) Slashing damage plus 3 (1d6) Fire damage".
+    """Each damage with its type, or the types it's chosen from, joined with
+    "plus": "7 (1d8 + 3) Slashing damage plus 3 (1d6) Fire damage";
+    "9 (1d6 + 6) Bludgeoning or Lightning damage".
 
-    Raises ValueError, naming the ability, for no damage or a damage
-    without a damage_type."""
+    Raises ValueError, naming the ability, for no damage."""
     if not damage:
         raise ValueError(f"{ability_name}: no damage to write")
     parts = []
     for roll in damage:
         if roll.damage_type is None:
-            raise ValueError(f"{ability_name}: each damage needs its damage_type")
-        parts.append(f"{dice_with_average(roll.dice)} {roll.damage_type.value} damage")
+            kinds = " or ".join(kind.value for kind in roll.choices)
+        else:
+            kinds = roll.damage_type.value
+        parts.append(f"{dice_with_average(roll.dice)} {kinds} damage")
     return " plus ".join(parts)
 
 

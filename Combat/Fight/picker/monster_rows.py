@@ -10,7 +10,12 @@ from Model.Content.CombatEffect import CombatEffect, EffectRoll
 from Model.Content.CombatTriggers import TriggerEvent
 from Model.Content.Spell import Spell
 
-from ..monster_actions import MonsterAction, is_spent, legendary_actions_left
+from ..monster_actions import (
+    MonsterAction,
+    is_spent,
+    legendary_actions_left,
+    monster_actions,
+)
 from ..saves import EffectOption, OptionKind
 from .described import described_option
 from .spell_rows import spell_named, spell_options
@@ -65,7 +70,7 @@ def monster_action_options(
             for cast in spells
             for option in _monster_spell_options(char, action, cast)
         ]
-    other = _action_it_uses(action, by_name)
+    other = action_it_uses(action, by_name)
     if other is not None:
         return [_as_other_action(char, action, other)]
     return [_monster_action_option(char, action)]
@@ -185,7 +190,7 @@ def actions_by_name(actions: Iterable[MonsterAction]) -> dict[str, MonsterAction
     return by_name
 
 
-def _action_it_uses(
+def action_it_uses(
     action: MonsterAction, by_name: dict[str, MonsterAction]
 ) -> MonsterAction | None:
     """The other action this one makes or uses (its `uses_ability`), when its
@@ -243,3 +248,12 @@ def _monster_action_option(char: dict, action: MonsterAction) -> EffectOption:
         monster_action=action,
         is_unavailable=shown.unavailable,
     )
+
+
+def rolled_as(char: dict, action: MonsterAction) -> MonsterAction:
+    """What the turn column's button for char's `action` rolls: the other
+    action it makes or uses, when that's its whole point (a legendary
+    "Lightning (Costs 1 Action)", "Guard the Black Tongues": one Lightning
+    attack), else itself. Its own use is what's spent."""
+    by_name = actions_by_name(a for _, acts in monster_actions(char) for a in acts)
+    return action_it_uses(action, by_name) or action

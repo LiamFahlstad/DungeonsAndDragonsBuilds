@@ -68,7 +68,7 @@ from Combat.Fight.monster_actions import (
 from .player_server import PLAYER_PORT
 from Combat.Fight.resources import legendary_resistance_lack, spend_monster_action
 from .conditions_mixin import hit_rider
-from Combat.Fight.picker.monster_rows import monster_action_options
+from Combat.Fight.picker.monster_rows import monster_action_options, rolled_as
 from Combat.Fight.picker.trigger_rows import (
     badge_trigger_row,
     trigger_option,
@@ -346,7 +346,8 @@ class TurnPanelMixin(CombatWindowState):
         layout.setSpacing(4)
         spent = is_spent(char, action)
         name = f"{action.name} (spent)" if spent else action.name
-        button = QPushButton(f"{name}\n{action.summary}" if action.summary else name)
+        summary = rolled_as(char, action).summary
+        button = QPushButton(f"{name}\n{summary}" if summary else name)
         button.setObjectName("monsterActionBtn")
         button.setToolTip(action.description)
         # A spent one still works: _spend_monster_action asks first.
@@ -364,10 +365,10 @@ class TurnPanelMixin(CombatWindowState):
 
     @undoable
     def _use_monster_action(self, char: dict, action: MonsterAction):
-        """Count the action's use, if it's one that's counted, and roll it."""
+        """Count the action's use, if counted, and roll it (rolled_as)."""
         if self._spend_monster_action(char, action) is None:
             return
-        self._roll_action(action, char)
+        self._roll_action(rolled_as(char, action), char)
         self._refresh_views()
 
     def _spend_monster_action(
@@ -737,13 +738,13 @@ class TurnPanelMixin(CombatWindowState):
             return
         targets = [target]
         if isinstance(firing, HitFiring) and (
-            firing.row.trigger.aim is TriggerAim.ANOTHER
+            firing.row.trigger.aim in (TriggerAim.ANOTHER, TriggerAim.OTHERS)
         ):
-            # It goes on another creature: the one right-clicked.
+            # It goes on other creatures: those right-clicked.
             targets = [t for t in self.target_characters if t is not target]
             if not targets:
                 self._show_status(
-                    f"Right-click the creature {firing.row.name} goes on, then"
+                    f"Right-click the creatures {firing.row.name} goes on, then"
                     " press its button again."
                 )
                 return
@@ -925,7 +926,7 @@ class TurnPanelMixin(CombatWindowState):
         applied = []
         for firing in asks:
             if any(firing is f for f in choice.apply):
-                targets = self._aimed_targets(firing, choice.aimed_at(firing))
+                targets = firing.aimed_targets(choice.aimed_at(firing))
                 if not targets:
                     notes.append(
                         f"{firing.row.name}: no creature picked to go on, not used"
@@ -1027,17 +1028,6 @@ class TurnPanelMixin(CombatWindowState):
             and char is not firing.target
             and self._char_death_state(char) != "dead"
         )
-
-    @staticmethod
-    def _aimed_targets(firing: HitFiring, picked: tuple[dict, ...]) -> list[dict]:
-        """Who an applied firing goes on: its target, or for a row aimed at
-        another creature the one picked, or its target and those added."""
-        aim = firing.row.trigger.aim
-        if aim is TriggerAim.ANOTHER:
-            return list(picked[:1])
-        if aim is TriggerAim.ALSO_OTHERS:
-            return [firing.target, *(c for c in picked if c is not firing.target)]
-        return [firing.target]
 
     def _use_trigger(
         self, firing: HitFiring, notes: list[str], targets: list[dict] | None = None
