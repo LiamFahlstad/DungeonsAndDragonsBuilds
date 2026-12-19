@@ -523,4 +523,12 @@ Commit Step 2 apart from Step 3, so the move commit shows only renames.
 
 ## Revisions
 
-(none yet)
+1. **Folder names wait for [naming-convention-plan.md](naming-convention-plan.md)**
+   (2026-12-19). Step 2 is done in the working tree with the lowercase
+   folders above, and verified (15550 collected, the full suite passes but for
+   the three DI-169 failures), but it is not committed. The user asked why the
+   folders aren't capitalised. The naming plan suggests PascalCase folders
+   that mirror the code's own names (`tests/Combat/Arena/`,
+   `tests/CharacterContent/Features/`) and gives each folder of this plan its
+   new name. Once its Open question 1 is answered, update the tables above and
+   move the files once more before the Step 2 commit.
