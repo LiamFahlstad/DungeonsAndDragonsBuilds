@@ -41,47 +41,56 @@ it moves anyway." This plan replaces that rule.
 
 ## The convention
 
-**Suggested** (Open question 1):
+Decided 2026-12-19 (Decision 1): **PEP 8, everywhere in the code.**
 
-- **Folders are PascalCase**, as 112 of the 114 code folders already are.
-  An acronym keeps its capitals (`CombatUIQt`). The monster tiers stay
-  `CR_<n>`, since the number needs a separator.
-- **Modules are snake_case** (PEP 8), as all of `Combat/` already is:
-  `Core/dice.py`, `Model/character_sources.py`,
-  `CharacterContent/Features/ClassFeatures/cleric.py`. An acronym is one
-  lowercase word (`qt_messages.py`, `dnd2024_spell_scraper.py`).
-- **Classes are PascalCase and functions snake_case**, as they are now.
-- **Not code, so not covered:** Markdown, JSON and text files, `Notes/` and
-  its folders (kebab-case), and `SourceTexts/` (its folders copy the source's
-  headings, and the `rules-glossary` skill writes them).
-- **Names set by tools:** `tests/`, `test_*.py`, `conftest.py`,
-  `__init__.py`, `.claude/`, `.vscode/`. Below `tests/`, the folders mirror
-  the code and are PascalCase like it (`tests/Combat/Arena/`).
+- **Folders (packages) are lowercase, words joined by `_`:** `core/`,
+  `model/content/`, `character_content/features/class_features/`,
+  `combat/combat_ui_qt/use_cast/`, `combat/monsters/cr_5/`.
+- **Modules are lowercase, words joined by `_`:** `core/dice.py`,
+  `model/character_sources.py`, `builds/character_builder.py`. An acronym is
+  one lowercase word (`qt_messages.py`, `dnd2024_spell_scraper.py`,
+  `wikidot_class_scraper.py`).
+- **Classes are PascalCase and functions, methods and variables
+  snake_case**, as they are now. Nothing inside a file is renamed.
+- **Entry points too:** `RunCharacterCreator.py` becomes
+  `run_character_creator.py` (Decision 2).
+- **Build files too:** `Y2024_Bard_Valor_Clover.py` becomes
+  `y2024_bard_valor_clover.py` (Decision 3). A build's name on its sheet
+  comes from its class, not its file.
+- **Not code, so not covered:** folders that are not Python packages
+  (`Notes/`, `SourceTexts/`, `Guides/`, `Output/`), and Markdown, JSON and
+  text files. `Notes/` is kebab-case already, and `SourceTexts/`' folders
+  copy the source's headings (the `rules-glossary` skill writes them).
+- **Names set by tools** are already PEP 8: `tests/`, `test_*.py`,
+  `conftest.py`, `__init__.py`, `.claude/`, `.vscode/`.
 
 ### Why this one
 
-Three ways to unify were considered:
+The user (2026-12-19): "My only opinion is that you should follow best
+practice." Three ways to unify were considered:
 
 | | Folders | Modules | Renames | Against |
 |---|---|---|---|---|
-| **B (suggested)** | PascalCase | snake_case | 2 folders, 710 modules | PEP 8 for package names |
-| A, all PEP 8 | lowercase | snake_case | 114 folders, 710 modules | nothing, but costs the most |
-| D, all PascalCase | PascalCase | PascalCase | 2 folders, 188 modules | PEP 8, and the guidelines' rule for new code |
+| **A, PEP 8 (decided)** | lowercase | snake_case | 114 folders, 710 modules | nothing; it costs the most once |
+| B | PascalCase | snake_case | 2 folders, 710 modules | PEP 8's rule for packages |
+| D | PascalCase | PascalCase | 2 folders, 188 modules | PEP 8, and the guidelines' rule for new code |
 
-- **B over D.** D renames the fewest files, but it keeps a real trap.
-  When a module and its class share a name, an import can't show which one
-  it gets. `from Builds import CharacterBuilder` imports the *module*, and
-  `from Builds.CharacterBuilder import CharacterBuilder` the class. 1299
-  import lines import a PascalCase module by name like that. With snake_case
-  modules, `from Core.dice import Dice` reads at a glance. All of `Combat/`,
-  the newest code, is snake_case already, as is every library the repo uses.
-- **B over A.** A is the full standard, but it renames every folder. Most
-  of those renames change only the case (`Core` to `core`), which needs two
-  steps on Windows and breaks open editors and other checkouts. Every one of
-  the 8524 import lines and about 3000 paths in the docs would change. PEP 8
-  only *recommends* lowercase package names, and the repo's PascalCase
-  folders are what people and agents already type (`Combat/Fight/`,
-  `CharacterContent/Features/`).
+- **A is the standard.** PEP 8: "Modules should have short, all-lowercase
+  names. Underscores can be used in the module name if it improves
+  readability. Python packages should also have short, all-lowercase
+  names." Linters (pylint's `invalid-name`, ruff's `N999`), the standard
+  library and every library the repo uses follow it, so it is the one
+  convention that needs no explanation and no list of exceptions.
+- **It removes a real trap.** When a module and its class share a name, an
+  import can't show which one it gets. `from Builds import CharacterBuilder`
+  imports the *module*, and `from Builds.CharacterBuilder import
+  CharacterBuilder` the class. 1299 import lines import a PascalCase module
+  by name like that. `from builds.character_builder import CharacterBuilder`
+  reads at a glance.
+- **B and D were cheaper, not better.** B kept the PascalCase folders
+  because 112 of 114 already are, and lowercasing them on Windows takes extra
+  steps. D renamed the fewest files. Neither is what a Python reader expects,
+  and the extra cost of A is paid once, by a script.
 
 ## What a rename touches besides `import` lines
 
@@ -92,7 +101,7 @@ Checked 2026-12-19:
   `Combat/Fight/combatant.py`), not from a module path.
   `tests/snapshots/build_stats.json` is keyed by class name. No tracked
   JSON holds a dotted module path. Logs, maps and snapshots should survive
-  the renames unchanged. Step 4's suite checks that.
+  the renames unchanged. Step 3's suite checks that.
 - **Code that reads a file name as data.** It breaks on a rename even when
   the imports are right, so Step 2 fixes it first:
   - `Builds/CharacterCreator/Registry.py`: subclass keys are module stems
@@ -126,7 +135,8 @@ Checked 2026-12-19:
   is snake_case already. The Character Creator writes new build files
   (above).
 - **Case-only renames:** 113 of the 710 module renames change only the case
-  (`Dice.py` to `dice.py`, `Character.py` to `character.py`). Windows doesn't
+  (`Dice.py` to `dice.py`, `Character.py` to `character.py`), and so do most
+  folder renames (`Core/` to `core/`, `Combat/Arena/` to `combat/arena/`). Windows doesn't
   see those as changes unless the rename goes through a temporary name
   (`git mv Dice.py Dice.tmp.py && git mv Dice.tmp.py dice.py`). Stale
   `__pycache__` files can hide a missed import, so delete them before each
@@ -134,62 +144,33 @@ Checked 2026-12-19:
 
 ## Relation to test-layout-plan.md
 
-[test-layout-plan.md](test-layout-plan.md) moves the tests into a tree that
-mirrors the code. Its Step 2 is done in the working tree but not committed
-(2026-12-19): 201 files `git mv`ed into lowercase folders (`tests/combat/ui/`),
-verified with 15550 tests collected and the full suite passing, apart from
-the three DI-169 failures that already fail at HEAD.
+[test-layout-plan.md](test-layout-plan.md) moved the tests into a tree that
+mirrors the code. Its folders are lowercase already (`tests/combat/ui/`), so
+they follow this convention and its move went in as planned (2026-12-19).
 
-Under this convention its folders become PascalCase and mirror the code's
-own names. Redo its Step 2 with these names before it is committed: update
-its tables and move the 201 files once more from the uncommitted paths. That
-plan finishes first, since it is small and independent of the module
-renames.
-
-| test-layout folder | Becomes | Mirrors |
-|---|---|---|
-| `core/` | `Core/` | `Core/` |
-| `model/` | `Model/` | `Model/` |
-| `content/features/` | `CharacterContent/Features/` | same |
-| `content/spells/` | `CharacterContent/Spells/` | same |
-| `content/items/` | `CharacterContent/Items/` | same |
-| `content/species/` | `CharacterContent/Species/` | same |
-| `builds/` | `Builds/` | `Builds/` |
-| `creator/` | `Builds/CharacterCreator/` | same |
-| `presentation/` | `Presentation/` | same |
-| `combat/arena/` | `Combat/Arena/` | same |
-| `combat/effects/` | `Combat/Effects/` | same |
-| `combat/triggers/` | `Combat/Effects/Triggers/` | `Combat/Effects/triggers.py`, a module, not a folder (Open question 5) |
-| `combat/fight/` | `Combat/Fight/` | same |
-| `combat/picker/` | `Combat/Fight/Picker/` | `Combat/Fight/picker/`, `Picker/` after Step 3 |
-| `combat/monsters/` | `Combat/Monsters/` | same |
-| `combat/encounters/` | `Combat/Encounters/` | same |
-| `combat/ui/` | `Combat/CombatUIQt/` | same |
-| `combat/ui/arena/` | `Combat/CombatUIQt/Arena/` | no folder: the battle map is spread over `CombatUIQt` modules (Open question 5) |
-| `codebase/` | `Codebase/` | the whole code |
-| `tooling/` | `Tooling/` | `.claude/`, scripts |
-
-A test file keeps its `test_*.py` name. `tests/Builds/` beside the
-top-level `Builds/` doesn't clash, since `tests/` is a package
-(`tests.Builds`).
+The test folders keep their names when the code's folders are renamed
+(Decision 5). They are lowercase and still say which code they test, though
+a few are shorter than the code's new names: `tests/content/` tests
+`character_content/`, `tests/creator/` tests `builds/character_creator/`,
+`tests/combat/ui/` tests `combat/combat_ui_qt/`.
 
 ## Steps
 
 ### Step 0. Agree the convention
 
-Answer Open questions 1-6, then finish test-layout-plan.md with the
-PascalCase test folders above. Nothing else is renamed until then.
+Done 2026-12-19: Decisions 1-6.
 
 ### Step 1. A rename tool
 
-One script does every later step from a map of old to new module or folder
+One script does every later step from a map of old to new module and folder
 paths:
 
 1. **Moves:** `git mv` each file or folder, through a temporary name when
-   only the case changes, so `git log --follow` keeps the history.
-2. **Python:** rewrites every `.py` with `libcst` (Open question 6), which
-   reads the code as a syntax tree: `import` and `from ... import` lines,
-   absolute and relative, and the body's uses of a module imported by name
+   only the case changes (`git mv Core core.tmp && git mv core.tmp core`),
+   so Windows sees the rename and `git log --follow` keeps the history.
+2. **Python:** rewrites every `.py` with `libcst` (Decision 6), which reads
+   the code as a syntax tree: `import` and `from ... import` lines, absolute
+   and relative, and the body's uses of a module imported by name
    (`Backgrounds.Acolyte()` becomes `backgrounds.Acolyte()`). An alias is
    kept as written (`import Core.Dice as dice_module`).
 3. **Text:** rewrites dotted module paths (`Core.Dice`) and slash paths
@@ -203,14 +184,16 @@ paths:
    `getattr`, `importlib` or `glob` call naming a module by text, for a
    person to check.
 
-The map for modules is generated (PascalCase to snake_case), then reviewed
-by hand for acronyms. A plain conversion gives `dn_d2024_spell_scraper`
-where it should be `dnd2024_spell_scraper`, and `wiki_dot_...` where it
-should be `wikidot_...`. The reviewed map is checked in beside the tool, so
-every step reads the same one. The tool runs with `--dry-run` first and
-prints what it would change.
+The map is generated (PascalCase to snake_case, for folders and modules),
+then reviewed by hand for acronyms. A plain conversion gives
+`dn_d2024_spell_scraper` where it should be `dnd2024_spell_scraper`,
+`wiki_dot_...` where it should be `wikidot_...`, and `combat_u_i_qt` where
+it should be `combat_ui_qt`. The reviewed map is checked in beside the tool
+(Decision 4), so every step reads the same one. The tool runs with
+`--dry-run` first and prints what it would change.
 
-**Check:** run it on a throwaway copy with the Step 3 map, then the suite.
+**Check:** run it on a throwaway copy of the repo with the `core/` map, then
+the suite there.
 
 ### Step 2. No code reads a file name as data
 
@@ -223,109 +206,111 @@ So the renames that follow are only renames:
   and `CharacterBuilder.py`'s `Builds.Examples` check are read from the
   package or class, not from the case of a module name.
 - `CodeGen.py` and `Model.py` name a new build file in snake_case. Existing
-  build files are renamed in Step 4.
+  build files are renamed in Step 3.
 
 Behavior is kept. This is design, not renaming, so it is a commit of its
 own (the guidelines' "moves apart from design"). **Check:** the creator
-tests (`test_creator_*`, `test_window_roundtrip`), the build snapshots, and
-a look at the creator window with the `run-apps` skill.
+tests (`tests/creator/`), the build snapshots, and a look at the creator
+window with the `run-apps` skill.
 
-### Step 3. The two lowercase folders
+### Step 3. One area at a time: its folders and modules
 
-`Combat/Fight/picker/` becomes `Combat/Fight/Picker/`, and
-`Combat/CombatUIQt/use_cast/` becomes `Combat/CombatUIQt/UseCast/`. That is
-2 folders, 17 modules, named in about 75 Python files: a small first run
-of the tool. One commit.
+One commit per area, renaming the area's folders and modules together, so
+each import line changes once. Each commit holds only that area's renames
+and the references the tool rewrote. Before each commit: `./typecheck.sh`,
+the full suite (after deleting `__pycache__/` folders), and the tool's
+report with nothing left. Smallest first, so problems with the tool show up
+early:
 
-### Step 4. Modules, one area at a time
+| Area | Folders | Modules | Notes |
+|---|---|---|---|
+| `Core/` to `core/` | 1 | 6 | all case-only but `spellcasting_rules.py` |
+| `Utils/` to `utils/` | 1 | 5 | |
+| `Presentation/` to `presentation/` | 1 | 11 | |
+| `Scrapers/` to `scrapers/` | 1 | 11 | acronyms |
+| `Model/` to `model/` | 5 | 71 | `content/`, `ledger/`, `creatures/`, `records/` |
+| `Combat/` to `combat/` | about 40 | 1 | `Definitions.py`, the one PascalCase module; `Arena/`, `CombatUIQt/` (`combat_ui_qt/`), the 27 `CR_<n>/` (`cr_<n>/`); `generate_monsters.py` writes into those |
+| `CharacterContent/` to `character_content/`, with `Spells/` | 3 | 14 | `SpellClassConverter.py` writes these (Step 2) |
+| `CharacterContent/Items/`, `Invocations/`, `Summons/`, `ToolProficiencies/` | 4 | 33 | |
+| `CharacterContent/Species/` | 1 | 36 | |
+| `CharacterContent/Features/` | about 15 | 199 | |
+| `CharacterContent/Classes/` | about 5 | 151 | the creator's registry walks these (Step 2) |
+| `Builds/` to `builds/`, its own modules | 4 | 14 | `CharacterBuilder.py`, `StartingEquipment.py`, `CharacterCreator/`, `ItemSheets/`; `Tests/` becomes `test_characters/` (test-layout-plan.md Decision 7) |
+| `builds/characters/`, `builds/examples/` | 2 | 151 | `y2024_bard_valor_clover.py`; build names are class names, so sheets and snapshots don't change |
+| `Run*.py` | | 6 | `run_character_creator.py`; HOWTO.md, CLAUDE.md, `.vscode/`, the shell scripts |
 
-One commit per area. Each commit holds only that area's renames and the
-references the tool rewrote. Before each commit: `./typecheck.sh`, the full
-suite, and the tool's report with nothing left. Smallest first, so problems
-with the tool show up early:
+The folder counts are estimates; the tool's map gives the real ones.
 
-| Area | Modules | Notes |
-|---|---|---|
-| `Core/` | 6 | all case-only except `spellcasting_rules.py` |
-| `Utils/` | 5 | |
-| `Combat/Definitions.py` | 1 | the one PascalCase module in `Combat/` |
-| `Presentation/` | 11 | |
-| `Scrapers/` | 11 | acronyms |
-| `Model/` | 71 | `Model/`, `Content/`, `Ledger/`, `Creatures/`, `Records/` |
-| `CharacterContent/Spells/` | 14 | `SpellClassConverter.py` writes these (Step 2) |
-| `CharacterContent/Items/`, `Invocations/`, `Summons/`, `ToolProficiencies/` | 33 | |
-| `CharacterContent/Species/` | 36 | |
-| `CharacterContent/Features/` | 199 | |
-| `CharacterContent/Classes/` | 151 | the creator's registry walks these (Step 2) |
-| `Builds/` own modules | 14 | `CharacterBuilder.py`, `StartingEquipment.py`, `CharacterCreator/`, `ItemSheets/`, `Tests/` |
-| `Builds/Characters/`, `Builds/Examples/` | 151 | `y2024_bard_valor_clover.py`; build names are class names, so sheets and snapshots don't change |
-| `Run*.py` | 6 | `run_character_creator.py` (Open question 2); HOWTO.md, CLAUDE.md, `.vscode/` |
+Two traps in the `builds/` rows. A test character whose module becomes
+`test_<something>.py` would be collected by pytest as a test, so
+`pytest.ini`'s `norecursedirs` must name `builds/test_characters` in the
+same commit. And `Builds/CharacterCreator/Model.py` becomes
+`builds/character_creator/model.py`, beside the top-level `model/`, which
+is fine for absolute imports but worth a look in the report.
 
-test-layout-plan.md's Decision 7 (rename `Builds/Tests/` to
-`Builds/TestCharacters/`) fits into the `Builds/` row.
-
-### Step 5. Keep it that way
+### Step 4. Keep it that way
 
 - The `coding-guidelines` skill's module-name rule says the convention
   above, replacing "module names follow their folder".
-- A test in `tests/Codebase/` fails on a PascalCase module, or a folder
-  that isn't PascalCase, outside the exceptions listed above.
+- A test in `tests/codebase/` fails on a module or package folder whose name
+  isn't lowercase with underscores, outside the names set by tools.
 - The agents that create files (`subclass-implementer`,
   `character-engine-dev`, `monster-designer`, `content-scraper`,
-  `test-bughunter`) and their skills name new files by the rule. Their
-  examples are rewritten by the tool in Step 4, but check them by hand.
+  `test-bughunter`) and their skills name new files by the rule. The tool
+  rewrites their examples in Step 3, but check them by hand.
 
 ## Order and verification
 
-Step 0, then test-layout-plan.md, then Steps 1-5 here, each step while no
-agent is editing code. Each commit is self-contained: it builds, typechecks
-and passes the suite on its own, so any one of them can be reverted. After
-the last step, run every app once (`run-apps` skill), the Character Creator
-for a build and a reopened fight in the combat UI, since those read files
-by name at runtime, where a missed rename shows first.
+Steps 1-4 in order, each step while no agent is editing code. Each commit is
+self-contained: it builds, typechecks and passes the suite on its own, so
+any one of them can be reverted. After the last step, run every app once
+(`run-apps` skill), the Character Creator for a build and a reopened fight
+in the combat UI, since those read files by name at runtime, where a missed
+rename shows first.
 
 ## Status
 
-- [ ] Step 0. Agree the convention
+- [x] Step 0. Agree the convention (2026-12-19)
 - [ ] Step 1. A rename tool
 - [ ] Step 2. No code reads a file name as data
-- [ ] Step 3. The two lowercase folders
-- [ ] Step 4. Modules, one area at a time
-- [ ] Step 5. Keep it that way
+- [ ] Step 3. One area at a time: its folders and modules
+- [ ] Step 4. Keep it that way
 
 ## Decisions
 
-(none yet)
+All 2026-12-19. The user: "My only opinion is that you should follow best
+practice. Do as you see fit with that information."
+
+1. **PEP 8 everywhere in the code** (option A): lowercase folders and
+   modules, words joined by `_`. See "Why this one".
+2. **The `Run*.py` entry points are renamed too**, last
+   (`run_character_creator.py`), so the rule has no exception people see
+   every day. Every command in HOWTO.md and CLAUDE.md changes with them.
+3. **Build files are snake_case** like every module
+   (`y2024_bard_valor_clover.py`). The build's name comes from its class.
+4. **The rename tool lives in
+   `.claude/skills/coding-guidelines/rename_modules.py`**, with its reviewed
+   map beside it. It is useful again whenever a module moves, and
+   `tests/tooling/test_skill_scripts.py` keeps it running.
+5. **The test folders keep their names** (`tests/content/`,
+   `tests/creator/`, `tests/combat/ui/`). They are PEP 8 already and say
+   which code they test; renaming them to the code's longer new names would
+   move 200 files again for no reader's gain.
+6. **`libcst` is a development dependency** (a new `requirements-dev.txt`).
+   A text-only rewrite can't safely rename a module's uses in a file's body
+   after the 1299 lines that import a module by name. `rope`, the other
+   standard tool, renames one module at a time over the whole project, which
+   is slow for 710 renames.
 
 ## Open questions
 
-1. **Which convention?** **Suggestion: B**, PascalCase folders and snake_case
-   modules (see "Why this one").
-2. **Rename the `Run*.py` entry points** (`RunCharacterCreator.py` to
-   `run_character_creator.py`)? Every command in HOWTO.md and CLAUDE.md
-   changes, and so does muscle memory. **Suggestion: yes, last**, so the
-   rule has no exception that people see every day.
-3. **Build files** (`Y2024_Bard_Valor_Clover.py`): snake_case like every
-   module (`y2024_bard_valor_clover.py`), or an exception because the file
-   name reads like the build's title? **Suggestion: snake_case.** The
-   build's name on the sheet comes from its class, not its file.
-4. **Where the rename tool lives.** **Suggestion:**
-   `.claude/skills/coding-guidelines/rename_modules.py`, with its reviewed
-   map beside it. It is useful again whenever a module moves later, and
-   `tests/Tooling/test_skill_scripts.py` keeps it running.
-5. **Test folders that mirror no folder** (`combat/triggers/` and
-   `combat/ui/arena/` in test-layout-plan.md). **Suggestion:** fold
-   `triggers/` into `tests/Combat/Effects/`, which then holds 19 files,
-   since `triggers.py` is one of that package's modules. Keep
-   `tests/Combat/CombatUIQt/Arena/`, since 17 battle map tests in one
-   folder are easier to find than mixed into 28 others.
-6. **`libcst` as a new development dependency** (in `requirements.txt` or
-   a new `requirements-dev.txt`)? A text-only rewrite can't safely rename a
-   module's uses in the body of a file, after the 1299 lines that import a
-   module by name. `rope` is the other standard
-   tool, but it renames one module at a time over the whole project, which
-   is slow for 710 renames. **Suggestion: libcst, development only.**
+(none)
 
 ## Revisions
 
-(none yet)
+1. **From B to A** (2026-12-19). The first draft suggested PascalCase
+   folders with snake_case modules (B), to spare renaming the folders. Asked
+   to follow best practice, the plan now follows PEP 8 for folders too.
+   Steps 3 and 4 of the first draft (the two lowercase folders, then the
+   modules) became one Step 3 that renames each area's folders and modules
+   in the same commit.
