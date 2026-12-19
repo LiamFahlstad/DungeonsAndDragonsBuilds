@@ -16,7 +16,10 @@ from the code but not run.
 
 ## Status (after the follow-up refactor)
 
-The sections below describe the framework **as reviewed**. Since then:
+The sections below describe the framework **as reviewed**. Their code links are pinned to the
+reviewed commit (`9591d636`), since most of that code has since moved or been removed (the
+feature framework now lives in `Model/Content/Feature.py` and `Model/Content/Improvements.py`).
+Since then:
 
 | Finding | Status |
 |---|---|
@@ -36,7 +39,7 @@ The sections below describe the framework **as reviewed**. Since then:
 ## Current architecture (summary)
 
 1. **Registration.** Each builder calls `data.add_feature(feature, apply_when=IMMEDIATE|LAST)`
-   ([CharacterSheetAccumulator.py:133](../Builds/CharacterSheetAccumulator.py#L133)). Two lists
+   ([CharacterSheetAccumulator.py:133](https://github.com/LiamFahlstad/DungeonsAndDragonsBuilds/blob/9591d636f14fcd5d8b906b0a9e18fa5752f38322/Builds/CharacterSheetAccumulator.py#L133)). Two lists
    are maintained:
    - `features` is the display order (IMMEDIATE is inserted at index 0; LAST is appended).
    - `feature_apply_order` is the call order, tagged with the phase.
@@ -44,18 +47,18 @@ The sections below describe the framework **as reviewed**. Since then:
    `merge_with` concatenates both lists across builders, with the species merged last.
 2. **Application.** `setup_character_stat_block` builds a fresh stat block from deep-copied
    ability, skill and save blocks. It then runs a fixed pipeline
-   ([:415-451](../Builds/CharacterSheetAccumulator.py#L415-L451)):
+   ([:415-451](https://github.com/LiamFahlstad/DungeonsAndDragonsBuilds/blob/9591d636f14fcd5d8b906b0a9e18fa5752f38322/Builds/CharacterSheetAccumulator.py#L415-L451)):
 
    `apply()` IMMEDIATE → `apply()` LAST → multiclass validation → armor →
    `apply_after_armor()` IMMEDIATE → LAST → weapons → items → fighting styles →
    `item.apply_to_weapons`
 
 3. **Derived values are mostly lazy.** AC, skill totals, saves, HP, spell DC and initiative are
-   computed when read, in [CharacterStatBlock.py](../StatBlocks/CharacterStatBlock.py). This is
+   computed when read, in [CharacterStatBlock.py](https://github.com/LiamFahlstad/DungeonsAndDragonsBuilds/blob/9591d636f14fcd5d8b906b0a9e18fa5752f38322/StatBlocks/CharacterStatBlock.py). This is
    the framework's best property: most features only *write facts* (proficiencies, flat bonuses,
    flags), so they are order-insensitive.
 4. **The ordering contract is documented, not enforced.** See the docstring in
-   [Improvements.py:6-27](../CharacterContent/Features/Core/Improvements.py#L6-L27). It sorts
+   [Improvements.py:6-27](https://github.com/LiamFahlstad/DungeonsAndDragonsBuilds/blob/9591d636f14fcd5d8b906b0a9e18fa5752f38322/CharacterContent/Features/Core/Improvements.py#L6-L27). It sorts
    improvements into additive writers, overwriters and eager readers, and says eager readers
    must be LAST.
 5. **Extensions.** `parent.extend_feature(child)` attaches `child` to `parent.extensions`. Only
@@ -89,13 +92,13 @@ proficiency flags) and store the result as a constant:
 
 | Feature | Location | Reads | Phase |
 |---|---|---|---|
-| PrimalOrder (Magician) | [DruidFeatures.py:80](../CharacterContent/Features/ClassFeatures/Druid/DruidFeatures.py#L80) | WIS mod → Arcana/Nature bonus | IMMEDIATE, level 1 |
-| DivineOrderThaumaturge | [ClericFeatures.py:63](../CharacterContent/Features/ClassFeatures/Cleric/ClericFeatures.py#L63) | WIS mod → Arcana/Religion bonus | IMMEDIATE, level 1 |
-| AuraOfProtection | [PaladinFeatures.py:227](../CharacterContent/Features/ClassFeatures/Paladin/PaladinFeatures.py#L227) | CHA mod → save bonus | LAST |
-| DreadAmbusher | [RangerGloomStalkerFeatures.py:27](../CharacterContent/Features/SubClassFeatures/Ranger/RangerGloomStalkerFeatures.py#L27) | WIS mod → initiative bonus | LAST |
-| HungeringMightBonus | [RangerHollowWardenFeatures.py:95](../CharacterContent/Features/SubClassFeatures/Ranger/RangerHollowWardenFeatures.py#L95) | WIS mod | LAST |
-| RakishAudacityBonus | [RogueSwashbucklerFeatures.py:71](../CharacterContent/Features/SubClassFeatures2014/Rogue/RogueSwashbucklerFeatures.py#L71) | CHA mod | LAST |
-| JackOfAllTradesBonus | [Improvements.py:374](../CharacterContent/Features/Core/Improvements.py#L374) | prof bonus + `is_proficient` | LAST |
+| PrimalOrder (Magician) | [DruidFeatures.py:80](https://github.com/LiamFahlstad/DungeonsAndDragonsBuilds/blob/9591d636f14fcd5d8b906b0a9e18fa5752f38322/CharacterContent/Features/ClassFeatures/Druid/DruidFeatures.py#L80) | WIS mod → Arcana/Nature bonus | IMMEDIATE, level 1 |
+| DivineOrderThaumaturge | [ClericFeatures.py:63](https://github.com/LiamFahlstad/DungeonsAndDragonsBuilds/blob/9591d636f14fcd5d8b906b0a9e18fa5752f38322/CharacterContent/Features/ClassFeatures/Cleric/ClericFeatures.py#L63) | WIS mod → Arcana/Religion bonus | IMMEDIATE, level 1 |
+| AuraOfProtection | [PaladinFeatures.py:227](https://github.com/LiamFahlstad/DungeonsAndDragonsBuilds/blob/9591d636f14fcd5d8b906b0a9e18fa5752f38322/CharacterContent/Features/ClassFeatures/Paladin/PaladinFeatures.py#L227) | CHA mod → save bonus | LAST |
+| DreadAmbusher | [RangerGloomStalkerFeatures.py:27](https://github.com/LiamFahlstad/DungeonsAndDragonsBuilds/blob/9591d636f14fcd5d8b906b0a9e18fa5752f38322/CharacterContent/Features/SubClassFeatures/Ranger/RangerGloomStalkerFeatures.py#L27) | WIS mod → initiative bonus | LAST |
+| HungeringMightBonus | [RangerHollowWardenFeatures.py:95](https://github.com/LiamFahlstad/DungeonsAndDragonsBuilds/blob/9591d636f14fcd5d8b906b0a9e18fa5752f38322/CharacterContent/Features/SubClassFeatures/Ranger/RangerHollowWardenFeatures.py#L95) | WIS mod | LAST |
+| RakishAudacityBonus | [RogueSwashbucklerFeatures.py:71](https://github.com/LiamFahlstad/DungeonsAndDragonsBuilds/blob/9591d636f14fcd5d8b906b0a9e18fa5752f38322/CharacterContent/Features/SubClassFeatures2014/Rogue/RogueSwashbucklerFeatures.py#L71) | CHA mod | LAST |
+| JackOfAllTradesBonus | [Improvements.py:374](https://github.com/LiamFahlstad/DungeonsAndDragonsBuilds/blob/9591d636f14fcd5d8b906b0a9e18fa5752f38322/CharacterContent/Features/Core/Improvements.py#L374) | prof bonus + `is_proficient` | LAST |
 | + IronMind, UnfetteredMind, SkillExpert, AbilityScoreBonus(max_score), StrengthRequirement | — | proficiency flags / scores | mixed |
 
 **Failure scenario (reproduced).** Primal Order is added IMMEDIATE at Druid level 1. It applies
@@ -158,7 +161,7 @@ sites. The stat block accessors change internally, but their public signatures s
 **Evidence.** There are 19 `apply_when=ApplyWhen.LAST` call sites across `BardBase`, `RogueBase`,
 `RangerBase`, `WizardBase`, `PaladinBase` and three subclass builders. Each one carries a copied
 comment explaining *why* the feature is LAST, for example
-[RogueBase.py:32](../CharacterContent/Classes/BaseClasses/RogueBase.py#L32). But whether a
+[RogueBase.py:32](https://github.com/LiamFahlstad/DungeonsAndDragonsBuilds/blob/9591d636f14fcd5d8b906b0a9e18fa5752f38322/CharacterContent/Classes/BaseClasses/RogueBase.py#L32). But whether a
 feature is an eager reader is a property of the **feature class**, not of the builder that adds
 it.
 
@@ -169,7 +172,7 @@ Creator's generated build code) and forgets `apply_when=LAST`:
 - `JackOfAllTradesBonus` or any C1-style snapshot silently computes the wrong value, which is bad.
 
 `add_origin_feat` never forwards `apply_when`
-([:154](../Builds/CharacterSheetAccumulator.py#L154)), so an origin feat *cannot* be LAST even if
+([:154](https://github.com/LiamFahlstad/DungeonsAndDragonsBuilds/blob/9591d636f14fcd5d8b906b0a9e18fa5752f38322/Builds/CharacterSheetAccumulator.py#L154)), so an origin feat *cannot* be LAST even if
 it needs to be.
 
 **Suggested design.** Declare the phase on the feature:
@@ -193,12 +196,12 @@ roughly 12 classes, then delete the comments.
 
 **Evidence.**
 - `apply_after_armor` was bolted on as a second hook that every feature carries
-  ([BaseFeatures.py:490](../CharacterContent/Features/Core/BaseFeatures.py#L490)).
+  ([BaseFeatures.py:490](https://github.com/LiamFahlstad/DungeonsAndDragonsBuilds/blob/9591d636f14fcd5d8b906b0a9e18fa5752f38322/CharacterContent/Features/Core/BaseFeatures.py#L490)).
 - Armor, weapons, items and fighting styles each have a hard-coded slot in
-  [setup_character_stat_block](../Builds/CharacterSheetAccumulator.py#L415-L451).
+  [setup_character_stat_block](https://github.com/LiamFahlstad/DungeonsAndDragonsBuilds/blob/9591d636f14fcd5d8b906b0a9e18fa5752f38322/Builds/CharacterSheetAccumulator.py#L415-L451).
 - Two rules exist only as *side effects* of statement order:
-  - "a Strength item can't satisfy an armor requirement" ([Improvements.py:421](../CharacterContent/Features/Core/Improvements.py#L421));
-  - "worn armor overrides Unarmored Defense" ([:218](../CharacterContent/Features/Core/Improvements.py#L218)).
+  - "a Strength item can't satisfy an armor requirement" ([Improvements.py:421](https://github.com/LiamFahlstad/DungeonsAndDragonsBuilds/blob/9591d636f14fcd5d8b906b0a9e18fa5752f38322/CharacterContent/Features/Core/Improvements.py#L421));
+  - "worn armor overrides Unarmored Defense" ([:218](https://github.com/LiamFahlstad/DungeonsAndDragonsBuilds/blob/9591d636f14fcd5d8b906b0a9e18fa5752f38322/CharacterContent/Features/Core/Improvements.py#L218)).
 
   Reordering two loops would silently change game rules.
 - Fighting styles have two unrelated `apply` signatures (stat block vs. `list[weapons]`)
@@ -241,7 +244,7 @@ cost:** medium. Once C1 makes most effects order-free, few features need a non-d
 ### M1. Extensions are render-only, and nothing enforces it
 
 **Evidence.** `extend_feature` appends to `extensions`
-([BaseFeatures.py:484](../CharacterContent/Features/Core/BaseFeatures.py#L484)). The apply
+([BaseFeatures.py:484](https://github.com/LiamFahlstad/DungeonsAndDragonsBuilds/blob/9591d636f14fcd5d8b906b0a9e18fa5752f38322/CharacterContent/Features/Core/BaseFeatures.py#L484)). The apply
 pipeline only iterates `feature_apply_order`, so an extension's `apply()` / `apply_after_armor()`
 **never runs**. The scan found 221 extension classes and **0** of them override `apply`, so no
 build is wrong today. **Verified.**
@@ -262,10 +265,10 @@ The fail-fast option is a 3-line change.
 ### M2. Choice-dependent features resolve against a *partial* character
 
 **Evidence.**
-- `IronMind` ([RangerGloomStalkerFeatures.py:91](../CharacterContent/Features/SubClassFeatures/Ranger/RangerGloomStalkerFeatures.py#L91))
-  and `UnfetteredMind` ([ClericKnowledgeFeatures.py:97](../CharacterContent/Features/SubClassFeatures/Cleric/ClericKnowledgeFeatures.py#L97)):
+- `IronMind` ([RangerGloomStalkerFeatures.py:91](https://github.com/LiamFahlstad/DungeonsAndDragonsBuilds/blob/9591d636f14fcd5d8b906b0a9e18fa5752f38322/CharacterContent/Features/SubClassFeatures/Ranger/RangerGloomStalkerFeatures.py#L91))
+  and `UnfetteredMind` ([ClericKnowledgeFeatures.py:97](https://github.com/LiamFahlstad/DungeonsAndDragonsBuilds/blob/9591d636f14fcd5d8b906b0a9e18fa5752f38322/CharacterContent/Features/SubClassFeatures/Cleric/ClericKnowledgeFeatures.py#L97)):
   "if already proficient in WIS/INT saves, pick another one."
-- `SkillExpert` ([GeneralFeats.py:736](../CharacterContent/Features/CharacterFeats/GeneralFeats.py#L736)):
+- `SkillExpert` ([GeneralFeats.py:736](https://github.com/LiamFahlstad/DungeonsAndDragonsBuilds/blob/9591d636f14fcd5d8b906b0a9e18fa5752f38322/CharacterContent/Features/CharacterFeats/GeneralFeats.py#L736)):
   "grant the proficiency only if it's missing."
 
 **Failure scenario.** These choices are resolved at apply time, which effectively means "at the
@@ -284,7 +287,7 @@ that nobody detects. **By inspection.**
 ### M3. Ability score caps are resolved incrementally, one feature at a time
 
 **Evidence.** `AbilityScoreBonus` with `max_score` clamps against the score *at apply time*
-([Improvements.py:204](../CharacterContent/Features/Core/Improvements.py#L204)). Background, ASI
+([Improvements.py:204](https://github.com/LiamFahlstad/DungeonsAndDragonsBuilds/blob/9591d636f14fcd5d8b906b0a9e18fa5752f38322/CharacterContent/Features/Core/Improvements.py#L204)). Background, ASI
 feats and the level-20 capstones (Barbarian and Monk, `max_score=25`) all rely on call order
 matching level order.
 
@@ -302,10 +305,10 @@ the sheet a free "where did my 20 STR come from" breakdown.
 ### M4. Mutable equipment objects are shared across rebuilds
 
 **Evidence.** Ability, skill and save blocks are deep-copied for each setup
-([:399-413](../Builds/CharacterSheetAccumulator.py#L399-L413)). Weapons are not: weapon fighting
+([:399-413](https://github.com/LiamFahlstad/DungeonsAndDragonsBuilds/blob/9591d636f14fcd5d8b906b0a9e18fa5752f38322/Builds/CharacterSheetAccumulator.py#L399-L413)). Weapons are not: weapon fighting
 styles and `item.apply_to_weapons` mutate the builder's weapon instances in place. Correctness
 relies on "must be idempotent" conventions (`_add_bonus_once`, and the docstring at
-[Items/Base.py:102](../CharacterContent/Items/Items/Base.py#L102)). The stat block also shares the
+[Items/Base.py:102](https://github.com/LiamFahlstad/DungeonsAndDragonsBuilds/blob/9591d636f14fcd5d8b906b0a9e18fa5752f38322/CharacterContent/Items/Items/Base.py#L102)). The stat block also shares the
 `level_per_class` and `spell_slots` dicts by reference.
 
 **Failure scenario.**
@@ -326,7 +329,7 @@ can be deleted.
 **Evidence.** `features` (IMMEDIATE is `insert(0)`, LAST is appended) and `feature_apply_order`
 are separate lists. They must be updated together in `add_feature`, `remove_features` and
 `merge_with`
-([:133-152](../Builds/CharacterSheetAccumulator.py#L133-L152)). Display order is a by-product of
+([:133-152](https://github.com/LiamFahlstad/DungeonsAndDragonsBuilds/blob/9591d636f14fcd5d8b906b0a9e18fa5752f38322/Builds/CharacterSheetAccumulator.py#L133-L152)). Display order is a by-product of
 the apply phase: a LAST feature is always displayed at the end, whatever level it came from.
 
 **Suggested design.** Use a single `list[FeatureEntry(feature, phase, seq, source, level)]`.
@@ -339,7 +342,7 @@ source). `remove_features` and `merge_with` then touch one structure.
 
 ### L1. `Feature` carries mechanics, metadata *and* HTML/CSS rendering
 
-[BaseFeatures.py](../CharacterContent/Features/Core/BaseFeatures.py) is about 900 lines. Only
+[BaseFeatures.py](https://github.com/LiamFahlstad/DungeonsAndDragonsBuilds/blob/9591d636f14fcd5d8b906b0a9e18fa5752f38322/CharacterContent/Features/Core/BaseFeatures.py) is about 900 lines. Only
 about 110 of them are mechanics. The rest is a CSS blob and three near-duplicate HTML writers
 (`write_to_file`, the extension block inside it, and `write_extension_card_to_file`), and all
 three repeat the tag-chip assembly. **Suggestion:** move rendering into a
@@ -350,7 +353,7 @@ changes from touching the engine core.
 ### L2. Level and source are string-typed
 
 `parse_feature_level` recovers the level by parsing `origin` strings such as
-`"Bard Level 3"` ([BaseFeatures.py:138](../CharacterContent/Features/Core/BaseFeatures.py#L138)).
+`"Bard Level 3"` ([BaseFeatures.py:138](https://github.com/LiamFahlstad/DungeonsAndDragonsBuilds/blob/9591d636f14fcd5d8b906b0a9e18fa5752f38322/CharacterContent/Features/Core/BaseFeatures.py#L138)).
 Anything it can't parse defaults to level 1, and that level decides which extensions appear on
 which shard. **Suggestion:** structured fields `level: int` and `source: FeatureSource`
 (class/subclass/species/feat/background). `origin` becomes a display property derived from them.
