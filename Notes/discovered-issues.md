@@ -567,6 +567,16 @@ A triggered row whose CombatEffect has CombatDamage.when (Divine Smite's 1d8 Rad
 **History**
 - 2026-12-17 claude: found
 
+### DI-169 · Combat UI structure ratchets fail at HEAD: use_cast/dialog.py, CombatWindowState methods, inline styles
+- **Status:** open
+- **Area:** combat-simulator
+- **Where:** `tests/test_combat_ui_structure.py:173`
+
+At 9872e73f three ratchet tests in tests/test_combat_ui_structure.py fail with no working-tree changes under Combat/: test_long_files_do_not_grow (Combat/CombatUIQt/use_cast/dialog.py is 2041 lines, limit 1908), test_window_state_stubs_do_not_grow (CombatWindowState has 208 methods, limit 207), test_inline_styles_do_not_grow (24 setStyleSheet calls outside styles.py, limit 23). Recent combat UI commits grew them without moving the new code out or lowering the ratchet. Found while running the full suite for Notes/test-layout-plan.md Step 1.
+
+**History**
+- 2026-12-19 main-session: found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount
