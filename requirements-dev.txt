@@ -1,0 +1,9 @@
+# D&D 5e Character Sheet Builder - Development Tools
+# Not needed to build sheets or run the combat simulator; only to work on the code.
+# Install with: pip install -r requirements-dev.txt
+
+-r requirements.txt
+
+# The module rename tool (.claude/skills/coding-guidelines/rename_modules.py) reads Python
+# as a syntax tree to rewrite imports and the uses of a renamed module.
+libcst>=1.1.0

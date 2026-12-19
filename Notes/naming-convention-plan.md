@@ -154,6 +154,15 @@ a few are shorter than the code's new names: `tests/content/` tests
 `character_content/`, `tests/creator/` tests `builds/character_creator/`,
 `tests/combat/ui/` tests `combat/combat_ui_qt/`.
 
+## Relation to folder-structure-plan.md
+
+[folder-structure-plan.md](folder-structure-plan.md) starts after this
+plan is finished: it moves folders and modules into layers (`core/` to
+`rules/`, `model/` to `engine/`, `character_content/` to `content/`, ...)
+with this plan's rename tool, extended to merge modules and move names.
+Keep the tool and its map format general enough for that. That plan also
+renames five test folders whose code folders it renames (its Decision 9).
+
 ## Steps
 
 ### Step 0. Agree the convention
@@ -194,6 +203,54 @@ it should be `combat_ui_qt`. The reviewed map is checked in beside the tool
 
 **Check:** run it on a throwaway copy of the repo with the `core/` map, then
 the suite there.
+
+**Done 2026-12-19.** `.claude/skills/coding-guidelines/rename_modules.py`
+and its reviewed map `rename_map.json` (833 renames pending):
+
+```bash
+python .claude/skills/coding-guidelines/rename_modules.py check          # the map against the tree
+python .claude/skills/coding-guidelines/rename_modules.py apply --tree Core --dry-run --diff > diff.txt
+python .claude/skills/coding-guidelines/rename_modules.py apply --shallow CharacterContent --tree CharacterContent/Spells
+python .claude/skills/coding-guidelines/rename_modules.py report         # old names left, for every rename done
+```
+
+- **The map** holds `pending` (current path to new name; `apply` rekeys it as
+  folders move) and `done` (old path to new path, which `report` reads).
+  `--tree P` selects P and everything below, `--shallow P` P and the modules
+  directly in it, so each row of Step 3's table is one command. `make-map
+  --update` adds modules created since and keeps the reviewed names. A value
+  is a new name in the same folder; folder-structure-plan.md can let a value
+  with a `/` mean a new path from the root, which the tool's path-prefix
+  `new_path` already handles, without changing the format.
+- **Reviewed by hand** (Decision 7): `dnd2024_`/`dnd5e_spell_scraper`,
+  `wikidot_*`, `Builds/Tests` to `test_characters`, "subclass" as one word
+  (`subclasses_2014`, `subclass_features`, `subclass_features_2014`), a year
+  after a word as its own word (`fetch_subclass_roster_2014`).
+- **What it refuses:** a module rename whose new name the file already uses
+  (`from CharacterContent.Items import Armor` beside an `armor=` parameter),
+  a dirty file it would touch (unless `--allow-dirty`), a map entry that
+  collides with a sibling (case-insensitively) or would shadow an installed
+  or standard module at the top level.
+- **What it gets right that a regex wouldn't** (each found in a dry run):
+  a name a package's `__init__.py` binds itself is not its submodule
+  (`from ...SpellFactory import DataSpell` is the class); a link pinned to an
+  old commit (`blob/<hash>/.../Core/BaseFeatures.py`) and a regex
+  (`r"^Core\s+"`) are not paths; `self.Core.Dice` is not a repo path;
+  shadowing by a parameter is followed by scope.
+- **Speed:** about 1.5 minutes a run (libcst in 12 processes).
+
+The check: `apply --tree Core` on a clone moved 6 modules and the folder
+(as git renames) and changed 905 files. Its report listed 5 strings naming
+the old folder, 1 stale docstring path and 6 old file names in finished
+plans. The suite there: 25 failed, against 4 in an untouched clone of the
+same commit (DI-169's three ratchets and the agent index, failing at HEAD).
+All 21 new failures are on the report's list: 17 creator round-trips from
+`Registry.py`'s `("Core", "Definitions")` (Step 2), and `test_layering.py`
+and `test_text_readers.py`, which name the folder as the string `"Core"`
+(fixed by hand in the Core commit).
+
+A dry run of all 833 renames at once found 38 name conflicts in 26 files,
+which Step 3 resolves area by area (see there).
 
 ### Step 2. No code reads a file name as data
 
@@ -241,6 +298,28 @@ early:
 
 The folder counts are estimates; the tool's map gives the real ones.
 
+Each area's run, learned from Step 1's check:
+
+1. `apply ... --dry-run --diff` and read the diff, above all lines in docs
+   that describe a rename (folder-structure-plan.md's "`Core/Dice.py` to
+   `core/dice.py`" becomes nonsense); fix those by hand after the run.
+2. **Conflicts first.** The tool stops while a file already uses a module's
+   new name. In the all-areas dry run: `Armor`, `Items`, `Weapons`
+   (`CharacterContent/Items/`) in `Builds/CharacterBuilder.py`,
+   `StartingEquipment.py`, `ItemSheets/`, `ClassBuilder.py`,
+   `CharacterSheetWriters.py` and three tests; `EpicBoon` in the 13
+   `*Base.py`; `Html` beside the standard `html` in
+   `CharacterSheetWriters.py`, `MonsterSheetWriter.py` and
+   `GenerateClassHandouts.py`; `ClassBuilder` in `tests/builds/test_all_builds.py`.
+   Resolve each by importing the class itself or giving the module an alias
+   (`import ... as armor_types`), in the same commit.
+3. `apply`, then fix by hand what its report lists: strings naming the old
+   folder (`tests/codebase/test_layering.py`, `test_reflection_sites.py`,
+   `test_text_readers.py` list top-level folders by name).
+4. `python .claude/skills/agent-index/build_index.py`: the tool rewrites
+   paths in agents' and skills' descriptions, and the index copies them.
+5. `./typecheck.sh`, the full suite after deleting `__pycache__/`, commit.
+
 Two traps in the `builds/` rows. A test character whose module becomes
 `test_<something>.py` would be collected by pytest as a test, so
 `pytest.ini`'s `norecursedirs` must name `builds/test_characters` in the
@@ -271,7 +350,7 @@ rename shows first.
 ## Status
 
 - [x] Step 0. Agree the convention (2026-12-19)
-- [ ] Step 1. A rename tool
+- [x] Step 1. A rename tool (2026-12-19)
 - [ ] Step 2. No code reads a file name as data
 - [ ] Step 3. One area at a time: its folders and modules
 - [ ] Step 4. Keep it that way
@@ -301,6 +380,13 @@ practice. Do as you see fit with that information."
    after the 1299 lines that import a module by name. `rope`, the other
    standard tool, renames one module at a time over the whole project, which
    is slow for 710 renames.
+7. **Names the plain conversion gets wrong** (2026-12-19, reviewing the
+   map): an acronym is one word (`dnd2024`, `wikidot`, `ui`); "subclass" is
+   one word, as in D&D (`subclasses_2014`, `subclass_features`); a year after
+   a word is a word of its own (`subclasses_2014`,
+   `fetch_subclass_roster_2014`), but a year glued to a one-word tag stays
+   (`y2024_bard_valor_clover`, `dnd2024_spell_scraper`); `Builds/Tests`
+   becomes `test_characters` (test-layout-plan.md Decision 7).
 
 ## Open questions
 
@@ -314,3 +400,12 @@ practice. Do as you see fit with that information."
    Steps 3 and 4 of the first draft (the two lowercase folders, then the
    modules) became one Step 3 that renames each area's folders and modules
    in the same commit.
+2. **Step 1's report, narrowed** (2026-12-19). "Every old name still found"
+   listed labels such as `"Dice"` and `"Weapons"` and file names other
+   folders still use (`Combat/Definitions.py`). It now lists old paths,
+   file names no file has any more, strings equal to an old *folder* name,
+   and loaders (`import_module`, `glob`, `.stem`, `__module__`) naming an
+   old name. That caught every one of the check's new failures.
+3. **Step 3 gets a per-area checklist** (2026-12-19), from the check: the
+   conflicts to resolve first, the report's strings, and rebuilding the
+   agent index.
