@@ -59,7 +59,7 @@ from Core.Definitions import (
 from Model.Character import Character
 from Model.CharacterSources import CharacterSources
 from Model.Content.Feature import ActionType, RegainedOn
-from tests._grants import apply_level
+from tests._grants import apply_features, apply_level, cleric_with_channel_divinity
 from CharacterContent.Spells import SpellClasses as Spells
 
 # ---------------------------------------------------------------------------
@@ -349,9 +349,7 @@ def test_vestige_domain_choices_are_the_four_the_text_allows():
 
 def test_arcana_domain_spells_are_not_granted_early():
     # arcana_domain.txt table: each tier arrives only at its own Cleric level.
-    from tests.test_subclass_features_2024 import _cleric_data_with_channel_divinity
-
-    sources = _cleric_data_with_channel_divinity()
+    sources = cleric_with_channel_divinity()
     apply_level(
         ClericArcana.ClericArcanaLevel3(
             Skill.ARCANA,
@@ -811,8 +809,6 @@ def test_arcane_shot_die_ignores_other_class_levels(
 def test_conversationalist_bonus_is_intelligence_modifier_min_one(
     make_character, skill, intelligence, bonus
 ):
-    from tests.test_subclass_features_2024 import apply_features
-
     character = apply_features(
         make_character(intelligence=intelligence, levels={CharacterClass.WIZARD: 3}),
         [WizardEnchanterFeatures.EnchantingConversationalist(skill)],
@@ -895,8 +891,6 @@ def test_student_of_arcana_pool_is_arcana_plus_cleric_level_1_skills():
 
 
 def test_necrotic_resistance_arrives_with_the_spellbook_not_before():
-    from tests.test_subclass_features_2024 import apply_features  # noqa: F401
-
     for level, resistant in ((2, False), (3, True), (20, True)):
         character = build_example(NECROMANCER, level)
         assert character.is_resistant_to_damage(DamageType.NECROTIC) is resistant, level

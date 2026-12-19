@@ -8,7 +8,6 @@ and the features' own text.
 """
 
 import itertools
-import pathlib
 import re
 
 import pytest
@@ -45,6 +44,7 @@ from Core.Definitions import (
 from RunCharacterCreator import BuildSelector, ExampleSelector
 from Presentation.CharacterSheetWriters import HtmlCharacterSheetWriter
 from Model.Character import Character
+from tests._paths import REPO_ROOT
 
 ALL_BUILDS = {**BuildSelector.builds(), **ExampleSelector.builds()}
 
@@ -169,7 +169,7 @@ class TestFeaturesGrantProficiencies:
 def test_builders_grant_proficiencies_only_through_features():
     # A proficiency granted on the sheet data directly bypasses the feature
     # that describes it (and its text) - grant it in that feature's apply().
-    root = pathlib.Path(__file__).resolve().parent.parent / "CharacterContent"
+    root = REPO_ROOT / "CharacterContent"
     offenders = [
         f"{path.relative_to(root.parent)}:{number}"
         for path in root.rglob("*.py")

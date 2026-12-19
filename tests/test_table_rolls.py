@@ -48,9 +48,8 @@ from Core.Definitions import Ability, DamageType
 from Core.Dice import Dice
 from Model.Content.CombatModifiers import ExtraDamageFrom, HitPointMaximum
 from tests._combat_ui import make_ui, open_dialog
-from tests.test_hit_by_triggers import _lines as _hit_by_lines
-from tests.test_hit_by_triggers import _typed_hit
-from tests.test_hit_by_triggers import party  # noqa: F401  (a fixture)
+from tests._ogre_fight import log_lines, typed_hit
+from tests._ogre_fight import party  # noqa: F401  (a fixture)
 
 MARK = "Pirate's Hunter's Mark"
 
@@ -286,12 +285,12 @@ def test_deflect_attacks_rolled_at_the_table_takes_that_off(party, monkeypatch):
 
     monkeypatch.setattr(Dice, "roll", no_roll)
     hp = kivi["hp"]
-    _typed_hit(ui, kivi)
+    typed_hit(ui, kivi)
     assert kivi["hp"] == hp - 2  # 13 - 11
     assert any(
         "Deflect Attacks takes 11 off the damage (1d10 + 8, rolled at the table)"
         in line
-        for line in _hit_by_lines(ui)
+        for line in log_lines(ui)
     )
 
 
@@ -304,7 +303,7 @@ def test_the_pop_up_has_a_box_for_a_rows_own_roll(party, monkeypatch):
         return TriggerChoice()
 
     monkeypatch.setattr(ui, "_ask_triggers", record)
-    _typed_hit(ui, kivi)
+    typed_hit(ui, kivi)
     prompt = TriggerPrompt(None, asked)
     (box,) = prompt.findChildren(QLineEdit, "triggerRolled")
     assert box.placeholderText() == "1d10 + 8, blank rolls"

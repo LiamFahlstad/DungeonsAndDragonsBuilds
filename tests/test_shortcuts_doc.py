@@ -3,11 +3,11 @@ the same keys (Notes/combat-ui-refactor-plan.md, step 4): a shortcut added
 to the window is documented for the GM, and a documented one exists."""
 
 import re
-from pathlib import Path
 
 from Combat.CombatUIQt.shortcuts import SHORTCUTS
+from tests._paths import REPO_ROOT
 
-DOC = Path(__file__).resolve().parent.parent / "Combat/CombatUIQt/KEYBOARD_SHORTCUTS.md"
+DOC = REPO_ROOT / "Combat/CombatUIQt/KEYBOARD_SHORTCUTS.md"
 # How the doc writes a key that QKeySequence spells otherwise.
 _DOC_NAMES = {
     "Escape": "Esc",

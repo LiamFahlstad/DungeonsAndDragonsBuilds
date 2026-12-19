@@ -24,7 +24,6 @@ import inspect
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from pathlib import Path
 
 from Core.Dice import Dice
 import pytest
@@ -120,6 +119,7 @@ from CharacterContent.Species.Tauren import TaurenLineage, TaurenSpeciesBuilder
 from CharacterContent.Species.Troll import TrollLineage, TrollSpeciesBuilder
 from CharacterContent.Species.Vulpera import VulperaSpeciesBuilder
 from CharacterContent.Species.Worgen import WorgenSpeciesBuilder
+from tests._paths import REPO_ROOT
 
 
 def bug(reason):
@@ -1729,7 +1729,7 @@ class TestNonHumanoidSpeciesCreatureType:
 # ── Sourcebook ──────────────────────────────────────────────────────────────
 
 
-SPECIES_DIR = Path(__file__).resolve().parents[1] / "CharacterContent" / "Species"
+SPECIES_DIR = REPO_ROOT / "CharacterContent" / "Species"
 
 # Each species' "Source:" line in species.txt, by its section heading.
 SOURCE_BY_SECTION = {

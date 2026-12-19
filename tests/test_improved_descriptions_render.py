@@ -6,7 +6,6 @@ from its signature, and render it."""
 import enum
 import importlib
 import inspect
-import pathlib
 import typing
 
 import pytest
@@ -18,8 +17,9 @@ from Model.Content.SpellList import choice_list
 from Model.Content.FightingStyle import FightingStyle
 from Presentation.FeatureCards import improved_description_to_html
 from tests._snapshot_helpers import ALL_BUILDS
+from tests._paths import REPO_ROOT
 
-FEATURES_ROOT = pathlib.Path(__file__).parent.parent / "CharacterContent" / "Features"
+FEATURES_ROOT = REPO_ROOT / "CharacterContent" / "Features"
 FEAT_MODULES = tuple(
     ".".join(path.relative_to(FEATURES_ROOT.parent.parent).with_suffix("").parts)
     for path in sorted(FEATURES_ROOT.rglob("*.py"))

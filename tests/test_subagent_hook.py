@@ -9,13 +9,9 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+from tests._paths import REPO_ROOT
 
-HOOK = (
-    Path(__file__).resolve().parents[1]
-    / ".claude"
-    / "hooks"
-    / "check_subagent_edits.py"
-)
+HOOK = REPO_ROOT / ".claude" / "hooks" / "check_subagent_edits.py"
 
 
 def make_session(tmp_path: Path, agent_id: str, edited: Path) -> Path:

@@ -9,14 +9,9 @@ import sys
 from pathlib import Path
 
 import pytest
+from tests._paths import REPO_ROOT
 
-SCRIPT = (
-    Path(__file__).resolve().parents[1]
-    / ".claude"
-    / "skills"
-    / "commit-plans"
-    / "commit_plan.py"
-)
+SCRIPT = REPO_ROOT / ".claude" / "skills" / "commit-plans" / "commit_plan.py"
 
 
 def sh(repo: Path, *args: str, check: bool = True) -> str:

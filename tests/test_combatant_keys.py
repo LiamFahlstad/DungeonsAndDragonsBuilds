@@ -10,7 +10,6 @@ with what it means, before it's used.
 
 import ast
 import re
-from pathlib import Path
 
 import pytest
 
@@ -30,8 +29,9 @@ from Combat.Fight.new_combatant import (
 )
 from Model.Creatures.Combatants import ExtendedCombatantData
 from tests._snapshot_helpers import BUILD_PARAMS, build
+from tests._paths import REPO_ROOT
 
-REPO = Path(__file__).resolve().parent.parent
+REPO = REPO_ROOT
 REQUIRED = Combatant.__required_keys__
 
 # The names the combat code gives a combatant dict. Every literal key read or

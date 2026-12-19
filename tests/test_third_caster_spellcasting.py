@@ -2,8 +2,6 @@
 spell-slot table built from data; check it against each subclass's source
 table."""
 
-import pathlib
-
 import pytest
 
 from CharacterContent.Features.SubClassFeatures.ThirdCasterSpellcasting import (
@@ -11,8 +9,9 @@ from CharacterContent.Features.SubClassFeatures.ThirdCasterSpellcasting import (
     spell_slots,
     spellcasting_table,
 )
+from tests._paths import REPO_ROOT
 
-SOURCES = pathlib.Path(__file__).parent.parent / "SourceTexts" / "SubclassTexts2024"
+SOURCES = REPO_ROOT / "SourceTexts" / "SubclassTexts2024"
 
 
 def _source_rows(name: str) -> dict[int, tuple[int, ...]]:

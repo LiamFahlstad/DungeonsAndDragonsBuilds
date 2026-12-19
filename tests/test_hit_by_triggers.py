@@ -34,9 +34,6 @@ from dataclasses import replace
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-from Builds.Characters.Y2024_Bard_Valor_Clover import (
-    Y2024BardValorCloverCharacterBuilder as Clover,
-)
 from Builds.Characters.Y2024_Monk_Elements_KiviJatti import (
     Y2024MonkElementsKiviJattiCharacterBuilder as Kivi,
 )
@@ -54,13 +51,13 @@ from Combat.Effects.firings import TriggerChoice, TriggerMode
 from Combat.Effects.hits import reduced_damage
 from Combat.Effects.outcomes import AttackOutcome, DamageOutcome, still_hits
 from Combat.Effects.triggers import hit_by_firings, outcome_firings, reaction_lack
-from Combat.Monsters.CR_2.monsters import Ogre
 from Core.Definitions import DamageType
 from Core.Dice import Dice
 from Model.Content.CombatEffect import CombatEffect
 from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
-from tests._combat_ui import make_ui
 from tests._combat_ui import described
+from tests._ogre_fight import FREE_SHIELD, log_lines, typed_hit
+from tests._ogre_fight import party  # noqa: F401  (a fixture)
 
 # ---------------------------------------------------------------------------
 # As data
@@ -144,24 +141,6 @@ def test_still_hits(critical, total, armor, hits):
 
 # ---------------------------------------------------------------------------
 # The interpreter
-
-
-@pytest.fixture
-def party(tmp_path):
-    """An Ogre (Large, AC 11), Clover (AC 18, Shield) and Kivi (AC 17,
-    Deflect Attacks), in a fight, on the Ogre's turn. Clover has cast her
-    free Shield (Magic Initiate) already, so a slot's Shield is asked."""
-    ui = make_ui(tmp_path, [Ogre()], [Clover().build(), Kivi().build()])
-    clover, kivi, ogre = ui.characters
-    for char, value in zip(ui.characters, (5, 3, 20)):
-        ui._initiative_inputs[id(char)].setText(str(value))
-    ui._start_combat()
-    clover["feature_uses_used"] = {FREE_SHIELD: 1}
-    ui._select_character(ogre)
-    return ui, clover, kivi, ogre
-
-
-FREE_SHIELD = "Shield (Magic Initiate)"
 
 
 def test_a_free_shield_is_asked_before_a_slots(party):
@@ -305,28 +284,11 @@ def fight(party, monkeypatch):
     return ui, clover, kivi, ogre, answers
 
 
-def _lines(ui) -> list[str]:
-    return [
-        event["text"].split("] ", 1)[-1]
-        for key, events in ui._read_log().items()
-        if key.startswith("round_") and isinstance(events, list)
-        for event in events
-    ]
-
-
-def _typed_hit(ui, target, roll="20", damage="13 bludgeoning"):
-    """The Ogre's attack roll and damage typed in the main window, one Enter."""
-    ui._set_targets([target])
-    ui.attack_roll_input.setText(roll)
-    ui.damage_input.setText(damage)
-    ui._apply_damage_checked()
-
-
 def test_the_free_shield_spends_its_use_and_the_reaction_but_no_slot(fight):
     ui, clover, _, _, answers = fight
     clover["feature_uses_used"] = {}
     hp, slots = clover["hp"], clover["spell_slots"][1]
-    _typed_hit(ui, clover)
+    typed_hit(ui, clover)
     assert answers.asked[0][0].startswith("Ogre hits Clover: use Shield (Magic")
     assert "Shield" in clover["conditions"]
     assert clover["hp"] == hp
@@ -338,7 +300,7 @@ def test_the_free_shield_spends_its_use_and_the_reaction_but_no_slot(fight):
 def test_shield_turns_a_20_into_a_miss_and_spends_the_reaction_and_a_slot(fight):
     ui, clover, _, _, answers = fight
     hp, slots = clover["hp"], clover["spell_slots"][1]
-    _typed_hit(ui, clover)
+    typed_hit(ui, clover)
     assert answers.asked == [
         ["Ogre hits Clover: use Shield? Shield. AC 18 + 5 = 23: the 20 misses."]
     ]
@@ -346,7 +308,7 @@ def test_shield_turns_a_20_into_a_miss_and_spends_the_reaction_and_a_slot(fight)
     assert clover["hp"] == hp
     assert clover["action_uses"]["Reaction"] == 1
     assert clover["spell_slots"][1] == slots - 1
-    lines = _lines(ui)
+    lines = log_lines(ui)
     assert "Clover casts Shield" in lines
     assert lines[-1] == "Ogre's attack roll now misses Clover"
     assert "then a miss" in ui._status_label.text()
@@ -355,7 +317,7 @@ def test_shield_turns_a_20_into_a_miss_and_spends_the_reaction_and_a_slot(fight)
 def test_a_hit_shield_cant_stop_still_deals_its_damage(fight):
     ui, clover, _, _, answers = fight
     hp = clover["hp"]
-    _typed_hit(ui, clover, roll="24")
+    typed_hit(ui, clover, roll="24")
     assert answers.asked[0][0].endswith("the 24 still hits.")
     assert "Shield" in clover["conditions"]
     assert clover["hp"] == hp - 13
@@ -364,8 +326,8 @@ def test_a_hit_shield_cant_stop_still_deals_its_damage(fight):
 def test_after_shield_the_next_hit_asks_nothing_and_meets_ac_23(fight):
     ui, clover, _, _, answers = fight
     hp = clover["hp"]
-    _typed_hit(ui, clover)
-    _typed_hit(ui, clover, roll="22")
+    typed_hit(ui, clover)
+    typed_hit(ui, clover, roll="22")
     assert len(answers.asked) == 1  # the Reaction is spent
     assert clover["hp"] == hp  # 22 misses AC 23
 
@@ -374,17 +336,17 @@ def test_skip_deals_the_hit_and_logs_nothing_of_the_reaction(fight):
     ui, clover, _, _, answers = fight
     answers.answer = "skip"
     hp = clover["hp"]
-    _typed_hit(ui, clover)
+    typed_hit(ui, clover)
     assert clover["hp"] == hp - 13
     assert "Shield" not in clover["conditions"]
     # A skipped Reaction leaves nothing in the log (R191).
-    assert not any("Shield" in line for line in _lines(ui))
+    assert not any("Shield" in line for line in log_lines(ui))
 
 
 def test_one_undo_takes_back_the_hit_and_the_shield(fight):
     ui, clover, _, _, _ = fight
     slots = clover["spell_slots"][1]
-    _typed_hit(ui, clover, roll="24")
+    typed_hit(ui, clover, roll="24")
     ui._undo_last()
     clover = ui._find_character_by_name("Clover")
     assert "Shield" not in clover["conditions"]
@@ -396,7 +358,7 @@ def test_with_the_setting_off_it_is_a_turn_column_button(fight):
     ui, clover, _, _, answers = fight
     ui.settings = replace(ui.settings, ask_triggers=False)
     hp = clover["hp"]
-    _typed_hit(ui, clover)
+    typed_hit(ui, clover)
     assert answers.asked == []
     assert clover["hp"] == hp - 13
     assert [p.prompt for p in ui._hit_prompts] == ["Clover: Shield (hit by Ogre)"]
@@ -406,12 +368,12 @@ def test_deflect_attacks_takes_its_roll_off_the_damage(fight, monkeypatch):
     ui, _, kivi, _, answers = fight
     monkeypatch.setattr(Dice, "roll", lambda self, *_, **__: 9)
     hp = kivi["hp"]
-    _typed_hit(ui, kivi)
+    typed_hit(ui, kivi)
     assert len(answers.asked) == 1
     assert kivi["hp"] == hp - 4  # 13 - 9
     assert kivi["action_uses"]["Reaction"] == 1
     assert "Kivi Jätti's Deflect Attacks takes 9 off the damage (1d10 + 8)" in (
-        _lines(ui)
+        log_lines(ui)
     )
 
 
@@ -419,9 +381,9 @@ def test_deflect_attacks_can_take_it_all(fight, monkeypatch):
     ui, _, kivi, _, _ = fight
     monkeypatch.setattr(Dice, "roll", lambda self, *_, **__: 18)
     hp = kivi["hp"]
-    _typed_hit(ui, kivi)
+    typed_hit(ui, kivi)
     assert kivi["hp"] == hp
-    assert not any(line.startswith("Kivi Jätti takes") for line in _lines(ui))
+    assert not any(line.startswith("Kivi Jätti takes") for line in log_lines(ui))
 
 
 def test_an_attack_roll_entered_then_its_damage_asks_as_the_damage_lands(fight):
@@ -504,12 +466,12 @@ def test_hellish_rebuke_is_asked_after_the_damage_and_burns_the_ogre(fight):
 
     ui._ask_triggers = answer
     ogre_hp, clover_hp = ogre["hp"], clover["hp"]
-    _typed_hit(ui, clover, roll="24")
+    typed_hit(ui, clover, roll="24")
     assert asked == [["Shield"], ["Hellish Rebuke"]]
     assert clover["hp"] == clover_hp - 13
     assert ogre["hp"] < ogre_hp
     assert clover["action_uses"]["Reaction"] == 1
-    assert "Clover casts Hellish Rebuke" in _lines(ui)
+    assert "Clover casts Hellish Rebuke" in log_lines(ui)
 
 
 def test_damage_typed_without_an_attack_roll_still_asks_hellish_rebuke(fight):

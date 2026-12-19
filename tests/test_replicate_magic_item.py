@@ -2,7 +2,6 @@
 progressions are data the card renders from; check them against the source
 text so they can't drift."""
 
-import pathlib
 import re
 
 from CharacterContent.Features.ClassFeatures.Artificer import ArtificerFeatures
@@ -14,13 +13,9 @@ from CharacterContent.Features.ClassFeatures.Artificer.ArtificerFeatures import 
 )
 from Presentation.FeatureCards import improved_description_to_html
 from tests._snapshot_helpers import ALL_BUILDS
+from tests._paths import REPO_ROOT
 
-ARTIFICER_TEXT = (
-    pathlib.Path(__file__).parent.parent
-    / "SourceTexts"
-    / "ClassTexts"
-    / "artificer.txt"
-)
+ARTIFICER_TEXT = REPO_ROOT / "SourceTexts" / "ClassTexts" / "artificer.txt"
 
 
 def _artificer_table_columns() -> dict[int, tuple[int, int]]:

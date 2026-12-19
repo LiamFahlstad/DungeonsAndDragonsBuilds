@@ -24,9 +24,9 @@ particular, nothing new may read text in EffectText (plan step 5.1);
 describe the spell or feature with combat effects."""
 
 import ast
-from pathlib import Path
+from tests._paths import REPO_ROOT
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = REPO_ROOT
 FOLDERS = (
     "Combat",
     "Model",

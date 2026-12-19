@@ -17,12 +17,13 @@ import ast
 from pathlib import Path
 
 import pytest
+from tests._paths import REPO_ROOT
 
 # All tests in this file walk and parse the entire repo. Group them on one
 # xdist worker so they share the _parse_cache and don't redundantly re-parse.
 pytestmark = pytest.mark.xdist_group("repo_scan")
 
-REPO = Path(__file__).resolve().parent.parent
+REPO = REPO_ROOT
 SKIPPED_DIRS = {
     ".claude",
     ".git",

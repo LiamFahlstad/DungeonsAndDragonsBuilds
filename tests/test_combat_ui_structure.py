@@ -31,10 +31,11 @@ import ast
 from pathlib import Path
 
 import pytest
+from tests._paths import REPO_ROOT
 
 pytestmark = pytest.mark.xdist_group("repo_scan")
 
-REPO = Path(__file__).resolve().parent.parent
+REPO = REPO_ROOT
 COMBAT = REPO / "Combat"
 UI = COMBAT / "CombatUIQt"
 # Generated stat blocks and hand-run report scripts aren't the fight's code.

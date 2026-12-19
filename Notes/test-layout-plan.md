@@ -61,7 +61,8 @@ tests/
     effects/         Combat/Effects/: modifiers, badges, lasting effects
     triggers/        Combat/Effects/triggers.py and the *_triggers tests
     fight/           Combat/Fight/
-    content_effects/ what features, spells, items, monsters do in a fight
+    picker/          Combat/Fight/picker/: the rows the Custom Effect picker
+                     builds from features, spells, items, monsters
     monsters/        Combat/Monsters/: stat block text, species
     encounters/      Combat/Encounters/, Combat/Logs/
     ui/              Combat/CombatUIQt/
@@ -78,7 +79,7 @@ several layers goes to the highest one (a test that opens the combat UI is in
 **Names.** A prefix the folder already says is dropped:
 `tests/test_combat_ui_arena_walls.py` becomes
 `tests/combat/ui/arena/test_walls.py`, not
-`tests/combat/ui/arena/test_combat_ui_arena_walls.py` (Open question 1).
+`tests/combat/ui/arena/test_combat_ui_arena_walls.py` (Decision 4).
 Where dropping it would leave a clash in the same folder, or a name that says
 less, the prefix stays (`content/spells/test_spell_summons.py` beside
 `test_summons.py`). Different folders may hold the same name
@@ -241,7 +242,7 @@ plan runs, add it here first.
 | `test_strike_triggers.py` | `test_strike_triggers.py` |
 | `test_turn_triggers.py` | `test_turn_triggers.py` |
 
-#### `tests/combat/fight/` (36)
+#### `tests/combat/fight/` (35)
 
 | Now | Moves to |
 |---|---|
@@ -272,7 +273,6 @@ plan runs, add it here first.
 | `test_fight_wild_shape.py` | `test_wild_shape.py` |
 | `test_initiative_groups.py` | `test_initiative_groups.py` |
 | `test_linked_badges.py` | `test_linked_badges.py` |
-| `test_picker_rows.py` | `test_picker_rows.py` |
 | `test_save_gates.py` | `test_save_gates.py` |
 | `test_saves_at_other_times.py` | `test_saves_at_other_times.py` |
 | `test_table_rolls.py` | `test_table_rolls.py` |
@@ -282,7 +282,7 @@ plan runs, add it here first.
 | `test_wild_resurgence.py` | `test_wild_resurgence.py` |
 | `test_wild_shape_costs.py` | `test_wild_shape_costs.py` |
 
-#### `tests/combat/content_effects/` (10)
+#### `tests/combat/picker/` (11)
 
 | Now | Moves to |
 |---|---|
@@ -293,6 +293,7 @@ plan runs, add it here first.
 | `test_later_steps.py` | `test_later_steps.py` |
 | `test_monster_combat_effects.py` | `test_monster_combat_effects.py` |
 | `test_now_rows.py` | `test_now_rows.py` |
+| `test_picker_rows.py` | `test_picker_rows.py` |
 | `test_spell_combat_effects.py` | `test_spell_combat_effects.py` |
 | `test_subclass_sweep_917.py` | `test_subclass_sweep_917.py` |
 | `test_weapon_cantrips.py` | `test_weapon_cantrips.py` |
@@ -417,6 +418,16 @@ So the move in Step 2 is only a move:
 
 Run the full suite: same count as before, all pass.
 
+**Done (2026-12-19):** `tests/_paths.py` holds `REPO_ROOT`, used by the 19
+files that found the root themselves. The Ogre, Clover and Kivi fight
+(`party`, `log_lines`, `typed_hit`, `FREE_SHIELD`) is in `tests/_ogre_fight.py`;
+`apply_features` and `cleric_with_channel_divinity` are in `tests/_grants.py`
+beside `grant` and `apply_level`. Every scan of the tree in a test is an
+`rglob`, so none of them misses a file in a subfolder.
+Full suite after it: 15550 collected; 15520 passed, 8 skipped, 19 xfailed
+and 3 failed, the three combat UI size ratchets in
+`test_combat_ui_structure.py` that already fail at HEAD (DI-169).
+
 ### Step 2. Move the files
 
 One commit holding only the moves and what they need to pass:
@@ -473,7 +484,7 @@ Commit Step 2 apart from Step 3, so the move commit shows only renames.
 
 ## Status
 
-- [ ] Step 1. Prepare, without moving anything
+- [x] Step 1. Prepare, without moving anything (2026-12-19)
 - [ ] Step 2. Move the files
 - [ ] Step 3. Rewrite every reference to a test's path
 - [ ] Step 4. Keep it that way
@@ -485,21 +496,30 @@ Commit Step 2 apart from Step 3, so the move commit shows only renames.
 2. Shared helpers, `conftest.py` and `snapshots/` stay at the top of
    `tests/`.
 3. Moves are `git mv`, in a commit of their own.
+4. **The prefix the folder already says is dropped** (2026-12-19):
+   `combat/ui/arena/test_walls.py`, not
+   `combat/ui/arena/test_combat_ui_arena_walls.py`. The folder carries that
+   part of the name, and Step 3 rewrites every reference from the same map
+   either way. A prefix stays only for a clash in the same folder
+   (`test_spell_summons.py` beside `test_summons.py`) or a name that would say
+   less without it (`test_arena.py`, `test_fight.py`, `test_picker_rows.py`).
+   `-k arena_walls` stops matching; `-k "arena and walls"` or the path works.
+5. **`tests/combat/fight/` stays flat** (2026-12-19). `Combat/Fight/` is one
+   flat package, and the test folder is named after the code; split the tests
+   when the code is split, in the same change.
+6. **`tests/combat/picker/`, not `content_effects/`** (2026-12-19). Almost all
+   of these tests check the rows the Custom Effect picker builds from content
+   (`now_rows`, `later_steps`, `extension_rows`, `items`, the feature, spell and
+   monster `combat_effects` tests), which is `Combat/Fight/picker/`.
+   `test_picker_rows.py` moved there from `combat/fight/` (35 files left).
+7. **Renaming `Builds/Tests/` (7 test characters) to `Builds/TestCharacters/`
+   is its own change, after this plan** (2026-12-19). It changes build
+   imports, the build registry and `pytest.ini`'s `norecursedirs`, code
+   outside `tests/`.
 
 ## Open questions
 
-1. **Drop the prefixes the folder already says?** Recommended: yes
-   (`combat/arena/test_walls.py`). The cost: anyone who remembers
-   `test_arena_walls` has to look again once, and `-k arena_walls` stops
-   matching (`-k "arena and walls"` or the path works).
-2. **`tests/combat/fight/` gets 36 files.** Split it further (attacks and
-   damage, conditions and saves, resources and rests, wild shape)? Recommended:
-   not now; split it when it gets in the way.
-3. **`content_effects` as a name.** These tests check what content
-   (features, spells, items, monsters) does in a fight through
-   `combat_effects()`. A better name is welcome.
-4. **`Builds/Tests/`** holds test characters, not tests. Rename it (to
-   `Builds/TestCharacters/`?) in a separate change? Out of scope here.
+(none)
 
 ## Revisions
 

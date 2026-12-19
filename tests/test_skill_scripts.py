@@ -6,11 +6,11 @@ Skills point agents at these scripts as the source of truth, so a script that si
 
 import subprocess
 import sys
-from pathlib import Path
 
 import pytest
+from tests._paths import REPO_ROOT
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = REPO_ROOT
 SKILLS = ROOT / ".claude" / "skills"
 SCRIPTS = sorted(SKILLS.glob("*/*.py"))
 

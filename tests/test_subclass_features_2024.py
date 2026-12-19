@@ -65,19 +65,13 @@ from CharacterContent.Features.SubClassFeatures.Ranger import RangerFeyWandererF
 from CharacterContent.Features.SubClassFeatures.Rogue import RogueAssassinFeatures
 from CharacterContent.Items import Armor
 from Core.Weapons import WeaponProficiency
-from tests._grants import apply_level, grant
+from tests._grants import (
+    apply_features,
+    apply_level,
+    cleric_with_channel_divinity,
+)
 from Model.CharacterSources import CharacterSources
 from CharacterContent.Spells import SpellClasses as Spells
-
-
-def apply_features(character, features, armors=()):
-    """`character` with `features` (and `armors`) granted, validated."""
-    sources = character.sources
-    # Armor first on purpose: effects may apply in any order.
-    for effect in [*armors, *features]:
-        sources.add_effect(effect)
-    return Character(sources).validate()
-
 
 # ---------------------------------------------------------------------------
 # Always-prepared subclass spells: grant levels and spell names, transcribed
@@ -96,19 +90,6 @@ def _names_and_levels(data):
 # ---------------------------------------------------------------------------
 
 
-def _cleric_data_with_channel_divinity():
-    # ClericWarLevel3/ClericKnowledgeLevel3.add_features() extend the Cleric's
-    # base Channel Divinity feature (extend_feature), so it must already be on
-    # the accumulator - exactly as ClassBuilder.create() guarantees by running
-    # base-class-level features (which add Channel Divinity at Cleric level 2)
-    # before subclass-level features.
-    from CharacterContent.Features.ClassFeatures.Cleric import ClericFeatures
-
-    sources = CharacterSources(spell_casting_ability=Ability.WISDOM)
-    grant(sources).add_feature(ClericFeatures.ChannelDivinity())
-    return sources
-
-
 class TestClericDomainSpellLevels:
     def test_war_domain_spell_counts_by_level(self):
         # SourceTexts/SubclassTexts2024/war_domain.txt - War Domain Spells table:
@@ -119,7 +100,7 @@ class TestClericDomainSpellLevels:
         # (no 13/17 tier for War Domain)
         from CharacterContent.Classes.SubClasses2024 import ClericWar
 
-        sources = _cleric_data_with_channel_divinity()
+        sources = cleric_with_channel_divinity()
         apply_level(ClericWar.ClericWarLevel3(), sources)
         assert len(Character(sources).spells) == 4
         apply_level(ClericWar.ClericWarLevel5(), sources)
@@ -136,7 +117,7 @@ class TestClericDomainSpellLevels:
         # Spike) - twice as many as most other domains' level-3 row.
         from CharacterContent.Classes.SubClasses2024 import ClericKnowledge
 
-        sources = _cleric_data_with_channel_divinity()
+        sources = cleric_with_channel_divinity()
         apply_level(
             ClericKnowledge.ClericKnowledgeLevel3(Skill.ARCANA, Skill.HISTORY), sources
         )
@@ -151,7 +132,7 @@ class TestClericDomainSpellLevels:
         # (no 13/17 tier for Life Domain)
         from CharacterContent.Classes.SubClasses2024 import ClericLife
 
-        sources = _cleric_data_with_channel_divinity()
+        sources = cleric_with_channel_divinity()
         apply_level(ClericLife.ClericLifeLevel3(), sources)
         assert len(Character(sources).spells) == 4
         apply_level(ClericLife.ClericLifeLevel5(), sources)
@@ -804,7 +785,7 @@ class TestArcanaUnleashedSubclasses:
         # 9: Bigby's Hand, Teleportation Circle
         from CharacterContent.Classes.SubClasses2024 import ClericArcana
 
-        sources = _cleric_data_with_channel_divinity()
+        sources = cleric_with_channel_divinity()
         apply_level(
             ClericArcana.ClericArcanaLevel3(
                 Skill.ARCANA, Spells.FireBolt, Spells.MageHand

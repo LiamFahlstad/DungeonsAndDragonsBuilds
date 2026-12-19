@@ -9,9 +9,9 @@ entry without the way to the table: build that first (or say in the plan why
 there is none, as for the free d20 roller)."""
 
 import ast
-from pathlib import Path
+from tests._paths import REPO_ROOT
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = REPO_ROOT
 FOLDERS = ("Combat/CombatUIQt", "Combat/Effects", "Combat/Fight")
 
 # The functions that roll dice, or roll them for their caller.

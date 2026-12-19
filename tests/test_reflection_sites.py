@@ -24,9 +24,9 @@ parameter, or convert the value where it enters instead. A computed name
 listed."""
 
 import ast
-from pathlib import Path
+from tests._paths import REPO_ROOT
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = REPO_ROOT
 FOLDERS = (
     "Combat",
     "Model",

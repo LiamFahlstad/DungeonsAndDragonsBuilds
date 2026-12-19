@@ -4,7 +4,6 @@ Dwarven Resilience, Dwarven Toughness, Stonecunning; Orc: Darkvision 120
 ft., Adrenaline Rush, Relentless Endurance), as a player character does."""
 
 import importlib.util
-from pathlib import Path
 
 import pytest
 
@@ -37,6 +36,7 @@ from Model.Creatures.MonsterAbilities import (
     Stonecunning,
 )
 from Presentation.MonsterSheetWriter import SheetCreatures, monster_sheet_html
+from tests._paths import REPO_ROOT
 
 DWARF = CreatureSpecies(Species.DWARF, "Brom", use_article=False)
 ORC = CreatureSpecies(Species.ORC, "Grukk", use_article=False)
@@ -188,10 +188,7 @@ def test_a_dwarf_that_writes_what_its_species_gives_is_refused(written):
 
 
 def _check_monster_script():
-    path = (
-        Path(__file__).resolve().parents[1]
-        / ".claude/skills/balance-monster/check_monster.py"
-    )
+    path = REPO_ROOT / ".claude/skills/balance-monster/check_monster.py"
     spec = importlib.util.spec_from_file_location("check_monster", path)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)

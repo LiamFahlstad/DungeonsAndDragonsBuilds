@@ -16,7 +16,6 @@ once everything has applied. These tests pin that down.
 
 import ast
 import itertools
-import pathlib
 import random
 
 import pytest
@@ -72,6 +71,7 @@ from Model.Ledger.LedgerWriter import LedgerWriter
 from tests._grants import grant
 from Model.Character import Character
 from CharacterContent.Spells import SpellClasses as Spells
+from tests._paths import REPO_ROOT
 
 
 def _source_bonus(character, skill, source):
@@ -583,7 +583,7 @@ def test_nothing_outside_the_model_reaches_into_the_record():
     # answers from. Content that reached it could read stats mid-evaluation
     # again; the sheet, combat or a build that reached it would bypass the
     # Character's queries.
-    root = pathlib.Path(__file__).resolve().parent.parent
+    root = REPO_ROOT
     offenders = []
     for path in root.rglob("*.py"):
         relative = path.relative_to(root)

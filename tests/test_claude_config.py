@@ -11,10 +11,11 @@ import sys
 from pathlib import Path
 
 import pytest
+from tests._paths import REPO_ROOT
 
 yaml = pytest.importorskip("yaml")
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = REPO_ROOT
 AGENTS = ROOT / ".claude" / "agents"
 SKILLS = ROOT / ".claude" / "skills"
 MODELS = {"sonnet", "opus", "haiku", "fable", "inherit"}
