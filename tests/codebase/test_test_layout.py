@@ -41,24 +41,26 @@ def test_every_folder_with_tests_is_a_package():
     assert missing == [], f"add an empty __init__.py to: {missing}"
 
 
+def _is_test_module(name: str) -> bool:
+    """`tests.combat.fight.test_auras`: a test file, not a helper."""
+    return name.startswith("tests.") and name.rsplit(".", 1)[-1].startswith("test_")
+
+
+def _imported_modules(tree: ast.AST):
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.module:
+            yield node.lineno, node.module
+        elif isinstance(node, ast.Import):
+            for alias in node.names:
+                yield node.lineno, alias.name
+
+
 def test_no_test_imports_another_test_file():
-    offenders = []
-    for path in _test_files():
-        tree = ast.parse(path.read_text(encoding="utf-8"))
-        for node in ast.walk(tree):
-            if isinstance(node, ast.ImportFrom) and node.module:
-                names = [node.module]
-            elif isinstance(node, ast.Import):
-                names = [alias.name for alias in node.names]
-            else:
-                continue
-            for name in names:
-                if name.startswith("tests.") and name.rsplit(".", 1)[-1].startswith(
-                    "test_"
-                ):
-                    offenders.append(
-                        f"{path.relative_to(REPO_ROOT).as_posix()}:{node.lineno} {name}"
-                    )
-    assert offenders == [], (
-        f"{offenders}: move what they share into a helper at the top of tests/"
-    )
+    offenders = [
+        f"{path.relative_to(REPO_ROOT).as_posix()}:{line} {name}"
+        for path in _test_files()
+        for line, name in _imported_modules(ast.parse(path.read_text(encoding="utf-8")))
+        if _is_test_module(name)
+    ]
+    message = "move what they share into a helper at the top of tests/"
+    assert offenders == [], f"{offenders}: {message}"
