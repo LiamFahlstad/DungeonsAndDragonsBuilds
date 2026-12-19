@@ -3,7 +3,7 @@
 Reads the hook input JSON from stdin. Only an edit to `.claude/agents/**/*.md` or
 `.claude/skills/<skill>/SKILL.md` triggers a rebuild; anything else exits immediately. The index
 (.claude/skills/agent-index/SKILL.md) is generated from frontmatter, so keeping it current
-automatically means it can never drift. tests/test_claude_config.py catches the cases this hook
+automatically means it can never drift. tests/tooling/test_claude_config.py catches the cases this hook
 can't see, such as files moved with git mv or edited outside Claude.
 """
 

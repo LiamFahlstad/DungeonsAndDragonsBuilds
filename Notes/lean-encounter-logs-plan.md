@@ -111,7 +111,7 @@ the plan (the user, 2026-12-06):
   renames a class. Phase 2's script lists the fights in progress that
   have a monster it can't find. They hold no codec code (no
   `to_dict`/`from_dict`), so phase 3 doesn't touch them.
-- **`tests/test_monster_effect_text.py`**: its tests of reading old logs
+- **`tests/combat/monsters/test_effect_text.py`**: its tests of reading old logs
   (`upgrade_ability_keys`, `MonsterAbility.from_dict`, roughly lines
   270-410) stay through phases 1 and 2 and are deleted in phase 3. Its
   tests of an ability's text against its effects stay.
@@ -150,8 +150,8 @@ edits a monster's AC between save and reopen and sees the new AC); the
 log of a saved fight has no `traits`/`actions`/... keys; the old-log tests
 still pass.
 
-**Done** (2026-12-06; tests in `tests/test_lean_encounter_logs.py`, plus
-summon carry-over and reopen tests in `tests/test_combat_ui_summons.py`).
+**Done** (2026-12-06; tests in `tests/combat/encounters/test_lean_encounter_logs.py`, plus
+summon carry-over and reopen tests in `tests/combat/ui/test_summons.py`).
 How it was built, and what was decided on the way:
 
 - **Where things live.** `Combat/Fight/rebuild.py` (new): `Definitions`
@@ -397,7 +397,7 @@ combat UI sweep is clean.
 - 2026-12-06: proposed. Same day: HP, conditions, death saves, slots and
   stats replayed from events (not saved); summons rebuilt from definitions;
   MonsterAbilities.py, monster_actions.py, the monster files and
-  test_monster_effect_text.py added ("Files in the plan").
+  tests/combat/monsters/test_effect_text.py added ("Files in the plan").
 - 2026-12-06: phase 1 done (see its "Done" notes): `from` with a `start`
   for carried and GM-set starting state, `max_hp` there rather than in the
   record, the fight-state keys derived from `combatant.py`'s `FightState`

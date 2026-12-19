@@ -5,7 +5,7 @@ description: Exploratory testing of the PyQt6 combat UI through the real CombatA
 
 # Explore the combat UI
 
-Unit tests in `tests/test_combat_ui_*.py` pin down single operations. This skill finds what they miss: **combinations** (cast, then undo, then next turn; damage on a concentrating Wild Shaped druid; a summon whose owner drops), **state that drifts** (Undo that leaves a line in the log, a reopened fight that forgets something), and **terminal noise** (Qt style sheet, font or geometry warnings).
+Unit tests in `tests/combat/ui/` pin down single operations. This skill finds what they miss: **combinations** (cast, then undo, then next turn; damage on a concentrating Wild Shaped druid; a summon whose owner drops), **state that drifts** (Undo that leaves a line in the log, a reopened fight that forgets something), and **terminal noise** (Qt style sheet, font or geometry warnings).
 
 ## The harness: `explore.py`
 

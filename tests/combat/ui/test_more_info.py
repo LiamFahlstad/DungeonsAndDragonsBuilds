@@ -3,7 +3,7 @@ against tests/snapshots/combat_ui_more_info.json: the widget tree it builds
 for each kind of combatant, and what each expandable section shows when
 toggled. A change meant to alter the dialog regenerates it on purpose:
 
-    UPDATE_SNAPSHOTS=1 pytest tests/test_combat_ui_more_info.py
+    UPDATE_SNAPSHOTS=1 pytest tests/combat/ui/test_more_info.py
 """
 
 from functools import cache

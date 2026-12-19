@@ -8,14 +8,14 @@ also how a prepared encounter log stores its starting combatants
 (Combat/Fight/summoning.py). combatant_from_character() builds a player's from their
 Character. The Character itself rides along under "_stat_block", so anything
 the dict doesn't hold is asked of it. Nothing here imports Qt, so it can be tested and
-snapshotted (tests/test_combatant_snapshots.py).
+snapshotted (tests/combat/fight/test_combatant_snapshots.py).
 
 Combat state (current HP, conditions, spent slots) lives in the dict, never
 on the Character, which doesn't change.
 
 Every key the dicts may hold is declared, typed and explained in
 Combat/Fight/combatant.py (Combatant); a new key is declared there first
-(tests/test_combatant_keys.py checks).
+(tests/combat/fight/test_combatant_keys.py checks).
 """
 
 import Core.Definitions as Definitions

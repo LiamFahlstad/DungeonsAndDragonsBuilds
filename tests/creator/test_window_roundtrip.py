@@ -1,7 +1,7 @@
 """Loading a build into the Character Creator's window keeps its subclass
 starter arguments (DI-144).
 
-tests/test_creator_roundtrip.py checks Loader -> CodeGen without the window.
+tests/creator/test_roundtrip.py checks Loader -> CodeGen without the window.
 This goes through the window: apply_spec fills the editors, to_spec reads
 them back. A build whose subclass takes more than `skills` (every Monk
 subclass, for its unarmed_strike ability) once came back with the editors'

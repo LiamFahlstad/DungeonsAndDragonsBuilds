@@ -45,8 +45,8 @@ Whoever works on the painter updates it **in the same change** as the code:
 
 **Keep the overhead low (the user, 2026-11-10).** After a step run the
 painter's and the arena's own tests (`./run_tests.sh -q
-tests/test_arena_terrain.py tests/test_combat_ui_map_painter.py
-tests/test_arena.py tests/test_combat_ui_arena.py`), and the rest of
+tests/combat/arena/test_terrain.py tests/combat/ui/arena/test_map_painter.py
+tests/combat/arena/test_arena.py tests/combat/ui/arena/test_arena_ui.py`), and the rest of
 `tests/test_combat_ui_*.py` when the window's layout changes. Nothing here
 changes a character sheet.
 

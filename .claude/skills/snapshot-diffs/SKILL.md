@@ -5,7 +5,7 @@ description: Read what actually changed when a golden snapshot test fails (test_
 
 # Snapshot diffs
 
-`tests/test_build_snapshots.py` pins every registered and example build (143 of them) to two goldens:
+`tests/presentation/test_build_snapshots.py` pins every registered and example build (143 of them) to two goldens:
 
 - `tests/snapshots/build_stats.json`: every computed stat. The test prints changed keys, but per-ability and per-skill stats are bare lists in enum order (`skills: [5, 3, ...]`).
 - `tests/snapshots/sheet_hashes.json`: one sha256 per rendered page. The test can only say *which* pages changed.

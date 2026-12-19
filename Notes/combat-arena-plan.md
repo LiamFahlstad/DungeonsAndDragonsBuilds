@@ -73,8 +73,8 @@ Whoever works on the arena updates it **in the same change** as the code:
 **Keep the overhead low (the user, 2026-11-10).** Run only the arena's own
 test files after a step (`./run_tests.sh -q tests/test_arena*.py
 tests/test_combat_ui_arena*.py`), and the attack and dialog tests
-(`tests/test_combat_ui_attack_roll.py tests/test_combat_ui_custom_effect.py
-tests/test_effect_modifiers.py`) when a step changes how a roll is made. No step here changes a character sheet, so the
+(`tests/combat/ui/test_attack_roll.py tests/combat/ui/test_custom_effect.py
+tests/combat/effects/test_effect_modifiers.py`) when a step changes how a roll is made. No step here changes a character sheet, so the
 character-creation tests and snapshots don't need to run. No reviewer or
 verification passes per step unless asked.
 
@@ -359,7 +359,7 @@ shows the same label, so a range can be checked without switching.
 `Cell`, `GridShape` and `SquareGrid`, `DistanceRule` and `ManhattanRule`,
 `RULES` and `rule_named`.
 
-Tests (`tests/test_arena_geometry.py`, new): Manhattan's distances (a
+Tests (`tests/combat/arena/test_geometry.py`, new): Manhattan's distances (a
 straight line, a diagonal costs 2, symmetric, 0 to itself), feet at 5 ft.
 cells, four neighbours (the map's edge is the arena's job, so `neighbours`
 gives all four and step 2 filters), `cell_at` of `center` gives the cell
@@ -375,7 +375,7 @@ First fix DI-084 (the conditions' Speed 0 as `Speed(set_to=0)` in
 Then `ArenaSettings`, `footprint`, `occupied`, `distance_ft`,
 `walking_speed_ft`, `reachable`, `place_new`, `place_beside`.
 
-Tests (`tests/test_arena.py`, new), on plain combatant dicts: a Large
+Tests (`tests/combat/arena/test_arena.py`, new), on plain combatant dicts: a Large
 creature's distance counts from its nearest cell; an Enlarged Medium creature
 takes 2x2 (reads `size_in_use`); `reachable` with 30 ft. is the Manhattan
 diamond of 6 steps, cut by an enemy in the way, open through an ally, never
@@ -393,7 +393,7 @@ without overlaps; `from_dict({})` gives the defaults.
 - A summon that comes out is placed beside its owner (`place_summons` in
   `summons_mixin._join_fight`) when its owner is on the map.
 
-Tests (`tests/test_combat_ui_arena.py`): a fight saved with positions and
+Tests (`tests/combat/ui/arena/test_arena_ui.py`): a fight saved with positions and
 continued has them back, players' too, and its map; a log without a map gets
 the default one; undo (an `UndoPoint`, until step 6's `_move_combatant`)
 puts a token back with its `moved_ft`, or takes it off the map again;
@@ -405,7 +405,7 @@ The grid and tokens drawn, the token rows function, clicks wired to selection.
 Look at it with the `run-apps` skill's offscreen screenshot (`combat --arena`,
 added for this).
 
-Tests (`tests/test_combat_ui_arena.py`): starting the fight puts everyone on
+Tests (`tests/combat/ui/arena/test_arena_ui.py`): starting the fight puts everyone on
 the map, the sides apart and nobody overlapping; token letters; token rows
 carry the turn, the selection, 0 HP, hidden and Large footprints, and leave
 out whoever isn't on the map; left and right clicks (with Ctrl) select and
@@ -427,7 +427,7 @@ Drag and click-to-move through `_move_combatant`; the shaded reach; the
 over-speed warning (Q2); the move's log line, if any (Q3); the "Not on the
 map" strip.
 
-Tests (`tests/test_combat_ui_arena.py`, `tests/test_arena.py`): a drag
+Tests (`tests/combat/ui/arena/test_arena_ui.py`, `tests/combat/arena/test_arena.py`): a drag
 shades the reach with its costs and moves the token, logs a GM-only line
 with no action and leaves less reach for the next; a move is one undo step;
 a click on an empty cell moves the source (and asks for one without);
@@ -464,7 +464,7 @@ selecting and targeting in both views, whose turn it is highlighted as on
 the cards, Ctrl+Z after a move, the move's line with where from and to and
 what's left, and moving by a click on the token and a click on a cell.
 
-Tests (`tests/test_combat_ui_arena.py`, `tests/test_arena_geometry.py`):
+Tests (`tests/combat/ui/arena/test_arena_ui.py`, `tests/combat/arena/test_geometry.py`):
 Wrath of Durmor's Greypaw and Harat are on the party's side and start on
 the left, also from a log prepared before the mark; a click picks a token
 up and a click on a cell moves it, a second click puts it down, another
@@ -503,7 +503,7 @@ targets are then automatically selected if they are within area."
   same pick; Esc, G, a right click or Cancel going back with the targets
   as they were.
 
-Tests (`tests/test_arena_areas.py`, `tests/test_combat_ui_arena_areas.py`):
+Tests (`tests/combat/arena/test_areas.py`, `tests/combat/ui/arena/test_areas.py`):
 the areas real spell and stat-block texts state, and none for a single
 target; each shape's cells on squares (the Manhattan Sphere's diamond, the
 Cone's 1-3-3, a Line from the source's edge, a Cube centred or against the
@@ -557,7 +557,7 @@ area view."
   the turn column's reminders (`_turn_start_notes`). Both are GM-only log
   lines. The hover names the areas on a cell ("25 ft. · Moonbeam").
 
-Tests (`tests/test_arena_lasting.py`, `tests/test_combat_ui_arena_lasting.py`):
+Tests (`tests/combat/arena/test_lasting.py`, `tests/combat/ui/arena/test_lasting.py`):
 an aimed area keeps its cells as its caster walks off, an Emanation follows
 and leaves its caster out, nothing drawn with the caster off the map, who is
 in one by any cell, who entered; which picks are kept by default; Moonbeam
@@ -593,7 +593,7 @@ read what it does, etc."
   empty cell outside it, Close or Esc deselects it; an area that ends
   takes its selection with it.
 
-Tests (`tests/test_arena_lasting.py`, `tests/test_combat_ui_arena_lasting.py`):
+Tests (`tests/combat/arena/test_lasting.py`, `tests/combat/ui/arena/test_lasting.py`):
 keys, finding by key or by names, time left; a real click selecting
 Moonbeam with the panel's title and rules text and the source unchanged;
 the three ways to deselect; overlapping areas taking turns; the colour
@@ -625,10 +625,10 @@ are about moving, so the map counts them.
   "Disengaged" with the Disengage badge, or notes Flyby. A player's
   `dashes` is kept with a fight in progress (`PLAYER_FIGHT_KEYS`).
 
-Tests: `tests/test_combat_ui_standard_actions.py` (the Dash on the map,
+Tests: `tests/combat/ui/test_standard_actions.py` (the Dash on the map,
 two Dashes, the reminder, Disengage, a used Reaction, a 10-foot reach, a
 Dash ending with its badge, Undo), and a continued fight keeping a
-player's Dash (`tests/test_combat_ui_reopen_state.py`).
+player's Dash (`tests/combat/ui/test_reopen_state.py`).
 
 ### Step 14: Opportunity Attacks made in the UI (2026-11-15)
 
@@ -652,7 +652,7 @@ only reminded of them; now each can be made.
   prompts), and an enemy's other buttons stay after it spends its Reaction
   on one (the dialog then says the Reaction is used).
 
-Tests: `tests/test_combat_ui_opportunity_attacks.py`.
+Tests: `tests/combat/ui/test_opportunity_attacks.py`.
 
 ### Step 15: moving by what a creature has (2026-11-16)
 
@@ -685,7 +685,7 @@ everything that changes them.
   map, spends `stand_up_ft` (half its Speed rounded down, or a feature's
   less) as moved, a GM-only line (Decision 27).
 
-Tests: `tests/test_arena_movement.py`, `tests/test_combat_ui_arena_movement.py`.
+Tests: `tests/combat/arena/test_movement.py`, `tests/combat/ui/arena/test_movement.py`.
 
 ### Step 16: "within 5 feet" counted from the map (2026-11-16)
 
@@ -715,8 +715,8 @@ its roll), a monster's action button (one target) and the Attack roll field
 (the log's "(critical hit)", and a Critical Hit's two death save failures at
 0 HP). A counted Critical Hit doubles the dice as a natural 20 does.
 
-Tests: `tests/test_combat_ui_arena_within_5_feet.py`, and the distance cases
-in `tests/test_combat_modifiers.py`.
+Tests: `tests/combat/ui/arena/test_within_5_feet.py`, and the distance cases
+in `tests/combat/effects/test_combat_modifiers.py`.
 
 ### Step 17: Teleport and Pushed moves (2026-11-16)
 
@@ -758,7 +758,7 @@ it may be a creature squeezing through what the map doesn't know, and a
 teleport is now one key away. The reach shaded while a token is held is
 still the walk's.
 
-Tests: `tests/test_combat_ui_arena_forced_moves.py` (a walk still provoking
+Tests: `tests/combat/ui/arena/test_forced_moves.py` (a walk still provoking
 and spending, a teleport and a push spending nothing and provoking nothing,
 no Speed warning, one undo step each, refused on someone and on a wall, a
 hazard reminded of, the keys, and real Shift-drag and Alt-click).
@@ -773,9 +773,9 @@ starting cells placing someone (`_place_on_arena`). Saving a map mid-fight
 keeps it (`_use_painted_map`). `_attacker_distance_ft` gives None until it's
 set, so the rules step 16 counts stay notes on a fight played on the cards.
 
-Tests: `tests/test_combat_ui_arena_within_5_feet.py` (before use, a move
+Tests: `tests/combat/ui/arena/test_within_5_feet.py` (before use, a move
 puts it in use and Undo takes it back, painted starts, the log and map
-file), `tests/test_combat_ui_map_painter.py` (a fight on a painted map is
+file), `tests/combat/ui/arena/test_map_painter.py` (a fight on a painted map is
 in use, and keeps that when continued).
 
 ### Step 19: cover from the map (2026-11-16)
@@ -815,7 +815,7 @@ doesn't reach round a wall; only the terrain blocks an area.
   a ledge is behind a low wall as one on the ground is; the hover doesn't
   show cover, only the target label.
 
-Tests: `tests/test_arena_cover.py`, `tests/test_combat_ui_arena_cover.py`.
+Tests: `tests/combat/arena/test_cover.py`, `tests/combat/ui/arena/test_cover.py`.
 
 ### Step 20: reach and range (2026-11-16)
 
@@ -850,7 +850,7 @@ pick is made, so they count the pick's range.
   aren't read (Q15); a weapon of the repo's own with Range and no table
   entry has no range known.
 
-Tests: `tests/test_arena_ranges.py`, `tests/test_combat_ui_arena_ranges.py`.
+Tests: `tests/combat/arena/test_ranges.py`, `tests/combat/ui/arena/test_ranges.py`.
 
 ### Step 21: pushes from the Use / Cast dialog (2026-11-18)
 
@@ -899,8 +899,8 @@ Martial Arts Dexterity counts). The combat-effects skill's rubric has
   to" pushes the whole way (Decision 33); a push off a ledge doesn't count
   falling; Grapple isn't a row yet (Later 4; step 22 added it).
 
-Tests: `tests/test_arena_pushes.py`, `tests/test_combat_ui_arena_pushes.py`;
-the picker rows' goldens (`tests/test_picker_rows.py`) have the Shove rows.
+Tests: `tests/combat/arena/test_pushes.py`, `tests/combat/ui/arena/test_pushes.py`;
+the picker rows' goldens (`tests/combat/picker/test_picker_rows.py`) have the Shove rows.
 
 ### Step 22: grapples on the map (2026-11-18)
 
@@ -946,7 +946,7 @@ Grappled, the escape DC in its note).
   except by releasing first; "one grapple per hand" isn't counted; a
   dragged creature carried up a climb costs nothing more.
 
-Tests: `tests/test_arena_grapples.py`, `tests/test_combat_ui_arena_grapples.py`;
+Tests: `tests/combat/arena/test_grapples.py`, `tests/combat/ui/arena/test_grapples.py`;
 the picker rows' goldens have the Grapple row.
 
 ### Step 23: the path walked (2026-11-18)
@@ -989,8 +989,8 @@ spender's other Opportunity Attack and Reactive Strike buttons.
   aren't read (stat blocks don't name feats); the buttons still don't
   check that the attacker can see the walker.
 
-Tests: `tests/test_arena_paths.py`, `tests/test_combat_ui_arena_paths.py`;
-`tests/test_combat_ui_standard_actions.py`'s walk round a corner now
+Tests: `tests/combat/arena/test_paths.py`, `tests/combat/ui/arena/test_paths.py`;
+`tests/combat/ui/test_standard_actions.py`'s walk round a corner now
 provokes (Decision 35).
 
 ### Step 24: areas that stay, acting (2026-11-18)
@@ -1066,14 +1066,14 @@ where it was, with no dialog.
   "over barriers up to 5 feet tall" are the GM's; its area is read as 20
   feet (DI-096, fixed in step 25); walls (Later 6, step 25).
 
-Tests: `tests/test_arena_lasting.py` (the timing and move readers on the
-spells' wording, the button's text), `tests/test_combat_ui_arena_area_prompts.py`
+Tests: `tests/combat/arena/test_lasting.py` (the timing and move readers on the
+spells' wording, the button's text), `tests/combat/ui/arena/test_area_prompts.py`
 (Moonbeam's button costing nothing, Undo taking it back, its turn-end and
 not turn-start, Web's turn start and its Restrained held by concentration,
 an area that ended, an upcast one, Spirit Guardians through its area with
 its damage row, an Emanation teleported onto someone, Move with its
 Action, past its reach and cancelled, Flaming Sphere's Bonus Action, no
-Move around a caster); `tests/test_combat_ui_arena_lasting.py`'s
+Move around a caster); `tests/combat/ui/arena/test_lasting.py`'s
 reminders test now has Moonbeam's turn start as a log line only.
 
 ### Step 25: walls (2026-11-18)
@@ -1170,13 +1170,13 @@ is its cell and the four beside it.
   50 feet); its height isn't counted (a flier going over it is the GM's,
   as flying is Later 7); "only once per turn" is as step 24 left it.
 
-Tests: `tests/test_arena_walls.py` (each wall's reading, its ring and
+Tests: `tests/combat/arena/test_walls.py` (each wall's reading, its ring and
 side, Flaming Sphere's and a light's readings, a wall's cells and length,
 a diagonal one shutting a corner in, a ring, a painted wall not cutting
 one, sides and their names, the damaging side's reach, who ends a turn by
 it, a wall's cover origin, each wall's terrain, Wall of Force blocking,
 covering and stopping a Fireball without changing the map, what's painted
-under a wall staying), `tests/test_combat_ui_arena_walls.py` (the two
+under a wall staying), `tests/combat/ui/arena/test_walls.py` (the two
 clicks and the bar's text, Wall of Force's reach, cover, target label and
 a walk that can't get round, the saved fight with no wall in its terrain,
 Ctrl+C and Undo, Wall of Fire's third click with a click on its line
@@ -1256,12 +1256,12 @@ log (`PLAYER_FIGHT_KEYS`).
   is used, as before, and climbing a wall isn't possible; rough water's
   Athletics check is the GM's.
 
-Tests: `tests/test_arena_speeds.py` (speeds from fields, speed text and
+Tests: `tests/combat/arena/test_speeds.py` (speeds from fields, speed text and
 Movements, hover, "equal to its Speed", Grappled making each 0, the speed
 moved by, the glossary's switching example, a Dash, flying's, swimming's
 and burrowing's costs, water swum with an enemy in it, staying in the
 water, altitude in a distance, each reason to fall and hovering, Fly
-gone, the dice), `tests/test_combat_ui_arena_speeds.py` (the bar's
+gone, the dice), `tests/combat/ui/arena/test_speeds.py` (the bar's
 speeds and none for one speed, a flight's reach, line and Undo, flying up
 spending movement and counting into the distance and the token, landing
 before walking, a Prone eagle falling once, the Fly spell's Fly Speed and
@@ -1303,14 +1303,14 @@ skill says how to write a distance in a `when`.
   a distance to something that isn't a creature (the manifestation, a
   point) stays a question.
 
-Tests: `tests/test_arena_trigger_distances.py` (settle_when's readings,
+Tests: `tests/combat/arena/test_trigger_distances.py` (settle_when's readings,
 Fire Shield from 5 ft. by itself, from 10 not at all, off the map asked;
 Hellish Rebuke's "can see" with the distance, past 60 feet, off the map;
 Dark One's Blessing for another's knockout within 10, past it, off the
 map, and the Warlock's own at any distance; the gate's checks),
-`tests/test_combat_ui_arena_trigger_distances.py` (the Ogre's Greatclub
+`tests/combat/ui/arena/test_trigger_distances.py` (the Ogre's Greatclub
 from beside Edmund burning it without a question, and from 10 ft. not);
-`tests/test_hit_point_triggers.py`'s Dark One's Blessing trigger.
+`tests/combat/triggers/test_hit_point_triggers.py`'s Dark One's Blessing trigger.
 
 ### Step 28: light and senses (2026-11-18)
 
@@ -1360,7 +1360,7 @@ Darkvision 60 ft.".
   Obscured (Perception only) and whether eyes see past Total Cover stay
   the GM's (Decision 50).
 
-Tests: `tests/test_arena_senses.py` (reading a kept area's text and the
+Tests: `tests/combat/arena/test_senses.py` (reading a kept area's text and the
 senses; who sees whom off the map, in the light, in painted Darkness with
 and without Darkvision in range, partly lit, from the dark, in the Darkness
 spell, in a fog, Blinded with and without Blindsight and past Total Cover,
@@ -1369,9 +1369,9 @@ Blindsight and See Invisibility, Faerie Fire; Invisible's whens settled
 both ways, the dark's Blinded Advantage and Disadvantage, both cancelling,
 Blinded not counted twice, Faerie Fire's Advantage, Dodge; the close-combat
 rule; Hellish Rebuke's "you can see it"),
-`tests/test_combat_ui_arena_senses.py` (the Pirate's claws on the Tiger in
+`tests/combat/ui/arena/test_senses.py` (the Pirate's claws on the Tiger in
 the light, in Darkness, Invisible, and before the map is in use);
-`tests/test_arena_ranges.py`'s Blinded enemy close by, now settled.
+`tests/combat/arena/test_ranges.py`'s Blinded enemy close by, now settled.
 
 ### Later (not scheduled)
 
@@ -2224,7 +2224,7 @@ Each has a *Suggestion*: what gets built if nobody says otherwise.
   every hit prompt, not only the walk's, so undoing a hit takes its
   trigger buttons (Hill's Tumble) back too, which step 14's Not done
   asked for the Opportunity Attacks. *Found:* a walk round a creature's
-  corner, which `tests/test_combat_ui_standard_actions.py` had as "stays
+  corner, which `tests/combat/ui/test_standard_actions.py` had as "stays
   in reach" from its two ends, leaves a 5-foot reach on the Manhattan
   grid on the way (Decision 35); that test file's Tiger is the plain
   one-cell `Combat.Combatants.Tiger`, not the Large stat block.

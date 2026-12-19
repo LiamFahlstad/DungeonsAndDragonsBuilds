@@ -113,7 +113,7 @@ A rule of the game or of the code is written once, and everything that needs it 
 
 ### P14. Layers point down; describe apart from render
 
-Every module belongs to a layer, and imports only point down (`tests/test_layering.py`). Data and rules describe; presentation renders.
+Every module belongs to a layer, and imports only point down (`tests/codebase/test_layering.py`). Data and rules describe; presentation renders.
 - *Smell:* content importing `Combat`; a Qt import in `Combat/Fight/`, `Combat/Effects/` or `Combat/Arena/`; HTML or widget code inside a feature; a view refresh that changes the fight; a `TYPE_CHECKING` block hiding an upward import.
 - *Treatment:* move the code to its layer; the lower layer owns the interface (a Protocol such as `Model/View.py`'s `CharacterView`) and the higher one implements it; rules return results and the UI draws them.
 - *Example:* `Combat/Effects/` and `Combat/Arena/` are Qt-free and imported by the UI, never the other way round. The counter-example: `_refresh_views` lands whoever falls (`_land_fallers`), so drawing the views changes the fight.
@@ -168,13 +168,13 @@ Not every hit is a problem. Each hit is a question: answer it before you add cod
 
 - **Behaviour doesn't change** unless the change says so and lists it: what a player or GM sees, what a fight does, what a log holds, the character sheets. A `repr`, logging text or tool output that nothing reads back may change.
 - **One kind of change per commit.** A pure move (code relocated, names renamed) is separate from a design change, and both are separate from a bug fix. A bug found on the way goes into the discovered-issues log and gets its own change, so a diff never mixes "cleaned" with "fixed".
-- **Safety net first.** Before a refactor, pick what proves it changed nothing by accident: the goldens (`tests/test_picker_rows.py`, the build snapshots), a scratchpad script that dumps the code's outputs before and after, and the tests that cover it.
+- **Safety net first.** Before a refactor, pick what proves it changed nothing by accident: the goldens (`tests/combat/picker/test_picker_rows.py`, the build snapshots), a scratchpad script that dumps the code's outputs before and after, and the tests that cover it.
 - **Probe type-system designs first.** For anything type-shaped (a generic, a TypedDict union, a frozen dataclass over an ABC), try a tiny file in the scratchpad through Python and pyright before promising it.
 - **Find callers with a pattern for the call** (`\.replace\((\*\*|[a-z_]+=)`), not by excluding the uses that don't match. Rewrite imports with a script that parses them, never a repo-wide regex, and skip `.claude/` and `.git/`.
 - **Callers include the scripts no check covers:** `.claude/skills/*/` scripts and the root `Run*.py` scripts. Neither the tests nor `./typecheck.sh <folder>` reads them, so grep them by hand and run pyright on them by name. A changed return shape (a tuple becoming a record) breaks callers that unpack it (`for a, b in fn(`), and a grep for removed names won't find those.
 - **Import paths:** when a name moves, every importer changes in the same commit (or the package keeps re-exporting it, P10).
 - **Logs and saved files stay readable.** Old encounter logs, party logs and build files must still load. A change to anything written to one says how old ones load, converting once where they are read.
-- **Layering stays:** `tests/test_layering.py` (imports point down; no `TYPE_CHECKING` blocks) and `tests/test_combat_ui_structure.py` keep passing.
+- **Layering stays:** `tests/codebase/test_layering.py` (imports point down; no `TYPE_CHECKING` blocks) and `tests/codebase/test_combat_ui_structure.py` keep passing.
 - **Generated files are never hand-edited:** change their generator.
 - **Verify:** the tests the change touches, `./typecheck.sh <folder>` with no new errors, and the snapshot or goldens identical unless the change lists why not.
 
@@ -186,12 +186,13 @@ The `test-bughunter` agent's prompt has the full method; this is the standard ev
 - **A confirmed bug** becomes `@pytest.mark.xfail(strict=True, reason="BUG: ...")` with the correct expected value, and goes into the discovered-issues log. Never change the expected value to make it pass.
 - **New behaviour comes with a test.** A refactor comes with an unchanged safety net (**Changing existing code safely**, above).
 - **Parametrize a rules table** instead of writing one test per row.
+- **A test lives in the folder that mirrors the code it tests** (`tests/combat/arena/` for `Combat/Arena/`); a test across layers in the highest layer it drives. Its name drops the prefix the folder already says. Shared helpers sit at the top of `tests/`, and a test never imports another test file. `tests/codebase/test_test_layout.py` enforces the folders.
 
 ## Repo conventions
 
 Rules about this codebase rather than clean code in general.
 - **Rulebook numbers** get a name in `Core/Rules.py` (`ALL_LEVELS`, `ability_modifier()`). A number that is one feature's own rule stays in that feature. A presentation number (CSS, a column width) stays where it is used.
-- **The character engine is order-independent.** A feature's `apply()` only records, through the write-only `LedgerWriter` (`Model/Ledger/LedgerWriter.py`); anything that depends on another stat is a formula worked out when it is read. `tests/test_feature_apply_order.py`, `tests/test_order_invariance.py` and `tests/test_part_merge_rules.py` check it.
+- **The character engine is order-independent.** A feature's `apply()` only records, through the write-only `LedgerWriter` (`Model/Ledger/LedgerWriter.py`); anything that depends on another stat is a formula worked out when it is read. `tests/model/test_feature_apply_order.py`, `tests/presentation/test_order_invariance.py` and `tests/model/test_part_merge_rules.py` check it.
 - **Module names follow their folder:** CamelCase in `Core/`, `Model/` and `CharacterContent/`; snake_case in `Combat/`'s packages. A new top-level folder's modules are snake_case (PEP 8). An old module is renamed only when it moves anyway.
 - **Tools:** every new or changed signature is annotated; `./typecheck.sh <folder>` shows no new errors; format only your own files, with `./format_changed.sh`, never the whole repo with `./format.sh`.
 - **Content rules** (`origin=` categories, 2014/2024 subclasses, generated files, `Dice` for amounts, homebrew monster limits) are in CLAUDE.md and the `review-house-rules` skill.

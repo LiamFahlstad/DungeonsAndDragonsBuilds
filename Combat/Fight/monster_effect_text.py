@@ -541,7 +541,7 @@ def read_ability_fields(char: dict, ability: MonsterAbility, section: str) -> di
 def spell_name_in_list(name: str) -> str | None:
     """`name` as the game's spell list has it, or None if it isn't a spell.
     Here rather than in Model/Creatures/MonsterAbilityText.py, which mustn't
-    import CharacterContent (tests/test_layering.py)."""
+    import CharacterContent (tests/codebase/test_layering.py)."""
     return _spell_names().get(name.lower())
 
 

@@ -7,7 +7,7 @@ A living plan, like [combat-effects-plan/](combat-effects-plan/README.md) and
 change as the step, write better solutions into **Revisions**, move answered
 **Open questions** to **Decisions**, and log bugs with the
 `discovered-issues` skill. Keep the overhead low (the user, 2026-11-10): run
-the few test files a step touches, chiefly `tests/test_picker_rows.py`.
+the few test files a step touches, chiefly `tests/combat/picker/test_picker_rows.py`.
 
 ## Goal
 
@@ -75,7 +75,7 @@ Small and low-risk, with no data to migrate.
   where the AC sentence is built. `armor_without_shield` reads the key, and
   old logs keep the text read in their upgrade path.
 
-*Verify:* `tests/test_picker_rows.py`, the arena range and reach tests, and
+*Verify:* `tests/combat/picker/test_picker_rows.py`, the arena range and reach tests, and
 the shield tests. No golden changes.
 
 ## Phase 2: our own `when` strings become fields
@@ -176,7 +176,7 @@ writes fields. Homebrew files get the same fields by hand, or through the
   `_MELEE_SPELL`), written the same way as 4.3's effects. *Done* (R16;
   `attack_kind` is a property, not a field).
 
-*Verify:* regenerate, then `tests/test_picker_rows.py` must not change for
+*Verify:* regenerate, then `tests/combat/picker/test_picker_rows.py` must not change for
 any homebrew monster or catalog row. Also run `monster_score.py` over a CR
 tier before and after: the same scores.
 
@@ -238,14 +238,14 @@ readers, `Scrapers/`, `Combat/Tools/`).
   `CharacterContent/` as well as `Combat/`, with an "authoring" kind for
   readers that run only where content is written.
 
-*Verify:* `tests/test_combat_ui_more_info.py` (its golden changes where a
+*Verify:* `tests/combat/ui/test_more_info.py` (its golden changes where a
 table changes; each change explained), the monster text tests, the feature
 card snapshots (no change from 6.2 or 6.3 unless a card's wording was
-irregular), `tests/test_text_readers.py`.
+irregular), `tests/codebase/test_text_readers.py`.
 
 ## Guard test G
 
-Modelled on `tests/test_roll_sites.py`: `tests/test_text_readers.py` lists
+Modelled on `tests/codebase/test_roll_sites.py`: `tests/codebase/test_text_readers.py` lists
 every `re.` call under `Combat/` (outside `Combat/Tools/`) with its group
 (F: input / log / validation, or a phase it waits on). A new one fails until
 someone lists it, so the pattern can't creep back. Each phase removes its
@@ -348,7 +348,7 @@ entries.
   instead), until Phase 4 gives stat blocks fields. Undescribed features
   get no area (none of the parties' has one); the GM picks the shape in
   the bar, as for a typed effect.
-- **R8. Goldens.** `tests/test_picker_rows.py` now records a row's `area`
+- **R8. Goldens.** `tests/combat/picker/test_picker_rows.py` now records a row's `area`
   and `ignores_cover` (only where set), so a change to a spell's area shows
   up in its diff.
 - **R9. The gaps, written from the rules (2026-11-19).** 22 more spells got
@@ -424,7 +424,7 @@ group D (Phase 4, including `_monster_area` and `ranges.py`'s
   - *Found on the way:* `CombatEffect.from_dict` dropped a trigger's
     `others_within_ft` (Dark One's Blessing), so it was lost on a round
     trip. It's read now, with the new fields. A round-trip test is in
-    `tests/test_arena_trigger_distances.py`.
+    `tests/combat/arena/test_trigger_distances.py`.
   - *2.2:* `AttacksAgainst` and `CriticalHitsAgainst` have `within_ft` /
     `farther_than_ft` (Prone, Paralyzed, Unconscious in
     `RulesConditions.py`). `modifiers.settled_by_distance(modifier, feet)`
@@ -438,7 +438,7 @@ group D (Phase 4, including `_monster_area` and `ranges.py`'s
     the fields instead. Picker goldens changed only in those four rows'
     trigger dicts.
 
-- **R12. Guard test G (2026-11-19).** `tests/test_text_readers.py` lists
+- **R12. Guard test G (2026-11-19).** `tests/codebase/test_text_readers.py` lists
   every `re.` call under `Combat/` (outside `Combat/Tools/`) by the module
   constant or function it's in: 95 entries, each "input", "log",
   "validation", "phase 4", "phase 5" or "later: <what it reads>". Five
@@ -472,7 +472,7 @@ group D (Phase 4, including `_monster_area` and `ranges.py`'s
     the DC - 8 fallback for a stat block that gives only a DC stays.
   - *Parity:* all 554 catalog and homebrew stat blocks have fields equal
     to their text's reading (kept as
-    `tests/test_monster_stat_text.py::test_every_stat_blocks_fields_say_what_its_text_says`,
+    `tests/combat/monsters/test_stat_text.py::test_every_stat_blocks_fields_say_what_its_text_says`,
     which also stops a new homebrew monster from having the text without
     the fields), and a fresh generator run differs from the files by
     exactly as many lines as before. Picker goldens unchanged. Tests that
@@ -513,7 +513,7 @@ group D (Phase 4, including `_monster_area` and `ranges.py`'s
     defaults, as it does `combat_effects`, so a log reads as before. An
     ability dict with none of them is read once as it loads (Q3); for a new
     log's that gives the defaults again, since
-    `tests/test_monster_ability_text.py::test_every_abilitys_fields_say_what_its_text_says`
+    `tests/combat/monsters/test_ability_text.py::test_every_abilitys_fields_say_what_its_text_says`
     holds every catalog and homebrew ability's fields to its text.
   - *Parity:* every picker row, parsed action and turn-start reminder of
     all 554 stat blocks was dumped before and after, and again after a
@@ -598,12 +598,12 @@ group D (Phase 4, including `_monster_area` and `ranges.py`'s
     Cantor. Picker goldens: 7 lines in the 4 homebrew monsters' files
     (`is_described`, two summaries). A fresh generator run writes as many
     effects per tier as the files have.
-  - *Tests:* `tests/test_monster_effect_text.py` (the reader; every
+  - *Tests:* `tests/combat/monsters/test_effect_text.py` (the reader; every
     generated ability's effects equal its text's reading; no catalog,
     homebrew or summon ability with a roll in its text lacks effects; logs;
     the generator). Tests that built monsters from bare text now give them
     effects through `tests/_combat_ui.described()`, as the generator would.
-    `tests/test_spell_combat_effects.py`'s CASTER got the 4.1 fields it had
+    `tests/combat/picker/test_spell_combat_effects.py`'s CASTER got the 4.1 fields it had
     missed (`test_fireball` and `test_guiding_bolt` failed on HEAD since R13).
   - *Left:* 4.5 (a freeform ability's reach and range, an attack's kind).
 
@@ -658,9 +658,9 @@ group D (Phase 4, including `_monster_area` and `ranges.py`'s
     attack modifier" attacks have no effects, so Giant Insect's reach is
     5 ft., not 10 (DI-108). Picker goldens unchanged (they don't record
     ranges).
-  - *Tests:* `tests/test_arena_ranges.py` (the reader, the fields, a
+  - *Tests:* `tests/combat/arena/test_ranges.py` (the reader, the fields, a
     freeform attack's effect, a log dict, the text alone giving nothing),
-    `tests/test_monster_effect_text.py` (an old log's attack is upgraded
+    `tests/combat/monsters/test_effect_text.py` (an old log's attack is upgraded
     once; `test_every_attack_says_how_far_it_goes` holds every catalog,
     homebrew and summon attack's reach and range to its text). Tests that
     gave a monster its reach in text only now give the effect's field.

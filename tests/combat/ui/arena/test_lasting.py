@@ -312,7 +312,7 @@ def test_spirit_guardians_follows_its_caster_and_says_who_it_reaches(
 def test_walking_into_an_area_and_starting_a_turn_in_it_are_logged(fight, monkeypatch):
     """Walking in says so; a turn starting in it is a GM-only log line.
     Moonbeam's buttons (on entering, and as the turn ends there: step 24)
-    are tests/test_combat_ui_arena_area_prompts.py's."""
+    are tests/combat/ui/arena/test_area_prompts.py's."""
     ui, mephit, pirate, *_ = fight
     _put_down(ui, monkeypatch, "Moonbeam", Cell(12, 2), concentrate=True)
     ui._move_combatant(pirate, Cell(12, 3))

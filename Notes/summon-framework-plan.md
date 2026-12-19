@@ -749,7 +749,7 @@ them up.
   Dismiss. 3.4 says what `make_room` counts and what summoning drops.
 - 2026-11-05: S3.1-S3.6 done: `summons()` on Steel Defender, Summon Wildfire
   Spirit, Vestige Companion, Primal Companion and Animating Performance (a
-  new Dancing Item stat block), tested in tests/test_feature_summons.py.
+  new Dancing Item stat block), tested in tests/content/features/test_feature_summons.py.
   S3.5's sweep added S3.7 (Fungal Infestation), S3.8 (Beasts of Ill Omen),
   S3.9 (Manifest Echo), SL.4 (Semblance of Life), Q14 and Q15. Until S2.5
   lands, the UI still charges a use or the lowest slot whatever the spec's
@@ -780,7 +780,7 @@ them up.
   summons hostile to their owner.
 - 2026-11-05: S4.2 done: `Spell.summons(character)` and an empty
   `SPELL_SUMMONS` in CharacterContent/Summons/SpellSummons.py, tested in
-  tests/test_spell_summons.py. A factory takes the spell's casting ability
+  tests/content/spells/test_spell_summons.py. A factory takes the spell's casting ability
   (`Callable[[Ability | None], SummonSpec]`), not nothing as 3.2 says: the
   character reaches the spec's `build` anyway, but the ability belongs to
   the spell copy (one character can have a spell from two classes) and the
@@ -801,7 +801,7 @@ them up.
   import `CharacterContent`. Phase 4's steps now each add a `summons()`
   override to the spell's class, calling a factory in
   `CharacterContent/Summons/SpellSummons.py`.
-  `tests/test_spell_summons.py` checks that an override gets the copy's
+  `tests/content/spells/test_spell_summons.py` checks that an override gets the copy's
   casting ability and that every class with one is Summon-tagged.
 - 2026-12-15: S5.8 added: the Circle of Vermin swarm familiar (December 2026
   drop). Conjure Vermin, from the same drop, is not a summon step: like

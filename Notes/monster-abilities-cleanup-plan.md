@@ -30,7 +30,7 @@ Line numbers refer to the file as of `b193282e`.
 - `.claude/skills/monster-stat-blocks/abilities.py` filters classes by
   `obj.__module__ == MonsterAbilities.__name__`, so it breaks silently after the split.
   Step 1 fixes it.
-- `tests/test_layering.py::test_imports_point_down`: the new modules may import only from
+- `tests/codebase/test_layering.py::test_imports_point_down`: the new modules may import only from
   `Core/` and `Model/`, never from `Combat/`.
 - Readable over short (the user's rule). No dynamic class factories and no metaprogramming;
   standard dataclasses, not a signature reader of our own (Step 10).
@@ -88,7 +88,7 @@ Actions ~170 lines.
 
 Import direction inside the package: `Base` and `StatBlockText` (which imports neither)
 <- `Attacks`, `SavingThrows`, `Traits`, `Actions`. The reflection lives in `Base` because
-it is about `MonsterAbility` and `tests/test_layering.py::test_no_type_checking_blocks`
+it is about `MonsterAbility` and `tests/codebase/test_layering.py::test_no_type_checking_blocks`
 forbids the `TYPE_CHECKING` import a separate module would need.
 
 ---
@@ -105,7 +105,7 @@ forbids the `TYPE_CHECKING` import a separate module would need.
 - After each step: run it again and `diff` the outputs. Only differences the step lists
   are allowed.
 - Record the baseline of the relevant tests:
-  `./run_tests.sh -q tests/test_monster_combat_effects.py tests/test_monster_effect_text.py tests/test_monster_ability_text.py tests/test_layering.py tests/test_skill_scripts.py`
+  `./run_tests.sh -q tests/combat/picker/test_monster_combat_effects.py tests/combat/monsters/test_effect_text.py tests/combat/monsters/test_ability_text.py tests/codebase/test_layering.py tests/tooling/test_skill_scripts.py`
 - Save `python .claude/skills/monster-stat-blocks/abilities.py` output as `abilities_before.txt`.
 
 **Verify:** the script covers every class in the file. Each of the 24 concrete classes shows
@@ -166,10 +166,10 @@ one example:
 - Note that these are the opposite direction of `Model/Creatures/MonsterAbilityText.py`
   (which reads fields out of text). Say so in both module docstrings so nobody merges them by
   mistake.
-- Unit tests for each function in a new `tests/test_stat_block_text.py` (plain examples).
+- Unit tests for each function in a new `tests/model/test_stat_block_text.py` (plain examples).
 
 **Verify:** snapshot identical; new tests pass.
-**Status:** done (2026-12-07). Snapshot byte-identical; `tests/test_stat_block_text.py`
+**Status:** done (2026-12-07). Snapshot byte-identical; `tests/model/test_stat_block_text.py`
 15 passed; the 5 baseline files pass; pyright 0 errors. `Attacks.py` and `SavingThrows.py`
 use `damage_text`, `range_text` and `then`; the old private helpers are gone. `signed`,
 `name_with_note` and `subject` have no user yet: Steps 4 and 7 apply them.
@@ -264,7 +264,7 @@ as `self._distances` for `attack_effect()`. From here on, compare against
 - `dc`: one shape. Recommended: `dc: Optional[int] = 10`, where `None` means "the source's
   spell save DC" and the text helper writes "equals your spell save DC". Call sites: 3 in
   `Combat/Monsters/CR_0/monsters.py` (hand-edited) and 1 in
-  `tests/test_monster_combat_effects.py:176`. Check that the generated text still matches the
+  `tests/combat/picker/test_monster_combat_effects.py:176`. Check that the generated text still matches the
   old text exactly ("DC equals your spell save DC, ...").
   *Open question:* does any stat block use different DC prose? Grep before deciding. If one
   does, use `dc_text: str` as a separate, explicit field instead of `None`.
@@ -278,7 +278,7 @@ descriptions still read "DC equals your spell save DC" and their rows' `dc` is s
 a 3-line `if` in `__init__` instead of a `_validate()` method: one condition doesn't
 need a method. Two readers that tested `isinstance(dc, int)` now test `dc is not None`
 (`Combat/CombatUIQt/dialogs_mixin.py`, `Combat/Tools/generate_monster_cr_distributions.py`).
-The baseline tests, plus `test_combat_ui_amounts.py` and `test_combat_ui_more_info.py`, pass
+The baseline tests, plus `tests/combat/ui/test_amounts.py` and `tests/combat/ui/test_more_info.py`, pass
 (235).
 
 ## Step 6: Derived options (one fact, one field)
@@ -554,7 +554,7 @@ None open. Answered:
 
 - 2026-12-07: plan written. Logged DI-150 (negative bonus "+-1"), DI-151 (replace keeps
   derived values), DI-152 (per_day not derived from the name count), all reproduced.
-- 2026-12-07, Step 1: no `Arguments.py`. `tests/test_layering.py::test_no_type_checking_blocks`
+- 2026-12-07, Step 1: no `Arguments.py`. `tests/codebase/test_layering.py::test_no_type_checking_blocks`
   forbids `TYPE_CHECKING` blocks, which a separate reflection module would need to name
   `MonsterAbility`; the reflection is about that class anyway, so it lives in `Base.py`.
   The private text helpers moved to `StatBlockText.py` in Step 1 already. Step 2 renames and

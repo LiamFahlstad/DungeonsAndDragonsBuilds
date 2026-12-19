@@ -1,7 +1,7 @@
 """The combat window's keyboard shortcuts, as data: what each key calls on
 the app, and whether it stands down while a combo box has focus
 (WindowMixin._build_shortcuts makes them). KEYBOARD_SHORTCUTS.md documents
-them for the GM, and tests/test_shortcuts_doc.py keeps the two in step.
+them for the GM, and tests/combat/ui/test_shortcuts_doc.py keeps the two in step.
 
 No Qt here: a key is the text QKeySequence reads ("Ctrl+Shift+C", "Esc",
 "Right")."""

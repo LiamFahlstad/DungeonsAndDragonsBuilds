@@ -1,6 +1,6 @@
 """
 Class features under CharacterContent/Features/ClassFeatures for the classes NOT
-covered by tests/test_class_features.py: Fighter, Rogue, Sorcerer, Warlock,
+covered by tests/content/features/test_class_features.py: Fighter, Rogue, Sorcerer, Warlock,
 Wizard, Druid, Artificer, and (lightly) Psion.
 
 The base classes in this engine follow the 2024 PHB, so expected values are
@@ -18,7 +18,7 @@ own get_description() prose:
     minimum of once") - both features' own description text.
 
 Warlock's Eldritch Invocations Known table is already transcribed and checked
-in tests/test_spell_lists_invocations.py, so it is not repeated here. Psion
+in tests/content/spells/test_spell_lists_invocations.py, so it is not repeated here. Psion
 is homebrew/UA content with no official 2024 table for Psionic Energy Dice
 counts, so only its documented (prose-stated) regain cadence is checked, not
 any numeric progression.
@@ -286,7 +286,7 @@ class TestInnateSorcery:
 
 # ---------------------------------------------------------------------------
 # Warlock (2024 PHB) - Invocations Known table already covered in
-# tests/test_spell_lists_invocations.py; only regain cadences tested here.
+# tests/content/spells/test_spell_lists_invocations.py; only regain cadences tested here.
 # ---------------------------------------------------------------------------
 
 

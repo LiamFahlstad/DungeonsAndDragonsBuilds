@@ -1,7 +1,7 @@
 """The player link (Combat/CombatUIQt/player_server.py): a real server on
 127.0.0.1, driven through the real window, polled the way the page polls it.
 What's expected of /state comes from the rules for what players may see, in
-tests/test_combat_ui_fast_play.py's words, not from the server's output."""
+tests/combat/ui/test_fast_play.py's words, not from the server's output."""
 
 import ast
 import http.client

@@ -1,5 +1,5 @@
 """The SummonSpecs of the features that make a creature, beyond the two
-companions in tests/test_summons.py (summon framework plan, Phase 3): Steel
+companions in tests/content/spells/test_summons.py (summon framework plan, Phase 3): Steel
 Defender, Wildfire Spirit, Vestige Companion, Primal Companion, Animating
 Performance's Dancing Item and Manifest Echo's echo, each checked against its
 rules text and built for an example build."""

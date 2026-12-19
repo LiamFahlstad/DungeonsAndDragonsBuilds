@@ -57,8 +57,8 @@ FILES: dict[str, set[str] | None] = {
     "Combat/CombatUIQt/logging_mixin.py": {"_load_log_from_path"},
     "Combat/CombatUIQt/undo.py": {"UndoPoint", "capture", "restore", "changed_since"},
     "Combat/CombatUIQt/window_mixin.py": None,  # filtered by --grep only
-    "tests/test_arena_terrain.py": None,
-    "tests/test_combat_ui_map_painter.py": None,
+    "tests/combat/arena/test_terrain.py": None,
+    "tests/combat/ui/arena/test_map_painter.py": None,
 }
 _WINDOW_WORDS = ("Map Painter", "_map_painter")
 

@@ -29,7 +29,7 @@ Other patterns the survey flagged repeatedly:
 **Rendering a build for review:** the snapshot tests can dump every example sheet as HTML:
 
 ```
-SNAPSHOT_DUMP_DIR=<dir> python -m pytest -m "" tests/test_build_snapshots.py -k <BuildName>
+SNAPSHOT_DUMP_DIR=<dir> python -m pytest -m "" tests/presentation/test_build_snapshots.py -k <BuildName>
 ```
 
 After any fix that changes output, regenerate only the affected hashes with `UPDATE_SNAPSHOTS=1 ... -k <BuildName>` and check `git diff tests/snapshots/sheet_hashes.json` lists only the builds you expected.
@@ -68,7 +68,7 @@ Core class features with level-scaled numbers or stat changes.
 
 | ✓ | Priority | Feature | Code | What to check | Notes | Source |
 |---|---|---|---|---|---|---|
-| 🔧 | High | Wild Shape | [DruidFeatures.py:109](../CharacterContent/Features/ClassFeatures/Druid/DruidFeatures.py#L109) | Uses 2/3/4 by level; known forms 4/6/8; CR cap per table or Circle Forms; temp HP; rules table | **Feature looks good** (uses, forms, CR caps, fly at 8, temp HP, Moon overrides all match). **Fixed 3 example builds** with illegal forms: Stars (level 3) knew four CR 1 forms and Sea (level 3) two CR 1/2 forms, over the 1/4 cap; Land (level 20) knew 9 forms, limit 8. Added `tests/test_wild_shape_forms.py`, which checks every druid build's forms. | [wild_shape_rules.txt](../SourceTexts/SubclassTexts2024/wild_shape_rules.txt) |
+| 🔧 | High | Wild Shape | [DruidFeatures.py:109](../CharacterContent/Features/ClassFeatures/Druid/DruidFeatures.py#L109) | Uses 2/3/4 by level; known forms 4/6/8; CR cap per table or Circle Forms; temp HP; rules table | **Feature looks good** (uses, forms, CR caps, fly at 8, temp HP, Moon overrides all match). **Fixed 3 example builds** with illegal forms: Stars (level 3) knew four CR 1 forms and Sea (level 3) two CR 1/2 forms, over the 1/4 cap; Land (level 20) knew 9 forms, limit 8. Added `tests/content/features/test_wild_shape_forms.py`, which checks every druid build's forms. | [wild_shape_rules.txt](../SourceTexts/SubclassTexts2024/wild_shape_rules.txt) |
 | 🔧 | Medium | Rage | [BarbarianFeatures.py:25](../CharacterContent/Features/ClassFeatures/Barbarian/BarbarianFeatures.py#L25) | Uses `gained_at=[1,1,3,6,12,17]`; rage damage bonus by level | Uses and Rage Damage are right. **Fixed:** the text said "You can enter your Rage." with no count; now gives the table and the current count. | [barbarian.txt](../SourceTexts/ClassTexts/barbarian.txt) |
 | ✅ | Medium | Unarmored Defense (Barbarian) | [BarbarianFeatures.py:111](../CharacterContent/Features/ClassFeatures/Barbarian/BarbarianFeatures.py#L111) | AC 10 + DEX + CON; shield allowed | Looks good: 10 + DEX + CON, Shield allowed. | [barbarian.txt](../SourceTexts/ClassTexts/barbarian.txt) |
 | ✅ | Medium | Unarmored Defense (Monk) | [MonkFeatures.py:109](../CharacterContent/Features/ClassFeatures/Monk/MonkFeatures.py#L109) | AC 10 + DEX + WIS; no armor and no shield | Looks good: 10 + DEX + WIS, no Shield. | [monk.txt](../SourceTexts/ClassTexts/monk.txt) |

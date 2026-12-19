@@ -65,7 +65,7 @@ Other good probes: level 1 and level 20, negative modifiers, zero-level classes,
 - **Size first, then Grep, then Read a slice.** Run `wc -l` on candidate files, `grep -n "def \|class "` to map them, then Read with `offset`/`limit`. Never read a whole large file to find one function.
 - **Probe with one script, not many reads.** To learn what the engine actually does, write a single throwaway script to the scratchpad directory (never the repo) and run it once with `PYTHONPATH=. python <script>`. One script can dump a whole data table (e.g. every weapon's stats via `inspect.getmembers`) far more cheaply than reading definitions one by one. Use probes to discover APIs and spot disagreements, never as the source of expected values.
 - **Parametrize tables.** One parametrized test with a transcribed rules table beats forty hand-written tests, and a disagreeing row becomes `pytest.param(..., marks=xfail(...), id=...)`.
-- **Targeted runs while iterating, one full run at the end.** Use `bash run_tests.sh tests/test_x.py -q` while writing, then `bash run_tests.sh -q -rxXf` once when done.
+- **Targeted runs while iterating, one full run at the end.** Use `bash run_tests.sh tests/<folder>/test_x.py -q` (or the whole folder) while writing, then `bash run_tests.sh -q -rxXf` once when done.
 - **Stay in scope.** Cover the area you were given. List other bugs you notice in the report, without writing tests for them.
 - **Scripted edits must exclude `.claude/worktrees`.**
 
@@ -78,7 +78,7 @@ Other good probes: level 1 and level 20, negative modifiers, zero-level classes,
   - `standard_abilities`, `basic_skills`, `basic_saving_throws` and `basic_combat` are also available.
 - For end-to-end tests, build via `SomeCharacterBuilder().build()`, then `data.validate()` (it returns the character). Use a `scope="module"` fixture so each build runs once.
 - **Never write to `Output/`.** Test `Character` values; don't write sheets (`HtmlCharacterSheetWriter`).
-- One file per area: `tests/test_<area>.py`. Put a short module docstring saying where expected values come from.
+- **Where a test goes:** in the `tests/` folder that mirrors the code it tests (`tests/combat/arena/` for `Combat/Arena/`, `tests/content/features/` for `CharacterContent/Features/`; the table is in `Notes/test-layout-plan.md`). A test that drives several layers goes to the highest one: one that opens the combat UI is in `tests/combat/ui/`. One file per area, named without the prefix its folder already says (`tests/combat/arena/test_walls.py`, not `test_arena_walls.py`). Shared helpers stay at the top of `tests/` (`_combat_ui.py`, `_grants.py`, `_paths.py` for `REPO_ROOT`); a test never imports another test file. Put a short module docstring saying where expected values come from.
 
 ## Engine map (what to test, where)
 
@@ -95,7 +95,7 @@ Other good probes: level 1 and level 20, negative modifiers, zero-level classes,
 | Items | `CharacterContent/Items/{Armor,Weapons,Items}/` | `base_stats()`, attack/damage bonus methods |
 | Definitions | `Core/Definitions.py` | enums, hit dice |
 
-Pipeline (`Character._ledger`, private, worked out on the first query): every effect (features + extensions, armor, weapons, items, fighting styles) applies in one unordered pass and only records facts through the write-only `LedgerWriter` into a fresh `Ledger`. Tests read the character only through its queries (`is_proficient_in_skill`, `armor_training()`, `senses()`, `damage_resistances()`, ...), never the ledger; `Character.validate()` (the single entry point; returns the character) checks the sources, then expertise needs proficiency, armor Strength and multiclass minimums. Every value is computed on read: ability caps resolve lowest cap first, "if already proficient, choose another" resolves against all grants, AC is the best applicable formula, stat- or armor-dependent bonuses are formulas. Order must not matter (`tests/test_feature_apply_order.py` and `tests/test_order_invariance.py` reorder all effects through `Character._apply_order`, and `LedgerWriter` has no read methods at all); an `apply()` that needs another stat must record a formula.
+Pipeline (`Character._ledger`, private, worked out on the first query): every effect (features + extensions, armor, weapons, items, fighting styles) applies in one unordered pass and only records facts through the write-only `LedgerWriter` into a fresh `Ledger`. Tests read the character only through its queries (`is_proficient_in_skill`, `armor_training()`, `senses()`, `damage_resistances()`, ...), never the ledger; `Character.validate()` (the single entry point; returns the character) checks the sources, then expertise needs proficiency, armor Strength and multiclass minimums. Every value is computed on read: ability caps resolve lowest cap first, "if already proficient, choose another" resolves against all grants, AC is the best applicable formula, stat- or armor-dependent bonuses are formulas. Order must not matter (`tests/model/test_feature_apply_order.py` and `tests/presentation/test_order_invariance.py` reorder all effects through `Character._apply_order`, and `LedgerWriter` has no read methods at all); an `apply()` that needs another stat must record a formula.
 
 ## Final report (keep it tight)
 

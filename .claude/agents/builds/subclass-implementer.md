@@ -105,7 +105,7 @@ HtmlCharacterSheetWriter().write_character_sheet(Y20xx<Class><Subclass><Name>Cha
 ```
 Fix any errors before finishing. Then run `python RunCharacterCreator.py` once to confirm nothing else broke.
 
-A new example has no golden snapshots, so `test_build_snapshots`, `test_combatant_snapshots` and `test_creator_roundtrip` fail for it until they're created. If `tests/snapshots/` is in your scope, create them with `UPDATE_SNAPSHOTS=1 ./run_tests.sh -q -n 0 tests/test_build_snapshots.py tests/test_combatant_snapshots.py -k <CharacterName>` (`-n 0` matters: parallel workers writing the same JSON corrupt it), then rerun those tests plus `tests/test_creator_roundtrip.py -k <CharacterName>` without the variable. Otherwise report the command under Not done.
+A new example has no golden snapshots, so `test_build_snapshots`, `test_combatant_snapshots` and `test_creator_roundtrip` fail for it until they're created. If `tests/snapshots/` is in your scope, create them with `UPDATE_SNAPSHOTS=1 ./run_tests.sh -q -n 0 tests/presentation/test_build_snapshots.py tests/combat/fight/test_combatant_snapshots.py -k <CharacterName>` (`-n 0` matters: parallel workers writing the same JSON corrupt it), then rerun those tests plus `tests/creator/test_roundtrip.py -k <CharacterName>` without the variable. Otherwise report the command under Not done.
 
 ## Directory layout
 

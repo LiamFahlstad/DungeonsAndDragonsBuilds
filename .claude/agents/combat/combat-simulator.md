@@ -39,7 +39,7 @@ RunCombatSimulator.py  --scenario <id> [--player-log <path>]
                                               CHEATSHEET.md, PlayerLogs/, CombatLogs/
 ```
 
-Long `Combat/` modules may not grow (`tests/test_combat_ui_structure.py`, `LONG_FILES`): even a refactor that adds a dataclass or helper to one fails it. New classes and helpers go in a new module of their own. Check `wc -l` before running the tests.
+Long `Combat/` modules may not grow (`tests/codebase/test_combat_ui_structure.py`, `LONG_FILES`): even a refactor that adds a dataclass or helper to one fails it. New classes and helpers go in a new module of their own. Check `wc -l` before running the tests.
 
 ## Directory layout
 

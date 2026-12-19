@@ -39,7 +39,7 @@ Where each missing rule is already decided:
 | Source | What it decides |
 |---|---|
 | [engine-simplification-plan.md](engine-simplification-plan.md) §2a | Enum, not `Literal` plus a parallel tuple; no reflection; a loop with a condition is a loop; a function returns one thing; one way to do each thing; rulebook numbers named in `Core/Rules.py` |
-| same, §2b, and `tests/test_layering.py` | layers L0-L5, imports point down; `Model/` and `CharacterContent/` describe, `Presentation/` renders |
+| same, §2b, and `tests/codebase/test_layering.py` | layers L0-L5, imports point down; `Model/` and `CharacterContent/` describe, `Presentation/` renders |
 | same, §2e and §2f | order independence (`Effects` is write-only, values resolve on read, commutative merge rules); a number that is one feature's own rule stays in that feature |
 | [explicit-attributes-plan.md](explicit-attributes-plan.md), Principle | a rule the simulator acts on is a field; text is parsed at most once, when content is authored or generated; the fight never parses rules text |
 | [dice-object-plan.md](dice-object-plan.md), Principle, and CLAUDE.md | every amount is a `Dice`; text becomes one where it enters |
@@ -98,7 +98,7 @@ to grant, to record a bonus, to read a value.
 ### P14. Layers point down; describe apart from render
 
 Every module belongs to a layer, and imports only point down
-(`tests/test_layering.py`). Data and rules describe; presentation renders.
+(`tests/codebase/test_layering.py`). Data and rules describe; presentation renders.
 - *Smell:* content importing `Combat`; a Qt import in `Combat/Fight/`,
   `Combat/Effects/` or `Combat/Arena/`; HTML or widget code inside a
   feature; a view refresh that changes the fight; a `TYPE_CHECKING` block
@@ -166,8 +166,8 @@ bullet with its source:
   is used.
 - **The character engine is order-independent.** `apply()` only records;
   anything that depends on another stat is a formula evaluated on read.
-  `Effects` is write-only. Checked by `tests/test_feature_apply_order.py`,
-  `tests/test_order_invariance.py` and `tests/test_part_merge_rules.py`.
+  `Effects` is write-only. Checked by `tests/model/test_feature_apply_order.py`,
+  `tests/presentation/test_order_invariance.py` and `tests/model/test_part_merge_rules.py`.
 - **Module names follow their folder**: CamelCase in `Core/`, `Model/`,
   `CharacterContent/`; snake_case in `Combat/`. See Q4.
 - **Tools:** every new or changed signature is annotated; `./typecheck.sh
@@ -221,7 +221,7 @@ New rows:
 
 ## Step 8: Verify and commit
 
-- `python -m pytest -q tests/test_claude_config.py` (frontmatter, links,
+- `python -m pytest -q tests/tooling/test_claude_config.py` (frontmatter, links,
   agent index).
 - Read the skill top to bottom once: no principle contradicts another or a
   source plan; every example names code that exists (grep each name).

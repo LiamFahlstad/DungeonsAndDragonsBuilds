@@ -2,7 +2,7 @@
 # Run pytest tests for the D&D character sheet builder.
 # Usage: ./run_tests.sh                    # run all tests
 #        ./run_tests.sh -k builder         # run tests matching "builder"
-#        ./run_tests.sh tests/test_definitions.py  # run specific file
+#        ./run_tests.sh tests/core/test_definitions.py  # run specific file
 #        ./run_tests.sh -x -q              # stop on first failure, quiet output
 #
 # Finds the first Python with pytest installed and runs it.

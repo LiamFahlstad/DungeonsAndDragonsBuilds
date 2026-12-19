@@ -280,7 +280,7 @@ What: HitFiring.outcome is `object` though the same file defines Outcome (the un
 
 Why fragile: anything else is silently treated as 'no option' / 'no rider': pass the firing's row or a logged dict by mistake and the free casting isn't preferred, or a monster button's Prone never lands, with no error. Renaming EffectOption.spell_name or CustomEffect fields isn't checked at the sites that read them through the isinstance.
 
-Fix: (1) HitFiring.outcome: Outcome | DropOutcome | ComingDamage | None (or add the two to Outcome); (2) PendingAttack is only used by the combat window: move it out of Combat/Effects (to Combat/Fight beside Step) and type rider: CustomEffect | None, step: Step | None; (3) TriggerRow.option: the picker's row could wrap the trigger row instead (a Fight-side record holding TriggerRow plus EffectOption), or EffectOption/CustomEffect move to a records module triggers.py may import. Not `if TYPE_CHECKING:` (tests/test_layering.py forbids it).
+Fix: (1) HitFiring.outcome: Outcome | DropOutcome | ComingDamage | None (or add the two to Outcome); (2) PendingAttack is only used by the combat window: move it out of Combat/Effects (to Combat/Fight beside Step) and type rider: CustomEffect | None, step: Step | None; (3) TriggerRow.option: the picker's row could wrap the trigger row instead (a Fight-side record holding TriggerRow plus EffectOption), or EffectOption/CustomEffect move to a records module triggers.py may import. Not `if TYPE_CHECKING:` (tests/codebase/test_layering.py forbids it).
 
 **History**
 - 2026-12-05 code-smell-hunter: found
@@ -617,7 +617,7 @@ Fix: Presentation helpers `hit_table_html(rows: list[tuple[str, list[float]]], a
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-05 character-engine-dev: marked in-progress
-- 2026-12-05 character-engine-dev: marked fixed; HIT_TABLE_ACS/HIT_TABLE_ROLL_MODES/hit_probabilities() in Model/Content/Weapon.py; Html.pct_cell + ROLL_MODE_LABELS + PCT_BUCKET_SIZE beside the CSS; weapon card and spell tables use them; tests/test_hit_tables.py pins bucket vs CSS
+- 2026-12-05 character-engine-dev: marked fixed; HIT_TABLE_ACS/HIT_TABLE_ROLL_MODES/hit_probabilities() in Model/Content/Weapon.py; Html.pct_cell + ROLL_MODE_LABELS + PCT_BUCKET_SIZE beside the CSS; weapon card and spell tables use them; tests/presentation/test_hit_tables.py pins bucket vs CSS
 
 ### CS-022 · Slot tables are indexed by level - 1, so a caster at level 0 silently gets the level-20 row
 - **Status:** fixed · 2026-12-05 · uncommitted
@@ -981,7 +981,7 @@ Fix: annotate char: dict in both, delete the getattr branch and the 'or a stat b
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-14 main-session: marked in-progress
-- 2026-12-14 main-session: marked open; Premise is wrong: the stat-block branch is live. tests/test_monster_ability_text.py:166 passes an ExtendedCombatantData to read_ability_fields. The fix needs a typed route for that caller (e.g. one function reading the declared section fields), not just deleting the branch.
+- 2026-12-14 main-session: marked open; Premise is wrong: the stat-block branch is live. tests/combat/monsters/test_ability_text.py:166 passes an ExtendedCombatantData to read_ability_fields. The fix needs a typed route for that caller (e.g. one function reading the declared section fields), not just deleting the branch.
 - 2026-12-14 main-session: marked in-progress
 - 2026-12-14 main-session: marked fixed; picker_names and read_ability_fields take the combat dict (char: dict), and the stat-block getattr branch is gone. The one stat-block caller, test_monster_ability_text, now passes combatant_from_stat_block(monster) and reads its sections from that dict.
 - 2026-12-14 main-session: marked fixed in 0f9e7cd6
@@ -992,7 +992,7 @@ Fix: annotate char: dict in both, delete the getattr branch and the 'or a stat b
 - **Area:** combat-simulator
 - **Where:** `Combat/Tools/generate_monster_cr_distributions.py:212`, `Combat/Tools/generate_monster_cr_distributions.py:53`, `Combat/Tools/generate_monster_cr_distributions.py:120`
 
-What: extract_module does `getattr(instance, "hp_formula", "") or ""` on an ExtendedCombatantData, whose hp_formula: str = "" is declared; _avg_ability_value walks _ACTION_LIKE_FIELDS (a seventh hand copy of the section names, see CS-004) with getattr(instance, field, None). tests/test_reflection_sites.py skips Combat/Tools/, so neither is listed anywhere.
+What: extract_module does `getattr(instance, "hp_formula", "") or ""` on an ExtendedCombatantData, whose hp_formula: str = "" is declared; _avg_ability_value walks _ACTION_LIKE_FIELDS (a seventh hand copy of the section names, see CS-004) with getattr(instance, field, None). tests/codebase/test_reflection_sites.py skips Combat/Tools/, so neither is listed anywhere.
 
 Why fragile: rename hp_formula (or a section) and the CR distribution report quietly treats every monster as a scaling summon with no fixed HP (or no actions), skewing the averages the balance work relies on, with no error.
 

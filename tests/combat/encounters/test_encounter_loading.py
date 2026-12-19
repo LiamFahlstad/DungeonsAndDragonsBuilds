@@ -269,7 +269,7 @@ def test_a_prepared_log_holds_the_encounter_and_who_takes_part():
 
 def test_a_prepared_log_holds_no_summons_of_who_takes_part():
     # They join when they're summoned, or still out from an earlier
-    # encounter (tests/test_combat_ui_summons.py).
+    # encounter (tests/combat/ui/test_summons.py).
     log = prepared_log(TIGER, ["Dessie", "Hanna", "Edmund"])
     assert [c["name"] for c in log["combatants"]] == ["Tiger"]
 

@@ -101,7 +101,7 @@ def test_a_hit_on_a_paralyzed_target_says_to_check_for_a_critical_hit(
 ):
     """ "Any attack roll that hits you is a Critical Hit if the attacker is
     within 5 feet of you": with the Tiger off the map the simulator doesn't
-    know, so the GM is told (on it, tests/test_combat_ui_arena_within_5_feet.py)."""
+    know, so the GM is told (on it, tests/combat/ui/arena/test_within_5_feet.py)."""
     ui, _, tiger = fight
     tiger["conditions"].append("Paralyzed")
     del tiger[POSITION_KEY]

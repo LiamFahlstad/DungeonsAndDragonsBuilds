@@ -23,7 +23,7 @@ How the keys work:
   replayed from the log's events (REPLAYED_KEYS).
 
 This TypedDict is the schema; tests check the code against it
-(tests/test_combatant_keys.py): the builders' keys, the keys a fight saves,
+(tests/combat/fight/test_combatant_keys.py): the builders' keys, the keys a fight saves,
 and every literal key the combat code reads or writes on a combatant must be
 declared here. Signatures still say `dict`: a TypedDict isn't assignable to
 or from a plain `dict`, so they switch to Combatant module by module as step

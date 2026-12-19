@@ -255,7 +255,7 @@ finds **415 errors**:
 | Value object | records in `Model/Records/` and `Core/`: frozen, compared by value |
 | Template method | `Feature.get_description` and its sibling hooks, called by the presentation layer |
 | Strategy | `Formula` callables evaluated on read |
-| Layered architecture | section 2b, enforced by `tests/test_layering.py` |
+| Layered architecture | section 2b, enforced by `tests/codebase/test_layering.py` |
 | Separation of domain and presentation | `Model/` and `CharacterContent/` describe; `Presentation/` renders |
 
 ### 2b. Folder structure and layers
@@ -397,12 +397,12 @@ profile.attack_bonus, profile.damage_bonus, profile.roll_condition
 Nothing in this plan relaxes it. What guarantees it, and what checks it:
 
 - **`Effects` is write-only**, and every value resolves on read. Checked by
-  `tests/test_feature_apply_order.py`.
+  `tests/model/test_feature_apply_order.py`.
 - **Every part documents a commutative merge rule** (first plan, 2c). Checked
-  by `tests/test_part_merge_rules.py`.
+  by `tests/model/test_part_merge_rules.py`.
 - **Extensions are declared and resolved by `ExtensionTree`; spells by
   `resolve_spells`.** Neither depends on grant order. Checked by
-  `tests/test_order_invariance.py` and `tests/test_spell_grants.py`.
+  `tests/presentation/test_order_invariance.py` and `tests/model/test_spell_grants.py`.
 - **The sheet sorts by a canonical key**, which moves to `Presentation/` in
   Step 6. Checked by `test_grant_order_keeps_sheet`, plus the `-m slow`
   matrix.
@@ -446,7 +446,7 @@ refers to the checks in section 4.
     session's scratchpad. A later session regenerates it from the tag:
     `git worktree add <dir> simplify-baseline`, then run the snapshot test in
     `<dir>` with `SNAPSHOT_DUMP_DIR` set.
-  - **`tests/test_layering.py`** replaces `test_model_layering.py`. Every
+  - **`tests/codebase/test_layering.py`** replaces `test_model_layering.py`. Every
     project file has a layer (`LAYER_OF`, longest module prefix wins), and a
     test fails when a new folder isn't placed. The offenders found:
     - 6 content files → combat (stat-block types);
@@ -462,7 +462,7 @@ refers to the checks in section 4.
     Step 5 has to move the types it imports, so the catalog stops importing
     `Combat.Definitions`. `Model` may now import the `Utils` helpers (the
     target in 2b); the old test forbade all of `Utils`.
-  - **`tests/test_creator_roundtrip.py`.** 120 of 137 builds round-trip to
+  - **`tests/creator/test_roundtrip.py`.** 120 of 137 builds round-trip to
     identical stats, and the whole test takes about 7 s, so it isn't `slow`.
     The 17 others are strict xfails, each with its reason:
     - 5 multiclass builds: the `BuildSpec` has none;
@@ -480,9 +480,9 @@ refers to the checks in section 4.
   anything moves.
 - **Changes:**
   1. **Baseline.** Tag the commit `simplify-baseline` and dump every page once:
-     `SNAPSHOT_DUMP_DIR=<scratchpad>/baseline python -m pytest tests/test_build_snapshots.py`.
+     `SNAPSHOT_DUMP_DIR=<scratchpad>/baseline python -m pytest tests/presentation/test_build_snapshots.py`.
      The dump goes in the scratchpad, never the repo.
-  2. **Layering test.** `tests/test_layering.py` replaces
+  2. **Layering test.** `tests/codebase/test_layering.py` replaces
      `tests/test_model_layering.py`:
      - it encodes the table in 2b as data;
      - it keeps the "no `TYPE_CHECKING`" rule;
@@ -492,7 +492,7 @@ refers to the checks in section 4.
      (6 files), `Utils` writers → content/Combat, `Recorder.py`'s `cast`, and
      the writer's `_as`. As before, a file that is allowlisted but already
      clean fails the test, so the lists can't go stale.
-  3. **Creator round-trip test.** `tests/test_creator_roundtrip.py`, for every
+  3. **Creator round-trip test.** `tests/creator/test_roundtrip.py`, for every
      build `Builds/CharacterCreator/Loader.py` can read: load → `BuildSpec` →
      `CodeGen` → import the generated module from `tmp_path` → build → compare
      with `build_stats.json`.
@@ -538,7 +538,7 @@ refers to the checks in section 4.
     became the bare name.
   - **Labels.** `"Other"` is `Bonuses.OTHER_SOURCE`, and `"Person"` is
     `CarryingCapacity.PERSON_SOURCE`.
-  - **Tests.** `tests/test_rules.py` checks against the PHB tables: proficiency
+  - **Tests.** `tests/core/test_rules.py` checks against the PHB tables: proficiency
     by level, the modifier for scores 1–30, point-buy costs, the budget and the
     array.
   - **Verified.** A: no golden change. B: 3308 passed, 17 xfailed. C: both UIs
@@ -567,7 +567,7 @@ refers to the checks in section 4.
     imports to `Core.Rules`. Don't leave an alias behind in `Definitions`.
   - **Name the default labels** `"Other"` and `"Person"` in the modules that
     own them.
-- **Tests:** `tests/test_rules.py` checks `proficiency_bonus` for levels 1–20
+- **Tests:** `tests/core/test_rules.py` checks `proficiency_bonus` for levels 1–20
   against the PHB table, `ability_modifier` for scores 1–30, and the
   point-buy cost table. Expected values come from the book, not from the code.
 - **Verify:** A, B, C, D. **Output:** none.
@@ -928,9 +928,9 @@ refers to the checks in section 4.
     `CharacterView`. Its scratch output, `Output.py`, was left alone
     (Decision 6).
   - **Tests:**
-    - `tests/test_layering.py` has a new rule: no feature, item, tool or
+    - `tests/codebase/test_layering.py` has a new rule: no feature, item, tool or
       invocation module imports `Model.Character`;
-    - `tests/test_contracts.py` calls every `CharacterView` member on a real
+    - `tests/model/test_contracts.py` calls every `CharacterView` member on a real
       `Character`, including `has_feature`.
   - **Agent docs:** the builds docs now say content reads through
     `CharacterView` and uses `has_feature`; the action-tags, summaries and
@@ -960,7 +960,7 @@ refers to the checks in section 4.
     `CharacterContent` to `character: CharacterView`, and drop the imports of
     `Model.Character` that become unused. Exclude `.claude/worktrees`, then run
     `format.sh`.
-- **Tests:** `tests/test_contracts.py` calls every `CharacterView` member on a
+- **Tests:** `tests/model/test_contracts.py` calls every `CharacterView` member on a
   real `Character`, checks that `Effects` doesn't satisfy it, and checks that
   no member returns a part. The layering test adds a rule: no file under
   `CharacterContent/Features`, `Items`, `ToolProficiencies` or `Invocations`
@@ -999,9 +999,9 @@ refers to the checks in section 4.
     `set[WeaponProficiency]`, and tools as `dict[str, ToolProficiency]`
     keyed by name. `Any` and `Enum` are gone from both.
   - **Tests:**
-    - `tests/test_weapon_traits.py` has 28 cases with values from the
+    - `tests/content/items/test_weapon_traits.py` has 28 cases with values from the
       PHB/DMG;
-    - `tests/test_layering.py` adds `test_ledger_parts_record_facts_only`:
+    - `tests/codebase/test_layering.py` adds `test_ledger_parts_record_facts_only`:
       each part imports only Core, `Model.Records`, `Model.View`,
       `Model.Bonuses` and `Model.Recorder`.
   - **Verified:**
@@ -1208,7 +1208,7 @@ refers to the checks in section 4.
       The `apply_features` helpers return a new `Character`. The order tests
       pass `apply_order=`.
     - The cache-invalidation tests are replaced by
-      `TestACharacterIsBuiltFromItsSources` (`tests/test_character_model.py`):
+      `TestACharacterIsBuiltFromItsSources` (`tests/model/test_character_model.py`):
       no mutators and no `inventory`, read-only fields, changing the sources
       afterwards changes nothing, the inventory is copied, and an unset
       required source raises when read.
@@ -1302,7 +1302,7 @@ refers to the checks in section 4.
   - **Skipped (optional):** `is_example` as a class attribute. The one-line
     module-path check works, and a 104-file codemod isn't worth it.
   - **Tests:**
-    - `tests/test_species.py` builds through a `species_character(builder,
+    - `tests/content/species/test_species.py` builds through a `species_character(builder,
       level, spell_casting_ability)` helper.
     - New: an origin feat granted through a species is stamped as an origin
       feat and lists its spells under the feat; and `character_subclass`
@@ -1353,7 +1353,7 @@ refers to the checks in section 4.
      character)`.
      - The app adds its own battle `stats` to the dict, and the info dialog
        uses `weapon_summary`.
-     - `tests/test_combatant_snapshots.py` snapshots the dict's plain values
+     - `tests/combat/fight/test_combatant_snapshots.py` snapshots the dict's plain values
        and every weapon line for all 138 builds, in
        `tests/snapshots/combatants.json`.
   2. **Fixed, reviewed against the snapshot taken before the fix.** Only
@@ -1586,7 +1586,7 @@ refers to the checks in section 4.
 
 ```bash
 # A. snapshots unchanged (stats + sheet hashes), unless the step says otherwise
-python -m pytest tests/test_build_snapshots.py -q && git diff --exit-code tests/snapshots
+python -m pytest tests/presentation/test_build_snapshots.py -q && git diff --exit-code tests/snapshots
 # B. full suite (layering, contracts, order invariance, merge rules, round trip)
 ./run_tests.sh -q
 # C. smoke: every build renders; the apps start
@@ -1598,7 +1598,7 @@ python RunCombatSimulator.py      # start and close (Steps 5, 11, 13)
 # E. order matrix: steps touching evaluation or granting (2, 3, 4, 8, 9, 10, 11)
 ./run_tests.sh -m slow -q
 # F. pages byte-identical: steps 6, 8, 9, 10, 11, 14
-SNAPSHOT_DUMP_DIR=<scratchpad>/after python -m pytest tests/test_build_snapshots.py -q
+SNAPSHOT_DUMP_DIR=<scratchpad>/after python -m pytest tests/presentation/test_build_snapshots.py -q
 diff -r <scratchpad>/baseline <scratchpad>/after
 ```
 

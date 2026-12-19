@@ -6,7 +6,7 @@ identical, including the order of listed sources. The conflict rules (two
 CasterTypes for one class, two body armors) must raise in every order.
 
 These cover combinations no build exercises; the build-level checks are
-tests/test_feature_apply_order.py and tests/test_order_invariance.py.
+tests/model/test_feature_apply_order.py and tests/presentation/test_order_invariance.py.
 """
 
 import itertools

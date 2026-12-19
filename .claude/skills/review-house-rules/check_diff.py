@@ -267,7 +267,7 @@ def main() -> int:
         for p in changed
     ):
         todo.append(
-            "./run_tests.sh -q tests/test_claude_config.py tests/test_skill_scripts.py"
+            "./run_tests.sh -q tests/tooling/test_claude_config.py tests/tooling/test_skill_scripts.py"
         )
     if any(p.startswith(".claude/agent-memory/") for p in changed):
         todo.append(

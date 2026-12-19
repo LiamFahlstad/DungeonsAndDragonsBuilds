@@ -3,7 +3,7 @@ tests/snapshots/combat_ui_cards.json: the widget tree each kind of combatant
 and state produces, and which handler every button and context menu calls.
 A change meant to alter the cards regenerates it on purpose:
 
-    UPDATE_SNAPSHOTS=1 pytest tests/test_combat_ui_cards.py
+    UPDATE_SNAPSHOTS=1 pytest tests/combat/ui/test_cards.py
 """
 
 from functools import cache

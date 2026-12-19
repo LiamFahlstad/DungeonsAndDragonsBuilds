@@ -1,5 +1,5 @@
 """How the encounter log reads on the player link (public_log.py): by round and
-turn, with each line cut down. tests/test_combat_ui_player_server.py covers what
+turn, with each line cut down. tests/combat/ui/test_player_server.py covers what
 players may read at all; this covers how what they may read is put."""
 
 import json

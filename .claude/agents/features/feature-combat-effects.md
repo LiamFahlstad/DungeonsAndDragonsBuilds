@@ -42,7 +42,7 @@ rubric for every field and its Features section.
    `calculate_dc`). Import what you use from `Model.Content.CombatEffect`,
    `Model.Content.CombatModifiers` and `Core.Definitions`.
 4. `combat_effects.py check`, then
-   `./run_tests.sh -q tests/test_feature_combat_effects.py tests/test_picker_rows.py`.
+   `./run_tests.sh -q tests/combat/picker/test_feature_combat_effects.py tests/combat/picker/test_picker_rows.py`.
    A picker-row golden that changes is a feature now described: read every
    changed row (the `snapshot-diffs` skill) field by field against the
    feature's text, and leave regenerating it to the caller.

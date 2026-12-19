@@ -7,9 +7,9 @@ and [combat-arena-plan.md](combat-arena-plan.md). Tick **Status** in the
 same change as the step. Write better solutions into **Revisions**, move
 answered **Open questions** to **Decisions**, and log bugs with the
 `discovered-issues` skill. Keep the overhead low (the user, 2026-11-10): run
-the test files a step touches (`tests/test_arena_lasting.py`,
-`tests/test_arena_areas.py`, `tests/test_arena_walls.py`,
-`tests/test_picker_rows.py` and the matching `test_combat_ui_arena_*`),
+the test files a step touches (`tests/combat/arena/test_lasting.py`,
+`tests/combat/arena/test_areas.py`, `tests/combat/arena/test_walls.py`,
+`tests/combat/picker/test_picker_rows.py` and the matching `test_combat_ui_arena_*`),
 not the whole suite.
 
 ## Goal
@@ -142,7 +142,7 @@ edited spells' `area` changes.
   with `difficult_for=ENEMIES`, and the spell keeps no area (Primal Beast
   has none). Storm of Vengeance stays without terrain (Q2).
 
-*Verify:* walk tests in `tests/test_arena_lasting.py`. Moving through
+*Verify:* walk tests in `tests/combat/arena/test_lasting.py`. Moving through
 Spike Growth costs double. Grave Ground costs double for an enemy and
 normal for the caster's ally. Investiture of Ice's cells move with its
 caster, and the caster walks them at normal cost. A flier crosses Spike
@@ -202,7 +202,7 @@ measured from its 10-foot space.
   `around_size=LARGE`, 10, `move_ft=30`), Guardian of Faith (same, no
   move), Conjure Elemental (`PLACED`, 5, with the elemental's size).
 
-*Verify:* geometry tests in `tests/test_arena_areas.py` (a Large anchor's
+*Verify:* geometry tests in `tests/combat/arena/test_areas.py` (a Large anchor's
 10-foot Emanation covers the cells within 10 feet of its 2x2). A kept
 `TARGET` area follows its target when the target moves. Conjure Animals
 moved 30 feet gives a moved-onto prompt. Picker goldens: the listed spells'
@@ -230,7 +230,7 @@ Constitution saving throw or have the Blinded condition".
   side_acts=(ENTERS, STARTS)`. Its own `acts` (ENTERS, passing through the
   layers) stays as it is.
 
-*Verify:* `tests/test_arena_walls.py`. A creature that walks to within
+*Verify:* `tests/combat/arena/test_walls.py`. A creature that walks to within
 20 feet on either side gets a prompt. Wall of Fire's one side still acts
 only at turn end.
 
@@ -297,7 +297,7 @@ Cube must be contiguous with at least one other Cube." Grave Ground: four
   others with a scratch-script search of the spell texts for "up to
   (two|three|...|ten) N-foot".
 
-*Verify:* `tests/test_combat_ui_arena_areas.py` (three Cubes aimed, a
+*Verify:* `tests/combat/ui/arena/test_areas.py` (three Cubes aimed, a
 creature in two of them listed once, a non-contiguous click refused, Undo
 of the last copy), and a kept Grave Ground giving one prompt to a
 creature entering two of its squares.

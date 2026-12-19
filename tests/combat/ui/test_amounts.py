@@ -278,7 +278,7 @@ def test_success_damage_isnt_read_as_failure_damage():
 
 def test_per_day_and_legendary_cost_are_its_fields():
     """Not its name: Model/Creatures/MonsterAbilityText.py reads that once,
-    where the stat block is written (tests/test_monster_ability_text.py)."""
+    where the stat block is written (tests/combat/monsters/test_ability_text.py)."""
     cloud = parse_action(_ability("Fetid Cloud (1/Day)", "text", per_day=1))
     assert cloud.per_day == 1 and cloud.is_limited
     assert not parse_action(_ability("Fetid Cloud (1/Day)", "text")).is_limited

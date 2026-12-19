@@ -69,7 +69,7 @@ def _player(name: str, at, **keys: Any) -> dict:
 
 def _check(attack, attacker, target, *others):
     """The range part of the check: its sight (who sees whom, step 28) is
-    tests/test_arena_senses.py's."""
+    tests/combat/arena/test_senses.py's."""
     check = check_attack_range(
         attack, attacker, target, [attacker, target, *others], ArenaSettings()
     )

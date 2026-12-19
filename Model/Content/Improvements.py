@@ -29,7 +29,7 @@ character:
   recorded and checked by Character.validate() once everything has applied,
   so what meets them may be granted before or after.
 
-tests/test_feature_apply_order.py enforces this: it applies every effect of
+tests/model/test_feature_apply_order.py enforces this: it applies every effect of
 every build in shuffled orders and requires the same character.
 """
 

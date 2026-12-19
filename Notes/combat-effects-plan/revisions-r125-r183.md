@@ -27,7 +27,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   spell's card as its tooltip, and its click still shows the rule.
   A log replayed into a new window restores both badges but not the link
   (the replay restores conditions, as with other records); the saved fight
-  state keeps it. `tests/test_linked_badges.py`.
+  state keeps it. `tests/combat/fight/test_linked_badges.py`.
 - **R126. A feature's badge too** (Decision 17, Q62). `_give_spell_badge`
   is `_give_pick_badge`: a pick of kind FEATURE that isn't casting a spell
   gives a badge of the row's name (`option.name`: "Turn Undead", "Hill's
@@ -39,7 +39,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   extension's condition badge now shows the extension's card, not its
   parent's. A trigger's Apply goes through the same path, so Hill's
   Tumble's Prone from a hit logs one more line ("Ogre gains Hill's Tumble
-  from Kivi Jätti"; `tests/test_hit_triggers.py` updated). A weapon's or a
+  from Kivi Jätti"; `tests/combat/triggers/test_hit_triggers.py` updated). A weapon's or a
   monster's action (Tree Club's Prone rider) gets none: its rider is plain
   in the log.
 - **R127. `DROPS_TO_ZERO` is asked before the damage, not after** (6.6).
@@ -174,7 +174,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   `untriggered`, and exits 1 if any; `--all` shows the triggered and the
   reasoned ones as well. `coverage` adds the feature rows with a trigger
   and the Trigger facts triggered, left to the GM and to do.
-  `tests/test_skill_scripts.py` runs `triggers` for both parties. Features
+  `tests/tooling/test_skill_scripts.py` runs `triggers` for both parties. Features
   that say "When you ..." only in their plain text, with no improved
   description, aren't seen: a feature agent writing one's facts then sees
   it.
@@ -460,7 +460,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   ("Magic Resistance: Advantage"), the dialog's per-target save row and
   tooltip (now refreshed as the Condition box changes), and the card's
   Concentration check ("DC 10 CON (+3, Advantage)"). The long-file
-  ratchet (`tests/test_combat_ui_structure.py`) shaped where the code
+  ratchet (`tests/codebase/test_combat_ui_structure.py`) shaped where the code
   went: `save_plan` moved to a new `Combat/Effects/roll_plans.py` (the
   refactor plan's 9a name for it; the attack plan is still in
   `modifiers.py`), the dialog's two save-row helpers became one
@@ -468,7 +468,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   `roll_effect_save` / `roll_repeat_save` in `Combat/Fight/saves.py`;
   every long file is at or under its cap. Not built: Grappler, Improved
   Critical, Sunlight Sensitivity (its `when` would note every attack),
-  magic armor (9.8). Tests: `tests/test_always_on_modifiers.py`.
+  magic armor (9.8). Tests: `tests/combat/effects/test_always_on_modifiers.py`.
 
 - **R171. The Attack action's attacks and Action Surge** (2026-11-26,
   step 9.3, Decision 22). `Feature.attacks_per_attack_action(character)`
@@ -496,7 +496,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   `always_on.features_of` walks the sheet's features with their
   extensions, and R170's always-on modifiers read it too. Not built:
   Haste's extra action, Command's lost turn, the Initiative riders
-  (Adventurer's Atlas, Alert). Tests: `tests/test_attack_action.py`.
+  (Adventurer's Atlas, Alert). Tests: `tests/combat/fight/test_attack_action.py`.
 
 - **R172. The strikes asked as a hit lands** (2026-11-26, step 9.1,
   Decision 21's order). `HIT` triggers, all ASK: Sneak Attack
@@ -533,7 +533,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   test whose party member now has a strike to ask about opened the real
   pop-up and hung the run (`test_active_effects.py`), so the harness's
   `make_ui` declines every pop-up by default, as Skip does, and a test
-  that answers sets its own. Tests: `tests/test_strike_triggers.py`.
+  that answers sets its own. Tests: `tests/combat/triggers/test_strike_triggers.py`.
 
 - **R173. Kivi's Unarmed Strike riders** (2026-11-26, step 9.1). Two of
   the party's `[]` features act on his Unarmed Strikes. Tavern Brawler's
@@ -548,7 +548,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   `when`, spending nothing. Grappler's Advantage against a creature it
   grapples stays 9.2's. `test_hit_triggers.py`'s fight leaves the two
   feats off Kivi, so its tests still see Hill's Tumble alone; its list of
-  Kivi's triggered rows names them. Tests: `tests/test_strike_triggers.py`.
+  Kivi's triggered rows names them. Tests: `tests/combat/triggers/test_strike_triggers.py`.
 
 - **R174. The Now rows, and two audit corrections** (2026-11-26, step
   9.1). Spiritual Weapon's "on each of your later turns, you can take a
@@ -567,7 +567,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   entering, being moved onto and ending a turn there (arena step 24), so
   9.1's, 9.10's and 9.14's rows for them are done with the map in use;
   and Exhaustion's Speed isn't Now, as its level isn't tracked. Tests:
-  `tests/test_now_rows.py`.
+  `tests/combat/picker/test_now_rows.py`.
 
 - **R175. Auras and Pack Tactics** (2026-11-26, step 9.4). An aura is
   `Feature.aura(character)`, returning Model's `Aura(radius_ft,
@@ -588,7 +588,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   of the attacker within 5 feet of the target, a `when` when an ally is off
   the map, nothing with none. Not built: Aura of Courage (Immunity is
   checked on the creature itself as a condition lands, not on a roll's
-  copy). Tests: `tests/test_auras.py`.
+  copy). Tests: `tests/combat/fight/test_auras.py`.
 
 - **R176. Evasion, Uncanny Dodge, Regeneration's reminder** (2026-11-27,
   step 9.5). Evasion is a modifier, `Evasion(ability=DEXTERITY,
@@ -612,7 +612,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   do; healing it right needs the damage types it took since its last turn.
   The long-function ratchet took Evasion's lines out of
   `_apply_effect_to_targets` into `_save_damage`. Tests:
-  `tests/test_damage_outcomes.py` (Uncanny Dodge on the Rogue 17 example
+  `tests/combat/fight/test_damage_outcomes.py` (Uncanny Dodge on the Rogue 17 example
   build, Wraith Grimscar, as no party member has it yet).
 
 - **R177. Badges that end early** (2026-11-27, step 9.6, Decision 23).
@@ -636,7 +636,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   Decision 17 meant. Not built: Charm Person's and Suggestion's "you or
   your allies damage it" and Friends' (they need the damage source's
   side), Cunning Action: Hide's Verbal spell, Booming Blade's move (9.14).
-  Tests: `tests/test_ends_early.py`.
+  Tests: `tests/combat/fight/test_ends_early.py`.
 
 - **R178. Later steps held by the casting's concentration** (2026-11-27,
   step 9.7). A row of a Concentration spell that spends no use (a later
@@ -657,7 +657,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   checks. The dispatch went to `effects_given.py` to keep
   `conditions_mixin.py` under 1,000 lines. Moving the force, the mark's
   old badge (on a creature at 0 Hit Points) and Moonbeam's move stay the
-  GM's or the map's (9.14). Tests: `tests/test_later_steps.py`.
+  GM's or the map's (9.14). Tests: `tests/combat/picker/test_later_steps.py`.
 
 - **R179. Items in the picker: the potions** (2026-11-27, step 9.8,
   Decision 24). `Item` is a `Feature`, so an item's `combat_effects()`
@@ -678,7 +678,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   Healing" and spends its Bonus Action). Kivi carries five potions, so his
   picker golden gained 12 rows. Not built: magic weapons' riders, wondrous
   items' activated effects, scrolls, poisons, and the five potions that
-  only the GM can play out. Tests: `tests/test_items.py`.
+  only the GM can play out. Tests: `tests/combat/picker/test_items.py`.
 - **R180. Adjustments as data** (2026-11-28, Phase 10, Decision 26).
   `Feature.adjust_combat_effect` is replaced by `combat_adjustments`, in
   `Model/Content/CombatAdjustments.py` (the design is Phase 10's section).
@@ -691,8 +691,8 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   number" (`_UPCAST_DICE_OR_NUMBER`, `with_dice`). Empowered Evocation now
   adds the Intelligence modifier itself, not the casting modifier
   (`add_modifier`), as its text says; Magic Missile's darts get a note,
-  not a silent skip. Tests: `tests/test_combat_adjustments.py`; the old
-  hook test in `tests/test_feature_combat_effects.py` is rewritten on it.
+  not a silent skip. Tests: `tests/combat/picker/test_combat_adjustments.py`; the old
+  hook test in `tests/combat/picker/test_feature_combat_effects.py` is rewritten on it.
 - **R181. Adjustments, second pass** (2026-11-28, Phase 10, Decision 27).
   Conflicts between SET changes are each change's own
   (`Change.conflicts`, `describe`) instead of `_settle_sets` knowing
@@ -705,7 +705,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   `CombatEffect.concentration: bool | None` with `holds_concentration`;
   the picker's `_casting` is `CombatEffect.over`. Fleet Step described (a
   variant of each Step of the Wind row, no action). Tests:
-  `tests/test_combat_adjustments.py` (variants on Wei Stonefist's picker
+  `tests/combat/picker/test_combat_adjustments.py` (variants on Wei Stonefist's picker
   rows, conflicts, the order, Concentration).
 - **R182. 9.17's bug and wiring rows** (2026-11-29, Phase 9, step 9.17).
   DI-121's suggested fix ("a `spends_use=False` row costs no action") was
@@ -737,11 +737,11 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   Starry Form's text-read row is gone (an undescribed extension has no
   row), which closes DI-119. Mantle of Majesty's `extends=BardicInspiration`
   is left: it has uses of its own, so its rows count those. Tests:
-  `tests/test_extension_rows.py`. Then described (the `feature-combat-effects`
+  `tests/combat/picker/test_extension_rows.py`. Then described (the `feature-combat-effects`
   agent): Frenzy, Vow of Enmity, Avenging Angel, Quivering Palm, Divine
   Fury, Fanatical Focus, Land's Aid, Hand of Harm, Hand of Healing, Flurry
   of Healing and Harm, Wrath of the Sea, Stormborn, Aquatic Affinity and
-  Guarded Mind (`tests/test_subclass_sweep_917.py`). Quivering Palm is five
+  Guarded Mind (`tests/combat/picker/test_subclass_sweep_917.py`). Quivering Palm is five
   rows, not the plan's two: `ends_conditions` on a save row ends only on
   targets that fail, so ending the vibrations is a row with no roll and the
   save a `USES` row after it (now in the skill's rubric). Physician's Touch
@@ -791,4 +791,4 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   (none of these needed one), a giver test ("Charmed by you": Mantle of
   Majesty), gated immunities (Protection from Evil and Good, Freedom of
   Movement), and Sculpt Spells' per-target choice. Tests:
-  `tests/test_save_gates.py`.
+  `tests/combat/fight/test_save_gates.py`.

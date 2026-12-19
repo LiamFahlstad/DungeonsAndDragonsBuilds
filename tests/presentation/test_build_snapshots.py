@@ -24,7 +24,7 @@ Refactor steps that are meant to change no rules should leave both files
 untouched. A rules fix that's meant to change output should regenerate the
 goldens on purpose:
 
-    UPDATE_SNAPSHOTS=1 pytest tests/test_build_snapshots.py
+    UPDATE_SNAPSHOTS=1 pytest tests/presentation/test_build_snapshots.py
 
 Each test rewrites its own build's entry, so `-k` limits regeneration to the
 matching builds. Entries for builds that no longer exist are not removed

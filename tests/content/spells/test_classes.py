@@ -4,8 +4,8 @@ spell's JSON record, and the converter that writes them from the JSON
 (CharacterContent/Spells/SpellClassConverter.py).
 
 What a class must say comes from its JSON record (the converter's own check)
-and from the rules (tests/test_spell_combat_effects.py,
-tests/test_spell_improved_descriptions.py); these tests cover the plumbing:
+and from the rules (tests/combat/picker/test_spell_combat_effects.py,
+tests/content/spells/test_improved_descriptions.py); these tests cover the plumbing:
 the class wins, it's the spell's one source, and the converter writes
 Python that means what the JSON meant.
 """

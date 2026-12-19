@@ -11,7 +11,7 @@ How the agent setup is organised, why each piece exists, and how to use and exte
 | Know-how | `.claude/skills/<skill>/` | Procedures, reference files and scripts, shared by every agent that preloads them and usable by the main session: `balance-monster`, `monster-stat-blocks`, `usage-tags`, `verify-agent-work`. |
 | Self-improvement | `.claude/agent-memory/<agent>/MEMORY.md` | Each agent's own lessons, loaded into its prompt every run. Agents write them; the main session reviews them and promotes good ones into prompts and skills (section 7). |
 | Index | `.claude/skills/agent-index/SKILL.md` | Every agent and skill in one page (domain, model, preloaded skills, use for, which agents each points to, scripts), **generated** from frontmatter. Also a skill Claude consults when choosing. |
-| Config test | `tests/test_claude_config.py` | Fails the normal test run if an agent's or skill's frontmatter is broken, or if a `skills:` entry, link or script path points at something missing. |
+| Config test | `tests/tooling/test_claude_config.py` | Fails the normal test run if an agent's or skill's frontmatter is broken, or if a `skills:` entry, link or script path points at something missing. |
 | Guardrail | `.claude/hooks/check_subagent_edits.py` (wired in `.claude/settings.json`) | A subagent can't finish while a `.py` file it edited fails to compile, or if it edited another agent's worktree. |
 | Verification | `.claude/skills/verify-agent-work/` | Checks the working tree against what an agent *claimed*: compile, undefined names, imports, sibling worktrees, tests. |
 | Permissions | `.claude/settings.json` | Safe, general allow rules shared by all sessions and agents; destructive git commands always ask. |
@@ -130,7 +130,7 @@ Two layers.
 - **`PreToolUse` on `SubagentHandback`** is the one that works in this environment. Here a subagent finishes by calling a `SubagentHandback` tool, which delivers its report, so blocking that call is the last point where the agent can still react.
 - **`SubagentStop`** is the documented event, and it does fire. But it fires *after* the report is gone. A live probe on 2026-10-27 showed the hook finding the broken file, exiting 2, and nothing happening. It is kept for environments where subagents simply stop.
 
-After the fix, a probe agent that wrote a broken file was blocked, fixed the file and only then handed back. `tests/test_subagent_hook.py` covers both input shapes. On `PreToolUse` there's no `agent_transcript_path`, so the hook derives it from the session transcript and `agent_id`.
+After the fix, a probe agent that wrote a broken file was blocked, fixed the file and only then handed back. `tests/tooling/test_subagent_hook.py` covers both input shapes. On `PreToolUse` there's no `agent_transcript_path`, so the hook derives it from the session transcript and `agent_id`.
 
 It blocks at most once per problem set (`stop_hook_active`, or a small state file for the hand-back), so an agent that can't fix the problem still finishes and has to report it. Its limit: edits made through Bash (sed, scripts) don't show up as file edits in the transcript, and the verify skill covers those.
 
@@ -197,7 +197,7 @@ So a folder per agent, holding scripts and references, would be a skill without 
 
 ### Scripts over instructions
 
-The most valuable thing a skill can hold is a script for work every run would otherwise redo by hand, and redo slightly differently each time. (This is the skill-creator guide's main lever: if every run writes the same helper, bundle it.) Each skill now has one, and `tests/test_skill_scripts.py` keeps them working against the real code:
+The most valuable thing a skill can hold is a script for work every run would otherwise redo by hand, and redo slightly differently each time. (This is the skill-creator guide's main lever: if every run writes the same helper, bundle it.) Each skill now has one, and `tests/tooling/test_skill_scripts.py` keeps them working against the real code:
 
 | Script | Replaces | What it found on its first run |
 |---|---|---|
@@ -216,7 +216,7 @@ Scripts that people also run by hand (`Combat/Tools/monster_score.py`, `monster_
 
 ### Guarding the structure
 
-`tests/test_claude_config.py` runs with the normal test suite and fails when:
+`tests/tooling/test_claude_config.py` runs with the normal test suite and fails when:
 
 - an agent or skill has broken frontmatter, a `name` that doesn't match its file or folder, or no `description`;
 - an agent preloads a skill that doesn't exist;
@@ -294,7 +294,7 @@ With ~15 agents and a growing set of skills, you need one page that shows what e
 **How it stays current:**
 
 - a `PostToolUse` hook (`.claude/hooks/rebuild_agent_index.py`) rebuilds it after any Edit/Write to an agent or skill file. It checks the path first, so other edits cost only a Python startup;
-- `tests/test_claude_config.py` fails if it's stale (for `git mv`, edits outside Claude, ...);
+- `tests/tooling/test_claude_config.py` fails if it's stale (for `git mv`, edits outside Claude, ...);
 - a second test fails if any agent, skill or CLAUDE.md names an agent or skill that doesn't exist. Building the index found one straight away: `spell-summarizer` still said "use dnd-feature-summaries", an agent deleted from the working tree. It now says `character-engine-dev`.
 
 To change the index's wording, edit the text in `build_index.py`, never `SKILL.md`; the next rebuild would overwrite a hand edit.
@@ -305,7 +305,7 @@ To change the index's wording, edit the text in `build_index.py`, never `SKILL.m
 2. Put only the role in the agent body: scope, workflow, checks, report. Rules for all agents go in `CLAUDE.md`. Know-how that a second agent (or the main session) also needs goes in a skill.
 3. **Skill:** create `.claude/skills/<name>/SKILL.md` with `name` (matching the folder) and a `description` that says when to use it. Keep `SKILL.md` short (preloading injects all of it) and move detail into files it links to. Prefer a script that reads the code over a copied reference.
 4. Give each a concrete verification step (the command that proves the task worked).
-5. Run `./run_tests.sh tests/test_claude_config.py`. **Restart Claude Code**, then smoke-test the agent read-only: ask Claude to run it with `model: "haiku"` and the prompt below. Then try it on a real task and run the verify skill on the result. If it makes a mistake, add one line about that mistake, not a page.
+5. Run `./run_tests.sh tests/tooling/test_claude_config.py`. **Restart Claude Code**, then smoke-test the agent read-only: ask Claude to run it with `model: "haiku"` and the prompt below. Then try it on a real task and run the verify skill on the result. If it makes a mistake, add one line about that mistake, not a page.
 
    > Read-only smoke test; don't edit anything. List the skills injected into your context at startup and quote each one's first `# ` heading. Then state, from your instructions only, the rule your task depends on most (e.g. the balance band).
 
@@ -325,7 +325,7 @@ Eighth pass (the common roles that were missing), 2026-10-27. The setup had spec
 
 Seventh pass (double-checking self-improvement, section 7 "Live checks"), 2026-10-27:
 
-- **Fixed** the edit-check hook. It now also runs on `PreToolUse` for `SubagentHandback`, because `SubagentStop` fires after the report is already delivered. Added `tests/test_subagent_hook.py`.
+- **Fixed** the edit-check hook. It now also runs on `PreToolUse` for `SubagentHandback`, because `SubagentStop` fires after the report is already delivered. Added `tests/tooling/test_subagent_hook.py`.
 - **Moved** the report format and learning rules from CLAUDE.md into a `subagent-protocol` skill that every agent preloads (enforced by a test), because agents weren't receiving CLAUDE.md.
 - **Fixed** two prompts that forbade writing memory, and stated that lessons go in `MEMORY.md` itself.
 - **Pending:** after a restart, confirm agents preload `subagent-protocol`.
@@ -347,7 +347,7 @@ Fourth pass (improving the skills, section 6 "Scripts over instructions"):
 - **Added** `check_monster.py` (balance-monster) and `tag_report.py` (usage-tags); extended `verify.py` with `--off-limits` and `--root`; gave every skill script `--help`.
 - **Rewrote** each `SKILL.md` around its script, with descriptions that name the situations they're for (skills tend to under-trigger) and reasons in place of bare rules.
 - **Fixed** `spell-usage-tagger` (wrong file; see above) and the stat-block template's `description` position; the creator now finishes on `check_monster.py`.
-- **Added** `tests/test_skill_scripts.py`.
+- **Added** `tests/tooling/test_skill_scripts.py`.
 - **Not done:** the skill-creator's full eval loop (with/without-skill subagent runs per test case) and its description optimizer. Many of these skills edit repo files, so parallel runs would clash in one tree. Both are worth running after the restart, one skill at a time.
 
 Third pass (self-improvement, section 7):
@@ -362,7 +362,7 @@ Second pass (agents vs skills, section 6):
 - **Grouped** the agents into `builds/`, `features/`, `spells/`, `combat/` and `tooling/` with `git mv` (history kept).
 - **Added** the `balance-monster`, `monster-stat-blocks` (with `abilities.py`, `stat-block-template.md`, `monster-abilities.md`, `cr-guidelines.md`) and `usage-tags` skills.
 - **Slimmed** the three monster agents to their roles: they preload the monster skills, the creator now balances, and the refactor agent's subclass list (via the skill) is complete again. The two tagging agents preload `usage-tags`.
-- **Added** `tests/test_claude_config.py`, and fixed the invalid frontmatter it found in `spell-usage-tagger`.
+- **Added** `tests/tooling/test_claude_config.py`, and fixed the invalid frontmatter it found in `spell-usage-tagger`.
 - **Smoke-tested** `monster-balancer` in the same session. It ran its *startup-cached* old prompt with no skills, and saw a stale memory index. Hence the restart rule and the corrected memory note in section 1. **Pending:** repeat the smoke test after a restart to confirm skill preloading from the new folders.
 
 First pass:

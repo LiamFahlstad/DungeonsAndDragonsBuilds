@@ -248,7 +248,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   it gave none (it guarded against reading "Incapacitated" from Rage's
   text as a condition). The test now asks for the Rage badge. 7.2 had run
   only the modifier and picker tests, not the effect-options file: run
-  `test_combat_ui_effect_options.py` too whenever a party's or a
+  `tests/combat/ui/test_effect_options.py` too whenever a party's or a
   sheet's feature gets combat effects.
 
 - **R90. One wording for a changed stat: "in use (stored; what changes
@@ -535,7 +535,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   nothing and leaves the turn-column button, whose dialog takes the total.
   No described content has such dice yet; the test gives Heroism 1d4.
 - **R124. The guard test reads the code, not a list of lines** (8.7).
-  `tests/test_roll_sites.py` walks Combat/CombatUIQt/, Combat/Effects/
+  `tests/codebase/test_roll_sites.py` walks Combat/CombatUIQt/, Combat/Effects/
   and (since combat-ui-refactor-plan step 5) Combat/Fight/ with `ast`, finds every call of a rolling function (`randint`,
   `roll_dice`, `roll_save`, `roll_extra_damage`, ...) by the function it's
   in, and compares them with `ROLL_SITES`, each with its way to the table

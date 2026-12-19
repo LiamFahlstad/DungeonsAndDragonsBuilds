@@ -223,7 +223,7 @@ same shape. `converting_dataclass` is marked `@dataclass_transform`, with
 without `default=` as required. At runtime it's the same class
 `@dataclass` makes.
 
-Checked with pyright 1.1.411 and Python 3.11 in `tests/test_dice.py`'s
+Checked with pyright 1.1.411 and Python 3.11 in `tests/core/test_dice.py`'s
 `_Damage`, plus a probe on 2026-11-30:
 - `__init__` is `(dice: Dice | str, kind: str, upcast: Dice | str | None = None, cantrip: tuple[tuple[int, Dice | str], ...] = (), ...)`;
 - the fields read back as `Dice`, `Dice | None` and
@@ -268,7 +268,7 @@ is a bug. The one exception is step 6's `d8` to `1d8` on five card tracks
 - Add `Core/Dice.py` with `Dice`, `d()`, `parse`, `coerce`,
   `coerce_optional` and the `Converted` descriptor. Add `notation` and
   `average(count)` to `Die`.
-- Add `tests/test_dice.py` with:
+- Add `tests/core/test_dice.py` with:
   - a parse/str round-trip over every dice string in the repo today
     (collect them with a scratch script into a fixture list);
   - merging, `+`, `*`, negation and `with_first_die`;
@@ -304,7 +304,7 @@ Done 2026-11-30. What it did:
 - 25 test lines that compared `.dice` or `.upcast` with text now use
   `str(...)`. `test_every_field_survives_json` writes through the log's
   encoder instead of `dataclasses.asdict`. The `Core/Dice.py` parser is
-  registered in `tests/test_text_readers.py`, and the three deleted
+  registered in `tests/codebase/test_text_readers.py`, and the three deleted
   regexes are no longer listed.
 
 Moved to step 4: `HitPointGain`, `saves.with_dice`, the `DIE` regex in
@@ -347,7 +347,7 @@ Done 2026-11-30. What it did:
 - `Converted` puts the class and field in a conversion error
   (`HitPointMaximum.amount: '2d0' has a d0; ...`). `Dice.critical` was
   added. The log encoder writes a plain `Enum` as its value.
-- `tests/test_roll_sites.py` counts `roll` (`Dice.roll`) as a roller, so
+- `tests/codebase/test_roll_sites.py` counts `roll` (`Dice.roll`) as a roller, so
   every new `.roll()` in `Combat/` needs its `ROLL_SITES` entry.
 
 ### 4. The fight's runtime: rows, rolls and the combat UI
@@ -439,7 +439,7 @@ D13). What it did:
   `test_hit_triggers`' "every field written" log is the encoder's output
   instead of `dataclasses.asdict`.
 - `Converted`, `converting_dataclass` and `_Missing` are deleted.
-  `tests/test_dice.py`'s `_Damage` is an attrs class, checked with
+  `tests/core/test_dice.py`'s `_Damage` is an attrs class, checked with
   `evolve`, `fields`, freezing, a missing argument, hashing and pickling.
 - Lost: a conversion error no longer starts with the class and field
   (`HitPointMaximum.amount: '2d0' has a d0`), because attrs converters
@@ -593,7 +593,7 @@ as before.
 ## Status
 
 - [x] 1. `Dice` and `Converted`, with tests (2026-11-30): `Core/Dice.py`,
-  `Die.notation`, `tests/test_dice.py` (491 tests, with the 425 dice
+  `Die.notation`, `tests/core/test_dice.py` (491 tests, with the 425 dice
   texts in `tests/dice_strings.txt`), and pyright clean on all three files
 - [x] 2. The combat-effect model (2026-11-30): model side only, with the
   runtime moved to step 4. 2,500 tests in the step's files pass, the
@@ -677,7 +677,7 @@ as before.
   `EncounterLogs.py:97, 113`), and nothing should call `attrs.asdict` on
   the model. `test_log_files` and `test_every_field_survives_json` cover
   the round trip.
-- **Line caps.** `tests/test_combat_ui_structure.py` caps the long
+- **Line caps.** `tests/codebase/test_combat_ui_structure.py` caps the long
   modules (`effect_options.py` at 1941 lines). Put new helpers in
   `Core/Dice.py`, as step 2 did with `step_at`, not in the long module.
 - **Text in a mixed collection.** Through step 4, `==` with text raised,
@@ -744,7 +744,7 @@ as before.
   the same, and old logs' `"half"` reads back as it.
 - **D8 (2026-12-01, step 4 review): no dice guard test.** The draft's step
   7 test (no `str` dice fields, no `split("d")`, no dice regex outside a
-  few modules) mostly duplicated `tests/test_text_readers.py`, which
+  few modules) mostly duplicated `tests/codebase/test_text_readers.py`, which
   already lists every regex in the app's code, and pyright, which reads
   the typed fields. One more scanning test would be more machinery to
   keep up for little gain.

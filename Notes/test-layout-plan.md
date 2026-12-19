@@ -447,6 +447,10 @@ doesn't move).
 before the move (15550 selected, 16782 in all on 2026-12-19, plus any tests
 added since), and the full suite passes.
 
+**Done (2026-12-19, e6e37285):** 202 renames (the 201 test files and
+`dice_strings.txt`) and 22 `__init__.py`; 15550 collected, and the full
+suite passes but for the three DI-169 failures.
+
 ### Step 3. Rewrite every reference to a test's path
 
 Test paths are named in about 70 files outside `tests/` (CLAUDE.md,
@@ -465,6 +469,20 @@ same move map:
 
 The `agent-index` skill rebuilds itself through its hook.
 
+**Done (2026-12-19):** about 100 files. Besides the two forms above, a bare
+`test_x.py` whose name changed became its full new path (the new bare name
+can be in several folders), and relative Markdown links
+(`../tests/test_x.py`) were rewritten too. Skipped on purpose:
+`.claude/commit-plans/` (commits frozen as planned) and this plan's own
+tables. `Notes/discovered-issues.md` and `Notes/code-smells.md` were
+rewritten under `issues.py`'s lock. Left as they are: globs in finished
+plans' records (`tests/test_arena*.py`), and names of test files that no
+longer existed before this plan (`test_combat_ui_companions.py`,
+`test_model_layering.py`). By hand: the `combat-ui-explore` skill, the
+`test-bughunter` agent's run command, and step 12e of
+[combat-ui-refactor-plan.md](combat-ui-refactor-plan.md), which this plan
+supersedes.
+
 ### Step 4. Keep it that way
 
 - A test in `tests/codebase/` fails when a `test_*.py` sits directly in
@@ -472,6 +490,11 @@ The `agent-index` skill rebuilds itself through its hook.
 - The `coding-guidelines` skill's test section and the `test-bughunter`
   agent say where a new test goes: the folder that mirrors the code it tests,
   and for a test across layers, the highest layer it drives.
+
+**Done (2026-12-19):** `tests/codebase/test_test_layout.py` fails on a
+`test_*.py` directly in `tests/`, a folder of tests without `__init__.py`,
+and a test that imports another test file. Each was checked to fail on a
+planted case. The guidelines and `test-bughunter` say where a test goes.
 
 ## Order and verification
 
@@ -485,9 +508,9 @@ Commit Step 2 apart from Step 3, so the move commit shows only renames.
 ## Status
 
 - [x] Step 1. Prepare, without moving anything (2026-12-19)
-- [ ] Step 2. Move the files
-- [ ] Step 3. Rewrite every reference to a test's path
-- [ ] Step 4. Keep it that way
+- [x] Step 2. Move the files (2026-12-19, e6e37285)
+- [x] Step 3. Rewrite every reference to a test's path (2026-12-19)
+- [x] Step 4. Keep it that way (2026-12-19)
 
 ## Decisions
 
@@ -523,8 +546,10 @@ Commit Step 2 apart from Step 3, so the move commit shows only renames.
 
 ## Revisions
 
-1. **Folder names wait for [naming-convention-plan.md](naming-convention-plan.md)**
-   (2026-12-19). Step 2 is done in the working tree with the lowercase
+1. **Folder names waited for [naming-convention-plan.md](naming-convention-plan.md)**
+   (2026-12-19). *Settled the same day: that plan follows PEP 8, so the
+   folders stay lowercase as the tables have them (its Decisions 1 and 5),
+   and Step 2 went in as written.* Step 2 is done in the working tree with the lowercase
    folders above, and verified (15550 collected, the full suite passes but for
    the three DI-169 failures), but it is not committed. The user asked why the
    folders aren't capitalised. The naming plan suggests PascalCase folders

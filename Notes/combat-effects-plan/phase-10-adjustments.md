@@ -66,7 +66,7 @@ it changed. The subclass sweep (9.16) showed what was wrong with it:
 Inspiration, Mindless Rage, Empowered Evocation, Elemental Affinity,
 Arcane Charge, Radiant Soul) and `adjust_combat_effect` is gone. Newly
 described with it: Disciple of Life, Supreme Healing, and Infiltration
-Expertise's Roving Aim. Tests: `tests/test_combat_adjustments.py`.
+Expertise's Roving Aim. Tests: `tests/combat/picker/test_combat_adjustments.py`.
 
 **Second pass (R181, 2026-11-28, Decision 27).** A review of R180 against
 "no hacky solutions" found four places where the code, not the model,

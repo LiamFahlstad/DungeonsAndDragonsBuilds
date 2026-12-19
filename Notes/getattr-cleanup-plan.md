@@ -13,7 +13,7 @@ new design smell you notice in [code-smells.md](code-smells.md) with the
 only the test files a step lists, then run the full suite once before ticking
 a phase. A probe that returned its default for every object gives no error
 when it goes, only a different result, so the goldens
-(`tests/test_picker_rows.py`, the build snapshots) are the real check.
+(`tests/combat/picker/test_picker_rows.py`, the build snapshots) are the real check.
 
 ## Goal
 
@@ -137,10 +137,10 @@ No new types. Only annotations and plain reads.
   `functools.cached_property` (`_rules`, `_all_spells`), or `= None` with a
   plain check.
 
-*Verify:* `tests/test_attack_action.py`, `tests/test_auras.py`,
-`tests/test_always_on_modifiers.py`, `tests/test_save_gates.py`,
-`tests/test_weapon_mastery.py`, `tests/test_weapons.py`,
-`tests/test_picker_rows.py` (no golden change), and one combat UI test file
+*Verify:* `tests/combat/fight/test_attack_action.py`, `tests/combat/fight/test_auras.py`,
+`tests/combat/effects/test_always_on_modifiers.py`, `tests/combat/fight/test_save_gates.py`,
+`tests/combat/fight/test_weapon_mastery.py`, `tests/core/test_weapons.py`,
+`tests/combat/picker/test_picker_rows.py` (no golden change), and one combat UI test file
 for 1.8. Run `./typecheck.sh Combat` before and after: there should be no new
 errors, and a few old ones may be gone.
 
@@ -177,12 +177,12 @@ errors, and a few old ones may be gone.
   the Feature hooks with `char.get("_stat_block")`, which is `None` for a
   combatant with features and no sheet. Waits on Q7.
 
-*Verify:* `tests/test_combat_ui_structure.py` (the long-file cap: a typed
-read can take more lines than its probe), `tests/test_combat_modifiers.py`,
-`tests/test_effect_modifiers.py`,
-`tests/test_arena_trigger_distances.py`, `tests/test_hit_triggers.py`,
-`tests/test_hit_by_triggers.py`, `tests/test_before_damage_triggers.py`,
-`tests/test_auras.py`, `tests/test_picker_rows.py` (no golden change).
+*Verify:* `tests/codebase/test_combat_ui_structure.py` (the long-file cap: a typed
+read can take more lines than its probe), `tests/combat/effects/test_combat_modifiers.py`,
+`tests/combat/effects/test_effect_modifiers.py`,
+`tests/combat/arena/test_trigger_distances.py`, `tests/combat/triggers/test_hit_triggers.py`,
+`tests/combat/triggers/test_hit_by_triggers.py`, `tests/combat/triggers/test_before_damage_triggers.py`,
+`tests/combat/fight/test_auras.py`, `tests/combat/picker/test_picker_rows.py` (no golden change).
 
 ## Phase 3: one type for enum values
 
@@ -210,9 +210,9 @@ read can take more lines than its probe), `tests/test_combat_modifiers.py`,
   `Annotated[SpellPick, <list>]` holding a spell class, checked with
   `<list>.pick()`. See R4.
 
-*Verify:* `tests/test_save_gates.py`, `tests/test_fight_wild_shape.py`,
-`tests/test_combat_ui_wild_shape.py`, `tests/test_fight_log.py`,
-`tests/test_log_files.py`, `tests/test_picker_rows.py`, and the build
+*Verify:* `tests/combat/fight/test_save_gates.py`, `tests/combat/fight/test_wild_shape.py`,
+`tests/combat/ui/test_wild_shape.py`, `tests/combat/fight/test_log.py`,
+`tests/combat/encounters/test_log_files.py`, `tests/combat/picker/test_picker_rows.py`, and the build
 snapshots if 3.3 touches card text.
 
 ## Phase 4: stat-block abilities stay objects through a log
@@ -247,10 +247,10 @@ checks.
   `isinstance(x, dict)` sites: each one is either gone after 4.3 or written
   into Revisions with why it stays.
 
-*Verify:* `tests/test_fight_log.py`, `tests/test_log_files.py`,
-`tests/test_combat_ui_undo.py`, `tests/test_combat_ui_log_feed.py`,
-`tests/test_combat_ui_public_log.py`, `tests/test_monster_ability_text.py`,
-`tests/test_combatant_keys.py`, `tests/test_picker_rows.py`. Also open one
+*Verify:* `tests/combat/fight/test_log.py`, `tests/combat/encounters/test_log_files.py`,
+`tests/combat/ui/test_undo.py`, `tests/combat/ui/test_log_feed.py`,
+`tests/combat/ui/test_public_log.py`, `tests/combat/monsters/test_ability_text.py`,
+`tests/combat/fight/test_combatant_keys.py`, `tests/combat/picker/test_picker_rows.py`. Also open one
 saved fight from before the change and one from after (the `combat-ui-explore`
 skill's reopen check) and confirm both rebuild the same fight. Then run the
 full suite.
@@ -266,7 +266,7 @@ doesn't know returns `None` and doesn't raise. The broad `except Exception`
 blocks go, so a real error in a description shows up instead of producing a
 blank tooltip.
 
-*Verify:* `tests/test_creator_roundtrip.py` and the creator's other tests.
+*Verify:* `tests/creator/test_roundtrip.py` and the creator's other tests.
 Look at the result with the `run-apps` skill's screenshot of the creator.
 
 ## Phase 6 (optional): field validators instead of name loops
@@ -282,13 +282,13 @@ safety. Only do it if Phases 1-5 leave time. `Combatants.py:246`'s
 `setattr(self, field, [])` becomes `field(default_factory=list)`.
 
 *Verify:* the tests of each model file touched
-(`tests/test_combat_modifiers.py`, the CombatEffect and area tests); error
+(`tests/combat/effects/test_combat_modifiers.py`, the CombatEffect and area tests); error
 messages may change wording, so update any test that matches the text.
 
 ## Guard test G
 
-Modelled on [tests/test_text_readers.py](../tests/test_text_readers.py):
-`tests/test_reflection_sites.py` lists every `getattr(x, "<literal>", ...)`
+Modelled on [tests/codebase/test_text_readers.py](../tests/codebase/test_text_readers.py):
+`tests/codebase/test_reflection_sites.py` lists every `getattr(x, "<literal>", ...)`
 and `hasattr(x, "<literal>")` in the same folders (tests excluded), by module
 and function, each with a kind:
 
@@ -414,7 +414,7 @@ except where a revision says otherwise.
     `None` default, not on their mixins, because `test_long_files_do_not_grow`
     caps `arena_mixin.py` and `dialogs_mixin.py`.
   - *Not done, 1.4:* `CharacterView` must stay answers-only
-    (`tests/test_contracts.py::test_stat_view_exposes_answers_not_parts`), so
+    (`tests/model/test_contracts.py::test_stat_view_exposes_answers_not_parts`), so
     `weapons` can't go on it. Grappler (`GeneralFeats.py:692`) keeps its probe
     until the view has an answer for it, such as `unarmed_strike()` (Q5).
   - *Not done, `_status_label`:* `_clear_status` runs while a log replays,
@@ -422,14 +422,14 @@ except where a revision says otherwise.
     run after the window is built, so a `None` default would mean a `None`
     check at each one (Q6).
   - *Plan correction:* `TYPE_CHECKING` blocks are forbidden
-    (`tests/test_layering.py::test_no_type_checking_blocks`). Where an
+    (`tests/codebase/test_layering.py::test_no_type_checking_blocks`). Where an
     annotation would need one to break an import cycle (`CombatTriggers.py`
     can't import `CombatEffect`), the parameter stays unannotated and the
     read is plain. That still raises on a rename, though pyright can't check
     it.
   - *Test fakes:* the probes partly existed to tolerate fakes. `_Wings`
-    (`tests/test_arena_speeds.py`) is now a real `Feature`. The fake weapon in
-    `tests/test_combat_ui_effect_options.py` states `mastery=None` and
+    (`tests/combat/arena/test_speeds.py`) is now a real `Feature`. The fake weapon in
+    `tests/combat/ui/test_effect_options.py` states `mastery=None` and
     `is_unarmed_strike=False`, as every `AbstractWeapon` does. The arena
     test's page reads go through a typed `_page(ui)` helper.
   - *Found:* DI-133 (below). The Feature hooks are typed to take a
@@ -444,7 +444,7 @@ except where a revision says otherwise.
 
 - **R2. Guard test G and Phase 2 (2026-12-02).** 21 more probes are gone:
   55 before, 34 now.
-  - *G:* `tests/test_reflection_sites.py` lists each probe by (file, dotted
+  - *G:* `tests/codebase/test_reflection_sites.py` lists each probe by (file, dotted
     scope, name) as `"phase N"` or `"stays: <why>"`, modelled on
     `test_text_readers.py`. It skips `Combat/Tools/`, as that test does. Two
     entries stay: `SpellClassConverter`'s AST nodes and the Character
@@ -454,7 +454,7 @@ except where a revision says otherwise.
   - *2.1:* Q2's suggestion. `CombatModifiers.py` has `DISTANCE_MODIFIERS`
     (with the `AttackerDistance` union), `MODE_MODIFIERS`,
     `WHEN_MODIFIERS`, `AMOUNT_MODIFIERS` and `UNLESS_MODIFIERS`.
-    `tests/test_combat_modifiers.py::test_each_capability_is_the_modifiers_with_its_field`
+    `tests/combat/effects/test_combat_modifiers.py::test_each_capability_is_the_modifiers_with_its_field`
     holds each to the members of `Modifier` that have its field.
     `WhenHit` has a `within_ft`, but it's a trigger's distance, so it's left
     out of `DISTANCE_MODIFIERS` on purpose. The attacker-distance functions
@@ -572,7 +572,7 @@ except where a revision says otherwise.
     the `isinstance(..., dict)` check skipped it, and a player's own senses
     (an Elf's Darkvision) never reached the battle map. Only the test's fake
     sheet, whose `senses` was a dict, passed. DI-142, fixed here.
-    `tests/test_arena_senses.py` now uses a real build's sheet (Kodiak,
+    `tests/combat/arena/test_senses.py` now uses a real build's sheet (Kodiak,
     Darkvision 120 ft).
   - *2.6 (Q7):* `combat_modifiers`, `attacks_per_attack_action` and `aura`
     take `CharacterView | None` on `Feature` and on all 23 overrides (a
@@ -689,9 +689,9 @@ except where a revision says otherwise.
     slot, so a description that raised would close the creator. Every
     feature, item, weapon and fighting style of the 154 builds (5,298, made
     with real arguments) is described without one.
-  - *Checks:* `tests/test_creator_descriptions.py` (new: a feature that
+  - *Checks:* `tests/creator/test_descriptions.py` (new: a feature that
     reads its character, one that needs a chosen one, a weapon, a magic
-    weapon, a fighting style, a tool), `test_creator_roundtrip.py`,
+    weapon, a fighting style, a tool), `tests/creator/test_roundtrip.py`,
     `test_character_model.py`, `test_contracts.py`, the guard test: pass.
     Pyright: 0 errors in `Builds/` and `Model/`. The creator's screenshots
     (run-apps skill, Edmund) draw as before.

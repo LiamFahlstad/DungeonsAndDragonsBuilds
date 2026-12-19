@@ -349,7 +349,7 @@ target on its caster's side doesn't make). Ebon Blade's Paladin is Undead
 **Saves at other times.** **Done** but for the escape checks (R184,
 2026-11-29): `repeat_save` takes a `RepeatSave` beside `True`, which the
 target's record keeps (`on_damage`, `on_fail`) and
-`Combat/Fight/repeat_saves.py` rolls (`tests/test_saves_at_other_times.py`):
+`Combat/Fight/repeat_saves.py` rolls (`tests/combat/fight/test_saves_at_other_times.py`):
 
 | Rank | Source | Left to the GM |
 |---|---|---|
@@ -366,7 +366,7 @@ attack row once per weapon of its caster's that fits, with the
 weapon's attack bonus and damage and the spell's extra dice from
 `cantrip`; its hit is a weapon attack with that weapon, so Sneak
 Attack, Divine Favor and the weapon's mastery follow it
-(`Combat/Fight/weapon_rows.py`, `tests/test_weapon_cantrips.py`).
+(`Combat/Fight/weapon_rows.py`, `tests/combat/picker/test_weapon_cantrips.py`).
 Described with it: True Strike (the spellcasting modifier, Radiant
 or the weapon's type), Green-Flame Blade and Booming Blade (melee
 weapons).
@@ -375,7 +375,7 @@ weapons).
 `TriggerEvent.WOULD_TAKE_DAMAGE` is asked of a creature as any damage is
 about to be dealt it (an attack's, a failed save's, typed in), before
 Resistance counts, with a `damage_types` gate
-(`Combat/Effects/damage_firings.py`, `tests/test_before_damage_triggers.py`):
+(`Combat/Effects/damage_firings.py`, `tests/combat/triggers/test_before_damage_triggers.py`):
 Absorb Elements' row for the triggering type gives its Resistance badge,
 which halves that damage; Stone's Endurance (moved from `HIT_BY`) takes its
 1d12 + Constitution off any damage, not only a hit's; Superior Hunter's
@@ -393,7 +393,7 @@ either way. A triggered weapon row is asked as itself ("Retaliation
 though the first target dropped (Cleave too). Described: Horde Breaker
 (`HIT_OR_MISS`, weapon attacks, once per turn, on another creature) and
 Retaliation (`TAKES_DAMAGE` within 5 feet, a Reaction, a melee weapon or
-the Unarmed Strike) (`tests/test_weapon_just_used.py`). Left:
+the Unarmed Strike) (`tests/combat/fight/test_weapon_just_used.py`). Left:
 
 | Rank | Source | Left to the GM | Kind |
 |---|---|---|---|

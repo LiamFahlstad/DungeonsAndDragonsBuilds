@@ -365,9 +365,9 @@ def test_kivis_rows_with_a_trigger():
 
     kivi = combatant_from_character(sheet)
     # Uncanny Metabolism comes with rolling Initiative (6.7) and Deflect
-    # Attacks answers a hit on Kivi (6.5, tests/test_hit_by_triggers.py);
+    # Attacks answers a hit on Kivi (6.5, tests/combat/triggers/test_hit_by_triggers.py);
     # Tavern Brawler's Push and Grappler's Punch and Grab ride his Unarmed
-    # Strikes (9.1, tests/test_strike_triggers.py).
+    # Strikes (9.1, tests/combat/triggers/test_strike_triggers.py).
     rows = {r.name: r for r in triggered_rows(kivi)}
     assert sorted(rows) == [
         "Deflect Attacks",
@@ -431,7 +431,7 @@ def fight(tmp_path, monkeypatch):
     ui._start_combat()
     ui._select_character(kivi)
     # Tavern Brawler's Push and Grappler's Punch and Grab ride the same
-    # Unarmed Strike hits (plan step 9.1, tests/test_strike_triggers.py):
+    # Unarmed Strike hits (plan step 9.1, tests/combat/triggers/test_strike_triggers.py):
     # left out, so these tests see Hill's Tumble alone.
     kivi["_feature_objects"] = [
         f

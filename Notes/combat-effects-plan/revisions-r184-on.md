@@ -114,7 +114,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
     `WOULD_TAKE_DAMAGE` now; `settle_answered_hit`'s rolling loop is
     `answered_reduction` (`Combat/Fight/attacks.py`), used by the hit's
     answers and the damage's, with the pop-up's box for a roll made at the
-    table (`tests/test_roll_sites.py` lists it under its new name).
+    table (`tests/codebase/test_roll_sites.py` lists it under its new name).
   - **Content.** Absorb Elements: each type's row is gated by that type,
     and its "give back what it would have halved" note is gone. Stone's
     Endurance ("When you take damage") moved from `HIT_BY` to the new
@@ -125,7 +125,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
     Hanna).
   - **Found and fixed:** DI-118 (the Deflect Attacks tests patched
     `turn_panel.roll_dice`; they patch `attacks.roll_dice` now), and the
-    two Green-Flame Blade tests in `tests/test_spell_step_triggers.py`,
+    two Green-Flame Blade tests in `tests/combat/triggers/test_spell_step_triggers.py`,
     left stale by R185: the attack row deals the Shortsword's hit now.
     DI-127's two Armor of Agathys failures are still there.
   - Not built: Protective Field's "you or another creature you can see
@@ -182,7 +182,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   gives that badge modifiers: a hand-typed Bless then Blessed by a cast
   loses its 1d4 when the caster's concentration ends. A condition with no
   modifiers it gives (a Paralyzed from elsewhere before Hold Person) stays
-  whoever gave it, as before (`tests/test_fight_effects_given.py`).
+  whoever gave it, as before (`tests/combat/fight/test_effects_given.py`).
 - **R189. The Cursed Harald fight's stat blocks, a Death Burst aimed at
   others** (2026-12-17). Going through the Curse of the Lich encounter
   `cursed_harald` in the cards view:

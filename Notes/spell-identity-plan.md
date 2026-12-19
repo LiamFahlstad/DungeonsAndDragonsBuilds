@@ -238,7 +238,7 @@ class FeyTouched(_AbilityScoreFeat):
 
 ### 7. Layering
 
-`Model` may not import `CharacterContent` (`tests/test_layering.py`), and
+`Model` may not import `CharacterContent` (`tests/codebase/test_layering.py`), and
 `FeatureSpell`, `SpellGrant` and `Grants` are in `Model`. So the base types
 move down, as `Feature` already sits in `Model/Content/Feature.py` with the
 features in `CharacterContent`:
@@ -272,7 +272,7 @@ features in `CharacterContent`:
 | | Enums today | Classes |
 |---|---|---|
 | A misspelled spell | import error, pyright | import error, pyright |
-| A spell from the wrong list | pyright, at the call site | a `ValueError` when the build is constructed, naming the list. Every build is constructed by `tests/test_all_builds.py` and the snapshot tests, so CI catches it, and the creator only offers valid picks |
+| A spell from the wrong list | pyright, at the call site | a `ValueError` when the build is constructed, naming the list. Every build is constructed by `tests/builds/test_all_builds.py` and the snapshot tests, so CI catches it, and the creator only offers valid picks |
 | One spell on several lists | several members, compared by text | one object |
 | A spell moved between lists | regenerate `SpellLists.py` | nothing |
 | Reading a build | `ClericLevel1Spells.BLESS` says the list | `Spells.Bless`; the field it's passed to says the list |
@@ -305,9 +305,9 @@ that every build runs is a fair price for one identity.
 ## Migration
 
 Each step keeps the sheets identical. Verify every step with the build
-snapshots (`tests/test_build_snapshots.py`), `tests/test_all_builds.py`, the
-creator's round trip (`tests/test_creator_roundtrip.py`) and the picker
-goldens (`tests/test_picker_rows.py`).
+snapshots (`tests/presentation/test_build_snapshots.py`), `tests/builds/test_all_builds.py`, the
+creator's round trip (`tests/creator/test_roundtrip.py`) and the picker
+goldens (`tests/combat/picker/test_picker_rows.py`).
 
 1. **`SpellList` beside the enums.** Add the type and the named lists, with
    tests that each named list holds exactly its enum's spells
@@ -343,9 +343,9 @@ they run one after another, not in parallel with other work on those files.
 | Step | State |
 |---|---|
 | Concept (this document) | Drafted 2026-12-02 |
-| 1 `SpellList` beside the enums | Done 2026-12-02: `SpellList.py` (now `Model/Content/SpellList.py`), `CharacterContent/Spells/Lists.py`, `tests/test_spell_list.py` (all 156 enums, the 10 `Level<N>Spells` unions and the 120 `SpellsUpTo<N>` aliases compared; the only differences are DI-136's 15 Dunamancy spells) |
+| 1 `SpellList` beside the enums | Done 2026-12-02: `SpellList.py` (now `Model/Content/SpellList.py`), `CharacterContent/Spells/Lists.py`, `tests/content/spells/test_spell_list.py` (all 156 enums, the 10 `Level<N>Spells` unions and the 120 `SpellsUpTo<N>` aliases compared; the only differences are DI-136's 15 Dunamancy spells) |
 | 2 Base classes to `Model/Content/` | Done 2026-12-02: the five modules moved, with re-export shims left at `CharacterContent/Spells/SpellFactory/{Enums,Spell,ClassSpell,SpellFields}.py`, which step 5's codemod removes. Content installs the catalog (`install_catalog`). `Spell.summons()` is `[]` unless a class overrides it (the empty `SPELL_SUMMONS` table is gone). `CombatAdjustments.py` imports `School` plainly, which fixes two of DI-134's three layering failures. Build snapshots unchanged |
-| 3 Grants hold classes | Done 2026-12-02, but for two readers in `Combat/`: `SpellGrant.spell`, `FeatureSpell.spell`, `SpellReplacement.old/new` are `SpellClass`, converted from text or an enum member as they're made (`Model/Spells.py`, `to_spell_class`); `.name` is `spell.rules.name`. `Grants.add_spell` / `add_cantrip` and `CharacterSources.add_spell` / `replace_spell(s)` take `SpellClass \| str`. The sheet makes each spell from `grant.spell`. Tests: `tests/test_spell_grants.py::TestGrantsHoldClasses`. Build snapshots unchanged. Finished 2026-12-04: `Combat/PlayerCombatant.py` makes each spell from `grant.spell` (no `SpellFactory`, no swallowed `except Exception`), and `Combat/WildShape.py` reads a spell's material from `ClassSpell.find(name).rules` |
+| 3 Grants hold classes | Done 2026-12-02, but for two readers in `Combat/`: `SpellGrant.spell`, `FeatureSpell.spell`, `SpellReplacement.old/new` are `SpellClass`, converted from text or an enum member as they're made (`Model/Spells.py`, `to_spell_class`); `.name` is `spell.rules.name`. `Grants.add_spell` / `add_cantrip` and `CharacterSources.add_spell` / `replace_spell(s)` take `SpellClass \| str`. The sheet makes each spell from `grant.spell`. Tests: `tests/model/test_spell_grants.py::TestGrantsHoldClasses`. Build snapshots unchanged. Finished 2026-12-04: `Combat/PlayerCombatant.py` makes each spell from `grant.spell` (no `SpellFactory`, no swallowed `except Exception`), and `Combat/WildShape.py` reads a spell's material from `ClassSpell.find(name).rules` |
 | 4 Choices as `Annotated` | Done 2026-12-04. `SpellPick`, `SpellList.pick()`, `choice_list()` and the `SpellChoices` mixin in `Model/Content/SpellList.py` (with `to_spell_class`, moved there from `Model/Spells.py`). `LevelFeatures` is a `SpellChoices`, so the 302 builder fields (`Annotated[SpellPick, Lists.CLERIC[1]]`, rewritten by a script from the enum and alias types) hold the checked class once a level is made. The feats and the one fighting style with a pick check it in `__init__` with `pick()`. The creator has `EditorKind.SPELL` and `SpellEditor`. Build snapshots, the creator round trip and the picker goldens unchanged; full suite fails only the known DI-131, DI-134, DI-137 and DI-138 |
 | 5 Codemod | Done 2026-12-04. The AST script rewrote 2,675 `<Enum>.<MEMBER>` references to `Spells.<Class>` and added the import (Builds, CharacterContent, tests). Hand edits followed for what reads a spell as text or types it as an enum: the table annotations (Circle of the Land, Ebon Blade, Demon Hunter, Vestige domain spells), the feats' spell constants (the Adepts, Inscription Adept, the Dragonmarks, the `_SPELL` origin feats, Boon of Revelry), Fiendish Legacy, `replace_spells` (`dict[SpellPick, SpellPick]` on every builder) and `Scroll`, which takes a `SpellPick`. Each reader prints `rules.name`. Step 2's four shims are deleted and their importers read `Model.Content`. Unused `SpellLists` imports are pruned. Build snapshots, creator round trip and picker goldens unchanged; pyright clean but for three `Combat/` errors this step doesn't touch |
 | 6 Delete the enums | Done 2026-12-04. `SpellLists.py` and `SpellGenerator.py` are deleted, and so are the 120 `SpellsUpTo<N>` aliases (16 class files). `SpellPick` is `SpellClass` alone. `to_spell_class` became `require_spell_class`, which passes a class through and raises `TypeError` on text (naming `ClassSpell.named()`); `SpellGrant`, `FeatureSpell` and `SpellReplacement` use it, and `Grants` / `CharacterSources` take `SpellClass`. `SpellChoices` and `pick()` only check. Features handed a pick (Thaumaturge, Student of Arcana, Magical Mastery) and `Scroll` store it as given. Boon of Siberys's `SiberysDragonmarkSpell` StrEnum is gone: `SIBERYS_SUGGESTED_DRAGONMARKS` is keyed by class. Magic Connoisseur, which step 4 missed, picks from `MAGIC_INITIATE_LISTS[1]` / `[2]`. The creator lost `Registry.spell_enums`, the `SpellLists` import aliases, `EnumEditor`'s spell panel and the enum-member reading and dedup in `Ui.py`. Tests: the enum comparisons in `test_spell_list.py` became a Dunamancy check (DI-136 fixed); `test_spell_lists_invocations.py` checks each spell class's level and classes against the raw JSON, plus `Lists` spot checks; tests that passed names as text pass classes. Build snapshots, creator round trip and picker goldens unchanged; full suite fails only the known DI-131, DI-134, DI-137 and DI-138; pyright has no spell-type errors (3 known `Combat/` errors outside tests) |
@@ -400,7 +400,7 @@ continue"), except where a revision says otherwise.
   `check()` puts the article in front ("isn't an Abjuration cantrip").
 - **Q2: the catalog is installed, not self-registered** (step 2). A
   registry filled by `ClassSpell.__init_subclass__` would also hold every
-  throwaway subclass the tests define (`tests/test_spell_classes.py` has
+  throwaway subclass the tests define (`tests/content/spells/test_classes.py` has
   several, some exec'd from strings), and the converter drops
   `SpellClasses` from `sys.modules` and imports it again, which would
   register each class a second time. So the catalog stays the explicit
@@ -469,7 +469,7 @@ continue"), except where a revision says otherwise.
   build's picks, which changes its sheet. That build is an Example, so it
   got valid picks instead.
 - **An unknown name in a pick raises `UnknownSpell` (a `LookupError`), not
-  `ValueError`.** `tests/test_feats.py`'s off-list Magic Initiate cantrip is
+  `ValueError`.** `tests/content/features/test_feats.py`'s off-list Magic Initiate cantrip is
   now a real Cleric cantrip ("Sacred Flame") rather than a made-up name.
 - **The creator writes `Spells.<Class>` and reads either form.**
   `SpellEditor` lists `iter(list)` by name and level, shows
@@ -483,7 +483,7 @@ continue"), except where a revision says otherwise.
   Fiendish Legacy, the Circle of the Land tables), `EpicBoon`'s
   `SiberysDragonmarkSpell` (a feat's own StrEnum of spell names), and the
   120 `SpellsUpTo<N>` aliases, which no annotation uses any more but
-  `tests/test_spell_list.py` still compares (step 6 deletes both).
+  `tests/content/spells/test_spell_list.py` still compares (step 6 deletes both).
 
 - **Step 5: the catalog is installed by `CharacterContent/Spells/__init__.py`**
   (new), not by the `SpellFactory` package. The spell modules imported
@@ -491,8 +491,8 @@ continue"), except where a revision says otherwise.
   `Model.Content`. Any content spell import (`SpellClasses`, `Lists`,
   `SpellFactory`) runs the package init first, so iterating a `Lists` list no
   longer needs `SpellFactory` imported beforehand.
-- **Step 5 left the enums where a test is about them:** `tests/test_spell_list.py`
-  (lists against enums), `tests/test_spell_lists_invocations.py` (enum spot
+- **Step 5 left the enums where a test is about them:** `tests/content/spells/test_spell_list.py`
+  (lists against enums), `tests/content/spells/test_spell_lists_invocations.py` (enum spot
   checks) and `test_spell_grants.py`'s `TestGrantsHoldClasses` (a name, an enum
   member and the class are one spell). Step 6 deletes or rewrites them with
   the enums. The 120 `SpellsUpTo<N>` aliases also stay until then.
@@ -526,7 +526,7 @@ continue"), except where a revision says otherwise.
   rows and monster stat blocks share, and holding the class hit two walls:
   - **The import cycle.** A spell's `combat_effects()` returns
     `CombatEffect`s, so `CombatEffect` can't import `ClassSpell`.
-    `tests/test_layering.py` forbids hiding that with `if TYPE_CHECKING:`,
+    `tests/codebase/test_layering.py` forbids hiding that with `if TYPE_CHECKING:`,
     and a pyright `Protocol` doesn't match a class object's `ClassVar rules`,
     or tell a class from an instance. What worked was a `NamedSpell` base
     (`SpellRules` plus the catalog) below both, with `ClassSpell.of()`
@@ -534,7 +534,7 @@ continue"), except where a revision says otherwise.
   - **Monster stat blocks** (`Combat/Monsters`, the creatures layer) may not
     import content, because content imports them for wild shapes. So the CR_0
     Dwarf Life Cleric's Bless row, whose badge links to the spell
-    (`tests/test_monster_combat_effects.py`), can't write `Spells.Bless`.
+    (`tests/combat/picker/test_monster_combat_effects.py`), can't write `Spells.Bless`.
     The catalog can't be relied on at their import either. Every way around
     it (a layering exception, matching a row to the ability's `casts` by
     name, two fields for one spell) is a new smell.
@@ -550,10 +550,10 @@ continue"), except where a revision says otherwise.
 - **DI-136:** the school enums of `SpellLists.py` miss the 15 Dunamancy
   spells, because the generator groups by the school *text* with its note.
   `SpellList` has them. Fixed by step 6, which deleted the enums;
-  `tests/test_spell_list.py` checks each of the 15 is on its school's list.
+  `tests/content/spells/test_spell_list.py` checks each of the 15 is on its school's list.
 - **DI-135** (feat spell choices typed `str`): fixed by steps 4 to 6. Magic
   Connoisseur was the last one.
-- **DI-130 / DI-134** (fixed): `tests/test_layering.py` failed on
+- **DI-130 / DI-134** (fixed): `tests/codebase/test_layering.py` failed on
   HEAD. Step 2 fixed the `CombatAdjustments.py` part (it imported `School`
   from content behind `TYPE_CHECKING`). The `typing.cast` part
   (`cast(CharacterView, None)` in six tests) became a blank

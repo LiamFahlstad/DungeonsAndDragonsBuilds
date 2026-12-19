@@ -540,7 +540,7 @@ def test_dropped_gear_does_not_leave_bonuses_on_weapons():
 # An effect can't read a stat that other effects may still change, because
 # apply() never sees one: it gets a LedgerWriter (Model/Ledger/LedgerWriter.py), which can
 # only record. A read inside any apply() fails every build that uses it
-# (tests/test_all_builds.py builds them all), so there is nothing to allow-list
+# (tests/builds/test_all_builds.py builds them all), so there is nothing to allow-list
 # and nothing to instrument - only the shape of the record to pin down.
 
 _RECORDING_PREFIXES = ("add_", "set_", "register_")

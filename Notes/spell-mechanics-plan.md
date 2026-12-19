@@ -17,7 +17,7 @@
 | 3 Picker uses curated data, falls back to the text | **Done.** `EffectOption.is_curated`. The picker tooltip says "Filled in from checked spell data." or "Read from its rules text: check the form." |
 | 4 Seed script + full review | **Tooling done, review partly done.** `spell_mechanics.py draft` (in the `spell-mechanics` skill) prints a draft per spell with a check against the improved description, for review. It does not write high-confidence entries on its own, unlike the first draft below: every entry is reviewed before `add`. 49 entries are checked: 16 for variety (Alarm, Bless, Chromatic Orb, Cure Wounds, Faerie Fire, Fireball, Guiding Bolt, Hold Person, Ice Knife, Ice Storm, Magic Missile, Ray of Sickness, Shatter, Sleep, Spiritual Weapon, Toll the Dead), and every spell of the Time Loop PR party plus Eldritch Blast and Resistance (`todo --campaign time_loop_pr` prints 0). Absorb Elements is 2014-only, so it is in `spells_dnd5e_mechanics.json`. Left: 545 spells (408 in the 2024 file, 137 that only the 2014 data has), see Phase 2. |
 | 5 `applicable: false` | **Done as recommended.** Hidden under All spells, still listed in the caster's own spells. |
-| 6 Tests | **Done.** [test_spell_mechanics.py](../tests/test_spell_mechanics.py). The text-reading tests in `test_combat_ui_effect_options.py` drop the curated data so they keep testing the fallback. The consistency report is `spell_mechanics.py compare`. |
+| 6 Tests | **Done.** [test_spell_mechanics.py](../tests/test_spell_mechanics.py). The text-reading tests in `tests/combat/ui/test_effect_options.py` drop the curated data so they keep testing the fallback. The consistency report is `spell_mechanics.py compare`. |
 | 7 Skill + agent | **Done.** The `spell-mechanics` skill (`.claude/skills/spell-mechanics/`: the rubric, and `spell_mechanics.py` with `check`, `todo`, `draft`, `add`, `compare`, `format`) and the `spell-mechanics` agent on sonnet (`.claude/agents/spells/`). |
 | 8 Later phases | **Not started.** Now Phase 2 (end of this file), which orders the remaining work. |
 
@@ -60,7 +60,7 @@ later without new code.
 | Text reading | `read_effect_text()` -> `EffectText` in `effect_options.py` | The fallback. Also a good seed for the new file. |
 | Form values | `EffectOption` in [saves.py](../Combat/Fight/saves.py) | The target of both paths. Unchanged. |
 | Improved descriptions | `spells_dnd2024_improved.json` (390 spells) with facts such as `Save`, `Failed save`, `Attack`, `On a hit`, `Repeat save`, `Damage`, `Healing` | A second, independent signal to check the seed against. |
-| Tests | [test_combat_ui_effect_options.py](../tests/test_combat_ui_effect_options.py) (47 tests, many on real spells such as Fireball, Hold Person, Toll the Dead) | Must keep testing the regex path once those spells get JSON entries (see step 6). |
+| Tests | [tests/combat/ui/test_effect_options.py](../tests/combat/ui/test_effect_options.py) (47 tests, many on real spells such as Fireball, Hold Person, Toll the Dead) | Must keep testing the regex path once those spells get JSON entries (see step 6). |
 
 ## Step 1: Schema (first draft; see Status for what changed)
 
@@ -219,7 +219,7 @@ and to track Concentration. Proposed:
    `cantrip`.
 2. **Loader test**: a 2024 entry attaches only to the 2024 record; a missing
    file loads as no mechanics.
-3. **Picker tests** in `test_combat_ui_effect_options.py`:
+3. **Picker tests** in `tests/combat/ui/test_effect_options.py`:
    - The existing tests for the text reading check the regex path, not
      whatever the JSON says. Point them at `read_effect_text()` directly, or
      give `spell_option()` a way to ignore curated data (e.g. a fixture that

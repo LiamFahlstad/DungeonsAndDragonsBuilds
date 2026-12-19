@@ -79,7 +79,7 @@ question for the area's findings table, answered there.
    files. Check the UI plan's Status for overlap, and `git status` for other
    agents' uncommitted work in those files.
 2. **Safety net.** Before any change, pick what proves a step changed nothing
-   by accident: the area's goldens (`tests/test_picker_rows.py`, the build
+   by accident: the area's goldens (`tests/combat/picker/test_picker_rows.py`, the build
    snapshots), a scratchpad snapshot script that dumps the area's outputs as
    JSON lines (the MonsterAbilities plan's Step 0 is the model), and the
    tests that cover the area. Record the baseline.
@@ -111,9 +111,9 @@ fixes, import paths, verification). In `Combat/` that means:
 - **Logs stay readable.** Old encounter logs must still open. A change to
   anything that is written to a log (`Combat/EncounterLogs.py`,
   `Combat/Fight/log.py`) says how old logs load.
-- **Layering:** `tests/test_layering.py` (imports point down; no
+- **Layering:** `tests/codebase/test_layering.py` (imports point down; no
   `TYPE_CHECKING` blocks) and the UI plan's structure ratchets
-  (`tests/test_combat_ui_structure.py`) keep passing.
+  (`tests/codebase/test_combat_ui_structure.py`) keep passing.
 - **Generated files are never hand-edited:** a plain `Combat/Monsters/CR_*/monsters.py`
   is changed through `generate_monsters.py`. Hand-edited ones (marked in
   their header) and `monsters_homebrew.py` are code like any other.
@@ -328,7 +328,7 @@ Not in scope (and why):
   the importers as they are, but readers couldn't tell where a name lives,
   and the move would never finish. *Rejected:* a `modifiers/` package (the
   UI plan's Q7: flat siblings).
-- `tests/test_combat_ui_structure.py`: `modifiers.py` comes off
+- `tests/codebase/test_combat_ui_structure.py`: `modifiers.py` comes off
   `LONG_FILES`. The UI plan's 9a row and its Status say this step did that
   part.
 
@@ -989,7 +989,7 @@ Lines as of `1289f3ed`.
 
 | # | Problem | Where | Principle | Step |
 |---|---------|-------|-----------|------|
-| L1 | Fourteen modules and two data files loose in `Combat/`, two named like `Fight/` modules (`Summons`, `WildShape`) | `Combat/*.py`, `LOOSE_IN_COMBAT`, `NAME_CLASHES` in `tests/test_combat_ui_structure.py:344`, `:384` | P10 | 1 |
+| L1 | Fourteen modules and two data files loose in `Combat/`, two named like `Fight/` modules (`Summons`, `WildShape`) | `Combat/*.py`, `LOOSE_IN_COMBAT`, `NAME_CLASHES` in `tests/codebase/test_combat_ui_structure.py:344`, `:384` | P10 | 1 |
 | L2 | `Effects/` and `Arena/` import `owner_name`, `is_party_ally` and `is_encounter_ally` from `Summons.py` and `PartyAllies.py`, which import `Effects/active_effects.py`: imports point both ways | `Effects/sides.py:4-5`, `Arena/placement.py:24`, `Summons.py:37`, `PartyAllies.py:33` | P10 | 1 |
 | L3 | The UI plan's merge of `Summons.py` into `Fight/summons.py` makes three import cycles: `fight.py`, `rebuild.py` and `player_knowledge.py` import it, and `Fight/summons.py` imports them | `Fight/fight.py`, `Fight/rebuild.py:29`, `Fight/player_knowledge.py`, `Fight/summons.py:20-46` | P10 | 1 |
 | L4 | Walking a log's rounds and reading their events is written in several places, each deciding what to do with an old log's plain-text lines (CS-054): `round_events`, `has_round_events`, `session_rounds`, `dismissed` (unsorted), `event_text`, `_standing` | `PlayerLog.py:80-130`, `Summons.py:202`, `EncounterLogs.py:145`, `:318` | P12 | 2 |
@@ -1281,7 +1281,7 @@ pyright is clean on `Combat` and `Core`.
   difficulty, and `RunCombatSimulator.py` prints from it. CS-042 stays
   open for splitting the script's main block.
 - The `__main__` self-check becomes tests in a new
-  `tests/test_encounter_difficulty.py` (every assert in it, and the
+  `tests/combat/encounters/test_encounter_difficulty.py` (every assert in it, and the
   example), expected values from the 2024 tables.
 
 **Verify:** `--difficulty` prints the same report for each campaign's
@@ -1295,7 +1295,7 @@ fields; tests; pyright.
 takes `allies`. `RunCombatSimulator.py` prints the report from the result
 and no longer imports `cr_to_xp`, `combatant_cr` or `classify_difficulty`.
 The `__main__` block is gone; its checks, the example, the ally offset and
-the errors are 18 tests in `tests/test_encounter_difficulty.py`. The
+the errors are 18 tests in `tests/combat/encounters/test_encounter_difficulty.py`. The
 snapshot reads both shapes through `rated` (session scratchpad), which
 checks that the old three numbers agree, and it is byte-identical. The 18
 scenarios' reports are the same but for the ".0". Pyright is clean on
@@ -1798,7 +1798,7 @@ open with a note: it waits for DI-156.
 `GrimsCastle/encounters.py` 32, three `campaign.py` of 10 lines,
 `CurseOfTheLich/players.py` 14), `ENCOUNTERS.md`, and what reads them:
 `Combat/Encounters/campaigns.py`, `RunBuildGroups.py`,
-`tests/test_feature_combat_effects.py`, `tests/test_combat_ui_arena.py`.
+`tests/combat/picker/test_feature_combat_effects.py`, `tests/combat/ui/arena/test_arena_ui.py`.
 **Baseline commit:** `efbfc653`. **Claimed** 2026-12-13: no uncommitted
 work. The UI plan's step 10 touches the campaigns' content and its 12c
 their `CombatLogs/` name; this area changes neither the logs nor their
@@ -1920,7 +1920,7 @@ triggers) read `EffectOption` and call `triggered_rows`, so each step here
 lands as one commit before 5.4 moves on.
 
 **Safety net (Step 0, done 2026-12-13):**
-- *Goldens.* `tests/test_picker_rows.py` holds every row of each campaign
+- *Goldens.* `tests/combat/picker/test_picker_rows.py` holds every row of each campaign
   party member, of the homebrew monsters with described abilities and of
   every spell with combat effects, field by field. It is the snapshot.
 - *Tests* (1,897 passed, 126 s): the 62 test files that import
@@ -2089,7 +2089,7 @@ findings missed. Readers changed with them: `monster_effect_text.py`
 (`inflicted_condition`), `resources.py`, the Use / Cast dialog and two
 tests (`spell_slot_choices`). Goldens unchanged; 2,235 tests pass;
 pyright clean on `Combat/` (the one error in
-`test_combat_ui_pact_slots.py:185` is CS-062's, from before).
+`tests/combat/ui/test_pact_slots.py:185` is CS-062's, from before).
 
 ### Step 5: Types for the parameters
 
@@ -2568,7 +2568,7 @@ Not in scope (and why): ...
   opened now gives no starting cells and the status line says which file
   and value, instead of stopping the switch to combat. R22's "as a missing
   definition already stops a log" was wrong: that one raises before
-  anything changes. Two tests cover them (`test_combat_ui_map_painter.py`).
+  anything changes. Two tests cover them (`tests/combat/ui/arena/test_map_painter.py`).
   It also found docstrings that weren't true, fixed: `walking_speed_ft`
   said "there is no Swim Speed field" (there is; it doesn't count),
   `geometry.py` and `areas.py` said nothing outside geometry reads a
@@ -2644,7 +2644,7 @@ Not in scope (and why): ...
   them. `upgrade_kept_areas` looks a missing "rules" up as `record_rules`
   did: the first of the pick and the entry's name that is a spell gives
   its `combat_area`, even when that is None. The two tests of the old
-  fallbacks moved from `test_arena_lasting.py` to `test_fight_log.py`,
+  fallbacks moved from `tests/combat/arena/test_lasting.py` to `tests/combat/fight/test_log.py`,
   where they test the upgrade, with one that it leaves a full record
   alone. `CustomEffect.area`, the form's `area`, the dialog's
   `_with_slot`, `effects_given.area_where` / `log_area_kept` and the
@@ -2728,7 +2728,7 @@ Not in scope (and why): ...
   left unreflowed are reflowed; the coding-guidelines skill's P7 example
   names `Core/Wording.py` for `joined`. Its point that `rows_owner` and
   `sides(...).owner` must agree for every outcome but an attack's is now
-  a test (`tests/test_trigger_outcomes.py`). The two `isinstance(outcome,
+  a test (`tests/combat/effects/test_trigger_outcomes.py`). The two `isinstance(outcome,
   KnockoutOutcome)` left in `triggers.py` stay: one narrows the type for
   the nearby knockout's fields, the other is the one outcome whose target
   may be dead. The signals (R1's count) are 46.8 per 1,000 lines, down
@@ -2852,7 +2852,7 @@ Not in scope (and why): ...
   `.triggers` was split by hand.
 - 2026-12-08, R3: Step 1 done, with four changes from its design.
   `_plan` stays private: `save_plan`, its only user outside the module, is
-  now in the same module as it. `tests/test_combat_modifiers.py` imported
+  now in the same module as it. `tests/combat/effects/test_combat_modifiers.py` imported
   `combine_modes` through `modifiers.py`, which had it only because it
   imported it from `roll_modes`, so the test now imports it from
   `roll_modes`. `turn_panel_mixin.py`'s cap in the structure test goes 1,148 →

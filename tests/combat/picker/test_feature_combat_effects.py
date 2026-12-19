@@ -251,7 +251,7 @@ class _ArtificerAt:
 )
 def test_jolt_to_life_grows_at_artificer_levels_11_and_17(level, dice):
     # Only get_class_level is read: the stub stands in for a CharacterView
-    # (and the house rule is no typing.cast, tests/test_layering.py).
+    # (and the house rule is no typing.cast, tests/codebase/test_layering.py).
     stub = _ArtificerAt(level)
     (jolt,) = ReanimatorSkillSet().combat_effects(
         stub  # pyright: ignore[reportArgumentType]

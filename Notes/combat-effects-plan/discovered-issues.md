@@ -3,8 +3,8 @@
 Part of the [combat effects plan](README.md).
 
 - **DI-060** (open): pre-existing pyright errors in the combat-effects tests;
-  the Qt dialog test files (`test_combat_ui_custom_effect.py`,
-  `test_combat_ui_player_server.py`) have about 30 more of the same kind
+  the Qt dialog test files (`tests/combat/ui/test_custom_effect.py`,
+  `tests/combat/ui/test_player_server.py`) have about 30 more of the same kind
   (Optional Qt accessors, `QTest.keyClick` overloads). All tests pass.
 - **DI-061** (open): homebrew Mira, Princess of the Loop has 6 abilities; the
   house rule is at most 4.
@@ -63,7 +63,7 @@ Part of the [combat effects plan](README.md).
   `pytest.ini` runs `-n auto` without `--dist loadgroup`, so conftest's
   `xdist_group` does nothing. Until that's fixed, update with
   `UPDATE_SNAPSHOTS=1 ./run_tests.sh -q -n 0 ...`.
-- **DI-020** (open, hit again in 3.1): `tests/test_format_changed.py`'s three
+- **DI-020** (open, hit again in 3.1): `tests/tooling/test_format_changed.py`'s three
   tests fail in a checkout with CRLF shell scripts (`core.autocrlf=true`);
   unrelated to the combat code.
 - **DI-095** (open, Phase 9 step 9.1): pushes and pulls still written only
@@ -82,7 +82,7 @@ Part of the [combat effects plan](README.md).
 - **DI-109** (open, 9.13): homebrew abilities in older save prose have no
   save or damage effects, so their picker rows roll nothing.
 - **DI-118** (**fixed**, R186): the two Deflect Attacks tests in
-  `tests/test_hit_by_triggers.py` patch `turn_panel.roll_dice`, but since
+  `tests/combat/triggers/test_hit_by_triggers.py` patch `turn_panel.roll_dice`, but since
   the refactor's step 5.4 the roll is in `Combat/Fight/attacks.py`, so they
   roll real dice and fail at random, on a clean HEAD too.
 - **DI-110** (open, 9.13): monster traits that roll a save (Death Burst,
@@ -116,7 +116,7 @@ Part of the [combat effects plan](README.md).
 - **DI-126** (**fixed**, R182; 9.3, 9.14, subclass sweep): Dance's Inspiring Movement
   and Tandem Footwork expend Bardic Inspiration but aren't wired as its
   extensions (`BardDance.py`). Both left `None`.
-- **DI-130** (open, seen in 9.11): `tests/test_layering.py` fails on a
+- **DI-130** (open, seen in 9.11): `tests/codebase/test_layering.py` fails on a
   clean HEAD: `Model/Content/CombatAdjustments.py` (R180) has a
   `TYPE_CHECKING` block and imports a layer above content, and six Phase 9
   test files use `typing.cast`. DI-127's two `test_badge_hit_triggers.py`

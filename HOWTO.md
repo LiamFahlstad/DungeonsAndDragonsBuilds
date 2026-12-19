@@ -209,10 +209,10 @@ Hand-made monsters go in `Combat/Monsters/CR_<x>/monsters_homebrew.py`.
 ```bash
 ./run_tests.sh                         # all tests (args are passed to pytest)
 ./run_tests.sh -k builder -x -q        # filter, stop at first failure, quiet
-./run_tests.sh tests/test_feats.py     # one file
+./run_tests.sh tests/content/features/test_feats.py     # one file
 ./run_tests.sh -m slow                 # opt-in full order-invariance matrix
-UPDATE_SNAPSHOTS=1 ./run_tests.sh tests/test_build_snapshots.py   # accept new golden snapshots (add -k <build> to limit)
-SNAPSHOT_DUMP_DIR=/some/dir ./run_tests.sh tests/test_build_snapshots.py   # also dump rendered pages (for diff -r)
+UPDATE_SNAPSHOTS=1 ./run_tests.sh tests/presentation/test_build_snapshots.py   # accept new golden snapshots (add -k <build> to limit)
+SNAPSHOT_DUMP_DIR=/some/dir ./run_tests.sh tests/presentation/test_build_snapshots.py   # also dump rendered pages (for diff -r)
 ./format.sh            # Black, in place      |  ./format.sh --check   # report only
 ./format_changed.sh    # Black on changed .py files only (FILE... for specific files, --check to report)
 ./format_changed.sh --staged   # format the staged .py files and re-stage them (what the git-commit agent runs)

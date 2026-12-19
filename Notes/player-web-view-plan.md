@@ -122,7 +122,7 @@ End Encounter leaves the Player Screen showing the finished fight, monsters incl
 
 `_refresh_views` already picks up the changes that were tested: start of combat, HP, conditions, turn changes, undo and returning to initiative all reach it. End Encounter was the one gap found, and step 1 closes it. Load Encounter wasn't checked when this was written; step 5's test then found the same gap there, fixed in `_open_encounter_log`.
 
-### Step 5: tests (`tests/test_combat_ui_player_server.py`, new)
+### Step 5: tests (`tests/combat/ui/test_player_server.py`, new)
 
 Run a real server on `127.0.0.1` with port 0, driven through `tests/_combat_ui.make_ui`:
 

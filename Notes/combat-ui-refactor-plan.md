@@ -65,7 +65,7 @@ and the few others a step touches, not the character-sheet tests. Steps 3,
 
 | Step | What | Size | State |
 |---|---|---|---|
-| 0 | Safety net: a structure test that ratchets the numbers below down, fix the one pyright error | S | **Done** 2026-11-22 (R1, R2): `tests/test_combat_ui_structure.py`; pyright clean on `Combat/`; the UI tests take about 77 s (1,498 tests, xdist) |
+| 0 | Safety net: a structure test that ratchets the numbers below down, fix the one pyright error | S | **Done** 2026-11-22 (R1, R2): `tests/codebase/test_combat_ui_structure.py`; pyright clean on `Combat/`; the UI tests take about 77 s (1,498 tests, xdist) |
 | 1 | Hygiene: enums for phase and action types, styles into QSS, dead code out | S-M | **Done** 2026-11-22: 1.1, 1.2, 1.6 (R3, R5); 1.3 (R6, R7): inline styles 98 → 23; 1.4 moved to 5.4, 1.5 dropped (R4) |
 | 2 | A typed combatant (`Combatant` TypedDict) | M | **Done** 2026-11-22, revised (R8): the schema and a key test; annotating signatures moved to step 5 |
 | 3 | The Use / Cast dialog as a class, its form-to-effects logic Qt-free | L | 3a **done** 2026-11-22 (R9): `use_cast/form.py`, dialog 1,580 → 1,440 lines; 3b **done** 2026-11-22 (R10): `_UseCastDialog`, `run()` 616 lines + 44 methods; 3c's move **done** (R11): `use_cast/dialog.py`, `conditions_mixin.py` 3,500 → 1,674 lines; 3c's split **done**, revised (R12): `run()` is 14 lines calling 10 builder methods, the longest 126; 3d **done** (R13): `do_apply` 146 → 50 lines over Qt-free `read_amount`, `check_applicable` and `build_effect`; reviewed (R14): no behaviour change; **step 3 done** |
@@ -231,7 +231,7 @@ the fight state, redraws whatever the results changed and publishes to the
 Player Screen and player link. Operations stop calling `_rebuild_card` and
 `_refresh_views` themselves.
 
-**Layering.** `tests/test_layering.py` gets a `"Combat.CombatUIQt"` layer
+**Layering.** `tests/codebase/test_layering.py` gets a `"Combat.CombatUIQt"` layer
 above `"combat"`. Nothing in `Combat.Fight`, `Combat.Effects` or
 `Combat.Arena` may import PyQt6 or `Combat.CombatUIQt`.
 
@@ -244,7 +244,7 @@ never both.
 
 ### Step 0: safety net *(tests only)*
 
-- `tests/test_combat_ui_structure.py`, in the same ratchet style as
+- `tests/codebase/test_combat_ui_structure.py`, in the same ratchet style as
   `test_layering.py`: an allowlist of today's functions over 150 lines in
   `Combat/` with their current length, which may only shrink (a listed
   function that's already short enough fails too, so the list can't go
@@ -285,7 +285,7 @@ are lower.
   what the prefix means for undo and saving. The 13 keys both builders
   always set are `Required`. The 110 are the union of a static scan and a
   runtime probe of every combatant the 1,589 UI tests build.
-- **Built:** `tests/test_combatant_keys.py` checks four things against it:
+- **Built:** `tests/combat/fight/test_combatant_keys.py` checks four things against it:
   both builders' output (all 154 builds and all 513 catalog monsters, with
   the required keys present), `PLAYER_FIGHT_KEYS`, the key constants, and
   every literal key the combat code uses on a combatant (852 sites, found
@@ -326,8 +326,8 @@ plan and the arena plan both keep adding things. In sub-steps:
   (cost, rolls, damage, conditions, triggers, summary).
 
 **Done when:** no function in `use_cast/` is over 80 lines, every
-`objectName` is unchanged, `test_combat_ui_custom_effect.py`,
-`test_combat_ui_effect_steps.py`, `test_picker_rows.py` and the rest of the
+`objectName` is unchanged, `tests/combat/ui/test_custom_effect.py`,
+`tests/combat/ui/test_effect_steps.py`, `test_picker_rows.py` and the rest of the
 UI tests pass, and a `combat-ui-explore` sweep reports nothing new. Update
 the effects plan's "The dialog" section.
 
@@ -475,7 +475,7 @@ files would need more mixins, which step 7 is removing.
   each moved function's AST with the old one, as R14 did), pyright is
   clean, and the full suite passes.
 
-**9.0. The ratchet first.** `tests/test_combat_ui_structure.py` gets a
+**9.0. The ratchet first.** `tests/codebase/test_combat_ui_structure.py` gets a
 file-size rule in the same style as the long-function one: no file under
 `Combat/` (skipping `Monsters/` and `Tools/`, as R1 does) over the limit,
 except an allowlist of today's long files with their length as a cap. A
@@ -643,7 +643,7 @@ the GM sees and what the code's docstrings call it.
 - **What follows file paths moves with them**, the same list as step 9:
   `monkeypatch.setattr(module, ...)` targets (none use a string path
   today), `test_roll_sites`, `test_text_readers`, the structure test's
-  lists, and `tests/test_layering.py`'s layer map (a new package gets its
+  lists, and `tests/codebase/test_layering.py`'s layer map (a new package gets its
   layer, or inherits `"Combat"`). Also `pyrightconfig.json` and
   `typecheck.sh` (they name a `Tools/` file), `.gitignore`, and
   `.claude/settings.json` (its allowed `Combat/Tools/...` commands).
@@ -656,7 +656,7 @@ the GM sees and what the code's docstrings call it.
   path is in CLAUDE.md, four skills, the `monster-balancer` agent and the
   permissions).
 
-**10.0. The rule first.** `tests/test_combat_ui_structure.py` gets three
+**10.0. The rule first.** `tests/codebase/test_combat_ui_structure.py` gets three
 checks, in the same ratchet style as the others: the files loose in
 `Combat/` (an allowlist of today's, which may only shrink); module names
 that clash (an allowlist of today's clashes, which may only shrink); and no
@@ -779,7 +779,7 @@ The sizes and counts below are from 2026-11-24, before steps 5 to 11
 finish. Check each row against the code of the day: if a later step
 already fixed a name, drop the row.
 
-**12.0. The rules first**, in `tests/test_combat_ui_structure.py`, as
+**12.0. The rules first**, in `tests/codebase/test_combat_ui_structure.py`, as
 ratchets like 10.0's:
 
 - The name-clash check also folds a trailing `s`, so `Fight/step.py` and
@@ -788,7 +788,7 @@ ratchets like 10.0's:
   row in 12a, or with the reason it's fine.
 - Test names: a `tests/test_*.py` that tests one `Combat/` package starts
   with that package's prefix (12e). An allowlist of today's exceptions,
-  which may only shrink.
+  which may only shrink. (Superseded 2026-12-19: see 12e.)
 
 **12a. Modules named for one part of what they hold** (one commit per row):
 
@@ -825,8 +825,8 @@ ratchets like 10.0's:
 the method that opens it is `_show_custom_condition_dialog` (167 uses in
 the tests), 14 docs, skill and agent files call it "the Custom Effect
 dialog", `CustomEffect`'s docstring calls it "the Custom dialog", and its
-tests are `test_combat_ui_custom_conditions.py` and
-`test_combat_ui_custom_effect.py`. Rename the method
+tests are `tests/combat/ui/test_custom_conditions.py` and
+`tests/combat/ui/test_custom_effect.py`. Rename the method
 `_show_use_cast_dialog`, the tests `test_combat_ui_use_cast_*.py`, and
 the prose "the Use / Cast dialog", keeping "the picker" for its list of
 rows. `CustomEffect` keeps its name: it is the custom effect the dialog
@@ -843,7 +843,11 @@ data, which git ignores, so the commit's message says which folders to
 move by hand on the one machine that has them (39 files name the folder,
 `.gitignore` among them).
 
-**12e. Test names follow the package they test.** Q14 keeps `tests/`
+**12e. Test names follow the package they test.** *Superseded
+2026-12-19 by [test-layout-plan.md](test-layout-plan.md): the tests are in
+folders that mirror the code (`tests/combat/arena/`, `tests/combat/fight/`,
+`tests/combat/ui/`), so the folder names the package and the prefixes were
+dropped. Nothing below is left to do.* Q14 kept `tests/`
 flat, and most prefixes already say what's tested: `test_arena_*` (15
 files), `test_fight_*` (13) and `test_combat_ui_*` (44). The rest:
 
@@ -1168,7 +1172,7 @@ when" commands still run, plus the moved scraper and report script start.
   (`typed_totals`, `typed_attacks`, `typed_extras`, `typed_maximum`,
   `rolls_in`), `nth` and the Times copies (`repeated`) are now
   `Combat/CombatUIQt/use_cast/form.py`, Qt-free and unit tested
-  (`tests/test_use_cast_form.py`).
+  (`tests/combat/ui/test_use_cast_form.py`).
   - **Errors as exceptions:** in the dialog, each reader wrote its problem
     into the error label and returned None. Now it raises `FormError`
     with the same text, and the dialog's one-line wrappers show it
@@ -1271,7 +1275,7 @@ when" commands still run, plus the moved scraper and report script start.
   - **`check_applicable` returns True** rather than None. `read_or_say`
     returns None for an error, so a check that returned nothing couldn't
     be told apart from one that failed.
-  - **Tests:** `tests/test_use_cast_form.py` has 8 new tests that build
+  - **Tests:** `tests/combat/ui/test_use_cast_form.py` has 8 new tests that build
     effects without Qt: targets, something to do, a spell pick, condition
     names, a typed total, an attack's critical damage and Shield boxes,
     and Temporary Hit Points. The dialog's 1,860 UI tests pass unchanged
@@ -1282,7 +1286,7 @@ when" commands still run, plus the moved scraper and report script start.
   - **How it checked:** it compared ASTs after undoing the renames, and
     used symtable to look for renames that went wrong or were missed.
   - **One stale test:** 3a moved the dialog's regexes, but
-    `tests/test_text_readers.py` still listed them under
+    `tests/codebase/test_text_readers.py` still listed them under
     `conditions_mixin.py`, and it had failed since 2ab7c0c2 because the
     per-step test lists didn't include it. Fixed with the 3d commit: the
     entries point at `use_cast/form.py`. The full suite passes (12,060).
@@ -1327,7 +1331,7 @@ when" commands still run, plus the moved scraper and report script start.
     each key gives the same key sequence as before (checked: "Esc" ==
     Key_Escape, and so on). N and the Right arrow, and the like, now share
     a row, as they share a line in the doc.
-  - **`tests/test_shortcuts_doc.py`** checks the table against
+  - **`tests/combat/ui/test_shortcuts_doc.py`** checks the table against
     KEYBOARD_SHORTCUTS.md both ways. Every action has a documented key,
     and every documented key exists. It catches either kind of mistake
     (checked by adding an undocumented shortcut, and by dropping Ctrl+M).
@@ -1351,7 +1355,7 @@ when" commands still run, plus the moved scraper and report script start.
   - **Tests that follow file paths:** `test_roll_sites` scans
     `Combat/Fight/` too (its keys didn't change: they're paths within the
     scanned folder), and `test_text_readers` follows the new paths.
-  - **5.5's guard is in** (`tests/test_combat_ui_structure.py`): nothing
+  - **5.5's guard is in** (`tests/codebase/test_combat_ui_structure.py`): nothing
     in `Combat/Fight`, `Combat/Effects` or `Combat/Arena` imports PyQt6 or
     `Combat.CombatUIQt`. There's no allowlist, because nothing breaks it.
   - **Checks:** the full suite passes (12,064) and pyright is clean.
@@ -1371,7 +1375,7 @@ when" commands still run, plus the moved scraper and report script start.
   - **The stub budget now counts stubs only** (a lone
     `raise NotImplementedError`), so the forwarding properties don't
     count. It stays 211.
-  - **Tests:** `tests/test_fight.py` (new) checks a `Fight` without Qt and
+  - **Tests:** `tests/combat/fight/test_fight.py` (new) checks a `Fight` without Qt and
     that the window's attributes are its. The full suite passes (12,064 +
     3) and pyright is clean.
 
@@ -1397,7 +1401,7 @@ when" commands still run, plus the moved scraper and report script start.
        the rules.
     2. Keep logging, prompts and drawing in the mixin.
     3. Move the logging once the log code itself moves (5.3's last area).
-  - **Tests:** `tests/test_fight_damage.py` (8 tests without Qt).
+  - **Tests:** `tests/combat/fight/test_damage.py` (8 tests without Qt).
     `damage_mixin.py` is 101 lines shorter. The full suite passes (12,075).
 
 - **R20 (step 5.3, damage's second slice, 2026-11-23).** A combatant's
@@ -1415,7 +1419,7 @@ when" commands still run, plus the moved scraper and report script start.
   death-save buttons and `_give_temp_hp` call them, and keep their log
   lines, conditions and cards. `CardsMixin._char_death_state` is a
   one-line wrapper, because tests call it 26 times.
-  - **Tests:** `tests/test_fight_health.py` (8 tests without Qt, expected
+  - **Tests:** `tests/combat/fight/test_health.py` (8 tests without Qt, expected
     values from the Rules Glossary). The mixins are 68 lines shorter. The
     full suite passes (12,083).
 
@@ -1431,7 +1435,7 @@ when" commands still run, plus the moved scraper and report script start.
   `_range_check`, `_cover_warning`, `_critical_against` and `_map_settings`
   are one-line wrappers. They have about 40 callers across the mixins and
   tests, which switch to `self.fight` as their own code moves.
-  - **Tests:** 3 more in `tests/test_fight.py`: before the map is in use,
+  - **Tests:** 3 more in `tests/combat/fight/test_fight.py`: before the map is in use,
     distances once it is, and Paralyzed's Critical Hit within 5 feet. The
     full suite passes (12,086).
 
@@ -1448,7 +1452,7 @@ when" commands still run, plus the moved scraper and report script start.
     the noting. They're worked out first now, which gives the same result:
     they read the target's conditions and distance, never what the noting
     writes.
-  - **Tests:** `tests/test_fight_attacks.py` (5 tests without Qt:
+  - **Tests:** `tests/combat/fight/test_attacks.py` (5 tests without Qt:
     equals-AC hits, naturals, no AC, Paralyzed within 5 feet, a miss's
     notes). The full suite passes (12,091).
   - **What's left of the attack path in the window** is how a hit is dealt
@@ -1471,7 +1475,7 @@ when" commands still run, plus the moved scraper and report script start.
     another mixin. So they stay in `_add_condition_to` and
     `_remove_condition_from` until the log moves. Those two are 28 lines
     shorter.
-  - **Tests:** `tests/test_fight_conditions.py` (6 tests without Qt). The
+  - **Tests:** `tests/combat/fight/test_conditions.py` (6 tests without Qt). The
     full suite passes (12,097).
   - **Process note:** a commit run started before the previous one had
     reported found that one's commit unpushed and refused to push. Start
@@ -1492,7 +1496,7 @@ when" commands still run, plus the moved scraper and report script start.
     `_pass_turn` and `_step_turn_back` keep the round's log line, the
     round label, and what the turn passing sets off (durations, spells,
     saves, triggers, kept areas, monsters' turns).
-  - **Tests:** 7 more in `tests/test_fight.py` (group turns, a new round,
+  - **Tests:** 7 more in `tests/combat/fight/test_fight.py` (group turns, a new round,
     stepping back over dead turns, upcoming turns, a turn's start). The
     full suite passes (12,104).
 - **R25 (step 5.3, casting's first slice, 2026-11-23).** Casting's rules
@@ -1511,7 +1515,7 @@ when" commands still run, plus the moved scraper and report script start.
     Concentration a cast gives, and the expiry loop. That loop ends a
     spell's effects as it goes, and that can change other combatants, so
     only the per-entry decisions moved. It's 17 lines shorter.
-  - **Tests:** `tests/test_fight_spells.py` (7 tests without Qt). The full
+  - **Tests:** `tests/combat/fight/test_spells.py` (7 tests without Qt). The full
     suite passes (12,111).
 
 - **R26 (step 5.3, summons' first slice, 2026-11-23).** Joining and
@@ -1539,8 +1543,8 @@ when" commands still run, plus the moved scraper and report script start.
   - **Order kept:** `_join_fight` still puts the followers in the turn
     order, then each summon with its own roll, then the followers among
     the characters, so the window's order is what it was.
-  - **Tests:** `tests/test_fight_summons.py` (6 tests without Qt, on
-    Dessie's and Hanna's sheets) and 8 more in `tests/test_fight.py`.
+  - **Tests:** `tests/combat/fight/test_summons.py` (6 tests without Qt, on
+    Dessie's and Hanna's sheets) and 8 more in `tests/combat/fight/test_fight.py`.
     `summons_mixin.py` 679 → 520 lines, `turns_mixin.py` 770 → 736. The
     full suite passes (12,125).
 
@@ -1560,7 +1564,7 @@ when" commands still run, plus the moved scraper and report script start.
   - **Not merged:** `Combat/Effects/triggers.py` has its own copy of the
     incapacitating conditions. That file is the effects plan's, so it's
     left for step 9a's split of `triggers.py`.
-  - **Tests:** `tests/test_fight_wild_shape.py` (4 tests without Qt).
+  - **Tests:** `tests/combat/fight/test_wild_shape.py` (4 tests without Qt).
     `wild_shape_mixin.py` 192 → 178 lines. The full suite passes (12,129).
 
 - **R28 (step 5.3, rests, 2026-11-23).** A long rest has no rules to move:
@@ -1579,7 +1583,7 @@ when" commands still run, plus the moved scraper and report script start.
     log lines.
   - **Order:** a downed player's Death Saving Throws are reset before the
     heal's log line now, not after it. The line doesn't read them.
-  - **Tests:** `tests/test_fight_rests.py` (6 tests without Qt). `rest.py`
+  - **Tests:** `tests/combat/fight/test_rests.py` (6 tests without Qt). `rest.py`
     221 → 200 lines. The full suite passes (12,135).
 
 - **R29 (step 5.3, the log's first slice, 2026-11-23).** What a log has to
@@ -1610,7 +1614,7 @@ when" commands still run, plus the moved scraper and report script start.
     it also opens the undo point's list of lines and starts the views'
     timer. Moving it waits for step 6's refresh path, which takes the
     timer out, and for `undo.py`, which moves after step 6 too (R17).
-  - **Tests:** `tests/test_fight_log.py` (9 tests without Qt).
+  - **Tests:** `tests/combat/fight/test_log.py` (9 tests without Qt).
     `logging_mixin.py` 791 → 518 lines. The full suite passes (12,144).
 
 - **R30 (step 5.4, the Asker's first question, 2026-11-23).** The fight
@@ -1631,7 +1635,7 @@ when" commands still run, plus the moved scraper and report script start.
     encounters) and `_go_ahead_anyway`, now a one-line call through the
     Asker.
   - **Tests** answer with `ScriptedAsker`, which takes its answers from a
-    list and keeps each question asked. `tests/test_fight_resources.py`
+    list and keeps each question asked. `tests/combat/fight/test_resources.py`
     has 4 tests without Qt. The full suite passes (12,148).
 
 - **R31 (step 5's review so far, 2026-11-23).** The `code-reviewer` checked
@@ -1674,7 +1678,7 @@ when" commands still run, plus the moved scraper and report script start.
     keeps the phase check, the question, the Opportunity Attack buttons
     a spent Reaction takes away and the card; `_count_feature_use` is a
     one-line call; `_spend_slot` keeps its status line.
-  - **Tests:** `tests/test_fight_spending.py` (3 tests without Qt, one of
+  - **Tests:** `tests/combat/fight/test_spending.py` (3 tests without Qt, one of
     them replaying the line it logged). The full suite passes (12,152).
   - **Next:** a hit's triggers. What they apply goes through the Use / Cast
     apply path (`_apply_row`, `_apply_effect_to_targets`), so that path
@@ -1792,7 +1796,7 @@ when" commands still run, plus the moved scraper and report script start.
     selection, its question and its own phase check. The phase-aware
     `_action_lack` is `Combat/Fight/resources.py`'s `counted_action_lack`,
     shared by `ResourcesMixin` and the cascade.
-  - **Tests:** `tests/test_fight_conditions_cascade.py` (13 tests without
+  - **Tests:** `tests/combat/fight/test_conditions_cascade.py` (13 tests without
     Qt, expected values from the Rules Glossary and the Druid's Wild
     Shape text). Each guarded line was broken once and its test failed
     (16 breaks). The full suite passes (12,165). `./typecheck.sh Combat`
@@ -1820,7 +1824,7 @@ when" commands still run, plus the moved scraper and report script start.
 - **R35 (step 10: 10.0, 10a and 10c's renames, 2026-11-24).** Built with
   Q8, Q9 and Q12's suggestions (none answered yet); Q10 and Q11 weren't
   needed.
-  - **10.0, the rule:** three ratchets in `tests/test_combat_ui_structure.py`,
+  - **10.0, the rule:** three ratchets in `tests/codebase/test_combat_ui_structure.py`,
     each an allowlist that fails on a new entry and on a listed one that's
     clean now. *Loose files:* everything directly in `Combat/` besides
     `KEPT_IN_COMBAT` (`Definitions.py`, `CHEATSHEET.md`, the two the
@@ -1917,7 +1921,7 @@ when" commands still run, plus the moved scraper and report script start.
   (6 → 2). No skill, agent or other plan named the file. The
   verification list passes (1,536) and `./typecheck.sh Combat` is clean.
 - **R39 (step 9.0, the file-size ratchet, 2026-11-24).** Built with Q6's
-  suggestion (1,000 lines; not answered yet). `tests/test_combat_ui_structure.py`
+  suggestion (1,000 lines; not answered yet). `tests/codebase/test_combat_ui_structure.py`
   has `MAX_FILE_LINES` and `LONG_FILES`, each entry a cap and what happens
   to it, with the long-function rule's three checks (no new one, none
   grows, none listed that's under the limit now) and a fourth that every
@@ -2123,7 +2127,7 @@ when" commands still run, plus the moved scraper and report script start.
     what's left is `source` passed in, the core `add_condition` in place of
     the `_add_condition_to` wrapper, `holder_of` in place of
     `_held_by_effect`, and the by-name lookup inlined.
-  - **Tests:** `tests/test_fight_effects_given.py`, 7 tests without Qt
+  - **Tests:** `tests/combat/fight/test_effects_given.py`, 7 tests without Qt
     (Immunity, a condition landing, Aid's +5, Concentration holding what it
     gave and ending on a new one, a Druid's spells in a Beast form, no
     action economy between encounters). `test_roll_sites`' two entries
@@ -2213,7 +2217,7 @@ when" commands still run, plus the moved scraper and report script start.
     and `_show_status` recorded: identical in every test. Each moved
     body's diff with its HEAD version, after the substitutions, is what's
     listed above and nothing else.
-  - **Tests:** `tests/test_fight_damage_dealt.py`, 6 tests without Qt (a
+  - **Tests:** `tests/combat/fight/test_damage_dealt.py`, 6 tests without Qt (a
     Concentration save owed, a knockout ending Concentration and what it
     triggers, failed Death Saving Throws at 0 Hit Points and two on a
     Critical Hit, a drake vanishing, Temporary Hit Points not stacking, a
@@ -2313,7 +2317,7 @@ when" commands still run, plus the moved scraper and report script start.
     `characters`, `arena_settings`, `_map_settings()` and
     `_current_turn_group()`, `step.log` for `_log_event`, the buttons put
     in the result, and `and_list`.
-  - **Tests:** `tests/test_fight_moves.py`, 5 tests without Qt, expected
+  - **Tests:** `tests/combat/fight/test_moves.py`, 5 tests without Qt, expected
     values from the Rules Glossary (Grappled's Movable, Grappling's range)
     and the Push mastery: a push stopped by the map's edge, a Huge creature
     too big for a push, a walk dragging a Grappled creature at double cost,
@@ -2350,7 +2354,7 @@ when" commands still run, plus the moved scraper and report script start.
 
 ## Discovered issues
 
-- DI-112: pyright error in `tests/test_roll_sites.py:135`, which was
+- DI-112: pyright error in `tests/codebase/test_roll_sites.py:135`, which was
   already there (found in step 3c).
 - DI-113: a Wild Shape badge's source and caster aren't saved until the
   next logged event, so a fight reopened right after a Wild Shape has
@@ -2369,12 +2373,12 @@ when" commands still run, plus the moved scraper and report script start.
 
 ## Verification (every step)
 
-- `./run_tests.sh -q tests/test_combat_ui_* tests/test_picker_rows.py
-  tests/test_layering.py tests/test_combat_ui_structure.py` plus the core
+- `./run_tests.sh -q tests/test_combat_ui_* tests/combat/picker/test_picker_rows.py
+  tests/codebase/test_layering.py tests/codebase/test_combat_ui_structure.py` plus the core
   tests of the area the step moved (`test_active_effects.py`,
   `test_arena_*`, `test_*_triggers.py`, ...).
 - At the end of each step (not each commit), the full suite runs once:
-  `./run_tests.sh -q`. The list above missed `tests/test_text_readers.py`,
+  `./run_tests.sh -q`. The list above missed `tests/codebase/test_text_readers.py`,
   which tracks every regex by file. Moving a `re.compile` constant breaks
   it, and it was broken from 3a until step 3's review (R14).
 - `./typecheck.sh Combat` is clean.

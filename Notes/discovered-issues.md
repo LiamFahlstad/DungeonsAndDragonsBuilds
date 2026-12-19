@@ -231,9 +231,9 @@ Since S2.11, summons carry summon_source + summon_spec, so new logs are fine. A 
 ### DI-057 · Summon plan: S4.5/S4.7 need Monster Manual stat blocks that CharacterContent can't import
 - **Status:** open
 - **Area:** character-engine-dev
-- **Where:** `CharacterContent/Summons/SpellSummons.py`, `tests/test_layering.py`, `Notes/summon-framework-plan.md (S4.5, S4.7, S3.7)`
+- **Where:** `CharacterContent/Summons/SpellSummons.py`, `tests/codebase/test_layering.py`, `Notes/summon-framework-plan.md (S4.5, S4.7, S3.7)`
 
-tests/test_layering.py lets content import only core/helpers/records/model/content, and forbids lazy imports that hide a cycle. So the SPELL_SUMMONS entries for Find Familiar (CR 0 beasts), Animate Dead and Fungal Infestation (Skeleton/Zombie), Create Undead, Danse Macabre etc. can't build their stat blocks from Combat.Monsters. Decide before S4.5 where they come from: handed in by the build as Wild Shape's CreatureForm callables are, or the needed stat blocks moved into a lower layer. Also: an entry must not import a content module that imports SpellFactory (today only CharacterFeats/EpicBoon.py), or Spell.py's import of the registry becomes a cycle.
+tests/codebase/test_layering.py lets content import only core/helpers/records/model/content, and forbids lazy imports that hide a cycle. So the SPELL_SUMMONS entries for Find Familiar (CR 0 beasts), Animate Dead and Fungal Infestation (Skeleton/Zombie), Create Undead, Danse Macabre etc. can't build their stat blocks from Combat.Monsters. Decide before S4.5 where they come from: handed in by the build as Wild Shape's CreatureForm callables are, or the needed stat blocks moved into a lower layer. Also: an entry must not import a content module that imports SpellFactory (today only CharacterFeats/EpicBoon.py), or Spell.py's import of the registry becomes a cycle.
 
 **History**
 - 2026-11-05 main-session: found
@@ -401,9 +401,9 @@ The CR_0 catalog has the 2024 summon spells' stat blocks (Aberrant, Bestial, Cel
 ### DI-109 · Homebrew abilities in older save prose have no save or damage effects, so their picker rows roll nothing
 - **Status:** open
 - **Area:** monster-ability-converter
-- **Where:** `Combat/Monsters/CR_1/monsters_homebrew.py`, `Combat/Monsters/CR_15/monsters_homebrew.py`, `tests/test_monster_effect_text.py`
+- **Where:** `Combat/Monsters/CR_1/monsters_homebrew.py`, `Combat/Monsters/CR_15/monsters_homebrew.py`, `tests/combat/monsters/test_effect_text.py`
 
-Homebrew stat blocks written in older prose ("Each creature within 10 feet of it must make a DC 12 Dexterity saving throw, taking 10 (3d6) Force damage on a failed save, or half as much damage on a successful one") were never read by Phase 4.3's reader, which knows the 2024 wording ("Dexterity Saving Throw: DC 12, ..."). So their picker rows roll nothing: 14 have no combat_effects at all, and 8 have only an area effect (CombatEffect(area=...)) with no save, DC or damage. tests/test_monster_effect_text.py::test_no_ability_with_a_roll_in_its_text_lacks_effects only checks what that reader finds, so it misses them.
+Homebrew stat blocks written in older prose ("Each creature within 10 feet of it must make a DC 12 Dexterity saving throw, taking 10 (3d6) Force damage on a failed save, or half as much damage on a successful one") were never read by Phase 4.3's reader, which knows the 2024 wording ("Dexterity Saving Throw: DC 12, ..."). So their picker rows roll nothing: 14 have no combat_effects at all, and 8 have only an area effect (CombatEffect(area=...)) with no save, DC or damage. tests/combat/monsters/test_effect_text.py::test_no_ability_with_a_roll_in_its_text_lacks_effects only checks what that reader finds, so it misses them.
 
 No combat effects: Fresh Accursed "1 x Mumbling the Curse"; Accursed Group (3) and (5) "Grab"; Curse Body Broken "Scream of the Trapped"; Curse Mind Broken "Memory Shatter"; The Headless Dragon "Frightful Presence", "Wing Buffet", "Grasping Hands" (lair); The Bell Saint "Muffled Toll", "Toll of Rising"; Sister Lumen "Interrupting Chime"; Ser Caldus "Rite of Silence"; The Crown Without a King "Coronation"; The Road Choir "Directions to Salvation"; traits: Brain-Bloated Accursed "Curse-Feeding Mind", The Hunter "Unnerving Calm".
 Only an area: Curse Cracked "Cracking Surge"; Curse Mind Broken "Curse Discharge"; The Headless Dragon "Sigil Breath"; Priest of the Black Tongues "Curse-Throat Wail"; Sister Lumen "Peal of Still Choirs"; The Choirmaster "Warding Rasp"; The Mouth That Walks "Noc'tra's Wail"; Elf Druid of the Land "Circle of the Land Magic".
@@ -570,9 +570,9 @@ A triggered row whose CombatEffect has CombatDamage.when (Divine Smite's 1d8 Rad
 ### DI-169 · Combat UI structure ratchets fail at HEAD: use_cast/dialog.py, CombatWindowState methods, inline styles
 - **Status:** open
 - **Area:** combat-simulator
-- **Where:** `tests/test_combat_ui_structure.py:173`
+- **Where:** `tests/codebase/test_combat_ui_structure.py:173`
 
-At 9872e73f three ratchet tests in tests/test_combat_ui_structure.py fail with no working-tree changes under Combat/: test_long_files_do_not_grow (Combat/CombatUIQt/use_cast/dialog.py is 2041 lines, limit 1908), test_window_state_stubs_do_not_grow (CombatWindowState has 208 methods, limit 207), test_inline_styles_do_not_grow (24 setStyleSheet calls outside styles.py, limit 23). Recent combat UI commits grew them without moving the new code out or lowering the ratchet. Found while running the full suite for Notes/test-layout-plan.md Step 1.
+At 9872e73f three ratchet tests in tests/codebase/test_combat_ui_structure.py fail with no working-tree changes under Combat/: test_long_files_do_not_grow (Combat/CombatUIQt/use_cast/dialog.py is 2041 lines, limit 1908), test_window_state_stubs_do_not_grow (CombatWindowState has 208 methods, limit 207), test_inline_styles_do_not_grow (24 setStyleSheet calls outside styles.py, limit 23). Recent combat UI commits grew them without moving the new code out or lowering the ratchet. Found while running the full suite for Notes/test-layout-plan.md Step 1.
 
 **History**
 - 2026-12-19 main-session: found
@@ -602,7 +602,7 @@ A 20/20 creature with 10 temp HP takes 70: it ends at 0 HP and 'dying'. 2024 rul
 - 2026-10-28 rules-checker: found
 - 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: half done. Damage taken while already at 0 HP now kills when it is at least the HP maximum (Combat/Fight/health.py damage_at_zero_hp, 'massive'). Damage that drops a creature from above 0 with the remainder >= its maximum still leaves it dying: Combat/Fight/damage.py take_damage/damage_target, and drop_firings' docstring (Combat/Effects/damage_firings.py:90) says the simulator doesn't apply it.
 - 2026-12-10 main session (Claude Opus 5.5): marked in-progress
-- 2026-12-10 main session (Claude Opus 5.5): marked fixed; deal_damage kills a dying creature whose damage past 0 is at least its HP maximum (health.dies_outright, damage.die_outright), logged as a massive DEATH_SAVE_FAIL so the replay agrees; tests in test_fight_damage_dealt.py.
+- 2026-12-10 main session (Claude Opus 5.5): marked fixed; deal_damage kills a dying creature whose damage past 0 is at least its HP maximum (health.dies_outright, damage.die_outright), logged as a massive DEATH_SAVE_FAIL so the replay agrees; tests in tests/combat/fight/test_damage_dealt.py.
 - 2026-12-11 main session (Claude Opus 5.5): marked fixed in 2f49220a
 
 ### DI-003 · Damage at 0 HP adds no failed death save and doesn't end Stable
@@ -665,7 +665,7 @@ Typing -5 as damage adds 5 temp HP (temp_reduction = min(temp_hp, -5)); a negati
 **History**
 - 2026-10-28 rules-checker: found
 - 2026-11-03 main-session: marked in-progress
-- 2026-11-03 main-session: marked fixed; Already fixed by 4ad8f4ab: parse_damage/parse_amount reject a leading '-' and totals below 0, so Damage, Heal and Temp HP refuse them with a 'Nothing applied' status. Added test_negative_amount_is_refused (tests/test_combat_damage_rules.py) covering all three handlers.
+- 2026-11-03 main-session: marked fixed; Already fixed by 4ad8f4ab: parse_damage/parse_amount reject a leading '-' and totals below 0, so Damage, Heal and Temp HP refuse them with a 'Nothing applied' status. Added test_negative_amount_is_refused (tests/combat/fight/test_combat_damage_rules.py) covering all three handlers.
 
 ### DI-009 · Summons with hp=0 stat blocks show as dead in the combat simulator
 - **Status:** fixed · 2026-10-28 · uncommitted
@@ -716,7 +716,7 @@ Every class base adds the level-19 boon with data.add_feature(self.epic_boon) (A
 **History**
 - 2026-10-28 main-session: found
 - 2026-10-28 main-session: marked in-progress; Starting: unified feature spell-grant hook in the engine
-- 2026-10-28 main-session: marked fixed; Feature.granted_spells() (Model/Spells.py FeatureSpell) is now the one way a feature grants spells; Character.spell_grants grants them with the feature, stamped like it. Boon of Revelry, Siberys and Magic School Mastery declare their spells (listed as '<boon> (<class> Level 19)'); feats, class and subclass features moved off their own grant paths. Tests in tests/test_spell_grants.py.
+- 2026-10-28 main-session: marked fixed; Feature.granted_spells() (Model/Spells.py FeatureSpell) is now the one way a feature grants spells; Character.spell_grants grants them with the feature, stamped like it. Boon of Revelry, Siberys and Magic School Mastery declare their spells (listed as '<boon> (<class> Level 19)'); feats, class and subclass features moved off their own grant paths. Tests in tests/model/test_spell_grants.py.
 - 2026-10-28 main-session: Committed in 5b7d6912
 
 ### DI-014 · tag_report.py misses usage_tags set as a class attribute
@@ -731,10 +731,10 @@ tag_report.py finds tags only as a literal usage_tags=[...] keyword in a call in
 - 2026-11-19 main session (Claude Opus 5.5): marked in-progress
 - 2026-11-19 main session (Claude Opus 5.5): marked fixed; tag_report.py also reads a class-body _USAGE_TAGS / USAGE_TAGS list or tuple literal; keyword matching stays list-only (spell classes pass tuples to SpellRules). Counts unchanged: 771 features, 662 spells, check OK
 
-### DI-020 · tests/test_format_changed.py fails where format_changed.sh is checked out with CRLF (core.autocrlf=true)
+### DI-020 · tests/tooling/test_format_changed.py fails where format_changed.sh is checked out with CRLF (core.autocrlf=true)
 - **Status:** fixed · 2026-11-10 · uncommitted
 - **Area:** character-engine-dev
-- **Where:** `format_changed.sh:13`, `tests/test_format_changed.py:38`
+- **Where:** `format_changed.sh:13`, `tests/tooling/test_format_changed.py:38`
 
 In worktree agent-af14d0d23a4dd92e0 (core.autocrlf=true) format_changed.sh is LF in the index but CRLF on disk, and 3 tests fail: test_formats_a_given_file, test_skips_format_sh_exclusions, test_staged_refuses_partly_staged_file, with bash errors "line 13: $'\r': command not found" and "set: pipefail: invalid option name". Suggested fix: a .gitattributes entry '*.sh text eol=lf' so shell scripts always check out with LF.
 
@@ -767,7 +767,7 @@ combatant_from_character loads character.spell_slots only; character.pact_magic_
 **History**
 - 2026-10-31 main-session: found
 - 2026-11-03 main-session: marked in-progress
-- 2026-11-03 main-session: marked fixed; Players carry pact_slots apart from spell_slots, with their own add/remove_pact_slot log actions. Shown on the card, More Info and party view; spent by the 1-9 keys (once spell slots of that level run out), Cast Spell and Custom Effect (PactSlot choices); restored by Short Rest; replayed from the player log. Tests: tests/test_combat_ui_pact_slots.py.
+- 2026-11-03 main-session: marked fixed; Players carry pact_slots apart from spell_slots, with their own add/remove_pact_slot log actions. Shown on the card, More Info and party view; spent by the 1-9 keys (once spell slots of that level run out), Cast Spell and Custom Effect (PactSlot choices); restored by Short Rest; replayed from the player log. Tests: tests/combat/ui/test_pact_slots.py.
 - 2026-11-03 git-commit: marked fixed in cbf7e0ae
 
 ### DI-026 · Breaking concentration by casting another spell replays as an extra cast
@@ -816,7 +816,7 @@ _leave_encounter switches to the party view without calling _refresh_views or st
 **History**
 - 2026-10-31 main-session: found
 - 2026-10-31 main-session: marked in-progress; Being fixed as step 1 of Notes/player-web-view-plan.md
-- 2026-10-31 combat-simulator: marked fixed; _leave_encounter now calls _refresh_views. The same gap existed in Load Encounter: _open_encounter_log now refreshes too, so a fresh encounter no longer leaves the last fight on the Player Screen or the link. Tests in tests/test_combat_ui_player_server.py.
+- 2026-10-31 combat-simulator: marked fixed; _leave_encounter now calls _refresh_views. The same gap existed in Load Encounter: _open_encounter_log now refreshes too, so a fresh encounter no longer leaves the last fight on the Player Screen or the link. Tests in tests/combat/ui/test_player_server.py.
 
 ### DI-030 · *.html in .gitignore hides Combat/CombatUIQt/player_page.html from git
 - **Status:** fixed · 2026-10-31 · uncommitted
@@ -878,7 +878,7 @@ Uses are counted per feature name in char['feature_uses_used'], so Starry Form, 
 - 2026-11-29 main session (Claude Opus 5.5): Land's Aid, Nature's Sanctuary, Wrath of the Sea and Starry Form are now extends=DruidFeatures.WildShape, so their described picker rows will spend Wild Shape's uses (Starry Form's text-read row, DI-119, is gone with it: an undescribed extension has no row). Left open for the card menu's Enable Feature path, which this didn't check.
 - 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: mostly fixed. Starry Form, Land's Aid, Nature's Sanctuary and Wrath of the Sea are extends=WildShape, so their picker rows spend Wild Shape's uses; Summon Wildfire Spirit's summon costs SummonCost(feature_use='Wild Shape'). Enable Feature (_apply_feature) has no window caller any more, only tests. Left: Wild Companion (its row says to spend the slot or use by hand) and 2014 Spores' Symbiotic Entity (no uses, no Wild Shape cost).
 - 2026-12-11 main session (Claude Opus 5.5): marked in-progress
-- 2026-12-11 main session (Claude Opus 5.5): marked fixed; Wild Companion and Symbiotic Entity now extend Wild Shape. Wild Companion has two rows: 'Wild Shape' spends a use of it, 'Spell Slot' spends none (the slot by hand). Symbiotic Entity described: 4 x Druid level Temporary HP, a 10-minute badge with 1d6 Necrotic on melee weapon hits (noted, not counted: extra damage can't tell melee from ranged) and Halo of Spores' note. Druid sheets show both under Wild Shape. tests/test_wild_shape_costs.py.
+- 2026-12-11 main session (Claude Opus 5.5): marked fixed; Wild Companion and Symbiotic Entity now extend Wild Shape. Wild Companion has two rows: 'Wild Shape' spends a use of it, 'Spell Slot' spends none (the slot by hand). Symbiotic Entity described: 4 x Druid level Temporary HP, a 10-minute badge with 1d6 Necrotic on melee weapon hits (noted, not counted: extra damage can't tell melee from ranged) and Halo of Spores' note. Druid sheets show both under Wild Shape. tests/combat/fight/test_wild_shape_costs.py.
 - 2026-12-11 git-commit: marked fixed in 69768e41
 
 ### DI-040 · Combat UI: a Druid's weapons are still offered while in a Wild Shape form
@@ -892,7 +892,7 @@ Wild Shape: 'Your ability to handle objects is determined by the form's limbs ra
 - 2026-11-04 main session (Claude Opus 5.5): found
 - 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: still open; now Combat/Fight/effect_options.py:1628 (ATTACKS lists _weapons_objects whatever current_form says).
 - 2026-12-10 main session (Claude Opus 5.5): marked in-progress
-- 2026-12-10 main session (Claude Opus 5.5): marked fixed; effect_options.wielded_weapons gives none in a form: the picker drops Attacks and opportunity_attack_row picks the form's attack; test in test_combat_ui_wild_shape.py.
+- 2026-12-10 main session (Claude Opus 5.5): marked fixed; effect_options.wielded_weapons gives none in a form: the picker drops Attacks and opportunity_attack_row picks the form's attack; test in tests/combat/ui/test_wild_shape.py.
 - 2026-12-11 main session (Claude Opus 5.5): marked fixed in ad560221
 
 ### DI-043 · Combat UI: Evergreen Wild Shape and Wild Resurgence don't give back Wild Shape uses
@@ -905,7 +905,7 @@ Archdruid (Druid 20), Evergreen Wild Shape: 'Whenever you roll Initiative and ha
 **History**
 - 2026-11-04 main session (Claude Opus 5.5): found
 - 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: Evergreen Wild Shape is done: Archdruid.combat_effects has a ROLLS_INITIATIVE row with CombatRegain('Wild Shape', up_to=1) (1387cd28). Wild Resurgence is still open: it has no combat effects, so nothing trades a slot for a use.
-- 2026-12-11 main session (Claude Opus 5.5): marked fixed; Wild Resurgence has picker rows: 'Spell Slot into Wild Shape' regains Wild Shape up to 1 (only with none left) and spends no use; the slot is spent by hand, as Wild Companion's is (a feature row can't spend a slot yet). 'Wild Shape into Spell Slot' spends a Wild Shape use, the level 1 slot added by hand. tests/test_wild_resurgence.py.
+- 2026-12-11 main session (Claude Opus 5.5): marked fixed; Wild Resurgence has picker rows: 'Spell Slot into Wild Shape' regains Wild Shape up to 1 (only with none left) and spends no use; the slot is spent by hand, as Wild Companion's is (a feature row can't spend a slot yet). 'Wild Shape into Spell Slot' spends a Wild Shape use, the level 1 slot added by hand. tests/combat/fight/test_wild_resurgence.py.
 - 2026-12-11 git-commit: marked fixed in 2c517997
 
 ### DI-044 · Short Rest gave back every spent use of a feature that regains only one
@@ -913,7 +913,7 @@ Archdruid (Druid 20), Evergreen Wild Shape: 'Whenever you roll Initiative and ha
 - **Area:** combat-simulator
 - **Where:** `Combat/CombatUIQt/rest.py`
 
-_restore_feature_uses restored every spent use of each short-or-long-rest feature, ignoring FeatureUses.regain_x_on. Wild Shape, Rage, Channel Divinity (Cleric, Paladin), Second Wind, Psionic Energy and Soul Knife's energy all say to regain one use on a Short Rest. Fixed: a Short Rest now regains at most regain_x_on's count; tested in tests/test_combat_ui_wild_shape.py.
+_restore_feature_uses restored every spent use of each short-or-long-rest feature, ignoring FeatureUses.regain_x_on. Wild Shape, Rage, Channel Divinity (Cleric, Paladin), Second Wind, Psionic Energy and Soul Knife's energy all say to regain one use on a Short Rest. Fixed: a Short Rest now regains at most regain_x_on's count; tested in tests/combat/ui/test_wild_shape.py.
 
 **History**
 - 2026-11-04 main session (Claude Opus 5.5): found
@@ -981,7 +981,7 @@ PlayerViewWindow lays its rows in a plain QVBoxLayout with no scroll area. time_
 **History**
 - 2026-11-05 combat-simulator: found
 - 2026-11-05 combat-simulator: Seen with screenshot.py combat --scenario time_loop_pr_square --summon 'Drake Companion' --player-screen --size 1920x1080: the window grows to 1206 px tall and the drake's stat block loses its wrapped last line ('damage.'); at 1600x1300 it shows whole.
-- 2026-11-05 main-session: marked fixed; PlayerViewWindow shrinks its style sheet's sizes (to 0.5 at most) until every row fits the window's height, and its layout no longer grows the window past the screen; refits on resize. Tests in test_combat_ui_player_server.py. Not committed yet.
+- 2026-11-05 main-session: marked fixed; PlayerViewWindow shrinks its style sheet's sizes (to 0.5 at most) until every row fits the window's height, and its layout no longer grows the window past the screen; refits on resize. Tests in tests/combat/ui/test_player_server.py. Not committed yet.
 
 ### DI-050 · Combat UI: summon menu entry reads "Summon Summon Wildfire Spirit"
 - **Status:** fixed · 2026-11-05 · uncommitted
@@ -1010,7 +1010,7 @@ damage_mixin only notes what players learn from an attack roll (known AC etc.) w
 ### DI-055 · Test gap: no test drives _apply_custom_effect on a summon that vanishes
 - **Status:** fixed · 2026-12-11 · 91b6a6c7
 - **Area:** combat-simulator
-- **Where:** `Combat/CombatUIQt/conditions_mixin.py:387`, `tests/test_combat_ui_summons.py`
+- **Where:** `Combat/CombatUIQt/conditions_mixin.py:387`, `tests/combat/ui/test_summons.py`
 
 S2.10 added a `continue` in the custom-effect path so a target that vanished from the damage isn't given the effect's condition or recorded in the caster's active_spells 'applied'. The code is right (code-reviewer probe), but test_a_damage_effect_skips_its_condition_on_a_summon_that_vanished calls _deal_damage directly, with no condition, so removing the `continue` fails nothing. Fix: drive _apply_custom_effect(CustomEffect(condition='Prone', damage=[(5, 'Bludgeoning')], concentration=True)) on [drake at 1 HP, another target]; assert the drake is gone and the caster's active_spells[0]['applied'] doesn't name it.
 
@@ -1020,12 +1020,12 @@ S2.10 added a `continue` in the custom-effect path so a target that vanished fro
 - 2026-12-10 main session (Claude Opus 5.5): marked fixed; test_an_effect_gives_its_condition_to_the_targets_left_not_a_vanished_one drives _apply_custom_effect on [drake at 1 HP, Tiger]. Mutation check: dropping the continue (conditions_mixin.py:441) still passes, because give_effect_condition already refuses a dead target (a vanished summon is at 0 HP without death saves); the test pins the behaviour, the continue is a second guard.
 - 2026-12-11 main session (Claude Opus 5.5): marked fixed in 91b6a6c7
 
-### DI-058 · Pyright: 18 errors in tests/test_combat_ui_summons.py around lines 830-864
+### DI-058 · Pyright: 18 errors in tests/combat/ui/test_summons.py around lines 830-864
 - **Status:** fixed · 2026-11-21 · uncommitted
 - **Area:** combat-simulator
-- **Where:** `tests/test_combat_ui_summons.py:830`
+- **Where:** `tests/combat/ui/test_summons.py:830`
 
-./typecheck.sh tests/test_combat_ui_summons.py reports 18 errors, all in older code at lines ~805-870 (not in the S2.10-S2.12 hunks). Found by combat-simulator and code-reviewer on 2026-11-05; not looked into.
+./typecheck.sh tests/combat/ui/test_summons.py reports 18 errors, all in older code at lines ~805-870 (not in the S2.10-S2.12 hunks). Found by combat-simulator and code-reviewer on 2026-11-05; not looked into.
 
 **History**
 - 2026-11-05 main-session: found
@@ -1035,16 +1035,16 @@ S2.10 added a `continue` in the custom-effect path so a target that vanished fro
 ### DI-060 · pyright errors in two combat-effects test files (test doubles not typed as CharacterView / Combatant)
 - **Status:** fixed · 2026-11-21 · uncommitted
 - **Area:** test-bughunter
-- **Where:** `tests/test_feature_combat_effects.py:204`, `tests/test_monster_combat_effects.py:349`
+- **Where:** `tests/combat/picker/test_feature_combat_effects.py:204`, `tests/combat/picker/test_monster_combat_effects.py:349`
 
 ./typecheck.sh on these files reports: _ArtificerAt passed where Feature.combat_effects expects a CharacterView (a duck-typed stub), and a Combatant constructed without combatant_type/hp/ac/temp_hp/conditions. Both predate the combat-effects refactor (2026-11-08) and the tests pass. Fix: give the stubs the type the call expects (a Protocol, or cast in the test), or build a real object.
 
 **History**
 - 2026-11-08 main-session: found
-- 2026-11-08 main-session: Also about 30 errors of the same kind (Optional Qt accessors, QTest.keyClick overloads) in tests/test_combat_ui_custom_effect.py and tests/test_combat_ui_player_server.py, outside the lines changed on 2026-11-09.
+- 2026-11-08 main-session: Also about 30 errors of the same kind (Optional Qt accessors, QTest.keyClick overloads) in tests/combat/ui/test_custom_effect.py and tests/combat/ui/test_player_server.py, outside the lines changed on 2026-11-09.
 - 2026-11-21 main session (Claude Opus 5.5): marked in-progress
 - 2026-11-21 main session (Claude Opus 5.5): marked fixed; 0 errors in all four files: cast the _ArtificerAt stub to CharacterView; narrowed Optionals (until, Bless's effects, Qt layout/items/badges/clipboard, the handler timeout); typed helpers _height, _repeat_save, _categories. QTest.keyClick/keyClicks go through _key: PyQt6's stub declares them without @staticmethod, so that is the one pyright ignore (plus the reflective cls() in the all-monsters sweep)
-- 2026-11-21 main session (Claude Opus 5.5): Correction: the _ArtificerAt stub gets a pyright ignore, not typing.cast, which tests/test_layering.py's test_no_cast forbids
+- 2026-11-21 main session (Claude Opus 5.5): Correction: the _ArtificerAt stub gets a pyright ignore, not typing.cast, which tests/codebase/test_layering.py's test_no_cast forbids
 
 ### DI-062 · Five spell records have malformed components text, so SpellClassConverter leaves them as JSON
 - **Status:** fixed · 2026-11-09 · cfc58eaa
@@ -1201,14 +1201,14 @@ The dialog never redirects a Self spell's badge to the caster (R47 documents it)
 ### DI-077 · Extra-damage test gaps: monster button on a Critical Hit; a weapon pick's damage edited to other dice
 - **Status:** fixed · 2026-12-11 · 003235ad
 - **Area:** test-bughunter
-- **Where:** `tests/test_extra_damage.py`
+- **Where:** `tests/combat/fight/test_extra_damage.py`
 
 No test covers roll_extra_damage(plan, critical) from turn_panel_mixin.py:368 (passing False survives), nor the not _DICELESS.search(...) half of typed_damage at conditions_mixin.py:1753 (probe: Longsword edited to '1d8 + 6 Slashing' correctly still got +2 Radiant). Add one test each.
 
 **History**
 - 2026-11-10 code-reviewer: found
 - 2026-12-11 main session (Claude Opus 5.5): marked in-progress
-- 2026-12-11 main session (Claude Opus 5.5): marked fixed; Tests added in tests/test_extra_damage.py: a monster button's Critical Hit doubles the mark's dice (fails if turn_panel_mixin passes False), and a weapon pick's damage edited to other dice keeps Divine Favor (fails without the DICELESS check in use_cast/form.py).
+- 2026-12-11 main session (Claude Opus 5.5): marked fixed; Tests added in tests/combat/fight/test_extra_damage.py: a monster button's Critical Hit doubles the mark's dice (fails if turn_panel_mixin passes False), and a weapon pick's damage edited to other dice keeps Divine Favor (fails without the DICELESS check in use_cast/form.py).
 - 2026-12-11 git-commit: marked fixed in 003235ad
 
 ### DI-079 · Cast Spell gives a hand-given badge its spell's modifiers, which then outlive the concentration
@@ -1222,7 +1222,7 @@ A target with a Bless badge typed by hand (Custom Condition) that is then Blesse
 - 2026-11-10 claude (combat effects 3.6): found
 - 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: Cast Spell is test-only now (see DI-073), but the Use / Cast path has the same flaw: Combat/Fight/effects_given.py give_effect_conditions leaves a badge the target already had (and nobody holds) out of applied/linked, while give_effect_condition still gives it give_badge_modifiers.
 - 2026-12-11 main session (Claude Opus 5.5): marked in-progress
-- 2026-12-11 main session (Claude Opus 5.5): marked fixed; Plan Q32 built (R188): give_effect_conditions counts a badge the target already had as the effect's (applied + link) when the pick gives it modifiers, so a hand-typed Bless then cast loses its 1d4 with the concentration. A condition it gives no modifiers stays whoever gave it. tests/test_fight_effects_given.py.
+- 2026-12-11 main session (Claude Opus 5.5): marked fixed; Plan Q32 built (R188): give_effect_conditions counts a badge the target already had as the effect's (applied + link) when the pick gives it modifiers, so a hand-typed Bless then cast loses its 1d4 with the concentration. A condition it gives no modifiers stays whoever gave it. tests/combat/fight/test_effects_given.py.
 - 2026-12-11 git-commit: marked fixed in f8aeeb1d
 
 ### DI-080 · A magic weapon didn't count its kind's Weapon Mastery
@@ -1336,7 +1336,7 @@ The World of Warcraft source (dnd2024.wikidot.com) adds new spells that aren't s
 ### DI-090 · Regenerating SpellLists.py adds 6 'Wizard (Dunamancy)' spells to the Wizard enums, which test_class_spell_list_membership_matches_spell_json_classes rejects
 - **Status:** fixed · 2026-11-14 · uncommitted
 - **Area:** character-engine-dev
-- **Where:** `CharacterContent/Spells/SpellGenerator.py`, `tests/test_spell_lists_invocations.py:196`
+- **Where:** `CharacterContent/Spells/SpellGenerator.py`, `tests/content/spells/test_spell_lists_invocations.py:196`
 
 The committed SpellLists.py predates the DI-063 fix: since then the Dunamancy classes read 'Wizard (Dunamancy)' as CharacterClass.WIZARD, so SpellFactory.all_spells() gives them classes ['Wizard'] and any 'python -m CharacterContent.Spells.SpellGenerator' run adds Sapping Sting (WizardLevel0), Gift of Alacrity, Magnify Gravity (L1), Fortune's Favor, Immovable Object, Wristpocket (L2) to the Wizard enums. TestSpellListDataIntegrity::test_class_spell_list_membership_matches_spell_json_classes compares against the raw JSON 'classes' text ('Wizard (Dunamancy)' != 'Wizard') and fails. Decide whether Dunamancy spells belong on the Wizard list (Wildemount: yes, optionally) and either strip the note in the test's comparison or have the generator skip noted classes. Hit while adding the World of Warcraft spells (2026-11-14); no snapshot changed.
 
@@ -1366,7 +1366,7 @@ Not yet triaged: may be intended. Repro (combat-ui-explore harness, temp encount
 - 2026-11-15 main session (combat-ui-explore harness): found
 - 2026-11-15 combat-ui-tester: Triaged: real bug, not intended. Players and monsters disagree: a monster's action_uses (and stats, ac_at_most/ac_above) come back from the log's combatants snapshot (_write_log keeps every non-_ key), a player's only through PLAYER_FIGHT_KEYS (EncounterLogs.py:57), which omits action_uses, ac_at_most/ac_above and stats; _take_combatants_from (logging_mixin.py:288) restores nothing else, and _replay_player_log only replays entries whose 'character' is a player, so damage a player deals to a monster never reaches the player's stats. Minimal repro (fixed dice d20=15, others max): ashelm_church, start with Obmar first, Fire Bolt on Accursed Group of 3 (hit, 10 fire), advance to the Group's turn, _add_action_use('Action', group) and _add_action_use('Reaction', obmar). Live: Obmar action_uses {'Action': 1, 'Reaction': 1}, action_lack(obmar,'Reaction') = 'Reaction: already used'; group {'Action': 1}. Reopened (fresh CombatAppQt on the same encounter + party log): group still {'Action': 1} and 'already used', Obmar action_uses None and action_lack None (Shield / an opportunity attack would go through without the 'already used' question); Obmar stats.damage_dealt 10 -> 0, damage_dealt_fire 10 -> 0; ac_at_most 19 (from a monster hit) gone. Contract broken: conditions_mixin.py _add_action_use's docstring 'Tallies reset when it becomes that combatant's turn again'. Statistics: the Encounter tabs read char['stats'] (dialogs_mixin.py _show_statistics/_stats_for), so after a reopen they show Obmar Damage Dealt 0; the Players (lifetime) tabs recompute from the logs (_compute_player_log_stats) and stay right (Obmar damage_dealt 10). Fix: add 'action_uses', 'ac_above', 'ac_at_most' to PLAYER_FIGHT_KEYS; for stats, either keep a player's in-fight stats in player_fight_state too, or rebuild a player's source-side stats (damage_dealt, healing_done, conditions_given, temp_hp_granted, knockouts) in _replay_player_log from entries whose source_name is a player even when 'character' isn't one (stats.py compute_player_log_stats already does this).
 - 2026-11-15 combat-simulator: marked in-progress; Fixing
-- 2026-11-15 combat-simulator: marked fixed; PLAYER_FIGHT_KEYS (EncounterLogs.py) now also keeps action_uses, ac_above, ac_at_most. _replay_player_log credits a player's source-side stats (damage_dealt and per type, knockouts, healing_done, temp_hp_granted, conditions_given) for every event whose source_name is a player, whoever it's on, through stats.credit_source, which compute_player_log_stats now uses too. _apply_replay_action no longer credits sources (it credited any character found by name, monsters included, whose stats already come from the combatants snapshot). Stats are not saved in player_fight_state. Tests: tests/test_combat_ui_reopen_state.py.
+- 2026-11-15 combat-simulator: marked fixed; PLAYER_FIGHT_KEYS (EncounterLogs.py) now also keeps action_uses, ac_above, ac_at_most. _replay_player_log credits a player's source-side stats (damage_dealt and per type, knockouts, healing_done, temp_hp_granted, conditions_given) for every event whose source_name is a player, whoever it's on, through stats.credit_source, which compute_player_log_stats now uses too. _apply_replay_action no longer credits sources (it credited any character found by name, monsters included, whose stats already come from the combatants snapshot). Stats are not saved in player_fight_state. Tests: tests/combat/ui/test_reopen_state.py.
 
 ### DI-094 · Combat UI: a spell's badge (counted=False) is counted as a condition once the log is replayed: reopened fight and lifetime stats disagree with the live count
 - **Status:** fixed · 2026-11-15 · uncommitted
@@ -1394,7 +1394,7 @@ parse_area(Flaming Sphere's text) gives AreaOfEffect(SPHERE, 20): the first area
 ### DI-103 · test_the_target_label_says_when_a_target_is_obscured fails on HEAD: the label now adds the viewer's Darkvision
 - **Status:** fixed · 2026-11-20 · uncommitted
 - **Area:** combat-simulator
-- **Where:** `tests/test_combat_ui_map_painter.py:371`
+- **Where:** `tests/combat/ui/arena/test_map_painter.py:371`
 
 On HEAD (dbf889cd) the target label reads 'Target: Pirate (30 ft., Heavily Obscured, Tiger sees it by Darkvision 60 ft.)' but the test expects 'Target: Pirate (30 ft., Heavily Obscured)'. The Tiger's Darkvision sees into the painted Darkness, so either the label is right and the test is stale, or the Darkness cell should be out of the Tiger's Darkvision. Found while running the suite for explicit-attributes Phase 3; not caused by it (fails on a clean export of HEAD).
 
@@ -1405,7 +1405,7 @@ On HEAD (dbf889cd) the target label reads 'Target: Pirate (30 ft., Heavily Obscu
 ### DI-104 · test_a_spells_area_and_range_are_its_classs uses Lightning Lure's false area as its from-source Sphere
 - **Status:** fixed · 2026-11-19 · uncommitted
 - **Area:** test-bughunter
-- **Where:** `tests/test_combat_ui_arena_areas.py:296`, `CharacterContent/Spells/SpellClasses/Cantrips.py`
+- **Where:** `tests/combat/ui/arena/test_areas.py:296`, `CharacterContent/Spells/SpellClasses/Cantrips.py`
 
 Lightning Lure (2014) targets one creature within 15 feet; its 'Self (15-foot radius)' is a range, and the one-off text reading made it CombatArea(SPHERE, 15, from_source=True). Booming Blade and Green-Flame Blade lost the same false 5-foot area (explicit-attributes-plan R9), but Lightning Lure's stays because this test asserts it. Fix: assert Investiture of Stone instead (SPHERE 15, from_source=True, the same AreaOfEffect), then remove Lightning Lure's area=.
 
@@ -1417,7 +1417,7 @@ Lightning Lure (2014) targets one creature within 15 feet; its 'Self (15-foot ra
 ### DI-111 · test_imports_point_down and test_with_the_setting_off_a_recharge_is_a_reminder failed on HEAD since Phase 4.2 (R14)
 - **Status:** fixed
 - **Area:** combat-simulator
-- **Where:** `Model/Creatures/MonsterAbilityText.py`, `tests/test_table_rolls.py`
+- **Where:** `Model/Creatures/MonsterAbilityText.py`, `tests/combat/fight/test_table_rolls.py`
 
 MonsterAbilityText.py (Model layer) imported CharacterContent lazily for its spell list; spell_name_in_list moved to Combat/Tools/monster_effect_text.py and read_ability takes spell_named as required. The recharge test's BREATH dict had no recharge field, which the fight reads since R14; it has recharge=5 now.
 
@@ -1427,7 +1427,7 @@ MonsterAbilityText.py (Model layer) imported CharacterContent lazily for its spe
 ### DI-112 · pyright error in test_roll_sites: visit_AsyncFunctionDef = visit_FunctionDef
 - **Status:** fixed · 2026-12-11 · 91b6a6c7
 - **Area:** test-bughunter
-- **Where:** `tests/test_roll_sites.py:135`
+- **Where:** `tests/codebase/test_roll_sites.py:135`
 
 pyright (standard) rejects assigning Visitor.visit_FunctionDef (node: FunctionDef) to visit_AsyncFunctionDef (node: AsyncFunctionDef). Pre-existing; seen when the file was type-checked during step 3c. Fix: define visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) that does the same push/visit/pop (or type node as FunctionDef | AsyncFunctionDef in a shared helper).
 
@@ -1466,7 +1466,7 @@ The script reads Combat/Tools/monster_cr_distributions_template.html (TEMPLATE_H
 ### DI-118 · Deflect Attacks tests patch turn_panel.roll_dice, but the roll moved to Combat/Fight/attacks.py, so they roll real dice and fail at random
 - **Status:** fixed · 2026-11-30 · uncommitted
 - **Area:** combat-simulator
-- **Where:** `tests/test_hit_by_triggers.py:410`, `Combat/Fight/attacks.py:177`
+- **Where:** `tests/combat/triggers/test_hit_by_triggers.py:410`, `Combat/Fight/attacks.py:177`
 
 test_deflect_attacks_takes_its_roll_off_the_damage and test_deflect_attacks_can_take_it_all monkeypatch turn_panel_mixin.roll_dice. Since 22c5b7bd (step 5.4, answered hits into Combat/Fight) the reduction is rolled by settle_answered_hit in Combat/Fight/attacks.py with its own imported roll_dice, so the patch misses it: both fail on a clean HEAD (hp 26 != 27, 27 != 23) depending on the d10. Fix: monkeypatch Combat.Fight.attacks.roll_dice (or both) in those tests.
 
@@ -1507,7 +1507,7 @@ Spell rows with spends_use=False get action_cost None (_described_spell_option),
 - 2026-11-28 feature-combat-effects: found
 - 2026-11-28 feature-combat-effects: Also blocks Land's Aid (Circle of the Land): its one-creature healing is a spends_use=False second step after the thorns' save, and the picker gives it Land's Aid's Magic action again. Left undescribed.
 - 2026-11-28 feature-combat-effects: Also blocks Zealot's Fanatical Focus (FAILS_SAVE reroll) and Divine Fury (HIT damage), both extensions of Rage: their free rows would cost Rage's Bonus Action. Left undescribed (subclass sweep).
-- 2026-11-29 main session (Claude Opus 5.5): marked fixed; An extension's spends_use=False row no longer takes its parent's action (effect_options._described_feature_options); its own action, or action_type, still applies. A plain feature's free row (Uncanny Dodge, Deflect Attacks, Patient Defense: Disengage) keeps its feature's action, as those need it; a second step that costs nothing says action_type=NO_ACTION (R181). tests/test_extension_rows.py
+- 2026-11-29 main session (Claude Opus 5.5): marked fixed; An extension's spends_use=False row no longer takes its parent's action (effect_options._described_feature_options); its own action, or action_type, still applies. A plain feature's free row (Uncanny Dodge, Deflect Attacks, Patient Defense: Disengage) keeps its feature's action, as those need it; a second step that costs nothing says action_type=NO_ACTION (R181). tests/combat/picker/test_extension_rows.py
 
 ### DI-122 · A triggered row's damage type to choose takes the hit weapon's type even when it isn't one of its choices
 - **Status:** fixed · 2026-11-29 · uncommitted
@@ -1518,7 +1518,7 @@ _typed_like_the_hit fills every roll whose damage_type is None with the hit's we
 
 **History**
 - 2026-11-28 feature-combat-effects: found
-- 2026-11-29 main session (Claude Opus 5.5): marked fixed; EffectOption.type_choices keeps a chosen-type roll's choices; _typed_like_the_hit fills the hit weapon's type only when it's among them. A fired Divine Fury row on a longsword hit is then 'not used' in the pop-up and given its type with Edit. tests/test_extension_rows.py
+- 2026-11-29 main session (Claude Opus 5.5): marked fixed; EffectOption.type_choices keeps a chosen-type roll's choices; _typed_like_the_hit fills the hit weapon's type only when it's among them. A fired Divine Fury row on a longsword hit is then 'not used' in the pop-up and given its type with Edit. tests/combat/picker/test_extension_rows.py
 
 ### DI-123 · Mantle of Inspiration isn't granted as an extension of Bardic Inspiration
 - **Status:** fixed · 2026-11-29 · uncommitted
@@ -1556,7 +1556,7 @@ Both texts say 'expend one use of your Bardic Inspiration', but BardDance.py add
 ### DI-127 · Tests left stale by R177's EndsWhen: Armor of Agathys and Turn Undead
 - **Status:** fixed · 2026-12-04 · uncommitted
 - **Area:** combat-simulator
-- **Where:** `tests/test_badge_hit_triggers.py (test_the_two_spells_are_described, test_the_ogre_takes_5_cold_damage_as_its_greatclub_hits); tests/test_linked_badges.py::test_turn_undead_gives_its_badge_with_the_features_card`
+- **Where:** `tests/combat/triggers/test_badge_hit_triggers.py (test_the_two_spells_are_described, test_the_ogre_takes_5_cold_damage_as_its_greatclub_hits); tests/combat/fight/test_linked_badges.py::test_turn_undead_gives_its_badge_with_the_features_card`
 
 Fail on a clean HEAD (8e730238 and after): Armor of Agathys' badge modifiers now also hold EndsWhen(NO_TEMP_HP), which the test's expected tuple lacks; the ogre test's HP counts and the Turn Undead badge test also disagree (68 vs 63, 3 vs 2). Look at whether the tests or the EndsWhen change are right, then fix the one that's wrong.
 
@@ -1579,19 +1579,19 @@ Since ae0f82cf (spell classes imported by name: SpellFactory uses ClassSpell.fin
 ### DI-130 · test_layering fails on a clean HEAD: CombatAdjustments.py's TYPE_CHECKING import and layer, and typing.cast in six Phase 9 test files
 - **Status:** fixed · 2026-12-04 · uncommitted
 - **Area:** combat-simulator
-- **Where:** `tests/test_layering.py (test_imports_point_down, test_no_type_checking_blocks, test_no_cast); Model/Content/CombatAdjustments.py; tests/test_always_on_modifiers.py, test_attack_action.py, test_damage_outcomes.py, test_items.py, test_now_rows.py, test_strike_triggers.py`
+- **Where:** `tests/codebase/test_layering.py (test_imports_point_down, test_no_type_checking_blocks, test_no_cast); Model/Content/CombatAdjustments.py; tests/combat/effects/test_always_on_modifiers.py, test_attack_action.py, test_damage_outcomes.py, test_items.py, test_now_rows.py, test_strike_triggers.py`
 
 Fails on 77f56228 (clean tree, seen 2026-11-29 while building plan step 9.11). Model/Content/CombatAdjustments.py (R180) has a TYPE_CHECKING block and imports a layer above content; six test files added in Phase 9 use typing.cast, which test_no_cast forbids (use a pyright ignore or a typed stub instead). Fix the imports and the casts, or list them with a reason.
 
 **History**
 - 2026-11-29 main-session: found
 - 2026-12-02 claude-main-session: Same as DI-134 (duplicate): the CombatAdjustments part is fixed by spell-identity-plan step 2; the typing.cast part remains.
-- 2026-12-04 claude-main-session: marked fixed; Same as DI-134, fixed together: CombatAdjustments by spell-identity-plan step 2, the six typing.cast tests by a blank Character(CharacterSources()). tests/test_layering.py passes in full.
+- 2026-12-04 claude-main-session: marked fixed; Same as DI-134, fixed together: CombatAdjustments by spell-identity-plan step 2, the six typing.cast tests by a blank Character(CharacterSources()). tests/codebase/test_layering.py passes in full.
 
 ### DI-131 · Combatant snapshots: 11 builds lose subclass features from their combatant (Mantle of Inspiration, Land's Aid, Quivering Palm, Hand of Harm, Starry Form, ...)
 - **Status:** fixed · 2026-12-04 · uncommitted
 - **Area:** combat-simulator
-- **Where:** `tests/test_combatant_snapshots.py::test_combatant_unchanged`
+- **Where:** `tests/combat/fight/test_combatant_snapshots.py::test_combatant_unchanged`
 
 Fails on a clean HEAD (3b6c175b, a git archive export, 2026-11-30): 11 of 154 combatants' feature lists miss features the golden has, e.g. Y2024BardGlamourFaelanSilvertongue drops Mantle of Inspiration, Y2024DruidLandRowanThistledown drops Land's Aid and Nature's Sanctuary, Y2024MonkOpenHandWeiStonefist drops Quivering Palm, Y2024MonkMercyAmritaSofthand drops Hand of Harm, Hand of Healing and Hand of Ultimate Mercy, Y2024FighterPsiWarriorKestrelMindshard drops Guarded Mind, Druid Sea drops Wrath of the Sea, Druid Stars drops Starry Form, plus both Paladin Vengeance builds. The sheet snapshots (test_build_snapshots) pass, so it is the combatant conversion or a stale golden. Decide which with the snapshot-diffs skill before regenerating.
 
@@ -1599,10 +1599,10 @@ Fails on a clean HEAD (3b6c175b, a git archive export, 2026-11-30): 11 of 154 co
 - 2026-11-30 main-session: found
 - 2026-12-04 claude-main-session: marked fixed; Stale goldens, not a conversion bug: every missing name (14 across the 11 builds: Mantle of Inspiration, Land's Aid, Quivering Palm, ...) is a feature the extension audit rewired as extends=Parent, and a combatant's "features" / "_feature_objects" hold only the features with a card of their own (the picker lists extensions' rows under their parent). Regenerated those 11 combatants; the diff is only those 14 names. It led to a real bug, logged separately: lookups by name in _feature_objects missed extensions.
 
-### DI-132 · tests/test_combat_modifiers.py can't be collected: it imports save_plan from Combat.Effects.modifiers
+### DI-132 · tests/combat/effects/test_combat_modifiers.py can't be collected: it imports save_plan from Combat.Effects.modifiers
 - **Status:** fixed · 2026-11-30 · uncommitted
 - **Area:** tests
-- **Where:** `tests/test_combat_modifiers.py:9`
+- **Where:** `tests/combat/effects/test_combat_modifiers.py:9`
 
 save_plan moved to Combat/Effects/roll_plans.py in 5e710eb2; the test still imports it from Combat.Effects.modifiers, so the whole file errors at collection on a clean HEAD (b1e29dc6). Fix: import save_plan from Combat.Effects.roll_plans.
 
@@ -1610,35 +1610,35 @@ save_plan moved to Combat/Effects/roll_plans.py in 5e710eb2; the test still impo
 - 2026-11-30 main-session: found
 - 2026-11-30 main-session: marked fixed; Import save_plan from Combat.Effects.roll_plans (with dice plan step 3)
 
-### DI-134 · tests/test_layering.py fails on HEAD: CombatAdjustments imports content behind TYPE_CHECKING; six tests use typing.cast
+### DI-134 · tests/codebase/test_layering.py fails on HEAD: CombatAdjustments imports content behind TYPE_CHECKING; six tests use typing.cast
 - **Status:** fixed · 2026-12-04 · uncommitted
 - **Area:** character-engine-dev
-- **Where:** `Model/Content/CombatAdjustments.py`, `tests/test_layering.py`
+- **Where:** `Model/Content/CombatAdjustments.py`, `tests/codebase/test_layering.py`
 
-On HEAD ce1251ab (checked on a clean git archive export) three layering tests fail: test_imports_point_down (Model/Content/CombatAdjustments.py imports the content layer), test_no_type_checking_blocks (CombatAdjustments.py has a TYPE_CHECKING block) and test_no_cast (typing.cast in tests/test_always_on_modifiers.py, test_attack_action.py, test_damage_outcomes.py, test_items.py, test_now_rows.py, test_strike_triggers.py). Likely from the recent dice-plan commits. Fix: move the content import out of Model (or pass the value in), and replace the casts with typed fixtures or isinstance asserts.
+On HEAD ce1251ab (checked on a clean git archive export) three layering tests fail: test_imports_point_down (Model/Content/CombatAdjustments.py imports the content layer), test_no_type_checking_blocks (CombatAdjustments.py has a TYPE_CHECKING block) and test_no_cast (typing.cast in tests/combat/effects/test_always_on_modifiers.py, test_attack_action.py, test_damage_outcomes.py, test_items.py, test_now_rows.py, test_strike_triggers.py). Likely from the recent dice-plan commits. Fix: move the content import out of Model (or pass the value in), and replace the casts with typed fixtures or isinstance asserts.
 
 **History**
 - 2026-12-02 claude-main-session: found
 - 2026-12-02 claude-main-session: CombatAdjustments part fixed by spell-identity-plan step 2: School moved to Model/Content/SpellEnums.py, so CombatAdjustments imports it plainly (test_imports_point_down and test_no_type_checking_blocks pass). test_no_cast still fails on the six tests.
-- 2026-12-04 claude-main-session: marked fixed; The typing.cast part: the six tests' cast(CharacterView, None) is a blank Character(CharacterSources()), a real CharacterView (their features read nothing of it). tests/test_layering.py passes in full; pyright clean on the six files.
+- 2026-12-04 claude-main-session: marked fixed; The typing.cast part: the six tests' cast(CharacterView, None) is a blank Character(CharacterSources()), a real CharacterView (their features read nothing of it). tests/codebase/test_layering.py passes in full; pyright clean on the six files.
 
 ### DI-136 · SpellLists.py's school enums miss the 15 Dunamancy spells (school text carries the note)
 - **Status:** fixed · 2026-12-04 · uncommitted
 - **Area:** character-engine-dev
-- **Where:** `CharacterContent/Spells/SpellGenerator.py:91`, `tests/test_spell_list.py`
+- **Where:** `CharacterContent/Spells/SpellGenerator.py:91`, `tests/content/spells/test_spell_list.py`
 
-SpellGenerator files each spell under (spell.school, level), and ClassSpell.school is the text with the note ('Evocation (Dunamancy:Graviturgy)'), which isn't in SCHOOL_ORDER, so the school enums never list Wristpocket, Pulse Wave, Gravity Sinkhole, Sapping Sting and 11 more (the Wizard enums do have them, DI-090). Effect: a Conjurer/Evoker/... savant table or school-typed choice can't pick them. Fix: group by spell.school_enum.value. The spell-identity plan replaces these enums with SpellList, which reads rules.school and has them; tests/test_spell_list.py's ENUMS_MISS lists the 15 as the known difference until then. No sheet changes.
+SpellGenerator files each spell under (spell.school, level), and ClassSpell.school is the text with the note ('Evocation (Dunamancy:Graviturgy)'), which isn't in SCHOOL_ORDER, so the school enums never list Wristpocket, Pulse Wave, Gravity Sinkhole, Sapping Sting and 11 more (the Wizard enums do have them, DI-090). Effect: a Conjurer/Evoker/... savant table or school-typed choice can't pick them. Fix: group by spell.school_enum.value. The spell-identity plan replaces these enums with SpellList, which reads rules.school and has them; tests/content/spells/test_spell_list.py's ENUMS_MISS lists the 15 as the known difference until then. No sheet changes.
 
 **History**
 - 2026-12-02 claude-main-session: found
-- 2026-12-04 claude-main-session: marked fixed; SpellLists.py and SpellGenerator.py are deleted (spell-identity-plan step 6). SpellList reads rules.school, so the 15 Dunamancy spells are on their school lists; tests/test_spell_list.py checks each.
+- 2026-12-04 claude-main-session: marked fixed; SpellLists.py and SpellGenerator.py are deleted (spell-identity-plan step 6). SpellList reads rules.school, so the 15 Dunamancy spells are on their school lists; tests/content/spells/test_spell_list.py checks each.
 
 ### DI-137 · test_linked_badges: Turn Undead counts 3 conditions received, the test expects 2
 - **Status:** fixed · 2026-12-04 · uncommitted
 - **Area:** combat-simulator
-- **Where:** `tests/test_linked_badges.py`
+- **Where:** `tests/combat/fight/test_linked_badges.py`
 
-tests/test_linked_badges.py::test_turn_undead_gives_its_badge_with_the_features_card fails: tiger['stats']['conditions_received'] == 3, expected 2 (Frightened and Incapacitated; the Turn Undead badge itself seems to be counted too). Seen 2026-12-02 on the index tree (HEAD aa9ba7aa plus the staged getattr-cleanup changes to Combat/), without the spell-identity step 2 changes, so it comes from that work or from HEAD. Check whether a linked badge should count as a received condition, then fix the counter or the test.
+tests/combat/fight/test_linked_badges.py::test_turn_undead_gives_its_badge_with_the_features_card fails: tiger['stats']['conditions_received'] == 3, expected 2 (Frightened and Incapacitated; the Turn Undead badge itself seems to be counted too). Seen 2026-12-02 on the index tree (HEAD aa9ba7aa plus the staged getattr-cleanup changes to Combat/), without the spell-identity step 2 changes, so it comes from that work or from HEAD. Check whether a linked badge should count as a received condition, then fix the counter or the test.
 
 **History**
 - 2026-12-02 claude-main-session: found
@@ -1647,7 +1647,7 @@ tests/test_linked_badges.py::test_turn_undead_gives_its_badge_with_the_features_
 ### DI-138 · test_badge_hit_triggers: a when-hit badge gains an EndsWhen(NO_TEMP_HP) the test doesn't expect; the ogre's cold damage is off by 5
 - **Status:** fixed · 2026-12-04 · uncommitted
 - **Area:** combat-simulator
-- **Where:** `tests/test_badge_hit_triggers.py`
+- **Where:** `tests/combat/triggers/test_badge_hit_triggers.py`
 
 test_the_two_spells_are_described: the triggers tuple has an extra EndsWhen(events=(EndEvent.NO_TEMP_HP,)) (Armor of Agathys-style 'has no Temporary Hit Points left'). test_the_ogre_takes_5_cold_damage_as_its_greatclub_hits: 68 == 68 - 5 (no damage taken). Seen 2026-12-02 on the index tree (HEAD aa9ba7aa plus the staged getattr-cleanup changes), without the spell-identity plan's changes. Decide whether the new EndsWhen belongs (then update the test) or the staged combat changes broke the trigger.
 
@@ -1686,7 +1686,7 @@ These looked a feature up in the combatant's _feature_objects, which holds only 
 
 **History**
 - 2026-12-04 claude-main-session: found
-- 2026-12-04 claude-main-session: marked fixed; always_on.feature_named(char, name) looks among features_of (the sheet's features with their extensions); rests, feature_uses_left, the log replay, picked_feature and the badge card tooltip use it. tests/test_fight_rests.py::test_an_extension_with_its_own_uses_gets_them_back.
+- 2026-12-04 claude-main-session: marked fixed; always_on.feature_named(char, name) looks among features_of (the sheet's features with their extensions); rests, feature_uses_left, the log replay, picked_feature and the badge card tooltip use it. tests/combat/fight/test_rests.py::test_an_extension_with_its_own_uses_gets_them_back.
 
 ### DI-142 · A player's own senses never reached the battle map
 - **Status:** fixed · 2026-12-04 · uncommitted
@@ -1708,7 +1708,7 @@ The initiative screen's Roll button (_add_initiative_row's _roll), Roll for All 
 
 **History**
 - 2026-12-05 code-smell-hunter: found
-- 2026-12-11 main session (Claude Opus 5.5): marked fixed; Combatants carry initiative_extra (what they add beyond Dexterity: calculate_initiative() minus the Dex modifier for a player, a stat block's initiative_bonus minus its Dex modifier); fight.initiative_modifier adds the current Dex modifier (a Wild Shape form's in one), used by Roll, Roll for All and _roll_into_turn_order. tests/test_fight_initiative.py; combatants.json gains the key only.
+- 2026-12-11 main session (Claude Opus 5.5): marked fixed; Combatants carry initiative_extra (what they add beyond Dexterity: calculate_initiative() minus the Dex modifier for a player, a stat block's initiative_bonus minus its Dex modifier); fight.initiative_modifier adds the current Dex modifier (a Wild Shape form's in one), used by Roll, Roll for All and _roll_into_turn_order. tests/combat/fight/test_initiative.py; combatants.json gains the key only.
 - 2026-12-11 git-commit: marked fixed in b72535bd
 
 ### DI-144 · Character Creator drops a loaded build's subclass starter arguments (Monk unarmed_strike reverts to Strength)
@@ -1724,7 +1724,7 @@ Fix: use the key, `self.registry.subclasses().get(self.current_subclass_key())`.
 
 **History**
 - 2026-12-05 code-smell-hunter: found
-- 2026-12-05 main session (Claude Opus 5.5): marked fixed; apply_spec looks the subclass up by current_subclass_key(); tests/test_creator_window_roundtrip.py loads every build with starter args through the window (14 pass, Kagen xfail)
+- 2026-12-05 main session (Claude Opus 5.5): marked fixed; apply_spec looks the subclass up by current_subclass_key(); tests/creator/test_window_roundtrip.py loads every build with starter args through the window (14 pass, Kagen xfail)
 
 ### DI-145 · Combat rests never refill 44 features whose uses say when they come back (regained_on left None)
 - **Status:** fixed · 2026-12-11 · 25e42b07
@@ -1735,7 +1735,7 @@ Feature.regained_on() defaults to None, and the combat rests (Combat/Fight/rests
 
 Measured over every registered build (scratch probe): 44 feature classes, e.g. PaladinFeatures.PaladinsSmite, OrcFeatures.RelentlessEndurance, WarlockHexbladeFeatures.HexbladesCurse (short or long rest), RangerHorizonWalkerFeatures.EtherealStep, WizardChronurgyFeatures.ArcaneAbeyance, MonkMercyFeatures.HandOfUltimateMercy, the Genie/Fathomless/Undying/Scribes subclass features. Scenario: a Paladin spends Paladin's Smite's free cast, takes a Long Rest in the combat UI: the use stays spent.
 
-The cadence is now typed (CS-007), so the duplication is also a smell: uses.regain_all and regained_on() say the same thing twice. Fix: Feature.regained_on defaults to `self.uses.regain_all if self.uses else None` (overrides stay for features whose resource isn't `uses`, e.g. hit points), then delete the overrides that just repeat uses.regain_all. Behaviour change by design: check tests/test_combatant_snapshots.py and the rest tests, and explain each golden change.
+The cadence is now typed (CS-007), so the duplication is also a smell: uses.regain_all and regained_on() say the same thing twice. Fix: Feature.regained_on defaults to `self.uses.regain_all if self.uses else None` (overrides stay for features whose resource isn't `uses`, e.g. hit points), then delete the overrides that just repeat uses.regain_all. Behaviour change by design: check tests/combat/fight/test_combatant_snapshots.py and the rest tests, and explain each golden change.
 
 **History**
 - 2026-12-05 main session (Claude Opus 5.5): found
@@ -1758,7 +1758,7 @@ _START_OF_TURN only matches 'start of (each of) its turns' or 'the X's turns'. A
 ### DI-148 · Clover's picker-row golden is stale since the Obsidian Emberblade was added (test_picker_rows fails)
 - **Status:** fixed · 2026-12-07 · uncommitted
 - **Area:** test-bughunter
-- **Where:** `tests/snapshots/picker_rows/curse_of_the_lich_Y2024BardValorCloverCharacterBuilder.json`, `tests/test_picker_rows.py`
+- **Where:** `tests/snapshots/picker_rows/curse_of_the_lich_Y2024BardValorCloverCharacterBuilder.json`, `tests/combat/picker/test_picker_rows.py`
 
 test_a_party_members_rows[curse_of_the_lich-Y2024BardValorCloverCharacterBuilder] fails: the rows now include 'Green-Flame Blade (Obsidian Emberblade)' (and other Emberblade rows) that the golden lacks. Came with d939b9ba (Add Obsidian Emberblade, Burning Cape and Durmor's Broken Heart items). Check the new rows are right, then UPDATE_SNAPSHOTS=1 for that test.
 
@@ -1828,14 +1828,14 @@ The name says '(3/Day)' but per_day, which the combat UI counts uses by, stays N
 ### DI-155 · pyright errors in test_fight_damage_dealt: step.logger.texts on a Logger
 - **Status:** fixed · 2026-12-11 · 003235ad
 - **Area:** test-bughunter
-- **Where:** `tests/test_fight_damage_dealt.py:69`, `tests/test_fight_damage_dealt.py:149`
+- **Where:** `tests/combat/fight/test_damage_dealt.py:69`, `tests/combat/fight/test_damage_dealt.py:149`
 
 Step.logger is typed Logger, which has no texts; the tests read step.logger.texts from a RecordingLogger. Fix: have _step return the RecordingLogger too (or a helper that asserts isinstance), as the instant-death test does at :104.
 
 **History**
 - 2026-12-10 main session (Claude Opus 5.5): found
 - 2026-12-11 main session (Claude Opus 5.5): marked in-progress
-- 2026-12-11 main session (Claude Opus 5.5): marked fixed; A typed _logged(step) helper asserts the RecordingLogger; tests/test_fight_damage_dealt.py is pyright-clean.
+- 2026-12-11 main session (Claude Opus 5.5): marked fixed; A typed _logged(step) helper asserts the RecordingLogger; tests/combat/fight/test_damage_dealt.py is pyright-clean.
 - 2026-12-11 git-commit: marked fixed in 003235ad
 
 ### DI-157 · run-apps screenshot.py --summon crashes: it unpacks feature_summons' SummonSource records as tuples
@@ -1866,9 +1866,9 @@ python .claude/skills/combat-effects/combat_effects.py draft --level 1 --out <di
 ### DI-160 · test_picker_rows' described-spells golden lacks the three spells 79287db7 added, so test_every_described_spell fails
 - **Status:** fixed · 2026-12-17 · uncommitted
 - **Area:** spell-combat-effects
-- **Where:** `tests/snapshots/picker_rows/caster_described_spells.json`, `tests/test_picker_rows.py`
+- **Where:** `tests/snapshots/picker_rows/caster_described_spells.json`, `tests/combat/picker/test_picker_rows.py`
 
-At 79287db7 ('Add Bolster from Death, Chilling Fog and Conjure Vermin spells') tests/test_picker_rows.py::test_every_described_spell fails: the picker now lists rows for the three new spells, and the golden has none. Regenerating it (UPDATE_SNAPSHOTS=1 python -m pytest tests/test_picker_rows.py -k test_every_described_spell) only adds their rows (+117 lines, Bolster from Death's starts at 'All spells | Bolster from Death'); nothing else changes. Fix: whoever owns those spells reviews the new rows and commits the regenerated golden.
+At 79287db7 ('Add Bolster from Death, Chilling Fog and Conjure Vermin spells') tests/combat/picker/test_picker_rows.py::test_every_described_spell fails: the picker now lists rows for the three new spells, and the golden has none. Regenerating it (UPDATE_SNAPSHOTS=1 python -m pytest tests/combat/picker/test_picker_rows.py -k test_every_described_spell) only adds their rows (+117 lines, Bolster from Death's starts at 'All spells | Bolster from Death'); nothing else changes. Fix: whoever owns those spells reviews the new rows and commits the regenerated golden.
 
 **History**
 - 2026-12-15 main-session: found
@@ -1879,7 +1879,7 @@ At 79287db7 ('Add Bolster from Death, Chilling Fog and Conjure Vermin spells') t
 - **Area:** character-engine-dev
 - **Where:** `CharacterContent/Features/SpeciesFeatures/ForsakenFeatures.py`, `CharacterContent/Features/SpeciesFeatures/GnomeWarcraftFeatures.py`, `CharacterContent/Features/SpeciesFeatures/DracthyrFeatures.py`, `Combat/Fight/gates.py:37`
 
-species.txt gives Forsaken 'Creature Type: Undead', Mechagnome 'Construct', Dracthyr 'Dragon' (also, untested: Warforged 'Construct', Changeling and Hexblood 'Fey'). The engine's way to say a creature type is Feature.creature_type (Model/Content/Feature.py:340), which Combat/Fight/gates.py creature_type_of reads before defaulting a player to Humanoid. No species feature sets it, so in combat Hold Person (2024: 'Choose a Humanoid') holds a Forsaken/Mechagnome/Dracthyr player and Turn Undead skips a Forsaken. Fix: set creature_type on one trait per species (e.g. a species-level trait) or give the species a creature type the gate reads. Strict xfail: tests/test_species.py::TestWarcraftCreatureType::test_non_humanoid_species_declare_their_type (asserts the character's features declare exactly that type).
+species.txt gives Forsaken 'Creature Type: Undead', Mechagnome 'Construct', Dracthyr 'Dragon' (also, untested: Warforged 'Construct', Changeling and Hexblood 'Fey'). The engine's way to say a creature type is Feature.creature_type (Model/Content/Feature.py:340), which Combat/Fight/gates.py creature_type_of reads before defaulting a player to Humanoid. No species feature sets it, so in combat Hold Person (2024: 'Choose a Humanoid') holds a Forsaken/Mechagnome/Dracthyr player and Turn Undead skips a Forsaken. Fix: set creature_type on one trait per species (e.g. a species-level trait) or give the species a creature type the gate reads. Strict xfail: tests/content/species/test_species.py::TestWarcraftCreatureType::test_non_humanoid_species_declare_their_type (asserts the character's features declare exactly that type).
 
 **History**
 - 2026-12-15 test-bughunter: found
@@ -1896,7 +1896,7 @@ CombatTrigger.reaction's docstring says the row is 'not offered once it's used, 
 **History**
 - 2026-12-17 main session (Claude Opus 5.5): found
 - 2026-12-17 main session (Claude Opus 5.5): marked in-progress
-- 2026-12-17 main session (Claude Opus 5.5): marked fixed; TriggerRow.reaction_unsaid (a reaction=True row whose action isn't a Reaction): TurnPanelMixin._use_trigger spends the Reaction once the row is applied, and _use_turn_prompt opens the dialog with cost=Reaction for it. Test: tests/test_death_burst_triggers.py::test_a_reaction_only_its_trigger_says_is_spent_as_its_used
+- 2026-12-17 main session (Claude Opus 5.5): marked fixed; TriggerRow.reaction_unsaid (a reaction=True row whose action isn't a Reaction): TurnPanelMixin._use_trigger spends the Reaction once the row is applied, and _use_turn_prompt opens the dialog with cost=Reaction for it. Test: tests/combat/triggers/test_death_burst_triggers.py::test_a_reaction_only_its_trigger_says_is_spent_as_its_used
 
 ## Won't fix
 
@@ -1947,7 +1947,7 @@ Cast Spell starts a timer on the caster's active_spells for any spell with a dur
 ### DI-129 · Combat UI: Turn Undead's own badge is counted in conditions_received (3, not 2); test_linked_badges fails on main
 - **Status:** wontfix
 - **Area:** combat-simulator
-- **Where:** `tests/test_linked_badges.py:234`
+- **Where:** `tests/combat/fight/test_linked_badges.py:234`
 
 test_turn_undead_gives_its_badge_with_the_features_card fails on HEAD d518718a (checked with the 9.10 work stashed): tiger['stats']['conditions_received'] is 3 after Turn Undead lands, Frightened + Incapacitated + the 'Turn Undead' badge. R126 / DI-094 say a source's own badge (counted=False) isn't counted. Likely the badge added by R177's EndsWhen(TAKES_DAMAGE) CombatCondition('Turn Undead', modifiers=...) is now an effect condition rather than the pick badge, so it's counted. Decide which is right and fix the count or the test.
 

@@ -43,7 +43,7 @@ rubric for every field.
   for each you read the full description, not just the draft.
 - `compare` for your filter shows only differences you made on purpose. List
   the notable ones in your report, one line per spell.
-- `check` prints OK, and `./run_tests.sh -q tests/test_spell_classes.py tests/test_spell_combat_effects.py tests/test_combat_ui_effect_options.py tests/test_picker_rows.py`
+- `check` prints OK, and `./run_tests.sh -q tests/content/spells/test_classes.py tests/combat/picker/test_spell_combat_effects.py tests/combat/ui/test_effect_options.py tests/combat/picker/test_picker_rows.py`
   passes. A picker-row golden that changed because a spell is now described:
   read its diff, say which rows changed and why, and leave regenerating it
   to the caller.
