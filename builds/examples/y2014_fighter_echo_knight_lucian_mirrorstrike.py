@@ -1,7 +1,7 @@
 """Example build: Fighter Echo Knight (2014 rules). Demonstrates the subclass up through level 18."""
 
 from builds.character_builder import CharacterBuilder
-from content.classes.base_classes.fighter_base import (
+from content.classes.fighter.fighter import (
     FighterLevel1,
     FighterLevel2,
     FighterLevel3,
@@ -22,7 +22,7 @@ from content.classes.base_classes.fighter_base import (
     FighterLevel18,
 )
 from content.classes.class_builder import BaseClassLevelFeatures, StarterClassBuilder
-from content.classes.subclasses_2014.fighter_echo_knight import (
+from content.classes.fighter.subclasses_2014.fighter_echo_knight import (
     FighterEchoKnightCustomStarterClassArgs,
     FighterEchoKnightLevel3,
     FighterEchoKnightLevel7,

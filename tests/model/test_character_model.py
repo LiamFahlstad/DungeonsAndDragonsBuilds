@@ -305,7 +305,7 @@ class TestAbjureFoes:
 
     def _descriptions(self, make_sources, paladin_level):
         """(Channel Divinity's description, Abjure Foes' own text)."""
-        from content.features.class_features.paladin import paladin_features
+        from content.classes.paladin import paladin_features
 
         sources = make_sources(levels={CharacterClass.PALADIN: paladin_level})
         channel_divinity = paladin_features.ChannelDivinity()

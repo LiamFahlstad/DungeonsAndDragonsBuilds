@@ -29,13 +29,14 @@ ensure_repo_on_path()
 # Folders without an __init__.py (namespace packages), so imported whole.
 import content.classes as Classes  # noqa: E402
 import content.feats as Feats  # noqa: E402
-import content.features as Features  # noqa: E402
 import content.species as Species  # noqa: E402
 from content.classes import class_builder  # noqa: E402
 from content import backgrounds  # noqa: E402
 from content.feats import epic_boons, general_feats, origin_feats  # noqa: E402
 from content.classes import spell_slots  # noqa: E402
-from content.invocations import definitions as InvocationDefinitions  # noqa: E402
+from content.classes.warlock.invocations import (
+    invocation_names as InvocationDefinitions,
+)  # noqa: E402
 from content.items import armor, gear, weapons  # noqa: E402
 from content.spells import spell_classes  # noqa: E402
 from content import tool_proficiencies  # noqa: E402
@@ -283,7 +284,7 @@ class Registry:
 
     # Feature modules a class/subclass module imports, whose FeatureSpell(...)
     # declarations (Feature.granted_spells()) are that class's grants too.
-    _FEATURE_MODULE_PREFIXES = (Classes.__name__, Features.__name__)
+    _FEATURE_MODULE_PREFIXES = (Classes.__name__,)
 
     def granted_member_names(self, module) -> set:
         """Spell class names a class/subclass module grants unconditionally:
@@ -587,9 +588,7 @@ class Registry:
 
         # Feature modules referenced inside expressions, e.g.
         # fighting_styles.Defense(), maneuvers.PrecisionAttack().
-        for module in (
-            _modules_under(Feats) + _modules_under(Classes) + _modules_under(Features)
-        ):
+        for module in _modules_under(Feats) + _modules_under(Classes):
             mapping.setdefault(module_name(module), import_of(module))
             add_classes_of(module, keep_first=True)
 

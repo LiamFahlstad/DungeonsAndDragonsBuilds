@@ -18,7 +18,7 @@ from typing import Any
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-from content.features.class_features.barbarian.barbarian_features import Rage
+from content.classes.barbarian.barbarian_features import Rage
 from builds.characters.y2024_barbarian_berserker_ymira_skullcrusher import (
     Y2024BarbarianBerserkerYmiraSkullcrusherCharacterBuilder as Ymira,
 )
@@ -935,7 +935,7 @@ def test_the_current_turn_has_no_start():
 
 def test_steady_aim_sets_speed_0_until_the_end_of_the_current_turn():
     """2024 Rogue: "your Speed is 0 until the end of the current turn"."""
-    from content.features.class_features.rogue.rogue_features import SteadyAim
+    from content.classes.rogue.rogue_features import SteadyAim
     from combat_effects.combat_effect import TurnEdge, TurnOf
 
     (row,) = SteadyAim().combat_effects(None)  # type: ignore[arg-type]

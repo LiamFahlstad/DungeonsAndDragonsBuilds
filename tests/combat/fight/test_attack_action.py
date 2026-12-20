@@ -23,17 +23,17 @@ from PyQt6.QtWidgets import QDialog, QMessageBox
 from builds.examples.y2024_fighter_arcane_archer_sylvaine_farshot import (
     Y2024FighterArcaneArcherSylvaineFarshotCharacterBuilder as Sylvaine,
 )
-from content.features.class_features.barbarian import barbarian_features
-from content.features.class_features.fighter import fighter_features
-from content.features.class_features.monk import monk_features
-from content.features.class_features.paladin import paladin_features
-from content.features.class_features.ranger import ranger_features
-from content.features.subclass_features.artificer import (
-    artificer_armorer_features,
-    artificer_battle_smith_features,
+from content.classes.barbarian import barbarian_features
+from content.classes.fighter import fighter_features
+from content.classes.monk import monk_features
+from content.classes.paladin import paladin_features
+from content.classes.ranger import ranger_features
+from content.classes.artificer.subclasses import (
+    artificer_armorer,
+    artificer_battle_smith,
 )
 from content.classes.bard.subclasses import bard_valor
-from content.features.subclass_features.wizard import wizard_bladesinger_features
+from content.classes.wizard.subclasses import wizard_bladesinger
 from content.classes.bard.subclasses_2014 import bard_swords
 from combat.definitions import ActionCost
 from combat.fight.attack_action import (
@@ -102,10 +102,10 @@ def sylvaine(sylvaine_sheet) -> dict:
         monk_features,
         paladin_features,
         ranger_features,
-        artificer_armorer_features,
-        artificer_battle_smith_features,
+        artificer_armorer,
+        artificer_battle_smith,
         bard_valor,
-        wizard_bladesinger_features,
+        wizard_bladesinger,
         bard_swords,
     ],
 )

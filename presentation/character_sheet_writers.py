@@ -8,7 +8,7 @@ from builds.item_sheet import ItemSheet
 from engine.character.inventory import EquipmentEntry
 from engine.features.fighting_style import FightingStyle
 from engine.features.feature import Feature
-from content.invocations.invocation_factory import InvocationFactory
+from content.classes.warlock.invocations.invocation_factory import InvocationFactory
 from content.items import armor as armor_types, gear as item_types
 from presentation.armor_cards import ARMOR_CARD_CSS, write_armors_to_file
 from content.items.weapons import AbstractWeapon

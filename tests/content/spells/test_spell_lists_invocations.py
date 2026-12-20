@@ -1,7 +1,7 @@
 """
 Class spell lists (the spell classes' rules, read through
 content/spells/lists.py), Eldritch Invocations
-(content/invocations/), and equipment Packs (content/items/packs.py).
+(content/classes/warlock/invocations/), and equipment Packs (content/items/packs.py).
 
 Expected values come from:
   - The PHB spell-level/class-list rules, transcribed by hand for the spot
@@ -12,7 +12,7 @@ Expected values come from:
     canonical level/class list, to cross-check the spell classes' rules
     (content/spells/spell_classes/), which the lists read.
   - The raw invocations.json file, read directly, cross-checked against
-    content/invocations/definitions.py tiers.
+    content/classes/warlock/invocations/invocation_names.py tiers.
   - The 2024 PHB Warlock "Invocations Known" table, transcribed by hand.
   - The 2024 PHB equipment pack contents, transcribed by hand, for
     content/items/packs.py (the base classes that hand out the packs
@@ -28,8 +28,8 @@ import json
 import attr
 import pytest
 
-import content.classes.base_classes.warlock_base as WarlockBase
-import content.invocations.definitions as InvocationDefs
+import content.classes.warlock.warlock as WarlockBase
+import content.classes.warlock.invocations.invocation_names as InvocationDefs
 from content.items import packs
 from content.spells import lists, spell_classes as Spells
 from content.spells.spell_factory import ClassSpell
@@ -40,7 +40,7 @@ def bug(reason):
 
 
 SPELLS_DIR = "content/spells"
-INVOCATIONS_JSON = "content/invocations/invocations.json"
+INVOCATIONS_JSON = "content/classes/warlock/invocations/invocations.json"
 
 
 def _load_json(path):
@@ -148,7 +148,7 @@ class TestSpellListSpotChecks:
 
 
 # ---------------------------------------------------------------------------
-# Invocations: data integrity between definitions.py tiers and invocations.json
+# Invocations: data integrity between invocation_names.py tiers and invocations.json
 # ---------------------------------------------------------------------------
 
 INVOCATION_TIERS = {
@@ -180,7 +180,7 @@ class TestInvocationDataIntegrity:
 
     def test_no_invocation_missing_from_definitions_enums(self):
         """Every invocation in the JSON must be reachable through one of the
-        definitions.py tier enums (otherwise it could never be selected)."""
+        invocation_names.py tier enums (otherwise it could never be selected)."""
         data = _load_json(INVOCATIONS_JSON)
         all_enum_values = set()
         for enum_name in INVOCATION_TIERS:

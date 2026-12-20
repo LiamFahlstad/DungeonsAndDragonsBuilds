@@ -12,13 +12,13 @@ Edmund's player and adjust if that's not what they meant.
 from builds.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
-from content.classes.base_classes.paladin_base import (
+from content.classes.paladin.paladin import (
     PaladinLevel1,
     PaladinLevel2,
     PaladinLevel3,
     PaladinLevel4,
 )
-from content.classes.subclasses_2024.paladin_devotion import (
+from content.classes.paladin.subclasses.paladin_devotion import (
     PaladinDevotionCustomStarterClassArgs,
     PaladinDevotionLevel3,
 )

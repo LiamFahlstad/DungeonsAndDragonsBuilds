@@ -32,30 +32,26 @@ from builds.examples.y2024_monk_open_hand_wei_stonefist import (
 from builds.examples.y2024_paladin_vengeance_seraphine_wrathbound import (
     Y2024PaladinVengeanceSeraphineWrathboundCharacterBuilder as Seraphine,
 )
-from content.features.class_features.barbarian.barbarian_features import Rage
-from content.features.class_features.druid.druid_features import WildShape
-from content.features.subclass_features.barbarian.barbarian_path_of_the_berserker_features import (
-    Frenzy,
-)
-from content.features.subclass_features.barbarian.barbarian_path_of_the_wild_heart_features import (
+from content.classes.barbarian.barbarian_features import Rage
+from content.classes.druid.druid_features import WildShape
+from content.classes.barbarian.subclasses.barbarian_path_of_the_berserker import Frenzy
+from content.classes.barbarian.subclasses.barbarian_path_of_the_wild_heart import (
     PowerOfTheWilds,
 )
-from content.features.subclass_features.barbarian.barbarian_path_of_the_zealot_features import (
+from content.classes.barbarian.subclasses.barbarian_path_of_the_zealot import (
     DivineFury,
     FanaticalFocus,
 )
-from content.features.subclass_features.druid.druid_land_features import LandsAid
-from content.features.subclass_features.druid.druid_sea_features import (
+from content.classes.druid.subclasses.druid_land import LandsAid
+from content.classes.druid.subclasses.druid_sea import (
     AquaticAffinity,
     OceanicGift,
     Stormborn,
     WrathOfTheSea,
 )
-from content.features.subclass_features.fighter.fighter_psi_warrior_features import (
-    GuardedMind,
-)
-from content.features.subclass_features.monk.monk_mercy_features import PhysiciansTouch
-from content.features.subclass_features.paladin.paladin_vengeance_features import (
+from content.classes.fighter.subclasses.fighter_psi_warrior import GuardedMind
+from content.classes.monk.subclasses.monk_mercy import PhysiciansTouch
+from content.classes.paladin.subclasses.paladin_vengeance import (
     AvengingAngel,
     VowOfEnmity,
 )

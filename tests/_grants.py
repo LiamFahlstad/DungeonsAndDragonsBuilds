@@ -43,7 +43,7 @@ def cleric_with_channel_divinity() -> CharacterSources:
     the accumulator - exactly as ClassBuilder.create() guarantees by running
     base-class-level features (which add Channel Divinity at Cleric level 2)
     before subclass-level features."""
-    from content.features.class_features.cleric import cleric_features
+    from content.classes.cleric import cleric_features
 
     sources = CharacterSources(spell_casting_ability=Ability.WISDOM)
     grant(sources).add_feature(cleric_features.ChannelDivinity())

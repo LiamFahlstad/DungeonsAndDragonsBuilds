@@ -1,7 +1,7 @@
 from builds.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
-from content.classes.base_classes.monk_base import (
+from content.classes.monk.monk import (
     MonkLevel1,
     MonkLevel2,
     MonkLevel3,
@@ -22,11 +22,8 @@ from content.classes.base_classes.monk_base import (
     MonkLevel18,
     MonkLevel19,
 )
-from content.classes.base_classes.rogue_base import (
-    RogueCustomStarterClassArgs,
-    RogueLevel1,
-)
-from content.classes.subclasses_2024.monk_shadow import (
+from content.classes.rogue.rogue import RogueCustomStarterClassArgs, RogueLevel1
+from content.classes.monk.subclasses.monk_shadow import (
     MonkShadowLevel3,
     MonkShadowLevel6,
     MonkShadowLevel11,

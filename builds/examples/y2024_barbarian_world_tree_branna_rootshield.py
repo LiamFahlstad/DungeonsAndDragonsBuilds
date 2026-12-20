@@ -2,7 +2,7 @@
 
 from builds.character_builder import CharacterBuilder
 from content.classes import class_builder
-from content.classes.base_classes.barbarian_base import (
+from content.classes.barbarian.barbarian import (
     BarbarianLevel1,
     BarbarianLevel2,
     BarbarianLevel3,
@@ -25,7 +25,7 @@ from content.classes.base_classes.barbarian_base import (
     BarbarianLevel20,
 )
 from content.classes.class_builder import StarterClassBuilder
-from content.classes.subclasses_2024.barbarian_path_of_the_world_tree import (
+from content.classes.barbarian.subclasses.barbarian_path_of_the_world_tree import (
     BarbarianWorldTreeCustomStarterClassArgs,
     BarbarianWorldTreeLevel3,
     BarbarianWorldTreeLevel6,

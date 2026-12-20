@@ -41,7 +41,7 @@ from builds.characters.y2024_monk_elements_kivi_jatti import (
 from builds.characters.y2024_rogue_arcane_trickster_thum_schtock import (
     Y2024RogueArcaneTricksterThumSchtockCharacterBuilder as Thum,
 )
-from content.features.class_features.monk.monk_features import StunningStrike
+from content.classes.monk.monk_features import StunningStrike
 from content.spells.spell_factory import SpellFactory
 from combat.effects.firings import TriggerChoice
 from combat.fight.attack_rolls import parse_attack_roll

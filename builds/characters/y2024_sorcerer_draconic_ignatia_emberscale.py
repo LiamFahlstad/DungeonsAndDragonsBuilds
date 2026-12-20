@@ -1,14 +1,14 @@
 from builds.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
-from content.classes.base_classes.sorcerer_base import (
+from content.classes.sorcerer.sorcerer import (
     SorcererLevel1,
     SorcererLevel2,
     SorcererLevel3,
     SorcererLevel4,
     SorcererLevel5,
 )
-from content.classes.subclasses_2024.sorcerer_draconic import (
+from content.classes.sorcerer.subclasses.sorcerer_draconic import (
     SorcererDraconicCustomStarterClassArgs,
     SorcererDraconicLevel3,
     SorcererDraconicLevel5,

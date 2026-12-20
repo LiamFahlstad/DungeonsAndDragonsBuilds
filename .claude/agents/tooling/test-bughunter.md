@@ -39,7 +39,7 @@ Every test must call engine code: a builder, a stat block, a feature's `apply`, 
 
 ## Edition
 
-The base classes follow the **2024 PHB** (Paladin casts at level 1, weapon mastery exists). `content/classes/subclasses_2014/` and `SubClasses2024/` share those base classes, and nothing in the engine records the edition. When a rule differs between editions, state which edition you asserted in the test's comment or xfail reason.
+The base classes follow the **2024 PHB** (Paladin casts at level 1, weapon mastery exists). The 2014 subclasses (`content/classes/<class>/subclasses_2014/`) and the 2024 ones (`<class>/subclasses/`) share those base classes, and nothing in the engine records the edition. When a rule differs between editions, state which edition you asserted in the test's comment or xfail reason.
 
 ## Where bugs have hidden here (check these patterns first)
 

@@ -1,7 +1,7 @@
 """Check dnd2024.wikidot.com for 2024-rules classes, subclasses, species, feats, spells and tools
 that are not in the baseline.
 
-2024 content only. 2014 content (dnd5e.wikidot.com, SubClasses2014) is not covered yet; it will
+2024 content only. 2014 content (dnd5e.wikidot.com, content/classes/<class>/subclasses_2014/) is not covered yet; it will
 get its own baseline_2014.json rather than sharing this one.
 
 Usage (from the repo root):
@@ -43,7 +43,8 @@ TOOL_FILE = "content/tool_proficiencies.py"
 
 CATEGORIES = ("classes", "subclasses", "species", "feats", "spells", "tools")
 
-# Words dropped from a subclass name before matching it to a subclasses_2024/<class>_<rest>.py file.
+# Words dropped from a subclass name before matching it to a
+# content/classes/<class>/subclasses/<class>_<rest>.py file.
 SUBCLASS_FILLER = {
     "of",
     "the",
@@ -243,11 +244,12 @@ class LocalIndex:
 
     def __init__(self):
         self.subclass_files = sorted(
-            (REPO_ROOT / "content/classes/subclasses_2024").glob("*.py")
+            REPO_ROOT.glob("content/classes/*/subclasses/*.py")
         )
         # (class, significant name) of every subclass on the wiki; see know_subclasses.
         self.subclass_keys: set[tuple[str, str]] = set()
-        feature_dir = REPO_ROOT / "content"
+        # Feats only: a class feature can share a feat's name (the Champion's Survivor).
+        feature_dir = REPO_ROOT / "content/feats"
         self.feat_classes: dict[str, str] = {}
         for py in sorted(feature_dir.rglob("*.py")):
             for match in re.finditer(
@@ -272,7 +274,7 @@ class LocalIndex:
         """(code path, text path), either None when absent."""
         name, slug = entry["name"], entry["page"].split(":")[-1]
         if category == "classes":
-            code = REPO_ROOT / f"content/classes/base_classes/{snake(name)}_base.py"
+            code = REPO_ROOT / f"content/classes/{snake(name)}/{snake(name)}.py"
             text = REPO_ROOT / f"SourceTexts/ClassTexts/{name.lower()}.txt"
             return rel(code) if code.exists() else None, (
                 rel(text) if text.exists() else None

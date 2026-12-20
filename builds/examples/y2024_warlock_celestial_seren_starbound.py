@@ -3,7 +3,7 @@
 from builds.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
-from content.classes.base_classes.warlock_base import (
+from content.classes.warlock.warlock import (
     WarlockLevel1,
     WarlockLevel2,
     WarlockLevel3,
@@ -19,7 +19,7 @@ from content.classes.base_classes.warlock_base import (
     WarlockLevel13,
     WarlockLevel14,
 )
-from content.classes.subclasses_2024.warlock_celestial import (
+from content.classes.warlock.subclasses.warlock_celestial import (
     WarlockCelestialLevel3,
     WarlockCelestialLevel5,
     WarlockCelestialLevel6,
@@ -32,7 +32,7 @@ from content.classes.subclasses_2024.warlock_celestial import (
 from rules.abilities import Ability, Skill
 from content import backgrounds
 from content.feats import general_feats, origin_feats
-from content.invocations.definitions import (
+from content.classes.warlock.invocations.invocation_names import (
     InvocationsLevel0,
     InvocationsLevel2,
     InvocationsLevel5,

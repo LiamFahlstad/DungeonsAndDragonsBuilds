@@ -56,8 +56,8 @@ REFERENCE FILES
 
 HELP WITH CHOICES
 =================
-Classes:              content/classes/base_classes/*.py
-Subclasses:           content/classes/subclasses_2024/*.py (2014-only: SubClasses2014/)
+Classes:              content/classes/<class>/<class>.py
+Subclasses:           content/classes/<class>/subclasses/*.py (2014-only: subclasses_2014/)
 Species:              content/species/*.py
 Abilities/Skills:     rules/abilities.py
 Spells:               content/spells/spell_classes/ (Spells.X), lists.py (by class/level)

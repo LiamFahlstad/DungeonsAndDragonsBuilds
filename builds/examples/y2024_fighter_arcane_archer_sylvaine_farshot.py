@@ -1,7 +1,7 @@
 """Example build: Fighter Arcane Archer. Built to character level 18 to exercise every subclass feature."""
 
 from builds.character_builder import CharacterBuilder
-from content.classes.base_classes.fighter_base import (
+from content.classes.fighter.fighter import (
     FighterLevel1,
     FighterLevel2,
     FighterLevel3,
@@ -22,7 +22,7 @@ from content.classes.base_classes.fighter_base import (
     FighterLevel18,
 )
 from content.classes.class_builder import BaseClassLevelFeatures, StarterClassBuilder
-from content.classes.subclasses_2024.fighter_arcane_archer import (
+from content.classes.fighter.subclasses.fighter_arcane_archer import (
     FighterArcaneArcherCustomStarterClassArgs,
     FighterArcaneArcherLevel3,
     FighterArcaneArcherLevel7,
@@ -34,7 +34,7 @@ from rules.abilities import Ability, Skill
 from content import backgrounds
 from content.feats import general_feats, origin_feats
 from content.feats import fighting_styles
-from content.features.subclass_features.fighter import fighter_arcane_archer_features
+from content.classes.fighter.subclasses import fighter_arcane_archer
 from content.items import armor, weapons
 from content.species import human
 from engine.character.ability_scores import StandardArrayAbilityScores
@@ -148,22 +148,22 @@ def get_starter_class_builder():
             subclass_features_by_level={
                 3: FighterArcaneArcherLevel3(
                     cantrip=Spells.Prestidigitation,
-                    arcane_shot_option_1=fighter_arcane_archer_features.BurstingShot(),
-                    arcane_shot_option_2=fighter_arcane_archer_features.GraspingShot(),
+                    arcane_shot_option_1=fighter_arcane_archer.BurstingShot(),
+                    arcane_shot_option_2=fighter_arcane_archer.GraspingShot(),
                     # Already proficient in Nature (Skilled), so a Fighter skill instead.
                     skill_2=Skill.INSIGHT,
                 ),
                 7: FighterArcaneArcherLevel7(
-                    arcane_shot_option=fighter_arcane_archer_features.SeekingShot(),
+                    arcane_shot_option=fighter_arcane_archer.SeekingShot(),
                 ),
                 10: FighterArcaneArcherLevel10(
-                    arcane_shot_option=fighter_arcane_archer_features.BanishingShot(),
+                    arcane_shot_option=fighter_arcane_archer.BanishingShot(),
                 ),
                 15: FighterArcaneArcherLevel15(
-                    arcane_shot_option=fighter_arcane_archer_features.PiercingShot(),
+                    arcane_shot_option=fighter_arcane_archer.PiercingShot(),
                 ),
                 18: FighterArcaneArcherLevel18(
-                    arcane_shot_option=fighter_arcane_archer_features.ShadowShot(),
+                    arcane_shot_option=fighter_arcane_archer.ShadowShot(),
                 ),
             },
         ),

@@ -18,12 +18,12 @@ with the cane (1) and the pocket watch (1, his arcane focus). No armor.
 from builds.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
-from content.classes.base_classes.sorcerer_base import (
+from content.classes.sorcerer.sorcerer import (
     SorcererLevel1,
     SorcererLevel2,
     SorcererLevel3,
 )
-from content.classes.subclasses_2024.sorcerer_clockwork import (
+from content.classes.sorcerer.subclasses.sorcerer_clockwork import (
     SorcererClockworkCustomStarterClassArgs,
     SorcererClockworkLevel3,
 )

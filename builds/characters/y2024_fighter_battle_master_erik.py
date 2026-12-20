@@ -18,19 +18,15 @@ the platter (1) and the two axes (1 each).
 from builds.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
-from content.classes.base_classes.fighter_base import (
-    FighterLevel1,
-    FighterLevel2,
-    FighterLevel3,
-)
-from content.classes.subclasses_2024.fighter_battle_master import (
+from content.classes.fighter.fighter import FighterLevel1, FighterLevel2, FighterLevel3
+from content.classes.fighter.subclasses.fighter_battle_master import (
     FighterBattleMasterCustomStarterClassArgs,
     FighterBattleMasterLevel3,
 )
 from content import backgrounds
 from content.feats import origin_feats
 from content.feats import fighting_styles
-from content.features.combat_features import maneuvers
+from content.classes.fighter import maneuvers
 from content.items import armor, weapons
 from content.species import human
 from rules.abilities import Ability, Skill

@@ -28,7 +28,7 @@ import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
 from content.feats.general_feats import WarCaster
-from content.features.class_features.barbarian.barbarian_features import DangerSenseText
+from content.classes.barbarian.barbarian_features import DangerSenseText
 from content.species import elf, khoravar
 from content.species.dwarf import DwarvenResilience
 from content.species.gnome import GnomishCunning

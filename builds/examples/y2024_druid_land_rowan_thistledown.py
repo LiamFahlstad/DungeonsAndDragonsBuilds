@@ -5,7 +5,7 @@ of Stone) for offense and fire resistance."""
 from builds.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
-from content.classes.base_classes.druid_base import (
+from content.classes.druid.druid import (
     PrimalStrikeChoice,
     DruidLevel1,
     DruidLevel2,
@@ -28,7 +28,7 @@ from content.classes.base_classes.druid_base import (
     DruidLevel19,
     DruidLevel20,
 )
-from content.classes.subclasses_2024.druid_land import (
+from content.classes.druid.subclasses.druid_land import (
     DruidLandCustomStarterClassArgs,
     DruidLandLevel3,
     DruidLandLevel5,
@@ -51,7 +51,7 @@ from rules.abilities import Ability, Skill
 from rules.classes import DruidLandType
 from content import backgrounds
 from content.feats import epic_boons, general_feats, origin_feats
-from content.features.class_features.druid import druid_features
+from content.classes.druid import druid_features
 from content.items import armor, gear
 from content.species import human
 from engine.character.ability_scores import AbilityScores

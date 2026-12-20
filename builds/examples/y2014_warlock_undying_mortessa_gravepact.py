@@ -3,7 +3,7 @@
 from builds.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
-from content.classes.base_classes.warlock_base import (
+from content.classes.warlock.warlock import (
     WarlockLevel1,
     WarlockLevel2,
     WarlockLevel3,
@@ -19,7 +19,7 @@ from content.classes.base_classes.warlock_base import (
     WarlockLevel13,
     WarlockLevel14,
 )
-from content.classes.subclasses_2014.warlock_the_undying import (
+from content.classes.warlock.subclasses_2014.warlock_the_undying import (
     WarlockTheUndyingLevel3,
     WarlockTheUndyingLevel6,
     WarlockTheUndyingLevel10,
@@ -29,7 +29,7 @@ from content.classes.subclasses_2014.warlock_the_undying import (
 from rules.abilities import Ability, Skill
 from content import backgrounds
 from content.feats import general_feats, origin_feats
-from content.invocations.definitions import (
+from content.classes.warlock.invocations.invocation_names import (
     InvocationsLevel0,
     InvocationsLevel2,
     InvocationsLevel5,

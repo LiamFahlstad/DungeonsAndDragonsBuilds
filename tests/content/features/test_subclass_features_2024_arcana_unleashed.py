@@ -27,26 +27,16 @@ import pytest
 from content.spells import lists, spell_classes as Spells
 
 from builds.character_builder import CharacterBuilder
-from content.classes.subclasses_2024 import (
-    cleric_arcana,
-    fighter_arcane_archer,
-    warlock_vestige,
+from content.classes.cleric.subclasses import cleric_arcana
+from content.classes.fighter.subclasses import fighter_arcane_archer
+from content.classes.warlock.subclasses import warlock_vestige
+from content.classes.wizard.subclasses import (
     wizard_conjurer,
     wizard_enchanter,
     wizard_necromancer,
     wizard_transmuter,
 )
-from content.features.subclass_features.cleric import cleric_arcana_features
-from content.features.subclass_features.fighter import (
-    fighter_arcane_archer_features as ArcherF,
-)
-from content.features.subclass_features.warlock import warlock_vestige_features
-from content.features.subclass_features.wizard import (
-    wizard_conjurer_features,
-    wizard_enchanter_features,
-    wizard_necromancer_features,
-    wizard_transmuter_features,
-)
+from content.classes.fighter.subclasses import fighter_arcane_archer as ArcherF
 from rules.abilities import Ability, Skill
 from rules.classes import CharacterClass, WarlockVestigeDomain, WarlockVestigeType
 from rules.creatures import CreatureSize
@@ -369,7 +359,7 @@ def test_arcana_domain_spells_are_not_granted_early():
 def test_arcana_domain_cantrips_are_wizard_cantrips_chosen_not_prepared(make_sources):
     # "You learn two Wizard cantrips of your choice." Nothing else at level 3
     # besides the four prepared domain spells; the skill is the one chosen.
-    from content.features.class_features.cleric import cleric_features
+    from content.classes.cleric import cleric_features
     from tests._grants import grant
 
     sources = make_sources(levels={CharacterClass.CLERIC: 3}, wisdom=14)
@@ -592,9 +582,9 @@ def test_transmuter_always_prepares_alter_self_at_3_and_polymorph_at_10():
 @pytest.mark.parametrize(
     "feature_class, character_class",
     [
-        (wizard_conjurer_features.BenignTransposition, CharacterClass.WIZARD),
-        (wizard_enchanter_features.HypnoticPresence, CharacterClass.WIZARD),
-        (wizard_transmuter_features.EmpoweredTransmutation, CharacterClass.WIZARD),
+        (wizard_conjurer.BenignTransposition, CharacterClass.WIZARD),
+        (wizard_enchanter.HypnoticPresence, CharacterClass.WIZARD),
+        (wizard_transmuter.EmpoweredTransmutation, CharacterClass.WIZARD),
         (ArcherF.ArcaneShot, CharacterClass.FIGHTER),
     ],
     ids=[
@@ -623,10 +613,7 @@ def test_split_enchantment_uses_equal_intelligence_modifier_without_minimum(
     character = make_character(
         intelligence=intelligence, levels={CharacterClass.WIZARD: 10}
     )
-    assert (
-        wizard_enchanter_features.SplitEnchantment().number_of_uses(character)
-        == expected
-    )
+    assert wizard_enchanter.SplitEnchantment().number_of_uses(character) == expected
 
 
 @pytest.mark.parametrize("wizard_level", [3, 6, 10, 14, 18])
@@ -643,9 +630,9 @@ def test_enchanter_save_dcs_are_8_plus_proficiency_plus_intelligence(
     )
     expected = 8 + PHB_PROFICIENCY[wizard_level] + modifier
     for feature in (
-        wizard_enchanter_features.HypnoticPresence(),
-        wizard_enchanter_features.InstinctiveCharm(),
-        wizard_enchanter_features.AlterMemories(),
+        wizard_enchanter.HypnoticPresence(),
+        wizard_enchanter.InstinctiveCharm(),
+        wizard_enchanter.AlterMemories(),
     ):
         assert feature.calculate_dc(character) == expected, feature.name
 
@@ -674,41 +661,41 @@ def test_arcane_shot_dc_uses_proficiency_bonus_for_each_level(
 RECHARGE_TABLE = [
     # conjurer.txt
     (
-        wizard_conjurer_features.BenignTransposition,
+        wizard_conjurer.BenignTransposition,
         ActionType.BONUS_ACTION,
         RegainedOn.LONG_REST,
     ),
-    (wizard_conjurer_features.SplinteredSummons, None, RegainedOn.LONG_REST),
+    (wizard_conjurer.SplinteredSummons, None, RegainedOn.LONG_REST),
     # enchanter.txt
     (
-        wizard_enchanter_features.HypnoticPresence,
+        wizard_enchanter.HypnoticPresence,
         ActionType.ACTION,
         RegainedOn.LONG_REST,
     ),
-    (wizard_enchanter_features.SplitEnchantment, None, RegainedOn.LONG_REST),
+    (wizard_enchanter.SplitEnchantment, None, RegainedOn.LONG_REST),
     (
-        wizard_enchanter_features.InstinctiveCharm,
+        wizard_enchanter.InstinctiveCharm,
         ActionType.REACTION,
         RegainedOn.LONG_REST,
     ),
     # necromancer.txt
-    (wizard_necromancer_features.UndeadThralls, None, RegainedOn.LONG_REST),
-    (wizard_necromancer_features.DeathsMaster, None, RegainedOn.LONG_REST),
+    (wizard_necromancer.UndeadThralls, None, RegainedOn.LONG_REST),
+    (wizard_necromancer.DeathsMaster, None, RegainedOn.LONG_REST),
     # transmuter.txt
-    (wizard_transmuter_features.EmpoweredTransmutation, None, RegainedOn.LONG_REST),
+    (wizard_transmuter.EmpoweredTransmutation, None, RegainedOn.LONG_REST),
     # arcana_domain.txt: "until you finish a Short or Long Rest"
-    (cleric_arcana_features.DispellingRecovery, None, RegainedOn.SHORT_OR_LONG_REST),
+    (cleric_arcana.DispellingRecovery, None, RegainedOn.SHORT_OR_LONG_REST),
     # arcane_archer.txt
     (ArcherF.ArcaneShot, None, RegainedOn.SHORT_OR_LONG_REST),
     (ArcherF.MagicalAmmunition, ActionType.ACTION, RegainedOn.SHORT_OR_LONG_REST),
     (ArcherF.EverReadyShot, None, RegainedOn.INITIATIVE_ROLL),
     # vestige_patron.txt: "until you finish a Long Rest"
     (
-        warlock_vestige_features.VestigeRecovery,
+        warlock_vestige.VestigeRecovery,
         ActionType.REACTION,
         RegainedOn.LONG_REST,
     ),
-    (warlock_vestige_features.SemblanceOfLife, None, RegainedOn.LONG_REST),
+    (warlock_vestige.SemblanceOfLife, None, RegainedOn.LONG_REST),
 ]
 
 
@@ -728,14 +715,14 @@ def test_recharge_and_action_cost(make_character, feature_class, action_type, re
 @pytest.mark.parametrize(
     "feature_class",
     [
-        wizard_conjurer_features.SplinteredSummons,
-        wizard_enchanter_features.InstinctiveCharm,
-        wizard_necromancer_features.UndeadThralls,
-        wizard_necromancer_features.DeathsMaster,
-        cleric_arcana_features.DispellingRecovery,
+        wizard_conjurer.SplinteredSummons,
+        wizard_enchanter.InstinctiveCharm,
+        wizard_necromancer.UndeadThralls,
+        wizard_necromancer.DeathsMaster,
+        cleric_arcana.DispellingRecovery,
         ArcherF.MagicalAmmunition,
-        warlock_vestige_features.VestigeRecovery,
-        warlock_vestige_features.SemblanceOfLife,
+        warlock_vestige.VestigeRecovery,
+        warlock_vestige.SemblanceOfLife,
     ],
 )
 def test_once_per_rest_features_have_exactly_one_use(make_character, feature_class):
@@ -744,21 +731,21 @@ def test_once_per_rest_features_have_exactly_one_use(make_character, feature_cla
 
 
 def test_ranges_and_durations_match_the_text(make_character):
-    assert wizard_conjurer_features.BenignTransposition().activation.range == "30 Feet"
+    assert wizard_conjurer.BenignTransposition().activation.range == "30 Feet"
     # conjurer.txt Distant Transposition: "increases to 60 feet"
-    assert wizard_conjurer_features.DistantTransposition().activation.range == "60 Feet"
-    hypnotic = wizard_enchanter_features.HypnoticPresence().activation
+    assert wizard_conjurer.DistantTransposition().activation.range == "60 Feet"
+    hypnotic = wizard_enchanter.HypnoticPresence().activation
     assert (hypnotic.range, hypnotic.duration_text) == ("10 Feet", "1 Minute")
     assert hypnotic.duration_to_seconds() == 60
-    assert wizard_enchanter_features.InstinctiveCharm().activation.range == "30 Feet"
+    assert wizard_enchanter.InstinctiveCharm().activation.range == "30 Feet"
     assert ArcherF.CurvingShot().activation.action_type == ActionType.BONUS_ACTION
     assert ArcherF.CurvingShot().activation.range == "60 Feet"
     assert ArcherF.IndomitableTeleport().activation.range == "60 Feet"
     assert ArcherF.MasterfulShots().activation.action_type == ActionType.REACTION
-    assert wizard_necromancer_features.HarvestUndead().activation.action_type == (
+    assert wizard_necromancer.HarvestUndead().activation.action_type == (
         ActionType.REACTION
     )
-    assert wizard_necromancer_features.UndeadThralls().activation.range == "60 Feet"
+    assert wizard_necromancer.UndeadThralls().activation.range == "60 Feet"
 
 
 @pytest.mark.parametrize(
@@ -814,7 +801,7 @@ def test_conversationalist_bonus_is_intelligence_modifier_min_one(
 ):
     character = apply_features(
         make_character(intelligence=intelligence, levels={CharacterClass.WIZARD: 3}),
-        [wizard_enchanter_features.EnchantingConversationalist(skill)],
+        [wizard_enchanter.EnchantingConversationalist(skill)],
     )
     assert character.is_proficient_in_skill(skill)
     assert character.get_skill_bonus(skill) == bonus
@@ -829,9 +816,7 @@ def test_conversationalist_bonus_tracks_intelligence_changes(make_sources):
     from engine.character.ability_scores import AbilityScores
 
     sources = make_sources(intelligence=10, levels={CharacterClass.WIZARD: 3})
-    sources.add_effect(
-        wizard_enchanter_features.EnchantingConversationalist(Skill.DECEPTION)
-    )
+    sources.add_effect(wizard_enchanter.EnchantingConversationalist(Skill.DECEPTION))
     assert Character(sources).get_skill_bonus(Skill.DECEPTION) == 1
     sources.base_abilities = AbilityScores(10, 10, 10, 18, 10, 10)
     assert Character(sources).get_skill_bonus(Skill.DECEPTION) == 4
@@ -885,12 +870,10 @@ def test_student_of_arcana_pool_is_arcana_plus_cleric_level_1_skills():
         Skill.PERSUASION,
         Skill.RELIGION,
     ):
-        cleric_arcana_features.StudentOfArcana(skill, Spells.FireBolt, Spells.MageHand)
+        cleric_arcana.StudentOfArcana(skill, Spells.FireBolt, Spells.MageHand)
     for skill in (Skill.NATURE, Skill.ATHLETICS, Skill.STEALTH):
         with pytest.raises(ValueError):
-            cleric_arcana_features.StudentOfArcana(
-                skill, Spells.FireBolt, Spells.MageHand
-            )
+            cleric_arcana.StudentOfArcana(skill, Spells.FireBolt, Spells.MageHand)
 
 
 def test_necrotic_resistance_arrives_with_the_spellbook_not_before():
@@ -925,7 +908,7 @@ def test_vestige_stat_block_matches_the_text(
     # Warlock 5 (PB +3), CHA 16 (+3): AC 13+3=16, HP 4+4*5=24, spell attack 3+3=+6,
     # strike damage 1d6+3+3 = 1d6 + 6.
     character = make_character(charisma=16, levels={CharacterClass.WARLOCK: 5})
-    vestige = warlock_vestige_features._build_vestige(character, vestige_type)
+    vestige = warlock_vestige._build_vestige(character, vestige_type)
     assert vestige.ability_scores and vestige.saving_throws
     assert vestige.actions and vestige.bonus_actions
     assert (vestige.ac, vestige.hp) == (16, 24)
@@ -953,9 +936,7 @@ def test_vestige_hit_points_scale_with_warlock_level(make_character):
     # "4 + four times your Warlock level"
     for level, hp in ((3, 16), (10, 44), (14, 60)):
         character = make_character(levels={CharacterClass.WARLOCK: level})
-        vestige = warlock_vestige_features._build_vestige(
-            character, WarlockVestigeType.FIEND
-        )
+        vestige = warlock_vestige._build_vestige(character, WarlockVestigeType.FIEND)
         assert vestige.hp == hp
 
 
@@ -963,12 +944,8 @@ def test_vestige_hit_points_scale_with_warlock_level(make_character):
 def test_vestige_power_changes_the_divine_power_text_only_from_level_6(vestige_type):
     # vestige_patron.txt Level 6: "Your Vestige Companion now regains its use of
     # Divine Power whenever you finish a Short or Long Rest."
-    before = warlock_vestige_features._build_vestige(
-        build_example(VESTIGE, 5), vestige_type
-    )
-    after = warlock_vestige_features._build_vestige(
-        build_example(VESTIGE, 6), vestige_type
-    )
+    before = warlock_vestige._build_vestige(build_example(VESTIGE, 5), vestige_type)
+    after = warlock_vestige._build_vestige(build_example(VESTIGE, 6), vestige_type)
     assert before.bonus_actions and after.bonus_actions
     assert "Short or Long Rest" not in before.bonus_actions[0].description
     assert "Short or Long Rest" in after.bonus_actions[0].description

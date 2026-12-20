@@ -1,7 +1,7 @@
 """Example build: Barbarian Path of the Ancestral Guardian (2014 rules)."""
 
 from builds.character_builder import CharacterBuilder
-from content.classes.base_classes.barbarian_base import (
+from content.classes.barbarian.barbarian import (
     BarbarianLevel1,
     BarbarianLevel2,
     BarbarianLevel3,
@@ -24,7 +24,7 @@ from content.classes.base_classes.barbarian_base import (
     BarbarianLevel20,
 )
 from content.classes.class_builder import BaseClassLevelFeatures, StarterClassBuilder
-from content.classes.subclasses_2014.barbarian_path_of_the_ancestral_guardian import (
+from content.classes.barbarian.subclasses_2014.barbarian_path_of_the_ancestral_guardian import (
     BarbarianAncestralGuardianCustomStarterClassArgs,
     BarbarianAncestralGuardianLevel3,
     BarbarianAncestralGuardianLevel6,

@@ -1,22 +1,18 @@
 from builds.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
-from content.classes.base_classes.paladin_base import (
+from content.classes.paladin.paladin import (
     PaladinLevel1,
     PaladinLevel2,
     PaladinLevel3,
     PaladinLevel4,
 )
-from content.classes.base_classes.wizard_base import (
-    WizardLevel1,
-    WizardLevel2,
-    WizardLevel3,
-)
-from content.classes.subclasses_2024.paladin_glory import (
+from content.classes.wizard.wizard import WizardLevel1, WizardLevel2, WizardLevel3
+from content.classes.paladin.subclasses.paladin_glory import (
     PaladinGloryCustomStarterClassArgs,
     PaladinGloryLevel3,
 )
-from content.classes.subclasses_2024.wizard_bladesinger import (
+from content.classes.wizard.subclasses.wizard_bladesinger import (
     WizardBladesingerLevel3,
     WizardBladesingerMulticlassBuilder,
 )

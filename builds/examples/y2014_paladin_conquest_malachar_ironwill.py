@@ -3,7 +3,7 @@
 from builds.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
-from content.classes.base_classes.paladin_base import (
+from content.classes.paladin.paladin import (
     PaladinLevel1,
     PaladinLevel2,
     PaladinLevel3,
@@ -25,7 +25,7 @@ from content.classes.base_classes.paladin_base import (
     PaladinLevel19,
     PaladinLevel20,
 )
-from content.classes.subclasses_2014.paladin_conquest import (
+from content.classes.paladin.subclasses_2014.paladin_conquest import (
     PaladinConquestLevel3,
     PaladinConquestLevel5,
     PaladinConquestLevel7,

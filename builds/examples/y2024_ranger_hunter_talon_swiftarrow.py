@@ -3,12 +3,8 @@
 from builds.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
-from content.classes.base_classes.ranger_base import (
-    RangerLevel1,
-    RangerLevel2,
-    RangerLevel3,
-)
-from content.classes.subclasses_2024.ranger_hunter import (
+from content.classes.ranger.ranger import RangerLevel1, RangerLevel2, RangerLevel3
+from content.classes.ranger.subclasses.ranger_hunter import (
     ColossusSlayerChoice,
     RangerHunterLevel3,
     RangerHunterCustomStarterClassArgs,

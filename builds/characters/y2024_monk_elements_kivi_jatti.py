@@ -10,19 +10,14 @@ out example of the same subclass.
 from builds.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
-from content.classes.base_classes.monk_base import (
-    MonkLevel1,
-    MonkLevel2,
-    MonkLevel3,
-    MonkLevel4,
-)
-from content.classes.subclasses_2024.monk_elements import (
+from content.classes.monk.monk import MonkLevel1, MonkLevel2, MonkLevel3, MonkLevel4
+from content.classes.monk.subclasses.monk_elements import (
     MonkElementsCustomStarterClassArgs,
     MonkElementsLevel3,
 )
 from content import backgrounds
 from content.feats import general_feats, origin_feats
-from content.features.class_features.monk import monk_features
+from content.classes.monk import monk_features
 from content.items import gear, weapons
 from content.species import goliath
 from content.tool_proficiencies import Drum, NavigatorsTools

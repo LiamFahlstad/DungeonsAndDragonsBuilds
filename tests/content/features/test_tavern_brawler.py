@@ -13,7 +13,7 @@ import itertools
 import pytest
 
 from content.feats.origin_feats import TavernBrawler
-from content.features.class_features.monk.monk_features import MartialArts
+from content.classes.monk.monk_features import MartialArts
 from content.items import weapons
 from rules.abilities import Ability
 from rules.classes import CharacterClass

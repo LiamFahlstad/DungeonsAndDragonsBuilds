@@ -23,13 +23,13 @@ from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
 
 # TODO: Replace 'Fighter' with your class name. Available classes:
-#   - content/classes/base_classes/fighter_base.py → FighterLevel1, FighterLevel2, ...
-#   - content/classes/base_classes/cleric_base.py → ClericLevel1, ClericLevel2, ...
-#   - content/classes/base_classes/wizard_base.py → WizardLevel1, WizardLevel2, ...
-#   - content/classes/base_classes/ has files for all 13 classes: Artificer, Barbarian,
+#   - content/classes/fighter/fighter.py → FighterLevel1, FighterLevel2, ...
+#   - content/classes/cleric/cleric.py → ClericLevel1, ClericLevel2, ...
+#   - content/classes/wizard/wizard.py → WizardLevel1, WizardLevel2, ...
+#   - content/classes/<class>/<class>.py exists for all 13 classes: Artificer, Barbarian,
 #     Bard, Cleric, Druid, Fighter, Monk, Paladin, Ranger, Rogue, Sorcerer, Warlock, Wizard
 # Import the level classes for YOUR starter class:
-from content.classes.base_classes.fighter_base import (
+from content.classes.fighter.fighter import (
     FighterLevel1,
     FighterLevel2,
     FighterLevel3,
@@ -37,12 +37,12 @@ from content.classes.base_classes.fighter_base import (
 )
 
 # TODO: Replace 'FighterChampion' with your subclass. Available subclasses per class:
-#   Fighter: content/classes/subclasses_2024/fighter_champion.py, fighter_battle_master.py
-#   Cleric: content/classes/subclasses_2024/cleric_knowledge.py, cleric_light.py, etc.
-#   Wizard: content/classes/subclasses_2024/wizard_bladesinger.py, wizard_diviner.py, etc.
-#   See content/classes/subclasses_2024/ (or SubClasses2014/) for all available subclasses
+#   Fighter: content/classes/fighter/subclasses/fighter_champion.py, fighter_battle_master.py
+#   Cleric: content/classes/cleric/subclasses/cleric_knowledge.py, cleric_light.py, etc.
+#   Wizard: content/classes/wizard/subclasses/wizard_bladesinger.py, wizard_diviner.py, etc.
+#   See content/classes/<class>/subclasses/ (or subclasses_2014/) for all available subclasses
 # Import your subclass:
-from content.classes.subclasses_2024.fighter_champion import (
+from content.classes.fighter.subclasses.fighter_champion import (
     FighterChampionCustomStarterClassArgs,
     FighterChampionLevel3,
 )
@@ -101,7 +101,7 @@ def get_starter_class_builder():
         # =====================================================================
         # non_generic_arguments: Subclass-specific configuration
         # =====================================================================
-        # This varies by subclass. Check content/classes/subclasses_2024/YourSubclass.py
+        # This varies by subclass. Check content/classes/<class>/subclasses/<subclass>.py
         # for a "CustomStarterClassArgs" class to see what's required.
         # Example: FighterChampion requires skills, Fighter BattleMaster would need maneuvers, etc.
         non_generic_arguments=FighterChampionCustomStarterClassArgs(
@@ -189,12 +189,12 @@ def get_starter_class_builder():
             # Define features for levels 1 through base_class_level
             # TODO: Add a level entry for each level from 1 to base_class_level
             # For each level, construct YourClassLevel#(parameters as required by that level)
-            # Check content/classes/base_classes/YourClassBase.py to see what parameters
+            # Check content/classes/<class>/<class>.py to see what parameters
             # each level class requires.
             base_class_features_by_level={
                 1: FighterLevel1(
                     # Level 1 Fighter requires: weapon_mastery_1, _2, _3, fighting_style
-                    # See content/classes/base_classes/fighter_base.py for details
+                    # See content/classes/fighter/fighter.py for details
                     weapon_mastery_1=weapons.Shortsword(),
                     weapon_mastery_2=weapons.Scimitar(),
                     weapon_mastery_3=weapons.Longbow(),
@@ -217,7 +217,7 @@ def get_starter_class_builder():
             },
             # ----- subclass_features_by_level: Subclass-specific features -----
             # These typically start at level 3 and continue at intervals (7, 10, 14, 17, 20)
-            # TODO: For your subclass, check content/classes/subclasses_2024/YourSubclass.py
+            # TODO: For your subclass, check content/classes/<class>/subclasses/<subclass>.py
             # to see which levels have subclass features and what parameters they take
             subclass_features_by_level={
                 3: FighterChampionLevel3(),
@@ -285,9 +285,9 @@ class YourCharacterNameCharacterBuilder(CharacterBuilder):
 # ============================================================================
 # HELPFUL REFERENCES
 # ============================================================================
-# Definitions: definitions.py - CharacterClass, Ability, Skill, and class enums
-# Classes: content/classes/base_classes/
-# Subclasses: content/classes/subclasses_2024/
+# Rules names: rules/classes.py (CharacterClass, subclass enums), rules/abilities.py (Ability, Skill)
+# Classes: content/classes/<class>/<class>.py
+# Subclasses: content/classes/<class>/subclasses/ (2014: subclasses_2014/)
 # Species: content/species/
 # Spells: content/spells/spell_classes/ (one class per spell), lists.py (the lists)
 # Feats: content/feats/origin_feats.py, general_feats.py

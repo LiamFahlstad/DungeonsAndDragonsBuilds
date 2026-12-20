@@ -22,15 +22,15 @@ from content.classes.class_proficiencies import (
     ClassProficiencies,
     MulticlassProficiencies,
 )
-from content.features.class_features.druid import druid_features
-from content.features.class_features.monk import monk_features
+from content.classes.druid import druid_features
+from content.classes.monk import monk_features
 from engine.features.improvements import (
     GrantArmorTraining,
     InitiativeRollCondition,
     SavingThrowAdvantage,
     SkillToAbilityOverride,
 )
-from content.features.subclass_features_2014.cleric import cleric_forge_features
+from content.classes.cleric.subclasses_2014 import cleric_forge
 from content.items import armor as armor_types, weapons as weapon_types
 from content.items.weapons import WeaponProficiency
 from content import tool_proficiencies as Tools
@@ -155,7 +155,7 @@ class TestFeaturesGrantProficiencies:
     def test_forge_domain_smiths_tools(self, make_sources):
         # "You gain proficiency with heavy armor and smith's tools."
         sources = make_sources()
-        sources.add_effect(cleric_forge_features.BonusProficiencies())
+        sources.add_effect(cleric_forge.BonusProficiencies())
         character = Character(sources)
         assert ArmorType.HEAVY in character.armor_training()
         assert [t.name for t in character.tool_proficiencies()] == [

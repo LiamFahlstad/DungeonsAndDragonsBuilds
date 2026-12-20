@@ -21,12 +21,9 @@ from builds.examples.y2024_barbarian_berserker_rurik_bloodfang import (
 from builds.examples.y2024_monk_mercy_amrita_softhand import (
     Y2024MonkMercyAmritaSofthandCharacterBuilder as Amrita,
 )
-from content.features.class_features.barbarian.barbarian_features import (
-    PersistentRage,
-    Rage,
-)
-from content.features.class_features.monk.monk_features import MonksFocus
-from content.features.subclass_features.monk.monk_mercy_features import (
+from content.classes.barbarian.barbarian_features import PersistentRage, Rage
+from content.classes.monk.monk_features import MonksFocus
+from content.classes.monk.subclasses.monk_mercy import (
     HandOfHarm,
     HandOfHealing,
     PhysiciansTouch,

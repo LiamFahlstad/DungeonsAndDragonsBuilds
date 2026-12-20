@@ -24,7 +24,7 @@ All four render automatically on every card the feature appears on (its own top-
 
 Reference transformations (already applied, for the exact shape to match):
 ```python
-# content/features/class_features/monk/monk_features.py
+# content/classes/monk/monk_features.py
 class FlurryOfBlows(Feature):
     def __init__(self):
         super().__init__(name="Flurry of Blows", origin="Monk Level 2", action_type="bonus_action")
@@ -38,7 +38,7 @@ class StunningStrike(Feature):
     def get_description(self, character: CharacterView) -> str:
         return "...the target has the Stunned condition until the start of your next turn..."
 
-# content/features/subclass_features/monk/monk_elements_features.py
+# content/classes/monk/subclasses/monk_elements.py
 class ElementalAttunement(Feature):
     def __init__(self):
         super().__init__(

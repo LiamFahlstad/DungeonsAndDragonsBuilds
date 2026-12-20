@@ -11,8 +11,8 @@ import pytest
 
 from content import backgrounds
 from content.feats import general_feats
-from content.features.class_features.barbarian.barbarian_features import PrimalChampion
-from content.features.class_features.monk.monk_features import BodyAndMind
+from content.classes.barbarian.barbarian_features import PrimalChampion
+from content.classes.monk.monk_features import BodyAndMind
 from rules.abilities import Ability
 from engine.character.character import Character
 

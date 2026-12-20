@@ -1,6 +1,6 @@
 """
-2014-edition subclass features: content/features/subclass_features_2014/
-and the subclass builders in content/classes/subclasses_2014/.
+2014-edition subclasses: each module in content/classes/<class>/subclasses_2014/,
+its features and its level builders.
 
 Expected values come from the 2014 Player's Handbook, Xanathar's Guide to
 Everything, and Tasha's Cauldron of Everything - see SourceTexts/SubclassTexts2014/
@@ -25,14 +25,14 @@ from run_character_creator import ExampleSelector
 from engine.character.character import Character
 from engine.character.class_levels import ClassLevels
 from content.classes import class_builder
-from content.classes.subclasses_2014.cleric_death import ClericDeathLevel3
-from content.classes.subclasses_2014.cleric_forge import ClericForgeLevel3
-from content.classes.subclasses_2014.cleric_nature import ClericNatureLevel3
-from content.classes.subclasses_2014.cleric_order import ClericOrderLevel3
-from content.classes.subclasses_2014.cleric_tempest import ClericTempestLevel3
-from content.classes.subclasses_2014.cleric_twilight import ClericTwilightLevel3
-from content.classes.subclasses_2014.druid_circle_of_dreams import DruidDreamsLevel3
-from content.classes.subclasses_2014.fighter_rune_knight import (
+from content.classes.cleric.subclasses_2014.cleric_death import ClericDeathLevel3
+from content.classes.cleric.subclasses_2014.cleric_forge import ClericForgeLevel3
+from content.classes.cleric.subclasses_2014.cleric_nature import ClericNatureLevel3
+from content.classes.cleric.subclasses_2014.cleric_order import ClericOrderLevel3
+from content.classes.cleric.subclasses_2014.cleric_tempest import ClericTempestLevel3
+from content.classes.cleric.subclasses_2014.cleric_twilight import ClericTwilightLevel3
+from content.classes.druid.subclasses_2014.druid_dreams import DruidDreamsLevel3
+from content.classes.fighter.subclasses_2014.fighter_rune_knight import (
     FighterRuneKnightLevel3,
     FighterRuneKnightLevel7,
     FighterRuneKnightLevel10,
@@ -40,46 +40,33 @@ from content.classes.subclasses_2014.fighter_rune_knight import (
     FighterRuneKnightLevel18,
 )
 from content.classes.bard.subclasses_2014 import bard_whispers
-from content.features.subclass_features_2014.cleric import (
-    cleric_forge_features,
-    cleric_order_features,
-    cleric_twilight_features,
+from content.classes.cleric.subclasses_2014 import (
+    cleric_forge,
+    cleric_order,
+    cleric_twilight,
 )
-from content.features.subclass_features_2014.druid import (
-    druid_dreams_features,
-    druid_spores_features,
+from content.classes.druid.subclasses_2014 import druid_dreams, druid_spores
+from content.classes.fighter.subclasses_2014 import fighter_rune_knight, fighter_samurai
+from content.classes.paladin.subclasses_2014 import paladin_conquest, paladin_redemption
+from content.classes.rogue.subclasses_2014 import rogue_scout
+from content.classes.sorcerer.subclasses_2014 import sorcerer_storm_sorcery
+from content.classes.warlock.subclasses_2014.warlock_hexblade import (
+    WarlockHexbladeLevel3,
 )
-from content.features.subclass_features_2014.fighter import (
-    fighter_rune_knight_features,
-    fighter_samurai_features,
-)
-from content.features.subclass_features_2014.paladin import (
-    paladin_conquest_features,
-    paladin_redemption_features,
-)
-from content.features.subclass_features_2014.rogue import rogue_scout_features
-from content.features.subclass_features_2014.sorcerer import (
-    sorcerer_storm_sorcery_features,
-)
-from content.classes.subclasses_2014.warlock_hexblade import WarlockHexbladeLevel3
-from content.classes.subclasses_2014.wizard_order_of_scribes import (
+from content.classes.wizard.subclasses_2014.wizard_order_of_scribes import (
     WizardOrderOfScribesLevel3,
 )
-from content.features.subclass_features_2014.warlock import (
-    warlock_fathomless_features,
-    warlock_hexblade_features,
-    warlock_the_genie_features,
+from content.classes.warlock.subclasses_2014 import (
+    warlock_fathomless,
+    warlock_hexblade,
+    warlock_the_genie,
 )
-from content.features.subclass_features_2014.wizard import (
-    wizard_order_of_scribes_features,
-)
+from content.classes.wizard.subclasses_2014 import wizard_order_of_scribes
 from content.classes.bard.subclasses_2014.bard_swords import BardSwordsLevel3
 from content.feats import fighting_styles
-from content.features.subclass_features_2014.barbarian import (
-    barbarian_path_of_the_storm_herald_features,
-)
+from content.classes.barbarian.subclasses_2014 import barbarian_path_of_the_storm_herald
 from content.items.weapons import martial_melee
-from content.features.class_features.cleric import cleric_features
+from content.classes.cleric import cleric_features
 from content.items import armor
 from rules.weapons import WeaponProficiency
 from rules.armor import ArmorType
@@ -137,22 +124,22 @@ class TestSubclassesStartAtLevel3:
             (
                 ClericForgeLevel3,
                 CharacterClass.CLERIC,
-                cleric_forge_features.BonusProficiencies,
+                cleric_forge.BonusProficiencies,
             ),
             (
                 WarlockHexbladeLevel3,
                 CharacterClass.WARLOCK,
-                warlock_hexblade_features.HexbladesCurse,
+                warlock_hexblade.HexbladesCurse,
             ),
             (
                 WizardOrderOfScribesLevel3,
                 CharacterClass.WIZARD,
-                wizard_order_of_scribes_features.WizardlyQuill,
+                wizard_order_of_scribes.WizardlyQuill,
             ),
             (
                 DruidDreamsLevel3,
                 CharacterClass.DRUID,
-                druid_dreams_features.BalmOfTheSummerCourt,
+                druid_dreams.BalmOfTheSummerCourt,
             ),
         ],
     )
@@ -252,7 +239,7 @@ class TestBlessedStrikesComesFromBaseClassOnly:
         base_strikes = data.get_features_by_type(cleric_features.DivineStrike)
         if base_strikes:
             assert any(
-                isinstance(child, cleric_order_features.OrdersWrath)
+                isinstance(child, cleric_order.OrdersWrath)
                 for child in data.extensions_of(base_strikes[0])
             )
 
@@ -268,23 +255,23 @@ class TestLimitedUseResourcesNotWired:
 
     def test_giants_might_uses_equal_proficiency_bonus(self, make_character):
         character = make_character(levels={CharacterClass.FIGHTER: 3})  # PB +2
-        feature = fighter_rune_knight_features.GiantsMight()
+        feature = fighter_rune_knight.GiantsMight()
         assert feature.number_of_uses(character) == 2
 
     def test_fighting_spirit_three_uses(self, make_character):
         character = make_character(levels={CharacterClass.FIGHTER: 3})
-        feature = fighter_samurai_features.FightingSpirit()
+        feature = fighter_samurai.FightingSpirit()
         assert feature.number_of_uses(character) == 3
 
     def test_runic_shield_uses_correctly_equal_proficiency_bonus(self, make_character):
         # Control: the very next Rune Knight feature does wire this correctly.
         character = make_character(levels={CharacterClass.FIGHTER: 7})  # PB +3
-        feature = fighter_rune_knight_features.RunicShield()
+        feature = fighter_rune_knight.RunicShield()
         assert feature.number_of_uses(character) == 3
 
     def test_fungal_infestation_minimum_one_use(self, make_character):
         character = make_character(wisdom=10, levels={CharacterClass.DRUID: 6})
-        feature = druid_spores_features.FungalInfestation()
+        feature = druid_spores.FungalInfestation()
         assert feature.number_of_uses(character) == 1
 
 
@@ -296,21 +283,21 @@ class TestPromisedPassiveBonusNeverApplied:
         sources = make_sources(strength=15, levels={CharacterClass.CLERIC: 6})
         # Armor first: the bonus must not depend on which applies first.
         sources.add_effect(armor.PlateArmor())
-        sources.add_effect(cleric_forge_features.SoulOfTheForge())
+        sources.add_effect(cleric_forge.SoulOfTheForge())
         character = Character(sources)
         assert character.calculate_armor_class() == 19  # Plate 18 + 1
 
     def test_soul_of_the_forge_fire_resistance_is_applied(self, make_sources):
         # Control: the other half of the same feature IS wired correctly.
         sources = make_sources(levels={CharacterClass.CLERIC: 6})
-        feature = cleric_forge_features.SoulOfTheForge()
+        feature = cleric_forge.SoulOfTheForge()
         sources.add_effect(feature)
         character = Character(sources)
         assert character.is_resistant_to_damage(DamageType.FIRE)
 
     def test_superior_mobility_speed_increase(self, make_sources):
         sources = make_sources(levels={CharacterClass.ROGUE: 9})
-        feature = rogue_scout_features.SuperiorMobility()
+        feature = rogue_scout.SuperiorMobility()
         sources.add_effect(feature)
         character = Character(sources)
         assert character.calculate_speed() == 40
@@ -321,7 +308,7 @@ class TestPromisedPassiveBonusNeverApplied:
         sources = make_sources(
             intelligence=10, wisdom=10, levels={CharacterClass.ROGUE: 3}
         )  # PB +2
-        feature = rogue_scout_features.Survivalist()
+        feature = rogue_scout.Survivalist()
         sources.add_effect(feature)
         character = Character(sources)
         assert character.is_proficient_in_skill(Skill.NATURE)
@@ -357,7 +344,7 @@ class TestClassLevelVsCharacterLevelScaling:
         character = make_character(
             levels={CharacterClass.PALADIN: 7, CharacterClass.ROGUE: 13}
         )
-        feature = paladin_conquest_features.AuraOfConquest()
+        feature = paladin_conquest.AuraOfConquest()
         assert "Right now: 3 psychic damage" in feature.get_description(character)
 
     def test_protective_spirit_scales_with_paladin_level_not_total_level(
@@ -366,7 +353,7 @@ class TestClassLevelVsCharacterLevelScaling:
         character = make_character(
             levels={CharacterClass.PALADIN: 15, CharacterClass.ROGUE: 5}
         )
-        feature = paladin_redemption_features.ProtectiveSpirit()
+        feature = paladin_redemption.ProtectiveSpirit()
         assert "Right now: 1d6 + 7 hit points." in feature.get_description(character)
 
 
@@ -404,43 +391,35 @@ class TestExtendFeatureWiring:
 
     def test_giants_might_has_no_extensions_before_level_10(self):
         data = self._build_up_to(7)
-        giants_might = data.get_features_by_type(
-            fighter_rune_knight_features.GiantsMight
-        )[0]
+        giants_might = data.get_features_by_type(fighter_rune_knight.GiantsMight)[0]
         assert data.extensions_of(giants_might) == []
 
     def test_giants_might_gains_great_stature_at_level_10(self):
         data = self._build_up_to(10)
-        giants_might = data.get_features_by_type(
-            fighter_rune_knight_features.GiantsMight
-        )[0]
+        giants_might = data.get_features_by_type(fighter_rune_knight.GiantsMight)[0]
         extension_types = [type(f) for f in data.extensions_of(giants_might)]
-        assert extension_types == [fighter_rune_knight_features.GreatStature]
+        assert extension_types == [fighter_rune_knight.GreatStature]
 
     def test_giants_might_gains_runic_juggernaut_at_level_18(self):
         data = self._build_up_to(18)
-        giants_might = data.get_features_by_type(
-            fighter_rune_knight_features.GiantsMight
-        )[0]
+        giants_might = data.get_features_by_type(fighter_rune_knight.GiantsMight)[0]
         extension_types = [type(f) for f in data.extensions_of(giants_might)]
         assert extension_types == [
-            fighter_rune_knight_features.GreatStature,
-            fighter_rune_knight_features.RunicJuggernaut,
+            fighter_rune_knight.GreatStature,
+            fighter_rune_knight.RunicJuggernaut,
         ]
 
     def test_rune_carver_gains_master_of_runes_at_level_15_not_before(self):
         data_before = self._build_up_to(14)
-        rune_carver = data_before.get_features_by_type(
-            fighter_rune_knight_features.RuneCarver
-        )[0]
+        rune_carver = data_before.get_features_by_type(fighter_rune_knight.RuneCarver)[
+            0
+        ]
         assert data_before.extensions_of(rune_carver) == []
 
         data_after = self._build_up_to(15)
-        rune_carver = data_after.get_features_by_type(
-            fighter_rune_knight_features.RuneCarver
-        )[0]
+        rune_carver = data_after.get_features_by_type(fighter_rune_knight.RuneCarver)[0]
         assert [type(f) for f in data_after.extensions_of(rune_carver)] == [
-            fighter_rune_knight_features.MasterOfRunes
+            fighter_rune_knight.MasterOfRunes
         ]
 
 
@@ -454,7 +433,7 @@ class TestOtherCorrectlyWiredEffects:
         # Storm Sorcery (Sorcerer 6) text: "You gain resistance to lightning
         # and thunder damage."
         sources = make_sources(levels={CharacterClass.SORCERER: 6})
-        feature = sorcerer_storm_sorcery_features.HeartOfTheStorm()
+        feature = sorcerer_storm_sorcery.HeartOfTheStorm()
         sources.add_effect(feature)
         character = Character(sources)
         assert character.is_resistant_to_damage(DamageType.LIGHTNING)
@@ -467,7 +446,7 @@ class TestOtherCorrectlyWiredEffects:
         from rules.conditions import Condition
 
         sources = make_sources(levels={CharacterClass.DRUID: 14})
-        feature = druid_spores_features.FungalBody()
+        feature = druid_spores.FungalBody()
         sources.add_effect(feature)
         character = Character(sources)
         assert character.is_immune_to_condition(Condition.BLINDED)
@@ -510,21 +489,21 @@ class TestPromisedPassiveBenefits:
     def test_eyes_of_night_darkvision(self, make_sources):
         # "You have darkvision out to a range of 300 feet."
         sources = make_sources()
-        sources.add_effect(cleric_twilight_features.EyesOfNight())
+        sources.add_effect(cleric_twilight.EyesOfNight())
         character = Character(sources)
         assert character.get_sense_range(Sense.DARKVISION) == 300
 
     def test_ambush_master_initiative_advantage(self, make_sources):
         # "You have advantage on initiative rolls."
         sources = make_sources()
-        sources.add_effect(rogue_scout_features.AmbushMaster())
+        sources.add_effect(rogue_scout.AmbushMaster())
         character = Character(sources)
         assert character.initiative_roll_condition == DiceRollCondition.ADVANTAGE
 
     def test_oceanic_soul_cold_resistance(self, make_sources):
         # "You gain resistance to cold damage."
         sources = make_sources()
-        sources.add_effect(warlock_fathomless_features.OceanicSoul())
+        sources.add_effect(warlock_fathomless.OceanicSoul())
         character = Character(sources)
         assert character.is_resistant_to_damage(DamageType.COLD)
 
@@ -543,7 +522,7 @@ class TestPromisedPassiveBenefits:
         # "...resistance to a damage type determined by your patron's kind:
         # bludgeoning (Dao), thunder (Djinni), fire (Efreeti), or cold (Marid)."
         sources = make_sources()
-        sources.add_effect(warlock_the_genie_features.ElementalGift(kind))
+        sources.add_effect(warlock_the_genie.ElementalGift(kind))
         character = Character(sources)
         assert list(character.damage_resistances()) == [damage_type]
 
@@ -561,8 +540,6 @@ class TestPromisedPassiveBenefits:
         # "Desert. You gain resistance to fire damage... Sea. ...lightning...
         # Tundra. ...cold"
         sources = make_sources()
-        sources.add_effect(
-            barbarian_path_of_the_storm_herald_features.StormSoul(environment)
-        )
+        sources.add_effect(barbarian_path_of_the_storm_herald.StormSoul(environment))
         character = Character(sources)
         assert list(character.damage_resistances()) == [damage_type]

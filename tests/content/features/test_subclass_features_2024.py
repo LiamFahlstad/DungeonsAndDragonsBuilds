@@ -1,6 +1,6 @@
 """
-2024-edition subclass features: content/features/subclass_features/ and the
-subclass builders in content/classes/subclasses_2024/.
+2024-edition subclasses: each module in content/classes/<class>/subclasses/, its
+features and its level builders.
 
 Expected values are transcribed from the bundled 2024 PHB subclass texts in
 SourceTexts/SubclassTexts2024/<subclass>.txt (quoted in comments next to each
@@ -24,40 +24,35 @@ from rules.conditions import Condition
 from rules.damage import DamageType
 from rules.creatures import Sense
 from run_character_creator import BuildSelector
-
-from content.features.subclass_features.cleric import (
-    cleric_knowledge_features,
-    cleric_war_features,
+from content.classes.warlock.subclasses import (
+    warlock_archfey,
+    warlock_celestial,
+    warlock_fiend,
 )
-from content.features.subclass_features.sorcerer import sorcerer_draconic_features
-from content.features.subclass_features.warlock import (
-    warlock_archfey_features,
-    warlock_celestial_features,
-    warlock_fiend_features,
+from content.classes.cleric.subclasses import (
+    cleric_arcana,
+    cleric_knowledge,
+    cleric_war,
 )
-from content.features.subclass_features.fighter import (
-    fighter_battle_master_features,
-    fighter_champion_features,
-    fighter_psi_warrior_features,
+from content.classes.fighter.subclasses import (
+    fighter_arcane_archer,
+    fighter_battle_master,
+    fighter_champion,
+    fighter_psi_warrior,
 )
-from content.features.subclass_features.ranger import (
-    ranger_gloom_stalker_features,
-    ranger_winter_walker_features,
-)
+from content.classes.sorcerer.subclasses import sorcerer_draconic
+from content.classes.ranger.subclasses import ranger_gloom_stalker, ranger_winter_walker
 from content.classes.bard.subclasses import bard_lore
-from content.features.subclass_features.druid import druid_land_features
 
-from content.classes.subclasses_2024 import artificer_battle_smith, druid_land
-from content.features.class_features.ranger import ranger_features
+from content.classes.artificer.subclasses import artificer_battle_smith
+from content.classes.druid.subclasses import druid_land
+from content.classes.ranger import ranger_features
 from engine.features.improvements import GrantSense, SavingThrowProficiency
 from content.classes.bard.subclasses import bard_dance
-from content.features.subclass_features.monk import monk_shadow_features
-from content.features.subclass_features.paladin import (
-    paladin_genies_features,
-    paladin_glory_features,
-)
-from content.features.subclass_features.ranger import ranger_fey_wanderer_features
-from content.features.subclass_features.rogue import rogue_assassin_features
+from content.classes.monk.subclasses import monk_shadow
+from content.classes.paladin.subclasses import paladin_genies, paladin_glory
+from content.classes.ranger.subclasses import ranger_fey_wanderer
+from content.classes.rogue.subclasses import rogue_assassin
 from content.items import armor
 from rules.weapons import WeaponProficiency
 from tests._grants import (
@@ -93,7 +88,7 @@ class TestClericDomainSpellLevels:
         # 7: Fire Shield, Freedom of Movement (2)
         # 9: Hold Monster, Steel Wind Strike (2)
         # (no 13/17 tier for War Domain)
-        from content.classes.subclasses_2024 import cleric_war
+        from content.classes.cleric.subclasses import cleric_war
 
         sources = cleric_with_channel_divinity()
         apply_level(cleric_war.ClericWarLevel3(), sources)
@@ -110,7 +105,7 @@ class TestClericDomainSpellLevels:
         # Spells table, Cleric level 3 row lists SIX prepared spells (Command,
         # Comprehend Languages, Detect Magic, Detect Thoughts, Identify, Mind
         # Spike) - twice as many as most other domains' level-3 row.
-        from content.classes.subclasses_2024 import cleric_knowledge
+        from content.classes.cleric.subclasses import cleric_knowledge
 
         sources = cleric_with_channel_divinity()
         apply_level(
@@ -125,7 +120,7 @@ class TestClericDomainSpellLevels:
         # 7: Aura of Life, Death Ward (2)
         # 9: Greater Restoration, Mass Cure Wounds (2)
         # (no 13/17 tier for Life Domain)
-        from content.classes.subclasses_2024 import cleric_life
+        from content.classes.cleric.subclasses import cleric_life
 
         sources = cleric_with_channel_divinity()
         apply_level(cleric_life.ClericLifeLevel3(), sources)
@@ -211,7 +206,7 @@ class TestSorcererAndWarlockSpellGrantLevels:
         # BuildSelector (Y2024_Sorcerer_Draconic_IgnatiaEmberscale) never
         # registers SorcererDraconicLevel5 in its level map even though the
         # character is Sorcerer level 5 - see bug note in the test report.
-        from content.classes.subclasses_2024 import sorcerer_draconic
+        from content.classes.sorcerer.subclasses import sorcerer_draconic
 
         sources = CharacterSources(spell_casting_ability=Ability.CHARISMA)
         # A Grants scope is what ClassBuilder.create() hands each level's
@@ -325,7 +320,7 @@ class TestResistanceAndImmunityGrants:
         # SourceTexts/SubclassTexts2024/psi_warrior.txt, Fighter level 10:
         # "You have Resistance to Psychic damage."
         sources = make_sources()
-        sources.add_effect(fighter_psi_warrior_features.GuardedMind())
+        sources.add_effect(fighter_psi_warrior.GuardedMind())
         character = Character(sources)
         assert character.is_resistant_to_damage(DamageType.PSYCHIC)
 
@@ -335,7 +330,7 @@ class TestResistanceAndImmunityGrants:
         # SourceTexts/SubclassTexts2024/celestial_patron.txt, Warlock level 6:
         # "You have Resistance to Radiant damage."
         sources = make_sources()
-        sources.add_effect(warlock_celestial_features.RadiantSoul())
+        sources.add_effect(warlock_celestial.RadiantSoul())
         character = Character(sources)
         assert character.is_resistant_to_damage(DamageType.RADIANT)
 
@@ -343,7 +338,7 @@ class TestResistanceAndImmunityGrants:
         # SourceTexts/SubclassTexts2024/winter_walker.txt, Ranger level 3:
         # "Frost Resistance. You have Resistance to Cold damage."
         sources = make_sources()
-        sources.add_effect(ranger_winter_walker_features.FrigidExplorer())
+        sources.add_effect(ranger_winter_walker.FrigidExplorer())
         character = Character(sources)
         assert character.is_resistant_to_damage(DamageType.COLD)
 
@@ -353,7 +348,7 @@ class TestResistanceAndImmunityGrants:
         # SourceTexts/SubclassTexts2024/war_domain.txt, Cleric level 17:
         # "You gain Resistance to Bludgeoning, Piercing, and Slashing damage."
         sources = make_sources()
-        sources.add_effect(cleric_war_features.AvatarOfBattle())
+        sources.add_effect(cleric_war.AvatarOfBattle())
         character = Character(sources)
         for damage_type in (
             DamageType.BLUDGEONING,
@@ -368,7 +363,7 @@ class TestResistanceAndImmunityGrants:
         # SourceTexts/SubclassTexts2024/archfey_patron.txt, Warlock level 10:
         # "You are immune to the Charmed condition."
         sources = make_sources()
-        sources.add_effect(warlock_archfey_features.BeguilingDefenses())
+        sources.add_effect(warlock_archfey.BeguilingDefenses())
         character = Character(sources)
         assert character.is_immune_to_condition(Condition.CHARMED)
         assert not character.is_immune_to_condition(Condition.FRIGHTENED)
@@ -389,7 +384,7 @@ class TestSorcererDraconicResilienceAndElementalAffinity:
         ):
             sources = make_sources(levels={CharacterClass.SORCERER: sorcerer_level})
             without = Character(sources)
-            sources.add_effect(sorcerer_draconic_features.DraconicResilience())
+            sources.add_effect(sorcerer_draconic.DraconicResilience())
             character = Character(sources)
             bonus = character.calculate_hit_points() - without.calculate_hit_points()
             assert bonus == expected_bonus
@@ -400,15 +395,13 @@ class TestSorcererDraconicResilienceAndElementalAffinity:
         sources = make_sources(
             dexterity=14, charisma=16, levels={CharacterClass.SORCERER: 3}
         )
-        sources.add_effect(sorcerer_draconic_features.DraconicResilience())
+        sources.add_effect(sorcerer_draconic.DraconicResilience())
         character = Character(sources)
         assert character.calculate_armor_class() == 10 + 2 + 3
 
     def test_elemental_affinity_grants_a_resistance(self, make_sources):
         sources = make_sources(levels={CharacterClass.SORCERER: 6}, charisma=16)
-        sources.add_effect(
-            sorcerer_draconic_features.ElementalAffinity(DamageType.COLD)
-        )
+        sources.add_effect(sorcerer_draconic.ElementalAffinity(DamageType.COLD))
         character = Character(sources)
         assert character.is_resistant_to_damage(DamageType.COLD)
         assert not character.is_resistant_to_damage(DamageType.FIRE)
@@ -416,7 +409,7 @@ class TestSorcererDraconicResilienceAndElementalAffinity:
     def test_elemental_affinity_rejects_non_draconic_type(self):
         # Only Acid, Cold, Fire, Lightning, or Poison may be chosen.
         with pytest.raises(ValueError):
-            sorcerer_draconic_features.ElementalAffinity(DamageType.RADIANT)
+            sorcerer_draconic.ElementalAffinity(DamageType.RADIANT)
 
 
 # ---------------------------------------------------------------------------
@@ -428,8 +421,8 @@ class TestChaModifierResourceCounts:
     @pytest.mark.parametrize(
         "feature_cls",
         [
-            warlock_archfey_features.StepsOfTheFey,
-            warlock_fiend_features.DarkOnesOwnLuck,
+            warlock_archfey.StepsOfTheFey,
+            warlock_fiend.DarkOnesOwnLuck,
         ],
         ids=["StepsOfTheFey", "DarkOnesOwnLuck"],
     )
@@ -470,7 +463,7 @@ class TestFighterBattleMasterSuperiorityDice:
         self, make_sources, fighter_level, expected_dice
     ):
         sources = make_sources(levels={CharacterClass.FIGHTER: fighter_level})
-        feature = fighter_battle_master_features.SuperiorityDice()
+        feature = fighter_battle_master.SuperiorityDice()
         sources.add_effect(feature)
         character = Character(sources)
         assert feature.number_of_uses(character) == expected_dice
@@ -484,9 +477,7 @@ class TestFighterBattleMasterSuperiorityDice:
         character = make_character(
             levels={CharacterClass.FIGHTER: 3, CharacterClass.WIZARD: 15}
         )
-        description = fighter_battle_master_features.SuperiorityDice().get_description(
-            character
-        )
+        description = fighter_battle_master.SuperiorityDice().get_description(character)
         assert "1d8" in description
         assert "1d12" not in description
 
@@ -534,7 +525,7 @@ class TestSkillAndSavingThrowGrants:
         # Nature, or Religion. You have Expertise in those two skills."
         sources = make_sources()
         sources.add_effect(
-            cleric_knowledge_features.BlessingsOfKnowledge(Skill.ARCANA, Skill.RELIGION)
+            cleric_knowledge.BlessingsOfKnowledge(Skill.ARCANA, Skill.RELIGION)
         )
         character = Character(sources)
         assert character.is_proficient_in_skill(Skill.ARCANA)
@@ -546,13 +537,13 @@ class TestSkillAndSavingThrowGrants:
     def test_knowledge_domain_blessings_rejects_skill_outside_the_pool(self):
         # Only Arcana, History, Nature, or Religion are allowed choices.
         with pytest.raises(ValueError):
-            cleric_knowledge_features.BlessingsOfKnowledge(Skill.ARCANA, Skill.STEALTH)
+            cleric_knowledge.BlessingsOfKnowledge(Skill.ARCANA, Skill.STEALTH)
 
     def test_unfettered_mind_grants_intelligence_save_first(self, make_sources):
         # SourceTexts/SubclassTexts2024/knowledge_domain.txt, Cleric level 6:
         # "you gain proficiency in Intelligence saving throws."
         sources = make_sources()
-        sources.add_effect(cleric_knowledge_features.UnfetteredMind())
+        sources.add_effect(cleric_knowledge.UnfetteredMind())
         character = Character(sources)
         assert character.is_proficient_in_saving_throw(Ability.INTELLIGENCE)
 
@@ -561,7 +552,7 @@ class TestSkillAndSavingThrowGrants:
         # throw proficiency with one ability in which you lack it."
         sources = make_sources()
         sources.add_effect(SavingThrowProficiency([Ability.INTELLIGENCE]))
-        sources.add_effect(cleric_knowledge_features.UnfetteredMind())
+        sources.add_effect(cleric_knowledge.UnfetteredMind())
         # STRENGTH is first in the fallback list after INTELLIGENCE.
         character = Character(sources)
         assert character.is_proficient_in_saving_throw(Ability.STRENGTH)
@@ -575,7 +566,7 @@ class TestInitiativeAndSkillRollConditionGrants:
         # "Initiative Bonus. When you roll Initiative, you can add your
         # Wisdom modifier to the roll." WIS 16 -> +3, DEX 10 -> +0.
         sources = make_sources(wisdom=16)
-        sources.add_effect(ranger_gloom_stalker_features.DreadAmbusher())
+        sources.add_effect(ranger_gloom_stalker.DreadAmbusher())
         character = Character(sources)
         assert character.calculate_initiative() == 0 + 3
 
@@ -586,7 +577,7 @@ class TestInitiativeAndSkillRollConditionGrants:
         # "you have Advantage on Initiative rolls and Strength (Athletics)
         # checks."
         sources = make_sources()
-        sources.add_effect(fighter_champion_features.RemarkableAthlete())
+        sources.add_effect(fighter_champion.RemarkableAthlete())
         character = Character(sources)
         assert character.initiative_roll_condition == DiceRollCondition.ADVANTAGE
         assert character.get_skill_roll_condition(Skill.ATHLETICS) == (
@@ -609,9 +600,7 @@ class TestDruidLandsAidDamageDiceScaling:
         self, make_character, druid_level, expected_dice
     ):
         character = make_character(levels={CharacterClass.DRUID: druid_level})
-        assert druid_land_features.LANDS_AID_DICE.at(character) == Dice.parse(
-            expected_dice
-        )
+        assert druid_land.LANDS_AID_DICE.at(character) == Dice.parse(expected_dice)
 
 
 class TestBladesingerWeaponProficiencyScope:
@@ -659,7 +648,7 @@ class TestPromisedPassiveBenefits:
     def test_umbral_sight_grants_darkvision(self, make_character):
         # gloom_stalker.txt: "You gain Darkvision with a range of 60 feet."
         character = apply_features(
-            make_character(), [ranger_gloom_stalker_features.UmbralSight()]
+            make_character(), [ranger_gloom_stalker.UmbralSight()]
         )
         assert character.get_sense_range(Sense.DARKVISION) == 60
 
@@ -669,16 +658,14 @@ class TestPromisedPassiveBenefits:
         sources = make_sources()
         sources.add_effect(GrantSense(Sense.DARKVISION, 60))
         character = Character(sources)
-        character = apply_features(
-            character, [ranger_gloom_stalker_features.UmbralSight()]
-        )
+        character = apply_features(character, [ranger_gloom_stalker.UmbralSight()])
         assert character.get_sense_range(Sense.DARKVISION) == 120
 
     def test_shadow_arts_extends_existing_darkvision(self, make_sources):
         sources = make_sources()
         sources.add_effect(GrantSense(Sense.DARKVISION, 60))
         character = Character(sources)
-        character = apply_features(character, [monk_shadow_features.ShadowArts()])
+        character = apply_features(character, [monk_shadow.ShadowArts()])
         assert character.get_sense_range(Sense.DARKVISION) == 120
 
     def test_feral_senses_blindsight(self, make_character):
@@ -688,16 +675,12 @@ class TestPromisedPassiveBenefits:
 
     def test_aura_of_alacrity_speed(self, make_character):
         # glory.txt: "Your Speed increases by 10 feet."
-        character = apply_features(
-            make_character(), [paladin_glory_features.AuraOfAlacrity()]
-        )
+        character = apply_features(make_character(), [paladin_glory.AuraOfAlacrity()])
         assert character.calculate_speed() == 40
 
     def test_assassinate_initiative_advantage(self, make_character):
         # assassin.txt: "Initiative. You have Advantage on Initiative rolls."
-        character = apply_features(
-            make_character(), [rogue_assassin_features.Assassinate()]
-        )
+        character = apply_features(make_character(), [rogue_assassin.Assassinate()])
         assert character.initiative_roll_condition == DiceRollCondition.ADVANTAGE
 
     def test_genies_splendor_unarmored_defense_keeps_shield(self, make_character):
@@ -707,7 +690,7 @@ class TestPromisedPassiveBenefits:
             make_character(
                 dexterity=14, charisma=16, armor_training=[ArmorType.SHIELD]
             ),
-            [paladin_genies_features.GeniesSplendor(Skill.PERSUASION)],
+            [paladin_genies.GeniesSplendor(Skill.PERSUASION)],
             [armor.ShieldArmor()],
         )
         assert character.calculate_armor_class() == 10 + 2 + 3 + 2
@@ -717,7 +700,7 @@ class TestPromisedPassiveBenefits:
         # choice: Acrobatics, Intimidation, Performance, or Persuasion."
         character = apply_features(
             make_character(),
-            [paladin_genies_features.GeniesSplendor(Skill.INTIMIDATION)],
+            [paladin_genies.GeniesSplendor(Skill.INTIMIDATION)],
         )
         assert character.is_proficient_in_skill(Skill.INTIMIDATION)
 
@@ -746,7 +729,7 @@ class TestPromisedPassiveBenefits:
         # bonus to the check equal to your Wisdom modifier (Minimum of +1)."
         character = apply_features(
             make_character(wisdom=wisdom),
-            [ranger_fey_wanderer_features.OtherworldlyGlamour(Skill.PERSUASION)],
+            [ranger_fey_wanderer.OtherworldlyGlamour(Skill.PERSUASION)],
         )
         for skill in (Skill.DECEPTION, Skill.INTIMIDATION, Skill.PERSUASION):
             assert character.get_skill_bonus(skill) == expected
@@ -781,7 +764,7 @@ class TestArcanaUnleashedSubclasses:
         # 5: Counterspell, Dispel Magic
         # 7: Arcane Eye, Leomund's Secret Chest
         # 9: Bigby's Hand, Teleportation Circle
-        from content.classes.subclasses_2024 import cleric_arcana
+        from content.classes.cleric.subclasses import cleric_arcana
 
         sources = cleric_with_channel_divinity()
         apply_level(
@@ -815,39 +798,32 @@ class TestArcanaUnleashedSubclasses:
         )
 
     def test_student_of_arcana_grants_arcana_or_a_cleric_skill(self, make_sources):
-        # arcana_domain.txt: "You gain proficiency in the Arcana skill or one
-        # skill of your choice from the skills available to Clerics at level 1."
-        from content.features.subclass_features.cleric import cleric_arcana_features
 
         sources = make_sources()
         sources.add_effect(
-            cleric_arcana_features.StudentOfArcana(
+            cleric_arcana.StudentOfArcana(
                 Skill.ARCANA, Spells.FireBolt, Spells.MageHand
             )
         )
         assert Character(sources).is_proficient_in_skill(Skill.ARCANA)
         sources = make_sources()
         sources.add_effect(
-            cleric_arcana_features.StudentOfArcana(
+            cleric_arcana.StudentOfArcana(
                 Skill.MEDICINE, Spells.FireBolt, Spells.MageHand
             )
         )
         assert Character(sources).is_proficient_in_skill(Skill.MEDICINE)
         # Stealth isn't one of the Cleric's level 1 skills.
         with pytest.raises(ValueError):
-            cleric_arcana_features.StudentOfArcana(
+            cleric_arcana.StudentOfArcana(
                 Skill.STEALTH, Spells.FireBolt, Spells.MageHand
             )
 
     def test_arcane_archer_lore_grants_arcana_and_nature(self, make_sources):
-        # arcane_archer.txt: "You gain proficiency in the Arcana and Nature skills."
-        from content.features.subclass_features.fighter import (
-            fighter_arcane_archer_features,
-        )
 
         sources = make_sources()
         sources.add_effect(
-            fighter_arcane_archer_features.ArcaneArcherLore(
+            fighter_arcane_archer.ArcaneArcherLore(
                 Spells.Druidcraft, Skill.ARCANA, Skill.NATURE
             )
         )
@@ -856,38 +832,29 @@ class TestArcanaUnleashedSubclasses:
         assert character.is_proficient_in_skill(Skill.NATURE)
         # A replacement must come from the Fighter's level 1 skills.
         with pytest.raises(ValueError):
-            fighter_arcane_archer_features.ArcaneArcherLore(
+            fighter_arcane_archer.ArcaneArcherLore(
                 Spells.Druidcraft, Skill.ARCANA, Skill.STEALTH
             )
 
     def test_arcane_archer_lore_cantrip_is_druidcraft_or_prestidigitation(self):
         # arcane_archer.txt: "You know either the Druidcraft or the
         # Prestidigitation cantrip."
-        from content.classes.subclasses_2024 import fighter_arcane_archer
-        from content.features.subclass_features.fighter import (
-            fighter_arcane_archer_features,
-        )
+        from content.classes.fighter.subclasses import fighter_arcane_archer
 
         with pytest.raises(ValueError):
             fighter_arcane_archer.FighterArcaneArcherLevel3(
                 cantrip=Spells.ControlFlames,
-                arcane_shot_option_1=fighter_arcane_archer_features.BurstingShot(),
-                arcane_shot_option_2=fighter_arcane_archer_features.ShadowShot(),
+                arcane_shot_option_1=fighter_arcane_archer.BurstingShot(),
+                arcane_shot_option_2=fighter_arcane_archer.ShadowShot(),
             )
 
     @pytest.mark.parametrize("intelligence, uses", [(16, 3), (8, 1)])
     def test_arcane_shot_uses_and_save_dc(self, make_character, intelligence, uses):
-        # arcane_archer.txt: "a number of times equal to your Intelligence
-        # modifier (minimum of once)"; "the DC equals 8 plus your Intelligence
-        # modifier and Proficiency Bonus". Fighter level 18: Proficiency Bonus +6.
-        from content.features.subclass_features.fighter import (
-            fighter_arcane_archer_features,
-        )
 
         character = make_character(
             intelligence=intelligence, levels={CharacterClass.FIGHTER: 18}
         )
-        arcane_shot = fighter_arcane_archer_features.ArcaneShot()
+        arcane_shot = fighter_arcane_archer.ArcaneShot()
         assert arcane_shot.number_of_uses(character) == uses
         modifier = (intelligence - 10) // 2
         assert arcane_shot.calculate_dc(character) == 8 + modifier + 6
@@ -895,7 +862,7 @@ class TestArcanaUnleashedSubclasses:
     def test_arcane_shot_die_by_fighter_level(self):
         # arcane_archer.txt: "Your Arcane Shot Die is a d6 ... The die becomes
         # a d8 at level 10, a d10 at level 15, and a d12 at level 18."
-        from content.features.subclass_features.fighter.fighter_arcane_archer_features import (
+        from content.classes.fighter.subclasses.fighter_arcane_archer import (
             ARCANE_SHOT_DIE,
         )
 
@@ -914,12 +881,10 @@ class TestArcanaUnleashedSubclasses:
     def test_necromancy_spellbook_grants_necrotic_resistance(self, make_sources):
         # necromancer.txt: "Necrotic Resistance. You have Resistance to
         # Necrotic damage."
-        from content.features.subclass_features.wizard import (
-            wizard_necromancer_features,
-        )
+        from content.classes.wizard.subclasses import wizard_necromancer
 
         sources = make_sources()
-        sources.add_effect(wizard_necromancer_features.NecromancySpellbook())
+        sources.add_effect(wizard_necromancer.NecromancySpellbook())
         character = Character(sources)
         assert character.is_resistant_to_damage(DamageType.NECROTIC)
         assert not character.is_resistant_to_damage(DamageType.RADIANT)
@@ -931,23 +896,23 @@ class TestArcanaUnleashedSubclasses:
         # enchanter.txt: "You gain proficiency in one of the following skills
         # of your choice: Deception, Intimidation, or Persuasion. ... you gain a
         # bonus to the check equal to your Intelligence modifier (minimum of +1)."
-        from content.features.subclass_features.wizard import wizard_enchanter_features
+        from content.classes.wizard.subclasses import wizard_enchanter
 
         character = apply_features(
             make_character(intelligence=intelligence),
-            [wizard_enchanter_features.EnchantingConversationalist(Skill.DECEPTION)],
+            [wizard_enchanter.EnchantingConversationalist(Skill.DECEPTION)],
         )
         assert character.is_proficient_in_skill(Skill.DECEPTION)
         assert character.get_skill_bonus(Skill.DECEPTION) == expected
         assert character.get_skill_bonus(Skill.PERSUASION) == 0
         with pytest.raises(ValueError):
-            wizard_enchanter_features.EnchantingConversationalist(Skill.ARCANA)
+            wizard_enchanter.EnchantingConversationalist(Skill.ARCANA)
 
     def test_vestige_spells_war_domain_at_warlock_level_3(self):
         # vestige_patron.txt: "if you chose the War Domain for this feature,
         # when you reach Warlock level 3, you would have the Guiding Bolt, Magic
         # Weapon, Shield of Faith, and Spiritual Weapon spells prepared."
-        from content.classes.subclasses_2024 import warlock_vestige
+        from content.classes.warlock.subclasses import warlock_vestige
         from rules.classes import WarlockVestigeDomain, WarlockVestigeType
 
         sources = CharacterSources(spell_casting_ability=Ability.CHARISMA)
@@ -981,9 +946,7 @@ class TestArcanaUnleashedSubclasses:
         # modifier"; "Hit Points: 4 + four times your Warlock level";
         # "Resistances Fire (Fiend only), Necrotic (Undead only), Radiant
         # (Celestial only)". Charisma 16 (+3), Warlock level 5.
-        from content.features.subclass_features.warlock.warlock_vestige_features import (
-            _build_vestige,
-        )
+        from content.classes.warlock.subclasses.warlock_vestige import _build_vestige
         from rules.classes import WarlockVestigeType
 
         character = make_character(charisma=16, levels={CharacterClass.WARLOCK: 5})

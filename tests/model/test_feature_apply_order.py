@@ -22,12 +22,12 @@ import pytest
 
 from content.feats import general_feats
 from content.classes.bard import bard_features
-from content.features.class_features.barbarian import barbarian_features
-from content.features.class_features.cleric import cleric_features
-from content.features.class_features.druid import druid_features
-from content.features.class_features.monk import monk_features
-from content.features.subclass_features.monk import monk_shadow_features
-from content.features.class_features.paladin import paladin_features
+from content.classes.barbarian import barbarian_features
+from content.classes.cleric import cleric_features
+from content.classes.druid import druid_features
+from content.classes.monk import monk_features
+from content.classes.monk.subclasses import monk_shadow
+from content.classes.paladin import paladin_features
 from content.classes.spell_slots import CasterType, SpellSlots
 from content.feats.fighting_styles import Defense
 from engine.features.feature import Feature
@@ -44,13 +44,10 @@ from engine.features.improvements import (
     SkillRollCondition,
     SkillToAbilityOverride,
 )
-from content.features.subclass_features.cleric import cleric_knowledge_features
-from content.features.subclass_features.ranger import (
-    ranger_gloom_stalker_features,
-    ranger_hollow_warden_features,
-)
-from content.features.subclass_features_2014.cleric import cleric_forge_features
-from content.features.subclass_features_2014.rogue import rogue_swashbuckler_features
+from content.classes.cleric.subclasses import cleric_knowledge
+from content.classes.ranger.subclasses import ranger_gloom_stalker, ranger_hollow_warden
+from content.classes.cleric.subclasses_2014 import cleric_forge
+from content.classes.rogue.subclasses_2014 import rogue_swashbuckler
 from content.items import armor, weapons
 from content.items.weapons import WeaponProficiency
 from content.items.gear.wondrous import BracersOfArchery, GauntletsOfStrength
@@ -134,7 +131,7 @@ class TestModifierBonusesTrackLaterScoreIncreases:
 
     def test_hungering_might(self, make_sources):
         sources = make_sources(wisdom=12)  # +1
-        sources.add_effect(ranger_hollow_warden_features.HungeringMight())
+        sources.add_effect(ranger_hollow_warden.HungeringMight())
         sources.add_effect(
             AbilityScoreBonus([(Ability.WISDOM, 6)], total=6)
         )  # 18 -> +4
@@ -144,7 +141,7 @@ class TestModifierBonusesTrackLaterScoreIncreases:
 
     def test_dread_ambusher(self, make_sources):
         sources = make_sources(wisdom=16)  # +3
-        sources.add_effect(ranger_gloom_stalker_features.DreadAmbusher())
+        sources.add_effect(ranger_gloom_stalker.DreadAmbusher())
         sources.add_effect(
             AbilityScoreBonus([(Ability.WISDOM, 2)], total=2)
         )  # 18 -> +4
@@ -153,7 +150,7 @@ class TestModifierBonusesTrackLaterScoreIncreases:
 
     def test_rakish_audacity(self, make_sources):
         sources = make_sources(charisma=16)  # +3
-        sources.add_effect(rogue_swashbuckler_features.RakishAudacity())
+        sources.add_effect(rogue_swashbuckler.RakishAudacity())
         sources.add_effect(
             AbilityScoreBonus([(Ability.CHARISMA, 4)], total=4)
         )  # 20 -> +5
@@ -323,7 +320,7 @@ class TestPreviouslyChronologicalEffects:
         # "If you already have this proficiency, you instead gain proficiency
         # in Intelligence or Charisma saving throws."
         effects = [
-            ranger_gloom_stalker_features.IronMind(),
+            ranger_gloom_stalker.IronMind(),
             SavingThrowProficiency([Ability.WISDOM]),
         ]
         for character in _in_every_order(make_sources, effects):
@@ -334,8 +331,8 @@ class TestPreviouslyChronologicalEffects:
 
     def test_iron_mind_and_unfettered_mind_together(self, make_sources):
         effects = [
-            ranger_gloom_stalker_features.IronMind(),
-            cleric_knowledge_features.UnfetteredMind(),
+            ranger_gloom_stalker.IronMind(),
+            cleric_knowledge.UnfetteredMind(),
             SavingThrowProficiency([Ability.WISDOM, Ability.INTELLIGENCE]),
         ]
         results = {
@@ -351,8 +348,8 @@ class TestPreviouslyChronologicalEffects:
         # Darkvision, its range increases by 60 feet." - species Darkvision 60
         # plus Umbral Sight and Shadow Arts is 180 in every order.
         effects = [
-            ranger_gloom_stalker_features.UmbralSight(),
-            monk_shadow_features.ShadowArts(),
+            ranger_gloom_stalker.UmbralSight(),
+            monk_shadow.ShadowArts(),
             GrantSense(Sense.DARKVISION, 60),
         ]
         for character in _in_every_order(make_sources, effects):
@@ -506,7 +503,7 @@ class TestExtensionsApply:
         # An extension is a source like any other.
         sources = data.sources
         grant(sources).add_feature(
-            cleric_forge_features.SaintOfForgeAndFire(), extends=data.features[0]
+            cleric_forge.SaintOfForgeAndFire(), extends=data.features[0]
         )
         assert Character(sources).validate().is_immune_to_damage(DamageType.FIRE)
 

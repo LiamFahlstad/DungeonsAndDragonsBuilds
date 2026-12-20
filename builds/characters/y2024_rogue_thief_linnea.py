@@ -18,12 +18,8 @@ with the sweater (1), the knife (1), the darts (1) and the marbles (1).
 from builds.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
-from content.classes.base_classes.rogue_base import (
-    RogueLevel1,
-    RogueLevel2,
-    RogueLevel3,
-)
-from content.classes.subclasses_2024.rogue_thief import (
+from content.classes.rogue.rogue import RogueLevel1, RogueLevel2, RogueLevel3
+from content.classes.rogue.subclasses.rogue_thief import (
     RogueThiefCustomStarterClassArgs,
     RogueThiefLevel3,
 )

@@ -1,7 +1,7 @@
 from builds.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
-from content.classes.base_classes.rogue_base import (
+from content.classes.rogue.rogue import (
     RogueLevel1,
     RogueLevel2,
     RogueLevel3,
@@ -9,7 +9,7 @@ from content.classes.base_classes.rogue_base import (
     RogueLevel5,
     RogueLevel6,
 )
-from content.classes.subclasses_2024.rogue_assassin import (
+from content.classes.rogue.subclasses.rogue_assassin import (
     RogueAssassinCustomStarterClassArgs,
     RogueAssassinLevel3,
 )

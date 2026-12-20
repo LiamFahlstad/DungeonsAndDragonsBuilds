@@ -187,7 +187,7 @@ Hand-made monsters go in `combat/monsters/cr_<x>/monsters_homebrew.py`.
 | `python -m scrapers.wikidot_subclass_scraper_2014 [class:slug …]` | `SourceTexts/SubclassTexts2014/` (e.g. `druid:spores`) |
 | `python -m scrapers.fetch_subclass_roster_2014` | Fetches every subclass listed in `scrapers/subclasses2014.txt` into `SourceTexts/SubclassTexts2014/` |
 | `python -m scrapers.wikidot_class_scraper [class:main …]` | `SourceTexts/ClassTexts/` |
-| `python -m scrapers.invocation_scrapers` | Regenerates `content/invocations/definitions.py` |
+| `python -m scrapers.invocation_scrapers` | Regenerates `content/classes/warlock/invocations/invocation_names.py` |
 | `python -m scrapers.generate_class_handouts` | `Output/ClassHandouts/index.html` + one page per 2024 class |
 | `cd content && python features/feature_generation/generate_features.py` | Turns `Input.txt` ("Level N: Name" + text) into Feature class stubs in `Output.py` |
 
@@ -200,7 +200,7 @@ Hand-made monsters go in `combat/monsters/cr_<x>/monsters_homebrew.py`.
 | `python -m combat.encounters.difficulty` | Sample 2024 difficulty calculation plus sanity checks |
 | `python -m rules.odds` | `damage_report.txt`: hit and damage odds for one attack profile |
 | `python -m content.spells.spell_factory.factory` | One spell's merged description ("Fireball") |
-| `python -m content.invocations.invocation_factory` | One invocation's description |
+| `python -m content.classes.warlock.invocations.invocation_factory` | One invocation's description |
 
 ---
 

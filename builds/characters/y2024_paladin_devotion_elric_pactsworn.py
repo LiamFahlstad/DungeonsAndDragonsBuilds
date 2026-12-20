@@ -1,7 +1,7 @@
 from builds.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
-from content.classes.base_classes.paladin_base import (
+from content.classes.paladin.paladin import (
     PaladinLevel1,
     PaladinLevel2,
     PaladinLevel3,
@@ -22,8 +22,8 @@ from content.classes.base_classes.paladin_base import (
     PaladinLevel18,
     PaladinLevel19,
 )
-from content.classes.base_classes.warlock_base import WarlockLevel1
-from content.classes.subclasses_2024.paladin_devotion import (
+from content.classes.warlock.warlock import WarlockLevel1
+from content.classes.paladin.subclasses.paladin_devotion import (
     PaladinDevotionLevel3,
     PaladinDevotionLevel5,
     PaladinDevotionLevel7,
@@ -34,7 +34,7 @@ from content.classes.subclasses_2024.paladin_devotion import (
     PaladinDevotionMulticlassBuilder,
     PaladinDevotionCustomStarterClassArgs,
 )
-from content.classes.subclasses_2024.warlock_archfey import (
+from content.classes.warlock.subclasses.warlock_archfey import (
     WarlockArchfeyMulticlassBuilder,
 )
 from rules.abilities import Ability, Skill
@@ -42,7 +42,7 @@ from content import backgrounds
 from content.feats import epic_boons, general_feats, origin_feats
 from content.feats import fighting_styles
 from content.items import weapons
-from content.invocations.definitions import InvocationsLevel0
+from content.classes.warlock.invocations.invocation_names import InvocationsLevel0
 from content.species import human
 from engine.character.ability_scores import StandardArrayAbilityScores
 from content.spells import spell_classes as Spells

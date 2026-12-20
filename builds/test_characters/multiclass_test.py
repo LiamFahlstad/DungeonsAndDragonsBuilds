@@ -1,17 +1,17 @@
 from builds.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
-from content.classes.base_classes.fighter_base import FighterLevel1
-from content.classes.base_classes.wizard_base import (
+from content.classes.fighter.fighter import FighterLevel1
+from content.classes.wizard.wizard import (
     WizardLevel1,
     WizardLevel2,
     WizardLevel3,
     WizardLevel4,
 )
-from content.classes.subclasses_2024.fighter_battle_master import (
+from content.classes.fighter.subclasses.fighter_battle_master import (
     FighterBattleMasterCustomStarterClassArgs,
 )
-from content.classes.subclasses_2024.wizard_bladesinger import (
+from content.classes.wizard.subclasses.wizard_bladesinger import (
     WizardBladesingerLevel3,
     WizardBladesingerMulticlassBuilder,
 )

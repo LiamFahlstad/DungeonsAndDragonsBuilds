@@ -40,14 +40,10 @@ from builds.examples.y2024_wizard_necromancy_mordecai_ashgrave import (
 from builds.characters.y2024_warlock_archfey_wrenna_thornpact import (
     Y2024WarlockArchfeyWrennaThornpactCharacterBuilder as Wrenna,
 )
-from content.features.class_features.barbarian.barbarian_features import RelentlessRage
+from content.classes.barbarian.barbarian_features import RelentlessRage
 from content.species.orc import RelentlessEndurance
-from content.features.subclass_features.warlock.warlock_fiend_features import (
-    DarkOnesBlessing,
-)
-from content.features.subclass_features.wizard.wizard_necromancer_features import (
-    HarvestUndead,
-)
+from content.classes.warlock.subclasses.warlock_fiend import DarkOnesBlessing
+from content.classes.wizard.subclasses.wizard_necromancer import HarvestUndead
 from combat.fight.picker.effect_options import effect_options
 from combat.fight.picker.trigger_rows import triggered_rows
 from combat.effects.damage_firings import drop_firings

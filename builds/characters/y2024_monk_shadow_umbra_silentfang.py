@@ -1,8 +1,8 @@
 from builds.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
-from content.classes.base_classes.monk_base import MonkLevel1, MonkLevel2, MonkLevel3
-from content.classes.subclasses_2024.monk_shadow import (
+from content.classes.monk.monk import MonkLevel1, MonkLevel2, MonkLevel3
+from content.classes.monk.subclasses.monk_shadow import (
     MonkShadowCustomStarterClassArgs,
     MonkShadowLevel3,
 )

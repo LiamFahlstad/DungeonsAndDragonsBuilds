@@ -684,8 +684,8 @@ class ExposedWeakness(InformationalImprovement):
 class ArcaneRecovery(InformationalImprovement):
     """Restore a spell slot, a number of times per day equal to one-third
     of your level (rounded down, minimum 1). Not to be confused with the
-    Wizard class feature of the same name (content.features.class_features.wizard.
-    WizardFeatures.ArcaneRecovery). Not auto-applied: this engine doesn't
+    Wizard class feature of the same name (content.classes.wizard.wizard_features.
+    ArcaneRecovery). Not auto-applied: this engine doesn't
     track spell slot expenditure/recovery during play."""
 
 

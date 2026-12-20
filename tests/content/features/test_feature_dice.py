@@ -8,8 +8,8 @@ import io
 
 import pytest
 
-from content.features.class_features.monk import monk_features
-from content.features.class_features.rogue import rogue_features
+from content.classes.monk import monk_features
+from content.classes.rogue import rogue_features
 from rules.classes import CharacterClass
 from engine.character.class_levels import ClassLevels
 from engine.features.feature import Feature, FeatureDice
@@ -118,11 +118,9 @@ class TestCard:
 
     def test_uses_and_dice_sit_together_in_one_labelled_panel(self):
         name = next(n for n in ALL_BUILDS if "BattleMaster" in n)
-        from content.features.subclass_features.fighter import (
-            fighter_battle_master_features,
-        )
+        from content.classes.fighter.subclasses import fighter_battle_master
 
-        html = self._card(name, fighter_battle_master_features.SuperiorityDice)
+        html = self._card(name, fighter_battle_master.SuperiorityDice)
         start = html.index("<div class='feature-stats'>")
         panel = html[start : html.index("<div class='feature-upgrade'>", start)]
         uses_at = panel.index("<span class='feature-stat-label'>Uses</span>")
@@ -135,7 +133,7 @@ class TestCard:
 
     def test_resource_tiles_render_as_a_scaling_row(self):
         name = next(n for n in ALL_BUILDS if "Barbarian" in n)
-        from content.features.class_features.barbarian import barbarian_features
+        from content.classes.barbarian import barbarian_features
 
         html = self._card(name, barbarian_features.Rage)
         assert "<span class='feature-stat-label'>Scaling</span>" in html
@@ -166,16 +164,14 @@ class TestHeaderTags:
     opt-in (run_character_creator.py --feature-tags); Passive always shows."""
 
     def _card(self, show_tags: bool) -> str:
-        from content.features.subclass_features.fighter import (
-            fighter_battle_master_features,
-        )
+        from content.classes.fighter.subclasses import fighter_battle_master
 
         name = next(n for n in ALL_BUILDS if "BattleMaster" in n)
         character = ALL_BUILDS[name]().build()
         feature = next(
             f
             for f in character.features
-            if isinstance(f, fighter_battle_master_features.SuperiorityDice)
+            if isinstance(f, fighter_battle_master.SuperiorityDice)
         )
         out = io.StringIO()
         write_feature_card(feature, character, out, show_tags=show_tags)

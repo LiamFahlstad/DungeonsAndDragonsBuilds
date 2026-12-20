@@ -1,16 +1,13 @@
 from builds.character_builder import CharacterBuilder
 from content.classes import class_builder
-from content.classes.base_classes.artificer_base import (
+from content.classes.artificer.artificer import (
     ArtificerLevel1,
     ArtificerLevel2,
     ArtificerLevel3,
 )
 from content.classes.class_builder import StarterClassBuilder
-from content.classes.base_classes.fighter_base import (
-    FighterLevel1,
-    FighterMulticlassBuilder,
-)
-from content.classes.subclasses_2024.artificer_cartographer import (
+from content.classes.fighter.fighter import FighterLevel1, FighterMulticlassBuilder
+from content.classes.artificer.subclasses.artificer_cartographer import (
     ArtificerCartographerCustomStarterClassArgs,
     ArtificerCartographerLevel3,
 )

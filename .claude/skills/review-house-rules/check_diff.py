@@ -192,8 +192,12 @@ def main() -> int:
                 "scratch-file",
                 "new file looks like a scratch script; scratch scripts belong in the scratchpad, not the repo",
             )
-        if path in new_files and path.startswith("content/classes/subclasses_2014/"):
-            twin = ROOT / path.replace("subclasses_2014", "subclasses_2024")
+        if (
+            path in new_files
+            and path.startswith("content/classes/")
+            and "/subclasses_2014/" in path
+        ):
+            twin = ROOT / path.replace("/subclasses_2014/", "/subclasses/")
             if twin.exists():
                 find(
                     path,

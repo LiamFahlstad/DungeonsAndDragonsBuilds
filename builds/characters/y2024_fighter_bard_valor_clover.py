@@ -37,10 +37,7 @@ from builds.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.bard.bard import BardLevel1, BardLevel2, BardLevel3
 from content.classes.class_builder import StarterClassBuilder
-from content.classes.base_classes.fighter_base import (
-    FighterCustomStarterClassArgs,
-    FighterLevel1,
-)
+from content.classes.fighter.fighter import FighterCustomStarterClassArgs, FighterLevel1
 from content.classes.bard.subclasses.bard_valor import (
     BardValorLevel3,
     BardValorMulticlassBuilder,

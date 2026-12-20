@@ -25,16 +25,14 @@ from PyQt6.QtWidgets import QDialog, QMessageBox
 
 from builds.character_builder import CharacterBuilder
 from builds.examples import y2024_ranger_hunter_talon_swiftarrow as talon_build
-from content.classes.subclasses_2024.ranger_hunter import (
+from content.classes.ranger.subclasses.ranger_hunter import (
     HordeBreakerChoice,
     RangerHunterLevel3,
+    HordeBreaker,
 )
 from content.feats import origin_feats
-from content.features.subclass_features.barbarian.barbarian_path_of_the_berserker_features import (
+from content.classes.barbarian.subclasses.barbarian_path_of_the_berserker import (
     Retaliation,
-)
-from content.features.subclass_features.ranger.ranger_hunter_features import (
-    HordeBreaker,
 )
 from content.species import human
 from combat.effects.firings import TriggerChoice, TriggerMode

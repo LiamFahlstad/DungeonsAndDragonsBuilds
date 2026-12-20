@@ -50,14 +50,12 @@ from combat_effects.standard_action import StandardAction
 from content.feats.epic_boons import BoonOfSpeed
 from content.feats.general_feats import ElusiveBrawler, SpellSubterfuge
 from content.feats.origin_feats import ArcaneInfiltrator, VampiresPlaything
-from content.features.combat_features.maneuvers import EvasiveFootwork, LungingAttack
+from content.classes.fighter.maneuvers import EvasiveFootwork, LungingAttack
 from content.species.orc import AdrenalineRush
-from content.features.subclass_features_2014.barbarian.barbarian_path_of_the_battlerager_features import (
+from content.classes.barbarian.subclasses_2014.barbarian_path_of_the_battlerager import (
     BattleragerCharge,
 )
-from content.features.subclass_features_2014.monk.monk_drunken_master_features import (
-    DrunkenTechnique,
-)
+from content.classes.monk.subclasses_2014.monk_drunken_master import DrunkenTechnique
 from rules.abilities import Ability
 from rules.damage import DamageType
 from combat_effects.triggers import TriggerEvent

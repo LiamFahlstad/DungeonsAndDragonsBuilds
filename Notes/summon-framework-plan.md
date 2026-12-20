@@ -203,7 +203,7 @@ every summon. Known users:
 - Elemental / Otherworldly Familiar feats: Find Familiar gets the energy
   trait / extra creature types.
 - Pact of the Chain: extra Find Familiar forms. It's an invocation
-  (`character.invocations`, an enum in content/invocations), not a
+  (`character.invocations`, an enum in content/classes/warlock/invocations), not a
   `Feature`, so neither hook reaches it: Find Familiar's own `choices`
   reads `character.invocations`.
 
@@ -541,7 +541,7 @@ Each is a `summons()` override around the feature's existing `_build_*`.
 - [ ] **S5.7** Splintered Summons (Conjurer 14): the cast-time prompt
   (3.3).
 - [ ] **S5.8** Circle of Vermin's swarm familiar (2024 Druid, December 2026
-  drop; `content/features/subclass_features/druid/druid_vermin_features.py`).
+  drop; `content/classes/druid/subclasses/druid_vermin.py`).
   Vermin Companions (3) adds Swarm of Bats, Swarm of Rats and Swarm of
   Piranhas as forms for the familiar that Wild Companion casts, which is like
   S5.4's extra forms. While a swarm form is summoned, it gains Biting Menace

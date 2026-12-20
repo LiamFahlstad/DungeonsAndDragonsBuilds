@@ -21,7 +21,7 @@ import pytest
 
 from engine.creatures.monster_abilities import MonsterAbility
 
-from content.features.class_features.paladin.paladin_features import AuraOfProtection
+from content.classes.paladin.paladin_features import AuraOfProtection
 from combat.arena.arena import POSITION_KEY
 from combat.effects.roll_plans import RollBonus, attack_plan, save_plan
 from combat.fight.auras import aura_modifiers, pack_tactics, with_auras

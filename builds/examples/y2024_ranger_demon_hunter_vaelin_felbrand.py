@@ -3,7 +3,7 @@
 from builds.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
-from content.classes.base_classes.ranger_base import (
+from content.classes.ranger.ranger import (
     RangerLevel1,
     RangerLevel2,
     RangerLevel3,
@@ -25,7 +25,7 @@ from content.classes.base_classes.ranger_base import (
     RangerLevel19,
     RangerLevel20,
 )
-from content.classes.subclasses_2024.ranger_demon_hunter import (
+from content.classes.ranger.subclasses.ranger_demon_hunter import (
     RangerDemonHunterCustomStarterClassArgs,
     RangerDemonHunterLevel3,
     RangerDemonHunterLevel5,
@@ -36,14 +36,12 @@ from content.classes.subclasses_2024.ranger_demon_hunter import (
     RangerDemonHunterLevel15,
     RangerDemonHunterLevel17,
     RangerDemonHunterLevel18,
+    DemonHunterSpecialization,
 )
 from rules.abilities import Ability, Skill
 from content import backgrounds
 from content.feats import epic_boons, general_feats, origin_feats
 from content.feats import fighting_styles
-from content.features.subclass_features.ranger.ranger_demon_hunter_features import (
-    DemonHunterSpecialization,
-)
 from content.items import weapons
 from content.species import elf
 from engine.character.ability_scores import StandardArrayAbilityScores

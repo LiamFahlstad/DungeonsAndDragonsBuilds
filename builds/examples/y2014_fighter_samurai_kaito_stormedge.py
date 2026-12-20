@@ -1,7 +1,7 @@
 """Example build: Fighter Samurai (2014 rules)."""
 
 from builds.character_builder import CharacterBuilder
-from content.classes.base_classes.fighter_base import (
+from content.classes.fighter.fighter import (
     FighterLevel1,
     FighterLevel2,
     FighterLevel3,
@@ -24,7 +24,7 @@ from content.classes.base_classes.fighter_base import (
     FighterLevel20,
 )
 from content.classes.class_builder import BaseClassLevelFeatures, StarterClassBuilder
-from content.classes.subclasses_2014.fighter_samurai import (
+from content.classes.fighter.subclasses_2014.fighter_samurai import (
     FighterSamuraiCustomStarterClassArgs,
     FighterSamuraiLevel3,
     FighterSamuraiLevel7,

@@ -43,7 +43,7 @@ For every runnable script and flag, see [HOWTO.md](HOWTO.md).
 
 - `builds/` — character builders; `builds/characters` are the default builds run by `run_character_creator.py`, `builds/examples` covers every class/subclass combo
 - `content/` — game content (per-class/subclass features, species, feats, items) used by the builders
-- `content/spells/`, `content/invocations/`, `content/tool_proficiencies/` — game data (spells, eldritch invocations, tools)
+- `content/spells/`, `content/classes/warlock/invocations/`, `content/tool_proficiencies/` — game data (spells, eldritch invocations, tools)
 - `combat/` — turn-based combat simulator (Qt UI) and monster stat blocks
 - `scrapers/` — scripts that pull spell/subclass/monster data from external wikis into the JSON files under `content/spells/` and `combat/`
 - `Output/` — generated character sheets (HTML)

@@ -8,10 +8,10 @@ from functools import cache
 
 import pytest
 
-from content.features.subclass_features.artificer.artificer_reanimator_features import (
+from content.classes.artificer.subclasses.artificer_reanimator import (
     ReanimatedCompanion,
 )
-from content.features.subclass_features_2014.ranger.ranger_drakewarden_features import (
+from content.classes.ranger.subclasses_2014.ranger_drakewarden import (
     DRACONIC_ESSENCE_TYPES,
     DrakeCompanion,
 )

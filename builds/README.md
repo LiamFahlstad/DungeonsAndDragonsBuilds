@@ -66,30 +66,20 @@ Open `characters/my_new_build.py` in your editor and follow the TODOs.
 
 **Find valid classes:**
 ```
-content/classes/base_classes/
-├── artificer_base.py
-├── barbarian_base.py
-├── bard_base.py
-├── cleric_base.py
-├── druid_base.py
-├── fighter_base.py
-├── monk_base.py
-├── paladin_base.py
-├── ranger_base.py
-├── rogue_base.py
-├── sorcerer_base.py
-├── warlock_base.py
-└── wizard_base.py
+content/classes/
+├── artificer/artificer.py
+├── barbarian/barbarian.py
+├── bard/bard.py
+├── cleric/cleric.py
+├── ...
+└── wizard/wizard.py
 ```
 
-**Find valid subclasses** (after choosing your class):
+**Find valid subclasses** (after choosing your class), in its folder:
 ```
-content/classes/subclasses_2024/   (2014-only subclasses: SubClasses2014/)
-├── fighter_champion.py        # Fighter subclass
-├── fighter_battle_master.py     # Fighter subclass
-├── cleric_knowledge.py         # Cleric subclass
-├── cleric_light.py             # Cleric subclass
-├── wizard_bladesinger.py       # Wizard subclass
+content/classes/fighter/subclasses/   (2014-only subclasses: subclasses_2014/)
+├── fighter_champion.py
+├── fighter_battle_master.py
 └── ...
 ```
 
@@ -97,12 +87,12 @@ content/classes/subclasses_2024/   (2014-only subclasses: SubClasses2014/)
 
 ```python
 # Import your class levels
-from content.classes.base_classes.fighter_base import (
+from content.classes.fighter.fighter import (
     FighterLevel1, FighterLevel2, FighterLevel3, FighterLevel4,
 )
 
 # Import your subclass levels and starter class args
-from content.classes.subclasses_2024.fighter_champion import (
+from content.classes.fighter.subclasses.fighter_champion import (
     FighterChampionLevel3,
     FighterChampionCustomStarterClassArgs,
 )
@@ -190,7 +180,7 @@ For each level up to `base_class_level`, define features and spells.
 **Check what each level requires** by looking at your class file:
 
 ```
-content/classes/base_classes/YourClassBase.py
+content/classes/<class>/<class>.py
 ```
 
 Example (Fighter):
@@ -407,7 +397,7 @@ from content.spells import spell_classes as Spells
 - Verify the class name matches (e.g., `FighterLevel3`, not `Fighter3`)
 
 **"TypeError: __init__() missing required keyword argument..."**
-- Check the level class definition in `content/classes/base_classes/YourClassBase.py`
+- Check the level class definition in `content/classes/<class>/<class>.py`
 - Verify you're passing all required parameters
 
 **"No such file or directory: Output/..."**
@@ -415,9 +405,9 @@ from content.spells import spell_classes as Spells
 
 ## More Resources
 
-- **Definitions**: `definitions.py` — Enums for CharacterClass, Ability, Skill, etc.
+- **Rules names**: `rules/classes.py` (CharacterClass, subclass enums), `rules/abilities.py` (Ability, Skill)
 - **Existing builds**: `builds/characters/Optimized*.py` — Examine real examples for your class
-- **Class features**: `content/classes/base_classes/` — See what each level offers
+- **Class features**: `content/classes/<class>/` — See what each level offers
 - **Equipment options**: `content/items/armor/`, `content/items/weapons/`
 - **Spells**: `content/spells/spell_classes/` (one class per spell) and `content/spells/lists.py` (spells by class, school and level)
 - **Feats**: `content/feats/general_feats.py`, `origin_feats.py`

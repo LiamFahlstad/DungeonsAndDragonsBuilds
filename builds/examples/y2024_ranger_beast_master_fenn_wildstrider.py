@@ -3,7 +3,7 @@
 from builds.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
-from content.classes.base_classes.ranger_base import (
+from content.classes.ranger.ranger import (
     RangerLevel1,
     RangerLevel2,
     RangerLevel3,
@@ -25,7 +25,7 @@ from content.classes.base_classes.ranger_base import (
     RangerLevel19,
     RangerLevel20,
 )
-from content.classes.subclasses_2024.ranger_beast_master import (
+from content.classes.ranger.subclasses.ranger_beast_master import (
     RangerBeastMasterCustomStarterClassArgs,
     RangerBeastMasterLevel3,
     RangerBeastMasterLevel7,
@@ -36,7 +36,7 @@ from rules.abilities import Ability, Skill
 from rules.damage import DamageType
 from content import backgrounds
 from content.feats import epic_boons, general_feats, origin_feats
-from content.features.class_features.ranger.primal_companions import CompanionType
+from content.classes.ranger.primal_companions import CompanionType
 from content.feats import fighting_styles
 from content.items import weapons
 from content.species import gnome

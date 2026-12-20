@@ -8,23 +8,13 @@ from functools import cache
 
 import pytest
 
-from content.features.class_features.ranger.primal_companions import CompanionType
-from content.features.subclass_features.artificer.artificer_battle_smith_features import (
-    SteelDefender,
-)
-from content.features.subclass_features.ranger.ranger_beast_master_features import (
-    PrimalCompanion,
-)
-from content.features.subclass_features.warlock.warlock_vestige_features import (
-    VestigeCompanion,
-)
+from content.classes.ranger.primal_companions import CompanionType
+from content.classes.artificer.subclasses.artificer_battle_smith import SteelDefender
+from content.classes.ranger.subclasses.ranger_beast_master import PrimalCompanion
+from content.classes.warlock.subclasses.warlock_vestige import VestigeCompanion
 from content.classes.bard.subclasses_2014.bard_creation import AnimatingPerformance
-from content.features.subclass_features_2014.druid.druid_wildfire_features import (
-    SummonWildfireSpirit,
-)
-from content.features.subclass_features_2014.fighter.fighter_echo_knight_features import (
-    ManifestEcho,
-)
+from content.classes.druid.subclasses_2014.druid_wildfire import SummonWildfireSpirit
+from content.classes.fighter.subclasses_2014.fighter_echo_knight import ManifestEcho
 from rules.abilities import Ability
 from rules.classes import CharacterClass
 from rules.conditions import Condition

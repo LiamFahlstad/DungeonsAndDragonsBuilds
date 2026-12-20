@@ -45,7 +45,7 @@ def generate(spec: BuildSpec) -> str:
             )
         raise ValueError(
             f"{spec.class_key} has no subclasses implemented yet "
-            f"(no content/classes/subclasses_2024 module with a "
+            f"(no content/classes/<class>/subclasses module with a "
             f"*CustomStarterClassArgs class), so a build cannot be generated."
         )
     if spec.subclass_key not in registry.subclasses():

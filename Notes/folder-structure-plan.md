@@ -635,9 +635,9 @@ of commits, against this plan.
   - [x] 6a The folder rename and the small moves (2026-12-20)
   - [x] 6b Feats (2026-12-20)
   - [x] 6c Species (2026-12-20)
-  - [ ] 6d Classes
+  - [x] 6d Classes (2026-12-20)
     - [x] The Bard and the shared modules (2026-12-20)
-    - [ ] The other classes
+    - [x] The other classes (2026-12-20)
   - [ ] 6e Monsters
   - [ ] 6f Generators and text files
 - [ ] Step 7. `building/`, `builds/` and `character_creator/`
@@ -898,3 +898,37 @@ out (Step 0).
     and a commit per class would leave the handout generator and
     new-content-check half on each layout for twelve commits; they move
     with the last class.
+18. **Step 6d's other classes as built** (2026-12-20), one step and one
+    commit (Revision 17). Each class is `content/classes/<class>/` like the
+    Bard; the Druid's `wild_shape_forms.py` and the Ranger's
+    `primal_companions.py` sit beside their class, the Fighter's maneuvers
+    in `fighter/maneuvers.py`, the Warlock's invocations in
+    `warlock/invocations/` (its `definitions.py` is `invocation_names.py`).
+    The Psion has features only (`psion/psion_features.py`, and its three
+    subclass modules hold only features). The 2014 Druid circles take the
+    short names the rest use: `druid_dreams.py`, `druid_shepherd.py`,
+    `druid_wildfire.py`. Four Artificer subclasses had a feature class
+    named `Spells`, which clashed with `spell_classes as Spells` once
+    features and levels shared a module; they are `AlchemistSpells`,
+    `ArmorerSpells`, `ArtilleristSpells`, `BattleSmithSpells`. Three more
+    (Life Domain, Draconic Sorcery, Celestial Patron) imported
+    `combat_adjustments.Spells`, which the merge's `spell_classes as Spells`
+    shadowed without a word from the tool; they import it as `SpellFilter`
+    now, and the tool stops on a name two imports of a merge bind to
+    different things. The empty
+    `__init__.py` files of `subclass_features_2014/` went with it, and
+    `content/features/` holds only the feature generator now (6f). The
+    registry walks `content/feats/` and `content/classes/` only, and finds
+    the same classes, subclasses and grants; the handout generator finds a
+    class's or subclass's module by its path under `content/classes/`; the
+    review-house-rules reprint check, new-content-check and the agents'
+    instructions (`subclass-implementer` above all) name the new layout.
+    new-content-check looks for feats in `content/feats/` only, not all of
+    `content/` (Revision 16): the Champion's Survivor and the Long Death's
+    Touch of Death share a feat's name. The tool learned two more things on
+    the way: an import inside one function no longer counts as covering a
+    module-level one (it had dropped `test_subclass_features_2024.py`'s
+    imports), and a merge removes its other sources with `git rm -f`, since
+    their text, uncommitted edits included, is in the merged module (git
+    refused, which stopped the first run halfway; the tree was put back to
+    HEAD and the step run again).

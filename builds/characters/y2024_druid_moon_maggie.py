@@ -1,12 +1,8 @@
 from builds.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
-from content.classes.base_classes.druid_base import (
-    DruidLevel1,
-    DruidLevel2,
-    DruidLevel3,
-)
-from content.classes.subclasses_2024.druid_moon import (
+from content.classes.druid.druid import DruidLevel1, DruidLevel2, DruidLevel3
+from content.classes.druid.subclasses.druid_moon import (
     DruidMoonCustomStarterClassArgs,
     DruidMoonLevel3,
 )

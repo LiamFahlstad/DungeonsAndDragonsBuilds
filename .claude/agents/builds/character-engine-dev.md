@@ -117,17 +117,15 @@ def granted_spells(self) -> list[FeatureSpell]:   # from engine.character.known_
 
 | Directory | Purpose |
 |---|---|
-| `content/classes/base_classes/` | Per-class base level features and Builder ABCs |
-| `content/classes/SubClasses/` | Per-subclass level features and `NonGenericStarterClassArgs` |
+| `content/classes/` | `class_builder.py` (the level and builder bases), `class_proficiencies.py`, `spell_slots.py`; per class `<class>/<class>.py` (base level features and Builder ABCs), `<class>/<class>_features.py`, and one module per subclass in `<class>/subclasses/` and `<class>/subclasses_2014/` (its features, then its levels and `CustomStarterClassArgs`) |
 | `builds/characters/` | One file per build; `CharacterBuilder` subclass registered in `run_character_creator.py` |
 | `builds/test_characters/`, `builds/examples/` | Test builds (spell slots, multiclass) and `_template.py` + example |
 | `content/species/` | One file per species; a `SpeciesBuilder` subclass whose `_grant(data)` writes speed, size, features and spells into the character's sources. `data` is a `SpeciesGrants` scope, which also carries `character_level` and `spell_casting_ability` (the build's best mental ability, for species spells the build doesn't choose an ability for) - a species never takes the level as a constructor argument |
-| `content/features/character_feats/` | `general_feats.py`, `origin_feats.py`, `backgrounds.py` |
-| `content/features/combat_features/` | `maneuvers.py`, `fighting_styles.py` |
+| `content/feats/` | `general_feats.py`, `origin_feats.py`, `epic_boons.py`, `fighting_styles.py`; backgrounds are `content/backgrounds.py`, maneuvers `content/classes/fighter/maneuvers.py` |
 | `content/items/` | `Items/` (item classes, by category), `Armor/`, `Weapons/` (each a package split by category, re-exported through `__init__.py`) |
 | `engine/` (`character/`, `features/`, `spells/`, `items/`, `creatures/`, `ledger/`, `records/`) | `CharacterSources` (what builders fill in), `Character` (immutable: sources and queries, answered from its private ledger), `Grants` (the builder's scope), `Ledger/` (`ledger.py`: one part per concern - `AbilityIncreases`, `EquipmentTraining`, `Languages`, `Defenses`, `Senses`, `AbilityRequirements`, `Initiative`, `WornArmor`, `ArmorClass`, `HitPoints`, `Speed`, `CarryingCapacity`, `Spellcasting`, `Skills`, `SavingThrows`, `WeaponBonuses`, plus `Bonuses`, the shared flat+formula bonus shape; and `ledger_writer.py`, the write-only record `apply()` gets), `view.py` (`CharacterView`, `Formula`, `Value` - the one Protocol), `Content/` (the base classes content subclasses: `Effect`, `Feature`, `Improvements`, `FightingStyle`, `Item`, `AbstractWeapon`, `AbstractArmor`, `ExtraDamage`), `Records/` (`GrantStamp`, `SourcedValue`, `ToolProficiency`), `feature_grants.py` (`FeatureGrant`, `ExtensionTree`, `IfParentMissing`), `Creatures/` (stat blocks), `spells.py` (`SpellGrant`, `SpellReplacement`), `AbilityScores` (immutable base scores), `Inventory` (gear and gold) |
 | `content/spells/` | `SpellFactory` and spell definitions |
-| `content/invocations/` | `InvocationFactory` and warlock invocations |
+| `content/classes/warlock/invocations/` | `InvocationFactory` and warlock invocations |
 | `rules/` | The rules' names and numbers: `abilities.py`, `classes.py` (classes, subclasses, hit dice), `species.py`, `conditions.py`, `damage.py`, `creatures.py`, `dice.py` (`Dice`, `Die`), `numbers.py` (rules constants), `spellcasting.py`, `weapons.py`, `odds.py` (d20 odds), `reference.py` (the Rules dialog's text) |
 | `utils/` | `table_utils.py`, `wording.py`, `qt_messages.py`, `item_sheet_settings.py` |
 | `presentation/` | `character_sheet_writers.py` and the card renderers |

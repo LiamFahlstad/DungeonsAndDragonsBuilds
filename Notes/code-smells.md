@@ -765,7 +765,7 @@ Fix: a scrapers/_http.py with `get_page(url, *, retries=3, timeout=30) -> Beauti
 - **Status:** fixed · 2026-12-14 · fe8e51b9
 - **Kind:** duplication
 - **Area:** character-engine-dev
-- **Where:** `content/classes/base_classes/cleric_base.py:333`, `content/classes/base_classes/cleric_base.py:355`, `content/classes/base_classes/wizard_base.py:285`, `content/classes/base_classes/wizard_base.py:307`, `content/classes/base_classes/paladin_base.py:267`, `content/classes/base_classes/paladin_base.py:288`, `content/classes/base_classes/fighter_base.py:257`
+- **Where:** `content/classes/cleric/cleric.py:333`, `content/classes/cleric/cleric.py:355`, `content/classes/wizard/wizard.py:285`, `content/classes/wizard/wizard.py:307`, `content/classes/paladin/paladin.py:267`, `content/classes/paladin/paladin.py:288`, `content/classes/fighter/fighter.py:257`
 
 What: every caster's <Class>CustomStarterClassArgs and <Class>MulticlassBuilder both pass `spell_casting_ability=Ability.X, caster_type=SpellSlots.CasterType.Y` (Artificer, Bard, Cleric, Druid, Paladin, Ranger, Sorcerer, Warlock, Wizard), and Fighter/Rogue repeat `Ability.INTELLIGENCE if caster_type is not None else None` in both. Meanwhile saving throws, skill pools and multiclass proficiencies are already one table per fact keyed by CharacterClass in ClassProficiencies.py. 12 of the 13 multiclass builders (all but Paladin) also do `self.subclass = subclass` right before `super().__init__(subclass=subclass, ...)`, which sets it again.
 

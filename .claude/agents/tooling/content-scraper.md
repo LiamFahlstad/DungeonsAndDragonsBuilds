@@ -96,7 +96,7 @@ Spell data flows through three independent JSON files, merged at read time — t
 **A spell with a class in `content/spells/spell_classes/` doesn't read its record any more**: the class keeps the text it was converted from, and is stamped with a hash of that record (`converted_from`). After a re-scrape, run `python -m content.spells.spell_class_converter --drift`: it lists every class whose record changed and how its rules now differ (`tests/content/spells/test_classes.py::test_no_class_has_drifted_from_its_record` fails until then). Don't edit the classes yourself: report the list, so the change is merged by hand and then stamped with `--accept <spell>`.
 
 - Keep the `to_dict()` / `print_info()` / `write_to_file()` trio on every parser class so downstream code can treat all scraper classes uniformly.
-- Non-spell scrapers write to whatever data file downstream code consumes (e.g. `content/invocations/definitions.py`) — check how the existing scraper for that content type serializes before inventing a new format.
+- Non-spell scrapers write to whatever data file downstream code consumes (e.g. `content/classes/warlock/invocations/invocation_names.py`) — check how the existing scraper for that content type serializes before inventing a new format.
 
 ## Existing scrapers for reference
 
