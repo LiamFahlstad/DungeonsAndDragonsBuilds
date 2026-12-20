@@ -626,9 +626,9 @@ of commits, against this plan.
   - [x] 2.6 `building/` names no build folder (2026-12-20)
   - [x] 2.7 The monster effect draft CLI leaves the simulator (2026-12-20)
   - [x] 2.8 The Druid stops naming the Circle of the Moon (2026-12-20)
-- [ ] Step 3. `rules/` and `utils/`
+- [x] Step 3. `rules/` and `utils/` (2026-12-20)
   - [x] 3a `core/` becomes `rules/`, `core/definitions.py` split (2026-12-20)
-  - [ ] 3b `rules/odds.py` and `rules/reference.py`
+  - [x] 3b `rules/odds.py` and `rules/reference.py` (2026-12-20)
 - [ ] Step 4. `combat_effects/`
 - [ ] Step 5. `engine/`
 - [ ] Step 6. `content/`
@@ -793,3 +793,9 @@ out (Step 0).
    `combat/monsters/cr_*/monsters.py` were rewritten by the tool like any
    module, not regenerated: `generate_monsters.py` no longer reproduces them
    (DI-156).
+10. **Step 3b as built** (2026-12-20). `utils/damage_calculator.py` is
+    `rules/odds.py` and the Rules dialog's loader and text are
+    `rules/reference.py` and `reference.json`; `combat/data/` keeps only
+    `monsters_raw.json`. `test_layering.py` now has `utils/` (helpers) at
+    the bottom, under `rules/`: `rules/odds.py` writes its report with
+    `utils/table_utils.py`, and nothing in `utils/` imports the project.

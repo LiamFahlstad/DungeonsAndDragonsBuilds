@@ -48,7 +48,7 @@ from combat.fight.rebuild import Definitions
 from combat.fight.fight import Fight
 from combat.effects.firings import Firing, HitFiring, OpportunityAttack, PendingAttack
 from combat.effects.outcomes import AttackOutcome, DropOutcome, Outcome, TriggerOutcome
-from combat.data.rules_reference import Rule
+from rules.reference import Rule
 from combat.encounters.scenario import CombatScenario
 from combat.fight.summoning import SummonOption
 from model.content.combat_area import AreaTiming

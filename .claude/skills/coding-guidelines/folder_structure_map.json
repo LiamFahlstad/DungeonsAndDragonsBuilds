@@ -76,9 +76,18 @@
           "DAMAGE_TYPE_COLORS": "rules/damage.py"
         }
       }
+    },
+    "3b": {
+      "moves": {
+        "utils/damage_calculator.py": "rules/odds.py",
+        "combat/data/rules_reference.py": "rules/reference.py",
+        "combat/data/rules_reference.json": "rules/reference.json"
+      },
+      "names": {}
     }
   },
   "done": [
-    "3a"
+    "3a",
+    "3b"
   ]
 }

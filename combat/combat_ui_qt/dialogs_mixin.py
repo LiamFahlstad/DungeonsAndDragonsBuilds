@@ -37,7 +37,7 @@ from model.creatures.monster_abilities import (
     MonsterAbility,
     SavingThrowEffect,
 )
-from combat.data.rules_reference import Rule, group_by_category, load_rules
+from rules.reference import Rule, group_by_category, load_rules
 from combat.fight.new_combatant import weapon_summary
 from combat.fight.wild_shape import current_form
 from combat.effects.stats_in_use import (
@@ -48,7 +48,7 @@ from combat.effects.stats_in_use import (
     speed_in_use,
 )
 from rules.dice import DiceRollCondition, Die
-from utils.damage_calculator import probability_of_success
+from rules.odds import probability_of_success
 
 from combat.fight.stats import (
     SPELL_SLOT_LEVELS,
@@ -179,7 +179,7 @@ def _probability_row_html(header_cells: list[str], value_cells: list[str]) -> st
 
 def _hit_chance_table_html(attack_bonus: int) -> str:
     """Chance the monster's attack roll (1d20 + attack_bonus) hits, for a
-    spread of target ACs — powered by utils.damage_calculator."""
+    spread of target ACs — powered by rules.odds."""
     values = [
         probability_of_success(
             difficulty_class=ac,
@@ -199,7 +199,7 @@ def _save_chance_table_html(dc: int) -> str:
     """Chance a target's saving throw (1d20 + modifier) FAILS against the
     monster's DC, for a spread of target save modifiers -- i.e. the
     monster's chance of landing the effect, not the target's chance of
-    resisting it. Powered by utils.damage_calculator."""
+    resisting it. Powered by rules.odds."""
     values = [
         1
         - probability_of_success(
@@ -1319,7 +1319,7 @@ class DialogsMixin(CombatWindowState):
             return
         self._show_rule_popup(condition_name, rule.heading, rule.description)
 
-    # Cover grades share a single "Cover" entry in rules_reference.json
+    # Cover grades share a single "Cover" entry in rules/reference.json
     _VISIBILITY_RULE_NAMES = {
         "Half Cover": "Cover",
         "Three-Quarters Cover": "Cover",

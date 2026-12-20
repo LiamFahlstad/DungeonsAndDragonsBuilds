@@ -128,7 +128,8 @@ def granted_spells(self) -> list[FeatureSpell]:   # from model.spells import Fea
 | `model/` | `CharacterSources` (what builders fill in), `Character` (immutable: sources and queries, answered from its private ledger), `Grants` (the builder's scope), `Ledger/` (`ledger.py`: one part per concern - `AbilityIncreases`, `EquipmentTraining`, `Languages`, `Defenses`, `Senses`, `AbilityRequirements`, `Initiative`, `WornArmor`, `ArmorClass`, `HitPoints`, `Speed`, `CarryingCapacity`, `Spellcasting`, `Skills`, `SavingThrows`, `WeaponBonuses`, plus `Bonuses`, the shared flat+formula bonus shape; and `ledger_writer.py`, the write-only record `apply()` gets), `view.py` (`CharacterView`, `Formula`, `Value` - the one Protocol), `Content/` (the base classes content subclasses: `Effect`, `Feature`, `Improvements`, `FightingStyle`, `Item`, `AbstractWeapon`, `AbstractArmor`, `ExtraDamage`), `Records/` (`GrantStamp`, `SourcedValue`, `ToolProficiency`), `feature_grants.py` (`FeatureGrant`, `ExtensionTree`, `IfParentMissing`), `Creatures/` (stat blocks), `spells.py` (`SpellGrant`, `SpellReplacement`), `AbilityScores` (immutable base scores), `Inventory` (gear and gold) |
 | `character_content/spells/` | `SpellFactory` and spell definitions |
 | `character_content/invocations/` | `InvocationFactory` and warlock invocations |
-| `utils/` | `table_utils.py`, `damage_calculator.py` |
+| `rules/` | The rules' names and numbers: `abilities.py`, `classes.py` (classes, subclasses, hit dice), `species.py`, `conditions.py`, `damage.py`, `creatures.py`, `dice.py` (`Dice`, `Die`), `numbers.py` (rules constants), `spellcasting.py`, `weapons.py`, `odds.py` (d20 odds), `reference.py` (the Rules dialog's text) |
+| `utils/` | `table_utils.py`, `wording.py`, `qt_messages.py`, `item_sheet_settings.py` |
 | `presentation/` | `character_sheet_writers.py` and the card renderers |
 
 ## Style rules

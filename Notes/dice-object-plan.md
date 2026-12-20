@@ -244,7 +244,7 @@ the classes with dice fields (D13).
 `Dice` uses `core.definitions.Die`, which gains `notation` (done in
 step 1).
 - `Die` doesn't gain `average(count)`. `Die.average` is already a
-  property (`utils/damage_calculator.py`), so one name can't be both. The
+  property (`rules/odds.py`), so one name can't be both. The
   three `DiceType.average(count)` callers (`MonsterAbilities.py:189, 226`,
   `generate_monster_cr_distributions.py:101`) become
   `Dice(count, die).average` in step 7.

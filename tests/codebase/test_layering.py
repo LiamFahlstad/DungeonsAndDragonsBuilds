@@ -37,8 +37,8 @@ SKIPPED_DIRS = {
 # Module (dotted prefix) -> layer. The longest matching prefix wins, so a
 # file can sit in a different layer than its folder (model.records).
 LAYER_OF = {
-    "rules": "rules",
     "utils": "helpers",
+    "rules": "rules",
     "model": "model",
     # Plain records the whole Model shares; they import only rules/.
     "model.records": "records",
@@ -76,9 +76,10 @@ _BELOW_BUILDS = {"rules", "helpers", "records", "model", "content", "creatures"}
 _BELOW_COMBAT = _BELOW_BUILDS | {"builds", "presentation"}
 
 MAY_IMPORT = {
-    "rules": {"rules"},
-    "helpers": {"rules", "helpers"},
-    "records": {"rules", "records"},
+    # utils/ is the bottom: helpers that know no D&D. rules/ sits on it.
+    "helpers": {"helpers"},
+    "rules": {"helpers", "rules"},
+    "records": {"helpers", "rules", "records"},
     "model": {"rules", "helpers", "records", "model"},
     "content": {"rules", "helpers", "records", "model", "content"},
     "creatures": {"rules", "helpers", "records", "model", "creatures"},

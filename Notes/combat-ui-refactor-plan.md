@@ -599,7 +599,7 @@ there today (2026-11-23):
 | `EncounterLogs.py`, `PlayerLog.py`, `LogFiles.py` | `combat/logs/`: `encounter_log.py`, `player_log.py`, `files.py` | The log files on disk. `Fight/log.py` (replaying a fight) and `Fight/public_log.py` (what players see) stay with the fight |
 | `PlayerCombatant.py` | `Fight/new_combatant.py` | It makes a `Combatant`, beside `combatant.py`, which declares one |
 | `Summons.py`, `WildShape.py` | merged into `Fight/summons.py` (about 680 lines) and `Fight/wild_shape.py` (about 320) | One module per subject (Q10) |
-| `Rules.py`, `rules.json` | `combat/data/rules_reference.py` and `rules_reference.json` | No clash with `rules/numbers.py`; the loader stays next to the one file it reads |
+| `Rules.py`, `rules.json` | `rules/reference.py` and `reference.json` | No clash with `rules/numbers.py`; the loader stays next to the one file it reads |
 | `monsters_raw.json` | `combat/data/monsters_raw.json` | Data beside data. `scrape_monsters.py` writes it and `generate_monsters.py` reads it |
 | `Tools/monster_effect_text.py` | `Fight/monster_effect_text.py`, and into `Fight/picker/` with `monster_actions.py` when 9a makes that | Runtime code |
 | `PlayerLogs/main_party.json`, `Tools/migrate_monster_*.py` | deleted (Q9 for the migrations) | Nothing reads them; git keeps their history |

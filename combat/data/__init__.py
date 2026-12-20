@@ -1,8 +1,4 @@
-"""The combat simulator's data files and their loaders.
-
-- rules_reference: the rules the combat window's Rules dialog shows, read
-  from rules_reference.json.
-- monsters_raw.json: the scraped monster stat blocks
-  (combat/tools/scrape_monsters.py writes it, generate_monsters.py reads
-  it).
+"""The combat simulator's data files: monsters_raw.json, the scraped monster
+stat blocks (combat/tools/scrape_monsters.py writes it, generate_monsters.py
+reads it). The rules the Rules dialog shows are in rules/reference.json.
 """

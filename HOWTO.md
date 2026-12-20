@@ -198,7 +198,7 @@ Hand-made monsters go in `combat/monsters/cr_<x>/monsters_homebrew.py`.
 | Command | Prints / writes |
 |---|---|
 | `python -m combat.encounters.difficulty` | Sample 2024 difficulty calculation plus sanity checks |
-| `python -m utils.damage_calculator` | `damage_report.txt`: hit and damage odds for one attack profile |
+| `python -m rules.odds` | `damage_report.txt`: hit and damage odds for one attack profile |
 | `python -m character_content.spells.spell_factory.factory` | One spell's merged description ("Fireball") |
 | `python -m character_content.invocations.invocation_factory` | One invocation's description |
 

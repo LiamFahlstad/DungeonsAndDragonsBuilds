@@ -334,6 +334,17 @@ Fix: one enum in the lower layer (CreatureType in model/content, or core/definit
 **History**
 - 2026-12-15 main-session: found
 
+### CS-065 · Each condition's rule is written twice: ConditionRule's glossary text and CONDITION_RULES' modifiers and Notes
+- **Status:** open
+- **Kind:** duplication
+- **Area:** combat-simulator
+- **Where:** `combat/definitions.py:80`, `model/content/rules_conditions.py:40`
+
+ConditionRule (combat/definitions.py) stores each condition's Rules Glossary heading and text for the combat UI to show; CONDITION_RULES (rules_conditions.py) states the same rules as modifiers, with Note sentences that rephrase the glossary text (Blinded's 'Can't See', Charmed's two paragraphs). When an errata or a fix changes one, nothing makes the other follow: the dialog can show a rule the fight no longer applies. Fix: keep the glossary text with the condition's data (e.g. a heading and text on each CONDITION_RULES entry, or read from SourceTexts/RulesGlossary/Conditions/), and have ConditionRule's users read it from there. Found while preparing Notes/folder-structure-plan.md Step 4, which only moves.
+
+**History**
+- 2026-12-20 main-session: found
+
 ## Fixed
 
 ### CS-001 · CombatEffect's _is_rules_condition duplicates modifiers.py's rules_condition
@@ -801,7 +812,7 @@ Fix: delete wrap_text (StringUtils keeps compress_level_progression). utils/dama
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-14 main-session: marked in-progress
-- 2026-12-14 main-session: marked fixed; Deleted wrap_text. Kept utils/damage_calculator's calculate_average_damage and damage_report: HOWTO.md documents 'python -m utils.damage_calculator' as a script.
+- 2026-12-14 main-session: marked fixed; Deleted wrap_text. Kept utils/damage_calculator's calculate_average_damage and damage_report: HOWTO.md documents 'python -m rules.odds' as a script.
 - 2026-12-14 main-session: marked fixed in 712eacb1
 
 ### CS-044 · A combatant's "ac" is a number for a monster but the card's text for a player, which every attack parses back with a regex
