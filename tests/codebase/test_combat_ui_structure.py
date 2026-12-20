@@ -38,8 +38,9 @@ pytestmark = pytest.mark.xdist_group("repo_scan")
 REPO = REPO_ROOT
 COMBAT = REPO / "combat"
 UI = COMBAT / "ui"
-# Generated stat blocks and hand-run report scripts aren't the fight's code.
-SKIPPED = {"monsters", "tools", "__pycache__"}
+# The monsters, campaigns and tools left combat/ (Notes/folder-structure-plan.md,
+# Steps 6e and 8): everything under it is the simulator's own code.
+SKIPPED = {"__pycache__"}
 
 MAX_FUNCTION_LINES = 150
 
@@ -351,14 +352,6 @@ def test_no_new_files_loose_in_combat():
     )
 
 
-# Files that every folder of a kind has by design, so they share a name:
-# each campaign's (campaigns/<Campaign>/) and each generated CR tier's
-# (content/monsters/cr_<x>/). Matched with their case.
-REPEATED_BY_DESIGN = {
-    "campaigns": {"encounters.py"},
-    "monsters": {"monsters.py", "monsters_homebrew.py"},
-}
-
 # Module names under combat/ that clash today, ignoring case and "_": the
 # name -> every module that has it.
 NAME_CLASHES: dict[str, set[str]] = {}
@@ -369,8 +362,6 @@ def _name_clashes() -> dict[str, set[str]]:
     for path in COMBAT.rglob("*.py"):
         parts = path.relative_to(COMBAT).parts
         if "__pycache__" in parts or path.name == "__init__.py":
-            continue
-        if len(parts) == 3 and path.name in REPEATED_BY_DESIGN.get(parts[0], ()):
             continue
         name = path.stem.lower().replace("_", "")
         homes.setdefault(name, set()).add(path.relative_to(REPO).as_posix())

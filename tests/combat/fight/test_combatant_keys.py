@@ -41,7 +41,7 @@ _COMBATANT_NAMES = re.compile(
     r"^(char|target|source|owner|caster|combatant|attacker|summon|mover|creature"
     r"|bearer|grappler|viewer|ally|\w+_char|self\.selected_character)$"
 )
-_SKIPPED = {"monsters", "tools", "__pycache__"}
+_SKIPPED = {"__pycache__"}
 
 
 def _undeclared(keys) -> list[str]:

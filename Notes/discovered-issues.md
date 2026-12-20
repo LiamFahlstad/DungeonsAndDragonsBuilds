@@ -587,6 +587,16 @@ Both editions of the Swashbuckler exist, with the same module name. Registry.nam
 **History**
 - 2026-12-20 main-session: found
 
+### DI-172 · move_modules.py leaves a moved file's relative import pointing at its old package
+- **Status:** open
+- **Area:** tooling
+- **Where:** `.claude/skills/coding-guidelines/move_modules.py:893`, `.claude/skills/coding-guidelines/move_modules.py:799`
+
+A relative import is rewritten only when the module it names moves. Moving a/one.py (from .util import X) alone to c/one.py exits 0 and keeps 'from .util import X', which now means c.util (missing). Merging a/one.py and b/two.py, each 'from .util import X' with a different X, into c/both.py writes one 'from .util import X' with no conflict: _bindings compares the relative spelling, not the absolute module. No effect on the folder plan's moves (every relative import sat in a folder that moved whole). Fix: in _import_from (and the ImportStar branch) set changed when node.relative and self.new_package != self.package, so _spelled re-anchors or absolutizes it; resolve relative imports against each part's old package before merge_texts compares bindings; test with imports_cleanly.
+
+**History**
+- 2026-12-20 code-reviewer: found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount

@@ -1054,3 +1054,18 @@ out (Step 0).
     - The agents' and skills' docs were searched once more for every old
       path. The Creator agent's `model.py` and two `CharacterContent`
       mentions were stale.
+27. **After the code review** (2026-12-20). A review of the whole range
+    found the product code sound and four things to fix:
+    - `campaigns/` had dropped out of the regex and `getattr` scans when it
+      left `combat/`. Both scans list it again; it was clean.
+    - The `monsters`/`tools` skips and the campaign/monster name-clash
+      exemptions under `combat/` were dead and would have hidden a new
+      folder there; they are gone.
+    - A player log that still names `../CombatLogs/` (one restored from the
+      backup, say) lost its fights silently. `resolve_log` now reads the old
+      folder names too, with a test.
+    - The `__init__.py` check tested only project imports. It now fails on
+      any statement after the docstring, as ARCHITECTURE.md says.
+    - The move tool leaves a moved file's relative import pointing at its
+      old package when the target stays put. No move in this plan was
+      affected; it is DI-172.

@@ -1,7 +1,7 @@
 """Every regex in the code that runs as the app does (combat/, engine/,
 combat_effects/, sheets/, content/, rules/, utils/, building/, builds/,
-character_creator/; not the hand-run scripts in tools/), with why it's there
-(Notes/explicit-attributes-plan.md, guard test G, widened in 6.4).
+character_creator/, campaigns/; not the hand-run scripts in tools/), with why
+it's there (Notes/explicit-attributes-plan.md, guard test G, widened in 6.4).
 
 A rule the program acts on should be a field, not read back out of rules
 text at runtime. The test finds every `re.` call by the module constant or
@@ -38,6 +38,7 @@ FOLDERS = (
     "building",
     "builds",
     "character_creator",
+    "campaigns",
 )
 
 # Modules that read text only where content is written: what each reads.

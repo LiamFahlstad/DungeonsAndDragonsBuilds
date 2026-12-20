@@ -1,7 +1,8 @@
 """Every attribute probe with a literal name - `getattr(x, "name", ...)` and
 `hasattr(x, "name")` - in the code that runs as the app does (combat/,
 engine/, combat_effects/, sheets/, content/, rules/, utils/, building/,
-builds/, character_creator/; not the hand-run scripts in tools/), with why it's there
+builds/, character_creator/, campaigns/; not the hand-run scripts in
+tools/), with why it's there
 (Notes/getattr-cleanup-plan.md, guard test G).
 
 A probe hides the attribute's name in a string: a rename makes it return its
@@ -38,6 +39,7 @@ FOLDERS = (
     "building",
     "builds",
     "character_creator",
+    "campaigns",
 )
 
 KINDS = ("stays: ", "phase ")

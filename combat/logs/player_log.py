@@ -144,7 +144,21 @@ def log_ref(player_log_path: str | Path, log_path: str | Path) -> str:
     return rel.replace(os.sep, "/")
 
 
+# A campaign's log folders before they were snake_case (2026-12-20). A player
+# log written before then, or restored from a backup, still names them.
+_OLD_LOG_FOLDERS = {
+    "../CombatLogs/BetweenEncounters/": f"../combat_logs/{BETWEEN_ENCOUNTERS_DIR}/",
+    "../CombatLogs/": "../combat_logs/",
+}
+
+
 def resolve_log(player_log_path: str | Path, ref: str) -> Path:
+    """The encounter log a player log's entry points to (`ref`, relative to
+    the player log's folder), read through the old folder names too."""
+    for old, new in _OLD_LOG_FOLDERS.items():
+        if ref.startswith(old):
+            ref = new + ref.removeprefix(old)
+            break
     return (Path(player_log_path).parent / ref).resolve()
 
 

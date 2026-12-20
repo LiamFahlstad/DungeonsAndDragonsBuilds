@@ -113,6 +113,35 @@ def test_stats_read_the_encounter_logs_entries_point_to(tmp_path):
     assert stats["A"]["damage_dealt"] == 6
 
 
+@pytest.mark.parametrize(
+    "old_ref, folder",
+    [
+        ("../CombatLogs/fight.json", "combat_logs"),
+        (
+            "../CombatLogs/BetweenEncounters/fight.json",
+            "combat_logs/between_encounters",
+        ),
+    ],
+)
+def test_an_entry_naming_the_old_log_folders_still_reads_its_log(
+    tmp_path, old_ref, folder
+):
+    """A player log from before the folders were snake_case (or restored from
+    a backup) names CombatLogs/ and BetweenEncounters/: its fights still count."""
+    log = tmp_path / "player_logs" / "main_party.json"
+    fight = tmp_path / folder / "fight.json"
+    fight.parent.mkdir(parents=True)
+    fight.write_text(
+        json.dumps(
+            {k: v for k, v in _session("1", "A", 6).items() if k.startswith("round_")}
+        )
+    )
+    log.parent.mkdir()
+    _write(log, {"type": "encounter", "scenario": "fight", "log": old_ref})
+    stats = compute_player_log_stats(player_log_history(log))
+    assert stats["A"]["damage_dealt"] == 6
+
+
 def test_in_app_player_stats_include_archives(tmp_path, party_log):
     ui = make_ui(tmp_path)
     ui.player_log_file = party_log

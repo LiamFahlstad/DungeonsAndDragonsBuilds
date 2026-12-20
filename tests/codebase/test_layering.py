@@ -8,9 +8,9 @@ LAYER_ORDER. On top of that:
 - Nothing uses `if TYPE_CHECKING:`. A circular import gets removed, not hidden.
 - Nothing uses `typing.cast` or the sheet writer's `_as(...)` to get a
   concrete type back: the folder structure should hand out concrete types.
-- A package's `__init__.py` holds only its docstring: it imports no project
-  module (campaigns/__init__.py, the campaign registry, excepted). A
-  re-export makes importing one module of a package import all of it.
+- A package's `__init__.py` holds only its docstring (campaigns/__init__.py,
+  the campaign registry, excepted). A re-export makes importing one module of
+  a package import all of it.
 
 Each rule starts with an allowlist of today's offenders. Every refactor step
 that cleans a file removes it from its list: a file that is on a list but
@@ -277,10 +277,10 @@ def test_layers_point_down_in_their_order():
     assert not upward, f"MAY_IMPORT lets these import a layer above them: {upward}"
 
 
-# Package __init__.py files that re-export their modules today (Step 10 of
-# Notes/folder-structure-plan.md); a folder entry covers every __init__.py
-# under it. The list may only shrink.
-INIT_IMPORT_ALLOWLIST: set[str] = {
+# Package __init__.py files that hold code today, all of them re-exports
+# (Step 10 of Notes/folder-structure-plan.md); a folder entry covers every
+# __init__.py under it. The list may only shrink.
+INIT_CODE_ALLOWLIST: set[str] = {
     "combat/ui/__init__.py",
     "content/items/armor/__init__.py",
     "content/items/gear/__init__.py",
@@ -295,25 +295,35 @@ INIT_IMPORT_ALLOWLIST: set[str] = {
 INIT_WITH_CODE = ("campaigns/__init__.py",)
 
 
-def test_package_inits_import_no_project_module():
+def _holds_more_than_a_docstring(tree: ast.Module) -> bool:
+    body = tree.body
+    if (
+        body
+        and isinstance(body[0], ast.Expr)
+        and isinstance(body[0].value, ast.Constant)
+    ):
+        body = body[1:]
+    return bool(body)
+
+
+def test_package_inits_hold_only_a_docstring():
     offenders = set()
     for name, path in _project_files():
         if not name.endswith("__init__.py") or name in INIT_WITH_CODE:
             continue
-        if name.startswith("tests/"):
-            continue
-        imported = _imported_modules(_parse(path), _module_name(name), is_package=True)
-        if any(_layer(module) is not None for module in imported):
+        tree = _parse(path)
+        assert isinstance(tree, ast.Module)
+        if _holds_more_than_a_docstring(tree):
             folder = next(
                 (
                     entry
-                    for entry in INIT_IMPORT_ALLOWLIST
+                    for entry in INIT_CODE_ALLOWLIST
                     if entry.endswith("/") and name.startswith(entry)
                 ),
                 name,
             )
             offenders.add(folder)
-    _check_allowlist(offenders, INIT_IMPORT_ALLOWLIST, "__init__.py imports")
+    _check_allowlist(offenders, INIT_CODE_ALLOWLIST, "__init__.py holds code")
 
 
 def test_every_project_file_has_a_layer():
