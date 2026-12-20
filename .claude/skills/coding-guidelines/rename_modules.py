@@ -21,7 +21,9 @@ where each folder or module is now ("Core/Dice.py": "dice.py"), and the renames 
     python .claude/skills/coding-guidelines/rename_modules.py report [--tree core]
 
 `--tree P` selects P and everything below it, `--shallow P` selects P and the modules directly
-in it (not its subfolders); `.` is the repo root. Notes/naming-convention-plan.md has the
+in it (not its subfolders); `.` is the repo root. `apply` stops when a file it would touch has
+uncommitted changes: `--allow-dirty` rewrites it anyway, `--skip-dirty` leaves its text alone
+(another session's work in progress) and lists it. Notes/naming-convention-plan.md has the
 convention and the order of the areas.
 """
 
@@ -41,6 +43,7 @@ from collections import defaultdict
 from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
+from enum import StrEnum
 from pathlib import Path
 from types import ModuleType
 
@@ -921,8 +924,18 @@ def remove_caches() -> int:
     return removed
 
 
+class DirtyFiles(StrEnum):
+    """What `apply` does with a file it would touch that has uncommitted changes."""
+
+    STOP = "stop"
+    TOUCH = "touch"
+    # Leave the file's text alone. A file that moves can't be left behind,
+    # so that one still stops the run.
+    SKIP = "skip"
+
+
 def apply(
-    selected: dict[str, str], dry_run: bool, show_diff: bool, allow_dirty: bool
+    selected: dict[str, str], dry_run: bool, show_diff: bool, dirty_files_do: DirtyFiles
 ) -> None:
     rename_map = RenameMap.load()
     files = repo_files()
@@ -931,11 +944,22 @@ def apply(
         sys.exit("The map has problems:\n  " + "\n  ".join(problems))
     selection = Selection(selected, files)
     changes = changes_for(selection)
+    moved_files = [path for path in files if selection.new_path(path) != path]
+
+    dirty = dirty_files() & ({change.path for change in changes} | set(moved_files))
+    if dirty_files_do is DirtyFiles.SKIP:
+        skipped = sorted(dirty - set(moved_files))
+        changes = [change for change in changes if change.path not in skipped]
+        dirty &= set(moved_files)
+        if skipped:
+            print("Left alone, with uncommitted changes (update them by hand later):")
+            for path in skipped:
+                print(f"  {path}")
+    stop_for_dirty = bool(dirty) and dirty_files_do is not DirtyFiles.TOUCH
 
     conflicts = [
         f"{change.path}: {reason}" for change in changes for reason in change.conflicts
     ]
-    moved_files = [path for path in files if selection.new_path(path) != path]
     print(f"{len(selected)} renames: {len(moved_files)} files move.")
     print(
         f"{len(changes)} files change ("
@@ -957,17 +981,17 @@ def apply(
         )
         for conflict in conflicts:
             print(f"  {conflict}")
-    dirty = dirty_files() & ({change.path for change in changes} | set(moved_files))
-    if dirty and not allow_dirty:
+    if stop_for_dirty:
         print(
-            "Uncommitted changes in files this run touches (commit them, or --allow-dirty):"
+            "Uncommitted changes in files this run touches"
+            + " (commit them, or --allow-dirty / --skip-dirty):"
         )
         for path in sorted(dirty):
             print(f"  {path}")
     logs = rewrite_locked_logs(selection, dry_run=True)
     if logs:
         print(f"Shared logs to rewrite under their lock: {', '.join(logs)}")
-    if dry_run or conflicts or (dirty and not allow_dirty):
+    if dry_run or conflicts or stop_for_dirty:
         print("Dry run: nothing changed." if dry_run else "Stopped: nothing changed.")
         return
 
@@ -1123,11 +1147,22 @@ def main() -> None:
     run.add_argument(
         "--diff", action="store_true", help="print a unified diff of every changed file"
     )
-    run.add_argument(
+    dirty = run.add_mutually_exclusive_group()
+    dirty.add_argument(
         "--allow-dirty",
-        action="store_true",
-        help="touch files with uncommitted changes",
+        dest="dirty_files_do",
+        action="store_const",
+        const=DirtyFiles.TOUCH,
+        help="rewrite files with uncommitted changes too",
     )
+    dirty.add_argument(
+        "--skip-dirty",
+        dest="dirty_files_do",
+        action="store_const",
+        const=DirtyFiles.SKIP,
+        help="leave files with uncommitted changes alone and list them",
+    )
+    run.set_defaults(dirty_files_do=DirtyFiles.STOP)
 
     look = commands.add_parser(
         "report", help="list old names still found, for renames already done"
@@ -1147,7 +1182,7 @@ def main() -> None:
         if not args.tree and not args.shallow:
             parser.error("apply needs --tree or --shallow")
         selected = select(RenameMap.load().pending, args.tree, args.shallow)
-        apply(selected, args.dry_run, args.diff, args.allow_dirty)
+        apply(selected, args.dry_run, args.diff, args.dirty_files_do)
     else:
         done = RenameMap.load().done
         if args.tree:
