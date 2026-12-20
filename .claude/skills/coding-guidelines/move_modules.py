@@ -574,13 +574,19 @@ class ReferenceAnalysis:
     """Every import in one file that the plan changes, and every use of what it binds."""
 
     def __init__(
-        self, wrapper: MetadataWrapper, plan: Plan, old_module: str, new_module: str
+        self,
+        wrapper: MetadataWrapper,
+        plan: Plan,
+        old_module: str,
+        new_module: str,
+        is_package: bool = False,
     ):
         self.plan = plan
         self.old_module = old_module
         self.new_module = new_module
-        self.package = old_module.rpartition(".")[0]
-        self.new_package = new_module.rpartition(".")[0]
+        # A relative import counts from the package: a package's __init__.py is its own.
+        self.package = old_module if is_package else old_module.rpartition(".")[0]
+        self.new_package = new_module if is_package else new_module.rpartition(".")[0]
         self.rewrites = Rewrites()
         self.parents = wrapper.resolve(ParentNodeProvider)
         scopes = {scope for scope in wrapper.resolve(ScopeProvider).values() if scope}
@@ -1064,7 +1070,10 @@ class TextRewriter:
             forms[slash] = new + "/"
             forms[backslash] = new.replace("/", "\\") + "\\"
             if old not in scattered:
-                open_ended += [slash, backslash]
+                # Its dotted names follow it too: `character_content.spells.lists`.
+                dotted = dotted_of(old) + "."
+                forms[dotted] = dotted_of(new) + "."
+                open_ended += [slash, backslash, dotted]
             if "/" in old:
                 # `model/ledger` and `model.ledger`; a top folder's bare name is a word.
                 forms[old] = new
@@ -1103,7 +1112,9 @@ def rewrite_python(
     wrapper = MetadataWrapper(module)
     old_module = _module_of(old_path)
     new_module = _module_of(plan.new_path(old_path))
-    analysis = ReferenceAnalysis(wrapper, plan, old_module, new_module)
+    analysis = ReferenceAnalysis(
+        wrapper, plan, old_module, new_module, old_path.endswith("__init__.py")
+    )
     new_source = wrapper.module.visit(
         ReferenceRewriter(analysis.rewrites, text, plan.new_homes())
     ).code

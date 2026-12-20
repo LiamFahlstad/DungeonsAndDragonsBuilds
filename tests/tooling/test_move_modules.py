@@ -115,6 +115,30 @@ def test_a_folder_moves_whole_with_its_untracked_files(tmp_path):
     assert "backed up" in result.stdout
 
 
+def test_a_package_init_follows_a_sibling_renamed_as_its_folder_moves(tmp_path):
+    root = make_repo(
+        tmp_path / "repo",
+        {
+            "items/__init__.py": "",
+            "items/items/__init__.py": "from .weapons import Net\n",
+            "items/items/weapons.py": "Net = 'net'\n",
+            # A package of the same name one level up: `.weapons` must not reach it.
+            "items/weapons/__init__.py": "",
+        },
+    )
+    step = {
+        "moves": {
+            "items/items": "items/gear",
+            "items/items/weapons.py": "items/gear/weapon_items.py",
+        }
+    }
+    result = run_step(root, step)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+    assert read(root, "items/gear/__init__.py") == "from .weapon_items import Net\n"
+    imports_cleanly(root, "items.gear")
+
+
 def test_paths_under_a_moved_folder_follow_it_and_a_scattered_folder_is_listed(
     tmp_path,
 ):
@@ -126,7 +150,7 @@ def test_paths_under_a_moved_folder_follow_it_and_a_scattered_folder_is_listed(
             "notes.md": (
                 "The parts are in model/ledger/, see model/ledger/parts.py and"
                 " `model/ledger`.\nThe rest of model/ is model/view.py and"
-                " model/gone/.\n"
+                " model/gone/.\nImport model.ledger.parts.\n"
             ),
         },
     )
@@ -143,6 +167,7 @@ def test_paths_under_a_moved_folder_follow_it_and_a_scattered_folder_is_listed(
     assert "The parts are in engine/ledger/, see engine/ledger/parts.py and" in notes
     assert "`engine/ledger`" in notes
     assert "engine/character/view.py" in notes
+    assert "Import engine.ledger.parts." in notes
     # model/ scatters: a path under it no file form caught stays, and is listed.
     assert "model/gone/" in notes
     assert "notes.md:2" in result.stdout
