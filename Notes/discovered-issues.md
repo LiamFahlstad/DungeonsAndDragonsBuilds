@@ -567,6 +567,16 @@ At 9872e73f three ratchet tests in tests/codebase/test_combat_ui_structure.py fa
 **History**
 - 2026-12-19 main-session: found
 
+### DI-170 · A counted CombatantSpec without a name is numbered by its class name
+- **Status:** open
+- **Area:** combat-simulator
+- **Where:** `combat/encounters/config.py:49`
+
+CombatantSpec.names() uses self.monster.__name__ when count > 1 and name is None, so CombatantSpec(MischievousChristmasElf, count=2) shows 'MischievousChristmasElf 1' in the combat window instead of 'Mischievous Christmas Elf 1'. ENCOUNTERS.md says leaving name out uses the stat block's own name (its combatant_type). summary() (line 67) does the same. Workaround: pass a name. Fix: number the stat block's combatant_type.
+
+**History**
+- 2026-12-20 main-session: found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount

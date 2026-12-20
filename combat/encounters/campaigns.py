@@ -10,6 +10,7 @@ from collections.abc import Iterable
 from pathlib import Path
 from types import ModuleType
 
+from combat.campaigns.a_christmas_guest import encounters as a_christmas_guest
 from combat.campaigns.curse_of_the_lich import encounters as curse_of_the_lich
 from combat.campaigns.grims_castle import encounters as grims_castle
 from combat.campaigns.time_loop_pr import encounters as time_loop_pr
@@ -30,10 +31,13 @@ CURSE_OF_THE_LICH = Campaign.from_config(
 )
 TIME_LOOP_PR = Campaign.from_config(time_loop_pr.CONFIG, campaign_folder(time_loop_pr))
 GRIMS_CASTLE = Campaign.from_config(grims_castle.CONFIG, campaign_folder(grims_castle))
+A_CHRISTMAS_GUEST = Campaign.from_config(
+    a_christmas_guest.CONFIG, campaign_folder(a_christmas_guest)
+)
 
 CAMPAIGNS: dict[str, Campaign] = {
     campaign.name: campaign
-    for campaign in (CURSE_OF_THE_LICH, TIME_LOOP_PR, GRIMS_CASTLE)
+    for campaign in (CURSE_OF_THE_LICH, TIME_LOOP_PR, GRIMS_CASTLE, A_CHRISTMAS_GUEST)
 }
 DEFAULT_CAMPAIGN = CURSE_OF_THE_LICH.name
 
