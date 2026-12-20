@@ -2470,6 +2470,16 @@
    "items.html": "9e9a30301584c89a8fdc7c257a8872fd56873694b11d89c6974b13b3b924d11e"
   }
  },
+ "Y2024_Cleric_Light_Astrid": {
+  "full": {
+   "character.html": "011860b764a730926cb097b5c89a6570ea29946e9594de970131a753f485680d",
+   "features/level_01.html": "066eb3ad6f4afe773b65ad3ef1f973970865e3c5d4544e5a21b16a136e57b107",
+   "features/level_02.html": "639202fe65e35383a5964c9cd690ddd09a31e91435824d816a8f9b78daaee146",
+   "features/level_03.html": "ade22482d795d08760d24d96ab0393ea15f5ab50f871c051ede7f23f890f1067",
+   "full_character_sheet.html": "69fe2170f6f2631bdec5e9ce49018c9b94c454c7574c4e2dcd04e22805c9dddd",
+   "items.html": "087f2e0c307e840c37b4acf246e8f50adb906bd4c811de9d6a4c24d1c7aebffe"
+  }
+ },
  "Y2024_Cleric_Light_GabrielGreybeard": {
   "full": {
    "character.html": "4a20b543d1ef138a6f2700ec447f014698af2d09e891f0ae0f8dca6f57340972",
@@ -2509,6 +2519,17 @@
    "features/level_03.html": "4bd3d105fe12bedebdd3f7bfa27aafd22b1fab694d8476d7670998b0ada1e75c",
    "full_character_sheet.html": "7d96ac4cc4217195ab8c947f89b7b60a1fe83df3bffab4fae0e635d44996d7a5",
    "items.html": "298a48287c1f316c32633d9b6d5f7431fd16c6edfcd9e88073a1fc870c65c10f"
+  }
+ },
+ "Y2024_Fighter_BattleMaster_Erik": {
+  "full": {
+   "character.html": "289f8103663cd7992032c37d75c90707256bfbb1e2d6e15b362345f800665293",
+   "features/level_01.html": "c029ae6b24cfcc4adf031fa5b1401541d0686692f2bc236778c9b9a82cc4004c",
+   "features/level_02.html": "cc8784ef0a01044d75d39b6e99d291d2996e93009b21b5b739a91145dde71e2d",
+   "features/level_03.html": "43114c8d301cabcd61329cb77e8326f14898105e8001bc1e2ceefcad6a75bbd3",
+   "fighting_styles.html": "4ca76a080d7d72af224bf29ec5647e70a99aae0ea6f4d51eea82b79aa26b8c5b",
+   "full_character_sheet.html": "bfafcfaac24f1023c9e61330ff18f22b97a2432a98f4bdab64f402def5f8c30f",
+   "items.html": "c1033d5c7b243dc729213b44cff55104e40abb8900b383831e7db40daf24cc16"
   }
  },
  "Y2024_Fighter_BattleMaster_ReynardSteelvow": {
@@ -2704,6 +2725,17 @@
    "items.html": "bb7a96a136f5ed5080785844beaf85d2bd4952e14770645d30b939df0bac1b2a"
   }
  },
+ "Y2024_Ranger_WinterWalker_Saga": {
+  "full": {
+   "character.html": "5e9ca9bc9010e8ddf050db77057b0993c509c875998e8bf0dce81175c9706c9d",
+   "features/level_01.html": "74f6b6c73a6688609f3ee8d8904b1a5b650b8747ee86920f224e22579422602e",
+   "features/level_02.html": "44fba07e27871b2e9e64b20f662dd783e673c4aab91cb9391424f4efbb789da2",
+   "features/level_03.html": "70faba8c5a87a57aae6f7a8c777750883589c6fc8f9c33769abcd02671eac074",
+   "fighting_styles.html": "c8584b1ae585faa7fad704bd33bc290794745a1dc0eaddeb42ace86f22d0f850",
+   "full_character_sheet.html": "c30c82509bceb15f7c352393d77a782f2a55f07f5d51b0ae6cf81b83825f1712",
+   "items.html": "c429e02d47e61c916eb2f6649ef64aeb32c06ee07dd580d9eb4537631c96dded"
+  }
+ },
  "Y2024_Rogue_ArcaneTrickster_ThumSchtock": {
   "full": {
    "character.html": "7d20ea25af9fe97b755647d85ecdc563fe39bcef21663468761e3997e61ee00a",
@@ -2750,6 +2782,26 @@
    "features/level_19.html": "0da808052363731e4ca404d12ca9e4ce7a74a86c462e2ed3e6632462ad0f6609",
    "full_character_sheet.html": "d62438cd2c80be0a4bed16ac13844a505b3efdbbcb064fca10e88fe1ca045ad7",
    "items.html": "07ed8349956b94fa5d10e6da70cfc3e947b12566cc96cf3ccf51f8ec792dc9a7"
+  }
+ },
+ "Y2024_Rogue_Thief_Linnea": {
+  "full": {
+   "character.html": "79e99a0d3cbaf8326d93aff6701280b8dfb58dae836cd03ad6922b67736a4712",
+   "features/level_01.html": "ee3e6f55acb79108a3a7cd9e680ad23e39a9b9eaef8e40585e3eaa53ce48599f",
+   "features/level_02.html": "7df37ccf2e5a3788f9c33fda66cf4e4d8814115388d453d0735cb02220732ac4",
+   "features/level_03.html": "1e3cca92b5a5c606bdd7669d9799183de042897f945b22e1a6bf185105b894e4",
+   "full_character_sheet.html": "0e48a4226d17d9458bf4d0e6d2b76450043183422661de5faf0df8f245444f25",
+   "items.html": "86fd307956b35b6503701086c2cc84ccdd06a1b28380b90de664c735c6ff5312"
+  }
+ },
+ "Y2024_Sorcerer_Clockwork_Olle": {
+  "full": {
+   "character.html": "89cbb50055172f80f36325ea0a96cf227589aab9e3292a9002631ee1331c070f",
+   "features/level_01.html": "6e982107059de97a9e3748a1ef02c182ed172536834c86e65ea0ab8bbbfb33fc",
+   "features/level_02.html": "9cd47633a30eeb393f9ca8c3db4f817bc90f15026d7cfb8d65961733ade96717",
+   "features/level_03.html": "f5e0526acf0cbce3304177904c71aaa6c69c9e5ad345ca62e6ea3a350b664951",
+   "full_character_sheet.html": "db9e4f28016f9accfe8544b725d3d006417d8ce8748c1d423b7e2f7b600a229c",
+   "items.html": "3ddd5d3a9ce788d461b5cb5f2163631b331b36d5a0b6f23c91661d7348dbba86"
   }
  },
  "Y2024_Sorcerer_Draconic_IgnatiaEmberscale": {
