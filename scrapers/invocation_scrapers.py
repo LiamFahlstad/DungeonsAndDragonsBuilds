@@ -2,7 +2,7 @@ from typing import TextIO
 
 from bs4 import BeautifulSoup
 
-from Scrapers.ScraperTools import element_text, get_page
+from scrapers.scraper_tools import element_text, get_page
 
 
 class InvocationNotFoundError(Exception):

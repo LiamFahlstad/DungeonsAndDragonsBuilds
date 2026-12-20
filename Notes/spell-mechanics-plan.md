@@ -178,7 +178,7 @@ Rules for the file:
 
 Writing ~456 entries by hand is the slow part, so generate a draft and review it:
 
-1. **Seed script** `Scrapers/Spells/seed_spell_mechanics.py` (or under
+1. **Seed script** `scrapers/Spells/seed_spell_mechanics.py` (or under
    `CharacterContent/Spells/`): for every spell in `spells_dnd2024.json`, run
    `read_effect_text()` and write what it found in the new schema. Also read
    the spell's `_improved` facts (`Save`, `Failed save`, `Successful save`,

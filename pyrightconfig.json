@@ -7,7 +7,7 @@
     "**/__pycache__",
     "Output",
     "SourceTexts",
-    "Scrapers",
+    "scrapers",
     "Combat/Tools/scrape_monsters.py",
     "CharacterContent/Features/FeatureGeneration/Output.py"
   ]

@@ -795,19 +795,7 @@
     "RunCharacterCreatorUI.py": "run_character_creator_ui.py",
     "RunCombatSimulator.py": "run_combat_simulator.py",
     "RunItemSheets.py": "run_item_sheets.py",
-    "RunMonsterSheets.py": "run_monster_sheets.py",
-    "Scrapers": "scrapers",
-    "Scrapers/AideddSpellScraper.py": "aidedd_spell_scraper.py",
-    "Scrapers/DnD2024SpellScraper.py": "dnd2024_spell_scraper.py",
-    "Scrapers/DnD5eSpellScraper.py": "dnd5e_spell_scraper.py",
-    "Scrapers/FetchSubclassRoster2014.py": "fetch_subclass_roster_2014.py",
-    "Scrapers/GenerateClassHandouts.py": "generate_class_handouts.py",
-    "Scrapers/InvocationScrapers.py": "invocation_scrapers.py",
-    "Scrapers/ScraperTools.py": "scraper_tools.py",
-    "Scrapers/WikiDotClassScraper.py": "wikidot_class_scraper.py",
-    "Scrapers/WikiDotPageRenderer.py": "wikidot_page_renderer.py",
-    "Scrapers/WikiDotSubclassScraper2014.py": "wikidot_subclass_scraper_2014.py",
-    "Scrapers/WikiDotSubclassScraper2024.py": "wikidot_subclass_scraper_2024.py"
+    "RunMonsterSheets.py": "run_monster_sheets.py"
   },
   "done": {
     "Core": "core",
@@ -834,6 +822,18 @@
     "Presentation/MonsterSheetWriter.py": "presentation/monster_sheet_writer.py",
     "Presentation/SpellCards.py": "presentation/spell_cards.py",
     "Presentation/SpellCompendium.py": "presentation/spell_compendium.py",
-    "Presentation/WeaponCards.py": "presentation/weapon_cards.py"
+    "Presentation/WeaponCards.py": "presentation/weapon_cards.py",
+    "Scrapers": "scrapers",
+    "Scrapers/AideddSpellScraper.py": "scrapers/aidedd_spell_scraper.py",
+    "Scrapers/DnD2024SpellScraper.py": "scrapers/dnd2024_spell_scraper.py",
+    "Scrapers/DnD5eSpellScraper.py": "scrapers/dnd5e_spell_scraper.py",
+    "Scrapers/FetchSubclassRoster2014.py": "scrapers/fetch_subclass_roster_2014.py",
+    "Scrapers/GenerateClassHandouts.py": "scrapers/generate_class_handouts.py",
+    "Scrapers/InvocationScrapers.py": "scrapers/invocation_scrapers.py",
+    "Scrapers/ScraperTools.py": "scrapers/scraper_tools.py",
+    "Scrapers/WikiDotClassScraper.py": "scrapers/wikidot_class_scraper.py",
+    "Scrapers/WikiDotPageRenderer.py": "scrapers/wikidot_page_renderer.py",
+    "Scrapers/WikiDotSubclassScraper2014.py": "scrapers/wikidot_subclass_scraper_2014.py",
+    "Scrapers/WikiDotSubclassScraper2024.py": "scrapers/wikidot_subclass_scraper_2024.py"
   }
 }

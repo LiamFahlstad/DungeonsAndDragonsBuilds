@@ -1,7 +1,7 @@
 """Shared plain-text renderer for dnd2024.wikidot.com `#page-content` blocks.
 
-Used by both WikiDotSubclassScraper2024.py (subclass pages, e.g. paladin:oath-of-the-ancients)
-and WikiDotClassScraper.py (main class pages, e.g. paladin:main). Subclass pages happen to
+Used by both wikidot_subclass_scraper_2024.py (subclass pages, e.g. paladin:oath-of-the-ancients)
+and wikidot_class_scraper.py (main class pages, e.g. paladin:main). Subclass pages happen to
 have zero nested wrapper divs, while class pages sometimes wrap a block (typically a table)
 in a plain <div>. get_outermost_blocks() handles both cases with one algorithm.
 """

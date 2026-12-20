@@ -4,7 +4,7 @@ from typing import TextIO
 
 from bs4 import BeautifulSoup
 
-from Scrapers.ScraperTools import (
+from scrapers.scraper_tools import (
     element_text,
     fetch_all,
     get_page,

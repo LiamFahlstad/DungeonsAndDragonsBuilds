@@ -86,7 +86,7 @@ Fix: give the subclass its display name as data (the subclass enum or the builde
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-05 character-engine-dev: marked in-progress
 - 2026-12-05 character-engine-dev: marked open; Stopped: no structured subclass display name exists. 'Light Domain Cleric' is only in feature origin text and the names are irregular ('Path Of The Elements Barbarian', 'Aberrant Sorcerer' vs 'Lunar Sorcery Sorcerer', Monk Shadow shows 'Shadow Monk' in 2 builds and 'Warrior of Shadow Monk' in 1). Recording it needs ClassBuilder._grant_levels/Model/Grants.py (stamp) and a per-subclass label (ClassLevels or subclass builders), all outside this task's scope
-- 2026-12-05 code-smell-hunter: Two more places make their own subclass display name: Scrapers/GenerateClassHandouts.py:947 and :1124 hand-write one per subclass ('Path of the Berserker', 'Way of the Kensei'), and the Character Creator derives one from the module stem (Builds/CharacterCreator/Ui.py:1839 strips the class prefix and a hard-coded 'PathOfThe'). A structured subclass label would serve all three (see CS-037, CS-041).
+- 2026-12-05 code-smell-hunter: Two more places make their own subclass display name: scrapers/generate_class_handouts.py:947 and :1124 hand-write one per subclass ('Path of the Berserker', 'Way of the Kensei'), and the Character Creator derives one from the module stem (Builds/CharacterCreator/Ui.py:1839 strips the class prefix and a hard-coded 'PathOfThe'). A structured subclass label would serve all three (see CS-037, CS-041).
 
 ### CS-029 · BuildSpec's expression fields are listed by hand in the loader and the codegen, two of the lists as attribute-name strings
 - **Status:** open
@@ -197,7 +197,7 @@ Fix: one place that sets a loaded value: `_set_loaded(editor, expr)` tries _loss
 - **Status:** open
 - **Kind:** duplication
 - **Area:** content-scraper
-- **Where:** `Scrapers/GenerateClassHandouts.py:917`, `Scrapers/GenerateClassHandouts.py:947`, `Scrapers/GenerateClassHandouts.py:1124`, `Scrapers/GenerateClassHandouts.py:1554`, `Scrapers/GenerateClassHandouts.py:1592`
+- **Where:** `scrapers/generate_class_handouts.py:917`, `scrapers/generate_class_handouts.py:947`, `scrapers/generate_class_handouts.py:1124`, `scrapers/generate_class_handouts.py:1554`, `scrapers/generate_class_handouts.py:1592`
 
 What: GenerateClassHandouts lists every 2024 subclass in _SUBCLASS_RAW and every 2014 one in LEGACY_2014_SUBCLASSES as (module stem, display name, flavor-text file), and every class in CLASSES with a spellcasting ability; the feature module is then built from the stem as text (`f"...SubClassFeatures.{info.name}.{sub.py_stem}Features"`). The 2024 and 2014 subclass sections of build_class_page are two copies of the same ~30 lines (anchor, flavor, summary block, section HTML) differing in the package and badge.
 
@@ -212,7 +212,7 @@ Fix: walk the subclass modules the way the Creator's Registry.subclasses() does 
 - **Status:** open
 - **Kind:** clever-not-simple
 - **Area:** content-scraper
-- **Where:** `Scrapers/GenerateClassHandouts.py:1317`, `Scrapers/GenerateClassHandouts.py:1295`, `Scrapers/GenerateClassHandouts.py:1351`, `Scrapers/GenerateClassHandouts.py:1402`, `Scrapers/GenerateClassHandouts.py:1421`
+- **Where:** `scrapers/generate_class_handouts.py:1317`, `scrapers/generate_class_handouts.py:1295`, `scrapers/generate_class_handouts.py:1351`, `scrapers/generate_class_handouts.py:1402`, `scrapers/generate_class_handouts.py:1421`
 
 What: _instantiate_feature fills required arguments by type (_auto_fill_args: the first enum member, a generic Skill), and when the constructor raises anything, retries with every permutation of Skill for the skill parameters (18P3 = 4896 constructions for three), each under `except Exception: continue`. collect_features and render_feature_card then catch Exception again and print '[skip]'/'[render-fail]' or emit a 'Could not render' card. The feature's level is parsed from its origin text with `Level\s+(\d+)` (999 if absent), and two Druid features get hand-written HTML keyed by (module path string, class name string).
 
@@ -737,18 +737,18 @@ Fix: let import errors raise (the Creator can't offer a coherent choice list wit
 - **Status:** fixed · 2026-12-14 · uncommitted
 - **Kind:** duplication
 - **Area:** content-scraper
-- **Where:** `Scrapers/AideddSpellScraper.py:161`, `Scrapers/DnD2024SpellScraper.py:343`, `Scrapers/DnD5eSpellScraper.py:325`, `Scrapers/WikiDotClassScraper.py:101`, `Scrapers/WikiDotSubclassScraper2014.py:229`, `Scrapers/WikiDotSubclassScraper2024.py:89`, `Scrapers/DnD2024SpellScraper.py:123`
+- **Where:** `scrapers/aidedd_spell_scraper.py:161`, `scrapers/dnd2024_spell_scraper.py:343`, `scrapers/dnd5e_spell_scraper.py:325`, `scrapers/wikidot_class_scraper.py:101`, `scrapers/wikidot_subclass_scraper_2014.py:229`, `scrapers/wikidot_subclass_scraper_2024.py:89`, `scrapers/dnd2024_spell_scraper.py:123`
 
-What: six scrapers write the same `for attempt in range(max_retries): try: parser.fetch() ... except (...): time.sleep(2**attempt)` function, the same ThreadPoolExecutor/tqdm __main__ loop, and (four of them) the same _get_text/_clean_field helpers. They already differ: only DnD2024SpellScraper raises HTTPError for a 5xx so it is retried; the others treat a server error as a parse failure. Every `requests.get(...)` in Scrapers/ is called without `timeout=`, so the `requests.exceptions.Timeout` all six catch is never raised.
+What: six scrapers write the same `for attempt in range(max_retries): try: parser.fetch() ... except (...): time.sleep(2**attempt)` function, the same ThreadPoolExecutor/tqdm __main__ loop, and (four of them) the same _get_text/_clean_field helpers. They already differ: only DnD2024SpellScraper raises HTTPError for a 5xx so it is retried; the others treat a server error as a parse failure. Every `requests.get(...)` in scrapers/ is called without `timeout=`, so the `requests.exceptions.Timeout` all six catch is never raised.
 
 Why fragile: a fix to one scraper's networking (the 5xx retry, a timeout, a User-Agent) doesn't reach the others, and a stalled connection hangs a worker thread for good instead of being retried, so a full re-scrape can stop near the end with no error.
 
-Fix: a Scrapers/_http.py with `get_page(url, *, retries=3, timeout=30) -> BeautifulSoup` (5xx and connection errors retried with backoff, 404 raised as-is) and `run_parallel(names, fetch, workers=4) -> (results, failed)`, used by every scraper; the shared text helpers go there too.
+Fix: a scrapers/_http.py with `get_page(url, *, retries=3, timeout=30) -> BeautifulSoup` (5xx and connection errors retried with backoff, 404 raised as-is) and `run_parallel(names, fetch, workers=4) -> (results, failed)`, used by every scraper; the shared text helpers go there too.
 
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-14 main-session: marked in-progress
-- 2026-12-14 main-session: marked fixed; Scrapers/ScraperTools.py holds get_page (30 s timeout; connection errors, timeouts and 5xx retried after 1 s and 2 s, then raised; other statuses returned), fetch_all (the 4-thread tqdm loop, returning results and failures), report_failures, and element_text/labelled_value. All eight scrapers use them; each fetch_* is now a plain call, and DnD2024's own 5xx check is gone. Checked offline with a stubbed requests.get; the content-scraper agent's fetch notes point to the module.
+- 2026-12-14 main-session: marked fixed; scrapers/scraper_tools.py holds get_page (30 s timeout; connection errors, timeouts and 5xx retried after 1 s and 2 s, then raised; other statuses returned), fetch_all (the 4-thread tqdm loop, returning results and failures), report_failures, and element_text/labelled_value. All eight scrapers use them; each fetch_* is now a plain call, and DnD2024's own 5xx check is gone. Checked offline with a stubbed requests.get; the content-scraper agent's fetch notes point to the module.
 
 ### CS-039 · Each class's spellcasting ability and caster type are written twice in its base file, and its multiclass builder sets self.subclass twice
 - **Status:** fixed · 2026-12-14 · fe8e51b9

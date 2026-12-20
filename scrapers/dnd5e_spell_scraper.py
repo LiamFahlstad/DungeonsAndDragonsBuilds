@@ -4,7 +4,7 @@ from typing import TextIO
 
 from bs4 import BeautifulSoup, Tag
 
-from Scrapers.ScraperTools import fetch_all, get_page, report_failures
+from scrapers.scraper_tools import fetch_all, get_page, report_failures
 
 BASE_URL = "https://dnd5e.wikidot.com/"
 

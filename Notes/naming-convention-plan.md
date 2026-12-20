@@ -412,6 +412,14 @@ Done so far:
   builds `f"CharacterContent.Features.ClassFeatures.{info.name}..."` as a
   string, which Step 2 missed. Make it read the package's `__name__`
   before that rename.
+- **`scrapers/`** (2026-12-20): 11 modules, `subclasses2014.txt` and the
+  folder moved, 26 files rewritten, no conflicts. By hand:
+  `pyrightconfig.json`'s exclude (a bare folder name, which the tool
+  doesn't read as a path), `"Scrapers"` in `test_layering.py`, and the old
+  module names (`DnD2024SpellScraper.py`, `AideddSpellScraper._candidate_names()`)
+  in the content-scraper agent, its memory and two docstrings. Every scraper
+  imports. typecheck: 228. Suite: 15525 passed, and only the three size
+  guards failed.
 
 Two traps in the `builds/` rows. A test character whose module becomes
 `test_<something>.py` would be collected by pytest as a test, so
@@ -445,7 +453,7 @@ rename shows first.
 - [x] Step 0. Agree the convention (2026-12-19)
 - [x] Step 1. A rename tool (2026-12-19)
 - [x] Step 2. No code reads a file name as data (2026-12-20)
-- [ ] Step 3. One area at a time: its folders and modules (`core/`, `utils/`, `presentation/` done)
+- [ ] Step 3. One area at a time: its folders and modules (`core/`, `utils/`, `presentation/`, `scrapers/` done)
 - [ ] Step 4. Keep it that way
 
 ## Decisions

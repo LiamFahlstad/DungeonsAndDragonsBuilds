@@ -4,7 +4,7 @@ subclasses: flavor text (from SourceTexts), a hand-written mechanical summary,
 and every class/subclass feature (pulled live from the Feature classes so it
 never drifts from the actual character-sheet code).
 
-Run: python -m Scrapers.GenerateClassHandouts
+Run: python -m scrapers.generate_class_handouts
 Output: Output/ClassHandouts/index.html + one file per class.
 """
 

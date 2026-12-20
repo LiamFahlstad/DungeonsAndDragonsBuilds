@@ -15,7 +15,7 @@ The Warcraft feats (Clearcasting, Hot Streak, ...) were already implemented, so 
 
 ## 1. Species
 
-- [x] **Scrape the text.** There's no species scraper. A scratch script rendered the 16 pages with `Scrapers/WikiDotPageRenderer.py` and appended them to `CharacterContent/Species/species.txt` as a new `WARCRAFT SPECIES (World of Warcraft)` section, in the format the other sections use.
+- [x] **Scrape the text.** There's no species scraper. A scratch script rendered the 16 pages with `scrapers/wikidot_page_renderer.py` and appended them to `CharacterContent/Species/species.txt` as a new `WARCRAFT SPECIES (World of Warcraft)` section, in the format the other sections use.
 - [x] **Check the spells they grant.** Every cantrip and lineage spell already exists as a spell class (Arcane Pulse, Entropic Embrace, Mind Sliver, Thorn Whip, Spike Growth, ...).
 - [x] **Implement them** with two `character-engine-dev` agents in parallel, on disjoint species. Each species is a builder `CharacterContent/Species/<Name>.py` plus `CharacterContent/Features/SpeciesFeatures/<Name>Features.py`. The Character Creator registry finds them by scanning the folder. File names follow the baseline's rule: `DwarfWarcraft`, `ElfWarcraft`, `GnomeWarcraft`, `HumanWarcraft`, `OrcWarcraft`.
   - A: Dracthyr, Draenei, Dwarf (Warcraft), Earthen, Elf (Warcraft), Forsaken, Gnome (Warcraft), Goblin

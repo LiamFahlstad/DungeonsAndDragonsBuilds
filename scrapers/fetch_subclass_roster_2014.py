@@ -1,15 +1,15 @@
 """One-off driver: resolve every (class, display_name) pair in
-Scrapers/subclasses2014.txt against dnd5e.wikidot.com's discovered subclass
-pages (see discover_all_subclasses() in WikiDotSubclassScraper2014.py), fetch
+scrapers/subclasses2014.txt against dnd5e.wikidot.com's discovered subclass
+pages (see discover_all_subclasses() in wikidot_subclass_scraper_2014.py), fetch
 every match, and write it to SourceTexts/SubclassTexts2014/.
 
-Usage: python -m Scrapers.FetchSubclassRoster2014
+Usage: python -m scrapers.fetch_subclass_roster_2014
 """
 
 from pathlib import Path
 
-from Scrapers.ScraperTools import fetch_all, report_failures
-from Scrapers.WikiDotSubclassScraper2014 import (
+from scrapers.scraper_tools import fetch_all, report_failures
+from scrapers.wikidot_subclass_scraper_2014 import (
     OUTPUT_DIR,
     discover_all_subclasses,
     fetch_subclass,

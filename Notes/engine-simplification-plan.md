@@ -1176,7 +1176,7 @@ refers to the checks in section 4.
     mutable, with no evaluation and no version, and `copy()` copies its lists
     and inventory. `SpellSource` moved here too. `Grants` wraps it
     (`Grants.sources`). `ClassBuilder`, `SpeciesBuilder`, `DruidBase` and
-    `Scrapers/GenerateClassHandouts.py` write into it, and
+    `scrapers/generate_class_handouts.py` write into it, and
     `CharacterBuilder.build()` returns `Character(sources)`.
   - **`Character(sources, *, apply_order=in_given_order)`** is a plain class:
     - it keeps its own copy of the sources, and `character.sources` returns
@@ -1449,7 +1449,7 @@ refers to the checks in section 4.
 
 - **Result:** not done. Its premise - that `origin` repeats what the stamp
   knows - only holds for a feature on a built character. The class handouts
-  (`Scrapers/GenerateClassHandouts.py`) create every feature class on its own,
+  (`scrapers/generate_class_handouts.py`) create every feature class on its own,
   with no stamp, and read `origin` for each card's label and to find the level
   it sorts the handout by. Deleting the `origin` strings would break every
   handout. Doing this step first needs the handouts to take each feature's
@@ -1476,7 +1476,7 @@ refers to the checks in section 4.
 
 - **Result:**
   - **Root `pyrightconfig.json`** (standard mode). `typecheck.sh` uses it, and
-    `pyright-model.json` is deleted. Excluded: `Scrapers/` and
+    `pyright-model.json` is deleted. Excluded: `scrapers/` and
     `Combat/Tools/scrape_monsters.py` (hand-run scrapers whose BeautifulSoup
     lookups the stubs type as Optional at every step) and generated scratch
     output.

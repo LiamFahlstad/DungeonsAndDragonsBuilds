@@ -56,7 +56,7 @@ LAYER_OF = {
     "RunCombatSimulator": "apps",
     "RunItemSheets": "apps",
     "RunMonsterSheets": "apps",
-    "Scrapers": "apps",
+    "scrapers": "apps",
     "tests": "apps",
 }
 

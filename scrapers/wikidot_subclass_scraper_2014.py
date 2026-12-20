@@ -5,8 +5,8 @@ from urllib.parse import urlparse
 
 from bs4 import BeautifulSoup
 
-from Scrapers.ScraperTools import fetch_all, get_page, report_failures
-from Scrapers.WikiDotPageRenderer import render_content_lines
+from scrapers.scraper_tools import fetch_all, get_page, report_failures
+from scrapers.wikidot_page_renderer import render_content_lines
 
 BASE_URL = "https://dnd5e.wikidot.com/"
 

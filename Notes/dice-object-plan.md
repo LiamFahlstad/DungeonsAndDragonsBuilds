@@ -504,7 +504,7 @@ Done 2026-12-02, in the main session (no agent). What it did:
 ### 8. Docs
 
 Done 2026-12-02. No new guard test (D8). The grep for `split("d")`,
-`"d" in` and `"d" not in` outside `core/dice.py` and `Scrapers/` finds
+`"d" in` and `"d" not in` outside `core/dice.py` and `scrapers/` finds
 nothing. The `combat-effects` skill's "Where they live" says dice may be
 written as text and computed dice are `Dice(count, die)` with `+`, and
 `CLAUDE.md`'s Project rules say amounts are `Dice`.
@@ -518,7 +518,7 @@ it up to be proper."
 **How it was checked.** Greps for dice regexes (`\d+d\d+`), f-strings
 that build dice (`{n}d6`, `{dice} + {mod}`), `Dice.parse`, `Dice.coerce`,
 `str(...)` of an amount, `str`-typed fields named like dice, hand-rolled
-`randint` and hand-written averages, outside `Scrapers/`, `SourceTexts/`
+`randint` and hand-written averages, outside `scrapers/`, `SourceTexts/`
 and `tests/`. Then an AST scan (a scratch script, not kept) of every call
 to a dice-taking constructor (`CombatDamage`, `CombatHitPoints`,
 `HitPointMaximum`, `D20Bonus`, `ExtraDamage*`, `DamageRoll`, `AddDamage`,

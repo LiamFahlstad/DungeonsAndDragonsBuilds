@@ -872,8 +872,8 @@ test file by path are updated in the same commit.
 **12f. `Tools/` and the scrapers.**
 
 - `Tools/scrape_monsters.py` scrapes aidedd.org like
-  `Scrapers/AideddSpellScraper.py` beside it, and `Scrapers/` holds every
-  other scraper. It becomes `Scrapers/AideddMonsterScraper.py`, named like
+  `scrapers/aidedd_spell_scraper.py` beside it, and `scrapers/` holds every
+  other scraper. It becomes `scrapers/AideddMonsterScraper.py`, named like
   its neighbours, and still writes `Combat/Data/monsters_raw.json`. The
   `content-scraper` agent's description adds it.
 - `create_player_statistics_report.py` is the one report script that

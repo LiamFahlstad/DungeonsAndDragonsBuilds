@@ -213,7 +213,7 @@ Everything else outside `Combat/` is display (`Html.py`'s damage-type
 colours and tag stripping, `FeatureCards._LEVEL_LABEL`), validation (the
 dice patterns in `CombatEffect.py` and `CombatModifiers.py`), or
 authoring (`SpellFields.from_text`, `SpellClassConverter`, the `*Text.py`
-readers, `Scrapers/`, `Combat/Tools/`).
+readers, `scrapers/`, `Combat/Tools/`).
 
 - **6.1** The More Info dialog's probability table reads fields only: a
   structured attack's `attack_bonus` or save's `dc`, else the first effect
