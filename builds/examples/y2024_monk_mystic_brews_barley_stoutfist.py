@@ -1,9 +1,9 @@
 """Example build: Monk Warrior of Mystic Brews. Demonstrates this staggering, brew-drinking subclass up to its level 17 features."""
 
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.base_classes.monk_base import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.base_classes.monk_base import (
     MonkLevel1,
     MonkLevel2,
     MonkLevel3,
@@ -22,7 +22,7 @@ from character_content.classes.base_classes.monk_base import (
     MonkLevel16,
     MonkLevel17,
 )
-from character_content.classes.subclasses_2024.monk_mystic_brews import (
+from content.classes.subclasses_2024.monk_mystic_brews import (
     MonkMysticBrewsCustomStarterClassArgs,
     MonkMysticBrewsLevel3,
     MonkMysticBrewsLevel6,
@@ -30,12 +30,8 @@ from character_content.classes.subclasses_2024.monk_mystic_brews import (
     MonkMysticBrewsLevel17,
 )
 from rules.abilities import Ability, Skill
-from character_content.features.character_feats import (
-    backgrounds,
-    general_feats,
-    origin_feats,
-)
-from character_content.species import human
+from content.features.character_feats import backgrounds, general_feats, origin_feats
+from content.species import human
 from engine.character.ability_scores import StandardArrayAbilityScores
 
 

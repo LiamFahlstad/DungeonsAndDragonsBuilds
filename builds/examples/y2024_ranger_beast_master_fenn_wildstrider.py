@@ -1,9 +1,9 @@
 """Example build: Ranger Beast Master. Adapted from an optimized reference build to demonstrate this subclass."""
 
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.base_classes.ranger_base import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.base_classes.ranger_base import (
     RangerLevel1,
     RangerLevel2,
     RangerLevel3,
@@ -25,7 +25,7 @@ from character_content.classes.base_classes.ranger_base import (
     RangerLevel19,
     RangerLevel20,
 )
-from character_content.classes.subclasses_2024.ranger_beast_master import (
+from content.classes.subclasses_2024.ranger_beast_master import (
     RangerBeastMasterCustomStarterClassArgs,
     RangerBeastMasterLevel3,
     RangerBeastMasterLevel7,
@@ -34,20 +34,18 @@ from character_content.classes.subclasses_2024.ranger_beast_master import (
 )
 from rules.abilities import Ability, Skill
 from rules.damage import DamageType
-from character_content.features.character_feats import (
+from content.features.character_feats import (
     backgrounds,
     epic_boon,
     general_feats,
     origin_feats,
 )
-from character_content.features.class_features.ranger.primal_companions import (
-    CompanionType,
-)
-from character_content.features.combat_features import fighting_styles
-from character_content.items import weapons
-from character_content.species import gnome
+from content.features.class_features.ranger.primal_companions import CompanionType
+from content.features.combat_features import fighting_styles
+from content.items import weapons
+from content.species import gnome
 from engine.character.ability_scores import StandardArrayAbilityScores
-from character_content.spells import spell_classes as Spells
+from content.spells import spell_classes as Spells
 
 
 def get_starter_class_builder():

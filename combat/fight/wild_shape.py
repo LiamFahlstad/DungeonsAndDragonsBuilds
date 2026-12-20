@@ -22,16 +22,16 @@ too.
 import re
 from typing import TypedDict
 
-from character_content.features.class_features.druid.druid_features import (
+from content.features.class_features.druid.druid_features import (
     AdditionalWildShapeForms,
     BeastSpells,
     WildShape,
 )
-from character_content.features.class_features.druid.wild_shape_forms import (
+from content.features.class_features.druid.wild_shape_forms import (
     wild_shape_form,
     wild_shape_stat_block,
 )
-from character_content.features.subclass_features.druid.druid_moon_features import (
+from content.features.subclass_features.druid.druid_moon_features import (
     MOON_SPELLS_SOURCE,
     CircleOfTheMoonSpells,
     ImprovedCircleForms,

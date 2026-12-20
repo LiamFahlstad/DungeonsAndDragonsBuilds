@@ -40,16 +40,12 @@ from builds.examples.y2024_wizard_necromancy_mordecai_ashgrave import (
 from builds.characters.y2024_warlock_archfey_wrenna_thornpact import (
     Y2024WarlockArchfeyWrennaThornpactCharacterBuilder as Wrenna,
 )
-from character_content.features.class_features.barbarian.barbarian_features import (
-    RelentlessRage,
-)
-from character_content.features.species_features.orc_features import (
-    RelentlessEndurance,
-)
-from character_content.features.subclass_features.warlock.warlock_fiend_features import (
+from content.features.class_features.barbarian.barbarian_features import RelentlessRage
+from content.features.species_features.orc_features import RelentlessEndurance
+from content.features.subclass_features.warlock.warlock_fiend_features import (
     DarkOnesBlessing,
 )
-from character_content.features.subclass_features.wizard.wizard_necromancer_features import (
+from content.features.subclass_features.wizard.wizard_necromancer_features import (
     HarvestUndead,
 )
 from combat.fight.picker.effect_options import effect_options

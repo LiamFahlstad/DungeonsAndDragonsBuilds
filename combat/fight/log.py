@@ -5,7 +5,7 @@ party's state replayed from the player log's recorded actions (see
 combat/logs/player_log.py). Reading and writing the files, the party's journal
 entry and appending events stay the combat window's (LoggingMixin)."""
 
-from character_content.spells.spell_factory import SpellFactory
+from content.spells.spell_factory import SpellFactory
 from combat.arena.arena import ArenaSettings
 from combat.arena.lasting import ACTIVE_SPELLS_KEY, AREA_KEY
 from combat.definitions import Phase

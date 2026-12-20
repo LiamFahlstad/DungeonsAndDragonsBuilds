@@ -24,10 +24,10 @@ from typing import Any
 
 import pytest
 
-from character_content.spells import lists
+from content.spells import lists, spell_classes as Spells
 
 from builds.character_builder import CharacterBuilder
-from character_content.classes.subclasses_2024 import (
+from content.classes.subclasses_2024 import (
     cleric_arcana,
     fighter_arcane_archer,
     warlock_vestige,
@@ -36,14 +36,12 @@ from character_content.classes.subclasses_2024 import (
     wizard_necromancer,
     wizard_transmuter,
 )
-from character_content.features.subclass_features.cleric import cleric_arcana_features
-from character_content.features.subclass_features.fighter import (
+from content.features.subclass_features.cleric import cleric_arcana_features
+from content.features.subclass_features.fighter import (
     fighter_arcane_archer_features as ArcherF,
 )
-from character_content.features.subclass_features.warlock import (
-    warlock_vestige_features,
-)
-from character_content.features.subclass_features.wizard import (
+from content.features.subclass_features.warlock import warlock_vestige_features
+from content.features.subclass_features.wizard import (
     wizard_conjurer_features,
     wizard_enchanter_features,
     wizard_necromancer_features,
@@ -57,7 +55,6 @@ from engine.character.character import Character
 from engine.character.character_sources import CharacterSources
 from engine.features.feature import ActionType, RegainedOn
 from tests._grants import apply_features, apply_level, cleric_with_channel_divinity
-from character_content.spells import spell_classes as Spells
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -372,7 +369,7 @@ def test_arcana_domain_spells_are_not_granted_early():
 def test_arcana_domain_cantrips_are_wizard_cantrips_chosen_not_prepared(make_sources):
     # "You learn two Wizard cantrips of your choice." Nothing else at level 3
     # besides the four prepared domain spells; the skill is the one chosen.
-    from character_content.features.class_features.cleric import cleric_features
+    from content.features.class_features.cleric import cleric_features
     from tests._grants import grant
 
     sources = make_sources(levels={CharacterClass.CLERIC: 3}, wisdom=14)
@@ -986,7 +983,7 @@ def _multiclass_character(wizard_level):
         y2024_fighter_arcane_archer_sylvaine_farshot as archer,
         y2024_wizard_conjuration_corvin_farsummon as conjurer,
     )
-    from character_content.species import gnome
+    from content.species import gnome
 
     wizard = conjurer.get_starter_class_builder()
     wizard.base_class_level = 2

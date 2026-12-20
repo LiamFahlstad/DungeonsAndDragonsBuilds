@@ -47,24 +47,21 @@ from combat_effects.standard_action_effects import (
     take_actions,
 )
 from combat_effects.standard_action import StandardAction
-from character_content.features.character_feats.epic_boon import BoonOfSpeed
-from character_content.features.character_feats.general_feats import (
+from content.features.character_feats.epic_boon import BoonOfSpeed
+from content.features.character_feats.general_feats import (
     ElusiveBrawler,
     SpellSubterfuge,
 )
-from character_content.features.character_feats.origin_feats import (
+from content.features.character_feats.origin_feats import (
     ArcaneInfiltrator,
     VampiresPlaything,
 )
-from character_content.features.combat_features.maneuvers import (
-    EvasiveFootwork,
-    LungingAttack,
-)
-from character_content.features.species_features.orc_features import AdrenalineRush
-from character_content.features.subclass_features_2014.barbarian.barbarian_path_of_the_battlerager_features import (
+from content.features.combat_features.maneuvers import EvasiveFootwork, LungingAttack
+from content.features.species_features.orc_features import AdrenalineRush
+from content.features.subclass_features_2014.barbarian.barbarian_path_of_the_battlerager_features import (
     BattleragerCharge,
 )
-from character_content.features.subclass_features_2014.monk.monk_drunken_master_features import (
+from content.features.subclass_features_2014.monk.monk_drunken_master_features import (
     DrunkenTechnique,
 )
 from rules.abilities import Ability

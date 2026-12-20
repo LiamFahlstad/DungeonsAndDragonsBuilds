@@ -1,11 +1,11 @@
 """Check, compare, draft and add spells' combat effects, and report on
 features': what a spell's or feature's combat_effects() returns, which the
 combat UI's Custom Effect picker fills its form from. They are written in Python, in the spell's class
-(character_content/spells/spell_classes): a list of CombatEffect objects
+(content/spells/spell_classes): a list of CombatEffect objects
 (combat_effects/combat_effect.py), one per way to cast the spell, or [] for a
 spell with nothing to apply. Every spell is a class; `add` turns a spell
 scraped since (a JSON record without a class) into one to give it its
-effects (character_content/spells/spell_class_converter.py).
+effects (content/spells/spell_class_converter.py).
 
 Usage (from the repo root):
     python .claude/skills/combat-effects/effects.py check
@@ -46,8 +46,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
-from character_content.spells import spell_class_converter as converter  # noqa: E402
-from character_content.spells.spell_factory import (
+from content.spells import spell_class_converter as converter  # noqa: E402
+from content.spells.spell_factory import (
     ClassSpell,
     DataSpell,
     SpellFactory,

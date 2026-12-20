@@ -17,22 +17,22 @@ the candlestick (1) and the Lucia crown (1, her holy symbol).
 """
 
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.base_classes.cleric_base import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.base_classes.cleric_base import (
     ClericLevel1,
     ClericLevel2,
     ClericLevel3,
     DivineOrderThaumaturgeChoice,
 )
-from character_content.classes.subclasses_2024.cleric_light import (
+from content.classes.subclasses_2024.cleric_light import (
     ClericLightCustomStarterClassArgs,
     ClericLightLevel3,
 )
-from character_content.features.character_feats import backgrounds, origin_feats
-from character_content.items import armor, items, weapons
-from character_content.species import human
-from character_content.spells import spell_classes as Spells
+from content.features.character_feats import backgrounds, origin_feats
+from content.items import armor, gear, weapons
+from content.species import human
+from content.spells import spell_classes as Spells
 from rules.abilities import Ability, Skill
 from engine.character.ability_scores import StandardArrayAbilityScores
 from engine.items.item_improvements import Reskin
@@ -94,7 +94,7 @@ def get_starter_class_builder():
         ],
         items=[
             # The crown of candles she wears as Lucia is her holy symbol.
-            (items.HolySymbol(), 1),
+            (gear.HolySymbol(), 1),
         ],
         base_class_level_features=class_builder.BaseClassLevelFeatures(
             base_class_features_by_level={

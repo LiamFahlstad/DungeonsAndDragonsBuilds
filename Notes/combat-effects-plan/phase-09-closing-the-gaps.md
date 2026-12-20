@@ -15,7 +15,7 @@ name lists are in the Appendix at the end of this plan.
 (`coverage`, `check`, `compare`, `notes`, `stats`, `triggers --all`), a
 dump of every described row's notes and badge modifiers, a walk of every
 `builds/examples` build's features, and counts over `combat/monsters` and
-`character_content/items`. `check` passes; nothing here is a rubric
+`content/items`. `check` passes; nothing here is a rubric
 violation.
 
 **Keeping it current.** When a step lands, take the rows it closed out of
@@ -67,7 +67,7 @@ features with nothing to put on a creature.
 | Time Loop PR party | spells 33/33; features 7 | 19 | 0 | 41 passive; 4 Trigger facts left to the GM. Alert is `[]` (9.3) |
 | Grim's Castle party | none | none | none | No party members yet |
 | Features of all 115 example builds (714 classes, each once) | 41 | 28 | **424 read from text, 161 extensions with no row** | 60 passive; 181 Trigger facts with no trigger and no reason (9.16, Appendix A.3-A.5) |
-| Feature classes in `character_content/features` (about 1,171) | about 92 define `combat_effects` | | about 1,000 | Rough count: classes whose own body defines the method |
+| Feature classes in `content/features` (about 1,171) | about 92 define `combat_effects` | | about 1,000 | Rough count: classes whose own body defines the method |
 | Monster abilities, official `monsters.py` (2,194) | 291 structured + 775 with effects | | 1,128 freeform | Read from text at runtime (9.13) |
 | Monster abilities, homebrew (204) | 65 structured + 37 with effects | | 102 freeform | 9.13, Appendix A.6 |
 | Items: potions, scrolls, poisons, wondrous items (39 classes) | 0 | | **all** | No item reaches the combat picker (9.8) |
@@ -287,7 +287,7 @@ the first such ending built; Q70 suggests widening it.
 
 ### 9.8 Items in the picker
 
-No item class in `character_content/items` has `combat_effects`, and nothing
+No item class in `content/items` has `combat_effects`, and nothing
 in `combat/fight`, `combat/combat_ui_qt` or `combat/PlayerCombatant.py`
 reads a character's items other than its weapons. Magic armor's
 always-on parts are 9.2's.
@@ -310,7 +310,7 @@ Swiftness, Enlarge, Resistance (a row per type), Guarding, Resolve. Left:
 
 No spell class overrides `summons()` yet (a summoning spell's class calls a
 factory in
-[character_content/summons/spell_summons.py](../../character_content/summons/spell_summons.py);
+[content/spells/spell_summons.py](../../content/spells/spell_summons.py);
 it was the `SPELL_SUMMONS` table until 2026-12-02), so no summon spell
 (Find Familiar, Summon Beast, Conjure Animals, Animate Dead, Spiritual
 Weapon's force, ...) brings a combatant with its stat block. Rank 6. The

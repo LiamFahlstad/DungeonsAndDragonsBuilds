@@ -1,5 +1,5 @@
 """The traits a playable species gives every creature of it, NPCs included:
-the same rules as a player's species traits (character_content/species),
+the same rules as a player's species traits (content/species),
 written for a stat block in the third person.
 
 A stat block never writes these itself. It declares its species with

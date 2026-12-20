@@ -8,31 +8,27 @@ out example of the same subclass.
 """
 
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.base_classes.monk_base import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.base_classes.monk_base import (
     MonkLevel1,
     MonkLevel2,
     MonkLevel3,
     MonkLevel4,
 )
-from character_content.classes.subclasses_2024.monk_elements import (
+from content.classes.subclasses_2024.monk_elements import (
     MonkElementsCustomStarterClassArgs,
     MonkElementsLevel3,
 )
-from character_content.features.character_feats import (
-    backgrounds,
-    general_feats,
-    origin_feats,
-)
-from character_content.features.class_features.monk import monk_features
-from character_content.features.species_features import goliath_features
-from character_content.items import items, weapons
-from character_content.species import goliath
-from character_content.tool_proficiencies.proficiencies import Drum, NavigatorsTools
+from content.features.character_feats import backgrounds, general_feats, origin_feats
+from content.features.class_features.monk import monk_features
+from content.features.species_features import goliath_features
+from content.items import gear, weapons
+from content.species import goliath
+from content.tool_proficiencies import Drum, NavigatorsTools
 from rules.abilities import Ability, Skill
 from engine.character.ability_scores import PointBuyAbilityScores
-from character_content.spells import spell_classes as Spells
+from content.spells import spell_classes as Spells
 
 
 def get_starter_class_builder():
@@ -91,15 +87,15 @@ def get_starter_class_builder():
         ],
         # Explorer's Pack contents, listed explicitly.
         items=[
-            (items.Backpack(), 1),
-            (items.Bedroll(), 1),
-            (items.FlasksOfOil(), 2),
-            (items.Rations(), 10),
-            (items.Rope(), 1),
-            (items.Tinderbox(), 1),
-            (items.Torch(), 10),
-            (items.Waterskin(), 1),
-            (items.Drum(), 1),
+            (gear.Backpack(), 1),
+            (gear.Bedroll(), 1),
+            (gear.FlasksOfOil(), 2),
+            (gear.Rations(), 10),
+            (gear.Rope(), 1),
+            (gear.Tinderbox(), 1),
+            (gear.Torch(), 10),
+            (gear.Waterskin(), 1),
+            (gear.Drum(), 1),
         ],
         base_class_level_features=class_builder.BaseClassLevelFeatures(
             base_class_features_by_level={
@@ -144,24 +140,24 @@ class Y2024MonkElementsKiviJattiCharacterBuilder(CharacterBuilder):
         self.add_adventuring_gear(
             "Stonehill Armory Upgrade",
             items=[
-                (items.PotionOfHealing(), 2),
-                (items.PotionOfInvisibility(), 1),
-                (items.PotionOfSpeed(), 1),
-                (items.PotionOfResistance(), 1),
-                (items.Scroll(Spells.HealingWord), 1),
-                (items.Scroll(Spells.MistyStep), 1),
+                (gear.PotionOfHealing(), 2),
+                (gear.PotionOfInvisibility(), 1),
+                (gear.PotionOfSpeed(), 1),
+                (gear.PotionOfResistance(), 1),
+                (gear.Scroll(Spells.HealingWord), 1),
+                (gear.Scroll(Spells.MistyStep), 1),
             ],
         )
         # Adventure to Ashelm: a Curse-Energy Bandage, infused bindings that
         # empower his Unarmed Strikes with necrotic damage.
         self.add_adventuring_gear(
             "Adventure to Ashelm",
-            items=[(items.CurseEnergyBandage(), 1)],
+            items=[(gear.CurseEnergyBandage(), 1)],
         )
         # Wrath of Durmor: Durmor's Broken Heart, the ember-like ore the
         # Manifestation of Durmor left behind (+10 to one ability check per
         # Long Rest).
         self.add_adventuring_gear(
             "Wrath of Durmor",
-            items=[(items.DurmorsBrokenHeart(), 1)],
+            items=[(gear.DurmorsBrokenHeart(), 1)],
         )

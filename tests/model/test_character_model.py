@@ -15,7 +15,7 @@ from builds.test_characters.spell_slot_test_paladin5 import (
 )
 from engine.features.feature import Feature
 from engine.features.improvements import AbilityScoreBonus, SkillProficiency
-from character_content.items import items
+from content.items import gear
 from rules.abilities import Ability, Skill
 from rules.classes import CharacterClass
 from engine.ledger.ledger import Ledger
@@ -83,7 +83,7 @@ class TestACharacterIsBuiltFromItsSources:
         before = data.calculate_armor_class()
         sources = data.sources
         sources.inventory.add_adventuring_gear(
-            "Loot", items=[(items.CloakOfProtection(), 1)]
+            "Loot", items=[(gear.CloakOfProtection(), 1)]
         )
         assert data.calculate_armor_class() == before
         assert Character(sources).calculate_armor_class() == before + 1
@@ -110,13 +110,13 @@ def test_requirements_are_checked_by_validate_not_by_queries(make_character):
 
 @pytest.mark.xdist_group("repo_scan")
 def test_the_engine_imports_nothing_from_character_content():
-    # character_content imports the engine (for Character and LedgerWriter), so the
-    # engine importing character_content at load time would be an import cycle.
+    # content imports the engine (for Character and LedgerWriter), so the
+    # engine importing content at load time would be an import cycle.
     code = (
         "import sys, pathlib, importlib; "
         "[importlib.import_module('.'.join(p.with_suffix('').parts)) "
         "for p in pathlib.Path('engine').rglob('*.py') if p.stem != '__init__']; "
-        "loaded = [m for m in sys.modules if m.startswith('character_content')]; "
+        "loaded = [m for m in sys.modules if m.startswith('content')]; "
         "assert not loaded, loaded"
     )
     subprocess.run([sys.executable, "-c", code], check=True)
@@ -305,7 +305,7 @@ class TestAbjureFoes:
 
     def _descriptions(self, make_sources, paladin_level):
         """(Channel Divinity's description, Abjure Foes' own text)."""
-        from character_content.features.class_features.paladin import paladin_features
+        from content.features.class_features.paladin import paladin_features
 
         sources = make_sources(levels={CharacterClass.PALADIN: paladin_level})
         channel_divinity = paladin_features.ChannelDivinity()
@@ -415,7 +415,7 @@ class TestFeatureLabels:
         assert feature_label(feature, make_character()) == "Bard Level 1"
 
     def test_a_general_feat_is_labeled_with_the_level_it_was_taken(self, make_sources):
-        from character_content.features.character_feats import general_feats
+        from content.features.character_feats import general_feats
 
         feat = general_feats.AbilityScoreImprovement(
             [(Ability.STRENGTH, 1), (Ability.CONSTITUTION, 1)]
@@ -428,7 +428,7 @@ class TestFeatsTakenOnce:
     """2024 PHB: a feat can be taken only once unless it's Repeatable."""
 
     def test_a_feat_granted_twice_fails(self, make_sources):
-        from character_content.features.character_feats import origin_feats
+        from content.features.character_feats import origin_feats
 
         sources = make_sources()
         grant(sources, kind=GrantKind.BACKGROUND).add_feature(origin_feats.Tough())
@@ -438,7 +438,7 @@ class TestFeatsTakenOnce:
             character.validate()
 
     def test_a_repeatable_feat_may_be_taken_again(self, make_sources):
-        from character_content.features.character_feats import general_feats
+        from content.features.character_feats import general_feats
 
         sources = make_sources(strength=12, constitution=12)
         for ability in (Ability.STRENGTH, Ability.CONSTITUTION):

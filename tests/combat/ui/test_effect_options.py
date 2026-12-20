@@ -18,7 +18,7 @@ from builds.characters.y2024_barbarian_berserker_ymira_skullcrusher import (
 from builds.characters.y2024_paladin_devotion_edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
-from character_content.spells.spell_factory import DataSpell, SpellFactory
+from content.spells.spell_factory import DataSpell, SpellFactory
 from combat.fight.picker.effect_options import (
     ALL_SPELLS,
     FEATURES,

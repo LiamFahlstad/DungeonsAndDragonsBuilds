@@ -510,7 +510,7 @@ class EffectSource(Generic[_F_co]):
 
 
 class SpellLike(Protocol):
-    """What an adjustment reads of a spell (character_content's Spell)."""
+    """What an adjustment reads of a spell (content's Spell)."""
 
     @property
     def level(self) -> int: ...

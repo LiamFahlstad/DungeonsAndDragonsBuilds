@@ -27,27 +27,25 @@ def ensure_repo_on_path():
 ensure_repo_on_path()
 
 # Folders without an __init__.py (namespace packages), so imported whole.
-import character_content.classes.base_classes as BaseClasses  # noqa: E402
-import character_content.classes.subclasses_2014 as SubClasses2014  # noqa: E402
-import character_content.classes.subclasses_2024 as SubClasses2024  # noqa: E402
-import character_content.features as Features  # noqa: E402
-import character_content.features.class_features as ClassFeatures  # noqa: E402
-import character_content.features.subclass_features as SubClassFeatures  # noqa: E402
-import character_content.species as Species  # noqa: E402
-from character_content.classes.base_classes import class_builder  # noqa: E402
-from character_content.features.character_feats import (  # noqa: E402
+import content.classes.base_classes as BaseClasses  # noqa: E402
+import content.classes.subclasses_2014 as SubClasses2014  # noqa: E402
+import content.classes.subclasses_2024 as SubClasses2024  # noqa: E402
+import content.features as Features  # noqa: E402
+import content.features.class_features as ClassFeatures  # noqa: E402
+import content.features.subclass_features as SubClassFeatures  # noqa: E402
+import content.species as Species  # noqa: E402
+from content.classes.base_classes import class_builder  # noqa: E402
+from content.features.character_feats import (
     backgrounds,
     epic_boon,
     general_feats,
     origin_feats,
 )
-from character_content.features.class_features import spell_slots  # noqa: E402
-from character_content.invocations import (  # noqa: E402
-    definitions as InvocationDefinitions,
-)
-from character_content.items import armor, items, weapons  # noqa: E402
-from character_content.spells import spell_classes  # noqa: E402
-from character_content.tool_proficiencies import proficiencies  # noqa: E402
+from content.features.class_features import spell_slots  # noqa: E402
+from content.invocations import definitions as InvocationDefinitions
+from content.items import armor, gear, weapons  # noqa: E402
+from content.spells import spell_classes  # noqa: E402
+from content import tool_proficiencies  # noqa: E402
 from rules import (  # noqa: E402
     abilities,
     armor as armor_rules,
@@ -425,7 +423,7 @@ class Registry:
         return result
 
     def _skills_block_for(self, key):
-        from character_content.features.class_features.class_proficiencies import (
+        from content.features.class_features.class_proficiencies import (
             CLASS_SKILL_CHOICES,
         )
         from rules.classes import CharacterClass
@@ -490,7 +488,7 @@ class Registry:
         """dict[species builder class name, SpeciesInfo]"""
         if self._species is not None:
             return self._species
-        from character_content.species.species_builder import SpeciesBuilder
+        from content.species.species_builder import SpeciesBuilder
 
         result = {}
         for module in _modules_in(Species):
@@ -571,12 +569,12 @@ class Registry:
             origin_feats,
             armor,
             weapons,
-            items,
+            gear,
             spell_slots,
-            proficiencies,
+            tool_proficiencies,
         ):
             mapping[module_name(module)] = import_of(module)
-        mapping["ToolProficiency"] = (proficiencies.__name__, "ToolProficiency")
+        mapping["ToolProficiency"] = (tool_proficiencies.__name__, "ToolProficiency")
 
         add_classes_of(ability_scores)
 

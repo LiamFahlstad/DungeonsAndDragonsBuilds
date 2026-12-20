@@ -32,7 +32,7 @@ from combat.arena.lasting import (
     time_left_text,
     who_is_in,
 )
-from character_content.spells.spell_factory import SpellFactory
+from content.spells.spell_factory import SpellFactory
 from rules.creatures import CreatureSize
 from combat_effects.action_type import ActionType
 from combat_effects.area import AreaTiming, CombatArea, CombatAreaShape

@@ -4,7 +4,7 @@ Usage (from the repo root):
     python .claude/skills/review-house-rules/check_diff.py                  # working tree + untracked files vs HEAD
     python .claude/skills/review-house-rules/check_diff.py --staged         # only what is staged
     python .claude/skills/review-house-rules/check_diff.py --base main      # everything that differs from main (commits + working tree)
-    python .claude/skills/review-house-rules/check_diff.py --base main character_content/   # limit to paths
+    python .claude/skills/review-house-rules/check_diff.py --base main content/   # limit to paths
 
 Only *added* lines are checked, so old code that breaks a rule doesn't drown out the new change
 (CLAUDE.md: old code is not precedent). What the test suite already enforces (layering, no
@@ -40,10 +40,8 @@ RULES_CONSTANTS = [
     ),
 ]
 DEBUG = re.compile(r"^\s*(print\(|breakpoint\(\)|import pdb|pdb\.set_trace)")
-ENGINE_DIRS = ("engine/", "combat_effects/", "rules/", "character_content/")
-SPELL_SOURCE_JSON = re.compile(
-    r"^character_content/spells/spells_(dnd2024|dnd5e|aidedd)\.json$"
-)
+ENGINE_DIRS = ("engine/", "combat_effects/", "rules/", "content/")
+SPELL_SOURCE_JSON = re.compile(r"^content/spells/spells_(dnd2024|dnd5e|aidedd)\.json$")
 GENERATED_MONSTERS = re.compile(r"^combat/monsters/cr_[^/]+/(monsters|__init__)\.py$")
 SCRATCH_NAME = re.compile(
     r"(^|/)(scratch|probe|tmp|temp|debug|try|test_out)[^/]*\.(py|txt|json)$", re.I
@@ -180,7 +178,7 @@ def main() -> int:
                 path,
                 None,
                 "spell-source",
-                "scraper output: only a scraper run should change it. usage_tags, improved descriptions and combat effects go in the spell's class (character_content/spells/spell_classes)",
+                "scraper output: only a scraper run should change it. usage_tags, improved descriptions and combat effects go in the spell's class (content/spells/spell_classes)",
             )
         if (
             path in new_files
@@ -194,9 +192,7 @@ def main() -> int:
                 "scratch-file",
                 "new file looks like a scratch script; scratch scripts belong in the scratchpad, not the repo",
             )
-        if path in new_files and path.startswith(
-            "character_content/classes/subclasses_2014/"
-        ):
+        if path in new_files and path.startswith("content/classes/subclasses_2014/"):
             twin = ROOT / path.replace("subclasses_2014", "subclasses_2024")
             if twin.exists():
                 find(
@@ -252,7 +248,7 @@ def main() -> int:
                 "engine/",
                 "combat_effects/",
                 "rules/",
-                "character_content/",
+                "content/",
                 "builds/",
                 "presentation/",
             )

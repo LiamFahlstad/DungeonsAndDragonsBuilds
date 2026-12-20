@@ -14,8 +14,8 @@ from builds.character_creator.model import (
     module_name,
     name_in_build,
 )
-from character_content.classes.base_classes import class_builder
-from character_content.features.character_feats import backgrounds
+from content.classes.base_classes import class_builder
+from content.features.character_feats import backgrounds
 from engine.character import ability_scores
 
 INDENT = "    "
@@ -45,7 +45,7 @@ def generate(spec: BuildSpec) -> str:
             )
         raise ValueError(
             f"{spec.class_key} has no subclasses implemented yet "
-            f"(no character_content/classes/subclasses_2024 module with a "
+            f"(no content/classes/subclasses_2024 module with a "
             f"*CustomStarterClassArgs class), so a build cannot be generated."
         )
     if spec.subclass_key not in registry.subclasses():

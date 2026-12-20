@@ -12,7 +12,7 @@
 
 | Step | State |
 |---|---|
-| 1 Schema, `Mechanics.py` | **Done.** Final schema in the module docstring of [Mechanics.py](../character_content/spells/spell_factory/Mechanics.py). It differs from the first draft below: `upcast` and `cantrip` sit on each damage entry, and `heal` has its own `upcast`. |
+| 1 Schema, `Mechanics.py` | **Done.** Final schema in the module docstring of [Mechanics.py](../content/spells/spell_factory/Mechanics.py). It differs from the first draft below: `upcast` and `cantrip` sit on each damage entry, and `heal` has its own `upcast`. |
 | 2 Loader, `DataSpell.mechanics`, `Spell.mechanics = None` | **Done.** |
 | 3 Picker uses curated data, falls back to the text | **Done.** `EffectOption.is_curated`. The picker tooltip says "Filled in from checked spell data." or "Read from its rules text: check the form." |
 | 4 Seed script + full review | **Tooling done, review partly done.** `spell_mechanics.py draft` (in the `spell-mechanics` skill) prints a draft per spell with a check against the improved description, for review. It does not write high-confidence entries on its own, unlike the first draft below: every entry is reviewed before `add`. 49 entries are checked: 16 for variety (Alarm, Bless, Chromatic Orb, Cure Wounds, Faerie Fire, Fireball, Guiding Bolt, Hold Person, Ice Knife, Ice Storm, Magic Missile, Ray of Sickness, Shatter, Sleep, Spiritual Weapon, Toll the Dead), and every spell of the Time Loop PR party plus Eldritch Blast and Resistance (`todo --campaign time_loop_pr` prints 0). Absorb Elements is 2014-only, so it is in `spells_dnd5e_mechanics.json`. Left: 545 spells (408 in the 2024 file, 137 that only the 2014 data has), see Phase 2. |
@@ -35,7 +35,7 @@ upcasting, cantrip scaling, and whether the spell has anything to apply at all)
 will be stored in a new companion file:
 
 ```
-character_content/spells/spells_dnd2024_mechanics.json
+content/spells/spells_dnd2024_mechanics.json
 ```
 
 When a spell has an entry there, the picker uses it. When it doesn't, the
@@ -55,8 +55,8 @@ later without new code.
 | Piece | Where | Relevance |
 |---|---|---|
 | Source spell data | `spells_dnd2024.json` (456 spells), `spells_aidedd.json`, `spells_dnd5e.json` | Scraped; never hand-edited. |
-| Companion loading | [Factory.py](../character_content/spells/spell_factory/factory.py) `_load_json()` merges `_extended` fields and `_improved` blocks into each source's records | The new file is merged the same way. |
-| Spell object | [DataSpell.py](../character_content/spells/spell_factory/data_spell.py) (`usage_tags`, `target`, `improved_description` validate their data on access) | Gets a `mechanics` property. |
+| Companion loading | [Factory.py](../content/spells/spell_factory/factory.py) `_load_json()` merges `_extended` fields and `_improved` blocks into each source's records | The new file is merged the same way. |
+| Spell object | [DataSpell.py](../content/spells/spell_factory/data_spell.py) (`usage_tags`, `target`, `improved_description` validate their data on access) | Gets a `mechanics` property. |
 | Text reading | `read_effect_text()` -> `EffectText` in `effect_options.py` | The fallback. Also a good seed for the new file. |
 | Form values | `EffectOption` in [saves.py](../combat/fight/saves.py) | The target of both paths. Unchanged. |
 | Improved descriptions | `spells_dnd2024_improved.json` (390 spells) with facts such as `Save`, `Failed save`, `Attack`, `On a hit`, `Repeat save`, `Damage`, `Healing` | A second, independent signal to check the seed against. |
@@ -135,7 +135,7 @@ Rules for the file:
    each entry as `source_data[name]["mechanics"] = entry` (only for names in
    that source, like the improved blocks, so a 2024 entry never rides on a
    2014 record).
-2. **New module `character_content/spells/spell_factory/Mechanics.py`**: frozen
+2. **New module `content/spells/spell_factory/Mechanics.py`**: frozen
    dataclasses `SpellMechanics`, `SaveSpec`, `DamageSpec`, `ConditionSpec`,
    `CantripSpec`, plus `parse_mechanics(name, dict) -> SpellMechanics` that
    validates as it parses (ability in the six short names, damage type a
@@ -179,7 +179,7 @@ Rules for the file:
 Writing ~456 entries by hand is the slow part, so generate a draft and review it:
 
 1. **Seed script** `scrapers/Spells/seed_spell_mechanics.py` (or under
-   `character_content/spells/`): for every spell in `spells_dnd2024.json`, run
+   `content/spells/`): for every spell in `spells_dnd2024.json`, run
    `read_effect_text()` and write what it found in the new schema. Also read
    the spell's `_improved` facts (`Save`, `Failed save`, `Successful save`,
    `Attack`, `On a hit`, `Repeat save`, `Damage`) and compare them with the
@@ -255,7 +255,7 @@ and to track Concentration. Proposed:
    different and the two files can then be worked on in parallel.
 3. The hook rebuilds the `agent-index` skill after the edit; check that its
    test passes.
-4. Mention the new file in `character_content/spells/IMPROVED_DESCRIPTIONS.md`
+4. Mention the new file in `content/spells/IMPROVED_DESCRIPTIONS.md`
    (or a sibling `MECHANICS.md`) and in [agent-workflow.md](agent-workflow.md)
    where the spell companion files are listed.
 

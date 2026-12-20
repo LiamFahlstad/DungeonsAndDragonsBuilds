@@ -427,7 +427,7 @@ class HaratCR1_2(ExtendedCombatantData):
     """Young dwarf warrior of Stonehill, son of Clan Leader Harald. Built on the
     official Tough (CR 1/2) -- a single sturdy melee attack, no multiattack --
     with dwarven resilience and a stubbornness trait. Wields Thunder
-    (character_content/items/weapons/magic.py): +1 to attack and damage,
+    (content/items/weapons/magic.py): +1 to attack and damage,
     Bludgeoning or Thunder per hit. Thunder's Storm Charges only come from
     hits with its twin, Lightning, so they're left off the stat block.
     First of three tiers that level up with the party: grows into

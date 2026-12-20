@@ -34,7 +34,7 @@ from PyQt6.QtWidgets import (
 from builds.characters.y2024_paladin_devotion_edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
-from character_content.spells.spell_factory import SpellFactory
+from content.spells.spell_factory import SpellFactory
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
 from combat.combat_ui_qt import turn_panel_mixin as turn_panel
 from combat.fight.monster_actions import DamageRoll

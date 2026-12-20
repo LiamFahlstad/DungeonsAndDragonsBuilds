@@ -1,24 +1,20 @@
 """Build for Thomas, a level 3 College of Glamour Bard (Human, Entertainer)."""
 
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.bard_base import (
-    BardLevel1,
-    BardLevel2,
-    BardLevel3,
-)
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.subclasses_2024.bard_glamour import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.bard_base import BardLevel1, BardLevel2, BardLevel3
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.subclasses_2024.bard_glamour import (
     BardGlamourCustomStarterClassArgs,
     BardGlamourLevel3,
 )
-from character_content.features.character_feats import backgrounds, origin_feats
-from character_content.items import armor, items
-from character_content.species import human
-from character_content.tool_proficiencies.proficiencies import Lute
+from content.features.character_feats import backgrounds, origin_feats
+from content.items import armor, gear
+from content.species import human
+from content.tool_proficiencies import Lute
 from rules.abilities import Ability, Skill
 from engine.character.ability_scores import PointBuyAbilityScores
-from character_content.spells import spell_classes as Spells
+from content.spells import spell_classes as Spells
 
 
 def get_starter_class_builder():
@@ -58,7 +54,7 @@ def get_starter_class_builder():
         origin_feat=origin_feats.Musician(),
         armor=[armor.StuddedLeatherArmor()],
         weapons=[],
-        items=[(items.Lute(), 1)],  # spellcasting focus
+        items=[(gear.Lute(), 1)],  # spellcasting focus
         tool_proficiencies=[Lute()],
         base_class_level_features=class_builder.BaseClassLevelFeatures(
             base_class_features_by_level={

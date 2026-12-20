@@ -7,9 +7,9 @@ leaves your reach". Polearm Master (Player's Handbook), Reactive Strike: "a
 Reaction to make one melee attack against a creature that enters the reach
 you have with that weapon"."""
 
-from character_content.items.weapons.martial_melee import Glaive
-from character_content.features.character_feats.general_feats import PolearmMaster
-from character_content.items.weapons.simple_melee import Javelin, Quarterstaff, Spear
+from content.items.weapons.martial_melee import Glaive
+from content.features.character_feats.general_feats import PolearmMaster
+from content.items.weapons.simple_melee import Javelin, Quarterstaff, Spear
 from combat.arena.arena import ArenaSettings, position
 from combat.arena.reach import opportunity_attackers, reactive_strikers
 from combat.arena.walking import walk_path

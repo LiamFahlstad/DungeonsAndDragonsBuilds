@@ -1,5 +1,5 @@
 """
-Feats under character_content/features/character_feats/: origin feats
+Feats under content/features/character_feats/: origin feats
 (origin_feats.py), general feats (general_feats.py), backgrounds
 (backgrounds.py) and epic boons (epic_boon.py).
 
@@ -41,13 +41,13 @@ independently hand-derived from the rule, not copied from running the code):
 
 import pytest
 
-from character_content.features.character_feats import (
+from content.features.character_feats import (
     backgrounds,
     epic_boon,
     general_feats,
     origin_feats,
 )
-from character_content.features.combat_features import fighting_styles
+from content.features.combat_features import fighting_styles
 from engine.features.feature import FeatureUses, RegainedOn
 from engine.features.improvements import SkillProficiency
 from rules.abilities import Ability, Skill
@@ -56,7 +56,7 @@ from rules.conditions import Condition
 from rules.damage import DamageType
 from rules.creatures import Sense
 from engine.character.character import Character
-from character_content.spells import spell_classes as Spells
+from content.spells import spell_classes as Spells
 
 STR, DEX, CON, INT, WIS, CHA = (
     Ability.STRENGTH,

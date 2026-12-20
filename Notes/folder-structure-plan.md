@@ -632,6 +632,12 @@ of commits, against this plan.
 - [x] Step 4. `combat_effects/` (2026-12-20)
 - [x] Step 5. `engine/` (2026-12-20)
 - [ ] Step 6. `content/`
+  - [x] 6a The folder rename and the small moves (2026-12-20)
+  - [ ] 6b Feats
+  - [ ] 6c Species
+  - [ ] 6d Classes
+  - [ ] 6e Monsters
+  - [ ] 6f Generators and text files
 - [ ] Step 7. `building/`, `builds/` and `character_creator/`
 - [ ] Step 8. `campaigns/` and the simulator's own names
 - [ ] Step 9. `sheets/` and `tools/`
@@ -825,3 +831,27 @@ out (Step 0).
     `review-house-rules`' engine folders, the comments, the agent and skill
     docs and `engine-explained.md`'s sketch say `engine/`. Plans in `Notes/`
     keep `model/` where it's history, and `tests/model/` waits for Step 10.
+13. **Step 6's module names keep their prefix** (2026-12-20, Claude, while
+    carrying it out). The draft named a class's features `features.py` and a
+    subclass by its short name (`valor.py`, `dreams.py`), feats
+    `origin.py` and `general.py`. Three things argue against that here: the
+    Character Creator's build-file codegen keys modules by their bare name
+    (`registry.name_to_import`), build files import modules by name and use
+    them as `origin_feats.Tough()`, and the short names collide (`moon` is a
+    Bard and a Druid subclass, `shadow` a Cleric's, a Monk's and a
+    Sorcerer's, `swashbuckler` a 2014 and a 2024 Rogue's). A module called
+    `origin` would also shadow every `origin=` the features pass. So module
+    names stay unique and say what they hold: `classes/bard/bard.py`,
+    `classes/bard/bard_features.py`, `classes/bard/subclasses/bard_valor.py`
+    (the level module's name, its features merged in),
+    `feats/origin_feats.py`, `feats/epic_boons.py`. The folders still group
+    by the thing, as Decision 2 says.
+14. **Step 6a as built** (2026-12-20). Two tool runs, one commit: the plain
+    rename `character_content/` to `content/` first (a folder that moves
+    whole, so every path and dotted name under it follows; the tool learned
+    the dotted half on the way), then the moves inside it. `items/items/` is
+    `items/gear/`, its `weapons.py` `weapon_items.py` (Items such as a Net or
+    a +1 Weapon, not `Weapon`s). The bare word `character_content` was left
+    by the tool; where it was code (three tests and the usage-tags script
+    built paths from it, so they would have scanned nothing) and in
+    comments, it now says `content`.

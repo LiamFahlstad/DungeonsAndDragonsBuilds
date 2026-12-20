@@ -1,7 +1,7 @@
 """Example build: Fighter Echo Knight (2014 rules). Demonstrates the subclass up through level 18."""
 
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes.fighter_base import (
+from content.classes.base_classes.fighter_base import (
     FighterLevel1,
     FighterLevel2,
     FighterLevel3,
@@ -21,11 +21,11 @@ from character_content.classes.base_classes.fighter_base import (
     FighterLevel17,
     FighterLevel18,
 )
-from character_content.classes.base_classes.class_builder import (
+from content.classes.base_classes.class_builder import (
     BaseClassLevelFeatures,
     StarterClassBuilder,
 )
-from character_content.classes.subclasses_2014.fighter_echo_knight import (
+from content.classes.subclasses_2014.fighter_echo_knight import (
     FighterEchoKnightCustomStarterClassArgs,
     FighterEchoKnightLevel3,
     FighterEchoKnightLevel7,
@@ -34,14 +34,10 @@ from character_content.classes.subclasses_2014.fighter_echo_knight import (
     FighterEchoKnightLevel18,
 )
 from rules.abilities import Ability, Skill
-from character_content.features.character_feats import (
-    backgrounds,
-    general_feats,
-    origin_feats,
-)
-from character_content.features.combat_features import fighting_styles
-from character_content.items import armor, weapons
-from character_content.species import human
+from content.features.character_feats import backgrounds, general_feats, origin_feats
+from content.features.combat_features import fighting_styles
+from content.items import armor, weapons
+from content.species import human
 from engine.character.ability_scores import StandardArrayAbilityScores
 
 

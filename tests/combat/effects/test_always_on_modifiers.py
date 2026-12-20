@@ -27,17 +27,13 @@ import random
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-from character_content.features.character_feats.general_feats import WarCaster
-from character_content.features.class_features.barbarian.barbarian_features import (
-    DangerSenseText,
-)
-from character_content.features.species_features import elf_features, khoravar_features
-from character_content.features.species_features.dwarf_features import (
-    DwarvenResilience,
-)
-from character_content.features.species_features.gnome_features import GnomishCunning
-from character_content.features.species_features.halfling_features import Brave
-from character_content.features.species_features.kalashtar_features import DualMind
+from content.features.character_feats.general_feats import WarCaster
+from content.features.class_features.barbarian.barbarian_features import DangerSenseText
+from content.features.species_features import elf_features, khoravar_features
+from content.features.species_features.dwarf_features import DwarvenResilience
+from content.features.species_features.gnome_features import GnomishCunning
+from content.features.species_features.halfling_features import Brave
+from content.features.species_features.kalashtar_features import DualMind
 from combat.combat_ui_qt.steps import run_step
 from combat.fight.repeat_saves import roll_repeat
 from combat.encounters.basic_stat_blocks import Pirate, Tiger

@@ -27,7 +27,7 @@ considered and rejected (Decision 1):
 
 1. **The Character Creator would import the tests as content.**
    `builds/character_creator/registry.py` (about line 537) imports every `.py`
-   under `character_content/features/` and maps every class in it by name.
+   under `content/features/` and maps every class in it by name.
    `tests/test_improved_descriptions_render.py` walks the same folder.
 2. **The shared helpers need one home.** 83 test files import
    `tests/_combat_ui.py`, 43 import `tests/_snapshot_helpers.py`, and the
@@ -49,10 +49,10 @@ tests/
   rules/              rules/
   model/             model/
   content/
-    features/        character_content/features, Classes
-    spells/          character_content/spells, summons
-    items/           character_content/items
-    species/         character_content/species
+    features/        content/features, Classes
+    spells/          content/spells, summons
+    items/           content/items
+    species/         content/species
   builds/            builds/: every build, the builder
   creator/           builds/character_creator/
   presentation/      presentation/: sheets, cards, monster sheet

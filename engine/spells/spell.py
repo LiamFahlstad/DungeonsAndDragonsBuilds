@@ -163,7 +163,7 @@ class Spell(ABC):
         for the combat simulator, as Feature.summons is for a feature. None
         by default (most spells, and summon spells whose summon is an effect
         rather than a creature); a summoning spell's class overrides it,
-        making its spec with a factory of character_content/summons/
+        making its spec with a factory of content/summons/
         spell_summons.py and the ability this copy is cast with
         (self.spell_casting_ability)."""
         return []

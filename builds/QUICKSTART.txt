@@ -56,13 +56,13 @@ REFERENCE FILES
 
 HELP WITH CHOICES
 =================
-Classes:              character_content/classes/base_classes/*.py
-Subclasses:           character_content/classes/subclasses_2024/*.py (2014-only: SubClasses2014/)
-Species:              character_content/species/*.py
+Classes:              content/classes/base_classes/*.py
+Subclasses:           content/classes/subclasses_2024/*.py (2014-only: SubClasses2014/)
+Species:              content/species/*.py
 Abilities/Skills:     rules/abilities.py
-Spells:               character_content/spells/spell_classes/ (Spells.X), lists.py (by class/level)
-Feats:                character_content/features/character_feats/*.py
-Equipment:            character_content/items/armor/*.py, character_content/items/weapons/*.py
+Spells:               content/spells/spell_classes/ (Spells.X), lists.py (by class/level)
+Feats:                content/features/character_feats/*.py
+Equipment:            content/items/armor/*.py, content/items/weapons/*.py
 
 QUESTIONS?
 ==========

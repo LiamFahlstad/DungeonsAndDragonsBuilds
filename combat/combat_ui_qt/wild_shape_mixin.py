@@ -16,9 +16,7 @@ the player log's replay keeps a Druid in their form into the next encounter.
 from PyQt6.QtGui import QCursor
 from PyQt6.QtWidgets import QMenu
 
-from character_content.features.class_features.druid.wild_shape_forms import (
-    wild_shape_temp_hp,
-)
+from content.features.class_features.druid.wild_shape_forms import wild_shape_temp_hp
 from combat.definitions import Action
 from combat.effects.active_effects import note_origin
 from combat.fight.wild_shape import (

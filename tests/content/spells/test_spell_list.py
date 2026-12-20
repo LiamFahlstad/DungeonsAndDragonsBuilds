@@ -1,5 +1,5 @@
 """SpellList and the named lists (engine/spells/spell_list.py,
-character_content/spells/lists.py), from Notes/spell-identity-plan.md. Until
+content/spells/lists.py), from Notes/spell-identity-plan.md. Until
 its step 6 these tests also compared every list with the generated enum of
 SpellLists.py that it replaced.
 """
@@ -7,9 +7,8 @@ SpellLists.py that it replaced.
 import pytest
 
 from rules.classes import CharacterClass
-from character_content.spells import lists
-from character_content.spells import spell_classes as Spells
-from character_content.spells.spell_factory import ClassSpell
+from content.spells import lists, spell_classes as Spells
+from content.spells.spell_factory import ClassSpell
 from engine.spells.spell_enums import School
 from engine.spells.spell_list import SpellList
 

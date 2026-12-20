@@ -1,6 +1,6 @@
 ---
 name: combat-effects
-description: Combat effects - what a spell or feature does in a fight (saving throw or attack roll, which ability, damage dice and types, half on a save, a condition or badge and how long it lasts, what the badge does while it's on, upcasting, cantrip scaling, healing, Temporary Hit Points, a use that casts a spell, when it's used by itself (its trigger - on a hit, as its owner is hit, drops to 0, rolls Initiative, fails a save - or why it has none), or nothing to apply at all), written as CombatEffect objects in the spell's class (character_content/spells/spell_classes) or the feature's class (its combat_effects() method), and used by the combat UI's Custom Effect picker instead of reading the rules text. The same CombatEffect model monster abilities use. Holds the format, the design principles, the rubric for each field and for features, and a script that checks every spell's and party feature's effects, lists spells without them (by level, class or campaign) and a party's features still read from their text, gives a coverage line per campaign, reports notes repeated often enough to be a missing field, lists notes about a stat (AC, a defense, Speed, Hit Point maximum, size) and whether a badge's modifier counts it, lists party features whose Trigger has no triggered row and no stated reason, drafts spells' effects from the text as Python for review, writes reviewed drafts into each spell's class and compares them with the text reading. Use when adding, reviewing or fixing a spell's or feature's combat effects, when a spell or feature fills the Custom Effect form wrongly, when a campaign's spells or features should be checked, or when someone asks why a picker row says "Read from its rules text".
+description: Combat effects - what a spell or feature does in a fight (saving throw or attack roll, which ability, damage dice and types, half on a save, a condition or badge and how long it lasts, what the badge does while it's on, upcasting, cantrip scaling, healing, Temporary Hit Points, a use that casts a spell, when it's used by itself (its trigger - on a hit, as its owner is hit, drops to 0, rolls Initiative, fails a save - or why it has none), or nothing to apply at all), written as CombatEffect objects in the spell's class (content/spells/spell_classes) or the feature's class (its combat_effects() method), and used by the combat UI's Custom Effect picker instead of reading the rules text. The same CombatEffect model monster abilities use. Holds the format, the design principles, the rubric for each field and for features, and a script that checks every spell's and party feature's effects, lists spells without them (by level, class or campaign) and a party's features still read from their text, gives a coverage line per campaign, reports notes repeated often enough to be a missing field, lists notes about a stat (AC, a defense, Speed, Hit Point maximum, size) and whether a badge's modifier counts it, lists party features whose Trigger has no triggered row and no stated reason, drafts spells' effects from the text as Python for review, writes reviewed drafts into each spell's class and compares them with the text reading. Use when adding, reviewing or fixing a spell's or feature's combat effects, when a spell or feature fills the Custom Effect form wrongly, when a campaign's spells or features should be checked, or when someone asks why a picker row says "Read from its rules text".
 ---
 
 # Combat effects (spells and features)
@@ -44,7 +44,7 @@ draft gets sent back:
 
 ## Where they live
 
-In the spell's **class**, `character_content/spells/spell_classes/<level>.py`
+In the spell's **class**, `content/spells/spell_classes/<level>.py`
 (`cantrips.py`, `level1.py`, ...; see `engine/spells/class_spell.py`):
 
 ```python
@@ -76,7 +76,7 @@ is "not described yet" and is read from its text.
 
 **Every spell is a class** (since 2026-11-09). A spell scraped since, a
 record with no class yet, isn't converted by hand: `add` turns it into a
-class (with `character_content/spells/spell_class_converter.py`, which checks
+class (with `content/spells/spell_class_converter.py`, which checks
 the class says what the record said) and gives it your effects. One the
 converter can't write (a malformed record) is refused, and `todo` says why;
 its record wants a scraper fix. There is no JSON for combat effects any

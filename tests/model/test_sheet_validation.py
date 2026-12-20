@@ -9,7 +9,7 @@ import pytest
 from builds.test_characters.spell_slot_test_wizard5 import (
     SpellSlotTestWizard5CharacterBuilder,
 )
-from character_content.items import armor, items
+from content.items import armor, gear
 from engine.character.character import Character
 
 
@@ -21,10 +21,10 @@ def wizard():
 
 def attunement_items(n, is_wearing=True):
     classes = [
-        items.RingOfIntellect,
-        items.CloakOfProtection,
-        items.BracersOfArchery,
-        items.GauntletsOfStrength,
+        gear.RingOfIntellect,
+        gear.CloakOfProtection,
+        gear.BracersOfArchery,
+        gear.GauntletsOfStrength,
     ]
     return [cls(is_wearing=is_wearing) for cls in classes[:n]]
 
@@ -62,5 +62,5 @@ class TestAttunementLimit:
     def test_unworn_items_not_attuned(self, wizard):
         for item in attunement_items(3):
             wizard.add_item(item)
-        wizard.add_item(items.GauntletsOfStrength(is_wearing=False))
+        wizard.add_item(gear.GauntletsOfStrength(is_wearing=False))
         Character(wizard).validate()

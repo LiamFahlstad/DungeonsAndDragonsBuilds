@@ -1118,7 +1118,7 @@ are the two renamed modules, and `WildShape.py` is merged into
 `Fight/wild_shape.py` (form first, then the fight's part, one docstring
 saying both, by `merge_wild_shape.py`). All 61 definitions of the four
 old files have an identical AST. 51 importers rewritten; the paths in 19
-docstrings followed (four in `model/` and `character_content/`).
+docstrings followed (four in `model/` and `content/`).
 `NAME_CLASHES` is empty. The modules that import the merged one
 (`cascade`, `replay`, `rebuild`, `summons`, `damage`, `fight`, `log`)
 import cleanly. Snapshot byte-identical, 4,639 tests pass, the suite
@@ -2620,7 +2620,7 @@ Not in scope (and why): ...
   again; each reads it once into a local.
 - 2026-12-09, R21: Arena Step 7 done, with two changes from its design.
   The weapon table stays a dict, now `dict[type[AbstractWeapon], tuple[int,
-  int]]` keyed by the 16 classes (imported from `character_content.items.
+  int]]` keyed by the 16 classes (imported from `content.items.
   Weapons`), and keeps its name `WEAPON_RANGES_FT`, in `ranges.py`;
   `_table_range` returns the first class the weapon is an instance of.
   That is the same answer as the `__mro__` walk because no class in it is

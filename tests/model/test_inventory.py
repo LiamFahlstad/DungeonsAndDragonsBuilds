@@ -9,7 +9,7 @@ import pytest
 
 from builds.starting_equipment import set_starting_equipment
 from engine.character.inventory import Bought, Inventory
-from character_content.items import armor, items, packs, weapons
+from content.items import armor, gear, packs, weapons
 from rules.classes import CharacterClass
 
 
@@ -92,7 +92,7 @@ class TestGold:
         # Two potions at 50 GP each.
         inventory = fighter_inventory()
         inventory.add_adventuring_gear(
-            "Shop", items=[(Bought(items.PotionOfHealing()), 2)]
+            "Shop", items=[(Bought(gear.PotionOfHealing()), 2)]
         )
         assert inventory.current_gold == 155 - 100
 
@@ -142,22 +142,22 @@ class TestDropAndConsume:
         assert inventory.get_starting_item(weapons.Dagger) is starting.weapons[0]
 
     def test_consume_across_entries(self):
-        inventory = fighter_inventory(items=[(items.PotionOfHealing(), 2)])
-        inventory.add_adventuring_gear("Loot", items=[(items.PotionOfHealing(), 3)])
-        inventory.consume_item(items.PotionOfHealing, 3)
+        inventory = fighter_inventory(items=[(gear.PotionOfHealing(), 2)])
+        inventory.add_adventuring_gear("Loot", items=[(gear.PotionOfHealing(), 3)])
+        inventory.consume_item(gear.PotionOfHealing, 3)
         assert [q for _, q in inventory.items] == [2]
         starting = inventory.starting_equipment_entry
         assert starting is not None
         assert starting.items == []
 
     def test_consume_more_than_owned_raises(self):
-        inventory = fighter_inventory(items=[(items.PotionOfHealing(), 1)])
+        inventory = fighter_inventory(items=[(gear.PotionOfHealing(), 1)])
         with pytest.raises(ValueError):
-            inventory.consume_item(items.PotionOfHealing, 2)
+            inventory.consume_item(gear.PotionOfHealing, 2)
 
     def test_items_merge_same_type_across_entries(self):
-        inventory = fighter_inventory(items=[(items.Torch(), 5)])
-        inventory.add_adventuring_gear("Loot", items=[(items.Torch(), 3)])
+        inventory = fighter_inventory(items=[(gear.Torch(), 5)])
+        inventory.add_adventuring_gear("Loot", items=[(gear.Torch(), 3)])
         assert [q for _, q in inventory.items] == [8]
 
 
@@ -176,9 +176,9 @@ class TestMisuseIsRejected:
 
     @pytest.mark.parametrize("quantity", [0, -1])
     def test_consume_non_positive_quantity(self, quantity):
-        inventory = fighter_inventory(items=[(items.PotionOfHealing(), 2)])
+        inventory = fighter_inventory(items=[(gear.PotionOfHealing(), 2)])
         with pytest.raises(ValueError, match="positive"):
-            inventory.consume_item(items.PotionOfHealing, quantity)
+            inventory.consume_item(gear.PotionOfHealing, quantity)
 
 
 class TestCopy:
@@ -203,7 +203,7 @@ class TestCopy:
 class TestOtherEquipment:
     def test_direct_adds_share_one_other_equipment_entry(self):
         inventory = fighter_inventory()
-        sword, torch = weapons.Longsword(), items.Torch()
+        sword, torch = weapons.Longsword(), gear.Torch()
         inventory.add_weapon(sword)
         inventory.add_item(torch, 2)
         other = inventory.equipment_entries[-1]

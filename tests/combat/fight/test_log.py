@@ -4,7 +4,7 @@ a fight, a log's combatants taken back into one, a saved fight continued on
 the turn it stopped at, and the party replayed from recorded actions (with
 Bloodied kept in step silently, Rules Glossary: Bloodied)."""
 
-from character_content.spells.spell_factory import SpellFactory
+from content.spells.spell_factory import SpellFactory
 from combat.arena.arena import ArenaSettings
 from combat.definitions import Action, Phase
 from combat.fight.encounter_log import (

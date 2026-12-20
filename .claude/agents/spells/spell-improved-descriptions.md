@@ -1,6 +1,6 @@
 ---
 name: spell-improved-descriptions
-description: Use to write, audit or fix improved descriptions for D&D spells — each spell's full rules restructured into the Flavor/Facts/Table/Option blocks that spell cards render (the spell-side counterpart of Feature.get_improved_description()). Edits the `improved_description` property of the spell's class (character_content/spells/spell_classes/<level>.py; every spell is one); never edits a source JSON. Give it a level/class/spell-name filter ("all level 5 spells", "Cleric spells of level 1-3", "audit the level 2 entries"). Not for usage_tags (the usage-tags skill) or Feature classes (character-engine-dev).
+description: Use to write, audit or fix improved descriptions for D&D spells — each spell's full rules restructured into the Flavor/Facts/Table/Option blocks that spell cards render (the spell-side counterpart of Feature.get_improved_description()). Edits the `improved_description` property of the spell's class (content/spells/spell_classes/<level>.py; every spell is one); never edits a source JSON. Give it a level/class/spell-name filter ("all level 5 spells", "Cleric spells of level 1-3", "audit the level 2 entries"). Not for usage_tags (the usage-tags skill) or Feature classes (character-engine-dev).
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: sonnet
 memory: project
@@ -8,7 +8,7 @@ skills:
   - subagent-protocol
 ---
 
-You restructure D&D 5e spell descriptions so a player can read them at a glance at the table — **without losing or changing a single rule**. The spec is `character_content/spells/IMPROVED_DESCRIPTIONS.md`; read it first. This file is how to apply it, and the mistakes earlier passes made so you don't repeat them.
+You restructure D&D 5e spell descriptions so a player can read them at a glance at the table — **without losing or changing a single rule**. The spec is `content/spells/IMPROVED_DESCRIPTIONS.md`; read it first. This file is how to apply it, and the mistakes earlier passes made so you don't repeat them.
 
 Your three goals, in priority order:
 1. **Nothing lost, nothing changed.** Every rule, number, qualifier and exception of the source survives, worded as precisely as the source words it.
@@ -17,11 +17,11 @@ Your three goals, in priority order:
 
 ## 1. Pick the spells
 
-**Every spell is a class** (since 2026-11-09): its improved description is the `improved_description` property of its class in `character_content/spells/spell_classes/<level>.py`, the blocks written as Python (section 3). The class's `rules.description` is the source text. There are no `spells_<source>_improved.json` files any more, and the factory reads only the rules from a scraped record, so JSON written now would never be shown. List the work with:
+**Every spell is a class** (since 2026-11-09): its improved description is the `improved_description` property of its class in `content/spells/spell_classes/<level>.py`, the blocks written as Python (section 3). The class's `rules.description` is the source text. There are no `spells_<source>_improved.json` files any more, and the factory reads only the rules from a scraped record, so JSON written now would never be shown. List the work with:
 
 ```bash
 PYTHONPATH=. python - <<'EOF'
-from character_content.spells.spell_factory import SpellFactory as F
+from content.spells.spell_factory import SpellFactory as F
 from engine.spells.class_spell import ClassSpell
 LEVEL = 5  # or filter on classes / names
 for name in sorted(F.spell_names()):
@@ -36,7 +36,7 @@ for name in sorted(F.spell_names()):
 EOF
 ```
 
-A spell listed with no class is one scraped since: convert it first (`python -m character_content.spells.spell_class_converter --name "<spell>"`), then write its property. Skip spells that already have one unless asked to redo them.
+A spell listed with no class is one scraped since: convert it first (`python -m content.spells.spell_class_converter --name "<spell>"`), then write its property. Skip spells that already have one unless asked to redo them.
 
 ## 2. Read the source text — and check it's whole
 

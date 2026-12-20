@@ -6,7 +6,7 @@
 > here are historical: `Effects` is now `LedgerWriter`, and the parts live in
 > `engine/ledger/`.
 
-Follow-up to `character_content/temp.plan.md`, whose steps 0–10 are done. That
+Follow-up to `content/temp.plan.md`, whose steps 0–10 are done. That
 pass made `apply()` write-only and every value resolve when it is read. This
 pass fixes what is still unclear or still depends on order:
 
@@ -29,7 +29,7 @@ compares `_stats()`. These other kinds of order are not tested:
 | Order-dependent spot | Where | Effect |
 |---|---|---|
 | Ties in the feature card order | The sheet already sorts each level's cards by `(passive, name)` (`CharacterSheetWriters.py:1228`, and `_sort_features_key` at line 67 for the full sheet), but Python's sort is stable, so ties keep grant order. The level is parsed from the `origin` text (`_feature_level`, line 81) | Step 0 measured it: 53 of 136 builds change under a grant-order shuffle. The causes are two features with the same name on one level (Expertise, Alert, Spell Slots, Tough, Lucky), and extensions nested under a parent, which are listed in the order they were attached |
-| `get_features_by_type(X)[0].extend_feature(child)` | 221 lookups in `character_content/classes/**` (e.g. `BarbarianBase.py:94`); 235 `extend_feature` calls in all | The parent must be granted before the child; if it isn't, the build fails with an `IndexError` |
+| `get_features_by_type(X)[0].extend_feature(child)` | 221 lookups in `content/classes/**` (e.g. `BarbarianBase.py:94`); 235 `extend_feature` calls in all | The parent must be granted before the child; if it isn't, the build fails with an `IndexError` |
 | Conditional lookups: "extend whichever one was granted" | `ClericBase.py:275` (Level 14 checks for `DivineStrike`, then `PotentSpellcasting`), `DruidBase.py:273` | The result depends on what was granted *before* the call, not on the build's choice |
 | Features changed after they are granted, other than by extensions | `PaladinBase.py:145` `get_features_by_type(ChannelDivinity)[0].add_spell("Abjure Foes")` | The same order dependence as extensions, plus a change the cache key can't see (it counts `Character` and `Inventory` changes, not feature changes) |
 | Extensions change a feature after it has been granted | `BaseFeatures.extend_feature` calls a global counter `note_feature_extended()` (`Character.py:61`) to invalidate every cache | A hidden global, and `BaseFeatures` has to import `engine.character.character` at runtime. Extensions live on the feature *instance*, so an instance shared between two characters shares its extensions |
@@ -79,7 +79,7 @@ L3  model/Effects.py      Ledger (all parts, sealed after evaluation, plus the r
                           that combine two parts) + Effects (write-only)
     model/Sources.py      Protocols for content: Effect, GrantedFeature, Gear, ArmorGear
 L4  engine/character/character.py    sources + cached Ledger + query facade (satisfies StatView)
-L5  character_content/, builds/, utils/, combat/
+L5  content/, builds/, utils/, combat/
 ```
 
 - `Model` never imports `CharacterContent`, not even for type hints. It names content only through the `model/Sources.py` Protocols, which features and items satisfy structurally without importing them.

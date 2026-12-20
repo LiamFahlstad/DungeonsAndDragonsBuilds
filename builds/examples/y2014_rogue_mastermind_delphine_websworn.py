@@ -1,9 +1,9 @@
 """Example build: Rogue Mastermind (2014 rules). Demonstrates the subclass up through level 17."""
 
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.base_classes.rogue_base import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.base_classes.rogue_base import (
     RogueLevel1,
     RogueLevel2,
     RogueLevel3,
@@ -22,7 +22,7 @@ from character_content.classes.base_classes.rogue_base import (
     RogueLevel16,
     RogueLevel17,
 )
-from character_content.classes.subclasses_2014.rogue_mastermind import (
+from content.classes.subclasses_2014.rogue_mastermind import (
     RogueMastermindCustomStarterClassArgs,
     RogueMastermindLevel3,
     RogueMastermindLevel9,
@@ -30,20 +30,15 @@ from character_content.classes.subclasses_2014.rogue_mastermind import (
     RogueMastermindLevel17,
 )
 from rules.abilities import Ability, Skill
-from character_content.features.character_feats import (
-    backgrounds,
-    general_feats,
-    origin_feats,
-)
-from character_content.items import armor, weapons
-from character_content.items import items
-from character_content.tool_proficiencies.proficiencies import (
+from content.features.character_feats import backgrounds, general_feats, origin_feats
+from content.items import armor, weapons, gear
+from content.tool_proficiencies import (
     ThievesTools as ThievesToolsProficiency,
     DisguiseKit as DisguiseKitProficiency,
     ForgeryKit as ForgeryKitProficiency,
     PlayingCards,
 )
-from character_content.species import human
+from content.species import human
 from engine.character.ability_scores import StandardArrayAbilityScores
 
 
@@ -89,7 +84,7 @@ def get_starter_class_builder():
             weapons.Shortsword(),
         ],
         items=[
-            (items.ThievesTools(), 1),
+            (gear.ThievesTools(), 1),
         ],
         base_class_level_features=class_builder.BaseClassLevelFeatures(
             base_class_features_by_level={

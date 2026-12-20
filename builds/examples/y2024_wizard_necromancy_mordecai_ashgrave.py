@@ -1,9 +1,9 @@
 """Example build: Wizard Necromancer. Built to character level 20 to exercise every subclass feature."""
 
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.base_classes.wizard_base import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.base_classes.wizard_base import (
     WizardLevel1,
     WizardLevel2,
     WizardLevel3,
@@ -25,7 +25,7 @@ from character_content.classes.base_classes.wizard_base import (
     WizardLevel19,
     WizardLevel20,
 )
-from character_content.classes.subclasses_2024.wizard_necromancer import (
+from content.classes.subclasses_2024.wizard_necromancer import (
     WizardNecromancerCustomStarterClassArgs,
     WizardNecromancerLevel3,
     WizardNecromancerLevel5,
@@ -40,16 +40,16 @@ from character_content.classes.subclasses_2024.wizard_necromancer import (
     WizardNecromancerLevel17,
 )
 from rules.abilities import Ability, Skill
-from character_content.features.character_feats import (
+from content.features.character_feats import (
     backgrounds,
     epic_boon,
     general_feats,
     origin_feats,
 )
-from character_content.items import weapons
-from character_content.species import human
+from content.items import weapons
+from content.species import human
 from engine.character.ability_scores import StandardArrayAbilityScores
-from character_content.spells import spell_classes as Spells
+from content.spells import spell_classes as Spells
 
 
 def get_starter_class_builder():

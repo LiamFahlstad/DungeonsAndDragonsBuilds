@@ -90,7 +90,7 @@ gold never do: they're plain lists in the bag that `Character` reads directly.
 
 ## One feature, start to finish: an Elf's Darkvision
 
-**Build.** In [character_content/species/elf.py](../character_content/species/elf.py):
+**Build.** In [content/species/elf.py](../content/species/elf.py):
 
 ```python
 data.add_feature(ElfFeatures.Darkvision(60))
@@ -230,7 +230,7 @@ them:
 |---|---|
 | Private ledger, no seal *(part 12)* | `ledger` became `_ledger`. `Recorder`, `@records` and `SealedError` are gone, and `Character` gained the listing queries the sheet needed. |
 | Duplicate methods *(part 12 + after)* | `get_level_for_class`, `get_spell_slots`, `get_spell_casting_ability` and `get_base_speed` are gone. `CharacterView` reads the `base_speed` property. |
-| Privacy test covers everything *(after part 12)* | `test_nothing_outside_the_model_reaches_into_the_record` scans every folder except `engine/` and `tests/`, not just `character_content/`. |
+| Privacy test covers everything *(after part 12)* | `test_nothing_outside_the_model_reaches_into_the_record` scans every folder except `engine/` and `tests/`, not just `content/`. |
 | S1: clear names | `Effects` → `LedgerWriter`, so `Effect` and the pen are no longer one letter apart. `Ledger` and `LedgerWriter` each have their own file. Builders call a `CharacterSources` `sources`, so `data` always means a `Grants`. |
 | S3: automatic labels | Each effect gets its own `LedgerWriter`, labeled with `effect.name`. The `source`/`reason` parameters are gone from the pen and from the Improvements (87 call sites). `add_carrying_capacity_bonus` no longer has its arguments backwards. Speed, AC, HP, initiative and saving-throw bonuses are now labeled too. Fighting styles got a `name`. Every rendered page is byte-identical to before. |
 | S5: `engine/ledger/` | The 17 notebook sections, `Bonuses`, `Ledger` and `LedgerWriter` moved into `engine/ledger/`. The layering rule for sections now finds them from the folder, so a new section is checked automatically. |

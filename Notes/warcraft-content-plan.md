@@ -15,9 +15,9 @@ The Warcraft feats (Clearcasting, Hot Streak, ...) were already implemented, so 
 
 ## 1. Species
 
-- [x] **Scrape the text.** There's no species scraper. A scratch script rendered the 16 pages with `scrapers/wikidot_page_renderer.py` and appended them to `character_content/species/species.txt` as a new `WARCRAFT SPECIES (World of Warcraft)` section, in the format the other sections use.
+- [x] **Scrape the text.** There's no species scraper. A scratch script rendered the 16 pages with `scrapers/wikidot_page_renderer.py` and appended them to `content/species/species.txt` as a new `WARCRAFT SPECIES (World of Warcraft)` section, in the format the other sections use.
 - [x] **Check the spells they grant.** Every cantrip and lineage spell already exists as a spell class (Arcane Pulse, Entropic Embrace, Mind Sliver, Thorn Whip, Spike Growth, ...).
-- [x] **Implement them** with two `character-engine-dev` agents in parallel, on disjoint species. Each species is a builder `character_content/species/<Name>.py` plus `character_content/features/species_features/<Name>Features.py`. The Character Creator registry finds them by scanning the folder. File names follow the baseline's rule: `DwarfWarcraft`, `ElfWarcraft`, `GnomeWarcraft`, `HumanWarcraft`, `OrcWarcraft`.
+- [x] **Implement them** with two `character-engine-dev` agents in parallel, on disjoint species. Each species is a builder `content/species/<Name>.py` plus `content/features/species_features/<Name>Features.py`. The Character Creator registry finds them by scanning the folder. File names follow the baseline's rule: `DwarfWarcraft`, `ElfWarcraft`, `GnomeWarcraft`, `HumanWarcraft`, `OrcWarcraft`.
   - A: Dracthyr, Draenei, Dwarf (Warcraft), Earthen, Elf (Warcraft), Forsaken, Gnome (Warcraft), Goblin
   - B: Haranir, Human (Warcraft), Orc (Warcraft), Pandaren, Tauren, Troll, Vulpera, Worgen
   - Done. Dwarf, Human and Orc (Warcraft) reuse the Player's Handbook features (word-for-word text), and the Warcraft Elf and Gnome reuse the shared ones. A 17th builder, **Mechagnome**, is in `GnomeWarcraft.py`: it's on the Gnome (Warcraft) page with its own trait list. Verified: only new files changed, no off-limits path changed, everything compiles and imports, and there are no house-rule findings.

@@ -17,10 +17,10 @@ from typing import Any
 
 import pytest
 
-from character_content.items.weapons.magic import MarksmansLongbow
-from character_content.items.weapons.martial_melee import Glaive, Longsword
-from character_content.items.weapons.ranged import Longbow
-from character_content.items.weapons.simple_melee import Dagger
+from content.items.weapons.magic import MarksmansLongbow
+from content.items.weapons.martial_melee import Glaive, Longsword
+from content.items.weapons.ranged import Longbow
+from content.items.weapons.simple_melee import Dagger
 from combat.arena.arena import ArenaSettings
 from combat.arena.ranges import (
     NO_RANGE_CHECK,

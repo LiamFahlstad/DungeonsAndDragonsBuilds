@@ -21,7 +21,7 @@ class AbstractArmor(Item, ABC):
     - `improvements=[...]` (list[CharacterImprovement], defined in engine.features.improvements):
       character-affecting effects, applied to the wearer's stat block while
       worn - e.g. DragonscalePlate granting +1 Constitution, the same
-      mechanism RingOfIntellect uses in character_content.items.items.
+      mechanism RingOfIntellect uses in content.items.gear.
     - `armor_improvements=[...]` (list[ItemImprovement], defined below and in
       engine.features.improvements): typically an ArmorImprovement - an
       armor-only effect that modifies the armor itself (AC, ability used for

@@ -1,9 +1,9 @@
 """Example build: Fighter Eldritch Knight. Adapted from an optimized reference build to demonstrate this subclass."""
 
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.base_classes.fighter_base import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.base_classes.fighter_base import (
     FighterLevel1,
     FighterLevel2,
     FighterLevel3,
@@ -23,7 +23,7 @@ from character_content.classes.base_classes.fighter_base import (
     FighterLevel17,
     FighterLevel18,
 )
-from character_content.classes.subclasses_2024.fighter_eldritch_knight import (
+from content.classes.subclasses_2024.fighter_eldritch_knight import (
     FighterEldritchKnightCustomStarterClassArgs,
     FighterEldritchKnightLevel3,
     FighterEldritchKnightLevel7,
@@ -32,14 +32,10 @@ from character_content.classes.subclasses_2024.fighter_eldritch_knight import (
     FighterEldritchKnightLevel18,
 )
 from rules.abilities import Ability, Skill
-from character_content.features.character_feats import (
-    backgrounds,
-    general_feats,
-    origin_feats,
-)
-from character_content.features.combat_features import fighting_styles
-from character_content.items import armor, weapons
-from character_content.species import dwarf
+from content.features.character_feats import backgrounds, general_feats, origin_feats
+from content.features.combat_features import fighting_styles
+from content.items import armor, weapons
+from content.species import dwarf
 from engine.character.ability_scores import StandardArrayAbilityScores
 
 

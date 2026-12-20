@@ -1,9 +1,9 @@
 """Example build: Bard College of Whispers (2014 rules). Demonstrates the subclass up through level 14."""
 
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.base_classes.bard_base import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.base_classes.bard_base import (
     BardLevel1,
     BardLevel2,
     BardLevel3,
@@ -19,25 +19,19 @@ from character_content.classes.base_classes.bard_base import (
     BardLevel13,
     BardLevel14,
 )
-from character_content.classes.subclasses_2014.bard_whispers import (
+from content.classes.subclasses_2014.bard_whispers import (
     BardWhispersCustomStarterClassArgs,
     BardWhispersLevel3,
     BardWhispersLevel6,
     BardWhispersLevel14,
 )
 from rules.abilities import Ability, Skill
-from character_content.features.character_feats import (
-    backgrounds,
-    general_feats,
-    origin_feats,
-)
-from character_content.features.character_feats import (
-    origin_feats as SpeciesOriginFeats,
-)
-from character_content.species import human
+from content.features.character_feats import backgrounds, general_feats, origin_feats
+from content.features.character_feats import origin_feats as SpeciesOriginFeats
+from content.species import human
 from engine.character.ability_scores import StandardArrayAbilityScores
-from character_content.tool_proficiencies.proficiencies import Dulcimer, Lyre, Viol
-from character_content.spells import spell_classes as Spells
+from content.tool_proficiencies import Dulcimer, Lyre, Viol
+from content.spells import spell_classes as Spells
 
 
 def get_starter_class_builder():

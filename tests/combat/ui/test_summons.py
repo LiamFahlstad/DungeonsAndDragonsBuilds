@@ -19,7 +19,7 @@ import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
 import combat.logs.player_log as PlayerLog
-from character_content.features.subclass_features.artificer.artificer_reanimator_features import (
+from content.features.subclass_features.artificer.artificer_reanimator_features import (
     ReanimatedCompanion,
 )
 from combat.combat_ui_qt import CombatAppQt

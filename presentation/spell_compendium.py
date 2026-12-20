@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from character_content.spells.spell_factory import SpellFactory
+from content.spells.spell_factory import SpellFactory
 from presentation.feature_cards import IMPROVED_DESCRIPTION_CSS
 from presentation.spell_cards import (
     SPELL_CARD_CSS,
@@ -19,7 +19,7 @@ from presentation.spell_cards import (
 )
 from presentation import html
 
-OUTPUT_HTML = "character_content/spells/AllSpells.html"
+OUTPUT_HTML = "content/spells/AllSpells.html"
 
 
 def _get_css_style() -> str:

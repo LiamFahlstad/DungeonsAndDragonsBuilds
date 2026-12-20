@@ -1,5 +1,5 @@
 """
-Class features under character_content/features/class_features for the classes NOT
+Class features under content/features/class_features for the classes NOT
 covered by tests/content/features/test_class_features.py: Fighter, Rogue, Sorcerer, Warlock,
 Wizard, Druid, Artificer, and (lightly) Psion.
 
@@ -27,17 +27,17 @@ any numeric progression.
 from rules.dice import Dice, Die
 import pytest
 
-from character_content.features.class_features.artificer import artificer_features
-from character_content.features.class_features.cleric import cleric_features
-from character_content.features.class_features.paladin import paladin_features
-from character_content.features.class_features.ranger import ranger_features
-from character_content.features.class_features.druid import druid_features
-from character_content.features.class_features.fighter import fighter_features
-from character_content.features.class_features.psion import psion_features
-from character_content.features.class_features.rogue import rogue_features
-from character_content.features.class_features.sorcerer import sorcerer_features
-from character_content.features.class_features.warlock import warlock_features
-from character_content.features.class_features.wizard import wizard_features
+from content.features.class_features.artificer import artificer_features
+from content.features.class_features.cleric import cleric_features
+from content.features.class_features.paladin import paladin_features
+from content.features.class_features.ranger import ranger_features
+from content.features.class_features.druid import druid_features
+from content.features.class_features.fighter import fighter_features
+from content.features.class_features.psion import psion_features
+from content.features.class_features.rogue import rogue_features
+from content.features.class_features.sorcerer import sorcerer_features
+from content.features.class_features.warlock import warlock_features
+from content.features.class_features.wizard import wizard_features
 from engine.features.feature import RegainedOn
 from engine.features.improvements import SkillProficiency
 from rules.abilities import Ability, Skill

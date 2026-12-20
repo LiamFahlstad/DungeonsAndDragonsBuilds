@@ -16,21 +16,21 @@ with the cane (1) and the pocket watch (1, his arcane focus). No armor.
 """
 
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.base_classes.sorcerer_base import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.base_classes.sorcerer_base import (
     SorcererLevel1,
     SorcererLevel2,
     SorcererLevel3,
 )
-from character_content.classes.subclasses_2024.sorcerer_clockwork import (
+from content.classes.subclasses_2024.sorcerer_clockwork import (
     SorcererClockworkCustomStarterClassArgs,
     SorcererClockworkLevel3,
 )
-from character_content.features.character_feats import backgrounds, origin_feats
-from character_content.items import items, weapons
-from character_content.species import human
-from character_content.spells import spell_classes as Spells
+from content.features.character_feats import backgrounds, origin_feats
+from content.items import gear, weapons
+from content.species import human
+from content.spells import spell_classes as Spells
 from rules.abilities import Ability, Skill
 from engine.character.ability_scores import StandardArrayAbilityScores
 from engine.items.item_improvements import Reskin
@@ -84,7 +84,7 @@ def get_starter_class_builder():
         ],
         items=[
             # His father's pocket watch, ticking again: his arcane focus.
-            (items.ArcaneFocus(), 1),
+            (gear.ArcaneFocus(), 1),
         ],
         base_class_level_features=class_builder.BaseClassLevelFeatures(
             base_class_features_by_level={

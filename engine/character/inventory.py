@@ -2,7 +2,7 @@
 gear picked up over time, and dropping items.
 
 Part of the Character model (engine/character/character.py), so it imports nothing
-from character_content - armor, weapons and items are the base classes in
+from content - armor, weapons and items are the base classes in
 engine/items/.
 CharacterBuilder seeds an Inventory (builds/starting_equipment.py builds the
 Starting Equipment entry) and delegates add_adventuring_gear/drop_item/

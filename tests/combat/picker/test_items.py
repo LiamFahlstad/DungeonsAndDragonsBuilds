@@ -5,7 +5,7 @@ dialog's picker. Drinking a potion takes a Bonus Action (2024 rules); its
 count stays on the sheet.
 
 Expected values are the rules text of the repo's own potions
-(character_content/items/items/potions.py):
+(content/items/gear/potions.py):
 
 - Potion of Healing: "You regain 2d4 + 2 Hit Points"; Greater 4d4 + 4,
   Superior 8d4 + 8, Supreme 10d4 + 20.
@@ -26,8 +26,8 @@ from PyQt6.QtWidgets import QDialog, QMessageBox
 from builds.characters.y2024_monk_elements_kivi_jatti import (
     Y2024MonkElementsKiviJattiCharacterBuilder as Kivi,
 )
-from character_content.items.items import potions
-from character_content.items.items.potions import USED_UP
+from content.items.gear import potions
+from content.items.gear.potions import USED_UP
 from combat.definitions import ActionCost
 from combat.fight.picker.effect_options import FEATURES, effect_options
 from combat.fight.picked import picked_effect

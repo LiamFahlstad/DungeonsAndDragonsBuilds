@@ -23,8 +23,8 @@ from builds.test_characters.spell_slot_test_wizard3_warlock3 import (
 from builds.test_characters.spell_slot_test_wizard5 import (
     SpellSlotTestWizard5CharacterBuilder,
 )
-from character_content.features.combat_features import fighting_styles
-from character_content.items import items, weapons
+from content.features.combat_features import fighting_styles
+from content.items import gear, weapons
 from rules.abilities import Ability, Skill
 from rules.classes import CharacterClass
 
@@ -205,7 +205,7 @@ class TestRebuildIsIdempotent:
         data = SpellSlotTestPaladin5CharacterBuilder().build()
         before = data.validate().get_ability_score(Ability.STRENGTH)
         sources = data.sources
-        sources.add_item(items.Torch(), 1)
+        sources.add_item(gear.Torch(), 1)
         after = Character(sources).validate().get_ability_score(Ability.STRENGTH)
         assert after == before
 
@@ -213,7 +213,7 @@ class TestRebuildIsIdempotent:
         # Gear dropped from the builder after a build, or added to a built
         # character's sources, never reaches the other.
         builder = SpellSlotTestPaladin5CharacterBuilder()
-        torch = items.Torch()
+        torch = gear.Torch()
         builder.add_adventuring_gear("Loot", items=[(torch, 1)])
         first = builder.build()
         builder.drop_item(torch)
@@ -229,6 +229,6 @@ class TestRebuildIsIdempotent:
         sources.add_weapon(bow)
         sources.add_fighting_style(fighting_styles.Archery())
         Character(sources).validate()
-        sources.add_item(items.Torch(), 1)
+        sources.add_item(gear.Torch(), 1)
         character = Character(sources).validate()
         assert sum(b for b, _ in bow.get_attack_roll_bonuses(character)) == 2

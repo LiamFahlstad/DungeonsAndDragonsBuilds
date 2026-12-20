@@ -187,7 +187,7 @@ class SpellsMixin(CombatWindowState):
         """Every spell in the game, by level then name, read once (Cast Spell
         and the Custom Effect dialog's picker both list them)."""
         if self._spells_cache is None:
-            from character_content.spells.spell_factory import SpellFactory
+            from content.spells.spell_factory import SpellFactory
 
             self._spells_cache = sorted(
                 SpellFactory.all_spells(), key=lambda s: (s.level, s.name)

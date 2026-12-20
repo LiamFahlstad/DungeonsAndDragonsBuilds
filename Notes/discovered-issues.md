@@ -29,7 +29,7 @@ should_be_bloodied = hp > 0 and hp <= max_hp / 2. Bloodied.md: 'A creature is Bl
 ### DI-013 · Boon effects that apply only while Bloodied are text only
 - **Status:** open
 - **Area:** character-engine-dev
-- **Where:** `character_content/features/character_feats/epic_boon.py:768`, `character_content/features/character_feats/epic_boon.py:1121`, `character_content/features/character_feats/epic_boon.py:598`
+- **Where:** `content/features/character_feats/epic_boon.py:768`, `content/features/character_feats/epic_boon.py:1121`, `content/features/character_feats/epic_boon.py:598`
 
 The engine has no way to express a resistance or immunity that holds only under a condition. So Boon of Desperate Resilience's resistances and Boon of the Furious Storm's immunity (both only while Bloodied), and Boon of the Night Spirit's resistance (only in dim light or darkness), are left out of the sheet's resistance/immunity lists and appear only in the feature text. Fix: a conditional-defense entry (e.g. 'Resistance to X while Bloodied') that the sheet shows with its condition, and that the combat simulator could apply when Bloodied.
 
@@ -39,7 +39,7 @@ The engine has no way to express a resistance or immunity that holds only under 
 ### DI-016 · No way to add spells to a class's spell list, so Dragonmark 'Spells of the Mark' and Potent Dragonmark's extra slot are text only
 - **Status:** open
 - **Area:** character-engine-dev
-- **Where:** `character_content/features/character_feats/origin_feats.py:_DragonmarkFeat`, `character_content/features/character_feats/general_feats.py:PotentDragonmark`
+- **Where:** `content/features/character_feats/origin_feats.py:_DragonmarkFeat`, `content/features/character_feats/general_feats.py:PotentDragonmark`
 
 Each house Dragonmark feat adds a Spells of the Mark table to the Spellcasting/Pact Magic spell list; the engine has no expanded-spell-list support (2014 Warlock patrons' Expanded Spell List is text only too), so the table is only on the feat card. Potent Dragonmark's 'Dragonmark Preparation' (Spells of the Mark always prepared) and its extra spell slot (half level rounded up, max 5, Short or Long Rest, only for Dragonmark spells) aren't modelled either: the slot is a use box plus a slot-level tile. Fix needs a Model-level hook: a feature declaring extra spells for a class list, and a feature-owned spell slot.
 
@@ -49,7 +49,7 @@ Each house Dragonmark feat adds a Spells of the Mark table to the Spellcasting/P
 ### DI-017 · Feat prerequisites on other feats are not validated (Greater Dragonmarks, Potent Dragonmark, 'Can't have another Dragonmark feat')
 - **Status:** open
 - **Area:** character-engine-dev
-- **Where:** `character_content/features/character_feats/general_feats.py:_GreaterDragonmarkFeat`
+- **Where:** `content/features/character_feats/general_feats.py:_GreaterDragonmarkFeat`
 
 Greater Mark of X requires the Mark of X feat, Potent Dragonmark requires any Dragonmark feat, and a Dragonmark feat forbids a second one. No feat checks another feat's presence (only character level is checked, in constructors), so a build can take a Greater mark without its base mark or two house marks. Could be a validate() rule: each feat declares required/excluded feat types, checked with has_feature after all grants.
 
@@ -60,7 +60,7 @@ Greater Mark of X requires the Mark of X feat, Potent Dragonmark requires any Dr
 ### DI-018 · Senses can't express 'gain Darkvision N, or +M if you already have it' with N != M, nor Darkvision unimpeded by magical Darkness
 - **Status:** open
 - **Area:** character-engine-dev
-- **Where:** `engine/ledger/senses.py:39`, `character_content/features/character_feats/origin_feats.py:1809`, `character_content/features/character_feats/origin_feats.py:1759`
+- **Where:** `engine/ledger/senses.py:39`, `content/features/character_feats/origin_feats.py:1809`, `content/features/character_feats/origin_feats.py:1759`
 
 Shadow Pact: 'You gain Darkvision with a range of 60 feet. If you already have Darkvision, its range increases by 30 feet.' GrantOrExtendSense/add_sense_or_extension uses one amount for both cases, so ShadowPact records GrantSense(DARKVISION, 60): a character with 60 ft Darkvision shows 60 instead of 90 (the card states the +30). Suggested fix: an extension_feet argument, range = max(range_feet, best plain grant + extension_feet). Separately, Infernal Pact's Darkvision 'is unimpeded by magical Darkness' (like Devil's Sight); a sense has only a range, so the senses line shows a plain 'Darkvision 30 ft.' and only the card says it sees through magical Darkness.
 
@@ -70,7 +70,7 @@ Shadow Pact: 'You gain Darkvision with a range of 60 feet. If you already have D
 ### DI-019 · A feat can't grant a spell at a later character level than the one it is taken at
 - **Status:** open
 - **Area:** character-engine-dev
-- **Where:** `character_content/features/character_feats/general_feats.py:3788`, `character_content/features/character_feats/general_feats.py:3857`
+- **Where:** `content/features/character_feats/general_feats.py:3788`, `content/features/character_feats/general_feats.py:3857`
 
 Fey Sentinel ('When you reach character level 5, you also always have the Plant Growth spell prepared') and Fey Tormentor (Bestow Curse at character level 5) gate the extra spell on the constructor's character_level. A feat taken at character level 4 is built with character_level=4 (multiclass-builds skill), so a level 5+ build that took it at 4 never gets Plant Growth/Bestow Curse unless the build passes a later level. The feat's Grants scope is stamped with the feat's level and can't add a grant at a later level. Suggested fix: let Grants add a spell 'from character level N', or give grant_to the build's character level like SpeciesGrants.character_level.
 
@@ -82,7 +82,7 @@ Fey Sentinel ('When you reach character level 5, you also always have the Plant 
 ### DI-022 · Dragonmark/Planar Pact feats: Shadow Weaver use box, duplicated base-class init, no tests
 - **Status:** open
 - **Area:** character-engine-dev
-- **Where:** `character_content/features/character_feats/general_feats.py:4764`, `character_content/features/character_feats/general_feats.py:4312`
+- **Where:** `content/features/character_feats/general_feats.py:4764`, `content/features/character_feats/general_feats.py:4312`
 
 (1) ShadowWeaver._USES (1/Long Rest) is for Create Shadow's free Darkness cast, already on the spell row, but the card's activation is Manipulate Shadow (no limit), so it reads as 'Manipulate Shadow once per Long Rest'; remove _USES like Fey Sentinel/Tormentor. (2) _GreaterPlanarPact.__init__ copies _AbilityScoreFeat.__init__'s validation and calls Feature.__init__ directly, while _GreaterDragonmarkFeat calls super and overwrites usage_tags/activation; give _AbilityScoreFeat.__init__ optional usage_tags/activation and have both call it. (3) No tests for any of the ~40 new feats (e.g. Mark of Passage speed 35, Infernal Bulwark AC 10+Dex+CON with dex14/con16 = 15, Aberrant Anatomy Perception expertise + Blindsight 15, Greater Aberrant Mark rejects non-CON, Fey Sentinel rejects level 3). (4) Optional: literal 8 / 10 instead of SPELL_SAVE_DC_BASE / UNARMORED_AC_BASE at GeneralFeats.py:3935,4507,4540,4688,4750. (5) Greater Aberrant Mark / Greater Mark of Healing change the base feat's recharge but the base card still shows the old one.
 
@@ -92,7 +92,7 @@ Fey Sentinel ('When you reach character level 5, you also always have the Plant 
 ### DI-023 · Improved descriptions of new feats drop 'you can' on optional, use-limited benefits
 - **Status:** open
 - **Area:** character-engine-dev
-- **Where:** `character_content/features/character_feats/epic_boon.py:817`, `character_content/features/character_feats/epic_boon.py:898`, `character_content/features/character_feats/epic_boon.py:939`, `character_content/features/character_feats/epic_boon.py:682`, `character_content/features/character_feats/general_feats.py:4644`, `character_content/features/character_feats/general_feats.py:3819`, `character_content/features/character_feats/origin_feats.py:2413`
+- **Where:** `content/features/character_feats/epic_boon.py:817`, `content/features/character_feats/epic_boon.py:898`, `content/features/character_feats/epic_boon.py:939`, `content/features/character_feats/epic_boon.py:682`, `content/features/character_feats/general_feats.py:4644`, `content/features/character_feats/general_feats.py:3819`, `content/features/character_feats/origin_feats.py:2413`
 
 wrong text (rules-checker, source = each feat's own get_description()). Several new improved descriptions turn an optional, use-limited benefit into one that always happens, so a player reading the card thinks the once-per-turn / once-per-rest use is spent automatically on the first qualifying roll. The branch already fixed this pattern for Grappler and Tavern Brawler ("use both" -> "can use both").
 - EpicBoon.py:817 Boon of Exquisite Radiance, Powerful Radiance: card "use the highest number possible for each damage die"; source "you can instead use the highest number possible ... Once you use this benefit, you can't do so again until you finish a Long Rest."
@@ -110,7 +110,7 @@ Fix: put the choice back in each row ("can use the highest number...", "can rero
 ### DI-024 · Multiclass Monks who don't start as Monk get no Martial Arts die or Dexterity on Unarmed Strike (Kagen shows 1d4 -1 instead of 1d12 +5)
 - **Status:** open
 - **Area:** character-engine-dev
-- **Where:** `character_content/classes/base_classes/monk_base.py:225`, `character_content/features/class_features/monk/monk_features.py:MartialArts`, `builds/characters/y2024_rogue_shadow_monk_kagen_voidstep.py:92`
+- **Where:** `content/classes/base_classes/monk_base.py:225`, `content/features/class_features/monk/monk_features.py:MartialArts`, `builds/characters/y2024_rogue_shadow_monk_kagen_voidstep.py:92`
 
 contradicts (wrong number on a sheet). Source: SourceTexts/ClassTexts/monk.txt:85 "Martial Arts Die. You can roll 1d6 in place of the normal damage of your Unarmed Strike or Monk weapons. This die changes as you gain Monk levels" and :87 "Dexterous Attacks. You can use your Dexterity modifier instead of your Strength modifier for the attack and damage rolls of your Unarmed Strikes and Monk weapons."
 The Martial Arts die and Dexterity reach the Unarmed Strike only through MonkCustomStarterClassArgs.default_equipment (MonkBase.py:225-237); MonkFeatures.MartialArts has no apply() that touches weapons. So a character who doesn't start as Monk keeps the plain 1d1 + Str strike at any Monk level.
@@ -178,7 +178,7 @@ Wild Shape keeps only creature type, HP, Hit Dice, INT/WIS/CHA, class features, 
 ### DI-042 · Combat UI: damage riders on a Wild Shape form's attacks aren't applied
 - **Status:** open
 - **Area:** combat-simulator
-- **Where:** `character_content/features/class_features/druid/druid_features.py`, `character_content/features/subclass_features/druid/druid_moon_features.py`, `combat/combat_ui_qt/turn_panel_mixin.py`
+- **Where:** `content/features/class_features/druid/druid_features.py`, `content/features/subclass_features/druid/druid_moon_features.py`, `combat/combat_ui_qt/turn_panel_mixin.py`
 
 The form's attack buttons roll the stat block's damage only. Not applied: Lunar Radiance (Improved Circle Forms, Moon 6: a form's attacks can deal Radiant instead of their type), Primal Strike (Druid 7: once per turn +1d8 Cold/Fire/Lightning/Thunder on a hit with a Beast form's attack; 2d8 from 15) and Improved Lunar Radiance (Lunar Form, Moon 10: once per turn +2d10 Radiant). The GM must remember and add them by hand. Fix: let a feature declare a rider for form attacks (type swap or extra dice, once per turn) and offer it on the turn column's buttons while current_form(char) is set.
 
@@ -188,7 +188,7 @@ The form's attack buttons roll the stat block's damage only. Not applied: Lunar 
 ### DI-052 · 2024 spell usage_tags that don't match the spell text (heal on polymorph spells, control on Find Steed); Conjure X summon tags inconsistent
 - **Status:** open
 - **Area:** character-engine
-- **Where:** `character_content/spells/spells_dnd2024_extended.json`
+- **Where:** `content/spells/spells_dnd2024_extended.json`
 
 Several 2024 spells carry usage_tags their own text doesn't support, all looking like one bad batch: Find Steed ['control'], Simulacrum ['heal'], True Polymorph ['heal'], Polymorph ['heal'], Shapechange ['heal'], Animal Shapes ['heal'], Astral Projection ['heal'], Alter Self ['damage'], Conjure Celestial ['heal'] (it also deals damage). Separately, 2024 Conjure Animals is tagged summon (an area of spirits) while the same-shaped 2024 Conjure Celestial, Conjure Constructs, Conjure Elemental, Conjure Fey, Conjure Minor Elementals and Conjure Woodland Beings are not. Found during summon-framework S4.1, which only added summon tags; re-tag through the usage-tags skill.
 
@@ -231,7 +231,7 @@ Since S2.11, summons carry summon_source + summon_spec, so new logs are fine. A 
 ### DI-057 · Summon plan: S4.5/S4.7 need Monster Manual stat blocks that CharacterContent can't import
 - **Status:** open
 - **Area:** character-engine-dev
-- **Where:** `character_content/summons/spell_summons.py`, `tests/codebase/test_layering.py`, `Notes/summon-framework-plan.md (S4.5, S4.7, S3.7)`
+- **Where:** `content/spells/spell_summons.py`, `tests/codebase/test_layering.py`, `Notes/summon-framework-plan.md (S4.5, S4.7, S3.7)`
 
 tests/codebase/test_layering.py lets content import only core/helpers/records/model/content, and forbids lazy imports that hide a cycle. So the SPELL_SUMMONS entries for Find Familiar (CR 0 beasts), Animate Dead and Fungal Infestation (Skeleton/Zombie), Create Undead, Danse Macabre etc. can't build their stat blocks from combat.monsters. Decide before S4.5 where they come from: handed in by the build as Wild Shape's CreatureForm callables are, or the needed stat blocks moved into a lower layer. Also: an entry must not import a content module that imports SpellFactory (today only CharacterFeats/EpicBoon.py), or Spell.py's import of the registry becomes a cycle.
 
@@ -263,18 +263,18 @@ The Custom Effect dialog's slot box is both the cost and the upcast level. A row
 ### DI-089 · A subclass can't replace a base-class feature or the level-2 Fighting Style choice (Demon Hunter: Improved Spectral Sight vs Feral Senses, Void Warrior)
 - **Status:** open
 - **Area:** character-engine-dev
-- **Where:** `character_content/classes/subclasses_2024/ranger_demon_hunter.py`, `character_content/classes/base_classes/ranger_base.py`
+- **Where:** `content/classes/subclasses_2024/ranger_demon_hunter.py`, `content/classes/base_classes/ranger_base.py`
 
 Ranger Demon Hunter's Improved Spectral Sight (level 18) says 'This feature replaces the Ranger's Feral Senses feature', but RangerLevel18 always grants FeralSenses and Grants has no way to remove or suppress a base-class feature, so the sheet shows Blindsight 30 (Feral Senses) next to Truesight 30. Likewise the Demon Hunter's Void Warrior (two Warlock cantrips, Wisdom) is an alternative to the level-2 Fighting Style feat, but RangerLevel2.fighting_style is a required FightingStyle, so Void Warrior is only a description card (same for Paladin Blessed Warrior / Ranger Druidic Warrior). Fix: a declared 'replaces=' on subclass grants (or a suppression list the base level checks), and an optional cantrip-pair alternative for the level-2 Fighting Style.
 
 **History**
 - 2026-11-14 subclass-implementer: found
-- 2026-11-14 subclass-implementer: Oath of the Ebon Blade (character_content/classes/subclasses_2024/paladin_ebon_blade.py) hits this four times: Death Coil replaces Lay On Hands, Runic Smite replaces Paladin's Smite, Runic Strikes replaces Radiant Strikes, Improved Death Coil replaces Restoring Touch. The base features stay on the sheet beside them; each replacing card says what it replaces. Holy's Infusion of Light/Beacon of Light still reference Lay On Hands, which is fine.
+- 2026-11-14 subclass-implementer: Oath of the Ebon Blade (content/classes/subclasses_2024/paladin_ebon_blade.py) hits this four times: Death Coil replaces Lay On Hands, Runic Smite replaces Paladin's Smite, Runic Strikes replaces Radiant Strikes, Improved Death Coil replaces Restoring Touch. The base features stay on the sheet beside them; each replacing card says what it replaces. Holy's Infusion of Light/Beacon of Light still reference Lay On Hands, which is fine.
 
 ### DI-091 · No Swim/Climb/Fly Speed in the ledger: special movement modes are card text only
 - **Status:** open
 - **Area:** character-engine-dev
-- **Where:** `engine/ledger/ledger.py`, `character_content/features/character_feats/origin_feats.py`
+- **Where:** `engine/ledger/ledger.py`, `content/features/character_feats/origin_feats.py`
 
 SpeedBonus only raises walking speed and CharacterView has no speed query besides base_speed. Features granting a Swim/Climb/Fly Speed (e.g. OriginFeats.ChildOfTheSea's 'Swim Speed equal to your Speed') can only state it on the card, so the sheet's speed block never lists them. Fix: a movement-mode grant in Speed (mode, value or 'equal to Speed' formula) read by the sheet.
 
@@ -306,7 +306,7 @@ Step 25 reads a kept wall's terrain from its text (wall_terrain): one it calls a
 ### DI-098 · Fly and Swim Speeds given by features and spells other than Fly are text only, so the battle map can't move them by it
 - **Status:** open
 - **Area:** feature-combat-effects
-- **Where:** `character_content/features/species_features/aasimar_features.py`, `character_content/features/subclass_features/druid/druid_stars_features.py`
+- **Where:** `content/features/species_features/aasimar_features.py`, `content/features/subclass_features/druid/druid_stars_features.py`
 
 Step 26 lets a Movement give a speed (combat_effects/modifiers.py: fly_ft, flies (equal to its Speed), swim_ft, swims, hovers), read by combat/arena/speeds.py, and only the Fly spell has one (Movement(fly_ft=60, hovers=True) on its badge). Every other grant is still only text, so a player using it has no Fly or Swim choice in the speed bar: Aasimar Heavenly Wings and Celestial Revelation, Dragonborn Draconic Flight, Draconic Sorcerer's wings, Path of the Wild Heart's aspects, Zealot's and Vengeance Paladin's flight, Circle of the Sea and of the Stars forms, Shadow Cleric, Genie Paladin, Psion Psykinetic, Elements Monk's and Ranger's Swim Speeds, Origin and General feats (OriginFeats.py:2714, GeneralFeats.py:4208), and spells such as Gaseous Form and Alter Self. A feature on all the time gives it from Feature.movement(); one used for a while gives it on its use's badge, as Fly does. 'A Fly Speed equal to twice your Speed' (Armorer, Psi Warrior) needs a field Movement doesn't have yet. For the spell-combat-effects and feature-combat-effects agents.
 
@@ -327,7 +327,7 @@ Sight (arena plan step 28) reads only the painted light layer and kept areas tha
 ### DI-100 · Battle map: Devil's Sight (see normally in magical and nonmagical Darkness within 120 ft.) isn't a sense sight reads
 - **Status:** open
 - **Area:** character-engine-dev
-- **Where:** `character_content/invocations`, `combat/arena/senses.py sense_ranges`
+- **Where:** `content/invocations`, `combat/arena/senses.py sense_ranges`
 
 sense_ranges reads a sheet's Senses (Darkvision, Blindsight, Truesight) and badges' Vision. Devil's Sight is an invocation, not a sense grant, so a Warlock with it inside the Darkness spell is read as unseeing (DEEP_DARKNESS stops Darkvision). Fix: a Vision field for 'sees in Darkness, magical too, within N feet' (or a Sense) given by the invocation, read by _seen_in_light like Truesight for Darkness.
 
@@ -449,7 +449,7 @@ Heal a player at 0 HP to 5 HP (of a larger maximum): the live fight has conditio
 ### DI-125 · College of Dance's Bardic Damage isn't on the sheet's Unarmed Strike (no Dexterity, no Bardic Inspiration die)
 - **Status:** open
 - **Area:** character-engine-dev
-- **Where:** `character_content/features/subclass_features/bard/bard_dance_features.py:9`, `character_content/items/weapons/unarmed.py:10`
+- **Where:** `content/features/subclass_features/bard/bard_dance_features.py:9`, `content/items/weapons/unarmed.py:10`
 
 Dazzling Footwork says an Unarmed Strike can use Dexterity for its attack rolls and deal Bludgeoning equal to the Bardic Inspiration die + Dexterity modifier (while unarmored and without a Shield). The sheet's Unarmed Strike (builds/starting_equipment.py) stays Strength and 1 + Str, so the sheet and the combat picker's weapon row are wrong for a Dance Bard. Monks get theirs from MonkBase. A feature's adjust_combat_effect doesn't reach weapon rows, so combat effects can't fix it; Dazzling Footwork's combat_effects is left None (plan 9.11).
 
@@ -500,7 +500,7 @@ relocate() takes the walker's 'before' (who_is_in) before drag() runs, and drag(
 ### DI-161 · SpellClassConverter's _IMPORTS has no gate names (CombatGates, CreatureType), so effects.py add can't write a gated effect into a module that doesn't import them yet
 - **Status:** open
 - **Area:** spell-combat-effects
-- **Where:** `character_content/spells/spell_class_converter.py (_IMPORTS)`
+- **Where:** `content/spells/spell_class_converter.py (_IMPORTS)`
 
 Same gap as DI-070 had for modifier names. Writing Mass Polymorph's effect (gates=CombatGates(creature_types=...)) into Level9.py failed with NameError: CombatGates; add rolled itself back, and the import had to be added by hand before rerunning add. Fix: add CombatGates and CreatureType (combat_effects.gates) to the names the converter imports when an effect uses them.
 
@@ -510,9 +510,9 @@ Same gap as DI-070 had for modifier names. Writing Mass Polymorph's effect (gate
 ### DI-162 · PHB Human is always Medium; the 2024 Human chooses Medium or Small
 - **Status:** open
 - **Area:** character-engine-dev
-- **Where:** `character_content/species/human.py`, `character_content/features/species_features/human_features.py:9`
+- **Where:** `content/species/human.py`, `content/features/species_features/human_features.py:9`
 
-species.txt (Human Traits): 'Size: Medium (about 4-7 feet tall) or Small (about 2-4 feet tall), chosen when you select this species'. HumanSpeciesBuilder sets data.size = HumanFeatures.SIZE (MEDIUM) and takes no size choice, so a Small Human can't be built. Fix: a size: CreatureSize = MEDIUM parameter validated to Medium/Small, as HumanWarcraftSpeciesBuilder (character_content/species/human_warcraft.py) does. Also the comment above OriginFeats.ArathiHeritage ('there is no World of Warcraft Human species') is stale now that HumanWarcraft.py exists.
+species.txt (Human Traits): 'Size: Medium (about 4-7 feet tall) or Small (about 2-4 feet tall), chosen when you select this species'. HumanSpeciesBuilder sets data.size = HumanFeatures.SIZE (MEDIUM) and takes no size choice, so a Small Human can't be built. Fix: a size: CreatureSize = MEDIUM parameter validated to Medium/Small, as HumanWarcraftSpeciesBuilder (content/species/human_warcraft.py) does. Also the comment above OriginFeats.ArathiHeritage ('there is no World of Warcraft Human species') is stale now that HumanWarcraft.py exists.
 
 **History**
 - 2026-12-15 character-engine-dev: found
@@ -520,7 +520,7 @@ species.txt (Human Traits): 'Size: Medium (about 4-7 feet tall) or Small (about 
 ### DI-164 · A Barbarian or Monk build with add_default_equipment=False has no Unarmed Strike
 - **Status:** open
 - **Area:** character-engine-dev
-- **Where:** `builds/starting_equipment.py:38`, `character_content/classes/base_classes/barbarian_base.py:225`
+- **Where:** `builds/starting_equipment.py:38`, `content/classes/base_classes/barbarian_base.py:225`
 
 set_starting_equipment makes an Unarmed Strike only when the class's default_equipment doesn't list one, but the default one is kept only with add_default_equipment=True. Barbarian and Monk list Weapons.UnarmedStrike() in default_equipment, so with add_default_equipment=False the character has no Unarmed Strike at all: builds/examples/y2024_barbarian_berserker_rurik_bloodfang.py's weapons are [Maul] only, character.unarmed_strike_dc() is None, the sheet and the combat picker have no Unarmed Strike row, and features built on it (Punch and Grab, the Unarmed Strike's Grapple/Shove rows) give nothing. Every creature can make an Unarmed Strike (Rules Glossary). Fix: keep the default Unarmed Strike (or make one) whatever add_default_equipment says.
 
@@ -697,7 +697,7 @@ On 2026-10-28, 'UPDATE_SNAPSHOTS=1 ./run_tests.sh -q -k "<5 builds>"' rewrote on
 ### DI-011 · Spell improved descriptions orphaned by the 2024 spell additions
 - **Status:** fixed · 2026-10-28 · ea8a58f5
 - **Area:** spell-improved-descriptions
-- **Where:** `character_content/spells/spells_dnd5e_improved.json`, `character_content/spells/spells_dnd2024_improved.json`
+- **Where:** `content/spells/spells_dnd5e_improved.json`, `content/spells/spells_dnd2024_improved.json`
 
 a19d9d7e added 2024 versions of Catnap, Enervation, Negative Energy Flood and Power Word Pain, so their 2014 improved descriptions no longer loaded and Astral Flood's flavor stopped matching its rescraped text. This broke 20 tests (spell descriptions, 5 build snapshots, 10 order-invariance).
 
@@ -709,7 +709,7 @@ a19d9d7e added 2024 versions of Catnap, Enervation, Negative Energy Flood and Po
 ### DI-012 · Epic boons can't grant spells, so boon spells are text only
 - **Status:** fixed · 2026-10-28 · uncommitted
 - **Area:** character-engine-dev
-- **Where:** `character_content/classes/base_classes/bard_base.py:296`, `character_content/features/character_feats/epic_boon.py:955`, `character_content/features/character_feats/epic_boon.py:1275`, `character_content/features/character_feats/epic_boon.py:385`
+- **Where:** `content/classes/base_classes/bard_base.py:296`, `content/features/character_feats/epic_boon.py:955`, `content/features/character_feats/epic_boon.py:1275`, `content/features/character_feats/epic_boon.py:385`
 
 Every class base adds the level-19 boon with data.add_feature(self.epic_boon) (ArtificerBase.py:264, BarbarianBase.py:204, BardBase.py:296, ... RogueBase.py:188), which has no spell path. So Boon of Revelry's Otto's Irresistible Dance, Boon of Siberys's chosen spell and Boon of Magic School Mastery's spells appear only in the description and are never added to the character's spell list or spell cards. Fix: give EpicBoon an optional grant_to(data) hook like GeneralFeat.grant_to (GeneralFeats.py:112) and have the class bases call it, then move the three boons' spells onto it.
 
@@ -867,13 +867,13 @@ Saving throws in the Custom Effect dialog count conditions per target (saves.py 
 ### DI-037 · Combat UI: features that spend a Wild Shape use don't take it from Wild Shape's count
 - **Status:** fixed · 2026-12-11 · 69768e41
 - **Area:** combat-simulator
-- **Where:** `combat/combat_ui_qt/features_mixin.py`, `character_content/features/class_features/druid/druid_features.py`
+- **Where:** `combat/combat_ui_qt/features_mixin.py`, `content/features/class_features/druid/druid_features.py`
 
 Uses are counted per feature name in char['feature_uses_used'], so Starry Form, Land's Aid, Wild Companion, Wildfire Spirit and similar features that cost 'a use of Wild Shape' count their own uses (if any) and leave Wild Shape's untouched. Scenario: a Stars Druid with 2 Wild Shape uses enables Starry Form twice, then can still Wild Shape twice (the card menu says '2 left'). Fix: let a feature declare that it spends another feature's uses, and have _count_feature_use charge that one.
 
 **History**
 - 2026-11-04 main session (Claude Opus 5.5): found
-- 2026-11-28 feature-combat-effects: Land's Aid now has rows (thorns, healing) that would spend Wild Shape's use once character_content/classes/subclasses_2024/druid_land.py adds it with extends=DruidFeatures.WildShape (as Archdruid is); until then the picker counts no use. Nature's Sanctuary the same when described.
+- 2026-11-28 feature-combat-effects: Land's Aid now has rows (thorns, healing) that would spend Wild Shape's use once content/classes/subclasses_2024/druid_land.py adds it with extends=DruidFeatures.WildShape (as Archdruid is); until then the picker counts no use. Nature's Sanctuary the same when described.
 - 2026-11-28 feature-combat-effects: Correction to the note above: Land's Aid was left undescribed after all (its healing step is a spends_use=False row, which DI-121 makes cost a second Magic action). It still needs extends=DruidFeatures.WildShape in DruidLand.py when described.
 - 2026-11-29 main session (Claude Opus 5.5): Land's Aid, Nature's Sanctuary, Wrath of the Sea and Starry Form are now extends=DruidFeatures.WildShape, so their described picker rows will spend Wild Shape's uses (Starry Form's text-read row, DI-119, is gone with it: an undescribed extension has no row). Left open for the card menu's Enable Feature path, which this didn't check.
 - 2026-12-10 main session (Claude Opus 5.5): Rechecked 2026-12-10: mostly fixed. Starry Form, Land's Aid, Nature's Sanctuary and Wrath of the Sea are extends=WildShape, so their picker rows spend Wild Shape's uses; Summon Wildfire Spirit's summon costs SummonCost(feature_use='Wild Shape'). Enable Feature (_apply_feature) has no window caller any more, only tests. Left: Wild Companion (its row says to spend the slot or use by hand) and 2014 Spores' Symbiotic Entity (no uses, no Wild Shape cost).
@@ -898,7 +898,7 @@ Wild Shape: 'Your ability to handle objects is determined by the form's limbs ra
 ### DI-043 · Combat UI: Evergreen Wild Shape and Wild Resurgence don't give back Wild Shape uses
 - **Status:** fixed · 2026-12-11 · 2c517997
 - **Area:** combat-simulator
-- **Where:** `character_content/features/class_features/druid/druid_features.py`, `combat/combat_ui_qt/wild_shape_mixin.py`, `combat/combat_ui_qt/turns_mixin.py`
+- **Where:** `content/features/class_features/druid/druid_features.py`, `combat/combat_ui_qt/wild_shape_mixin.py`, `combat/combat_ui_qt/turns_mixin.py`
 
 Archdruid (Druid 20), Evergreen Wild Shape: 'Whenever you roll Initiative and have no uses of Wild Shape left, you regain one expended use of it.' Nothing does this when combat starts. Wild Resurgence (Druid 5): 'Once on each of your turns, if you have no uses of Wild Shape left, you can give yourself one use by expending a spell slot'. Enabling it counts its own use and spends no slot, and Wild Shape stays at 0 left, so _assume_wild_shape refuses. Fix: at _start_combat, regain one Wild Shape use for an Archdruid at 0; give Wild Resurgence a handler that spends a slot and logs REGAIN_FEATURE_CHARGE for Wild Shape. Related: DI-037.
 
@@ -934,7 +934,7 @@ Companions from Feature.companion() (Dessie's Reanimated Companion, Hanna's Drak
 ### DI-046 · Combat UI: a player's companion comes back fresh in every encounter (HP, death, summon use not carried over)
 - **Status:** fixed · 2026-11-04 · 8044cc59
 - **Area:** combat-simulator
-- **Where:** `combat/EncounterLogs.py:92`, `character_content/features/subclass_features/artificer/artificer_reanimator_features.py:241`, `character_content/features/subclass_features_2014/ranger/ranger_drakewarden_features.py:170`
+- **Where:** `combat/EncounterLogs.py:92`, `content/features/subclass_features/artificer/artificer_reanimator_features.py:241`, `content/features/subclass_features_2014/ranger/ranger_drakewarden_features.py:170`
 
 prepared_log puts each companion in at full HP, hidden, in every encounter's log, and nothing links one encounter's companion to the next. Example: Hanna's drake drops to 5/20 HP in The Drunk Oxe, and The Square starts it at 20/20; a drake killed in one fight is back in the next one, although Drake Companion says it remains 'until it is reduced to 0 hit points' and can be summoned again only once per long rest (or with a spell slot). The Reanimated Companion lasts until a long rest, and if Dessie dies it drops to 0 HP and dies, triggering Death Burst, which isn't automated either. Neither feature has FeatureUses, so revealing (summoning) one spends nothing. Add Combatant only makes a free-text name/HP/AC combatant, so a fight started before a companion was in its log can't get the real stat block. Suggested fix: replay companion HP/death from the player log like player state, spend a summon use (or a slot) when the GM reveals it, and let Add Combatant offer the party's companions.
 
@@ -948,7 +948,7 @@ prepared_log puts each companion in at full HP, hidden, in every encounter's log
 ### DI-047 · Combat UI: Drake Companion's Draconic Essence type is fixed by the build, not chosen per summon
 - **Status:** fixed · 2026-11-04 · 8044cc59
 - **Area:** combat-simulator
-- **Where:** `character_content/features/subclass_features_2014/ranger/ranger_drakewarden_features.py:228`
+- **Where:** `content/features/subclass_features_2014/ranger/ranger_drakewarden_features.py:228`
 
 Drake Companion: 'Whenever you summon the drake, choose a damage type listed in its Draconic Essence trait' (Acid, Cold, Fire, Lightning or Poison). The companion card in the combat log is built once from the build's damage_type (Hanna: Fire), so its damage immunity and Infused Strikes always say Fire. If Hanna picks Cold against a fire monster, the drake still resists Fire and is hit by Cold for full damage, and damage applied through the UI is wrong. Fix: let the GM pick the essence when revealing the drake (rebuild immunity and Infused Strikes text), or at least note on the card that the type can change.
 
@@ -1049,7 +1049,7 @@ S2.10 added a `continue` in the custom-effect path so a target that vanished fro
 ### DI-062 · Five spell records have malformed components text, so SpellClassConverter leaves them as JSON
 - **Status:** fixed · 2026-11-09 · cfc58eaa
 - **Area:** content-scraper
-- **Where:** `character_content/spells/spells_dnd2024.json`, `character_content/spells/spells_dnd5e.json`
+- **Where:** `content/spells/spells_dnd2024.json`, `content/spells/spells_dnd5e.json`
 
 SpellRules stores components as Component flags plus a material (Notes/combat-effects-plan/, Spells as classes), so a record's components must read 'V, S, M (...)'. These don't: Ashardalon's Stride 'V,S'; Gate 'V, S, M(a diamond worth 5,000+ GP)'; Imprisonment 'V, S, M(a statuette of the target worth 5,000+ GP)'; Yolande's Regal Presence 'Component: V, S, M (a miniature tiara)'; Gate Seal None. They're scrape errors: fix them in the scraper (never by hand in the source JSON), re-scrape, and the converter takes them.
 
@@ -1063,7 +1063,7 @@ SpellRules stores components as Component flags plus a material (Notes/combat-ef
 ### DI-063 · Wildemount Dunamancy spells have a school or class with a note, which SpellRules' enums can't hold
 - **Status:** fixed · 2026-11-09 · uncommitted
 - **Area:** character-engine-dev
-- **Where:** `character_content/spells/spell_factory/ClassSpell.py`
+- **Where:** `content/spells/spell_factory/ClassSpell.py`
 
 15 spells (Dark Star, Fortune's Favor, Gift of Alacrity, Gravity Fissure, Gravity Sinkhole, Immovable Object, Magnify Gravity, Pulse Wave, Ravenous Void, Reality Break, Sapping Sting, Temporal Shunt, Tether Essence, Time Ravage, Wristpocket) have a school like 'Evocation (Dunamancy:Graviturgy)' or a class 'Wizard (Dunamancy)'. SpellRules.school is a School and classes are CharacterClass, so SpellClassConverter leaves them as JSON. Fix: a SpellRules note field (e.g. school_note='Dunamancy: Graviturgy', and the Dunamancy classes as a note too), shown on the card as the JSON shows it now.
 
@@ -1074,7 +1074,7 @@ SpellRules stores components as Component flags plus a material (Notes/combat-ef
 ### DI-064 · Shield's casting time is cut off in the scraped spell JSON ('...or targeted by the')
 - **Status:** fixed · 2026-11-21 · uncommitted
 - **Area:** content-scraper
-- **Where:** `character_content/spells/spells_dnd2024.json`, `character_content/spells/spells_dnd5e.json`
+- **Where:** `content/spells/spells_dnd2024.json`, `content/spells/spells_dnd5e.json`
 
 Both dnd2024 and dnd5e records for Shield end their casting_time at 'targeted by the'; spells_aidedd.json has the full text '...targeted by the Magic Missile spell'. The wikidot scraper likely stops at a link inside the trigger. Fix in the scraper (not by hand-editing the scraped JSON), then re-scrape.
 
@@ -1086,7 +1086,7 @@ Both dnd2024 and dnd5e records for Shield end their casting_time at 'targeted by
 ### DI-065 · 2014 spell records' "ritual": true is ignored, so 2014-only ritual spells don't show as rituals
 - **Status:** fixed · 2026-11-09 · uncommitted
 - **Area:** character-engine-dev
-- **Where:** `character_content/spells/spell_factory/data_spell.py`, `character_content/spells/spell_class_converter.py`
+- **Where:** `content/spells/spell_factory/data_spell.py`, `content/spells/spell_class_converter.py`
 
 33 records in spells_dnd5e.json have "ritual": true but a casting time without 'or Ritual' (the 2014 card puts it after the name). Spell.is_ritual reads only the casting time (CastingTime.ritual), so a 2014-only ritual spell (one no 2024/aidedd record overrides) loses the Ritual tag on cards and in the combat UI; the converter's _IGNORED_KEYS drops the key with the comment that the casting time says it too, which is wrong for these. Fix: DataSpell.casting_time_spec sets ritual=True when the record's key does, and the converter keeps it (CastingTime(..., ritual=True)); expect snapshot changes for builds with such spells.
 
@@ -1143,7 +1143,7 @@ Plan step 3.3 gave CombatCondition a modifiers tuple (combat_effects/modifiers.p
 ### DI-070 · SpellClassConverter's _IMPORTS has no modifier names (D20Bonus, D20Test, ArmorClass, ...), so spell_mechanics.py add can't write a badge with modifiers into a module that doesn't import them yet
 - **Status:** fixed · 2026-11-20 · uncommitted
 - **Area:** spell-mechanics
-- **Where:** `character_content/spells/spell_class_converter.py:80 _IMPORTS`
+- **Where:** `content/spells/spell_class_converter.py:80 _IMPORTS`
 
 Plan step 3.3: CombatCondition.modifiers holds combat_effects.modifiers types. source_of() writes them (CombatCondition('Bless', modifiers=(D20Bonus(...),))), but module_with() only adds imports for names in _IMPORTS, so a module without 'from combat_effects.modifiers import ...' gets no import and add's fresh-import check fails. Level1.py has the import by hand (Bless, Shield of Faith). Fix: add the CombatModifiers names (ArmorClass, AttacksAgainst, AutoFail, D20Bonus, D20Mode, D20Test, Resistance, RollMode, ...) to _IMPORTS, and a rubric line for modifiers in the spell-mechanics skill.
 
@@ -1309,7 +1309,7 @@ subclass_code() matches when the file's significant words are a substring of the
 ### DI-087 · Assassin 2024 re-grants base Cunning Strike at Rogue subclass levels 13 and 17
 - **Status:** fixed · 2026-11-19 · uncommitted
 - **Area:** subclass-implementer
-- **Where:** `character_content/classes/subclasses_2024/rogue_assassin.py:44`, `character_content/classes/subclasses_2024/rogue_assassin.py:59`
+- **Where:** `content/classes/subclasses_2024/rogue_assassin.py:44`, `content/classes/subclasses_2024/rogue_assassin.py:59`
 
 RogueAssassinLevel13 and RogueAssassinLevel17 each add RogueFeatures.CunningStrike() (extends SneakAttack) again, although the 2024 Assassin grants only Envenom Weapons (13) and Death Strike (17). The base class already grants Cunning Strike at Rogue 5, so a level-17 Assassin likely shows three Cunning Strike cards. Probably drop those two add_feature calls (check the Assassin snapshot diff), unless the duplicate is intentional.
 
@@ -1321,13 +1321,13 @@ RogueAssassinLevel13 and RogueAssassinLevel17 each add RogueFeatures.CunningStri
 ### DI-088 · World of Warcraft spells (Prayer of Mending, Shadow Word: Pain, Psychic Horror, Void Eruption, ...) aren't in the spell data, so domain spell grants omit them
 - **Status:** fixed · 2026-11-14 · uncommitted
 - **Area:** spell-scraper
-- **Where:** `character_content/classes/subclasses_2024/cleric_discipline.py`, `character_content/classes/subclasses_2024/cleric_shadow.py`
+- **Where:** `content/classes/subclasses_2024/cleric_discipline.py`, `content/classes/subclasses_2024/cleric_shadow.py`
 
 The World of Warcraft source (dnd2024.wikidot.com) adds new spells that aren't scraped into spells_dnd2024.json / SpellLists. Discipline Domain lacks Prayer of Mending (Cleric 5); Shadow Domain lacks Shadow Word: Pain (3), Psychic Horror (7), Void Eruption (9). Their builders leave them out with a comment; the DomainSpells feature card still lists them. Fix: scrape the WoW spells, add SpellLists enum members, then add the data.add_spell(...) lines where the comments are. Other WoW subclasses (e.g. Holy Nova) may be affected too.
 
 **History**
 - 2026-11-14 subclass-implementer: found
-- 2026-11-14 subclass-implementer: Oath of the Ebon Blade (character_content/classes/subclasses_2024/paladin_ebon_blade.py) also lacks Rune Strike (Runic Smite's always-prepared spell, so RunicSmite has no granted_spells), Death Grip (Paladin 3) and Death and Decay (Paladin 5); its rune-column spells Vampiric Blood, Chains of Ice, Scourge Strike, Frostscythe, Leeching Strike, Remorseless Winter and Bonestorm are missing too. Comments mark where the grants go.
+- 2026-11-14 subclass-implementer: Oath of the Ebon Blade (content/classes/subclasses_2024/paladin_ebon_blade.py) also lacks Rune Strike (Runic Smite's always-prepared spell, so RunicSmite has no granted_spells), Death Grip (Paladin 3) and Death and Decay (Paladin 5); its rune-column spells Vampiric Blood, Chains of Ice, Scourge Strike, Frostscythe, Leeching Strike, Remorseless Winter and Bonestorm are missing too. Comments mark where the grants go.
 - 2026-11-14 subclass-implementer: Ranger Demon Hunter (RangerDemonHunter.py) also omits 13: Throw Glaive (Ranger 3, also Illidari Knowledge's Warglaive Mastery), Sigil of Flame, Metamorphosis, Chaos Nova, Consume Soul, Soul Reap, Collapsing Star, Fel Rush, Eye Beam, Infernal Strike, Fiery Brand, Demon Spikes, Sigil of Chains
 - 2026-11-14 content-scraper: 68 of the 69 World of Warcraft spells are now in spells_dnd2024.json, SpellLists.py and SpellClasses (tagged), so the grants can be wired. Mass Polymorph is held out: its name is the XGE spell's existing class, see the content-scraper report. Subclass-only spells ('Paladin [Death Knight]', 'Ranger [Demon Hunter]') have classes [] and are on no class list.
 - 2026-11-14 subclass-implementer: marked in-progress; Wiring the scraped spells into Discipline, Shadow, Ebon Blade and Demon Hunter
@@ -1336,9 +1336,9 @@ The World of Warcraft source (dnd2024.wikidot.com) adds new spells that aren't s
 ### DI-090 · Regenerating SpellLists.py adds 6 'Wizard (Dunamancy)' spells to the Wizard enums, which test_class_spell_list_membership_matches_spell_json_classes rejects
 - **Status:** fixed · 2026-11-14 · uncommitted
 - **Area:** character-engine-dev
-- **Where:** `character_content/spells/SpellGenerator.py`, `tests/content/spells/test_spell_lists_invocations.py:196`
+- **Where:** `content/spells/SpellGenerator.py`, `tests/content/spells/test_spell_lists_invocations.py:196`
 
-The committed SpellLists.py predates the DI-063 fix: since then the Dunamancy classes read 'Wizard (Dunamancy)' as CharacterClass.WIZARD, so SpellFactory.all_spells() gives them classes ['Wizard'] and any 'python -m character_content.spells.SpellGenerator' run adds Sapping Sting (WizardLevel0), Gift of Alacrity, Magnify Gravity (L1), Fortune's Favor, Immovable Object, Wristpocket (L2) to the Wizard enums. TestSpellListDataIntegrity::test_class_spell_list_membership_matches_spell_json_classes compares against the raw JSON 'classes' text ('Wizard (Dunamancy)' != 'Wizard') and fails. Decide whether Dunamancy spells belong on the Wizard list (Wildemount: yes, optionally) and either strip the note in the test's comparison or have the generator skip noted classes. Hit while adding the World of Warcraft spells (2026-11-14); no snapshot changed.
+The committed SpellLists.py predates the DI-063 fix: since then the Dunamancy classes read 'Wizard (Dunamancy)' as CharacterClass.WIZARD, so SpellFactory.all_spells() gives them classes ['Wizard'] and any 'python -m content.spells.SpellGenerator' run adds Sapping Sting (WizardLevel0), Gift of Alacrity, Magnify Gravity (L1), Fortune's Favor, Immovable Object, Wristpocket (L2) to the Wizard enums. TestSpellListDataIntegrity::test_class_spell_list_membership_matches_spell_json_classes compares against the raw JSON 'classes' text ('Wizard (Dunamancy)' != 'Wizard') and fails. Decide whether Dunamancy spells belong on the Wizard list (Wildemount: yes, optionally) and either strip the note in the test's comparison or have the generator skip noted classes. Hit while adding the World of Warcraft spells (2026-11-14); no snapshot changed.
 
 **History**
 - 2026-11-14 content-scraper: found
@@ -1405,7 +1405,7 @@ On HEAD (dbf889cd) the target label reads 'Target: Pirate (30 ft., Heavily Obscu
 ### DI-104 · test_a_spells_area_and_range_are_its_classs uses Lightning Lure's false area as its from-source Sphere
 - **Status:** fixed · 2026-11-19 · uncommitted
 - **Area:** test-bughunter
-- **Where:** `tests/combat/ui/arena/test_areas.py:296`, `character_content/spells/spell_classes/cantrips.py`
+- **Where:** `tests/combat/ui/arena/test_areas.py:296`, `content/spells/spell_classes/cantrips.py`
 
 Lightning Lure (2014) targets one creature within 15 feet; its 'Self (15-foot radius)' is a range, and the one-off text reading made it CombatArea(SPHERE, 15, from_source=True). Booming Blade and Green-Flame Blade lost the same false 5-foot area (explicit-attributes-plan R9), but Lightning Lure's stays because this test asserts it. Fix: assert Investiture of Stone instead (SPHERE 15, from_source=True, the same AreaOfEffect), then remove Lightning Lure's area=.
 
@@ -1489,7 +1489,7 @@ test_deflect_attacks_takes_its_roll_off_the_damage and test_deflect_attacks_can_
 ### DI-119 · Starry Form's text-read picker row gives its druid Incapacitated
 - **Status:** fixed · 2026-11-29 · uncommitted
 - **Area:** combat-simulator
-- **Where:** `character_content/features/subclass_features/druid/druid_stars_features.py (StarryForm)`
+- **Where:** `content/features/subclass_features/druid/druid_stars_features.py (StarryForm)`
 
 Starry Form has no combat_effects yet (needs a Wild Shape extension link, CASTS_SPELL for Chalice, a d20 floor for Dragon; plan 9.12/9.14). Its row read from the text comes out as '+5 1d8 Radiant, Incapacitated' because the text says the form ends when you're Incapacitated; a GM picking it would make the druid Incapacitated. Fix: describe it once those exist, or give it [] with a reason meanwhile.
 
@@ -1500,7 +1500,7 @@ Starry Form has no combat_effects yet (needs a Wild Shape extension link, CASTS_
 ### DI-120 · Quivering Palm and Vow of Enmity aren't granted as extensions of the pool they spend
 - **Status:** fixed · 2026-11-29 · uncommitted
 - **Area:** character-engine
-- **Where:** `character_content/classes/subclasses_2024/monk_open_hand.py:50, character_content/classes/subclasses_2024/paladin_vengeance.py:30`
+- **Where:** `content/classes/subclasses_2024/monk_open_hand.py:50, content/classes/subclasses_2024/paladin_vengeance.py:30`
 
 Quivering Palm costs 4 Focus Points and Vow of Enmity a use of Channel Divinity, but both are added with data.add_feature(...) and no extends=, unlike Stunning Strike (extends=MonksFocus) and Sacred Weapon (extends=ChannelDivinity; ChannelDivinity.combat_effects' comment even names Vow of Enmity as an extension). Their combat rows (uses_spent=4; a Channel Divinity use) would spend nothing, so both were left without combat_effects. Fix: extends=MonkFeatures.MonksFocus / extends=PaladinFeatures.ChannelDivinity, then describe them.
 
@@ -1535,7 +1535,7 @@ _typed_like_the_hit fills every roll whose damage_type is None with the hit's we
 ### DI-123 · Mantle of Inspiration isn't granted as an extension of Bardic Inspiration
 - **Status:** fixed · 2026-11-29 · uncommitted
 - **Area:** character-engine
-- **Where:** `character_content/classes/subclasses_2024/bard_glamour.py:26`
+- **Where:** `content/classes/subclasses_2024/bard_glamour.py:26`
 
 Mantle of Inspiration expends a use of Bardic Inspiration, but BardGlamourLevel3 adds it with data.add_feature(BardGlamourFeatures.MantleOfInspiration()) and no extends=, so a combat row for it would spend nothing (DI-120's family). Mantle of Majesty, which has uses of its own and is restored by a level 3+ slot, is the one added with extends=BardFeatures.BardicInspiration. Fix: extends=BardFeatures.BardicInspiration on Mantle of Inspiration (check whether Mantle of Majesty's extends= is intended). Mantle of Inspiration was left without combat_effects.
 
@@ -1546,7 +1546,7 @@ Mantle of Inspiration expends a use of Bardic Inspiration, but BardGlamourLevel3
 ### DI-124 · Mercy Monk's Hand of Harm, Hand of Healing and Hand of Ultimate Mercy aren't granted as extensions of Monk's Focus
 - **Status:** fixed · 2026-11-29 · uncommitted
 - **Area:** character-engine
-- **Where:** `character_content/classes/subclasses_2024/monk_mercy.py:21`, `character_content/classes/subclasses_2024/monk_mercy.py:54`
+- **Where:** `content/classes/subclasses_2024/monk_mercy.py:21`, `content/classes/subclasses_2024/monk_mercy.py:54`
 
 Hand of Harm and Hand of Healing expend 1 Focus Point and Hand of Ultimate Mercy 5, but MonkMercyLevel3 and MonkMercyLevel17 add them with data.add_feature(...) and no extends=, so a combat row for them would spend no Focus Point (DI-123's family; Shadow Arts is added with extends=MonkFeatures.MonksFocus). Physician's Touch is added with extends=HandOfHarm, though it changes Hand of Healing too. Fix: extends=MonkFeatures.MonksFocus on Hand of Harm and Hand of Healing (Hand of Ultimate Mercy has its own once-per-Long-Rest use as well as the 5 Focus Points, so it needs both). All of Mercy's Hand features were left without combat_effects (plan 9.17, subclass sweep).
 
@@ -1557,7 +1557,7 @@ Hand of Harm and Hand of Healing expend 1 Focus Point and Hand of Ultimate Mercy
 ### DI-126 · Dance's Inspiring Movement and Tandem Footwork spend Bardic Inspiration but aren't wired as its extensions
 - **Status:** fixed · 2026-11-29 · uncommitted
 - **Area:** subclass-implementer
-- **Where:** `character_content/classes/subclasses_2024/bard_dance.py:30`
+- **Where:** `content/classes/subclasses_2024/bard_dance.py:30`
 
 Both texts say 'expend one use of your Bardic Inspiration', but BardDance.py adds them with data.add_feature(X()) rather than extends=BardFeatures.BardicInspiration (as Lore's Cutting Words and Valor's Combat Inspiration are). A combat row of theirs can't spend Bardic Inspiration's uses until they're extensions. Both are left None in the subclass sweep (plan 9.3, 9.14).
 
@@ -1637,7 +1637,7 @@ On HEAD ce1251ab (checked on a clean git archive export) three layering tests fa
 ### DI-136 · SpellLists.py's school enums miss the 15 Dunamancy spells (school text carries the note)
 - **Status:** fixed · 2026-12-04 · uncommitted
 - **Area:** character-engine-dev
-- **Where:** `character_content/spells/SpellGenerator.py:91`, `tests/content/spells/test_spell_list.py`
+- **Where:** `content/spells/SpellGenerator.py:91`, `tests/content/spells/test_spell_list.py`
 
 SpellGenerator files each spell under (spell.school, level), and ClassSpell.school is the text with the note ('Evocation (Dunamancy:Graviturgy)'), which isn't in SCHOOL_ORDER, so the school enums never list Wristpocket, Pulse Wave, Gravity Sinkhole, Sapping Sting and 11 more (the Wizard enums do have them, DI-090). Effect: a Conjurer/Evoker/... savant table or school-typed choice can't pick them. Fix: group by spell.school_enum.value. The spell-identity plan replaces these enums with SpellList, which reads rules.school and has them; tests/content/spells/test_spell_list.py's ENUMS_MISS lists the 15 as the known difference until then. No sheet changes.
 
@@ -1670,7 +1670,7 @@ test_the_two_spells_are_described: the triggers tuple has an extra EndsWhen(even
 ### DI-139 · Feature 'Right now' text glues a modifier onto dice: '1d8 + -1', '2d6 + 0'
 - **Status:** fixed · 2026-12-03 · uncommitted
 - **Area:** character-engine-dev
-- **Where:** `character_content/features/class_features/cleric/cleric_features.py:218`, `character_content/features/subclass_features/druid/druid_stars_features.py:214`, `character_content/features/species_features/goliath_features.py:250`, `character_content/features/species_features/shifter_features.py:152`
+- **Where:** `content/features/class_features/cleric/cleric_features.py:218`, `content/features/subclass_features/druid/druid_stars_features.py:214`, `content/features/species_features/goliath_features.py:250`, `content/features/species_features/shifter_features.py:152`
 
 About 15 descriptions print a computed amount as f"{dice} + {modifier}" or f"1d8 + {modifier}" with an ability modifier that can be 0 or negative, so a sheet reads '1d8 + -1' or '2d6 + 0'. The fix is to print a Dice: f"{Dice(1, Die.D8) + modifier}" gives '1d8 - 1' and '2d6'. It changes the sheets of builds with such a modifier, so it waits on the user (Notes/dice-object-plan.md, step 9, Open question 6). Lines whose bonus can't be below 1 (level, Proficiency Bonus, max(1, ...)) read correctly already.
 
@@ -1681,7 +1681,7 @@ About 15 descriptions print a computed amount as f"{dice} + {modifier}" or f"1d8
 ### DI-140 · Wizard Savant picks are checked against the whole school, not Wizard spells of it; Alistair Formbend's Transmutation Savant pick is Regenerate (not a Wizard spell)
 - **Status:** fixed · 2026-12-04 · uncommitted
 - **Area:** character-engine-dev
-- **Where:** `character_content/classes/subclasses_2024/wizard_transmuter.py`, `builds/examples/y2024_wizard_transmutation_alistair_formbend.py`
+- **Where:** `content/classes/subclasses_2024/wizard_transmuter.py`, `builds/examples/y2024_wizard_transmutation_alistair_formbend.py`
 
 The 2024 Savant features say 'Choose two Wizard spells from the <School> school' (SourceTexts/SubclassTexts2024). The eight Wizard school subclasses' Savant fields use Lists.<SCHOOL>.up_to(N), which (like the SpellLists.py school enums before them) holds every class's spells of that school. With SpellList(classes={CharacterClass.WIZARD}, schools={School.<SCHOOL>}) the only build that fails is Y2024_Wizard_Transmutation_AlistairFormbend: WizardTransmuterLevel13.spell is Regenerate, a Bard/Cleric/Druid spell. Fix: narrow the eight lists and give Alistair a level 1-7 Wizard Transmutation spell (a sheet change, so update that build's snapshot).
 
@@ -1889,7 +1889,7 @@ At 79287db7 ('Add Bolster from Death, Chilling Fog and Conjure Vermin spells') t
 ### DI-163 · Non-Humanoid species never declare their creature type, so combat gates treat the player as a Humanoid (Forsaken Undead, Mechagnome Construct, Dracthyr Dragon, ...)
 - **Status:** fixed · 2026-12-15 · uncommitted
 - **Area:** character-engine-dev
-- **Where:** `character_content/features/species_features/forsaken_features.py`, `character_content/features/species_features/gnome_warcraft_features.py`, `character_content/features/species_features/dracthyr_features.py`, `combat/fight/gates.py:37`
+- **Where:** `content/features/species_features/forsaken_features.py`, `content/features/species_features/gnome_warcraft_features.py`, `content/features/species_features/dracthyr_features.py`, `combat/fight/gates.py:37`
 
 species.txt gives Forsaken 'Creature Type: Undead', Mechagnome 'Construct', Dracthyr 'Dragon' (also, untested: Warforged 'Construct', Changeling and Hexblood 'Fey'). The engine's way to say a creature type is Feature.creature_type (engine/features/feature.py:340), which combat/fight/gates.py creature_type_of reads before defaulting a player to Humanoid. No species feature sets it, so in combat Hold Person (2024: 'Choose a Humanoid') holds a Forsaken/Mechagnome/Dracthyr player and Turn Undead skips a Forsaken. Fix: set creature_type on one trait per species (e.g. a species-level trait) or give the species a creature type the gate reads. Strict xfail: tests/content/species/test_species.py::TestWarcraftCreatureType::test_non_humanoid_species_declare_their_type (asserts the character's features declare exactly that type).
 

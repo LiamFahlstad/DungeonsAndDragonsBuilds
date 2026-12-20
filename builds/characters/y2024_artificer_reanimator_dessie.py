@@ -1,26 +1,26 @@
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.artificer_base import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.artificer_base import (
     ArtificerLevel1,
     ArtificerLevel2,
     ArtificerLevel3,
 )
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.subclasses_2024.artificer_reanimator import (
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.subclasses_2024.artificer_reanimator import (
     ArtificerReanimatorCustomStarterClassArgs,
     ArtificerReanimatorLevel3,
 )
-from character_content.features.character_feats import backgrounds, origin_feats
-from character_content.items import armor, items, weapons
-from character_content.species import halfling
-from character_content.tool_proficiencies.proficiencies import (
+from content.features.character_feats import backgrounds, origin_feats
+from content.items import armor, gear, weapons
+from content.species import halfling
+from content.tool_proficiencies import (
     AlchemistsSupplies,
     CalligraphersSupplies,
     TinkersTools,
 )
 from rules.abilities import Ability, Skill
 from engine.character.ability_scores import PointBuyAbilityScores
-from character_content.spells import spell_classes as Spells
+from content.spells import spell_classes as Spells
 
 
 def get_starter_class_builder():
@@ -76,10 +76,10 @@ def get_starter_class_builder():
         # maps to Maggie. Her slots are full (10 of 10 with the Backpack), so
         # Maggie carries the lantern's oil and the crowbar.
         items=[
-            (items.Backpack(), 1),
-            (items.Quiver(), 1),  # ammunition isn't tracked in this campaign
-            (items.TinkersTools(), 1),
-            (items.HoodedLantern(), 1),
+            (gear.Backpack(), 1),
+            (gear.Quiver(), 1),  # ammunition isn't tracked in this campaign
+            (gear.TinkersTools(), 1),
+            (gear.HoodedLantern(), 1),
         ],
         base_class_level_features=class_builder.BaseClassLevelFeatures(
             base_class_features_by_level={
@@ -122,8 +122,8 @@ class Y2024ArtificerReanimatorDessieCharacterBuilder(CharacterBuilder):
         self.add_adventuring_gear(
             "Kingdom Saving Agency",
             items=[
-                (items.MagnifyingGlass(), 1),
-                (items.AlchemistsFire(), 1),
+                (gear.MagnifyingGlass(), 1),
+                (gear.AlchemistsFire(), 1),
             ],
             gold=10,  # travel expenses
         )

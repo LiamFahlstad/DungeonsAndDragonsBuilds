@@ -172,12 +172,12 @@ Hand-made monsters go in `combat/monsters/cr_<x>/monsters_homebrew.py`.
 
 | Command | Output |
 |---|---|
-| `python -m scrapers.dnd2024_spell_scraper` | `character_content/spells/spells_dnd2024.json` |
-| `python -m scrapers.dnd5e_spell_scraper` | `character_content/spells/spells_dnd5e.json` |
-| `python -m scrapers.aidedd_spell_scraper` | `character_content/spells/spells_aidedd.json` (for names already in the two files above) |
-| `python -m character_content.spells.spell_class_converter --name <spell>` (or `--described`, `--level N`, `--all`; `--dry-run`) | Turns spells' JSON into classes in `character_content/spells/spell_classes/`, which the factory then uses; checks each against its JSON. Every spell is a class: this is for a spell scraped since. Skips spells that have a class |
-| `python -m character_content.spells.spell_class_converter --drift` | **Run after any spell re-scrape.** Lists spell classes whose scraped record changed since they were converted, and how their rules now differ; merge by hand, then `--accept <spell>` (repeatable) re-stamps the class |
-| `python presentation/spell_compendium.py` | `character_content/spells/AllSpells.html` (every spell, grouped by level) |
+| `python -m scrapers.dnd2024_spell_scraper` | `content/spells/spells_dnd2024.json` |
+| `python -m scrapers.dnd5e_spell_scraper` | `content/spells/spells_dnd5e.json` |
+| `python -m scrapers.aidedd_spell_scraper` | `content/spells/spells_aidedd.json` (for names already in the two files above) |
+| `python -m content.spells.spell_class_converter --name <spell>` (or `--described`, `--level N`, `--all`; `--dry-run`) | Turns spells' JSON into classes in `content/spells/spell_classes/`, which the factory then uses; checks each against its JSON. Every spell is a class: this is for a spell scraped since. Skips spells that have a class |
+| `python -m content.spells.spell_class_converter --drift` | **Run after any spell re-scrape.** Lists spell classes whose scraped record changed since they were converted, and how their rules now differ; merge by hand, then `--accept <spell>` (repeatable) re-stamps the class |
+| `python presentation/spell_compendium.py` | `content/spells/AllSpells.html` (every spell, grouped by level) |
 
 **Source texts & handouts**
 
@@ -187,9 +187,9 @@ Hand-made monsters go in `combat/monsters/cr_<x>/monsters_homebrew.py`.
 | `python -m scrapers.wikidot_subclass_scraper_2014 [class:slug …]` | `SourceTexts/SubclassTexts2014/` (e.g. `druid:spores`) |
 | `python -m scrapers.fetch_subclass_roster_2014` | Fetches every subclass listed in `scrapers/subclasses2014.txt` into `SourceTexts/SubclassTexts2014/` |
 | `python -m scrapers.wikidot_class_scraper [class:main …]` | `SourceTexts/ClassTexts/` |
-| `python -m scrapers.invocation_scrapers` | Regenerates `character_content/invocations/definitions.py` |
+| `python -m scrapers.invocation_scrapers` | Regenerates `content/invocations/definitions.py` |
 | `python -m scrapers.generate_class_handouts` | `Output/ClassHandouts/index.html` + one page per 2024 class |
-| `cd character_content && python features/feature_generation/generate_features.py` | Turns `Input.txt` ("Level N: Name" + text) into Feature class stubs in `Output.py` |
+| `cd content && python features/feature_generation/generate_features.py` | Turns `Input.txt` ("Level N: Name" + text) into Feature class stubs in `Output.py` |
 
 ---
 
@@ -199,8 +199,8 @@ Hand-made monsters go in `combat/monsters/cr_<x>/monsters_homebrew.py`.
 |---|---|
 | `python -m combat.encounters.difficulty` | Sample 2024 difficulty calculation plus sanity checks |
 | `python -m rules.odds` | `damage_report.txt`: hit and damage odds for one attack profile |
-| `python -m character_content.spells.spell_factory.factory` | One spell's merged description ("Fireball") |
-| `python -m character_content.invocations.invocation_factory` | One invocation's description |
+| `python -m content.spells.spell_factory.factory` | One spell's merged description ("Fireball") |
+| `python -m content.invocations.invocation_factory` | One invocation's description |
 
 ---
 

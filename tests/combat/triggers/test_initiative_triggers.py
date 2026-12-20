@@ -33,18 +33,14 @@ from builds.characters.y2024_bard_valor_clover import (
 from builds.characters.y2024_monk_elements_kivi_jatti import (
     Y2024MonkElementsKiviJattiCharacterBuilder as Kivi,
 )
-from character_content.features.class_features.barbarian.barbarian_features import (
-    PersistentRage,
-)
-from character_content.features.class_features.bard.bard_features import (
-    SuperiorInspiration,
-)
-from character_content.features.class_features.druid.druid_features import Archdruid
-from character_content.features.class_features.monk.monk_features import (
+from content.features.class_features.barbarian.barbarian_features import PersistentRage
+from content.features.class_features.bard.bard_features import SuperiorInspiration
+from content.features.class_features.druid.druid_features import Archdruid
+from content.features.class_features.monk.monk_features import (
     PerfectFocus,
     UncannyMetabolism,
 )
-from character_content.features.subclass_features.fighter.fighter_arcane_archer_features import (
+from content.features.subclass_features.fighter.fighter_arcane_archer_features import (
     EverReadyShot,
 )
 from combat.fight.picker.effect_options import effect_options

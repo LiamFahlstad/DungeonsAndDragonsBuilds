@@ -1,12 +1,12 @@
 """
-Fighting styles (character_content/features/combat_features/fighting_styles.py),
+Fighting styles (content/features/combat_features/fighting_styles.py),
 checked against the 2024 PHB wording.
 """
 
 import pytest
 
-from character_content.features.combat_features import fighting_styles
-from character_content.items import armor, weapons
+from content.features.combat_features import fighting_styles
+from content.items import armor, weapons
 from rules.armor import ArmorType
 from rules.classes import CharacterClass
 from engine.character.character import Character

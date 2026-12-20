@@ -1,26 +1,22 @@
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.artificer_base import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.artificer_base import (
     ArtificerLevel1,
     ArtificerLevel2,
     ArtificerLevel3,
 )
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.subclasses_2024.artificer_battle_smith import (
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.subclasses_2024.artificer_battle_smith import (
     ArtificerBattleSmithCustomStarterClassArgs,
     ArtificerBattleSmithLevel3,
 )
 from rules.abilities import Ability, Skill
-from character_content.features.character_feats import backgrounds, origin_feats
-from character_content.items import armor, weapons
-from character_content.species import dwarf
+from content.features.character_feats import backgrounds, origin_feats
+from content.items import armor, weapons
+from content.species import dwarf
 from engine.character.ability_scores import StandardArrayAbilityScores
-from character_content.tool_proficiencies.proficiencies import (
-    SmithsTools,
-    ThievesTools,
-    TinkersTools,
-)
-from character_content.spells import spell_classes as Spells
+from content.tool_proficiencies import SmithsTools, ThievesTools, TinkersTools
+from content.spells import spell_classes as Spells
 
 
 def get_starter_class_builder():

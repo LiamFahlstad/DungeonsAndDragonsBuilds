@@ -66,7 +66,7 @@ Open `characters/my_new_build.py` in your editor and follow the TODOs.
 
 **Find valid classes:**
 ```
-character_content/classes/base_classes/
+content/classes/base_classes/
 ├── artificer_base.py
 ├── barbarian_base.py
 ├── bard_base.py
@@ -84,7 +84,7 @@ character_content/classes/base_classes/
 
 **Find valid subclasses** (after choosing your class):
 ```
-character_content/classes/subclasses_2024/   (2014-only subclasses: SubClasses2014/)
+content/classes/subclasses_2024/   (2014-only subclasses: SubClasses2014/)
 ├── fighter_champion.py        # Fighter subclass
 ├── fighter_battle_master.py     # Fighter subclass
 ├── cleric_knowledge.py         # Cleric subclass
@@ -97,12 +97,12 @@ character_content/classes/subclasses_2024/   (2014-only subclasses: SubClasses20
 
 ```python
 # Import your class levels
-from character_content.classes.base_classes.fighter_base import (
+from content.classes.base_classes.fighter_base import (
     FighterLevel1, FighterLevel2, FighterLevel3, FighterLevel4,
 )
 
 # Import your subclass levels and starter class args
-from character_content.classes.subclasses_2024.fighter_champion import (
+from content.classes.subclasses_2024.fighter_champion import (
     FighterChampionLevel3,
     FighterChampionCustomStarterClassArgs,
 )
@@ -134,7 +134,7 @@ abilities=StandardArrayAbilityScores(
 ### Step 4: Choose Your Skills
 
 Each class has a limited set of skill proficiencies. Check `CLASS_SKILL_CHOICES` in
-`character_content/features/class_features/class_proficiencies.py` for your class's
+`content/features/class_features/class_proficiencies.py` for your class's
 allowed pool and how many you pick.
 
 Example for Fighter (pick 2):
@@ -161,7 +161,7 @@ background_skill_proficiencies=Backgrounds.FreeBackgroundSkillProficiency(
 
 **Armor:**
 
-Find valid armor in `character_content/items/armor/`:
+Find valid armor in `content/items/armor/`:
 
 ```python
 armor=[
@@ -172,7 +172,7 @@ armor=[
 
 **Weapons:**
 
-Find valid weapons in `character_content/items/weapons/`:
+Find valid weapons in `content/items/weapons/`:
 
 ```python
 weapons=[
@@ -190,7 +190,7 @@ For each level up to `base_class_level`, define features and spells.
 **Check what each level requires** by looking at your class file:
 
 ```
-character_content/classes/base_classes/YourClassBase.py
+content/classes/base_classes/YourClassBase.py
 ```
 
 Example (Fighter):
@@ -222,7 +222,7 @@ base_class_level_features=ClassBuilder.BaseClassLevelFeatures(
 **For spellcasters** (Wizard, Cleric, Bard, etc.):
 
 ```python
-from character_content.spells import spell_classes as Spells
+from content.spells import spell_classes as Spells
 
 base_class_level_features=ClassBuilder.BaseClassLevelFeatures(
     base_class_features_by_level={
@@ -238,14 +238,14 @@ base_class_level_features=ClassBuilder.BaseClassLevelFeatures(
 )
 ```
 
-Each spell is a class in `character_content/spells/spell_classes/`. A level's field says which list its pick must come from (`spell_1: Annotated[SpellPick, Lists.WIZARD[1]]`), and building the character fails, naming the list, for a spell that isn't on it. `character_content/spells/lists.py` names the lists.
+Each spell is a class in `content/spells/spell_classes/`. A level's field says which list its pick must come from (`spell_1: Annotated[SpellPick, Lists.WIZARD[1]]`), and building the character fails, naming the list, for a spell that isn't on it. `content/spells/lists.py` names the lists.
 
 ### Step 7: Choose Your Species
 
-Find available species in `character_content/species/`:
+Find available species in `content/species/`:
 
 ```
-character_content/species/
+content/species/
 ├── dwarf.py
 ├── elf.py
 ├── halfling.py
@@ -256,7 +256,7 @@ character_content/species/
 Example:
 
 ```python
-from character_content.species import dwarf, elf
+from content.species import dwarf, elf
 from rules.abilities import Skill
 
 # Simple species
@@ -365,7 +365,7 @@ print(character_data.character_level)
 ### Adding Feats at Level-Up
 
 ```python
-from character_content.features.character_feats import general_feats
+from content.features.character_feats import general_feats
 
 8: PaladinLevel8(
     general_feat=GeneralFeats.AbilityScoreImprovement(
@@ -379,7 +379,7 @@ from character_content.features.character_feats import general_feats
 ### Adding Spells (Spellcasters)
 
 ```python
-from character_content.spells import spell_classes as Spells
+from content.spells import spell_classes as Spells
 
 2: ClericLevel2(
     spell=Spells.Sanctuary,
@@ -407,7 +407,7 @@ from character_content.spells import spell_classes as Spells
 - Verify the class name matches (e.g., `FighterLevel3`, not `Fighter3`)
 
 **"TypeError: __init__() missing required keyword argument..."**
-- Check the level class definition in `character_content/classes/base_classes/YourClassBase.py`
+- Check the level class definition in `content/classes/base_classes/YourClassBase.py`
 - Verify you're passing all required parameters
 
 **"No such file or directory: Output/..."**
@@ -417,10 +417,10 @@ from character_content.spells import spell_classes as Spells
 
 - **Definitions**: `definitions.py` — Enums for CharacterClass, Ability, Skill, etc.
 - **Existing builds**: `builds/characters/Optimized*.py` — Examine real examples for your class
-- **Class features**: `character_content/classes/base_classes/` — See what each level offers
-- **Equipment options**: `character_content/items/armor/`, `character_content/items/weapons/`
-- **Spells**: `character_content/spells/spell_classes/` (one class per spell) and `character_content/spells/lists.py` (spells by class, school and level)
-- **Feats**: `character_content/features/character_feats/general_feats.py`, `origin_feats.py`
+- **Class features**: `content/classes/base_classes/` — See what each level offers
+- **Equipment options**: `content/items/armor/`, `content/items/weapons/`
+- **Spells**: `content/spells/spell_classes/` (one class per spell) and `content/spells/lists.py` (spells by class, school and level)
+- **Feats**: `content/features/character_feats/general_feats.py`, `origin_feats.py`
 
 ## Questions?
 

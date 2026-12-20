@@ -16,20 +16,20 @@ with the sweater (1), the knife (1), the darts (1) and the marbles (1).
 """
 
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.base_classes.rogue_base import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.base_classes.rogue_base import (
     RogueLevel1,
     RogueLevel2,
     RogueLevel3,
 )
-from character_content.classes.subclasses_2024.rogue_thief import (
+from content.classes.subclasses_2024.rogue_thief import (
     RogueThiefCustomStarterClassArgs,
     RogueThiefLevel3,
 )
-from character_content.features.character_feats import backgrounds, origin_feats
-from character_content.items import armor, items, weapons
-from character_content.species import human
+from content.features.character_feats import backgrounds, origin_feats
+from content.items import armor, gear, weapons
+from content.species import human
 from rules.abilities import Ability, Skill
 from engine.character.ability_scores import StandardArrayAbilityScores
 from engine.items.item_improvements import Reskin
@@ -107,7 +107,7 @@ def get_starter_class_builder():
         ],
         items=[
             # A bag of marbles to spill on the floor (Fast Hands: Bonus Action).
-            (items.BallBearings(), 1),
+            (gear.BallBearings(), 1),
         ],
         base_class_level_features=class_builder.BaseClassLevelFeatures(
             base_class_features_by_level={

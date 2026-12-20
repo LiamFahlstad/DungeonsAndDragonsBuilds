@@ -22,9 +22,7 @@ from rules.abilities import Ability
 from builds.examples.y2024_fighter_arcane_archer_sylvaine_farshot import (
     Y2024FighterArcaneArcherSylvaineFarshotCharacterBuilder as Sylvaine,
 )
-from character_content.features.class_features.fighter.fighter_features import (
-    Indomitable,
-)
+from content.features.class_features.fighter.fighter_features import Indomitable
 from combat.fight.picker.trigger_rows import triggered_rows
 from combat.fight.saves import CustomEffect, save_modifier
 from combat.effects.firings import TriggerChoice, TriggerMode

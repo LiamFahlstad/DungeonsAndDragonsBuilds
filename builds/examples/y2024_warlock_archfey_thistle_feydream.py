@@ -1,34 +1,30 @@
 """Example build: Warlock Archfey Patron. Adapted from an optimized reference build to demonstrate this subclass."""
 
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.base_classes.warlock_base import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.base_classes.warlock_base import (
     WarlockLevel1,
     WarlockLevel2,
     WarlockLevel3,
     WarlockLevel4,
     WarlockLevel5,
 )
-from character_content.classes.subclasses_2024.warlock_archfey import (
+from content.classes.subclasses_2024.warlock_archfey import (
     WarlockArchfeyLevel3,
     WarlockArchfeyLevel5,
     WarlockArchfeyCustomStarterClassArgs,
 )
 from rules.abilities import Ability, Skill
-from character_content.features.character_feats import (
-    backgrounds,
-    general_feats,
-    origin_feats,
-)
-from character_content.invocations.definitions import (
+from content.features.character_feats import backgrounds, general_feats, origin_feats
+from content.invocations.definitions import (
     InvocationsLevel0,
     InvocationsLevel2,
     InvocationsLevel5,
 )
-from character_content.species import human
+from content.species import human
 from engine.character.ability_scores import StandardArrayAbilityScores
-from character_content.spells import spell_classes as Spells
+from content.spells import spell_classes as Spells
 
 
 def get_starter_class_builder():

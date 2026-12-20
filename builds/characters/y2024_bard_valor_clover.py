@@ -21,29 +21,25 @@ inline) - confirm with Klover's player and adjust if wrong:
 """
 
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.bard_base import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.bard_base import (
     BardLevel1,
     BardLevel2,
     BardLevel3,
     BardLevel4,
 )
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.subclasses_2024.bard_valor import (
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.subclasses_2024.bard_valor import (
     BardValorCustomStarterClassArgs,
     BardValorLevel3,
 )
-from character_content.features.character_feats import (
-    backgrounds,
-    general_feats,
-    origin_feats,
-)
-from character_content.items import armor, items, weapons
-from character_content.species import human
-from character_content.tool_proficiencies.proficiencies import Lute
+from content.features.character_feats import backgrounds, general_feats, origin_feats
+from content.items import armor, gear, weapons
+from content.species import human
+from content.tool_proficiencies import Lute
 from rules.abilities import Ability, Skill
 from engine.character.ability_scores import PointBuyAbilityScores
-from character_content.spells import spell_classes as Spells
+from content.spells import spell_classes as Spells
 
 # Tactics:
 # - Prioritize control and support spells over weapon attacks when they can swing the encounter.
@@ -112,14 +108,14 @@ def get_starter_class_builder():
         # Trimmed to 12 items total carried (was 36) - kept one of each type,
         # with Rations bumped to a few days' worth.
         items=[
-            (items.Backpack(), 1),
-            (items.Bell(), 1),
-            (items.Costume(), 1),
-            (items.Mirror(), 1),
-            (items.FlasksOfOil(), 1),
-            (items.Rations(), 3),
-            (items.Tinderbox(), 1),
-            (items.Waterskin(), 1),
+            (gear.Backpack(), 1),
+            (gear.Bell(), 1),
+            (gear.Costume(), 1),
+            (gear.Mirror(), 1),
+            (gear.FlasksOfOil(), 1),
+            (gear.Rations(), 3),
+            (gear.Tinderbox(), 1),
+            (gear.Waterskin(), 1),
         ],
         tool_proficiencies=[
             Lute(),
@@ -202,7 +198,7 @@ class Y2024BardValorCloverCharacterBuilder(CharacterBuilder):
         # Adventure to Ashelm: Mirinel's Boots of Elven Speed.
         self.add_adventuring_gear(
             "Adventure to Ashelm",
-            items=[(items.MirinelsBootsOfElvenSpeed(), 1)],
+            items=[(gear.MirinelsBootsOfElvenSpeed(), 1)],
         )
         # Wrath of Durmor: the Obsidian Emberblade, a legendary fire-burning
         # Shortsword (+2 to attack rolls, glows in the dark, walks on lava

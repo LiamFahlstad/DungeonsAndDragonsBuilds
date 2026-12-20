@@ -9,7 +9,7 @@ from rules.abilities import Ability
 
 class ToolProficiency:
     """Training with a tool, not the tool itself (that's the same-named item,
-    see character_content/tool_proficiencies/proficiencies.TOOL_ITEMS). It adds
+    see content/tool_proficiencies/proficiencies.TOOL_ITEMS). It adds
     the proficiency bonus to ability checks made with the tool, lists what
     the tool lets you do with the Utilize action (each with its DC) and,
     where listed, the items you can craft with it during downtime."""

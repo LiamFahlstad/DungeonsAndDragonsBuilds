@@ -1,5 +1,5 @@
 """Regression safety net for the character-model refactor (see
-character_content/temp.plan.md, step 0).
+content/temp.plan.md, step 0).
 
 For every build in `run_character_creator.BuildSelector` and `ExampleSelector`,
 this test compares two golden snapshots against a fresh build:

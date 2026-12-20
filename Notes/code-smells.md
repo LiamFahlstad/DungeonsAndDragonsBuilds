@@ -227,7 +227,7 @@ Fix: give features that take choices a documented example (a `handout_example()`
 - **Status:** open
 - **Kind:** string-for-name
 - **Area:** character-engine-dev
-- **Where:** `character_content/spells/spell_class_converter.py:85`, `character_content/spells/spell_class_converter.py:537`, `character_content/spells/spell_class_converter.py:590`
+- **Where:** `content/spells/spell_class_converter.py:85`, `content/spells/spell_class_converter.py:537`, `content/spells/spell_class_converter.py:590`
 
 What: _IMPORTS is a hand-written {class name: module} table of everything generated spell code may name (enums, SpellFields, the combat model, every CombatModifiers class). _names_used keeps only names found in that table, and module_with writes imports for those alone. source_of meanwhile writes each value as `type(value).__name__(...)`, so it knows each class's real module (`type(value).__module__`) when it writes the call.
 
@@ -244,7 +244,7 @@ Fix: have source_of record `type(value).__module__` for each class it writes (re
 - **Area:** character-creator-gui
 - **Where:** `builds/character_creator/registry.py:338`, `builds/character_creator/registry.py:383`, `builds/character_creator/registry.py:403`, `builds/character_creator/registry.py:409`, `builds/character_creator/ui.py:1839`, `builds/character_creator/code_gen.py:254`
 
-What: Registry.classes() makes the class key from the file stem ('ClericBase.py' -> 'Cleric') and turns it back into a CharacterClass with CharacterClass(key); subclasses() gives each module the class whose key its file stem starts with (longest first) and takes the first class whose name ends with 'CustomStarterClassArgs'; it also scans a 'SubClasses' folder that no longer exists. CodeGen writes `from character_content.classes.base_classes.{class_key}Base import ...`; Ui._subclass_display_name strips the class prefix and a hard-coded 'PathOfThe' to make a label.
+What: Registry.classes() makes the class key from the file stem ('ClericBase.py' -> 'Cleric') and turns it back into a CharacterClass with CharacterClass(key); subclasses() gives each module the class whose key its file stem starts with (longest first) and takes the first class whose name ends with 'CustomStarterClassArgs'; it also scans a 'SubClasses' folder that no longer exists. CodeGen writes `from content.classes.base_classes.{class_key}Base import ...`; Ui._subclass_display_name strips the class prefix and a hard-coded 'PathOfThe' to make a label.
 
 Why fragile: a subclass file named another way ('BladesingerWizard.py'), or a helper class whose name happens to end in CustomStarterClassArgs, is silently dropped or attached to the wrong class; a new class whose file stem differs from its enum value loses its skill block. None of it errors.
 
@@ -378,7 +378,7 @@ combat_modifiers, attacks_per_attack_action and aura (engine/features/feature.py
 - **Status:** fixed · 2026-12-04 · uncommitted
 - **Kind:** string-for-name
 - **Area:** character-engine-dev
-- **Where:** `character_content/features/character_feats/origin_feats.py:330`, `character_content/features/character_feats/general_feats.py:3500`, `character_content/features/character_feats/epic_boon.py:402`
+- **Where:** `content/features/character_feats/origin_feats.py:330`, `content/features/character_feats/general_feats.py:3500`, `content/features/character_feats/epic_boon.py:402`
 
 Feats that let a player choose a spell (Magic Initiate and its per-class subclasses, Aberrant Dragonmark-style feats, Epic Boon of Spell Recall, ...) take spell: str / cantrip_1: str and check or convert by hand (_resolve_spell_enum, 'in list(Enum)'). Fragile: pyright can't check a build's pick, and the Character Creator shows a free-text box (EditorKind.STR). Fix, as done for Fey Touched and Shadow Touched (getattr-cleanup-plan R3): type the parameter as the StrEnum(s) it allows (a module alias like FeyTouchedSpell = DivinationLevel1Spells | EnchantmentLevel1Spells), check with isinstance, and the creator offers a dropdown. Check each feat's builds still pass enum members first.
 
@@ -719,9 +719,9 @@ Fix: a small `@dataclass(frozen=True) class StatColumn: header: str; key: str; n
 - **Status:** fixed · 2026-12-05 · uncommitted
 - **Kind:** untyped-param
 - **Area:** equipment-inventory
-- **Where:** `character_content/items/weapons/improvements.py:20`, `character_content/items/armor/improvements.py:8`
+- **Where:** `content/items/weapons/improvements.py:20`, `content/items/armor/improvements.py:8`
 
-What: since CS-010, ItemImprovement is Generic[ItemT] (contravariant, bound Item) and AbstractWeapon.add_weapon_improvement / AbstractArmor.add_armor_improvement take ItemImprovement[AbstractWeapon] / ItemImprovement[AbstractArmor]. WeaponImprovement and ArmorImprovement still subclass the bare ItemImprovement, i.e. ItemImprovement[Unknown]. Why fragile: pyright accepts any WeaponImprovement wherever any item improvement is expected (e.g. armor_improvements=[AddDamageBonus(1)] or a plain Item.add_improvement) and only fails at runtime with an AttributeError on the armor. Fix: class WeaponImprovement(ItemImprovement[AbstractWeapon]) and class ArmorImprovement(ItemImprovement[AbstractArmor]) (two lines, outside CS-010's scope), then run pyright on character_content/items and Builds.
+What: since CS-010, ItemImprovement is Generic[ItemT] (contravariant, bound Item) and AbstractWeapon.add_weapon_improvement / AbstractArmor.add_armor_improvement take ItemImprovement[AbstractWeapon] / ItemImprovement[AbstractArmor]. WeaponImprovement and ArmorImprovement still subclass the bare ItemImprovement, i.e. ItemImprovement[Unknown]. Why fragile: pyright accepts any WeaponImprovement wherever any item improvement is expected (e.g. armor_improvements=[AddDamageBonus(1)] or a plain Item.add_improvement) and only fails at runtime with an AttributeError on the armor. Fix: class WeaponImprovement(ItemImprovement[AbstractWeapon]) and class ArmorImprovement(ItemImprovement[AbstractArmor]) (two lines, outside CS-010's scope), then run pyright on content/items and Builds.
 
 **History**
 - 2026-12-05 equipment-inventory: found
@@ -765,7 +765,7 @@ Fix: a scrapers/_http.py with `get_page(url, *, retries=3, timeout=30) -> Beauti
 - **Status:** fixed · 2026-12-14 · fe8e51b9
 - **Kind:** duplication
 - **Area:** character-engine-dev
-- **Where:** `character_content/classes/base_classes/cleric_base.py:333`, `character_content/classes/base_classes/cleric_base.py:355`, `character_content/classes/base_classes/wizard_base.py:285`, `character_content/classes/base_classes/wizard_base.py:307`, `character_content/classes/base_classes/paladin_base.py:267`, `character_content/classes/base_classes/paladin_base.py:288`, `character_content/classes/base_classes/fighter_base.py:257`
+- **Where:** `content/classes/base_classes/cleric_base.py:333`, `content/classes/base_classes/cleric_base.py:355`, `content/classes/base_classes/wizard_base.py:285`, `content/classes/base_classes/wizard_base.py:307`, `content/classes/base_classes/paladin_base.py:267`, `content/classes/base_classes/paladin_base.py:288`, `content/classes/base_classes/fighter_base.py:257`
 
 What: every caster's <Class>CustomStarterClassArgs and <Class>MulticlassBuilder both pass `spell_casting_ability=Ability.X, caster_type=SpellSlots.CasterType.Y` (Artificer, Bard, Cleric, Druid, Paladin, Ranger, Sorcerer, Warlock, Wizard), and Fighter/Rogue repeat `Ability.INTELLIGENCE if caster_type is not None else None` in both. Meanwhile saving throws, skill pools and multiclass proficiencies are already one table per fact keyed by CharacterClass in ClassProficiencies.py. 12 of the 13 multiclass builders (all but Paladin) also do `self.subclass = subclass` right before `super().__init__(subclass=subclass, ...)`, which sets it again.
 
@@ -909,7 +909,7 @@ Fix: give each outcome class the three facts as properties or fields: owner, tar
 - **Status:** fixed · 2026-12-09 · uncommitted
 - **Kind:** string-for-name
 - **Area:** combat-simulator
-- **Where:** `combat/effects/modifiers.py:459`, `combat/effects/modifiers.py:507`, `combat_effects/rules_conditions.py:96`, `character_content/spells/spell_classes/level1.py:1158`
+- **Where:** `combat/effects/modifiers.py:459`, `combat/effects/modifiers.py:507`, `combat_effects/rules_conditions.py:96`, `content/spells/spell_classes/level1.py:1158`
 
 What: _settled_by_sight looks up a modifier's free-text `when` in _SIGHT_WHENS ("the attacker can't see it" -> ("attacker", False), ...) and reads the Sight with getattr(sight, side[0]). The phrases are written by hand in RulesConditions (Invisible, Blinded) and in spells (Faerie Fire's "the attacker can see it"), plus _TARGET_SEES built in _as_seen. Notes/explicit-attributes-plan.md Phase 2 turned the distance `when`s into within_ft / farther_than_ft fields and gave triggers `sees: bool`, but sight on modifiers stayed text.
 

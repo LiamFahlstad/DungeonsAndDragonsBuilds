@@ -1,7 +1,7 @@
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.base_classes.monk_base import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.base_classes.monk_base import (
     MonkLevel1,
     MonkLevel2,
     MonkLevel3,
@@ -22,29 +22,29 @@ from character_content.classes.base_classes.monk_base import (
     MonkLevel18,
     MonkLevel19,
 )
-from character_content.classes.base_classes.rogue_base import (
+from content.classes.base_classes.rogue_base import (
     RogueCustomStarterClassArgs,
     RogueLevel1,
 )
-from character_content.classes.subclasses_2024.monk_shadow import (
+from content.classes.subclasses_2024.monk_shadow import (
     MonkShadowLevel3,
     MonkShadowLevel6,
     MonkShadowLevel11,
     MonkShadowLevel17,
     MonkShadowMulticlassBuilder,
 )
-from character_content.features.character_feats import (
+from content.features.character_feats import (
     backgrounds,
     epic_boon,
     general_feats,
     origin_feats,
 )
-from character_content.items import weapons
-from character_content.species import halfling
+from content.items import weapons
+from content.species import halfling
 from rules.abilities import Ability, Skill
 from rules.classes import RogueSubclass
 from engine.character.ability_scores import PointBuyAbilityScores
-from character_content.tool_proficiencies.proficiencies import ThievesTools
+from content.tool_proficiencies import ThievesTools
 
 
 def get_starter_class_builder():

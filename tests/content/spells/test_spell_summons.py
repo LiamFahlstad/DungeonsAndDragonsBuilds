@@ -1,5 +1,5 @@
 """Spell.summons: a spell summons nothing unless its class overrides
-summons() (character_content/summons/spell_summons.py has the factories;
+summons() (content/spells/spell_summons.py has the factories;
 Notes/summon-framework-plan.md, S4.2, and Notes/spell-identity-plan.md,
 step 2)."""
 
@@ -7,7 +7,7 @@ from functools import cache
 
 import pytest
 
-from character_content.spells.spell_factory import ClassSpell, SpellFactory
+from content.spells.spell_factory import ClassSpell, SpellFactory
 from rules.abilities import Ability
 from engine.spells.spell import Spell
 from engine.spells.summons import SummonContext, SummonSpec

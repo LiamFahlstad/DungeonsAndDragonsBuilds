@@ -56,7 +56,7 @@ inside the dict get one type each.
 
 ## Inventory (2026-12-02)
 
-Under `combat/`, `model/`, `presentation/`, `character_content/`, `rules/`,
+Under `combat/`, `model/`, `presentation/`, `content/`, `rules/`,
 `utils/` and `builds/` (tests not counted): **74** `getattr` with a literal
 name and a default, **8** `hasattr` with a literal name, **59** `getattr` with
 a computed name, and **4** `setattr`. The literal probes are the fragile ones.
@@ -582,7 +582,7 @@ except where a revision says otherwise.
     `test_combat_ui_structure.py`, `test_picker_rows.py` (no golden change),
     the aura, always-on, attack-action, Grappler, hit and strike trigger
     tests, and every arena test: all pass. Pyright on `combat/`,
-    `character_content/` and `model/`: 0 errors. DI-133's 3 are gone.
+    `content/` and `model/`: 0 errors. DI-133's 3 are gone.
   - *Next:* Phase 4 (Q4 open).
 
 - **R6. Phase 4 (2026-12-04).** A stat block's abilities and damage
@@ -649,7 +649,7 @@ except where a revision says otherwise.
   - *Checks:* full suite 12,971 passed; the 41 failures were those combatant
     goldens, regenerated and passing. No known failure is left
     (DI-127/131/134 no longer fail). Pyright: 0 errors in `combat/`,
-    `model/` and `character_content/`, and `tests/` has HEAD's 234.
+    `model/` and `content/`, and `tests/` has HEAD's 234.
   - *Review (code-reviewer):* no bugs. It round-tripped all 554 catalog
     and content stat blocks (2,398 abilities) through the new format and
     the old (no `type`) with equal objects and picker rows, and found the

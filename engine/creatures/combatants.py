@@ -1,7 +1,7 @@
 """A creature's stat block and its starting combat state: BasicCombatantData
 (hit points, AC, conditions, ...) and ExtendedCombatantData (the full monster
 stat block). Shared by the monster catalog (combat/monsters), summons and
-wild shapes (character_content) and the combat engine."""
+wild shapes (content) and the combat engine."""
 
 from dataclasses import dataclass
 from enum import Enum

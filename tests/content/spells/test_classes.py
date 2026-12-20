@@ -1,7 +1,7 @@
 """Spells written as classes (engine/spells/class_spell.py,
-character_content/spells/spell_classes), which SpellFactory uses instead of a
+content/spells/spell_classes), which SpellFactory uses instead of a
 spell's JSON record, and the converter that writes them from the JSON
-(character_content/spells/spell_class_converter.py).
+(content/spells/spell_class_converter.py).
 
 What a class must say comes from its JSON record (the converter's own check)
 and from the rules (tests/combat/picker/test_spell_combat_effects.py,
@@ -16,9 +16,9 @@ from pathlib import Path
 
 import pytest
 
-from character_content.spells import spell_class_converter as converter
-from character_content.spells.spell_classes import MODULES, Fireball
-from character_content.spells.spell_factory import (
+from content.spells import spell_class_converter as converter
+from content.spells.spell_classes import MODULES, Fireball
+from content.spells.spell_factory import (
     ClassSpell,
     DataSpell,
     RecordStamp,
@@ -119,7 +119,7 @@ def test_no_companion_file_is_left():
     """A class is its spell's one source. SpellFactory no longer reads the
     old spells_<source>_extended/_improved/_combat_effects.json files, so one
     written now would be silently ignored."""
-    spells_dir = Path("character_content/spells")
+    spells_dir = Path("content/spells")
     left = [
         path.name
         for suffix in ("_extended", "_improved", "_combat_effects")
@@ -151,14 +151,14 @@ def test_every_module_lists_its_classes():
 
 def test_the_package_init_is_current():
     """spell_classes/__init__.py imports every listed class by its name (so
-    `from character_content.spells.spell_classes import Fireball` works). A
+    `from content.spells.spell_classes import Fireball` works). A
     class added to a module's SPELLS list by hand needs it written again:
-    python -c "from character_content.spells import spell_class_converter as c;
+    python -c "from content.spells import spell_class_converter as c;
     open(c.CLASSES_DIR / '__init__.py', 'w', encoding='utf-8',
     newline='\\n').write(c.package_init())", then Black."""
     import black
 
-    from character_content.spells import spell_classes
+    from content.spells import spell_classes
 
     written = (converter.CLASSES_DIR / "__init__.py").read_text(encoding="utf-8")
     assert written == black.format_str(converter.package_init(), mode=black.Mode())
@@ -651,7 +651,7 @@ def test_written_classes_that_pass_their_check_are_kept(classes_package):
 def test_no_class_has_drifted_from_its_record():
     """A class keeps the record it was converted from. When a re-scrape
     changes that record, merge what changed into the class by hand, then
-    `python -m character_content.spells.spell_class_converter --accept <spell>`
+    `python -m content.spells.spell_class_converter --accept <spell>`
     (`--drift` shows what changed)."""
     assert converter.drifted() == []
 

@@ -579,7 +579,7 @@ def roll_effect_save(
 
 @lru_cache(maxsize=1)
 def _spell_names() -> frozenset[str]:
-    from character_content.spells.spell_factory import SpellFactory
+    from content.spells.spell_factory import SpellFactory
 
     return frozenset(spell.name.lower() for spell in SpellFactory.all_spells())
 

@@ -22,7 +22,7 @@ from PyQt6.QtWidgets import (
     QPushButton,
 )
 
-from character_content.spells.spell_factory import SpellFactory
+from content.spells.spell_factory import SpellFactory
 from builds.characters.y2024_artificer_cartographer_obmar_stalskagg import (
     Y2024ArtificerCartographerObmarStalskaggCharacterBuilder as Obmar,
 )

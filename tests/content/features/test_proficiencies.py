@@ -12,30 +12,28 @@ import re
 
 import pytest
 
-from character_content.classes.base_classes.class_builder import (
+from content.classes.base_classes.class_builder import (
     AppliedLevelFeatures,
     BaseClassLevelFeatures,
     MulticlassBuilder,
 )
-from character_content.features.character_feats import general_feats
-from character_content.features.class_features.class_proficiencies import (
+from content.features.character_feats import general_feats
+from content.features.class_features.class_proficiencies import (
     ClassProficiencies,
     MulticlassProficiencies,
 )
-from character_content.features.class_features.druid import druid_features
-from character_content.features.class_features.monk import monk_features
+from content.features.class_features.druid import druid_features
+from content.features.class_features.monk import monk_features
 from engine.features.improvements import (
     GrantArmorTraining,
     InitiativeRollCondition,
     SavingThrowAdvantage,
     SkillToAbilityOverride,
 )
-from character_content.features.subclass_features_2014.cleric import (
-    cleric_forge_features,
-)
-from character_content.items import armor as armor_types, weapons as weapon_types
-from character_content.items.weapons import WeaponProficiency
-from character_content.tool_proficiencies import proficiencies as Tools
+from content.features.subclass_features_2014.cleric import cleric_forge_features
+from content.items import armor as armor_types, weapons as weapon_types
+from content.items.weapons import WeaponProficiency
+from content import tool_proficiencies as Tools
 from rules.abilities import Ability, Skill
 from rules.armor import ArmorType
 from rules.classes import CharacterClass
@@ -168,7 +166,7 @@ class TestFeaturesGrantProficiencies:
 def test_builders_grant_proficiencies_only_through_features():
     # A proficiency granted on the sheet data directly bypasses the feature
     # that describes it (and its text) - grant it in that feature's apply().
-    root = REPO_ROOT / "character_content"
+    root = REPO_ROOT / "content"
     offenders = [
         f"{path.relative_to(root.parent)}:{number}"
         for path in root.rglob("*.py")

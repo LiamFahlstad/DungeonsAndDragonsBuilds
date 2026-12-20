@@ -1,9 +1,9 @@
 """Example build: Sorcerer Lunar Sorcery (2014 rules). Demonstrates a moon-touched sorcerer with cleric/wizard spell access."""
 
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.base_classes.sorcerer_base import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.base_classes.sorcerer_base import (
     SorcererLevel1,
     SorcererLevel2,
     SorcererLevel3,
@@ -23,7 +23,7 @@ from character_content.classes.base_classes.sorcerer_base import (
     SorcererLevel17,
     SorcererLevel18,
 )
-from character_content.classes.subclasses_2014.sorcerer_lunar_sorcery import (
+from content.classes.subclasses_2014.sorcerer_lunar_sorcery import (
     SorcererLunarSorceryCustomStarterClassArgs,
     SorcererLunarSorceryLevel3,
     SorcererLunarSorceryLevel5,
@@ -34,15 +34,11 @@ from character_content.classes.subclasses_2014.sorcerer_lunar_sorcery import (
     SorcererLunarSorceryLevel18,
 )
 from rules.abilities import Ability, Skill
-from character_content.features.character_feats import (
-    backgrounds,
-    general_feats,
-    origin_feats,
-)
-from character_content.items import weapons
-from character_content.species import human
+from content.features.character_feats import backgrounds, general_feats, origin_feats
+from content.items import weapons
+from content.species import human
 from engine.character.ability_scores import StandardArrayAbilityScores
-from character_content.spells import spell_classes as Spells
+from content.spells import spell_classes as Spells
 
 
 def get_starter_class_builder():

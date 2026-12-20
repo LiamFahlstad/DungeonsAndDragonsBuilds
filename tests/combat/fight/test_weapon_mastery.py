@@ -54,10 +54,10 @@ from builds.characters.y2024_ranger_drakewarden_hanna import (
 from builds.characters.y2024_rogue_arcane_trickster_thum_schtock import (
     Y2024RogueArcaneTricksterThumSchtockCharacterBuilder as Thum,
 )
-from character_content.items import weapons
-from character_content.items.weapons.magic import HalflingssTrick
-from character_content.spells.spell_classes.cantrips import ViciousMockery
-from character_content.spells.spell_classes.level1 import GuidingBolt
+from content.items import weapons
+from content.items.weapons.magic import HalflingssTrick
+from content.spells.spell_classes.cantrips import ViciousMockery
+from content.spells.spell_classes.level1 import GuidingBolt
 from combat.fight.attack_rolls import parse_attack_roll
 from combat.fight.picked import picked_effect as _picked_effect
 from combat.fight.monster_actions import parse_action

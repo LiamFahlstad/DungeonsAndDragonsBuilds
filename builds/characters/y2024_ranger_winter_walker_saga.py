@@ -16,22 +16,22 @@ with the jacket (1), the Heavy longbow (2) and the arrows (1).
 """
 
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.base_classes.ranger_base import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.base_classes.ranger_base import (
     RangerLevel1,
     RangerLevel2,
     RangerLevel3,
 )
-from character_content.classes.subclasses_2024.ranger_winter_walker import (
+from content.classes.subclasses_2024.ranger_winter_walker import (
     RangerWinterWalkerCustomStarterClassArgs,
     RangerWinterWalkerLevel3,
 )
-from character_content.features.character_feats import backgrounds, origin_feats
-from character_content.features.combat_features import fighting_styles
-from character_content.items import armor, items, weapons
-from character_content.species import human
-from character_content.spells import spell_classes as Spells
+from content.features.character_feats import backgrounds, origin_feats
+from content.features.combat_features import fighting_styles
+from content.items import armor, gear, weapons
+from content.species import human
+from content.spells import spell_classes as Spells
 from rules.abilities import Ability, Skill
 from engine.character.ability_scores import StandardArrayAbilityScores
 from engine.items.item_improvements import Reskin
@@ -97,7 +97,7 @@ def get_starter_class_builder():
             ),
         ],
         items=[
-            (items.Arrows(), 1),  # one bundle of 20 arrows
+            (gear.Arrows(), 1),  # one bundle of 20 arrows
         ],
         base_class_level_features=class_builder.BaseClassLevelFeatures(
             base_class_features_by_level={

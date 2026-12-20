@@ -3,9 +3,9 @@ Tropical land (Web, Ray of Sickness) and switching to Arid at level 5+ (Fireball
 of Stone) for offense and fire resistance."""
 
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.base_classes.druid_base import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.base_classes.druid_base import (
     PrimalStrikeChoice,
     DruidLevel1,
     DruidLevel2,
@@ -28,7 +28,7 @@ from character_content.classes.base_classes.druid_base import (
     DruidLevel19,
     DruidLevel20,
 )
-from character_content.classes.subclasses_2024.druid_land import (
+from content.classes.subclasses_2024.druid_land import (
     DruidLandCustomStarterClassArgs,
     DruidLandLevel3,
     DruidLandLevel5,
@@ -49,19 +49,18 @@ from combat.monsters.cr_0.monsters import (
 from combat.monsters.cr_1.monsters import GiantOctopus, GiantSpider
 from rules.abilities import Ability, Skill
 from rules.classes import DruidLandType
-from character_content.features.character_feats import (
+from content.features.character_feats import (
     backgrounds,
     epic_boon,
     general_feats,
     origin_feats,
 )
-from character_content.features.class_features.druid import druid_features
-from character_content.items import armor
-from character_content.items import items
-from character_content.species import human
+from content.features.class_features.druid import druid_features
+from content.items import armor, gear
+from content.species import human
 from engine.character.ability_scores import AbilityScores
-from character_content.tool_proficiencies.proficiencies import HerbalismKit
-from character_content.spells import spell_classes as Spells
+from content.tool_proficiencies import HerbalismKit
+from content.spells import spell_classes as Spells
 
 # Circle land type is chosen independently at each subclass level (3, 5, 7, 9, 10).
 # Tropical early for Web/battlefield control, then Arid from level 5 on for Fireball,
@@ -119,13 +118,13 @@ def get_starter_class_builder():
         ],
         weapons=[],
         items=[
-            (items.BullseyeLantern(), 1),
-            (items.FlasksOfOil(), 10),
-            (items.Backpack(), 1),
-            (items.Rope(), 1),
-            (items.Caltrops(), 1),
-            (items.BallBearings(), 1),
-            (items.HealersKit(), 1),
+            (gear.BullseyeLantern(), 1),
+            (gear.FlasksOfOil(), 10),
+            (gear.Backpack(), 1),
+            (gear.Rope(), 1),
+            (gear.Caltrops(), 1),
+            (gear.BallBearings(), 1),
+            (gear.HealersKit(), 1),
         ],
         # Only one tool proficiency slot is modeled; Herbalism Kit is picked over
         # Tinker's Tools since it isn't implemented in this codebase and fits the

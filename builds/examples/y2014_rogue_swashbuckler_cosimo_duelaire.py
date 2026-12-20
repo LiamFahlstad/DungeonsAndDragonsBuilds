@@ -1,9 +1,9 @@
 """Example build: Rogue Swashbuckler (2014 rules). Demonstrates the subclass up through level 17."""
 
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.base_classes.rogue_base import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.base_classes.rogue_base import (
     RogueLevel1,
     RogueLevel2,
     RogueLevel3,
@@ -22,7 +22,7 @@ from character_content.classes.base_classes.rogue_base import (
     RogueLevel16,
     RogueLevel17,
 )
-from character_content.classes.subclasses_2014.rogue_swashbuckler import (
+from content.classes.subclasses_2014.rogue_swashbuckler import (
     RogueSwashbucklerCustomStarterClassArgs,
     RogueSwashbucklerLevel3,
     RogueSwashbucklerLevel9,
@@ -30,17 +30,10 @@ from character_content.classes.subclasses_2014.rogue_swashbuckler import (
     RogueSwashbucklerLevel17,
 )
 from rules.abilities import Ability, Skill
-from character_content.features.character_feats import (
-    backgrounds,
-    general_feats,
-    origin_feats,
-)
-from character_content.items import armor, weapons
-from character_content.items import items
-from character_content.tool_proficiencies.proficiencies import (
-    ThievesTools as ThievesToolsProficiency,
-)
-from character_content.species import elf
+from content.features.character_feats import backgrounds, general_feats, origin_feats
+from content.items import armor, weapons, gear
+from content.tool_proficiencies import ThievesTools as ThievesToolsProficiency
+from content.species import elf
 from engine.character.ability_scores import StandardArrayAbilityScores
 
 
@@ -86,7 +79,7 @@ def get_starter_class_builder():
             weapons.Shortsword(),
         ],
         items=[
-            (items.ThievesTools(), 1),
+            (gear.ThievesTools(), 1),
         ],
         tool_proficiencies=[
             ThievesToolsProficiency(),

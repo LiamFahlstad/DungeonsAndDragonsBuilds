@@ -1,6 +1,6 @@
-from character_content.items import (
+from content.items import (
     armor as armor_types,
-    items as item_types,
+    gear as item_types,
     weapons as weapon_types,
 )
 from builds.item_sheet import ItemSheet

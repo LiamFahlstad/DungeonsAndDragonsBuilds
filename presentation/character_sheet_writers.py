@@ -8,12 +8,10 @@ from builds.item_sheet import ItemSheet
 from engine.character.inventory import EquipmentEntry
 from engine.features.fighting_style import FightingStyle
 from engine.features.feature import Feature
-from character_content.invocations.invocation_factory import InvocationFactory
-from character_content.items import armor as armor_types, items as item_types
+from content.invocations.invocation_factory import InvocationFactory
+from content.items import armor as armor_types, gear as item_types
 from presentation.armor_cards import ARMOR_CARD_CSS, write_armors_to_file
-from character_content.items.weapons import (
-    AbstractWeapon,
-)
+from content.items.weapons import AbstractWeapon
 from presentation.weapon_cards import (
     WEAPON_CARD_CSS,
     write_weapons_reference_to_file,
@@ -26,7 +24,7 @@ from presentation.spell_cards import (
     spell_source_label,
     write_spell_to_file,
 )
-from character_content.tool_proficiencies.proficiencies import tool_item
+from content.tool_proficiencies import tool_item
 from engine.records.tool_proficiency import ToolProficiency
 from rules.dice import DiceRollCondition, Die, Dice
 from engine.character.character import Character

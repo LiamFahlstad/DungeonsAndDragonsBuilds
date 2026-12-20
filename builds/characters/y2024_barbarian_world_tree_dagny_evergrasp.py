@@ -1,6 +1,6 @@
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.barbarian_base import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.barbarian_base import (
     BarbarianLevel1,
     BarbarianLevel2,
     BarbarianLevel3,
@@ -22,8 +22,8 @@ from character_content.classes.base_classes.barbarian_base import (
     BarbarianLevel19,
     BarbarianLevel20,
 )
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.subclasses_2024.barbarian_path_of_the_world_tree import (
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.subclasses_2024.barbarian_path_of_the_world_tree import (
     BarbarianWorldTreeCustomStarterClassArgs,
     BarbarianWorldTreeLevel3,
     BarbarianWorldTreeLevel6,
@@ -31,15 +31,15 @@ from character_content.classes.subclasses_2024.barbarian_path_of_the_world_tree 
     BarbarianWorldTreeLevel14,
 )
 from rules.abilities import Ability, Skill
-from character_content.features.character_feats import (
+from content.features.character_feats import (
     backgrounds,
     epic_boon,
     general_feats,
     origin_feats,
 )
-from character_content.items import weapons
-from character_content.features.species_features import goliath_features
-from character_content.species import goliath
+from content.items import weapons
+from content.features.species_features import goliath_features
+from content.species import goliath
 from engine.character.ability_scores import StandardArrayAbilityScores
 
 

@@ -25,7 +25,7 @@ from rules.abilities import Ability, Skill
 from rules.classes import CharacterClass
 from engine.character.view import CharacterView, T
 from engine.features.feature import Feature
-from character_content.items.weapons import Longsword
+from content.items.weapons import Longsword
 from rules.weapons import WeaponTraits
 from engine.ledger.bonuses import Bonuses
 from engine.ledger.ledger import Ledger

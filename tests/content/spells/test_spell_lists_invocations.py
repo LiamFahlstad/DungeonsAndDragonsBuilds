@@ -1,7 +1,7 @@
 """
 Class spell lists (the spell classes' rules, read through
-character_content/spells/lists.py), Eldritch Invocations
-(character_content/invocations/), and equipment Packs (character_content/items/packs.py).
+content/spells/lists.py), Eldritch Invocations
+(content/invocations/), and equipment Packs (content/items/packs.py).
 
 Expected values come from:
   - The PHB spell-level/class-list rules, transcribed by hand for the spot
@@ -10,12 +10,12 @@ Expected values come from:
     spells_dnd5e.json) read directly with `json.load` in this file -- NOT via
     the engine's SpellFactory -- as an independent source of each spell's
     canonical level/class list, to cross-check the spell classes' rules
-    (character_content/spells/spell_classes/), which the lists read.
+    (content/spells/spell_classes/), which the lists read.
   - The raw invocations.json file, read directly, cross-checked against
-    character_content/invocations/definitions.py tiers.
+    content/invocations/definitions.py tiers.
   - The 2024 PHB Warlock "Invocations Known" table, transcribed by hand.
   - The 2024 PHB equipment pack contents, transcribed by hand, for
-    character_content/items/packs.py (the base classes that hand out the packs
+    content/items/packs.py (the base classes that hand out the packs
     follow the 2024 PHB).
 
 This codebase's base classes follow the 2024 PHB (see CLAUDE.md guidance), and
@@ -28,20 +28,19 @@ import json
 import attr
 import pytest
 
-import character_content.classes.base_classes.warlock_base as WarlockBase
-import character_content.invocations.definitions as InvocationDefs
-from character_content.items import packs
-from character_content.spells import lists
-from character_content.spells import spell_classes as Spells
-from character_content.spells.spell_factory import ClassSpell
+import content.classes.base_classes.warlock_base as WarlockBase
+import content.invocations.definitions as InvocationDefs
+from content.items import packs
+from content.spells import lists, spell_classes as Spells
+from content.spells.spell_factory import ClassSpell
 
 
 def bug(reason):
     return pytest.mark.xfail(strict=True, reason=f"BUG: {reason}")
 
 
-SPELLS_DIR = "character_content/spells"
-INVOCATIONS_JSON = "character_content/invocations/invocations.json"
+SPELLS_DIR = "content/spells"
+INVOCATIONS_JSON = "content/invocations/invocations.json"
 
 
 def _load_json(path):

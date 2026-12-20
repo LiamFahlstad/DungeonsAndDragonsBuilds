@@ -1,9 +1,9 @@
 """Example build: Cleric Grave Domain. Adapted from an optimized reference build to demonstrate this subclass."""
 
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.base_classes.cleric_base import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.base_classes.cleric_base import (
     ClericLevel1,
     ClericLevel2,
     ClericLevel3,
@@ -27,7 +27,7 @@ from character_content.classes.base_classes.cleric_base import (
     DivineOrderProtectorChoice,
     DivineStrikeChoice,
 )
-from character_content.classes.subclasses_2024.cleric_grave import (
+from content.classes.subclasses_2024.cleric_grave import (
     ClericGraveCustomStarterClassArgs,
     ClericGraveLevel3,
     ClericGraveLevel5,
@@ -37,15 +37,15 @@ from character_content.classes.subclasses_2024.cleric_grave import (
     ClericGraveLevel17,
 )
 from rules.abilities import Ability, Skill
-from character_content.features.character_feats import (
+from content.features.character_feats import (
     backgrounds,
     epic_boon,
     general_feats,
     origin_feats,
 )
-from character_content.species import elf
+from content.species import elf
 from engine.character.ability_scores import StandardArrayAbilityScores
-from character_content.spells import spell_classes as Spells
+from content.spells import spell_classes as Spells
 
 
 def get_starter_class_builder():

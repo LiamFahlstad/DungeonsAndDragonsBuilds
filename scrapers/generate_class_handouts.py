@@ -20,9 +20,9 @@ from typing import Optional
 
 REPO = Path(__file__).resolve().parent.parent
 
-import character_content.features.class_features as ClassFeatures
-import character_content.features.subclass_features as SubClassFeatures
-import character_content.features.subclass_features_2014 as SubClassFeatures2014
+import content.features.class_features as ClassFeatures
+import content.features.subclass_features as SubClassFeatures
+import content.features.subclass_features_2014 as SubClassFeatures2014
 from engine.features.feature import Feature
 from rules.abilities import Ability, Skill
 from rules.classes import CharacterClass
@@ -1360,7 +1360,7 @@ def _instantiate_feature(cls: type):
 # card instead of being skipped silently.
 MANUAL_FEATURE_HTML: dict[tuple[str, str], str] = {
     (
-        "character_content.features.class_features.druid.druid_features",
+        "content.features.class_features.druid.druid_features",
         "WildShape",
     ): (
         "<div class='feature-card'><div class='feature-header'>"
@@ -1377,7 +1377,7 @@ MANUAL_FEATURE_HTML: dict[tuple[str, str], str] = {
         "</div></div>\n"
     ),
     (
-        "character_content.features.class_features.druid.druid_features",
+        "content.features.class_features.druid.druid_features",
         "AdditionalWildShapeForms",
     ): (
         "<div class='feature-card'><div class='feature-header'>"

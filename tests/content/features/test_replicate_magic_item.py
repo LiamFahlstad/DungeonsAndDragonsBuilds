@@ -4,8 +4,8 @@ text so they can't drift."""
 
 import re
 
-from character_content.features.class_features.artificer import artificer_features
-from character_content.features.class_features.artificer.artificer_features import (
+from content.features.class_features.artificer import artificer_features
+from content.features.class_features.artificer.artificer_features import (
     MAGIC_ITEM_PLANS,
     ReplicateMagicItem,
     magic_items_allowed,

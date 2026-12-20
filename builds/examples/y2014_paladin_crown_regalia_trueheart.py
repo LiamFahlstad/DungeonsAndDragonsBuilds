@@ -1,9 +1,9 @@
 """Example build: Paladin Oath of the Crown (2014 rules). Demonstrates the subclass up through level 20."""
 
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.base_classes.paladin_base import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.base_classes.paladin_base import (
     PaladinLevel1,
     PaladinLevel2,
     PaladinLevel3,
@@ -25,7 +25,7 @@ from character_content.classes.base_classes.paladin_base import (
     PaladinLevel19,
     PaladinLevel20,
 )
-from character_content.classes.subclasses_2014.paladin_crown import (
+from content.classes.subclasses_2014.paladin_crown import (
     PaladinCrownLevel3,
     PaladinCrownLevel5,
     PaladinCrownLevel7,
@@ -37,17 +37,17 @@ from character_content.classes.subclasses_2014.paladin_crown import (
     PaladinCrownCustomStarterClassArgs,
 )
 from rules.abilities import Ability, Skill
-from character_content.features.character_feats import (
+from content.features.character_feats import (
     backgrounds,
     epic_boon,
     general_feats,
     origin_feats,
 )
-from character_content.features.combat_features import fighting_styles
-from character_content.items import weapons
-from character_content.species import human
+from content.features.combat_features import fighting_styles
+from content.items import weapons
+from content.species import human
 from engine.character.ability_scores import StandardArrayAbilityScores
-from character_content.spells import spell_classes as Spells
+from content.spells import spell_classes as Spells
 
 
 def get_starter_class_builder():

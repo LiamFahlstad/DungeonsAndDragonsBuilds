@@ -39,7 +39,7 @@ Every test must call engine code: a builder, a stat block, a feature's `apply`, 
 
 ## Edition
 
-The base classes follow the **2024 PHB** (Paladin casts at level 1, weapon mastery exists). `character_content/classes/subclasses_2014/` and `SubClasses2024/` share those base classes, and nothing in the engine records the edition. When a rule differs between editions, state which edition you asserted in the test's comment or xfail reason.
+The base classes follow the **2024 PHB** (Paladin casts at level 1, weapon mastery exists). `content/classes/subclasses_2014/` and `SubClasses2024/` share those base classes, and nothing in the engine records the edition. When a rule differs between editions, state which edition you asserted in the test's comment or xfail reason.
 
 ## Where bugs have hidden here (check these patterns first)
 
@@ -78,21 +78,21 @@ Other good probes: level 1 and level 20, negative modifiers, zero-level classes,
   - `standard_abilities`, `basic_skills`, `basic_saving_throws` and `basic_combat` are also available.
 - For end-to-end tests, build via `SomeCharacterBuilder().build()`, then `data.validate()` (it returns the character). Use a `scope="module"` fixture so each build runs once.
 - **Never write to `Output/`.** Test `Character` values; don't write sheets (`HtmlCharacterSheetWriter`).
-- **Where a test goes:** in the `tests/` folder that mirrors the code it tests (`tests/combat/arena/` for `combat/arena/`, `tests/content/features/` for `character_content/features/`; the table is in `Notes/test-layout-plan.md`). A test that drives several layers goes to the highest one: one that opens the combat UI is in `tests/combat/ui/`. One file per area, named without the prefix its folder already says (`tests/combat/arena/test_walls.py`, not `test_arena_walls.py`). Shared helpers stay at the top of `tests/` (`_combat_ui.py`, `_grants.py`, `_paths.py` for `REPO_ROOT`); a test never imports another test file. Put a short module docstring saying where expected values come from.
+- **Where a test goes:** in the `tests/` folder that mirrors the code it tests (`tests/combat/arena/` for `combat/arena/`, `tests/content/features/` for `content/features/`; the table is in `Notes/test-layout-plan.md`). A test that drives several layers goes to the highest one: one that opens the combat UI is in `tests/combat/ui/`. One file per area, named without the prefix its folder already says (`tests/combat/arena/test_walls.py`, not `test_arena_walls.py`). Shared helpers stay at the top of `tests/` (`_combat_ui.py`, `_grants.py`, `_paths.py` for `REPO_ROOT`); a test never imports another test file. Put a short module docstring saying where expected values come from.
 
 ## Engine map (what to test, where)
 
 | Area | File | Key entry points |
 |---|---|---|
 | Build pipeline | `builds/character_builder.py`, `engine/character/character.py` | `build()`, `validate()`, `ClassBuilder.create()` (every builder grants into one character), `add_weapon/add_item`, the version-keyed evaluation cache (`_get_effects`) |
-| Class assembly | `character_content/classes/base_classes/class_builder.py` | `StarterClassBuilder`, `MulticlassBuilder`, `create()` |
+| Class assembly | `content/classes/base_classes/class_builder.py` | `StarterClassBuilder`, `MulticlassBuilder`, `create()` |
 | Derived stats | `engine/character/character.py` | proficiency, skill/save modifiers, HP, AC, DC, spell slots |
 | Sub-blocks (parts) | `engine/ledger/{skills,saving_throws,hit_points,...}.py`, `engine/character/ability_scores.py` | standard array, point buy, expertise, HP formula |
-| Spell slots | `character_content/features/class_features/spell_slots.py` | slot tables, `_compute_effective_caster_level` |
+| Spell slots | `content/features/class_features/spell_slots.py` | slot tables, `_compute_effective_caster_level` |
 | Improvements | `engine/features/improvements.py` | `SetArmorClass`, `StrengthRequirement`, roll conditions |
-| Fighting styles | `character_content/features/combat_features/fighting_styles.py` | `apply(weapons)` vs `apply(character)` |
+| Fighting styles | `content/features/combat_features/fighting_styles.py` | `apply(weapons)` vs `apply(character)` |
 | Equipment | `engine/character/inventory.py`, `builds/starting_equipment.py` | starting gold, `Bought`, `drop_item`, `consume_item` |
-| Items | `character_content/items/{Armor,Weapons,Items}/` | `base_stats()`, attack/damage bonus methods |
+| Items | `content/items/{Armor,Weapons,Items}/` | `base_stats()`, attack/damage bonus methods |
 | Rules enums | `rules/` (`abilities.py`, `classes.py`, `species.py`, `damage.py`, ...) | enums, hit dice |
 
 Pipeline (`Character._ledger`, private, worked out on the first query): every effect (features + extensions, armor, weapons, items, fighting styles) applies in one unordered pass and only records facts through the write-only `LedgerWriter` into a fresh `Ledger`. Tests read the character only through its queries (`is_proficient_in_skill`, `armor_training()`, `senses()`, `damage_resistances()`, ...), never the ledger; `Character.validate()` (the single entry point; returns the character) checks the sources, then expertise needs proficiency, armor Strength and multiclass minimums. Every value is computed on read: ability caps resolve lowest cap first, "if already proficient, choose another" resolves against all grants, AC is the best applicable formula, stat- or armor-dependent bonuses are formulas. Order must not matter (`tests/model/test_feature_apply_order.py` and `tests/presentation/test_order_invariance.py` reorder all effects through `Character._apply_order`, and `LedgerWriter` has no read methods at all); an `apply()` that needs another stat must record a formula.

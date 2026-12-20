@@ -30,10 +30,10 @@ from builds.characters.y2024_bard_valor_clover import (
 from builds.characters.y2024_monk_elements_krag_stormfist import (
     Y2024MonkElementsKragStormfistCharacterBuilder as Krag,
 )
-from character_content.features.subclass_features.ranger.ranger_hunter_features import (
+from content.features.subclass_features.ranger.ranger_hunter_features import (
     SuperiorHuntersDefense,
 )
-from character_content.spells.spell_classes.level1 import AbsorbElements
+from content.spells.spell_classes.level1 import AbsorbElements
 from combat.effects.damage_firings import coming_damage_firings
 from combat.effects.firings import TriggerChoice, TriggerMode
 from combat.effects.outcomes import ComingDamage

@@ -20,16 +20,16 @@ import random
 
 import pytest
 
-from character_content.features.character_feats import general_feats
-from character_content.features.class_features.bard import bard_features
-from character_content.features.class_features.barbarian import barbarian_features
-from character_content.features.class_features.cleric import cleric_features
-from character_content.features.class_features.druid import druid_features
-from character_content.features.class_features.monk import monk_features
-from character_content.features.subclass_features.monk import monk_shadow_features
-from character_content.features.class_features.paladin import paladin_features
-from character_content.features.class_features.spell_slots import CasterType, SpellSlots
-from character_content.features.combat_features.fighting_styles import Defense
+from content.features.character_feats import general_feats
+from content.features.class_features.bard import bard_features
+from content.features.class_features.barbarian import barbarian_features
+from content.features.class_features.cleric import cleric_features
+from content.features.class_features.druid import druid_features
+from content.features.class_features.monk import monk_features
+from content.features.subclass_features.monk import monk_shadow_features
+from content.features.class_features.paladin import paladin_features
+from content.features.class_features.spell_slots import CasterType, SpellSlots
+from content.features.combat_features.fighting_styles import Defense
 from engine.features.feature import Feature
 from engine.features.improvements import (
     AbilityScoreBonus,
@@ -44,22 +44,16 @@ from engine.features.improvements import (
     SkillRollCondition,
     SkillToAbilityOverride,
 )
-from character_content.features.subclass_features.cleric import (
-    cleric_knowledge_features,
-)
-from character_content.features.subclass_features.ranger import (
+from content.features.subclass_features.cleric import cleric_knowledge_features
+from content.features.subclass_features.ranger import (
     ranger_gloom_stalker_features,
     ranger_hollow_warden_features,
 )
-from character_content.features.subclass_features_2014.cleric import (
-    cleric_forge_features,
-)
-from character_content.features.subclass_features_2014.rogue import (
-    rogue_swashbuckler_features,
-)
-from character_content.items import armor, weapons
-from character_content.items.weapons import WeaponProficiency
-from character_content.items.items.wondrous import BracersOfArchery, GauntletsOfStrength
+from content.features.subclass_features_2014.cleric import cleric_forge_features
+from content.features.subclass_features_2014.rogue import rogue_swashbuckler_features
+from content.items import armor, weapons
+from content.items.weapons import WeaponProficiency
+from content.items.gear.wondrous import BracersOfArchery, GauntletsOfStrength
 from rules.abilities import Ability, Skill
 from rules.armor import ArmorType
 from rules.classes import CharacterClass
@@ -71,7 +65,7 @@ from engine.features.effect import Effect
 from engine.ledger.ledger_writer import LedgerWriter
 from tests._grants import grant
 from engine.character.character import Character
-from character_content.spells import spell_classes as Spells
+from content.spells import spell_classes as Spells
 from tests._paths import REPO_ROOT
 
 
@@ -655,7 +649,7 @@ class TestProficienciesResolveOnRead:
         assert not longbow.is_proficient(unworn)
 
     def test_armor_training_and_tools_from_features(self, make_sources):
-        from character_content.tool_proficiencies.proficiencies import SmithsTools
+        from content.tool_proficiencies import SmithsTools
 
         effects = [
             GrantArmorTraining([ArmorType.HEAVY]),

@@ -1,8 +1,8 @@
 """Example build: Bard College of Lore. Adapted from an optimized reference build to demonstrate this subclass."""
 
 from builds import character_builder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.bard_base import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.bard_base import (
     BardLevel1,
     BardLevel2,
     BardLevel3,
@@ -24,24 +24,24 @@ from character_content.classes.base_classes.bard_base import (
     BardLevel19,
     BardLevel20,
 )
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.subclasses_2024.bard_lore import (
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.subclasses_2024.bard_lore import (
     BardLoreCustomStarterClassArgs,
     BardLoreLevel3,
     BardLoreLevel6,
     BardLoreLevel14,
 )
 from rules.abilities import Ability, Skill
-from character_content.features.character_feats import (
+from content.features.character_feats import (
     backgrounds,
     epic_boon,
     general_feats,
     origin_feats,
 )
-from character_content.species import gnome
+from content.species import gnome
 from engine.character.ability_scores import StandardArrayAbilityScores
-from character_content.tool_proficiencies.proficiencies import Dulcimer, Horn, Lute
-from character_content.spells import spell_classes as Spells
+from content.tool_proficiencies import Dulcimer, Horn, Lute
+from content.spells import spell_classes as Spells
 
 
 def get_starter_class_builder():

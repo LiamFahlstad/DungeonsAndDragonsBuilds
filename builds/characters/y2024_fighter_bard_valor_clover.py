@@ -34,30 +34,26 @@ being the starting class instead of Bard:
 """
 
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.bard_base import (
-    BardLevel1,
-    BardLevel2,
-    BardLevel3,
-)
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.base_classes.fighter_base import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.bard_base import BardLevel1, BardLevel2, BardLevel3
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.base_classes.fighter_base import (
     FighterCustomStarterClassArgs,
     FighterLevel1,
 )
-from character_content.classes.subclasses_2024.bard_valor import (
+from content.classes.subclasses_2024.bard_valor import (
     BardValorLevel3,
     BardValorMulticlassBuilder,
 )
-from character_content.features.character_feats import backgrounds, origin_feats
-from character_content.features.combat_features import fighting_styles
-from character_content.items import armor, items, weapons
-from character_content.species import human
-from character_content.tool_proficiencies.proficiencies import Lute
+from content.features.character_feats import backgrounds, origin_feats
+from content.features.combat_features import fighting_styles
+from content.items import armor, gear, weapons
+from content.species import human
+from content.tool_proficiencies import Lute
 from rules.abilities import Ability, Skill
 from rules.classes import FighterSubclass
 from engine.character.ability_scores import PointBuyAbilityScores
-from character_content.spells import spell_classes as Spells
+from content.spells import spell_classes as Spells
 
 # Tactics: same as the pure-Bard version (y2024_bard_valor_clover.py) -
 # control/support spells first, weapon attacks (now with Dueling's +2)
@@ -124,14 +120,14 @@ def get_fighter_starter_class_builder():
             weapons.Longsword(),
         ],
         items=[
-            (items.Backpack(), 1),
-            (items.Bell(), 1),
-            (items.Costume(), 1),
-            (items.Mirror(), 1),
-            (items.FlasksOfOil(), 1),
-            (items.Rations(), 3),
-            (items.Tinderbox(), 1),
-            (items.Waterskin(), 1),
+            (gear.Backpack(), 1),
+            (gear.Bell(), 1),
+            (gear.Costume(), 1),
+            (gear.Mirror(), 1),
+            (gear.FlasksOfOil(), 1),
+            (gear.Rations(), 3),
+            (gear.Tinderbox(), 1),
+            (gear.Waterskin(), 1),
         ],
         tool_proficiencies=[
             Lute(),

@@ -1,9 +1,9 @@
 """Example build: Wizard School of Graviturgy (2014 rules). Demonstrates the subclass through level 14."""
 
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.base_classes.wizard_base import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.base_classes.wizard_base import (
     WizardLevel1,
     WizardLevel2,
     WizardLevel3,
@@ -19,7 +19,7 @@ from character_content.classes.base_classes.wizard_base import (
     WizardLevel13,
     WizardLevel14,
 )
-from character_content.classes.subclasses_2014.wizard_graviturgy import (
+from content.classes.subclasses_2014.wizard_graviturgy import (
     WizardGraviturgyLevel3,
     WizardGraviturgyLevel6,
     WizardGraviturgyLevel10,
@@ -27,14 +27,10 @@ from character_content.classes.subclasses_2014.wizard_graviturgy import (
     WizardGraviturgyCustomStarterClassArgs,
 )
 from rules.abilities import Ability, Skill
-from character_content.features.character_feats import (
-    backgrounds,
-    general_feats,
-    origin_feats,
-)
-from character_content.species import gnome
+from content.features.character_feats import backgrounds, general_feats, origin_feats
+from content.species import gnome
 from engine.character.ability_scores import StandardArrayAbilityScores
-from character_content.spells import spell_classes as Spells
+from content.spells import spell_classes as Spells
 
 
 def get_starter_class_builder():

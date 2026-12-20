@@ -56,9 +56,9 @@ Optional params (`X | None` or has a default) get wrapped in `OptionalEditor` (c
 
 ## Registry (registry.py) — discovery by convention, no hardcoding
 
-- Classes: `character_content/classes/base_classes/*Base.py` with attrs `BaseClassLevelN` subclasses (keyed by `level` default).
-- Subclasses: `character_content/classes/SubClasses/*.py` needing a `*CustomStarterClassArgs` class; class key = longest class-key prefix of the module stem.
-- Species: concrete `SpeciesBuilder` subclasses in `character_content/species/*.py`.
+- Classes: `content/classes/base_classes/*Base.py` with attrs `BaseClassLevelN` subclasses (keyed by `level` default).
+- Subclasses: `content/classes/SubClasses/*.py` needing a `*CustomStarterClassArgs` class; class key = longest class-key prefix of the module stem.
+- Species: concrete `SpeciesBuilder` subclasses in `content/species/*.py`.
 - Class skills: read from `ClassProficiencies.CLASS_SKILL_CHOICES[CharacterClass]` (`(allowed_skills, num_proficiencies)`), keyed by `CharacterClass(key)`.
 - `name_to_import()` maps every identifier usable in an expression to its import line — extend it when codegen emits a `NameError`-ing identifier.
 - Singleton via `get_registry()`; all lookups cached — a new convention needs a new discovery method here, not hardcoded lists in the UI.

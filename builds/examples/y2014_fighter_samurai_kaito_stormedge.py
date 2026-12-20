@@ -1,7 +1,7 @@
 """Example build: Fighter Samurai (2014 rules)."""
 
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes.fighter_base import (
+from content.classes.base_classes.fighter_base import (
     FighterLevel1,
     FighterLevel2,
     FighterLevel3,
@@ -23,11 +23,11 @@ from character_content.classes.base_classes.fighter_base import (
     FighterLevel19,
     FighterLevel20,
 )
-from character_content.classes.base_classes.class_builder import (
+from content.classes.base_classes.class_builder import (
     BaseClassLevelFeatures,
     StarterClassBuilder,
 )
-from character_content.classes.subclasses_2014.fighter_samurai import (
+from content.classes.subclasses_2014.fighter_samurai import (
     FighterSamuraiCustomStarterClassArgs,
     FighterSamuraiLevel3,
     FighterSamuraiLevel7,
@@ -36,15 +36,15 @@ from character_content.classes.subclasses_2014.fighter_samurai import (
     FighterSamuraiLevel18,
 )
 from rules.abilities import Ability, Skill
-from character_content.features.character_feats import (
+from content.features.character_feats import (
     backgrounds,
     epic_boon,
     general_feats,
     origin_feats,
 )
-from character_content.features.combat_features import fighting_styles
-from character_content.items import armor, weapons
-from character_content.species import human
+from content.features.combat_features import fighting_styles
+from content.items import armor, weapons
+from content.species import human
 from engine.character.ability_scores import StandardArrayAbilityScores
 
 

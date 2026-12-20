@@ -1,8 +1,8 @@
 """Example build: Barbarian Path of the Elements. Exercises every subclass feature up to Barbarian level 14."""
 
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.barbarian_base import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.barbarian_base import (
     BarbarianLevel1,
     BarbarianLevel2,
     BarbarianLevel3,
@@ -24,8 +24,8 @@ from character_content.classes.base_classes.barbarian_base import (
     BarbarianLevel19,
     BarbarianLevel20,
 )
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.subclasses_2024.barbarian_path_of_the_elements import (
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.subclasses_2024.barbarian_path_of_the_elements import (
     BarbarianElementsCustomStarterClassArgs,
     BarbarianElementsLevel3,
     BarbarianElementsLevel6,
@@ -33,14 +33,14 @@ from character_content.classes.subclasses_2024.barbarian_path_of_the_elements im
     BarbarianElementsLevel14,
 )
 from rules.abilities import Ability, Skill
-from character_content.features.character_feats import (
+from content.features.character_feats import (
     backgrounds,
     epic_boon,
     general_feats,
     origin_feats,
 )
-from character_content.items import weapons
-from character_content.species import orc
+from content.items import weapons
+from content.species import orc
 from engine.character.ability_scores import StandardArrayAbilityScores
 
 

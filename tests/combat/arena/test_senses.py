@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 
-from character_content.spells.spell_factory import SpellFactory
+from content.spells.spell_factory import SpellFactory
 from combat.arena.arena import ArenaSettings
 from combat.arena.geometry import Cell
 from combat.arena.ranges import AttackRange, check_attack_range

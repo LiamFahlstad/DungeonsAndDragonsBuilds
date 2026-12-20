@@ -75,7 +75,7 @@ authors writing it (Decision D1).
 
 ### Places that compare or test dice as text
 
-13 lines in `model/`, `combat/`, `character_content/` and `presentation/`,
+13 lines in `model/`, `combat/`, `content/` and `presentation/`,
 such as `roll.dice != "0"` ([weapon_rows.py:172](../combat/fight/weapon_rows.py#L172))
 and `if gain.upcast`. These are the silent-failure risk: after the change,
 `Dice == "0"` would just be `False`. See Risks.

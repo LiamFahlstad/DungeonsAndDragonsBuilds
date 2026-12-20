@@ -38,8 +38,8 @@ REPO_ROOT = SKILL_DIR.parent.parent.parent
 BASELINE = SKILL_DIR / "baseline_2024.json"
 BASE_URL = "https://dnd2024.wikidot.com/"
 HEADERS = {"User-Agent": "Mozilla/5.0"}
-SPELL_JSON = "character_content/spells/spells_dnd2024.json"
-TOOL_FILE = "character_content/tool_proficiencies/proficiencies.py"
+SPELL_JSON = "content/spells/spells_dnd2024.json"
+TOOL_FILE = "content/tool_proficiencies.py"
 
 CATEGORIES = ("classes", "subclasses", "species", "feats", "spells", "tools")
 
@@ -243,11 +243,11 @@ class LocalIndex:
 
     def __init__(self):
         self.subclass_files = sorted(
-            (REPO_ROOT / "character_content/classes/subclasses_2024").glob("*.py")
+            (REPO_ROOT / "content/classes/subclasses_2024").glob("*.py")
         )
         # (class, significant name) of every subclass on the wiki; see know_subclasses.
         self.subclass_keys: set[tuple[str, str]] = set()
-        feature_dir = REPO_ROOT / "character_content/features"
+        feature_dir = REPO_ROOT / "content/features"
         self.feat_classes: dict[str, str] = {}
         for py in sorted(feature_dir.rglob("*.py")):
             for match in re.finditer(
@@ -272,7 +272,7 @@ class LocalIndex:
         """(code path, text path), either None when absent."""
         name, slug = entry["name"], entry["page"].split(":")[-1]
         if category == "classes":
-            code = REPO_ROOT / f"character_content/classes/base_classes/{snake(name)}_base.py"
+            code = REPO_ROOT / f"content/classes/base_classes/{snake(name)}_base.py"
             text = REPO_ROOT / f"SourceTexts/ClassTexts/{name.lower()}.txt"
             return rel(code) if code.exists() else None, (
                 rel(text) if text.exists() else None
@@ -284,15 +284,15 @@ class LocalIndex:
             )
             return self.subclass_code(entry), rel(text) if text.exists() else None
         if category == "species":
-            code = REPO_ROOT / f"character_content/species/{snake(name)}.py"
-            text = "character_content/species/species.txt"
+            code = REPO_ROOT / f"content/species/{snake(name)}.py"
+            text = "content/species/species.txt"
             return rel(code) if code.exists() else None, (
                 text if name in self.lines(text) else None
             )
         if category == "feats":
             texts = (
-                "character_content/features/origin_feats.txt",
-                "character_content/features/general_feats.txt",
+                "content/features/origin_feats.txt",
+                "content/features/general_feats.txt",
             )
             text = next((t for t in texts if name in self.lines(t)), None)
             return self.feat_classes.get(camel(name).lower()), text

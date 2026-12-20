@@ -1,21 +1,17 @@
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.base_classes.monk_base import (
-    MonkLevel1,
-    MonkLevel2,
-    MonkLevel3,
-)
-from character_content.classes.subclasses_2024.monk_elements import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.base_classes.monk_base import MonkLevel1, MonkLevel2, MonkLevel3
+from content.classes.subclasses_2024.monk_elements import (
     MonkElementsCustomStarterClassArgs,
     MonkElementsLevel3,
 )
 from rules.abilities import Ability, Skill
-from character_content.features.character_feats import backgrounds, origin_feats
-from character_content.features.species_features import goliath_features
-from character_content.species import goliath
+from content.features.character_feats import backgrounds, origin_feats
+from content.features.species_features import goliath_features
+from content.species import goliath
 from engine.character.ability_scores import StandardArrayAbilityScores
-from character_content.tool_proficiencies.proficiencies import Drum
+from content.tool_proficiencies import Drum
 
 
 def get_starter_class_builder():

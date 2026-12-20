@@ -19,17 +19,17 @@ Key sections:
 # ============================================================================
 
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.class_builder import StarterClassBuilder
 
 # TODO: Replace 'Fighter' with your class name. Available classes:
-#   - character_content/classes/base_classes/fighter_base.py → FighterLevel1, FighterLevel2, ...
-#   - character_content/classes/base_classes/cleric_base.py → ClericLevel1, ClericLevel2, ...
-#   - character_content/classes/base_classes/wizard_base.py → WizardLevel1, WizardLevel2, ...
-#   - character_content/classes/base_classes/ has files for all 13 classes: Artificer, Barbarian,
+#   - content/classes/base_classes/fighter_base.py → FighterLevel1, FighterLevel2, ...
+#   - content/classes/base_classes/cleric_base.py → ClericLevel1, ClericLevel2, ...
+#   - content/classes/base_classes/wizard_base.py → WizardLevel1, WizardLevel2, ...
+#   - content/classes/base_classes/ has files for all 13 classes: Artificer, Barbarian,
 #     Bard, Cleric, Druid, Fighter, Monk, Paladin, Ranger, Rogue, Sorcerer, Warlock, Wizard
 # Import the level classes for YOUR starter class:
-from character_content.classes.base_classes.fighter_base import (
+from content.classes.base_classes.fighter_base import (
     FighterLevel1,
     FighterLevel2,
     FighterLevel3,
@@ -37,41 +37,37 @@ from character_content.classes.base_classes.fighter_base import (
 )
 
 # TODO: Replace 'FighterChampion' with your subclass. Available subclasses per class:
-#   Fighter: character_content/classes/subclasses_2024/fighter_champion.py, fighter_battle_master.py
-#   Cleric: character_content/classes/subclasses_2024/cleric_knowledge.py, cleric_light.py, etc.
-#   Wizard: character_content/classes/subclasses_2024/wizard_bladesinger.py, wizard_diviner.py, etc.
-#   See character_content/classes/subclasses_2024/ (or SubClasses2014/) for all available subclasses
+#   Fighter: content/classes/subclasses_2024/fighter_champion.py, fighter_battle_master.py
+#   Cleric: content/classes/subclasses_2024/cleric_knowledge.py, cleric_light.py, etc.
+#   Wizard: content/classes/subclasses_2024/wizard_bladesinger.py, wizard_diviner.py, etc.
+#   See content/classes/subclasses_2024/ (or SubClasses2014/) for all available subclasses
 # Import your subclass:
-from character_content.classes.subclasses_2024.fighter_champion import (
+from content.classes.subclasses_2024.fighter_champion import (
     FighterChampionCustomStarterClassArgs,
     FighterChampionLevel3,
 )
 from rules.abilities import Ability, Skill
-from character_content.features.character_feats import (
-    backgrounds,
-    general_feats,
-    origin_feats,
-)
-from character_content.features.combat_features import fighting_styles
-from character_content.items import armor, weapons
+from content.features.character_feats import backgrounds, general_feats, origin_feats
+from content.features.combat_features import fighting_styles
+from content.items import armor, weapons
 
 # TODO: Replace 'Dwarf' with your desired species. Available species:
-#   character_content/species/ has: Human, Elf, Dwarf, Halfling, Tiefling, Dragonborn,
+#   content/species/ has: Human, Elf, Dwarf, Halfling, Tiefling, Dragonborn,
 #   Gnome, Orc, Aasimar, Changeling, Dhampir, Goliath, Hexblood, Kalashtar, Khoravar,
 #   Lupin, Reborn, Shifter, Warforged, and from World of Warcraft: Dracthyr, Draenei,
 #   DwarfWarcraft, Earthen, ElfWarcraft, Forsaken, GnomeWarcraft (also Mechagnome),
 #   Goblin, Haranir, HumanWarcraft, OrcWarcraft, Pandaren, Tauren, Troll, Vulpera, Worgen
-from character_content.species import dwarf
+from content.species import dwarf
 from engine.character.ability_scores import StandardArrayAbilityScores
 
 # Your class's skill choices are a plain list of Skill members (see `skills=`
-# below) - character_content/features/class_features/class_proficiencies.py's
+# below) - content/features/class_features/class_proficiencies.py's
 # CLASS_SKILL_CHOICES table has the allowed pool and how many you pick for
 # each class.
 
 # TODO: If your class uses spells (Cleric, Wizard, Bard, Druid, etc.), import the
 # spell classes and pass each pick as its class (cantrip_1=Spells.FireBolt):
-#   from character_content.spells import spell_classes as Spells
+#   from content.spells import spell_classes as Spells
 # Each spell field says which list its pick must come from (spell_1 on
 # WizardLevel1 is a level 1 Wizard spell); a wrong pick fails as the build is made.
 # For Fighter, Monk, Barbarian, Rogue (non-spellcasters), you don't need this
@@ -94,9 +90,9 @@ def get_starter_class_builder():
     - background_ability_bonuses: Ability score increases from background (+2 to one, +1 to another)
     - background_skill_proficiencies: Two bonus skill proficiencies from background
     - add_default_equipment: True = get default class gear, False = customize with armor/weapons
-    - origin_feat: One feat at level 1 from OriginFeats.* (found in character_content/features/character_feats/origin_feats.py)
-    - armor: List of armor pieces (character_content/items/armor/)
-    - weapons: List of weapons (character_content/items/weapons/)
+    - origin_feat: One feat at level 1 from OriginFeats.* (found in content/features/character_feats/origin_feats.py)
+    - armor: List of armor pieces (content/items/armor/)
+    - weapons: List of weapons (content/items/weapons/)
     - base_class_level_features: Per-level features and spells (see below)
     """
 
@@ -104,7 +100,7 @@ def get_starter_class_builder():
         # =====================================================================
         # non_generic_arguments: Subclass-specific configuration
         # =====================================================================
-        # This varies by subclass. Check character_content/classes/subclasses_2024/YourSubclass.py
+        # This varies by subclass. Check content/classes/subclasses_2024/YourSubclass.py
         # for a "CustomStarterClassArgs" class to see what's required.
         # Example: FighterChampion requires skills, Fighter BattleMaster would need maneuvers, etc.
         non_generic_arguments=FighterChampionCustomStarterClassArgs(
@@ -161,13 +157,13 @@ def get_starter_class_builder():
         # =====================================================================
         # origin_feat: One feat from background/origin
         # =====================================================================
-        # TODO: Choose from character_content/features/character_feats/origin_feats.py
+        # TODO: Choose from content/features/character_feats/origin_feats.py
         # Examples: Tough(), Alert(), GiftedLeaner(), etc.
         origin_feat=origin_feats.SavageAttacker(),
         # =====================================================================
         # armor: Your equipped armor pieces
         # =====================================================================
-        # TODO: Choose armor from character_content/items/armor/
+        # TODO: Choose armor from content/items/armor/
         # Examples: LeatherArmor(), ChainMailArmor(), PlateArmor(), etc.
         armor=[
             armor.LeatherArmor(),
@@ -175,7 +171,7 @@ def get_starter_class_builder():
         # =====================================================================
         # weapons: Weapons you carry
         # =====================================================================
-        # TODO: Choose weapons from character_content/items/weapons/
+        # TODO: Choose weapons from content/items/weapons/
         # Proficiency is worked out automatically from your class/subclass/feats
         # Set player_has_mastery=True if you have weapon mastery (Fighter-specific)
         weapons=[
@@ -192,12 +188,12 @@ def get_starter_class_builder():
             # Define features for levels 1 through base_class_level
             # TODO: Add a level entry for each level from 1 to base_class_level
             # For each level, construct YourClassLevel#(parameters as required by that level)
-            # Check character_content/classes/base_classes/YourClassBase.py to see what parameters
+            # Check content/classes/base_classes/YourClassBase.py to see what parameters
             # each level class requires.
             base_class_features_by_level={
                 1: FighterLevel1(
                     # Level 1 Fighter requires: weapon_mastery_1, _2, _3, fighting_style
-                    # See character_content/classes/base_classes/fighter_base.py for details
+                    # See content/classes/base_classes/fighter_base.py for details
                     weapon_mastery_1=weapons.Shortsword(),
                     weapon_mastery_2=weapons.Scimitar(),
                     weapon_mastery_3=weapons.Longbow(),
@@ -208,7 +204,7 @@ def get_starter_class_builder():
                 3: FighterLevel3(),
                 4: FighterLevel4(
                     # Level 4 often has feat selection. If your class/level has GeneralFeats,
-                    # import from character_content/features/character_feats/general_feats.py
+                    # import from content/features/character_feats/general_feats.py
                     weapon_mastery=weapons.Handaxe(),
                     general_feat=general_feats.MountedCombatant(
                         character_level=4,
@@ -220,7 +216,7 @@ def get_starter_class_builder():
             },
             # ----- subclass_features_by_level: Subclass-specific features -----
             # These typically start at level 3 and continue at intervals (7, 10, 14, 17, 20)
-            # TODO: For your subclass, check character_content/classes/subclasses_2024/YourSubclass.py
+            # TODO: For your subclass, check content/classes/subclasses_2024/YourSubclass.py
             # to see which levels have subclass features and what parameters they take
             subclass_features_by_level={
                 3: FighterChampionLevel3(),
@@ -252,7 +248,7 @@ class YourCharacterNameCharacterBuilder(CharacterBuilder):
             # Your main class builder (configured above)
             starter_class_builder=get_starter_class_builder(),
             # TODO: Replace Dwarf with your desired species
-            # Import from character_content.species/[SpeciesName].py
+            # Import from content.species/[SpeciesName].py
             # Some species have parameters (e.g., Elf has elven_lineage and skill_proficiency)
             # Check the species file to see what's required
             species_builder=dwarf.DwarfSpeciesBuilder(),
@@ -289,12 +285,12 @@ class YourCharacterNameCharacterBuilder(CharacterBuilder):
 # HELPFUL REFERENCES
 # ============================================================================
 # Definitions: definitions.py - CharacterClass, Ability, Skill, and class enums
-# Classes: character_content/classes/base_classes/
-# Subclasses: character_content/classes/subclasses_2024/
-# Species: character_content/species/
-# Spells: character_content/spells/spell_classes/ (one class per spell), lists.py (the lists)
-# Feats: character_content/features/character_feats/origin_feats.py, general_feats.py
-# Equipment: character_content/items/armor/, character_content/items/weapons/
-# Skills: character_content/features/class_features/class_proficiencies.py's
+# Classes: content/classes/base_classes/
+# Subclasses: content/classes/subclasses_2024/
+# Species: content/species/
+# Spells: content/spells/spell_classes/ (one class per spell), lists.py (the lists)
+# Feats: content/features/character_feats/origin_feats.py, general_feats.py
+# Equipment: content/items/armor/, content/items/weapons/
+# Skills: content/features/class_features/class_proficiencies.py's
 #   CLASS_SKILL_CHOICES table for each class's skill pool and pick count
 # ============================================================================

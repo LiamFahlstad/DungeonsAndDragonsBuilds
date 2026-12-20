@@ -1,6 +1,6 @@
 """Every attribute probe with a literal name - `getattr(x, "name", ...)` and
 `hasattr(x, "name")` - in the code that runs as the app does (combat/
-outside combat/tools/, engine/, combat_effects/, presentation/, character_content/, rules/,
+outside combat/tools/, engine/, combat_effects/, presentation/, content/, rules/,
 utils/, builds/), with why it's there (Notes/getattr-cleanup-plan.md, guard
 test G).
 
@@ -31,7 +31,7 @@ FOLDERS = (
     "combat",
     "engine",
     "presentation",
-    "character_content",
+    "content",
     "rules",
     "combat_effects",
     "utils",
@@ -46,7 +46,7 @@ KINDS = ("stays: ", "phase ")
 PROBES: dict[tuple[str, str, str], str] = {
     # Generic by design.
     (
-        "character_content/spells/spell_class_converter.py",
+        "content/spells/spell_class_converter.py",
         "with_class_member",
         "decorator_list",
     ): ("stays: an AST node of any kind; only some have decorators"),

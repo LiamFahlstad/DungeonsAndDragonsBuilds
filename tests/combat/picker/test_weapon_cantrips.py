@@ -33,7 +33,7 @@ from builds.characters.y2024_artificer_cartographer_obmar_stalskagg import (
 from builds.characters.y2024_rogue_arcane_trickster_thum_schtock import (
     Y2024RogueArcaneTricksterThumSchtockCharacterBuilder as Thum,
 )
-from character_content.spells.spell_classes.cantrips import (
+from content.spells.spell_classes.cantrips import (
     BoomingBlade,
     GreenFlameBlade,
     TrueStrike,

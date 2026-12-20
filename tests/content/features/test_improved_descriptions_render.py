@@ -10,7 +10,7 @@ import typing
 
 import pytest
 
-from character_content.spells import lists
+from content.spells import lists
 from rules.abilities import Ability, Skill
 from rules.classes import CharacterClass
 from rules.damage import DamageType
@@ -21,13 +21,13 @@ from presentation.feature_cards import improved_description_to_html
 from tests._snapshot_helpers import ALL_BUILDS
 from tests._paths import REPO_ROOT
 
-FEATURES_ROOT = REPO_ROOT / "character_content" / "features"
+FEATURES_ROOT = REPO_ROOT / "content" / "features"
 FEAT_MODULES = tuple(
     ".".join(path.relative_to(FEATURES_ROOT.parent.parent).with_suffix("").parts)
     for path in sorted(FEATURES_ROOT.rglob("*.py"))
     if "FeatureGeneration" not in path.parts and path.name != "__init__.py"
 )
-STYLE_MODULE = "character_content.features.combat_features.fighting_styles"
+STYLE_MODULE = "content.features.combat_features.fighting_styles"
 
 
 def _defined_in(module_name, base):

@@ -32,7 +32,7 @@ from PyQt6.QtWidgets import (
 from builds.characters.y2024_paladin_devotion_edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
-from character_content.spells.spell_factory import SpellFactory
+from content.spells.spell_factory import SpellFactory
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
 from combat.fight.amounts import AmountError
 from combat.definitions import Action, ActionCost
@@ -2333,7 +2333,7 @@ def test_a_picked_spells_badge_has_the_schools_color(paladin, monkeypatch):
         for e in active_effects(tiger)
         if e["name"] == "Guidance" and e["tooltip_from"] == SPELL
     )
-    from character_content.spells.spell_factory import Spell
+    from content.spells.spell_factory import Spell
 
     assert color == Spell.get_school_color(school)
 

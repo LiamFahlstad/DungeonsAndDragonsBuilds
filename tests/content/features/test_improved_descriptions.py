@@ -7,9 +7,7 @@ source instead.
 
 import pytest
 
-from character_content.features.class_features.cleric.cleric_features import (
-    ChannelDivinity,
-)
+from content.features.class_features.cleric.cleric_features import ChannelDivinity
 from rules.abilities import Ability
 from engine.features.feature import Feature
 from engine.features.feature_text import (

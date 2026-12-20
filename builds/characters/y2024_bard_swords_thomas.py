@@ -10,25 +10,21 @@ Adapted from a 2014 Variant Human build to the 2024 engine:
 """
 
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.bard_base import (
-    BardLevel1,
-    BardLevel2,
-    BardLevel3,
-)
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.subclasses_2014.bard_swords import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.bard_base import BardLevel1, BardLevel2, BardLevel3
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.subclasses_2014.bard_swords import (
     BardSwordsCustomStarterClassArgs,
     BardSwordsLevel3,
 )
-from character_content.features.character_feats import backgrounds, origin_feats
-from character_content.features.combat_features import fighting_styles
-from character_content.items import armor, weapons
-from character_content.species import human
-from character_content.tool_proficiencies.proficiencies import Lute
+from content.features.character_feats import backgrounds, origin_feats
+from content.features.combat_features import fighting_styles
+from content.items import armor, weapons
+from content.species import human
+from content.tool_proficiencies import Lute
 from rules.abilities import Ability, Skill
 from engine.character.ability_scores import PointBuyAbilityScores
-from character_content.spells import spell_classes as Spells
+from content.spells import spell_classes as Spells
 
 # Tactics:
 # - Opening turn: Faerie Fire on a group, or Heat Metal on an armored foe.

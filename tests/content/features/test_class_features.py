@@ -1,5 +1,5 @@
 """
-Class features with mechanical effects (character_content/features/class_features),
+Class features with mechanical effects (content/features/class_features),
 checked against the 2024 PHB feature text.
 
 character = apply_features() mirrors Character evaluation: every effect (feature or
@@ -8,21 +8,21 @@ armor) applies, in no particular order, then requirements are validated.
 
 import pytest
 
-from character_content.features.class_features.barbarian import barbarian_features
-from character_content.features.class_features.bard import bard_features
-from character_content.features.class_features.cleric import cleric_features
-from character_content.features.class_features.monk import monk_features
-from character_content.features.class_features.paladin import paladin_features
-from character_content.features.class_features.ranger import ranger_features
+from content.features.class_features.barbarian import barbarian_features
+from content.features.class_features.bard import bard_features
+from content.features.class_features.cleric import cleric_features
+from content.features.class_features.monk import monk_features
+from content.features.class_features.paladin import paladin_features
+from content.features.class_features.ranger import ranger_features
 from engine.features.improvements import SkillProficiency
-from character_content.items import armor as armor_types
+from content.items import armor as armor_types
 from rules.abilities import Ability, Skill
 from rules.armor import ArmorType
 from rules.classes import CharacterClass
 from rules.dice import DiceRollCondition
 from run_character_creator import BuildSelector
 from engine.character.character import Character
-from character_content.spells import spell_classes as Spells
+from content.spells import spell_classes as Spells
 
 
 def apply_features(character, features, armors=()):

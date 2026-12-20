@@ -138,12 +138,108 @@
         "model/records": "engine/records"
       },
       "names": {}
+    },
+    "6a1": {
+      "moves": {
+        "character_content": "content"
+      },
+      "names": {}
+    },
+    "6a2": {
+      "moves": {
+        "content/items/items": "content/items/gear",
+        "content/items/items/weapons.py": "content/items/gear/weapon_items.py",
+        "content/tool_proficiencies/proficiencies.py": "content/tool_proficiencies.py",
+        "content/summons/spell_summons.py": "content/spells/spell_summons.py"
+      },
+      "names": {}
+    },
+    "6b": {
+      "moves": {
+        "content/features/character_feats/origin_feats.py": "content/feats/origin_feats.py",
+        "content/features/character_feats/general_feats.py": "content/feats/general_feats.py",
+        "content/features/character_feats/epic_boon.py": "content/feats/epic_boons.py",
+        "content/features/character_feats/backgrounds.py": "content/backgrounds.py",
+        "content/features/combat_features/fighting_styles.py": "content/feats/fighting_styles.py"
+      },
+      "names": {}
+    },
+    "6c": {
+      "moves": {
+        "content/features/species_features/aasimar_features.py": "content/species/aasimar.py",
+        "content/species/aasimar.py": "content/species/aasimar.py",
+        "content/features/species_features/changeling_features.py": "content/species/changeling.py",
+        "content/species/changeling.py": "content/species/changeling.py",
+        "content/features/species_features/dhampir_features.py": "content/species/dhampir.py",
+        "content/species/dhampir.py": "content/species/dhampir.py",
+        "content/features/species_features/dracthyr_features.py": "content/species/dracthyr.py",
+        "content/species/dracthyr.py": "content/species/dracthyr.py",
+        "content/features/species_features/draenei_features.py": "content/species/draenei.py",
+        "content/species/draenei.py": "content/species/draenei.py",
+        "content/features/species_features/dragonborn_features.py": "content/species/dragonborn.py",
+        "content/species/dragonborn.py": "content/species/dragonborn.py",
+        "content/features/species_features/dwarf_features.py": "content/species/dwarf.py",
+        "content/species/dwarf.py": "content/species/dwarf.py",
+        "content/features/species_features/earthen_features.py": "content/species/earthen.py",
+        "content/species/earthen.py": "content/species/earthen.py",
+        "content/features/species_features/elf_features.py": "content/species/elf.py",
+        "content/species/elf.py": "content/species/elf.py",
+        "content/features/species_features/elf_warcraft_features.py": "content/species/elf_warcraft.py",
+        "content/species/elf_warcraft.py": "content/species/elf_warcraft.py",
+        "content/features/species_features/forsaken_features.py": "content/species/forsaken.py",
+        "content/species/forsaken.py": "content/species/forsaken.py",
+        "content/features/species_features/gnome_features.py": "content/species/gnome.py",
+        "content/species/gnome.py": "content/species/gnome.py",
+        "content/features/species_features/gnome_warcraft_features.py": "content/species/gnome_warcraft.py",
+        "content/species/gnome_warcraft.py": "content/species/gnome_warcraft.py",
+        "content/features/species_features/goblin_features.py": "content/species/goblin.py",
+        "content/species/goblin.py": "content/species/goblin.py",
+        "content/features/species_features/goliath_features.py": "content/species/goliath.py",
+        "content/species/goliath.py": "content/species/goliath.py",
+        "content/features/species_features/halfling_features.py": "content/species/halfling.py",
+        "content/species/halfling.py": "content/species/halfling.py",
+        "content/features/species_features/haranir_features.py": "content/species/haranir.py",
+        "content/species/haranir.py": "content/species/haranir.py",
+        "content/features/species_features/hexblood_features.py": "content/species/hexblood.py",
+        "content/species/hexblood.py": "content/species/hexblood.py",
+        "content/features/species_features/human_features.py": "content/species/human.py",
+        "content/species/human.py": "content/species/human.py",
+        "content/features/species_features/kalashtar_features.py": "content/species/kalashtar.py",
+        "content/species/kalashtar.py": "content/species/kalashtar.py",
+        "content/features/species_features/khoravar_features.py": "content/species/khoravar.py",
+        "content/species/khoravar.py": "content/species/khoravar.py",
+        "content/features/species_features/lupin_features.py": "content/species/lupin.py",
+        "content/species/lupin.py": "content/species/lupin.py",
+        "content/features/species_features/orc_features.py": "content/species/orc.py",
+        "content/species/orc.py": "content/species/orc.py",
+        "content/features/species_features/pandaren_features.py": "content/species/pandaren.py",
+        "content/species/pandaren.py": "content/species/pandaren.py",
+        "content/features/species_features/reborn_features.py": "content/species/reborn.py",
+        "content/species/reborn.py": "content/species/reborn.py",
+        "content/features/species_features/shifter_features.py": "content/species/shifter.py",
+        "content/species/shifter.py": "content/species/shifter.py",
+        "content/features/species_features/tauren_features.py": "content/species/tauren.py",
+        "content/species/tauren.py": "content/species/tauren.py",
+        "content/features/species_features/tiefling_features.py": "content/species/tiefling.py",
+        "content/species/tiefling.py": "content/species/tiefling.py",
+        "content/features/species_features/troll_features.py": "content/species/troll.py",
+        "content/species/troll.py": "content/species/troll.py",
+        "content/features/species_features/vulpera_features.py": "content/species/vulpera.py",
+        "content/species/vulpera.py": "content/species/vulpera.py",
+        "content/features/species_features/war_forged_features.py": "content/species/warforged.py",
+        "content/species/warforged.py": "content/species/warforged.py",
+        "content/features/species_features/worgen_features.py": "content/species/worgen.py",
+        "content/species/worgen.py": "content/species/worgen.py"
+      },
+      "names": {}
     }
   },
   "done": [
     "3a",
     "3b",
     "4",
-    "5"
+    "5",
+    "6a1",
+    "6a2"
   ]
 }

@@ -45,7 +45,7 @@ LAYER_OF = {
     "engine": "engine",
     # Plain records the whole engine shares; they import only rules/.
     "engine.records": "records",
-    "character_content": "content",
+    "content": "content",
     # The monster catalog: stat blocks that builds use for wild shapes and
     # companions. Data, not the combat engine.
     "combat.monsters": "creatures",
@@ -153,10 +153,10 @@ AS_ALLOWLIST: set[str] = set()
 # Content that reads a character (features, items, tools, invocations)
 # reads it through engine.character.view.CharacterView, never the concrete Character.
 CONTENT_READERS = (
-    "character_content/features/",
-    "character_content/items/",
-    "character_content/tool_proficiencies/",
-    "character_content/invocations/",
+    "content/features/",
+    "content/items/",
+    "content/tool_proficiencies/",
+    "content/invocations/",
 )
 CHARACTER_IMPORT_ALLOWLIST: set[str] = set()
 

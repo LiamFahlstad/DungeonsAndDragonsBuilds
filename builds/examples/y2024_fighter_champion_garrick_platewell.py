@@ -4,28 +4,24 @@ wearer rather than the armor itself (via `improvements=`), so all of it is visib
 together on one character sheet."""
 
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.base_classes.fighter_base import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.base_classes.fighter_base import (
     FighterLevel1,
     FighterLevel2,
     FighterLevel3,
     FighterLevel4,
     FighterLevel5,
 )
-from character_content.classes.subclasses_2024.fighter_champion import (
+from content.classes.subclasses_2024.fighter_champion import (
     FighterChampionCustomStarterClassArgs,
     FighterChampionLevel3,
 )
 from rules.abilities import Ability, Skill
-from character_content.features.character_feats import (
-    backgrounds,
-    general_feats,
-    origin_feats,
-)
-from character_content.features.combat_features import fighting_styles
-from character_content.items import armor, weapons
-from character_content.species import dwarf
+from content.features.character_feats import backgrounds, general_feats, origin_feats
+from content.features.combat_features import fighting_styles
+from content.items import armor, weapons
+from content.species import dwarf
 from engine.character.ability_scores import StandardArrayAbilityScores
 
 

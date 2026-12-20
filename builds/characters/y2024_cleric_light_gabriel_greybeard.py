@@ -10,30 +10,26 @@ gud efter att han blev utkastad hemifrån.
 """
 
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.base_classes.cleric_base import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.base_classes.cleric_base import (
     ClericLevel1,
     ClericLevel2,
     ClericLevel3,
     ClericLevel4,
     DivineOrderProtectorChoice,
 )
-from character_content.classes.subclasses_2024.cleric_light import (
+from content.classes.subclasses_2024.cleric_light import (
     ClericLightCustomStarterClassArgs,
     ClericLightLevel3,
 )
-from character_content.features.character_feats import (
-    backgrounds,
-    general_feats,
-    origin_feats,
-)
-from character_content.items import armor, weapons
-from character_content.species import dwarf
-from character_content.tool_proficiencies.proficiencies import CooksUtensils
+from content.features.character_feats import backgrounds, general_feats, origin_feats
+from content.items import armor, weapons
+from content.species import dwarf
+from content.tool_proficiencies import CooksUtensils
 from rules.abilities import Ability, Skill
 from engine.character.ability_scores import PointBuyAbilityScores
-from character_content.spells import spell_classes as Spells
+from content.spells import spell_classes as Spells
 
 
 def get_starter_class_builder():

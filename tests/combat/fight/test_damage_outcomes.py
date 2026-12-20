@@ -21,8 +21,8 @@ from PyQt6.QtWidgets import QDialog, QMessageBox
 from builds.examples.y2024_rogue_phantom_wraith_grimscar import (
     Y2024RoguePhantomWraithGrimscarCharacterBuilder as Wraith,
 )
-from character_content.features.class_features.monk import monk_features
-from character_content.features.class_features.rogue import rogue_features
+from content.features.class_features.monk import monk_features
+from content.features.class_features.rogue import rogue_features
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
 from combat.effects.always_on import always_on_modifiers
 from combat.effects.firings import TriggerChoice

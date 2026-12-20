@@ -2,13 +2,13 @@
 worked out from the starting class's default gear and the build's choices.
 Lives in the builder layer, not in engine/character/inventory.py, because it has to
 tell weapons from armor and make an Unarmed Strike - the model package never
-imports character_content at runtime."""
+imports content at runtime."""
 
 from typing import Optional, Sequence
 
-from character_content.items import (
+from content.items import (
     armor as armor_types,
-    items as item_types,
+    gear as item_types,
     packs,
     weapons as weapon_types,
 )

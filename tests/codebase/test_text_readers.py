@@ -1,5 +1,5 @@
 """Every regex in the code that runs as the app does (combat/ outside
-combat/tools/, engine/, combat_effects/, presentation/, character_content/, rules/, utils/,
+combat/tools/, engine/, combat_effects/, presentation/, content/, rules/, utils/,
 builds/), with why it's there (Notes/explicit-attributes-plan.md, guard
 test G, widened in 6.4).
 
@@ -31,7 +31,7 @@ FOLDERS = (
     "combat",
     "engine",
     "presentation",
-    "character_content",
+    "content",
     "rules",
     "combat_effects",
     "utils",
@@ -61,11 +61,11 @@ AUTHORING: dict[str, str] = {
         "a scraped spell record's casting time, range, components and"
         " duration, read when it's converted into a spell class"
     ),
-    "character_content/spells/spell_factory/data_spell.py": (
+    "content/spells/spell_factory/data_spell.py": (
         "a scraped spell record; every spell has a class, so only the"
         " converter reads one"
     ),
-    "character_content/spells/spell_class_converter.py": "writes the spell classes",
+    "content/spells/spell_class_converter.py": "writes the spell classes",
 }
 
 KINDS = ("input", "log", "validation", "phase 5", "later: ")

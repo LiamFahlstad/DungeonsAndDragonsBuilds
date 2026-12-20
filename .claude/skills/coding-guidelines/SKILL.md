@@ -159,7 +159,7 @@ Not every hit is a problem. Each hit is a question: answer it before you add cod
 | `next(` with a generator and a condition | P12 |
 | `Literal[` beside a tuple of the same values; `== "SOME_STATE"` | P5 |
 | the same condition or formula in two modules | P13 |
-| `import PyQt6` under `combat/fight`, `Effects`, `Arena`; HTML in `engine/`, `combat_effects/` or `character_content/` | P14 |
+| `import PyQt6` under `combat/fight`, `Effects`, `Arena`; HTML in `engine/`, `combat_effects/` or `content/` | P14 |
 | `re.` or `in` on rules text outside a scraper, generator or parser; `.split("d")` | P15 |
 | a function returning a stored list or dict that callers append to | P16 |
 | a rulebook number outside `rules/numbers.py` | Repo conventions |

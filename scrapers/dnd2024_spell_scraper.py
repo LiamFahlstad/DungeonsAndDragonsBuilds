@@ -344,7 +344,7 @@ if __name__ == "__main__":
     results, failures = fetch_all(spells, fetch_spell, "Fetching spells")
     sorted_results = dict(sorted(results.items()))
 
-    out_path = "character_content/spells/spells_dnd2024.json"
+    out_path = "content/spells/spells_dnd2024.json"
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(sorted_results, f, indent=4, ensure_ascii=False)
 

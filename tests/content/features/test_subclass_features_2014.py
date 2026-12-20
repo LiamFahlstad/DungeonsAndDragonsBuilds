@@ -1,6 +1,6 @@
 """
-2014-edition subclass features: character_content/features/subclass_features_2014/
-and the subclass builders in character_content/classes/subclasses_2014/.
+2014-edition subclass features: content/features/subclass_features_2014/
+and the subclass builders in content/classes/subclasses_2014/.
 
 Expected values come from the 2014 Player's Handbook, Xanathar's Guide to
 Everything, and Tasha's Cauldron of Everything - see SourceTexts/SubclassTexts2014/
@@ -24,73 +24,63 @@ from run_character_creator import ExampleSelector
 
 from engine.character.character import Character
 from engine.character.class_levels import ClassLevels
-from character_content.classes.base_classes import class_builder
-from character_content.classes.subclasses_2014.cleric_death import ClericDeathLevel3
-from character_content.classes.subclasses_2014.cleric_forge import (
-    ClericForgeLevel3,
-)
-from character_content.classes.subclasses_2014.cleric_nature import ClericNatureLevel3
-from character_content.classes.subclasses_2014.cleric_order import ClericOrderLevel3
-from character_content.classes.subclasses_2014.cleric_tempest import ClericTempestLevel3
-from character_content.classes.subclasses_2014.cleric_twilight import (
-    ClericTwilightLevel3,
-)
-from character_content.classes.subclasses_2014.druid_circle_of_dreams import (
-    DruidDreamsLevel3,
-)
-from character_content.classes.subclasses_2014.fighter_rune_knight import (
+from content.classes.base_classes import class_builder
+from content.classes.subclasses_2014.cleric_death import ClericDeathLevel3
+from content.classes.subclasses_2014.cleric_forge import ClericForgeLevel3
+from content.classes.subclasses_2014.cleric_nature import ClericNatureLevel3
+from content.classes.subclasses_2014.cleric_order import ClericOrderLevel3
+from content.classes.subclasses_2014.cleric_tempest import ClericTempestLevel3
+from content.classes.subclasses_2014.cleric_twilight import ClericTwilightLevel3
+from content.classes.subclasses_2014.druid_circle_of_dreams import DruidDreamsLevel3
+from content.classes.subclasses_2014.fighter_rune_knight import (
     FighterRuneKnightLevel3,
     FighterRuneKnightLevel7,
     FighterRuneKnightLevel10,
     FighterRuneKnightLevel15,
     FighterRuneKnightLevel18,
 )
-from character_content.features.subclass_features_2014.bard import (
-    bard_whispers_features,
-)
-from character_content.features.subclass_features_2014.cleric import (
+from content.features.subclass_features_2014.bard import bard_whispers_features
+from content.features.subclass_features_2014.cleric import (
     cleric_forge_features,
     cleric_order_features,
     cleric_twilight_features,
 )
-from character_content.features.subclass_features_2014.druid import (
+from content.features.subclass_features_2014.druid import (
     druid_dreams_features,
     druid_spores_features,
 )
-from character_content.features.subclass_features_2014.fighter import (
+from content.features.subclass_features_2014.fighter import (
     fighter_rune_knight_features,
     fighter_samurai_features,
 )
-from character_content.features.subclass_features_2014.paladin import (
+from content.features.subclass_features_2014.paladin import (
     paladin_conquest_features,
     paladin_redemption_features,
 )
-from character_content.features.subclass_features_2014.rogue import rogue_scout_features
-from character_content.features.subclass_features_2014.sorcerer import (
+from content.features.subclass_features_2014.rogue import rogue_scout_features
+from content.features.subclass_features_2014.sorcerer import (
     sorcerer_storm_sorcery_features,
 )
-from character_content.classes.subclasses_2014.warlock_hexblade import (
-    WarlockHexbladeLevel3,
-)
-from character_content.classes.subclasses_2014.wizard_order_of_scribes import (
+from content.classes.subclasses_2014.warlock_hexblade import WarlockHexbladeLevel3
+from content.classes.subclasses_2014.wizard_order_of_scribes import (
     WizardOrderOfScribesLevel3,
 )
-from character_content.features.subclass_features_2014.warlock import (
+from content.features.subclass_features_2014.warlock import (
     warlock_fathomless_features,
     warlock_hexblade_features,
     warlock_the_genie_features,
 )
-from character_content.features.subclass_features_2014.wizard import (
+from content.features.subclass_features_2014.wizard import (
     wizard_order_of_scribes_features,
 )
-from character_content.classes.subclasses_2014.bard_swords import BardSwordsLevel3
-from character_content.features.combat_features import fighting_styles
-from character_content.features.subclass_features_2014.barbarian import (
+from content.classes.subclasses_2014.bard_swords import BardSwordsLevel3
+from content.features.combat_features import fighting_styles
+from content.features.subclass_features_2014.barbarian import (
     barbarian_path_of_the_storm_herald_features,
 )
-from character_content.items.weapons import martial_melee
-from character_content.features.class_features.cleric import cleric_features
-from character_content.items import armor
+from content.items.weapons import martial_melee
+from content.features.class_features.cleric import cleric_features
+from content.items import armor
 from rules.weapons import WeaponProficiency
 from rules.armor import ArmorType
 from rules.classes import BarbarianStormEnvironment, CharacterClass, WarlockGenieKind

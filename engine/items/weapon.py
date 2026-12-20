@@ -69,7 +69,7 @@ class AbstractWeapon(Item, ABC):
     - `improvements=[...]` (list[CharacterImprovement], defined in engine.features.improvements):
       character-affecting effects, applied to the wielder's stat block while
       worn - e.g. FlameTongueSword granting +1 Strength, the same mechanism
-      RingOfIntellect uses in character_content.items.items.
+      RingOfIntellect uses in content.items.gear.
     - `weapon_improvements=[...]` (list[ItemImprovement], defined below and in
       engine.features.improvements): typically a WeaponImprovement - a
       weapon-only effect that modifies the weapon itself (damage die/type,

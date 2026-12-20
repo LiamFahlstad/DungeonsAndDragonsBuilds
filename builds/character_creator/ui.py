@@ -1701,7 +1701,7 @@ class CreatorApp(QMainWindow):
 
         origin_box = QGroupBox("Origin feat")
         origin_layout = QVBoxLayout(origin_box)
-        from character_content.features.character_feats import origin_feats
+        from content.features.character_feats import origin_feats
 
         self.origin_feat = ClassPickerEditor(
             origin_feats.OriginFeat, context=self._context()
@@ -1731,7 +1731,7 @@ class CreatorApp(QMainWindow):
         self.add_default_equipment_check.setChecked(True)
         _insert_before_stretch(layout, self.add_default_equipment_check)
 
-        from character_content.items import armor, weapons
+        from content.items import armor, weapons
 
         self.weapons_list = EquipmentList(
             self, "Weapons", weapons.AbstractWeapon, self._context()
@@ -1742,12 +1742,12 @@ class CreatorApp(QMainWindow):
         )
         _insert_before_stretch(layout, self.armor_list.box)
 
-        from character_content.items import items
+        from content.items import gear
 
         self.items_editor = ExprListEditor(
             make_item=lambda: TupleEditor(
                 [
-                    lambda: ClassPickerEditor(items.Item, self._context()),
+                    lambda: ClassPickerEditor(gear.Item, self._context()),
                     lambda: IntEditor(default=1, lower=1, upper=999),
                 ]
             ),
@@ -1759,7 +1759,7 @@ class CreatorApp(QMainWindow):
         _insert_before_stretch(layout, items_box)
 
     def _build_advanced(self):
-        from character_content.tool_proficiencies.proficiencies import ToolProficiency
+        from content.tool_proficiencies import ToolProficiency
 
         layout = self.advanced_layout
         note = QLabel(
@@ -1769,7 +1769,7 @@ class CreatorApp(QMainWindow):
         note.setObjectName("hint")
         _insert_before_stretch(layout, note)
 
-        from character_content.spells import lists
+        from content.spells import lists
 
         self.replace_spells_editor = ExprListEditor(
             make_item=lambda: SpellEditor(lists.ANY),

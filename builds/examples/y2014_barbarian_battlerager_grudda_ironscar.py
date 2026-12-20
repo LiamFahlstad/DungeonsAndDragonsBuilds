@@ -1,7 +1,7 @@
 """Example build: Barbarian Path of the Battlerager (2014 rules)."""
 
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes.barbarian_base import (
+from content.classes.base_classes.barbarian_base import (
     BarbarianLevel1,
     BarbarianLevel2,
     BarbarianLevel3,
@@ -23,11 +23,11 @@ from character_content.classes.base_classes.barbarian_base import (
     BarbarianLevel19,
     BarbarianLevel20,
 )
-from character_content.classes.base_classes.class_builder import (
+from content.classes.base_classes.class_builder import (
     BaseClassLevelFeatures,
     StarterClassBuilder,
 )
-from character_content.classes.subclasses_2014.barbarian_path_of_the_battlerager import (
+from content.classes.subclasses_2014.barbarian_path_of_the_battlerager import (
     BarbarianBattleragerCustomStarterClassArgs,
     BarbarianBattleragerLevel3,
     BarbarianBattleragerLevel6,
@@ -35,14 +35,14 @@ from character_content.classes.subclasses_2014.barbarian_path_of_the_battlerager
     BarbarianBattleragerLevel14,
 )
 from rules.abilities import Ability, Skill
-from character_content.features.character_feats import (
+from content.features.character_feats import (
     backgrounds,
     epic_boon,
     general_feats,
     origin_feats,
 )
-from character_content.items import weapons
-from character_content.species import dwarf
+from content.items import weapons
+from content.species import dwarf
 from engine.character.ability_scores import StandardArrayAbilityScores
 
 

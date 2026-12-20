@@ -1,12 +1,12 @@
 """
-Armor stats and AC calculation (character_content/items/armor).
+Armor stats and AC calculation (content/items/armor).
 
 The armor table is transcribed from the PHB, not read back from the code.
 """
 
 import pytest
 
-from character_content.items import armor as armor_types
+from content.items import armor as armor_types
 from rules.armor import ArmorType
 from rules.dice import DiceRollCondition
 from rules.abilities import Skill

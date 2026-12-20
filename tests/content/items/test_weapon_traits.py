@@ -10,19 +10,15 @@ damage with the Longbow and Shortbow.
 
 import pytest
 
-from character_content.features.combat_features.fighting_styles import (
+from content.features.combat_features.fighting_styles import (
     Archery,
     Dueling,
     ThrownWeaponFighting,
 )
-from character_content.items import weapons
-from character_content.items.items.wondrous import BracersOfArchery
-from character_content.items.weapons.magic import MarksmansLongbow
-from character_content.tool_proficiencies.proficiencies import (
-    HerbalismKit,
-    ThievesTools,
-    tool_item,
-)
+from content.items import weapons
+from content.items.gear.wondrous import BracersOfArchery
+from content.items.weapons.magic import MarksmansLongbow
+from content.tool_proficiencies import HerbalismKit, ThievesTools, tool_item
 from rules.weapons import WeaponProficiency, weapon_matches_proficiency
 from engine.ledger.equipment_training import EquipmentTraining
 from engine.ledger.ledger import Ledger

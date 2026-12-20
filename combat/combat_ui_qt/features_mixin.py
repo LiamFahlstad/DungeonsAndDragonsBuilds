@@ -1,6 +1,6 @@
 """Features mixin for CombatAppQt."""
 
-from character_content.features.class_features.druid.druid_features import WildShape
+from content.features.class_features.druid.druid_features import WildShape
 from engine.features.feature import FeatureTarget
 from combat.effects.active_effects import (
     FEATURE,

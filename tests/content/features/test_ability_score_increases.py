@@ -9,11 +9,9 @@ level-20 capstones. Limits come from the 2024 PHB rule text:
 
 import pytest
 
-from character_content.features.character_feats import backgrounds, general_feats
-from character_content.features.class_features.barbarian.barbarian_features import (
-    PrimalChampion,
-)
-from character_content.features.class_features.monk.monk_features import BodyAndMind
+from content.features.character_feats import backgrounds, general_feats
+from content.features.class_features.barbarian.barbarian_features import PrimalChampion
+from content.features.class_features.monk.monk_features import BodyAndMind
 from rules.abilities import Ability
 from engine.character.character import Character
 

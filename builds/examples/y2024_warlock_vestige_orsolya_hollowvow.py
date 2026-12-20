@@ -1,9 +1,9 @@
 """Example build: Warlock Vestige Patron. Demonstrates the subclass up through level 14."""
 
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.base_classes.warlock_base import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.base_classes.warlock_base import (
     WarlockLevel1,
     WarlockLevel2,
     WarlockLevel3,
@@ -19,7 +19,7 @@ from character_content.classes.base_classes.warlock_base import (
     WarlockLevel13,
     WarlockLevel14,
 )
-from character_content.classes.subclasses_2024.warlock_vestige import (
+from content.classes.subclasses_2024.warlock_vestige import (
     WarlockVestigeLevel3,
     WarlockVestigeLevel5,
     WarlockVestigeLevel6,
@@ -31,12 +31,8 @@ from character_content.classes.subclasses_2024.warlock_vestige import (
 )
 from rules.abilities import Ability, Skill
 from rules.classes import WarlockVestigeDomain, WarlockVestigeType
-from character_content.features.character_feats import (
-    backgrounds,
-    general_feats,
-    origin_feats,
-)
-from character_content.invocations.definitions import (
+from content.features.character_feats import backgrounds, general_feats, origin_feats
+from content.invocations.definitions import (
     InvocationsLevel0,
     InvocationsLevel2,
     InvocationsLevel5,
@@ -44,9 +40,9 @@ from character_content.invocations.definitions import (
     InvocationsLevel9,
     InvocationsLevel12,
 )
-from character_content.species import human
+from content.species import human
 from engine.character.ability_scores import StandardArrayAbilityScores
-from character_content.spells import spell_classes as Spells
+from content.spells import spell_classes as Spells
 
 
 def get_starter_class_builder():

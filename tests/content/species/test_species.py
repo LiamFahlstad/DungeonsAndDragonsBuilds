@@ -1,9 +1,9 @@
 """
-character_content/species/ (species_builder.py, each species/*.py builder, and the
-character_content/features/species_features/*.py feature classes they assemble).
+content/species/ (species_builder.py, each species/*.py builder, and the
+content/features/species_features/*.py feature classes they assemble).
 
 Expected values come from the species rules text reproduced in
-character_content/species/species.txt (2024 Player's Handbook for the "common"
+content/species/species.txt (2024 Player's Handbook for the "common"
 species, Eberron: Heroes of Eberron for Changeling/Kalashtar/Khoravar/Shifter/
 Warforged, Ravenloft: The Horrors Within for Dhampir/Hexblood/Lupin/Reborn, and
 the "WARCRAFT SPECIES (World of Warcraft)" section for Dracthyr, Draenei, Dwarf
@@ -30,8 +30,8 @@ import pytest
 
 from engine.character.character import Character
 
-from character_content.features.character_feats import origin_feats
-from character_content.features.species_features import (
+from content.features.character_feats import origin_feats
+from content.features.species_features import (
     aasimar_features,
     changeling_features,
     dhampir_features,
@@ -48,29 +48,26 @@ from character_content.features.species_features import (
     tiefling_features,
     war_forged_features,
 )
-from character_content.species.aasimar import AasimarSpeciesBuilder
-from character_content.species.changeling import ChangelingSpeciesBuilder
-from character_content.species.dhampir import DhampirSpeciesBuilder
-from character_content.species.dragonborn import DragonbornSpeciesBuilder
-from character_content.species.dwarf import DwarfSpeciesBuilder
-from character_content.species.elf import ElfSpeciesBuilder, ElvenLineage
-from character_content.species.gnome import (
-    ForestGnomeSpeciesBuilder,
-    RockGnomeSpeciesBuilder,
-)
-from character_content.species.goliath import GoliathSpeciesBuilder
-from character_content.species.halfling import HalflingSpeciesBuilder
-from character_content.species.hexblood import HexbloodSpeciesBuilder
-from character_content.species.human import HumanSpeciesBuilder
-from character_content.species.kalashtar import KalashtarSpeciesBuilder
-from character_content.species.khoravar import KhoravarSpeciesBuilder
-from character_content.species.lupin import LupinSpeciesBuilder
-from character_content.species.orc import OrcSpeciesBuilder
-from character_content.species.reborn import RebornSpeciesBuilder
-from character_content.species.shifter import ShifterSpeciesBuilder
-from character_content.species.species_builder import SpeciesBuilder
-from character_content.species.tiefling import FiendishLineage, TieflingSpeciesBuilder
-from character_content.species.warforged import WarforgedSpeciesBuilder
+from content.species.aasimar import AasimarSpeciesBuilder
+from content.species.changeling import ChangelingSpeciesBuilder
+from content.species.dhampir import DhampirSpeciesBuilder
+from content.species.dragonborn import DragonbornSpeciesBuilder
+from content.species.dwarf import DwarfSpeciesBuilder
+from content.species.elf import ElfSpeciesBuilder, ElvenLineage
+from content.species.gnome import ForestGnomeSpeciesBuilder, RockGnomeSpeciesBuilder
+from content.species.goliath import GoliathSpeciesBuilder
+from content.species.halfling import HalflingSpeciesBuilder
+from content.species.hexblood import HexbloodSpeciesBuilder
+from content.species.human import HumanSpeciesBuilder
+from content.species.kalashtar import KalashtarSpeciesBuilder
+from content.species.khoravar import KhoravarSpeciesBuilder
+from content.species.lupin import LupinSpeciesBuilder
+from content.species.orc import OrcSpeciesBuilder
+from content.species.reborn import RebornSpeciesBuilder
+from content.species.shifter import ShifterSpeciesBuilder
+from content.species.species_builder import SpeciesBuilder
+from content.species.tiefling import FiendishLineage, TieflingSpeciesBuilder
+from content.species.warforged import WarforgedSpeciesBuilder
 from rules.abilities import Ability, Skill
 from rules.armor import ArmorType
 from rules.classes import CharacterClass
@@ -84,37 +81,35 @@ from engine.character.class_levels import ClassLevels
 from engine.features.feature import Feature, RegainedOn
 from combat_effects.gates import CreatureType
 from engine.features.improvements import GrantArmorTraining
-from character_content.items import armor
-from character_content.spells import spell_classes as Spells
-from character_content.tool_proficiencies import proficiencies as Tools
-from character_content.features.species_features import (
+from content.items import armor
+from content.spells import spell_classes as Spells
+from content import tool_proficiencies as Tools
+from content.features.species_features import (
     dracthyr_features,
     earthen_features,
     forsaken_features,
 )
-from character_content.features.species_features.draenei_features import DraeneiLineage
-from character_content.features.species_features.elf_warcraft_features import (
-    AzerothElvenLineage,
-)
-from character_content.species.dracthyr import DracthyrSpeciesBuilder
-from character_content.species.draenei import DraeneiSpeciesBuilder
-from character_content.species.dwarf_warcraft import DwarfWarcraftSpeciesBuilder
-from character_content.species.earthen import EarthenSpeciesBuilder
-from character_content.species.elf_warcraft import ElfWarcraftSpeciesBuilder
-from character_content.species.forsaken import ForsakenSpeciesBuilder
-from character_content.species.gnome_warcraft import (
+from content.features.species_features.draenei_features import DraeneiLineage
+from content.features.species_features.elf_warcraft_features import AzerothElvenLineage
+from content.species.dracthyr import DracthyrSpeciesBuilder
+from content.species.draenei import DraeneiSpeciesBuilder
+from content.species.dwarf_warcraft import DwarfWarcraftSpeciesBuilder
+from content.species.earthen import EarthenSpeciesBuilder
+from content.species.elf_warcraft import ElfWarcraftSpeciesBuilder
+from content.species.forsaken import ForsakenSpeciesBuilder
+from content.species.gnome_warcraft import (
     GnomeWarcraftSpeciesBuilder,
     MechagnomeSpeciesBuilder,
 )
-from character_content.species.goblin import GoblinSpeciesBuilder
-from character_content.species.haranir import HaranirSpeciesBuilder
-from character_content.species.human_warcraft import HumanWarcraftSpeciesBuilder
-from character_content.species.orc_warcraft import OrcWarcraftSpeciesBuilder
-from character_content.species.pandaren import PandarenSpeciesBuilder
-from character_content.species.tauren import TaurenLineage, TaurenSpeciesBuilder
-from character_content.species.troll import TrollLineage, TrollSpeciesBuilder
-from character_content.species.vulpera import VulperaSpeciesBuilder
-from character_content.species.worgen import WorgenSpeciesBuilder
+from content.species.goblin import GoblinSpeciesBuilder
+from content.species.haranir import HaranirSpeciesBuilder
+from content.species.human_warcraft import HumanWarcraftSpeciesBuilder
+from content.species.orc_warcraft import OrcWarcraftSpeciesBuilder
+from content.species.pandaren import PandarenSpeciesBuilder
+from content.species.tauren import TaurenLineage, TaurenSpeciesBuilder
+from content.species.troll import TrollLineage, TrollSpeciesBuilder
+from content.species.vulpera import VulperaSpeciesBuilder
+from content.species.worgen import WorgenSpeciesBuilder
 from tests._paths import REPO_ROOT
 
 
@@ -295,7 +290,7 @@ class TestDarkvision:
         assert character.get_sense_range(Sense.DARKVISION) == 120
 
     def test_orc_darkvision_120(self, make_sources):
-        from character_content.features.species_features import orc_features
+        from content.features.species_features import orc_features
 
         sources = make_sources()
         sources.add_effect(orc_features.Darkvision())
@@ -1725,7 +1720,7 @@ class TestNonHumanoidSpeciesCreatureType:
 # ── Sourcebook ──────────────────────────────────────────────────────────────
 
 
-SPECIES_DIR = REPO_ROOT / "character_content" / "species"
+SPECIES_DIR = REPO_ROOT / "content" / "species"
 
 # Each species' "Source:" line in species.txt, by its section heading.
 SOURCE_BY_SECTION = {
@@ -1794,10 +1789,10 @@ EVERY_SPECIES: list[Callable[[], SpeciesBuilder]] = [
 
 
 def species_builder_classes() -> set[type[SpeciesBuilder]]:
-    """Every species builder class defined in character_content/species."""
+    """Every species builder class defined in content/species."""
     classes = set()
     for path in SPECIES_DIR.glob("*.py"):
-        module = importlib.import_module(f"character_content.species.{path.stem}")
+        module = importlib.import_module(f"content.species.{path.stem}")
         for cls in vars(module).values():
             if (
                 inspect.isclass(cls)

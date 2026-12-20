@@ -67,7 +67,7 @@ each other, and Steps 12–16 come after Step 11.
 | `engine/character/character.py:89-103` | `_count_change` is an attrs `on_setattr` hook: assigning any public field bumps `_version` | The cache invalidates through an invisible side effect of `=` | 11 |
 | `engine/character/character.py:151-173`, `507-543` | Three caches (ledger, extension tree, stamp index), each with its own version field. The cache key includes `inventory.version` and the identity of the `_apply_order` *function* | Five numbers must agree for a read to be correct | 11 |
 | `engine/character/character.py:180-214` | Delegating properties with setters (`character_subclass`, `base_class`, `level_per_class`, `class_by_character_level`) that also bump the version | Two ways to write the same field, one of which bypasses the version (below) | 11, 12 |
-| `character_content/classes/base_classes/class_builder.py:384-392` | `_update_subclass_name` changes `data.class_levels` in place | Bypasses `_version`. It works only because nothing queries the character before the build ends | 11, 12 |
+| `content/classes/base_classes/class_builder.py:384-392` | `_update_subclass_name` changes `data.class_levels` in place | Bypasses `_version`. It works only because nothing queries the character before the build ends | 11, 12 |
 | `engine/character/character.py:307-330` | `_resolved_extensions()` returns a `(dict, list)` tuple that callers index with `[0]`/`[1]` (lines 284, 289, 298) | Positional meaning | 2 |
 | `engine/character/character.py:38-50` | `GrantKind` is a `Literal[...]` with a parallel `GRANT_KINDS` tuple, used for ordering via `.index` | The same list written twice | 2 |
 | `engine/character/character.py:269-279` | `feature_sort_key` uses `getattr(feature, "skippable_in_concise", False)` | Sheet order lives in the model, and reflection hides the type | 6 |
@@ -86,11 +86,11 @@ each other, and Steps 12–16 come after Step 11.
 | `ClassBuilder.py:256-289` | One loop over a list of 3-tuples `(features_by_level, applied_levels, kind)` | A compact loop that hides two plain calls | 12 |
 | `ClassBuilder.py:383` | `getattr(self, "subclass", None)`, because the starter builder has a property and the multiclass builder an attribute | Reflection instead of a declared field | 12 |
 | `ClassBuilder.py:468-498` | Eight properties on `StarterClassBuilder` that only forward to `non_generic_arguments` | Boilerplate indirection | 12 |
-| `character_content/features/Core/BaseFeatures.py:141`, `500-510` | The regex `_LEVEL_LABEL` rewrites the level inside 860 hard-coded `origin="X Level N"` strings | Parses text the stamp already knows | 14 |
+| `content/features/Core/BaseFeatures.py:141`, `500-510` | The regex `_LEVEL_LABEL` rewrites the level inside 860 hard-coded `origin="X Level N"` strings | Parses text the stamp already knows | 14 |
 | `BaseFeatures.py:832` | `from Utils.Html import _bold_prefix` *inside* a function, importing a private name | A hidden dependency | 4 |
 | `BaseFeatures.py:144-432` | 290 lines of CSS and the whole card writer in the domain class `Feature` | Presentation mixed into the domain | 6 |
-| `character_content/items/items/wondrous.py:252-255` | Bracers of Archery recognize a bow by matching class *names* along the MRO, "because importing Weapons would be circular" | A clever workaround for a structural cycle | 8 |
-| `character_content/tool_proficiencies/proficiencies.py` (`make_item`) | `getattr(Items, type(self).__name__, None)` finds the matching item by class name | Reflection as a lookup table | 8 |
+| `content/items/gear/wondrous.py:252-255` | Bracers of Archery recognize a bow by matching class *names* along the MRO, "because importing Weapons would be circular" | A clever workaround for a structural cycle | 8 |
+| `content/tool_proficiencies.py` (`make_item`) | `getattr(Items, type(self).__name__, None)` finds the matching item by class name | Reflection as a lookup table | 8 |
 | `engine/character/inventory.py:310-324` | A stack merge written as `for ... else` with an index rewrite | Dense | 4 |
 | `utils/CharacterSheetWriters.py:37` | `_as(value, kind)` narrows Protocol-typed model data back to concrete classes (9 call sites) | A symptom; see 1b | 9 |
 
@@ -256,7 +256,7 @@ finds **415 errors**:
 | Template method | `Feature.get_description` and its sibling hooks, called by the presentation layer |
 | Strategy | `Formula` callables evaluated on read |
 | Layered architecture | section 2b, enforced by `tests/codebase/test_layering.py` |
-| Separation of domain and presentation | `model/` and `character_content/` describe; `presentation/` renders |
+| Separation of domain and presentation | `model/` and `content/` describe; `presentation/` renders |
 
 ### 2b. Folder structure and layers
 
@@ -286,7 +286,7 @@ model/
   Grants.py                   L5  the builder's scope; writes into CharacterSources
   Character.py                L6  the finished character: sources + ledger + every query
 
-character_content/          L7  concrete content only (features, classes, species, items, spells)
+content/          L7  concrete content only (features, classes, species, items, spells)
 builds/                    L8  CharacterBuilder, StartingEquipment, build files, Character Creator
 presentation/       (new)  L8  sheet writers, card renderers, CSS (from utils/ writers, Items/*/Writer.py, Feature cards)
 combat/                    L9  combat simulator and UI
@@ -769,7 +769,7 @@ refers to the checks in section 4.
     `utils/CreatureStatBlocks.py` and the scenarios.
     `combat/tools/generate_monsters.py` writes the new imports and
     `CreatureSize`, so regenerating keeps them.
-  - **Weapon enums.** `character_content/items/weapons/Enums.py` moved to
+  - **Weapon enums.** `content/items/weapons/Enums.py` moved to
     `rules/weapons.py` (`git mv`), and the `Weapons` package re-exports them
     (Decision 5).
   - **Layering.** Content → Combat, monster catalog → Combat, and
@@ -808,7 +808,7 @@ refers to the checks in section 4.
     and so do the 37 monster catalog files in `combat/monsters/` (the
     "creatures" layer, which builds use for wild shapes). That clears the
     `("combat/monsters/", "combat")` allowlist entry.
-  - **Weapon enums move.** `character_content/items/weapons/Enums.py` moves to
+  - **Weapon enums move.** `content/items/weapons/Enums.py` moves to
     `rules/weapons.py`. They're rules enums, and the Model needs them in
     Step 8. The `Weapons` package keeps exporting them (Decision 5).
   - **Allowlist.** Shrink the layering allowlist: content → Combat is gone.
@@ -825,7 +825,7 @@ refers to the checks in section 4.
       presentation used `Html`);
     - `WeaponCards.py`, `ArmorCards.py`, `SpellCards.py` (the three content
       `Writer.py` files);
-    - `SpellCompendium.py` (was `character_content/spells/SpellCompendiumGenerator.py`;
+    - `SpellCompendium.py` (was `content/spells/SpellCompendiumGenerator.py`;
       run it with `python -m presentation.spell_compendium`).
 
     `utils/` keeps only `StringUtils`, `TableUtils`, `DamageCalculator` and
@@ -867,7 +867,7 @@ refers to the checks in section 4.
       `SpellCompendium` run; both UIs construct offscreen; the combat feature
       tooltips show the right labels.
 
-- **Goal:** `model/` and `character_content/` describe a character. Only
+- **Goal:** `model/` and `content/` describe a character. Only
   `presentation/` renders one.
 - **Changes:**
   - **Create `presentation/`** and move into it:
@@ -875,7 +875,7 @@ refers to the checks in section 4.
       `presentation/Sheet/Overview.py` and `Skills.py`, if that helps; at
       least the module moves), `utils/BuildGroupSheetWriter.py` and
       `utils/CreatureStatBlocks.py`;
-    - `character_content/items/weapons/Writer.py` and `Items/Armor/Writer.py`;
+    - `content/items/weapons/Writer.py` and `Items/Armor/Writer.py`;
     - `Spells/SpellFactory/Writer.py`, if it only renders.
   - **Feature cards.** These move out of `BaseFeatures.py` into
     `presentation/feature_cards.py`: `label`, `_label_for`,
@@ -963,7 +963,7 @@ refers to the checks in section 4.
 - **Tests:** `tests/model/test_contracts.py` calls every `CharacterView` member on a
   real `Character`, checks that `Effects` doesn't satisfy it, and checks that
   no member returns a part. The layering test adds a rule: no file under
-  `character_content/features`, `Items`, `ToolProficiencies` or `Invocations`
+  `content/features`, `Items`, `ToolProficiencies` or `Invocations`
   imports `engine.character.character`.
 - **Verify:** A, B, C, D. **Output:** none.
 
@@ -1025,7 +1025,7 @@ refers to the checks in section 4.
   - **`ToolProficiency` becomes a plain record** in `engine/records/tool_proficiency.py`,
     not a `Feature`. Its fields are `name`, `category`, `ability`,
     `utilize`, and `craftables` (item names).
-    - The 38 tools stay in `character_content/tool_proficiencies/` as instances.
+    - The 38 tools stay in `content/tool_proficiencies/` as instances.
     - The tool's card text moves to `presentation/`.
     - `make_item`'s `getattr(Items, ...)` becomes an explicit dict, from tool
       name to item class, in content.
@@ -1053,7 +1053,7 @@ refers to the checks in section 4.
       `CharacterImprovement` and `FightingStyle` subclass it.
 
     `UnarmedStrike` is concrete content, so it moved to
-    `character_content/items/weapons/unarmed.py`.
+    `content/items/weapons/unarmed.py`.
   - **One change from the plan:** `AbstractWeapon` and `AbstractArmor` keep
     their names. Renaming them `Weapon`/`Armor` would collide with the
     `Weapons`/`Armor` content packages every build imports (`Armor.Armor`).
@@ -1124,12 +1124,12 @@ refers to the checks in section 4.
     `assert isinstance` in card rendering. `CharacterBuilder.get_starting_item`
     type-checks again.
   - **Codemod imports.** Rewrite the imports of
-    `character_content.features.Core.BaseFeatures` (181 files) and
+    `content.features.Core.BaseFeatures` (181 files) and
     `.Improvements` (102 files) to `model.content.*`.
-    - The `character_content.items.weapons` / `Armor` / `Items` packages keep
+    - The `content.items.weapons` / `Armor` / `Items` packages keep
       exporting the base names that build files and the codegen use
       (Decision 5).
-    - Inside `model/` and `character_content/`, always import from the defining
+    - Inside `model/` and `content/`, always import from the defining
       module.
   - **Don't reuse the old name.** `model/Sources.py` (the Protocols) is deleted
     in this step. Step 11 adds `engine/character/character_sources.py`, and its different
@@ -1541,7 +1541,7 @@ refers to the checks in section 4.
     `player_log_file`, `_grid_layout`, ...) and the cross-mixin methods
     (`_log_event`, ...) with types. Every mixin inherits it. That's the
     standard way for a mixin to declare what it needs from its host.
-  - **`character_content/features/feature_generation/Output.py`:** delete it, or
+  - **`content/features/feature_generation/Output.py`:** delete it, or
     exclude it from checking (Decision 6).
   - **Root `pyrightconfig.json`** (standard mode; excludes `Output`,
     `SourceTexts`, `.claude` and `Scrapers` if out of scope).
@@ -1563,7 +1563,7 @@ refers to the checks in section 4.
     creature stat blocks (`presentation.creature_stat_blocks`) in their
     descriptions. Emptying it means moving that rendering into
     `presentation/`, which is a code change, not a docs pass.
-  - **Open question:** `character_content/temp.plan.md` is stale (it predates
+  - **Open question:** `content/temp.plan.md` is stale (it predates
     both plans). Delete it?
 
 - **Rewrite** `Notes/feature-application-model.md`: "Where things live"
@@ -1578,7 +1578,7 @@ refers to the checks in section 4.
     pass.
 - **Every layering allowlist is empty.** Mark `Notes/model-refactor-plan.md`
   as superseded, where they conflict, by this plan's 2b–2d.
-- **Ask about** the stale `character_content/temp.plan.md`.
+- **Ask about** the stale `content/temp.plan.md`.
 
 ---
 

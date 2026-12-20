@@ -33,7 +33,7 @@ from builds.characters.y2024_druid_moon_maggie import (
 from builds.characters.y2024_ranger_drakewarden_hanna import (
     Y2024RangerDrakewardenHannaCharacterBuilder as Hanna,
 )
-from character_content.features.subclass_features.artificer.artificer_reanimator_features import (
+from content.features.subclass_features.artificer.artificer_reanimator_features import (
     ReanimatorSkillSet,
 )
 from combat.encounters.campaigns import TIME_LOOP_PR
@@ -625,9 +625,7 @@ def test_paladins_smite_casts_divine_smite_without_a_slot():
 def test_paladins_smite_counts_its_one_free_casting():
     """ "you must finish a Long Rest before you can cast it in this way
     again": one use, all back on a Long Rest (Q8)."""
-    from character_content.features.class_features.paladin.paladin_features import (
-        PaladinsSmite,
-    )
+    from content.features.class_features.paladin.paladin_features import PaladinsSmite
     from combat.fight.resources import feature_lack
 
     uses = PaladinsSmite().uses

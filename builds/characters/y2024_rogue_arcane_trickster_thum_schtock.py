@@ -1,31 +1,27 @@
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.base_classes.rogue_base import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.base_classes.rogue_base import (
     RogueLevel1,
     RogueLevel2,
     RogueLevel3,
     RogueLevel4,
 )
-from character_content.classes.subclasses_2024.rogue_arcane_trickster import (
+from content.classes.subclasses_2024.rogue_arcane_trickster import (
     RogueArcaneTricksterCustomStarterClassArgs,
     RogueArcaneTricksterLevel3,
     RogueArcaneTricksterLevel4,
 )
-from character_content.features.character_feats import (
-    backgrounds,
-    general_feats,
-    origin_feats,
-)
-from character_content.items import armor, items, weapons
-from character_content.items.weapons.martial_melee import Scimitar, Shortsword
-from character_content.items.weapons.ranged import HandCrossbow
-from character_content.items.weapons.simple_melee import Dagger
-from character_content.species import dwarf
-from character_content.tool_proficiencies.proficiencies import ThievesTools
+from content.features.character_feats import backgrounds, general_feats, origin_feats
+from content.items import armor, gear, weapons
+from content.items.weapons.martial_melee import Scimitar, Shortsword
+from content.items.weapons.ranged import HandCrossbow
+from content.items.weapons.simple_melee import Dagger
+from content.species import dwarf
+from content.tool_proficiencies import ThievesTools
 from rules.abilities import Ability, Skill
 from engine.character.ability_scores import PointBuyAbilityScores
-from character_content.spells import spell_classes as Spells
+from content.spells import spell_classes as Spells
 
 
 def get_starter_class_builder():
@@ -72,11 +68,11 @@ def get_starter_class_builder():
             Shortsword(),
         ],
         items=[
-            (items.Backpack(), 1),
-            (items.Map(), 1),
-            (items.Rations(), 1),
-            (items.Gold(), 38),
-            (items.Silver(), 5),
+            (gear.Backpack(), 1),
+            (gear.Map(), 1),
+            (gear.Rations(), 1),
+            (gear.Gold(), 38),
+            (gear.Silver(), 5),
         ],
         tool_proficiencies=[ThievesTools()],
         base_class_level_features=class_builder.BaseClassLevelFeatures(

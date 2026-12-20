@@ -10,30 +10,26 @@ Edmund's player and adjust if that's not what they meant.
 """
 
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.base_classes.paladin_base import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.base_classes.paladin_base import (
     PaladinLevel1,
     PaladinLevel2,
     PaladinLevel3,
     PaladinLevel4,
 )
-from character_content.classes.subclasses_2024.paladin_devotion import (
+from content.classes.subclasses_2024.paladin_devotion import (
     PaladinDevotionCustomStarterClassArgs,
     PaladinDevotionLevel3,
 )
-from character_content.features.character_feats import (
-    backgrounds,
-    general_feats,
-    origin_feats,
-)
-from character_content.features.combat_features import fighting_styles
-from character_content.items import armor, items, weapons
-from character_content.species import tiefling
-from character_content.tool_proficiencies.proficiencies import NavigatorsTools
+from content.features.character_feats import backgrounds, general_feats, origin_feats
+from content.features.combat_features import fighting_styles
+from content.items import armor, gear, weapons
+from content.species import tiefling
+from content.tool_proficiencies import NavigatorsTools
 from rules.abilities import Ability, Skill
 from engine.character.ability_scores import PointBuyAbilityScores
-from character_content.spells import spell_classes as Spells
+from content.spells import spell_classes as Spells
 
 
 def get_starter_class_builder():
@@ -72,14 +68,14 @@ def get_starter_class_builder():
         armor=[armor.ChainMailArmor(), armor.ShieldArmor()],
         weapons=[weapons.Longsword(), weapons.Dagger()],
         items=[
-            (items.HolySymbol(), 1),
-            (items.Bedroll(), 1),
-            (items.Tinderbox(), 1),
-            (items.NavigatorsTools(), 1),
-            (items.InkPen(), 1),
-            (items.Paper(), 1),
-            (items.Map(), 1),
-            (items.Rations(), 3),
+            (gear.HolySymbol(), 1),
+            (gear.Bedroll(), 1),
+            (gear.Tinderbox(), 1),
+            (gear.NavigatorsTools(), 1),
+            (gear.InkPen(), 1),
+            (gear.Paper(), 1),
+            (gear.Map(), 1),
+            (gear.Rations(), 3),
         ],
         tool_proficiencies=[NavigatorsTools()],
         base_class_level_features=class_builder.BaseClassLevelFeatures(

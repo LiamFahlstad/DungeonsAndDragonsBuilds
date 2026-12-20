@@ -12,10 +12,8 @@ Circle of the Moon raises the max CR to Druid level // 3 (Circle Forms).
 
 from fractions import Fraction
 
-from character_content.features.class_features.druid.druid_features import WildShape
-from character_content.features.subclass_features.druid.druid_moon_features import (
-    CircleForms,
-)
+from content.features.class_features.druid.druid_features import WildShape
+from content.features.subclass_features.druid.druid_moon_features import CircleForms
 from rules.classes import CharacterClass
 from tests._snapshot_helpers import BUILD_PARAMS, build
 

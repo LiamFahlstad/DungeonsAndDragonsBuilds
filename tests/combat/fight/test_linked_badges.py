@@ -13,7 +13,7 @@ from rules.abilities import Ability
 from builds.characters.y2024_cleric_light_gabriel_greybeard import (
     Y2024ClericLightGabrielGreybeardCharacterBuilder as Gabriel,
 )
-from character_content.spells.spell_factory import SpellFactory
+from content.spells.spell_factory import SpellFactory
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
 from combat.fight.picker.effect_options import effect_options
 from combat.fight.picker.spell_rows import spell_options

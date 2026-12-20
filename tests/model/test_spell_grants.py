@@ -9,9 +9,9 @@ import itertools
 
 import pytest
 
-from character_content.features.character_feats import epic_boon, origin_feats
+from content.features.character_feats import epic_boon, origin_feats
 from engine.spells.spell_enums import School
-from character_content.spells import spell_classes as Spells
+from content.spells import spell_classes as Spells
 from rules.abilities import Ability
 from engine.character.character import Character
 from engine.character.grants import Grants

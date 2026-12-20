@@ -1,24 +1,24 @@
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.base_classes.druid_base import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.base_classes.druid_base import (
     DruidLevel1,
     DruidLevel2,
     DruidLevel3,
 )
-from character_content.classes.subclasses_2024.druid_moon import (
+from content.classes.subclasses_2024.druid_moon import (
     DruidMoonCustomStarterClassArgs,
     DruidMoonLevel3,
 )
-from character_content.features.character_feats import backgrounds, origin_feats
-from character_content.items import armor, items, weapons
-from character_content.species import halfling
-from character_content.tool_proficiencies.proficiencies import CartographersTools
+from content.features.character_feats import backgrounds, origin_feats
+from content.items import armor, gear, weapons
+from content.species import halfling
+from content.tool_proficiencies import CartographersTools
 from combat.monsters.cr_0.monsters import Cat
 from combat.monsters.cr_1.monsters import BrownBear, DireWolf, GiantSpider
 from rules.abilities import Ability, Skill
 from engine.character.ability_scores import PointBuyAbilityScores
-from character_content.spells import spell_classes as Spells
+from content.spells import spell_classes as Spells
 
 
 def get_starter_class_builder():
@@ -66,12 +66,12 @@ def get_starter_class_builder():
         # Dessie. She carries the oil and tinderbox for Dessie's lantern and
         # Dessie's crowbar, since Dessie and Hanna have no slots left.
         items=[
-            (items.Backpack(), 1),
-            (items.DruidicFocus(), 1),
-            (items.HealersKit(), 1),
-            (items.FlasksOfOil(), 1),
-            (items.Tinderbox(), 1),
-            (items.Crowbar(), 1),
+            (gear.Backpack(), 1),
+            (gear.DruidicFocus(), 1),
+            (gear.HealersKit(), 1),
+            (gear.FlasksOfOil(), 1),
+            (gear.Tinderbox(), 1),
+            (gear.Crowbar(), 1),
         ],
         tool_proficiencies=[CartographersTools()],
         base_class_level_features=class_builder.BaseClassLevelFeatures(
@@ -114,7 +114,7 @@ class Y2024DruidMoonMaggieCharacterBuilder(CharacterBuilder):
         self.add_adventuring_gear(
             "Kingdom Saving Agency",
             items=[
-                (items.Map(), 1),
+                (gear.Map(), 1),
             ],
             gold=10,  # travel expenses
         )

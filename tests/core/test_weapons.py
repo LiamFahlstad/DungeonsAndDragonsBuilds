@@ -1,5 +1,5 @@
 """
-Weapon stats and attack/damage math (character_content/items/weapons).
+Weapon stats and attack/damage math (content/items/weapons).
 
 The weapon table is transcribed from the 2024 PHB, not read back from the
 code. A row that disagrees with the PHB is a bug: mark it with
@@ -8,7 +8,7 @@ marks=bug("...") (a strict xfail) until the data is fixed.
 
 import pytest
 
-from character_content.items import weapons
+from content.items import weapons
 from engine.items.weapon import is_proficient_with
 from rules.weapons import (
     WeaponDamageRolls as R,

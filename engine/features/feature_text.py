@@ -35,8 +35,8 @@ This module only holds the structure; presentation/feature_cards.py renders
 it.
 
 Spells use the same blocks, in each spell class's improved_description
-(character_content/spells/spell_classes); see
-character_content/spells/IMPROVED_DESCRIPTIONS.md.
+(content/spells/spell_classes); see
+content/spells/IMPROVED_DESCRIPTIONS.md.
 """
 
 from dataclasses import dataclass, field

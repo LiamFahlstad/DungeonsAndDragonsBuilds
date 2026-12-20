@@ -7,7 +7,7 @@ import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
 from combat.definitions import ActionCost
-from character_content.spells.spell_factory import SpellFactory
+from content.spells.spell_factory import SpellFactory
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
 from combat.combat_ui_qt.undo import _combat_data
 from tests._combat_ui import answer_out_of_resources, make_ui

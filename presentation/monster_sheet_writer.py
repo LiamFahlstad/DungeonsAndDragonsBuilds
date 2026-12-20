@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
-from character_content.spells.spell_factory import SpellFactory
+from content.spells.spell_factory import SpellFactory
 from rules.abilities import Ability, Skill
 from rules.conditions import Condition
 from utils.wording import enum_text

@@ -10,7 +10,7 @@ The same six tags (`"heal"`, `"buff"`, `"control"`, `"damage"`, `"utility"`, `"s
 ## Where tags live
 
 - **Features:** the `usage_tags=[...]` keyword of the feature's `__init__` call (`super().__init__(...)` or `Feature.__init__(self, ...)`). Leave it out when nothing applies.
-- **Spells** (every spell is a class since 2026-11-09, in `character_content/spells/spell_classes/<level>.py`): the `usage_tags=(...)` keyword of the class's `SpellRules`, a tuple of the same strings; `target=` beside it. Edit it by hand; `tag_report.py set-spell` prints the line. A spell scraped since, a record with no class, has no tags: convert it first (`python -m character_content.spells.spell_class_converter --name "<spell>"`), then tag the class. There are no `_extended.json` files any more: `SpellFactory` reads only the rules from a record, so tags written into JSON never render.
+- **Spells** (every spell is a class since 2026-11-09, in `content/spells/spell_classes/<level>.py`): the `usage_tags=(...)` keyword of the class's `SpellRules`, a tuple of the same strings; `target=` beside it. Edit it by hand; `tag_report.py set-spell` prints the line. A spell scraped since, a record with no class, has no tags: convert it first (`python -m content.spells.spell_class_converter --name "<spell>"`), then tag the class. There are no `_extended.json` files any more: `SpellFactory` reads only the rules from a record, so tags written into JSON never render.
 
 ## Tools (run them; don't guess)
 

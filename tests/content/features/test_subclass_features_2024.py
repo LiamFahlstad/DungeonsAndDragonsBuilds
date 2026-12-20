@@ -1,6 +1,6 @@
 """
-2024-edition subclass features: character_content/features/subclass_features/ and the
-subclass builders in character_content/classes/subclasses_2024/.
+2024-edition subclass features: content/features/subclass_features/ and the
+subclass builders in content/classes/subclasses_2024/.
 
 Expected values are transcribed from the bundled 2024 PHB subclass texts in
 SourceTexts/SubclassTexts2024/<subclass>.txt (quoted in comments next to each
@@ -25,44 +25,40 @@ from rules.damage import DamageType
 from rules.creatures import Sense
 from run_character_creator import BuildSelector
 
-from character_content.features.subclass_features.cleric import (
+from content.features.subclass_features.cleric import (
     cleric_knowledge_features,
     cleric_war_features,
 )
-from character_content.features.subclass_features.sorcerer import (
-    sorcerer_draconic_features,
-)
-from character_content.features.subclass_features.warlock import (
+from content.features.subclass_features.sorcerer import sorcerer_draconic_features
+from content.features.subclass_features.warlock import (
     warlock_archfey_features,
     warlock_celestial_features,
     warlock_fiend_features,
 )
-from character_content.features.subclass_features.fighter import (
+from content.features.subclass_features.fighter import (
     fighter_battle_master_features,
     fighter_champion_features,
     fighter_psi_warrior_features,
 )
-from character_content.features.subclass_features.ranger import (
+from content.features.subclass_features.ranger import (
     ranger_gloom_stalker_features,
     ranger_winter_walker_features,
 )
-from character_content.features.subclass_features.bard import bard_lore_features
-from character_content.features.subclass_features.druid import druid_land_features
+from content.features.subclass_features.bard import bard_lore_features
+from content.features.subclass_features.druid import druid_land_features
 
-from character_content.classes.subclasses_2024 import artificer_battle_smith, druid_land
-from character_content.features.class_features.ranger import ranger_features
+from content.classes.subclasses_2024 import artificer_battle_smith, druid_land
+from content.features.class_features.ranger import ranger_features
 from engine.features.improvements import GrantSense, SavingThrowProficiency
-from character_content.features.subclass_features.bard import bard_dance_features
-from character_content.features.subclass_features.monk import monk_shadow_features
-from character_content.features.subclass_features.paladin import (
+from content.features.subclass_features.bard import bard_dance_features
+from content.features.subclass_features.monk import monk_shadow_features
+from content.features.subclass_features.paladin import (
     paladin_genies_features,
     paladin_glory_features,
 )
-from character_content.features.subclass_features.ranger import (
-    ranger_fey_wanderer_features,
-)
-from character_content.features.subclass_features.rogue import rogue_assassin_features
-from character_content.items import armor
+from content.features.subclass_features.ranger import ranger_fey_wanderer_features
+from content.features.subclass_features.rogue import rogue_assassin_features
+from content.items import armor
 from rules.weapons import WeaponProficiency
 from tests._grants import (
     apply_features,
@@ -70,7 +66,7 @@ from tests._grants import (
     cleric_with_channel_divinity,
 )
 from engine.character.character_sources import CharacterSources
-from character_content.spells import spell_classes as Spells
+from content.spells import spell_classes as Spells
 
 # ---------------------------------------------------------------------------
 # Always-prepared subclass spells: grant levels and spell names, transcribed
@@ -97,7 +93,7 @@ class TestClericDomainSpellLevels:
         # 7: Fire Shield, Freedom of Movement (2)
         # 9: Hold Monster, Steel Wind Strike (2)
         # (no 13/17 tier for War Domain)
-        from character_content.classes.subclasses_2024 import cleric_war
+        from content.classes.subclasses_2024 import cleric_war
 
         sources = cleric_with_channel_divinity()
         apply_level(cleric_war.ClericWarLevel3(), sources)
@@ -114,7 +110,7 @@ class TestClericDomainSpellLevels:
         # Spells table, Cleric level 3 row lists SIX prepared spells (Command,
         # Comprehend Languages, Detect Magic, Detect Thoughts, Identify, Mind
         # Spike) - twice as many as most other domains' level-3 row.
-        from character_content.classes.subclasses_2024 import cleric_knowledge
+        from content.classes.subclasses_2024 import cleric_knowledge
 
         sources = cleric_with_channel_divinity()
         apply_level(
@@ -129,7 +125,7 @@ class TestClericDomainSpellLevels:
         # 7: Aura of Life, Death Ward (2)
         # 9: Greater Restoration, Mass Cure Wounds (2)
         # (no 13/17 tier for Life Domain)
-        from character_content.classes.subclasses_2024 import cleric_life
+        from content.classes.subclasses_2024 import cleric_life
 
         sources = cleric_with_channel_divinity()
         apply_level(cleric_life.ClericLifeLevel3(), sources)
@@ -215,7 +211,7 @@ class TestSorcererAndWarlockSpellGrantLevels:
         # BuildSelector (Y2024_Sorcerer_Draconic_IgnatiaEmberscale) never
         # registers SorcererDraconicLevel5 in its level map even though the
         # character is Sorcerer level 5 - see bug note in the test report.
-        from character_content.classes.subclasses_2024 import sorcerer_draconic
+        from content.classes.subclasses_2024 import sorcerer_draconic
 
         sources = CharacterSources(spell_casting_ability=Ability.CHARISMA)
         # A Grants scope is what ClassBuilder.create() hands each level's
@@ -501,7 +497,7 @@ class TestBladesingerTrainingInWarAndSongWeaponProficiency:
             "Y2024_Wizard_Bladesinger_IlyanaBladesong"
         ).build()
         from engine.items.weapon import is_proficient_with
-        from character_content.items.weapons.martial_melee import Scimitar
+        from content.items.weapons.martial_melee import Scimitar
 
         # Scimitar: Martial Melee, Finesse + Light (no Two-Handed/Heavy), so a
         # Bladesinger with Training in War and Song should be proficient.
@@ -634,7 +630,7 @@ class TestBladesingerWeaponProficiencyScope:
         ],
     )
     def test_martial_melee_not_heavy_or_two_handed(self, weapon_name, expected):
-        from character_content.items.weapons import martial_melee
+        from content.items.weapons import martial_melee
         from engine.items.weapon import weapon_matches_proficiency
         from rules.weapons import WeaponProficiency
 
@@ -647,7 +643,7 @@ class TestBladesingerWeaponProficiencyScope:
         )
 
     def test_does_not_cover_martial_ranged(self):
-        from character_content.items.weapons import ranged
+        from content.items.weapons import ranged
         from engine.items.weapon import weapon_matches_proficiency
         from rules.weapons import WeaponProficiency
 
@@ -787,7 +783,7 @@ class TestArcanaUnleashedSubclasses:
         # 5: Counterspell, Dispel Magic
         # 7: Arcane Eye, Leomund's Secret Chest
         # 9: Bigby's Hand, Teleportation Circle
-        from character_content.classes.subclasses_2024 import cleric_arcana
+        from content.classes.subclasses_2024 import cleric_arcana
 
         sources = cleric_with_channel_divinity()
         apply_level(
@@ -823,9 +819,7 @@ class TestArcanaUnleashedSubclasses:
     def test_student_of_arcana_grants_arcana_or_a_cleric_skill(self, make_sources):
         # arcana_domain.txt: "You gain proficiency in the Arcana skill or one
         # skill of your choice from the skills available to Clerics at level 1."
-        from character_content.features.subclass_features.cleric import (
-            cleric_arcana_features,
-        )
+        from content.features.subclass_features.cleric import cleric_arcana_features
 
         sources = make_sources()
         sources.add_effect(
@@ -849,7 +843,7 @@ class TestArcanaUnleashedSubclasses:
 
     def test_arcane_archer_lore_grants_arcana_and_nature(self, make_sources):
         # arcane_archer.txt: "You gain proficiency in the Arcana and Nature skills."
-        from character_content.features.subclass_features.fighter import (
+        from content.features.subclass_features.fighter import (
             fighter_arcane_archer_features,
         )
 
@@ -871,8 +865,8 @@ class TestArcanaUnleashedSubclasses:
     def test_arcane_archer_lore_cantrip_is_druidcraft_or_prestidigitation(self):
         # arcane_archer.txt: "You know either the Druidcraft or the
         # Prestidigitation cantrip."
-        from character_content.classes.subclasses_2024 import fighter_arcane_archer
-        from character_content.features.subclass_features.fighter import (
+        from content.classes.subclasses_2024 import fighter_arcane_archer
+        from content.features.subclass_features.fighter import (
             fighter_arcane_archer_features,
         )
 
@@ -888,7 +882,7 @@ class TestArcanaUnleashedSubclasses:
         # arcane_archer.txt: "a number of times equal to your Intelligence
         # modifier (minimum of once)"; "the DC equals 8 plus your Intelligence
         # modifier and Proficiency Bonus". Fighter level 18: Proficiency Bonus +6.
-        from character_content.features.subclass_features.fighter import (
+        from content.features.subclass_features.fighter import (
             fighter_arcane_archer_features,
         )
 
@@ -903,7 +897,7 @@ class TestArcanaUnleashedSubclasses:
     def test_arcane_shot_die_by_fighter_level(self):
         # arcane_archer.txt: "Your Arcane Shot Die is a d6 ... The die becomes
         # a d8 at level 10, a d10 at level 15, and a d12 at level 18."
-        from character_content.features.subclass_features.fighter.fighter_arcane_archer_features import (
+        from content.features.subclass_features.fighter.fighter_arcane_archer_features import (
             ARCANE_SHOT_DIE,
         )
 
@@ -922,7 +916,7 @@ class TestArcanaUnleashedSubclasses:
     def test_necromancy_spellbook_grants_necrotic_resistance(self, make_sources):
         # necromancer.txt: "Necrotic Resistance. You have Resistance to
         # Necrotic damage."
-        from character_content.features.subclass_features.wizard import (
+        from content.features.subclass_features.wizard import (
             wizard_necromancer_features,
         )
 
@@ -939,9 +933,7 @@ class TestArcanaUnleashedSubclasses:
         # enchanter.txt: "You gain proficiency in one of the following skills
         # of your choice: Deception, Intimidation, or Persuasion. ... you gain a
         # bonus to the check equal to your Intelligence modifier (minimum of +1)."
-        from character_content.features.subclass_features.wizard import (
-            wizard_enchanter_features,
-        )
+        from content.features.subclass_features.wizard import wizard_enchanter_features
 
         character = apply_features(
             make_character(intelligence=intelligence),
@@ -957,7 +949,7 @@ class TestArcanaUnleashedSubclasses:
         # vestige_patron.txt: "if you chose the War Domain for this feature,
         # when you reach Warlock level 3, you would have the Guiding Bolt, Magic
         # Weapon, Shield of Faith, and Spiritual Weapon spells prepared."
-        from character_content.classes.subclasses_2024 import warlock_vestige
+        from content.classes.subclasses_2024 import warlock_vestige
         from rules.classes import WarlockVestigeDomain, WarlockVestigeType
 
         sources = CharacterSources(spell_casting_ability=Ability.CHARISMA)
@@ -991,7 +983,7 @@ class TestArcanaUnleashedSubclasses:
         # modifier"; "Hit Points: 4 + four times your Warlock level";
         # "Resistances Fire (Fiend only), Necrotic (Undead only), Radiant
         # (Celestial only)". Charisma 16 (+3), Warlock level 5.
-        from character_content.features.subclass_features.warlock.warlock_vestige_features import (
+        from content.features.subclass_features.warlock.warlock_vestige_features import (
             _build_vestige,
         )
         from rules.classes import WarlockVestigeType

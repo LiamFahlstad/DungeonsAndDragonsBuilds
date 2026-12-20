@@ -15,7 +15,7 @@ import pytest
 
 from engine.creatures.monster_abilities import MonsterAbility
 
-from character_content.spells.spell_factory import SpellFactory
+from content.spells.spell_factory import SpellFactory
 from combat.fight.picker.effect_options import ALL_SPELLS, effect_options
 from combat.monsters.cr_0.monsters_homebrew import DwarfLifeCleric
 from combat.monsters.cr_1.monsters_homebrew import HumanPaladinOfDevotion

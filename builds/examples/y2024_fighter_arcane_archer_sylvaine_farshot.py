@@ -1,7 +1,7 @@
 """Example build: Fighter Arcane Archer. Built to character level 18 to exercise every subclass feature."""
 
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes.fighter_base import (
+from content.classes.base_classes.fighter_base import (
     FighterLevel1,
     FighterLevel2,
     FighterLevel3,
@@ -21,11 +21,11 @@ from character_content.classes.base_classes.fighter_base import (
     FighterLevel17,
     FighterLevel18,
 )
-from character_content.classes.base_classes.class_builder import (
+from content.classes.base_classes.class_builder import (
     BaseClassLevelFeatures,
     StarterClassBuilder,
 )
-from character_content.classes.subclasses_2024.fighter_arcane_archer import (
+from content.classes.subclasses_2024.fighter_arcane_archer import (
     FighterArcaneArcherCustomStarterClassArgs,
     FighterArcaneArcherLevel3,
     FighterArcaneArcherLevel7,
@@ -34,19 +34,13 @@ from character_content.classes.subclasses_2024.fighter_arcane_archer import (
     FighterArcaneArcherLevel18,
 )
 from rules.abilities import Ability, Skill
-from character_content.features.character_feats import (
-    backgrounds,
-    general_feats,
-    origin_feats,
-)
-from character_content.features.combat_features import fighting_styles
-from character_content.features.subclass_features.fighter import (
-    fighter_arcane_archer_features,
-)
-from character_content.items import armor, weapons
-from character_content.species import human
+from content.features.character_feats import backgrounds, general_feats, origin_feats
+from content.features.combat_features import fighting_styles
+from content.features.subclass_features.fighter import fighter_arcane_archer_features
+from content.items import armor, weapons
+from content.species import human
 from engine.character.ability_scores import StandardArrayAbilityScores
-from character_content.spells import spell_classes as Spells
+from content.spells import spell_classes as Spells
 
 
 def get_starter_class_builder():

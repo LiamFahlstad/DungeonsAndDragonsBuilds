@@ -1,6 +1,6 @@
 from typing import Callable, Optional, TypeGuard
 
-from character_content.classes.base_classes.class_builder import (
+from content.classes.base_classes.class_builder import (
     AppliedLevelFeatures,
     MulticlassBuilder,
     StarterClassBuilder,
@@ -9,12 +9,12 @@ from engine.character.character import Character
 from engine.character.character_sources import CharacterSources
 from builds.starting_equipment import set_starting_equipment
 from engine.character.inventory import Bought, Inventory
-from character_content.items import (
+from content.items import (
     armor as armor_types,
-    items as item_types,
+    gear as item_types,
     weapons as weapon_types,
 )
-from character_content.species.species_builder import SpeciesBuilder
+from content.species.species_builder import SpeciesBuilder
 
 
 class CharacterBuilder:

@@ -32,34 +32,30 @@ from builds.examples.y2024_monk_open_hand_wei_stonefist import (
 from builds.examples.y2024_paladin_vengeance_seraphine_wrathbound import (
     Y2024PaladinVengeanceSeraphineWrathboundCharacterBuilder as Seraphine,
 )
-from character_content.features.class_features.barbarian.barbarian_features import Rage
-from character_content.features.class_features.druid.druid_features import WildShape
-from character_content.features.subclass_features.barbarian.barbarian_path_of_the_berserker_features import (
+from content.features.class_features.barbarian.barbarian_features import Rage
+from content.features.class_features.druid.druid_features import WildShape
+from content.features.subclass_features.barbarian.barbarian_path_of_the_berserker_features import (
     Frenzy,
 )
-from character_content.features.subclass_features.barbarian.barbarian_path_of_the_wild_heart_features import (
+from content.features.subclass_features.barbarian.barbarian_path_of_the_wild_heart_features import (
     PowerOfTheWilds,
 )
-from character_content.features.subclass_features.barbarian.barbarian_path_of_the_zealot_features import (
+from content.features.subclass_features.barbarian.barbarian_path_of_the_zealot_features import (
     DivineFury,
     FanaticalFocus,
 )
-from character_content.features.subclass_features.druid.druid_land_features import (
-    LandsAid,
-)
-from character_content.features.subclass_features.druid.druid_sea_features import (
+from content.features.subclass_features.druid.druid_land_features import LandsAid
+from content.features.subclass_features.druid.druid_sea_features import (
     AquaticAffinity,
     OceanicGift,
     Stormborn,
     WrathOfTheSea,
 )
-from character_content.features.subclass_features.fighter.fighter_psi_warrior_features import (
+from content.features.subclass_features.fighter.fighter_psi_warrior_features import (
     GuardedMind,
 )
-from character_content.features.subclass_features.monk.monk_mercy_features import (
-    PhysiciansTouch,
-)
-from character_content.features.subclass_features.paladin.paladin_vengeance_features import (
+from content.features.subclass_features.monk.monk_mercy_features import PhysiciansTouch
+from content.features.subclass_features.paladin.paladin_vengeance_features import (
     AvengingAngel,
     VowOfEnmity,
 )

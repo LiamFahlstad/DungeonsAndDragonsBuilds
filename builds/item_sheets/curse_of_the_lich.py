@@ -1,12 +1,12 @@
-from character_content.items import (
+from content.items import (
     armor as armor_types,
-    items as item_types,
+    gear as item_types,
     weapons as weapon_types,
 )
-from character_content.items.weapons.martial_melee import Scimitar
-from character_content.items.weapons.ranged import HandCrossbow
+from content.items.weapons.martial_melee import Scimitar
+from content.items.weapons.ranged import HandCrossbow
 from builds.item_sheet import ItemSheet
-from character_content.spells import spell_classes as Spells
+from content.spells import spell_classes as Spells
 
 
 def stonehill_armory_upgrade_item_sheet() -> ItemSheet:

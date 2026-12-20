@@ -1,24 +1,24 @@
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.artificer_base import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.artificer_base import (
     ArtificerLevel1,
     ArtificerLevel2,
     ArtificerLevel3,
 )
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.base_classes.fighter_base import (
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.base_classes.fighter_base import (
     FighterLevel1,
     FighterMulticlassBuilder,
 )
-from character_content.classes.subclasses_2024.artificer_cartographer import (
+from content.classes.subclasses_2024.artificer_cartographer import (
     ArtificerCartographerCustomStarterClassArgs,
     ArtificerCartographerLevel3,
 )
-from character_content.features.character_feats import backgrounds, origin_feats
-from character_content.features.combat_features import fighting_styles
-from character_content.items import armor, items, weapons
-from character_content.species import dwarf
-from character_content.tool_proficiencies.proficiencies import (
+from content.features.character_feats import backgrounds, origin_feats
+from content.features.combat_features import fighting_styles
+from content.items import armor, gear, weapons
+from content.species import dwarf
+from content.tool_proficiencies import (
     CalligraphersSupplies,
     CartographersTools,
     MasonsTools,
@@ -28,7 +28,7 @@ from character_content.tool_proficiencies.proficiencies import (
 )
 from rules.abilities import Ability, Skill
 from engine.character.ability_scores import PointBuyAbilityScores
-from character_content.spells import spell_classes as Spells
+from content.spells import spell_classes as Spells
 
 
 def get_starter_class_builder():
@@ -167,5 +167,5 @@ class Y2024ArtificerCartographerObmarStalskaggCharacterBuilder(CharacterBuilder)
         # condition).
         self.add_adventuring_gear(
             "Wrath of Durmor",
-            items=[(items.TheBurningCape(), 1)],
+            items=[(gear.TheBurningCape(), 1)],
         )

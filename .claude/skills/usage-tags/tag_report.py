@@ -9,9 +9,9 @@ Usage (from the repo root):
     python .claude/skills/usage-tags/tag_report.py set-spell "Fireball" damage   # says where to write a spell's tags
 
 Features carry usage_tags=[...] in their __init__ call (found here by parsing the code, not
-importing it). Every spell is a class (character_content/spells/spell_classes) and carries them in
+importing it). Every spell is a class (content/spells/spell_classes) and carries them in
 its SpellRules(usage_tags=...). A spell scraped since, a record with no class yet, has none: convert
-it first (python -m character_content.spells.spell_class_converter --name "<spell>"), then tag its
+it first (python -m content.spells.spell_class_converter --name "<spell>"), then tag its
 class. This tool resolves the same choice as SpellFactory, so "untagged" means "renders with no
 chips".
 """
@@ -24,8 +24,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 TAGS = ("heal", "buff", "control", "damage", "utility", "summon")
-FEATURE_DIR = ROOT / "character_content"
-SPELL_DIR = ROOT / "character_content" / "spells"
+FEATURE_DIR = ROOT / "content"
+SPELL_DIR = ROOT / "content" / "spells"
 # SpellFactory.json_paths, highest priority first: the first source holding a spell wins.
 SPELL_SOURCES = ("spells_dnd2024", "spells_aidedd", "spells_dnd5e")
 
@@ -43,7 +43,9 @@ TAG_ATTRIBUTES = ("_USAGE_TAGS", "USAGE_TAGS")
 def _literal_tags(node: ast.expr, kinds=(ast.List,)) -> list | None:
     if not isinstance(node, kinds):
         return None
-    return [e.value if isinstance(e, ast.Constant) else ast.unparse(e) for e in node.elts]
+    return [
+        e.value if isinstance(e, ast.Constant) else ast.unparse(e) for e in node.elts
+    ]
 
 
 def _class_attribute_tags(cls: ast.ClassDef) -> tuple[list, int] | None:
@@ -83,30 +85,38 @@ def feature_tags(paths=None) -> list[dict]:
             if tags is None and (attribute := _class_attribute_tags(cls)) is not None:
                 tags, line = attribute
             if tags is not None or paths:
-                found.append({"name": cls.name, "where": f"{rel(path)}:{line}", "tags": tags})
+                found.append(
+                    {"name": cls.name, "where": f"{rel(path)}:{line}", "tags": tags}
+                )
     return found
 
 
 def class_spell_tags() -> list[dict]:
-    """Spells written as classes (character_content/spells/spell_classes), which SpellFactory uses
-    instead of any JSON record of the same name: their tags are SpellRules.usage_tags."""
+    """Spells written as classes (content/spells/spell_classes), which SpellFactory uses
+    instead of any JSON record of the same name: their tags are SpellRules.usage_tags.
+    """
     import inspect
 
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
-    from character_content.spells.spell_factory import ClassSpell
+    from content.spells.spell_factory import ClassSpell
 
     spells = []
     for cls in ClassSpell.all_classes():
         name = cls.rules.name
         lines, start = inspect.getsourcelines(cls)
         offset = next((i for i, text in enumerate(lines) if "usage_tags" in text), 0)
-        spells.append({
-            "name": name, "where": f"{rel(Path(inspect.getsourcefile(cls)))}:{start + offset}",
-            "tags": list(cls.rules.usage_tags) or None, "level": cls.rules.level,
-            "classes": [getattr(c, "value", c) for c in cls.rules.classes],
-            "shadowed_source_tags": False, "is_class": True,
-        })
+        spells.append(
+            {
+                "name": name,
+                "where": f"{rel(Path(inspect.getsourcefile(cls)))}:{start + offset}",
+                "tags": list(cls.rules.usage_tags) or None,
+                "level": cls.rules.level,
+                "classes": [getattr(c, "value", c) for c in cls.rules.classes],
+                "shadowed_source_tags": False,
+                "is_class": True,
+            }
+        )
     return spells
 
 
@@ -123,12 +133,16 @@ def spell_tags() -> list[dict]:
             if name in seen:
                 continue  # a higher-priority source already supplies this spell
             seen.add(name)
-            spells.append({
-                "name": name, "where": f"{rel(path)} (no class yet: convert it first)",
-                "tags": record.get("usage_tags"),
-                "level": record.get("level"), "classes": record.get("classes") or [],
-                "shadowed_source_tags": "usage_tags" in record,
-            })
+            spells.append(
+                {
+                    "name": name,
+                    "where": f"{rel(path)} (no class yet: convert it first)",
+                    "tags": record.get("usage_tags"),
+                    "level": record.get("level"),
+                    "classes": record.get("classes") or [],
+                    "shadowed_source_tags": "usage_tags" in record,
+                }
+            )
     return spells
 
 
@@ -143,12 +157,16 @@ def problems_in(items: list[dict], kind: str) -> list[str]:
             problems.append(f"{label}: empty list; omit usage_tags instead")
         bad = [t for t in tags if t not in TAGS]
         if bad:
-            problems.append(f"{label}: unknown tag(s) {bad}; allowed: {', '.join(TAGS)}")
+            problems.append(
+                f"{label}: unknown tag(s) {bad}; allowed: {', '.join(TAGS)}"
+            )
         if len(set(tags)) != len(tags):
             problems.append(f"{label}: duplicate tag in {tags}")
         if item.get("shadowed_source_tags"):
-            problems.append(f"{label}: usage_tags in a scraped record are never read; convert the spell"
-                            " and tag its class")
+            problems.append(
+                f"{label}: usage_tags in a scraped record are never read; convert the spell"
+                " and tag its class"
+            )
     return problems
 
 
@@ -158,8 +176,13 @@ def cmd_check(_args) -> int:
     for kind, items in (("features", features), ("spells", spells)):
         tagged = [i for i in items if i["tags"]]
         counts = {t: sum(t in i["tags"] for i in tagged) for t in TAGS}
-        print(f"{kind}: {len(tagged)} tagged" + (f" of {len(items)}" if kind == "spells" else "")
-              + "  (" + ", ".join(f"{t} {n}" for t, n in counts.items()) + ")")
+        print(
+            f"{kind}: {len(tagged)} tagged"
+            + (f" of {len(items)}" if kind == "spells" else "")
+            + "  ("
+            + ", ".join(f"{t} {n}" for t, n in counts.items())
+            + ")"
+        )
     for problem in problems:
         print(f"  PROBLEM  {problem}")
     print("OK" if not problems else f"{len(problems)} problem(s)")
@@ -183,7 +206,9 @@ def cmd_with(args) -> int:
     for kind, items in (("feature", feature_tags()), ("spell", spell_tags())):
         for item in items:
             if item["tags"] and wanted <= set(item["tags"]):
-                print(f"  {kind:<8} {item['name']:<40} {', '.join(item['tags']):<28} {item['where']}")
+                print(
+                    f"  {kind:<8} {item['name']:<40} {', '.join(item['tags']):<28} {item['where']}"
+                )
     return 0
 
 
@@ -195,13 +220,19 @@ def cmd_set_spell(args) -> int:
         return 1
     spell = next((s for s in spell_tags() if s["name"] == args.name), None)
     if spell is None:
-        print(f"no spell named {args.name!r} in {', '.join(SPELL_SOURCES)} or a class (names are case-sensitive)")
+        print(
+            f"no spell named {args.name!r} in {', '.join(SPELL_SOURCES)} or a class (names are case-sensitive)"
+        )
         return 1
     if spell.get("is_class"):
-        print(f"{args.name} is a class spell: edit usage_tags in its SpellRules at {spell['where']}")
+        print(
+            f"{args.name} is a class spell: edit usage_tags in its SpellRules at {spell['where']}"
+        )
     else:
-        print(f"{args.name} has no class yet: python -m character_content.spells.spell_class_converter"
-              f' --name "{args.name}", then edit usage_tags in its SpellRules')
+        print(
+            f"{args.name} has no class yet: python -m content.spells.spell_class_converter"
+            f' --name "{args.name}", then edit usage_tags in its SpellRules'
+        )
     return 1
 
 
@@ -214,18 +245,26 @@ def cmd_spells(args) -> int:
         if args.cls and args.cls not in spell["classes"]:
             continue
         tags = ", ".join(spell["tags"]) if spell["tags"] else "-"
-        print(f"  L{spell['level']}  {spell['name']:<36} {tags:<28} tag in {spell['where']}")
+        print(
+            f"  L{spell['level']}  {spell['name']:<36} {tags:<28} tag in {spell['where']}"
+        )
     return 0
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("check", help="validate every tag").set_defaults(run=cmd_check)
-    file_parser = sub.add_parser("file", help="list each feature class in these files with its tags")
+    file_parser = sub.add_parser(
+        "file", help="list each feature class in these files with its tags"
+    )
     file_parser.add_argument("paths", nargs="+")
     file_parser.set_defaults(run=cmd_file)
-    with_parser = sub.add_parser("with", help="features and spells tagged with all of these tags")
+    with_parser = sub.add_parser(
+        "with", help="features and spells tagged with all of these tags"
+    )
     with_parser.add_argument("tags", nargs="+")
     with_parser.set_defaults(run=cmd_with)
     spells_parser = sub.add_parser("spells", help="spells as rendered, with their tags")
@@ -233,10 +272,14 @@ def main() -> int:
     spells_parser.add_argument("--level", type=int)
     spells_parser.add_argument("--class", dest="cls")
     spells_parser.set_defaults(run=cmd_spells)
-    set_parser = sub.add_parser("set-spell", help="say where to write a spell's usage_tags (its class)")
+    set_parser = sub.add_parser(
+        "set-spell", help="say where to write a spell's usage_tags (its class)"
+    )
     set_parser.add_argument("name")
     set_parser.add_argument("tags", nargs="*")
-    set_parser.add_argument("--clear", action="store_true", help="(where to remove them: the same place)")
+    set_parser.add_argument(
+        "--clear", action="store_true", help="(where to remove them: the same place)"
+    )
     set_parser.set_defaults(run=cmd_set_spell)
     args = parser.parse_args()
     return args.run(args)

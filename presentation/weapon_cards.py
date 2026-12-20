@@ -11,7 +11,7 @@ from engine.items.weapon import (
     AbstractWeapon,
     BonusPart,
 )
-from character_content.items.weapons.unarmed import UnarmedStrike
+from content.items.weapons.unarmed import UnarmedStrike
 from rules.weapons import WeaponDamageTypes, WeaponProperty
 
 _DAMAGE_TYPE_CSS_CLASS = {

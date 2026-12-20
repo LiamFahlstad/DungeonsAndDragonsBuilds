@@ -8,8 +8,8 @@ import io
 
 import pytest
 
-from character_content.features.class_features.monk import monk_features
-from character_content.features.class_features.rogue import rogue_features
+from content.features.class_features.monk import monk_features
+from content.features.class_features.rogue import rogue_features
 from rules.classes import CharacterClass
 from engine.character.class_levels import ClassLevels
 from engine.features.feature import Feature, FeatureDice
@@ -118,7 +118,7 @@ class TestCard:
 
     def test_uses_and_dice_sit_together_in_one_labelled_panel(self):
         name = next(n for n in ALL_BUILDS if "BattleMaster" in n)
-        from character_content.features.subclass_features.fighter import (
+        from content.features.subclass_features.fighter import (
             fighter_battle_master_features,
         )
 
@@ -135,9 +135,7 @@ class TestCard:
 
     def test_resource_tiles_render_as_a_scaling_row(self):
         name = next(n for n in ALL_BUILDS if "Barbarian" in n)
-        from character_content.features.class_features.barbarian import (
-            barbarian_features,
-        )
+        from content.features.class_features.barbarian import barbarian_features
 
         html = self._card(name, barbarian_features.Rage)
         assert "<span class='feature-stat-label'>Scaling</span>" in html
@@ -168,7 +166,7 @@ class TestHeaderTags:
     opt-in (run_character_creator.py --feature-tags); Passive always shows."""
 
     def _card(self, show_tags: bool) -> str:
-        from character_content.features.subclass_features.fighter import (
+        from content.features.subclass_features.fighter import (
             fighter_battle_master_features,
         )
 

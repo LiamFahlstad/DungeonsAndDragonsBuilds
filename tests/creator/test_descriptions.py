@@ -8,20 +8,14 @@ import os
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from builds.character_creator.ui import _describe_instance  # noqa: E402
-from character_content.features.class_features.barbarian.barbarian_features import (  # noqa: E402
-    Rage,
-)
-from character_content.features.combat_features.fighting_styles import (
-    Archery,
-)  # noqa: E402
-from character_content.features.subclass_features_2014.paladin.paladin_watchers_features import (  # noqa: E402
+from content.features.class_features.barbarian.barbarian_features import Rage
+from content.features.combat_features.fighting_styles import Archery  # noqa: E402
+from content.features.subclass_features_2014.paladin.paladin_watchers_features import (
     WatchersWill,
 )
-from character_content.items.weapons.magic import Bloodletter  # noqa: E402
-from character_content.items.weapons.martial_melee import Longsword  # noqa: E402
-from character_content.tool_proficiencies.proficiencies import (
-    ThievesTools,
-)  # noqa: E402
+from content.items.weapons.magic import Bloodletter  # noqa: E402
+from content.items.weapons.martial_melee import Longsword  # noqa: E402
+from content.tool_proficiencies import ThievesTools  # noqa: E402
 
 
 def test_a_feature_that_reads_its_character_is_described():

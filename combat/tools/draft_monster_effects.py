@@ -6,7 +6,7 @@ draft for a hand-written monster's ability, to check and fix.
 
 import sys
 
-from character_content.spells.spell_class_converter import source_of
+from content.spells.spell_class_converter import source_of
 from combat.fight.monster_effect_text import read_effects
 
 

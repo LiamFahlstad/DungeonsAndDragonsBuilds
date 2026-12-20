@@ -16,21 +16,21 @@ the platter (1) and the two axes (1 each).
 """
 
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.base_classes.fighter_base import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.base_classes.fighter_base import (
     FighterLevel1,
     FighterLevel2,
     FighterLevel3,
 )
-from character_content.classes.subclasses_2024.fighter_battle_master import (
+from content.classes.subclasses_2024.fighter_battle_master import (
     FighterBattleMasterCustomStarterClassArgs,
     FighterBattleMasterLevel3,
 )
-from character_content.features.character_feats import backgrounds, origin_feats
-from character_content.features.combat_features import fighting_styles, maneuvers
-from character_content.items import armor, weapons
-from character_content.species import human
+from content.features.character_feats import backgrounds, origin_feats
+from content.features.combat_features import fighting_styles, maneuvers
+from content.items import armor, weapons
+from content.species import human
 from rules.abilities import Ability, Skill
 from engine.character.ability_scores import StandardArrayAbilityScores
 from engine.items.item_improvements import Reskin

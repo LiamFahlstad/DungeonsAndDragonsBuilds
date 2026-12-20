@@ -1,5 +1,5 @@
 """Spells' combat effects - combat_effects/combat_effect.py's CombatEffect, in a
-spell's class (character_content/spells/spell_classes; every spell is one) - and how
+spell's class (content/spells/spell_classes; every spell is one) - and how
 the combat UI's Custom Effect picker fills its form from them instead of
 reading the spell's text.
 
@@ -14,7 +14,7 @@ import pytest
 
 from engine.creatures.monster_abilities import MonsterAbility
 
-from character_content.spells.spell_factory import DataSpell, SpellFactory
+from content.spells.spell_factory import DataSpell, SpellFactory
 from combat.fight.picker.effect_options import ALL_SPELLS, effect_options
 from combat.fight.picker.effect_text import read_effect_text
 from combat.fight.picker.spell_rows import is_applicable, spell_option, spell_options

@@ -1,23 +1,23 @@
 from builds.character_builder import CharacterBuilder
-from character_content.classes.base_classes import class_builder
-from character_content.classes.base_classes.class_builder import StarterClassBuilder
-from character_content.classes.base_classes.ranger_base import (
+from content.classes.base_classes import class_builder
+from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.base_classes.ranger_base import (
     RangerLevel1,
     RangerLevel2,
     RangerLevel3,
 )
-from character_content.classes.subclasses_2014.ranger_drakewarden import (
+from content.classes.subclasses_2014.ranger_drakewarden import (
     RangerDrakewardenCustomStarterClassArgs,
     RangerDrakewardenLevel3,
 )
-from character_content.features.character_feats import backgrounds, origin_feats
-from character_content.features.combat_features import fighting_styles
-from character_content.items import armor, items, weapons
-from character_content.species import human
+from content.features.character_feats import backgrounds, origin_feats
+from content.features.combat_features import fighting_styles
+from content.items import armor, gear, weapons
+from content.species import human
 from rules.abilities import Ability, Skill
 from rules.damage import DamageType
 from engine.character.ability_scores import PointBuyAbilityScores
-from character_content.spells import spell_classes as Spells
+from content.spells import spell_classes as Spells
 
 
 def get_starter_class_builder():
@@ -68,10 +68,10 @@ def get_starter_class_builder():
         # No spellcasting focus: Longstrider's pinch of dirt is her only
         # material component.
         items=[
-            (items.Backpack(), 1),
-            (items.Arrows(), 1),  # one bundle of 20 arrows
-            (items.Rope(), 1),
-            (items.GrapplingHook(), 1),
+            (gear.Backpack(), 1),
+            (gear.Arrows(), 1),  # one bundle of 20 arrows
+            (gear.Rope(), 1),
+            (gear.GrapplingHook(), 1),
         ],
         base_class_level_features=class_builder.BaseClassLevelFeatures(
             base_class_features_by_level={
@@ -116,7 +116,7 @@ class Y2024RangerDrakewardenHannaCharacterBuilder(CharacterBuilder):
         self.add_adventuring_gear(
             "Kingdom Saving Agency",
             items=[
-                (items.Spyglass(), 1),
+                (gear.Spyglass(), 1),
             ],
             gold=10,  # travel expenses
         )
