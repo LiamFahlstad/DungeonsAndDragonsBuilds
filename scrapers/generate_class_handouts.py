@@ -15,10 +15,14 @@ import re
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
+from types import ModuleType
 from typing import Optional
 
 REPO = Path(__file__).resolve().parent.parent
 
+import CharacterContent.Features.ClassFeatures as ClassFeatures
+import CharacterContent.Features.SubClassFeatures as SubClassFeatures
+import CharacterContent.Features.SubClassFeatures2014 as SubClassFeatures2014
 from model.content.feature import Feature
 from core.definitions import Ability, CharacterClass, Skill
 from model.ability_scores import AbilityScores
@@ -1384,6 +1388,25 @@ MANUAL_FEATURE_HTML: dict[tuple[str, str], str] = {
 }
 
 
+def _loose(name: str) -> str:
+    """`name` without case or underscores: `Druid/DruidFeatures.py` and
+    `druid/druid_features.py` give the same."""
+    return name.replace("_", "").lower()
+
+
+def feature_module(package: ModuleType, folder: str, stem: str) -> str:
+    """The import name of `<folder>/<stem>Features.py` in `package` (a class's
+    or subclass's features), found in the package's folder whatever the
+    case of its files: `feature_module(ClassFeatures, "Druid", "Druid")`."""
+    root = Path(next(iter(package.__path__)))
+    wanted = _loose(f"{folder}/{stem}Features.py")
+    for path in root.rglob("*.py"):
+        if _loose(path.relative_to(root).as_posix()) == wanted:
+            parts = path.relative_to(root).with_suffix("").parts
+            return ".".join((package.__name__, *parts))
+    raise LookupError(f"no {folder}/{stem}Features.py in {root}")
+
+
 def collect_features(module_path: str, stat_block: Character) -> list[tuple[int, str]]:
     """Returns (sort_level, rendered_html) pairs for every Feature class defined
     directly in the given module."""
@@ -1532,9 +1555,7 @@ def build_class_page(info: ClassInfo) -> str:
     summary = CLASS_SUMMARIES[info.name]
     stat_block = make_dummy_stat_block(info.character_class, info.spell_ability)
 
-    class_module = (
-        f"CharacterContent.Features.ClassFeatures.{info.name}.{info.name}Features"
-    )
+    class_module = feature_module(ClassFeatures, info.name, info.name)
     class_features = collect_features(class_module, stat_block)
     class_feature_html = "\n".join(card_html for _, card_html in class_features)
 
@@ -1556,7 +1577,7 @@ def build_class_page(info: ClassInfo) -> str:
             "mechanics.)</p>"
         )
 
-        sub_module = f"CharacterContent.Features.SubClassFeatures.{info.name}.{sub.py_stem}Features"
+        sub_module = feature_module(SubClassFeatures, info.name, sub.py_stem)
         sub_features = collect_features(sub_module, stat_block)
         sub_feature_html = "\n".join(card_html for _, card_html in sub_features)
 
@@ -1594,7 +1615,7 @@ def build_class_page(info: ClassInfo) -> str:
             )
 
             sub_flavor = parse_subclass_flavor(sub)
-            sub_module = f"CharacterContent.Features.SubClassFeatures2014.{info.name}.{sub.py_stem}Features"
+            sub_module = feature_module(SubClassFeatures2014, info.name, sub.py_stem)
             sub_features = collect_features(sub_module, stat_block)
             sub_feature_html = "\n".join(card_html for _, card_html in sub_features)
 
