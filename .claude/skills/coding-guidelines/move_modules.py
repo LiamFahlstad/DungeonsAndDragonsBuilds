@@ -562,7 +562,10 @@ class Rewrites:
 def _import_from(module: str, names: list[tuple[str, str | None]]) -> cst.ImportFrom:
     statement = cst.parse_statement(
         f"from {module} import "
-        + ", ".join(name + (f" as {alias}" if alias else "") for name, alias in names)
+        + ", ".join(
+            name + (f" as {alias}" if alias and alias != name else "")
+            for name, alias in names
+        )
     )
     assert isinstance(statement, cst.SimpleStatementLine)
     small = statement.body[0]
@@ -643,6 +646,32 @@ class ReferenceAnalysis:
                 ):
                     continue
                 return True
+        return False
+
+    def _binds_module_elsewhere(
+        self, name: str, node: cst.CSTNode, module: str
+    ) -> bool:
+        """Does another import in the file bind `name` to `module` (as it is after the
+        move)? Two modules merged into one: `goliath` and `goliath_features` both
+        become `goliath`, which the file imports already."""
+        for scope in self.scopes:
+            for assignment in scope.assignments[name]:
+                other = assignment.node if isinstance(assignment, Assignment) else None
+                if other is None or other is node:
+                    continue
+                if isinstance(other, cst.ImportFrom) and not isinstance(
+                    other.names, cst.ImportStar
+                ):
+                    absolute = self._absolute(other)
+                    for alias in other.names:
+                        full = f"{absolute}.{get_full_name_for_node(alias.name)}"
+                        bound = (
+                            alias.asname.name.value
+                            if alias.asname and isinstance(alias.asname.name, cst.Name)
+                            else get_full_name_for_node(alias.name)
+                        )
+                        if bound == name and self.plan.new_module(full) == module:
+                            return True
         return False
 
     def _imports_from(self, node: cst.CSTNode, name: str, home: str) -> bool:
@@ -791,6 +820,13 @@ class ReferenceAnalysis:
                 if new_full != full:
                     changed = True
                 if asname is None and new_name != name:
+                    if self._binds_module_elsewhere(new_name, node, new_full):
+                        # The file imports the merged module already: use that.
+                        changed = True
+                        for use in uses:
+                            if isinstance(use, cst.Name):
+                                self.rewrites.expressions[use] = cst.Name(new_name)
+                        continue
                     if self._binds_elsewhere(new_name, node):
                         self.rewrites.conflicts.append(
                             f"`{name}` becomes `{new_name}`, a name this file already uses"
@@ -825,8 +861,16 @@ class ReferenceAnalysis:
             return False
         tree = ast.parse(init.read_text(encoding="utf-8"))
         for statement in tree.body:
-            if isinstance(statement, ast.ImportFrom):
-                if any((a.asname or a.name) == name for a in statement.names):
+            if not isinstance(statement, ast.ImportFrom):
+                continue
+            # `from . import name` binds the submodule itself: no shadowing.
+            from_itself = (statement.level == 1 and statement.module is None) or (
+                statement.level == 0 and statement.module == package
+            )
+            for alias in statement.names:
+                if (alias.asname or alias.name) != name:
+                    continue
+                if not (from_itself and alias.name == name):
                     return True
         return False
 
@@ -1510,7 +1554,14 @@ def apply(
 
 def _move_files(root: Path, plan: Plan, tracked: set[str]) -> None:
     backup: Path | None = None
-    merged_rest = {old for olds in plan.merged.values() for old in olds[1:]}
+    # A merge keeps one source as the file: the target itself when it is one of them
+    # (merged in place), else the first. The rest are removed.
+    merged_rest = {
+        old
+        for new, olds in plan.merged.items()
+        for old in olds
+        if old != (new if new in olds else olds[0])
+    }
     for old, new in sorted(plan.file_new.items()):
         if old == new or not (root / old).exists():
             continue

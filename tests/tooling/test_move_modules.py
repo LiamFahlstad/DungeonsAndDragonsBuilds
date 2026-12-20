@@ -115,6 +115,42 @@ def test_a_folder_moves_whole_with_its_untracked_files(tmp_path):
     assert "backed up" in result.stdout
 
 
+def test_a_file_importing_both_merged_modules_keeps_one_import(tmp_path):
+    root = make_repo(
+        tmp_path / "repo",
+        {
+            "species/__init__.py": "",
+            "species/goliath.py": "BUILDER = 'goliath'\n",
+            "features/__init__.py": "",
+            "features/goliath_features.py": "TRAIT = 'stone'\n",
+            "features/boons.py": "BOON = 1\n",
+            "build.py": (
+                "from species import goliath\n"
+                "from features import goliath_features\n"
+                "from features import boons as renamed_boons\n\n"
+                "X = (goliath.BUILDER, goliath_features.TRAIT, renamed_boons.BOON)\n"
+            ),
+        },
+    )
+    step = {
+        "moves": {
+            "features/goliath_features.py": "species/goliath.py",
+            "species/goliath.py": "species/goliath.py",
+            "features/boons.py": "feats/renamed_boons.py",
+        }
+    }
+    result = run_step(root, step)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+    build = read(root, "build.py")
+    assert build.count("import goliath") == 1
+    assert "goliath_features" not in build
+    assert "X = (goliath.BUILDER, goliath.TRAIT, renamed_boons.BOON)" in build
+    # An alias the move makes equal to the name goes.
+    assert "from feats import renamed_boons\n" in build
+    imports_cleanly(root, "build")
+
+
 def test_a_package_init_follows_a_sibling_renamed_as_its_folder_moves(tmp_path):
     root = make_repo(
         tmp_path / "repo",
@@ -330,6 +366,24 @@ def test_a_move_that_makes_an_import_cycle_stops_the_run(tmp_path):
     assert result.returncode == 1
     assert "New import cycles" in result.stdout
     assert "ab <-> x" in result.stdout
+
+
+def test_a_package_init_keeps_importing_its_own_submodules(tmp_path):
+    """`from . import a` in a package's __init__ binds the submodule, not a re-export:
+    a step that moves something else leaves it alone."""
+    init = "from . import a\nfrom .a import X\n"
+    root = make_repo(
+        tmp_path / "repo",
+        {
+            "p/__init__.py": init,
+            "p/a.py": "X = 1\n",
+            "q.py": "Q = 1\n",
+            "r.py": "from q import Q\n",
+        },
+    )
+    result = run_step(root, {"moves": {"q.py": "s.py"}})
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert read(root, "p/__init__.py") == init
 
 
 def test_dry_run_changes_nothing(tmp_path):
