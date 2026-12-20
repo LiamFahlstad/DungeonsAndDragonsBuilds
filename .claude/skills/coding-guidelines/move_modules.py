@@ -49,6 +49,7 @@ import subprocess
 import sys
 import tempfile
 from collections import defaultdict
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -83,6 +84,7 @@ NOT_REWRITTEN = {
     ".claude/skills/coding-guidelines/rename_map.json",
     "Notes/folder-structure-plan.md",
     "Notes/naming-convention-plan.md",
+    "tests/tooling/test_move_modules.py",
 }
 
 
@@ -204,6 +206,16 @@ class Plan:
     def new_path(self, path: str) -> str:
         return self.file_new.get(path, path)
 
+    def key_of(self, target: str) -> str:
+        """A moved name's target as the texts are keyed: the module that moves to `target`,
+        when one does (the map names a target by its new path), else `target` itself."""
+        if target in self.file_new:
+            return target
+        for old, new in self.file_new.items():
+            if new == target:
+                return old
+        return target
+
     def new_module(self, dotted: str) -> str:
         """A module's or package's new import name (unchanged when it doesn't move)."""
         if dotted in self.module_new:
@@ -214,6 +226,14 @@ class Plan:
             if prefix in self.package_new:
                 return ".".join([self.package_new[prefix], *parts[end:]])
         return dotted
+
+    def new_homes(self) -> set[str]:
+        """The import names of every module this step moves something into."""
+        return set(self.name_home.values()) | {
+            _module_of(new)
+            for old, new in self.file_new.items()
+            if new != old and new.endswith(".py")
+        }
 
     def is_module(self, dotted: str) -> bool:
         return dotted in self.old_modules
@@ -327,8 +347,9 @@ def _used_names(statement: ast.stmt) -> set[str]:
     return {node.id for node in ast.walk(statement) if isinstance(node, ast.Name)}
 
 
-def _import_bindings(tree: ast.Module) -> dict[str, str]:
-    """Each name a module's top-level imports bind, and the import line that binds it alone."""
+def _import_bindings(tree: ast.Module, package: str) -> dict[str, str]:
+    """Each name a module's top-level imports bind, and the import line that binds it alone,
+    absolute (the line goes to another module)."""
     bound: dict[str, str] = {}
     for statement in tree.body:
         if isinstance(statement, ast.Import):
@@ -339,7 +360,11 @@ def _import_bindings(tree: ast.Module) -> dict[str, str]:
                 )
                 bound[name] = text
         elif isinstance(statement, ast.ImportFrom) and statement.module != "__future__":
-            module = "." * statement.level + (statement.module or "")
+            module = statement.module or ""
+            if statement.level:
+                parts = package.split(".") if package else []
+                parts = parts[: len(parts) - (statement.level - 1)]
+                module = ".".join([*parts, module] if module else parts)
             for alias in statement.names:
                 name = alias.asname or alias.name
                 text = f"from {module} import {alias.name}" + (
@@ -355,22 +380,31 @@ def move_names(plan: Plan, step: StepMap, texts: dict[str, str]) -> None:
     rewriting maps them later), except a name's new home, which is new already."""
     additions: dict[str, list[str]] = defaultdict(list)  # target path -> chunks
     imports_for: dict[str, list[str]] = defaultdict(list)
+    project = {module.split(".")[0] for module in plan.old_modules} | {
+        _module_of(target).split(".")[0]
+        for names in step.names.values()
+        for target in names.values()
+    }
     for source, names in step.names.items():
         text = texts[source]
         tree = ast.parse(text)
         spans = _statement_spans(text, tree)
         lines = text.splitlines(keepends=True)
-        bindings = _import_bindings(tree)
+        bindings = _import_bindings(tree, _module_of(source).rpartition(".")[0])
         defined = _top_level_definitions(tree)
         source_module = _module_of(source)
         cut: set[int] = set()
-        for start, end, statement in spans:
+        # Statements next to each other that go to the same module stay together, with
+        # the lines between them (a run of constants).
+        previous: tuple[str, int] | None = None  # (target, index in additions)
+        for index, (start, end, statement) in enumerate(spans):
             moved = [
                 name
                 for name, definer in defined.items()
                 if definer is statement and name in names
             ]
             if not moved:
+                previous = None
                 continue
             targets = {names[name] for name in moved}
             if len(targets) > 1 or len(moved) != sum(
@@ -378,20 +412,29 @@ def move_names(plan: Plan, step: StepMap, texts: dict[str, str]) -> None:
             ):
                 raise MoveError(f"{source}: one statement defines {moved}, moved apart")
             target = targets.pop()
-            chunk = "".join(lines[start:end]).rstrip("\n") + "\n"
-            additions[target].append(chunk)
-            cut.update(range(start, end))
+            key = plan.key_of(target)
+            if previous is not None and previous[0] == key:
+                previous_end = spans[index - 1][1]
+                additions[key][-1] += (
+                    "".join(lines[previous_end:end]).rstrip("\n") + "\n"
+                )
+                cut.update(range(previous_end, end))
+            else:
+                chunk = "".join(lines[start:end]).rstrip("\n") + "\n"
+                additions[key].append(chunk)
+                cut.update(range(start, end))
+            previous = (key, len(additions[key]) - 1)
             for used in sorted(_used_names(statement) - set(moved)):
                 if used in bindings:
-                    imports_for[target].append(bindings[used])
+                    imports_for[plan.key_of(target)].append(bindings[used])
                 elif used in defined and defined[used] is not statement:
                     home = names.get(used)
                     if home is None:
-                        imports_for[target].append(
+                        imports_for[plan.key_of(target)].append(
                             f"from {source_module} import {used}"
                         )
                     elif home != target:
-                        imports_for[target].append(
+                        imports_for[plan.key_of(target)].append(
                             f"from {_module_of(plan.new_path(home) if home in plan.file_new else home)} import {used}"
                         )
         kept = [line for index, line in enumerate(lines) if index not in cut]
@@ -421,23 +464,68 @@ def move_names(plan: Plan, step: StepMap, texts: dict[str, str]) -> None:
         texts[source] = new_text
     for target, chunks in additions.items():
         existing = texts.get(target, "")
-        header = "".join(f"{line}\n" for line in dict.fromkeys(imports_for[target]))
+        ordered = _ordered_imports(imports_for[target], project)
+        header = "".join(f"{line}\n" for line in ordered)
         body = "\n\n".join(chunks)
         if existing.strip():
-            texts[target] = _insert_after_imports(existing, header).rstrip("\n") + (
-                "\n\n\n" + body
+            already = set(existing.splitlines())
+            outside = [
+                line
+                for line in ordered
+                if line and line not in already and _top_module(line) not in project
+            ]
+            inside = [
+                line
+                for line in ordered
+                if line and line not in already and _top_module(line) in project
+            ]
+            with_imports = _insert_after_imports(
+                existing, "".join(f"{line}\n" for line in inside)
             )
+            with_imports = _insert_after_imports(
+                with_imports,
+                "".join(f"{line}\n" for line in outside),
+                project=project,
+            )
+            texts[target] = with_imports.rstrip("\n") + "\n\n\n" + body
         else:
             texts[target] = header + ("\n\n" if header else "") + body
 
 
-def _insert_after_imports(text: str, lines_added: str) -> str:
-    """`lines_added` after the module's docstring and top-level imports."""
+def _ordered_imports(lines: list[str], project: set[str]) -> list[str]:
+    """Each import once: the standard library's and installed packages' first, then the
+    project's, each sorted (as isort would)."""
+    unique = list(dict.fromkeys(lines))
+    outside = sorted(line for line in unique if _top_module(line) not in project)
+    inside = sorted(line for line in unique if _top_module(line) in project)
+    return outside + ([""] if outside and inside else []) + inside
+
+
+def _top_module(import_line: str) -> str:
+    return import_line.split()[1].lstrip(".").split(".")[0]
+
+
+def _insert_after_imports(
+    text: str, lines_added: str, project: set[str] | None = None
+) -> str:
+    """`lines_added` after the module's docstring and top-level imports; with `project`,
+    after the last import of a module outside the project instead (standard library and
+    installed packages come first), when there is one."""
     if not lines_added:
         return text
     tree = ast.parse(text)
     insert_at = 0
+    last_outside: int | None = None
     for statement in tree.body:
+        if isinstance(statement, ast.Import):
+            top = statement.names[0].name.split(".")[0]
+        elif isinstance(statement, ast.ImportFrom):
+            top = "." if statement.level else (statement.module or "").split(".")[0]
+        else:
+            top = None
+        if top is not None and project is not None and top not in project | {"."}:
+            if top != "__future__":
+                last_outside = statement.end_lineno or statement.lineno
         if isinstance(statement, (ast.Import, ast.ImportFrom)) or (
             isinstance(statement, ast.Expr)
             and isinstance(statement.value, ast.Constant)
@@ -447,6 +535,8 @@ def _insert_after_imports(text: str, lines_added: str) -> str:
             insert_at = statement.end_lineno or statement.lineno
         else:
             break
+    if last_outside is not None:
+        insert_at = last_outside
     lines = text.splitlines(keepends=True)
     return "".join(lines[:insert_at]) + lines_added + "".join(lines[insert_at:])
 
@@ -782,6 +872,40 @@ def _relative_dots(dotted: str) -> list[cst.Dot]:
     return [cst.Dot() for _ in range(len(dotted) - len(dotted.lstrip(".")))]
 
 
+def _plain_import_from(line: cst.CSTNode) -> str | None:
+    """The module of a line that is only an absolute `from M import a, b as c`, with no
+    comment in it; None for any other line."""
+    if not isinstance(line, cst.SimpleStatementLine) or len(line.body) != 1:
+        return None
+    statement = line.body[0]
+    if (
+        not isinstance(statement, cst.ImportFrom)
+        or statement.relative
+        or isinstance(statement.names, cst.ImportStar)
+        or statement.module is None
+        or "#" in cst.Module([]).code_for_node(line)
+    ):
+        return None
+    return get_full_name_for_node(statement.module)
+
+
+def _imported_aliases(line: cst.SimpleStatementLine) -> list[tuple[str, str | None]]:
+    statement = line.body[0]
+    assert isinstance(statement, cst.ImportFrom)
+    assert not isinstance(statement.names, cst.ImportStar)
+    return [
+        (
+            get_full_name_for_node(alias.name) or "",
+            (
+                alias.asname.name.value
+                if alias.asname and isinstance(alias.asname.name, cst.Name)
+                else None
+            ),
+        )
+        for alias in statement.names
+    ]
+
+
 def _imports(module: cst.Module) -> list[cst.Import | cst.ImportFrom]:
     found: list[cst.Import | cst.ImportFrom] = []
 
@@ -797,9 +921,40 @@ def _imports(module: cst.Module) -> list[cst.Import | cst.ImportFrom]:
 
 
 class ReferenceRewriter(cst.CSTTransformer):
-    def __init__(self, rewrites: Rewrites, text: "TextRewriter"):
+    def __init__(
+        self, rewrites: Rewrites, text: "TextRewriter", merged_homes: set[str]
+    ):
         self.rewrites = rewrites
         self.text = text
+        self.merged_homes = merged_homes
+
+    def leave_Module(self, original_node: cst.Module, updated_node: cst.Module):
+        """Top-level `from M import ...` lines for one of the step's new modules become one
+        line: a split leaves `from rules.abilities import Skill` next to
+        `from rules.abilities import Ability`."""
+        first: dict[str, int] = {}
+        body = list(updated_node.body)
+        keep: list[bool] = [True] * len(body)
+        for index, line in enumerate(body):
+            module = _plain_import_from(line)
+            if module is None or module not in self.merged_homes:
+                continue
+            if module not in first:
+                first[module] = index
+                continue
+            target = body[first[module]]
+            assert isinstance(target, cst.SimpleStatementLine)
+            names = list(
+                dict.fromkeys(_imported_aliases(target) + _imported_aliases(line))
+            )
+            merged = _import_from(module, names)
+            body[first[module]] = target.with_changes(body=[merged])
+            keep[index] = False
+        if all(keep):
+            return updated_node
+        return updated_node.with_changes(
+            body=[line for line, kept in zip(body, keep) if kept]
+        )
 
     def leave_Name(self, original_node: cst.Name, updated_node: cst.Name):
         return self.rewrites.expressions.get(original_node, updated_node)
@@ -878,6 +1033,12 @@ class TextRewriter:
             forms[old.replace("/", "\\")] = new.replace("/", "\\")
             if old.endswith(".py") and not old.endswith("__init__.py"):
                 forms[_module_of(old)] = _module_of(new)
+        # A removed module has no new path: its mentions stay, for a person to point at
+        # wherever its names went (the leftover report lists them).
+        for old in plan.removed:
+            forms[old] = old
+            forms[old.replace("/", "\\")] = old.replace("/", "\\")
+            forms[_module_of(old)] = _module_of(old)
         for old, new in plan.folder_new.items():
             forms[old + "/"] = new + "/"
             forms[old.replace("/", "\\") + "\\"] = new.replace("/", "\\") + "\\"
@@ -924,7 +1085,9 @@ def rewrite_python(
     old_module = _module_of(old_path)
     new_module = _module_of(plan.new_path(old_path))
     analysis = ReferenceAnalysis(wrapper, plan, old_module, new_module)
-    new_source = wrapper.module.visit(ReferenceRewriter(analysis.rewrites, text)).code
+    new_source = wrapper.module.visit(
+        ReferenceRewriter(analysis.rewrites, text, plan.new_homes())
+    ).code
     return new_source, analysis.rewrites.conflicts
 
 
@@ -1007,6 +1170,28 @@ def _names_bound(import_line: str) -> list[str]:
     return [a.asname or a.name for a in statement.names]
 
 
+_worker_plan: Plan | None = None
+
+
+def _start_worker(plan: Plan) -> None:
+    global _worker_plan
+    _worker_plan = plan
+
+
+def _rewrite_one(item: tuple[str, str]) -> tuple[str, str, list[str]]:
+    """One file's new text and conflicts, in a worker process: parsing every file one by one
+    takes minutes."""
+    path, content = item
+    assert _worker_plan is not None
+    text = TextRewriter(_worker_plan)
+    if not path.endswith(".py"):
+        return path, text.rewrite(content), []
+    if not content.strip():
+        return path, content, []
+    new, found = rewrite_python(_worker_plan, path, content, text)
+    return path, new, found
+
+
 @dataclass
 class Outcome:
     plan: Plan
@@ -1035,16 +1220,12 @@ def compute(root: Path, step: StepMap) -> Outcome:
 
     conflicts: list[str] = []
     rewritten: dict[str, str] = {}
-    for path, content in texts.items():
-        if path.endswith(".py"):
-            if not content.strip():
-                rewritten[path] = content
-                continue
-            new, found = rewrite_python(plan, path, content, text)
+    with ProcessPoolExecutor(initializer=_start_worker, initargs=(plan,)) as pool:
+        for path, new, found in pool.map(
+            _rewrite_one, list(texts.items()), chunksize=16
+        ):
+            rewritten[path] = new
             conflicts += [f"{path}: {reason}" for reason in found]
-        else:
-            new = text.rewrite(content)
-        rewritten[path] = new
 
     results: list[FileResult] = []
     merged_sources = {old for olds in plan.merged.values() for old in olds}
@@ -1307,7 +1488,7 @@ def _move_files(root: Path, plan: Plan, tracked: set[str]) -> None:
     for old, new in sorted(plan.file_new.items()):
         if old == new or not (root / old).exists():
             continue
-        if old in merged_rest:
+        if old in merged_rest or old in plan.removed:
             _git(root, "rm", "-q", "--", old)
             continue
         (root / new).parent.mkdir(parents=True, exist_ok=True)

@@ -158,8 +158,8 @@ def test_merged_modules_become_one_without_importing_themselves(tmp_path):
     assert "The College of Valor's features." in merged
     assert "The College of Valor's levels." in merged
     build = read(root, "build.py")
-    assert "from classes.bard.valor import level_3" in build
-    assert "from classes.bard.valor import CombatInspiration" in build
+    # One import line per module: the two moved modules' imports merge.
+    assert build == "from classes.bard.valor import level_3, CombatInspiration\n"
     for folder in ("classes", "classes/bard"):
         (root / folder / "__init__.py").write_text("")
     imports_cleanly(root, "build")
@@ -233,6 +233,29 @@ def test_a_module_left_empty_by_its_moved_names_is_removed(tmp_path):
     assert "import defs" not in user
     assert "from one import A" in user and "from two import B" in user
     assert "X = A + B" in user
+    imports_cleanly(root, "user")
+
+
+def test_a_module_emptied_inside_a_moving_folder_is_removed_not_moved(tmp_path):
+    root = make_repo(
+        tmp_path / "repo",
+        {
+            "core/__init__.py": "",
+            "core/defs.py": "A = 1\n",
+            "user.py": "from core.defs import A\n\nX = A\n",
+            "notes.md": "See core/defs.py.\n",
+        },
+    )
+    step = {"moves": {"core": "rules"}, "names": {"core/defs.py": {"A": "rules/a.py"}}}
+    result = run_step(root, step)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+    assert not (root / "core").exists()
+    assert not (root / "rules" / "defs.py").exists()
+    assert read(root, "user.py").startswith("from rules.a import A\n")
+    # A removed module has no new path: its mention is left for a person, and listed.
+    assert read(root, "notes.md") == "See core/defs.py.\n"
+    assert "notes.md:1" in result.stdout
     imports_cleanly(root, "user")
 
 
