@@ -270,6 +270,51 @@ own (the guidelines' "moves apart from design"). **Check:** the creator
 tests (`tests/creator/`), the build snapshots, and a look at the creator
 window with the `run-apps` skill.
 
+**Done 2026-12-20.** Every module name the code writes or reads now comes
+from a module or class object (`__name__`, `__module__`, a package's
+`__path__`), not from a string or a file-name pattern:
+
+- `Registry.py` imports the packages it walks and names modules from them.
+  A class's key is its `<Name>CustomStarterClassArgs` minus the suffix. A
+  subclass belongs to the class whose args class its own args class extends
+  (`issubclass`), not the one whose name its file starts with. Its key is
+  its args class's name, which changed 16 keys whose file and class
+  disagreed (`BarbarianBerserker`, `AbjurerWizard`, `DruidDreams`, ...). No
+  saved state or test uses these keys: the loader finds a subclass by its
+  args class. `name_to_import()` is built from the imported modules
+  (1541 names, unchanged). `feat_module()` had no callers and is gone.
+- `Model.py` has `module_name`, `import_of` and `name_in_build` helpers.
+  `CodeGen.py` writes every import line from them. The default origin feat
+  (`OriginFeats.Tough()`) comes from the class, for `Ui.py` as well. A new
+  build's file name is snake_case (`kira_nightstep.py`). `Ui.py`'s
+  `module_prefix` read the real module name already.
+- `SpellClassConverter.py`: the folder is built from the one package name.
+  A level's module is the one its classes are in, and it raises if a level
+  has none or more than one. One `module_path()` replaces two copies, and
+  the package `__init__` sorts naturally (`Level2` before `Level10`).
+- `Combat/Monsters/catalog.py` owns the tier folders: `cr_to_tier` (moved
+  from `generate_monsters.py`), `tier_folder_name(tier)` (`CR_5`), and
+  `tier_module_name()`. `cr_folders()` lists the tiers in `CR_TO_XP`.
+  `monster_stats.py`, `generate_monsters.py` and the balance-monster
+  skill's `check_monster.py` use them. Step 3 changes only the spelling in
+  `tier_folder_name`.
+- `CharacterBuilder.py`'s example check, `RunCharacterCreator.py` and
+  `RunItemSheets.py` name modules from the package's `__name__`.
+
+Checks:
+- The registry's dump is unchanged except the 16 keys.
+- 2627 passed, 19 xfailed in `tests/creator`, `tests/builds` (snapshots),
+  `tests/content/spells/test_classes.py`, `tests/combat/monsters`,
+  `tests/presentation/test_monster_sheet.py` and
+  `tests/tooling/test_skill_scripts.py`.
+- `check_monster.py --all-homebrew` gives 24/48, the same as at HEAD.
+- pyright is clean on every changed file.
+- The creator loads a build in the `run-apps` screenshot.
+- Step 1's check, repeated with these changes: after `apply --tree Core` in
+  a clone, every creator round-trip passes. Only the three size guards that
+  fail at HEAD and the four `"Core"` strings in `tests/codebase/` (Step 3,
+  by hand) are left.
+
 ### Step 3. One area at a time: its folders and modules
 
 One commit per area, renaming the area's folders and modules together, so
@@ -351,7 +396,7 @@ rename shows first.
 
 - [x] Step 0. Agree the convention (2026-12-19)
 - [x] Step 1. A rename tool (2026-12-19)
-- [ ] Step 2. No code reads a file name as data
+- [x] Step 2. No code reads a file name as data (2026-12-20)
 - [ ] Step 3. One area at a time: its folders and modules
 - [ ] Step 4. Keep it that way
 
@@ -409,3 +454,7 @@ practice. Do as you see fit with that information."
 3. **Step 3 gets a per-area checklist** (2026-12-19), from the check: the
    conflicts to resolve first, the report's strings, and rebuilding the
    agent index.
+4. **Subclass keys follow the args class** (2026-12-20). Step 2 first said
+   "same keys as before". Keys taken from the class rather than the file
+   differ for 16 subclasses whose file name and class name disagree. Nothing
+   stores the keys, so following the class won over keeping a second name.

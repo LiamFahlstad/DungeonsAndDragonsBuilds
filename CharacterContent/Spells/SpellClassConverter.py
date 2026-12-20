@@ -78,8 +78,8 @@ from Core.Dice import Dice  # noqa: E402
 from Model.Content.CombatAreaText import read_combat_area  # noqa: E402
 from Model.Content.CombatEffect import CombatEffect  # noqa: E402
 
-CLASSES_DIR = ROOT / "CharacterContent" / "Spells" / "SpellClasses"
 PACKAGE = "CharacterContent.Spells.SpellClasses"
+CLASSES_DIR = ROOT.joinpath(*PACKAGE.split("."))
 
 # What the generated code can name, and where each comes from.
 _IMPORTS = {
@@ -288,7 +288,30 @@ def class_name(spell_name: str) -> str:
 
 
 def module_name(level: int) -> str:
-    return "Cantrips" if level == 0 else f"Level{level}"
+    """The SpellClasses module that holds the spells of `level`: where the
+    classes of that level are, so a rename of the module follows. Raises when
+    no module, or more than one, holds them."""
+    modules = {
+        spell_class.__module__.rpartition(".")[2]
+        for spell_class in ClassSpell.all_classes()
+        if spell_class.rules.level == level
+    }
+    if len(modules) != 1:
+        raise ValueError(
+            f"Level {level} spells are in {len(modules)} modules {sorted(modules)}:"
+            " a level's classes all go in one module"
+        )
+    return modules.pop()
+
+
+def module_path(spell_class: type[ClassSpell]) -> Path:
+    """The file `spell_class` is written in."""
+    return CLASSES_DIR / f"{spell_class.__module__.rpartition('.')[2]}.py"
+
+
+def _natural_order(stem: str) -> list:
+    """A sort key that counts as a person does: Level2 before Level10."""
+    return [int(part) if part.isdigit() else part for part in re.split(r"(\d+)", stem)]
 
 
 def class_source(spell: DataSpell, effects: Optional[list[CombatEffect]] = None) -> str:
@@ -633,7 +656,7 @@ def package_init() -> str:
     name for ClassSpell.named(). Refuses one class name in two modules."""
     modules = sorted(
         (path.stem for path in CLASSES_DIR.glob("*.py") if path.stem != "__init__"),
-        key=lambda stem: 0 if stem == "Cantrips" else int(stem.removeprefix("Level")),
+        key=_natural_order,
     )
     imports = "\n".join(f"from . import {stem}" for stem in modules)
     seen: dict[str, str] = {}
@@ -815,7 +838,7 @@ def accept_records(names: list[str]) -> "Result":
     texts: dict[Path, str] = {}
     for name, stamp in stamps.items():
         spell_class = ClassSpell.named(name)
-        path = CLASSES_DIR / f"{spell_class.__module__.rsplit('.', 1)[-1]}.py"
+        path = module_path(spell_class)
         text = texts.get(path) or path.read_text(encoding="utf-8")
         texts[path] = with_stamp(text, spell_class.__name__, stamp)  # type: ignore[arg-type]
     texts = {path: module_with(text, {}) for path, text in texts.items()}
@@ -882,14 +905,10 @@ def convert(
     if not todo:
         return result
 
-    CLASSES_DIR.mkdir(exist_ok=True)
-    texts = {
-        CLASSES_DIR
-        / f"{module_name(level)}.py": add_to_module(
-            CLASSES_DIR / f"{module_name(level)}.py", level, classes
-        )
-        for level, classes in sorted(by_level.items())
-    }
+    texts = {}
+    for level, classes in sorted(by_level.items()):
+        path = CLASSES_DIR / f"{module_name(level)}.py"
+        texts[path] = add_to_module(path, level, classes)
 
     def check(spell_classes: dict) -> list[str]:
         problems = []
@@ -917,7 +936,7 @@ def set_combat_effects(effects: dict[str, list[CombatEffect]]) -> Result:
     texts: dict[Path, str] = {}
     for name, spell_effects in effects.items():
         spell_class = ClassSpell.named(name)
-        path = CLASSES_DIR / f"{spell_class.__module__.rsplit('.', 1)[-1]}.py"
+        path = module_path(spell_class)
         text = texts.get(path) or path.read_text(encoding="utf-8")
         texts[path] = with_effects_method(text, spell_class.__name__, spell_effects)
     texts = {path: module_with(text, {}) for path, text in texts.items()}

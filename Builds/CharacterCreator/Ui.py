@@ -44,7 +44,11 @@ from PyQt6.QtWidgets import (
 
 from Builds.CharacterCreator import CodeGen as codegen, Loader as loader
 from Builds.CharacterCreator import Registry as registry_module
-from Builds.CharacterCreator.Model import BuildSpec, default_file_name
+from Builds.CharacterCreator.Model import (
+    DEFAULT_ORIGIN_FEAT_EXPR,
+    BuildSpec,
+    default_file_name,
+)
 from Builds.CharacterCreator.Registry import EditorKind, resolve_annotation
 from Model.Character import Character, MissingSource
 from Model.CharacterSources import CharacterSources
@@ -1696,7 +1700,7 @@ class CreatorApp(QMainWindow):
         self.origin_feat = ClassPickerEditor(
             OriginFeats.OriginFeat, context=self._context()
         )
-        self.origin_feat.set_expr("OriginFeats.Tough()")
+        self.origin_feat.set_expr(DEFAULT_ORIGIN_FEAT_EXPR)
         origin_layout.addWidget(self.origin_feat.widget)
         _insert_before_stretch(layout, origin_box)
 
@@ -2198,7 +2202,7 @@ class CreatorApp(QMainWindow):
         origin = self.origin_feat.get_expr()
         if origin is None:
             problems.append("No origin feat selected.")
-        spec.origin_feat_expr = origin or "OriginFeats.Tough()"
+        spec.origin_feat_expr = origin or DEFAULT_ORIGIN_FEAT_EXPR
 
         spec.add_default_equipment = self.add_default_equipment_check.isChecked()
         spec.weapon_exprs = self.weapons_list.get_exprs()

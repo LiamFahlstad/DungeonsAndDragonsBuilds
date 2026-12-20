@@ -20,7 +20,11 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
-from Combat.Monsters.catalog import MONSTERS_DIR, stat_block_classes
+from Combat.Monsters.catalog import (
+    cr_folders,
+    stat_block_classes,
+    tier_module_name,
+)
 from Core.Rules import ability_modifier
 from Model.Creatures.Combatants import ExtendedCombatantData
 from Model.Creatures.MonsterAbilities import (
@@ -319,7 +323,7 @@ def extract_module(
     module_file = cr_folder / filename
     if not module_file.exists():
         return []
-    module_name = f"Combat.Monsters.{cr_folder.name}.{module_stem}"
+    module_name = tier_module_name(cr_folder, module_stem)
     try:
         module = importlib.import_module(module_name)
     except Exception as e:
@@ -339,15 +343,10 @@ def extract_module(
 
 
 def extract_all() -> tuple[MonsterData, list[str]]:
-    cr_folders = sorted(
-        (p for p in MONSTERS_DIR.iterdir() if p.is_dir() and p.name.startswith("CR_")),
-        key=lambda p: int(p.name.split("_")[1]),
-    )
-
     errors: list[str] = []
     monsters: list[MonsterStats] = []
     homebrew: list[MonsterStats] = []
-    for cr_folder in cr_folders:
+    for cr_folder in cr_folders():
         monsters.extend(extract_module(cr_folder, "monsters.py", errors))
         homebrew.extend(extract_module(cr_folder, "monsters_homebrew.py", errors))
 

@@ -116,11 +116,12 @@ class ExampleSelector:
     @staticmethod
     def builds() -> dict[str, BuildClass]:
         example_builds: dict[str, BuildClass] = {}
-        for module_info in pkgutil.iter_modules(Builds.Examples.__path__):
-            module_name = module_info.name
-            if module_name.startswith("_"):
+        for module_info in pkgutil.iter_modules(
+            Builds.Examples.__path__, prefix=f"{Builds.Examples.__name__}."
+        ):
+            if module_info.name.rpartition(".")[2].startswith("_"):
                 continue
-            module = importlib.import_module(f"Builds.Examples.{module_name}")
+            module = importlib.import_module(module_info.name)
             for attr_name, attr_value in inspect.getmembers(module, inspect.isclass):
                 if is_build_class(attr_value, module.__name__):
                     example_builds[attr_name] = attr_value

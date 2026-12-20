@@ -5,12 +5,17 @@ this package's __init__.py)."""
 
 import importlib
 import inspect
+import re
 from pathlib import Path
 from types import ModuleType
 
+from Core.Rules import CR_TO_XP
 from Model.Creatures.Combatants import ExtendedCombatantData
 
 MONSTERS_DIR = Path(__file__).resolve().parent
+
+# The package the CR_<tier> folders are in, as imports name it.
+PACKAGE = __name__.rpartition(".")[0]
 
 # The modules of a CR_<tier> folder that hold stat blocks, official first.
 CATALOG_MODULES = ("monsters", "monsters_homebrew")
@@ -26,10 +31,30 @@ def stat_block_classes(module: ModuleType) -> list[type[ExtendedCombatantData]]:
     ]
 
 
+def cr_to_tier(cr: str) -> int:
+    """The tier a CR's monsters are filed under: a fraction (1/8, 1/4, 1/2)
+    is 0, an integer is itself. Raises ValueError on anything else."""
+    cr = cr.strip()
+    if re.fullmatch(r"1/\d+", cr):
+        return 0
+    return int(cr)
+
+
+def tier_folder_name(tier: int) -> str:
+    """The folder a tier's monsters are in: tier 5 is CR_5."""
+    return f"CR_{tier}"
+
+
+def tier_module_name(folder: Path, module_stem: str) -> str:
+    """The import name of `module_stem` in the tier folder `folder`."""
+    return f"{PACKAGE}.{folder.name}.{module_stem}"
+
+
 def cr_folders() -> list[Path]:
-    """The CR_<tier> folders, lowest CR first."""
-    folders = [path for path in MONSTERS_DIR.iterdir() if path.name.startswith("CR_")]
-    return sorted(folders, key=lambda path: int(path.name.removeprefix("CR_")))
+    """The tier folders that exist, lowest CR first."""
+    tiers = sorted({cr_to_tier(cr) for cr in CR_TO_XP})
+    folders = [MONSTERS_DIR / tier_folder_name(tier) for tier in tiers]
+    return [folder for folder in folders if folder.is_dir()]
 
 
 def catalog_monsters() -> list[ExtendedCombatantData]:
@@ -40,9 +65,7 @@ def catalog_monsters() -> list[ExtendedCombatantData]:
         for module_stem in CATALOG_MODULES:
             if not (folder / f"{module_stem}.py").exists():
                 continue
-            module = importlib.import_module(
-                f"Combat.Monsters.{folder.name}.{module_stem}"
-            )
+            module = importlib.import_module(tier_module_name(folder, module_stem))
             for stat_block in stat_block_classes(module):
                 # Catalog monsters take no arguments.
                 monsters.append(stat_block())  # pyright: ignore[reportCallIssue]

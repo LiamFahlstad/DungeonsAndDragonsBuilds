@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 from CharacterContent.Spells.SpellClassConverter import effect_import_lines
-from Combat.Tools.monster_stats import MONSTERS_DIR
+from Combat.Monsters.catalog import MONSTERS_DIR, cr_to_tier, tier_folder_name
 from Combat.Tools.monster_enum_format import (
     format_ability_list,
     format_ability_scores,
@@ -55,15 +55,6 @@ def class_name_from_monster_name(name: str) -> str:
     # Split on whitespace, title case each word, join
     words = cleaned.split()
     return "".join(word.capitalize() for word in words)
-
-
-def cr_to_tier(cr: str) -> int:
-    """The CR_<tier> folder a CR goes in: a fraction (1/8, 1/4, 1/2) is 0,
-    an integer is itself. Raises ValueError on anything else."""
-    cr = cr.strip()
-    if re.fullmatch(r"1/\d+", cr):
-        return 0
-    return int(cr)
 
 
 def stat_block_field_lines(fields: dict, after: str, indent: str) -> str:
@@ -262,7 +253,7 @@ def group_by_tier(monsters: list[dict]) -> dict[int, list[dict]]:
 
 def write_tier(tier: int, monsters: list[dict]) -> int:
     """Write CR_<tier>/monsters.py and its __init__.py; how many classes."""
-    tier_dir = MONSTERS_DIR / f"CR_{tier}"
+    tier_dir = MONSTERS_DIR / tier_folder_name(tier)
     tier_dir.mkdir(parents=True, exist_ok=True)
     file_content, class_names = generate_monsters_file(monsters, tier)
     (tier_dir / "monsters.py").write_text(file_content, encoding="utf-8")
@@ -274,7 +265,8 @@ def write_tier(tier: int, monsters: list[dict]) -> int:
 def package_init(tiers: list[int]) -> str:
     """Combat/Monsters/__init__.py: every tier's monsters."""
     return GENERATED_NOTE + "".join(
-        f"from .CR_{tier} import *  # noqa: F401, F403\n" for tier in tiers
+        f"from .{tier_folder_name(tier)} import *  # noqa: F401, F403\n"
+        for tier in tiers
     )
 
 

@@ -5,8 +5,34 @@ Python expression strings exactly as they appear in a build file, e.g.
 "GeneralFeats.WarCaster(character_level=4, ability=Ability.WISDOM)".
 """
 
+import re
+import types
 from dataclasses import dataclass, field
 from typing import Optional
+
+from CharacterContent.Features.CharacterFeats import OriginFeats
+
+
+def module_name(module: types.ModuleType) -> str:
+    """The name code imports a module by: `Backgrounds` for
+    CharacterContent.Features.CharacterFeats.Backgrounds."""
+    return module.__name__.rpartition(".")[2]
+
+
+def import_of(module: types.ModuleType) -> tuple[str, str]:
+    """(from_module, imported_name) importing `module` by its own name."""
+    package, _, name = module.__name__.rpartition(".")
+    return package, name
+
+
+def name_in_build(cls: type) -> str:
+    """A class as a build's expression names it, through its module:
+    `Backgrounds.FreeBackgroundAbilityBonus`. Read from the class, so it
+    follows a module's rename."""
+    return f"{cls.__module__.rpartition('.')[2]}.{cls.__qualname__}"
+
+
+DEFAULT_ORIGIN_FEAT_EXPR = f"{name_in_build(OriginFeats.Tough)}()"
 
 
 @dataclass
@@ -40,7 +66,7 @@ class BuildSpec:
     # Skill member names
     background_skills: list = field(default_factory=lambda: ["PERCEPTION", "SURVIVAL"])
 
-    origin_feat_expr: str = "OriginFeats.Tough()"
+    origin_feat_expr: str = DEFAULT_ORIGIN_FEAT_EXPR
     add_default_equipment: bool = True
     armor_exprs: list = field(default_factory=list)
     weapon_exprs: list = field(default_factory=list)
@@ -76,5 +102,10 @@ def builder_class_name(name: str) -> str:
 
 
 def default_file_name(name: str) -> str:
-    cleaned = "".join(ch for ch in name.title() if ch.isalnum())
-    return (cleaned or "GeneratedBuild") + ".py"
+    """Character name -> its build file's name, PEP 8 like every module:
+    "Kira Nightstep" -> "kira_nightstep.py"."""
+    words = re.findall(r"[a-z0-9]+", name.lower())
+    stem = "_".join(words) or "generated_build"
+    if stem[0].isdigit():
+        stem = f"build_{stem}"
+    return f"{stem}.py"

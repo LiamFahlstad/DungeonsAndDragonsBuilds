@@ -44,6 +44,7 @@ BAND = (0.40, 0.60)
 MAX_ABILITIES = 4
 CR_TOLERANCE = 1.0
 from Combat.Tools.generate_monsters import FIELDS_AFTER  # noqa: E402
+from Combat.Monsters.catalog import cr_folders, tier_module_name  # noqa: E402
 
 # The order generate_monsters.py emits, plus the optional homebrew-only `description`, which every
 # homebrew monster that has one places right after `combatant_type`, and `species` (a dwarf or orc
@@ -66,9 +67,12 @@ FIELD_ORDER = [
 def homebrew_classes() -> dict[str, tuple[type, Path]]:
     """combatant_type -> (class, file) for every monsters_homebrew.py class."""
     found = {}
-    for path in sorted((ROOT / "Combat" / "Monsters").glob("CR_*/monsters_homebrew.py")):
-        module_name = f"Combat.Monsters.{path.parent.name}.monsters_homebrew"
-        for cls in stat_block_classes(importlib.import_module(module_name)):
+    for folder in cr_folders():
+        path = folder / "monsters_homebrew.py"
+        if not path.exists():
+            continue
+        module = importlib.import_module(tier_module_name(folder, path.stem))
+        for cls in stat_block_classes(module):
             found[cls().combatant_type] = (cls, path)  # pyright: ignore[reportCallIssue]
     return found
 

@@ -26,23 +26,82 @@ def ensure_repo_on_path():
 
 ensure_repo_on_path()
 
+# Folders without an __init__.py (namespace packages), so imported whole.
+import CharacterContent.Classes.BaseClasses as BaseClasses  # noqa: E402
+import CharacterContent.Classes.SubClasses2014 as SubClasses2014  # noqa: E402
+import CharacterContent.Classes.SubClasses2024 as SubClasses2024  # noqa: E402
+import CharacterContent.Features as Features  # noqa: E402
+import CharacterContent.Features.ClassFeatures as ClassFeatures  # noqa: E402
+import CharacterContent.Features.SubClassFeatures as SubClassFeatures  # noqa: E402
+import CharacterContent.Species as Species  # noqa: E402
 from CharacterContent.Classes.BaseClasses import ClassBuilder  # noqa: E402
+from CharacterContent.Features.CharacterFeats import (  # noqa: E402
+    Backgrounds,
+    EpicBoon,
+    GeneralFeats,
+    OriginFeats,
+)
+from CharacterContent.Features.ClassFeatures import SpellSlots  # noqa: E402
+from CharacterContent.Invocations import (  # noqa: E402
+    Definitions as InvocationDefinitions,
+)
+from CharacterContent.Items import Armor, Items, Weapons  # noqa: E402
+from CharacterContent.Spells import SpellClasses  # noqa: E402
+from CharacterContent.ToolProficiencies import Proficiencies  # noqa: E402
+from Core import Definitions  # noqa: E402
 from Core.Definitions import Skill  # noqa: E402
 from Core.Rules import ALL_LEVELS  # noqa: E402
+from Builds.CharacterCreator.Model import import_of, module_name  # noqa: E402
+from Model import AbilityScores  # noqa: E402
 from Model.Content.SpellList import choice_list  # noqa: E402
+
+# A class's or subclass's <Name>CustomStarterClassArgs names it: its key is
+# <Name>, the name its level classes go by too (ClericKnowledgeLevel3).
+ARGS_CLASS_SUFFIX = "CustomStarterClassArgs"
+
+
+def _modules_in(package: types.ModuleType) -> list:
+    """The modules directly in `package` (not in its subpackages), by name.
+    Read from the package itself, so a module or folder rename can't break it."""
+    folder = Path(next(iter(package.__path__)))
+    names = sorted(path.stem for path in folder.glob("*.py") if path.stem != "__init__")
+    return [importlib.import_module(f"{package.__name__}.{name}") for name in names]
+
+
+def _modules_under(package: types.ModuleType) -> list:
+    """Every module in `package` and its subpackages, by path."""
+    folder = Path(next(iter(package.__path__)))
+    modules = []
+    for path in sorted(folder.rglob("*.py")):
+        if path.stem == "__init__" or "__pycache__" in path.parts:
+            continue
+        parts = path.relative_to(folder).with_suffix("").parts
+        modules.append(importlib.import_module(".".join((package.__name__, *parts))))
+    return modules
+
+
+def _args_classes_in(module: types.ModuleType) -> list:
+    """The <Name>CustomStarterClassArgs classes `module` defines."""
+    return [
+        cls
+        for cls in _classes_defined_in(module)
+        if issubclass(cls, ClassBuilder.CustomStarterClassArgs)
+        and cls is not ClassBuilder.CustomStarterClassArgs
+    ]
 
 
 class ClassInfo:
-    def __init__(self, key, module, level_classes, skills_block):
+    def __init__(self, key, module, level_classes, skills_block, args_class):
         self.key = key  # e.g. "Cleric"
         self.module = module
         self.level_classes = level_classes  # dict[int, type]
         self.skills_block = skills_block  # SkillsBlockInfo or None
+        self.args_class = args_class  # <X>CustomStarterClassArgs
 
 
 class SubclassInfo:
     def __init__(self, key, class_key, module, level_classes, args_class):
-        self.key = key  # module stem, e.g. "ClericKnowledge"
+        self.key = key  # e.g. "ClericKnowledge", from its args class
         self.class_key = class_key  # e.g. "Cleric"
         self.module = module
         self.level_classes = level_classes  # dict[int, type]
@@ -50,9 +109,14 @@ class SubclassInfo:
 
 
 class SpeciesInfo:
-    def __init__(self, module_name, cls):
-        self.module_name = module_name  # e.g. "Warforged"
+    def __init__(self, module, cls):
+        self.module = module
         self.cls = cls
+
+    @property
+    def module_name(self) -> str:
+        """e.g. "Warforged", the name a build imports the module by."""
+        return module_name(self.module)
 
 
 class SkillsBlockInfo:
@@ -218,10 +282,7 @@ class Registry:
 
     # Feature modules a class/subclass module imports, whose FeatureSpell(...)
     # declarations (Feature.granted_spells()) are that class's grants too.
-    _FEATURE_MODULE_PREFIXES = (
-        "CharacterContent.Features.ClassFeatures",
-        "CharacterContent.Features.SubClassFeatures",
-    )
+    _FEATURE_MODULE_PREFIXES = (ClassFeatures.__name__, SubClassFeatures.__name__)
 
     def granted_member_names(self, module) -> set:
         """Spell class names a class/subclass module grants unconditionally:
@@ -334,12 +395,12 @@ class Registry:
             return self._classes
         base_bases = _base_level_bases()
         result = {}
-        base_dir = REPO_ROOT / "CharacterContent" / "Classes" / "BaseClasses"
-        for path in sorted(base_dir.glob("*Base.py")):
-            key = path.stem[: -len("Base")]
-            module = importlib.import_module(
-                f"CharacterContent.Classes.BaseClasses.{path.stem}"
-            )
+        for module in _modules_in(BaseClasses):
+            args_classes = _args_classes_in(module)
+            if len(args_classes) != 1:
+                continue  # ClassBuilder itself
+            (args_class,) = args_classes
+            key = args_class.__name__.removesuffix(ARGS_CLASS_SUFFIX)
             level_classes = _collect_level_classes(module, base_bases)
             if not level_classes:
                 continue
@@ -348,6 +409,7 @@ class Registry:
                 module=module,
                 level_classes=level_classes,
                 skills_block=self._skills_block_for(key),
+                args_class=args_class,
             )
         self._classes = result
         return result
@@ -371,45 +433,29 @@ class Registry:
     # ---------------------------------------------------------- subclasses
 
     def subclasses(self) -> dict:
-        """dict[subclass key (module stem), SubclassInfo]"""
+        """dict[subclass key, SubclassInfo]. A subclass belongs to the class
+        whose args class its own args class extends
+        (ClericKnowledgeCustomStarterClassArgs(ClericCustomStarterClassArgs))."""
         if self._subclasses is not None:
             return self._subclasses
         subclass_bases = _subclass_level_bases()
-        class_keys = sorted(self.classes(), key=len, reverse=True)
+        classes = list(self.classes().values())
         result = {}
-        sub_dirs = [
-            REPO_ROOT / "CharacterContent" / "Classes" / "SubClasses",
-            REPO_ROOT / "CharacterContent" / "Classes" / "SubClasses2014",
-            REPO_ROOT / "CharacterContent" / "Classes" / "SubClasses2024",
-        ]
-        for sub_dir in sub_dirs:
-            if not sub_dir.exists():
-                continue
-            package = sub_dir.name
-            for path in sorted(sub_dir.glob("*.py")):
-                if path.stem.startswith("__"):
+        for package in (SubClasses2014, SubClasses2024):
+            for module in _modules_in(package):
+                args_classes = _args_classes_in(module)
+                if not args_classes:
                     continue
-                module = importlib.import_module(
-                    f"CharacterContent.Classes.{package}.{path.stem}"
-                )
-                args_class = None
-                for cls in _classes_defined_in(module):
-                    if cls.__name__.endswith("CustomStarterClassArgs"):
-                        args_class = cls
-                        break
-                level_classes = _collect_level_classes(module, subclass_bases)
-                if args_class is None:
+                args_class = args_classes[0]
+                owners = [c for c in classes if issubclass(args_class, c.args_class)]
+                if len(owners) != 1:
                     continue
-                class_key = next(
-                    (k for k in class_keys if path.stem.startswith(k)), None
-                )
-                if class_key is None:
-                    continue
-                result[path.stem] = SubclassInfo(
-                    key=path.stem,
-                    class_key=class_key,
+                key = args_class.__name__.removesuffix(ARGS_CLASS_SUFFIX)
+                result[key] = SubclassInfo(
+                    key=key,
+                    class_key=owners[0].key,
                     module=module,
-                    level_classes=level_classes,
+                    level_classes=_collect_level_classes(module, subclass_bases),
                     args_class=args_class,
                 )
         self._subclasses = result
@@ -437,27 +483,18 @@ class Registry:
         from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder
 
         result = {}
-        species_dir = REPO_ROOT / "CharacterContent" / "Species"
-        for path in sorted(species_dir.glob("*.py")):
-            if path.stem in ("SpeciesBuilder", "__init__"):
-                continue
-            module = importlib.import_module(f"CharacterContent.Species.{path.stem}")
+        for module in _modules_in(Species):
             for cls in _classes_defined_in(module):
                 if (
                     issubclass(cls, SpeciesBuilder)
                     and cls is not SpeciesBuilder
                     and not inspect.isabstract(cls)
                 ):
-                    result[cls.__name__] = SpeciesInfo(path.stem, cls)
+                    result[cls.__name__] = SpeciesInfo(module, cls)
         self._species = result
         return result
 
     # ----------------------------------------------------- feats and spells
-
-    def feat_module(self, name):
-        return importlib.import_module(
-            f"CharacterContent.Features.CharacterFeats.{name}"
-        )
 
     def concrete_subclasses(self, base) -> list:
         """Non-abstract, public subclasses of `base` defined in base's module.
@@ -489,76 +526,51 @@ class Registry:
             return self._name_to_import
         mapping = {}
 
-        import Core.Definitions as definitions_module
+        def add_classes_of(module, keep_first=False):
+            for name, obj in vars(module).items():
+                if inspect.isclass(obj) and obj.__module__ == module.__name__:
+                    if keep_first:
+                        mapping.setdefault(name, (module.__name__, name))
+                    else:
+                        mapping[name] = (module.__name__, name)
 
-        for name, obj in vars(definitions_module).items():
-            if inspect.isclass(obj) and obj.__module__ == "Core.Definitions":
-                mapping[name] = ("Core.Definitions", name)
+        add_classes_of(Definitions)
 
         # A spell picked by the spell editor: Spells.HealingWord.
-        mapping["Spells"] = ("CharacterContent.Spells", "SpellClasses as Spells")
+        package, name = import_of(SpellClasses)
+        mapping["Spells"] = (package, f"{name} as Spells")
 
-        for name in ("Backgrounds", "EpicBoon", "GeneralFeats", "OriginFeats"):
-            mapping[name] = ("CharacterContent.Features.CharacterFeats", name)
+        # Modules expressions name, e.g. OriginFeats.Tough(); Proficiencies is
+        # the one the tool proficiency picker writes (Proficiencies.ThievesTools()).
+        for module in (
+            Backgrounds,
+            EpicBoon,
+            GeneralFeats,
+            OriginFeats,
+            Armor,
+            Weapons,
+            Items,
+            SpellSlots,
+            Proficiencies,
+        ):
+            mapping[module_name(module)] = import_of(module)
+        mapping["ToolProficiency"] = (Proficiencies.__name__, "ToolProficiency")
 
-        mapping["Armor"] = ("CharacterContent.Items", "Armor")
-        mapping["Weapons"] = ("CharacterContent.Items", "Weapons")
-        mapping["Items"] = ("CharacterContent.Items", "Items")
-        mapping["SpellSlots"] = (
-            "CharacterContent.Features.ClassFeatures",
-            "SpellSlots",
-        )
-        mapping["ToolProficiency"] = (
-            "CharacterContent.ToolProficiencies.Proficiencies",
-            "ToolProficiency",
-        )
-        # Module alias so Proficiencies.ThievesTools() style expressions
-        # (emitted by the tool proficiency picker) import cleanly.
-        mapping["Proficiencies"] = (
-            "CharacterContent.ToolProficiencies",
-            "Proficiencies",
-        )
-
-        import Model.AbilityScores as abilities_module
-
-        for name, obj in vars(abilities_module).items():
-            if inspect.isclass(obj) and obj.__module__ == abilities_module.__name__:
-                mapping[name] = ("Model.AbilityScores", name)
+        add_classes_of(AbilityScores)
 
         for info in self.species().values():
-            mapping[info.module_name] = ("CharacterContent.Species", info.module_name)
+            mapping[info.module_name] = import_of(info.module)
 
         # Feature modules referenced inside expressions, e.g.
         # FightingStyles.Defense(), Maneuvers.PrecisionAttack(), GoliathFeatures.
-        features_dir = REPO_ROOT / "CharacterContent" / "Features"
-        for package in features_dir.iterdir():
-            if not package.is_dir() or package.name.startswith("__"):
-                continue
-            for path in package.rglob("*.py"):
-                if path.stem.startswith("__") or "__pycache__" in path.parts:
-                    continue
-                module_dotted = ".".join(path.parent.relative_to(REPO_ROOT).parts)
-                mapping.setdefault(path.stem, (module_dotted, path.stem))
-                module = importlib.import_module(f"{module_dotted}.{path.stem}")
-                for name, obj in vars(module).items():
-                    if (
-                        inspect.isclass(obj)
-                        and obj.__module__ == f"{module_dotted}.{path.stem}"
-                        and not name.startswith("__")
-                    ):
-                        mapping.setdefault(name, (f"{module_dotted}.{path.stem}", name))
+        for module in _modules_under(Features):
+            mapping.setdefault(module_name(module), import_of(module))
+            add_classes_of(module, keep_first=True)
 
         # Warlock invocations, e.g. InvocationsLevel2.AGONIZING_BLAST.
-        invocations = importlib.import_module(
-            "CharacterContent.Invocations.Definitions"
-        )
-        for name, obj in vars(invocations).items():
-            if inspect.isclass(obj) and obj.__module__ == invocations.__name__:
-                mapping.setdefault(
-                    name, ("CharacterContent.Invocations.Definitions", name)
-                )
+        add_classes_of(InvocationDefinitions, keep_first=True)
 
-        mapping.setdefault("Definitions", ("Core", "Definitions"))
+        mapping.setdefault(module_name(Definitions), import_of(Definitions))
 
         self._name_to_import = mapping
         return mapping

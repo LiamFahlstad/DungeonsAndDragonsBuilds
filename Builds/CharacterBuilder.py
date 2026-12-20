@@ -7,6 +7,7 @@ from CharacterContent.Classes.BaseClasses.ClassBuilder import (
 )
 from Model.Character import Character
 from Model.CharacterSources import CharacterSources
+import Builds.Examples
 from Builds.StartingEquipment import set_starting_equipment
 from Model.Inventory import Bought, Inventory
 from CharacterContent.Items import Armor, Items, Weapons
@@ -116,7 +117,9 @@ class CharacterBuilder:
         self.species_builder.build(sources, ability_with_highest_modifier)
 
         sources.character_name = self.name
-        sources.is_example = type(self).__module__.startswith("Builds.Examples")
+        sources.is_example = type(self).__module__.startswith(
+            f"{Builds.Examples.__name__}."
+        )
 
         # Equipment: starting gear plus everything since added/dropped via
         # self.inventory. A copy, so gear added to or dropped from either one

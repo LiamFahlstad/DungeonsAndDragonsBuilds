@@ -5,8 +5,18 @@ import ast
 import subprocess
 import sys
 
+from Builds import CharacterBuilder
 from Builds.CharacterCreator import Registry as registry_module
-from Builds.CharacterCreator.Model import BuildSpec, builder_class_name
+from Builds.CharacterCreator.Model import (
+    BuildSpec,
+    builder_class_name,
+    import_of,
+    module_name,
+    name_in_build,
+)
+from CharacterContent.Classes.BaseClasses import ClassBuilder
+from CharacterContent.Features.CharacterFeats import Backgrounds
+from Model import AbilityScores
 
 INDENT = "    "
 
@@ -115,18 +125,16 @@ def _starter_builder_source(spec, class_info, subclass_info):
         lines.append(f"{arg}{INDENT}{ability}={spec.abilities[ability]},")
     lines.append(f"{arg}),")
 
-    lines.append(
-        f"{arg}background_ability_bonuses=Backgrounds.FreeBackgroundAbilityBonus("
-    )
+    ability_bonus = name_in_build(Backgrounds.FreeBackgroundAbilityBonus)
+    lines.append(f"{arg}background_ability_bonuses={ability_bonus}(")
     lines.append(f"{arg}{INDENT}[")
     for ability_name, bonus in spec.background_bonuses:
         lines.append(f"{arg}{INDENT * 2}(Ability.{ability_name}, {bonus}),")
     lines.append(f"{arg}{INDENT}]")
     lines.append(f"{arg}),")
 
-    lines.append(
-        f"{arg}background_skill_proficiencies=Backgrounds.FreeBackgroundSkillProficiency("
-    )
+    skill_proficiency = name_in_build(Backgrounds.FreeBackgroundSkillProficiency)
+    lines.append(f"{arg}background_skill_proficiencies={skill_proficiency}(")
     lines.append(f"{arg}{INDENT}[")
     for skill_name in spec.background_skills:
         lines.append(f"{arg}{INDENT * 2}Skill.{skill_name},")
@@ -239,7 +247,7 @@ def _imports_source(spec, registry, class_info, subclass_info):
         if expr.strip():
             referenced |= _collect_identifiers(expr)
     referenced |= {"Ability", "Skill"}
-    referenced.add("Backgrounds")
+    referenced.add(module_name(Backgrounds))
 
     name_to_import = registry.name_to_import()
     from_imports = {}  # module -> set of names
@@ -247,14 +255,10 @@ def _imports_source(spec, registry, class_info, subclass_info):
     def add(module, name):
         from_imports.setdefault(module, set()).add(name)
 
-    add("Builds.CharacterBuilder", "CharacterBuilder")
-    add("CharacterContent.Classes.BaseClasses", "ClassBuilder")
-    add("CharacterContent.Classes.BaseClasses.ClassBuilder", "StarterClassBuilder")
-    add(
-        f"CharacterContent.Classes.BaseClasses.{spec.class_key}Base",
-        None,  # placeholder; real names added below
-    )
-    from_imports[f"CharacterContent.Classes.BaseClasses.{spec.class_key}Base"] = {
+    add(CharacterBuilder.__name__, CharacterBuilder.CharacterBuilder.__name__)
+    add(*import_of(ClassBuilder))
+    add(ClassBuilder.__name__, ClassBuilder.StarterClassBuilder.__name__)
+    from_imports[class_info.module.__name__] = {
         cls.__name__ for cls in base_levels.values()
     }
     subclass_names = {cls.__name__ for cls in sub_levels.values()}
@@ -262,10 +266,10 @@ def _imports_source(spec, registry, class_info, subclass_info):
     from_imports[subclass_info.module.__name__] = subclass_names
 
     abilities_class = _abilities_class_name(spec)
-    add("Model.AbilityScores", abilities_class)
+    add(AbilityScores.__name__, abilities_class)
 
     species_info = registry.species()[spec.species_class]
-    add("CharacterContent.Species", species_info.module_name)
+    add(*import_of(species_info.module))
 
     for name in sorted(referenced):
         if name in name_to_import:
@@ -305,7 +309,7 @@ def validate_build_file(path) -> tuple:
         f"spec = importlib.util.spec_from_file_location('generated_build', {str(path)!r})\n"
         "module = importlib.util.module_from_spec(spec)\n"
         "spec.loader.exec_module(module)\n"
-        "from Builds.CharacterBuilder import CharacterBuilder\n"
+        f"from {CharacterBuilder.__name__} import CharacterBuilder\n"
         "builders = [obj for obj in vars(module).values()\n"
         "            if isinstance(obj, type)\n"
         "            and issubclass(obj, CharacterBuilder)\n"
