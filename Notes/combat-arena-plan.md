@@ -89,7 +89,7 @@ verification passes per step unless asked.
 | 5 | Switching views: the Cards/Arena toggle and its shortcut | Done 2026-11-13 (R5) |
 | 6 | Moving: drag or click to move, reach shown, feet moved this turn | Done 2026-11-13 (R6) |
 | 7 | Distances in the UI: hover and the target label in feet | Done 2026-11-13 (R7) |
-| 8 | Docs: KEYBOARD_SHORTCUTS.md, HOWTO.md, combat/CHEATSHEET.md | Done 2026-11-13 (R8) |
+| 8 | Docs: KEYBOARD_SHORTCUTS.md, HOWTO.md, campaigns/CHEATSHEET.md | Done 2026-11-13 (R8) |
 | 9 | After the user tried it: encounter allies on the party's side, click to pick up and click to move, the move's line with from, to and what's left, whose turn on gold, clicks and Ctrl+Z in both views | Done 2026-11-14 (R9); DI-092 fixed |
 | 10 | Targets in an area: the Custom Effect's "Select targets in area", the area read from the pick's text and aimed on the map, whoever is in it targeted | Done 2026-11-14 (R10); Cones, Lines and range checked against Manhattan 2026-11-15 (R11) |
 | 11 | Areas that stay: kept on the map by an active spell, ending with its time or its caster's concentration, an Emanation following its caster, reminders on entering and at a turn's start; a colour for each area | Done 2026-11-15 (R12) |
@@ -2073,7 +2073,7 @@ Each has a *Suggestion*: what gets built if nobody says otherwise.
   nothing. The hover label follows the cursor without redrawing the map,
   which is redrawn only when its text changes.
 - **R8** (step 8). *Plan:* the view in CHEATSHEET.md too. *Done:* not
-  there. *Why:* combat/CHEATSHEET.md is about campaign folders and
+  there. *Why:* campaigns/CHEATSHEET.md is about campaign folders and
   command-line flags, and the map has neither; the window's controls are
   in KEYBOARD_SHORTCUTS.md and HOWTO.md, which link to each other.
 

@@ -662,7 +662,7 @@ def test_whose_turn_it_is_stands_on_gold(tmp_path):
 
 def test_an_encounters_allies_start_on_the_partys_side(tmp_path):
     """Greypaw and Harat fight alongside the party in Wrath of Durmor."""
-    from combat.campaigns.curse_of_the_lich.encounters import CONFIG as CAMPAIGN
+    from campaigns.curse_of_the_lich.encounters import CONFIG as CAMPAIGN
     from combat.fight.encounter_log import encounter_ally_names, prepared_log
     from combat.effects.sides import on_party_side
     from combat.encounters.scenario import CombatScenario
@@ -693,7 +693,7 @@ def test_an_encounters_allies_start_on_the_partys_side(tmp_path):
 
 
 def test_a_log_from_before_the_mark_gets_its_allies_marked(tmp_path):
-    from combat.campaigns.curse_of_the_lich.encounters import CONFIG as CAMPAIGN
+    from campaigns.curse_of_the_lich.encounters import CONFIG as CAMPAIGN
     from combat.effects.sides import ENCOUNTER_ALLY_KEY, on_party_side
     from combat.fight.encounter_log import prepared_log, write_log
     from combat.encounters.scenario import CombatScenario

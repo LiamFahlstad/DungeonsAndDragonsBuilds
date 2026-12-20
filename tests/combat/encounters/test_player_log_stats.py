@@ -7,7 +7,7 @@ import sys
 
 import pytest
 
-import combat.encounters.campaigns as Scenarios
+import campaigns as Scenarios
 from combat.combat_ui_qt.rest import apply_long_rest
 from combat.fight.stats import (
     compute_player_log_stats,
@@ -96,8 +96,8 @@ def test_a_real_long_rest_keeps_the_history(tmp_path):
 
 
 def test_stats_read_the_encounter_logs_entries_point_to(tmp_path):
-    log = tmp_path / "PlayerLogs" / "main_party.json"
-    fight = tmp_path / "CombatLogs" / "fight.json"
+    log = tmp_path / "player_logs" / "main_party.json"
+    fight = tmp_path / "combat_logs" / "fight.json"
     fight.parent.mkdir()
     fight.write_text(
         json.dumps(
@@ -107,7 +107,7 @@ def test_stats_read_the_encounter_logs_entries_point_to(tmp_path):
     log.parent.mkdir()
     _write(
         log,
-        {"type": "encounter", "scenario": "fight", "log": "../CombatLogs/fight.json"},
+        {"type": "encounter", "scenario": "fight", "log": "../combat_logs/fight.json"},
     )
     stats = compute_player_log_stats(player_log_history(log))
     assert stats["A"]["damage_dealt"] == 6

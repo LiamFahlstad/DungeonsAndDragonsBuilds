@@ -20,7 +20,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from combat.encounters.campaigns import SCENARIO_CAMPAIGNS
+from campaigns import SCENARIO_CAMPAIGNS
 from content.monsters.catalog import catalog_monsters
 from engine.creatures.combatants import ExtendedCombatantData
 from presentation.monster_sheet_writer import SheetCreatures, write_monster_sheet

@@ -1,14 +1,14 @@
-"""The party's player log, combat/campaigns/<C>/PlayerLogs/main_party.json: a
+"""The party's player log, campaigns/<C>/player_logs/main_party.json: a
 short journal of where the party has been, which together with the encounter
 logs it points to gives the party's current state.
 
 The two logs split the work:
 
-- An encounter log (CombatLogs/<encounter id>.json, prepared from the
+- An encounter log (combat_logs/<encounter id>.json, prepared from the
   campaign's encounters.py; see combat/fight/encounter_log.py) holds everything
   that happened in one fight, in detail: every event, players' included, with
   its structured action and value.
-- A between-encounters log (CombatLogs/BetweenEncounters/<started>.json)
+- A between-encounters log (combat_logs/between_encounters/<started>.json)
   holds what happened between two encounters or rests: a spell cast on the
   road, a trap's damage, a heal. It has an encounter log's shape (its events
   are all in "round_1", as there are no turns, and "combatants" holds the
@@ -18,9 +18,9 @@ The two logs split the work:
   them, in the order the party went through them:
 
       {"type": "encounter", "scenario": "goblin_warband_ambush",
-       "log": "../CombatLogs/goblin_warband_ambush.json", "started_at": "..."}
+       "log": "../combat_logs/goblin_warband_ambush.json", "started_at": "..."}
       {"type": "between_encounters",
-       "log": "../CombatLogs/BetweenEncounters/2026-11-07_14-02-11.json",
+       "log": "../combat_logs/between_encounters/2026-11-07_14-02-11.json",
        "started_at": "..."}
       {"type": "short_rest", "started_at": "...", "events": [<heals, ...>]}
       {"type": "long_rest", "started_at": "..."}
@@ -68,8 +68,8 @@ _SESSION_LABELS: dict[str, str] = {
     "adventure": "Adventure",
 }
 
-# The folder, inside a campaign's CombatLogs/, of its between-encounters logs.
-BETWEEN_ENCOUNTERS_DIR = "BetweenEncounters"
+# The folder, inside a campaign's combat_logs/, of its between-encounters logs.
+BETWEEN_ENCOUNTERS_DIR = "between_encounters"
 BETWEEN_ENCOUNTERS_TITLE = "Between encounters"
 
 
@@ -216,7 +216,7 @@ def long_rest_entry() -> dict:
 
 def between_encounters_log_path(combat_log_dir: str | Path, started: datetime) -> Path:
     """A new between-encounters log for a stretch that started at `started`:
-    CombatLogs/BetweenEncounters/<its time>.json ("2026-11-07_14-02-11"),
+    combat_logs/between_encounters/<its time>.json ("2026-11-07_14-02-11"),
     numbered when one of that name is already there."""
     folder = Path(combat_log_dir) / BETWEEN_ENCOUNTERS_DIR
     stem = started.strftime("%Y-%m-%d_%H-%M-%S")

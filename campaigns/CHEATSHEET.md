@@ -1,24 +1,26 @@
 # Combat Simulator Cheat Sheet
 
-Every campaign is self-contained in `combat/campaigns/<Campaign>/`, which has its
+Every campaign is self-contained in `campaigns/<Campaign>/`, which has its
 own cheat sheet with the exact commands to run it:
 
-- [Curse of the Lich](Campaigns/CurseOfTheLich/CHEATSHEET.md) (`curse_of_the_lich`, the default campaign)
-- [Time Loop PR (oneshot)](Campaigns/TimeLoopPR/CHEATSHEET.md) (`time_loop_pr`)
-- [Grim's Castle](Campaigns/GrimsCastle/CHEATSHEET.md) (`grims_castle`, placeholder party)
+- [Curse of the Lich](curse_of_the_lich/CHEATSHEET.md) (`curse_of_the_lich`, the default campaign)
+- [Time Loop PR (oneshot)](time_loop_pr/CHEATSHEET.md) (`time_loop_pr`)
+- [Grim's Castle](grims_castle/CHEATSHEET.md) (`grims_castle`, placeholder party)
+- [A Christmas Guest (one-shot)](a_christmas_guest/CHEATSHEET.md) (`a_christmas_guest`)
 
 ## Campaign layout
 
 ```
-combat/campaigns/<Campaign>/
-├─ encounters.py    CONFIG: the party and every encounter (format: Campaigns/ENCOUNTERS.md)
+campaigns/<Campaign>/
+├─ encounters.py    CONFIG: the party and every encounter (format: campaigns/ENCOUNTERS.md)
 ├─ CHEATSHEET.md    commands for this campaign
-├─ PlayerLogs/      main_party.json: where the party has been (encounters, rests)
-└─ CombatLogs/      <encounter id>.json: one log per encounter, {} until it's opened
+├─ player_logs/     main_party.json: where the party has been (encounters, rests)
+├─ combat_logs/     <encounter id>.json: one log per encounter, {} until it's opened
+└─ maps/            <encounter id>.json: a painted battle map (optional)
 ```
 
 To add a campaign, create that folder with an `encounters.py`, and make
-its `Campaign` from it in `combat/encounters/campaigns.py` and add it to `CAMPAIGNS` there.
+its `Campaign` from it in `campaigns/__init__.py` and add it to `CAMPAIGNS` there.
 Encounter ids must be unique across all campaigns. A log is an empty `{}`
 until its encounter is opened, which sets it up from `encounters.py`. After
 changing an `encounters.py`, check it (this empties the logs of fights not

@@ -1,6 +1,6 @@
 """
 Linnea: template player character for the one-shot "A Christmas Guest"
-(combat/campaigns/a_christmas_guest). Level 3 Thief Rogue.
+(campaigns/a_christmas_guest). Level 3 Thief Rogue.
 
 Concept: the youngest, who peeks at the presents and notices everything,
 but is always interrupted when she tries to say it.

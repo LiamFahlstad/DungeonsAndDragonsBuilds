@@ -1,11 +1,11 @@
 ---
 name: map-painter
-description: The combat UI's Map Painter and painted battle maps - terrain (walls, Difficult Terrain, water, height, Dim Light/Darkness, objects with cover and hazards), starting cells, the Maps/<encounter id>.json files, and how the fight's rules read them (blocked cells, movement cost, climbing, height in distances, Obscured, hazard reminders). Has a script that indexes the painter's code (file:line, live from the code) and shows, lists and paints maps as compact ASCII instead of reading their JSON. Use before reading or changing any painter or terrain code, before opening a Maps/*.json file, when asked to make, check or change an encounter's map or where combatants start, and for bugs about terrain on the battle map.
+description: The combat UI's Map Painter and painted battle maps - terrain (walls, Difficult Terrain, water, height, Dim Light/Darkness, objects with cover and hazards), starting cells, the maps/<encounter id>.json files, and how the fight's rules read them (blocked cells, movement cost, climbing, height in distances, Obscured, hazard reminders). Has a script that indexes the painter's code (file:line, live from the code) and shows, lists and paints maps as compact ASCII instead of reading their JSON. Use before reading or changing any painter or terrain code, before opening a maps/*.json file, when asked to make, check or change an encounter's map or where combatants start, and for bugs about terrain on the battle map.
 ---
 
 # Map Painter
 
-**Save tokens:** don't open a `Maps/*.json` file (a painted map is ~17 KB of JSON) or read the painter's files to find something. Use the script, then read only the lines it points to.
+**Save tokens:** don't open a `maps/*.json` file (a painted map is ~17 KB of JSON) or read the painter's files to find something. Use the script, then read only the lines it points to.
 
 ```bash
 T=.claude/skills/map-painter/map_tool.py
@@ -22,7 +22,7 @@ python $T start wrath_of_durmor "Goblin King" A8       # "-" removes the start
 
 - `terrain.py`: `Spot(ground, height_ft, light, thing)` per cell; `Terrain.cells` keeps only non-plain cells. `MapObject(name, blocks, difficult, cover, hazard)`, `OBJECT_PRESETS`.
 - `ArenaSettings.terrain` (arena.py): every arena rule already takes the settings. `to_dict()` has `"terrain"` only when painted, so old logs stay identical.
-- `maps.py`: `MapDesign(settings, starts: {name: Cell})` in `<Campaign>/Maps/<id>.json`; `place_at_starts`; starts are keyed by the fight's combatant name ("Greypaw (Ally) (Greypaw (Young))").
+- `maps.py`: `MapDesign(settings, starts: {name: Cell})` in `<Campaign>/maps/<id>.json`; `place_at_starts`; starts are keyed by the fight's combatant name ("Greypaw (Ally) (Greypaw (Young))").
 - UI: `CombatUIQt/map_painter.py`. `PainterView` is an `ArenaView` whose mouse paints, `MapPainterDialog` has a tab per tool, and `MapPainterMixin` handles the window side. Drawing is `arena_view.draw_terrain`.
 
 ## Rules counted

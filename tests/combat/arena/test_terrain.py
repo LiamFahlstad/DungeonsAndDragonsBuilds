@@ -136,7 +136,7 @@ def test_a_map_file_value_that_isnt_valid_is_refused_naming_it(entry, named):
 def test_a_starting_cell_that_isnt_one_is_refused_naming_whose(tmp_path):
     with pytest.raises(ValueError, match="Starting cell of Goblin: 'C4'"):
         MapDesign.from_dict({"start": {"Goblin": "C4"}})
-    path = tmp_path / "Maps" / "goblins.json"
+    path = tmp_path / "maps" / "goblins.json"
     write_json(path, {"start": {"Goblin": [1, 2, 3]}})
     with pytest.raises(ValueError, match="goblins.json: Starting cell of Goblin"):
         read_map(path)
@@ -330,12 +330,12 @@ def test_a_start_someone_already_holds_goes_to_the_nearest_free_cell():
 
 
 def test_the_map_file_sits_beside_the_combat_logs(tmp_path):
-    logs = tmp_path / "Campaign" / "CombatLogs"
-    assert map_path(logs, "goblins") == tmp_path / "Campaign" / "Maps" / "goblins.json"
+    logs = tmp_path / "Campaign" / "combat_logs"
+    assert map_path(logs, "goblins") == tmp_path / "Campaign" / "maps" / "goblins.json"
 
 
 def test_a_map_is_saved_and_read_back(tmp_path):
-    path = tmp_path / "Maps" / "goblins.json"
+    path = tmp_path / "maps" / "goblins.json"
     assert read_map(path) is None
     design = MapDesign(ArenaSettings(width=12, height=10), {"Goblin": Cell(3, 4)})
     design.settings.terrain.put(Cell(1, 1), Spot(ground=Ground.WALL))

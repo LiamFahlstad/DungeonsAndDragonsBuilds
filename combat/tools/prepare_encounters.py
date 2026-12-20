@@ -1,5 +1,5 @@
 """Check a campaign's encounters.py and get each encounter's log,
-CombatLogs/<encounter id>.json, ready: an empty {} until the encounter is
+combat_logs/<encounter id>.json, ready: an empty {} until the encounter is
 opened, when the combat window sets it up from its EncounterSpec
 (combat/fight/encounter_log.py). Run it after changing encounters.py: a log whose
 fight hasn't started is emptied, so the changed config sets it up.
@@ -15,9 +15,9 @@ Nothing is written while the config has problems (unknown monsters or
 builds, players not in the party, bad or repeated ids). A missing log is
 created empty; one set up but not started is emptied; a fight in progress
 or ended is left as it is, and so is a log that can't be read (it says how to
-get it back). Logs in CombatLogs/ named after no encounter (an id that was
+get it back). Logs in combat_logs/ named after no encounter (an id that was
 renamed or removed) are listed, since the window never opens them.
-combat/campaigns/ENCOUNTERS.md documents the config.
+campaigns/ENCOUNTERS.md documents the config.
 """
 
 import argparse
@@ -25,7 +25,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-import combat.encounters.campaigns as Scenarios
+import campaigns as Scenarios
 from combat.encounters.campaign import Campaign
 from combat.encounters.config import validate
 from combat.fight.encounter_log import LogPreparation, empty_log, scenario_log_path
@@ -85,7 +85,7 @@ def prepare_campaign(
 
 
 def logs_without_encounter(campaign: Campaign) -> list[Path]:
-    """The logs in the campaign's CombatLogs/ named after no encounter in
+    """The logs in the campaign's combat_logs/ named after no encounter in
     its encounters.py (not counting restart backups): the window never opens
     them, and their fight is lost to the party's state."""
     folder = Path(campaign.combat_log_dir)

@@ -223,9 +223,9 @@ __marimo__/
 !.claude/agent-memory/
 
 # Campaign logs (encounter logs, player logs, restart backups and the
-# temporary files combat/LogFiles.py writes first) belong to the local play
+# temporary files combat/logs/files.py writes first) belong to the local play
 # session and are never committed.
-combat/campaigns/*/CombatLogs/
-combat/campaigns/*/PlayerLogs/
+campaigns/*/combat_logs/
+campaigns/*/player_logs/
 # Scratch output of tools/generate_features/generate_features.py
 tools/generate_features/Output.py

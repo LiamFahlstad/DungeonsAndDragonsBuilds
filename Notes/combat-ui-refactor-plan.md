@@ -77,7 +77,7 @@ and the few others a step touches, not the character-sheet tests. Steps 3,
 | 9 | Large files split into one module per job, with a file-size ratchet | M | Started 2026-11-24 (R39): 9.0 **done** (the file-size ratchet: 9 modules over 1,000 lines, 8 to split, `arena_view.py` kept whole). 9a (Qt-free files) can start now; its `Effects/` splits are the clean-code plan's Effects Steps 1-2 (`modifiers.py` and `triggers.py` **done** 2026-12-08), and `Fight/effect_options.py`'s is its Picker Step 1 (**done** 2026-12-13: `Fight/picker/`, twelve modules); 9b (UI files) after step 7 |
 | 10 | Folders and names: `combat/`'s loose modules into packages, clashing names apart, runtime code out of `Tools/`, stray files gone, `CombatUIQt/` in subfolders | M | Started 2026-11-24 (R35): 10.0 **done** (three ratchets in `test_combat_ui_structure.py`); 10a **done** (stray files gone or moved, `monster_effect_text.py` in `Fight/`: loose files in `combat/` 18 → 16 besides the two kept, `combat.tools` runtime importers 9 → 0); 10c **done** (R35, R38: name clashes 6 → 2). 10b **done** 2026-12-10 as the clean-code plan's loose-modules Step 1 (`Logs/`, `Encounters/`, `Data/`, three modules into `Fight/`; `Summons.py` kept apart as `Fight/summoning.py` because a merge makes import cycles: that plan's R26; the three allowlists of 10.0 are empty). Left: 10d (UI subfolders, with steps 7 and 9b) |
 | 11 | Loose ends: dead code and unused imports, code only tests call, one d20 roller, narrow `except`s, `print` to `logging`, `Tools/`' outputs | S | Started 2026-11-24 (R36): 11a **done** (R40: six dead functions and four unused imports gone, with their ratchet); 11c **done** (R41: one d20 roller); 11e **done** (R42: the window's `print`s go through `logging`); 11b **done** (R43: 10 of the 14 kept with a reason, 4 gone). 11d after 10b; 11d after 10b; 11f after Q15 |
-| 12 | The names left: `Fight/` modules named for one part of what they hold, `Effects/` and the third `Summons`, one name for the Use / Cast dialog, the campaigns' `CombatLogs/`, test names by package, `Tools/` and the scrapers, module headers | M | Not started (added 2026-11-24, R37). After steps 0 to 11 and step 8; 12.0 first; 12b's `Effects/` after Q17, 12c after Q16, 12d after Q18 |
+| 12 | The names left: `Fight/` modules named for one part of what they hold, `Effects/` and the third `Summons`, one name for the Use / Cast dialog, the campaigns' `combat_logs/`, test names by package, `Tools/` and the scrapers, module headers | M | Not started (added 2026-11-24, R37). After steps 0 to 11 and step 8; 12.0 first; 12b's `Effects/` after Q17, 12c after Q16, 12d after Q18 |
 
 Steps 0-2 are cheap and safe and make the later ones easier, so do them
 first. Steps 3 and 4 are independent of each other. Step 6 needs step 5's
@@ -425,7 +425,7 @@ lines, mostly delegates and wiring.
 
 ### Step 8: docs, agents and skills
 
-Update `combat/CHEATSHEET.md`, `HOWTO.md`, the `combat-simulator` and
+Update `campaigns/CHEATSHEET.md`, `HOWTO.md`, the `combat-simulator` and
 `combat-ui-tester` agent prompts, the `combat-ui-explore` and `map-painter`
 skills (their code indexes point at file:line), the agent index, and both
 combat plans' file references. Then record the final numbers in Findings.
@@ -566,8 +566,8 @@ there today (2026-11-23):
   modules in snake_case. The top level is PascalCase, and each campaign
   folder has both (`Campaign.py` and `Players.py` beside `encounters.py`).
 - **Files nothing reads.**
-  - `combat/PlayerLogs/main_party.json`: one session from 2026-10-22, from
-    before each campaign had its own `PlayerLogs/`. It's tracked only
+  - `combat/player_logs/main_party.json`: one session from 2026-10-22, from
+    before each campaign had its own `player_logs/`. It's tracked only
     because `.gitignore` covers just the campaigns' folders.
   - `combat/rules.txt`: the raw text `rules.json` was written from.
   - `combat/FEATURE_GAPS.md`: an audit from 2026-08-22 that nothing links
@@ -602,7 +602,7 @@ there today (2026-11-23):
 | `Rules.py`, `rules.json` | `rules/reference.py` and `reference.json` | No clash with `rules/numbers.py`; the loader stays next to the one file it reads |
 | `monsters_raw.json` | `content/monsters/monsters_raw.json` | Data beside data. `scrape_monsters.py` writes it and `generate_monsters.py` reads it |
 | `Tools/monster_effect_text.py` | `Fight/monster_effect_text.py`, and into `Fight/picker/` with `monster_actions.py` when 9a makes that | Runtime code |
-| `PlayerLogs/main_party.json`, `Tools/migrate_monster_*.py` | deleted (Q9 for the migrations) | Nothing reads them; git keeps their history |
+| `player_logs/main_party.json`, `Tools/migrate_monster_*.py` | deleted (Q9 for the migrations) | Nothing reads them; git keeps their history |
 | `rules.txt`, `FEATURE_GAPS.md` | `SourceTexts/` and `Notes/combat-feature-gaps.md` (Q12) | Where the repo keeps source texts and audits |
 | each campaign's `Campaign.py`, `Players.py` | `campaign.py`, `players.py` | One case per folder. `ENCOUNTERS.md`'s "add a campaign" says so |
 | `CombatUIQt/asker.py`, `CombatUIQt/resources.py` | `window_asker.py`, `resources_mixin.py` | Named for what's in them (`WindowAsker`, `ResourcesMixin`), and no clash with `Fight/` |
@@ -770,7 +770,7 @@ done": `git mv`, every importer in the same commit, no shims, the
 path-following tests and lists moved along). Two differences:
 
 - Step 8 has run by then, so each commit also updates the prose that names
-  the old name: `combat/CHEATSHEET.md`, `HOWTO.md`, the agent prompts and
+  the old name: `campaigns/CHEATSHEET.md`, `HOWTO.md`, the agent prompts and
   skills, and the other two plans.
 - 12c renames a method the tests call and two test files, which Decision 2
   and step 10's "class and function names don't change" rule out (Q16).
@@ -835,9 +835,9 @@ applies. The `combat-effects`, `spell-combat-effects` and
 agent index is rebuilt (its hook does that) and checked.
 
 **12d. The campaigns' encounter log folder** (Q18).
-`Campaigns/<C>/CombatLogs/` holds the encounter logs, and everything else
+`Campaigns/<C>/combat_logs/` holds the encounter logs, and everything else
 calls them that: `EncounterLogs.py` (step 10's `Logs/encounter_log.py`),
-the window, `prepare_encounters.py`, and its sibling folder `PlayerLogs/`.
+the window, `prepare_encounters.py`, and its sibling folder `player_logs/`.
 So `EncounterLogs/`. Unlike every other row here, this moves the GM's play
 data, which git ignores, so the commit's message says which folders to
 move by hand on the one machine that has them (39 files name the folder,
@@ -936,7 +936,7 @@ when" commands still run, plus the moved scraper and report script start.
   A split touches every importer of the moved names, so it goes in alone,
   between slices, with nobody else's uncommitted changes in those files
   (check `git status` first). The same goes for step 10's moves, which
-  also touch `combat/campaigns/` content and the skills' scripts.
+  also touch `campaigns/` content and the skills' scripts.
 
 ## Decisions
 
@@ -966,7 +966,7 @@ when" commands still run, plus the moved scraper and report script start.
   existing logs so the compatibility shims can go? Blocks nothing; it
   decides how much of step 5's log code can be simplified. *Suggestion:* a
   `"version"` field and `combat/tools/migrate_logs.py`, run once over
-  `combat/PlayerLogs/` and the campaigns' encounter logs, then delete the
+  `combat/player_logs/` and the campaigns' encounter logs, then delete the
   shims. The player logs are long-lived campaign data, so back them up
   first.
 - **Q2. TypedDict or a class?** A `Combatant` attrs class would give
@@ -1053,7 +1053,7 @@ when" commands still run, plus the moved scraper and report script start.
   step open in it. It's 85 importing files and that plan's references, but
   one mechanical commit. The alternative, keeping `Effects/` and saying so
   in its `__init__.py`, leaves every reader to find out.
-- **Q18. `CombatLogs/` → `EncounterLogs/`?** *Suggestion:* yes, as 12d
+- **Q18. `combat_logs/` → `EncounterLogs/`?** *Suggestion:* yes, as 12d
   says, with the GM moving the three campaigns' folders by hand (back them
   up first). No code that reads the old name, since the logs live on one
   machine.
@@ -1847,8 +1847,8 @@ when" commands still run, plus the moved scraper and report script start.
     Each check failed on a planted violation (a loose file, a
     `Fight/definitions.py`, a `Fight/` module importing
     `prepare_encounters`, which also flagged `test_encounter_loading`).
-  - **10a:** deleted `combat/PlayerLogs/main_party.json` (nothing reads
-    `combat/PlayerLogs/`: the code only ever opens a campaign's own) and
+  - **10a:** deleted `combat/player_logs/main_party.json` (nothing reads
+    `combat/player_logs/`: the code only ever opens a campaign's own) and
     the three `migrate_monster_*.py` (Q9; `monster_enum_format.py`'s
     docstring named one). Moved `rules.txt` to
     `SourceTexts/RulesDefinitions/rules_definitions.txt`: `SourceTexts/`
@@ -1877,7 +1877,7 @@ when" commands still run, plus the moved scraper and report script start.
     10b's merges take); runtime importers of `combat.tools` 9 → 0.
   - **Left for step 8** (prose): `HOWTO.md` (`Campaign.py` in "add a
     campaign", the `combat.tools.monster_effect_text` and
-    `migrate_monster_*` command rows), `combat/CHEATSHEET.md`
+    `migrate_monster_*` command rows), `campaigns/CHEATSHEET.md`
     (`Campaign.py` twice), the `combat-simulator` agent
     (`Campaign.py` twice), `monster-stat-blocks/monster-abilities.md`
     (`python -m combat.tools.monster_effect_text`), and `Notes/`'s

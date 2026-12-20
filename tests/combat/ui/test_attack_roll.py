@@ -564,7 +564,7 @@ def test_a_miss_in_cover_is_about_the_ac_without_it_too(fight):
 
 def _campaign_ui(tmp_path) -> CombatAppQt:
     qapp()
-    logs = tmp_path / "CombatLogs"
+    logs = tmp_path / "combat_logs"
     prepare_log(scenario_log_path(logs, TIGER.name), TIGER, [])
     ui = CombatAppQt([], [], combat_log_dir=logs, scenarios=[TIGER])
     ui._build_window()

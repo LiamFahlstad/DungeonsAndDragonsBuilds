@@ -481,7 +481,7 @@ def _scenario() -> CombatScenario:
 
 def _party_ui(tmp_path) -> CombatAppQt:
     qapp()
-    logs = tmp_path / "CombatLogs"
+    logs = tmp_path / "combat_logs"
     scenario = _scenario()
     path = scenario_log_path(logs, scenario.name)
     if not path.exists():
@@ -491,7 +491,7 @@ def _party_ui(tmp_path) -> CombatAppQt:
         [],
         [_sheet(MOON)],
         combat_log_dir=logs,
-        player_log_path=str(tmp_path / "PlayerLogs" / "main_party.json"),
+        player_log_path=str(tmp_path / "player_logs" / "main_party.json"),
         scenario_name=None,
         scenarios=[scenario],
     )

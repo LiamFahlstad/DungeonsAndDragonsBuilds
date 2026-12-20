@@ -12,7 +12,7 @@ from combat.logs.files import BrokenLogError, read_json, write_json
 
 
 def test_a_write_replaces_the_log_and_leaves_no_temporary_file(tmp_path):
-    path = tmp_path / "CombatLogs" / "tiger_den.json"
+    path = tmp_path / "combat_logs" / "tiger_den.json"
     write_json(path, {"round_number": 1})
     write_json(path, {"round_number": 2})
     assert read_json(path) == {"round_number": 2}

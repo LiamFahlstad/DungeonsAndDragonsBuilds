@@ -1,7 +1,7 @@
-"""A campaign's encounters config, combat/campaigns/<Campaign>/encounters.py:
+"""A campaign's encounters config, campaigns/<Campaign>/encounters.py:
 its tracked party (PartySpec: the players' characters and the allies who
 travel with them) and every encounter it can run, with the monsters, allies
-and party taking part. combat/campaigns/ENCOUNTERS.md documents the format.
+and party taking part. campaigns/ENCOUNTERS.md documents the format.
 
 The config imports the stat-block and builder classes it uses, so a typo in
 one fails at import. Nothing here imports Qt."""
@@ -15,7 +15,7 @@ from building.character_builder import CharacterBuilder
 from engine.character.character import Character
 from engine.creatures.combatants import BasicCombatantData
 
-# Encounter ids name their log (CombatLogs/<id>.json) and the --scenario flag.
+# Encounter ids name their log (combat_logs/<id>.json) and the --scenario flag.
 ID_PATTERN = re.compile(r"^[a-z][a-z0-9_]*$")
 
 
@@ -79,14 +79,14 @@ class PartySpec:
     classes from builds/characters) and the allies who travel with them
     (`allies`, NPCs and creatures such as a hireling or an animal companion).
     Both join every encounter unless its `players` leaves them out, and both
-    are tracked from fight to fight in the player log PlayerLogs/<id>.json:
+    are tracked from fight to fight in the player log player_logs/<id>.json:
     their Hit Points and conditions carry into the next fight until a long
     rest. Each ally needs a `name`, which is how it's tracked
     (combat/encounters/party_allies.py)."""
 
     members: list[Callable[[], CharacterBuilder]] = field(default_factory=list)
     allies: list[CombatantSpec] = field(default_factory=list)
-    # Names the player log, PlayerLogs/<id>.json.
+    # Names the player log, player_logs/<id>.json.
     id: str = "main_party"
 
     def ally_names(self) -> list[str]:

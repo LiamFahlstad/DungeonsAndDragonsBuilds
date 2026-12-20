@@ -9,7 +9,7 @@ lands.
 
 ## Goal
 
-An encounter log (`combat/campaigns/<C>/CombatLogs/<id>.json`) records **what
+An encounter log (`campaigns/<C>/combat_logs/<id>.json`) records **what
 happened** in a fight, not **what the combatants are**. A monster, ally or
 summon is defined by its code (`content/monsters/cr_*/`, the campaign's
 `encounters.py`, a `SummonSpec`), and a fight that is reopened builds every
@@ -238,7 +238,7 @@ How it was built, and what was decided on the way:
 ### Phase 2: convert the existing logs once
 
 A one-off script (`combat/tools/convert_encounter_logs.py`, deleted after
-its run) rewrites every `CombatLogs/*.json` in every campaign: each
+its run) rewrites every `combat_logs/*.json` in every campaign: each
 combatant keeps `name`, gets `from`, keeps its fight-state keys and drops the
 rest. It writes nothing and reports when it can't find a combatant's
 definition (a monster since renamed), so those are fixed by hand

@@ -1,6 +1,6 @@
 """
 Astrid: template player character for the one-shot "A Christmas Guest"
-(combat/campaigns/a_christmas_guest). Level 3 Light Domain Cleric.
+(campaigns/a_christmas_guest). Level 3 Light Domain Cleric.
 
 Concept: the daughter who was to walk as Lucia this year. She sings, smiles
 and holds the family together, and she is the one pretending to smile.

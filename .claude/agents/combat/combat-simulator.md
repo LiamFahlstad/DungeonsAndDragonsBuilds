@@ -32,11 +32,11 @@ run_combat_simulator.py  --scenario <id> [--player-log <path>]
             ├─ combat/encounters/config.py — the config dataclasses each encounters.py fills in, and validate()
             ├─ combat/encounters/scenario.py       — CombatScenario (one encounter, from the config)
             ├─ combat/encounters/campaign.py       — Campaign.from_config (party, scenarios, log folders)
-            ├─ combat/encounters/campaigns.py      — CAMPAIGNS / SCENARIOS registry aggregated from every campaign
+            ├─ campaigns/__init__.py — CAMPAIGNS / SCENARIOS registry aggregated from every campaign
             ├─ combat/fight/encounter_log.py  — prepared encounter logs: prepare, status, restart
             ├─ combat/logs/player_log.py      — the party's journal (where they've been) and replaying it
-            └─ combat/campaigns/<Campaign>/  — self-contained campaign: encounters.py,
-                                              CHEATSHEET.md, PlayerLogs/, CombatLogs/
+            └─ campaigns/<Campaign>/ — self-contained campaign: encounters.py,
+                                     CHEATSHEET.md, player_logs/, combat_logs/
 ```
 
 Long `combat/` modules may not grow (`tests/codebase/test_combat_ui_structure.py`, `LONG_FILES`): even a refactor that adds a dataclass or helper to one fails it. New classes and helpers go in a new module of their own. Check `wc -l` before running the tests.
@@ -51,9 +51,9 @@ Long `combat/` modules may not grow (`tests/codebase/test_combat_ui_structure.py
 | `engine/creatures/combatants.py` | `BasicCombatantData`, `ExtendedCombatantData`, `MonsterType`, `Alignment`, `Visibility`, `DamageTypeEntry` |
 | `engine/creatures/monster_abilities/` | `MonsterAbility` and its structured subclasses (`MeleeAttack`, `SavingThrowEffect`, ...) |
 | `combat/encounters/basic_stat_blocks.py` | Predefined combatant subclasses (monsters, players) |
-| `combat/campaigns/<Campaign>/` | Self-contained campaign: `encounters.py` (the party and every encounter — add new encounters here; format in `combat/campaigns/ENCOUNTERS.md`), `CHEATSHEET.md`, `PlayerLogs/`, `CombatLogs/`; its `Campaign` is made and registered in `combat/encounters/campaigns.py` |
+| `campaigns/<Campaign>/` | Self-contained campaign: `encounters.py` (the party and every encounter — add new encounters here; format in `campaigns/ENCOUNTERS.md`), `CHEATSHEET.md`, `player_logs/`, `combat_logs/`; its `Campaign` is made and registered in `campaigns/__init__.py` |
 | `combat/tools/` | `prepare_encounters.py` (check a campaign's encounters.py and prepare each encounter's log), `scrape_monsters.py` (fetch raw stat blocks) → `generate_monsters.py` (codegen `content/monsters/cr_*/`) |
-| `combat/campaigns/<Campaign>/CombatLogs/` | One prepared log per encounter, `<id>.json` (format below). Nothing else writes new logs |
+| `campaigns/<Campaign>/combat_logs/` | One prepared log per encounter, `<id>.json` (format below). Nothing else writes new logs |
 
 **Mixins share state through `combat/combat_ui_qt/state.py`.** Every mixin inherits `CombatWindowState`, which declares - with types - each attribute and method one mixin uses from another (`selected_character`, `_log_event`, ...). When a mixin starts using an attribute set elsewhere, or calls a method another mixin defines, declare it there too (copy the method's exact signature; its stub raises `NotImplementedError`). `./typecheck.sh combat/combat_ui_qt` must report 0 errors.
 

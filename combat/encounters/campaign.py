@@ -10,14 +10,14 @@ from engine.character.character import Character
 
 @dataclass
 class Campaign:
-    """A self-contained campaign living in combat/campaigns/<Campaign>/: its
+    """A self-contained campaign living in campaigns/<Campaign>/: its
     tracked party, its scenarios, and the folders holding its logs.
 
     `name` is the key used on the command line (--campaign). `players` builds
     the party's members, tracked by --player-log, and `party_allies` the
     allies who travel with them (combat/encounters/party_allies.py). Player logs live in
-    `<folder>/PlayerLogs/` (the party's is `<party_id>.json`), encounter logs
-    in `<folder>/CombatLogs/`. Campaigns are made from their encounters.py
+    `<folder>/player_logs/` (the party's is `<party_id>.json`), encounter logs
+    in `<folder>/combat_logs/`. Campaigns are made from their encounters.py
     config (from_config)."""
 
     name: str
@@ -53,19 +53,19 @@ class Campaign:
 
     @property
     def player_log_dir(self) -> Path:
-        return self.folder / "PlayerLogs"
+        return self.folder / "player_logs"
 
     @property
     def combat_log_dir(self) -> Path:
-        return self.folder / "CombatLogs"
+        return self.folder / "combat_logs"
 
     @property
     def default_player_log(self) -> Path:
-        """The party's player log, PlayerLogs/<party id>.json."""
+        """The party's player log, player_logs/<party id>.json."""
         return self.player_log_dir / f"{self.party_id}.json"
 
     def owns_player_log(self, path: str | Path) -> bool:
-        """Whether `path` is a player log in this campaign's PlayerLogs/."""
+        """Whether `path` is a player log in this campaign's player_logs/."""
         return Path(path).resolve().parent == self.player_log_dir.resolve()
 
     @classmethod
@@ -73,7 +73,7 @@ class Campaign:
         cls, spec: EncounterConfig.CampaignSpec, folder: str | Path
     ) -> "Campaign":
         """The campaign `spec` (its encounters.py CONFIG, see
-        combat/campaigns/ENCOUNTERS.md) describes, with its logs in `folder`."""
+        campaigns/ENCOUNTERS.md) describes, with its logs in `folder`."""
         return cls(
             name=spec.name,
             folder=Path(folder),

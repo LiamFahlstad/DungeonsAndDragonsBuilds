@@ -22,7 +22,7 @@ from PyQt6.QtWidgets import (
 )
 
 import combat.logs.player_log as PlayerLog
-import combat.encounters.campaigns as Scenarios
+import campaigns as Scenarios
 from builds.characters.y2024_bard_valor_clover import (
     Y2024BardValorCloverCharacterBuilder,
 )
@@ -345,8 +345,8 @@ def test_status_of_a_fight(tmp_path):
 
 
 def test_restart_backs_up_the_fight_and_takes_it_out_of_the_player_log(tmp_path):
-    path = tmp_path / "CombatLogs" / "tiger_den.json"
-    player_log_path = tmp_path / "PlayerLogs" / "main_party.json"
+    path = tmp_path / "combat_logs" / "tiger_den.json"
+    player_log_path = tmp_path / "player_logs" / "main_party.json"
     _in_progress_log(path)
     old = json.loads(path.read_text())
     sessions = [
@@ -357,7 +357,7 @@ def test_restart_backs_up_the_fight_and_takes_it_out_of_the_player_log(tmp_path)
         {
             "type": "encounter",
             "scenario": "tiger_den",
-            "log": "../CombatLogs/tiger_den.json",
+            "log": "../combat_logs/tiger_den.json",
         },
     ]
     player_log = {"sessions": list(sessions)}
@@ -377,7 +377,7 @@ def test_the_prepare_tool_writes_nothing_while_the_config_has_problems(tmp_path)
     campaign = Campaign.from_config(_config([TIGER_CONFIG, bad]), tmp_path)
     problems, results = prepare_campaign(campaign)
     assert problems and results == []
-    assert not (tmp_path / "CombatLogs").exists()
+    assert not (tmp_path / "combat_logs").exists()
 
 
 def test_the_prepare_tool_empties_each_encounter_log(tmp_path):
@@ -394,8 +394,8 @@ def test_the_prepare_tool_empties_each_encounter_log(tmp_path):
         [],
         [Prepared("tiger_den", LogPreparation.CREATED_EMPTY)],
     )
-    assert json.loads((tmp_path / "CombatLogs" / "tiger_den.json").read_text()) == {}
-    assert not (tmp_path / "CombatLogs" / "second_den.json").exists()
+    assert json.loads((tmp_path / "combat_logs" / "tiger_den.json").read_text()) == {}
+    assert not (tmp_path / "combat_logs" / "second_den.json").exists()
 
 
 def test_emptying_logs_keeps_fights_that_started(tmp_path):
@@ -423,11 +423,11 @@ def test_emptying_logs_keeps_fights_that_started(tmp_path):
 
 
 def _ui(tmp_path, party=None, scenario=None, player_log=True) -> CombatAppQt:
-    """One run of the window for a campaign in tmp_path (PlayerLogs/,
-    CombatLogs/) with the PIRATES and TIGER encounters, both prepared.
+    """One run of the window for a campaign in tmp_path (player_logs/,
+    combat_logs/) with the PIRATES and TIGER encounters, both prepared.
     Without a `scenario` it opens on the party between encounters."""
     qapp()
-    logs = tmp_path / "CombatLogs"
+    logs = tmp_path / "combat_logs"
     for s in (PIRATES, TIGER):
         path = scenario_log_path(logs, s.name)
         if not path.exists():
@@ -438,7 +438,7 @@ def _ui(tmp_path, party=None, scenario=None, player_log=True) -> CombatAppQt:
         combat_log_dir=logs,
         log_path=scenario_log_path(logs, scenario.name) if scenario else None,
         player_log_path=(
-            str(tmp_path / "PlayerLogs" / "main_party.json") if player_log else None
+            str(tmp_path / "player_logs" / "main_party.json") if player_log else None
         ),
         scenario_name=scenario.name if scenario else None,
         scenarios=[PIRATES, TIGER],
@@ -463,7 +463,7 @@ def _hit(ui, source, target, amount: int):
 
 
 def _journal(tmp_path) -> list[dict]:
-    path = tmp_path / "PlayerLogs" / "main_party.json"
+    path = tmp_path / "player_logs" / "main_party.json"
     return json.loads(path.read_text())["sessions"] if path.exists() else []
 
 
@@ -521,7 +521,7 @@ def test_what_happens_between_encounters_is_logged_and_counts(tmp_path):
     (entry,) = _journal(tmp_path)
     assert entry == {
         "type": "between_encounters",
-        "log": f"../CombatLogs/BetweenEncounters/{log.name}",
+        "log": f"../combat_logs/between_encounters/{log.name}",
         "started_at": entry["started_at"],
     }
     data = json.loads(log.read_text(encoding="utf-8"))
@@ -603,7 +603,7 @@ def test_without_a_tracked_party_nothing_is_logged_between_encounters(tmp_path):
     assert ui.selected_character is None
     assert not ui._add_combatant_btn.isEnabled()
     assert not ui._end_encounter_btn.isEnabled()
-    assert sorted(p.name for p in (tmp_path / "CombatLogs").iterdir()) == [
+    assert sorted(p.name for p in (tmp_path / "combat_logs").iterdir()) == [
         "pirate_ambush.json",
         "tiger_den.json",
     ]
@@ -611,7 +611,7 @@ def test_without_a_tracked_party_nothing_is_logged_between_encounters(tmp_path):
 
 def test_an_encounter_without_a_log_gets_one_when_loaded(tmp_path):
     ui = _ui(tmp_path)
-    path = scenario_log_path(tmp_path / "CombatLogs", "tiger_den")
+    path = scenario_log_path(tmp_path / "combat_logs", "tiger_den")
     path.unlink()
     ui._load_encounter(TIGER, restart=False)
     assert ui.phase == "INITIATIVE"
@@ -625,7 +625,7 @@ def test_an_empty_log_is_set_up_from_the_config_when_opened(tmp_path):
     """A log waits as {} until its encounter is opened, which sets it up from
     the encounter's config."""
     ui = _ui(tmp_path)
-    path = scenario_log_path(tmp_path / "CombatLogs", "tiger_den")
+    path = scenario_log_path(tmp_path / "combat_logs", "tiger_den")
     path.write_text("{}", encoding="utf-8")
     assert read_log_status(path) is None
     ui._load_encounter(TIGER, restart=False)
@@ -638,7 +638,7 @@ def test_an_empty_log_is_set_up_from_the_config_when_opened(tmp_path):
 def test_an_untracked_party_still_takes_part_in_a_new_log(tmp_path):
     """Without a player log the window has no party, but the log it prepares
     lists who takes part, so a later tracked run plays them."""
-    logs = tmp_path / "CombatLogs"
+    logs = tmp_path / "combat_logs"
     qapp()
     ui = CombatAppQt(
         [],
@@ -658,7 +658,7 @@ def test_loading_an_encounter_brings_its_monsters_and_players(tmp_path):
     ui._load_encounter(TIGER, restart=False)
     assert ui.phase == "INITIATIVE"
     assert [c["name"] for c in ui.characters] == ["Edmund", "Tiger"]  # not Clover
-    assert ui.log_file == scenario_log_path(tmp_path / "CombatLogs", "tiger_den")
+    assert ui.log_file == scenario_log_path(tmp_path / "combat_logs", "tiger_den")
     assert ui._window.windowTitle() == "DnD Combat Engine — Tiger Den"
     assert set(ui._initiative_inputs) == {id(c) for c in ui.characters}
 
@@ -690,7 +690,7 @@ def test_continuing_a_fight_keeps_the_turn_order_and_whose_turn_it_is(tmp_path):
         ],
         players=["Edmund"],
     )
-    path = scenario_log_path(tmp_path / "CombatLogs", pack.name)
+    path = scenario_log_path(tmp_path / "combat_logs", pack.name)
     prepare_log(path, pack, ["Edmund"])
     ui = _ui(tmp_path)
     ui._load_encounter(pack, restart=False)
@@ -717,7 +717,7 @@ def test_continuing_a_fight_keeps_the_turn_order_and_whose_turn_it_is(tmp_path):
 
 def test_the_startup_question_is_only_asked_for_a_fight_in_progress(tmp_path):
     ui = _ui(tmp_path, scenario=TIGER)
-    path = scenario_log_path(tmp_path / "CombatLogs", "tiger_den")
+    path = scenario_log_path(tmp_path / "combat_logs", "tiger_den")
     assert ui._ask_continue_or_restart(path, "Tiger Den") == CONTINUE
 
 
@@ -727,7 +727,7 @@ def test_the_startup_question_is_only_asked_for_a_fight_in_progress(tmp_path):
 )
 def test_asks_when_a_fight_is_in_progress(tmp_path, monkeypatch, button, expected):
     ui = _ui(tmp_path)
-    path = tmp_path / "CombatLogs" / "tiger_den.json"
+    path = tmp_path / "combat_logs" / "tiger_den.json"
     _in_progress_log(path)
     shown = []
 
@@ -754,7 +754,7 @@ def test_restart_brings_the_prepared_encounter_back_and_undoes_the_fight(tmp_pat
     assert _player(ui, "Edmund")["hp"] == full_hp
     assert _player(ui, "Tiger")["hp"] == 30
     assert _journal(tmp_path) == []
-    (backup,) = (tmp_path / "CombatLogs").glob("tiger_den_restarted_*.json")
+    (backup,) = (tmp_path / "combat_logs").glob("tiger_den_restarted_*.json")
     # The fight's last line; its first says whose turn it was.
     assert "takes 7" in json.loads(backup.read_text())["round_1"][-1]["text"]
 
@@ -767,7 +767,7 @@ def test_the_player_log_says_where_the_party_has_been(tmp_path):
     assert entry == {
         "type": "encounter",
         "scenario": "tiger_den",
-        "log": "../CombatLogs/tiger_den.json",
+        "log": "../combat_logs/tiger_den.json",
         "started_at": entry["started_at"],
     }
     # Every detail is in the encounter log.
@@ -873,7 +873,7 @@ def test_a_short_rest_is_one_line_in_the_player_log(tmp_path, monkeypatch, say_y
     assert rest["type"] == "short_rest" and "log" not in rest
     assert any("Edmund heals 3 HP" in e["text"] for e in rest["events"])
     # No log of its own, and the next run starts from there.
-    assert sorted(p.name for p in (tmp_path / "CombatLogs").iterdir()) == [
+    assert sorted(p.name for p in (tmp_path / "combat_logs").iterdir()) == [
         "pirate_ambush.json",
         "tiger_den.json",
     ]
@@ -885,7 +885,7 @@ def test_a_long_rest_from_the_command_line(tmp_path):
     edmund = _player(ui, "Edmund")
     full_hp = edmund["hp"]
     _hit(ui, _player(ui, "Tiger"), edmund, 4)
-    apply_long_rest(str(tmp_path / "PlayerLogs" / "main_party.json"))
+    apply_long_rest(str(tmp_path / "player_logs" / "main_party.json"))
     assert _player(_ui(tmp_path), "Edmund")["hp"] == full_hp
     assert [s["type"] for s in _journal(tmp_path)] == ["encounter", "long_rest"]
 
@@ -894,8 +894,8 @@ def test_the_load_encounter_dialog_lists_the_campaigns_encounters(
     tmp_path, monkeypatch
 ):
     ui = _ui(tmp_path)
-    scenario_log_path(tmp_path / "CombatLogs", "pirate_ambush").unlink()
-    _in_progress_log(tmp_path / "CombatLogs" / "tiger_den.json")
+    scenario_log_path(tmp_path / "combat_logs", "pirate_ambush").unlink()
+    _in_progress_log(tmp_path / "combat_logs" / "tiger_den.json")
     dlg = open_dialog(monkeypatch, ui._show_load_encounter_dialog)
     (scenario_list,) = dlg.findChildren(QListWidget)
     items = [scenario_list.item(i).text() for i in range(scenario_list.count())]  # type: ignore[union-attr]
@@ -916,7 +916,7 @@ def test_the_load_encounter_dialog_lists_the_campaigns_encounters(
 
 def test_the_load_encounter_dialog_shows_a_broken_log(tmp_path, monkeypatch):
     ui = _ui(tmp_path)
-    scenario_log_path(tmp_path / "CombatLogs", "pirate_ambush").write_text(
+    scenario_log_path(tmp_path / "combat_logs", "pirate_ambush").write_text(
         '{"round_1": [', encoding="utf-8"
     )
     dlg = open_dialog(monkeypatch, ui._show_load_encounter_dialog)
@@ -931,7 +931,7 @@ def test_the_load_encounter_dialog_shows_a_broken_log(tmp_path, monkeypatch):
 
 def test_the_prepare_tool_leaves_a_broken_log_and_lists_stray_logs(tmp_path):
     campaign = Campaign.from_config(_config([TIGER_CONFIG]), tmp_path)
-    logs = tmp_path / "CombatLogs"
+    logs = tmp_path / "combat_logs"
     logs.mkdir()
     broken = scenario_log_path(logs, "tiger_den")
     broken.write_text('{"round_1": [', encoding="utf-8")

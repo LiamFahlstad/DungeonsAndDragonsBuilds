@@ -66,8 +66,10 @@ LAYER_OF = {
     "combat.effects": "lasting_effects",
     "combat.arena": "arena",
     "combat.encounters": "encounters",
-    "combat.campaigns": "campaigns",
     "combat.fight": "fight",
+    # Each campaign's party and encounters, and the registry of them all
+    # (campaigns/__init__.py). Only entry points and tools import a campaign.
+    "campaigns": "campaigns",
     # Entry points and tooling may import anything.
     "run_build_groups": "apps",
     "run_character_creator": "apps",
@@ -139,7 +141,6 @@ MAY_IMPORT = {
         "lasting_effects",
         "arena",
         "encounters",
-        "campaigns",
         "fight",
         "combat",
     },
@@ -147,12 +148,7 @@ MAY_IMPORT = {
 }
 
 # (file or folder/, layer it imports but shouldn't) - today's offenders.
-LAYER_ALLOWLIST: set[tuple[str, str]] = {
-    # The campaign registry imports every campaign, which import the
-    # encounters' definitions: Step 8 of Notes/folder-structure-plan.md moves
-    # it to campaigns/__init__.py.
-    ("combat/encounters/campaigns.py", "campaigns"),
-}
+LAYER_ALLOWLIST: set[tuple[str, str]] = set()
 
 TYPE_CHECKING_ALLOWLIST: set[str] = set()
 

@@ -56,7 +56,7 @@ changes a character sheet.
 |---|---|---|
 | 1 | Terrain (Qt-free, `combat/arena/terrain.py`): ground, height, light, objects per cell, as plain JSON; in `ArenaSettings` | Done 2026-11-15 |
 | 2 | The rules (`combat/arena/arena.py`): walls and blocking objects nobody enters, Difficult Terrain, climbing, height in distances | Done 2026-11-15 (R1) |
-| 3 | The map file (`combat/arena/maps.py`): `MapDesign`, `Maps/<encounter id>.json`, starting cells | Done 2026-11-15 |
+| 3 | The map file (`combat/arena/maps.py`): `MapDesign`, `maps/<encounter id>.json`, starting cells | Done 2026-11-15 |
 | 4 | The painter (`combat/combat_ui_qt/map_painter.py`): the dialog, its tools, undo, the window's button and Ctrl+M, a fight starting on the map, saving mid-fight as an undo step | Done 2026-11-15 (R2) |
 | 5 | The fight on a painted map: the terrain drawn, the hover, Obscured on the target label, hazard reminders; docs | Done 2026-11-15 (R3) |
 
@@ -107,7 +107,7 @@ combat/arena/geometry.py
   DistanceRule.with_height(flat, rise)  Manhattan adds them (Decision 5)
 combat/arena/maps.py                    (Qt-free)
   MapDesign(settings, starts: {name: Cell})    to_dict / from_dict / copy / cropped
-  map_path(combat_log_dir, id)          <Campaign>/Maps/<id>.json
+  map_path(combat_log_dir, id)          <Campaign>/maps/<id>.json
   read_map, write_map
   place_at_starts(chars, starts, settings)
 combat/combat_ui_qt/arena_view.py
@@ -147,8 +147,8 @@ From the user (2026-11-15, the request that started this plan):
 Taken in the plan (2026-11-15), for the user to overrule:
 
 2. **A map belongs to an encounter, in its own file**:
-   `combat/campaigns/<Campaign>/Maps/<encounter id>.json`, beside
-   `CombatLogs/`. JSON, as it's painted rather than written, and not a field
+   `campaigns/<Campaign>/maps/<encounter id>.json`, beside
+   `combat_logs/`. JSON, as it's painted rather than written, and not a field
    of `EncounterSpec`, so painting never edits `encounters.py`. An encounter
    without one plays on the empty 24 x 16 map as before.
 3. **A fight takes the map when it starts and keeps its own copy** in its

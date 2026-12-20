@@ -89,7 +89,7 @@ def grab(app, widget, path: Path, size) -> None:
 
 def combat(args, out: Path) -> None:
     app = qt_app()
-    import combat.encounters.campaigns as Scenarios
+    import campaigns as Scenarios
     from combat.combat_ui_qt import CombatAppQt
     from combat.combat_ui_qt.styles import QSS
     from combat.encounters.config import resolve_players
@@ -107,7 +107,7 @@ def combat(args, out: Path) -> None:
     app.setStyleSheet(QSS)
     # The encounter's log, prepared as prepare_encounters would (its players
     # and their companions included), in a temp folder: never the campaign's
-    # CombatLogs/.
+    # combat_logs/.
     party = Scenarios.SCENARIO_CAMPAIGNS[name].players()
     sheets = {cs.character_name: cs for cs in party}
     logs = Path(tempfile.mkdtemp(prefix="dnd-combat-logs-"))

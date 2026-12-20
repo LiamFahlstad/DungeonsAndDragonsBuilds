@@ -1,5 +1,5 @@
 """A Christmas Guest: the party and every encounter it can run (format:
-combat/campaigns/ENCOUNTERS.md). Each encounter's log is an empty {} until the
+campaigns/ENCOUNTERS.md). Each encounter's log is an empty {} until the
 encounter is opened, which sets it up from here. After changing this, check it:
 python -m combat.tools.prepare_encounters --campaign a_christmas_guest"""
 

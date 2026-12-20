@@ -1,6 +1,6 @@
 """
 Olle: template player character for the one-shot "A Christmas Guest"
-(combat/campaigns/a_christmas_guest). Level 3 Clockwork Sorcerer.
+(campaigns/a_christmas_guest). Level 3 Clockwork Sorcerer.
 
 Concept: the grandfather, a retired watchmaker who has wound the family's
 old clock every Christmas for fifty years. When it stopped, his magic woke.

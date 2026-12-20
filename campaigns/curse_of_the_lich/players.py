@@ -4,7 +4,7 @@ build the characters themselves (run_build_groups.py)."""
 from builds.characters.y2024_artificer_cartographer_obmar_stalskagg import (
     Y2024ArtificerCartographerObmarStalskaggCharacterBuilder,
 )
-from combat.campaigns.curse_of_the_lich.encounters import CONFIG
+from campaigns.curse_of_the_lich.encounters import CONFIG
 from engine.character.character import Character
 
 

@@ -1,5 +1,5 @@
 """Time Loop PR: the party and every encounter it can run (format:
-combat/campaigns/ENCOUNTERS.md). Each encounter's log is an empty {} until the
+campaigns/ENCOUNTERS.md). Each encounter's log is an empty {} until the
 encounter is opened, which sets it up from its EncounterSpec. Check this with:
 python -m combat.tools.prepare_encounters --campaign time_loop_pr"""
 
@@ -38,7 +38,7 @@ from content.monsters.cr_5.monsters_homebrew import MiraPrincessOfTheLoop
 CONFIG = CampaignSpec(
     name="time_loop_pr",
     title="Time Loop PR",
-    description="A oneshot for four level 3 players. Every encounter below is logged in CombatLogs/<id>.json, empty until it's opened, then set up from its encounter below.",
+    description="A oneshot for four level 3 players. Every encounter below is logged in combat_logs/<id>.json, empty until it's opened, then set up from its encounter below.",
     party=PartySpec(
         id="main_party",
         members=[

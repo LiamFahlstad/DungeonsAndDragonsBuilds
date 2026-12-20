@@ -642,6 +642,9 @@ of commits, against this plan.
   - [x] 6f Generators and text files (2026-12-20)
 - [x] Step 7. `building/`, `builds/` and `character_creator/` (2026-12-20)
 - [ ] Step 8. `campaigns/` and the simulator's own names
+  - [x] 8a `campaigns/` (2026-12-20)
+  - [ ] 8b The simulator's own names
+  - [ ] 8c `combat/tools/` to `tools/`
 - [ ] Step 9. `sheets/` and `tools/`
 - [ ] Step 10. Keep it that way
 
@@ -975,3 +978,21 @@ out (Step 0).
     and `character_creator/` too, so the moved code stays checked. Checked:
     a loaded build in the Creator's window, and a Generate into
     `builds/generated/` that validates and loads back the same.
+22. **Step 8a as built** (2026-12-20). `combat/campaigns/` is the top-level
+    `campaigns/`, the registry its `__init__.py`, `combat/CHEATSHEET.md`
+    `campaigns/CHEATSHEET.md` (its links, stale since the naming plan, now
+    point at each campaign's cheat sheet, A Christmas Guest added). Every
+    folder in a campaign is snake_case now, not only the two logs folders:
+    `combat_logs/`, `player_logs/`, `combat_logs/between_encounters/` and
+    `maps/`. A player log names each fight's log by a path relative to
+    itself (`../CombatLogs/x.json`), as do the restart copies of an
+    encounter log, so those references were rewritten in the 12 logs that
+    hold one, after a full copy of the logs went to
+    `C:/Users/46768/Scripts/DungeonsAndDragonsBuilds_campaign_logs_backup_2026-12-20/`
+    (the move tool keeps its own copy too). Checked by opening a copy of
+    every logged fight in the real combat window before and after: all
+    10 rebuild the same state, and the two player logs replay the same
+    sessions but for the renamed folder in their references.
+    `combat/` imports no campaign (the `combat` layer lost `campaigns`, and
+    the registry's allowlist entry is gone); the map tool's
+    `ROOT / "combat" / "campaigns"` was fixed by hand.

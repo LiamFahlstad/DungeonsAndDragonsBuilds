@@ -587,6 +587,22 @@
         "builds/generated_builds": "builds/generated"
       },
       "names": {}
+    },
+    "8a": {
+      "moves": {
+        "combat/campaigns": "campaigns",
+        "combat/campaigns/curse_of_the_lich/Maps": "campaigns/curse_of_the_lich/maps",
+        "combat/encounters/campaigns.py": "campaigns/__init__.py",
+        "combat/CHEATSHEET.md": "campaigns/CHEATSHEET.md",
+        "combat/campaigns/a_christmas_guest/CombatLogs": "campaigns/a_christmas_guest/combat_logs",
+        "combat/campaigns/curse_of_the_lich/CombatLogs": "campaigns/curse_of_the_lich/combat_logs",
+        "combat/campaigns/curse_of_the_lich/PlayerLogs": "campaigns/curse_of_the_lich/player_logs",
+        "combat/campaigns/grims_castle/CombatLogs": "campaigns/grims_castle/combat_logs",
+        "combat/campaigns/time_loop_pr/CombatLogs": "campaigns/time_loop_pr/combat_logs",
+        "combat/campaigns/time_loop_pr/PlayerLogs": "campaigns/time_loop_pr/player_logs",
+        "combat/campaigns/time_loop_pr/CombatLogs/BetweenEncounters": "campaigns/time_loop_pr/combat_logs/between_encounters"
+      },
+      "names": {}
     }
   },
   "done": [
@@ -602,6 +618,7 @@
     "6d-rest",
     "6e",
     "6f",
-    "7"
+    "7",
+    "8a"
   ]
 }

@@ -15,8 +15,8 @@ from engine.creatures.combatants import BasicCombatantData
 @dataclass
 class CombatScenario:
     """One encounter of a campaign, as its encounters.py describes it
-    (combat/campaigns/ENCOUNTERS.md): who's fighting, who takes part, and the
-    layout. Its log is CombatLogs/<name>.json: an empty {} until the combat
+    (campaigns/ENCOUNTERS.md): who's fighting, who takes part, and the
+    layout. Its log is combat_logs/<name>.json: an empty {} until the combat
     window opens the encounter, which sets the log up from this.
 
     `combatants` are the hostile side; `allies` are friendly NPCs fighting with the

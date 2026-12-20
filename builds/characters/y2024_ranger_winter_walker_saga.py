@@ -1,6 +1,6 @@
 """
 Saga: template player character for the one-shot "A Christmas Guest"
-(combat/campaigns/a_christmas_guest). Level 3 Winter Walker Ranger.
+(campaigns/a_christmas_guest). Level 3 Winter Walker Ranger.
 
 Concept: the aunt who would rather be out in the forest hunting than
 inside with the family. At every Christmas she is the one standing alone.

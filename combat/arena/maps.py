@@ -1,6 +1,6 @@
 """An encounter's painted map, with no Qt: the map's settings and terrain,
 and where its combatants start, kept in
-combat/campaigns/<Campaign>/Maps/<encounter id>.json and written by the
+campaigns/<Campaign>/maps/<encounter id>.json and written by the
 Map Painter.
 
 A fight that starts reads it: its map becomes the fight's own (the log's
@@ -20,7 +20,7 @@ from combat.arena.geometry import Cell
 from combat.arena.placement import fits_at, nearest_free
 from combat.logs.files import read_json, write_json
 
-MAPS_DIR = "Maps"
+MAPS_DIR = "maps"
 ARENA_KEY = "arena"
 START_KEY = "start"
 
@@ -67,8 +67,8 @@ class MapDesign:
 
 
 def map_path(combat_log_dir: Path, encounter_id: str) -> Path:
-    """Where an encounter's map is kept: Maps/ beside the campaign's
-    CombatLogs/."""
+    """Where an encounter's map is kept: maps/ beside the campaign's
+    combat_logs/."""
     return Path(combat_log_dir).parent / MAPS_DIR / f"{encounter_id}.json"
 
 

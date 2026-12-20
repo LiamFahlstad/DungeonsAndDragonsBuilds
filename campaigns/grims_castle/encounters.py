@@ -1,5 +1,5 @@
 """Grim's Castle: the party and every encounter it can run (format:
-combat/campaigns/ENCOUNTERS.md). Each encounter's log is an empty {} until the
+campaigns/ENCOUNTERS.md). Each encounter's log is an empty {} until the
 encounter is opened, which sets it up from here. After changing this, check it:
 python -m combat.tools.prepare_encounters --campaign grims_castle"""
 
@@ -14,7 +14,7 @@ from combat.encounters.config import (
 CONFIG = CampaignSpec(
     name="grims_castle",
     title="Grim's Castle",
-    description="No character sheets yet, so there is no tracked party: four placeholder players join each encounter as allies. Every encounter below is logged in CombatLogs/<id>.json, empty until it's opened, then set up from its encounter below.",
+    description="No character sheets yet, so there is no tracked party: four placeholder players join each encounter as allies. Every encounter below is logged in combat_logs/<id>.json, empty until it's opened, then set up from its encounter below.",
     party=PartySpec(id="main_party", members=[]),
     encounters=[
         EncounterSpec(

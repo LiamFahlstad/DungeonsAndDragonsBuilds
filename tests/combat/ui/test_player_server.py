@@ -187,7 +187,7 @@ def _campaign_ui(tmp_path) -> CombatAppQt:
     """The window for a campaign in tmp_path, with both encounters prepared,
     on the party between encounters."""
     qapp()
-    logs = tmp_path / "CombatLogs"
+    logs = tmp_path / "combat_logs"
     for scenario in (TIGER, PIRATE):
         prepare_log(scenario_log_path(logs, scenario.name), scenario, [])
     ui = CombatAppQt([], [], combat_log_dir=logs, scenarios=[TIGER, PIRATE])
@@ -1958,7 +1958,7 @@ def test_a_tracking_parameter_on_the_link_changes_nothing(fight):
         "/player_page.html",
         "/player_server.py",
         "/Combat/CombatUIQt/player_view.py",
-        "/Combat/Campaigns/CurseOfTheLich/PlayerLogs/main_party.json",
+        "/Combat/Campaigns/CurseOfTheLich/player_logs/main_party.json",
         "/index.html",
         "/state/",
         "/state.json",

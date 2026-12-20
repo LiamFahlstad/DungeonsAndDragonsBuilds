@@ -1,13 +1,13 @@
 # Campaign setup: encounters.py and the logs
 
-Every campaign lives in `combat/campaigns/<Campaign>/`:
+Every campaign lives in `campaigns/<Campaign>/`:
 
 | File | What it is | Written by |
 |---|---|---|
 | `encounters.py` | `CONFIG`: the campaign's party and every encounter it can run | You |
-| `CombatLogs/<encounter id>.json` | One log per encounter: who takes part, the monsters, every event of the fight | `{}` until the encounter is opened; then the combat window sets it up from `encounters.py` and logs the fight into it |
-| `Maps/<encounter id>.json` | The encounter's battle map: its size, terrain, heights, light, objects and where everyone starts. Optional; without one the fight is on an empty 24 x 16 map | The combat window's Map Painter (Ctrl+M) |
-| `PlayerLogs/<party id>.json` | The party's journal: where they've been (encounters, short and long rests). `main_party.json` unless the `PartySpec` says otherwise | The combat window |
+| `combat_logs/<encounter id>.json` | One log per encounter: who takes part, the monsters, every event of the fight | `{}` until the encounter is opened; then the combat window sets it up from `encounters.py` and logs the fight into it |
+| `maps/<encounter id>.json` | The encounter's battle map: its size, terrain, heights, light, objects and where everyone starts. Optional; without one the fight is on an empty 24 x 16 map | The combat window's Map Painter (Ctrl+M) |
+| `player_logs/<party id>.json` | The party's journal: where they've been (encounters, short and long rests). `main_party.json` unless the `PartySpec` says otherwise | The combat window |
 | `CHEATSHEET.md` | The commands for this campaign | You |
 
 The combat window only plays encounters listed in `encounters.py`. The
@@ -78,7 +78,7 @@ one encounter to the next in the party's player log.
 |---|---|---|
 | `members` | no | The players' characters, as `CharacterBuilder` classes imported from `builds/characters/`. |
 | `allies` | no | NPCs and creatures who travel with the party (a hireling, an animal companion, a rescued prisoner), as `CombatantSpec`s (below). Each needs a `name`: it's how it's tracked, and it can't be a member's name or another ally's. An encounter's monsters and allies can't use it either. |
-| `id` | no | Names the player log, `PlayerLogs/<id>.json` (default `main_party`). snake_case. |
+| `id` | no | Names the player log, `player_logs/<id>.json` (default `main_party`). snake_case. |
 
 A **party ally** joins every encounter, as the members do, unless the
 encounter's `players` leaves it out (name it there with the members you want).
@@ -104,7 +104,7 @@ encounter's `allies` instead: it starts every fight at full Hit Points.
 
 | Field | Required | Meaning |
 |---|---|---|
-| `id` | yes | snake_case, unique across all campaigns. It names the log (`CombatLogs/<id>.json`) and is what `--scenario` takes. Don't rename an encounter that has been played: its log and the player log's line for it go by this id. |
+| `id` | yes | snake_case, unique across all campaigns. It names the log (`combat_logs/<id>.json`) and is what `--scenario` takes. Don't rename an encounter that has been played: its log and the player log's line for it go by this id. |
 | `title` | yes | How Load Encounter, the window title and the player log show it. |
 | `description` | no | What the encounter is, shown in Load Encounter. |
 | `difficulty` | no | A note on how hard it is, shown in Load Encounter. `--difficulty` computes the real rating. |
@@ -194,7 +194,7 @@ for each encounter:
 | fight in progress or ended | left as it is (**in progress** / **ended**) |
 | not valid JSON | left as it is (**can't be read**), with what to do about it; the check fails |
 
-It also lists any log in `CombatLogs/` named after no encounter id
+It also lists any log in `combat_logs/` named after no encounter id
 (**NO ENCOUNTER**), e.g. after renaming an id: rename the log to the new id, or
 delete it. The window never opens such a log.
 
@@ -241,15 +241,15 @@ says so ("hidden: players see Hanna's Drake Companion as now").
   Load Encounter (Ctrl+O), Short Rest and Long Rest. There are no turns, but
   everything else works as in a fight (spells, heals, damage, conditions, summons,
   Add Combatant, Undo), and it is logged to a between-encounters log,
-  `CombatLogs/BetweenEncounters/<time>.json`, with a `"between_encounters"` line in
+  `combat_logs/between_encounters/<time>.json`, with a `"between_encounters"` line in
   the player log pointing to it. It counts for the party like a fight: replayed
   onto them, in the statistics, and carried over (allies, summons) into the next
   encounter. A stretch lasts until an encounter is played or the party rests;
   reopening the window in between continues it.
-- A player log in a campaign's `PlayerLogs/` folder belongs to that campaign:
+- A player log in a campaign's `player_logs/` folder belongs to that campaign:
   `--player-log` picks it (no `--campaign` needed), and a `--campaign` or
   `--scenario` of another campaign is refused. `--player-log` with no path uses
-  the campaign's own party log, `PlayerLogs/<party id>.json`.
+  the campaign's own party log, `player_logs/<party id>.json`.
 - **Restart** sets the log up again from the config and
   undoes the fight for the party. The old log is kept as
   `<id>_restarted_<timestamp>.json` (git-ignored).
@@ -258,15 +258,15 @@ says so ("hidden: players see Hanna's Drake Companion as now").
 
 ## The player log
 
-`PlayerLogs/<party id>.json` (`main_party.json`) lists where the party has been, in order:
+`player_logs/<party id>.json` (`main_party.json`) lists where the party has been, in order:
 
 ```json
 {"sessions": [
-  {"type": "encounter", "scenario": "ashelm_church", "log": "../CombatLogs/ashelm_church.json",
+  {"type": "encounter", "scenario": "ashelm_church", "log": "../combat_logs/ashelm_church.json",
    "started_at": "2026-09-08T19:28:25", "ended_at": "2026-09-08T20:30:23"},
   {"type": "long_rest", "started_at": "2026-10-10T19:33:13"},
   {"type": "short_rest", "started_at": "...", "events": [ ...heals, regained features... ]},
-  {"type": "encounter", "scenario": "goblin_scouting_party", "log": "../CombatLogs/goblin_scouting_party.json",
+  {"type": "encounter", "scenario": "goblin_scouting_party", "log": "../combat_logs/goblin_scouting_party.json",
    "started_at": "2026-10-15T18:54:57"}
 ]}
 ```
@@ -276,7 +276,7 @@ has no log of its own: its few events are on its line. The party's current state
 their character sheets with the events of every line since the last long rest
 replayed onto them. Statistics count every line.
 
-Both logs are local to your play sessions: git ignores `CombatLogs/` and
-`PlayerLogs/`, so they're never committed or pushed. The party's state comes
+Both logs are local to your play sessions: git ignores `combat_logs/` and
+`player_logs/`, so they're never committed or pushed. The party's state comes
 from them, so copy those folders yourself to keep a campaign safe or move it to
 another machine.

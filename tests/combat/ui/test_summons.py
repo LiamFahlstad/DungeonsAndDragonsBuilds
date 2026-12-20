@@ -108,7 +108,7 @@ def _ui(tmp_path) -> CombatAppQt:
     prepared, on the party between encounters."""
     qapp()
     sheets = {cs.character_name: cs for cs in _party()}
-    logs = tmp_path / "CombatLogs"
+    logs = tmp_path / "combat_logs"
     for scenario in (DEN, LAIR, CAVE):
         path = scenario_log_path(logs, scenario.name)
         if not path.exists():
@@ -117,7 +117,7 @@ def _ui(tmp_path) -> CombatAppQt:
         [],
         _party(),
         combat_log_dir=logs,
-        player_log_path=str(tmp_path / "PlayerLogs" / "main_party.json"),
+        player_log_path=str(tmp_path / "player_logs" / "main_party.json"),
         scenarios=[DEN, LAIR, CAVE],
     )
     ui._build_window()

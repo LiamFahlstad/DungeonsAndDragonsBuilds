@@ -26,7 +26,7 @@ from combat.fight.new_combatant import (
     combatant_from_stat_block,
 )
 from combat_effects.modifiers import modifier_to_dict
-from combat.encounters.campaigns import CAMPAIGNS
+from campaigns import CAMPAIGNS
 from tests._combat_ui import check_golden
 from tests._snapshot_helpers import SNAPSHOT_DIR
 

@@ -34,7 +34,7 @@ from builds.characters.y2024_ranger_drakewarden_hanna import (
     Y2024RangerDrakewardenHannaCharacterBuilder as Hanna,
 )
 from content.classes.artificer.subclasses.artificer_reanimator import ReanimatorSkillSet
-from combat.encounters.campaigns import TIME_LOOP_PR
+from campaigns import TIME_LOOP_PR
 from combat.fight.picker.effect_options import effect_options
 from combat.fight.picker.feature_rows import feature_options
 from combat.fight.saves import AmountKind

@@ -1,5 +1,5 @@
 """Curse of the Lich: the party and every encounter it can run (format:
-combat/campaigns/ENCOUNTERS.md). Each encounter's log is an empty {} until the
+campaigns/ENCOUNTERS.md). Each encounter's log is an empty {} until the
 encounter is opened, which sets it up from here. After changing this, check it:
 python -m combat.tools.prepare_encounters --campaign curse_of_the_lich"""
 
@@ -77,7 +77,7 @@ from content.monsters.cr_7.monsters_homebrew import HaraldCursed
 CONFIG = CampaignSpec(
     name="curse_of_the_lich",
     title="Curse of the Lich",
-    description="The tracked six-player campaign. Every encounter below is logged in CombatLogs/<id>.json, empty until it's opened, then set up from its encounter below.",
+    description="The tracked six-player campaign. Every encounter below is logged in combat_logs/<id>.json, empty until it's opened, then set up from its encounter below.",
     party=PartySpec(
         id="main_party",
         members=[

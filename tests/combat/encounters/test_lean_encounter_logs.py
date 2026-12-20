@@ -94,7 +94,7 @@ def _window(tmp_path) -> CombatAppQt:
     """One launch of the window for the Warlock's party (with Greypaw),
     between encounters, with DEN prepared."""
     qapp()
-    logs = tmp_path / "CombatLogs"
+    logs = tmp_path / "combat_logs"
     path = scenario_log_path(logs, DEN.name)
     if not path.exists():
         name = _sheet().character_name
@@ -104,7 +104,7 @@ def _window(tmp_path) -> CombatAppQt:
         [],
         [_sheet()],
         combat_log_dir=logs,
-        player_log_path=str(tmp_path / "PlayerLogs" / "main_party.json"),
+        player_log_path=str(tmp_path / "player_logs" / "main_party.json"),
         scenarios=[DEN, LAIR, SHRINE],
         party_allies=PARTY_ALLIES,
     )

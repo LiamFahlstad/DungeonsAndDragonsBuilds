@@ -1,6 +1,6 @@
 """
 Erik: template player character for the one-shot "A Christmas Guest"
-(combat/campaigns/a_christmas_guest). Level 3 Battle Master Fighter.
+(campaigns/a_christmas_guest). Level 3 Battle Master Fighter.
 
 Concept: the older brother, home for Christmas for the first time in years.
 He wants to apologize for leaving but doesn't dare to.

@@ -178,7 +178,7 @@ def _party_ui(tmp_path) -> CombatAppQt:
     """One run of the window for a party of the Warlock, between encounters,
     with the TIGER encounter prepared."""
     qapp()
-    logs = tmp_path / "CombatLogs"
+    logs = tmp_path / "combat_logs"
     path = scenario_log_path(logs, TIGER.name)
     if not path.exists():
         names = [_sheet(WARLOCK).character_name]
@@ -187,7 +187,7 @@ def _party_ui(tmp_path) -> CombatAppQt:
         [],
         [_sheet(WARLOCK)],
         combat_log_dir=logs,
-        player_log_path=str(tmp_path / "PlayerLogs" / "main_party.json"),
+        player_log_path=str(tmp_path / "player_logs" / "main_party.json"),
         scenario_name=None,
         scenarios=[TIGER],
     )
@@ -222,7 +222,7 @@ def test_a_short_rest_gives_the_pact_slots_back(tmp_path, no_modal_dialogs):
 
     ui._short_rest()
     assert _warlock(ui)["pact_slots"] == {2: 2}
-    sessions = json.loads((tmp_path / "PlayerLogs" / "main_party.json").read_text())
+    sessions = json.loads((tmp_path / "player_logs" / "main_party.json").read_text())
     rest = sessions["sessions"][-1]
     assert rest["type"] == "short_rest"
     assert [(e["action"], e["value"]) for e in rest["events"]] == [

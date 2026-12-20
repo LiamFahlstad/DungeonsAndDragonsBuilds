@@ -75,20 +75,20 @@ python run_monster_sheets.py --encounter goblin_warband_ambush     # a sheet per
 |---|---|
 | `--scenario <id>` | Play an encounter from its campaign's `encounters.py` (its log is set up from the config when it's opened). Its campaign is picked automatically |
 | `--campaign <name>` | `curse_of_the_lich` (default), `time_loop_pr`, `grims_castle` or `a_christmas_guest`. Used when there's no `--scenario` |
-| `--player-log [<path>]` | Track the party across sessions. The player log lists where the party has been (encounters, rests); their HP, conditions and slots (and their allies') are replayed from the encounter logs since the last long rest. Who takes part in an encounter comes from `encounters.py`. A log in a campaign's `PlayerLogs/` picks that campaign; with no path, the campaign's own party log (`PlayerLogs/<party id>.json`) |
+| `--player-log [<path>]` | Track the party across sessions. The player log lists where the party has been (encounters, rests); their HP, conditions and slots (and their allies') are replayed from the encounter logs since the last long rest. Who takes part in an encounter comes from `encounters.py`. A log in a campaign's `player_logs/` picks that campaign; with no path, the campaign's own party log (`player_logs/<party id>.json`) |
 | `--rest long\|short` | `long`: record a long rest in the player log (the party is fully rested from then on; statistics still count what came before). `short`: open the healing window. Needs `--player-log` |
 | `--difficulty` | Print the D&D 2024 encounter difficulty against the players taking part (allies' XP subtracted) and exit |
 
-With no flags it runs the default campaign's first encounter. With only `--player-log` it opens the party between encounters: their cards (and their allies' and summons'), with no turns, where everything the panel does (spells, heals, damage, conditions, summons, Undo) is logged to a between-encounters log, `CombatLogs/BetweenEncounters/<time>.json`, listed in the player log like an encounter's and replayed onto the party the same way. Loading an encounter that gets played, or resting, ends that stretch; the next one gets a log of its own. Pick an encounter with Load Encounter, or rest.
+With no flags it runs the default campaign's first encounter. With only `--player-log` it opens the party between encounters: their cards (and their allies' and summons'), with no turns, where everything the panel does (spells, heals, damage, conditions, summons, Undo) is logged to a between-encounters log, `combat_logs/between_encounters/<time>.json`, listed in the player log like an encounter's and replayed onto the party the same way. Loading an encounter that gets played, or resting, ends that stretch; the next one gets a log of its own. Pick an encounter with Load Encounter, or rest.
 
-**Campaigns and encounters** are configured in one file per campaign: `combat/campaigns/<C>/encounters.py` holds a `CONFIG` listing its party (imported character builder classes) and every encounter (imported monster and ally stat-block classes, who of the party takes part, description, difficulty note). The format is in [combat/campaigns/ENCOUNTERS.md](combat/campaigns/ENCOUNTERS.md). An encounter's log is an empty `{}` until the encounter is opened in the window, which sets it up from the config. After changing the config, check it (this empties the logs of fights not started yet):
+**Campaigns and encounters** are configured in one file per campaign: `campaigns/<C>/encounters.py` holds a `CONFIG` listing its party (imported character builder classes) and every encounter (imported monster and ally stat-block classes, who of the party takes part, description, difficulty note). The format is in [campaigns/ENCOUNTERS.md](campaigns/ENCOUNTERS.md). An encounter's log is an empty `{}` until the encounter is opened in the window, which sets it up from the config. After changing the config, check it (this empties the logs of fights not started yet):
 
 ```bash
 python -m combat.tools.prepare_encounters --all            # check every config, empty every log not started
 python -m combat.tools.prepare_encounters --check          # check only
 ```
 
-**Common recipes** (`PL=combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json`)
+**Common recipes** (`PL=campaigns/curse_of_the_lich/player_logs/main_party.json`)
 
 ```bash
 python run_combat_simulator.py --scenario ashelm_church                          # no party tracking
@@ -96,14 +96,14 @@ python run_combat_simulator.py --scenario wrath_of_durmor --player-log $PL
 python run_combat_simulator.py --scenario goblin_warband_ambush --difficulty
 python run_combat_simulator.py --player-log $PL                                  # the party between encounters
 python run_combat_simulator.py --player-log $PL --rest long
-python run_combat_simulator.py --player-log combat/campaigns/time_loop_pr/PlayerLogs/main_party.json   # picks time_loop_pr
+python run_combat_simulator.py --player-log campaigns/time_loop_pr/player_logs/main_party.json   # picks time_loop_pr
 python run_combat_simulator.py --campaign time_loop_pr --player-log                                   # the same
 ```
 
-Exact per-campaign commands: [CurseOfTheLich](combat/campaigns/curse_of_the_lich/CHEATSHEET.md), [TimeLoopPR](combat/campaigns/time_loop_pr/CHEATSHEET.md), [GrimsCastle](combat/campaigns/grims_castle/CHEATSHEET.md), [AChristmasGuest](combat/campaigns/a_christmas_guest/CHEATSHEET.md).
-To add a campaign, create `combat/campaigns/<Name>/` with an `encounters.py`, and make its `Campaign` from it in `combat/encounters/campaigns.py` and add it to `CAMPAIGNS` there.
+Exact per-campaign commands: [CurseOfTheLich](campaigns/curse_of_the_lich/CHEATSHEET.md), [TimeLoopPR](campaigns/time_loop_pr/CHEATSHEET.md), [GrimsCastle](campaigns/grims_castle/CHEATSHEET.md), [AChristmasGuest](campaigns/a_christmas_guest/CHEATSHEET.md).
+To add a campaign, create `campaigns/<Name>/` with an `encounters.py`, and make its `Campaign` from it in `campaigns/__init__.py` and add it to `CAMPAIGNS` there.
 
-Every encounter keeps its fight in its `CombatLogs/<id>.json`. When that log holds a fight in progress, the window asks **Continue Encounter** (pick up where it stopped) or **Restart Encounter** (set up again from the config, fight undone for the party; the old log is kept as `<id>_restarted_<timestamp>.json`).
+Every encounter keeps its fight in its `combat_logs/<id>.json`. When that log holds a fight in progress, the window asks **Continue Encounter** (pick up where it stopped) or **Restart Encounter** (set up again from the config, fight undone for the party; the old log is kept as `<id>_restarted_<timestamp>.json`).
 
 **In the window:** **Load Encounter...** (the campaign's encounters with their description, players, monsters and how far each fight got; start, continue or restart one) · **End Encounter** (mark the fight ended in both logs and go back to the party between encounters) · **Short Rest...** / **Long Rest** (between fights, or before starting a loaded encounter) · **Roll for Monsters** / **Roll for All** / **Start Combat** (initiative, with a dialog for ties; Enter moves between the fields and starts the fight) · **+ Add Combatant** · **Next Combatant / Next Round** · **Undo Last Action** · **Use / Cast...** (Shift+C: a source's attacks, actions, spells and features, or any effect, on its targets) · damage with **Apply** (type it as `12 fi` or `7 pi + 3 fi`; counts resistances; **Ignore Resist** applies the amount typed; **½ Saved** halves it; a Concentration save appears on the card) · the turn column (who's up and next, reminders, a monster's actions to click, the encounter log always open below them) · **Player Screen** (the turn order for a second screen) · **Player Link** (the same view on players' phones, see below) · **Settings** · **Encounter Log** · **Player Log** · **Statistics** · **Rules** · a turn timer (Start / Pause / Reset).
 
@@ -115,7 +115,7 @@ The page shows what the Player Screen shows (`combat/combat_ui_qt/player_view.py
 
 **Battle map:** **G**, or the **Arena** button at the top of the turn column, shows the fight as a grid in place of the cards: a token per combatant to select, target, move (click it, then a cell, or drag it; the cells it can reach this turn shaded) and hover for the distance from the source, with Undo and the panel working as with the cards. The Custom Effect dialog's **Select targets in area** aims a spell's or action's area (Sphere, Cone, Line, Cube, Emanation, or a Wall by its two ends, read from its text) on the map, and whoever is in it becomes the targets; in a colour you pick, and, for an effect that lasts (Moonbeam, Spirit Guardians, Grease), kept on the map until its time runs out or its caster's concentration ends; click a kept area to read it, recolour it, target who's in it or end it. A Wall of Force blocks movement and is Total Cover while it lasts. Flyers, swimmers and burrowers move by the speed picked in the bar over the map, a flyer at the altitude set there (counted into distances), and one that can't stay aloft falls. Positions are saved with the fight. Controls: [KEYBOARD_SHORTCUTS.md](combat/combat_ui_qt/KEYBOARD_SHORTCUTS.md#on-the-battle-map); design: [Notes/combat-arena-plan.md](Notes/combat-arena-plan.md).
 
-**Map Painter:** **Ctrl+M**, or the **Map Painter** button, designs an encounter's battle map: its size, walls, Difficult Terrain and water, the ground's height, Dim Light and Darkness, objects (tables, barrels, pillars, a campfire that reminds whoever steps in it) and where each combatant starts. Left-drag paints, right-drag clears, Shift+drag fills a block. It's saved to `combat/campaigns/<Campaign>/Maps/<encounter id>.json`, and the fight plays on it: walls can't be entered, Difficult Terrain, climbing and swimming cost movement, height counts into distances, the target label says when a target is Obscured, objects and creatures in the way give cover (counted into the AC and Dexterity saves), and walls stop areas. Reach and range count too: Long range's Disadvantage, and a warning past a reach or range. Controls: [KEYBOARD_SHORTCUTS.md](combat/combat_ui_qt/KEYBOARD_SHORTCUTS.md#the-map-painter); design: [Notes/map-painter-plan.md](Notes/map-painter-plan.md).
+**Map Painter:** **Ctrl+M**, or the **Map Painter** button, designs an encounter's battle map: its size, walls, Difficult Terrain and water, the ground's height, Dim Light and Darkness, objects (tables, barrels, pillars, a campfire that reminds whoever steps in it) and where each combatant starts. Left-drag paints, right-drag clears, Shift+drag fills a block. It's saved to `campaigns/<Campaign>/maps/<encounter id>.json`, and the fight plays on it: walls can't be entered, Difficult Terrain, climbing and swimming cost movement, height counts into distances, the target label says when a target is Obscured, objects and creatures in the way give cover (counted into the AC and Dexterity saves), and walls stop areas. Reach and range count too: Long range's Disadvantage, and a warning past a reach or range. Controls: [KEYBOARD_SHORTCUTS.md](combat/combat_ui_qt/KEYBOARD_SHORTCUTS.md#the-map-painter); design: [Notes/map-painter-plan.md](Notes/map-painter-plan.md).
 
 **In-app keyboard shortcuts** (full list: [KEYBOARD_SHORTCUTS.md](combat/combat_ui_qt/KEYBOARD_SHORTCUTS.md))
 
@@ -145,7 +145,7 @@ python -m combat.tools.create_player_statistics_report --campaign time_loop_pr
 python -m combat.tools.create_player_statistics_report --log <log.json> --output report.html
 ```
 
-The report goes to `combat/campaigns/<C>/player_statistics_report.html`. Lifetime totals, in both the window and the report, cover every session: every encounter log the player log lists, plus the sessions older long rests archived to `main_party_long_rest_*.json`. A campaign without a player log yet (Grim's Castle) has nothing to report.
+The report goes to `campaigns/<C>/player_statistics_report.html`. Lifetime totals, in both the window and the report, cover every session: every encounter log the player log lists, plus the sessions older long rests archived to `main_party_long_rest_*.json`. A campaign without a player log yet (Grim's Castle) has nothing to report.
 
 ---
 
@@ -228,10 +228,10 @@ SNAPSHOT_DUMP_DIR=/some/dir ./run_tests.sh tests/presentation/test_build_snapsho
 | `Output/<build>/` | Character sheets (`character.html`, features/, spells, items) |
 | `Output/BuildGroups/`, `Output/ItemSheets/`, `Output/ClassHandouts/` | Party, item and handout pages |
 | `Output/MonsterSheets/` | Printable monster sheets (`run_monster_sheets.py`) |
-| `combat/campaigns/<C>/PlayerLogs/` | `main_party.json`, where the party has been (plus older `*_long_rest_<timestamp>.json` archives). Local, git-ignored |
-| `combat/campaigns/<C>/encounters.py` | The campaign's party and encounters ([format](combat/campaigns/ENCOUNTERS.md)) |
-| `combat/campaigns/<C>/CombatLogs/` | One log per encounter (`{}` until it's opened), with every event of its fight. Local, git-ignored, like the `*_restarted_*` backups |
-| `combat/campaigns/<C>/player_statistics_report.html` | The campaign's player statistics report (git-ignored, like all `*.html`) |
+| `campaigns/<C>/player_logs/` | `main_party.json`, where the party has been (plus older `*_long_rest_<timestamp>.json` archives). Local, git-ignored |
+| `campaigns/<C>/encounters.py` | The campaign's party and encounters ([format](campaigns/ENCOUNTERS.md)) |
+| `campaigns/<C>/combat_logs/` | One log per encounter (`{}` until it's opened), with every event of its fight. Local, git-ignored, like the `*_restarted_*` backups |
+| `campaigns/<C>/player_statistics_report.html` | The campaign's player statistics report (git-ignored, like all `*.html`) |
 | `builds/generated/` | Build files from the Character Creator GUI |
 | `Guides/` | Static player guides (`ChoosingYourSpecies.html`, `ChoosingYourSubclass.html`), open directly |
 | `tests/snapshots/` | Golden build stats and sheet hashes |

@@ -1,6 +1,6 @@
 import argparse
 
-from combat.campaigns.curse_of_the_lich.players import get_players_group_not_obmar
+from campaigns.curse_of_the_lich.players import get_players_group_not_obmar
 from presentation.build_group_sheet_writer import write_build_group_pages
 
 

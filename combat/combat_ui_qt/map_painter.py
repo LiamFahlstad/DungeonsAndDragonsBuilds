@@ -2,7 +2,7 @@
 encounter's battle map before (or during) the fight - its size, walls,
 Difficult Terrain and water, the ground's height, Dim Light and Darkness,
 objects (tables, barrels, pillars, a campfire) and where each combatant
-starts. Saved to combat/campaigns/<Campaign>/Maps/<encounter id>.json
+starts. Saved to campaigns/<Campaign>/maps/<encounter id>.json
 (combat/arena/maps.py); the fight that starts plays on it.
 
 Painting: pick a tool's tab (Ground, Height, Light, Objects, Start), then

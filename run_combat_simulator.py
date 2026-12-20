@@ -2,7 +2,7 @@ import argparse
 import logging
 import sys
 
-import combat.encounters.campaigns as Scenarios
+import campaigns as Scenarios
 from combat.combat_ui_qt import CombatAppQt
 from combat.encounters.campaign import Campaign, character_names
 from combat.encounters.scenario import CombatScenario
@@ -29,7 +29,7 @@ def make_parser() -> argparse.ArgumentParser:
         choices=sorted(Scenarios.SCENARIOS.keys()),
         default=None,
         help="Encounter to play, an id from its campaign's encounters.py. Its log, "
-        "CombatLogs/<id>.json, is set up from the config when the encounter is "
+        "combat_logs/<id>.json, is set up from the config when the encounter is "
         "opened. When it holds a fight in progress, the window "
         "asks whether to continue it or restart it (the old log is kept as a backup). Omit "
         "it with --player-log to open the party between encounters.",
@@ -40,7 +40,7 @@ def make_parser() -> argparse.ArgumentParser:
         default=None,
         help="Campaign to run: its encounters.py gives the party --player-log tracks "
         "and the encounters Load Encounter offers. Defaults to --scenario's campaign, "
-        "else the campaign whose PlayerLogs/ folder holds --player-log, else "
+        "else the campaign whose player_logs/ folder holds --player-log, else "
         f"'{Scenarios.DEFAULT_CAMPAIGN}'.",
     )
     parser.add_argument(
@@ -49,14 +49,14 @@ def make_parser() -> argparse.ArgumentParser:
         const="",
         default=None,
         help="Path to a persistent player log JSON file "
-        "(e.g. combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json), or "
+        "(e.g. campaigns/curse_of_the_lich/player_logs/main_party.json), or "
         "--player-log alone for the campaign's own party log "
-        "(PlayerLogs/<party id>.json). A log in a campaign's PlayerLogs/ folder "
+        "(player_logs/<party id>.json). A log in a campaign's player_logs/ folder "
         "picks that campaign. "
         "It is the party's journal: one line per encounter, rest or stretch between "
         "encounters, each encounter and stretch pointing to its log with the details "
         "(what happens between encounters is logged to "
-        "CombatLogs/BetweenEncounters/). The campaign's party is loaded and brought to its "
+        "combat_logs/between_encounters/). The campaign's party is loaded and brought to its "
         "current HP/conditions/slots by replaying those logs since the last long rest. "
         "Who of the party takes part in an encounter is in encounters.py.",
     )
@@ -95,7 +95,7 @@ def pick_campaign(
         args.player_log = str(campaign.default_player_log)
     elif args.player_log and not campaign.owns_player_log(args.player_log):
         print(
-            f"Note: {args.player_log} isn't in any campaign's PlayerLogs/ folder; "
+            f"Note: {args.player_log} isn't in any campaign's player_logs/ folder; "
             f"it's tracked with {campaign.name}'s party.",
             file=sys.stderr,
         )

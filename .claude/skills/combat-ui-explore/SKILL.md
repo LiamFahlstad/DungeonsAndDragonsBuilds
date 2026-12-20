@@ -78,7 +78,7 @@ Pick scenarios whose party has what you test (`explore.py scenarios`; a party's 
 
 ## Gotchas
 
-- **Never touch real campaign data.** The harness writes only to a temp folder (`CombatLogs/` and `PlayerLogs/party.json` under it). Don't pass a campaign's log paths, don't run `run_combat_simulator.py`, and run `git status --short` after a session: it must show nothing new.
+- **Never touch real campaign data.** The harness writes only to a temp folder (`combat_logs/` and `player_logs/party.json` under it). Don't pass a campaign's log paths, don't run `run_combat_simulator.py`, and run `git status --short` after a session: it must show nothing new.
 - **Players need the party log.** Without a party log (`Session(player_log=False)`), a reopened fight restarts the players from their sheets (HP, conditions), so `replay_matches()` would flag that. Keep the default.
 - **Change state only through UI methods.** `replay_matches()` rebuilds the fight from what was logged, so a probe's own `char["hp"] = ...` shows up as a wrong (even negative) HP in the reopened fight. Damage with `ui.damage_input` + `_apply_damage`, or Use / Cast.
 - **Exact dice:** `random.randint` rolls everything. `D20 = [15]; random.randint = lambda a, b: D20[0] if b == 20 else b` gives a fixed d20 and maximum damage dice; set `D20[0] = 2` to make saves fail.

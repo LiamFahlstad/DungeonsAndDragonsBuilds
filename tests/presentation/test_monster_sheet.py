@@ -23,7 +23,7 @@ from content.monsters.cr_3.monsters_homebrew import GreypawCR3
 from content.monsters.cr_4.monsters_homebrew import VoldWarlordOfTheBlackTongues
 from content.monsters.cr_17.monsters import AdultRedDragon
 from content.monsters.cr_21.monsters import Lich
-from combat.encounters.campaigns import SCENARIO_CAMPAIGNS
+from campaigns import SCENARIO_CAMPAIGNS
 from content.monsters.cr_0.monsters import GoblinWarrior
 from content.monsters.catalog import catalog_monsters
 from presentation.monster_sheet_writer import (

@@ -106,7 +106,7 @@ def index(grep: str | None):
 
 
 def _map_files() -> list[Path]:
-    return sorted((ROOT / "combat" / "campaigns").glob("*/Maps/*.json"))
+    return sorted((ROOT / "campaigns").glob("*/maps/*.json"))
 
 
 def _resolve(target: str) -> Path:
@@ -118,10 +118,10 @@ def _resolve(target: str) -> Path:
         return found[0]
     if found:
         sys.exit(f"{target} is in several campaigns: {[str(p) for p in found]}")
-    campaigns = sorted((ROOT / "combat" / "campaigns").glob("*/encounters.py"))
+    campaigns = sorted((ROOT / "campaigns").glob("*/encounters.py"))
     for config in campaigns:  # a new map for an encounter id that exists
         if re.search(rf'id="{re.escape(target)}"', config.read_text(encoding="utf-8")):
-            return config.parent / "Maps" / f"{target}.json"
+            return config.parent / "maps" / f"{target}.json"
     sys.exit(f"No map or encounter named {target!r}")
 
 

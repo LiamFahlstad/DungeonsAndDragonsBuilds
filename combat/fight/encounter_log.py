@@ -1,8 +1,8 @@
-"""Each encounter's log, combat/campaigns/<C>/CombatLogs/<encounter id>.json:
+"""Each encounter's log, campaigns/<C>/combat_logs/<encounter id>.json:
 setting it up, how far the fight in it got, and starting it over.
 
 The encounter is set up by its EncounterSpec in the campaign's encounters.py
-(combat/campaigns/ENCOUNTERS.md), not by its log. Until the combat window
+(campaigns/ENCOUNTERS.md), not by its log. Until the combat window
 opens the encounter, its log is an empty JSON file, {} (or missing):
 `python -m combat.tools.prepare_encounters` checks the config and empties
 every log whose fight hasn't started (empty_log). Opening the encounter sets

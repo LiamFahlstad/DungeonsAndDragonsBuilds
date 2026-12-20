@@ -1,13 +1,13 @@
 # A Christmas Guest (one-shot) — Cheat Sheet
 
 Run from the repo root. Everything for this one-shot lives in
-`combat/campaigns/a_christmas_guest/`:
+`campaigns/a_christmas_guest/`:
 
 - `encounters.py`: the party and every encounter (format:
   [../ENCOUNTERS.md](../ENCOUNTERS.md)).
-- `CombatLogs/<encounter id>.json`: one log per encounter, an empty `{}` until
+- `combat_logs/<encounter id>.json`: one log per encounter, an empty `{}` until
   the encounter is opened, which sets it up from `encounters.py`.
-- `PlayerLogs/main_party.json`: where the party has been.
+- `player_logs/main_party.json`: where the party has been.
 
 ## The party
 

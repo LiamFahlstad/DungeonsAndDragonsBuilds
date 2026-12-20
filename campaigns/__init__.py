@@ -1,8 +1,8 @@
 """Registry of every campaign and its runnable combat scenarios. Select one with
 `python run_combat_simulator.py --scenario <name>`.
 
-Each campaign lives entirely in combat/campaigns/<Campaign>/: its party and
-encounters are in that folder's encounters.py (combat/campaigns/ENCOUNTERS.md),
+Each campaign lives entirely in campaigns/<Campaign>/: its party and
+encounters are in that folder's encounters.py (campaigns/ENCOUNTERS.md),
 and its logs in folders beside it. To add a campaign, create its folder with
 an encounters.py, and make its Campaign below and add it to CAMPAIGNS."""
 
@@ -10,10 +10,10 @@ from collections.abc import Iterable
 from pathlib import Path
 from types import ModuleType
 
-from combat.campaigns.a_christmas_guest import encounters as a_christmas_guest
-from combat.campaigns.curse_of_the_lich import encounters as curse_of_the_lich
-from combat.campaigns.grims_castle import encounters as grims_castle
-from combat.campaigns.time_loop_pr import encounters as time_loop_pr
+from campaigns.a_christmas_guest import encounters as a_christmas_guest
+from campaigns.curse_of_the_lich import encounters as curse_of_the_lich
+from campaigns.grims_castle import encounters as grims_castle
+from campaigns.time_loop_pr import encounters as time_loop_pr
 from combat.encounters.campaign import Campaign
 from combat.encounters.scenario import CombatScenario
 
@@ -67,7 +67,7 @@ SCENARIOS: dict[str, CombatScenario] = {
 
 
 def campaign_of_player_log(path: str | Path) -> Campaign | None:
-    """The campaign whose PlayerLogs/ folder holds the player log at `path`,
+    """The campaign whose player_logs/ folder holds the player log at `path`,
     or None for a log kept anywhere else."""
     return next((c for c in CAMPAIGNS.values() if c.owns_player_log(path)), None)
 
@@ -78,7 +78,7 @@ def pick_campaign(
     player_log: str | Path | None = None,
 ) -> Campaign:
     """The campaign run_combat_simulator.py runs: --scenario's, else
-    --campaign, else the one whose PlayerLogs/ holds --player-log, else
+    --campaign, else the one whose player_logs/ holds --player-log, else
     DEFAULT_CAMPAIGN. Raises ValueError when they disagree: a party log
     played with another campaign's party would be replayed onto the wrong
     characters, and point to encounters that campaign doesn't have."""

@@ -391,7 +391,7 @@ the map:
   right.
 - **Width** / **Height** at the top size the map, in 5-foot cells.
 
-**Save** keeps the map in `combat/campaigns/<Campaign>/Maps/<encounter
+**Save** keeps the map in `campaigns/<Campaign>/maps/<encounter
 id>.json`. A fight that starts plays on it, everyone where the map says.
 Saving the map of the encounter that's open changes its fight too: before
 it starts, it's the map it starts on; during it, it's one undo step, and

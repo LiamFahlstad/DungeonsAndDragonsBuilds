@@ -1,11 +1,11 @@
 # Grim's Castle — Cheat Sheet
 
 Run from the repo root. Everything for this campaign lives in
-`combat/campaigns/grims_castle/`:
+`campaigns/grims_castle/`:
 
 - `encounters.py`: the encounters (format: [../ENCOUNTERS.md](../ENCOUNTERS.md)).
   Its party is empty, since there are no character sheets yet.
-- `CombatLogs/<encounter id>.json`: one log per encounter, an empty `{}` until
+- `combat_logs/<encounter id>.json`: one log per encounter, an empty `{}` until
   the encounter is opened, which sets it up from `encounters.py`.
 
 The four placeholder players (Player 1–4) join each encounter as allies, so the

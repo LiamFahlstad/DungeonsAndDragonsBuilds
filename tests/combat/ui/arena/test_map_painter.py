@@ -57,7 +57,7 @@ def _window(tmp_path) -> CombatAppQt:
     ui = CombatAppQt(
         [],
         [],
-        combat_log_dir=tmp_path / "CombatLogs",
+        combat_log_dir=tmp_path / "combat_logs",
         scenario_name=None,
         scenarios=[CAVE, BRIDGE],
     )
@@ -73,7 +73,7 @@ def _cave_map(tmp_path) -> MapDesign:
         {"Pirate": Cell(3, 4), "Tiger": Cell(8, 2)},
     )
     design.settings.terrain.put(Cell(5, 5), Spot(ground=Ground.WALL))
-    write_map(map_path(tmp_path / "CombatLogs", "cave"), design)
+    write_map(map_path(tmp_path / "combat_logs", "cave"), design)
     return design
 
 
@@ -291,7 +291,7 @@ def test_saving_puts_the_map_beside_the_logs(tmp_path, monkeypatch):
     dialog = open_dialog(monkeypatch, ui._show_map_painter)
     dialog.paint([Cell(4, 4)])
     dialog.save_and_close()
-    design = read_map(tmp_path / "Maps" / "cave.json")
+    design = read_map(tmp_path / "maps" / "cave.json")
     assert design is not None and design.settings.terrain.blocks(Cell(4, 4))
 
 
@@ -308,7 +308,7 @@ def test_a_fight_starts_on_its_painted_map(tmp_path):
     # Painted again later: a fight continued keeps the map it started on.
     changed = design.copy()
     changed.settings.width = 20
-    write_map(map_path(tmp_path / "CombatLogs", "cave"), changed)
+    write_map(map_path(tmp_path / "combat_logs", "cave"), changed)
     again = _window(tmp_path)
     again._load_encounter(CAVE, restart=False)
     assert again.phase == "COMBAT"
@@ -317,7 +317,7 @@ def test_a_fight_starts_on_its_painted_map(tmp_path):
 
 def _break_map(tmp_path):
     """The Cave's map file with a height that isn't a whole number."""
-    path = map_path(tmp_path / "CombatLogs", "cave")
+    path = map_path(tmp_path / "combat_logs", "cave")
     data = read_json(path)
     data["arena"]["terrain"]["cells"][0]["height"] = 2.5
     write_json(path, data)
@@ -329,7 +329,7 @@ def test_a_bad_map_file_stops_a_log_loading_before_anything_changes(tmp_path):
     before = [c["name"] for c in ui.characters]
     phase, settings = ui.phase, ui.arena_settings
     # Not yet started, so it would play on the painted map.
-    path = tmp_path / "CombatLogs" / "bridge.json"
+    path = tmp_path / "combat_logs" / "bridge.json"
     write_json(path, {"encounter": "cave", "combatants": [], "players": []})
     _break_map(tmp_path)
     with pytest.raises(ValueError, match="cave.json: Map cell"):
@@ -402,7 +402,7 @@ def test_the_hover_names_what_is_painted(tmp_path):
 def test_the_target_label_says_when_a_target_is_obscured(tmp_path):
     design = _cave_map(tmp_path)
     design.settings.terrain.put(Cell(3, 4), Spot(light=Light.DARK))
-    write_map(map_path(tmp_path / "CombatLogs", "cave"), design)
+    write_map(map_path(tmp_path / "combat_logs", "cave"), design)
     ui = _fight(tmp_path)
     pirate, tiger = _named(ui, "Pirate"), _named(ui, "Tiger")
     ui._select_character(tiger)
@@ -422,7 +422,7 @@ def test_a_hazard_is_a_reminder_on_entering_and_at_a_turn_start(tmp_path):
     design.settings.terrain.put(
         Cell(6, 2), Spot(thing=MapObject("Campfire", hazard=True))
     )
-    write_map(map_path(tmp_path / "CombatLogs", "cave"), design)
+    write_map(map_path(tmp_path / "combat_logs", "cave"), design)
     ui = _fight(tmp_path)
     tiger = _named(ui, "Tiger")
     ui._move_combatant(tiger, Cell(6, 2))

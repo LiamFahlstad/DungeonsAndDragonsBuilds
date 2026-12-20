@@ -1,7 +1,7 @@
 """Drive the real combat UI (CombatAppQt) the way a GM would and record what goes wrong.
 
 A `Session` opens an encounter as run_combat_simulator.py does, but on a temp copy of its log
-(never a campaign's CombatLogs/ or PlayerLogs/), and records, each with the step it happened in
+(never a campaign's combat_logs/ or player_logs/), and records, each with the step it happened in
 and the Python stack that caused it:
   - every Qt console message (style sheet, font, geometry warnings ...), once per text,
   - every Python warning and every exception raised in a Qt callback,
@@ -159,7 +159,7 @@ class Session:
         return True  # the report shows it; the probe's caller still gets s.report()
 
     def _open(self, name: str | None) -> None:
-        import combat.encounters.campaigns as Scenarios
+        import campaigns as Scenarios
         from combat.combat_ui_qt import CombatAppQt
         from combat.combat_ui_qt.styles import QSS
         from combat.encounters.config import resolve_players
@@ -178,9 +178,9 @@ class Session:
         party = campaign.players()
         sheets = {cs.character_name: cs for cs in party}
         temp = Path(tempfile.mkdtemp(prefix="dnd-combat-explore-"))
-        logs = temp / "CombatLogs"
+        logs = temp / "combat_logs"
         self.log_path = scenario_log_path(logs, name)
-        self.player_log_path = temp / "PlayerLogs" / "party.json" if self.player_log else None
+        self.player_log_path = temp / "player_logs" / "party.json" if self.player_log else None
         if self.player_log_path is not None:
             self.player_log_path.parent.mkdir(parents=True)
         prepare_log(
@@ -674,7 +674,7 @@ def main() -> None:
     sub.add_parser("scenarios", help="list the scenarios, by campaign")
     args = parser.parse_args()
 
-    import combat.encounters.campaigns as Scenarios
+    import campaigns as Scenarios
 
     if args.command == "scenarios":
         for name, campaign in Scenarios.CAMPAIGNS.items():

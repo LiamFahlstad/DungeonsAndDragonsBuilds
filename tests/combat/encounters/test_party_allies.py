@@ -10,7 +10,7 @@ from PyQt6.QtWidgets import QLineEdit, QPushButton
 
 import combat.encounters.party_allies as PartyAllies
 import combat.logs.player_log as PlayerLog
-import combat.encounters.campaigns as Scenarios
+import campaigns as Scenarios
 from combat.combat_ui_qt import CombatAppQt
 from combat.combat_ui_qt.rest import short_rest_dialog
 from combat.definitions import Action
@@ -120,12 +120,12 @@ def _played(tmp_path: Path, name: str, **greypaw) -> dict:
     `greypaw` says (an 11 HP wolf)."""
     char = {"name": "Greypaw", "hp": 11, "max_hp": 11, "conditions": []}
     char.update(greypaw)
-    path = tmp_path / "CombatLogs" / f"{name}.json"
+    path = tmp_path / "combat_logs" / f"{name}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"combatants": [char]}), encoding="utf-8")
     return {
         "type": PlayerLog.SessionType.ENCOUNTER,
-        "log": f"../CombatLogs/{name}.json",
+        "log": f"../combat_logs/{name}.json",
     }
 
 
@@ -135,7 +135,7 @@ def _short_rest(heal: int) -> dict:
 
 
 def _state(tmp_path, sessions, skip=None):
-    log = tmp_path / "PlayerLogs" / "main_party.json"
+    log = tmp_path / "player_logs" / "main_party.json"
     return PartyAllies.ally_state("Greypaw", sessions, log, skip_log=skip)
 
 
@@ -153,7 +153,7 @@ def test_an_ally_is_as_the_last_fight_left_it(tmp_path):
     ]
     assert _state(tmp_path, sessions) == {"hp": 5, "conditions": ["Prone", "Poisoned"]}
     # Not counting the encounter being opened.
-    assert _state(tmp_path, sessions, skip="../CombatLogs/two.json") == {
+    assert _state(tmp_path, sessions, skip="../combat_logs/two.json") == {
         "hp": 3,
         "conditions": [],
     }
@@ -219,8 +219,8 @@ def _ui(tmp_path) -> CombatAppQt:
     ui = CombatAppQt(
         [],
         [],
-        combat_log_dir=tmp_path / "CombatLogs",
-        player_log_path=str(tmp_path / "PlayerLogs" / "main_party.json"),
+        combat_log_dir=tmp_path / "combat_logs",
+        player_log_path=str(tmp_path / "player_logs" / "main_party.json"),
         scenarios=[DEN, LAIR],
         party_allies=PARTY.allies,
     )
@@ -310,8 +310,8 @@ def test_between_encounters_and_a_short_rest_have_the_allies(tmp_path):
 # ---------------------------------------------------------------------------
 # Which campaign a player log belongs to
 
-TIME_LOOP_LOG = "combat/campaigns/time_loop_pr/PlayerLogs/main_party.json"
-CURSE_LOG = "combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json"
+TIME_LOOP_LOG = "campaigns/time_loop_pr/player_logs/main_party.json"
+CURSE_LOG = "campaigns/curse_of_the_lich/player_logs/main_party.json"
 
 
 def test_a_player_log_picks_its_campaign():

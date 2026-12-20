@@ -122,8 +122,8 @@ def _played(tmp_path, summons: list[dict], *, long_rest_after: bool) -> tuple:
     the next encounter's log path, and how the carry-over reads that
     encounter's log: with its summons as it left them, as
     Definitions.read_log rebuilds them)."""
-    player_log = tmp_path / "PlayerLogs" / "main_party.json"
-    logs = tmp_path / "CombatLogs"
+    player_log = tmp_path / "player_logs" / "main_party.json"
+    logs = tmp_path / "combat_logs"
     logs.mkdir()
     den = logs / "den.json"
     den.write_text("{}", encoding="utf-8")

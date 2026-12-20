@@ -156,7 +156,7 @@ def player_log_history(player_log_path: str | Path) -> dict:
 
 def compute_player_log_stats(player_log_data: dict) -> dict[str, dict]:
     """Aggregate lifetime stats per character name from every session in a
-    player log dict (as loaded from a combat/campaigns/<Campaign>/PlayerLogs/*.json file). Mirrors
+    player log dict (as loaded from a campaigns/<Campaign>/player_logs/*.json file). Mirrors
     the forward-apply logic in logging_mixin.py's _apply_replay_action, but
     accumulates into plain stat dicts instead of mutating character objects.
     What a source is credited with comes from credit_source, as there."""
