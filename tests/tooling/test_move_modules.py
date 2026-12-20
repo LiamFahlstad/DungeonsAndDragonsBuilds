@@ -245,6 +245,56 @@ def test_a_merged_part_keeps_the_decorators_of_its_first_class(tmp_path):
     )
 
 
+def test_a_merge_takes_a_source_with_uncommitted_edits_when_allowed(tmp_path):
+    root = make_repo(tmp_path / "repo", {"a.py": "A = 1\n", "b.py": "B = 1\n"})
+    (root / "b.py").write_text("B = 2\n", encoding="utf-8", newline="\n")
+    result = run_step(
+        root, {"moves": {"a.py": "ab.py", "b.py": "ab.py"}}, "--allow-dirty"
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "B = 2" in read(root, "ab.py")
+    assert not (root / "b.py").exists()
+
+
+def test_an_import_inside_a_function_does_not_cover_a_module_level_one(tmp_path):
+    """`x_features` at module level and `x` inside one function merge into `x`: the
+    module-level import stays, for the other functions."""
+    root = make_repo(
+        tmp_path / "repo",
+        {
+            "p/x_features.py": "F = 1\n",
+            "p/x.py": "L = 1\n",
+            "t.py": (
+                "from p import x_features\n\n\n"
+                "def one():\n    from p import x\n\n    return x.L\n\n\n"
+                "def two():\n    return x_features.F\n"
+            ),
+        },
+    )
+    result = run_step(
+        root, {"moves": {"p/x_features.py": "q/x.py", "p/x.py": "q/x.py"}}
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    text = read(root, "t.py")
+    assert text.startswith("from q import x\n"), text
+    assert "return x.F" in text
+
+
+def test_a_merge_whose_parts_import_one_name_from_two_places_stops(tmp_path):
+    root = make_repo(
+        tmp_path / "repo",
+        {
+            "f.py": "class Spells:\n    pass\n",
+            "lib.py": "",
+            "a.py": "from f import Spells\n\nA = Spells()\n",
+            "b.py": "import lib as Spells\n\nB = Spells\n",
+        },
+    )
+    result = run_step(root, {"moves": {"a.py": "ab.py", "b.py": "ab.py"}})
+    assert result.returncode == 1
+    assert "`Spells` is imported as f.Spells and lib" in result.stdout
+
+
 def test_merged_modules_become_one_without_importing_themselves(tmp_path):
     root = make_repo(
         tmp_path / "repo",

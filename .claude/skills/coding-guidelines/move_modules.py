@@ -652,27 +652,57 @@ class ReferenceAnalysis:
         self, name: str, node: cst.CSTNode, module: str
     ) -> bool:
         """Does another import in the file bind `name` to `module` (as it is after the
-        move)? Two modules merged into one: `goliath` and `goliath_features` both
-        become `goliath`, which the file imports already."""
-        for scope in self.scopes:
-            for assignment in scope.assignments[name]:
-                other = assignment.node if isinstance(assignment, Assignment) else None
-                if other is None or other is node:
-                    continue
-                if isinstance(other, cst.ImportFrom) and not isinstance(
-                    other.names, cst.ImportStar
-                ):
-                    absolute = self._absolute(other)
-                    for alias in other.names:
-                        full = f"{absolute}.{get_full_name_for_node(alias.name)}"
-                        bound = (
-                            alias.asname.name.value
-                            if alias.asname and isinstance(alias.asname.name, cst.Name)
-                            else get_full_name_for_node(alias.name)
-                        )
-                        if bound == name and self.plan.new_module(full) == module:
-                            return True
+        move), where `node`'s uses see it: in its scope or one around it? Two modules
+        merged into one: `goliath` and `goliath_features` both become `goliath`, which
+        the file imports already. An import inside one function covers no other."""
+        visible = self._scope_chain(node)
+        return any(
+            assignment.scope in visible
+            and self._binds_to_module(assignment, name, module)
+            for scope in self.scopes
+            for assignment in scope.assignments[name]
+            if not (isinstance(assignment, Assignment) and assignment.node is node)
+        )
+
+    def _binds_only_module_elsewhere(
+        self, name: str, node: cst.CSTNode, module: str
+    ) -> bool:
+        """Is every other binding of `name` in the file an import of `module` (as it is
+        after the move)? Then `name` naming `module` too is no clash."""
+        return all(
+            self._binds_to_module(assignment, name, module)
+            for scope in self.scopes
+            for assignment in scope.assignments[name]
+            if not (isinstance(assignment, Assignment) and assignment.node is node)
+        )
+
+    def _binds_to_module(self, assignment, name: str, module: str) -> bool:
+        """Is `assignment` a `from M import x` that binds `name` to `module`?"""
+        other = assignment.node if isinstance(assignment, Assignment) else None
+        if not isinstance(other, cst.ImportFrom) or isinstance(
+            other.names, cst.ImportStar
+        ):
+            return False
+        absolute = self._absolute(other)
+        for alias in other.names:
+            full = f"{absolute}.{get_full_name_for_node(alias.name)}"
+            bound = (
+                alias.asname.name.value
+                if alias.asname and isinstance(alias.asname.name, cst.Name)
+                else get_full_name_for_node(alias.name)
+            )
+            if bound == name and self.plan.new_module(full) == module:
+                return True
         return False
+
+    def _scope_chain(self, node: cst.CSTNode) -> list:
+        """The scope `node` binds its names in, and every scope around it."""
+        chain = []
+        scope = self.bindings[node][0].scope if self.bindings[node] else None
+        while scope is not None and scope not in chain:
+            chain.append(scope)
+            scope = scope.parent
+        return chain
 
     def _imports_from(self, node: cst.CSTNode, name: str, home: str) -> bool:
         """Is `node` a `from M import name` whose name lives in `home` after the move?"""
@@ -827,7 +857,11 @@ class ReferenceAnalysis:
                             if isinstance(use, cst.Name):
                                 self.rewrites.expressions[use] = cst.Name(new_name)
                         continue
-                    if self._binds_elsewhere(new_name, node):
+                    if self._binds_elsewhere(
+                        new_name, node
+                    ) and not self._binds_only_module_elsewhere(
+                        new_name, node, new_full
+                    ):
                         self.rewrites.conflicts.append(
                             f"`{name}` becomes `{new_name}`, a name this file already uses"
                         )
@@ -1221,13 +1255,16 @@ def merge_texts(path: str, parts: list[tuple[str, str]]) -> tuple[str, list[str]
                     f"{path}: `{name}` is defined in {defined[name]} and {old_path}"
                 )
             defined[name] = old_path
-    imported_names: set[str] = set()
+    imported: dict[str, str] = {}  # name -> what it names
     unique_imports = []
     for line in dict.fromkeys(imports):
         unique_imports.append(line)
-        for alias in _names_bound(line):
-            imported_names.add(alias)
-    for name in sorted(imported_names & set(defined)):
+        for name, source in _bindings(line):
+            if imported.setdefault(name, source) != source:
+                conflicts.append(
+                    f"{path}: `{name}` is imported as {imported[name]} and {source}"
+                )
+    for name in sorted(set(imported) & set(defined)):
         conflicts.append(f"{path}: `{name}` is imported and defined")
     text = ""
     if docstrings:
@@ -1240,12 +1277,21 @@ def merge_texts(path: str, parts: list[tuple[str, str]]) -> tuple[str, list[str]
     return text, conflicts
 
 
-def _names_bound(import_line: str) -> list[str]:
+def _bindings(import_line: str) -> list[tuple[str, str]]:
+    """(name, what it names) for each name an import line binds."""
     statement = ast.parse(import_line).body[0]
     if isinstance(statement, ast.Import):
-        return [a.asname or a.name.split(".")[0] for a in statement.names]
+        return [
+            (
+                (a.asname, a.name)
+                if a.asname
+                else (a.name.split(".")[0], a.name.split(".")[0])
+            )
+            for a in statement.names
+        ]
     assert isinstance(statement, ast.ImportFrom)
-    return [a.asname or a.name for a in statement.names]
+    module = "." * statement.level + (statement.module or "")
+    return [(a.asname or a.name, f"{module}.{a.name}") for a in statement.names]
 
 
 _worker_plan: Plan | None = None
@@ -1576,7 +1622,9 @@ def _move_files(root: Path, plan: Plan, tracked: set[str]) -> None:
         if old == new or not (root / old).exists():
             continue
         if old in merged_rest or old in plan.removed:
-            _git(root, "rm", "-q", "--", old)
+            # Forced: its text, uncommitted edits included, is in the merged result
+            # already (--allow-dirty), and git refuses to remove an edited file.
+            _git(root, "rm", "-q", "-f", "--", old)
             continue
         (root / new).parent.mkdir(parents=True, exist_ok=True)
         if old in tracked:
@@ -1595,7 +1643,7 @@ def _move_files(root: Path, plan: Plan, tracked: set[str]) -> None:
             shutil.move(str(root / old), str(root / new))
     for path in plan.removed:
         if (root / path).exists():
-            _git(root, "rm", "-q", "--", path)
+            _git(root, "rm", "-q", "-f", "--", path)
 
 
 def _remove_empty_folders(root: Path, plan: Plan) -> None:
