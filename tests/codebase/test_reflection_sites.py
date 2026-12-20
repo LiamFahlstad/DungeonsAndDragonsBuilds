@@ -43,14 +43,7 @@ SKIPPED = ("combat/tools/",)
 KINDS = ("stays: ", "phase ")
 
 # (file, dotted scope, probed name): why it's there.
-PROBES: dict[tuple[str, str, str], str] = {
-    # Generic by design.
-    (
-        "content/spells/spell_class_converter.py",
-        "with_class_member",
-        "decorator_list",
-    ): ("stays: an AST node of any kind; only some have decorators"),
-}
+PROBES: dict[tuple[str, str, str], str] = {}
 
 
 def _probes_in(tree: ast.AST) -> set[tuple[str, str]]:

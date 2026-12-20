@@ -500,7 +500,7 @@ relocate() takes the walker's 'before' (who_is_in) before drag() runs, and drag(
 ### DI-161 · SpellClassConverter's _IMPORTS has no gate names (CombatGates, CreatureType), so effects.py add can't write a gated effect into a module that doesn't import them yet
 - **Status:** open
 - **Area:** spell-combat-effects
-- **Where:** `content/spells/spell_class_converter.py (_IMPORTS)`
+- **Where:** `tools/spell_class_converter.py (_IMPORTS)`
 
 Same gap as DI-070 had for modifier names. Writing Mass Polymorph's effect (gates=CombatGates(creature_types=...)) into Level9.py failed with NameError: CombatGates; add rolled itself back, and the import had to be added by hand before rerunning add. Fix: add CombatGates and CreatureType (combat_effects.gates) to the names the converter imports when an effect uses them.
 
@@ -1096,7 +1096,7 @@ Both dnd2024 and dnd5e records for Shield end their casting_time at 'targeted by
 ### DI-065 · 2014 spell records' "ritual": true is ignored, so 2014-only ritual spells don't show as rituals
 - **Status:** fixed · 2026-11-09 · uncommitted
 - **Area:** character-engine-dev
-- **Where:** `content/spells/spell_factory/data_spell.py`, `content/spells/spell_class_converter.py`
+- **Where:** `content/spells/spell_factory/data_spell.py`, `tools/spell_class_converter.py`
 
 33 records in spells_dnd5e.json have "ritual": true but a casting time without 'or Ritual' (the 2014 card puts it after the name). Spell.is_ritual reads only the casting time (CastingTime.ritual), so a 2014-only ritual spell (one no 2024/aidedd record overrides) loses the Ritual tag on cards and in the combat UI; the converter's _IGNORED_KEYS drops the key with the comment that the casting time says it too, which is wrong for these. Fix: DataSpell.casting_time_spec sets ritual=True when the record's key does, and the converter keeps it (CastingTime(..., ritual=True)); expect snapshot changes for builds with such spells.
 
@@ -1153,7 +1153,7 @@ Plan step 3.3 gave CombatCondition a modifiers tuple (combat_effects/modifiers.p
 ### DI-070 · SpellClassConverter's _IMPORTS has no modifier names (D20Bonus, D20Test, ArmorClass, ...), so spell_mechanics.py add can't write a badge with modifiers into a module that doesn't import them yet
 - **Status:** fixed · 2026-11-20 · uncommitted
 - **Area:** spell-mechanics
-- **Where:** `content/spells/spell_class_converter.py:80 _IMPORTS`
+- **Where:** `tools/spell_class_converter.py:80 _IMPORTS`
 
 Plan step 3.3: CombatCondition.modifiers holds combat_effects.modifiers types. source_of() writes them (CombatCondition('Bless', modifiers=(D20Bonus(...),))), but module_with() only adds imports for names in _IMPORTS, so a module without 'from combat_effects.modifiers import ...' gets no import and add's fresh-import check fails. Level1.py has the import by hand (Bless, Shield of Faith). Fix: add the CombatModifiers names (ArmorClass, AttacksAgainst, AutoFail, D20Bonus, D20Mode, D20Test, Resistance, RollMode, ...) to _IMPORTS, and a rubric line for modifiers in the spell-mechanics skill.
 

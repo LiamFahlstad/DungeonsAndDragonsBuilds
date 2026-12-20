@@ -227,5 +227,5 @@ __marimo__/
 # session and are never committed.
 combat/campaigns/*/CombatLogs/
 combat/campaigns/*/PlayerLogs/
-# Scratch output of content/features/feature_generation/generate_features.py
-content/features/feature_generation/Output.py
+# Scratch output of tools/generate_features/generate_features.py
+tools/generate_features/Output.py

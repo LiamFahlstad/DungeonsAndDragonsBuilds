@@ -36,7 +36,7 @@ for name in sorted(F.spell_names()):
 EOF
 ```
 
-A spell listed with no class is one scraped since: convert it first (`python -m content.spells.spell_class_converter --name "<spell>"`), then write its property. Skip spells that already have one unless asked to redo them.
+A spell listed with no class is one scraped since: convert it first (`python -m tools.spell_class_converter --name "<spell>"`), then write its property. Skip spells that already have one unless asked to redo them.
 
 ## 2. Read the source text — and check it's whole
 

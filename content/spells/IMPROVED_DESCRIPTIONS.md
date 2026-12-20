@@ -24,7 +24,7 @@ Every spell is a Python class in `content/spells/spell_classes/`
 the factory uses instead of the JSON. A spell's improved description is its
 class's `improved_description` property, written with the blocks as Python
 (`Facts(...)`, `Option(...)`).
-`python -m content.spells.spell_class_converter --name <spell>` turns a
+`python -m tools.spell_class_converter --name <spell>` turns a
 spell's JSON into its class.
 
 ## Format

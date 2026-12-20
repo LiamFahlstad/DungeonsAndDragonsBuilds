@@ -28,7 +28,7 @@ What has a fixed set of values is an enum (the school, the classes), and
 the casting time, range, components and duration are the dataclasses of
 spell_fields.py, which write the card's text back in the 2024 wording.
 
-content/spells/spell_class_converter.py writes such a class from a
+tools/spell_class_converter.py writes such a class from a
 spell's scraped JSON record; from then on the class is the spell's one
 source, edited by hand.
 """

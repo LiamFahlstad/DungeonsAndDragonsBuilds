@@ -3,7 +3,7 @@ content/species/ (species_builder.py, and each species/*.py module: its
 feature classes, then the builder that assembles them).
 
 Expected values come from the species rules text reproduced in
-content/species/species.txt (2024 Player's Handbook for the "common"
+SourceTexts/SpeciesTexts/species.txt (2024 Player's Handbook for the "common"
 species, Eberron: Heroes of Eberron for Changeling/Kalashtar/Khoravar/Shifter/
 Warforged, Ravenloft: The Horrors Within for Dhampir/Hexblood/Lupin/Reborn, and
 the "WARCRAFT SPECIES (World of Warcraft)" section for Dracthyr, Draenei, Dwarf
@@ -1712,7 +1712,9 @@ SOURCE_BY_SECTION = {
     section.casefold(): Sourcebook(source)
     for section, source in re.findall(
         r"^Home » Species » (.+)\nSource: (.+)$",
-        (SPECIES_DIR / "species.txt").read_text(encoding="utf-8"),
+        (REPO_ROOT / "SourceTexts" / "SpeciesTexts" / "species.txt").read_text(
+            encoding="utf-8"
+        ),
         flags=re.MULTILINE,
     )
 }

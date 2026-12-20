@@ -1541,7 +1541,7 @@ refers to the checks in section 4.
     `player_log_file`, `_grid_layout`, ...) and the cross-mixin methods
     (`_log_event`, ...) with types. Every mixin inherits it. That's the
     standard way for a mixin to declare what it needs from its host.
-  - **`content/features/feature_generation/Output.py`:** delete it, or
+  - **`tools/generate_features/Output.py`:** delete it, or
     exclude it from checking (Decision 6).
   - **Root `pyrightconfig.json`** (standard mode; excludes `Output`,
     `SourceTexts`, `.claude` and `Scrapers` if out of scope).

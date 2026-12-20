@@ -11,7 +11,7 @@ a saved fight) asks ClassSpell.named("Fireball"), or ClassSpell.find()
 for None when there is no class; ClassSpell.all_classes() lists them.
 SpellFactory uses the class instead of the spell's JSON record.
 
-Written by content/spells/spell_class_converter.py from each
+Written by tools/spell_class_converter.py from each
 module's SPELLS list; a module it doesn't know is not listed. A class
 added by hand goes in its module's SPELLS list, and then here (the
 converter's package_init(); a test checks this file is current)."""

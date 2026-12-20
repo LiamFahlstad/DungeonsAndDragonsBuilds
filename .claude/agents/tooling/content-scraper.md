@@ -56,7 +56,7 @@ If you add a fourth spell source or a new content type with a similar multi-sour
 
 ```python
 from content.spells.spell_factory import SpellFactory
-from content.spells.spell_class_converter import class_name
+from tools.spell_class_converter import class_name
 cache = SpellFactory._load_json()
 by_class = {}
 for name in cache:
@@ -91,9 +91,9 @@ Spell data flows through three independent JSON files, merged at read time — t
 
 `content/spells/spell_factory/` (the `SpellFactory` class, in `factory.py`) merges these **whole-record** (never per-field) in that priority order — for a given spell name, the entire record from the highest-priority source that has it wins outright; lower-priority sources only fill in spells missing from every higher one. `SpellFactory.all_spells()` / `.create()` / `.spell_names()` are the stable public API other code depends on — don't change their shape when touching the merge.
 
-**A newly scraped spell is code once it has a class:** run `python -m content.spells.spell_class_converter --name "<spell>"` (repeatable; the bare script path fails with ModuleNotFoundError). The rest of the codebase refers to spells only as classes (`Spells.Fireball`), and spell lists (`content/spells/lists.py`, e.g. `lists.CLERIC[1]`) read each class's own rules, so there is nothing to regenerate.
+**A newly scraped spell is code once it has a class:** run `python -m tools.spell_class_converter --name "<spell>"` (repeatable; the bare script path fails with ModuleNotFoundError). The rest of the codebase refers to spells only as classes (`Spells.Fireball`), and spell lists (`content/spells/lists.py`, e.g. `lists.CLERIC[1]`) read each class's own rules, so there is nothing to regenerate.
 
-**A spell with a class in `content/spells/spell_classes/` doesn't read its record any more**: the class keeps the text it was converted from, and is stamped with a hash of that record (`converted_from`). After a re-scrape, run `python -m content.spells.spell_class_converter --drift`: it lists every class whose record changed and how its rules now differ (`tests/content/spells/test_classes.py::test_no_class_has_drifted_from_its_record` fails until then). Don't edit the classes yourself: report the list, so the change is merged by hand and then stamped with `--accept <spell>`.
+**A spell with a class in `content/spells/spell_classes/` doesn't read its record any more**: the class keeps the text it was converted from, and is stamped with a hash of that record (`converted_from`). After a re-scrape, run `python -m tools.spell_class_converter --drift`: it lists every class whose record changed and how its rules now differ (`tests/content/spells/test_classes.py::test_no_class_has_drifted_from_its_record` fails until then). Don't edit the classes yourself: report the list, so the change is merged by hand and then stamped with `--accept <spell>`.
 
 - Keep the `to_dict()` / `print_info()` / `write_to_file()` trio on every parser class so downstream code can treat all scraper classes uniformly.
 - Non-spell scrapers write to whatever data file downstream code consumes (e.g. `content/classes/warlock/invocations/invocation_names.py`) — check how the existing scraper for that content type serializes before inventing a new format.

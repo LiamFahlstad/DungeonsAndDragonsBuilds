@@ -12,13 +12,13 @@ the JSON. The scraped source record stays, as the fallback the class
 replaces and what a re-scrape is compared against.
 
 Usage (from the repo root):
-    python -m content.spells.spell_class_converter --name Fireball --name "Magic Missile"
-    python -m content.spells.spell_class_converter --described   # every spell with combat effects
-    python -m content.spells.spell_class_converter --level 3     # every level 3 spell
-    python -m content.spells.spell_class_converter --all
+    python -m tools.spell_class_converter --name Fireball --name "Magic Missile"
+    python -m tools.spell_class_converter --described   # every spell with combat effects
+    python -m tools.spell_class_converter --level 3     # every level 3 spell
+    python -m tools.spell_class_converter --all
     ... --dry-run     # print the classes, write nothing
-    python -m content.spells.spell_class_converter --drift   # after a re-scrape
-    python -m content.spells.spell_class_converter --accept Fireball   # once merged
+    python -m tools.spell_class_converter --drift   # after a re-scrape
+    python -m tools.spell_class_converter --accept Fireball   # once merged
 
 Each class is stamped with the scraped record it was written from
 (`converted_from`, a hash of the record). A re-scrape that changes the
@@ -55,7 +55,7 @@ from typing import Callable, Optional
 
 import attr
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
@@ -539,7 +539,7 @@ def _module_docstring(level: int) -> str:
     return (
         f'"""{what} as classes (engine/spells/class_spell.py),\n'
         "which SpellFactory uses instead of their JSON records. Written by\n"
-        "content/spells/spell_class_converter.py; edit them by hand from\n"
+        "tools/spell_class_converter.py; edit them by hand from\n"
         'then on: each class is its spell\'s one source."""\n'
     )
 
@@ -673,7 +673,7 @@ def package_init() -> str:
         'a saved fight) asks ClassSpell.named("Fireball"), or ClassSpell.find()\n'
         "for None when there is no class; ClassSpell.all_classes() lists them.\n"
         "SpellFactory uses the class instead of the spell's JSON record.\n\n"
-        "Written by content/spells/spell_class_converter.py from each\n"
+        "Written by tools/spell_class_converter.py from each\n"
         "module's SPELLS list; a module it doesn't know is not listed. A class\n"
         "added by hand goes in its module's SPELLS list, and then here (the\n"
         'converter\'s package_init(); a test checks this file is current)."""\n\n'

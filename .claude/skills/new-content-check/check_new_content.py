@@ -287,14 +287,14 @@ class LocalIndex:
             return self.subclass_code(entry), rel(text) if text.exists() else None
         if category == "species":
             code = REPO_ROOT / f"content/species/{snake(name)}.py"
-            text = "content/species/species.txt"
+            text = "SourceTexts/SpeciesTexts/species.txt"
             return rel(code) if code.exists() else None, (
                 text if name in self.lines(text) else None
             )
         if category == "feats":
             texts = (
-                "content/features/origin_feats.txt",
-                "content/features/general_feats.txt",
+                "SourceTexts/FeatTexts/origin_feats.txt",
+                "SourceTexts/FeatTexts/general_feats.txt",
             )
             text = next((t for t in texts if name in self.lines(t)), None)
             return self.feat_classes.get(camel(name).lower()), text

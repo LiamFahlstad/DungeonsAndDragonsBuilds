@@ -11,7 +11,7 @@ Usage (from the repo root):
 Features carry usage_tags=[...] in their __init__ call (found here by parsing the code, not
 importing it). Every spell is a class (content/spells/spell_classes) and carries them in
 its SpellRules(usage_tags=...). A spell scraped since, a record with no class yet, has none: convert
-it first (python -m content.spells.spell_class_converter --name "<spell>"), then tag its
+it first (python -m tools.spell_class_converter --name "<spell>"), then tag its
 class. This tool resolves the same choice as SpellFactory, so "untagged" means "renders with no
 chips".
 """
@@ -230,7 +230,7 @@ def cmd_set_spell(args) -> int:
         )
     else:
         print(
-            f"{args.name} has no class yet: python -m content.spells.spell_class_converter"
+            f"{args.name} has no class yet: python -m tools.spell_class_converter"
             f' --name "{args.name}", then edit usage_tags in its SpellRules'
         )
     return 1

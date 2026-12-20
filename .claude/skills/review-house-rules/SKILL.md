@@ -13,7 +13,7 @@ description: Review a change (working tree, staged, a branch or a subagent's out
 python .claude/skills/review-house-rules/check_diff.py                 # working tree + untracked vs HEAD
 python .claude/skills/review-house-rules/check_diff.py --staged        # what is about to be committed
 python .claude/skills/review-house-rules/check_diff.py --base main     # a whole branch
-python .claude/skills/review-house-rules/check_diff.py content/features/   # limit to paths
+python .claude/skills/review-house-rules/check_diff.py content/classes/   # limit to paths
 ```
 
 It checks **added lines only**, because old code that breaks a rule is not precedent and not this change's fault. It prints `path:line [check] message` per finding, then the commands the changed files call for (tests, `snapshot_diff.py`, `tag_report.py check`, `check_monster.py`, config tests, memory curation, screenshots). **Run those commands too**: a review that didn't run them hasn't checked behaviour.

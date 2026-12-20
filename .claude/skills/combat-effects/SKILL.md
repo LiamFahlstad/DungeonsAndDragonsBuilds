@@ -76,7 +76,7 @@ is "not described yet" and is read from its text.
 
 **Every spell is a class** (since 2026-11-09). A spell scraped since, a
 record with no class yet, isn't converted by hand: `add` turns it into a
-class (with `content/spells/spell_class_converter.py`, which checks
+class (with `tools/spell_class_converter.py`, which checks
 the class says what the record said) and gives it your effects. One the
 converter can't write (a malformed record) is refused, and `todo` says why;
 its record wants a scraper fix. There is no JSON for combat effects any

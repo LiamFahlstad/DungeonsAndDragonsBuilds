@@ -71,6 +71,9 @@ LAYER_OF = {
     "run_item_sheets": "apps",
     "run_monster_sheets": "apps",
     "scrapers": "apps",
+    "tools": "apps",
+    # Dev scripts, on their way to tools/ (Step 8).
+    "combat.tools": "apps",
     "tests": "apps",
 }
 

@@ -175,8 +175,8 @@ Hand-made monsters go in `content/monsters/cr_<x>/monsters_homebrew.py`.
 | `python -m scrapers.dnd2024_spell_scraper` | `content/spells/spells_dnd2024.json` |
 | `python -m scrapers.dnd5e_spell_scraper` | `content/spells/spells_dnd5e.json` |
 | `python -m scrapers.aidedd_spell_scraper` | `content/spells/spells_aidedd.json` (for names already in the two files above) |
-| `python -m content.spells.spell_class_converter --name <spell>` (or `--described`, `--level N`, `--all`; `--dry-run`) | Turns spells' JSON into classes in `content/spells/spell_classes/`, which the factory then uses; checks each against its JSON. Every spell is a class: this is for a spell scraped since. Skips spells that have a class |
-| `python -m content.spells.spell_class_converter --drift` | **Run after any spell re-scrape.** Lists spell classes whose scraped record changed since they were converted, and how their rules now differ; merge by hand, then `--accept <spell>` (repeatable) re-stamps the class |
+| `python -m tools.spell_class_converter --name <spell>` (or `--described`, `--level N`, `--all`; `--dry-run`) | Turns spells' JSON into classes in `content/spells/spell_classes/`, which the factory then uses; checks each against its JSON. Every spell is a class: this is for a spell scraped since. Skips spells that have a class |
+| `python -m tools.spell_class_converter --drift` | **Run after any spell re-scrape.** Lists spell classes whose scraped record changed since they were converted, and how their rules now differ; merge by hand, then `--accept <spell>` (repeatable) re-stamps the class |
 | `python presentation/spell_compendium.py` | `content/spells/AllSpells.html` (every spell, grouped by level) |
 
 **Source texts & handouts**

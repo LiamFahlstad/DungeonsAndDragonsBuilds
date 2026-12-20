@@ -1,7 +1,7 @@
 """Spells written as classes (engine/spells/class_spell.py,
 content/spells/spell_classes), which SpellFactory uses instead of a
 spell's JSON record, and the converter that writes them from the JSON
-(content/spells/spell_class_converter.py).
+(tools/spell_class_converter.py).
 
 What a class must say comes from its JSON record (the converter's own check)
 and from the rules (tests/combat/picker/test_spell_combat_effects.py,
@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from content.spells import spell_class_converter as converter
+from tools import spell_class_converter as converter
 from content.spells.spell_classes import MODULES, Fireball
 from content.spells.spell_factory import (
     ClassSpell,
@@ -651,7 +651,7 @@ def test_written_classes_that_pass_their_check_are_kept(classes_package):
 def test_no_class_has_drifted_from_its_record():
     """A class keeps the record it was converted from. When a re-scrape
     changes that record, merge what changed into the class by hand, then
-    `python -m content.spells.spell_class_converter --accept <spell>`
+    `python -m tools.spell_class_converter --accept <spell>`
     (`--drift` shows what changed)."""
     assert converter.drifted() == []
 

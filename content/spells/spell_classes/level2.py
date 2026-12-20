@@ -1,6 +1,6 @@
 """Level 2 spells as classes (engine/spells/class_spell.py),
 which SpellFactory uses instead of their JSON records. Written by
-content/spells/spell_class_converter.py; edit them by hand from
+tools/spell_class_converter.py; edit them by hand from
 then on: each class is its spell's one source."""
 
 from rules.abilities import Ability

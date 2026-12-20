@@ -61,7 +61,7 @@ Subclasses:           content/classes/<class>/subclasses/*.py (2014-only: subcla
 Species:              content/species/*.py
 Abilities/Skills:     rules/abilities.py
 Spells:               content/spells/spell_classes/ (Spells.X), lists.py (by class/level)
-Feats:                content/features/character_feats/*.py
+Feats:                content/feats/*.py
 Equipment:            content/items/armor/*.py, content/items/weapons/*.py
 
 QUESTIONS?

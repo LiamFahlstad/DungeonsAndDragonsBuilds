@@ -13,7 +13,7 @@ What the repo tracks for 2024, and where the wiki lists it:
 |---|---|---|---|
 | classes | `class:all` | tab (`General`) | `content/classes/<class>/<class>.py` / `SourceTexts/ClassTexts/<class>.txt` |
 | subclasses | `system:page-tags/tag/subclass` (every page tagged *subclass*; `scrapers/wikidot_subclass_scraper_2024.py` scrapes them one by one) | the page's own `Source:` line | `content/classes/<class>/subclasses/<class>_<subclass>.py` / `SourceTexts/SubclassTexts2024/<slug>.txt` |
-| species | `species:all` | tab (Common, Eberron, Lorwyn, Ravenloft, Exotic) | `content/species/<name>.py` / a line in `content/species/species.txt` |
+| species | `species:all` | tab (Common, Eberron, Lorwyn, Ravenloft, Exotic) | `content/species/<name>.py` / a line in `SourceTexts/SpeciesTexts/species.txt` |
 | feats | `feat:all` | section and tab (`General Feats / Faerun`, `Dragonmark Feats / Dragonmarks`) | a `class <Name>(` under `content/feats/` / a line in `origin_feats.txt` or `general_feats.txt` |
 | spells | `spell:all` (tabbed by level, stored as `level`) | the page's own `Source:` line | the name is a key in `content/spells/spells_dnd2024.json` (spells are data, so that is `have`) |
 | tools | `equipment:tool` (no page per tool: one row each in the Artisan Tool, Other Tool, Gaming Set and Musical Instrument tables, keyed `equipment:tool#<slug>`) | the table | a `name="..."` in `content/tool_proficiencies.py` |

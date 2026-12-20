@@ -65,7 +65,7 @@ AUTHORING: dict[str, str] = {
         "a scraped spell record; every spell has a class, so only the"
         " converter reads one"
     ),
-    "content/spells/spell_class_converter.py": "writes the spell classes",
+    "tools/spell_class_converter.py": "writes the spell classes",
 }
 
 KINDS = ("input", "log", "validation", "phase 5", "later: ")

@@ -631,7 +631,7 @@ of commits, against this plan.
   - [x] 3b `rules/odds.py` and `rules/reference.py` (2026-12-20)
 - [x] Step 4. `combat_effects/` (2026-12-20)
 - [x] Step 5. `engine/` (2026-12-20)
-- [ ] Step 6. `content/`
+- [x] Step 6. `content/` (2026-12-20)
   - [x] 6a The folder rename and the small moves (2026-12-20)
   - [x] 6b Feats (2026-12-20)
   - [x] 6c Species (2026-12-20)
@@ -639,7 +639,7 @@ of commits, against this plan.
     - [x] The Bard and the shared modules (2026-12-20)
     - [x] The other classes (2026-12-20)
   - [x] 6e Monsters (2026-12-20)
-  - [ ] 6f Generators and text files
+  - [x] 6f Generators and text files (2026-12-20)
 - [ ] Step 7. `building/`, `builds/` and `character_creator/`
 - [ ] Step 8. `campaigns/` and the simulator's own names
 - [ ] Step 9. `sheets/` and `tools/`
@@ -942,3 +942,20 @@ out (Step 0).
     the scraper writes it there; both found it by a path relative to
     their own file, which the tool can't see. The layering test's monster
     layer follows the folder (`content.monsters`).
+20. **Step 6f as built** (2026-12-20). The feature scaffolder is
+    `tools/generate_features/` (its `.gitignore` line followed) and the
+    spell class converter `tools/spell_class_converter.py`, run as
+    `python -m tools.spell_class_converter`; `tools` and, until Step 8
+    moves them, `combat.tools` are layered as apps (the monster tools import
+    the converter). The text files no code imports went to `SourceTexts/`:
+    `FeatTexts/` (general and origin feats), `SpeciesTexts/species.txt`,
+    `SpellTexts/` (the two spell lists); new-content-check reads them there.
+    `content/features/` is gone. Step 10's `tests/combat/monsters/` to
+    `tests/content/monsters/` came forward to here: 6e's run had already
+    rewritten mentions of `tests/combat/monsters/...` to the new folder,
+    because the tool took `combat/monsters/` inside a longer path for the
+    moved folder. It no longer does (a path preceded by `name/` is someone
+    else's tail; `../content/` in a link still counts), with a test.
+    The converter's one listed `getattr` probe left test_reflection_sites'
+    PROBES: `tools/` is a hand-run tool, outside the folders it scans, like
+    `combat/tools/`. test_species reads `species.txt` from `SourceTexts/`.

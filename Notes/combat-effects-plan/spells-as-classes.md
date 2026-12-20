@@ -71,7 +71,7 @@ class Fireball(ClassSpell):
   `spells_<source>.json` record stays: it's the fallback, what scrapers
   write, and what a re-scrape is compared against.
 
-**The converter** (`python -m content.spells.spell_class_converter`,
+**The converter** (`python -m tools.spell_class_converter`,
 `--name`, `--described`, `--level N`, `--all`, `--dry-run`, `--keep-json`)
 writes each class from the record and its companions, as readable code
 (keywords for `SpellRules`, the description one source paragraph per line,

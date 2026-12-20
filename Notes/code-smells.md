@@ -227,7 +227,7 @@ Fix: give features that take choices a documented example (a `handout_example()`
 - **Status:** open
 - **Kind:** string-for-name
 - **Area:** character-engine-dev
-- **Where:** `content/spells/spell_class_converter.py:85`, `content/spells/spell_class_converter.py:537`, `content/spells/spell_class_converter.py:590`
+- **Where:** `tools/spell_class_converter.py:85`, `tools/spell_class_converter.py:537`, `tools/spell_class_converter.py:590`
 
 What: _IMPORTS is a hand-written {class name: module} table of everything generated spell code may name (enums, SpellFields, the combat model, every CombatModifiers class). _names_used keeps only names found in that table, and module_with writes imports for those alone. source_of meanwhile writes each value as `type(value).__name__(...)`, so it knows each class's real module (`type(value).__module__`) when it writes the call.
 
