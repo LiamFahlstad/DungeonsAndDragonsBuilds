@@ -1,8 +1,8 @@
 """Example build: Bard College of Spirits. Adapted from an optimized reference build to demonstrate this subclass."""
 
 from builds import character_builder
-from content.classes.base_classes import class_builder
-from content.classes.base_classes.bard_base import (
+from content.classes import class_builder
+from content.classes.bard.bard import (
     BardLevel1,
     BardLevel2,
     BardLevel3,
@@ -24,8 +24,8 @@ from content.classes.base_classes.bard_base import (
     BardLevel19,
     BardLevel20,
 )
-from content.classes.base_classes.class_builder import StarterClassBuilder
-from content.classes.subclasses_2024.bard_spirits import (
+from content.classes.class_builder import StarterClassBuilder
+from content.classes.bard.subclasses.bard_spirits import (
     BardSpiritsCustomStarterClassArgs,
     BardSpiritsLevel3,
     BardSpiritsLevel6,

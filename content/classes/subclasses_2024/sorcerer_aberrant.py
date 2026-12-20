@@ -3,7 +3,7 @@ from typing import Optional
 import attr
 
 from engine.character.grants import Grants
-from content.classes.base_classes import class_builder
+from content.classes import class_builder
 from content.classes.base_classes.sorcerer_base import (
     SorcererCustomStarterClassArgs,
     SorcererMulticlassBuilder,

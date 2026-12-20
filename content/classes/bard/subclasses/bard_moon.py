@@ -11,6 +11,16 @@ from engine.features.improvements import GrantLanguage, SkillProficiencyChoice
 from engine.ledger.ledger_writer import LedgerWriter
 from engine.character.view import CharacterView
 from engine.features.feature_text import Block, Facts, Paragraph
+from typing import Annotated, Optional
+import attr
+from content.classes import class_builder
+from content.classes.bard.bard import BardMulticlassBuilder, BardCustomStarterClassArgs
+from engine.character.grants import Grants
+from rules.classes import BardSubclass
+from content.classes.bard import bard_features
+from engine.character.character_sources import SpellSource
+from content.spells import lists, spell_classes as Spells
+from engine.spells.spell_list import SpellPick
 
 
 class MoonsInspiration(Feature):
@@ -169,3 +179,70 @@ class EventidesSplendor(Feature):
             "Vibrance of the Full Moon. When you use Lunar Vitality, you can roll 1d6 and use the number rolled in place of expending a Bardic Inspiration die."
         )
         return description
+
+
+@attr.dataclass
+class BardMoonLevel3(class_builder.SubclassLevel3):
+    cantrip: Annotated[SpellPick, lists.DRUID[0]]
+    skill_proficiency: Skill
+
+    def add_features(
+        self,
+        data: Grants,
+    ) -> None:
+        data.add_feature(
+            MoonsInspiration(),
+            extends=bard_features.BardicInspiration,
+        )
+        data.add_feature(PrimalLore(skill=self.skill_proficiency))
+        data.add_cantrip(self.cantrip, source=SpellSource.CHOSEN)
+
+
+@attr.dataclass
+class BardMoonLevel6(class_builder.SubclassLevel6):
+    def add_features(
+        self,
+        data: Grants,
+    ) -> None:
+        data.add_spell(Spells.Moonbeam)
+        data.add_feature(BlessingOfMoonlight())
+
+
+@attr.dataclass
+class BardMoonLevel14(class_builder.SubclassLevel14):
+
+    def add_features(
+        self,
+        data: Grants,
+    ) -> None:
+        data.add_feature(
+            EventidesSplendor(),
+            extends=bard_features.BardicInspiration,
+        )
+
+
+class BardMoonCustomStarterClassArgs(BardCustomStarterClassArgs):
+    def __init__(
+        self,
+        skills: list[Skill],
+    ):
+        super().__init__(
+            subclass=BardSubclass.MOON.value,
+            skills=skills,
+        )
+
+
+class BardMoonMulticlassBuilder(BardMulticlassBuilder):
+
+    def __init__(
+        self,
+        bard_level_features: class_builder.BaseClassLevelFeatures,
+        bard_level: int,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
+    ):
+        super().__init__(
+            bard_level_features=bard_level_features,
+            bard_level=bard_level,
+            subclass=BardSubclass.MOON.value,
+            replace_spells=replace_spells,
+        )

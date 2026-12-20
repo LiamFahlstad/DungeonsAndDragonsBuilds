@@ -1,7 +1,7 @@
 """Example build: Barbarian Path of the World Tree. Adapted from an optimized reference build to demonstrate this subclass."""
 
 from builds.character_builder import CharacterBuilder
-from content.classes.base_classes import class_builder
+from content.classes import class_builder
 from content.classes.base_classes.barbarian_base import (
     BarbarianLevel1,
     BarbarianLevel2,
@@ -24,7 +24,7 @@ from content.classes.base_classes.barbarian_base import (
     BarbarianLevel19,
     BarbarianLevel20,
 )
-from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.class_builder import StarterClassBuilder
 from content.classes.subclasses_2024.barbarian_path_of_the_world_tree import (
     BarbarianWorldTreeCustomStarterClassArgs,
     BarbarianWorldTreeLevel3,

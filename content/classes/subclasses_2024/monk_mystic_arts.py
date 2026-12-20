@@ -2,7 +2,7 @@ from typing import Optional
 
 import attr
 
-from content.classes.base_classes import class_builder
+from content.classes import class_builder
 from content.classes.base_classes.monk_base import (
     MonkMulticlassBuilder,
     MonkCustomStarterClassArgs,
@@ -10,7 +10,7 @@ from content.classes.base_classes.monk_base import (
 from engine.character.grants import Grants
 from rules.abilities import Ability, Skill
 from rules.classes import MonkSubclass
-from content.features.class_features import spell_slots
+from content.classes import spell_slots
 from content.features.class_features.monk import monk_features
 from content.features.subclass_features.monk import monk_mystic_arts_features
 from engine.spells.spell_list import SpellPick

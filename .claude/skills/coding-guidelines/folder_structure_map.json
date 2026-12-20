@@ -232,6 +232,38 @@
         "content/species/worgen.py": "content/species/worgen.py"
       },
       "names": {}
+    },
+    "6d-bard": {
+      "moves": {
+        "content/classes/base_classes/class_builder.py": "content/classes/class_builder.py",
+        "content/features/class_features/class_proficiencies.py": "content/classes/class_proficiencies.py",
+        "content/features/class_features/spell_slots.py": "content/classes/spell_slots.py",
+        "content/features/class_features/spellcasting_table.py": "content/classes/spellcasting_table.py",
+        "content/features/subclass_features/third_caster_spellcasting.py": "content/classes/third_caster_spellcasting.py",
+        "content/classes/base_classes/bard_base.py": "content/classes/bard/bard.py",
+        "content/features/class_features/bard/bard_features.py": "content/classes/bard/bard_features.py",
+        "content/features/subclass_features/bard/bard_dance_features.py": "content/classes/bard/subclasses/bard_dance.py",
+        "content/classes/subclasses_2024/bard_dance.py": "content/classes/bard/subclasses/bard_dance.py",
+        "content/features/subclass_features/bard/bard_glamour_features.py": "content/classes/bard/subclasses/bard_glamour.py",
+        "content/classes/subclasses_2024/bard_glamour.py": "content/classes/bard/subclasses/bard_glamour.py",
+        "content/features/subclass_features/bard/bard_lore_features.py": "content/classes/bard/subclasses/bard_lore.py",
+        "content/classes/subclasses_2024/bard_lore.py": "content/classes/bard/subclasses/bard_lore.py",
+        "content/features/subclass_features/bard/bard_moon_features.py": "content/classes/bard/subclasses/bard_moon.py",
+        "content/classes/subclasses_2024/bard_moon.py": "content/classes/bard/subclasses/bard_moon.py",
+        "content/features/subclass_features/bard/bard_spirits_features.py": "content/classes/bard/subclasses/bard_spirits.py",
+        "content/classes/subclasses_2024/bard_spirits.py": "content/classes/bard/subclasses/bard_spirits.py",
+        "content/features/subclass_features/bard/bard_valor_features.py": "content/classes/bard/subclasses/bard_valor.py",
+        "content/classes/subclasses_2024/bard_valor.py": "content/classes/bard/subclasses/bard_valor.py",
+        "content/features/subclass_features_2014/bard/bard_creation_features.py": "content/classes/bard/subclasses_2014/bard_creation.py",
+        "content/classes/subclasses_2014/bard_creation.py": "content/classes/bard/subclasses_2014/bard_creation.py",
+        "content/features/subclass_features_2014/bard/bard_eloquence_features.py": "content/classes/bard/subclasses_2014/bard_eloquence.py",
+        "content/classes/subclasses_2014/bard_eloquence.py": "content/classes/bard/subclasses_2014/bard_eloquence.py",
+        "content/features/subclass_features_2014/bard/bard_swords_features.py": "content/classes/bard/subclasses_2014/bard_swords.py",
+        "content/classes/subclasses_2014/bard_swords.py": "content/classes/bard/subclasses_2014/bard_swords.py",
+        "content/features/subclass_features_2014/bard/bard_whispers_features.py": "content/classes/bard/subclasses_2014/bard_whispers.py",
+        "content/classes/subclasses_2014/bard_whispers.py": "content/classes/bard/subclasses_2014/bard_whispers.py"
+      },
+      "names": {}
     }
   },
   "done": [
@@ -242,6 +274,7 @@
     "6a1",
     "6a2",
     "6b",
-    "6c"
+    "6c",
+    "6d-bard"
   ]
 }

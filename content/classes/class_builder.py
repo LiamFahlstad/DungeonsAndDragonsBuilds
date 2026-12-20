@@ -16,7 +16,7 @@ from content.items import (
     gear as item_types,
     packs,
 )
-from content.features.class_features import class_proficiencies, spell_slots
+from content.classes import class_proficiencies, spell_slots
 from engine.character.ability_scores import AbilityScores
 from engine.spells.spell_list import SpellChoices, SpellPick
 from content.tool_proficiencies import ToolProficiency

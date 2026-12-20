@@ -3,7 +3,7 @@ from typing import Annotated, Optional, TypeAlias
 import attr
 
 from rules.armor import ArmorType
-from content.classes.base_classes import class_builder
+from content.classes import class_builder
 from engine.character.grants import Grants
 from rules.classes import CharacterClass
 from rules.abilities import Skill

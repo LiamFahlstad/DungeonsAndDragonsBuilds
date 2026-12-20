@@ -44,13 +44,13 @@ from content.features.subclass_features.ranger import (
     ranger_gloom_stalker_features,
     ranger_winter_walker_features,
 )
-from content.features.subclass_features.bard import bard_lore_features
+from content.classes.bard.subclasses import bard_lore
 from content.features.subclass_features.druid import druid_land_features
 
 from content.classes.subclasses_2024 import artificer_battle_smith, druid_land
 from content.features.class_features.ranger import ranger_features
 from engine.features.improvements import GrantSense, SavingThrowProficiency
-from content.features.subclass_features.bard import bard_dance_features
+from content.classes.bard.subclasses import bard_dance
 from content.features.subclass_features.monk import monk_shadow_features
 from content.features.subclass_features.paladin import (
     paladin_genies_features,
@@ -518,9 +518,7 @@ class TestSkillAndSavingThrowGrants:
         # "You gain proficiency with three skills of your choice."
         sources = make_sources()
         sources.add_effect(
-            bard_lore_features.BonusProficiencies(
-                Skill.ARCANA, Skill.PERSUASION, Skill.SURVIVAL
-            )
+            bard_lore.BonusProficiencies(Skill.ARCANA, Skill.PERSUASION, Skill.SURVIVAL)
         )
         character = Character(sources)
         assert character.is_proficient_in_skill(Skill.ARCANA)
@@ -728,14 +726,14 @@ class TestPromisedPassiveBenefits:
         # Armor Class equals 10 plus your Dexterity and Charisma modifiers."
         unarmored = apply_features(
             make_character(dexterity=14, charisma=16),
-            [bard_dance_features.DazzlingFootwork()],
+            [bard_dance.DazzlingFootwork()],
         )
         assert unarmored.calculate_armor_class() == 10 + 2 + 3
         with_shield = apply_features(
             make_character(
                 dexterity=14, charisma=16, armor_training=[ArmorType.SHIELD]
             ),
-            [bard_dance_features.DazzlingFootwork()],
+            [bard_dance.DazzlingFootwork()],
             [armor.ShieldArmor()],
         )
         assert with_shield.calculate_armor_class() == 10 + 2 + 2

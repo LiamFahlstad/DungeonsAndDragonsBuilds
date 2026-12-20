@@ -1,8 +1,8 @@
 """Example build: Fighter Battle Master. Adapted from an optimized reference build to demonstrate this subclass."""
 
 from builds.character_builder import CharacterBuilder
-from content.classes.base_classes import class_builder
-from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes import class_builder
+from content.classes.class_builder import StarterClassBuilder
 from content.classes.base_classes.fighter_base import (
     FighterLevel1,
     FighterLevel2,

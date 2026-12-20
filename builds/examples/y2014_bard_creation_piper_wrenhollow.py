@@ -1,9 +1,9 @@
 """Example build: Bard College of Creation (2014 rules). Demonstrates the subclass up through level 14."""
 
 from builds.character_builder import CharacterBuilder
-from content.classes.base_classes import class_builder
-from content.classes.base_classes.class_builder import StarterClassBuilder
-from content.classes.base_classes.bard_base import (
+from content.classes import class_builder
+from content.classes.class_builder import StarterClassBuilder
+from content.classes.bard.bard import (
     BardLevel1,
     BardLevel2,
     BardLevel3,
@@ -19,7 +19,7 @@ from content.classes.base_classes.bard_base import (
     BardLevel13,
     BardLevel14,
 )
-from content.classes.subclasses_2014.bard_creation import (
+from content.classes.bard.subclasses_2014.bard_creation import (
     BardCreationCustomStarterClassArgs,
     BardCreationLevel3,
     BardCreationLevel6,

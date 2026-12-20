@@ -37,6 +37,15 @@ from engine.spells.summons import (
     SummonSpec,
     WhenFull,
 )
+from typing import Optional
+import attr
+from content.classes import class_builder
+from content.classes.bard.bard import BardMulticlassBuilder, BardCustomStarterClassArgs
+from engine.character.grants import Grants
+from rules.classes import BardSubclass2014
+from rules.abilities import Skill
+from content.classes.bard import bard_features
+from engine.spells.spell_list import SpellPick
 
 
 class MoteOfPotential(Feature):
@@ -436,3 +445,67 @@ class CreativeCrescendo(Feature):
             "You are no longer limited by gp value when creating items with Performance of Creation."
         )
         return description
+
+
+@attr.dataclass
+class BardCreationLevel3(class_builder.SubclassLevel3):
+
+    def add_features(
+        self,
+        data: Grants,
+    ) -> None:
+        data.add_feature(
+            MoteOfPotential(),
+            extends=bard_features.BardicInspiration,
+        )
+        data.add_feature(PerformanceOfCreation())
+
+
+@attr.dataclass
+class BardCreationLevel6(class_builder.SubclassLevel6):
+
+    def add_features(
+        self,
+        data: Grants,
+    ) -> None:
+        data.add_feature(AnimatingPerformance())
+
+
+@attr.dataclass
+class BardCreationLevel14(class_builder.SubclassLevel14):
+
+    def add_features(
+        self,
+        data: Grants,
+    ) -> None:
+        data.add_feature(
+            CreativeCrescendo(),
+            extends=PerformanceOfCreation,
+        )
+
+
+class BardCreationCustomStarterClassArgs(BardCustomStarterClassArgs):
+    def __init__(
+        self,
+        skills: list[Skill],
+    ):
+        super().__init__(
+            subclass=BardSubclass2014.CREATION.value,
+            skills=skills,
+        )
+
+
+class BardCreationMulticlassBuilder(BardMulticlassBuilder):
+
+    def __init__(
+        self,
+        bard_level_features: class_builder.BaseClassLevelFeatures,
+        bard_level: int,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
+    ):
+        super().__init__(
+            bard_level_features=bard_level_features,
+            bard_level=bard_level,
+            subclass=BardSubclass2014.CREATION.value,
+            replace_spells=replace_spells,
+        )

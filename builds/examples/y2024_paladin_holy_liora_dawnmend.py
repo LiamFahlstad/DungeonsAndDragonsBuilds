@@ -1,8 +1,8 @@
 """Example build: Paladin Oath of the Holy (World of Warcraft). A Charisma-forward support paladin with a Longsword and Shield."""
 
 from builds.character_builder import CharacterBuilder
-from content.classes.base_classes import class_builder
-from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes import class_builder
+from content.classes.class_builder import StarterClassBuilder
 from content.classes.base_classes.paladin_base import (
     PaladinLevel1,
     PaladinLevel2,

@@ -1,8 +1,8 @@
 """Example build: Druid Circle of Spores (2014 rules). Demonstrates the subclass up through level 14."""
 
 from builds.character_builder import CharacterBuilder
-from content.classes.base_classes import class_builder
-from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes import class_builder
+from content.classes.class_builder import StarterClassBuilder
 from content.classes.base_classes.druid_base import (
     PotentSpellcastingChoice,
     DruidLevel1,

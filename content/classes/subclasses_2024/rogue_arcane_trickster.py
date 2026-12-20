@@ -2,7 +2,7 @@ from typing import Annotated, Optional
 
 import attr
 
-from content.classes.base_classes import class_builder
+from content.classes import class_builder
 from content.classes.base_classes.rogue_base import (
     RogueMulticlassBuilder,
     RogueCustomStarterClassArgs,
@@ -10,7 +10,7 @@ from content.classes.base_classes.rogue_base import (
 from engine.character.grants import Grants
 from rules.classes import RogueSubclass
 from rules.abilities import Skill
-from content.features.class_features import spell_slots
+from content.classes import spell_slots
 from content.features.class_features.rogue import rogue_features
 from content.features.subclass_features.rogue import rogue_arcane_trickster_features
 from engine.character.character_sources import SpellSource

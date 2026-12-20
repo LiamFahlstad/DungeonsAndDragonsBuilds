@@ -9,6 +9,15 @@ from engine.features.improvements import MultiAbilityArmorClass
 from engine.ledger.ledger_writer import LedgerWriter
 from engine.character.view import CharacterView
 from engine.features.feature_text import Block, Facts, Paragraph
+from typing import Optional
+import attr
+from content.classes import class_builder
+from content.classes.bard.bard import BardMulticlassBuilder, BardCustomStarterClassArgs
+from engine.character.grants import Grants
+from rules.classes import BardSubclass
+from rules.abilities import Skill
+from content.classes.bard import bard_features
+from engine.spells.spell_list import SpellPick
 
 
 class DazzlingFootwork(Feature):
@@ -173,3 +182,65 @@ class LeadingEvasion(Feature):
             "You can't use this feature if you have the Incapacitated condition."
         )
         return description
+
+
+@attr.dataclass
+class BardDanceLevel3(class_builder.SubclassLevel3):
+    def add_features(
+        self,
+        data: Grants,
+    ) -> None:
+        data.add_feature(DazzlingFootwork())
+
+
+@attr.dataclass
+class BardDanceLevel6(class_builder.SubclassLevel6):
+    def add_features(
+        self,
+        data: Grants,
+    ) -> None:
+        data.add_feature(
+            InspiringMovement(),
+            extends=bard_features.BardicInspiration,
+        )
+        data.add_feature(
+            TandemFootwork(),
+            extends=bard_features.BardicInspiration,
+        )
+
+
+@attr.dataclass
+class BardDanceLevel14(class_builder.SubclassLevel14):
+
+    def add_features(
+        self,
+        data: Grants,
+    ) -> None:
+        data.add_feature(LeadingEvasion())
+
+
+class BardDanceCustomStarterClassArgs(BardCustomStarterClassArgs):
+    def __init__(
+        self,
+        skills: list[Skill],
+    ):
+        super().__init__(
+            subclass=BardSubclass.DANCE.value,
+            skills=skills,
+        )
+
+
+class BardDanceMulticlassBuilder(BardMulticlassBuilder):
+
+    def __init__(
+        self,
+        bard_level_features: class_builder.BaseClassLevelFeatures,
+        bard_level: int,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
+    ):
+        super().__init__(
+            bard_level_features=bard_level_features,
+            bard_level=bard_level,
+            subclass=BardSubclass.DANCE.value,
+            replace_spells=replace_spells,
+        )

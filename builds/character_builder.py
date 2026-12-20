@@ -1,6 +1,6 @@
 from typing import Callable, Optional, TypeGuard
 
-from content.classes.base_classes.class_builder import (
+from content.classes.class_builder import (
     AppliedLevelFeatures,
     MulticlassBuilder,
     StarterClassBuilder,

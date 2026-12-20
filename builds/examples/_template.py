@@ -19,8 +19,8 @@ Key sections:
 # ============================================================================
 
 from builds.character_builder import CharacterBuilder
-from content.classes.base_classes import class_builder
-from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes import class_builder
+from content.classes.class_builder import StarterClassBuilder
 
 # TODO: Replace 'Fighter' with your class name. Available classes:
 #   - content/classes/base_classes/fighter_base.py → FighterLevel1, FighterLevel2, ...
@@ -62,7 +62,7 @@ from content.species import dwarf
 from engine.character.ability_scores import StandardArrayAbilityScores
 
 # Your class's skill choices are a plain list of Skill members (see `skills=`
-# below) - content/features/class_features/class_proficiencies.py's
+# below) - content/classes/class_proficiencies.py's
 # CLASS_SKILL_CHOICES table has the allowed pool and how many you pick for
 # each class.
 
@@ -292,6 +292,6 @@ class YourCharacterNameCharacterBuilder(CharacterBuilder):
 # Spells: content/spells/spell_classes/ (one class per spell), lists.py (the lists)
 # Feats: content/feats/origin_feats.py, general_feats.py
 # Equipment: content/items/armor/, content/items/weapons/
-# Skills: content/features/class_features/class_proficiencies.py's
+# Skills: content/classes/class_proficiencies.py's
 #   CLASS_SKILL_CHOICES table for each class's skill pool and pick count
 # ============================================================================

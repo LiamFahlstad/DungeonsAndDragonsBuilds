@@ -23,10 +23,7 @@ from content.classes.base_classes.fighter_base import (
     FighterLevel19,
     FighterLevel20,
 )
-from content.classes.base_classes.class_builder import (
-    BaseClassLevelFeatures,
-    StarterClassBuilder,
-)
+from content.classes.class_builder import BaseClassLevelFeatures, StarterClassBuilder
 from content.classes.subclasses_2014.fighter_rune_knight import (
     FighterRuneKnightCustomStarterClassArgs,
     FighterRuneKnightLevel3,

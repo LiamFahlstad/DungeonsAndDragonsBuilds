@@ -1,11 +1,11 @@
 from builds.character_builder import CharacterBuilder
-from content.classes.base_classes import class_builder
+from content.classes import class_builder
 from content.classes.base_classes.artificer_base import (
     ArtificerLevel1,
     ArtificerLevel2,
     ArtificerLevel3,
 )
-from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.class_builder import StarterClassBuilder
 from content.classes.base_classes.fighter_base import (
     FighterLevel1,
     FighterMulticlassBuilder,

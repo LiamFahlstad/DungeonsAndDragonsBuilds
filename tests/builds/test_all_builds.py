@@ -14,7 +14,7 @@ import pytest
 
 from engine.character.character import Character
 
-from content.classes.base_classes import class_builder as builder_types
+from content.classes import class_builder as builder_types
 from rules.abilities import Ability, Skill
 from rules.classes import CharacterClass
 from run_character_creator import BuildSelector, ExampleSelector

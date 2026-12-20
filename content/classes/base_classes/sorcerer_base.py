@@ -2,7 +2,7 @@ from typing import Annotated, Optional
 
 import attr
 
-from content.classes.base_classes import class_builder
+from content.classes import class_builder
 from engine.character.grants import Grants
 from rules.classes import CharacterClass
 from rules.abilities import Skill

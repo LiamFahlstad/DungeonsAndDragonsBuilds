@@ -17,8 +17,8 @@ the candlestick (1) and the Lucia crown (1, her holy symbol).
 """
 
 from builds.character_builder import CharacterBuilder
-from content.classes.base_classes import class_builder
-from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes import class_builder
+from content.classes.class_builder import StarterClassBuilder
 from content.classes.base_classes.cleric_base import (
     ClericLevel1,
     ClericLevel2,

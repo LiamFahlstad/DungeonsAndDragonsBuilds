@@ -1,13 +1,13 @@
 """Example build: Artificer Battle Smith. Adapted from an optimized reference build to demonstrate this subclass."""
 
 from builds.character_builder import CharacterBuilder
-from content.classes.base_classes import class_builder
+from content.classes import class_builder
 from content.classes.base_classes.artificer_base import (
     ArtificerLevel1,
     ArtificerLevel2,
     ArtificerLevel3,
 )
-from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes.class_builder import StarterClassBuilder
 from content.classes.subclasses_2024.artificer_battle_smith import (
     ArtificerBattleSmithCustomStarterClassArgs,
     ArtificerBattleSmithLevel3,

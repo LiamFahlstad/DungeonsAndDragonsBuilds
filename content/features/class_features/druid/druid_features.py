@@ -38,7 +38,7 @@ from engine.features.feature_text import (
     StatBlock,
     dc_formula,
 )
-from content.features.class_features.spellcasting_table import spellcasting_table
+from content.classes.spellcasting_table import spellcasting_table
 from content.spells import spell_classes as Spells
 
 # The Druid Features table's Cantrips and Prepared Spells columns, levels 1-20.

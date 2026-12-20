@@ -24,7 +24,7 @@ from run_character_creator import ExampleSelector
 
 from engine.character.character import Character
 from engine.character.class_levels import ClassLevels
-from content.classes.base_classes import class_builder
+from content.classes import class_builder
 from content.classes.subclasses_2014.cleric_death import ClericDeathLevel3
 from content.classes.subclasses_2014.cleric_forge import ClericForgeLevel3
 from content.classes.subclasses_2014.cleric_nature import ClericNatureLevel3
@@ -39,7 +39,7 @@ from content.classes.subclasses_2014.fighter_rune_knight import (
     FighterRuneKnightLevel15,
     FighterRuneKnightLevel18,
 )
-from content.features.subclass_features_2014.bard import bard_whispers_features
+from content.classes.bard.subclasses_2014 import bard_whispers
 from content.features.subclass_features_2014.cleric import (
     cleric_forge_features,
     cleric_order_features,
@@ -73,7 +73,7 @@ from content.features.subclass_features_2014.warlock import (
 from content.features.subclass_features_2014.wizard import (
     wizard_order_of_scribes_features,
 )
-from content.classes.subclasses_2014.bard_swords import BardSwordsLevel3
+from content.classes.bard.subclasses_2014.bard_swords import BardSwordsLevel3
 from content.feats import fighting_styles
 from content.features.subclass_features_2014.barbarian import (
     barbarian_path_of_the_storm_herald_features,
@@ -347,11 +347,9 @@ class TestClassLevelVsCharacterLevelScaling:
         character = make_character(
             levels={CharacterClass.BARD: 5, CharacterClass.FIGHTER: 10}
         )
-        feature = bard_whispers_features.PsychicBlades()
-        assert feature.dice == [bard_whispers_features.PSYCHIC_BLADES_DICE]
-        assert bard_whispers_features.PSYCHIC_BLADES_DICE.at(character) == Dice.parse(
-            "3d6"
-        )
+        feature = bard_whispers.PsychicBlades()
+        assert feature.dice == [bard_whispers.PSYCHIC_BLADES_DICE]
+        assert bard_whispers.PSYCHIC_BLADES_DICE.at(character) == Dice.parse("3d6")
 
     def test_aura_of_conquest_scales_with_paladin_level_not_total_level(
         self, make_character

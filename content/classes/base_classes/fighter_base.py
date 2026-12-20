@@ -3,13 +3,13 @@ from typing import Optional
 import attr
 
 from rules.armor import ArmorType
-from content.classes.base_classes import class_builder
+from content.classes import class_builder
 from engine.character.grants import Grants
 from rules.classes import CharacterClass
 from rules.abilities import Skill
 from content.feats import epic_boons, general_feats
 from content.items import armor, weapons, packs
-from content.features.class_features import spell_slots
+from content.classes import spell_slots
 from content.features.class_features.fighter import fighter_features
 from engine.features.fighting_style import FightingStyle
 from engine.spells.spell_list import SpellPick

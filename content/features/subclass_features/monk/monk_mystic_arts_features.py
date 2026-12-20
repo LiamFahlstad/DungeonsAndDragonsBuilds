@@ -15,9 +15,7 @@ from engine.features.feature_text import (
     Table,
     dc_formula,
 )
-from content.features.subclass_features.third_caster_spellcasting import (
-    spellcasting_table,
-)
+from content.classes.third_caster_spellcasting import spellcasting_table
 
 LEVEL_TO_MARTIAL_ARTS_DIE = {
     1: WeaponDamageRolls.D6,

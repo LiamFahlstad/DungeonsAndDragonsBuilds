@@ -16,8 +16,8 @@ with the jacket (1), the Heavy longbow (2) and the arrows (1).
 """
 
 from builds.character_builder import CharacterBuilder
-from content.classes.base_classes import class_builder
-from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes import class_builder
+from content.classes.class_builder import StarterClassBuilder
 from content.classes.base_classes.ranger_base import (
     RangerLevel1,
     RangerLevel2,

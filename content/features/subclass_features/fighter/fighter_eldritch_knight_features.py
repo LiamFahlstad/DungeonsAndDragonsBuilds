@@ -11,9 +11,7 @@ from engine.features.feature import (
 )
 from engine.character.view import CharacterView
 from engine.features.feature_text import Block, Facts, Option, Paragraph, dc_formula
-from content.features.subclass_features.third_caster_spellcasting import (
-    spellcasting_table,
-)
+from content.classes.third_caster_spellcasting import spellcasting_table
 
 
 class EldritchKnightSpellcasting(Feature):

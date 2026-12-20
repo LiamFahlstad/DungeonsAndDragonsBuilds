@@ -1,4 +1,4 @@
-from content.features.class_features.class_proficiencies import CLASS_SKILL_CHOICES
+from content.classes.class_proficiencies import CLASS_SKILL_CHOICES
 from content.features.class_features.monk.monk_features import MARTIAL_ARTS_DIE
 from content.tool_proficiencies import BrewersSupplies
 from rules.abilities import Ability, Skill

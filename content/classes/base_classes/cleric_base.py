@@ -4,7 +4,7 @@ import attr
 
 from rules.armor import ArmorType
 from engine.character.grants import Grants
-from content.classes.base_classes import class_builder
+from content.classes import class_builder
 from content.feats import epic_boons, general_feats
 from content.features.class_features.cleric import cleric_features
 from content.items import armor, packs, weapons

@@ -1,8 +1,8 @@
 """Example build: Cleric Shadow Domain. Built to Cleric 20 to show every feature of this subclass."""
 
 from builds.character_builder import CharacterBuilder
-from content.classes.base_classes import class_builder
-from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes import class_builder
+from content.classes.class_builder import StarterClassBuilder
 from content.classes.base_classes.cleric_base import (
     ClericLevel1,
     ClericLevel2,

@@ -19,7 +19,7 @@ from engine.features.feature_text import (
     dc_formula,
 )
 from rules.abilities import Ability
-from content.features.class_features.spellcasting_table import spellcasting_table
+from content.classes.spellcasting_table import spellcasting_table
 
 # The Artificer Features table's Cantrips and Prepared Spells columns, levels 1-20.
 ARTIFICER_CANTRIPS = (2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4)

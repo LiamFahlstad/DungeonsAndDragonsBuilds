@@ -2,13 +2,13 @@ from typing import Optional
 
 import attr
 
-from content.classes.base_classes import class_builder
+from content.classes import class_builder
 from engine.character.grants import Grants
 from rules.abilities import Ability, Skill
 from rules.classes import CharacterClass
 from content.feats import epic_boons, general_feats
 from content.items import weapons, packs
-from content.features.class_features import spell_slots
+from content.classes import spell_slots
 from content.features.class_features.monk import monk_features
 from engine.spells.spell_list import SpellPick
 

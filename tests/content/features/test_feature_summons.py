@@ -18,9 +18,7 @@ from content.features.subclass_features.ranger.ranger_beast_master_features impo
 from content.features.subclass_features.warlock.warlock_vestige_features import (
     VestigeCompanion,
 )
-from content.features.subclass_features_2014.bard.bard_creation_features import (
-    AnimatingPerformance,
-)
+from content.classes.bard.subclasses_2014.bard_creation import AnimatingPerformance
 from content.features.subclass_features_2014.druid.druid_wildfire_features import (
     SummonWildfireSpirit,
 )

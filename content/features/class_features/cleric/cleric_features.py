@@ -30,7 +30,7 @@ from combat_effects.area import CombatArea, CombatAreaShape
 from combat_effects.gates import CombatGates, CreatureType
 from content.items.weapons import WeaponProficiency
 from engine.features.feature_text import Block, Facts, Option, Paragraph, dc_formula
-from content.features.class_features.spellcasting_table import spellcasting_table
+from content.classes.spellcasting_table import spellcasting_table
 
 # The Cleric Features table's Cantrips and Prepared Spells columns, levels 1-20.
 CLERIC_CANTRIPS = (3, 3, 3, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5)

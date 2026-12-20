@@ -32,9 +32,9 @@ from content.features.subclass_features.artificer import (
     artificer_armorer_features,
     artificer_battle_smith_features,
 )
-from content.features.subclass_features.bard import bard_valor_features
+from content.classes.bard.subclasses import bard_valor
 from content.features.subclass_features.wizard import wizard_bladesinger_features
-from content.features.subclass_features_2014.bard import bard_swords_features
+from content.classes.bard.subclasses_2014 import bard_swords
 from combat.definitions import ActionCost
 from combat.fight.attack_action import (
     attack_action_cost,
@@ -104,9 +104,9 @@ def sylvaine(sylvaine_sheet) -> dict:
         ranger_features,
         artificer_armorer_features,
         artificer_battle_smith_features,
-        bard_valor_features,
+        bard_valor,
         wizard_bladesinger_features,
-        bard_swords_features,
+        bard_swords,
     ],
 )
 def test_extra_attack_attacks_twice(module):

@@ -23,10 +23,7 @@ from content.classes.base_classes.barbarian_base import (
     BarbarianLevel19,
     BarbarianLevel20,
 )
-from content.classes.base_classes.class_builder import (
-    BaseClassLevelFeatures,
-    StarterClassBuilder,
-)
+from content.classes.class_builder import BaseClassLevelFeatures, StarterClassBuilder
 from content.classes.subclasses_2014.barbarian_path_of_the_storm_herald import (
     BarbarianStormHeraldCustomStarterClassArgs,
     BarbarianStormHeraldLevel3,

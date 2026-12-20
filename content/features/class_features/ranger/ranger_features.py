@@ -16,7 +16,7 @@ from engine.ledger.ledger_writer import LedgerWriter
 from rules.numbers import MAX_ABILITY_MODIFIER
 from engine.character.view import CharacterView
 from engine.features.feature_text import Block, Facts, Option, Paragraph, dc_formula
-from content.features.class_features.spellcasting_table import spellcasting_table
+from content.classes.spellcasting_table import spellcasting_table
 
 # The Ranger Features table's Prepared Spells column, levels 1-20.
 RANGER_PREPARED_SPELLS = (

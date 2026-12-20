@@ -21,10 +21,7 @@ from content.classes.base_classes.fighter_base import (
     FighterLevel17,
     FighterLevel18,
 )
-from content.classes.base_classes.class_builder import (
-    BaseClassLevelFeatures,
-    StarterClassBuilder,
-)
+from content.classes.class_builder import BaseClassLevelFeatures, StarterClassBuilder
 from content.classes.subclasses_2024.fighter_arcane_archer import (
     FighterArcaneArcherCustomStarterClassArgs,
     FighterArcaneArcherLevel3,

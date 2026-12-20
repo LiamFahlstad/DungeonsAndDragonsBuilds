@@ -21,7 +21,7 @@ from engine.features.feature_text import (
 )
 from rules.numbers import levels_gained
 from engine.character.view import CharacterView
-from content.features.class_features.spellcasting_table import spellcasting_table
+from content.classes.spellcasting_table import spellcasting_table
 
 # The Sorcerer Features table's Cantrips and Prepared Spells columns, levels 1-20.
 SORCERER_CANTRIPS = (4, 4, 4, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6)

@@ -1,4 +1,4 @@
-from content.features.class_features.class_proficiencies import CLASS_SKILL_CHOICES
+from content.classes.class_proficiencies import CLASS_SKILL_CHOICES
 from rules.classes import CharacterClass
 from rules.abilities import Skill
 from engine.features.feature import Feature, FeatureTarget, FeatureUses, RegainedOn

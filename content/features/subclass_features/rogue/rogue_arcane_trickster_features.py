@@ -10,9 +10,7 @@ from engine.features.feature import (
 from engine.character.view import CharacterView
 from engine.features.feature_text import Block, Facts, Paragraph, dc_formula, Option
 from rules.abilities import Ability
-from content.features.subclass_features.third_caster_spellcasting import (
-    spellcasting_table,
-)
+from content.classes.third_caster_spellcasting import spellcasting_table
 from combat_effects.combat_effect import CombatEffect
 
 

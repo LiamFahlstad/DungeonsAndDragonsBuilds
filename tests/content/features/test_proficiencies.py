@@ -12,13 +12,13 @@ import re
 
 import pytest
 
-from content.classes.base_classes.class_builder import (
+from content.classes.class_builder import (
     AppliedLevelFeatures,
     BaseClassLevelFeatures,
     MulticlassBuilder,
 )
 from content.feats import general_feats
-from content.features.class_features.class_proficiencies import (
+from content.classes.class_proficiencies import (
     ClassProficiencies,
     MulticlassProficiencies,
 )

@@ -636,6 +636,8 @@ of commits, against this plan.
   - [x] 6b Feats (2026-12-20)
   - [x] 6c Species (2026-12-20)
   - [ ] 6d Classes
+    - [x] The Bard and the shared modules (2026-12-20)
+    - [ ] The other classes
   - [ ] 6e Monsters
   - [ ] 6f Generators and text files
 - [ ] Step 7. `building/`, `builds/` and `character_creator/`
@@ -876,3 +878,23 @@ out (Step 0).
     tool also dropped a package `__init__`'s `from . import level1` lines
     (taken for re-exports of its own names); fixed in Step 1's tool and its
     tests.
+17. **Step 6d's Bard as built** (2026-12-20). The shared modules sit in
+    `content/classes/` (`class_builder.py`, `class_proficiencies.py`,
+    `spell_slots.py`, `spellcasting_table.py`,
+    `third_caster_spellcasting.py`); the Bard is `classes/bard/bard.py` and
+    `bard_features.py`, and each subclass one module with its features
+    first, then its levels, under `subclasses/` or `subclasses_2014/`. The
+    names keep their prefix (Revision 13): `bard_valor.py`, not `valor.py`.
+    The creator's registry now walks everything under `content/classes/`: a
+    class is the module whose args class extends `CustomStarterClassArgs`
+    itself, a subclass the one whose args class extends a class's; a
+    subclass's granted spells include its own `FeatureSpell`s. It found the
+    same 13 classes, 136 subclasses and grants as before. The tool's merge
+    dropped the decorator of the levels file's first class
+    (`@attr.dataclass` on every `Bard<X>Level3`; the creator's round trip
+    caught it); fixed in the tool, with a test, and put back by hand. Its
+    leftover list no longer names a folder that keeps files (`content/`).
+    The other classes go in one step after this: the pattern is checked,
+    and a commit per class would leave the handout generator and
+    new-content-check half on each layout for twelve commits; they move
+    with the last class.

@@ -14,6 +14,15 @@ from engine.features.feature_text import (
     Table,
     dc_formula,
 )
+from typing import Optional
+import attr
+from content.classes import class_builder
+from content.classes.bard.bard import BardMulticlassBuilder, BardCustomStarterClassArgs
+from engine.character.grants import Grants
+from rules.classes import BardSubclass
+from rules.abilities import Skill
+from content.spells import spell_classes as Spells
+from engine.spells.spell_list import SpellPick
 
 
 class Channeler(Feature):
@@ -240,3 +249,64 @@ class MysticalConnection(Feature):
     def get_description(self, character: CharacterView) -> str:
         description = "You gain mastery over the spirits you call forth. Whenever you roll on the Spirits from Beyond table, you can roll the die twice and choose which of the two effects to bestow. If you roll the same number on both dice, you can instead choose any effect on the table."
         return description
+
+
+@attr.dataclass
+class BardSpiritsLevel3(class_builder.SubclassLevel3):
+    def add_features(
+        self,
+        data: Grants,
+    ) -> None:
+        data.add_feature(Channeler())
+        data.add_feature(SpiritsFromBeyond())
+        data.add_cantrip(Spells.Guidance)
+
+
+@attr.dataclass
+class BardSpiritsLevel6(class_builder.SubclassLevel6):
+    def add_features(
+        self,
+        data: Grants,
+    ) -> None:
+        data.add_feature(EmpoweredChanneling())
+        data.add_spell(Spells.SpiritGuardians)
+
+
+@attr.dataclass
+class BardSpiritsLevel14(class_builder.SubclassLevel14):
+
+    def add_features(
+        self,
+        data: Grants,
+    ) -> None:
+        data.add_feature(
+            MysticalConnection(),
+            extends=SpiritsFromBeyond,
+        )
+
+
+class BardSpiritsCustomStarterClassArgs(BardCustomStarterClassArgs):
+    def __init__(
+        self,
+        skills: list[Skill],
+    ):
+        super().__init__(
+            subclass=BardSubclass.SPIRITS.value,
+            skills=skills,
+        )
+
+
+class BardSpiritsMulticlassBuilder(BardMulticlassBuilder):
+
+    def __init__(
+        self,
+        bard_level_features: class_builder.BaseClassLevelFeatures,
+        bard_level: int,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
+    ):
+        super().__init__(
+            bard_level_features=bard_level_features,
+            bard_level=bard_level,
+            subclass=BardSubclass.SPIRITS.value,
+            replace_spells=replace_spells,
+        )

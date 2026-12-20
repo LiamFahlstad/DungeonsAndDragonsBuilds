@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from content.features.class_features.class_proficiencies import CLASS_SKILL_CHOICES
+from content.classes.class_proficiencies import CLASS_SKILL_CHOICES
 from content.spells import spell_classes as Spells
 from rules.abilities import Ability, Skill
 from rules.classes import CharacterClass

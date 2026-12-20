@@ -85,10 +85,10 @@ Other good probes: level 1 and level 20, negative modifiers, zero-level classes,
 | Area | File | Key entry points |
 |---|---|---|
 | Build pipeline | `builds/character_builder.py`, `engine/character/character.py` | `build()`, `validate()`, `ClassBuilder.create()` (every builder grants into one character), `add_weapon/add_item`, the version-keyed evaluation cache (`_get_effects`) |
-| Class assembly | `content/classes/base_classes/class_builder.py` | `StarterClassBuilder`, `MulticlassBuilder`, `create()` |
+| Class assembly | `content/classes/class_builder.py` | `StarterClassBuilder`, `MulticlassBuilder`, `create()` |
 | Derived stats | `engine/character/character.py` | proficiency, skill/save modifiers, HP, AC, DC, spell slots |
 | Sub-blocks (parts) | `engine/ledger/{skills,saving_throws,hit_points,...}.py`, `engine/character/ability_scores.py` | standard array, point buy, expertise, HP formula |
-| Spell slots | `content/features/class_features/spell_slots.py` | slot tables, `_compute_effective_caster_level` |
+| Spell slots | `content/classes/spell_slots.py` | slot tables, `_compute_effective_caster_level` |
 | Improvements | `engine/features/improvements.py` | `SetArmorClass`, `StrengthRequirement`, roll conditions |
 | Fighting styles | `content/feats/fighting_styles.py` | `apply(weapons)` vs `apply(character)` |
 | Equipment | `engine/character/inventory.py`, `builds/starting_equipment.py` | starting gold, `Bought`, `drop_item`, `consume_item` |

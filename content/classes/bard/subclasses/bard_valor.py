@@ -1,5 +1,5 @@
 from engine.features.combat_adjustments import PARENT, AddNote, Adjustment
-from content.features.class_features.bard.bard_features import BARDIC_INSPIRATION_DIE
+from content.classes.bard.bard_features import BARDIC_INSPIRATION_DIE
 from rules.armor import ArmorType
 from combat_effects.combat_effect import CombatEffect
 from engine.features.feature import (
@@ -13,6 +13,15 @@ from content.items.weapons import WeaponProficiency
 from engine.ledger.ledger_writer import LedgerWriter
 from engine.character.view import CharacterView
 from engine.features.feature_text import Block, Facts, Option, Paragraph
+from typing import Optional
+import attr
+from content.classes import class_builder
+from content.classes.bard.bard import BardMulticlassBuilder, BardCustomStarterClassArgs
+from engine.character.grants import Grants
+from rules.classes import BardSubclass
+from rules.abilities import Skill
+from content.classes.bard import bard_features
+from engine.spells.spell_list import SpellPick
 
 
 class CombatInspiration(Feature):
@@ -173,3 +182,62 @@ class BattleMagic(Feature):
     def get_description(self, character: CharacterView) -> str:
         description = "After you cast a spell that has a casting time of an action, you can make one attack with a weapon as a Bonus Action."
         return description
+
+
+@attr.dataclass
+class BardValorLevel3(class_builder.SubclassLevel3):
+    def add_features(
+        self,
+        data: Grants,
+    ) -> None:
+        data.add_feature(
+            CombatInspiration(),
+            extends=bard_features.BardicInspiration,
+        )
+        data.add_feature(MartialTraining())
+
+
+@attr.dataclass
+class BardValorLevel6(class_builder.SubclassLevel6):
+    def add_features(
+        self,
+        data: Grants,
+    ) -> None:
+        data.add_feature(ExtraAttack())
+
+
+@attr.dataclass
+class BardValorLevel14(class_builder.SubclassLevel14):
+
+    def add_features(
+        self,
+        data: Grants,
+    ) -> None:
+        data.add_feature(BattleMagic())
+
+
+class BardValorCustomStarterClassArgs(BardCustomStarterClassArgs):
+    def __init__(
+        self,
+        skills: list[Skill],
+    ):
+        super().__init__(
+            subclass=BardSubclass.VALOR.value,
+            skills=skills,
+        )
+
+
+class BardValorMulticlassBuilder(BardMulticlassBuilder):
+
+    def __init__(
+        self,
+        bard_level_features: class_builder.BaseClassLevelFeatures,
+        bard_level: int,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
+    ):
+        super().__init__(
+            bard_level_features=bard_level_features,
+            bard_level=bard_level,
+            subclass=BardSubclass.VALOR.value,
+            replace_spells=replace_spells,
+        )

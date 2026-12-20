@@ -134,7 +134,7 @@ abilities=StandardArrayAbilityScores(
 ### Step 4: Choose Your Skills
 
 Each class has a limited set of skill proficiencies. Check `CLASS_SKILL_CHOICES` in
-`content/features/class_features/class_proficiencies.py` for your class's
+`content/classes/class_proficiencies.py` for your class's
 allowed pool and how many you pick.
 
 Example for Fighter (pick 2):

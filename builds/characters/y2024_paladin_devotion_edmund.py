@@ -10,8 +10,8 @@ Edmund's player and adjust if that's not what they meant.
 """
 
 from builds.character_builder import CharacterBuilder
-from content.classes.base_classes import class_builder
-from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes import class_builder
+from content.classes.class_builder import StarterClassBuilder
 from content.classes.base_classes.paladin_base import (
     PaladinLevel1,
     PaladinLevel2,

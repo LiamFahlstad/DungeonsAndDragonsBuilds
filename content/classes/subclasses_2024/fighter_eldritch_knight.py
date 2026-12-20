@@ -2,7 +2,7 @@ from typing import Optional
 
 import attr
 
-from content.classes.base_classes import class_builder
+from content.classes import class_builder
 from content.classes.base_classes.fighter_base import (
     FighterMulticlassBuilder,
     FighterCustomStarterClassArgs,
@@ -10,7 +10,7 @@ from content.classes.base_classes.fighter_base import (
 from engine.character.grants import Grants
 from rules.classes import FighterSubclass
 from rules.abilities import Skill
-from content.features.class_features import spell_slots
+from content.classes import spell_slots
 from content.features.subclass_features.fighter import fighter_eldritch_knight_features
 from engine.spells.spell_list import SpellPick
 

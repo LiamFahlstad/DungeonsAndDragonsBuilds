@@ -34,7 +34,7 @@ from builds.characters.y2024_monk_elements_kivi_jatti import (
     Y2024MonkElementsKiviJattiCharacterBuilder as Kivi,
 )
 from content.features.class_features.barbarian.barbarian_features import PersistentRage
-from content.features.class_features.bard.bard_features import SuperiorInspiration
+from content.classes.bard.bard_features import SuperiorInspiration
 from content.features.class_features.druid.druid_features import Archdruid
 from content.features.class_features.monk.monk_features import (
     PerfectFocus,

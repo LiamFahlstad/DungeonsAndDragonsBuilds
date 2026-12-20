@@ -10,10 +10,10 @@ Adapted from a 2014 Variant Human build to the 2024 engine:
 """
 
 from builds.character_builder import CharacterBuilder
-from content.classes.base_classes import class_builder
-from content.classes.base_classes.bard_base import BardLevel1, BardLevel2, BardLevel3
-from content.classes.base_classes.class_builder import StarterClassBuilder
-from content.classes.subclasses_2014.bard_swords import (
+from content.classes import class_builder
+from content.classes.bard.bard import BardLevel1, BardLevel2, BardLevel3
+from content.classes.class_builder import StarterClassBuilder
+from content.classes.bard.subclasses_2014.bard_swords import (
     BardSwordsCustomStarterClassArgs,
     BardSwordsLevel3,
 )

@@ -9,7 +9,7 @@ armor) applies, in no particular order, then requirements are validated.
 import pytest
 
 from content.features.class_features.barbarian import barbarian_features
-from content.features.class_features.bard import bard_features
+from content.classes.bard import bard_features
 from content.features.class_features.cleric import cleric_features
 from content.features.class_features.monk import monk_features
 from content.features.class_features.paladin import paladin_features

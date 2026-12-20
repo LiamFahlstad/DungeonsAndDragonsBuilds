@@ -449,7 +449,7 @@ Heal a player at 0 HP to 5 HP (of a larger maximum): the live fight has conditio
 ### DI-125 · College of Dance's Bardic Damage isn't on the sheet's Unarmed Strike (no Dexterity, no Bardic Inspiration die)
 - **Status:** open
 - **Area:** character-engine-dev
-- **Where:** `content/features/subclass_features/bard/bard_dance_features.py:9`, `content/items/weapons/unarmed.py:10`
+- **Where:** `content/classes/bard/subclasses/bard_dance.py:9`, `content/items/weapons/unarmed.py:10`
 
 Dazzling Footwork says an Unarmed Strike can use Dexterity for its attack rolls and deal Bludgeoning equal to the Bardic Inspiration die + Dexterity modifier (while unarmored and without a Shield). The sheet's Unarmed Strike (builds/starting_equipment.py) stays Strength and 1 + Str, so the sheet and the combat picker's weapon row are wrong for a Dance Bard. Monks get theirs from MonkBase. A feature's adjust_combat_effect doesn't reach weapon rows, so combat effects can't fix it; Dazzling Footwork's combat_effects is left None (plan 9.11).
 
@@ -573,6 +573,16 @@ At 9872e73f three ratchet tests in tests/codebase/test_combat_ui_structure.py fa
 - **Where:** `combat/encounters/config.py:49`
 
 CombatantSpec.names() uses self.monster.__name__ when count > 1 and name is None, so CombatantSpec(MischievousChristmasElf, count=2) shows 'MischievousChristmasElf 1' in the combat window instead of 'Mischievous Christmas Elf 1'. ENCOUNTERS.md says leaving name out uses the stat block's own name (its combatant_type). summary() (line 67) does the same. Workaround: pass a name. Fix: number the stat block's combatant_type.
+
+**History**
+- 2026-12-20 main-session: found
+
+### DI-171 · Two Swashbucklers share the module name rogue_swashbuckler (2014 and 2024), so the creator's name map resolves rogue_swashbuckler to the 2024 one only
+- **Status:** open
+- **Area:** character-creator-gui
+- **Where:** `content/classes/subclasses_2014/rogue_swashbuckler.py (Step 6d: content/classes/rogue/subclasses_2014/rogue_swashbuckler.py); builds/character_creator/registry.py name_to_import`
+
+Both editions of the Swashbuckler exist, with the same module name. Registry.name_to_import keys modules by bare name with setdefault, so an expression naming the module resolves to whichever is walked first (the 2024 one). Before Step 6d the same was true of their rogue_swashbuckler_features modules. A creator-generated 2014 Swashbuckler build whose level params name one of its feature classes would import the 2024 module. Also check the house rule: a 2014 subclass is not added when a 2024 reprint exists; if the 2024 Swashbuckler is that reprint, the 2014 one (and builds/examples/y2014_rogue_swashbuckler_cosimo_duelaire.py) goes; if both stay, give the 2014 module a distinct name.
 
 **History**
 - 2026-12-20 main-session: found
@@ -709,7 +719,7 @@ a19d9d7e added 2024 versions of Catnap, Enervation, Negative Energy Flood and Po
 ### DI-012 · Epic boons can't grant spells, so boon spells are text only
 - **Status:** fixed · 2026-10-28 · uncommitted
 - **Area:** character-engine-dev
-- **Where:** `content/classes/base_classes/bard_base.py:296`, `content/feats/epic_boons.py:955`, `content/feats/epic_boons.py:1275`, `content/feats/epic_boons.py:385`
+- **Where:** `content/classes/bard/bard.py:296`, `content/feats/epic_boons.py:955`, `content/feats/epic_boons.py:1275`, `content/feats/epic_boons.py:385`
 
 Every class base adds the level-19 boon with data.add_feature(self.epic_boon) (ArtificerBase.py:264, BarbarianBase.py:204, BardBase.py:296, ... RogueBase.py:188), which has no spell path. So Boon of Revelry's Otto's Irresistible Dance, Boon of Siberys's chosen spell and Boon of Magic School Mastery's spells appear only in the description and are never added to the character's spell list or spell cards. Fix: give EpicBoon an optional grant_to(data) hook like GeneralFeat.grant_to (GeneralFeats.py:112) and have the class bases call it, then move the three boons' spells onto it.
 
@@ -1535,7 +1545,7 @@ _typed_like_the_hit fills every roll whose damage_type is None with the hit's we
 ### DI-123 · Mantle of Inspiration isn't granted as an extension of Bardic Inspiration
 - **Status:** fixed · 2026-11-29 · uncommitted
 - **Area:** character-engine
-- **Where:** `content/classes/subclasses_2024/bard_glamour.py:26`
+- **Where:** `content/classes/bard/subclasses/bard_glamour.py:26`
 
 Mantle of Inspiration expends a use of Bardic Inspiration, but BardGlamourLevel3 adds it with data.add_feature(BardGlamourFeatures.MantleOfInspiration()) and no extends=, so a combat row for it would spend nothing (DI-120's family). Mantle of Majesty, which has uses of its own and is restored by a level 3+ slot, is the one added with extends=BardFeatures.BardicInspiration. Fix: extends=BardFeatures.BardicInspiration on Mantle of Inspiration (check whether Mantle of Majesty's extends= is intended). Mantle of Inspiration was left without combat_effects.
 
@@ -1557,7 +1567,7 @@ Hand of Harm and Hand of Healing expend 1 Focus Point and Hand of Ultimate Mercy
 ### DI-126 · Dance's Inspiring Movement and Tandem Footwork spend Bardic Inspiration but aren't wired as its extensions
 - **Status:** fixed · 2026-11-29 · uncommitted
 - **Area:** subclass-implementer
-- **Where:** `content/classes/subclasses_2024/bard_dance.py:30`
+- **Where:** `content/classes/bard/subclasses/bard_dance.py:30`
 
 Both texts say 'expend one use of your Bardic Inspiration', but BardDance.py adds them with data.add_feature(X()) rather than extends=BardFeatures.BardicInspiration (as Lore's Cutting Words and Valor's Combat Inspiration are). A combat row of theirs can't spend Bardic Inspiration's uses until they're extensions. Both are left None in the subclass sweep (plan 9.3, 9.14).
 

@@ -27,18 +27,14 @@ def ensure_repo_on_path():
 ensure_repo_on_path()
 
 # Folders without an __init__.py (namespace packages), so imported whole.
-import content.classes.base_classes as BaseClasses  # noqa: E402
-import content.classes.subclasses_2014 as SubClasses2014  # noqa: E402
-import content.classes.subclasses_2024 as SubClasses2024  # noqa: E402
+import content.classes as Classes  # noqa: E402
 import content.feats as Feats  # noqa: E402
 import content.features as Features  # noqa: E402
-import content.features.class_features as ClassFeatures  # noqa: E402
-import content.features.subclass_features as SubClassFeatures  # noqa: E402
 import content.species as Species  # noqa: E402
-from content.classes.base_classes import class_builder  # noqa: E402
+from content.classes import class_builder  # noqa: E402
 from content import backgrounds  # noqa: E402
 from content.feats import epic_boons, general_feats, origin_feats  # noqa: E402
-from content.features.class_features import spell_slots  # noqa: E402
+from content.classes import spell_slots  # noqa: E402
 from content.invocations import definitions as InvocationDefinitions  # noqa: E402
 from content.items import armor, gear, weapons  # noqa: E402
 from content.spells import spell_classes  # noqa: E402
@@ -287,13 +283,14 @@ class Registry:
 
     # Feature modules a class/subclass module imports, whose FeatureSpell(...)
     # declarations (Feature.granted_spells()) are that class's grants too.
-    _FEATURE_MODULE_PREFIXES = (ClassFeatures.__name__, SubClassFeatures.__name__)
+    _FEATURE_MODULE_PREFIXES = (Classes.__name__, Features.__name__)
 
     def granted_member_names(self, module) -> set:
         """Spell class names a class/subclass module grants unconditionally:
         constant Spells.<Class> arguments to add_spell(...)/add_cantrip(...)
-        calls in the module source, and to FeatureSpell(...) in the class or
-        subclass feature modules it imports (the spells its features grant).
+        calls in the module source, and to FeatureSpell(...) in the module
+        itself (a subclass holds its features) and in the class or subclass
+        feature modules it imports (the spells its features grant).
         Default spell/cantrip picks are seeded away from these because the
         sheet rejects duplicates."""
         if module is None:
@@ -303,6 +300,7 @@ class Registry:
             return cached
         tree = _parse_module(module)
         names = _spell_member_names(tree, ("add_spell", "add_cantrip"))
+        names |= _spell_member_names(tree, ("FeatureSpell",))
         for feature_module in _imported_modules(tree, self._FEATURE_MODULE_PREFIXES):
             names |= _spell_member_names(
                 _parse_module(feature_module), ("FeatureSpell",)
@@ -395,16 +393,21 @@ class Registry:
     # ------------------------------------------------------------- classes
 
     def classes(self) -> dict:
-        """dict[class key, ClassInfo], e.g. {"Cleric": ClassInfo, ...}"""
+        """dict[class key, ClassInfo], e.g. {"Cleric": ClassInfo, ...}. A
+        class's module is the one under content/classes/ whose args class
+        extends CustomStarterClassArgs itself (a subclass's extends its
+        class's)."""
         if self._classes is not None:
             return self._classes
         base_bases = _base_level_bases()
         result = {}
-        for module in _modules_in(BaseClasses):
+        for module in _modules_under(Classes):
             args_classes = _args_classes_in(module)
             if len(args_classes) != 1:
-                continue  # ClassBuilder itself
+                continue
             (args_class,) = args_classes
+            if class_builder.CustomStarterClassArgs not in args_class.__bases__:
+                continue  # a subclass
             key = args_class.__name__.removesuffix(ARGS_CLASS_SUFFIX)
             level_classes = _collect_level_classes(module, base_bases)
             if not level_classes:
@@ -420,9 +423,7 @@ class Registry:
         return result
 
     def _skills_block_for(self, key):
-        from content.features.class_features.class_proficiencies import (
-            CLASS_SKILL_CHOICES,
-        )
+        from content.classes.class_proficiencies import CLASS_SKILL_CHOICES
         from rules.classes import CharacterClass
 
         try:
@@ -446,23 +447,27 @@ class Registry:
         subclass_bases = _subclass_level_bases()
         classes = list(self.classes().values())
         result = {}
-        for package in (SubClasses2014, SubClasses2024):
-            for module in _modules_in(package):
-                args_classes = _args_classes_in(module)
-                if not args_classes:
-                    continue
-                args_class = args_classes[0]
-                owners = [c for c in classes if issubclass(args_class, c.args_class)]
-                if len(owners) != 1:
-                    continue
-                key = args_class.__name__.removesuffix(ARGS_CLASS_SUFFIX)
-                result[key] = SubclassInfo(
-                    key=key,
-                    class_key=owners[0].key,
-                    module=module,
-                    level_classes=_collect_level_classes(module, subclass_bases),
-                    args_class=args_class,
-                )
+        for module in _modules_under(Classes):
+            args_classes = _args_classes_in(module)
+            if not args_classes:
+                continue
+            args_class = args_classes[0]
+            owners = [
+                c
+                for c in classes
+                if issubclass(args_class, c.args_class)
+                and args_class is not c.args_class
+            ]
+            if len(owners) != 1:
+                continue
+            key = args_class.__name__.removesuffix(ARGS_CLASS_SUFFIX)
+            result[key] = SubclassInfo(
+                key=key,
+                class_key=owners[0].key,
+                module=module,
+                level_classes=_collect_level_classes(module, subclass_bases),
+                args_class=args_class,
+            )
         self._subclasses = result
         return result
 
@@ -582,7 +587,9 @@ class Registry:
 
         # Feature modules referenced inside expressions, e.g.
         # fighting_styles.Defense(), maneuvers.PrecisionAttack().
-        for module in _modules_under(Feats) + _modules_under(Features):
+        for module in (
+            _modules_under(Feats) + _modules_under(Classes) + _modules_under(Features)
+        ):
             mapping.setdefault(module_name(module), import_of(module))
             add_classes_of(module, keep_first=True)
 

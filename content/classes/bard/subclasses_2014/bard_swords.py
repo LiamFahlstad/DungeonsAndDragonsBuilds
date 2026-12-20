@@ -5,6 +5,15 @@ from rules.armor import ArmorType
 from engine.ledger.ledger_writer import LedgerWriter
 from engine.character.view import CharacterView
 from engine.features.feature_text import Block, Facts, Option, Paragraph
+from typing import Optional
+import attr
+from content.classes import class_builder
+from content.classes.bard.bard import BardMulticlassBuilder, BardCustomStarterClassArgs
+from engine.character.grants import Grants
+from rules.classes import BardSubclass2014
+from rules.abilities import Skill
+from content.feats import fighting_styles
+from engine.spells.spell_list import SpellPick
 
 
 class BonusProficiencies(Feature):
@@ -152,3 +161,66 @@ class MastersFlourish(Feature):
     def get_description(self, character: CharacterView) -> str:
         description = "Starting at 14th level, whenever you use a Blade Flourish option, you can roll a d6 and use it instead of expending a Bardic Inspiration die."
         return description
+
+
+@attr.dataclass
+class BardSwordsLevel3(class_builder.SubclassLevel3):
+    fighting_style: fighting_styles.FightingStyle
+
+    def add_features(
+        self,
+        data: Grants,
+    ) -> None:
+        data.add_feature(BonusProficiencies())
+        data.add_feature(BladeFlourish())
+        data.add_fighting_style(self.fighting_style)
+
+
+@attr.dataclass
+class BardSwordsLevel6(class_builder.SubclassLevel6):
+
+    def add_features(
+        self,
+        data: Grants,
+    ) -> None:
+        data.add_feature(ExtraAttack())
+
+
+@attr.dataclass
+class BardSwordsLevel14(class_builder.SubclassLevel14):
+
+    def add_features(
+        self,
+        data: Grants,
+    ) -> None:
+        data.add_feature(
+            MastersFlourish(),
+            extends=BladeFlourish,
+        )
+
+
+class BardSwordsCustomStarterClassArgs(BardCustomStarterClassArgs):
+    def __init__(
+        self,
+        skills: list[Skill],
+    ):
+        super().__init__(
+            subclass=BardSubclass2014.SWORD.value,
+            skills=skills,
+        )
+
+
+class BardSwordsMulticlassBuilder(BardMulticlassBuilder):
+
+    def __init__(
+        self,
+        bard_level_features: class_builder.BaseClassLevelFeatures,
+        bard_level: int,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
+    ):
+        super().__init__(
+            bard_level_features=bard_level_features,
+            bard_level=bard_level,
+            subclass=BardSubclass2014.SWORD.value,
+            replace_spells=replace_spells,
+        )

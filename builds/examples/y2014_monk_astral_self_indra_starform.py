@@ -1,8 +1,8 @@
 """Example build: Monk Way of the Astral Self (2014 rules). Demonstrates the subclass up through level 17."""
 
 from builds.character_builder import CharacterBuilder
-from content.classes.base_classes import class_builder
-from content.classes.base_classes.class_builder import StarterClassBuilder
+from content.classes import class_builder
+from content.classes.class_builder import StarterClassBuilder
 from content.classes.base_classes.monk_base import MonkLevel1, MonkLevel2, MonkLevel3
 from content.classes.subclasses_2014.monk_astral_self import (
     MonkAstralSelfCustomStarterClassArgs,

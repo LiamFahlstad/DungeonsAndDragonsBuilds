@@ -13,6 +13,15 @@ from engine.features.feature import (
 )
 from engine.character.view import CharacterView
 from engine.features.feature_text import Block, Facts, Option, Paragraph, dc_formula
+from typing import Optional
+import attr
+from content.classes import class_builder
+from content.classes.bard.bard import BardMulticlassBuilder, BardCustomStarterClassArgs
+from engine.character.grants import Grants
+from rules.classes import BardSubclass2014
+from rules.abilities import Skill
+from content.classes.bard import bard_features
+from engine.spells.spell_list import SpellPick
 
 PSYCHIC_BLADES_DICE = FeatureDice(
     "Psychic Damage",
@@ -251,3 +260,64 @@ class ShadowLore(Feature):
             "Once you use this feature, you can't use it again until you finish a long rest."
         )
         return description
+
+
+@attr.dataclass
+class BardWhispersLevel3(class_builder.SubclassLevel3):
+
+    def add_features(
+        self,
+        data: Grants,
+    ) -> None:
+        data.add_feature(
+            PsychicBlades(),
+            extends=bard_features.BardicInspiration,
+        )
+        data.add_feature(WordsOfTerror())
+
+
+@attr.dataclass
+class BardWhispersLevel6(class_builder.SubclassLevel6):
+
+    def add_features(
+        self,
+        data: Grants,
+    ) -> None:
+        data.add_feature(MantleOfWhispers())
+
+
+@attr.dataclass
+class BardWhispersLevel14(class_builder.SubclassLevel14):
+
+    def add_features(
+        self,
+        data: Grants,
+    ) -> None:
+        data.add_feature(ShadowLore())
+
+
+class BardWhispersCustomStarterClassArgs(BardCustomStarterClassArgs):
+    def __init__(
+        self,
+        skills: list[Skill],
+    ):
+        super().__init__(
+            subclass=BardSubclass2014.WHISPERS.value,
+            skills=skills,
+        )
+
+
+class BardWhispersMulticlassBuilder(BardMulticlassBuilder):
+
+    def __init__(
+        self,
+        bard_level_features: class_builder.BaseClassLevelFeatures,
+        bard_level: int,
+        replace_spells: Optional[dict[SpellPick, SpellPick]] = None,
+    ):
+        super().__init__(
+            bard_level_features=bard_level_features,
+            bard_level=bard_level,
+            subclass=BardSubclass2014.WHISPERS.value,
+            replace_spells=replace_spells,
+        )
