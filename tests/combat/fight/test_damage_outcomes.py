@@ -23,13 +23,13 @@ from Builds.Examples.Y2024_Rogue_Phantom_WraithGrimscar import (
 )
 from CharacterContent.Features.ClassFeatures.Monk import MonkFeatures
 from CharacterContent.Features.ClassFeatures.Rogue import RogueFeatures
-from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
-from Combat.Effects.always_on import always_on_modifiers
-from Combat.Effects.firings import TriggerChoice
-from Combat.Effects.modifiers import held_conditions
-from Combat.Fight.attacks import Reduction, apply_reduction
-from Combat.Fight.monster_actions import start_of_turn_traits
-from Combat.Fight.saves import CustomEffect, evades
+from combat.encounters.basic_stat_blocks import Pirate, Tiger
+from combat.effects.always_on import always_on_modifiers
+from combat.effects.firings import TriggerChoice
+from combat.effects.modifiers import held_conditions
+from combat.fight.attacks import Reduction, apply_reduction
+from combat.fight.monster_actions import start_of_turn_traits
+from combat.fight.saves import CustomEffect, evades
 from core.definitions import Ability
 from model.content.combat_effect import HALF_DAMAGE, CombatEffect
 from model.content.combat_modifiers import Evasion, modifier_from_dict, modifier_to_dict

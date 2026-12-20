@@ -9,9 +9,9 @@ lands.
 
 ## Goal
 
-An encounter log (`Combat/Campaigns/<C>/CombatLogs/<id>.json`) records **what
+An encounter log (`combat/campaigns/<C>/CombatLogs/<id>.json`) records **what
 happened** in a fight, not **what the combatants are**. A monster, ally or
-summon is defined by its code (`Combat/Monsters/CR_*/`, the campaign's
+summon is defined by its code (`combat/monsters/cr_*/`, the campaign's
 `encounters.py`, a `SummonSpec`), and a fight that is reopened builds every
 combatant from that definition, as it already does for players.
 
@@ -20,7 +20,7 @@ Today the log copies each non-player combatant's whole stat block into
 reopening reads it back (`from_dict`, `upgrade_ability_keys`, ...) without
 looking at the definition. Supporting that copy, and every older shape of it,
 is most of the serialisation code under `model/creatures/` and
-`Combat/Fight/monster_actions.py`.
+`combat/fight/monster_actions.py`.
 
 ## Decisions (the user, 2026-12-06)
 
@@ -67,7 +67,7 @@ combatant's `hp` is its definition, its maximum; damage to it is replayed.)
   `conditions`, death saves, `spell_slots`, `stats`. These are never saved
   on a non-player combatant; reopening replays the encounter log's
   `round_<n>` events onto the freshly built combatants with the same code
-  that replays the party (`Combat/Fight/log.py`'s `apply_replay_action`,
+  that replays the party (`combat/fight/log.py`'s `apply_replay_action`,
   `credit_source`). Every change to them must therefore be a structured event
   (`action` + `value` + `character`), for monsters as for players.
 - **Fight state record**: what replay can't bring back, the monster
@@ -78,16 +78,16 @@ combatant's `hp` is its definition, its maximum; damage to it is replayed.)
   `legendary_resistances_left`, `feature_uses_used`, `max_hp` while a badge
   changes it, `hidden_from_players`, the `max_hp_at_*` / `known_*` player
   knowledge, the summon and ally markers). Every key from the stat-block
-  section of `Combat/Fight/combatant.py` is left out. Ideally the list is
+  section of `combat/fight/combatant.py` is left out. Ideally the list is
   *derived* from `combatant.py` (one place says which keys are fight state),
   not kept by hand as a second list. A key in the record that later gets an
   event of its own moves out of the record, for players and monsters alike.
 
 ## Files in the plan
 
-Besides the logging code (`Combat/Fight/log.py`, `Combat/EncounterLogs.py`,
-`Combat/PartyAllies.py`, `Combat/Summons.py`, `Combat/Fight/summons.py`,
-`Combat/Fight/combatant.py`, the `Combat/CombatUIQt/` mixins), these belong to
+Besides the logging code (`combat/fight/log.py`, `combat/EncounterLogs.py`,
+`combat/PartyAllies.py`, `combat/Summons.py`, `combat/fight/summons.py`,
+`combat/fight/combatant.py`, the `combat/combat_ui_qt/` mixins), these belong to
 the plan (the user, 2026-12-06):
 
 - **`model/creatures/monster_abilities.py`**: holds the codec
@@ -98,11 +98,11 @@ the plan (the user, 2026-12-06):
   `replace()` all read a class's arguments with `ability_arguments()` (its
   `__init__` signature). Phase 3 keeps `ability_arguments` for `==`, `repr`
   and `replace()`, and deletes only what the codec alone uses.
-- **`Combat/Fight/monster_actions.py`**: `upgrade_ability_keys`,
+- **`combat/fight/monster_actions.py`**: `upgrade_ability_keys`,
   `_as_logged`, `_with_reach_and_range`, `upgrade_damage_entries`, the
   readers of old logs. Untouched in phase 1 (old logs still open through
   them); deleted in phase 3.
-- **The monster files (`Combat/Monsters/CR_*/`)**: after phase 1 they *are*
+- **The monster files (`combat/monsters/cr_*/`)**: after phase 1 they *are*
   what a saved fight's monsters are, so a reopened fight shows a monster's
   current stat block. A change to a monster now reaches fights in
   progress, which is the point. Renaming or removing one breaks reopening
@@ -129,9 +129,9 @@ the plan (the user, 2026-12-06):
    (damage, healing, temp HP, conditions on and off, a death save of an NPC
    ally, a spell slot, Undo of a step) and checks that replaying its log
    onto freshly built combatants gives exactly the live state.
-1. `record_fight` (`Combat/Fight/log.py`) writes `from` + fight state for each
+1. `record_fight` (`combat/fight/log.py`) writes `from` + fight state for each
    non-player combatant, not the full dict.
-2. `prepare_log` / `prepared_log` (`Combat/EncounterLogs.py`) write the
+2. `prepare_log` / `prepared_log` (`combat/EncounterLogs.py`) write the
    lean shape too: a not-yet-started log holds names and `from` only.
 3. `take_combatants_from` rebuilds each combatant from its `from` (one
    function, `combatant_from_definition(entry, scenario, party_sheets)`),
@@ -154,15 +154,15 @@ still pass.
 summon carry-over and reopen tests in `tests/combat/ui/test_summons.py`).
 How it was built, and what was decided on the way:
 
-- **Where things live.** `Combat/Fight/rebuild.py` (new): `Definitions`
+- **Where things live.** `combat/fight/rebuild.py` (new): `Definitions`
   (the scenario, the party's ally specs, the players' sheets),
   `combatant_from_definition`, `replay_log_onto`, `lay_fight_state`,
   `fight_state` (what `record_fight` writes), `rebuilt_combatants`,
   `expanded`, `ad_hoc_combatant`, `MissingDefinition`.
-  `Combat/Fight/replay.py` (new): `apply_replay_action`, `slots_by_level`
+  `combat/fight/replay.py` (new): `apply_replay_action`, `slots_by_level`
   and `SLOT_POOLS`, moved out of `log.py` so the modules that read logs can
   all import them without a cycle (`log.py` still imports the first two,
-  so `from Combat.Fight.log import apply_replay_action` keeps working).
+  so `from combat.fight.log import apply_replay_action` keeps working).
   `PlayerLog.round_events` gives a log's structured events in order.
 - **The live dict carries its `from`** (`FROM_KEY`, declared in
   `combatant.py`, with `DefinitionKind`): set by `prepared_log`'s entries
@@ -229,7 +229,7 @@ How it was built, and what was decided on the way:
   `knockout`, which the replay now reads; Concentration that ends with its
   last spell (`clear_concentration_if_unused`, which now takes a Logger)
   logs `REMOVE_CONDITION`, which the party's replay was missing too. The
-  audit grepped every write to the replayed keys under `Combat/`; the rest
+  audit grepped every write to the replayed keys under `combat/`; the rest
   already logged a structured event. The proof test plays damage, healing,
   temporary Hit Points, conditions on and off, an NPC ally's death saves,
   a monster's spell slot, a Concentration spell ended early and an Undo,
@@ -237,7 +237,7 @@ How it was built, and what was decided on the way:
 
 ### Phase 2: convert the existing logs once
 
-A one-off script (`Combat/Tools/convert_encounter_logs.py`, deleted after
+A one-off script (`combat/tools/convert_encounter_logs.py`, deleted after
 its run) rewrites every `CombatLogs/*.json` in every campaign: each
 combatant keeps `name`, gets `from`, keeps its fight-state keys and drops the
 rest. It writes nothing and reports when it can't find a combatant's
@@ -295,9 +295,9 @@ With no old-shape log left, delete what only existed to read one:
   `_logged_type`, `_ability_types`, `_OLD_DAMAGE_KEYS`, `_with_damage`,
   `_own_fields`, `_plain`, `_EFFECT_FIELDS`, `_decoded`, ...);
 - `upgrade_ability_keys`, `_as_logged`, `_with_reach_and_range`,
-  `upgrade_damage_entries` (`Combat/Fight/monster_actions.py`), and the
+  `upgrade_damage_entries` (`combat/fight/monster_actions.py`), and the
   re-reading of old abilities' fields and effects from text that only old
-  logs need (`Combat/Fight/monster_effect_text.py`: check what
+  logs need (`combat/fight/monster_effect_text.py`: check what
   `generate_monsters.py` still uses before deleting);
 - `upgrade_stat_block_keys` (`model/creatures/monster_stat_text.py`),
   `DamageTypeEntry.from_dict`, `Summons.as_logged` (a fresh summon, and
@@ -365,7 +365,7 @@ combat UI sweep is clean.
   tests that faked an older fight log give a monster's conditions as
   events (a monster's are replayed, not read from its entry); its old
   effect keys aren't read any more, a player's still are.
-- **Not done, left in `Combat/Summons.py`:** `old_name` (the
+- **Not done, left in `combat/Summons.py`:** `old_name` (the
   "<owner>'s Companion (<type>)" names `_earlier_names` still looks
   under) and the hidden companion a log was once prepared with
   (`is_out`'s hidden check, `carry_summons_over`'s `here` branch). No log

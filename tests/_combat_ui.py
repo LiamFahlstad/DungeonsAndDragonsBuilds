@@ -30,11 +30,11 @@ from PyQt6.QtWidgets import (  # noqa: E402
 
 import pytest  # noqa: E402
 
-from Combat.CombatUIQt import CombatAppQt  # noqa: E402
-from Combat.CombatUIQt.styles import QSS  # noqa: E402
-from Combat.Effects.firings import TriggerChoice
-from Combat.Fight.combatant import FROM_KEY, DefinitionKind  # noqa: E402
-from Combat.Encounters.scenario import CombatScenario
+from combat.combat_ui_qt import CombatAppQt  # noqa: E402
+from combat.combat_ui_qt.styles import QSS  # noqa: E402
+from combat.effects.firings import TriggerChoice
+from combat.fight.combatant import FROM_KEY, DefinitionKind  # noqa: E402
+from combat.encounters.scenario import CombatScenario
 from model.creatures.monster_abilities import MonsterAbility  # noqa: E402
 from tests._snapshot_helpers import UPDATE_SNAPSHOTS, load, save  # noqa: E402
 
@@ -59,7 +59,7 @@ def described(ability: dict) -> MonsterAbility:
     """A stat-block ability from its fields, with the combat effects its
     text gives, as generate_monsters.py writes them: the fight reads those,
     never the text (Notes/explicit-attributes-plan.md, Phase 4.3)."""
-    from Combat.Fight.monster_effect_text import read_effects
+    from combat.fight.monster_effect_text import read_effects
 
     effects = read_effects(ability["name"], ability["description"])
     return dataclasses.replace(MonsterAbility(**ability), combat_effects=effects)
@@ -129,7 +129,7 @@ def open_dialog(monkeypatch, show) -> QDialog:
 
 def answer_out_of_resources(monkeypatch, yes: bool = True) -> list[str]:
     """Answer the combat UI's "out of resources ... anyway?" question
-    (the window's Asker, Combat/CombatUIQt/window_asker.py) with Yes or No without blocking on it, and return the
+    (the window's Asker, combat/combat_ui_qt/window_asker.py) with Yes or No without blocking on it, and return the
     text of each one asked, in order."""
     asked: list[str] = []
 

@@ -14,12 +14,12 @@ import random
 
 import pytest
 
-from Combat.Arena.arena import IN_USE_KEY, POSITION_KEY, ArenaSettings, distance_ft
-from Combat.Arena.geometry import Cell
-from Combat.Arena.maps import ARENA_KEY, MapDesign
-from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
-from Combat.Fight.monster_actions import DamageRoll, MonsterAction
-from Combat.Fight.saves import CustomEffect
+from combat.arena.arena import IN_USE_KEY, POSITION_KEY, ArenaSettings, distance_ft
+from combat.arena.geometry import Cell
+from combat.arena.maps import ARENA_KEY, MapDesign
+from combat.encounters.basic_stat_blocks import Pirate, Tiger
+from combat.fight.monster_actions import DamageRoll, MonsterAction
+from combat.fight.saves import CustomEffect
 from core.definitions import DamageType
 from tests._combat_ui import make_ui
 

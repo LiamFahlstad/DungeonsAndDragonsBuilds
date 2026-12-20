@@ -1,4 +1,4 @@
-"""A creature's speeds on the battle map, with no Qt (Combat/Arena/speeds.py;
+"""A creature's speeds on the battle map, with no Qt (combat/arena/speeds.py;
 Notes/combat-arena-plan.md, step 26), on plain combatant dicts: which
 speeds it has, the one it moves by and switching between them (Rules
 Glossary, Speed), what each costs over the ground, water swum (Swimming),
@@ -6,11 +6,11 @@ altitude in distances, and falling (Flying, Falling)."""
 
 from typing import Any
 
-from Combat.Arena.movement import MOVED_KEY, movement_ft, remaining_ft
-from Combat.Arena.arena import ArenaSettings, distance_ft
-from Combat.Arena.walking import move_cost, reachable
-from Combat.Arena.geometry import Cell
-from Combat.Arena.speeds import (
+from combat.arena.movement import MOVED_KEY, movement_ft, remaining_ft
+from combat.arena.arena import ArenaSettings, distance_ft
+from combat.arena.walking import move_cost, reachable
+from combat.arena.geometry import Cell
+from combat.arena.speeds import (
     ALTITUDE_KEY,
     MODE_KEY,
     SpeedMode,
@@ -22,7 +22,7 @@ from Combat.Arena.speeds import (
     speeds,
     stored_speeds,
 )
-from Combat.Arena.terrain import Ground, Spot
+from combat.arena.terrain import Ground, Spot
 from core.definitions import CreatureSize
 from core.dice import Dice
 from model.content.combat_modifiers import Movement

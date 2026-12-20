@@ -14,7 +14,7 @@ For each monster:
   fields      homebrew only: super().__init__ keywords in the template's order; WARN on a deviation
 Exit code 1 when any monster FAILs, so a clean run is the definition of "done".
 
-The numbers come from Combat/Tools (the same code as monster_score.py and monster_cr_compare.py),
+The numbers come from combat/tools (the same code as monster_score.py and monster_cr_compare.py),
 so this never disagrees with them. Use `monster_score.py -v` for the full per-attribute breakdown.
 """
 
@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
 from model.creatures.monster_abilities import MonsterAbility, SpeciesTrait  # noqa: E402
-from Combat.Tools.monster_stats import (  # noqa: E402
+from combat.tools.monster_stats import (  # noqa: E402
     Match,
     build_continuous_stats,
     build_stats,
@@ -43,8 +43,8 @@ from Combat.Tools.monster_stats import (  # noqa: E402
 BAND = (0.40, 0.60)
 MAX_ABILITIES = 4
 CR_TOLERANCE = 1.0
-from Combat.Tools.generate_monsters import FIELDS_AFTER  # noqa: E402
-from Combat.Monsters.catalog import cr_folders, tier_module_name  # noqa: E402
+from combat.tools.generate_monsters import FIELDS_AFTER  # noqa: E402
+from combat.monsters.catalog import cr_folders, tier_module_name  # noqa: E402
 
 # The order generate_monsters.py emits, plus the optional homebrew-only `description`, which every
 # homebrew monster that has one places right after `combatant_type`, and `species` (a dwarf or orc

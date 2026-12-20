@@ -1,15 +1,15 @@
 """Moving on the combat window's battle map with what a creature has
-(Combat/Arena/arena.py's movement_rules): standing up from Prone spends
+(combat/arena/arena.py's movement_rules): standing up from Prone spends
 movement on its own turn (Rules Glossary, Prone: half its Speed), and a move
 can end where a rule lets it (a Swarm's space)."""
 
 from model.creatures.monster_abilities import MonsterAbility
 
-from Combat.Arena.movement import MOVED_KEY, walking_speed_ft
-from Combat.Arena.arena import POSITION_KEY, position
-from Combat.Arena.geometry import Cell
-from Combat.Encounters.basic_stat_blocks import Pirate
-from Combat.Monsters.CR_1.monsters import Tiger
+from combat.arena.movement import MOVED_KEY, walking_speed_ft
+from combat.arena.arena import POSITION_KEY, position
+from combat.arena.geometry import Cell
+from combat.encounters.basic_stat_blocks import Pirate
+from combat.monsters.cr_1.monsters import Tiger
 from tests._combat_ui import make_ui
 
 

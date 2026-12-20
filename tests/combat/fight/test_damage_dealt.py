@@ -1,5 +1,5 @@
 """One hit dealt and what it sets off, without the combat window
-(Combat/Fight/damage.py's deal_damage, summons.py's vanish_at_zero_hp and
+(combat/fight/damage.py's deal_damage, summons.py's vanish_at_zero_hp and
 effects_given.py's grant_temp_hp; Notes/combat-ui-refactor-plan.md R45):
 logged through a RecordingLogger, and what the window must still do (a
 Concentration save, the hit's triggers) handed back in its DamageDealt.
@@ -8,16 +8,16 @@ Expected values are the 2024 rules: the Rules Glossary
 (SourceTexts/RulesGlossary/) and the "Playing the Game" chapter's Damage
 and Healing it points to."""
 
-from Combat.Definitions import Phase
-from Combat.Effects.outcomes import BloodiedOutcome, DamageOutcome, KnockoutOutcome
-from Combat.Fight.asker import ScriptedAsker
-from Combat.Fight.damage import bloodied_outcomes, deal_damage
-from Combat.Fight.effects_given import grant_temp_hp
-from Combat.Fight.fight import Fight
-from Combat.Fight.logger import RecordingLogger
-from Combat.Fight.step import Step
-from Combat.Effects.sides import SUMMON_OF_KEY
-from Combat.Fight.summoning import ON_ZERO_HP_KEY
+from combat.definitions import Phase
+from combat.effects.outcomes import BloodiedOutcome, DamageOutcome, KnockoutOutcome
+from combat.fight.asker import ScriptedAsker
+from combat.fight.damage import bloodied_outcomes, deal_damage
+from combat.fight.effects_given import grant_temp_hp
+from combat.fight.fight import Fight
+from combat.fight.logger import RecordingLogger
+from combat.fight.step import Step
+from combat.effects.sides import SUMMON_OF_KEY
+from combat.fight.summoning import ON_ZERO_HP_KEY
 from model.content.summons import OnZeroHp
 
 

@@ -1,8 +1,8 @@
 """Walls on the battle map, with no Qt (Notes/combat-arena-plan.md, step
-25): the Wall shape (Combat/Arena/areas.py) the wall spells' classes give
+25): the Wall shape (combat/arena/areas.py) the wall spells' classes give
 (SpellRules.area), its cells straight or in a ring, its sides and Wall of Fire's
 damaging side; and what a kept wall is as terrain while it lasts
-(Combat/Arena/lasting.py: Wall of Force blocks movement and is Total Cover,
+(combat/arena/lasting.py: Wall of Force blocks movement and is Total Cover,
 Blade Barrier is Three-Quarters Cover and Difficult Terrain), laid over the
 painted map without changing it. Also DI-096: a light's radius isn't an
 area, and Flaming Sphere's is the 5 feet around it."""
@@ -11,7 +11,7 @@ from typing import Any
 
 import pytest
 
-from Combat.Arena.areas import (
+from combat.arena.areas import (
     AreaOfEffect,
     AreaShape,
     area_cells,
@@ -22,11 +22,11 @@ from Combat.Arena.areas import (
     wall_cells,
     wall_end,
 )
-from Combat.Arena.arena import ArenaSettings
-from Combat.Arena.walking import reachable
-from Combat.Arena.cover import cover_from
-from Combat.Arena.geometry import Cell
-from Combat.Arena.lasting import (
+from combat.arena.arena import ArenaSettings
+from combat.arena.walking import reachable
+from combat.arena.cover import cover_from
+from combat.arena.geometry import Cell
+from combat.arena.lasting import (
     AREA_KEY,
     AreaPrompt,
     area_record,
@@ -37,8 +37,8 @@ from Combat.Arena.lasting import (
     wall_terrain,
     with_kept_walls,
 )
-from Combat.Arena.terrain import Ground, MapObject, Spot
-from Combat.Fight.picker.spell_rows import spell_named
+from combat.arena.terrain import Ground, MapObject, Spot
+from combat.fight.picker.spell_rows import spell_named
 from core.definitions import CreatureSize
 from model.content.combat_area import AreaCover, AreaTiming, CombatArea
 from model.content.combat_area_text import parse_area as read_area

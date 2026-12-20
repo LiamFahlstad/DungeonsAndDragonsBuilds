@@ -10,24 +10,24 @@ from typing import Any
 
 import pytest
 
-from Combat.Arena.arena import (
+from combat.arena.arena import (
     ArenaSettings,
     distance_ft,
     distance_to_cell_ft,
     footprint,
 )
-from Combat.Arena.placement import fits_at, place_new
-from Combat.Arena.walking import move_cost, reachable
-from Combat.Arena.geometry import SQUARE_GRID, Cell, rule_named
-from Combat.Arena.maps import (
+from combat.arena.placement import fits_at, place_new
+from combat.arena.walking import move_cost, reachable
+from combat.arena.geometry import SQUARE_GRID, Cell, rule_named
+from combat.arena.maps import (
     MapDesign,
     map_path,
     place_at_starts,
     read_map,
     write_map,
 )
-from Combat.Arena.terrain import OBJECT_PRESETS, Ground, Light, MapObject, Spot, Terrain
-from Combat.Logs.files import write_json
+from combat.arena.terrain import OBJECT_PRESETS, Ground, Light, MapObject, Spot, Terrain
+from combat.logs.files import write_json
 from core.definitions import CreatureSize
 from model.content.combat_area import AreaCover
 

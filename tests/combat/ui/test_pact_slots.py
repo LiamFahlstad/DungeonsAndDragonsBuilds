@@ -1,5 +1,5 @@
 """A Warlock's Pact Magic slots in the combat UI: a pool kept apart from the
-spell slots (Combat/Fight/new_combatant.py's "pact_slots"), spent by the 1-9
+spell slots (combat/fight/new_combatant.py's "pact_slots"), spent by the 1-9
 keys, Cast Spell and the Custom Effect dialog, shown on the card, given back
 by a Short Rest, and replayed from the player log like spell slots are."""
 
@@ -9,14 +9,14 @@ from functools import cache
 import pytest
 from PyQt6.QtWidgets import QDialog, QLabel, QMessageBox
 
-from Combat.CombatUIQt import CombatAppQt
-from Combat.Fight.picker.costs import PactSlot, SlotChoice, spell_slot_choices
-from Combat.Definitions import Action
-from Combat.Encounters.config import resolve_players
-from Combat.Logs.encounter_log import prepare_log, scenario_log_path
-from Combat.Monsters.CR_1.monsters import Tiger
-from Combat.Fight.new_combatant import combatant_from_character
-from Combat.Encounters.scenario import CombatScenario
+from combat.combat_ui_qt import CombatAppQt
+from combat.fight.picker.costs import PactSlot, SlotChoice, spell_slot_choices
+from combat.definitions import Action
+from combat.encounters.config import resolve_players
+from combat.logs.encounter_log import prepare_log, scenario_log_path
+from combat.monsters.cr_1.monsters import Tiger
+from combat.fight.new_combatant import combatant_from_character
+from combat.encounters.scenario import CombatScenario
 from tests._combat_ui import make_ui, qapp
 from tests._snapshot_helpers import build
 

@@ -24,15 +24,15 @@ from Builds.Characters.Y2024_Bard_Valor_Clover import (
 from Builds.Characters.Y2024_Cleric_Light_GabrielGreybeard import (
     Y2024ClericLightGabrielGreybeardCharacterBuilder as Gabriel,
 )
-from Combat.Fight.attack_rolls import parse_attack_roll
-from Combat.Fight.picker.effect_options import effect_options
-from Combat.Fight.picker.trigger_rows import triggered_rows
-from Combat.Fight.monster_actions import parse_action
-from Combat.Fight.saves import CustomEffect
-from Combat.Effects.firings import TriggerChoice, TriggerMode
-from Combat.Effects.triggers import attack_roll_firings
-from Combat.Fight.monster_effect_text import read_effects
-from Combat.Monsters.CR_2.monsters import Ogre
+from combat.fight.attack_rolls import parse_attack_roll
+from combat.fight.picker.effect_options import effect_options
+from combat.fight.picker.trigger_rows import triggered_rows
+from combat.fight.monster_actions import parse_action
+from combat.fight.saves import CustomEffect
+from combat.effects.firings import TriggerChoice, TriggerMode
+from combat.effects.triggers import attack_roll_firings
+from combat.fight.monster_effect_text import read_effects
+from combat.monsters.cr_2.monsters import Ogre
 from model.content.combat_effect import CombatEffect
 from model.content.combat_modifiers import AttackKind
 from model.content.combat_triggers import CombatTrigger, TriggerEvent

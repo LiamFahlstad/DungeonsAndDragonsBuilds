@@ -3,22 +3,22 @@ Step 0).
 
 Each rule starts from today's numbers, as test_layering.py does:
 
-- No function in Combat/ is longer than MAX_FUNCTION_LINES, except the ones
+- No function in combat/ is longer than MAX_FUNCTION_LINES, except the ones
   in LONG_FUNCTIONS, and those may not grow past their listed length. One
   that is short enough now must come off the list, so it can't go stale.
-- No module in Combat/ is longer than MAX_FILE_LINES (Step 9), except the
+- No module in combat/ is longer than MAX_FILE_LINES (Step 9), except the
   ones in LONG_FILES, capped at their listed length, the same way.
-- No module in Combat/ imports a name it never uses, or imports one name
+- No module in combat/ imports a name it never uses, or imports one name
   twice at module level (Step 11a). There are none today, so there is no
   allowlist.
-- CombatWindowState (Combat/CombatUIQt/state.py) has at most
+- CombatWindowState (combat/combat_ui_qt/state.py) has at most
   MAX_WINDOW_STATE_STUBS methods: each is a call from one mixin into
   another, which the plan's steps 5 and 7 remove.
 - At most MAX_INLINE_STYLES setStyleSheet(...) calls outside styles.py:
   styling belongs in its QSS (Step 1).
-- Folders and names (Step 10): no file loose in Combat/ beyond
-  LOOSE_IN_COMBAT, no two modules under Combat/ named alike beyond
-  NAME_CLASHES, and no Combat.Tools import that makes Tools/ runtime code
+- Folders and names (Step 10): no file loose in combat/ beyond
+  LOOSE_IN_COMBAT, no two modules under combat/ named alike beyond
+  NAME_CLASHES, and no combat.tools import that makes Tools/ runtime code
   beyond TOOLS_IMPORTERS. Each list may only shrink, and an entry that's
   clean now must come off it.
 
@@ -36,23 +36,23 @@ from tests._paths import REPO_ROOT
 pytestmark = pytest.mark.xdist_group("repo_scan")
 
 REPO = REPO_ROOT
-COMBAT = REPO / "Combat"
-UI = COMBAT / "CombatUIQt"
+COMBAT = REPO / "combat"
+UI = COMBAT / "combat_ui_qt"
 # Generated stat blocks and hand-run report scripts aren't the fight's code.
-SKIPPED = {"Monsters", "Tools", "__pycache__"}
+SKIPPED = {"monsters", "tools", "__pycache__"}
 
 MAX_FUNCTION_LINES = 150
 
 # "path::Qualified.name" -> the most lines it may have.
 LONG_FUNCTIONS = {
-    "Combat/CombatUIQt/conditions_mixin.py::ConditionsMixin._apply_effect_to_targets": 236,
-    "Combat/CombatUIQt/dialogs_mixin.py::DialogsMixin._show_statistics": 177,
+    "combat/combat_ui_qt/conditions_mixin.py::ConditionsMixin._apply_effect_to_targets": 236,
+    "combat/combat_ui_qt/dialogs_mixin.py::DialogsMixin._show_statistics": 177,
 }
 
 # 207 at step 0; +4 at step 3c, so the Use / Cast dialog (use_cast/dialog.py)
 # can type its app as CombatWindowState instead of importing ConditionsMixin;
 # -1 at step 5.3's summons slice (_place_as_in_turn_order is Fight's, R26),
-# -1 at the log's (_take_combatants_from is Combat/Fight/log.py's, R29);
+# -1 at the log's (_take_combatants_from is combat/fight/log.py's, R29);
 # -1 at step 11a (_forget_effect_on had no callers, R40);
 # -1 as the card's death-save buttons became DamageMixin's own row.
 MAX_WINDOW_STATE_STUBS = 207
@@ -127,18 +127,18 @@ MAX_FILE_LINES = 1000  # Q6
 # Repo-relative path -> the most lines it may have, and what happens to it:
 # split in step 9a or 9b, or why it stays whole.
 LONG_FILES = {
-    "Combat/CombatUIQt/arena_mixin.py": (1660, "split in 9b, after step 7"),
-    "Combat/CombatUIQt/use_cast/dialog.py": (
+    "combat/combat_ui_qt/arena_mixin.py": (1660, "split in 9b, after step 7"),
+    "combat/combat_ui_qt/use_cast/dialog.py": (
         1908,
         "9b moves its text helpers to use_cast/texts.py; UseCastDialog"
         " stays whole (R12)",
     ),
-    "Combat/CombatUIQt/dialogs_mixin.py": (
+    "combat/combat_ui_qt/dialogs_mixin.py": (
         1380,
         "9b moves the More Info panel to dialogs/more_info.py",
     ),
     # +1 in the clean-code plan's Effects Step 1: three imports where one was.
-    "Combat/CombatUIQt/turn_panel_mixin.py": (1149, "split in 9b, after step 7"),
+    "combat/combat_ui_qt/turn_panel_mixin.py": (1149, "split in 9b, after step 7"),
 }
 
 
@@ -303,7 +303,7 @@ def test_inline_styles_do_not_grow():
 # The fight's Qt-free core (combat-ui-refactor-plan step 5): its folders
 # never import Qt or the window, so it runs and is tested without a
 # QApplication, and a second front end (the player link) can use it.
-QT_FREE = ("Combat/Fight", "Combat/Effects", "Combat/Arena")
+QT_FREE = ("combat/fight", "combat/effects", "combat/arena")
 
 
 def test_the_fight_core_imports_no_qt():
@@ -318,7 +318,7 @@ def test_the_fight_core_imports_no_qt():
                 elif isinstance(node, ast.ImportFrom) and node.level == 0:
                     names, line = [node.module or ""], node.lineno
                 for name in names:
-                    if name.startswith(("PyQt6", "Combat.CombatUIQt")):
+                    if name.startswith(("PyQt6", "combat.combat_ui_qt")):
                         where = path.relative_to(REPO).as_posix()
                         offenders.append(f"{where}:{line} {name}")
     assert not offenders, offenders
@@ -334,8 +334,8 @@ def _check_allowlist(found: set, allowlist: set, rule: str, fix: str) -> None:
     assert not stale, f"{rule}: these are gone now, take them off the list: {stale}"
 
 
-# Combat/ holds packages and these two files: no file is loose in it.
-KEPT_IN_COMBAT = {"CHEATSHEET.md", "Definitions.py"}
+# combat/ holds packages and these two files: no file is loose in it.
+KEPT_IN_COMBAT = {"CHEATSHEET.md", "definitions.py"}
 LOOSE_IN_COMBAT: set[str] = set()
 
 
@@ -344,20 +344,20 @@ def test_no_new_files_loose_in_combat():
     _check_allowlist(
         loose - KEPT_IN_COMBAT,
         LOOSE_IN_COMBAT,
-        "Files loose in Combat/",
+        "Files loose in combat/",
         "Put them in the package for their job.",
     )
 
 
 # Files that every folder of a kind has by design, so they share a name:
-# each campaign's (Combat/Campaigns/<Campaign>/) and each generated CR tier's
-# (Combat/Monsters/CR_<x>/). Matched with their case.
+# each campaign's (combat/campaigns/<Campaign>/) and each generated CR tier's
+# (combat/monsters/cr_<x>/). Matched with their case.
 REPEATED_BY_DESIGN = {
-    "Campaigns": {"encounters.py"},
-    "Monsters": {"monsters.py", "monsters_homebrew.py"},
+    "campaigns": {"encounters.py"},
+    "monsters": {"monsters.py", "monsters_homebrew.py"},
 }
 
-# Module names under Combat/ that clash today, ignoring case and "_": the
+# Module names under combat/ that clash today, ignoring case and "_": the
 # name -> every module that has it.
 NAME_CLASHES: dict[str, set[str]] = {}
 
@@ -380,14 +380,14 @@ def test_no_new_name_clashes():
     _check_allowlist(
         {(name, frozenset(paths)) for name, paths in clashes.items()},
         {(name, frozenset(paths)) for name, paths in NAME_CLASHES.items()},
-        "Modules under Combat/ with the same name, ignoring case and _",
+        "Modules under combat/ with the same name, ignoring case and _",
         "Name each for what's in it (a clash that changed members is listed"
         " here too: update its NAME_CLASHES entry).",
     )
 
 
 # Tools/ holds scripts run by hand, never code the app runs. Only tests and
-# the skills' scripts import Combat.Tools, to test or reuse such a script,
+# the skills' scripts import combat.tools, to test or reuse such a script,
 # and never a Tools module that other code imports too. Today's offenders
 # (none since monster_effect_text.py moved to Fight/):
 TOOLS_IMPORTERS: set[str] = set()
@@ -396,7 +396,7 @@ _MAY_USE_TOOLS = ("tests/", ".claude/skills/")
 
 
 def _python_files_outside_tools():
-    """Every project .py file but Combat/Tools/'s, the skills' scripts
+    """Every project .py file but combat/tools/'s, the skills' scripts
     included (not .claude/worktrees/: other agents' checkouts)."""
     for top in sorted(REPO.iterdir()):
         if top.is_dir() and top.name not in _NOT_SCANNED:
@@ -407,11 +407,11 @@ def _python_files_outside_tools():
 
 
 def _tools_imports() -> set[tuple[str, str]]:
-    """(file, Combat.Tools module) for each import of Tools/ outside it."""
+    """(file, combat.tools module) for each import of Tools/ outside it."""
     found = set()
     for path in _python_files_outside_tools():
         where = path.relative_to(REPO).as_posix()
-        if where.startswith("Combat/Tools/") or "__pycache__" in where:
+        if where.startswith("combat/tools/") or "__pycache__" in where:
             continue
         tree = ast.parse(path.read_text(encoding="utf-8", errors="ignore"))
         for node in ast.walk(tree):
@@ -419,7 +419,7 @@ def _tools_imports() -> set[tuple[str, str]]:
                 names = [alias.name for alias in node.names]
             elif isinstance(node, ast.ImportFrom) and node.level == 0:
                 module = node.module or ""
-                if module == "Combat.Tools":
+                if module == "combat.tools":
                     names = [f"{module}.{alias.name}" for alias in node.names]
                 else:
                     names = [module]
@@ -428,7 +428,7 @@ def _tools_imports() -> set[tuple[str, str]]:
             found.update(
                 (where, name)
                 for name in names
-                if name == "Combat.Tools" or name.startswith("Combat.Tools.")
+                if name == "combat.tools" or name.startswith("combat.tools.")
             )
     return found
 
@@ -446,6 +446,6 @@ def test_tools_is_not_runtime_code():
     _check_allowlist(
         offenders,
         TOOLS_IMPORTERS,
-        "Combat.Tools imported as runtime code",
+        "combat.tools imported as runtime code",
         "Move the module the app runs out of Tools/ (into Fight/, say).",
     )

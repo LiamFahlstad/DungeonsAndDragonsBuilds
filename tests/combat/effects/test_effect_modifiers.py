@@ -15,8 +15,8 @@ import pytest
 from PyQt6.QtWidgets import QDialog, QLabel, QMessageBox, QPushButton, QWidget
 
 from CharacterContent.Spells.SpellFactory import SpellFactory
-from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
-from Combat.Effects.active_effects import (
+from combat.encounters.basic_stat_blocks import Pirate, Tiger
+from combat.effects.active_effects import (
     KEY,
     badge_modifiers,
     ending_conditions,
@@ -27,11 +27,11 @@ from Combat.Effects.active_effects import (
     says_something,
     upgrade_old_keys,
 )
-from Combat.Effects.armor_class import armor_class_bonus
-from Combat.Effects.defenses import resists
-from Combat.Effects.modifiers import modifiers_on
-from Combat.Effects.roll_plans import RollBonus, attack_plan, save_plan
-from Combat.Fight.saves import CustomEffect, EffectOption, roll_save, OptionKind
+from combat.effects.armor_class import armor_class_bonus
+from combat.effects.defenses import resists
+from combat.effects.modifiers import modifiers_on
+from combat.effects.roll_plans import RollBonus, attack_plan, save_plan
+from combat.fight.saves import CustomEffect, EffectOption, roll_save, OptionKind
 from core.definitions import Ability, Condition, DamageType
 from core.dice import Dice
 from model.content.combat_effect import CombatCondition, CombatEffect
@@ -54,8 +54,8 @@ from model.content.combat_modifiers import (
 )
 from model.creatures.combatants import Visibility
 from tests._combat_ui import make_ui, open_dialog
-from Combat.Effects.roll_modes import ADVANTAGE, NEUTRAL
-from Combat.Effects.active_effects import ForSeconds
+from combat.effects.roll_modes import ADVANTAGE, NEUTRAL
+from combat.effects.active_effects import ForSeconds
 
 BLESS = D20Bonus((D20Test.ATTACK_ROLL, D20Test.SAVING_THROW), "1d4")
 HALF, THREE_QUARTERS = (
@@ -279,7 +279,7 @@ def test_a_record_from_before_modifiers_gets_none_on_a_copy():
 
 
 # ---------------------------------------------------------------------------
-# What the modifiers make of a roll (Combat/Effects/roll_plans.py)
+# What the modifiers make of a roll (combat/effects/roll_plans.py)
 
 
 def test_an_effects_modifiers_count_while_its_badge_is_on():
@@ -468,7 +468,7 @@ def test_a_blessed_attackers_roll_adds_1d4_in_the_log(fight, monkeypatch):
 
 
 def test_a_blessed_monsters_action_adds_1d4(fight, monkeypatch):
-    from Combat.Fight.monster_actions import MonsterAction
+    from combat.fight.monster_actions import MonsterAction
 
     ui, pirate, tiger = fight
     _cast_bless(ui, pirate, pirate)

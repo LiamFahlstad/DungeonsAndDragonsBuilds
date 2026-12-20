@@ -21,7 +21,7 @@ Line numbers refer to the file as of `b193282e`.
 ## Constraints (apply to every step)
 
 - **The public import path stays.** `from model.creatures.monster_abilities import X` is used
-  by 82 files, including hand-edited `Combat/Monsters/CR_*/monsters.py`. The package's
+  by 82 files, including hand-edited `combat/monsters/cr_*/monsters.py`. The package's
   `__init__.py` re-exports every public name, so no caller has to change because of the split.
 - **Catalog output must not change** unless a step says it does: every monster's ability
   `name`, `description`, `combat_effects` and `repr` stay byte-identical (see Step 0).
@@ -31,7 +31,7 @@ Line numbers refer to the file as of `b193282e`.
   `obj.__module__ == MonsterAbilities.__name__`, so it breaks silently after the split.
   Step 1 fixes it.
 - `tests/codebase/test_layering.py::test_imports_point_down`: the new modules may import only from
-  `core/` and `model/`, never from `Combat/`.
+  `core/` and `model/`, never from `combat/`.
 - Readable over short (the user's rule). No dynamic class factories and no metaprogramming;
   standard dataclasses, not a signature reader of our own (Step 10).
 - Commit each finished step through `git-commit`.
@@ -58,7 +58,7 @@ Line numbers refer to the file as of `b193282e`.
 | P16 | Sentence patterns repeated across many classes: `f" {x}" if x else ""` (6 times), `f"Name ({suffix})" if suffix else "Name"` (3), `"The " if use_article else ""` (2) | traits/actions | 2, 7 |
 | P17 | Proper-name monsters ("Garron makes ...") only work for Multiattack and NamedAttackAction (`use_article`); every other trait hardcodes "The {creature_name}" | traits | 7 (decide) |
 | P18 | Docstrings carry history and plan references ("plan step 9.5", "Phase 4.3", "DI-081", "every stat block in the current corpus"); MonsterAbility's docstring is 38 lines | throughout | 8 |
-| P19 | `stated_reach_and_range` is a free function about one ability's effects, called from `Combat/Arena/arena.py` and `Combat/Fight/monster_actions.py` | 194-207 | 3 |
+| P19 | `stated_reach_and_range` is a free function about one ability's effects, called from `combat/arena/arena.py` and `combat/fight/monster_actions.py` | 194-207 | 3 |
 
 Not in scope (shared file, logged elsewhere or a deliberate design): `CombatEffect.repeat_save:
 bool | RepeatSave` (also two shapes, but it belongs to `model/content/combat_effect.py`);
@@ -98,7 +98,7 @@ forbids the `TYPE_CHECKING` import a separate module would need.
 **Goal:** a way to prove that a step changed no catalog output.
 
 - Write `ability_snapshot.py` in the session scratchpad (not the repo). It imports every
-  `Combat/Monsters/CR_*` module and every `CharacterContent` file that builds abilities, and
+  `combat/monsters/cr_*` module and every `CharacterContent` file that builds abilities, and
   for each ability writes one JSON line: owner class, list field, `type`, `name`,
   `description`, `repr(combat_effects)`, `repr(ability)`, `arguments()` keys. Run it on the
   untouched tree and save `before.jsonl`.
@@ -189,8 +189,8 @@ use `damage_text`, `range_text` and `then`; the old private helpers are gone. `s
   - `builds_its_effects()` becomes a classmethod (keep a module-level alias only if a
     caller outside tests needs it; today only tests do).
   - `stated_reach_and_range()` becomes a method (`attack_distances()`?); update
-    `Combat/Arena/arena.py:689` and `Combat/Fight/monster_actions.py:182`, and the comment
-    in `Combat/Arena/ranges.py:90`.
+    `combat/arena/arena.py:689` and `combat/fight/monster_actions.py:182`, and the comment
+    in `combat/arena/ranges.py:90`.
   - `__repr__`: write it as a small loop with a helper `_is_default(name, value)` that covers
     `combat_effects=()` the same way as the other defaults.
   - Set `__hash__ = None` explicitly, with a one-line reason (mutable; equality by value).
@@ -202,7 +202,7 @@ use `damage_text`, `range_text` and `then`; the old private helpers are gone. `s
 
 **Verify:** snapshot identical; `repr` identical; tests.
 **Status:** done (2026-12-07). Snapshot byte-identical (`repr` too); pyright clean on
-`model/creatures`, `Combat/Arena` and `Combat/Fight`; the baseline files plus the arena, picker,
+`model/creatures`, `combat/arena` and `combat/fight`; the baseline files plus the arena, picker,
 custom-effect, fast-play, standard-action, player-server and table-roll tests pass (952;
 the one failure is the pre-existing Bard Clover one), so nothing hashes an ability.
 `builds_its_effects()` is a classmethod and `stated_reach_and_range()` a method; neither is
@@ -263,7 +263,7 @@ as `self._distances` for `attack_effect()`. From here on, compare against
   `half_on_success` rule. `__init__` then reads as "store, validate, write, pass on".
 - `dc`: one shape. Recommended: `dc: Optional[int] = 10`, where `None` means "the source's
   spell save DC" and the text helper writes "equals your spell save DC". Call sites: 3 in
-  `Combat/Monsters/CR_0/monsters.py` (hand-edited) and 1 in
+  `combat/monsters/cr_0/monsters.py` (hand-edited) and 1 in
   `tests/combat/picker/test_monster_combat_effects.py:176`. Check that the generated text still matches the
   old text exactly ("DC equals your spell save DC, ...").
   *Open question:* does any stat block use different DC prose? Grep before deciding. If one
@@ -277,7 +277,7 @@ descriptions still read "DC equals your spell save DC" and their rows' `dc` is s
 `_failure_sentence()`, `_success_sentence()` and `extra_ruling`. The validation stayed
 a 3-line `if` in `__init__` instead of a `_validate()` method: one condition doesn't
 need a method. Two readers that tested `isinstance(dc, int)` now test `dc is not None`
-(`Combat/CombatUIQt/dialogs_mixin.py`, `Combat/Tools/generate_monster_cr_distributions.py`).
+(`combat/combat_ui_qt/dialogs_mixin.py`, `combat/tools/generate_monster_cr_distributions.py`).
 The baseline tests, plus `tests/combat/ui/test_amounts.py` and `tests/combat/ui/test_more_info.py`, pass
 (235).
 
@@ -422,8 +422,8 @@ more lines. Line numbers in this table refer to `421b61b6`.
 | P24 | `LegendaryResistance` sets its default count by mutating the options dict in a chained assignment (`per_day = options["per_day"] = options.get("per_day") or 1`), which silently turns `per_day=None` into 1. `Rampage` builds its name from `options.get("per_day")`. | Traits.py:50, Actions.py:327 | 10 |
 | P25 | `__hash__ = None  # type: ignore`, and a hand-written `__eq__` over `vars()` that also compares the private copies. | Base.py:77-78, 129-132 | 10 |
 | P26 | `then()` glues a sentence on with a leading space (" It can ..."): the same fragment-gluing that P10 removed for the bonus note. | StatBlockText.then and its users | 10 |
-| P27 | `stated_reach_and_range()` returns a bare 3-tuple of Optionals, which callers index (`stated[0]`, `self.stated_range[1]`). The same shape is `EffectOption.reach_and_range` and the argument of `Combat/Arena/ranges.stated_range`. | Base.py:105, arena.py:688-690, monster_actions.py:72-91, ranges.py:86-104, effect_options.py:1758 | 11 |
-| P28 | `dialogs_mixin.py:229` tests `isinstance(ab, (MeleeAttack, RangedAttack, MeleeOrRangedAttack))` instead of `AttackAbility`. | Combat/CombatUIQt | 11 |
+| P27 | `stated_reach_and_range()` returns a bare 3-tuple of Optionals, which callers index (`stated[0]`, `self.stated_range[1]`). The same shape is `EffectOption.reach_and_range` and the argument of `combat/arena/ranges.stated_range`. | Base.py:105, arena.py:688-690, monster_actions.py:72-91, ranges.py:86-104, effect_options.py:1758 | 11 |
+| P28 | `dialogs_mixin.py:229` tests `isinstance(ab, (MeleeAttack, RangedAttack, MeleeOrRangedAttack))` instead of `AttackAbility`. | combat/combat_ui_qt | 11 |
 
 ## Step 10: Abilities are dataclasses
 
@@ -442,7 +442,7 @@ Design (prototyped in the scratchpad first; the runtime and pyright both behave 
   `init=True`) whose value differs from the default. Every subclass passes `repr=False` so that
   it keeps this repr; the every-class test checks that.
 - `replace()` goes too; callers use `dataclasses.replace`
-  (`Combat/Tools/monster_enum_format.py:402`, tests).
+  (`combat/tools/monster_enum_format.py:402`, tests).
 - A structured class declares its arguments as fields. What it writes (its name, text, effects,
   `at_turn_start`, `uses_ability`, ...) are `field(init=False, default=...)` fields under a
   "Written from the fields above" comment, set in `__post_init__`. A caller who passes a written
@@ -485,7 +485,7 @@ left out, options first) plus `attack_bonus_note` on MeleeAttack and RangedAttac
 stat-text tests, and every `test_combat_ui_*` / `test_encounter*` file pass (1546).
 The package lost `ability_arguments`, `use_defaults`, `derived_options`, both TypedDicts, all
 four pyright ignores and the "never build an AttackAbility" warning. Callers changed:
-`Combat/Tools/monster_enum_format.py` and `tests/_combat_ui.py` use `dataclasses.replace`;
+`combat/tools/monster_enum_format.py` and `tests/_combat_ui.py` use `dataclasses.replace`;
 `.claude/skills/monster-stat-blocks/abilities.py` reads `dataclasses.fields` (and now shows the
 options' defaults); `monster-abilities.md` describes the dataclass pattern. A behaviour change:
 `LegendaryResistance(per_day=None)` raises ValueError instead of silently using 1.
@@ -513,13 +513,13 @@ test file that imports `effect_options`, `monster_actions`, `dialogs_mixin` or `
 - `AttackDistances.stated_by(effect)` reads one attack effect's distances. Both
   `MonsterAbility.stated_distances()` and `effect_options` used to repeat that check; now both
   call it.
-- `EffectOption.reach_and_range` is renamed `distances` (in `Combat/Fight/saves.py`, which
+- `EffectOption.reach_and_range` is renamed `distances` (in `combat/fight/saves.py`, which
   the plan's file list missed).
 - `monster_effect_text.read_reach_and_range()` returned the same bare tuple (always, with
   Nones). It is now `read_distances() -> AttackDistances`, so
   `test_every_attack_says_how_far_it_goes` compares two AttackDistances.
 - `AttackDistances` is exported from the package.
-Left: `Combat/Arena/ranges.AttackRange` (`reach_ft`, `normal_ft`, `long_ft`, `what`) repeats
+Left: `combat/arena/ranges.AttackRange` (`reach_ft`, `normal_ft`, `long_ft`, `what`) repeats
 AttackDistances' three numbers under other names and `text` writes the same phrase. Folding
 it into AttackDistances touches every weapon and spell range in `ranges.py`; that is
 combat-arena work, not this plan's.

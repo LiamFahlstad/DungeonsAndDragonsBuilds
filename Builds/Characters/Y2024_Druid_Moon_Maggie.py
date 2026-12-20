@@ -14,8 +14,8 @@ from CharacterContent.Features.CharacterFeats import Backgrounds, OriginFeats
 from CharacterContent.Items import Armor, Items, Weapons
 from CharacterContent.Species import Halfling
 from CharacterContent.ToolProficiencies.Proficiencies import CartographersTools
-from Combat.Monsters.CR_0.monsters import Cat
-from Combat.Monsters.CR_1.monsters import BrownBear, DireWolf, GiantSpider
+from combat.monsters.cr_0.monsters import Cat
+from combat.monsters.cr_1.monsters import BrownBear, DireWolf, GiantSpider
 from core.definitions import Ability, Skill
 from model.ability_scores import PointBuyAbilityScores
 from CharacterContent.Spells import SpellClasses as Spells

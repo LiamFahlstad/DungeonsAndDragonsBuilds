@@ -24,14 +24,14 @@ from model.creatures.monster_abilities import MonsterAbility
 from CharacterContent.Features.ClassFeatures.Paladin.PaladinFeatures import (
     AuraOfProtection,
 )
-from Combat.Arena.arena import POSITION_KEY
-from Combat.Effects.roll_plans import RollBonus, attack_plan, save_plan
-from Combat.Fight.auras import aura_modifiers, pack_tactics, with_auras
-from Combat.Monsters.CR_0.monsters import Wolf
+from combat.arena.arena import POSITION_KEY
+from combat.effects.roll_plans import RollBonus, attack_plan, save_plan
+from combat.fight.auras import aura_modifiers, pack_tactics, with_auras
+from combat.monsters.cr_0.monsters import Wolf
 from core.definitions import Ability, CharacterClass
 from core.dice import Dice
 from tests._combat_ui import make_ui
-from Combat.Effects.roll_modes import ADVANTAGE, NEUTRAL
+from combat.effects.roll_modes import ADVANTAGE, NEUTRAL
 
 
 class _Sheet:

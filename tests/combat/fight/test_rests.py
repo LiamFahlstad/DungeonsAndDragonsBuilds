@@ -1,4 +1,4 @@
-"""A short rest without the combat window (Combat/Fight/rests.py,
+"""A short rest without the combat window (combat/fight/rests.py,
 Notes/combat-ui-refactor-plan.md step 5.3): Pact Magic slots come back on a
 short rest (Warlock, Pact Magic), Wild Shape gets one expended use back
 (Druid, Wild Shape), and Hit Dice heal a creature that isn't dead, outside
@@ -6,13 +6,13 @@ the fight's statistics."""
 
 from functools import cache
 
-from Combat.Fight.rests import (
+from combat.fight.rests import (
     SHORT_REST_CADENCES,
     heal_with_hit_dice,
     regain_feature_uses,
     regain_pact_slots,
 )
-from Combat.Fight.new_combatant import combatant_from_character
+from combat.fight.new_combatant import combatant_from_character
 from model.content.feature import RegainedOn
 from tests._snapshot_helpers import build
 

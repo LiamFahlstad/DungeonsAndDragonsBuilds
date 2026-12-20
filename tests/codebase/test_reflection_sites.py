@@ -1,6 +1,6 @@
 """Every attribute probe with a literal name - `getattr(x, "name", ...)` and
-`hasattr(x, "name")` - in the code that runs as the app does (Combat/
-outside Combat/Tools/, model/, presentation/, CharacterContent/, core/,
+`hasattr(x, "name")` - in the code that runs as the app does (combat/
+outside combat/tools/, model/, presentation/, CharacterContent/, core/,
 utils/, Builds/), with why it's there (Notes/getattr-cleanup-plan.md, guard
 test G).
 
@@ -28,7 +28,7 @@ from tests._paths import REPO_ROOT
 
 ROOT = REPO_ROOT
 FOLDERS = (
-    "Combat",
+    "combat",
     "model",
     "presentation",
     "CharacterContent",
@@ -37,7 +37,7 @@ FOLDERS = (
     "Builds",
 )
 # Authoring tools and scrapers run by hand, on third-party objects.
-SKIPPED = ("Combat/Tools/",)
+SKIPPED = ("combat/tools/",)
 
 KINDS = ("stays: ", "phase ")
 

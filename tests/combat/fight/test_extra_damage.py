@@ -33,18 +33,18 @@ from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
 from CharacterContent.Spells.SpellFactory import SpellFactory
-from Combat.Encounters.basic_stat_blocks import BugbearWarrior, Pirate, Tiger
-from Combat.Fight.monster_actions import DamageRoll, MonsterAction
-from Combat.Fight.saves import (
+from combat.encounters.basic_stat_blocks import BugbearWarrior, Pirate, Tiger
+from combat.fight.monster_actions import DamageRoll, MonsterAction
+from combat.fight.saves import (
     CustomEffect,
     EffectOption,
     roll_extra_damage,
     with_extra_damage,
     OptionKind,
 )
-from Combat.Effects.active_effects import find_effect, give_modifiers, note_origin
-from Combat.Effects.hits import ExtraDamage, HitPlan, hit_extras, hit_plan
-from Combat.Logs.encounter_log import PUBLIC_KEY
+from combat.effects.active_effects import find_effect, give_modifiers, note_origin
+from combat.effects.hits import ExtraDamage, HitPlan, hit_extras, hit_plan
+from combat.logs.encounter_log import PUBLIC_KEY
 from core.definitions import Ability, DamageType
 from core.dice import Dice
 from model.content.combat_modifiers import (
@@ -55,7 +55,7 @@ from model.content.combat_modifiers import (
     modifier_to_dict,
 )
 from tests._combat_ui import make_ui, open_dialog
-from Combat.Effects.active_effects import ForSeconds
+from combat.effects.active_effects import ForSeconds
 
 MARK = ExtraDamageFrom("1d6", DamageType.FORCE)
 FAVOR = ExtraDamageOnHit("1d4", DamageType.RADIANT, AttackKind.WEAPON)
@@ -487,7 +487,7 @@ def test_divine_favor_picked_with_an_enemy_targeted_goes_on_its_caster(fight):
     """Divine Favor is a Self spell: picked in the Custom Effect dialog while
     the Tiger is still targeted, its badge (and its extra damage) goes on the
     Pirate, as Cast Spell does (DI-076)."""
-    from Combat.Fight.picker.spell_rows import spell_option
+    from combat.fight.picker.spell_rows import spell_option
 
     ui, pirate, tiger, _ = fight
     option = spell_option(SpellFactory.create("Divine Favor"), pirate)

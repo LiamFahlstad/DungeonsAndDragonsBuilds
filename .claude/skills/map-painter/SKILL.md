@@ -18,7 +18,7 @@ python $T start wrath_of_durmor "Goblin King" A8       # "-" removes the start
 
 `paint`/`start` write the file as the painter does; take an encounter id or a path.
 
-## Model (Qt-free, `Combat/Arena/`)
+## Model (Qt-free, `combat/arena/`)
 
 - `terrain.py`: `Spot(ground, height_ft, light, thing)` per cell; `Terrain.cells` keeps only non-plain cells. `MapObject(name, blocks, difficult, cover, hazard)`, `OBJECT_PRESETS`.
 - `ArenaSettings.terrain` (arena.py): every arena rule already takes the settings. `to_dict()` has `"terrain"` only when painted, so old logs stay identical.

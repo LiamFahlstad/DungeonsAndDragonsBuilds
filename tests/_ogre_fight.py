@@ -12,7 +12,7 @@ from Builds.Characters.Y2024_Bard_Valor_Clover import (
 from Builds.Characters.Y2024_Monk_Elements_KiviJatti import (
     Y2024MonkElementsKiviJattiCharacterBuilder as Kivi,
 )
-from Combat.Monsters.CR_2.monsters import Ogre
+from combat.monsters.cr_2.monsters import Ogre
 from tests._combat_ui import make_ui
 
 FREE_SHIELD = "Shield (Magic Initiate)"

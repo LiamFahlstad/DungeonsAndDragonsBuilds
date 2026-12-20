@@ -1,4 +1,4 @@
-"""What a combatant adds to its initiative roll (Combat/Fight/fight.py's
+"""What a combatant adds to its initiative roll (combat/fight/fight.py's
 initiative_modifier), which the initiative screen's Roll, Roll for All and a
 summon joining mid-fight all roll with.
 
@@ -8,14 +8,14 @@ block's Initiative is its own number."""
 
 from functools import cache
 
-from Combat.Fight.combatant import INITIATIVE_EXTRA_KEY
-from Combat.Fight.fight import initiative_modifier
-from Combat.Fight.new_combatant import (
+from combat.fight.combatant import INITIATIVE_EXTRA_KEY
+from combat.fight.fight import initiative_modifier
+from combat.fight.new_combatant import (
     combatant_from_character,
     combatant_from_stat_block,
 )
-from Combat.Fight.wild_shape import assume_form
-from Combat.Monsters.CR_1.monsters import BrownBear
+from combat.fight.wild_shape import assume_form
+from combat.monsters.cr_1.monsters import BrownBear
 from tests._snapshot_helpers import build
 
 # Ranger with Alert: Dexterity +3, Proficiency Bonus +2.

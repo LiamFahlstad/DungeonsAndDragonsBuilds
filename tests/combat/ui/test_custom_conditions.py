@@ -6,12 +6,12 @@ import pytest
 from PyQt6.QtWidgets import QComboBox, QLabel, QLineEdit
 from PyQt6.QtWidgets import QPushButton, QSpinBox
 
-from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
-from Combat.Effects.active_effects import CUSTOM, KEY as ACTIVE_EFFECTS
-from Combat.Effects.active_effects import active_effects, find_effect
-from Combat.Effects.active_effects import timed_effects, timers
+from combat.encounters.basic_stat_blocks import Pirate, Tiger
+from combat.effects.active_effects import CUSTOM, KEY as ACTIVE_EFFECTS
+from combat.effects.active_effects import active_effects, find_effect
+from combat.effects.active_effects import timed_effects, timers
 from tests._combat_ui import make_ui, open_dialog
-from Combat.Effects.active_effects import ForSeconds, UntilTurn
+from combat.effects.active_effects import ForSeconds, UntilTurn
 from model.content.combat_effect import TurnEdge, TurnOf
 
 UNTIL_START_OF_SOURCE = UntilTurn(TurnEdge.START, TurnOf.SOURCE)

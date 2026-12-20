@@ -1,19 +1,19 @@
-"""Wild Shape without the combat window (Combat/Fight/wild_shape.py, and
-Combat/Fight/conditions.py's Incapacitated, Notes/combat-ui-refactor-plan.md
+"""Wild Shape without the combat window (combat/fight/wild_shape.py, and
+combat/fight/conditions.py's Incapacitated, Notes/combat-ui-refactor-plan.md
 step 5.3): the uses a Druid has left, the badge a form gives, and which
 conditions keep a combatant from taking the Bonus Action it costs."""
 
 from functools import cache
 
-from Combat.Effects.active_effects import effect_for
-from Combat.Fight.conditions import incapacitated_by, incapacitates
-from Combat.Fight.wild_shape import (
+from combat.effects.active_effects import effect_for
+from combat.fight.conditions import incapacitated_by, incapacitates
+from combat.fight.wild_shape import (
     WILD_SHAPE_COLOR,
     describe_form_badge,
     wild_shape_uses_left,
 )
-from Combat.Fight.new_combatant import combatant_from_character
-from Combat.Fight.wild_shape import form_badge
+from combat.fight.new_combatant import combatant_from_character
+from combat.fight.wild_shape import form_badge
 from tests._snapshot_helpers import build
 
 # Circle of the Moon Druid 3: two uses of Wild Shape (Druid table, level 3),

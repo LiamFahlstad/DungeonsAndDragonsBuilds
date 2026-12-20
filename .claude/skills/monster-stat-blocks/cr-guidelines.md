@@ -1,6 +1,6 @@
 # Rough numbers by CR
 
-Calibrate against 1-2 sibling monsters of a similar role at the target CR first (grep `Combat/Monsters/CR_<tier>/monsters.py`); they are already tuned to this campaign's power curve. Use this table only when no sibling is close enough, and in all cases `monster_score.py` (the `balance-monster` skill) has the final word.
+Calibrate against 1-2 sibling monsters of a similar role at the target CR first (grep `combat/monsters/cr_<tier>/monsters.py`); they are already tuned to this campaign's power curve. Use this table only when no sibling is close enough, and in all cases `monster_score.py` (the `balance-monster` skill) has the final word.
 
 Rough DMG guideline if no sibling monster is close enough (treat as a loose sanity check, not gospel):
 

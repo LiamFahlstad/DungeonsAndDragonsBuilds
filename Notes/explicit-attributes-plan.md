@@ -24,7 +24,7 @@ and stays.
 
 ## Inventory (2026-11-19)
 
-About 160 `re.` calls in `Combat/`. Sorted by what they read:
+About 160 `re.` calls in `combat/`. Sorted by what they read:
 
 | Group | Where | Reads | Explicit home |
 |---|---|---|---|
@@ -46,7 +46,7 @@ About 160 `re.` calls in `Combat/`. Sorted by what they read:
 | F. **Stays** (not rules text) | `amounts.py`, `attack_rolls.py` `_NATURAL`, `conditions_mixin.py`, `trigger_prompt.py`, `saves.py` `_DICE` | what the GM types ("nat 20", "2d6 + 3", "12, 15") | - |
 | | `EncounterLogs.py`, `public_log.py`, `player_view.py`, `arena_view.py`, `effect_options.py` `_without_slot_note` | our own log/display strings | - (could become fields later; low value) |
 | | `EncounterConfig.py` `ID_PATTERN`, `CombatEffect.py` `DICE` | validation | - |
-| | `Combat/Tools/*` (scrapers, generators) | scraped HTML/JSON | - This is *where* parsing belongs; group D moves parsing here |
+| | `combat/tools/*` (scrapers, generators) | scraped HTML/JSON | - This is *where* parsing belongs; group D moves parsing here |
 
 ## Status
 
@@ -57,7 +57,7 @@ About 160 `re.` calls in `Combat/`. Sorted by what they read:
 | 3 | `CombatArea` for spells and features (group C) | **Done** (2026-11-19, R1-R8). 3.5 done for described spells; Sharpshooter and Spell Sniper not (R6) |
 | 4 | Monster stat-block fields at generation time (group D) | **Done** (2026-11-19: R13, R14, R15, R16, Decisions 3 and 4) |
 | 5 | Retire `EffectText` (group E) | Not started; waits on the content rollout |
-| 6 | Text reads outside `Combat/` (group H) | **Done** (2026-11-19, R17) |
+| 6 | Text reads outside `combat/` (group H) | **Done** (2026-11-19, R17) |
 | G | A guard test that lists every remaining text regex | **Done** (2026-11-19, R12); widened in 6.4 |
 
 ## Phase 1: read the fields that already exist
@@ -104,7 +104,7 @@ This answers combat-arena-plan **Q10** ("Should a `CombatEffect` say its
 area?"), which suggested waiting until the reading went wrong often enough.
 The user's request settles it: yes.
 
-- **3.1** Move `AreaOfEffect` out of `Combat/Arena/areas.py` into
+- **3.1** Move `AreaOfEffect` out of `combat/arena/areas.py` into
   `model/content/combat_area.py` (`Model` must not import from `Combat`),
   as `CombatArea`: `shape`, `size_ft`, `width_ft`, `from_source`,
   `point_within_ft`, and the wall fields (`ring_ft`, `side_ft`, `panels`,
@@ -140,7 +140,7 @@ After that, the picker and arena goldens stay unchanged.
 ## Phase 4: monster stat-block fields, filled by the generator
 
 The generated `monsters.py` files are never hand-edited, so the parse moves
-into `Combat/Tools/generate_monsters.py`. It reads the scraped JSON once and
+into `combat/tools/generate_monsters.py`. It reads the scraped JSON once and
 writes fields. Homebrew files get the same fields by hand, or through the
 `monster-ability-converter` agent.
 
@@ -193,9 +193,9 @@ when nothing needs it. That is the combat-effects plan's content rollout
   GM fills in the dialog), and the readers move into
   `combat_effects.py draft`.
 
-## Phase 6: text reads outside `Combat/` (group H)
+## Phase 6: text reads outside `combat/` (group H)
 
-The inventory and guard test G looked only under `Combat/`. A survey of
+The inventory and guard test G looked only under `combat/`. A survey of
 the rest (2026-11-19, the user: "are regex and implicit information
 extraction prominent anywhere else?") found two runtime reads of rules
 text, one of our own display text, and the readers the survey of the first
@@ -209,11 +209,11 @@ one turned up:
 | `model/creatures/monster_stat_text.py` `read_spellcasting` (authoring) | "spell save DC 17" in actions and traits only | the same, in every section: a Vampire's Charm (a bonus action) gave its stat block no `spell_save_dc` |
 | `model/creatures/monster_ability_text.py` `_CASTS` (authoring) | "casts Fear" but not "casts the Sleep spell" | the same, both wordings |
 
-Everything else outside `Combat/` is display (`Html.py`'s damage-type
+Everything else outside `combat/` is display (`Html.py`'s damage-type
 colours and tag stripping, `FeatureCards._LEVEL_LABEL`), validation (the
 dice patterns in `CombatEffect.py` and `CombatModifiers.py`), or
 authoring (`SpellFields.from_text`, `SpellClassConverter`, the `*Text.py`
-readers, `scrapers/`, `Combat/Tools/`).
+readers, `scrapers/`, `combat/tools/`).
 
 - **6.1** The More Info dialog's probability table reads fields only: a
   structured attack's `attack_bonus` or save's `dc`, else the first effect
@@ -235,7 +235,7 @@ readers, `scrapers/`, `Combat/Tools/`).
   `range="30 Feet", range_shape="Cone"`, which is what `__post_init__`
   made of it. `_RANGE_SHAPE_RE` goes.
 - **6.4** Guard test G covers `model/`, `presentation/` and
-  `CharacterContent/` as well as `Combat/`, with an "authoring" kind for
+  `CharacterContent/` as well as `combat/`, with an "authoring" kind for
   readers that run only where content is written.
 
 *Verify:* `tests/combat/ui/test_more_info.py` (its golden changes where a
@@ -246,7 +246,7 @@ irregular), `tests/codebase/test_text_readers.py`.
 ## Guard test G
 
 Modelled on `tests/codebase/test_roll_sites.py`: `tests/codebase/test_text_readers.py` lists
-every `re.` call under `Combat/` (outside `Combat/Tools/`) with its group
+every `re.` call under `combat/` (outside `combat/tools/`) with its group
 (F: input / log / validation, or a phase it waits on). A new one fails until
 someone lists it, so the pattern can't creep back. Each phase removes its
 entries.
@@ -308,7 +308,7 @@ entries.
   `CombatAreaShape`, `AreaTiming`, `AreaCover`, `AreaSight`. The shape enum
   is named `CombatAreaShape`, not `AreaShape`, because spell modules import
   SpellFactory's `AreaShape` (a 2014 range's "Self (15-foot cone)", card
-  text). `Combat/Arena/areas.py` imports it as `AreaShape`, so the map's
+  text). `combat/arena/areas.py` imports it as `AreaShape`, so the map's
   code reads as before. `AreaOfEffect` stays the map's aimed geometry (it
   has the bar's `ring`); `area_of(rules)` gives one.
 - **R2. The readers moved, they weren't deleted.** Every regex from
@@ -316,7 +316,7 @@ entries.
   timing, move, wall terrain, sight) is in `model/content/combat_area_text.py`
   (`read_combat_area`), used where content is written: the converter drafts
   a new spell's `area=` with it, and a one-off run wrote it into the 212
-  spell classes whose text states one. Nothing in `Combat/Arena` reads
+  spell classes whose text states one. Nothing in `combat/arena` reads
   rules text now.
 - **R3. Phase 1.2 came along.** `spell_range_ft(spell)` (effect_options.py)
   reads `Range` (Touch as 5 feet); the text range regexes are gone.
@@ -382,7 +382,7 @@ entries.
   once its test moved to Investiture of Stone (DI-104, fixed 2026-11-19); what
   the model can't say is DI-105.
 
-Remaining text regexes under `Combat/` after Phase 3: group B (Phase 2),
+Remaining text regexes under `combat/` after Phase 3: group B (Phase 2),
 group D (Phase 4, including `_monster_area` and `ranges.py`'s
 "ranged spell attack"), group E (`EffectText`, Phase 5), and group F.
 
@@ -439,7 +439,7 @@ group D (Phase 4, including `_monster_area` and `ranges.py`'s
     trigger dicts.
 
 - **R12. Guard test G (2026-11-19).** `tests/codebase/test_text_readers.py` lists
-  every `re.` call under `Combat/` (outside `Combat/Tools/`) by the module
+  every `re.` call under `combat/` (outside `combat/tools/`) by the module
   constant or function it's in: 95 entries, each "input", "log",
   "validation", "phase 4", "phase 5" or "later: <what it reads>". Five
   read rules text no phase covers yet ("later"): `ranges._RANGED_SPELL` and
@@ -449,7 +449,7 @@ group D (Phase 4, including `_monster_area` and `ranges.py`'s
   AC is still read from the sheet's sentence by `attack_rolls` and
   `damage_mixin`, so R10's "`ac` is now only shown" isn't quite true) and
   `WildShape._MATERIAL_COST` (a spell's costly Material component).
-  `model/content/combat_area_text.py` is outside `Combat/` and authoring-time,
+  `model/content/combat_area_text.py` is outside `combat/` and authoring-time,
   so it isn't listed.
 
 - **R13. Phase 4.1 (2026-11-19).**
@@ -550,7 +550,7 @@ group D (Phase 4, including `_monster_area` and `ranges.py`'s
     Knife's explosion is. Not read: an ability that `casts` or has
     `uses_ability` (those rows come first, as before) or already has
     effects.
-  - *Readers:* `Combat/Tools/monster_effect_text.py` (`read_effects`,
+  - *Readers:* `combat/tools/monster_effect_text.py` (`read_effects`,
     `read_ability_effects`, and `read_ability_fields`, moved from
     `monster_actions`) holds `_ATTACK`, `_SAVE`, `_CONDITIONAL`, the rider
     regexes and `_damage_rolls` from `monster_actions.py`, and `_HIT_ENDS` /
@@ -558,9 +558,9 @@ group D (Phase 4, including `_monster_area` and `ranges.py`'s
     `_inflicted_condition`, `_read_gain` and `_REPEATS_THE_SAVE` from
     EffectText (Phase 5), and `DAMAGE`, `JOINED`, `tidy_dice` stay in
     `monster_actions` for EffectText (relisted as "phase 5"; `DIE` as
-    "input"). It's in `Combat/Tools/` rather than `model/` (where 4.1's and
+    "input"). It's in `combat/tools/` rather than `model/` (where 4.1's and
     4.2's are) because of those borrowings. `python -m
-    Combat.Tools.monster_effect_text "Name" "text"` drafts a hand-written
+    combat.tools.monster_effect_text "Name" "text"` drafts a hand-written
     ability's effects. `generate_monsters.py` writes them (its header now
     imports what they use), a one-off scratch script inserted them into the
     files (999 abilities, 1,119 effects: 936 in 27 `monsters.py`, 63 in 10
@@ -666,7 +666,7 @@ group D (Phase 4, including `_monster_area` and `ranges.py`'s
     gave a monster its reach in text only now give the effect's field.
     Guard test G lost its three "phase 4" entries.
 
-Remaining text regexes under `Combat/` after Phase 4: group E (`EffectText`,
+Remaining text regexes under `combat/` after Phase 4: group E (`EffectText`,
 Phase 5), the five "later" ones (R12), and group F.
 
 - **R17. Phase 6 (2026-11-19).**
@@ -722,7 +722,7 @@ Phase 5), the five "later" ones (R12), and group F.
   - *6.3, shapes.* 28 `range="30-Foot Emanation"` became `range="30 Feet",
     range_shape="Emanation"`; Dragonborn's "15-Foot Cone or 30-Foot Line"
     was never split and stays.
-  - *6.4, guard test G* covers Combat/ (outside Tools), model/,
+  - *6.4, guard test G* covers combat/ (outside Tools), model/,
     presentation/, CharacterContent/, core/, utils/ and Builds/. New kind:
     AUTHORING, whole modules that read text only where content is written
     (CombatAreaText, MonsterStatText, MonsterAbilityText, SpellFields,
@@ -733,7 +733,7 @@ Phase 5), the five "later" ones (R12), and group F.
   - *Also fixed (DI-111):* two tests failing on HEAD since R14.
     `test_imports_point_down`: `MonsterAbilityText.py` (Model) imported
     CharacterContent for its spell list; `spell_name_in_list` moved to
-    `Combat/Tools/monster_effect_text.py`, and `read_ability` takes
+    `combat/tools/monster_effect_text.py`, and `read_ability` takes
     `spell_named` as required. `test_with_the_setting_off_a_recharge_is_a_reminder`:
     its ability dict had no `recharge` field.
   - *Full suite:* 1 failure left, DI-103 (open, from before this plan).

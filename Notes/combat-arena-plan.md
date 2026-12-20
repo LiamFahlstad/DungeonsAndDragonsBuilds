@@ -89,7 +89,7 @@ verification passes per step unless asked.
 | 5 | Switching views: the Cards/Arena toggle and its shortcut | Done 2026-11-13 (R5) |
 | 6 | Moving: drag or click to move, reach shown, feet moved this turn | Done 2026-11-13 (R6) |
 | 7 | Distances in the UI: hover and the target label in feet | Done 2026-11-13 (R7) |
-| 8 | Docs: KEYBOARD_SHORTCUTS.md, HOWTO.md, Combat/CHEATSHEET.md | Done 2026-11-13 (R8) |
+| 8 | Docs: KEYBOARD_SHORTCUTS.md, HOWTO.md, combat/CHEATSHEET.md | Done 2026-11-13 (R8) |
 | 9 | After the user tried it: encounter allies on the party's side, click to pick up and click to move, the move's line with from, to and what's left, whose turn on gold, clicks and Ctrl+Z in both views | Done 2026-11-14 (R9); DI-092 fixed |
 | 10 | Targets in an area: the Custom Effect's "Select targets in area", the area read from the pick's text and aimed on the map, whoever is in it targeted | Done 2026-11-14 (R10); Cones, Lines and range checked against Manhattan 2026-11-15 (R11) |
 | 11 | Areas that stay: kept on the map by an active spell, ending with its time or its caster's concentration, an Emanation following its caster, reminders on entering and at a turn's start; a colour for each area | Done 2026-11-15 (R12) |
@@ -115,7 +115,7 @@ verification passes per step unless asked.
 
 What the code already gives, found while writing this:
 
-- **The window** ([window_mixin.py](../Combat/CombatUIQt/window_mixin.py),
+- **The window** ([window_mixin.py](../combat/combat_ui_qt/window_mixin.py),
   `_build_window`, whose `_build_frame` lays it out since the refactor
   plan's step 4) is a row of three parts: the cards' scroll area
   (`self._scroll_area`), the turn column, and the control panel. Only the
@@ -125,22 +125,22 @@ What the code already gives, found while writing this:
   `_select_target_character(char, ctrl, shift)`. A token calls the same two,
   so Ctrl/Shift targeting and every button in the control panel work on the
   map with no changes.
-- **Undo** ([undo.py](../Combat/CombatUIQt/undo.py)) copies every key of a
+- **Undo** ([undo.py](../combat/combat_ui_qt/undo.py)) copies every key of a
   combatant dict that doesn't start with `_`. A position kept on the
   combatant (`char["position"]`) is undone with everything else, as long as
   moving is an `@undoable` method.
 - **Saving a fight in progress** (`LoggingMixin._write_log`, with what it
-  saves worked out by `Combat/Fight/log.py`'s `record_fight` since the
+  saves worked out by `combat/fight/log.py`'s `record_fight` since the
   refactor plan's R29) already keeps
   every public key of each monster and ally in `"combatants"`. Players keep
-  only `PLAYER_FIGHT_KEYS` ([EncounterLogs.py](../Combat/EncounterLogs.py)),
+  only `PLAYER_FIGHT_KEYS` ([EncounterLogs.py](../combat/EncounterLogs.py)),
   so `"position"` is added there.
 - **Refreshing**: `_refresh_cards` and `_refresh_views` run after anything
   changes. The arena refreshes from the same places.
 - **What the map reads, live**: `size_in_use(char)` and `speed_in_use(char,
-  stored)` in [modifiers.py](../Combat/Effects/modifiers.py) (an Enlarged
+  stored)` in [modifiers.py](../combat/effects/modifiers.py) (an Enlarged
   Ogre takes up Huge space, Haste doubles the reach shown), and
-  `on_party_side(char)` in [triggers.py](../Combat/Effects/triggers.py) for
+  `on_party_side(char)` in [triggers.py](../combat/effects/triggers.py) for
   the token's colour and starting edge. An encounter's own allies
   (`EncounterSpec.allies`) count since step 9 (DI-092). A walking speed is `speed_ground_ft` on a monster and
   `speed` on a player (as `_speeds_text` in `dialogs_mixin.py` reads them);
@@ -148,17 +148,17 @@ What the code already gives, found while writing this:
 - **The fight's rules outside the window**
   ([combat-ui-refactor-plan.md](combat-ui-refactor-plan.md), step 5,
   2026-11-23 to 24). The fight's state is a Qt-free `Fight`
-  (`Combat/Fight/fight.py`, `self.fight`; the window's `characters`,
+  (`combat/fight/fight.py`, `self.fight`; the window's `characters`,
   `initiative_order`, `arena_settings`, ... forward to it, R18). The map's
   questions the rules ask are `Fight` methods: `distance_ft`, `sees`,
   `map_cover`, `covered`, `range_check`, `cover_warning`,
   `critical_against` and `map_settings` (R21), with the window's
   `_attacker_distance_ft`, `_sees`, ... kept as one-line wrappers. Who the
-  players can perceive is `Combat/Fight/player_knowledge.py` (R33), a
-  fall `Combat/Fight/falling.py` (R34) and a grappler's name on a
-  Grappled creature `Combat/Fight/conditions.py` (R23). `Combat/Arena/`
+  players can perceive is `combat/fight/player_knowledge.py` (R33), a
+  fall `combat/fight/falling.py` (R34) and a grappler's name on a
+  Grappled creature `combat/fight/conditions.py` (R23). `combat/arena/`
   is unchanged. Until that plan is done, a step here that edits
-  `Combat/CombatUIQt/` or `Combat/Fight/` checks its Status first: two
+  `combat/combat_ui_qt/` or `combat/fight/` checks its Status first: two
   changes never edit one file at once.
 - **The conditions' Speed 0** (DI-084, fixed in step 2): Grappled,
   Restrained, Paralyzed, Petrified and Unconscious give `Speed(set_to=0)`
@@ -168,8 +168,8 @@ What the code already gives, found while writing this:
 ## Design
 
 Two layers, kept apart: the rules of the grid, with no Qt, under a new
-`Combat/Arena/` package, and the Qt view under `Combat/CombatUIQt/`. All the
-counting is testable without a window, as with `Combat/Effects/`.
+`combat/arena/` package, and the Qt view under `combat/combat_ui_qt/`. All the
+counting is testable without a window, as with `combat/effects/`.
 
 ### Grid shape and distance rule are two different things
 
@@ -188,7 +188,7 @@ have one natural rule. So each `DistanceRule` names the `GridShape` it
 works on, and the map settings pick a rule, which brings its shape.
 
 ```text
-Combat/Arena/geometry.py                (Qt-free)
+combat/arena/geometry.py                (Qt-free)
   Cell(col, row)                        frozen dataclass; hex cells use axial (q, r) in the same two fields
   Cell.of([col, row]) / cell.to_list() to and from a combatant's "position"
   GridShape (abstract)                  SquareGrid now, HexGrid later
@@ -225,7 +225,7 @@ need to change when a rule or a cost is added.
 ### The arena's state
 
 ```text
-Combat/Arena/arena.py                   (Qt-free)
+combat/arena/arena.py                   (Qt-free)
   ArenaSettings                         width, height (cells), cell_ft = 5, rule = "manhattan"
     to_dict() / from_dict(data)         the encounter log's "arena" key; tolerant of a log without one
     distance_rule, on_map(cell)         the rule it names (rule_named), and its edge
@@ -272,7 +272,7 @@ positions back from the saved fight state.
 ### The view
 
 ```text
-Combat/CombatUIQt/arena_view.py         ArenaView(QGraphicsView): draws, no rules
+combat/combat_ui_qt/arena_view.py         ArenaView(QGraphicsView): draws, no rules
   the cells, from shape.polygon         a light grid; coordinates on the edges; the whole map
                                         fits the view until the GM zooms (R4)
   a token per placed combatant          a circle (a square covering its footprint when Large+)
@@ -293,7 +293,7 @@ Combat/CombatUIQt/arena_view.py         ArenaView(QGraphicsView): draws, no rule
   zoom with Ctrl+wheel, pan by dragging empty space
   token_rows(chars, settings, turn, source, targets) -> [TokenRow]
                                         the rows, from the combatant dicts (Decision 6)
-Combat/CombatUIQt/arena_mixin.py        ArenaMixin: the glue
+combat/combat_ui_qt/arena_mixin.py        ArenaMixin: the glue
   _build_view_stack(cards)              the stack, and the view wired to _select_character /
                                         _select_target_character by name
   _build_view_toggle()                  the turn column's Arena / Cards button
@@ -354,7 +354,7 @@ shows the same label, so a range can be checked without switching.
 
 ## Steps
 
-### Step 1: geometry (`Combat/Arena/geometry.py`, new)
+### Step 1: geometry (`combat/arena/geometry.py`, new)
 
 `Cell`, `GridShape` and `SquareGrid`, `DistanceRule` and `ManhattanRule`,
 `RULES` and `rule_named`.
@@ -367,7 +367,7 @@ back, a 2-cell footprint is 4 cells. One test runs the same contract
 (symmetry, zero to itself, neighbours one step away, `cell_at(center(c)) ==
 c`) over every rule in `RULES`, so a new rule is tested by being registered.
 
-### Step 2: arena state (`Combat/Arena/arena.py`, new)
+### Step 2: arena state (`combat/arena/arena.py`, new)
 
 First fix DI-084 (the conditions' Speed 0 as `Speed(set_to=0)` in
 `model/content/rules_conditions.py`), which the reach depends on.
@@ -453,7 +453,7 @@ on plain dicts.
 ### Step 8: docs
 
 **G** and the arena's mouse controls in
-[KEYBOARD_SHORTCUTS.md](../Combat/CombatUIQt/KEYBOARD_SHORTCUTS.md) (a row in
+[KEYBOARD_SHORTCUTS.md](../combat/combat_ui_qt/KEYBOARD_SHORTCUTS.md) (a row in
 the table and an "On the battle map" section), the view in HOWTO.md (a
 paragraph and the shortcut table). CHEATSHEET.md is left as it is (R8).
 
@@ -481,7 +481,7 @@ targets in area' button when you click in you go to the area view and you
 can hover over cells to see which cells the spell/feature can hit. Those
 targets are then automatically selected if they are within area."
 
-- `Combat/Arena/areas.py` (new, Qt-free): `AreaOfEffect` (shape, size,
+- `combat/arena/areas.py` (new, Qt-free): `AreaOfEffect` (shape, size,
   a Line's width, from the source), `parse_area(text)` (the first area a
   rules text states: "20-foot-radius Sphere", "15-foot Cone",
   "100-foot-long, 5-foot-wide Line", "15-foot Cube originating from you",
@@ -522,7 +522,7 @@ lasting effects. Your task is to add support for lasting effects and
 concentration. Also make it possible to select color for the effect in the
 area view."
 
-- `Combat/Arena/lasting.py` (new, Qt-free): an area that stays is an
+- `combat/arena/lasting.py` (new, Qt-free): an area that stays is an
   `"area"` record on an active spell of its caster's (Decision 20):
   `area_record` (shape, size, where it was aimed, the cells it covers, or
   `follows` for an area around the caster, its colour), `record_cells`
@@ -617,7 +617,7 @@ are about moving, so the map counts them.
   the ends are known, so running past an enemy isn't caught (the path the
   cheapest-walk search finds may not be the one taken).
 - The window: giving the Dash badge counts a Dash (`_take_dash`, a GM-only
-  line; now `Combat/Fight/cascade.py`'s `take_dash`, its window wrapper
+  line; now `combat/fight/cascade.py`'s `take_dash`, its window wrapper
   gone: combat-ui-refactor-plan R34, R40), ending it clears them, and a turn starting clears them too; the
   move line and the warning count them ("15 of 60 ft. left this turn
   (Dash)"). A walk on the mover's own turn out of an enemy's reach
@@ -638,7 +638,7 @@ only reminded of them; now each can be made.
 - A walk that reminds of Opportunity Attacks (not Disengaged; with Flyby
   the GM judges whether it flew) puts a turn-column button per enemy that
   can react: "Tiger: Opportunity Attack on Kivi (Reaction)"
-  (`OpportunityAttack` in Combat/Effects/triggers.py, kept with the hit
+  (`OpportunityAttack` in combat/effects/triggers.py, kept with the hit
   prompts in `_hit_prompts`, so it goes as the next turn starts). One per
   attacker and mover, however often it walks out.
 - The button opens Use / Cast with the enemy as the source, the mover as
@@ -695,7 +695,7 @@ roll against you has Advantage if the attacker is within 5 feet of you.
 Otherwise, that attack roll has Disadvantage." Paralyzed and Unconscious:
 a hit is a Critical Hit if the attacker is within 5 feet. Today these are
 `when` notes ("not counted", `hit_notes` and `_uncounted` in
-Combat/Effects/modifiers.py).
+combat/effects/modifiers.py).
 
 - When the attacker and the target are both on the map, `distance_ft`
   settles the `when`: the modifier counts (or doesn't), and the note says
@@ -705,7 +705,7 @@ Combat/Effects/modifiers.py).
   now.
 
 *Built (R16):* the window passes the distance in (`_attacker_distance_ft`,
-damage_mixin.py) and Combat/Effects stays Qt-free: `attack_plan(...,
+damage_mixin.py) and combat/effects stays Qt-free: `attack_plan(...,
 distance_ft=)`, `hit_notes(target, distance_ft)` and `makes_critical_hit`
 (modifiers.py). `settled_by_distance` reads a `when` that asks only how far
 the attacker is ("the attacker is within N feet of it", "... farther than N
@@ -790,7 +790,7 @@ or a friend".
 *Built (R17):* how it sits on the grid is Decision 30.
 `GridShape.crossed(a, b)` (geometry.py) gives the cells a straight line
 between two cells' middles crosses, a corner's two cells as one step;
-Combat/Arena/cover.py counts cover along it (`line_cover`,
+combat/arena/cover.py counts cover along it (`line_cover`,
 `cover_between`, `cover_from`) as a `CoverReading` ("Half Cover from
 Barrel at C4"), and `with_cover` gives the target as a roll reads it: a
 copy with the map's cover among its visibility states, so `cover()` and
@@ -825,7 +825,7 @@ Disadvantage past its normal range and can't reach past its long one;
 an enemy who can see you and who doesn't have the Incapacitated condition";
 Rules Glossary, Reach: 5 feet, 10 with the Reach property.
 
-*Built (R18):* Combat/Arena/ranges.py: an `AttackRange` (a melee reach, a
+*Built (R18):* combat/arena/ranges.py: an `AttackRange` (a melee reach, a
 ranged normal and long range, or both for a thrown weapon) read from a stat
 block's text (`action_range`: "reach 10 ft.", "range 80/320 ft."), a
 player's weapon (`weapon_range`, with the Weapons table's ranges as
@@ -864,7 +864,7 @@ yourself if it is Large or smaller". Step 17 made a push a move of its own
 *Built (R19):* `CombatPush(feet, up_to, toward, largest)` and
 `CombatEffect.push` (model/content/combat_effect.py, kept by `to_dict` /
 `from_dict`), carried by `EffectOption.push` and `CustomEffect.push`; a
-row's summary says it ("DC 14 STR  pushed 5 ft."). Combat/Arena/pushes.py
+row's summary says it ("DC 14 STR  pushed 5 ft."). combat/arena/pushes.py
 works out where each target ends (`push_destination`, Decision 32), which
 to move first (`push_order`: a push's farthest, a pull's nearest) and
 whether it's too big (`too_big`). `_apply_effect_to_targets`
@@ -915,13 +915,13 @@ target at any time (no action required)."
 *Built (R20):* who grapples whom is on the grappled creature,
 `char["grappled_by"] = "Edmund"` (`GRAPPLER_KEY` in arena.py, in
 `PLAYER_FIGHT_KEYS` for a player), set by `_add_condition_to` (now
-`Combat/Fight/conditions.py`, combat-ui-refactor-plan R23) whenever
+`combat/fight/conditions.py`, combat-ui-refactor-plan R23) whenever
 Grappled is given with a source (a monster's grapple rider, the dialog, the
 new row) and dropped when Grappled comes off. arena.py reads it
 (`grappler_of`, `grappled_by`, `drag_costs_extra`, `drags_at_a_cost`,
 `grapple_range_ft`), and `reachable` adds the drag's extra foot a foot to
 every step, as it adds crawling's, so the shaded reach and the walk's cost
-count it. Combat/Arena/grapples.py: `dragged_to`, where the held creature
+count it. combat/arena/grapples.py: `dragged_to`, where the held creature
 goes (Decision 34, with geometry's new `GridShape.shifted`), and
 `stretched`, the grapples a move has pulled apart. In the window, a walk
 (`_relocate`) drags each creature its walker holds as a new `MoveKind.DRAG`
@@ -1082,7 +1082,7 @@ The rest of Later's sixth item, the user's request: "A kept area can be a
 wall: Wall of Fire (a straight wall up to 60 feet long, or a ring up to 20
 feet across), Wall of Force, Blade Barrier, Wall of Thorns. A wall isn't
 one of the six shapes, so it needs a shape of its own in
-Combat/Arena/areas.py, aimed in the area bar by two clicks (its two ends,
+combat/arena/areas.py, aimed in the area bar by two clicks (its two ends,
 or a ring's middle)", "A wall the text calls a barrier (Wall of Force)
 blocks movement and gives Total Cover while it lasts, the same as a painted
 wall: the terrain the rules read should count it, and it goes when the
@@ -1203,7 +1203,7 @@ ice", not "solid rock"); Dash: "The increase equals your Speed". Fly: "the
 target gains a Fly Speed of 60 feet and can hover. When the spell ends, the
 target falls if it is still aloft".
 
-*Built (R24):* Combat/Arena/speeds.py (new, Qt-free): `stored_speeds` and
+*Built (R24):* combat/arena/speeds.py (new, Qt-free): `stored_speeds` and
 `speeds` (in use, through `speed_in_use`), from a stat block's Speed, Fly
 and Climb fields, its speed text ("swim 40 ft.", "burrow 20 ft.; swim 30
 ft.") and any Movement (`movements`, moved here from arena.py, which still
@@ -1235,7 +1235,7 @@ first"); an altitude (`_set_altitude`, one undo step) spends its movement
 warned past it). A walk's line has the speed's verb and name ("flies from
 C6 to M6 (50 ft.; 30 of 80 ft. left this turn)", "moved 90 ft., Fly Speed
 80 ft."). The token shows "↑30 ft." over it. `_land_fallers`, run as
-`_refresh_views` starts (its rules `Combat/Fight/falling.py`'s
+`_refresh_views` starts (its rules `combat/fight/falling.py`'s
 `land_fallers` since combat-ui-refactor-plan R34, which leaving a Wild
 Shape form also calls at the point its refresh used to), lands whoever can't stay aloft: its altitude
 gone, back to its Speed, with the status and a GM-only line ("Giant Eagle
@@ -1283,7 +1283,7 @@ else reduces an enemy within 10 feet of you to 0 Hit Points". The one other
 to something that isn't on the map. No turn trigger (AtTurnStart,
 AtTurnEnd) has one.
 
-*Built (R25):* Combat/Effects/triggers.py: `settle_when(when, feet)` reads
+*Built (R25):* combat/effects/triggers.py: `settle_when(when, feet)` reads
 a `when` ending in "within N feet (of you)" (Decision 47): farther, it
 doesn't fire; within, what's before the distance is all that's asked
 ("you can see it", said with the distance: "if you can see it (25 ft.
@@ -1331,9 +1331,9 @@ Faerie Fire ("can't benefit from the Invisible condition, and attack rolls
 against it have Advantage if the attacker can see it"). The Invisibility
 spell already gave the condition; DI-068 was the GM's visibility list.
 
-*Built (R26):* `Combat/Effects/sight.py`'s `Seen` (can: True, False or
+*Built (R26):* `combat/effects/sight.py`'s `Seen` (can: True, False or
 None; why; obscured) and `Sight` (each of an attack's two). The Qt-free
-`Combat/Arena/senses.py`: `sees(viewer, other, chars, settings)` by the
+`combat/arena/senses.py`: `sees(viewer, other, chars, settings)` by the
 rules above (Decisions 50, 53), `sense_ranges` (a stat block's senses
 text, a sheet's Senses, badges' `Vision`), `area_obscures` (a kept area's
 text: DEEP_DARKNESS, DARKNESS, FOG), `obscured_cells`.
@@ -1341,13 +1341,13 @@ model/content/combat_modifiers.py: `Vision(darkvision_ft, blindsight_ft,
 truesight_ft, sees_invisible, outlined)`, given by the Darkvision spell's
 new effect, See Invisibility's badge and Faerie Fire's (with its
 `AttacksAgainst(Advantage, when="the attacker can see it")`, which was a
-note). Combat/Effects/modifiers.py: `held_conditions` reads the Invisible
+note). combat/effects/modifiers.py: `held_conditions` reads the Invisible
 visibility state as the condition (DI-068); `attack_plan(..., sight=)`
 settles the `when`s that ask who sees whom and counts Heavily Obscured as
-Blinded's (Decision 51). Combat/Arena/ranges.py: `RangeCheck.sight`
+Blinded's (Decision 51). combat/arena/ranges.py: `RangeCheck.sight`
 (`attack_sight`), so every attack row and roll that reads the map's range
 gets it; an enemy within 5 feet that doesn't see a ranged attacker imposes
-nothing and says why. Combat/Effects/triggers.py: `sees_of`, beside
+nothing and says why. combat/effects/triggers.py: `sees_of`, beside
 `distance_of`, settles "you can see it" (Decision 52). The window:
 `_sees` and `_sees_of` (DamageMixin, None before the map is in use), the
 target label's "Pirate can't see it: Darkness at B1" or "sees it by
@@ -1416,14 +1416,14 @@ distances in triggers, step 27; the tenth, light and senses, step 28.
     of war (the map painter plan's Q1). After the combat UI refactor's
     step 5 (combat-ui-refactor-plan section 4), since it reads the fight
     from outside the window; who the players can perceive is already
-    `Combat/Fight/player_knowledge.py` (its R33).
+    `combat/fight/player_knowledge.py` (its R33).
 12. **Areas count height** (the map painter plan's Q3): each cell's height
     into an area's reach, as distances already count it (Decision 18).
 13. **Doors and jumps** (the map painter plan's Q6 and Q8): a door opened or
     closed in a fight; a Long or High Jump (Rules Glossary, Jumping) over a
     gap or down a drop instead of climbing; falling damage stays the Custom
     Effect's. Also after the refactor's step 5, for the same reason. Items
-    12 and 14 are `Combat/Arena/`'s alone and can go any time.
+    12 and 14 are `combat/arena/`'s alone and can go any time.
 14. **More distance rules**, each a `DistanceRule` and a line in `RULES`:
     Chebyshev and 5-10-5 on squares, Euclidean (rounded to the nearest 5
     ft.), hexagons (a `HexGrid` shape with axial cells and its rule;
@@ -1461,7 +1461,7 @@ Taken in the plan (2026-11-13), for the user to overrule:
    so moves replay nothing and the party's journal doesn't grow with them.
 6. **The view draws token rows, not combatant dicts**, made by one function,
    so the drawing has no rules in it and a Player Screen map can reuse them.
-7. **The arena's rules are Qt-free, in `Combat/Arena/`**, tested without a
+7. **The arena's rules are Qt-free, in `combat/arena/`**, tested without a
    window.
 8. **Distance between two creatures is between their nearest cells**, so a
    Large creature is 5 ft. from anything next to any of its four cells, as
@@ -2073,7 +2073,7 @@ Each has a *Suggestion*: what gets built if nobody says otherwise.
   nothing. The hover label follows the cursor without redrawing the map,
   which is redrawn only when its text changes.
 - **R8** (step 8). *Plan:* the view in CHEATSHEET.md too. *Done:* not
-  there. *Why:* Combat/CHEATSHEET.md is about campaign folders and
+  there. *Why:* combat/CHEATSHEET.md is about campaign folders and
   command-line flags, and the map has neither; the window's controls are
   in KEYBOARD_SHORTCUTS.md and HOWTO.md, which link to each other.
 

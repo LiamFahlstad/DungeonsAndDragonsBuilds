@@ -1,5 +1,5 @@
-"""Every regex in the code that runs as the app does (Combat/ outside
-Combat/Tools/, model/, presentation/, CharacterContent/, core/, utils/,
+"""Every regex in the code that runs as the app does (combat/ outside
+combat/tools/, model/, presentation/, CharacterContent/, core/, utils/,
 Builds/), with why it's there (Notes/explicit-attributes-plan.md, guard
 test G, widened in 6.4).
 
@@ -28,7 +28,7 @@ from tests._paths import REPO_ROOT
 
 ROOT = REPO_ROOT
 FOLDERS = (
-    "Combat",
+    "combat",
     "model",
     "presentation",
     "CharacterContent",
@@ -36,7 +36,7 @@ FOLDERS = (
     "utils",
     "Builds",
 )
-SKIPPED = ("Combat/Tools/",)
+SKIPPED = ("combat/tools/",)
 
 # Modules that read text only where content is written: what each reads.
 AUTHORING: dict[str, str] = {
@@ -52,7 +52,7 @@ AUTHORING: dict[str, str] = {
         "an ability's recharge, uses, casts and turn start, for"
         " generate_monsters.py and an old log's ability as it loads (4.2)"
     ),
-    "Combat/Fight/monster_effect_text.py": (
+    "combat/fight/monster_effect_text.py": (
         "an ability's combat effects, reach and range, for"
         " generate_monsters.py and an old log's ability as it loads (4.3)"
     ),
@@ -72,30 +72,30 @@ KINDS = ("input", "log", "validation", "phase 5", "later: ")
 # (file, module constant or function): what it reads.
 TEXT_READERS: dict[tuple[str, str], str] = {
     # What the GM types
-    ("Combat/Fight/amounts.py", "_TERM"): "input",
-    ("Combat/Fight/amounts.py", "_parse_terms"): "input",
-    ("Combat/Fight/attack_rolls.py", "_NATURAL"): "input",
-    ("Combat/CombatUIQt/use_cast/form.py", "_NATURAL_ROLL"): "input",
-    ("Combat/CombatUIQt/use_cast/form.py", "_WHOLE_NUMBER"): "input",
-    ("Combat/CombatUIQt/use_cast/form.py", "DICELESS"): "input",
-    ("Combat/Fight/saves.py", "_DICE"): "input",
+    ("combat/fight/amounts.py", "_TERM"): "input",
+    ("combat/fight/amounts.py", "_parse_terms"): "input",
+    ("combat/fight/attack_rolls.py", "_NATURAL"): "input",
+    ("combat/combat_ui_qt/use_cast/form.py", "_NATURAL_ROLL"): "input",
+    ("combat/combat_ui_qt/use_cast/form.py", "_WHOLE_NUMBER"): "input",
+    ("combat/combat_ui_qt/use_cast/form.py", "DICELESS"): "input",
+    ("combat/fight/saves.py", "_DICE"): "input",
     # Dice text, made a Dice once where it enters: content as written, a
     # log, what the GM types (Notes/dice-object-plan.md).
     ("core/dice.py", "_TERM"): "input",
     ("core/dice.py", "Dice.parse"): "input",
     # A new build's file name, from the character name the user types.
     ("Builds/CharacterCreator/Model.py", "default_file_name"): "input",
-    ("Combat/CombatUIQt/trigger_prompt.py", "TriggerPrompt.choice"): "input",
+    ("combat/combat_ui_qt/trigger_prompt.py", "TriggerPrompt.choice"): "input",
     # Our own log and display strings
-    ("Combat/CombatUIQt/arena_view.py", "token_label"): "log",
-    ("Combat/CombatUIQt/player_view.py", "_scaled_style"): "log",
-    ("Combat/Fight/public_log.py", "_ATTACK"): "log",
-    ("Combat/Fight/public_log.py", "_event_lines"): "log",
+    ("combat/combat_ui_qt/arena_view.py", "token_label"): "log",
+    ("combat/combat_ui_qt/player_view.py", "_scaled_style"): "log",
+    ("combat/fight/public_log.py", "_ATTACK"): "log",
+    ("combat/fight/public_log.py", "_event_lines"): "log",
     # An ability's name without its "(Recharge 5-6)", for its row's name.
-    ("Combat/Fight/picker/monster_rows.py", "_NAME_ALONE"): "log",
-    ("Combat/Logs/encounter_log.py", "TURN_PREFIX"): "log",
+    ("combat/fight/picker/monster_rows.py", "_NAME_ALONE"): "log",
+    ("combat/logs/encounter_log.py", "TURN_PREFIX"): "log",
     # A Wild Shape form's shown senses say the Druid's Passive Perception.
-    ("Combat/Fight/wild_shape.py", "_PASSIVE_PERCEPTION"): "log",
+    ("combat/fight/wild_shape.py", "_PASSIVE_PERCEPTION"): "log",
     # Card display: the level an origin label names, damage types coloured,
     # a gear label made an id.
     ("presentation/feature_cards.py", "_LEVEL_LABEL"): "log",
@@ -103,58 +103,58 @@ TEXT_READERS: dict[tuple[str, str], str] = {
     ("presentation/html.py", "carrying_checkbox_id"): "log",
     ("presentation/monster_sheet_writer.py", "_STAT_BLOCK_LABEL"): "log",
     # Validation
-    ("Combat/Encounters/config.py", "ID_PATTERN"): "validation",
+    ("combat/encounters/config.py", "ID_PATTERN"): "validation",
     # combat_effects.py check: a trigger's `when` that should be a field.
     ("model/content/combat_triggers.py", "_FIELD_IN_WHEN"): "validation",
     # Phase 5: EffectText, an undescribed spell's or feature's text. Frozen.
     # Its damage reading, which a monster's attacks no longer use (Phase
-    # 4.3: Combat/Fight/monster_effect_text.py wrote their effects).
-    ("Combat/Fight/monster_actions.py", "DAMAGE"): "phase 5",
-    ("Combat/Fight/monster_actions.py", "JOINED"): "phase 5",
-    ("Combat/Fight/picker/effect_text.py", "_UPGRADE_PARAGRAPH"): "phase 5",
-    ("Combat/Fight/picker/effect_text.py", "_SENTENCE_END"): "phase 5",
-    ("Combat/Fight/picker/effect_text.py", "_SAVE"): "phase 5",
-    ("Combat/Fight/picker/effect_text.py", "_NOT_THE_TARGETS_SAVE"): "phase 5",
-    ("Combat/Fight/picker/effect_text.py", "_FOR_CONCENTRATION"): "phase 5",
-    ("Combat/Fight/picker/effect_text.py", "_SAID_TO_THE_CASTER"): "phase 5",
-    ("Combat/Fight/picker/effect_text.py", "_ATTACK"): "phase 5",
-    ("Combat/Fight/picker/effect_text.py", "_HALF"): "phase 5",
-    ("Combat/Fight/picker/effect_text.py", "_ON_A_FAILED_SAVE"): "phase 5",
-    ("Combat/Fight/picker/effect_text.py", "_ON_A_HIT"): "phase 5",
-    ("Combat/Fight/picker/effect_text.py", "_WAITS_ON_SOMETHING"): "phase 5",
-    ("Combat/Fight/picker/effect_text.py", "_ANOTHER_AMOUNT"): "phase 5",
-    ("Combat/Fight/picker/effect_text.py", "_DAMAGE_ROLL"): "phase 5",
-    ("Combat/Fight/picker/effect_text.py", "_ANY_DAMAGE"): "phase 5",
-    ("Combat/Fight/picker/effect_text.py", "REPEATS_THE_SAVE"): "phase 5",
-    ("Combat/Fight/picker/effect_text.py", "_HAS_CONDITION"): "phase 5",
-    ("Combat/Fight/picker/effect_text.py", "_NOT_INFLICTED"): "phase 5",
-    ("Combat/Fight/picker/effect_text.py", "_UPCAST"): "phase 5",
-    ("Combat/Fight/picker/effect_text.py", "_ONE_DAMAGE"): "phase 5",
-    ("Combat/Fight/picker/effect_text.py", "ANY_UPCAST"): "phase 5",
-    ("Combat/Fight/picker/effect_text.py", "CANTRIP_STEP"): "phase 5",
-    ("Combat/Fight/picker/effect_text.py", "_OPTION_LINE"): "phase 5",
-    ("Combat/Fight/picker/effect_text.py", "_UNTIL_A_TURN"): "phase 5",
-    ("Combat/Fight/picker/effect_text.py", "_THE_TARGETS"): "phase 5",
-    ("Combat/Fight/picker/effect_text.py", "_HEALS"): "phase 5",
-    ("Combat/Fight/picker/effect_text.py", "_HEAL_AMOUNT"): "phase 5",
-    ("Combat/Fight/picker/effect_text.py", "_TEMP_HP_AMOUNT"): "phase 5",
-    ("Combat/Fight/picker/effect_text.py", "_HEAL_UPCAST"): "phase 5",
-    ("Combat/Fight/picker/effect_text.py", "_TEMP_HP_UPCAST"): "phase 5",
-    ("Combat/Fight/picker/effect_text.py", "_JUST_YOU"): "phase 5",
-    ("Combat/Fight/picker/effect_text.py", "_IGNORES_COVER"): "phase 5",
-    ("Combat/Fight/picker/effect_text.py", "read_effect_text"): "phase 5",
-    ("Combat/Fight/picker/effect_text.py", "upcast_dice"): "phase 5",
+    # 4.3: combat/fight/monster_effect_text.py wrote their effects).
+    ("combat/fight/monster_actions.py", "DAMAGE"): "phase 5",
+    ("combat/fight/monster_actions.py", "JOINED"): "phase 5",
+    ("combat/fight/picker/effect_text.py", "_UPGRADE_PARAGRAPH"): "phase 5",
+    ("combat/fight/picker/effect_text.py", "_SENTENCE_END"): "phase 5",
+    ("combat/fight/picker/effect_text.py", "_SAVE"): "phase 5",
+    ("combat/fight/picker/effect_text.py", "_NOT_THE_TARGETS_SAVE"): "phase 5",
+    ("combat/fight/picker/effect_text.py", "_FOR_CONCENTRATION"): "phase 5",
+    ("combat/fight/picker/effect_text.py", "_SAID_TO_THE_CASTER"): "phase 5",
+    ("combat/fight/picker/effect_text.py", "_ATTACK"): "phase 5",
+    ("combat/fight/picker/effect_text.py", "_HALF"): "phase 5",
+    ("combat/fight/picker/effect_text.py", "_ON_A_FAILED_SAVE"): "phase 5",
+    ("combat/fight/picker/effect_text.py", "_ON_A_HIT"): "phase 5",
+    ("combat/fight/picker/effect_text.py", "_WAITS_ON_SOMETHING"): "phase 5",
+    ("combat/fight/picker/effect_text.py", "_ANOTHER_AMOUNT"): "phase 5",
+    ("combat/fight/picker/effect_text.py", "_DAMAGE_ROLL"): "phase 5",
+    ("combat/fight/picker/effect_text.py", "_ANY_DAMAGE"): "phase 5",
+    ("combat/fight/picker/effect_text.py", "REPEATS_THE_SAVE"): "phase 5",
+    ("combat/fight/picker/effect_text.py", "_HAS_CONDITION"): "phase 5",
+    ("combat/fight/picker/effect_text.py", "_NOT_INFLICTED"): "phase 5",
+    ("combat/fight/picker/effect_text.py", "_UPCAST"): "phase 5",
+    ("combat/fight/picker/effect_text.py", "_ONE_DAMAGE"): "phase 5",
+    ("combat/fight/picker/effect_text.py", "ANY_UPCAST"): "phase 5",
+    ("combat/fight/picker/effect_text.py", "CANTRIP_STEP"): "phase 5",
+    ("combat/fight/picker/effect_text.py", "_OPTION_LINE"): "phase 5",
+    ("combat/fight/picker/effect_text.py", "_UNTIL_A_TURN"): "phase 5",
+    ("combat/fight/picker/effect_text.py", "_THE_TARGETS"): "phase 5",
+    ("combat/fight/picker/effect_text.py", "_HEALS"): "phase 5",
+    ("combat/fight/picker/effect_text.py", "_HEAL_AMOUNT"): "phase 5",
+    ("combat/fight/picker/effect_text.py", "_TEMP_HP_AMOUNT"): "phase 5",
+    ("combat/fight/picker/effect_text.py", "_HEAL_UPCAST"): "phase 5",
+    ("combat/fight/picker/effect_text.py", "_TEMP_HP_UPCAST"): "phase 5",
+    ("combat/fight/picker/effect_text.py", "_JUST_YOU"): "phase 5",
+    ("combat/fight/picker/effect_text.py", "_IGNORES_COVER"): "phase 5",
+    ("combat/fight/picker/effect_text.py", "read_effect_text"): "phase 5",
+    ("combat/fight/picker/effect_text.py", "upcast_dice"): "phase 5",
     # Rules text no phase covers yet
-    ("Combat/Arena/ranges.py", "_RANGED_SPELL"): (
+    ("combat/arena/ranges.py", "_RANGED_SPELL"): (
         "later: a spell's attack is ranged (to its range), from its text"
     ),
-    ("Combat/Arena/ranges.py", "_MELEE_SPELL"): (
+    ("combat/arena/ranges.py", "_MELEE_SPELL"): (
         "later: a spell's attack is melee (5 feet), from its text"
     ),
-    ("Combat/Fight/picker/weapon_rows.py", "_NOT_ALWAYS"): (
+    ("combat/fight/picker/weapon_rows.py", "_NOT_ALWAYS"): (
         "later: a weapon's extra damage that isn't always dealt, from its note"
     ),
-    ("Combat/Fight/wild_shape.py", "_MATERIAL_COST"): (
+    ("combat/fight/wild_shape.py", "_MATERIAL_COST"): (
         "later: a spell's Material component costs GP, from its text"
     ),
 }

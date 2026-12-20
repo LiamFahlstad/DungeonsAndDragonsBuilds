@@ -59,7 +59,7 @@ class DeathlyEndurance(Feature):
 
 
 class Everlasting(Feature):
-    # "Forsaken Traits: Creature Type: Undead" in species.txt (Combat/Fight/gates.py reads it; DI-163).
+    # "Forsaken Traits: Creature Type: Undead" in species.txt (combat/fight/gates.py reads it; DI-163).
     creature_type = CreatureType.UNDEAD
 
     def __init__(self):

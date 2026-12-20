@@ -6,10 +6,10 @@ is replayed from on the next run)."""
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-from Combat.Definitions import ActionCost
+from combat.definitions import ActionCost
 from CharacterContent.Spells.SpellFactory import SpellFactory
-from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
-from Combat.CombatUIQt.undo import _combat_data
+from combat.encounters.basic_stat_blocks import Pirate, Tiger
+from combat.combat_ui_qt.undo import _combat_data
 from tests._combat_ui import answer_out_of_resources, make_ui
 
 

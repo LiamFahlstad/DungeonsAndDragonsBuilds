@@ -38,18 +38,18 @@ from CharacterContent.Features.SpeciesFeatures.DwarfFeatures import (
 from CharacterContent.Features.SpeciesFeatures.GnomeFeatures import GnomishCunning
 from CharacterContent.Features.SpeciesFeatures.HalflingFeatures import Brave
 from CharacterContent.Features.SpeciesFeatures.KalashtarFeatures import DualMind
-from Combat.CombatUIQt.steps import run_step
-from Combat.Fight.repeat_saves import roll_repeat
-from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
-from Combat.Effects.active_effects import repeat_saves
-from Combat.Effects.always_on import (
+from combat.combat_ui_qt.steps import run_step
+from combat.fight.repeat_saves import roll_repeat
+from combat.encounters.basic_stat_blocks import Pirate, Tiger
+from combat.effects.active_effects import repeat_saves
+from combat.effects.always_on import (
     KEEPS_CONCENTRATION,
     SaveAgainst,
     always_on_modifiers,
 )
-from Combat.Effects.modifiers import held_conditions
-from Combat.Effects.roll_plans import save_plan
-from Combat.Fight.saves import (
+from combat.effects.modifiers import held_conditions
+from combat.effects.roll_plans import save_plan
+from combat.fight.saves import (
     CustomEffect,
     EffectOption,
     roll_save,
@@ -68,7 +68,7 @@ from model.creatures.monster_abilities import MagicResistance, MonsterAbility
 from tests._combat_ui import make_ui
 from model.character import Character
 from model.character_sources import CharacterSources
-from Combat.Effects.roll_modes import ADVANTAGE, NEUTRAL
+from combat.effects.roll_modes import ADVANTAGE, NEUTRAL
 
 SPELL_SAVE = SaveAgainst(spell=True)
 FEATURE_SAVE = SaveAgainst(spell=False)

@@ -13,10 +13,10 @@ from PyQt6.QtWidgets import QDialog, QMessageBox
 from Builds.Examples.Y2024_Monk_Elements_KaidaEmberfist import (
     Y2024MonkElementsKaidaEmberfistCharacterBuilder as Kaida,
 )
-from Combat.Fight.picker.effect_options import effect_options
-from Combat.Fight.resources import feature_lack
-from Combat.Definitions import Action
-from Combat.Monsters.CR_2.monsters import Ogre
+from combat.fight.picker.effect_options import effect_options
+from combat.fight.resources import feature_lack
+from combat.definitions import Action
+from combat.monsters.cr_2.monsters import Ogre
 from core.definitions import Ability, DamageType
 from model.content.combat_effect import CombatEffect, EffectRoll
 from tests._combat_ui import make_ui

@@ -23,17 +23,17 @@ from PyQt6.QtWidgets import (
     QPushButton,
 )
 
-from Combat.Arena.movement import MOVED_KEY
-from Combat.Arena.arena import POSITION_KEY, ArenaSettings, footprint
-from Combat.Arena.geometry import Cell
-from Combat.CombatUIQt.arena_mixin import ARENA_PAGE, CARDS_PAGE
-from Combat.CombatUIQt.arena_view import TokenRow, token_label, token_rows
-from Combat.Encounters.basic_stat_blocks import Pirate
-from Combat.CombatUIQt.undo import UndoPoint
-from Combat.Logs.encounter_log import ARENA_KEY
-from Combat.Logs.files import read_json, write_json
-from Combat.Logs.player_log import is_round_key
-from Combat.Monsters.CR_1.monsters import Tiger
+from combat.arena.movement import MOVED_KEY
+from combat.arena.arena import POSITION_KEY, ArenaSettings, footprint
+from combat.arena.geometry import Cell
+from combat.combat_ui_qt.arena_mixin import ARENA_PAGE, CARDS_PAGE
+from combat.combat_ui_qt.arena_view import TokenRow, token_label, token_rows
+from combat.encounters.basic_stat_blocks import Pirate
+from combat.combat_ui_qt.undo import UndoPoint
+from combat.logs.encounter_log import ARENA_KEY
+from combat.logs.files import read_json, write_json
+from combat.logs.player_log import is_round_key
+from combat.monsters.cr_1.monsters import Tiger
 from core.definitions import CreatureSize
 from tests._combat_ui import _ENCOUNTERS, make_ui, qapp, reopen
 from tests._snapshot_helpers import build
@@ -637,7 +637,7 @@ def test_real_clicks_select_and_target_in_both_views(tmp_path):
 
 def test_whose_turn_it_is_stands_on_gold(tmp_path):
     """As the active card has a gold border on a gold tint."""
-    from Combat.CombatUIQt.arena_view import _TURN, _TURN_CELL
+    from combat.combat_ui_qt.arena_view import _TURN, _TURN_CELL
 
     ui = _arena_fight(tmp_path)
     ui._refresh_views()
@@ -662,14 +662,14 @@ def test_whose_turn_it_is_stands_on_gold(tmp_path):
 
 def test_an_encounters_allies_start_on_the_partys_side(tmp_path):
     """Greypaw and Harat fight alongside the party in Wrath of Durmor."""
-    from Combat.Campaigns.CurseOfTheLich.encounters import CONFIG as CAMPAIGN
-    from Combat.Logs.encounter_log import encounter_ally_names, prepared_log
-    from Combat.Effects.sides import on_party_side
-    from Combat.Encounters.scenario import CombatScenario
+    from combat.campaigns.curse_of_the_lich.encounters import CONFIG as CAMPAIGN
+    from combat.logs.encounter_log import encounter_ally_names, prepared_log
+    from combat.effects.sides import on_party_side
+    from combat.encounters.scenario import CombatScenario
 
     spec = next(e for e in CAMPAIGN.encounters if e.id == "wrath_of_durmor")
     scenario = CombatScenario.from_spec(spec, CAMPAIGN.party)
-    from Combat.Fight.rebuild import Definitions, rebuilt_combatants
+    from combat.fight.rebuild import Definitions, rebuilt_combatants
 
     log = prepared_log(scenario, [])
     # As opening the encounter builds them from the log.
@@ -680,7 +680,7 @@ def test_an_encounters_allies_start_on_the_partys_side(tmp_path):
     assert all(sides[name] for name in allies)
     assert not sides["Goblin King"]
 
-    from Combat.Arena.placement import place_new
+    from combat.arena.placement import place_new
 
     settings = ArenaSettings()
     place_new(combatants, settings)
@@ -693,10 +693,10 @@ def test_an_encounters_allies_start_on_the_partys_side(tmp_path):
 
 
 def test_a_log_from_before_the_mark_gets_its_allies_marked(tmp_path):
-    from Combat.Campaigns.CurseOfTheLich.encounters import CONFIG as CAMPAIGN
-    from Combat.Effects.sides import ENCOUNTER_ALLY_KEY, on_party_side
-    from Combat.Logs.encounter_log import prepared_log, write_log
-    from Combat.Encounters.scenario import CombatScenario
+    from combat.campaigns.curse_of_the_lich.encounters import CONFIG as CAMPAIGN
+    from combat.effects.sides import ENCOUNTER_ALLY_KEY, on_party_side
+    from combat.logs.encounter_log import prepared_log, write_log
+    from combat.encounters.scenario import CombatScenario
 
     spec = next(e for e in CAMPAIGN.encounters if e.id == "wrath_of_durmor")
     scenario = CombatScenario.from_spec(spec, CAMPAIGN.party)
@@ -714,7 +714,7 @@ def test_a_log_from_before_the_mark_gets_its_allies_marked(tmp_path):
 
 
 def test_the_move_line_says_from_where_to_where_and_what_is_left():
-    from Combat.Fight.moves import move_line
+    from combat.fight.moves import move_line
 
     settings = ArenaSettings()
     clover = {"name": "Clover", MOVED_KEY: 10}

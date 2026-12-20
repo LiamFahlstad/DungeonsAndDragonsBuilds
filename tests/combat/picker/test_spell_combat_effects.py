@@ -15,10 +15,10 @@ import pytest
 from model.creatures.monster_abilities import MonsterAbility
 
 from CharacterContent.Spells.SpellFactory import DataSpell, SpellFactory
-from Combat.Fight.picker.effect_options import ALL_SPELLS, effect_options
-from Combat.Fight.picker.effect_text import read_effect_text
-from Combat.Fight.picker.spell_rows import is_applicable, spell_option, spell_options
-from Combat.Fight.saves import AmountKind, damage_text
+from combat.fight.picker.effect_options import ALL_SPELLS, effect_options
+from combat.fight.picker.effect_text import read_effect_text
+from combat.fight.picker.spell_rows import is_applicable, spell_option, spell_options
+from combat.fight.saves import AmountKind, damage_text
 from core.definitions import Ability, Condition, DamageType
 from core.dice import coerce_steps
 from model.content.combat_effect import (
@@ -32,7 +32,7 @@ from model.content.combat_effect import (
     TurnEdge,
     TurnOf,
 )
-from Combat.Effects.active_effects import UntilTurn
+from combat.effects.active_effects import UntilTurn
 
 # A monster whose Spellcasting says its numbers.
 CASTER = {
@@ -541,7 +541,7 @@ def test_healing_word_heals_with_the_modifier():
     from Builds.Characters.Y2024_Bard_Valor_Thomas import (
         Y2024BardValorThomasCharacterBuilder as Thomas,
     )
-    from Combat.Fight.new_combatant import combatant_from_character
+    from combat.fight.new_combatant import combatant_from_character
 
     sheet = Thomas().build()
     word = _option("Healing Word", combatant_from_character(sheet))

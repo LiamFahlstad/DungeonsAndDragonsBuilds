@@ -1,4 +1,4 @@
-"""A combatant's health without the combat window (Combat/Fight/health.py,
+"""A combatant's health without the combat window (combat/fight/health.py,
 Notes/combat-ui-refactor-plan.md step 5.3).
 
 Expected values are the 2024 rules' (Rules Glossary): Death Saving Throws
@@ -7,7 +7,7 @@ Points (a failure, two from a Critical Hit, death if it's at least your Hit
 Point maximum), Healing (not above the maximum; at 0 Hit Points, any
 regained ends dying) and Temporary Hit Points (they don't stack)."""
 
-from Combat.Fight.health import (
+from combat.fight.health import (
     ALIVE,
     DEAD,
     DYING,

@@ -1,6 +1,6 @@
 """Wild Shape in the combat simulator: a Druid's combatant taking on a Beast
-form's game statistics by the 2024 rules (Combat/Fight/wild_shape.py), and the UI
-around it (Combat/CombatUIQt/wild_shape_mixin.py): spending a use, the
+form's game statistics by the 2024 rules (combat/fight/wild_shape.py), and the UI
+around it (combat/combat_ui_qt/wild_shape_mixin.py): spending a use, the
 temporary Hit Points and badge, the form's attacks on the turn column,
 leaving the form by choice or by being knocked out, undo, no spellcasting,
 and the form lasting into the next encounter through the player log."""
@@ -12,24 +12,24 @@ import pytest
 from PyQt6.QtWidgets import QMenu, QPushButton
 
 from CharacterContent.Spells.SpellFactory import SpellFactory
-from Combat.CombatUIQt import CombatAppQt
-from Combat.Definitions import Action
-from Combat.Encounters.config import resolve_players
-from Combat.Logs.encounter_log import prepare_log, scenario_log_path
-from Combat.Monsters.CR_1.monsters import BrownBear, Tiger
-from Combat.Fight.picker.effect_options import (
+from combat.combat_ui_qt import CombatAppQt
+from combat.definitions import Action
+from combat.encounters.config import resolve_players
+from combat.logs.encounter_log import prepare_log, scenario_log_path
+from combat.monsters.cr_1.monsters import BrownBear, Tiger
+from combat.fight.picker.effect_options import (
     ATTACKS,
     effect_options,
     opportunity_attack_row,
 )
-from Combat.Fight.picker.weapon_rows import wielded_weapons
-from Combat.Fight.new_combatant import combatant_from_character
-from Combat.Encounters.scenario import CombatScenario
-from Combat.CombatUIQt.rest import _restore_feature_uses
-from Combat.Fight.rests import SHORT_REST_CADENCES
+from combat.fight.picker.weapon_rows import wielded_weapons
+from combat.fight.new_combatant import combatant_from_character
+from combat.encounters.scenario import CombatScenario
+from combat.combat_ui_qt.rest import _restore_feature_uses
+from combat.fight.rests import SHORT_REST_CADENCES
 from model.content.feature import RegainedOn
-from Combat.Fight.wild_shape import wild_shape_uses_left
-from Combat.Fight.wild_shape import (
+from combat.fight.wild_shape import wild_shape_uses_left
+from combat.fight.wild_shape import (
     _saving_throws,
     assume_form,
     can_cast_in_form,
@@ -64,7 +64,7 @@ def _public(char: dict) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# The combatant in a form (Combat/Fight/wild_shape.py)
+# The combatant in a form (combat/fight/wild_shape.py)
 
 
 def test_a_druid_knows_the_forms_their_sheet_lists():

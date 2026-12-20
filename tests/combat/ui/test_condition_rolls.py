@@ -1,5 +1,5 @@
 """The rules conditions counting in the rolls the combat UI makes (plan step
-3.2, Combat/Effects): attack rolls against and by a combatant with a
+3.2, combat/effects): attack rolls against and by a combatant with a
 condition, the hit and the log that say so, and the reminders the Custom
 dialog shows for rolls made at the table. Expected values come from the Rules
 Glossary's Blinded, Paralyzed, Poisoned, Prone and Restrained entries, and
@@ -10,11 +10,11 @@ import random
 import pytest
 from PyQt6.QtWidgets import QDialog, QLabel, QMessageBox, QPushButton, QWidget
 
-from Combat.Arena.arena import POSITION_KEY
-from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
-from Combat.Fight.monster_actions import MonsterAction
-from Combat.Fight.public_log import _ATTACK
-from Combat.Fight.saves import CustomEffect
+from combat.arena.arena import POSITION_KEY
+from combat.encounters.basic_stat_blocks import Pirate, Tiger
+from combat.fight.monster_actions import MonsterAction
+from combat.fight.public_log import _ATTACK
+from combat.fight.saves import CustomEffect
 from core.definitions import Condition, DamageType
 from model.content import rules_conditions
 from model.content.combat_modifiers import ArmorClass

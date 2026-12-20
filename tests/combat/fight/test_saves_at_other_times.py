@@ -1,6 +1,6 @@
 """Saves at other times (Notes/combat-effects-plan/, step 9.10): a repeat
 save that's also made as its target takes damage, and one made once whose
-failure gives more (RepeatSave, Combat/Fight/repeat_saves.py).
+failure gives more (RepeatSave, combat/fight/repeat_saves.py).
 
 Expected values are the rules text's:
 
@@ -22,11 +22,11 @@ import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
 from CharacterContent.Spells.SpellFactory import SpellFactory
-from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
-from Combat.Effects.active_effects import find_effect, repeat_saves
-from Combat.Fight.picker.spell_rows import spell_options
-from Combat.Fight.picked import picked_effect
-from Combat.Fight.repeat_saves import reminder
+from combat.encounters.basic_stat_blocks import Pirate, Tiger
+from combat.effects.active_effects import find_effect, repeat_saves
+from combat.fight.picker.spell_rows import spell_options
+from combat.fight.picked import picked_effect
+from combat.fight.repeat_saves import reminder
 from model.content.combat_effect import CombatEffect, EffectRoll, RepeatSave
 from model.content.combat_modifiers import RollMode
 from core.definitions import Ability, Condition

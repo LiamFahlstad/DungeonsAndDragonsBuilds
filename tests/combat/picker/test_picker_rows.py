@@ -1,4 +1,4 @@
-"""Golden rows of the combat UI's Custom Effect picker (Combat/Fight/picker/):
+"""Golden rows of the combat UI's Custom Effect picker (combat/fight/picker/):
 every row of each campaign party member and of the homebrew monsters that
 describe their abilities, and every spell with combat effects, cast by a
 monster with a known DC and attack bonus.
@@ -16,17 +16,17 @@ import pytest
 from model.creatures.monster_abilities import MonsterAbility
 
 from CharacterContent.Spells.SpellFactory import SpellFactory
-from Combat.Fight.picker.effect_options import ALL_SPELLS, effect_options
-from Combat.Monsters.CR_0.monsters_homebrew import DwarfLifeCleric
-from Combat.Monsters.CR_1.monsters_homebrew import HumanPaladinOfDevotion
-from Combat.Monsters.CR_3.monsters_homebrew import MirelleTheGildedKnight
-from Combat.Monsters.CR_5.monsters_homebrew import MiraPrincessOfTheLoop
-from Combat.Fight.new_combatant import (
+from combat.fight.picker.effect_options import ALL_SPELLS, effect_options
+from combat.monsters.cr_0.monsters_homebrew import DwarfLifeCleric
+from combat.monsters.cr_1.monsters_homebrew import HumanPaladinOfDevotion
+from combat.monsters.cr_3.monsters_homebrew import MirelleTheGildedKnight
+from combat.monsters.cr_5.monsters_homebrew import MiraPrincessOfTheLoop
+from combat.fight.new_combatant import (
     combatant_from_character,
     combatant_from_stat_block,
 )
 from model.content.combat_modifiers import modifier_to_dict
-from Combat.Encounters.campaigns import CAMPAIGNS
+from combat.encounters.campaigns import CAMPAIGNS
 from tests._combat_ui import check_golden
 from tests._snapshot_helpers import SNAPSHOT_DIR
 

@@ -329,13 +329,13 @@ class Feature(Effect):
 
     # The turn's actions using this feature gives back to its owner, which
     # the combat simulator then lets it spend again (Action Surge's "one
-    # additional action": ("Action",); Combat/Fight/attack_action.py, plan
+    # additional action": ("Action",); combat/fight/attack_action.py, plan
     # step 9.3). Empty for a feature that gives none.
     gives_actions: tuple[str, ...] = ()
 
     # The creature type this feature makes its owner (Death Coil: "Your
     # creature type becomes Undead"), which the combat simulator's gates
-    # read (Combat/Fight/gates.py: Turn Undead, Hold Person). None for a
+    # read (combat/fight/gates.py: Turn Undead, Hold Person). None for a
     # feature that doesn't change it.
     creature_type: CreatureType | None = None
 
@@ -473,7 +473,7 @@ class Feature(Effect):
         as a badge's modifiers do while it's on: Brave's Advantage on saves
         to avoid or end Frightened, War Caster's on Concentration saves
         (Notes/combat-effects-plan/, step 9.2). The fight reads them
-        beside the badges' (Combat/Effects/modifiers.py, modifiers_on). Only
+        beside the badges' (combat/effects/modifiers.py, modifiers_on). Only
         what the fight doesn't already take from the sheet: not a save's
         bonus, AC or a Resistance apply() gives, which the combatant already
         has; a sheet's Advantage (SavingThrowAdvantage) isn't read there, so
@@ -488,7 +488,7 @@ class Feature(Effect):
         """Override when this feature changes how many attacks `character`
         makes when it takes the Attack action (Extra Attack: 2; Two Extra
         Attacks: 3), which the combat simulator opens a weapon row's Times
-        at (Combat/Fight/attack_action.py, plan step 9.3); the most any of
+        at (combat/fight/attack_action.py, plan step 9.3); the most any of
         the character's features gives counts. Returns None (default) for
         features that don't."""
         return None
@@ -497,7 +497,7 @@ class Feature(Effect):
         """Override when this feature, always on, is an aura around
         `character` that gives its allies within it modifiers, as their
         distance from it on the battle map says (Aura of Protection:
-        model/content/combat_modifiers.py's Aura; Combat/Fight/auras.py, plan
+        model/content/combat_modifiers.py's Aura; combat/fight/auras.py, plan
         step 9.4). Returns None (default) for features that aren't."""
         return None
 
@@ -522,7 +522,7 @@ class Feature(Effect):
         summons to fight beside the character (e.g. a Reanimated Companion,
         a Drake Companion): their stat block, choices, lifetime and cost
         (model/content/summons.py), so the combat simulator can summon them
-        in the character's encounters (Combat/Fight/summoning.py). Return [] (default)
+        in the character's encounters (combat/fight/summoning.py). Return [] (default)
         for features that summon nothing."""
         return []
 

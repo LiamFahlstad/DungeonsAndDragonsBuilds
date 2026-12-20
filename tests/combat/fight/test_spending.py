@@ -1,13 +1,13 @@
-"""Spending a resource without the combat window (Combat/Fight/resources.py,
-Combat/Fight/spells.py, logged through Combat/Fight/logger.py's Logger,
+"""Spending a resource without the combat window (combat/fight/resources.py,
+combat/fight/spells.py, logged through combat/fight/logger.py's Logger,
 Notes/combat-ui-refactor-plan.md step 5.4): each use is counted and logged
 with the action the party's replay reads, so the next run spends it too."""
 
-from Combat.Definitions import Action, ActionCost
-from Combat.Fight.log import apply_replay_action
-from Combat.Fight.logger import RecordingLogger
-from Combat.Fight.resources import count_feature_use, use_action
-from Combat.Fight.spells import use_slot
+from combat.definitions import Action, ActionCost
+from combat.fight.log import apply_replay_action
+from combat.fight.logger import RecordingLogger
+from combat.fight.resources import count_feature_use, use_action
+from combat.fight.spells import use_slot
 
 
 def test_an_action_used_is_counted_for_the_turn_and_logged():

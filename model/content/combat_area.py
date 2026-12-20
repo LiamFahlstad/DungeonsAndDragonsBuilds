@@ -18,7 +18,7 @@ Phase 3):
 
 A spell says its area in its rules (SpellRules.area); a row whose area
 differs from its spell's, or a feature's use, in its CombatEffect.area. The
-battle map (Combat/Arena) works out cells from it; the area bar starts from
+battle map (combat/arena) works out cells from it; the area bar starts from
 it, and the GM can change the shape there.
 
 model/content/combat_area_text.py drafts one from rules text, for writing a

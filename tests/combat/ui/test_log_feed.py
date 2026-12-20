@@ -8,9 +8,9 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication
 
-from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
-from Combat.CombatUIQt.log_feed import log_feed_html
-from Combat.Logs.encounter_log import PUBLIC_KEY, TURN_KEY
+from combat.encounters.basic_stat_blocks import Pirate, Tiger
+from combat.combat_ui_qt.log_feed import log_feed_html
+from combat.logs.encounter_log import PUBLIC_KEY, TURN_KEY
 from tests._combat_ui import _ENCOUNTERS, make_ui
 
 MANY = 80

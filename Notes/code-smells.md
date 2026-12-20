@@ -24,7 +24,7 @@ close one.
 - **Status:** open
 - **Kind:** duplication
 - **Area:** combat-simulator
-- **Where:** `model/creatures/combatants.py:245`, `model/creatures/monster_stat_text.py:121`, `Combat/Fight/monster_actions.py:33`, `Combat/Fight/monster_actions.py:220`, `Combat/Arena/arena.py:678`, `Combat/CombatUIQt/dialogs_mixin.py:626`, `presentation/creature_stat_blocks.py:315`, `Combat/WildShape.py:51`
+- **Where:** `model/creatures/combatants.py:245`, `model/creatures/monster_stat_text.py:121`, `combat/fight/monster_actions.py:33`, `combat/fight/monster_actions.py:220`, `combat/arena/arena.py:678`, `combat/combat_ui_qt/dialogs_mixin.py:626`, `presentation/creature_stat_blocks.py:315`, `combat/WildShape.py:51`
 
 What: ExtendedCombatantData's ability lists (traits, actions, bonus_actions, reactions, legendary_actions, lair_actions, mythic_actions) are written out as string tuples in each place that walks them: Combatants.__attrs_post_init__ (setattr None -> []), MonsterStatText.SPELLCASTING_SECTIONS, monster_actions.ACTION_SECTIONS and ABILITY_SECTIONS, arena._STAT_BLOCK_SECTIONS, dialogs_mixin._MONSTER_ABILITY_SECTIONS (with titles), CreatureStatBlocks (getattr(monster, attribute_name) over (name, label) pairs, also for the three damage_* lists at :292) and WildShape._STAT_BLOCK_KEYS. Some are deliberate subsets (the turn panel shows no traits; reach only reads attacks), but nothing says which are subsets and which are meant to be all of them.
 
@@ -34,17 +34,17 @@ Fix: one table next to ExtendedCombatantData, e.g. ABILITY_SECTIONS: tuple[tuple
 
 **History**
 - 2026-12-05 code-smell-hunter: found
-- 2026-12-05 code-smell-hunter: WildShape._STAT_BLOCK_KEYS also mirrors the non-ability keys combatant_from_stat_block (Combat/PlayerCombatant.py:75) copies (speeds, senses, ac_note, cr), so a new stat-block field must be added to both; and Combat/Tools/generate_monster_cr_distributions.py:53 _ACTION_LIKE_FIELDS is another copy of the section names.
+- 2026-12-05 code-smell-hunter: WildShape._STAT_BLOCK_KEYS also mirrors the non-ability keys combatant_from_stat_block (combat/PlayerCombatant.py:75) copies (speeds, senses, ac_note, cr), so a new stat-block field must be added to both; and combat/tools/generate_monster_cr_distributions.py:53 _ACTION_LIKE_FIELDS is another copy of the section names.
 - 2026-12-13 main-session: Wild Shape's copy (_STAT_BLOCK_KEYS) gone: wild_shape and combatant_from_stat_block share new_combatant.stat_block_statistics (clean-code loose step 8). Seven copies left.
-- 2026-12-13 main-session: Combat/Tools' copy (_ACTION_LIKE_FIELDS, read with getattr) is gone: monster_stats._action_like_abilities reads the action-like sections as fields, a subset pyright checks (clean-code Tools step 4). Six copies left.
+- 2026-12-13 main-session: combat/tools' copy (_ACTION_LIKE_FIELDS, read with getattr) is gone: monster_stats._action_like_abilities reads the action-like sections as fields, a subset pyright checks (clean-code Tools step 4). Six copies left.
 
 ### CS-006 · A logged event's action and value are untyped: each Action's payload shape lives only in its writer and in apply_replay_action
 - **Status:** open
 - **Kind:** untyped-param
 - **Area:** combat-simulator
-- **Where:** `Combat/CombatUIQt/logging_mixin.py:111`, `Combat/CombatUIQt/state.py:755`, `Combat/Fight/log.py:214`
+- **Where:** `combat/combat_ui_qt/logging_mixin.py:111`, `combat/combat_ui_qt/state.py:755`, `combat/fight/log.py:214`
 
-What: _log_event(text, ..., action=None, value=None) takes the Action and its payload untyped, and apply_replay_action(char, action: str, value) reads the payload back by literal keys per action (value["hp_delta"], value["temp_delta"], value["dmg"], value.get("knockout"), value["heal"], ...). The writers (Combat/Fight/damage.py:293, cascade.py:210, ...) build those dicts by hand. `action` is typed `str` on the reader although every writer passes the Action enum. The value is a dict for some actions, a name string for others (REGAIN_FEATURE_CHARGE gets the feature name).
+What: _log_event(text, ..., action=None, value=None) takes the Action and its payload untyped, and apply_replay_action(char, action: str, value) reads the payload back by literal keys per action (value["hp_delta"], value["temp_delta"], value["dmg"], value.get("knockout"), value["heal"], ...). The writers (combat/fight/damage.py:293, cascade.py:210, ...) build those dicts by hand. `action` is typed `str` on the reader although every writer passes the Action enum. The value is a dict for some actions, a name string for others (REGAIN_FEATURE_CHARGE gets the feature name).
 
 Why fragile: these dicts are written into the player log on disk and replayed on every later run. Renaming or adding a key in one writer isn't seen by pyright; the replay then raises KeyError on the next start (for []) or silently drops the effect (for .get), far from the change, and old logs keep the old shape forever.
 
@@ -52,7 +52,7 @@ Fix: one small frozen record per action that carries data (DamageLogged(hp_delta
 
 **History**
 - 2026-12-05 code-smell-hunter: found
-- 2026-12-05 code-smell-hunter: Also Combat/Fight/logger.py:17 (the Logger Protocol and LoggedLine type action: str | None, value: Any) and the payload readers in Combat/Fight/stats.py:81-125 and :204-228 (counted, newly_dead, source_name, dmg, heal, amount, condition, spell_name, each with an old-log non-dict branch).
+- 2026-12-05 code-smell-hunter: Also combat/fight/logger.py:17 (the Logger Protocol and LoggedLine type action: str | None, value: Any) and the payload readers in combat/fight/stats.py:81-125 and :204-228 (counted, newly_dead, source_name, dmg, heal, amount, condition, spell_name, each with an old-log non-dict branch).
 
 ### CS-008 · Six hand-written attrs-to-JSON codecs with different rules, and a field-name type table for modifiers
 - **Status:** open
@@ -257,11 +257,11 @@ Fix: read the link from the code: give each <X>CustomStarterClassArgs a class at
 - **Status:** open
 - **Kind:** duplication
 - **Area:** combat-simulator
-- **Where:** `Combat/Fight/damage.py:120`, `Combat/Fight/conditions.py:56`, `Combat/Fight/resources.py:155`, `Combat/Fight/health.py:64`, `Combat/Fight/log.py:214`, `Combat/Fight/stats.py:157`
+- **Where:** `combat/fight/damage.py:120`, `combat/fight/conditions.py:56`, `combat/fight/resources.py:155`, `combat/fight/health.py:64`, `combat/fight/log.py:214`, `combat/fight/stats.py:157`
 
 What: the fight counts stats as it goes (take_damage writes damage_taken/damage_dealt/times_downed/knockouts into char["stats"], conditions.py conditions_given/received, resources.count_feature_use features_enabled, health.py healing). log.apply_replay_action counts the same things again from a logged (action, value) when a player log is replayed, and stats.compute_player_log_stats counts them a third time for the lifetime tabs and the report. Only the source side is shared (credit_source). Each copy also handles the old-log value shapes on its own.
 
-They have drifted already: compute_player_log_stats has no Action.ENABLE_FEATURE branch, so lifetime features_enabled / features_enabled_by_name are always 0 (nothing shows them yet); for an old log's bare-int ADD_TEMP_HP, compute_player_log_stats counts temp_hp_received and apply_replay_action doesn't; deaths are counted from death_saves_fail reaching 3 on replay but from death_save_fail_kills(value) in the lifetime stats. stats.py's docstring still points at "logging_mixin.py's _apply_replay_action", which moved to Combat/Fight/log.py.
+They have drifted already: compute_player_log_stats has no Action.ENABLE_FEATURE branch, so lifetime features_enabled / features_enabled_by_name are always 0 (nothing shows them yet); for an old log's bare-int ADD_TEMP_HP, compute_player_log_stats counts temp_hp_received and apply_replay_action doesn't; deaths are counted from death_saves_fail reaching 3 on replay but from death_save_fail_kills(value) in the lifetime stats. stats.py's docstring still points at "logging_mixin.py's _apply_replay_action", which moved to combat/fight/log.py.
 
 Why fragile: a stat rule change (damage soaked by Temporary Hit Points not counted, a new stat, a new Action) has to be made in three places in three styles; the one missed shows a different number in the encounter tab, the reopened fight and the lifetime tab, with no test comparing them.
 
@@ -274,40 +274,40 @@ Fix: one function in stats.py, count_event(stats_of: Callable[[str], dict], char
 - **Status:** open
 - **Kind:** untyped-param
 - **Area:** combat-simulator
-- **Where:** `Combat/Effects/triggers.py:386`, `Combat/Effects/triggers.py:337`, `Combat/Effects/triggers.py:312`, `Combat/Effects/triggers.py:316`, `Combat/Fight/trigger_rows.py:20`, `Combat/CombatUIQt/damage_mixin.py:427`
+- **Where:** `combat/effects/triggers.py:386`, `combat/effects/triggers.py:337`, `combat/effects/triggers.py:312`, `combat/effects/triggers.py:316`, `combat/fight/trigger_rows.py:20`, `combat/combat_ui_qt/damage_mixin.py:427`
 
-What: HitFiring.outcome is `object` though the same file defines Outcome (the union of eight outcome classes) a few hundred lines down; HitFiring.question then isinstance-checks each event's outcome class, including DropOutcome and ComingDamage, which aren't in Outcome. TriggerRow.option is always an EffectOption (effect_options.triggered_rows builds every TriggerRow), PendingAttack.rider is a CustomEffect and PendingAttack.step a Step, all typed `object` because Combat/Effects can't import Combat/Fight. Readers do `row.option if isinstance(row.option, EffectOption) else None` and `if isinstance(attack.rider, CustomEffect)`.
+What: HitFiring.outcome is `object` though the same file defines Outcome (the union of eight outcome classes) a few hundred lines down; HitFiring.question then isinstance-checks each event's outcome class, including DropOutcome and ComingDamage, which aren't in Outcome. TriggerRow.option is always an EffectOption (effect_options.triggered_rows builds every TriggerRow), PendingAttack.rider is a CustomEffect and PendingAttack.step a Step, all typed `object` because combat/effects can't import combat/Fight. Readers do `row.option if isinstance(row.option, EffectOption) else None` and `if isinstance(attack.rider, CustomEffect)`.
 
 Why fragile: anything else is silently treated as 'no option' / 'no rider': pass the firing's row or a logged dict by mistake and the free casting isn't preferred, or a monster button's Prone never lands, with no error. Renaming EffectOption.spell_name or CustomEffect fields isn't checked at the sites that read them through the isinstance.
 
-Fix: (1) HitFiring.outcome: Outcome | DropOutcome | ComingDamage | None (or add the two to Outcome); (2) PendingAttack is only used by the combat window: move it out of Combat/Effects (to Combat/Fight beside Step) and type rider: CustomEffect | None, step: Step | None; (3) TriggerRow.option: the picker's row could wrap the trigger row instead (a Fight-side record holding TriggerRow plus EffectOption), or EffectOption/CustomEffect move to a records module triggers.py may import. Not `if TYPE_CHECKING:` (tests/codebase/test_layering.py forbids it).
+Fix: (1) HitFiring.outcome: Outcome | DropOutcome | ComingDamage | None (or add the two to Outcome); (2) PendingAttack is only used by the combat window: move it out of combat/effects (to combat/fight beside Step) and type rider: CustomEffect | None, step: Step | None; (3) TriggerRow.option: the picker's row could wrap the trigger row instead (a Fight-side record holding TriggerRow plus EffectOption), or EffectOption/CustomEffect move to a records module triggers.py may import. Not `if TYPE_CHECKING:` (tests/codebase/test_layering.py forbids it).
 
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-09 claude: part (1) done in clean-code plan Effects Step 4: HitFiring.outcome is a required TriggerOutcome (the base of all ten outcome records); PendingAttack and TriggerRow.option remain (Step 5)
-- 2026-12-14 main-session: Location moved (clean-code Picker step 1): Combat/Fight/trigger_rows.py:20 is now Combat/Fight/picker/trigger_rows.py:191 (option_of's isinstance).
+- 2026-12-14 main-session: Location moved (clean-code Picker step 1): combat/fight/trigger_rows.py:20 is now combat/fight/picker/trigger_rows.py:191 (option_of's isinstance).
 
 ### CS-054 · Walking a log's rounds in order is re-implemented in five places, each re-deciding what to do with an old log's plain-text events
 - **Status:** open
 - **Kind:** duplication
 - **Area:** combat-simulator
-- **Where:** `Combat/Fight/stats.py:169`, `Combat/Fight/log.py:189`, `Combat/CombatUIQt/logging_mixin.py:421`, `Combat/CombatUIQt/log_feed.py:30`, `Combat/Fight/public_log.py:170`, `Combat/Summons.py:235`, `Combat/PlayerLog.py:80`
+- **Where:** `combat/fight/stats.py:169`, `combat/fight/log.py:189`, `combat/combat_ui_qt/logging_mixin.py:421`, `combat/combat_ui_qt/log_feed.py:30`, `combat/fight/public_log.py:170`, `combat/Summons.py:235`, `combat/PlayerLog.py:80`
 
 What: PlayerLog.is_round_key exists, but stats.compute_player_log_stats, log.replay_player_log and logging_mixin each inline the same `k.startswith("round_") and k.split("_", 1)[1].isdigit()` and sort by `int(k.split("_", 1)[1])`; log_feed and public_log rebuild the sorted numbers and re-index data[f"round_{number}"]; Summons.dismissed walks the keys unsorted. Each then filters events itself: `isinstance(entry, dict) and "action" in entry`, EncounterLogs.event_text(event) for an old log's bare string, `isinstance(event, dict) and event.get(PUBLIC_KEY)`.
 
 Why fragile: a change to how rounds are stored (a between-encounters key, a 'round_0' for pre-combat, events moved under a "rounds" list) or to the old-text case has to be made in each copy; the one missed silently drops a round or an event from the stats, the replay or the player link. A reader sees five slightly different loops and can't tell whether the differences (sorted or not, text events skipped or shown) are meant.
 
-Fix: one generator in Combat/PlayerLog.py, rounds(data) -> Iterator[tuple[int, list[LogEvent]]] in order, with old plain-text lines turned into {"text": line} once there (so every event is a dict); and events(data) for the flat walk. The five callers loop over it and keep only their own filter (has an action, is public).
+Fix: one generator in combat/PlayerLog.py, rounds(data) -> Iterator[tuple[int, list[LogEvent]]] in order, with old plain-text lines turned into {"text": line} once there (so every event is a dict); and events(data) for the flat walk. The five callers loop over it and keep only their own filter (has an action, is public).
 
 **History**
 - 2026-12-05 code-smell-hunter: found
-- 2026-12-13 main-session: Combat/Logs and summoning done in 19562b50: player_log.rounds(data) gives Round records in order, read by round_events, has_round_events and summoning.dismissed. Fight/stats.py, Fight/log.py, Fight/public_log.py, logging_mixin and log_feed still walk the keys themselves: their own areas.
+- 2026-12-13 main-session: combat/logs and summoning done in 19562b50: player_log.rounds(data) gives Round records in order, read by round_events, has_round_events and summoning.dismissed. Fight/stats.py, Fight/log.py, Fight/public_log.py, logging_mixin and log_feed still walk the keys themselves: their own areas.
 
 ### CS-055 · generate_monsters.py writes text fields into generated code inside hand-typed quotes instead of repr()
 - **Status:** open
 - **Kind:** other
 - **Area:** combat-simulator
-- **Where:** `Combat/Tools/generate_monsters.py:154`, `Combat/Tools/generate_monsters.py:162`, `Combat/Tools/generate_monsters.py:167`, `Combat/Tools/generate_monsters.py:178`
+- **Where:** `combat/tools/generate_monsters.py:154`, `combat/tools/generate_monsters.py:162`, `combat/tools/generate_monsters.py:167`, `combat/tools/generate_monsters.py:178`
 
 What: generate_monster_class builds each class's source with an f-string. Some text fields go through !r (monster_type_note, description, speed_special_rules), but combatant_type, cr, ac_note, hp_formula, senses and languages are pasted between literal double quotes: `senses="{monster.get('senses', '')}"`. No value in today's monsters_raw.json has a quote or a backslash (checked), so the output is right today.
 
@@ -323,7 +323,7 @@ Fix: use !r for every text field (`combatant_type={monster.get('name', '')!r}`, 
 - **Status:** open
 - **Kind:** duplication
 - **Area:** character-engine-dev
-- **Where:** `model/creatures/combatants.py:37`, `model/content/combat_gates.py:34`, `Combat/Fight/gates.py:45`
+- **Where:** `model/creatures/combatants.py:37`, `model/content/combat_gates.py:34`, `combat/fight/gates.py:45`
 
 What: model/creatures/combatants.py's MonsterType (str, Enum) and model/content/combat_gates.py's CreatureType (StrEnum) list the same 14 creature types with the same values; CreatureType's docstring says CombatGates can't import Combatants. gates.creature_type_of converts one into the other by value (CreatureType(monster_type.value)).
 
@@ -340,20 +340,20 @@ Fix: one enum in the lower layer (CreatureType in model/content, or core/definit
 - **Status:** fixed · 2026-11-21 · uncommitted
 - **Kind:** duplication
 - **Area:** combat-simulator
-- **Where:** `model/content/combat_effect.py:93 _is_rules_condition`, `Combat/Effects/modifiers.py:62 rules_condition`
+- **Where:** `model/content/combat_effect.py:93 _is_rules_condition`, `combat/effects/modifiers.py:62 rules_condition`
 
-Found in review of plan step 3.3. CombatCondition refuses modifiers on a rules condition and needs the same name rule the simulator uses, but Model can't import Combat, so the rule is written twice. If one changes (e.g. how a longer name is matched), the two disagree. Fix: move rules_condition into model/content/rules_conditions.py (beside CONDITION_RULES) and have both import it; that touches RulesConditions.py, which was off-limits for 3.3.
+Found in review of plan step 3.3. CombatCondition refuses modifiers on a rules condition and needs the same name rule the simulator uses, but Model can't import combat, so the rule is written twice. If one changes (e.g. how a longer name is matched), the two disagree. Fix: move rules_condition into model/content/rules_conditions.py (beside CONDITION_RULES) and have both import it; that touches RulesConditions.py, which was off-limits for 3.3.
 
 **History**
 - 2026-11-10 combat-simulator: found
-- 2026-11-21 main session (Claude Opus 5.5): marked fixed; rules_condition moved to model/content/rules_conditions.py; CombatCondition uses it and Combat/Effects/modifiers.py re-exports it, so existing imports still work
+- 2026-11-21 main session (Claude Opus 5.5): marked fixed; rules_condition moved to model/content/rules_conditions.py; CombatCondition uses it and combat/effects/modifiers.py re-exports it, so existing imports still work
 - 2026-12-05 main session (Claude Opus 5.5): moved here from DI-072
 
 ### CS-002 · Feature hooks get None where a CharacterView is declared
 - **Status:** fixed · 2026-12-04 · uncommitted
 - **Kind:** two-shapes
 - **Area:** combat-simulator
-- **Where:** `Combat/Effects/always_on.py:79`, `Combat/Fight/attack_action.py:29`, `Combat/Fight/auras.py:72`
+- **Where:** `combat/effects/always_on.py:79`, `combat/fight/attack_action.py:29`, `combat/fight/auras.py:72`
 
 combat_modifiers, attacks_per_attack_action and aura (model/content/feature.py) are typed to take a CharacterView, but the combat code passes char.get('_stat_block'), which is None for a combatant with features and no sheet (tests build those; in the app only players have _feature_objects, always with a Character sheet). The old getattr probes hid this from pyright; Phase 1.1 of Notes/getattr-cleanup-plan.md made the calls plain and pyright now reports 3 reportArgumentType errors. Fragile because a feature override that reads its character crashes on None with no type warning. Fix options: hooks take CharacterView | None; or features_of yields (sheet, features) and skips hooks without a sheet, with the tests giving their fakes a sheet.
 
@@ -381,9 +381,9 @@ Feats that let a player choose a spell (Magic Initiate and its per-class subclas
 - **Status:** fixed · 2026-12-05 · uncommitted
 - **Kind:** string-for-name
 - **Area:** combat-simulator
-- **Where:** `Combat/CombatUIQt/rolls_mixin.py:13`, `Combat/Fight/saves.py:389`, `Combat/Fight/saves.py:50`, `Combat/CombatUIQt/use_cast/form.py:255`, `Combat/CombatUIQt/use_cast/dialog.py:697`, `Combat/CombatUIQt/window_mixin.py:521`, `Combat/CombatUIQt/cards_mixin.py:352`
+- **Where:** `combat/combat_ui_qt/rolls_mixin.py:13`, `combat/fight/saves.py:389`, `combat/fight/saves.py:50`, `combat/combat_ui_qt/use_cast/form.py:255`, `combat/combat_ui_qt/use_cast/dialog.py:697`, `combat/combat_ui_qt/window_mixin.py:521`, `combat/combat_ui_qt/cards_mixin.py:352`
 
-What: a d20 mode travels as a bare string: RollPlan.mode and FormValues.mode are `str = "Neutral"`, saves.ROLL_MODES is a tuple of the three words, the window's combo box adds them by text, and readers compare `mode == "Advantage"`, `plan.mode != "Neutral"` (about 15 sites in Combat/CombatUIQt and Combat/Fight). core.definitions.DiceRollCondition already has exactly these three values (and the model's RollMode enum says the same thing for modifiers).
+What: a d20 mode travels as a bare string: RollPlan.mode and FormValues.mode are `str = "Neutral"`, saves.ROLL_MODES is a tuple of the three words, the window's combo box adds them by text, and readers compare `mode == "Advantage"`, `plan.mode != "Neutral"` (about 15 sites in combat/combat_ui_qt and combat/fight). core.definitions.DiceRollCondition already has exactly these three values (and the model's RollMode enum says the same thing for modifiers).
 
 Why fragile: a typo or a changed label ('Adv.', 'advantage') is never reported: saves._roll_d20 falls through to `first`, so Advantage silently becomes a straight roll, and rolls_mixin._roll_d20 treats anything not 'Neutral' or 'Advantage' as Disadvantage. Renaming the combo's display text would change the rules.
 
@@ -392,13 +392,13 @@ Fix: type mode as DiceRollCondition everywhere (RollPlan.mode, FormValues.mode, 
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-05 combat-simulator: marked in-progress
-- 2026-12-05 combat-simulator: marked fixed; Roll modes are DiceRollCondition throughout (Combat/Effects/roll_modes.py: ROLL_MODES, mode_of, saved_mode, combine_modes); combo boxes hold the enum as item data (CombatUIQt/roll_mode_box.py); repeat-save records stay text, read via saved_mode
+- 2026-12-05 combat-simulator: marked fixed; Roll modes are DiceRollCondition throughout (combat/effects/roll_modes.py: ROLL_MODES, mode_of, saved_mode, combine_modes); combo boxes hold the enum as item data (CombatUIQt/roll_mode_box.py); repeat-save records stay text, read via saved_mode
 
 ### CS-007 · FeatureUses' rest cadence is free text ('long rest', 'short or long rest') that the code parses and matches back
 - **Status:** fixed · 2026-12-05 · uncommitted
 - **Kind:** string-for-name
 - **Area:** character-engine-dev
-- **Where:** `model/content/feature.py:45`, `model/content/feature.py:175`, `Combat/Fight/rests.py:38`, `Combat/CombatUIQt/rest.py:115`
+- **Where:** `model/content/feature.py:45`, `model/content/feature.py:175`, `combat/fight/rests.py:38`, `combat/combat_ui_qt/rest.py:115`
 
 What: FeatureUses.regain_all_on is display text ('long rest' 211 times, 'short or long rest' 40, also '1d4 long rests', 'Wild Shape use') and regain_x_on is (count, text). regained_on_from_uses turns the text into a RegainedOn by substring search ('short' in cadence -> SHORT_REST, 'initiative' -> INITIATIVE_ROLL), and the combat UI's short rest matches regain_x_on[1] against the log note it happens to write: rests.regain_feature_uses(..., rest="short rest") compares `partial[1] == rest`, with rest.py passing note="short rest".
 
@@ -467,7 +467,7 @@ Fix: `from typing import TYPE_CHECKING` and import Feature and CharacterView und
 - **Status:** fixed · 2026-12-05 · uncommitted
 - **Kind:** two-shapes
 - **Area:** combat-simulator
-- **Where:** `Combat/CombatUIQt/arena_mixin.py:440`, `Combat/CombatUIQt/arena_mixin.py:631`, `Combat/CombatUIQt/arena_mixin.py:674`, `Combat/CombatUIQt/arena_mixin.py:771`
+- **Where:** `combat/combat_ui_qt/arena_mixin.py:440`, `combat/combat_ui_qt/arena_mixin.py:631`, `combat/combat_ui_qt/arena_mixin.py:674`, `combat/combat_ui_qt/arena_mixin.py:771`
 
 What: self._area_targeting: dict | None is built in two places: placing an area (pick, source, what, read, range, about, rules, ends, wall_ft, ring_ft, side_ft, ...) and moving a kept one (pick, source, what, read, range, about, move, from). About 25 readers in arena_mixin.py use request["range"] for keys both have and request.get("move"), request.get("rules"), request.get("side_ft"), request.get("from") for keys only one has, and mutate it (`self._area_targeting["ends"] = []`).
 
@@ -478,19 +478,19 @@ Fix: an @dataclass AreaRequest(pick, source, what, read, range_ft, about) with a
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-05 combat-simulator: marked in-progress
-- 2026-12-05 combat-simulator: marked fixed; _area_targeting is an AreaRequest dataclass (new Combat/CombatUIQt/area_request.py) with typed wall fields and move: AreaMove | None; readers use attributes, test reads request.move.key
+- 2026-12-05 combat-simulator: marked fixed; _area_targeting is an AreaRequest dataclass (new combat/combat_ui_qt/area_request.py) with typed wall fields and move: AreaMove | None; readers use attributes, test reads request.move.key
 
 ### CS-013 · `answers` is typed object on the trigger-row apply path, though it is always an Outcome or None
 - **Status:** fixed · 2026-12-05 · uncommitted
 - **Kind:** untyped-param
 - **Area:** combat-simulator
-- **Where:** `Combat/CombatUIQt/conditions_mixin.py:522`, `Combat/CombatUIQt/state.py:403`, `Combat/Fight/picked.py:100`
+- **Where:** `combat/combat_ui_qt/conditions_mixin.py:522`, `combat/combat_ui_qt/state.py:403`, `combat/fight/picked.py:100`
 
-What: _apply_row(..., answers: object = None) (and its state.py stub) passes firing.outcome through to picked_effect(..., answers: object = None), which checks `isinstance(answers, AttackOutcome)` and otherwise drops it. The only caller (turn_panel_mixin.py:1051) passes a Firing's outcome, which is Combat.Effects.triggers.Outcome (a union of eight outcome classes). getattr-cleanup-plan step 2.4 asked for the real type here; the isinstance went in but the annotation stayed object.
+What: _apply_row(..., answers: object = None) (and its state.py stub) passes firing.outcome through to picked_effect(..., answers: object = None), which checks `isinstance(answers, AttackOutcome)` and otherwise drops it. The only caller (turn_panel_mixin.py:1051) passes a Firing's outcome, which is combat.effects.triggers.Outcome (a union of eight outcome classes). getattr-cleanup-plan step 2.4 asked for the real type here; the isinstance went in but the annotation stayed object.
 
 Why fragile: anything can be passed and is silently ignored: pass the Firing itself, or a dict from a log, and a Critical Hit's Sneak Attack rolls its dice once, with no error. Renaming AttackOutcome.critical or .attacker isn't checked at the call sites that build the value.
 
-Fix: `answers: Outcome | None = None` on all three (import Outcome from Combat.Effects.triggers under TYPE_CHECKING if the import cycles); the isinstance check for AttackOutcome stays, since only an attack outcome counts.
+Fix: `answers: Outcome | None = None` on all three (import Outcome from combat.effects.triggers under TYPE_CHECKING if the import cycles); the isinstance check for AttackOutcome stays, since only an attack outcome counts.
 
 **History**
 - 2026-12-05 code-smell-hunter: found
@@ -501,7 +501,7 @@ Fix: `answers: Outcome | None = None` on all three (import Outcome from Combat.E
 - **Status:** fixed · 2026-12-05 · uncommitted
 - **Kind:** swallowed-exception
 - **Area:** combat-simulator
-- **Where:** `Combat/CombatUIQt/dialogs_mixin.py:609`, `Combat/CombatUIQt/dialogs_mixin.py:593`, `Combat/CombatUIQt/dialogs_mixin.py:438`, `Combat/CombatUIQt/dialogs_mixin.py:477`, `Combat/CombatUIQt/dialogs_mixin.py:546`, `Combat/CombatUIQt/dialogs_mixin.py:555`
+- **Where:** `combat/combat_ui_qt/dialogs_mixin.py:609`, `combat/combat_ui_qt/dialogs_mixin.py:593`, `combat/combat_ui_qt/dialogs_mixin.py:438`, `combat/combat_ui_qt/dialogs_mixin.py:477`, `combat/combat_ui_qt/dialogs_mixin.py:546`, `combat/combat_ui_qt/dialogs_mixin.py:555`
 
 What: _add_player_features calls feature.get_description(sb) inside `try: ... except Exception: pass`, and on any error lists the feature by name only. sb (the player's Character) is a bare parameter here and in _add_player_skill_table, _add_spellcasting_numbers, _add_player_weapons and _weapon_details; _weapon_details' weapon is bare too. It's the only broad except left in the scope.
 
@@ -518,31 +518,31 @@ Fix: annotate sb: Character (and weapon: AbstractWeapon), drop the try/except so
 - **Status:** fixed · 2026-12-05 · uncommitted
 - **Kind:** swallowed-exception
 - **Area:** combat-simulator
-- **Where:** `Combat/CombatUIQt/encounters_mixin.py:118`, `Combat/CombatUIQt/map_painter.py:864`
+- **Where:** `combat/combat_ui_qt/encounters_mixin.py:118`, `combat/combat_ui_qt/map_painter.py:864`
 
 What: CombatScenario.members_taking_part raises KeyError for a `players` entry that matches no party member or several. _encounter_players catches it and falls back to the log's list; the map painter's roster catches it and shows no players at all. Neither tells the GM.
 
 Why fragile: KeyError is also what any dict lookup raises, so a bug inside members_taking_part or split_taking_part (a missing key) is swallowed the same way, and a misspelled name in a scenario config produces a map with no player start cells and no message. The cause (the config) and the symptom (an empty painter) are far apart.
 
-Fix: raise a named error (class UnknownMember(ValueError) in Combat/Scenario.py) and catch only that, showing its text in the status line; or validate the scenario's players once when the campaign loads, so these call sites never see the error.
+Fix: raise a named error (class UnknownMember(ValueError) in combat/Scenario.py) and catch only that, showing its text in the status line; or validate the scenario's players once when the campaign loads, so these call sites never see the error.
 
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-05 combat-simulator: marked in-progress
-- 2026-12-05 combat-simulator: marked open; Not fixed: the named error must be raised by Combat/EncounterConfig.py resolve_players (or Scenario.py), both outside this run's scope; UI sites unchanged
+- 2026-12-05 combat-simulator: marked open; Not fixed: the named error must be raised by combat/EncounterConfig.py resolve_players (or Scenario.py), both outside this run's scope; UI sites unchanged
 - 2026-12-05 main session (Claude Opus 5.5): marked fixed; resolve_players/_ally_matches raise UnknownPlayer(KeyError); encounters_mixin and map_painter catch only that and show it in the status line
 
 ### CS-016 · Each combat view re-derives ability modifiers and save bonuses from the combatant dict; one looks Dexterity up under four spellings
 - **Status:** fixed · 2026-12-05 · uncommitted
 - **Kind:** duplication
 - **Area:** combat-simulator
-- **Where:** `Combat/CombatUIQt/cards_mixin.py:806`, `Combat/CombatUIQt/dialogs_mixin.py:362`, `Combat/CombatUIQt/player_view.py:224`, `Combat/CombatUIQt/turns_mixin.py:203`, `Combat/Fight/saves.py:379`
+- **Where:** `combat/combat_ui_qt/cards_mixin.py:806`, `combat/combat_ui_qt/dialogs_mixin.py:362`, `combat/combat_ui_qt/player_view.py:224`, `combat/combat_ui_qt/turns_mixin.py:203`, `combat/fight/saves.py:379`
 
-What: Combat/Fight/saves.save_modifier(char, ability) is the rule the rolls use (the listed saving throw, else the ability modifier of the score). The creature card (_add_ability_rows: `saving_throws.get(name, mod)`, `name[:3].upper()`), the info panel (_add_ability_score_table: `saves.get(key, mod)`) and the Player Screen (_ability_scores_text) each re-implement it, and TurnsMixin._dex_mod tries the keys "DEXTERITY", "Dexterity", "Dex", "DEX" although BasicCombatantData normalizes every key to the short name ("DEX") and raises on anything else.
+What: combat/fight/saves.save_modifier(char, ability) is the rule the rolls use (the listed saving throw, else the ability modifier of the score). The creature card (_add_ability_rows: `saving_throws.get(name, mod)`, `name[:3].upper()`), the info panel (_add_ability_score_table: `saves.get(key, mod)`) and the Player Screen (_ability_scores_text) each re-implement it, and TurnsMixin._dex_mod tries the keys "DEXTERITY", "Dexterity", "Dex", "DEX" although BasicCombatantData normalizes every key to the short name ("DEX") and raises on anything else.
 
 Why fragile: change how a save bonus is found (a badge's save bonus, proficiency kept elsewhere, a Wild Shape form's own saves) in save_modifier and the cards, the panel and the Player Screen keep showing the old number while the roll uses the new one. _dex_mod's extra spellings suggest shapes that can't occur, so a reader 'fixes' new code the same way.
 
-Fix: an ability_modifier_of(char, ability) next to save_modifier in Combat/Fight/saves.py, used by all four views and by initiative (`ability_modifier_of(char, "DEX")`), and delete _dex_mod's key loop.
+Fix: an ability_modifier_of(char, ability) next to save_modifier in combat/fight/saves.py, used by all four views and by initiative (`ability_modifier_of(char, "DEX")`), and delete _dex_mod's key loop.
 
 **History**
 - 2026-12-05 code-smell-hunter: found
@@ -640,11 +640,11 @@ Fix: one `_row(table, level)` helper that returns all zeros for level < 1 and ra
 - **Status:** fixed · 2026-12-05 · uncommitted
 - **Kind:** unclean-code
 - **Area:** combat-simulator
-- **Where:** `model/creatures/combatants.py:139`, `Combat/PlayerCombatant.py:47`
+- **Where:** `model/creatures/combatants.py:139`, `combat/PlayerCombatant.py:47`
 
-What: as_dict(self, character=None) has no callers (the as_dict calls in EncounterDifficulty.py are on a different class), its `character` parameter is never used, and it builds a combatant dict that differs from the real one in Combat/PlayerCombatant.py: no '<name> (<type>)' naming, conditions as enums instead of their values, no death-save keys, no initiative_group/hidden flags.
+What: as_dict(self, character=None) has no callers (the as_dict calls in EncounterDifficulty.py are on a different class), its `character` parameter is never used, and it builds a combatant dict that differs from the real one in combat/PlayerCombatant.py: no '<name> (<type>)' naming, conditions as enums instead of their values, no death-save keys, no initiative_group/hidden flags.
 
-Why fragile: it looks like the way to turn a stat block into a combatant, so the next person who needs one (a test, a summon path) calls it and gets a dict the fight half-understands: enum conditions where text is expected, missing keys that Combat/Fight/combatant.py's TypedDict marks Required. Its redundant `x if x is not None else []` also contradicts __attrs_post_init__, which already makes them lists.
+Why fragile: it looks like the way to turn a stat block into a combatant, so the next person who needs one (a test, a summon path) calls it and gets a dict the fight half-understands: enum conditions where text is expected, missing keys that combat/fight/combatant.py's TypedDict marks Required. Its redundant `x if x is not None else []` also contradicts __attrs_post_init__, which already makes them lists.
 
 Fix: delete as_dict; anything that needs a combatant dict calls PlayerCombatant's builder.
 
@@ -657,7 +657,7 @@ Fix: delete as_dict; anything that needs a combatant dict calls PlayerCombatant'
 - **Status:** fixed · 2026-12-05 · uncommitted
 - **Kind:** clever-not-simple
 - **Area:** combat-simulator
-- **Where:** `Combat/CombatUIQt/use_cast/dialog.py:1090`, `Combat/CombatUIQt/use_cast/dialog.py:1803`
+- **Where:** `combat/combat_ui_qt/use_cast/dialog.py:1090`, `combat/combat_ui_qt/use_cast/dialog.py:1803`
 
 What: the start pick is `next((category.child(i) for category in self.category_items.values() for i in range(category.childCount()) if (option := self.option_of(category.child(i))) is not None and self.pick in (option.name, option.row_name)), None)`, and show_maximum_box builds dice with `[m.amount for _, modifiers in (option.badge_modifiers if option else ()) for m in modifiers if isinstance(m, HitPointMaximum) and not all(d.is_flat for d in (m.amount, m.upcast) if d is not None)]`.
 
@@ -691,7 +691,7 @@ Fix: say it in code: `self._check_extensions()` / `self._check_spells()` methods
 - **Status:** fixed · 2026-12-05 · uncommitted
 - **Kind:** clever-not-simple
 - **Area:** combat-simulator
-- **Where:** `Combat/CombatUIQt/dialogs_mixin.py:1065`, `Combat/CombatUIQt/dialogs_mixin.py:1090`, `Combat/CombatUIQt/dialogs_mixin.py:1143`, `Combat/CombatUIQt/dialogs_mixin.py:1151`
+- **Where:** `combat/combat_ui_qt/dialogs_mixin.py:1065`, `combat/combat_ui_qt/dialogs_mixin.py:1090`, `combat/combat_ui_qt/dialogs_mixin.py:1143`, `combat/combat_ui_qt/dialogs_mixin.py:1151`
 
 What: in _show_statistics a column is (header, key) where key is either a flat stats key or a (dict_key, name) tuple, decoded by _column_value's isinstance(key, tuple); categories are (label, columns_fn) where three columns_fn are `lambda *_: damage_columns` ignoring both arguments; _stats_for(characters, stats_dict_or_none, char) never reads `characters`.
 
@@ -702,7 +702,7 @@ Fix: a small `@dataclass(frozen=True) class StatColumn: header: str; key: str; n
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-05 combat-simulator: marked in-progress
-- 2026-12-05 combat-simulator: marked fixed; StatColumn dataclass (new Combat/CombatUIQt/stat_columns.py) with value(stats); categories are built per tab by _categories() (no lambdas); _stats_for drops the unused characters param; dialog labels identical to HEAD
+- 2026-12-05 combat-simulator: marked fixed; StatColumn dataclass (new combat/combat_ui_qt/stat_columns.py) with value(stats); categories are built per tab by _categories() (no lambdas); _stats_for drops the unused characters param; dialog labels identical to HEAD
 
 ### CS-027 · WeaponImprovement/ArmorImprovement subclass bare ItemImprovement, so their item type is Unknown
 - **Status:** fixed · 2026-12-05 · uncommitted
@@ -775,15 +775,15 @@ Fix: one table next to the others, e.g. `CLASS_SPELLCASTING: dict[CharacterClass
 
 What: the script's single `if __name__ == "__main__":` block (about 180 lines) parses arguments, picks the campaign, applies rests, and for --difficulty works out which players take part, evaluates the encounter and prints the report inline. The rule that friendly NPCs offset the monsters (`ally_xp = sum(cr_to_xp(combatant_cr(a)) for a in allies)`, net XP re-classified with classify_difficulty) exists only in these print lines.
 
-Why it's a problem: anything else that rates an encounter (a GUI difficulty label, a test, the encounter list) calls Combat/EncounterDifficulty.py and gets a different difficulty for an encounter with allies, because the rule isn't there. A reader of EncounterDifficulty can't see it either.
+Why it's a problem: anything else that rates an encounter (a GUI difficulty label, a test, the encounter list) calls combat/EncounterDifficulty.py and gets a different difficulty for an encounter with allies, because the rule isn't there. A reader of EncounterDifficulty can't see it either.
 
 Fix: move the ally offset into EncounterDifficulty (e.g. `evaluate_encounter_combatants(levels, monsters, allies=...)` returning the net figures), and split main into `parse_args()`, `run_rest(...)`, `print_difficulty(scenario, campaign)` and `launch(...)`.
 
 **History**
 - 2026-12-05 code-smell-hunter: found
-- 2026-12-10 main session (loose Step 6): The ally offset is in Combat/Encounters/difficulty.py now (evaluate_encounter_combatants(levels, monsters, allies); result.net_xp, .difficulty, .monsters_difficulty); the report prints from it. Open for splitting the script's main block.
+- 2026-12-10 main session (loose Step 6): The ally offset is in combat/encounters/difficulty.py now (evaluate_encounter_combatants(levels, monsters, allies); result.net_xp, .difficulty, .monsters_difficulty); the report prints from it. Open for splitting the script's main block.
 - 2026-12-13 main-session: The ally offset is in Encounters/difficulty.py since 0a101b0d (evaluate_encounter_combatants(allies=...), net_xp, difficulty on the net); RunCombatSimulator prints from the result. Splitting the main block remains.
-- 2026-12-14 main-session: marked fixed; The ally-XP offset had already moved into Combat/Encounters/difficulty.py (ally_xp, net_xp). RunCombatSimulator's main block is now main() calling make_parser, pick_campaign, run_rest, print_difficulty and launch. Checked: --difficulty output is identical to the old script for all 18 scenarios (yellow_capes_patrol still crashes, DI-153).
+- 2026-12-14 main-session: marked fixed; The ally-XP offset had already moved into combat/encounters/difficulty.py (ally_xp, net_xp). RunCombatSimulator's main block is now main() calling make_parser, pick_campaign, run_rest, print_difficulty and launch. Checked: --difficulty output is identical to the old script for all 18 scenarios (yellow_capes_patrol still crashes, DI-153).
 - 2026-12-14 main-session: marked fixed in c7b46590
 
 ### CS-043 · utils.string_utils.wrap_text is unused and its `html` flag does nothing
@@ -808,7 +808,7 @@ Fix: delete wrap_text (StringUtils keeps compress_level_progression). utils/dama
 - **Status:** fixed · 2026-12-13 · 6146c930
 - **Kind:** two-shapes
 - **Area:** combat-simulator
-- **Where:** `Combat/PlayerCombatant.py:142`, `Combat/Fight/combatant.py:45`, `Combat/Fight/attack_rolls.py:95`, `Combat/Fight/attacks.py:115`, `Combat/Fight/monster_actions.py:333`
+- **Where:** `combat/PlayerCombatant.py:142`, `combat/fight/combatant.py:45`, `combat/fight/attack_rolls.py:95`, `combat/fight/attacks.py:115`, `combat/fight/monster_actions.py:333`
 
 What: combatant_from_character stores "ac" as _armor_class_text(character), the display sentence "18 (with Shield) and 16 (without Shield)" / "15 (no Shield)"; a monster's and a Wild Shape form's "ac" is an int. The Combatant TypedDict declares it int | str | None. stored_armor (attack_rolls.py) and check_attack's note (attacks.py) recover the number with monster_actions.first_number, a regex for the first digits of str(value); armor_text shows str(char["ac"]) as is. The number itself (character.calculate_armor_class()) is thrown away at the builder.
 
@@ -824,7 +824,7 @@ Fix: store the number, "ac": character.calculate_armor_class() (int, like a mons
 - **Status:** fixed · 2026-12-14 · uncommitted
 - **Kind:** string-for-name
 - **Area:** combat-simulator
-- **Where:** `Combat/Fight/effect_options.py:109`, `Combat/Fight/effect_options.py:590`, `Combat/Fight/effect_options.py:599`, `Combat/Fight/saves.py:115`, `Combat/Fight/saves.py:205`, `Combat/Fight/resources.py:39`, `Combat/Fight/cascade.py:349`
+- **Where:** `combat/fight/effect_options.py:109`, `combat/fight/effect_options.py:590`, `combat/fight/effect_options.py:599`, `combat/fight/saves.py:115`, `combat/fight/saves.py:205`, `combat/fight/resources.py:39`, `combat/fight/cascade.py:349`
 
 What: a feature's cost is Model's ActionType ("bonus_action"), a spell's is CastingTimeType ("Bonus Action"), and the fight counts ActionCost ("Bonus Action"). FEATURE_ACTION_COSTS maps ActionType by its .value text ("action" -> ActionCost.ACTION), and casting_time_cost keeps `spell.casting_time_type.value` only if that text is `in ACTION_COSTS`, i.e. relies on CastingTimeType's values being spelled exactly like ActionCost's. CustomEffect.action_cost, EffectOption.action_cost, action_lack/use_action/spend_action(action_type) and StepResult.spent are typed str although every writer passes an ActionCost.
 
@@ -834,9 +834,9 @@ Fix: key the maps by member, not text: FEATURE_ACTION_COSTS: dict[ActionType, Ac
 
 **History**
 - 2026-12-05 code-smell-hunter: found
-- 2026-12-13 main-session: Picker half done (clean-code Picker step 3): FEATURE_ACTION_COSTS and CASTING_TIME_COSTS keyed by member in Combat/Fight/picker/costs.py, the cost functions and EffectOption.action_cost typed ActionCost | None. Left: CustomEffect.action_cost, resources.py's action_type, StepResult.spent (the Fight area).
-- 2026-12-14 main-session: Picker area closed (clean-code Picker step 9): its effect_options.py lines now live in Combat/Fight/picker/costs.py, keyed by member. All that is left is in the Fight area: CustomEffect.action_cost, resources.py's action_type and StepResult.spent are still typed str.
-- 2026-12-14 main-session: Where, now: Combat/Fight/picker/costs.py:15 and :22 (the member-keyed maps). The effect_options.py lines in Where are gone.
+- 2026-12-13 main-session: Picker half done (clean-code Picker step 3): FEATURE_ACTION_COSTS and CASTING_TIME_COSTS keyed by member in combat/fight/picker/costs.py, the cost functions and EffectOption.action_cost typed ActionCost | None. Left: CustomEffect.action_cost, resources.py's action_type, StepResult.spent (the Fight area).
+- 2026-12-14 main-session: Picker area closed (clean-code Picker step 9): its effect_options.py lines now live in combat/fight/picker/costs.py, keyed by member. All that is left is in the Fight area: CustomEffect.action_cost, resources.py's action_type and StepResult.spent are still typed str.
+- 2026-12-14 main-session: Where, now: combat/fight/picker/costs.py:15 and :22 (the member-keyed maps). The effect_options.py lines in Where are gone.
 - 2026-12-14 main-session: marked fixed; Fight area done (uncommitted): CustomEffect.action_cost, FormValues.action_cost, Firing.action, OpportunityAttack.action, action_lack/counted_action_lack/use_action/spend_action, StepResult.spent, the window's _add_action_use/_remove_action_use/_action_lack/_show_custom_condition_dialog and ACTION_ECONOMY_TYPES are typed ActionCost. Qt item data stays text, read back with use_cast/form.py action_cost_of and ActionCost(currentText()).
 - 2026-12-14 main-session: Committed and pushed
 
@@ -844,7 +844,7 @@ Fix: key the maps by member, not text: FEATURE_ACTION_COSTS: dict[ActionType, Ac
 - **Status:** fixed · 2026-12-15 · uncommitted
 - **Kind:** string-for-name
 - **Area:** combat-simulator
-- **Where:** `Combat/Fight/saves.py:55`, `Combat/Fight/saves.py:63`, `Combat/Fight/saves.py:69`, `Combat/Fight/saves.py:183`, `Combat/Fight/effect_options.py:1353`, `Combat/Fight/effect_options.py:725`, `Combat/Fight/effect_options.py:913`
+- **Where:** `combat/fight/saves.py:55`, `combat/fight/saves.py:63`, `combat/fight/saves.py:69`, `combat/fight/saves.py:183`, `combat/fight/effect_options.py:1353`, `combat/fight/effect_options.py:725`, `combat/fight/effect_options.py:913`
 
 What: saves.py defines three enum-like vocabularies as module strings: SAVING_THROW/ATTACK_ROLL ("Saving throw"/"Attack roll") for EffectOption.roll and the Custom dialog, DAMAGE_AMOUNT/HEALING/TEMP_HP for amount_kind, and MONSTER_ACTION/WEAPON/SPELL/FEATURE/STANDARD_ACTION for kind; the fields are typed str. Meanwhile Model's CombatEffect.roll is the EffectRoll StrEnum (save/attack/none), and effect_options compares it with the literals `effect.roll == "save"` / `== "attack"` (lines 725, 726, 913, 1121, 1353, 1354) while monster_actions.py compares the same field with EffectRoll.SAVE. _described_option then translates EffectRoll into the second vocabulary (ATTACK_ROLL if is_attack else SAVING_THROW).
 
@@ -855,8 +855,8 @@ Fix: StrEnums in saves.py: OptionKind (MONSTER_ACTION, WEAPON, SPELL, FEATURE, S
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-13 main-session: The picker's literal 'save'/'attack' comparisons are EffectRoll members now (clean-code Picker step 2). Left: EffectOption.kind/roll/amount_kind as enums (the Fight area).
-- 2026-12-14 main-session: Picker area closed (clean-code Picker step 9): no 'save'/'attack' literals are left in Combat/Fight/picker/, and its effect_options.py lines moved there in step 1. All that is left is in the Fight area: EffectOption.kind, roll and amount_kind become enums in saves.py.
-- 2026-12-14 main-session: Where, now: Combat/Fight/picker/described.py:132 (EffectRoll translated to ATTACK_ROLL/SAVING_THROW). The effect_options.py lines in Where are gone.
+- 2026-12-14 main-session: Picker area closed (clean-code Picker step 9): no 'save'/'attack' literals are left in combat/fight/picker/, and its effect_options.py lines moved there in step 1. All that is left is in the Fight area: EffectOption.kind, roll and amount_kind become enums in saves.py.
+- 2026-12-14 main-session: Where, now: combat/fight/picker/described.py:132 (EffectRoll translated to ATTACK_ROLL/SAVING_THROW). The effect_options.py lines in Where are gone.
 - 2026-12-15 main-session: marked in-progress; OptionKind and AmountKind StrEnums in saves.py; EffectOption.roll and the Custom dialog's roll as EffectRoll
 - 2026-12-15 main-session: marked fixed; Fight area done: saves.py's OptionKind (EffectOption.kind) and AmountKind (EffectOption.amount_kind, FormValues.amount_kind, the described row's kind, roll_summary/amount_text) are StrEnums with the old text as values; EffectOption.roll, FormValues.roll and the Custom dialog's roll_kind are EffectRoll (NONE replaces the dialog's NO_ROLL). SAVING_THROW/ATTACK_ROLL, the amount and kind constants and AMOUNT_KINDS are gone. The picker goldens' roll field reads save/attack instead of Saving throw/Attack roll; nothing else in them changed. Logs don't store these fields.
 
@@ -864,7 +864,7 @@ Fix: StrEnums in saves.py: OptionKind (MONSTER_ACTION, WEAPON, SPELL, FEATURE, S
 - **Status:** fixed · 2026-12-15 · uncommitted
 - **Kind:** two-shapes
 - **Area:** combat-simulator
-- **Where:** `Combat/Effects/active_effects.py:85`, `Combat/Effects/active_effects.py:274`, `Combat/Effects/active_effects.py:344`, `Combat/Fight/saves.py:103`, `Combat/Fight/saves.py:204`, `Combat/Fight/effects_given.py:526`
+- **Where:** `combat/effects/active_effects.py:85`, `combat/effects/active_effects.py:274`, `combat/effects/active_effects.py:344`, `combat/fight/saves.py:103`, `combat/fight/saves.py:204`, `combat/fight/effects_given.py:526`
 
 What: a requested duration (CustomEffect.duration, EffectOption.duration_for) is {"seconds": n} or {"until": "start"|"end", "of": "source"|"target"|"current"}; EffectOption.until is the same pair as tuple[str, str]. duration_entry turns it into the stored ActiveEffect["duration"], which is {"time_left", "duration", "ticks_on"} or {"until", "of" (now a name), "turns_left", "text"}. ActiveEffect is a TypedDict but types both duration and repeat_save as bare `dict`, so readers (tick, timers, effects_given.hold_concentration's "until" in duration, the cards and use_cast dialog) tell the shapes apart with `"seconds" in duration` / `"time_left" in duration` and read keys by literal. Note "of" means a role ("source") in the request and a combatant's name in the record.
 
@@ -876,13 +876,13 @@ Fix: keep the JSON shape (undo and logs copy it), but declare it: TypedDicts Tim
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-09 claude: stored side done in clean-code plan Effects step 9: TimerDuration | TurnDuration and RepeatSaveRecord TypedDicts on ActiveEffect; the request side ({'seconds'}/{'until','of'} and EffectOption.until) is the plan's Q8
 - 2026-12-15 main-session: marked in-progress; Request side: a typed duration request instead of {'seconds'}/{'until','of'} dicts and EffectOption.until tuples
-- 2026-12-15 main-session: marked fixed; Request side done (the plan's Q8): Combat/Effects/active_effects.py has frozen ForSeconds(seconds) and UntilTurn(edge: TurnEdge, of: TurnOf), DurationRequest = ForSeconds | UntilTurn, and longest_seconds. CustomEffect.duration, FormValues.duration, add_custom_condition, duration_entry, EffectOption.until/condition_untils/duration_for and the dialog's CUSTOM_CONDITION_DURATIONS use them; the text parsers (effect_text._until_a_turn, monster_effect_text's riders) read a turn into an UntilTurn once, and described rows convert a CombatCondition's pair in one helper. No 'seconds'/'until' key probes are left on the request side. Nothing is logged (undo snapshots state), so logs are unchanged; the picker goldens are byte-identical.
+- 2026-12-15 main-session: marked fixed; Request side done (the plan's Q8): combat/effects/active_effects.py has frozen ForSeconds(seconds) and UntilTurn(edge: TurnEdge, of: TurnOf), DurationRequest = ForSeconds | UntilTurn, and longest_seconds. CustomEffect.duration, FormValues.duration, add_custom_condition, duration_entry, EffectOption.until/condition_untils/duration_for and the dialog's CUSTOM_CONDITION_DURATIONS use them; the text parsers (effect_text._until_a_turn, monster_effect_text's riders) read a turn into an UntilTurn once, and described rows convert a CombatCondition's pair in one helper. No 'seconds'/'until' key probes are left on the request side. Nothing is logged (undo snapshots state), so logs are unchanged; the picker goldens are byte-identical.
 
 ### CS-050 · Whose rows an outcome fires, and against whom, is a separate isinstance chain in _owner_of, _firing and HitFiring.question
 - **Status:** fixed · 2026-12-09 · uncommitted
 - **Kind:** duplication
 - **Area:** combat-simulator
-- **Where:** `Combat/Effects/triggers.py:679`, `Combat/Effects/triggers.py:951`, `Combat/Effects/triggers.py:402`
+- **Where:** `combat/effects/triggers.py:679`, `combat/effects/triggers.py:951`, `combat/effects/triggers.py:402`
 
 What: each outcome class (DamageOutcome, KnockoutOutcome, BloodiedOutcome, UsesOutcome, FailedSaveOutcome, AttackRollOutcome, InitiativeOutcome, AttackOutcome) has an owner, a target and the TriggerEvent it answers. _owner_of picks the owner with one isinstance chain, _firing picks owner and target again with a second chain that also checks the event (141 lines, the chain being its first 45), _OWN lists the self-targeted ones, and HitFiring.question has a third chain keyed by event that re-reads each outcome's fields for the prompt text.
 
@@ -898,7 +898,7 @@ Fix: give each outcome class the three facts as properties or fields: owner, tar
 - **Status:** fixed · 2026-12-09 · uncommitted
 - **Kind:** string-for-name
 - **Area:** combat-simulator
-- **Where:** `Combat/Effects/modifiers.py:459`, `Combat/Effects/modifiers.py:507`, `model/content/rules_conditions.py:96`, `CharacterContent/Spells/SpellClasses/Level1.py:1158`
+- **Where:** `combat/effects/modifiers.py:459`, `combat/effects/modifiers.py:507`, `model/content/rules_conditions.py:96`, `CharacterContent/Spells/SpellClasses/Level1.py:1158`
 
 What: _settled_by_sight looks up a modifier's free-text `when` in _SIGHT_WHENS ("the attacker can't see it" -> ("attacker", False), ...) and reads the Sight with getattr(sight, side[0]). The phrases are written by hand in RulesConditions (Invisible, Blinded) and in spells (Faerie Fire's "the attacker can see it"), plus _TARGET_SEES built in _as_seen. Notes/explicit-attributes-plan.md Phase 2 turned the distance `when`s into within_ft / farther_than_ft fields and gave triggers `sees: bool`, but sight on modifiers stayed text.
 
@@ -914,7 +914,7 @@ Fix: a field on the modifiers that can have it (D20Mode, AttacksAgainst): `sight
 - **Status:** fixed · 2026-12-14 · uncommitted
 - **Kind:** duplication
 - **Area:** combat-simulator
-- **Where:** `Combat/Fight/saves.py:44`, `Combat/Fight/repeat_saves.py:31`, `Combat/Fight/effect_options.py:105`, `Combat/CombatUIQt/conditions_mixin.py:688`, `Combat/Effects/modifiers.py:233`
+- **Where:** `combat/fight/saves.py:44`, `combat/fight/repeat_saves.py:31`, `combat/fight/effect_options.py:105`, `combat/combat_ui_qt/conditions_mixin.py:688`, `combat/effects/modifiers.py:233`
 
 What: saves.ABILITIES is (("Strength", "STR"), ...), the same table as core.definitions.Ability (value = full name, .short_name = "STR"). CustomEffect.ability, EffectOption.ability, the repeat-save record and FailedSaveOutcome carry the short name as text; to get the full name back, repeat_saves and conditions_mixin do `next(full for full, short in ABILITIES if short == ...)`, and effect_options builds _ABILITY_SHORT_NAMES = dict(ABILITIES) to go the other way. modifiers._applies compares `a.short_name == ability` against the text.
 
@@ -924,7 +924,7 @@ Fix: carry Ability (the enum) in CustomEffect.ability, EffectOption.ability and 
 
 **History**
 - 2026-12-05 code-smell-hunter: found
-- 2026-12-14 main-session: Location moved (clean-code Picker step 1): Combat/Fight/effect_options.py:105 is now Combat/Fight/picker/effect_text.py:22 (_ABILITY_SHORT_NAMES = dict(ABILITIES)).
+- 2026-12-14 main-session: Location moved (clean-code Picker step 1): combat/fight/effect_options.py:105 is now combat/fight/picker/effect_text.py:22 (_ABILITY_SHORT_NAMES = dict(ABILITIES)).
 - 2026-12-14 main-session: marked in-progress
 - 2026-12-14 main-session: marked open; Half done: saves.ABILITIES and effect_text's _ABILITY_SHORT_NAMES are deleted. Ability.from_short_name (core/definitions.py) replaces the next(...) lookups in repeat_saves and conditions_mixin (a ValueError naming the text, no bare StopIteration). The Custom dialog's combo and chips iterate Ability. Left: carry Ability itself in CustomEffect.ability, EffectOption.ability and the repeat-save records, converting at the dialog and at log load; modifiers._applies still compares short_name text.
 - 2026-12-14 main-session: First slice committed in 87cd07dc (users) and 3f82aafe (saves.ABILITIES deleted).
@@ -935,7 +935,7 @@ Fix: carry Ability (the enum) in CustomEffect.ability, EffectOption.ability and 
 - **Status:** fixed · 2026-12-15 · uncommitted
 - **Kind:** two-shapes
 - **Area:** combat-simulator
-- **Where:** `Combat/Fight/combatant.py:62`, `Combat/PlayerCombatant.py:83`, `Combat/PlayerCombatant.py:171`, `Combat/WildShape.py:189`, `Combat/Fight/log.py:114`, `Combat/Fight/gates.py:45`, `Combat/Effects/modifiers.py:953`
+- **Where:** `combat/fight/combatant.py:62`, `combat/PlayerCombatant.py:83`, `combat/PlayerCombatant.py:171`, `combat/WildShape.py:189`, `combat/fight/log.py:114`, `combat/fight/gates.py:45`, `combat/effects/modifiers.py:953`
 
 What: combatant_from_stat_block stores the CreatureSize / MonsterType / Alignment members; combatant_from_character stores character.size.value (text), assume_form stores form.size.value, and combatant_from_log restores ability and damage objects but not these, so after a reload they are text. The TypedDict says MonsterType | str, Alignment | str, CreatureSize | str. Readers each convert: gates.creature_type does CreatureType(stated) in try/except ValueError, modifiers._stored_size CreatureSize(char["size"]) in try/except ValueError, dialogs_mixin/_display and player_view handle both for display. Notes/getattr-cleanup-plan.md Phase 3.2 ("restore the enum as the log loads") is marked done, but these three keys still arrive as text.
 
@@ -954,13 +954,13 @@ Fix: one shape on the dict, the enum: PlayerCombatant and WildShape store the me
 - **Status:** fixed · 2026-12-09 · uncommitted
 - **Kind:** duplication
 - **Area:** combat-simulator
-- **Where:** `Combat/Arena/arena.py:239`, `Combat/Arena/ranges.py:190`, `Combat/Arena/cover.py:99`, `Combat/Effects/triggers.py:611`
+- **Where:** `combat/arena/arena.py:239`, `combat/arena/ranges.py:190`, `combat/arena/cover.py:99`, `combat/effects/triggers.py:611`
 
 What: arena._out_of_the_fight is 'Incapacitated, or hp <= 0'; ranges' close-combat check (Disadvantage for a ranged attack with an enemy within 5 feet) inlines the same two tests rather than calling it; cover._in_the_way repeats the hp half. All three guard with `isinstance(hp, (int, float)) and hp <= 0` although the Combatant TypedDict has "hp": Required[int]. triggers.is_down is a different rule (dead: 0 HP and not making death saves, or three failures) with a similar name.
 
 Why fragile: change who blocks or threatens (a creature at 0 HP that is Stable, an Unconscious one that's already Incapacitated, a petrified statue as cover) in one copy and the others keep the old rule: a creature might block movement but not impose ranged Disadvantage. The isinstance guard suggests hp can be missing or text, which sends the next reader looking for a case that can't occur.
 
-Fix: one helper next to has_condition in Combat/Effects/modifiers.py, e.g. out_of_the_fight(char) -> bool (Incapacitated or char["hp"] <= 0), used by arena, ranges and, for the hp half, cover (or cover uses it too if the rule is the same); drop the isinstance guards.
+Fix: one helper next to has_condition in combat/effects/modifiers.py, e.g. out_of_the_fight(char) -> bool (Incapacitated or char["hp"] <= 0), used by arena, ranges and, for the hp half, cover (or cover uses it too if the rule is the same); drop the isinstance guards.
 
 **History**
 - 2026-12-05 code-smell-hunter: found
@@ -970,9 +970,9 @@ Fix: one helper next to has_condition in Combat/Effects/modifiers.py, e.g. out_o
 - **Status:** fixed · 2026-12-14 · 0f9e7cd6
 - **Kind:** two-shapes
 - **Area:** combat-simulator
-- **Where:** `Combat/Fight/monster_actions.py:231`, `Combat/Fight/monster_effect_text.py:515`
+- **Where:** `combat/fight/monster_actions.py:231`, `combat/fight/monster_effect_text.py:515`
 
-What: picker_names(char) (untyped) has an inner get(key) that does char.get(key) for a dict and getattr(char, key, None) otherwise, over ACTION_SECTIONS names; read_ability_fields(char, ...) passes its untyped char through with the same 'combat dict or a stat block' docstring. Both callers (monster_actions.upgrade_ability_keys and Combat/Tools/monster_enum_format via _with_abilities) pass a dict, so the stat-block branch is dead.
+What: picker_names(char) (untyped) has an inner get(key) that does char.get(key) for a dict and getattr(char, key, None) otherwise, over ACTION_SECTIONS names; read_ability_fields(char, ...) passes its untyped char through with the same 'combat dict or a stat block' docstring. Both callers (monster_actions.upgrade_ability_keys and combat/tools/monster_enum_format via _with_abilities) pass a dict, so the stat-block branch is dead.
 
 Why fragile: the dead branch is a getattr over computed names that the reflection guard doesn't list, and the docstring tells the next caller a stat block is fine; when one does pass an ExtendedCombatantData whose sections are renamed (CS-004), it silently gets no names and the ability readers miss cross-references ('uses its Rend') with no error.
 
@@ -986,13 +986,13 @@ Fix: annotate char: dict in both, delete the getattr branch and the 'or a stat b
 - 2026-12-14 main-session: marked fixed; picker_names and read_ability_fields take the combat dict (char: dict), and the stat-block getattr branch is gone. The one stat-block caller, test_monster_ability_text, now passes combatant_from_stat_block(monster) and reads its sections from that dict.
 - 2026-12-14 main-session: marked fixed in 0f9e7cd6
 
-### CS-058 · generate_monster_cr_distributions reads declared stat-block fields with getattr by literal and computed name (Combat/Tools is outside the guard)
+### CS-058 · generate_monster_cr_distributions reads declared stat-block fields with getattr by literal and computed name (combat/tools is outside the guard)
 - **Status:** fixed · 2026-12-13 · uncommitted
 - **Kind:** getattr-probe
 - **Area:** combat-simulator
-- **Where:** `Combat/Tools/generate_monster_cr_distributions.py:212`, `Combat/Tools/generate_monster_cr_distributions.py:53`, `Combat/Tools/generate_monster_cr_distributions.py:120`
+- **Where:** `combat/tools/generate_monster_cr_distributions.py:212`, `combat/tools/generate_monster_cr_distributions.py:53`, `combat/tools/generate_monster_cr_distributions.py:120`
 
-What: extract_module does `getattr(instance, "hp_formula", "") or ""` on an ExtendedCombatantData, whose hp_formula: str = "" is declared; _avg_ability_value walks _ACTION_LIKE_FIELDS (a seventh hand copy of the section names, see CS-004) with getattr(instance, field, None). tests/codebase/test_reflection_sites.py skips Combat/Tools/, so neither is listed anywhere.
+What: extract_module does `getattr(instance, "hp_formula", "") or ""` on an ExtendedCombatantData, whose hp_formula: str = "" is declared; _avg_ability_value walks _ACTION_LIKE_FIELDS (a seventh hand copy of the section names, see CS-004) with getattr(instance, field, None). tests/codebase/test_reflection_sites.py skips combat/tools/, so neither is listed anywhere.
 
 Why fragile: rename hp_formula (or a section) and the CR distribution report quietly treats every monster as a scaling summon with no fixed HP (or no actions), skewing the averages the balance work relies on, with no error.
 
@@ -1006,20 +1006,20 @@ Fix: instance.hp_formula directly; the section walk uses the shared section tabl
 - **Status:** fixed · 2026-12-08 · 69676af5
 - **Kind:** duplication
 - **Area:** combat-simulator
-- **Where:** `Combat/Effects/modifiers.py:749`, `Combat/Fight/saves.py:381`
+- **Where:** `combat/effects/modifiers.py:749`, `combat/fight/saves.py:381`
 
-What: _ability_bonus (an ArmorClassBase's added ability modifiers) reads char['Ability Scores'][ability.short_name] and converts it itself, with an isinstance(int) guard; saves.ability_modifier_of (CS-016) does the same for the views and saves. Why fragile: a change to where a score comes from (a Wild Shape form's, a badge's) has to be made twice. saves.py imports modifiers.py, so modifiers can't import it back. Fix: move ability_modifier_of down into Combat/Effects (a small module of its own; modifiers.py is at its LONG_FILES cap) and have both modifiers._ability_bonus and saves.save_modifier use it.
+What: _ability_bonus (an ArmorClassBase's added ability modifiers) reads char['Ability Scores'][ability.short_name] and converts it itself, with an isinstance(int) guard; saves.ability_modifier_of (CS-016) does the same for the views and saves. Why fragile: a change to where a score comes from (a Wild Shape form's, a badge's) has to be made twice. saves.py imports modifiers.py, so modifiers can't import it back. Fix: move ability_modifier_of down into combat/effects (a small module of its own; modifiers.py is at its LONG_FILES cap) and have both modifiers._ability_bonus and saves.save_modifier use it.
 
 **History**
 - 2026-12-05 combat-simulator: found
-- 2026-12-08 main session: marked in-progress; clean-code plan, Effects Step 3: ability_modifier_of moves down to Combat/Effects/ability_scores.py
-- 2026-12-08 main session: marked fixed in 69676af5; ability_modifier_of in Combat/Effects/ability_scores.py, used by armor_class.py and Fight/saves.py
+- 2026-12-08 main session: marked in-progress; clean-code plan, Effects Step 3: ability_modifier_of moves down to combat/effects/ability_scores.py
+- 2026-12-08 main session: marked fixed in 69676af5; ability_modifier_of in combat/effects/ability_scores.py, used by armor_class.py and Fight/saves.py
 
 ### CS-060 · The standard actions are text constants, and Movement.after is a str naming one
 - **Status:** fixed · 2026-12-14 · 3f82aafe
 - **Kind:** string-for-name
 - **Area:** character-engine-dev
-- **Where:** `model/content/standard_actions.py:50`, `model/content/combat_modifiers.py:448`, `Combat/Arena/movement.py:52`
+- **Where:** `model/content/standard_actions.py:50`, `model/content/combat_modifiers.py:448`, `combat/arena/movement.py:52`
 
 DODGE, DASH, DISENGAGE, ... are plain text constants, and Movement.after: str = "" names the action a Movement counts after (Charger's Dash, the Disengage feat). Arena step 4 made both feats and movement._in_force use the DASH/DISENGAGE constants instead of literals, but nothing stops a typo like after="Dashed": the Movement then never counts, silently. Fix: a StandardAction StrEnum in StandardActions.py (values unchanged, so logs and stored text still compare equal), Movement.after: StandardAction | None, and the constants' users moved to it.
 
@@ -1033,9 +1033,9 @@ DODGE, DASH, DISENGAGE, ... are plain text constants, and Movement.after: str = 
 - **Status:** fixed · 2026-12-14 · 8b455d5d
 - **Kind:** duplication
 - **Area:** combat-simulator
-- **Where:** `Combat/Arena/areas.py:349`
+- **Where:** `combat/arena/areas.py:349`
 
-side_name computes dx, dy = end.col - aim.col, end.row - aim.row to name the way a wall's damaging side faces. Everything else in Combat/Arena goes through geometry's GridShape (cell centres, crossed, neighbours), so a new grid shape (hex) needs no change there; this function would quietly name the wrong side on one. Found by the code-reviewer pass that closed the Arena clean-code area. Fix: work the direction out from shape.center(aim) and shape.center(end), as areas.py does for every other direction, so the screen direction it names is the one drawn.
+side_name computes dx, dy = end.col - aim.col, end.row - aim.row to name the way a wall's damaging side faces. Everything else in combat/arena goes through geometry's GridShape (cell centres, crossed, neighbours), so a new grid shape (hex) needs no change there; this function would quietly name the wrong side on one. Found by the code-reviewer pass that closed the Arena clean-code area. Fix: work the direction out from shape.center(aim) and shape.center(end), as areas.py does for every other direction, so the screen direction it names is the one drawn.
 
 **History**
 - 2026-12-09 main session (Claude Opus 5.5): found
@@ -1046,7 +1046,7 @@ side_name computes dx, dy = end.col - aim.col, end.row - aim.row to name the way
 - **Status:** fixed · 2026-12-14 · e617d2c1
 - **Kind:** other
 - **Area:** character-engine-dev
-- **Where:** `model/character.py:95`, `Combat/Fight/summoning.py:333`, `Combat/Encounters/campaign.py`
+- **Where:** `model/character.py:95`, `combat/fight/summoning.py:333`, `combat/encounters/campaign.py`
 
 A finished Character always has a name (_validate_sources requires it), but the property is Optional[str] because CharacterSources holds sources Optional while a build is in progress. Once Campaign.players was typed list[Character], pyright flagged each reader: Combat handles it with 'or ""' (summoning.py:333), a loud check (Campaign.member_names) or an 'is None' test (CurseOfTheLich/players.py). Fix: a validated Character exposes its name as str (the other _required sources too), so readers need no None handling.
 
@@ -1062,7 +1062,7 @@ A finished Character always has a name (_validate_sources requires it), but the 
 - **Area:** character-engine-dev
 - **Where:** `model/content/feature.py:283`
 
-What: the dataclass field is annotated ActionType | Literal['action', 'bonus_action', 'reaction'] | None so features can write action_type="action"; __post_init__ converts the text to the member. Readers therefore see a union pyright can't narrow: Combat/Fight/picker/costs.py's feature_action_cost converts again with ActionType(...) only for the type checker. Why fragile: the declared type says text may reach readers; a reader that trusts it compares text, one that trusts the runtime compares members, and pyright can't tell which is right. Fix: an attrs field with converter=ActionType (or an InitVar), so the attribute's type is ActionType | None while the constructor still takes the text; then drop the conversion in costs.py.
+What: the dataclass field is annotated ActionType | Literal['action', 'bonus_action', 'reaction'] | None so features can write action_type="action"; __post_init__ converts the text to the member. Readers therefore see a union pyright can't narrow: combat/fight/picker/costs.py's feature_action_cost converts again with ActionType(...) only for the type checker. Why fragile: the declared type says text may reach readers; a reader that trusts it compares text, one that trusts the runtime compares members, and pyright can't tell which is right. Fix: an attrs field with converter=ActionType (or an InitVar), so the attribute's type is ActionType | None while the constructor still takes the text; then drop the conversion in costs.py.
 
 **History**
 - 2026-12-14 main-session: found

@@ -17,7 +17,7 @@ S=.claude/skills/commit-plans/commit_plan.py
 python $S new --message-file <scratchpad>/msg.txt --by git-commit --push main \
     --path model/view.py --path tests/test_view.py \
     --content tests/snapshots/sheet_hashes.json=<scratchpad>/sheet_hashes.json \
-    --left "Combat/CombatUIQt/app.py: another agent's work in progress"
+    --left "combat/combat_ui_qt/app.py: another agent's work in progress"
 python $S list                      # pending plans; --state blocked|done|dropped|applying|all
 python $S show CP-... --diff        # message, files, +/- lines, history, the full diff
 python $S check --all               # dry run: ready / already in HEAD / BLOCKED and why

@@ -1,6 +1,6 @@
 # Combat Simulator — Feature Gap Analysis
 
-Fresh audit (2026-08-22) of `Combat/CombatUIQt/` and `Combat/Definitions.py`, verified directly against
+Fresh audit (2026-08-22) of `combat/combat_ui_qt/` and `combat/definitions.py`, verified directly against
 the current code — not carried over from any earlier version of this file. Framed around what actually
 costs a GM efficiency (extra manual bookkeeping, extra clicks) or reliability (wrong data logged, silent
 no-ops, state that quietly drifts from the table) during a live session, ranked most to least critical.
@@ -11,7 +11,7 @@ the code — see **Already Handled** at the bottom before treating anything here
 ## Critical
 
 1. **Legendary/Lair/Mythic actions, Legendary Resistance, and Recharge abilities are fully scraped but
-   have zero interactive tracking.** Every generated monster file under `Combat/Monsters/CR_*/` carries
+   have zero interactive tracking.** Every generated monster file under `combat/monsters/cr_*/` carries
    `legendary_actions`, `lair_actions`, `mythic_actions`, `legendary_resistances`, and recharge-tagged
    actions (`ExtendedCombatantData` in `Definitions.py`) — real, correctly-scraped rules text. In the UI,
    `dialogs_mixin.py` only prints them as static paragraphs inside "More Info" (lines ~625-627). There's

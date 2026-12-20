@@ -1,7 +1,7 @@
 """The printable monster sheet (presentation/monster_sheet_writer.py) and the
 script that finds monsters for it (RunMonsterSheets.py).
 
-Expected values are read off the stat blocks in Combat/Monsters and the 2024
+Expected values are read off the stat blocks in combat/monsters and the 2024
 rules, worked by hand:
 
 - Greypaw (CR 3): HP 75, AC 13 (Thick Hide), Dex 13 so Initiative +1 (score
@@ -19,13 +19,13 @@ rules, worked by hand:
 
 import pytest
 
-from Combat.Monsters.CR_3.monsters_homebrew import GreypawCR3
-from Combat.Monsters.CR_4.monsters_homebrew import VoldWarlordOfTheBlackTongues
-from Combat.Monsters.CR_17.monsters import AdultRedDragon
-from Combat.Monsters.CR_21.monsters import Lich
-from Combat.Encounters.campaigns import SCENARIO_CAMPAIGNS
-from Combat.Monsters.CR_0.monsters import GoblinWarrior
-from Combat.Monsters.catalog import catalog_monsters
+from combat.monsters.cr_3.monsters_homebrew import GreypawCR3
+from combat.monsters.cr_4.monsters_homebrew import VoldWarlordOfTheBlackTongues
+from combat.monsters.cr_17.monsters import AdultRedDragon
+from combat.monsters.cr_21.monsters import Lich
+from combat.encounters.campaigns import SCENARIO_CAMPAIGNS
+from combat.monsters.cr_0.monsters import GoblinWarrior
+from combat.monsters.catalog import catalog_monsters
 from presentation.monster_sheet_writer import (
     SheetCreatures,
     monster_sheet_html,

@@ -13,7 +13,7 @@ pending/, applying/, done/, blocked/ or dropped/. COMMIT_PLANS_DIR overrides the
     python .claude/skills/commit-plans/commit_plan.py new --message-file MSG --by git-commit \\
         --push main --path model/view.py --path tests/test_view.py \\
         [--content tests/snapshots/sheet_hashes.json=<scratch file with the exact bytes>] \\
-        [--left "Combat/app.py: another agent's work in progress"] [--note "..."]
+        [--left "combat/app.py: another agent's work in progress"] [--note "..."]
     python .claude/skills/commit-plans/commit_plan.py list [--state pending|all|...]
     python .claude/skills/commit-plans/commit_plan.py show CP-... [--diff]
     python .claude/skills/commit-plans/commit_plan.py check CP-...|--all

@@ -7,17 +7,17 @@ import importlib.util
 
 import pytest
 
-from Combat.Monsters.CR_0.monsters_homebrew import (
+from combat.monsters.cr_0.monsters_homebrew import (
     DwarfLifeCleric,
     HaratCR1_2,
     TyrDwarfOfStonehill,
 )
-from Combat.Monsters.CR_1.monsters_homebrew import HaratCR1, OrcAssassin
-from Combat.Monsters.CR_2.monsters_homebrew import HaratCR2
-from Combat.Monsters.CR_3.monsters_homebrew import SerCaldusTheVowOfSilence
-from Combat.Monsters.CR_4.monsters_homebrew import VoldWarlordOfTheBlackTongues
-from Combat.Monsters.CR_5.monsters_homebrew import HaragrimCR5
-from Combat.Monsters.CR_7.monsters_homebrew import HaraldCursed
+from combat.monsters.cr_1.monsters_homebrew import HaratCR1, OrcAssassin
+from combat.monsters.cr_2.monsters_homebrew import HaratCR2
+from combat.monsters.cr_3.monsters_homebrew import SerCaldusTheVowOfSilence
+from combat.monsters.cr_4.monsters_homebrew import VoldWarlordOfTheBlackTongues
+from combat.monsters.cr_5.monsters_homebrew import HaragrimCR5
+from combat.monsters.cr_7.monsters_homebrew import HaraldCursed
 from core.definitions import DamageType, Species
 from core.dice import Dice
 from model.content.combat_effect import CombatHitPoints
@@ -244,7 +244,7 @@ def test_the_monster_sheet_labels_species_traits():
 def test_species_bonus_actions_dont_count_as_the_monsters_own_in_the_score():
     # Tyr's only bonus action is the species' Stonecunning; Vold's only one is
     # the species' Adrenaline Rush. Neither is the monster's own power.
-    from Combat.Tools.monster_stats import MonsterStats
+    from combat.tools.monster_stats import MonsterStats
 
     for stat_block in (TyrDwarfOfStonehill(), VoldWarlordOfTheBlackTongues()):
         assert stat_block.bonus_actions, stat_block.combatant_type

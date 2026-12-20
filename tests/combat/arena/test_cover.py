@@ -16,25 +16,25 @@ covered as its less protective side, the ends' own cells giving none."""
 
 from typing import Any
 
-from Combat.Arena.arena import ArenaSettings
-from Combat.Arena.areas import AreaOfEffect, AreaShape, area_cells, point_of_origin
-from Combat.Arena.cover import (
+from combat.arena.arena import ArenaSettings
+from combat.arena.areas import AreaOfEffect, AreaShape, area_cells, point_of_origin
+from combat.arena.cover import (
     NO_COVER_READING,
     cover_between,
     cover_from,
     reaches,
     with_cover,
 )
-from Combat.Arena.geometry import SQUARE_GRID, Cell
-from Combat.Arena.lasting import area_record, record_origin
-from Combat.Arena.terrain import Ground, MapObject, Spot
-from Combat.Fight.picker.effect_text import read_effect_text
-from Combat.Fight.picker.spell_rows import spell_named
-from Combat.Effects.armor_class import armor_class
-from Combat.Effects.roll_plans import RollBonus, save_plan
+from combat.arena.geometry import SQUARE_GRID, Cell
+from combat.arena.lasting import area_record, record_origin
+from combat.arena.terrain import Ground, MapObject, Spot
+from combat.fight.picker.effect_text import read_effect_text
+from combat.fight.picker.spell_rows import spell_named
+from combat.effects.armor_class import armor_class
+from combat.effects.roll_plans import RollBonus, save_plan
 from core.definitions import Ability, CreatureSize
 from core.dice import Dice
-from Combat.Effects.roll_modes import NEUTRAL
+from combat.effects.roll_modes import NEUTRAL
 from model.content.combat_area import AreaCover
 
 BARREL = Spot(thing=MapObject("Barrel", blocks=True, cover=AreaCover.HALF))

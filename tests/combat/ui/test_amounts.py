@@ -1,6 +1,6 @@
 """What the combat UI's amount fields understand (amounts.py), and what a
 monster's abilities roll on its turn (monster_actions.py): from the combat
-effects written on them, which Combat/Fight/monster_effect_text.py reads from
+effects written on them, which combat/fight/monster_effect_text.py reads from
 the stat block's text where stat blocks are written, run over every monster
 in the game so a new wording shows up here."""
 
@@ -10,21 +10,21 @@ import pkgutil
 
 import pytest
 
-import Combat.Monsters
-from Combat.Fight.amounts import (
+import combat.monsters
+from combat.fight.amounts import (
     AmountError,
     damage_type_from_text,
     parse_amount,
     parse_damage,
 )
-from Combat.Fight.monster_actions import (
+from combat.fight.monster_actions import (
     DamageRoll,
     monster_actions,
     parse_action,
     start_of_turn_traits,
 )
-from Combat.Monsters.CR_0.monsters import GoblinWarrior, Stirge
-from Combat.Fight.monster_effect_text import read_effects
+from combat.monsters.cr_0.monsters import GoblinWarrior, Stirge
+from combat.fight.monster_effect_text import read_effects
 from core.definitions import DamageType
 from model.content.combat_effect import CombatDamage
 from model.creatures.combatants import BasicCombatantData
@@ -361,7 +361,7 @@ def test_start_of_turn_traits():
 
 
 def _all_monsters():
-    for info in pkgutil.walk_packages(Combat.Monsters.__path__, "Combat.Monsters."):
+    for info in pkgutil.walk_packages(combat.monsters.__path__, "combat.monsters."):
         if info.ispkg:
             continue
         module = importlib.import_module(info.name)

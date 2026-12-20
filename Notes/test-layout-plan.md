@@ -17,12 +17,12 @@ and name prefixes (`test_combat_ui_*`, `test_arena_*`, `test_fight_*`) do the
 work folders should do.
 
 After this plan, the tests for a part of the code are in the folder named
-after it: the tests for `Combat/Arena/` are in `tests/combat/arena/`, the
+after it: the tests for `combat/arena/` are in `tests/combat/arena/`, the
 tests for the combat UI's battle map are in `tests/combat/ui/arena/`.
 
 ## Why a mirrored tree and not tests next to the code
 
-Putting a `tests/` folder inside each code folder (`Combat/Arena/tests/`) was
+Putting a `tests/` folder inside each code folder (`combat/arena/tests/`) was
 considered and rejected (Decision 1):
 
 1. **The Character Creator would import the tests as content.**
@@ -57,15 +57,15 @@ tests/
   creator/           Builds/CharacterCreator/
   presentation/      presentation/: sheets, cards, monster sheet
   combat/
-    arena/           Combat/Arena/
-    effects/         Combat/Effects/: modifiers, badges, lasting effects
-    triggers/        Combat/Effects/triggers.py and the *_triggers tests
-    fight/           Combat/Fight/
-    picker/          Combat/Fight/picker/: the rows the Custom Effect picker
+    arena/           combat/arena/
+    effects/         combat/effects/: modifiers, badges, lasting effects
+    triggers/        combat/effects/triggers.py and the *_triggers tests
+    fight/           combat/fight/
+    picker/          combat/fight/picker/: the rows the Custom Effect picker
                      builds from features, spells, items, monsters
-    monsters/        Combat/Monsters/: stat block text, species
-    encounters/      Combat/Encounters/, Combat/Logs/
-    ui/              Combat/CombatUIQt/
+    monsters/        combat/monsters/: stat block text, species
+    encounters/      combat/encounters/, combat/logs/
+    ui/              combat/combat_ui_qt/
       arena/         the battle map and Map Painter in the UI
   codebase/          rules over the whole code: layering, structure, probes
   tooling/           .claude/ config, skills, hooks, commit plans, format
@@ -527,13 +527,13 @@ Commit Step 2 apart from Step 3, so the move commit shows only renames.
    (`test_spell_summons.py` beside `test_summons.py`) or a name that would say
    less without it (`test_arena.py`, `test_fight.py`, `test_picker_rows.py`).
    `-k arena_walls` stops matching; `-k "arena and walls"` or the path works.
-5. **`tests/combat/fight/` stays flat** (2026-12-19). `Combat/Fight/` is one
+5. **`tests/combat/fight/` stays flat** (2026-12-19). `combat/fight/` is one
    flat package, and the test folder is named after the code; split the tests
    when the code is split, in the same change.
 6. **`tests/combat/picker/`, not `content_effects/`** (2026-12-19). Almost all
    of these tests check the rows the Custom Effect picker builds from content
    (`now_rows`, `later_steps`, `extension_rows`, `items`, the feature, spell and
-   monster `combat_effects` tests), which is `Combat/Fight/picker/`.
+   monster `combat_effects` tests), which is `combat/fight/picker/`.
    `test_picker_rows.py` moved there from `combat/fight/` (35 files left).
 7. **Renaming `Builds/Tests/` (7 test characters) to `Builds/TestCharacters/`
    is its own change, after this plan** (2026-12-19). It changes build

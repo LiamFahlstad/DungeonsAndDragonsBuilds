@@ -9,12 +9,12 @@ import random
 
 import pytest
 
-from Combat.Arena.arena import POSITION_KEY
-from Combat.Arena.geometry import Cell
-from Combat.Arena.terrain import Ground, MapObject, Spot
-from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
-from Combat.Fight.monster_actions import DamageRoll, MonsterAction
-from Combat.Fight.saves import CustomEffect, save_modifier
+from combat.arena.arena import POSITION_KEY
+from combat.arena.geometry import Cell
+from combat.arena.terrain import Ground, MapObject, Spot
+from combat.encounters.basic_stat_blocks import Pirate, Tiger
+from combat.fight.monster_actions import DamageRoll, MonsterAction
+from combat.fight.saves import CustomEffect, save_modifier
 from core.definitions import Ability, CreatureSize, DamageType
 from tests._combat_ui import make_ui
 from model.content.combat_area import AreaCover
@@ -186,7 +186,7 @@ def test_what_ignores_cover_leaves_only_total_cover(fight):
 def test_a_wall_keeps_a_fireball_off_whoever_is_behind_it(fight):
     """Areas aimed on the map stop at Total Cover (Rules Glossary, Area of
     Effect), so the Tiger behind a wall isn't among its targets."""
-    from Combat.Arena.areas import AreaOfEffect, AreaShape, area_cells, creatures_in
+    from combat.arena.areas import AreaOfEffect, AreaShape, area_cells, creatures_in
 
     ui, pirate, tiger = fight
     fireball = AreaOfEffect(AreaShape.SPHERE, 20)

@@ -8,7 +8,7 @@ model for all three (Notes/combat-effects-plan/):
 - a monster's ability has it written on it (MonsterAbility.combat_effects).
 
 to_dict() and from_dict() are what a fight's log keeps. The combat UI's Custom Effect picker fills its
-form from these (Combat/Fight/picker/).
+form from these (combat/fight/picker/).
 
 What depends on who uses it is left blank and worked out then: the DC (a
 feature's calculate_dc(), a spell's caster), the attack bonus, the
@@ -318,7 +318,7 @@ class CombatPush:
     map leaves to the GM (the push goes the whole way, a token moved back
     with Alt). `largest`: a bigger target isn't moved ("if it is Large or
     smaller"). It's a forced move: no movement spent, no Opportunity Attack
-    (Combat/Arena/pushes.py)."""
+    (combat/arena/pushes.py)."""
 
     feet: int
     up_to: bool = False
@@ -824,7 +824,7 @@ class CombatEffect:
     @classmethod
     def from_dict(cls, data: Any, where: str = "a combat effect") -> "CombatEffect":
         """The effect `data` describes: what to_dict writes, or what a saved
-        fight's log holds (every field written, as Combat/Logs/encounter_log.py's
+        fight's log holds (every field written, as combat/logs/encounter_log.py's
         encoder writes a dataclass, dice as their text).
         ValueError naming `where` and the field when anything is unknown,
         missing or of the wrong kind."""

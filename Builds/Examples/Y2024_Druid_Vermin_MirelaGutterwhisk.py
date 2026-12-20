@@ -30,7 +30,7 @@ from CharacterContent.Classes.SubClasses2024.DruidVermin import (
     DruidVerminLevel10,
     DruidVerminLevel14,
 )
-from Combat.Monsters.CR_0.monsters import GiantBadger, GiantRat, Rat, Spider
+from combat.monsters.cr_0.monsters import GiantBadger, GiantRat, Rat, Spider
 from core.definitions import Ability, Skill
 from CharacterContent.Features.CharacterFeats import (
     Backgrounds,

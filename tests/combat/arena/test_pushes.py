@@ -1,4 +1,4 @@
-"""Where a push or a pull leaves a creature (Combat/Arena/pushes.py,
+"""Where a push or a pull leaves a creature (combat/arena/pushes.py,
 Notes/combat-arena-plan.md step 21, Decision 32), on plain combatant dicts,
 and CombatEffect's `push` (model/content/combat_effect.py).
 
@@ -9,10 +9,10 @@ smaller"."""
 
 import pytest
 
-from Combat.Arena.arena import ArenaSettings
-from Combat.Arena.geometry import Cell
-from Combat.Arena.pushes import PushResult, push_destination, push_order, too_big
-from Combat.Arena.terrain import Ground, Spot
+from combat.arena.arena import ArenaSettings
+from combat.arena.geometry import Cell
+from combat.arena.pushes import PushResult, push_destination, push_order, too_big
+from combat.arena.terrain import Ground, Spot
 from core.definitions import CreatureSize
 from model.content.combat_effect import CombatEffect, CombatPush
 

@@ -6,16 +6,16 @@ its Reaction."""
 
 import pytest
 
-from Combat.Definitions import ActionCost
+from combat.definitions import ActionCost
 from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
 from CharacterContent.Features.CharacterFeats.GeneralFeats import PolearmMaster
 from CharacterContent.Items.Weapons.SimpleMelee import Spear
-from Combat.Arena.arena import POSITION_KEY
-from Combat.Arena.geometry import Cell
-from Combat.Effects.firings import OpportunityAttack
-from Combat.Monsters.CR_1.monsters import Tiger
+from combat.arena.arena import POSITION_KEY
+from combat.arena.geometry import Cell
+from combat.effects.firings import OpportunityAttack
+from combat.monsters.cr_1.monsters import Tiger
 from core.definitions import Ability
 from tests._combat_ui import make_ui
 

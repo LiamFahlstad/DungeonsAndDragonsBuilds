@@ -1,7 +1,7 @@
 """Gates on who an effect works on and on a target's save (Notes/combat-
 effects-plan/, step 9.10): CombatEffect.gates (model/content/combat_gates.py),
 settled for each target where the simulator rolls the save
-(Combat/Fight/gates.py).
+(combat/fight/gates.py).
 
 Expected values are the rules text's (2024):
 
@@ -41,11 +41,11 @@ from CharacterContent.Spells.SpellClasses import (
     Shatter,
     Sleep,
 )
-from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
-from Combat.Effects.always_on import SaveAgainst
-from Combat.Fight.picker.spell_rows import spell_options
-from Combat.Fight.gates import creature_type_of, gated_save, unaffected_text
-from Combat.Fight.saves import CustomEffect, roll_save, save_against, save_reminder
+from combat.encounters.basic_stat_blocks import Pirate, Tiger
+from combat.effects.always_on import SaveAgainst
+from combat.fight.picker.spell_rows import spell_options
+from combat.fight.gates import creature_type_of, gated_save, unaffected_text
+from combat.fight.saves import CustomEffect, roll_save, save_against, save_reminder
 from core.definitions import Ability, CharacterClass, Condition, CreatureSize
 from model.creatures.combatants import MonsterType
 from model.content.combat_effect import CombatEffect, EffectRoll
@@ -57,7 +57,7 @@ from model.content.combat_gates import (
     SaveGateResult,
 )
 from tests._combat_ui import make_ui
-from Combat.Effects.roll_modes import DISADVANTAGE, NEUTRAL
+from combat.effects.roll_modes import DISADVANTAGE, NEUTRAL
 
 
 def _gates(spell, row: int = 0) -> CombatGates:

@@ -48,8 +48,8 @@ authors writing it (Decision D1).
 | same | `damage_reduction` (dice or `HALF_DAMAGE`) | a few |
 | [model/content/combat_modifiers.py](../model/content/combat_modifiers.py) | `D20Bonus.amount` (`"1d4"`, `"-1d4"`, `"+2"`), extra-damage amounts, `HitPointMaximum.amount`/`.upcast` | ~36 |
 | [model/content/feature.py](../model/content/feature.py) | `FeatureDice.progression` steps, `from_function` | 33 in 21 files |
-| [Combat/Fight/monster_actions.py](../Combat/Fight/monster_actions.py) | `DamageRoll.dice` | 41 in 18 files |
-| [Combat/Fight/effect_options.py](../Combat/Fight/effect_options.py) | `HitPointGain.dice`, `.upcast` | a few |
+| [combat/fight/monster_actions.py](../combat/fight/monster_actions.py) | `DamageRoll.dice` | 41 in 18 files |
+| [combat/fight/effect_options.py](../combat/fight/effect_options.py) | `HitPointGain.dice`, `.upcast` | a few |
 
 ### Helpers that each do dice arithmetic on text
 
@@ -75,8 +75,8 @@ authors writing it (Decision D1).
 
 ### Places that compare or test dice as text
 
-13 lines in `model/`, `Combat/`, `CharacterContent/` and `presentation/`,
-such as `roll.dice != "0"` ([weapon_rows.py:172](../Combat/Fight/weapon_rows.py#L172))
+13 lines in `model/`, `combat/`, `CharacterContent/` and `presentation/`,
+such as `roll.dice != "0"` ([weapon_rows.py:172](../combat/fight/weapon_rows.py#L172))
 and `if gain.upcast`. These are the silent-failure risk: after the change,
 `Dice == "0"` would just be `False`. See Risks.
 
@@ -257,7 +257,7 @@ step 1).
 ## Steps
 
 Run the steps one after another, never in parallel: steps 2-5 all go
-through `CombatEffect.py` and `Combat/Fight/`. Each step is one commit that
+through `CombatEffect.py` and `combat/fight/`. Each step is one commit that
 leaves the tests and snapshots green. Look at any snapshot diff with the
 `snapshot-diffs` skill. No step should change a sheet, so any change there
 is a bug. The one exception is step 6's `d8` to `1d8` on five card tracks
@@ -289,7 +289,7 @@ Done 2026-11-30. What it did:
   cantrip check (one group of dice, no bonus, at `CANTRIP_LEVELS`) stays.
   Bare dice and missing spaces are now accepted (`"d6"`, `"1d6+3"`), and
   `str()` writes them one way.
-- `to_dict`, the log encoder (`Combat/EncounterLogs.py`) and the spell
+- `to_dict`, the log encoder (`combat/EncounterLogs.py`) and the spell
   converter's `source_of` write `str(dice)`, and `from_dict` reads text.
   Old logs still load.
 - `CombatAdjustments` uses `Dice`: `_split`, `_join` and `_plus` are gone,
@@ -348,7 +348,7 @@ Done 2026-11-30. What it did:
   (`HitPointMaximum.amount: '2d0' has a d0; ...`). `Dice.critical` was
   added. The log encoder writes a plain `Enum` as its value.
 - `tests/codebase/test_roll_sites.py` counts `roll` (`Dice.roll`) as a roller, so
-  every new `.roll()` in `Combat/` needs its `ROLL_SITES` entry.
+  every new `.roll()` in `combat/` needs its `ROLL_SITES` entry.
 
 ### 4. The fight's runtime: rows, rolls and the combat UI
 
@@ -407,7 +407,7 @@ D13). What it did:
 - One constructor, `Dice(count, die, bonus=0)`; `Dice(2)` without a die
   is a `TypeError`. The arithmetic and `parse` build through
   `Dice._of(terms, bonus)`. `d`, `Dice.flat` and `Dice.ZERO` are gone:
-  11 content calls, 5 lines in `Combat/` and 3 in `CombatAdjustments`
+  11 content calls, 5 lines in `combat/` and 3 in `CombatAdjustments`
   changed, plus the tests.
 - `==` with text is `False`, as attrs makes it (D12). `bool()` still
   raises.

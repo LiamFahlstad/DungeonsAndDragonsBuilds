@@ -11,12 +11,12 @@ from functools import cache
 import pytest
 from PyQt6.QtWidgets import QLabel, QPushButton
 
-from Combat.Encounters.basic_stat_blocks import Pirate
-from Combat.Fight.combatant import KnownSpell
-from Combat.Monsters.CR_0.monsters import DraconicSpirit, SwarmOfBats
-from Combat.Monsters.CR_12.monsters import Arcanaloth
-from Combat.Monsters.CR_17.monsters import SphinxOfValor
-from Combat.Monsters.CR_4.monsters import ShadowDemon
+from combat.encounters.basic_stat_blocks import Pirate
+from combat.fight.combatant import KnownSpell
+from combat.monsters.cr_0.monsters import DraconicSpirit, SwarmOfBats
+from combat.monsters.cr_12.monsters import Arcanaloth
+from combat.monsters.cr_17.monsters import SphinxOfValor
+from combat.monsters.cr_4.monsters import ShadowDemon
 from tests._combat_ui import check_golden, dump_widget, make_ui, open_dialog
 from tests._snapshot_helpers import SNAPSHOT_DIR, build
 

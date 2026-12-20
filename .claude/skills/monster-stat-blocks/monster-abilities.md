@@ -42,7 +42,7 @@ Signals, matched against `name` and `description`:
 
 ```bash
 python -c "
-from Combat.Monsters.CR_<tier>.<module> import <MonsterClassName>
+from combat.monsters.cr_<tier>.<module> import <MonsterClassName>
 m = <MonsterClassName>()
 for ab in m.traits + m.actions + m.bonus_actions + m.reactions + m.legendary_actions:
     print(repr(ab.name), '->', repr(ab.description))
@@ -60,7 +60,7 @@ The combat UI never reads an ability's text (Notes/explicit-attributes-plan.md, 
 
 **Every action, bonus action, reaction and legendary action whose text has an attack, save, damage, condition or Hit Points needs `combat_effects`**: `tests/combat/monsters/test_effect_text.py` fails otherwise. It also fails for an attack whose effect's reach and range (`CombatEffect.reach_ft`, `range_ft`, `long_range_ft`) aren't its text's.
 
-Who writes them: `generate_monsters.py` reads them from the standard stat-block sentences ("Melee Attack Roll: +5 ... Hit: 7 (1d8 + 3) Slashing damage"; `Combat/Fight/monster_effect_text.py`). A structured subclass builds them from its fields. A hand-written stat block sets them by hand, also where the text says more than that reader understands (an old-style "must succeed on a DC 11 Wisdom saving throw or ...", healing from a pool, a badge, a condition the text only gives sometimes) and for an ability with several uses (a cleric's Life Domain Magic: Cure Wounds, Bless, ...).
+Who writes them: `generate_monsters.py` reads them from the standard stat-block sentences ("Melee Attack Roll: +5 ... Hit: 7 (1d8 + 3) Slashing damage"; `combat/fight/monster_effect_text.py`). A structured subclass builds them from its fields. A hand-written stat block sets them by hand, also where the text says more than that reader understands (an old-style "must succeed on a DC 11 Wisdom saving throw or ...", healing from a pool, a badge, a condition the text only gives sometimes) and for an ability with several uses (a cleric's Life Domain Magic: Cure Wounds, Bless, ...).
 
 **A structured attack builds its own** (Notes/monster-ability-effects-plan.md): its attack row (attack bonus, damage, reach and range) comes from its fields, and you add only what they can't say:
 - `hit_conditions=(CombatCondition(Condition.PRONE),)`: a condition its hit gives, on the attack row itself;
@@ -74,7 +74,7 @@ The draft below shows what the reader makes of the text: its first row's `condit
 Any other ability writes its `combat_effects` itself. Draft them from the text, then check and fix the draft by hand:
 
 ```bash
-python -m Combat.Fight.monster_effect_text "Bite" "Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage."
+python -m combat.fight.monster_effect_text "Bite" "Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage."
 ```
 
 A hand-written one says what the text means where the reader can't:

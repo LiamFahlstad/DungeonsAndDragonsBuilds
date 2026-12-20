@@ -15,12 +15,12 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-from Combat.Arena.arena import ArenaSettings, distance_ft, footprint, position
-from Combat.Arena.geometry import Cell
-from Combat.Arena.maps import MapDesign, map_path, read_map, write_map
-from Combat.Arena.terrain import Ground, Light, MapObject, Spot
-from Combat.CombatUIQt import CombatAppQt
-from Combat.CombatUIQt.map_painter import (
+from combat.arena.arena import ArenaSettings, distance_ft, footprint, position
+from combat.arena.geometry import Cell
+from combat.arena.maps import MapDesign, map_path, read_map, write_map
+from combat.arena.terrain import Ground, Light, MapObject, Spot
+from combat.combat_ui_qt import CombatAppQt
+from combat.combat_ui_qt.map_painter import (
     GROUND_TAB,
     HEIGHT_TAB,
     LIGHT_TAB,
@@ -28,11 +28,11 @@ from Combat.CombatUIQt.map_painter import (
     START_TAB,
     MapPainterDialog,
 )
-from Combat.Encounters.basic_stat_blocks import Pirate
-from Combat.Logs.files import read_json, write_json
-from Combat.Monsters.CR_1.monsters import Tiger
-from Combat.Logs.player_log import is_round_key
-from Combat.Encounters.scenario import CombatScenario
+from combat.encounters.basic_stat_blocks import Pirate
+from combat.logs.files import read_json, write_json
+from combat.monsters.cr_1.monsters import Tiger
+from combat.logs.player_log import is_round_key
+from combat.encounters.scenario import CombatScenario
 from core.definitions import CreatureSize
 from tests._combat_ui import open_dialog, qapp
 

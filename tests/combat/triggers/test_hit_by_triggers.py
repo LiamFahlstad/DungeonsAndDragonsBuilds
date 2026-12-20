@@ -42,15 +42,15 @@ from CharacterContent.Features.SpeciesFeatures.GoliathFeatures import (
     GiantAncestryType,
 )
 from CharacterContent.Spells.SpellClasses.Level1 import HellishRebuke, Shield
-from Combat.Fight.attack_rolls import parse_attack_roll
-from Combat.Fight.picker.effect_options import effect_options
-from Combat.Fight.picker.trigger_rows import triggered_rows
-from Combat.Fight.monster_actions import parse_action
-from Combat.Fight.saves import CustomEffect
-from Combat.Effects.firings import TriggerChoice, TriggerMode
-from Combat.Effects.hits import reduced_damage
-from Combat.Effects.outcomes import AttackOutcome, DamageOutcome, still_hits
-from Combat.Effects.triggers import hit_by_firings, outcome_firings, reaction_lack
+from combat.fight.attack_rolls import parse_attack_roll
+from combat.fight.picker.effect_options import effect_options
+from combat.fight.picker.trigger_rows import triggered_rows
+from combat.fight.monster_actions import parse_action
+from combat.fight.saves import CustomEffect
+from combat.effects.firings import TriggerChoice, TriggerMode
+from combat.effects.hits import reduced_damage
+from combat.effects.outcomes import AttackOutcome, DamageOutcome, still_hits
+from combat.effects.triggers import hit_by_firings, outcome_firings, reaction_lack
 from core.definitions import DamageType
 from core.dice import Dice
 from model.content.combat_effect import CombatEffect

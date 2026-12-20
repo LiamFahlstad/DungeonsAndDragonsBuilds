@@ -1,5 +1,5 @@
 """What a hit triggers (Notes/combat-effects-plan/, Phase 6, steps 6.1-6.3):
-CombatTrigger as data, Combat/Effects/triggers.py's outcome_firings with
+CombatTrigger as data, combat/effects/triggers.py's outcome_firings with
 its gates and modes, and the combat window's three hit paths, the pop-up and
 the setting.
 
@@ -26,30 +26,30 @@ from PyQt6.QtWidgets import QDialog, QMessageBox
 from Builds.Characters.Y2024_Monk_Elements_KiviJatti import (
     Y2024MonkElementsKiviJattiCharacterBuilder as Kivi,
 )
-from Combat.Logs.encounter_log import LogJSONEncoder
-from Combat.Fight.attack_rolls import parse_attack_roll
-from Combat.Fight.picker.effect_options import effect_options
-from Combat.Fight.picker.trigger_rows import triggered_rows
-from Combat.Fight.monster_actions import parse_action
-from Combat.Fight.monster_effect_text import (
+from combat.logs.encounter_log import LogJSONEncoder
+from combat.fight.attack_rolls import parse_attack_roll
+from combat.fight.picker.effect_options import effect_options
+from combat.fight.picker.trigger_rows import triggered_rows
+from combat.fight.monster_actions import parse_action
+from combat.fight.monster_effect_text import (
     HitRider,
     hit_riders,
     read_effects,
     read_text,
 )
-from Combat.Fight.saves import CustomEffect
-from Combat.CombatUIQt.trigger_prompt import TriggerPrompt
-from Combat.Effects.firings import TriggerChoice, TriggerMode, TriggerRow, Uses
-from Combat.Effects.outcomes import AttackOutcome
-from Combat.Effects.triggers import kind_fits, outcome_firings
-from Combat.Monsters.CR_2.monsters import Ogre
-from Combat.Monsters.CR_5.monsters import HillGiant
+from combat.fight.saves import CustomEffect
+from combat.combat_ui_qt.trigger_prompt import TriggerPrompt
+from combat.effects.firings import TriggerChoice, TriggerMode, TriggerRow, Uses
+from combat.effects.outcomes import AttackOutcome
+from combat.effects.triggers import kind_fits, outcome_firings
+from combat.monsters.cr_2.monsters import Ogre
+from combat.monsters.cr_5.monsters import HillGiant
 from core.definitions import Condition, CreatureSize, DamageType
 from model.content.combat_effect import CombatCondition, CombatEffect
 from model.content.combat_modifiers import AttackKind, ExtraDamageOnHit
 from model.content.combat_triggers import CombatTrigger, TriggerEvent, trigger_problems
 from tests._combat_ui import make_ui
-from Combat.Effects.active_effects import UntilTurn
+from combat.effects.active_effects import UntilTurn
 from model.content.combat_effect import TurnEdge, TurnOf
 
 TUMBLE = CombatTrigger(
@@ -361,7 +361,7 @@ def test_an_attack_of_unknown_kind_asks():
 
 def test_kivis_rows_with_a_trigger():
     sheet = Kivi().build()
-    from Combat.Fight.new_combatant import combatant_from_character
+    from combat.fight.new_combatant import combatant_from_character
 
     kivi = combatant_from_character(sheet)
     # Uncanny Metabolism comes with rolling Initiative (6.7) and Deflect
@@ -758,7 +758,7 @@ def test_the_popup_gives_the_checked_rows(fight):
 
 # ---------------------------------------------------------------------------
 # Monster riders (6.4): a condition a monster's hit gives, read from its text
-# where stat blocks are written (Combat/Fight/monster_effect_text.py), as an
+# where stat blocks are written (combat/fight/monster_effect_text.py), as an
 # effect of its own that comes as the attack hits.
 # The Hill Giant's Tree Club: "Hit: 18 (3d8 + 5) Bludgeoning damage. If the
 # target is a Large or smaller creature, it has the Prone condition." Its

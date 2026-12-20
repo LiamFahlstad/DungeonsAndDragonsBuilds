@@ -1,5 +1,5 @@
 """What the Custom Effect dialog's picker reads out of spells, features,
-weapons and stat-block actions (Combat/Fight/picker/). The
+weapons and stat-block actions (combat/fight/picker/). The
 expected values come from each spell's own text and the rules, read by hand:
 Fireball's "taking 8d6 Fire damage on a failed save or half as much damage on a
 successful one", Web's 2d4 Fire that's for the webs burning, and so on."""
@@ -19,25 +19,25 @@ from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
 from CharacterContent.Spells.SpellFactory import DataSpell, SpellFactory
-from Combat.Fight.picker.effect_options import (
+from combat.fight.picker.effect_options import (
     ALL_SPELLS,
     FEATURES,
     STANDARD_ACTIONS,
     effect_options,
 )
-from Combat.Fight.picker.effect_text import read_effect_text
-from Combat.Fight.picker.row_line import (
+from combat.fight.picker.effect_text import read_effect_text
+from combat.fight.picker.row_line import (
     UNKNOWN_BONUS,
     RollNumbers,
     unknown_number_notes,
 )
-from Combat.Fight.picker.spell_rows import spell_option
+from combat.fight.picker.spell_rows import spell_option
 from model.content.combat_effect import EffectRoll
-from Combat.Fight.saves import EffectOption, read_damage, AmountKind, OptionKind
-from Combat.Monsters.CR_1.monsters import Ghoul
-from Combat.Monsters.CR_21.monsters import Lich
-from Combat.Monsters.CR_7.monsters import MindFlayer
-from Combat.Fight.new_combatant import (
+from combat.fight.saves import EffectOption, read_damage, AmountKind, OptionKind
+from combat.monsters.cr_1.monsters import Ghoul
+from combat.monsters.cr_21.monsters import Lich
+from combat.monsters.cr_7.monsters import MindFlayer
+from combat.fight.new_combatant import (
     combatant_from_character,
     combatant_from_stat_block,
 )
@@ -45,7 +45,7 @@ from core.dice import Dice
 from core.weapons import WeaponDamageRolls, WeaponDamageTypes
 from model.content.extra_damage import ExtraDamage
 from tests._combat_ui import described
-from Combat.Effects.active_effects import UntilTurn
+from combat.effects.active_effects import UntilTurn
 from model.content.combat_effect import TurnEdge, TurnOf
 
 # A monster whose Spellcasting says its numbers, as a reloaded fight has it.

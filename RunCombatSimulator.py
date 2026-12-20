@@ -2,12 +2,12 @@ import argparse
 import logging
 import sys
 
-import Combat.Encounters.campaigns as Scenarios
-from Combat.CombatUIQt import CombatAppQt
-from Combat.Encounters.campaign import Campaign, character_names
-from Combat.Encounters.scenario import CombatScenario
-from Combat.Logs.encounter_log import scenario_log_path
-from Combat.Logs.files import BrokenLogError
+import combat.encounters.campaigns as Scenarios
+from combat.combat_ui_qt import CombatAppQt
+from combat.encounters.campaign import Campaign, character_names
+from combat.encounters.scenario import CombatScenario
+from combat.logs.encounter_log import scenario_log_path
+from combat.logs.files import BrokenLogError
 
 
 def show_combat_log_in_terminal() -> None:
@@ -49,7 +49,7 @@ def make_parser() -> argparse.ArgumentParser:
         const="",
         default=None,
         help="Path to a persistent player log JSON file "
-        "(e.g. Combat/Campaigns/CurseOfTheLich/PlayerLogs/main_party.json), or "
+        "(e.g. combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json), or "
         "--player-log alone for the campaign's own party log "
         "(PlayerLogs/<party id>.json). A log in a campaign's PlayerLogs/ folder "
         "picks that campaign. "
@@ -106,7 +106,7 @@ def pick_campaign(
 
 def run_rest(rest: str, player_log: str, campaign: Campaign) -> None:
     """A long rest recorded in the party log, or the short-rest healing window."""
-    from Combat.CombatUIQt.rest import apply_long_rest, run_short_rest
+    from combat.combat_ui_qt.rest import apply_long_rest, run_short_rest
 
     if rest == "long":
         apply_long_rest(player_log)
@@ -137,7 +137,7 @@ def print_difficulty(
             "encounters.py has no party taking part in this encounter"
         )
 
-    from Combat.Encounters.difficulty import (
+    from combat.encounters.difficulty import (
         BOSS_FIGHT_BUDGET_SCALE,
         evaluate_encounter_combatants,
     )

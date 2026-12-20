@@ -13,7 +13,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   counted in the fight's condition stats (`_add_condition_to(counted=
   False)`), and `link_badge` writes the conditions on its record as
   `linked` (`NotRequired`, so older records and logs read as linking
-  nothing). `_remove_condition_from` (both now in `Combat/Fight/cascade.py`,
+  nothing). `_remove_condition_from` (both now in `combat/fight/cascade.py`,
   `add_condition` and `remove_condition`) does the rest both ways: a badge taken
   off takes off what it stood for, unless another badge stands for it too
   (Friends and Charm Person both on a Charmed target) or it's Unconscious
@@ -49,7 +49,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   works out whether the whole hit (every damage type, after the save's
   half, Immunity, Resistance and Vulnerability, then Temporary Hit Points)
   would drop its target to 0 (`_drops_to_instead`, with the pure
-  `_damage_after_defenses`, now `Combat/Fight/damage.py`'s
+  `_damage_after_defenses`, now `combat/fight/damage.py`'s
   `damage_after_defenses`), and asks then, in a pop-up of its own as
   `_before_hit` does; what it applies goes through `_apply_row` (the use is
   spent and logged), inside the hit's undo step. The damage is then dealt
@@ -330,7 +330,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   badge's spell, as `AtTurnStart` does (R49).
 - **R162. Fired after the hit's damage, from the outcomes `_after_attack`
   already gets** (`badge_hit_firings(outcome, row_of)`, in
-  `Combat/Effects/triggers.py`), not from `_before_hit`'s `HIT_BY` pass:
+  `combat/effects/triggers.py`), not from `_before_hit`'s `HIT_BY` pass:
   it answers nothing about the hit, so it needs no modal question before
   the damage. `TurnPanelMixin._hit_firings` puts them beside
   `outcome_firings`' for both the per-hit AUTO pass (R156) and the end of
@@ -437,7 +437,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   character)` beside `movement()`, and `TRAIT_MODIFIERS` for stat-block
   traits by name, so the 61 generated Magic Resistances count as the 13
   structured ones do (generated `monsters.py` can't carry a field). Both
-  in a new Qt-free `Combat/Effects/always_on.py`, which `modifiers_on`
+  in a new Qt-free `combat/effects/always_on.py`, which `modifiers_on`
   reads beside the conditions, cover and badges. Instead of Q68's two
   gates, `D20Mode` got four fields: `against_spells`, `against_conditions`,
   `concentration` (saving throws only) and `unless_conditions` (Danger
@@ -461,11 +461,11 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   tooltip (now refreshed as the Condition box changes), and the card's
   Concentration check ("DC 10 CON (+3, Advantage)"). The long-file
   ratchet (`tests/codebase/test_combat_ui_structure.py`) shaped where the code
-  went: `save_plan` moved to a new `Combat/Effects/roll_plans.py` (the
+  went: `save_plan` moved to a new `combat/effects/roll_plans.py` (the
   refactor plan's 9a name for it; the attack plan is still in
   `modifiers.py`), the dialog's two save-row helpers became one
   `_save_row`, and the dialog's, repeat and reroll saves call
-  `roll_effect_save` / `roll_repeat_save` in `Combat/Fight/saves.py`;
+  `roll_effect_save` / `roll_repeat_save` in `combat/fight/saves.py`;
   every long file is at or under its cap. Not built: Grappler, Improved
   Critical, Sunlight Sensitivity (its `when` would note every attack),
   magic armor (9.8). Tests: `tests/combat/effects/test_always_on_modifiers.py`.
@@ -476,7 +476,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   2 on every Extra Attack ("attack twice instead of once"), 3 and 4 on
   the Fighter's Two and Three Extra Attacks; the most any feature gives
   counts. A weapon row's cost and Times come from
-  `Combat/Fight/attack_action.py`'s `attack_action_cost`: the Action and
+  `combat/fight/attack_action.py`'s `attack_action_cost`: the Action and
   every attack while its owner's Action is unspent this turn, else no cost
   and one attack, the rest of an Attack action already begun (the old
   `acted` rule, which already made later attacks free). The GM can still
@@ -519,7 +519,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   `_apply_row`, and `picked_effect` uses it: a Critical Hit's dice, and the
   hit's weapon's damage type for one left to choose ("the damage is the
   weapon's type"). `_picked_effect` and `_option_duration` moved, Qt-free,
-  to `Combat/Fight/picked.py` (the refactor plan's step 5.4 direction),
+  to `combat/fight/picked.py` (the refactor plan's step 5.4 direction),
   which took `conditions_mixin.py` under 1,000 lines and off
   `LONG_FILES`. The notes those triggers replace are gone; each keeps
   "picked by hand after a Critical Hit, roll the dice twice". The weapon
@@ -571,7 +571,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
 
 - **R175. Auras and Pack Tactics** (2026-11-26, step 9.4). An aura is
   `Feature.aura(character)`, returning Model's `Aura(radius_ft,
-  modifiers, owner_too)`. `Combat/Fight/auras.py`'s `aura_modifiers`
+  modifiers, owner_too)`. `combat/fight/auras.py`'s `aura_modifiers`
   gives a creature what its allies' auras give it: counted within the
   radius on the battle map, a `when` ("it's within 10 feet of Edmund") off
   it, nothing from an owner Incapacitated or dead ("The aura is inactive
@@ -763,14 +763,14 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   and a `when` the GM judges. "Or" is two gates. One field, not five on
   `CombatEffect`, because `_described_option` and `effect_options.py` were
   at their line caps: `EffectOption.gates` is one line, and the row's
-  notes moved to a new `Combat/Fight/row_notes.py` (`effect_notes`, with
+  notes moved to a new `combat/fight/row_notes.py` (`effect_notes`, with
   `regain_text` and `plus`), which took `_described_option` under 150
   lines (off `LONG_FUNCTIONS`) and the file's cap down to 2031.
   `NO_SAVE` wasn't planned: "an unwilling creature saves" (Enlarge/Reduce)
   is the opposite of an automatic success, since a willing target takes
   the effect, so `SaveResult.skipped` makes the log say "skips a DC 15
   Constitution save" and nothing answers it as a failure (no reroll, no
-  Legendary Resistance). Settled per target in `Combat/Fight/gates.py`
+  Legendary Resistance). Settled per target in `combat/fight/gates.py`
   (`gated_save`), fed through `SaveAgainst` (`gates`,
   `user_on_party_side`, `gate_label`) so the roll (`roll_save`) and the
   dialog's per-target save row (`save_reminder`) both see it; a mode or

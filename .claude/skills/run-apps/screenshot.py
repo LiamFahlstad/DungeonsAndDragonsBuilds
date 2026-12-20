@@ -89,11 +89,11 @@ def grab(app, widget, path: Path, size) -> None:
 
 def combat(args, out: Path) -> None:
     app = qt_app()
-    import Combat.Encounters.campaigns as Scenarios
-    from Combat.CombatUIQt import CombatAppQt
-    from Combat.CombatUIQt.styles import QSS
-    from Combat.Encounters.config import resolve_players
-    from Combat.Logs.encounter_log import prepare_log, scenario_log_path
+    import combat.encounters.campaigns as Scenarios
+    from combat.combat_ui_qt import CombatAppQt
+    from combat.combat_ui_qt.styles import QSS
+    from combat.encounters.config import resolve_players
+    from combat.logs.encounter_log import prepare_log, scenario_log_path
 
     if args.scenario and args.scenario not in Scenarios.SCENARIOS:
         sys.exit(
@@ -148,7 +148,7 @@ def combat(args, out: Path) -> None:
         suffix = "_arena" if args.arena else ""
         grab(app, ui._window, out / f"combat_{name}{suffix}.png", args.size)
         return
-    from Combat.CombatUIQt.player_view import PlayerViewWindow
+    from combat.combat_ui_qt.player_view import PlayerViewWindow
 
     ui.settings.limited_player_view = args.limited
     view = PlayerViewWindow(on_close=lambda: None)
@@ -161,8 +161,8 @@ def find_summon(ui, label: str):
     """(owner, feature, spec) of the first player in the window whose card
     menu has a "Summon <spec>" entry matching `label` ("Drake Companion" or
     "Summon Drake Companion", any case)."""
-    from Combat.CombatUIQt.summons_mixin import _summon_label
-    from Combat.Fight.summoning import feature_summons
+    from combat.combat_ui_qt.summons_mixin import _summon_label
+    from combat.fight.summoning import feature_summons
     from model.character import Character
 
     wanted = label.strip().lower().removeprefix("summon ").strip()

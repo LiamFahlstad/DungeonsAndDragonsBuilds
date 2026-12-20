@@ -209,9 +209,9 @@ __marimo__/
 # Files
 *.html
 # The player link's page is source, not a generated sheet.
-!Combat/CombatUIQt/player_page.html
+!combat/combat_ui_qt/player_page.html
 # The CR distributions report's template is source; the report it fills isn't.
-!Combat/Tools/monster_cr_distributions_template.html
+!combat/tools/monster_cr_distributions_template.html
 
 # Claude: share agents, skills, hooks and project settings; keep worktrees,
 # settings.local.json and other local state out
@@ -223,9 +223,9 @@ __marimo__/
 !.claude/agent-memory/
 
 # Campaign logs (encounter logs, player logs, restart backups and the
-# temporary files Combat/LogFiles.py writes first) belong to the local play
+# temporary files combat/LogFiles.py writes first) belong to the local play
 # session and are never committed.
-Combat/Campaigns/*/CombatLogs/
-Combat/Campaigns/*/PlayerLogs/
+combat/campaigns/*/CombatLogs/
+combat/campaigns/*/PlayerLogs/
 # Scratch output of CharacterContent/Features/FeatureGeneration/GenerateFeatures.py
 CharacterContent/Features/FeatureGeneration/Output.py

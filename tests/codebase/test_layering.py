@@ -45,10 +45,10 @@ LAYER_OF = {
     "CharacterContent": "content",
     # The monster catalog: stat blocks that builds use for wild shapes and
     # companions. Data, not the combat engine.
-    "Combat.Monsters": "creatures",
+    "combat.monsters": "creatures",
     "Builds": "builds",
     "presentation": "presentation",
-    "Combat": "combat",
+    "combat": "combat",
     # Entry points and tooling may import anything.
     "RunBuildGroups": "apps",
     "RunCharacterCreator": "apps",

@@ -1,4 +1,4 @@
-"""The party's allies (PartySpec.allies, Combat/Encounters/party_allies.py): set up with the
+"""The party's allies (PartySpec.allies, combat/encounters/party_allies.py): set up with the
 party in every encounter, tracked from fight to fight like the players, and
 the campaign a player log belongs to (Scenarios.pick_campaign)."""
 
@@ -8,26 +8,26 @@ from pathlib import Path
 import pytest
 from PyQt6.QtWidgets import QLineEdit, QPushButton
 
-import Combat.Encounters.party_allies as PartyAllies
-import Combat.Logs.player_log as PlayerLog
-import Combat.Encounters.campaigns as Scenarios
-from Combat.CombatUIQt import CombatAppQt
-from Combat.CombatUIQt.rest import short_rest_dialog
-from Combat.Definitions import Action
-from Combat.Effects.sides import is_party_ally
-from Combat.Effects.active_effects import new_effect
-from Combat.Encounters.config import (
+import combat.encounters.party_allies as PartyAllies
+import combat.logs.player_log as PlayerLog
+import combat.encounters.campaigns as Scenarios
+from combat.combat_ui_qt import CombatAppQt
+from combat.combat_ui_qt.rest import short_rest_dialog
+from combat.definitions import Action
+from combat.effects.sides import is_party_ally
+from combat.effects.active_effects import new_effect
+from combat.encounters.config import (
     CampaignSpec,
     CombatantSpec,
     EncounterSpec,
     PartySpec,
     validate,
 )
-from Combat.Logs.encounter_log import prepared_log
-from Combat.Fight.rebuild import Definitions, combatant_from_definition
-from Combat.Monsters.CR_0.monsters import Wolf
-from Combat.Monsters.CR_1.monsters import Tiger
-from Combat.Encounters.scenario import CombatScenario
+from combat.logs.encounter_log import prepared_log
+from combat.fight.rebuild import Definitions, combatant_from_definition
+from combat.monsters.cr_0.monsters import Wolf
+from combat.monsters.cr_1.monsters import Tiger
+from combat.encounters.scenario import CombatScenario
 from core.definitions import DamageType
 from tests._combat_ui import qapp
 
@@ -310,8 +310,8 @@ def test_between_encounters_and_a_short_rest_have_the_allies(tmp_path):
 # ---------------------------------------------------------------------------
 # Which campaign a player log belongs to
 
-TIME_LOOP_LOG = "Combat/Campaigns/TimeLoopPR/PlayerLogs/main_party.json"
-CURSE_LOG = "Combat/Campaigns/CurseOfTheLich/PlayerLogs/main_party.json"
+TIME_LOOP_LOG = "combat/campaigns/time_loop_pr/PlayerLogs/main_party.json"
+CURSE_LOG = "combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json"
 
 
 def test_a_player_log_picks_its_campaign():

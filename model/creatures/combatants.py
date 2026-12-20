@@ -1,6 +1,6 @@
 """A creature's stat block and its starting combat state: BasicCombatantData
 (hit points, AC, conditions, ...) and ExtendedCombatantData (the full monster
-stat block). Shared by the monster catalog (Combat/Monsters), summons and
+stat block). Shared by the monster catalog (combat/monsters), summons and
 wild shapes (CharacterContent) and the combat engine."""
 
 from dataclasses import dataclass
@@ -124,7 +124,7 @@ class BasicCombatantData:
     # the fight later (the encounters.py "hidden_from_players").
     hidden_from_players: bool = False
     # The character name of the player whose feature or spell summons it (a
-    # Drake Companion's Ranger), for a player's summon (Combat/Fight/summoning.py).
+    # Drake Companion's Ranger), for a player's summon (combat/fight/summoning.py).
     summon_of: Optional[str] = None
 
     def __attrs_post_init__(self):

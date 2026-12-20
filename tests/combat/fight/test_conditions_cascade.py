@@ -1,5 +1,5 @@
 """What gaining or losing a condition sets off, without the combat window
-(Combat/Fight/cascade.py, Notes/combat-ui-refactor-plan.md R34): logged
+(combat/fight/cascade.py, Notes/combat-ui-refactor-plan.md R34): logged
 through a RecordingLogger, asked through a ScriptedAsker, and what the
 window would redraw, say or save left in the Step's StepResult.
 
@@ -8,25 +8,25 @@ Druid's Wild Shape text (SourceTexts/ClassTexts/druid.txt)."""
 
 from functools import cache
 
-from Combat.Arena.grapples import GRAPPLER_KEY
-from Combat.Arena.movement import MOVED_KEY
-from Combat.Arena.arena import POSITION_KEY
-from Combat.Arena.speeds import ALTITUDE_KEY, MODE_KEY, SpeedMode
-from Combat.Definitions import Phase
-from Combat.Effects.active_effects import link_concentration
-from Combat.Fight.asker import ScriptedAsker
-from Combat.Fight.cascade import (
+from combat.arena.grapples import GRAPPLER_KEY
+from combat.arena.movement import MOVED_KEY
+from combat.arena.arena import POSITION_KEY
+from combat.arena.speeds import ALTITUDE_KEY, MODE_KEY, SpeedMode
+from combat.definitions import Phase
+from combat.effects.active_effects import link_concentration
+from combat.fight.asker import ScriptedAsker
+from combat.fight.cascade import (
     add_condition,
     heal_target,
     leave_wild_shape,
     remove_condition,
 )
-from Combat.Fight.fight import Fight
-from Combat.Fight.logger import RecordingLogger
-from Combat.Fight.spells import active_spell_record
-from Combat.Fight.step import Step
-from Combat.Fight.new_combatant import combatant_from_character
-from Combat.Fight.wild_shape import assume_form, current_form, form_badge
+from combat.fight.fight import Fight
+from combat.fight.logger import RecordingLogger
+from combat.fight.spells import active_spell_record
+from combat.fight.step import Step
+from combat.fight.new_combatant import combatant_from_character
+from combat.fight.wild_shape import assume_form, current_form, form_badge
 from tests._snapshot_helpers import build
 
 # Circle of the Moon Druid 3 (Wild Shape costs a Bonus Action).

@@ -4,10 +4,10 @@ to the window is documented for the GM, and a documented one exists."""
 
 import re
 
-from Combat.CombatUIQt.shortcuts import SHORTCUTS
+from combat.combat_ui_qt.shortcuts import SHORTCUTS
 from tests._paths import REPO_ROOT
 
-DOC = REPO_ROOT / "Combat/CombatUIQt/KEYBOARD_SHORTCUTS.md"
+DOC = REPO_ROOT / "combat/combat_ui_qt/KEYBOARD_SHORTCUTS.md"
 # How the doc writes a key that QKeySequence spells otherwise.
 _DOC_NAMES = {
     "Escape": "Esc",

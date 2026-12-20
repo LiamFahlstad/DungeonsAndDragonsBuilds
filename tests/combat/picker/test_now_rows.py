@@ -21,8 +21,8 @@ from CharacterContent.Features.SubClassFeatures.Monk.MonkElementsFeatures import
     ElementalAttunement,
 )
 from CharacterContent.Spells.SpellFactory import SpellFactory
-from Combat.Definitions import ActionCost
-from Combat.Fight.picker.spell_rows import spell_options
+from combat.definitions import ActionCost
+from combat.fight.picker.spell_rows import spell_options
 from core.definitions import Ability
 from model.content.action_type import ActionType
 from model.content.combat_effect import CombatPush, EffectRoll

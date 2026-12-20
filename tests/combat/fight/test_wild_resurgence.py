@@ -1,19 +1,19 @@
 """Wild Resurgence (Druid 5) in a fight: "Once on each of your turns, if you
 have no uses of Wild Shape left, you can give yourself one use by expending
 a spell slot (no action required)." Its picker row gives the use back
-(Combat/Fight/effects_given.py's regain_feature_uses); the slot is spent by
+(combat/fight/effects_given.py's regain_feature_uses); the slot is spent by
 hand."""
 
-from Combat.Definitions import Phase
-from Combat.Fight.asker import ScriptedAsker
-from Combat.Fight.picker.effect_options import effect_options
-from Combat.Fight.saves import EffectOption
-from Combat.Fight.effects_given import regain_feature_uses
-from Combat.Fight.fight import Fight
-from Combat.Fight.logger import RecordingLogger
-from Combat.Fight.new_combatant import combatant_from_character
-from Combat.Fight.step import Step
-from Combat.Fight.wild_shape import wild_shape_feature, wild_shape_uses_left
+from combat.definitions import Phase
+from combat.fight.asker import ScriptedAsker
+from combat.fight.picker.effect_options import effect_options
+from combat.fight.saves import EffectOption
+from combat.fight.effects_given import regain_feature_uses
+from combat.fight.fight import Fight
+from combat.fight.logger import RecordingLogger
+from combat.fight.new_combatant import combatant_from_character
+from combat.fight.step import Step
+from combat.fight.wild_shape import wild_shape_feature, wild_shape_uses_left
 from tests._snapshot_helpers import build
 
 # Circle of the Land Druid 20.

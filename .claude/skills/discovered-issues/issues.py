@@ -8,7 +8,7 @@ writes to the same file as everyone else instead of a copy that would conflict o
     python .claude/skills/discovered-issues/issues.py list [--status open] [--grep TEXT]
     python .claude/skills/discovered-issues/issues.py show DI-004
     python .claude/skills/discovered-issues/issues.py add --title "..." --area combat-simulator \\
-        --where "Combat/CombatUIQt/damage_mixin.py:456" --by rules-checker --details "..."
+        --where "combat/combat_ui_qt/damage_mixin.py:456" --by rules-checker --details "..."
     python .claude/skills/discovered-issues/issues.py update DI-004 --status fixed \\
         --commit 03bcecb0 --by combat-simulator --note "Temp HP now keep the higher value"
 

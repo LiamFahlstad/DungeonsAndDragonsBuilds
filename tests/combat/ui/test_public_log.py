@@ -4,8 +4,8 @@ players may read at all; this covers how what they may read is put."""
 
 import json
 
-from Combat.Fight.public_log import public_log_rounds
-from Combat.Definitions import Action
+from combat.fight.public_log import public_log_rounds
+from combat.definitions import Action
 
 PIRATE = "Pirate"
 BOSS = "Goblin Boss 2 (Goblin Boss)"

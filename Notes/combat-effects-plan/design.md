@@ -61,15 +61,15 @@ should be filled in **by one model, through one code path**, so that:
 ## The design as built
 
 **Where the code lives now** ([combat-ui-refactor-plan.md](../combat-ui-refactor-plan.md),
-2026-11-22 to 24). The fight's rules are leaving `Combat/CombatUIQt/`'s
-mixins for the Qt-free `Combat/Fight/`: the picker (`picker/`),
+2026-11-22 to 24). The fight's rules are leaving `combat/combat_ui_qt/`'s
+mixins for the Qt-free `combat/fight/`: the picker (`picker/`),
 damage (`damage.py`), Hit Points and Death Saving Throws (`health.py`),
 attack rolls (`attacks.py`), slots and recipients (`spells.py`), gaining
 and losing a condition (`conditions.py`) and what it sets off: ending
 Concentration, Bloodied, healing, leaving Wild Shape (`cascade.py`, run on
 a `Step`), the turn order (`fight.py`), the log (`log.py`), resources
 (`resources.py`) and what players know (`player_knowledge.py`). The Use /
-Cast dialog is `Combat/CombatUIQt/use_cast/dialog.py`, with its Qt-free
+Cast dialog is `combat/combat_ui_qt/use_cast/dialog.py`, with its Qt-free
 form reading in `use_cast/form.py`. A window method named in the
 Revisions below (`_add_condition_to`, `_remove_condition_from`,
 `_heal_target`, `_end_concentration_spells`, ...) mostly still exists as a
@@ -77,7 +77,7 @@ wrapper of the same name that calls the core (that plan's Decision 2), so
 a search for the name still finds it. The Use / Cast apply path
 (`_apply_row`, `_apply_effect_to_targets`, `_give_badge_modifiers`) and
 the triggers are what that plan moves next. Until it's done, a step here
-that edits `Combat/CombatUIQt/` or `Combat/Fight/` checks that plan's
+that edits `combat/combat_ui_qt/` or `combat/fight/` checks that plan's
 Status first: two changes never edit one file at once.
 
 ### The model (`model/content/combat_effect.py`)
@@ -122,7 +122,7 @@ Dice(1, Die.D8) + 4 == Dice.parse("1d8 + 4")   # was with_bonus("1d8", 4), remov
 "Alarm": []
 ```
 
-### The picker (`Combat/Fight/picker/`)
+### The picker (`combat/fight/picker/`)
 
 - `spell_options(spell, char)`: `None` → the text reading; `[]` → a row that
   only spends the cast; else one row per effect. Every spell row carries
@@ -142,7 +142,7 @@ Dice(1, Die.D8) + 4 == Dice.parse("1d8 + 4")   # was with_bonus("1d8", 4), remov
   more (1d8 more per slot level above 1). Add it for those targets.").
 - A monster's spells: a row per way to cast each (`_monster_spell_options`).
 
-### The dialog (`Combat/CombatUIQt/use_cast/dialog.py`, applied through `conditions_mixin.py`)
+### The dialog (`combat/combat_ui_qt/use_cast/dialog.py`, applied through `conditions_mixin.py`)
 
 - **Condition box:** "Frightened + Incapacitated" gives both; each is matched
   to a rules condition by name. One repeat-save entry per effect holds the

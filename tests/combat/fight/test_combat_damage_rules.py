@@ -24,10 +24,10 @@ from functools import cache
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox, QPushButton
 
-from Combat.Encounters.basic_stat_blocks import Pirate
-from Combat.CombatUIQt import CombatAppQt
-from Combat.Monsters.CR_0.monsters import DraconicSpirit
-from Combat.Monsters.CR_1.monsters import Tiger
+from combat.encounters.basic_stat_blocks import Pirate
+from combat.combat_ui_qt import CombatAppQt
+from combat.monsters.cr_0.monsters import DraconicSpirit
+from combat.monsters.cr_1.monsters import Tiger
 from core.definitions import DamageType
 from model.creatures.combatants import DamageTypeEntry
 from tests._combat_ui import make_ui

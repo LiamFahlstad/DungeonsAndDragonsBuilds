@@ -21,8 +21,8 @@ from CharacterContent.Items.Weapons.Magic import MarksmansLongbow
 from CharacterContent.Items.Weapons.MartialMelee import Glaive, Longsword
 from CharacterContent.Items.Weapons.Ranged import Longbow
 from CharacterContent.Items.Weapons.SimpleMelee import Dagger
-from Combat.Arena.arena import ArenaSettings
-from Combat.Arena.ranges import (
+from combat.arena.arena import ArenaSettings
+from combat.arena.ranges import (
     NO_RANGE_CHECK,
     AttackRange,
     check_attack_range,
@@ -30,11 +30,11 @@ from Combat.Arena.ranges import (
     spell_range_warning,
     weapon_range,
 )
-from Combat.Fight.monster_actions import monster_action_range
-from Combat.Effects.roll_plans import attack_plan
-from Combat.Fight.monster_actions import parse_action
-from Combat.Effects.sight import NO_SIGHT
-from Combat.Fight.monster_effect_text import read_distances, read_effects
+from combat.fight.monster_actions import monster_action_range
+from combat.effects.roll_plans import attack_plan
+from combat.fight.monster_actions import parse_action
+from combat.effects.sight import NO_SIGHT
+from combat.fight.monster_effect_text import read_distances, read_effects
 from core.definitions import Ability, CreatureSize, DamageType
 from model.content.combat_effect import CombatDamage, CombatEffect, EffectRoll
 from model.content.combat_modifiers import AttackKind
@@ -45,7 +45,7 @@ from model.creatures.monster_abilities import (
     MonsterAbility,
     RangedAttack,
 )
-from Combat.Effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
+from combat.effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
 
 BOW = AttackRange(normal_ft=150, long_ft=600, what="Longbow")
 SWORD = AttackRange(reach_ft=5, what="Longsword")

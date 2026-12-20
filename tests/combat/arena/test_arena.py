@@ -1,15 +1,15 @@
-"""The battle map's state (Combat/Arena/arena.py), on plain combatant dicts:
+"""The battle map's state (combat/arena/arena.py), on plain combatant dicts:
 footprints, distances between creatures, the reach of a move and where new
 tokens go."""
 
 from typing import Any
 
-from Combat.Arena.arena import ArenaSettings, distance_ft, footprint, occupied
-from Combat.Arena.placement import place_beside, place_new, place_summons
-from Combat.Arena.walking import reachable
-from Combat.Arena.movement import walking_speed_ft
-from Combat.Arena.geometry import Cell
-from Combat.Effects.active_effects import give_modifiers
+from combat.arena.arena import ArenaSettings, distance_ft, footprint, occupied
+from combat.arena.placement import place_beside, place_new, place_summons
+from combat.arena.walking import reachable
+from combat.arena.movement import walking_speed_ft
+from combat.arena.geometry import Cell
+from combat.effects.active_effects import give_modifiers
 from core.definitions import CreatureSize
 from model.content.combat_modifiers import Size, Speed
 
@@ -281,9 +281,9 @@ def test_summons_come_out_beside_owners_on_the_map():
 
 
 def test_a_move_costs_the_cheapest_walk():
-    from Combat.Arena.walking import move_cost
-    from Combat.Arena.movement import remaining_ft
-    from Combat.Arena.arena import straight_ft
+    from combat.arena.walking import move_cost
+    from combat.arena.movement import remaining_ft
+    from combat.arena.arena import straight_ft
 
     corridor = ArenaSettings(width=10, height=3)
     fighter = _player("Fighter", (0, 1))
@@ -298,7 +298,7 @@ def test_a_move_costs_the_cheapest_walk():
 
 
 def test_a_cell_counts_from_the_nearest_cell_of_a_creature():
-    from Combat.Arena.arena import distance_to_cell_ft
+    from combat.arena.arena import distance_to_cell_ft
 
     ogre = _monster("Ogre", (5, 5), "Large")  # covers (5..6, 5..6)
     assert distance_to_cell_ft(ogre, Cell(8, 6), SETTINGS) == 10

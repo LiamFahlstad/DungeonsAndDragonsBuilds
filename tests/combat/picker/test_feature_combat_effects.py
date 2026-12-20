@@ -36,11 +36,11 @@ from Builds.Characters.Y2024_Ranger_Drakewarden_Hanna import (
 from CharacterContent.Features.SubClassFeatures.Artificer.ArtificerReanimatorFeatures import (
     ReanimatorSkillSet,
 )
-from Combat.Encounters.campaigns import TIME_LOOP_PR
-from Combat.Fight.picker.effect_options import effect_options
-from Combat.Fight.picker.feature_rows import feature_options
-from Combat.Fight.saves import AmountKind
-from Combat.Fight.new_combatant import combatant_from_character
+from combat.encounters.campaigns import TIME_LOOP_PR
+from combat.fight.picker.effect_options import effect_options
+from combat.fight.picker.feature_rows import feature_options
+from combat.fight.saves import AmountKind
+from combat.fight.new_combatant import combatant_from_character
 from core.definitions import Ability, CharacterClass, DamageType
 from model.content.combat_effect import (
     CombatCondition,
@@ -53,7 +53,7 @@ from model.content.combat_effect import (
 )
 from model.content.combat_adjustments import AddNote, Adjustment, Applies
 from model.content.feature import ActionType, Feature, FeatureActivation, RegainedOn
-from Combat.Effects.active_effects import UntilTurn
+from combat.effects.active_effects import UntilTurn
 
 HOUR = 60 * 60
 
@@ -626,7 +626,7 @@ def test_paladins_smite_counts_its_one_free_casting():
     from CharacterContent.Features.ClassFeatures.Paladin.PaladinFeatures import (
         PaladinsSmite,
     )
-    from Combat.Fight.resources import feature_lack
+    from combat.fight.resources import feature_lack
 
     uses = PaladinsSmite().uses
     assert uses is not None

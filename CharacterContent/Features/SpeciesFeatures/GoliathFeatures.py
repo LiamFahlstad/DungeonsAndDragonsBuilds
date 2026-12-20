@@ -259,7 +259,7 @@ class GiantAncestry(Feature):
 
     def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
         # "When you hit a target with an attack roll and deal damage to it,
-        # you can ...": asked as the hit lands (Combat/Effects/triggers.py).
+        # you can ...": asked as the hit lands (combat/effects/triggers.py).
         on_hit = CombatTrigger(TriggerEvent.HIT, needs_damage=True)
         effect = {
             GiantAncestryType.CLOUD_GIANT: CombatEffect(

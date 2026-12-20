@@ -1,5 +1,5 @@
 """Grapples on the battle map, on plain combatant dicts
-(Notes/combat-arena-plan.md step 22; Combat/Arena/arena.py and
+(Notes/combat-arena-plan.md step 22; combat/arena/arena.py and
 grapples.py).
 
 Rules Glossary, Grappled: "The grappler can drag or carry you when it
@@ -12,7 +12,7 @@ from core.definitions import CreatureSize
 from model.content.combat_effect import CombatEffect, EffectRoll
 from model.creatures.monster_abilities import MonsterAbility
 
-from Combat.Arena.grapples import (
+from combat.arena.grapples import (
     GRAPPLER_KEY,
     drag_costs_extra,
     drags_at_a_cost,
@@ -20,11 +20,11 @@ from Combat.Arena.grapples import (
     grappled_by,
     grappler_of,
 )
-from Combat.Arena.arena import ArenaSettings
-from Combat.Arena.walking import reachable
-from Combat.Arena.geometry import Cell
-from Combat.Arena.grapples import dragged_to, stretched
-from Combat.Arena.terrain import Ground, Spot
+from combat.arena.arena import ArenaSettings
+from combat.arena.walking import reachable
+from combat.arena.geometry import Cell
+from combat.arena.grapples import dragged_to, stretched
+from combat.arena.terrain import Ground, Spot
 
 
 def _char(name: str, col: int | None, row: int = 5, **extra) -> dict:

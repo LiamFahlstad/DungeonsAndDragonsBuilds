@@ -1,5 +1,5 @@
 """What a lasting effect does as a turn starts or ends (Notes/combat-effects-plan/,
-step 3.5): AtTurnStart and AtTurnEnd, as data, as Combat/Effects/triggers.py
+step 3.5): AtTurnStart and AtTurnEnd, as data, as combat/effects/triggers.py
 finds them, and in the combat window.
 
 Expected values come from the two spells' text. Heroism: "Until the spell
@@ -30,15 +30,15 @@ from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
 from CharacterContent.Spells.SpellFactory import SpellFactory
-from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
-from Combat.Encounters.party_allies import mark
-from Combat.Fight.picker.spell_rows import spell_options
-from Combat.Fight.picker.trigger_rows import trigger_option
-from Combat.Fight.saves import AmountKind
-from Combat.Effects.active_effects import find_effect, give_modifiers, note_origin
-from Combat.Effects.defenses import immune_to_condition
-from Combat.Effects.sides import on_party_side
-from Combat.Effects.triggers import turn_firings
+from combat.encounters.basic_stat_blocks import Pirate, Tiger
+from combat.encounters.party_allies import mark
+from combat.fight.picker.spell_rows import spell_options
+from combat.fight.picker.trigger_rows import trigger_option
+from combat.fight.saves import AmountKind
+from combat.effects.active_effects import find_effect, give_modifiers, note_origin
+from combat.effects.defenses import immune_to_condition
+from combat.effects.sides import on_party_side
+from combat.effects.triggers import turn_firings
 from model.content.combat_effect import CombatHitPoints
 from model.content.combat_modifiers import (
     AtTurnEnd,

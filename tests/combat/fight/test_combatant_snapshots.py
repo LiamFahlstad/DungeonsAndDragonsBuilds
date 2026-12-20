@@ -1,4 +1,4 @@
-"""What the combat UI shows for every build (Combat/Fight/new_combatant.py),
+"""What the combat UI shows for every build (combat/fight/new_combatant.py),
 against tests/snapshots/combatants.json.
 
 The snapshot keeps the dict's plain values (the objects under "_..." keys
@@ -13,8 +13,8 @@ import json
 
 import pytest
 
-from Combat.Logs.encounter_log import LogJSONEncoder
-from Combat.Fight.new_combatant import combatant_from_character, weapon_summary
+from combat.logs.encounter_log import LogJSONEncoder
+from combat.fight.new_combatant import combatant_from_character, weapon_summary
 from tests._snapshot_helpers import (
     BUILD_PARAMS,
     SNAPSHOT_DIR,

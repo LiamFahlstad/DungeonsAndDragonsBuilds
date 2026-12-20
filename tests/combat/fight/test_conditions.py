@@ -1,14 +1,14 @@
 """Gaining and losing a condition without the combat window
-(Combat/Fight/conditions.py, Notes/combat-ui-refactor-plan.md step 5.3).
+(combat/fight/conditions.py, Notes/combat-ui-refactor-plan.md step 5.3).
 
 A condition doesn't stack with itself (Rules Glossary, Conditions: "a
 condition doesn't get more severe if you have it more than once"), so
 gaining one you have changes nothing; Grappled names its grappler."""
 
-from Combat.Arena.grapples import GRAPPLER_KEY
-from Combat.Effects.active_effects import effect_for, find_effect, give_modifiers
-from Combat.Effects.stats_in_use import hit_point_maximum
-from Combat.Fight.conditions import gain_condition, lose_condition
+from combat.arena.grapples import GRAPPLER_KEY
+from combat.effects.active_effects import effect_for, find_effect, give_modifiers
+from combat.effects.stats_in_use import hit_point_maximum
+from combat.fight.conditions import gain_condition, lose_condition
 from model.content.combat_modifiers import HitPointMaximum
 
 

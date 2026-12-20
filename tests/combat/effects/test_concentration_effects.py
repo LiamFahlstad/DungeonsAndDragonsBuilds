@@ -15,8 +15,8 @@ import pytest
 from PyQt6.QtWidgets import QMessageBox
 
 from CharacterContent.Spells.SpellFactory import SpellFactory
-from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
-from Combat.Effects.active_effects import (
+from combat.encounters.basic_stat_blocks import Pirate, Tiger
+from combat.effects.active_effects import (
     SPELL,
     describe,
     find_effect,
@@ -24,12 +24,12 @@ from Combat.Effects.active_effects import (
     link_concentration,
     unlink_concentration,
 )
-from Combat.Effects.modifiers import modifiers_on
-from Combat.Effects.roll_plans import RollBonus, save_plan
+from combat.effects.modifiers import modifiers_on
+from combat.effects.roll_plans import RollBonus, save_plan
 from core.definitions import Ability, Die
 from core.dice import Dice
 from tests._combat_ui import make_ui
-from Combat.Effects.roll_modes import NEUTRAL
+from combat.effects.roll_modes import NEUTRAL
 
 
 def _named(combatant, name: str):

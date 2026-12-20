@@ -58,19 +58,19 @@ from CharacterContent.Items import Weapons
 from CharacterContent.Items.Weapons.Magic import HalflingssTrick
 from CharacterContent.Spells.SpellClasses.Cantrips import ViciousMockery
 from CharacterContent.Spells.SpellClasses.Level1 import GuidingBolt
-from Combat.Fight.attack_rolls import parse_attack_roll
-from Combat.Fight.picked import picked_effect as _picked_effect
-from Combat.Fight.monster_actions import parse_action
-from Combat.Fight.picker.effect_options import ATTACKS, effect_options
-from Combat.Fight.picker.trigger_rows import triggered_rows
-from Combat.Effects.active_effects import find_effect
-from Combat.Effects.firings import TriggerChoice, TriggerMode
-from Combat.Effects.outcomes import AttackOutcome
-from Combat.Effects.roll_plans import attack_plan, used_up_by_attack
-from Combat.Effects.stats_in_use import speed_in_use
-from Combat.Effects.triggers import outcome_firings
-from Combat.Monsters.CR_2.monsters import Ogre
-from Combat.Monsters.CR_5.monsters import HillGiant
+from combat.fight.attack_rolls import parse_attack_roll
+from combat.fight.picked import picked_effect as _picked_effect
+from combat.fight.monster_actions import parse_action
+from combat.fight.picker.effect_options import ATTACKS, effect_options
+from combat.fight.picker.trigger_rows import triggered_rows
+from combat.effects.active_effects import find_effect
+from combat.effects.firings import TriggerChoice, TriggerMode
+from combat.effects.outcomes import AttackOutcome
+from combat.effects.roll_plans import attack_plan, used_up_by_attack
+from combat.effects.stats_in_use import speed_in_use
+from combat.effects.triggers import outcome_firings
+from combat.monsters.cr_2.monsters import Ogre
+from combat.monsters.cr_5.monsters import HillGiant
 from core.definitions import Ability, Condition, CreatureSize, DamageType
 from core.weapons import WeaponMastery
 from model.content.combat_effect import (
@@ -97,7 +97,7 @@ from model.content.weapon_mastery_effects import (
     mastery_note,
 )
 from tests._combat_ui import make_ui
-from Combat.Effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
+from combat.effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
 
 # ---------------------------------------------------------------------------
 # As data

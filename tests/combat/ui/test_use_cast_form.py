@@ -1,5 +1,5 @@
 """The Use / Cast dialog's readers of rolls typed at the table, and its Times
-copies (Combat/CombatUIQt/use_cast/form.py), without Qt.
+copies (combat/combat_ui_qt/use_cast/form.py), without Qt.
 
 What a GM types is read the way the dialog's hint says: one roll per time,
 comma separated, a blank one rolled; a save total, not a natural roll; an
@@ -9,12 +9,12 @@ from dataclasses import replace
 
 import pytest
 
-from Combat.Definitions import ActionCost
+from combat.definitions import ActionCost
 from core.definitions import Ability
-from Combat.Fight.attack_rolls import AttackRoll
+from combat.fight.attack_rolls import AttackRoll
 from model.content.combat_effect import EffectRoll
-from Combat.Fight.saves import CustomEffect, AmountKind
-from Combat.CombatUIQt.use_cast.form import (
+from combat.fight.saves import CustomEffect, AmountKind
+from combat.combat_ui_qt.use_cast.form import (
     FormError,
     nth,
     read_or_say,
@@ -148,8 +148,8 @@ def test_healing_copies_heal_and_deal_nothing():
 
 # ---- Apply: the form read, checked and built into an effect (step 3d) ----
 
-from Combat.Fight.saves import EffectOption, OptionKind
-from Combat.CombatUIQt.use_cast.form import (  # noqa: E402
+from combat.fight.saves import EffectOption, OptionKind
+from combat.combat_ui_qt.use_cast.form import (  # noqa: E402
     Amount,
     FormValues,
     TypedRolls,
@@ -289,8 +289,8 @@ def test_temporary_hit_points_go_to_temp_hp():
 
 # ---- Damage only some targets take (CombatDamage.when: Divine Smite) ----
 
-from Combat.Fight.saves import ConditionalDamage  # noqa: E402
-from Combat.CombatUIQt.use_cast.form import roll_conditional  # noqa: E402
+from combat.fight.saves import ConditionalDamage  # noqa: E402
+from combat.combat_ui_qt.use_cast.form import roll_conditional  # noqa: E402
 
 # Divine Smite's "1d8 Radiant more if the target is a Fiend or an Undead",
 # ticked for the target keyed 2.

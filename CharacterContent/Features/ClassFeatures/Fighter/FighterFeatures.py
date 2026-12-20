@@ -166,7 +166,7 @@ class ActionSurge(Feature):
         )
 
     # "On your turn, you can take one additional action": using it gives back
-    # the turn's Action (Combat/Fight/attack_action.py).
+    # the turn's Action (combat/fight/attack_action.py).
     gives_actions = ("Action",)
 
     def combat_effects(self, character: CharacterView) -> list[CombatEffect]:

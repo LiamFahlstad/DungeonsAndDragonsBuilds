@@ -52,12 +52,12 @@ from CharacterContent.Spells.SpellFactory import (
     DataSpell,
     SpellFactory,
 )  # noqa: E402
-from Combat.Fight.picker.effect_text import (  # noqa: E402
+from combat.fight.picker.effect_text import (  # noqa: E402
     CANTRIP_STEP,
     read_effect_text,
     upcast_dice,
 )
-from Combat.Fight.picker.spell_rows import spell_option  # noqa: E402
+from combat.fight.picker.spell_rows import spell_option  # noqa: E402
 from core.definitions import Ability, Condition  # noqa: E402
 from model.content.combat_adjustments import Adjustment  # noqa: E402
 from model.content.combat_effect import CombatEffect  # noqa: E402
@@ -118,7 +118,7 @@ def effect_problems(name: str, effects: list[CombatEffect], spell) -> list[str]:
 
 def campaign_names() -> list[str]:
     """The campaigns that have a party."""
-    from Combat.Encounters.campaigns import CAMPAIGNS
+    from combat.encounters.campaigns import CAMPAIGNS
 
     return sorted(n for n, c in CAMPAIGNS.items() if c.config is not None)
 
@@ -129,8 +129,8 @@ _PARTIES: dict[str, list[dict]] = {}
 def campaign_party(campaign_name: str) -> list[dict]:
     """The campaign's party members, as the combat UI's combatants (built
     once per run)."""
-    from Combat.Fight.new_combatant import combatant_from_character
-    from Combat.Encounters.campaigns import CAMPAIGNS
+    from combat.fight.new_combatant import combatant_from_character
+    from combat.encounters.campaigns import CAMPAIGNS
 
     if campaign_name not in _PARTIES:
         campaign = CAMPAIGNS.get(campaign_name)

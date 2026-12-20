@@ -31,7 +31,7 @@ from CharacterContent.Features.SubClassFeatures.Wizard.WizardEvokerFeatures impo
 from CharacterContent.Spells.SpellFactory import ClassSpell
 from core.definitions import Ability, Condition, DamageType
 from model.content.action_type import ActionType
-from Combat.Fight.picker.feature_rows import feature_options
+from combat.fight.picker.feature_rows import feature_options
 from model.content.combat_adjustments import (
     PARENT,
     AddDamage,
@@ -340,7 +340,7 @@ def _wei():
     from Builds.Examples.Y2024_Monk_OpenHand_WeiStonefist import (
         Y2024MonkOpenHandWeiStonefistCharacterBuilder,
     )
-    from Combat.Fight.new_combatant import combatant_from_character
+    from combat.fight.new_combatant import combatant_from_character
 
     return combatant_from_character(
         Y2024MonkOpenHandWeiStonefistCharacterBuilder().build()

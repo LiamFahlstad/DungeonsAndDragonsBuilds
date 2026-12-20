@@ -29,18 +29,18 @@ from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
 from Builds.Characters.Y2024_Rogue_Assassin_LysandraNightblade import (
     Y2024RogueAssassinLysandraNightbladeCharacterBuilder as Lysandra,
 )
-from Combat.Arena.movement import DASHES_KEY, MOVED_KEY, movement_ft, remaining_ft
-from Combat.Arena.arena import POSITION_KEY
-from Combat.Arena.reach import opportunity_attackers, reach_ft
-from Combat.Arena.geometry import Cell
-from Combat.Encounters.basic_stat_blocks import Tiger
-from Combat.Fight.picker.effect_options import STANDARD_ACTIONS, effect_options
-from Combat.Fight.picker.feature_rows import feature_options
-from Combat.Fight.saves import OptionKind
-from Combat.Effects.roll_plans import attack_plan, save_plan
-from Combat.Fight.new_combatant import combatant_from_character
-from Combat.Logs.encounter_log import TURN_PREFIX
-from Combat.Logs.player_log import is_round_key
+from combat.arena.movement import DASHES_KEY, MOVED_KEY, movement_ft, remaining_ft
+from combat.arena.arena import POSITION_KEY
+from combat.arena.reach import opportunity_attackers, reach_ft
+from combat.arena.geometry import Cell
+from combat.encounters.basic_stat_blocks import Tiger
+from combat.fight.picker.effect_options import STANDARD_ACTIONS, effect_options
+from combat.fight.picker.feature_rows import feature_options
+from combat.fight.saves import OptionKind
+from combat.effects.roll_plans import attack_plan, save_plan
+from combat.fight.new_combatant import combatant_from_character
+from combat.logs.encounter_log import TURN_PREFIX
+from combat.logs.player_log import is_round_key
 from model.content.standard_actions import HIDDEN, STANDARD_ACTION_RULES, take_actions
 from model.content.standard_action import StandardAction
 from CharacterContent.Features.CharacterFeats.EpicBoon import BoonOfSpeed
@@ -66,7 +66,7 @@ from CharacterContent.Features.SubClassFeatures2014.Monk.MonkDrunkenMasterFeatur
 from core.definitions import Ability, DamageType
 from model.content.combat_triggers import TriggerEvent
 from tests._combat_ui import make_ui, open_dialog
-from Combat.Effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
+from combat.effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
 
 
 @pytest.fixture(autouse=True)

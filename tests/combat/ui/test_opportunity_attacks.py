@@ -11,12 +11,12 @@ from PyQt6.QtWidgets import QComboBox, QPushButton, QTreeWidget
 from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
-from Combat.Arena.arena import POSITION_KEY
-from Combat.Arena.geometry import Cell
-from Combat.Monsters.CR_1.monsters import Tiger
-from Combat.Fight.picker.effect_options import opportunity_attack_row
-from Combat.Effects.firings import OpportunityAttack
-from Combat.Fight.new_combatant import combatant_from_character
+from combat.arena.arena import POSITION_KEY
+from combat.arena.geometry import Cell
+from combat.monsters.cr_1.monsters import Tiger
+from combat.fight.picker.effect_options import opportunity_attack_row
+from combat.effects.firings import OpportunityAttack
+from combat.fight.new_combatant import combatant_from_character
 from model.content.standard_action import StandardAction
 from tests._combat_ui import make_ui, open_dialog
 from tests._combat_ui import described

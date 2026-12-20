@@ -1,4 +1,4 @@
-"""Encounter difficulty (Combat/Encounters/difficulty.py) under the 2024 rules.
+"""Encounter difficulty (combat/encounters/difficulty.py) under the 2024 rules.
 
 Expected values come from the 2024 tables, worked by hand:
 
@@ -17,8 +17,8 @@ Expected values come from the 2024 tables, worked by hand:
 
 import pytest
 
-from Combat.Encounters.basic_stat_blocks import Priest
-from Combat.Encounters.difficulty import (
+from combat.encounters.basic_stat_blocks import Priest
+from combat.encounters.difficulty import (
     Difficulty,
     PartyThresholds,
     classify_difficulty,
@@ -26,7 +26,7 @@ from Combat.Encounters.difficulty import (
     evaluate_encounter_combatants,
     party_thresholds,
 )
-from Combat.Monsters.CR_0.monsters import GoblinWarrior, Wolf
+from combat.monsters.cr_0.monsters import GoblinWarrior, Wolf
 from core.rules import cr_to_xp
 
 

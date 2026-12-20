@@ -21,16 +21,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
-from Combat.Arena.geometry import Cell  # noqa: E402
-from Combat.Arena.maps import MapDesign, read_map, write_map  # noqa: E402
-from Combat.Arena.terrain import OBJECT_PRESETS, Ground, Light  # noqa: E402
+from combat.arena.geometry import Cell  # noqa: E402
+from combat.arena.maps import MapDesign, read_map, write_map  # noqa: E402
+from combat.arena.terrain import OBJECT_PRESETS, Ground, Light  # noqa: E402
 
 # The painter's code, and in shared files only the parts that are the painter's.
 FILES: dict[str, set[str] | None] = {
-    "Combat/Arena/terrain.py": None,
-    "Combat/Arena/maps.py": None,
-    "Combat/CombatUIQt/map_painter.py": None,
-    "Combat/Arena/arena.py": {
+    "combat/arena/terrain.py": None,
+    "combat/arena/maps.py": None,
+    "combat/combat_ui_qt/map_painter.py": None,
+    "combat/arena/arena.py": {
         "ArenaSettings",
         "standable",
         "height_of",
@@ -40,12 +40,12 @@ FILES: dict[str, set[str] | None] = {
         "distance_ft",
         "distance_to_cell_ft",
     },
-    "Combat/Arena/movement.py": {"has_climb_speed"},
-    "Combat/Arena/walking.py": {"reachable"},
-    "Combat/Arena/placement.py": {"fits_at"},
-    "Combat/Arena/geometry.py": {"between", "edges", "with_height"},
-    "Combat/CombatUIQt/arena_view.py": {"draw_terrain", "_draw_object", "show_rows"},
-    "Combat/CombatUIQt/arena_mixin.py": {
+    "combat/arena/movement.py": {"has_climb_speed"},
+    "combat/arena/walking.py": {"reachable"},
+    "combat/arena/placement.py": {"fits_at"},
+    "combat/arena/geometry.py": {"between", "edges", "with_height"},
+    "combat/combat_ui_qt/arena_view.py": {"draw_terrain", "_draw_object", "show_rows"},
+    "combat/combat_ui_qt/arena_mixin.py": {
         "_place_on_arena",
         "_distance_note",
         "_arena_distance",
@@ -53,10 +53,10 @@ FILES: dict[str, set[str] | None] = {
         "_remind_lasting_areas",
         "obscured_text",
     },
-    "Combat/Fight/moves.py": {"relocate", "hazards_under"},
-    "Combat/CombatUIQt/logging_mixin.py": {"_load_log_from_path"},
-    "Combat/CombatUIQt/undo.py": {"UndoPoint", "capture", "restore", "changed_since"},
-    "Combat/CombatUIQt/window_mixin.py": None,  # filtered by --grep only
+    "combat/fight/moves.py": {"relocate", "hazards_under"},
+    "combat/combat_ui_qt/logging_mixin.py": {"_load_log_from_path"},
+    "combat/combat_ui_qt/undo.py": {"UndoPoint", "capture", "restore", "changed_since"},
+    "combat/combat_ui_qt/window_mixin.py": None,  # filtered by --grep only
     "tests/combat/arena/test_terrain.py": None,
     "tests/combat/ui/arena/test_map_painter.py": None,
 }
@@ -106,7 +106,7 @@ def index(grep: str | None):
 
 
 def _map_files() -> list[Path]:
-    return sorted((ROOT / "Combat" / "Campaigns").glob("*/Maps/*.json"))
+    return sorted((ROOT / "combat" / "campaigns").glob("*/Maps/*.json"))
 
 
 def _resolve(target: str) -> Path:
@@ -118,7 +118,7 @@ def _resolve(target: str) -> Path:
         return found[0]
     if found:
         sys.exit(f"{target} is in several campaigns: {[str(p) for p in found]}")
-    campaigns = sorted((ROOT / "Combat" / "Campaigns").glob("*/encounters.py"))
+    campaigns = sorted((ROOT / "combat" / "campaigns").glob("*/encounters.py"))
     for config in campaigns:  # a new map for an encounter id that exists
         if re.search(rf'id="{re.escape(target)}"', config.read_text(encoding="utf-8")):
             return config.parent / "Maps" / f"{target}.json"

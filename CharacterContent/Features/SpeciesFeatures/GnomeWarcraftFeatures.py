@@ -178,7 +178,7 @@ class EmergencyFailSafe(Feature):
 
 
 class MechanicalNature(Feature):
-    # "Mechagnome Traits: Creature Type: Construct" in species.txt (Combat/Fight/gates.py reads it; DI-163).
+    # "Mechagnome Traits: Creature Type: Construct" in species.txt (combat/fight/gates.py reads it; DI-163).
     creature_type = CreatureType.CONSTRUCT
 
     def __init__(self):

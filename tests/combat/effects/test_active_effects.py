@@ -1,4 +1,4 @@
-"""Lasting effects on a combatant (Combat/Effects/active_effects.py): one
+"""Lasting effects on a combatant (combat/effects/active_effects.py): one
 char["active_effects"] list of plain dicts in place of the seven keys fight
 logs kept them in before, and those older logs still replaying the same."""
 
@@ -13,8 +13,8 @@ from core.definitions import Ability
 from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
-from Combat.Encounters.basic_stat_blocks import Tiger
-from Combat.Effects.active_effects import (
+from combat.encounters.basic_stat_blocks import Tiger
+from combat.effects.active_effects import (
     CUSTOM,
     FEATURE,
     KEY,
@@ -39,14 +39,14 @@ from Combat.Effects.active_effects import (
     timers,
     upgrade_old_keys,
 )
-from Combat.Fight.saves import CustomEffect
-from Combat.Definitions import Action
-from Combat.Logs.encounter_log import PLAYER_FIGHT_STATE_KEY
-from Combat.Logs.player_log import is_round_key
-from Combat.Encounters.scenario import CombatScenario
+from combat.fight.saves import CustomEffect
+from combat.definitions import Action
+from combat.logs.encounter_log import PLAYER_FIGHT_STATE_KEY
+from combat.logs.player_log import is_round_key
+from combat.encounters.scenario import CombatScenario
 from tests._combat_ui import _ENCOUNTERS, make_ui
-from Combat.Effects.roll_modes import NEUTRAL
-from Combat.Effects.active_effects import ForSeconds, UntilTurn
+from combat.effects.roll_modes import NEUTRAL
+from combat.effects.active_effects import ForSeconds, UntilTurn
 from model.content.combat_effect import TurnEdge, TurnOf
 
 SAVE = {

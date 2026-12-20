@@ -9,7 +9,7 @@ A D&D 5e (2024 rules) character engine that renders HTML character sheets, plus 
 ./format.sh                                # Black
 ./typecheck.sh [folder]                    # pyright
 python RunCharacterCreator.py [--example]  # build every registered (or example) character sheet
-python Combat/Tools/monster_score.py -v "<monster>"   # homebrew monster balance score
+python combat/tools/monster_score.py -v "<monster>"   # homebrew monster balance score
 ```
 
 ## Project rules
@@ -17,8 +17,8 @@ python Combat/Tools/monster_score.py -v "<monster>"   # homebrew monster balance
 - **Code follows the coding guidelines** in the `coding-guidelines` skill ([.claude/skills/coding-guidelines/SKILL.md](.claude/skills/coding-guidelines/SKILL.md)): the clean-code principles P1-P16, the signals to grep for, how to change existing code safely, the standard for tests and the repo's conventions. Readable beats short, standard beats clever, and more code is fine when it is plainer. Read it before writing or reviewing code.
 - **2024 engine, 2014 content on top.** Subclasses always start at level 3, even 2014 ones that said 1 or 2; this is intended. If a subclass has a 2024 reprint (including renamed ones, e.g. School of Evocation → Evoker), the 2014 version is not added. 2024 base-class features win over overlapping 2014 subclass features.
 - **A feature's `origin=` is its category**, the label a player reads ("Origin Feat", "General Feat Level 4+", "Bard Level 9"), never the sourcebook or release. Old code with sourcebook text in `origin` is not precedent.
-- **Homebrew monsters** (`Combat/Monsters/CR_*/monsters_homebrew.py`): at most 4 `MonsterAbility` entries in total, preferably at least one trait. An NPC of a playable species (orc, dwarf, ...) declares its species and gets that species' traits, like a player character; those don't count toward the 4. Balance them before calling them done: the `score` column (not median/mean) of `monster_score.py` must land in 0.4-0.6. The `balance-monster` and `monster-stat-blocks` skills have the procedure and format.
-- Never hand-edit a plain generated `Combat/Monsters/CR_*/monsters.py`; `generate_monsters.py` overwrites it.
+- **Homebrew monsters** (`combat/monsters/cr_*/monsters_homebrew.py`): at most 4 `MonsterAbility` entries in total, preferably at least one trait. An NPC of a playable species (orc, dwarf, ...) declares its species and gets that species' traits, like a player character; those don't count toward the 4. Balance them before calling them done: the `score` column (not median/mean) of `monster_score.py` must land in 0.4-0.6. The `balance-monster` and `monster-stat-blocks` skills have the procedure and format.
+- Never hand-edit a plain generated `combat/monsters/cr_*/monsters.py`; `generate_monsters.py` overwrites it.
 - **`usage_tags`** on features and spells follow the `usage-tags` skill.
 - **Amounts are `Dice`** (`core/dice.py`), never text the code splits or glues. Text is only for content as written, logs, what the GM types and rules text, and becomes a `Dice` there (`Dice.parse`, or a field's converter).
 

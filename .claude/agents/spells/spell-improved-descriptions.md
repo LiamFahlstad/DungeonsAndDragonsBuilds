@@ -74,7 +74,7 @@ Blocks (`model/content/feature_text.py`): `Facts((("Label", "value"), ...))`, `T
 - A paragraph starting with a short phrase + "." or ":" gets that phrase auto-bolded; write leads as plain sentences.
 
 **Summons** (Summon Beast/Fey/Undead/Aberration/Construct/Elemental, Find Steed, Giant Insect…): Facts `Appears`, the choice (Environment/Mood/Form/Element…), `Stat block: X (below)`, `Disappears`; an Option `Combat` (Allegiance, Initiative, Commands); an Option named after the creature with its stat block as rows (Type, AC, Hit Points, Speed, Abilities, Resistances/Immunities, Senses, Languages, then each trait/action — qualifiers like "Slaad only." first); and the upcast Option `Stat block: Use the spell slot's level for the spell's level in the stat block`.
-- Take stat blocks from `Combat/Monsters/CR_0/monsters.py` (`grep -n 'combatant_type="<Name>"'`). That scrape **lost the per-level AC/HP formulas** (`hp=0`, odd `hp_formula`) and sometimes garbles `speed_special_rules` — rebuild AC/HP from the rules only if you're certain, and **list those lines in your report** for the user to verify.
+- Take stat blocks from `combat/monsters/cr_0/monsters.py` (`grep -n 'combatant_type="<Name>"'`). That scrape **lost the per-level AC/HP formulas** (`hp=0`, odd `hp_formula`) and sometimes garbles `speed_special_rules` — rebuild AC/HP from the rules only if you're certain, and **list those lines in your report** for the user to verify.
 - No stat block in the repo → `["Stat block", "<Name> (not included in this spell's data)"]`. Never write a whole stat block from memory.
 
 ## 4. Wording is rules

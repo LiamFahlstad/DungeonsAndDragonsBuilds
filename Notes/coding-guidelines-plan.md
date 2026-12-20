@@ -43,7 +43,7 @@ Where each missing rule is already decided:
 | same, §2e and §2f | order independence (`Effects` is write-only, values resolve on read, commutative merge rules); a number that is one feature's own rule stays in that feature |
 | [explicit-attributes-plan.md](explicit-attributes-plan.md), Principle | a rule the simulator acts on is a field; text is parsed at most once, when content is authored or generated; the fight never parses rules text |
 | [dice-object-plan.md](dice-object-plan.md), Principle, and CLAUDE.md | every amount is a `Dice`; text becomes one where it enters |
-| [combat-ui-refactor-plan.md](combat-ui-refactor-plan.md) §1b, §2 | rules apart from widgets (the Qt-free `Combat/Fight/` core); rendering never changes the fight; stringly-typed state becomes enums |
+| [combat-ui-refactor-plan.md](combat-ui-refactor-plan.md) §1b, §2 | rules apart from widgets (the Qt-free `combat/fight/` core); rendering never changes the fight; stringly-typed state becomes enums |
 | CLAUDE.md, code-smells skill | `duplication`: the same rule in several places that must change together |
 | combat-clean-code-plan.md, findings E4-E6, E17 | "one rule, one place" (Effects Step 3); a reader that returns live state its caller mutates |
 | `test-bughunter` agent prompt; auto-memory "Haiku test writing" | expected values come from the rules, never the code's output; strict `xfail` for a confirmed bug; no tautological tests |
@@ -92,21 +92,21 @@ to grant, to record a bonus, to read a value.
 - *Treatment:* one function or method, in the lowest layer that needs it;
   the copies call it.
 - *Example:* `ability_modifier_of` moved down to
-  `Combat/Effects/ability_scores.py` and `Fight/saves.py` uses it (CS-059);
+  `combat/effects/ability_scores.py` and `Fight/saves.py` uses it (CS-059);
   one `counted_once` collector instead of three.
 
 ### P14. Layers point down; describe apart from render
 
 Every module belongs to a layer, and imports only point down
 (`tests/codebase/test_layering.py`). Data and rules describe; presentation renders.
-- *Smell:* content importing `Combat`; a Qt import in `Combat/Fight/`,
-  `Combat/Effects/` or `Combat/Arena/`; HTML or widget code inside a
+- *Smell:* content importing `Combat`; a Qt import in `combat/fight/`,
+  `combat/effects/` or `combat/arena/`; HTML or widget code inside a
   feature; a view refresh that changes the fight; a `TYPE_CHECKING` block
   hiding an upward import.
 - *Treatment:* move the code to its layer; the lower layer owns the
   interface (a Protocol such as `CharacterView`) and the higher one
   implements it; rules return results and the UI draws them.
-- *Example:* `Combat/Effects/` and `Combat/Arena/` are Qt-free and imported
+- *Example:* `combat/effects/` and `combat/arena/` are Qt-free and imported
   by the UI, never the other way round. `_land_fallers` in `_refresh_views`
   is the counter-example.
 
@@ -169,7 +169,7 @@ bullet with its source:
   `Effects` is write-only. Checked by `tests/model/test_feature_apply_order.py`,
   `tests/presentation/test_order_invariance.py` and `tests/model/test_part_merge_rules.py`.
 - **Module names follow their folder**: CamelCase in `core/`, `model/`,
-  `CharacterContent/`; snake_case in `Combat/`. See Q4.
+  `CharacterContent/`; snake_case in `combat/`. See Q4.
 - **Tools:** every new or changed signature is annotated; `./typecheck.sh
   <folder>` shows no new errors; format your own files with
   `format_changed.sh`, never the whole repo with `format.sh`.
@@ -197,7 +197,7 @@ New rows:
 | Signal | Principle |
 |---|---|
 | the same condition or formula in two modules | P13 |
-| `import PyQt6` under `Combat/Fight`, `Effects`, `Arena`; HTML in `model/` or `CharacterContent/` | P14 |
+| `import PyQt6` under `combat/fight`, `Effects`, `Arena`; HTML in `model/` or `CharacterContent/` | P14 |
 | `re.` or `in` on rules text outside a scraper, generator or parser; `.split("d")` | P15 |
 | a function returning a stored list or dict that callers append to | P16 |
 | `Literal[` beside a tuple of the same values; `== "SOME_STATE"` | P5 |
@@ -255,10 +255,10 @@ New rows:
   writes `apply()` and preloads the skill but not the review checklist.
 - **Q3. Is `Literal` ever right?** *Suggestion:* only where the text itself
   is the interface (a JSON key, a value an external API takes). Six
-  `Literal` uses exist in `Combat/`, `model/` and `core/`; checking them is
+  `Literal` uses exist in `combat/`, `model/` and `core/`; checking them is
   for the cleanup plans, not this one.
 - **Q4. Module naming.** New folders: CamelCase or snake_case? The UI plan
-  renames `Combat/` modules to snake_case; `model/` is CamelCase.
+  renames `combat/` modules to snake_case; `model/` is CamelCase.
   *Suggestion:* follow the folder you're in; a new top-level folder follows
   PEP 8 (snake_case). Renaming old modules is the UI plan's step 12, not
   this plan.

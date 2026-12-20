@@ -10,17 +10,17 @@ from core.definitions import Ability
 from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
-from Combat.Arena.grapples import GRAPPLER_KEY
-from Combat.Arena.movement import MOVED_KEY
-from Combat.Arena.arena import POSITION_KEY
-from Combat.Arena.geometry import Cell
-from Combat.Fight.moves import MoveKind
-from Combat.Fight.picker.effect_options import effect_options
-from Combat.Logs.encounter_log import PLAYER_FIGHT_KEYS
-from Combat.Effects.firings import OpportunityAttack
-from Combat.Logs.files import read_json
-from Combat.Monsters.CR_1.monsters import Tiger
-from Combat.Logs.player_log import is_round_key
+from combat.arena.grapples import GRAPPLER_KEY
+from combat.arena.movement import MOVED_KEY
+from combat.arena.arena import POSITION_KEY
+from combat.arena.geometry import Cell
+from combat.fight.moves import MoveKind
+from combat.fight.picker.effect_options import effect_options
+from combat.logs.encounter_log import PLAYER_FIGHT_KEYS
+from combat.effects.firings import OpportunityAttack
+from combat.logs.files import read_json
+from combat.monsters.cr_1.monsters import Tiger
+from combat.logs.player_log import is_round_key
 from model.content.unarmed_strike_effects import GRAPPLE
 from tests._combat_ui import make_ui
 

@@ -44,7 +44,7 @@ ENGINE_DIRS = ("model/", "core/", "CharacterContent/")
 SPELL_SOURCE_JSON = re.compile(
     r"^CharacterContent/Spells/spells_(dnd2024|dnd5e|aidedd)\.json$"
 )
-GENERATED_MONSTERS = re.compile(r"^Combat/Monsters/CR_[^/]+/(monsters|__init__)\.py$")
+GENERATED_MONSTERS = re.compile(r"^combat/monsters/cr_[^/]+/(monsters|__init__)\.py$")
 SCRATCH_NAME = re.compile(
     r"(^|/)(scratch|probe|tmp|temp|debug|try|test_out)[^/]*\.(py|txt|json)$", re.I
 )
@@ -274,7 +274,7 @@ def main() -> int:
             "git diff -- .claude/agent-memory/   (curate: delete wrong lessons, promote proven ones)"
         )
     if any(
-        p.startswith(("Builds/CharacterCreator/", "Combat/CombatUIQt/"))
+        p.startswith(("Builds/CharacterCreator/", "combat/combat_ui_qt/"))
         for p in changed
     ):
         todo.append(

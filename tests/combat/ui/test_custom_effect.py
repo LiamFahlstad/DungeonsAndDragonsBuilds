@@ -33,15 +33,15 @@ from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
 from CharacterContent.Spells.SpellFactory import SpellFactory
-from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
-from Combat.Fight.amounts import AmountError
-from Combat.Definitions import Action, ActionCost
-from Combat.Effects.active_effects import CUSTOM, SPELL, active_effects
-from Combat.Effects.active_effects import repeat_saves, timed_effects, timers
-from Combat.Effects.roll_plans import RollPlan
-from Combat.Fight.attack_rolls import AttackRoll
+from combat.encounters.basic_stat_blocks import Pirate, Tiger
+from combat.fight.amounts import AmountError
+from combat.definitions import Action, ActionCost
+from combat.effects.active_effects import CUSTOM, SPELL, active_effects
+from combat.effects.active_effects import repeat_saves, timed_effects, timers
+from combat.effects.roll_plans import RollPlan
+from combat.fight.attack_rolls import AttackRoll
 from model.content.combat_effect import EffectRoll
-from Combat.Fight.saves import (
+from combat.fight.saves import (
     CustomEffect,
     EffectOption,
     is_immune_to,
@@ -60,8 +60,8 @@ from model.content.feature import Feature
 from model.creatures.combatants import DamageTypeEntry, Visibility
 from tests._combat_ui import answer_out_of_resources, make_ui, open_dialog, reopen
 from tests._combat_ui import described
-from Combat.Effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
-from Combat.Effects.active_effects import ForSeconds, UntilTurn
+from combat.effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
+from combat.effects.active_effects import ForSeconds, UntilTurn
 from model.content.combat_effect import TurnEdge, TurnOf
 
 FIRE = DamageType.FIRE.value
@@ -2037,7 +2037,7 @@ def test_a_bad_typed_attack_says_so(paladin_fight, monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# Picking what was used (Combat/Fight/picker/): it fills in the form, and Apply
+# Picking what was used (combat/fight/picker/): it fills in the form, and Apply
 # spends it as Cast Spell, Enable Feature and the turn column's buttons do.
 
 SCIMITAR = described(

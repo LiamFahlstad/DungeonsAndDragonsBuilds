@@ -9,12 +9,12 @@ These are the rules for all code in this repo, written by every agent and the ma
 
 **The measure:** can a newcomer read a module top to bottom, understand it, and change it without tripping over something hidden? Fewer lines is not the goal. More code is fine when it is plainer. Where two principles pull against each other, **readable beats short** and **standard beats clever**.
 
-The examples come from the `model/creatures/monster_abilities/` cleanup ([its plan](../../../Notes/monster-abilities-cleanup-plan.md)) and the `Combat/` cleanup ([its plan](../../../Notes/combat-clean-code-plan.md)), where these principles were worked out.
+The examples come from the `model/creatures/monster_abilities/` cleanup ([its plan](../../../Notes/monster-abilities-cleanup-plan.md)) and the `combat/` cleanup ([its plan](../../../Notes/combat-clean-code-plan.md)), where these principles were worked out.
 
 ## How they apply
 
 - **New and changed code follows them.** Old code that breaks one is not precedent: don't copy its pattern into new code.
-- **Don't widen your change to clean up the neighbourhood.** A problem outside your task's files goes into the code-smells log (`code-smells` skill, `smells.py add`), naming the principle it breaks. Whole-area cleanups are planned and done in steps, as [combat-clean-code-plan.md](../../../Notes/combat-clean-code-plan.md) does for `Combat/`.
+- **Don't widen your change to clean up the neighbourhood.** A problem outside your task's files goes into the code-smells log (`code-smells` skill, `smells.py add`), naming the principle it breaks. Whole-area cleanups are planned and done in steps, as [combat-clean-code-plan.md](../../../Notes/combat-clean-code-plan.md) does for `combat/`.
 - **Don't add a new smell** to get your task done: use the declared attribute, annotate the parameter, convert the value where it enters.
 - **A principle that proves wrong or incomplete** is revised here, in the same change as the code that showed it, with the reason in the commit. Agents propose the change in their report's **Lessons**; the main session makes it.
 - Below the principles: the **Signals** to grep for, **Changing existing code safely**, the standard for **Tests**, and the **Repo conventions** that are about this codebase rather than clean code in general.
@@ -25,7 +25,7 @@ The examples come from the `model/creatures/monster_abilities/` cleanup ([its pl
 
 If the language or a well-known library already does it, use that. Don't rebuild it with reflection or conventions: program logic never inspects our own types (no `getattr`/`hasattr` on them, no `vars()` walks, no MRO or module-path sniffing), because a rule found by reflection is one nobody can see or check (P5).
 - *Smell:* `inspect.signature`, `typing.get_type_hints`, `vars(self)`, `__dict__`, a hand-written `__eq__`/`__repr__`/`__hash__` that a dataclass would generate, `raise NotImplementedError` standing in for `abc`.
-- *Treatment:* dataclasses (or attrs), `dataclasses.replace`, `dataclasses.fields`, `abc.ABC` with `@abstractmethod`, `enum`. Use what the package already uses (attrs in `model/`, mostly dataclasses in `Combat/`); don't convert existing types only for consistency.
+- *Treatment:* dataclasses (or attrs), `dataclasses.replace`, `dataclasses.fields`, `abc.ABC` with `@abstractmethod`, `enum`. Use what the package already uses (attrs in `model/`, mostly dataclasses in `combat/`); don't convert existing types only for consistency.
 - *Example:* `ability_arguments()` read every `__init__` signature to build `replace()`, `==` and `repr`. Making every monster ability a dataclass deleted it.
 
 ### P2. One fact, one field
@@ -82,14 +82,14 @@ Invalid input is rejected where it enters, with a message naming what is wrong. 
 Shared fields and behaviour live once, in a base that can't be built by accident. Code tests against the base, never against a list of subclasses. Each subclass says what is its own, so adding a case is one class, not edits in several chains that must agree.
 - *Smell:* the same 7 parameters written out in 4 classes; "never build this base itself" in a docstring; `isinstance(x, (A, B, C))` where A, B and C share a base; several `isinstance` chains over the same classes; the same override hand-written in many subclasses.
 - *Treatment:* an abstract base (`ABC`) holding the shared fields and declaring what each subclass answers; subclasses that add only what differs; `isinstance(x, Base)`; one generic method on the base instead of N overrides.
-- *Example:* `AttackAbility` declares the attack fields once, and each attack class is its roll type and its distances. In `Combat/Effects/outcomes.py`, each outcome record says whose trigger rows it fires, replacing three chains.
+- *Example:* `AttackAbility` declares the attack fields once, and each attack class is its roll type and its distances. In `combat/effects/outcomes.py`, each outcome record says whose trigger rows it fires, replacing three chains.
 
 ### P10. Small modules, grouped by what things are
 
 A module holds one kind of thing, and its imports point one way. Loose helpers move next to their callers' shared concept (or into a module of their own), not between unrelated classes.
 - *Smell:* one file mixing a base class, reflection, text helpers and several families of subclasses; private (`_name`) helpers imported across modules; a function-level import that dodges an import cycle.
 - *Treatment:* a module per family; pure helpers in their own module; a private name another module needs becomes public under a name for what it gives. A package may re-export its names when its import path is public; inside a codebase, prefer importers that name where a thing lives.
-- *Example:* `MonsterAbilities.py` (968 lines) became a package of 7 modules. `Combat/Effects/modifiers.py` (1,089 lines) became seven modules by job.
+- *Example:* `MonsterAbilities.py` (968 lines) became a package of 7 modules. `combat/effects/modifiers.py` (1,089 lines) became seven modules by job.
 
 ### P11. Docstrings and comments say what, when and why, not history
 
@@ -109,14 +109,14 @@ No dynamic class factories, no metaprogramming, no dense one-liners to decode. R
 A rule of the game or of the code is written once, and everything that needs it calls that one place. There is one way to do each thing: one way to grant, to record a bonus, to read a value.
 - *Smell:* the same check in two modules (losing Dodge, an ability modifier); two helpers that do the same job under different names; a second way to grant something beside the builder's.
 - *Treatment:* one function or method, in the lowest layer that needs it; the copies call it.
-- *Example:* `ability_modifier_of` lives once, in `Combat/Effects/ability_scores.py`, and the AC rules and the UI call it (CS-059). One `counted_once` collector in `Combat/Effects/modifiers.py` replaced three.
+- *Example:* `ability_modifier_of` lives once, in `combat/effects/ability_scores.py`, and the AC rules and the UI call it (CS-059). One `counted_once` collector in `combat/effects/modifiers.py` replaced three.
 
 ### P14. Layers point down; describe apart from render
 
 Every module belongs to a layer, and imports only point down (`tests/codebase/test_layering.py`). Data and rules describe; presentation renders.
-- *Smell:* content importing `Combat`; a Qt import in `Combat/Fight/`, `Combat/Effects/` or `Combat/Arena/`; HTML or widget code inside a feature; a view refresh that changes the fight; a `TYPE_CHECKING` block hiding an upward import.
+- *Smell:* content importing `Combat`; a Qt import in `combat/fight/`, `combat/effects/` or `combat/arena/`; HTML or widget code inside a feature; a view refresh that changes the fight; a `TYPE_CHECKING` block hiding an upward import.
 - *Treatment:* move the code to its layer; the lower layer owns the interface (a Protocol such as `model/view.py`'s `CharacterView`) and the higher one implements it; rules return results and the UI draws them.
-- *Example:* `Combat/Effects/` and `Combat/Arena/` are Qt-free and imported by the UI, never the other way round. The counter-example: `_refresh_views` lands whoever falls (`_land_fallers`), so drawing the views changes the fight.
+- *Example:* `combat/effects/` and `combat/arena/` are Qt-free and imported by the UI, never the other way round. The counter-example: `_refresh_views` lands whoever falls (`_land_fallers`), so drawing the views changes the fight.
 
 ### P15. Rules are fields, not parsed text
 
@@ -159,7 +159,7 @@ Not every hit is a problem. Each hit is a question: answer it before you add cod
 | `next(` with a generator and a condition | P12 |
 | `Literal[` beside a tuple of the same values; `== "SOME_STATE"` | P5 |
 | the same condition or formula in two modules | P13 |
-| `import PyQt6` under `Combat/Fight`, `Effects`, `Arena`; HTML in `model/` or `CharacterContent/` | P14 |
+| `import PyQt6` under `combat/fight`, `Effects`, `Arena`; HTML in `model/` or `CharacterContent/` | P14 |
 | `re.` or `in` on rules text outside a scraper, generator or parser; `.split("d")` | P15 |
 | a function returning a stored list or dict that callers append to | P16 |
 | a rulebook number outside `core/rules.py` | Repo conventions |
@@ -186,13 +186,13 @@ The `test-bughunter` agent's prompt has the full method; this is the standard ev
 - **A confirmed bug** becomes `@pytest.mark.xfail(strict=True, reason="BUG: ...")` with the correct expected value, and goes into the discovered-issues log. Never change the expected value to make it pass.
 - **New behaviour comes with a test.** A refactor comes with an unchanged safety net (**Changing existing code safely**, above).
 - **Parametrize a rules table** instead of writing one test per row.
-- **A test lives in the folder that mirrors the code it tests** (`tests/combat/arena/` for `Combat/Arena/`); a test across layers in the highest layer it drives. Its name drops the prefix the folder already says. Shared helpers sit at the top of `tests/`, and a test never imports another test file. `tests/codebase/test_test_layout.py` enforces the folders.
+- **A test lives in the folder that mirrors the code it tests** (`tests/combat/arena/` for `combat/arena/`); a test across layers in the highest layer it drives. Its name drops the prefix the folder already says. Shared helpers sit at the top of `tests/`, and a test never imports another test file. `tests/codebase/test_test_layout.py` enforces the folders.
 
 ## Repo conventions
 
 Rules about this codebase rather than clean code in general.
 - **Rulebook numbers** get a name in `core/rules.py` (`ALL_LEVELS`, `ability_modifier()`). A number that is one feature's own rule stays in that feature. A presentation number (CSS, a column width) stays where it is used.
 - **The character engine is order-independent.** A feature's `apply()` only records, through the write-only `LedgerWriter` (`model/ledger/ledger_writer.py`); anything that depends on another stat is a formula worked out when it is read. `tests/model/test_feature_apply_order.py`, `tests/presentation/test_order_invariance.py` and `tests/model/test_part_merge_rules.py` check it.
-- **Module names follow their folder:** CamelCase in `core/`, `model/` and `CharacterContent/`; snake_case in `Combat/`'s packages. A new top-level folder's modules are snake_case (PEP 8). An old module is renamed only when it moves anyway.
+- **Module names follow their folder:** CamelCase in `core/`, `model/` and `CharacterContent/`; snake_case in `combat/`'s packages. A new top-level folder's modules are snake_case (PEP 8). An old module is renamed only when it moves anyway.
 - **Tools:** every new or changed signature is annotated; `./typecheck.sh <folder>` shows no new errors; format only your own files, with `./format_changed.sh`, never the whole repo with `./format.sh`.
 - **Content rules** (`origin=` categories, 2014/2024 subclasses, generated files, `Dice` for amounts, homebrew monster limits) are in CLAUDE.md and the `review-house-rules` skill.

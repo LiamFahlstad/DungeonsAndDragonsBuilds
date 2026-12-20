@@ -186,7 +186,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
 - **R27. 3.2 before 3.1: the modifiers come from the conditions a combatant
   already has** (2026-11-09). 3.2 doesn't need `ActiveEffect`: the rules
   conditions live in `char["conditions"]` by name, so the interpreter
-  (`Combat/Effects/modifiers.py`, `modifiers_on(char)`) reads them there,
+  (`combat/effects/modifiers.py`, `modifiers_on(char)`) reads them there,
   a longer custom name counting as before. 3.1 adds `active_effects` as a
   second source of the same `(source, modifier)` pairs, and nothing that
   reads them changes. (In the end 3.1 gave the records no `modifiers` key;
@@ -241,7 +241,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
     Concealed note has the equipment sentence.
 - **R28. The record is a `TypedDict` of plain values, with every key
   always there** (3.1, 2026-11-09). `ActiveEffect` in
-  `Combat/Effects/active_effects.py`: `name` (the badge), `source` (the
+  `combat/effects/active_effects.py`: `name` (the badge), `source` (the
   spell, feature or action), `caster`, `concentration` (who concentrates on
   it), `duration` (a timer, `time_left`/`duration`/`ticks_on`, or a turn
   edge, `until`/`of`/`turns_left`/`text`: the old entries' keys, so nothing
@@ -254,7 +254,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   (`new_effect` and the converter), with readers taking `.get(..., ())` for
   records written before. 3.2 landed first and reads modifiers only from
   `char["conditions"]`, through `modifiers_on(char)` in
-  `Combat/Effects/modifiers.py`; 3.3 adds `modifiers` to the record (Bless,
+  `combat/effects/modifiers.py`; 3.3 adds `modifiers` to the record (Bless,
   Shield of Faith), and `modifiers_on` then reads it as a second source
   beside the conditions (done in 3.3, with the key always there: R35).
   Today's repeat save is the one trigger; 3.5 can
@@ -293,7 +293,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   player's effects as a whole, as it did their timers.
 - **R33. The converter runs where logs are read, not on every access.**
   `upgrade_old_keys` turns the seven old keys (`OLD_KEYS`) into records in
-  `_take_combatants_from` (now `Combat/Fight/log.py`'s
+  `_take_combatants_from` (now `combat/fight/log.py`'s
   `take_combatants_from`: each combatant, and each player's saved fight
   state) and in `ending_conditions` (Summons and PartyAllies read earlier
   logs' combatants directly, on a copy). It reads as leniently as the old
@@ -352,7 +352,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   `when` stay notes.
 - **R38. Cover is a source of modifiers too** (DI-066). The glossary gives
   both halves in one sentence ("+2 bonus to AC and Dexterity saving
-  throws"), so `COVER_RULES` in `Combat/Effects/modifiers.py` holds an
+  throws"), so `COVER_RULES` in `combat/effects/modifiers.py` holds an
   `ArmorClass` and a `D20Bonus` per degree, the most protective counting.
   So `attack_rolls.armor_bonus` is `armor_class_bonus` (cover included)
   and `cover_bonus` reads cover's part, for the "(cover)" texts.
@@ -527,7 +527,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   `_end_concentration_spells` and `_start_concentration` end, after the
   active spells' `applied` rows, every record still linked to the caster
   (`held_by_concentration`, `_end_linked_effects`), not Unconscious at 0
-  HP. (The ending is now `Combat/Fight/cascade.py`'s
+  HP. (The ending is now `combat/fight/cascade.py`'s
   `end_concentration_spells` and `end_linked_effects`:
   combat-ui-refactor-plan R34.) `applied` stays: it also says which badges a cast put on (so a badge
   already there isn't taken off, `_held_by_effect`), and a non-concentration
@@ -544,7 +544,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   that one dropped the badge rightly stayed (the other's `applied` holds
   it) but the link still named the caster who had stopped.
   `_end_spell_effects` and `_end_linked_effects` now relink such a badge to
-  the holder's caster (`_holder_of`, `_relink`; now `Combat/Fight/cascade.py`'s
+  the holder's caster (`_holder_of`, `_relink`; now `combat/fight/cascade.py`'s
   `holder_of` and `relink`, combat-ui-refactor-plan R34 and R40), or unlink it when the
   holder needs no Concentration (`unlink_concentration`).
 - **R57. One skill, two agents** (4.1/4.2, 2026-11-10). The skill is

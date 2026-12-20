@@ -15,7 +15,7 @@ SIZE = CreatureSize.MEDIUM  # Given by your species
 
 
 class ConstructResilience(Feature):
-    # "Warforged Traits: Creature Type: Construct" in species.txt (Combat/Fight/gates.py reads it; DI-163).
+    # "Warforged Traits: Creature Type: Construct" in species.txt (combat/fight/gates.py reads it; DI-163).
     creature_type = CreatureType.CONSTRUCT
 
     def __init__(self):

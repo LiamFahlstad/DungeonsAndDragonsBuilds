@@ -1,14 +1,14 @@
-"""Areas that stay on the battle map (Combat/Arena/lasting.py; Notes/
+"""Areas that stay on the battle map (combat/arena/lasting.py; Notes/
 combat-arena-plan.md, step 11), on plain combatant dicts: what an active
 spell keeps, the cells it covers as its caster moves, who stands in it and
 who walked in."""
 
 import json
 
-from Combat.Arena.areas import AreaOfEffect, AreaShape, area_cells
-from Combat.Arena.arena import POSITION_KEY, ArenaSettings
-from Combat.Arena.geometry import Cell
-from Combat.Arena.lasting import (
+from combat.arena.areas import AreaOfEffect, AreaShape, area_cells
+from combat.arena.arena import POSITION_KEY, ArenaSettings
+from combat.arena.geometry import Cell
+from combat.arena.lasting import (
     AREA_KEY,
     DEFAULT_AREA_COLOR,
     DEFAULT_TIMING,

@@ -1,4 +1,4 @@
-"""The combatant dict's keys are the ones Combat/Fight/combatant.py declares
+"""The combatant dict's keys are the ones combat/fight/combatant.py declares
 (Notes/combat-ui-refactor-plan.md, step 2).
 
 Combatant is a schema the code isn't annotated with yet (its docstring says
@@ -13,16 +13,16 @@ import re
 
 import pytest
 
-import Combat.Monsters as Monsters
-from Combat.Fight import summoning as Summons
-from Combat.Fight import wild_shape as WildShape
-from Combat.Arena import arena, grapples, lasting, movement, speeds
-from Combat.Fight import player_knowledge
-from Combat.Fight import attack_rolls, fight
-from Combat.Effects import active_effects, sides
-from Combat.Logs.encounter_log import PLAYER_FIGHT_KEYS
-from Combat.Fight.combatant import COMBATANT_KEYS, Combatant
-from Combat.Fight.new_combatant import (
+import combat.monsters as Monsters
+from combat.fight import summoning as Summons
+from combat.fight import wild_shape as WildShape
+from combat.arena import arena, grapples, lasting, movement, speeds
+from combat.fight import player_knowledge
+from combat.fight import attack_rolls, fight
+from combat.effects import active_effects, sides
+from combat.logs.encounter_log import PLAYER_FIGHT_KEYS
+from combat.fight.combatant import COMBATANT_KEYS, Combatant
+from combat.fight.new_combatant import (
     AC_WITHOUT_SHIELD_KEY,
     combatant_from_character,
     combatant_from_stat_block,
@@ -41,7 +41,7 @@ _COMBATANT_NAMES = re.compile(
     r"^(char|target|source|owner|caster|combatant|attacker|summon|mover|creature"
     r"|bearer|grappler|viewer|ally|\w+_char|self\.selected_character)$"
 )
-_SKIPPED = {"Monsters", "Tools", "__pycache__"}
+_SKIPPED = {"monsters", "tools", "__pycache__"}
 
 
 def _undeclared(keys) -> list[str]:
@@ -116,8 +116,8 @@ def test_the_key_constants_are_declared():
 
 def _literal_keys():
     """(where, key) of every literal key the combat code uses on a combatant."""
-    for path in sorted((REPO / "Combat").rglob("*.py")):
-        if _SKIPPED & set(path.relative_to(REPO / "Combat").parts):
+    for path in sorted((REPO / "combat").rglob("*.py")):
+        if _SKIPPED & set(path.relative_to(REPO / "combat").parts):
             continue
         tree = ast.parse(path.read_text(encoding="utf-8"))
         for node in ast.walk(tree):
@@ -149,6 +149,6 @@ def test_the_combat_code_uses_only_declared_keys():
         f"{where} {key!r}" for where, key in found if key not in COMBATANT_KEYS
     ]
     assert not undeclared, (
-        "Keys used on a combatant but not declared in Combat/Fight/combatant.py "
+        "Keys used on a combatant but not declared in combat/fight/combatant.py "
         "(a typo, or a new key to declare there): " + ", ".join(undeclared)
     )

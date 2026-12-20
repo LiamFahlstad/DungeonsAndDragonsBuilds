@@ -31,7 +31,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   outcome kind is WEAPON from a weapon's row, UNARMED from an Unarmed
   Strike's (`weapon_attack` False), else unknown; the main window's and a
   monster button's are unknown (Q43).
-- **R68. `rows_of` is the picker's, passed in** (6.2). `Combat/Effects`
+- **R68. `rows_of` is the picker's, passed in** (6.2). `combat/effects`
   stays Qt-free, and `effect_options` can't be imported from it (its
   package imports the window), so `outcome_firings(outcomes, rows_of, *,
   is_dead, used_this_turn)` takes the rows as a function, and the window
@@ -204,7 +204,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
 - **R84. The Hit Point maximum is worked out, not written** (7.4). The
   plan said giving Aid "raises `max_hp`". But a player's `max_hp` is
   refilled from the sheet whenever a fight is loaded
-  (`take_combatants_from` in `Combat/Fight/log.py`,
+  (`take_combatants_from` in `combat/fight/log.py`,
   `_rebuild_players_from_log`) while its
   `active_effects` come back from the log, so a raised `max_hp` would be
   lost or, worse, taken off twice. `hit_point_maximum(char)` is the
@@ -222,7 +222,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   places that give a badge's modifiers (the dialog's pick, Cast Spell,
   Enable Feature) go through one `_give_badge_modifiers`.
 - **R86. The rise in current HP is Hit Points regained** (`_heal_target`
-  from the caster; now `Combat/Fight/cascade.py`'s `heal_target`): it's capped by the new maximum, logged and replayed
+  from the caster; now `combat/fight/cascade.py`'s `heal_target`): it's capped by the new maximum, logged and replayed
   as a heal, counted in the stats, and brings a dying creature to ("Aid
   ... current Hit Points increase by 5"). A dead one gets nothing, as
   with any healing. A line before it says the new maximum ("Tiger's Hit
@@ -232,7 +232,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   (`{"hp_delta": -3, "reason": "Aid"}`), not damage: it isn't damage
   taken (no stats, no Concentration save) but the party's history must
   replay it, as it replays damage and heals. `_remove_condition_from`
-  (now `Combat/Fight/cascade.py`'s `remove_condition`) measures the maximum before the badge goes and, when it changed, caps
+  (now `combat/fight/cascade.py`'s `remove_condition`) measures the maximum before the badge goes and, when it changed, caps
   current HP and rechecks Bloodied by the new maximum (17 of 35 is
   Bloodied, 17 of 30 isn't). A GM taking Bloodied off by hand is left
   alone: only a change in the maximum rechecks it. The public log shows
@@ -261,7 +261,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   floor only when it lifts it, so what's listed is what made the number.
   The words come from Qt-free functions (`armor_class_text`,
   `hit_point_maximum_text`, `defenses_from_modifiers` in
-  `Combat/Effects/modifiers.py`; `armor_text`, `armor_in_use` in
+  `combat/effects/modifiers.py`; `armor_text`, `armor_in_use` in
   `attack_rolls.py`), shared by the card, More Info and the player view.
 - **R91. Cover is in the card's AC now.** It was a badge beside the stat
   block's AC; the number shown is what an attack must meet, so it counts
@@ -341,7 +341,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   parallel workers each rewrite `sheet_hashes.json` and lose updates.
 - **R101. The log encoder writes a monster ability's combat effects with
   `to_dict`** (Q23, DI-069), at any depth (`_encode` in
-  `Combat/EncounterLogs.py` replaces `asdict`), so a badge's modifiers keep
+  `combat/EncounterLogs.py` replaces `asdict`), so a badge's modifiers keep
   their `type`. Other dataclasses encode as before.
 - **R102. A typed hit says its extra damage** (Q27): the Attack roll field's
   status line adds "; +1d6 Force on a hit (Pirate's Hunter's Mark)" per hit
@@ -535,8 +535,8 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   nothing and leaves the turn-column button, whose dialog takes the total.
   No described content has such dice yet; the test gives Heroism 1d4.
 - **R124. The guard test reads the code, not a list of lines** (8.7).
-  `tests/codebase/test_roll_sites.py` walks Combat/CombatUIQt/, Combat/Effects/
-  and (since combat-ui-refactor-plan step 5) Combat/Fight/ with `ast`, finds every call of a rolling function (`randint`,
+  `tests/codebase/test_roll_sites.py` walks combat/combat_ui_qt/, combat/effects/
+  and (since combat-ui-refactor-plan step 5) combat/fight/ with `ast`, finds every call of a rolling function (`randint`,
   `roll_dice`, `roll_save`, `roll_extra_damage`, ...) by the function it's
   in, and compares them with `ROLL_SITES`, each with its way to the table
   (or "helper", or "not a rules roll" for the free d20). A new place that

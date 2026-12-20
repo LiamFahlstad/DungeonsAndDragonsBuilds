@@ -10,20 +10,20 @@ from typing import Any
 import pytest
 
 from CharacterContent.Spells.SpellFactory import SpellFactory
-from Combat.Arena.arena import ArenaSettings
-from Combat.Arena.geometry import Cell
-from Combat.Arena.ranges import AttackRange, check_attack_range
-from Combat.Arena.senses import area_obscures, sees, sense_ranges
-from Combat.Arena.terrain import Ground, Light
-from Combat.Effects.active_effects import give_modifiers
-from Combat.Effects.modifiers import has_condition
-from Combat.Effects.roll_plans import attack_plan
-from Combat.Effects.sight import UNKNOWN, Seen, Sight
+from combat.arena.arena import ArenaSettings
+from combat.arena.geometry import Cell
+from combat.arena.ranges import AttackRange, check_attack_range
+from combat.arena.senses import area_obscures, sees, sense_ranges
+from combat.arena.terrain import Ground, Light
+from combat.effects.active_effects import give_modifiers
+from combat.effects.modifiers import has_condition
+from combat.effects.roll_plans import attack_plan
+from combat.effects.sight import UNKNOWN, Seen, Sight
 from model.content.combat_area import AreaSight, CombatArea, CombatAreaShape
 from model.content.combat_area_text import read_obscures
-from Combat.Effects.firings import TriggerMode, TriggerRow
-from Combat.Effects.outcomes import DamageOutcome
-from Combat.Effects.triggers import outcome_firings
+from combat.effects.firings import TriggerMode, TriggerRow
+from combat.effects.outcomes import DamageOutcome
+from combat.effects.triggers import outcome_firings
 from Builds.Examples.Y2014_Barbarian_AncestralGuardian_KodiakStonewatch import (
     Y2014BarbarianAncestralGuardianKodiakStonewatchCharacterBuilder,
 )
@@ -37,7 +37,7 @@ from model.content.combat_modifiers import (
 )
 from model.content.combat_triggers import CombatTrigger, TriggerEvent
 from model.creatures.combatants import Visibility
-from Combat.Effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
+from combat.effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
 
 
 def _creature(name: str, at=None, **keys: Any) -> dict:

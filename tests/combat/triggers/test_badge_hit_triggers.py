@@ -18,15 +18,15 @@ from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
 )
 from CharacterContent.Spells.SpellClasses.Level1 import ArmorOfAgathys
 from CharacterContent.Spells.SpellClasses.Level4 import FireShield
-from Combat.Fight.picker.trigger_rows import badge_trigger_row, trigger_option
-from Combat.Fight.monster_actions import parse_action
-from Combat.Fight.monster_effect_text import read_effects
-from Combat.Effects.active_effects import give_modifiers
-from Combat.Effects.firings import TriggerChoice, TriggerMode
-from Combat.Effects.modifiers import rolled_modifiers
-from Combat.Effects.outcomes import AttackOutcome
-from Combat.Effects.triggers import badge_hit_firings
-from Combat.Monsters.CR_2.monsters import Ogre
+from combat.fight.picker.trigger_rows import badge_trigger_row, trigger_option
+from combat.fight.monster_actions import parse_action
+from combat.fight.monster_effect_text import read_effects
+from combat.effects.active_effects import give_modifiers
+from combat.effects.firings import TriggerChoice, TriggerMode
+from combat.effects.modifiers import rolled_modifiers
+from combat.effects.outcomes import AttackOutcome
+from combat.effects.triggers import badge_hit_firings
+from combat.monsters.cr_2.monsters import Ogre
 from core.definitions import DamageType
 from model.content.combat_effect import CombatDamage, CombatEffect
 from model.content.combat_modifiers import (

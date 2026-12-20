@@ -1,9 +1,9 @@
-"""The battle map's geometry (Combat/Arena/geometry.py): the square grid and
+"""The battle map's geometry (combat/arena/geometry.py): the square grid and
 the Manhattan rule, and the contract every registered rule keeps."""
 
 import pytest
 
-from Combat.Arena.geometry import (
+from combat.arena.geometry import (
     DEFAULT_RULE,
     RULES,
     Cell,

@@ -1,4 +1,4 @@
-"""Moves on the battle map without the combat window (Combat/Fight/moves.py;
+"""Moves on the battle map without the combat window (combat/fight/moves.py;
 Notes/combat-ui-refactor-plan.md R46): a push, a Grappled creature dragged
 along, a grapple pulled past its range and a kept area walked into, logged
 through a RecordingLogger, with the turn-column buttons left in the Step's
@@ -9,18 +9,18 @@ Expected values are the 2024 rules: the Rules Glossary's Grappled
 smaller"), on a map of 5-foot cells whose columns are lettered from A and
 rows numbered from 1 (24 x 16 cells unless painted otherwise)."""
 
-from Combat.Arena.areas import AreaOfEffect
-from Combat.Arena.arena import POSITION_KEY
-from Combat.Arena.geometry import Cell
-from Combat.Arena.grapples import GRAPPLER_KEY
-from Combat.Arena.lasting import ACTIVE_SPELLS_KEY, AREA_KEY, AreaName, area_record
-from Combat.Arena.movement import MOVED_KEY
-from Combat.Definitions import Phase
-from Combat.Fight.asker import ScriptedAsker
-from Combat.Fight.fight import Fight
-from Combat.Fight.logger import RecordingLogger
-from Combat.Fight.moves import MoveKind, move_combatant, push_targets
-from Combat.Fight.step import AreaEntered, Step
+from combat.arena.areas import AreaOfEffect
+from combat.arena.arena import POSITION_KEY
+from combat.arena.geometry import Cell
+from combat.arena.grapples import GRAPPLER_KEY
+from combat.arena.lasting import ACTIVE_SPELLS_KEY, AREA_KEY, AreaName, area_record
+from combat.arena.movement import MOVED_KEY
+from combat.definitions import Phase
+from combat.fight.asker import ScriptedAsker
+from combat.fight.fight import Fight
+from combat.fight.logger import RecordingLogger
+from combat.fight.moves import MoveKind, move_combatant, push_targets
+from combat.fight.step import AreaEntered, Step
 from core.definitions import CreatureSize
 from model.content.combat_area import AreaTiming, CombatAreaShape
 from model.content.combat_effect import CombatPush

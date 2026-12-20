@@ -1,8 +1,8 @@
 """Every place the combat UI rolls dice, with how that roll is made at the
 table instead (Notes/combat-effects-plan/, design principle 13, step 8.7).
 
-The test finds every call of a dice-rolling function in Combat/CombatUIQt/
-and Combat/Effects/ by the function it's in, and compares them with ROLL_SITES.
+The test finds every call of a dice-rolling function in combat/combat_ui_qt/
+and combat/effects/ by the function it's in, and compares them with ROLL_SITES.
 A new place that rolls fails here until it's listed, with its way to the
 table; one that no longer rolls fails until its entry goes. Don't add an
 entry without the way to the table: build that first (or say in the plan why
@@ -12,7 +12,7 @@ import ast
 from tests._paths import REPO_ROOT
 
 ROOT = REPO_ROOT
-FOLDERS = ("Combat/CombatUIQt", "Combat/Effects", "Combat/Fight")
+FOLDERS = ("combat/combat_ui_qt", "combat/effects", "combat/fight")
 
 # The functions that roll dice, or roll them for their caller.
 ROLLERS = {
@@ -168,7 +168,7 @@ def test_every_listed_roll_still_rolls():
 def test_every_roll_sites_file_is_in_one_folder():
     # Keys are paths within a scanned folder, so a file that rolls (or is
     # listed) mustn't share its path with a file in another folder: when
-    # Combat/Fight and Combat/CombatUIQt both had a resources.py (R31), a
+    # combat/fight and combat/combat_ui_qt both had a resources.py (R31), a
     # roll added to one could pass as the other's listed roll.
     homes: dict[str, list[str]] = {}
     for folder in FOLDERS:

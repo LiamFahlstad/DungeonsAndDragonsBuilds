@@ -9,16 +9,16 @@ import random
 
 import pytest
 
-from Combat.Arena.arena import POSITION_KEY
-from Combat.Arena.ranges import AttackRange, check_attack_range
-from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
-from Combat.Effects.sides import ENCOUNTER_ALLY_KEY
-from Combat.CombatUIQt.use_cast.dialog import _attack_text
-from Combat.Fight.picker.pick_ranges import pick_attack_range
+from combat.arena.arena import POSITION_KEY
+from combat.arena.ranges import AttackRange, check_attack_range
+from combat.encounters.basic_stat_blocks import Pirate, Tiger
+from combat.effects.sides import ENCOUNTER_ALLY_KEY
+from combat.combat_ui_qt.use_cast.dialog import _attack_text
+from combat.fight.picker.pick_ranges import pick_attack_range
 from model.content.combat_effect import EffectRoll
-from Combat.Fight.saves import OptionKind
-from Combat.Fight.monster_actions import DamageRoll, MonsterAction
-from Combat.Fight.saves import CustomEffect, EffectOption
+from combat.fight.saves import OptionKind
+from combat.fight.monster_actions import DamageRoll, MonsterAction
+from combat.fight.saves import CustomEffect, EffectOption
 from core.definitions import DamageType
 from model.creatures.monster_abilities import AttackDistances
 from tests._combat_ui import make_ui

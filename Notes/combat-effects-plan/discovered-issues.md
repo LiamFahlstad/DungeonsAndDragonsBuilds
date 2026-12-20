@@ -32,7 +32,7 @@ Part of the [combat effects plan](README.md).
 - **DI-069** (open, found in 3.3): the encounter log writes a monster
   ability's combat effects with `dataclasses.asdict`, which drops a badge
   modifier's `type`, so `CombatEffect.from_dict` would refuse one. No
-  monster ability has one yet (Q23). `Combat/EncounterLogs.py` was outside
+  monster ability has one yet (Q23). `combat/EncounterLogs.py` was outside
   3.3's scope.
 - **DI-071** (fixed, 3.3 review, R40): a monster's own Concentration save
   was rolled outside `roll_save`, so Bless's 1d4 and Exhaustion's note
@@ -83,7 +83,7 @@ Part of the [combat effects plan](README.md).
   save or damage effects, so their picker rows roll nothing.
 - **DI-118** (**fixed**, R186): the two Deflect Attacks tests in
   `tests/combat/triggers/test_hit_by_triggers.py` patch `turn_panel.roll_dice`, but since
-  the refactor's step 5.4 the roll is in `Combat/Fight/attacks.py`, so they
+  the refactor's step 5.4 the roll is in `combat/fight/attacks.py`, so they
   roll real dice and fail at random, on a clean HEAD too.
 - **DI-110** (open, 9.13): monster traits that roll a save (Death Burst,
   ...) have no combat effects: no picker row, no save table.
@@ -99,7 +99,7 @@ Part of the [combat effects plan](README.md).
   Bonus Action today, and Frenzy and Avenging Angel wait for the fix.
 - **DI-122** (**fixed**, R182; 9.17, subclass sweep): a triggered row's damage type
   left to choose takes the hit weapon's type even when it isn't one of its
-  choices (`_typed_like_the_hit`, `Combat/Fight/picked.py`). Divine Fury
+  choices (`_typed_like_the_hit`, `combat/fight/picked.py`). Divine Fury
   (Necrotic or Radiant) is left `None` until it fills the type only when
   it's among the choices.
 - **DI-123** (**fixed**, R182; 9.12, subclass sweep): Mantle of Inspiration expends a

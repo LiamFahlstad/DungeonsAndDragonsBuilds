@@ -6,7 +6,7 @@ description: Combat effects - what a spell or feature does in a fight (saving th
 # Combat effects (spells and features)
 
 The combat UI's Custom Effect dialog fills its form from a spell
-(`spell_option()` in `Combat/Fight/picker/spell_rows.py`). A spell whose
+(`spell_option()` in `combat/fight/picker/spell_rows.py`). A spell whose
 `combat_effects()` returns a list is filled from it; any other spell is read
 from its rules text with regexes, which the GM then has to check. Combat
 effects replace that guess with checked data, so every one must be right.
@@ -338,7 +338,7 @@ owner is `within_ft=N` on the `CombatTrigger` (Hellish Rebuke's 60, Storm's
 Thunder's 60) or on a badge's `WhenHit` (Fire Shield's 5). The owner seeing
 it ("you can see it") is `sees=True`. Once the battle map is in use, they're
 settled from it (the distance, and the owner's sight of the other creature,
-Combat/Arena/senses.py): the row fires as if they weren't there, or not at
+combat/arena/senses.py): the row fires as if they weren't there, or not at
 all. Off the map they're asked, worded for the GM by `CombatTrigger.asks`
 ("you can see it within 60 feet of you"). `check` flags a `when` that still
 says "within N feet" or "you can see it". A rules condition's "if the

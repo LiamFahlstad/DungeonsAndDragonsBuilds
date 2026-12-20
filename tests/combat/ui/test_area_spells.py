@@ -6,7 +6,7 @@ import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
 from CharacterContent.Spells.SpellFactory import SpellFactory
-from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
+from combat.encounters.basic_stat_blocks import Pirate, Tiger
 from model.content.feature import FeatureTarget
 from tests._combat_ui import make_ui
 

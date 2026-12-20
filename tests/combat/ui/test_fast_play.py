@@ -26,13 +26,13 @@ from CharacterContent.Spells.SpellFactory import SpellFactory
 from Builds.Characters.Y2024_Artificer_Cartographer_ObmarStalskagg import (
     Y2024ArtificerCartographerObmarStalskaggCharacterBuilder as Obmar,
 )
-from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
-from Combat.Definitions import Action, ActionCost
-from Combat.CombatUIQt.player_view import player_view_rows
-from Combat.Fight.monster_actions import parse_action
-from Combat.CombatUIQt.settings import SETTING_SECTIONS
-from Combat.CombatUIQt.styles import QSS
-from Combat.Logs.encounter_log import PLAYER_FIGHT_STATE_KEY, LogJSONEncoder
+from combat.encounters.basic_stat_blocks import Pirate, Tiger
+from combat.definitions import Action, ActionCost
+from combat.combat_ui_qt.player_view import player_view_rows
+from combat.fight.monster_actions import parse_action
+from combat.combat_ui_qt.settings import SETTING_SECTIONS
+from combat.combat_ui_qt.styles import QSS
+from combat.logs.encounter_log import PLAYER_FIGHT_STATE_KEY, LogJSONEncoder
 from core.definitions import CreatureSize, DamageType
 from model.creatures.combatants import DamageTypeEntry
 from tests._combat_ui import answer_out_of_resources, make_ui, open_dialog, reopen
@@ -444,8 +444,8 @@ def test_an_action_buttons_hit_gives_what_its_row_does(tmp_path, monkeypatch):
     brings its "Molten Strike: Prone" row (DI-082), asked first as the
     attack can be melee or ranged and only a melee one (a Slam) knocks
     Prone; a miss gives nothing."""
-    from Combat.Effects.firings import TriggerChoice
-    from Combat.Monsters.CR_6.monsters_homebrew import ManifestationOfDurmor
+    from combat.effects.firings import TriggerChoice
+    from combat.monsters.cr_6.monsters_homebrew import ManifestationOfDurmor
 
     asked = []
 

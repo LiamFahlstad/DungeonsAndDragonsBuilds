@@ -54,10 +54,10 @@ changes a character sheet.
 
 | Step | What | State |
 |---|---|---|
-| 1 | Terrain (Qt-free, `Combat/Arena/terrain.py`): ground, height, light, objects per cell, as plain JSON; in `ArenaSettings` | Done 2026-11-15 |
-| 2 | The rules (`Combat/Arena/arena.py`): walls and blocking objects nobody enters, Difficult Terrain, climbing, height in distances | Done 2026-11-15 (R1) |
-| 3 | The map file (`Combat/Arena/maps.py`): `MapDesign`, `Maps/<encounter id>.json`, starting cells | Done 2026-11-15 |
-| 4 | The painter (`Combat/CombatUIQt/map_painter.py`): the dialog, its tools, undo, the window's button and Ctrl+M, a fight starting on the map, saving mid-fight as an undo step | Done 2026-11-15 (R2) |
+| 1 | Terrain (Qt-free, `combat/arena/terrain.py`): ground, height, light, objects per cell, as plain JSON; in `ArenaSettings` | Done 2026-11-15 |
+| 2 | The rules (`combat/arena/arena.py`): walls and blocking objects nobody enters, Difficult Terrain, climbing, height in distances | Done 2026-11-15 (R1) |
+| 3 | The map file (`combat/arena/maps.py`): `MapDesign`, `Maps/<encounter id>.json`, starting cells | Done 2026-11-15 |
+| 4 | The painter (`combat/combat_ui_qt/map_painter.py`): the dialog, its tools, undo, the window's button and Ctrl+M, a fight starting on the map, saving mid-fight as an undo step | Done 2026-11-15 (R2) |
 | 5 | The fight on a painted map: the terrain drawn, the hover, Obscured on the target label, hazard reminders; docs | Done 2026-11-15 (R3) |
 
 ## How it fits the code that's there
@@ -82,7 +82,7 @@ changes a character sheet.
 ## Design
 
 ```text
-Combat/Arena/terrain.py                 (Qt-free)
+combat/arena/terrain.py                 (Qt-free)
   grounds   open, wall, difficult, water
   lights    bright, dim (Lightly Obscured), dark (Heavily Obscured)
   covers    none, half, three_quarters, total
@@ -95,25 +95,25 @@ Combat/Arena/terrain.py                 (Qt-free)
     blocks, difficult, height, hazard   what the rules ask
     describe(cell) -> [str]             what the hover says
     within(on_map), to_dict, from_dict  {"cells": [{"at": [c, r], "ground": "wall", ...}]}
-Combat/Arena/arena.py
+combat/arena/arena.py
   ArenaSettings.terrain                 to_dict has "terrain" only when painted
   ArenaSettings.standable(cell)         on the map, no wall, no blocking object
   ArenaSettings.height_of(cells)        a footprint's ground: its highest cell
   ArenaSettings.copy()
   has_climb_speed(char)
-Combat/Arena/geometry.py
+combat/arena/geometry.py
   GridShape.between(a, b)               the block between two cells (Shift+drag)
   GridShape.edges(cell, px)             each side, with the cell beyond it (cliffs)
   DistanceRule.with_height(flat, rise)  Manhattan adds them (Decision 5)
-Combat/Arena/maps.py                    (Qt-free)
+combat/arena/maps.py                    (Qt-free)
   MapDesign(settings, starts: {name: Cell})    to_dict / from_dict / copy / cropped
   map_path(combat_log_dir, id)          <Campaign>/Maps/<id>.json
   read_map, write_map
   place_at_starts(chars, starts, settings)
-Combat/CombatUIQt/arena_view.py
+combat/combat_ui_qt/arena_view.py
   draw_terrain(scene, settings)         walls, water, dotted Difficult Terrain, height tint
                                         and labels, pale cliff edges, objects, light last
-Combat/CombatUIQt/map_painter.py
+combat/combat_ui_qt/map_painter.py
   PainterView(ArenaView)                strokes: start_stroke / stroke_to / end_stroke;
                                         Shift: a block; click_only on the Start tab
   MapPainterDialog                      encounter list, width / height, the tool tabs
@@ -147,7 +147,7 @@ From the user (2026-11-15, the request that started this plan):
 Taken in the plan (2026-11-15), for the user to overrule:
 
 2. **A map belongs to an encounter, in its own file**:
-   `Combat/Campaigns/<Campaign>/Maps/<encounter id>.json`, beside
+   `combat/campaigns/<Campaign>/Maps/<encounter id>.json`, beside
    `CombatLogs/`. JSON, as it's painted rather than written, and not a field
    of `EncounterSpec`, so painting never edits `encounters.py`. An encounter
    without one plays on the empty 24 x 16 map as before.

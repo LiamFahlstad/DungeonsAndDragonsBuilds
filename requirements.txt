@@ -3,13 +3,13 @@
 # (generating character sheets from Builds/ scripts) and the combat simulator.
 #
 # The following are NOT included (used elsewhere but not for core builds):
-# - beautifulsoup4, requests: Only for scrapers/ and Combat/Tools/scrape_monsters.py
+# - beautifulsoup4, requests: Only for scrapers/ and combat/tools/scrape_monsters.py
 # - tqdm: Only for scrapers/ (progress bars while scraping wiki data)
 
 attrs>=24.0.0
 
 # Combat Simulator Dependencies
-# Required to run RunCombatSimulator.py and the PyQt6-based combat UI (Combat/CombatUIQt/)
+# Required to run RunCombatSimulator.py and the PyQt6-based combat UI (combat/combat_ui_qt/)
 PyQt6>=6.0.0
 
 # Testing

@@ -79,7 +79,7 @@ L3  model/Effects.py      Ledger (all parts, sealed after evaluation, plus the r
                           that combine two parts) + Effects (write-only)
     model/Sources.py      Protocols for content: Effect, GrantedFeature, Gear, ArmorGear
 L4  model/character.py    sources + cached Ledger + query facade (satisfies StatView)
-L5  CharacterContent/, Builds/, utils/, Combat/
+L5  CharacterContent/, Builds/, utils/, combat/
 ```
 
 - `Model` never imports `CharacterContent`, not even for type hints. It names content only through the `model/Sources.py` Protocols, which features and items satisfy structurally without importing them.
@@ -466,7 +466,7 @@ python RunCharacterCreator.py
 | 10, 11 | Small, but they change output or docs | Direct |
 
 - **`StatView` creep.** Every member is something a formula may read. Keep the Protocol minimal: answers and sources only, never parts. Never let `Effects` implement it (Step 3 test).
-- **Consumers outside CharacterContent.** Before Steps 5–9, grep `Combat/`, `utils/` and `Builds/CharacterCreator/` (codegen writes calls like `add_feature` into build files) for the names being changed.
+- **Consumers outside CharacterContent.** Before Steps 5–9, grep `combat/`, `utils/` and `Builds/CharacterCreator/` (codegen writes calls like `add_feature` into build files) for the names being changed.
 - **Codemods** must skip `.claude/worktrees`, and are followed by `black` (`format.sh`).
 - **Snapshot coverage** only proves the existing builds. The per-part permutation tests (Step 2) and the extension and spell order tests (Steps 8–9) cover content that no build exercises.
 - **Test runtime.** Pages are captured in memory (`HtmlCharacterSheetWriter._open_page`, overridden in `tests/_snapshot_helpers.py`): on Windows, reading a freshly written page back cost ~13 ms per file, because the antivirus scans it, and that was ~85% of the render time. The default suite takes ~45 s and the `slow` order matrix ~80 s.

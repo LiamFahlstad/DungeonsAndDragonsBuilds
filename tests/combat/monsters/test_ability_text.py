@@ -8,14 +8,14 @@ import importlib
 import inspect
 import pkgutil
 
-import Combat.Monsters
-from Combat.Fight.monster_actions import (
+import combat.monsters
+from combat.fight.monster_actions import (
     ABILITY_SECTIONS,
     parse_action,
 )
-from Combat.Fight.monster_effect_text import read_ability_fields
-from Combat.Fight.new_combatant import combatant_from_stat_block
-from Combat.Tools.monster_enum_format import format_ability_list
+from combat.fight.monster_effect_text import read_ability_fields
+from combat.fight.new_combatant import combatant_from_stat_block
+from combat.tools.monster_enum_format import format_ability_list
 from model.creatures.combatants import ExtendedCombatantData
 from model.creatures.monster_abilities import MonsterAbility, MonsterCast
 from model.creatures.monster_ability_text import (
@@ -27,7 +27,7 @@ from model.creatures.monster_ability_text import (
     read_turn_start,
     read_uses,
 )
-from Combat.Fight.monster_effect_text import spell_name_in_list
+from combat.fight.monster_effect_text import spell_name_in_list
 
 
 def test_costs_from_the_name():
@@ -145,7 +145,7 @@ def test_the_generator_writes_the_fields():
 
 
 def _stat_blocks():
-    for info in pkgutil.walk_packages(Combat.Monsters.__path__, "Combat.Monsters."):
+    for info in pkgutil.walk_packages(combat.monsters.__path__, "combat.monsters."):
         if info.ispkg:
             continue
         module = importlib.import_module(info.name)

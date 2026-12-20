@@ -1,10 +1,10 @@
-"""The fight's state lives in Combat/Fight/fight.py's Fight
+"""The fight's state lives in combat/fight/fight.py's Fight
 (Notes/combat-ui-refactor-plan.md, step 5.2): a Fight needs no Qt, and the
 combat window's attributes of the same names are its."""
 
-from Combat.Arena.arena import ArenaSettings
-from Combat.Definitions import Phase
-from Combat.Fight.fight import Fight
+from combat.arena.arena import ArenaSettings
+from combat.definitions import Phase
+from combat.fight.fight import Fight
 from core.definitions import CreatureSize
 from tests._combat_ui import make_ui
 
@@ -40,8 +40,8 @@ def test_the_window_reads_and_writes_its_fight(tmp_path):
 
 # ---- The battle map's questions (step 5.3): only once the map is in use ----
 
-from Combat.Arena.cover import NO_COVER_READING  # noqa: E402
-from Combat.Effects.sight import UNKNOWN  # noqa: E402
+from combat.arena.cover import NO_COVER_READING  # noqa: E402
+from combat.effects.sight import UNKNOWN  # noqa: E402
 
 
 def _on_map(name: str, at: tuple[int, int], **keys) -> dict:
@@ -89,8 +89,8 @@ def test_a_hit_on_the_paralyzed_from_within_5_feet_is_critical():
 
 # ---- The turn order (step 5.3) ----
 
-from Combat.Arena.movement import DASHES_KEY, MOVED_KEY
-from Combat.Fight.fight import start_turn  # noqa: E402
+from combat.arena.movement import DASHES_KEY, MOVED_KEY
+from combat.fight.fight import start_turn  # noqa: E402
 
 
 def _in_combat(*chars: dict) -> Fight:
@@ -163,8 +163,8 @@ def test_a_turn_starting_gives_back_actions_and_movement():
 
 # ---- Joining and leaving the fight (step 5.3, summons) ----
 
-from Combat.Fight.fight import INITIATIVE_KEY  # noqa: E402
-from Combat.Effects.sides import SUMMON_OF_KEY  # noqa: E402
+from combat.fight.fight import INITIATIVE_KEY  # noqa: E402
+from combat.effects.sides import SUMMON_OF_KEY  # noqa: E402
 
 
 def _rolled(name: str, value: int | None) -> dict:

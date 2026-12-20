@@ -3,23 +3,23 @@ with no Qt: the area a rules text states (drafted for a spell's class by
 model/content/combat_area_text.py), the cells each shape covers on
 squares with the Manhattan rule, and who stands in them. The shapes are the
 Rules Glossary's (Areas of Effect); how they sit on the grid is
-Combat/Arena/areas.py's docstring."""
+combat/arena/areas.py's docstring."""
 
 from types import SimpleNamespace
 
 import pytest
 
 from model.content.spell_fields import Range
-from Combat.Arena.areas import (
+from combat.arena.areas import (
     AreaOfEffect,
     AreaShape,
     area_cells,
     area_of,
     creatures_in,
 )
-from Combat.Arena.arena import ArenaSettings
-from Combat.Arena.geometry import Cell
-from Combat.Fight.picker.pick_ranges import spell_range_ft
+from combat.arena.arena import ArenaSettings
+from combat.arena.geometry import Cell
+from combat.fight.picker.pick_ranges import spell_range_ft
 from core.definitions import CreatureSize
 from model.content.combat_area_text import parse_area as read_area
 from model.content.combat_area_text import point_range_ft

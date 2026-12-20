@@ -22,11 +22,11 @@ import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
 from CharacterContent.Spells.SpellFactory import SpellFactory
-from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
-from Combat.Effects.active_effects import give_modifiers
-from Combat.Fight.picker.spell_rows import spell_options
-from Combat.Fight.picked import picked_effect
-from Combat.Fight.saves import CustomEffect
+from combat.encounters.basic_stat_blocks import Pirate, Tiger
+from combat.effects.active_effects import give_modifiers
+from combat.fight.picker.spell_rows import spell_options
+from combat.fight.picked import picked_effect
+from combat.fight.saves import CustomEffect
 from model.content.combat_modifiers import (
     EndEvent,
     EndsWhen,

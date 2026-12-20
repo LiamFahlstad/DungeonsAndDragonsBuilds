@@ -21,16 +21,16 @@ from PyQt6.QtWidgets import (
     QPushButton,
 )
 
-from Combat.Arena.arena import POSITION_KEY
-from Combat.Arena.geometry import Cell
-from Combat.Arena.lasting import AREA_KEY, lasting_areas
-from Combat.CombatUIQt.arena_mixin import ARENA_PAGE, area_lasts
-from Combat.Fight.picker.spell_rows import spell_named
-from Combat.Fight.saves import EffectOption, OptionKind
-from Combat.Encounters.basic_stat_blocks import Pirate
-from Combat.Logs.encounter_log import TURN_PREFIX
-from Combat.Monsters.CR_0.monsters import IceMephit
-from Combat.Monsters.CR_1.monsters import Tiger
+from combat.arena.arena import POSITION_KEY
+from combat.arena.geometry import Cell
+from combat.arena.lasting import AREA_KEY, lasting_areas
+from combat.combat_ui_qt.arena_mixin import ARENA_PAGE, area_lasts
+from combat.fight.picker.spell_rows import spell_named
+from combat.fight.saves import EffectOption, OptionKind
+from combat.encounters.basic_stat_blocks import Pirate
+from combat.logs.encounter_log import TURN_PREFIX
+from combat.monsters.cr_0.monsters import IceMephit
+from combat.monsters.cr_1.monsters import Tiger
 from tests._combat_ui import make_ui, qapp
 from tests._snapshot_helpers import build
 

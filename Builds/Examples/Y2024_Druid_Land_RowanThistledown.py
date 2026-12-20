@@ -38,7 +38,7 @@ from CharacterContent.Classes.SubClasses2024.DruidLand import (
     DruidLandLevel10,
     DruidLandLevel14,
 )
-from Combat.Monsters.CR_0.monsters import (
+from combat.monsters.cr_0.monsters import (
     Deer,
     GiantBadger,
     GiantWolfSpider,
@@ -46,7 +46,7 @@ from Combat.Monsters.CR_0.monsters import (
     Pteranodon,
     RidingHorse,
 )
-from Combat.Monsters.CR_1.monsters import GiantOctopus, GiantSpider
+from combat.monsters.cr_1.monsters import GiantOctopus, GiantSpider
 from core.definitions import Ability, DruidLandType, Skill
 from CharacterContent.Features.CharacterFeats import (
     Backgrounds,

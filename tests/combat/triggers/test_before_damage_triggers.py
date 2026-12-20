@@ -34,11 +34,11 @@ from CharacterContent.Features.SubClassFeatures.Ranger.RangerHunterFeatures impo
     SuperiorHuntersDefense,
 )
 from CharacterContent.Spells.SpellClasses.Level1 import AbsorbElements
-from Combat.Effects.damage_firings import coming_damage_firings
-from Combat.Effects.firings import TriggerChoice, TriggerMode
-from Combat.Effects.outcomes import ComingDamage
-from Combat.Fight.picker.trigger_rows import triggered_rows
-from Combat.Monsters.CR_2.monsters import Ogre
+from combat.effects.damage_firings import coming_damage_firings
+from combat.effects.firings import TriggerChoice, TriggerMode
+from combat.effects.outcomes import ComingDamage
+from combat.fight.picker.trigger_rows import triggered_rows
+from combat.monsters.cr_2.monsters import Ogre
 from core.definitions import DamageType
 from core.dice import Dice
 from model.content.combat_effect import CombatEffect, TurnEdge, TurnOf

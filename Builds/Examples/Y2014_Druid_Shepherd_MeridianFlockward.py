@@ -27,7 +27,7 @@ from CharacterContent.Classes.SubClasses2014.DruidCircleOfTheShepherd import (
     DruidShepherdLevel10,
     DruidShepherdLevel14,
 )
-from Combat.Monsters.CR_1.monsters import BrownBear, DireWolf, GiantSpider, Tiger
+from combat.monsters.cr_1.monsters import BrownBear, DireWolf, GiantSpider, Tiger
 from core.definitions import Ability, Skill
 from CharacterContent.Features.CharacterFeats import (
     Backgrounds,

@@ -14,13 +14,13 @@ from Builds.Characters.Y2024_Cleric_Light_GabrielGreybeard import (
     Y2024ClericLightGabrielGreybeardCharacterBuilder as Gabriel,
 )
 from CharacterContent.Spells.SpellFactory import SpellFactory
-from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
-from Combat.Fight.picker.effect_options import effect_options
-from Combat.Fight.picker.spell_rows import spell_options
-from Combat.Fight.saves import EffectOption, OptionKind
-from Combat.Fight.badge_text import FEATURE_BADGE_COLOR
-from Combat.Fight.saves import CustomEffect
-from Combat.Effects.active_effects import (
+from combat.encounters.basic_stat_blocks import Pirate, Tiger
+from combat.fight.picker.effect_options import effect_options
+from combat.fight.picker.spell_rows import spell_options
+from combat.fight.saves import EffectOption, OptionKind
+from combat.fight.badge_text import FEATURE_BADGE_COLOR
+from combat.fight.saves import CustomEffect
+from combat.effects.active_effects import (
     FEATURE,
     SPELL,
     find_effect,

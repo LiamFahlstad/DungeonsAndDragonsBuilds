@@ -19,15 +19,15 @@ from PyQt6.QtWidgets import (
     QTreeWidget,
 )
 
-from Combat.Arena.areas import AreaOfEffect, AreaShape
-from Combat.Arena.arena import POSITION_KEY
-from Combat.Arena.geometry import Cell
-from Combat.CombatUIQt.arena_mixin import ARENA_PAGE, CARDS_PAGE, area_reading
-from Combat.Fight.picker.spell_rows import spell_named, spell_option
-from Combat.Fight.saves import EffectOption, OptionKind
-from Combat.Encounters.basic_stat_blocks import Pirate
-from Combat.Monsters.CR_0.monsters import IceMephit
-from Combat.Monsters.CR_1.monsters import Tiger
+from combat.arena.areas import AreaOfEffect, AreaShape
+from combat.arena.arena import POSITION_KEY
+from combat.arena.geometry import Cell
+from combat.combat_ui_qt.arena_mixin import ARENA_PAGE, CARDS_PAGE, area_reading
+from combat.fight.picker.spell_rows import spell_named, spell_option
+from combat.fight.saves import EffectOption, OptionKind
+from combat.encounters.basic_stat_blocks import Pirate
+from combat.monsters.cr_0.monsters import IceMephit
+from combat.monsters.cr_1.monsters import Tiger
 from model.content.combat_area import CombatArea, CombatAreaShape
 from tests._combat_ui import make_ui, qapp
 from tests._snapshot_helpers import build

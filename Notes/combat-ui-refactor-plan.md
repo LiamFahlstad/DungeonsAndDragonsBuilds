@@ -1,6 +1,6 @@
 # Plan: clean up and restructure the combat UI
 
-Goal: the combat UI (`Combat/CombatUIQt/`, about 24,700 lines in 40 files)
+Goal: the combat UI (`combat/combat_ui_qt/`, about 24,700 lines in 40 files)
 grew one feature at a time, mostly through
 [combat-effects-plan/](combat-effects-plan/README.md) and
 [combat-arena-plan.md](combat-arena-plan.md). Nobody has gone back over it
@@ -20,7 +20,7 @@ what a fight does:
 5. **No file you have to scroll through to find a part of it.** A file over
    about 1,000 lines that holds several separate jobs is split into one
    module per job (step 9).
-6. **A folder says what's in it, and a name means one thing.** `Combat/`'s
+6. **A folder says what's in it, and a name means one thing.** `combat/`'s
    loose modules go into packages named for their job, two modules never
    share a name, and runtime code leaves `Tools/` (step 10). Once the rest
    is done, a module's name covers everything in it and one thing has one
@@ -65,17 +65,17 @@ and the few others a step touches, not the character-sheet tests. Steps 3,
 
 | Step | What | Size | State |
 |---|---|---|---|
-| 0 | Safety net: a structure test that ratchets the numbers below down, fix the one pyright error | S | **Done** 2026-11-22 (R1, R2): `tests/codebase/test_combat_ui_structure.py`; pyright clean on `Combat/`; the UI tests take about 77 s (1,498 tests, xdist) |
+| 0 | Safety net: a structure test that ratchets the numbers below down, fix the one pyright error | S | **Done** 2026-11-22 (R1, R2): `tests/codebase/test_combat_ui_structure.py`; pyright clean on `combat/`; the UI tests take about 77 s (1,498 tests, xdist) |
 | 1 | Hygiene: enums for phase and action types, styles into QSS, dead code out | S-M | **Done** 2026-11-22: 1.1, 1.2, 1.6 (R3, R5); 1.3 (R6, R7): inline styles 98 → 23; 1.4 moved to 5.4, 1.5 dropped (R4) |
 | 2 | A typed combatant (`Combatant` TypedDict) | M | **Done** 2026-11-22, revised (R8): the schema and a key test; annotating signatures moved to step 5 |
 | 3 | The Use / Cast dialog as a class, its form-to-effects logic Qt-free | L | 3a **done** 2026-11-22 (R9): `use_cast/form.py`, dialog 1,580 → 1,440 lines; 3b **done** 2026-11-22 (R10): `_UseCastDialog`, `run()` 616 lines + 44 methods; 3c's move **done** (R11): `use_cast/dialog.py`, `conditions_mixin.py` 3,500 → 1,674 lines; 3c's split **done**, revised (R12): `run()` is 14 lines calling 10 builder methods, the longest 126; 3d **done** (R13): `do_apply` 146 → 50 lines over Qt-free `read_amount`, `check_applicable` and `build_effect`; reviewed (R14): no behaviour change; **step 3 done** |
 | 4 | The window built from panels, shortcuts as a table | M | **Done** 2026-11-23 (R15, R16): `_build_window` 680 → 13 lines over 12 builders (the longest 111); the shortcuts a table (`shortcuts.py`) checked against KEYBOARD_SHORTCUTS.md |
-| 5 | The Qt-free fight core (`Combat/Fight/`), one mixin at a time | XL | 5.1 **done** 2026-11-23 (R17): seven Qt-free modules moved to `Combat/Fight/`; 5.5's guard test in place; 5.2 **done** (R18): `Fight` holds the fight's state; 5.3 started (R19, R20): damage's defenses and arithmetic in `Combat/Fight/damage.py`, health (death state, healing, Temporary Hit Points, Death Saving Throws) in `Combat/Fight/health.py`; the map's questions (distance, sight, cover, range, Critical Hits within 5 feet) are `Fight` methods (R21); an attack roll's check is `Combat/Fight/attacks.py` (R22); gaining and losing a condition is `Combat/Fight/conditions.py` (R23); the turn order is `Fight`'s (R24); casting's slots, recipients and timers are `Combat/Fight/spells.py` (R25); joining and leaving the turn order are `Fight`'s, summons' questions and carry-over `Combat/Fight/summons.py` (R26); Wild Shape's uses and badge `Combat/Fight/wild_shape.py` (R27); a short rest's regains and Hit Dice `Combat/Fight/rests.py` (R28); saving, loading and replaying the fight `Combat/Fight/log.py` (R29); 5.3's areas are each started; what's left of them (features, triggers, the cascades a condition sets off, `_log_event`) waits for 5.4's `Asker` and step 6; 5.4 started (R30): the `Asker` asks "out of resources, go ahead anyway?", and the checks are `Combat/Fight/resources.py`; the core logs through a `Logger` (Decision 4, R32), first spending an Action, a feature use or a slot; what the players know is `Combat/Fight/player_knowledge.py` (R33); conditions and their cascades are `Combat/Fight/cascade.py`, run on a `Step` whose `StepResult` the window draws (R34); the Use / Cast apply path's pieces (what an effect gives each target, what holds it, what using the pick spends) are `Combat/Fight/effects_given.py`, `badge_text.py` and additions to `resources.py` (R44); one hit's damage and what it sets off is `Combat/Fight/damage.py`'s `deal_damage`, a summon leaving the fight `summons.py`'s (R45); moves on the map (a walk, a teleport, a push or pull, a drag, grapples stretched past their range) are `Combat/Fight/moves.py`, with the turn-column buttons a move offers in `StepResult.prompts` (R46); **5.4 continues with `_apply_effect_to_targets` itself, with what's left of the attack roll's resolution (`_before_attack_roll`, `_before_hit` and the trigger pop-up joining the `Asker`), then the triggers** |
+| 5 | The Qt-free fight core (`combat/fight/`), one mixin at a time | XL | 5.1 **done** 2026-11-23 (R17): seven Qt-free modules moved to `combat/fight/`; 5.5's guard test in place; 5.2 **done** (R18): `Fight` holds the fight's state; 5.3 started (R19, R20): damage's defenses and arithmetic in `combat/fight/damage.py`, health (death state, healing, Temporary Hit Points, Death Saving Throws) in `combat/fight/health.py`; the map's questions (distance, sight, cover, range, Critical Hits within 5 feet) are `Fight` methods (R21); an attack roll's check is `combat/fight/attacks.py` (R22); gaining and losing a condition is `combat/fight/conditions.py` (R23); the turn order is `Fight`'s (R24); casting's slots, recipients and timers are `combat/fight/spells.py` (R25); joining and leaving the turn order are `Fight`'s, summons' questions and carry-over `combat/fight/summons.py` (R26); Wild Shape's uses and badge `combat/fight/wild_shape.py` (R27); a short rest's regains and Hit Dice `combat/fight/rests.py` (R28); saving, loading and replaying the fight `combat/fight/log.py` (R29); 5.3's areas are each started; what's left of them (features, triggers, the cascades a condition sets off, `_log_event`) waits for 5.4's `Asker` and step 6; 5.4 started (R30): the `Asker` asks "out of resources, go ahead anyway?", and the checks are `combat/fight/resources.py`; the core logs through a `Logger` (Decision 4, R32), first spending an Action, a feature use or a slot; what the players know is `combat/fight/player_knowledge.py` (R33); conditions and their cascades are `combat/fight/cascade.py`, run on a `Step` whose `StepResult` the window draws (R34); the Use / Cast apply path's pieces (what an effect gives each target, what holds it, what using the pick spends) are `combat/fight/effects_given.py`, `badge_text.py` and additions to `resources.py` (R44); one hit's damage and what it sets off is `combat/fight/damage.py`'s `deal_damage`, a summon leaving the fight `summons.py`'s (R45); moves on the map (a walk, a teleport, a push or pull, a drag, grapples stretched past their range) are `combat/fight/moves.py`, with the turn-column buttons a move offers in `StepResult.prompts` (R46); **5.4 continues with `_apply_effect_to_targets` itself, with what's left of the attack roll's resolution (`_before_attack_roll`, `_before_hit` and the trigger pop-up joining the `Asker`), then the triggers** |
 | 6 | One refresh path after every GM operation | M | Not started |
 | 7 | Mixins into composed views and one module per dialog; `CombatWindowState` gone | L | Not started |
 | 8 | Docs, agents and skills point at the new layout | S | Not started |
 | 9 | Large files split into one module per job, with a file-size ratchet | M | Started 2026-11-24 (R39): 9.0 **done** (the file-size ratchet: 9 modules over 1,000 lines, 8 to split, `arena_view.py` kept whole). 9a (Qt-free files) can start now; its `Effects/` splits are the clean-code plan's Effects Steps 1-2 (`modifiers.py` and `triggers.py` **done** 2026-12-08), and `Fight/effect_options.py`'s is its Picker Step 1 (**done** 2026-12-13: `Fight/picker/`, twelve modules); 9b (UI files) after step 7 |
-| 10 | Folders and names: `Combat/`'s loose modules into packages, clashing names apart, runtime code out of `Tools/`, stray files gone, `CombatUIQt/` in subfolders | M | Started 2026-11-24 (R35): 10.0 **done** (three ratchets in `test_combat_ui_structure.py`); 10a **done** (stray files gone or moved, `monster_effect_text.py` in `Fight/`: loose files in `Combat/` 18 → 16 besides the two kept, `Combat.Tools` runtime importers 9 → 0); 10c **done** (R35, R38: name clashes 6 → 2). 10b **done** 2026-12-10 as the clean-code plan's loose-modules Step 1 (`Logs/`, `Encounters/`, `Data/`, three modules into `Fight/`; `Summons.py` kept apart as `Fight/summoning.py` because a merge makes import cycles: that plan's R26; the three allowlists of 10.0 are empty). Left: 10d (UI subfolders, with steps 7 and 9b) |
+| 10 | Folders and names: `combat/`'s loose modules into packages, clashing names apart, runtime code out of `Tools/`, stray files gone, `CombatUIQt/` in subfolders | M | Started 2026-11-24 (R35): 10.0 **done** (three ratchets in `test_combat_ui_structure.py`); 10a **done** (stray files gone or moved, `monster_effect_text.py` in `Fight/`: loose files in `combat/` 18 → 16 besides the two kept, `combat.tools` runtime importers 9 → 0); 10c **done** (R35, R38: name clashes 6 → 2). 10b **done** 2026-12-10 as the clean-code plan's loose-modules Step 1 (`Logs/`, `Encounters/`, `Data/`, three modules into `Fight/`; `Summons.py` kept apart as `Fight/summoning.py` because a merge makes import cycles: that plan's R26; the three allowlists of 10.0 are empty). Left: 10d (UI subfolders, with steps 7 and 9b) |
 | 11 | Loose ends: dead code and unused imports, code only tests call, one d20 roller, narrow `except`s, `print` to `logging`, `Tools/`' outputs | S | Started 2026-11-24 (R36): 11a **done** (R40: six dead functions and four unused imports gone, with their ratchet); 11c **done** (R41: one d20 roller); 11e **done** (R42: the window's `print`s go through `logging`); 11b **done** (R43: 10 of the 14 kept with a reason, 4 gone). 11d after 10b; 11d after 10b; 11f after Q15 |
 | 12 | The names left: `Fight/` modules named for one part of what they hold, `Effects/` and the third `Summons`, one name for the Use / Cast dialog, the campaigns' `CombatLogs/`, test names by package, `Tools/` and the scrapers, module headers | M | Not started (added 2026-11-24, R37). After steps 0 to 11 and step 8; 12.0 first; 12b's `Effects/` after Q17, 12c after Q16, 12d after Q18 |
 
@@ -89,20 +89,20 @@ updates the prose that names what it renames in the same commit.
 
 ## 1. Findings (2026-11-21)
 
-Measured with an AST walk over `Combat/CombatUIQt/`. Step 0 turns these
+Measured with an AST walk over `combat/combat_ui_qt/`. Step 0 turns these
 numbers into a test.
 
 ### 1a. Size
 
 | What | Now |
 |---|---|
-| Lines in `Combat/CombatUIQt/` | 24,740 in 40 files |
+| Lines in `combat/combat_ui_qt/` | 24,740 in 40 files |
 | Largest files | `conditions_mixin.py` 3,585; `arena_mixin.py` 2,114; `effect_options.py` 2,071; `dialogs_mixin.py` 1,393; `turn_panel_mixin.py` 1,190; `damage_mixin.py` 1,185 |
 | Functions over 100 lines | 14 (over 50 lines: 64, of 1,225) |
 | Longest functions | `_show_custom_condition_dialog` **1,580** lines with 53 nested functions; `_build_window` 680; `_apply_effect_to_targets` 236; `_show_statistics` 177; `_described_option` 161; `do_apply` (nested in the dialog) 137; `_show_player_link_dialog` 134; `_apply_replay_action` 133 |
 | Mixins making up `CombatAppQt` | 19 |
 | Method stubs in `state.py` (`CombatWindowState`) | 206 |
-| Files over 1,000 lines in `Combat/` (2026-11-23, after steps 3 and 5.1) | 10: `arena_mixin.py` 2,108; `Fight/effect_options.py` 2,072; `use_cast/dialog.py` 1,908; `conditions_mixin.py` 1,646; `dialogs_mixin.py` 1,380; `turn_panel_mixin.py` 1,191; `Effects/triggers.py` 1,143; `Effects/modifiers.py` 1,120; `arena_view.py` 1,005; `damage_mixin.py` 1,001. Another 6 are over 800 (`state.py` 967, `map_painter.py` 929, `Arena/arena.py` 833, `cards_mixin.py` 830, `window_mixin.py` 803), and `logging_mixin.py` (791) is just under |
+| Files over 1,000 lines in `combat/` (2026-11-23, after steps 3 and 5.1) | 10: `arena_mixin.py` 2,108; `Fight/effect_options.py` 2,072; `use_cast/dialog.py` 1,908; `conditions_mixin.py` 1,646; `dialogs_mixin.py` 1,380; `turn_panel_mixin.py` 1,191; `Effects/triggers.py` 1,143; `Effects/modifiers.py` 1,120; `arena_view.py` 1,005; `damage_mixin.py` 1,001. Another 6 are over 800 (`state.py` 967, `map_painter.py` 929, `Arena/arena.py` 833, `cards_mixin.py` 830, `window_mixin.py` 803), and `logging_mixin.py` (791) is just under |
 
 ### 1b. Design
 
@@ -149,7 +149,7 @@ numbers into a test.
 
 ### 1c. What's already good (keep it)
 
-- `Combat/Effects/` and `Combat/Arena/` (6,400 lines) are Qt-free and
+- `combat/effects/` and `combat/arena/` (6,400 lines) are Qt-free and
   imported by the UI, never the other way round. They're the model for
   step 5.
 - 14 UI modules import no Qt at all (`amounts`, `attack_rolls`,
@@ -177,7 +177,7 @@ plan is built so they keep passing (Decision 2).
 A sketch: the plan updates itself as the steps teach us.
 
 ```
-Combat/
+combat/
   Definitions.py, CHEATSHEET.md   the only loose files left (step 10)
   Effects/, Arena/            unchanged: Qt-free rules pieces
   Encounters/                 setting a fight up: campaigns, encounter configs, difficulty (step 10)
@@ -231,9 +231,9 @@ the fight state, redraws whatever the results changed and publishes to the
 Player Screen and player link. Operations stop calling `_rebuild_card` and
 `_refresh_views` themselves.
 
-**Layering.** `tests/codebase/test_layering.py` gets a `"Combat.CombatUIQt"` layer
-above `"combat"`. Nothing in `Combat.Fight`, `Combat.Effects` or
-`Combat.Arena` may import PyQt6 or `Combat.CombatUIQt`.
+**Layering.** `tests/codebase/test_layering.py` gets a `"combat.combat_ui_qt"` layer
+above `"combat"`. Nothing in `combat.fight`, `combat.effects` or
+`combat.arena` may import PyQt6 or `combat.combat_ui_qt`.
 
 ## 3. Steps
 
@@ -246,7 +246,7 @@ never both.
 
 - `tests/codebase/test_combat_ui_structure.py`, in the same ratchet style as
   `test_layering.py`: an allowlist of today's functions over 150 lines in
-  `Combat/` with their current length, which may only shrink (a listed
+  `combat/` with their current length, which may only shrink (a listed
   function that's already short enough fails too, so the list can't go
   stale); the number of `CombatWindowState` stubs, which may only fall;
   `setStyleSheet` calls outside `styles.py`, which may only fall.
@@ -263,7 +263,7 @@ function grows.
 ### Step 1: hygiene *(mechanical, small commits)*
 
 1. `Phase` as a `str` enum (`PARTY`, `INITIATIVE`, `COMBAT`) in
-   `Combat/Definitions.py`. Its values stay the same strings, so the logs
+   `combat/definitions.py`. Its values stay the same strings, so the logs
    don't change.
 2. The action economy types as an enum next to it, used for
    `ACTION_ECONOMY_TYPES` and the literals.
@@ -280,7 +280,7 @@ are lower.
 
 ### Step 2: a typed combatant *(types only, no runtime change)* — done, revised (R8)
 
-- **Built:** `Combat/Fight/combatant.py`. `Combatant` is a TypedDict with
+- **Built:** `combat/fight/combatant.py`. `Combatant` is a TypedDict with
   all 110 keys, each typed and commented, including the `"_"` keys and
   what the prefix means for undo and saving. The 13 keys both builders
   always set are `Required`. The 110 are the union of a static scan and a
@@ -292,7 +292,7 @@ are lower.
   by the names it's given). A mistyped key (`char["hp_max"]`) fails the
   test (checked by planting one).
 - **Moved to step 5:** replacing `dict` with `Combatant` in signatures.
-  Each module switches as it moves into `Combat/Fight/`.
+  Each module switches as it moves into `combat/fight/`.
 
 Whether it becomes an attrs class later is Q2.
 
@@ -337,7 +337,7 @@ the effects plan's "The dialog" section.
 `window/turn_column.py`, `window/menus.py` and `window/shortcuts.py`, each
 a function or a small `QWidget` subclass that returns its widgets.
 Shortcuts become a table (key, action, when it's active), and a test checks
-the table against `Combat/CombatUIQt/KEYBOARD_SHORTCUTS.md` so the doc
+the table against `combat/combat_ui_qt/KEYBOARD_SHORTCUTS.md` so the doc
 can't drift.
 `_show_statistics` (177 lines) and `_show_player_link_dialog` (134) get
 the same treatment in step 7.
@@ -351,8 +351,8 @@ Strangler-style, one area per commit, the tests green after each:
 
 1. **Move what's already Qt-free.** `undo.py`, `amounts.py`,
    `attack_rolls.py`, `effect_options.py`, `saves.py`, `monster_actions.py`,
-   `stats.py` and `public_log.py` go into `Combat/Fight/` (the picker files
-   into `Combat/Fight/picker/`). Leave re-export shims in their old places
+   `stats.py` and `public_log.py` go into `combat/fight/` (the picker files
+   into `combat/fight/picker/`). Leave re-export shims in their old places
    for one step if that's easier, then delete them.
 2. **`Fight` holds the state** that `CombatAppQt.__init__` holds today
    (combatants, order, turn, round, phase, arena settings, history,
@@ -369,10 +369,10 @@ Strangler-style, one area per commit, the tests green after each:
    result. The rules code moves and the widget lines stay behind.
 4. **The Asker** replaces direct `QMessageBox` and trigger pop-up calls
    from rules code.
-5. **Layering test** (section 2) added as soon as `Combat/Fight/` exists,
+5. **Layering test** (section 2) added as soon as `combat/fight/` exists,
    with no allowlist.
 6. **`Combatant` in signatures** (from step 2, R8). As a module moves into
-   `Combat/Fight/`, its combatant parameters, returns and attributes say
+   `combat/fight/`, its combatant parameters, returns and attributes say
    `Combatant` instead of `dict`, and so do the callers it touches. A
    TypedDict isn't assignable to or from a plain `dict`, so the change
    has to follow the call chain. That's why it rides along with the move,
@@ -382,10 +382,10 @@ Strangler-style, one area per commit, the tests green after each:
      else use `char.get("x")`.
    - **Key constants:** `Final`, so pyright reads them as their literal key.
 
-New rules tests are written against `Combat/Fight/` without a
+New rules tests are written against `combat/fight/` without a
 `QApplication`. Old tests move only when they're touched anyway (Q4).
 
-**Done when:** no PyQt6 import under `Combat/Fight/`, the mixins hold only
+**Done when:** no PyQt6 import under `combat/fight/`, the mixins hold only
 widget code, and all UI tests pass unchanged. This is the step that lets
 arena Later item 11 (the map on the Player Screen and player link) and
 [player-web-view-plan.md](player-web-view-plan.md) read the fight without
@@ -425,7 +425,7 @@ lines, mostly delegates and wiring.
 
 ### Step 8: docs, agents and skills
 
-Update `Combat/CHEATSHEET.md`, `HOWTO.md`, the `combat-simulator` and
+Update `combat/CHEATSHEET.md`, `HOWTO.md`, the `combat-simulator` and
 `combat-ui-tester` agent prompts, the `combat-ui-explore` and `map-painter`
 skills (their code indexes point at file:line), the agent index, and both
 combat plans' file references. Then record the final numbers in Findings.
@@ -477,7 +477,7 @@ files would need more mixins, which step 7 is removing.
 
 **9.0. The ratchet first.** `tests/codebase/test_combat_ui_structure.py` gets a
 file-size rule in the same style as the long-function one: no file under
-`Combat/` (skipping `Monsters/` and `Tools/`, as R1 does) over the limit,
+`combat/` (skipping `Monsters/` and `Tools/`, as R1 does) over the limit,
 except an allowlist of today's long files with their length as a cap. A
 listed file that drops under the limit must come off the list. Each entry
 says either "split in 9a/9b" or why it stays whole.
@@ -493,7 +493,7 @@ what's left):
 | `Effects/triggers.py` 1,143 | `triggers.py` keeps the firing functions; `outcomes.py` (the nine `*Outcome` records), `trigger_rows.py` (`TriggerRow`, `TriggerMode`, `TriggerChoice`, `Firing`), `hit_firings.py` (`HitFiring`, `PendingAttack`, `still_hits`, `reduced_damage`) |
 | `Arena/arena.py` 833 | Under the limit: leave it |
 
-`Combat/Effects/` belongs to the effects plan as much as this one, so its
+`combat/effects/` belongs to the effects plan as much as this one, so its
 splits wait until no effects-plan step has those files open, and that plan's
 file references are updated in the same commit.
 **Taken over (2026-12-08):** the two `Effects/` splits are Steps 1 and 2 of
@@ -502,7 +502,7 @@ only one plan has those files open. `trigger_rows.py` would clash with
 `Fight/trigger_rows.py`, so the records go to `Effects/firings.py` there.
 
 **9b. The UI files** (after step 7). Steps 5 and 7 take most of the
-mixins apart: their rules move to `Combat/Fight/` and their views become
+mixins apart: their rules move to `combat/fight/` and their views become
 classes. So don't split a mixin before then, or its code moves twice. What
 can move earlier is the module-level code that sits *beside* a mixin and
 never touches it:
@@ -534,7 +534,7 @@ Step 9 splits files that are too long. This step puts each file where a
 reader would look for it and gives it a name that means one thing. What's
 there today (2026-11-23):
 
-- **15 modules loose in `Combat/`**, beside 7 packages. Apart from
+- **15 modules loose in `combat/`**, beside 7 packages. Apart from
   `Definitions.py` they do four jobs:
   - setting up a campaign's encounters: `Campaign.py`, `Scenario.py`,
     `Scenarios.py`, `EncounterConfig.py`, `EncounterDifficulty.py`,
@@ -546,15 +546,15 @@ there today (2026-11-23):
     `rules.json`) and `Combatants.py` (ten old hand-made stat blocks: 40
     test files and two campaigns' encounters use them).
 - **Names that mean two things.**
-  - `Combat/Summons.py` and `Combat/Fight/summons.py`, and
-    `Combat/WildShape.py` and `Combat/Fight/wild_shape.py`, are two modules
+  - `combat/Summons.py` and `combat/fight/summons.py`, and
+    `combat/WildShape.py` and `combat/fight/wild_shape.py`, are two modules
     each on the same subject.
   - `asker.py` and `resources.py` are in both `Fight/` and `CombatUIQt/`.
     That clash already broke `test_roll_sites`' keys once (R31).
   - `Scenario.py` and `Scenarios.py` differ by one letter (the second is
     the registry of campaigns).
-  - `Combat/Rules.py` sounds like `core/rules.py` (the rules constants
-    CLAUDE.md means), and `Combat/Combatants.py` has the name of
+  - `combat/Rules.py` sounds like `core/rules.py` (the rules constants
+    CLAUDE.md means), and `combat/Combatants.py` has the name of
     `model/creatures/combatants.py`.
   - `CombatUIQt/rest.py` and `CombatUIQt/rests_mixin.py` sit beside
     `Fight/rests.py`.
@@ -566,11 +566,11 @@ there today (2026-11-23):
   modules in snake_case. The top level is PascalCase, and each campaign
   folder has both (`Campaign.py` and `Players.py` beside `encounters.py`).
 - **Files nothing reads.**
-  - `Combat/PlayerLogs/main_party.json`: one session from 2026-10-22, from
+  - `combat/PlayerLogs/main_party.json`: one session from 2026-10-22, from
     before each campaign had its own `PlayerLogs/`. It's tracked only
     because `.gitignore` covers just the campaigns' folders.
-  - `Combat/rules.txt`: the raw text `rules.json` was written from.
-  - `Combat/FEATURE_GAPS.md`: an audit from 2026-08-22 that nothing links
+  - `combat/rules.txt`: the raw text `rules.json` was written from.
+  - `combat/FEATURE_GAPS.md`: an audit from 2026-08-22 that nothing links
     to.
   - `Tools/migrate_monster_*.py`: three one-time migrations, all run.
 - **`CombatUIQt/` is flat:** 37 files. Section 2 sketched subfolders, and
@@ -581,12 +581,12 @@ there today (2026-11-23):
 - Folders are PascalCase, like the rest of the repo. Modules inside a
   package are snake_case, like `Arena/`, `Effects/` and `Fight/`. A module
   is renamed for its case only when it moves anyway.
-- No two modules under `Combat/` share a name, ignoring case and `_`
+- No two modules under `combat/` share a name, ignoring case and `_`
   (`Summons.py` and `summons.py` clash), apart from `__init__.py` and the
   file every campaign folder has by design (`encounters.py`).
-- `Combat/` itself holds packages, `Definitions.py` (the combat enums: 53
+- `combat/` itself holds packages, `Definitions.py` (the combat enums: 53
   importers, the counterpart of `core/definitions.py`) and `CHEATSHEET.md`.
-- Nothing outside `Tools/` imports `Combat.Tools`.
+- Nothing outside `Tools/` imports `combat.tools`.
 - **Class and function names don't change**, as in step 9 (`CombatScenario`
   stays `CombatScenario` in `scenario.py`). Only modules and folders do.
 
@@ -594,13 +594,13 @@ there today (2026-11-23):
 
 | Now | Goes to | Why |
 |---|---|---|
-| `Campaign.py`, `Scenario.py`, `Scenarios.py`, `EncounterConfig.py`, `EncounterDifficulty.py`, `PartyAllies.py` | `Combat/Encounters/`: `campaign.py`, `scenario.py`, `campaigns.py` (the registry, was `Scenarios.py`), `config.py`, `difficulty.py`, `party_allies.py` | Setting up what a fight is. `Campaigns/` stays content only: the campaign folders and `ENCOUNTERS.md` |
-| `Combatants.py` | `Combat/Encounters/basic_stat_blocks.py` | Not into `Monsters/`: importing anything there runs its generated `__init__.py`, which loads every monster, and 40 test files import these |
-| `EncounterLogs.py`, `PlayerLog.py`, `LogFiles.py` | `Combat/Logs/`: `encounter_log.py`, `player_log.py`, `files.py` | The log files on disk. `Fight/log.py` (replaying a fight) and `Fight/public_log.py` (what players see) stay with the fight |
+| `Campaign.py`, `Scenario.py`, `Scenarios.py`, `EncounterConfig.py`, `EncounterDifficulty.py`, `PartyAllies.py` | `combat/encounters/`: `campaign.py`, `scenario.py`, `campaigns.py` (the registry, was `Scenarios.py`), `config.py`, `difficulty.py`, `party_allies.py` | Setting up what a fight is. `Campaigns/` stays content only: the campaign folders and `ENCOUNTERS.md` |
+| `Combatants.py` | `combat/encounters/basic_stat_blocks.py` | Not into `Monsters/`: importing anything there runs its generated `__init__.py`, which loads every monster, and 40 test files import these |
+| `EncounterLogs.py`, `PlayerLog.py`, `LogFiles.py` | `combat/logs/`: `encounter_log.py`, `player_log.py`, `files.py` | The log files on disk. `Fight/log.py` (replaying a fight) and `Fight/public_log.py` (what players see) stay with the fight |
 | `PlayerCombatant.py` | `Fight/new_combatant.py` | It makes a `Combatant`, beside `combatant.py`, which declares one |
 | `Summons.py`, `WildShape.py` | merged into `Fight/summons.py` (about 680 lines) and `Fight/wild_shape.py` (about 320) | One module per subject (Q10) |
-| `Rules.py`, `rules.json` | `Combat/Data/rules_reference.py` and `rules_reference.json` | No clash with `core/rules.py`; the loader stays next to the one file it reads |
-| `monsters_raw.json` | `Combat/Data/monsters_raw.json` | Data beside data. `scrape_monsters.py` writes it and `generate_monsters.py` reads it |
+| `Rules.py`, `rules.json` | `combat/data/rules_reference.py` and `rules_reference.json` | No clash with `core/rules.py`; the loader stays next to the one file it reads |
+| `monsters_raw.json` | `combat/data/monsters_raw.json` | Data beside data. `scrape_monsters.py` writes it and `generate_monsters.py` reads it |
 | `Tools/monster_effect_text.py` | `Fight/monster_effect_text.py`, and into `Fight/picker/` with `monster_actions.py` when 9a makes that | Runtime code |
 | `PlayerLogs/main_party.json`, `Tools/migrate_monster_*.py` | deleted (Q9 for the migrations) | Nothing reads them; git keeps their history |
 | `rules.txt`, `FEATURE_GAPS.md` | `SourceTexts/` and `Notes/combat-feature-gaps.md` (Q12) | Where the repo keeps source texts and audits |
@@ -638,7 +638,7 @@ the GM sees and what the code's docstrings call it.
   `git mv`s through a temporary name, since the filesystem ignores case.
 - Every importer is pointed at the new path in the same commit. No
   re-export shims (as in R17 and step 9). The importers are not only
-  `Combat/`: tests, `Run*.py`, the campaigns' `encounters.py` and the
+  `combat/`: tests, `Run*.py`, the campaigns' `encounters.py` and the
   skills' scripts (`.claude/skills/*/*.py`) import these modules too.
 - **What follows file paths moves with them**, the same list as step 9:
   `monkeypatch.setattr(module, ...)` targets (none use a string path
@@ -646,10 +646,10 @@ the GM sees and what the code's docstrings call it.
   lists, and `tests/codebase/test_layering.py`'s layer map (a new package gets its
   layer, or inherits `"Combat"`). Also `pyrightconfig.json` and
   `typecheck.sh` (they name a `Tools/` file), `.gitignore`, and
-  `.claude/settings.json` (its allowed `Combat/Tools/...` commands).
+  `.claude/settings.json` (its allowed `combat/tools/...` commands).
 - The logs on disk don't store module paths (checked 2026-11-23), so old
   encounter and player logs still open.
-- `Combat/Monsters/` is left alone. Its `__init__.py` and `CR_*/` are
+- `combat/monsters/` is left alone. Its `__init__.py` and `CR_*/` are
   generated, and their place is in `generate_monsters.py`, the skills and
   CLAUDE.md.
 - `Tools/`'s hand-run scripts stay where they are (`monster_score.py`'s
@@ -658,9 +658,9 @@ the GM sees and what the code's docstrings call it.
 
 **10.0. The rule first.** `tests/codebase/test_combat_ui_structure.py` gets three
 checks, in the same ratchet style as the others: the files loose in
-`Combat/` (an allowlist of today's, which may only shrink); module names
+`combat/` (an allowlist of today's, which may only shrink); module names
 that clash (an allowlist of today's clashes, which may only shrink); and no
-`Combat.Tools` import outside `Tools/` (an allowlist with
+`combat.tools` import outside `Tools/` (an allowlist with
 `monster_effect_text`'s importers).
 
 **The order.**
@@ -676,16 +676,16 @@ that clash (an allowlist of today's clashes, which may only shrink); and no
 - **10d** (the UI's subfolders): the "now" column any time between slices,
   the rest as steps 7 and 9b make each module.
 
-**Done when:** `Combat/` holds only packages, `Definitions.py` and
+**Done when:** `combat/` holds only packages, `Definitions.py` and
 `CHEATSHEET.md`; the three allowlists of 10.0 are empty; the full suite and
 pyright pass; and `RunCombatSimulator.py` opens an encounter and a player
-log from the command line, `Combat/Tools/prepare_encounters.py` checks a
+log from the command line, `combat/tools/prepare_encounters.py` checks a
 campaign and `monster_score.py` scores a monster (they find their files by
 path, which tests don't cover).
 
 ### Step 11: loose ends *(small, any time)*
 
-A survey of `Combat/` outside `Monsters/` and `Tools/` (2026-11-24, R36)
+A survey of `combat/` outside `Monsters/` and `Tools/` (2026-11-24, R36)
 found it in good shape: no TODOs, 9 imports inside functions, 3 broad
 `except`s. What's left is small and doesn't fit steps 1 to 10. Each part is
 a commit of its own and changes no behaviour, apart from 11d (only a bug's)
@@ -705,7 +705,7 @@ each before you change it.
     `first_number`; `conditions_mixin.py` imports `FEATURE` and `SPELL` at
     line 22 and again at line 80; `Arena/arena.py` re-exports
     `TRAIT_MOVEMENT` under a `noqa`, and nothing imports it from there.
-  - Then a ratchet in the structure test: no unused imports in `Combat/`
+  - Then a ratchet in the structure test: no unused imports in `combat/`
     (an AST check like the others, since pyflakes isn't in
     `requirements.txt`).
 - **11b. Code only the tests call.** 14 functions in the app have no
@@ -742,7 +742,7 @@ each before you change it.
   `__main__` blocks of `EncounterDifficulty.py` and
   `monster_effect_text.py` keep their prints.
 - **11f. `Tools/`'s outputs** (Q15). Three scripts write their HTML into
-  `Combat/Tools/` (`monster_cr_compare.html`,
+  `combat/tools/` (`monster_cr_compare.html`,
   `monster_cr_distributions.html`, and `player_statistics_report.html` by
   default into the campaign's folder), where `.gitignore`'s `*.html`
   hides them. Two more files there come from scripts that are long gone
@@ -752,7 +752,7 @@ each before you change it.
 
 **Done when:** the five dead functions and four unused imports are gone,
 with their ratchet; each of 11b's 14 is kept with a reason or gone; one
-d20 roller; no `except Exception` in `Combat/` outside `Tools/`; no
+d20 roller; no `except Exception` in `combat/` outside `Tools/`; no
 `print` outside a `__main__` block or `Tools/`.
 
 ### Step 12: the names left *(renames only, after steps 0 to 11)*
@@ -770,7 +770,7 @@ done": `git mv`, every importer in the same commit, no shims, the
 path-following tests and lists moved along). Two differences:
 
 - Step 8 has run by then, so each commit also updates the prose that names
-  the old name: `Combat/CHEATSHEET.md`, `HOWTO.md`, the agent prompts and
+  the old name: `combat/CHEATSHEET.md`, `HOWTO.md`, the agent prompts and
   skills, and the other two plans.
 - 12c renames a method the tests call and two test files, which Decision 2
   and step 10's "class and function names don't change" rule out (Q16).
@@ -786,7 +786,7 @@ ratchets like 10.0's:
   `CombatUIQt/steps.py` clash, and so would `rest.py` and `rests.py` if
   step 7 left them. Anything else it finds goes on the allowlist with a
   row in 12a, or with the reason it's fine.
-- Test names: a `tests/test_*.py` that tests one `Combat/` package starts
+- Test names: a `tests/test_*.py` that tests one `combat/` package starts
   with that package's prefix (12e). An allowlist of today's exceptions,
   which may only shrink. (Superseded 2026-12-19: see 12e.)
 
@@ -803,17 +803,17 @@ ratchets like 10.0's:
 
 **12b. Packages and content modules named for what's in them.**
 
-- `Combat/Effects/` holds the *lasting* effects on a combatant: badges,
+- `combat/effects/` holds the *lasting* effects on a combatant: badges,
   their modifiers and their triggers (its `__init__.py` says so).
   Everywhere else "combat effects" means what using a spell or feature
   does: `model/content/combat_effect.py`, every `combat_effects()` method,
   the `combat-effects` skill, and the effects plan's own title. Q17:
-  rename it `Combat/LastingEffects/` (85 importing files, one commit), and
+  rename it `combat/LastingEffects/` (85 importing files, one commit), and
   `Arena/lasting.py` (areas that stay on the map) to
   `Arena/lasting_areas.py`, so "lasting" always says what lasts. It waits
   until no effects-plan step has those files open, like 9a's splits.
 - `model/content/summons.py` (`SummonSpec`, what a feature summons) is the
-  third module called Summons, beside the `Combat/Summons.py` that 10b
+  third module called Summons, beside the `combat/Summons.py` that 10b
   merges and `Fight/summons.py`. `model/`'s modules are PascalCase and
   named after their main class (`CombatEffect.py`, `Weapon.py`), so it
   becomes `model/content/SummonSpec.py` (21 importing files). The rest of
@@ -874,7 +874,7 @@ test file by path are updated in the same commit.
 - `Tools/scrape_monsters.py` scrapes aidedd.org like
   `scrapers/aidedd_spell_scraper.py` beside it, and `scrapers/` holds every
   other scraper. It becomes `scrapers/AideddMonsterScraper.py`, named like
-  its neighbours, and still writes `Combat/Data/monsters_raw.json`. The
+  its neighbours, and still writes `combat/data/monsters_raw.json`. The
   `content-scraper` agent's description adds it.
 - `create_player_statistics_report.py` is the one report script that
   starts with `create_`; the other two are `generate_*`. It becomes
@@ -925,18 +925,18 @@ when" commands still run, plus the moved scraper and report script start.
 - **No two changes to the same file at once.** A refactor step and a
   feature step never edit the same file in parallel. Before a step starts,
   say in its Status row which files it moves. Content work (effects plan
-  4.3) can continue throughout, since it doesn't touch `Combat/CombatUIQt/`.
+  4.3) can continue throughout, since it doesn't touch `combat/combat_ui_qt/`.
 - **Order against the arena's Later items.** Do items 11 (map on the Player
   Screen and player link) and 13 (doors, jumps) after step 5, since they
   read the fight from outside the window. Items 12 (areas count height)
-  and 14 (distance rules) are in `Combat/Arena/` and can go any time.
+  and 14 (distance rules) are in `combat/arena/` and can go any time.
 - **New dialog features** (anything the effects plan adds to Use / Cast)
   wait for step 3 to finish, or go in before it starts. Never during it.
 - **File splits (step 9) never run beside other work on the same file.**
   A split touches every importer of the moved names, so it goes in alone,
   between slices, with nobody else's uncommitted changes in those files
   (check `git status` first). The same goes for step 10's moves, which
-  also touch `Combat/Campaigns/` content and the skills' scripts.
+  also touch `combat/campaigns/` content and the skills' scripts.
 
 ## Decisions
 
@@ -952,7 +952,7 @@ when" commands still run, plus the moved scraper and report script start.
    (In the plan.) An objectName that nothing finds a widget by, used only
    as a style class, may change (R7).
 4. **The core logs through a `Logger`** (the user, 2026-11-23). Like the
-   `Asker`, a Protocol in `Combat/Fight/logger.py` that the rules are given:
+   `Asker`, a Protocol in `combat/fight/logger.py` that the rules are given:
    the window's forwards each line to `_log_event`, and tests keep them in a
    `RecordingLogger`. Chosen over returning the lines in a result (the
    `StepResult` of section 2), which would split every operation that logs,
@@ -965,8 +965,8 @@ when" commands still run, plus the moved scraper and report script start.
   forever, or can a log version and a one-off migration script upgrade
   existing logs so the compatibility shims can go? Blocks nothing; it
   decides how much of step 5's log code can be simplified. *Suggestion:* a
-  `"version"` field and `Combat/Tools/migrate_logs.py`, run once over
-  `Combat/PlayerLogs/` and the campaigns' encounter logs, then delete the
+  `"version"` field and `combat/tools/migrate_logs.py`, run once over
+  `combat/PlayerLogs/` and the campaigns' encounter logs, then delete the
   shims. The player logs are long-lived campaign data, so back them up
   first.
 - **Q2. TypedDict or a class?** A `Combatant` attrs class would give
@@ -977,7 +977,7 @@ when" commands still run, plus the moved scraper and report script start.
   compose the views, which have clear boundaries. If a leftover mixin is
   small and only glue, keeping it is fine.
 - **Q4. Moving old tests.** *Suggestion:* don't migrate in bulk. New rules
-  tests go against `Combat/Fight/`, and an old UI test moves only when it's
+  tests go against `combat/fight/`, and an old UI test moves only when it's
   edited for another reason.
 - **Q5. Who does the work?** *Suggestion:* the `combat-simulator` agent
   (opus) per step, one step at a time (no parallel agents on these files),
@@ -1011,7 +1011,7 @@ when" commands still run, plus the moved scraper and report script start.
   1,000 lines of Q6. If a merge would make an import cycle, keep two:
   `Fight/summon_options.py` and `Fight/wild_shape_forms.py`.
 - **Q11. Rename `CombatUIQt/`** to something shorter, such as
-  `Combat/Window/`? *Suggestion:* no. 36 test files, 17 agent and skill
+  `combat/Window/`? *Suggestion:* no. 36 test files, 17 agent and skill
   files and HOWTO.md name it, and the name is odd but not ambiguous.
 - **Q12. `FEATURE_GAPS.md` and `rules.txt`.** *Suggestion:* move them as
   step 10's table says, unchanged. Whether `FEATURE_GAPS.md`'s open items
@@ -1019,7 +1019,7 @@ when" commands still run, plus the moved scraper and report script start.
   move. *Built (R35):* `Notes/combat-feature-gaps.md` and
   `SourceTexts/RulesDefinitions/rules_definitions.txt`, both unchanged.
 - **Q13. Two copies of the rules.** The Rules dialog reads
-  `Combat/rules.json` (159 entries, written in 2026-07 from what is now
+  `combat/rules.json` (159 entries, written in 2026-07 from what is now
   `SourceTexts/RulesDefinitions/rules_definitions.txt`). The repo also has
   the 2024 Rules Glossary (`SourceTexts/RulesGlossary/`, 155 entries) that
   the `rules-glossary` skill keeps current, and the code and the
@@ -1044,11 +1044,11 @@ when" commands still run, plus the moved scraper and report script start.
   May step 12 rename one whose name says something other than what it
   does? *Suggestion:* yes, only in step 12 and only for such a name (today
   just `_show_custom_condition_dialog`), by an exact search and replace
-  over `Combat/`, `tests/` and the prose in one commit. Everything else
+  over `combat/`, `tests/` and the prose in one commit. Everything else
   stays as Decision 2 says.
-- **Q17. Rename `Combat/Effects/`?** It holds the lasting effects on a
+- **Q17. Rename `combat/effects/`?** It holds the lasting effects on a
   combatant, while "combat effects" means what a spell or feature does
-  everywhere else. *Suggestion:* `Combat/LastingEffects/`, with
+  everywhere else. *Suggestion:* `combat/LastingEffects/`, with
   `Arena/lasting.py` → `lasting_areas.py`, once the effects plan has no
   step open in it. It's 85 importing files and that plan's references, but
   one mechanical commit. The alternative, keeping `Effects/` and saying so
@@ -1067,9 +1067,9 @@ when" commands still run, plus the moved scraper and report script start.
 
 ## Revisions
 
-- **R1 (step 0, 2026-11-22).** The long-function rule skips `Combat/Tools/`
+- **R1 (step 0, 2026-11-22).** The long-function rule skips `combat/tools/`
   (hand-run report scripts, outside this plan) as well as
-  `Combat/Monsters/`. Its budgets are caps, not exact numbers: a function
+  `combat/monsters/`. Its budgets are caps, not exact numbers: a function
   that shrinks doesn't fail the test, so feature work isn't blocked by
   every line it removes. A function that drops under 150 lines must come
   off the list. The stub budget is 207, not 206: fixing the pyright error
@@ -1077,15 +1077,15 @@ when" commands still run, plus the moved scraper and report script start.
   (a two-line comment in the Use / Cast dialog), which moved to a
   docstring.
 - **R2 (step 0).** The pyright error was more than a missing stub.
-  `PendingAttack.rider` (`Combat/Effects/triggers.py`) is typed `object`
+  `PendingAttack.rider` (`combat/effects/triggers.py`) is typed `object`
   because `CustomEffect` lives in the UI's `saves.py`, which
-  `Combat/Effects` may not import. `damage_mixin.py` narrows it with
+  `combat/effects` may not import. `damage_mixin.py` narrows it with
   `isinstance` for now. Step 5.1 moves `saves.py` down, and then the field
   can name its type.
 - **R3 (step 1.2).** The action types were defined in four places (the
   app's `ACTION_ECONOMY_TYPES`, `effect_options.FEATURE_ACTION_COSTS`,
   `triggers.REACTION`, `lasting.ACTION` / `BONUS_ACTION`). They're now one
-  `ActionCost` StrEnum in `Combat/Definitions.py`, beside `Phase`. Both
+  `ActionCost` StrEnum in `combat/definitions.py`, beside `Phase`. Both
   enums keep the old strings as values, so logs, `action_uses` keys and
   tests comparing with `"COMBAT"` are unchanged. **Lesson for later steps:
   Qt's `findData` matches item data by type**, so an enum member and its
@@ -1099,7 +1099,7 @@ when" commands still run, plus the moved scraper and report script start.
 - **R5 (step 1.6).** A scan found no dead mixin methods and no stub without
   an implementation. The only unused UI-side code was `Summons.spec_for`,
   which `source_for` had replaced, and it's deleted.
-  `Combat/Combatants.py`'s unused `SaberToothedTiger` is encounter
+  `combat/Combatants.py`'s unused `SaberToothedTiger` is encounter
   content, not UI code, and stays.
 - **R6 (step 1.3, before starting it).** The golden widget dumps record
   each widget's `styleSheet()` and dynamic properties, so moving inline
@@ -1171,7 +1171,7 @@ when" commands still run, plus the moved scraper and report script start.
 - **R9 (step 3a, 2026-11-22).** The readers of rolls typed at the table
   (`typed_totals`, `typed_attacks`, `typed_extras`, `typed_maximum`,
   `rolls_in`), `nth` and the Times copies (`repeated`) are now
-  `Combat/CombatUIQt/use_cast/form.py`, Qt-free and unit tested
+  `combat/combat_ui_qt/use_cast/form.py`, Qt-free and unit tested
   (`tests/combat/ui/test_use_cast_form.py`).
   - **Errors as exceptions:** in the dialog, each reader wrote its problem
     into the error label and returned None. Now it raises `FormError`
@@ -1216,7 +1216,7 @@ when" commands still run, plus the moved scraper and report script start.
     616 lines, `do_apply` 146).
 
 - **R11 (step 3c's move, 2026-11-22).** The class is now `UseCastDialog`
-  in `Combat/CombatUIQt/use_cast/dialog.py`. 41 module-level helpers and
+  in `combat/combat_ui_qt/use_cast/dialog.py`. 41 module-level helpers and
   constants moved with it: everything it uses, found by following each
   helper's own uses. `conditions_mixin.py` imports back the three it
   still needs (`_SUMMARY_COLOR`, `_ignores_cover`, `_where_from`). It never
@@ -1315,7 +1315,7 @@ when" commands still run, plus the moved scraper and report script start.
   - **Checks:** the main window's screenshots are pixel-identical, and the
     full suite passes.
 - **R16 (step 4's shortcuts, 2026-11-23).** The shortcuts are a table,
-  `SHORTCUTS` in `Combat/CombatUIQt/shortcuts.py` (Qt-free): one row per
+  `SHORTCUTS` in `combat/combat_ui_qt/shortcuts.py` (Qt-free): one row per
   action with its keys, the app method it calls, the method's arguments
   and whether it's combo-sensitive. `_build_shortcuts` is 31 lines that
   make them.
@@ -1337,7 +1337,7 @@ when" commands still run, plus the moved scraper and report script start.
     (checked by adding an undocumented shortcut, and by dropping Ctrl+M).
 
 - **R17 (step 5.1, 2026-11-23).** Seven modules moved from
-  `Combat/CombatUIQt/` to `Combat/Fight/` with `git mv`, unchanged:
+  `combat/combat_ui_qt/` to `combat/fight/` with `git mv`, unchanged:
   `amounts`, `attack_rolls`, `monster_actions`, `saves`, `effect_options`,
   `stats` and `public_log`. None of them imported Qt or anything in the
   UI, as a dependency walk showed. A script pointed everything at their
@@ -1353,14 +1353,14 @@ when" commands still run, plus the moved scraper and report script start.
     `Notes/discovered-issues.md` keeps the old paths in its entries, since
     only its script edits it.
   - **Tests that follow file paths:** `test_roll_sites` scans
-    `Combat/Fight/` too (its keys didn't change: they're paths within the
+    `combat/fight/` too (its keys didn't change: they're paths within the
     scanned folder), and `test_text_readers` follows the new paths.
   - **5.5's guard is in** (`tests/codebase/test_combat_ui_structure.py`): nothing
-    in `Combat/Fight`, `Combat/Effects` or `Combat/Arena` imports PyQt6 or
-    `Combat.CombatUIQt`. There's no allowlist, because nothing breaks it.
+    in `combat/fight`, `combat/effects` or `combat/arena` imports PyQt6 or
+    `combat.combat_ui_qt`. There's no allowlist, because nothing breaks it.
   - **Checks:** the full suite passes (12,064) and pyright is clean.
 
-- **R18 (step 5.2, 2026-11-23).** `Combat/Fight/fight.py`'s `Fight` (a
+- **R18 (step 5.2, 2026-11-23).** `combat/fight/fight.py`'s `Fight` (a
   dataclass) holds `characters`, `initiative_order`, `current_turn_idx`,
   `round_number`, `phase` and `arena_settings`. The window holds one,
   `CombatAppQt.fight`.
@@ -1380,7 +1380,7 @@ when" commands still run, plus the moved scraper and report script start.
     3) and pyright is clean.
 
 - **R19 (step 5.3, damage's first slice, 2026-11-23).** The rules of
-  damage on one combatant are now `Combat/Fight/damage.py`, as functions
+  damage on one combatant are now `combat/fight/damage.py`, as functions
   of combatant dicts:
   - `damage_type_modifier`: Immunity, Resistance and Vulnerability, with
     the outcome the log names.
@@ -1405,7 +1405,7 @@ when" commands still run, plus the moved scraper and report script start.
     `damage_mixin.py` is 101 lines shorter. The full suite passes (12,075).
 
 - **R20 (step 5.3, damage's second slice, 2026-11-23).** A combatant's
-  health is now `Combat/Fight/health.py`:
+  health is now `combat/fight/health.py`:
   - `death_state`, with the `ALIVE` / `DYING` / `STABLE` / `DEAD` it
     returns (the same strings as before);
   - `regain_hit_points` (no more than the maximum, and someone at 0 comes
@@ -1440,7 +1440,7 @@ when" commands still run, plus the moved scraper and report script start.
     full suite passes (12,086).
 
 - **R22 (step 5.3, attack rolls' second slice, 2026-11-23).** An attack
-  roll's check is `Combat/Fight/attacks.py`'s `check_attack(fight, target,
+  roll's check is `combat/fight/attacks.py`'s `check_attack(fight, target,
   roll, source, notes, ignores_cover)`. It returns an `AttackCheck`: the
   hit (None with no AC), the target as the roll read it, its AC and bonus,
   the Critical Hit, and the notes.
@@ -1462,7 +1462,7 @@ when" commands still run, plus the moved scraper and report script start.
 
 - **R23 (step 5.3, conditions' first slice, 2026-11-23).** What gaining or
   losing a condition does to the combatant itself is
-  `Combat/Fight/conditions.py`:
+  `combat/fight/conditions.py`:
   - `gain_condition`: the grappler named, the condition added once, and
     both sides' statistics (not for a badge beside its conditions). It
     returns whether it's new.
@@ -1500,7 +1500,7 @@ when" commands still run, plus the moved scraper and report script start.
     stepping back over dead turns, upcoming turns, a turn's start). The
     full suite passes (12,104).
 - **R25 (step 5.3, casting's first slice, 2026-11-23).** Casting's rules
-  are `Combat/Fight/spells.py`:
+  are `combat/fight/spells.py`:
   - `spend_slot`: a Pact Magic slot when asked for, or when there's no
     spell slot of that level, plus the statistics. It returns a
     `SpentSlot`, or None when there's none to spend.
@@ -1520,7 +1520,7 @@ when" commands still run, plus the moved scraper and report script start.
 
 - **R26 (step 5.3, summons' first slice, 2026-11-23).** Joining and
   leaving the fight are `Fight` methods, and the questions a fight asks of
-  its summons are `Combat/Fight/summons.py`:
+  its summons are `combat/fight/summons.py`:
   - **`Fight`:** `place_in_turn_order` (before the first turn that rolled
     lower; a roll not known isn't compared), `place_as_in_turn_order`,
     `follow_owners_in_turn_order`, `move_in_turn_order` (Set
@@ -1530,7 +1530,7 @@ when" commands still run, plus the moved scraper and report script start.
   - **`summons.py`:** `summon_owner`, `owner_summons`, `summon_source`,
     `same_summons`, `room_for`, `already_summoned_options`, and
     `carry_summons_over` (the summons an earlier encounter left out, back
-    as they were). `Combat/Summons.py` stays where it is: it's the summons
+    as they were). `combat/Summons.py` stays where it is: it's the summons
     themselves, and the player log's replay and the tests use it too.
   - **What stays in the window:** the menus, the log lines, rolling a
     summon's initiative (a roll site, `test_roll_sites`), the initiative
@@ -1549,19 +1549,19 @@ when" commands still run, plus the moved scraper and report script start.
     full suite passes (12,125).
 
 - **R27 (step 5.3, Wild Shape, 2026-11-23).** Wild Shape's rules were
-  already Qt-free: `Combat/WildShape.py` holds the forms, taking one on,
+  already Qt-free: `combat/WildShape.py` holds the forms, taking one on,
   leaving it and what can be cast in it. So this slice is small:
-  - `Combat/Fight/wild_shape.py`: `wild_shape_uses_left`, and
+  - `combat/fight/wild_shape.py`: `wild_shape_uses_left`, and
     `describe_form_badge` (the badge's statistics, in `WILD_SHAPE_COLOR`,
     which moved with it).
-  - `Combat/Fight/conditions.py`: `incapacitates` (from
+  - `combat/fight/conditions.py`: `incapacitates` (from
     `conditions_mixin.py`) and `incapacitated_by`, the condition that
     keeps one from the Bonus Action Wild Shape costs.
   - **What `WildShapeMixin` keeps:** the menu, and the order of what taking
     a form on does (a use, the Bonus Action, leaving the old form, the
     temporary Hit Points, the badge), because each of those logs.
     `_wild_shape_uses_left` is a one-line wrapper (a test calls it).
-  - **Not merged:** `Combat/Effects/triggers.py` has its own copy of the
+  - **Not merged:** `combat/effects/triggers.py` has its own copy of the
     incapacitating conditions. That file is the effects plan's, so it's
     left for step 9a's split of `triggers.py`.
   - **Tests:** `tests/combat/fight/test_wild_shape.py` (4 tests without Qt).
@@ -1569,7 +1569,7 @@ when" commands still run, plus the moved scraper and report script start.
 
 - **R28 (step 5.3, rests, 2026-11-23).** A long rest has no rules to move:
   it's a line in the player log, and the party is replayed from after it
-  onto rested sheets. A short rest's are `Combat/Fight/rests.py`:
+  onto rested sheets. A short rest's are `combat/fight/rests.py`:
   - `regain_feature_uses` (with `SHORT_REST_CADENCES`, which moved with
     it, and the features that get only some uses back) and
     `regain_pact_slots`. Each returns what came back, one entry per use or
@@ -1587,7 +1587,7 @@ when" commands still run, plus the moved scraper and report script start.
     221 → 200 lines. The full suite passes (12,135).
 
 - **R29 (step 5.3, the log's first slice, 2026-11-23).** What a log has to
-  do with the fight is `Combat/Fight/log.py`:
+  do with the fight is `combat/fight/log.py`:
   - `record_fight`: what an encounter log saves of a fight (the round, the
     turn order by name and whose turn it is, the map, the non-player
     combatants without their `"_"` keys, the players' fight state).
@@ -1618,16 +1618,16 @@ when" commands still run, plus the moved scraper and report script start.
     `logging_mixin.py` 791 → 518 lines. The full suite passes (12,144).
 
 - **R30 (step 5.4, the Asker's first question, 2026-11-23).** The fight
-  asks the GM through an `Asker` (`Combat/Fight/asker.py`), a Protocol with
+  asks the GM through an `Asker` (`combat/fight/asker.py`), a Protocol with
   one question so far: `go_ahead_anyway(char, doing, missing)`, "out of
   resources, go ahead anyway?".
-  - **`Combat/Fight/resources.py`:** the checks moved there unchanged from
-    `Combat/CombatUIQt/resources.py` (`action_lack`, `feature_uses_left`,
+  - **`combat/fight/resources.py`:** the checks moved there unchanged from
+    `combat/combat_ui_qt/resources.py` (`action_lack`, `feature_uses_left`,
     `feature_lack`, `spell_slot_lack`, `monster_action_lack`,
     `legendary_resistance_lack`), plus `go_ahead_anyway(asker, char,
     doing, lacks)`, which asks only when something is missing. Their
     importers (four mixins, three tests) moved with them.
-  - **The window's Asker** is `Combat/CombatUIQt/asker.py`'s
+  - **The window's Asker** is `combat/combat_ui_qt/asker.py`'s
     `WindowAsker`, held as `CombatAppQt.asker`. It asks with the same
     `QMessageBox.question` as before, and a No says why on the status
     line, so the tests' `answer_out_of_resources` still answers it.
@@ -1641,7 +1641,7 @@ when" commands still run, plus the moved scraper and report script start.
 - **R31 (step 5's review so far, 2026-11-23).** The `code-reviewer` checked
   R17-R30 (`git diff 1e01a850..36642fce`) and found no behaviour change in
   the moves. It checked the order arguments of R22, R26 and R28, and that
-  no module under `Combat/Fight`, `Combat/Effects` or `Combat/Arena`
+  no module under `combat/fight`, `combat/effects` or `combat/arena`
   imports Qt even indirectly. Its findings were all in tests, and are
   fixed:
   - `test_fight_log` asserted that Bloodied ends at 0 Hit Points, which is
@@ -1665,16 +1665,16 @@ when" commands still run, plus the moved scraper and report script start.
   (triggers, feature use, a condition's cascades) were each stuck on the
   same thing: they log as they go, and only the window could. So the core
   logs through a `Logger` now (Decision 4):
-  - `Combat/Fight/logger.py`: the `Logger` Protocol (`log(text, *,
+  - `combat/fight/logger.py`: the `Logger` Protocol (`log(text, *,
     note_turn, character, action, value, public)`, the arguments of
     `_log_event`) and `RecordingLogger`, which keeps each `LoggedLine`.
-  - **The window's** is `Combat/CombatUIQt/logger.py`'s `WindowLogger`,
+  - **The window's** is `combat/combat_ui_qt/logger.py`'s `WindowLogger`,
     held as `CombatAppQt.logger`. It calls `_log_event` itself, so each
     line gets whose turn it is, its Undo step and its public flag as
     before, in the same order.
   - **Its first users, spending a resource:** `use_action` and
-    `count_feature_use` (`Combat/Fight/resources.py`) and `use_slot`
-    (`Combat/Fight/spells.py`, `spend_slot` logged). `_add_action_use`
+    `count_feature_use` (`combat/fight/resources.py`) and `use_slot`
+    (`combat/fight/spells.py`, `spend_slot` logged). `_add_action_use`
     keeps the phase check, the question, the Opportunity Attack buttons
     a spent Reaction takes away and the card; `_count_feature_use` is a
     one-line call; `_spend_slot` keeps its status line.
@@ -1685,7 +1685,7 @@ when" commands still run, plus the moved scraper and report script start.
     moves first, with the Logger and the Asker.
 
 - **R33 (step 5.4, what the players know, 2026-11-23).** The Qt-free half
-  of `Combat/CombatUIQt/player_view.py` is `Combat/Fight/player_knowledge.py`,
+  of `combat/combat_ui_qt/player_view.py` is `combat/fight/player_knowledge.py`,
   moved unchanged (each definition's AST matches): who players can perceive
   (`_can_be_seen`, `_seen`, `HIDDEN_STATES`, ...), `may_read_log_line`, and
   what the log has shown them of a monster (`note_health`,
@@ -1713,7 +1713,7 @@ when" commands still run, plus the moved scraper and report script start.
   - **Tests:** the existing ones. The full suite passes (12,152).
   - **Only one question, on purpose.** The trigger pop-up
     (`_ask_triggers`) and the initiative tie-break join the Protocol when
-    the code that asks them moves into `Combat/Fight/`, so nothing is in
+    the code that asks them moves into `combat/fight/`, so nothing is in
     it that no Qt-free code calls. The other yes/no questions (End
     Encounter, Long Rest, the Map Painter's unsaved map) confirm a click
     on the window rather than ask in the middle of a rule, so they stay
@@ -1721,7 +1721,7 @@ when" commands still run, plus the moved scraper and report script start.
 
 - **R34 (step 5.4, conditions and their cascades, 2026-11-24).** Gaining
   and losing a condition, and everything it sets off, is
-  `Combat/Fight/cascade.py`. It holds functions of a `Step`, which call each
+  `combat/fight/cascade.py`. It holds functions of a `Step`, which call each
   other as the methods did:
   - `add_condition` / `remove_condition`, `take_dash`, `stand_up` and
     `keep_hit_points_in_maximum`;
@@ -1735,7 +1735,7 @@ when" commands still run, plus the moved scraper and report script start.
   The 16 window methods of those names are wrappers with the same
   signatures, `@undoable` where they were (Decision 2), and so is
   `_add_action_use`'s spending.
-  - **The StepResult** (`Combat/Fight/step.py`). A `Step` is what an
+  - **The StepResult** (`combat/fight/step.py`). A `Step` is what an
     operation is given: the `Fight`, the `Logger`, the `Asker` and the
     `StepResult` it fills in. The result holds who changed (each once, by
     identity), the status texts in order, `save` (`_note_health`'s fight
@@ -1743,7 +1743,7 @@ when" commands still run, plus the moved scraper and report script start.
     (actions spent, for the Opportunity Attack buttons a spent Reaction
     takes away and the selected card).
 
-    The window's `run_step` (`Combat/CombatUIQt/steps.py`) makes the
+    The window's `run_step` (`combat/combat_ui_qt/steps.py`) makes the
     Step, runs the function and draws the result once at the end. Section
     2's sketch had `status: str` and `prompts`; the cascade needed a list
     of statuses, and `save`, `views` and `spent`, and no prompts yet.
@@ -1755,7 +1755,7 @@ when" commands still run, plus the moved scraper and report script start.
     - `_leave_wild_shape`'s `_refresh_views` ran `_land_fallers`, which
       logs a fall. A knocked-out Druid aloft fell between "loses Wild
       Shape" and the grapple ending. Its rules are now
-      `Combat/Fight/falling.py`'s `land_fallers`, called at that point, so
+      `combat/fight/falling.py`'s `land_fallers`, called at that point, so
       the line stays where it was. `ArenaMixin._land_fallers` calls it too.
   - **Order arguments.**
     - Cards are redrawn at the end instead of partway through.
@@ -1794,7 +1794,7 @@ when" commands still run, plus the moved scraper and report script start.
     `_remove_active_spell` and `_assume_wild_shape`. Those log too, and
     move with the apply path and the turns. `_add_action_use` keeps the
     selection, its question and its own phase check. The phase-aware
-    `_action_lack` is `Combat/Fight/resources.py`'s `counted_action_lack`,
+    `_action_lack` is `combat/fight/resources.py`'s `counted_action_lack`,
     shared by `ResourcesMixin` and the cascade.
   - **Tests:** `tests/combat/fight/test_conditions_cascade.py` (13 tests without
     Qt, expected values from the Rules Glossary and the Druid's Wild
@@ -1814,7 +1814,7 @@ when" commands still run, plus the moved scraper and report script start.
   - **Review:** the `code-reviewer` found no behaviour change. It checked
     each body against HEAD, the drawing moved to the end, an AST walk of
     every window entry point for Undo, the patched methods, and that no
-    module under `Combat/Fight` imports Qt. Its one note: `_take_dash`,
+    module under `combat/fight` imports Qt. Its one note: `_take_dash`,
     `_stand_up`, `_relink` and `_forget_effect_on` have no callers left.
     They stay as wrappers for now (Decision 2), and a later cleanup can
     drop them with their stub.
@@ -1826,10 +1826,10 @@ when" commands still run, plus the moved scraper and report script start.
   needed.
   - **10.0, the rule:** three ratchets in `tests/codebase/test_combat_ui_structure.py`,
     each an allowlist that fails on a new entry and on a listed one that's
-    clean now. *Loose files:* everything directly in `Combat/` besides
+    clean now. *Loose files:* everything directly in `combat/` besides
     `KEPT_IN_COMBAT` (`Definitions.py`, `CHEATSHEET.md`, the two the
     "Done when" keeps, so the allowlist itself can reach empty).
-    *Name clashes:* modules under `Combat/` named alike ignoring case and
+    *Name clashes:* modules under `combat/` named alike ignoring case and
     `_`, besides `__init__.py` and the files every folder of a kind has by
     design: `campaign.py` and `encounters.py` in a campaign folder, and,
     not in the plan, `monsters.py` and `monsters_homebrew.py` in a
@@ -1837,18 +1837,18 @@ when" commands still run, plus the moved scraper and report script start.
     their case, so the campaigns' `Campaign.py` counted as a clash until
     10c lowercased them. An entry lists the clash's modules, so one that
     gains or loses a module fails too. *Tools:* the plan's "nothing outside
-    `Tools/` imports `Combat.Tools`" would have listed the tests of
+    `Tools/` imports `combat.tools`" would have listed the tests of
     hand-run scripts forever (`test_encounter_loading` tests
     `prepare_encounters`, `test_player_log_stats` the statistics report,
     and `balance-monster`'s `check_monster.py` reuses `monster_score`). So
     the rule is that `Tools/` holds no runtime code: only `tests/` and the
-    skills' scripts import `Combat.Tools`, and never a module that other
+    skills' scripts import `combat.tools`, and never a module that other
     code imports. That listed exactly `monster_effect_text`'s importers.
     Each check failed on a planted violation (a loose file, a
     `Fight/definitions.py`, a `Fight/` module importing
     `prepare_encounters`, which also flagged `test_encounter_loading`).
-  - **10a:** deleted `Combat/PlayerLogs/main_party.json` (nothing reads
-    `Combat/PlayerLogs/`: the code only ever opens a campaign's own) and
+  - **10a:** deleted `combat/PlayerLogs/main_party.json` (nothing reads
+    `combat/PlayerLogs/`: the code only ever opens a campaign's own) and
     the three `migrate_monster_*.py` (Q9; `monster_enum_format.py`'s
     docstring named one). Moved `rules.txt` to
     `SourceTexts/RulesDefinitions/rules_definitions.txt`: `SourceTexts/`
@@ -1872,19 +1872,19 @@ when" commands still run, plus the moved scraper and report script start.
     clash too (R32 made them after step 10 was written). It's on the
     allowlist, and the layout table now has a row for it:
     `window_logger.py`, like `window_asker.py`.
-  - **Counts:** loose files in `Combat/` besides the two kept 18 → 16;
+  - **Counts:** loose files in `combat/` besides the two kept 18 → 16;
     name clashes 6 → 3 (`logger`, and `summons` and `wildshape`, which
-    10b's merges take); runtime importers of `Combat.Tools` 9 → 0.
+    10b's merges take); runtime importers of `combat.tools` 9 → 0.
   - **Left for step 8** (prose): `HOWTO.md` (`Campaign.py` in "add a
-    campaign", the `Combat.Tools.monster_effect_text` and
-    `migrate_monster_*` command rows), `Combat/CHEATSHEET.md`
+    campaign", the `combat.tools.monster_effect_text` and
+    `migrate_monster_*` command rows), `combat/CHEATSHEET.md`
     (`Campaign.py` twice), the `combat-simulator` agent
     (`Campaign.py` twice), `monster-stat-blocks/monster-abilities.md`
-    (`python -m Combat.Tools.monster_effect_text`), and `Notes/`'s
+    (`python -m combat.tools.monster_effect_text`), and `Notes/`'s
     `explicit-attributes-plan.md` and `discovered-issues.md` (the old
     `Tools/monster_effect_text.py` path).
 - **R36 (step 11 added, 2026-11-24).** The user asked for more clean-up
-  after step 10's first run. A survey of `Combat/` outside `Monsters/` and
+  after step 10's first run. A survey of `combat/` outside `Monsters/` and
   `Tools/` checked the things steps 1 to 10 don't. Its tools were
   pyflakes, a whole-repo name search for each function's callers, an AST
   comparison of function bodies, and counts of broad `except`s, imports
@@ -1899,7 +1899,7 @@ when" commands still run, plus the moved scraper and report script start.
 - **R37 (step 12 added, 2026-11-24).** The user asked for still more
   file, folder and name clean-up, to follow everything else in the plan.
   A survey of every module's name against its docstring and contents, of
-  names shared across `Combat/`, `model/` and `tests/` (folding case,
+  names shared across `combat/`, `model/` and `tests/` (folding case,
   `_` and a plural `s`), and of the words the UI, code and prose use for
   one thing found what step 12 lists, and Q16-Q19. Not taken up:
   `Arena/arena.py` inside `Arena/` (a package's main class in a module of
@@ -1907,9 +1907,9 @@ when" commands still run, plus the moved scraper and report script start.
   `Arena/senses.py` (the small shared vocabulary `Arena/` and `Effects/`
   both import; moving it would make the two packages import each other
   more, not less); `Tools/`' subfolders (nine scripts, and their paths are
-  in CLAUDE.md, the skills and the permissions); `Combat/Definitions.py`'s
+  in CLAUDE.md, the skills and the permissions); `combat/definitions.py`'s
   case (it mirrors `core/definitions.py`, 53 importers); and the
-  `__init__.py` that `Combat/`, `Tools/` and `Campaigns/` lack, like every
+  `__init__.py` that `combat/`, `Tools/` and `Campaigns/` lack, like every
   top-level package in the repo.
 - **R38 (step 10c's last rename, 2026-11-24).** `CombatUIQt/logger.py` is
   `CombatUIQt/window_logger.py` (`git mv`), named for its `WindowLogger`
@@ -1996,14 +1996,14 @@ when" commands still run, plus the moved scraper and report script start.
     exactly what the `print`s showed, on the same stream, while a test
     (which never runs the launcher) reads them with `caplog`.
   - **Checked:** no test, skill or harness read these lines from stdout.
-    The only `print`s left in `Combat/` outside `Monsters/` and `Tools/`
+    The only `print`s left in `combat/` outside `Monsters/` and `Tools/`
     are `monster_effect_text.py`'s command line (`main()`, which only its
     `__main__` block calls); `EncounterDifficulty.py`'s are in its
     `__main__` block. The verification list with `test_encounter_loading`
     and `test_log_files` passes (1,585), `./typecheck.sh Combat` is clean,
     and `RunCombatSimulator.py --help` runs.
 - **R43 (step 11b, code only the tests call, 2026-11-24).** All 14 still
-  had no caller outside `tests/` (`git grep -w` over `Combat/`, the
+  had no caller outside `tests/` (`git grep -w` over `combat/`, the
   launcher and the skills' scripts). Decided:
   - **Kept, test hooks on a view (9):** `arena_view.py`'s `area_color`,
     `aiming_area`, `area_shown`, `hover_text`, `reach_shown` and
@@ -2055,7 +2055,7 @@ when" commands still run, plus the moved scraper and report script start.
   and the reroll of a failed save. That's more than one reviewable commit,
   so this slice moves the pieces that call each other and nothing outside
   them, as R34 did, and leaves `_apply_effect_to_targets` calling them:
-  - **`Combat/Fight/effects_given.py`** (what an effect gives each target):
+  - **`combat/fight/effects_given.py`** (what an effect gives each target):
     `add_custom_condition`, `give_effect_conditions`,
     `give_effect_condition`, `give_pick_badge`, `track_repeat_save`,
     `describe_effect_condition`, `picked_feature`, `give_badge_modifiers`,
@@ -2064,7 +2064,7 @@ when" commands still run, plus the moved scraper and report script start.
     (`_link_concentration`; `active_effects` has a `link_concentration`),
     `area_where` and `log_area_kept` (from `ArenaMixin`), and
     `LONGEST_CONCENTRATION`.
-  - **`Combat/Fight/badge_text.py`** (what a badge's card shows):
+  - **`combat/fight/badge_text.py`** (what a badge's card shows):
     `spell_badge_description` and `spell_badge_color` (from
     `spells_mixin.py`), `FEATURE_BADGE_COLOR`, `feature_uses_text` and
     `feature_condition_tooltip` (from `FeaturesMixin`). The importers
@@ -2141,7 +2141,7 @@ when" commands still run, plus the moved scraper and report script start.
     selection, an AST walk of every window entry point for Undo (each
     chain stops at an `@undoable` method), `spell_called` against the old
     lookup for all 662 spells, the deleted wrappers' callers, and that no
-    `Combat/Fight` module loads Qt. Its other note, a docstring in
+    `combat/fight` module loads Qt. Its other note, a docstring in
     `effect_options.py` naming `_feature_uses_text`, is fixed.
   - **Lines:** `conditions_mixin.py` 1,445 → 1,035, `arena_mixin.py`
     2,086 → 2,072, `turn_panel_mixin.py` 1,184 → 1,168 (their
@@ -2162,7 +2162,7 @@ when" commands still run, plus the moved scraper and report script start.
   them before any damage is dealt (Relentless Endurance), and a trigger
   applies its row through the Use / Cast apply path, which deals damage. So
   the cycle is cut at its two ends, and everything between moves:
-  - **`Combat/Fight/damage.py`:** `deal_damage` (the hit, falling
+  - **`combat/fight/damage.py`:** `deal_damage` (the hit, falling
     Unconscious, Concentration ending at 0, a summon vanishing),
     `damage_target` (one damage type, logged, Bloodied) and
     `take_damage_at_zero_hp` (failed Death Saving Throws, death, and the
@@ -2184,7 +2184,7 @@ when" commands still run, plus the moved scraper and report script start.
     today, as only Aid and Heroes' Feast raise a maximum and neither is
     Concentration). `_ask_concentration_save` stays the
     window's, as `test_combat_damage_rules` patches it on the window.
-  - **`Combat/Fight/summons.py`:** `remove_from_fight` (what it
+  - **`combat/fight/summons.py`:** `remove_from_fight` (what it
     concentrated on ends, then it leaves the fight), `vanish_at_zero_hp`
     and `summons_die_with`, with `_ability_name`. `vanish_at_zero_hp` lands
     whoever can't stay aloft at the point where the window's
@@ -2229,7 +2229,7 @@ when" commands still run, plus the moved scraper and report script start.
     drawn after a vanish (a probe of a selected drake vanishing and of an
     owner dying with one gave the same selection, targets, cards, status
     and saved file hash on HEAD and on the change), the saved file, an AST
-    walk of every caller for Undo, and that no `Combat/Fight` module loads
+    walk of every caller for Undo, and that no `combat/fight` module loads
     Qt. Three docstrings that named the deleted methods
     (`summons_mixin.py`, `Fight/log.py`, `Fight/stats.py`) are fixed.
   - **Lines:** `damage_mixin.py` 952 → 786, `summons_mixin.py` 520 → 466;
@@ -2242,7 +2242,7 @@ when" commands still run, plus the moved scraper and report script start.
 - **R46 (step 5.4, moves and pushes, 2026-12-13).** A creature's own walk,
   a teleport, a push or pull from the Use / Cast dialog, a Grappled
   creature dragged along and a grapple pulled past its range are
-  `Combat/Fight/moves.py`, functions of a `Step` as R34's:
+  `combat/fight/moves.py`, functions of a `Step` as R34's:
   - **Moved from `ArenaMixin`:** `move_combatant` (`_move_combatant`'s
     body), `relocate`, `drag`, `end_stretched_grapples`, `push_targets` and
     `opportunity_attack_reminders`, with the pure helpers only they use
@@ -2342,7 +2342,7 @@ when" commands still run, plus the moved scraper and report script start.
     the old `id()` keys, an AST walk for Undo, the saved file, and that no
     core module loads Qt. Its four small findings are fixed: the three tests
     that imported `MoveKind` from `arena_view.py` import it from
-    `moves.py`; `Combat/Arena/pushes.py`'s docstring and the map-painter
+    `moves.py`; `combat/arena/pushes.py`'s docstring and the map-painter
     index point at `relocate`; a split string literal and a plan reference
     in `moves.py`'s docstring are gone. It found DI-159 (a creature dragged
     into a kept area is logged as entering it twice), which HEAD's

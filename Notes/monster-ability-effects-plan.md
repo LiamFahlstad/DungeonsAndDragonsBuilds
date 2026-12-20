@@ -42,7 +42,7 @@ plan, Phase 4.3). The structured attack classes build only their
 `description` from their fields, so every hand-written one also carries a
 `combat_effects=(CombatEffect(...),)` that repeats its attack bonus, damage
 dice and damage type. Example: Harald's Clanbreaker Axe in
-[CR_8/monsters_homebrew.py](../Combat/Monsters/CR_8/monsters_homebrew.py)
+[CR_8/monsters_homebrew.py](../combat/monsters/cr_8/monsters_homebrew.py)
 gives `attack_bonus=8` and `1d12 + 5` Slashing twice. Nothing checks that
 the two agree.
 
@@ -66,10 +66,10 @@ hand-edited).
 - `own_reach_and_range` and `stated_reach_and_range`
   ([MonsterAbilities.py:189-222](../model/creatures/monster_abilities.py)):
   fall back to a structured attack's own `reach_ft`/`range_ft` when its
-  effect states none. Used by `Combat/Arena/arena.py:689` and
-  `Combat/Fight/monster_actions.py:188, 286`.
+  effect states none. Used by `combat/arena/arena.py:689` and
+  `combat/fight/monster_actions.py:188, 286`.
 - `upgrade_ability_keys` and `_with_reach_and_range`
-  ([monster_actions.py:250-311](../Combat/Fight/monster_actions.py)):
+  ([monster_actions.py:250-311](../combat/fight/monster_actions.py)):
   fill in effects and reach for a log written before they existed.
 
 ### Three near-copies
@@ -131,7 +131,7 @@ What the fields can't say goes in new fields:
   `_plain` doesn't know `CombatEffect` or `CombatCondition`.
 - `dataclasses.replace(ability, combat_effects=...)` raises on an
   `init=False` field. `upgrade_ability_keys`
-  ([monster_actions.py:285](../Combat/Fight/monster_actions.py)) calls it for
+  ([monster_actions.py:285](../combat/fight/monster_actions.py)) calls it for
   every old log entry without `combat_effects`, even when the new value is
   `()`. It needs a guard for structured attacks.
 

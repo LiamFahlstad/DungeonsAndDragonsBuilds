@@ -1,26 +1,26 @@
 """A stat-block ability's combat effects: what the combat UI rolls and
 applies for it, and the reader that writes them from its text where stat
-blocks are written (Combat/Fight/monster_effect_text.py,
+blocks are written (combat/fight/monster_effect_text.py,
 Notes/explicit-attributes-plan.md Phase 4.3)."""
 
 import importlib
 import inspect
 import pkgutil
 
-import Combat.Monsters
+import combat.monsters
 from CharacterContent.Features.SubClassFeatures.Artificer.ArtificerBattleSmithFeatures import (
     SteelDefender,
 )
-from Combat.Fight.picker.effect_options import effect_options
-from Combat.Fight.monster_actions import parse_action
-from Combat.Fight.monster_effect_text import (
+from combat.fight.picker.effect_options import effect_options
+from combat.fight.monster_actions import parse_action
+from combat.fight.monster_effect_text import (
     EFFECT_SECTIONS,
     read_ability_effects,
     read_distances,
     read_effects,
     reads_effects,
 )
-from Combat.Tools.monster_enum_format import format_ability_list
+from combat.tools.monster_enum_format import format_ability_list
 from core.definitions import Ability, Condition, CreatureSize, DamageType, Die
 from core.dice import Dice
 from model.content.combat_area import CombatArea, CombatAreaShape
@@ -314,7 +314,7 @@ def test_the_generator_writes_the_effects():
 
 
 def _stat_blocks():
-    for info in pkgutil.walk_packages(Combat.Monsters.__path__, "Combat.Monsters."):
+    for info in pkgutil.walk_packages(combat.monsters.__path__, "combat.monsters."):
         if info.ispkg:
             continue
         module = importlib.import_module(info.name)

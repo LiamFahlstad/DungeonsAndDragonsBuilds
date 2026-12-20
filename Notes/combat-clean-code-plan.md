@@ -1,6 +1,6 @@
-# Plan: clean, well-designed code under Combat/
+# Plan: clean, well-designed code under combat/
 
-A living plan for giving `Combat/` the treatment
+A living plan for giving `combat/` the treatment
 [monster-abilities-cleanup-plan.md](monster-abilities-cleanup-plan.md) gave
 `model/creatures/monster_abilities/`: code that works and reads cleanly, with
 no tricks, hacks or conventions held up by hope.
@@ -16,7 +16,7 @@ The user (2026-12-07), on the MonsterAbilities cleanup: "Rather have readable,
 clean, well designed, maintainable, understandable code that requires
 refactoring and more code rather than having hacky, weird, difficult to
 understand code." And afterwards: "I really like the clean code improvements
-you made here", asking for the same treatment across `Combat/`.
+you made here", asking for the same treatment across `combat/`.
 
 So the measure is: **can a newcomer read a module top to bottom, understand
 it, and change it without tripping over something hidden?** Fewer lines is
@@ -47,7 +47,7 @@ Like the other plans:
 ## Relation to the other plans
 
 - [combat-ui-refactor-plan.md](combat-ui-refactor-plan.md) is about **where
-  code lives**: the Qt-free `Combat/Fight/` core, files split by job, mixins
+  code lives**: the Qt-free `combat/fight/` core, files split by job, mixins
   into views, folders and names. This plan is about **how the code inside a
   module is designed**: data shapes, construction, what the type checker
   can see, how text is built. The two complement each other.
@@ -106,15 +106,15 @@ question for the area's findings table, answered there.
 
 The skill's **Changing existing code safely** section applies to every step
 (behaviour kept unless a step lists it, moves apart from design apart from
-fixes, import paths, verification). In `Combat/` that means:
+fixes, import paths, verification). In `combat/` that means:
 
 - **Logs stay readable.** Old encounter logs must still open. A change to
-  anything that is written to a log (`Combat/EncounterLogs.py`,
-  `Combat/Fight/log.py`) says how old logs load.
+  anything that is written to a log (`combat/EncounterLogs.py`,
+  `combat/fight/log.py`) says how old logs load.
 - **Layering:** `tests/codebase/test_layering.py` (imports point down; no
   `TYPE_CHECKING` blocks) and the UI plan's structure ratchets
   (`tests/codebase/test_combat_ui_structure.py`) keep passing.
-- **Generated files are never hand-edited:** a plain `Combat/Monsters/CR_*/monsters.py`
+- **Generated files are never hand-edited:** a plain `combat/monsters/cr_*/monsters.py`
   is changed through `generate_monsters.py`. Hand-edited ones (marked in
   their header) and `monsters_homebrew.py` are code like any other.
 - **Other agents work in the same tree:** never revert what you didn't
@@ -128,15 +128,15 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 
 | Area | Size | Signals /kloc | Overlap with the UI plan | State |
 |---|---|---|---|---|
-| `Combat/Arena/` | 13 files, ~3,600 lines | 44 | step 12 (names) only | **Done** (2026-12-09, R25): 17 files, 3,993 lines |
-| `Combat/Effects/` | 10 files, ~3,200 lines | 52 | step 9a (splits `modifiers.py`, `triggers.py`), step 12b (`Effects/` name, Q17) | **Done but Step 5** (2026-12-09, R13): 19 files, 3,527 lines, 46.8 signals /kloc; Step 5 waits for the UI plan's 5.4. Q8's request-side duration done 2026-12-15: `ForSeconds` / `UntilTurn` in `active_effects.py` |
-| `Combat/Fight/` | 39 files, ~10,000 lines | 49 | step 5.4 is still moving code in | Not inventoried, but for its picker (next row) |
-| `Combat/Fight/`'s picker (`effect_options.py`, `weapon_rows.py`, `trigger_rows.py`, `row_notes.py`) | 4 files, 2,278 lines | in `Fight/`'s | none: 5.4 reads it, between slices | **Done** 2026-12-14 (R50-R54): now `Combat/Fight/picker/`, 13 modules |
-| `Combat/` loose modules (`Summons.py`, `EncounterLogs.py`, `EncounterDifficulty.py`, `WildShape.py`, `Combatants.py`, `EncounterConfig.py`, `PlayerCombatant.py`, `PlayerLog.py`, `PartyAllies.py`, `Scenario*.py`, `Campaign.py`, `LogFiles.py`, `Definitions.py`) | 16 files, ~3,100 lines | 21 | step 10b moves them into packages: this area's Step 1 does it (R26) | **Done** (2026-12-13, R37): `Logs/`, `Encounters/`, `Data/` (14 files) and three `Fight/` modules, 3,037 lines |
-| `Combat/Campaigns/` | 7 files, ~500 lines | 2 | step 10 touches its content | **Done** (2026-12-13, R48): 4 files, 499 lines (the three `campaign.py` gone) |
-| `Combat/Tools/` | 9 files, ~2,900 lines | 12 | step 11f, step 12 | **Done** (2026-12-13, R45): 10 files, 3,146 lines (`monster_stats.py` new) |
-| `Combat/CombatUIQt/` | 44 files, ~19,400 lines | 38 | steps 6, 7, 9b, 10d own its structure | Not inventoried; after the UI plan's step 7 |
-| `Combat/Monsters/` (hand-maintained files only: `monsters_homebrew.py`, the marked `monsters.py`) | content | not counted | none | Not inventoried; content, mostly out of scope |
+| `combat/arena/` | 13 files, ~3,600 lines | 44 | step 12 (names) only | **Done** (2026-12-09, R25): 17 files, 3,993 lines |
+| `combat/effects/` | 10 files, ~3,200 lines | 52 | step 9a (splits `modifiers.py`, `triggers.py`), step 12b (`Effects/` name, Q17) | **Done but Step 5** (2026-12-09, R13): 19 files, 3,527 lines, 46.8 signals /kloc; Step 5 waits for the UI plan's 5.4. Q8's request-side duration done 2026-12-15: `ForSeconds` / `UntilTurn` in `active_effects.py` |
+| `combat/fight/` | 39 files, ~10,000 lines | 49 | step 5.4 is still moving code in | Not inventoried, but for its picker (next row) |
+| `combat/fight/`'s picker (`effect_options.py`, `weapon_rows.py`, `trigger_rows.py`, `row_notes.py`) | 4 files, 2,278 lines | in `Fight/`'s | none: 5.4 reads it, between slices | **Done** 2026-12-14 (R50-R54): now `combat/fight/picker/`, 13 modules |
+| `combat/` loose modules (`Summons.py`, `EncounterLogs.py`, `EncounterDifficulty.py`, `WildShape.py`, `Combatants.py`, `EncounterConfig.py`, `PlayerCombatant.py`, `PlayerLog.py`, `PartyAllies.py`, `Scenario*.py`, `Campaign.py`, `LogFiles.py`, `Definitions.py`) | 16 files, ~3,100 lines | 21 | step 10b moves them into packages: this area's Step 1 does it (R26) | **Done** (2026-12-13, R37): `Logs/`, `Encounters/`, `Data/` (14 files) and three `Fight/` modules, 3,037 lines |
+| `combat/campaigns/` | 7 files, ~500 lines | 2 | step 10 touches its content | **Done** (2026-12-13, R48): 4 files, 499 lines (the three `campaign.py` gone) |
+| `combat/tools/` | 9 files, ~2,900 lines | 12 | step 11f, step 12 | **Done** (2026-12-13, R45): 10 files, 3,146 lines (`monster_stats.py` new) |
+| `combat/combat_ui_qt/` | 44 files, ~19,400 lines | 38 | steps 6, 7, 9b, 10d own its structure | Not inventoried; after the UI plan's step 7 |
+| `combat/monsters/` (hand-maintained files only: `monsters_homebrew.py`, the marked `monsters.py`) | content | not counted | none | Not inventoried; content, mostly out of scope |
 | `model/creatures/monster_abilities/` | done | | none | Done: [monster-abilities-cleanup-plan.md](monster-abilities-cleanup-plan.md) |
 
 ## Status
@@ -208,11 +208,11 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Picker | 8 | Docstrings say what and when | **Done** 2026-12-14 |
 | Picker | 9 | Close the area: full suite, review, smells | **Done** 2026-12-14 (R54) |
 
-## Area: Combat/Effects/
+## Area: combat/effects/
 
-**Files:** `Combat/Effects/` (10 modules, 3,186 lines: `modifiers.py` 1,089,
+**Files:** `combat/effects/` (10 modules, 3,186 lines: `modifiers.py` 1,089,
 `triggers.py` 1,141, `active_effects.py` 484, the rest under 200), and the
-importers of what moves (about 100 files across `Combat/`, `tests/` and the
+importers of what moves (about 100 files across `combat/`, `tests/` and the
 skills' scripts). **Baseline commit:** `0d3be5bb`. **Claimed** 2026-12-08:
 no uncommitted work in these files, and the effects plan has no step open
 in them (it is on content: Phase 4.3, 9.10, 9.11).
@@ -249,7 +249,7 @@ in them (it is on content: Phase 4.3, 9.10, 9.11).
   `test_strike_triggers`, `test_turn_triggers`, `test_extra_damage`,
   `test_table_rolls`, `test_auras`, `test_arena_cover`, `test_arena_ranges`,
   `test_picker_rows`, `test_layering`, `test_combat_ui_structure`.
-- *pyright:* `./typecheck.sh Combat/Effects`: 0 errors.
+- *pyright:* `./typecheck.sh combat/effects`: 0 errors.
 
 ### Findings
 
@@ -340,7 +340,7 @@ identical AST after the renames. The one that differs is
 `_by_allies_against`, whose only change is that its function-level import
 is now at the top of `roll_plans.py`. The snapshot is byte-identical. The
 area's tests plus every test file the move touched pass (1,189). pyright
-on `Combat/` gives the one error it had before (DI-149), and on the touched
+on `combat/` gives the one error it had before (DI-149), and on the touched
 tests the same 51 errors as at HEAD, none about imports. 44 importers were
 rewritten by `rewrite_imports.py`, which parses each file's imports (session
 scratchpad, with `split_modifiers.py` and `ast_compare.py`).
@@ -370,7 +370,7 @@ scratchpad, with `split_modifiers.py` and `ast_compare.py`).
 identical AST (`TriggerChoice`'s source is byte-identical; the comparison
 first flagged it only because its script renamed "firings" in prose too).
 The snapshot is byte-identical. The area's tests plus every touched test
-file pass (1,258). pyright on `Combat/` gives DI-149 only, as before. 42
+file pass (1,258). pyright on `combat/` gives DI-149 only, as before. 42
 importers were rewritten; `damage_firings.py`'s relative import by hand.
 
 ### Step 3: One rule, one place
@@ -384,7 +384,7 @@ importers were rewritten; `damage_firings.py`'s relative import by hand.
   `counted_badge_modifiers` call it. `_armor_class_steps` reads the cover's
   bonus once.
 - `ability_modifier_of` moves down from `Fight/saves.py` to
-  `Combat/Effects/ability_scores.py`. `armor_class.py` and `saves.py` both
+  `combat/effects/ability_scores.py`. `armor_class.py` and `saves.py` both
   use it; the five UI importers import it from there (CS-059). Its rule
   (no `isinstance` guard; a missing score is 0) is the one kept, since
   every stored score is an `int`. Check that first in `combatant.py`.
@@ -400,7 +400,7 @@ importers were rewritten; `damage_firings.py`'s relative import by hand.
 **Verify:** snapshot identical; tests; pyright.
 **Status:** done (2026-12-08, R5). The snapshot is byte-identical. The
 area's and the related UI tests pass (1,897 in 46 files). pyright on
-`Combat/` gives DI-149 only. No test built a dict without `hp`, so
+`combat/` gives DI-149 only. No test built a dict without `hp`, so
 `has_died`'s plain reads broke nothing.
 
 ### Step 4: Outcomes say whose rows they fire and how they read
@@ -419,7 +419,7 @@ area's and the related UI tests pass (1,897 in 46 files). pyright on
   assemble what the outcome and the row say. Adding an outcome becomes one
   class.
 - `HitFiring.outcome: TriggerOutcome`, required: every `HitFiring` is built
-  in `Combat/Effects/` (none elsewhere at `0d3be5bb`), each with its
+  in `combat/effects/` (none elsewhere at `0d3be5bb`), each with its
   outcome. The fallback texts for a missing outcome ("Damage would drop
   ..."), which only a missing outcome reached, go. If a test builds one
   without an outcome, it passes the outcome it means.
@@ -435,7 +435,7 @@ trigger tests; pyright.
 **Status:** done (2026-12-09, R6), with no `HitByOutcome`: `_firing` takes
 the owner whose rows it reads and fires only when `sides(trigger).owner`
 is that owner. The snapshot is byte-identical. 1,492 trigger, effect and
-structure tests pass. pyright on `Combat/` is clean (DI-149 was the
+structure tests pass. pyright on `combat/` is clean (DI-149 was the
 `answers` type this step changes).
 
 ### Step 5: Typed payloads
@@ -443,10 +443,10 @@ structure tests pass. pyright on `Combat/` is clean (DI-149 was the
 **Goal:** E11, E12 (CS-049's rest). **Waits for, or goes in, the UI plan's
 5.4 attack slice**, which is moving the attack roll's resolution, where
 `PendingAttack` lives.
-- `PendingAttack` moves to `Combat/Fight/` beside `Step`, typed `rider:
+- `PendingAttack` moves to `combat/fight/` beside `Step`, typed `rider:
   CustomEffect | None`, `step: Step | None`. Only the window uses it.
 - `TriggerRow` becomes generic in its option, `TriggerRow[Option]`.
-  `Combat/Effects` never reads `option`, and `Fight/` builds and reads
+  `combat/effects` never reads `option`, and `Fight/` builds and reads
   `TriggerRow[EffectOption]`, so the `isinstance(row.option, EffectOption)`
   readers go. *Rejected:* moving `EffectOption` down into `Effects/` (the
   picker's records don't belong under the rules); a Fight-side wrapper
@@ -459,13 +459,13 @@ structure tests pass. pyright on `Combat/` is clean (DI-149 was the
   the decision here either way.
 
 **Verify:** snapshot identical; the trigger and UI trigger tests; pyright
-on `Combat/`.
+on `combat/`.
 **Status:** not started.
 
 ### Step 6: One type for "holds, doesn't, or ask the GM"
 
 **Goal:** E13.
-- `Combat/Effects/judged.py`: `Judged(holds: bool, ask: str = "")`, frozen,
+- `combat/effects/judged.py`: `Judged(holds: bool, ask: str = "")`, frozen,
   with `RULED_OUT` and `HOLDS`, and `Judged(True, "the effect is magical")`
   for what the GM decides. `_gate_holds` and `_asked` return it; their
   readers test `.holds` and `.ask`. `_critical_hits_against` returns named
@@ -478,7 +478,7 @@ on `Combat/`.
 **Status:** done (2026-12-09, R7) as designed. The record is
 `CriticalHitReading` in `hits.py`. The snapshot is byte-identical. 1,525
 trigger, effect, save, modifier and structure tests pass. pyright on
-`Combat/` is clean.
+`combat/` is clean.
 
 ### Step 7: Named values for the plans' tuples
 
@@ -492,11 +492,11 @@ trigger, effect, save, modifier and structure tests pass. pyright on
 - Check that none of these is written to a log. They are read in memory
   only at `0d3be5bb`.
 
-**Verify:** snapshot identical; tests; pyright on `Combat/`.
+**Verify:** snapshot identical; tests; pyright on `combat/`.
 **Status:** done (2026-12-09, R8). The snapshot is byte-identical against
 a new baseline: it now prints plans as their fields and the three records
 as lists, so the old tuples and the new records read alike. 1,865 related
-tests pass. pyright on `Combat/` is clean, and on `tests/` it gives the
+tests pass. pyright on `combat/` is clean, and on `tests/` it gives the
 same 203 errors as HEAD.
 
 ### Step 8: Sight as a field, not matched text
@@ -520,7 +520,7 @@ phrase loads as the gate; the `combat-effects` skill's check script; pyright.
 Effects snapshot is byte-identical. The picker-row snapshots change in 7
 files, each only Faerie Fire's `"when": "the attacker can see it"` written
 as `"sight"` with the same phrase. The check script says OK. pyright on
-`Combat/` and `model/` is clean.
+`combat/` and `model/` is clean.
 
 ### Step 9: The effect record's duration and repeat save typed
 
@@ -544,7 +544,7 @@ and its effects tick); pyright.
 effect, duration, save, condition and turn tests pass. The scratchpad
 check reads every combatant in the campaigns' logs (13, with 9 timers, 2
 turn durations and 3 repeat saves), upgrades it, ticks each duration and
-reads each save. pyright on `Combat/` is clean.
+reads each save. pyright on `combat/` is clean.
 
 ### Step 10: Text built from values
 
@@ -557,7 +557,7 @@ Nothing patches text it wrote. `_a` in `Fight/gates.py` and `_and` in
 **Verify:** snapshot identical (every question, prompt and note is in it).
 **Status:** done (2026-12-09, R11). The snapshot is byte-identical. 1,654
 stat-block, monster, picker, effect, trigger and structure tests pass.
-pyright on `Combat/`, `model/` and `core/` is clean.
+pyright on `combat/`, `model/` and `core/` is clean.
 
 ### Step 11: Docstrings say what and when
 
@@ -567,7 +567,7 @@ moves. History goes to the plans: step numbers, DI, R and Q ids.
 **Verify:** tests; the `agent-index` and skill scripts still find what they
 point at.
 **Status:** done (2026-12-09, R12). No step, phase, decision, DI, CS, R or
-Q id, plan principle or plan path is left in `Combat/Effects/`. 258 rule,
+Q id, plan principle or plan path is left in `combat/effects/`. 258 rule,
 agent-index, skill and effects tests pass, and the combat-effects check
 says OK.
 
@@ -583,9 +583,9 @@ behaviour change and eight small defects in them, fixed here. CS-050,
 CS-051 and CS-059 are closed; CS-048 stays open for its request side (Q8)
 and CS-049 for `PendingAttack` and `TriggerRow.option` (Step 5).
 
-## Area: Combat/Arena/
+## Area: combat/arena/
 
-**Files:** `Combat/Arena/` (13 modules, 3,642 lines: `arena.py` 828,
+**Files:** `combat/arena/` (13 modules, 3,642 lines: `arena.py` 828,
 `lasting.py` 482, `areas.py` 425, the rest under 300), and the importers of
 what moves (12 UI modules, 7 in `Fight/`, 37 test files). **Baseline
 commit:** `d3549fdf`. **Claimed** 2026-12-09: no uncommitted work, the
@@ -598,7 +598,7 @@ name), not started.
   root (session scratchpad,
   `C:/Users/46768/AppData/Local/Temp/claude/s/475109688773/scratchpad/`;
   rebuild it from this recipe if the scratchpad is gone). It finds each
-  name in whichever `Combat.Arena` module defines it, so it runs unchanged
+  name in whichever `combat.arena` module defines it, so it runs unchanged
   across moves. Combatants: every campaign's party and every monster and
   ally its encounters build, as the Effects snapshot builds them (10 and
   98). Each is read under 12 states (none, Prone, Incapacitated, a Dash,
@@ -632,7 +632,7 @@ name), not started.
   `tests/test_combat_ui_arena*.py`, `test_combat_ui_map_painter`,
   `test_combat_ui_opportunity_attacks`, `test_layering`,
   `test_combat_ui_structure`.
-- *pyright:* `./typecheck.sh Combat/Arena`: 0 errors.
+- *pyright:* `./typecheck.sh combat/arena`: 0 errors.
 
 ### Findings
 
@@ -642,7 +642,7 @@ Lines as of `d3549fdf`.
 |---|---------|-------|-----------|------|
 | A1 | `arena.py` does six jobs: the map and where everyone is, how a creature may move, the walk search, grapples, placing tokens, reach and the reactions a walk sets off | `arena.py` 828 lines | P10 | 1 |
 | A2 | Once split, privates a sibling needs: `_is_ally`, `_out_of_the_fight`, `_size_index`, `_ANY_DISTANCE` | `arena.py:226`, `:231`, `:235`, `:796` | P10 | 1 |
-| A3 | `ranges.monster_action_range` imports `Combat.Fight.monster_actions`, while `Fight/` imports `Arena/`: imports point both ways. It is a one-line wrapper over `stated_range` | `ranges.py:38`, `:101` | P10 | 1 |
+| A3 | `ranges.monster_action_range` imports `combat.fight.monster_actions`, while `Fight/` imports `Arena/`: imports point both ways. It is a one-line wrapper over `stated_range` | `ranges.py:38`, `:101` | P10 | 1 |
 | A4 | "Out of the fight" and "down at 0 HP" are written three times, each guarding the required `int` `hp` with `isinstance(hp, (int, float))` (CS-056) | `arena.py:235`, `ranges.py:193`, `cover.py:99` | P12, P8 | 2 |
 | A5 | A speed field is read with `isinstance(x, int) and not isinstance(x, bool)` in four places, and "its Speed: `speed_ground_ft`, else `speed`" twice; the `Combatant` TypedDict says `int \| None` | `arena.py:209`, `:325`, `speeds.py:97`, `:112`, `senses.py:127` | P12, P3 | 2 |
 | A6 | The same breadth-first search for the nearest cell that fits, twice | `arena.py:561`, `grapples.py:53` | P12 | 2 |
@@ -720,7 +720,7 @@ the snapshot byte-identical; the tests; `./typecheck.sh Combat` clean.
 **Status:** done (2026-12-09, R15). All 79 moved definitions have an
 identical AST after the renames. The snapshot is byte-identical. 1,009
 arena, fight, picker, layering and structure tests, with every touched
-test file, pass. pyright on `Combat/` is clean. 29 importers were
+test file, pass. pyright on `combat/` is clean. 29 importers were
 rewritten by `rewrite_imports.py` (session scratchpad, with
 `split_arena.py`, `sort_imports.py` and `ast_compare.py`).
 
@@ -759,7 +759,7 @@ rewritten by `rewrite_imports.py` (session scratchpad, with
 **Verify:** snapshot identical; tests; pyright.
 **Status:** done (2026-12-09, R16). The snapshot is byte-identical. 743
 arena, fight, wild shape and structure tests and 1,820 combat UI, trigger
-and picker tests pass; pyright on `Combat/` is clean. No test built a
+and picker tests pass; pyright on `combat/` is clean. No test built a
 combatant without `hp`. CS-056 is closed.
 
 ### Step 3: The walk search in named parts
@@ -782,7 +782,7 @@ four states, on three maps); `test_arena_movement`, `test_arena_paths`,
 `test_arena_speeds`, `test_arena_terrain`; pyright.
 **Status:** done (2026-12-09, R17). The snapshot is byte-identical. 521
 arena, combat UI arena, Opportunity Attack, layering and structure tests
-pass. pyright on `Combat/Arena` is clean.
+pass. pyright on `combat/arena` is clean.
 
 ### Step 4: Closed sets as enums
 
@@ -878,7 +878,7 @@ pass; pyright is clean on `Combat`.
   and their `base_stats` convention, for one reader).
 
 **Verify:** snapshot identical (every weapon class's range, Polearm
-Master's reach for each combatant); tests; pyright on `Combat/` and
+Master's reach for each combatant); tests; pyright on `combat/` and
 `model/`.
 **Status:** done (2026-12-09, R21). The snapshot is identical. 1,450
 Arena, arena-UI, modifiers, feats and Custom Effect tests pass; pyright is
@@ -935,15 +935,15 @@ Full suite; a `code-reviewer` pass on the area's commits; close CS-056 with
 skipped, 19 xfailed. The review's one bug (a bad map left the window half
 loaded) is fixed with two tests; CS-056 was closed in Step 2; CS-061 logged.
 
-## Area: Combat/'s loose modules
+## Area: combat/'s loose modules
 
-**Files:** the 14 Python modules loose in `Combat/` (3,135 lines with
+**Files:** the 14 Python modules loose in `combat/` (3,135 lines with
 `Definitions.py`, which stays: `Summons.py` 428, `EncounterLogs.py` 385,
 `EncounterDifficulty.py` 322, `WildShape.py` 276, `Combatants.py` 249,
 `EncounterConfig.py` 241, `PlayerCombatant.py` 225, `PlayerLog.py` 215,
 `PartyAllies.py` 191, `Scenario.py` 102, the rest under 100), `rules.json`
 and `monsters_raw.json`, and the importers of what moves (about 200 files
-across `Combat/`, `tests/`, `Run*.py` and the skills' scripts). **Baseline
+across `combat/`, `tests/`, `Run*.py` and the skills' scripts). **Baseline
 commit:** `1289f3ed`. **Claimed** 2026-12-09: no uncommitted work in the
 tree. The UI plan's 10b (moving these modules) isn't started; this area's
 Step 1 does it, as Effects' Steps 1-2 did its 9a (R26). Its 5.4 is still
@@ -989,7 +989,7 @@ Lines as of `1289f3ed`.
 
 | # | Problem | Where | Principle | Step |
 |---|---------|-------|-----------|------|
-| L1 | Fourteen modules and two data files loose in `Combat/`, two named like `Fight/` modules (`Summons`, `WildShape`) | `Combat/*.py`, `LOOSE_IN_COMBAT`, `NAME_CLASHES` in `tests/codebase/test_combat_ui_structure.py:344`, `:384` | P10 | 1 |
+| L1 | Fourteen modules and two data files loose in `combat/`, two named like `Fight/` modules (`Summons`, `WildShape`) | `combat/*.py`, `LOOSE_IN_COMBAT`, `NAME_CLASHES` in `tests/codebase/test_combat_ui_structure.py:344`, `:384` | P10 | 1 |
 | L2 | `Effects/` and `Arena/` import `owner_name`, `is_party_ally` and `is_encounter_ally` from `Summons.py` and `PartyAllies.py`, which import `Effects/active_effects.py`: imports point both ways | `Effects/sides.py:4-5`, `Arena/placement.py:24`, `Summons.py:37`, `PartyAllies.py:33` | P10 | 1 |
 | L3 | The UI plan's merge of `Summons.py` into `Fight/summons.py` makes three import cycles: `fight.py`, `rebuild.py` and `player_knowledge.py` import it, and `Fight/summons.py` imports them | `Fight/fight.py`, `Fight/rebuild.py:29`, `Fight/player_knowledge.py`, `Fight/summons.py:20-46` | P10 | 1 |
 | L4 | Walking a log's rounds and reading their events is written in several places, each deciding what to do with an old log's plain-text lines (CS-054): `round_events`, `has_round_events`, `session_rounds`, `dismissed` (unsorted), `event_text`, `_standing` | `PlayerLog.py:80-130`, `Summons.py:202`, `EncounterLogs.py:145`, `:318` | P12 | 2 |
@@ -1053,8 +1053,8 @@ with two changes. Pure moves: no line of logic changes. One commit each:
   (from `Summons.py`), `PARTY_ALLY_KEY`, `is_party_ally`,
   `ENCOUNTER_ALLY_KEY` and `is_encounter_ally` (from `PartyAllies.py`).
   After it, nothing in `Effects/` or `Arena/` imports a loose module.
-- **1b. `Combat/Logs/`:** `encounter_log.py`, `player_log.py`, `files.py`.
-- **1c. `Combat/Encounters/`:** `campaign.py`, `scenario.py`,
+- **1b. `combat/logs/`:** `encounter_log.py`, `player_log.py`, `files.py`.
+- **1c. `combat/encounters/`:** `campaign.py`, `scenario.py`,
   `campaigns.py` (was `Scenarios.py`), `config.py`, `difficulty.py`,
   `party_allies.py`, `basic_stat_blocks.py` (was `Combatants.py`).
 - **1d. `Fight/`:** `PlayerCombatant.py` → `new_combatant.py`;
@@ -1066,7 +1066,7 @@ with two changes. Pure moves: no line of logic changes. One commit each:
   makes a summon and holds the rules it follows (marks, payments, room,
   carrying over, placing after its owner), with no `Fight`. `summons.py`
   is summons in a fight.
-- **1e. `Combat/Data/`:** `rules_reference.py` and `rules_reference.json`,
+- **1e. `combat/data/`:** `rules_reference.py` and `rules_reference.json`,
   `monsters_raw.json` (its writer `scrape_monsters.py` and reader
   `generate_monsters.py` follow).
 - Each new package gets an `__init__.py` whose docstring lists its modules.
@@ -1074,7 +1074,7 @@ with two changes. Pure moves: no line of logic changes. One commit each:
   Arena area's `rewrite_imports.py`, extended for `import X as Y` and
   `import Combat.X as X`), over the repo but `.git/` and
   `.claude/worktrees/`, with `.claude/skills/*/*.py` included. Paths in
-  living docs follow (HOWTO.md, CLAUDE.md, `Combat/Campaigns/ENCOUNTERS.md`,
+  living docs follow (HOWTO.md, CLAUDE.md, `combat/campaigns/ENCOUNTERS.md`,
   `CHEATSHEET.md`, the agents and skills, `.claude/settings.json`,
   `pyrightconfig.json`, `typecheck.sh`); plans' revisions are history and
   stay as written.
@@ -1090,29 +1090,29 @@ log from the command line, `prepare_encounters.py` checks a campaign and
 `monster_score.py` scores a monster.
 **Status:** 1a done (2026-12-10). The six names are in `Effects/sides.py`,
 and `Summons.py` and `PartyAllies.py` import them from there; their 11
-importers (4 in `Combat/`, 6 tests and `map_painter.py`'s two
+importers (4 in `combat/`, 6 tests and `map_painter.py`'s two
 `PartyAllies.` keys) name `sides`. Nothing in `Effects/` or `Arena/`
 imports a loose module now. The snapshot is byte-identical, the area's
-3,071 tests pass, and pyright on `Combat/` is clean.
-1b done (2026-12-10): `Combat/Logs/` holds `encounter_log.py`,
+3,071 tests pass, and pyright on `combat/` is clean.
+1b done (2026-12-10): `combat/logs/` holds `encounter_log.py`,
 `player_log.py` and `files.py`. `move_modules.py` (session scratchpad)
 rewrote 54 importers, the two skill scripts among them; the paths named in
 20 docstrings, the `combat-simulator` agent and `test_text_readers`' key
 followed. The snapshot is byte-identical, 3,084 tests pass, the whole
-suite collects, pyright on `Combat/` is clean, and `python -m
-Combat.Tools.prepare_encounters --all --check` reads every campaign.
+suite collects, pyright on `combat/` is clean, and `python -m
+combat.tools.prepare_encounters --all --check` reads every campaign.
 (`git mv` stages a file before its imports are rewritten, and the commit
 plan refused the mismatch: from 1c on, the moved files are staged again
 after the rewrite.)
-1c done (2026-12-10): `Combat/Encounters/` holds `campaign.py`,
+1c done (2026-12-10): `combat/encounters/` holds `campaign.py`,
 `scenario.py`, `campaigns.py`, `config.py`, `difficulty.py`,
 `party_allies.py` and `basic_stat_blocks.py`. 82 importers rewritten
 (the three campaigns' `campaign.py` and `encounters.py`, three skill
 scripts among them); the paths in 18 docstrings and docs (HOWTO.md,
 `ENCOUNTERS.md`, `CHEATSHEET.md`, the agent) followed. The snapshot is
 byte-identical, 4,934 tests pass (the area's and every touched test file),
-the suite collects, pyright on `Combat/` is clean, every campaign checks,
-and `python -m Combat.Encounters.difficulty` runs.
+the suite collects, pyright on `combat/` is clean, every campaign checks,
+and `python -m combat.encounters.difficulty` runs.
 1d done (2026-12-10): `Fight/new_combatant.py` and `Fight/summoning.py`
 are the two renamed modules, and `WildShape.py` is merged into
 `Fight/wild_shape.py` (form first, then the fight's part, one docstring
@@ -1123,9 +1123,9 @@ docstrings followed (four in `model/` and `CharacterContent/`).
 (`cascade`, `replay`, `rebuild`, `summons`, `damage`, `fight`, `log`)
 import cleanly. Snapshot byte-identical, 4,639 tests pass, the suite
 collects, pyright clean, and the three skill scripts start.
-1e done (2026-12-10): `Combat/Data/` holds `rules_reference.py`, its
+1e done (2026-12-10): `combat/data/` holds `rules_reference.py`, its
 `rules_reference.json` and `monsters_raw.json`; `scrape_monsters.py` and
-`generate_monsters.py` read and write it there (513 monsters). `Combat/`
+`generate_monsters.py` read and write it there (513 monsters). `combat/`
 holds only packages, `Definitions.py` and `CHEATSHEET.md`, and the
 structure test's three allowlists are empty, as 10b's "done when" asks.
 Its other checks: an encounter opens (the `run-apps` screenshot of Wrath
@@ -1251,7 +1251,7 @@ byte-identical, 3,235 tests pass, pyright clean. **Step 4 is done.**
   its id and its title from it, as properties.
 
 **Verify:** snapshot identical; the configs load and `validate` says what
-it said; tests; pyright on `Combat/` and the campaigns.
+it said; tests; pyright on `combat/` and the campaigns.
 **Status:** done 2026-12-10, with three changes from the design (R31).
 `CampaignSpec.party` is a `PartySpec`. `CombatantSpec.monster` is a
 `StatBlockClass` Protocol (the probe: the stat-block classes fit it, and
@@ -1434,9 +1434,9 @@ script and two tests). CS-044 is closed. CS-053 (size done; `monster_type`
 and `alignment` still take text), CS-054 (`Fight/` and UI copies), CS-042
 (the script's main block) and CS-004 (seven copies) stay open with notes.
 
-## Area: Combat/Tools/
+## Area: combat/tools/
 
-**Files:** the nine scripts in `Combat/Tools/` (2,942 lines:
+**Files:** the nine scripts in `combat/tools/` (2,942 lines:
 `scrape_monsters.py` 457, `generate_monster_cr_compare.py` 448 (330 of
 them its HTML), `monster_enum_format.py` 412, `create_player_statistics_report.py`
 385, `generate_monsters.py` 329, `generate_monster_cr_distributions.py` 312,
@@ -1461,7 +1461,7 @@ output location.
   matches nine; `check_monster.py --all-homebrew`; both HTML reports and
   what they print, written to a temp folder; `generate_monsters`' text for
   every CR tier's `monsters.py` and `__init__.py`, and what it prints, from
-  `monsters_raw.json` (nothing in `Combat/Monsters/` is written); the
+  `monsters_raw.json` (nothing in `combat/monsters/` is written); the
   player statistics report for both campaigns with a player log; and
   `prepare_encounters --all --check`. 62,686 lines, 12 s, and two runs are
   byte-identical. Baseline: `tools_before.txt` beside it.
@@ -1469,7 +1469,7 @@ output location.
   `test_monster_effect_text`, `test_encounter_loading`,
   `test_combat_ui_structure`, `test_reflection_sites`, `test_text_readers`,
   `test_layering` (listed in `tools_tests.txt` beside the snapshot).
-- *pyright:* `./typecheck.sh Combat/Tools`: 0 errors; the two skill scripts
+- *pyright:* `./typecheck.sh combat/tools`: 0 errors; the two skill scripts
   are checked by name (R37).
 
 ### Findings
@@ -1483,7 +1483,7 @@ Lines as of `13aabd8a`.
 | T3 | Results as tuples and text: `build_stats`' `(mean, std, median, min, max, n)`, `score_monster`'s `(scores, k, breakdown)` with 8-tuple rows full of `None`, `implied_cr`'s `(value, "low" \| "high" \| None)`, `composite_z`'s `(avg_z, k)`, `find_matches`' `(monster, is_homebrew)` pairs, `extract_all`'s `dict` with three known keys | `monster_score.py:72`, `:158`, `:183`, `monster_cr_compare.py:79`, `:99`, `generate_monster_cr_distributions.py:254` | P4, P3 | 3 |
 | T4 | Rules written twice: the name lookup and its two messages ("no monster found", "N matches, be more specific") in both CLIs; splicing data into a report's HTML two ways (one escapes `</` and doesn't check the marker, the other checks the marker and doesn't escape); the walk over a module's stat-block classes in the report and in `check_monster.py`; a save modifier as `(score - 10) // 2` beside `core.rules.ability_modifier`, over a hand-written list of the six abbreviations | `monster_score.py:209-226`, `monster_cr_compare.py:144-160`, `generate_monster_cr_compare.py:441`, `generate_monster_cr_distributions.py:300`, `:198`, `check_monster.py:59`, `generate_monster_cr_distributions.py:155-176` | P12 | 4 |
 | T5 | Declared fields read by name: `getattr(instance, field, None)` over `_ACTION_LIKE_FIELDS` (CS-058; one of CS-004's copies) and `getattr(instance, "hp_formula", "")` | `generate_monster_cr_distributions.py:119`, `:211` | P5 | 4 |
-| T6 | `prepare_encounters` reads `empty_log`'s result as text: it maps two texts to "would be ..." texts and finds a broken log by `what.startswith(BROKEN)`, a text it glued an error onto; results are `(id, text)` pairs | `prepare_encounters.py:32`, `:55-58`, `:106-111`, `Combat/Logs/encounter_log.py:258` | P3, P4, P7 | 5 |
+| T6 | `prepare_encounters` reads `empty_log`'s result as text: it maps two texts to "would be ..." texts and finds a broken log by `what.startswith(BROKEN)`, a text it glued an error onto; results are `(id, text)` pairs | `prepare_encounters.py:32`, `:55-58`, `:106-111`, `combat/logs/encounter_log.py:258` | P3, P4, P7 | 5 |
 | T7 | `create_player_statistics_report.main` is 330 lines with four nested functions; HTML glued with `+=`; a home-made `escape` beside `html.escape`; a column's key is a text or a `(dict key, name)` tuple; `player_roster` catches any `Exception` around an attribute read that can't raise; `stats_by_name.get(name) or {}` five times | `create_player_statistics_report.py:37-51`, `:54-381`, `:203` | P12, P1, P3, P8, P7 | 6 |
 | T8 | `generate_monsters.py` does its work in a 60-line `__main__` block; it writes its file header and then patches it with `.replace`; `effect_imports` imports `SpellClassConverter`'s privates (`_names_used`, `_IMPORTS`) inside the function, and the combat-effects skill's script copies the same five lines; `cr_to_tier` turns an unreadable CR into tier 0; `generate_init_file` takes a list it never reads | `generate_monsters.py:197-208`, `:224-242`, `:46-58`, `:253`, `:262-329`, `combat_effects.py:340-347` | P12, P7, P10, P8 | 7 |
 | T9 | `monster_enum_format.py` keeps six hand-written copies of enums' member names (`_ABILITY_ABBR_TO_ENUM`, `_SKILL_NAME_TO_ENUM`, `_DAMAGE_TYPE_TO_ENUM`, `_CONDITION_NAME_TO_ENUM`, `_CREATURE_TYPE_TO_ENUM`, `_ALIGNMENT_TO_ENUM`); its parsers return 3-, 4- and 5-tuples and `(text, unmapped)` pairs; `monster=None` is untyped; three function-level imports | `monster_enum_format.py:19-84`, `:181-194`, `:231-246`, `:86-175`, `:198`, `:270`, `:315`, `:356-398` | P2, P4, P5, P10 | 8 |
@@ -1497,7 +1497,7 @@ Not in scope (and why):
 - **Where the reports are written** (the UI plan's 11f, Q15) and **the
   scripts' names** (its 12f).
 - **`sys.path.insert` in three scripts**: CLAUDE.md, HOWTO.md and the
-  balance-monster skill run `python Combat/Tools/monster_score.py` by path,
+  balance-monster skill run `python combat/tools/monster_score.py` by path,
   which needs it. Running them with `-m` everywhere is a docs change of
   its own.
 - **`print` for output**: these are command-line tools, and their prints
@@ -1517,7 +1517,7 @@ Not in scope (and why):
 ### Step 1: The monster statistics model in one module
 
 **Goal:** T1. A pure move: no line of logic changes.
-- `Combat/Tools/monster_stats.py` gets the model: reading the stat blocks
+- `combat/tools/monster_stats.py` gets the model: reading the stat blocks
   (`extract_all`, `extract_module`, `cr_key`, the per-ability readers and
   their regexes), fitting the tiers (`build_stats`), scoring (`ATTRS`,
   `SCORED_ATTR_COUNT`, `AGGREGATIONS`, `aggregate_scores`, `normal_cdf`,
@@ -1532,7 +1532,7 @@ Not in scope (and why):
   (four small scripts and one model).
 
 **Verify:** each moved definition's AST is identical; the snapshot
-byte-identical; the tests; pyright on `Combat/Tools` and `check_monster.py`.
+byte-identical; the tests; pyright on `combat/tools` and `check_monster.py`.
 **Status:** done 2026-12-13. `split_tools.py` (session scratchpad) moved
 the 31 definitions, each with the comment above it, in the files' order.
 All 31 have an identical AST, and the scripts' `main`s are unchanged. Three
@@ -1540,7 +1540,7 @@ moved docstrings named a function's old home (`monster_score.build_stats()`,
 `monster_score's "mean"`, "the HTML report's JS") and now name it as it
 is. The four scripts and `check_monster.py` import the model from
 `monster_stats`. No doc names where these functions live. The snapshot is
-byte-identical, the 108 tests pass, and pyright is clean on `Combat/Tools`
+byte-identical, the 108 tests pass, and pyright is clean on `combat/tools`
 and `check_monster.py`.
 
 ### Step 2: One table for the attributes
@@ -1571,7 +1571,7 @@ the table, and `extract_module` calls it, so its 27-key dict and the old
 `attribute.key`, `.label`, `.lower_is_better`, `.scored`, and
 `monster.name`, `.cr`, `.values`. The snapshot is byte-identical, both
 reports' HTML included. The 108 tests pass, and pyright is clean on
-`Combat/Tools` and `check_monster.py`.
+`combat/tools` and `check_monster.py`.
 
 ### Step 3: Named records for the results
 
@@ -1599,7 +1599,7 @@ functions are typed with them. The two CLIs, the compare report and
 `SCORED_LABELS` went with the positional rows it filtered. The compare
 report's `"clamped"` is the `Clamp` member, which `json.dumps` writes as
 its text. The snapshot is byte-identical, both reports' HTML included.
-The 108 tests pass, and pyright is clean on `Combat/Tools` and
+The 108 tests pass, and pyright is clean on `combat/tools` and
 `check_monster.py`. A grep for `for a, b in` over the model's results
 finds none left.
 
@@ -1636,12 +1636,12 @@ that reads one ability's listed save or `ability_modifier` of its score
 six sections read as fields. `_fixed_hp` reads `block.hp_formula`. CS-058
 is fixed and CS-004 has a note. The snapshot is byte-identical; the CLIs'
 "no monster found" and "48 matches, be more specific" output and exit code
-match HEAD; the 108 tests pass; pyright is clean on `Combat/Tools` and
+match HEAD; the 108 tests pass; pyright is clean on `combat/tools` and
 `check_monster.py`.
 
 ### Step 5: prepare_encounters reads outcomes, not text
 
-**Goal:** T6. Reaches into `Combat/Logs/encounter_log.py`, whose area is
+**Goal:** T6. Reaches into `combat/logs/encounter_log.py`, whose area is
 closed; the change is one return type.
 - `empty_log` returns a `LogPreparation(StrEnum)` (`CREATED_EMPTY`, `EMPTY`,
   `EMPTIED`, `IN_PROGRESS`, `ENDED`). A member equals its text, so its
@@ -1662,7 +1662,7 @@ check included. The dict of texts and `startswith(BROKEN)` are gone. The
 snapshot is byte-identical. A scratchpad probe prints every outcome with
 and without writing, at HEAD and now, and they are the same. The 108 tests
 pass (two of the tool's tests read records now), and pyright is clean on
-`Combat/Tools` and `Combat/Logs`.
+`combat/tools` and `combat/logs`.
 
 ### Step 6: The player statistics report in parts
 
@@ -1691,7 +1691,7 @@ table), `bar_section` (the four bar charts are a table too), `details` and
 quote=False)`. The per-player stats are read once into a dict by name, in
 roster order. The snapshot is byte-identical, the 108 tests pass
 (`test_player_log_stats` reads `campaign.member_names()`), and pyright is
-clean on `Combat/Tools`.
+clean on `combat/tools`.
 
 ### Step 7: generate_monsters in parts
 
@@ -1722,7 +1722,7 @@ byte-identical; HEAD's script and the new `main()`, each writing into a
 scratch folder, write identical trees (54 files) and print the same;
 `draft_module` gives the same file at HEAD and now for a probe of drafts;
 the 108 tests and `test_spell_classes` pass (1,484); pyright is clean on
-`Combat/Tools`, the converter and `combat_effects.py`. The script's
+`combat/tools`, the converter and `combat_effects.py`. The script's
 `draft` command crashes on an upcast `Dice` at HEAD and now, before it
 reaches `draft_module`: logged as DI-158.
 
@@ -1751,7 +1751,7 @@ reads them by field. The imports are at the top (importing the module, the
 effect-text module first and `generate_monsters` all work). A scratchpad
 check compared each derived map with today's. The snapshot is
 byte-identical, 134 tests pass (the 108 plus the two ability-text test
-files), and pyright is clean on `Combat/Tools` and `check_monster.py`.
+files), and pyright is clean on `combat/tools` and `check_monster.py`.
 
 ### Step 9: Docstrings say what and when
 
@@ -1766,7 +1766,7 @@ and plan-path comments go. `monster_score`, `monster_cr_compare` and both
 report scripts name `monster_stats.py` as the model's home instead of each
 other ("monster_score.py's ATTRS list"), and "the original metric
 (unchanged)" and "Kept exactly as before" go. The snapshot is
-byte-identical, the 134 tests pass, pyright is clean on `Combat/Tools`, and
+byte-identical, the 134 tests pass, pyright is clean on `combat/tools`, and
 every script with options answers `--help`. The two report scripts take no
 options, so `--help` regenerates their (git-ignored) HTML, with the same
 data.
@@ -1791,13 +1791,13 @@ template comment, and the distributions HTML's size by the 5 bytes it
 adds. CS-058 was fixed in Step 4 and CS-004 noted there. CS-055 stays
 open with a note: it waits for DI-156.
 
-## Area: Combat/Campaigns/
+## Area: combat/campaigns/
 
-**Files:** the seven modules in `Combat/Campaigns/` (526 lines:
+**Files:** the seven modules in `combat/campaigns/` (526 lines:
 `CurseOfTheLich/encounters.py` 334, `TimeLoopPR/encounters.py` 116,
 `GrimsCastle/encounters.py` 32, three `campaign.py` of 10 lines,
 `CurseOfTheLich/players.py` 14), `ENCOUNTERS.md`, and what reads them:
-`Combat/Encounters/campaigns.py`, `RunBuildGroups.py`,
+`combat/encounters/campaigns.py`, `RunBuildGroups.py`,
 `tests/combat/picker/test_feature_combat_effects.py`, `tests/combat/ui/arena/test_arena_ui.py`.
 **Baseline commit:** `efbfc653`. **Claimed** 2026-12-13: no uncommitted
 work. The UI plan's step 10 touches the campaigns' content and its 12c
@@ -1809,7 +1809,7 @@ as written: the steps change only the code around it.
 - *Snapshot.* `campaigns_snapshot.py <out.txt>`, run from the repo root
   (session scratchpad, `C:/Users/46768/AppData/Local/Temp/claude/s/703203919281/scratchpad/`;
   rebuild it from this recipe if the scratchpad is gone). It reads
-  outputs through `Combat.Encounters.campaigns`, so it runs unchanged
+  outputs through `combat.encounters.campaigns`, so it runs unchanged
   while the modules move: per campaign its name, title, folder, default
   player log, description, members, allies and `validate`'s problems; per
   scenario its campaign, its record (without the lambdas' addresses), the
@@ -1818,7 +1818,7 @@ as written: the steps change only the code around it.
   runs are byte-identical. Baseline: `before.txt` beside it.
 - *Tests* (92 passed): `test_encounter_loading`, `test_party_allies`,
   `test_player_log_stats`, `test_layering`, `test_combat_ui_structure`.
-- *pyright:* `./typecheck.sh Combat/Campaigns`, `Combat/Encounters` and
+- *pyright:* `./typecheck.sh combat/campaigns`, `combat/encounters` and
   `RunBuildGroups.py`: 0 errors.
 
 ### Findings
@@ -1827,10 +1827,10 @@ Lines as of `efbfc653`.
 
 | # | Problem | Where | Principle | Step |
 |---|---------|-------|-----------|------|
-| G1 | `basic_stat_blocks` imported as `Combatants`, the name of the module it replaced (`Combat/Combatants.py`, moved in loose Step 1), so `Combatants.Priest` reads like a member of a class; the other two campaigns import their stat blocks by name | `CurseOfTheLich/encounters.py:6`, `:223` | P11 | 1 |
+| G1 | `basic_stat_blocks` imported as `Combatants`, the name of the module it replaced (`combat/Combatants.py`, moved in loose Step 1), so `Combatants.Priest` reads like a member of a class; the other two campaigns import their stat blocks by name | `CurseOfTheLich/encounters.py:6`, `:223` | P11 | 1 |
 | G2 | Curse of the Lich's docstring gives the check command without `--campaign`, which works only while it is `DEFAULT_CAMPAIGN`; the other two name theirs | `CurseOfTheLich/encounters.py:4` | P11 | 1 |
 | G3 | The party without Obmar is picked by a name test of its own (`character_name.startswith("Obmar")`), beside the config's rule for naming a member (`names_matching`, a case-insensitive part), and keeps a member without a name, which a built character never is (CS-062). The member is a builder class in the config, so the class says who he is | `CurseOfTheLich/players.py:10-14` | P5, P12 | 2 |
-| G4 | Three `campaign.py` files hold the same line (`Campaign.from_config(CONFIG, Path(__file__).resolve().parent)`) and the same docstring; a new campaign copies one, `ENCOUNTERS.md` lists it as a file "nobody" writes, and the registry imports the three `CAMPAIGN`s by alias | `*/campaign.py`, `Combat/Encounters/campaigns.py:13-20` | P12 | 3 |
+| G4 | Three `campaign.py` files hold the same line (`Campaign.from_config(CONFIG, Path(__file__).resolve().parent)`) and the same docstring; a new campaign copies one, `ENCOUNTERS.md` lists it as a file "nobody" writes, and the registry imports the three `CAMPAIGN`s by alias | `*/campaign.py`, `combat/encounters/campaigns.py:13-20` | P12 | 3 |
 
 Not in scope (and why):
 - **The encounters' text** (titles, descriptions, `difficulty=`, the
@@ -1846,7 +1846,7 @@ Not in scope (and why):
 ### Step 1: Names and docstrings
 
 **Goal:** G1, G2.
-- `from Combat.Encounters.basic_stat_blocks import Priest`, and
+- `from combat.encounters.basic_stat_blocks import Priest`, and
   `CombatantSpec(Priest, ...)`, as Grim's Castle imports `Bull`.
 - The docstring's command gets `--campaign curse_of_the_lich`.
 
@@ -1871,7 +1871,7 @@ and `RunBuildGroups.py` imports.
 ### Step 3: Each campaign made in one place
 
 **Goal:** G4.
-- `Combat/Encounters/campaigns.py` makes each campaign from its
+- `combat/encounters/campaigns.py` makes each campaign from its
   `encounters` module: `Campaign.from_config(module.CONFIG,
   campaign_folder(module))`, where `campaign_folder` is the folder of the
   module's file (and raises for a module without one). The three
@@ -1904,12 +1904,12 @@ still listed a `Campaign.py` in each campaign folder (twice), and CS-062
 still named `players.py` as one of its readers (a note now says Step 2
 removed it; the smell stays open for its other readers).
 
-## Area: Combat/Fight/'s picker
+## Area: combat/fight/'s picker
 
-A sub-area of `Combat/Fight/` (R50): what the Custom Effect picker offers,
+A sub-area of `combat/fight/` (R50): what the Custom Effect picker offers,
 which the UI plan's 5.4 doesn't move. The rest of `Fight/` waits for 5.4.
 
-**Files:** `Combat/Fight/effect_options.py` (1,936 lines) and the three
+**Files:** `combat/fight/effect_options.py` (1,936 lines) and the three
 pieces cut off it at its line cap, `weapon_rows.py` 212, `trigger_rows.py`
 67 and `row_notes.py` 63; and the importers of what moves (8 UI modules, 6
 `Fight/` modules, about 55 tests, the `combat-effects` skill and two agent
@@ -1929,7 +1929,7 @@ lands as one commit before 5.4 moves on.
   and `test_text_readers` (the list: `grep -l -E
   "effect_options|weapon_rows|row_notes|trigger_rows|monster_effect_text"
   tests/*.py`, plus those three).
-- *pyright:* `./typecheck.sh Combat/Fight`: 0 errors.
+- *pyright:* `./typecheck.sh combat/fight`: 0 errors.
 
 ### Findings
 
@@ -1967,8 +1967,8 @@ Not in scope (and why):
 ### Step 1: Into a `Fight/picker/` package
 
 **Goal:** K1, K2 (the UI plan's 9a for `effect_options.py`).
-- `Combat/Fight/picker/`, one module per job, each named so it clashes
-  with no other module in `Combat/` (`Arena/ranges.py` and `Fight/spells.py`
+- `combat/fight/picker/`, one module per job, each named so it clashes
+  with no other module in `combat/` (`Arena/ranges.py` and `Fight/spells.py`
   exist):
 
   | Module | What | From |
@@ -1995,9 +1995,9 @@ Not in scope (and why):
 
 **Verify:** every moved definition's syntax tree is the old one but for
 the renames (a scratchpad script); the picker goldens; the 62 test files;
-pyright on `Combat/Fight` and `Combat/CombatUIQt`.
+pyright on `combat/fight` and `combat/combat_ui_qt`.
 **Status:** done 2026-12-13, as designed but for one move (R51).
-`Combat/Fight/picker/` has the twelve modules (2,473 lines; the longest
+`combat/fight/picker/` has the twelve modules (2,473 lines; the longest
 `effect_text.py` 502, then `described.py` and `weapon_rows.py` 300).
 `UNKNOWN_BONUS` moved from `weapon_rows.py` to `row_line.py`, since
 `described` reads it through `row_line` and `weapon_rows` reads
@@ -2014,7 +2014,7 @@ public: `REPEATS_THE_SAVE`, `ANY_UPCAST`, `CANTRIP_STEP`,
 skill's script, which had `effect_options as eo`. All 138 moved
 definitions have the old syntax tree but for the renames. The picker
 goldens are unchanged; 1,897 tests pass; pyright is clean on
-`Combat/Fight`, `Combat/CombatUIQt` and the skill's script.
+`combat/fight`, `combat/combat_ui_qt` and the skill's script.
 
 ### Step 2: One rule, one place
 
@@ -2038,7 +2038,7 @@ name, most)` is the uses left of what char counts by name, read by
 private again. None of the 559 stat blocks has two Actions of one name, so
 the Opportunity Attack row picks the same action. The six comparisons use
 `EffectRoll`'s members. Goldens unchanged; 1,897 tests pass; pyright
-clean on `Combat/Fight`.
+clean on `combat/fight`.
 
 ### Step 3: Action costs by member
 
@@ -2064,7 +2064,7 @@ no longer catches `ValueError`: every spell's casting time reads
 spells raises), so a casting time that can't be read now fails loudly
 instead of costing no action (P8). Goldens unchanged; 2,264 tests pass
 (the picker's, `test_combat_ui_custom_effect`, `test_spell_fields`);
-pyright clean on `Combat/`. CS-046 keeps `CustomEffect`, `resources.py`
+pyright clean on `combat/`. CS-046 keeps `CustomEffect`, `resources.py`
 and `StepResult.spent` for the Fight area.
 
 ### Step 4: Named records for the results
@@ -2088,7 +2088,7 @@ values. Added: `WeaponHit` (rolls, notes) for `weapon_rolls`, a pair the
 findings missed. Readers changed with them: `monster_effect_text.py`
 (`inflicted_condition`), `resources.py`, the Use / Cast dialog and two
 tests (`spell_slot_choices`). Goldens unchanged; 2,235 tests pass;
-pyright clean on `Combat/` (the one error in
+pyright clean on `combat/` (the one error in
 `tests/combat/ui/test_pact_slots.py:185` is CS-062's, from before).
 
 ### Step 5: Types for the parameters
@@ -2098,8 +2098,8 @@ Character | None`, checked against the layering test first;
 `spells_by_name() -> dict[str, Spell]`; `described_option` takes the
 fields it passes on by name.
 
-**Verify:** goldens; the picker tests; pyright on `Combat/Fight` and
-`Combat/CombatUIQt`.
+**Verify:** goldens; the picker tests; pyright on `combat/fight` and
+`combat/combat_ui_qt`.
 **Status:** done 2026-12-14, with what the types found (R52). Every
 parameter and return in `picker/` has a type: `spell: Spell`, `feature`
 and `parent: Feature` (an item is a `Feature` too), `sheet: Character` or
@@ -2115,7 +2115,7 @@ with weapons is a player, which has its sheet, so `effect_options` reads
 `FeatureActivation.action_type` is declared as the enum or its text,
 though it is always the member once built (CS-063, a `model/` change):
 `feature_action_cost` converts with `ActionType(...)` until that's fixed.
-Goldens unchanged; 2,226 tests pass; pyright clean on `Combat/`.
+Goldens unchanged; 2,226 tests pass; pyright clean on `combat/`.
 
 ### Step 6: Text built from values
 
@@ -2137,7 +2137,7 @@ gains its upcast per level above" is `saves.upcast_rolls`, which
 with a weapon asks `weapon_rows.fitting_weapons` first, and with a weapon
 that fits, `described_option(bonus_from_weapon=True)` leaves out the
 unknown-bonus note that `_with_weapon` used to cut. Goldens unchanged;
-2,226 tests pass; pyright clean on `Combat/`. `described_option` is 166
+2,226 tests pass; pyright clean on `combat/`. `described_option` is 166
 lines now (its cap raised again, for Step 7).
 
 ### Step 7: The described row in named parts
@@ -2152,7 +2152,7 @@ DC, bonus) is what `roll_summary` and `unknown_number_notes` read; the
 half-on-save and the condition shown are plain arguments. `described.py`
 has `_roll_numbers`, `_notes`, `_line`, `_type_choices` and
 `_condition_untils`, and builds no `EffectText`. Goldens unchanged, 2,251
-picker and structure tests pass, pyright clean on `Combat/`.
+picker and structure tests pass, pyright clean on `combat/`.
 
 ### Step 8: Docstrings say what and when
 
@@ -2213,7 +2213,7 @@ Not in scope (and why): ...
    code and refactoring).
 2. **No feature or agent branches, no worktrees** (the user, 2026-11-10):
    every step lands in the main checkout and is pushed to origin main.
-3. **`Combat/Effects/` first, then `Combat/Arena/`** (Q2, settled by its
+3. **`combat/effects/` first, then `combat/arena/`** (Q2, settled by its
    own rule: main session, 2026-12-08, R1). Effects has the most signals per
    1,000 lines (52), 8 open code smells, and overlaps the UI plan only in
    its step 9a, which Effects' Steps 1 and 2 now do. Arena comes next
@@ -2224,7 +2224,7 @@ Not in scope (and why): ...
    with the Signals table and the general half of the process and
    constraints, into the `coding-guidelines` skill, which agents that write
    or review code preload and which `subagent-protocol` points every agent
-   at. This plan keeps what is about `Combat/` (R8).
+   at. This plan keeps what is about `combat/` (R8).
 5. **A map file with an invalid value fails to load** (Q9; the user,
    2026-12-09: "do step 8 with your recommendations"). A key a map file or
    a fight log's map lacks keeps its default; a value it has that isn't
@@ -2234,10 +2234,10 @@ Not in scope (and why): ...
 
 ## Open questions
 
-- **Q1. dataclasses or attrs for new types in `Combat/`?** `Combat/` uses
+- **Q1. dataclasses or attrs for new types in `combat/`?** `combat/` uses
   stdlib dataclasses almost everywhere (37 files against 1 using attrs),
   while `model/content/` (CombatEffect and its parts) uses attrs.
-  *Suggestion:* dataclasses in `Combat/`, attrs where a type extends one in
+  *Suggestion:* dataclasses in `combat/`, attrs where a type extends one in
   `model/content/`. Don't convert existing types only for consistency.
 - **Q2.** Settled: Decision 3.
 - **Q3. The combatant dict.** A fight's combatants are dicts typed by the
@@ -2262,7 +2262,7 @@ Not in scope (and why): ...
   kind of helper. *Suggestion:* a small `core/wording.py` (`a_or_an`,
   `and_list`, `joined`): they are English, not combat, and three packages
   need them. `StatBlockText` imports `joined` from it. The alternative,
-  `Combat/Effects/wording.py` (Effects is the lowest Combat package), puts
+  `combat/effects/wording.py` (Effects is the lowest Combat package), puts
   English under the rules.
 - **Q7. Does the Effects area reach into `model/content/`?** Step 8 (sight as
   a field) changes `CombatModifiers.py`, `RulesConditions.py` and a spell.
@@ -2302,7 +2302,7 @@ Not in scope (and why): ...
   "Moderate for the full party (6x level 4): 2500 XP, 2300 net of
   Greypaw" are worked out by hand from the stat blocks' CRs, which
   balancing a homebrew monster changes, and nothing checks them.
-  `Combat/Encounters/difficulty.py` computes the same numbers.
+  `combat/encounters/difficulty.py` computes the same numbers.
   *Suggestion:* leave the texts as they are in this plan: they are the
   GM's notes, and computing them changes what the GM sees. A later change
   could show the computed rating beside the note in Load Encounter, or
@@ -2362,7 +2362,7 @@ Not in scope (and why): ...
   from here on may name them. Of the findings so far, E4-E6 and every
   area's "one rule, one place" step are P13, E15 is P15, E17 is P16; they
   keep the P12 and P5 they were filed under.
-- 2026-12-13, R48: the Combat/Campaigns area is done (7d28496d, ed8f5183,
+- 2026-12-13, R48: the combat/campaigns area is done (7d28496d, ed8f5183,
   4a0302ca, then the review fixes). A lesson for the next area: when a
   step deletes or renames a file, grep `.claude/agents/` and
   `.claude/skills/` for its name case-insensitively too; Step 3's grep
@@ -2371,16 +2371,16 @@ Not in scope (and why): ...
   `CombatUIQt/` (after its step 7).
 - 2026-12-13, R47: Campaigns Step 3 done. Besides `ENCOUNTERS.md`, two
   more documents told a new campaign to copy a one-line `Campaign.py`:
-  `Combat/CHEATSHEET.md` (its layout tree too) and `HOWTO.md`; both now say
+  `combat/CHEATSHEET.md` (its layout tree too) and `HOWTO.md`; both now say
   to make its `Campaign` in `campaigns.py`. `test_combat_ui_structure.py`'s
   `REPEATED_BY_DESIGN` keeps only `encounters.py` for a campaign folder,
   and the UI plan's rule on name clashes says the same.
-- 2026-12-13, R46: Combat/Campaigns/ claimed, the next area Decision 3's
+- 2026-12-13, R46: combat/campaigns/ claimed, the next area Decision 3's
   rule allows (`Fight/` still waits for the UI plan's 5.4, `CombatUIQt/`
   for its step 7). Step 0 done (snapshot, 92 tests, pyright clean),
   findings G1-G4, Steps 1-4 designed, Q11 opened. The area is mostly
   content, so it has four small steps.
-- 2026-12-13, R45: the Combat/Tools area is done. Its ten steps are
+- 2026-12-13, R45: the combat/tools area is done. Its ten steps are
   pushed (158010e9 to bb974644, then the review fixes). Two process notes
   for the next area: comparing against HEAD with `git stash` is unsafe
   while commit agents run (use `git show HEAD:<file>` into the
@@ -2430,7 +2430,7 @@ Not in scope (and why): ...
   `json.dumps` as it was. So its record, with `as_json()`, came in the
   same step. The alternative was converting the dicts back in both
   reports, only for Step 3 to undo that.
-- 2026-12-13, R38: `Combat/Tools/` claimed and inventoried (T1-T10), with
+- 2026-12-13, R38: `combat/tools/` claimed and inventoried (T1-T10), with
   Steps 1-10 designed. The area's core is the monster statistics model that
   `monster_score.py`, `monster_cr_compare.py`, both reports and the
   balance-monster skill share. Its one table of attributes (Step 2) is the
@@ -2583,7 +2583,7 @@ Not in scope (and why): ...
   maps round-trip). CS-056 was closed in Step 2. CS-004 and CS-060 stay
   open, out of this area's scope.
 - 2026-12-09, R24: Arena Step 10 done as designed. The 54 lines of plan
-  history in `Combat/Arena/` docstrings and comments are gone: plan paths,
+  history in `combat/arena/` docstrings and comments are gone: plan paths,
   step, Decision and Q numbers, "Later" and "before step 24". Where one
   stood for a reason, the text gives the reason: a new grid shape needs
   no change outside `geometry.py` (the arena plan's Decision 3), an aim
@@ -2736,7 +2736,7 @@ Not in scope (and why): ...
   combatant dict every area passes, which is a question for the Fight area
   or a repo-wide one, not Effects'.
 - 2026-12-09, R12: Step 11 done. The 24 lines of plan history in
-  `Combat/Effects/` docstrings and comments are gone: step and phase
+  `combat/effects/` docstrings and comments are gone: step and phase
   numbers, a Decision, DI/CS/R/Q ids, "plan principle N" and the plan
   paths. Where an id stood for a reason, the text says the reason
   ("not outcome_firings' status line" for Q42). Two headers were stale
@@ -2807,7 +2807,7 @@ Not in scope (and why): ...
   text. None of the three records is logged. The tests that compared
   bonuses, extras and uses with tuples now build the records.
 - 2026-12-09, R7: Step 6 done as designed. `Judged` and its two constants
-  are in `Combat/Effects/judged.py`. `_gate_holds` and `_asked` return it,
+  are in `combat/effects/judged.py`. `_gate_holds` and `_asked` return it,
   and `settled_saves`, `_firing` and `badge_hit_firings` read `.holds` and
   `.ask`. `settled_saves` joins the modifier's own `when` and the GM's
   question as parts instead of choosing between two f-strings.
@@ -2842,7 +2842,7 @@ Not in scope (and why): ...
   filtering after counting once keeps the same pairs in the same order. AC
   and damage defenses name their unions (`ArmorModifier`,
   `DamageDefense`). `ability_modifier_of` is in
-  `Combat/Effects/ability_scores.py`, and `Fight/saves.py` and four UI
+  `combat/effects/ability_scores.py`, and `Fight/saves.py` and four UI
   modules import it from there.
 - 2026-12-08, R4: Step 2 done as designed. `firings()` became
   `turn_firings()` in its two callers (`turn_panel_mixin.py`,

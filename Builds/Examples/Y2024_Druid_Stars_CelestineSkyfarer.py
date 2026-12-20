@@ -33,7 +33,7 @@ from CharacterContent.Classes.SubClasses2024.DruidStars import (
     DruidStarsLevel10,
     DruidStarsLevel14,
 )
-from Combat.Monsters.CR_0.monsters import Rat, RidingHorse, Spider, Wolf
+from combat.monsters.cr_0.monsters import Rat, RidingHorse, Spider, Wolf
 from core.definitions import Ability, Skill
 from CharacterContent.Features.CharacterFeats import (
     Backgrounds,

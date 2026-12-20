@@ -31,12 +31,12 @@ from CharacterContent.Features.SubClassFeatures.Monk.MonkMercyFeatures import (
     HandOfHealing,
     PhysiciansTouch,
 )
-from Combat.Effects.outcomes import AttackOutcome
-from Combat.Fight.picker.feature_rows import described_feature_options
-from Combat.Fight.monster_actions import DamageRoll
-from Combat.Fight.picked import _typed_like_the_hit
-from Combat.Fight.saves import EffectOption, OptionKind
-from Combat.Fight.new_combatant import combatant_from_character
+from combat.effects.outcomes import AttackOutcome
+from combat.fight.picker.feature_rows import described_feature_options
+from combat.fight.monster_actions import DamageRoll
+from combat.fight.picked import _typed_like_the_hit
+from combat.fight.saves import EffectOption, OptionKind
+from combat.fight.new_combatant import combatant_from_character
 from core.definitions import DamageType
 from model.content.combat_effect import CombatEffect, CombatRegain
 

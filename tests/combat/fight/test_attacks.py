@@ -1,15 +1,15 @@
 """An attack roll checked against its target without the combat window
-(Combat/Fight/attacks.py, Notes/combat-ui-refactor-plan.md step 5.3).
+(combat/fight/attacks.py, Notes/combat-ui-refactor-plan.md step 5.3).
 
 Expected values are the 2024 rules' (Rules Glossary, Attack Rolls): a total
 that equals or exceeds the target's AC hits; a natural 20 always hits and
 is a Critical Hit, a natural 1 always misses; and an attack roll that hits
 a Paralyzed creature is a Critical Hit if the attacker is within 5 feet."""
 
-from Combat.Arena.arena import ArenaSettings
-from Combat.Fight.attack_rolls import AttackRoll
-from Combat.Fight.attacks import check_attack
-from Combat.Fight.fight import Fight
+from combat.arena.arena import ArenaSettings
+from combat.fight.attack_rolls import AttackRoll
+from combat.fight.attacks import check_attack
+from combat.fight.fight import Fight
 from core.definitions import CreatureSize
 
 

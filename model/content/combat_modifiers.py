@@ -2,7 +2,7 @@
 Armor Class and the damage it takes, while it has it: the vocabulary of lasting
 effects (Notes/combat-effects-plan/, Phase 3). The rules conditions are
 written in it (model/content/rules_conditions.py); spells and features will be
-too. The combat simulator reads it (Combat/Effects/), so content never imports
+too. The combat simulator reads it (combat/effects/), so content never imports
 Combat. A badge's triggers (AtTurnStart, AtTurnEnd: what it does as a turn
 starts or ends) are in the same list, as they are what it does too.
 
@@ -11,11 +11,11 @@ decide by itself has a `when`, said as what follows "if": it is shown to the
 GM next to the roll, not counted. Whether one of an attack's two creatures
 sees the other isn't a `when` but a field (`sight`: Invisible's "the
 attacker can't see it"), which the battle map's sight settles when it knows
-(Combat/Effects/roll_plans.py) and which is said to the GM otherwise. How
+(combat/effects/roll_plans.py) and which is said to the GM otherwise. How
 far the attacker is isn't a `when` either but fields (`within_ft`,
 `farther_than_ft`: Prone's "if the attacker is within 5 feet of it"),
 which the battle map's distance settles when both creatures are on it
-(Combat/Effects/modifiers.py, settled_by_distance), and which are said to
+(combat/effects/modifiers.py, settled_by_distance), and which are said to
 the GM otherwise (attacker_distance_text). Anything
 that changes no roll, AC, Hit Point maximum, Speed, size or damage is a Note.
 
@@ -142,7 +142,7 @@ class D20Mode:
     it makes": Sap, Vicious Mockery); the badge ends once that roll is made.
 
     What a saving throw is against, which the simulator knows where it rolls
-    one (Combat/Effects/always_on.py, SaveAgainst), and which settles these
+    one (combat/effects/always_on.py, SaveAgainst), and which settles these
     as a distance settles AttacksAgainst's: `against_spells` (Magic
     Resistance: "saving throws against spells and other magical effects"),
     `against_conditions` ("saving throws you make to avoid or end the
@@ -411,7 +411,7 @@ MOVEMENT_AFTER = (StandardAction.DASH, StandardAction.DISENGAGE)
 @attr.frozen
 class Movement:
     """How it moves among other creatures and over the ground, which the
-    combat UI's battle map counts (Combat/Arena/arena.py); each field is one
+    combat UI's battle map counts (combat/arena/arena.py); each field is one
     rule, and several Movements add up:
 
     - `past_larger`: it can move through the space of any creature larger
@@ -436,7 +436,7 @@ class Movement:
     - `fly_ft`, `swim_ft`: it has a Fly Speed or a Swim Speed of that many
       feet (Fly: "a Fly Speed of 60 feet"), and `flies`, `swims` one equal
       to its Speed (a species' wings); the battle map lets it move by it
-      (Combat/Arena/speeds.py);
+      (combat/arena/speeds.py);
     - `hovers`: it can hover, so it doesn't fall while flying when it's
       Prone, Incapacitated or its Fly Speed is 0 (Rules Glossary, Flying;
       Fly: "can hover")."""
@@ -485,7 +485,7 @@ class Movement:
 @attr.frozen
 class Vision:
     """What it sees by, or how it's seen, which the combat UI's battle map
-    counts (Combat/Arena/senses.py); each field is one rule:
+    counts (combat/arena/senses.py); each field is one rule:
 
     - `darkvision_ft`, `blindsight_ft`, `truesight_ft`: it has that sense
       out to that many feet (Darkvision: "Darkvision with a range of 150
@@ -739,7 +739,7 @@ TRIGGER_CLASSES = (AtTurnStart, AtTurnEnd)
 
 class EndEvent(StrEnum):
     """What happens to a badge's bearer that ends the badge early, each as
-    the fight sees it (Combat/Fight/cascade.py, end_when; plan step 9.6)."""
+    the fight sees it (combat/fight/cascade.py, end_when; plan step 9.6)."""
 
     TAKES_DAMAGE = "takes damage"
     DEALS_DAMAGE = "deals damage"
@@ -839,7 +839,7 @@ class Aura:
     """An Emanation from its owner that gives its owner's allies within
     `radius_ft` feet of it `modifiers`, which the combat simulator counts
     from where each stands on the battle map, and asks about off it
-    (Combat/Fight/auras.py, plan step 9.4): Aura of Protection's bonus to
+    (combat/fight/auras.py, plan step 9.4): Aura of Protection's bonus to
     saving throws. `owner_too`: whether its owner gets them from the fight
     as well; False where its sheet counts them already (Aura of
     Protection's bonus is in its owner's own saving throw bonuses)."""

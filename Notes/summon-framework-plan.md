@@ -10,8 +10,8 @@ added as the work goes; section 6 says how.
 
 ## 1. Where we are
 
-The companion work (commit 8044cc59: Combat/Companions.py,
-Combat/CombatUIQt/companions_mixin.py, tests/test_combat_ui_companions.py)
+The companion work (commit 8044cc59: combat/Companions.py,
+combat/combat_ui_qt/companions_mixin.py, tests/test_combat_ui_companions.py)
 already solves the hard parts for one kind of summon. The table describes
 it as it was before this plan; Phase 1 has since replaced the three
 `companion*` hooks and `CompanionRules` with `Feature.summons()` and
@@ -65,7 +65,7 @@ What it can't do yet:
 
 - One description of "what this source summons" (`SummonSpec`) that a
   `Feature` *or* a `Spell` returns, with no Qt and no combat-dict knowledge.
-- One combat-side lifecycle (`Combat/Summons.py`) for create → act → end,
+- One combat-side lifecycle (`combat/Summons.py`) for create → act → end,
   driven entirely by the spec.
 - One UI entry point: casting the spell or enabling the feature summons;
   the card menu summons again, dismisses or picks a choice.
@@ -169,7 +169,7 @@ asking a feature five questions.
 - Stat blocks come from three places, all already used in the repo:
   1. hand-built `_build_*` functions in the feature files (Drake, Steel
      Defender, Wildfire Spirit, Vestige, Reanimated);
-  2. Combat/Monsters classes for fixed creatures (Find Familiar's CR 0
+  2. combat/monsters classes for fixed creatures (Find Familiar's CR 0
      beasts, Animate Dead's Skeleton/Zombie), the same `CreatureForm`
      callables Wild Shape uses;
   3. new builders for the scaling spell stat blocks (Bestial Spirit, Fey
@@ -210,7 +210,7 @@ every summon. Known users:
 (Focused Conjuration is a concentration rule, not a summon modifier; it
 belongs with the concentration checks, not here.)
 
-### 3.4 Combat side: `Combat/Summons.py` (generalises Combat/Companions.py)
+### 3.4 Combat side: `combat/Summons.py` (generalises combat/Companions.py)
 
 Pure dict functions, no Qt, as today. Keys on a summon's combatant dict:
 
@@ -311,7 +311,7 @@ log's final `combatants` already holds what's out, so `SUMMON` is a record.
 ### 3.6 Cost resolution
 
 `cost_options(owner, sheet, feature, spec) -> list[SummonPayment]`
-(Combat/Summons.py) replaces `_summon_uses_left` / `_lowest_slot`: it goes
+(combat/Summons.py) replaces `_summon_uses_left` / `_lowest_slot`: it goes
 through `spec.costs` in order and returns what the owner can pay now. A
 slot cost becomes one option per slot level they have, from its minimum up
 (a spell slot before a Pact Magic slot of the same level); an empty `costs`
@@ -368,8 +368,8 @@ also get `rules-checker` against the spell and feature texts.
 
 *Agent:* combat-simulator for every step in this phase.
 
-- [x] **S2.1** Rename `Combat/Companions.py` to
-  `Combat/Summons.py` and the mixin to match; add the new dict keys (3.4);
+- [x] **S2.1** Rename `combat/Companions.py` to
+  `combat/Summons.py` and the mixin to match; add the new dict keys (3.4);
   rename the `companion_of` key to `summon_of`, rewrite it in the four
   committed TimeLoopPR combat logs, and keep reading `companion_of` (Q4).
 - [x] **S2.2** Give each summon its own name, so one owner can have several;
@@ -425,7 +425,7 @@ Each is a `summons()` override around the feature's existing `_build_*`.
   `_build_dancing_item`, one use or a level 3+ slot, 1 hour; tagged `summon`.
 - [ ] **S3.7** Fungal Infestation (Spores Druid): a Zombie (Monster Manual)
   that rises with 1 Hit Point for 1 hour, one per use, as a Reaction. Content
-  can't import `Combat.Monsters` (test_layering), so the build has to hand the
+  can't import `combat.monsters` (test_layering), so the build has to hand the
   feature its Zombie stat block, as Wild Shape's forms are; do it with S4.7,
   which needs the same Zombie. `create()` also starts every summon at its
   maximum Hit Points, so "1 hit point" needs a way to start lower.
@@ -456,7 +456,7 @@ Each is a `summons()` override around the feature's existing `_build_*`.
 - [ ] **S4.5** Find Familiar (CR 0 beast forms, `OWN_INITIATIVE`;
   recasting replaces the old familiar; Pact of the Chain's forms come from
   `character.invocations`, 3.3). First decide where Monster Manual stat
-  blocks come from, since CharacterContent can't import Combat.Monsters
+  blocks come from, since CharacterContent can't import combat.monsters
   (DI-057; also S3.7, S4.7).
 - [ ] **S4.6** The Summon X family: one shared helper that scales with the
   slot, then one entry per spell. Giant Insect, Homunculus Servant, Spirit
@@ -505,7 +505,7 @@ Each is a `summons()` override around the feature's existing `_build_*`.
   permanent (`UNTIL_DISMISSED`), `DIES`, drops with its owner, `REFUSED`
   while one lives. Sharing Hit Dice with it stays text.
 - [ ] **S4.19** Create Magen (2014): a magen of the chosen type, permanent,
-  no limit (`max_out=None`). Combat/Monsters has no magen stat blocks yet.
+  no limit (`max_out=None`). combat/monsters has no magen stat blocks yet.
 - [ ] **S4.20** Find Greater Steed (2014): a griffon, pegasus, peryton, dire
   wolf, rhinoceros or saber-toothed tiger (Monster Manual), one mount
   shared with Find Steed. After S4.8 (Q10).
@@ -741,7 +741,7 @@ them up.
   and rewrites the four logs). S2.1, S2.3, S2.7 and S4.4 unblocked and
   given their answers; S4.8 says Q10's decision comes first; S2.9 added
   for Q11 (players see their summon's full card).
-- 2026-11-05: S2.1-S2.4 done: Combat/Summons.py and summons_mixin.py (renamed),
+- 2026-11-05: S2.1-S2.4 done: combat/Summons.py and summons_mixin.py (renamed),
   the `summon_*` keys (old logs' `companion_of` / `companion_choice` still
   read; the four TimeLoopPR logs rewritten), names `"<owner>'s <spec name>"`,
   summons made on demand (no hidden ones in prepared logs; `prepared_log`'s

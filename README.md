@@ -34,8 +34,8 @@ required for the core build engine above.
 | --- | --- | --- |
 | Character Creator GUI | `python RunCharacterCreatorUI.py` | included in `requirements.txt` (PyQt6) |
 | Combat simulator | `python RunCombatSimulator.py` | included in `requirements.txt` (PyQt6) |
-| Spell/subclass/monster scrapers (`scrapers/`, `Combat/Tools/scrape_monsters.py`) | e.g. `python -m scrapers.dnd2024_spell_scraper` | `pip install beautifulsoup4 requests tqdm` |
-| Monster power score (CR-relative) | `python Combat/Tools/monster_score.py "Air Elemental"` | none |
+| Spell/subclass/monster scrapers (`scrapers/`, `combat/tools/scrape_monsters.py`) | e.g. `python -m scrapers.dnd2024_spell_scraper` | `pip install beautifulsoup4 requests tqdm` |
+| Monster power score (CR-relative) | `python combat/tools/monster_score.py "Air Elemental"` | none |
 
 For every runnable script and flag, see [HOWTO.md](HOWTO.md).
 
@@ -44,8 +44,8 @@ For every runnable script and flag, see [HOWTO.md](HOWTO.md).
 - `Builds/` — character builders; `Builds/Characters` are the default builds run by `RunCharacterCreator.py`, `Builds/Examples` covers every class/subclass combo
 - `CharacterContent/` — game content (per-class/subclass features, species, feats, items) used by the builders
 - `CharacterContent/Spells/`, `CharacterContent/Invocations/`, `CharacterContent/ToolProficiencies/` — game data (spells, eldritch invocations, tools)
-- `Combat/` — turn-based combat simulator (Qt UI) and monster stat blocks
-- `scrapers/` — scripts that pull spell/subclass/monster data from external wikis into the JSON files under `CharacterContent/Spells/` and `Combat/`
+- `combat/` — turn-based combat simulator (Qt UI) and monster stat blocks
+- `scrapers/` — scripts that pull spell/subclass/monster data from external wikis into the JSON files under `CharacterContent/Spells/` and `combat/`
 - `Output/` — generated character sheets (HTML)
 
 ## License

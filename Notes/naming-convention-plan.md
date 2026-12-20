@@ -438,6 +438,24 @@ Done so far:
   monster-stat-blocks skill's `MODULE_ORDER`, which now names the modules
   from their objects. typecheck: 228. Suite: 15523 passed. Only the three
   size guards and those two failed, and both pass now.
+- **`combat/`** (2026-12-20): 42 folders (with the 27 `cr_<n>` tiers, the
+  three campaigns and `combat_ui_qt/`) and `definitions.py` moved, 237
+  files in all, and 431 files rewritten, no conflicts. Campaign names are
+  their own snake_case ids, and no log or map holds a campaign folder, so
+  saved data is unchanged. **The tool rewrote another folder named
+  `Combat/`:** `SourceTexts/RulesGlossary/Combat/`, through the relative
+  links in its `index.md` (`Combat/Actions/Attack.md`), the glossary
+  scraper's `categories.json` and the rules-glossary skill. Those were
+  restored from HEAD by hand. Only the remaining areas' folder names
+  matter now, and no other folder is named `CharacterContent` or `Builds`.
+  By hand: `tier_folder_name` (`cr_5`) and every `CR_<n>`, `CR_<tier>` or
+  `CR_*` outside `Notes/`. Also the `"Data"` path in the monster generator
+  and scraper, the folder strings in the map-painter skill and four tests,
+  `KEPT_IN_COMBAT`'s `"Definitions.py"`, and the review script's
+  generated-monster regex (`cr_[^/]+`). The generator still writes the
+  package `__init__.py` byte for byte. The combat simulator opens a
+  campaign's encounter. typecheck: 228. Suite: only the three size guards
+  fail, after two fixes found by the first run.
 
 Two traps in the `builds/` rows. A test character whose module becomes
 `test_<something>.py` would be collected by pytest as a test, so
@@ -471,7 +489,7 @@ rename shows first.
 - [x] Step 0. Agree the convention (2026-12-19)
 - [x] Step 1. A rename tool (2026-12-19)
 - [x] Step 2. No code reads a file name as data (2026-12-20)
-- [ ] Step 3. One area at a time: its folders and modules (`core/`, `utils/`, `presentation/`, `scrapers/`, `model/` done)
+- [ ] Step 3. One area at a time: its folders and modules (`core/`, `utils/`, `presentation/`, `scrapers/`, `model/`, `combat/` done)
 - [ ] Step 4. Keep it that way
 
 ## Decisions

@@ -128,7 +128,7 @@ class NaturalWeaponry(Feature):
 
 
 class Visage(Feature):
-    # "Dracthyr Traits: Creature Type: Dragon" in species.txt (Combat/Fight/gates.py reads it; DI-163).
+    # "Dracthyr Traits: Creature Type: Dragon" in species.txt (combat/fight/gates.py reads it; DI-163).
     creature_type = CreatureType.DRAGON
 
     def __init__(self):

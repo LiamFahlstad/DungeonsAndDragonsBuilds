@@ -35,15 +35,15 @@ from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
 from CharacterContent.Spells.SpellFactory import SpellFactory
-from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
-from Combat.CombatUIQt import turn_panel_mixin as turn_panel
-from Combat.Fight.monster_actions import DamageRoll
-from Combat.Fight.saves import CustomEffect, roll_extra_damage
-from Combat.CombatUIQt.trigger_prompt import TriggerPrompt
-from Combat.Effects.active_effects import give_modifiers, note_origin, repeat_saves
-from Combat.Effects.firings import TriggerChoice
-from Combat.Effects.hits import hit_plan
-from Combat.Effects.stats_in_use import hit_point_maximum
+from combat.encounters.basic_stat_blocks import Pirate, Tiger
+from combat.combat_ui_qt import turn_panel_mixin as turn_panel
+from combat.fight.monster_actions import DamageRoll
+from combat.fight.saves import CustomEffect, roll_extra_damage
+from combat.combat_ui_qt.trigger_prompt import TriggerPrompt
+from combat.effects.active_effects import give_modifiers, note_origin, repeat_saves
+from combat.effects.firings import TriggerChoice
+from combat.effects.hits import hit_plan
+from combat.effects.stats_in_use import hit_point_maximum
 from core.definitions import Ability, DamageType
 from core.dice import Dice
 from model.content.combat_modifiers import ExtraDamageFrom, HitPointMaximum

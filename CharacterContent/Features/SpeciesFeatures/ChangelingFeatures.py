@@ -46,7 +46,7 @@ class ChangelingInstincts(Feature):
 
 
 class ShapeShifter(Feature):
-    # "Changeling Traits: Creature Type: Fey" in species.txt (Combat/Fight/gates.py reads it; DI-163).
+    # "Changeling Traits: Creature Type: Fey" in species.txt (combat/fight/gates.py reads it; DI-163).
     creature_type = CreatureType.FEY
 
     def __init__(self):

@@ -1,5 +1,5 @@
 """The way a walk goes on the battle map, and whose reach it passes
-(Notes/combat-arena-plan.md step 23; Combat/Arena/arena.py), on plain
+(Notes/combat-arena-plan.md step 23; combat/arena/arena.py), on plain
 combatant dicts.
 
 Rules Glossary, Opportunity Attacks: "when a creature that you can see
@@ -10,11 +10,11 @@ you have with that weapon"."""
 from CharacterContent.Items.Weapons.MartialMelee import Glaive
 from CharacterContent.Features.CharacterFeats.GeneralFeats import PolearmMaster
 from CharacterContent.Items.Weapons.SimpleMelee import Javelin, Quarterstaff, Spear
-from Combat.Arena.arena import ArenaSettings, position
-from Combat.Arena.reach import opportunity_attackers, reactive_strikers
-from Combat.Arena.walking import walk_path
-from Combat.Arena.geometry import Cell
-from Combat.Arena.terrain import Ground, Spot
+from combat.arena.arena import ArenaSettings, position
+from combat.arena.reach import opportunity_attackers, reactive_strikers
+from combat.arena.walking import walk_path
+from combat.arena.geometry import Cell
+from combat.arena.terrain import Ground, Spot
 from core.definitions import Ability, CreatureSize
 
 

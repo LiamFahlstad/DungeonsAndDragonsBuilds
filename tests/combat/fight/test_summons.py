@@ -1,5 +1,5 @@
 """Players' summons in a fight without the combat window
-(Combat/Fight/summons.py, Notes/combat-ui-refactor-plan.md step 5.3): whose
+(combat/fight/summons.py, Notes/combat-ui-refactor-plan.md step 5.3): whose
 summon a combatant is, whether there's room for another, what Add
 Combatant's "Already summoned..." offers, and the summons an earlier
 encounter left out coming back in the next one (until a long rest, for one
@@ -9,8 +9,8 @@ it's out), as the Time Loop PR campaign has them."""
 
 from functools import cache
 
-from Combat.Fight.fight import Fight
-from Combat.Fight.summons import (
+from combat.fight.fight import Fight
+from combat.fight.summons import (
     already_summoned_options,
     carry_summons_over,
     owner_summons,
@@ -19,9 +19,9 @@ from Combat.Fight.summons import (
     summon_owner,
     summon_source,
 )
-from Combat.Fight.new_combatant import combatant_from_character
-from Combat.Logs.player_log import SessionType, log_ref
-from Combat.Fight.summoning import CHOICE_KEY, create, feature_summons
+from combat.fight.new_combatant import combatant_from_character
+from combat.logs.player_log import SessionType, log_ref
+from combat.fight.summoning import CHOICE_KEY, create, feature_summons
 from model.character import Character
 from model.content.summons import SummonContext
 from tests._snapshot_helpers import build

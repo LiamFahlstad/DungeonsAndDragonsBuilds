@@ -142,12 +142,12 @@ The reading side is small. Measured in `CharacterContent`:
 
 ### 1d. Layering leaks
 
-- **Content imports Combat.** Six content files import `Combat.Definitions`
+- **Content imports Combat.** Six content files import `combat.definitions`
   (`ExtendedCombatantData` for wild shapes and companions): `DruidBase.py`,
   `DruidFeatures.py`, `WildShapeForms.py`, `PrimalCompanions.py`,
   `DruidWildfireFeatures.py` and `RangerDrakewardenFeatures.py`.
   `utils/CreatureStatBlocks.py` does too.
-- **Two enums are duplicated.** `Combat/Definitions.py:39,148` redefines
+- **Two enums are duplicated.** `combat/definitions.py:39,148` redefines
   `Condition` (with two extra members, Bloodied and Concentrating) and
   `DamageType`. Pyright already flags a mismatch in
   `DruidWildfireFeatures.py:63` and `RangerDrakewardenFeatures.py:84`.
@@ -179,7 +179,7 @@ The reading side is small. Measured in `CharacterContent`:
 | `1 <= level <= 20`, `max_level=20`, `range(1, 21)` ×6 | `ClassBuilder.py:302`, `Character.py:656`, writers | character level range |
 | `max_score=20` ×7, `max_score=25` ×2, `total=2` ×3 | content | ability score caps, ASI points |
 | starting gold per class | `Builds/StartingEquipment.py:17` | class table |
-| `ac - 2` | `Combat/CombatUIQt/app.py:121` | assumes every shield is +2 (a bug, 1g) |
+| `ac - 2` | `combat/combat_ui_qt/app.py:121` | assumes every shield is +2 (a bug, 1g) |
 | `"Other"`, `"Person"`, `"Item"` | `Bonuses`, `Skills`, `Effects`, `CarryingCapacity`, `Improvements` | default source labels, repeated as literals |
 
 `MAX_PROFICIENCY_BONUS`, `MAX_ABILITY_MODIFIER` and the hit dice are already
@@ -191,7 +191,7 @@ Pyright 1.1.411 in its default (standard) mode, over `Model`, `Core`, `Utils`,
 `Builds`, `CharacterContent`, the Combat UI and `RunCharacterCreator.py`,
 finds **415 errors**:
 
-- **369 in `Combat/CombatUIQt`.** The mixins use attributes that only the app
+- **369 in `combat/combat_ui_qt`.** The mixins use attributes that only the app
   class defines (`selected_character` ×48, `_log_event` ×22, `characters`,
   `player_log_file`, ...).
 - **46 elsewhere:**
@@ -215,7 +215,7 @@ finds **415 errors**:
 
 | Bug | Where | Step |
 |---|---|---|
-| Combat shows the species' base speed, not `calculate_speed()` (so Unarmored Movement, Fast Movement and so on are missing) | `Combat/CombatUIQt/app.py:174` | 13 |
+| Combat shows the species' base speed, not `calculate_speed()` (so Unarmored Movement, Fast Movement and so on are missing) | `combat/combat_ui_qt/app.py:174` | 13 |
 | Combat's no-shield AC is `ac - 2`. That's wrong for a +1 shield, and wrong for a shield without training (which gives no bonus) | `app.py:117-121` | 13 |
 | `class_levels` is changed in place without a version bump. Latent today | `ClassBuilder.py:384-392` | 11 |
 | A duplicate `regained_on`: the first definition is dead code | `FighterSamuraiFeatures.py:65` | 15 |
@@ -279,7 +279,7 @@ model/
   Content/          (new)     L4  base classes content is made of:
                                Effect (ABC), Feature, Improvements, FightingStyle,
                                Gear/Item, Gear/Weapon, Gear/Armor, Gear/ExtraDamage
-  Creatures/        (new)     L4  stat-block data for companions and wild shapes (from Combat/Definitions.py)
+  Creatures/        (new)     L4  stat-block data for companions and wild shapes (from combat/definitions.py)
   Attacks.py        (new)     L5  AttackProfile: one weapon in one character's hands
   Inventory.py                L5  typed with the Content gear classes
   CharacterSources.py (new)   L5  every choice and grant, stamped; mutable while building
@@ -289,7 +289,7 @@ model/
 CharacterContent/          L7  concrete content only (features, classes, species, items, spells)
 Builds/                    L8  CharacterBuilder, StartingEquipment, build files, Character Creator
 presentation/       (new)  L8  sheet writers, card renderers, CSS (from utils/ writers, Items/*/Writer.py, Feature cards)
-Combat/                    L9  combat simulator and UI
+combat/                    L9  combat simulator and UI
 ```
 
 | Package | May import |
@@ -303,7 +303,7 @@ Combat/                    L9  combat simulator and UI
 | `model/Attacks.py`, `Inventory.py`, `CharacterSources.py`, `Grants.py` | the above + `model/content` |
 | `model/character.py` | everything in `Model` |
 | `CharacterContent` | `Core`, `Utils`, `Model` |
-| `Combat/Monsters` (the monster catalog, layer "creatures") | `Core`, `Utils`, `Model` |
+| `combat/monsters` (the monster catalog, layer "creatures") | `Core`, `Utils`, `Model` |
 | `Builds`, `Presentation` | everything below, plus each other where needed (the Creator renders sheets) |
 | `Combat` | everything |
 
@@ -452,15 +452,15 @@ refers to the checks in section 4.
     - 6 content files → combat (stat-block types);
     - 4 content files → presentation (`Utils.CreatureStatBlocks`);
     - `utils/CreatureStatBlocks.py` → combat;
-    - the 37 monster catalog files (`Combat/Monsters/`) → combat. These are
+    - the 37 monster catalog files (`combat/monsters/`) → combat. These are
       allowlisted as one folder entry.
     - `cast` is only in `model/Recorder.py`, and `_as` only in the sheet
       writer.
-  - **One change from the plan:** `Combat/Monsters` is its own layer,
+  - **One change from the plan:** `combat/monsters` is its own layer,
     "creatures". 12 build files import monsters for wild shapes, so the
     catalog is data that sits below `Builds`, not part of the combat engine.
     Step 5 has to move the types it imports, so the catalog stops importing
-    `Combat.Definitions`. `Model` may now import the `Utils` helpers (the
+    `combat.definitions`. `Model` may now import the `Utils` helpers (the
     target in 2b); the old test forbade all of `Utils`.
   - **`tests/creator/test_roundtrip.py`.** 120 of 137 builds round-trip to
     identical stats, and the whole test takes about 7 s, so it isn't `slow`.
@@ -746,14 +746,14 @@ refers to the checks in section 4.
 ### Step 5: One copy of each enum; content stops importing Combat *(structure)* — done
 
 - **Result:**
-  - **`Combat/Definitions.py` was split by what each class is:**
+  - **`combat/definitions.py` was split by what each class is:**
     - `model/creatures/monster_abilities.py`: `MonsterAbility`, all 28
       structured subclasses, `DcMonsterAbility`, `extract_dc_from_text`,
       `DiceType`;
     - `model/creatures/combatants.py`: `BasicCombatantData`,
       `ExtendedCombatantData`, `MonsterType`, `Alignment`, `Visibility`,
       `DamageTypeEntry`;
-    - **`Combat/Definitions.py` keeps only combat-runtime names:** `Action`,
+    - **`combat/definitions.py` keeps only combat-runtime names:** `Action`,
       `ConditionRule`, the new `CombatStatus` (Bloodied, Concentrating) and
       `tracked_condition_names()`. The tracker's condition list is checked to
       be identical (same 17 names, same order).
@@ -767,7 +767,7 @@ refers to the checks in section 4.
   - **The rewrite.** An AST script rewrote the imports in 63 files: 37
     monster files, 6 content files, the Combat UI and tools,
     `utils/CreatureStatBlocks.py` and the scenarios.
-    `Combat/Tools/generate_monsters.py` writes the new imports and
+    `combat/tools/generate_monsters.py` writes the new imports and
     `CreatureSize`, so regenerating keeps them.
   - **Weapon enums.** `CharacterContent/Items/Weapons/Enums.py` moved to
     `core/weapons.py` (`git mv`), and the `Weapons` package re-exports them
@@ -782,7 +782,7 @@ refers to the checks in section 4.
     - `DiceType` (monsters) vs `core.definitions.Die`. Their APIs disagree:
       `Die.average` is a property, `DiceType.average(count)` a method. Merging
       them renames one API, which is a separate decision.
-    - The one-shot `Combat/Tools/migrate_monster_*.py` scripts still contain
+    - The one-shot `combat/tools/migrate_monster_*.py` scripts still contain
       the old import text. They've already been applied, and their match
       strings no longer occur anywhere.
   - **Verified:**
@@ -798,16 +798,16 @@ refers to the checks in section 4.
   - **`DamageType`.** Combat uses `core.definitions.DamageType`. Delete its
     copy.
   - **`Condition`.** Combat uses `core.definitions.Condition` for the rules
-    conditions and a separate `Combat.Definitions.CombatStatus` for Bloodied
+    conditions and a separate `combat.definitions.CombatStatus` for Bloodied
     and Concentrating. Python enums can't be extended, so one enum can't hold
     both. Count the UI usages first; see Decision 7.
   - **Stat-block data moves.** The types content uses for companions and wild
-    shapes move from `Combat/Definitions.py` to `model/creatures/`:
+    shapes move from `combat/definitions.py` to `model/creatures/`:
     `BasicCombatantData`, `ExtendedCombatantData`, `DamageTypeEntry`, and the
     `MonsterAbility` types they reference. `Combat` imports them from there,
-    and so do the 37 monster catalog files in `Combat/Monsters/` (the
+    and so do the 37 monster catalog files in `combat/monsters/` (the
     "creatures" layer, which builds use for wild shapes). That clears the
-    `("Combat/Monsters/", "combat")` allowlist entry.
+    `("combat/monsters/", "combat")` allowlist entry.
   - **Weapon enums move.** `CharacterContent/Items/Weapons/Enums.py` moves to
     `core/weapons.py`. They're rules enums, and the Model needs them in
     Step 8. The `Weapons` package keeps exporting them (Decision 5).
@@ -1348,7 +1348,7 @@ refers to the checks in section 4.
 ### Step 13: `Character` as the combat representation *(design + bug fixes; Decision 2)* — done
 
 - **Result:**
-  1. **Extracted.** `Combat/PlayerCombatant.py` (no Qt) has
+  1. **Extracted.** `combat/PlayerCombatant.py` (no Qt) has
      `combatant_from_character(character)` and `weapon_summary(weapon,
      character)`.
      - The app adds its own battle `stats` to the dict, and the info dialog
@@ -1393,7 +1393,7 @@ refers to the checks in section 4.
        callers and are deleted. `spell_casting_ability` and
        `get_class_level` remain.
   - **Documented:** combat state stays in the UI's dict, never on the
-    Character (docstring of `Combat/PlayerCombatant.py`).
+    Character (docstring of `combat/PlayerCombatant.py`).
   - **Docs:** `Notes/feature-application-model.md`, and the agent files
     `dnd-builds`, `dnd-builds-haiku`, `dnd-equipment` and
     `dnd-test-bughunter`.
@@ -1411,8 +1411,8 @@ refers to the checks in section 4.
 - **Goal:** combat reads the character as it is, and the two combat bugs are
   fixed.
 - **Changes, in this commit order:**
-  1. **Extract.** Move `_add_from_character_sheet` (`Combat/CombatUIQt/app.py:112`)
-     into a Qt-free `Combat/PlayerCombatant.py`, as
+  1. **Extract.** Move `_add_from_character_sheet` (`combat/combat_ui_qt/app.py:112`)
+     into a Qt-free `combat/PlayerCombatant.py`, as
      `combatant_from_character(character) -> dict`. Snapshot its output for
      every build to `tests/snapshots/combatants.json`. No behavior change.
   2. **Fix the combat values:**
@@ -1477,11 +1477,11 @@ refers to the checks in section 4.
 - **Result:**
   - **Root `pyrightconfig.json`** (standard mode). `typecheck.sh` uses it, and
     `pyright-model.json` is deleted. Excluded: `scrapers/` and
-    `Combat/Tools/scrape_monsters.py` (hand-run scrapers whose BeautifulSoup
+    `combat/tools/scrape_monsters.py` (hand-run scrapers whose BeautifulSoup
     lookups the stubs type as Optional at every step) and generated scratch
     output.
   - **538 errors → 8.** By area:
-    - **Combat UI (~370):** `Combat/CombatUIQt/state.py` adds
+    - **Combat UI (~370):** `combat/combat_ui_qt/state.py` adds
       `CombatWindowState`, inherited by every mixin. It declares the 35 shared
       attributes, with types, and the 59 cross-mixin methods, with their exact
       signatures. The card's reassigned `mousePressEvent` lambda became a
@@ -1506,9 +1506,9 @@ refers to the checks in section 4.
       level 2 spell) at Cleric level 2, which has only level 1 slots.
     - `Builds/Examples/Y2024_Druid_Land_RowanThistledown.py`: Fire Bolt as a
       Druid cantrip; it isn't on the Druid list.
-    - `Combat/Monsters/CR_0` (5): summoned creatures whose DC "equals your
+    - `combat/monsters/cr_0` (5): summoned creatures whose DC "equals your
       spell save DC" don't fit `dc: int`.
-    - `Combat/Monsters/CR_12` (1): a condition immunity with a qualifier
+    - `combat/monsters/cr_12` (1): a condition immunity with a qualifier
       ("Charmed (with Mind Blank)") doesn't fit `list[Condition]`.
     - Both monster files are generated by `generate_monsters.py`, so the fix
       goes in the generator and the creature types.
@@ -1535,7 +1535,7 @@ refers to the checks in section 4.
     - `ItemImprovement.apply` overrides: type their parameter as the
       improvement's target (`Weapon` or `Armor`) through a generic base, or
       widen the subclasses to `Item`.
-  - **Combat UI mixins (369 errors).** Add `Combat/CombatUIQt/state.py` with a
+  - **Combat UI mixins (369 errors).** Add `combat/combat_ui_qt/state.py` with a
     `CombatWindowState` class. It declares the shared attributes
     (`characters`, `selected_character`, `target_characters`, `history`,
     `player_log_file`, `_grid_layout`, ...) and the cross-mixin methods

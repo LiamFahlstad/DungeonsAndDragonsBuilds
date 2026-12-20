@@ -9,7 +9,7 @@ a note. Companion to [combat-effects-plan/](combat-effects-plan/README.md).
 Audited 2026-11-24 with `.claude/skills/combat-effects/combat_effects.py`
 (`coverage`, `check`, `compare`, `notes`, `stats`, `triggers --all`), a dump
 of every described row's notes and badge modifiers, a walk of every
-`Builds/Examples` build's features, and counts over `Combat/Monsters` and
+`Builds/Examples` build's features, and counts over `combat/monsters` and
 `CharacterContent/Items`. `check` passes; nothing here is a rubric violation.
 
 ## How to read it
@@ -125,7 +125,7 @@ Critical Hit isn't doubled by itself either.
 | 8 | Sneak Attack (Rogue) | Once per turn after a hit with a Finesse or Ranged weapon; needs Advantage or an ally within 5 feet; double dice on a crit | **Now** for `HIT`, `once_per_turn`, crit; **Field** for a Finesse/Ranged weapon gate; the Advantage/ally condition is a `when` |
 | 7 | Divine Smite / Paladin's Smite | Cast after a hit with a Melee weapon or Unarmed Strike; double dice on a crit | **Now** (`HIT`, `attacks=MELEE`/`UNARMED`) |
 | 4 | Ensnaring Strike | Cast after a weapon hit | **Now** (`HIT`, `attacks=WEAPON`) |
-| 4 | Sentinel: Halt | After you hit with an Opportunity Attack | **Engine**: no "was an Opportunity Attack" gate, though `Combat/Arena/arena.py` knows who can make one |
+| 4 | Sentinel: Halt | After you hit with an Opportunity Attack | **Engine**: no "was an Opportunity Attack" gate, though `combat/arena/arena.py` knows who can make one |
 | 4 | Combat Inspiration (Valor Bard) | The bearer spends the die as it hits or is hit | **Field**: a trigger on the bearer's badge (its `untriggered` says so) |
 
 ### 4.2 "Ends early when ..." is a note everywhere
@@ -248,9 +248,9 @@ spell's area doesn't add them.
 | Rank | Source | Left to the GM | Kind |
 |---|---|---|---|
 | 5 | Haste: lethargy | picked by hand as Haste ends | **Field**: an "as the badge ends" trigger (Fly's fall at the end is the same event) |
-| 5 | Spare the Dying | the target becomes Stable; the row applies nothing, though `Combat/Fight/health.py` tracks Stable | **Field**: a "stabilizes" outcome |
+| 5 | Spare the Dying | the target becomes Stable; the row applies nothing, though `combat/fight/health.py` tracks Stable | **Field**: a "stabilizes" outcome |
 | 3 | Toll the Dead | pick the d8 or d12 row by whether the target is missing HP | **Field**: a row gate on the target's HP, which the simulator knows |
-| 3 | Steady Aim | only if you haven't moved this turn | **Engine**: the map tracks this turn's movement (`Combat/Arena/arena.py`) |
+| 3 | Steady Aim | only if you haven't moved this turn | **Engine**: the map tracks this turn's movement (`combat/arena/arena.py`) |
 | 2 | Martial Arts | only unarmed or with Monk weapons, no armor or Shield | **Field**/sheet: equipment gate |
 
 ### 4.12 Stat parts still in a badge note
@@ -679,15 +679,15 @@ Protection are always-on traits (§7).
 ## 7. Always-on traits the rolls don't count
 
 Save and attack rolls take their modifiers from rules conditions, cover and
-badges only (`modifiers_on`, [Combat/Effects/modifiers.py:181](../Combat/Effects/modifiers.py#L181)).
+badges only (`modifiers_on`, [combat/effects/modifiers.py:181](../combat/effects/modifiers.py#L181)).
 A feature has no always-on equivalent of a badge's modifiers: `Feature` has
 `combat_effects`, `adjust_combat_effect` and `movement` only
 ([model/content/feature.py:399-430](../model/content/feature.py#L399-L430)).
 Monster traits are the same: the structured `MagicResistance`, `PackTactics`,
 `Regeneration`, `SunlightSensitivity`, `Rampage`, `NimbleEscape`,
 `TinySwarm`, `SiegeMonster` and `Illumination` classes exist in
-`model/creatures/monster_abilities.py`, but no file in `Combat/Fight`,
-`Combat/Effects`, `Combat/CombatUIQt` or `Combat/Arena` reads them (Flyby and
+`model/creatures/monster_abilities.py`, but no file in `combat/fight`,
+`combat/effects`, `combat/combat_ui_qt` or `combat/arena` reads them (Flyby and
 Pounce are read by name).
 
 | Rank | Trait | What isn't counted | Where it appears |
@@ -777,7 +777,7 @@ save-rolling traits; DI-061 is Mira's 6 abilities.
 ## 9. Items
 
 No item class in `CharacterContent/Items` has `combat_effects`, and nothing in
-`Combat/Fight`, `Combat/CombatUIQt` or `Combat/PlayerCombatant.py` reads a
+`combat/fight`, `combat/combat_ui_qt` or `combat/PlayerCombatant.py` reads a
 character's items other than its weapons.
 
 | Rank | Items | What's missing | Kind |
@@ -797,7 +797,7 @@ the `SPELL_SUMMONS` table until 2026-12-02), so no summon spell (Find
 Familiar, Summon Beast, Conjure Animals, Animate Dead, Spiritual Weapon's
 force, ...) brings a combatant with its stat block. Rank 6. Class companions
 (Steel Defender, Drake Companion, Reanimated Companion) are built elsewhere
-(`Combat/Fight/summons.py`). DI-108 covers the catalog's 2024 summon stat
+(`combat/fight/summons.py`). DI-108 covers the catalog's 2024 summon stat
 blocks having no combat effects.
 
 ## 11. Rules conditions: parts that are only notes
@@ -821,7 +821,7 @@ These parts are `Note`s:
 
 - (rank 3) `stats` marks Cunning Action's and Step of the Wind's Dash notes
   **NOTE ONLY**, but the battle map already counts Dash and Disengage
-  (`Combat/Arena/arena.py`, `movement_ft` and the Disengage badge). The tool
+  (`combat/arena/arena.py`, `movement_ft` and the Disengage badge). The tool
   doesn't know those badges by name, so these are false alarms.
 - (rank 4) `notes` groups by the first words, so it misses repeated rules
   worded differently: "ends early" (§4.2, 12+ sources), "can deal X damage

@@ -14,7 +14,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   `on_fail` (condition names) only when set, so older records are
   unchanged. The rolling moved out of `ConditionsMixin._roll_repeat_save`
   (the mixin was at 997 of its 1000 lines) into a Qt-free
-  `Combat/Fight/repeat_saves.py` (`roll_repeat`, `escalate`, `reminder`,
+  `combat/fight/repeat_saves.py` (`roll_repeat`, `escalate`, `reminder`,
   `spend_legendary_resistance`), run as a Step; `roll_repeat_save` takes
   `on_damage` and combines the modes (Advantage and Disadvantage cancel,
   `combined_mode`).
@@ -54,7 +54,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   `attack_bonus`. The picker doesn't take the weapon row itself: the
   spell's row (its cost, Concentration, badge and later steps) is made
   once per weapon of the caster's that fits, with that weapon's attack
-  bonus and damage (`Combat/Fight/weapon_rows.py`, `with_weapon_rows`),
+  bonus and damage (`combat/fight/weapon_rows.py`, `with_weapon_rows`),
   "Booming Blade (Shortsword)" in `row_name` while `name` stays the
   spell's, so a later step's `after="Green-Flame Blade"` still finds it.
   The cantrip's extra dice are the effect's own `damage`
@@ -108,11 +108,11 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   - **The rows are found Qt-free** (`coming_damage_firings`, on a
     `ComingDamage` outcome: the damage halved if saved, the types it would
     deal, leaving out an Immunity), in a new
-    `Combat/Effects/damage_firings.py`; `drop_firings` moved there too,
+    `combat/effects/damage_firings.py`; `drop_firings` moved there too,
     keeping `triggers.py` under its cap (1143, now 1120).
   - **One reduction for both.** `damage_reduction` goes with `HIT_BY` or
     `WOULD_TAKE_DAMAGE` now; `settle_answered_hit`'s rolling loop is
-    `answered_reduction` (`Combat/Fight/attacks.py`), used by the hit's
+    `answered_reduction` (`combat/fight/attacks.py`), used by the hit's
     answers and the damage's, with the pop-up's box for a roll made at the
     table (`tests/codebase/test_roll_sites.py` lists it under its new name).
   - **Content.** Absorb Elements: each type's row is gated by that type,
@@ -164,7 +164,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
     first target, which only says where it starts from.
   - **Moved, not grown.** `effect_options.py` was at its cap (1982):
     `free_castings_first` and `trigger_row_what` moved to a new
-    `Combat/Fight/trigger_rows.py`; the cap is 1941 now.
+    `combat/fight/trigger_rows.py`; the cap is 1941 now.
   - **Content.** Horde Breaker (`HIT_OR_MISS`, `attacks=WEAPON`,
     `once_per_turn`, `when` "it's your turn", `aim=ANOTHER`; the 5 feet
     and "not attacked this turn" a note, 9.14) and Retaliation
@@ -177,7 +177,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
     owner's badge on it).
 - **R188. A cast takes over a hand-typed badge it gives modifiers to**
   (2026-12-11, Q32, DI-079). `give_effect_conditions`
-  (`Combat/Fight/effects_given.py`) counts a badge the target already had
+  (`combat/fight/effects_given.py`) counts a badge the target already had
   as the effect's own, an `applied` row and a badge link, when the pick
   gives that badge modifiers: a hand-typed Bless then Blessed by a cast
   loses its 1d4 when the caster's concentration ends. A condition with no

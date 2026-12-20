@@ -14,7 +14,7 @@ name lists are in the Appendix at the end of this plan.
 **How it was audited.** `.claude/skills/combat-effects/combat_effects.py`
 (`coverage`, `check`, `compare`, `notes`, `stats`, `triggers --all`), a
 dump of every described row's notes and badge modifiers, a walk of every
-`Builds/Examples` build's features, and counts over `Combat/Monsters` and
+`Builds/Examples` build's features, and counts over `combat/monsters` and
 `CharacterContent/Items`. `check` passes; nothing here is a rubric
 violation.
 
@@ -140,7 +140,7 @@ Paladin's Smite, Ensnaring Strike (with its turn-start damage) and Stunning
 Strike are asked as a hit lands; a fired row rolls its dice twice on a
 Critical Hit and takes its hit's weapon's damage type when its own is left
 to choose. Sneak Attack's Finesse/Ranged gate is a `when` (the question
-says it), not a field: the gates are in `Combat/Effects/triggers.py`, a
+says it), not a field: the gates are in `combat/effects/triggers.py`, a
 long file at its cap. Left:
 
 | Rank | Source | What to write |
@@ -154,7 +154,7 @@ long file at its cap. Left:
 
 Save and attack rolls take their modifiers from rules conditions, cover
 and badges only (`modifiers_on`,
-[Combat/Effects/modifiers.py:181](../../Combat/Effects/modifiers.py#L181)). A
+[combat/effects/modifiers.py:181](../../combat/effects/modifiers.py#L181)). A
 feature has no always-on equivalent of a badge's modifiers: `Feature` has
 `combat_effects`, `combat_adjustments` (then `adjust_combat_effect`) and `movement` only
 ([model/content/feature.py:399-430](../../model/content/feature.py#L399-L430)).
@@ -162,11 +162,11 @@ Monster traits are the same: the structured `MagicResistance`,
 `PackTactics`, `Regeneration`, `SunlightSensitivity`, `Rampage`,
 `NimbleEscape`, `TinySwarm`, `SiegeMonster` and `Illumination` classes
 exist in `model/creatures/monster_abilities.py`, but no file in
-`Combat/Fight`, `Combat/Effects`, `Combat/CombatUIQt` or `Combat/Arena`
+`combat/fight`, `combat/effects`, `combat/combat_ui_qt` or `combat/arena`
 reads them (Flyby and Pounce are read by name).
 
 **Built (R170, 2026-11-25), the saves:** `Feature.combat_modifiers` and
-`TRAIT_MODIFIERS` (`Combat/Effects/always_on.py`), read by `modifiers_on`;
+`TRAIT_MODIFIERS` (`combat/effects/always_on.py`), read by `modifiers_on`;
 `D20Mode`'s save gates (`against_spells`, `against_conditions`,
 `concentration`, `unless_conditions`) settled by what the save is against
 (`SaveAgainst`). Counted now: Magic Resistance (13 structured + 61
@@ -194,7 +194,7 @@ and only fills in what's known.
 Extra Attack (Barbarian, Fighter, Monk, Paladin, Ranger, Armorer, Battle
 Smith, Valor and Swords Bard, Bladesinger) and the Fighter's Two and Three
 Extra Attacks; a weapon row's cost and Times from
-`Combat/Fight/attack_action.py`; Action Surge's row (a self badge for the
+`combat/fight/attack_action.py`; Action Surge's row (a self badge for the
 turn) and `Feature.gives_actions`, which gives back the Action as it's
 used. Left:
 
@@ -206,7 +206,7 @@ used. Left:
 | 2 | Alert (Hanna, `[]`) | Initiative swap with an ally (the PB bonus is applied on the sheet) | **Engine** |
 | 5 | Assassin: Assassinate (left `None`, subclass sweep) | In the first round, Advantage on attack rolls against a creature that hasn't taken a turn yet, and + Rogue level damage on Sneak Attack (the Initiative Advantage is on the sheet already) | **Field**: a first-round / "hasn't acted yet" gate |
 | 4 | Assassin: Death Strike (left `None`, subclass sweep) | First round: a creature hit makes a Constitution save (DC 8 + Dexterity + PB) or the attack's damage is doubled | **Field**: the first-round gate above, and doubling the triggering hit's damage (`damage_reduction` only reduces; 9.11) |
-| 6 | War: War Priest (left `None`, subclass sweep) | The Bonus Action attack itself: one attack with a weapon or an Unarmed Strike, Wisdom modifier (min 1) times per Short or Long Rest. The GM uses the weapon's row and ticks the use and the Bonus Action by hand | **Field**: a use that makes one attack with a weapon row its owner picks (that weapon's bonus, damage and masteries), at the use's action and cost rather than the Attack action's (`Combat/Fight/attack_action.py`) |
+| 6 | War: War Priest (left `None`, subclass sweep) | The Bonus Action attack itself: one attack with a weapon or an Unarmed Strike, Wisdom modifier (min 1) times per Short or Long Rest. The GM uses the weapon's row and ticks the use and the Bonus Action by hand | **Field**: a use that makes one attack with a weapon row its owner picks (that weapon's bonus, damage and masteries), at the use's action and cost rather than the Attack action's (`combat/fight/attack_action.py`) |
 | 5 | Gloom Stalker: Dread Ambusher (left `None`, subclass sweep) | Ambusher's Leap: +10 Speed from the start of its owner's first turn of each fight until the end of that turn. Dreadful Strike (once per turn on a weapon hit, a use: 2d6 Psychic, 2d8 with Stalker's Flurry, `character.has_feature(StalkersFlurry)`) is writable **now** (`HIT`, `attacks=WEAPON`, `once_per_turn`); the Initiative bonus is on the sheet | **Engine**: an event as the owner's first turn of the fight starts. `ROLLS_INITIATIVE` can't stand in: it fires after the first turn has begun (turns_mixin.py:583), so an `until=(END, SOURCE)` badge lasts two turns when the owner is first in the order, and `(END, CURRENT)` ends with someone else's turn otherwise |
 | 5 | Eldritch Knight: War Magic, Improved War Magic (left `None`, subclass sweep) | Replacing one attack of the Attack action with a Wizard cantrip of an action's casting time (two attacks with a level 1-2 Wizard spell from Fighter 18): the weapon row's Times goes down by hand and the spell's row spends the Action the Attack action already spent | **Field**: a spell cast in place of attacks of the Attack action (Times one or two lower, no Action spent), as 9.3's attack count is now; "you take the Attack action" isn't an event (Sacred Weapon's `untriggered`) |
 | 4 | Ancients: Elder Champion, Swift Spells (left `None`, subclass sweep) | While it lasts, a spell with a casting time of an action can be cast as a Bonus Action | **Field**: a badge that changes its bearer's spells' casting time. Elder Champion's Regeneration (10 Hit Points as each of its turns starts) is writable now (`AtTurnStart` with a `spends_use=False` healing row); Diminish Defiance is 9.4's |
@@ -221,7 +221,7 @@ distance between tokens; off the map, or with a token not on it, the
 simulator asks.
 
 **Built (R175, 2026-11-26):** `Feature.aura` (Model's `Aura`), counted by
-`Combat/Fight/auras.py` on a copy of the creature a save reads
+`combat/fight/auras.py` on a copy of the creature a save reads
 (`Fight.covered`, `Fight.with_auras`); Pack Tactics in `Fight.range_check`.
 Aura of Protection (10 feet, 30 from Paladin 18: Aura Expansion) and Pack
 Tactics are done. Left:
@@ -288,7 +288,7 @@ the first such ending built; Q70 suggests widening it.
 ### 9.8 Items in the picker
 
 No item class in `CharacterContent/Items` has `combat_effects`, and nothing
-in `Combat/Fight`, `Combat/CombatUIQt` or `Combat/PlayerCombatant.py`
+in `combat/fight`, `combat/combat_ui_qt` or `combat/PlayerCombatant.py`
 reads a character's items other than its weapons. Magic armor's
 always-on parts are 9.2's.
 
@@ -317,7 +317,7 @@ Weapon's force, ...) brings a combatant with its stat block. Rank 6. The
 factories and their steps are
 [summon-framework-plan.md](../summon-framework-plan.md)'s (S4.x); this step
 only tracks it. Class companions (Steel Defender, Drake Companion,
-Reanimated Companion) are built elsewhere (`Combat/Fight/summons.py`).
+Reanimated Companion) are built elsewhere (`combat/fight/summons.py`).
 DI-108 covers the catalog's 2024 summon stat blocks having no combat
 effects.
 
@@ -349,7 +349,7 @@ target on its caster's side doesn't make). Ebon Blade's Paladin is Undead
 **Saves at other times.** **Done** but for the escape checks (R184,
 2026-11-29): `repeat_save` takes a `RepeatSave` beside `True`, which the
 target's record keeps (`on_damage`, `on_fail`) and
-`Combat/Fight/repeat_saves.py` rolls (`tests/combat/fight/test_saves_at_other_times.py`):
+`combat/fight/repeat_saves.py` rolls (`tests/combat/fight/test_saves_at_other_times.py`):
 
 | Rank | Source | Left to the GM |
 |---|---|---|
@@ -366,7 +366,7 @@ attack row once per weapon of its caster's that fits, with the
 weapon's attack bonus and damage and the spell's extra dice from
 `cantrip`; its hit is a weapon attack with that weapon, so Sneak
 Attack, Divine Favor and the weapon's mastery follow it
-(`Combat/Fight/weapon_rows.py`, `tests/combat/picker/test_weapon_cantrips.py`).
+(`combat/fight/weapon_rows.py`, `tests/combat/picker/test_weapon_cantrips.py`).
 Described with it: True Strike (the spellcasting modifier, Radiant
 or the weapon's type), Green-Flame Blade and Booming Blade (melee
 weapons).
@@ -375,7 +375,7 @@ weapons).
 `TriggerEvent.WOULD_TAKE_DAMAGE` is asked of a creature as any damage is
 about to be dealt it (an attack's, a failed save's, typed in), before
 Resistance counts, with a `damage_types` gate
-(`Combat/Effects/damage_firings.py`, `tests/combat/triggers/test_before_damage_triggers.py`):
+(`combat/effects/damage_firings.py`, `tests/combat/triggers/test_before_damage_triggers.py`):
 Absorb Elements' row for the triggering type gives its Resistance badge,
 which halves that damage; Stone's Endurance (moved from `HIT_BY`) takes its
 1d12 + Constitution off any damage, not only a hit's; Superior Hunter's
@@ -423,7 +423,7 @@ the Unarmed Strike) (`tests/combat/fight/test_weapon_just_used.py`). Left:
 |---|---|---|---|
 | 6 | Bardic Inspiration | Added after a failed D20 Test, then spent | **Field**: a trigger on the bearer's badge |
 | 5 | Haste: lethargy | Picked by hand as Haste ends | **Field**: an "as the badge ends" trigger (Fly's fall at the end is the same event) |
-| 5 | Spare the Dying | The target becomes Stable; the row applies nothing, though `Combat/Fight/health.py` tracks Stable | **Field**: a "stabilizes" outcome |
+| 5 | Spare the Dying | The target becomes Stable; the row applies nothing, though `combat/fight/health.py` tracks Stable | **Field**: a "stabilizes" outcome |
 | 5 | Lay on Hands | The Hit Point pool (typed each time; "20 after a Long Rest") | **Field**: a pool resource |
 | 4 | Combat Inspiration (Valor Bard) | The bearer spends the die as it hits or is hit | **Field**: the same badge trigger as Bardic Inspiration (its `untriggered` says so) |
 | 3 | Toll the Dead; Hunter: Colossus Slayer | Toll the Dead: pick the d8 or d12 row by whether the target is missing HP. Colossus Slayer (described, subclass sweep) is asked on every weapon hit "if it was missing any of its Hit Points before this hit", where the gate would apply it by itself | **Field**: a row gate on the target's HP (before the hit), which the simulator knows |
@@ -447,7 +447,7 @@ the Unarmed Strike) (`tests/combat/fight/test_weapon_just_used.py`). Left:
 | 4 | Zealot: Rage of the Gods, Revivification (left `None`, subclass sweep; an extension of Rage with uses of its own) | Spends a use of Rage, not one of Rage of the Gods' | **Field**: a row of an extension with uses of its own that spends its parent's (`spends_use` / `uses_spent` count the row's own feature). Its event is 9.17's |
 | 4 | Celestial: Searing Vengeance (left `None`, subclass sweep) | As its owner or an ally within 60 feet is about to make a Death Saving Throw: it regains half its Hit Point maximum and can end Prone; each creature of the owner's choice within 30 feet of it takes 2d8 + Charisma modifier Radiant and is Blinded until the end of the turn | **Field**: a "before a Death Saving Throw" event, healing of half the target's Hit Point maximum (`CombatHitPoints` takes dice or a number), and a burst around the revived creature, not its owner (`TriggerAim.ALSO_OTHERS` would include the revived one) |
 | 3 | Trickery: Improved Duplicity, Healing Illusion (left `None`, subclass sweep) | When the Invoke Duplicity illusion ends, its owner or a creature of its choice within 5 feet of the illusion regains Hit Points equal to its Cleric level | **Field**: an "as the badge ends" trigger (Haste's lethargy, above); the distance from the illusion is 9.14's |
-| 3 | Mercy: Hand of Ultimate Mercy (left `None`, subclass sweep) | A Magic action, 5 Focus Points and its once-per-Long-Rest use: a creature dead less than 24 hours returns to life with 4d10 + Wisdom Hit Points, free of Blinded, Deafened, Paralyzed, Poisoned and Stunned | **Field**: a "revives with N Hit Points" outcome (`Combat/Fight/health.py`'s `revive` gives 1; Jolt to Life's 3 is healed by hand), and a row spending both its own use and its parent's Focus Points (an extension with uses of its own counts only those; wired to Monk's Focus in R182) |
+| 3 | Mercy: Hand of Ultimate Mercy (left `None`, subclass sweep) | A Magic action, 5 Focus Points and its once-per-Long-Rest use: a creature dead less than 24 hours returns to life with 4d10 + Wisdom Hit Points, free of Blinded, Deafened, Paralyzed, Poisoned and Stunned | **Field**: a "revives with N Hit Points" outcome (`combat/fight/health.py`'s `revive` gives 1; Jolt to Life's 3 is healed by hand), and a row spending both its own use and its parent's Focus Points (an extension with uses of its own counts only those; wired to Monk's Focus in R182) |
 | 3 | Land: Natural Recovery (left `None`, subclass sweep) | Its one free casting a Long Rest of a level 1+ Circle spell (the Short Rest slot recovery isn't a fight's) | **Field**: one free casting shared among several spells (`uses_per_long_rest` counts each row under its own name, so a row per spell would give one each), with the spells following the land chosen at each Long Rest (`CircleOfTheLandSpells.land_type`) |
 | 3 | Restoring a use by spending another resource: Zealot's Zealous Presence (described), Berserker's Intimidating Presence, Vengeance's Avenging Angel, Draconic's Dragon Wings (described); and the left-`None` Bulwark of Force, Telekinetic Master, Elder Champion, Beguiling Magic (a Bardic Inspiration use), Beguiling Defenses (a Pact Magic slot), Mantle of Majesty and Living Legend (a spell slot) | "With no use left, you can expend a use of Rage (a Psionic Energy Die, a level 5 spell slot, 3 Sorcery Points) (no action required) to restore it" as a note, now on 4 described rows: principle 5's repeated note | **Field**: a restore that spends another feature's use or a slot (a `regains` row costing another pool) |
 
@@ -490,7 +490,7 @@ step 2 (DI-105). This table keeps them in view from the effects' side.
 | - | ~~Moonbeam~~ | ~~The save as it moves onto a creature~~ **already done** (R174: `AreaTiming.MOVED_ONTO`) | |
 | 4 | Spirit Guardians | Other creatures' Speed is halved in the Emanation | **Engine** |
 | 4 | Booming Blade | Ends, dealing its Thunder, when the target willingly moves 5 feet | **Engine**: no "moves" event, though the battle map sees moves |
-| 4 | Sentinel: Halt | After you hit with an Opportunity Attack | **Engine**: no "was an Opportunity Attack" gate, though `Combat/Arena/arena.py` knows who can make one |
+| 4 | Sentinel: Halt | After you hit with an Opportunity Attack | **Engine**: no "was an Opportunity Attack" gate, though `combat/arena/arena.py` knows who can make one |
 | 4 | Dissonant Whispers | Uses its Reaction to move as far away as it can | **Engine** |
 | 4 | Command: Approach, Flee; Turn Undead | Moves toward / away on its next turn | **Engine** (or **Table**) |
 | 4 | Frightened (rules condition) | Can't willingly move closer to the source | **Engine** (the map could refuse the move) |
@@ -499,7 +499,7 @@ step 2 (DI-105). This table keeps them in view from the effects' side.
 | 4 | Witch Bolt | Ends out of range or behind Total Cover | **Engine** |
 | 3 | Silence | Take Deafened and the badge off as a creature leaves; no Verbal spells inside | **Engine** |
 | 3 | Faerie Fire, Starry Wisp, Fire Shield, Sacred Weapon | The target sheds Dim or Bright Light | **Field**/DI-099 |
-| 3 | Steady Aim | Only if you haven't moved this turn | **Engine**: the map tracks this turn's movement (`Combat/Arena/arena.py`) |
+| 3 | Steady Aim | Only if you haven't moved this turn | **Engine**: the map tracks this turn's movement (`combat/arena/arena.py`) |
 | 3 | Stonecunning (Obmar, `[]`) | Bonus Action: Tremorsense 60 feet for 10 minutes, PB uses | **Field**: `Vision` has no tremorsense |
 | 3 | Grappled (rules condition) | The grappler drags it at extra cost | **Engine** |
 | 2 | Prone (rules condition) | Crawl only, or half its Speed to stand | Check the map (`Movement.stands_up_ft` exists) |
@@ -512,7 +512,7 @@ step 2 (DI-105). This table keeps them in view from the effects' side.
 | 5 | Shadow: Shadow Arts, Darkness (left `None`, subclass sweep; an extension of Monk's Focus) | Darkness for 1 Focus Point, no components; its caster sees within its area; at the start of each of its turns it can move the area to a space within 60 feet of itself | **Field**: a `Vision` that sees through its own area's darkness, and an area moved as its owner's turn starts (`CombatArea.move_ft` moves for an action). Darkness itself has no combat effects (A.1, rank 8). Darkvision is the sheet's, Minor Illusion `[]` |
 | 5 | Trickery: Invoke Duplicity, with Trickster's Transposition (left `None`, subclass sweep) | A Channel Divinity use: an illusion of its owner in a space within 30 feet for 1 minute (ends early if Incapacitated, `EndsWhen` can say it). Advantage on attack rolls against a creature that can see the illusion while the owner and the illusion are both within 5 feet of it; spells cast as if from the illusion's space; a Bonus Action moves it 30 feet. Trickster's Transposition (level 6): teleporting to swap places with it as it's made or moved | **Engine**: the illusion as a point on the battle map, and distances from it (`within_ft` measures from the owner); the swap a token move. Trickster's Transposition is a rider with no row of its own (its Trigger fact will want an `untriggered` reason or a `USES` row once the illusion has one) |
 | 4 | Shadow: Shadow Step (left `None`, subclass sweep) | After teleporting (Dim Light or Darkness to Dim Light or Darkness: the map's light), Advantage on the next melee attack before the end of the turn | **Field**: a `D20Mode` limited to melee attack rolls (it has no attack kind), so that `once` isn't used up by a ranged roll |
-| 4 | Gloom Stalker: Umbral Sight (left `None`, subclass sweep) | While entirely in Darkness, Invisible to any creature that relies on Darkvision to see it there (the Darkvision itself is on the sheet) | **Engine**: the map's light and senses (Combat/Arena/senses.py) would have to settle "seen only by Darkvision, in Darkness" |
+| 4 | Gloom Stalker: Umbral Sight (left `None`, subclass sweep) | While entirely in Darkness, Invisible to any creature that relies on Darkvision to see it there (the Darkvision itself is on the sheet) | **Engine**: the map's light and senses (combat/arena/senses.py) would have to settle "seen only by Darkvision, in Darkness" |
 | 4 | Land: Nature's Sanctuary (left `None`, subclass sweep) | Half Cover for you and your allies in the 15-foot Cube, and your Nature's Ward Resistance for your allies in it; moved 60 feet as a Bonus Action | **Field**/**Engine**: an area that gives the creatures in it modifiers while they're there (`CombatArea.cover` is a Wall's only); the move is `move_ft=60, move_action=BONUS_ACTION` already. Also costs a Wild Shape use: DI-037 (not wired as an extension, 9.17's wiring row) |
 | 4 | Trickery: Improved Duplicity, Shared Distraction (left `None`, subclass sweep) | Its owner and its allies have Advantage on attack rolls against a creature within 5 feet of the illusion | **Engine**: as Invoke Duplicity above, an aura from the illusion's point (9.4's `Aura` measures from a creature) |
 | 3 | Dance: Inspiring Movement (left `None`, subclass sweep) | Reaction as an enemy it can see ends its turn within 5 feet: a Bardic Inspiration use spent to move up to half its Speed, then one ally within 30 feet may use its Reaction to move up to half its Speed, none of it provoking Opportunity Attacks | **Engine**: an "an enemy ends its turn" event, the moves on the map, and the feature wired as an extension of Bardic Inspiration so it spends that use (DI-126, 9.17's wiring row) |
@@ -532,7 +532,7 @@ step 2 (DI-105). This table keeps them in view from the effects' side.
   7).
 - (rank 3) `stats` marks Cunning Action's and Step of the Wind's Dash notes
   **NOTE ONLY**, but the battle map already counts Dash and Disengage
-  (`Combat/Arena/arena.py`, `movement_ft` and the Disengage badge). The
+  (`combat/arena/arena.py`, `movement_ft` and the Disengage badge). The
   tool doesn't know those badges by name, so these are false alarms.
 - `compare` (described spells against the text reading) shows only
   differences made on purpose, except Enlarge/Reduce's missing save

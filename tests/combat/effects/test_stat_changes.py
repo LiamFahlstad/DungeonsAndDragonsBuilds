@@ -26,31 +26,31 @@ from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
 from CharacterContent.Spells.SpellFactory import SpellFactory
-from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
-from Combat.Fight.player_knowledge import note_damage_defense
-from Combat.Logs.player_log import is_round_key
-from Combat.Fight.saves import CustomEffect
-from Combat.Effects.active_effects import KEY, give_modifiers, new_effect
-from Combat.Fight.attack_rolls import SHIELD_OFF, armor_text
-from Combat.Fight.new_combatant import (
+from combat.encounters.basic_stat_blocks import Pirate, Tiger
+from combat.fight.player_knowledge import note_damage_defense
+from combat.logs.player_log import is_round_key
+from combat.fight.saves import CustomEffect
+from combat.effects.active_effects import KEY, give_modifiers, new_effect
+from combat.fight.attack_rolls import SHIELD_OFF, armor_text
+from combat.fight.new_combatant import (
     AC_WITHOUT_SHIELD_KEY,
     combatant_from_character,
 )
-from Combat.Effects.armor_class import (
+from combat.effects.armor_class import (
     armor_class,
     armor_class_bonus,
     armor_class_notes,
     armor_class_text,
 )
-from Combat.Effects.defenses import (
+from combat.effects.defenses import (
     defenses_from_modifiers,
     immune_to_damage,
     resists,
     vulnerable_to,
 )
-from Combat.Effects.modifiers import rolled_modifiers
-from Combat.Effects.roll_plans import save_plan
-from Combat.Effects.stats_in_use import (
+from combat.effects.modifiers import rolled_modifiers
+from combat.effects.roll_plans import save_plan
+from combat.effects.stats_in_use import (
     hit_point_maximum,
     hit_point_maximum_text,
     size_in_use,
@@ -58,11 +58,11 @@ from Combat.Effects.stats_in_use import (
     speed_changes,
     speed_in_use,
 )
-from Combat.CombatUIQt.dialogs_mixin import _speed_text
-from Combat.CombatUIQt.player_view import _unit_details
-from Combat.Effects.firings import TriggerRow, Uses
-from Combat.Effects.outcomes import AttackOutcome
-from Combat.Effects.triggers import outcome_firings
+from combat.combat_ui_qt.dialogs_mixin import _speed_text
+from combat.combat_ui_qt.player_view import _unit_details
+from combat.effects.firings import TriggerRow, Uses
+from combat.effects.outcomes import AttackOutcome
+from combat.effects.triggers import outcome_firings
 from core.definitions import Ability, Condition, CreatureSize, DamageType
 from core.dice import Dice
 from model.content.combat_effect import CombatEffect, TurnEdge, TurnOf
@@ -84,7 +84,7 @@ from model.content.combat_modifiers import (
 )
 from model.creatures.combatants import Visibility
 from tests._combat_ui import make_ui
-from Combat.Effects.roll_modes import ADVANTAGE, NEUTRAL
+from combat.effects.roll_modes import ADVANTAGE, NEUTRAL
 
 MAGE_ARMOR = ArmorClassBase(13, (Ability.DEXTERITY,))
 BARKSKIN = ArmorClassMinimum(17)

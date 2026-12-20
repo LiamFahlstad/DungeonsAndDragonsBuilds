@@ -37,16 +37,16 @@ from CharacterContent.Features.SubClassFeatures.Ranger.RangerHunterFeatures impo
     HordeBreaker,
 )
 from CharacterContent.Species import Human
-from Combat.Effects.firings import TriggerChoice, TriggerMode
-from Combat.Effects.outcomes import AttackOutcome, DamageOutcome
-from Combat.Effects.triggers import outcome_firings
-from Combat.Fight.attack_rolls import parse_attack_roll
-from Combat.Fight.picker.effect_options import effect_options
-from Combat.Fight.picker.feature_rows import feature_options
-from Combat.Fight.picker.trigger_rows import triggered_rows
-from Combat.Fight.picked import picked_effect
-from Combat.Monsters.CR_2.monsters import Ogre
-from Combat.Fight.new_combatant import combatant_from_character
+from combat.effects.firings import TriggerChoice, TriggerMode
+from combat.effects.outcomes import AttackOutcome, DamageOutcome
+from combat.effects.triggers import outcome_firings
+from combat.fight.attack_rolls import parse_attack_roll
+from combat.fight.picker.effect_options import effect_options
+from combat.fight.picker.feature_rows import feature_options
+from combat.fight.picker.trigger_rows import triggered_rows
+from combat.fight.picked import picked_effect
+from combat.monsters.cr_2.monsters import Ogre
+from combat.fight.new_combatant import combatant_from_character
 from core.definitions import Skill
 from model.content.combat_effect import CombatEffect, EffectRoll, WeaponAttack
 from model.content.combat_modifiers import AttackKind

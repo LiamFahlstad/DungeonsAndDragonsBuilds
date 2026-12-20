@@ -19,7 +19,7 @@ Advantage, Disadvantage, a success or a failure when each of its tests
 holds for that target; several tests in one gate must all hold, and two
 gates are two ways ("creatures that don't sleep, or are immune to
 Exhaustion" is two). The fight settles each test where it rolls the save
-(Combat/Effects/gates.py); one it can't tell, and a `when`, are said to the
+(combat/effects/gates.py); one it can't tell, and a `when`, are said to the
 GM instead (plan principle 8).
 """
 

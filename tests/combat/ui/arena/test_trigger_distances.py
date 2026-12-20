@@ -11,11 +11,11 @@ import pytest
 from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
-from Combat.Arena.arena import POSITION_KEY
-from Combat.Fight.picker.trigger_rows import trigger_option
-from Combat.Fight.monster_actions import parse_action
-from Combat.Effects.firings import TriggerChoice
-from Combat.Monsters.CR_2.monsters import Ogre
+from combat.arena.arena import POSITION_KEY
+from combat.fight.picker.trigger_rows import trigger_option
+from combat.fight.monster_actions import parse_action
+from combat.effects.firings import TriggerChoice
+from combat.monsters.cr_2.monsters import Ogre
 from tests._combat_ui import make_ui
 
 

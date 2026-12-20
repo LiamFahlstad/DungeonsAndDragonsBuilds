@@ -1,22 +1,22 @@
-"""The fight and its logs without the combat window (Combat/Fight/log.py,
+"""The fight and its logs without the combat window (combat/fight/log.py,
 Notes/combat-ui-refactor-plan.md step 5.3): what an encounter log saves of
 a fight, a log's combatants taken back into one, a saved fight continued on
 the turn it stopped at, and the party replayed from recorded actions (with
 Bloodied kept in step silently, Rules Glossary: Bloodied)."""
 
 from CharacterContent.Spells.SpellFactory import SpellFactory
-from Combat.Arena.arena import ArenaSettings
-from Combat.Definitions import Action, Phase
-from Combat.Logs.encounter_log import (
+from combat.arena.arena import ArenaSettings
+from combat.definitions import Action, Phase
+from combat.logs.encounter_log import (
     ARENA_KEY,
     ORDER_KEY,
     PLAYER_FIGHT_STATE_KEY,
     TURN_KEY,
 )
-from Combat.Fight.combatant import FROM_KEY, START_KEY, DefinitionKind
-from Combat.Fight.fight import INITIATIVE_KEY, Fight
-from Combat.Fight.health import bloodied_change, resync_bloodied
-from Combat.Fight.log import (
+from combat.fight.combatant import FROM_KEY, START_KEY, DefinitionKind
+from combat.fight.fight import INITIATIVE_KEY, Fight
+from combat.fight.health import bloodied_change, resync_bloodied
+from combat.fight.log import (
     apply_replay_action,
     continue_fight,
     record_fight,

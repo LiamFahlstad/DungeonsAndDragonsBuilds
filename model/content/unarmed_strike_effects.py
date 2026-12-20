@@ -19,7 +19,7 @@ Unarmed Strike's own ability (`attack_ability_modifier`) already is for
 one.
 
 The Grappled condition names its grappler, the user, which the battle map
-drags along (Combat/Arena/grapples.py). Nothing here imports Combat."""
+drags along (combat/arena/grapples.py). Nothing here imports Combat."""
 
 from core.definitions import Ability, Condition
 from model.content.combat_effect import (

@@ -18,7 +18,7 @@ SPEED = 30  # Given by your species
 
 
 class DualMind(Feature):
-    # "Kalashtar Traits: Creature Type: Aberration" in species.txt (Combat/Fight/gates.py reads it; DI-163).
+    # "Kalashtar Traits: Creature Type: Aberration" in species.txt (combat/fight/gates.py reads it; DI-163).
     creature_type = CreatureType.ABERRATION
 
     def __init__(self):

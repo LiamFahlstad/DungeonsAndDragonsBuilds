@@ -5,16 +5,16 @@ own card and stat block."""
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-from Combat.Encounters.basic_stat_blocks import Bull, Pirate, Tiger
-from Combat.Fight.fight import initiative_units, unit_label
-from Combat.Encounters.config import (
+from combat.encounters.basic_stat_blocks import Bull, Pirate, Tiger
+from combat.fight.fight import initiative_units, unit_label
+from combat.encounters.config import (
     CampaignSpec,
     CombatantSpec,
     EncounterSpec,
     PartySpec,
     validate,
 )
-from Combat.Fight.new_combatant import combatant_from_stat_block
+from combat.fight.new_combatant import combatant_from_stat_block
 from tests._combat_ui import make_ui
 
 
@@ -127,7 +127,7 @@ def test_roll_for_all_rolls_once_per_group(tmp_path, monkeypatch):
     )
     rolls = []
     monkeypatch.setattr(
-        "Combat.CombatUIQt.turns_mixin.random.randint",
+        "combat.combat_ui_qt.turns_mixin.random.randint",
         lambda a, b: rolls.append(1) or 10,
     )
     assert ui._initiative_widget is not None

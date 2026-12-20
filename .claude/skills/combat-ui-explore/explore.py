@@ -159,11 +159,11 @@ class Session:
         return True  # the report shows it; the probe's caller still gets s.report()
 
     def _open(self, name: str | None) -> None:
-        import Combat.Encounters.campaigns as Scenarios
-        from Combat.CombatUIQt import CombatAppQt
-        from Combat.CombatUIQt.styles import QSS
-        from Combat.Encounters.config import resolve_players
-        from Combat.Logs.encounter_log import prepare_log, scenario_log_path
+        import combat.encounters.campaigns as Scenarios
+        from combat.combat_ui_qt import CombatAppQt
+        from combat.combat_ui_qt.styles import QSS
+        from combat.encounters.config import resolve_players
+        from combat.logs.encounter_log import prepare_log, scenario_log_path
 
         if name is None:
             name = Scenarios.CAMPAIGNS[Scenarios.DEFAULT_CAMPAIGN].scenarios[0].name
@@ -438,7 +438,7 @@ class Session:
     def state(self, ui=None) -> dict:
         """What a fight can change, as plain data: each combatant's public keys by name, who
         is in the initiative order, the round and whose turn it is."""
-        from Combat.CombatUIQt.undo import _combat_data
+        from combat.combat_ui_qt.undo import _combat_data
 
         ui = ui or self.ui
         return {
@@ -636,7 +636,7 @@ def sweep(scenario: str | None, native: bool) -> Session:
         for name in _DIALOGS:
             if hasattr(ui, name):
                 s.run(name, getattr(ui, name))
-        from Combat.CombatUIQt.player_view import PlayerViewWindow
+        from combat.combat_ui_qt.player_view import PlayerViewWindow
 
         for limited in (False, True):
             s.step(f"player screen ({'limited' if limited else 'informative'})")
@@ -674,7 +674,7 @@ def main() -> None:
     sub.add_parser("scenarios", help="list the scenarios, by campaign")
     args = parser.parse_args()
 
-    import Combat.Encounters.campaigns as Scenarios
+    import combat.encounters.campaigns as Scenarios
 
     if args.command == "scenarios":
         for name, campaign in Scenarios.CAMPAIGNS.items():

@@ -47,12 +47,12 @@ from CharacterContent.Features.ClassFeatures.Monk.MonkFeatures import (
 from CharacterContent.Features.SubClassFeatures.Fighter.FighterArcaneArcherFeatures import (
     EverReadyShot,
 )
-from Combat.Fight.picker.effect_options import effect_options
-from Combat.Fight.picker.trigger_rows import regained_uses, triggered_rows
-from Combat.Effects.firings import TriggerChoice, TriggerMode
-from Combat.Effects.outcomes import InitiativeOutcome
-from Combat.Effects.triggers import outcome_firings
-from Combat.Monsters.CR_2.monsters import Ogre
+from combat.fight.picker.effect_options import effect_options
+from combat.fight.picker.trigger_rows import regained_uses, triggered_rows
+from combat.effects.firings import TriggerChoice, TriggerMode
+from combat.effects.outcomes import InitiativeOutcome
+from combat.effects.triggers import outcome_firings
+from combat.monsters.cr_2.monsters import Ogre
 from model.content.combat_effect import CombatEffect, CombatRegain
 from model.content.combat_triggers import CombatTrigger, TriggerEvent
 from tests._combat_ui import make_ui
@@ -131,7 +131,7 @@ def test_the_features_say_what_rolling_initiative_gives():
 
 @pytest.fixture
 def kivi():
-    from Combat.Fight.new_combatant import combatant_from_character
+    from combat.fight.new_combatant import combatant_from_character
 
     return combatant_from_character(Kivi().build())
 

@@ -11,7 +11,7 @@ New 2024 content found by the `new-content-check` skill on 2026-12-15:
 
 **Status (2026-12-15):** done. The swarm familiar's combat effects wait for summon-framework step S5.8. The spells were committed and pushed as `79287db7`; the subclass and baseline are in the second commit.
 
-**Running beside the clean-code refactor.** Another agent is changing `Combat/` and `tests/` at the same time (including `tests/snapshots/picker_rows/`). So agents on this plan treat those folders as off-limits, and snapshots are regenerated only with a `-k` filter for the new build, never with a blanket `UPDATE_SNAPSHOTS=1`.
+**Running beside the clean-code refactor.** Another agent is changing `combat/` and `tests/` at the same time (including `tests/snapshots/picker_rows/`). So agents on this plan treat those folders as off-limits, and snapshots are regenerated only with a `-k` filter for the new build, never with a blanket `UPDATE_SNAPSHOTS=1`.
 
 **Order:** spells first, then the subclass. The subclass probably lists Conjure Vermin (and maybe the other two) as circle spells, so those spells need to exist as classes before the subclass can use them.
 

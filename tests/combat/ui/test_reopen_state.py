@@ -8,14 +8,14 @@ from functools import cache
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-from Combat.CombatUIQt import CombatAppQt
-from Combat.Fight.stats import compute_player_log_stats, player_log_history
-from Combat.Definitions import Action, ActionCost
-from Combat.Encounters.config import resolve_players
-from Combat.Logs.encounter_log import prepare_log, scenario_log_path
-from Combat.Monsters.CR_1.monsters import Tiger
-from Combat.Logs.player_log import is_round_key
-from Combat.Encounters.scenario import CombatScenario
+from combat.combat_ui_qt import CombatAppQt
+from combat.fight.stats import compute_player_log_stats, player_log_history
+from combat.definitions import Action, ActionCost
+from combat.encounters.config import resolve_players
+from combat.logs.encounter_log import prepare_log, scenario_log_path
+from combat.monsters.cr_1.monsters import Tiger
+from combat.logs.player_log import is_round_key
+from combat.encounters.scenario import CombatScenario
 from tests._combat_ui import make_ui, qapp
 from tests._snapshot_helpers import build
 
@@ -349,9 +349,9 @@ def test_a_continued_fight_keeps_the_failed_death_saves(tmp_path):
 
 
 def test_a_continued_fight_keeps_a_players_dash(tmp_path):
-    """The Dash action's movement this turn (Combat/Arena/arena.py's
+    """The Dash action's movement this turn (combat/arena/arena.py's
     DASHES_KEY) and its badge come back with the fight."""
-    from Combat.Arena.movement import DASHES_KEY, movement_ft
+    from combat.arena.movement import DASHES_KEY, movement_ft
 
     ui = _fight(tmp_path)
     player = _player(ui)

@@ -14,23 +14,23 @@ from dataclasses import replace
 import pytest
 
 from CharacterContent.Spells.SpellFactory import SpellFactory
-from Combat.Fight.picker.effect_options import effect_options
-from Combat.Fight.monster_actions import parse_action
-from Combat.Fight.saves import known_spell_attack_bonus, AmountKind, OptionKind
-from Combat.Logs.encounter_log import LogJSONEncoder
-from Combat.Monsters.CR_0.monsters_homebrew import DwarfLifeCleric
-from Combat.Monsters.CR_1.monsters import Tiger
-from Combat.Monsters.CR_1.monsters_homebrew import HumanPaladinOfDevotion
-from Combat.Monsters.CR_15.monsters import MummyLord
-from Combat.Monsters.CR_21.monsters import Lich, Solar
-from Combat.Monsters.CR_23.monsters import AncientBlueDragon
-from Combat.Monsters.CR_24.monsters import AncientGoldDragon, AncientRedDragon
-from Combat.Monsters.CR_3.monsters_homebrew import MirelleTheGildedKnight
-from Combat.Monsters.CR_5.monsters_homebrew import MiraPrincessOfTheLoop
-from Combat.Monsters.CR_6.monsters_homebrew import ManifestationOfDurmor
-from Combat.Monsters.CR_8.monsters import FrostGiant
-from Combat.Monsters.CR_9.monsters_homebrew import TheBellSaint
-from Combat.Fight.new_combatant import combatant_from_stat_block
+from combat.fight.picker.effect_options import effect_options
+from combat.fight.monster_actions import parse_action
+from combat.fight.saves import known_spell_attack_bonus, AmountKind, OptionKind
+from combat.logs.encounter_log import LogJSONEncoder
+from combat.monsters.cr_0.monsters_homebrew import DwarfLifeCleric
+from combat.monsters.cr_1.monsters import Tiger
+from combat.monsters.cr_1.monsters_homebrew import HumanPaladinOfDevotion
+from combat.monsters.cr_15.monsters import MummyLord
+from combat.monsters.cr_21.monsters import Lich, Solar
+from combat.monsters.cr_23.monsters import AncientBlueDragon
+from combat.monsters.cr_24.monsters import AncientGoldDragon, AncientRedDragon
+from combat.monsters.cr_3.monsters_homebrew import MirelleTheGildedKnight
+from combat.monsters.cr_5.monsters_homebrew import MiraPrincessOfTheLoop
+from combat.monsters.cr_6.monsters_homebrew import ManifestationOfDurmor
+from combat.monsters.cr_8.monsters import FrostGiant
+from combat.monsters.cr_9.monsters_homebrew import TheBellSaint
+from combat.fight.new_combatant import combatant_from_stat_block
 from core.definitions import Ability, DamageType
 from core.rules import SAVE_DC_BASE
 from model.content.action_type import ActionType
@@ -57,7 +57,7 @@ from model.creatures.monster_abilities import (
     Regeneration,
     SavingThrowEffect,
 )
-from Combat.Effects.active_effects import UntilTurn
+from combat.effects.active_effects import UntilTurn
 
 STUTTER = CombatEffect(
     roll=EffectRoll.SAVE,
@@ -72,7 +72,7 @@ STUTTER = CombatEffect(
 
 def _combat_dict(monster) -> dict:
     """The monster's dict as the combat UI gets it: built from its stat
-    block (an encounter log's too, Combat/Fight/rebuild.py)."""
+    block (an encounter log's too, combat/fight/rebuild.py)."""
     return combatant_from_stat_block(monster)
 
 
@@ -558,11 +558,11 @@ def test_every_monster_still_reads():
     import inspect
     import pkgutil
 
-    import Combat.Monsters as monsters
+    import combat.monsters as monsters
     from model.creatures.combatants import ExtendedCombatantData
 
     count = 0
-    for info in pkgutil.walk_packages(monsters.__path__, "Combat.Monsters."):
+    for info in pkgutil.walk_packages(monsters.__path__, "combat.monsters."):
         module = importlib.import_module(info.name)
         for _, cls in inspect.getmembers(module, inspect.isclass):
             if cls.__module__ != module.__name__:
@@ -649,7 +649,7 @@ def test_a_legendary_spell_spends_a_legendary_action(tmp_path, monkeypatch):
 def test_a_spellcasting_list_has_a_row_per_spell():
     """ "At will: Thaumaturgy, Toll the Dead. 2/Day each: Hold Person,
     Silence. 1/Day: Bestow Curse." at its spell save DC 12."""
-    from Combat.Monsters.CR_2.monsters_homebrew import PriestOfTheBlackTongues
+    from combat.monsters.cr_2.monsters_homebrew import PriestOfTheBlackTongues
 
     rows = {n: o for (t, n), o in _rows(PriestOfTheBlackTongues()).items()}
     names = {n for n in rows if n.startswith("Spellcasting: ")}

@@ -24,38 +24,38 @@ You are an expert on the combat simulator in this codebase. Implement tasks corr
 ```
 RunCombatSimulator.py  --scenario <id> [--player-log <path>]
   └─ CombatAppQt(combatants=[], character_sheets=<party>, log_path=<prepared encounter log>, scenario_name=...)
-       └─ Combat/CombatUIQt/  — PyQt6 UI package, all actions, log read/write
+       └─ combat/combat_ui_qt/  — PyQt6 UI package, all actions, log read/write
             │    (app.py + damage_mixin/conditions_mixin/spells_mixin/turns_mixin/
             │     cards_mixin/logging_mixin/dialogs_mixin/window_mixin, styles.py, stats.py)
-            ├─ Combat/Definitions.py    — Action, CombatStatus, ConditionRule (stat blocks: model/creatures/)
-            ├─ Combat/Encounters/basic_stat_blocks.py     — predefined combatant subclasses
-            ├─ Combat/Encounters/config.py — the config dataclasses each encounters.py fills in, and validate()
-            ├─ Combat/Encounters/scenario.py       — CombatScenario (one encounter, from the config)
-            ├─ Combat/Encounters/campaign.py       — Campaign.from_config (party, scenarios, log folders)
-            ├─ Combat/Encounters/campaigns.py      — CAMPAIGNS / SCENARIOS registry aggregated from every campaign
-            ├─ Combat/Logs/encounter_log.py  — prepared encounter logs: prepare, status, restart
-            ├─ Combat/Logs/player_log.py      — the party's journal (where they've been) and replaying it
-            └─ Combat/Campaigns/<Campaign>/  — self-contained campaign: encounters.py,
+            ├─ combat/definitions.py    — Action, CombatStatus, ConditionRule (stat blocks: model/creatures/)
+            ├─ combat/encounters/basic_stat_blocks.py     — predefined combatant subclasses
+            ├─ combat/encounters/config.py — the config dataclasses each encounters.py fills in, and validate()
+            ├─ combat/encounters/scenario.py       — CombatScenario (one encounter, from the config)
+            ├─ combat/encounters/campaign.py       — Campaign.from_config (party, scenarios, log folders)
+            ├─ combat/encounters/campaigns.py      — CAMPAIGNS / SCENARIOS registry aggregated from every campaign
+            ├─ combat/logs/encounter_log.py  — prepared encounter logs: prepare, status, restart
+            ├─ combat/logs/player_log.py      — the party's journal (where they've been) and replaying it
+            └─ combat/campaigns/<Campaign>/  — self-contained campaign: encounters.py,
                                               CHEATSHEET.md, PlayerLogs/, CombatLogs/
 ```
 
-Long `Combat/` modules may not grow (`tests/codebase/test_combat_ui_structure.py`, `LONG_FILES`): even a refactor that adds a dataclass or helper to one fails it. New classes and helpers go in a new module of their own. Check `wc -l` before running the tests.
+Long `combat/` modules may not grow (`tests/codebase/test_combat_ui_structure.py`, `LONG_FILES`): even a refactor that adds a dataclass or helper to one fails it. New classes and helpers go in a new module of their own. Check `wc -l` before running the tests.
 
 ## Directory layout
 
 | Path | Purpose |
 |---|---|
 | `RunCombatSimulator.py` | Entry point — resolves a `CombatScenario` by name and launches the Qt UI |
-| `Combat/CombatUIQt/` | `CombatAppQt` class (in `app.py`) built from mixins across the package: actions (damage/heal/condition/spell slot/undo), initiative phase, logging |
-| `Combat/Definitions.py` | `Action` enum, `CombatStatus` (Bloodied, Concentrating), `ConditionRule`, `tracked_condition_names()`. Rules conditions and damage types are `core.definitions.Condition`/`DamageType` |
+| `combat/combat_ui_qt/` | `CombatAppQt` class (in `app.py`) built from mixins across the package: actions (damage/heal/condition/spell slot/undo), initiative phase, logging |
+| `combat/definitions.py` | `Action` enum, `CombatStatus` (Bloodied, Concentrating), `ConditionRule`, `tracked_condition_names()`. Rules conditions and damage types are `core.definitions.Condition`/`DamageType` |
 | `model/creatures/combatants.py` | `BasicCombatantData`, `ExtendedCombatantData`, `MonsterType`, `Alignment`, `Visibility`, `DamageTypeEntry` |
 | `model/creatures/monster_abilities/` | `MonsterAbility` and its structured subclasses (`MeleeAttack`, `SavingThrowEffect`, ...) |
-| `Combat/Encounters/basic_stat_blocks.py` | Predefined combatant subclasses (monsters, players) |
-| `Combat/Campaigns/<Campaign>/` | Self-contained campaign: `encounters.py` (the party and every encounter — add new encounters here; format in `Combat/Campaigns/ENCOUNTERS.md`), `CHEATSHEET.md`, `PlayerLogs/`, `CombatLogs/`; its `Campaign` is made and registered in `Combat/Encounters/campaigns.py` |
-| `Combat/Tools/` | `prepare_encounters.py` (check a campaign's encounters.py and prepare each encounter's log), `scrape_monsters.py` (fetch raw stat blocks) → `generate_monsters.py` (codegen `Combat/Monsters/CR_*/`) |
-| `Combat/Campaigns/<Campaign>/CombatLogs/` | One prepared log per encounter, `<id>.json` (format below). Nothing else writes new logs |
+| `combat/encounters/basic_stat_blocks.py` | Predefined combatant subclasses (monsters, players) |
+| `combat/campaigns/<Campaign>/` | Self-contained campaign: `encounters.py` (the party and every encounter — add new encounters here; format in `combat/campaigns/ENCOUNTERS.md`), `CHEATSHEET.md`, `PlayerLogs/`, `CombatLogs/`; its `Campaign` is made and registered in `combat/encounters/campaigns.py` |
+| `combat/tools/` | `prepare_encounters.py` (check a campaign's encounters.py and prepare each encounter's log), `scrape_monsters.py` (fetch raw stat blocks) → `generate_monsters.py` (codegen `combat/monsters/cr_*/`) |
+| `combat/campaigns/<Campaign>/CombatLogs/` | One prepared log per encounter, `<id>.json` (format below). Nothing else writes new logs |
 
-**Mixins share state through `Combat/CombatUIQt/state.py`.** Every mixin inherits `CombatWindowState`, which declares - with types - each attribute and method one mixin uses from another (`selected_character`, `_log_event`, ...). When a mixin starts using an attribute set elsewhere, or calls a method another mixin defines, declare it there too (copy the method's exact signature; its stub raises `NotImplementedError`). `./typecheck.sh Combat/CombatUIQt` must report 0 errors.
+**Mixins share state through `combat/combat_ui_qt/state.py`.** Every mixin inherits `CombatWindowState`, which declares - with types - each attribute and method one mixin uses from another (`selected_character`, `_log_event`, ...). When a mixin starts using an attribute set elsewhere, or calls a method another mixin defines, declare it there too (copy the method's exact signature; its stub raises `NotImplementedError`). `./typecheck.sh combat/combat_ui_qt` must report 0 errors.
 
 
 ## Key APIs
@@ -96,7 +96,7 @@ EncounterSpec(
 ```
 
 ```bash
-python -m Combat.Tools.prepare_encounters --campaign <campaign>   # validates first, writes nothing if wrong
+python -m combat.tools.prepare_encounters --campaign <campaign>   # validates first, writes nothing if wrong
 ```
 
 Tests and scripts can still fight a list of combatants directly:
@@ -120,7 +120,7 @@ from `prepare_encounters`. `CombatAppQt._write_log(data)` keeps `round_number`
 and the non-player `combatants` current; `_log_event` appends events (with
 `character`/`action`/`value` when they change state — the party's state is
 replayed from those). Players' state is never stored in the encounter log; the
-player log (`Combat/Logs/player_log.py`) only lists where the party has been.
+player log (`combat/logs/player_log.py`) only lists where the party has been.
 
 ## Running
 

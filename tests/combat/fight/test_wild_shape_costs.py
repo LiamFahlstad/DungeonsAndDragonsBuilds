@@ -1,6 +1,6 @@
 """Features that cost a use of Wild Shape spend Wild Shape's own uses in a
 fight (DI-037): they extend Wild Shape, so their picker rows count its uses
-(Combat/Fight/resources.py's use_pick).
+(combat/fight/resources.py's use_pick).
 
 Wild Companion (SourceTexts/ClassTexts/druid.txt): "You can summon a nature
 spirit that assumes an animal form to aid you. As a Magic action, you can
@@ -12,17 +12,17 @@ use of your Wild Shape feature to awaken those spores, rather than
 transforming into a beast form, and you gain temporary hit points equal to
 4 times your Druid level." """
 
-from Combat.Definitions import Phase
-from Combat.Fight.asker import ScriptedAsker
-from Combat.Fight.picker.effect_options import effect_options
-from Combat.Fight.saves import EffectOption
-from Combat.Fight.fight import Fight
-from Combat.Fight.logger import RecordingLogger
-from Combat.Fight.new_combatant import combatant_from_character
-from Combat.Fight.resources import use_pick
-from Combat.Fight.saves import CustomEffect
-from Combat.Fight.step import Step
-from Combat.Fight.wild_shape import wild_shape_uses_left
+from combat.definitions import Phase
+from combat.fight.asker import ScriptedAsker
+from combat.fight.picker.effect_options import effect_options
+from combat.fight.saves import EffectOption
+from combat.fight.fight import Fight
+from combat.fight.logger import RecordingLogger
+from combat.fight.new_combatant import combatant_from_character
+from combat.fight.resources import use_pick
+from combat.fight.saves import CustomEffect
+from combat.fight.step import Step
+from combat.fight.wild_shape import wild_shape_uses_left
 from tests._snapshot_helpers import build
 
 # Circle of Spores Druid 14.

@@ -38,14 +38,14 @@ from CharacterContent.Spells.SpellClasses.Cantrips import (
     GreenFlameBlade,
     TrueStrike,
 )
-from Combat.Effects.active_effects import find_effect
-from Combat.Effects.firings import TriggerChoice
-from Combat.Fight.attack_rolls import parse_attack_roll
-from Combat.Fight.picker.pick_ranges import pick_attack_range
-from Combat.Fight.picker.spell_rows import spell_options
-from Combat.Fight.picked import picked_effect
-from Combat.Monsters.CR_2.monsters import Ogre
-from Combat.Fight.new_combatant import combatant_from_character
+from combat.effects.active_effects import find_effect
+from combat.effects.firings import TriggerChoice
+from combat.fight.attack_rolls import parse_attack_roll
+from combat.fight.picker.pick_ranges import pick_attack_range
+from combat.fight.picker.spell_rows import spell_options
+from combat.fight.picked import picked_effect
+from combat.monsters.cr_2.monsters import Ogre
+from combat.fight.new_combatant import combatant_from_character
 from core.definitions import Ability, CharacterClass, DamageType
 from model.content.combat_effect import CombatEffect, EffectRoll, WeaponAttack
 from tests._combat_ui import make_ui

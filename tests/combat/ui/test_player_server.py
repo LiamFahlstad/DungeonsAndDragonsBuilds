@@ -1,4 +1,4 @@
-"""The player link (Combat/CombatUIQt/player_server.py): a real server on
+"""The player link (combat/combat_ui_qt/player_server.py): a real server on
 127.0.0.1, driven through the real window, polled the way the page polls it.
 What's expected of /state comes from the rules for what players may see, in
 tests/combat/ui/test_fast_play.py's words, not from the server's output."""
@@ -31,14 +31,14 @@ from PyQt6.QtWidgets import (
     QPushButton,
 )
 
-from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
-from Combat.CombatUIQt import (
+from combat.encounters.basic_stat_blocks import Pirate, Tiger
+from combat.combat_ui_qt import (
     CombatAppQt,
     dialogs_mixin,
     player_server,
     turn_panel_mixin,
 )
-from Combat.CombatUIQt.player_server import (
+from combat.combat_ui_qt.player_server import (
     PLAYER_PORT,
     PlayerFeed,
     PlayerServer,
@@ -46,20 +46,20 @@ from Combat.CombatUIQt.player_server import (
     lan_addresses,
     rank_addresses,
 )
-from Combat.CombatUIQt.player_view import (
+from combat.combat_ui_qt.player_view import (
     PlayerViewHealth,
     PlayerViewRow,
     PlayerViewWindow,
     _limited_health,
     player_view_rows,
 )
-from Combat.Fight.player_knowledge import may_read_log_line, note_health
-from Combat.Fight.saves import CustomEffect
-from Combat.Encounters.config import CombatantSpec
-from Combat.Logs.encounter_log import prepare_log, scenario_log_path
-from Combat.Fight.new_combatant import combatant_from_stat_block
-from Combat.Logs.player_log import is_round_key
-from Combat.Encounters.scenario import CombatScenario
+from combat.fight.player_knowledge import may_read_log_line, note_health
+from combat.fight.saves import CustomEffect
+from combat.encounters.config import CombatantSpec
+from combat.logs.encounter_log import prepare_log, scenario_log_path
+from combat.fight.new_combatant import combatant_from_stat_block
+from combat.logs.player_log import is_round_key
+from combat.encounters.scenario import CombatScenario
 from core.definitions import DamageType
 from tests._combat_ui import make_ui, open_dialog, qapp
 

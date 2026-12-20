@@ -8,7 +8,7 @@ creature hit answers the hit (HIT_BY) through hit_by_firings."""
 import pytest
 
 from core.definitions import Ability
-from Combat.Effects.outcomes import (
+from combat.effects.outcomes import (
     AttackOutcome,
     AttackRollOutcome,
     BloodiedOutcome,

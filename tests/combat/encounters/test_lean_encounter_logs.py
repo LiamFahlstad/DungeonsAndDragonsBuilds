@@ -2,7 +2,7 @@
 keeps of a monster, ally or summon only its name, how to build it again
 ("from") and its fight state; a reopened fight builds it from the code,
 replays the log's events onto it and lays its fight state on top
-(Combat/Fight/rebuild.py).
+(combat/fight/rebuild.py).
 
 The proof of step 0: a scripted fight's log, replayed onto freshly built
 combatants, gives exactly the live state, so every change to Hit Points,
@@ -14,22 +14,22 @@ from functools import cache
 import pytest
 from PyQt6.QtWidgets import QDialog, QLineEdit, QMessageBox, QPushButton
 
-from Combat.Encounters.basic_stat_blocks import Priest
-from Combat.CombatUIQt import CombatAppQt
-from Combat.CombatUIQt.rest import short_rest_dialog
-from Combat.Encounters.config import CombatantSpec, resolve_players
-from Combat.Logs.encounter_log import (
+from combat.encounters.basic_stat_blocks import Priest
+from combat.combat_ui_qt import CombatAppQt
+from combat.combat_ui_qt.rest import short_rest_dialog
+from combat.encounters.config import CombatantSpec, resolve_players
+from combat.logs.encounter_log import (
     PLAYER_FIGHT_KEYS,
     prepare_log,
     read_log_status,
     scenario_log_path,
 )
-from Combat.Fight.combatant import FIGHT_STATE_KEYS, FROM_KEY, REPLAYED_KEYS
-from Combat.Fight.rebuild import Definitions, MissingDefinition, rebuilt_combatants
-from Combat.Logs.files import read_json
-from Combat.Monsters.CR_0.monsters import DraconicSpirit, Wolf
-from Combat.Monsters.CR_1.monsters import Tiger
-from Combat.Encounters.scenario import CombatScenario
+from combat.fight.combatant import FIGHT_STATE_KEYS, FROM_KEY, REPLAYED_KEYS
+from combat.fight.rebuild import Definitions, MissingDefinition, rebuilt_combatants
+from combat.logs.files import read_json
+from combat.monsters.cr_0.monsters import DraconicSpirit, Wolf
+from combat.monsters.cr_1.monsters import Tiger
+from combat.encounters.scenario import CombatScenario
 from CharacterContent.Spells.SpellFactory import SpellFactory
 from tests._combat_ui import qapp
 from tests._snapshot_helpers import build

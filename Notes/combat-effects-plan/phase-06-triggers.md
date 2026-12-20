@@ -163,7 +163,7 @@ fire).
 
 ## The interpreter and the hooks
 
-- `Combat/Effects/triggers.py` (Qt-free, beside `firings`): an
+- `combat/effects/triggers.py` (Qt-free, beside `firings`): an
   `AttackOutcome(attacker, target, hit, critical, kind, row, damage_dealt)`
   and `outcome_firings(chars, outcome, rows_of)`. Each `Firing` gets a
   `mode` and a `why` ("Ogre's size isn't known"). `rows_of(char)` gives a

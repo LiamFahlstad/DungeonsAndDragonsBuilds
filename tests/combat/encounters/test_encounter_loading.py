@@ -1,10 +1,10 @@
-"""Encounters: a campaign's encounters.py (Combat/Encounters/config.py), the
-logs prepared from it (Combat/Logs/encounter_log.py, Combat/Tools/
+"""Encounters: a campaign's encounters.py (combat/encounters/config.py), the
+logs prepared from it (combat/logs/encounter_log.py, combat/tools/
 prepare_encounters.py), and the combat window playing them
-(Combat/CombatUIQt/encounters_mixin.py, rests_mixin.py): Load Encounter,
+(combat/combat_ui_qt/encounters_mixin.py, rests_mixin.py): Load Encounter,
 Continue / Restart, End Encounter, the party between encounters and its
 between-encounters log, rests, and how the encounter logs and the player log
-(Combat/Logs/player_log.py) split the work."""
+(combat/logs/player_log.py) split the work."""
 
 import dataclasses
 import json
@@ -21,20 +21,20 @@ from PyQt6.QtWidgets import (
     QPushButton,
 )
 
-import Combat.Logs.player_log as PlayerLog
-import Combat.Encounters.campaigns as Scenarios
+import combat.logs.player_log as PlayerLog
+import combat.encounters.campaigns as Scenarios
 from Builds.Characters.Y2024_Bard_Valor_Clover import (
     Y2024BardValorCloverCharacterBuilder,
 )
 from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder,
 )
-from Combat.Encounters.campaign import Campaign
-from Combat.Encounters.basic_stat_blocks import Pirate
-from Combat.CombatUIQt import CombatAppQt
-from Combat.CombatUIQt.encounters_mixin import CONTINUE, RESTART
-from Combat.CombatUIQt.rest import apply_long_rest
-from Combat.Encounters.config import (
+from combat.encounters.campaign import Campaign
+from combat.encounters.basic_stat_blocks import Pirate
+from combat.combat_ui_qt import CombatAppQt
+from combat.combat_ui_qt.encounters_mixin import CONTINUE, RESTART
+from combat.combat_ui_qt.rest import apply_long_rest
+from combat.encounters.config import (
     CampaignSpec,
     CombatantSpec,
     EncounterSpec,
@@ -42,8 +42,8 @@ from Combat.Encounters.config import (
     resolve_players,
     validate,
 )
-from Combat.Definitions import Action, ActionCost
-from Combat.Logs.encounter_log import (
+from combat.definitions import Action, ActionCost
+from combat.logs.encounter_log import (
     ENDED_KEY,
     UNDONE_SESSIONS_KEY,
     LogPreparation,
@@ -55,10 +55,10 @@ from Combat.Logs.encounter_log import (
     restart_log,
     scenario_log_path,
 )
-from Combat.Fight.combatant import FROM_KEY, DefinitionKind
-from Combat.Monsters.CR_1.monsters import GoblinBoss, Tiger
-from Combat.Encounters.scenario import CombatScenario
-from Combat.Tools.prepare_encounters import (
+from combat.fight.combatant import FROM_KEY, DefinitionKind
+from combat.monsters.cr_1.monsters import GoblinBoss, Tiger
+from combat.encounters.scenario import CombatScenario
+from combat.tools.prepare_encounters import (
     BROKEN,
     Prepared,
     logs_without_encounter,
@@ -259,7 +259,7 @@ def test_a_prepared_log_holds_the_encounter_and_who_takes_part():
         "round_number": 1,
     }
     # Its name and how to build it, never its stat block: opening the
-    # encounter builds it from the code (Combat/Fight/rebuild.py).
+    # encounter builds it from the code (combat/fight/rebuild.py).
     (tiger,) = log["combatants"]
     assert tiger == {
         "name": "Tiger",

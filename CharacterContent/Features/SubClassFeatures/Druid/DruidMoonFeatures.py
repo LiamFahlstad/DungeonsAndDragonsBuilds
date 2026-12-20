@@ -12,7 +12,7 @@ from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Paragraph, Table
 
 # The source of the spells Circle of the Moon Spells grants, which a Druid
-# can still cast in a Wild Shape form (Combat/Fight/wild_shape.py).
+# can still cast in a Wild Shape form (combat/fight/wild_shape.py).
 MOON_SPELLS_SOURCE = "Circle of the Moon Spells table"
 
 

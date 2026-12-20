@@ -25,12 +25,12 @@ from Builds.Examples.Y2024_Fighter_ArcaneArcher_SylvaineFarshot import (
 from CharacterContent.Features.ClassFeatures.Fighter.FighterFeatures import (
     Indomitable,
 )
-from Combat.Fight.picker.trigger_rows import triggered_rows
-from Combat.Fight.saves import CustomEffect, save_modifier
-from Combat.Effects.firings import TriggerChoice, TriggerMode
-from Combat.Effects.outcomes import FailedSaveOutcome
-from Combat.Effects.triggers import outcome_firings
-from Combat.Monsters.CR_2.monsters import Ogre
+from combat.fight.picker.trigger_rows import triggered_rows
+from combat.fight.saves import CustomEffect, save_modifier
+from combat.effects.firings import TriggerChoice, TriggerMode
+from combat.effects.outcomes import FailedSaveOutcome
+from combat.effects.triggers import outcome_firings
+from combat.monsters.cr_2.monsters import Ogre
 from model.content.combat_effect import CombatEffect
 from model.content.combat_triggers import CombatTrigger, TriggerEvent
 from tests._combat_ui import make_ui

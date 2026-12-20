@@ -8,15 +8,15 @@ from functools import cache
 import pytest
 from PyQt6.QtWidgets import QComboBox, QDialog, QPushButton, QSpinBox
 
-from Combat.Arena.movement import MOVED_KEY
-from Combat.Arena.arena import POSITION_KEY, distance_ft
-from Combat.Arena.geometry import Cell
-from Combat.Arena.speeds import ALTITUDE_KEY, MODE_KEY, SpeedMode, speeds
-from Combat.CombatUIQt.arena_view import token_rows
-from Combat.Fight.picker.effect_options import effect_options
-from Combat.Encounters.basic_stat_blocks import Pirate
-from Combat.Logs.encounter_log import TURN_PREFIX
-from Combat.Monsters.CR_1.monsters import GiantEagle
+from combat.arena.movement import MOVED_KEY
+from combat.arena.arena import POSITION_KEY, distance_ft
+from combat.arena.geometry import Cell
+from combat.arena.speeds import ALTITUDE_KEY, MODE_KEY, SpeedMode, speeds
+from combat.combat_ui_qt.arena_view import token_rows
+from combat.fight.picker.effect_options import effect_options
+from combat.encounters.basic_stat_blocks import Pirate
+from combat.logs.encounter_log import TURN_PREFIX
+from combat.monsters.cr_1.monsters import GiantEagle
 from tests._combat_ui import answer_out_of_resources, make_ui
 from tests._snapshot_helpers import build
 

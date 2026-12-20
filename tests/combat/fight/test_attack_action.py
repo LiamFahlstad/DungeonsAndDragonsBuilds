@@ -37,17 +37,17 @@ from CharacterContent.Features.SubClassFeatures.Wizard import (
     WizardBladesingerFeatures,
 )
 from CharacterContent.Features.SubClassFeatures2014.Bard import BardSwordsFeatures
-from Combat.Definitions import ActionCost
-from Combat.Fight.attack_action import (
+from combat.definitions import ActionCost
+from combat.fight.attack_action import (
     attack_action_cost,
     attacks_per_attack_action,
     give_back_actions,
 )
-from Combat.Fight.picker.effect_options import FEATURES, ATTACKS, effect_options
+from combat.fight.picker.effect_options import FEATURES, ATTACKS, effect_options
 from model.content.combat_effect import EffectRoll
-from Combat.Fight.saves import CustomEffect
-from Combat.Monsters.CR_2.monsters import Ogre
-from Combat.Fight.new_combatant import combatant_from_character
+from combat.fight.saves import CustomEffect
+from combat.monsters.cr_2.monsters import Ogre
+from combat.fight.new_combatant import combatant_from_character
 from model.content.feature import Feature
 from model.view import CharacterView
 from tests._combat_ui import make_ui
