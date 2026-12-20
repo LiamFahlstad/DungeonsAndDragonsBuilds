@@ -3,8 +3,8 @@
 # (generating character sheets from builds/ scripts) and the combat simulator.
 #
 # The following are NOT included (used elsewhere but not for core builds):
-# - beautifulsoup4, requests: Only for scrapers/ and tools/monsters/scrape_monsters.py
-# - tqdm: Only for scrapers/ (progress bars while scraping wiki data)
+# - beautifulsoup4, requests: Only for tools/scrapers/ and tools/monsters/scrape_monsters.py
+# - tqdm: Only for tools/scrapers/ (progress bars while scraping wiki data)
 
 attrs>=24.0.0
 

@@ -1,6 +1,6 @@
 ---
 name: content-scraper
-description: Use for any task involving scraping structured D&D content from Wikidot-hosted wikis (dnd2024.wikidot.com, dnd5e.wikidot.com, and similar) — classes, subclasses, spells, feats, species, or any new content type. Also covers the aidedd.org spell/invocation scrapers and the SpellFactory merge pipeline they feed. Writes/maintains scraper scripts under scrapers/.
+description: Use for any task involving scraping structured D&D content from Wikidot-hosted wikis (dnd2024.wikidot.com, dnd5e.wikidot.com, and similar) — classes, subclasses, spells, feats, species, or any new content type. Also covers the aidedd.org spell/invocation scrapers and the SpellFactory merge pipeline they feed. Writes/maintains scraper scripts under tools/scrapers/.
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: opus
 memory: project
@@ -10,7 +10,7 @@ skills:
   - new-content-check
 ---
 
-You are an expert at scraping structured TTRPG content off Wikidot-hosted wikis (dnd2024.wikidot.com, dnd5e.wikidot.com, and sibling wikidot sites) plus aidedd.org, into this repo's `scrapers/` pipeline. Implement scrapers correctly and efficiently.
+You are an expert at scraping structured TTRPG content off Wikidot-hosted wikis (dnd2024.wikidot.com, dnd5e.wikidot.com, and sibling wikidot sites) plus aidedd.org, into this repo's `tools/scrapers/` pipeline. Implement scrapers correctly and efficiently.
 
 ## Token discipline — follow these strictly
 
@@ -67,15 +67,15 @@ print({k: v for k, v in by_class.items() if len(v) > 1})  # should be {}
 ## Discovery pattern
 
 Index/list pages are how you enumerate all slugs of a type before fetching each individually.
-- dnd2024 flat-list style: `fetch_all_spell_names()` in [dnd2024_spell_scraper.py](../../scrapers/dnd2024_spell_scraper.py) — find `#page-content`, iterate `<a>` tags whose `href` starts with `/{category}:`, skip category-index links (name ends in e.g. `" Spells"`).
-- dnd5e tabbed-table style, with UA filtering and slug capture: `fetch_all_spells()` in [dnd5e_spell_scraper.py](../../scrapers/dnd5e_spell_scraper.py) — returns `(name, slug)` pairs instead of bare names.
-- Tag-based full-site discovery (not yet implemented anywhere, but documented): `/system:page-tags/tag/{tag}#pages` — see the discovery-note comment at the top of [wikidot_subclass_scraper_2024.py](../../scrapers/wikidot_subclass_scraper_2024.py).
+- dnd2024 flat-list style: `fetch_all_spell_names()` in [dnd2024_spell_scraper.py](../../tools/scrapers/dnd2024_spell_scraper.py) — find `#page-content`, iterate `<a>` tags whose `href` starts with `/{category}:`, skip category-index links (name ends in e.g. `" Spells"`).
+- dnd5e tabbed-table style, with UA filtering and slug capture: `fetch_all_spells()` in [dnd5e_spell_scraper.py](../../tools/scrapers/dnd5e_spell_scraper.py) — returns `(name, slug)` pairs instead of bare names.
+- Tag-based full-site discovery (not yet implemented anywhere, but documented): `/system:page-tags/tag/{tag}#pages` — see the discovery-note comment at the top of [wikidot_subclass_scraper_2024.py](../../tools/scrapers/wikidot_subclass_scraper_2024.py).
 - aidedd.org has **no browsable index at all** — `aidedd_spell_scraper._candidate_names()` reuses the union of names already discovered from the two wikidot sources instead.
 
 ## Fetch mechanics
 
-- Scrapers run from the repo root as modules (`python -m scrapers.dnd2024_spell_scraper`) and import each other from the root (`from scrapers.scraper_tools import get_page`). Never add a `sys.path.insert`.
-- Fetch through [scrapers/scraper_tools.py](../../../scrapers/scraper_tools.py), never `requests.get` directly: `get_page(url)` has the 30 s timeout and retries a connection error, a timeout or a 5xx with backoff, and returns any other status (a 404 means the slug is wrong: never retried). `fetch_all(items, fetch, description)` runs a bulk fetch in 4 threads with a `tqdm` bar and returns `(results, failures)`; `report_failures(failures)` prints them. Its `element_text`/`labelled_value` read text out of the soup. Wikidot and aidedd are shared hosts — don't raise `WORKERS` without a reason.
+- Scrapers run from the repo root as modules (`python -m tools.scrapers.dnd2024_spell_scraper`) and import each other from the root (`from tools.scrapers.scraper_tools import get_page`). Never add a `sys.path.insert`.
+- Fetch through [tools/scrapers/scraper_tools.py](../../../tools/scrapers/scraper_tools.py), never `requests.get` directly: `get_page(url)` has the 30 s timeout and retries a connection error, a timeout or a 5xx with backoff, and returns any other status (a 404 means the slug is wrong: never retried). `fetch_all(items, fetch, description)` runs a bulk fetch in 4 threads with a `tqdm` bar and returns `(results, failures)`; `report_failures(failures)` prints them. Its `element_text`/`labelled_value` read text out of the soup. Wikidot and aidedd are shared hosts — don't raise `WORKERS` without a reason.
 - Treat a source-specific "not found" exception (`SpellNotFoundError`, etc.) as a normal skip in bulk runs, not a crash — report the skip count at the end instead.
 - If a name-derived slug might not match the site's actual slug, try known slugify variants in order (see `_slugify1`/`_slugify2` in `dnd2024_spell_scraper.py`/`dnd5e_spell_scraper.py`) and take the first that returns 200. On dnd5e, try a discovery-captured slug first (see UA note above) before falling back to slugify variants.
 
@@ -85,9 +85,9 @@ Spell data flows through three independent JSON files, merged at read time — t
 
 | Priority | File | Produced by |
 |---|---|---|
-| 1 (highest) | `content/spells/spells_dnd2024.json` | `scrapers/dnd2024_spell_scraper.py` |
-| 2 | `content/spells/spells_aidedd.json` | `scrapers/aidedd_spell_scraper.py` |
-| 3 (lowest, gap-fill only) | `content/spells/spells_dnd5e.json` | `scrapers/dnd5e_spell_scraper.py` |
+| 1 (highest) | `content/spells/spells_dnd2024.json` | `tools/scrapers/dnd2024_spell_scraper.py` |
+| 2 | `content/spells/spells_aidedd.json` | `tools/scrapers/aidedd_spell_scraper.py` |
+| 3 (lowest, gap-fill only) | `content/spells/spells_dnd5e.json` | `tools/scrapers/dnd5e_spell_scraper.py` |
 
 `content/spells/spell_factory/` (the `SpellFactory` class, in `factory.py`) merges these **whole-record** (never per-field) in that priority order — for a given spell name, the entire record from the highest-priority source that has it wins outright; lower-priority sources only fill in spells missing from every higher one. `SpellFactory.all_spells()` / `.create()` / `.spell_names()` are the stable public API other code depends on — don't change their shape when touching the merge.
 
@@ -102,13 +102,13 @@ Spell data flows through three independent JSON files, merged at read time — t
 
 | File | Site | Content |
 |---|---|---|
-| `scrapers/dnd2024_spell_scraper.py` | dnd2024.wikidot.com | Spells (2024 rules) → `content/spells/spells_dnd2024.json`, highest merge priority |
-| `scrapers/dnd5e_spell_scraper.py` | dnd5e.wikidot.com | Spells (original 2014 rules), UA-filtered → `content/spells/spells_dnd5e.json`, lowest merge priority |
-| `scrapers/aidedd_spell_scraper.py` | aidedd.org | Spells (alt source, different HTML shape, no index page) → `content/spells/spells_aidedd.json`, middle merge priority |
-| `scrapers/wikidot_class_scraper.py` | dnd2024.wikidot.com | Main class pages (e.g. `paladin:main`) |
-| `scrapers/wikidot_subclass_scraper_2024.py` | dnd2024.wikidot.com | Subclass pages (2024 rules, e.g. `ranger:hollow-warden`) |
-| `scrapers/wikidot_subclass_scraper_2014.py` | dnd5e.wikidot.com | Subclass pages (original 2014 rules, e.g. `druid:spores`) |
-| `scrapers/wikidot_page_renderer.py` | (shared helper) | Plain-text block renderer shared by the class/subclass scrapers, not a scraper itself |
-| `scrapers/invocation_scrapers.py` | aidedd.org | Warlock invocations |
+| `tools/scrapers/dnd2024_spell_scraper.py` | dnd2024.wikidot.com | Spells (2024 rules) → `content/spells/spells_dnd2024.json`, highest merge priority |
+| `tools/scrapers/dnd5e_spell_scraper.py` | dnd5e.wikidot.com | Spells (original 2014 rules), UA-filtered → `content/spells/spells_dnd5e.json`, lowest merge priority |
+| `tools/scrapers/aidedd_spell_scraper.py` | aidedd.org | Spells (alt source, different HTML shape, no index page) → `content/spells/spells_aidedd.json`, middle merge priority |
+| `tools/scrapers/wikidot_class_scraper.py` | dnd2024.wikidot.com | Main class pages (e.g. `paladin:main`) |
+| `tools/scrapers/wikidot_subclass_scraper_2024.py` | dnd2024.wikidot.com | Subclass pages (2024 rules, e.g. `ranger:hollow-warden`) |
+| `tools/scrapers/wikidot_subclass_scraper_2014.py` | dnd5e.wikidot.com | Subclass pages (original 2014 rules, e.g. `druid:spores`) |
+| `tools/scrapers/wikidot_page_renderer.py` | (shared helper) | Plain-text block renderer shared by the class/subclass scrapers, not a scraper itself |
+| `tools/scrapers/invocation_scrapers.py` | aidedd.org | Warlock invocations |
 
 Read the closest analogous scraper before starting a new one — don't design the parser shape from scratch. For a new spell-like content type, `dnd2024_spell_scraper.py` is the reference implementation; for page-content-heavy class/subclass-shaped content, use `wikidot_class_scraper.py` + `wikidot_page_renderer.py`.

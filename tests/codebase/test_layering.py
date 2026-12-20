@@ -53,7 +53,7 @@ LAYER_OF = {
     # sheets. Build files (builds/) sit on it.
     "building": "building",
     "builds": "builds",
-    "presentation": "presentation",
+    "sheets": "sheets",
     # The Character Creator GUI: reads content and builds, writes build files.
     "character_creator": "character_creator",
     # The combat simulator, in layers of its own (Notes/folder-structure-plan.md,
@@ -79,7 +79,6 @@ LAYER_OF = {
     "run_combat_simulator": "apps",
     "run_item_sheets": "apps",
     "run_monster_sheets": "apps",
-    "scrapers": "apps",
     "tools": "apps",
     "tests": "apps",
 }
@@ -94,7 +93,7 @@ _BELOW_BUILDS = {
     "creatures",
 }
 
-_BELOW_COMBAT = _BELOW_BUILDS | {"building", "builds", "presentation"}
+_BELOW_COMBAT = _BELOW_BUILDS | {"building", "builds", "sheets"}
 
 MAY_IMPORT = {
     # utils/ is the bottom: helpers that know no D&D. rules/ sits on it.
@@ -113,8 +112,8 @@ MAY_IMPORT = {
         "creatures",
     },
     "building": _BELOW_BUILDS | {"building"},
-    "builds": _BELOW_BUILDS | {"building", "builds", "presentation"},
-    "presentation": _BELOW_BUILDS | {"building", "presentation"},
+    "builds": _BELOW_BUILDS | {"building", "builds", "sheets"},
+    "sheets": _BELOW_BUILDS | {"building", "sheets"},
     "character_creator": _BELOW_COMBAT | {"character_creator"},
     "combat_names": _BELOW_COMBAT | {"combat_names"},
     "combat_logs": _BELOW_COMBAT | {"combat_names", "combat_logs"},

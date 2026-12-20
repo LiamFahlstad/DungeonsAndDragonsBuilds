@@ -2,7 +2,7 @@
 
 Spells are grouped by level (Cantrips first, then Level 1, 2, ...) and sorted
 alphabetically within each level. Run directly
-(`python presentation/spell_compendium.py`) to regenerate the output file.
+(`python sheets/spell_compendium.py`) to regenerate the output file.
 """
 
 import sys
@@ -12,12 +12,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from content.spells.spell_factory import SpellFactory
-from presentation.feature_cards import IMPROVED_DESCRIPTION_CSS
-from presentation.spell_cards import (
-    SPELL_CARD_CSS,
-    write_spell_to_file,
-)
-from presentation import html
+from sheets.feature_cards import IMPROVED_DESCRIPTION_CSS
+from sheets.spell_cards import SPELL_CARD_CSS, write_spell_to_file
+from sheets import html
 
 OUTPUT_HTML = "content/spells/AllSpells.html"
 

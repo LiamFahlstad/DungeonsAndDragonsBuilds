@@ -52,7 +52,7 @@ from character_creator.registry import EditorKind, resolve_annotation
 from engine.character.character import Character, MissingSource
 from engine.character.character_sources import CharacterSources
 from engine.features.feature import Feature
-from presentation.creature_stat_blocks import feature_description
+from sheets.creature_stat_blocks import feature_description
 from engine.features.fighting_style import FightingStyle
 from engine.items.item import Item
 from engine.items.weapon import AbstractWeapon

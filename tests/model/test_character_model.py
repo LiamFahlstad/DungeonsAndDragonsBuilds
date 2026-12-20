@@ -23,7 +23,7 @@ from tests._fake_view import FakeView
 from tests._grants import grant
 from engine.character.feature_grants import IfParentMissing
 from engine.features.feature_labels import feature_label
-from presentation.feature_order import feature_sort_key
+from sheets.feature_order import feature_sort_key
 from engine.records.grant_stamp import GrantKind
 
 

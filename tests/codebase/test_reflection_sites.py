@@ -1,6 +1,6 @@
 """Every attribute probe with a literal name - `getattr(x, "name", ...)` and
 `hasattr(x, "name")` - in the code that runs as the app does (combat/,
-engine/, combat_effects/, presentation/, content/, rules/, utils/, building/,
+engine/, combat_effects/, sheets/, content/, rules/, utils/, building/,
 builds/, character_creator/; not the hand-run scripts in tools/), with why it's there
 (Notes/getattr-cleanup-plan.md, guard test G).
 
@@ -30,7 +30,7 @@ ROOT = REPO_ROOT
 FOLDERS = (
     "combat",
     "engine",
-    "presentation",
+    "sheets",
     "content",
     "rules",
     "combat_effects",

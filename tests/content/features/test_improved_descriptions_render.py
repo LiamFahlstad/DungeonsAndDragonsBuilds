@@ -17,7 +17,7 @@ from rules.damage import DamageType
 from engine.features.feature import Feature
 from engine.spells.spell_list import choice_list
 from engine.features.fighting_style import FightingStyle
-from presentation.feature_cards import improved_description_to_html
+from sheets.feature_cards import improved_description_to_html
 from tests._snapshot_helpers import ALL_BUILDS
 from tests._paths import REPO_ROOT
 

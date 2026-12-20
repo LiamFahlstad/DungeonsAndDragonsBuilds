@@ -88,7 +88,7 @@ Copy the structure of the closest existing `builds\examples\y20xx_<class>_*.py` 
 
 Do **not** register the example in `run_character_creator.py` — `builds\examples\` is auto-discovered by `run_character_creator.py --example` and the build tests.
 
-Register a new 2024 subclass in the class handouts, `scrapers/generate_class_handouts.py`: a summary in `SUBCLASS_SUMMARIES` under `# --- <Class> ---` and an entry in `_SUBCLASS_RAW` with `_s2024("<text stem>")`. If your brief marks that file off-limits, list it under Not done instead.
+Register a new 2024 subclass in the class handouts, `tools/scrapers/generate_class_handouts.py`: a summary in `SUBCLASS_SUMMARIES` under `# --- <Class> ---` and an entry in `_SUBCLASS_RAW` with `_s2024("<text stem>")`. If your brief marks that file off-limits, list it under Not done instead.
 
 ### 6. Verify — actually run it, not just import it
 An import-only check (`python -c "import ..."`) misses runtime errors like a bad `get_features_by_type` lookup or a missing required constructor arg, which only surface when `.build()` executes. Always run the full build:
@@ -96,7 +96,7 @@ An import-only check (`python -c "import ..."`) misses runtime errors like a bad
 python -c "
 from rules.abilities import SkillConfig
 from builds.examples.y20xx_<class>_<subclass>_<name> import Y20xx<Class><Subclass><Name>CharacterBuilder
-from presentation.character_sheet_writers import HtmlCharacterSheetWriter
+from sheets.character_sheet_writers import HtmlCharacterSheetWriter
 HtmlCharacterSheetWriter().write_character_sheet(Y20xx<Class><Subclass><Name>CharacterBuilder().build(), skill_config=SkillConfig.DEFAULT)
 "
 ```

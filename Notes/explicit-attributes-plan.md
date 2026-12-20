@@ -213,7 +213,7 @@ Everything else outside `combat/` is display (`Html.py`'s damage-type
 colours and tag stripping, `FeatureCards._LEVEL_LABEL`), validation (the
 dice patterns in `CombatEffect.py` and `CombatModifiers.py`), or
 authoring (`SpellFields.from_text`, `SpellClassConverter`, the `*Text.py`
-readers, `scrapers/`, `combat/tools/`).
+readers, `tools/scrapers/`, `combat/tools/`).
 
 - **6.1** The More Info dialog's probability table reads fields only: a
   structured attack's `attack_bonus` or save's `dc`, else the first effect
@@ -234,7 +234,7 @@ readers, `scrapers/`, `combat/tools/`).
 - **6.3** The 28 features with `range="30-Foot Cone"` say
   `range="30 Feet", range_shape="Cone"`, which is what `__post_init__`
   made of it. `_RANGE_SHAPE_RE` goes.
-- **6.4** Guard test G covers `model/`, `presentation/` and
+- **6.4** Guard test G covers `model/`, `sheets/` and
   `content/` as well as `combat/`, with an "authoring" kind for
   readers that run only where content is written.
 
@@ -723,7 +723,7 @@ Phase 5), the five "later" ones (R12), and group F.
     range_shape="Emanation"`; Dragonborn's "15-Foot Cone or 30-Foot Line"
     was never split and stays.
   - *6.4, guard test G* covers combat/ (outside Tools), model/,
-    presentation/, content/, rules/, utils/ and builds/. New kind:
+    sheets/, content/, rules/, utils/ and builds/. New kind:
     AUTHORING, whole modules that read text only where content is written
     (CombatAreaText, MonsterStatText, MonsterAbilityText, SpellFields,
     DataSpell, SpellClassConverter, SpellGenerator), with a test that each

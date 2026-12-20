@@ -540,7 +540,7 @@ FailedSaveOutcome.sides returns Sides(char, char): only the failer's own rows an
 ### DI-166 · Monster sheets always print 3 legendary-action boxes; no field for a monster's legendary action uses
 - **Status:** open
 - **Area:** combat-simulator
-- **Where:** `presentation/monster_sheet_writer.py:657`, `engine/creatures/combatants.py:201`
+- **Where:** `sheets/monster_sheet_writer.py:657`, `engine/creatures/combatants.py:201`
 
 ExtendedCombatantData has legendary_actions (the options) but no count of uses per round; the count lives only in description text. MonsterSheetWriter draws LEGENDARY_ACTIONS_PER_ROUND (3) boxes for every monster with legendary actions. Scenario: HaraldCursed (CR 7) has 1 legendary action per round, but Output/MonsterSheets/cursed_harald/harald.html shows 3 boxes. Fix: add a legendary_action_uses field (default 3) to ExtendedCombatantData and draw that many boxes (also usable by the combat UI).
 
@@ -1562,7 +1562,7 @@ Hand of Harm and Hand of Healing expend 1 Focus Point and Hand of Ultimate Mercy
 
 **History**
 - 2026-11-28 feature-combat-effects: found
-- 2026-11-29 main session (Claude Opus 5.5): marked fixed; Hand of Harm, Hand of Healing, Hand of Ultimate Mercy extends=MonkFeatures.MonksFocus. Physician's Touch (extends=HandOfHarm by type) now resolves to an extension: model/feature_grants._find_parent falls back to extensions when no plain feature is of the type, and the sheet nests an extension's extensions (presentation/feature_cards._write_extension_blocks, FeatureOrder.ordered_descendants).
+- 2026-11-29 main session (Claude Opus 5.5): marked fixed; Hand of Harm, Hand of Healing, Hand of Ultimate Mercy extends=MonkFeatures.MonksFocus. Physician's Touch (extends=HandOfHarm by type) now resolves to an extension: model/feature_grants._find_parent falls back to extensions when no plain feature is of the type, and the sheet nests an extension's extensions (sheets/feature_cards._write_extension_blocks, FeatureOrder.ordered_descendants).
 
 ### DI-126 · Dance's Inspiring Movement and Tandem Footwork spend Bardic Inspiration but aren't wired as its extensions
 - **Status:** fixed · 2026-11-29 · uncommitted

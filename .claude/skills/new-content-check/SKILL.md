@@ -12,13 +12,13 @@ What the repo tracks for 2024, and where the wiki lists it:
 | Category | Wiki index | Group comes from | Local code / source text |
 |---|---|---|---|
 | classes | `class:all` | tab (`General`) | `content/classes/<class>/<class>.py` / `SourceTexts/ClassTexts/<class>.txt` |
-| subclasses | `system:page-tags/tag/subclass` (every page tagged *subclass*; `scrapers/wikidot_subclass_scraper_2024.py` scrapes them one by one) | the page's own `Source:` line | `content/classes/<class>/subclasses/<class>_<subclass>.py` / `SourceTexts/SubclassTexts2024/<slug>.txt` |
+| subclasses | `system:page-tags/tag/subclass` (every page tagged *subclass*; `tools/scrapers/wikidot_subclass_scraper_2024.py` scrapes them one by one) | the page's own `Source:` line | `content/classes/<class>/subclasses/<class>_<subclass>.py` / `SourceTexts/SubclassTexts2024/<slug>.txt` |
 | species | `species:all` | tab (Common, Eberron, Lorwyn, Ravenloft, Exotic) | `content/species/<name>.py` / a line in `SourceTexts/SpeciesTexts/species.txt` |
 | feats | `feat:all` | section and tab (`General Feats / Faerun`, `Dragonmark Feats / Dragonmarks`) | a `class <Name>(` under `content/feats/` / a line in `origin_feats.txt` or `general_feats.txt` |
 | spells | `spell:all` (tabbed by level, stored as `level`) | the page's own `Source:` line | the name is a key in `content/spells/spells_dnd2024.json` (spells are data, so that is `have`) |
 | tools | `equipment:tool` (no page per tool: one row each in the Artisan Tool, Other Tool, Gaming Set and Musical Instrument tables, keyed `equipment:tool#<slug>`) | the table | a `name="..."` in `content/tool_proficiencies.py` |
 
-Spell and tool names match ignoring case, curly apostrophes and the `Power Word: Stun` colon. A 2024 spell missing from `spells_dnd2024.json` is `todo` even when `SpellFactory` falls back to its 2014 text from `spells_dnd5e.json` (Catnap, Enervation, Power Word Pain, ...). New spells come from `scrapers/dnd2024_spell_scraper.py` (`content-scraper` knows the pipeline, including converting a new spell to its class).
+Spell and tool names match ignoring case, curly apostrophes and the `Power Word: Stun` colon. A 2024 spell missing from `spells_dnd2024.json` is `todo` even when `SpellFactory` falls back to its 2014 text from `spells_dnd5e.json` (Catnap, Enervation, Power Word Pain, ...). New spells come from `tools/scrapers/dnd2024_spell_scraper.py` (`content-scraper` knows the pipeline, including converting a new spell to its class).
 
 **UA is left out entirely.** Every playtest page lives under `ua:` (`ua:class-psion`, `ua:subclass-fighter-hell-knight`), and the script drops those links before anything else, so UA never appears in the baseline or the report. When a UA subclass is printed it gets a normal page (`bard:college-of-spirits`), which shows up as NEW.
 
@@ -64,7 +64,7 @@ Exit status is 1 when anything tracked is new, removed or moved, else 0.
 ## After a run
 
 1. **Report** what's new (name, page, source/group) to the user. Don't scrape or implement anything unless asked.
-2. **Scraping**: subclass text via `python -m scrapers.wikidot_subclass_scraper_2024 <class:slug>` (writes `SourceTexts/SubclassTexts2024/`). New spells via the spell pipeline (`content-scraper`). A new kind of index or page is `content-scraper` work too.
+2. **Scraping**: subclass text via `python -m tools.scrapers.wikidot_subclass_scraper_2024 <class:slug>` (writes `SourceTexts/SubclassTexts2024/`). New spells via the spell pipeline (`content-scraper`). A new kind of index or page is `content-scraper` work too.
 3. **Implementing**: a new subclass goes to `subclass-implementer`, which takes the scraped text; species and feats go to `character-engine-dev`; a new tool to `equipment-inventory`. Apply the CLAUDE.md rules: a 2014 subclass with a 2024 reprint is not added, and so on.
 4. **Accept** with `--update` once the user has seen the report, so the next run only shows what is newer. Commit `baseline_2024.json` with the work that changed it.
 

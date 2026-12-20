@@ -3,7 +3,7 @@ import inspect
 import pkgutil
 
 import builds.item_sheets
-from presentation.character_sheet_writers import HtmlCharacterSheetWriter
+from sheets.character_sheet_writers import HtmlCharacterSheetWriter
 
 if __name__ == "__main__":
     writer = HtmlCharacterSheetWriter()

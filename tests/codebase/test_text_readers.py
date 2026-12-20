@@ -1,5 +1,5 @@
 """Every regex in the code that runs as the app does (combat/, engine/,
-combat_effects/, presentation/, content/, rules/, utils/, building/, builds/,
+combat_effects/, sheets/, content/, rules/, utils/, building/, builds/,
 character_creator/; not the hand-run scripts in tools/), with why it's there
 (Notes/explicit-attributes-plan.md, guard test G, widened in 6.4).
 
@@ -30,7 +30,7 @@ ROOT = REPO_ROOT
 FOLDERS = (
     "combat",
     "engine",
-    "presentation",
+    "sheets",
     "content",
     "rules",
     "combat_effects",
@@ -101,9 +101,9 @@ TEXT_READERS: dict[tuple[str, str], str] = {
     # Card display: the level an origin label names, damage types coloured,
     # a gear label made an id.
     ("engine/features/feature_labels.py", "LEVEL_LABEL"): "log",
-    ("presentation/html.py", "_DAMAGE_TYPE_PATTERN"): "log",
-    ("presentation/html.py", "carrying_checkbox_id"): "log",
-    ("presentation/monster_sheet_writer.py", "_STAT_BLOCK_LABEL"): "log",
+    ("sheets/html.py", "_DAMAGE_TYPE_PATTERN"): "log",
+    ("sheets/html.py", "carrying_checkbox_id"): "log",
+    ("sheets/monster_sheet_writer.py", "_STAT_BLOCK_LABEL"): "log",
     # Validation
     ("combat/encounters/config.py", "ID_PATTERN"): "validation",
     # effects.py check: a trigger's `when` that should be a field.

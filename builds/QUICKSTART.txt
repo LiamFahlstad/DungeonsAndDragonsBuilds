@@ -36,7 +36,7 @@ Step-by-step instructions to create your first build:
    python -c "
    from rules.abilities import SkillConfig
    from builds.characters.my_new_build import MyNewCharacterBuilder
-   from presentation.character_sheet_writers import HtmlCharacterSheetWriter
+   from sheets.character_sheet_writers import HtmlCharacterSheetWriter
    HtmlCharacterSheetWriter().write_character_sheet(
        MyNewCharacterBuilder().build(),
        skill_config=SkillConfig.DEFAULT

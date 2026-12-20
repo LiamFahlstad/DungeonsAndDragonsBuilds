@@ -7,7 +7,7 @@
     "**/__pycache__",
     "Output",
     "SourceTexts",
-    "scrapers",
+    "tools/scrapers",
     "tools/monsters/scrape_monsters.py",
     "tools/generate_features/Output.py"
   ]

@@ -23,7 +23,7 @@ from pathlib import Path
 from campaigns import SCENARIO_CAMPAIGNS
 from content.monsters.catalog import catalog_monsters
 from engine.creatures.combatants import ExtendedCombatantData
-from presentation.monster_sheet_writer import SheetCreatures, write_monster_sheet
+from sheets.monster_sheet_writer import SheetCreatures, write_monster_sheet
 
 OUTPUT_FOLDER = Path(__file__).resolve().parent / "Output" / "MonsterSheets"
 

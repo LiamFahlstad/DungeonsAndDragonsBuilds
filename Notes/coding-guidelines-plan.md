@@ -39,7 +39,7 @@ Where each missing rule is already decided:
 | Source | What it decides |
 |---|---|
 | [engine-simplification-plan.md](engine-simplification-plan.md) §2a | Enum, not `Literal` plus a parallel tuple; no reflection; a loop with a condition is a loop; a function returns one thing; one way to do each thing; rulebook numbers named in `rules/numbers.py` |
-| same, §2b, and `tests/codebase/test_layering.py` | layers L0-L5, imports point down; `model/` and `content/` describe, `presentation/` renders |
+| same, §2b, and `tests/codebase/test_layering.py` | layers L0-L5, imports point down; `model/` and `content/` describe, `sheets/` renders |
 | same, §2e and §2f | order independence (`Effects` is write-only, values resolve on read, commutative merge rules); a number that is one feature's own rule stays in that feature |
 | [explicit-attributes-plan.md](explicit-attributes-plan.md), Principle | a rule the simulator acts on is a field; text is parsed at most once, when content is authored or generated; the fight never parses rules text |
 | [dice-object-plan.md](dice-object-plan.md), Principle, and CLAUDE.md | every amount is a `Dice`; text becomes one where it enters |

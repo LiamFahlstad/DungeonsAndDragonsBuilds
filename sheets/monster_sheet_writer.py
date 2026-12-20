@@ -34,16 +34,16 @@ from rules.numbers import (
 from engine.creatures.combatants import ExtendedCombatantData
 from engine.creatures.monster_abilities import MonsterAbility, SpeciesTrait
 from engine.ledger.skills import DEFAULT_SKILL_ABILITIES
-from presentation import html
-from presentation.character_sheet_writers import slugify_name
-from presentation.creature_stat_blocks import (
+from sheets import html
+from sheets.character_sheet_writers import slugify_name
+from sheets.creature_stat_blocks import (
     damage_entries_text,
     initiative_modifier,
     monster_type_text,
     speed_text,
 )
-from presentation.feature_cards import FEATURE_CARD_CSS, description_to_html
-from presentation.spell_cards import SPELL_CARD_CSS, write_spell_to_file
+from sheets.feature_cards import FEATURE_CARD_CSS, description_to_html
+from sheets.spell_cards import SPELL_CARD_CSS, write_spell_to_file
 
 MONSTER_SHEET_CSS = """/* ── Monster sheets ──────────────────────────────────────────────── */
         .monster-subtitle {

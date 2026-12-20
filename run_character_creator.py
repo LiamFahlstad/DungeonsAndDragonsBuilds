@@ -58,10 +58,7 @@ from builds.test_characters import (
     spell_slot_test_wizard3_warlock3,
     spell_slot_test_wizard5,
 )
-from presentation.character_sheet_writers import (
-    HtmlCharacterSheetWriter,
-    get_output_folder,
-)
+from sheets.character_sheet_writers import HtmlCharacterSheetWriter, get_output_folder
 
 
 class BuildSelector:

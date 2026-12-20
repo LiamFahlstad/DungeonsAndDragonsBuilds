@@ -645,7 +645,7 @@ of commits, against this plan.
   - [x] 8a `campaigns/` (2026-12-20)
   - [x] 8b The simulator's own names (2026-12-20)
   - [x] 8c `combat/tools/` to `tools/` (2026-12-20)
-- [ ] Step 9. `sheets/` and `tools/`
+- [x] Step 9. `sheets/` and `tools/` (2026-12-20)
 - [ ] Step 10. Keep it that way
 
 ## Decisions
@@ -1018,3 +1018,12 @@ out (Step 0).
     one-time `migrate_monster_*` scripts (long gone) was dropped. The
     allowed `monster_score.py` / `monster_cr_compare.py` commands in
     `.claude/settings.json` follow the move.
+25. **Step 9 as built** (2026-12-20). `presentation/` is `sheets/` (with
+    `item_sheet_settings.py` from `utils/`), and `scrapers/` is
+    `tools/scrapers/`. By hand: the layering test's `presentation` layer is
+    `sheets` and its `scrapers` entry is gone (`tools` covers it); the two
+    scan tests list `sheets`; pyrightconfig excludes `tools/scrapers`; four
+    scrapers find the repo root at `parents[2]`, one level deeper than
+    before. Every script under `tools/` imports by absolute module path,
+    so `python -m tools.<...>` runs each from the root. Checked: a
+    character sheet, the item sheets and a monster sheet render.

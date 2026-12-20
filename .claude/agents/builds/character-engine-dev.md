@@ -50,8 +50,8 @@ For file moves, `git mv` each file first (keeps history), then fix imports with 
 
 **Build → Character → HTML**
 
-- `Character` (`engine/character/character.py`) — the one character object, immutable and built from `CharacterSources` (`engine/character/character_sources.py`, what builders fill in; `Character(sources)`), with two kinds of public member: **sources** (read-only: `base_abilities`, `base_speed`, `size`, `feature_grants`, `spell_grants`, `armors`, `weapons`, `items`, ...; `character.sources` returns a copy to change and rebuild from) and **queries** (`get_skill_modifier()`, `calculate_armor_class()`, `spells`, `features`, and listings such as `senses()`, `damage_resistances()`, `armor_training()`: one-liners that hand the character to a part of its private ledger, `Character._ledger`, which holds what every effect's `apply()` recorded and is never read from outside). `validate()` checks it (and returns it, so `builder.build().validate()` chains). `HtmlCharacterSheetWriter().write_character_sheet(character)` (`presentation/character_sheet_writers.py`) writes the sheet.
-- The sheet is a folder, not one file: `Output/<class>_<subclass>_<name>/` (`presentation/character_sheet_writers.get_output_folder`; `example_` prefix for example builds) with `character.html`, `full_character_sheet.html`, `features/level_NN.html` per level that grants a feature or spell, and `fighting_styles.html` / `items.html` only when the build has them. All pages share one nav bar built from the same page list, so which pages exist depends on the build.
+- `Character` (`engine/character/character.py`) — the one character object, immutable and built from `CharacterSources` (`engine/character/character_sources.py`, what builders fill in; `Character(sources)`), with two kinds of public member: **sources** (read-only: `base_abilities`, `base_speed`, `size`, `feature_grants`, `spell_grants`, `armors`, `weapons`, `items`, ...; `character.sources` returns a copy to change and rebuild from) and **queries** (`get_skill_modifier()`, `calculate_armor_class()`, `spells`, `features`, and listings such as `senses()`, `damage_resistances()`, `armor_training()`: one-liners that hand the character to a part of its private ledger, `Character._ledger`, which holds what every effect's `apply()` recorded and is never read from outside). `validate()` checks it (and returns it, so `builder.build().validate()` chains). `HtmlCharacterSheetWriter().write_character_sheet(character)` (`sheets/character_sheet_writers.py`) writes the sheet.
+- The sheet is a folder, not one file: `Output/<class>_<subclass>_<name>/` (`sheets/character_sheet_writers.get_output_folder`; `example_` prefix for example builds) with `character.html`, `full_character_sheet.html`, `features/level_NN.html` per level that grants a feature or spell, and `fighting_styles.html` / `items.html` only when the build has them. All pages share one nav bar built from the same page list, so which pages exist depends on the build.
 - Level and species builders get a `Grants` scope (`engine/character/grants.py`) as `data`: `add_feature`, `add_spell`, `add_cantrip`, `add_fighting_style`, `add_weapon_mastery`, `add_invocation` (and a species' `base_speed`/`size`). It stamps every grant with its level and source, so nothing depends on call order. There is nothing to read from `data` while granting - and nothing to look up: an upgrade is `data.add_feature(Child(), extends=Parent)`.
 
 ## Key APIs
@@ -128,7 +128,7 @@ def granted_spells(self) -> list[FeatureSpell]:   # from engine.character.known_
 | `content/classes/warlock/invocations/` | `InvocationFactory` and warlock invocations |
 | `rules/` | The rules' names and numbers: `abilities.py`, `classes.py` (classes, subclasses, hit dice), `species.py`, `conditions.py`, `damage.py`, `creatures.py`, `dice.py` (`Dice`, `Die`), `numbers.py` (rules constants), `spellcasting.py`, `weapons.py`, `odds.py` (d20 odds), `reference.py` (the Rules dialog's text) |
 | `utils/` | `table_utils.py`, `wording.py`, `qt_messages.py`, `item_sheet_settings.py` |
-| `presentation/` | `character_sheet_writers.py` and the card renderers |
+| `sheets/` | `character_sheet_writers.py` and the card renderers |
 
 ## Style rules
 
@@ -145,7 +145,7 @@ python run_character_creator.py                          # all builds
 python -c "
 from rules.abilities import SkillConfig
 from builds.characters.y2024_fighter_champion_osric_ironheart import Y2024FighterChampionOsricIronheartCharacterBuilder
-from presentation.character_sheet_writers import HtmlCharacterSheetWriter
+from sheets.character_sheet_writers import HtmlCharacterSheetWriter
 HtmlCharacterSheetWriter().write_character_sheet(Y2024FighterChampionOsricIronheartCharacterBuilder().build(), skill_config=SkillConfig.DEFAULT)
 "
 ```

@@ -34,7 +34,7 @@ required for the core build engine above.
 | --- | --- | --- |
 | Character Creator GUI | `python run_character_creator_ui.py` | included in `requirements.txt` (PyQt6) |
 | Combat simulator | `python run_combat_simulator.py` | included in `requirements.txt` (PyQt6) |
-| Spell/subclass/monster scrapers (`scrapers/`, `tools/monsters/scrape_monsters.py`) | e.g. `python -m scrapers.dnd2024_spell_scraper` | `pip install beautifulsoup4 requests tqdm` |
+| Spell/subclass/monster scrapers (`tools/scrapers/`, `tools/monsters/scrape_monsters.py`) | e.g. `python -m tools.scrapers.dnd2024_spell_scraper` | `pip install beautifulsoup4 requests tqdm` |
 | Monster power score (CR-relative) | `python tools/monsters/monster_score.py "Air Elemental"` | none |
 
 For every runnable script and flag, see [HOWTO.md](HOWTO.md).
@@ -45,7 +45,7 @@ For every runnable script and flag, see [HOWTO.md](HOWTO.md).
 - `content/` — game content (per-class/subclass features, species, feats, items) used by the builders
 - `content/spells/`, `content/classes/warlock/invocations/`, `content/tool_proficiencies/` — game data (spells, eldritch invocations, tools)
 - `combat/` — turn-based combat simulator (Qt UI) and monster stat blocks
-- `scrapers/` — scripts that pull spell/subclass/monster data from external wikis into the JSON files under `content/spells/` and `combat/`
+- `tools/scrapers/` — scripts that pull spell/subclass/monster data from external wikis into the JSON files under `content/spells/` and `combat/`
 - `Output/` — generated character sheets (HTML)
 
 ## License

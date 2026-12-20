@@ -1,5 +1,5 @@
 # Every dice text the code held on 2026-11-30 (string literals in .py
-# files outside .claude/ and scrapers/), for tests/core/test_dice.py's round
+# files outside .claude/ and tools/scrapers/), for tests/core/test_dice.py's round
 # trip. One per line, written with repr() so leading/trailing spaces show.
 # Left out: '1d100' (a table heading) and '2d0' (a test's bad input).
 '  1d20'

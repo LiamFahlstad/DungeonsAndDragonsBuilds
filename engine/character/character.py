@@ -280,7 +280,7 @@ class Character:
     def extensions_of(self, feature: Feature) -> list[Feature]:
         """The extensions granted onto `feature`, by grant level, then name,
         then who granted them - never by the order they were granted in.
-        (The sheet orders them its own way: presentation/feature_order.py.)"""
+        (The sheet orders them its own way: sheets/feature_order.py.)"""
 
         def canonical_order(extension: Feature) -> tuple:
             stamp = self.stamp_of(extension)

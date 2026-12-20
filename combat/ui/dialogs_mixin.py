@@ -31,7 +31,7 @@ from engine.character.character import Character
 from combat_effects.combat_effect import EffectRoll
 from engine.items.weapon import AbstractWeapon
 from engine.creatures.combatants import DamageTypeEntry
-from presentation.creature_stat_blocks import feature_description
+from sheets.creature_stat_blocks import feature_description
 from engine.creatures.monster_abilities import (
     AttackAbility,
     MonsterAbility,

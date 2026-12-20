@@ -36,7 +36,7 @@ from engine.creatures.monster_abilities import (
     SpeciesTrait,
     Stonecunning,
 )
-from presentation.monster_sheet_writer import SheetCreatures, monster_sheet_html
+from sheets.monster_sheet_writer import SheetCreatures, monster_sheet_html
 from tests._paths import REPO_ROOT
 
 DWARF = CreatureSpecies(Species.DWARF, "Brom", use_article=False)

@@ -869,11 +869,11 @@ A rename only, never a merge of two files, so `git log --follow` and the
 test counts stay comparable. Notes, skills and agent prompts that name a
 test file by path are updated in the same commit.
 
-**12f. `Tools/` and the scrapers.**
+**12f. `Tools/` and the tools.scrapers.**
 
 - `Tools/scrape_monsters.py` scrapes aidedd.org like
-  `scrapers/aidedd_spell_scraper.py` beside it, and `scrapers/` holds every
-  other scraper. It becomes `scrapers/AideddMonsterScraper.py`, named like
+  `tools/scrapers/aidedd_spell_scraper.py` beside it, and `tools/scrapers/` holds every
+  other scraper. It becomes `tools/scrapers/AideddMonsterScraper.py`, named like
   its neighbours, and still writes `content/monsters/monsters_raw.json`. The
   `content-scraper` agent's description adds it.
 - `create_player_statistics_report.py` is the one report script that
@@ -919,7 +919,7 @@ when" commands still run, plus the moved scraper and report script start.
   An area of that plan waits for the step here that is moving its files.
 - **Where they stand.** The effects plan is down to content (Phase 4.3,
   spells and features: content files, not the UI), Phase 5 (sheet chips:
-  `presentation/`) and open questions Q63 and Q66. The arena plan's steps
+  `sheets/`) and open questions Q63 and Q66. The arena plan's steps
   1-28 are done, and what's left is Later items 11-14. So feature work
   has paused at a good moment for this plan.
 - **No two changes to the same file at once.** A refactor step and a

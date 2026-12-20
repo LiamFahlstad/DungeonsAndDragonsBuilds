@@ -43,7 +43,7 @@ from engine.character.character import Character
 from engine.spells.class_spell import ClassSpell
 from engine.creatures.combatants import CreatureForm, ExtendedCombatantData
 from engine.ledger.skills import DEFAULT_SKILL_ABILITIES
-from presentation.creature_stat_blocks import render_stat_block
+from sheets.creature_stat_blocks import render_stat_block
 
 from .new_combatant import AC_WITHOUT_SHIELD_KEY, stat_block_statistics
 from .step import Step

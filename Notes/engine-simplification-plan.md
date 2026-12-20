@@ -256,7 +256,7 @@ finds **415 errors**:
 | Template method | `Feature.get_description` and its sibling hooks, called by the presentation layer |
 | Strategy | `Formula` callables evaluated on read |
 | Layered architecture | section 2b, enforced by `tests/codebase/test_layering.py` |
-| Separation of domain and presentation | `model/` and `content/` describe; `presentation/` renders |
+| Separation of domain and presentation | `model/` and `content/` describe; `sheets/` renders |
 
 ### 2b. Folder structure and layers
 
@@ -288,7 +288,7 @@ model/
 
 content/          L7  concrete content only (features, classes, species, items, spells)
 builds/                    L8  CharacterBuilder, StartingEquipment, build files, Character Creator
-presentation/       (new)  L8  sheet writers, card renderers, CSS (from utils/ writers, Items/*/Writer.py, Feature cards)
+sheets/       (new)  L8  sheet writers, card renderers, CSS (from utils/ writers, Items/*/Writer.py, Feature cards)
 combat/                    L9  combat simulator and UI
 ```
 
@@ -403,7 +403,7 @@ Nothing in this plan relaxes it. What guarantees it, and what checks it:
 - **Extensions are declared and resolved by `ExtensionTree`; spells by
   `resolve_spells`.** Neither depends on grant order. Checked by
   `tests/presentation/test_order_invariance.py` and `tests/model/test_spell_grants.py`.
-- **The sheet sorts by a canonical key**, which moves to `presentation/` in
+- **The sheet sorts by a canonical key**, which moves to `sheets/` in
   Step 6. Checked by `test_grant_order_keeps_sheet`, plus the `-m slow`
   matrix.
 - **The `_apply_order` seam survives Step 11** as a keyword-only constructor
@@ -818,7 +818,7 @@ refers to the checks in section 4.
 ### Step 6: Presentation leaves the domain classes *(structure, byte-identical)* — done
 
 - **Result:**
-  - **`presentation/` holds every renderer.** All of these moved with
+  - **`sheets/` holds every renderer.** All of these moved with
     `git mv`, keeping history:
     - `CharacterSheetWriters.py`, `BuildGroupSheetWriter.py`,
       `CreatureStatBlocks.py` and `Html.py` (all from `utils/`; nothing below
@@ -826,18 +826,18 @@ refers to the checks in section 4.
     - `WeaponCards.py`, `ArmorCards.py`, `SpellCards.py` (the three content
       `Writer.py` files);
     - `SpellCompendium.py` (was `content/spells/SpellCompendiumGenerator.py`;
-      run it with `python -m presentation.spell_compendium`).
+      run it with `python -m sheets.spell_compendium`).
 
     `utils/` keeps only `StringUtils`, `TableUtils`, `DamageCalculator` and
     `ItemSheetSettings`.
-  - **`presentation/feature_cards.py`:** `feature_label`,
+  - **`sheets/feature_cards.py`:** `feature_label`,
     `render_feature_description`, `description_to_html`,
     `write_feature_card`, `write_extension_card`, the tag chips and
     `FEATURE_CARD_CSS`. `Feature` went from 900 lines to about 260: content
     hooks only.
   - **`GeneralFeat` and `EpicBoon` no longer override `_label_for`.** They set
     `labeled_by_class_level = True`.
-  - **`presentation/feature_order.py`:** `feature_sort_key` and
+  - **`sheets/feature_order.py`:** `feature_sort_key` and
     `ordered_extensions`. `Character.feature_sort_key` is gone, and with it the
     `getattr` on `skippable_in_concise`. `Character.extensions_of` keeps a
     canonical, order-free order (level, name, kind, `granted_by`); the "passive
@@ -849,7 +849,7 @@ refers to the checks in section 4.
     packages no longer re-export the writer functions; nothing imported them
     through the package.
   - **The text markers** (`[BOXES:`, `[RESET:`, `[CURRENT:`) moved to
-    `utils/string_utils.py`, which writes them. `presentation/html.py` imports
+    `utils/string_utils.py`, which writes them. `sheets/html.py` imports
     them from there, and `add_boxes`'s in-function import of `Html` is gone.
   - **Left allowlisted:** the 4 content files that build companion and
     wild-shape stat blocks (`format_creature_stat_block`) inside their
@@ -858,7 +858,7 @@ refers to the checks in section 4.
     content hook ("creatures this feature shows"). That's a follow-up.
   - **Docs:** agent docs (`dnd-builds-haiku`, `dnd-equipment`,
     `dnd-feature-summaries`), `builds/README.md`, `QUICKSTART.txt` and
-    `feature-application-model.md` point at `presentation/`.
+    `feature-application-model.md` point at `sheets/`.
   - **Verified:**
     - F: all 3585 pages are byte-identical to the Step 0 baseline dump.
     - A, B (3308 passed), E (1096 slow passed), D: 0 errors.
@@ -868,30 +868,30 @@ refers to the checks in section 4.
       tooltips show the right labels.
 
 - **Goal:** `model/` and `content/` describe a character. Only
-  `presentation/` renders one.
+  `sheets/` renders one.
 - **Changes:**
-  - **Create `presentation/`** and move into it:
+  - **Create `sheets/`** and move into it:
     - `utils/CharacterSheetWriters.py` (split by section, such as
-      `presentation/Sheet/Overview.py` and `Skills.py`, if that helps; at
+      `sheets/Sheet/Overview.py` and `Skills.py`, if that helps; at
       least the module moves), `utils/BuildGroupSheetWriter.py` and
       `utils/CreatureStatBlocks.py`;
     - `content/items/weapons/Writer.py` and `Items/Armor/Writer.py`;
     - `Spells/SpellFactory/Writer.py`, if it only renders.
   - **Feature cards.** These move out of `BaseFeatures.py` into
-    `presentation/feature_cards.py`: `label`, `_label_for`,
+    `sheets/feature_cards.py`: `label`, `_label_for`,
     `render_html_description`, `write_to_file`,
     `write_extension_card_to_file`, the tag HTML, `_description_to_html` and
     `FEATURE_CARD_CSS`. So do `FightingStyle.write_to_file` and
     `Invocation.write_to_file`, and the sheet order key
     (`Character.feature_sort_key`), which goes to
-    `presentation/feature_order.py`.
+    `sheets/feature_order.py`.
   - **`Feature` keeps only the content hooks:** `get_description`,
     `get_concise_description`, `get_table_description`,
     `get_resource_tiles`, `calculate_dc`, `number_of_uses`, `regained_on`,
     `target`, and the `uses`/`activation`/`usage_tags` data. The renderer calls
     them (template method).
   - **Split `utils/Html.py`.** Generic text-to-HTML helpers stay in `Utils`;
-    the sheet CSS and slot-box widgets move to `presentation/`.
+    the sheet CSS and slot-box widgets move to `sheets/`.
   - **Leftover errors disappear:** `Weapon.write_to_file`'s incompatible
     override is gone, and `getattr(feature, "skippable_in_concise")` becomes a
     plain attribute read.
@@ -1026,7 +1026,7 @@ refers to the checks in section 4.
     not a `Feature`. Its fields are `name`, `category`, `ability`,
     `utilize`, and `craftables` (item names).
     - The 38 tools stay in `content/tool_proficiencies/` as instances.
-    - The tool's card text moves to `presentation/`.
+    - The tool's card text moves to `sheets/`.
     - `make_item`'s `getattr(Items, ...)` becomes an explicit dict, from tool
       name to item class, in content.
     - First check that no tool is granted as a feature. Today tools reach the
@@ -1176,7 +1176,7 @@ refers to the checks in section 4.
     mutable, with no evaluation and no version, and `copy()` copies its lists
     and inventory. `SpellSource` moved here too. `Grants` wraps it
     (`Grants.sources`). `ClassBuilder`, `SpeciesBuilder`, `DruidBase` and
-    `scrapers/generate_class_handouts.py` write into it, and
+    `tools/scrapers/generate_class_handouts.py` write into it, and
     `CharacterBuilder.build()` returns `Character(sources)`.
   - **`Character(sources, *, apply_order=in_given_order)`** is a plain class:
     - it keeps its own copy of the sources, and `character.sources` returns
@@ -1449,7 +1449,7 @@ refers to the checks in section 4.
 
 - **Result:** not done. Its premise - that `origin` repeats what the stamp
   knows - only holds for a feature on a built character. The class handouts
-  (`scrapers/generate_class_handouts.py`) create every feature class on its own,
+  (`tools/scrapers/generate_class_handouts.py`) create every feature class on its own,
   with no stamp, and read `origin` for each card's label and to find the level
   it sorts the handout by. Deleting the `origin` strings would break every
   handout. Doing this step first needs the handouts to take each feature's
@@ -1476,7 +1476,7 @@ refers to the checks in section 4.
 
 - **Result:**
   - **Root `pyrightconfig.json`** (standard mode). `typecheck.sh` uses it, and
-    `pyright-model.json` is deleted. Excluded: `scrapers/` and
+    `pyright-model.json` is deleted. Excluded: `tools/scrapers/` and
     `tools/monsters/scrape_monsters.py` (hand-run scrapers whose BeautifulSoup
     lookups the stubs type as Optional at every step) and generated scratch
     output.
@@ -1560,9 +1560,9 @@ refers to the checks in section 4.
     classes.
   - **`Notes/model-refactor-plan.md`** is marked superseded.
   - **Not done:** `LAYER_ALLOWLIST` still has the 4 content files that render
-    creature stat blocks (`presentation.creature_stat_blocks`) in their
+    creature stat blocks (`sheets.creature_stat_blocks`) in their
     descriptions. Emptying it means moving that rendering into
-    `presentation/`, which is a code change, not a docs pass.
+    `sheets/`, which is a code change, not a docs pass.
   - **Open question:** `content/temp.plan.md` is stale (it predates
     both plans). Delete it?
 

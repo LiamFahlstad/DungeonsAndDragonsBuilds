@@ -70,7 +70,7 @@ self.consume_item(Items.Arrow, 1)
 
 ## Item pricing/display
 
-Every `Item` (`engine/items/item.py`) has `.value: Optional[float]` (GP, `None` = unpriced), `.category: ItemCategory`, `.rarity: ItemRarity`, `get_value_display()`, and `get_sell_value_display()` (`value * SELL_VALUE_RATE`, currently 0.65). The writer (`presentation/character_sheet_writers.py`, `_build_item_sections`/`_item_type_rarity_value`) renders one Armor/Weapons/Other-items table per entry, sorted by `(category.value, name)`, with Type/Rarity/Value/Sell Value columns; stacked items show `N x price`, not a pre-multiplied total. `_acquisition_tag` shows "Paid: X GP" / "Found" chips on every item **except** in the Starting Equipment entry (that cost is already reflected in Starting Gold, not tracked per item) — the check is `entry is starting_equipment_entry` (passed as a plain parameter down from `Character`), never a label string match.
+Every `Item` (`engine/items/item.py`) has `.value: Optional[float]` (GP, `None` = unpriced), `.category: ItemCategory`, `.rarity: ItemRarity`, `get_value_display()`, and `get_sell_value_display()` (`value * SELL_VALUE_RATE`, currently 0.65). The writer (`sheets/character_sheet_writers.py`, `_build_item_sections`/`_item_type_rarity_value`) renders one Armor/Weapons/Other-items table per entry, sorted by `(category.value, name)`, with Type/Rarity/Value/Sell Value columns; stacked items show `N x price`, not a pre-multiplied total. `_acquisition_tag` shows "Paid: X GP" / "Found" chips on every item **except** in the Starting Equipment entry (that cost is already reflected in Starting Gold, not tracked per item) — the check is `entry is starting_equipment_entry` (passed as a plain parameter down from `Character`), never a label string match.
 
 **Item improvements.** `ItemImprovement` is `Generic[ItemT]` (contravariant, bound `Item`) and lives in `engine/items/item.py`. The generic ones (`SetItemName`, `AddItemDescription`, `SetItemDescription`, `SetItemValue`, `SetItemHomebrew`, `Reskin`) are `ItemImprovement[Item]` in `engine/items/item_improvements.py`. Weapon-only ones subclass `WeaponImprovement` (`ItemImprovement[AbstractWeapon]`), armor-only ones `ArmorImprovement` (`ItemImprovement[AbstractArmor]`). `AbstractWeapon`/`AbstractArmor.__init__` call `Item.__init__` first, then `base_stats()`, then the improvements, and set `slots` last.
 
@@ -85,7 +85,7 @@ python run_character_creator.py                          # all builds
 python -c "
 from rules.abilities import SkillConfig
 from builds.characters.y2024_artificer_cartographer_obmar_stalskagg import Y2024ArtificerCartographerObmarStalskaggCharacterBuilder
-from presentation.character_sheet_writers import HtmlCharacterSheetWriter
+from sheets.character_sheet_writers import HtmlCharacterSheetWriter
 HtmlCharacterSheetWriter().write_character_sheet(Y2024ArtificerCartographerObmarStalskaggCharacterBuilder().build(), skill_config=SkillConfig.DEFAULT)
 "
 ```

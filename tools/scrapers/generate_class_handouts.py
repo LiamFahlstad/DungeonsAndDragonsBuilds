@@ -4,7 +4,7 @@ subclasses: flavor text (from SourceTexts), a hand-written mechanical summary,
 and every class/subclass feature (pulled live from the Feature classes so it
 never drifts from the actual character-sheet code).
 
-Run: python -m scrapers.generate_class_handouts
+Run: python -m tools.scrapers.generate_class_handouts
 Output: Output/ClassHandouts/index.html + one file per class.
 """
 
@@ -18,7 +18,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import Optional
 
-REPO = Path(__file__).resolve().parent.parent
+REPO = Path(__file__).resolve().parents[2]
 
 import content.classes as Classes
 from engine.features.feature import Feature
@@ -28,8 +28,8 @@ from engine.character.ability_scores import AbilityScores
 from engine.character.character import Character
 from engine.character.character_sources import CharacterSources
 from engine.character.class_levels import ClassLevels
-from presentation import html
-from presentation.feature_cards import FEATURE_CARD_CSS, write_feature_card
+from sheets import html
+from sheets.feature_cards import FEATURE_CARD_CSS, write_feature_card
 
 CLASS_TEXT_DIR = REPO / "SourceTexts" / "ClassTexts"
 SUBCLASS_TEXT_DIR_2024 = REPO / "SourceTexts" / "SubclassTexts2024"

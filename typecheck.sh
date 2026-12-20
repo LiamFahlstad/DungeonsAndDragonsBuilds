@@ -4,7 +4,7 @@
 # Usage: ./typecheck.sh            # the whole repo
 #        ./typecheck.sh Model      # one folder
 #
-# Excluded (see pyrightconfig.json): web scrapers run by hand (scrapers/,
+# Excluded (see pyrightconfig.json): web scrapers run by hand (tools/scrapers/,
 # tools/monsters/scrape_monsters.py), whose BeautifulSoup lookups the stubs type
 # as Optional at every step, and generated scratch output. Install the
 # checker with: pip install pyright

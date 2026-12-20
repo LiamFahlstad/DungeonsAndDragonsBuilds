@@ -1446,7 +1446,7 @@ the combat-effects skill's `effects.py`, and four test files.
 **Baseline commit:** `13aabd8a`. **Claimed** 2026-12-13: no uncommitted
 work in these files. The UI plan touches `Tools/` in two steps, both open:
 its 11f (where the reports are written, after its Q15) and its 12f (it
-moves `scrape_monsters.py` to `scrapers/` and renames
+moves `scrape_monsters.py` to `tools/scrapers/` and renames
 `create_player_statistics_report.py`). This area changes neither path nor
 output location.
 
@@ -1492,7 +1492,7 @@ Lines as of `13aabd8a`.
 Not in scope (and why):
 - **`scrape_monsters.py`**: it reads a web site, and there is no saved page
   to check a change against offline. The UI plan's 12f moves it to
-  `scrapers/`, and its cleanup goes with the scrapers' (the
+  `tools/scrapers/`, and its cleanup goes with the scrapers' (the
   `content-scraper` agent's), as does its unused `DAMAGE_TYPES` set.
 - **Where the reports are written** (the UI plan's 11f, Q15) and **the
   scripts' names** (its 12f).
@@ -2435,7 +2435,7 @@ Not in scope (and why): ...
   `monster_score.py`, `monster_cr_compare.py`, both reports and the
   balance-monster skill share. Its one table of attributes (Step 2) is the
   center of the cleanup. `scrape_monsters.py` is left out: it is
-  network-bound, and the UI plan's 12f moves it to `scrapers/`. The
+  network-bound, and the UI plan's 12f moves it to `tools/scrapers/`. The
   snapshot reads only outputs (CLI text, HTML, generated code), so it
   needs no lookup by home across the moves, as Effects' and Arena's did.
 - 2026-12-13, R37: the loose modules' area closed. Its review found that

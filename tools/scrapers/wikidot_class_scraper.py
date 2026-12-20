@@ -3,8 +3,8 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup
 
-from scrapers.scraper_tools import fetch_all, get_page, report_failures
-from scrapers.wikidot_page_renderer import render_content_lines
+from tools.scrapers.scraper_tools import fetch_all, get_page, report_failures
+from tools.scrapers.wikidot_page_renderer import render_content_lines
 
 BASE_URL = "https://dnd2024.wikidot.com/"
 
@@ -116,7 +116,7 @@ DEFAULT_PAGES = [
     "wizard:main",
 ]
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parents[2]
 OUTPUT_DIR = REPO_ROOT / "SourceTexts" / "ClassTexts"
 
 

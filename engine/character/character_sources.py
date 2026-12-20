@@ -50,7 +50,7 @@ class CharacterSources:
 
     # Every feature granted, plain or as an extension, each with its stamp.
     # Their order decides nothing: the sheet sorts them
-    # (presentation/feature_order.py), and no stat depends on it.
+    # (sheets/feature_order.py), and no stat depends on it.
     feature_grants: list[FeatureGrant] = attr.Factory(list)
     invocations: list[str] = attr.Factory(list)
     # Every spell and cantrip granted, and every declared replacement - see

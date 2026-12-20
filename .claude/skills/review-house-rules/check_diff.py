@@ -254,7 +254,7 @@ def main() -> int:
                 "rules/",
                 "content/",
                 "builds/",
-                "presentation/",
+                "sheets/",
             )
         )
         for p in changed

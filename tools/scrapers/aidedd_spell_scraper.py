@@ -4,7 +4,7 @@ from typing import TextIO
 
 from bs4 import BeautifulSoup
 
-from scrapers.scraper_tools import (
+from tools.scrapers.scraper_tools import (
     element_text,
     fetch_all,
     get_page,
@@ -168,7 +168,7 @@ def fetch_spell(spell_name: str) -> tuple[str, dict]:
 
 
 def _candidate_names() -> list[str]:
-    """Union of spell names known from the dnd2024 and dnd5e wikidot scrapers.
+    """Union of spell names known from the dnd2024 and dnd5e wikidot tools.scrapers.
 
     aidedd.org has no browsable spell index, so we reuse the names already
     discovered by the other two sources as our candidate list.

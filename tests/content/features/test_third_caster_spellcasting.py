@@ -58,7 +58,7 @@ def test_track_runs_from_level_3_to_20():
 
 
 def test_track_merges_runs_of_the_same_value_into_one_cell():
-    from presentation.feature_cards import improved_description_to_html
+    from sheets.feature_cards import improved_description_to_html
 
     html = improved_description_to_html([spellcasting_table("Fighter")])
     # 1st slots: 2 at level 3, 3 at levels 4-6, 4 from level 7 to 20.

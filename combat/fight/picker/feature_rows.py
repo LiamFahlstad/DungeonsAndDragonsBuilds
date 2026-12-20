@@ -7,7 +7,7 @@ from engine.features.combat_adjustments import EffectSource, adjusted
 from combat_effects.combat_effect import CombatEffect, EffectRoll
 from engine.character.character import Character
 from engine.features.feature import Feature
-from presentation.creature_stat_blocks import feature_description
+from sheets.creature_stat_blocks import feature_description
 
 from ..saves import EffectOption, known_save_dc, known_spell_attack_bonus, OptionKind
 from .costs import casting_time_cost, feature_action_cost

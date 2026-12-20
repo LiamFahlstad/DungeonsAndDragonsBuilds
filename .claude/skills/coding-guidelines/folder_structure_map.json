@@ -641,6 +641,14 @@
         "combat/tools/scrape_monsters.py": "tools/monsters/scrape_monsters.py"
       },
       "names": {}
+    },
+    "9": {
+      "moves": {
+        "presentation": "sheets",
+        "utils/item_sheet_settings.py": "sheets/item_sheet_settings.py",
+        "scrapers": "tools/scrapers"
+      },
+      "names": {}
     }
   },
   "done": [
@@ -659,6 +667,7 @@
     "7",
     "8a",
     "8b",
-    "8c"
+    "8c",
+    "9"
   ]
 }

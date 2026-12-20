@@ -227,10 +227,7 @@ def creator(args, out: Path) -> None:
 
 def sheet(args, out: Path) -> None:
     from rules.abilities import SkillConfig
-    from presentation.character_sheet_writers import (
-        HtmlCharacterSheetWriter,
-        get_output_folder,
-    )
+    from sheets.character_sheet_writers import HtmlCharacterSheetWriter, get_output_folder
     from run_character_creator import BuildSelector, ExampleSelector
 
     builds = {**BuildSelector.builds(), **ExampleSelector.builds()}

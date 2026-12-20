@@ -140,7 +140,7 @@ Rendering check pattern (only needed once per task, not per file):
 python -c "
 from rules.abilities import SkillConfig
 from builds.characters.<SomeBuildModule> import <SomeBuildClass>
-from presentation.character_sheet_writers import HtmlCharacterSheetWriter
+from sheets.character_sheet_writers import HtmlCharacterSheetWriter
 HtmlCharacterSheetWriter().write_character_sheet(<SomeBuildClass>().build(), skill_config=SkillConfig.DEFAULT)
 "
 ```

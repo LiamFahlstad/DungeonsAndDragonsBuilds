@@ -31,7 +31,7 @@ A feature whose source text has stat blocks returns their creatures from
 Feature.stat_blocks() too: get_description() stays plain text, and the sheet
 draws the stat blocks after it.
 
-This module only holds the structure; presentation/feature_cards.py renders
+This module only holds the structure; sheets/feature_cards.py renders
 it.
 
 Spells use the same blocks, in each spell class's improved_description

@@ -2,8 +2,8 @@ from typing import Optional, TextIO
 
 from rules.dice import DiceRollCondition
 from engine.character.character import Character
-from presentation import html
-from utils import item_sheet_settings
+from sheets import html
+from sheets import item_sheet_settings
 
 from engine.items.weapon import (
     HIT_TABLE_ACS,

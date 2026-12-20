@@ -110,7 +110,7 @@ class FeatureUses:
     @property
     def regain_all_on(self) -> str | None:
         """regain_all as card text ("long rest"), for the reset label under
-        the use boxes (presentation/html.py's render_slot_boxes)."""
+        the use boxes (sheets/html.py's render_slot_boxes)."""
         if self.regain_all is None:
             return None
         return self.cadence_label or self.regain_all.label
@@ -317,7 +317,7 @@ class Feature(Effect):
 
     # True for a feat or boon taken at an Ability Score Improvement level: its
     # card is labeled with that level ("Fighter Level 8"), since its own
-    # origin only says when it's available (see presentation/feature_cards.py).
+    # origin only says when it's available (see sheets/feature_cards.py).
     labeled_by_class_level = False
 
     # Why a feature whose rules text has a Trigger ("Trigger": "You fall")

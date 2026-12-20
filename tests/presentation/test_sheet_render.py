@@ -28,9 +28,9 @@ import pytest
 
 from engine.character.character import Character
 from engine.features.feature import Feature
-from presentation.character_sheet_writers import get_output_folder
+from sheets.character_sheet_writers import get_output_folder
 from engine.features.feature_labels import feature_label
-from presentation.feature_cards import render_feature_description
+from sheets.feature_cards import render_feature_description
 from tests._snapshot_helpers import BUILD_PARAMS, CapturingSheetWriter, build
 
 CHARACTER_PAGE = "character.html"
@@ -197,7 +197,7 @@ def has_card(feature: Feature, character: Character) -> bool:
     """A feature with no description (a bookkeeping one such as "Fighter
     Proficiencies") gets no card: write_character_sheet keeps only the
     features render_feature_description gives a body
-    (presentation/character_sheet_writers.py, `text_features`), and
+    (sheets/character_sheet_writers.py, `text_features`), and
     write_feature_card skips the rest."""
     return render_feature_description(feature, character) is not None
 

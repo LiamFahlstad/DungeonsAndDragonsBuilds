@@ -75,7 +75,7 @@ authors writing it (Decision D1).
 
 ### Places that compare or test dice as text
 
-13 lines in `model/`, `combat/`, `content/` and `presentation/`,
+13 lines in `model/`, `combat/`, `content/` and `sheets/`,
 such as `roll.dice != "0"` ([weapon_rows.py:172](../combat/fight/weapon_rows.py#L172))
 and `if gain.upcast`. These are the silent-failure risk: after the change,
 `Dice == "0"` would just be `False`. See Risks.
@@ -504,7 +504,7 @@ Done 2026-12-02, in the main session (no agent). What it did:
 ### 8. Docs
 
 Done 2026-12-02. No new guard test (D8). The grep for `split("d")`,
-`"d" in` and `"d" not in` outside `rules/dice.py` and `scrapers/` finds
+`"d" in` and `"d" not in` outside `rules/dice.py` and `tools/scrapers/` finds
 nothing. The `combat-effects` skill's "Where they live" says dice may be
 written as text and computed dice are `Dice(count, die)` with `+`, and
 `CLAUDE.md`'s Project rules say amounts are `Dice`.
@@ -518,7 +518,7 @@ it up to be proper."
 **How it was checked.** Greps for dice regexes (`\d+d\d+`), f-strings
 that build dice (`{n}d6`, `{dice} + {mod}`), `Dice.parse`, `Dice.coerce`,
 `str(...)` of an amount, `str`-typed fields named like dice, hand-rolled
-`randint` and hand-written averages, outside `scrapers/`, `SourceTexts/`
+`randint` and hand-written averages, outside `tools/scrapers/`, `SourceTexts/`
 and `tests/`. Then an AST scan (a scratch script, not kept) of every call
 to a dice-taking constructor (`CombatDamage`, `CombatHitPoints`,
 `HitPointMaximum`, `D20Bonus`, `ExtraDamage*`, `DamageRoll`, `AddDamage`,

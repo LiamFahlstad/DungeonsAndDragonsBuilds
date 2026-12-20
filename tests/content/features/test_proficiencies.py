@@ -39,7 +39,7 @@ from rules.armor import ArmorType
 from rules.classes import CharacterClass
 from rules.dice import DiceRollCondition
 from run_character_creator import BuildSelector, ExampleSelector
-from presentation.character_sheet_writers import HtmlCharacterSheetWriter
+from sheets.character_sheet_writers import HtmlCharacterSheetWriter
 from engine.character.character import Character
 from tests._paths import REPO_ROOT
 
