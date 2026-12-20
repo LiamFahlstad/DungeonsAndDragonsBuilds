@@ -518,6 +518,30 @@ is fine for absolute imports but worth a look in the report.
   `test-bughunter`) and their skills name new files by the rule. The tool
   rewrites their examples in Step 3, but check them by hand.
 
+**Done 2026-12-20.**
+
+- The guidelines' rule (Repo conventions) is the convention above: PEP 8
+  for every module and package folder, an acronym one word, classes
+  PascalCase, folders without Python not covered.
+- `tests/codebase/test_module_names.py` checks every `.py` file's name and
+  every folder above one, outside `.claude/`, `.git/`, `Output/`, virtual
+  environments and `__pycache__/`. In `.claude/` it checks only the skills'
+  scripts: Claude Code names the skill and agent folders (kebab-case). Its
+  message points to `rename_modules.py make-map --update` and `apply`. It
+  passes on the tree: no file broke the rule after Step 3. A stray
+  `combat/BadPkg/SomeModule.py` failed both checks.
+- Agents and skills, checked by hand: placeholders that still read as
+  PascalCase (`subclasses_2024/<Class>*.py`, `<Class><Name>.py`,
+  `spell_classes/<Level>.py`) now give the snake_case shape
+  (`<class>_*.py`, `<class>_<subclass>.py`, `<level>.py`). The
+  character-creator-gui agent still ran `builds/CharacterCreatorUI.py` and
+  loaded `OptimizedBarbarianBerserker.py`, both long gone: it now runs
+  `run_character_creator_ui.py` on a build that exists and imports
+  `code_gen`. content-scraper named `SpellClassConverter.class_name()` and
+  `Lists.CLERIC`. The guidelines' `Run*.py` is `run_*.py`. Old names in
+  sentences that tell history (`MonsterAbilities.py` became a package, the
+  deleted `SpellGenerator.py`) stay.
+
 ## Order and verification
 
 Steps 1-4 in order, each step while no agent is editing code. Each commit is
@@ -533,7 +557,7 @@ rename shows first.
 - [x] Step 1. A rename tool (2026-12-19)
 - [x] Step 2. No code reads a file name as data (2026-12-20)
 - [x] Step 3. One area at a time: its folders and modules (all areas done 2026-12-20)
-- [ ] Step 4. Keep it that way
+- [x] Step 4. Keep it that way (2026-12-20)
 
 ## Decisions
 

@@ -12,7 +12,7 @@ What the repo tracks for 2024, and where the wiki lists it:
 | Category | Wiki index | Group comes from | Local code / source text |
 |---|---|---|---|
 | classes | `class:all` | tab (`General`) | `character_content/classes/base_classes/<class>_base.py` / `SourceTexts/ClassTexts/<class>.txt` |
-| subclasses | `system:page-tags/tag/subclass` (every page tagged *subclass*; `scrapers/wikidot_subclass_scraper_2024.py` scrapes them one by one) | the page's own `Source:` line | `character_content/classes/subclasses_2024/<Class><Name>.py` / `SourceTexts/SubclassTexts2024/<slug>.txt` |
+| subclasses | `system:page-tags/tag/subclass` (every page tagged *subclass*; `scrapers/wikidot_subclass_scraper_2024.py` scrapes them one by one) | the page's own `Source:` line | `character_content/classes/subclasses_2024/<class>_<subclass>.py` / `SourceTexts/SubclassTexts2024/<slug>.txt` |
 | species | `species:all` | tab (Common, Eberron, Lorwyn, Ravenloft, Exotic) | `character_content/species/<name>.py` / a line in `character_content/species/species.txt` |
 | feats | `feat:all` | section and tab (`General Feats / Faerun`, `Dragonmark Feats / Dragonmarks`) | a `class <Name>(` under `character_content/features/` / a line in `origin_feats.txt` or `general_feats.txt` |
 | spells | `spell:all` (tabbed by level, stored as `level`) | the page's own `Source:` line | the name is a key in `character_content/spells/spells_dnd2024.json` (spells are data, so that is `have`) |

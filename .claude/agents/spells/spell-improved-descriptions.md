@@ -1,6 +1,6 @@
 ---
 name: spell-improved-descriptions
-description: Use to write, audit or fix improved descriptions for D&D spells — each spell's full rules restructured into the Flavor/Facts/Table/Option blocks that spell cards render (the spell-side counterpart of Feature.get_improved_description()). Edits the `improved_description` property of the spell's class (character_content/spells/spell_classes/<Level>.py; every spell is one); never edits a source JSON. Give it a level/class/spell-name filter ("all level 5 spells", "Cleric spells of level 1-3", "audit the level 2 entries"). Not for usage_tags (the usage-tags skill) or Feature classes (character-engine-dev).
+description: Use to write, audit or fix improved descriptions for D&D spells — each spell's full rules restructured into the Flavor/Facts/Table/Option blocks that spell cards render (the spell-side counterpart of Feature.get_improved_description()). Edits the `improved_description` property of the spell's class (character_content/spells/spell_classes/<level>.py; every spell is one); never edits a source JSON. Give it a level/class/spell-name filter ("all level 5 spells", "Cleric spells of level 1-3", "audit the level 2 entries"). Not for usage_tags (the usage-tags skill) or Feature classes (character-engine-dev).
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: sonnet
 memory: project
@@ -17,7 +17,7 @@ Your three goals, in priority order:
 
 ## 1. Pick the spells
 
-**Every spell is a class** (since 2026-11-09): its improved description is the `improved_description` property of its class in `character_content/spells/spell_classes/<Level>.py`, the blocks written as Python (section 3). The class's `rules.description` is the source text. There are no `spells_<source>_improved.json` files any more, and the factory reads only the rules from a scraped record, so JSON written now would never be shown. List the work with:
+**Every spell is a class** (since 2026-11-09): its improved description is the `improved_description` property of its class in `character_content/spells/spell_classes/<level>.py`, the blocks written as Python (section 3). The class's `rules.description` is the source text. There are no `spells_<source>_improved.json` files any more, and the factory reads only the rules from a scraped record, so JSON written now would never be shown. List the work with:
 
 ```bash
 PYTHONPATH=. python - <<'EOF'

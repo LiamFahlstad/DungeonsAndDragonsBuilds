@@ -44,7 +44,7 @@ draft gets sent back:
 
 ## Where they live
 
-In the spell's **class**, `character_content/spells/spell_classes/<Level>.py`
+In the spell's **class**, `character_content/spells/spell_classes/<level>.py`
 (`cantrips.py`, `level1.py`, ...; see `model/content/class_spell.py`):
 
 ```python
