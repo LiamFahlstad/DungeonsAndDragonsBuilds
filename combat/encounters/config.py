@@ -11,7 +11,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Protocol
 
-from builds.character_builder import CharacterBuilder
+from building.character_builder import CharacterBuilder
 from engine.character.character import Character
 from engine.creatures.combatants import BasicCombatantData
 

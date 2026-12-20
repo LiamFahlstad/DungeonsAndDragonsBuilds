@@ -1,5 +1,5 @@
 """The text the Character Creator shows under a picked feat, item, weapon or
-fighting style (builds/character_creator/ui.py, _describe_instance;
+fighting style (character_creator/ui.py, _describe_instance;
 Notes/getattr-cleanup-plan.md Phase 5): one typed branch per kind, each
 described against a character with nothing chosen yet."""
 
@@ -7,7 +7,7 @@ import os
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from builds.character_creator.ui import _describe_instance  # noqa: E402
+from character_creator.ui import _describe_instance  # noqa: E402
 from content.classes.barbarian.barbarian_features import Rage
 from content.feats.fighting_styles import Archery  # noqa: E402
 from content.classes.paladin.subclasses_2014.paladin_watchers import WatchersWill

@@ -1,7 +1,7 @@
 """Every regex in the code that runs as the app does (combat/ outside
 combat/tools/, engine/, combat_effects/, presentation/, content/, rules/, utils/,
-builds/), with why it's there (Notes/explicit-attributes-plan.md, guard
-test G, widened in 6.4).
+building/, builds/, character_creator/), with why it's there
+(Notes/explicit-attributes-plan.md, guard test G, widened in 6.4).
 
 A rule the program acts on should be a field, not read back out of rules
 text at runtime. The test finds every `re.` call by the module constant or
@@ -35,7 +35,9 @@ FOLDERS = (
     "rules",
     "combat_effects",
     "utils",
+    "building",
     "builds",
+    "character_creator",
 )
 SKIPPED = ("combat/tools/",)
 
@@ -85,7 +87,7 @@ TEXT_READERS: dict[tuple[str, str], str] = {
     ("rules/dice.py", "_TERM"): "input",
     ("rules/dice.py", "Dice.parse"): "input",
     # A new build's file name, from the character name the user types.
-    ("builds/character_creator/model.py", "default_file_name"): "input",
+    ("character_creator/build_spec.py", "default_file_name"): "input",
     ("combat/combat_ui_qt/trigger_prompt.py", "TriggerPrompt.choice"): "input",
     # Our own log and display strings
     ("combat/combat_ui_qt/arena_view.py", "token_label"): "log",

@@ -1,6 +1,6 @@
 """Build for Thomas, a level 3 College of Glamour Bard (Human, Entertainer)."""
 
-from builds.character_builder import CharacterBuilder
+from building.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.bard.bard import BardLevel1, BardLevel2, BardLevel3
 from content.classes.class_builder import StarterClassBuilder

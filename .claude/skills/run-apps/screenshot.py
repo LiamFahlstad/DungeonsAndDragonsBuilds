@@ -39,7 +39,7 @@ if os.name == "nt":
 
 def qt_app():
     """The QApplication, with blocking dialogs patched out. Create it before importing an app's
-    UI module: builds.character_creator.ui makes Qt objects at import time, and without a
+    UI module: character_creator.ui makes Qt objects at import time, and without a
     QApplication the process dies silently."""
     from PyQt6.QtWidgets import QApplication, QDialog, QMessageBox
 
@@ -198,7 +198,7 @@ def creator(args, out: Path) -> None:
     app = qt_app()
     from PyQt6.QtWidgets import QTabWidget
 
-    from builds.character_creator.ui import CreatorApp, build_stylesheet
+    from character_creator.ui import CreatorApp, build_stylesheet
 
     app.setStyleSheet(build_stylesheet())
     window = CreatorApp()

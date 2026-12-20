@@ -1,6 +1,6 @@
 """Example build: Druid Circle of Vermin. A swarm-familiar controller who lets her rats harry enemies while she shapes the battlefield."""
 
-from builds.character_builder import CharacterBuilder
+from building.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
 from content.classes.druid.druid import (

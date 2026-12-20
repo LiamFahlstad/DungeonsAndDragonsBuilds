@@ -291,7 +291,7 @@ Rules of thumb:
   - Codemod the pattern `x = data.get_features_by_type(P)[0]` … `x.extend_feature(C())` to `data.add_feature(C(), extends=P)` across the 221 lookups, one class file per commit batch. Convert the remaining `extend_feature` calls on a local instance to `extends=instance`.
   - Other changes to a granted feature become grants too. Grep for method calls on a looked-up feature other than `extend_feature`; today that is `ChannelDivinity.add_spell("Abjure Foes")` (`PaladinBase.py:145`). Make each one an extension feature, or pass it to the parent's constructor, so that 2b's "a feature is never changed after it is granted" holds.
   - Delete `_feature_extensions`, `note_feature_extended`, `Feature.extensions`, `Feature.extend_feature`, and `get_features_by_type` if nothing reads it any more. Delete `Character.remove_features` if nothing outside the tests uses it, since removal is order-dependent too. `BaseFeatures.py` no longer needs `engine.character.character` at runtime, except for the `get_description(character)` annotation, which is a one-way dependency (L5 → L4).
-  - Check `builds/character_creator/` codegen for any `extend_feature` or `get_features_by_type` it emits.
+  - Check `character_creator/` codegen for any `extend_feature` or `get_features_by_type` it emits.
   - Update `.claude/agents/dnd-feature-extender.md` and `dnd-builds.md` for the new API.
 - **Tests:** grant the child before the parent and get the same sheet; the error cases for a missing or ambiguous parent; an optional extension without its parent is dropped; one feature instance granted to two characters doesn't share extensions.
 - **Verify:** A, B, C, D, plus `-m slow`. The goldens must not move.
@@ -466,7 +466,7 @@ python run_character_creator.py
 | 10, 11 | Small, but they change output or docs | Direct |
 
 - **`StatView` creep.** Every member is something a formula may read. Keep the Protocol minimal: answers and sources only, never parts. Never let `Effects` implement it (Step 3 test).
-- **Consumers outside CharacterContent.** Before Steps 5–9, grep `combat/`, `utils/` and `builds/character_creator/` (codegen writes calls like `add_feature` into build files) for the names being changed.
+- **Consumers outside CharacterContent.** Before Steps 5–9, grep `combat/`, `utils/` and `character_creator/` (codegen writes calls like `add_feature` into build files) for the names being changed.
 - **Codemods** must skip `.claude/worktrees`, and are followed by `black` (`format.sh`).
 - **Snapshot coverage** only proves the existing builds. The per-part permutation tests (Step 2) and the extension and spell order tests (Steps 8–9) cover content that no build exercises.
 - **Test runtime.** Pages are captured in memory (`HtmlCharacterSheetWriter._open_page`, overridden in `tests/_snapshot_helpers.py`): on Windows, reading a freshly written page back cost ~13 ms per file, because the antivirus scans it, and that was ~85% of the render time. The default suite takes ~45 s and the `slow` order matrix ~80 s.

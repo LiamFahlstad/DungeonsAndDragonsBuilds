@@ -9,8 +9,8 @@ string or reported as a warning.
 import ast
 from pathlib import Path
 
-from builds.character_creator import registry as registry_module
-from builds.character_creator.model import BuildSpec
+from character_creator import registry as registry_module
+from character_creator.build_spec import BuildSpec
 
 
 class LoadError(Exception):

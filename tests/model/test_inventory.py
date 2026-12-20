@@ -1,5 +1,5 @@
 """
-engine/character/inventory.py and builds/starting_equipment.py: starting gear,
+engine/character/inventory.py and building/starting_equipment.py: starting gear,
 starting/current gold, adventuring gear, dropping and consuming items.
 """
 
@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 
-from builds.starting_equipment import set_starting_equipment
+from building.starting_equipment import set_starting_equipment
 from engine.character.inventory import Bought, Inventory
 from content.items import armor, gear, packs, weapons
 from rules.classes import CharacterClass

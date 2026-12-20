@@ -26,7 +26,7 @@ Putting a `tests/` folder inside each code folder (`combat/arena/tests/`) was
 considered and rejected (Decision 1):
 
 1. **The Character Creator would import the tests as content.**
-   `builds/character_creator/registry.py` (about line 537) imports every `.py`
+   `character_creator/registry.py` (about line 537) imports every `.py`
    under `content/features/` and maps every class in it by name.
    `tests/test_improved_descriptions_render.py` walks the same folder.
 2. **The shared helpers need one home.** 83 test files import
@@ -54,7 +54,7 @@ tests/
     items/           content/items
     species/         content/species
   builds/            builds/: every build, the builder
-  creator/           builds/character_creator/
+  creator/           character_creator/
   presentation/      presentation/: sheets, cards, monster sheet
   combat/
     arena/           combat/arena/

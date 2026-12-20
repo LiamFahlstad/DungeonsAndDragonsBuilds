@@ -1,6 +1,6 @@
 """Example build: Druid Circle of the Moon. Adapted from an optimized reference build to demonstrate this subclass."""
 
-from builds.character_builder import CharacterBuilder
+from building.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
 from content.classes.druid.druid import (

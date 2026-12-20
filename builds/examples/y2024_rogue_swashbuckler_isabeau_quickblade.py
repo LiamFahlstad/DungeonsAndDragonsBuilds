@@ -2,7 +2,7 @@
 level 17 so every Swashbuckler feature (Fancy Footwork, Rakish Audacity,
 Panache, Dashing Strikes, Master Duelist) shows up on the sheet."""
 
-from builds.character_builder import CharacterBuilder
+from building.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
 from content.classes.rogue.rogue import (

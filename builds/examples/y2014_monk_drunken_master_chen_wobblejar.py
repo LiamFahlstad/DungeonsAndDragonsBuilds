@@ -1,6 +1,6 @@
 """Example build: Monk Way of the Drunken Master (2014 edition). Demonstrates this unpredictable, mobile subclass."""
 
-from builds.character_builder import CharacterBuilder
+from building.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
 from content.classes.monk.monk import MonkLevel1, MonkLevel2, MonkLevel3

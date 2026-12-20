@@ -1,6 +1,6 @@
 ---
 name: character-creator-gui
-description: Use for any Character Creator UI task — the PyQt6 player build creator in builds/character_creator (editors, tabs, registry discovery, build-file codegen, build-file loading). Not for the combat UI (combat-simulator) or hand-written builds/features (character-engine-dev).
+description: Use for any Character Creator UI task — the PyQt6 player build creator in character_creator (editors, tabs, registry discovery, build-file codegen, build-file loading). Not for the combat UI (combat-simulator) or hand-written builds/features (character-engine-dev).
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: opus
 memory: project
@@ -23,14 +23,14 @@ You are an expert on the Character Creator UI in this codebase: a PyQt6 app that
 
 ```
 run_character_creator_ui.py                  — entry point (argparse, --load-build)
-  └─ builds/character_creator/ui.py           — CreatorApp (QMainWindow), all editors, QSS theme
+  └─ character_creator/ui.py           — CreatorApp (QMainWindow), all editors, QSS theme
        ├─ model.py     — BuildSpec dataclass: the UI ⇄ file interchange format
        ├─ registry.py  — runtime introspection: discovers classes/subclasses/species/feats/equipment
        ├─ code_gen.py   — BuildSpec -> build-file source; validates it in a subprocess
        └─ loader.py    — existing build file -> BuildSpec (AST only, never imports the build)
 ```
 
-- **Generate**: `to_spec()` collects widgets into a `BuildSpec` + problem list → `codegen.generate(spec)` → writes `builds/generated_builds/<character_name>.py` → `codegen.validate_build_file(path)` imports it and runs `.build()` in a subprocess.
+- **Generate**: `to_spec()` collects widgets into a `BuildSpec` + problem list → `codegen.generate(spec)` → writes `builds/generated/<character_name>.py` → `codegen.validate_build_file(path)` imports it and runs `.build()` in a subprocess.
 - **Load**: `loader.load_build_file(path)` parses the source AST (inlining simple constants), returns `(BuildSpec, warnings)` → `apply_spec(spec)` repopulates every widget. Anything unparseable degrades to a raw expression string or a warning — never a hard failure beyond `LoadError`.
 
 ## Core invariant: values are Python expression strings
@@ -87,7 +87,7 @@ The app opens a Qt window; a launch with no exception before the event loop is s
 
 ```bash
 python -c "
-from builds.character_creator import loader, code_gen as codegen
+from character_creator import loader, code_gen as codegen
 spec, warnings = loader.load_build_file('builds/characters/y2024_barbarian_berserker_ymira_skullcrusher.py')
 print(codegen.generate(spec)[:500]); print('warnings:', warnings)
 "

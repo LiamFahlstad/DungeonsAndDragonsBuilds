@@ -1,6 +1,6 @@
 """Example build: Ranger Demon Hunter (Havoc). A dual-wielding Wisdom-fuelled glaive fighter, built to Ranger 20 to demonstrate every subclass feature."""
 
-from builds.character_builder import CharacterBuilder
+from building.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
 from content.classes.ranger.ranger import (

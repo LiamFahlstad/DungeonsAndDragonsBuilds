@@ -1,6 +1,6 @@
 """Example build: Barbarian Path of the Storm Herald (2014 rules). Chooses the Sea environment."""
 
-from builds.character_builder import CharacterBuilder
+from building.character_builder import CharacterBuilder
 from content.classes.barbarian.barbarian import (
     BarbarianLevel1,
     BarbarianLevel2,

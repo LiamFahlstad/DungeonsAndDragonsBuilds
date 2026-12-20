@@ -1,6 +1,6 @@
 """Example build: Bard College of Spirits. Adapted from an optimized reference build to demonstrate this subclass."""
 
-from builds import character_builder
+from building import character_builder
 from content.classes import class_builder
 from content.classes.bard.bard import (
     BardLevel1,

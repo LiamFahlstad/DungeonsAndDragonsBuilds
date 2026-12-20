@@ -1,4 +1,4 @@
-from builds.character_builder import CharacterBuilder
+from building.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
 from content.classes.druid.druid import DruidLevel1, DruidLevel2, DruidLevel3

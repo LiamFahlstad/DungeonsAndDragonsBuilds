@@ -1,6 +1,6 @@
 """Example build: Barbarian Path of the Elements. Exercises every subclass feature up to Barbarian level 14."""
 
-from builds.character_builder import CharacterBuilder
+from building.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.barbarian.barbarian import (
     BarbarianLevel1,

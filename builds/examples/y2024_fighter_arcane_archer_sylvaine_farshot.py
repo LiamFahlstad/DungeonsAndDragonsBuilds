@@ -1,6 +1,6 @@
 """Example build: Fighter Arcane Archer. Built to character level 18 to exercise every subclass feature."""
 
-from builds.character_builder import CharacterBuilder
+from building.character_builder import CharacterBuilder
 from content.classes.fighter.fighter import (
     FighterLevel1,
     FighterLevel2,

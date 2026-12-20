@@ -9,9 +9,12 @@ This directory contains character build definitions for the D&D 5e character she
 | `characters/` | The real character builds (one file per build) |
 | `test_characters/` | Test builds (spell slots, multiclassing) |
 | `examples/` | `_template.py` and a worked example |
-| `generated_builds/` | Output of the Character Creator UI |
-| `character_creator/` | The Character Creator UI implementation |
-| `character_builder.py` | Base class every build subclasses |
+| `generated/` | Output of the Character Creator UI |
+| `item_sheets/` | Item sheets (loot and shop handouts) |
+
+The code that makes a build lives elsewhere: `building/character_builder.py`
+holds the base class every build subclasses, and the Character Creator UI is
+the top-level `character_creator/`.
 
 ## Easiest way: the Character Creator UI
 
@@ -23,7 +26,7 @@ python run_character_creator_ui.py
 
 Pick a class, subclass, level, species, ability scores, skills, feats, spells
 and equipment in the form. **Preview code** shows the build file it will
-write; **Generate** writes it to `builds/generated_builds/<Name>.py` and
+write; **Generate** writes it to `builds/generated/<Name>.py` and
 verifies it by running `.build()`.
 
 To start from an existing build and tweak it, either click **Load build…**
@@ -42,7 +45,7 @@ Notes:
   the starter class.
 
 To register a generated build in `run_character_creator.py`, import it from
-`builds.generated_builds.<Name>` and add it to `BuildSelector.builds()` like
+`builds.generated.<Name>` and add it to `BuildSelector.builds()` like
 any other build.
 
 ## Quick Start

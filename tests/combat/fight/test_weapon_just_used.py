@@ -23,7 +23,7 @@ from dataclasses import replace
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-from builds.character_builder import CharacterBuilder
+from building.character_builder import CharacterBuilder
 from builds.examples import y2024_ranger_hunter_talon_swiftarrow as talon_build
 from content.classes.ranger.subclasses.ranger_hunter import (
     HordeBreakerChoice,

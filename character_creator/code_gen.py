@@ -5,9 +5,9 @@ import ast
 import subprocess
 import sys
 
-from builds import character_builder
-from builds.character_creator import registry as registry_module
-from builds.character_creator.model import (
+from building import character_builder
+from character_creator import registry as registry_module
+from character_creator.build_spec import (
     BuildSpec,
     builder_class_name,
     import_of,

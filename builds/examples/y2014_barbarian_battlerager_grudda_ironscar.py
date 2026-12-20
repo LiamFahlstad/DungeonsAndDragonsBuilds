@@ -1,6 +1,6 @@
 """Example build: Barbarian Path of the Battlerager (2014 rules)."""
 
-from builds.character_builder import CharacterBuilder
+from building.character_builder import CharacterBuilder
 from content.classes.barbarian.barbarian import (
     BarbarianLevel1,
     BarbarianLevel2,

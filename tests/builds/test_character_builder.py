@@ -8,7 +8,7 @@ The builders under test are the hand-written scenario builds in builds/test_char
 
 import pytest
 
-from builds.character_builder import CharacterBuilder
+from building.character_builder import CharacterBuilder
 from engine.character.character import Character
 from builds.test_characters.multiclass_test import MulticlassTestCharacterBuilder
 from builds.test_characters.spell_slot_test_paladin4_wizard3 import (

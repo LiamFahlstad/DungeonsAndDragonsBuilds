@@ -1,6 +1,6 @@
 """Example build: Barbarian Path of the Berserker. Adapted from an optimized reference build to demonstrate this subclass."""
 
-from builds.character_builder import CharacterBuilder
+from building.character_builder import CharacterBuilder
 from content.classes.barbarian.barbarian import (
     BarbarianLevel1,
     BarbarianLevel2,

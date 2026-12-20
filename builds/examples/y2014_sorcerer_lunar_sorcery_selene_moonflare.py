@@ -1,6 +1,6 @@
 """Example build: Sorcerer Lunar Sorcery (2014 rules). Demonstrates a moon-touched sorcerer with cleric/wizard spell access."""
 
-from builds.character_builder import CharacterBuilder
+from building.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
 from content.classes.sorcerer.sorcerer import (

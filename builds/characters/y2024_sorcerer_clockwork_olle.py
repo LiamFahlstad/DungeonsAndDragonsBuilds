@@ -15,7 +15,7 @@ Items: his item slots are full: 2 of 2 (3 + Strength modifier, no bag)
 with the cane (1) and the pocket watch (1, his arcane focus). No armor.
 """
 
-from builds.character_builder import CharacterBuilder
+from building.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
 from content.classes.sorcerer.sorcerer import (

@@ -26,7 +26,7 @@ import pytest
 
 from content.spells import lists, spell_classes as Spells
 
-from builds.character_builder import CharacterBuilder
+from building.character_builder import CharacterBuilder
 from content.classes.cleric.subclasses import cleric_arcana
 from content.classes.fighter.subclasses import fighter_arcane_archer
 from content.classes.warlock.subclasses import warlock_vestige

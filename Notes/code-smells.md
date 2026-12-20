@@ -86,13 +86,13 @@ Fix: give the subclass its display name as data (the subclass enum or the builde
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-05 character-engine-dev: marked in-progress
 - 2026-12-05 character-engine-dev: marked open; Stopped: no structured subclass display name exists. 'Light Domain Cleric' is only in feature origin text and the names are irregular ('Path Of The Elements Barbarian', 'Aberrant Sorcerer' vs 'Lunar Sorcery Sorcerer', Monk Shadow shows 'Shadow Monk' in 2 builds and 'Warrior of Shadow Monk' in 1). Recording it needs ClassBuilder._grant_levels/Model/Grants.py (stamp) and a per-subclass label (ClassLevels or subclass builders), all outside this task's scope
-- 2026-12-05 code-smell-hunter: Two more places make their own subclass display name: scrapers/generate_class_handouts.py:947 and :1124 hand-write one per subclass ('Path of the Berserker', 'Way of the Kensei'), and the Character Creator derives one from the module stem (builds/character_creator/ui.py:1839 strips the class prefix and a hard-coded 'PathOfThe'). A structured subclass label would serve all three (see CS-037, CS-041).
+- 2026-12-05 code-smell-hunter: Two more places make their own subclass display name: scrapers/generate_class_handouts.py:947 and :1124 hand-write one per subclass ('Path of the Berserker', 'Way of the Kensei'), and the Character Creator derives one from the module stem (character_creator/ui.py:1839 strips the class prefix and a hard-coded 'PathOfThe'). A structured subclass label would serve all three (see CS-037, CS-041).
 
 ### CS-029 · BuildSpec's expression fields are listed by hand in the loader and the codegen, two of the lists as attribute-name strings
 - **Status:** open
 - **Kind:** duplication
 - **Area:** character-creator-gui
-- **Where:** `builds/character_creator/loader.py:123`, `builds/character_creator/code_gen.py:220`, `builds/character_creator/loader.py:304`, `builds/character_creator/loader.py:334`
+- **Where:** `character_creator/loader.py:123`, `character_creator/code_gen.py:220`, `character_creator/loader.py:304`, `character_creator/loader.py:334`
 
 What: Loader._carry_unknown_imports and CodeGen._imports_source each build "every expression in the spec" with the same 15 hand-written lines (origin_feat_expr, armor_exprs, weapon_exprs, starter_args_extra, extra_starter_kwargs, species_params, the two level-param dicts, replace_spells_expr, items_expr, tool_proficiencies_expr). Loader._parse_starter_call then maps build keywords to spec fields through name tuples, `getattr(spec, "armor_exprs")` and `setattr(spec, "items_expr", ...)`.
 
@@ -107,7 +107,7 @@ Fix: one method on BuildSpec, `def expressions(self) -> list[str]`, used by both
 - **Status:** open
 - **Kind:** duplication
 - **Area:** character-creator-gui
-- **Where:** `builds/character_creator/ui.py:1231`, `builds/character_creator/ui.py:2001`, `builds/character_creator/ui.py:1932`
+- **Where:** `character_creator/ui.py:1231`, `character_creator/ui.py:2001`, `character_creator/ui.py:1932`
 
 What: ClassPickerEditor._rebuild_params, the add_param_rows closure inside CreatorApp.rebuild_levels and CreatorApp.rebuild_species_params each write the same row: a QWidget with a 160px 'secondary' QLabel aligned top, then an editor chosen by the same rule (an enum_param_hints match on a STR/RAW annotation gives an EnumEditor, or an OptionalEditor of one when not required; else make_editor). rebuild_species_params skips the enum-hint branch.
 
@@ -122,7 +122,7 @@ Fix: one module function `param_row(name, annotation, required, context, enum_hi
 - **Status:** open
 - **Kind:** string-for-name
 - **Area:** character-creator-gui
-- **Where:** `builds/character_creator/ui.py:1501`, `builds/character_creator/ui.py:2211`, `builds/character_creator/ui.py:2344`, `builds/character_creator/code_gen.py:13`, `builds/character_creator/loader.py:264`, `builds/character_creator/model.py:31`, `builds/character_creator/ui.py:65`, `builds/character_creator/code_gen.py:107`
+- **Where:** `character_creator/ui.py:1501`, `character_creator/ui.py:2211`, `character_creator/ui.py:2344`, `character_creator/code_gen.py:13`, `character_creator/loader.py:264`, `character_creator/build_spec.py:31`, `character_creator/ui.py:65`, `character_creator/code_gen.py:107`
 
 What: (1) BuildSpec.ability_score_mode is the text 'standard_array' / 'point_buy' / 'manual', compared by literal in Ui.to_spec and _update_point_buy_label, CodeGen (_ABILITIES_CLASS_BY_MODE and the comment branch) and set by Loader from the AbilityScores class name prefix. (2) The level editors are keyed by tuples whose first item is 'base', 'sub' or 'args' (rebuild_levels, to_spec, apply_spec); the comment on self.level_editors still lists only 'base'|'sub'. (3) The six lowercase ability names are written out in Ui.ABILITY_NAMES, CodeGen._starter_builder_source and BuildSpec's default dict.
 
@@ -137,7 +137,7 @@ Fix: a small StrEnum for the mode (its member can carry the AbilityScores class 
 - **Status:** open
 - **Kind:** clever-not-simple
 - **Area:** character-creator-gui
-- **Where:** `builds/character_creator/registry.py:247`, `builds/character_creator/registry.py:288`, `builds/character_creator/registry.py:226`, `builds/character_creator/registry.py:112`
+- **Where:** `character_creator/registry.py:247`, `character_creator/registry.py:288`, `character_creator/registry.py:226`, `character_creator/registry.py:112`
 
 What: Registry.skill_pool_hints reads a level class's source with inspect.getsource + ast, finds calls that pass self.<param>, resolves the called feature class, and treats every `Skill.X` written anywhere in that feature's source as the parameter's choice pool. enum_param_hints does the same to decide that a str-annotated parameter holds members of whatever enum class appears in the same call. granted_member_names collects `Spells.X` literals passed to add_spell/add_cantrip/FeatureSpell in a module and the feature modules it imports.
 
@@ -152,7 +152,7 @@ Fix: declare the facts where they live and read them: a skill choice field annot
 - **Status:** open
 - **Kind:** untyped-param
 - **Area:** character-creator-gui
-- **Where:** `builds/character_creator/ui.py:1786`, `builds/character_creator/ui.py:1360`, `builds/character_creator/registry.py:35`, `builds/character_creator/registry.py:618`, `builds/character_creator/model.py:19`, `builds/character_creator/loader.py:224`, `builds/character_creator/code_gen.py:78`
+- **Where:** `character_creator/ui.py:1786`, `character_creator/ui.py:1360`, `character_creator/registry.py:35`, `character_creator/registry.py:618`, `character_creator/build_spec.py:19`, `character_creator/loader.py:224`, `character_creator/code_gen.py:78`
 
 What: in Ui.py 107 of 111 parameters have no annotation, Loader.py 35 of 35, Registry.py 30 of 33, CodeGen.py 15 of 20. ClassInfo/SubclassInfo/SpeciesInfo/SkillsBlockInfo give their field types in trailing comments (`# dict[int, type]`); BuildSpec's fields are bare `dict`/`list` with the shape in a comment. The editor `context` is a plain dict passed through make_editor, _default_enum_expr and ClassPickerEditor with four string keys ('level', 'enum_used', 'preferred_skills', 'skill_pool'); preferred_skills is built as 'Skill.X' text and split back with rsplit('.') to get the member name.
 
@@ -167,7 +167,7 @@ Fix: annotate the package (the info classes as attrs/dataclasses with typed fiel
 - **Status:** open
 - **Kind:** unclean-code
 - **Area:** character-creator-gui
-- **Where:** `builds/character_creator/ui.py:2119`, `builds/character_creator/ui.py:2222`
+- **Where:** `character_creator/ui.py:2119`, `character_creator/ui.py:2222`
 
 What: to_spec (152 lines) reads every widget into a BuildSpec and, interleaved with that, validates it: the standard-array and point-buy rules, the class skill count and duplicates, background skill count, a missing origin feat, required level parameters and required starter arguments (the last two re-walk the registry's level classes and signature_params). It returns (spec, problems).
 
@@ -182,7 +182,7 @@ Fix: `to_spec()` only reads widgets; a plain `validate(spec: BuildSpec, registry
 - **Status:** open
 - **Kind:** other
 - **Area:** character-creator-gui
-- **Where:** `builds/character_creator/ui.py:2052`, `builds/character_creator/ui.py:1950`, `builds/character_creator/ui.py:823`, `builds/character_creator/ui.py:907`, `builds/character_creator/ui.py:690`
+- **Where:** `character_creator/ui.py:2052`, `character_creator/ui.py:1950`, `character_creator/ui.py:823`, `character_creator/ui.py:907`, `character_creator/ui.py:690`
 
 What: _lossless_set (set_expr, then check get_expr gives the same value back, else raise) exists, but only ExprListEditor and TupleEditor use it; ClassPickerEditor keeps unparseable text as raw code. The level rows (`editor.set_expr(self._level_cache[key])`), the species rows and the starter-argument rows call set_expr directly. There, SkillListEditor.set_expr ignores anything that isn't a literal list of attributes, AbilityBonusListEditor.set_expr swallows a SyntaxError and shows no rows, and IntEditor clamps to its range.
 
@@ -242,7 +242,7 @@ Fix: have source_of record `type(value).__module__` for each class it writes (re
 - **Status:** open
 - **Kind:** string-for-name
 - **Area:** character-creator-gui
-- **Where:** `builds/character_creator/registry.py:338`, `builds/character_creator/registry.py:383`, `builds/character_creator/registry.py:403`, `builds/character_creator/registry.py:409`, `builds/character_creator/ui.py:1839`, `builds/character_creator/code_gen.py:254`
+- **Where:** `character_creator/registry.py:338`, `character_creator/registry.py:383`, `character_creator/registry.py:403`, `character_creator/registry.py:409`, `character_creator/ui.py:1839`, `character_creator/code_gen.py:254`
 
 What: Registry.classes() makes the class key from the file stem ('ClericBase.py' -> 'Cleric') and turns it back into a CharacterClass with CharacterClass(key); subclasses() gives each module the class whose key its file stem starts with (longest first) and takes the first class whose name ends with 'CustomStarterClassArgs'; it also scans a 'SubClasses' folder that no longer exists. CodeGen writes `from content.classes.base_classes.{class_key}Base import ...`; Ui._subclass_display_name strips the class prefix and a hard-coded 'PathOfThe' to make a label.
 
@@ -341,6 +341,17 @@ Fix: one enum in the lower layer (CreatureType in model/content, or core/definit
 - **Where:** `combat/definitions.py:80`, `combat_effects/rules_conditions.py:40`
 
 ConditionRule (combat/definitions.py) stores each condition's Rules Glossary heading and text for the combat UI to show; CONDITION_RULES (rules_conditions.py) states the same rules as modifiers, with Note sentences that rephrase the glossary text (Blinded's 'Can't See', Charmed's two paragraphs). When an errata or a fix changes one, nothing makes the other follow: the dialog can show a rule the fight no longer applies. Fix: keep the glossary text with the condition's data (e.g. a heading and text on each CONDITION_RULES entry, or read from SourceTexts/RulesGlossary/Conditions/), and have ConditionRule's users read it from there. Found while preparing Notes/folder-structure-plan.md Step 4, which only moves.
+
+**History**
+- 2026-12-20 main-session: found
+
+### CS-066 · The Creator's registry puts the repo on sys.path and counts its own parents for REPO_ROOT
+- **Status:** open
+- **Kind:** other
+- **Area:** character-creator-gui
+- **Where:** `character_creator/registry.py:19`, `character_creator/registry.py:22`
+
+REPO_ROOT = Path(__file__).resolve().parent.parent counts folders up from the file, and ensure_repo_on_path() inserts it into sys.path at import time. A move changes the count silently: folder plan Step 7 moved builds/character_creator/ up one level and the count had to be fixed by hand (a wrong root would point GENERATED_DIR and the Load dialog at a folder outside the repo). The app is started from the repo root (run_character_creator_ui.py), so the sys.path insert does nothing there. Fix: drop ensure_repo_on_path, and take the root from a shared definition (or from the run script) instead of a parent count.
 
 **History**
 - 2026-12-20 main-session: found
@@ -731,7 +742,7 @@ What: since CS-010, ItemImprovement is Generic[ItemT] (contravariant, bound Item
 - **Status:** fixed · 2026-12-14 · uncommitted
 - **Kind:** swallowed-exception
 - **Area:** character-creator-gui
-- **Where:** `builds/character_creator/registry.py:344`, `builds/character_creator/registry.py:399`, `builds/character_creator/registry.py:454`, `builds/character_creator/registry.py:555`, `builds/character_creator/registry.py:575`, `builds/character_creator/registry.py:590`, `builds/character_creator/registry.py:713`, `builds/character_creator/ui.py:416`
+- **Where:** `character_creator/registry.py:344`, `character_creator/registry.py:399`, `character_creator/registry.py:454`, `character_creator/registry.py:555`, `character_creator/registry.py:575`, `character_creator/registry.py:590`, `character_creator/registry.py:713`, `character_creator/ui.py:416`
 
 What: Registry.classes(), subclasses() and species() wrap each importlib.import_module in `except Exception: continue`; name_to_import() does the same per feature module and `except Exception: pass` for the invocations module; level_params() and signature_params() turn a failing typing.get_type_hints into `hints = {}`. Ui._instantiate_from_expr returns None on any import or constructor error.
 

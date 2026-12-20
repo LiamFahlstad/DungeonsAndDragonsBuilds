@@ -16,8 +16,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import pytest  # noqa: E402
 
-from builds.character_creator.loader import load_build_file  # noqa: E402
-from builds.character_creator.ui import CreatorApp  # noqa: E402
+from character_creator.loader import load_build_file  # noqa: E402
+from character_creator.ui import CreatorApp  # noqa: E402
 from tests._combat_ui import qapp  # noqa: E402
 from tests._snapshot_helpers import ALL_BUILDS  # noqa: E402
 

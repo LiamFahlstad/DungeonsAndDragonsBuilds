@@ -9,7 +9,7 @@ Adapted from a 2014 Variant Human build to the 2024 engine:
   Finesse), and either scimitar doubles as a spellcasting focus.
 """
 
-from builds.character_builder import CharacterBuilder
+from building.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.bard.bard import BardLevel1, BardLevel2, BardLevel3
 from content.classes.class_builder import StarterClassBuilder

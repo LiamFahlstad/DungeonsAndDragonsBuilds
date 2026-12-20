@@ -7,7 +7,7 @@ y2024_monk_elements_krag_stormfist.py in this same folder for a fully worked
 out example of the same subclass.
 """
 
-from builds.character_builder import CharacterBuilder
+from building.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
 from content.classes.monk.monk import MonkLevel1, MonkLevel2, MonkLevel3, MonkLevel4

@@ -1,6 +1,6 @@
 """Example build: Warlock The Undying Patron (2014 rules). Demonstrates the subclass up through level 14."""
 
-from builds.character_builder import CharacterBuilder
+from building.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
 from content.classes.warlock.warlock import (

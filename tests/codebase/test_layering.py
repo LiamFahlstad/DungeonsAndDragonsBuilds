@@ -49,8 +49,13 @@ LAYER_OF = {
     # The monster catalog: stat blocks that builds use for wild shapes and
     # companions. Data, not the combat engine.
     "content.monsters": "creatures",
+    # What a build file subclasses: the builder, starting equipment, item
+    # sheets. Build files (builds/) sit on it.
+    "building": "building",
     "builds": "builds",
     "presentation": "presentation",
+    # The Character Creator GUI: reads content and builds, writes build files.
+    "character_creator": "character_creator",
     # The combat simulator, in layers of its own (Notes/folder-structure-plan.md,
     # Step 2.4): the log files' format and I/O at the bottom, then lasting
     # effects and the map, the encounters' definitions, the fight (which
@@ -87,7 +92,7 @@ _BELOW_BUILDS = {
     "creatures",
 }
 
-_BELOW_COMBAT = _BELOW_BUILDS | {"builds", "presentation"}
+_BELOW_COMBAT = _BELOW_BUILDS | {"building", "builds", "presentation"}
 
 MAY_IMPORT = {
     # utils/ is the bottom: helpers that know no D&D. rules/ sits on it.
@@ -105,8 +110,10 @@ MAY_IMPORT = {
         "engine",
         "creatures",
     },
-    "builds": _BELOW_BUILDS | {"builds", "presentation"},
-    "presentation": _BELOW_BUILDS | {"builds", "presentation"},
+    "building": _BELOW_BUILDS | {"building"},
+    "builds": _BELOW_BUILDS | {"building", "builds", "presentation"},
+    "presentation": _BELOW_BUILDS | {"building", "presentation"},
+    "character_creator": _BELOW_COMBAT | {"character_creator"},
     "combat_names": _BELOW_COMBAT | {"combat_names"},
     "combat_logs": _BELOW_COMBAT | {"combat_names", "combat_logs"},
     "lasting_effects": _BELOW_COMBAT

@@ -15,7 +15,7 @@ Items: her item slots are full: 4 of 4 (3 + Strength modifier, no bag)
 with the sweater (1), the knife (1), the darts (1) and the marbles (1).
 """
 
-from builds.character_builder import CharacterBuilder
+from building.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
 from content.classes.rogue.rogue import RogueLevel1, RogueLevel2, RogueLevel3

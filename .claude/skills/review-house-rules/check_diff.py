@@ -281,7 +281,7 @@ def main() -> int:
             "git diff -- .claude/agent-memory/   (curate: delete wrong lessons, promote proven ones)"
         )
     if any(
-        p.startswith(("builds/character_creator/", "combat/combat_ui_qt/"))
+        p.startswith(("character_creator/", "combat/combat_ui_qt/"))
         for p in changed
     ):
         todo.append(

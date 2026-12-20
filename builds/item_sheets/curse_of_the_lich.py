@@ -5,7 +5,7 @@ from content.items import (
 )
 from content.items.weapons.martial_melee import Scimitar
 from content.items.weapons.ranged import HandCrossbow
-from builds.item_sheet import ItemSheet
+from building.item_sheet import ItemSheet
 from content.spells import spell_classes as Spells
 
 

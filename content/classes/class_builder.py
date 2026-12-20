@@ -520,7 +520,7 @@ class StarterClassBuilder(ClassBuilder):
 
         # Equipment (default_equipment/default_pack/add_default_equipment/
         # armor/weapons/items, plus starting_gold) is handled by
-        # CharacterBuilder via an Inventory (see builds/starting_equipment.py), not
+        # CharacterBuilder via an Inventory (see building/starting_equipment.py), not
         # here - this builder only stores those values for CharacterBuilder
         # to read when it constructs the inventory.
 

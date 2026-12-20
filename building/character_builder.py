@@ -7,7 +7,7 @@ from content.classes.class_builder import (
 )
 from engine.character.character import Character
 from engine.character.character_sources import CharacterSources
-from builds.starting_equipment import set_starting_equipment
+from building.starting_equipment import set_starting_equipment
 from engine.character.inventory import Bought, Inventory
 from content.items import (
     armor as armor_types,

@@ -6,13 +6,13 @@ Usage:
 
 Pick a class, subclass, level, species, skills, feats, spells and equipment,
 then press "Generate" to write a runnable build file into
-builds/generated_builds/. "Load build…" (or --load-build) preloads any
+builds/generated/. "Load build…" (or --load-build) preloads any
 existing build so you can tweak it.
 """
 
 import argparse
 
-from builds.character_creator import ui as ui
+from character_creator import ui
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="D&D character creation UI")

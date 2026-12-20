@@ -1,8 +1,8 @@
 """Every attribute probe with a literal name - `getattr(x, "name", ...)` and
 `hasattr(x, "name")` - in the code that runs as the app does (combat/
 outside combat/tools/, engine/, combat_effects/, presentation/, content/, rules/,
-utils/, builds/), with why it's there (Notes/getattr-cleanup-plan.md, guard
-test G).
+utils/, building/, builds/, character_creator/), with why it's there
+(Notes/getattr-cleanup-plan.md, guard test G).
 
 A probe hides the attribute's name in a string: a rename makes it return its
 default instead of failing, and neither pyright nor the IDE's rename sees it.
@@ -35,7 +35,9 @@ FOLDERS = (
     "rules",
     "combat_effects",
     "utils",
+    "building",
     "builds",
+    "character_creator",
 )
 # Authoring tools and scrapers run by hand, on third-party objects.
 SKIPPED = ("combat/tools/",)

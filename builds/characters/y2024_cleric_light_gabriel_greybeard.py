@@ -9,7 +9,7 @@ tappat delar av sin kraft för många år sedan när han började tvivla på sin
 gud efter att han blev utkastad hemifrån.
 """
 
-from builds.character_builder import CharacterBuilder
+from building.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
 from content.classes.cleric.cleric import (

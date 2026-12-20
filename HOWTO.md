@@ -33,7 +33,7 @@ python run_character_creator.py --feature-tags --probability-tables
 
 | Want to… | Do |
 |---|---|
-| Build a character in a GUI | `python run_character_creator_ui.py` → **Preview code** / **Generate** writes `builds/generated_builds/<Name>.py` |
+| Build a character in a GUI | `python run_character_creator_ui.py` → **Preview code** / **Generate** writes `builds/generated/<Name>.py` |
 | Tweak an existing build in the GUI | `python run_character_creator_ui.py --load-build builds/characters/<File>.py` (or the **Load build…** button) |
 | Write one by hand | Copy `builds/examples/_template.py` → `builds/characters/<Name>.py` and follow the TODOs |
 | Include it in `run_character_creator.py` | Import the module and add `"<Name>": <Module>.<Class>` to `BuildSelector.builds()` |
@@ -60,7 +60,7 @@ python run_monster_sheets.py --encounter goblin_warband_ambush     # a sheet per
 | Script | Output |
 |---|---|
 | `run_build_groups.py` | `Output/BuildGroups/Players (not Obmar)[_levelN]/`. The group is hardcoded to Curse of the Lich's party minus Obmar |
-| `run_item_sheets.py` | `Output/ItemSheets/…`. To add a sheet, add a function ending in `_item_sheet` that returns an `ItemSheet` (`builds/item_sheet.py`) to a module in `builds/item_sheets/` |
+| `run_item_sheets.py` | `Output/ItemSheets/…`. To add a sheet, add a function ending in `_item_sheet` that returns an `ItemSheet` (`building/item_sheet.py`) to a module in `builds/item_sheets/` |
 | `run_monster_sheets.py` | `Output/MonsterSheets/<name>.html`, one per monster, official or homebrew (`<name>_x3.html` for a group); an encounter's in `Output/MonsterSheets/<encounter id>/`. A name matching more than 12 monsters is refused (be more specific, or `--exact`) |
 
 **Monster sheets** are laid out like the character sheets and made to be printed and marked during a fight: HP to fill in (with the Bloodied threshold), AC, Initiative and its score, Speed, CR with XP and Proficiency Bonus, Exhaustion (unless immune), Death Saves (only for a monster that makes them), Concentration (for a spellcaster), a Notes box, condition boxes (immunities struck through), ability tiles with saves, every skill, then its traits, actions, bonus actions, reactions and legendary actions, with a box per daily use, a box for a recharge and three for legendary actions per round. A monster that casts spells ends with a Spells section: a full spell card for each spell its abilities cast. A simple monster fits on one page.
@@ -232,7 +232,7 @@ SNAPSHOT_DUMP_DIR=/some/dir ./run_tests.sh tests/presentation/test_build_snapsho
 | `combat/campaigns/<C>/encounters.py` | The campaign's party and encounters ([format](combat/campaigns/ENCOUNTERS.md)) |
 | `combat/campaigns/<C>/CombatLogs/` | One log per encounter (`{}` until it's opened), with every event of its fight. Local, git-ignored, like the `*_restarted_*` backups |
 | `combat/campaigns/<C>/player_statistics_report.html` | The campaign's player statistics report (git-ignored, like all `*.html`) |
-| `builds/generated_builds/` | Build files from the Character Creator GUI |
+| `builds/generated/` | Build files from the Character Creator GUI |
 | `Guides/` | Static player guides (`ChoosingYourSpecies.html`, `ChoosingYourSubclass.html`), open directly |
 | `tests/snapshots/` | Golden build stats and sheet hashes |
 

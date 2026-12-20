@@ -7,7 +7,7 @@ import shutil
 
 import builds.examples as examples_package
 from rules.abilities import SkillConfig
-from builds.character_builder import BuildClass, CharacterBuilder, is_build_class
+from building.character_builder import BuildClass, CharacterBuilder, is_build_class
 from builds.characters import (
     y2024_artificer_battle_smith_petra_gearhollow,
     y2024_artificer_cartographer_obmar_stalskagg,

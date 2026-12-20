@@ -4,7 +4,7 @@ import unicodedata
 from typing import Collection, Optional, Sequence, TextIO
 
 from rules.abilities import HomeBrewSkill, Skill, SkillConfig, Ability
-from builds.item_sheet import ItemSheet
+from building.item_sheet import ItemSheet
 from engine.character.inventory import EquipmentEntry
 from engine.features.fighting_style import FightingStyle
 from engine.features.feature import Feature

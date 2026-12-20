@@ -576,6 +576,17 @@
         "tests/combat/monsters": "tests/content/monsters"
       },
       "names": {}
+    },
+    "7": {
+      "moves": {
+        "builds/character_builder.py": "building/character_builder.py",
+        "builds/starting_equipment.py": "building/starting_equipment.py",
+        "builds/item_sheet.py": "building/item_sheet.py",
+        "builds/character_creator": "character_creator",
+        "builds/character_creator/model.py": "character_creator/build_spec.py",
+        "builds/generated_builds": "builds/generated"
+      },
+      "names": {}
     }
   },
   "done": [
@@ -590,6 +601,7 @@
     "6d-bard",
     "6d-rest",
     "6e",
-    "6f"
+    "6f",
+    "7"
   ]
 }

@@ -451,7 +451,7 @@ Heal a player at 0 HP to 5 HP (of a larger maximum): the live fight has conditio
 - **Area:** character-engine-dev
 - **Where:** `content/classes/bard/subclasses/bard_dance.py:9`, `content/items/weapons/unarmed.py:10`
 
-Dazzling Footwork says an Unarmed Strike can use Dexterity for its attack rolls and deal Bludgeoning equal to the Bardic Inspiration die + Dexterity modifier (while unarmored and without a Shield). The sheet's Unarmed Strike (builds/starting_equipment.py) stays Strength and 1 + Str, so the sheet and the combat picker's weapon row are wrong for a Dance Bard. Monks get theirs from MonkBase. A feature's adjust_combat_effect doesn't reach weapon rows, so combat effects can't fix it; Dazzling Footwork's combat_effects is left None (plan 9.11).
+Dazzling Footwork says an Unarmed Strike can use Dexterity for its attack rolls and deal Bludgeoning equal to the Bardic Inspiration die + Dexterity modifier (while unarmored and without a Shield). The sheet's Unarmed Strike (building/starting_equipment.py) stays Strength and 1 + Str, so the sheet and the combat picker's weapon row are wrong for a Dance Bard. Monks get theirs from MonkBase. A feature's adjust_combat_effect doesn't reach weapon rows, so combat effects can't fix it; Dazzling Footwork's combat_effects is left None (plan 9.11).
 
 **History**
 - 2026-11-28 feature-combat-effects: found
@@ -520,7 +520,7 @@ species.txt (Human Traits): 'Size: Medium (about 4-7 feet tall) or Small (about 
 ### DI-164 · A Barbarian or Monk build with add_default_equipment=False has no Unarmed Strike
 - **Status:** open
 - **Area:** character-engine-dev
-- **Where:** `builds/starting_equipment.py:38`, `content/classes/barbarian/barbarian.py:225`
+- **Where:** `building/starting_equipment.py:38`, `content/classes/barbarian/barbarian.py:225`
 
 set_starting_equipment makes an Unarmed Strike only when the class's default_equipment doesn't list one, but the default one is kept only with add_default_equipment=True. Barbarian and Monk list Weapons.UnarmedStrike() in default_equipment, so with add_default_equipment=False the character has no Unarmed Strike at all: builds/examples/y2024_barbarian_berserker_rurik_bloodfang.py's weapons are [Maul] only, character.unarmed_strike_dc() is None, the sheet and the combat picker have no Unarmed Strike row, and features built on it (Punch and Grab, the Unarmed Strike's Grapple/Shove rows) give nothing. Every creature can make an Unarmed Strike (Rules Glossary). Fix: keep the default Unarmed Strike (or make one) whatever add_default_equipment says.
 
@@ -580,7 +580,7 @@ CombatantSpec.names() uses self.monster.__name__ when count > 1 and name is None
 ### DI-171 · Two Swashbucklers share the module name rogue_swashbuckler (2014 and 2024), so the creator's name map resolves rogue_swashbuckler to the 2024 one only
 - **Status:** open
 - **Area:** character-creator-gui
-- **Where:** `content/classes/rogue/subclasses_2014/rogue_swashbuckler.py (Step 6d: content/classes/rogue/subclasses_2014/rogue_swashbuckler.py); builds/character_creator/registry.py name_to_import`
+- **Where:** `content/classes/rogue/subclasses_2014/rogue_swashbuckler.py (Step 6d: content/classes/rogue/subclasses_2014/rogue_swashbuckler.py); character_creator/registry.py name_to_import`
 
 Both editions of the Swashbuckler exist, with the same module name. Registry.name_to_import keys modules by bare name with setdefault, so an expression naming the module resolves to whichever is walked first (the 2024 one). Before Step 6d the same was true of their rogue_swashbuckler_features modules. A creator-generated 2014 Swashbuckler build whose level params name one of its feature classes would import the 2024 module. Also check the house rule: a 2014 subclass is not added when a 2024 reprint exists; if the 2024 Swashbuckler is that reprint, the 2014 one (and builds/examples/y2014_rogue_swashbuckler_cosimo_duelaire.py) goes; if both stay, give the 2014 module a distinct name.
 
@@ -758,7 +758,7 @@ In worktree agent-af14d0d23a4dd92e0 (core.autocrlf=true) format_changed.sh is LF
 ### DI-021 · Character Creator offers private _Base feat classes (e.g. _DragonmarkFeat, _GreaterPlanarPact) as pickable feats
 - **Status:** fixed · 2026-11-19 · uncommitted
 - **Area:** character-creator-gui
-- **Where:** `builds/character_creator/registry.py:425`
+- **Where:** `character_creator/registry.py:425`
 
 concrete_subclasses doesn't skip names starting with '_', so _DragonmarkFeat, _GreaterDragonmarkFeat, _GreaterPlanarPact (and older _SchoolAdept, _AbilityScoreFeat, _SpellcastingOriginFeat) appear in feat pickers; constructing them raises AttributeError (_NAME/_ABILITIES). Fix: filter cls.__name__.startswith('_') in Registry.
 
@@ -1736,9 +1736,9 @@ The initiative screen's Roll button (_add_initiative_row's _roll), Roll for All 
 ### DI-144 · Character Creator drops a loaded build's subclass starter arguments (Monk unarmed_strike reverts to Strength)
 - **Status:** fixed · 2026-12-05 · uncommitted
 - **Area:** character-creator-gui
-- **Where:** `builds/character_creator/ui.py:2324`
+- **Where:** `character_creator/ui.py:2324`
 
-What: CreatorApp.apply_spec (builds/character_creator/ui.py:2324) looks the subclass up with `self.registry.subclasses().get(self.subclass_combo.currentText())`. The combo's text is the display name ('Shadow', from _subclass_display_name); the registry is keyed by module stem ('MonkShadow', the combo's itemData). The lookup is always None, so args_param_names stays empty and every spec.starter_args_extra entry is skipped when the level cache is filled; the starter-argument editors then show their defaults.
+What: CreatorApp.apply_spec (character_creator/ui.py:2324) looks the subclass up with `self.registry.subclasses().get(self.subclass_combo.currentText())`. The combo's text is the display name ('Shadow', from _subclass_display_name); the registry is keyed by module stem ('MonkShadow', the combo's itemData). The lookup is always None, so args_param_names stays empty and every spec.starter_args_extra entry is skipped when the level cache is filled; the starter-argument editors then show their defaults.
 
 Failing scenario (checked offscreen): load builds/characters/y2024_monk_shadow_umbra_silentfang.py. Loader gives starter_args_extra {'monk_level': '3', 'unarmed_strike': 'Ability.DEXTERITY'}; after apply_spec, to_spec() gives {'monk_level': '3', 'unarmed_strike': 'Ability.STRENGTH'}. Generating from the loaded build silently switches the Monk's Unarmed Strike to Strength. Affects the 11 subclasses whose *CustomStarterClassArgs take more than `skills` (every Monk subclass, ...).
 

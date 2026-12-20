@@ -1,6 +1,6 @@
 ---
 name: run-apps
-description: How to launch and look at this repo's apps - the PyQt6 combat simulator (run_combat_simulator.py), the Character Creator GUI (run_character_creator_ui.py) and a build's HTML character sheet - including a script that screenshots either window offscreen (no display, no event loop, no log written) and renders one build's sheet to a throwaway folder, so a change can be seen working, not just tested. Use whenever asked to run, start, open, show or screenshot an app or sheet, after any change under builds/character_creator/, combat/combat_ui_qt/ or presentation/ to look at the result, and when the generic run skill looks for the project's launch recipe.
+description: How to launch and look at this repo's apps - the PyQt6 combat simulator (run_combat_simulator.py), the Character Creator GUI (run_character_creator_ui.py) and a build's HTML character sheet - including a script that screenshots either window offscreen (no display, no event loop, no log written) and renders one build's sheet to a throwaway folder, so a change can be seen working, not just tested. Use whenever asked to run, start, open, show or screenshot an app or sheet, after any change under character_creator/, combat/combat_ui_qt/ or presentation/ to look at the result, and when the generic run skill looks for the project's launch recipe.
 ---
 
 # Run and look at the apps
@@ -30,7 +30,7 @@ python .claude/skills/run-apps/screenshot.py --out <dir> combat   # --out goes b
 Gotchas the script already handles, which matter if you write your own Qt probe:
 
 - On Windows the offscreen platform has no fonts, so every glyph is a box. Set `QT_QPA_FONTDIR` to `%WINDIR%\Fonts`.
-- `builds.character_creator.ui` creates Qt objects at import time. Create the `QApplication` **before** importing it, or the process dies silently (exit code 127, no traceback).
+- `character_creator.ui` creates Qt objects at import time. Create the `QApplication` **before** importing it, or the process dies silently (exit code 127, no traceback).
 - Keep a reference to the `QApplication`. If it's garbage-collected, Qt aborts at the next widget (`tests/_combat_ui.py` holds it in a global for this reason).
 
 ## Launch for real (the user's display)
@@ -40,7 +40,7 @@ These open windows and block until closed, so run them only when the user wants 
 | App | Command |
 |---|---|
 | Combat simulator | `python run_combat_simulator.py --scenario <name>`. **Don't** pass `--player-log` or `--rest` unless asked: they write to the campaign's persistent party log. |
-| Character Creator | `python run_character_creator_ui.py [--load-build <path>]`. Its **Generate** button writes into `builds/generated_builds/`. |
+| Character Creator | `python run_character_creator_ui.py [--load-build <path>]`. Its **Generate** button writes into `builds/generated/`. |
 | Every sheet | `python run_character_creator.py [--example] [--feature-tags]` writes `Output/<class>_<subclass>_<name>/`. Open `character.html` in a browser. |
 
 The full flag lists are in [HOWTO.md](../../../HOWTO.md) sections 1-4. Encounter difficulty without a window: `python run_combat_simulator.py --scenario <name> --difficulty`.

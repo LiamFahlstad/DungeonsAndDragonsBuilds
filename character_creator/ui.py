@@ -3,7 +3,7 @@
 Launch with:  python builds/CharacterCreatorUI.py
 Preload:      python builds/CharacterCreatorUI.py --load-build builds/characters/y2024_barbarian_berserker_ymira_skullcrusher.py
 
-"Generate" writes a normal build file under builds/generated_builds/ and
+"Generate" writes a normal build file under builds/generated/ and
 verifies it by importing it and running .build() in a subprocess.
 """
 
@@ -42,14 +42,13 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from builds.character_creator import code_gen as codegen, loader as loader
-from builds.character_creator import registry as registry_module
-from builds.character_creator.model import (
+from character_creator import code_gen as codegen, loader, registry as registry_module
+from character_creator.build_spec import (
     DEFAULT_ORIGIN_FEAT_EXPR,
     BuildSpec,
     default_file_name,
 )
-from builds.character_creator.registry import EditorKind, resolve_annotation
+from character_creator.registry import EditorKind, resolve_annotation
 from engine.character.character import Character, MissingSource
 from engine.character.character_sources import CharacterSources
 from engine.features.feature import Feature
@@ -65,7 +64,7 @@ from rules.numbers import (
     point_buy_cost,
 )
 
-GENERATED_DIR = registry_module.REPO_ROOT / "builds" / "generated_builds"
+GENERATED_DIR = registry_module.REPO_ROOT / "builds" / "generated"
 
 ABILITY_NAMES = (
     "strength",

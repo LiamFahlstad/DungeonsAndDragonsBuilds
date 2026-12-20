@@ -1,4 +1,4 @@
-"""The Unarmed Strike every character has (see builds/starting_equipment.py)."""
+"""The Unarmed Strike every character has (see building/starting_equipment.py)."""
 
 from typing import Optional
 

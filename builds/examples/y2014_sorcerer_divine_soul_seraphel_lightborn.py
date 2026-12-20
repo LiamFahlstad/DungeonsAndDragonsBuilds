@@ -1,6 +1,6 @@
 """Example build: Sorcerer Divine Soul (2014 rules). Demonstrates a celestial-touched sorcerer with cleric spell access."""
 
-from builds.character_builder import CharacterBuilder
+from building.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
 from content.classes.sorcerer.sorcerer import (

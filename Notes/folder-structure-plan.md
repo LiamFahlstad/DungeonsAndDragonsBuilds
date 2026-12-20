@@ -640,7 +640,7 @@ of commits, against this plan.
     - [x] The other classes (2026-12-20)
   - [x] 6e Monsters (2026-12-20)
   - [x] 6f Generators and text files (2026-12-20)
-- [ ] Step 7. `building/`, `builds/` and `character_creator/`
+- [x] Step 7. `building/`, `builds/` and `character_creator/` (2026-12-20)
 - [ ] Step 8. `campaigns/` and the simulator's own names
 - [ ] Step 9. `sheets/` and `tools/`
 - [ ] Step 10. Keep it that way
@@ -959,3 +959,19 @@ out (Step 0).
     The converter's one listed `getattr` probe left test_reflection_sites'
     PROBES: `tools/` is a hand-run tool, outside the folders it scans, like
     `combat/tools/`. test_species reads `species.txt` from `SourceTexts/`.
+21. **Step 7 as built** (2026-12-20). `building/` holds
+    `character_builder.py`, `starting_equipment.py` and `item_sheet.py`;
+    the Creator is the top-level `character_creator/` with `build_spec.py`;
+    `builds/` keeps only build files, the Creator writing to
+    `builds/generated/`. Two paths the tool can't see were fixed by hand:
+    the registry's `REPO_ROOT` (one parent fewer; CS-066 logs the parent
+    count and its `sys.path` insert) and `ui.py`'s `GENERATED_DIR`.
+    `pytest.ini` needed no change (`norecursedirs` names only
+    `builds/test_characters`). Layers: `building` sits on content and
+    imports only below it; `presentation` imports `building` (item sheets)
+    and no longer `builds`; `builds` imports `building` and `presentation`;
+    `character_creator` is a layer of its own over everything below the
+    simulator. test_text_readers and test_reflection_sites scan `building/`
+    and `character_creator/` too, so the moved code stays checked. Checked:
+    a loaded build in the Creator's window, and a Generate into
+    `builds/generated/` that validates and loads back the same.

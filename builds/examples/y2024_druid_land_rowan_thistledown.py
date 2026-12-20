@@ -2,7 +2,7 @@
 Tropical land (Web, Ray of Sickness) and switching to Arid at level 5+ (Fireball, Wall
 of Stone) for offense and fire resistance."""
 
-from builds.character_builder import CharacterBuilder
+from building.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
 from content.classes.druid.druid import (

@@ -4,7 +4,7 @@ overridden via SetWeaponAbility, and a couple of magic weapons that modify the
 wielder rather than the weapon (via `improvements=`), so all of it is visible
 together on one character sheet."""
 
-from builds.character_builder import CharacterBuilder
+from building.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
 from content.classes.fighter.fighter import (

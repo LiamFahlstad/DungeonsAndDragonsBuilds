@@ -81,8 +81,8 @@ each other, and Steps 12–16 come after Step 11.
 | `model/Spellcasting.py:50,54` | `calculate_spell_slots(...)[0]` and `[1]` | Positional return value | 2 |
 | `model/Effects.py` and `Improvements.py` | Six pairs of `add_X_bonus(int)` / `add_derived_X_bonus(Formula)`, plus six `if callable(self.bonus)` branches in Improvements (lines 234, 345, 429, 443, 468, 522) | Two ways to record one thing | 3 |
 | `engine/character/grants.py:38-85` | `add_feature`/`add_spell` take `kind=`/`granted_by=` overrides (`kind or self.kind`) | The scope's identity can change per call | 12 |
-| `builds/character_builder.py:118-120` | `species_builder.set_character_level(...)` and `set_spell_casting_ability(...)` must be called before `build()` | Temporal coupling: state injected through setters | 12 |
-| `builds/character_builder.py:123-125` | `is_example` is worked out from `type(self).__module__.startswith("builds.examples")` | Behavior depends on the file's location | 12 *(optional)* |
+| `building/character_builder.py:118-120` | `species_builder.set_character_level(...)` and `set_spell_casting_ability(...)` must be called before `build()` | Temporal coupling: state injected through setters | 12 |
+| `building/character_builder.py:123-125` | `is_example` is worked out from `type(self).__module__.startswith("builds.examples")` | Behavior depends on the file's location | 12 *(optional)* |
 | `ClassBuilder.py:256-289` | One loop over a list of 3-tuples `(features_by_level, applied_levels, kind)` | A compact loop that hides two plain calls | 12 |
 | `ClassBuilder.py:383` | `getattr(self, "subclass", None)`, because the starter builder has a property and the multiclass builder an attribute | Reflection instead of a declared field | 12 |
 | `ClassBuilder.py:468-498` | Eight properties on `StarterClassBuilder` that only forward to `non_generic_arguments` | Boilerplate indirection | 12 |
@@ -178,7 +178,7 @@ The reading side is small. Measured in `CharacterContent`:
 | `(STRENGTH, DEXTERITY)` | `Effects.py:88` | untrained-armor abilities |
 | `1 <= level <= 20`, `max_level=20`, `range(1, 21)` ×6 | `ClassBuilder.py:302`, `Character.py:656`, writers | character level range |
 | `max_score=20` ×7, `max_score=25` ×2, `total=2` ×3 | content | ability score caps, ASI points |
-| starting gold per class | `builds/starting_equipment.py:17` | class table |
+| starting gold per class | `building/starting_equipment.py:17` | class table |
 | `ac - 2` | `combat/combat_ui_qt/app.py:121` | assumes every shield is +2 (a bug, 1g) |
 | `"Other"`, `"Person"`, `"Item"` | `Bonuses`, `Skills`, `Effects`, `CarryingCapacity`, `Improvements` | default source labels, repeated as literals |
 
@@ -197,7 +197,7 @@ finds **415 errors**:
 - **46 elsewhere:**
   - `FeatureGeneration/Output.py`: 10. It's generator output with undefined
     names.
-  - `builds/character_creator/ui.py`: 11, mostly `Optional` access.
+  - `character_creator/ui.py`: 11, mostly `Optional` access.
   - `Utils`: 8, of which `Scroll` attributes on `Item` were already noted in
     the first plan's Step 12.
   - Override mismatches: 3 (`Weapon.write_to_file`, and `ItemImprovement.apply`
@@ -493,7 +493,7 @@ refers to the checks in section 4.
      the writer's `_as`. As before, a file that is allowlisted but already
      clean fails the test, so the lists can't go stale.
   3. **Creator round-trip test.** `tests/creator/test_roundtrip.py`, for every
-     build `builds/character_creator/loader.py` can read: load → `BuildSpec` →
+     build `character_creator/loader.py` can read: load → `BuildSpec` →
      `CodeGen` → import the generated module from `tmp_path` → build → compare
      with `build_stats.json`.
      - It guards against module moves breaking the import lines the codegen
@@ -1489,7 +1489,7 @@ refers to the checks in section 4.
       `list[tuple[Action, Any]]`. An empty initiative order made
       `_card_state_flags` return `[]` instead of `False`.
     - **Build discovery (~27):** `BuildSelector`/`ExampleSelector` return
-      build classes (`BuildClass`, `builds/character_builder.py`), so a fresh
+      build classes (`BuildClass`, `building/character_builder.py`), so a fresh
       build is `ALL_BUILDS[name]()`. `is_build_class` is the one `TypeGuard`,
       used where builds are found with `inspect`.
     - **Tests (~50):** `FakeView` is a complete `CharacterView`: the members
@@ -1520,7 +1520,7 @@ refers to the checks in section 4.
 - **Changes:**
   - **Fix what's left of the 46 non-Combat errors** after Steps 5–13. Expected
     leftovers:
-    - the `Optional` accesses in `builds/character_creator/ui.py`;
+    - the `Optional` accesses in `character_creator/ui.py`;
     - `utils/string_utils.py` and `table_utils.py` defaults typed `None` but
       annotated `str`/`tuple`;
     - `Maneuvers.py:15`;

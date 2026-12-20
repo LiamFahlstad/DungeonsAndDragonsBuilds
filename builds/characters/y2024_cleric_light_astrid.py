@@ -16,7 +16,7 @@ slots are full: 4 of 4 (3 + Strength modifier, no bag) with the gown (2),
 the candlestick (1) and the Lucia crown (1, her holy symbol).
 """
 
-from builds.character_builder import CharacterBuilder
+from building.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
 from content.classes.cleric.cleric import (

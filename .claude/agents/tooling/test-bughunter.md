@@ -71,7 +71,7 @@ Other good probes: level 1 and level 20, negative modifiers, zero-level classes,
 
 ## Test infrastructure
 
-- `pytest.ini` sets `testpaths = tests` and `pythonpath = .` (imports like `from builds.character_builder import ...` just work). `builds/test_characters/` holds legacy scenario scripts, not pytest files, but its `CharacterBuilder` subclasses are good ready-made fixtures.
+- `pytest.ini` sets `testpaths = tests` and `pythonpath = .` (imports like `from building.character_builder import ...` just work). `builds/test_characters/` holds legacy scenario scripts, not pytest files, but its `CharacterBuilder` subclasses are good ready-made fixtures.
 - Run with `bash run_tests.sh [pytest args]`. Format with `python -m black -q tests` before finishing.
 - `tests/conftest.py` fixtures:
   - `make_sources(strength=..., dexterity=..., levels={CharacterClass.FIGHTER: 5})`: bare `CharacterSources` with no features, for unit-testing items and features: grant one with `sources.add_effect(SomeFeature())`, then query `Character(sources)`. `make_character(...)` (same arguments) is `Character(make_sources(...))`, for tests that only read. A `Character` never changes - to add something, change `character.sources` (a copy) and build a new one. Never read or write the character's ledger: it's private (`Character._ledger`); ask the character's queries instead.
@@ -84,14 +84,14 @@ Other good probes: level 1 and level 20, negative modifiers, zero-level classes,
 
 | Area | File | Key entry points |
 |---|---|---|
-| Build pipeline | `builds/character_builder.py`, `engine/character/character.py` | `build()`, `validate()`, `ClassBuilder.create()` (every builder grants into one character), `add_weapon/add_item`, the version-keyed evaluation cache (`_get_effects`) |
+| Build pipeline | `building/character_builder.py`, `engine/character/character.py` | `build()`, `validate()`, `ClassBuilder.create()` (every builder grants into one character), `add_weapon/add_item`, the version-keyed evaluation cache (`_get_effects`) |
 | Class assembly | `content/classes/class_builder.py` | `StarterClassBuilder`, `MulticlassBuilder`, `create()` |
 | Derived stats | `engine/character/character.py` | proficiency, skill/save modifiers, HP, AC, DC, spell slots |
 | Sub-blocks (parts) | `engine/ledger/{skills,saving_throws,hit_points,...}.py`, `engine/character/ability_scores.py` | standard array, point buy, expertise, HP formula |
 | Spell slots | `content/classes/spell_slots.py` | slot tables, `_compute_effective_caster_level` |
 | Improvements | `engine/features/improvements.py` | `SetArmorClass`, `StrengthRequirement`, roll conditions |
 | Fighting styles | `content/feats/fighting_styles.py` | `apply(weapons)` vs `apply(character)` |
-| Equipment | `engine/character/inventory.py`, `builds/starting_equipment.py` | starting gold, `Bought`, `drop_item`, `consume_item` |
+| Equipment | `engine/character/inventory.py`, `building/starting_equipment.py` | starting gold, `Bought`, `drop_item`, `consume_item` |
 | Items | `content/items/{Armor,Weapons,Items}/` | `base_stats()`, attack/damage bonus methods |
 | Rules enums | `rules/` (`abilities.py`, `classes.py`, `species.py`, `damage.py`, ...) | enums, hit dice |
 

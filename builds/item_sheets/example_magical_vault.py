@@ -3,7 +3,7 @@ from content.items import (
     gear as item_types,
     weapons as weapon_types,
 )
-from builds.item_sheet import ItemSheet
+from building.item_sheet import ItemSheet
 
 
 def magical_vault_item_sheet() -> ItemSheet:

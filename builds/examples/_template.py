@@ -18,7 +18,7 @@ Key sections:
 # STEP 1: IMPORTS - Find valid options in the paths below, then import them
 # ============================================================================
 
-from builds.character_builder import CharacterBuilder
+from building.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
 

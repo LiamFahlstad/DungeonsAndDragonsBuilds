@@ -15,7 +15,7 @@ slots are full: 6 of 6 (3 + Strength modifier, no bag) with the mail (3),
 the platter (1) and the two axes (1 each).
 """
 
-from builds.character_builder import CharacterBuilder
+from building.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
 from content.classes.fighter.fighter import FighterLevel1, FighterLevel2, FighterLevel3

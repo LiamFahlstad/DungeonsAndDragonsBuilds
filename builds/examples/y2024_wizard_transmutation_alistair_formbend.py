@@ -1,6 +1,6 @@
 """Example build: Wizard School of Transmutation. Built to character level 20 to exercise every subclass feature."""
 
-from builds.character_builder import CharacterBuilder
+from building.character_builder import CharacterBuilder
 from content.classes import class_builder
 from content.classes.class_builder import StarterClassBuilder
 from content.classes.wizard.wizard import (
