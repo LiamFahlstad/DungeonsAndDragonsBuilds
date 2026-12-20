@@ -1,7 +1,8 @@
 from typing import Optional, TextIO
 
 from presentation import html
-from presentation.feature_cards import _LEVEL_LABEL, improved_description_to_html
+from model.feature_labels import LEVEL_LABEL
+from presentation.feature_cards import improved_description_to_html
 
 from model.content.spell import Spell
 from core.definitions import CharacterClass
@@ -43,7 +44,7 @@ def _subclass_label(character: Character, class_name: str) -> Optional[str]:
         stamp = character.stamp_of(feature)
         if stamp.kind is not GrantKind.SUBCLASS or stamp.granted_by != class_name:
             continue
-        match = _LEVEL_LABEL.match(feature.origin or "")
+        match = LEVEL_LABEL.match(feature.origin or "")
         if (
             match
             and match.group(1).endswith(class_name)

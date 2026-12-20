@@ -21,7 +21,7 @@ from model.ledger.ledger import Ledger
 from tests._fake_view import FakeView
 from tests._grants import grant
 from model.feature_grants import IfParentMissing
-from presentation.feature_cards import feature_label
+from model.feature_labels import feature_label
 from presentation.feature_order import feature_sort_key
 from model.records.grant_stamp import GrantKind
 

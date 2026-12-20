@@ -29,7 +29,8 @@ import pytest
 from model.character import Character
 from model.content.feature import Feature
 from presentation.character_sheet_writers import get_output_folder
-from presentation.feature_cards import feature_label, render_feature_description
+from model.feature_labels import feature_label
+from presentation.feature_cards import render_feature_description
 from tests._snapshot_helpers import BUILD_PARAMS, CapturingSheetWriter, build
 
 CHARACTER_PAGE = "character.html"

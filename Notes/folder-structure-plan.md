@@ -618,6 +618,8 @@ of commits, against this plan.
 - [ ] Step 1. Teach the rename tool to move, merge and split
 - [ ] Step 2. Make every import point down
   - [x] 2.1 Content describes a creature, the sheet draws it (2026-12-20)
+  - [x] 2.2 `feature_label` moves to `model/feature_labels.py` (2026-12-20)
+  - [x] 2.6 `building/` names no build folder (2026-12-20)
 - [ ] Step 3. `rules/` and `utils/`
 - [ ] Step 4. `combat_effects/`
 - [ ] Step 5. `engine/`
@@ -714,3 +716,9 @@ out (Step 0).
    byte-identical except the Beast Master's Primal Companion: its three
    beasts were one HTML string, and are now three `StatBlock`s, so the three
    tables sit on three lines (markup only, text identical; goldens updated).
+4. **Steps 2.2 and 2.6 as built** (2026-12-20). The origin-label regex moved
+   with `feature_label` and is public there (`LEVEL_LABEL`), since the spell
+   cards read it too. `is_example` left the character altogether: only the
+   output folder used it, so `get_output_folder(character, example=...)`
+   takes it from `run_character_creator.py`, which knows it loaded the
+   examples.

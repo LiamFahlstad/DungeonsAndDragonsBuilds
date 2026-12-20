@@ -98,7 +98,7 @@ TEXT_READERS: dict[tuple[str, str], str] = {
     ("combat/fight/wild_shape.py", "_PASSIVE_PERCEPTION"): "log",
     # Card display: the level an origin label names, damage types coloured,
     # a gear label made an id.
-    ("presentation/feature_cards.py", "_LEVEL_LABEL"): "log",
+    ("model/feature_labels.py", "LEVEL_LABEL"): "log",
     ("presentation/html.py", "_DAMAGE_TYPE_PATTERN"): "log",
     ("presentation/html.py", "carrying_checkbox_id"): "log",
     ("presentation/monster_sheet_writer.py", "_STAT_BLOCK_LABEL"): "log",
