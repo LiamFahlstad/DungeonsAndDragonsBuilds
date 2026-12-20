@@ -125,9 +125,24 @@ def index_blob(path: str) -> str | None:
     return out.split()[1] if out else None
 
 
+def is_file_exactly(path: str) -> bool:
+    """Whether `path` names a working file with exactly this case in every part. A
+    case-insensitive filesystem (Windows, macOS) also finds `core/dice.py` for `Core/Dice.py`;
+    after a case-only rename the old spelling must count as gone, as git counts it."""
+    folder = toplevel()
+    for part in path.split("/"):
+        try:
+            if part not in os.listdir(folder):
+                return False
+        except (FileNotFoundError, NotADirectoryError):
+            return False
+        folder = folder / part
+    return folder.is_file()
+
+
 def worktree_blob(path: str, write: bool = False) -> str | None:
     """The blob `git add` would make of the working file (filters applied), or None if absent."""
-    if not (toplevel() / path).is_file():
+    if not is_file_exactly(path):
         return None
     return git("hash-object", *(["-w"] if write else []), "--", path)
 
@@ -405,6 +420,15 @@ def cmd_show(args) -> int:
     return 0
 
 
+def moved_by_the_plan(plan: dict, staged: str | None, head: str | None) -> bool:
+    """Whether a path's staged blob is what `git mv` left there for a move the plan commits:
+    the path is new, and the index holds the HEAD content of a file the plan deletes. After
+    `git mv Old.py new.py` and an edit, the index holds Old.py's content under new.py; that is
+    the plan's own move, not someone else's staged change."""
+    deleted = {f["base"] for f in plan["files"] if f["target"] is None and f["base"]}
+    return head is None and staged in deleted
+
+
 def evaluate(plan: dict) -> tuple[list[str], bool]:
     """(problems, already_committed) for applying `plan` to the current HEAD."""
     problems = []
@@ -430,7 +454,9 @@ def evaluate(plan: dict) -> tuple[list[str], bool]:
                 f"{path} changed in the working tree since planning; re-plan it"
             )
         staged = index_blob(path)
-        if staged not in (now_head, f["target"]):
+        if staged not in (now_head, f["target"]) and not moved_by_the_plan(
+            plan, staged, now_head
+        ):
             problems.append(f"{path} has other staged changes in the index")
     if 0 < in_head < len(plan["files"]):
         problems.append(
@@ -502,7 +528,8 @@ def sync_real_index(plan: dict, base_commit: str) -> list[str]:
         staged = index_blob(f["path"])
         if staged == f["target"]:
             continue
-        if staged != head_blob(f["path"], base_commit):
+        base = head_blob(f["path"], base_commit)
+        if staged != base and not moved_by_the_plan(plan, staged, base):
             skipped.append(f["path"])
             continue
         for _ in range(10):

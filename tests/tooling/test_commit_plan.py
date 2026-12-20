@@ -126,6 +126,34 @@ def test_a_plan_someone_already_committed_is_marked_done(repo):
     assert sh(repo, "git", "rev-list", "--count", "HEAD") == "2"
 
 
+def git_mv_case(repo: Path, old: str, new: str) -> None:
+    """`git mv` through a temporary name, as a case-only rename needs on a case-insensitive
+    filesystem (Windows, macOS)."""
+    sh(repo, "git", "mv", old, f"{new}.renaming")
+    sh(repo, "git", "mv", f"{new}.renaming", new)
+
+
+def test_a_case_only_rename_with_an_edit_commits_as_a_move(repo):
+    (repo / "Pkg").mkdir()
+    (repo / "Pkg" / "Mod.py").write_text("y = 1\n")
+    sh(repo, "git", "add", "Pkg/Mod.py")
+    sh(repo, "git", "commit", "-q", "-m", "Add Pkg")
+    git_mv_case(repo, "Pkg", "pkg")
+    git_mv_case(repo, "pkg/Mod.py", "pkg/mod.py")
+    # The index holds the moved original; the working file is edited on top.
+    (repo / "pkg" / "mod.py").write_text("y = 2\n")
+
+    plan_id = new_plan(repo, "Pkg/Mod.py", "pkg/mod.py")
+    result = plan(repo, "apply", plan_id)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    files = sh(repo, "git", "ls-tree", "-r", "--name-only", "HEAD").splitlines()
+    assert files == ["a.py", "b.txt", "pkg/mod.py"]
+    assert sh(repo, "git", "show", "HEAD:pkg/mod.py") == "y = 2"
+    # The index follows the commit: no staged revert of the edit is left behind.
+    assert sh(repo, "git", "status", "--porcelain") == ""
+
+
 def test_a_partial_plan_commits_the_given_bytes(repo):
     (repo / "b.txt").write_text("one\nmine\ntheirs\n")
     partial = repo.parent / "b_partial.txt"

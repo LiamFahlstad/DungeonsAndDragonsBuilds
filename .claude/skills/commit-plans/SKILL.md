@@ -28,6 +28,7 @@ python $S drop CP-... --reason "superseded by CP-..."
 ```
 
 - **`--path P`** commits the whole working-tree file as it is *now* (or its deletion if it's gone). The script stores that content as a git blob at once, so later edits by anyone don't change what the plan commits.
+- **A move** (`git mv Old.py new.py`, edited after or not) is two paths: `--path Old.py --path new.py`. The old path counts as gone only when no file has exactly that case, so a case-only rename on Windows or macOS (`Core/Dice.py` to `core/dice.py`) plans as a deletion and an addition, and git shows it as a rename.
 - **`--content P=FILE`** commits FILE's exact bytes as P: a partial change, when P also holds someone else's edits. Build FILE from `git show HEAD:P` plus only your part, write it with LF line endings as bytes, and keep it in your scratchpad (the git-commit memory has recipes for snapshot JSON and line-based files).
 - **`--message-file`**: title line (about 72 characters at most), a blank line, the body, the trailers. The script checks the title and that every planned `.py` file compiles.
 - **`--push`** records what the caller said: `main`, `branch` (the current branch), or `ask` (the default: nobody said, so the user must be asked before pushing).
