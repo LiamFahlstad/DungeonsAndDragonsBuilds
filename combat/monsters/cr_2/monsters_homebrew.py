@@ -579,3 +579,89 @@ class GreypawCR2(ExtendedCombatantData):
             lair_actions=[],
             mythic_actions=[],
         )
+
+
+class RunawayToyTrain(ExtendedCombatantData):
+    """A clockwork toy locomotive from an old Christmas present, grown large
+    and wild by Krampus's twisted magic ("A Christmas Guest" one-shot)."""
+
+    def __init__(self):
+        super().__init__(
+            combatant_type="Runaway Toy Train",
+            description="A painted tin locomotive, once small enough to fit under a tree, now as big as a pony. Its key spins in its back, sparks fly from its wheels and its whistle shrieks as it rushes at anyone in its way.",
+            hp=52,
+            ac=15,
+            temp_hp=0,
+            conditions=[],
+            ability_scores={
+                Ability.STRENGTH: 18,
+                Ability.DEXTERITY: 12,
+                Ability.CONSTITUTION: 16,
+                Ability.INTELLIGENCE: 1,
+                Ability.WISDOM: 8,
+                Ability.CHARISMA: 3,
+            },
+            saving_throws={},
+            spell_slots={},
+            cr="2",
+            monster_type=MonsterType.CONSTRUCT,
+            monster_type_note="",
+            alignment=Alignment.UNALIGNED,
+            size=CreatureSize.MEDIUM,
+            ac_note="painted tin",
+            hp_formula="7d8 + 21",
+            speed_ground_ft=50,
+            speed_fly_ft=None,
+            speed_climb_ft=None,
+            speed_special_rules="",
+            skills={},
+            damage_vulnerabilities=[],
+            damage_resistances=[],
+            damage_immunities=[
+                DamageTypeEntry(damage_types=[DamageType.POISON], note=""),
+            ],
+            condition_immunities=[
+                Condition.CHARMED,
+                Condition.EXHAUSTION,
+                Condition.FRIGHTENED,
+                Condition.POISONED,
+            ],
+            senses="darkvision 60 ft., Passive Perception 9",
+            darkvision_ft=60,
+            passive_perception=9,
+            languages="",
+            traits=[
+                MonsterAbility(
+                    name="Runaway Charge",
+                    description="If the train moves at least 20 feet straight toward a creature and then hits it with Ram on the same turn, the target takes an extra 7 (2d6) Bludgeoning damage. If the target is Large or smaller, it has the Prone condition.",
+                ),
+            ],
+            actions=[
+                MeleeAttack(
+                    name="Ram",
+                    attack_bonus=6,
+                    damage=(CombatDamage("2d6 + 4", DamageType.BLUDGEONING),),
+                ),
+                MonsterAbility(
+                    name="Full Steam Ahead (Recharge 5-6)",
+                    description="The train moves up to its Speed in a straight line, its whistle shrieking, and it can move through the spaces of Medium or smaller creatures. Dexterity Saving Throw: DC 13, each creature whose space the train enters during this move. Failure: 10 (3d6) Bludgeoning damage, and the target has the Prone condition. Success: Half damage only.",
+                    combat_effects=(
+                        CombatEffect(
+                            roll=EffectRoll.SAVE,
+                            save_ability=Ability.DEXTERITY,
+                            dc=13,
+                            half_on_success=True,
+                            damage=(CombatDamage("3d6", DamageType.BLUDGEONING),),
+                            conditions=(CombatCondition(Condition.PRONE),),
+                        ),
+                    ),
+                    recharge=5,
+                ),
+            ],
+            bonus_actions=[],
+            reactions=[],
+            legendary_actions=[],
+            legendary_resistances=0,
+            lair_actions=[],
+            mythic_actions=[],
+        )

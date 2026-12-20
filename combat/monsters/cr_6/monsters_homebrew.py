@@ -7,6 +7,7 @@ from model.creatures.combatants import (
 )
 from model.creatures.monster_abilities import (
     LegendaryResistance,
+    MeleeAttack,
     MeleeOrRangedAttack,
     MonsterAbility,
     Multiattack,
@@ -19,6 +20,7 @@ from model.content.combat_effect import (
     CombatDamage,
     CombatEffect,
     CombatHitPoints,
+    CombatPush,
     EffectRoll,
 )
 from model.content.combat_modifiers import AttackKind
@@ -451,6 +453,130 @@ class ManifestationOfDurmor(ExtendedCombatantData):
                     legendary_cost=2,
                 ),
             ],
+            legendary_resistances=0,
+            lair_actions=[],
+            mythic_actions=[],
+        )
+
+
+class Krampus(ExtendedCombatantData):
+    """The final boss of the one-shot "A Christmas Guest": a Large fiend who
+    pulls one victim in with his chains, stuffs it into his sack and hunts
+    the one on his Naughty List, stepping between the house's shadows. The
+    GM runs his darkness phase with the house's lights, outside the stat
+    block."""
+
+    def __init__(self):
+        super().__init__(
+            combatant_type="Krampus",
+            description="The king of deception, the dark Christmas spirit who punishes the naughty. Tomten, the real Santa, trapped him in the portal between the spirit world and the human world; he tricked the players into destroying the three Christmas heirlooms that held the barrier, and now steps out of the fireplace in black flames. Goat-like horns, a long tongue, rattling chains and bells, a birch switch in his hand and a sack on his back.",
+            hp=110,
+            ac=15,
+            temp_hp=0,
+            conditions=[],
+            ability_scores={
+                Ability.STRENGTH: 18,
+                Ability.DEXTERITY: 14,
+                Ability.CONSTITUTION: 16,
+                Ability.INTELLIGENCE: 10,
+                Ability.WISDOM: 13,
+                Ability.CHARISMA: 16,
+            },
+            saving_throws={},
+            spell_slots={},
+            cr="6",
+            monster_type=MonsterType.FIEND,
+            monster_type_note="",
+            alignment=Alignment.LAWFUL_EVIL,
+            size=CreatureSize.LARGE,
+            ac_note="natural armor",
+            hp_formula="13d10 + 39",
+            speed_ground_ft=30,
+            speed_fly_ft=None,
+            speed_climb_ft=30,
+            speed_special_rules="",
+            skills={
+                Skill.DECEPTION: 9,
+                Skill.PERCEPTION: 4,
+                Skill.STEALTH: 5,
+            },
+            damage_vulnerabilities=[],
+            damage_resistances=[
+                DamageTypeEntry(damage_types=[DamageType.COLD], note=""),
+            ],
+            damage_immunities=[
+                DamageTypeEntry(damage_types=[DamageType.POISON], note=""),
+            ],
+            condition_immunities=[
+                Condition.CHARMED,
+            ],
+            senses="darkvision 120 ft., Passive Perception 14",
+            darkvision_ft=120,
+            passive_perception=14,
+            languages="Abyssal, Common",
+            traits=[
+                MonsterAbility(
+                    name="Shadow Step",
+                    description="Once on each of his turns, while Krampus is in Dim Light or Darkness, he can use 10 feet of movement to teleport up to 60 feet to an unoccupied space he can see that is also in Dim Light or Darkness. A creature in his Christmas Sack goes with him.",
+                ),
+            ],
+            actions=[
+                MeleeAttack(
+                    name="Chain Whip",
+                    attack_bonus=7,
+                    damage=(CombatDamage("2d8 + 4", DamageType.SLASHING),),
+                    reach_ft=15,
+                    additional_ruling="If the target is Large or smaller, Krampus pulls it up to 10 feet straight toward him.",
+                    extra_effects=(
+                        CombatEffect(
+                            trigger=CombatTrigger(
+                                TriggerEvent.HIT,
+                                optional=False,
+                                after="Chain Whip",
+                                largest_target=CreatureSize.LARGE,
+                            ),
+                            push=CombatPush(
+                                10,
+                                up_to=True,
+                                toward=True,
+                                largest=CreatureSize.LARGE,
+                            ),
+                            spends_use=False,
+                        ),
+                    ),
+                ),
+                SavingThrowEffect(
+                    name="Christmas Sack",
+                    ability=Ability.DEXTERITY,
+                    dc=14,
+                    target="one Medium or smaller creature within 5 feet of Krampus",
+                    failure_effect="Krampus stuffs the target into his sack. While inside, it has the Blinded and Restrained conditions and Total Cover against attacks and effects from outside the sack.",
+                    failure_conditions=(
+                        CombatCondition(Condition.BLINDED),
+                        CombatCondition(Condition.RESTRAINED),
+                    ),
+                    extra_ruling="The sack holds one creature at a time, and Krampus can't use this action while it's full. The creature inside, or another creature within 5 feet of Krampus, can take an action to make a DC 14 Strength (Athletics) check, freeing the creature on a success. The creature is also freed if the sack (AC 12, 20 Hit Points, Immunity to Poison and Psychic damage) is destroyed or Krampus dies. A freed creature lands in an unoccupied space within 5 feet of Krampus.",
+                ),
+            ],
+            bonus_actions=[
+                MonsterAbility(
+                    name="Naughty List",
+                    description="Krampus points his birch switch at one creature he can see within 60 feet and writes it on his Naughty List, striking any other creature off it. Krampus has Advantage on attack rolls against the creature on his Naughty List. If the creature is already on the list, Krampus instead makes one Chain Whip attack against it.",
+                    uses_ability="Chain Whip",
+                    combat_effects=(
+                        CombatEffect(
+                            conditions=(CombatCondition("Naughty List"),),
+                            notes=(
+                                "Krampus has Advantage on attack rolls against"
+                                " this creature until he puts another creature"
+                                " on his Naughty List.",
+                            ),
+                        ),
+                    ),
+                ),
+            ],
+            reactions=[],
+            legendary_actions=[],
             legendary_resistances=0,
             lair_actions=[],
             mythic_actions=[],

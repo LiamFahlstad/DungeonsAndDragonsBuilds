@@ -20,9 +20,13 @@ from model.content.combat_effect import (
     CombatCondition,
     CombatEffect,
     CombatHitPoints,
+    EffectRoll,
+    TurnEdge,
+    TurnOf,
 )
 from model.content.combat_area import CombatArea, CombatAreaShape
 from model.content.combat_effect import CombatDamage
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
 
 
 class Accursed(ExtendedCombatantData):
@@ -793,6 +797,333 @@ class TyrDwarfOfStonehill(ExtendedCombatantData):
                     range_ft=20,
                     long_range_ft=60,
                     damage=(CombatDamage("1d4 + 2", DamageType.PIERCING),),
+                ),
+            ],
+            bonus_actions=[],
+            reactions=[],
+            legendary_actions=[],
+            legendary_resistances=0,
+            lair_actions=[],
+            mythic_actions=[],
+        )
+
+
+class NutcrackerSoldier(ExtendedCombatantData):
+    """A toy nutcracker from an old Christmas present, twisted by Krampus into
+    a marching wooden soldier ("A Christmas Guest" one-shot)."""
+
+    def __init__(self):
+        super().__init__(
+            combatant_type="Nutcracker Soldier",
+            description="A painted wooden nutcracker in a red coat and tall black hat, its sabre raised. It marches in step with its comrades, and its great jaw snaps at anyone who comes close.",
+            hp=21,
+            ac=15,
+            temp_hp=0,
+            conditions=[],
+            ability_scores={
+                Ability.STRENGTH: 14,
+                Ability.DEXTERITY: 12,
+                Ability.CONSTITUTION: 12,
+                Ability.INTELLIGENCE: 6,
+                Ability.WISDOM: 10,
+                Ability.CHARISMA: 6,
+            },
+            saving_throws={},
+            spell_slots={},
+            cr="1/2",
+            monster_type=MonsterType.CONSTRUCT,
+            monster_type_note="",
+            alignment=Alignment.LAWFUL_NEUTRAL,
+            size=CreatureSize.SMALL,
+            ac_note="painted wood",
+            hp_formula="5d6 + 4",
+            speed_ground_ft=25,
+            speed_fly_ft=None,
+            speed_climb_ft=None,
+            speed_special_rules="",
+            skills={},
+            damage_vulnerabilities=[
+                DamageTypeEntry(damage_types=[DamageType.FIRE], note=""),
+            ],
+            damage_resistances=[],
+            damage_immunities=[
+                DamageTypeEntry(damage_types=[DamageType.POISON], note=""),
+            ],
+            condition_immunities=[
+                Condition.CHARMED,
+                Condition.EXHAUSTION,
+                Condition.POISONED,
+            ],
+            senses="Passive Perception 10",
+            passive_perception=10,
+            languages="understands Common but can't speak",
+            traits=[
+                PackTactics(creature_name="nutcracker"),
+            ],
+            actions=[
+                MeleeAttack(
+                    name="Toy Sabre",
+                    attack_bonus=4,
+                    damage=(CombatDamage("1d6 + 2", DamageType.SLASHING),),
+                ),
+                RangedAttack(
+                    name="Toy Musket",
+                    attack_bonus=3,
+                    range_ft=40,
+                    long_range_ft=120,
+                    damage=(CombatDamage("1d8 + 1", DamageType.PIERCING),),
+                ),
+            ],
+            bonus_actions=[],
+            reactions=[
+                MonsterAbility(
+                    name="Snapping Jaw",
+                    description="Trigger: A creature the nutcracker can see enters a space within 5 feet of it. Response: Melee Attack Roll: +4, reach 5 ft. Hit: 4 (1d4 + 2) Piercing damage.",
+                    combat_effects=(
+                        CombatEffect(
+                            roll=EffectRoll.ATTACK,
+                            attack_bonus=4,
+                            damage=(CombatDamage("1d4 + 2", DamageType.PIERCING),),
+                            reach_ft=5,
+                        ),
+                    ),
+                ),
+            ],
+            legendary_actions=[],
+            legendary_resistances=0,
+            lair_actions=[],
+            mythic_actions=[],
+        )
+
+
+class PossessedTeddyBear(ExtendedCombatantData):
+    """A stuffed bear from an old Christmas present, possessed by Krampus's
+    twisted magic ("A Christmas Guest" one-shot). It wants a hug, and won't
+    let go."""
+
+    def __init__(self):
+        super().__init__(
+            combatant_type="Possessed Teddy Bear",
+            description="A worn, much-loved teddy bear with stitched-on button eyes. Something else looks out through them now, and its soft arms squeeze far too hard.",
+            hp=18,
+            ac=11,
+            temp_hp=0,
+            conditions=[],
+            ability_scores={
+                Ability.STRENGTH: 13,
+                Ability.DEXTERITY: 12,
+                Ability.CONSTITUTION: 12,
+                Ability.INTELLIGENCE: 3,
+                Ability.WISDOM: 10,
+                Ability.CHARISMA: 6,
+            },
+            saving_throws={},
+            spell_slots={},
+            cr="1/4",
+            monster_type=MonsterType.CONSTRUCT,
+            monster_type_note="",
+            alignment=Alignment.CHAOTIC_NEUTRAL,
+            size=CreatureSize.SMALL,
+            ac_note="",
+            hp_formula="4d6 + 4",
+            speed_ground_ft=25,
+            speed_fly_ft=None,
+            speed_climb_ft=20,
+            speed_special_rules="",
+            skills={},
+            damage_vulnerabilities=[],
+            damage_resistances=[
+                DamageTypeEntry(damage_types=[DamageType.BLUDGEONING], note=""),
+            ],
+            damage_immunities=[
+                DamageTypeEntry(damage_types=[DamageType.POISON], note=""),
+            ],
+            condition_immunities=[
+                Condition.CHARMED,
+                Condition.EXHAUSTION,
+                Condition.POISONED,
+            ],
+            senses="Passive Perception 10",
+            passive_perception=10,
+            languages="",
+            traits=[
+                MonsterAbility(
+                    name="False Appearance",
+                    description="While the teddy bear is motionless, it is indistinguishable from an ordinary stuffed toy.",
+                ),
+            ],
+            actions=[
+                MeleeAttack(
+                    name="Creepy Hug",
+                    attack_bonus=3,
+                    damage=(CombatDamage("1d6 + 1", DamageType.BLUDGEONING),),
+                    additional_ruling="If the target is a Medium or smaller creature, it has the Grappled condition (escape DC 11). Until the grapple ends, the teddy bear can't hug another creature, and it has Advantage on attack rolls against the grappled target.",
+                    extra_effects=(
+                        CombatEffect(
+                            name="Creepy Hug: Grappled",
+                            conditions=(CombatCondition(Condition.GRAPPLED),),
+                            spends_use=False,
+                            notes=("Escape DC 11.",),
+                            trigger=CombatTrigger(
+                                TriggerEvent.HIT,
+                                optional=False,
+                                after="Creepy Hug",
+                                largest_target=CreatureSize.MEDIUM,
+                            ),
+                        ),
+                    ),
+                ),
+            ],
+            bonus_actions=[],
+            reactions=[],
+            legendary_actions=[],
+            legendary_resistances=0,
+            lair_actions=[],
+            mythic_actions=[],
+        )
+
+
+class MischievousChristmasElf(ExtendedCombatantData):
+    """A little fey prankster that came out of an old Christmas present,
+    its harmless mischief twisted mean by Krampus ("A Christmas Guest"
+    one-shot)."""
+
+    def __init__(self):
+        super().__init__(
+            combatant_type="Mischievous Christmas Elf",
+            description="A grinning elf no taller than a child, in a green jerkin and a hat with a jingling bell. It darts in, jabs with a sharpened candy cane and is gone again, trailing tinsel.",
+            hp=13,
+            ac=13,
+            temp_hp=0,
+            conditions=[],
+            ability_scores={
+                Ability.STRENGTH: 6,
+                Ability.DEXTERITY: 16,
+                Ability.CONSTITUTION: 12,
+                Ability.INTELLIGENCE: 8,
+                Ability.WISDOM: 8,
+                Ability.CHARISMA: 10,
+            },
+            saving_throws={},
+            spell_slots={},
+            cr="1/2",
+            monster_type=MonsterType.FEY,
+            monster_type_note="",
+            alignment=Alignment.CHAOTIC_NEUTRAL,
+            size=CreatureSize.SMALL,
+            ac_note="",
+            hp_formula="3d6 + 3",
+            speed_ground_ft=30,
+            speed_fly_ft=None,
+            speed_climb_ft=None,
+            speed_special_rules="",
+            skills={Skill.STEALTH: 5, Skill.SLEIGHT_OF_HAND: 5},
+            damage_vulnerabilities=[],
+            damage_resistances=[],
+            damage_immunities=[],
+            condition_immunities=[],
+            senses="darkvision 60 ft., Passive Perception 9",
+            darkvision_ft=60,
+            passive_perception=9,
+            languages="Common, Sylvan",
+            traits=[
+                MonsterAbility(
+                    name="Slippery Prankster",
+                    description="The elf doesn't provoke Opportunity Attacks, and it can move through the space of any creature larger than it.",
+                ),
+            ],
+            actions=[
+                MeleeAttack(
+                    name="Candy-Cane Jab",
+                    attack_bonus=5,
+                    damage=(CombatDamage("1d6 + 3", DamageType.PIERCING),),
+                ),
+                SavingThrowEffect(
+                    name="Tangling Tinsel",
+                    ability=Ability.DEXTERITY,
+                    dc=11,
+                    target="one creature the elf can see within 30 feet",
+                    failure_effect="The target has the Restrained condition until the end of its next turn.",
+                    failure_conditions=(
+                        CombatCondition(
+                            Condition.RESTRAINED,
+                            until=(TurnEdge.END, TurnOf.TARGET),
+                        ),
+                    ),
+                ),
+            ],
+            bonus_actions=[],
+            reactions=[],
+            legendary_actions=[],
+            legendary_resistances=0,
+            lair_actions=[],
+            mythic_actions=[],
+        )
+
+
+class WrappedPresent(ExtendedCombatantData):
+    """An unopened Christmas present that rattles and shakes with the toy
+    trapped inside ("A Christmas Guest" one-shot). The party breaks these
+    before the toys get out."""
+
+    def __init__(self):
+        super().__init__(
+            combatant_type="Wrapped Present",
+            description="A box in faded wrapping paper and a dusty red ribbon, rattling and hopping as something inside scratches to get out.",
+            hp=7,
+            ac=11,
+            temp_hp=0,
+            conditions=[],
+            ability_scores={
+                Ability.STRENGTH: 8,
+                Ability.DEXTERITY: 12,
+                Ability.CONSTITUTION: 12,
+                Ability.INTELLIGENCE: 3,
+                Ability.WISDOM: 10,
+                Ability.CHARISMA: 5,
+            },
+            saving_throws={},
+            spell_slots={},
+            cr="0",
+            monster_type=MonsterType.CONSTRUCT,
+            monster_type_note="",
+            alignment=Alignment.UNALIGNED,
+            size=CreatureSize.SMALL,
+            ac_note="",
+            hp_formula="2d6",
+            speed_ground_ft=15,
+            speed_fly_ft=None,
+            speed_climb_ft=None,
+            speed_special_rules="",
+            skills={},
+            damage_vulnerabilities=[],
+            damage_resistances=[],
+            damage_immunities=[
+                DamageTypeEntry(damage_types=[DamageType.POISON], note=""),
+            ],
+            condition_immunities=[
+                Condition.BLINDED,
+                Condition.CHARMED,
+                Condition.EXHAUSTION,
+                Condition.POISONED,
+            ],
+            senses="blindsight 10 ft. (blind beyond this radius), Passive Perception 10",
+            blindsight_ft=10,
+            blind_beyond=True,
+            passive_perception=10,
+            languages="",
+            traits=[
+                MonsterAbility(
+                    name="Something Waiting Inside",
+                    description="An enchanted toy waits inside the present. At the end of the present's third turn, the present tears open and the toy climbs out: the present is gone, and a Nutcracker Soldier, Possessed Teddy Bear or Mischievous Christmas Elf (the GM's choice) takes its place and rolls Initiative. If the present drops to 0 Hit Points before then, the toy inside is destroyed with it.",
+                ),
+            ],
+            actions=[
+                MeleeAttack(
+                    name="Jack-in-the-Box",
+                    attack_bonus=3,
+                    damage=(CombatDamage("1d4 + 1", DamageType.BLUDGEONING),),
+                    additional_ruling="A spring-loaded fist bursts out of a slit in the paper and snaps back inside.",
                 ),
             ],
             bonus_actions=[],
