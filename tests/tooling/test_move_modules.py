@@ -295,6 +295,23 @@ def test_a_merge_whose_parts_import_one_name_from_two_places_stops(tmp_path):
     assert "`Spells` is imported as f.Spells and lib" in result.stdout
 
 
+def test_a_longer_path_ending_in_a_moved_folder_is_not_rewritten(tmp_path):
+    root = make_repo(
+        tmp_path / "repo",
+        {
+            "combat/monsters/a.py": "A = 1\n",
+            "notes.md": "See combat/monsters/a.py, ../combat/monsters/a.py and"
+            " tests/combat/monsters/test_a.py.\n",
+        },
+    )
+    result = run_step(root, {"moves": {"combat/monsters": "content/monsters"}})
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert read(root, "notes.md") == (
+        "See content/monsters/a.py, ../content/monsters/a.py and"
+        " tests/combat/monsters/test_a.py.\n"
+    )
+
+
 def test_merged_modules_become_one_without_importing_themselves(tmp_path):
     root = make_repo(
         tmp_path / "repo",

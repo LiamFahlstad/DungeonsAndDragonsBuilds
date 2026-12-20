@@ -1116,7 +1116,9 @@ def mentions_pattern(
         re.escape(form) + ("" if form in open_ended else r"(?![\w-])")
         for form in sorted(forms, key=len, reverse=True)
     ]
-    return re.compile(r"(?<![\w.\-])(?:" + "|".join(alternatives) + ")")
+    # Not the tail of a longer path either (`tests/content/x` isn't `content/x`); a
+    # relative link's `../content/x` is.
+    return re.compile(r"(?<![\w.\-])(?<![\w-][/\\])(?:" + "|".join(alternatives) + ")")
 
 
 class TextRewriter:
