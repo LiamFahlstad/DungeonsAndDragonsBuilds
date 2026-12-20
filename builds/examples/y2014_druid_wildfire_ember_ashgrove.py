@@ -28,7 +28,7 @@ from character_content.classes.subclasses_2014.druid_circle_of_wildfire import (
     DruidWildfireLevel14,
 )
 from combat.monsters.cr_1.monsters import BrownBear, DireWolf, GiantSpider, Tiger
-from core.definitions import Ability, Skill
+from rules.abilities import Ability, Skill
 from character_content.features.character_feats import (
     backgrounds,
     general_feats,

@@ -50,7 +50,7 @@ from typing import Iterable
 from combat.arena.arena import ArenaSettings, footprint
 from combat.arena.cover import reaches
 from combat.arena.geometry import Cell
-from core.wording import joined
+from utils.wording import joined
 from model.content.combat_area import CombatArea
 from model.content.combat_area import CombatAreaShape as AreaShape
 

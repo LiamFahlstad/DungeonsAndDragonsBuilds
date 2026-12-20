@@ -1,7 +1,5 @@
-import core.definitions as Definitions
-from core.definitions import (
-    Ability,
-)
+from rules.classes import CharacterClass
+from rules.abilities import Ability
 from model.content.feature import (
     RegainedOn,
     ActionType,
@@ -119,7 +117,7 @@ class SpiritShield(Feature):
         ]
 
     def get_description(self, character: CharacterView) -> str:
-        level = character.get_class_level(Definitions.CharacterClass.BARBARIAN)
+        level = character.get_class_level(CharacterClass.BARBARIAN)
         description = (
             "Your guardian spirits can provide supernatural protection to those you defend. While your Rage is active, when another creature you can see within 30 feet of you takes damage, you can take a Reaction to reduce that damage. To determine the amount the damage is reduced by, roll a number of d6s equal to your Rage Damage bonus, and add them together.\n"
             f"Right now: {get_rage_damage_bonus(level)}d6."

@@ -9,8 +9,9 @@ from typing import Mapping, Optional
 
 import attr
 
-import core.definitions as Definitions
-from core.definitions import Ability, CharacterClass
+from rules.creatures import CreatureSize
+from rules.abilities import Ability
+from rules.classes import CharacterClass
 from model.ability_scores import AbilityScores
 from model.class_levels import ClassLevels
 from model.content.armor import AbstractArmor
@@ -45,7 +46,7 @@ class CharacterSources:
     base_abilities: Optional[AbilityScores] = None
     # Walking speed given by the species, before any bonus.
     base_speed: Optional[int] = None
-    size: Optional[Definitions.CreatureSize] = None
+    size: Optional[CreatureSize] = None
 
     # Every feature granted, plain or as an extension, each with its stamp.
     # Their order decides nothing: the sheet sorts them

@@ -15,7 +15,8 @@ from combat.arena.reach import opportunity_attackers, reactive_strikers
 from combat.arena.walking import walk_path
 from combat.arena.geometry import Cell
 from combat.arena.terrain import Ground, Spot
-from core.definitions import Ability, CreatureSize
+from rules.abilities import Ability
+from rules.creatures import CreatureSize
 
 
 def _char(name: str, col: int, row: int = 5, **extra) -> dict:

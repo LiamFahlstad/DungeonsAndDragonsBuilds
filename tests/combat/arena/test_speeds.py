@@ -23,8 +23,8 @@ from combat.arena.speeds import (
     stored_speeds,
 )
 from combat.arena.terrain import Ground, Spot
-from core.definitions import CreatureSize
-from core.dice import Dice
+from rules.creatures import CreatureSize
+from rules.dice import Dice
 from model.content.combat_modifiers import Movement
 from model.content.feature import Feature
 

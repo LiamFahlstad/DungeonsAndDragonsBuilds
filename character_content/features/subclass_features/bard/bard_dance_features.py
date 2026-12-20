@@ -1,4 +1,4 @@
-from core.definitions import Ability
+from rules.abilities import Ability
 from model.content.feature import Feature, FeatureActivation, ActionType, FeatureTarget
 from model.content.improvements import MultiAbilityArmorClass
 from model.ledger.ledger_writer import LedgerWriter

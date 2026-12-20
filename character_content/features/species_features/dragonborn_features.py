@@ -1,6 +1,6 @@
 from enum import Enum
 
-import core.definitions as Definitions
+from rules.damage import DamageType
 from model.content.feature import (
     Feature,
     FeatureUses,
@@ -13,15 +13,12 @@ from model.content.feature import (
     TimeUnit,
 )
 from model.content.improvements import DamageResistance as DamageResistanceImprovement
-from core.definitions import (
-    CreatureSize,
-    Ability,
-)
+from rules.creatures import CreatureSize
+from rules.abilities import Ability
 from model.ledger.ledger_writer import LedgerWriter
-from core.rules import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
+from rules.numbers import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS, save_dc
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Paragraph, dc_formula
-from core.rules import save_dc
 
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.MEDIUM  # Given by your species
@@ -183,17 +180,17 @@ class DraconicFlight(Feature):
         return FeatureTarget.SELF
 
 
-def get_damage_type_from_color(dragon_color: DragonColor) -> Definitions.DamageType:
+def get_damage_type_from_color(dragon_color: DragonColor) -> DamageType:
     dragon_damage_type = {
-        DragonColor.BLACK: Definitions.DamageType.ACID,
-        DragonColor.BLUE: Definitions.DamageType.LIGHTNING,
-        DragonColor.BRASS: Definitions.DamageType.FIRE,
-        DragonColor.BRONZE: Definitions.DamageType.LIGHTNING,
-        DragonColor.COPPER: Definitions.DamageType.ACID,
-        DragonColor.GOLD: Definitions.DamageType.FIRE,
-        DragonColor.GREEN: Definitions.DamageType.POISON,
-        DragonColor.RED: Definitions.DamageType.FIRE,
-        DragonColor.SILVER: Definitions.DamageType.COLD,
-        DragonColor.WHITE: Definitions.DamageType.COLD,
+        DragonColor.BLACK: DamageType.ACID,
+        DragonColor.BLUE: DamageType.LIGHTNING,
+        DragonColor.BRASS: DamageType.FIRE,
+        DragonColor.BRONZE: DamageType.LIGHTNING,
+        DragonColor.COPPER: DamageType.ACID,
+        DragonColor.GOLD: DamageType.FIRE,
+        DragonColor.GREEN: DamageType.POISON,
+        DragonColor.RED: DamageType.FIRE,
+        DragonColor.SILVER: DamageType.COLD,
+        DragonColor.WHITE: DamageType.COLD,
     }
     return dragon_damage_type[dragon_color]

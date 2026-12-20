@@ -4,8 +4,9 @@ from character_content.features.class_features.class_proficiencies import (
     CLASS_SKILL_CHOICES,
 )
 from character_content.spells import spell_classes as Spells
-from core.definitions import Ability, CharacterClass, Skill
-from core.rules import MAX_ABILITY_MODIFIER
+from rules.abilities import Ability, Skill
+from rules.classes import CharacterClass
+from rules.numbers import MAX_ABILITY_MODIFIER
 from model.content.feature import (
     ActionType,
     Feature,

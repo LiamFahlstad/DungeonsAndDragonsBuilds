@@ -1,5 +1,4 @@
-from core.dice import Dice
-from core.definitions import Die
+from rules.dice import Dice, Die
 from model.content.feature import (
     ActionType,
     Feature,
@@ -8,7 +7,7 @@ from model.content.feature import (
     FeatureUses,
     RegainedOn,
 )
-from core.definitions import CharacterClass
+from rules.classes import CharacterClass
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Paragraph, Table
 from model.content.combat_effect import (

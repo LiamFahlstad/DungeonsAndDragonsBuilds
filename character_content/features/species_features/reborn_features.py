@@ -1,5 +1,6 @@
-from core.definitions import DamageType, Skill
-from core.rules import MAX_PROFICIENCY_BONUS, PROFICIENCY_BONUS_GAINED_AT
+from rules.damage import DamageType
+from rules.abilities import Skill
+from rules.numbers import MAX_PROFICIENCY_BONUS, PROFICIENCY_BONUS_GAINED_AT
 from model.content.feature import Feature, FeatureUses, RegainedOn
 from model.content.improvements import DamageResistance, SkillProficiencyChoice
 from model.ledger.ledger_writer import LedgerWriter

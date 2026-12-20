@@ -8,10 +8,12 @@ from model.content.feature import (
 )
 from model.content.combat_effect import CombatEffect
 from model.content.improvements import GrantSense, SkillExpertiseChoice, SpeedBonus
-import core.definitions as Definitions
-from core.definitions import Ability, CharacterClass, Skill
+from rules.armor import ArmorType
+from rules.creatures import Sense
+from rules.abilities import Ability, Skill
+from rules.classes import CharacterClass
 from model.ledger.ledger_writer import LedgerWriter
-from core.rules import MAX_ABILITY_MODIFIER
+from rules.numbers import MAX_ABILITY_MODIFIER
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Option, Paragraph, dc_formula
 from character_content.features.class_features.spellcasting_table import (
@@ -237,7 +239,7 @@ class Roving(Feature):
         # "...while you aren't wearing Heavy Armor." A formula, so the armor
         # is checked once everything (armor included) has applied.
         SpeedBonus(
-            lambda cs: (0 if cs.worn_armor_type == Definitions.ArmorType.HEAVY else 10)
+            lambda cs: (0 if cs.worn_armor_type == ArmorType.HEAVY else 10)
         ).apply(ledger_writer)
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -440,7 +442,7 @@ class FeralSenses(Feature):
             origin="Ranger Level 18",
             activation=FeatureActivation(range="30 Feet"),
         )
-        self._blindsight = GrantSense(Definitions.Sense.BLINDSIGHT, 30)
+        self._blindsight = GrantSense(Sense.BLINDSIGHT, 30)
 
     def apply(self, ledger_writer: LedgerWriter):
         self._blindsight.apply(ledger_writer)

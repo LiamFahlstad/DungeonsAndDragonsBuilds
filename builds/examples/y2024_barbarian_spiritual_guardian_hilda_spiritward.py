@@ -32,7 +32,7 @@ from character_content.classes.subclasses_2024.barbarian_path_of_the_spiritual_g
     BarbarianSpiritualGuardianLevel10,
     BarbarianSpiritualGuardianLevel14,
 )
-from core.definitions import Ability, Skill
+from rules.abilities import Ability, Skill
 from character_content.features.character_feats import (
     backgrounds,
     epic_boon,

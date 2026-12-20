@@ -29,7 +29,8 @@ from character_content.classes.subclasses_2014.ranger_drakewarden import (
     RangerDrakewardenLevel15,
     RangerDrakewardenCustomStarterClassArgs,
 )
-from core.definitions import Ability, DamageType, Skill
+from rules.abilities import Ability, Skill
+from rules.damage import DamageType
 from character_content.features.character_feats import (
     backgrounds,
     general_feats,

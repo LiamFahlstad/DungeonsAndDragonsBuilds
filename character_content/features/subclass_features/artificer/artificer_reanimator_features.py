@@ -1,10 +1,8 @@
-from core.definitions import (
-    Ability,
-    CharacterClass,
-    Condition,
-    CreatureSize,
-    DamageType,
-)
+from rules.abilities import Ability
+from rules.classes import CharacterClass
+from rules.conditions import Condition
+from rules.creatures import CreatureSize
+from rules.damage import DamageType
 from model.creatures.combatants import (
     Alignment,
     DamageTypeEntry,
@@ -12,8 +10,7 @@ from model.creatures.combatants import (
     MonsterType,
 )
 from model.creatures.monster_abilities import MonsterAbility
-from core.definitions import Die
-from core.dice import Dice
+from rules.dice import Die, Dice
 from model.content.feature import (
     Feature,
     FeatureUses,
@@ -27,7 +24,7 @@ from model.content.combat_effect import (
     CombatEffect,
     EffectRoll,
 )
-from core.rules import MAX_ABILITY_MODIFIER
+from rules.numbers import MAX_ABILITY_MODIFIER
 from model.content.summons import (
     OnZeroHp,
     SummonContext,

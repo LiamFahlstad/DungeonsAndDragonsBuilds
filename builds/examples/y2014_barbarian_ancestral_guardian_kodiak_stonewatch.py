@@ -34,7 +34,7 @@ from character_content.classes.subclasses_2014.barbarian_path_of_the_ancestral_g
     BarbarianAncestralGuardianLevel10,
     BarbarianAncestralGuardianLevel14,
 )
-from core.definitions import Ability, Skill
+from rules.abilities import Ability, Skill
 from character_content.features.character_feats import (
     backgrounds,
     epic_boon,

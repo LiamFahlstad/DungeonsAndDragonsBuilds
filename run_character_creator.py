@@ -6,7 +6,7 @@ import pkgutil
 import shutil
 
 import builds.examples as examples_package
-import core.definitions as Definitions
+from rules.abilities import SkillConfig
 from builds.character_builder import BuildClass, CharacterBuilder, is_build_class
 from builds.characters import (
     y2024_artificer_battle_smith_petra_gearhollow,
@@ -187,7 +187,7 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
 
-    skill_config = Definitions.SkillConfig.DEFAULT
+    skill_config = SkillConfig.DEFAULT
     builds = ExampleSelector.builds() if args.example else BuildSelector.builds()
     writer = HtmlCharacterSheetWriter(
         show_feature_tags=args.feature_tags, source_text=args.source_text

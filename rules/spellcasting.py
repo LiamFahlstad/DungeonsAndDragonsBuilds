@@ -7,10 +7,9 @@ block can work out slots on read from whichever casters have been registered
 
 from enum import Enum
 from typing import Mapping, NamedTuple
-
-import core.definitions as Definitions
-from core.definitions import Ability, CharacterClass
-from core.rules import MAX_LEVEL, MIN_LEVEL
+from rules.abilities import Ability
+from rules.classes import CharacterClass
+from rules.numbers import MAX_LEVEL, MIN_LEVEL
 
 
 class CasterType(Enum):
@@ -163,7 +162,7 @@ def get_spell_slots_for_level(level: int, caster_type: CasterType) -> list[int]:
 
 def _compute_effective_caster_level(
     casters: Mapping[CharacterClass, CasterType],
-    level_per_class: Mapping[Definitions.CharacterClass, int],
+    level_per_class: Mapping[CharacterClass, int],
 ) -> int:
     """The multiclass caster level of every non-Warlock class in `casters`."""
     total = 0
@@ -189,7 +188,7 @@ class SlotTable(NamedTuple):
 
 def calculate_spell_slots(
     casters: Mapping[CharacterClass, CasterType],
-    level_per_class: Mapping[Definitions.CharacterClass, int],
+    level_per_class: Mapping[CharacterClass, int],
 ) -> SlotTable:
     """The slots of a character with `casters` at `level_per_class`. A caster
     class with no levels yet (not in `level_per_class`, or at 0) counts as no
@@ -246,8 +245,8 @@ class SlotProgression(NamedTuple):
 
 
 def calculate_slot_progression(
-    casters: dict[Definitions.CharacterClass, CasterType],
-    class_by_character_level: list[Definitions.CharacterClass],
+    casters: dict[CharacterClass, CasterType],
+    class_by_character_level: list[CharacterClass],
 ) -> SlotProgression:
     """How the slots of a character with `casters` build up when they take
     `class_by_character_level[0]` at character level 1, the next entry at
@@ -255,7 +254,7 @@ def calculate_slot_progression(
     spell_slots: dict[int, list[int]] = {}
     pact_magic_slots: list[int] = []
     pact_magic_slot_levels: list[tuple[int, int]] = []
-    level_per_class: dict[Definitions.CharacterClass, int] = {}
+    level_per_class: dict[CharacterClass, int] = {}
     for character_level, character_class in enumerate(class_by_character_level, 1):
         level_per_class[character_class] = level_per_class.get(character_class, 0) + 1
         table = calculate_spell_slots(casters, level_per_class)

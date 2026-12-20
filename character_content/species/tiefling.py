@@ -1,6 +1,6 @@
 from enum import Enum
 
-from core.definitions import Sourcebook
+from rules.sourcebooks import Sourcebook
 from character_content.features.species_features import tiefling_features
 from character_content.species.species_builder import SpeciesBuilder, SpeciesGrants
 from character_content.spells import spell_classes as Spells

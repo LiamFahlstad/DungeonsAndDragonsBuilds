@@ -6,11 +6,10 @@ from model.content.feature import (
     FeatureUses,
     RegainedOn,
 )
-from core.definitions import Ability
-from core.rules import MAX_ABILITY_MODIFIER
+from rules.abilities import Ability
+from rules.numbers import MAX_ABILITY_MODIFIER, save_dc
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Paragraph, Table, dc_formula
-from core.rules import save_dc
 
 
 class MonsterSlayerMagic(Feature):

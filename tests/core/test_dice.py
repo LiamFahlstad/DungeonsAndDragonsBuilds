@@ -1,4 +1,4 @@
-"""core/dice.py: the Dice value, its text form, and a field that converts
+"""rules/dice.py: the Dice value, its text form, and a field that converts
 text to it (Notes/dice-object-plan.md, steps 1 and 5)."""
 
 import ast
@@ -13,8 +13,7 @@ from pathlib import Path
 import attr
 import pytest
 
-from core.definitions import Die
-from core.dice import Dice, coerce_steps, step_at
+from rules.dice import Die, Dice, coerce_steps, step_at
 
 _STRINGS = Path(__file__).with_name("dice_strings.txt")
 DICE_STRINGS = [

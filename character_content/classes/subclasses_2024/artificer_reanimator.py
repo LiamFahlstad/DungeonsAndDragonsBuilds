@@ -8,7 +8,8 @@ from character_content.classes.base_classes.artificer_base import (
     ArtificerCustomStarterClassArgs,
 )
 from model.grants import Grants
-from core.definitions import ArtificerSubclass, Skill
+from rules.classes import ArtificerSubclass
+from rules.abilities import Skill
 from character_content.features.subclass_features.artificer import (
     artificer_reanimator_features,
 )

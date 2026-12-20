@@ -1,6 +1,6 @@
 from typing import Optional, TextIO
 
-import core.definitions as Definitions
+from rules.armor import ArmorType
 from presentation import html
 
 from model.content.armor import AbstractArmor
@@ -117,7 +117,7 @@ def _reference_ac_formula(armor: AbstractArmor) -> str:
         formula = f"{armor.base_ac} AC (fixed)"
     else:
         formula = f"{armor.base_ac} + {armor.ac_ability.short_name.title()} Mod"
-        if armor.armor_type == Definitions.ArmorType.MEDIUM:
+        if armor.armor_type == ArmorType.MEDIUM:
             formula += " (max +2)"
     if armor.ac_bonus:
         formula += f" {armor.ac_bonus:+}"

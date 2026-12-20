@@ -2,8 +2,8 @@
 Knight, Arcane Trickster, Warrior of the Mystic Arts): prepared spells and
 spell slots by class level, for their Spellcasting cards."""
 
-from core.rules import MAX_LEVEL
-from core.spellcasting_rules import CasterType, get_spell_slots_for_level
+from rules.numbers import MAX_LEVEL
+from rules.spellcasting import CasterType, get_spell_slots_for_level
 from model.content.feature_text import LevelTrack
 
 # The Prepared Spells column, as {class level: count from that level on}.

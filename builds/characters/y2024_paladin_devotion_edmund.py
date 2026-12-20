@@ -31,7 +31,7 @@ from character_content.features.combat_features import fighting_styles
 from character_content.items import armor, items, weapons
 from character_content.species import tiefling
 from character_content.tool_proficiencies.proficiencies import NavigatorsTools
-from core.definitions import Ability, Skill
+from rules.abilities import Ability, Skill
 from model.ability_scores import PointBuyAbilityScores
 from character_content.spells import spell_classes as Spells
 

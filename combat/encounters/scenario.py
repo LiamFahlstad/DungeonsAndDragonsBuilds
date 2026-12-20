@@ -8,7 +8,7 @@ from combat.encounters.config import (
     names_matching,
     split_taking_part,
 )
-from core.wording import title_from_id
+from utils.wording import title_from_id
 from model.creatures.combatants import BasicCombatantData
 
 

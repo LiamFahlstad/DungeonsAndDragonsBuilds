@@ -1,6 +1,8 @@
 import attr
 
-from core.definitions import Ability, Condition, DamageType
+from rules.abilities import Ability
+from rules.conditions import Condition
+from rules.damage import DamageType
 from model.content.action_type import ActionType
 from model.content.combat_effect import (
     CombatCondition,

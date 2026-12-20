@@ -14,7 +14,7 @@ You hunt code smells in this D&D 5e (2024 rules) character engine and combat sim
 
 ## What the caller gives you
 
-- **Scope:** folders, files, a class, `the working tree` (`git diff` + untracked files) or `--base <ref>`. If none is given, take the hand-written core (`core/`, `model/`, `combat/combat_ui_qt/`, `presentation/`) and say so at the top of your report.
+- **Scope:** folders, files, a class, `the working tree` (`git diff` + untracked files) or `--base <ref>`. If none is given, take the hand-written core (`rules/`, `model/`, `combat/combat_ui_qt/`, `presentation/`) and say so at the top of your report.
 - **Kinds** (optional): only some of the `code-smells` skill's kinds. Default: all of them.
 - **Cap** (optional): the most entries to log. Default 25. Log the most harmful first; list the rest briefly in your report under **Not done**.
 

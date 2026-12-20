@@ -1,7 +1,7 @@
 from model.content.feature import Feature, FeatureActivation, FeatureTarget
 from model.content.improvements import GrantArmorTraining, GrantWeaponProficiency
 from character_content.items.weapons import WeaponProficiency
-from core.definitions import ArmorType
+from rules.armor import ArmorType
 from model.ledger.ledger_writer import LedgerWriter
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Option, Paragraph

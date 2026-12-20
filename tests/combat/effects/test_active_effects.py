@@ -9,7 +9,7 @@ import random
 import pytest
 from PyQt6.QtWidgets import QLabel
 
-from core.definitions import Ability
+from rules.abilities import Ability
 from builds.characters.y2024_paladin_devotion_edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )

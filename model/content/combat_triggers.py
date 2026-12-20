@@ -24,7 +24,8 @@ from typing import Any
 
 import attr
 
-from core.definitions import CreatureSize, DamageType
+from rules.creatures import CreatureSize
+from rules.damage import DamageType
 from model.content.combat_modifiers import AttackKind, WhenHit
 
 

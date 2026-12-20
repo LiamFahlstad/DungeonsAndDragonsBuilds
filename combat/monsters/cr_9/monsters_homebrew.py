@@ -1,4 +1,6 @@
-from core.definitions import Condition, CreatureSize, DamageType
+from rules.conditions import Condition
+from rules.creatures import CreatureSize
+from rules.damage import DamageType
 from model.creatures.combatants import (
     Alignment,
     DamageTypeEntry,
@@ -11,7 +13,7 @@ from model.creatures.monster_abilities import (
     Multiattack,
     NamedAttackAction,
 )
-from core.definitions import Ability
+from rules.abilities import Ability
 from model.content.combat_effect import CombatDamage, CombatEffect, EffectRoll
 
 

@@ -9,7 +9,7 @@ from dataclasses import replace
 
 import pytest
 
-from core.definitions import Ability
+from rules.abilities import Ability
 from builds.characters.y2024_cleric_light_gabriel_greybeard import (
     Y2024ClericLightGabrielGreybeardCharacterBuilder as Gabriel,
 )

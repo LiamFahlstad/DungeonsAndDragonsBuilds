@@ -9,9 +9,12 @@ from typing import Callable, Optional
 
 import attr
 
-from core.definitions import Ability, Condition, CreatureSize, DamageType, Skill
-from core.dice import Dice
-from core.rules import monster_proficiency_bonus
+from rules.abilities import Ability, Skill
+from rules.conditions import Condition
+from rules.creatures import CreatureSize
+from rules.damage import DamageType
+from rules.dice import Dice
+from rules.numbers import monster_proficiency_bonus
 from model.creatures.monster_abilities import (
     CreatureSpecies,
     MonsterAbility,

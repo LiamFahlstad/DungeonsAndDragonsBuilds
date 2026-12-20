@@ -1,6 +1,6 @@
 import attr
 
-from core.definitions import Sense
+from rules.creatures import Sense
 
 
 @attr.s(frozen=True, auto_attribs=True)

@@ -33,8 +33,8 @@ from combat.fight.stats import (
     player_log_history,
     spell_slots_used_key,
 )
-from core.definitions import DamageType
-from core.wording import title_from_id
+from rules.damage import DamageType
+from utils.wording import title_from_id
 
 
 def escape(text: str) -> str:

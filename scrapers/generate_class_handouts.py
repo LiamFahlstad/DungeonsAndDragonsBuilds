@@ -24,7 +24,8 @@ import character_content.features.class_features as ClassFeatures
 import character_content.features.subclass_features as SubClassFeatures
 import character_content.features.subclass_features_2014 as SubClassFeatures2014
 from model.content.feature import Feature
-from core.definitions import Ability, CharacterClass, Skill
+from rules.abilities import Ability, Skill
+from rules.classes import CharacterClass
 from model.ability_scores import AbilityScores
 from model.character import Character
 from model.character_sources import CharacterSources

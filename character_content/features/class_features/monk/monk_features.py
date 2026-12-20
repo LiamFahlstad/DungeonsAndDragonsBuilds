@@ -1,5 +1,4 @@
-from core.definitions import Die
-import core.definitions as Definitions
+from rules.dice import Die, Dice
 from model.content.feature import (
     Feature,
     FeatureActivation,
@@ -18,16 +17,12 @@ from model.content.improvements import (
     SpeedBonus,
 )
 from character_content.items.weapons import WeaponDamageRolls
-from core.definitions import (
-    Ability,
-    CharacterClass,
-    Condition,
-)
-from core.dice import Dice
-from core.rules import levels_gained
+from rules.abilities import Ability
+from rules.classes import CharacterClass
+from rules.conditions import Condition
+from rules.numbers import levels_gained, MAX_LEVEL, save_dc
 from model.view import CharacterView
 from model.ledger.ledger_writer import LedgerWriter
-from core.rules import MAX_LEVEL
 from model.content.feature_text import (
     Block,
     Facts,
@@ -61,8 +56,7 @@ from model.content.standard_actions import (
     disengage_condition,
     dodge_condition,
 )
-from core.definitions import DamageType
-from core.rules import save_dc
+from rules.damage import DamageType
 
 LEVEL_TO_MARTIAL_ARTS_DIE = {
     1: WeaponDamageRolls.D6,
@@ -228,7 +222,7 @@ class UnarmoredDefense(Feature):
         # "While you aren't wearing armor or wielding a Shield..."
         self._ac = MultiAbilityArmorClass(
             10,
-            [Definitions.Ability.DEXTERITY, Definitions.Ability.WISDOM],
+            [Ability.DEXTERITY, Ability.WISDOM],
             allows_shield=False,
         )
 
@@ -273,7 +267,7 @@ class MonksFocus(Feature):
         )
 
     def number_of_uses(self, character: CharacterView) -> int:
-        monk_level = character.get_class_level(Definitions.CharacterClass.MONK)
+        monk_level = character.get_class_level(CharacterClass.MONK)
         return LEVEL_TO_FOCUS_POINTS.get(monk_level, 0)
 
     def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
@@ -304,7 +298,7 @@ class FlurryOfBlows(Feature):
         ]
 
     def get_description(self, character: CharacterView) -> str:
-        monk_level = character.get_class_level(Definitions.CharacterClass.MONK)
+        monk_level = character.get_class_level(CharacterClass.MONK)
         if monk_level < 10:
             return "You can expend 1 Focus Point to make two Unarmed Strikes as a Bonus Action."
         if monk_level <= MAX_LEVEL:
@@ -313,7 +307,7 @@ class FlurryOfBlows(Feature):
 
     def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
         bonus, dice = unarmed_strike(character)
-        monk_level = character.get_class_level(Definitions.CharacterClass.MONK)
+        monk_level = character.get_class_level(CharacterClass.MONK)
         return [
             CombatEffect(
                 roll=EffectRoll.ATTACK,
@@ -349,7 +343,7 @@ class PatientDefense(Feature):
         ]
 
     def get_description(self, character: CharacterView) -> str:
-        monk_level = character.get_class_level(Definitions.CharacterClass.MONK)
+        monk_level = character.get_class_level(CharacterClass.MONK)
         if monk_level < 10:
             return "You can take the Disengage action as a Bonus Action. Alternatively, you can expend 1 Focus Point to take both the Disengage and the Dodge actions as a Bonus Action."
         if monk_level <= MAX_LEVEL:
@@ -360,7 +354,7 @@ class PatientDefense(Feature):
         return FeatureTarget.SELF
 
     def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
-        monk_level = character.get_class_level(Definitions.CharacterClass.MONK)
+        monk_level = character.get_class_level(CharacterClass.MONK)
         # "two rolls of your Martial Arts die" (from Monk level 10).
         temp_hp = None
         if monk_level >= 10:
@@ -411,7 +405,7 @@ class StepOfTheWind(Feature):
         ]
 
     def get_description(self, character: CharacterView) -> str:
-        monk_level = character.get_class_level(Definitions.CharacterClass.MONK)
+        monk_level = character.get_class_level(CharacterClass.MONK)
         if monk_level < 10:
             return "You can take the Dash action as a Bonus Action. Alternatively, you can expend 1 Focus Point to take both the Disengage and Dash actions as a Bonus Action, and your jump distance is doubled for the turn."
         if monk_level <= MAX_LEVEL:
@@ -419,7 +413,7 @@ class StepOfTheWind(Feature):
         raise ValueError(f"Invalid monk level: {monk_level}")
 
     def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
-        monk_level = character.get_class_level(Definitions.CharacterClass.MONK)
+        monk_level = character.get_class_level(CharacterClass.MONK)
         notes = ["Your jump distance is doubled this turn."]
         if monk_level >= 10:
             notes.append(
@@ -478,7 +472,7 @@ class UnarmoredMovement(Feature):
         def bonus(cs: CharacterView) -> int:
             if cs.is_wearing_armor or cs.is_wielding_shield:
                 return 0
-            monk_level = cs.get_class_level(Definitions.CharacterClass.MONK)
+            monk_level = cs.get_class_level(CharacterClass.MONK)
             return LEVEL_TO_UNARMORED_MOVEMENT_BONUS.get(monk_level, 0)
 
         SpeedBonus(bonus).apply(ledger_writer)
@@ -543,7 +537,7 @@ class UncannyMetabolism(Feature):
         return FeatureTarget.SELF
 
     def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
-        monk_level = character.get_class_level(Definitions.CharacterClass.MONK)
+        monk_level = character.get_class_level(CharacterClass.MONK)
         return [
             CombatEffect(
                 healing=CombatHitPoints(MARTIAL_ARTS_DIE.at(character) + monk_level),
@@ -607,7 +601,7 @@ class DeflectAttacks(Feature):
         ]
 
     def get_description(self, character: CharacterView) -> str:
-        monk_level = character.get_class_level(Definitions.CharacterClass.MONK)
+        monk_level = character.get_class_level(CharacterClass.MONK)
         if monk_level < 13:
             description = (
                 "When an attack roll hits you and its damage includes Bludgeoning, Piercing, or Slashing damage, you can take a Reaction to reduce the attack's total damage against you. The reduction equals 1d10 plus your Dexterity modifier and Monk level.\n"
@@ -623,7 +617,7 @@ class DeflectAttacks(Feature):
             return description
 
     def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
-        monk_level = character.get_class_level(Definitions.CharacterClass.MONK)
+        monk_level = character.get_class_level(CharacterClass.MONK)
         dexterity = character.get_dexterity_modifier()
         reduction = Dice(1, Die.D10) + dexterity + monk_level
         # Deflect Energy (Monk level 13) takes any damage type.

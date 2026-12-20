@@ -16,7 +16,7 @@ from combat.arena.arena import POSITION_KEY
 from combat.arena.geometry import Cell
 from combat.effects.firings import OpportunityAttack
 from combat.monsters.cr_1.monsters import Tiger
-from core.definitions import Ability
+from rules.abilities import Ability
 from tests._combat_ui import make_ui
 
 

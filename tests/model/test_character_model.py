@@ -16,7 +16,8 @@ from builds.test_characters.spell_slot_test_paladin5 import (
 from model.content.feature import Feature
 from model.content.improvements import AbilityScoreBonus, SkillProficiency
 from character_content.items import items
-from core.definitions import Ability, CharacterClass, Skill
+from rules.abilities import Ability, Skill
+from rules.classes import CharacterClass
 from model.ledger.ledger import Ledger
 from tests._fake_view import FakeView
 from tests._grants import grant

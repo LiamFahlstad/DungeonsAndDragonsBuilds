@@ -1,6 +1,6 @@
 from typing import Optional, TextIO
 
-from core.definitions import DiceRollCondition
+from rules.dice import DiceRollCondition
 from model.character import Character
 from presentation import html
 from utils import item_sheet_settings
@@ -12,7 +12,7 @@ from model.content.weapon import (
     BonusPart,
 )
 from character_content.items.weapons.unarmed import UnarmedStrike
-from core.weapons import WeaponDamageTypes, WeaponProperty
+from rules.weapons import WeaponDamageTypes, WeaponProperty
 
 _DAMAGE_TYPE_CSS_CLASS = {
     WeaponDamageTypes.SLASHING: "wtag-dmg-slashing",

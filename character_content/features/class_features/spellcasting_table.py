@@ -3,7 +3,7 @@ card. Level pages are printed once and kept, so the card shows the whole
 progression rather than today's counts; the slots are left to the sheet's
 spell-slot grid."""
 
-from core.rules import MAX_LEVEL
+from rules.numbers import MAX_LEVEL
 from model.content.feature_text import LevelTrack
 
 

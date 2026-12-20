@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from typing import Optional
 
-import core.definitions as Definitions
+from rules.abilities import Ability
 from model.content.combat_area import CombatArea
 from model.content.combat_effect import CombatEffect
 from model.content.feature_tags import FeatureTarget
@@ -33,7 +33,7 @@ class Spell(ABC):
 
     def __init__(
         self,
-        spell_casting_ability: Optional[Definitions.Ability] = None,
+        spell_casting_ability: Optional[Ability] = None,
         additional_ruling: Optional[str] = None,
         grant_source: Optional[str] = None,
     ):

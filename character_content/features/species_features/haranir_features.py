@@ -1,5 +1,6 @@
 from character_content.spells import spell_classes as Spells
-from core.definitions import CreatureSize, Sense, Skill
+from rules.creatures import CreatureSize, Sense
+from rules.abilities import Skill
 from model.content.combat_effect import CombatEffect
 from model.content.feature import Feature
 from model.content.improvements import GrantSense, SkillProficiency

@@ -1,6 +1,6 @@
-from core.definitions import Ability
+from rules.abilities import Ability
 from model.content.weapon import AbstractWeapon
-from core.weapons import (
+from rules.weapons import (
     WeaponProficiency,
     WeaponMastery,
     WeaponProperty,

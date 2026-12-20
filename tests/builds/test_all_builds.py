@@ -15,7 +15,8 @@ import pytest
 from model.character import Character
 
 from character_content.classes.base_classes import class_builder as builder_types
-from core.definitions import Ability, CharacterClass, Skill
+from rules.abilities import Ability, Skill
+from rules.classes import CharacterClass
 from run_character_creator import BuildSelector, ExampleSelector
 
 ALL_BUILDS = {**BuildSelector.builds(), **ExampleSelector.builds()}

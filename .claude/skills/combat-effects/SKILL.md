@@ -86,7 +86,7 @@ Leave out every number that belongs to the caster (`dc`, `attack_bonus`): the
 picker works those out. Leave out every field at its default.
 
 Dice may be written as text (`"8d6"`, `"1d10 + 3"`): the field turns it into
-a `Dice` (`core/dice.py`) as the effect is built. Dice the code computes are
+a `Dice` (`rules/dice.py`) as the effect is built. Dice the code computes are
 `Dice(count, Die.D8)`, added to with `+` (`MARTIAL_ARTS_DIE.at(character) *
 2`, `dice + modifier`), never text glued together.
 
@@ -364,7 +364,8 @@ when. A position event never gets a trigger (principle 8).
 ## Rubric
 
 Names are the Python ones; `Ability`, `Condition` and `DamageType` come from
-`core.definitions`, the rest from `model.content.combat_effect`.
+`rules.abilities`, `rules.conditions` and `rules.damage`, the rest from
+`model.content.combat_effect`.
 
 - **`roll`.** `EffectRoll.ATTACK` when the caster makes a spell attack, or a
   weapon attack the spell grants (True Strike). `EffectRoll.SAVE` when the

@@ -18,7 +18,7 @@ You find things in this D&D 5e (2024 rules) repo and say exactly where they are.
    - Spells: `character_content/spells/spell_classes/`, one class per spell.
    - Builds: `builds/`.
    - Combat simulator: `combat/` (UI in `combat/combat_ui_qt/`, monsters in `combat/monsters/cr_*/`).
-   - Rules constants: `core/rules`.
+   - Rules constants: `rules/numbers.py`.
    - Tests: `tests/`.
    - Notes and plans: `Notes/`.
 3. **Skip `.claude/worktrees/`.** It holds other agents' full checkouts, so every hit there is a duplicate. Pass a `path` or `glob` that leaves it out, or drop those hits.

@@ -1,4 +1,4 @@
-from core.definitions import DiceRollCondition, Die
+from rules.dice import DiceRollCondition, Die
 from utils.table_utils import write_table_with_title
 
 

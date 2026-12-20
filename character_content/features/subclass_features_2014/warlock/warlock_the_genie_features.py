@@ -1,4 +1,5 @@
-import core.definitions as Definitions
+from rules.classes import WarlockGenieKind
+from rules.damage import DamageType
 from model.content.feature import (
     RegainedOn,
     Feature,
@@ -11,26 +12,26 @@ from model.content.feature import (
 )
 from model.content.improvements import DamageResistance
 from model.ledger.ledger_writer import LedgerWriter
-from core.rules import MAX_PROFICIENCY_BONUS, levels_gained, proficiency_bonus
+from rules.numbers import MAX_PROFICIENCY_BONUS, levels_gained, proficiency_bonus
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Option, Paragraph, Table
 
 _WRATH_DAMAGE_TYPE = {
-    Definitions.WarlockGenieKind.DAO: "bludgeoning",
-    Definitions.WarlockGenieKind.DJINNI: "thunder",
-    Definitions.WarlockGenieKind.EFREETI: "fire",
-    Definitions.WarlockGenieKind.MARID: "cold",
+    WarlockGenieKind.DAO: "bludgeoning",
+    WarlockGenieKind.DJINNI: "thunder",
+    WarlockGenieKind.EFREETI: "fire",
+    WarlockGenieKind.MARID: "cold",
 }
 _ELEMENTAL_GIFT_RESISTANCE = {
-    Definitions.WarlockGenieKind.DAO: Definitions.DamageType.BLUDGEONING,
-    Definitions.WarlockGenieKind.DJINNI: Definitions.DamageType.THUNDER,
-    Definitions.WarlockGenieKind.EFREETI: Definitions.DamageType.FIRE,
-    Definitions.WarlockGenieKind.MARID: Definitions.DamageType.COLD,
+    WarlockGenieKind.DAO: DamageType.BLUDGEONING,
+    WarlockGenieKind.DJINNI: DamageType.THUNDER,
+    WarlockGenieKind.EFREETI: DamageType.FIRE,
+    WarlockGenieKind.MARID: DamageType.COLD,
 }
 
 
 class GenieExpandedSpells(Feature):
-    def __init__(self, kind: Definitions.WarlockGenieKind):
+    def __init__(self, kind: WarlockGenieKind):
         super().__init__(
             name="Expanded Spell List", origin="The Genie Patron Warlock Level 3"
         )
@@ -38,28 +39,28 @@ class GenieExpandedSpells(Feature):
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         kind_spells = {
-            Definitions.WarlockGenieKind.DAO: (
+            WarlockGenieKind.DAO: (
                 "Sanctuary",
                 "Spike Growth",
                 "Meld into Stone",
                 "Stone Shape",
                 "Wall of Stone",
             ),
-            Definitions.WarlockGenieKind.DJINNI: (
+            WarlockGenieKind.DJINNI: (
                 "Thunderwave",
                 "Gust of Wind",
                 "Wind Wall",
                 "Greater Invisibility",
                 "Seeming",
             ),
-            Definitions.WarlockGenieKind.EFREETI: (
+            WarlockGenieKind.EFREETI: (
                 "Burning Hands",
                 "Scorching Ray",
                 "Fireball",
                 "Fire Shield",
                 "Flame Strike",
             ),
-            Definitions.WarlockGenieKind.MARID: (
+            WarlockGenieKind.MARID: (
                 "Fog Cloud",
                 "Blur",
                 "Sleet Storm",
@@ -107,7 +108,7 @@ class GenieExpandedSpells(Feature):
 
 
 class GeniesVessel(Feature):
-    def __init__(self, kind: Definitions.WarlockGenieKind):
+    def __init__(self, kind: WarlockGenieKind):
         super().__init__(
             name="Genie's Vessel",
             origin="The Genie Patron Warlock Level 3",
@@ -198,7 +199,7 @@ class GeniesVessel(Feature):
 
 
 class ElementalGift(Feature):
-    def __init__(self, kind: Definitions.WarlockGenieKind):
+    def __init__(self, kind: WarlockGenieKind):
         super().__init__(
             name="Elemental Gift",
             origin="The Genie Patron Warlock Level 6",

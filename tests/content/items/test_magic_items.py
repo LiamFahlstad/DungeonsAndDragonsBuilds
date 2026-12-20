@@ -3,7 +3,7 @@ Magic items whose effects are computed (DMG text).
 """
 
 from character_content.items import items, weapons
-from core.definitions import Ability
+from rules.abilities import Ability
 from model.character import Character
 
 

@@ -16,13 +16,10 @@ from character_content.features.class_features.paladin import paladin_features
 from character_content.features.class_features.ranger import ranger_features
 from model.content.improvements import SkillProficiency
 from character_content.items import armor as armor_types
-from core.definitions import (
-    Ability,
-    ArmorType,
-    CharacterClass,
-    DiceRollCondition,
-    Skill,
-)
+from rules.abilities import Ability, Skill
+from rules.armor import ArmorType
+from rules.classes import CharacterClass
+from rules.dice import DiceRollCondition
 from run_character_creator import BuildSelector
 from model.character import Character
 from character_content.spells import spell_classes as Spells

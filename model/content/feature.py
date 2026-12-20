@@ -4,9 +4,9 @@ from typing import Callable, Literal, Sequence
 
 import attr
 
-from core.definitions import CharacterClass
-from core.dice import Dice, coerce_steps, step_at
-from core.rules import MAX_LEVEL, MIN_LEVEL, SECONDS_PER_ROUND
+from rules.classes import CharacterClass
+from rules.dice import Dice, coerce_steps, step_at
+from rules.numbers import MAX_LEVEL, MIN_LEVEL, SECONDS_PER_ROUND
 from model.content.action_type import ActionType
 from model.content.combat_adjustments import Adjustment
 from model.content.combat_effect import CombatEffect
@@ -86,7 +86,7 @@ class FeatureUses:
     current_formula: str | None = None
     # The level each box is gained at, one entry per box, printed under it the
     # way spell slots show theirs - e.g. PROFICIENCY_BONUS_GAINED_AT, or
-    # core.rules.levels_gained(...) for a class-level table. Leave unset for a
+    # rules.numbers.levels_gained(...) for a class-level table. Leave unset for a
     # count that doesn't grow with level (a fixed count, an ability modifier).
     gained_at: list[int] | None = None
 

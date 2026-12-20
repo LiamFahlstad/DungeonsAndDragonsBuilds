@@ -13,8 +13,8 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import ClassVar
 
-from core.definitions import Ability
-from core.wording import joined
+from rules.abilities import Ability
+from utils.wording import joined
 from model.content.combat_modifiers import AttackKind
 from model.content.combat_triggers import CombatTrigger, TriggerEvent
 

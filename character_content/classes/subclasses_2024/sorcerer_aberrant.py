@@ -11,7 +11,8 @@ from character_content.classes.base_classes.sorcerer_base import (
 from character_content.features.subclass_features.sorcerer import (
     sorcerer_aberrant_features,
 )
-from core.definitions import SorcererSubclass, Skill
+from rules.classes import SorcererSubclass
+from rules.abilities import Skill
 from character_content.spells import spell_classes as Spells
 from model.content.spell_list import SpellPick
 

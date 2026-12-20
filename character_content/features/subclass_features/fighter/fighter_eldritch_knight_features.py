@@ -2,9 +2,7 @@ from model.content.combat_adjustments import AddNote, Adjustment, Applies
 from character_content.features.class_features.fighter.fighter_features import (
     ActionSurge,
 )
-from core.definitions import (
-    Ability,
-)
+from rules.abilities import Ability
 from model.content.combat_effect import CombatEffect
 from model.content.feature import (
     Feature,

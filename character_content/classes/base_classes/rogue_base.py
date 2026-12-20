@@ -2,10 +2,11 @@ from typing import Optional
 
 import attr
 
-import core.definitions as Definitions
+from rules.armor import ArmorType
 from character_content.classes.base_classes import class_builder
 from model.grants import Grants
-from core.definitions import CharacterClass, Skill
+from rules.classes import CharacterClass
+from rules.abilities import Skill
 from character_content.features.character_feats import (
     epic_boon as epic_boons,
     general_feats,
@@ -19,8 +20,8 @@ from model.content.spell_list import SpellPick
 
 @attr.dataclass
 class RogueLevel1(class_builder.BaseClassLevel1):
-    skill_expertise_1: Definitions.Skill
-    skill_expertise_2: Definitions.Skill
+    skill_expertise_1: Skill
+    skill_expertise_2: Skill
     weapon_mastery_1: weapons.AbstractWeapon
     weapon_mastery_2: weapons.AbstractWeapon
 
@@ -73,8 +74,8 @@ class RogueLevel5(class_builder.BaseClassLevel5):
 
 @attr.dataclass
 class RogueLevel6(class_builder.BaseClassLevel6):
-    skill_expertise_1: Definitions.Skill
-    skill_expertise_2: Definitions.Skill
+    skill_expertise_1: Skill
+    skill_expertise_2: Skill
 
     def add_features(self, data: Grants) -> None:
         data.add_feature(
@@ -217,7 +218,7 @@ class RogueCustomStarterClassArgs(class_builder.CustomStarterClassArgs):
             ],
             skills=skills,
             armor_proficiencies=[
-                Definitions.ArmorType.LIGHT,
+                ArmorType.LIGHT,
             ],
             weapon_proficiencies=[
                 weapons.WeaponProficiency.SIMPLE,

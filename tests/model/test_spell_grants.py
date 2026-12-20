@@ -12,7 +12,7 @@ import pytest
 from character_content.features.character_feats import epic_boon, origin_feats
 from model.content.spell_enums import School
 from character_content.spells import spell_classes as Spells
-from core.definitions import Ability
+from rules.abilities import Ability
 from model.character import Character
 from model.grants import Grants
 from model.character_sources import CharacterSources, SpellSource

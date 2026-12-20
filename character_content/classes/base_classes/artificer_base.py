@@ -2,10 +2,11 @@ from typing import Annotated, Optional
 
 import attr
 
-import core.definitions as Definitions
+from rules.armor import ArmorType
 from model.grants import Grants
 from character_content.classes.base_classes import class_builder
-from core.definitions import CharacterClass, Skill
+from rules.classes import CharacterClass
+from rules.abilities import Skill
 from character_content.features.character_feats import (
     epic_boon as epic_boons,
     general_feats,
@@ -276,9 +277,9 @@ class ArtificerCustomStarterClassArgs(class_builder.CustomStarterClassArgs):
             ],
             skills=skills,
             armor_proficiencies=[
-                Definitions.ArmorType.LIGHT,
-                Definitions.ArmorType.MEDIUM,
-                Definitions.ArmorType.SHIELD,
+                ArmorType.LIGHT,
+                ArmorType.MEDIUM,
+                ArmorType.SHIELD,
             ],
             weapon_proficiencies=[weapons.WeaponProficiency.SIMPLE],
             default_pack=packs.DungeoneersPack(),

@@ -5,7 +5,7 @@ from model.feature_labels import LEVEL_LABEL
 from presentation.feature_cards import improved_description_to_html
 
 from model.content.spell import Spell
-from core.definitions import CharacterClass
+from rules.classes import CharacterClass
 from model.character import Character
 from model.character_sources import SpellSource
 from model.records.grant_stamp import GrantKind

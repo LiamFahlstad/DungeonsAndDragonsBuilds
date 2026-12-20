@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from typing import Optional
-import core.definitions as Definitions
-from core.definitions import Ability
+from rules.armor import ArmorType
+from rules.abilities import Ability
 from model.content.improvements import (
     ArmorClassBonus,
     SetArmorClass,
@@ -37,10 +37,10 @@ class AbstractArmor(Item, ABC):
     ac_ability: Optional[Ability]
 
     # Item slots occupied by each armor weight class when carried.
-    _SLOTS_BY_ARMOR_TYPE: dict[Optional[Definitions.ArmorType], int] = {
-        Definitions.ArmorType.LIGHT: 1,
-        Definitions.ArmorType.MEDIUM: 2,
-        Definitions.ArmorType.HEAVY: 3,
+    _SLOTS_BY_ARMOR_TYPE: dict[Optional[ArmorType], int] = {
+        ArmorType.LIGHT: 1,
+        ArmorType.MEDIUM: 2,
+        ArmorType.HEAVY: 3,
     }
 
     def __init__(
@@ -67,7 +67,7 @@ class AbstractArmor(Item, ABC):
         self.ac_bonus: int = 0
         self.strength_requirement: Optional[int] = None
         self.stealth_disadvantage: bool = False
-        self.armor_type: Optional[Definitions.ArmorType] = None
+        self.armor_type: Optional[ArmorType] = None
 
         self.base_stats()
 
@@ -121,9 +121,7 @@ class AbstractArmor(Item, ABC):
             # Medium armor: "add your Dexterity modifier, to a maximum of
             # +2" - Light armor is uncapped and Heavy armor has no ability
             # modifier at all, so the cap only ever applies here.
-            ability_modifier_cap = (
-                2 if self.armor_type == Definitions.ArmorType.MEDIUM else None
-            )
+            ability_modifier_cap = 2 if self.armor_type == ArmorType.MEDIUM else None
             SetArmorClass(self.base_ac, self.ac_ability, ability_modifier_cap).apply(
                 ledger_writer
             )

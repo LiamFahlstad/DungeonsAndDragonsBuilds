@@ -10,7 +10,8 @@ from character_content.classes.base_classes.monk_base import (
 )
 from character_content.features.class_features.monk import monk_features
 from character_content.features.subclass_features.monk import monk_elements_features
-from core.definitions import Ability, MonkSubclass, Skill
+from rules.abilities import Ability, Skill
+from rules.classes import MonkSubclass
 from model.content.spell_list import SpellPick
 
 

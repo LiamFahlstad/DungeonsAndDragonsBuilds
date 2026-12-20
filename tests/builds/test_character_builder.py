@@ -25,7 +25,8 @@ from builds.test_characters.spell_slot_test_wizard5 import (
 )
 from character_content.features.combat_features import fighting_styles
 from character_content.items import items, weapons
-from core.definitions import Ability, CharacterClass, Skill
+from rules.abilities import Ability, Skill
+from rules.classes import CharacterClass
 
 ALL_BUILDERS = [
     MulticlassTestCharacterBuilder,

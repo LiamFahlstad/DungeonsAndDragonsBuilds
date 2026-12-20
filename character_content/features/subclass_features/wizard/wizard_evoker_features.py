@@ -4,7 +4,7 @@ from model.content.combat_adjustments import (
     Applies,
     Spells,
 )
-from core.definitions import CharacterClass
+from rules.classes import CharacterClass
 from model.content.spell_enums import School
 from model.content.combat_effect import CombatEffect
 from model.content.feature import Feature, FeatureTarget

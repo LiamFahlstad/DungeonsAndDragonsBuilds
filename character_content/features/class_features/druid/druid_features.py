@@ -22,7 +22,10 @@ from model.content.improvements import (
     GrantWeaponProficiency,
 )
 from model.creatures.combatants import CreatureForm
-from core.definitions import Ability, CharacterClass, Language, Skill, ArmorType
+from rules.abilities import Ability, Skill
+from rules.classes import CharacterClass
+from rules.creatures import Language
+from rules.armor import ArmorType
 from character_content.items.weapons import WeaponProficiency
 from model.spells import FeatureSpell
 from model.view import CharacterView

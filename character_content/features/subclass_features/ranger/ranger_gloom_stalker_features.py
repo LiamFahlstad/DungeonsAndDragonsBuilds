@@ -1,4 +1,5 @@
-from core.definitions import Ability, Sense
+from rules.abilities import Ability
+from rules.creatures import Sense
 from model.content.feature import (
     Feature,
     FeatureUses,
@@ -13,7 +14,7 @@ from model.content.improvements import (
     SavingThrowProficiencyOrAlternative,
 )
 from model.ledger.ledger_writer import LedgerWriter
-from core.rules import MAX_ABILITY_MODIFIER
+from rules.numbers import MAX_ABILITY_MODIFIER
 from model.content.combat_effect import CombatEffect
 from model.view import CharacterView
 from model.content.feature_text import (

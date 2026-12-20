@@ -1,4 +1,5 @@
-from core.definitions import Ability, Skill, Sourcebook
+from rules.abilities import Ability, Skill
+from rules.sourcebooks import Sourcebook
 from character_content.features.species_features import (
     elf_features,
     elf_warcraft_features,

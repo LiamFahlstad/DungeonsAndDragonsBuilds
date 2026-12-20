@@ -1,6 +1,6 @@
 from model.grants import Grants
-import core.definitions as Definitions
-from core.definitions import Ability, Sourcebook
+from rules.abilities import Ability
+from rules.sourcebooks import Sourcebook
 from character_content.features.species_features import gnome_features
 from character_content.species.species_builder import SpeciesBuilder
 from character_content.spells import spell_classes as Spells
@@ -9,7 +9,7 @@ from character_content.spells import spell_classes as Spells
 class ForestGnomeSpeciesBuilder(SpeciesBuilder):
     def __init__(
         self,
-        spell_casting_ability: Definitions.Ability,
+        spell_casting_ability: Ability,
     ):
         self.spell_casting_ability = spell_casting_ability
         super().__init__(

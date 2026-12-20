@@ -33,7 +33,7 @@ from character_content.classes.subclasses_2024.sorcerer_aberrant import (
     SorcererAberrantLevel14,
     SorcererAberrantLevel18,
 )
-from core.definitions import Ability, Skill
+from rules.abilities import Ability, Skill
 from character_content.features.character_feats import (
     backgrounds,
     general_feats,

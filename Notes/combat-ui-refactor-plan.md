@@ -553,7 +553,7 @@ there today (2026-11-23):
     That clash already broke `test_roll_sites`' keys once (R31).
   - `Scenario.py` and `Scenarios.py` differ by one letter (the second is
     the registry of campaigns).
-  - `combat/Rules.py` sounds like `core/rules.py` (the rules constants
+  - `combat/Rules.py` sounds like `rules/numbers.py` (the rules constants
     CLAUDE.md means), and `combat/Combatants.py` has the name of
     `model/creatures/combatants.py`.
   - `CombatUIQt/rest.py` and `CombatUIQt/rests_mixin.py` sit beside
@@ -599,7 +599,7 @@ there today (2026-11-23):
 | `EncounterLogs.py`, `PlayerLog.py`, `LogFiles.py` | `combat/logs/`: `encounter_log.py`, `player_log.py`, `files.py` | The log files on disk. `Fight/log.py` (replaying a fight) and `Fight/public_log.py` (what players see) stay with the fight |
 | `PlayerCombatant.py` | `Fight/new_combatant.py` | It makes a `Combatant`, beside `combatant.py`, which declares one |
 | `Summons.py`, `WildShape.py` | merged into `Fight/summons.py` (about 680 lines) and `Fight/wild_shape.py` (about 320) | One module per subject (Q10) |
-| `Rules.py`, `rules.json` | `combat/data/rules_reference.py` and `rules_reference.json` | No clash with `core/rules.py`; the loader stays next to the one file it reads |
+| `Rules.py`, `rules.json` | `combat/data/rules_reference.py` and `rules_reference.json` | No clash with `rules/numbers.py`; the loader stays next to the one file it reads |
 | `monsters_raw.json` | `combat/data/monsters_raw.json` | Data beside data. `scrape_monsters.py` writes it and `generate_monsters.py` reads it |
 | `Tools/monster_effect_text.py` | `Fight/monster_effect_text.py`, and into `Fight/picker/` with `monster_actions.py` when 9a makes that | Runtime code |
 | `PlayerLogs/main_party.json`, `Tools/migrate_monster_*.py` | deleted (Q9 for the migrations) | Nothing reads them; git keeps their history |
@@ -2247,7 +2247,7 @@ when" commands still run, plus the moved scraper and report script start.
     body), `relocate`, `drag`, `end_stretched_grapples`, `push_targets` and
     `opportunity_attack_reminders`, with the pure helpers only they use
     (`move_line`, `forced_move_line`, `hazards_under`, `_has_trait`,
-    `_dashes_text`). `_and` is `core/wording.py`'s `and_list`, which says
+    `_dashes_text`). `_and` is `utils/wording.py`'s `and_list`, which says
     the same. `MoveKind` moved unchanged from `arena_view.py`, which
     imports it from there; the three tests that import it from
     `arena_view` still do. `test_combat_ui_arena`'s import of `move_line`

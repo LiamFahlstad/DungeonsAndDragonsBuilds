@@ -8,7 +8,8 @@ from character_content.classes.base_classes.bard_base import (
     BardCustomStarterClassArgs,
 )
 from model.grants import Grants
-from core.definitions import BardSubclass2014, Skill
+from rules.classes import BardSubclass2014
+from rules.abilities import Skill
 from character_content.features.subclass_features_2014.bard import (
     bard_whispers_features,
 )

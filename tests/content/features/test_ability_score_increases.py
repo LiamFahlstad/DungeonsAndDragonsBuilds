@@ -14,7 +14,7 @@ from character_content.features.class_features.barbarian.barbarian_features impo
     PrimalChampion,
 )
 from character_content.features.class_features.monk.monk_features import BodyAndMind
-from core.definitions import Ability
+from rules.abilities import Ability
 from model.character import Character
 
 STR, DEX, CON, WIS, CHA = (

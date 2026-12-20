@@ -4,7 +4,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import ClassVar, Optional
 
-from core.wording import joined
+from utils.wording import joined
 from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,

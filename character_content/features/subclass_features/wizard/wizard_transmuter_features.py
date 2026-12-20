@@ -6,7 +6,7 @@ from model.content.feature import (
     RegainedOn,
     FeatureTarget,
 )
-from core.rules import MAX_ABILITY_MODIFIER
+from rules.numbers import MAX_ABILITY_MODIFIER
 from model.spells import FeatureSpell
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Option, Paragraph

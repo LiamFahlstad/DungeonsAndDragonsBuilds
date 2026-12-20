@@ -1,4 +1,7 @@
-from core.definitions import Condition, CreatureSize, DamageType, Skill
+from rules.conditions import Condition
+from rules.creatures import CreatureSize
+from rules.damage import DamageType
+from rules.abilities import Skill, Ability
 from model.creatures.combatants import (
     Alignment,
     DamageTypeEntry,
@@ -21,7 +24,7 @@ from model.content.combat_effect import (
     CombatPush,
     EffectRoll,
 )
-from core.definitions import Ability, Species
+from rules.species import Species
 from model.content.combat_area import CombatArea, CombatAreaShape
 from model.content.combat_modifiers import ArmorClass
 from model.content.action_type import ActionType

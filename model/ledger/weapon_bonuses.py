@@ -1,7 +1,7 @@
 from typing import Callable, NamedTuple
 
-from core.definitions import Ability
-from core.weapons import WeaponDamageRolls, WeaponTraits
+from rules.abilities import Ability
+from rules.weapons import WeaponDamageRolls, WeaponTraits
 
 # Which weapons a bonus applies to (e.g. "Ranged weapons", "the Longbow and
 # Shortbow"), checked against each weapon's traits on read.

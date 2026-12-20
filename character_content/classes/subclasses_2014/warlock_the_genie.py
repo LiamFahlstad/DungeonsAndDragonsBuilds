@@ -8,7 +8,8 @@ from character_content.classes.base_classes.warlock_base import (
     WarlockCustomStarterClassArgs,
 )
 from model.grants import Grants
-from core.definitions import WarlockSubclass2014, WarlockGenieKind, Skill
+from rules.classes import WarlockSubclass2014, WarlockGenieKind
+from rules.abilities import Skill
 from character_content.features.subclass_features_2014.warlock import (
     warlock_the_genie_features,
 )

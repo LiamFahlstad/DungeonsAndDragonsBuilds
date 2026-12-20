@@ -1,5 +1,5 @@
 """Every regex in the code that runs as the app does (combat/ outside
-combat/tools/, model/, presentation/, character_content/, core/, utils/,
+combat/tools/, model/, presentation/, character_content/, rules/, utils/,
 builds/), with why it's there (Notes/explicit-attributes-plan.md, guard
 test G, widened in 6.4).
 
@@ -32,7 +32,7 @@ FOLDERS = (
     "model",
     "presentation",
     "character_content",
-    "core",
+    "rules",
     "utils",
     "builds",
 )
@@ -81,8 +81,8 @@ TEXT_READERS: dict[tuple[str, str], str] = {
     ("combat/fight/saves.py", "_DICE"): "input",
     # Dice text, made a Dice once where it enters: content as written, a
     # log, what the GM types (Notes/dice-object-plan.md).
-    ("core/dice.py", "_TERM"): "input",
-    ("core/dice.py", "Dice.parse"): "input",
+    ("rules/dice.py", "_TERM"): "input",
+    ("rules/dice.py", "Dice.parse"): "input",
     # A new build's file name, from the character name the user types.
     ("builds/character_creator/model.py", "default_file_name"): "input",
     ("combat/combat_ui_qt/trigger_prompt.py", "TriggerPrompt.choice"): "input",

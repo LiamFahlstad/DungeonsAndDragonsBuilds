@@ -18,7 +18,7 @@ from typing import Optional
 
 import attr
 
-from core.definitions import Ability
+from rules.abilities import Ability
 from model.content.spell_list import SpellClass, require_spell_class
 from model.records.grant_stamp import GrantKind
 

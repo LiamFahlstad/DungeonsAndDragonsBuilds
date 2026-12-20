@@ -4,7 +4,8 @@ import attr
 
 from character_content.classes.base_classes import class_builder
 from model.grants import Grants
-from core.definitions import Ability, CharacterClass, Skill
+from rules.abilities import Ability, Skill
+from rules.classes import CharacterClass
 from character_content.features.character_feats import (
     epic_boon as epic_boons,
     general_feats,

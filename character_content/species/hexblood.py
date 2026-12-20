@@ -1,5 +1,7 @@
 from model.grants import Grants
-from core.definitions import Ability, CreatureSize, Sourcebook
+from rules.abilities import Ability
+from rules.creatures import CreatureSize
+from rules.sourcebooks import Sourcebook
 from character_content.features.species_features import hexblood_features
 from character_content.species.species_builder import SpeciesBuilder
 from character_content.spells import spell_classes as Spells

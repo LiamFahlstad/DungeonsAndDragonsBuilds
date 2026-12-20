@@ -3,13 +3,11 @@
 builder, no Character. Expected values come from the 2024 PHB rules.
 """
 
-from core.definitions import (
-    Ability,
-    ArmorType,
-    CharacterClass,
-    DiceRollCondition,
-)
-from core.spellcasting_rules import CasterType
+from rules.abilities import Ability
+from rules.armor import ArmorType
+from rules.classes import CharacterClass
+from rules.dice import DiceRollCondition
+from rules.spellcasting import CasterType
 from model.ledger.armor_class import ArmorClass, ArmorClassFormula
 from model.class_levels import ClassLevels
 from model.ledger.ledger import Ledger

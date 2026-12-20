@@ -5,8 +5,8 @@ from model.content.combat_adjustments import (
     Rows,
     Spells,
 )
-from core.definitions import DamageType
-import core.definitions as Definitions
+from rules.damage import DamageType
+from rules.classes import CharacterClass
 from model.content.combat_effect import (
     CombatDamage,
     CombatEffect,
@@ -23,11 +23,10 @@ from model.content.feature import (
 )
 from model.content.improvements import DamageResistance
 from model.ledger.ledger_writer import LedgerWriter
-from core.rules import levels_gained
+from rules.numbers import levels_gained
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Paragraph, Table
-from core.dice import Dice
-from core.definitions import Die
+from rules.dice import Dice, Die
 
 
 class CelestialSpells(Feature):
@@ -83,7 +82,7 @@ class HealingLight(Feature):
         )
 
     def number_of_uses(self, character: CharacterView) -> int:
-        return 1 + character.get_class_level(Definitions.CharacterClass.WARLOCK)
+        return 1 + character.get_class_level(CharacterClass.WARLOCK)
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [
@@ -217,7 +216,7 @@ class CelestialResilience(Feature):
     def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
         # An extension of Magical Cunning: gaining the points spends none of
         # its uses (the rite or the rest does).
-        level = character.get_class_level(Definitions.CharacterClass.WARLOCK)
+        level = character.get_class_level(CharacterClass.WARLOCK)
         charisma = character.get_charisma_modifier()
         when = (
             "When you use Magical Cunning or finish a Short or Long Rest: pick"

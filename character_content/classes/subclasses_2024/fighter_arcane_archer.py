@@ -8,7 +8,8 @@ from character_content.classes.base_classes.fighter_base import (
     FighterCustomStarterClassArgs,
 )
 from model.grants import Grants
-from core.definitions import FighterSubclass, Skill
+from rules.classes import FighterSubclass
+from rules.abilities import Skill
 from character_content.features.class_features.fighter import fighter_features
 from character_content.features.subclass_features.fighter import (
     fighter_arcane_archer_features,

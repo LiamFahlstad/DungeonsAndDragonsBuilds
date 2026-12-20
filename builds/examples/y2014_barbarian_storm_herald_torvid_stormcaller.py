@@ -34,7 +34,8 @@ from character_content.classes.subclasses_2014.barbarian_path_of_the_storm_heral
     BarbarianStormHeraldLevel10,
     BarbarianStormHeraldLevel14,
 )
-from core.definitions import Ability, BarbarianStormEnvironment, Skill
+from rules.abilities import Ability, Skill
+from rules.classes import BarbarianStormEnvironment
 from character_content.features.character_feats import (
     backgrounds,
     epic_boon,

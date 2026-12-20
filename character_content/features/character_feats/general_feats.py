@@ -31,10 +31,12 @@ from model.content.improvements import (
     GrantLanguage,
 )
 
-from core.definitions import Ability, DamageType, Language, Sense, Skill
+from rules.abilities import Ability, Skill
+from rules.damage import DamageType
+from rules.creatures import Language, Sense
 from character_content.items.weapons import WeaponProficiency
 from model.ledger.ledger_writer import LedgerWriter
-from core.rules import (
+from rules.numbers import (
     save_dc,
     ALL_LEVELS,
     MIN_LEVEL,
@@ -68,8 +70,7 @@ from model.content.combat_triggers import CombatTrigger, TriggerEvent
 from model.content.unarmed_strike_effects import GRAPPLE, unarmed_strike_rows
 from model.content.standard_actions import take_actions
 from model.content.standard_action import StandardAction
-from core.definitions import Die
-from core.dice import Dice
+from rules.dice import Die, Dice
 from character_content.spells import spell_classes as Spells
 
 

@@ -13,7 +13,7 @@ from combat.arena.arena import ArenaSettings
 from combat.arena.geometry import Cell
 from combat.arena.pushes import PushResult, push_destination, push_order, too_big
 from combat.arena.terrain import Ground, Spot
-from core.definitions import CreatureSize
+from rules.creatures import CreatureSize
 from model.content.combat_effect import CombatEffect, CombatPush
 
 

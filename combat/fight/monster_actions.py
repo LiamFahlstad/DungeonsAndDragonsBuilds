@@ -11,9 +11,9 @@ import re
 import attr
 
 from combat.arena.ranges import AttackRange, stated_range
-from core.definitions import DamageType
-from core.dice import Dice
-from core.rules import LEGENDARY_ACTIONS_PER_ROUND
+from rules.damage import DamageType
+from rules.dice import Dice
+from rules.numbers import LEGENDARY_ACTIONS_PER_ROUND
 from model.content.combat_effect import CombatEffect, EffectRoll, attack_kind_of
 from model.content.combat_modifiers import AttackKind
 from model.creatures.monster_abilities import (

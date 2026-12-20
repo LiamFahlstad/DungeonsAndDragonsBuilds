@@ -1,5 +1,5 @@
 from model.creatures.combatants import BasicCombatantData
-from core.definitions import Ability
+from rules.abilities import Ability
 
 
 class Pirate(BasicCombatantData):

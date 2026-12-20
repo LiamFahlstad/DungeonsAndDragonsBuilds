@@ -22,8 +22,7 @@ import re
 from typing import Iterable, Protocol
 
 import attr
-
-from core.definitions import Die
+from enum import Enum
 
 # "2d6", "d8", "5", each with its sign: the pieces an amount is a sum of.
 # Spaces may go around a sign, not inside a term.
@@ -292,3 +291,58 @@ def step_at(steps: Iterable[tuple[int, Dice]], level: int) -> Dice | None:
     first: ((5, 2d8), (11, 3d8)) at level 7 is 2d8."""
     reached = [dice for at, dice in steps if at <= level]
     return reached[-1] if reached else None
+
+
+class DiceRollCondition(str, Enum):
+    ADVANTAGE = "Advantage"
+    DISADVANTAGE = "Disadvantage"
+    NEUTRAL = "Neutral"
+
+
+def combine_roll_conditions(conditions) -> DiceRollCondition:
+    """The roll to make given every Advantage/Disadvantage source: having both
+    cancels out to a straight roll, however many of each there are."""
+    advantage = DiceRollCondition.ADVANTAGE in conditions
+    disadvantage = DiceRollCondition.DISADVANTAGE in conditions
+    if advantage == disadvantage:
+        return DiceRollCondition.NEUTRAL
+    return DiceRollCondition.ADVANTAGE if advantage else DiceRollCondition.DISADVANTAGE
+
+
+class Die(int, Enum):
+    D1 = 1
+    D4 = 4
+    D6 = 6
+    D8 = 8
+    D10 = 10
+    D12 = 12
+    D20 = 20
+
+    @property
+    def average(self) -> float:
+        return (self.value + 1) / 2
+
+    @property
+    def notation(self) -> str:
+        """The die as dice text writes it: "d6"."""
+        return f"d{self.value}"
+
+    @classmethod
+    def die_from_value(cls, value: int) -> "Die":
+        for die in Die:
+            if die.value == value:
+                return die
+        raise ValueError(f"No Die found with value {value}")
+
+    def average_with_advantage(self) -> float:
+        sides = self.value
+        return sum(
+            k * ((k / sides) ** 2 - ((k - 1) / sides) ** 2) for k in range(1, sides + 1)
+        )
+
+    def average_with_disadvantage(self) -> float:
+        sides = self.value
+        return sum(
+            k * (((sides - k + 1) / sides) ** 2 - ((sides - k) / sides) ** 2)
+            for k in range(1, sides + 1)
+        )

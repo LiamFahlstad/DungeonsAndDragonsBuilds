@@ -1,6 +1,5 @@
-from core.dice import Dice
-from core.definitions import Die
-import core.definitions as Definitions
+from rules.dice import Dice, Die
+from rules.classes import CharacterClass
 from model.content.feature import (
     FeatureUses,
     Feature,
@@ -16,7 +15,7 @@ from model.content.feature_text import Block, Facts, Paragraph
 from character_content.features.class_features.barbarian.barbarian_features import (
     get_rage_damage_bonus,
 )
-from core.definitions import DamageType
+from rules.damage import DamageType
 from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,
@@ -67,7 +66,7 @@ class DivineFury(Feature):
         # damage": it happens, spending no use of Rage and no action. The
         # type is chosen each time: a hit's weapon type isn't one of them,
         # so the GM gives it.
-        level = character.get_class_level(Definitions.CharacterClass.BARBARIAN)
+        level = character.get_class_level(CharacterClass.BARBARIAN)
         return [
             CombatEffect(
                 damage=(
@@ -108,7 +107,7 @@ class WarriorOfTheGods(Feature):
         )
 
     def number_of_uses(self, character: CharacterView) -> int:
-        level = character.get_class_level(Definitions.CharacterClass.BARBARIAN)
+        level = character.get_class_level(CharacterClass.BARBARIAN)
         return 4 + (level >= 6) + (level >= 12) + (level >= 17)
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
@@ -187,7 +186,7 @@ class FanaticalFocus(Feature):
     def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
         # Asked as a save the simulator rolls fails; it spends no use of
         # Rage. Its once per active Rage isn't counted: it's asked.
-        level = character.get_class_level(Definitions.CharacterClass.BARBARIAN)
+        level = character.get_class_level(CharacterClass.BARBARIAN)
         return [
             CombatEffect(
                 targets_self=True,

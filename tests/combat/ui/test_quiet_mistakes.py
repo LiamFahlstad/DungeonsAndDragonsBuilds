@@ -11,7 +11,7 @@ from PyQt6.QtWidgets import QDialog, QMessageBox, QPushButton
 from character_content.spells.spell_factory import SpellFactory
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
 from combat.fight.picker.costs import SlotChoice, spell_slot_choices
-from core.definitions import DamageType
+from rules.damage import DamageType
 from tests._combat_ui import make_ui
 from combat.effects.active_effects import UntilTurn
 from model.content.combat_effect import TurnEdge, TurnOf

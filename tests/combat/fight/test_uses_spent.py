@@ -17,7 +17,8 @@ from combat.fight.picker.effect_options import effect_options
 from combat.fight.resources import feature_lack
 from combat.definitions import Action
 from combat.monsters.cr_2.monsters import Ogre
-from core.definitions import Ability, DamageType
+from rules.abilities import Ability
+from rules.damage import DamageType
 from model.content.combat_effect import CombatEffect, EffectRoll
 from tests._combat_ui import make_ui
 

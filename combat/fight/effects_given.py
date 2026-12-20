@@ -40,7 +40,7 @@ from combat.effects.always_on import feature_named
 from combat.effects.hits import hit_plan
 from combat.effects.modifiers import rolled_modifiers
 from combat.effects.stats_in_use import hit_point_maximum, hit_point_maximum_notes
-from core.dice import Dice
+from rules.dice import Dice
 from model.content.combat_effect import RepeatSave
 from model.content.combat_modifiers import HitPointMaximum, Modifier
 from model.content.standard_actions import HIDDEN

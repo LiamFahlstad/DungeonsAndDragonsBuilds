@@ -21,8 +21,11 @@ from combat.fight.monster_effect_text import (
     reads_effects,
 )
 from combat.tools.monster_enum_format import format_ability_list
-from core.definitions import Ability, Condition, CreatureSize, DamageType, Die
-from core.dice import Dice
+from rules.abilities import Ability
+from rules.conditions import Condition
+from rules.creatures import CreatureSize
+from rules.damage import DamageType
+from rules.dice import Die, Dice
 from model.content.combat_area import CombatArea, CombatAreaShape
 from model.content.combat_effect import (
     CombatCondition,

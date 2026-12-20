@@ -48,8 +48,10 @@ from typing import ClassVar, Generic, Iterable, Protocol, TypeVar
 
 import attr
 
-from core.definitions import CharacterClass, Condition, DamageType
-from core.dice import Dice
+from rules.classes import CharacterClass
+from rules.conditions import Condition
+from rules.damage import DamageType
+from rules.dice import Dice
 from model.content.action_type import ActionType
 from model.content.combat_effect import (
     CombatCondition,

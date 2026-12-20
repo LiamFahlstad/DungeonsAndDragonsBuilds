@@ -1,4 +1,3 @@
-import core.definitions as Definitions
 from model.content.feature import (
     ActionType,
     Feature,
@@ -12,13 +11,14 @@ from model.content.feature import (
 from model.content.improvements import SavingThrowBonus
 from model.content.combat_effect import CombatEffect, CombatHitPoints
 from model.content.combat_area import CombatArea, CombatAreaShape
-from core.definitions import Ability, CharacterClass
+from rules.abilities import Ability
+from rules.classes import CharacterClass
 from model.spells import FeatureSpell
 from model.view import CharacterView
 from model.ledger.ledger_writer import LedgerWriter
 from model.content.feature_text import Block, Facts, Option, Paragraph, dc_formula
 from model.content.combat_effect import CombatCondition, EffectRoll
-from core.definitions import Condition
+from rules.conditions import Condition
 from model.content.combat_modifiers import Aura, D20Bonus, D20Test
 from character_content.spells import spell_classes as Spells
 
@@ -56,7 +56,7 @@ class LayOnHands(Feature):
         ]
 
     def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
-        pool = 5 * character.get_class_level(Definitions.CharacterClass.PALADIN)
+        pool = 5 * character.get_class_level(CharacterClass.PALADIN)
         return [
             CombatEffect(
                 healing=CombatHitPoints(),  # what it spends from the pool
@@ -78,7 +78,7 @@ class LayOnHands(Feature):
     def get_description(self, character: CharacterView) -> str:
         description = (
             "Your blessed touch can heal wounds. You have a pool of healing power that replenishes when you finish a Long Rest. With that pool, you can restore a total number of Hit Points equal to five times your Paladin level "
-            f"(currently {5 * character.get_class_level(Definitions.CharacterClass.PALADIN)}).\n"
+            f"(currently {5 * character.get_class_level(CharacterClass.PALADIN)}).\n"
             "As a Bonus Action, you can touch a creature (which could be yourself) and draw power from the pool of healing to restore a number of Hit Points to that creature, up to the maximum amount remaining in the pool.\n"
             "You can also expend 5 Hit Points from the pool of healing power to remove the Poisoned condition from the creature; those points don't also restore Hit Points to the creature."
         )

@@ -1,6 +1,6 @@
 from typing import Optional
 
-from core.definitions import DamageType
+from rules.damage import DamageType
 from character_content.features.class_features.ranger import primal_companions
 from character_content.features.class_features.ranger.primal_companions import (
     CompanionType,

@@ -64,7 +64,7 @@ from combat.tools.prepare_encounters import (
     logs_without_encounter,
     prepare_campaign,
 )
-from core.definitions import DamageType
+from rules.damage import DamageType
 from tests._combat_ui import open_dialog, qapp
 from tests._snapshot_helpers import build
 

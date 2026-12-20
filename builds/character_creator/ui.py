@@ -57,7 +57,7 @@ from presentation.creature_stat_blocks import feature_description
 from model.content.fighting_style import FightingStyle
 from model.content.item import Item
 from model.content.weapon import AbstractWeapon
-from core.rules import (
+from rules.numbers import (
     POINT_BUY_BUDGET,
     POINT_BUY_MAX_SCORE,
     POINT_BUY_MIN_SCORE,
@@ -750,7 +750,7 @@ class SkillListEditor(Editor):
 
     def __init__(self, pool=None, initial=0):
         super().__init__()
-        from core.definitions import Skill
+        from rules.abilities import Skill
 
         members = (
             [Skill[name] for name in pool if name in Skill.__members__]
@@ -877,7 +877,7 @@ class AbilityBonusListEditor(Editor):
             self.add_row(ability_name, amount)
 
     def add_row(self, ability_name="STRENGTH", amount=1):
-        from core.definitions import Ability
+        from rules.abilities import Ability
 
         row = QWidget()
         layout = QHBoxLayout(row)

@@ -1,7 +1,8 @@
 from character_content.features.class_features.monk.monk_features import (
     MARTIAL_ARTS_DIE,
 )
-from core.definitions import DamageType, Skill
+from rules.damage import DamageType
+from rules.abilities import Skill
 from model.content.combat_effect import (
     CombatDamage,
     CombatEffect,
@@ -21,7 +22,7 @@ from model.content.feature import (
 from model.content.improvements import SkillProficiency
 from character_content.items.weapons import WeaponDamageRolls
 from model.ledger.ledger_writer import LedgerWriter
-from core.rules import MAX_ABILITY_MODIFIER
+from rules.numbers import MAX_ABILITY_MODIFIER
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Paragraph
 

@@ -5,7 +5,10 @@ Every monster class, canonical or homebrew, has the same shape as the classes `g
 Match this shape exactly — it's the same field order `generate_monsters.py` emits for every monster in `monsters.py`, so a homebrew monster is indistinguishable in style from a canonical one:
 
 ```python
-from core.definitions import Ability, Condition, CreatureSize, DamageType
+from rules.abilities import Ability
+from rules.conditions import Condition
+from rules.creatures import CreatureSize
+from rules.damage import DamageType
 from model.creatures.combatants import (
     Alignment,
     DamageTypeEntry,

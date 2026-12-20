@@ -1,5 +1,6 @@
-from core.definitions import Ability, CharacterClass
-from core.rules import MAX_ABILITY_MODIFIER
+from rules.abilities import Ability
+from rules.classes import CharacterClass
+from rules.numbers import MAX_ABILITY_MODIFIER
 from model.content.feature import (
     ActionType,
     Feature,

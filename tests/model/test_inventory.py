@@ -10,7 +10,7 @@ import pytest
 from builds.starting_equipment import set_starting_equipment
 from model.inventory import Bought, Inventory
 from character_content.items import armor, items, packs, weapons
-from core.definitions import CharacterClass
+from rules.classes import CharacterClass
 
 
 def fighter_inventory(**kwargs):

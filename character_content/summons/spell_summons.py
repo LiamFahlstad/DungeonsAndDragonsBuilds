@@ -23,7 +23,7 @@ either), and a spirit's attack bonus and save DC use it.
 
 from typing import Callable
 
-from core.definitions import Ability
+from rules.abilities import Ability
 from model.content.summons import SummonSpec
 
 SpellSummonFactory = Callable[[Ability | None], SummonSpec]

@@ -13,7 +13,7 @@ from model.content.improvements import (
     SkillExpertiseChoice,
     SkillProficiencyChoice,
 )
-from core.definitions import Ability, Skill
+from rules.abilities import Ability, Skill
 from model.ledger.ledger_writer import LedgerWriter
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Paragraph, Table

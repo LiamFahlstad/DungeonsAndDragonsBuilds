@@ -1,6 +1,8 @@
-from core.definitions import Condition, CreatureSize, DamageType, Die, Sense
-from core.dice import Dice
-from core.rules import proficiency_bonus
+from rules.conditions import Condition
+from rules.creatures import CreatureSize, Sense
+from rules.damage import DamageType
+from rules.dice import Die, Dice
+from rules.numbers import proficiency_bonus
 from model.content.combat_effect import CombatDamage, CombatEffect
 from model.content.combat_modifiers import D20Mode, D20Test, Modifier, RollMode
 from model.content.combat_triggers import CombatTrigger, TriggerEvent

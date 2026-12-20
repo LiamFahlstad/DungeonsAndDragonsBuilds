@@ -2,10 +2,11 @@ from typing import Annotated, Optional
 
 import attr
 
-import core.definitions as Definitions
+from rules.armor import ArmorType
 from character_content.classes.base_classes import class_builder
 from model.grants import Grants
-from core.definitions import CharacterClass, Skill
+from rules.classes import CharacterClass
+from rules.abilities import Skill
 from character_content.features.character_feats import (
     epic_boon as epic_boons,
     general_feats,
@@ -248,9 +249,9 @@ class RangerCustomStarterClassArgs(class_builder.CustomStarterClassArgs):
             ],
             skills=skills,
             armor_proficiencies=[
-                Definitions.ArmorType.LIGHT,
-                Definitions.ArmorType.MEDIUM,
-                Definitions.ArmorType.SHIELD,
+                ArmorType.LIGHT,
+                ArmorType.MEDIUM,
+                ArmorType.SHIELD,
             ],
             weapon_proficiencies=[
                 weapons.WeaponProficiency.SIMPLE,

@@ -1,4 +1,4 @@
-from core.definitions import CreatureSize, Sense
+from rules.creatures import CreatureSize, Sense
 from model.content.combat_effect import CombatEffect
 from model.content.combat_modifiers import D20Mode, D20Test, Modifier, RollMode
 from model.content.feature import Feature

@@ -11,23 +11,18 @@ apply_features() mirrors Character evaluation: every effect (feature or
 armor) applies, in no particular order, then requirements are validated.
 """
 
-from core.dice import Dice
+from rules.dice import Dice, DiceRollCondition
 import pytest
 
 from model.character import Character
 from model.grants import Grants
 from model.class_levels import ClassLevels
-from core.definitions import (
-    Ability,
-    ArmorType,
-    CharacterClass,
-    Condition,
-    DamageType,
-    DiceRollCondition,
-    DruidLandType,
-    Sense,
-    Skill,
-)
+from rules.abilities import Ability, Skill
+from rules.armor import ArmorType
+from rules.classes import CharacterClass, DruidLandType
+from rules.conditions import Condition
+from rules.damage import DamageType
+from rules.creatures import Sense
 from run_character_creator import BuildSelector
 
 from character_content.features.subclass_features.cleric import (
@@ -68,7 +63,7 @@ from character_content.features.subclass_features.ranger import (
 )
 from character_content.features.subclass_features.rogue import rogue_assassin_features
 from character_content.items import armor
-from core.weapons import WeaponProficiency
+from rules.weapons import WeaponProficiency
 from tests._grants import (
     apply_features,
     apply_level,
@@ -641,7 +636,7 @@ class TestBladesingerWeaponProficiencyScope:
     def test_martial_melee_not_heavy_or_two_handed(self, weapon_name, expected):
         from character_content.items.weapons import martial_melee
         from model.content.weapon import weapon_matches_proficiency
-        from core.weapons import WeaponProficiency
+        from rules.weapons import WeaponProficiency
 
         weapon = getattr(martial_melee, weapon_name)()
         assert (
@@ -654,7 +649,7 @@ class TestBladesingerWeaponProficiencyScope:
     def test_does_not_cover_martial_ranged(self):
         from character_content.items.weapons import ranged
         from model.content.weapon import weapon_matches_proficiency
-        from core.weapons import WeaponProficiency
+        from rules.weapons import WeaponProficiency
 
         # Hand Crossbow is Light, but ranged - not a Melee Martial weapon.
         assert not weapon_matches_proficiency(
@@ -963,7 +958,7 @@ class TestArcanaUnleashedSubclasses:
         # when you reach Warlock level 3, you would have the Guiding Bolt, Magic
         # Weapon, Shield of Faith, and Spiritual Weapon spells prepared."
         from character_content.classes.subclasses_2024 import warlock_vestige
-        from core.definitions import WarlockVestigeDomain, WarlockVestigeType
+        from rules.classes import WarlockVestigeDomain, WarlockVestigeType
 
         sources = CharacterSources(spell_casting_ability=Ability.CHARISMA)
         apply_level(
@@ -999,7 +994,7 @@ class TestArcanaUnleashedSubclasses:
         from character_content.features.subclass_features.warlock.warlock_vestige_features import (
             _build_vestige,
         )
-        from core.definitions import WarlockVestigeType
+        from rules.classes import WarlockVestigeType
 
         character = make_character(charisma=16, levels={CharacterClass.WARLOCK: 5})
         vestige = _build_vestige(character, WarlockVestigeType[vestige_type])

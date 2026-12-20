@@ -26,8 +26,8 @@ from combat.effects.active_effects import (
 )
 from combat.effects.modifiers import modifiers_on
 from combat.effects.roll_plans import RollBonus, save_plan
-from core.definitions import Ability, Die
-from core.dice import Dice
+from rules.abilities import Ability
+from rules.dice import Die, Dice
 from tests._combat_ui import make_ui
 from combat.effects.roll_modes import NEUTRAL
 

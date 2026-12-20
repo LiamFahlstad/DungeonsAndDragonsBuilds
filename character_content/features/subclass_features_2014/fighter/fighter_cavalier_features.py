@@ -1,4 +1,4 @@
-from core.definitions import CharacterClass
+from rules.classes import CharacterClass
 from model.content.feature import (
     FeatureUses,
     Feature,
@@ -7,10 +7,9 @@ from model.content.feature import (
     RegainedOn,
     FeatureTarget,
 )
-from core.rules import MAX_ABILITY_MODIFIER
+from rules.numbers import MAX_ABILITY_MODIFIER, save_dc
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Option, Paragraph
-from core.rules import save_dc
 
 
 class BonusProficiency(Feature):

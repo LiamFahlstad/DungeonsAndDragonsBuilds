@@ -12,8 +12,8 @@ once it is fixed.
 import pytest
 
 from character_content.features.class_features.spell_slots import CasterType, SpellSlots
-from core.definitions import CharacterClass
-from core.spellcasting_rules import calculate_slot_progression, calculate_spell_slots
+from rules.classes import CharacterClass
+from rules.spellcasting import calculate_slot_progression, calculate_spell_slots
 from model.ability_scores import AbilityScores
 from model.character import Character
 from model.character_sources import CharacterSources

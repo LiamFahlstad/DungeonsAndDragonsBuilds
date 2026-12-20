@@ -3,11 +3,11 @@ Notes/combat-ui-refactor-plan.md step 5.3).
 
 A slot of the level asked for is spent (a Warlock's Pact Magic slot when it
 has no spell slot of that level); a round is 6 seconds off a spell's timer
-(core/rules.py); the timer counts on the turn it was cast on."""
+(rules/numbers.py); the timer counts on the turn it was cast on."""
 
 from types import SimpleNamespace
 
-from core.rules import SECONDS_PER_ROUND
+from rules.numbers import SECONDS_PER_ROUND
 from combat.fight.spells import (
     active_spell_record,
     count_spell_cast,

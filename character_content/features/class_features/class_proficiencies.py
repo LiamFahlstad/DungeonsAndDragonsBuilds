@@ -20,7 +20,9 @@ throws in its own sections.
 
 from typing import Callable, Sequence
 
-from core.definitions import Ability, ArmorType, CharacterClass, Skill
+from rules.abilities import Ability, Skill
+from rules.armor import ArmorType
+from rules.classes import CharacterClass
 from model.content.feature import Feature
 from model.content.improvements import (
     GrantArmorTraining,

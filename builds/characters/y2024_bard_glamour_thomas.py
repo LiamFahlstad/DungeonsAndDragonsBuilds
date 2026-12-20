@@ -16,7 +16,7 @@ from character_content.features.character_feats import backgrounds, origin_feats
 from character_content.items import armor, items
 from character_content.species import human
 from character_content.tool_proficiencies.proficiencies import Lute
-from core.definitions import Ability, Skill
+from rules.abilities import Ability, Skill
 from model.ability_scores import PointBuyAbilityScores
 from character_content.spells import spell_classes as Spells
 

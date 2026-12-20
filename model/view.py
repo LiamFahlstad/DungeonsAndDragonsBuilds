@@ -18,8 +18,10 @@ holds a copy of a source.
 
 from typing import Callable, Optional, Protocol, TypeVar
 
-from core.definitions import Ability, ArmorType, CharacterClass, Skill
-from core.weapons import WeaponDamageRolls, WeaponTraits
+from rules.abilities import Ability, Skill
+from rules.armor import ArmorType
+from rules.classes import CharacterClass
+from rules.weapons import WeaponDamageRolls, WeaponTraits
 from model.class_levels import ClassLevels
 
 T = TypeVar("T")

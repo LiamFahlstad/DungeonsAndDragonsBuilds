@@ -15,7 +15,7 @@ House rules (2024 engine running 2014 content):
     Evocation -> Evoker) is deleted; only the 2024 version exists.
 """
 
-from core.dice import Dice
+from rules.dice import Dice, DiceRollCondition
 import pytest
 
 from tests._grants import apply_level
@@ -91,17 +91,12 @@ from character_content.features.subclass_features_2014.barbarian import (
 from character_content.items.weapons import martial_melee
 from character_content.features.class_features.cleric import cleric_features
 from character_content.items import armor
-from core.weapons import WeaponProficiency
-from core.definitions import (
-    ArmorType,
-    BarbarianStormEnvironment,
-    CharacterClass,
-    DamageType,
-    DiceRollCondition,
-    Sense,
-    Skill,
-    WarlockGenieKind,
-)
+from rules.weapons import WeaponProficiency
+from rules.armor import ArmorType
+from rules.classes import BarbarianStormEnvironment, CharacterClass, WarlockGenieKind
+from rules.damage import DamageType
+from rules.creatures import Sense
+from rules.abilities import Skill
 from model.character_sources import CharacterSources
 
 
@@ -481,7 +476,7 @@ class TestOtherCorrectlyWiredEffects:
     def test_fungal_body_grants_condition_immunities(self, make_sources):
         # Circle of Spores (Druid 14) text: "you can't be blinded, deafened,
         # frightened, or poisoned".
-        from core.definitions import Condition
+        from rules.conditions import Condition
 
         sources = make_sources(levels={CharacterClass.DRUID: 14})
         feature = druid_spores_features.FungalBody()

@@ -29,12 +29,8 @@ from character_content.classes.subclasses_2024.warlock_vestige import (
     WarlockVestigeLevel14,
     WarlockVestigeCustomStarterClassArgs,
 )
-from core.definitions import (
-    Ability,
-    Skill,
-    WarlockVestigeDomain,
-    WarlockVestigeType,
-)
+from rules.abilities import Ability, Skill
+from rules.classes import WarlockVestigeDomain, WarlockVestigeType
 from character_content.features.character_feats import (
     backgrounds,
     general_feats,

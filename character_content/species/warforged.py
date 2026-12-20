@@ -1,5 +1,6 @@
 from model.grants import Grants
-from core.definitions import Skill, Sourcebook
+from rules.abilities import Skill
+from rules.sourcebooks import Sourcebook
 from character_content.features.species_features import war_forged_features
 from character_content.species.species_builder import SpeciesBuilder
 

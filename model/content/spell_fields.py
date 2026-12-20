@@ -27,7 +27,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from typing import Optional
 
-from core.rules import SECONDS_PER_ROUND
+from rules.numbers import SECONDS_PER_ROUND
 
 from model.content.spell_enums import (
     AreaShape,

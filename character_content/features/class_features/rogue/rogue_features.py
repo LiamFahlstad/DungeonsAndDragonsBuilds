@@ -14,13 +14,10 @@ from model.content.improvements import (
     SavingThrowProficiencyChoice,
     SkillExpertiseChoice,
 )
-from core.definitions import (
-    Ability,
-    DamageType,
-    Language,
-    Skill,
-    CharacterClass,
-)
+from rules.abilities import Ability, Skill
+from rules.damage import DamageType
+from rules.creatures import Language
+from rules.classes import CharacterClass
 from model.content.combat_effect import HALF_DAMAGE, CombatDamage, CombatEffect
 from model.content.combat_modifiers import AttackKind, Modifier
 from model.content.combat_modifiers import Evasion as EvasionModifier
@@ -39,9 +36,8 @@ from model.content.combat_effect import CombatCondition, TurnEdge, TurnOf
 from model.content.combat_modifiers import D20Mode, D20Test, RollMode, Speed
 from model.content.standard_actions import dash, disengage, hide
 from model.content.standard_action import StandardAction
-from core.dice import Dice
-from core.definitions import Die
-from core.rules import save_dc
+from rules.dice import Dice, Die
+from rules.numbers import save_dc
 
 
 class Expertise(Feature):

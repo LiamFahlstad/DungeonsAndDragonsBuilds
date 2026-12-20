@@ -1,4 +1,5 @@
-from core.definitions import CharacterClass, Language
+from rules.classes import CharacterClass
+from rules.creatures import Language
 from model.content.feature import (
     Feature,
     FeatureUses,

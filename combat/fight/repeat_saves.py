@@ -23,7 +23,7 @@ from combat.effects.active_effects import (
 
 from .cascade import add_condition, remove_condition
 from .monster_actions import legendary_resistances_left
-from core.definitions import Ability
+from rules.abilities import Ability
 
 from .saves import roll_repeat_save
 from .step import Step

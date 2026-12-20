@@ -35,18 +35,14 @@ every build in shuffled orders and requires the same character.
 
 from typing import Optional, Sequence
 
-from core.definitions import (
-    Ability,
-    ArmorType,
-    Condition,
-    DamageType,
-    DiceRollCondition,
-    Language,
-    Sense,
-    Skill,
-)
+from rules.abilities import Ability, Skill
+from rules.armor import ArmorType
+from rules.conditions import Condition
+from rules.damage import DamageType
+from rules.dice import DiceRollCondition
+from rules.creatures import Language, Sense
 from model.ledger.armor_class import ArmorClassFormula
-from core.weapons import WeaponDamageRolls, WeaponProficiency
+from rules.weapons import WeaponDamageRolls, WeaponProficiency
 from model.ledger.bonuses import OTHER_SOURCE
 from model.records.tools import ToolProficiency
 from model.view import Formula, CharacterView, Value

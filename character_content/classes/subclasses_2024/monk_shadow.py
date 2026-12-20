@@ -8,7 +8,8 @@ from character_content.classes.base_classes.monk_base import (
     MonkCustomStarterClassArgs,
 )
 from model.grants import Grants
-from core.definitions import Ability, MonkSubclass, Skill
+from rules.abilities import Ability, Skill
+from rules.classes import MonkSubclass
 from character_content.features.subclass_features.monk import monk_shadow_features
 from character_content.features.class_features.monk import monk_features
 from model.content.spell_list import SpellPick

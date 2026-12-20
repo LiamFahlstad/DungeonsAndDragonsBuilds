@@ -1,7 +1,7 @@
 import attr
 
-from core.definitions import Ability
-from core.rules import MULTICLASS_MIN_SCORE
+from rules.abilities import Ability
+from rules.numbers import MULTICLASS_MIN_SCORE
 from model.view import CharacterView
 
 

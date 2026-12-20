@@ -1,4 +1,5 @@
-from core.definitions import Ability, Condition
+from rules.abilities import Ability
+from rules.conditions import Condition
 from model.content.feature import (
     RegainedOn,
     ActionType,

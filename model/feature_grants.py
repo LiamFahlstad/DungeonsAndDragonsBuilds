@@ -12,7 +12,7 @@ from typing import Optional, Sequence
 
 import attr
 
-from core.definitions import Ability
+from rules.abilities import Ability
 from model.records.grant_stamp import GrantStamp
 from model.content.feature import Feature
 

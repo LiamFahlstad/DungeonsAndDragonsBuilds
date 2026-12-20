@@ -27,7 +27,7 @@ from combat.effects.modifiers import rolled_modifiers
 from combat.effects.outcomes import AttackOutcome
 from combat.effects.triggers import badge_hit_firings
 from combat.monsters.cr_2.monsters import Ogre
-from core.definitions import DamageType
+from rules.damage import DamageType
 from model.content.combat_effect import CombatDamage, CombatEffect
 from model.content.combat_modifiers import (
     AttackKind,

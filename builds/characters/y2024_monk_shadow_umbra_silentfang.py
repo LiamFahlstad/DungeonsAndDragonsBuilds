@@ -1,4 +1,3 @@
-import core.definitions as Definitions
 from builds.character_builder import CharacterBuilder
 from character_content.classes.base_classes import class_builder
 from character_content.classes.base_classes.class_builder import StarterClassBuilder
@@ -11,7 +10,7 @@ from character_content.classes.subclasses_2024.monk_shadow import (
     MonkShadowCustomStarterClassArgs,
     MonkShadowLevel3,
 )
-from core.definitions import Ability, Skill
+from rules.abilities import Ability, Skill
 from character_content.features.character_feats import backgrounds, origin_feats
 from character_content.species import elf
 from model.ability_scores import StandardArrayAbilityScores
@@ -76,6 +75,6 @@ class Y2024MonkShadowUmbraSilentfangCharacterBuilder(CharacterBuilder):
             starter_class_builder=get_starter_class_builder(),
             species_builder=elf.ElfSpeciesBuilder(
                 elven_lineage=elf.ElvenLineage.WOOD_ELF,
-                skill_proficiency=Definitions.Skill.PERCEPTION,
+                skill_proficiency=Skill.PERCEPTION,
             ),
         )

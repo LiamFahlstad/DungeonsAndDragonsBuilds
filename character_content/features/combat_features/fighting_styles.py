@@ -1,8 +1,9 @@
 from abc import abstractmethod
 from typing import Annotated
 
-from core.definitions import Ability, Sense
-from core.weapons import WeaponProperty, WeaponTraits
+from rules.abilities import Ability
+from rules.creatures import Sense
+from rules.weapons import WeaponProperty, WeaponTraits
 from model.content.improvements import (
     ArmorClassBonus,
     GrantSense,

@@ -1,4 +1,3 @@
-import core.definitions as Definitions
 from model.content.feature import (
     Feature,
     FeatureUses,
@@ -6,7 +5,12 @@ from model.content.feature import (
     ActionType,
     RegainedOn,
 )
-from core.rules import MAX_PROFICIENCY_BONUS, levels_gained, proficiency_bonus
+from rules.numbers import (
+    MAX_PROFICIENCY_BONUS,
+    levels_gained,
+    proficiency_bonus,
+    save_dc,
+)
 from model.view import CharacterView
 from model.content.feature_text import (
     Block,
@@ -16,8 +20,7 @@ from model.content.feature_text import (
     Table,
     dc_formula,
 )
-from core.definitions import Ability
-from core.rules import save_dc
+from rules.abilities import Ability
 
 
 class MagicAwareness(Feature):
@@ -140,7 +143,7 @@ class WildSurge(Feature):
 
     def get_description(self, character: CharacterView) -> str:
         proficiency_bonus = character.get_proficiency_bonus()
-        con_mod = character.get_ability_modifier(Definitions.Ability.CONSTITUTION)
+        con_mod = character.get_ability_modifier(Ability.CONSTITUTION)
         dc = save_dc(con_mod, proficiency_bonus)
         description = (
             "Also at 3rd level, the magical energy roiling inside you sometimes erupts from you. When you enter your rage, roll on the Wild Magic table to determine the magical effect produced.\n"

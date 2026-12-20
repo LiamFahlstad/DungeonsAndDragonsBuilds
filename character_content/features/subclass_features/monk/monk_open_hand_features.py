@@ -10,12 +10,10 @@ from model.content.combat_adjustments import (
     CostsAction,
     Rows,
 )
-from core.definitions import (
-    Ability,
-    CharacterClass,
-    Condition,
-    DamageType,
-)
+from rules.abilities import Ability
+from rules.classes import CharacterClass
+from rules.conditions import Condition
+from rules.damage import DamageType
 from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,
@@ -37,7 +35,7 @@ from model.content.feature import (
     FeatureTarget,
 )
 from character_content.items.weapons import WeaponDamageRolls
-from core.rules import MAX_ABILITY_MODIFIER
+from rules.numbers import MAX_ABILITY_MODIFIER
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Paragraph, Table, dc_formula
 

@@ -33,7 +33,7 @@ from character_content.classes.subclasses_2014.ranger_horizon_walker import (
     RangerHorizonWalkerLevel17,
     RangerHorizonWalkerCustomStarterClassArgs,
 )
-from core.definitions import Ability, Skill
+from rules.abilities import Ability, Skill
 from character_content.features.character_feats import (
     backgrounds,
     general_feats,

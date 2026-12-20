@@ -1,7 +1,5 @@
-from core.definitions import (
-    CharacterClass,
-    Ability,
-)
+from rules.classes import CharacterClass
+from rules.abilities import Ability
 from model.content.feature import (
     RegainedOn,
     Feature,
@@ -14,8 +12,7 @@ from model.content.feature import (
 )
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Paragraph, Table, dc_formula
-from core.definitions import Die
-from core.dice import Dice
+from rules.dice import Die, Dice
 
 
 class UndyingExpandedSpells(Feature):

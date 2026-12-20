@@ -20,7 +20,8 @@ from combat.effects.hits import extra_text, hit_extras
 from combat.effects.outcomes import AttackOutcome, ComingDamage, DropOutcome
 from combat.effects.roll_modes import NEUTRAL
 from combat.effects.sight import Seen
-from core.definitions import Ability, Condition
+from rules.abilities import Ability
+from rules.conditions import Condition
 from combat.fight.amounts import AmountError, parse_amount, parse_damage
 from combat.fight.attacks import (
     answered_reduction,

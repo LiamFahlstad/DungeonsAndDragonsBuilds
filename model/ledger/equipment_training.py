@@ -1,12 +1,12 @@
-from core.definitions import ArmorType
-from core.weapons import WeaponProficiency, WeaponTraits, weapon_matches_proficiency
+from rules.armor import ArmorType
+from rules.weapons import WeaponProficiency, WeaponTraits, weapon_matches_proficiency
 from model.records.tools import ToolProficiency
 
 
 class EquipmentTraining:
     """Weapon, armor and tool training (PHB 2024 "Equipment Training &
     Proficiencies"). Whether a wielder is proficient with a weapon is worked
-    out on read from the weapon's traits (core.weapons.weapon_matches_proficiency).
+    out on read from the weapon's traits (rules.weapons.weapon_matches_proficiency).
 
     Merge rule: set union. Tools are keyed by name, so the same tool from two
     sources is listed once. Reads list tools sorted by name."""

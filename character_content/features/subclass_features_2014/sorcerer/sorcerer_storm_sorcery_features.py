@@ -7,7 +7,10 @@ from model.content.feature import (
     TimeUnit,
 )
 from model.content.improvements import DamageImmunity, DamageResistance, GrantLanguage
-from core.definitions import Ability, CharacterClass, DamageType, Language
+from rules.abilities import Ability
+from rules.classes import CharacterClass
+from rules.damage import DamageType
+from rules.creatures import Language
 from model.ledger.ledger_writer import LedgerWriter
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Option, Paragraph, dc_formula

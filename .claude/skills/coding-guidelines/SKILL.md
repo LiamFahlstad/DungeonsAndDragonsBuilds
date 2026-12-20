@@ -1,6 +1,6 @@
 ---
 name: coding-guidelines
-description: This repo's coding guidelines - the clean-code principles P1-P16 every Python change follows (standard tools over home-made machinery, one fact one field, one value one shape, named value objects over tuples and dicts, rules the type checker can see, no construction-order traps, text built from values, fail loudly at the boundary, a hierarchy that says what is shared, small modules, docstrings that say what and when, simple over clever, one rule one place, layers that point down, rules as fields not parsed text, readers that don't change state), the signals to grep for, how to change existing code safely (behaviour kept, moves apart from design apart from fixes, callers found by pattern, import paths, logs, generated files), the standard for tests (expected values from the rules, strict xfail for a bug) and the repo's conventions (core/rules numbers, order-independent apply(), module names, typecheck and format). Use before writing or changing any Python code or test here, when designing a class, data shape or module, when reviewing a change or hunting code smells, when planning a cleanup or refactor, and whenever someone asks "is this clean?", "how should I structure this?", "how should I test this?" or "what are the coding rules?".
+description: This repo's coding guidelines - the clean-code principles P1-P16 every Python change follows (standard tools over home-made machinery, one fact one field, one value one shape, named value objects over tuples and dicts, rules the type checker can see, no construction-order traps, text built from values, fail loudly at the boundary, a hierarchy that says what is shared, small modules, docstrings that say what and when, simple over clever, one rule one place, layers that point down, rules as fields not parsed text, readers that don't change state), the signals to grep for, how to change existing code safely (behaviour kept, moves apart from design apart from fixes, callers found by pattern, import paths, logs, generated files), the standard for tests (expected values from the rules, strict xfail for a bug) and the repo's conventions (rules/numbers.py constants, order-independent apply(), module names, typecheck and format). Use before writing or changing any Python code or test here, when designing a class, data shape or module, when reviewing a change or hunting code smells, when planning a cleanup or refactor, and whenever someone asks "is this clean?", "how should I structure this?", "how should I test this?" or "what are the coding rules?".
 ---
 
 # Coding guidelines
@@ -67,7 +67,7 @@ An object is complete before anything reads it. A base class never calls an over
 
 Text is written in one place from typed values, with helpers named for what they write. A fragment never carries punctuation or spacing for its neighbour.
 - *Smell:* a field that "has to start with a space"; `f" {x}" if x else ""` repeated; `"+" + str(n)` (which gives "+-1"); `str.replace` to patch text the code itself wrote; parsing back text the code generated.
-- *Treatment:* a module of small pure text functions with a docstring example each (`core/wording.py`: `joined`, `and_list`, `a_or_an`, `if_clause`, `plural`, `name_with_note`; stat blocks' `stat_block_text.py`: `signed`, `dice_with_average`); list the parts and join them.
+- *Treatment:* a module of small pure text functions with a docstring example each (`utils/wording.py`: `joined`, `and_list`, `a_or_an`, `if_clause`, `plural`, `name_with_note`; stat blocks' `stat_block_text.py`: `signed`, `dice_with_average`); list the parts and join them.
 - *Example:* `model/creatures/monster_abilities/stat_block_text.py`.
 
 ### P8. Fail loudly at the boundary
@@ -162,7 +162,7 @@ Not every hit is a problem. Each hit is a question: answer it before you add cod
 | `import PyQt6` under `combat/fight`, `Effects`, `Arena`; HTML in `model/` or `character_content/` | P14 |
 | `re.` or `in` on rules text outside a scraper, generator or parser; `.split("d")` | P15 |
 | a function returning a stored list or dict that callers append to | P16 |
-| a rulebook number outside `core/rules.py` | Repo conventions |
+| a rulebook number outside `rules/numbers.py` | Repo conventions |
 
 ## Changing existing code safely
 
@@ -191,7 +191,7 @@ The `test-bughunter` agent's prompt has the full method; this is the standard ev
 ## Repo conventions
 
 Rules about this codebase rather than clean code in general.
-- **Rulebook numbers** get a name in `core/rules.py` (`ALL_LEVELS`, `ability_modifier()`). A number that is one feature's own rule stays in that feature. A presentation number (CSS, a column width) stays where it is used.
+- **Rulebook numbers** get a name in `rules/numbers.py` (`ALL_LEVELS`, `ability_modifier()`). A number that is one feature's own rule stays in that feature. A presentation number (CSS, a column width) stays where it is used.
 - **The character engine is order-independent.** A feature's `apply()` only records, through the write-only `LedgerWriter` (`model/ledger/ledger_writer.py`); anything that depends on another stat is a formula worked out when it is read. `tests/model/test_feature_apply_order.py`, `tests/presentation/test_order_invariance.py` and `tests/model/test_part_merge_rules.py` check it.
 - **Module and folder names follow PEP 8:** every module and package folder is lowercase, words joined by `_` (`combat/combat_ui_qt/use_cast/`, `builds/character_builder.py`, `y2024_bard_valor_clover.py`, `run_combat_simulator.py`). An acronym is one word (`ui`, `dnd2024`, `wikidot`), and so is "subclass". Classes stay PascalCase, so an import says which one it gets (`from builds.character_builder import CharacterBuilder`). Folders without Python (`Notes/`, `SourceTexts/`) are not packages and keep their own names. `tests/codebase/test_module_names.py` enforces it, and `rename_modules.py` (below) renames a module that breaks it.
 - **Tools:** every new or changed signature is annotated; `./typecheck.sh <folder>` shows no new errors; format only your own files, with `./format_changed.sh`, never the whole repo with `./format.sh`.

@@ -16,7 +16,8 @@ from builds.test_characters.spell_slot_test_wizard3_warlock3 import (
 from builds.test_characters.spell_slot_test_wizard5 import (
     SpellSlotTestWizard5CharacterBuilder,
 )
-from core.definitions import Ability, CharacterClass
+from rules.abilities import Ability
+from rules.classes import CharacterClass
 from model.class_levels import ClassLevels
 from presentation.character_sheet_writers import get_output_folder
 

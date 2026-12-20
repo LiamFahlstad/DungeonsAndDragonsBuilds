@@ -29,7 +29,9 @@ from character_content.features.subclass_features.wizard.wizard_evoker_features 
     EmpoweredEvocation,
 )
 from character_content.spells.spell_factory import ClassSpell
-from core.definitions import Ability, Condition, DamageType
+from rules.abilities import Ability
+from rules.conditions import Condition
+from rules.damage import DamageType
 from model.content.action_type import ActionType
 from combat.fight.picker.feature_rows import feature_options
 from model.content.combat_adjustments import (

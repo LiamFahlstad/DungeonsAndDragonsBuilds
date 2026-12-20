@@ -34,12 +34,12 @@ Step-by-step instructions to create your first build:
 
    Option B: Test just your build (faster)
    python -c "
-   import core.definitions as Definitions
+   from rules.abilities import SkillConfig
    from builds.characters.my_new_build import MyNewCharacterBuilder
    from presentation.character_sheet_writers import HtmlCharacterSheetWriter
    HtmlCharacterSheetWriter().write_character_sheet(
        MyNewCharacterBuilder().build(),
-       skill_config=Definitions.SkillConfig.DEFAULT
+       skill_config=SkillConfig.DEFAULT
    )
    "
 
@@ -59,7 +59,7 @@ HELP WITH CHOICES
 Classes:              character_content/classes/base_classes/*.py
 Subclasses:           character_content/classes/subclasses_2024/*.py (2014-only: SubClasses2014/)
 Species:              character_content/species/*.py
-Abilities/Skills:     core/definitions.py
+Abilities/Skills:     rules/abilities.py
 Spells:               character_content/spells/spell_classes/ (Spells.X), lists.py (by class/level)
 Feats:                character_content/features/character_feats/*.py
 Equipment:            character_content/items/armor/*.py, character_content/items/weapons/*.py

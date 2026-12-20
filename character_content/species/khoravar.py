@@ -1,5 +1,7 @@
 from model.grants import Grants
-from core.definitions import Ability, CreatureSize, Skill, Sourcebook
+from rules.abilities import Ability, Skill
+from rules.creatures import CreatureSize
+from rules.sourcebooks import Sourcebook
 from character_content.features.species_features import khoravar_features
 from character_content.species.species_builder import SpeciesBuilder
 from character_content.spells import spell_classes as Spells

@@ -1,6 +1,5 @@
 """Example build: Rogue Mastermind (2014 rules). Demonstrates the subclass up through level 17."""
 
-import core.definitions as Definitions
 from builds.character_builder import CharacterBuilder
 from character_content.classes.base_classes import class_builder
 from character_content.classes.base_classes.class_builder import StarterClassBuilder
@@ -30,7 +29,7 @@ from character_content.classes.subclasses_2014.rogue_mastermind import (
     RogueMastermindLevel13,
     RogueMastermindLevel17,
 )
-from core.definitions import Ability, Skill
+from rules.abilities import Ability, Skill
 from character_content.features.character_feats import (
     backgrounds,
     general_feats,
@@ -95,8 +94,8 @@ def get_starter_class_builder():
         base_class_level_features=class_builder.BaseClassLevelFeatures(
             base_class_features_by_level={
                 1: RogueLevel1(
-                    skill_expertise_1=Definitions.Skill.DECEPTION,
-                    skill_expertise_2=Definitions.Skill.INSIGHT,
+                    skill_expertise_1=Skill.DECEPTION,
+                    skill_expertise_2=Skill.INSIGHT,
                     weapon_mastery_1=weapons.Rapier(),
                     weapon_mastery_2=weapons.Shortsword(),
                 ),
@@ -109,8 +108,8 @@ def get_starter_class_builder():
                 ),
                 5: RogueLevel5(),
                 6: RogueLevel6(
-                    skill_expertise_1=Definitions.Skill.STEALTH,
-                    skill_expertise_2=Definitions.Skill.PERSUASION,
+                    skill_expertise_1=Skill.STEALTH,
+                    skill_expertise_2=Skill.PERSUASION,
                 ),
                 7: RogueLevel7(),
                 8: RogueLevel8(
@@ -162,7 +161,7 @@ class Y2014RogueMastermindDelphineWebswornCharacterBuilder(CharacterBuilder):
             name="Delphine Websworn",
             starter_class_builder=get_starter_class_builder(),
             species_builder=human.HumanSpeciesBuilder(
-                skill_proficiency=Definitions.Skill.PERCEPTION,
+                skill_proficiency=Skill.PERCEPTION,
                 origin_feat=origin_feats.Skilled(
                     [Skill.ACROBATICS, Skill.SLEIGHT_OF_HAND, Skill.INTIMIDATION]
                 ),

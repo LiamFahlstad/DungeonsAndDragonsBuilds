@@ -25,7 +25,7 @@ from combat.fight.monster_actions import (
 )
 from combat.monsters.cr_0.monsters import GoblinWarrior, Stirge
 from combat.fight.monster_effect_text import read_effects
-from core.definitions import DamageType
+from rules.damage import DamageType
 from model.content.combat_effect import CombatDamage
 from model.creatures.combatants import BasicCombatantData
 from model.creatures.monster_abilities import (
@@ -33,7 +33,7 @@ from model.creatures.monster_abilities import (
     MonsterAbility,
     SavingThrowEffect,
 )
-from core.definitions import Ability
+from rules.abilities import Ability
 
 
 @pytest.mark.parametrize(

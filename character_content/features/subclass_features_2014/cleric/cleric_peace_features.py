@@ -8,11 +8,10 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from core.rules import MAX_PROFICIENCY_BONUS, levels_gained, proficiency_bonus
+from rules.numbers import MAX_PROFICIENCY_BONUS, levels_gained, proficiency_bonus
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Paragraph, Table
-from core.definitions import Die
-from core.dice import Dice
+from rules.dice import Die, Dice
 
 
 class PeaceDomainSpells(Feature):

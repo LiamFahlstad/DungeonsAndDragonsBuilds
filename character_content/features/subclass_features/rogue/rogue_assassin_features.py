@@ -1,4 +1,4 @@
-import core.definitions as Definitions
+from rules.dice import DiceRollCondition
 from character_content.features.class_features.rogue.rogue_features import SteadyAim
 from model.content.combat_adjustments import Adjustment, Applies, DropModifier
 from model.content.combat_effect import CombatEffect
@@ -8,8 +8,8 @@ from model.content.improvements import InitiativeRollCondition
 from model.ledger.ledger_writer import LedgerWriter
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Paragraph, dc_formula
-from core.definitions import Ability
-from core.rules import save_dc
+from rules.abilities import Ability
+from rules.numbers import save_dc
 
 
 class Assassinate(Feature):
@@ -22,9 +22,7 @@ class Assassinate(Feature):
 
     def apply(self, ledger_writer: LedgerWriter):
         # "Initiative. You have Advantage on Initiative rolls."
-        InitiativeRollCondition(Definitions.DiceRollCondition.ADVANTAGE).apply(
-            ledger_writer
-        )
+        InitiativeRollCondition(DiceRollCondition.ADVANTAGE).apply(ledger_writer)
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [

@@ -23,7 +23,7 @@ from character_content.features.subclass_features.monk.monk_elements_features im
 from character_content.spells.spell_factory import SpellFactory
 from combat.definitions import ActionCost
 from combat.fight.picker.spell_rows import spell_options
-from core.definitions import Ability
+from rules.abilities import Ability
 from model.content.action_type import ActionType
 from model.content.combat_effect import CombatPush, EffectRoll
 from model.content.combat_modifiers import Movement

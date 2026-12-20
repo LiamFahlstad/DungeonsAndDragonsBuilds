@@ -1,4 +1,5 @@
-from core.definitions import DamageType, Ability
+from rules.damage import DamageType
+from rules.abilities import Ability
 from model.content.feature import (
     RegainedOn,
     ActionType,

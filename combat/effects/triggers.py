@@ -23,8 +23,8 @@ from collections.abc import Callable, Collection, Iterable
 from dataclasses import replace
 
 from combat.definitions import ActionCost
-from core.definitions import Condition
-from core.wording import a_or_an
+from rules.conditions import Condition
+from utils.wording import a_or_an
 from model.content.combat_modifiers import (
     AttackKind,
     AtTurnEnd,

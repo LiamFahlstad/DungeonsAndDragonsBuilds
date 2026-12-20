@@ -1,8 +1,10 @@
 import attr
 
-from core.dice import Dice
-from core.definitions import Ability, CreatureSize, DamageType, Die
-from core.rules import save_dc
+from rules.dice import Dice, Die
+from rules.abilities import Ability
+from rules.creatures import CreatureSize
+from rules.damage import DamageType
+from rules.numbers import save_dc
 from model.content.combat_effect import CombatEffect, CombatPush
 from model.content.combat_modifiers import AttackKind
 from model.content.combat_triggers import CombatTrigger, TriggerEvent

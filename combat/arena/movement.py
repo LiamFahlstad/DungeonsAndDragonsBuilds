@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from combat.arena.arena import are_allies, out_of_the_fight, size_rank
 from combat.arena.speeds import SpeedMode, field_speeds, movements, speed_of_mode
 from combat.effects.stats_in_use import size_in_use, speed_in_use
-from core.definitions import CreatureSize
+from rules.creatures import CreatureSize
 from model.content.combat_modifiers import Movement
 from model.content.standard_action import StandardAction
 

@@ -15,7 +15,9 @@ from combat.effects.hits import hit_notes, makes_critical_hit
 from combat.effects.modifiers import has_condition, held_conditions, rules_condition
 from combat.effects.roll_modes import ADVANTAGE, combine_modes, DISADVANTAGE, NEUTRAL
 from combat.effects.roll_plans import attack_plan, save_plan
-from core.definitions import Ability, Condition, DamageType
+from rules.abilities import Ability
+from rules.conditions import Condition
+from rules.damage import DamageType
 from model.content import combat_modifiers, rules_conditions
 from model.content.combat_modifiers import (
     ArmorClass,

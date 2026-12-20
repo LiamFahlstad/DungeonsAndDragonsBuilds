@@ -1,6 +1,7 @@
 from enum import Enum
 
-from core.definitions import Ability, Sourcebook
+from rules.abilities import Ability
+from rules.sourcebooks import Sourcebook
 from character_content.features.species_features import tauren_features
 from character_content.species.species_builder import SpeciesBuilder, SpeciesGrants
 from model.content.feature import Feature

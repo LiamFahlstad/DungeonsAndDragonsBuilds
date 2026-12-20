@@ -31,7 +31,7 @@ from character_content.classes.subclasses_2024.fighter_banneret import (
     FighterBanneretLevel15,
     FighterBanneretLevel18,
 )
-from core.definitions import Ability, Skill
+from rules.abilities import Ability, Skill
 from character_content.features.character_feats import (
     backgrounds,
     general_feats,

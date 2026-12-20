@@ -34,7 +34,7 @@ from character_content.classes.subclasses_2024.druid_stars import (
     DruidStarsLevel14,
 )
 from combat.monsters.cr_0.monsters import Rat, RidingHorse, Spider, Wolf
-from core.definitions import Ability, Skill
+from rules.abilities import Ability, Skill
 from character_content.features.character_feats import (
     backgrounds,
     epic_boon,

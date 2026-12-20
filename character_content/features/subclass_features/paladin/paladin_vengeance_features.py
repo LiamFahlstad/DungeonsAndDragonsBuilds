@@ -10,7 +10,8 @@ from model.content.feature import (
 )
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Paragraph, Table
-from core.definitions import Ability, Condition
+from rules.abilities import Ability
+from rules.conditions import Condition
 from model.content.combat_effect import CombatCondition, CombatEffect, EffectRoll
 from model.content.combat_modifiers import (
     AtTurnStart,

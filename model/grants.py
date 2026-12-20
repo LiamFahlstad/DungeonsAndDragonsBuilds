@@ -14,8 +14,8 @@ The surface is exactly what level and species builders do. Anything else
 
 from typing import Optional
 
-import core.definitions as Definitions
-from core.definitions import Ability
+from rules.creatures import CreatureSize
+from rules.abilities import Ability
 from model.character_sources import CharacterSources
 from model.feature_grants import IfParentMissing
 from model.records.grant_stamp import GrantKind, GrantStamp
@@ -109,9 +109,9 @@ class Grants:
         self.sources.base_speed = value
 
     @property
-    def size(self) -> Optional[Definitions.CreatureSize]:
+    def size(self) -> Optional[CreatureSize]:
         return self.sources.size
 
     @size.setter
-    def size(self, value: Definitions.CreatureSize) -> None:
+    def size(self, value: CreatureSize) -> None:
         self.sources.size = value

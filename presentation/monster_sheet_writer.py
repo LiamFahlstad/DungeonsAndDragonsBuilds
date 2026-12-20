@@ -19,8 +19,10 @@ from pathlib import Path
 from typing import Optional
 
 from character_content.spells.spell_factory import SpellFactory
-from core.definitions import Ability, Condition, Skill, enum_text
-from core.rules import (
+from rules.abilities import Ability, Skill
+from rules.conditions import Condition
+from utils.wording import enum_text
+from rules.numbers import (
     LEGENDARY_ACTIONS_PER_ROUND,
     MAX_EXHAUSTION_LEVEL,
     ability_modifier,

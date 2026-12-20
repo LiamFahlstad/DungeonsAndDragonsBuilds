@@ -12,7 +12,7 @@ from character_content.classes.subclasses_2024.paladin_genies import (
     PaladinGeniesLevel3,
     PaladinGeniesCustomStarterClassArgs,
 )
-from core.definitions import Ability, Skill
+from rules.abilities import Ability, Skill
 from character_content.features.character_feats import backgrounds, origin_feats
 from character_content.features.combat_features import fighting_styles
 from character_content.items import weapons

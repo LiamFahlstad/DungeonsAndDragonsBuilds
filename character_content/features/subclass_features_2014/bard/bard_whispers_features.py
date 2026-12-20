@@ -1,7 +1,5 @@
-from core.definitions import (
-    CharacterClass,
-    Ability,
-)
+from rules.classes import CharacterClass
+from rules.abilities import Ability
 from model.content.feature import (
     RegainedOn,
     FeatureUses,

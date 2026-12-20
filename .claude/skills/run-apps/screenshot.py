@@ -226,7 +226,7 @@ def creator(args, out: Path) -> None:
 
 
 def sheet(args, out: Path) -> None:
-    import core.definitions as Definitions
+    from rules.abilities import SkillConfig
     from presentation.character_sheet_writers import (
         HtmlCharacterSheetWriter,
         get_output_folder,
@@ -241,11 +241,7 @@ def sheet(args, out: Path) -> None:
         )
     data = builds[matches[0]]().build()
     folder = out / os.path.basename(get_output_folder(data))
-    config = (
-        Definitions.SkillConfig.HOMEBREW
-        if args.homebrew_skills
-        else Definitions.SkillConfig.DEFAULT
-    )
+    config = SkillConfig.HOMEBREW if args.homebrew_skills else SkillConfig.DEFAULT
     HtmlCharacterSheetWriter(show_feature_tags=args.feature_tags).write_character_sheet(
         data, skill_config=config, output_folder=str(folder)
     )
@@ -269,7 +265,8 @@ def main() -> None:
         "combat", help="the combat simulator window (run_combat_simulator.py)"
     )
     p.add_argument(
-        "--scenario", help="scenario name, as run_combat_simulator.py --scenario takes it"
+        "--scenario",
+        help="scenario name, as run_combat_simulator.py --scenario takes it",
     )
     p.add_argument(
         "--size",

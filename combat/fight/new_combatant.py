@@ -18,7 +18,7 @@ combat/fight/combatant.py (Combatant); a new key is declared there first
 (tests/combat/fight/test_combatant_keys.py checks).
 """
 
-import core.definitions as Definitions
+from rules.abilities import Ability
 from combat.effects.ability_scores import ability_modifier_of
 from combat.fight.combatant import INITIATIVE_EXTRA_KEY, KnownSpell
 from model.character import Character
@@ -173,16 +173,16 @@ def combatant_from_character(character: Character) -> dict:
         "pact_slots": character.pact_magic_slots,
         "Ability Scores": {
             ability.short_name: character.get_ability_score(ability)
-            for ability in Definitions.Ability
+            for ability in Ability
         },
         "Saving Throws": {
             ability.short_name: character.get_saving_throw_modifier(ability)
-            for ability in Definitions.Ability
+            for ability in Ability
         },
         "damage_resistances": _damage_entries(character.damage_resistances()),
         "damage_immunities": _damage_entries(character.damage_immunities()),
         INITIATIVE_EXTRA_KEY: character.calculate_initiative()
-        - character.get_ability_modifier(Definitions.Ability.DEXTERITY),
+        - character.get_ability_modifier(Ability.DEXTERITY),
         "_is_player": True,
         "_stat_block": character,
         "_weapons_objects": list(character.weapons),

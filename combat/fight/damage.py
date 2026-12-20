@@ -20,7 +20,7 @@ from combat.effects.outcomes import (
     Outcome,
 )
 from combat.fight.summoning import vanishes_at_zero_hp
-from core.definitions import Condition
+from rules.conditions import Condition
 from model.content.combat_modifiers import EndEvent
 from model.creatures.combatants import DamageTypeEntry
 

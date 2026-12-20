@@ -1,4 +1,4 @@
-from core.rules import MAX_ABILITY_MODIFIER
+from rules.numbers import MAX_ABILITY_MODIFIER
 from model.content.feature import (
     ActionType,
     Feature,

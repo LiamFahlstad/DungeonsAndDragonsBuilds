@@ -1,5 +1,5 @@
-import core.definitions as Definitions
-from core.definitions import Skill
+from rules.classes import CharacterClass
+from rules.abilities import Skill
 from model.content.feature import Feature, FeatureUses, RegainedOn
 from model.content.improvements import SkillExpertiseChoice
 from model.ledger.ledger_writer import LedgerWriter
@@ -69,7 +69,7 @@ class ArcaneRecovery(Feature):
         text = (
             "You can regain some of your magical energy by studying your spellbook. When you finish a Short Rest, you can choose expended spell slots to recover. The spell slots can have a combined level equal to no more than half your Wizard level (round up), and none of the slots can be level 6 or higher. For example, if you're a level 4 Wizard, you can recover up to two levels' worth of spell slots, regaining either one level 2 spell slot or two level 1 spell slots.\n"
             "Once you use this feature, you can't do so again until you finish a Long Rest.\n"
-            f"Right now: up to {(character.get_class_level(Definitions.CharacterClass.WIZARD) + 1) // 2} levels' worth of spell slots."
+            f"Right now: up to {(character.get_class_level(CharacterClass.WIZARD) + 1) // 2} levels' worth of spell slots."
         )
         return text
 

@@ -1,6 +1,6 @@
 ---
 name: review-house-rules
-description: Review a change (working tree, staged, a branch or a subagent's output) against this repo's own rules that no test enforces - origin= is a category not a sourcebook, 2014 subclasses start at level 3 and are skipped when a 2024 reprint exists, generated monsters.py and scraped spell JSON are never hand-edited, core/rules constants instead of magic numbers, order-insensitive apply(), homebrew monster limits - with a script that flags the mechanical ones on added lines and lists the verification each changed file calls for. Use when reviewing code before a commit or PR, after a subagent reports done (alongside verify-agent-work, which checks *what* changed, while this checks *whether it follows the rules*), when asked "is this right?" or "review this", and as the checklist the code-reviewer agent preloads.
+description: Review a change (working tree, staged, a branch or a subagent's output) against this repo's own rules that no test enforces - origin= is a category not a sourcebook, 2014 subclasses start at level 3 and are skipped when a 2024 reprint exists, generated monsters.py and scraped spell JSON are never hand-edited, rules/numbers.py constants instead of magic numbers, order-insensitive apply(), homebrew monster limits - with a script that flags the mechanical ones on added lines and lists the verification each changed file calls for. Use when reviewing code before a commit or PR, after a subagent reports done (alongside verify-agent-work, which checks *what* changed, while this checks *whether it follows the rules*), when asked "is this right?" or "review this", and as the checklist the code-reviewer agent preloads.
 ---
 
 # Review against the house rules
@@ -23,8 +23,8 @@ It checks **added lines only**, because old code that breaks a rule is not prece
 | `generated-file` | A plain `combat/monsters/cr_*/monsters.py` or `__init__.py` is overwritten by `generate_monsters.py`. Fix the generator or put the monster in `monsters_homebrew.py`. Files whose header says "hand-edited" (cr_10) are exempt. |
 | `spell-source` | `spells_{dnd2024,dnd5e,aidedd}.json` are scraper output. Tags, improved descriptions and combat effects go in the spell's class (`character_content/spells/spell_classes/`). |
 | `origin` | `origin=` is the category the player reads ("Origin Feat", "Bard Level 9", "Path Of The Ancestral Guardian Barbarian Level 3"), never a book, edition or year. |
-| `rules-constant` | `range(1, 21)` and `(score - 10) // 2` come from `core/rules.py` (`ALL_LEVELS`, `ability_modifier()`): the `coding-guidelines` skill's Repo conventions. |
-| `debug` | No `print()` / `breakpoint()` left in `model/`, `core/`, `character_content/`. A module with an `if __name__ == "__main__":` block is a command-line tool (`spell_class_converter.py`): its `print()` calls are output, so only `breakpoint()`/`pdb` are flagged there. |
+| `rules-constant` | `range(1, 21)` and `(score - 10) // 2` come from `rules/numbers.py` (`ALL_LEVELS`, `ability_modifier()`): the `coding-guidelines` skill's Repo conventions. |
+| `debug` | No `print()` / `breakpoint()` left in `model/`, `rules/`, `character_content/`. A module with an `if __name__ == "__main__":` block is a command-line tool (`spell_class_converter.py`): its `print()` calls are output, so only `breakpoint()`/`pdb` are flagged there. |
 | `scratch-file` | Scratch scripts go in the scratchpad, never the repo. |
 | `2014-reprint` | A new 2014 subclass whose name has a 2024 file. |
 

@@ -55,7 +55,9 @@ from combat.fight.saves import (
     AmountKind,
     OptionKind,
 )
-from core.definitions import Ability, Condition, DamageType
+from rules.abilities import Ability
+from rules.conditions import Condition
+from rules.damage import DamageType
 from model.content.feature import Feature
 from model.creatures.combatants import DamageTypeEntry, Visibility
 from tests._combat_ui import answer_out_of_resources, make_ui, open_dialog, reopen

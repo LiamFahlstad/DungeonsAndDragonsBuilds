@@ -8,7 +8,8 @@ from character_content.classes.base_classes.druid_base import (
     DruidMulticlassBuilder,
 )
 from model.grants import Grants
-from core.definitions import DruidSubclass, Skill
+from rules.classes import DruidSubclass
+from rules.abilities import Skill
 from character_content.features.subclass_features.druid import druid_stars_features
 from character_content.features.class_features.druid import druid_features
 from character_content.spells import spell_classes as Spells

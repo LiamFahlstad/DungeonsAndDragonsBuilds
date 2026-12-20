@@ -15,7 +15,9 @@ from combat.arena.terrain import Ground, MapObject, Spot
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
 from combat.fight.monster_actions import DamageRoll, MonsterAction
 from combat.fight.saves import CustomEffect, save_modifier
-from core.definitions import Ability, CreatureSize, DamageType
+from rules.abilities import Ability
+from rules.creatures import CreatureSize
+from rules.damage import DamageType
 from tests._combat_ui import make_ui
 from model.content.combat_area import AreaCover
 

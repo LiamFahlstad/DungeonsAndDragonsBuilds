@@ -72,8 +72,9 @@ from model.content.spell_fields import (  # noqa: E402
     Duration,
     Range,
 )
-from core.definitions import CharacterClass, Condition  # noqa: E402
-from core.dice import Dice  # noqa: E402
+from rules.classes import CharacterClass  # noqa: E402
+from rules.conditions import Condition  # noqa: E402
+from rules.dice import Dice  # noqa: E402
 from model.content.combat_area_text import read_combat_area  # noqa: E402
 from model.content.combat_effect import CombatEffect  # noqa: E402
 
@@ -82,11 +83,11 @@ CLASSES_DIR = ROOT.joinpath(*PACKAGE.split("."))
 
 # What the generated code can name, and where each comes from.
 _IMPORTS = {
-    "Ability": "core.definitions",
-    "CharacterClass": "core.definitions",
-    "Condition": "core.definitions",
-    "CreatureSize": "core.definitions",
-    "DamageType": "core.definitions",
+    "Ability": "rules.abilities",
+    "CharacterClass": "rules.classes",
+    "Condition": "rules.conditions",
+    "CreatureSize": "rules.creatures",
+    "DamageType": "rules.damage",
     "AreaShape": "model.content.spell_enums",
     "CastingTimeType": "model.content.spell_enums",
     "DurationType": "model.content.spell_enums",

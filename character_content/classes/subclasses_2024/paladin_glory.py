@@ -8,7 +8,8 @@ from character_content.classes.base_classes.paladin_base import (
     PaladinCustomStarterClassArgs,
 )
 from model.grants import Grants
-from core.definitions import PaladinSubclass, Skill
+from rules.classes import PaladinSubclass
+from rules.abilities import Skill
 from character_content.features.subclass_features.paladin import paladin_glory_features
 from character_content.features.class_features.paladin import paladin_features
 from character_content.spells import spell_classes as Spells

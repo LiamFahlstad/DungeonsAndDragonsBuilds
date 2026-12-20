@@ -23,9 +23,10 @@ from dataclasses import dataclass, replace
 
 from attr import evolve
 
-from core.definitions import Ability, Condition, DiceRollCondition
-from core.dice import Dice
-from core.wording import if_clause
+from rules.abilities import Ability
+from rules.conditions import Condition
+from rules.dice import DiceRollCondition, Dice
+from utils.wording import if_clause
 from model.content.combat_modifiers import (
     AttackerDistance,
     AttacksAgainst,

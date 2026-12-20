@@ -1,12 +1,9 @@
-from core.definitions import (
-    CharacterClass,
-    Condition,
-    DamageType,
-    Ability,
-    Die,
-)
-from core.dice import Dice
-from core.rules import PSIONIC_ENERGY_DICE_GAINED_AT, psionic_energy_dice
+from rules.classes import CharacterClass
+from rules.conditions import Condition
+from rules.damage import DamageType
+from rules.abilities import Ability
+from rules.dice import Die, Dice
+from rules.numbers import PSIONIC_ENERGY_DICE_GAINED_AT, psionic_energy_dice, save_dc
 from model.content.feature import (
     ActionType,
     Feature,
@@ -31,7 +28,6 @@ from model.content.feature_text import (
     dc_formula,
 )
 from character_content.spells import spell_classes as Spells
-from core.rules import save_dc
 
 PSIONIC_ENERGY_DIE = FeatureDice.from_function(
     "Psionic Energy Die",

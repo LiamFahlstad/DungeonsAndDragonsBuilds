@@ -46,7 +46,9 @@ from combat.fight.picker.spell_rows import spell_options
 from combat.fight.picked import picked_effect
 from combat.monsters.cr_2.monsters import Ogre
 from combat.fight.new_combatant import combatant_from_character
-from core.definitions import Ability, CharacterClass, DamageType
+from rules.abilities import Ability
+from rules.classes import CharacterClass
+from rules.damage import DamageType
 from model.content.combat_effect import CombatEffect, EffectRoll, WeaponAttack
 from tests._combat_ui import make_ui
 

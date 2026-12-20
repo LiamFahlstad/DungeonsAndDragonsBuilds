@@ -8,7 +8,8 @@ from character_content.classes.base_classes.bard_base import (
     BardCustomStarterClassArgs,
 )
 from model.grants import Grants
-from core.definitions import BardSubclass, Skill
+from rules.classes import BardSubclass
+from rules.abilities import Skill
 from character_content.features.subclass_features.bard import bard_spirits_features
 from character_content.spells import spell_classes as Spells
 from model.content.spell_list import SpellPick

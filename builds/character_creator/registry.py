@@ -48,9 +48,19 @@ from character_content.invocations import (  # noqa: E402
 from character_content.items import armor, items, weapons  # noqa: E402
 from character_content.spells import spell_classes  # noqa: E402
 from character_content.tool_proficiencies import proficiencies  # noqa: E402
-from core import definitions  # noqa: E402
-from core.definitions import Skill  # noqa: E402
-from core.rules import ALL_LEVELS  # noqa: E402
+from rules import (  # noqa: E402
+    abilities,
+    armor as armor_rules,
+    classes as class_rules,
+    conditions,
+    creatures,
+    damage,
+    dice,
+    sourcebooks,
+    species as species_rules,
+)
+from rules.abilities import Skill  # noqa: E402
+from rules.numbers import ALL_LEVELS  # noqa: E402
 from builds.character_creator.model import import_of, module_name  # noqa: E402
 from model import ability_scores  # noqa: E402
 from model.content.spell_list import choice_list  # noqa: E402
@@ -418,7 +428,7 @@ class Registry:
         from character_content.features.class_features.class_proficiencies import (
             CLASS_SKILL_CHOICES,
         )
-        from core.definitions import CharacterClass
+        from rules.classes import CharacterClass
 
         try:
             character_class = CharacterClass(key)
@@ -534,7 +544,19 @@ class Registry:
                     else:
                         mapping[name] = (module.__name__, name)
 
-        add_classes_of(definitions)
+        # The rules enums a build names: Ability, CharacterClass, Species, ...
+        for module in (
+            abilities,
+            armor_rules,
+            class_rules,
+            conditions,
+            creatures,
+            damage,
+            dice,
+            sourcebooks,
+            species_rules,
+        ):
+            add_classes_of(module)
 
         # A spell picked by the spell editor: Spells.HealingWord.
         package, name = import_of(spell_classes)
@@ -569,8 +591,6 @@ class Registry:
 
         # Warlock invocations, e.g. InvocationsLevel2.AGONIZING_BLAST.
         add_classes_of(InvocationDefinitions, keep_first=True)
-
-        mapping.setdefault(module_name(definitions), import_of(definitions))
 
         self._name_to_import = mapping
         return mapping
@@ -616,7 +636,7 @@ class ResolvedAnnotation:
 
 def resolve_annotation(annotation) -> ResolvedAnnotation:
     """Map a type annotation to a UI editor description."""
-    from core.definitions import Ability
+    from rules.abilities import Ability
 
     optional = False
     spell_list = choice_list(annotation)

@@ -1,7 +1,7 @@
 import json
 from typing import Any, Optional
 
-import core.definitions as Definitions
+from rules.abilities import Ability
 from model.content.class_spell import ClassSpell
 from .data_spell import DataSpell
 from model.content.spell import Spell
@@ -49,7 +49,7 @@ class SpellFactory:
     def create(
         cls,
         spell_name: str,
-        spell_casting_ability: Optional[Definitions.Ability] = None,
+        spell_casting_ability: Optional[Ability] = None,
         additional_ruling: Optional[str] = None,
         grant_source: Optional[str] = None,
     ) -> Spell:

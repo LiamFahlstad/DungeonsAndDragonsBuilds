@@ -50,14 +50,11 @@ from character_content.features.character_feats import (
 from character_content.features.combat_features import fighting_styles
 from model.content.feature import FeatureUses, RegainedOn
 from model.content.improvements import SkillProficiency
-from core.definitions import (
-    Ability,
-    CharacterClass,
-    Condition,
-    DamageType,
-    Sense,
-    Skill,
-)
+from rules.abilities import Ability, Skill
+from rules.classes import CharacterClass
+from rules.conditions import Condition
+from rules.damage import DamageType
+from rules.creatures import Sense
 from model.character import Character
 from character_content.spells import spell_classes as Spells
 

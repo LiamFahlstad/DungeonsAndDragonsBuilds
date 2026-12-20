@@ -1,10 +1,7 @@
-import core.definitions as Definitions
-from core.definitions import (
-    Ability,
-    CharacterClass,
-    Condition,
-    DamageType,
-)
+from rules.classes import DruidLandType, CharacterClass
+from rules.abilities import Ability
+from rules.conditions import Condition
+from rules.damage import DamageType
 from model.content.combat_area import CombatArea, CombatAreaShape
 from model.content.combat_effect import (
     CombatDamage,
@@ -27,16 +24,16 @@ from model.ledger.ledger_writer import LedgerWriter
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Paragraph, Table, dc_formula
 
-_LAND_TYPE_RESISTANCE: dict[Definitions.DruidLandType, str] = {
-    Definitions.DruidLandType.ARID: "Fire",
-    Definitions.DruidLandType.POLAR: "Cold",
-    Definitions.DruidLandType.TEMPERATE: "Lightning",
-    Definitions.DruidLandType.TROPICAL: "Poison",
+_LAND_TYPE_RESISTANCE: dict[DruidLandType, str] = {
+    DruidLandType.ARID: "Fire",
+    DruidLandType.POLAR: "Cold",
+    DruidLandType.TEMPERATE: "Lightning",
+    DruidLandType.TROPICAL: "Poison",
 }
 
 
 class CircleOfTheLandSpells(Feature):
-    def __init__(self, land_type: Definitions.DruidLandType):
+    def __init__(self, land_type: DruidLandType):
         super().__init__(
             name="Circle of the Land Spells", origin="Circle of the Land Druid Level 3"
         )
@@ -224,7 +221,7 @@ class NaturalRecovery(Feature):
 
 
 class NaturesWard(Feature):
-    def __init__(self, land_type: Definitions.DruidLandType):
+    def __init__(self, land_type: DruidLandType):
         super().__init__(
             name="Nature's Ward",
             origin="Circle of the Land Druid Level 10",

@@ -9,9 +9,9 @@ Hit. Qt-free.
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-from core.definitions import DamageType
-from core.dice import Dice
-from core.wording import if_clause
+from rules.damage import DamageType
+from rules.dice import Dice
+from utils.wording import if_clause
 from model.content.combat_modifiers import (
     AttackKind,
     CriticalHitsAgainst,

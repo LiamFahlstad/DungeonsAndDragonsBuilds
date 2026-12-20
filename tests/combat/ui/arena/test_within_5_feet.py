@@ -20,7 +20,7 @@ from combat.arena.maps import ARENA_KEY, MapDesign
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
 from combat.fight.monster_actions import DamageRoll, MonsterAction
 from combat.fight.saves import CustomEffect
-from core.definitions import DamageType
+from rules.damage import DamageType
 from tests._combat_ui import make_ui
 
 FIRE = DamageType.FIRE.value

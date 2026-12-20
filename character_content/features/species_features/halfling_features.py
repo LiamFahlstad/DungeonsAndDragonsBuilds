@@ -1,4 +1,5 @@
-from core.definitions import Condition, CreatureSize
+from rules.conditions import Condition
+from rules.creatures import CreatureSize
 from model.content.feature import Feature
 from model.view import CharacterView
 from model.content.combat_modifiers import (

@@ -1,7 +1,5 @@
-import core.definitions as Definitions
-from core.definitions import (
-    Ability,
-)
+from rules.classes import CharacterClass
+from rules.abilities import Ability
 from model.content.feature import Feature, FeatureActivation, ActionType, FeatureTarget
 from character_content.features.class_features.barbarian.barbarian_features import (
     get_rage_damage_bonus,
@@ -13,11 +11,11 @@ from model.content.feature_text import (
     Paragraph,
     dc_formula,
 )
-from core.rules import save_dc
+from rules.numbers import save_dc
 
 
 def _vitality_current_values(character: CharacterView) -> str:
-    level = character.get_class_level(Definitions.CharacterClass.BARBARIAN)
+    level = character.get_class_level(CharacterClass.BARBARIAN)
     return (
         f"Right now: {level} Temporary Hit Points when you Rage; "
         f"{get_rage_damage_bonus(level)}d6 for the other creature."

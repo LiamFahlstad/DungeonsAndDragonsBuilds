@@ -32,15 +32,15 @@ ORIGIN = re.compile(r"""origin\s*=\s*(f?["'])(.*?)\1""")
 RULES_CONSTANTS = [
     (
         re.compile(r"range\(\s*1\s*,\s*21\s*\)"),
-        "use core.rules.ALL_LEVELS, not range(1, 21)",
+        "use rules.numbers.ALL_LEVELS, not range(1, 21)",
     ),
     (
         re.compile(r"-\s*10\s*\)\s*//\s*2"),
-        "use core.rules.ability_modifier(), not (score - 10) // 2",
+        "use rules.numbers.ability_modifier(), not (score - 10) // 2",
     ),
 ]
 DEBUG = re.compile(r"^\s*(print\(|breakpoint\(\)|import pdb|pdb\.set_trace)")
-ENGINE_DIRS = ("model/", "core/", "character_content/")
+ENGINE_DIRS = ("model/", "rules/", "character_content/")
 SPELL_SOURCE_JSON = re.compile(
     r"^character_content/spells/spells_(dnd2024|dnd5e|aidedd)\.json$"
 )
@@ -219,7 +219,7 @@ def main() -> int:
                         "origin",
                         f"origin={match.group(2)!r} names a source ({hit.group(0)!r}); origin is the category a player reads, e.g. 'Bard Level 9'",
                     )
-            if path != "core/rules.py":
+            if path != "rules/numbers.py":
                 for pattern, message in RULES_CONSTANTS:
                     if pattern.search(text):
                         find(path, line_no, "rules-constant", message)
@@ -248,7 +248,7 @@ def main() -> int:
         )
     if any(
         p.startswith(
-            ("model/", "core/", "character_content/", "builds/", "presentation/")
+            ("model/", "rules/", "character_content/", "builds/", "presentation/")
         )
         for p in changed
     ) or any(p.startswith("tests/snapshots/") for p in changed):

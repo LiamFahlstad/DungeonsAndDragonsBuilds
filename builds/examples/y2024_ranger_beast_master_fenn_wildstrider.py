@@ -32,7 +32,8 @@ from character_content.classes.subclasses_2024.ranger_beast_master import (
     RangerBeastMasterLevel11,
     RangerBeastMasterLevel15,
 )
-from core.definitions import Ability, DamageType, Skill
+from rules.abilities import Ability, Skill
+from rules.damage import DamageType
 from character_content.features.character_feats import (
     backgrounds,
     epic_boon,

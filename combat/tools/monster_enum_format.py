@@ -16,7 +16,10 @@ from dataclasses import dataclass
 from character_content.spells.spell_class_converter import source_of
 from combat.fight.monster_actions import ABILITY_SECTIONS
 from combat.fight.monster_effect_text import read_ability_effects, read_ability_fields
-from core.definitions import Ability, Condition, CreatureSize, DamageType, Skill
+from rules.abilities import Ability, Skill
+from rules.conditions import Condition
+from rules.creatures import CreatureSize
+from rules.damage import DamageType
 from model.creatures.combatants import Alignment, MonsterType
 from model.creatures.monster_abilities import MonsterAbility
 from model.creatures.monster_ability_text import keyword_source

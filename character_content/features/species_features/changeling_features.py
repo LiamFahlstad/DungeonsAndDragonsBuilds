@@ -1,4 +1,4 @@
-from core.definitions import Skill
+from rules.abilities import Skill
 from model.content.feature import Feature, FeatureActivation, ActionType, FeatureTarget
 from model.content.improvements import SkillProficiencyChoice
 from model.ledger.ledger_writer import LedgerWriter

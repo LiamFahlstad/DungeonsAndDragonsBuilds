@@ -1,5 +1,6 @@
-from core.definitions import Ability
-from core.definitions import Condition, CreatureSize
+from rules.abilities import Ability
+from rules.conditions import Condition
+from rules.creatures import CreatureSize
 from model.creatures.combatants import (
     Alignment,
     DamageTypeEntry,
@@ -9,9 +10,9 @@ from model.creatures.combatants import (
 from model.content.combat_area import CombatArea, CombatAreaShape
 from model.content.combat_effect import CombatDamage, CombatEffect, EffectRoll
 from model.creatures.monster_abilities import MonsterAbility
-from core.definitions import Die
-from core.dice import Dice
-from core.definitions import CharacterClass, DamageType
+from rules.dice import Die, Dice
+from rules.classes import CharacterClass
+from rules.damage import DamageType
 from model.content.feature import (
     Feature,
     FeatureUses,
@@ -22,7 +23,7 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from core.rules import (
+from rules.numbers import (
     MAX_PROFICIENCY_BONUS,
     SAVE_DC_BASE,
     levels_gained,

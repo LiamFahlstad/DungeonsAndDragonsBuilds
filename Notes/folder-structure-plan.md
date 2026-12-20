@@ -627,6 +627,8 @@ of commits, against this plan.
   - [x] 2.7 The monster effect draft CLI leaves the simulator (2026-12-20)
   - [x] 2.8 The Druid stops naming the Circle of the Moon (2026-12-20)
 - [ ] Step 3. `rules/` and `utils/`
+  - [x] 3a `core/` becomes `rules/`, `core/definitions.py` split (2026-12-20)
+  - [ ] 3b `rules/odds.py` and `rules/reference.py`
 - [ ] Step 4. `combat_effects/`
 - [ ] Step 5. `engine/`
 - [ ] Step 6. `content/`
@@ -772,3 +774,22 @@ out (Step 0).
    a name two merged modules define; moved names with their imports and a
    module's `Module.Name` uses; a module emptied by its moves; a new cycle;
    the dry run).
+9. **Step 3a as built** (2026-12-20). `core/definitions.py` split as planned,
+   with the odd ones placed: the hit-die constants and every class-specific
+   enum (`PaladinEbonBladeRune`, `DruidLandType`, `WarlockGenieKind`, the
+   Vestige ones, `BarbarianStormEnvironment`) in `classes.py`; `ArmorType`
+   in a new `rules/armor.py`; `enum_text` in `utils/wording.py`, beside the
+   rest of `wording`. The tool learned on the way: a removed module inside a
+   moving folder is removed, not moved; mentions of a removed module stay as
+   they were and are listed for a person (there's no one new path to point
+   them at); top-level imports from the same new module become one line, and
+   a moved name's standard-library imports go with the module's own. By
+   hand: the build-file codegen's registry (it read every class in
+   `core.definitions`, now each `rules/` module), the two generators' import
+   lines (`spell_class_converter.py`, `generate_monsters.py`), a quoted
+   annotation and an `inspect` over the module, and the docs that named
+   `core/definitions.py`. Plans in `Notes/` keep the old name: they're
+   history. `test_layering.py`'s `core` layer is now `rules`. The generated
+   `combat/monsters/cr_*/monsters.py` were rewritten by the tool like any
+   module, not regenerated: `generate_monsters.py` no longer reproduces them
+   (DI-156).

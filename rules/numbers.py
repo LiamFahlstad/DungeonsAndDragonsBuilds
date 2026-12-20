@@ -6,7 +6,7 @@ range, the ability score cap, the spell save DC base). What doesn't: a number
 that is one feature's own rule ("a Ring of Intellect gives +2", "Primal
 Champion raises the maximum to 25") - that stays in the feature, where it's
 read in context. Class tables (hit dice, starting gold, multiclass
-prerequisites) live on CharacterClass in core/definitions.py.
+prerequisites) live on CharacterClass in rules/classes.py.
 
 Every value is from the 2024 Player's Handbook, except the monster tables
 (XP and Proficiency Bonus by Challenge Rating), which are from the 2024
@@ -16,7 +16,8 @@ slots, which is this repo's house rule.
 
 from fractions import Fraction
 
-from core.definitions import Ability, Die
+from rules.abilities import Ability
+from rules.dice import Die
 
 # ── Levels ───────────────────────────────────────────────────────────────────
 

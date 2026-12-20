@@ -8,7 +8,8 @@ from character_content.classes.base_classes.cleric_base import (
     ClericCustomStarterClassArgs,
 )
 from model.grants import Grants
-from core.definitions import ClericSubclass2014, Skill
+from rules.classes import ClericSubclass2014
+from rules.abilities import Skill
 from character_content.features.subclass_features_2014.cleric import (
     cleric_death_features,
 )

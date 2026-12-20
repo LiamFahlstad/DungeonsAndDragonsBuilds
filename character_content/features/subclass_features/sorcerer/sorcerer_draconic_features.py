@@ -4,8 +4,9 @@ from model.content.combat_adjustments import (
     Applies,
     Spells,
 )
-import core.definitions as Definitions
-from core.definitions import Ability, DamageType
+from rules.classes import CharacterClass
+from rules.abilities import Ability
+from rules.damage import DamageType
 from model.content.combat_effect import CombatCondition, CombatDamage, CombatEffect
 from model.content.combat_modifiers import Movement
 from model.content.feature import (
@@ -78,9 +79,7 @@ class DraconicResilience(Feature):
     def apply(self, ledger_writer: LedgerWriter):
         # +1 HP per Sorcerer level: a formula, since effects can't read levels.
         HitPointsBonus(
-            lambda character: character.get_class_level(
-                Definitions.CharacterClass.SORCERER
-            )
+            lambda character: character.get_class_level(CharacterClass.SORCERER)
         ).apply(ledger_writer)
         self._ac.apply(ledger_writer)
 

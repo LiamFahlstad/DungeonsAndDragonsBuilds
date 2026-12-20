@@ -257,6 +257,7 @@ Example:
 
 ```python
 from character_content.species import dwarf, elf
+from rules.abilities import Skill
 
 # Simple species
 species_builder=Dwarf.DwarfSpeciesBuilder()
@@ -264,7 +265,7 @@ species_builder=Dwarf.DwarfSpeciesBuilder()
 # Species with parameters
 species_builder=Elf.ElfSpeciesBuilder(
     elven_lineage=Elf.ElvenLineage.WOOD_ELF,
-    skill_proficiency=Definitions.Skill.PERCEPTION,
+    skill_proficiency=Skill.PERCEPTION,
 )
 ```
 
@@ -336,12 +337,12 @@ This generates HTML character sheets in the `Output/` directory for all register
 
 ```bash
 python -c "
-import core.definitions as Definitions
+from rules.abilities import SkillConfig
 from builds.characters.my_new_build import MyCustomBarbarianCharacterBuilder
 from presentation.character_sheet_writers import HtmlCharacterSheetWriter
 HtmlCharacterSheetWriter().write_character_sheet(
     MyCustomBarbarianCharacterBuilder().build(),
-    skill_config=Definitions.SkillConfig.DEFAULT
+    skill_config=SkillConfig.DEFAULT
 )
 "
 ```

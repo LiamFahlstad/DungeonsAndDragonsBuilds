@@ -21,7 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
-from core.definitions import DamageType  # noqa: E402
+from rules.damage import DamageType  # noqa: E402
 from model.content.combat_effect import CombatDamage  # noqa: E402
 from model.creatures import monster_abilities  # noqa: E402
 from model.creatures.monster_abilities import (  # noqa: E402
@@ -40,18 +40,25 @@ SAMPLES = {"damage": (CombatDamage("1d8 + 3", DamageType.SLASHING),)}
 
 
 # The package's modules in reading order: the classes are listed module by module.
-MODULE_ORDER = [m.__name__ for m in (base, attacks, saving_throws, traits, actions, species_traits)]
+MODULE_ORDER = [
+    m.__name__ for m in (base, attacks, saving_throws, traits, actions, species_traits)
+]
 
 
 def subclasses() -> list[type]:
     found = [
         obj
         for _, obj in inspect.getmembers(monster_abilities, inspect.isclass)
-        if issubclass(obj, Base) and obj is not Base and obj.__module__.startswith(monster_abilities.__name__ + ".")
+        if issubclass(obj, Base)
+        and obj is not Base
+        and obj.__module__.startswith(monster_abilities.__name__ + ".")
     ]
     return sorted(
         found,
-        key=lambda cls: (MODULE_ORDER.index(cls.__module__), inspect.getsourcelines(cls)[1]),
+        key=lambda cls: (
+            MODULE_ORDER.index(cls.__module__),
+            inspect.getsourcelines(cls)[1],
+        ),
     )
 
 
@@ -67,7 +74,11 @@ def own_fields(cls: type) -> list[dataclasses.Field]:
 def field_text(field: dataclasses.Field) -> str:
     if field.default is not dataclasses.MISSING:
         default = field.default
-        shown = f"{type(default).__name__}.{default.name}" if isinstance(default, Enum) else repr(default)
+        shown = (
+            f"{type(default).__name__}.{default.name}"
+            if isinstance(default, Enum)
+            else repr(default)
+        )
         return f"{field.name}={shown}"
     return field.name
 
@@ -99,7 +110,8 @@ def describe(cls: type) -> str:
     shared = [field_text(f) for f in arguments if f.name in OPTIONS]
     doc = inspect.getdoc(cls) or ""
     lines = [
-        f"## {cls.__name__}" + ("  (name is derived: don't pass name=)" if name_derived else ""),
+        f"## {cls.__name__}"
+        + ("  (name is derived: don't pass name=)" if name_derived else ""),
         f"  {cls.__name__}({', '.join(['*', *(field_text(f) for f in own)])})",
         f"  also takes, as every ability: {', '.join(shared)}",
     ]
@@ -110,8 +122,12 @@ def describe(cls: type) -> str:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("names", nargs="*", help="subclass names to show (default: all)")
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument(
+        "names", nargs="*", help="subclass names to show (default: all)"
+    )
     names = parser.parse_args().names
     classes = subclasses()
     if names:

@@ -3,6 +3,8 @@ a condition, parts that may be empty. They know nothing of the rules, so
 any package can use them (the combat simulator's notes and questions, the
 stat blocks' text)."""
 
+from enum import Enum
+
 
 def a_or_an(word: str) -> str:
     """The word with its indefinite article: a_or_an("melee attack") is "a
@@ -54,3 +56,12 @@ def joined(*parts: str) -> str:
     joined("The ogre makes two attacks.", "", "It can replace one.") is
     "The ogre makes two attacks. It can replace one."."""
     return " ".join(part for part in parts if part)
+
+
+def enum_text(value: object) -> str:
+    """The text of a value that's an enum member where it's built and its
+    plain string once a saved log gives it back (DamageType.FIRE or "Fire":
+    "Fire"). Most of these enums are `(str, Enum)`, whose str() is
+    "DamageType.FIRE", so they can't simply be formatted. Comparing needs
+    no helper: a str enum already equals its text."""
+    return value.value if isinstance(value, Enum) else str(value)

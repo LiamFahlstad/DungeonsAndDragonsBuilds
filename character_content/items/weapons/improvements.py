@@ -1,10 +1,10 @@
 from abc import abstractmethod
 from typing import Optional
 
-from core.definitions import Ability
+from rules.abilities import Ability
 from model.content.item import ItemImprovement
 from model.content.weapon import AbstractWeapon
-from core.weapons import WeaponProperty, WeaponDamageRolls, WeaponDamageTypes
+from rules.weapons import WeaponProperty, WeaponDamageRolls, WeaponDamageTypes
 from model.content.extra_damage import ExtraDamage
 
 # ──────────────────────────────────────────────────────────────────────────────

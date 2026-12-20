@@ -9,9 +9,11 @@ that starts reading it fails loudly instead of getting a made-up answer."""
 
 from typing import NoReturn, Optional, TypeVar
 
-from core.definitions import Ability, ArmorType, CharacterClass, Skill
-from core.rules import ability_modifier
-from core.weapons import WeaponDamageRolls, WeaponTraits
+from rules.abilities import Ability, Skill
+from rules.armor import ArmorType
+from rules.classes import CharacterClass
+from rules.numbers import ability_modifier
+from rules.weapons import WeaponDamageRolls, WeaponTraits
 from model.class_levels import ClassLevels
 
 T = TypeVar("T")

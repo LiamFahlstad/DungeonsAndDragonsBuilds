@@ -1,7 +1,7 @@
 """A combatant's ability modifiers, from the scores its dict keeps. Qt-free,
 below armor_class.py and combat/fight/saves.py, which both read them."""
 
-from core.rules import ability_modifier
+from rules.numbers import ability_modifier
 
 
 def ability_modifier_of(char: dict, ability: str) -> int:

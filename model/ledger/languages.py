@@ -1,4 +1,4 @@
-from core.definitions import Language
+from rules.creatures import Language
 
 
 class Languages:

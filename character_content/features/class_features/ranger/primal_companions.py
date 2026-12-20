@@ -1,8 +1,9 @@
 from enum import Enum
 from typing import Optional
 
-from core.definitions import Condition, CreatureSize, Die
-from core.dice import Dice
+from rules.conditions import Condition
+from rules.creatures import CreatureSize
+from rules.dice import Die, Dice
 from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,
@@ -12,7 +13,9 @@ from model.content.combat_effect import (
 from model.content.combat_triggers import CombatTrigger, TriggerEvent
 from model.creatures.combatants import Alignment, ExtendedCombatantData, MonsterType
 from model.creatures.monster_abilities import MonsterAbility
-from core.definitions import Ability, CharacterClass, DamageType
+from rules.abilities import Ability
+from rules.classes import CharacterClass
+from rules.damage import DamageType
 from model.content.feature_text import StatBlock
 from model.view import CharacterView
 

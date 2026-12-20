@@ -26,7 +26,8 @@ from combat.arena.terrain import Terrain
 from combat.effects.modifiers import has_condition
 from combat.effects.sides import on_party_side
 from combat.effects.stats_in_use import size_in_use
-from core.definitions import Condition, CreatureSize
+from rules.conditions import Condition
+from rules.creatures import CreatureSize
 
 POSITION_KEY = "position"
 

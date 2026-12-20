@@ -2,10 +2,11 @@ from typing import Annotated, Optional
 
 import attr
 
-import core.definitions as Definitions
+from rules.armor import ArmorType
 from character_content.classes.base_classes import class_builder
 from model.character_sources import SpellSource
-from core.definitions import CharacterClass, Skill
+from rules.classes import CharacterClass
+from rules.abilities import Skill
 from character_content.features.character_feats import (
     epic_boon as epic_boons,
     general_feats,
@@ -315,8 +316,8 @@ class DruidCustomStarterClassArgs(class_builder.CustomStarterClassArgs):
             ],
             skills=skills,
             armor_proficiencies=[
-                Definitions.ArmorType.LIGHT,
-                Definitions.ArmorType.SHIELD,
+                ArmorType.LIGHT,
+                ArmorType.SHIELD,
             ],
             weapon_proficiencies=[weapons.WeaponProficiency.SIMPLE],
             default_pack=packs.ExplorersPack(),

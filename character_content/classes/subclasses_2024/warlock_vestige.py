@@ -8,12 +8,8 @@ from character_content.classes.base_classes.warlock_base import (
     WarlockCustomStarterClassArgs,
 )
 from model.grants import Grants
-from core.definitions import (
-    Skill,
-    WarlockSubclass,
-    WarlockVestigeDomain,
-    WarlockVestigeType,
-)
+from rules.abilities import Skill
+from rules.classes import WarlockSubclass, WarlockVestigeDomain, WarlockVestigeType
 from character_content.features.subclass_features.warlock import (
     warlock_vestige_features,
 )

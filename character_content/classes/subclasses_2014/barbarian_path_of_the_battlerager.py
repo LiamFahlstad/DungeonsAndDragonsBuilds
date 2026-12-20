@@ -8,7 +8,8 @@ from character_content.classes.base_classes.barbarian_base import (
     BarbarianCustomStarterClassArgs,
 )
 from model.grants import Grants
-from core.definitions import BarbarianSubclass2014, Skill
+from rules.classes import BarbarianSubclass2014
+from rules.abilities import Skill
 from character_content.features.class_features.barbarian import barbarian_features
 from character_content.features.subclass_features_2014.barbarian import (
     barbarian_path_of_the_battlerager_features,

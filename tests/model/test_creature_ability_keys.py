@@ -6,7 +6,7 @@ render silently as 10 (+0). Keys are now normalised and checked on creation.
 
 import pytest
 
-from core.definitions import Ability
+from rules.abilities import Ability
 from model.creatures.combatants import BasicCombatantData
 
 

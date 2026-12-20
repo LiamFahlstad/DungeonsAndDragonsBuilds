@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from functools import cache
 
 from combat.definitions import Action
-from core.rules import SECONDS_PER_ROUND
+from rules.numbers import SECONDS_PER_ROUND
 from model.content.feature import FeatureTarget
 
 from .logger import Logger

@@ -1,4 +1,3 @@
-import core.definitions as Definitions
 from builds.character_builder import CharacterBuilder
 from character_content.classes.base_classes import class_builder
 from character_content.classes.base_classes.class_builder import StarterClassBuilder
@@ -14,7 +13,7 @@ from character_content.classes.subclasses_2024.rogue_assassin import (
     RogueAssassinCustomStarterClassArgs,
     RogueAssassinLevel3,
 )
-from core.definitions import Ability, Skill
+from rules.abilities import Ability, Skill
 from character_content.features.character_feats import (
     backgrounds,
     general_feats,
@@ -85,8 +84,8 @@ def get_starter_class_builder():
         base_class_level_features=class_builder.BaseClassLevelFeatures(
             base_class_features_by_level={
                 1: RogueLevel1(
-                    skill_expertise_1=Definitions.Skill.STEALTH,
-                    skill_expertise_2=Definitions.Skill.SLEIGHT_OF_HAND,
+                    skill_expertise_1=Skill.STEALTH,
+                    skill_expertise_2=Skill.SLEIGHT_OF_HAND,
                     weapon_mastery_1=weapons.Shortsword(),
                     weapon_mastery_2=weapons.Scimitar(),
                 ),
@@ -99,8 +98,8 @@ def get_starter_class_builder():
                 ),
                 5: RogueLevel5(),
                 6: RogueLevel6(
-                    skill_expertise_1=Definitions.Skill.INVESTIGATION,
-                    skill_expertise_2=Definitions.Skill.PERCEPTION,
+                    skill_expertise_1=Skill.INVESTIGATION,
+                    skill_expertise_2=Skill.PERCEPTION,
                 ),
             },
             subclass_features_by_level={
@@ -122,6 +121,6 @@ class Y2024RogueAssassinLysandraNightbladeCharacterBuilder(CharacterBuilder):
             starter_class_builder=get_starter_class_builder(),
             species_builder=elf.ElfSpeciesBuilder(
                 elven_lineage=elf.ElvenLineage.WOOD_ELF,
-                skill_proficiency=Definitions.Skill.PERCEPTION,
+                skill_proficiency=Skill.PERCEPTION,
             ),
         )

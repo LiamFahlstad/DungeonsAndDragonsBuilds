@@ -1,4 +1,5 @@
-from core.definitions import Ability, Condition
+from rules.abilities import Ability
+from rules.conditions import Condition
 from model.content.feature import (
     Feature,
     FeatureUses,
@@ -9,7 +10,7 @@ from model.content.feature import (
 )
 from model.content.improvements import ConditionImmunity
 from model.ledger.ledger_writer import LedgerWriter
-from core.rules import MAX_ABILITY_MODIFIER
+from rules.numbers import MAX_ABILITY_MODIFIER
 from model.content.combat_effect import CombatEffect
 from model.view import CharacterView
 from model.content.feature_text import (

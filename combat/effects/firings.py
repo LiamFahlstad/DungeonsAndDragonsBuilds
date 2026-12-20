@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 
 from combat.definitions import ActionCost
-from core.dice import Dice
+from rules.dice import Dice
 from model.content.combat_effect import HalfDamage
 from model.content.combat_modifiers import AttackKind, Trigger
 from model.content.combat_triggers import CombatTrigger, TriggerAim

@@ -15,7 +15,7 @@ from character_content.classes.subclasses_2014.monk_sun_soul import (
     MonkSunSoulLevel11,
     MonkSunSoulLevel17,
 )
-from core.definitions import Ability, Skill
+from rules.abilities import Ability, Skill
 from character_content.features.character_feats import backgrounds, origin_feats
 from character_content.species import human
 from model.ability_scores import StandardArrayAbilityScores

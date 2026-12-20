@@ -33,7 +33,7 @@ from character_content.classes.subclasses_2024.fighter_arcane_archer import (
     FighterArcaneArcherLevel15,
     FighterArcaneArcherLevel18,
 )
-from core.definitions import Ability, Skill
+from rules.abilities import Ability, Skill
 from character_content.features.character_feats import (
     backgrounds,
     general_feats,

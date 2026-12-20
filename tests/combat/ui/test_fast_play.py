@@ -33,7 +33,8 @@ from combat.fight.monster_actions import parse_action
 from combat.combat_ui_qt.settings import SETTING_SECTIONS
 from combat.combat_ui_qt.styles import QSS
 from combat.fight.encounter_log import PLAYER_FIGHT_STATE_KEY, LogJSONEncoder
-from core.definitions import CreatureSize, DamageType
+from rules.creatures import CreatureSize
+from rules.damage import DamageType
 from model.creatures.combatants import DamageTypeEntry
 from tests._combat_ui import answer_out_of_resources, make_ui, open_dialog, reopen
 from tests._combat_ui import described

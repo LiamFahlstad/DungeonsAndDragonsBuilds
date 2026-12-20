@@ -13,7 +13,7 @@ of those properties and makes the engine easier to read and change:
    and `Character`.**
 4. **`Character` is the one complete object about a character.** The sheet, the
    combat engine and the tests all use it the same way.
-5. **Every rules number has one name in one place** (`core/rules.py`).
+5. **Every rules number has one name in one place** (`rules/numbers.py`).
 6. **Pylance is clean**, and the checker that runs in CI is the same one the
    editor uses.
 
@@ -36,7 +36,7 @@ document has been changed in the code yet.
 | Step | What | Kind | Output change | Size |
 |---|---|---|---|---|
 | 0 | Safety net: baseline, layering rules, Creator round-trip | tests | none | S |
-| 1 | Rules constants in `core/rules.py` | mechanical | none | S |
+| 1 | Rules constants in `rules/numbers.py` | mechanical | none | S |
 | 2 | Named records and enums instead of tuples and string literals | internal | none | M |
 | 3 | One way to record a bonus | API | none | S |
 | 4 | Rewrite the dense spots | internal | none | M |
@@ -242,7 +242,7 @@ finds **415 errors**:
   fields.
 - **One way to do each thing:** one way to grant, one way to record a bonus,
   one way to read a value.
-- **A number from the rulebook gets a name in `core/rules.py`.** A
+- **A number from the rulebook gets a name in `rules/numbers.py`.** A
   presentation number (CSS, column widths) stays where it's used.
 
 **Well-established patterns, each used for one thing:**
@@ -252,7 +252,7 @@ finds **415 errors**:
 | Builder | `CharacterBuilder` / class and species builders → `CharacterSources` → `Character` |
 | Facade | `Character`: the only read API. `Effects`: the only write API during evaluation |
 | Dependency inversion / interface segregation | `CharacterView`: the one Protocol, owned by the lower layer |
-| Value object | records in `model/records/` and `core/`: frozen, compared by value |
+| Value object | records in `model/records/` and `rules/`: frozen, compared by value |
 | Template method | `Feature.get_description` and its sibling hooks, called by the presentation layer |
 | Strategy | `Formula` callables evaluated on read |
 | Layered architecture | section 2b, enforced by `tests/codebase/test_layering.py` |
@@ -261,7 +261,7 @@ finds **415 errors**:
 ### 2b. Folder structure and layers
 
 ```
-core/                      L0  rules data; imports only Core
+rules/                      L0  rules data; imports only Core
   definitions.py               enums - exactly one copy of each (Ability, Skill, DamageType, Condition, ...)
   rules.py            (new)    every rules number + tiny rules functions (proficiency_bonus, ability_modifier, ...)
   weapons.py          (new)    weapon enums (WeaponProficiency, WeaponProperty, mastery), moved from content
@@ -415,7 +415,7 @@ Every step that touches evaluation or granting (2, 3, 4, 8, 9, 10, 11) runs
 
 ### 2f. Constants (point 13)
 
-`core/rules.py` holds the numbers the rulebook defines that the engine or many
+`rules/numbers.py` holds the numbers the rulebook defines that the engine or many
 features share, each named after its rule, plus the few pure functions that
 are rules (`proficiency_bonus(level)`, `ability_modifier(score)`,
 `point_buy_cost(score)`).
@@ -504,10 +504,10 @@ refers to the checks in section 4.
      message. They aren't a gate yet.
 - **Verify:** A, B, C, D.
 
-### Step 1: Rules constants in `core/rules.py` *(mechanical)* — done
+### Step 1: Rules constants in `rules/numbers.py` *(mechanical)* — done
 
 - **Result:**
-  - **`core/rules.py`** holds:
+  - **`rules/numbers.py`** holds:
     - `MIN_LEVEL`, `MAX_LEVEL`, `ALL_LEVELS`;
     - `proficiency_bonus()`, `MAX_PROFICIENCY_BONUS` (now derived from
       level 20), `EXPERTISE_MULTIPLIER`;
@@ -534,7 +534,7 @@ refers to the checks in section 4.
     - `StartingEquipment`'s gold table, which is now
       `CharacterClass.starting_gold`.
   - **Codemod.** 52 files moved their `MAX_PROFICIENCY_BONUS` /
-    `MAX_ABILITY_MODIFIER` imports to `core.rules`, and `Definitions.MAX_X`
+    `MAX_ABILITY_MODIFIER` imports to `rules.numbers`, and `Definitions.MAX_X`
     became the bare name.
   - **Labels.** `"Other"` is `Bonuses.OTHER_SOURCE`, and `"Person"` is
     `CarryingCapacity.PERSON_SOURCE`.
@@ -546,9 +546,9 @@ refers to the checks in section 4.
     messages read as before. D: 0 errors, and no new pyright errors in the
     touched modules outside `model/`.
 
-- **Goal:** no rules number appears as a literal outside `core/`.
+- **Goal:** no rules number appears as a literal outside `rules/`.
 - **Changes:**
-  - **Create `core/rules.py`** with:
+  - **Create `rules/numbers.py`** with:
     - `MIN_CHARACTER_LEVEL`, `MAX_CHARACTER_LEVEL`;
     - `proficiency_bonus(level)`, and `MAX_PROFICIENCY_BONUS` (moved);
     - `ability_modifier(score)`, and `MAX_ABILITY_MODIFIER` (moved);
@@ -564,7 +564,7 @@ refers to the checks in section 4.
   - **Replace every site in 1e** (combat's `ac - 2` is fixed in Step 13). Use
     the new names in content: `max_score=MAX_ABILITY_SCORE` ×7, and so on.
   - **Codemod** the 45 `MAX_PROFICIENCY_BONUS` and 62 `MAX_ABILITY_MODIFIER`
-    imports to `core.rules`. Don't leave an alias behind in `Definitions`.
+    imports to `rules.numbers`. Don't leave an alias behind in `Definitions`.
   - **Name the default labels** `"Other"` and `"Person"` in the modules that
     own them.
 - **Tests:** `tests/core/test_rules.py` checks `proficiency_bonus` for levels 1–20
@@ -606,7 +606,7 @@ refers to the checks in section 4.
 
     Only records shared across modules go in `model/records/`.
   - **`SlotTable(spell_slots, pact_magic_slots)`** is a `NamedTuple` in
-    `core/spellcasting_rules.py`, like `SlotProgression` next to it, and it's
+    `rules/spellcasting.py`, like `SlotProgression` next to it, and it's
     read by name.
   - **Done early from Step 4:**
     - `SavingThrows._resolved_proficiencies` is a plain loop with a named sort
@@ -770,7 +770,7 @@ refers to the checks in section 4.
     `combat/tools/generate_monsters.py` writes the new imports and
     `CreatureSize`, so regenerating keeps them.
   - **Weapon enums.** `character_content/items/weapons/Enums.py` moved to
-    `core/weapons.py` (`git mv`), and the `Weapons` package re-exports them
+    `rules/weapons.py` (`git mv`), and the `Weapons` package re-exports them
     (Decision 5).
   - **Layering.** Content → Combat, monster catalog → Combat, and
     `CreatureStatBlocks` → Combat are all gone from the allowlist. What's left
@@ -809,7 +809,7 @@ refers to the checks in section 4.
     "creatures" layer, which builds use for wild shapes). That clears the
     `("combat/monsters/", "combat")` allowlist entry.
   - **Weapon enums move.** `character_content/items/weapons/Enums.py` moves to
-    `core/weapons.py`. They're rules enums, and the Model needs them in
+    `rules/weapons.py`. They're rules enums, and the Model needs them in
     Step 8. The `Weapons` package keeps exporting them (Decision 5).
   - **Allowlist.** Shrink the layering allowlist: content → Combat is gone.
 - **Verify:** A, B, C, D, plus `python run_combat_simulator.py` starts, plus the
@@ -970,7 +970,7 @@ refers to the checks in section 4.
 ### Step 8: Ledger parts record facts only *(design)* — done
 
 - **Result:**
-  - **`WeaponTraits` lives in `core/weapons.py`, not `model/records`.** It's
+  - **`WeaponTraits` lives in `rules/weapons.py`, not `model/records`.** It's
     weapon rules data over Core enums, so it sits next to them, along with the
     proficiency rule `weapon_matches_proficiency(traits, proficiency)`.
     - Its fields are `weapon_type`, `properties`, `kind` and
@@ -1670,7 +1670,7 @@ diff -r <scratchpad>/baseline <scratchpad>/after
    - *(Recommended.)* This keeps the 144 build files and the codegen as they
      are.
    - Alternative: codemod the build files and the codegen to import from
-     `model.content` / `core.weapons`.
+     `model.content` / `rules.weapons`.
 6. **`FeatureGeneration/Output.py`:** delete it *(recommended, if it's
    generator scratch output)* or exclude it from type checking.
 7. **Combat's extra conditions** (Bloodied, Concentrating):

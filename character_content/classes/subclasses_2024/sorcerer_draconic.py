@@ -8,7 +8,9 @@ from character_content.classes.base_classes.sorcerer_base import (
     SorcererCustomStarterClassArgs,
 )
 from model.grants import Grants
-from core.definitions import DamageType, SorcererSubclass, Skill
+from rules.damage import DamageType
+from rules.classes import SorcererSubclass
+from rules.abilities import Skill
 from character_content.features.subclass_features.sorcerer import (
     sorcerer_draconic_features,
 )

@@ -1,4 +1,4 @@
-from core.definitions import DamageType
+from rules.damage import DamageType
 from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,

@@ -8,7 +8,7 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from core.rules import MAX_ABILITY_MODIFIER
+from rules.numbers import MAX_ABILITY_MODIFIER
 from model.view import CharacterView
 from model.content.feature_text import (
     Block,
@@ -18,7 +18,7 @@ from model.content.feature_text import (
     Table,
     dc_formula,
 )
-from core.definitions import Ability
+from rules.abilities import Ability
 
 
 class Bloodthirst(Feature):

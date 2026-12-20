@@ -40,7 +40,8 @@ rubric for every field and its Features section.
 3. Write `combat_effects(self, character)` in the feature's class, working
    numbers out from `character` (level dice, pools, DCs through
    `calculate_dc`). Import what you use from `model.content.combat_effect`,
-   `model.content.combat_modifiers` and `core.definitions`.
+   `model.content.combat_modifiers` and `rules/` (`rules.abilities`, `rules.conditions`,
+   `rules.damage`, ...).
 4. `combat_effects.py check`, then
    `./run_tests.sh -q tests/combat/picker/test_feature_combat_effects.py tests/combat/picker/test_picker_rows.py`.
    A picker-row golden that changes is a feature now described: read every

@@ -8,7 +8,8 @@ from character_content.classes.base_classes.rogue_base import (
     RogueCustomStarterClassArgs,
 )
 from model.grants import Grants
-from core.definitions import RogueSubclass, Skill
+from rules.classes import RogueSubclass
+from rules.abilities import Skill
 from character_content.features.subclass_features.rogue import (
     rogue_scion_of_the_three_features,
 )

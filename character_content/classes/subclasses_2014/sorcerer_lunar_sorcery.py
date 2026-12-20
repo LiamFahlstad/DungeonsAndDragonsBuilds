@@ -8,7 +8,8 @@ from character_content.classes.base_classes.sorcerer_base import (
     SorcererCustomStarterClassArgs,
 )
 from model.grants import Grants
-from core.definitions import SorcererSubclass2014, Skill
+from rules.classes import SorcererSubclass2014
+from rules.abilities import Skill
 from character_content.features.class_features.sorcerer import sorcerer_features
 from character_content.features.subclass_features_2014.sorcerer import (
     sorcerer_lunar_sorcery_features,

@@ -3,7 +3,7 @@ import pathlib
 import unicodedata
 from typing import Collection, Optional, Sequence, TextIO
 
-import core.definitions as Definitions
+from rules.abilities import HomeBrewSkill, Skill, SkillConfig, Ability
 from builds.item_sheet import ItemSheet
 from model.inventory import EquipmentEntry
 from model.content.fighting_style import FightingStyle
@@ -28,8 +28,7 @@ from presentation.spell_cards import (
 )
 from character_content.tool_proficiencies.proficiencies import tool_item
 from model.records.tools import ToolProficiency
-from core.definitions import Ability, DiceRollCondition, Die
-from core.dice import Dice
+from rules.dice import DiceRollCondition, Die, Dice
 from model.character import Character
 from model.records.sourced_value import SourcedValue
 from model.spells import SpellGrant
@@ -157,12 +156,12 @@ class HtmlCharacterSheetWriter:
     @staticmethod
     def _resolve_homebrew_roll_condition(
         roll_conditions: set,
-    ) -> "Definitions.DiceRollCondition":
-        if Definitions.DiceRollCondition.ADVANTAGE in roll_conditions:
-            return Definitions.DiceRollCondition.ADVANTAGE
-        if Definitions.DiceRollCondition.NEUTRAL in roll_conditions:
-            return Definitions.DiceRollCondition.NEUTRAL
-        return Definitions.DiceRollCondition.DISADVANTAGE
+    ) -> DiceRollCondition:
+        if DiceRollCondition.ADVANTAGE in roll_conditions:
+            return DiceRollCondition.ADVANTAGE
+        if DiceRollCondition.NEUTRAL in roll_conditions:
+            return DiceRollCondition.NEUTRAL
+        return DiceRollCondition.DISADVANTAGE
 
     @staticmethod
     def _write_separated(items: list, write_fn, file: TextIO):
@@ -242,8 +241,8 @@ class HtmlCharacterSheetWriter:
 
         initiative_sub = ""
         if character.initiative_roll_condition in (
-            Definitions.DiceRollCondition.ADVANTAGE,
-            Definitions.DiceRollCondition.DISADVANTAGE,
+            DiceRollCondition.ADVANTAGE,
+            DiceRollCondition.DISADVANTAGE,
         ):
             initiative_sub = character.initiative_roll_condition.value
 
@@ -361,9 +360,9 @@ class HtmlCharacterSheetWriter:
             save_total = ability_mod + (proficiency_bonus if proficient else 0)
             saving_throw_text = f"{save_total:+}"
             save_condition = character.get_saving_throw_roll_condition(ability)
-            if save_condition == Definitions.DiceRollCondition.ADVANTAGE:
+            if save_condition == DiceRollCondition.ADVANTAGE:
                 saving_throw_text += " (Adv)"
-            elif save_condition == Definitions.DiceRollCondition.DISADVANTAGE:
+            elif save_condition == DiceRollCondition.DISADVANTAGE:
                 saving_throw_text += " (Dis)"
 
             tile_class = "ability-tile st-proficient" if proficient else "ability-tile"
@@ -506,7 +505,7 @@ class HtmlCharacterSheetWriter:
         self,
         character: Character,
         file: TextIO,
-        skill_config: Definitions.SkillConfig,
+        skill_config: SkillConfig,
     ):
         """Skill list, not a table: the modifier is bold and right-aligned
         since it's the number checked during play, while the arithmetic
@@ -516,8 +515,8 @@ class HtmlCharacterSheetWriter:
         """
         file.write("<div class='skills-columns'>\n")
 
-        if skill_config == Definitions.SkillConfig.DEFAULT:
-            for skill in Definitions.Skill.list_sorted():
+        if skill_config == SkillConfig.DEFAULT:
+            for skill in Skill.list_sorted():
                 proficient = character.is_proficient_in_skill(skill)
                 has_expertise = character.has_expertise_in_skill(skill)
                 condition = character.get_skill_roll_condition(skill)
@@ -536,9 +535,9 @@ class HtmlCharacterSheetWriter:
                     has_expertise=has_expertise,
                 )
 
-        if skill_config == Definitions.SkillConfig.HOMEBREW:
-            for skill in Definitions.HomeBrewSkill.list_sorted():
-                possible_skills = Definitions.SkillConfig.map_homebrew_to_default(skill)
+        if skill_config == SkillConfig.HOMEBREW:
+            for skill in HomeBrewSkill.list_sorted():
+                possible_skills = SkillConfig.map_homebrew_to_default(skill)
                 roll_conditions = set(
                     character.get_skill_roll_condition(s) for s in possible_skills
                 )
@@ -607,19 +606,17 @@ class HtmlCharacterSheetWriter:
         file.write("</div>\n")
 
     @staticmethod
-    def _modifier_with_condition(
-        modifier: int, condition: Definitions.DiceRollCondition
-    ) -> str:
+    def _modifier_with_condition(modifier: int, condition: DiceRollCondition) -> str:
         """Modifier with the roll condition in parentheses, e.g. '+5 (Advantage)'."""
-        if condition == Definitions.DiceRollCondition.NEUTRAL:
+        if condition == DiceRollCondition.NEUTRAL:
             return f"{modifier:+}"
         return f"{modifier:+} ({condition.value})"
 
     @staticmethod
     def _skill_modifier_breakdown(
         character: Character,
-        skill: Definitions.Skill,
-        condition: Definitions.DiceRollCondition = Definitions.DiceRollCondition.NEUTRAL,
+        skill: Skill,
+        condition: DiceRollCondition = DiceRollCondition.NEUTRAL,
         condition_reasons: Optional[list[str]] = None,
     ) -> str:
         """Modifier as a sum of its parts, e.g. '2 + 3 (proficiency) + 1 (Ring of X)',
@@ -641,7 +638,7 @@ class HtmlCharacterSheetWriter:
             sign = "+" if term.value >= 0 else "-"
             breakdown += f" {sign} {abs(term.value)} ({term.source})"
 
-        if condition != Definitions.DiceRollCondition.NEUTRAL:
+        if condition != DiceRollCondition.NEUTRAL:
             condition_text = condition.value
             if condition_reasons:
                 condition_text += f" ({', '.join(condition_reasons)})"
@@ -1342,7 +1339,7 @@ class HtmlCharacterSheetWriter:
     def write_character_sheet(
         self,
         character: "Character",
-        skill_config: Definitions.SkillConfig = Definitions.SkillConfig.DEFAULT,
+        skill_config: SkillConfig = SkillConfig.DEFAULT,
         include_probability_tables: bool = False,
         output_folder: Optional[str] = None,
     ) -> None:
@@ -1499,7 +1496,7 @@ class HtmlCharacterSheetWriter:
         pages: list[tuple[str, str]],
         character: Character,
         *,
-        skill_config: Definitions.SkillConfig,
+        skill_config: SkillConfig,
         include_probability_tables: bool,
     ):
         spells = character.spells
@@ -1639,7 +1636,7 @@ class HtmlCharacterSheetWriter:
 
             file.write("<div class='section-col section-col-skills'>\n")
             file.write("<div class='skills-columns'>\n")
-            for skill in Definitions.Skill.list_sorted():
+            for skill in Skill.list_sorted():
                 ability = Skills.default_ability(skill)
                 file.write("<div class='skill-entry'>\n")
                 file.write("<div class='skill-entry-top'>\n")
@@ -1678,7 +1675,7 @@ class HtmlCharacterSheetWriter:
         character: Character,
         *,
         text_features: list[Feature],
-        skill_config: Definitions.SkillConfig,
+        skill_config: SkillConfig,
         include_probability_tables: bool,
     ):
         """Aggregated single-file sheet with every section, same content as

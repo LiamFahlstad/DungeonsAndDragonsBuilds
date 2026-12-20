@@ -3,10 +3,11 @@ from typing import Optional
 
 import attr
 
-import core.definitions as Definitions
+from rules.armor import ArmorType
 from model.character_sources import CharacterSources
 from model.grants import Grants
-from core.definitions import CharacterClass, Skill
+from rules.classes import CharacterClass
+from rules.abilities import Skill
 from character_content.features.character_feats import backgrounds, origin_feats
 from character_content.items import armor as armor_types, weapons as weapon_types
 from character_content.features.class_features import class_proficiencies, spell_slots
@@ -14,8 +15,8 @@ from character_content.items import items as item_types, packs
 from model.ability_scores import AbilityScores
 from model.content.spell_list import SpellChoices, SpellPick
 from character_content.tool_proficiencies.proficiencies import ToolProficiency
-from core.rules import MAX_LEVEL, MIN_LEVEL
-from core.spellcasting_rules import CLASS_CASTER_TYPES, CLASS_SPELLCASTING_ABILITY
+from rules.numbers import MAX_LEVEL, MIN_LEVEL
+from rules.spellcasting import CLASS_CASTER_TYPES, CLASS_SPELLCASTING_ABILITY
 from model.records.grant_stamp import GrantKind
 
 
@@ -426,7 +427,7 @@ class CustomStarterClassArgs:
         skills: list[Skill],
         subclass: str,
         caster_type: Optional[spell_slots.CasterType] = None,
-        armor_proficiencies: Optional[list[Definitions.ArmorType]] = None,
+        armor_proficiencies: Optional[list[ArmorType]] = None,
         weapon_proficiencies: Optional[list[weapon_types.WeaponProficiency]] = None,
         default_pack: Optional[packs.Pack] = None,
     ):
@@ -440,7 +441,7 @@ class CustomStarterClassArgs:
         self.subclass = subclass
         # Only for a class that casts through its subclass (Eldritch Knight):
         # the subclass's caster type. A spellcasting class's own comes from
-        # core.spellcasting_rules.CLASS_CASTER_TYPES.
+        # rules.spellcasting.CLASS_CASTER_TYPES.
         self.caster_type = caster_type
         self.armor_proficiencies = armor_proficiencies
         self.weapon_proficiencies = weapon_proficiencies

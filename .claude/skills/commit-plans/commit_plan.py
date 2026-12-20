@@ -127,7 +127,7 @@ def index_blob(path: str) -> str | None:
 
 def is_file_exactly(path: str) -> bool:
     """Whether `path` names a working file with exactly this case in every part. A
-    case-insensitive filesystem (Windows, macOS) also finds `core/dice.py` for `Core/Dice.py`;
+    case-insensitive filesystem (Windows, macOS) also finds `rules/dice.py` for `Core/Dice.py`;
     after a case-only rename the old spelling must count as gone, as git counts it."""
     folder = toplevel()
     for part in path.split("/"):

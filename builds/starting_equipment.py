@@ -12,7 +12,7 @@ from character_content.items import (
     packs,
     weapons as weapon_types,
 )
-from core.definitions import CharacterClass
+from rules.classes import CharacterClass
 from model.inventory import EquipmentEntry, Inventory
 from model.content.weapon import AbstractWeapon
 from model.content.armor import AbstractArmor

@@ -37,7 +37,7 @@ from combat.fight.monster_actions import DamageRoll
 from combat.fight.picked import _typed_like_the_hit
 from combat.fight.saves import EffectOption, OptionKind
 from combat.fight.new_combatant import combatant_from_character
-from core.definitions import DamageType
+from rules.damage import DamageType
 from model.content.combat_effect import CombatEffect, CombatRegain
 
 

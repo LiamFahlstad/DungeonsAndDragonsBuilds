@@ -8,7 +8,8 @@ from character_content.classes.base_classes.ranger_base import (
     RangerCustomStarterClassArgs,
 )
 from model.grants import Grants
-from core.definitions import RangerSubclass2014, Skill
+from rules.classes import RangerSubclass2014
+from rules.abilities import Skill
 from character_content.features.subclass_features_2014.ranger import (
     ranger_horizon_walker_features,
 )

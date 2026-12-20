@@ -17,7 +17,9 @@ from model.content.feature_text import (
     Table,
     dc_formula,
 )
-from core.definitions import Ability, CharacterClass, Condition
+from rules.abilities import Ability
+from rules.classes import CharacterClass
+from rules.conditions import Condition
 from model.content.combat_area import CombatArea, CombatAreaShape
 from model.content.combat_effect import CombatCondition, CombatEffect, EffectRoll
 from model.content.combat_triggers import CombatTrigger, TriggerEvent

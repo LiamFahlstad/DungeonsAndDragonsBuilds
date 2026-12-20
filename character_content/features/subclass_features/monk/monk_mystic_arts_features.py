@@ -1,6 +1,4 @@
-from core.definitions import (
-    Ability,
-)
+from rules.abilities import Ability
 from model.content.feature import Feature, FeatureActivation, RegainedOn, FeatureTarget
 from character_content.items.weapons import WeaponDamageRolls
 from model.view import CharacterView

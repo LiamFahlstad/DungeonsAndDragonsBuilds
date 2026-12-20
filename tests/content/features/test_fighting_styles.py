@@ -7,7 +7,8 @@ import pytest
 
 from character_content.features.combat_features import fighting_styles
 from character_content.items import armor, weapons
-from core.definitions import ArmorType, CharacterClass
+from rules.armor import ArmorType
+from rules.classes import CharacterClass
 from model.character import Character
 
 

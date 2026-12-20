@@ -23,9 +23,10 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-import core.definitions as Definitions
+from rules.abilities import Skill, Ability
 from combat.definitions import ConditionRule
-from core.definitions import Ability, DamageType, enum_text
+from rules.damage import DamageType
+from utils.wording import enum_text
 from model.character import Character
 from model.content.combat_effect import EffectRoll
 from model.content.weapon import AbstractWeapon
@@ -46,7 +47,7 @@ from combat.effects.stats_in_use import (
     speed_changes,
     speed_in_use,
 )
-from core.definitions import DiceRollCondition, Die
+from rules.dice import DiceRollCondition, Die
 from utils.damage_calculator import probability_of_success
 
 from combat.fight.stats import (
@@ -452,7 +453,7 @@ def _add_player_skill_table(panel: _InfoPanel, sb: Character):
         f"</tr>"
     )
     skill_rows = ""
-    for skill in Definitions.Skill:
+    for skill in Skill:
         mod = sb.get_skill_modifier(skill)
         if sb.has_expertise_in_skill(skill):
             name_html = f"<b>{skill.value}</b>"

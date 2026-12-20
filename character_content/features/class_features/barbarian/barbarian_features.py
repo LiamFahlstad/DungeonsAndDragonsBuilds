@@ -1,4 +1,6 @@
-import core.definitions as Definitions
+from rules.classes import CharacterClass
+from rules.dice import DiceRollCondition
+from rules.armor import ArmorType
 from model.content.feature import (
     ActionType,
     Feature,
@@ -15,7 +17,9 @@ from model.content.improvements import (
     SkillProficiencyChoice,
     SpeedBonus,
 )
-from core.definitions import Ability, Condition, DamageType, Skill
+from rules.abilities import Ability, Skill
+from rules.conditions import Condition
+from rules.damage import DamageType
 from model.content.combat_effect import CombatCondition, CombatEffect, CombatRegain
 from model.content.combat_triggers import CombatTrigger, TriggerEvent
 from model.content.combat_modifiers import (
@@ -28,7 +32,7 @@ from model.content.combat_modifiers import (
 )
 from model.ledger.ledger_writer import LedgerWriter
 from model.content.feature_text import compress_level_progression
-from core.rules import ALL_LEVELS
+from rules.numbers import ALL_LEVELS
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Option, Paragraph, Table
 
@@ -143,9 +147,7 @@ class Rage(Feature):
         return RegainedOn.SHORT_OR_LONG_REST
 
     def number_of_uses(self, character: CharacterView) -> int:
-        barbarian_level = character.get_class_level(
-            Definitions.CharacterClass.BARBARIAN
-        )
+        barbarian_level = character.get_class_level(CharacterClass.BARBARIAN)
         if barbarian_level >= 17:
             return 6
         elif barbarian_level >= 12:
@@ -161,9 +163,7 @@ class Rage(Feature):
         return FeatureTarget.SELF
 
     def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
-        barbarian_level = character.get_class_level(
-            Definitions.CharacterClass.BARBARIAN
-        )
+        barbarian_level = character.get_class_level(CharacterClass.BARBARIAN)
         bonus = get_rage_damage_bonus(barbarian_level)
         return [
             CombatEffect(
@@ -457,7 +457,7 @@ class FastMovementBonus(Feature):
         # "...while you aren't wearing Heavy armor." A formula, so the armor
         # is checked once everything (armor included) has applied.
         SpeedBonus(
-            lambda cs: (0 if cs.worn_armor_type == Definitions.ArmorType.HEAVY else 10)
+            lambda cs: (0 if cs.worn_armor_type == ArmorType.HEAVY else 10)
         ).apply(ledger_writer)
 
 
@@ -471,9 +471,7 @@ class FeralInstinct(Feature):
         )
 
     def apply(self, ledger_writer: LedgerWriter):
-        InitiativeRollCondition(Definitions.DiceRollCondition.ADVANTAGE).apply(
-            ledger_writer
-        )
+        InitiativeRollCondition(DiceRollCondition.ADVANTAGE).apply(ledger_writer)
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
         return [Facts((("Advantage", "On Initiative rolls"),))]
@@ -612,7 +610,7 @@ class RelentlessRage(Feature):
         return FeatureTarget.SELF
 
     def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
-        level = character.get_class_level(Definitions.CharacterClass.BARBARIAN)
+        level = character.get_class_level(CharacterClass.BARBARIAN)
         # The save is the GM's to roll: its DC grows with each use since a
         # rest, which nothing here counts.
         return [

@@ -1,7 +1,5 @@
-from core.definitions import (
-    Ability,
-    CharacterClass,
-)
+from rules.abilities import Ability
+from rules.classes import CharacterClass
 from model.content.feature import (
     Feature,
     FeatureUses,
@@ -13,7 +11,7 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from core.rules import MAX_ABILITY_MODIFIER
+from rules.numbers import MAX_ABILITY_MODIFIER
 from model.content.combat_effect import CombatEffect
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Option, Paragraph

@@ -10,7 +10,7 @@ from combat.arena.arena import ArenaSettings
 from combat.fight.attack_rolls import AttackRoll
 from combat.fight.attacks import check_attack
 from combat.fight.fight import Fight
-from core.definitions import CreatureSize
+from rules.creatures import CreatureSize
 
 
 def _creature(name: str, at=(1, 1), **keys) -> dict:

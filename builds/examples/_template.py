@@ -46,7 +46,7 @@ from character_content.classes.subclasses_2024.fighter_champion import (
     FighterChampionCustomStarterClassArgs,
     FighterChampionLevel3,
 )
-from core.definitions import Ability, Skill
+from rules.abilities import Ability, Skill
 from character_content.features.character_feats import (
     backgrounds,
     general_feats,
@@ -276,12 +276,12 @@ class YourCharacterNameCharacterBuilder(CharacterBuilder):
 #
 # Option 2: Test just your build
 #   Run: python -c "
-#   import core.definitions as Definitions
+#   from rules.abilities import SkillConfig
 #   from builds.examples._template import YourCharacterNameCharacterBuilder
 #   from presentation.character_sheet_writers import HtmlCharacterSheetWriter
 #   HtmlCharacterSheetWriter().write_character_sheet(
 #       YourCharacterNameCharacterBuilder().build(),
-#       skill_config=Definitions.SkillConfig.DEFAULT
+#       skill_config=SkillConfig.DEFAULT
 #   )
 #   "
 #

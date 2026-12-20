@@ -11,7 +11,9 @@ import typing
 import pytest
 
 from character_content.spells import lists
-from core.definitions import Ability, CharacterClass, DamageType, Skill
+from rules.abilities import Ability, Skill
+from rules.classes import CharacterClass
+from rules.damage import DamageType
 from model.content.feature import Feature
 from model.content.spell_list import choice_list
 from model.content.fighting_style import FightingStyle

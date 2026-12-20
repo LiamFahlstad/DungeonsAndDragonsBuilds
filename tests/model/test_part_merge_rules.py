@@ -16,18 +16,14 @@ import pytest
 
 from character_content.items.weapons import WeaponProficiency
 from character_content.tool_proficiencies.proficiencies import SmithsTools, ThievesTools
-from core.definitions import (
-    Ability,
-    ArmorType,
-    CharacterClass,
-    Condition,
-    DamageType,
-    DiceRollCondition,
-    Language,
-    Sense,
-    Skill,
-)
-from core.spellcasting_rules import CasterType
+from rules.abilities import Ability, Skill
+from rules.armor import ArmorType
+from rules.classes import CharacterClass
+from rules.conditions import Condition
+from rules.damage import DamageType
+from rules.dice import DiceRollCondition
+from rules.creatures import Language, Sense
+from rules.spellcasting import CasterType
 from model.ledger.ability_requirements import AbilityRequirements
 from model.ledger.ability_increases import AbilityIncreases
 from model.ledger.armor_class import ArmorClass, ArmorClassFormula

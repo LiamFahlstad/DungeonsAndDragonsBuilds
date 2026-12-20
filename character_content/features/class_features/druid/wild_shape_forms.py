@@ -6,7 +6,7 @@ grants a WildShapeBoost. Wild Shape finds it on the character and asks it, so
 the Druid's own modules never name a subclass (a class's modules never import
 its subclasses: Notes/folder-structure-plan.md)."""
 
-from core.definitions import CharacterClass
+from rules.classes import CharacterClass
 from model.content.feature import Feature
 from model.content.feature_text import StatBlock
 from model.creatures.combatants import CreatureForm, ExtendedCombatantData

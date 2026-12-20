@@ -32,8 +32,9 @@ from combat.fight.picker.effect_text import read_effect_text
 from combat.fight.picker.spell_rows import spell_named
 from combat.effects.armor_class import armor_class
 from combat.effects.roll_plans import RollBonus, save_plan
-from core.definitions import Ability, CreatureSize
-from core.dice import Dice
+from rules.abilities import Ability
+from rules.creatures import CreatureSize
+from rules.dice import Dice
 from combat.effects.roll_modes import NEUTRAL
 from model.content.combat_area import AreaCover
 

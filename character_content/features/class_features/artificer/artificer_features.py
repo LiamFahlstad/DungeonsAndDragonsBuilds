@@ -7,7 +7,7 @@ from model.content.feature import (
     RegainedOn,
 )
 from model.content.combat_effect import CombatEffect
-from core.rules import MAX_ABILITY_MODIFIER, MAX_LEVEL
+from rules.numbers import MAX_ABILITY_MODIFIER, MAX_LEVEL
 from model.view import CharacterView
 from model.content.feature_text import compress_level_progression
 from model.content.feature_text import (
@@ -18,7 +18,7 @@ from model.content.feature_text import (
     Table,
     dc_formula,
 )
-from core.definitions import Ability
+from rules.abilities import Ability
 from character_content.features.class_features.spellcasting_table import (
     spellcasting_table,
 )

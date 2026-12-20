@@ -5,7 +5,7 @@ combat window's attributes of the same names are its."""
 from combat.arena.arena import ArenaSettings
 from combat.definitions import Phase
 from combat.fight.fight import Fight
-from core.definitions import CreatureSize
+from rules.creatures import CreatureSize
 from tests._combat_ui import make_ui
 
 

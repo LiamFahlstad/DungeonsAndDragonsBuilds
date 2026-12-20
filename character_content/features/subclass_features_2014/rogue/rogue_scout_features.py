@@ -1,4 +1,5 @@
-from core.definitions import DiceRollCondition, Skill
+from rules.dice import DiceRollCondition
+from rules.abilities import Skill
 from model.content.feature import Feature, FeatureActivation, ActionType, FeatureTarget
 from model.content.improvements import (
     InitiativeRollCondition,

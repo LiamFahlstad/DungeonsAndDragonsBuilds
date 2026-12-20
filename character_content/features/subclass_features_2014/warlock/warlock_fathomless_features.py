@@ -1,4 +1,5 @@
-import core.definitions as Definitions
+from rules.abilities import Ability
+from rules.damage import DamageType
 from model.content.feature import (
     RegainedOn,
     ActionType,
@@ -12,10 +13,10 @@ from model.content.feature import (
 )
 from model.content.improvements import DamageResistance
 from model.ledger.ledger_writer import LedgerWriter
-from core.rules import MAX_PROFICIENCY_BONUS, levels_gained, proficiency_bonus
+from rules.numbers import MAX_PROFICIENCY_BONUS, levels_gained, proficiency_bonus
 from model.spells import FeatureSpell
 from model.view import CharacterView
-from core.definitions import CharacterClass
+from rules.classes import CharacterClass
 from model.content.feature_text import Block, Facts, Paragraph, Table
 from character_content.spells import spell_classes as Spells
 
@@ -133,9 +134,7 @@ class TentacleOfTheDeep(Feature):
 
     @staticmethod
     def _spell_attack(character: CharacterView) -> int:
-        return character.calculate_attack_bonus_for_ability(
-            Definitions.Ability.CHARISMA
-        )
+        return character.calculate_attack_bonus_for_ability(Ability.CHARISMA)
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.ENEMY
@@ -180,7 +179,7 @@ class OceanicSoul(Feature):
             usage_tags=["buff", "utility"],
         )
         # "You gain resistance to cold damage."
-        self._resistance = DamageResistance(Definitions.DamageType.COLD)
+        self._resistance = DamageResistance(DamageType.COLD)
 
     def apply(self, ledger_writer: LedgerWriter):
         self._resistance.apply(ledger_writer)

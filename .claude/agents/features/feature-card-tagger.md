@@ -138,10 +138,10 @@ These are known failure patterns that showed up across earlier tagging passes on
 Rendering check pattern (only needed once per task, not per file):
 ```bash
 python -c "
-import core.definitions as Definitions
+from rules.abilities import SkillConfig
 from builds.characters.<SomeBuildModule> import <SomeBuildClass>
 from presentation.character_sheet_writers import HtmlCharacterSheetWriter
-HtmlCharacterSheetWriter().write_character_sheet(<SomeBuildClass>().build(), skill_config=Definitions.SkillConfig.DEFAULT)
+HtmlCharacterSheetWriter().write_character_sheet(<SomeBuildClass>().build(), skill_config=SkillConfig.DEFAULT)
 "
 ```
 then grep the resulting `Output/<folder>/full_character_sheet.html` for the tag classes.

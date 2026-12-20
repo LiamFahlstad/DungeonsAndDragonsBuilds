@@ -41,7 +41,7 @@ from combat.fight.rests import (
     regain_feature_uses,
     regain_pact_slots,
 )
-from core.definitions import Condition
+from rules.conditions import Condition
 from model.content.feature import RegainedOn
 from utils.qt_messages import install_qt_message_handler
 

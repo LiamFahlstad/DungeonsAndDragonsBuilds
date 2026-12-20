@@ -3,10 +3,12 @@ Mechagnome's traits, from the same species page. The Gnome's Darkvision and
 Gnomish Cunning are word for word the Player's Handbook Gnome's
 (GnomeFeatures)."""
 
-from core.definitions import Condition, CreatureSize, DamageType
-from core.dice import Dice
-from core.wording import and_list
-from core.rules import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
+from rules.conditions import Condition
+from rules.creatures import CreatureSize
+from rules.damage import DamageType
+from rules.dice import Dice
+from utils.wording import and_list
+from rules.numbers import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
 from model.content.combat_effect import CombatEffect, CombatHitPoints
 from model.content.combat_modifiers import D20Mode, D20Test, Modifier, RollMode
 from model.content.combat_triggers import CombatTrigger, TriggerEvent

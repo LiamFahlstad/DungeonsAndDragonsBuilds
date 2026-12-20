@@ -32,7 +32,7 @@ If a change is mechanical (same substitution applied many times) and touches mor
 
 **`model/inventory.py`** owns everything item-related for one character (part of the `Character` model, so it imports no `character_content` type at runtime). It defines `EquipmentEntry` (a labeled batch of gear: `label`, `armors`, `weapons`, `items: list[tuple[Item,int]]`, `purchases: list[tuple[item, price]]`, `gold: float` for net GP changes on this entry) and `Bought` (wrap an item to mark it purchased rather than found), and the `Inventory` class:
 
-- `set_starting_equipment(entry, starting_gold, unarmed_strike)` — stores the one "Starting Equipment" entry. Raises if called twice. Build files never call it directly: **`builds/starting_equipment.py`**'s `set_starting_equipment(inventory, base_class, default_equipment, add_default_equipment, default_pack=, armor=, weapons=, items=)` works out the entry, the Unarmed Strike, and `starting_gold` (baseline GP from `base_class.starting_gold` - the class table on `CharacterClass` in `core/definitions.py` - minus the value of everything granted), since that needs real weapon/armor classes.
+- `set_starting_equipment(entry, starting_gold, unarmed_strike)` — stores the one "Starting Equipment" entry. Raises if called twice. Build files never call it directly: **`builds/starting_equipment.py`**'s `set_starting_equipment(inventory, base_class, default_equipment, add_default_equipment, default_pack=, armor=, weapons=, items=)` works out the entry, the Unarmed Strike, and `starting_gold` (baseline GP from `base_class.starting_gold` - the class table on `CharacterClass` in `rules/classes.py` - minus the value of everything granted), since that needs real weapon/armor classes.
 - `add_adventuring_gear(label, armor=, weapons=, items=, gold=0)` — a new labeled entry for gear picked up later. Items are found by default; wrap one in `Bought(item)` (catalog price) or `Bought(item, price=X)` (override) to mark it purchased. Pass `gold=X` for net GP gains (loot, quest rewards, sold items) or losses (training, lodging, bribes) tied to this entry.
 - `consume_item(item_type, quantity=1)` — reduce a stackable item's quantity (use 1 of 5 potions, fire 3 of 20 arrows) without dropping the entire stack, preserving its acquisition/purchase record. Decrements from entries in the order they were added. Raises `ValueError` if fewer than `quantity` are owned.
 - `drop_item(item_or_type)` — remove by exact instance (silently no-ops if absent) or by class (raises `ValueError` if 0 or >1 matches anywhere — armor/weapons/UnarmedStrike can have duplicates; items are already deduped by type).
@@ -83,9 +83,9 @@ Every `Item` (`model/content/item.py`) has `.value: Optional[float]` (GP, `None`
 ```bash
 python run_character_creator.py                          # all builds
 python -c "
-import core.definitions as Definitions
+from rules.abilities import SkillConfig
 from builds.characters.y2024_artificer_cartographer_obmar_stalskagg import Y2024ArtificerCartographerObmarStalskaggCharacterBuilder
 from presentation.character_sheet_writers import HtmlCharacterSheetWriter
-HtmlCharacterSheetWriter().write_character_sheet(Y2024ArtificerCartographerObmarStalskaggCharacterBuilder().build(), skill_config=Definitions.SkillConfig.DEFAULT)
+HtmlCharacterSheetWriter().write_character_sheet(Y2024ArtificerCartographerObmarStalskaggCharacterBuilder().build(), skill_config=SkillConfig.DEFAULT)
 "
 ```

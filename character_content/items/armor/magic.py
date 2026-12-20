@@ -1,5 +1,5 @@
-import core.definitions as Definitions
-from core.definitions import Ability, Skill
+from rules.armor import ArmorType
+from rules.abilities import Ability, Skill
 from model.content.improvements import (
     AbilityScoreBonus,
     SavingThrowAdvantage,
@@ -40,7 +40,7 @@ class ArmorOfProtection(AbstractArmor):
             "A magical suit of chain mail. While wearing it, you gain a +1 bonus to AC "
             "on top of its base AC of 16."
         )
-        self.armor_type = Definitions.ArmorType.HEAVY
+        self.armor_type = ArmorType.HEAVY
 
 
 class DragonscalePlate(AbstractArmor):
@@ -59,7 +59,7 @@ class DragonscalePlate(AbstractArmor):
             "with iridescent light and radiates a faint warmth. A wearer attuned to it "
             "gains a +1 bonus to Constitution and resistance to one damage type of your choice."
         )
-        self.armor_type = Definitions.ArmorType.MEDIUM
+        self.armor_type = ArmorType.MEDIUM
         self.add_character_improvement(
             AbilityScoreBonus(
                 [(Ability.CONSTITUTION, 1)],

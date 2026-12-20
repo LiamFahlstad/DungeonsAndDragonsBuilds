@@ -1,8 +1,5 @@
-from core.definitions import (
-    Sense,
-    Skill,
-    Ability,
-)
+from rules.creatures import Sense
+from rules.abilities import Skill, Ability
 from model.content.feature import (
     Feature,
     FeatureUses,
@@ -13,10 +10,9 @@ from model.content.feature import (
 )
 from model.content.improvements import SkillProficiencyChoice, GrantSense
 from model.ledger.ledger_writer import LedgerWriter
-from core.rules import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
+from rules.numbers import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS, save_dc
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Paragraph, dc_formula
-from core.rules import save_dc
 
 SPEED = 30  # Given by your species
 

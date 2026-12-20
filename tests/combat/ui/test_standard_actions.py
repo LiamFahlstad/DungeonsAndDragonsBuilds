@@ -63,7 +63,8 @@ from character_content.features.subclass_features_2014.barbarian.barbarian_path_
 from character_content.features.subclass_features_2014.monk.monk_drunken_master_features import (
     DrunkenTechnique,
 )
-from core.definitions import Ability, DamageType
+from rules.abilities import Ability
+from rules.damage import DamageType
 from model.content.combat_triggers import TriggerEvent
 from tests._combat_ui import make_ui, open_dialog
 from combat.effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL

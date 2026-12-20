@@ -25,7 +25,7 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-from core.dice import Dice
+from rules.dice import Dice
 import pytest
 
 from model.character import Character
@@ -71,16 +71,12 @@ from character_content.species.shifter import ShifterSpeciesBuilder
 from character_content.species.species_builder import SpeciesBuilder
 from character_content.species.tiefling import FiendishLineage, TieflingSpeciesBuilder
 from character_content.species.warforged import WarforgedSpeciesBuilder
-from core.definitions import (
-    Ability,
-    ArmorType,
-    CharacterClass,
-    CreatureSize,
-    DamageType,
-    Sense,
-    Skill,
-    Sourcebook,
-)
+from rules.abilities import Ability, Skill
+from rules.armor import ArmorType
+from rules.classes import CharacterClass
+from rules.creatures import CreatureSize, Sense
+from rules.damage import DamageType
+from rules.sourcebooks import Sourcebook
 from tests._grants import grant
 from model.ability_scores import AbilityScores
 from model.character_sources import CharacterSources

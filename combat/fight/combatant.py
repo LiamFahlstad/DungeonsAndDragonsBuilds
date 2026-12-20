@@ -34,7 +34,8 @@ from dataclasses import dataclass
 from typing import Any, Required, TypedDict
 
 from combat.logs.combatant_origin import FROM_KEY
-from core.definitions import Ability, CreatureSize
+from rules.abilities import Ability
+from rules.creatures import CreatureSize
 from model.character import Character
 from model.creatures.combatants import Alignment, DamageTypeEntry, MonsterType
 from model.creatures.monster_abilities import MonsterAbility

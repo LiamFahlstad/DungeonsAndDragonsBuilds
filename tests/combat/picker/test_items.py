@@ -33,7 +33,8 @@ from combat.fight.picker.effect_options import FEATURES, effect_options
 from combat.fight.picked import picked_effect
 from combat.monsters.cr_2.monsters import Ogre
 from combat.fight.new_combatant import combatant_from_character
-from core.definitions import Condition, DamageType
+from rules.conditions import Condition
+from rules.damage import DamageType
 from model.content.action_type import ActionType
 from model.content.combat_effect import TurnEdge, TurnOf
 from model.content.combat_modifiers import (

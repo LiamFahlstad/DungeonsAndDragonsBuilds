@@ -1,4 +1,5 @@
-import core.definitions as Definitions
+from rules.abilities import Ability
+from rules.classes import CharacterClass
 from model.content.feature import (
     ActionType,
     Feature,
@@ -10,7 +11,7 @@ from model.content.feature import (
     TimeUnit,
 )
 from model.content.feature_text import compress_level_progression
-from core.rules import levels_gained
+from rules.numbers import levels_gained
 from model.view import CharacterView
 from model.content.feature_text import (
     Block,
@@ -59,7 +60,7 @@ class Spellcasting(Feature):
             Facts(
                 (
                     ("Spellcasting ability", "Charisma"),
-                    ("Save DC", dc_formula(Definitions.Ability.CHARISMA)),
+                    ("Save DC", dc_formula(Ability.CHARISMA)),
                     ("Spell attack", "Charisma modifier + Proficiency Bonus"),
                     (
                         "Cantrips",
@@ -219,7 +220,7 @@ class FontOfMagic(Feature):
         return description
 
     def number_of_uses(self, character: CharacterView) -> int:
-        return character.get_class_level(Definitions.CharacterClass.SORCERER)
+        return character.get_class_level(CharacterClass.SORCERER)
 
 
 class Metamagic(Feature):

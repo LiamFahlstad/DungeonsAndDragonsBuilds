@@ -33,7 +33,7 @@ from character_content.features.character_feats import backgrounds, origin_feats
 from character_content.items import armor, items, weapons
 from character_content.species import human
 from character_content.spells import spell_classes as Spells
-from core.definitions import Ability, Skill
+from rules.abilities import Ability, Skill
 from model.ability_scores import StandardArrayAbilityScores
 from model.content.item_improvements import Reskin
 

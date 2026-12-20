@@ -31,8 +31,11 @@ from typing import Any, NoReturn
 
 import attr
 
-from core.definitions import Ability, Condition, CreatureSize, DamageType, Sense
-from core.dice import Dice
+from rules.abilities import Ability
+from rules.conditions import Condition
+from rules.creatures import CreatureSize, Sense
+from rules.damage import DamageType
+from rules.dice import Dice
 from model.content.standard_action import StandardAction
 
 

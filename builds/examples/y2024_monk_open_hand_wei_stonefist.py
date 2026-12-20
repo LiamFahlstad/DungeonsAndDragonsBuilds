@@ -1,6 +1,5 @@
 """Example build: Monk Warrior of the Open Hand. Adapted from an optimized reference build to demonstrate this subclass."""
 
-import core.definitions as Definitions
 from builds.character_builder import CharacterBuilder
 from character_content.classes.base_classes import class_builder
 from character_content.classes.base_classes.class_builder import StarterClassBuilder
@@ -30,7 +29,7 @@ from character_content.classes.subclasses_2024.monk_open_hand import (
     MonkOpenHandLevel11,
     MonkOpenHandLevel17,
 )
-from core.definitions import Ability, Skill
+from rules.abilities import Ability, Skill
 from character_content.features.character_feats import (
     backgrounds,
     general_feats,
@@ -132,6 +131,6 @@ class Y2024MonkOpenHandWeiStonefistCharacterBuilder(CharacterBuilder):
             starter_class_builder=get_starter_class_builder(),
             species_builder=elf.ElfSpeciesBuilder(
                 elven_lineage=elf.ElvenLineage.WOOD_ELF,
-                skill_proficiency=Definitions.Skill.PERCEPTION,
+                skill_proficiency=Skill.PERCEPTION,
             ),
         )

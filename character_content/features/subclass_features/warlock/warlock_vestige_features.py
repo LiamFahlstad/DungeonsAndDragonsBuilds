@@ -1,12 +1,8 @@
-from core.definitions import (
-    Ability,
-    CharacterClass,
-    Condition,
-    CreatureSize,
-    DamageType,
-    WarlockVestigeDomain,
-    WarlockVestigeType,
-)
+from rules.abilities import Ability
+from rules.classes import CharacterClass, WarlockVestigeDomain, WarlockVestigeType
+from rules.conditions import Condition
+from rules.creatures import CreatureSize
+from rules.damage import DamageType
 from model.content.feature import (
     ActionType,
     Feature,
@@ -25,8 +21,7 @@ from model.creatures.combatants import (
 )
 from model.content.combat_effect import CombatDamage, CombatEffect, EffectRoll
 from model.creatures.monster_abilities import MonsterAbility
-from core.definitions import Die
-from core.dice import Dice
+from rules.dice import Die, Dice
 from model.view import CharacterView
 from model.content.feature_text import (
     Block,

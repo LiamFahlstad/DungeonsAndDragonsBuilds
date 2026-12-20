@@ -9,8 +9,7 @@ from typing import Optional
 
 import attr
 
-from core.definitions import Die
-from core.dice import Dice
+from rules.dice import Die, Dice
 
 
 class WeaponProperty(Enum):

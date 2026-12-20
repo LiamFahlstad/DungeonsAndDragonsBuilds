@@ -1,7 +1,7 @@
 from enum import Enum
 
-from core.definitions import Sourcebook
-import core.definitions as Definitions
+from rules.sourcebooks import Sourcebook
+from rules.abilities import Skill
 from character_content.features.species_features import elf_features
 from character_content.species.species_builder import SpeciesBuilder, SpeciesGrants
 from character_content.spells import spell_classes as Spells
@@ -19,7 +19,7 @@ class ElfSpeciesBuilder(SpeciesBuilder):
     def __init__(
         self,
         elven_lineage: ElvenLineage,
-        skill_proficiency: Definitions.Skill,
+        skill_proficiency: Skill,
     ):
         self.elven_lineage = elven_lineage
         self.skill_proficiency = skill_proficiency

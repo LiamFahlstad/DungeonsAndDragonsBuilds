@@ -71,7 +71,7 @@ compares `_stats()`. These other kinds of order are not tested:
 ### 2a. Layers (imports only point down)
 
 ```
-L0  core/                 enums and rules tables
+L0  rules/                 enums and rules tables
 L1  model/Contracts.py    Protocols only: StatView, Formula, Effect, Gear
 L2  model/<Part>.py       parts: recorded data + a documented commutative merge rule
                           + resolvers that take one StatView. Import only L0 and L1.

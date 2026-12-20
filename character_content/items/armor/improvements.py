@@ -1,6 +1,6 @@
 from abc import abstractmethod
 from typing import Optional
-from core.definitions import Ability
+from rules.abilities import Ability
 from model.content.item import ItemImprovement
 from model.content.armor import AbstractArmor
 

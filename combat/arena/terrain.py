@@ -37,7 +37,7 @@ from enum import StrEnum
 from typing import TypeVar
 
 from combat.arena.geometry import Cell
-from core.wording import name_with_note
+from utils.wording import name_with_note
 from model.content.combat_area import AreaCover
 
 

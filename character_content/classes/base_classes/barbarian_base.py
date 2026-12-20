@@ -2,10 +2,11 @@ from typing import Optional
 
 import attr
 
-import core.definitions as Definitions
+from rules.armor import ArmorType
 from character_content.classes.base_classes import class_builder
 from model.grants import Grants
-from core.definitions import CharacterClass, Skill
+from rules.classes import CharacterClass
+from rules.abilities import Skill
 from character_content.features.character_feats import (
     epic_boon as epic_boons,
     general_feats,
@@ -47,7 +48,7 @@ class BarbarianLevel2(class_builder.BaseClassLevel2):
 
 @attr.dataclass
 class BarbarianLevel3(class_builder.BaseClassLevel3):
-    skill_proficiency: Definitions.Skill
+    skill_proficiency: Skill
 
     def add_features(self, data: Grants) -> None:
         data.add_feature(
@@ -230,9 +231,9 @@ class BarbarianCustomStarterClassArgs(class_builder.CustomStarterClassArgs):
             ],
             skills=skills,
             armor_proficiencies=[
-                Definitions.ArmorType.LIGHT,
-                Definitions.ArmorType.MEDIUM,
-                Definitions.ArmorType.SHIELD,
+                ArmorType.LIGHT,
+                ArmorType.MEDIUM,
+                ArmorType.SHIELD,
             ],
             weapon_proficiencies=[
                 weapons.WeaponProficiency.SIMPLE,

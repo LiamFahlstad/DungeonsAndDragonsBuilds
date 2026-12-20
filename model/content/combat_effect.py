@@ -50,8 +50,11 @@ from typing import Any
 
 import attr
 
-from core.definitions import Ability, Condition, CreatureSize, DamageType
-from core.dice import Dice, coerce_steps
+from rules.abilities import Ability
+from rules.conditions import Condition
+from rules.creatures import CreatureSize
+from rules.damage import DamageType
+from rules.dice import Dice, coerce_steps
 from model.content.action_type import ActionType
 from model.content.standard_action import StandardAction
 from model.content.combat_area import CombatArea

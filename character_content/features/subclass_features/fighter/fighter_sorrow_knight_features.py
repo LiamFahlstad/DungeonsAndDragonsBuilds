@@ -1,5 +1,8 @@
-from core.definitions import Ability, CharacterClass, DamageType, Sense
-from core.rules import MAX_ABILITY_MODIFIER, levels_gained
+from rules.abilities import Ability
+from rules.classes import CharacterClass
+from rules.damage import DamageType
+from rules.creatures import Sense
+from rules.numbers import MAX_ABILITY_MODIFIER, levels_gained, save_dc
 from model.content.feature import (
     ActionType,
     Feature,
@@ -22,7 +25,6 @@ from model.content.feature_text import (
 from model.content.improvements import DamageResistance, GrantOrExtendSense
 from model.ledger.ledger_writer import LedgerWriter
 from model.view import CharacterView
-from core.rules import save_dc
 
 # The Despairing Strike Dice table: (Fighter level, die size, number of dice).
 _DESPAIRING_STRIKE_DICE = (

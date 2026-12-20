@@ -36,7 +36,7 @@ from character_content.classes.subclasses_2024.cleric_grave import (
     ClericGraveLevel9,
     ClericGraveLevel17,
 )
-from core.definitions import Ability, Skill
+from rules.abilities import Ability, Skill
 from character_content.features.character_feats import (
     backgrounds,
     epic_boon,

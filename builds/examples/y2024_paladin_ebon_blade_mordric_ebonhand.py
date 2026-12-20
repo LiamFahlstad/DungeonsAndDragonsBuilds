@@ -38,7 +38,8 @@ from character_content.classes.subclasses_2024.paladin_ebon_blade import (
     PaladinEbonBladeLevel17,
     PaladinEbonBladeLevel20,
 )
-from core.definitions import Ability, PaladinEbonBladeRune, Skill
+from rules.abilities import Ability, Skill
+from rules.classes import PaladinEbonBladeRune
 from character_content.features.character_feats import (
     backgrounds,
     epic_boon,

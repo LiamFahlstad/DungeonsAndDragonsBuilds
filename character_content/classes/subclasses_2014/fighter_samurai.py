@@ -8,7 +8,8 @@ from character_content.classes.base_classes.fighter_base import (
     FighterCustomStarterClassArgs,
 )
 from model.grants import Grants
-from core.definitions import FighterSubclass2014, Skill
+from rules.classes import FighterSubclass2014
+from rules.abilities import Skill
 from character_content.features.subclass_features_2014.fighter import (
     fighter_samurai_features,
 )

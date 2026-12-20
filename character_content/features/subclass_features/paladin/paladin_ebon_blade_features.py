@@ -1,5 +1,5 @@
-from core.definitions import DamageType
-from core.rules import MAX_ABILITY_MODIFIER
+from rules.damage import DamageType
+from rules.numbers import MAX_ABILITY_MODIFIER
 from model.content.feature import (
     Feature,
     FeatureUses,

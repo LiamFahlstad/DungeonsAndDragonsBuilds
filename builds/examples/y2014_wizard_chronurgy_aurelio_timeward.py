@@ -26,7 +26,7 @@ from character_content.classes.subclasses_2014.wizard_chronurgy import (
     WizardChronurgyLevel14,
     WizardChronurgyCustomStarterClassArgs,
 )
-from core.definitions import Ability, Skill
+from rules.abilities import Ability, Skill
 from character_content.features.character_feats import (
     backgrounds,
     general_feats,

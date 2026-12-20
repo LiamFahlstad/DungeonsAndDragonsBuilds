@@ -60,15 +60,12 @@ from character_content.features.subclass_features_2014.rogue import (
 from character_content.items import armor, weapons
 from character_content.items.weapons import WeaponProficiency
 from character_content.items.items.wondrous import BracersOfArchery, GauntletsOfStrength
-from core.definitions import (
-    Ability,
-    ArmorType,
-    CharacterClass,
-    DamageType,
-    DiceRollCondition,
-    Sense,
-    Skill,
-)
+from rules.abilities import Ability, Skill
+from rules.armor import ArmorType
+from rules.classes import CharacterClass
+from rules.damage import DamageType
+from rules.dice import DiceRollCondition
+from rules.creatures import Sense
 from run_character_creator import BuildSelector, ExampleSelector
 from model.content.effect import Effect
 from model.ledger.ledger_writer import LedgerWriter

@@ -39,7 +39,8 @@ from combat.fight.wild_shape import (
     leave_form,
     wild_shape_feature,
 )
-from core.definitions import Ability, CharacterClass, Skill
+from rules.abilities import Ability, Skill
+from rules.classes import CharacterClass
 from tests._combat_ui import answer_out_of_resources, make_ui, qapp
 from tests._snapshot_helpers import build
 

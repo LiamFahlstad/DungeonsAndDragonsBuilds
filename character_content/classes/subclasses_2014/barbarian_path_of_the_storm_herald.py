@@ -8,7 +8,8 @@ from character_content.classes.base_classes.barbarian_base import (
     BarbarianCustomStarterClassArgs,
 )
 from model.grants import Grants
-from core.definitions import BarbarianStormEnvironment, BarbarianSubclass2014, Skill
+from rules.classes import BarbarianStormEnvironment, BarbarianSubclass2014
+from rules.abilities import Skill
 from character_content.features.subclass_features_2014.barbarian import (
     barbarian_path_of_the_storm_herald_features,
 )

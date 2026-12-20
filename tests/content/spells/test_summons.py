@@ -15,7 +15,8 @@ from character_content.features.subclass_features_2014.ranger.ranger_drakewarden
     DRACONIC_ESSENCE_TYPES,
     DrakeCompanion,
 )
-from core.definitions import CharacterClass, DamageType
+from rules.classes import CharacterClass
+from rules.damage import DamageType
 from model.content.feature import Feature
 from model.content.summons import (
     OnZeroHp,

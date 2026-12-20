@@ -3,7 +3,7 @@ them, and what changed them, for its card. The stored values stay the ones
 without the modifiers, so they come back when the modifiers end. Qt-free.
 """
 
-from core.definitions import CreatureSize
+from rules.creatures import CreatureSize
 from model.content.combat_modifiers import HitPointMaximum, Size, Speed
 
 from .modifiers import counted_once

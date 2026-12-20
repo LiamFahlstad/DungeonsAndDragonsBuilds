@@ -9,9 +9,9 @@ from model.content.feature import (
 from character_content.features.class_features.druid.wild_shape_forms import (
     WildShapeBoost,
 )
-from core.definitions import CharacterClass
+from rules.classes import CharacterClass
 from model.content.combat_effect import CombatEffect
-from core.rules import MAX_ABILITY_MODIFIER
+from rules.numbers import MAX_ABILITY_MODIFIER
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Paragraph, Table
 

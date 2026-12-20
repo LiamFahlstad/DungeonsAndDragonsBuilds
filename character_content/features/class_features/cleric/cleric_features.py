@@ -14,7 +14,10 @@ from model.content.improvements import (
     GrantArmorTraining,
     GrantWeaponProficiency,
 )
-from core.definitions import Ability, CharacterClass, DamageType, Skill, ArmorType
+from rules.abilities import Ability, Skill
+from rules.classes import CharacterClass
+from rules.damage import DamageType
+from rules.armor import ArmorType
 from model.content.combat_modifiers import EndEvent, EndsWhen
 from model.content.combat_effect import (
     CombatCondition,

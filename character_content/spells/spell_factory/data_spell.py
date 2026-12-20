@@ -2,7 +2,7 @@ import dataclasses
 import re
 from typing import Any, Optional
 
-import core.definitions as Definitions
+from rules.abilities import Ability
 from model.content.spell import Spell
 from model.content.spell_fields import CastingTime, Components
 
@@ -33,7 +33,7 @@ class DataSpell(Spell):
     def __init__(
         self,
         spell_data: dict[str, Any],
-        spell_casting_ability: Optional[Definitions.Ability] = None,
+        spell_casting_ability: Optional[Ability] = None,
         additional_ruling: Optional[str] = None,
         grant_source: Optional[str] = None,
     ):

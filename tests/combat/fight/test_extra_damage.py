@@ -45,8 +45,9 @@ from combat.fight.saves import (
 from combat.effects.active_effects import find_effect, give_modifiers, note_origin
 from combat.effects.hits import ExtraDamage, HitPlan, hit_extras, hit_plan
 from combat.fight.encounter_log import PUBLIC_KEY
-from core.definitions import Ability, DamageType
-from core.dice import Dice
+from rules.abilities import Ability
+from rules.damage import DamageType
+from rules.dice import Dice
 from model.content.combat_modifiers import (
     AttackKind,
     ExtraDamageFrom,

@@ -1,5 +1,6 @@
-from core.definitions import CreatureSize, DamageType, Sense
-from core.dice import Dice
+from rules.creatures import CreatureSize, Sense
+from rules.damage import DamageType
+from rules.dice import Dice
 from model.content.combat_effect import CombatEffect
 from model.content.combat_modifiers import Movement
 from model.content.combat_triggers import CombatTrigger, TriggerEvent

@@ -1,6 +1,7 @@
 from typing import Optional
 
-from core.definitions import Ability, CharacterClass, Skill
+from rules.abilities import Ability, Skill
+from rules.classes import CharacterClass
 from model.content.feature import (
     FeatureUses,
     Feature,

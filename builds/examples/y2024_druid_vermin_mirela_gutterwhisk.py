@@ -31,7 +31,7 @@ from character_content.classes.subclasses_2024.druid_vermin import (
     DruidVerminLevel14,
 )
 from combat.monsters.cr_0.monsters import GiantBadger, GiantRat, Rat, Spider
-from core.definitions import Ability, Skill
+from rules.abilities import Ability, Skill
 from character_content.features.character_feats import (
     backgrounds,
     general_feats,

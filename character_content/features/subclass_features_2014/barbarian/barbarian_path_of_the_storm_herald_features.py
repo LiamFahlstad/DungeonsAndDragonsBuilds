@@ -1,8 +1,6 @@
-import core.definitions as Definitions
-from core.definitions import (
-    CharacterClass,
-    Ability,
-)
+from rules.classes import BarbarianStormEnvironment, CharacterClass
+from rules.damage import DamageType
+from rules.abilities import Ability
 from model.content.feature import (
     Feature,
     FeatureActivation,
@@ -14,12 +12,12 @@ from model.content.improvements import DamageResistance
 from model.ledger.ledger_writer import LedgerWriter
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Option, Paragraph, dc_formula
-from core.rules import save_dc
+from rules.numbers import save_dc
 
 _STORM_SOUL_RESISTANCE = {
-    Definitions.BarbarianStormEnvironment.DESERT: Definitions.DamageType.FIRE,
-    Definitions.BarbarianStormEnvironment.SEA: Definitions.DamageType.LIGHTNING,
-    Definitions.BarbarianStormEnvironment.TUNDRA: Definitions.DamageType.COLD,
+    BarbarianStormEnvironment.DESERT: DamageType.FIRE,
+    BarbarianStormEnvironment.SEA: DamageType.LIGHTNING,
+    BarbarianStormEnvironment.TUNDRA: DamageType.COLD,
 }
 
 
@@ -58,7 +56,7 @@ STORM_AURA_SEA_DICE = FeatureDice(
 
 
 class StormAura(Feature):
-    def __init__(self, environment: Definitions.BarbarianStormEnvironment):
+    def __init__(self, environment: BarbarianStormEnvironment):
         super().__init__(
             name="Storm Aura",
             origin="Path Of The Storm Herald Barbarian Level 3",
@@ -161,7 +159,7 @@ class StormAura(Feature):
 
 
 class StormSoul(Feature):
-    def __init__(self, environment: Definitions.BarbarianStormEnvironment):
+    def __init__(self, environment: BarbarianStormEnvironment):
         super().__init__(
             name="Storm Soul",
             origin="Path Of The Storm Herald Barbarian Level 6",
@@ -268,7 +266,7 @@ class ShieldingStorm(Feature):
 
 
 class RagingStorm(Feature):
-    def __init__(self, environment: Definitions.BarbarianStormEnvironment):
+    def __init__(self, environment: BarbarianStormEnvironment):
         super().__init__(
             name="Raging Storm",
             origin="Path Of The Storm Herald Barbarian Level 14",

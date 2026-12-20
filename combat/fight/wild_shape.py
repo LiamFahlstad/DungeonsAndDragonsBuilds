@@ -37,8 +37,8 @@ from character_content.features.subclass_features.druid.druid_moon_features impo
     ImprovedCircleForms,
 )
 from combat.effects.active_effects import FEATURE, describe
-from core.definitions import Ability, Skill
-from core.rules import ability_modifier
+from rules.abilities import Ability, Skill
+from rules.numbers import ability_modifier
 from model.character import Character
 from model.content.class_spell import ClassSpell
 from model.creatures.combatants import CreatureForm, ExtendedCombatantData

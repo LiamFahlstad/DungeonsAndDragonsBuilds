@@ -1,1 +1,84 @@
-{"steps": {}, "done": []}
+{
+  "steps": {
+    "3a": {
+      "moves": {
+        "core": "rules",
+        "core/rules.py": "rules/numbers.py",
+        "core/spellcasting_rules.py": "rules/spellcasting.py",
+        "core/wording.py": "utils/wording.py"
+      },
+      "names": {
+        "core/definitions.py": {
+          "enum_text": "utils/wording.py",
+          "ARTIFICER_HIT_DIE": "rules/classes.py",
+          "BARBARIAN_HIT_DIE": "rules/classes.py",
+          "BARD_HIT_DIE": "rules/classes.py",
+          "CLERIC_HIT_DIE": "rules/classes.py",
+          "DRUID_HIT_DIE": "rules/classes.py",
+          "FIGHTER_HIT_DIE": "rules/classes.py",
+          "MONK_HIT_DIE": "rules/classes.py",
+          "PALADIN_HIT_DIE": "rules/classes.py",
+          "PSION_HIT_DIE": "rules/classes.py",
+          "RANGER_HIT_DIE": "rules/classes.py",
+          "ROGUE_HIT_DIE": "rules/classes.py",
+          "SORCERER_HIT_DIE": "rules/classes.py",
+          "WARLOCK_HIT_DIE": "rules/classes.py",
+          "WIZARD_HIT_DIE": "rules/classes.py",
+          "CharacterClass": "rules/classes.py",
+          "Species": "rules/species.py",
+          "Sourcebook": "rules/sourcebooks.py",
+          "Ability": "rules/abilities.py",
+          "Skill": "rules/abilities.py",
+          "HomeBrewSkill": "rules/abilities.py",
+          "SkillConfig": "rules/abilities.py",
+          "DiceRollCondition": "rules/dice.py",
+          "combine_roll_conditions": "rules/dice.py",
+          "Subclass": "rules/classes.py",
+          "ArtificerSubclass": "rules/classes.py",
+          "PaladinSubclass": "rules/classes.py",
+          "PaladinSubclass2014": "rules/classes.py",
+          "PaladinEbonBladeRune": "rules/classes.py",
+          "ClericSubclass": "rules/classes.py",
+          "ClericSubclass2014": "rules/classes.py",
+          "RogueSubclass": "rules/classes.py",
+          "RogueSubclass2014": "rules/classes.py",
+          "BardSubclass": "rules/classes.py",
+          "BardSubclass2014": "rules/classes.py",
+          "DruidSubclass": "rules/classes.py",
+          "DruidSubclass2014": "rules/classes.py",
+          "DruidLandType": "rules/classes.py",
+          "WizardSubclass": "rules/classes.py",
+          "WizardSubclass2014": "rules/classes.py",
+          "SorcererSubclass": "rules/classes.py",
+          "SorcererSubclass2014": "rules/classes.py",
+          "WarlockSubclass": "rules/classes.py",
+          "WarlockSubclass2014": "rules/classes.py",
+          "WarlockGenieKind": "rules/classes.py",
+          "WarlockVestigeType": "rules/classes.py",
+          "WarlockVestigeDomain": "rules/classes.py",
+          "FighterSubclass": "rules/classes.py",
+          "FighterSubclass2014": "rules/classes.py",
+          "RangerSubclass": "rules/classes.py",
+          "RangerSubclass2014": "rules/classes.py",
+          "MonkSubclass": "rules/classes.py",
+          "MonkSubclass2014": "rules/classes.py",
+          "BarbarianSubclass": "rules/classes.py",
+          "BarbarianSubclass2014": "rules/classes.py",
+          "BarbarianStormEnvironment": "rules/classes.py",
+          "CreatureSize": "rules/creatures.py",
+          "DamageType": "rules/damage.py",
+          "get_damage_type_color": "rules/damage.py",
+          "ArmorType": "rules/armor.py",
+          "Language": "rules/creatures.py",
+          "Sense": "rules/creatures.py",
+          "Condition": "rules/conditions.py",
+          "Die": "rules/dice.py",
+          "DAMAGE_TYPE_COLORS": "rules/damage.py"
+        }
+      }
+    }
+  },
+  "done": [
+    "3a"
+  ]
+}

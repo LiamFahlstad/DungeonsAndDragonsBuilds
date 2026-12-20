@@ -36,13 +36,10 @@ from character_content.features.subclass_features_2014.cleric import (
 from character_content.items import armor as armor_types, weapons as weapon_types
 from character_content.items.weapons import WeaponProficiency
 from character_content.tool_proficiencies import proficiencies as Tools
-from core.definitions import (
-    Ability,
-    ArmorType,
-    CharacterClass,
-    DiceRollCondition,
-    Skill,
-)
+from rules.abilities import Ability, Skill
+from rules.armor import ArmorType
+from rules.classes import CharacterClass
+from rules.dice import DiceRollCondition
 from run_character_creator import BuildSelector, ExampleSelector
 from presentation.character_sheet_writers import HtmlCharacterSheetWriter
 from model.character import Character

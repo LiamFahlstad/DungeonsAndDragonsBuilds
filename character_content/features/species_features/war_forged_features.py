@@ -1,4 +1,6 @@
-from core.definitions import CreatureSize, DamageType, Skill
+from rules.creatures import CreatureSize
+from rules.damage import DamageType
+from rules.abilities import Skill
 from model.content.feature import Feature
 from model.content.improvements import (
     ArmorClassBonus,

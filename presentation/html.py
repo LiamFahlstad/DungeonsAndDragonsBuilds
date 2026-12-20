@@ -4,8 +4,10 @@ import re
 from collections.abc import Iterable
 from typing import Optional, TextIO
 
-from core.definitions import Condition, DAMAGE_TYPE_COLORS, DiceRollCondition
-from core.rules import MAX_EXHAUSTION_LEVEL
+from rules.conditions import Condition
+from rules.damage import DAMAGE_TYPE_COLORS
+from rules.dice import DiceRollCondition
+from rules.numbers import MAX_EXHAUSTION_LEVEL
 
 _DAMAGE_TYPE_PATTERN = re.compile(
     r"\b(" + "|".join(re.escape(name) for name in DAMAGE_TYPE_COLORS) + r")\b",

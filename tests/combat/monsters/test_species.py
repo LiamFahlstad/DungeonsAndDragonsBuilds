@@ -18,8 +18,9 @@ from combat.monsters.cr_3.monsters_homebrew import SerCaldusTheVowOfSilence
 from combat.monsters.cr_4.monsters_homebrew import VoldWarlordOfTheBlackTongues
 from combat.monsters.cr_5.monsters_homebrew import HaragrimCR5
 from combat.monsters.cr_7.monsters_homebrew import HaraldCursed
-from core.definitions import DamageType, Species
-from core.dice import Dice
+from rules.damage import DamageType
+from rules.species import Species
+from rules.dice import Dice
 from model.content.combat_effect import CombatHitPoints
 from model.content.combat_triggers import TriggerEvent
 from model.creatures.combatants import DamageTypeEntry, ExtendedCombatantData

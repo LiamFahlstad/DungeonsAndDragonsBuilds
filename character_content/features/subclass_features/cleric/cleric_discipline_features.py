@@ -1,4 +1,5 @@
-from core.definitions import Ability, DamageType
+from rules.abilities import Ability
+from rules.damage import DamageType
 from model.content.combat_effect import CombatDamage, CombatEffect, EffectRoll
 from model.content.feature import (
     Feature,
@@ -8,8 +9,7 @@ from model.content.feature import (
 )
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Paragraph, Table
-from core.dice import Dice
-from core.definitions import Die
+from rules.dice import Dice, Die
 
 
 class DisciplineDomainSpells(Feature):

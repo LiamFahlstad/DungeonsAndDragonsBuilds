@@ -1,25 +1,18 @@
 """
-Tests for core/definitions.py - enums and constants for D&D mechanics.
+Tests for the rules/ enums and constants for D&D mechanics (abilities, classes,
+species, sourcebooks).
 """
 
 import inspect
 import re
 from enum import Enum
 
-import core.definitions as Definitions
-from core.definitions import (
-    Ability,
-    BardSubclass,
-    BardSubclass2014,
-    Skill,
-    CharacterClass,
-    Species,
-    SkillConfig,
-    HomeBrewSkill,
-    Sourcebook,
-    Subclass,
-)
-from core.rules import MAX_ABILITY_MODIFIER, MAX_PROFICIENCY_BONUS
+import rules.classes
+from rules.abilities import Ability, Skill, SkillConfig, HomeBrewSkill
+from rules.classes import BardSubclass, BardSubclass2014, CharacterClass, Subclass
+from rules.species import Species
+from rules.sourcebooks import Sourcebook
+from rules.numbers import MAX_ABILITY_MODIFIER, MAX_PROFICIENCY_BONUS
 
 
 class TestAbilityEnum:
@@ -179,7 +172,7 @@ class TestSubclassSource:
     def test_every_subclass_enum_is_a_subclass_with_a_source(self):
         subclass_enums = [
             enum
-            for name, enum in inspect.getmembers(Definitions, inspect.isclass)
+            for name, enum in inspect.getmembers(rules.classes, inspect.isclass)
             if issubclass(enum, Enum) and re.fullmatch(r"\w+Subclass(2014)?", name)
         ]
         assert len(subclass_enums) == 25  # 13 classes, all but Artificer twice

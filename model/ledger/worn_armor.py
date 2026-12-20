@@ -2,7 +2,7 @@ from typing import Optional
 
 import attr
 
-from core.definitions import ArmorType
+from rules.armor import ArmorType
 
 
 @attr.s(frozen=True, auto_attribs=True)

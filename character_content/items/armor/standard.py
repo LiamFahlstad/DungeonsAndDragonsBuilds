@@ -1,5 +1,5 @@
-import core.definitions as Definitions
-from core.definitions import Ability
+from rules.armor import ArmorType
+from rules.abilities import Ability
 
 from model.content.armor import AbstractArmor
 
@@ -14,7 +14,7 @@ class PaddedArmor(AbstractArmor):
         self.stealth_disadvantage = True
         self.weight = 8
         self.value = 5
-        self.armor_type = Definitions.ArmorType.LIGHT
+        self.armor_type = ArmorType.LIGHT
 
 
 class LeatherArmor(AbstractArmor):
@@ -26,7 +26,7 @@ class LeatherArmor(AbstractArmor):
         self.ac_ability = Ability.DEXTERITY
         self.weight = 10
         self.value = 10
-        self.armor_type = Definitions.ArmorType.LIGHT
+        self.armor_type = ArmorType.LIGHT
 
 
 class StuddedLeatherArmor(AbstractArmor):
@@ -38,7 +38,7 @@ class StuddedLeatherArmor(AbstractArmor):
         self.ac_ability = Ability.DEXTERITY
         self.weight = 13
         self.value = 45
-        self.armor_type = Definitions.ArmorType.LIGHT
+        self.armor_type = ArmorType.LIGHT
 
 
 class HideArmor(AbstractArmor):
@@ -50,7 +50,7 @@ class HideArmor(AbstractArmor):
         self.ac_ability = Ability.DEXTERITY
         self.weight = 12
         self.value = 10
-        self.armor_type = Definitions.ArmorType.MEDIUM
+        self.armor_type = ArmorType.MEDIUM
 
 
 class ChainShirtArmor(AbstractArmor):
@@ -62,7 +62,7 @@ class ChainShirtArmor(AbstractArmor):
         self.ac_ability = Ability.DEXTERITY
         self.weight = 20
         self.value = 50
-        self.armor_type = Definitions.ArmorType.MEDIUM
+        self.armor_type = ArmorType.MEDIUM
 
 
 class ScaleMailArmor(AbstractArmor):
@@ -75,7 +75,7 @@ class ScaleMailArmor(AbstractArmor):
         self.stealth_disadvantage = True
         self.weight = 45
         self.value = 50
-        self.armor_type = Definitions.ArmorType.MEDIUM
+        self.armor_type = ArmorType.MEDIUM
 
 
 class BreastplateArmor(AbstractArmor):
@@ -87,7 +87,7 @@ class BreastplateArmor(AbstractArmor):
         self.ac_ability = Ability.DEXTERITY
         self.weight = 20
         self.value = 400
-        self.armor_type = Definitions.ArmorType.MEDIUM
+        self.armor_type = ArmorType.MEDIUM
 
 
 class HalfPlateArmor(AbstractArmor):
@@ -100,7 +100,7 @@ class HalfPlateArmor(AbstractArmor):
         self.stealth_disadvantage = True
         self.weight = 40
         self.value = 750
-        self.armor_type = Definitions.ArmorType.MEDIUM
+        self.armor_type = ArmorType.MEDIUM
 
 
 class RingMailArmor(AbstractArmor):
@@ -113,7 +113,7 @@ class RingMailArmor(AbstractArmor):
         self.stealth_disadvantage = True
         self.weight = 40
         self.value = 30
-        self.armor_type = Definitions.ArmorType.HEAVY
+        self.armor_type = ArmorType.HEAVY
 
 
 class ChainMailArmor(AbstractArmor):
@@ -127,7 +127,7 @@ class ChainMailArmor(AbstractArmor):
         self.stealth_disadvantage = True
         self.weight = 55
         self.value = 75
-        self.armor_type = Definitions.ArmorType.HEAVY
+        self.armor_type = ArmorType.HEAVY
 
 
 class SplintArmor(AbstractArmor):
@@ -141,7 +141,7 @@ class SplintArmor(AbstractArmor):
         self.stealth_disadvantage = True
         self.weight = 60
         self.value = 200
-        self.armor_type = Definitions.ArmorType.HEAVY
+        self.armor_type = ArmorType.HEAVY
 
 
 class PlateArmor(AbstractArmor):
@@ -155,7 +155,7 @@ class PlateArmor(AbstractArmor):
         self.stealth_disadvantage = True
         self.weight = 65
         self.value = 1500
-        self.armor_type = Definitions.ArmorType.HEAVY
+        self.armor_type = ArmorType.HEAVY
 
 
 class ShieldArmor(AbstractArmor):
@@ -169,4 +169,4 @@ class ShieldArmor(AbstractArmor):
         self.ac_bonus = 2
         self.weight = 6
         self.value = 10
-        self.armor_type = Definitions.ArmorType.SHIELD
+        self.armor_type = ArmorType.SHIELD

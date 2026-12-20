@@ -1,9 +1,10 @@
-from core.definitions import Ability, CreatureSize, Sense
+from rules.abilities import Ability
+from rules.creatures import CreatureSize, Sense
 from model.content.combat_modifiers import D20Mode, D20Test, Modifier, RollMode
 from model.content.feature import Feature, FeatureUses, RegainedOn, FeatureTarget
 from model.content.improvements import SavingThrowAdvantage, GrantSense
 from model.ledger.ledger_writer import LedgerWriter
-from core.rules import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
+from rules.numbers import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Paragraph
 

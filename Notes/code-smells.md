@@ -553,18 +553,18 @@ Fix: an ability_modifier_of(char, ability) next to save_modifier in combat/fight
 - **Status:** fixed · 2026-12-14 · 3f82aafe
 - **Kind:** duplication
 - **Area:** character-engine-dev
-- **Where:** `model/content/weapon_mastery_effects.py:135`, `model/content/unarmed_strike_effects.py:66`, `core/rules.py:103`
+- **Where:** `model/content/weapon_mastery_effects.py:135`, `model/content/unarmed_strike_effects.py:66`, `rules/numbers.py:103`
 
-What: core/rules.py has SPELL_SAVE_DC_BASE = 8 and the Spellcasting ledger uses it, but every other save DC is spelled out: Topple's `dc=8 + modifier + character.get_proficiency_bonus()`, unarmed_strike_dc's `8 + weapon.attack_ability_modifier(character) + character.get_proficiency_bonus()` (the same formula twice in model/content), and about 40 more `8 + ... + proficiency_bonus` in CharacterContent (27 files: feats, maneuvers, species breath weapons, subclass features).
+What: rules/numbers.py has SPELL_SAVE_DC_BASE = 8 and the Spellcasting ledger uses it, but every other save DC is spelled out: Topple's `dc=8 + modifier + character.get_proficiency_bonus()`, unarmed_strike_dc's `8 + weapon.attack_ability_modifier(character) + character.get_proficiency_bonus()` (the same formula twice in model/content), and about 40 more `8 + ... + proficiency_bonus` in CharacterContent (27 files: feats, maneuvers, species breath weapons, subclass features).
 
 Why fragile: the house rule is 'core/rules constants instead of magic numbers', and the formula is one rule written 40 ways. A rule change (a homebrew DC bonus, an item that raises all your save DCs as some do for spell DCs) has to find every copy; the ones missed keep the old DC on the sheet and in the combat picker with nothing to flag them.
 
-Fix: `def save_dc(modifier: int, proficiency_bonus: int) -> int: return SAVE_DC_BASE + modifier + proficiency_bonus` in core/rules.py (rename the constant SAVE_DC_BASE, keep SPELL_SAVE_DC_BASE as an alias if wanted), used by Topple and unarmed_strike_dc first; the CharacterContent copies can move over in one mechanical pass checked by the build snapshots (no output change).
+Fix: `def save_dc(modifier: int, proficiency_bonus: int) -> int: return SAVE_DC_BASE + modifier + proficiency_bonus` in rules/numbers.py (rename the constant SAVE_DC_BASE, keep SPELL_SAVE_DC_BASE as an alias if wanted), used by Topple and unarmed_strike_dc first; the CharacterContent copies can move over in one mechanical pass checked by the build snapshots (no output change).
 
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-14 main-session: marked in-progress
-- 2026-12-14 main-session: marked fixed; core/rules.py has save_dc(ability_modifier, proficiency_bonus), and SPELL_SAVE_DC_BASE is renamed SAVE_DC_BASE (5 users). The 38 hand-written formulas in 25 files (CharacterContent, Topple, unarmed_strike_dc) call save_dc. Elements' 'dc = 8 + attack_bonus' and FeatureText.dc_formula's text use SAVE_DC_BASE. Rules text as written still says '8 + ...'. Snapshots are unchanged.
+- 2026-12-14 main-session: marked fixed; rules/numbers.py has save_dc(ability_modifier, proficiency_bonus), and SPELL_SAVE_DC_BASE is renamed SAVE_DC_BASE (5 users). The 38 hand-written formulas in 25 files (CharacterContent, Topple, unarmed_strike_dc) call save_dc. Elements' 'dc = 8 + attack_bonus' and FeatureText.dc_formula's text use SAVE_DC_BASE. Rules text as written still says '8 + ...'. Snapshots are unchanged.
 - 2026-12-14 main-session: marked fixed in 3f82aafe
 
 ### CS-018 · The sheet writer unpacks the character into 20 locals and passes them positionally to page writers with up to 23 parameters
@@ -623,7 +623,7 @@ Fix: Presentation helpers `hit_table_html(rows: list[tuple[str, list[float]]], a
 - **Status:** fixed · 2026-12-05 · uncommitted
 - **Kind:** other
 - **Area:** character-engine-dev
-- **Where:** `core/spellcasting_rules.py:152`, `core/spellcasting_rules.py:164`, `core/spellcasting_rules.py:107`, `core/spellcasting_rules.py:101`
+- **Where:** `rules/spellcasting.py:152`, `rules/spellcasting.py:164`, `rules/spellcasting.py:107`, `rules/spellcasting.py:101`
 
 What: calculate_spell_slots reads _WARLOCK_SLOTS[warlock_level - 1] and _THIRD_CASTER_SLOTS[third_caster_level - 1] with `level_per_class.get(cls, 0)`, so a registered caster with no levels indexes [-1], the level-20 row. calculate_slot_progression avoids it by filtering casters first (its comment explains the trap), but calculate_spell_slots itself, called directly by the Spellcasting ledger, has no guard; get_spell_slots_for_level does check 1..20. The half-caster rounding `(level + 1) // 2` is written in both get_spell_slots_for_level and _compute_effective_caster_level, whose parameters are bare dicts.
 
@@ -764,7 +764,7 @@ Fix: one table next to the others, e.g. `CLASS_SPELLCASTING: dict[CharacterClass
 
 **History**
 - 2026-12-05 code-smell-hunter: found
-- 2026-12-14 main-session: marked fixed; core/spellcasting_rules.py holds CLASS_SPELLCASTING_ABILITY and CLASS_CASTER_TYPES. ClassBuilder._grant_spellcasting reads them for both the starter and multiclass builders. caster_type stays a parameter only for a subclass's own (Eldritch Knight, Mystic Arts, Arcane Trickster). The 12 redundant self.subclass lines are deleted. Snapshots are unchanged. Side effect: a non-casting Monk multiclass no longer sets the spellcasting ability to WIS (it did before; no build hits it).
+- 2026-12-14 main-session: marked fixed; rules/spellcasting.py holds CLASS_SPELLCASTING_ABILITY and CLASS_CASTER_TYPES. ClassBuilder._grant_spellcasting reads them for both the starter and multiclass builders. caster_type stays a parameter only for a subclass's own (Eldritch Knight, Mystic Arts, Arcane Trickster). The 12 redundant self.subclass lines are deleted. Snapshots are unchanged. Side effect: a non-casting Monk multiclass no longer sets the spellcasting ability to WIS (it did before; no build hits it).
 - 2026-12-14 main-session: marked fixed in fe8e51b9
 
 ### CS-042 · RunCombatSimulator's main block holds the encounter-difficulty report, including an ally-XP rule EncounterDifficulty doesn't know

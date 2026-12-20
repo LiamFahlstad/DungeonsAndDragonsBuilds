@@ -136,7 +136,7 @@ def granted_spells(self) -> list[FeatureSpell]:   # from model.spells import Fea
 - `attrs` dataclasses, standard Python only — no external dependencies beyond `attrs`.
 - Before implementing a new mechanic, read **one** existing analogous file — no more.
 - All feats with ability score increases take an explicit `ability: Ability` parameter with validation.
-- Shared rules numbers come from `core/rules.py` (`MAX_LEVEL`, `ALL_LEVELS`, `MAX_ABILITY_SCORE`, `MAX_PROFICIENCY_BONUS`, `MAX_ABILITY_MODIFIER`, `ability_modifier()`, ...) - never write `20`, `range(1, 21)` or `(score - 10) // 2`. A number that is one feature's own rule ("+2 to Strength", "maximum of 25") stays in the feature.
+- Shared rules numbers come from `rules/numbers.py` (`MAX_LEVEL`, `ALL_LEVELS`, `MAX_ABILITY_SCORE`, `MAX_PROFICIENCY_BONUS`, `MAX_ABILITY_MODIFIER`, `ability_modifier()`, ...) - never write `20`, `range(1, 21)` or `(score - 10) // 2`. A number that is one feature's own rule ("+2 to Strength", "maximum of 25") stays in the feature.
 - A feature that grants a proficiency (skill, save, weapon, armor, tool) does it in its own `apply()`, so text and mechanics stay together; builders only `add_feature()` it.
 
 ## Running
@@ -144,11 +144,11 @@ def granted_spells(self) -> list[FeatureSpell]:   # from model.spells import Fea
 ```bash
 python run_character_creator.py                          # all builds
 python -c "
-import core.definitions as Definitions
+from rules.abilities import SkillConfig
 from builds.characters.y2024_fighter_champion_osric_ironheart import Y2024FighterChampionOsricIronheartCharacterBuilder
 from presentation.character_sheet_writers import HtmlCharacterSheetWriter
-HtmlCharacterSheetWriter().write_character_sheet(Y2024FighterChampionOsricIronheartCharacterBuilder().build(), skill_config=Definitions.SkillConfig.DEFAULT)
+HtmlCharacterSheetWriter().write_character_sheet(Y2024FighterChampionOsricIronheartCharacterBuilder().build(), skill_config=SkillConfig.DEFAULT)
 "
 ```
 
-`Definitions.SkillConfig.DEFAULT` — standard 5e. `Definitions.SkillConfig.HOMEBREW` — condensed skills.
+`SkillConfig.DEFAULT` — standard 5e. `SkillConfig.HOMEBREW` — condensed skills.

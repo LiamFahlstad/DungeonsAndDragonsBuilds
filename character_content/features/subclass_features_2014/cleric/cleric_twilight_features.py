@@ -1,4 +1,4 @@
-import core.definitions as Definitions
+from rules.creatures import Sense
 from model.content.feature import (
     Feature,
     FeatureUses,
@@ -15,9 +15,10 @@ from model.content.improvements import (
     GrantWeaponProficiency,
 )
 from character_content.items.weapons import WeaponProficiency
-from core.definitions import ArmorType, CharacterClass
+from rules.armor import ArmorType
+from rules.classes import CharacterClass
 from model.ledger.ledger_writer import LedgerWriter
-from core.rules import MAX_PROFICIENCY_BONUS, levels_gained, proficiency_bonus
+from rules.numbers import MAX_PROFICIENCY_BONUS, levels_gained, proficiency_bonus
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Option, Paragraph, Table
 
@@ -99,7 +100,7 @@ class EyesOfNight(Feature):
         )
         # "You have darkvision out to a range of 300 feet." (sharing it is
         # the activated part)
-        self._darkvision = GrantSense(Definitions.Sense.DARKVISION, 300)
+        self._darkvision = GrantSense(Sense.DARKVISION, 300)
 
     def apply(self, ledger_writer: LedgerWriter):
         self._darkvision.apply(ledger_writer)

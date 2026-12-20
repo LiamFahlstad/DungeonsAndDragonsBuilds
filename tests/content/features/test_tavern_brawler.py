@@ -15,8 +15,9 @@ import pytest
 from character_content.features.character_feats.origin_feats import TavernBrawler
 from character_content.features.class_features.monk.monk_features import MartialArts
 from character_content.items import weapons
-from core.definitions import Ability, CharacterClass
-from core.weapons import WeaponDamageRolls
+from rules.abilities import Ability
+from rules.classes import CharacterClass
+from rules.weapons import WeaponDamageRolls
 from model.character import Character
 
 

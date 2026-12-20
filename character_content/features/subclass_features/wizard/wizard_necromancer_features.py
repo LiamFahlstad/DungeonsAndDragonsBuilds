@@ -1,4 +1,5 @@
-from core.definitions import CharacterClass, DamageType
+from rules.classes import CharacterClass
+from rules.damage import DamageType
 from model.content.combat_effect import CombatEffect, CombatHitPoints
 from model.content.combat_triggers import CombatTrigger, TriggerEvent
 from model.content.feature import (
@@ -14,7 +15,7 @@ from model.ledger.ledger_writer import LedgerWriter
 from model.spells import FeatureSpell
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Option, Paragraph, Table
-from core.dice import Dice
+from rules.dice import Dice
 from character_content.spells import spell_classes as Spells
 
 

@@ -5,7 +5,7 @@ ExtendedCombatantData, MonsterAbility, ...) lives in model/creatures/."""
 
 from enum import Enum, StrEnum
 
-from core.definitions import Condition
+from rules.conditions import Condition
 
 
 class Phase(StrEnum):

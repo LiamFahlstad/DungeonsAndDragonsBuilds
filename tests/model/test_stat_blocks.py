@@ -6,12 +6,9 @@ from typing import Any
 
 import pytest
 
-from core.definitions import (
-    Ability,
-    Skill,
-    CharacterClass,
-    DiceRollCondition,
-)
+from rules.abilities import Ability, Skill
+from rules.classes import CharacterClass
+from rules.dice import DiceRollCondition
 from model.ledger.ability_increases import AbilityIncreases
 from model.ability_scores import (
     AbilityScores,

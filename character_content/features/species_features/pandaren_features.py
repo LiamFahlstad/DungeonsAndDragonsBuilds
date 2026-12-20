@@ -1,4 +1,4 @@
-from core.definitions import CreatureSize, Sense
+from rules.creatures import CreatureSize, Sense
 from model.content.feature import Feature
 from model.content.improvements import GrantSense
 from model.ledger.ledger_writer import LedgerWriter

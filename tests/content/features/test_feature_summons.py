@@ -29,7 +29,10 @@ from character_content.features.subclass_features_2014.druid.druid_wildfire_feat
 from character_content.features.subclass_features_2014.fighter.fighter_echo_knight_features import (
     ManifestEcho,
 )
-from core.definitions import Ability, CharacterClass, Condition, DamageType
+from rules.abilities import Ability
+from rules.classes import CharacterClass
+from rules.conditions import Condition
+from rules.damage import DamageType
 from model.content.feature import Feature
 from model.content.summons import (
     OnZeroHp,

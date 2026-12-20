@@ -1,5 +1,4 @@
-import core.definitions as Definitions
-from core.definitions import CharacterClass
+from rules.classes import CharacterClass
 from model.content.feature import (
     Feature,
     FeatureUses,
@@ -8,7 +7,7 @@ from model.content.feature import (
     RegainedOn,
     FeatureTarget,
 )
-from core.rules import MAX_ABILITY_MODIFIER, levels_gained
+from rules.numbers import MAX_ABILITY_MODIFIER, levels_gained
 from model.view import CharacterView
 from model.content.feature_text import (
     Block,
@@ -69,7 +68,7 @@ class BalmOfTheSummerCourt(Feature):
         return FeatureTarget.ALLY
 
     def number_of_uses(self, character: CharacterView) -> int:
-        return character.get_class_level(Definitions.CharacterClass.DRUID)
+        return character.get_class_level(CharacterClass.DRUID)
 
 
 class HearthOfMoonlightAndShadow(Feature):

@@ -39,7 +39,7 @@ from combat.fight.summoning import is_out
 from combat.fight.attack_rolls import armor_in_use, known_ac_text
 from combat.effects.ability_scores import ability_modifier_of
 from combat.fight.saves import save_modifier
-from core.definitions import Ability
+from rules.abilities import Ability
 from .cards_mixin import _hp_chunk_color
 from .dialogs_mixin import (
     _MONSTER_ABILITY_SECTIONS,

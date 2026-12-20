@@ -25,11 +25,21 @@ from __future__ import annotations
 import functools
 from typing import Callable, Iterator, Optional, Sequence, TypeVar
 
-import core.definitions as Definitions
-from core.definitions import Ability, CharacterClass, Skill
-from core.rules import MAX_ATTUNED_ITEMS, MAX_LEVEL, ability_modifier, proficiency_bonus
-from core.spellcasting_rules import SlotProgression
-from core.weapons import WeaponDamageRolls, WeaponProficiency, WeaponTraits
+from rules.dice import DiceRollCondition
+from rules.damage import DamageType
+from rules.conditions import Condition
+from rules.armor import ArmorType
+from rules.creatures import CreatureSize, Language, Sense
+from rules.abilities import Ability, Skill
+from rules.classes import CharacterClass
+from rules.numbers import (
+    MAX_ATTUNED_ITEMS,
+    MAX_LEVEL,
+    ability_modifier,
+    proficiency_bonus,
+)
+from rules.spellcasting import SlotProgression
+from rules.weapons import WeaponDamageRolls, WeaponProficiency, WeaponTraits
 from model.ability_scores import AbilityScores
 from model.character_sources import CharacterSources
 from model.class_levels import ClassLevels
@@ -112,7 +122,7 @@ class Character:
         return _required(self._sources.base_speed, "speed")
 
     @property
-    def size(self) -> Definitions.CreatureSize:
+    def size(self) -> CreatureSize:
         return _required(self._sources.size, "size")
 
     @property
@@ -480,7 +490,7 @@ class Character:
         return self._ledger.worn_armor.is_wearing_armor
 
     @property
-    def worn_armor_type(self) -> Optional[Definitions.ArmorType]:
+    def worn_armor_type(self) -> Optional[ArmorType]:
         """The worn body armor's type (None without body armor)."""
         return self._ledger.worn_armor.body_armor_type
 
@@ -515,7 +525,7 @@ class Character:
         return self._ledger.spellcasting.slot_progression(class_path)
 
     @property
-    def initiative_roll_condition(self) -> Definitions.DiceRollCondition:
+    def initiative_roll_condition(self) -> DiceRollCondition:
         return self._ledger.initiative.roll_condition(self)
 
     # -- Armor training (2024 PHB) - see Ledger ---------------------------------
@@ -630,12 +640,10 @@ class Character:
     def has_advantage_in_saving_throw(self, ability: Ability) -> bool:
         return self._ledger.saving_throws.is_advantaged(ability)
 
-    def get_saving_throw_roll_condition(
-        self, ability: Ability
-    ) -> Definitions.DiceRollCondition:
+    def get_saving_throw_roll_condition(self, ability: Ability) -> DiceRollCondition:
         return self._ledger.saving_throws.roll_condition(ability, self)
 
-    def get_skill_roll_condition(self, skill: Skill) -> Definitions.DiceRollCondition:
+    def get_skill_roll_condition(self, skill: Skill) -> DiceRollCondition:
         return self._ledger.skills.roll_condition(skill, self)
 
     def get_skill_roll_condition_reasons(self, skill: Skill) -> list[str]:
@@ -675,58 +683,52 @@ class Character:
     def calculate_attack_bonus_for_ability(self, ability: Ability) -> int:
         return self._ledger.spellcasting.attack_bonus(ability, self)
 
-    def is_resistant_to_damage(self, damage_type: Definitions.DamageType) -> bool:
+    def is_resistant_to_damage(self, damage_type: DamageType) -> bool:
         return self._ledger.defenses.is_resistant_to_damage(damage_type)
 
-    def is_immune_to_damage(self, damage_type: Definitions.DamageType) -> bool:
+    def is_immune_to_damage(self, damage_type: DamageType) -> bool:
         return self._ledger.defenses.is_immune_to_damage(damage_type)
 
-    def get_damage_resistance_sources(
-        self, damage_type: Definitions.DamageType
-    ) -> list[str]:
+    def get_damage_resistance_sources(self, damage_type: DamageType) -> list[str]:
         return self._ledger.defenses.get_damage_resistance_sources(damage_type)
 
-    def get_damage_immunity_sources(
-        self, damage_type: Definitions.DamageType
-    ) -> list[str]:
+    def get_damage_immunity_sources(self, damage_type: DamageType) -> list[str]:
         return self._ledger.defenses.get_damage_immunity_sources(damage_type)
 
-    def is_immune_to_condition(self, condition: Definitions.Condition) -> bool:
+    def is_immune_to_condition(self, condition: Condition) -> bool:
         return self._ledger.defenses.is_immune_to_condition(condition)
 
-    def get_condition_immunity_sources(
-        self, condition: Definitions.Condition
-    ) -> list[str]:
+    def get_condition_immunity_sources(self, condition: Condition) -> list[str]:
         return self._ledger.defenses.get_condition_immunity_sources(condition)
 
-    def get_sense_range(self, sense: Definitions.Sense) -> int:
+    def get_sense_range(self, sense: Sense) -> int:
         return self._ledger.senses.get_sense_range(sense)
 
-    def get_sense_sources(self, sense: Definitions.Sense) -> list[SenseGrant]:
+    def get_sense_sources(self, sense: Sense) -> list[SenseGrant]:
         return self._ledger.senses.get_sense_sources(sense)
 
-    def knows_language(self, language: Definitions.Language) -> bool:
+    def knows_language(self, language: Language) -> bool:
         return self._ledger.languages.knows(language)
 
     # ── Listings: everything of a kind, each with the sources that granted it ──
 
-    def languages(self) -> dict[Definitions.Language, list[str]]:
+    def languages(self) -> dict[Language, list[str]]:
         return self._ledger.languages.known
 
-    def senses(self) -> dict[Definitions.Sense, int]:
+    def senses(self) -> dict[Sense, int]:
         """The range in feet of every sense the character has."""
         return self._ledger.senses.ranges
 
-    def damage_resistances(self) -> dict[Definitions.DamageType, list[str]]:
+    def damage_resistances(self) -> dict[DamageType, list[str]]:
         return self._ledger.defenses.damage_resistances
 
-    def damage_immunities(self) -> dict[Definitions.DamageType, list[str]]:
+    def damage_immunities(self) -> dict[DamageType, list[str]]:
         return self._ledger.defenses.damage_immunities
 
-    def condition_immunities(self) -> dict[Definitions.Condition, list[str]]:
+    def condition_immunities(self) -> dict[Condition, list[str]]:
         return self._ledger.defenses.condition_immunities
 
-    def armor_training(self) -> frozenset[Definitions.ArmorType]:
+    def armor_training(self) -> frozenset[ArmorType]:
         return frozenset(self._ledger.equipment_training.armor_training)
 
     def weapon_proficiencies(self) -> frozenset[WeaponProficiency]:
@@ -735,5 +737,5 @@ class Character:
     def tool_proficiencies(self) -> list[ToolProficiency]:
         return self._ledger.equipment_training.tool_proficiencies
 
-    def get_language_sources(self, language: Definitions.Language) -> list[str]:
+    def get_language_sources(self, language: Language) -> list[str]:
         return self._ledger.languages.sources(language)

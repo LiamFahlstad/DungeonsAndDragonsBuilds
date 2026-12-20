@@ -1,4 +1,4 @@
-from core.weapons import (
+from rules.weapons import (
     WeaponProperty,
     WeaponMastery,
     WeaponType,

@@ -32,8 +32,11 @@ from combat.fight.monster_actions import (
 )
 from combat.effects.active_effects import UntilTurn
 from combat.fight.saves import CONDITION_JOINER
-from core.definitions import Ability, Condition, CreatureSize, DamageType
-from core.dice import Dice
+from rules.abilities import Ability
+from rules.conditions import Condition
+from rules.creatures import CreatureSize
+from rules.damage import DamageType
+from rules.dice import Dice
 from model.content.combat_area_text import read_combat_area
 from model.content.combat_effect import (
     CombatCondition,

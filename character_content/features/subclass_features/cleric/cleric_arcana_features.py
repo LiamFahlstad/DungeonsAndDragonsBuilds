@@ -1,7 +1,8 @@
 from character_content.features.class_features.class_proficiencies import (
     CLASS_SKILL_CHOICES,
 )
-from core.definitions import CharacterClass, Skill
+from rules.classes import CharacterClass
+from rules.abilities import Skill
 from model.content.feature import (
     Feature,
     FeatureTarget,

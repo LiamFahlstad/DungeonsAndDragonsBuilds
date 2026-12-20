@@ -41,8 +41,8 @@ character_content/spells/IMPROVED_DESCRIPTIONS.md.
 
 from dataclasses import dataclass, field
 
-from core.definitions import Ability
-from core.rules import MAX_LEVEL, SAVE_DC_BASE
+from rules.abilities import Ability
+from rules.numbers import MAX_LEVEL, SAVE_DC_BASE
 from model.creatures.combatants import ExtendedCombatantData
 
 

@@ -8,7 +8,8 @@ from character_content.classes.base_classes.wizard_base import (
     WizardCustomStarterClassArgs,
 )
 from model.grants import Grants
-from core.definitions import WizardSubclass, Skill
+from rules.classes import WizardSubclass
+from rules.abilities import Skill
 from character_content.features.subclass_features.wizard import (
     wizard_illusionist_features,
 )

@@ -8,7 +8,9 @@ from character_content.classes.base_classes.ranger_base import (
     RangerCustomStarterClassArgs,
 )
 from model.grants import Grants
-from core.definitions import DamageType, RangerSubclass, Skill
+from rules.damage import DamageType
+from rules.classes import RangerSubclass
+from rules.abilities import Skill
 from character_content.features.subclass_features.ranger import (
     ranger_beast_master_features,
 )

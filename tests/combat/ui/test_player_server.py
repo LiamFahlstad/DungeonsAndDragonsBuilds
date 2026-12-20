@@ -16,7 +16,9 @@ from urllib.parse import urlsplit
 
 import pytest
 
-from core.definitions import Ability, CreatureSize, DamageType
+from rules.abilities import Ability
+from rules.creatures import CreatureSize
+from rules.damage import DamageType
 from model.creatures.combatants import DamageTypeEntry
 from model.creatures.monster_abilities import MonsterAbility
 from PyQt6.QtCore import QSettings
@@ -60,7 +62,6 @@ from combat.fight.encounter_log import prepare_log, scenario_log_path
 from combat.fight.new_combatant import combatant_from_stat_block
 from combat.logs.player_log import is_round_key
 from combat.encounters.scenario import CombatScenario
-from core.definitions import DamageType
 from tests._combat_ui import make_ui, open_dialog, qapp
 
 PAGE = Path(player_server.__file__).with_name("player_page.html")

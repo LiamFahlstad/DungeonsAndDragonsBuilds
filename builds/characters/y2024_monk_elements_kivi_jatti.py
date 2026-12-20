@@ -30,7 +30,7 @@ from character_content.features.species_features import goliath_features
 from character_content.items import items, weapons
 from character_content.species import goliath
 from character_content.tool_proficiencies.proficiencies import Drum, NavigatorsTools
-from core.definitions import Ability, Skill
+from rules.abilities import Ability, Skill
 from model.ability_scores import PointBuyAbilityScores
 from character_content.spells import spell_classes as Spells
 

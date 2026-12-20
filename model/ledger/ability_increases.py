@@ -2,7 +2,7 @@ from typing import Optional
 
 import attr
 
-from core.definitions import Ability
+from rules.abilities import Ability
 from model.view import CharacterView
 
 

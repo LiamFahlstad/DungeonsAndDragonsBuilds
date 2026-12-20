@@ -1,4 +1,5 @@
-from core.definitions import Ability, Sourcebook
+from rules.abilities import Ability
+from rules.sourcebooks import Sourcebook
 from character_content.features.species_features import draenei_features
 from character_content.features.species_features.draenei_features import DraeneiLineage
 from character_content.species.species_builder import SpeciesBuilder, SpeciesGrants

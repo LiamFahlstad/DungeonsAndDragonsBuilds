@@ -9,7 +9,7 @@ from combat.definitions import CombatStatus
 from combat.effects.defenses import immune_to_condition, immune_to_damage, resists
 from combat.effects.sides import owner_name
 from combat.effects.stats_in_use import hit_point_maximum
-from core.definitions import Condition
+from rules.conditions import Condition
 
 from .fight import initiative_units
 

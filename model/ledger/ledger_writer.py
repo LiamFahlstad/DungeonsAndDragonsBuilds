@@ -2,19 +2,15 @@
 
 from typing import Optional
 
-from core.definitions import (
-    Ability,
-    ArmorType,
-    CharacterClass,
-    Condition,
-    DamageType,
-    DiceRollCondition,
-    Language,
-    Sense,
-    Skill,
-)
-from core.spellcasting_rules import CasterType
-from core.weapons import WeaponProficiency
+from rules.abilities import Ability, Skill
+from rules.armor import ArmorType
+from rules.classes import CharacterClass
+from rules.conditions import Condition
+from rules.damage import DamageType
+from rules.dice import DiceRollCondition
+from rules.creatures import Language, Sense
+from rules.spellcasting import CasterType
+from rules.weapons import WeaponProficiency
 from model.ledger.armor_class import ArmorClassFormula
 from model.ledger.ledger import Ledger
 from model.ledger.weapon_bonuses import WeaponBonus, WeaponDamageDie

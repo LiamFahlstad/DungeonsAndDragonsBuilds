@@ -16,7 +16,7 @@ from character_content.features.class_features.druid.druid_features import WildS
 from character_content.features.subclass_features.druid.druid_moon_features import (
     CircleForms,
 )
-from core.definitions import CharacterClass
+from rules.classes import CharacterClass
 from tests._snapshot_helpers import BUILD_PARAMS, build
 
 

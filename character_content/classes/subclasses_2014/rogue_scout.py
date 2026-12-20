@@ -8,7 +8,8 @@ from character_content.classes.base_classes.rogue_base import (
     RogueCustomStarterClassArgs,
 )
 from model.grants import Grants
-from core.definitions import RogueSubclass2014, Skill
+from rules.classes import RogueSubclass2014
+from rules.abilities import Skill
 from character_content.features.subclass_features_2014.rogue import rogue_scout_features
 from model.content.spell_list import SpellPick
 

@@ -34,7 +34,7 @@ from combat.fight.encounter_log import ARENA_KEY
 from combat.logs.files import read_json, write_json
 from combat.logs.player_log import is_round_key
 from combat.monsters.cr_1.monsters import Tiger
-from core.definitions import CreatureSize
+from rules.creatures import CreatureSize
 from tests._combat_ui import _ENCOUNTERS, make_ui, qapp, reopen
 from tests._snapshot_helpers import build
 

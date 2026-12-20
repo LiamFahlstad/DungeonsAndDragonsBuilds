@@ -2,7 +2,7 @@ from typing import Optional
 
 import attr
 
-from core.definitions import CharacterClass
+from rules.classes import CharacterClass
 
 
 @attr.dataclass

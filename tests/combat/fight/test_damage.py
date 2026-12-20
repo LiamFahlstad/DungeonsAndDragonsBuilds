@@ -11,7 +11,7 @@ from combat.fight.damage import (
     damage_type_modifier,
     take_damage,
 )
-from core.definitions import DamageType
+from rules.damage import DamageType
 from model.creatures.combatants import DamageTypeEntry
 
 

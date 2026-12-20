@@ -41,7 +41,9 @@ from combat.fight.picker.effect_options import effect_options
 from combat.fight.picker.feature_rows import feature_options
 from combat.fight.saves import AmountKind
 from combat.fight.new_combatant import combatant_from_character
-from core.definitions import Ability, CharacterClass, DamageType
+from rules.abilities import Ability
+from rules.classes import CharacterClass
+from rules.damage import DamageType
 from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,
@@ -140,7 +142,7 @@ def test_damage_dice(dice):
 
 @pytest.mark.parametrize("dice, written", [("d6", "1d6"), ("1d6+3", "1d6 + 3")])
 def test_damage_dice_written_loosely_are_read(dice, written):
-    # core/dice.py's parse takes a bare die and no spaces, and writes
+    # rules/dice.py's parse takes a bare die and no spaces, and writes
     # them the one way.
     assert str(CombatDamage(dice, DamageType.FIRE).dice) == written
 

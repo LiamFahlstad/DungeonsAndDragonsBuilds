@@ -33,7 +33,7 @@ from combat.logs.files import read_json, write_json
 from combat.monsters.cr_1.monsters import Tiger
 from combat.logs.player_log import is_round_key
 from combat.encounters.scenario import CombatScenario
-from core.definitions import CreatureSize
+from rules.creatures import CreatureSize
 from tests._combat_ui import open_dialog, qapp
 
 CAVE = CombatScenario(

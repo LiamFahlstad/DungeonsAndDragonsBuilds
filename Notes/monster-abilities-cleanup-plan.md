@@ -31,7 +31,7 @@ Line numbers refer to the file as of `b193282e`.
   `obj.__module__ == MonsterAbilities.__name__`, so it breaks silently after the split.
   Step 1 fixes it.
 - `tests/codebase/test_layering.py::test_imports_point_down`: the new modules may import only from
-  `core/` and `model/`, never from `combat/`.
+  `rules/` and `model/`, never from `combat/`.
 - Readable over short (the user's rule). No dynamic class factories and no metaprogramming;
   standard dataclasses, not a signature reader of our own (Step 10).
 - Commit each finished step through `git-commit`.

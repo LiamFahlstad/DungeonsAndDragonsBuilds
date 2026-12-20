@@ -1,6 +1,6 @@
-from core.definitions import Sourcebook
+from rules.sourcebooks import Sourcebook
 from model.grants import Grants
-import core.definitions as Definitions
+from rules.abilities import Skill
 from character_content.features.character_feats import origin_feats
 from character_content.features.species_features import human_features
 from character_content.species.species_builder import SpeciesBuilder
@@ -10,7 +10,7 @@ class HumanSpeciesBuilder(SpeciesBuilder):
     def __init__(
         self,
         origin_feat: origin_feats.OriginFeat,
-        skill_proficiency: Definitions.Skill,
+        skill_proficiency: Skill,
     ):
         self.origin_feat = origin_feat
         self.skill_proficiency = skill_proficiency

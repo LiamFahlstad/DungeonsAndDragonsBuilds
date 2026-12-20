@@ -59,7 +59,7 @@ from combat.logs.player_log import (
     log_ref,
     round_events,
 )
-from core.dice import Dice
+from rules.dice import Dice
 
 # When the fight was ended, in an encounter log and in its player-log entry.
 ENDED_KEY = "ended_at"

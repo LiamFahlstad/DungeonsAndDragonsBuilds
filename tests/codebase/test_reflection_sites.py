@@ -1,6 +1,6 @@
 """Every attribute probe with a literal name - `getattr(x, "name", ...)` and
 `hasattr(x, "name")` - in the code that runs as the app does (combat/
-outside combat/tools/, model/, presentation/, character_content/, core/,
+outside combat/tools/, model/, presentation/, character_content/, rules/,
 utils/, builds/), with why it's there (Notes/getattr-cleanup-plan.md, guard
 test G).
 
@@ -32,7 +32,7 @@ FOLDERS = (
     "model",
     "presentation",
     "character_content",
-    "core",
+    "rules",
     "utils",
     "builds",
 )

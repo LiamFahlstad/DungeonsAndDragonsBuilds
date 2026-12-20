@@ -19,7 +19,7 @@ from model.content.combat_effect import EffectRoll
 from combat.fight.saves import OptionKind
 from combat.fight.monster_actions import DamageRoll, MonsterAction
 from combat.fight.saves import CustomEffect, EffectOption
-from core.definitions import DamageType
+from rules.damage import DamageType
 from model.creatures.monster_abilities import AttackDistances
 from tests._combat_ui import make_ui
 

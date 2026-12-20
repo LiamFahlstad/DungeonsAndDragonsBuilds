@@ -1,5 +1,8 @@
 from model.grants import Grants
-from core.definitions import CreatureSize, DamageType, Skill, Sourcebook
+from rules.creatures import CreatureSize
+from rules.damage import DamageType
+from rules.abilities import Skill
+from rules.sourcebooks import Sourcebook
 from character_content.features.species_features import reborn_features
 from character_content.species.species_builder import SpeciesBuilder
 

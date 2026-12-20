@@ -1,6 +1,7 @@
 import attr
 
-from core.definitions import Ability, DiceRollCondition, combine_roll_conditions
+from rules.abilities import Ability
+from rules.dice import DiceRollCondition, combine_roll_conditions
 from model.ledger.bonuses import OTHER_SOURCE, Bonuses
 from model.view import CharacterView, Value
 

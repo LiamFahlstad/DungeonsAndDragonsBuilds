@@ -18,7 +18,7 @@ Edition asserted: 2024 (Arcana Unleashed targets the 2024 PHB; subclasses start
 at level 3).
 """
 
-from core.dice import Dice
+from rules.dice import Dice
 import importlib
 from typing import Any
 
@@ -49,15 +49,10 @@ from character_content.features.subclass_features.wizard import (
     wizard_necromancer_features,
     wizard_transmuter_features,
 )
-from core.definitions import (
-    Ability,
-    CharacterClass,
-    CreatureSize,
-    DamageType,
-    Skill,
-    WarlockVestigeDomain,
-    WarlockVestigeType,
-)
+from rules.abilities import Ability, Skill
+from rules.classes import CharacterClass, WarlockVestigeDomain, WarlockVestigeType
+from rules.creatures import CreatureSize
+from rules.damage import DamageType
 from model.character import Character
 from model.character_sources import CharacterSources
 from model.content.feature import ActionType, RegainedOn

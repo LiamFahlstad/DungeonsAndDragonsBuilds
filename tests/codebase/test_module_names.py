@@ -1,5 +1,5 @@
 """Every module and package folder is named the PEP 8 way: lowercase, words
-joined by `_` (Notes/naming-convention-plan.md). `core/dice.py`,
+joined by `_` (Notes/naming-convention-plan.md). `rules/dice.py`,
 `character_content/features/`, `combat/monsters/cr_5/`.
 
 Folders that hold no Python (`Notes/`, `SourceTexts/`, `Guides/`) are not

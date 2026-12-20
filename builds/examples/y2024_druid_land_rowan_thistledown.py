@@ -47,7 +47,8 @@ from combat.monsters.cr_0.monsters import (
     RidingHorse,
 )
 from combat.monsters.cr_1.monsters import GiantOctopus, GiantSpider
-from core.definitions import Ability, DruidLandType, Skill
+from rules.abilities import Ability, Skill
+from rules.classes import DruidLandType
 from character_content.features.character_feats import (
     backgrounds,
     epic_boon,

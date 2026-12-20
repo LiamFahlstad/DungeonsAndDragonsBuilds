@@ -39,7 +39,7 @@ import json
 from dataclasses import dataclass
 from typing import Callable, ClassVar, Optional
 
-from core.definitions import CharacterClass
+from rules.classes import CharacterClass
 from model.content.combat_area import CombatArea
 from model.content.feature_tags import FeatureTarget, UsageTag
 from model.content.spell_enums import School

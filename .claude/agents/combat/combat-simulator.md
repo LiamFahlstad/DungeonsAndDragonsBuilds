@@ -47,7 +47,7 @@ Long `combat/` modules may not grow (`tests/codebase/test_combat_ui_structure.py
 |---|---|
 | `run_combat_simulator.py` | Entry point — resolves a `CombatScenario` by name and launches the Qt UI |
 | `combat/combat_ui_qt/` | `CombatAppQt` class (in `app.py`) built from mixins across the package: actions (damage/heal/condition/spell slot/undo), initiative phase, logging |
-| `combat/definitions.py` | `Action` enum, `CombatStatus` (Bloodied, Concentrating), `ConditionRule`, `tracked_condition_names()`. Rules conditions and damage types are `core.definitions.Condition`/`DamageType` |
+| `combat/definitions.py` | `Action` enum, `CombatStatus` (Bloodied, Concentrating), `ConditionRule`, `tracked_condition_names()`. Rules conditions and damage types are `rules.conditions.Condition` and `rules.damage.DamageType` |
 | `model/creatures/combatants.py` | `BasicCombatantData`, `ExtendedCombatantData`, `MonsterType`, `Alignment`, `Visibility`, `DamageTypeEntry` |
 | `model/creatures/monster_abilities/` | `MonsterAbility` and its structured subclasses (`MeleeAttack`, `SavingThrowEffect`, ...) |
 | `combat/encounters/basic_stat_blocks.py` | Predefined combatant subclasses (monsters, players) |

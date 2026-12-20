@@ -28,7 +28,7 @@ from combat.fight.rebuild import Definitions, combatant_from_definition
 from combat.monsters.cr_0.monsters import Wolf
 from combat.monsters.cr_1.monsters import Tiger
 from combat.encounters.scenario import CombatScenario
-from core.definitions import DamageType
+from rules.damage import DamageType
 from tests._combat_ui import qapp
 
 PARTY = PartySpec(allies=[CombatantSpec(Wolf, "Greypaw")])

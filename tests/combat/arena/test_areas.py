@@ -20,7 +20,7 @@ from combat.arena.areas import (
 from combat.arena.arena import ArenaSettings
 from combat.arena.geometry import Cell
 from combat.fight.picker.pick_ranges import spell_range_ft
-from core.definitions import CreatureSize
+from rules.creatures import CreatureSize
 from model.content.combat_area_text import parse_area as read_area
 from model.content.combat_area_text import point_range_ft
 

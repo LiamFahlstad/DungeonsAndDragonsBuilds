@@ -105,7 +105,7 @@ repo).
 | Armor training, tools | `armor_training`, `tool_proficiencies` on `Character.equipment_training` | Read directly. A tool is a `ToolProficiency` record (`model/records/tools.py`), keyed by name, so the same tool from two sources is listed once |
 | Untrained armor / Shield (2024 PHB) | Worn armor, wielded Shield (`Character.worn_armor`), `armor_training` | Untrained armor: a Disadvantage source on STR/DEX skills (by the skill's actual ability), STR/DEX saves, initiative and STR/DEX weapon attacks, plus a `warnings` entry (no spellcasting). Untrained Shield: its AC bonus is left out. `calculate_armor_class(ignore_shield=True)` gives the sheet's "w/o Shield" AC |
 | Initiative | DEX, proficiency, flat and formula bonuses; roll-condition sources | `calculate_initiative()`, `initiative_roll_condition` |
-| Spell slots | Registered casters `{class: CasterType}` | `spell_slots` / `pact_magic_slots`, via `core.spellcasting_rules.calculate_spell_slots` |
+| Spell slots | Registered casters `{class: CasterType}` | `spell_slots` / `pact_magic_slots`, via `rules.spellcasting.calculate_spell_slots` |
 | Weapon attack and damage bonuses | The weapon's own bonuses (a +1 weapon, set at construction), plus `WeaponBonus(applies_to, value, source)` records on `Character.weapon_bonuses` | `AbstractWeapon.get_attack_roll_bonuses(cs)` / `get_damage_roll_bonuses(cs)`: the weapon's own, then every recorded bonus whose filter accepts it |
 | Weapon mastery | `player_has_mastery` on the weapon, or a chosen Weapon Mastery on the sheet data | `AbstractWeapon.has_mastery(weapon_masteries)`, at render time |
 | HP, spell DC, weapon attacks, carrying capacity | | Computed from the final stats as before |
@@ -181,7 +181,7 @@ ArmorClassBonus(lambda cs: 1 if cs.is_wearing_armor else 0).apply(ledger_writer)
 | "Increase STR by 2, to a maximum of 20" | `AbilityScoreBonus([...], total=2, max_score=20)` |
 | "Your Strength must be at least N" | `StrengthRequirement(N)` (checked in validation) |
 | "You gain proficiency with Martial weapons / Heavy armor / Smith's Tools" | `GrantWeaponProficiency([...])`, `GrantArmorTraining([...])`, `GrantToolProficiency([...])` |
-| "+2 to attack rolls with Ranged weapons" / "+2 to damage rolls with the Longbow" | `WeaponAttackBonus(applies_to, 2, source)` / `WeaponDamageBonus(...)`, where `applies_to` is a `WeaponTraits -> bool` filter (`core/weapons.py`: the weapon's type, properties and, for the Scimitar, Longbow and Shortbow, its `kind`). Never write into the weapon, and never match class names |
+| "+2 to attack rolls with Ranged weapons" / "+2 to damage rolls with the Longbow" | `WeaponAttackBonus(applies_to, 2, source)` / `WeaponDamageBonus(...)`, where `applies_to` is a `WeaponTraits -> bool` filter (`rules/weapons.py`: the weapon's type, properties and, for the Scimitar, Longbow and Shortbow, its `kind`). Never write into the weapon, and never match class names |
 | An upgrade to an earlier feature | `data.add_feature(Upgrade(), extends=Parent)`. Its `apply()` runs too, so don't also grant it plainly |
 
 **`apply(self, ledger_writer: LedgerWriter)` can only record.** `LedgerWriter` offers `add_*`/`set_*`/

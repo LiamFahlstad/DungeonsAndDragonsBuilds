@@ -1,9 +1,7 @@
-from core.definitions import (
-    Ability,
-    CharacterClass,
-    CreatureSize,
-    DamageType,
-)
+from rules.abilities import Ability
+from rules.classes import CharacterClass
+from rules.creatures import CreatureSize
+from rules.damage import DamageType
 from model.content.combat_adjustments import PARENT, AddBadgeModifiers, Adjustment
 from model.content.feature import (
     Feature,
@@ -36,8 +34,7 @@ from model.content.feature_text import (
     Table,
     dc_formula,
 )
-from core.dice import Dice
-from core.definitions import Die
+from rules.dice import Dice, Die
 
 
 class CircleOfTheSeaSpells(Feature):

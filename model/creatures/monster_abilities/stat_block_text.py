@@ -6,7 +6,7 @@ which reads values back out of stat-block text. Keep the two apart."""
 
 from typing import Optional
 
-from core.dice import Dice
+from rules.dice import Dice
 from model.content.combat_effect import CombatDamage
 
 

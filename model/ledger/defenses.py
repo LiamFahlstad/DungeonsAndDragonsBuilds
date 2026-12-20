@@ -1,7 +1,8 @@
 from enum import Enum
 from typing import TypeVar
 
-from core.definitions import Condition, DamageType
+from rules.conditions import Condition
+from rules.damage import DamageType
 
 Key = TypeVar("Key", bound=Enum)
 

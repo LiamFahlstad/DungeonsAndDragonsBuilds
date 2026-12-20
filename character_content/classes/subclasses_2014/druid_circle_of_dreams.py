@@ -8,7 +8,8 @@ from character_content.classes.base_classes.druid_base import (
     DruidCustomStarterClassArgs,
 )
 from model.grants import Grants
-from core.definitions import DruidSubclass2014, Skill
+from rules.classes import DruidSubclass2014
+from rules.abilities import Skill
 from character_content.features.subclass_features_2014.druid import (
     druid_dreams_features,
 )

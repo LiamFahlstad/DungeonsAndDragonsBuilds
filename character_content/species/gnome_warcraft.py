@@ -1,4 +1,4 @@
-from core.definitions import Sourcebook
+from rules.sourcebooks import Sourcebook
 from character_content.features.species_features import (
     gnome_features,
     gnome_warcraft_features,

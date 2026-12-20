@@ -37,7 +37,8 @@ from combat.arena.lasting import ACTIVE_SPELLS_KEY, AREA_KEY, record_cells, reco
 from combat.arena.terrain import Light
 from combat.effects.modifiers import has_condition, modifiers_on
 from combat.effects.sight import UNKNOWN, Seen
-from core.definitions import Condition, Sense
+from rules.conditions import Condition
+from rules.creatures import Sense
 from model.character import Character
 from model.content.combat_area import AreaSight, CombatArea
 from model.content.combat_modifiers import Vision

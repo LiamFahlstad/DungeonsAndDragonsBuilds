@@ -21,7 +21,7 @@ from combat.fight.fight import Fight
 from combat.fight.logger import RecordingLogger
 from combat.fight.moves import MoveKind, move_combatant, push_targets
 from combat.fight.step import AreaEntered, Step
-from core.definitions import CreatureSize
+from rules.creatures import CreatureSize
 from model.content.combat_area import AreaTiming, CombatAreaShape
 from model.content.combat_effect import CombatPush
 

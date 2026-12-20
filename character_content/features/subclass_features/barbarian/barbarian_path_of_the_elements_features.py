@@ -1,7 +1,5 @@
-import core.definitions as Definitions
-from core.definitions import (
-    Ability,
-)
+from rules.classes import CharacterClass
+from rules.abilities import Ability
 from model.content.feature import Feature, FeatureActivation, ActionType, FeatureTarget
 from character_content.features.class_features.barbarian.barbarian_features import (
     get_rage_damage_bonus,
@@ -16,11 +14,11 @@ from model.content.feature_text import (
     dc_formula,
 )
 from character_content.spells import spell_classes as Spells
-from core.rules import SAVE_DC_BASE, save_dc
+from rules.numbers import SAVE_DC_BASE, save_dc
 
 
 def _raging_elements_current_values(character: CharacterView) -> str:
-    level = character.get_class_level(Definitions.CharacterClass.BARBARIAN)
+    level = character.get_class_level(CharacterClass.BARBARIAN)
     dice = get_rage_damage_bonus(level)
     attack_bonus = (
         character.get_constitution_modifier() + character.get_proficiency_bonus()

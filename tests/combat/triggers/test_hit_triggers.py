@@ -44,7 +44,9 @@ from combat.effects.outcomes import AttackOutcome
 from combat.effects.triggers import kind_fits, outcome_firings
 from combat.monsters.cr_2.monsters import Ogre
 from combat.monsters.cr_5.monsters import HillGiant
-from core.definitions import Condition, CreatureSize, DamageType
+from rules.conditions import Condition
+from rules.creatures import CreatureSize
+from rules.damage import DamageType
 from model.content.combat_effect import CombatCondition, CombatEffect
 from model.content.combat_modifiers import AttackKind, ExtraDamageOnHit
 from model.content.combat_triggers import CombatTrigger, TriggerEvent, trigger_problems

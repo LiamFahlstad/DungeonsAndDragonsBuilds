@@ -11,10 +11,11 @@ from model.content.item_improvements import (
     SetItemValue,
 )
 from character_content.items.items import ItemRarity
-from core.definitions import Ability, DiceRollCondition, Skill
+from rules.abilities import Ability, Skill
+from rules.dice import DiceRollCondition
 
 from model.content.weapon import AbstractWeapon
-from core.weapons import (
+from rules.weapons import (
     WeaponDamageRolls,
     WeaponDamageTypes,
     WeaponMastery,

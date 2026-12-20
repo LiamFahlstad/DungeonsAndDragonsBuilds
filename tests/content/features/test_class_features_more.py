@@ -24,8 +24,7 @@ counts, so only its documented (prose-stated) regain cadence is checked, not
 any numeric progression.
 """
 
-from core.dice import Dice
-from core.definitions import Die
+from rules.dice import Dice, Die
 import pytest
 
 from character_content.features.class_features.artificer import artificer_features
@@ -41,7 +40,8 @@ from character_content.features.class_features.warlock import warlock_features
 from character_content.features.class_features.wizard import wizard_features
 from model.content.feature import RegainedOn
 from model.content.improvements import SkillProficiency
-from core.definitions import Ability, CharacterClass, Skill
+from rules.abilities import Ability, Skill
+from rules.classes import CharacterClass
 from model.character import Character
 
 
@@ -470,7 +470,7 @@ class TestArtificerIntelligenceScaledResources:
 
 
 class TestPsionRegainCadences:
-    # Psion has no CharacterClass enum member (core/definitions.py only
+    # Psion has no CharacterClass enum member (rules/classes.py only
     # defines PSION_HIT_DIE) - it isn't wired into level_per_class at all, so
     # these regained_on() checks use a plain character; none of them read
     # class level.

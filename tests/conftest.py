@@ -80,7 +80,8 @@ def make_sources():
     make_sources(armor_training=[ArmorType.SHIELD]) adds that training.
     """
     from model.content.improvements import GrantArmorTraining
-    from core.definitions import CharacterClass, CreatureSize
+    from rules.classes import CharacterClass
+    from rules.creatures import CreatureSize
     from model.ability_scores import AbilityScores
     from model.character_sources import CharacterSources
     from model.class_levels import ClassLevels

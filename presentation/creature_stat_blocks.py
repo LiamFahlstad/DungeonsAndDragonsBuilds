@@ -85,8 +85,9 @@ from model.content.feature import Feature
 from model.content.feature_text import StatBlock
 from model.creatures.combatants import DamageTypeEntry, ExtendedCombatantData
 from model.view import CharacterView
-from core.definitions import Ability, enum_text
-from core.rules import ability_modifier, initiative_score
+from rules.abilities import Ability
+from utils.wording import enum_text
+from rules.numbers import ability_modifier, initiative_score
 
 _MENTAL_ABILITIES = (
     Ability.INTELLIGENCE.short_name,

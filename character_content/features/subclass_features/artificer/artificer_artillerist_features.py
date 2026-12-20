@@ -7,7 +7,8 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from core.definitions import Ability, CharacterClass
+from rules.abilities import Ability
+from rules.classes import CharacterClass
 from model.view import CharacterView
 from model.content.feature_text import (
     Block,

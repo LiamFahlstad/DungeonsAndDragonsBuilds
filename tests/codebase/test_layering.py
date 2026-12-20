@@ -37,10 +37,10 @@ SKIPPED_DIRS = {
 # Module (dotted prefix) -> layer. The longest matching prefix wins, so a
 # file can sit in a different layer than its folder (model.records).
 LAYER_OF = {
-    "core": "core",
+    "rules": "rules",
     "utils": "helpers",
     "model": "model",
-    # Plain records the whole Model shares; they import only Core.
+    # Plain records the whole Model shares; they import only rules/.
     "model.records": "records",
     "character_content": "content",
     # The monster catalog: stat blocks that builds use for wild shapes and
@@ -71,17 +71,17 @@ LAYER_OF = {
     "tests": "apps",
 }
 
-_BELOW_BUILDS = {"core", "helpers", "records", "model", "content", "creatures"}
+_BELOW_BUILDS = {"rules", "helpers", "records", "model", "content", "creatures"}
 
 _BELOW_COMBAT = _BELOW_BUILDS | {"builds", "presentation"}
 
 MAY_IMPORT = {
-    "core": {"core"},
-    "helpers": {"core", "helpers"},
-    "records": {"core", "records"},
-    "model": {"core", "helpers", "records", "model"},
-    "content": {"core", "helpers", "records", "model", "content"},
-    "creatures": {"core", "helpers", "records", "model", "creatures"},
+    "rules": {"rules"},
+    "helpers": {"rules", "helpers"},
+    "records": {"rules", "records"},
+    "model": {"rules", "helpers", "records", "model"},
+    "content": {"rules", "helpers", "records", "model", "content"},
+    "creatures": {"rules", "helpers", "records", "model", "creatures"},
     "builds": _BELOW_BUILDS | {"builds", "presentation"},
     "presentation": _BELOW_BUILDS | {"builds", "presentation"},
     "combat_names": _BELOW_COMBAT | {"combat_names"},
@@ -290,14 +290,14 @@ def test_content_reads_character_through_view():
     )
 
 
-# The Ledger's parts record facts typed with Core and model.records types
+# The Ledger's parts record facts typed with rules/ and model.records types
 # only - never a content object - so they need no content type to name. Every
 # module in model/ledger/ is a part, except the Ledger that holds them and the
 # LedgerWriter that writes into it.
 LEDGER_DIR = REPO / "model" / "ledger"
 NOT_LEDGER_PARTS = {"ledger", "ledger_writer"}
 LEDGER_PART_MAY_IMPORT = (
-    "core",
+    "rules",
     "model.records",
     "model.view",
     "model.ledger.bonuses",

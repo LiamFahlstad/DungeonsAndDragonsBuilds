@@ -67,14 +67,11 @@ from combat.fight.picker.effect_options import effect_options
 from combat.fight.picker.feature_rows import feature_options
 from combat.fight.saves import AmountKind, OptionKind
 from combat.fight.new_combatant import combatant_from_character
-from core.definitions import Ability
-from core.definitions import (
-    Ability,
-    CharacterClass,
-    Condition,
-    CreatureSize,
-    DamageType,
-)
+from rules.abilities import Ability
+from rules.classes import CharacterClass
+from rules.conditions import Condition
+from rules.creatures import CreatureSize
+from rules.damage import DamageType
 from model.character import Character
 from model.content.combat_area import CombatAreaShape
 from model.content.combat_modifiers import (

@@ -1,4 +1,4 @@
-from core.definitions import Sense
+from rules.creatures import Sense
 from model.content.feature import (
     RegainedOn,
     ActionType,

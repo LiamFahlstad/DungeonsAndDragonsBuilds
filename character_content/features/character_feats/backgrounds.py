@@ -1,8 +1,8 @@
-from core.definitions import Ability, Skill
+from rules.abilities import Ability, Skill
 from model.content.feature import Feature
 from model.content.improvements import AbilityScoreBonus, SkillProficiencyChoice
 from model.ledger.ledger_writer import LedgerWriter
-from core.rules import MAX_ABILITY_SCORE
+from rules.numbers import MAX_ABILITY_SCORE
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Paragraph
 

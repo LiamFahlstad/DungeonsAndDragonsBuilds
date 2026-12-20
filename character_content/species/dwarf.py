@@ -1,4 +1,4 @@
-from core.definitions import Sourcebook
+from rules.sourcebooks import Sourcebook
 from model.grants import Grants
 from character_content.features.species_features import dwarf_features
 from character_content.species.species_builder import SpeciesBuilder

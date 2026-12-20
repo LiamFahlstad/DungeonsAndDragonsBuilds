@@ -10,7 +10,7 @@ the pattern)."""
 
 from dataclasses import dataclass, field
 
-from core.wording import joined
+from utils.wording import joined
 from model.creatures.monster_abilities.base import MonsterAbility
 from model.creatures.monster_abilities.stat_block_text import subject
 

@@ -8,7 +8,7 @@ or two or more sizes smaller than it." Grappling: the condition ends "if
 the distance between the Grappled target and the grappler exceeds the
 grapple's range"."""
 
-from core.definitions import CreatureSize
+from rules.creatures import CreatureSize
 from model.content.combat_effect import CombatEffect, EffectRoll
 from model.creatures.monster_abilities import MonsterAbility
 

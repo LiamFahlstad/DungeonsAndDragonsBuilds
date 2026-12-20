@@ -61,7 +61,28 @@ for name in sys.argv[2:]:
 
 
 class _TextExtractor(HTMLParser):
-    BLOCK = {"p", "div", "li", "tr", "br", "h1", "h2", "h3", "h4", "h5", "h6", "table", "ul", "ol", "section", "summary", "details", "header", "footer", "nav"}
+    BLOCK = {
+        "p",
+        "div",
+        "li",
+        "tr",
+        "br",
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "h6",
+        "table",
+        "ul",
+        "ol",
+        "section",
+        "summary",
+        "details",
+        "header",
+        "footer",
+        "nav",
+    }
     SKIP = {"script", "style"}
 
     def __init__(self):
@@ -95,7 +116,10 @@ class _TextExtractor(HTMLParser):
 def page_text(content: bytes) -> list[str]:
     parser = _TextExtractor()
     parser.feed(content.decode("utf-8", errors="replace"))
-    lines = (re.sub(r"\s+", " ", line).strip(" |") for line in "".join(parser.parts).splitlines())
+    lines = (
+        re.sub(r"\s+", " ", line).strip(" |")
+        for line in "".join(parser.parts).splitlines()
+    )
     return [line for line in lines if line]
 
 
@@ -105,14 +129,18 @@ def render_pages(name: str) -> dict[str, bytes]:
     from tests._snapshot_helpers import CapturingSheetWriter, build
 
     data = build(name)
-    output_folder = Path(tempfile.gettempdir()) / "dnd-snapshot-diff-render" / os.path.basename(get_output_folder(data))
+    output_folder = (
+        Path(tempfile.gettempdir())
+        / "dnd-snapshot-diff-render"
+        / os.path.basename(get_output_folder(data))
+    )
     writer = CapturingSheetWriter(output_folder)
     writer.write_character_sheet(data, output_folder=str(output_folder))
     return dict(sorted(writer.pages.items()))
 
 
 def stat_lines(golden: dict | None, actual: dict) -> list[str]:
-    from core.definitions import Ability, Skill
+    from rules.abilities import Ability, Skill
 
     if golden is None:
         return ["  (no golden stats: a new build; UPDATE_SNAPSHOTS=1 adds it)"]
@@ -121,8 +149,17 @@ def stat_lines(golden: dict | None, actual: dict) -> list[str]:
         before, after = golden.get(key), actual.get(key)
         if before == after:
             continue
-        labels = [a.name for a in Ability] if key in ABILITY_KEYS else [s.name for s in Skill] if key in SKILL_KEYS else None
-        if labels and isinstance(before, list) and isinstance(after, list) and len(before) == len(after) == len(labels):
+        labels = (
+            [a.name for a in Ability]
+            if key in ABILITY_KEYS
+            else [s.name for s in Skill] if key in SKILL_KEYS else None
+        )
+        if (
+            labels
+            and isinstance(before, list)
+            and isinstance(after, list)
+            and len(before) == len(after) == len(labels)
+        ):
             for label, old, new in zip(labels, before, after):
                 if old != new:
                     lines.append(f"  {key}[{label}]: {old!r} -> {new!r}")
@@ -133,12 +170,18 @@ def stat_lines(golden: dict | None, actual: dict) -> list[str]:
 
 def baseline_tree(ref: str) -> tuple[Path, str]:
     """An export of `ref` under the temp folder, made once per commit and reused."""
-    sha = subprocess.run(["git", "rev-parse", ref], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    sha = subprocess.run(
+        ["git", "rev-parse", ref], cwd=ROOT, capture_output=True, text=True, check=True
+    ).stdout.strip()
     tree = Path(tempfile.gettempdir()) / "dnd-snapshot-baseline" / sha[:12]
     if not (tree / ".complete").exists():
         tree.mkdir(parents=True, exist_ok=True)
         archive = tree.parent / f"{sha[:12]}.zip"
-        subprocess.run(["git", "archive", "--format=zip", "-o", str(archive), sha], cwd=ROOT, check=True)
+        subprocess.run(
+            ["git", "archive", "--format=zip", "-o", str(archive), sha],
+            cwd=ROOT,
+            check=True,
+        )
         with zipfile.ZipFile(archive) as zf:
             zf.extractall(tree)
         archive.unlink()
@@ -149,47 +192,98 @@ def baseline_tree(ref: str) -> tuple[Path, str]:
 def render_baseline(ref: str, names: list[str]) -> tuple[Path, dict, str]:
     tree, sha = baseline_tree(ref)
     out = Path(tempfile.mkdtemp(prefix="dnd-snapshot-diff-"))
-    env = {**os.environ, "PYTHONPATH": str(tree), "PYTHONDONTWRITEBYTECODE": "1", "PYTHONIOENCODING": "utf-8"}
+    env = {
+        **os.environ,
+        "PYTHONPATH": str(tree),
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONIOENCODING": "utf-8",
+    }
     env.pop("UPDATE_SNAPSHOTS", None)
-    result = subprocess.run([sys.executable, "-c", BASELINE_RENDERER, str(out), *names], cwd=tree, env=env, capture_output=True, text=True)
+    result = subprocess.run(
+        [sys.executable, "-c", BASELINE_RENDERER, str(out), *names],
+        cwd=tree,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
     if result.returncode != 0:
-        sys.exit(f"Rendering the baseline at {ref} ({sha[:12]}) failed:\n{result.stderr[-3000:]}")
+        sys.exit(
+            f"Rendering the baseline at {ref} ({sha[:12]}) failed:\n{result.stderr[-3000:]}"
+        )
     return out, json.loads((out / "_baseline.json").read_text()), sha
 
 
 def page_diff(old: bytes, new: bytes, max_lines: int) -> list[str]:
     old_text, new_text = page_text(old), page_text(new)
     if old_text == new_text:
-        diff = list(difflib.unified_diff(old.decode("utf-8", "replace").splitlines(), new.decode("utf-8", "replace").splitlines(), lineterm="", n=0))[2:]
+        diff = list(
+            difflib.unified_diff(
+                old.decode("utf-8", "replace").splitlines(),
+                new.decode("utf-8", "replace").splitlines(),
+                lineterm="",
+                n=0,
+            )
+        )[2:]
         header = ["      (markup-only change: the text is identical; raw HTML diff)"]
     else:
         diff = list(difflib.unified_diff(old_text, new_text, lineterm="", n=1))[2:]
         header = []
     shown = [f"      {line[:300]}" for line in diff[:max_lines]]
     if len(diff) > max_lines:
-        shown.append(f"      ... {len(diff) - max_lines} more diff lines (--max-lines to see more)")
+        shown.append(
+            f"      ... {len(diff) - max_lines} more diff lines (--max-lines to see more)"
+        )
     return header + shown
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("builds", nargs="*", help="substrings of build names (default: every build that differs from its golden)")
-    parser.add_argument("--ref", default="HEAD", help="commit whose pages are the 'before' text (default HEAD)")
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument(
+        "builds",
+        nargs="*",
+        help="substrings of build names (default: every build that differs from its golden)",
+    )
+    parser.add_argument(
+        "--ref",
+        default="HEAD",
+        help="commit whose pages are the 'before' text (default HEAD)",
+    )
     parser.add_argument("--page", help="only show pages whose path contains this")
-    parser.add_argument("--max-lines", type=int, default=60, help="diff lines shown per page (default 60)")
-    parser.add_argument("--stats-only", action="store_true", help="don't render the baseline; list changed pages without their text")
+    parser.add_argument(
+        "--max-lines",
+        type=int,
+        default=60,
+        help="diff lines shown per page (default 60)",
+    )
+    parser.add_argument(
+        "--stats-only",
+        action="store_true",
+        help="don't render the baseline; list changed pages without their text",
+    )
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-    from tests._snapshot_helpers import BUILD_PARAMS, HASHES_PATH, SHEET_MODES, STATS_PATH, build, compute_stats, load
+    from tests._snapshot_helpers import (
+        BUILD_PARAMS,
+        HASHES_PATH,
+        SHEET_MODES,
+        STATS_PATH,
+        build,
+        compute_stats,
+        load,
+    )
 
     names = BUILD_PARAMS
     if args.builds:
         wanted = [w.lower() for w in args.builds]
         names = [n for n in BUILD_PARAMS if any(w in n.lower() for w in wanted)]
         if not names:
-            sys.exit(f"No registered build name contains any of {args.builds}. Builds come from run_character_creator's BuildSelector and ExampleSelector.")
+            sys.exit(
+                f"No registered build name contains any of {args.builds}. Builds come from run_character_creator's BuildSelector and ExampleSelector."
+            )
 
     golden_stats, golden_hashes = load(STATS_PATH), load(HASHES_PATH)
     mode = SHEET_MODES[0]
@@ -201,16 +295,27 @@ def main() -> int:
         except Exception as error:
             reports[name] = {"error": f"{type(error).__name__}: {error}"}
             continue
-        hashes = {page: hashlib.sha256(content).hexdigest() for page, content in pages.items()}
+        hashes = {
+            page: hashlib.sha256(content).hexdigest() for page, content in pages.items()
+        }
         expected = golden_hashes.get(name, {}).get(mode)
         changed = added = removed = []
         if expected is not None:
             added = sorted(set(hashes) - set(expected))
             removed = sorted(set(expected) - set(hashes))
-            changed = sorted(p for p in set(hashes) & set(expected) if hashes[p] != expected[p])
+            changed = sorted(
+                p for p in set(hashes) & set(expected) if hashes[p] != expected[p]
+            )
         stat_changes = stat_lines(golden_stats.get(name), stats)
         if stat_changes or changed or added or removed or expected is None:
-            reports[name] = {"stats": stat_changes, "pages": pages, "changed": changed, "added": added, "removed": removed, "new": expected is None}
+            reports[name] = {
+                "stats": stat_changes,
+                "pages": pages,
+                "changed": changed,
+                "added": added,
+                "removed": removed,
+                "new": expected is None,
+            }
 
     stale = sorted((set(golden_stats) | set(golden_hashes)) - set(BUILD_PARAMS))
     if not reports:
@@ -220,7 +325,9 @@ def main() -> int:
         return 0
 
     baseline, info, sha = None, {"missing": [], "failed": {}}, ""
-    need_baseline = [n for n, r in reports.items() if r.get("changed") or r.get("removed")]
+    need_baseline = [
+        n for n, r in reports.items() if r.get("changed") or r.get("removed")
+    ]
     if need_baseline and not args.stats_only:
         baseline, info, sha = render_baseline(args.ref, need_baseline)
 
@@ -244,7 +351,9 @@ def main() -> int:
             continue
         if name in info["missing"] or name in info["failed"]:
             why = info["failed"].get(name, "the build doesn't exist there")
-            print(f"  pages changed: {', '.join(report['changed'])}  (no baseline at {args.ref}: {why})")
+            print(
+                f"  pages changed: {', '.join(report['changed'])}  (no baseline at {args.ref}: {why})"
+            )
             continue
         for page in report["changed"]:
             if args.page and args.page not in page:
@@ -253,16 +362,24 @@ def main() -> int:
             old = old_path.read_bytes() if old_path.exists() else b""
             new = report["pages"][page]
             if old == new:
-                print(f"  ~ {page}: renders the same at {args.ref} ({sha[:12]}), so its golden is stale there, not changed by the working tree")
+                print(
+                    f"  ~ {page}: renders the same at {args.ref} ({sha[:12]}), so its golden is stale there, not changed by the working tree"
+                )
                 continue
             print(f"  ~ {page}  ({args.ref} -> working tree)")
             print("\n".join(page_diff(old, new, args.max_lines)))
 
     differing = sorted(reports)
-    print(f"\n{len(differing)} of {len(names)} selected builds differ from their goldens.")
+    print(
+        f"\n{len(differing)} of {len(names)} selected builds differ from their goldens."
+    )
     if stale and not args.builds:
         print(f"Golden entries for removed builds (delete by hand): {stale}")
-    print("Once every change above is intended:  UPDATE_SNAPSHOTS=1 ./run_tests.sh -q -k \"" + " or ".join(differing) + "\"  then rerun ./run_tests.sh -q")
+    print(
+        'Once every change above is intended:  UPDATE_SNAPSHOTS=1 ./run_tests.sh -q -k "'
+        + " or ".join(differing)
+        + '"  then rerun ./run_tests.sh -q'
+    )
     return 1
 
 

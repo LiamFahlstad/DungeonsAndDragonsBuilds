@@ -28,8 +28,9 @@ from combat.arena.arena import POSITION_KEY
 from combat.effects.roll_plans import RollBonus, attack_plan, save_plan
 from combat.fight.auras import aura_modifiers, pack_tactics, with_auras
 from combat.monsters.cr_0.monsters import Wolf
-from core.definitions import Ability, CharacterClass
-from core.dice import Dice
+from rules.abilities import Ability
+from rules.classes import CharacterClass
+from rules.dice import Dice
 from tests._combat_ui import make_ui
 from combat.effects.roll_modes import ADVANTAGE, NEUTRAL
 

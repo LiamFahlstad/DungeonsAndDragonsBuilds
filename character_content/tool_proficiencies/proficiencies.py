@@ -4,7 +4,7 @@ in model/records/tools.py, so the Ledger can record it."""
 
 from typing import Callable, Optional
 
-from core.definitions import Ability
+from rules.abilities import Ability
 from character_content.items import items
 from model.records.tools import ToolProficiency
 

@@ -1,12 +1,13 @@
 from abc import ABC, abstractmethod
 from typing import Final, Iterable, NamedTuple, Optional
 from utils import damage_calculator
-from core.definitions import Ability, DiceRollCondition
+from rules.abilities import Ability
+from rules.dice import DiceRollCondition
 from model.content.improvements import CharacterImprovement
 from model.content.item import ItemImprovement
 from model.content.item import Item, ItemCategory
 from model.view import CharacterView
-from core.weapons import (
+from rules.weapons import (
     WeaponMastery,
     WeaponProficiency,
     WeaponProperty,
@@ -92,7 +93,7 @@ class AbstractWeapon(Item, ABC):
     kind: Optional[WeaponProficiency] = None
     is_unarmed_strike = False
 
-    # Carrying capacity slots (house rule, see core/rules.py): a weapon with
+    # Carrying capacity slots (house rule, see rules/numbers.py): a weapon with
     # the Heavy property is bulky and takes two; any other weapon takes one.
     _SLOTS = 1
     _HEAVY_SLOTS = 2

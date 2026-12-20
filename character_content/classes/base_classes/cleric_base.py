@@ -2,7 +2,7 @@ from typing import Annotated, Optional
 
 import attr
 
-import core.definitions as Definitions
+from rules.armor import ArmorType
 from model.grants import Grants
 from character_content.classes.base_classes import class_builder
 from character_content.features.character_feats import (
@@ -11,7 +11,8 @@ from character_content.features.character_feats import (
 )
 from character_content.features.class_features.cleric import cleric_features
 from character_content.items import armor, packs, weapons
-from core.definitions import CharacterClass, Skill
+from rules.classes import CharacterClass
+from rules.abilities import Skill
 from model.feature_grants import IfParentMissing
 from model.character_sources import SpellSource
 from character_content.spells import lists
@@ -327,9 +328,9 @@ class ClericCustomStarterClassArgs(class_builder.CustomStarterClassArgs):
             ],
             skills=skills,
             armor_proficiencies=[
-                Definitions.ArmorType.LIGHT,
-                Definitions.ArmorType.MEDIUM,
-                Definitions.ArmorType.SHIELD,
+                ArmorType.LIGHT,
+                ArmorType.MEDIUM,
+                ArmorType.SHIELD,
             ],
             weapon_proficiencies=[weapons.WeaponProficiency.SIMPLE],
             default_pack=packs.PriestsPack(),

@@ -10,7 +10,7 @@ from character_content.classes.subclasses_2024.monk_elements import (
     MonkElementsCustomStarterClassArgs,
     MonkElementsLevel3,
 )
-from core.definitions import Ability, Skill
+from rules.abilities import Ability, Skill
 from character_content.features.character_feats import backgrounds, origin_feats
 from character_content.features.species_features import goliath_features
 from character_content.species import goliath

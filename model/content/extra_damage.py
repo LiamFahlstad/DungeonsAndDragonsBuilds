@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import Optional
 
-from core.weapons import WeaponDamageRolls, WeaponDamageTypes
+from rules.weapons import WeaponDamageRolls, WeaponDamageTypes
 
 
 @dataclass

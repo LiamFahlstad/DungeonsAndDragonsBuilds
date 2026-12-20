@@ -22,7 +22,7 @@ import attr
 from combat.effects.always_on import features_of
 from combat.effects.modifiers import AURAS_KEY, has_condition
 from combat.effects.sides import on_party_side
-from core.definitions import Condition
+from rules.conditions import Condition
 from model.content.combat_modifiers import (
     AMOUNT_MODIFIERS,
     D20Mode,

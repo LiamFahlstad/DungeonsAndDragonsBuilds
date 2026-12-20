@@ -27,14 +27,16 @@ from model.content.improvements import (
     SkillProficiency,
     SpeedBonus,
 )
-from core.definitions import Ability, Condition, DamageType, Sense, Skill
-from core.rules import ABSOLUTE_MAX_ABILITY_SCORE
+from rules.abilities import Ability, Skill
+from rules.conditions import Condition
+from rules.damage import DamageType
+from rules.creatures import Sense
+from rules.numbers import ABSOLUTE_MAX_ABILITY_SCORE, save_dc
 from model.ledger.ledger_writer import LedgerWriter
 from model.spells import FeatureSpell
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Option, Table, dc_formula
 from character_content.spells import spell_classes as Spells
-from core.rules import save_dc
 
 
 class EpicBoon(Feature):

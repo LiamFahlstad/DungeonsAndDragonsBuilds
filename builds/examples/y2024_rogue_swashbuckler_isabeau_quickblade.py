@@ -2,7 +2,6 @@
 level 17 so every Swashbuckler feature (Fancy Footwork, Rakish Audacity,
 Panache, Dashing Strikes, Master Duelist) shows up on the sheet."""
 
-import core.definitions as Definitions
 from builds.character_builder import CharacterBuilder
 from character_content.classes.base_classes import class_builder
 from character_content.classes.base_classes.class_builder import StarterClassBuilder
@@ -32,7 +31,7 @@ from character_content.classes.subclasses_2024.rogue_swashbuckler import (
     RogueSwashbucklerLevel13,
     RogueSwashbucklerLevel17,
 )
-from core.definitions import Ability, Skill
+from rules.abilities import Ability, Skill
 from character_content.features.character_feats import (
     backgrounds,
     general_feats,
@@ -94,8 +93,8 @@ def get_starter_class_builder():
         base_class_level_features=class_builder.BaseClassLevelFeatures(
             base_class_features_by_level={
                 1: RogueLevel1(
-                    skill_expertise_1=Definitions.Skill.PERSUASION,
-                    skill_expertise_2=Definitions.Skill.ACROBATICS,
+                    skill_expertise_1=Skill.PERSUASION,
+                    skill_expertise_2=Skill.ACROBATICS,
                     weapon_mastery_1=weapons.Rapier(),
                     weapon_mastery_2=weapons.Dagger(),
                 ),
@@ -108,8 +107,8 @@ def get_starter_class_builder():
                 ),
                 5: RogueLevel5(),
                 6: RogueLevel6(
-                    skill_expertise_1=Definitions.Skill.STEALTH,
-                    skill_expertise_2=Definitions.Skill.PERCEPTION,
+                    skill_expertise_1=Skill.STEALTH,
+                    skill_expertise_2=Skill.PERCEPTION,
                 ),
                 7: RogueLevel7(),
                 8: RogueLevel8(
@@ -169,6 +168,6 @@ class Y2024RogueSwashbucklerIsabeauQuickbladeCharacterBuilder(CharacterBuilder):
             starter_class_builder=get_starter_class_builder(),
             species_builder=elf.ElfSpeciesBuilder(
                 elven_lineage=elf.ElvenLineage.WOOD_ELF,
-                skill_proficiency=Definitions.Skill.PERCEPTION,
+                skill_proficiency=Skill.PERCEPTION,
             ),
         )

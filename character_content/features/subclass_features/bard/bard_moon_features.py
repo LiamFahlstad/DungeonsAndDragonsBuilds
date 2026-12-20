@@ -1,4 +1,5 @@
-from core.definitions import Language, Skill
+from rules.creatures import Language
+from rules.abilities import Skill
 from model.content.feature import (
     Feature,
     FeatureActivation,

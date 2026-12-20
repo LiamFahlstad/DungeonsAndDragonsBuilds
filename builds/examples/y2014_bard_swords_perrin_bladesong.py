@@ -26,7 +26,7 @@ from character_content.classes.subclasses_2014.bard_swords import (
     BardSwordsLevel14,
 )
 from character_content.features.combat_features import fighting_styles
-from core.definitions import Ability, Skill
+from rules.abilities import Ability, Skill
 from character_content.features.character_feats import (
     backgrounds,
     general_feats,

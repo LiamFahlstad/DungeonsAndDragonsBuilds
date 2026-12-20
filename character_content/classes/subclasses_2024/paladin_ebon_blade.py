@@ -8,7 +8,8 @@ from character_content.classes.base_classes.paladin_base import (
     PaladinCustomStarterClassArgs,
 )
 from model.grants import Grants
-from core.definitions import PaladinEbonBladeRune, PaladinSubclass, Skill
+from rules.classes import PaladinEbonBladeRune, PaladinSubclass
+from rules.abilities import Skill
 from character_content.features.subclass_features.paladin import (
     paladin_ebon_blade_features,
 )

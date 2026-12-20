@@ -19,8 +19,8 @@ from dataclasses import dataclass, replace
 import attr
 
 from combat.definitions import ActionCost
-from core.dice import Dice
-from core.weapons import WeaponDamageRolls
+from rules.dice import Dice
+from rules.weapons import WeaponDamageRolls
 from model.content.combat_effect import EffectRoll, WeaponAttack
 from model.content.combat_triggers import TriggerAim, TriggerEvent
 from model.content.unarmed_strike_effects import (

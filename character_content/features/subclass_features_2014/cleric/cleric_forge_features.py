@@ -1,4 +1,5 @@
-from core.definitions import ArmorType, DamageType
+from rules.armor import ArmorType
+from rules.damage import DamageType
 from model.content.feature import (
     Feature,
     FeatureUses,

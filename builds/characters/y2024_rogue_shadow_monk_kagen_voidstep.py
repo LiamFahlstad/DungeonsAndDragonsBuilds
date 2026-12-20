@@ -41,7 +41,8 @@ from character_content.features.character_feats import (
 )
 from character_content.items import weapons
 from character_content.species import halfling
-from core.definitions import Ability, RogueSubclass, Skill
+from rules.abilities import Ability, Skill
+from rules.classes import RogueSubclass
 from model.ability_scores import PointBuyAbilityScores
 from character_content.tool_proficiencies.proficiencies import ThievesTools
 
