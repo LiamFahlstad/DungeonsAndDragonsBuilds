@@ -5,14 +5,12 @@ from character_content.items import (
 )
 from character_content.items.weapons.martial_melee import Scimitar
 from character_content.items.weapons.ranged import HandCrossbow
-from presentation.character_sheet_writers import HtmlCharacterSheetWriter
+from builds.item_sheet import ItemSheet
 from character_content.spells import spell_classes as Spells
 
 
-def generate_stonehill_armory_upgrade_item_sheet():
-    """Generate item sheet for the party's Stonehill Armory Upgrade gear."""
-    writer = HtmlCharacterSheetWriter()
-
+def stonehill_armory_upgrade_item_sheet() -> ItemSheet:
+    """The item sheet for the party's Stonehill Armory Upgrade gear."""
     armors = [
         armor_types.BreastplateArmor(),  # Obmar
         armor_types.BreastplateArmor(),  # Clover
@@ -44,7 +42,7 @@ def generate_stonehill_armory_upgrade_item_sheet():
         (item_types.Scroll(Spells.MistyStep), 1),  # Kivi
     ]
 
-    writer.write_item_sheet(
+    return ItemSheet(
         title="Stonehill Armory Upgrade",
         output_path="Output/ItemSheets/CurseOfTheLich/StonehillArmoryUpgrade.html",
         armors=armors,
@@ -53,10 +51,8 @@ def generate_stonehill_armory_upgrade_item_sheet():
     )
 
 
-def generate_adventure_to_ashelm_item_sheet():
-    """Generate item sheet for the party's Adventure to Ashelm gear."""
-    writer = HtmlCharacterSheetWriter()
-
+def adventure_to_ashelm_item_sheet() -> ItemSheet:
+    """The item sheet for the party's Adventure to Ashelm gear."""
     weapons = [
         weapon_types.SulvesburgsFolly(),  # Obmar
         weapon_types.ModarinsWrath(),  # Gabriel
@@ -69,7 +65,7 @@ def generate_adventure_to_ashelm_item_sheet():
         (item_types.CurseEnergyBandage(), 1),  # Kivi
     ]
 
-    writer.write_item_sheet(
+    return ItemSheet(
         title="Adventure to Ashelm",
         output_path="Output/ItemSheets/CurseOfTheLich/AdventureToAshelm.html",
         weapons=weapons,
@@ -77,10 +73,8 @@ def generate_adventure_to_ashelm_item_sheet():
     )
 
 
-def generate_wrath_of_durmor_item_sheet():
-    """Generate item sheet for the party's Wrath of Durmor loot."""
-    writer = HtmlCharacterSheetWriter()
-
+def wrath_of_durmor_item_sheet() -> ItemSheet:
+    """The item sheet for the party's Wrath of Durmor loot."""
     weapons = [
         weapon_types.ObsidianEmberblade(),  # Clover
     ]
@@ -90,7 +84,7 @@ def generate_wrath_of_durmor_item_sheet():
         (item_types.TheBurningCape(), 1),  # Obmar
     ]
 
-    writer.write_item_sheet(
+    return ItemSheet(
         title="Wrath of Durmor",
         output_path="Output/ItemSheets/CurseOfTheLich/WrathOfDurmor.html",
         weapons=weapons,
@@ -98,10 +92,8 @@ def generate_wrath_of_durmor_item_sheet():
     )
 
 
-def generate_starting_equipment_item_sheet():
-    """Generate item sheet for the party's starting equipment."""
-    writer = HtmlCharacterSheetWriter()
-
+def starting_equipment_item_sheet() -> ItemSheet:
+    """The item sheet for the party's starting equipment."""
     armors = [
         armor_types.StuddedLeatherArmor(),  # Obmar
         armor_types.ShieldArmor(),  # Obmar
@@ -159,7 +151,7 @@ def generate_starting_equipment_item_sheet():
         (item_types.Silver(), 5),  # Thum
     ]
 
-    writer.write_item_sheet(
+    return ItemSheet(
         title="Starting Equipment",
         output_path="Output/ItemSheets/CurseOfTheLich/StartingEquipment.html",
         armors=armors,

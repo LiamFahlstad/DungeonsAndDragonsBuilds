@@ -3,13 +3,11 @@ from character_content.items import (
     items as item_types,
     weapons as weapon_types,
 )
-from presentation.character_sheet_writers import HtmlCharacterSheetWriter
+from builds.item_sheet import ItemSheet
 
 
-def generate_adventurers_cache_item_sheet():
-    """Generate an example item sheet showing a typical adventurer's collection."""
-    writer = HtmlCharacterSheetWriter()
-
+def adventurers_cache_item_sheet() -> ItemSheet:
+    """An example item sheet: a typical adventurer's collection."""
     armors = [
         armor_types.LeatherArmor(),
         armor_types.ChainMailArmor(),
@@ -29,7 +27,7 @@ def generate_adventurers_cache_item_sheet():
         (item_types.Backpack(), 1),
     ]
 
-    writer.write_item_sheet(
+    return ItemSheet(
         title="Adventurer's Cache",
         output_path="Output/ItemSheets/AdventurersCache.html",
         armors=armors,

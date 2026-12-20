@@ -178,7 +178,8 @@ content/            Every class, subclass, species, feat, spell, item and monste
   items/            packs.py, gear/ (was items/items/), armor/, weapons/
   tool_proficiencies.py
   monsters/         catalog.py, cr_0/ ... cr_30/, monsters_raw.json
-building/           The API a build file uses: character_builder.py, starting_equipment.py
+building/           The API a build file uses: character_builder.py, starting_equipment.py,
+                    item_sheet.py
 sheets/             The HTML character sheets, cards, stat blocks and compendiums (was presentation/),
                     item_sheet_settings.py
 builds/             The user's build files only: characters/, examples/, generated/,
@@ -531,8 +532,8 @@ after 6d's last class, the Character Creator window (`run-apps`).
 
 ### Step 7. `building/`, `builds/` and `character_creator/`
 
-- `builds/character_builder.py` and `starting_equipment.py` move to
-  `building/`.
+- `builds/character_builder.py`, `starting_equipment.py` and `item_sheet.py`
+  move to `building/`.
 - `builds/character_creator/` becomes the top-level `character_creator/`;
   its `model.py` becomes `build_spec.py`, after the class it holds.
 - `builds/` keeps only build files: `characters/`, `examples/`,
@@ -619,6 +620,7 @@ of commits, against this plan.
 - [ ] Step 2. Make every import point down
   - [x] 2.1 Content describes a creature, the sheet draws it (2026-12-20)
   - [x] 2.2 `feature_label` moves to `model/feature_labels.py` (2026-12-20)
+  - [x] 2.3 Item sheet files become data (2026-12-20)
   - [x] 2.5 Level progressions leave `utils/` (2026-12-20)
   - [x] 2.6 `building/` names no build folder (2026-12-20)
   - [x] 2.7 The monster effect draft CLI leaves the simulator (2026-12-20)
@@ -737,3 +739,8 @@ out (Step 0).
      `Character` had it, its TypeVar is no longer bound to `Feature` so it
      satisfies the Protocol). The Druid's modules import nothing from a
      subclass; the sheets are byte-identical.
+6. **Step 2.3 as built** (2026-12-20). Each `builds/item_sheets/` function
+   returns an `ItemSheet` (title, output path, gear), a new type in
+   `builds/item_sheet.py` that Step 7 moves to `building/` with the rest of
+   the build-file API; `run_item_sheets.py` writes them. The item sheets are
+   byte-identical to HEAD's.

@@ -3,13 +3,11 @@ from character_content.items import (
     items as item_types,
     weapons as weapon_types,
 )
-from presentation.character_sheet_writers import HtmlCharacterSheetWriter
+from builds.item_sheet import ItemSheet
 
 
-def generate_magical_vault_item_sheet():
-    """Generate an example item sheet showing a collection of magical items."""
-    writer = HtmlCharacterSheetWriter()
-
+def magical_vault_item_sheet() -> ItemSheet:
+    """An example item sheet: a collection of magical items."""
     armors = [
         armor_types.PlateArmor(),
         armor_types.ShieldArmor(),
@@ -25,7 +23,7 @@ def generate_magical_vault_item_sheet():
         (item_types.PotionOfInvisibility(), 1),
     ]
 
-    writer.write_item_sheet(
+    return ItemSheet(
         title="Magical Vault",
         output_path="Output/ItemSheets/MagicalVault.html",
         armors=armors,

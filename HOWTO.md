@@ -60,7 +60,7 @@ python run_monster_sheets.py --encounter goblin_warband_ambush     # a sheet per
 | Script | Output |
 |---|---|
 | `run_build_groups.py` | `Output/BuildGroups/Players (not Obmar)[_levelN]/`. The group is hardcoded to Curse of the Lich's party minus Obmar |
-| `run_item_sheets.py` | `Output/ItemSheets/…`. To add a sheet, add a function ending in `_item_sheet` to a module in `builds/item_sheets/` |
+| `run_item_sheets.py` | `Output/ItemSheets/…`. To add a sheet, add a function ending in `_item_sheet` that returns an `ItemSheet` (`builds/item_sheet.py`) to a module in `builds/item_sheets/` |
 | `run_monster_sheets.py` | `Output/MonsterSheets/<name>.html`, one per monster, official or homebrew (`<name>_x3.html` for a group); an encounter's in `Output/MonsterSheets/<encounter id>/`. A name matching more than 12 monsters is refused (be more specific, or `--exact`) |
 
 **Monster sheets** are laid out like the character sheets and made to be printed and marked during a fight: HP to fill in (with the Bloodied threshold), AC, Initiative and its score, Speed, CR with XP and Proficiency Bonus, Exhaustion (unless immune), Death Saves (only for a monster that makes them), Concentration (for a spellcaster), a Notes box, condition boxes (immunities struck through), ability tiles with saves, every skill, then its traits, actions, bonus actions, reactions and legendary actions, with a box per daily use, a box for a recharge and three for legendary actions per round. A monster that casts spells ends with a Spells section: a full spell card for each spell its abilities cast. A simple monster fits on one page.

@@ -4,6 +4,7 @@ import unicodedata
 from typing import Collection, Optional, Sequence, TextIO
 
 import core.definitions as Definitions
+from builds.item_sheet import ItemSheet
 from model.inventory import EquipmentEntry
 from model.content.fighting_style import FightingStyle
 from model.content.feature import Feature
@@ -1812,32 +1813,22 @@ class HtmlCharacterSheetWriter:
                 character, file, include_probability_tables, write_heading=False
             )
 
-    def write_item_sheet(
-        self,
-        title: str,
-        output_path: str,
-        armors: Optional[list[armor_types.AbstractArmor]] = None,
-        weapons: Optional[list[AbstractWeapon]] = None,
-        items: Optional[list[tuple[item_types.Item, int]]] = None,
-    ):
+    def write_item_sheet(self, sheet: ItemSheet):
         """Generate a standalone item sheet HTML page showing a fixed set of
         items (armor/weapons/other) without character context or mechanics.
         Armor and weapons render as rules-reference cards (AC/attack/damage
         formulas, properties, restrictions) rather than the generic
         label/description/price row used for other items, since those are
         the two categories a player actually rolls dice against."""
-        if armors is None:
-            armors = []
-        if weapons is None:
-            weapons = []
-        if items is None:
-            items = []
-
+        title = sheet.title
         entry = EquipmentEntry(
-            label=title, armors=list(armors), weapons=list(weapons), items=list(items)
+            label=title,
+            armors=list(sheet.armors),
+            weapons=list(sheet.weapons),
+            items=list(sheet.items),
         )
 
-        output_file = pathlib.Path(output_path)
+        output_file = pathlib.Path(sheet.output_path)
         output_file.parent.mkdir(parents=True, exist_ok=True)
 
         with self._open_page(output_file) as file:
