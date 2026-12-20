@@ -50,7 +50,7 @@ from combat.effects.damage_firings import drop_firings
 from combat.effects.firings import TriggerChoice, TriggerMode
 from combat.effects.outcomes import BloodiedOutcome, DropOutcome, KnockoutOutcome
 from combat.effects.triggers import outcome_firings
-from combat.monsters.cr_2.monsters import Ogre
+from content.monsters.cr_2.monsters import Ogre
 from rules.classes import CharacterClass
 from rules.damage import DamageType
 from combat_effects.combat_effect import CombatEffect

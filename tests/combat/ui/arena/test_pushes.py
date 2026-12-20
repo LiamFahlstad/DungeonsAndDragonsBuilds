@@ -18,7 +18,7 @@ from combat.arena.terrain import Ground, Spot
 from combat.fight.picker.effect_options import effect_options
 from combat.effects.firings import OpportunityAttack
 from combat.logs.files import read_json
-from combat.monsters.cr_1.monsters import Tiger
+from content.monsters.cr_1.monsters import Tiger
 from combat.logs.player_log import is_round_key
 from rules.abilities import Ability
 from rules.creatures import CreatureSize

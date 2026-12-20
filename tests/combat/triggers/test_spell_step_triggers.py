@@ -32,7 +32,7 @@ from combat.fight.picker.trigger_rows import triggered_rows
 from combat.effects.firings import TriggerChoice, TriggerMode
 from combat.effects.outcomes import AttackOutcome, UsesOutcome
 from combat.effects.triggers import outcome_firings
-from combat.monsters.cr_2.monsters import Ogre
+from content.monsters.cr_2.monsters import Ogre
 from combat_effects.combat_effect import CombatEffect
 from combat_effects.triggers import (
     CombatTrigger,

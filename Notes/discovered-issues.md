@@ -233,7 +233,7 @@ Since S2.11, summons carry summon_source + summon_spec, so new logs are fine. A 
 - **Area:** character-engine-dev
 - **Where:** `content/spells/spell_summons.py`, `tests/codebase/test_layering.py`, `Notes/summon-framework-plan.md (S4.5, S4.7, S3.7)`
 
-tests/codebase/test_layering.py lets content import only core/helpers/records/model/content, and forbids lazy imports that hide a cycle. So the SPELL_SUMMONS entries for Find Familiar (CR 0 beasts), Animate Dead and Fungal Infestation (Skeleton/Zombie), Create Undead, Danse Macabre etc. can't build their stat blocks from combat.monsters. Decide before S4.5 where they come from: handed in by the build as Wild Shape's CreatureForm callables are, or the needed stat blocks moved into a lower layer. Also: an entry must not import a content module that imports SpellFactory (today only CharacterFeats/EpicBoon.py), or Spell.py's import of the registry becomes a cycle.
+tests/codebase/test_layering.py lets content import only core/helpers/records/model/content, and forbids lazy imports that hide a cycle. So the SPELL_SUMMONS entries for Find Familiar (CR 0 beasts), Animate Dead and Fungal Infestation (Skeleton/Zombie), Create Undead, Danse Macabre etc. can't build their stat blocks from content.monsters. Decide before S4.5 where they come from: handed in by the build as Wild Shape's CreatureForm callables are, or the needed stat blocks moved into a lower layer. Also: an entry must not import a content module that imports SpellFactory (today only CharacterFeats/EpicBoon.py), or Spell.py's import of the registry becomes a cycle.
 
 **History**
 - 2026-11-05 main-session: found
@@ -368,7 +368,7 @@ Found writing explicit areas (explicit-attributes-plan R9). (1) Difficult Terrai
 ### DI-106 · Form-only speeds of summoned spirits are all granted, and their Fly Speed is lost
 - **Status:** open
 - **Area:** combat-simulator
-- **Where:** `combat/monsters/cr_0/monsters.py (Elemental Spirit, Draconic/Fiendish/Elemental-style spirits with 'X only' speeds)`
+- **Where:** `content/monsters/cr_0/monsters.py (Elemental Spirit, Draconic/Fiendish/Elemental-style spirits with 'X only' speeds)`
 
 Four CR_0 stat blocks scrape a per-form speed into speed_special_rules (e.g. 'Land only); Fly 60 ft. (Air only); Swim 30 ft. (Water only'; Elemental Spirit's 'burrow 40 ft.; Earth only); Fly 40 ft. (hover; Air only); Swim 40 ft.'; Swarm of Insects' 'Climb or Fly 20 ft. (DM's choice)'). Since Phase 4.1 of Notes/explicit-attributes-plan.md the fight reads speed_swim_ft / speed_burrow_ft / hover, so each such spirit always has its swim, burrow and hover whatever form it took, and no longer gets the Fly Speed the old speed-text regex gave it (speed_fly_ft is None). Needs speeds per chosen form (the summon's option), not one set.
 
@@ -378,20 +378,20 @@ Four CR_0 stat blocks scrape a per-form speed into speed_special_rules (e.g. 'La
 ### DI-107 · Combat UI: monster abilities that recharge after a rest aren't spent (no per_day)
 - **Status:** open
 - **Area:** combat-simulator
-- **Where:** `engine/creatures/monster_ability_text.py read_costs; combat/monsters/cr_0/monsters.py, CR_5/monsters.py`
+- **Where:** `engine/creatures/monster_ability_text.py read_costs; content/monsters/cr_0/monsters.py, CR_5/monsters.py`
 
 Four catalog abilities say '(... Recharges after a Long Rest)' or '(Recharge after a Short or Long Rest)' in their name (Fell Glare, Fey Step, Healing Touch: the CR 0 spirits' forms; Phantasms). read_costs takes only 'Recharge N-6' and 'N/Day', so they get neither recharge nor per_day and the turn column never marks them spent. Within one fight they are once per fight: per_day=1 would track them. Found writing Phase 4.2 of Notes/explicit-attributes-plan.md; left as before (parity).
 
 **History**
 - 2026-11-19 main session (Opus 5.5): found
-- 2026-11-19 main session (Opus 5.5): Where: the three spirit forms are in the files listed by grep 'Recharges after a Long Rest' combat/monsters; Phantasms is CR_8/monsters.py (not CR_5).
+- 2026-11-19 main session (Opus 5.5): Where: the three spirit forms are in the files listed by grep 'Recharges after a Long Rest' content/monsters; Phantasms is CR_8/monsters.py (not CR_5).
 - 2026-12-10 main session (Claude Opus 5.5): marked in-progress
 - 2026-12-10 main session (Claude Opus 5.5): marked open; Not done: the fix belongs in read_costs plus a regeneration, and regenerating doesn't reproduce today's files (DI-156). Do it after DI-156.
 
 ### DI-108 · Combat UI: the catalog's 2024 spell-summon stat blocks (Giant Insect, Aberrant Spirit, ...) have no combat effects, so their attacks don't roll and their reach isn't known
 - **Status:** open
 - **Area:** combat-simulator
-- **Where:** `combat/monsters/cr_0/monsters.py`
+- **Where:** `content/monsters/cr_0/monsters.py`
 
 The CR_0 catalog has the 2024 summon spells' stat blocks (Aberrant, Bestial, Celestial, Construct, Elemental, Fey, Fiendish, Undead Spirit, Giant Insect, Animated Object, Otherworldly Steed). Their attacks say 'Melee Attack Roll: Bonus equals your spell attack modifier, reach 5 ft. Hit: 1d8 + 3 + the spell's level ...', which the reader (combat/tools/monster_effect_text.py) can't turn into numbers, so they have no combat_effects: the turn column shows no to-hit, and since Phase 4.5 the map reads reach only from an attack effect's reach_ft, so Giant Insect's Poison Jab (reach 10 ft.) now counts as 5 ft. for opportunity attacks and grapples (before, its text was read). Fix: build these from the caster like the feature summons (model/content/summons, dice_plus), with attack effects that give reach_ft/range_ft; or give the catalog entries effects with a placeholder bonus. The Accursed Group's Grab ('reach 5 ft.' fragment, no effects) is the same gap at the default 5 ft.
 
@@ -401,9 +401,9 @@ The CR_0 catalog has the 2024 summon spells' stat blocks (Aberrant, Bestial, Cel
 ### DI-109 · Homebrew abilities in older save prose have no save or damage effects, so their picker rows roll nothing
 - **Status:** open
 - **Area:** monster-ability-converter
-- **Where:** `combat/monsters/cr_1/monsters_homebrew.py`, `combat/monsters/cr_15/monsters_homebrew.py`, `tests/combat/monsters/test_effect_text.py`
+- **Where:** `content/monsters/cr_1/monsters_homebrew.py`, `content/monsters/cr_15/monsters_homebrew.py`, `tests/content/monsters/test_effect_text.py`
 
-Homebrew stat blocks written in older prose ("Each creature within 10 feet of it must make a DC 12 Dexterity saving throw, taking 10 (3d6) Force damage on a failed save, or half as much damage on a successful one") were never read by Phase 4.3's reader, which knows the 2024 wording ("Dexterity Saving Throw: DC 12, ..."). So their picker rows roll nothing: 14 have no combat_effects at all, and 8 have only an area effect (CombatEffect(area=...)) with no save, DC or damage. tests/combat/monsters/test_effect_text.py::test_no_ability_with_a_roll_in_its_text_lacks_effects only checks what that reader finds, so it misses them.
+Homebrew stat blocks written in older prose ("Each creature within 10 feet of it must make a DC 12 Dexterity saving throw, taking 10 (3d6) Force damage on a failed save, or half as much damage on a successful one") were never read by Phase 4.3's reader, which knows the 2024 wording ("Dexterity Saving Throw: DC 12, ..."). So their picker rows roll nothing: 14 have no combat_effects at all, and 8 have only an area effect (CombatEffect(area=...)) with no save, DC or damage. tests/content/monsters/test_effect_text.py::test_no_ability_with_a_roll_in_its_text_lacks_effects only checks what that reader finds, so it misses them.
 
 No combat effects: Fresh Accursed "1 x Mumbling the Curse"; Accursed Group (3) and (5) "Grab"; Curse Body Broken "Scream of the Trapped"; Curse Mind Broken "Memory Shatter"; The Headless Dragon "Frightful Presence", "Wing Buffet", "Grasping Hands" (lair); The Bell Saint "Muffled Toll", "Toll of Rising"; Sister Lumen "Interrupting Chime"; Ser Caldus "Rite of Silence"; The Crown Without a King "Coronation"; The Road Choir "Directions to Salvation"; traits: Brain-Bloated Accursed "Curse-Feeding Mind", The Hunter "Unnerving Calm".
 Only an area: Curse Cracked "Cracking Surge"; Curse Mind Broken "Curse Discharge"; The Headless Dragon "Sigil Breath"; Priest of the Black Tongues "Curse-Throat Wail"; Sister Lumen "Peal of Still Choirs"; The Choirmaster "Warding Rasp"; The Mouth That Walks "Noc'tra's Wail"; Elf Druid of the Land "Circle of the Land Magic".
@@ -459,7 +459,7 @@ Dazzling Footwork says an Unarmed Strike can use Dexterity for its attack rolls 
 ### DI-147 · Homebrew attacks whose hit forces an old-style save carry it only as a note, with no save row
 - **Status:** open
 - **Area:** monster-ability-converter
-- **Where:** `combat/monsters/cr_4/monsters_homebrew.py`, `combat/monsters/cr_3/monsters_homebrew.py`, `combat/monsters/cr_2/monsters_homebrew.py`, `combat/monsters/cr_0/monsters_homebrew.py`
+- **Where:** `content/monsters/cr_4/monsters_homebrew.py`, `content/monsters/cr_3/monsters_homebrew.py`, `content/monsters/cr_2/monsters_homebrew.py`, `content/monsters/cr_0/monsters_homebrew.py`
 
 Found while moving structured attacks' effects into hit_notes/extra_effects (Notes/monster-ability-effects-plan.md, step 2). These additional_ruling texts use the old 'must succeed on a DC N <Ability> saving throw or ...' prose, which monster_effect_text's reader misses, so the attack's effects have only an 'Also: ...' note and the picker never rolls the save or applies its condition: Marshal Virel's Throat Strike (DC 13 Con, Silenced + no Reactions), Greypaw and Greypaw (Grown)'s Bite (DC 12 Str, Prone, Medium or smaller), the Curse-High Accursed's Clinging Euphoria (DC 11 Str or Dex, attaches). Fix: an extra_effects save row with trigger=CombatTrigger(TriggerEvent.HIT, optional=False, after=<attack>), spends_use=False, as Braud the Broad's Haymaker has; or rewrite the ruling in the 2024 'Strength Saving Throw: DC 12 ...' form.
 
@@ -480,7 +480,7 @@ python run_combat_simulator.py --scenario yellow_capes_patrol --difficulty raise
 ### DI-156 · generate_monsters.py no longer reproduces the committed monsters.py files
 - **Status:** open
 - **Area:** combat-simulator
-- **Where:** `combat/tools/generate_monsters.py`, `combat/monsters/cr_*/monsters.py`
+- **Where:** `combat/tools/generate_monsters.py`, `content/monsters/cr_*/monsters.py`
 
 Running python -m combat.tools.generate_monsters and then Black on the output (2026-12-10, HEAD a815ed72) changes all 29 CR_*/monsters.py: about +2,900/-1,500 lines, e.g. a description="" on every stat block, Ability imported on its own line and merged differently, other field differences. So the committed files were changed in place by later migrations, and any regeneration (needed for a reader change such as DI-107's) would bring all of that in. Fix: bring the generator up to what the files hold (diff a regenerated tree against HEAD until it's empty, Black included), then add a test that generating gives the committed files.
 
@@ -680,7 +680,7 @@ Typing -5 as damage adds 5 temp HP (temp_reduction = min(temp_hp, -5)); a negati
 ### DI-009 · Summons with hp=0 stat blocks show as dead in the combat simulator
 - **Status:** fixed · 2026-10-28 · uncommitted
 - **Area:** combat-simulator
-- **Where:** `combat/monsters/cr_0/monsters.py:DraconicSpirit`
+- **Where:** `content/monsters/cr_0/monsters.py:DraconicSpirit`
 
 Spell-summoned creatures (e.g. Draconic Spirit) have hp=0 in their generated stat block because the spell sets their HP. Since 03bcecb0 a monster at 0 HP without death_saves is dead, so they appear with the skull icon until the GM sets HP. Possible fix: prompt for HP when adding a 0-HP combatant, or treat max_hp == 0 as 'HP not set'. Don't hand-edit the generated monsters.py.
 
@@ -1946,7 +1946,7 @@ A malicious website opened by someone on the same Wi-Fi could rebind its domain 
 ### DI-061 · Homebrew Mira, Princess of the Loop has 6 MonsterAbility entries; the house rule is at most 4
 - **Status:** wontfix
 - **Area:** monster-balancer
-- **Where:** `combat/monsters/cr_5/monsters_homebrew.py:MiraPrincessOfTheLoop`
+- **Where:** `content/monsters/cr_5/monsters_homebrew.py:MiraPrincessOfTheLoop`
 
 check_monster.py 'Mira, Princess of the Loop': score 0.55 OK, implied CR 5.15 OK, but 'abilities 6/4 FAIL house rule is at most 4 (1 trait)'. Present since the monster was added (c1a7b8aa); not caused by the combat-effects refactor (2026-11-08), which only changed Rewind's temp_hp to CombatHitPoints('10'). Fix: merge or drop abilities to 4 and rebalance to 0.4-0.6, or record an explicit exception if the campaign needs all six.
 

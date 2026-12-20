@@ -25,7 +25,7 @@ from combat.combat_ui_qt.arena_view import move_kind
 from combat.fight.moves import MoveKind
 from combat.effects.firings import OpportunityAttack
 from combat.logs.files import read_json
-from combat.monsters.cr_1.monsters import Tiger
+from content.monsters.cr_1.monsters import Tiger
 from combat.logs.player_log import is_round_key
 from tests._combat_ui import make_ui
 

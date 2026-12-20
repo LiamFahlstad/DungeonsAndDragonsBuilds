@@ -13,7 +13,7 @@ Run from the repo root. Everything for this oneshot lives in
 
 Party: Dessie (Artificer), Hanna (Ranger), Maggie (Druid), Thomas (Bard), all
 level 3. Two party allies travel with them: Mira, a child who can't attack
-(homebrew `Child`, CR 0, in `combat/monsters/cr_0/monsters_homebrew.py`), and
+(homebrew `Child`, CR 0, in `content/monsters/cr_0/monsters_homebrew.py`), and
 The Cat (the official Cat). They join every encounter except the last, where
 Mira turns out to be the villain ("Mira, Princess of the Loop"). They're
 tracked like players from fight to fight. After changing `encounters.py`, check it (this empties the logs of
@@ -63,9 +63,9 @@ budget), and The Square is 1600 XP (the High budget): its guards alone are
 900 XP (Moderate), three pairs that each share one turn (two Gilded Sentinels,
 Animated Armor; two Watch Officers, Spy; two Guard Dogs, Wolf), and Mirelle,
 the Gilded Knight (homebrew CR 3, in
-`combat/monsters/cr_3/monsters_homebrew.py`) adds 700. Mira is 2500 XP, about
+`content/monsters/cr_3/monsters_homebrew.py`) adds 700. Mira is 2500 XP, about
 1.5x the High budget: Mira, Princess of the Loop (homebrew CR 5, in
-`combat/monsters/cr_5/monsters_homebrew.py`) is 1800, and her Warrior
+`content/monsters/cr_5/monsters_homebrew.py`) is 1800, and her Warrior
 (Mirelle's stat block) 700.
 
 ## Rests and stats

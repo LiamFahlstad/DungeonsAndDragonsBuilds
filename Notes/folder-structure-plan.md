@@ -638,7 +638,7 @@ of commits, against this plan.
   - [x] 6d Classes (2026-12-20)
     - [x] The Bard and the shared modules (2026-12-20)
     - [x] The other classes (2026-12-20)
-  - [ ] 6e Monsters
+  - [x] 6e Monsters (2026-12-20)
   - [ ] 6f Generators and text files
 - [ ] Step 7. `building/`, `builds/` and `character_creator/`
 - [ ] Step 8. `campaigns/` and the simulator's own names
@@ -932,3 +932,13 @@ out (Step 0).
     their text, uncommitted edits included, is in the merged module (git
     refused, which stopped the first run halfway; the tree was put back to
     HEAD and the step run again).
+19. **Step 6e as built** (2026-12-20). `combat/monsters/` is
+    `content/monsters/` and `monsters_raw.json` sits in it; `combat/data/`
+    is gone (its `__init__.py` held only a docstring about that file). The
+    moved `cr_*/monsters.py` files were rewritten by the tool, not
+    regenerated: the generator still doesn't reproduce them (DI-156, as in
+    Step 3a), so "regenerate and compare" waits for that fix. The
+    generator reads the raw file beside the catalog (`MONSTERS_DIR`) and
+    the scraper writes it there; both found it by a path relative to
+    their own file, which the tool can't see. The layering test's monster
+    layer follows the folder (`content.monsters`).

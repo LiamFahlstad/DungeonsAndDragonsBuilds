@@ -32,7 +32,7 @@ from combat.fight.saves import CustomEffect
 from combat.effects.firings import TriggerChoice, TriggerMode
 from combat.effects.triggers import attack_roll_firings
 from combat.fight.monster_effect_text import read_effects
-from combat.monsters.cr_2.monsters import Ogre
+from content.monsters.cr_2.monsters import Ogre
 from combat_effects.combat_effect import CombatEffect
 from combat_effects.modifiers import AttackKind
 from combat_effects.triggers import CombatTrigger, TriggerEvent

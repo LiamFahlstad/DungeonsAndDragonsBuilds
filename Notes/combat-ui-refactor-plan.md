@@ -600,7 +600,7 @@ there today (2026-11-23):
 | `PlayerCombatant.py` | `Fight/new_combatant.py` | It makes a `Combatant`, beside `combatant.py`, which declares one |
 | `Summons.py`, `WildShape.py` | merged into `Fight/summons.py` (about 680 lines) and `Fight/wild_shape.py` (about 320) | One module per subject (Q10) |
 | `Rules.py`, `rules.json` | `rules/reference.py` and `reference.json` | No clash with `rules/numbers.py`; the loader stays next to the one file it reads |
-| `monsters_raw.json` | `combat/data/monsters_raw.json` | Data beside data. `scrape_monsters.py` writes it and `generate_monsters.py` reads it |
+| `monsters_raw.json` | `content/monsters/monsters_raw.json` | Data beside data. `scrape_monsters.py` writes it and `generate_monsters.py` reads it |
 | `Tools/monster_effect_text.py` | `Fight/monster_effect_text.py`, and into `Fight/picker/` with `monster_actions.py` when 9a makes that | Runtime code |
 | `PlayerLogs/main_party.json`, `Tools/migrate_monster_*.py` | deleted (Q9 for the migrations) | Nothing reads them; git keeps their history |
 | `rules.txt`, `FEATURE_GAPS.md` | `SourceTexts/` and `Notes/combat-feature-gaps.md` (Q12) | Where the repo keeps source texts and audits |
@@ -649,7 +649,7 @@ the GM sees and what the code's docstrings call it.
   `.claude/settings.json` (its allowed `combat/tools/...` commands).
 - The logs on disk don't store module paths (checked 2026-11-23), so old
   encounter and player logs still open.
-- `combat/monsters/` is left alone. Its `__init__.py` and `CR_*/` are
+- `content/monsters/` is left alone. Its `__init__.py` and `CR_*/` are
   generated, and their place is in `generate_monsters.py`, the skills and
   CLAUDE.md.
 - `Tools/`'s hand-run scripts stay where they are (`monster_score.py`'s
@@ -874,7 +874,7 @@ test file by path are updated in the same commit.
 - `Tools/scrape_monsters.py` scrapes aidedd.org like
   `scrapers/aidedd_spell_scraper.py` beside it, and `scrapers/` holds every
   other scraper. It becomes `scrapers/AideddMonsterScraper.py`, named like
-  its neighbours, and still writes `combat/data/monsters_raw.json`. The
+  its neighbours, and still writes `content/monsters/monsters_raw.json`. The
   `content-scraper` agent's description adds it.
 - `create_player_statistics_report.py` is the one report script that
   starts with `create_`; the other two are `generate_*`. It becomes
@@ -1069,7 +1069,7 @@ when" commands still run, plus the moved scraper and report script start.
 
 - **R1 (step 0, 2026-11-22).** The long-function rule skips `combat/tools/`
   (hand-run report scripts, outside this plan) as well as
-  `combat/monsters/`. Its budgets are caps, not exact numbers: a function
+  `content/monsters/`. Its budgets are caps, not exact numbers: a function
   that shrinks doesn't fail the test, so feature work isn't blocked by
   every line it removes. A function that drops under 150 lines must come
   off the list. The stub budget is 207, not 206: fixing the pyright error

@@ -13,7 +13,7 @@ from builds.characters.y2024_paladin_devotion_edmund import (
 )
 from combat.arena.arena import POSITION_KEY
 from combat.arena.geometry import Cell
-from combat.monsters.cr_1.monsters import Tiger
+from content.monsters.cr_1.monsters import Tiger
 from combat.fight.picker.effect_options import opportunity_attack_row
 from combat.effects.firings import OpportunityAttack
 from combat.fight.new_combatant import combatant_from_character

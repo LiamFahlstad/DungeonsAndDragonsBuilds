@@ -11,7 +11,7 @@ lands.
 
 An encounter log (`combat/campaigns/<C>/CombatLogs/<id>.json`) records **what
 happened** in a fight, not **what the combatants are**. A monster, ally or
-summon is defined by its code (`combat/monsters/cr_*/`, the campaign's
+summon is defined by its code (`content/monsters/cr_*/`, the campaign's
 `encounters.py`, a `SummonSpec`), and a fight that is reopened builds every
 combatant from that definition, as it already does for players.
 
@@ -102,7 +102,7 @@ the plan (the user, 2026-12-06):
   `_as_logged`, `_with_reach_and_range`, `upgrade_damage_entries`, the
   readers of old logs. Untouched in phase 1 (old logs still open through
   them); deleted in phase 3.
-- **The monster files (`combat/monsters/cr_*/`)**: after phase 1 they *are*
+- **The monster files (`content/monsters/cr_*/`)**: after phase 1 they *are*
   what a saved fight's monsters are, so a reopened fight shows a monster's
   current stat block. A change to a monster now reaches fights in
   progress, which is the point. Renaming or removing one breaks reopening
@@ -111,7 +111,7 @@ the plan (the user, 2026-12-06):
   renames a class. Phase 2's script lists the fights in progress that
   have a monster it can't find. They hold no codec code (no
   `to_dict`/`from_dict`), so phase 3 doesn't touch them.
-- **`tests/combat/monsters/test_effect_text.py`**: its tests of reading old logs
+- **`tests/content/monsters/test_effect_text.py`**: its tests of reading old logs
   (`upgrade_ability_keys`, `MonsterAbility.from_dict`, roughly lines
   270-410) stay through phases 1 and 2 and are deleted in phase 3. Its
   tests of an ability's text against its effects stay.
@@ -397,7 +397,7 @@ combat UI sweep is clean.
 - 2026-12-06: proposed. Same day: HP, conditions, death saves, slots and
   stats replayed from events (not saved); summons rebuilt from definitions;
   MonsterAbilities.py, monster_actions.py, the monster files and
-  tests/combat/monsters/test_effect_text.py added ("Files in the plan").
+  tests/content/monsters/test_effect_text.py added ("Files in the plan").
 - 2026-12-06: phase 1 done (see its "Done" notes): `from` with a `start`
   for carried and GM-set starting state, `max_hp` there rather than in the
   record, the fight-state keys derived from `combatant.py`'s `FightState`

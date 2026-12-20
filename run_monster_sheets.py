@@ -1,6 +1,6 @@
 """Write printable monster sheets: one HTML page per monster, laid out like a
 character sheet, for a GM to print and mark by hand during a fight. Any
-monster in the catalog, official or homebrew (combat/monsters/cr_*/).
+monster in the catalog, official or homebrew (content/monsters/cr_*/).
 
     python run_monster_sheets.py Greypaw                # every monster whose name holds "Greypaw"
     python run_monster_sheets.py "Adult Red Dragon" Lich
@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 from combat.encounters.campaigns import SCENARIO_CAMPAIGNS
-from combat.monsters.catalog import catalog_monsters
+from content.monsters.catalog import catalog_monsters
 from engine.creatures.combatants import ExtendedCombatantData
 from presentation.monster_sheet_writer import SheetCreatures, write_monster_sheet
 

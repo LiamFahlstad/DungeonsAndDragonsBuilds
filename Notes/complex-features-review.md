@@ -34,7 +34,7 @@ SNAPSHOT_DUMP_DIR=<dir> python -m pytest -m "" tests/presentation/test_build_sna
 
 After any fix that changes output, regenerate only the affected hashes with `UPDATE_SNAPSHOTS=1 ... -k <BuildName>` and check `git diff tests/snapshots/sheet_hashes.json` lists only the builds you expected.
 
-**Left out on purpose:** features that only grant a fixed proficiency, language, resistance or flat speed (for example Speech of the Woods, the various Bonus Proficiencies, Hex Warrior, Inured to Undeath, Aura of Alacrity, Stonecunning, Lucky). Also left out: the auto-generated monster data in `combat/monsters/`, which is a separate concern (for example the 2024 Brown Bear carries a `CHA -2` saving throw).
+**Left out on purpose:** features that only grant a fixed proficiency, language, resistance or flat speed (for example Speech of the Woods, the various Bonus Proficiencies, Hex Warrior, Inured to Undeath, Aura of Alacrity, Stonecunning, Lucky). Also left out: the auto-generated monster data in `content/monsters/`, which is a separate concern (for example the 2024 Brown Bear carries a `CHA -2` saving throw).
 
 ## 1. Creature stat blocks
 

@@ -27,7 +27,7 @@ from content.classes.druid.subclasses_2014.druid_shepherd import (
     DruidShepherdLevel10,
     DruidShepherdLevel14,
 )
-from combat.monsters.cr_1.monsters import BrownBear, DireWolf, GiantSpider, Tiger
+from content.monsters.cr_1.monsters import BrownBear, DireWolf, GiantSpider, Tiger
 from rules.abilities import Ability, Skill
 from content import backgrounds
 from content.feats import general_feats, origin_feats

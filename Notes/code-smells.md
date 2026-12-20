@@ -992,7 +992,7 @@ Fix: annotate char: dict in both, delete the getattr branch and the 'or a stat b
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-14 main-session: marked in-progress
-- 2026-12-14 main-session: marked open; Premise is wrong: the stat-block branch is live. tests/combat/monsters/test_ability_text.py:166 passes an ExtendedCombatantData to read_ability_fields. The fix needs a typed route for that caller (e.g. one function reading the declared section fields), not just deleting the branch.
+- 2026-12-14 main-session: marked open; Premise is wrong: the stat-block branch is live. tests/content/monsters/test_ability_text.py:166 passes an ExtendedCombatantData to read_ability_fields. The fix needs a typed route for that caller (e.g. one function reading the declared section fields), not just deleting the branch.
 - 2026-12-14 main-session: marked in-progress
 - 2026-12-14 main-session: marked fixed; picker_names and read_ability_fields take the combat dict (char: dict), and the stat-block getattr branch is gone. The one stat-block caller, test_monster_ability_text, now passes combatant_from_stat_block(monster) and reads its sections from that dict.
 - 2026-12-14 main-session: marked fixed in 0f9e7cd6

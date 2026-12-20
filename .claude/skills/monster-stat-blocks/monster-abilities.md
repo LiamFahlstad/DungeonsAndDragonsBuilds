@@ -42,7 +42,7 @@ Signals, matched against `name` and `description`:
 
 ```bash
 python -c "
-from combat.monsters.cr_<tier>.<module> import <MonsterClassName>
+from content.monsters.cr_<tier>.<module> import <MonsterClassName>
 m = <MonsterClassName>()
 for ab in m.traits + m.actions + m.bonus_actions + m.reactions + m.legendary_actions:
     print(repr(ab.name), '->', repr(ab.description))
@@ -58,7 +58,7 @@ The combat UI never reads an ability's text (Notes/explicit-attributes-plan.md, 
 - **Spells it casts:** `casts=` (below), at the stat block's spell save DC.
 - **Another action it makes or uses:** `uses_ability=` (below).
 
-**Every action, bonus action, reaction and legendary action whose text has an attack, save, damage, condition or Hit Points needs `combat_effects`**: `tests/combat/monsters/test_effect_text.py` fails otherwise. It also fails for an attack whose effect's reach and range (`CombatEffect.reach_ft`, `range_ft`, `long_range_ft`) aren't its text's.
+**Every action, bonus action, reaction and legendary action whose text has an attack, save, damage, condition or Hit Points needs `combat_effects`**: `tests/content/monsters/test_effect_text.py` fails otherwise. It also fails for an attack whose effect's reach and range (`CombatEffect.reach_ft`, `range_ft`, `long_range_ft`) aren't its text's.
 
 Who writes them: `generate_monsters.py` reads them from the standard stat-block sentences ("Melee Attack Roll: +5 ... Hit: 7 (1d8 + 3) Slashing damage"; `combat/fight/monster_effect_text.py`). A structured subclass builds them from its fields. A hand-written stat block sets them by hand, also where the text says more than that reader understands (an old-style "must succeed on a DC 11 Wisdom saving throw or ...", healing from a pool, a badge, a condition the text only gives sometimes) and for an ability with several uses (a cleric's Life Domain Magic: Cure Wounds, Bless, ...).
 
@@ -95,12 +95,12 @@ MonsterAbility(
 ```
 
 - **Fix the draft by hand** (in a hand-maintained file only) for: old-style prose ("must succeed on a DC 11 Wisdom saving throw or", which the reader misses); healing from a pool (`healing=CombatHitPoints()`, with no dice, lets the GM type the amount); a badge that isn't a rules condition; a condition the text gives only sometimes ("if it had Advantage": a `CombatTrigger(..., when="it had Advantage")` row, not the attack's own condition); and an ability with several uses (a cleric's Life Domain Magic gets one `CombatEffect` per use, each with a `name=`). Examples are the Time Loop PR monsters: `HumanPaladinOfDevotion`, `DwarfLifeCleric`, `MirelleTheGildedKnight` and `MiraPrincessOfTheLoop`, and the summons in `CharacterContent` (Steel Defender, Primal Companion), whose numbers follow their owner (`dice_plus("1d8", 2 + intelligence_modifier)`).
-- **An attack's effect says how far it goes:** `reach_ft=10` for "reach 10 ft.", `range_ft=80, long_range_ft=320` for "range 80/320 ft.", both for "Melee or Ranged". The battle map checks reach and range, and opportunity attacks use the longest reach, from these fields only, never from the text. A structured attack's attack row has its own `reach_ft` / `range_ft`. The draft writes them; `tests/combat/monsters/test_effect_text.py::test_every_attack_says_how_far_it_goes` fails when one is missing or differs from the text.
+- **An attack's effect says how far it goes:** `reach_ft=10` for "reach 10 ft.", `range_ft=80, long_range_ft=320` for "range 80/320 ft.", both for "Melee or Ranged". The battle map checks reach and range, and opportunity attacks use the longest reach, from these fields only, never from the text. A structured attack's attack row has its own `reach_ft` / `range_ft`. The draft writes them; `tests/content/monsters/test_effect_text.py::test_every_attack_says_how_far_it_goes` fails when one is missing or differs from the text.
 - **A trait is listed only once it has `combat_effects`** (a Divine Smite that's used, not a Pack Tactics that just is). A `SavingThrowEffect` trait always has its save row (a Troglodyte's Stench, rolled as a creature starts its turn in it).
 - **Never write them by hand in a generated `monsters.py`**: `generate_monsters.py` writes them from the text, and the test holds each to what its text says.
-- **Costs, casts and uses are fields; the name is shown.** A recharge, uses per day and a legendary action's cost stay in the name for display ("Fire Breath (Recharge 5-6)"), but the combat UI spends `recharge=5`, `per_day=2` and `legendary_cost=2` on the ability. Likewise `at_turn_start=` (a trait's sentence saying what it does at the start of the monster's turn, which the turn column reminds of), `casts=(MonsterCast("Fear"),)` (`MonsterCast(spell, level=None, per_day=None)`, the spell's name as the spell list has it), and `uses_ability="Rend"` (the other ability whose use this is, as in "makes one Rend attack"; add `moves_first=True` for "moves up to half its Speed, and"). Write only the ones the name or text gives, after `description=` / `combat_effects=` (an attack's `hit_*` / `extra_effects`); `generate_monsters.py` emits them, and `tests/combat/monsters/test_ability_text.py` fails when the fields and the text disagree. The stat-block section is the action.
+- **Costs, casts and uses are fields; the name is shown.** A recharge, uses per day and a legendary action's cost stay in the name for display ("Fire Breath (Recharge 5-6)"), but the combat UI spends `recharge=5`, `per_day=2` and `legendary_cost=2` on the ability. Likewise `at_turn_start=` (a trait's sentence saying what it does at the start of the monster's turn, which the turn column reminds of), `casts=(MonsterCast("Fear"),)` (`MonsterCast(spell, level=None, per_day=None)`, the spell's name as the spell list has it), and `uses_ability="Rend"` (the other ability whose use this is, as in "makes one Rend attack"; add `moves_first=True` for "moves up to half its Speed, and"). Write only the ones the name or text gives, after `description=` / `combat_effects=` (an attack's `hit_*` / `extra_effects`); `generate_monsters.py` emits them, and `tests/content/monsters/test_ability_text.py` fails when the fields and the text disagree. The stat-block section is the action.
 - **It doesn't change the balance score.** `monster_score.py` doesn't read `combat_effects`, but check the score anyway if you also changed the text.
-- **Check it** by running `./run_tests.sh -q tests/combat/picker/test_monster_combat_effects.py tests/combat/monsters/test_effect_text.py`.
+- **Check it** by running `./run_tests.sh -q tests/combat/picker/test_monster_combat_effects.py tests/content/monsters/test_effect_text.py`.
 
 ## Adding a new subclass
 

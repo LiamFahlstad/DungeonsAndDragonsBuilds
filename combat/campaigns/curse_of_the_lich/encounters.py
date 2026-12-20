@@ -28,8 +28,8 @@ from combat.encounters.config import (
     EncounterSpec,
     PartySpec,
 )
-from combat.monsters.cr_0.monsters import GoblinMinion, GoblinWarrior, Worg
-from combat.monsters.cr_0.monsters_homebrew import (
+from content.monsters.cr_0.monsters import GoblinMinion, GoblinWarrior, Worg
+from content.monsters.cr_0.monsters_homebrew import (
     Accursed,
     ArmoredAccursed,
     BrainBloatedAccursed,
@@ -38,8 +38,8 @@ from combat.monsters.cr_0.monsters_homebrew import (
     PhysicalAccursed,
     TyrDwarfOfStonehill,
 )
-from combat.monsters.cr_1.monsters import GoblinBoss
-from combat.monsters.cr_1.monsters_homebrew import (
+from content.monsters.cr_1.monsters import GoblinBoss
+from content.monsters.cr_1.monsters_homebrew import (
     AccursedGroupOf3,
     CommonCultist,
     CurseBodyBroken,
@@ -50,29 +50,29 @@ from combat.monsters.cr_1.monsters_homebrew import (
     HaratCR1,
     Marda,
 )
-from combat.monsters.cr_2.monsters_homebrew import (
+from content.monsters.cr_2.monsters_homebrew import (
     AccursedGroupOf5,
     GreypawCR2,
     HaratCR2,
     PriestOfTheBlackTongues,
 )
-from combat.monsters.cr_3.monsters import GoblinHexer
-from combat.monsters.cr_3.monsters_homebrew import (
+from content.monsters.cr_3.monsters import GoblinHexer
+from content.monsters.cr_3.monsters_homebrew import (
     CantorOfTheBlackChoir,
     GarronTheKindly,
     SerCaldusTheVowOfSilence,
 )
-from combat.monsters.cr_4.monsters_homebrew import (
+from content.monsters.cr_4.monsters_homebrew import (
     BraudTheBroad,
     GoblinKingCR4,
     MarshalVirel,
     VoldWarlordOfTheBlackTongues,
 )
-from combat.monsters.cr_6.monsters_homebrew import (
+from content.monsters.cr_6.monsters_homebrew import (
     ManifestationOfDurmor,
     TheMouthThatWalks,
 )
-from combat.monsters.cr_7.monsters_homebrew import HaraldCursed
+from content.monsters.cr_7.monsters_homebrew import HaraldCursed
 
 CONFIG = CampaignSpec(
     name="curse_of_the_lich",

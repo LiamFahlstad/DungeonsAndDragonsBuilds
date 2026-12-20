@@ -30,8 +30,8 @@ from combat.definitions import Action
 from combat.effects.active_effects import KEY as ACTIVE_EFFECTS
 from combat.effects.active_effects import new_effect
 from combat.fight.encounter_log import prepare_log, scenario_log_path
-from combat.monsters.cr_0.monsters import Owl
-from combat.monsters.cr_1.monsters import Tiger
+from content.monsters.cr_0.monsters import Owl
+from content.monsters.cr_1.monsters import Tiger
 from combat.logs.player_log import is_round_key
 from combat.encounters.scenario import CombatScenario
 from combat.fight.summoning import (

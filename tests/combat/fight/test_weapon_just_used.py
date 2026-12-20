@@ -43,7 +43,7 @@ from combat.fight.picker.effect_options import effect_options
 from combat.fight.picker.feature_rows import feature_options
 from combat.fight.picker.trigger_rows import triggered_rows
 from combat.fight.picked import picked_effect
-from combat.monsters.cr_2.monsters import Ogre
+from content.monsters.cr_2.monsters import Ogre
 from combat.fight.new_combatant import combatant_from_character
 from rules.abilities import Skill
 from combat_effects.combat_effect import CombatEffect, EffectRoll, WeaponAttack

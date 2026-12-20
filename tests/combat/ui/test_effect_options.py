@@ -34,9 +34,9 @@ from combat.fight.picker.row_line import (
 from combat.fight.picker.spell_rows import spell_option
 from combat_effects.combat_effect import EffectRoll, TurnEdge, TurnOf
 from combat.fight.saves import EffectOption, read_damage, AmountKind, OptionKind
-from combat.monsters.cr_1.monsters import Ghoul
-from combat.monsters.cr_21.monsters import Lich
-from combat.monsters.cr_7.monsters import MindFlayer
+from content.monsters.cr_1.monsters import Ghoul
+from content.monsters.cr_21.monsters import Lich
+from content.monsters.cr_7.monsters import MindFlayer
 from combat.fight.new_combatant import (
     combatant_from_character,
     combatant_from_stat_block,

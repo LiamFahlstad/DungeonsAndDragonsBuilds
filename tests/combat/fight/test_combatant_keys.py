@@ -13,7 +13,7 @@ import re
 
 import pytest
 
-import combat.monsters as Monsters
+import content.monsters as Monsters
 from combat.fight import summoning as Summons
 from combat.fight import wild_shape as WildShape
 from combat.arena import arena, grapples, lasting, movement, speeds

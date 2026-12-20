@@ -14,7 +14,7 @@ name lists are in the Appendix at the end of this plan.
 **How it was audited.** `.claude/skills/combat-effects/effects.py`
 (`coverage`, `check`, `compare`, `notes`, `stats`, `triggers --all`), a
 dump of every described row's notes and badge modifiers, a walk of every
-`builds/examples` build's features, and counts over `combat/monsters` and
+`builds/examples` build's features, and counts over `content/monsters` and
 `content/items`. `check` passes; nothing here is a rubric
 violation.
 

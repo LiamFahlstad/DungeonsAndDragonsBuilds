@@ -25,8 +25,8 @@ from combat.encounters.config import (
 )
 from combat.fight.encounter_log import prepared_log
 from combat.fight.rebuild import Definitions, combatant_from_definition
-from combat.monsters.cr_0.monsters import Wolf
-from combat.monsters.cr_1.monsters import Tiger
+from content.monsters.cr_0.monsters import Wolf
+from content.monsters.cr_1.monsters import Tiger
 from combat.encounters.scenario import CombatScenario
 from rules.damage import DamageType
 from tests._combat_ui import qapp

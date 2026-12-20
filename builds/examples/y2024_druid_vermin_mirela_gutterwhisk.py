@@ -30,7 +30,7 @@ from content.classes.druid.subclasses.druid_vermin import (
     DruidVerminLevel10,
     DruidVerminLevel14,
 )
-from combat.monsters.cr_0.monsters import GiantBadger, GiantRat, Rat, Spider
+from content.monsters.cr_0.monsters import GiantBadger, GiantRat, Rat, Spider
 from rules.abilities import Ability, Skill
 from content import backgrounds
 from content.feats import general_feats, origin_feats

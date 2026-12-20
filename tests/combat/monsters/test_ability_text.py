@@ -8,7 +8,7 @@ import importlib
 import inspect
 import pkgutil
 
-import combat.monsters
+import content.monsters
 from combat.fight.monster_actions import (
     ABILITY_SECTIONS,
     parse_action,
@@ -145,7 +145,7 @@ def test_the_generator_writes_the_fields():
 
 
 def _stat_blocks():
-    for info in pkgutil.walk_packages(combat.monsters.__path__, "combat.monsters."):
+    for info in pkgutil.walk_packages(content.monsters.__path__, "content.monsters."):
         if info.ispkg:
             continue
         module = importlib.import_module(info.name)

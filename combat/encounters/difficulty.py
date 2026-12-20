@@ -243,7 +243,7 @@ def evaluate_encounter_combatants(
     monsters: Sequence[BasicCombatantData],
     allies: Sequence[BasicCombatantData] = (),
 ) -> EncounterDifficultyResult:
-    """`evaluate_encounter` for stat blocks (e.g. from combat/monsters/cr_*/):
+    """`evaluate_encounter` for stat blocks (e.g. from content/monsters/cr_*/):
     reads each one's CR. Raises ValueError for a stat block without one."""
     return evaluate_encounter(
         character_levels,

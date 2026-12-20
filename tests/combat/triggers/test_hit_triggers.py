@@ -42,8 +42,8 @@ from combat.combat_ui_qt.trigger_prompt import TriggerPrompt
 from combat.effects.firings import TriggerChoice, TriggerMode, TriggerRow, Uses
 from combat.effects.outcomes import AttackOutcome
 from combat.effects.triggers import kind_fits, outcome_firings
-from combat.monsters.cr_2.monsters import Ogre
-from combat.monsters.cr_5.monsters import HillGiant
+from content.monsters.cr_2.monsters import Ogre
+from content.monsters.cr_5.monsters import HillGiant
 from rules.conditions import Condition
 from rules.creatures import CreatureSize
 from rules.damage import DamageType

@@ -44,7 +44,7 @@ from combat.fight.attack_rolls import parse_attack_roll
 from combat.fight.picker.pick_ranges import pick_attack_range
 from combat.fight.picker.spell_rows import spell_options
 from combat.fight.picked import picked_effect
-from combat.monsters.cr_2.monsters import Ogre
+from content.monsters.cr_2.monsters import Ogre
 from combat.fight.new_combatant import combatant_from_character
 from rules.abilities import Ability
 from rules.classes import CharacterClass

@@ -9,7 +9,7 @@ from combat.arena.movement import MOVED_KEY, walking_speed_ft
 from combat.arena.arena import POSITION_KEY, position
 from combat.arena.geometry import Cell
 from combat.encounters.basic_stat_blocks import Pirate
-from combat.monsters.cr_1.monsters import Tiger
+from content.monsters.cr_1.monsters import Tiger
 from tests._combat_ui import make_ui
 
 

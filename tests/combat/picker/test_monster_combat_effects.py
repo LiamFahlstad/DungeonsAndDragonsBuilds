@@ -18,18 +18,18 @@ from combat.fight.picker.effect_options import effect_options
 from combat.fight.monster_actions import parse_action
 from combat.fight.saves import known_spell_attack_bonus, AmountKind, OptionKind
 from combat.fight.encounter_log import LogJSONEncoder
-from combat.monsters.cr_0.monsters_homebrew import DwarfLifeCleric
-from combat.monsters.cr_1.monsters import Tiger
-from combat.monsters.cr_1.monsters_homebrew import HumanPaladinOfDevotion
-from combat.monsters.cr_15.monsters import MummyLord
-from combat.monsters.cr_21.monsters import Lich, Solar
-from combat.monsters.cr_23.monsters import AncientBlueDragon
-from combat.monsters.cr_24.monsters import AncientGoldDragon, AncientRedDragon
-from combat.monsters.cr_3.monsters_homebrew import MirelleTheGildedKnight
-from combat.monsters.cr_5.monsters_homebrew import MiraPrincessOfTheLoop
-from combat.monsters.cr_6.monsters_homebrew import ManifestationOfDurmor
-from combat.monsters.cr_8.monsters import FrostGiant
-from combat.monsters.cr_9.monsters_homebrew import TheBellSaint
+from content.monsters.cr_0.monsters_homebrew import DwarfLifeCleric
+from content.monsters.cr_1.monsters import Tiger
+from content.monsters.cr_1.monsters_homebrew import HumanPaladinOfDevotion
+from content.monsters.cr_15.monsters import MummyLord
+from content.monsters.cr_21.monsters import Lich, Solar
+from content.monsters.cr_23.monsters import AncientBlueDragon
+from content.monsters.cr_24.monsters import AncientGoldDragon, AncientRedDragon
+from content.monsters.cr_3.monsters_homebrew import MirelleTheGildedKnight
+from content.monsters.cr_5.monsters_homebrew import MiraPrincessOfTheLoop
+from content.monsters.cr_6.monsters_homebrew import ManifestationOfDurmor
+from content.monsters.cr_8.monsters import FrostGiant
+from content.monsters.cr_9.monsters_homebrew import TheBellSaint
 from combat.fight.new_combatant import combatant_from_stat_block
 from rules.abilities import Ability
 from rules.damage import DamageType
@@ -559,11 +559,11 @@ def test_every_monster_still_reads():
     import inspect
     import pkgutil
 
-    import combat.monsters as monsters
+    import content.monsters as monsters
     from engine.creatures.combatants import ExtendedCombatantData
 
     count = 0
-    for info in pkgutil.walk_packages(monsters.__path__, "combat.monsters."):
+    for info in pkgutil.walk_packages(monsters.__path__, "content.monsters."):
         module = importlib.import_module(info.name)
         for _, cls in inspect.getmembers(module, inspect.isclass):
             if cls.__module__ != module.__name__:
@@ -650,7 +650,7 @@ def test_a_legendary_spell_spends_a_legendary_action(tmp_path, monkeypatch):
 def test_a_spellcasting_list_has_a_row_per_spell():
     """ "At will: Thaumaturgy, Toll the Dead. 2/Day each: Hold Person,
     Silence. 1/Day: Bestow Curse." at its spell save DC 12."""
-    from combat.monsters.cr_2.monsters_homebrew import PriestOfTheBlackTongues
+    from content.monsters.cr_2.monsters_homebrew import PriestOfTheBlackTongues
 
     rows = {n: o for (t, n), o in _rows(PriestOfTheBlackTongues()).items()}
     names = {n for n in rows if n.startswith("Spellcasting: ")}

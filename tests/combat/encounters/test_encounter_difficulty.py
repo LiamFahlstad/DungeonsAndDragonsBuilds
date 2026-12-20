@@ -26,7 +26,7 @@ from combat.encounters.difficulty import (
     evaluate_encounter_combatants,
     party_thresholds,
 )
-from combat.monsters.cr_0.monsters import GoblinWarrior, Wolf
+from content.monsters.cr_0.monsters import GoblinWarrior, Wolf
 from rules.numbers import cr_to_xp
 
 

@@ -24,15 +24,15 @@ from combat.encounters.config import (
     EncounterSpec,
     PartySpec,
 )
-from combat.monsters.cr_0.monsters_homebrew import (
+from content.monsters.cr_0.monsters_homebrew import (
     MischievousChristmasElf,
     NutcrackerSoldier,
     PossessedTeddyBear,
     WrappedPresent,
 )
-from combat.monsters.cr_1.monsters_homebrew import PresentMimic
-from combat.monsters.cr_2.monsters_homebrew import RunawayToyTrain
-from combat.monsters.cr_6.monsters_homebrew import Krampus
+from content.monsters.cr_1.monsters_homebrew import PresentMimic
+from content.monsters.cr_2.monsters_homebrew import RunawayToyTrain
+from content.monsters.cr_6.monsters_homebrew import Krampus
 
 CONFIG = CampaignSpec(
     name="a_christmas_guest",

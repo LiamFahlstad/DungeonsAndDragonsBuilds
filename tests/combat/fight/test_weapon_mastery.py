@@ -69,8 +69,8 @@ from combat.effects.outcomes import AttackOutcome
 from combat.effects.roll_plans import attack_plan, used_up_by_attack
 from combat.effects.stats_in_use import speed_in_use
 from combat.effects.triggers import outcome_firings
-from combat.monsters.cr_2.monsters import Ogre
-from combat.monsters.cr_5.monsters import HillGiant
+from content.monsters.cr_2.monsters import Ogre
+from content.monsters.cr_5.monsters import HillGiant
 from rules.abilities import Ability
 from rules.conditions import Condition
 from rules.creatures import CreatureSize

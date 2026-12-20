@@ -20,7 +20,7 @@ You hunt code smells in this D&D 5e (2024 rules) character engine and combat sim
 
 ## Never sweep
 
-- Generated files: a plain `combat/monsters/cr_*/monsters.py` or `__init__.py`, scraped spell JSON, anything whose header says it is generated. A smell there is fixed in the generator, so look at the generator instead.
+- Generated files: a plain `content/monsters/cr_*/monsters.py` or `__init__.py`, scraped spell JSON, anything whose header says it is generated. A smell there is fixed in the generator, so look at the generator instead.
 - `tests/` (unless the scope names it), `.claude/`, `.git/`, `Output/`, `SourceTexts/`.
 - Long content tables that do one thing (a feature's text, a stat block, a spell list). Length alone is not a smell.
 

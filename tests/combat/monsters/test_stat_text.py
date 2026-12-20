@@ -6,7 +6,7 @@ import importlib
 import inspect
 import pkgutil
 
-import combat.monsters
+import content.monsters
 from combat.fight.new_combatant import combatant_from_stat_block
 from engine.creatures.combatants import ExtendedCombatantData
 from engine.creatures.monster_stat_text import (
@@ -79,7 +79,7 @@ def test_the_combat_dict_carries_every_field():
 
 
 def _stat_blocks():
-    for info in pkgutil.walk_packages(combat.monsters.__path__, "combat.monsters."):
+    for info in pkgutil.walk_packages(content.monsters.__path__, "content.monsters."):
         if info.ispkg:
             continue
         module = importlib.import_module(info.name)

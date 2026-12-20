@@ -25,7 +25,7 @@ from content.classes.paladin.paladin_features import AuraOfProtection
 from combat.arena.arena import POSITION_KEY
 from combat.effects.roll_plans import RollBonus, attack_plan, save_plan
 from combat.fight.auras import aura_modifiers, pack_tactics, with_auras
-from combat.monsters.cr_0.monsters import Wolf
+from content.monsters.cr_0.monsters import Wolf
 from rules.abilities import Ability
 from rules.classes import CharacterClass
 from rules.dice import Dice

@@ -58,6 +58,6 @@ Against the five level 3 players (`--difficulty`):
   Advantage, Shadow Step and the sack's escape check are applied by hand.
 
 Monsters (homebrew): Nutcracker Soldier, Possessed Teddy Bear, Mischievous
-Christmas Elf and Wrapped Present in `combat/monsters/cr_0/monsters_homebrew.py`,
+Christmas Elf and Wrapped Present in `content/monsters/cr_0/monsters_homebrew.py`,
 Present Mimic in `cr_1`, Runaway Toy Train in `cr_2`, Krampus in `cr_6`.
 Printable sheets: `python run_monster_sheets.py --encounter a_christmas_guest_old_presents`.

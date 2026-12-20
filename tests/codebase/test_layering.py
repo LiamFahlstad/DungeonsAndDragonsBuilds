@@ -48,7 +48,7 @@ LAYER_OF = {
     "content": "content",
     # The monster catalog: stat blocks that builds use for wild shapes and
     # companions. Data, not the combat engine.
-    "combat.monsters": "creatures",
+    "content.monsters": "creatures",
     "builds": "builds",
     "presentation": "presentation",
     # The combat simulator, in layers of its own (Notes/folder-structure-plan.md,

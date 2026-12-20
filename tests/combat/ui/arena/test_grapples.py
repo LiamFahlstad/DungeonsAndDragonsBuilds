@@ -19,7 +19,7 @@ from combat.fight.picker.effect_options import effect_options
 from combat.fight.encounter_log import PLAYER_FIGHT_KEYS
 from combat.effects.firings import OpportunityAttack
 from combat.logs.files import read_json
-from combat.monsters.cr_1.monsters import Tiger
+from content.monsters.cr_1.monsters import Tiger
 from combat.logs.player_log import is_round_key
 from engine.items.unarmed_strike_effects import GRAPPLE
 from tests._combat_ui import make_ui

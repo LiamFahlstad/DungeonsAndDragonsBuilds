@@ -472,7 +472,7 @@ group D (Phase 4, including `_monster_area` and `ranges.py`'s
     the DC - 8 fallback for a stat block that gives only a DC stays.
   - *Parity:* all 554 catalog and homebrew stat blocks have fields equal
     to their text's reading (kept as
-    `tests/combat/monsters/test_stat_text.py::test_every_stat_blocks_fields_say_what_its_text_says`,
+    `tests/content/monsters/test_stat_text.py::test_every_stat_blocks_fields_say_what_its_text_says`,
     which also stops a new homebrew monster from having the text without
     the fields), and a fresh generator run differs from the files by
     exactly as many lines as before. Picker goldens unchanged. Tests that
@@ -513,7 +513,7 @@ group D (Phase 4, including `_monster_area` and `ranges.py`'s
     defaults, as it does `combat_effects`, so a log reads as before. An
     ability dict with none of them is read once as it loads (Q3); for a new
     log's that gives the defaults again, since
-    `tests/combat/monsters/test_ability_text.py::test_every_abilitys_fields_say_what_its_text_says`
+    `tests/content/monsters/test_ability_text.py::test_every_abilitys_fields_say_what_its_text_says`
     holds every catalog and homebrew ability's fields to its text.
   - *Parity:* every picker row, parsed action and turn-start reminder of
     all 554 stat blocks was dumped before and after, and again after a
@@ -598,7 +598,7 @@ group D (Phase 4, including `_monster_area` and `ranges.py`'s
     Cantor. Picker goldens: 7 lines in the 4 homebrew monsters' files
     (`is_described`, two summaries). A fresh generator run writes as many
     effects per tier as the files have.
-  - *Tests:* `tests/combat/monsters/test_effect_text.py` (the reader; every
+  - *Tests:* `tests/content/monsters/test_effect_text.py` (the reader; every
     generated ability's effects equal its text's reading; no catalog,
     homebrew or summon ability with a roll in its text lacks effects; logs;
     the generator). Tests that built monsters from bare text now give them
@@ -660,7 +660,7 @@ group D (Phase 4, including `_monster_area` and `ranges.py`'s
     ranges).
   - *Tests:* `tests/combat/arena/test_ranges.py` (the reader, the fields, a
     freeform attack's effect, a log dict, the text alone giving nothing),
-    `tests/combat/monsters/test_effect_text.py` (an old log's attack is upgraded
+    `tests/content/monsters/test_effect_text.py` (an old log's attack is upgraded
     once; `test_every_attack_says_how_far_it_goes` holds every catalog,
     homebrew and summon attack's reach and range to its text). Tests that
     gave a monster its reach in text only now give the effect's field.

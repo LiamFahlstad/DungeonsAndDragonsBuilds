@@ -169,7 +169,7 @@ asking a feature five questions.
 - Stat blocks come from three places, all already used in the repo:
   1. hand-built `_build_*` functions in the feature files (Drake, Steel
      Defender, Wildfire Spirit, Vestige, Reanimated);
-  2. combat/monsters classes for fixed creatures (Find Familiar's CR 0
+  2. content/monsters classes for fixed creatures (Find Familiar's CR 0
      beasts, Animate Dead's Skeleton/Zombie), the same `CreatureForm`
      callables Wild Shape uses;
   3. new builders for the scaling spell stat blocks (Bestial Spirit, Fey
@@ -425,7 +425,7 @@ Each is a `summons()` override around the feature's existing `_build_*`.
   `_build_dancing_item`, one use or a level 3+ slot, 1 hour; tagged `summon`.
 - [ ] **S3.7** Fungal Infestation (Spores Druid): a Zombie (Monster Manual)
   that rises with 1 Hit Point for 1 hour, one per use, as a Reaction. Content
-  can't import `combat.monsters` (test_layering), so the build has to hand the
+  can't import `content.monsters` (test_layering), so the build has to hand the
   feature its Zombie stat block, as Wild Shape's forms are; do it with S4.7,
   which needs the same Zombie. `create()` also starts every summon at its
   maximum Hit Points, so "1 hit point" needs a way to start lower.
@@ -456,7 +456,7 @@ Each is a `summons()` override around the feature's existing `_build_*`.
 - [ ] **S4.5** Find Familiar (CR 0 beast forms, `OWN_INITIATIVE`;
   recasting replaces the old familiar; Pact of the Chain's forms come from
   `character.invocations`, 3.3). First decide where Monster Manual stat
-  blocks come from, since CharacterContent can't import combat.monsters
+  blocks come from, since CharacterContent can't import content.monsters
   (DI-057; also S3.7, S4.7).
 - [ ] **S4.6** The Summon X family: one shared helper that scales with the
   slot, then one entry per spell. Giant Insect, Homunculus Servant, Spirit
@@ -505,7 +505,7 @@ Each is a `summons()` override around the feature's existing `_build_*`.
   permanent (`UNTIL_DISMISSED`), `DIES`, drops with its owner, `REFUSED`
   while one lives. Sharing Hit Dice with it stays text.
 - [ ] **S4.19** Create Magen (2014): a magen of the chosen type, permanent,
-  no limit (`max_out=None`). combat/monsters has no magen stat blocks yet.
+  no limit (`max_out=None`). content/monsters has no magen stat blocks yet.
 - [ ] **S4.20** Find Greater Steed (2014): a griffon, pegasus, peryton, dire
   wolf, rhinoceros or saber-toothed tiger (Monster Manual), one mount
   shared with Find Steed. After S4.8 (Q10).

@@ -20,11 +20,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
-from combat.monsters.catalog import (
-    cr_folders,
-    stat_block_classes,
-    tier_module_name,
-)
+from content.monsters.catalog import cr_folders, stat_block_classes, tier_module_name
 from rules.numbers import ability_modifier
 from engine.creatures.combatants import ExtendedCombatantData
 from engine.creatures.monster_abilities import (

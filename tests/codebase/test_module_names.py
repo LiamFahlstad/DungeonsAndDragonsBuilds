@@ -1,6 +1,6 @@
 """Every module and package folder is named the PEP 8 way: lowercase, words
 joined by `_` (Notes/naming-convention-plan.md). `rules/dice.py`,
-`content/features/`, `combat/monsters/cr_5/`.
+`content/features/`, `content/monsters/cr_5/`.
 
 Folders that hold no Python (`Notes/`, `SourceTexts/`, `Guides/`) are not
 packages, so the rule doesn't cover them. `.claude/` is Claude Code's: its

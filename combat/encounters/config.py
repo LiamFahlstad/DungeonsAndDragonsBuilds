@@ -20,7 +20,7 @@ ID_PATTERN = re.compile(r"^[a-z][a-z0-9_]*$")
 
 
 class StatBlockClass(Protocol):
-    """A stat-block class (combat/monsters, basic_stat_blocks): called with
+    """A stat-block class (content/monsters, basic_stat_blocks): called with
     nothing, it makes the combatant, filling in the base class's fields
     itself."""
 

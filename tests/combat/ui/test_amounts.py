@@ -10,7 +10,7 @@ import pkgutil
 
 import pytest
 
-import combat.monsters
+import content.monsters
 from combat.fight.amounts import (
     AmountError,
     damage_type_from_text,
@@ -23,7 +23,7 @@ from combat.fight.monster_actions import (
     parse_action,
     start_of_turn_traits,
 )
-from combat.monsters.cr_0.monsters import GoblinWarrior, Stirge
+from content.monsters.cr_0.monsters import GoblinWarrior, Stirge
 from combat.fight.monster_effect_text import read_effects
 from rules.damage import DamageType
 from combat_effects.combat_effect import CombatDamage
@@ -278,7 +278,7 @@ def test_success_damage_isnt_read_as_failure_damage():
 
 def test_per_day_and_legendary_cost_are_its_fields():
     """Not its name: engine/creatures/monster_ability_text.py reads that once,
-    where the stat block is written (tests/combat/monsters/test_ability_text.py)."""
+    where the stat block is written (tests/content/monsters/test_ability_text.py)."""
     cloud = parse_action(_ability("Fetid Cloud (1/Day)", "text", per_day=1))
     assert cloud.per_day == 1 and cloud.is_limited
     assert not parse_action(_ability("Fetid Cloud (1/Day)", "text")).is_limited
@@ -361,7 +361,7 @@ def test_start_of_turn_traits():
 
 
 def _all_monsters():
-    for info in pkgutil.walk_packages(combat.monsters.__path__, "combat.monsters."):
+    for info in pkgutil.walk_packages(content.monsters.__path__, "content.monsters."):
         if info.ispkg:
             continue
         module = importlib.import_module(info.name)

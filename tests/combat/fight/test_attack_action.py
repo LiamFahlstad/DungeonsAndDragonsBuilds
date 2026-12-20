@@ -44,7 +44,7 @@ from combat.fight.attack_action import (
 from combat.fight.picker.effect_options import FEATURES, ATTACKS, effect_options
 from combat_effects.combat_effect import EffectRoll
 from combat.fight.saves import CustomEffect
-from combat.monsters.cr_2.monsters import Ogre
+from content.monsters.cr_2.monsters import Ogre
 from combat.fight.new_combatant import combatant_from_character
 from engine.features.feature import Feature
 from engine.character.view import CharacterView

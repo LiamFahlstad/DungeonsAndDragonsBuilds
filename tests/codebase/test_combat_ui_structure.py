@@ -351,7 +351,7 @@ def test_no_new_files_loose_in_combat():
 
 # Files that every folder of a kind has by design, so they share a name:
 # each campaign's (combat/campaigns/<Campaign>/) and each generated CR tier's
-# (combat/monsters/cr_<x>/). Matched with their case.
+# (content/monsters/cr_<x>/). Matched with their case.
 REPEATED_BY_DESIGN = {
     "campaigns": {"encounters.py"},
     "monsters": {"monsters.py", "monsters_homebrew.py"},

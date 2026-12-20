@@ -38,7 +38,7 @@ from content.classes.druid.subclasses.druid_land import (
     DruidLandLevel10,
     DruidLandLevel14,
 )
-from combat.monsters.cr_0.monsters import (
+from content.monsters.cr_0.monsters import (
     Deer,
     GiantBadger,
     GiantWolfSpider,
@@ -46,7 +46,7 @@ from combat.monsters.cr_0.monsters import (
     Pteranodon,
     RidingHorse,
 )
-from combat.monsters.cr_1.monsters import GiantOctopus, GiantSpider
+from content.monsters.cr_1.monsters import GiantOctopus, GiantSpider
 from rules.abilities import Ability, Skill
 from rules.classes import DruidLandType
 from content import backgrounds

@@ -16,7 +16,7 @@ from combat.combat_ui_qt import CombatAppQt
 from combat.definitions import Action
 from combat.encounters.config import resolve_players
 from combat.fight.encounter_log import prepare_log, scenario_log_path
-from combat.monsters.cr_1.monsters import BrownBear, Tiger
+from content.monsters.cr_1.monsters import BrownBear, Tiger
 from combat.fight.picker.effect_options import (
     ATTACKS,
     effect_options,

@@ -52,7 +52,7 @@ Long `combat/` modules may not grow (`tests/codebase/test_combat_ui_structure.py
 | `engine/creatures/monster_abilities/` | `MonsterAbility` and its structured subclasses (`MeleeAttack`, `SavingThrowEffect`, ...) |
 | `combat/encounters/basic_stat_blocks.py` | Predefined combatant subclasses (monsters, players) |
 | `combat/campaigns/<Campaign>/` | Self-contained campaign: `encounters.py` (the party and every encounter — add new encounters here; format in `combat/campaigns/ENCOUNTERS.md`), `CHEATSHEET.md`, `PlayerLogs/`, `CombatLogs/`; its `Campaign` is made and registered in `combat/encounters/campaigns.py` |
-| `combat/tools/` | `prepare_encounters.py` (check a campaign's encounters.py and prepare each encounter's log), `scrape_monsters.py` (fetch raw stat blocks) → `generate_monsters.py` (codegen `combat/monsters/cr_*/`) |
+| `combat/tools/` | `prepare_encounters.py` (check a campaign's encounters.py and prepare each encounter's log), `scrape_monsters.py` (fetch raw stat blocks) → `generate_monsters.py` (codegen `content/monsters/cr_*/`) |
 | `combat/campaigns/<Campaign>/CombatLogs/` | One prepared log per encounter, `<id>.json` (format below). Nothing else writes new logs |
 
 **Mixins share state through `combat/combat_ui_qt/state.py`.** Every mixin inherits `CombatWindowState`, which declares - with types - each attribute and method one mixin uses from another (`selected_character`, `_log_event`, ...). When a mixin starts using an attribute set elsewhere, or calls a method another mixin defines, declare it there too (copy the method's exact signature; its stub raises `NotImplementedError`). `./typecheck.sh combat/combat_ui_qt` must report 0 errors.

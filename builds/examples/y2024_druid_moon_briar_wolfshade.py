@@ -36,7 +36,7 @@ from content.classes.druid.subclasses.druid_moon import (
     DruidMoonLevel10,
     DruidMoonLevel14,
 )
-from combat.monsters.cr_1.monsters import BrownBear, DireWolf, GiantSpider, Tiger
+from content.monsters.cr_1.monsters import BrownBear, DireWolf, GiantSpider, Tiger
 from rules.abilities import Ability, Skill
 from content import backgrounds
 from content.feats import epic_boons, general_feats, origin_feats

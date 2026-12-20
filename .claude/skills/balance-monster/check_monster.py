@@ -47,7 +47,7 @@ BAND = (0.40, 0.60)
 MAX_ABILITIES = 4
 CR_TOLERANCE = 1.0
 from combat.tools.generate_monsters import FIELDS_AFTER  # noqa: E402
-from combat.monsters.catalog import cr_folders, tier_module_name  # noqa: E402
+from content.monsters.catalog import cr_folders, tier_module_name  # noqa: E402
 
 # The order generate_monsters.py emits, plus the optional homebrew-only `description`, which every
 # homebrew monster that has one places right after `combatant_type`, and `species` (a dwarf or orc

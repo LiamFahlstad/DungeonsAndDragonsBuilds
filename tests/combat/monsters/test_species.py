@@ -7,17 +7,17 @@ import importlib.util
 
 import pytest
 
-from combat.monsters.cr_0.monsters_homebrew import (
+from content.monsters.cr_0.monsters_homebrew import (
     DwarfLifeCleric,
     HaratCR1_2,
     TyrDwarfOfStonehill,
 )
-from combat.monsters.cr_1.monsters_homebrew import HaratCR1, OrcAssassin
-from combat.monsters.cr_2.monsters_homebrew import HaratCR2
-from combat.monsters.cr_3.monsters_homebrew import SerCaldusTheVowOfSilence
-from combat.monsters.cr_4.monsters_homebrew import VoldWarlordOfTheBlackTongues
-from combat.monsters.cr_5.monsters_homebrew import HaragrimCR5
-from combat.monsters.cr_7.monsters_homebrew import HaraldCursed
+from content.monsters.cr_1.monsters_homebrew import HaratCR1, OrcAssassin
+from content.monsters.cr_2.monsters_homebrew import HaratCR2
+from content.monsters.cr_3.monsters_homebrew import SerCaldusTheVowOfSilence
+from content.monsters.cr_4.monsters_homebrew import VoldWarlordOfTheBlackTongues
+from content.monsters.cr_5.monsters_homebrew import HaragrimCR5
+from content.monsters.cr_7.monsters_homebrew import HaraldCursed
 from rules.damage import DamageType
 from rules.species import Species
 from rules.dice import Dice

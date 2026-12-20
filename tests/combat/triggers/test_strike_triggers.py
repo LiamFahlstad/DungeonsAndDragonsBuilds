@@ -47,7 +47,7 @@ from combat.effects.firings import TriggerChoice
 from combat.fight.attack_rolls import parse_attack_roll
 from combat.fight.picker.effect_options import ATTACKS, FEATURES, effect_options
 from combat.fight.saves import CustomEffect
-from combat.monsters.cr_2.monsters import Ogre
+from content.monsters.cr_2.monsters import Ogre
 from rules.abilities import Ability
 from rules.classes import CharacterClass
 from rules.conditions import Condition

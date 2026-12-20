@@ -14,7 +14,7 @@ from combat.fight.picker.costs import PactSlot, SlotChoice, spell_slot_choices
 from combat.definitions import Action
 from combat.encounters.config import resolve_players
 from combat.fight.encounter_log import prepare_log, scenario_log_path
-from combat.monsters.cr_1.monsters import Tiger
+from content.monsters.cr_1.monsters import Tiger
 from combat.fight.new_combatant import combatant_from_character
 from combat.encounters.scenario import CombatScenario
 from tests._combat_ui import make_ui, qapp

@@ -33,7 +33,7 @@ from content.classes.druid.subclasses.druid_stars import (
     DruidStarsLevel10,
     DruidStarsLevel14,
 )
-from combat.monsters.cr_0.monsters import Rat, RidingHorse, Spider, Wolf
+from content.monsters.cr_0.monsters import Rat, RidingHorse, Spider, Wolf
 from rules.abilities import Ability, Skill
 from content import backgrounds
 from content.feats import epic_boons, general_feats, origin_feats

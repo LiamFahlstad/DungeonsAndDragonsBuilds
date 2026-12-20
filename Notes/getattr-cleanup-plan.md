@@ -249,7 +249,7 @@ checks.
 
 *Verify:* `tests/combat/fight/test_log.py`, `tests/combat/encounters/test_log_files.py`,
 `tests/combat/ui/test_undo.py`, `tests/combat/ui/test_log_feed.py`,
-`tests/combat/ui/test_public_log.py`, `tests/combat/monsters/test_ability_text.py`,
+`tests/combat/ui/test_public_log.py`, `tests/content/monsters/test_ability_text.py`,
 `tests/combat/fight/test_combatant_keys.py`, `tests/combat/picker/test_picker_rows.py`. Also open one
 saved fight from before the change and one from after (the `combat-ui-explore`
 skill's reopen check) and confirm both rebuild the same fight. Then run the

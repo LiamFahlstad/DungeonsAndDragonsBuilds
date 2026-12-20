@@ -1,6 +1,6 @@
 ---
 name: balance-monster
-description: Balance a homebrew D&D monster (ExtendedCombatantData in combat/monsters/cr_*/monsters_homebrew.py) so its monster_score.py "score" lands in 0.4-0.6 for its CR, and check it is done (implied CR, the 4-ability house rule, field order) with one script. Use after creating or editing any homebrew monster, and whenever someone asks whether a monster is balanced, too strong, too weak, "too swingy", right for its CR, or wants it made scarier/easier, even if they don't say "balance".
+description: Balance a homebrew D&D monster (ExtendedCombatantData in content/monsters/cr_*/monsters_homebrew.py) so its monster_score.py "score" lands in 0.4-0.6 for its CR, and check it is done (implied CR, the 4-ability house rule, field order) with one script. Use after creating or editing any homebrew monster, and whenever someone asks whether a monster is balanced, too strong, too weak, "too swingy", right for its CR, or wants it made scarier/easier, even if they don't say "balance".
 ---
 
 # Balance a homebrew monster

@@ -11,7 +11,7 @@ the code — see **Already Handled** at the bottom before treating anything here
 ## Critical
 
 1. **Legendary/Lair/Mythic actions, Legendary Resistance, and Recharge abilities are fully scraped but
-   have zero interactive tracking.** Every generated monster file under `combat/monsters/cr_*/` carries
+   have zero interactive tracking.** Every generated monster file under `content/monsters/cr_*/` carries
    `legendary_actions`, `lair_actions`, `mythic_actions`, `legendary_resistances`, and recharge-tagged
    actions (`ExtendedCombatantData` in `Definitions.py`) — real, correctly-scraped rules text. In the UI,
    `dialogs_mixin.py` only prints them as static paragraphs inside "More Info" (lines ~625-627). There's

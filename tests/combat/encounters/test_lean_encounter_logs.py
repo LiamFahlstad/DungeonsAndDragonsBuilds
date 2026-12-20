@@ -28,8 +28,8 @@ from combat.fight.combatant import FIGHT_STATE_KEYS, REPLAYED_KEYS
 from combat.logs.combatant_origin import FROM_KEY
 from combat.fight.rebuild import Definitions, MissingDefinition, rebuilt_combatants
 from combat.logs.files import read_json
-from combat.monsters.cr_0.monsters import DraconicSpirit, Wolf
-from combat.monsters.cr_1.monsters import Tiger
+from content.monsters.cr_0.monsters import DraconicSpirit, Wolf
+from content.monsters.cr_1.monsters import Tiger
 from combat.encounters.scenario import CombatScenario
 from content.spells.spell_factory import SpellFactory
 from tests._combat_ui import qapp

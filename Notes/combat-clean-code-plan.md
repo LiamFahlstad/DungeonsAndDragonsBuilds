@@ -114,7 +114,7 @@ fixes, import paths, verification). In `combat/` that means:
 - **Layering:** `tests/codebase/test_layering.py` (imports point down; no
   `TYPE_CHECKING` blocks) and the UI plan's structure ratchets
   (`tests/codebase/test_combat_ui_structure.py`) keep passing.
-- **Generated files are never hand-edited:** a plain `combat/monsters/cr_*/monsters.py`
+- **Generated files are never hand-edited:** a plain `content/monsters/cr_*/monsters.py`
   is changed through `generate_monsters.py`. Hand-edited ones (marked in
   their header) and `monsters_homebrew.py` are code like any other.
 - **Other agents work in the same tree:** never revert what you didn't
@@ -136,7 +136,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | `combat/campaigns/` | 7 files, ~500 lines | 2 | step 10 touches its content | **Done** (2026-12-13, R48): 4 files, 499 lines (the three `campaign.py` gone) |
 | `combat/tools/` | 9 files, ~2,900 lines | 12 | step 11f, step 12 | **Done** (2026-12-13, R45): 10 files, 3,146 lines (`monster_stats.py` new) |
 | `combat/combat_ui_qt/` | 44 files, ~19,400 lines | 38 | steps 6, 7, 9b, 10d own its structure | Not inventoried; after the UI plan's step 7 |
-| `combat/monsters/` (hand-maintained files only: `monsters_homebrew.py`, the marked `monsters.py`) | content | not counted | none | Not inventoried; content, mostly out of scope |
+| `content/monsters/` (hand-maintained files only: `monsters_homebrew.py`, the marked `monsters.py`) | content | not counted | none | Not inventoried; content, mostly out of scope |
 | `engine/creatures/monster_abilities/` | done | | none | Done: [monster-abilities-cleanup-plan.md](monster-abilities-cleanup-plan.md) |
 
 ## Status
@@ -1461,7 +1461,7 @@ output location.
   matches nine; `check_monster.py --all-homebrew`; both HTML reports and
   what they print, written to a temp folder; `generate_monsters`' text for
   every CR tier's `monsters.py` and `__init__.py`, and what it prints, from
-  `monsters_raw.json` (nothing in `combat/monsters/` is written); the
+  `monsters_raw.json` (nothing in `content/monsters/` is written); the
   player statistics report for both campaigns with a player log; and
   `prepare_encounters --all --check`. 62,686 lines, 12 s, and two runs are
   byte-identical. Baseline: `tools_before.txt` beside it.

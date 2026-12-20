@@ -11,8 +11,8 @@ from content.feats import origin_feats
 from content.items import armor, gear, weapons
 from content.species import halfling
 from content.tool_proficiencies import CartographersTools
-from combat.monsters.cr_0.monsters import Cat
-from combat.monsters.cr_1.monsters import BrownBear, DireWolf, GiantSpider
+from content.monsters.cr_0.monsters import Cat
+from content.monsters.cr_1.monsters import BrownBear, DireWolf, GiantSpider
 from rules.abilities import Ability, Skill
 from engine.character.ability_scores import PointBuyAbilityScores
 from content.spells import spell_classes as Spells

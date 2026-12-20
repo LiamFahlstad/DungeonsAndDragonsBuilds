@@ -7,7 +7,7 @@ import importlib
 import inspect
 import pkgutil
 
-import combat.monsters
+import content.monsters
 from content.classes.artificer.subclasses.artificer_battle_smith import SteelDefender
 from combat.fight.picker.effect_options import effect_options
 from combat.fight.monster_actions import parse_action
@@ -312,7 +312,7 @@ def test_the_generator_writes_the_effects():
 
 
 def _stat_blocks():
-    for info in pkgutil.walk_packages(combat.monsters.__path__, "combat.monsters."):
+    for info in pkgutil.walk_packages(content.monsters.__path__, "content.monsters."):
         if info.ispkg:
             continue
         module = importlib.import_module(info.name)

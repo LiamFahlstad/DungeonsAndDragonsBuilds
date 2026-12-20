@@ -15,7 +15,7 @@ from combat.arena.arena import POSITION_KEY
 from combat.fight.picker.trigger_rows import trigger_option
 from combat.fight.monster_actions import parse_action
 from combat.effects.firings import TriggerChoice
-from combat.monsters.cr_2.monsters import Ogre
+from content.monsters.cr_2.monsters import Ogre
 from tests._combat_ui import make_ui
 
 

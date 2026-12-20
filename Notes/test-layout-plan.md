@@ -63,7 +63,7 @@ tests/
     fight/           combat/fight/
     picker/          combat/fight/picker/: the rows the Custom Effect picker
                      builds from features, spells, items, monsters
-    monsters/        combat/monsters/: stat block text, species
+    monsters/        content/monsters/: stat block text, species
     encounters/      combat/encounters/, combat/logs/
     ui/              combat/combat_ui_qt/
       arena/         the battle map and Map Painter in the UI
@@ -298,7 +298,7 @@ plan runs, add it here first.
 | `test_subclass_sweep_917.py` | `test_subclass_sweep_917.py` |
 | `test_weapon_cantrips.py` | `test_weapon_cantrips.py` |
 
-#### `tests/combat/monsters/` (4)
+#### `tests/content/monsters/` (4)
 
 | Now | Moves to |
 |---|---|

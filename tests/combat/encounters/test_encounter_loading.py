@@ -56,7 +56,7 @@ from combat.fight.encounter_log import (
     scenario_log_path,
 )
 from combat.logs.combatant_origin import FROM_KEY, DefinitionKind
-from combat.monsters.cr_1.monsters import GoblinBoss, Tiger
+from content.monsters.cr_1.monsters import GoblinBoss, Tiger
 from combat.encounters.scenario import CombatScenario
 from combat.tools.prepare_encounters import (
     BROKEN,

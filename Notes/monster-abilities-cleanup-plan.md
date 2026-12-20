@@ -21,7 +21,7 @@ Line numbers refer to the file as of `b193282e`.
 ## Constraints (apply to every step)
 
 - **The public import path stays.** `from engine.creatures.monster_abilities import X` is used
-  by 82 files, including hand-edited `combat/monsters/cr_*/monsters.py`. The package's
+  by 82 files, including hand-edited `content/monsters/cr_*/monsters.py`. The package's
   `__init__.py` re-exports every public name, so no caller has to change because of the split.
 - **Catalog output must not change** unless a step says it does: every monster's ability
   `name`, `description`, `combat_effects` and `repr` stay byte-identical (see Step 0).
@@ -98,14 +98,14 @@ forbids the `TYPE_CHECKING` import a separate module would need.
 **Goal:** a way to prove that a step changed no catalog output.
 
 - Write `ability_snapshot.py` in the session scratchpad (not the repo). It imports every
-  `combat/monsters/cr_*` module and every `CharacterContent` file that builds abilities, and
+  `content/monsters/cr_*` module and every `CharacterContent` file that builds abilities, and
   for each ability writes one JSON line: owner class, list field, `type`, `name`,
   `description`, `repr(combat_effects)`, `repr(ability)`, `arguments()` keys. Run it on the
   untouched tree and save `before.jsonl`.
 - After each step: run it again and `diff` the outputs. Only differences the step lists
   are allowed.
 - Record the baseline of the relevant tests:
-  `./run_tests.sh -q tests/combat/picker/test_monster_combat_effects.py tests/combat/monsters/test_effect_text.py tests/combat/monsters/test_ability_text.py tests/codebase/test_layering.py tests/tooling/test_skill_scripts.py`
+  `./run_tests.sh -q tests/combat/picker/test_monster_combat_effects.py tests/content/monsters/test_effect_text.py tests/content/monsters/test_ability_text.py tests/codebase/test_layering.py tests/tooling/test_skill_scripts.py`
 - Save `python .claude/skills/monster-stat-blocks/abilities.py` output as `abilities_before.txt`.
 
 **Verify:** the script covers every class in the file. Each of the 24 concrete classes shows
@@ -263,7 +263,7 @@ as `self._distances` for `attack_effect()`. From here on, compare against
   `half_on_success` rule. `__init__` then reads as "store, validate, write, pass on".
 - `dc`: one shape. Recommended: `dc: Optional[int] = 10`, where `None` means "the source's
   spell save DC" and the text helper writes "equals your spell save DC". Call sites: 3 in
-  `combat/monsters/cr_0/monsters.py` (hand-edited) and 1 in
+  `content/monsters/cr_0/monsters.py` (hand-edited) and 1 in
   `tests/combat/picker/test_monster_combat_effects.py:176`. Check that the generated text still matches the
   old text exactly ("DC equals your spell save DC, ...").
   *Open question:* does any stat block use different DC prose? Grep before deciding. If one

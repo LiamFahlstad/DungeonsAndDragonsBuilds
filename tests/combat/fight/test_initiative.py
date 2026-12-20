@@ -15,7 +15,7 @@ from combat.fight.new_combatant import (
     combatant_from_stat_block,
 )
 from combat.fight.wild_shape import assume_form
-from combat.monsters.cr_1.monsters import BrownBear
+from content.monsters.cr_1.monsters import BrownBear
 from tests._snapshot_helpers import build
 
 # Ranger with Alert: Dexterity +3, Proficiency Bonus +2.

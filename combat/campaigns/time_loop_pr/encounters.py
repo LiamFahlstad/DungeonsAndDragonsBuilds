@@ -21,9 +21,9 @@ from combat.encounters.config import (
     EncounterSpec,
     PartySpec,
 )
-from combat.monsters.cr_0.monsters import Cat, Wolf
-from combat.monsters.cr_0.monsters_homebrew import Child, DwarfLifeCleric
-from combat.monsters.cr_1.monsters import (
+from content.monsters.cr_0.monsters import Cat, Wolf
+from content.monsters.cr_0.monsters_homebrew import Child, DwarfLifeCleric
+from content.monsters.cr_1.monsters import (
     AnimatedArmor,
     BugbearWarrior,
     DireWolf,
@@ -31,9 +31,9 @@ from combat.monsters.cr_1.monsters import (
     Spy,
     Tiger,
 )
-from combat.monsters.cr_1.monsters_homebrew import HumanPaladinOfDevotion, OrcAssassin
-from combat.monsters.cr_3.monsters_homebrew import MirelleTheGildedKnight
-from combat.monsters.cr_5.monsters_homebrew import MiraPrincessOfTheLoop
+from content.monsters.cr_1.monsters_homebrew import HumanPaladinOfDevotion, OrcAssassin
+from content.monsters.cr_3.monsters_homebrew import MirelleTheGildedKnight
+from content.monsters.cr_5.monsters_homebrew import MiraPrincessOfTheLoop
 
 CONFIG = CampaignSpec(
     name="time_loop_pr",

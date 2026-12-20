@@ -17,10 +17,10 @@ from engine.creatures.monster_abilities import MonsterAbility
 
 from content.spells.spell_factory import SpellFactory
 from combat.fight.picker.effect_options import ALL_SPELLS, effect_options
-from combat.monsters.cr_0.monsters_homebrew import DwarfLifeCleric
-from combat.monsters.cr_1.monsters_homebrew import HumanPaladinOfDevotion
-from combat.monsters.cr_3.monsters_homebrew import MirelleTheGildedKnight
-from combat.monsters.cr_5.monsters_homebrew import MiraPrincessOfTheLoop
+from content.monsters.cr_0.monsters_homebrew import DwarfLifeCleric
+from content.monsters.cr_1.monsters_homebrew import HumanPaladinOfDevotion
+from content.monsters.cr_3.monsters_homebrew import MirelleTheGildedKnight
+from content.monsters.cr_5.monsters_homebrew import MiraPrincessOfTheLoop
 from combat.fight.new_combatant import (
     combatant_from_character,
     combatant_from_stat_block,

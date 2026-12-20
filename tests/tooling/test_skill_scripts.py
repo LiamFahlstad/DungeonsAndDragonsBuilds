@@ -99,11 +99,11 @@ def test_check_diff_spots_generated_monster_files_and_sourcebook_origins():
     script = runpy.run_path(
         str(SKILLS / "review-house-rules" / "check_diff.py"), run_name="skill_script"
     )
-    assert script["is_generated_monster_file"]("combat/monsters/cr_1/monsters.py")
+    assert script["is_generated_monster_file"]("content/monsters/cr_1/monsters.py")
     # cr_10's header says its classes were hand-edited on purpose.
-    assert not script["is_generated_monster_file"]("combat/monsters/cr_10/monsters.py")
+    assert not script["is_generated_monster_file"]("content/monsters/cr_10/monsters.py")
     assert not script["is_generated_monster_file"](
-        "combat/monsters/cr_1/monsters_homebrew.py"
+        "content/monsters/cr_1/monsters_homebrew.py"
     )
     sourcebook = script["SOURCEBOOK"]
     assert sourcebook.search("Xanathar's Feat")

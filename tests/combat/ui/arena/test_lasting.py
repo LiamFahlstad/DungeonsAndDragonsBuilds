@@ -29,8 +29,8 @@ from combat.fight.picker.spell_rows import spell_named
 from combat.fight.saves import EffectOption, OptionKind
 from combat.encounters.basic_stat_blocks import Pirate
 from combat.fight.encounter_log import TURN_PREFIX
-from combat.monsters.cr_0.monsters import IceMephit
-from combat.monsters.cr_1.monsters import Tiger
+from content.monsters.cr_0.monsters import IceMephit
+from content.monsters.cr_1.monsters import Tiger
 from tests._combat_ui import make_ui, qapp
 from tests._snapshot_helpers import build
 

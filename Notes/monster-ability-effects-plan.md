@@ -42,11 +42,11 @@ plan, Phase 4.3). The structured attack classes build only their
 `description` from their fields, so every hand-written one also carries a
 `combat_effects=(CombatEffect(...),)` that repeats its attack bonus, damage
 dice and damage type. Example: Harald's Clanbreaker Axe in
-[CR_8/monsters_homebrew.py](../combat/monsters/cr_8/monsters_homebrew.py)
+[CR_8/monsters_homebrew.py](../content/monsters/cr_8/monsters_homebrew.py)
 gives `attack_bonus=8` and `1d12 + 5` Slashing twice. Nothing checks that
 the two agree.
 
-`tests/combat/monsters/test_effect_text.py::test_no_ability_with_a_roll_in_its_text_lacks_effects`
+`tests/content/monsters/test_effect_text.py::test_no_ability_with_a_roll_in_its_text_lacks_effects`
 fails an ability whose text has a roll and no effects, so the repetition is
 currently required.
 
@@ -160,7 +160,7 @@ What the fields can't say goes in new fields:
 - `to_dict` writes the new fields; guard `dataclasses.replace` in
   `upgrade_ability_keys`.
 
-Tests: `tests/combat/monsters/test_effect_text.py`, `tests/combat/monsters/test_ability_text.py`,
+Tests: `tests/content/monsters/test_effect_text.py`, `tests/content/monsters/test_ability_text.py`,
 and a new round trip `to_dict` → `from_dict` of a structured attack with each new
 field.
 

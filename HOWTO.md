@@ -157,12 +157,12 @@ The report goes to `combat/campaigns/<C>/player_statistics_report.html`. Lifetim
 | `python combat/tools/monster_cr_compare.py "Name" … [-v]` | Implied CR plus the delta from the assigned CR, so monsters at different CRs can be compared. `-v` prints the score at every CR |
 | `python -m combat.tools.generate_monster_cr_distributions` | → `combat/tools/monster_cr_distributions.html` (stat distributions per CR plus a power leaderboard) |
 | `python -m combat.tools.generate_monster_cr_compare` | → `combat/tools/monster_cr_compare.html` (sortable implied-CR table of official monsters) |
-| `python combat/tools/scrape_monsters.py` | Scrape aidedd.org → `combat/data/monsters_raw.json` (needs the scraper deps) |
-| `python -m combat.tools.generate_monsters` | Regenerate `combat/monsters/cr_*/monsters.py` from the raw JSON. ⚠ Overwrites unmarked generated files |
+| `python combat/tools/scrape_monsters.py` | Scrape aidedd.org → `content/monsters/monsters_raw.json` (needs the scraper deps) |
+| `python -m combat.tools.generate_monsters` | Regenerate `content/monsters/cr_*/monsters.py` from the raw JSON. ⚠ Overwrites unmarked generated files |
 | `python -m combat.tools.draft_monster_effects "Name" "description"` | Print the `combat_effects=` a stat-block ability's text gives, as Python: a draft for a hand-written monster's ability, to check and fix |
 | `python -m combat.tools.migrate_monster_enums` / `…_speed_type` / `…_creature_type` | One-time source migrations. They skip files already migrated |
 
-Hand-made monsters go in `combat/monsters/cr_<x>/monsters_homebrew.py`.
+Hand-made monsters go in `content/monsters/cr_<x>/monsters_homebrew.py`.
 
 ---
 

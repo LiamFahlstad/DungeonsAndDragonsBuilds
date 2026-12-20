@@ -31,7 +31,7 @@ from content.items.gear.potions import USED_UP
 from combat.definitions import ActionCost
 from combat.fight.picker.effect_options import FEATURES, effect_options
 from combat.fight.picked import picked_effect
-from combat.monsters.cr_2.monsters import Ogre
+from content.monsters.cr_2.monsters import Ogre
 from combat.fight.new_combatant import combatant_from_character
 from rules.conditions import Condition
 from rules.damage import DamageType

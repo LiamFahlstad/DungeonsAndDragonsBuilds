@@ -15,7 +15,7 @@ from content.items.weapons.simple_melee import Spear
 from combat.arena.arena import POSITION_KEY
 from combat.arena.geometry import Cell
 from combat.effects.firings import OpportunityAttack
-from combat.monsters.cr_1.monsters import Tiger
+from content.monsters.cr_1.monsters import Tiger
 from rules.abilities import Ability
 from tests._combat_ui import make_ui
 

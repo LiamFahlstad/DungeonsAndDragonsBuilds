@@ -531,7 +531,7 @@ continue"), except where a revision says otherwise.
     or tell a class from an instance. What worked was a `NamedSpell` base
     (`SpellRules` plus the catalog) below both, with `ClassSpell.of()`
     narrowing back.
-  - **Monster stat blocks** (`combat/monsters`, the creatures layer) may not
+  - **Monster stat blocks** (`content/monsters`, the creatures layer) may not
     import content, because content imports them for wild shapes. So the CR_0
     Dwarf Life Cleric's Bless row, whose badge links to the spell
     (`tests/combat/picker/test_monster_combat_effects.py`), can't write `Spells.Bless`.

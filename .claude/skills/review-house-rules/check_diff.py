@@ -42,7 +42,7 @@ RULES_CONSTANTS = [
 DEBUG = re.compile(r"^\s*(print\(|breakpoint\(\)|import pdb|pdb\.set_trace)")
 ENGINE_DIRS = ("engine/", "combat_effects/", "rules/", "content/")
 SPELL_SOURCE_JSON = re.compile(r"^content/spells/spells_(dnd2024|dnd5e|aidedd)\.json$")
-GENERATED_MONSTERS = re.compile(r"^combat/monsters/cr_[^/]+/(monsters|__init__)\.py$")
+GENERATED_MONSTERS = re.compile(r"^content/monsters/cr_[^/]+/(monsters|__init__)\.py$")
 SCRATCH_NAME = re.compile(
     r"(^|/)(scratch|probe|tmp|temp|debug|try|test_out)[^/]*\.(py|txt|json)$", re.I
 )

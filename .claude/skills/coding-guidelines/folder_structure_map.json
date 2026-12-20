@@ -556,6 +556,13 @@
         "content/classes/subclasses_2014/wizard_order_of_scribes.py": "content/classes/wizard/subclasses_2014/wizard_order_of_scribes.py"
       },
       "names": {}
+    },
+    "6e": {
+      "moves": {
+        "combat/monsters": "content/monsters",
+        "combat/data/monsters_raw.json": "content/monsters/monsters_raw.json"
+      },
+      "names": {}
     }
   },
   "done": [
@@ -568,6 +575,7 @@
     "6b",
     "6c",
     "6d-bard",
-    "6d-rest"
+    "6d-rest",
+    "6e"
   ]
 }

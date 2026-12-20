@@ -446,7 +446,7 @@ def test_an_action_buttons_hit_gives_what_its_row_does(tmp_path, monkeypatch):
     attack can be melee or ranged and only a melee one (a Slam) knocks
     Prone; a miss gives nothing."""
     from combat.effects.firings import TriggerChoice
-    from combat.monsters.cr_6.monsters_homebrew import ManifestationOfDurmor
+    from content.monsters.cr_6.monsters_homebrew import ManifestationOfDurmor
 
     asked = []
 
