@@ -13,7 +13,7 @@ new design smell you notice in [code-smells.md](code-smells.md) with the
 only the test files a step lists, then run the full suite once before ticking
 a phase. A probe that returned its default for every object gives no error
 when it goes, only a different result, so the goldens
-(`tests/combat/picker/test_picker_rows.py`, the build snapshots) are the real check.
+(`tests/combat/fight/picker/test_picker_rows.py`, the build snapshots) are the real check.
 
 ## Goal
 
@@ -139,8 +139,8 @@ No new types. Only annotations and plain reads.
 
 *Verify:* `tests/combat/fight/test_attack_action.py`, `tests/combat/fight/test_auras.py`,
 `tests/combat/lasting_effects/test_always_on_modifiers.py`, `tests/combat/fight/test_save_gates.py`,
-`tests/combat/fight/test_weapon_mastery.py`, `tests/rules/test_weapons.py`,
-`tests/combat/picker/test_picker_rows.py` (no golden change), and one combat UI test file
+`tests/combat/fight/test_weapon_mastery.py`, `tests/content/items/weapons/test_weapons.py`,
+`tests/combat/fight/picker/test_picker_rows.py` (no golden change), and one combat UI test file
 for 1.8. Run `./typecheck.sh Combat` before and after: there should be no new
 errors, and a few old ones may be gone.
 
@@ -180,9 +180,9 @@ errors, and a few old ones may be gone.
 *Verify:* `tests/codebase/test_combat_ui_structure.py` (the long-file cap: a typed
 read can take more lines than its probe), `tests/combat/lasting_effects/test_combat_modifiers.py`,
 `tests/combat/lasting_effects/test_effect_modifiers.py`,
-`tests/combat/arena/test_trigger_distances.py`, `tests/combat/triggers/test_hit_triggers.py`,
-`tests/combat/triggers/test_hit_by_triggers.py`, `tests/combat/triggers/test_before_damage_triggers.py`,
-`tests/combat/fight/test_auras.py`, `tests/combat/picker/test_picker_rows.py` (no golden change).
+`tests/combat/arena/test_trigger_distances.py`, `tests/combat/lasting_effects/test_hit_triggers.py`,
+`tests/combat/lasting_effects/test_hit_by_triggers.py`, `tests/combat/lasting_effects/test_before_damage_triggers.py`,
+`tests/combat/fight/test_auras.py`, `tests/combat/fight/picker/test_picker_rows.py` (no golden change).
 
 ## Phase 3: one type for enum values
 
@@ -212,7 +212,7 @@ read can take more lines than its probe), `tests/combat/lasting_effects/test_com
 
 *Verify:* `tests/combat/fight/test_save_gates.py`, `tests/combat/fight/test_wild_shape.py`,
 `tests/combat/ui/test_wild_shape.py`, `tests/combat/fight/test_log.py`,
-`tests/combat/encounters/test_log_files.py`, `tests/combat/picker/test_picker_rows.py`, and the build
+`tests/combat/logs/test_files.py`, `tests/combat/fight/picker/test_picker_rows.py`, and the build
 snapshots if 3.3 touches card text.
 
 ## Phase 4: stat-block abilities stay objects through a log
@@ -247,10 +247,10 @@ checks.
   `isinstance(x, dict)` sites: each one is either gone after 4.3 or written
   into Revisions with why it stays.
 
-*Verify:* `tests/combat/fight/test_log.py`, `tests/combat/encounters/test_log_files.py`,
+*Verify:* `tests/combat/fight/test_log.py`, `tests/combat/logs/test_files.py`,
 `tests/combat/ui/test_undo.py`, `tests/combat/ui/test_log_feed.py`,
 `tests/combat/ui/test_public_log.py`, `tests/content/monsters/test_ability_text.py`,
-`tests/combat/fight/test_combatant_keys.py`, `tests/combat/picker/test_picker_rows.py`. Also open one
+`tests/combat/fight/test_combatant_keys.py`, `tests/combat/fight/picker/test_picker_rows.py`. Also open one
 saved fight from before the change and one from after (the `combat-ui-explore`
 skill's reopen check) and confirm both rebuild the same fight. Then run the
 full suite.
@@ -414,7 +414,7 @@ except where a revision says otherwise.
     `None` default, not on their mixins, because `test_long_files_do_not_grow`
     caps `arena_mixin.py` and `dialogs_mixin.py`.
   - *Not done, 1.4:* `CharacterView` must stay answers-only
-    (`tests/engine/test_contracts.py::test_stat_view_exposes_answers_not_parts`), so
+    (`tests/engine/character/test_contracts.py::test_stat_view_exposes_answers_not_parts`), so
     `weapons` can't go on it. Grappler (`GeneralFeats.py:692`) keeps its probe
     until the view has an answer for it, such as `unarmed_strike()` (Q5).
   - *Not done, `_status_label`:* `_clear_status` runs while a log replays,

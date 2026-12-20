@@ -2373,7 +2373,7 @@ when" commands still run, plus the moved scraper and report script start.
 
 ## Verification (every step)
 
-- `./run_tests.sh -q tests/test_combat_ui_* tests/combat/picker/test_picker_rows.py
+- `./run_tests.sh -q tests/test_combat_ui_* tests/combat/fight/picker/test_picker_rows.py
   tests/codebase/test_layering.py tests/codebase/test_combat_ui_structure.py` plus the core
   tests of the area the step moved (`test_active_effects.py`,
   `test_arena_*`, `test_*_triggers.py`, ...).

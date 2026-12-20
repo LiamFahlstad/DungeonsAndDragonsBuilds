@@ -9,7 +9,7 @@ answered **Open questions** to **Decisions**, and log bugs with the
 `discovered-issues` skill. Keep the overhead low (the user, 2026-11-10): run
 the test files a step touches (`tests/combat/arena/test_lasting.py`,
 `tests/combat/arena/test_areas.py`, `tests/combat/arena/test_walls.py`,
-`tests/combat/picker/test_picker_rows.py` and the matching `test_combat_ui_arena_*`),
+`tests/combat/fight/picker/test_picker_rows.py` and the matching `test_combat_ui_arena_*`),
 not the whole suite.
 
 ## Goal

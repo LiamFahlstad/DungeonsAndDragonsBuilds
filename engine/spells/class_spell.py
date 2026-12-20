@@ -94,7 +94,7 @@ class RecordStamp:
     """Which scraped record a class was written from: the source file's name
     (spells_dnd2024.json) and a hash of the record as that file has it. A
     re-scrape that changes the record changes the hash, and
-    tests/content/spells/test_classes.py lists the class for a person to merge (the
+    tests/content/spells/spell_classes/test_spell_classes.py lists the class for a person to merge (the
     class keeps the text it was converted from; see SpellClassConverter
     --drift and --accept)."""
 

@@ -166,8 +166,8 @@ bullet with its source:
   is used.
 - **The character engine is order-independent.** `apply()` only records;
   anything that depends on another stat is a formula evaluated on read.
-  `Effects` is write-only. Checked by `tests/engine/test_feature_apply_order.py`,
-  `tests/sheets/test_order_invariance.py` and `tests/engine/test_part_merge_rules.py`.
+  `Effects` is write-only. Checked by `tests/engine/character/test_feature_apply_order.py`,
+  `tests/sheets/test_order_invariance.py` and `tests/engine/ledger/test_part_merge_rules.py`.
 - **Module names follow their folder**: CamelCase in `rules/`, `model/`,
   `content/`; snake_case in `combat/`. See Q4.
 - **Tools:** every new or changed signature is annotated; `./typecheck.sh

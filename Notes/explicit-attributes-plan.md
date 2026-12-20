@@ -7,7 +7,7 @@ A living plan, like [combat-effects-plan/](combat-effects-plan/README.md) and
 change as the step, write better solutions into **Revisions**, move answered
 **Open questions** to **Decisions**, and log bugs with the
 `discovered-issues` skill. Keep the overhead low (the user, 2026-11-10): run
-the few test files a step touches, chiefly `tests/combat/picker/test_picker_rows.py`.
+the few test files a step touches, chiefly `tests/combat/fight/picker/test_picker_rows.py`.
 
 ## Goal
 
@@ -75,7 +75,7 @@ Small and low-risk, with no data to migrate.
   where the AC sentence is built. `armor_without_shield` reads the key, and
   old logs keep the text read in their upgrade path.
 
-*Verify:* `tests/combat/picker/test_picker_rows.py`, the arena range and reach tests, and
+*Verify:* `tests/combat/fight/picker/test_picker_rows.py`, the arena range and reach tests, and
 the shield tests. No golden changes.
 
 ## Phase 2: our own `when` strings become fields
@@ -176,7 +176,7 @@ writes fields. Homebrew files get the same fields by hand, or through the
   `_MELEE_SPELL`), written the same way as 4.3's effects. *Done* (R16;
   `attack_kind` is a property, not a field).
 
-*Verify:* regenerate, then `tests/combat/picker/test_picker_rows.py` must not change for
+*Verify:* regenerate, then `tests/combat/fight/picker/test_picker_rows.py` must not change for
 any homebrew monster or catalog row. Also run `monster_score.py` over a CR
 tier before and after: the same scores.
 
@@ -348,7 +348,7 @@ entries.
   instead), until Phase 4 gives stat blocks fields. Undescribed features
   get no area (none of the parties' has one); the GM picks the shape in
   the bar, as for a typed effect.
-- **R8. Goldens.** `tests/combat/picker/test_picker_rows.py` now records a row's `area`
+- **R8. Goldens.** `tests/combat/fight/picker/test_picker_rows.py` now records a row's `area`
   and `ignores_cover` (only where set), so a change to a spell's area shows
   up in its diff.
 - **R9. The gaps, written from the rules (2026-11-19).** 22 more spells got
@@ -603,7 +603,7 @@ group D (Phase 4, including `_monster_area` and `ranges.py`'s
     homebrew or summon ability with a roll in its text lacks effects; logs;
     the generator). Tests that built monsters from bare text now give them
     effects through `tests/_combat_ui.described()`, as the generator would.
-    `tests/combat/picker/test_spell_combat_effects.py`'s CASTER got the 4.1 fields it had
+    `tests/combat/fight/picker/test_spell_combat_effects.py`'s CASTER got the 4.1 fields it had
     missed (`test_fireball` and `test_guiding_bolt` failed on HEAD since R13).
   - *Left:* 4.5 (a freeform ability's reach and range, an attack's kind).
 

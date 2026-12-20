@@ -105,7 +105,7 @@ forbids the `TYPE_CHECKING` import a separate module would need.
 - After each step: run it again and `diff` the outputs. Only differences the step lists
   are allowed.
 - Record the baseline of the relevant tests:
-  `./run_tests.sh -q tests/combat/picker/test_monster_combat_effects.py tests/content/monsters/test_effect_text.py tests/content/monsters/test_ability_text.py tests/codebase/test_layering.py tests/tooling/test_skill_scripts.py`
+  `./run_tests.sh -q tests/combat/fight/picker/test_monster_combat_effects.py tests/content/monsters/test_effect_text.py tests/content/monsters/test_ability_text.py tests/codebase/test_layering.py tests/tooling/test_skill_scripts.py`
 - Save `python .claude/skills/monster-stat-blocks/abilities.py` output as `abilities_before.txt`.
 
 **Verify:** the script covers every class in the file. Each of the 24 concrete classes shows
@@ -166,10 +166,10 @@ one example:
 - Note that these are the opposite direction of `engine/creatures/monster_ability_text.py`
   (which reads fields out of text). Say so in both module docstrings so nobody merges them by
   mistake.
-- Unit tests for each function in a new `tests/engine/test_stat_block_text.py` (plain examples).
+- Unit tests for each function in a new `tests/engine/creatures/monster_abilities/test_stat_block_text.py` (plain examples).
 
 **Verify:** snapshot identical; new tests pass.
-**Status:** done (2026-12-07). Snapshot byte-identical; `tests/engine/test_stat_block_text.py`
+**Status:** done (2026-12-07). Snapshot byte-identical; `tests/engine/creatures/monster_abilities/test_stat_block_text.py`
 15 passed; the 5 baseline files pass; pyright 0 errors. `Attacks.py` and `SavingThrows.py`
 use `damage_text`, `range_text` and `then`; the old private helpers are gone. `signed`,
 `name_with_note` and `subject` have no user yet: Steps 4 and 7 apply them.
@@ -264,7 +264,7 @@ as `self._distances` for `attack_effect()`. From here on, compare against
 - `dc`: one shape. Recommended: `dc: Optional[int] = 10`, where `None` means "the source's
   spell save DC" and the text helper writes "equals your spell save DC". Call sites: 3 in
   `content/monsters/cr_0/monsters.py` (hand-edited) and 1 in
-  `tests/combat/picker/test_monster_combat_effects.py:176`. Check that the generated text still matches the
+  `tests/combat/fight/picker/test_monster_combat_effects.py:176`. Check that the generated text still matches the
   old text exactly ("DC equals your spell save DC, ...").
   *Open question:* does any stat block use different DC prose? Grep before deciding. If one
   does, use `dc_text: str` as a separate, explicit field instead of `None`.

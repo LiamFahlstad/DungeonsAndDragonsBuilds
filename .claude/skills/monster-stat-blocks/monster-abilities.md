@@ -100,7 +100,7 @@ MonsterAbility(
 - **Never write them by hand in a generated `monsters.py`**: `generate_monsters.py` writes them from the text, and the test holds each to what its text says.
 - **Costs, casts and uses are fields; the name is shown.** A recharge, uses per day and a legendary action's cost stay in the name for display ("Fire Breath (Recharge 5-6)"), but the combat UI spends `recharge=5`, `per_day=2` and `legendary_cost=2` on the ability. Likewise `at_turn_start=` (a trait's sentence saying what it does at the start of the monster's turn, which the turn column reminds of), `casts=(MonsterCast("Fear"),)` (`MonsterCast(spell, level=None, per_day=None)`, the spell's name as the spell list has it), and `uses_ability="Rend"` (the other ability whose use this is, as in "makes one Rend attack"; add `moves_first=True` for "moves up to half its Speed, and"). Write only the ones the name or text gives, after `description=` / `combat_effects=` (an attack's `hit_*` / `extra_effects`); `generate_monsters.py` emits them, and `tests/content/monsters/test_ability_text.py` fails when the fields and the text disagree. The stat-block section is the action.
 - **It doesn't change the balance score.** `monster_score.py` doesn't read `combat_effects`, but check the score anyway if you also changed the text.
-- **Check it** by running `./run_tests.sh -q tests/combat/picker/test_monster_combat_effects.py tests/content/monsters/test_effect_text.py`.
+- **Check it** by running `./run_tests.sh -q tests/combat/fight/picker/test_monster_combat_effects.py tests/content/monsters/test_effect_text.py`.
 
 ## Adding a new subclass
 
@@ -121,7 +121,7 @@ class NewPattern(MonsterAbility):
         self.description = f"{subject(self.creature_name)} ..."
 ```
 
-- Every ability is a dataclass, so `dataclasses.replace`, `==` and `dataclasses.fields` work on it with no code of its own. Pass `repr=False` so it keeps `MonsterAbility`'s short repr; `tests/combat/picker/test_monster_combat_effects.py` checks that, and that `replace` makes it again.
+- Every ability is a dataclass, so `dataclasses.replace`, `==` and `dataclasses.fields` work on it with no code of its own. Pass `repr=False` so it keeps `MonsterAbility`'s short repr; `tests/combat/fight/picker/test_monster_combat_effects.py` checks that, and that `replace` makes it again.
 - Declare its arguments as fields. It also takes the options every ability takes (`recharge=`, `per_day=`, `combat_effects=`, ...), which it inherits.
 - Declare each field it writes from the others as `field(init=False)`, under the "Written by the class, not passed in" comment: `name` and `description`, and any option it works out itself (`combat_effects` for a roll, `at_turn_start` for a trait whose text is its reminder, `uses_ability` for "makes one X attack"). Set them in `__post_init__`, where every field is already set. pyright asks for a `default=` on one that overrides a field with a default (`field(init=False, default="")`). A caller can't pass a written field, and `replace` writes it again.
 - Place it at the end of the package module it belongs to (`traits.py` for a passive trait, `actions.py` for an action, bonus or legendary action, `attacks.py` / `saving_throws.py` for a roll), add it to the imports and `__all__` in the package's `__init__.py`, and give it a docstring that says when it fits. `abilities.py` shows the docstring to every future user.

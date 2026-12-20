@@ -199,7 +199,7 @@ combine two parts (untrained armor, Shield training, `armor_warnings()`). Each p
 state *and* works out its own final values: every resolver takes one argument, a `CharacterView`
 (`engine/character/view.py`) of the finished character, e.g. `HitPoints.total(view)`,
 `Initiative.total(view)`, `Skills.modifier(skill, view)`. A part never names `Character`, so it can
-be unit-tested against a fake view (`tests/_fake_view.py`, `tests/engine/test_part_resolvers.py`). Every
+be unit-tested against a fake view (`tests/_fake_view.py`, `tests/engine/ledger/test_part_resolvers.py`). Every
 query on `Character` is one line that hands itself to a resolver. No part imports
 `CharacterContent`.
 
@@ -310,7 +310,7 @@ The whole model:
 | `test_character_model.py` | The private `Ledger`, `add_effect`, immutable base scores, declared extensions (either order, `if_missing`, errors) and grant stamps |
 | `test_build_snapshots.py` | Every build's stats and every rendered page against golden snapshots |
 
-The feature pipeline in particular, in `tests/engine/test_feature_apply_order.py`:
+The feature pipeline in particular, in `tests/engine/character/test_feature_apply_order.py`:
 
 | Test | Catches |
 |---|---|
@@ -344,7 +344,7 @@ These are rules or content decisions rather than ordering problems:
 4. **Weapon, armor and tool proficiencies come from features.** The starting class grants its
    Core Traits (`ClassProficiencies`), a class gained by multiclassing grants its "As a Multiclass
    Character" subset (`MulticlassProficiencies`), and subclass/feat grants live in the feature that
-   describes them. `tests/content/features/test_proficiencies.py` fails on any builder that grants one directly. The
+   describes them. `tests/content/classes/test_class_proficiencies.py` fails on any builder that grants one directly. The
    multiclass skill and Musical Instrument *choices* aren't modelled. The stat block is the only
    place proficiencies live; `player_is_proficient=True` on a weapon is only for proficiency no
    grant describes (Unarmed Strike).

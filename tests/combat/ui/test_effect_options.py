@@ -101,7 +101,7 @@ GAZE = described(
 def _spell(name: str):
     """The spell without its combat effects, if it has any: these tests are
     for reading its text, which every spell without them still relies on.
-    tests/combat/picker/test_spell_combat_effects.py covers the described ones."""
+    tests/combat/fight/picker/test_spell_combat_effects.py covers the described ones."""
     data = SpellFactory._load_json()[name]
     return DataSpell(
         {key: value for key, value in data.items() if key != "combat_effects"}

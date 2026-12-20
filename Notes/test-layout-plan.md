@@ -496,6 +496,87 @@ supersedes.
 and a test that imports another test file. Each was checked to fail on a
 planted case. The guidelines and `test-bughunter` say where a test goes.
 
+## Phase 2. Mirror the code at every depth (2026-12-20)
+
+The user (2026-12-20), after the folder-structure plan moved the code: "make
+sure tests under tests/ follows/reflects/map these new structure ... I want
+the test files to reflect accurately if possible. tests\content\features\
+test_ability_score_increases.py would be under general feats some how."
+
+`test_test_layout.py` only checked `tests/<x>/` and `tests/combat/<x>/`, so
+deeper folders had drifted: `tests/content/features/` (17 files) named a code
+folder that no longer existed, `tests/engine/` was flat over seven
+subpackages, `tests/builds/test_character_builder.py` tested `building/`, and
+`tests/combat/picker/` tested `combat/fight/picker/`.
+
+**The rule:** a test folder mirrors a code folder at every depth; a test file
+goes in the folder of the module it tests and is named after it
+(`content/classes/cleric/subclasses/cleric_light.py` →
+`tests/content/classes/cleric/subclasses/test_cleric_light.py`). A test that
+checks several modules of one folder together (one table over seven
+subclasses, one parametrized check over every class) goes in that folder's
+shared file (`tests/content/classes/test_subclasses.py`,
+`test_class_features.py`) instead of being copied into each.
+
+### Step 5. Split the files that tested many modules
+
+A scratch splitter routed each test class, test function, or test method of
+a class whose methods test different modules, by the content modules it
+imports (a subclass module wins over a base-class feature or feat it also
+names), with reviewed overrides. Shared helpers went to helpers at the top
+of `tests/` (`_grants.py` gained `features_at`, `granted`,
+`names_and_levels`; new `_summons.py` and `_example_builds.py`); short
+constants (`STR = Ability.STRENGTH`, a build's name) were copied. Unused
+`bug`/`xfail_bug` helpers were dropped. The 1051 collected test ids were
+compared before and after: the same.
+
+| File | Went to |
+|---|---|
+| `content/features/test_ability_score_increases.py` | ASI and half-feats `content/feats/test_general_feats.py`; background bonus `content/test_backgrounds.py`; Primal Champion and Body and Mind the Barbarian's and Monk's `test_<class>_features.py` |
+| `content/features/test_class_features.py`, `test_class_features_more.py` | `content/classes/<class>/test_<class>_features.py`; checks over several classes `content/classes/test_class_features.py` |
+| `content/features/test_feats.py`, `test_fighting_styles.py` | `content/feats/test_origin_feats.py`, `test_general_feats.py`, `test_epic_boons.py`, `test_fighting_styles.py`; Free Background Skill Proficiency `content/test_backgrounds.py`; `TestRegainedOn` `engine/features/test_regained_on.py` |
+| `content/features/test_subclass_features_2014.py`, `_2024.py`, `_2024_arcana_unleashed.py` | `content/classes/<class>/subclasses[_2014]/test_<module>.py`; tables over several subclasses `content/classes/test_subclasses.py`, `test_subclasses_2014.py`, `test_arcana_unleashed_subclasses.py` |
+| `content/features/test_feature_summons.py`, `content/spells/test_summons.py` | each feature's spec with its subclass; `SummonSpec` itself `engine/spells/test_summons.py`; "the only summoning feature in its build" `content/classes/test_summoning_features.py` |
+| `content/spells/test_spell_lists_invocations.py` | `content/spells/test_class_spell_lists.py`; `content/classes/warlock/invocations/test_invocations.py`; Invocations Known `content/classes/warlock/test_warlock_features.py`; packs `content/items/test_packs.py` |
+
+### Step 6. Move the rest
+
+With `move_modules.py` (`git mv`, references rewritten), from a scratch map
+(step `tests-2`), all paths under `tests/`:
+
+| Now | Moves to |
+|---|---|
+| `content/features/test_feature_dice.py`, `test_improved_descriptions.py` | `engine/features/` |
+| `content/features/test_improved_descriptions_render.py` | `content/` |
+| `content/features/test_proficiencies.py` | `content/classes/test_class_proficiencies.py` |
+| `content/features/test_third_caster_spellcasting.py`, `engine/test_spell_slots.py` | `content/classes/` |
+| `content/features/test_replicate_magic_item.py` | `content/classes/artificer/` |
+| `content/features/test_wild_shape_forms.py` | `content/classes/druid/` |
+| `content/features/test_tavern_brawler.py` | `content/feats/` |
+| `engine/test_character_model.py`, `test_contracts.py`, `test_inventory.py`, `test_multiclass.py`, `test_sheet_validation.py`, `test_spell_grants.py`, `test_feature_apply_order.py` | `engine/character/` |
+| `engine/test_part_merge_rules.py`, `test_part_resolvers.py`, `test_stat_blocks.py` | `engine/ledger/` |
+| `engine/test_creature_ability_keys.py` | `engine/creatures/` |
+| `engine/test_stat_block_text.py` | `engine/creatures/monster_abilities/` |
+| `content/spells/test_fields.py` | `engine/spells/test_spell_fields.py` |
+| `content/spells/test_classes.py`, `test_improved_descriptions.py` | `content/spells/spell_classes/` (the first as `test_spell_classes.py`) |
+| `content/items/test_armor.py` | `content/items/armor/` |
+| `rules/test_weapons.py`, `content/items/test_weapon_traits.py` | `content/items/weapons/` |
+| `rules/test_rules.py` | `rules/test_numbers.py` |
+| `builds/test_character_builder.py` | `building/` |
+| `combat/picker/` | `combat/fight/picker/` |
+| `combat/triggers/test_*_triggers.py` (12) | `combat/lasting_effects/` |
+| `combat/encounters/test_log_files.py`, `test_player_log_stats.py` | `combat/logs/` (the first as `test_files.py`) |
+
+References to a split file have no single new path: the live ones (HOWTO,
+the `test-bughunter` agent, the coding guidelines) were rewritten by hand, and
+finished plans that cite a split file for history were left.
+
+### Step 7. Keep it that way
+
+`test_each_test_folder_names_a_code_folder` checks every depth.
+`NOT_MIRRORED` lists the one exception, `tests/combat/ui/arena/` (Decision
+10), and a second test fails when an entry is no longer needed.
+
 ## Order and verification
 
 Step 1 is safe to do any time. Steps 2 and 3 go together, while no agent is
@@ -511,6 +592,9 @@ Commit Step 2 apart from Step 3, so the move commit shows only renames.
 - [x] Step 2. Move the files (2026-12-19, e6e37285)
 - [x] Step 3. Rewrite every reference to a test's path (2026-12-19)
 - [x] Step 4. Keep it that way (2026-12-19)
+- [x] Step 5. Split the files that tested many modules (2026-12-20)
+- [x] Step 6. Move the rest (2026-12-20)
+- [x] Step 7. Keep it that way, at every depth (2026-12-20)
 
 ## Decisions
 
@@ -539,6 +623,24 @@ Commit Step 2 apart from Step 3, so the move commit shows only renames.
    is its own change, after this plan** (2026-12-19). It changes build
    imports, the build registry and `pytest.ini`'s `norecursedirs`, code
    outside `tests/`.
+8. **Mirror at every depth, by module** (2026-12-20, Phase 2). The user asked
+   for the tests to reflect the code "accurately if possible".
+9. **A test of several modules of one folder stays whole, in that folder's
+   shared file** (2026-12-20). Copying one parametrized table into seven
+   subclass files would be duplicated code; splitting it would lose the
+   comparison it makes. `test_ability_score_increases.py` was split by source
+   (feat, background, class), not moved whole to general feats: only its ASI
+   and half-feat tests test general feats; the engine's cap is tested in
+   `tests/engine/ledger/`.
+10. **`tests/combat/ui/arena/` stays, listed in `NOT_MIRRORED`** (2026-12-20).
+    Its code is spread over flat `combat/ui/` (`arena_view.py`,
+    `arena_mixin.py`, `map_painter.py`); flattening 17 files into a 45-file
+    folder would make the tests harder to find. The real fix is a
+    `combat/ui/arena/` package in the code, with this folder then mirroring it.
+11. **The triggers tests join `tests/combat/lasting_effects/`** (2026-12-20),
+    where `triggers.py`, `firings.py` and `damage_firings.py` are. This
+    replaces Phase 1's `tests/combat/triggers/` topic folder; Decision 6's
+    `tests/combat/picker/` is now `tests/combat/fight/picker/`, its code's path.
 
 ## Open questions
 

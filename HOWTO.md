@@ -208,7 +208,7 @@ Hand-made monsters go in `content/monsters/cr_<x>/monsters_homebrew.py`.
 ```bash
 ./run_tests.sh                         # all tests (args are passed to pytest)
 ./run_tests.sh -k builder -x -q        # filter, stop at first failure, quiet
-./run_tests.sh tests/content/features/test_feats.py     # one file
+./run_tests.sh tests/content/feats/test_origin_feats.py # one file (tests/ mirrors the code)
 ./run_tests.sh -m slow                 # opt-in full order-invariance matrix
 UPDATE_SNAPSHOTS=1 ./run_tests.sh tests/sheets/test_build_snapshots.py   # accept new golden snapshots (add -k <build> to limit)
 SNAPSHOT_DUMP_DIR=/some/dir ./run_tests.sh tests/sheets/test_build_snapshots.py   # also dump rendered pages (for diff -r)

@@ -125,7 +125,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
     Hanna).
   - **Found and fixed:** DI-118 (the Deflect Attacks tests patched
     `turn_panel.roll_dice`; they patch `attacks.roll_dice` now), and the
-    two Green-Flame Blade tests in `tests/combat/triggers/test_spell_step_triggers.py`,
+    two Green-Flame Blade tests in `tests/combat/lasting_effects/test_spell_step_triggers.py`,
     left stale by R185: the attack row deals the Shortsword's hit now.
     DI-127's two Armor of Agathys failures are still there.
   - Not built: Protective Field's "you or another creature you can see

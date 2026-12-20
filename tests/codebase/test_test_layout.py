@@ -69,32 +69,45 @@ def test_no_test_imports_another_test_file():
 # Test folders that test the repo as a whole, its tooling, or hold golden files,
 # rather than one code folder.
 NOT_A_CODE_FOLDER = {"codebase", "tooling", "snapshots"}
-# Topics of the fight with a test folder of their own (the test-layout plan's
-# choice): the Use / Cast picker (combat/fight/picker/) and the triggers
-# (spread over combat/fight/). This list may only shrink.
-COMBAT_TOPICS = {"picker", "triggers"}
+# Test folders with no code folder of the same path (Notes/test-layout-plan.md,
+# Phase 2): the combat UI's battle map, whose code is spread over combat/ui/
+# (arena_view.py, arena_mixin.py, map_painter.py). This list may only shrink.
+NOT_MIRRORED = {"combat/ui/arena"}
+
+
+def _test_folders():
+    for folder in sorted(TESTS.rglob("*")):
+        relative = folder.relative_to(TESTS)
+        if not folder.is_dir() or relative.parts[0] in NOT_A_CODE_FOLDER:
+            continue
+        if any(part.startswith(("_", ".")) for part in relative.parts):
+            continue
+        # A folder git removed can linger holding only __pycache__.
+        if not any(folder.glob("*.py")):
+            continue
+        yield relative.as_posix()
 
 
 def test_each_test_folder_names_a_code_folder():
-    """tests/<x>/ tests the code in <x>/, and tests/combat/<y>/ the code in
-    combat/<y>/: a folder renamed in the code is renamed here too
-    (Notes/folder-structure-plan.md, Step 10)."""
-    stale = []
-    for folder in sorted(TESTS.iterdir()):
-        if not folder.is_dir() or folder.name.startswith(("_", ".")):
-            continue
-        if folder.name in NOT_A_CODE_FOLDER:
-            continue
-        if not (REPO_ROOT / folder.name).is_dir():
-            stale.append(folder.name)
-            continue
-        if folder.name == "combat":
-            stale += [
-                f"combat/{sub.name}"
-                for sub in sorted(folder.iterdir())
-                if sub.is_dir()
-                and not sub.name.startswith(("_", "."))
-                and sub.name not in COMBAT_TOPICS
-                and not (REPO_ROOT / "combat" / sub.name).is_dir()
-            ]
+    """tests/<path>/ tests the code in <path>/, at every depth: the tests for
+    content/classes/cleric/subclasses/ are in
+    tests/content/classes/cleric/subclasses/. A folder renamed or removed in the
+    code is renamed or removed here too (Notes/test-layout-plan.md, Phase 2)."""
+    stale = [
+        folder
+        for folder in _test_folders()
+        if folder not in NOT_MIRRORED and not (REPO_ROOT / folder).is_dir()
+    ]
     assert stale == [], f"{stale}: name each after the code folder it tests"
+
+
+def test_the_unmirrored_folders_still_exist():
+    """An entry of NOT_MIRRORED whose folder is gone or now mirrors the code
+    leaves the list."""
+    folders = set(_test_folders())
+    outdated = sorted(
+        folder
+        for folder in NOT_MIRRORED
+        if folder not in folders or (REPO_ROOT / folder).is_dir()
+    )
+    assert outdated == [], f"{outdated}: remove from NOT_MIRRORED"

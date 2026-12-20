@@ -82,7 +82,7 @@ Part of the [combat effects plan](README.md).
 - **DI-109** (open, 9.13): homebrew abilities in older save prose have no
   save or damage effects, so their picker rows roll nothing.
 - **DI-118** (**fixed**, R186): the two Deflect Attacks tests in
-  `tests/combat/triggers/test_hit_by_triggers.py` patch `turn_panel.roll_dice`, but since
+  `tests/combat/lasting_effects/test_hit_by_triggers.py` patch `turn_panel.roll_dice`, but since
   the refactor's step 5.4 the roll is in `combat/fight/attacks.py`, so they
   roll real dice and fail at random, on a clean HEAD too.
 - **DI-110** (open, 9.13): monster traits that roll a save (Death Burst,

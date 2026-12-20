@@ -38,7 +38,7 @@ top). The full suite runs later, when the user asks.
   player link, the dialog's reminders and its weapon picks; the badge
   ending by hand, timer and Concentration; the same dice without extras)
   and a 3.1 and a 3.3 log's Hunter's Mark adding nothing in
-  `tests/combat/lasting_effects/test_active_effects.py`. 3.5: `tests/combat/triggers/test_turn_triggers.py` (the
+  `tests/combat/lasting_effects/test_active_effects.py`. 3.5: `tests/combat/lasting_effects/test_turn_triggers.py` (the
   JSON form and its strict errors; Heroism's and Spirit Guardians' badges
   and the rows they name; `firings` for a bearer's turn, an enemy's, an
   ally's, the caster's, a summon's, a badge on two enemies, a badge off, a
@@ -47,7 +47,7 @@ top). The full suite runs later, when the user asks.
   Concentration; Spirit Guardians' prompts and buttons, nothing rolled by
   itself, a prompt opening the dialog picked and spending no slot, its
   Wisdom save, a creature gone or dead).
-- **Phase 6:** `tests/combat/triggers/test_hit_triggers.py` (new). The JSON form and its
+- **Phase 6:** `tests/combat/lasting_effects/test_hit_triggers.py` (new). The JSON form and its
   strict errors. `outcome_firings`' gates and modes, with expected values
   from the rules text (Hill's Tumble, Tree Club, Shield). In the window,
   each of the three hit paths fires once; Apply and Skip; one undo for
@@ -93,11 +93,11 @@ top). The full suite runs later, when the user asks.
   `tests/combat/fight/test_attack_action.py` (each Extra Attack's count, an extension's
   through a built Fighter 18, the weapon rows before and after the Action,
   Action Surge before and after acting and through the dialog). 9.1:
-  `tests/combat/triggers/test_strike_triggers.py` (each strike's trigger and rows; Thum's
+  `tests/combat/lasting_effects/test_strike_triggers.py` (each strike's trigger and rows; Thum's
   Sneak Attack in the window: its dice, twice on a Critical Hit, once a
   turn; Kivi's Push and Punch and Grab, once a turn), plus
   `test_weapon_mastery.py`, `test_hit_triggers.py` and the picker goldens;
-  `tests/combat/picker/test_now_rows.py` (R174's rows through the picker). 9.4:
+  `tests/combat/fight/picker/test_now_rows.py` (R174's rows through the picker). 9.4:
   `tests/combat/fight/test_auras.py` (Aura of Protection's distance, owner, enemies,
   Incapacitated, two Paladins, Aura Expansion; Pack Tactics' allies; both
   through Fight on the map). 9.5: `tests/combat/fight/test_damage_outcomes.py`
@@ -105,11 +105,11 @@ top). The full suite runs later, when the user asks.
   structured Regeneration's reminder). 9.6: `tests/combat/fight/test_ends_early.py`
   (each source's ending in the window, casting Invisibility on oneself
   keeping it, a badge without EndsWhen staying). 9.7:
-  `tests/combat/picker/test_later_steps.py` (the later rows' cost and badges; a moved
+  `tests/combat/fight/picker/test_later_steps.py` (the later rows' cost and badges; a moved
   mark held by, and ended with, the casting's concentration). 9.8:
-  `tests/combat/picker/test_items.py` (each potion from its text; Kivi's potions as
+  `tests/combat/fight/picker/test_items.py` (each potion from its text; Kivi's potions as
   picker rows; drinking one in the window). 9.11:
-  `tests/combat/picker/test_weapon_cantrips.py` (WeaponAttack's JSON form and
+  `tests/combat/fight/picker/test_weapon_cantrips.py` (WeaponAttack's JSON form and
   refusals; a row per melee weapon with its bonus and damage; the extra
   dice and the leaping fire at levels 4, 5, 11, 17; True Strike's
   spellcasting modifier; the row with no weapon known; Thum's Booming

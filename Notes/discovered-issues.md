@@ -597,6 +597,26 @@ A relative import is rewritten only when the module it names moves. Moving a/one
 **History**
 - 2026-12-20 code-reviewer: found
 
+### DI-173 · A Christmas Guest party has no combat goldens: 10 picker-row and combatant snapshot tests fail
+- **Status:** open
+- **Area:** combat-simulator
+- **Where:** `tests/combat/fight/picker/test_picker_rows.py`, `tests/combat/fight/test_combatant_snapshots.py`
+
+Commit 0bc5b84e added campaigns/a_christmas_guest (five template characters: Erik, Astrid, Linnea, Saga, Olle) without golden files. test_a_party_members_rows[a_christmas_guest-*] fails with "No golden 'a_christmas_guest/<Builder>'" and test_combatant_unchanged[Y2024_*] fails for the same five. This was already so before the folder-structure plan started (its first commit, e9a07daf, comes right after 0bc5b84e). Fix: run the two test files with UPDATE_SNAPSHOTS=1, read the new rows and combatants, and commit them.
+
+**History**
+- 2026-12-20 main session (Opus 5.5): found
+
+### DI-174 · The Character Creator silently doesn't offer the 2024 Swashbuckler: its module has no RogueSwashbucklerCustomStarterClassArgs, so discovery skips it
+- **Status:** open
+- **Area:** character-creator-gui
+- **Where:** `content/classes/rogue/subclasses/rogue_swashbuckler.py`, `character_creator/registry.py:442`
+
+registry.subclasses() keeps only subclass modules that define exactly one *CustomStarterClassArgs class extending a class's args class. rogue_swashbuckler.py (2024) defines level classes RogueSwashbucklerLevel3/9/13/17 but no args class, so the Creator's subclass list for Rogue lacks it with no warning (found 2026-12-20: 140 subclass modules, 136 offered; the other three are the Psion subclasses, whose class has no class module yet). Fix: add RogueSwashbucklerCustomStarterClassArgs like the other Rogue subclasses. Notes/explicit-over-implicit-plan.md Step 5's completeness test would catch this kind of drop. See also DI-171.
+
+**History**
+- 2026-12-20 main-session: found
+
 ## Fixed
 
 ### DI-001 · Temporary Hit Points stack instead of keeping one amount
@@ -736,7 +756,7 @@ Every class base adds the level-19 boon with data.add_feature(self.epic_boon) (A
 **History**
 - 2026-10-28 main-session: found
 - 2026-10-28 main-session: marked in-progress; Starting: unified feature spell-grant hook in the engine
-- 2026-10-28 main-session: marked fixed; Feature.granted_spells() (engine/character/known_spells.py FeatureSpell) is now the one way a feature grants spells; Character.spell_grants grants them with the feature, stamped like it. Boon of Revelry, Siberys and Magic School Mastery declare their spells (listed as '<boon> (<class> Level 19)'); feats, class and subclass features moved off their own grant paths. Tests in tests/engine/test_spell_grants.py.
+- 2026-10-28 main-session: marked fixed; Feature.granted_spells() (engine/character/known_spells.py FeatureSpell) is now the one way a feature grants spells; Character.spell_grants grants them with the feature, stamped like it. Boon of Revelry, Siberys and Magic School Mastery declare their spells (listed as '<boon> (<class> Level 19)'); feats, class and subclass features moved off their own grant paths. Tests in tests/engine/character/test_spell_grants.py.
 - 2026-10-28 main-session: Committed in 5b7d6912
 
 ### DI-014 · tag_report.py misses usage_tags set as a class attribute
@@ -1055,7 +1075,7 @@ S2.10 added a `continue` in the custom-effect path so a target that vanished fro
 ### DI-060 · pyright errors in two combat-effects test files (test doubles not typed as CharacterView / Combatant)
 - **Status:** fixed · 2026-11-21 · uncommitted
 - **Area:** test-bughunter
-- **Where:** `tests/combat/picker/test_feature_combat_effects.py:204`, `tests/combat/picker/test_monster_combat_effects.py:349`
+- **Where:** `tests/combat/fight/picker/test_feature_combat_effects.py:204`, `tests/combat/fight/picker/test_monster_combat_effects.py:349`
 
 ./typecheck.sh on these files reports: _ArtificerAt passed where Feature.combat_effects expects a CharacterView (a duck-typed stub), and a Combatant constructed without combatant_type/hp/ac/temp_hp/conditions. Both predate the combat-effects refactor (2026-11-08) and the tests pass. Fix: give the stubs the type the call expects (a Protocol, or cast in the test), or build a real object.
 
@@ -1498,7 +1518,7 @@ On a case-insensitive filesystem, --path campaigns/X/Campaign.py resolves to the
 ### DI-118 · Deflect Attacks tests patch turn_panel.roll_dice, but the roll moved to combat/fight/attacks.py, so they roll real dice and fail at random
 - **Status:** fixed · 2026-11-30 · uncommitted
 - **Area:** combat-simulator
-- **Where:** `tests/combat/triggers/test_hit_by_triggers.py:410`, `combat/fight/attacks.py:177`
+- **Where:** `tests/combat/lasting_effects/test_hit_by_triggers.py:410`, `combat/fight/attacks.py:177`
 
 test_deflect_attacks_takes_its_roll_off_the_damage and test_deflect_attacks_can_take_it_all monkeypatch turn_panel_mixin.roll_dice. Since 22c5b7bd (step 5.4, answered hits into combat/fight) the reduction is rolled by settle_answered_hit in combat/fight/attacks.py with its own imported roll_dice, so the patch misses it: both fail on a clean HEAD (hp 26 != 27, 27 != 23) depending on the d10. Fix: monkeypatch combat.fight.attacks.roll_dice (or both) in those tests.
 
@@ -1539,7 +1559,7 @@ Spell rows with spends_use=False get action_cost None (_described_spell_option),
 - 2026-11-28 feature-combat-effects: found
 - 2026-11-28 feature-combat-effects: Also blocks Land's Aid (Circle of the Land): its one-creature healing is a spends_use=False second step after the thorns' save, and the picker gives it Land's Aid's Magic action again. Left undescribed.
 - 2026-11-28 feature-combat-effects: Also blocks Zealot's Fanatical Focus (FAILS_SAVE reroll) and Divine Fury (HIT damage), both extensions of Rage: their free rows would cost Rage's Bonus Action. Left undescribed (subclass sweep).
-- 2026-11-29 main session (Claude Opus 5.5): marked fixed; An extension's spends_use=False row no longer takes its parent's action (effect_options._described_feature_options); its own action, or action_type, still applies. A plain feature's free row (Uncanny Dodge, Deflect Attacks, Patient Defense: Disengage) keeps its feature's action, as those need it; a second step that costs nothing says action_type=NO_ACTION (R181). tests/combat/picker/test_extension_rows.py
+- 2026-11-29 main session (Claude Opus 5.5): marked fixed; An extension's spends_use=False row no longer takes its parent's action (effect_options._described_feature_options); its own action, or action_type, still applies. A plain feature's free row (Uncanny Dodge, Deflect Attacks, Patient Defense: Disengage) keeps its feature's action, as those need it; a second step that costs nothing says action_type=NO_ACTION (R181). tests/combat/fight/picker/test_extension_rows.py
 
 ### DI-122 · A triggered row's damage type to choose takes the hit weapon's type even when it isn't one of its choices
 - **Status:** fixed · 2026-11-29 · uncommitted
@@ -1550,7 +1570,7 @@ _typed_like_the_hit fills every roll whose damage_type is None with the hit's we
 
 **History**
 - 2026-11-28 feature-combat-effects: found
-- 2026-11-29 main session (Claude Opus 5.5): marked fixed; EffectOption.type_choices keeps a chosen-type roll's choices; _typed_like_the_hit fills the hit weapon's type only when it's among them. A fired Divine Fury row on a longsword hit is then 'not used' in the pop-up and given its type with Edit. tests/combat/picker/test_extension_rows.py
+- 2026-11-29 main session (Claude Opus 5.5): marked fixed; EffectOption.type_choices keeps a chosen-type roll's choices; _typed_like_the_hit fills the hit weapon's type only when it's among them. A fired Divine Fury row on a longsword hit is then 'not used' in the pop-up and given its type with Edit. tests/combat/fight/picker/test_extension_rows.py
 
 ### DI-123 · Mantle of Inspiration isn't granted as an extension of Bardic Inspiration
 - **Status:** fixed · 2026-11-29 · uncommitted
@@ -1588,7 +1608,7 @@ Both texts say 'expend one use of your Bardic Inspiration', but BardDance.py add
 ### DI-127 · Tests left stale by R177's EndsWhen: Armor of Agathys and Turn Undead
 - **Status:** fixed · 2026-12-04 · uncommitted
 - **Area:** combat-simulator
-- **Where:** `tests/combat/triggers/test_badge_hit_triggers.py (test_the_two_spells_are_described, test_the_ogre_takes_5_cold_damage_as_its_greatclub_hits); tests/combat/fight/test_linked_badges.py::test_turn_undead_gives_its_badge_with_the_features_card`
+- **Where:** `tests/combat/lasting_effects/test_badge_hit_triggers.py (test_the_two_spells_are_described, test_the_ogre_takes_5_cold_damage_as_its_greatclub_hits); tests/combat/fight/test_linked_badges.py::test_turn_undead_gives_its_badge_with_the_features_card`
 
 Fail on a clean HEAD (8e730238 and after): Armor of Agathys' badge modifiers now also hold EndsWhen(NO_TEMP_HP), which the test's expected tuple lacks; the ogre test's HP counts and the Turn Undead badge test also disagree (68 vs 63, 3 vs 2). Look at whether the tests or the EndsWhen change are right, then fix the one that's wrong.
 
@@ -1679,7 +1699,7 @@ tests/combat/fight/test_linked_badges.py::test_turn_undead_gives_its_badge_with_
 ### DI-138 · test_badge_hit_triggers: a when-hit badge gains an EndsWhen(NO_TEMP_HP) the test doesn't expect; the ogre's cold damage is off by 5
 - **Status:** fixed · 2026-12-04 · uncommitted
 - **Area:** combat-simulator
-- **Where:** `tests/combat/triggers/test_badge_hit_triggers.py`
+- **Where:** `tests/combat/lasting_effects/test_badge_hit_triggers.py`
 
 test_the_two_spells_are_described: the triggers tuple has an extra EndsWhen(events=(EndEvent.NO_TEMP_HP,)) (Armor of Agathys-style 'has no Temporary Hit Points left'). test_the_ogre_takes_5_cold_damage_as_its_greatclub_hits: 68 == 68 - 5 (no damage taken). Seen 2026-12-02 on the index tree (HEAD aa9ba7aa plus the staged getattr-cleanup changes), without the spell-identity plan's changes. Decide whether the new EndsWhen belongs (then update the test) or the staged combat changes broke the trigger.
 
@@ -1790,7 +1810,7 @@ _START_OF_TURN only matches 'start of (each of) its turns' or 'the X's turns'. A
 ### DI-148 · Clover's picker-row golden is stale since the Obsidian Emberblade was added (test_picker_rows fails)
 - **Status:** fixed · 2026-12-07 · uncommitted
 - **Area:** test-bughunter
-- **Where:** `tests/snapshots/picker_rows/curse_of_the_lich_Y2024BardValorCloverCharacterBuilder.json`, `tests/combat/picker/test_picker_rows.py`
+- **Where:** `tests/snapshots/picker_rows/curse_of_the_lich_Y2024BardValorCloverCharacterBuilder.json`, `tests/combat/fight/picker/test_picker_rows.py`
 
 test_a_party_members_rows[curse_of_the_lich-Y2024BardValorCloverCharacterBuilder] fails: the rows now include 'Green-Flame Blade (Obsidian Emberblade)' (and other Emberblade rows) that the golden lacks. Came with d939b9ba (Add Obsidian Emberblade, Burning Cape and Durmor's Broken Heart items). Check the new rows are right, then UPDATE_SNAPSHOTS=1 for that test.
 
@@ -1898,9 +1918,9 @@ python .claude/skills/combat-effects/effects.py draft --level 1 --out <dir> rais
 ### DI-160 · test_picker_rows' described-spells golden lacks the three spells 79287db7 added, so test_every_described_spell fails
 - **Status:** fixed · 2026-12-17 · uncommitted
 - **Area:** spell-combat-effects
-- **Where:** `tests/snapshots/picker_rows/caster_described_spells.json`, `tests/combat/picker/test_picker_rows.py`
+- **Where:** `tests/snapshots/picker_rows/caster_described_spells.json`, `tests/combat/fight/picker/test_picker_rows.py`
 
-At 79287db7 ('Add Bolster from Death, Chilling Fog and Conjure Vermin spells') tests/combat/picker/test_picker_rows.py::test_every_described_spell fails: the picker now lists rows for the three new spells, and the golden has none. Regenerating it (UPDATE_SNAPSHOTS=1 python -m pytest tests/combat/picker/test_picker_rows.py -k test_every_described_spell) only adds their rows (+117 lines, Bolster from Death's starts at 'All spells | Bolster from Death'); nothing else changes. Fix: whoever owns those spells reviews the new rows and commits the regenerated golden.
+At 79287db7 ('Add Bolster from Death, Chilling Fog and Conjure Vermin spells') tests/combat/fight/picker/test_picker_rows.py::test_every_described_spell fails: the picker now lists rows for the three new spells, and the golden has none. Regenerating it (UPDATE_SNAPSHOTS=1 python -m pytest tests/combat/fight/picker/test_picker_rows.py -k test_every_described_spell) only adds their rows (+117 lines, Bolster from Death's starts at 'All spells | Bolster from Death'); nothing else changes. Fix: whoever owns those spells reviews the new rows and commits the regenerated golden.
 
 **History**
 - 2026-12-15 main-session: found
@@ -1928,7 +1948,7 @@ CombatTrigger.reaction's docstring says the row is 'not offered once it's used, 
 **History**
 - 2026-12-17 main session (Claude Opus 5.5): found
 - 2026-12-17 main session (Claude Opus 5.5): marked in-progress
-- 2026-12-17 main session (Claude Opus 5.5): marked fixed; TriggerRow.reaction_unsaid (a reaction=True row whose action isn't a Reaction): TurnPanelMixin._use_trigger spends the Reaction once the row is applied, and _use_turn_prompt opens the dialog with cost=Reaction for it. Test: tests/combat/triggers/test_death_burst_triggers.py::test_a_reaction_only_its_trigger_says_is_spent_as_its_used
+- 2026-12-17 main session (Claude Opus 5.5): marked fixed; TriggerRow.reaction_unsaid (a reaction=True row whose action isn't a Reaction): TurnPanelMixin._use_trigger spends the Reaction once the row is applied, and _use_turn_prompt opens the dialog with cost=Reaction for it. Test: tests/combat/lasting_effects/test_death_burst_triggers.py::test_a_reaction_only_its_trigger_says_is_spent_as_its_used
 
 ## Won't fix
 

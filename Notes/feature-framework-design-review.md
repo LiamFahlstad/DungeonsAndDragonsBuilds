@@ -84,7 +84,7 @@ Since then:
 > - `JackOfAllTradesBonus` is now a formula for each skill.
 > - The 6 features that stored a modifier as a fixed number (Primal Order, Thaumaturge, Aura of
 >   Protection, Dread Ambusher, Hungering Might, Rakish Audacity) now pass formulas.
-> - Regression tests and the AST guard live in `tests/engine/test_feature_apply_order.py`. The remaining
+> - Regression tests and the AST guard live in `tests/engine/character/test_feature_apply_order.py`. The remaining
 >   eager readers are intentional and allow-listed there.
 
 **Evidence.** 12 `apply()` methods read *derived* state (ability modifiers, proficiency bonus,

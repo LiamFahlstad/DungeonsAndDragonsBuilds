@@ -397,12 +397,12 @@ profile.attack_bonus, profile.damage_bonus, profile.roll_condition
 Nothing in this plan relaxes it. What guarantees it, and what checks it:
 
 - **`Effects` is write-only**, and every value resolves on read. Checked by
-  `tests/engine/test_feature_apply_order.py`.
+  `tests/engine/character/test_feature_apply_order.py`.
 - **Every part documents a commutative merge rule** (first plan, 2c). Checked
-  by `tests/engine/test_part_merge_rules.py`.
+  by `tests/engine/ledger/test_part_merge_rules.py`.
 - **Extensions are declared and resolved by `ExtensionTree`; spells by
   `resolve_spells`.** Neither depends on grant order. Checked by
-  `tests/sheets/test_order_invariance.py` and `tests/engine/test_spell_grants.py`.
+  `tests/sheets/test_order_invariance.py` and `tests/engine/character/test_spell_grants.py`.
 - **The sheet sorts by a canonical key**, which moves to `sheets/` in
   Step 6. Checked by `test_grant_order_keeps_sheet`, plus the `-m slow`
   matrix.
@@ -538,7 +538,7 @@ refers to the checks in section 4.
     became the bare name.
   - **Labels.** `"Other"` is `Bonuses.OTHER_SOURCE`, and `"Person"` is
     `CarryingCapacity.PERSON_SOURCE`.
-  - **Tests.** `tests/rules/test_rules.py` checks against the PHB tables: proficiency
+  - **Tests.** `tests/rules/test_numbers.py` checks against the PHB tables: proficiency
     by level, the modifier for scores 1–30, point-buy costs, the budget and the
     array.
   - **Verified.** A: no golden change. B: 3308 passed, 17 xfailed. C: both UIs
@@ -567,7 +567,7 @@ refers to the checks in section 4.
     imports to `rules.numbers`. Don't leave an alias behind in `Definitions`.
   - **Name the default labels** `"Other"` and `"Person"` in the modules that
     own them.
-- **Tests:** `tests/rules/test_rules.py` checks `proficiency_bonus` for levels 1–20
+- **Tests:** `tests/rules/test_numbers.py` checks `proficiency_bonus` for levels 1–20
   against the PHB table, `ability_modifier` for scores 1–30, and the
   point-buy cost table. Expected values come from the book, not from the code.
 - **Verify:** A, B, C, D. **Output:** none.
@@ -930,7 +930,7 @@ refers to the checks in section 4.
   - **Tests:**
     - `tests/codebase/test_layering.py` has a new rule: no feature, item, tool or
       invocation module imports `engine.character.character`;
-    - `tests/engine/test_contracts.py` calls every `CharacterView` member on a real
+    - `tests/engine/character/test_contracts.py` calls every `CharacterView` member on a real
       `Character`, including `has_feature`.
   - **Agent docs:** the builds docs now say content reads through
     `CharacterView` and uses `has_feature`; the action-tags, summaries and
@@ -960,7 +960,7 @@ refers to the checks in section 4.
     `CharacterContent` to `character: CharacterView`, and drop the imports of
     `engine.character.character` that become unused. Exclude `.claude/worktrees`, then run
     `format.sh`.
-- **Tests:** `tests/engine/test_contracts.py` calls every `CharacterView` member on a
+- **Tests:** `tests/engine/character/test_contracts.py` calls every `CharacterView` member on a
   real `Character`, checks that `Effects` doesn't satisfy it, and checks that
   no member returns a part. The layering test adds a rule: no file under
   `content/features`, `Items`, `ToolProficiencies` or `Invocations`
@@ -999,7 +999,7 @@ refers to the checks in section 4.
     `set[WeaponProficiency]`, and tools as `dict[str, ToolProficiency]`
     keyed by name. `Any` and `Enum` are gone from both.
   - **Tests:**
-    - `tests/content/items/test_weapon_traits.py` has 28 cases with values from the
+    - `tests/content/items/weapons/test_weapon_traits.py` has 28 cases with values from the
       PHB/DMG;
     - `tests/codebase/test_layering.py` adds `test_ledger_parts_record_facts_only`:
       each part imports only Core, `engine.records`, `engine.character.view`,
@@ -1208,7 +1208,7 @@ refers to the checks in section 4.
       The `apply_features` helpers return a new `Character`. The order tests
       pass `apply_order=`.
     - The cache-invalidation tests are replaced by
-      `TestACharacterIsBuiltFromItsSources` (`tests/engine/test_character_model.py`):
+      `TestACharacterIsBuiltFromItsSources` (`tests/engine/character/test_character_model.py`):
       no mutators and no `inventory`, read-only fields, changing the sources
       afterwards changes nothing, the inventory is copied, and an unset
       required source raises when read.

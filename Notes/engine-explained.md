@@ -152,7 +152,7 @@ So the engine makes that impossible:
   in `character.validate()`, once everything has been applied.
 
 Tests enforce this, all in
-[tests/engine/test_feature_apply_order.py](../tests/engine/test_feature_apply_order.py):
+[tests/engine/character/test_feature_apply_order.py](../tests/engine/character/test_feature_apply_order.py):
 
 - `test_effect_order_does_not_change_stats` applies every build's effects in
   three shuffled orders and requires the same stats each time.

@@ -79,7 +79,7 @@ question for the area's findings table, answered there.
    files. Check the UI plan's Status for overlap, and `git status` for other
    agents' uncommitted work in those files.
 2. **Safety net.** Before any change, pick what proves a step changed nothing
-   by accident: the area's goldens (`tests/combat/picker/test_picker_rows.py`, the build
+   by accident: the area's goldens (`tests/combat/fight/picker/test_picker_rows.py`, the build
    snapshots), a scratchpad snapshot script that dumps the area's outputs as
    JSON lines (the MonsterAbilities plan's Step 0 is the model), and the
    tests that cover the area. Record the baseline.
@@ -1798,7 +1798,7 @@ open with a note: it waits for DI-156.
 `GrimsCastle/encounters.py` 32, three `campaign.py` of 10 lines,
 `CurseOfTheLich/players.py` 14), `ENCOUNTERS.md`, and what reads them:
 `campaigns/__init__.py`, `run_build_groups.py`,
-`tests/combat/picker/test_feature_combat_effects.py`, `tests/combat/ui/arena/test_arena_ui.py`.
+`tests/combat/fight/picker/test_feature_combat_effects.py`, `tests/combat/ui/arena/test_arena_ui.py`.
 **Baseline commit:** `efbfc653`. **Claimed** 2026-12-13: no uncommitted
 work. The UI plan's step 10 touches the campaigns' content and its 12c
 their `combat_logs/` name; this area changes neither the logs nor their
@@ -1920,7 +1920,7 @@ triggers) read `EffectOption` and call `triggered_rows`, so each step here
 lands as one commit before 5.4 moves on.
 
 **Safety net (Step 0, done 2026-12-13):**
-- *Goldens.* `tests/combat/picker/test_picker_rows.py` holds every row of each campaign
+- *Goldens.* `tests/combat/fight/picker/test_picker_rows.py` holds every row of each campaign
   party member, of the homebrew monsters with described abilities and of
   every spell with combat effects, field by field. It is the snapshot.
 - *Tests* (1,897 passed, 126 s): the 62 test files that import

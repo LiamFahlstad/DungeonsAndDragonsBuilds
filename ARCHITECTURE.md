@@ -25,7 +25,8 @@ layout came about and why.
 | `tools/` | Scripts run by hand: `monsters/` (generate, score, compare, scrape), `scrapers/`, `generate_features/`, `spell_class_converter.py`, `prepare_encounters.py`. Run each with `python -m tools.<...>` from the repo root. Nothing the apps run imports `tools`. | anything |
 | `run_*.py` | The entry points. | anything |
 
-Beside them: `tests/` mirrors the code (`tests/<folder>/` tests `<folder>/`),
+Beside them: `tests/` mirrors the code at every depth (`tests/<path>/` tests
+`<path>/`, `test_<module>.py` tests `<module>.py`),
 `SourceTexts/` holds the rules texts the content was written from, and
 `Notes/` the plans and the shared logs of issues and code smells.
 

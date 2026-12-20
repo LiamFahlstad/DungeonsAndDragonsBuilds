@@ -128,7 +128,7 @@ directly; then run `check` and the tests below.
    only means the two automatic readings agree, not that they are right.
 3. `add`, then `compare` for your filter. Every difference it lists must be one
    you made on purpose (the reason is usually in the effect's notes).
-4. `check`, and `./run_tests.sh -q tests/content/spells/test_classes.py tests/combat/picker/test_spell_combat_effects.py tests/combat/ui/test_effect_options.py tests/combat/picker/test_picker_rows.py`.
+4. `check`, and `./run_tests.sh -q tests/content/spells/spell_classes/test_spell_classes.py tests/combat/fight/picker/test_spell_combat_effects.py tests/combat/ui/test_effect_options.py tests/combat/fight/picker/test_picker_rows.py`.
    A picker-row golden that changes is a spell now described: read the
    diff (the `snapshot-diffs` skill) before `UPDATE_SNAPSHOTS=1`.
 
@@ -137,7 +137,7 @@ directly; then run `check` and the tests below.
 A feature's effects live in its class's `combat_effects(self, character)`
 (`engine/features/feature.py` has the contract). There is no draft or `add`
 for features: write the method by hand, then `check` and
-`./run_tests.sh -q tests/combat/picker/test_feature_combat_effects.py tests/combat/picker/test_picker_rows.py`.
+`./run_tests.sh -q tests/combat/fight/picker/test_feature_combat_effects.py tests/combat/fight/picker/test_picker_rows.py`.
 Work party by party: `features --campaign <name>` lists what's left, with
 where each class is.
 

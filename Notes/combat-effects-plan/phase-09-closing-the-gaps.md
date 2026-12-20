@@ -366,7 +366,7 @@ attack row once per weapon of its caster's that fits, with the
 weapon's attack bonus and damage and the spell's extra dice from
 `cantrip`; its hit is a weapon attack with that weapon, so Sneak
 Attack, Divine Favor and the weapon's mastery follow it
-(`combat/fight/weapon_rows.py`, `tests/combat/picker/test_weapon_cantrips.py`).
+(`combat/fight/weapon_rows.py`, `tests/combat/fight/picker/test_weapon_cantrips.py`).
 Described with it: True Strike (the spellcasting modifier, Radiant
 or the weapon's type), Green-Flame Blade and Booming Blade (melee
 weapons).
@@ -375,7 +375,7 @@ weapons).
 `TriggerEvent.WOULD_TAKE_DAMAGE` is asked of a creature as any damage is
 about to be dealt it (an attack's, a failed save's, typed in), before
 Resistance counts, with a `damage_types` gate
-(`combat/lasting_effects/damage_firings.py`, `tests/combat/triggers/test_before_damage_triggers.py`):
+(`combat/lasting_effects/damage_firings.py`, `tests/combat/lasting_effects/test_before_damage_triggers.py`):
 Absorb Elements' row for the triggering type gives its Resistance badge,
 which halves that damage; Stone's Endurance (moved from `HIT_BY`) takes its
 1d12 + Constitution off any damage, not only a hit's; Superior Hunter's

@@ -22,7 +22,7 @@ Every step is its own commit and ends green (see "Verification" at the end).
 
 ### 1a. Ordering: what is proven and what isn't
 
-`tests/engine/test_feature_apply_order.py::test_effect_order_does_not_change_stats`
+`tests/engine/character/test_feature_apply_order.py::test_effect_order_does_not_change_stats`
 shuffles `iter_stat_effects()` (the apply pass) for every build, but it only
 compares `_stats()`. These other kinds of order are not tested:
 
@@ -162,7 +162,7 @@ Rules of thumb:
 - **Result:** every part has a "Merge rule:" line in its docstring, and every source read is canonical. Two items changed from the plan below:
   - **No AC tie-break.** `ArmorClassFormula` has no name, and only the best formula's *value* is used, so order can't matter there.
   - **The writer's sorts stay.** It sorts languages and damage types alphabetically, which is a presentation choice and differs from enum order, so dropping those sorts would change the output for no gain.
-- **Also changed:** `Skills`/`SavingThrows` lost their unused constructor parameters, and `reset_skill_to_ability`/`reset_all_skill_to_ability` were deleted: they are removals, which can't be order-free, and only one test used them. `tests/engine/test_part_merge_rules.py` has 22 permutation tests, and 13 of them fail on the pre-Step-2 code. Snapshots didn't move at all, neither stats nor sheet hashes: no build had a tie the new reads reorder.
+- **Also changed:** `Skills`/`SavingThrows` lost their unused constructor parameters, and `reset_skill_to_ability`/`reset_all_skill_to_ability` were deleted: they are removals, which can't be order-free, and only one test used them. `tests/engine/ledger/test_part_merge_rules.py` has 22 permutation tests, and 13 of them fail on the pre-Step-2 code. Snapshots didn't move at all, neither stats nor sheet hashes: no build had a tie the new reads reorder.
 
 - **Goal:** no part has first-wins or last-wins behavior, and no read that reaches the sheet uses insertion order.
 - **Files:** `EquipmentTraining.py`, `Spellcasting.py`, `WornArmor.py`, `Bonuses.py`, `Defenses.py`, `Languages.py`, `Senses.py`, `CarryingCapacity.py`, `WeaponBonuses.py`, `ArmorClass.py`, `Skills.py`, `SavingThrows.py`.
@@ -181,7 +181,7 @@ Rules of thumb:
 
 ### Step 3: `StatView` and `Formula` break the Model cycle *(design-critical, small surface)* — done
 
-- **Result:** the members were measured rather than guessed. A recording proxy on every formula evaluation, run over all builds and the full test suite, showed formulas read `character_level`, `get_class_level`, `get_proficiency_bonus`, the ability modifiers, `get_skill_ability`, `is_wearing_armor`, and two whole parts (`skills`, `worn_armor`). The parts were replaced with answers: `is_proficient_in_skill` already existed, and the new `Character.worn_armor_type` and `Character.is_wielding_shield` were added. That meant changing six formula sites in content. `get_ability_score`, `is_wearing_untrained_armor` and `has_shield_training` are *not* in `StatView`, because no formula reads them. `Improvements.Value` is `int | Formula`, and the formula functions in content are typed `StatView`. `tests/engine/test_contracts.py` calls every member on a real `Character`, checks that `Effects` has none of them, and checks that no member returns a part.
+- **Result:** the members were measured rather than guessed. A recording proxy on every formula evaluation, run over all builds and the full test suite, showed formulas read `character_level`, `get_class_level`, `get_proficiency_bonus`, the ability modifiers, `get_skill_ability`, `is_wearing_armor`, and two whole parts (`skills`, `worn_armor`). The parts were replaced with answers: `is_proficient_in_skill` already existed, and the new `Character.worn_armor_type` and `Character.is_wielding_shield` were added. That meant changing six formula sites in content. `get_ability_score`, `is_wearing_untrained_armor` and `has_shield_training` are *not* in `StatView`, because no formula reads them. `Improvements.Value` is `int | Formula`, and the formula functions in content are typed `StatView`. `tests/engine/character/test_contracts.py` calls every member on a real `Character`, checks that `Effects` has none of them, and checks that no member returns a part.
 
 - **Goal:** parts no longer know `Character` exists.
 - **Files:** new `model/Contracts.py`; `Bonuses.py`, `ArmorClass.py`, `HitPoints.py`, `Initiative.py`, `SavingThrows.py`, `Skills.py`, `Speed.py`.
@@ -202,7 +202,7 @@ Rules of thumb:
   - **`add_origin_feat` became `OriginFeat.grant_to(data)`, not a `CharacterBuilder` method.** Its two callers are a class builder and a species builder, so it belongs to the feat itself.
   - **The spell cycle was removed by deleting `Spell.write_to_file`.** It only forwarded to the writer. Its two callers now call `write_spell_to_file(spell, ...)`, so `Writer.py` imports `Spell` and not the other way round.
   - **`FightingStyle` got a no-op `apply()`, like `Feature` has.** So every fighting style is an `Effect`, and `iter_stat_effects` lists them all, without `hasattr`.
-- **Also:** `ExtraDamage` moved to `Items/Weapons/ExtraDamage.py` and is re-exported from `Improvements.py`. `tests/engine/test_contracts.py` checks that every build's features, armor, weapons, items and fighting styles have the members the Protocols name. Snapshots didn't move, the pages are byte-for-byte identical to the pre-Step-3 baseline dump, and the Creator UI starts.
+- **Also:** `ExtraDamage` moved to `Items/Weapons/ExtraDamage.py` and is re-exported from `Improvements.py`. `tests/engine/character/test_contracts.py` checks that every build's features, armor, weapons, items and fighting styles have the members the Protocols name. Snapshots didn't move, the pages are byte-for-byte identical to the pre-Step-3 baseline dump, and the Creator UI starts.
 
 - **Goal:** `Character.py` and `Inventory.py` have no content imports, and the rest of the repo drops `TYPE_CHECKING`.
 - **Changes:**
@@ -246,7 +246,7 @@ Rules of thumb:
 - **The armor-training rules live on the `Ledger`:** `is_wearing_untrained_armor()`, `has_shield_training()`, `has_untrained_armor_disadvantage(ability)` and `armor_warnings()`. `StatView` gained `has_shield_training` and `has_untrained_armor_disadvantage` as answers.
 - **Removed from `Skills`:** the part-only `get_roll_condition*`, which silently ignored untrained armor, and `get_skill_ability`. The default mapping is `DEFAULT_SKILL_ABILITIES` / `Skills.default_ability(skill)`, and the writer uses that.
 - **`Character`'s public queries are all one line.**
-- **Tests and output:** `tests/engine/test_part_resolvers.py` tests the resolvers against `FakeView`. Snapshots didn't move, and the pages are byte-for-byte identical to the baseline.
+- **Tests and output:** `tests/engine/ledger/test_part_resolvers.py` tests the resolvers against `FakeView`. Snapshots didn't move, and the pages are byte-for-byte identical to the baseline.
 
 - **Goal:** each part resolves its own final values from a `StatView`, and every query on `Character` is one line.
 - **Changes:**

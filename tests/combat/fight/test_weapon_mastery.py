@@ -256,7 +256,7 @@ def no_modal_dialogs(monkeypatch):
 
 def _is_mastery(name: str) -> bool:
     """A mastery's row ("Longsword: Sap"), not a strike its hit is asked
-    about too (Sneak Attack, Divine Smite: tests/combat/triggers/test_strike_triggers.py).
+    about too (Sneak Attack, Divine Smite: tests/combat/lasting_effects/test_strike_triggers.py).
     """
     return ": " in name
 

@@ -900,7 +900,7 @@ Martial Arts Dexterity counts). The combat-effects skill's rubric has
   falling; Grapple isn't a row yet (Later 4; step 22 added it).
 
 Tests: `tests/combat/arena/test_pushes.py`, `tests/combat/ui/arena/test_pushes.py`;
-the picker rows' goldens (`tests/combat/picker/test_picker_rows.py`) have the Shove rows.
+the picker rows' goldens (`tests/combat/fight/picker/test_picker_rows.py`) have the Shove rows.
 
 ### Step 22: grapples on the map (2026-11-18)
 
@@ -1310,7 +1310,7 @@ Dark One's Blessing for another's knockout within 10, past it, off the
 map, and the Warlock's own at any distance; the gate's checks),
 `tests/combat/ui/arena/test_trigger_distances.py` (the Ogre's Greatclub
 from beside Edmund burning it without a question, and from 10 ft. not);
-`tests/combat/triggers/test_hit_point_triggers.py`'s Dark One's Blessing trigger.
+`tests/combat/lasting_effects/test_hit_point_triggers.py`'s Dark One's Blessing trigger.
 
 ### Step 28: light and senses (2026-11-18)
 

@@ -749,7 +749,7 @@ them up.
   Dismiss. 3.4 says what `make_room` counts and what summoning drops.
 - 2026-11-05: S3.1-S3.6 done: `summons()` on Steel Defender, Summon Wildfire
   Spirit, Vestige Companion, Primal Companion and Animating Performance (a
-  new Dancing Item stat block), tested in tests/content/features/test_feature_summons.py.
+  new Dancing Item stat block), tested in tests/content/classes/bard/subclasses_2014/test_bard_creation.py.
   S3.5's sweep added S3.7 (Fungal Infestation), S3.8 (Beasts of Ill Omen),
   S3.9 (Manifest Echo), SL.4 (Semblance of Life), Q14 and Q15. Until S2.5
   lands, the UI still charges a use or the lowest slot whatever the spec's
