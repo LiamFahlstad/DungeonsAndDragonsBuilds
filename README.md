@@ -34,8 +34,8 @@ required for the core build engine above.
 | --- | --- | --- |
 | Character Creator GUI | `python run_character_creator_ui.py` | included in `requirements.txt` (PyQt6) |
 | Combat simulator | `python run_combat_simulator.py` | included in `requirements.txt` (PyQt6) |
-| Spell/subclass/monster scrapers (`scrapers/`, `combat/tools/scrape_monsters.py`) | e.g. `python -m scrapers.dnd2024_spell_scraper` | `pip install beautifulsoup4 requests tqdm` |
-| Monster power score (CR-relative) | `python combat/tools/monster_score.py "Air Elemental"` | none |
+| Spell/subclass/monster scrapers (`scrapers/`, `tools/monsters/scrape_monsters.py`) | e.g. `python -m scrapers.dnd2024_spell_scraper` | `pip install beautifulsoup4 requests tqdm` |
+| Monster power score (CR-relative) | `python tools/monsters/monster_score.py "Air Elemental"` | none |
 
 For every runnable script and flag, see [HOWTO.md](HOWTO.md).
 

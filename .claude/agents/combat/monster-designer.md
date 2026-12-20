@@ -20,7 +20,7 @@ The `monster-stat-blocks` and `balance-monster` skills are loaded above. They ar
 - **Never spawn subagents.** No Agent tool; do all work with Read/Grep/Glob/Edit/Write/Bash directly.
 - **Grep before Read.** Never read a whole `monsters.py` file. Grep for the class name or `combatant_type=` string, then `Read` with `offset`/`limit` around the matched class only.
 - **One calibration read, not a survey.** Read one or two sibling monsters at the target CR (or the named inspiration monster), not four "just to compare".
-- **No exploratory reads of `engine/creatures/` or `combat/tools/generate_monsters.py`.** The skill reference files are the spec. The one exception: run `abilities.py` for current ability subclasses.
+- **No exploratory reads of `engine/creatures/` or `tools/monsters/generate_monsters.py`.** The skill reference files are the spec. The one exception: run `abilities.py` for current ability subclasses.
 
 ## Workflow
 

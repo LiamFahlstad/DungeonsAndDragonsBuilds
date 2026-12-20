@@ -245,7 +245,7 @@ def test_the_monster_sheet_labels_species_traits():
 def test_species_bonus_actions_dont_count_as_the_monsters_own_in_the_score():
     # Tyr's only bonus action is the species' Stonecunning; Vold's only one is
     # the species' Adrenaline Rush. Neither is the monster's own power.
-    from combat.tools.monster_stats import MonsterStats
+    from tools.monsters.monster_stats import MonsterStats
 
     for stat_block in (TyrDwarfOfStonehill(), VoldWarlordOfTheBlackTongues()):
         assert stat_block.bonus_actions, stat_block.combatant_type

@@ -1,4 +1,4 @@
-"""Regenerate combat/tools/monster_cr_compare.html.
+"""Regenerate tools/monsters/monster_cr_compare.html.
 
 Runs the implied-CR model (monster_stats.py; monster_cr_compare.py explains
 it) over every *official* monster instead of a few named on a
@@ -12,8 +12,8 @@ from (the same population monster_score.py/monster_cr_compare.py always
 fit against, never score, when a homebrew monster is looked up).
 
 Run from the repo root:
-    python -m combat.tools.generate_monster_cr_compare
-Writes combat/tools/monster_cr_compare.html
+    python -m tools.monsters.generate_monster_cr_compare
+Writes tools/monsters/monster_cr_compare.html
 """
 
 import json
@@ -23,16 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT))
 
-from combat.tools.monster_stats import (  # noqa: E402
-    SCORED_ATTR_COUNT,
-    build_continuous_stats,
-    build_stats,
-    cr_key,
-    extract_all,
-    fill_template,
-    implied_cr,
-    score_monster,
-)
+from tools.monsters.monster_stats import SCORED_ATTR_COUNT, build_continuous_stats, build_stats, cr_key, extract_all, fill_template, implied_cr, score_monster
 
 OUTPUT_HTML = Path(__file__).resolve().parent / "monster_cr_compare.html"
 PLACEHOLDER = "__MONSTER_CR_COMPARE_DATA_JSON__"
@@ -255,7 +246,7 @@ HTML_TEMPLATE = """<!doctype html>
     </table>
   </div>
 
-  <footer>Regenerate with <code>python -m combat.tools.generate_monster_cr_compare</code>.</footer>
+  <footer>Regenerate with <code>python -m tools.monsters.generate_monster_cr_compare</code>.</footer>
 </div>
 
 <script id="monster-cmp-data" type="application/json">__MONSTER_CR_COMPARE_DATA_JSON__</script>

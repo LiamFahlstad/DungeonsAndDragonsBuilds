@@ -1,7 +1,7 @@
 """Curse of the Lich: the party and every encounter it can run (format:
 campaigns/ENCOUNTERS.md). Each encounter's log is an empty {} until the
 encounter is opened, which sets it up from here. After changing this, check it:
-python -m combat.tools.prepare_encounters --campaign curse_of_the_lich"""
+python -m tools.prepare_encounters --campaign curse_of_the_lich"""
 
 from builds.characters.y2024_artificer_cartographer_obmar_stalskagg import (
     Y2024ArtificerCartographerObmarStalskaggCharacterBuilder,

@@ -212,7 +212,7 @@ The pattern behind all four: **a skill that says "check X" gets checked inconsis
 
 Task-specific workflow (the refactor agent's convert-and-diff loop, the action-tag rules for `action_type`/`duration`/`range` that only features have) is only used by one agent. Moving it into a skill would add indirection without sharing anything. **Make something a skill when a second user of it exists**, not before.
 
-Scripts that people also run by hand (`combat/tools/monster_score.py`, `monster_cr_compare.py`) stay in `combat/tools/`; skills point at them instead of copying them.
+Scripts that people also run by hand (`tools/monsters/monster_score.py`, `monster_cr_compare.py`) stay in `combat/tools/`; skills point at them instead of copying them.
 
 ### Guarding the structure
 

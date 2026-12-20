@@ -27,7 +27,7 @@ changing an `encounters.py`, check it (this empties the logs of fights not
 started yet):
 
 ```
-python -m combat.tools.prepare_encounters --campaign <name>   # or --all, or --check
+python -m tools.prepare_encounters --campaign <name>   # or --all, or --check
 ```
 
 ## Flags

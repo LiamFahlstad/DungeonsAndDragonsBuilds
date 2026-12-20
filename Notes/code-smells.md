@@ -34,7 +34,7 @@ Fix: one table next to ExtendedCombatantData, e.g. ABILITY_SECTIONS: tuple[tuple
 
 **History**
 - 2026-12-05 code-smell-hunter: found
-- 2026-12-05 code-smell-hunter: WildShape._STAT_BLOCK_KEYS also mirrors the non-ability keys combatant_from_stat_block (combat/PlayerCombatant.py:75) copies (speeds, senses, ac_note, cr), so a new stat-block field must be added to both; and combat/tools/generate_monster_cr_distributions.py:53 _ACTION_LIKE_FIELDS is another copy of the section names.
+- 2026-12-05 code-smell-hunter: WildShape._STAT_BLOCK_KEYS also mirrors the non-ability keys combatant_from_stat_block (combat/PlayerCombatant.py:75) copies (speeds, senses, ac_note, cr), so a new stat-block field must be added to both; and tools/monsters/generate_monster_cr_distributions.py:53 _ACTION_LIKE_FIELDS is another copy of the section names.
 - 2026-12-13 main-session: Wild Shape's copy (_STAT_BLOCK_KEYS) gone: wild_shape and combatant_from_stat_block share new_combatant.stat_block_statistics (clean-code loose step 8). Seven copies left.
 - 2026-12-13 main-session: combat/tools' copy (_ACTION_LIKE_FIELDS, read with getattr) is gone: monster_stats._action_like_abilities reads the action-like sections as fields, a subset pyright checks (clean-code Tools step 4). Six copies left.
 
@@ -307,7 +307,7 @@ Fix: one generator in combat/PlayerLog.py, rounds(data) -> Iterator[tuple[int, l
 - **Status:** open
 - **Kind:** other
 - **Area:** combat-simulator
-- **Where:** `combat/tools/generate_monsters.py:154`, `combat/tools/generate_monsters.py:162`, `combat/tools/generate_monsters.py:167`, `combat/tools/generate_monsters.py:178`
+- **Where:** `tools/monsters/generate_monsters.py:154`, `tools/monsters/generate_monsters.py:162`, `tools/monsters/generate_monsters.py:167`, `tools/monsters/generate_monsters.py:178`
 
 What: generate_monster_class builds each class's source with an f-string. Some text fields go through !r (monster_type_note, description, speed_special_rules), but combatant_type, cr, ac_note, hp_formula, senses and languages are pasted between literal double quotes: `senses="{monster.get('senses', '')}"`. No value in today's monsters_raw.json has a quote or a backslash (checked), so the output is right today.
 
@@ -1012,7 +1012,7 @@ Fix: annotate char: dict in both, delete the getattr branch and the 'or a stat b
 - **Status:** fixed · 2026-12-13 · uncommitted
 - **Kind:** getattr-probe
 - **Area:** combat-simulator
-- **Where:** `combat/tools/generate_monster_cr_distributions.py:212`, `combat/tools/generate_monster_cr_distributions.py:53`, `combat/tools/generate_monster_cr_distributions.py:120`
+- **Where:** `tools/monsters/generate_monster_cr_distributions.py:212`, `tools/monsters/generate_monster_cr_distributions.py:53`, `tools/monsters/generate_monster_cr_distributions.py:120`
 
 What: extract_module does `getattr(instance, "hp_formula", "") or ""` on an ExtendedCombatantData, whose hp_formula: str = "" is declared; _avg_ability_value walks _ACTION_LIKE_FIELDS (a seventh hand copy of the section names, see CS-004) with getattr(instance, field, None). tests/codebase/test_reflection_sites.py skips combat/tools/, so neither is listed anywhere.
 

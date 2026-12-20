@@ -1,7 +1,7 @@
 """Print the combat effects a stat-block ability's text gives, as Python: a
 draft for a hand-written monster's ability, to check and fix.
 
-    python -m combat.tools.draft_monster_effects "Bite" "Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage."
+    python -m tools.monsters.draft_monster_effects "Bite" "Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage."
 """
 
 import sys
@@ -13,7 +13,7 @@ from combat.fight.monster_effect_text import read_effects
 def main(argv: list[str]) -> int:
     if len(argv) != 2:
         print(
-            'usage: python -m combat.tools.draft_monster_effects "<name>" "<description>"',
+            'usage: python -m tools.monsters.draft_monster_effects "<name>" "<description>"',
             file=sys.stderr,
         )
         return 2

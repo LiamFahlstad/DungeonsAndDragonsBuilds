@@ -767,7 +767,7 @@ refers to the checks in section 4.
   - **The rewrite.** An AST script rewrote the imports in 63 files: 37
     monster files, 6 content files, the Combat UI and tools,
     `utils/CreatureStatBlocks.py` and the scenarios.
-    `combat/tools/generate_monsters.py` writes the new imports and
+    `tools/monsters/generate_monsters.py` writes the new imports and
     `CreatureSize`, so regenerating keeps them.
   - **Weapon enums.** `content/items/weapons/Enums.py` moved to
     `rules/weapons.py` (`git mv`), and the `Weapons` package re-exports them
@@ -1477,7 +1477,7 @@ refers to the checks in section 4.
 - **Result:**
   - **Root `pyrightconfig.json`** (standard mode). `typecheck.sh` uses it, and
     `pyright-model.json` is deleted. Excluded: `scrapers/` and
-    `combat/tools/scrape_monsters.py` (hand-run scrapers whose BeautifulSoup
+    `tools/monsters/scrape_monsters.py` (hand-run scrapers whose BeautifulSoup
     lookups the stubs type as Optional at every step) and generated scratch
     output.
   - **538 errors → 8.** By area:

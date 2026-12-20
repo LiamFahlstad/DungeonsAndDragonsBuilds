@@ -5,11 +5,11 @@ opened, when the combat window sets it up from its EncounterSpec
 fight hasn't started is emptied, so the changed config sets it up.
 
 Run from the repo root:
-    python -m combat.tools.prepare_encounters                         # the default campaign
-    python -m combat.tools.prepare_encounters --campaign time_loop_pr
-    python -m combat.tools.prepare_encounters --all                   # every campaign
-    python -m combat.tools.prepare_encounters --check                 # check only, write nothing
-    python -m combat.tools.prepare_encounters wrath_of_durmor         # only these encounters
+    python -m tools.prepare_encounters                         # the default campaign
+    python -m tools.prepare_encounters --campaign time_loop_pr
+    python -m tools.prepare_encounters --all                   # every campaign
+    python -m tools.prepare_encounters --check                 # check only, write nothing
+    python -m tools.prepare_encounters wrath_of_durmor         # only these encounters
 
 Nothing is written while the config has problems (unknown monsters or
 builds, players not in the party, bad or repeated ids). A missing log is

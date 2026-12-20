@@ -20,7 +20,7 @@ tracked like players from fight to fight. After changing `encounters.py`, check 
 fights not started yet):
 
 ```
-python -m combat.tools.prepare_encounters --campaign time_loop_pr
+python -m tools.prepare_encounters --campaign time_loop_pr
 ```
 
 Dessie's Reanimated Companion and Hanna's Drake Companion join a fight when
@@ -73,7 +73,7 @@ the Gilded Knight (homebrew CR 3, in
 ```
 python run_combat_simulator.py --campaign time_loop_pr --player-log campaigns/time_loop_pr/player_logs/main_party.json --rest short
 python run_combat_simulator.py --campaign time_loop_pr --player-log campaigns/time_loop_pr/player_logs/main_party.json --rest long
-python -m combat.tools.create_player_statistics_report --campaign time_loop_pr
+python -m tools.create_player_statistics_report --campaign time_loop_pr
 ```
 
 The stats report writes `player_statistics_report.html` into this folder. It

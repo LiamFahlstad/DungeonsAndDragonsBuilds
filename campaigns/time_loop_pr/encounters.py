@@ -1,7 +1,7 @@
 """Time Loop PR: the party and every encounter it can run (format:
 campaigns/ENCOUNTERS.md). Each encounter's log is an empty {} until the
 encounter is opened, which sets it up from its EncounterSpec. Check this with:
-python -m combat.tools.prepare_encounters --campaign time_loop_pr"""
+python -m tools.prepare_encounters --campaign time_loop_pr"""
 
 from builds.characters.y2024_artificer_reanimator_dessie import (
     Y2024ArtificerReanimatorDessieCharacterBuilder,

@@ -18,7 +18,7 @@ from combat.fight.monster_effect_text import (
     read_effects,
     reads_effects,
 )
-from combat.tools.monster_enum_format import format_ability_list
+from tools.monsters.monster_enum_format import format_ability_list
 from rules.abilities import Ability
 from rules.conditions import Condition
 from rules.creatures import CreatureSize

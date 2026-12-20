@@ -1,6 +1,6 @@
 """Encounters: a campaign's encounters.py (combat/encounters/config.py), the
-logs prepared from it (combat/fight/encounter_log.py, combat/tools/
-prepare_encounters.py), and the combat window playing them
+logs prepared from it (combat/fight/encounter_log.py,
+tools/prepare_encounters.py), and the combat window playing them
 (combat/ui/encounters_mixin.py, rests_mixin.py): Load Encounter,
 Continue / Restart, End Encounter, the party between encounters and its
 between-encounters log, rests, and how the encounter logs and the player log
@@ -59,12 +59,7 @@ from combat.fight.encounter_log import (
 from combat.logs.combatant_origin import FROM_KEY, DefinitionKind
 from content.monsters.cr_1.monsters import GoblinBoss, Tiger
 from combat.encounters.scenario import CombatScenario
-from combat.tools.prepare_encounters import (
-    BROKEN,
-    Prepared,
-    logs_without_encounter,
-    prepare_campaign,
-)
+from tools.prepare_encounters import BROKEN, Prepared, logs_without_encounter, prepare_campaign
 from rules.damage import DamageType
 from tests._combat_ui import open_dialog, qapp
 from tests._snapshot_helpers import build

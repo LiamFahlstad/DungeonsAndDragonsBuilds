@@ -1,7 +1,7 @@
 """Every attribute probe with a literal name - `getattr(x, "name", ...)` and
-`hasattr(x, "name")` - in the code that runs as the app does (combat/
-outside combat/tools/, engine/, combat_effects/, presentation/, content/, rules/,
-utils/, building/, builds/, character_creator/), with why it's there
+`hasattr(x, "name")` - in the code that runs as the app does (combat/,
+engine/, combat_effects/, presentation/, content/, rules/, utils/, building/,
+builds/, character_creator/; not the hand-run scripts in tools/), with why it's there
 (Notes/getattr-cleanup-plan.md, guard test G).
 
 A probe hides the attribute's name in a string: a rename makes it return its
@@ -39,8 +39,6 @@ FOLDERS = (
     "builds",
     "character_creator",
 )
-# Authoring tools and scrapers run by hand, on third-party objects.
-SKIPPED = ("combat/tools/",)
 
 KINDS = ("stays: ", "phase ")
 
@@ -92,8 +90,6 @@ def _probes() -> set[tuple[str, str, str]]:
     for folder in FOLDERS:
         for path in sorted((ROOT / folder).rglob("*.py")):
             file = path.relative_to(ROOT).as_posix()
-            if file.startswith(SKIPPED):
-                continue
             tree = ast.parse(path.read_text(encoding="utf-8"))
             found |= {(file, scope, name) for scope, name in _probes_in(tree)}
     return found

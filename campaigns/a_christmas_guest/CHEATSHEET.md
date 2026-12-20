@@ -31,7 +31,7 @@ After changing `encounters.py`, check it (this empties the logs of fights not
 started yet):
 
 ```
-python -m combat.tools.prepare_encounters --campaign a_christmas_guest
+python -m tools.prepare_encounters --campaign a_christmas_guest
 ```
 
 ## Encounters

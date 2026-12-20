@@ -15,7 +15,7 @@ from combat.fight.monster_actions import (
 )
 from combat.fight.monster_effect_text import read_ability_fields
 from combat.fight.new_combatant import combatant_from_stat_block
-from combat.tools.monster_enum_format import format_ability_list
+from tools.monsters.monster_enum_format import format_ability_list
 from engine.creatures.combatants import ExtendedCombatantData
 from engine.creatures.monster_abilities import MonsterAbility, MonsterCast
 from engine.creatures.monster_ability_text import (

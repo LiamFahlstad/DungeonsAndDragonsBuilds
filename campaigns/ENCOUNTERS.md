@@ -176,10 +176,10 @@ hasn't started is made an empty `{}`, so the changed config sets it up when the
 encounter is opened:
 
 ```
-python -m combat.tools.prepare_encounters --campaign curse_of_the_lich
-python -m combat.tools.prepare_encounters --all              # every campaign
-python -m combat.tools.prepare_encounters --check            # check the config only
-python -m combat.tools.prepare_encounters wrath_of_durmor    # just these encounters
+python -m tools.prepare_encounters --campaign curse_of_the_lich
+python -m tools.prepare_encounters --all              # every campaign
+python -m tools.prepare_encounters --check            # check the config only
+python -m tools.prepare_encounters wrath_of_durmor    # just these encounters
 ```
 
 It checks the whole config first (players are in the party, ids are valid and

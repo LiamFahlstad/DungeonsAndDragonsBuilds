@@ -5,7 +5,7 @@ description: Balance a homebrew D&D monster (ExtendedCombatantData in content/mo
 
 # Balance a homebrew monster
 
-The goal is a monster that plays like an average monster of its CR, without losing what makes it that monster. `combat/tools/monster_score.py` is the ground truth: it measures each attribute against the official monsters of the same CR. You tune **numbers** until it agrees. Which files you may edit is in the `monster-stat-blocks` skill's scope guard: homebrew files, or `monsters.py` files marked hand-edited.
+The goal is a monster that plays like an average monster of its CR, without losing what makes it that monster. `tools/monsters/monster_score.py` is the ground truth: it measures each attribute against the official monsters of the same CR. You tune **numbers** until it agrees. Which files you may edit is in the `monster-stat-blocks` skill's scope guard: homebrew files, or `monsters.py` files marked hand-edited.
 
 ## Start and finish with the checker
 
@@ -35,7 +35,7 @@ It exits 1 on any FAIL, so **a clean run is the definition of done**. Run it bef
 ## Workflow
 
 1. **Baseline:** `check_monster.py "<name>"`. If it already passes, say so and stop; don't edit a monster that isn't broken.
-2. **Diagnose:** start from the checker's outliers. For the full table (value, tier mean/median/stdev/min/max, signed `z` where positive always means stronger) run `python combat/tools/monster_score.py -v "<name>"`. Too strong: reduce the largest positive `z`s. Too weak: raise the largest negative ones. A `min` far below the tier floor usually means a dump stat or a missing defence, worth fixing even when `score` is fine.
+2. **Diagnose:** start from the checker's outliers. For the full table (value, tier mean/median/stdev/min/max, signed `z` where positive always means stronger) run `python tools/monsters/monster_score.py -v "<name>"`. Too strong: reduce the largest positive `z`s. Too weak: raise the largest negative ones. A `min` far below the tier floor usually means a dump stat or a missing defence, worth fixing even when `score` is fine.
 3. **Edit the fields:**
 
    | Breakdown label | Field(s) |

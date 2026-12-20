@@ -15,7 +15,7 @@ from combat.fight.stats import (
     player_log_history,
 )
 from combat.logged_actions import Action
-from combat.tools import create_player_statistics_report as report
+from tools import create_player_statistics_report as report
 from tests._combat_ui import make_ui
 
 

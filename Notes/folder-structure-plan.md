@@ -641,10 +641,10 @@ of commits, against this plan.
   - [x] 6e Monsters (2026-12-20)
   - [x] 6f Generators and text files (2026-12-20)
 - [x] Step 7. `building/`, `builds/` and `character_creator/` (2026-12-20)
-- [ ] Step 8. `campaigns/` and the simulator's own names
+- [x] Step 8. `campaigns/` and the simulator's own names (2026-12-20)
   - [x] 8a `campaigns/` (2026-12-20)
   - [x] 8b The simulator's own names (2026-12-20)
-  - [ ] 8c `combat/tools/` to `tools/`
+  - [x] 8c `combat/tools/` to `tools/` (2026-12-20)
 - [ ] Step 9. `sheets/` and `tools/`
 - [ ] Step 10. Keep it that way
 
@@ -1005,3 +1005,16 @@ out (Step 0).
     files allowed loose in `combat/`, and its `UI` folder (a path segment
     the tool can't see) is `combat/ui`. The real fights rebuild the same as
     after 8a.
+24. **Step 8c as built** (2026-12-20). The monster scripts, their template
+    and their reports are in `tools/monsters/` (two levels below the root,
+    as before, so their `parents[2]` roots hold); `prepare_encounters.py`
+    and `create_player_statistics_report.py`, which serve the campaigns, sit
+    in `tools/` itself. The files moved one by one, so the tool rewrote no
+    mention of the folder `combat/tools/`; those were done by hand:
+    test_layering lost its `combat.tools` entry, test_reflection_sites and
+    test_text_readers their `combat/tools/` skip (they never scan `tools/`),
+    and test_combat_ui_structure's "tools aren't runtime code" check now
+    watches the top-level `tools` package. HOWTO's stale row for the
+    one-time `migrate_monster_*` scripts (long gone) was dropped. The
+    allowed `monster_score.py` / `monster_cr_compare.py` commands in
+    `.claude/settings.json` follow the move.

@@ -1,7 +1,7 @@
 """A Christmas Guest: the party and every encounter it can run (format:
 campaigns/ENCOUNTERS.md). Each encounter's log is an empty {} until the
 encounter is opened, which sets it up from here. After changing this, check it:
-python -m combat.tools.prepare_encounters --campaign a_christmas_guest"""
+python -m tools.prepare_encounters --campaign a_christmas_guest"""
 
 from builds.characters.y2024_cleric_light_astrid import (
     Y2024ClericLightAstridCharacterBuilder,

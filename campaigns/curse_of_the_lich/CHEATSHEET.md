@@ -22,7 +22,7 @@ from them, so copy `combat_logs/` and `player_logs/` to keep the campaign safe.
    empties the logs of fights not started yet:
 
 ```
-python -m combat.tools.prepare_encounters --campaign curse_of_the_lich
+python -m tools.prepare_encounters --campaign curse_of_the_lich
 ```
 
 A log whose fight hasn't started becomes `{}`, and the changed config sets it up
@@ -86,7 +86,7 @@ python run_combat_simulator.py --scenario goblin_warband_ambush --difficulty
 ```
 python run_combat_simulator.py --player-log campaigns/curse_of_the_lich/player_logs/main_party.json --rest short
 python run_combat_simulator.py --player-log campaigns/curse_of_the_lich/player_logs/main_party.json --rest long
-python -m combat.tools.create_player_statistics_report
+python -m tools.create_player_statistics_report
 ```
 
 A short rest records its heals and regained features on its own line in the

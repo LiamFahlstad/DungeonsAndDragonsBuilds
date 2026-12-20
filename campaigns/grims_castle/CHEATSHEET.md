@@ -16,7 +16,7 @@ After changing `encounters.py`, check it (this empties the logs of fights not
 started yet):
 
 ```
-python -m combat.tools.prepare_encounters --campaign grims_castle
+python -m tools.prepare_encounters --campaign grims_castle
 ```
 
 ## Encounters

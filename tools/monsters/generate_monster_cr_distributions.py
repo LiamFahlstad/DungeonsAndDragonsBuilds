@@ -1,4 +1,4 @@
-"""Regenerate combat/tools/monster_cr_distributions.html.
+"""Regenerate tools/monsters/monster_cr_distributions.html.
 
 Reads every cr_*/monsters.py (official) and cr_*/monsters_homebrew.py
 (homebrew) stat block's numbers through monster_stats.py (HP, AC, the six
@@ -19,15 +19,15 @@ used to fit them -- so this is exactly the tool to check a new homebrew
 monster against: does it look like it belongs at the CR you gave it?
 
 Run from the repo root:
-    python -m combat.tools.generate_monster_cr_distributions
-Writes combat/tools/monster_cr_distributions.html
+    python -m tools.monsters.generate_monster_cr_distributions
+Writes tools/monsters/monster_cr_distributions.html
 """
 
 import json
 import sys
 from pathlib import Path
 
-from combat.tools.monster_stats import extract_all, fill_template
+from tools.monsters.monster_stats import extract_all, fill_template
 
 TEMPLATE_HTML = (
     Path(__file__).resolve().parent / "monster_cr_distributions_template.html"

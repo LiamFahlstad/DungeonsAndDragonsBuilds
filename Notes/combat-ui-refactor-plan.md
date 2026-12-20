@@ -679,7 +679,7 @@ that clash (an allowlist of today's clashes, which may only shrink); and no
 **Done when:** `combat/` holds only packages, `Definitions.py` and
 `CHEATSHEET.md`; the three allowlists of 10.0 are empty; the full suite and
 pyright pass; and `run_combat_simulator.py` opens an encounter and a player
-log from the command line, `combat/tools/prepare_encounters.py` checks a
+log from the command line, `tools/prepare_encounters.py` checks a
 campaign and `monster_score.py` scores a monster (they find their files by
 path, which tests don't cover).
 

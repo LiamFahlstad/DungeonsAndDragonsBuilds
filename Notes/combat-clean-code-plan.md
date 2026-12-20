@@ -1100,7 +1100,7 @@ rewrote 54 importers, the two skill scripts among them; the paths named in
 20 docstrings, the `combat-simulator` agent and `test_text_readers`' key
 followed. The snapshot is byte-identical, 3,084 tests pass, the whole
 suite collects, pyright on `combat/` is clean, and `python -m
-combat.tools.prepare_encounters --all --check` reads every campaign.
+tools.prepare_encounters --all --check` reads every campaign.
 (`git mv` stages a file before its imports are rewritten, and the commit
 plan refused the mismatch: from 1c on, the moved files are staged again
 after the rewrite.)
@@ -1497,7 +1497,7 @@ Not in scope (and why):
 - **Where the reports are written** (the UI plan's 11f, Q15) and **the
   scripts' names** (its 12f).
 - **`sys.path.insert` in three scripts**: CLAUDE.md, HOWTO.md and the
-  balance-monster skill run `python combat/tools/monster_score.py` by path,
+  balance-monster skill run `python tools/monsters/monster_score.py` by path,
   which needs it. Running them with `-m` everywhere is a docs change of
   its own.
 - **`print` for output**: these are command-line tools, and their prints
@@ -1517,7 +1517,7 @@ Not in scope (and why):
 ### Step 1: The monster statistics model in one module
 
 **Goal:** T1. A pure move: no line of logic changes.
-- `combat/tools/monster_stats.py` gets the model: reading the stat blocks
+- `tools/monsters/monster_stats.py` gets the model: reading the stat blocks
   (`extract_all`, `extract_module`, `cr_key`, the per-ability readers and
   their regexes), fitting the tiers (`build_stats`), scoring (`ATTRS`,
   `SCORED_ATTR_COUNT`, `AGGREGATIONS`, `aggregate_scores`, `normal_cdf`,

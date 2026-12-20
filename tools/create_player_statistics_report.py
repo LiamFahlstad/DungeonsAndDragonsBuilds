@@ -3,11 +3,11 @@ player statistics. Mirrors the in-app "Players" tabs of the Statistics dialog,
 but as a shareable static file instead of a Qt dialog.
 
 Run from the repo root:
-    python -m combat.tools.create_player_statistics_report
+    python -m tools.create_player_statistics_report
 
 Or pick another campaign, or a custom log and output:
-    python -m combat.tools.create_player_statistics_report --campaign time_loop_pr
-    python -m combat.tools.create_player_statistics_report --log campaigns/curse_of_the_lich/player_logs/main_party.json --output my_report.html
+    python -m tools.create_player_statistics_report --campaign time_loop_pr
+    python -m tools.create_player_statistics_report --log campaigns/curse_of_the_lich/player_logs/main_party.json --output my_report.html
 
 Reads the campaign's player_logs/main_party.json, the encounter logs its
 entries point to, and the sessions older long rests archived

@@ -140,7 +140,7 @@ After that, the picker and arena goldens stay unchanged.
 ## Phase 4: monster stat-block fields, filled by the generator
 
 The generated `monsters.py` files are never hand-edited, so the parse moves
-into `combat/tools/generate_monsters.py`. It reads the scraped JSON once and
+into `tools/monsters/generate_monsters.py`. It reads the scraped JSON once and
 writes fields. Homebrew files get the same fields by hand, or through the
 `monster-ability-converter` agent.
 

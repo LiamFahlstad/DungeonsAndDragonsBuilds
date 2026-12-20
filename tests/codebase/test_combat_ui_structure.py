@@ -18,7 +18,7 @@ Each rule starts from today's numbers, as test_layering.py does:
   styling belongs in its QSS (Step 1).
 - Folders and names (Step 10): no file loose in combat/ beyond
   LOOSE_IN_COMBAT, no two modules under combat/ named alike beyond
-  NAME_CLASHES, and no combat.tools import that makes Tools/ runtime code
+  NAME_CLASHES, and no `tools` import that makes tools/ runtime code
   beyond TOOLS_IMPORTERS. Each list may only shrink, and an entry that's
   clean now must come off it.
 
@@ -388,17 +388,17 @@ def test_no_new_name_clashes():
     )
 
 
-# Tools/ holds scripts run by hand, never code the app runs. Only tests and
-# the skills' scripts import combat.tools, to test or reuse such a script,
-# and never a Tools module that other code imports too. Today's offenders
-# (none since monster_effect_text.py moved to Fight/):
+# tools/ holds scripts run by hand, never code the app runs. Only tests and
+# the skills' scripts import `tools`, to test or reuse such a script, and
+# never a tools/ module that other code imports too. Today's offenders
+# (none since monster_effect_text.py moved to combat/fight/):
 TOOLS_IMPORTERS: set[str] = set()
 _NOT_SCANNED = {".claude", ".git", ".venv", "venv", "Output", "SourceTexts"}
 _MAY_USE_TOOLS = ("tests/", ".claude/skills/")
 
 
 def _python_files_outside_tools():
-    """Every project .py file but combat/tools/'s, the skills' scripts
+    """Every project .py file but tools/'s, the skills' scripts
     included (not .claude/worktrees/: other agents' checkouts)."""
     for top in sorted(REPO.iterdir()):
         if top.is_dir() and top.name not in _NOT_SCANNED:
@@ -409,11 +409,11 @@ def _python_files_outside_tools():
 
 
 def _tools_imports() -> set[tuple[str, str]]:
-    """(file, combat.tools module) for each import of Tools/ outside it."""
+    """(file, tools module) for each import of tools/ outside it."""
     found = set()
     for path in _python_files_outside_tools():
         where = path.relative_to(REPO).as_posix()
-        if where.startswith("combat/tools/") or "__pycache__" in where:
+        if where.startswith("tools/") or "__pycache__" in where:
             continue
         tree = ast.parse(path.read_text(encoding="utf-8", errors="ignore"))
         for node in ast.walk(tree):
@@ -421,7 +421,7 @@ def _tools_imports() -> set[tuple[str, str]]:
                 names = [alias.name for alias in node.names]
             elif isinstance(node, ast.ImportFrom) and node.level == 0:
                 module = node.module or ""
-                if module == "combat.tools":
+                if module == "tools":
                     names = [f"{module}.{alias.name}" for alias in node.names]
                 else:
                     names = [module]
@@ -430,7 +430,7 @@ def _tools_imports() -> set[tuple[str, str]]:
             found.update(
                 (where, name)
                 for name in names
-                if name == "combat.tools" or name.startswith("combat.tools.")
+                if name == "tools" or name.startswith("tools.")
             )
     return found
 
@@ -448,6 +448,6 @@ def test_tools_is_not_runtime_code():
     _check_allowlist(
         offenders,
         TOOLS_IMPORTERS,
-        "combat.tools imported as runtime code",
-        "Move the module the app runs out of Tools/ (into Fight/, say).",
+        "tools imported as runtime code",
+        "Move the module the app runs out of tools/ (into combat/fight/, say).",
     )

@@ -277,7 +277,7 @@ descriptions still read "DC equals your spell save DC" and their rows' `dc` is s
 `_failure_sentence()`, `_success_sentence()` and `extra_ruling`. The validation stayed
 a 3-line `if` in `__init__` instead of a `_validate()` method: one condition doesn't
 need a method. Two readers that tested `isinstance(dc, int)` now test `dc is not None`
-(`combat/ui/dialogs_mixin.py`, `combat/tools/generate_monster_cr_distributions.py`).
+(`combat/ui/dialogs_mixin.py`, `tools/monsters/generate_monster_cr_distributions.py`).
 The baseline tests, plus `tests/combat/ui/test_amounts.py` and `tests/combat/ui/test_more_info.py`, pass
 (235).
 
@@ -442,7 +442,7 @@ Design (prototyped in the scratchpad first; the runtime and pyright both behave 
   `init=True`) whose value differs from the default. Every subclass passes `repr=False` so that
   it keeps this repr; the every-class test checks that.
 - `replace()` goes too; callers use `dataclasses.replace`
-  (`combat/tools/monster_enum_format.py:402`, tests).
+  (`tools/monsters/monster_enum_format.py:402`, tests).
 - A structured class declares its arguments as fields. What it writes (its name, text, effects,
   `at_turn_start`, `uses_ability`, ...) are `field(init=False, default=...)` fields under a
   "Written from the fields above" comment, set in `__post_init__`. A caller who passes a written
@@ -485,7 +485,7 @@ left out, options first) plus `attack_bonus_note` on MeleeAttack and RangedAttac
 stat-text tests, and every `test_combat_ui_*` / `test_encounter*` file pass (1546).
 The package lost `ability_arguments`, `use_defaults`, `derived_options`, both TypedDicts, all
 four pyright ignores and the "never build an AttackAbility" warning. Callers changed:
-`combat/tools/monster_enum_format.py` and `tests/_combat_ui.py` use `dataclasses.replace`;
+`tools/monsters/monster_enum_format.py` and `tests/_combat_ui.py` use `dataclasses.replace`;
 `.claude/skills/monster-stat-blocks/abilities.py` reads `dataclasses.fields` (and now shows the
 options' defaults); `monster-abilities.md` describes the dataclass pattern. A behaviour change:
 `LegendaryResistance(per_day=None)` raises ValueError instead of silently using 1.

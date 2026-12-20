@@ -9,7 +9,7 @@ A D&D 5e (2024 rules) character engine that renders HTML character sheets, plus 
 ./format.sh                                # Black
 ./typecheck.sh [folder]                    # pyright
 python run_character_creator.py [--example]  # build every registered (or example) character sheet
-python combat/tools/monster_score.py -v "<monster>"   # homebrew monster balance score
+python tools/monsters/monster_score.py -v "<monster>"   # homebrew monster balance score
 ```
 
 ## Project rules

@@ -8,7 +8,7 @@
     "Output",
     "SourceTexts",
     "scrapers",
-    "combat/tools/scrape_monsters.py",
+    "tools/monsters/scrape_monsters.py",
     "tools/generate_features/Output.py"
   ]
 }

@@ -1,7 +1,7 @@
 """Grim's Castle: the party and every encounter it can run (format:
 campaigns/ENCOUNTERS.md). Each encounter's log is an empty {} until the
 encounter is opened, which sets it up from here. After changing this, check it:
-python -m combat.tools.prepare_encounters --campaign grims_castle"""
+python -m tools.prepare_encounters --campaign grims_castle"""
 
 from combat.encounters.basic_stat_blocks import Bull, Player1
 from combat.encounters.config import (

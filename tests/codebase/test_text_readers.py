@@ -1,6 +1,6 @@
-"""Every regex in the code that runs as the app does (combat/ outside
-combat/tools/, engine/, combat_effects/, presentation/, content/, rules/, utils/,
-building/, builds/, character_creator/), with why it's there
+"""Every regex in the code that runs as the app does (combat/, engine/,
+combat_effects/, presentation/, content/, rules/, utils/, building/, builds/,
+character_creator/; not the hand-run scripts in tools/), with why it's there
 (Notes/explicit-attributes-plan.md, guard test G, widened in 6.4).
 
 A rule the program acts on should be a field, not read back out of rules
@@ -39,7 +39,6 @@ FOLDERS = (
     "builds",
     "character_creator",
 )
-SKIPPED = ("combat/tools/",)
 
 # Modules that read text only where content is written: what each reads.
 AUTHORING: dict[str, str] = {
@@ -220,7 +219,7 @@ def _text_readers() -> set[tuple[str, str]]:
     for folder in FOLDERS:
         for path in sorted((ROOT / folder).rglob("*.py")):
             file = path.relative_to(ROOT).as_posix()
-            if file.startswith(SKIPPED) or file in AUTHORING:
+            if file in AUTHORING:
                 continue
             tree = ast.parse(path.read_text(encoding="utf-8"))
             found |= {(file, scope) for scope in _scopes_in(tree)}

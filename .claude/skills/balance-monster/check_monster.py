@@ -14,7 +14,7 @@ For each monster:
   fields      homebrew only: super().__init__ keywords in the template's order; WARN on a deviation
 Exit code 1 when any monster FAILs, so a clean run is the definition of "done".
 
-The numbers come from combat/tools (the same code as monster_score.py and monster_cr_compare.py),
+The numbers come from tools/monsters/ (the same code as monster_score.py and monster_cr_compare.py),
 so this never disagrees with them. Use `monster_score.py -v` for the full per-attribute breakdown.
 """
 
@@ -31,22 +31,12 @@ from engine.creatures.monster_abilities import (
     MonsterAbility,
     SpeciesTrait,
 )  # noqa: E402
-from combat.tools.monster_stats import (  # noqa: E402
-    Match,
-    build_continuous_stats,
-    build_stats,
-    cr_key,
-    extract_all,
-    find_matches,
-    implied_cr,
-    score_monster,
-    stat_block_classes,
-)
+from tools.monsters.monster_stats import Match, build_continuous_stats, build_stats, cr_key, extract_all, find_matches, implied_cr, score_monster, stat_block_classes
 
 BAND = (0.40, 0.60)
 MAX_ABILITIES = 4
 CR_TOLERANCE = 1.0
-from combat.tools.generate_monsters import FIELDS_AFTER  # noqa: E402
+from tools.monsters.generate_monsters import FIELDS_AFTER  # noqa: E402
 from content.monsters.catalog import cr_folders, tier_module_name  # noqa: E402
 
 # The order generate_monsters.py emits, plus the optional homebrew-only `description`, which every

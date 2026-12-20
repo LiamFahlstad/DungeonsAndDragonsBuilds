@@ -123,7 +123,7 @@ Suggested fix (character-engine-dev): have MartialArts.apply() register a Weapon
 ### DI-035 · Monster Spellcasting entries have lost their spell lists: the text stops at the colon
 - **Status:** open
 - **Area:** content-scraper
-- **Where:** `combat/monsters_raw.json`, `combat/tools/generate_monsters.py`
+- **Where:** `combat/monsters_raw.json`, `tools/monsters/generate_monsters.py`
 
 109 of the 115 Spellcasting entries across the monster classes end at 'casts one of the following spells ...:' with no spell names, for example Pixie, Giant Owl and Priest Acolyte. combat/monsters_raw.json has the same cut text, so the loss is in the scrape, not in generate_monsters.py. Monsters also have no structured spell field. The combat UI therefore can't tell which spells a monster knows. Only hand-written entries such as PriestOfTheBlackTongues list them. Fix: rescrape the lists into monsters_raw.json, then regenerate.
 
@@ -480,9 +480,9 @@ python run_combat_simulator.py --scenario yellow_capes_patrol --difficulty raise
 ### DI-156 · generate_monsters.py no longer reproduces the committed monsters.py files
 - **Status:** open
 - **Area:** combat-simulator
-- **Where:** `combat/tools/generate_monsters.py`, `content/monsters/cr_*/monsters.py`
+- **Where:** `tools/monsters/generate_monsters.py`, `content/monsters/cr_*/monsters.py`
 
-Running python -m combat.tools.generate_monsters and then Black on the output (2026-12-10, HEAD a815ed72) changes all 29 CR_*/monsters.py: about +2,900/-1,500 lines, e.g. a description="" on every stat block, Ability imported on its own line and merged differently, other field differences. So the committed files were changed in place by later migrations, and any regeneration (needed for a reader change such as DI-107's) would bring all of that in. Fix: bring the generator up to what the files hold (diff a regenerated tree against HEAD until it's empty, Black included), then add a test that generating gives the committed files.
+Running python -m tools.monsters.generate_monsters and then Black on the output (2026-12-10, HEAD a815ed72) changes all 29 CR_*/monsters.py: about +2,900/-1,500 lines, e.g. a description="" on every stat block, Ability imported on its own line and merged differently, other field differences. So the committed files were changed in place by later migrations, and any regeneration (needed for a reader change such as DI-107's) would bring all of that in. Fix: bring the generator up to what the files hold (diff a regenerated tree against HEAD until it's empty, Black included), then add a test that generating gives the committed files.
 
 **History**
 - 2026-12-10 main session (Claude Opus 5.5): found
@@ -1463,14 +1463,14 @@ _assume_wild_shape gives the badge with _add_condition_to (which logs, and so wr
 ### DI-116 · generate_monster_cr_distributions.py needs a template that .gitignore keeps out of git
 - **Status:** fixed · 2026-12-11 · 91b6a6c7
 - **Area:** combat-simulator
-- **Where:** `combat/tools/generate_monster_cr_distributions.py:37`, `.gitignore:210`
+- **Where:** `tools/monsters/generate_monster_cr_distributions.py:37`, `.gitignore:210`
 
-The script reads combat/tools/monster_cr_distributions_template.html (TEMPLATE_HTML) and fills its placeholder, but .gitignore's '*.html' (line 210) ignores the template, so it exists only on the machine that wrote it: on a fresh clone the script fails with FileNotFoundError. Fix: track the template (a '!' line in .gitignore, as for player_page.html, or rename it to a non-.html extension) and write the generated reports somewhere ignored (combat-ui-refactor-plan Q15). Found while surveying combat/ for the plan's step 11, 2026-11-24.
+The script reads tools/monsters/monster_cr_distributions_template.html (TEMPLATE_HTML) and fills its placeholder, but .gitignore's '*.html' (line 210) ignores the template, so it exists only on the machine that wrote it: on a fresh clone the script fails with FileNotFoundError. Fix: track the template (a '!' line in .gitignore, as for player_page.html, or rename it to a non-.html extension) and write the generated reports somewhere ignored (combat-ui-refactor-plan Q15). Found while surveying combat/ for the plan's step 11, 2026-11-24.
 
 **History**
 - 2026-11-24 main session (claude-opus-5-5): found
 - 2026-12-10 main session (Claude Opus 5.5): marked in-progress
-- 2026-12-10 main session (Claude Opus 5.5): marked fixed; .gitignore now keeps combat/tools/monster_cr_distributions_template.html (the filled report stays ignored); the template still has to be committed.
+- 2026-12-10 main session (Claude Opus 5.5): marked fixed; .gitignore now keeps tools/monsters/monster_cr_distributions_template.html (the filled report stays ignored); the template still has to be committed.
 - 2026-12-11 main session (Claude Opus 5.5): marked fixed in 91b6a6c7
 
 ### DI-117 · commit_plan.py can't record a case-only rename on Windows

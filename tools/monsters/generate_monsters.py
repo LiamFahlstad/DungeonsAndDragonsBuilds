@@ -7,7 +7,7 @@ never touches. It prints each value it couldn't map onto an enum (kept as
 text in the class) for review.
 
 Run from the repo root:
-    python -m combat.tools.generate_monsters
+    python -m tools.monsters.generate_monsters
 """
 
 import json
@@ -17,16 +17,7 @@ from pathlib import Path
 
 from tools.spell_class_converter import effect_import_lines
 from content.monsters.catalog import MONSTERS_DIR, cr_to_tier, tier_folder_name
-from combat.tools.monster_enum_format import (
-    format_ability_list,
-    format_ability_scores,
-    format_condition_list,
-    format_damage_entries,
-    format_skills,
-    parse_creature_type,
-    parse_monster_type,
-    parse_speed,
-)
+from tools.monsters.monster_enum_format import format_ability_list, format_ability_scores, format_condition_list, format_damage_entries, format_skills, parse_creature_type, parse_monster_type, parse_speed
 from engine.creatures.monster_stat_text import (
     SENSE_FIELDS,
     SPEED_FIELDS,

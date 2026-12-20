@@ -84,8 +84,8 @@ With no flags it runs the default campaign's first encounter. With only `--playe
 **Campaigns and encounters** are configured in one file per campaign: `campaigns/<C>/encounters.py` holds a `CONFIG` listing its party (imported character builder classes) and every encounter (imported monster and ally stat-block classes, who of the party takes part, description, difficulty note). The format is in [campaigns/ENCOUNTERS.md](campaigns/ENCOUNTERS.md). An encounter's log is an empty `{}` until the encounter is opened in the window, which sets it up from the config. After changing the config, check it (this empties the logs of fights not started yet):
 
 ```bash
-python -m combat.tools.prepare_encounters --all            # check every config, empty every log not started
-python -m combat.tools.prepare_encounters --check          # check only
+python -m tools.prepare_encounters --all            # check every config, empty every log not started
+python -m tools.prepare_encounters --check          # check only
 ```
 
 **Common recipes** (`PL=campaigns/curse_of_the_lich/player_logs/main_party.json`)
@@ -140,27 +140,26 @@ Every action logged in the window feeds the battle statistics, in five categorie
 - **As a report:** one standalone HTML page per campaign with the party's lifetime totals, bar charts and the full breakdown tables. Pick the campaign with `--campaign` (default `curse_of_the_lich`).
 
 ```bash
-python -m combat.tools.create_player_statistics_report                         # Curse of the Lich
-python -m combat.tools.create_player_statistics_report --campaign time_loop_pr
-python -m combat.tools.create_player_statistics_report --log <log.json> --output report.html
+python -m tools.create_player_statistics_report                         # Curse of the Lich
+python -m tools.create_player_statistics_report --campaign time_loop_pr
+python -m tools.create_player_statistics_report --log <log.json> --output report.html
 ```
 
 The report goes to `campaigns/<C>/player_statistics_report.html`. Lifetime totals, in both the window and the report, cover every session: every encounter log the player log lists, plus the sessions older long rests archived to `main_party_long_rest_*.json`. A campaign without a player log yet (Grim's Castle) has nothing to report.
 
 ---
 
-## 5. Monster tools (`combat/tools/`)
+## 5. Monster tools (`tools/monsters/`)
 
 | Command | What it does |
 |---|---|
-| `python combat/tools/monster_score.py "Name" ["Name" …] [-v]` | Power score relative to the monster's own CR (0.5 = average). `-v` prints the breakdown per stat. Homebrew target is 0.4–0.6 |
-| `python combat/tools/monster_cr_compare.py "Name" … [-v]` | Implied CR plus the delta from the assigned CR, so monsters at different CRs can be compared. `-v` prints the score at every CR |
-| `python -m combat.tools.generate_monster_cr_distributions` | → `combat/tools/monster_cr_distributions.html` (stat distributions per CR plus a power leaderboard) |
-| `python -m combat.tools.generate_monster_cr_compare` | → `combat/tools/monster_cr_compare.html` (sortable implied-CR table of official monsters) |
-| `python combat/tools/scrape_monsters.py` | Scrape aidedd.org → `content/monsters/monsters_raw.json` (needs the scraper deps) |
-| `python -m combat.tools.generate_monsters` | Regenerate `content/monsters/cr_*/monsters.py` from the raw JSON. ⚠ Overwrites unmarked generated files |
-| `python -m combat.tools.draft_monster_effects "Name" "description"` | Print the `combat_effects=` a stat-block ability's text gives, as Python: a draft for a hand-written monster's ability, to check and fix |
-| `python -m combat.tools.migrate_monster_enums` / `…_speed_type` / `…_creature_type` | One-time source migrations. They skip files already migrated |
+| `python tools/monsters/monster_score.py "Name" ["Name" …] [-v]` | Power score relative to the monster's own CR (0.5 = average). `-v` prints the breakdown per stat. Homebrew target is 0.4–0.6 |
+| `python tools/monsters/monster_cr_compare.py "Name" … [-v]` | Implied CR plus the delta from the assigned CR, so monsters at different CRs can be compared. `-v` prints the score at every CR |
+| `python -m tools.monsters.generate_monster_cr_distributions` | → `tools/monsters/monster_cr_distributions.html` (stat distributions per CR plus a power leaderboard) |
+| `python -m tools.monsters.generate_monster_cr_compare` | → `tools/monsters/monster_cr_compare.html` (sortable implied-CR table of official monsters) |
+| `python tools/monsters/scrape_monsters.py` | Scrape aidedd.org → `content/monsters/monsters_raw.json` (needs the scraper deps) |
+| `python -m tools.monsters.generate_monsters` | Regenerate `content/monsters/cr_*/monsters.py` from the raw JSON. ⚠ Overwrites unmarked generated files |
+| `python -m tools.monsters.draft_monster_effects "Name" "description"` | Print the `combat_effects=` a stat-block ability's text gives, as Python: a draft for a hand-written monster's ability, to check and fix |
 
 Hand-made monsters go in `content/monsters/cr_<x>/monsters_homebrew.py`.
 

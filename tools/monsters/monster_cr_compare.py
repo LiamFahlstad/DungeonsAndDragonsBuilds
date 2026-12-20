@@ -18,8 +18,8 @@ relative to their label -- e.g. delta +3.5 means "built more like a CR
 (assigned + 3.5) monster than what its label says."
 
 Usage (from the repo root):
-    python combat/tools/monster_cr_compare.py "Air Elemental" "Barbed Devil"
-    python combat/tools/monster_cr_compare.py -v "Priest of the Black Tongues"
+    python tools/monsters/monster_cr_compare.py "Air Elemental" "Barbed Devil"
+    python tools/monsters/monster_cr_compare.py -v "Priest of the Black Tongues"
 """
 
 import argparse
@@ -30,21 +30,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT))
 
-from combat.tools.monster_stats import (  # noqa: E402
-    SCORED_ATTR_COUNT,
-    build_continuous_stats,
-    build_stats,
-    composite_z,
-    cr_key,
-    extract_all,
-    find_one,
-    ImpliedCr,
-    Match,
-    MonsterNotFound,
-    MonsterScore,
-    implied_cr,
-    score_monster,
-)
+from tools.monsters.monster_stats import SCORED_ATTR_COUNT, build_continuous_stats, build_stats, composite_z, cr_key, extract_all, find_one, ImpliedCr, Match, MonsterNotFound, MonsterScore, implied_cr, score_monster
 
 
 @dataclass(frozen=True)

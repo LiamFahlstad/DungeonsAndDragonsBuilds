@@ -14,8 +14,8 @@ significance score, is the one homebrew balancing reads; the rest are
 other views of the same z-scores, printed alongside it.
 
 Usage (from the repo root):
-    python combat/tools/monster_score.py "Air Elemental" "Barbed Devil"
-    python combat/tools/monster_score.py --verbose "Priest of the Black Tongues"
+    python tools/monsters/monster_score.py "Air Elemental" "Barbed Devil"
+    python tools/monsters/monster_score.py --verbose "Priest of the Black Tongues"
 """
 
 import argparse
@@ -25,15 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT))
 
-from combat.tools.monster_stats import (  # noqa: E402
-    AGGREGATIONS,
-    SCORED_ATTR_COUNT,
-    build_stats,
-    extract_all,
-    MonsterNotFound,
-    find_one,
-    score_monster,
-)
+from tools.monsters.monster_stats import AGGREGATIONS, SCORED_ATTR_COUNT, build_stats, extract_all, MonsterNotFound, find_one, score_monster
 
 
 def main():
