@@ -9,7 +9,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from builds.character_creator.ui import _describe_instance  # noqa: E402
 from content.features.class_features.barbarian.barbarian_features import Rage
-from content.features.combat_features.fighting_styles import Archery  # noqa: E402
+from content.feats.fighting_styles import Archery  # noqa: E402
 from content.features.subclass_features_2014.paladin.paladin_watchers_features import (
     WatchersWill,
 )

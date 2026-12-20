@@ -137,7 +137,7 @@ It blocks at most once per problem set (`stop_hook_active`, or a small state fil
 **On demand: the `verify-agent-work` skill.** Run it after agents report done:
 
 ```bash
-python .claude/skills/verify-agent-work/verify.py --claimed engine/character/grants.py content/features/character_feats/general_feats.py
+python .claude/skills/verify-agent-work/verify.py --claimed engine/character/grants.py content/feats/general_feats.py
 python .claude/skills/verify-agent-work/verify.py --tests      # after the last agent in a batch
 ```
 

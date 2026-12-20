@@ -41,13 +41,9 @@ independently hand-derived from the rule, not copied from running the code):
 
 import pytest
 
-from content.features.character_feats import (
-    backgrounds,
-    epic_boon,
-    general_feats,
-    origin_feats,
-)
-from content.features.combat_features import fighting_styles
+from content import backgrounds
+from content.feats import epic_boons, general_feats, origin_feats
+from content.feats import fighting_styles
 from engine.features.feature import FeatureUses, RegainedOn
 from engine.features.improvements import SkillProficiency
 from rules.abilities import Ability, Skill
@@ -555,7 +551,7 @@ class TestFreeBackgroundSkillProficiency:
 class TestDummyEpicBoon:
     def test_is_a_harmless_placeholder(self, make_sources):
         sources = make_sources(strength=20)
-        boon = epic_boon.DummyEpicBoon()
+        boon = epic_boons.DummyEpicBoon()
         sources.add_effect(boon)
         character = Character(sources)
         assert character.get_ability_score(STR) == 20
@@ -564,49 +560,49 @@ class TestDummyEpicBoon:
 
 # (boon class, a valid ability per its own text)
 EPIC_BOONS = [
-    (epic_boon.BoonOfCombatProwess, STR),
-    (epic_boon.BoonOfDimensionalTravel, DEX),
-    (epic_boon.BoonOfEruptingSpellpower, INT),
-    (epic_boon.BoonOfFate, WIS),
-    (epic_boon.BoonOfFortitude, CON),
-    (epic_boon.BoonOfIrresistibleOffense, STR),
-    (epic_boon.BoonOfRecovery, CON),
-    (epic_boon.BoonOfSpeed, DEX),
-    (epic_boon.BoonOfSpellRecall, CHA),
-    (epic_boon.BoonOfTheIronMind, CON),
-    (epic_boon.BoonOfTheNightSpirit, DEX),
-    (epic_boon.BoonOfTruesight, WIS),
-    (epic_boon.BoonOfBloodshed, STR),
-    (epic_boon.BoonOfBountifulHealth, CON),
-    (epic_boon.BoonOfCommunication, CHA),
-    (epic_boon.BoonOfDesperateResilience, CON),
-    (epic_boon.BoonOfExquisiteRadiance, WIS),
-    (epic_boon.BoonOfFluidForms, WIS),
-    (epic_boon.BoonOfFortunesFavor, DEX),
-    (epic_boon.BoonOfPoisonMastery, DEX),
-    (epic_boon.BoonOfRevelry, CHA),
-    (epic_boon.BoonOfTerror, CHA),
-    (epic_boon.BoonOfTheBrightSun, CON),
-    (epic_boon.BoonOfTheFuriousStorm, INT),
-    (epic_boon.BoonOfTheSoulDrinker, STR),
+    (epic_boons.BoonOfCombatProwess, STR),
+    (epic_boons.BoonOfDimensionalTravel, DEX),
+    (epic_boons.BoonOfEruptingSpellpower, INT),
+    (epic_boons.BoonOfFate, WIS),
+    (epic_boons.BoonOfFortitude, CON),
+    (epic_boons.BoonOfIrresistibleOffense, STR),
+    (epic_boons.BoonOfRecovery, CON),
+    (epic_boons.BoonOfSpeed, DEX),
+    (epic_boons.BoonOfSpellRecall, CHA),
+    (epic_boons.BoonOfTheIronMind, CON),
+    (epic_boons.BoonOfTheNightSpirit, DEX),
+    (epic_boons.BoonOfTruesight, WIS),
+    (epic_boons.BoonOfBloodshed, STR),
+    (epic_boons.BoonOfBountifulHealth, CON),
+    (epic_boons.BoonOfCommunication, CHA),
+    (epic_boons.BoonOfDesperateResilience, CON),
+    (epic_boons.BoonOfExquisiteRadiance, WIS),
+    (epic_boons.BoonOfFluidForms, WIS),
+    (epic_boons.BoonOfFortunesFavor, DEX),
+    (epic_boons.BoonOfPoisonMastery, DEX),
+    (epic_boons.BoonOfRevelry, CHA),
+    (epic_boons.BoonOfTerror, CHA),
+    (epic_boons.BoonOfTheBrightSun, CON),
+    (epic_boons.BoonOfTheFuriousStorm, INT),
+    (epic_boons.BoonOfTheSoulDrinker, STR),
 ]
 
 # (boon class, an ability NOT on its restricted list)
 RESTRICTED_EPIC_BOONS = [
-    (epic_boon.BoonOfEruptingSpellpower, STR),
-    (epic_boon.BoonOfIrresistibleOffense, INT),
-    (epic_boon.BoonOfSpellRecall, DEX),
+    (epic_boons.BoonOfEruptingSpellpower, STR),
+    (epic_boons.BoonOfIrresistibleOffense, INT),
+    (epic_boons.BoonOfSpellRecall, DEX),
     # "Increase your Intelligence, Wisdom, or Charisma score"
-    (epic_boon.BoonOfCommunication, STR),
-    (epic_boon.BoonOfFluidForms, DEX),
-    (epic_boon.BoonOfRevelry, CON),
-    (epic_boon.BoonOfTheFuriousStorm, STR),
+    (epic_boons.BoonOfCommunication, STR),
+    (epic_boons.BoonOfFluidForms, DEX),
+    (epic_boons.BoonOfRevelry, CON),
+    (epic_boons.BoonOfTheFuriousStorm, STR),
     # "Increase your Strength or Constitution score"
-    (epic_boon.BoonOfDesperateResilience, DEX),
+    (epic_boons.BoonOfDesperateResilience, DEX),
     # "Increase your Charisma score"
-    (epic_boon.BoonOfTerror, WIS),
+    (epic_boons.BoonOfTerror, WIS),
     # "Increase your Constitution, Wisdom, or Charisma score"
-    (epic_boon.BoonOfTheBrightSun, INT),
+    (epic_boons.BoonOfTheBrightSun, INT),
 ]
 
 
@@ -640,24 +636,24 @@ def test_epic_boon_rejects_ability_not_on_its_list(boon_class, ability):
 class TestEpicBoonBenefits:
     def test_boon_of_speed_adds_30_feet(self, make_sources):
         sources = make_sources()
-        sources.add_effect(epic_boon.BoonOfSpeed(DEX))
+        sources.add_effect(epic_boons.BoonOfSpeed(DEX))
         assert Character(sources).calculate_speed() == 60
 
     def test_boon_of_fortitude_adds_40_hit_points(self, make_sources):
         # Ability increase goes to STR so CON (and per-level HP) is unchanged.
         without = Character(make_sources()).calculate_hit_points()
         sources = make_sources()
-        sources.add_effect(epic_boon.BoonOfFortitude(STR))
+        sources.add_effect(epic_boons.BoonOfFortitude(STR))
         assert Character(sources).calculate_hit_points() == without + 40
 
     def test_boon_of_truesight_grants_60_feet(self, make_sources):
         sources = make_sources()
-        sources.add_effect(epic_boon.BoonOfTruesight(WIS))
+        sources.add_effect(epic_boons.BoonOfTruesight(WIS))
         assert Character(sources).get_sense_range(Sense.TRUESIGHT) == 60
 
     def test_boon_of_skill_grants_every_skill_and_one_expertise(self, make_sources):
         sources = make_sources()
-        sources.add_effect(epic_boon.BoonOfSkill(DEX, Skill.STEALTH))
+        sources.add_effect(epic_boons.BoonOfSkill(DEX, Skill.STEALTH))
         character = Character(sources)
         assert all(character.is_proficient_in_skill(skill) for skill in Skill)
         assert character.has_expertise_in_skill(Skill.STEALTH)
@@ -666,7 +662,7 @@ class TestEpicBoonBenefits:
     def test_boon_of_energy_resistance_grants_both_chosen_types(self, make_sources):
         sources = make_sources()
         sources.add_effect(
-            epic_boon.BoonOfEnergyResistance(CON, [DamageType.FIRE, DamageType.COLD])
+            epic_boons.BoonOfEnergyResistance(CON, [DamageType.FIRE, DamageType.COLD])
         )
         character = Character(sources)
         assert character.is_resistant_to_damage(DamageType.FIRE)
@@ -684,23 +680,25 @@ class TestEpicBoonBenefits:
     )
     def test_boon_of_energy_resistance_rejects_invalid_choices(self, damage_types):
         with pytest.raises(ValueError):
-            epic_boon.BoonOfEnergyResistance(CON, damage_types)
+            epic_boons.BoonOfEnergyResistance(CON, damage_types)
 
     def test_boon_of_energy_resistance_dc_is_8_plus_con_mod_plus_proficiency(
         self, make_character
     ):
         # CON 18 -> +4, level 19 -> proficiency bonus +6.
         character = make_character(constitution=18, levels={CharacterClass.FIGHTER: 19})
-        boon = epic_boon.BoonOfEnergyResistance(CON, [DamageType.FIRE, DamageType.COLD])
+        boon = epic_boons.BoonOfEnergyResistance(
+            CON, [DamageType.FIRE, DamageType.COLD]
+        )
         assert boon.calculate_dc(character) == 8 + 4 + 6
 
     def test_boon_of_magic_school_mastery_is_repeatable(self):
-        assert epic_boon.BoonOfMagicSchoolMastery.repeatable
+        assert epic_boons.BoonOfMagicSchoolMastery.repeatable
 
     def test_boon_of_poison_mastery_grants_poison_immunities(self, make_sources):
         # "You have Immunity to Poison damage and the Poisoned condition."
         sources = make_sources()
-        sources.add_effect(epic_boon.BoonOfPoisonMastery(DEX))
+        sources.add_effect(epic_boons.BoonOfPoisonMastery(DEX))
         character = Character(sources)
         assert character.is_immune_to_damage(DamageType.POISON)
         assert character.is_immune_to_condition(Condition.POISONED)
@@ -712,7 +710,7 @@ class TestEpicBoonBenefits:
         # "Immunity to the Frightened condition" + "Proficiency in the
         # Intimidation skill ... You also gain Expertise in Intimidation."
         sources = make_sources()
-        sources.add_effect(epic_boon.BoonOfTerror(CHA))
+        sources.add_effect(epic_boons.BoonOfTerror(CHA))
         character = Character(sources)
         assert character.is_immune_to_condition(Condition.FRIGHTENED)
         assert character.is_proficient_in_skill(Skill.INTIMIDATION)
@@ -722,13 +720,13 @@ class TestEpicBoonBenefits:
         # "...if you don't already have it": an existing proficiency is fine.
         sources = make_sources()
         sources.add_effect(SkillProficiency([Skill.INTIMIDATION]))
-        sources.add_effect(epic_boon.BoonOfTerror(CHA))
+        sources.add_effect(epic_boons.BoonOfTerror(CHA))
         assert Character(sources).has_expertise_in_skill(Skill.INTIMIDATION)
 
     def test_boon_of_terror_dc_is_8_plus_cha_mod_plus_proficiency(self, make_character):
         # CHA 20 -> +5, level 19 -> proficiency bonus +6.
         character = make_character(charisma=20, levels={CharacterClass.FIGHTER: 19})
-        assert epic_boon.BoonOfTerror(CHA).calculate_dc(character) == 8 + 5 + 6
+        assert epic_boons.BoonOfTerror(CHA).calculate_dc(character) == 8 + 5 + 6
 
     def test_boon_of_the_furious_storm_resists_lightning_and_thunder(
         self, make_sources
@@ -736,7 +734,7 @@ class TestEpicBoonBenefits:
         # "Resistance to Lightning and Thunder damage." The Immunity applies
         # only while Bloodied, so it isn't a standing immunity.
         sources = make_sources()
-        sources.add_effect(epic_boon.BoonOfTheFuriousStorm(INT))
+        sources.add_effect(epic_boons.BoonOfTheFuriousStorm(INT))
         character = Character(sources)
         assert character.is_resistant_to_damage(DamageType.LIGHTNING)
         assert character.is_resistant_to_damage(DamageType.THUNDER)
@@ -744,7 +742,7 @@ class TestEpicBoonBenefits:
 
     def test_boon_of_the_soul_drinker_resists_cold_and_necrotic(self, make_sources):
         sources = make_sources()
-        sources.add_effect(epic_boon.BoonOfTheSoulDrinker(STR))
+        sources.add_effect(epic_boons.BoonOfTheSoulDrinker(STR))
         character = Character(sources)
         assert character.is_resistant_to_damage(DamageType.COLD)
         assert character.is_resistant_to_damage(DamageType.NECROTIC)
@@ -755,7 +753,7 @@ class TestEpicBoonBenefits:
     ):
         # Its Resistance applies only "While you are Bloodied".
         sources = make_sources()
-        sources.add_effect(epic_boon.BoonOfDesperateResilience(CON))
+        sources.add_effect(epic_boons.BoonOfDesperateResilience(CON))
         assert not Character(sources).is_resistant_to_damage(DamageType.FIRE)
 
     @pytest.mark.parametrize(
@@ -765,7 +763,7 @@ class TestEpicBoonBenefits:
     )
     def test_boon_of_siberys_accepts_table_or_sorcerer_spell(self, make_sources, spell):
         sources = make_sources(constitution=20)
-        boon = epic_boon.BoonOfSiberys(CON, spell, INT)
+        boon = epic_boons.BoonOfSiberys(CON, spell, INT)
         sources.add_effect(boon)
         assert Character(sources).get_ability_score(CON) == 21
         assert boon.spell is spell
@@ -777,7 +775,7 @@ class TestEpicBoonBenefits:
     )
     def test_boon_of_siberys_rejects_invalid_choices(self, spell, spellcasting_ability):
         with pytest.raises(ValueError):
-            epic_boon.BoonOfSiberys(CON, spell, spellcasting_ability)
+            epic_boons.BoonOfSiberys(CON, spell, spellcasting_ability)
 
 
 # ---------------------------------------------------------------------------
@@ -893,11 +891,11 @@ class TestRegainedOn:
         [
             origin_feats.TirelessReveler(),
             origin_feats.VampireHunter(),
-            epic_boon.BoonOfFate(STR),
-            epic_boon.BoonOfEruptingSpellpower(INT),
-            epic_boon.BoonOfTerror(CHA),
-            epic_boon.BoonOfTheSoulDrinker(STR),
-            epic_boon.BoonOfSiberys(STR, Spells.Maze, WIS),
+            epic_boons.BoonOfFate(STR),
+            epic_boons.BoonOfEruptingSpellpower(INT),
+            epic_boons.BoonOfTerror(CHA),
+            epic_boons.BoonOfTheSoulDrinker(STR),
+            epic_boons.BoonOfSiberys(STR, Spells.Maze, WIS),
         ],
         ids=lambda feat: feat.name,
     )
@@ -912,9 +910,9 @@ class TestRegainedOn:
             origin_feats.ArcaneInfiltrator(INT),
             origin_feats.PortalJumper(DamageType.RADIANT),
             general_feats.DivinationAdept(4, WIS),
-            epic_boon.BoonOfExquisiteRadiance(STR),
-            epic_boon.BoonOfFluidForms(WIS),
-            epic_boon.BoonOfRevelry(CHA),
+            epic_boons.BoonOfExquisiteRadiance(STR),
+            epic_boons.BoonOfFluidForms(WIS),
+            epic_boons.BoonOfRevelry(CHA),
         ],
         ids=lambda feat: feat.name,
     )

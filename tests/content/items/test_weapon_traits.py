@@ -10,11 +10,7 @@ damage with the Longbow and Shortbow.
 
 import pytest
 
-from content.features.combat_features.fighting_styles import (
-    Archery,
-    Dueling,
-    ThrownWeaponFighting,
-)
+from content.feats.fighting_styles import Archery, Dueling, ThrownWeaponFighting
 from content.items import weapons
 from content.items.gear.wondrous import BracersOfArchery
 from content.items.weapons.magic import MarksmansLongbow

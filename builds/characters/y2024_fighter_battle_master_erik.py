@@ -27,8 +27,10 @@ from content.classes.subclasses_2024.fighter_battle_master import (
     FighterBattleMasterCustomStarterClassArgs,
     FighterBattleMasterLevel3,
 )
-from content.features.character_feats import backgrounds, origin_feats
-from content.features.combat_features import fighting_styles, maneuvers
+from content import backgrounds
+from content.feats import origin_feats
+from content.feats import fighting_styles
+from content.features.combat_features import maneuvers
 from content.items import armor, weapons
 from content.species import human
 from rules.abilities import Ability, Skill

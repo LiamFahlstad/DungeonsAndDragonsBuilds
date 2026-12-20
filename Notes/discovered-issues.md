@@ -29,7 +29,7 @@ should_be_bloodied = hp > 0 and hp <= max_hp / 2. Bloodied.md: 'A creature is Bl
 ### DI-013 · Boon effects that apply only while Bloodied are text only
 - **Status:** open
 - **Area:** character-engine-dev
-- **Where:** `content/features/character_feats/epic_boon.py:768`, `content/features/character_feats/epic_boon.py:1121`, `content/features/character_feats/epic_boon.py:598`
+- **Where:** `content/feats/epic_boons.py:768`, `content/feats/epic_boons.py:1121`, `content/feats/epic_boons.py:598`
 
 The engine has no way to express a resistance or immunity that holds only under a condition. So Boon of Desperate Resilience's resistances and Boon of the Furious Storm's immunity (both only while Bloodied), and Boon of the Night Spirit's resistance (only in dim light or darkness), are left out of the sheet's resistance/immunity lists and appear only in the feature text. Fix: a conditional-defense entry (e.g. 'Resistance to X while Bloodied') that the sheet shows with its condition, and that the combat simulator could apply when Bloodied.
 
@@ -39,7 +39,7 @@ The engine has no way to express a resistance or immunity that holds only under 
 ### DI-016 · No way to add spells to a class's spell list, so Dragonmark 'Spells of the Mark' and Potent Dragonmark's extra slot are text only
 - **Status:** open
 - **Area:** character-engine-dev
-- **Where:** `content/features/character_feats/origin_feats.py:_DragonmarkFeat`, `content/features/character_feats/general_feats.py:PotentDragonmark`
+- **Where:** `content/feats/origin_feats.py:_DragonmarkFeat`, `content/feats/general_feats.py:PotentDragonmark`
 
 Each house Dragonmark feat adds a Spells of the Mark table to the Spellcasting/Pact Magic spell list; the engine has no expanded-spell-list support (2014 Warlock patrons' Expanded Spell List is text only too), so the table is only on the feat card. Potent Dragonmark's 'Dragonmark Preparation' (Spells of the Mark always prepared) and its extra spell slot (half level rounded up, max 5, Short or Long Rest, only for Dragonmark spells) aren't modelled either: the slot is a use box plus a slot-level tile. Fix needs a Model-level hook: a feature declaring extra spells for a class list, and a feature-owned spell slot.
 
@@ -49,7 +49,7 @@ Each house Dragonmark feat adds a Spells of the Mark table to the Spellcasting/P
 ### DI-017 · Feat prerequisites on other feats are not validated (Greater Dragonmarks, Potent Dragonmark, 'Can't have another Dragonmark feat')
 - **Status:** open
 - **Area:** character-engine-dev
-- **Where:** `content/features/character_feats/general_feats.py:_GreaterDragonmarkFeat`
+- **Where:** `content/feats/general_feats.py:_GreaterDragonmarkFeat`
 
 Greater Mark of X requires the Mark of X feat, Potent Dragonmark requires any Dragonmark feat, and a Dragonmark feat forbids a second one. No feat checks another feat's presence (only character level is checked, in constructors), so a build can take a Greater mark without its base mark or two house marks. Could be a validate() rule: each feat declares required/excluded feat types, checked with has_feature after all grants.
 
@@ -60,7 +60,7 @@ Greater Mark of X requires the Mark of X feat, Potent Dragonmark requires any Dr
 ### DI-018 · Senses can't express 'gain Darkvision N, or +M if you already have it' with N != M, nor Darkvision unimpeded by magical Darkness
 - **Status:** open
 - **Area:** character-engine-dev
-- **Where:** `engine/ledger/senses.py:39`, `content/features/character_feats/origin_feats.py:1809`, `content/features/character_feats/origin_feats.py:1759`
+- **Where:** `engine/ledger/senses.py:39`, `content/feats/origin_feats.py:1809`, `content/feats/origin_feats.py:1759`
 
 Shadow Pact: 'You gain Darkvision with a range of 60 feet. If you already have Darkvision, its range increases by 30 feet.' GrantOrExtendSense/add_sense_or_extension uses one amount for both cases, so ShadowPact records GrantSense(DARKVISION, 60): a character with 60 ft Darkvision shows 60 instead of 90 (the card states the +30). Suggested fix: an extension_feet argument, range = max(range_feet, best plain grant + extension_feet). Separately, Infernal Pact's Darkvision 'is unimpeded by magical Darkness' (like Devil's Sight); a sense has only a range, so the senses line shows a plain 'Darkvision 30 ft.' and only the card says it sees through magical Darkness.
 
@@ -70,7 +70,7 @@ Shadow Pact: 'You gain Darkvision with a range of 60 feet. If you already have D
 ### DI-019 · A feat can't grant a spell at a later character level than the one it is taken at
 - **Status:** open
 - **Area:** character-engine-dev
-- **Where:** `content/features/character_feats/general_feats.py:3788`, `content/features/character_feats/general_feats.py:3857`
+- **Where:** `content/feats/general_feats.py:3788`, `content/feats/general_feats.py:3857`
 
 Fey Sentinel ('When you reach character level 5, you also always have the Plant Growth spell prepared') and Fey Tormentor (Bestow Curse at character level 5) gate the extra spell on the constructor's character_level. A feat taken at character level 4 is built with character_level=4 (multiclass-builds skill), so a level 5+ build that took it at 4 never gets Plant Growth/Bestow Curse unless the build passes a later level. The feat's Grants scope is stamped with the feat's level and can't add a grant at a later level. Suggested fix: let Grants add a spell 'from character level N', or give grant_to the build's character level like SpeciesGrants.character_level.
 
@@ -82,7 +82,7 @@ Fey Sentinel ('When you reach character level 5, you also always have the Plant 
 ### DI-022 · Dragonmark/Planar Pact feats: Shadow Weaver use box, duplicated base-class init, no tests
 - **Status:** open
 - **Area:** character-engine-dev
-- **Where:** `content/features/character_feats/general_feats.py:4764`, `content/features/character_feats/general_feats.py:4312`
+- **Where:** `content/feats/general_feats.py:4764`, `content/feats/general_feats.py:4312`
 
 (1) ShadowWeaver._USES (1/Long Rest) is for Create Shadow's free Darkness cast, already on the spell row, but the card's activation is Manipulate Shadow (no limit), so it reads as 'Manipulate Shadow once per Long Rest'; remove _USES like Fey Sentinel/Tormentor. (2) _GreaterPlanarPact.__init__ copies _AbilityScoreFeat.__init__'s validation and calls Feature.__init__ directly, while _GreaterDragonmarkFeat calls super and overwrites usage_tags/activation; give _AbilityScoreFeat.__init__ optional usage_tags/activation and have both call it. (3) No tests for any of the ~40 new feats (e.g. Mark of Passage speed 35, Infernal Bulwark AC 10+Dex+CON with dex14/con16 = 15, Aberrant Anatomy Perception expertise + Blindsight 15, Greater Aberrant Mark rejects non-CON, Fey Sentinel rejects level 3). (4) Optional: literal 8 / 10 instead of SPELL_SAVE_DC_BASE / UNARMORED_AC_BASE at GeneralFeats.py:3935,4507,4540,4688,4750. (5) Greater Aberrant Mark / Greater Mark of Healing change the base feat's recharge but the base card still shows the old one.
 
@@ -92,7 +92,7 @@ Fey Sentinel ('When you reach character level 5, you also always have the Plant 
 ### DI-023 · Improved descriptions of new feats drop 'you can' on optional, use-limited benefits
 - **Status:** open
 - **Area:** character-engine-dev
-- **Where:** `content/features/character_feats/epic_boon.py:817`, `content/features/character_feats/epic_boon.py:898`, `content/features/character_feats/epic_boon.py:939`, `content/features/character_feats/epic_boon.py:682`, `content/features/character_feats/general_feats.py:4644`, `content/features/character_feats/general_feats.py:3819`, `content/features/character_feats/origin_feats.py:2413`
+- **Where:** `content/feats/epic_boons.py:817`, `content/feats/epic_boons.py:898`, `content/feats/epic_boons.py:939`, `content/feats/epic_boons.py:682`, `content/feats/general_feats.py:4644`, `content/feats/general_feats.py:3819`, `content/feats/origin_feats.py:2413`
 
 wrong text (rules-checker, source = each feat's own get_description()). Several new improved descriptions turn an optional, use-limited benefit into one that always happens, so a player reading the card thinks the once-per-turn / once-per-rest use is spent automatically on the first qualifying roll. The branch already fixed this pattern for Grappler and Tavern Brawler ("use both" -> "can use both").
 - EpicBoon.py:817 Boon of Exquisite Radiance, Powerful Radiance: card "use the highest number possible for each damage die"; source "you can instead use the highest number possible ... Once you use this benefit, you can't do so again until you finish a Long Rest."
@@ -274,7 +274,7 @@ Ranger Demon Hunter's Improved Spectral Sight (level 18) says 'This feature repl
 ### DI-091 · No Swim/Climb/Fly Speed in the ledger: special movement modes are card text only
 - **Status:** open
 - **Area:** character-engine-dev
-- **Where:** `engine/ledger/ledger.py`, `content/features/character_feats/origin_feats.py`
+- **Where:** `engine/ledger/ledger.py`, `content/feats/origin_feats.py`
 
 SpeedBonus only raises walking speed and CharacterView has no speed query besides base_speed. Features granting a Swim/Climb/Fly Speed (e.g. OriginFeats.ChildOfTheSea's 'Swim Speed equal to your Speed') can only state it on the card, so the sheet's speed block never lists them. Fix: a movement-mode grant in Speed (mode, value or 'equal to Speed' formula) read by the sheet.
 
@@ -306,7 +306,7 @@ Step 25 reads a kept wall's terrain from its text (wall_terrain): one it calls a
 ### DI-098 · Fly and Swim Speeds given by features and spells other than Fly are text only, so the battle map can't move them by it
 - **Status:** open
 - **Area:** feature-combat-effects
-- **Where:** `content/features/species_features/aasimar_features.py`, `content/features/subclass_features/druid/druid_stars_features.py`
+- **Where:** `content/species/aasimar.py`, `content/features/subclass_features/druid/druid_stars_features.py`
 
 Step 26 lets a Movement give a speed (combat_effects/modifiers.py: fly_ft, flies (equal to its Speed), swim_ft, swims, hovers), read by combat/arena/speeds.py, and only the Fly spell has one (Movement(fly_ft=60, hovers=True) on its badge). Every other grant is still only text, so a player using it has no Fly or Swim choice in the speed bar: Aasimar Heavenly Wings and Celestial Revelation, Dragonborn Draconic Flight, Draconic Sorcerer's wings, Path of the Wild Heart's aspects, Zealot's and Vengeance Paladin's flight, Circle of the Sea and of the Stars forms, Shadow Cleric, Genie Paladin, Psion Psykinetic, Elements Monk's and Ranger's Swim Speeds, Origin and General feats (OriginFeats.py:2714, GeneralFeats.py:4208), and spells such as Gaseous Form and Alter Self. A feature on all the time gives it from Feature.movement(); one used for a while gives it on its use's badge, as Fly does. 'A Fly Speed equal to twice your Speed' (Armorer, Psi Warrior) needs a field Movement doesn't have yet. For the spell-combat-effects and feature-combat-effects agents.
 
@@ -510,7 +510,7 @@ Same gap as DI-070 had for modifier names. Writing Mass Polymorph's effect (gate
 ### DI-162 · PHB Human is always Medium; the 2024 Human chooses Medium or Small
 - **Status:** open
 - **Area:** character-engine-dev
-- **Where:** `content/species/human.py`, `content/features/species_features/human_features.py:9`
+- **Where:** `content/species/human.py`, `content/species/human.py:9`
 
 species.txt (Human Traits): 'Size: Medium (about 4-7 feet tall) or Small (about 2-4 feet tall), chosen when you select this species'. HumanSpeciesBuilder sets data.size = HumanFeatures.SIZE (MEDIUM) and takes no size choice, so a Small Human can't be built. Fix: a size: CreatureSize = MEDIUM parameter validated to Medium/Small, as HumanWarcraftSpeciesBuilder (content/species/human_warcraft.py) does. Also the comment above OriginFeats.ArathiHeritage ('there is no World of Warcraft Human species') is stale now that HumanWarcraft.py exists.
 
@@ -709,7 +709,7 @@ a19d9d7e added 2024 versions of Catnap, Enervation, Negative Energy Flood and Po
 ### DI-012 · Epic boons can't grant spells, so boon spells are text only
 - **Status:** fixed · 2026-10-28 · uncommitted
 - **Area:** character-engine-dev
-- **Where:** `content/classes/base_classes/bard_base.py:296`, `content/features/character_feats/epic_boon.py:955`, `content/features/character_feats/epic_boon.py:1275`, `content/features/character_feats/epic_boon.py:385`
+- **Where:** `content/classes/base_classes/bard_base.py:296`, `content/feats/epic_boons.py:955`, `content/feats/epic_boons.py:1275`, `content/feats/epic_boons.py:385`
 
 Every class base adds the level-19 boon with data.add_feature(self.epic_boon) (ArtificerBase.py:264, BarbarianBase.py:204, BardBase.py:296, ... RogueBase.py:188), which has no spell path. So Boon of Revelry's Otto's Irresistible Dance, Boon of Siberys's chosen spell and Boon of Magic School Mastery's spells appear only in the description and are never added to the character's spell list or spell cards. Fix: give EpicBoon an optional grant_to(data) hook like GeneralFeat.grant_to (GeneralFeats.py:112) and have the class bases call it, then move the three boons' spells onto it.
 
@@ -1670,7 +1670,7 @@ test_the_two_spells_are_described: the triggers tuple has an extra EndsWhen(even
 ### DI-139 · Feature 'Right now' text glues a modifier onto dice: '1d8 + -1', '2d6 + 0'
 - **Status:** fixed · 2026-12-03 · uncommitted
 - **Area:** character-engine-dev
-- **Where:** `content/features/class_features/cleric/cleric_features.py:218`, `content/features/subclass_features/druid/druid_stars_features.py:214`, `content/features/species_features/goliath_features.py:250`, `content/features/species_features/shifter_features.py:152`
+- **Where:** `content/features/class_features/cleric/cleric_features.py:218`, `content/features/subclass_features/druid/druid_stars_features.py:214`, `content/species/goliath.py:250`, `content/species/shifter.py:152`
 
 About 15 descriptions print a computed amount as f"{dice} + {modifier}" or f"1d8 + {modifier}" with an ability modifier that can be 0 or negative, so a sheet reads '1d8 + -1' or '2d6 + 0'. The fix is to print a Dice: f"{Dice(1, Die.D8) + modifier}" gives '1d8 - 1' and '2d6'. It changes the sheets of builds with such a modifier, so it waits on the user (Notes/dice-object-plan.md, step 9, Open question 6). Lines whose bonus can't be below 1 (level, Proficiency Bonus, max(1, ...)) read correctly already.
 
@@ -1889,7 +1889,7 @@ At 79287db7 ('Add Bolster from Death, Chilling Fog and Conjure Vermin spells') t
 ### DI-163 · Non-Humanoid species never declare their creature type, so combat gates treat the player as a Humanoid (Forsaken Undead, Mechagnome Construct, Dracthyr Dragon, ...)
 - **Status:** fixed · 2026-12-15 · uncommitted
 - **Area:** character-engine-dev
-- **Where:** `content/features/species_features/forsaken_features.py`, `content/features/species_features/gnome_warcraft_features.py`, `content/features/species_features/dracthyr_features.py`, `combat/fight/gates.py:37`
+- **Where:** `content/species/forsaken.py`, `content/species/gnome_warcraft.py`, `content/species/dracthyr.py`, `combat/fight/gates.py:37`
 
 species.txt gives Forsaken 'Creature Type: Undead', Mechagnome 'Construct', Dracthyr 'Dragon' (also, untested: Warforged 'Construct', Changeling and Hexblood 'Fey'). The engine's way to say a creature type is Feature.creature_type (engine/features/feature.py:340), which combat/fight/gates.py creature_type_of reads before defaulting a player to Humanoid. No species feature sets it, so in combat Hold Person (2024: 'Choose a Humanoid') holds a Forsaken/Mechagnome/Dracthyr player and Turn Undead skips a Forsaken. Fix: set creature_type on one trait per species (e.g. a species-level trait) or give the species a creature type the gate reads. Strict xfail: tests/content/species/test_species.py::TestWarcraftCreatureType::test_non_humanoid_species_declare_their_type (asserts the character's features declare exactly that type).
 

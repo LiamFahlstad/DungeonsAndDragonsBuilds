@@ -13,10 +13,11 @@ from content.classes.subclasses_2024.paladin_genies import (
     PaladinGeniesCustomStarterClassArgs,
 )
 from rules.abilities import Ability, Skill
-from content.features.character_feats import backgrounds, origin_feats
-from content.features.combat_features import fighting_styles
+from content import backgrounds
+from content.feats import origin_feats
+from content.feats import fighting_styles
 from content.items import weapons
-from content.features.species_features.dragonborn_features import DragonColor
+from content.species.dragonborn import DragonColor
 from content.species import dragonborn
 from engine.character.ability_scores import StandardArrayAbilityScores
 from content.spells import spell_classes as Spells

@@ -378,7 +378,7 @@ combat_modifiers, attacks_per_attack_action and aura (engine/features/feature.py
 - **Status:** fixed · 2026-12-04 · uncommitted
 - **Kind:** string-for-name
 - **Area:** character-engine-dev
-- **Where:** `content/features/character_feats/origin_feats.py:330`, `content/features/character_feats/general_feats.py:3500`, `content/features/character_feats/epic_boon.py:402`
+- **Where:** `content/feats/origin_feats.py:330`, `content/feats/general_feats.py:3500`, `content/feats/epic_boons.py:402`
 
 Feats that let a player choose a spell (Magic Initiate and its per-class subclasses, Aberrant Dragonmark-style feats, Epic Boon of Spell Recall, ...) take spell: str / cantrip_1: str and check or convert by hand (_resolve_spell_enum, 'in list(Enum)'). Fragile: pyright can't check a build's pick, and the Character Creator shows a free-text box (EditorKind.STR). Fix, as done for Fey Touched and Shadow Touched (getattr-cleanup-plan R3): type the parameter as the StrEnum(s) it allows (a module alias like FeyTouchedSpell = DivinationLevel1Spells | EnchantmentLevel1Spells), check with isinstance, and the creator offers a dropdown. Check each feat's builds still pass enum members first.
 

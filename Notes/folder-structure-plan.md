@@ -633,8 +633,8 @@ of commits, against this plan.
 - [x] Step 5. `engine/` (2026-12-20)
 - [ ] Step 6. `content/`
   - [x] 6a The folder rename and the small moves (2026-12-20)
-  - [ ] 6b Feats
-  - [ ] 6c Species
+  - [x] 6b Feats (2026-12-20)
+  - [x] 6c Species (2026-12-20)
   - [ ] 6d Classes
   - [ ] 6e Monsters
   - [ ] 6f Generators and text files
@@ -855,3 +855,13 @@ out (Step 0).
     by the tool; where it was code (three tests and the usage-tags script
     built paths from it, so they would have scanned nothing) and in
     comments, it now says `content`.
+15. **Steps 6b and 6c as built** (2026-12-20), one commit, since the build
+    files import both. Feats are `content/feats/` (`origin_feats.py`,
+    `general_feats.py`, `epic_boons.py`, `fighting_styles.py`) and
+    `content/backgrounds.py`. Each species module holds its traits now, the
+    traits first and the builder after. A build that imported both
+    `goliath` and `goliath_features` keeps the one import (the tool learned
+    that a name already bound to the merged module isn't a conflict, and to
+    merge in place: the species file stays, its features file goes). The
+    creator's registry finds the feats in `content/feats/` and each species'
+    traits in its module, for the build-file codegen.

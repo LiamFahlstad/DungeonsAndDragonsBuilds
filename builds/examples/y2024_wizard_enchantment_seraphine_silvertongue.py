@@ -40,12 +40,8 @@ from content.classes.subclasses_2024.wizard_enchanter import (
     WizardEnchanterLevel17,
 )
 from rules.abilities import Ability, Skill
-from content.features.character_feats import (
-    backgrounds,
-    epic_boon,
-    general_feats,
-    origin_feats,
-)
+from content import backgrounds
+from content.feats import epic_boons, general_feats, origin_feats
 from content.items import weapons
 from content.species import elf
 from engine.character.ability_scores import StandardArrayAbilityScores
@@ -171,7 +167,7 @@ def get_starter_class_builder():
                     spell=Spells.Foresight,
                 ),
                 19: WizardLevel19(
-                    epic_boon=epic_boon.DummyEpicBoon(),
+                    epic_boon=epic_boons.DummyEpicBoon(),
                     spell=Spells.Wish,
                 ),
                 20: WizardLevel20(

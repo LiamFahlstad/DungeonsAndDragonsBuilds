@@ -33,12 +33,8 @@ from content.classes.subclasses_2024.barbarian_path_of_the_spiritual_guardian im
     BarbarianSpiritualGuardianLevel14,
 )
 from rules.abilities import Ability, Skill
-from content.features.character_feats import (
-    backgrounds,
-    epic_boon,
-    general_feats,
-    origin_feats,
-)
+from content import backgrounds
+from content.feats import epic_boons, general_feats, origin_feats
 from content.items import weapons
 from content.species import dwarf
 from engine.character.ability_scores import StandardArrayAbilityScores
@@ -124,7 +120,7 @@ def get_starter_class_builder():
                 17: BarbarianLevel17(),
                 18: BarbarianLevel18(),
                 19: BarbarianLevel19(
-                    epic_boon=epic_boon.DummyEpicBoon(),
+                    epic_boon=epic_boons.DummyEpicBoon(),
                 ),
                 20: BarbarianLevel20(),
             },

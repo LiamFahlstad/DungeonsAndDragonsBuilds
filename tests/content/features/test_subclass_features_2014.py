@@ -74,7 +74,7 @@ from content.features.subclass_features_2014.wizard import (
     wizard_order_of_scribes_features,
 )
 from content.classes.subclasses_2014.bard_swords import BardSwordsLevel3
-from content.features.combat_features import fighting_styles
+from content.feats import fighting_styles
 from content.features.subclass_features_2014.barbarian import (
     barbarian_path_of_the_storm_herald_features,
 )

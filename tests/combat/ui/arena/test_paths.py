@@ -10,7 +10,7 @@ from combat.definitions import ActionCost
 from builds.characters.y2024_paladin_devotion_edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
-from content.features.character_feats.general_feats import PolearmMaster
+from content.feats.general_feats import PolearmMaster
 from content.items.weapons.simple_melee import Spear
 from combat.arena.arena import POSITION_KEY
 from combat.arena.geometry import Cell

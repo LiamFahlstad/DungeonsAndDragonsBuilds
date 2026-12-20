@@ -10,7 +10,8 @@ from content.classes.subclasses_2024.druid_moon import (
     DruidMoonCustomStarterClassArgs,
     DruidMoonLevel3,
 )
-from content.features.character_feats import backgrounds, origin_feats
+from content import backgrounds
+from content.feats import origin_feats
 from content.items import armor, gear, weapons
 from content.species import halfling
 from content.tool_proficiencies import CartographersTools

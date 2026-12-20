@@ -13,8 +13,9 @@ from content.classes.subclasses_2024.paladin_ancients import (
     PaladinAncientsCustomStarterClassArgs,
 )
 from rules.abilities import Ability, Skill
-from content.features.character_feats import backgrounds, origin_feats
-from content.features.combat_features import fighting_styles
+from content import backgrounds
+from content.feats import origin_feats
+from content.feats import fighting_styles
 from content.items import weapons
 from content.species import elf
 from content.species.elf import ElvenLineage

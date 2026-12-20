@@ -12,7 +12,8 @@ from content.classes.subclasses_2024.rogue_arcane_trickster import (
     RogueArcaneTricksterLevel3,
     RogueArcaneTricksterLevel4,
 )
-from content.features.character_feats import backgrounds, general_feats, origin_feats
+from content import backgrounds
+from content.feats import general_feats, origin_feats
 from content.items import armor, gear, weapons
 from content.items.weapons.martial_melee import Scimitar, Shortsword
 from content.items.weapons.ranged import HandCrossbow

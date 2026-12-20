@@ -7,8 +7,8 @@ from content.classes.base_classes import class_builder
 from engine.character.grants import Grants
 from rules.classes import CharacterClass
 from rules.abilities import Skill
-from content.features.character_feats import epic_boon as epic_boons, general_feats
-from content.features.combat_features import fighting_styles
+from content.feats import epic_boons, general_feats
+from content.feats import fighting_styles
 from content.items import armor, weapons, packs
 from content.features.class_features.paladin import paladin_features
 from engine.character.character_sources import SpellSource

@@ -36,13 +36,9 @@ from content.classes.subclasses_2014.fighter_cavalier import (
     FighterCavalierLevel18,
 )
 from rules.abilities import Ability, Skill
-from content.features.character_feats import (
-    backgrounds,
-    epic_boon,
-    general_feats,
-    origin_feats,
-)
-from content.features.combat_features import fighting_styles
+from content import backgrounds
+from content.feats import epic_boons, general_feats, origin_feats
+from content.feats import fighting_styles
 from content.items import armor, weapons
 from content.species import human
 from engine.character.ability_scores import StandardArrayAbilityScores
@@ -146,7 +142,7 @@ def get_starter_class_builder():
                 17: FighterLevel17(),
                 18: FighterLevel18(),
                 19: FighterLevel19(
-                    epic_boon=epic_boon.DummyEpicBoon(),
+                    epic_boon=epic_boons.DummyEpicBoon(),
                 ),
                 20: FighterLevel20(),
             },

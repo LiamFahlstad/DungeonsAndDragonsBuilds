@@ -30,19 +30,16 @@ ensure_repo_on_path()
 import content.classes.base_classes as BaseClasses  # noqa: E402
 import content.classes.subclasses_2014 as SubClasses2014  # noqa: E402
 import content.classes.subclasses_2024 as SubClasses2024  # noqa: E402
+import content.feats as Feats  # noqa: E402
 import content.features as Features  # noqa: E402
 import content.features.class_features as ClassFeatures  # noqa: E402
 import content.features.subclass_features as SubClassFeatures  # noqa: E402
 import content.species as Species  # noqa: E402
 from content.classes.base_classes import class_builder  # noqa: E402
-from content.features.character_feats import (
-    backgrounds,
-    epic_boon,
-    general_feats,
-    origin_feats,
-)
+from content import backgrounds  # noqa: E402
+from content.feats import epic_boons, general_feats, origin_feats  # noqa: E402
 from content.features.class_features import spell_slots  # noqa: E402
-from content.invocations import definitions as InvocationDefinitions
+from content.invocations import definitions as InvocationDefinitions  # noqa: E402
 from content.items import armor, gear, weapons  # noqa: E402
 from content.spells import spell_classes  # noqa: E402
 from content import tool_proficiencies  # noqa: E402
@@ -564,7 +561,7 @@ class Registry:
         # the one the tool proficiency picker writes (Proficiencies.ThievesTools()).
         for module in (
             backgrounds,
-            epic_boon,
+            epic_boons,
             general_feats,
             origin_feats,
             armor,
@@ -578,12 +575,14 @@ class Registry:
 
         add_classes_of(ability_scores)
 
+        # A species module holds its traits too, e.g. goliath.StonesEndurance().
         for info in self.species().values():
             mapping[info.module_name] = import_of(info.module)
+            add_classes_of(info.module, keep_first=True)
 
         # Feature modules referenced inside expressions, e.g.
-        # FightingStyles.Defense(), Maneuvers.PrecisionAttack(), GoliathFeatures.
-        for module in _modules_under(Features):
+        # fighting_styles.Defense(), maneuvers.PrecisionAttack().
+        for module in _modules_under(Feats) + _modules_under(Features):
             mapping.setdefault(module_name(module), import_of(module))
             add_classes_of(module, keep_first=True)
 

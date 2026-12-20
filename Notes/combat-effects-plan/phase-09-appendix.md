@@ -41,17 +41,17 @@ Read from their text, extensions with no row, or both (A.3, A.4).
 | 8 | Aura of Protection | [ClassFeatures/Paladin/PaladinFeatures.py](../../content/features/class_features/paladin/paladin_features.py) |
 | 8 | Stunning Strike | [ClassFeatures/Monk/MonkFeatures.py](../../content/features/class_features/monk/monk_features.py) |
 | 8 | Two Extra Attacks | [ClassFeatures/Fighter/FighterFeatures.py](../../content/features/class_features/fighter/fighter_features.py) |
-| 7 | Breath Weapon | [SpeciesFeatures/DragonbornFeatures.py](../../content/features/species_features/dragonborn_features.py) |
+| 7 | Breath Weapon | [SpeciesFeatures/DragonbornFeatures.py](../../content/species/dragonborn.py) |
 | 7 | Evasion | [ClassFeatures/Monk/MonkFeatures.py](../../content/features/class_features/monk/monk_features.py), [ClassFeatures/Rogue/RogueFeatures.py](../../content/features/class_features/rogue/rogue_features.py) |
-| 7 | Great Weapon Master | [CharacterFeats/GeneralFeats.py](../../content/features/character_feats/general_feats.py) |
+| 7 | Great Weapon Master | [CharacterFeats/GeneralFeats.py](../../content/feats/general_feats.py) |
 | 7 | Reckless Attack | [ClassFeatures/Barbarian/BarbarianFeatures.py](../../content/features/class_features/barbarian/barbarian_features.py) |
-| 7 | Sharpshooter | [CharacterFeats/GeneralFeats.py](../../content/features/character_feats/general_feats.py) |
+| 7 | Sharpshooter | [CharacterFeats/GeneralFeats.py](../../content/feats/general_feats.py) |
 | 7 | Superiority Dice | [SubClassFeatures/Fighter/FighterBattleMasterFeatures.py](../../content/features/subclass_features/fighter/fighter_battle_master_features.py) |
 | 7 | Uncanny Dodge | [ClassFeatures/Rogue/RogueFeatures.py](../../content/features/class_features/rogue/rogue_features.py) |
 | 6 | Aura of Courage | [ClassFeatures/Paladin/PaladinFeatures.py](../../content/features/class_features/paladin/paladin_features.py) |
 | 6 | Bladesong | [SubClassFeatures/Wizard/WizardBladesingerFeatures.py](../../content/features/subclass_features/wizard/wizard_bladesinger_features.py) |
 | 6 | Brutal Strike | [ClassFeatures/Barbarian/BarbarianFeatures.py](../../content/features/class_features/barbarian/barbarian_features.py) |
-| 6 | Celestial Revelation | [SpeciesFeatures/AasimarFeatures.py](../../content/features/species_features/aasimar_features.py) |
+| 6 | Celestial Revelation | [SpeciesFeatures/AasimarFeatures.py](../../content/species/aasimar.py) |
 | 6 | Colossus Slayer | [SubClassFeatures/Ranger/RangerHunterFeatures.py](../../content/features/subclass_features/ranger/ranger_hunter_features.py) |
 | 6 | Cunning Strike | [ClassFeatures/Rogue/RogueFeatures.py](../../content/features/class_features/rogue/rogue_features.py) |
 | 6 | Cutting Words | [SubClassFeatures/Bard/BardLoreFeatures.py](../../content/features/subclass_features/bard/bard_lore_features.py) |
@@ -80,13 +80,13 @@ text. About 70 of them only need `[]` (9.16, item 1).
 - [ClassFeatures/Paladin/PaladinFeatures.py](../../content/features/class_features/paladin/paladin_features.py): Extra Attack (9), Aura of Protection (8), Radiant Strikes (6), Faithful Steed (3)
 - [ClassFeatures/Ranger/RangerFeatures.py](../../content/features/class_features/ranger/ranger_features.py): Extra Attack (9), Nature's Veil (4), Feral Senses (3), Roving (2), Tireless (1)
 - [SubClassFeatures2014/Bard/BardSwordsFeatures.py](../../content/features/subclass_features_2014/bard/bard_swords_features.py): Extra Attack (9), Blade Flourish (5), Bonus Proficiencies (2)
-- [CharacterFeats/GeneralFeats.py](../../content/features/character_feats/general_feats.py): Great Weapon Master (7), Sharpshooter (7), Dual Wielder (4), Mage Slayer (4), Mounted Combatant (3), Durable (2), Observant (2)
+- [CharacterFeats/GeneralFeats.py](../../content/feats/general_feats.py): Great Weapon Master (7), Sharpshooter (7), Dual Wielder (4), Mage Slayer (4), Mounted Combatant (3), Durable (2), Observant (2)
 - [ClassFeatures/Rogue/RogueFeatures.py](../../content/features/class_features/rogue/rogue_features.py): Evasion (7), Uncanny Dodge (7), Reliable Talent (1)
-- [SpeciesFeatures/DragonbornFeatures.py](../../content/features/species_features/dragonborn_features.py): Breath Weapon (7), Draconic Flight (4)
+- [SpeciesFeatures/DragonbornFeatures.py](../../content/species/dragonborn.py): Breath Weapon (7), Draconic Flight (4)
 - [SubClassFeatures/Fighter/FighterBattleMasterFeatures.py](../../content/features/subclass_features/fighter/fighter_battle_master_features.py): Superiority Dice (7), Student of War (3)
 - [ClassFeatures/Cleric/ClericFeatures.py](../../content/features/class_features/cleric/cleric_features.py): Divine Strike (6), Potent Spellcasting (5), Divine Order: Thaumaturge (4), Divine Intervention (2)
 - [ClassFeatures/Druid/DruidFeatures.py](../../content/features/class_features/druid/druid_features.py): Primal Strike (6), Potent Spellcasting (5)
-- [SpeciesFeatures/AasimarFeatures.py](../../content/features/species_features/aasimar_features.py): Celestial Revelation (6), Healing Hands (5), Light Bearer (3)
+- [SpeciesFeatures/AasimarFeatures.py](../../content/species/aasimar.py): Celestial Revelation (6), Healing Hands (5), Light Bearer (3)
 - [SubClassFeatures/Druid/DruidStarsFeatures.py](../../content/features/subclass_features/druid/druid_stars_features.py): Starry Form (6), Star Map (3)
 - [SubClassFeatures/Fighter/FighterChampionFeatures.py](../../content/features/subclass_features/fighter/fighter_champion_features.py): Improved Critical (6), Remarkable Athlete (4)
 - [SubClassFeatures/Monk/MonkOpenHandFeatures.py](../../content/features/subclass_features/monk/monk_open_hand_features.py): Open Hand Technique (6), Quivering Palm (5), Wholeness of Body (5), Fleet Step (3)
@@ -95,7 +95,7 @@ text. About 70 of them only need `[]` (9.16, item 1).
 - [SubClassFeatures/Ranger/RangerHunterFeatures.py](../../content/features/subclass_features/ranger/ranger_hunter_features.py): Colossus Slayer (6), Hunter's Lore (2)
 - [SubClassFeatures/Wizard/WizardBladesingerFeatures.py](../../content/features/subclass_features/wizard/wizard_bladesinger_features.py): Bladesong (6)
 - [SubClassFeatures/Wizard/WizardDivinerFeatures.py](../../content/features/subclass_features/wizard/wizard_diviner_features.py): Portent (6), Divination Savant (2)
-- [CharacterFeats/OriginFeats.py](../../content/features/character_feats/origin_feats.py): Lucky (5), Healer (4), Savage Attacker (4), Musician (2)
+- [CharacterFeats/OriginFeats.py](../../content/feats/origin_feats.py): Lucky (5), Healer (4), Savage Attacker (4), Musician (2)
 - [ClassFeatures/Sorcerer/SorcererFeatures.py](../../content/features/class_features/sorcerer/sorcerer_features.py): Font of Magic (5), Innate Sorcery (5), Metamagic (5), Spellcasting (2)
 - [SubClassFeatures/Barbarian/BarbarianPathOfTheElementsFeatures.py](../../content/features/subclass_features/barbarian/barbarian_path_of_the_elements_features.py): Raging Elements (5), Primordial Bond (4), Echo of the Elements (3)
 - [SubClassFeatures/Barbarian/BarbarianPathOfTheSpiritualGuardianFeatures.py](../../content/features/subclass_features/barbarian/barbarian_path_of_the_spiritual_guardian_features.py): Spirits' Fury (5), Consult the Spirits (2)
@@ -167,7 +167,7 @@ text. About 70 of them only need `[]` (9.16, item 1).
 - [SubClassFeatures2014/Wizard/WizardChronurgyFeatures.py](../../content/features/subclass_features_2014/wizard/wizard_chronurgy_features.py): Momentary Stasis (5), Arcane Abeyance (3), Chronal Shift (3), Convergent Future (3), Temporal Awareness (3)
 - [SubClassFeatures2014/Wizard/WizardGraviturgyFeatures.py](../../content/features/subclass_features_2014/wizard/wizard_graviturgy_features.py): Adjust Density (5), Event Horizon (5), Gravity Well (5), Violent Attraction (5)
 - [ClassFeatures/Bard/BardFeatures.py](../../content/features/class_features/bard/bard_features.py): Countercharm (4), Magical Secrets (2), Words of Creation (2)
-- [SpeciesFeatures/ElfFeatures.py](../../content/features/species_features/elf_features.py): Fey Ancestry (4), Trance (2)
+- [SpeciesFeatures/ElfFeatures.py](../../content/species/elf.py): Fey Ancestry (4), Trance (2)
 - [SubClassFeatures/Fighter/FighterBanneretFeatures.py](../../content/features/subclass_features/fighter/fighter_banneret_features.py): Group Recovery (4), Knightly Envoy (2)
 - [SubClassFeatures/Paladin/PaladinGeniesFeatures.py](../../content/features/subclass_features/paladin/paladin_genies_features.py): Genie's Splendor (4)
 - [SubClassFeatures/Paladin/PaladinHolyFeatures.py](../../content/features/subclass_features/paladin/paladin_holy_features.py): Holy Deliverance (4)
@@ -182,15 +182,15 @@ text. About 70 of them only need `[]` (9.16, item 1).
 - [SubClassFeatures2014/Druid/DruidShepherdFeatures.py](../../content/features/subclass_features_2014/druid/druid_shepherd_features.py): Faithful Summons (4), Mighty Summoner (4), Spirit Totem (4), Speech of the Woods (2)
 - [SubClassFeatures2014/Sorcerer/SorcererDivineSoulFeatures.py](../../content/features/subclass_features_2014/sorcerer/sorcerer_divine_soul_features.py): Empowered Healing (4), Favored by the Gods (4), Unearthly Recovery (4), Angelic Form (2)
 - [SubClassFeatures2014/Warlock/WarlockTheUndyingFeatures.py](../../content/features/subclass_features_2014/warlock/warlock_the_undying_features.py): Among the Dead (4), Defy Death (4), Indestructible Life (4), Expanded Spell List (2), Undying Nature (2)
-- [CharacterFeats/EpicBoon.py](../../content/features/character_feats/epic_boon.py): Epic Boon (3)
-- [SpeciesFeatures/GnomeFeatures.py](../../content/features/species_features/gnome_features.py): Forest Gnome Speak with Animals (3), Rock Gnome Prestidigitation (3)
+- [CharacterFeats/EpicBoon.py](../../content/feats/epic_boons.py): Epic Boon (3)
+- [SpeciesFeatures/GnomeFeatures.py](../../content/species/gnome.py): Forest Gnome Speak with Animals (3), Rock Gnome Prestidigitation (3)
 - [SubClassFeatures/Artificer/ArtificerBattleSmithFeatures.py](../../content/features/subclass_features/artificer/artificer_battle_smith_features.py): Battle Ready (3), Battle Smith spells (3), Steel Defender (3), Tools of the Trade (2)
 - [SubClassFeatures/Ranger/RangerBeastMasterFeatures.py](../../content/features/subclass_features/ranger/ranger_beast_master_features.py): Primal Companion (3)
 - [SubClassFeatures2014/Bard/BardCreationFeatures.py](../../content/features/subclass_features_2014/bard/bard_creation_features.py): Animating Performance (3), Performance of Creation (2)
 - [ClassFeatures/Warlock/WarlockFeatures.py](../../content/features/class_features/warlock/warlock_features.py): Contact Patron (2), Mystic Arcanum (2), Replacing Cantrips and Spells (2), Replacing Eldritch Invocations (2), Magical Cunning (1), Regaining Spell Slots (1)
 - [ClassFeatures/Wizard/WizardFeatures.py](../../content/features/class_features/wizard/wizard_features.py): Memorize Spell (2), Ritual Adept (2), Signature Spells (2), Spell Mastery (2), Arcane Recovery (1)
-- [SpeciesFeatures/OrcFeatures.py](../../content/features/species_features/orc_features.py): Darkvision (2)
-- [SpeciesFeatures/WarForgedFeatures.py](../../content/features/species_features/war_forged_features.py): Sentry's Rest (2), Tireless (1)
+- [SpeciesFeatures/OrcFeatures.py](../../content/species/orc.py): Darkvision (2)
+- [SpeciesFeatures/WarForgedFeatures.py](../../content/species/warforged.py): Sentry's Rest (2), Tireless (1)
 - [SubClassFeatures/Bard/BardLoreFeatures.py](../../content/features/subclass_features/bard/bard_lore_features.py): Magical Discoveries (2)
 - [SubClassFeatures/Cleric/ClericArcanaFeatures.py](../../content/features/subclass_features/cleric/cleric_arcana_features.py): Dispelling Recovery (2)
 - [SubClassFeatures/Sorcerer/SorcererDraconicFeatures.py](../../content/features/subclass_features/sorcerer/sorcerer_draconic_features.py): Draconic Spells (2)
@@ -359,7 +359,7 @@ The `triggers` check would fail for these if a party had them.
 - [SubClassFeatures2014/Warlock/WarlockHexbladeFeatures.py](../../content/features/subclass_features_2014/warlock/warlock_hexblade_features.py): Accursed Specter (5), Master of Hexes (5), Armor of Hexes (4)
 - [SubClassFeatures2014/Warlock/WarlockTheGenieFeatures.py](../../content/features/subclass_features_2014/warlock/warlock_the_genie_features.py): Genie's Vessel (5)
 - [SubClassFeatures2014/Wizard/WizardGraviturgyFeatures.py](../../content/features/subclass_features_2014/wizard/wizard_graviturgy_features.py): Event Horizon (5), Gravity Well (5), Violent Attraction (5)
-- [CharacterFeats/OriginFeats.py](../../content/features/character_feats/origin_feats.py): Savage Attacker (4)
+- [CharacterFeats/OriginFeats.py](../../content/feats/origin_feats.py): Savage Attacker (4)
 - [ClassFeatures/Bard/BardFeatures.py](../../content/features/class_features/bard/bard_features.py): Countercharm (4)
 - [ClassFeatures/Fighter/FighterFeatures.py](../../content/features/class_features/fighter/fighter_features.py): Studied Attacks (4), Tactical Master (4), Tactical Mind (3), Tactical Shift (3)
 - [SubClassFeatures/Fighter/FighterBanneretFeatures.py](../../content/features/subclass_features/fighter/fighter_banneret_features.py): Group Recovery (4), Shared Resilience (4), Team Tactics (4), Rallying Surge (3)

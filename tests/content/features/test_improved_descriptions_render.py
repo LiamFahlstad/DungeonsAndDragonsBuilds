@@ -27,7 +27,7 @@ FEAT_MODULES = tuple(
     for path in sorted(FEATURES_ROOT.rglob("*.py"))
     if "FeatureGeneration" not in path.parts and path.name != "__init__.py"
 )
-STYLE_MODULE = "content.features.combat_features.fighting_styles"
+STYLE_MODULE = "content.feats.fighting_styles"
 
 
 def _defined_in(module_name, base):

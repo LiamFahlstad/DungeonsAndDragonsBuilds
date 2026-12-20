@@ -23,7 +23,7 @@ from builds.test_characters.spell_slot_test_wizard3_warlock3 import (
 from builds.test_characters.spell_slot_test_wizard5 import (
     SpellSlotTestWizard5CharacterBuilder,
 )
-from content.features.combat_features import fighting_styles
+from content.feats import fighting_styles
 from content.items import gear, weapons
 from rules.abilities import Ability, Skill
 from rules.classes import CharacterClass

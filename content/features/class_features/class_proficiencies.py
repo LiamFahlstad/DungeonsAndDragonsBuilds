@@ -11,7 +11,7 @@ CLASS_SKILL_CHOICES and the saving-throw table below are the class-invariant
 facts every build draws on: which skills a class may choose from, how many,
 and which two abilities it saves with. ClassSkillChoice is the feature that
 records a build's actual pick from that pool, validated the way the
-background skill choice is (content.features.character_feats.backgrounds).
+background skill choice is (content.backgrounds).
 
 All of these are bookkeeping features: they record grants on the stat block
 and have no card of their own - the sheet lists proficiencies and saving

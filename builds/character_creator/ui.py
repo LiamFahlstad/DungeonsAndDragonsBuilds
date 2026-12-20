@@ -1701,7 +1701,7 @@ class CreatorApp(QMainWindow):
 
         origin_box = QGroupBox("Origin feat")
         origin_layout = QVBoxLayout(origin_box)
-        from content.features.character_feats import origin_feats
+        from content.feats import origin_feats
 
         self.origin_feat = ClassPickerEditor(
             origin_feats.OriginFeat, context=self._context()

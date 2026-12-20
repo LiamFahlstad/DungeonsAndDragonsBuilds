@@ -8,7 +8,8 @@ from engine.character.character_sources import CharacterSources
 from engine.character.grants import Grants
 from rules.classes import CharacterClass
 from rules.abilities import Skill
-from content.features.character_feats import backgrounds, origin_feats
+from content import backgrounds
+from content.feats import origin_feats
 from content.items import (
     armor as armor_types,
     weapons as weapon_types,

@@ -29,8 +29,9 @@ from content.classes.subclasses_2014.druid_circle_of_wildfire import (
 )
 from combat.monsters.cr_1.monsters import BrownBear, DireWolf, GiantSpider, Tiger
 from rules.abilities import Ability, Skill
-from content.features.character_feats import backgrounds, general_feats, origin_feats
-from content.features.character_feats import origin_feats as SpeciesOriginFeats
+from content import backgrounds
+from content.feats import general_feats, origin_feats
+from content.feats import origin_feats as SpeciesOriginFeats
 from content.species import human
 from engine.character.ability_scores import StandardArrayAbilityScores
 from content.tool_proficiencies import HerbalismKit

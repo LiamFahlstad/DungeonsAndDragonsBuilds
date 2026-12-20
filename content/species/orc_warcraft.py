@@ -1,5 +1,5 @@
 from rules.sourcebooks import Sourcebook
-from content.features.species_features import orc_features
+from content.species import orc
 from content.species.species_builder import SpeciesBuilder, SpeciesGrants
 
 
@@ -14,9 +14,9 @@ class OrcWarcraftSpeciesBuilder(SpeciesBuilder):
         )
 
     def _grant(self, data: SpeciesGrants) -> None:
-        data.base_speed = orc_features.SPEED  # Given by your species
-        data.size = orc_features.SIZE  # Given by your species
+        data.base_speed = orc.SPEED  # Given by your species
+        data.size = orc.SIZE  # Given by your species
 
-        data.add_feature(orc_features.Darkvision())
-        data.add_feature(orc_features.AdrenalineRush())
-        data.add_feature(orc_features.RelentlessEndurance())
+        data.add_feature(orc.Darkvision())
+        data.add_feature(orc.AdrenalineRush())
+        data.add_feature(orc.RelentlessEndurance())

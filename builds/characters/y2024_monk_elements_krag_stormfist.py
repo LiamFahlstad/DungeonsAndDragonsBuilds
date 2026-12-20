@@ -7,8 +7,8 @@ from content.classes.subclasses_2024.monk_elements import (
     MonkElementsLevel3,
 )
 from rules.abilities import Ability, Skill
-from content.features.character_feats import backgrounds, origin_feats
-from content.features.species_features import goliath_features
+from content import backgrounds
+from content.feats import origin_feats
 from content.species import goliath
 from engine.character.ability_scores import StandardArrayAbilityScores
 from content.tool_proficiencies import Drum
@@ -73,6 +73,6 @@ class Y2024MonkElementsKragStormfistCharacterBuilder(CharacterBuilder):
             name="Krag Stormfist",
             starter_class_builder=get_starter_class_builder(),
             species_builder=goliath.GoliathSpeciesBuilder(
-                giant_ancestry_type=goliath_features.GiantAncestryType.STONE_GIANT,
+                giant_ancestry_type=goliath.GiantAncestryType.STONE_GIANT,
             ),
         )

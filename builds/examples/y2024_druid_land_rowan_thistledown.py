@@ -49,12 +49,8 @@ from combat.monsters.cr_0.monsters import (
 from combat.monsters.cr_1.monsters import GiantOctopus, GiantSpider
 from rules.abilities import Ability, Skill
 from rules.classes import DruidLandType
-from content.features.character_feats import (
-    backgrounds,
-    epic_boon,
-    general_feats,
-    origin_feats,
-)
+from content import backgrounds
+from content.feats import epic_boons, general_feats, origin_feats
 from content.features.class_features.druid import druid_features
 from content.items import armor, gear
 from content.species import human
@@ -226,7 +222,7 @@ def get_starter_class_builder():
                     # NOTE: "Boon of Recovery" isn't implemented in this codebase (only
                     # DummyEpicBoon exists as a placeholder), so the +1 CON at level 19
                     # from the source build isn't mechanically represented here.
-                    epic_boon=epic_boon.DummyEpicBoon(),
+                    epic_boon=epic_boons.DummyEpicBoon(),
                     spell=Spells.PassWithoutTrace,
                 ),
                 20: DruidLevel20(

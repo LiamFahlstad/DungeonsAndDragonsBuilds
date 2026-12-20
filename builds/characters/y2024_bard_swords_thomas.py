@@ -17,8 +17,9 @@ from content.classes.subclasses_2014.bard_swords import (
     BardSwordsCustomStarterClassArgs,
     BardSwordsLevel3,
 )
-from content.features.character_feats import backgrounds, origin_feats
-from content.features.combat_features import fighting_styles
+from content import backgrounds
+from content.feats import origin_feats
+from content.feats import fighting_styles
 from content.items import armor, weapons
 from content.species import human
 from content.tool_proficiencies import Lute

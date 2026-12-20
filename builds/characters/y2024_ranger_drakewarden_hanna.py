@@ -10,8 +10,9 @@ from content.classes.subclasses_2014.ranger_drakewarden import (
     RangerDrakewardenCustomStarterClassArgs,
     RangerDrakewardenLevel3,
 )
-from content.features.character_feats import backgrounds, origin_feats
-from content.features.combat_features import fighting_styles
+from content import backgrounds
+from content.feats import origin_feats
+from content.feats import fighting_styles
 from content.items import armor, gear, weapons
 from content.species import human
 from rules.abilities import Ability, Skill

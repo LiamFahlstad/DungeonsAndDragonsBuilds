@@ -38,13 +38,9 @@ from content.classes.subclasses_2024.ranger_demon_hunter import (
     RangerDemonHunterLevel18,
 )
 from rules.abilities import Ability, Skill
-from content.features.character_feats import (
-    backgrounds,
-    epic_boon,
-    general_feats,
-    origin_feats,
-)
-from content.features.combat_features import fighting_styles
+from content import backgrounds
+from content.feats import epic_boons, general_feats, origin_feats
+from content.feats import fighting_styles
 from content.features.subclass_features.ranger.ranger_demon_hunter_features import (
     DemonHunterSpecialization,
 )
@@ -163,7 +159,7 @@ def get_starter_class_builder():
                 ),
                 18: RangerLevel18(),
                 19: RangerLevel19(
-                    epic_boon=epic_boon.DummyEpicBoon(),
+                    epic_boon=epic_boons.DummyEpicBoon(),
                     spell=Spells.TreeStride,
                 ),
                 20: RangerLevel20(),

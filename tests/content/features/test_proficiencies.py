@@ -17,7 +17,7 @@ from content.classes.base_classes.class_builder import (
     BaseClassLevelFeatures,
     MulticlassBuilder,
 )
-from content.features.character_feats import general_feats
+from content.feats import general_feats
 from content.features.class_features.class_proficiencies import (
     ClassProficiencies,
     MulticlassProficiencies,

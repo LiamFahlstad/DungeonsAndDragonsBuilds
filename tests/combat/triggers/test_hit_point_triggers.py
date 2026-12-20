@@ -41,7 +41,7 @@ from builds.characters.y2024_warlock_archfey_wrenna_thornpact import (
     Y2024WarlockArchfeyWrennaThornpactCharacterBuilder as Wrenna,
 )
 from content.features.class_features.barbarian.barbarian_features import RelentlessRage
-from content.features.species_features.orc_features import RelentlessEndurance
+from content.species.orc import RelentlessEndurance
 from content.features.subclass_features.warlock.warlock_fiend_features import (
     DarkOnesBlessing,
 )

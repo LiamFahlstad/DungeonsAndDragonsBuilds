@@ -13,7 +13,8 @@ from content.classes.subclasses_2024.artificer_battle_smith import (
     ArtificerBattleSmithLevel3,
 )
 from rules.abilities import Ability, Skill
-from content.features.character_feats import backgrounds, origin_feats
+from content import backgrounds
+from content.feats import origin_feats
 from content.items import armor, weapons
 from content.species import dwarf
 from engine.character.ability_scores import StandardArrayAbilityScores

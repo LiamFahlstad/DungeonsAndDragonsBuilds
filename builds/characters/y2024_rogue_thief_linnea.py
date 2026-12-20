@@ -27,7 +27,8 @@ from content.classes.subclasses_2024.rogue_thief import (
     RogueThiefCustomStarterClassArgs,
     RogueThiefLevel3,
 )
-from content.features.character_feats import backgrounds, origin_feats
+from content import backgrounds
+from content.feats import origin_feats
 from content.items import armor, gear, weapons
 from content.species import human
 from rules.abilities import Ability, Skill

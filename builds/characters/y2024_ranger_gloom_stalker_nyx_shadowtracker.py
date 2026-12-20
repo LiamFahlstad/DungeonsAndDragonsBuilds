@@ -11,10 +11,10 @@ from content.classes.subclasses_2024.ranger_gloom_stalker import (
     RangerGloomStalkerLevel3,
 )
 from rules.abilities import Ability, Skill
-from content.features.character_feats import backgrounds, origin_feats
-from content.features.combat_features import fighting_styles
+from content import backgrounds
+from content.feats import origin_feats
+from content.feats import fighting_styles
 from content.items import weapons
-from content.features.species_features import dragonborn_features
 from content.species import dragonborn
 from engine.character.ability_scores import StandardArrayAbilityScores
 from content.spells import spell_classes as Spells
@@ -86,6 +86,6 @@ class Y2024RangerGloomStalkerNyxShadowtrackerCharacterBuilder(CharacterBuilder):
             name="Nyx Shadowtracker",
             starter_class_builder=get_starter_class_builder(),
             species_builder=dragonborn.DragonbornSpeciesBuilder(
-                dragonborn_features.DragonColor.RED
+                dragonborn.DragonColor.RED
             ),
         )

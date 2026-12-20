@@ -14,10 +14,10 @@ from content.classes.subclasses_2024.ranger_hunter import (
     RangerHunterCustomStarterClassArgs,
 )
 from rules.abilities import Ability, Skill
-from content.features.character_feats import backgrounds
-from content.features.character_feats import origin_feats
-from content.features.character_feats import origin_feats as SpeciesOriginFeats
-from content.features.combat_features import fighting_styles
+from content import backgrounds
+from content.feats import origin_feats
+from content.feats import origin_feats as SpeciesOriginFeats
+from content.feats import fighting_styles
 from content.items import weapons
 from content.species import human
 from engine.character.ability_scores import StandardArrayAbilityScores

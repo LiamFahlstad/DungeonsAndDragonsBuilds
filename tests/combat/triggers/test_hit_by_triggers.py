@@ -37,10 +37,7 @@ from PyQt6.QtWidgets import QDialog, QMessageBox
 from builds.characters.y2024_monk_elements_kivi_jatti import (
     Y2024MonkElementsKiviJattiCharacterBuilder as Kivi,
 )
-from content.features.species_features.goliath_features import (
-    GiantAncestry,
-    GiantAncestryType,
-)
+from content.species.goliath import GiantAncestry, GiantAncestryType
 from content.spells.spell_classes.level1 import HellishRebuke, Shield
 from combat.fight.attack_rolls import parse_attack_roll
 from combat.fight.picker.effect_options import effect_options

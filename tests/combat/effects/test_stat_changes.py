@@ -886,7 +886,7 @@ def _large_form_badge() -> tuple:
     from builds.characters.y2024_monk_elements_kivi_jatti import (
         Y2024MonkElementsKiviJattiCharacterBuilder as Kivi,
     )
-    from content.features.species_features.goliath_features import LargeForm
+    from content.species.goliath import LargeForm
 
     sheet = Kivi().build()
     assert LargeForm().combat_effects(sheet) == [], "Kivi is below level 5"
@@ -947,7 +947,7 @@ def test_steady_aim_sets_speed_0_until_the_end_of_the_current_turn():
 
 def test_sentinels_halt_sets_speed_0_for_the_rest_of_the_turn():
     """Halt: "the creature's Speed becomes 0 for the rest of the current turn"."""
-    from content.features.character_feats.general_feats import Sentinel
+    from content.feats.general_feats import Sentinel
     from combat_effects.combat_effect import TurnEdge, TurnOf
 
     feat = Sentinel(4, Ability.DEXTERITY)

@@ -7,7 +7,7 @@ from engine.character.grants import Grants
 from content.classes.base_classes import class_builder
 from rules.classes import CharacterClass
 from rules.abilities import Skill
-from content.features.character_feats import epic_boon as epic_boons, general_feats
+from content.feats import epic_boons, general_feats
 from content.features.class_features.artificer import artificer_features
 from content.items import armor, weapons, packs
 from engine.character.character_sources import SpellSource

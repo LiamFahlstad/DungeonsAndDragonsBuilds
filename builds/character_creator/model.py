@@ -10,12 +10,12 @@ import types
 from dataclasses import dataclass, field
 from typing import Optional
 
-from content.features.character_feats import origin_feats
+from content.feats import origin_feats
 
 
 def module_name(module: types.ModuleType) -> str:
     """The name code imports a module by: `backgrounds` for
-    content.features.character_feats.backgrounds."""
+    content.backgrounds."""
     return module.__name__.rpartition(".")[2]
 
 

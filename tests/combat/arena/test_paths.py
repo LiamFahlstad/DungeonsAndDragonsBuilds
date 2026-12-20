@@ -8,7 +8,7 @@ Reaction to make one melee attack against a creature that enters the reach
 you have with that weapon"."""
 
 from content.items.weapons.martial_melee import Glaive
-from content.features.character_feats.general_feats import PolearmMaster
+from content.feats.general_feats import PolearmMaster
 from content.items.weapons.simple_melee import Javelin, Quarterstaff, Spear
 from combat.arena.arena import ArenaSettings, position
 from combat.arena.reach import opportunity_attackers, reactive_strikers

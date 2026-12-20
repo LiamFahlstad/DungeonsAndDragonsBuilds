@@ -12,7 +12,8 @@ from content.classes.subclasses_2024.wizard_bladesinger import (
     WizardBladesingerLevel3,
 )
 from rules.abilities import Ability, Skill
-from content.features.character_feats import backgrounds, general_feats, origin_feats
+from content import backgrounds
+from content.feats import general_feats, origin_feats
 from content.items import weapons
 from content.species import elf
 from engine.character.ability_scores import StandardArrayAbilityScores

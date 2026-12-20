@@ -15,7 +15,7 @@ from builds.character_creator.model import (
     name_in_build,
 )
 from content.classes.base_classes import class_builder
-from content.features.character_feats import backgrounds
+from content import backgrounds
 from engine.character import ability_scores
 
 INDENT = "    "

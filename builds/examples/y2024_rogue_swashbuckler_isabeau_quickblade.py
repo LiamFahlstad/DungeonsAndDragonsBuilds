@@ -32,7 +32,8 @@ from content.classes.subclasses_2024.rogue_swashbuckler import (
     RogueSwashbucklerLevel17,
 )
 from rules.abilities import Ability, Skill
-from content.features.character_feats import backgrounds, general_feats, origin_feats
+from content import backgrounds
+from content.feats import general_feats, origin_feats
 from content.items import armor, weapons, gear
 from content.tool_proficiencies import ThievesTools as ThievesToolsProficiency
 from content.species import elf

@@ -20,9 +20,9 @@ from content.classes.subclasses_2024.monk_elements import (
     MonkElementsCustomStarterClassArgs,
     MonkElementsLevel3,
 )
-from content.features.character_feats import backgrounds, general_feats, origin_feats
+from content import backgrounds
+from content.feats import general_feats, origin_feats
 from content.features.class_features.monk import monk_features
-from content.features.species_features import goliath_features
 from content.items import gear, weapons
 from content.species import goliath
 from content.tool_proficiencies import Drum, NavigatorsTools
@@ -125,7 +125,7 @@ class Y2024MonkElementsKiviJattiCharacterBuilder(CharacterBuilder):
             # TODO: choose your species. Goliath is used here as a simple
             # placeholder with no extra sub-choices required.
             species_builder=goliath.GoliathSpeciesBuilder(
-                giant_ancestry_type=goliath_features.GiantAncestryType.HILL_GIANT
+                giant_ancestry_type=goliath.GiantAncestryType.HILL_GIANT
             ),
         )
         # Stonehill Armory upgrade (gifted, not purchased): no armor or

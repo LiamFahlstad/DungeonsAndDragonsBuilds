@@ -47,17 +47,11 @@ from combat_effects.standard_action_effects import (
     take_actions,
 )
 from combat_effects.standard_action import StandardAction
-from content.features.character_feats.epic_boon import BoonOfSpeed
-from content.features.character_feats.general_feats import (
-    ElusiveBrawler,
-    SpellSubterfuge,
-)
-from content.features.character_feats.origin_feats import (
-    ArcaneInfiltrator,
-    VampiresPlaything,
-)
+from content.feats.epic_boons import BoonOfSpeed
+from content.feats.general_feats import ElusiveBrawler, SpellSubterfuge
+from content.feats.origin_feats import ArcaneInfiltrator, VampiresPlaything
 from content.features.combat_features.maneuvers import EvasiveFootwork, LungingAttack
-from content.features.species_features.orc_features import AdrenalineRush
+from content.species.orc import AdrenalineRush
 from content.features.subclass_features_2014.barbarian.barbarian_path_of_the_battlerager_features import (
     BattleragerCharge,
 )

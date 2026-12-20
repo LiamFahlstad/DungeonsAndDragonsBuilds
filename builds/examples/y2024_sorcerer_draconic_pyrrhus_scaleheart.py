@@ -16,9 +16,9 @@ from content.classes.subclasses_2024.sorcerer_draconic import (
     SorcererDraconicLevel5,
 )
 from rules.abilities import Ability, Skill
-from content.features.character_feats import backgrounds, general_feats, origin_feats
+from content import backgrounds
+from content.feats import general_feats, origin_feats
 from content.items import weapons
-from content.features.species_features import dragonborn_features
 from content.species import dragonborn
 from engine.character.ability_scores import StandardArrayAbilityScores
 from content.spells import spell_classes as Spells
@@ -104,6 +104,6 @@ class Y2024SorcererDraconicPyrrhusScaleheartCharacterBuilder(CharacterBuilder):
             name="Pyrrhus Scaleheart",
             starter_class_builder=get_starter_class_builder(),
             species_builder=dragonborn.DragonbornSpeciesBuilder(
-                dragon_ancestry_color=dragonborn_features.DragonColor.RED,
+                dragon_ancestry_color=dragonborn.DragonColor.RED,
             ),
         )

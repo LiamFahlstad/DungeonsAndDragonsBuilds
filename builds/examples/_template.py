@@ -47,8 +47,9 @@ from content.classes.subclasses_2024.fighter_champion import (
     FighterChampionLevel3,
 )
 from rules.abilities import Ability, Skill
-from content.features.character_feats import backgrounds, general_feats, origin_feats
-from content.features.combat_features import fighting_styles
+from content import backgrounds
+from content.feats import general_feats, origin_feats
+from content.feats import fighting_styles
 from content.items import armor, weapons
 
 # TODO: Replace 'Dwarf' with your desired species. Available species:
@@ -90,7 +91,7 @@ def get_starter_class_builder():
     - background_ability_bonuses: Ability score increases from background (+2 to one, +1 to another)
     - background_skill_proficiencies: Two bonus skill proficiencies from background
     - add_default_equipment: True = get default class gear, False = customize with armor/weapons
-    - origin_feat: One feat at level 1 from OriginFeats.* (found in content/features/character_feats/origin_feats.py)
+    - origin_feat: One feat at level 1 from OriginFeats.* (found in content/feats/origin_feats.py)
     - armor: List of armor pieces (content/items/armor/)
     - weapons: List of weapons (content/items/weapons/)
     - base_class_level_features: Per-level features and spells (see below)
@@ -157,7 +158,7 @@ def get_starter_class_builder():
         # =====================================================================
         # origin_feat: One feat from background/origin
         # =====================================================================
-        # TODO: Choose from content/features/character_feats/origin_feats.py
+        # TODO: Choose from content/feats/origin_feats.py
         # Examples: Tough(), Alert(), GiftedLeaner(), etc.
         origin_feat=origin_feats.SavageAttacker(),
         # =====================================================================
@@ -204,7 +205,7 @@ def get_starter_class_builder():
                 3: FighterLevel3(),
                 4: FighterLevel4(
                     # Level 4 often has feat selection. If your class/level has GeneralFeats,
-                    # import from content/features/character_feats/general_feats.py
+                    # import from content/feats/general_feats.py
                     weapon_mastery=weapons.Handaxe(),
                     general_feat=general_feats.MountedCombatant(
                         character_level=4,
@@ -289,7 +290,7 @@ class YourCharacterNameCharacterBuilder(CharacterBuilder):
 # Subclasses: content/classes/subclasses_2024/
 # Species: content/species/
 # Spells: content/spells/spell_classes/ (one class per spell), lists.py (the lists)
-# Feats: content/features/character_feats/origin_feats.py, general_feats.py
+# Feats: content/feats/origin_feats.py, general_feats.py
 # Equipment: content/items/armor/, content/items/weapons/
 # Skills: content/features/class_features/class_proficiencies.py's
 #   CLASS_SKILL_CHOICES table for each class's skill pool and pick count

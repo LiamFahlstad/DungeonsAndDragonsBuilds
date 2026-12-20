@@ -20,7 +20,7 @@ import random
 
 import pytest
 
-from content.features.character_feats import general_feats
+from content.feats import general_feats
 from content.features.class_features.bard import bard_features
 from content.features.class_features.barbarian import barbarian_features
 from content.features.class_features.cleric import cleric_features
@@ -29,7 +29,7 @@ from content.features.class_features.monk import monk_features
 from content.features.subclass_features.monk import monk_shadow_features
 from content.features.class_features.paladin import paladin_features
 from content.features.class_features.spell_slots import CasterType, SpellSlots
-from content.features.combat_features.fighting_styles import Defense
+from content.feats.fighting_styles import Defense
 from engine.features.feature import Feature
 from engine.features.improvements import (
     AbilityScoreBonus,

@@ -415,7 +415,7 @@ class TestFeatureLabels:
         assert feature_label(feature, make_character()) == "Bard Level 1"
 
     def test_a_general_feat_is_labeled_with_the_level_it_was_taken(self, make_sources):
-        from content.features.character_feats import general_feats
+        from content.feats import general_feats
 
         feat = general_feats.AbilityScoreImprovement(
             [(Ability.STRENGTH, 1), (Ability.CONSTITUTION, 1)]
@@ -428,7 +428,7 @@ class TestFeatsTakenOnce:
     """2024 PHB: a feat can be taken only once unless it's Repeatable."""
 
     def test_a_feat_granted_twice_fails(self, make_sources):
-        from content.features.character_feats import origin_feats
+        from content.feats import origin_feats
 
         sources = make_sources()
         grant(sources, kind=GrantKind.BACKGROUND).add_feature(origin_feats.Tough())
@@ -438,7 +438,7 @@ class TestFeatsTakenOnce:
             character.validate()
 
     def test_a_repeatable_feat_may_be_taken_again(self, make_sources):
-        from content.features.character_feats import general_feats
+        from content.feats import general_feats
 
         sources = make_sources(strength=12, constitution=12)
         for ability in (Ability.STRENGTH, Ability.CONSTITUTION):

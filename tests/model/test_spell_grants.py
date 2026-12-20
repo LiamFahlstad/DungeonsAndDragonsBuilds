@@ -9,7 +9,7 @@ import itertools
 
 import pytest
 
-from content.features.character_feats import epic_boon, origin_feats
+from content.feats import epic_boons, origin_feats
 from engine.spells.spell_enums import School
 from content.spells import spell_classes as Spells
 from rules.abilities import Ability
@@ -233,7 +233,7 @@ class TestEpicBoonSpells:
         return {s.name: s for s in Character(sources).spells}
 
     def test_revelry_grants_ottos_irresistible_dance(self):
-        spells = self._spells(epic_boon.BoonOfRevelry(CHA))
+        spells = self._spells(epic_boons.BoonOfRevelry(CHA))
         spell = spells["Otto's Irresistible Dance"]
         assert (spell.ability, spell.source, spell.grant_level) == (
             CHA,
@@ -242,12 +242,12 @@ class TestEpicBoonSpells:
         )
 
     def test_siberys_grants_the_chosen_spell_with_its_ability(self):
-        boon = epic_boon.BoonOfSiberys(CHA, Spells.Teleport, INT)
+        boon = epic_boons.BoonOfSiberys(CHA, Spells.Teleport, INT)
         spell = self._spells(boon)["Teleport"]
         assert (spell.ability, spell.source) == (INT, "Boon of Siberys")
 
     def test_magic_school_mastery_grants_both_spells(self):
-        boon = epic_boon.BoonOfMagicSchoolMastery(
+        boon = epic_boons.BoonOfMagicSchoolMastery(
             CHA, School.EVOCATION, Spells.MagicMissile, Spells.Fireball
         )
         assert set(self._spells(boon)) == {"Magic Missile", "Fireball"}

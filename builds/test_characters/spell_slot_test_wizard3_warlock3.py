@@ -20,7 +20,8 @@ from content.classes.subclasses_2024.wizard_bladesinger import (
     WizardBladesingerLevel3,
 )
 from rules.abilities import Ability, Skill
-from content.features.character_feats import backgrounds, origin_feats
+from content import backgrounds
+from content.feats import origin_feats
 from content.items import weapons
 from content.invocations.definitions import InvocationsLevel0, InvocationsLevel2
 from content.species import human

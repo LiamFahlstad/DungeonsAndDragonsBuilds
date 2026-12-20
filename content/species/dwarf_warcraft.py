@@ -1,5 +1,5 @@
 from rules.sourcebooks import Sourcebook
-from content.features.species_features import dwarf_features
+from content.species import dwarf
 from content.species.species_builder import SpeciesBuilder, SpeciesGrants
 
 
@@ -14,10 +14,10 @@ class DwarfWarcraftSpeciesBuilder(SpeciesBuilder):
         )
 
     def _grant(self, data: SpeciesGrants) -> None:
-        data.base_speed = dwarf_features.SPEED  # Given by your species
-        data.size = dwarf_features.SIZE  # Given by your species
+        data.base_speed = dwarf.SPEED  # Given by your species
+        data.size = dwarf.SIZE  # Given by your species
 
-        data.add_feature(dwarf_features.Darkvision())
-        data.add_feature(dwarf_features.DwarvenResilience())
-        data.add_feature(dwarf_features.DwarvenToughness())
-        data.add_feature(dwarf_features.Stonecunning())
+        data.add_feature(dwarf.Darkvision())
+        data.add_feature(dwarf.DwarvenResilience())
+        data.add_feature(dwarf.DwarvenToughness())
+        data.add_feature(dwarf.Stonecunning())

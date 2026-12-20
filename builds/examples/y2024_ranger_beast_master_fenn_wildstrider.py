@@ -34,14 +34,10 @@ from content.classes.subclasses_2024.ranger_beast_master import (
 )
 from rules.abilities import Ability, Skill
 from rules.damage import DamageType
-from content.features.character_feats import (
-    backgrounds,
-    epic_boon,
-    general_feats,
-    origin_feats,
-)
+from content import backgrounds
+from content.feats import epic_boons, general_feats, origin_feats
 from content.features.class_features.ranger.primal_companions import CompanionType
-from content.features.combat_features import fighting_styles
+from content.feats import fighting_styles
 from content.items import weapons
 from content.species import gnome
 from engine.character.ability_scores import StandardArrayAbilityScores
@@ -157,7 +153,7 @@ def get_starter_class_builder():
                 ),
                 18: RangerLevel18(),
                 19: RangerLevel19(
-                    epic_boon=epic_boon.DummyEpicBoon(),
+                    epic_boon=epic_boons.DummyEpicBoon(),
                     spell=Spells.GreaterRestoration,
                 ),
                 20: RangerLevel20(),

@@ -1,8 +1,8 @@
 from rules.sourcebooks import Sourcebook
 from rules.creatures import CreatureSize
 from rules.abilities import Skill
-from content.features.character_feats import origin_feats
-from content.features.species_features import human_features
+from content.feats import origin_feats
+from content.species import human
 from content.species.species_builder import SpeciesBuilder, SpeciesGrants
 
 # "Medium (about 4-7 feet tall) or Small (about 2-4 feet tall), chosen when
@@ -32,11 +32,11 @@ class HumanWarcraftSpeciesBuilder(SpeciesBuilder):
         )
 
     def _grant(self, data: SpeciesGrants) -> None:
-        data.base_speed = human_features.SPEED  # Given by your species
+        data.base_speed = human.SPEED  # Given by your species
         data.size = self.size  # Chosen when you select this species
 
-        data.add_feature(human_features.Resourceful())
-        data.add_feature(human_features.Skillful(self.skill_proficiency))
-        data.add_feature(human_features.Versatile())
+        data.add_feature(human.Resourceful())
+        data.add_feature(human.Skillful(self.skill_proficiency))
+        data.add_feature(human.Versatile())
 
         self.origin_feat.grant_to(data)

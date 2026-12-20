@@ -32,12 +32,8 @@ from content.classes.subclasses_2024.bard_lore import (
     BardLoreLevel14,
 )
 from rules.abilities import Ability, Skill
-from content.features.character_feats import (
-    backgrounds,
-    epic_boon,
-    general_feats,
-    origin_feats,
-)
+from content import backgrounds
+from content.feats import epic_boons, general_feats, origin_feats
 from content.species import gnome
 from engine.character.ability_scores import StandardArrayAbilityScores
 from content.tool_proficiencies import Dulcimer, Horn, Lute
@@ -168,7 +164,7 @@ def get_starter_class_builder():
                     spell=Spells.PrismaticWall,
                 ),
                 19: BardLevel19(
-                    epic_boon=epic_boon.DummyEpicBoon(),
+                    epic_boon=epic_boons.DummyEpicBoon(),
                     spell=Spells.Befuddlement,
                 ),
                 18: BardLevel18(

@@ -28,7 +28,8 @@ from content.classes.subclasses_2014.warlock_the_genie import (
 )
 from rules.abilities import Ability, Skill
 from rules.classes import WarlockGenieKind
-from content.features.character_feats import backgrounds, general_feats, origin_feats
+from content import backgrounds
+from content.feats import general_feats, origin_feats
 from content.invocations.definitions import (
     InvocationsLevel0,
     InvocationsLevel2,

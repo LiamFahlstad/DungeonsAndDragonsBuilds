@@ -29,7 +29,7 @@ from content.classes.subclasses_2024.ranger_hunter import (
     HordeBreakerChoice,
     RangerHunterLevel3,
 )
-from content.features.character_feats import origin_feats
+from content.feats import origin_feats
 from content.features.subclass_features.barbarian.barbarian_path_of_the_berserker_features import (
     Retaliation,
 )

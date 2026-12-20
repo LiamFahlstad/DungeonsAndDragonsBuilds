@@ -32,8 +32,9 @@ from content.classes.subclasses_2024.fighter_sorrow_knight import (
     FighterSorrowKnightLevel18,
 )
 from rules.abilities import Ability, Skill
-from content.features.character_feats import backgrounds, general_feats, origin_feats
-from content.features.combat_features import fighting_styles
+from content import backgrounds
+from content.feats import general_feats, origin_feats
+from content.feats import fighting_styles
 from content.items import armor, weapons
 from content.species import orc
 from engine.character.ability_scores import StandardArrayAbilityScores

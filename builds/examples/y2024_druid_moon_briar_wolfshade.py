@@ -38,12 +38,8 @@ from content.classes.subclasses_2024.druid_moon import (
 )
 from combat.monsters.cr_1.monsters import BrownBear, DireWolf, GiantSpider, Tiger
 from rules.abilities import Ability, Skill
-from content.features.character_feats import (
-    backgrounds,
-    epic_boon,
-    general_feats,
-    origin_feats,
-)
+from content import backgrounds
+from content.feats import epic_boons, general_feats, origin_feats
 from content.species import gnome
 from engine.character.ability_scores import StandardArrayAbilityScores
 from content.tool_proficiencies import HerbalismKit
@@ -165,7 +161,7 @@ def get_starter_class_builder():
                     spell=Spells.StormOfVengeance,
                 ),
                 19: DruidLevel19(
-                    epic_boon=epic_boon.DummyEpicBoon(),
+                    epic_boon=epic_boons.DummyEpicBoon(),
                     spell=Spells.Shapechange,
                 ),
                 18: DruidLevel18(

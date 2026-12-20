@@ -23,7 +23,8 @@ from content.classes.subclasses_2024.cleric_light import (
     ClericLightCustomStarterClassArgs,
     ClericLightLevel3,
 )
-from content.features.character_feats import backgrounds, general_feats, origin_feats
+from content import backgrounds
+from content.feats import general_feats, origin_feats
 from content.items import armor, weapons
 from content.species import dwarf
 from content.tool_proficiencies import CooksUtensils

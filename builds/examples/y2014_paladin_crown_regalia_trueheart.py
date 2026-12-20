@@ -37,13 +37,9 @@ from content.classes.subclasses_2014.paladin_crown import (
     PaladinCrownCustomStarterClassArgs,
 )
 from rules.abilities import Ability, Skill
-from content.features.character_feats import (
-    backgrounds,
-    epic_boon,
-    general_feats,
-    origin_feats,
-)
-from content.features.combat_features import fighting_styles
+from content import backgrounds
+from content.feats import epic_boons, general_feats, origin_feats
+from content.feats import fighting_styles
 from content.items import weapons
 from content.species import human
 from engine.character.ability_scores import StandardArrayAbilityScores
@@ -158,7 +154,7 @@ def get_starter_class_builder():
                 ),
                 18: PaladinLevel18(),
                 19: PaladinLevel19(
-                    epic_boon=epic_boon.DummyEpicBoon(),
+                    epic_boon=epic_boons.DummyEpicBoon(),
                     spell=Spells.HolyWeapon,
                 ),
                 20: PaladinLevel20(),

@@ -90,7 +90,7 @@ Other good probes: level 1 and level 20, negative modifiers, zero-level classes,
 | Sub-blocks (parts) | `engine/ledger/{skills,saving_throws,hit_points,...}.py`, `engine/character/ability_scores.py` | standard array, point buy, expertise, HP formula |
 | Spell slots | `content/features/class_features/spell_slots.py` | slot tables, `_compute_effective_caster_level` |
 | Improvements | `engine/features/improvements.py` | `SetArmorClass`, `StrengthRequirement`, roll conditions |
-| Fighting styles | `content/features/combat_features/fighting_styles.py` | `apply(weapons)` vs `apply(character)` |
+| Fighting styles | `content/feats/fighting_styles.py` | `apply(weapons)` vs `apply(character)` |
 | Equipment | `engine/character/inventory.py`, `builds/starting_equipment.py` | starting gold, `Bought`, `drop_item`, `consume_item` |
 | Items | `content/items/{Armor,Weapons,Items}/` | `base_stats()`, attack/damage bonus methods |
 | Rules enums | `rules/` (`abilities.py`, `classes.py`, `species.py`, `damage.py`, ...) | enums, hit dice |

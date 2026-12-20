@@ -10,7 +10,7 @@ from content.classes.base_classes.bard_base import (
 from engine.character.grants import Grants
 from rules.classes import BardSubclass2014
 from rules.abilities import Skill
-from content.features.combat_features import fighting_styles
+from content.feats import fighting_styles
 from content.features.subclass_features_2014.bard import bard_swords_features
 from engine.spells.spell_list import SpellPick
 

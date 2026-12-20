@@ -32,7 +32,8 @@ from content.classes.subclasses_2024.druid_vermin import (
 )
 from combat.monsters.cr_0.monsters import GiantBadger, GiantRat, Rat, Spider
 from rules.abilities import Ability, Skill
-from content.features.character_feats import backgrounds, general_feats, origin_feats
+from content import backgrounds
+from content.feats import general_feats, origin_feats
 from content.species import halfling
 from engine.character.ability_scores import StandardArrayAbilityScores
 from content.tool_proficiencies import HerbalismKit

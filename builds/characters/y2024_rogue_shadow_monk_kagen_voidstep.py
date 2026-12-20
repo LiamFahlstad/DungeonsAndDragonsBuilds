@@ -33,12 +33,8 @@ from content.classes.subclasses_2024.monk_shadow import (
     MonkShadowLevel17,
     MonkShadowMulticlassBuilder,
 )
-from content.features.character_feats import (
-    backgrounds,
-    epic_boon,
-    general_feats,
-    origin_feats,
-)
+from content import backgrounds
+from content.feats import epic_boons, general_feats, origin_feats
 from content.items import weapons
 from content.species import halfling
 from rules.abilities import Ability, Skill
@@ -159,7 +155,7 @@ def get_monk_multiclass_builder():
                 # no "Boon of the Night Spirit" implemented, so its +1 Dex is
                 # folded into the ability array above instead.
                 19: MonkLevel19(
-                    epic_boon=epic_boon.DummyEpicBoon(),
+                    epic_boon=epic_boons.DummyEpicBoon(),
                 ),
             },
             subclass_features_by_level={

@@ -27,7 +27,8 @@ from content.classes.subclasses_2014.wizard_order_of_scribes import (
     WizardOrderOfScribesCustomStarterClassArgs,
 )
 from rules.abilities import Ability, Skill
-from content.features.character_feats import backgrounds, general_feats, origin_feats
+from content import backgrounds
+from content.feats import general_feats, origin_feats
 from content.species import gnome
 from engine.character.ability_scores import StandardArrayAbilityScores
 from content.spells import spell_classes as Spells

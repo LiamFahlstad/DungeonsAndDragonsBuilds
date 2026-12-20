@@ -420,7 +420,7 @@ from content.spells import spell_classes as Spells
 - **Class features**: `content/classes/base_classes/` — See what each level offers
 - **Equipment options**: `content/items/armor/`, `content/items/weapons/`
 - **Spells**: `content/spells/spell_classes/` (one class per spell) and `content/spells/lists.py` (spells by class, school and level)
-- **Feats**: `content/features/character_feats/general_feats.py`, `origin_feats.py`
+- **Feats**: `content/feats/general_feats.py`, `origin_feats.py`
 
 ## Questions?
 

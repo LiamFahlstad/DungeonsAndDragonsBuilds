@@ -29,7 +29,8 @@ from content.classes.subclasses_2024.cleric_light import (
     ClericLightCustomStarterClassArgs,
     ClericLightLevel3,
 )
-from content.features.character_feats import backgrounds, origin_feats
+from content import backgrounds
+from content.feats import origin_feats
 from content.items import armor, gear, weapons
 from content.species import human
 from content.spells import spell_classes as Spells

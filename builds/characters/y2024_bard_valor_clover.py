@@ -33,7 +33,8 @@ from content.classes.subclasses_2024.bard_valor import (
     BardValorCustomStarterClassArgs,
     BardValorLevel3,
 )
-from content.features.character_feats import backgrounds, general_feats, origin_feats
+from content import backgrounds
+from content.feats import general_feats, origin_feats
 from content.items import armor, gear, weapons
 from content.species import human
 from content.tool_proficiencies import Lute

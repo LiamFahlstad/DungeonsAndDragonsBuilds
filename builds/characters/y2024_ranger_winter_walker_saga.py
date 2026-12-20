@@ -27,8 +27,9 @@ from content.classes.subclasses_2024.ranger_winter_walker import (
     RangerWinterWalkerCustomStarterClassArgs,
     RangerWinterWalkerLevel3,
 )
-from content.features.character_feats import backgrounds, origin_feats
-from content.features.combat_features import fighting_styles
+from content import backgrounds
+from content.feats import origin_feats
+from content.feats import fighting_styles
 from content.items import armor, gear, weapons
 from content.species import human
 from content.spells import spell_classes as Spells

@@ -1,11 +1,11 @@
 """List the Rules Glossary entries that code (or any text) mentions, so you know which ones to read.
 
 Usage (from the repo root):
-    python .claude/skills/rules-glossary/glossary_terms.py content/features/character_feats/general_feats.py
+    python .claude/skills/rules-glossary/glossary_terms.py content/feats/general_feats.py
     python .claude/skills/rules-glossary/glossary_terms.py combat/combat_ui_qt/ --lines 10
     python .claude/skills/rules-glossary/glossary_terms.py $(git diff --name-only) --all
-    python .claude/skills/rules-glossary/glossary_terms.py content/features/character_feats/origin_feats.py::TavernBrawler
-    python .claude/skills/rules-glossary/glossary_terms.py content/features/character_feats/general_feats.py:602-639
+    python .claude/skills/rules-glossary/glossary_terms.py content/feats/origin_feats.py::TavernBrawler
+    python .claude/skills/rules-glossary/glossary_terms.py content/feats/general_feats.py:602-639
 
 A whole feature file names entries for every feature in it, so for one feature pass
 `file.py::ClassName` (the class or def, up to the next line indented as little) or a line range.
