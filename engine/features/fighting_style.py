@@ -1,5 +1,5 @@
-"""FightingStyle: the base of every fighting style (content/features/
-combat_features/fighting_styles.py)."""
+"""FightingStyle: the base of every fighting style (content/feats/
+fighting_styles.py)."""
 
 from abc import abstractmethod
 

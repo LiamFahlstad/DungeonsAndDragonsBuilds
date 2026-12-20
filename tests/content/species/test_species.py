@@ -1,6 +1,6 @@
 """
-content/species/ (species_builder.py, each species/*.py builder, and the
-content/features/species_features/*.py feature classes they assemble).
+content/species/ (species_builder.py, and each species/*.py module: its
+feature classes, then the builder that assembles them).
 
 Expected values come from the species rules text reproduced in
 content/species/species.txt (2024 Player's Handbook for the "common"

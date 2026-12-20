@@ -1,7 +1,7 @@
 """
-Feats under content/features/character_feats/: origin feats
-(origin_feats.py), general feats (general_feats.py), backgrounds
-(backgrounds.py) and epic boons (epic_boon.py).
+Feats under content/feats/: origin feats (origin_feats.py), general feats
+(general_feats.py) and epic boons (epic_boons.py), and the backgrounds
+(content/backgrounds.py).
 
 Expected values come from the 2024 PHB feat text (which the engine's own
 `get_description()` strings happen to quote closely - the *numbers* below are

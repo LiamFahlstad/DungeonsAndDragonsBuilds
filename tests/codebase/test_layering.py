@@ -150,14 +150,10 @@ TYPE_CHECKING_ALLOWLIST: set[str] = set()
 CAST_ALLOWLIST: set[str] = set()
 AS_ALLOWLIST: set[str] = set()
 
-# Content that reads a character (features, items, tools, invocations)
-# reads it through engine.character.view.CharacterView, never the concrete Character.
-CONTENT_READERS = (
-    "content/features/",
-    "content/items/",
-    "content/tool_proficiencies/",
-    "content/invocations/",
-)
+# Content that reads a character (features, items, tools, invocations) - all of
+# content/ - reads it through engine.character.view.CharacterView, never the
+# concrete Character.
+CONTENT_READERS = ("content/",)
 CHARACTER_IMPORT_ALLOWLIST: set[str] = set()
 
 

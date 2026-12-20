@@ -865,3 +865,14 @@ out (Step 0).
     merge in place: the species file stays, its features file goes). The
     creator's registry finds the feats in `content/feats/` and each species'
     traits in its module, for the build-file codegen.
+16. **What 6b/6c's tests missed** (2026-12-20). A scanner that finds content
+    by folder path loses what moves out of that folder without failing: the
+    improved-description render test and new-content-check read only
+    `content/features/`, so feats and species dropped out of them. They read
+    all of `content/` now, and the layering test's Character-import check
+    covers all of `content/` too (its `content/tool_proficiencies/` prefix had
+    matched nothing since 6a). Each later step greps for folder paths built in
+    code (`REPO_ROOT / "..."`, `rglob`) besides the tool's leftover list. The
+    tool also dropped a package `__init__`'s `from . import level1` lines
+    (taken for re-exports of its own names); fixed in Step 1's tool and its
+    tests.

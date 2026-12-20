@@ -21,11 +21,12 @@ from presentation.feature_cards import improved_description_to_html
 from tests._snapshot_helpers import ALL_BUILDS
 from tests._paths import REPO_ROOT
 
-FEATURES_ROOT = REPO_ROOT / "content" / "features"
+# Every module of content/: features live with their class, species or feat.
+CONTENT_ROOT = REPO_ROOT / "content"
 FEAT_MODULES = tuple(
-    ".".join(path.relative_to(FEATURES_ROOT.parent.parent).with_suffix("").parts)
-    for path in sorted(FEATURES_ROOT.rglob("*.py"))
-    if "FeatureGeneration" not in path.parts and path.name != "__init__.py"
+    ".".join(path.relative_to(REPO_ROOT).with_suffix("").parts)
+    for path in sorted(CONTENT_ROOT.rglob("*.py"))
+    if "feature_generation" not in path.parts and path.name != "__init__.py"
 )
 STYLE_MODULE = "content.feats.fighting_styles"
 

@@ -247,7 +247,7 @@ class LocalIndex:
         )
         # (class, significant name) of every subclass on the wiki; see know_subclasses.
         self.subclass_keys: set[tuple[str, str]] = set()
-        feature_dir = REPO_ROOT / "content/features"
+        feature_dir = REPO_ROOT / "content"
         self.feat_classes: dict[str, str] = {}
         for py in sorted(feature_dir.rglob("*.py")):
             for match in re.finditer(
