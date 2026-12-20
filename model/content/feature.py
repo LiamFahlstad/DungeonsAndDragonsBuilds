@@ -578,7 +578,7 @@ class Feature(Effect):
         steps is a list of (step_label, value) pairs - typically one tile
         per level or level-range, e.g. [("Rage Damage",
         [("Lv 1-8", "+2"), ("Lv 9-15", "+3"), ...])], commonly built from
-        StringUtils.compress_level_progression(). Every step is shown with
+        feature_text.compress_level_progression(). Every step is shown with
         equal weight and no "current level" is called out: the generated
         page isn't reprinted on every level-up, so a step highlighted as
         "current" at generation time would silently go stale. Return None

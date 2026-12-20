@@ -27,7 +27,7 @@ from model.content.combat_modifiers import (
     RollMode,
 )
 from model.ledger.ledger_writer import LedgerWriter
-from utils import string_utils
+from model.content.feature_text import compress_level_progression
 from core.rules import ALL_LEVELS
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Option, Paragraph, Table
@@ -135,9 +135,7 @@ class Rage(Feature):
         }
         damage_steps = [
             (f"Lv {level_range}", value)
-            for level_range, value in string_utils.compress_level_progression(
-                rage_damage_by_level
-            )
+            for level_range, value in compress_level_progression(rage_damage_by_level)
         ]
         return [("Rage Damage", damage_steps)]
 
