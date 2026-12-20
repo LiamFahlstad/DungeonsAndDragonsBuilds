@@ -723,7 +723,7 @@ Phase 5), the five "later" ones (R12), and group F.
     range_shape="Emanation"`; Dragonborn's "15-Foot Cone or 30-Foot Line"
     was never split and stays.
   - *6.4, guard test G* covers Combat/ (outside Tools), Model/,
-    Presentation/, CharacterContent/, core/, Utils/ and Builds/. New kind:
+    Presentation/, CharacterContent/, core/, utils/ and Builds/. New kind:
     AUTHORING, whole modules that read text only where content is written
     (CombatAreaText, MonsterStatText, MonsterAbilityText, SpellFields,
     DataSpell, SpellClassConverter, SpellGenerator), with a test that each

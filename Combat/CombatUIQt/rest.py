@@ -43,7 +43,7 @@ from Combat.Fight.rests import (
 )
 from core.definitions import Condition
 from Model.Content.Feature import RegainedOn
-from Utils.QtMessages import install_qt_message_handler
+from utils.qt_messages import install_qt_message_handler
 
 from .app import CombatAppQt
 from .styles import QSS

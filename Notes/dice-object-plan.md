@@ -244,7 +244,7 @@ the classes with dice fields (D13).
 `Dice` uses `core.definitions.Die`, which gains `notation` (done in
 step 1).
 - `Die` doesn't gain `average(count)`. `Die.average` is already a
-  property (`Utils/DamageCalculator.py`), so one name can't be both. The
+  property (`utils/damage_calculator.py`), so one name can't be both. The
   three `DiceType.average(count)` callers (`MonsterAbilities.py:189, 226`,
   `generate_monster_cr_distributions.py:101`) become
   `Dice(count, die).average` in step 7.
@@ -566,7 +566,7 @@ Checked and left as they are:
 - **d20 tests** (`randint(1, 20)` in the combat UI and `saves.py`) and the
   recharge `randint(1, 6)` aren't amounts, and `test_roll_sites` already
   lists them.
-- **`Utils/DamageCalculator.calculate_average_damage`** takes a die, a
+- **`utils/damage_calculator.calculate_average_damage`** takes a die, a
   count and a bonus, but it averages each die with advantage, which `Dice`
   doesn't do, and only its own `__main__` report calls it.
 - **`hp_formula`** ("5 + five times your Ranger level (3 d8 Hit Dice)")

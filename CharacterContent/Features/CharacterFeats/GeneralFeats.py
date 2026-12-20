@@ -45,7 +45,7 @@ from core.rules import (
     proficiency_bonus,
 )
 from Model.View import CharacterView
-from Utils import StringUtils
+from utils import string_utils
 from Model.Content.FeatureText import (
     Block,
     Facts,
@@ -4302,7 +4302,7 @@ class PotentDragonmark(_AbilityScoreFeat):
                 "Slot Level",
                 [
                     (f"Lv {level_range}", value)
-                    for level_range, value in StringUtils.compress_level_progression(
+                    for level_range, value in string_utils.compress_level_progression(
                         slot_level_by_level
                     )
                 ],

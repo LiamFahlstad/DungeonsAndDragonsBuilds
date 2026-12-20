@@ -6,7 +6,7 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Utils import StringUtils
+from utils import string_utils
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Paragraph
 
@@ -73,7 +73,7 @@ class ReplacingEldritchInvocations(Feature):
         }
         steps = [
             (f"Lv {level_range}", str(value))
-            for level_range, value in StringUtils.compress_level_progression(
+            for level_range, value in string_utils.compress_level_progression(
                 invocations_known_by_level
             )
         ]

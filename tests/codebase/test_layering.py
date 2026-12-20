@@ -38,7 +38,7 @@ SKIPPED_DIRS = {
 # file can sit in a different layer than its folder (Model.Records).
 LAYER_OF = {
     "core": "core",
-    "Utils": "helpers",
+    "utils": "helpers",
     "Model": "model",
     # Plain records the whole Model shares; they import only Core.
     "Model.Records": "records",

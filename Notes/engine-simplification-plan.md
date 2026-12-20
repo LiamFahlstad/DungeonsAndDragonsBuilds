@@ -92,7 +92,7 @@ each other, and Steps 12–16 come after Step 11.
 | `CharacterContent/Items/Items/Wondrous.py:252-255` | Bracers of Archery recognize a bow by matching class *names* along the MRO, "because importing Weapons would be circular" | A clever workaround for a structural cycle | 8 |
 | `CharacterContent/ToolProficiencies/Proficiencies.py` (`make_item`) | `getattr(Items, type(self).__name__, None)` finds the matching item by class name | Reflection as a lookup table | 8 |
 | `Model/Inventory.py:310-324` | A stack merge written as `for ... else` with an index rewrite | Dense | 4 |
-| `Utils/CharacterSheetWriters.py:37` | `_as(value, kind)` narrows Protocol-typed model data back to concrete classes (9 call sites) | A symptom; see 1b | 9 |
+| `utils/CharacterSheetWriters.py:37` | `_as(value, kind)` narrows Protocol-typed model data back to concrete classes (9 call sites) | A symptom; see 1b | 9 |
 
 ### 1b. Why `_as` exists (point 9)
 
@@ -146,12 +146,12 @@ The reading side is small. Measured in `CharacterContent`:
   (`ExtendedCombatantData` for wild shapes and companions): `DruidBase.py`,
   `DruidFeatures.py`, `WildShapeForms.py`, `PrimalCompanions.py`,
   `DruidWildfireFeatures.py` and `RangerDrakewardenFeatures.py`.
-  `Utils/CreatureStatBlocks.py` does too.
+  `utils/CreatureStatBlocks.py` does too.
 - **Two enums are duplicated.** `Combat/Definitions.py:39,148` redefines
   `Condition` (with two extra members, Bloodied and Concentrating) and
   `DamageType`. Pyright already flags a mismatch in
   `DruidWildfireFeatures.py:63` and `RangerDrakewardenFeatures.py:84`.
-- **`Utils/` holds two layers.** Generic helpers (`Html`, `StringUtils`,
+- **`utils/` holds two layers.** Generic helpers (`Html`, `StringUtils`,
   `TableUtils`, `DamageCalculator`) sit next to writers that import content and
   Combat (`CharacterSheetWriters`, `BuildGroupSheetWriter`,
   `CreatureStatBlocks`).
@@ -266,7 +266,7 @@ core/                      L0  rules data; imports only Core
   rules.py            (new)    every rules number + tiny rules functions (proficiency_bonus, ability_modifier, ...)
   weapons.py          (new)    weapon enums (WeaponProficiency, WeaponProperty, mastery), moved from content
   spellcasting_rules.py
-Utils/                     L0  generic helpers, no domain imports: Html primitives, StringUtils, TableUtils, DamageCalculator
+utils/                     L0  generic helpers, no domain imports: Html primitives, StringUtils, TableUtils, DamageCalculator
 
 Model/
   Records/            (new) L1  plain immutable data, imports only Core:
@@ -288,7 +288,7 @@ Model/
 
 CharacterContent/          L7  concrete content only (features, classes, species, items, spells)
 Builds/                    L8  CharacterBuilder, StartingEquipment, build files, Character Creator
-Presentation/       (new)  L8  sheet writers, card renderers, CSS (from Utils/ writers, Items/*/Writer.py, Feature cards)
+Presentation/       (new)  L8  sheet writers, card renderers, CSS (from utils/ writers, Items/*/Writer.py, Feature cards)
 Combat/                    L9  combat simulator and UI
 ```
 
@@ -451,7 +451,7 @@ refers to the checks in section 4.
     test fails when a new folder isn't placed. The offenders found:
     - 6 content files → combat (stat-block types);
     - 4 content files → presentation (`Utils.CreatureStatBlocks`);
-    - `Utils/CreatureStatBlocks.py` → combat;
+    - `utils/CreatureStatBlocks.py` → combat;
     - the 37 monster catalog files (`Combat/Monsters/`) → combat. These are
       allowlisted as one folder entry.
     - `cast` is only in `Model/Recorder.py`, and `_as` only in the sheet
@@ -712,7 +712,7 @@ refers to the checks in section 4.
       instance and the first-seen order, as before;
     - `drop_item` uses `_all_gear()` instead of four concatenated
       comprehensions, and `item.name` instead of `getattr`.
-  - **Bolding.** `Utils/Html.py` has a public `bold_lead_in(line)`. The same
+  - **Bolding.** `utils/Html.py` has a public `bold_lead_in(line)`. The same
     "`.` within 5 words, else `:` within 10" logic was written twice (in
     `Html` and in `Feature._bolden_line`, which imported the private
     `_bold_prefix` inside the function). The two word limits are named.
@@ -739,7 +739,7 @@ refers to the checks in section 4.
     - `drop_item` uses an `_all_gear()` helper instead of four concatenated
       comprehensions.
   - **`iter_stat_effects()`** loses its unused `features=` parameter.
-  - **`Feature._bolden_line`.** `Utils/Html.py` exposes `bold_prefix`
+  - **`Feature._bolden_line`.** `utils/Html.py` exposes `bold_prefix`
     publicly, and the import moves to the top of the module.
 - **Verify:** A, B, C, D, E. **Output:** none.
 
@@ -766,7 +766,7 @@ refers to the checks in section 4.
       Drakewarden) are fixed.
   - **The rewrite.** An AST script rewrote the imports in 63 files: 37
     monster files, 6 content files, the Combat UI and tools,
-    `Utils/CreatureStatBlocks.py` and the scenarios.
+    `utils/CreatureStatBlocks.py` and the scenarios.
     `Combat/Tools/generate_monsters.py` writes the new imports and
     `CreatureSize`, so regenerating keeps them.
   - **Weapon enums.** `CharacterContent/Items/Weapons/Enums.py` moved to
@@ -821,14 +821,14 @@ refers to the checks in section 4.
   - **`Presentation/` holds every renderer.** All of these moved with
     `git mv`, keeping history:
     - `CharacterSheetWriters.py`, `BuildGroupSheetWriter.py`,
-      `CreatureStatBlocks.py` and `Html.py` (all from `Utils/`; nothing below
+      `CreatureStatBlocks.py` and `Html.py` (all from `utils/`; nothing below
       presentation used `Html`);
     - `WeaponCards.py`, `ArmorCards.py`, `SpellCards.py` (the three content
       `Writer.py` files);
     - `SpellCompendium.py` (was `CharacterContent/Spells/SpellCompendiumGenerator.py`;
       run it with `python -m Presentation.SpellCompendium`).
 
-    `Utils/` keeps only `StringUtils`, `TableUtils`, `DamageCalculator` and
+    `utils/` keeps only `StringUtils`, `TableUtils`, `DamageCalculator` and
     `ItemSheetSettings`.
   - **`Presentation/FeatureCards.py`:** `feature_label`,
     `render_feature_description`, `description_to_html`,
@@ -849,7 +849,7 @@ refers to the checks in section 4.
     packages no longer re-export the writer functions; nothing imported them
     through the package.
   - **The text markers** (`[BOXES:`, `[RESET:`, `[CURRENT:`) moved to
-    `Utils/StringUtils.py`, which writes them. `Presentation/Html.py` imports
+    `utils/string_utils.py`, which writes them. `Presentation/Html.py` imports
     them from there, and `add_boxes`'s in-function import of `Html` is gone.
   - **Left allowlisted:** the 4 content files that build companion and
     wild-shape stat blocks (`format_creature_stat_block`) inside their
@@ -871,10 +871,10 @@ refers to the checks in section 4.
   `Presentation/` renders one.
 - **Changes:**
   - **Create `Presentation/`** and move into it:
-    - `Utils/CharacterSheetWriters.py` (split by section, such as
+    - `utils/CharacterSheetWriters.py` (split by section, such as
       `Presentation/Sheet/Overview.py` and `Skills.py`, if that helps; at
-      least the module moves), `Utils/BuildGroupSheetWriter.py` and
-      `Utils/CreatureStatBlocks.py`;
+      least the module moves), `utils/BuildGroupSheetWriter.py` and
+      `utils/CreatureStatBlocks.py`;
     - `CharacterContent/Items/Weapons/Writer.py` and `Items/Armor/Writer.py`;
     - `Spells/SpellFactory/Writer.py`, if it only renders.
   - **Feature cards.** These move out of `BaseFeatures.py` into
@@ -890,7 +890,7 @@ refers to the checks in section 4.
     `get_resource_tiles`, `calculate_dc`, `number_of_uses`, `regained_on`,
     `target`, and the `uses`/`activation`/`usage_tags` data. The renderer calls
     them (template method).
-  - **Split `Utils/Html.py`.** Generic text-to-HTML helpers stay in `Utils`;
+  - **Split `utils/Html.py`.** Generic text-to-HTML helpers stay in `Utils`;
     the sheet CSS and slot-box widgets move to `Presentation/`.
   - **Leftover errors disappear:** `Weapon.write_to_file`'s incompatible
     override is gone, and `getattr(feature, "skippable_in_concise")` becomes a
@@ -1521,7 +1521,7 @@ refers to the checks in section 4.
   - **Fix what's left of the 46 non-Combat errors** after Steps 5–13. Expected
     leftovers:
     - the `Optional` accesses in `Builds/CharacterCreator/Ui.py`;
-    - `Utils/StringUtils.py` and `TableUtils.py` defaults typed `None` but
+    - `utils/string_utils.py` and `table_utils.py` defaults typed `None` but
       annotated `str`/`tuple`;
     - `Maneuvers.py:15`;
     - `PrimalCompanions.py:280,288`;

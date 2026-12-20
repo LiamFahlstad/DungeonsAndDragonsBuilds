@@ -79,7 +79,7 @@ L3  Model/Effects.py      Ledger (all parts, sealed after evaluation, plus the r
                           that combine two parts) + Effects (write-only)
     Model/Sources.py      Protocols for content: Effect, GrantedFeature, Gear, ArmorGear
 L4  Model/Character.py    sources + cached Ledger + query facade (satisfies StatView)
-L5  CharacterContent/, Builds/, Utils/, Combat/
+L5  CharacterContent/, Builds/, utils/, Combat/
 ```
 
 - `Model` never imports `CharacterContent`, not even for type hints. It names content only through the `Model/Sources.py` Protocols, which features and items satisfy structurally without importing them.
@@ -211,7 +211,7 @@ Rules of thumb:
   - Replace `hasattr(style, "apply")` in `iter_stat_effects` (`Character.py:388`) with an explicit split: fighting styles with an effect are `Effect`s, and description-only styles are not stat sources.
   - Move `add_origin_feat` into `CharacterBuilder`: it is builder logic that knows about `OriginFeat` (4 call sites). Update its callers.
   - Move `ExtraDamage` into a leaf module (`Items/Weapons/ExtraDamage.py`) that `Base.py` and `Improvements.py` both import. Re-export it from `Improvements.py`.
-  - Change `Utils/BuildGroupSheetWriter.py` and `Spells/SpellFactory/Writer.py` to plain imports. If one of them really does cycle, move the shared piece to a leaf module in the same way.
+  - Change `utils/BuildGroupSheetWriter.py` and `Spells/SpellFactory/Writer.py` to plain imports. If one of them really does cycle, move the shared piece to a leaf module in the same way.
 - **Tests:** the layering allowlist is now empty.
 - **Verify:** A, B, C, D, plus `python RunCharacterCreatorUI.py` starts (the Creator imports the most modules).
 
@@ -466,7 +466,7 @@ python RunCharacterCreator.py
 | 10, 11 | Small, but they change output or docs | Direct |
 
 - **`StatView` creep.** Every member is something a formula may read. Keep the Protocol minimal: answers and sources only, never parts. Never let `Effects` implement it (Step 3 test).
-- **Consumers outside CharacterContent.** Before Steps 5–9, grep `Combat/`, `Utils/` and `Builds/CharacterCreator/` (codegen writes calls like `add_feature` into build files) for the names being changed.
+- **Consumers outside CharacterContent.** Before Steps 5–9, grep `Combat/`, `utils/` and `Builds/CharacterCreator/` (codegen writes calls like `add_feature` into build files) for the names being changed.
 - **Codemods** must skip `.claude/worktrees`, and are followed by `black` (`format.sh`).
 - **Snapshot coverage** only proves the existing builds. The per-part permutation tests (Step 2) and the extension and spell order tests (Steps 8–9) cover content that no build exercises.
 - **Test runtime.** Pages are captured in memory (`HtmlCharacterSheetWriter._open_page`, overridden in `tests/_snapshot_helpers.py`): on Windows, reading a freshly written page back cost ~13 ms per file, because the antivirus scans it, and that was ~85% of the render time. The default suite takes ~45 s and the `slow` order matrix ~80 s.

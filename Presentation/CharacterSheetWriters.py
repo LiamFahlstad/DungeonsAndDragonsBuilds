@@ -46,7 +46,7 @@ from Presentation.FeatureOrder import (
     feature_sort_key,
     ordered_descendants,
 )
-from Utils import DamageCalculator
+from utils import damage_calculator
 
 
 def get_output_folder(
@@ -455,7 +455,7 @@ class HtmlCharacterSheetWriter:
                 f"<tr><th class='dc-fail-dc-col'>DC {dc} ({abilities_label})</th>"
             )
             for bonus in save_bonuses:
-                prob_success = DamageCalculator.probability_of_success(
+                prob_success = damage_calculator.probability_of_success(
                     difficulty_class=dc,
                     die=Die.D20,
                     condition=DiceRollCondition.NEUTRAL,

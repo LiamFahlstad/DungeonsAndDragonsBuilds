@@ -17,7 +17,7 @@ from Combat.Fight.new_combatant import (
 )
 from Combat.Encounters.scenario import CombatScenario
 from Model.Creatures.Combatants import BasicCombatantData, Visibility
-from Utils.QtMessages import install_qt_message_handler
+from utils.qt_messages import install_qt_message_handler
 
 from .arena_mixin import ArenaMixin
 from .window_asker import WindowAsker

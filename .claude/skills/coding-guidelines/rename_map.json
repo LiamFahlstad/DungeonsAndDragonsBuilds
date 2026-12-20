@@ -819,13 +819,7 @@
     "Scrapers/WikiDotClassScraper.py": "wikidot_class_scraper.py",
     "Scrapers/WikiDotPageRenderer.py": "wikidot_page_renderer.py",
     "Scrapers/WikiDotSubclassScraper2014.py": "wikidot_subclass_scraper_2014.py",
-    "Scrapers/WikiDotSubclassScraper2024.py": "wikidot_subclass_scraper_2024.py",
-    "Utils": "utils",
-    "Utils/DamageCalculator.py": "damage_calculator.py",
-    "Utils/ItemSheetSettings.py": "item_sheet_settings.py",
-    "Utils/QtMessages.py": "qt_messages.py",
-    "Utils/StringUtils.py": "string_utils.py",
-    "Utils/TableUtils.py": "table_utils.py"
+    "Scrapers/WikiDotSubclassScraper2024.py": "wikidot_subclass_scraper_2024.py"
   },
   "done": {
     "Core": "core",
@@ -834,6 +828,12 @@
     "Core/Rules.py": "core/rules.py",
     "Core/SpellcastingRules.py": "core/spellcasting_rules.py",
     "Core/Weapons.py": "core/weapons.py",
-    "Core/Wording.py": "core/wording.py"
+    "Core/Wording.py": "core/wording.py",
+    "Utils": "utils",
+    "Utils/DamageCalculator.py": "utils/damage_calculator.py",
+    "Utils/ItemSheetSettings.py": "utils/item_sheet_settings.py",
+    "Utils/QtMessages.py": "utils/qt_messages.py",
+    "Utils/StringUtils.py": "utils/string_utils.py",
+    "Utils/TableUtils.py": "utils/table_utils.py"
   }
 }

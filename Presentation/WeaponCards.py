@@ -3,7 +3,7 @@ from typing import Optional, TextIO
 from core.definitions import DiceRollCondition
 from Model.Character import Character
 from Presentation import Html
-from Utils import ItemSheetSettings
+from utils import item_sheet_settings
 
 from Model.Content.Weapon import (
     HIT_TABLE_ACS,
@@ -549,7 +549,7 @@ def write_weapon_reference_card(weapon: AbstractWeapon, file: TextIO) -> None:
     visible_properties = [
         prop
         for prop in weapon.properties
-        if prop != WeaponProperty.AMMUNITION or ItemSheetSettings.TRACK_AMMUNITION
+        if prop != WeaponProperty.AMMUNITION or item_sheet_settings.TRACK_AMMUNITION
     ]
 
     if visible_properties or weapon.mastery:

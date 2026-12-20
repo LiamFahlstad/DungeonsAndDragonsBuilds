@@ -588,9 +588,9 @@ Fix: drop `data` (use `character` throughout), and let each page writer take (pa
 - **Status:** fixed · 2026-12-05 · uncommitted
 - **Kind:** unclean-code
 - **Area:** character-engine-dev
-- **Where:** `Presentation/Html.py:56`, `Presentation/Html.py:48`, `Presentation/Html.py:268`, `Utils/StringUtils.py:71`
+- **Where:** `Presentation/Html.py:56`, `Presentation/Html.py:48`, `Presentation/Html.py:268`, `utils/string_utils.py:71`
 
-What: Utils/StringUtils.add_boxes, which wrote '[BOXES:n]' lines into description text, has no callers, and no content or data file contains a sentinel. Yet Html.boxes_to_html (97 lines with three nested parsers) is still called on six kinds of text (feature, invocation, armor, weapon property/mastery/notes, spell and tool descriptions), bold_lead_ins keeps a special case for reset sentinel lines (_is_reset_sentinel_line), and add_boxes and render_slot_boxes each carry their own copy of the regain_x_on validation and the 'regain N boxes on a ..., all on a ...' label text.
+What: utils/string_utils.add_boxes, which wrote '[BOXES:n]' lines into description text, has no callers, and no content or data file contains a sentinel. Yet Html.boxes_to_html (97 lines with three nested parsers) is still called on six kinds of text (feature, invocation, armor, weapon property/mastery/notes, spell and tool descriptions), bold_lead_ins keeps a special case for reset sentinel lines (_is_reset_sentinel_line), and add_boxes and render_slot_boxes each carry their own copy of the regain_x_on validation and the 'regain N boxes on a ..., all on a ...' label text.
 
 Why fragile: a reader changing how uses render has to work out that one of the two paths is dead; a fix to the label wording or validation lands in one copy and not the other. And a description line that happens to read '[RESET:...]' or '[CURRENT:...]' is dropped from the card (boxes_to_html skips bare sentinel lines).
 
@@ -786,22 +786,22 @@ Fix: move the ally offset into EncounterDifficulty (e.g. `evaluate_encounter_com
 - 2026-12-14 main-session: marked fixed; The ally-XP offset had already moved into Combat/Encounters/difficulty.py (ally_xp, net_xp). RunCombatSimulator's main block is now main() calling make_parser, pick_campaign, run_rest, print_difficulty and launch. Checked: --difficulty output is identical to the old script for all 18 scenarios (yellow_capes_patrol still crashes, DI-153).
 - 2026-12-14 main-session: marked fixed in c7b46590
 
-### CS-043 · Utils.StringUtils.wrap_text is unused and its `html` flag does nothing
+### CS-043 · utils.string_utils.wrap_text is unused and its `html` flag does nothing
 - **Status:** fixed · 2026-12-14 · 712eacb1
 - **Kind:** unclean-code
 - **Area:** character-engine-dev
-- **Where:** `Utils/StringUtils.py:4`
+- **Where:** `utils/string_utils.py:4`
 
 What: wrap_text(description, max_sentence_length, html=False) has no caller in the repo (only compress_level_progression in StringUtils is used), and its `html` parameter is never read.
 
 Why it's a problem: a reader looking for how descriptions are wrapped for the sheet finds this and assumes it is the path (and that `html=True` changes something); a later change may 'fix' it to no effect.
 
-Fix: delete wrap_text (StringUtils keeps compress_level_progression). Utils/DamageCalculator's calculate_average_damage and damage_report are likewise used only by its own __main__; delete them too if nobody runs it, keeping probability_of_success, which the combat dialogs import.
+Fix: delete wrap_text (StringUtils keeps compress_level_progression). utils/damage_calculator's calculate_average_damage and damage_report are likewise used only by its own __main__; delete them too if nobody runs it, keeping probability_of_success, which the combat dialogs import.
 
 **History**
 - 2026-12-05 code-smell-hunter: found
 - 2026-12-14 main-session: marked in-progress
-- 2026-12-14 main-session: marked fixed; Deleted wrap_text. Kept Utils/DamageCalculator's calculate_average_damage and damage_report: HOWTO.md documents 'python -m Utils.DamageCalculator' as a script.
+- 2026-12-14 main-session: marked fixed; Deleted wrap_text. Kept utils/damage_calculator's calculate_average_damage and damage_report: HOWTO.md documents 'python -m utils.damage_calculator' as a script.
 - 2026-12-14 main-session: marked fixed in 712eacb1
 
 ### CS-044 · A combatant's "ac" is a number for a monster but the card's text for a player, which every attack parses back with a regex

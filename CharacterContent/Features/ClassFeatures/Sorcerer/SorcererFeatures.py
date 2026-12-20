@@ -9,7 +9,7 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Utils import StringUtils
+from utils import string_utils
 from core.rules import levels_gained
 from Model.View import CharacterView
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table, dc_formula
@@ -260,7 +260,7 @@ class Metamagic(Feature):
                 options_by_level[level] = 6
         steps = [
             (f"Lv {level_range}", str(value))
-            for level_range, value in StringUtils.compress_level_progression(
+            for level_range, value in string_utils.compress_level_progression(
                 options_by_level
             )
         ]

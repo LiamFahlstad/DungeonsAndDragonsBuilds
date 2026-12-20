@@ -1,5 +1,5 @@
 from core.definitions import DiceRollCondition, Die
-from Utils.TableUtils import write_table_with_title
+from utils.table_utils import write_table_with_title
 
 
 def probability_of_success(

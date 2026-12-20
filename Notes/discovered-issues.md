@@ -455,6 +455,7 @@ On a case-insensitive filesystem, --path Combat/Campaigns/X/Campaign.py resolves
 
 **History**
 - 2026-11-24 main session (claude-opus-5-5): found
+- 2026-12-20 main session (claude-opus-5-5): Hit again 2026-12-20 committing the naming plan's Core/ -> core/ (ff28825e): git-commit planned the six Core/*.py deletions through a scratchpad driver that patched worktree_blob/index_blob in memory. Every Step 3 area of Notes/naming-convention-plan.md is a case-only folder rename, so each will hit this until it is fixed.
 
 ### DI-125 · College of Dance's Bardic Damage isn't on the sheet's Unarmed Strike (no Dexterity, no Bardic Inspiration die)
 - **Status:** open

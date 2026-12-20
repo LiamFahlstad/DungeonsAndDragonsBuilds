@@ -386,6 +386,15 @@ Done so far:
   commit fixes: Step 2 added two regexes the test doesn't list.
   `default_file_name` is now listed as "input", and `cr_to_tier` reads the
   CR against `CR_TO_XP` with no regex.
+- **`utils/`** (2026-12-20): 5 modules and the folder moved, 24 files
+  rewritten, no conflicts. By hand: the three `"Utils"` strings in
+  `tests/codebase/`, the module list for `utils/` in
+  `character-engine-dev.md` (it also named `CharaterSheetWriters.py`, which
+  lives in `Presentation/` now), and one `TableUtils.py` in
+  engine-simplification-plan.md. Left as written: `Utils.Html` and
+  `Utils.CreatureStatBlocks` in engine-simplification-plan.md, history of
+  modules that moved out long ago. typecheck: 228. Suite: 15524 passed,
+  and only the three size guards failed.
 
 Two traps in the `builds/` rows. A test character whose module becomes
 `test_<something>.py` would be collected by pytest as a test, so
@@ -419,7 +428,7 @@ rename shows first.
 - [x] Step 0. Agree the convention (2026-12-19)
 - [x] Step 1. A rename tool (2026-12-19)
 - [x] Step 2. No code reads a file name as data (2026-12-20)
-- [ ] Step 3. One area at a time: its folders and modules (`core/` done)
+- [ ] Step 3. One area at a time: its folders and modules (`core/`, `utils/` done)
 - [ ] Step 4. Keep it that way
 
 ## Decisions

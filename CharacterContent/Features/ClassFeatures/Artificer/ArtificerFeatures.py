@@ -9,7 +9,7 @@ from Model.Content.Feature import (
 from Model.Content.CombatEffect import CombatEffect
 from core.rules import MAX_ABILITY_MODIFIER, MAX_LEVEL
 from Model.View import CharacterView
-from Utils import StringUtils
+from utils import string_utils
 from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table, dc_formula
 from core.definitions import Ability
 from CharacterContent.Features.ClassFeatures.SpellcastingTable import (
@@ -305,7 +305,7 @@ class ReplicateMagicItem(Feature):
         by_level = {level: count_at(level) for level in range(2, MAX_LEVEL + 1)}
         return [
             (f"Lv {levels}", value)
-            for levels, value in StringUtils.compress_level_progression(by_level)
+            for levels, value in string_utils.compress_level_progression(by_level)
         ]
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:

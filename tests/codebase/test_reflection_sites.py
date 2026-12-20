@@ -1,7 +1,7 @@
 """Every attribute probe with a literal name - `getattr(x, "name", ...)` and
 `hasattr(x, "name")` - in the code that runs as the app does (Combat/
 outside Combat/Tools/, Model/, Presentation/, CharacterContent/, core/,
-Utils/, Builds/), with why it's there (Notes/getattr-cleanup-plan.md, guard
+utils/, Builds/), with why it's there (Notes/getattr-cleanup-plan.md, guard
 test G).
 
 A probe hides the attribute's name in a string: a rename makes it return its
@@ -33,7 +33,7 @@ FOLDERS = (
     "Presentation",
     "CharacterContent",
     "core",
-    "Utils",
+    "utils",
     "Builds",
 )
 # Authoring tools and scrapers run by hand, on third-party objects.

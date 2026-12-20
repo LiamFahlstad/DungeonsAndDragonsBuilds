@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from typing import Final, Iterable, NamedTuple, Optional
-from Utils import DamageCalculator
+from utils import damage_calculator
 from core.definitions import Ability, DiceRollCondition
 from Model.Content.Improvements import CharacterImprovement
 from Model.Content.Item import ItemImprovement
@@ -39,9 +39,9 @@ def hit_probabilities(
     return [
         (
             ac,
-            DamageCalculator.probability_of_success(
+            damage_calculator.probability_of_success(
                 difficulty_class=ac,
-                die=DamageCalculator.Die.D20,
+                die=damage_calculator.Die.D20,
                 condition=condition,
                 bonus=attack_bonus,
             ),
@@ -385,7 +385,7 @@ class AbstractWeapon(Item, ABC):
     def calculate_hit_probabilities(
         self,
         character: CharacterView,
-        condition: DamageCalculator.DiceRollCondition = DamageCalculator.DiceRollCondition.NEUTRAL,
+        condition: damage_calculator.DiceRollCondition = damage_calculator.DiceRollCondition.NEUTRAL,
     ) -> list[tuple[int, float]]:
         """Return hit probability for each AC in HIT_TABLE_ACS."""
         return hit_probabilities(

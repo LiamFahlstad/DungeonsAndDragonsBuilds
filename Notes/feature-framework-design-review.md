@@ -346,7 +346,7 @@ source). `remove_features` and `merge_with` then touch one structure.
 about 110 of them are mechanics. The rest is a CSS blob and three near-duplicate HTML writers
 (`write_to_file`, the extension block inside it, and `write_extension_card_to_file`), and all
 three repeat the tag-chip assembly. **Suggestion:** move rendering into a
-`FeatureCardRenderer` in `Utils/`, with one `_tags_html(feature)` helper. `Feature` keeps only
+`FeatureCardRenderer` in `utils/`, with one `_tags_html(feature)` helper. `Feature` keeps only
 `get_*_description` and its metadata. This makes the class easier to test and stops rendering
 changes from touching the engine core.
 

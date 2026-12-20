@@ -57,7 +57,7 @@ inside the dict get one type each.
 ## Inventory (2026-12-02)
 
 Under `Combat/`, `Model/`, `Presentation/`, `CharacterContent/`, `core/`,
-`Utils/` and `Builds/` (tests not counted): **74** `getattr` with a literal
+`utils/` and `Builds/` (tests not counted): **74** `getattr` with a literal
 name and a default, **8** `hasattr` with a literal name, **59** `getattr` with
 a computed name, and **4** `setattr`. The literal probes are the fragile ones.
 The most-probed names are `value` (11), `name` (8), `is_unarmed_strike` (5),
@@ -200,7 +200,7 @@ read can take more lines than its probe), `tests/combat/effects/test_combat_modi
   inside abilities.
 - **3.3 Display.** `dialogs_mixin._display`, `cards_mixin.py:701` and
   `CreatureStatBlocks.py:110` become one typed helper, such as
-  `plain_text(value: str | Enum) -> str` in `Utils/`, using
+  `plain_text(value: str | Enum) -> str` in `utils/`, using
   `isinstance(value, Enum)`. Or the enums become `StrEnum`, whose `str()` is
   its value, and the helper isn't needed at all (Q3).
 

@@ -46,7 +46,7 @@ from Combat.Effects.stats_in_use import (
     speed_in_use,
 )
 from core.definitions import DiceRollCondition, Die
-from Utils.DamageCalculator import probability_of_success
+from utils.damage_calculator import probability_of_success
 
 from Combat.Fight.stats import (
     SPELL_SLOT_LEVELS,
@@ -177,7 +177,7 @@ def _probability_row_html(header_cells: list[str], value_cells: list[str]) -> st
 
 def _hit_chance_table_html(attack_bonus: int) -> str:
     """Chance the monster's attack roll (1d20 + attack_bonus) hits, for a
-    spread of target ACs — powered by Utils.DamageCalculator."""
+    spread of target ACs — powered by utils.damage_calculator."""
     values = [
         probability_of_success(
             difficulty_class=ac,
@@ -197,7 +197,7 @@ def _save_chance_table_html(dc: int) -> str:
     """Chance a target's saving throw (1d20 + modifier) FAILS against the
     monster's DC, for a spread of target save modifiers -- i.e. the
     monster's chance of landing the effect, not the target's chance of
-    resisting it. Powered by Utils.DamageCalculator."""
+    resisting it. Powered by utils.damage_calculator."""
     values = [
         1
         - probability_of_success(

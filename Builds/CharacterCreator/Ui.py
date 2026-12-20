@@ -2565,7 +2565,7 @@ class EquipmentList:
 def run(load_build_path=None):
     import sys
 
-    from Utils.QtMessages import install_qt_message_handler
+    from utils.qt_messages import install_qt_message_handler
 
     install_qt_message_handler()
     app = QApplication(sys.argv)

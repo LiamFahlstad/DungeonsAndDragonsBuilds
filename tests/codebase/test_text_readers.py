@@ -1,5 +1,5 @@
 """Every regex in the code that runs as the app does (Combat/ outside
-Combat/Tools/, Model/, Presentation/, CharacterContent/, core/, Utils/,
+Combat/Tools/, Model/, Presentation/, CharacterContent/, core/, utils/,
 Builds/), with why it's there (Notes/explicit-attributes-plan.md, guard
 test G, widened in 6.4).
 
@@ -33,7 +33,7 @@ FOLDERS = (
     "Presentation",
     "CharacterContent",
     "core",
-    "Utils",
+    "utils",
     "Builds",
 )
 SKIPPED = ("Combat/Tools/",)
