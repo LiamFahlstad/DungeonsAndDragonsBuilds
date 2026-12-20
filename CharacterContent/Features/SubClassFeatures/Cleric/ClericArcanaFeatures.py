@@ -2,19 +2,19 @@ from CharacterContent.Features.ClassFeatures.ClassProficiencies import (
     CLASS_SKILL_CHOICES,
 )
 from core.definitions import CharacterClass, Skill
-from Model.Content.Feature import (
+from model.content.feature import (
     Feature,
     FeatureTarget,
     FeatureUses,
     RegainedOn,
 )
-from Model.Content.Improvements import SkillProficiencyChoice
-from Model.Ledger.LedgerWriter import LedgerWriter
-from Model.CharacterSources import SpellSource
-from Model.Spells import FeatureSpell
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph
-from Model.Content.SpellList import SpellPick
+from model.content.improvements import SkillProficiencyChoice
+from model.ledger.ledger_writer import LedgerWriter
+from model.character_sources import SpellSource
+from model.spells import FeatureSpell
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Option, Paragraph
+from model.content.spell_list import SpellPick
 
 
 class ModifyMagic(Feature):

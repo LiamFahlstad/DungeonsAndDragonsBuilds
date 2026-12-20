@@ -9,7 +9,7 @@ to 1 Hit Point instead"). The window asks and applies them
 
 from collections.abc import Callable
 
-from Model.Content.CombatTriggers import TriggerAim, TriggerEvent
+from model.content.combat_triggers import TriggerAim, TriggerEvent
 
 from .firings import HitFiring, TriggerMode, TriggerRow
 from .outcomes import ComingDamage, DropOutcome

@@ -2,20 +2,20 @@
 #
 # NOTE: All classes in this file (AdultGoldDragon, AdultRedDragon, DeathKnight,
 # Dracolich, DragonTurtle, Goristro, SphinxOfValor) have been hand-edited to use
-# the structured MonsterAbility subclasses in Model/Creatures/MonsterAbilities/ (Amphibious,
+# the structured MonsterAbility subclasses in model/creatures/monster_abilities/ (Amphibious,
 # CastSpellLegendaryAction, LegendaryResistance, MagicResistance, MeleeAttack,
 # Multiattack, Pounce, SavingThrowEffect, SiegeMonster) wherever the original
 # description text matched a known template exactly.
 # Re-running generate_monsters.py will overwrite these back to plain
 # MonsterAbility(...) calls.
 from core.definitions import Condition, CreatureSize, DamageType, Skill
-from Model.Creatures.Combatants import (
+from model.creatures.combatants import (
     Alignment,
     DamageTypeEntry,
     ExtendedCombatantData,
     MonsterType,
 )
-from Model.Creatures.MonsterAbilities import (
+from model.creatures.monster_abilities import (
     MonsterCast,
     Amphibious,
     CastSpellLegendaryAction,
@@ -29,8 +29,8 @@ from Model.Creatures.MonsterAbilities import (
     SiegeMonster,
 )
 from core.definitions import Ability
-from Model.Content.CombatArea import CombatArea, CombatAreaShape
-from Model.Content.CombatEffect import (
+from model.content.combat_area import CombatArea, CombatAreaShape
+from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
@@ -38,7 +38,7 @@ from Model.Content.CombatEffect import (
     TurnEdge,
     TurnOf,
 )
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
 
 
 class AdultGoldDragon(ExtendedCombatantData):

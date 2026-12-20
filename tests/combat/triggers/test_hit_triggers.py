@@ -18,9 +18,9 @@ from dataclasses import replace
 import attr
 import pytest
 
-from Model.Creatures.Combatants import DamageTypeEntry
+from model.creatures.combatants import DamageTypeEntry
 
-from Model.Creatures.MonsterAbilities import MonsterAbility
+from model.creatures.monster_abilities import MonsterAbility
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
 from Builds.Characters.Y2024_Monk_Elements_KiviJatti import (
@@ -45,12 +45,12 @@ from Combat.Effects.triggers import kind_fits, outcome_firings
 from Combat.Monsters.CR_2.monsters import Ogre
 from Combat.Monsters.CR_5.monsters import HillGiant
 from core.definitions import Condition, CreatureSize, DamageType
-from Model.Content.CombatEffect import CombatCondition, CombatEffect
-from Model.Content.CombatModifiers import AttackKind, ExtraDamageOnHit
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent, trigger_problems
+from model.content.combat_effect import CombatCondition, CombatEffect
+from model.content.combat_modifiers import AttackKind, ExtraDamageOnHit
+from model.content.combat_triggers import CombatTrigger, TriggerEvent, trigger_problems
 from tests._combat_ui import make_ui
 from Combat.Effects.active_effects import UntilTurn
-from Model.Content.CombatEffect import TurnEdge, TurnOf
+from model.content.combat_effect import TurnEdge, TurnOf
 
 TUMBLE = CombatTrigger(
     TriggerEvent.HIT, needs_damage=True, largest_target=CreatureSize.LARGE

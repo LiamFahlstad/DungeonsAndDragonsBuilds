@@ -9,8 +9,8 @@ the distance between the Grappled target and the grappler exceeds the
 grapple's range"."""
 
 from core.definitions import CreatureSize
-from Model.Content.CombatEffect import CombatEffect, EffectRoll
-from Model.Creatures.MonsterAbilities import MonsterAbility
+from model.content.combat_effect import CombatEffect, EffectRoll
+from model.creatures.monster_abilities import MonsterAbility
 
 from Combat.Arena.grapples import (
     GRAPPLER_KEY,

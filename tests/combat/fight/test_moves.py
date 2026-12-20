@@ -22,8 +22,8 @@ from Combat.Fight.logger import RecordingLogger
 from Combat.Fight.moves import MoveKind, move_combatant, push_targets
 from Combat.Fight.step import AreaEntered, Step
 from core.definitions import CreatureSize
-from Model.Content.CombatArea import AreaTiming, CombatAreaShape
-from Model.Content.CombatEffect import CombatPush
+from model.content.combat_area import AreaTiming, CombatAreaShape
+from model.content.combat_effect import CombatPush
 
 
 def _creature(name: str, cell: Cell, *conditions: str, **keys) -> dict:

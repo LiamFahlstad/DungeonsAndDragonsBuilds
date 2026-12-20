@@ -3,7 +3,7 @@ from core.definitions import Die
 from enum import Enum
 
 from core.definitions import CreatureSize
-from Model.Content.Feature import (
+from model.content.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -14,17 +14,17 @@ from Model.Content.Feature import (
     TimeUnit,
 )
 from core.rules import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph
-from Model.Content.CombatEffect import (
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Option, Paragraph
+from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
     TurnEdge,
     TurnOf,
 )
-from Model.Content.CombatModifiers import D20Mode, D20Test, RollMode, Size, Speed
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
+from model.content.combat_modifiers import D20Mode, D20Test, RollMode, Size, Speed
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
 from core.definitions import Ability, Condition, DamageType
 
 SPEED = 35  # Given by your species

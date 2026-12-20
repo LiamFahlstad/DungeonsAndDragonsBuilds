@@ -1,7 +1,7 @@
 from core.definitions import CharacterClass, DamageType
-from Model.Content.CombatEffect import CombatEffect, CombatHitPoints
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
-from Model.Content.Feature import (
+from model.content.combat_effect import CombatEffect, CombatHitPoints
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from model.content.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -9,11 +9,11 @@ from Model.Content.Feature import (
     FeatureUses,
     RegainedOn,
 )
-from Model.Content.Improvements import DamageResistance
-from Model.Ledger.LedgerWriter import LedgerWriter
-from Model.Spells import FeatureSpell
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table
+from model.content.improvements import DamageResistance
+from model.ledger.ledger_writer import LedgerWriter
+from model.spells import FeatureSpell
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Option, Paragraph, Table
 from core.dice import Dice
 from CharacterContent.Spells import SpellClasses as Spells
 

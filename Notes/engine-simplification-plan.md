@@ -64,23 +64,23 @@ each other, and Steps 12–16 come after Step 11.
 
 | Where | What it does | Why it's hard to follow | Step |
 |---|---|---|---|
-| `Model/Character.py:89-103` | `_count_change` is an attrs `on_setattr` hook: assigning any public field bumps `_version` | The cache invalidates through an invisible side effect of `=` | 11 |
-| `Model/Character.py:151-173`, `507-543` | Three caches (ledger, extension tree, stamp index), each with its own version field. The cache key includes `inventory.version` and the identity of the `_apply_order` *function* | Five numbers must agree for a read to be correct | 11 |
-| `Model/Character.py:180-214` | Delegating properties with setters (`character_subclass`, `base_class`, `level_per_class`, `class_by_character_level`) that also bump the version | Two ways to write the same field, one of which bypasses the version (below) | 11, 12 |
+| `model/character.py:89-103` | `_count_change` is an attrs `on_setattr` hook: assigning any public field bumps `_version` | The cache invalidates through an invisible side effect of `=` | 11 |
+| `model/character.py:151-173`, `507-543` | Three caches (ledger, extension tree, stamp index), each with its own version field. The cache key includes `inventory.version` and the identity of the `_apply_order` *function* | Five numbers must agree for a read to be correct | 11 |
+| `model/character.py:180-214` | Delegating properties with setters (`character_subclass`, `base_class`, `level_per_class`, `class_by_character_level`) that also bump the version | Two ways to write the same field, one of which bypasses the version (below) | 11, 12 |
 | `CharacterContent/Classes/BaseClasses/ClassBuilder.py:384-392` | `_update_subclass_name` changes `data.class_levels` in place | Bypasses `_version`. It works only because nothing queries the character before the build ends | 11, 12 |
-| `Model/Character.py:307-330` | `_resolved_extensions()` returns a `(dict, list)` tuple that callers index with `[0]`/`[1]` (lines 284, 289, 298) | Positional meaning | 2 |
-| `Model/Character.py:38-50` | `GrantKind` is a `Literal[...]` with a parallel `GRANT_KINDS` tuple, used for ordering via `.index` | The same list written twice | 2 |
-| `Model/Character.py:269-279` | `feature_sort_key` uses `getattr(feature, "skippable_in_concise", False)` | Sheet order lives in the model, and reflection hides the type | 6 |
-| `Model/Character.py:486-505` | `iter_stat_effects(features=None)`, with an optional override that only the class itself uses | An unused branch | 4 |
-| `Model/Character.py:592-610` | The feats-taken-once check iterates twice, with `next(...)` to find a name | Dense | 4 |
-| `Model/Recorder.py:20-27` | `seal()` walks `vars(self)` reflectively and recurses into dict values | Reflection | 13 |
-| `Model/AbilityScores.py:11-17`, `61-71` | A property *factory* makes the six score properties. `with_scores(**kw)` maps keyword names via `ability.value.lower()` | Metaprogramming for six fields | 4 |
-| `Model/AbilityIncreases.py:28`, `AbilityRequirements.py:21`, `Senses.py:17`, `WornArmor.py:18` | Positional tuples `(ability, bonus, max)`, `(ability, min, reason)`, `(range, source)`, `(type, name)` | Fields read as `m[0]`, `m[1]` | 2 |
-| `Model/Bonuses.py:18` vs `Model/CarryingCapacity.py:17` | `(value, source)` in one part, `(source, value)` in the other | The same concept in opposite orders | 2 |
-| `Model/SavingThrows.py:45-52` | The sort key is `[order.index(a) for a in (grant[0], *grant[1])]`, then `next(...)` | Decoding it takes a minute | 4 |
-| `Model/Spellcasting.py:50,54` | `calculate_spell_slots(...)[0]` and `[1]` | Positional return value | 2 |
-| `Model/Effects.py` and `Improvements.py` | Six pairs of `add_X_bonus(int)` / `add_derived_X_bonus(Formula)`, plus six `if callable(self.bonus)` branches in Improvements (lines 234, 345, 429, 443, 468, 522) | Two ways to record one thing | 3 |
-| `Model/Grants.py:38-85` | `add_feature`/`add_spell` take `kind=`/`granted_by=` overrides (`kind or self.kind`) | The scope's identity can change per call | 12 |
+| `model/character.py:307-330` | `_resolved_extensions()` returns a `(dict, list)` tuple that callers index with `[0]`/`[1]` (lines 284, 289, 298) | Positional meaning | 2 |
+| `model/character.py:38-50` | `GrantKind` is a `Literal[...]` with a parallel `GRANT_KINDS` tuple, used for ordering via `.index` | The same list written twice | 2 |
+| `model/character.py:269-279` | `feature_sort_key` uses `getattr(feature, "skippable_in_concise", False)` | Sheet order lives in the model, and reflection hides the type | 6 |
+| `model/character.py:486-505` | `iter_stat_effects(features=None)`, with an optional override that only the class itself uses | An unused branch | 4 |
+| `model/character.py:592-610` | The feats-taken-once check iterates twice, with `next(...)` to find a name | Dense | 4 |
+| `model/Recorder.py:20-27` | `seal()` walks `vars(self)` reflectively and recurses into dict values | Reflection | 13 |
+| `model/ability_scores.py:11-17`, `61-71` | A property *factory* makes the six score properties. `with_scores(**kw)` maps keyword names via `ability.value.lower()` | Metaprogramming for six fields | 4 |
+| `model/AbilityIncreases.py:28`, `AbilityRequirements.py:21`, `Senses.py:17`, `WornArmor.py:18` | Positional tuples `(ability, bonus, max)`, `(ability, min, reason)`, `(range, source)`, `(type, name)` | Fields read as `m[0]`, `m[1]` | 2 |
+| `model/Bonuses.py:18` vs `model/CarryingCapacity.py:17` | `(value, source)` in one part, `(source, value)` in the other | The same concept in opposite orders | 2 |
+| `model/SavingThrows.py:45-52` | The sort key is `[order.index(a) for a in (grant[0], *grant[1])]`, then `next(...)` | Decoding it takes a minute | 4 |
+| `model/Spellcasting.py:50,54` | `calculate_spell_slots(...)[0]` and `[1]` | Positional return value | 2 |
+| `model/Effects.py` and `Improvements.py` | Six pairs of `add_X_bonus(int)` / `add_derived_X_bonus(Formula)`, plus six `if callable(self.bonus)` branches in Improvements (lines 234, 345, 429, 443, 468, 522) | Two ways to record one thing | 3 |
+| `model/grants.py:38-85` | `add_feature`/`add_spell` take `kind=`/`granted_by=` overrides (`kind or self.kind`) | The scope's identity can change per call | 12 |
 | `Builds/CharacterBuilder.py:118-120` | `species_builder.set_character_level(...)` and `set_spell_casting_ability(...)` must be called before `build()` | Temporal coupling: state injected through setters | 12 |
 | `Builds/CharacterBuilder.py:123-125` | `is_example` is worked out from `type(self).__module__.startswith("Builds.Examples")` | Behavior depends on the file's location | 12 *(optional)* |
 | `ClassBuilder.py:256-289` | One loop over a list of 3-tuples `(features_by_level, applied_levels, kind)` | A compact loop that hides two plain calls | 12 |
@@ -91,7 +91,7 @@ each other, and Steps 12–16 come after Step 11.
 | `BaseFeatures.py:144-432` | 290 lines of CSS and the whole card writer in the domain class `Feature` | Presentation mixed into the domain | 6 |
 | `CharacterContent/Items/Items/Wondrous.py:252-255` | Bracers of Archery recognize a bow by matching class *names* along the MRO, "because importing Weapons would be circular" | A clever workaround for a structural cycle | 8 |
 | `CharacterContent/ToolProficiencies/Proficiencies.py` (`make_item`) | `getattr(Items, type(self).__name__, None)` finds the matching item by class name | Reflection as a lookup table | 8 |
-| `Model/Inventory.py:310-324` | A stack merge written as `for ... else` with an index rewrite | Dense | 4 |
+| `model/inventory.py:310-324` | A stack merge written as `for ... else` with an index rewrite | Dense | 4 |
 | `utils/CharacterSheetWriters.py:37` | `_as(value, kind)` narrows Protocol-typed model data back to concrete classes (9 call sites) | A symptom; see 1b | 9 |
 
 ### 1b. Why `_as` exists (point 9)
@@ -101,7 +101,7 @@ A Protocol is needed on exactly one side of every two-way relationship.
 itself.
 
 - **Today the Protocol is on the storage side.** `Character` stores
-  `GrantedFeature`, `Gear`, `ArmorGear` and `Effect` (`Model/Sources.py`), so
+  `GrantedFeature`, `Gear`, `ArmorGear` and `Effect` (`model/Sources.py`), so
   every reader of a character gets Protocols back. The sheet writer narrows
   them with `_as`, `Feature.write_to_file` asserts `isinstance`, the combat UI
   uses `getattr(f, "name", ...)`, and `CharacterBuilder.get_starting_item` is a
@@ -132,7 +132,7 @@ The reading side is small. Measured in `CharacterContent`:
   key (`feature_sort_key`), and validation.
 - **`Grants`** wraps the `Character`, but individual calls can override its
   identity (`kind=`, `granted_by=`).
-- **`Ledger` and `Effects`** share `Model/Effects.py`. `Effects` is the
+- **`Ledger` and `Effects`** share `model/Effects.py`. `Effects` is the
   write-only door to the ledger. This is the order-independence guarantee and
   stays.
 - **Builders write the character three ways:** through `Grants`, through
@@ -209,7 +209,7 @@ finds **415 errors**:
   - `FighterSamuraiFeatures.py:65` declares `regained_on` twice.
   - `RunCharacterCreator.py:114` instantiates `type[CharacterBuilder]` without
     arguments.
-- **`Model/`: 0** (check D, basic mode).
+- **`model/`: 0** (check D, basic mode).
 
 ### 1g. Bugs found while reading
 
@@ -252,11 +252,11 @@ finds **415 errors**:
 | Builder | `CharacterBuilder` / class and species builders → `CharacterSources` → `Character` |
 | Facade | `Character`: the only read API. `Effects`: the only write API during evaluation |
 | Dependency inversion / interface segregation | `CharacterView`: the one Protocol, owned by the lower layer |
-| Value object | records in `Model/Records/` and `core/`: frozen, compared by value |
+| Value object | records in `model/records/` and `core/`: frozen, compared by value |
 | Template method | `Feature.get_description` and its sibling hooks, called by the presentation layer |
 | Strategy | `Formula` callables evaluated on read |
 | Layered architecture | section 2b, enforced by `tests/codebase/test_layering.py` |
-| Separation of domain and presentation | `Model/` and `CharacterContent/` describe; `presentation/` renders |
+| Separation of domain and presentation | `model/` and `CharacterContent/` describe; `presentation/` renders |
 
 ### 2b. Folder structure and layers
 
@@ -268,12 +268,12 @@ core/                      L0  rules data; imports only Core
   spellcasting_rules.py
 utils/                     L0  generic helpers, no domain imports: Html primitives, StringUtils, TableUtils, DamageCalculator
 
-Model/
+model/
   Records/            (new) L1  plain immutable data, imports only Core:
                                AbilityScores, ClassLevels, GrantStamp/GrantKind, SpellGrant/SpellReplacement,
                                WeaponTraits, ToolProficiency, SourcedValue, ...
   View.py           (renamed) L1  CharacterView (Protocol) + Formula   <- was Contracts.py / StatView
-  Stats/            (moved)   L2  one part per concern + Bonuses       <- was Model/<Part>.py
+  Stats/            (moved)   L2  one part per concern + Bonuses       <- was model/<Part>.py
   Ledger.py         (split)   L3  Ledger: the parts + rules that span two parts
   Effects.py                  L3  Effects: the write-only door into a Ledger
   Content/          (new)     L4  base classes content is made of:
@@ -296,12 +296,12 @@ Combat/                    L9  combat simulator and UI
 |---|---|
 | `Core` | stdlib, `attr` |
 | `Utils` | `Core` |
-| `Model/Records`, `Model/View.py` | `Core` |
-| `Model/Stats` | `Core`, `Model/Records`, `Model/View.py` |
-| `Model/Ledger.py`, `Model/Effects.py` | the above + `Model/Stats` |
-| `Model/Content`, `Model/Creatures` | the above + `Utils` |
-| `Model/Attacks.py`, `Inventory.py`, `CharacterSources.py`, `Grants.py` | the above + `Model/Content` |
-| `Model/Character.py` | everything in `Model` |
+| `model/records`, `model/view.py` | `Core` |
+| `model/Stats` | `Core`, `model/records`, `model/view.py` |
+| `model/ledger.py`, `model/Effects.py` | the above + `model/Stats` |
+| `model/content`, `model/creatures` | the above + `Utils` |
+| `model/Attacks.py`, `Inventory.py`, `CharacterSources.py`, `Grants.py` | the above + `model/content` |
+| `model/character.py` | everything in `Model` |
 | `CharacterContent` | `Core`, `Utils`, `Model` |
 | `Combat/Monsters` (the monster catalog, layer "creatures") | `Core`, `Utils`, `Model` |
 | `Builds`, `Presentation` | everything below, plus each other where needed (the Creator renders sheets) |
@@ -371,8 +371,8 @@ What this looks like for the people who use it:
 
 ```python
 # A feature (content)
-from Model.Content.Feature import Feature
-from Model.View import CharacterView
+from model.content.feature import Feature
+from model.view import CharacterView
 
 class Rage(Feature):
     def get_description(self, character: CharacterView) -> str: ...
@@ -454,7 +454,7 @@ refers to the checks in section 4.
     - `utils/CreatureStatBlocks.py` → combat;
     - the 37 monster catalog files (`Combat/Monsters/`) → combat. These are
       allowlisted as one folder entry.
-    - `cast` is only in `Model/Recorder.py`, and `_as` only in the sheet
+    - `cast` is only in `model/Recorder.py`, and `_as` only in the sheet
       writer.
   - **One change from the plan:** `Combat/Monsters` is its own layer,
     "creatures". 12 build files import monsters for wild shapes, so the
@@ -473,7 +473,7 @@ refers to the checks in section 4.
         Jatti uses a local variable (`martial_arts_die`), neither of which the
         generated file defines;
       - the Loader doesn't know `RogueCustomStarterClassArgs`.
-  - **Pyright baseline:** see 1f (415 errors in standard mode; `Model/` 0).
+  - **Pyright baseline:** see 1f (415 errors in standard mode; `model/` 0).
   - **Verified:** A (no golden change), B (3245 passed, 17 xfailed), C, D.
 
 - **Goal:** catch any behavior, output, layering or codegen change before
@@ -526,7 +526,7 @@ refers to the checks in section 4.
       feature (2f).
   - **Duplicates removed:**
     - the ability-modifier formula: 7 copies, in the Combat UI (4) and
-      `CreatureStatBlocks` (2), plus `Model/AbilityScores`;
+      `CreatureStatBlocks` (2), plus `model/ability_scores`;
     - the Creator UI's own point-buy cost, budget and range, and its
       standard array;
     - `CharacterClass.hit_die`'s literal table, which now reads the named
@@ -544,7 +544,7 @@ refers to the checks in section 4.
   - **Verified.** A: no golden change. B: 3308 passed, 17 xfailed. C: both UIs
     construct offscreen, and the Creator's point-buy label and validation
     messages read as before. D: 0 errors, and no new pyright errors in the
-    touched modules outside `Model/`.
+    touched modules outside `model/`.
 
 - **Goal:** no rules number appears as a literal outside `core/`.
 - **Changes:**
@@ -575,18 +575,18 @@ refers to the checks in section 4.
 ### Step 2: Named records and enums *(internal)* — done
 
 - **Result:**
-  - **`Model/Records/GrantStamp.py`:**
+  - **`model/records/grant_stamp.py`:**
     - `GrantKind` is an `Enum`, and its definition order is the sheet order.
       `sheet_rank` replaces `GRANT_KINDS.index`, and `is_class_level`
       replaces the four `kind in ("class", "subclass")` checks (the sheet
       writer, `Feature`, `GeneralFeat`, `EpicBoon`).
     - `GrantStamp` lives here too.
     - The `str` passed as a `GrantKind` in `ClassBuilder` is gone.
-  - **`Model/FeatureGrants.py`:** `IfParentMissing`, `FeatureGrant` and
+  - **`model/feature_grants.py`:** `IfParentMissing`, `FeatureGrant` and
     `ExtensionTree` (`resolve`, `children_of`, `standalone`), which replaces
     the `(dict, list)` tuple. The content and test sites that pass
     `if_missing=` use the enum.
-  - **`Model/Records/SourcedValue.py`.** `SourcedValue(value, source)` is
+  - **`model/records/sourced_value.py`.** `SourcedValue(value, source)` is
     shared by `Bonuses`, `Skills`, `CarryingCapacity` and the writer.
     `CarryingCapacity` now stores `(value, source)` like everything else, and
     `Bonuses.by_source` is the one sort key, so its order is unchanged.
@@ -604,7 +604,7 @@ refers to the checks in section 4.
     - `ConditionalProficiency` (`SavingThrows`);
     - `BodyArmor` (`WornArmor`).
 
-    Only records shared across modules go in `Model/Records/`.
+    Only records shared across modules go in `model/records/`.
   - **`SlotTable(spell_slots, pact_magic_slots)`** is a `NamedTuple` in
     `core/spellcasting_rules.py`, like `SlotProgression` next to it, and it's
     read by name.
@@ -619,7 +619,7 @@ refers to the checks in section 4.
     tuples, and Step 10 moves that math to `AttackProfile`.
   - **Verified:** A, B (3308 passed, 17 xfailed), C, D, E (1096 slow passed),
     and the snapshots under `PYTHONHASHSEED` 1 and 2. In the touched modules
-    outside `Model/`, the only pyright errors left are the two known `Scroll`
+    outside `model/`, the only pyright errors left are the two known `Scroll`
     ones.
 
 - **Goal:** every tuple with a meaning gets field names, and every closed set
@@ -650,7 +650,7 @@ refers to the checks in section 4.
     `get_skill_bonus_sources`, carrying capacity sources): switch them to
     records in the same commit and update the writer, as long as there are
     about 20 call sites or fewer. Otherwise do it in a second commit.
-  - **New records go in `Model/Records/`.** Create the folder now.
+  - **New records go in `model/records/`.** Create the folder now.
 - **Tests:** the existing merge-rule and resolver tests, updated to the field
   names.
 - **Verify:** A, B, C, D, E. **Output:** none.
@@ -658,7 +658,7 @@ refers to the checks in section 4.
 ### Step 3: One way to record a bonus *(small API change)* — done
 
 - **Result:**
-  - **`Value = int | Formula`** lives in `Model/Contracts.py`, next to
+  - **`Value = int | Formula`** lives in `model/Contracts.py`, next to
     `Formula`. Step 7 renames that module to `View.py`. `Improvements.py`
     imports `Value` instead of defining its own.
   - **`Bonuses.add(value: Value, source)`** is the one place that tells a
@@ -679,7 +679,7 @@ refers to the checks in section 4.
 - **Goal:** a bonus is a `Value` (`int | Formula`), recorded by one method.
 - **Changes:**
   - `Bonuses.add(value: Value, source)` replaces `add` and `add_formula`.
-    `Value` is defined in `Model/View.py`, next to `Formula`.
+    `Value` is defined in `model/view.py`, next to `Formula`.
   - Delete the six `add_derived_*` methods from `Effects` and from the parts.
     Codemod their callers (about 25 content sites).
   - Delete the six `if callable(self.bonus)` branches in `Improvements.py`.
@@ -747,10 +747,10 @@ refers to the checks in section 4.
 
 - **Result:**
   - **`Combat/Definitions.py` was split by what each class is:**
-    - `Model/Creatures/MonsterAbilities.py`: `MonsterAbility`, all 28
+    - `model/creatures/monster_abilities.py`: `MonsterAbility`, all 28
       structured subclasses, `DcMonsterAbility`, `extract_dc_from_text`,
       `DiceType`;
-    - `Model/Creatures/Combatants.py`: `BasicCombatantData`,
+    - `model/creatures/combatants.py`: `BasicCombatantData`,
       `ExtendedCombatantData`, `MonsterType`, `Alignment`, `Visibility`,
       `DamageTypeEntry`;
     - **`Combat/Definitions.py` keeps only combat-runtime names:** `Action`,
@@ -802,7 +802,7 @@ refers to the checks in section 4.
     and Concentrating. Python enums can't be extended, so one enum can't hold
     both. Count the UI usages first; see Decision 7.
   - **Stat-block data moves.** The types content uses for companions and wild
-    shapes move from `Combat/Definitions.py` to `Model/Creatures/`:
+    shapes move from `Combat/Definitions.py` to `model/creatures/`:
     `BasicCombatantData`, `ExtendedCombatantData`, `DamageTypeEntry`, and the
     `MonsterAbility` types they reference. `Combat` imports them from there,
     and so do the 37 monster catalog files in `Combat/Monsters/` (the
@@ -867,7 +867,7 @@ refers to the checks in section 4.
       `SpellCompendium` run; both UIs construct offscreen; the combat feature
       tooltips show the right labels.
 
-- **Goal:** `Model/` and `CharacterContent/` describe a character. Only
+- **Goal:** `model/` and `CharacterContent/` describe a character. Only
   `presentation/` renders one.
 - **Changes:**
   - **Create `presentation/`** and move into it:
@@ -903,7 +903,7 @@ refers to the checks in section 4.
 ### Step 7: `CharacterView` *(codemod)* — done
 
 - **Result:**
-  - **`Model/Contracts.py` is now `Model/View.py`** (`git mv`), and `StatView`
+  - **`model/Contracts.py` is now `model/view.py`** (`git mv`), and `StatView`
     is `CharacterView` everywhere: code, tests, `feature-application-model.md`
     and the agent docs. Its docstring now says it's what parts, formulas
     *and content* read.
@@ -916,7 +916,7 @@ refers to the checks in section 4.
     `get_features_by_type(...)`'s list.
   - **Codemod:** every `character: Character` in the features, items, tool
     proficiencies, invocations and spells became `character: CharacterView`,
-    and the `Model.Character` imports went (the AST check ignores comments).
+    and the `model.character` imports went (the AST check ignores comments).
     It also dropped the unused `Character` import from 157 class and species
     builder files, left over from the `Grants` codemod.
   - **`format_creature_stat_block`'s `character` parameter was never read,** so
@@ -929,7 +929,7 @@ refers to the checks in section 4.
     (Decision 6).
   - **Tests:**
     - `tests/codebase/test_layering.py` has a new rule: no feature, item, tool or
-      invocation module imports `Model.Character`;
+      invocation module imports `model.character`;
     - `tests/model/test_contracts.py` calls every `CharacterView` member on a real
       `Character`, including `has_feature`.
   - **Agent docs:** the builds docs now say content reads through
@@ -945,7 +945,7 @@ refers to the checks in section 4.
 
 - **Goal:** content reads the character through one small, named interface.
 - **Changes:**
-  - **Rename** `Model/Contracts.py` to `Model/View.py`, and `StatView` to
+  - **Rename** `model/contracts.py` to `model/view.py`, and `StatView` to
     `CharacterView`.
   - **Add the members content reads** (1b): `calculate_difficulty_class()`,
     `calculate_difficulty_class_for_ability(ability)`,
@@ -958,19 +958,19 @@ refers to the checks in section 4.
       read.
   - **Codemod** the 2219 `character: Character` annotations in
     `CharacterContent` to `character: CharacterView`, and drop the imports of
-    `Model.Character` that become unused. Exclude `.claude/worktrees`, then run
+    `model.character` that become unused. Exclude `.claude/worktrees`, then run
     `format.sh`.
 - **Tests:** `tests/model/test_contracts.py` calls every `CharacterView` member on a
   real `Character`, checks that `Effects` doesn't satisfy it, and checks that
   no member returns a part. The layering test adds a rule: no file under
   `CharacterContent/Features`, `Items`, `ToolProficiencies` or `Invocations`
-  imports `Model.Character`.
+  imports `model.character`.
 - **Verify:** A, B, C, D. **Output:** none.
 
 ### Step 8: Ledger parts record facts only *(design)* — done
 
 - **Result:**
-  - **`WeaponTraits` lives in `core/weapons.py`, not `Model/Records`.** It's
+  - **`WeaponTraits` lives in `core/weapons.py`, not `model/records`.** It's
     weapon rules data over Core enums, so it sits next to them, along with the
     proficiency rule `weapon_matches_proficiency(traits, proficiency)`.
     - Its fields are `weapon_type`, `properties`, `kind` and
@@ -986,7 +986,7 @@ refers to the checks in section 4.
     (melee, not Two-Handed, not unarmed), Thrown Weapon Fighting, and Bracers
     of Archery. `WeaponFilter` is `Callable[[WeaponTraits], bool]`, so `Any`
     is gone.
-  - **`ToolProficiency` is a plain record in `Model/Records/Tools.py`,** not
+  - **`ToolProficiency` is a plain record in `model/records/tools.py`,** not
     a `Feature`. Its card methods were never rendered, because the sheet
     builds its own tool cards.
     - The 37 tool classes stay, since the Creator picks tools by subclass.
@@ -1002,7 +1002,7 @@ refers to the checks in section 4.
     - `tests/content/items/test_weapon_traits.py` has 28 cases with values from the
       PHB/DMG;
     - `tests/codebase/test_layering.py` adds `test_ledger_parts_record_facts_only`:
-      each part imports only Core, `Model.Records`, `Model.View`,
+      each part imports only Core, `model.records`, `model.view`,
       `Model.Bonuses` and `Model.Recorder`.
   - **Verified:**
     - A, B (3346 passed), E (1096 slow passed), D: 0 errors.
@@ -1011,10 +1011,10 @@ refers to the checks in section 4.
       one fixed (`ClassProficiencies`' tool table).
     - C: the entry points run, and the Creator's tool picker builds.
 
-- **Goal:** no part stores a content object, so `Model/Stats` never needs a
+- **Goal:** no part stores a content object, so `model/Stats` never needs a
   content type, and the Bracers class-name hack goes away.
 - **Changes:**
-  - **`WeaponTraits`** is a new record in `Model/Records/`:
+  - **`WeaponTraits`** is a new record in `model/records/`:
     - its fields are `kind` (a `WeaponProficiency` member, such as `LONGBOW`),
       `category`, `properties` and `is_ranged`;
     - every weapon exposes `traits`;
@@ -1022,7 +1022,7 @@ refers to the checks in section 4.
   - **Rewrite the filters on `traits`:** Archery, Dueling, Thrown Weapon
     Fighting, and Bracers of Archery. Bracers checks
     `traits.kind in {LONGBOW, SHORTBOW}` and no longer walks the MRO.
-  - **`ToolProficiency` becomes a plain record** in `Model/Records/Tools.py`,
+  - **`ToolProficiency` becomes a plain record** in `model/records/tools.py`,
     not a `Feature`. Its fields are `name`, `category`, `ability`,
     `utilize`, and `craftables` (item names).
     - The 38 tools stay in `CharacterContent/ToolProficiencies/` as instances.
@@ -1035,15 +1035,15 @@ refers to the checks in section 4.
   - **`EquipmentTraining` gets concrete types:** `set[WeaponProficiency]` and
     `dict[str, ToolProficiency]` (a set union keyed by tool name).
 - **Tests:** a part test records Archery and Bracers bonuses and checks which
-  traits they apply to. The layering test adds a rule: `Model/Stats` imports
-  only `Core`, `Model/Records` and `Model/View.py`.
+  traits they apply to. The layering test adds a rule: `model/Stats` imports
+  only `Core`, `model/records` and `model/view.py`.
 - **Verify:** A, B, C, D, E, F. Check the dumps of builds with Archery, Dueling,
   Thrown Weapon Fighting and Bracers by name. **Output:** none.
 
 ### Step 9: Content base classes move below `Character` *(structure)* — done
 
 - **Result:**
-  - **`Model/Content/`** holds the base classes, all moved with `git mv`:
+  - **`model/content/`** holds the base classes, all moved with `git mv`:
     - `Feature.py` (was `Features/Core/BaseFeatures.py`), `Improvements.py`;
     - `Item.py` (was `Items/Items/Base.py`), `Weapon.py` (was
       `Items/Weapons/Base.py`), `Armor.py` (was `Items/Armor/Base.py`),
@@ -1070,22 +1070,22 @@ refers to the checks in section 4.
   - **The Model is typed concretely:** `Character`, `Grants`, `Inventory`,
     `FeatureGrants` and `StartingEquipment` name `Feature`,
     `AbstractWeapon`, `AbstractArmor`, `Item`, `FightingStyle` and `Effect`,
-    and `get_features_by_type` is generic. **`Model/Sources.py` is deleted.**
+    and `get_features_by_type` is generic. **`model/Sources.py` is deleted.**
   - **Narrowing removed:** the writer's `_as` (9 sites), its `TypeVar`, and
     the `isinstance` asserts in `FeatureOrder`. The gear collection lost a
     walrus expression, and `isinstance(weapon, UnarmedStrike)` became
     `weapon.is_unarmed_strike`. The `_as` and content-readers allowlists are
     empty.
-  - **Done early from Step 15:** `Model/Content` is now under check D, which
+  - **Done early from Step 15:** `model/content` is now under check D, which
     surfaced the known Armor `Optional[ArmorType]` error. It's fixed: wearing
     an armor whose `base_stats()` set no `armor_type` raises, and every
     concrete armor sets one.
   - **Tests:** `test_contracts` checks every build's content is the
-    `Model/Content` classes (Python doesn't check annotations at runtime),
+    `model/content` classes (Python doesn't check annotations at runtime),
     replacing the Protocol conformance test.
   - **Verified:**
     - A, B (3352 passed), E (1096 slow passed), D: 0 errors, now including
-      `Model/Content`.
+      `model/content`.
     - F: all pages byte-identical to the baseline.
     - Pyright against a clean HEAD worktree: no new errors, 2 fixed
       (`CharacterBuilder.get_starting_item`'s `Gear` return, and the Armor
@@ -1100,10 +1100,10 @@ refers to the checks in section 4.
   optional: do it only if combat wants one object holding every number for a
   weapon.
 
-- **Goal:** `Character` stores concrete types, and `_as`, `Model/Sources.py`
+- **Goal:** `Character` stores concrete types, and `_as`, `model/Sources.py`
   and the `isinstance` asserts are deleted.
 - **Changes:**
-  - **Move to `Model/Content/`:**
+  - **Move to `model/content/`:**
     - `Feature` and its data types (`FeatureUses`, `FeatureActivation`,
       `ActionType`, `RegainedOn`, `FeatureTarget`);
     - `Improvements` (`CharacterImprovement`, `ItemImprovement` and the
@@ -1113,26 +1113,26 @@ refers to the checks in section 4.
     - `AbstractWeapon`, renamed `Weapon`, plus `ExtraDamage`;
     - `AbstractArmor`, renamed `Armor`.
     - Concrete weapons, armor, items and styles stay in `CharacterContent`.
-  - **Add `Model/Content/Effect.py`.** It's a nominal ABC with
+  - **Add `model/content/effect.py`.** It's a nominal ABC with
     `apply(effects)`. `Feature`, `Item`, `FightingStyle` and
     `CharacterImprovement` subclass it, which replaces the `Effect` Protocol.
   - **Type `Character`, `CharacterSources` and `Inventory` concretely:**
     `list[Feature]`, `list[Weapon]`, `list[Armor]`,
     `list[tuple[Item, int]]`, `list[FightingStyle]`.
     `get_features_by_type(T) -> list[T]` becomes generic, and `Any` goes away.
-  - **Delete** `Model/Sources.py` (the Protocols), the writer's `_as`, and the
+  - **Delete** `model/Sources.py` (the Protocols), the writer's `_as`, and the
     `assert isinstance` in card rendering. `CharacterBuilder.get_starting_item`
     type-checks again.
   - **Codemod imports.** Rewrite the imports of
     `CharacterContent.Features.Core.BaseFeatures` (181 files) and
-    `.Improvements` (102 files) to `Model.Content.*`.
+    `.Improvements` (102 files) to `model.content.*`.
     - The `CharacterContent.Items.Weapons` / `Armor` / `Items` packages keep
       exporting the base names that build files and the codegen use
       (Decision 5).
-    - Inside `Model/` and `CharacterContent/`, always import from the defining
+    - Inside `model/` and `CharacterContent/`, always import from the defining
       module.
-  - **Don't reuse the old name.** `Model/Sources.py` (the Protocols) is deleted
-    in this step. Step 11 adds `Model/CharacterSources.py`, and its different
+  - **Don't reuse the old name.** `model/Sources.py` (the Protocols) is deleted
+    in this step. Step 11 adds `model/character_sources.py`, and its different
     name avoids confusing the two.
 - **Tests:** the layering allowlists for `_as` and content → Model Protocols
   are empty, and "`Model` imports no `CharacterContent`" still holds.
@@ -1150,7 +1150,7 @@ refers to the checks in section 4.
 - **Goal:** "what's my attack bonus with this weapon" is a character query,
   and the weapon holds only its own facts.
 - **Changes:**
-  - **Add `Model/Attacks.py`:** `AttackProfile(weapon, ability,
+  - **Add `model/Attacks.py`:** `AttackProfile(weapon, ability,
     attack_bonus, attack_bonus_parts, damage_bonus, damage_bonus_parts,
     roll_condition, is_proficient, has_mastery)`, built by
     `AttackProfile.of(weapon, view, ledger)`. `Character.attack_profile(weapon)`
@@ -1171,7 +1171,7 @@ refers to the checks in section 4.
 ### Step 11: Builder pattern, `CharacterSources` → immutable `Character` *(design-critical; Decision 1)* — done
 
 - **Result:**
-  - **`Model/CharacterSources.py`** (new): an attrs class with the source
+  - **`model/character_sources.py`** (new): an attrs class with the source
     fields and every `add_*` / `replace_*` / `set_*` / `record_*` method. It's
     mutable, with no evaluation and no version, and `copy()` copies its lists
     and inventory. `SpellSource` moved here too. `Grants` wraps it
@@ -1228,7 +1228,7 @@ refers to the checks in section 4.
 - **Goal:** the versioning machinery disappears. A `Character` is evaluated
   once and can never go stale.
 - **Changes:**
-  - **`Model/CharacterSources.py`.** It's an attrs class with today's source
+  - **`model/character_sources.py`.** It's an attrs class with today's source
     fields and the `add_*` / `replace_*` / `set_*` methods. It's mutable, and
     it has no evaluation and no version. `Grants` wraps it.
     `ClassBuilder`, `SpeciesBuilder` and `CharacterBuilder` write into it,
@@ -1381,7 +1381,7 @@ refers to the checks in section 4.
      - The sheet writer and every test read through queries. The Hit Point
        bonus tests compare `calculate_hit_points()` with and without the
        feature.
-     - **Deleted:** `Model/Recorder.py` (`Recorder`, `@records`,
+     - **Deleted:** `model/Recorder.py` (`Recorder`, `@records`,
        `SealedError`, and the repo's last `cast`), and `Ledger.seal()`.
        `CAST_ALLOWLIST` is empty.
      - The contract test "the view exposes answers, not parts" now checks
@@ -1494,7 +1494,7 @@ refers to the checks in section 4.
       used where builds are found with `inspect`.
     - **Tests (~50):** `FakeView` is a complete `CharacterView`: the members
       no part reads raise.
-    - **Content (~15):** `CreatureForm` (`Model/Creatures/Combatants.py`)
+    - **Content (~15):** `CreatureForm` (`model/creatures/combatants.py`)
       types Wild Shape forms. `ItemImprovement.apply` takes its item
       positional-only, so subclasses may call it `armor`/`weapon`. The dead
       first `FightingSpirit.regained_on` is deleted. Five build spells used a
@@ -1618,7 +1618,7 @@ diff -r <scratchpad>/baseline <scratchpad>/after
 | Steps | Kind | Who |
 |---|---|---|
 | 0, 1, 15 | Mechanical, test-heavy | Can be delegated to Sonnet-tier agents (`dnd-test-bughunter` for Step 0's tests). Review the diff yourself afterwards. |
-| 2, 3, 4 | Internal rewrites in `Model/` | Directly. They're small, but they touch the evaluation core. |
+| 2, 3, 4 | Internal rewrites in `model/` | Directly. They're small, but they touch the evaluation core. |
 | 5, 6, 9 | File moves plus import codemods | The design and the first file by hand. The codemod is a script, not an agent edit. Run it once, then `format.sh`. |
 | 7 | Annotation codemod (2219 sites) | Script. Use pyright to find stragglers. |
 | 8, 10, 11 | Design-critical | Directly, or one Sonnet agent under review. Never split them across parallel agents. Step 11's test migration (~250 sites) can be delegated in batches once `CharacterSources` exists. |
@@ -1653,7 +1653,7 @@ diff -r <scratchpad>/baseline <scratchpad>/after
    This reverses the first plan's Decision 2.
    - *(Recommended.)* `Character` becomes the only read API for the sheet and
      combat; parts become an internal detail; `Recorder` and `SealedError` can
-     go. Only 15 reads outside `Model/` use the ledger today: 3 in weapons,
+     go. Only 15 reads outside `model/` use the ledger today: 3 in weapons,
      which Step 9 removed, and 12 in the writers.
    - Alternative: keep `character.ledger.<part>` public for breakdowns, and
      keep `Recorder`.
@@ -1670,7 +1670,7 @@ diff -r <scratchpad>/baseline <scratchpad>/after
    - *(Recommended.)* This keeps the 144 build files and the codegen as they
      are.
    - Alternative: codemod the build files and the codegen to import from
-     `Model.Content` / `core.weapons`.
+     `model.content` / `core.weapons`.
 6. **`FeatureGeneration/Output.py`:** delete it *(recommended, if it's
    generator scratch output)* or exclude it from type checking.
 7. **Combat's extra conditions** (Bloodied, Concentrating):
@@ -1684,7 +1684,7 @@ diff -r <scratchpad>/baseline <scratchpad>/after
   is stated twice (dict key and class), and `add_features` checks that the two
   agree, which catches a mis-mapped level. Removing them would rewrite ~935
   class headers for no readability gain.
-- **Renaming `Model/` to `Engine/`.** That's ~2000 import lines for a name.
+- **Renaming `model/` to `Engine/`.** That's ~2000 import lines for a name.
 - **`AppliedLevelFeatures`** (deduplicating levels when a class is resumed
   after a dip). It works and it's documented; changing it changes the meaning
   of build files.

@@ -1,9 +1,16 @@
 from core.definitions import (
     Ability,
 )
-from Model.Content.Feature import Feature, FeatureActivation, FeatureTarget, RegainedOn
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table, dc_formula
+from model.content.feature import Feature, FeatureActivation, FeatureTarget, RegainedOn
+from model.view import CharacterView
+from model.content.feature_text import (
+    Block,
+    Facts,
+    Option,
+    Paragraph,
+    Table,
+    dc_formula,
+)
 
 
 class Channeler(Feature):

@@ -32,7 +32,7 @@ from CharacterContent.Features.CharacterFeats import (
     OriginFeats,
 )
 from CharacterContent.Species import Dwarf
-from Model.AbilityScores import StandardArrayAbilityScores
+from model.ability_scores import StandardArrayAbilityScores
 from CharacterContent.ToolProficiencies.Proficiencies import Flute, Horn, PanFlute
 from CharacterContent.Spells import SpellClasses as Spells
 

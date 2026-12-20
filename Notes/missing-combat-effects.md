@@ -1,7 +1,7 @@
 # Missing combat effects
 
 What the combat effects (`combat_effects()` on spells and features,
-`Model/Content/CombatEffect.py`) don't cover yet. It lists spells, features,
+`model/content/combat_effect.py`) don't cover yet. It lists spells, features,
 monster abilities and items with no effects at all, and described ones whose
 rules are only partly applied by the simulator, with the rest left to the GM in
 a note. Companion to [combat-effects-plan/](combat-effects-plan/README.md).
@@ -297,7 +297,7 @@ keeps `[]` for features with nothing to put on a creature.
 | 7 | War Caster (Clover) | Advantage on Concentration saves, which the simulator rolls itself | **Field** (§7's always-on modifier) |
 | 6 | Tavern Brawler (Kivi) | Push: once per turn, an Unarmed Strike hit in the Attack action also pushes 5 feet | **Now**: a `HIT` row, `attacks=UNARMED`, `once_per_turn`, `CombatPush(5)` |
 | 6 | Grappler (Kivi) | Advantage on attack rolls against a creature Grappled by you (the Grappled condition already names its grappler) | **Field** (always-on `AttacksAgainst`-like modifier, `by_caster`) |
-| 5 | Grappler (Kivi) | Punch and Grab: once per turn, a hit also grapples | **Now**: a `HIT` row after the Unarmed Strike, like the Grapple row in `Model/Content/UnarmedStrikeEffects.py` |
+| 5 | Grappler (Kivi) | Punch and Grab: once per turn, a hit also grapples | **Now**: a `HIT` row after the Unarmed Strike, like the Grapple row in `model/content/unarmed_strike_effects.py` |
 | 4 | Dwarven Resilience (Obmar) | Advantage on saves against Poisoned (the Resistance is on the sheet) | **Field** (§7) |
 | 3 | Stonecunning (Obmar) | Bonus Action: Tremorsense 60 feet for 10 minutes, PB uses | **Field**: `Vision` has no tremorsense |
 | 3 | Adventurer's Atlas (Obmar) | each map holder adds 1d4 to Initiative | **Engine** |
@@ -682,11 +682,11 @@ Save and attack rolls take their modifiers from rules conditions, cover and
 badges only (`modifiers_on`, [Combat/Effects/modifiers.py:181](../Combat/Effects/modifiers.py#L181)).
 A feature has no always-on equivalent of a badge's modifiers: `Feature` has
 `combat_effects`, `adjust_combat_effect` and `movement` only
-([Model/Content/Feature.py:399-430](../Model/Content/Feature.py#L399-L430)).
+([model/content/feature.py:399-430](../model/content/feature.py#L399-L430)).
 Monster traits are the same: the structured `MagicResistance`, `PackTactics`,
 `Regeneration`, `SunlightSensitivity`, `Rampage`, `NimbleEscape`,
 `TinySwarm`, `SiegeMonster` and `Illumination` classes exist in
-`Model/Creatures/MonsterAbilities.py`, but no file in `Combat/Fight`,
+`model/creatures/monster_abilities.py`, but no file in `Combat/Fight`,
 `Combat/Effects`, `Combat/CombatUIQt` or `Combat/Arena` reads them (Flyby and
 Pounce are read by name).
 
@@ -802,7 +802,7 @@ blocks having no combat effects.
 
 ## 11. Rules conditions: parts that are only notes
 
-`CONDITION_RULES` ([Model/Content/RulesConditions.py](../Model/Content/RulesConditions.py))
+`CONDITION_RULES` ([model/content/rules_conditions.py](../model/content/rules_conditions.py))
 counts each condition's roll modifiers, Speed 0, auto-fails and Resistance.
 These parts are `Note`s:
 

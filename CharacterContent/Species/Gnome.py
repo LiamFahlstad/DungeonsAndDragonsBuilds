@@ -1,4 +1,4 @@
-from Model.Grants import Grants
+from model.grants import Grants
 import core.definitions as Definitions
 from core.definitions import Ability, Sourcebook
 from CharacterContent.Features.SpeciesFeatures import GnomeFeatures

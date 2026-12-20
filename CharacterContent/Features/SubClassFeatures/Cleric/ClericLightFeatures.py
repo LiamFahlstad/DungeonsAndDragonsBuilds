@@ -1,6 +1,6 @@
 from core.definitions import Ability, CharacterClass, DamageType
-from Model.Content.CombatArea import CombatArea, CombatAreaShape
-from Model.Content.CombatEffect import (
+from model.content.combat_area import CombatArea, CombatAreaShape
+from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
@@ -8,9 +8,9 @@ from Model.Content.CombatEffect import (
     TurnEdge,
     TurnOf,
 )
-from Model.Content.CombatModifiers import D20Mode, D20Test, RollMode
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
-from Model.Content.Feature import (
+from model.content.combat_modifiers import D20Mode, D20Test, RollMode
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from model.content.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -21,8 +21,8 @@ from Model.Content.Feature import (
     TimeUnit,
 )
 from core.rules import MAX_ABILITY_MODIFIER
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Paragraph, Table, dc_formula
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Paragraph, Table, dc_formula
 from core.dice import Dice
 from core.definitions import Die
 

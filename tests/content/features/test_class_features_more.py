@@ -39,10 +39,10 @@ from CharacterContent.Features.ClassFeatures.Rogue import RogueFeatures
 from CharacterContent.Features.ClassFeatures.Sorcerer import SorcererFeatures
 from CharacterContent.Features.ClassFeatures.Warlock import WarlockFeatures
 from CharacterContent.Features.ClassFeatures.Wizard import WizardFeatures
-from Model.Content.Feature import RegainedOn
-from Model.Content.Improvements import SkillProficiency
+from model.content.feature import RegainedOn
+from model.content.improvements import SkillProficiency
 from core.definitions import Ability, CharacterClass, Skill
-from Model.Character import Character
+from model.character import Character
 
 
 def apply_features(character, features):

@@ -22,8 +22,8 @@ from tests._grants import apply_level
 
 from RunCharacterCreator import ExampleSelector
 
-from Model.Character import Character
-from Model.ClassLevels import ClassLevels
+from model.character import Character
+from model.class_levels import ClassLevels
 from CharacterContent.Classes.BaseClasses import ClassBuilder
 from CharacterContent.Classes.SubClasses2014.ClericDeath import ClericDeathLevel3
 from CharacterContent.Classes.SubClasses2014.ClericForge import (
@@ -98,7 +98,7 @@ from core.definitions import (
     Skill,
     WarlockGenieKind,
 )
-from Model.CharacterSources import CharacterSources
+from model.character_sources import CharacterSources
 
 
 def bug(reason):

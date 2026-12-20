@@ -3,12 +3,12 @@ from typing import Optional, TextIO
 from presentation import html
 from presentation.feature_cards import _LEVEL_LABEL, improved_description_to_html
 
-from Model.Content.Spell import Spell
+from model.content.spell import Spell
 from core.definitions import CharacterClass
-from Model.Character import Character
-from Model.CharacterSources import SpellSource
-from Model.Records.GrantStamp import GrantKind
-from Model.Spells import SpellGrant
+from model.character import Character
+from model.character_sources import SpellSource
+from model.records.grant_stamp import GrantKind
+from model.spells import SpellGrant
 
 
 def spell_source_label(grant: SpellGrant, character: Character) -> str:

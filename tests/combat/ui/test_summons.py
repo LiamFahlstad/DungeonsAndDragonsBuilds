@@ -55,9 +55,9 @@ from Combat.Fight.summoning import (
     place_after_owners,
 )
 from core.definitions import DamageType
-from Model.Character import Character
-from Model.Content.Feature import Feature
-from Model.Content.Summons import (
+from model.character import Character
+from model.content.feature import Feature
+from model.content.summons import (
     OnZeroHp,
     SummonContext,
     SummonCost,

@@ -45,7 +45,7 @@ from CharacterContent.ToolProficiencies.Proficiencies import (
     PlayingCards,
 )
 from CharacterContent.Species import Human
-from Model.AbilityScores import StandardArrayAbilityScores
+from model.ability_scores import StandardArrayAbilityScores
 
 
 def get_starter_class_builder():

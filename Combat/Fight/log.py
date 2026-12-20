@@ -17,7 +17,7 @@ from Combat.Logs.encounter_log import (
     TURN_KEY,
 )
 from Combat.Effects.active_effects import upgrade_old_keys
-from Model.Content.CombatArea import CombatArea
+from model.content.combat_area import CombatArea
 
 from .fight import INITIATIVE_KEY, Fight
 from .rebuild import Definitions, fight_state, rebuilt_combatants

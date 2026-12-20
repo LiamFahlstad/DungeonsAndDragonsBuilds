@@ -23,7 +23,7 @@ from CharacterContent.Features.CharacterFeats import (
 from CharacterContent.Features.CombatFeatures import FightingStyles, Maneuvers
 from CharacterContent.Items import Armor, Weapons
 from CharacterContent.Species import Human
-from Model.AbilityScores import StandardArrayAbilityScores
+from model.ability_scores import StandardArrayAbilityScores
 from CharacterContent.ToolProficiencies.Proficiencies import SmithsTools
 
 

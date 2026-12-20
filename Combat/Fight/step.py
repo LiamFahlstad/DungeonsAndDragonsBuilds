@@ -14,7 +14,7 @@ from typing import Any
 from Combat.Arena.lasting import AreaName
 from Combat.Definitions import ActionCost
 from Combat.Effects.firings import OpportunityAttack
-from Model.Content.CombatArea import AreaTiming
+from model.content.combat_area import AreaTiming
 
 from .asker import Asker
 from .fight import Fight

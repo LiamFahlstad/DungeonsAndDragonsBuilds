@@ -1,8 +1,8 @@
 """The one order the sheet lists feature cards and nested extensions in -
 never the order they were granted in."""
 
-from Model.Character import Character
-from Model.Content.Feature import Feature
+from model.character import Character
+from model.content.feature import Feature
 
 
 def feature_sort_key(character: Character, feature: Feature) -> tuple:

@@ -1,5 +1,5 @@
 import core.definitions as Definitions
-from Model.Content.Feature import (
+from model.content.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -11,8 +11,15 @@ from Model.Content.Feature import (
 )
 from utils import string_utils
 from core.rules import levels_gained
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table, dc_formula
+from model.view import CharacterView
+from model.content.feature_text import (
+    Block,
+    Facts,
+    Option,
+    Paragraph,
+    Table,
+    dc_formula,
+)
 from CharacterContent.Features.ClassFeatures.SpellcastingTable import (
     spellcasting_table,
 )

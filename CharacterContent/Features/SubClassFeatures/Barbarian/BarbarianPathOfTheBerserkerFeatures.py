@@ -1,4 +1,4 @@
-from Model.Content.CombatAdjustments import (
+from model.content.combat_adjustments import (
     PARENT,
     AddBadgeModifiers,
     Adjustment,
@@ -13,17 +13,17 @@ from core.definitions import (
     Condition,
     DamageType,
 )
-from Model.Content.CombatArea import CombatArea, CombatAreaShape
-from Model.Content.CombatEffect import (
+from model.content.combat_area import CombatArea, CombatAreaShape
+from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
     EffectRoll,
     WeaponAttack,
 )
-from Model.Content.CombatModifiers import ConditionImmunity
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
-from Model.Content.Feature import (
+from model.content.combat_modifiers import ConditionImmunity
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from model.content.feature import (
     RegainedOn,
     ActionType,
     Feature,
@@ -33,8 +33,8 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Paragraph, dc_formula
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Paragraph, dc_formula
 from core.dice import Dice
 from core.definitions import Die
 from core.rules import save_dc

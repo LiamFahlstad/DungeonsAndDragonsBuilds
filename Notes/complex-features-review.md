@@ -10,7 +10,7 @@ Written 2026-10-11. This is a list of Feature implementations that compute numbe
 
 For each row: read the source text, read the code, then render a build that uses it (see below) and read the actual sheet output. The two bugs found so far were only visible in the rendered output:
 
-- **Silent stat-block data loss.** `format_creature_stat_block` reads `ability_scores` / `saving_throws` by `Ability.short_name` (`"STR"`, `"DEX"`, ...). Any other key spelling silently renders as 10 (+0) and drops saves. Found in the Drake Companion, the three Primal Companions and the Wildfire Spirit, all fixed. Since 2026-10-11 creatures reject any other key on creation (`_normalize_ability_keyed_dict` in `Model/Creatures/Combatants.py`), and stat blocks use `Ability` enum keys (`{Ability.STRENGTH: 14, ...}`), so this can't recur silently.
+- **Silent stat-block data loss.** `format_creature_stat_block` reads `ability_scores` / `saving_throws` by `Ability.short_name` (`"STR"`, `"DEX"`, ...). Any other key spelling silently renders as 10 (+0) and drops saves. Found in the Drake Companion, the three Primal Companions and the Wildfire Spirit, all fixed. Since 2026-10-11 creatures reject any other key on creation (`_normalize_ability_keyed_dict` in `model/creatures/combatants.py`), and stat blocks use `Ability` enum keys (`{Ability.STRENGTH: 14, ...}`), so this can't recur silently.
 - **Rule described but not applied.** Circle Forms said "AC = 13 + WIS" in its text but the wild shape cards kept the beast's AC. Watch for features whose description promises a number that the sheet never shows.
 
 Other patterns the survey flagged repeatedly:

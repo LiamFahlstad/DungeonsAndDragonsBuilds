@@ -1,11 +1,11 @@
 from typing import Optional, TextIO
 
 from core.definitions import DiceRollCondition
-from Model.Character import Character
+from model.character import Character
 from presentation import html
 from utils import item_sheet_settings
 
-from Model.Content.Weapon import (
+from model.content.weapon import (
     HIT_TABLE_ACS,
     HIT_TABLE_ROLL_MODES,
     AbstractWeapon,

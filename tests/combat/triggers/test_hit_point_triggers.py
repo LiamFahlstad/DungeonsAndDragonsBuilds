@@ -28,7 +28,7 @@ from dataclasses import replace
 
 import pytest
 
-from Model.Creatures.Combatants import DamageTypeEntry
+from model.creatures.combatants import DamageTypeEntry
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
 from Builds.Characters.Y2024_Barbarian_Berserker_YmiraSkullcrusher import (
@@ -60,8 +60,8 @@ from Combat.Effects.outcomes import BloodiedOutcome, DropOutcome, KnockoutOutcom
 from Combat.Effects.triggers import outcome_firings
 from Combat.Monsters.CR_2.monsters import Ogre
 from core.definitions import CharacterClass, DamageType
-from Model.Content.CombatEffect import CombatEffect
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
+from model.content.combat_effect import CombatEffect
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
 from tests._combat_ui import make_ui
 
 # ---------------------------------------------------------------------------

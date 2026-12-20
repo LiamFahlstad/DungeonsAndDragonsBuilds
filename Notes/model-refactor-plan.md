@@ -4,7 +4,7 @@
 > (sections 2b-2d), and described as it is now in
 > `Notes/feature-application-model.md` and `Notes/engine-explained.md`. Names
 > here are historical: `Effects` is now `LedgerWriter`, and the parts live in
-> `Model/Ledger/`.
+> `model/ledger/`.
 
 Follow-up to `CharacterContent/temp.plan.md`, whose steps 0–10 are done. That
 pass made `apply()` write-only and every value resolve when it is read. This
@@ -32,7 +32,7 @@ compares `_stats()`. These other kinds of order are not tested:
 | `get_features_by_type(X)[0].extend_feature(child)` | 221 lookups in `CharacterContent/Classes/**` (e.g. `BarbarianBase.py:94`); 235 `extend_feature` calls in all | The parent must be granted before the child; if it isn't, the build fails with an `IndexError` |
 | Conditional lookups: "extend whichever one was granted" | `ClericBase.py:275` (Level 14 checks for `DivineStrike`, then `PotentSpellcasting`), `DruidBase.py:273` | The result depends on what was granted *before* the call, not on the build's choice |
 | Features changed after they are granted, other than by extensions | `PaladinBase.py:145` `get_features_by_type(ChannelDivinity)[0].add_spell("Abjure Foes")` | The same order dependence as extensions, plus a change the cache key can't see (it counts `Character` and `Inventory` changes, not feature changes) |
-| Extensions change a feature after it has been granted | `BaseFeatures.extend_feature` calls a global counter `note_feature_extended()` (`Character.py:61`) to invalidate every cache | A hidden global, and `BaseFeatures` has to import `Model.Character` at runtime. Extensions live on the feature *instance*, so an instance shared between two characters shares its extensions |
+| Extensions change a feature after it has been granted | `BaseFeatures.extend_feature` calls a global counter `note_feature_extended()` (`Character.py:61`) to invalidate every cache | A hidden global, and `BaseFeatures` has to import `model.character` at runtime. Extensions live on the feature *instance*, so an instance shared between two characters shares its extensions |
 | Spells | `add_spell` rejects duplicates depending on what was added before (`_duplicate_spell_check_start`, `separate_spell_source`); `replace_spell` needs the old spell to already be there; the grant level comes from the mutable `_current_grant_level` | The builder's call order matters |
 | Last-wins parts | `Spellcasting.register_caster` (last `CasterType` for a class wins), `WornArmor.set_body_armor` (last wins) | Harmless today only because no build has conflicting grants. (`EquipmentTraining.add_tool_proficiency` keeps the first instance of each tool type. Tool types take no parameters, so that is really a set union keyed by type, not a conflict.) |
 | Insertion-ordered source lists | `Bonuses._flat/_formulas`, `Defenses`, `Languages`, `Senses.sense_sources`, `CarryingCapacity`, `WeaponBonuses`, the `ArmorClass` formula list | The snapshot test sorts skill sources before comparing, so it can't tell whether the HTML depends on this order. The writer already sorts languages, senses, damage types, tools and spells, so the risk is limited to the remaining lists |
@@ -59,7 +59,7 @@ compares `_stats()`. These other kinds of order are not tested:
 - **Model ↔ Model.**
   - `DerivedBonus = Callable[["Character"], int]` (`Bonuses.py:14`), and the `character: "Character"` parameters in `ArmorClass`, `HitPoints`, `Initiative`, `SavingThrows`, `Skills` and `Speed`, name the concrete `Character`.
   - `Character` imports `Effects`, and `Effects` imports those parts.
-- **Model ↔ CharacterContent.** `Character.py:46-54` names `Feature`, `OriginFeat`, `FightingStyle`, `AbstractArmor`, `AbstractWeapon` and `Item`. `Inventory.py:19` names the item packages. `BaseFeatures.py` imports `Model.Character` at runtime.
+- **Model ↔ CharacterContent.** `Character.py:46-54` names `Feature`, `OriginFeat`, `FightingStyle`, `AbstractArmor`, `AbstractWeapon` and `Item`. `Inventory.py:19` names the item packages. `BaseFeatures.py` imports `model.character` at runtime.
 - **Inside CharacterContent:** `Items/Weapons/Improvements.py:8` (`AbstractWeapon` ↔ `ExtraDamage`) and `Spells/SpellFactory/Writer.py:156`.
 - **Utils:** `BuildGroupSheetWriter.py:7`.
 - **Nothing checks types.** There is no pyright or mypy config, so nothing verifies the annotations that `TYPE_CHECKING` protects, or the Protocols that replace them (see Decision 4).
@@ -72,17 +72,17 @@ compares `_stats()`. These other kinds of order are not tested:
 
 ```
 L0  core/                 enums and rules tables
-L1  Model/Contracts.py    Protocols only: StatView, Formula, Effect, Gear
-L2  Model/<Part>.py       parts: recorded data + a documented commutative merge rule
+L1  model/Contracts.py    Protocols only: StatView, Formula, Effect, Gear
+L2  model/<Part>.py       parts: recorded data + a documented commutative merge rule
                           + resolvers that take one StatView. Import only L0 and L1.
-L3  Model/Effects.py      Ledger (all parts, sealed after evaluation, plus the rules
+L3  model/Effects.py      Ledger (all parts, sealed after evaluation, plus the rules
                           that combine two parts) + Effects (write-only)
-    Model/Sources.py      Protocols for content: Effect, GrantedFeature, Gear, ArmorGear
-L4  Model/Character.py    sources + cached Ledger + query facade (satisfies StatView)
+    model/Sources.py      Protocols for content: Effect, GrantedFeature, Gear, ArmorGear
+L4  model/character.py    sources + cached Ledger + query facade (satisfies StatView)
 L5  CharacterContent/, Builds/, utils/, Combat/
 ```
 
-- `Model` never imports `CharacterContent`, not even for type hints. It names content only through the `Model/Sources.py` Protocols, which features and items satisfy structurally without importing them.
+- `Model` never imports `CharacterContent`, not even for type hints. It names content only through the `model/Sources.py` Protocols, which features and items satisfy structurally without importing them.
 - Formulas are `Callable[[StatView], int]`, so parts never need `Character`.
 - `StatView` exposes answers (numbers, booleans, sources), never parts. A rule that needs two parts (untrained armor needs `WornArmor` and `EquipmentTraining`) lives on the `Ledger`, which owns both.
 - Nothing in the repo uses `if TYPE_CHECKING:`. A test enforces this.
@@ -140,14 +140,14 @@ Rules of thumb:
   4. `test_grant_order_keeps_sheet[build]`: shuffle the whole `character.features` list, every extension list, and `character.spells`, then compare the HTML. Shuffle the whole list, not just within each level: the level buckets must come from the grant, not the list position. Expected to fail today, so mark it `xfail(strict=True, reason="Step 10")`.
   5. `test_model_layering.py`, in three parts:
      - no `TYPE_CHECKING` anywhere in project code (`.claude/` excluded);
-     - `Model/**` has no import of `CharacterContent`, `Builds` or `Utils`;
+     - `model/**` has no import of `CharacterContent`, `Builds` or `Utils`;
      - both start with an explicit allowlist of today's offenders (section 1c). Every later step shrinks the allowlist, and the test fails if an allowlisted file is already clean, so the list can't go stale.
   6. Register the `slow` marker in `pytest.ini`.
 - **Verify:** A, B, C, plus snapshots under `PYTHONHASHSEED=1` and `=2`, plus `-m slow` once.
 
 ### Step 1: Test seams and a sealed ledger *(small)* — done
 
-- **Result:** the base class is `Model/Recorder.py` (`Recorder`, with a `@records` decorator on every part mutator, and `SealedError`). The cache key includes `_apply_order`, so changing it re-evaluates. All 159 `X.apply(<c>.effects)` test sites now use `add_effect`, and so do the 14 direct part writes and the `make_character` armor-training fixture. Snapshots are unchanged. Found a bug on the way: changing `base_abilities` in place doesn't bump the version, so the cache goes stale. It is recorded as a strict xfail for Step 5 (`test_changing_a_base_score_in_place_re_evaluates`).
+- **Result:** the base class is `model/Recorder.py` (`Recorder`, with a `@records` decorator on every part mutator, and `SealedError`). The cache key includes `_apply_order`, so changing it re-evaluates. All 159 `X.apply(<c>.effects)` test sites now use `add_effect`, and so do the 14 direct part writes and the `make_character` armor-training fixture. Snapshots are unchanged. Found a bug on the way: changing `base_abilities` in place doesn't bump the version, so the cache goes stale. It is recorded as a strict xfail for Step 5 (`test_changing_a_base_score_in_place_re_evaluates`).
 
 - **Goal:** the tests stop monkeypatching internals, and nothing can write into the evaluated record after evaluation.
 - **Changes:**
@@ -184,11 +184,11 @@ Rules of thumb:
 - **Result:** the members were measured rather than guessed. A recording proxy on every formula evaluation, run over all builds and the full test suite, showed formulas read `character_level`, `get_class_level`, `get_proficiency_bonus`, the ability modifiers, `get_skill_ability`, `is_wearing_armor`, and two whole parts (`skills`, `worn_armor`). The parts were replaced with answers: `is_proficient_in_skill` already existed, and the new `Character.worn_armor_type` and `Character.is_wielding_shield` were added. That meant changing six formula sites in content. `get_ability_score`, `is_wearing_untrained_armor` and `has_shield_training` are *not* in `StatView`, because no formula reads them. `Improvements.Value` is `int | Formula`, and the formula functions in content are typed `StatView`. `tests/model/test_contracts.py` calls every member on a real `Character`, checks that `Effects` has none of them, and checks that no member returns a part.
 
 - **Goal:** parts no longer know `Character` exists.
-- **Files:** new `Model/Contracts.py`; `Bonuses.py`, `ArmorClass.py`, `HitPoints.py`, `Initiative.py`, `SavingThrows.py`, `Skills.py`, `Speed.py`.
+- **Files:** new `model/Contracts.py`; `Bonuses.py`, `ArmorClass.py`, `HitPoints.py`, `Initiative.py`, `SavingThrows.py`, `Skills.py`, `Speed.py`.
 - **Changes:**
   - `class StatView(Protocol)` holds exactly the reads that formulas and resolvers use. Build the list by grepping the 14 content lambdas and the 25 `add_derived_*` sites; expect `get_ability_modifier` and the six `get_<ability>_modifier` helpers, `get_ability_score`, `get_proficiency_bonus`, `character_level`, `get_class_level`, `is_wearing_armor`, `is_wearing_untrained_armor`, `has_shield_training`, `is_proficient_in_skill`.
   - `Formula = Callable[[StatView], int]`, with `DerivedBonus` kept as an alias until Step 11.
-  - Every `character: "Character"` parameter in `Model/` becomes `view: StatView`. The seven `TYPE_CHECKING` blocks in `Model/` (all except `Character.py` and `Inventory.py`) are deleted, and the allowlist shrinks to match.
+  - Every `character: "Character"` parameter in `model/` becomes `view: StatView`. The seven `TYPE_CHECKING` blocks in `model/` (all except `Character.py` and `Inventory.py`) are deleted, and the allowlist shrinks to match.
 - **Tests:**
   - A `Character` passes a conformance check against `StatView`. Use a test that calls every Protocol member, not just `runtime_checkable`, because that only checks names.
   - `Effects` does not satisfy `StatView`, so a formula can never read in the middle of `apply()`.
@@ -198,7 +198,7 @@ Rules of thumb:
 ### Step 4: Content Protocols, so Model never names CharacterContent *(design-critical)* — done
 
 - **Result:** there is no `TYPE_CHECKING` anywhere in the repo, and both layering allowlists are empty. Four things changed from the plan below:
-  - **The content Protocols live in a new `Model/Sources.py` (L3½), not in `Contracts.py`.** They are `Effect`, `GrantedFeature`, `Gear` and `ArmorGear`. `Effect.apply` takes `Effects`, and `Contracts.py` (L1) can't import `Effects` (L3), because `Effects` imports the parts that import `Contracts`. `Character` and `Inventory` import `Sources`.
+  - **The content Protocols live in a new `model/Sources.py` (L3½), not in `Contracts.py`.** They are `Effect`, `GrantedFeature`, `Gear` and `ArmorGear`. `Effect.apply` takes `Effects`, and `Contracts.py` (L1) can't import `Effects` (L3), because `Effects` imports the parts that import `Contracts`. `Character` and `Inventory` import `Sources`.
   - **`add_origin_feat` became `OriginFeat.grant_to(data)`, not a `CharacterBuilder` method.** Its two callers are a class builder and a species builder, so it belongs to the feat itself.
   - **The spell cycle was removed by deleting `Spell.write_to_file`.** It only forwarded to the writer. Its two callers now call `write_spell_to_file(spell, ...)`, so `Writer.py` imports `Spell` and not the other way round.
   - **`FightingStyle` got a no-op `apply()`, like `Feature` has.** So every fighting style is an `Effect`, and `iter_stat_effects` lists them all, without `hasattr`.
@@ -206,7 +206,7 @@ Rules of thumb:
 
 - **Goal:** `Character.py` and `Inventory.py` have no content imports, and the rest of the repo drops `TYPE_CHECKING`.
 - **Changes:**
-  - In `Model/Contracts.py`, add `Effect(Protocol)` (`name`, `apply(effects)`) and `Gear(Protocol)` (the fields `Inventory` and `_validate_sources` actually read: `name`, `is_wearing`, `is_shield`, `requires_attunement`, value/weight fields, `apply`). Widen them only as far as the grep shows is needed.
+  - In `model/Contracts.py`, add `Effect(Protocol)` (`name`, `apply(effects)`) and `Gear(Protocol)` (the fields `Inventory` and `_validate_sources` actually read: `name`, `is_wearing`, `is_shield`, `requires_attunement`, value/weight fields, `apply`). Widen them only as far as the grep shows is needed.
   - `Character.features: list[Effect]`, `fighting_styles`, and the typed lists in `inventory` use the Protocols.
   - Replace `hasattr(style, "apply")` in `iter_stat_effects` (`Character.py:388`) with an explicit split: fighting styles with an effect are `Effect`s, and description-only styles are not stat sources.
   - Move `add_origin_feat` into `CharacterBuilder`: it is builder logic that knows about `OriginFeat` (4 call sites). Update its callers.
@@ -269,7 +269,7 @@ Rules of thumb:
   - Add `Character.ledger -> Ledger` (sealed). The property is named after the class. `stats` would suggest final values, but a part holds unresolved contributions, and the final values come from the queries.
   - Codemod the 17 source and 64 test reads of `character.<part>` to `character.ledger.<part>`, with `.claude/worktrees` excluded.
   - Delete the 16 flat part properties in the same commit, so there is no deprecated alias to forget.
-- **Verify:** A, B, C, D, plus a grep proving that no `\.(skills|saving_throws|senses|defenses|languages|armor_class|worn_armor|hit_points|initiative|speed|carrying_capacity|equipment_training|weapon_bonuses|ability_requirements|spellcasting)\b` read remains outside `Model/`.
+- **Verify:** A, B, C, D, plus a grep proving that no `\.(skills|saving_throws|senses|defenses|languages|armor_class|worn_armor|hit_points|initiative|speed|carrying_capacity|equipment_training|weapon_bonuses|ability_requirements|spellcasting)\b` read remains outside `model/`.
 
 ### Step 8: Declared extensions, no global, no lookups *(design-critical, then mechanical)* — done
 
@@ -290,7 +290,7 @@ Rules of thumb:
     - `validate()` raises if a non-optional extension's parent isn't granted, or if a type matches more than one granted feature, because that would be ambiguous.
   - Codemod the pattern `x = data.get_features_by_type(P)[0]` … `x.extend_feature(C())` to `data.add_feature(C(), extends=P)` across the 221 lookups, one class file per commit batch. Convert the remaining `extend_feature` calls on a local instance to `extends=instance`.
   - Other changes to a granted feature become grants too. Grep for method calls on a looked-up feature other than `extend_feature`; today that is `ChannelDivinity.add_spell("Abjure Foes")` (`PaladinBase.py:145`). Make each one an extension feature, or pass it to the parent's constructor, so that 2b's "a feature is never changed after it is granted" holds.
-  - Delete `_feature_extensions`, `note_feature_extended`, `Feature.extensions`, `Feature.extend_feature`, and `get_features_by_type` if nothing reads it any more. Delete `Character.remove_features` if nothing outside the tests uses it, since removal is order-dependent too. `BaseFeatures.py` no longer needs `Model.Character` at runtime, except for the `get_description(character)` annotation, which is a one-way dependency (L5 → L4).
+  - Delete `_feature_extensions`, `note_feature_extended`, `Feature.extensions`, `Feature.extend_feature`, and `get_features_by_type` if nothing reads it any more. Delete `Character.remove_features` if nothing outside the tests uses it, since removal is order-dependent too. `BaseFeatures.py` no longer needs `model.character` at runtime, except for the `get_description(character)` annotation, which is a one-way dependency (L5 → L4).
   - Check `Builds/CharacterCreator/` codegen for any `extend_feature` or `get_features_by_type` it emits.
   - Update `.claude/agents/dnd-feature-extender.md` and `dnd-builds.md` for the new API.
 - **Tests:** grant the child before the parent and get the same sheet; the error cases for a missing or ambiguous parent; an optional extension without its parent is dropped; one feature instance granted to two characters doesn't share extensions.
@@ -299,8 +299,8 @@ Rules of thumb:
 ### Step 9: Spells are order-free grants, through a `Grants` scope *(design-critical)* — done
 
 - **Result:**
-  - **Spell records.** `Model/Spells.py` has `SpellGrant(name, ability, ruling, grant_level, granted_by, source)`, `SpellReplacement`, and `resolve_spells()`, which applies the replacements, checks the rules, and returns the spells in canonical order. `character.spells` is that resolved list. The sources are `spell_grants` and `spell_replacements`.
-  - **The `Grants` scope.** `Model/Grants.py` is what `ClassBuilder` and `SpeciesBuilder` hand to `add_features`/`_grant`. It forwards `add_feature`, `add_fighting_style`, `add_weapon_mastery`, `add_invocation`, `add_spell` and `add_cantrip`, plus the species' `base_speed`/`size`. It stamps every spell's level, and `granted_by` with the class (`base_class.value`, for class and subclass levels alike) or the species name. `OriginFeat.grant_to` lists its spells under the feat.
+  - **Spell records.** `model/spells.py` has `SpellGrant(name, ability, ruling, grant_level, granted_by, source)`, `SpellReplacement`, and `resolve_spells()`, which applies the replacements, checks the rules, and returns the spells in canonical order. `character.spells` is that resolved list. The sources are `spell_grants` and `spell_replacements`.
+  - **The `Grants` scope.** `model/grants.py` is what `ClassBuilder` and `SpeciesBuilder` hand to `add_features`/`_grant`. It forwards `add_feature`, `add_fighting_style`, `add_weapon_mastery`, `add_invocation`, `add_spell` and `add_cantrip`, plus the species' `base_speed`/`size`. It stamps every spell's level, and `granted_by` with the class (`base_class.value`, for class and subclass levels alike) or the species name. `OriginFeat.grant_to` lists its spells under the feat.
   - **Codemod.** 1888 annotations were rewritten (`data: Character -> Character` became `data: Grants -> Grants`).
   - **Removed from `Character`:** `_current_grant_level`, `set_current_grant_level`, `_duplicate_spell_check_start`, `separate_spell_source`, the index-keyed `spell_sources` and `get_spell_source`.
 - **Changes from the plan below:**
@@ -312,7 +312,7 @@ Rules of thumb:
 
 - **Goal:** spell handling has no call-order rules and no builder state on `Character`.
 - **Changes:**
-  - **`Grants` scope.** The level and source of a grant come from where the builder is, not from the call. So `ClassBuilder` (at `ClassBuilder.py:283`), `SpeciesBuilder` (at `SpeciesBuilder.py:22`), background and feat granting each hand `add_features` a `Grants` object in place of the bare `Character`. It wraps the `Character` and has the same `add_*`/`replace_*` API, and it stamps every grant with `(grant level, source kind, source name)`. Codemod the `data: Character` annotation in the 935 `def add_features` signatures to `data: Grants`. Step 10 reuses the same stamps for features. `Grants` lives in `Model/` (L4), next to `Character`.
+  - **`Grants` scope.** The level and source of a grant come from where the builder is, not from the call. So `ClassBuilder` (at `ClassBuilder.py:283`), `SpeciesBuilder` (at `SpeciesBuilder.py:22`), background and feat granting each hand `add_features` a `Grants` object in place of the bare `Character`. It wraps the `Character` and has the same `add_*`/`replace_*` API, and it stamps every grant with `(grant level, source kind, source name)`. Codemod the `data: Character` annotation in the 935 `def add_features` signatures to `data: Grants`. Step 10 reuses the same stamps for features. `Grants` lives in `model/` (L4), next to `Character`.
   - Replace `spells: list[tuple[...]]` with `SpellGrant` records (attrs: name, ability, ruling, grant level, source), stored as a list and read in canonical order (level, name, source).
   - Duplicates: the same spell from two different sources is allowed and listed per source, which replaces `separate_spell_source`. The same spell twice from the same source is an error, checked in `validate()`. A "source" is the stamped source name ("Wizard", "Rock Gnome", "Magic Initiate"). So two class levels picking the same spell is still an error, as it is today.
   - `replace_spell` becomes a declared `SpellReplacement(old, new, ...)` source that is resolved on read. It replaces the old spell from every source and keeps the old grant level, as today. A replacement whose old spell is never granted fails in `validate()`, not at call time. A chain (A→B and B→C) fails in `validate()` too, because the result would depend on the order the replacements resolve in.
@@ -355,12 +355,12 @@ Rules of thumb:
 - **Result:**
   - **No grouping of sources.** `size`, `base_speed`, `spell_casting_ability` and `fixed_spell_slots` stay flat source fields, documented as sources. Grouping them would rewrite ~40 builder lines to save two names, which isn't a net win.
   - **`DerivedBonus` is gone.** Every part uses `Formula`.
-  - **Docs.** `Notes/feature-application-model.md` gained "Where things live" (the source / ledger / query table and the layering), its pipeline and parts sections match the code, and "What enforces all this" lists every test file. `.claude/agents/dnd-builds.md` and `dnd-builds-haiku.md` describe the pipeline, key APIs and `Model/` layout as they are now.
+  - **Docs.** `Notes/feature-application-model.md` gained "Where things live" (the source / ledger / query table and the layering), its pipeline and parts sections match the code, and "What enforces all this" lists every test file. `.claude/agents/dnd-builds.md` and `dnd-builds-haiku.md` describe the pipeline, key APIs and `model/` layout as they are now.
 
 - **Changes:**
   - Group species facts (`size`, `base_speed`) into a `SpeciesTraits` source, and group `spell_casting_ability` and `fixed_spell_slots` into a `SpellcastingSource`. Do each grouping only if it is a net win after counting callers (`size` is written 27 times, `base_speed` 21, `spell_casting_ability` 14). Otherwise leave them as flat scalar fields and document them as sources.
   - Remove the `DerivedBonus` alias.
-  - Rewrite the "Where things live" and "What enforces this" sections of `Notes/feature-application-model.md` to match section 2b, and update `.claude/agents/dnd-builds.md` (the pipeline, key APIs, `Grants`, `extends=`, and the `Model/` rows).
+  - Rewrite the "Where things live" and "What enforces this" sections of `Notes/feature-application-model.md` to match section 2b, and update `.claude/agents/dnd-builds.md` (the pipeline, key APIs, `Grants`, `extends=`, and the `model/` rows).
   - Final run under both hash seeds, plus `-m slow`.
 
 ### Follow-ups
@@ -369,7 +369,7 @@ Found during Steps 0–11, and left out because they're beyond what this plan se
 
 ### Step 12: Type-check the Model *(small; Decision 4)* — done
 
-- **Result:** `pyright-model.json` (basic mode, `Model/` only) is run by `./typecheck.sh`, which is check D. It's deliberately not named `pyrightconfig.json`, so it doesn't change what Pylance reports in the editor. pyright found three real typing gaps in `Model/`, all fixed:
+- **Result:** `pyright-model.json` (basic mode, `model/` only) is run by `./typecheck.sh`, which is check D. It's deliberately not named `pyrightconfig.json`, so it doesn't change what Pylance reports in the editor. pyright found three real typing gaps in `model/`, all fixed:
   - `Character.slot_progression` passed a list that could hold `None`;
   - `Grants.kind` widened from `GrantKind` to `str`;
   - `Inventory` lost `ArmorGear` when unwrapping `Bought`. `Bought` and `_unwrap_bought` are now generic.
@@ -381,7 +381,7 @@ Found during Steps 0–11, and left out because they're beyond what this plan se
 
 - **Goal:** a checker, not just tests, verifies the Protocols and the layering.
 - **Changes:**
-  - Add a dev-only `pyright` config (basic mode) scoped to `Model/`, and run it as check D.
+  - Add a dev-only `pyright` config (basic mode) scoped to `model/`, and run it as check D.
   - Fix what it finds. Expect hand-offs from Protocol-typed lists to code that wants concrete types: the writer reads `data.fighting_styles` as `FightingStyle`, and `top_level_features()` as `Feature`. Either narrow at the boundary with one helper (the writer's `_as`), or widen the writer's parameters to the Protocol.
 - **Verify:** A, B, C, D. No output change.
 
@@ -482,4 +482,4 @@ python RunCharacterCreator.py
    - Resolve by a fixed rule: for example, the higher caster type wins.
 
    Tools are not a conflict. The same tool from two sources is merged (section 2c).
-4. **Add a type checker (pyright, basic mode, dev-only, scoped to `Model/`)?** *(recommended; done in Step 12)* Without one, nothing checks that features and items really satisfy the `Effect`/`Gear` Protocols, or that removing `TYPE_CHECKING` left the annotations correct. Pylance in VS Code already uses pyright, so the only new thing is running it as check D. If you say no, drop D and rely on the Step 3 conformance test.
+4. **Add a type checker (pyright, basic mode, dev-only, scoped to `model/`)?** *(recommended; done in Step 12)* Without one, nothing checks that features and items really satisfy the `Effect`/`Gear` Protocols, or that removing `TYPE_CHECKING` left the annotations correct. Pylance in VS Code already uses pyright, so the only new thing is running it as check D. If you say no, drop D and rely on the Step 3 conformance test.

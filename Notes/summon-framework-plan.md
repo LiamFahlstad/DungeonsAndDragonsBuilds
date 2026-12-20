@@ -19,7 +19,7 @@ it as it was before this plan; Phase 1 has since replaced the three
 
 | Piece | Today |
 |---|---|
-| Model hook | `Feature.companion(character, choice) -> ExtendedCombatantData`, `Feature.companion_choices(character) -> list[str]`, `Feature.companion_rules(character) -> CompanionRules` (Model/Content/Feature.py) |
+| Model hook | `Feature.companion(character, choice) -> ExtendedCombatantData`, `Feature.companion_choices(character) -> list[str]`, `Feature.companion_rules(character) -> CompanionRules` (model/content/feature.py) |
 | Rules | `CompanionRules(summon_again_replaces, ends_on_long_rest)`: the drake replaces itself and outlasts a long rest; the Reanimated Companion can't be made while one is out and ends on a long rest |
 | Owner link | `BasicCombatantData.companion_of` → `"companion_of"` on the combatant dict, already in the four committed TimeLoopPR combat logs |
 | Getting into an encounter | `companions_of()` pre-adds one hidden combatant per feature, named `"<character>'s Companion"`; Add Combatant can add a missing one (`_missing_party_companions`) |
@@ -86,9 +86,9 @@ What it can't do yet:
 
 ## 3. Design
 
-### 3.1 Model: `SummonSpec` (new, `Model/Content/Summons.py`)
+### 3.1 Model: `SummonSpec` (new, `model/content/summons.py`)
 
-Dataclasses, like the rest of Model/Content (Feature.py's `CompanionRules`,
+Dataclasses, like the rest of model/content (Feature.py's `CompanionRules`,
 `FeatureUses`): pure data plus builders. No Qt, no Combat imports, and no
 import of Feature.py (Feature.py imports this module; the layering test
 forbids `TYPE_CHECKING` workarounds). So the spec has no action cost of its
@@ -164,7 +164,7 @@ asking a feature five questions.
   it); the character reaches the spec's `build` / `choices` / `count`
   when they run. *(Revised 2026-12-02: this was a `SPELL_SUMMONS` table
   keyed by spell name, which `Spell.summons` looked up. The spell base
-  types moved to `Model/Content/`, which can't import content, and every
+  types moved to `model/content/`, which can't import content, and every
   spell is a class now; see the changelog.)*
 - Stat blocks come from three places, all already used in the repo:
   1. hand-built `_build_*` functions in the feature files (Drake, Steel
@@ -342,11 +342,11 @@ also get `rules-checker` against the spell and feature texts.
 
 ### Phase 1: model, and the two existing companions moved onto it
 
-- [x] **S1.1** Add `Model/Content/Summons.py` (`SummonSpec`,
+- [x] **S1.1** Add `model/content/summons.py` (`SummonSpec`,
   `SummonContext`, `SummonCost`, the enums) with unit tests.
   *Agent:* character-engine-dev.
 - [x] **S1.2** Add `Feature.summons()`, `Feature.adjust_summon()` and
-  `Feature.modify_summon()` defaults to Model/Content/Feature.py.
+  `Feature.modify_summon()` defaults to model/content/feature.py.
   *Agent:* character-engine-dev.
 - [x] **S1.3** Move DrakeCompanion and ReanimatedCompanion to `summons()`;
   delete `companion()` / `companion_choices()` / `companion_rules()` and
@@ -732,7 +732,7 @@ them up.
   Conjuration isn't a summon modifier); S5.6 Durable Summons and S5.7
   Splintered Summons added. Pact of the Chain is an invocation, not a
   Feature. Q4's reasoning updated.
-- 2026-11-04: S1.1-S1.3 done: Model/Content/Summons.py (frozen dataclasses),
+- 2026-11-04: S1.1-S1.3 done: model/content/summons.py (frozen dataclasses),
   the three Feature hooks, Drake and Reanimated Companion on `summons()`,
   the old `companion*` hooks and `CompanionRules` deleted; Combat callers
   take each feature's first spec (`Companions.companion_spec`).
@@ -797,7 +797,7 @@ them up.
   --start / --player-screen / --limited`. DI-051 fixed on the way.
 - 2026-12-02: 3.2 revised by spell-identity-plan step 2: the empty
   `SPELL_SUMMONS` table is gone, and a summoning spell's class overrides
-  `summons()`. `Spell` moved to `Model/Content/Spell.py`, which may not
+  `summons()`. `Spell` moved to `model/content/spell.py`, which may not
   import `CharacterContent`. Phase 4's steps now each add a `summons()`
   override to the spell's class, calling a factory in
   `CharacterContent/Summons/SpellSummons.py`.

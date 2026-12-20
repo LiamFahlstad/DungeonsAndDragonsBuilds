@@ -117,7 +117,7 @@ Part of the [combat effects plan](README.md).
   and Tandem Footwork expend Bardic Inspiration but aren't wired as its
   extensions (`BardDance.py`). Both left `None`.
 - **DI-130** (open, seen in 9.11): `tests/codebase/test_layering.py` fails on a
-  clean HEAD: `Model/Content/CombatAdjustments.py` (R180) has a
+  clean HEAD: `model/content/combat_adjustments.py` (R180) has a
   `TYPE_CHECKING` block and imports a layer above content, and six Phase 9
   test files use `typing.cast`. DI-127's two `test_badge_hit_triggers.py`
   failures are still there too.

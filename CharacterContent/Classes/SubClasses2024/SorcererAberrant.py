@@ -2,7 +2,7 @@ from typing import Optional
 
 import attr
 
-from Model.Grants import Grants
+from model.grants import Grants
 from CharacterContent.Classes.BaseClasses import ClassBuilder
 from CharacterContent.Classes.BaseClasses.SorcererBase import (
     SorcererCustomStarterClassArgs,
@@ -11,7 +11,7 @@ from CharacterContent.Classes.BaseClasses.SorcererBase import (
 from CharacterContent.Features.SubClassFeatures.Sorcerer import SorcererAberrantFeatures
 from core.definitions import SorcererSubclass, Skill
 from CharacterContent.Spells import SpellClasses as Spells
-from Model.Content.SpellList import SpellPick
+from model.content.spell_list import SpellPick
 
 
 @attr.dataclass

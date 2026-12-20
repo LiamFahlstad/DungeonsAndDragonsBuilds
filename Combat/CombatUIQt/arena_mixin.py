@@ -146,8 +146,8 @@ from Combat.Arena.speeds import (
     speeds,
 )
 from Combat.Arena.terrain import Light, MapObject
-from Model.Content.CombatArea import AreaTiming
-from Model.Content.CombatEffect import CombatPush
+from model.content.combat_area import AreaTiming
+from model.content.combat_effect import CombatPush
 
 from .area_request import AreaMove, AreaRequest
 from .arena_view import ArenaView, token_rows

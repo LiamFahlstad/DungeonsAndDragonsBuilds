@@ -7,10 +7,10 @@ from CharacterContent.Classes.BaseClasses.MonkBase import (
     MonkMulticlassBuilder,
     MonkCustomStarterClassArgs,
 )
-from Model.Grants import Grants
+from model.grants import Grants
 from core.definitions import Ability, MonkSubclass2014, Skill
 from CharacterContent.Features.SubClassFeatures2014.Monk import MonkLongDeathFeatures
-from Model.Content.SpellList import SpellPick
+from model.content.spell_list import SpellPick
 
 
 @attr.dataclass

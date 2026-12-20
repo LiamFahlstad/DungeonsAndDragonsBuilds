@@ -34,8 +34,8 @@ from Combat.Effects.active_effects import UntilTurn
 from Combat.Fight.saves import CONDITION_JOINER
 from core.definitions import Ability, Condition, CreatureSize, DamageType
 from core.dice import Dice
-from Model.Content.CombatAreaText import read_combat_area
-from Model.Content.CombatEffect import (
+from model.content.combat_area_text import read_combat_area
+from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
@@ -44,9 +44,9 @@ from Model.Content.CombatEffect import (
     TurnEdge,
     TurnOf,
 )
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
-from Model.Creatures.MonsterAbilities import AttackDistances, MonsterAbility
-from Model.Creatures.MonsterAbilityText import name_alone, read_ability
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from model.creatures.monster_abilities import AttackDistances, MonsterAbility
+from model.creatures.monster_ability_text import name_alone, read_ability
 
 # The sections whose abilities the picker lists (a trait only with effects
 # written on it by hand): only they get effects read from their text.
@@ -515,7 +515,7 @@ def read_ability_effects(
 
 def read_ability_fields(char: dict, ability: MonsterAbility, section: str) -> dict:
     """What `ability`'s name and text say its MonsterAbility fields are
-    (Model/Creatures/MonsterAbilityText.py), as one of the combat dict
+    (model/creatures/monster_ability_text.py), as one of the combat dict
     char's `section`: only the ones it gives."""
     name, description = ability.name, ability.description
     effects = ability.combat_effects
@@ -540,7 +540,7 @@ def read_ability_fields(char: dict, ability: MonsterAbility, section: str) -> di
 
 def spell_name_in_list(name: str) -> str | None:
     """`name` as the game's spell list has it, or None if it isn't a spell.
-    Here rather than in Model/Creatures/MonsterAbilityText.py, which mustn't
+    Here rather than in model/creatures/monster_ability_text.py, which mustn't
     import CharacterContent (tests/codebase/test_layering.py)."""
     return _spell_names().get(name.lower())
 

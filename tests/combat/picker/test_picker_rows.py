@@ -13,7 +13,7 @@ import re
 
 import pytest
 
-from Model.Creatures.MonsterAbilities import MonsterAbility
+from model.creatures.monster_abilities import MonsterAbility
 
 from CharacterContent.Spells.SpellFactory import SpellFactory
 from Combat.Fight.picker.effect_options import ALL_SPELLS, effect_options
@@ -25,7 +25,7 @@ from Combat.Fight.new_combatant import (
     combatant_from_character,
     combatant_from_stat_block,
 )
-from Model.Content.CombatModifiers import modifier_to_dict
+from model.content.combat_modifiers import modifier_to_dict
 from Combat.Encounters.campaigns import CAMPAIGNS
 from tests._combat_ui import check_golden
 from tests._snapshot_helpers import SNAPSHOT_DIR

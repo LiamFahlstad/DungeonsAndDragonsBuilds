@@ -41,7 +41,7 @@ from CharacterContent.Features.CharacterFeats import (
 )
 from CharacterContent.Items import Weapons
 from CharacterContent.Species import Dwarf
-from Model.AbilityScores import StandardArrayAbilityScores
+from model.ability_scores import StandardArrayAbilityScores
 
 
 def get_starter_class_builder():

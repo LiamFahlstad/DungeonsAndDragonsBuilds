@@ -16,7 +16,7 @@ when there's enough of it.
 
 from Combat.Definitions import Action, ActionCost, Phase
 from Combat.Effects.always_on import feature_named
-from Model.Content.CombatModifiers import EndEvent
+from model.content.combat_modifiers import EndEvent
 from core.rules import ACTIONS_PER_TURN
 
 from .asker import Asker

@@ -7,13 +7,13 @@ from CharacterContent.Classes.BaseClasses.RogueBase import (
     RogueMulticlassBuilder,
     RogueCustomStarterClassArgs,
 )
-from Model.Grants import Grants
+from model.grants import Grants
 from core.definitions import RogueSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Rogue import (
     RogueScionOfTheThreeFeatures,
 )
 from CharacterContent.Features.ClassFeatures.Rogue import RogueFeatures
-from Model.Content.SpellList import SpellPick
+from model.content.spell_list import SpellPick
 
 
 @attr.dataclass

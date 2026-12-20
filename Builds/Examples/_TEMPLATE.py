@@ -62,7 +62,7 @@ from CharacterContent.Items import Armor, Weapons
 #   DwarfWarcraft, Earthen, ElfWarcraft, Forsaken, GnomeWarcraft (also Mechagnome),
 #   Goblin, Haranir, HumanWarcraft, OrcWarcraft, Pandaren, Tauren, Troll, Vulpera, Worgen
 from CharacterContent.Species import Dwarf
-from Model.AbilityScores import StandardArrayAbilityScores
+from model.ability_scores import StandardArrayAbilityScores
 
 # Your class's skill choices are a plain list of Skill members (see `skills=`
 # below) - CharacterContent/Features/ClassFeatures/ClassProficiencies.py's

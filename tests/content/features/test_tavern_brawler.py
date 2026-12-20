@@ -17,7 +17,7 @@ from CharacterContent.Features.ClassFeatures.Monk.MonkFeatures import MartialArt
 from CharacterContent.Items import Weapons
 from core.definitions import Ability, CharacterClass
 from core.weapons import WeaponDamageRolls
-from Model.Character import Character
+from model.character import Character
 
 
 def _damage(strike, character):

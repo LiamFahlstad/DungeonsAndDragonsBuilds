@@ -1,13 +1,13 @@
 from core.definitions import Ability
-from Model.Content.Feature import (
+from model.content.feature import (
     Feature,
     FeatureActivation,
     FeatureTarget,
     FeatureDuration,
     TimeUnit,
 )
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph, dc_formula
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Option, Paragraph, dc_formula
 
 
 class StrongerTelekinesis(Feature):

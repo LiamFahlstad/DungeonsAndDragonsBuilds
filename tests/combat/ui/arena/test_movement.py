@@ -3,7 +3,7 @@
 movement on its own turn (Rules Glossary, Prone: half its Speed), and a move
 can end where a rule lets it (a Swarm's space)."""
 
-from Model.Creatures.MonsterAbilities import MonsterAbility
+from model.creatures.monster_abilities import MonsterAbility
 
 from Combat.Arena.movement import MOVED_KEY, walking_speed_ft
 from Combat.Arena.arena import POSITION_KEY, position

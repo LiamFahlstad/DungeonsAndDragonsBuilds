@@ -1,10 +1,10 @@
 from core.definitions import Skill
-from Model.Content.Feature import Feature, FeatureActivation, ActionType, FeatureTarget
-from Model.Content.Improvements import SkillProficiencyChoice
-from Model.Ledger.LedgerWriter import LedgerWriter
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Paragraph
-from Model.Content.CombatGates import CreatureType
+from model.content.feature import Feature, FeatureActivation, ActionType, FeatureTarget
+from model.content.improvements import SkillProficiencyChoice
+from model.ledger.ledger_writer import LedgerWriter
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Paragraph
+from model.content.combat_gates import CreatureType
 
 SPEED = 30  # Given by your species
 

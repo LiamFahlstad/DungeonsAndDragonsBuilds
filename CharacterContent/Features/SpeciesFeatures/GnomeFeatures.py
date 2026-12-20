@@ -1,11 +1,11 @@
 from core.definitions import Ability, CreatureSize, Sense
-from Model.Content.CombatModifiers import D20Mode, D20Test, Modifier, RollMode
-from Model.Content.Feature import Feature, FeatureUses, RegainedOn, FeatureTarget
-from Model.Content.Improvements import SavingThrowAdvantage, GrantSense
-from Model.Ledger.LedgerWriter import LedgerWriter
+from model.content.combat_modifiers import D20Mode, D20Test, Modifier, RollMode
+from model.content.feature import Feature, FeatureUses, RegainedOn, FeatureTarget
+from model.content.improvements import SavingThrowAdvantage, GrantSense
+from model.ledger.ledger_writer import LedgerWriter
 from core.rules import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Paragraph
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Paragraph
 
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.SMALL  # Given by your species

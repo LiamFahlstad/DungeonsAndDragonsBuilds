@@ -17,8 +17,8 @@ from urllib.parse import urlsplit
 import pytest
 
 from core.definitions import Ability, CreatureSize, DamageType
-from Model.Creatures.Combatants import DamageTypeEntry
-from Model.Creatures.MonsterAbilities import MonsterAbility
+from model.creatures.combatants import DamageTypeEntry
+from model.creatures.monster_abilities import MonsterAbility
 from PyQt6.QtCore import QSettings
 from PyQt6.QtWidgets import (
     QApplication,

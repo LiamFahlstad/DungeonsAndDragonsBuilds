@@ -1,11 +1,11 @@
 from core.definitions import CreatureSize, Sense
-from Model.Content.CombatEffect import CombatEffect
-from Model.Content.CombatModifiers import D20Mode, D20Test, Modifier, RollMode
-from Model.Content.Feature import Feature
-from Model.Content.Improvements import GrantSense
-from Model.Ledger.LedgerWriter import LedgerWriter
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts
+from model.content.combat_effect import CombatEffect
+from model.content.combat_modifiers import D20Mode, D20Test, Modifier, RollMode
+from model.content.feature import Feature
+from model.content.improvements import GrantSense
+from model.ledger.ledger_writer import LedgerWriter
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts
 
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.MEDIUM  # Given by your species

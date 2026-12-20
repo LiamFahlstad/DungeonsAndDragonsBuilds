@@ -7,32 +7,32 @@ from core.definitions import (
     DamageType,
 )
 from core.rules import MAX_ABILITY_MODIFIER
-from Model.Content.Feature import (
+from model.content.feature import (
     Feature,
     FeatureActivation,
     FeatureDice,
     FeatureUses,
     RegainedOn,
 )
-from Model.Content.Improvements import GrantWeaponProficiency
-from Model.Creatures.Combatants import (
+from model.content.improvements import GrantWeaponProficiency
+from model.creatures.combatants import (
     DamageTypeEntry,
     ExtendedCombatantData,
     MonsterType,
 )
-from Model.Content.CombatEffect import (
+from model.content.combat_effect import (
     CombatDamage,
     CombatEffect,
     CombatHitPoints,
     EffectRoll,
 )
-from Model.Creatures.MonsterAbilities import MonsterAbility
+from model.creatures.monster_abilities import MonsterAbility
 from core.definitions import Die
 from core.dice import Dice
-from Model.Ledger.LedgerWriter import LedgerWriter
-from Model.View import CharacterView
+from model.ledger.ledger_writer import LedgerWriter
+from model.view import CharacterView
 from presentation.creature_stat_blocks import format_creature_stat_block
-from Model.Content.FeatureText import (
+from model.content.feature_text import (
     Block,
     Facts,
     Option,
@@ -40,7 +40,7 @@ from Model.Content.FeatureText import (
     StatBlock,
     Table,
 )
-from Model.Content.Summons import (
+from model.content.summons import (
     OnZeroHp,
     SummonContext,
     SummonLifetime,

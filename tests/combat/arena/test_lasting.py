@@ -34,9 +34,9 @@ from Combat.Arena.lasting import (
 )
 from CharacterContent.Spells.SpellFactory import SpellFactory
 from core.definitions import CreatureSize
-from Model.Content.ActionType import ActionType
-from Model.Content.CombatArea import AreaTiming, CombatArea, CombatAreaShape
-from Model.Content.CombatAreaText import read_move, read_timing
+from model.content.action_type import ActionType
+from model.content.combat_area import AreaTiming, CombatArea, CombatAreaShape
+from model.content.combat_area_text import read_move, read_timing
 
 SETTINGS = ArenaSettings()
 MOONBEAM = AreaOfEffect(AreaShape.CYLINDER, 5)
@@ -191,7 +191,7 @@ def _timing(text: str) -> set[str]:
 
 
 def test_when_an_area_acts_is_drafted_from_its_text():
-    """For writing a spell's class (Model/Content/CombatAreaText.py)."""
+    """For writing a spell's class (model/content/combat_area_text.py)."""
     assert _timing(MOONBEAM_TEXT) == {
         AreaTiming.ENTERS,
         AreaTiming.MOVED_ONTO,

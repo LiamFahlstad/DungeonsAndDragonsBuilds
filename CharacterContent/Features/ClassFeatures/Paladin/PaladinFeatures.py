@@ -1,5 +1,5 @@
 import core.definitions as Definitions
-from Model.Content.Feature import (
+from model.content.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -9,17 +9,17 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Model.Content.Improvements import SavingThrowBonus
-from Model.Content.CombatEffect import CombatEffect, CombatHitPoints
-from Model.Content.CombatArea import CombatArea, CombatAreaShape
+from model.content.improvements import SavingThrowBonus
+from model.content.combat_effect import CombatEffect, CombatHitPoints
+from model.content.combat_area import CombatArea, CombatAreaShape
 from core.definitions import Ability, CharacterClass
-from Model.Spells import FeatureSpell
-from Model.View import CharacterView
-from Model.Ledger.LedgerWriter import LedgerWriter
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph, dc_formula
-from Model.Content.CombatEffect import CombatCondition, EffectRoll
+from model.spells import FeatureSpell
+from model.view import CharacterView
+from model.ledger.ledger_writer import LedgerWriter
+from model.content.feature_text import Block, Facts, Option, Paragraph, dc_formula
+from model.content.combat_effect import CombatCondition, EffectRoll
 from core.definitions import Condition
-from Model.Content.CombatModifiers import Aura, D20Bonus, D20Test
+from model.content.combat_modifiers import Aura, D20Bonus, D20Test
 from CharacterContent.Spells import SpellClasses as Spells
 
 

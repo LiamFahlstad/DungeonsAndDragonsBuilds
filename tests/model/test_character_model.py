@@ -1,5 +1,5 @@
 """
-The Character model (Model/Character.py): an immutable character built from
+The Character model (model/character.py): an immutable character built from
 its CharacterSources, answering every query from one evaluation.
 """
 
@@ -8,20 +8,20 @@ import sys
 
 import pytest
 
-from Model.Character import Character
-from Model.CharacterSources import CharacterSources
+from model.character import Character
+from model.character_sources import CharacterSources
 from Builds.Tests.SpellSlotTestPaladin5 import SpellSlotTestPaladin5CharacterBuilder
-from Model.Content.Feature import Feature
-from Model.Content.Improvements import AbilityScoreBonus, SkillProficiency
+from model.content.feature import Feature
+from model.content.improvements import AbilityScoreBonus, SkillProficiency
 from CharacterContent.Items import Items
 from core.definitions import Ability, CharacterClass, Skill
-from Model.Ledger.Ledger import Ledger
+from model.ledger.ledger import Ledger
 from tests._fake_view import FakeView
 from tests._grants import grant
-from Model.FeatureGrants import IfParentMissing
+from model.feature_grants import IfParentMissing
 from presentation.feature_cards import feature_label
 from presentation.feature_order import feature_sort_key
-from Model.Records.GrantStamp import GrantKind
+from model.records.grant_stamp import GrantKind
 
 
 def test_a_build_is_one_character():
@@ -111,8 +111,8 @@ def test_model_package_imports_nothing_from_character_content():
     # model importing CharacterContent at load time would be an import cycle.
     code = (
         "import sys, pathlib, importlib; "
-        "[importlib.import_module('Model.' + p.stem) "
-        "for p in pathlib.Path('Model').glob('*.py') if p.stem != '__init__']; "
+        "[importlib.import_module('model.' + p.stem) "
+        "for p in pathlib.Path('model').glob('*.py') if p.stem != '__init__']; "
         "loaded = [m for m in sys.modules if m.startswith('CharacterContent')]; "
         "assert not loaded, loaded"
     )
@@ -322,11 +322,11 @@ class TestAbjureFoes:
 
 
 class TestGrantStamps:
-    """Every feature is stamped with where it was granted (Model/Grants.py),
+    """Every feature is stamped with where it was granted (model/grants.py),
     and the sheet orders features by the stamp - never by grant order."""
 
     def test_grants_scope_stamps_level_kind_and_source(self, make_sources):
-        from Model.Grants import Grants
+        from model.grants import Grants
 
         sources = make_sources()
         feature = _Parent(name="Rage")
@@ -340,7 +340,7 @@ class TestGrantStamps:
         )
 
     def test_same_name_features_order_by_who_granted_them(self, make_sources):
-        from Model.Grants import Grants
+        from model.grants import Grants
 
         sources = make_sources()
         from_class = _Parent(name="Expertise")
@@ -355,7 +355,7 @@ class TestGrantStamps:
         assert ordered == [from_species, from_class]
 
     def test_extensions_order_by_grant_level_then_name(self, make_sources):
-        from Model.Grants import Grants
+        from model.grants import Grants
 
         sources = make_sources()
         parent = _Parent(name="Rage")
@@ -378,7 +378,7 @@ class TestFeatureLabels:
     def _granted(
         self, make_sources, feature, level, kind=GrantKind.CLASS, source="Bard"
     ):
-        from Model.Grants import Grants
+        from model.grants import Grants
 
         sources = make_sources()
         Grants(sources, level, source, kind).add_feature(feature)

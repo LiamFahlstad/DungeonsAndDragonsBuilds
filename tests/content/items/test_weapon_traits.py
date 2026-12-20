@@ -24,9 +24,9 @@ from CharacterContent.ToolProficiencies.Proficiencies import (
     tool_item,
 )
 from core.weapons import WeaponProficiency, weapon_matches_proficiency
-from Model.Ledger.EquipmentTraining import EquipmentTraining
-from Model.Ledger.Ledger import Ledger
-from Model.Ledger.LedgerWriter import LedgerWriter
+from model.ledger.equipment_training import EquipmentTraining
+from model.ledger.ledger import Ledger
+from model.ledger.ledger_writer import LedgerWriter
 
 
 def _ledger_with(*sources) -> Ledger:

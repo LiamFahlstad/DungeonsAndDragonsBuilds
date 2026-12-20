@@ -1,4 +1,4 @@
-from Model.Content.Feature import (
+from model.content.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -9,8 +9,8 @@ from Model.Content.Feature import (
     TimeUnit,
 )
 from core.rules import MAX_PROFICIENCY_BONUS, levels_gained, proficiency_bonus
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Paragraph, Table
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Paragraph, Table
 from core.definitions import Die
 from core.dice import Dice
 

@@ -32,8 +32,8 @@ from Combat.Arena.arena import (
 from Combat.Arena.geometry import Cell, DistanceRule
 from Combat.Arena.placement import can_end_at
 from Combat.Effects.stats_in_use import size_in_use
-from Model.Content.CombatEffect import CombatPush
-from Model.Content.CombatTriggers import size_fits
+from model.content.combat_effect import CombatPush
+from model.content.combat_triggers import size_fits
 
 
 @dataclass(frozen=True)

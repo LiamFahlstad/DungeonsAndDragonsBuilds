@@ -1,5 +1,4 @@
-"""Turn spells' JSON into classes (CharacterContent/Spells/SpellFactory/
-ClassSpell.py): one class per spell, written into the module of its level in
+"""Turn spells' JSON into classes (model/content/class_spell.py): one class per spell, written into the module of its level in
 CharacterContent/Spells/SpellClasses/ (Cantrips.py, Level1.py, ...), from
 the winning source's scraped record (the rules). Every spell the sources had
 is a class since S.4 (Notes/combat-effects-plan/), so this is for a spell
@@ -61,13 +60,13 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from CharacterContent.Spells.SpellFactory import DataSpell, SpellFactory  # noqa: E402
-from Model.Content.ClassSpell import (  # noqa: E402
+from model.content.class_spell import (  # noqa: E402
     ClassSpell,
     RecordStamp,
     SpellRules,
 )
-from Model.Content.SpellEnums import School  # noqa: E402
-from Model.Content.SpellFields import (  # noqa: E402
+from model.content.spell_enums import School  # noqa: E402
+from model.content.spell_fields import (  # noqa: E402
     CastingTime,
     Components,
     Duration,
@@ -75,8 +74,8 @@ from Model.Content.SpellFields import (  # noqa: E402
 )
 from core.definitions import CharacterClass, Condition  # noqa: E402
 from core.dice import Dice  # noqa: E402
-from Model.Content.CombatAreaText import read_combat_area  # noqa: E402
-from Model.Content.CombatEffect import CombatEffect  # noqa: E402
+from model.content.combat_area_text import read_combat_area  # noqa: E402
+from model.content.combat_effect import CombatEffect  # noqa: E402
 
 PACKAGE = "CharacterContent.Spells.SpellClasses"
 CLASSES_DIR = ROOT.joinpath(*PACKAGE.split("."))
@@ -88,34 +87,34 @@ _IMPORTS = {
     "Condition": "core.definitions",
     "CreatureSize": "core.definitions",
     "DamageType": "core.definitions",
-    "AreaShape": "Model.Content.SpellEnums",
-    "CastingTimeType": "Model.Content.SpellEnums",
-    "DurationType": "Model.Content.SpellEnums",
-    "RangeType": "Model.Content.SpellEnums",
-    "School": "Model.Content.SpellEnums",
-    "Area": "Model.Content.SpellFields",
-    "CastingTime": "Model.Content.SpellFields",
-    "Components": "Model.Content.SpellFields",
-    "Duration": "Model.Content.SpellFields",
-    "Range": "Model.Content.SpellFields",
-    "ActionType": "Model.Content.ActionType",
-    "AreaCover": "Model.Content.CombatArea",
-    "AreaSight": "Model.Content.CombatArea",
-    "AreaTiming": "Model.Content.CombatArea",
-    "CombatArea": "Model.Content.CombatArea",
-    "CombatAreaShape": "Model.Content.CombatArea",
-    "CombatCondition": "Model.Content.CombatEffect",
-    "CombatDamage": "Model.Content.CombatEffect",
-    "CombatEffect": "Model.Content.CombatEffect",
-    "CombatHitPoints": "Model.Content.CombatEffect",
-    "CombatInstances": "Model.Content.CombatEffect",
-    "CombatTargets": "Model.Content.CombatEffect",
-    "EffectRoll": "Model.Content.CombatEffect",
-    "TurnEdge": "Model.Content.CombatEffect",
-    "TurnOf": "Model.Content.CombatEffect",
+    "AreaShape": "model.content.spell_enums",
+    "CastingTimeType": "model.content.spell_enums",
+    "DurationType": "model.content.spell_enums",
+    "RangeType": "model.content.spell_enums",
+    "School": "model.content.spell_enums",
+    "Area": "model.content.spell_fields",
+    "CastingTime": "model.content.spell_fields",
+    "Components": "model.content.spell_fields",
+    "Duration": "model.content.spell_fields",
+    "Range": "model.content.spell_fields",
+    "ActionType": "model.content.action_type",
+    "AreaCover": "model.content.combat_area",
+    "AreaSight": "model.content.combat_area",
+    "AreaTiming": "model.content.combat_area",
+    "CombatArea": "model.content.combat_area",
+    "CombatAreaShape": "model.content.combat_area",
+    "CombatCondition": "model.content.combat_effect",
+    "CombatDamage": "model.content.combat_effect",
+    "CombatEffect": "model.content.combat_effect",
+    "CombatHitPoints": "model.content.combat_effect",
+    "CombatInstances": "model.content.combat_effect",
+    "CombatTargets": "model.content.combat_effect",
+    "EffectRoll": "model.content.combat_effect",
+    "TurnEdge": "model.content.combat_effect",
+    "TurnOf": "model.content.combat_effect",
     # A badge's modifiers (CombatCondition.modifiers).
     **{
-        name: "Model.Content.CombatModifiers"
+        name: "model.content.combat_modifiers"
         for name in (
             "ArmorClass",
             "ArmorClassBase",
@@ -147,20 +146,20 @@ _IMPORTS = {
             "WhoseTurn",
         )
     },
-    "CombatTrigger": "Model.Content.CombatTriggers",
-    "TriggerAim": "Model.Content.CombatTriggers",
-    "TriggerEvent": "Model.Content.CombatTriggers",
-    "FeatureTarget": "Model.Content.Feature",
-    "Block": "Model.Content.FeatureText",
-    "Facts": "Model.Content.FeatureText",
-    "LevelTrack": "Model.Content.FeatureText",
-    "Option": "Model.Content.FeatureText",
-    "Paragraph": "Model.Content.FeatureText",
-    "Table": "Model.Content.FeatureText",
-    "CharacterView": "Model.View",
-    "ClassSpell": "Model.Content.ClassSpell",
-    "SpellRules": "Model.Content.ClassSpell",
-    "RecordStamp": "Model.Content.ClassSpell",
+    "CombatTrigger": "model.content.combat_triggers",
+    "TriggerAim": "model.content.combat_triggers",
+    "TriggerEvent": "model.content.combat_triggers",
+    "FeatureTarget": "model.content.feature",
+    "Block": "model.content.feature_text",
+    "Facts": "model.content.feature_text",
+    "LevelTrack": "model.content.feature_text",
+    "Option": "model.content.feature_text",
+    "Paragraph": "model.content.feature_text",
+    "Table": "model.content.feature_text",
+    "CharacterView": "model.view",
+    "ClassSpell": "model.content.class_spell",
+    "SpellRules": "model.content.class_spell",
+    "RecordStamp": "model.content.class_spell",
 }
 # Fields written positionally even though they have a default, as the
 # hand-written code does: Option("Name", (blocks)), CombatDamage(dice, type,
@@ -546,7 +545,7 @@ def _field(spell, what: str, field_type, text: str):
 def _module_docstring(level: int) -> str:
     what = "Cantrips" if level == 0 else f"Level {level} spells"
     return (
-        f'"""{what} as classes (CharacterContent/Spells/SpellFactory/ClassSpell.py),\n'
+        f'"""{what} as classes (model/content/class_spell.py),\n'
         "which SpellFactory uses instead of their JSON records. Written by\n"
         "CharacterContent/Spells/SpellClassConverter.py; edit them by hand from\n"
         'then on: each class is its spell\'s one source."""\n'
@@ -688,7 +687,7 @@ def package_init() -> str:
         'converter\'s package_init(); a test checks this file is current)."""\n\n'
         f"{imports}\n"
         + "".join(class_imports)
-        + "from Model.Content.ClassSpell import ClassSpell\n\n"
+        + "from model.content.class_spell import ClassSpell\n\n"
         f"MODULES: tuple = ({listed})\n\n"
         "# Each class by its spell's name: what ClassSpell.named() reads.\n"
         "_BY_NAME: dict[str, type[ClassSpell]] = {}\n"

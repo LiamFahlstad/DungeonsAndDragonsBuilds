@@ -45,7 +45,7 @@ from CharacterContent.Features.CharacterFeats import (
     OriginFeats,
 )
 from CharacterContent.Species.Elf import ElfSpeciesBuilder, ElvenLineage
-from Model.AbilityScores import StandardArrayAbilityScores
+from model.ability_scores import StandardArrayAbilityScores
 from CharacterContent.ToolProficiencies.Proficiencies import HerbalismKit
 from CharacterContent.Spells import SpellClasses as Spells
 

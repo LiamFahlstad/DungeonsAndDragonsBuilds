@@ -10,7 +10,7 @@ from types import SimpleNamespace
 import pytest
 
 from core.definitions import Ability
-from Model.Creatures.MonsterAbilities import MonsterAbility
+from model.creatures.monster_abilities import MonsterAbility
 
 from Builds.Characters.Y2024_Barbarian_Berserker_YmiraSkullcrusher import (
     Y2024BarbarianBerserkerYmiraSkullcrusherCharacterBuilder as Ymira,
@@ -32,7 +32,7 @@ from Combat.Fight.picker.row_line import (
     unknown_number_notes,
 )
 from Combat.Fight.picker.spell_rows import spell_option
-from Model.Content.CombatEffect import EffectRoll
+from model.content.combat_effect import EffectRoll
 from Combat.Fight.saves import EffectOption, read_damage, AmountKind, OptionKind
 from Combat.Monsters.CR_1.monsters import Ghoul
 from Combat.Monsters.CR_21.monsters import Lich
@@ -43,10 +43,10 @@ from Combat.Fight.new_combatant import (
 )
 from core.dice import Dice
 from core.weapons import WeaponDamageRolls, WeaponDamageTypes
-from Model.Content.ExtraDamage import ExtraDamage
+from model.content.extra_damage import ExtraDamage
 from tests._combat_ui import described
 from Combat.Effects.active_effects import UntilTurn
-from Model.Content.CombatEffect import TurnEdge, TurnOf
+from model.content.combat_effect import TurnEdge, TurnOf
 
 # A monster whose Spellcasting says its numbers, as a reloaded fight has it.
 CASTER = {

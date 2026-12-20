@@ -88,7 +88,7 @@ the row ("Kivi uses Hill's Tumble", "Ogre has the Prone condition").
 
 ## The model (sketch)
 
-In `Model/Content/` (principle 4), next to `AtTurnStart` /
+In `model/content/` (principle 4), next to `AtTurnStart` /
 `AtTurnEnd`:
 
 ```python

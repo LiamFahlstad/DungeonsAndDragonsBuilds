@@ -44,15 +44,15 @@ from Combat.Fight.attack_action import (
     give_back_actions,
 )
 from Combat.Fight.picker.effect_options import FEATURES, ATTACKS, effect_options
-from Model.Content.CombatEffect import EffectRoll
+from model.content.combat_effect import EffectRoll
 from Combat.Fight.saves import CustomEffect
 from Combat.Monsters.CR_2.monsters import Ogre
 from Combat.Fight.new_combatant import combatant_from_character
-from Model.Content.Feature import Feature
-from Model.View import CharacterView
+from model.content.feature import Feature
+from model.view import CharacterView
 from tests._combat_ui import make_ui
-from Model.Character import Character
-from Model.CharacterSources import CharacterSources
+from model.character import Character
+from model.character_sources import CharacterSources
 
 ACTION = ActionCost.ACTION
 # These features' counts and rows don't read the character.

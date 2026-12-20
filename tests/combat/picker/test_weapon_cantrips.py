@@ -47,7 +47,7 @@ from Combat.Fight.picked import picked_effect
 from Combat.Monsters.CR_2.monsters import Ogre
 from Combat.Fight.new_combatant import combatant_from_character
 from core.definitions import Ability, CharacterClass, DamageType
-from Model.Content.CombatEffect import CombatEffect, EffectRoll, WeaponAttack
+from model.content.combat_effect import CombatEffect, EffectRoll, WeaponAttack
 from tests._combat_ui import make_ui
 
 # ---------------------------------------------------------------------------

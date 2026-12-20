@@ -27,7 +27,7 @@ from Combat.Effects.active_effects import give_modifiers
 from Combat.Fight.picker.spell_rows import spell_options
 from Combat.Fight.picked import picked_effect
 from Combat.Fight.saves import CustomEffect
-from Model.Content.CombatModifiers import (
+from model.content.combat_modifiers import (
     EndEvent,
     EndsWhen,
     modifier_from_dict,

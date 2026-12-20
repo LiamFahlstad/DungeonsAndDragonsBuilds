@@ -1,4 +1,4 @@
-from Model.Grants import Grants
+from model.grants import Grants
 from core.definitions import CreatureSize, Sourcebook
 from CharacterContent.Features.SpeciesFeatures import KalashtarFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder

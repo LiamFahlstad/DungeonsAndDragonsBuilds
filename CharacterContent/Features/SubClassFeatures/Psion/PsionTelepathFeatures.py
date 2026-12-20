@@ -1,4 +1,4 @@
-from Model.Content.Feature import (
+from model.content.feature import (
     Feature,
     FeatureActivation,
     ActionType,
@@ -6,8 +6,8 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts
 
 
 class MindInfiltrator(Feature):

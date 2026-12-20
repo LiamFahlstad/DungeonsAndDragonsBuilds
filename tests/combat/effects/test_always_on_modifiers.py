@@ -57,17 +57,17 @@ from Combat.Fight.saves import (
     OptionKind,
 )
 from core.definitions import Ability, Condition
-from Model.Content.CombatModifiers import (
+from model.content.combat_modifiers import (
     D20Mode,
     D20Test,
     RollMode,
     modifier_from_dict,
     modifier_to_dict,
 )
-from Model.Creatures.MonsterAbilities import MagicResistance, MonsterAbility
+from model.creatures.monster_abilities import MagicResistance, MonsterAbility
 from tests._combat_ui import make_ui
-from Model.Character import Character
-from Model.CharacterSources import CharacterSources
+from model.character import Character
+from model.character_sources import CharacterSources
 from Combat.Effects.roll_modes import ADVANTAGE, NEUTRAL
 
 SPELL_SAVE = SaveAgainst(spell=True)
@@ -146,8 +146,8 @@ def test_a_save_gate_on_anything_but_a_save_is_refused(make):
 
 
 def test_a_feature_changes_no_roll_unless_it_says_so():
-    from Model.Content.Feature import Feature
-    from Model.View import CharacterView
+    from model.content.feature import Feature
+    from model.view import CharacterView
 
     feature = Feature(name="Anything", origin="Test")
     assert feature.combat_modifiers(Character(CharacterSources())) == ()

@@ -5,8 +5,8 @@ everything here turns that into HTML."""
 import re
 from typing import Sequence, TextIO
 
-from Model.Content.Feature import ActionType, Feature, FeatureUses
-from Model.Content.FeatureText import (
+from model.content.feature import ActionType, Feature, FeatureUses
+from model.content.feature_text import (
     Block,
     Facts,
     LevelTrack,
@@ -15,8 +15,8 @@ from Model.Content.FeatureText import (
     StatBlock,
     Table,
 )
-from Model.Character import Character
-from Model.Records.GrantStamp import GrantStamp
+from model.character import Character
+from model.records.grant_stamp import GrantStamp
 from presentation import html
 from presentation.feature_order import ordered_extensions
 
@@ -25,7 +25,7 @@ from presentation.feature_order import ordered_extensions
 _LEVEL_LABEL = re.compile(r"^(.*\S)\s+Level (\d+)$")
 
 
-# The improved-description boxes and tables (Model/Content/FeatureText.py),
+# The improved-description boxes and tables (model/content/feature_text.py),
 # shared with spell cards, whose descriptions use the same blocks.
 IMPROVED_DESCRIPTION_CSS = """        /* Improved descriptions (Feature.get_improved_description): the
            same rules as the source text, laid out for reading at a glance.
@@ -576,7 +576,7 @@ def render_feature_description(
 
 
 def improved_description_to_html(blocks: "list[Block]") -> str:
-    """An improved description (Model/Content/FeatureText.py) as HTML."""
+    """An improved description (model/content/feature_text.py) as HTML."""
     return html.highlight_damage_types("".join(_block_html(b) for b in blocks))
 
 

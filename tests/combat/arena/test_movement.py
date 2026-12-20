@@ -1,5 +1,5 @@
 """How what a creature has changes its moves on the battle map
-(Combat/Arena/arena.py's movement_rules; Model/Content/CombatModifiers.py's
+(Combat/Arena/arena.py's movement_rules; model/content/combat_modifiers.py's
 Movement): Halfling Nimbleness, Incorporeal Movement, a Swarm, Freedom of
 Movement, Speedy and Fairy Trickster's Difficult Terrain after a Dash or a
 Disengage, a Climb Speed equal to its Speed, and the cost of standing up
@@ -11,7 +11,7 @@ from typing import Any
 
 import pytest
 
-from Model.Creatures.MonsterAbilities import MonsterAbility
+from model.creatures.monster_abilities import MonsterAbility
 
 from CharacterContent.Features.CharacterFeats.GeneralFeats import (
     Athlete,
@@ -31,8 +31,8 @@ from Combat.Arena.geometry import Cell
 from Combat.Arena.terrain import Ground, Spot
 from Combat.Effects.active_effects import give_modifiers
 from core.definitions import Ability, CreatureSize
-from Model.Content.StandardAction import StandardAction
-from Model.Content.CombatModifiers import (
+from model.content.standard_action import StandardAction
+from model.content.combat_modifiers import (
     Movement,
     modifier_from_dict,
     modifier_to_dict,

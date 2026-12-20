@@ -5,7 +5,7 @@ from .Improvements import (
     SetStrengthRequirement,
     SetStealthDisadvantage,
 )
-from Model.Content.Armor import AbstractArmor
+from model.content.armor import AbstractArmor
 from .Standard import (
     PaddedArmor,
     LeatherArmor,

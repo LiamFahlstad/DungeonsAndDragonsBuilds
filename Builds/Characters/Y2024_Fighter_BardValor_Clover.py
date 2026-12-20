@@ -55,7 +55,7 @@ from CharacterContent.Items import Armor, Items, Weapons
 from CharacterContent.Species import Human
 from CharacterContent.ToolProficiencies.Proficiencies import Lute
 from core.definitions import Ability, FighterSubclass, Skill
-from Model.AbilityScores import PointBuyAbilityScores
+from model.ability_scores import PointBuyAbilityScores
 from CharacterContent.Spells import SpellClasses as Spells
 
 # Tactics: same as the pure-Bard version (Y2024_Bard_Valor_Clover.py) -

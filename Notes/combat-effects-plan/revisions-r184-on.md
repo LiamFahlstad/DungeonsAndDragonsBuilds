@@ -7,7 +7,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
 - **R184. Saves at other times** (2026-11-29, step 9.10). The plan listed
   a **Field** per pattern; built as one value in the field that was there:
   `repeat_save` is `True` or a `RepeatSave(on_damage, on_fail)`
-  (`Model/Content/CombatEffect.py`), so no new `CombatEffect` or
+  (`model/content/combat_effect.py`), so no new `CombatEffect` or
   `EffectOption` field (`effect_options.py` is at its line cap) and an old
   log's `true` reads as it did; the picker's golden shows a RepeatSave as
   its dict. The target's repeat save record keeps `on_damage` (a mode) and
@@ -50,7 +50,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   step 9.11). The plan's **Field** "an attack with the weapon used in the
   casting, taking the wielder's weapon row" is `CombatEffect.weapon`, a
   `WeaponAttack(melee, proficient, spellcasting, damage_type)`
-  (`Model/Content/CombatEffect.py`), for an `attack` with no
+  (`model/content/combat_effect.py`), for an `attack` with no
   `attack_bonus`. The picker doesn't take the weapon row itself: the
   spell's row (its cost, Concentration, badge and later steps) is made
   once per weapon of the caster's that fits, with that weapon's attack
@@ -93,7 +93,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   somewhere else (before the damage, on the creature damaged, with no
   other creature needed) and `TAKES_DAMAGE` keeps its "after, against the
   one that dealt it" (Hellish Rebuke). The gate is
-  `CombatTrigger.damage_types` (`Model/Content/CombatTriggers.py`),
+  `CombatTrigger.damage_types` (`model/content/combat_triggers.py`),
   refused on any other event; a part of no type (a total typed with none)
   asks "if it's Fire damage" instead of passing over the row.
   - **Where it's asked.** In `DamageMixin._deal_damage`, the one place

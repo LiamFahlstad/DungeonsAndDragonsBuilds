@@ -21,8 +21,8 @@ throws in its own sections.
 from typing import Callable, Sequence
 
 from core.definitions import Ability, ArmorType, CharacterClass, Skill
-from Model.Content.Feature import Feature
-from Model.Content.Improvements import (
+from model.content.feature import Feature
+from model.content.improvements import (
     GrantArmorTraining,
     GrantToolProficiency,
     GrantWeaponProficiency,
@@ -31,7 +31,7 @@ from Model.Content.Improvements import (
 )
 from CharacterContent.Items.Weapons import WeaponProficiency
 from CharacterContent.ToolProficiencies import Proficiencies as Tools
-from Model.Ledger.LedgerWriter import LedgerWriter
+from model.ledger.ledger_writer import LedgerWriter
 
 # Every class's two saving throw proficiencies, granted by ClassProficiencies
 # only for the starting class (multiclassing grants none - PHB "Multiclassing").

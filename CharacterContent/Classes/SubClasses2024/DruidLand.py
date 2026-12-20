@@ -7,12 +7,12 @@ from CharacterContent.Classes.BaseClasses.DruidBase import (
     DruidCustomStarterClassArgs,
     DruidMulticlassBuilder,
 )
-from Model.Grants import Grants
+from model.grants import Grants
 from core.definitions import DruidLandType, DruidSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Druid import DruidLandFeatures
 from CharacterContent.Features.ClassFeatures.Druid import DruidFeatures
 from CharacterContent.Spells import SpellClasses as Spells
-from Model.Content.SpellList import SpellClass, SpellPick
+from model.content.spell_list import SpellClass, SpellPick
 
 # Circle Spells granted by the Circle of the Land Spells feature, keyed by chosen
 # land type and the Druid level at which they are gained (3, 5, 7, and 9).

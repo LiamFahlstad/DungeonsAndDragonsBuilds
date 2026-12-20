@@ -12,7 +12,7 @@ import pytest
 from Combat.Definitions import ActionCost
 from core.definitions import Ability
 from Combat.Fight.attack_rolls import AttackRoll
-from Model.Content.CombatEffect import EffectRoll
+from model.content.combat_effect import EffectRoll
 from Combat.Fight.saves import CustomEffect, AmountKind
 from Combat.CombatUIQt.use_cast.form import (
     FormError,

@@ -31,14 +31,14 @@ from Combat.Fight.attacks import Reduction, apply_reduction
 from Combat.Fight.monster_actions import start_of_turn_traits
 from Combat.Fight.saves import CustomEffect, evades
 from core.definitions import Ability
-from Model.Content.CombatEffect import HALF_DAMAGE, CombatEffect
-from Model.Content.CombatModifiers import Evasion, modifier_from_dict, modifier_to_dict
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
-from Model.Creatures.MonsterAbilities import MonsterAbility, Regeneration
-from Model.View import CharacterView
+from model.content.combat_effect import HALF_DAMAGE, CombatEffect
+from model.content.combat_modifiers import Evasion, modifier_from_dict, modifier_to_dict
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from model.creatures.monster_abilities import MonsterAbility, Regeneration
+from model.view import CharacterView
 from tests._combat_ui import make_ui
-from Model.Character import Character
-from Model.CharacterSources import CharacterSources
+from model.character import Character
+from model.character_sources import CharacterSources
 
 # A blank character, for features whose combat effects read nothing
 # of the character.

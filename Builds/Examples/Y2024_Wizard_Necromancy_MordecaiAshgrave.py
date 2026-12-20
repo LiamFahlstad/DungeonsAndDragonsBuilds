@@ -48,7 +48,7 @@ from CharacterContent.Features.CharacterFeats import (
 )
 from CharacterContent.Items import Weapons
 from CharacterContent.Species import Human
-from Model.AbilityScores import StandardArrayAbilityScores
+from model.ability_scores import StandardArrayAbilityScores
 from CharacterContent.Spells import SpellClasses as Spells
 
 

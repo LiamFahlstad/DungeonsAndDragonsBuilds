@@ -1,18 +1,18 @@
-"""Level 9 spells as classes (CharacterContent/Spells/SpellFactory/ClassSpell.py),
+"""Level 9 spells as classes (model/content/class_spell.py),
 which SpellFactory uses instead of their JSON records. Written by
 CharacterContent/Spells/SpellClassConverter.py; edit them by hand from
 then on: each class is its spell's one source."""
 
 from core.definitions import Ability, CharacterClass
-from Model.Content.ClassSpell import ClassSpell, RecordStamp, SpellRules
-from Model.Content.CombatArea import AreaCover, AreaTiming, CombatArea, CombatAreaShape
-from Model.Content.CombatEffect import CombatCondition, CombatEffect, EffectRoll
-from Model.Content.CombatGates import CombatGates, CreatureType
-from Model.Content.Feature import FeatureTarget
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph
-from Model.Content.SpellEnums import CastingTimeType, DurationType, RangeType, School
-from Model.Content.SpellFields import CastingTime, Components, Duration, Range
-from Model.View import CharacterView
+from model.content.class_spell import ClassSpell, RecordStamp, SpellRules
+from model.content.combat_area import AreaCover, AreaTiming, CombatArea, CombatAreaShape
+from model.content.combat_effect import CombatCondition, CombatEffect, EffectRoll
+from model.content.combat_gates import CombatGates, CreatureType
+from model.content.feature import FeatureTarget
+from model.content.feature_text import Block, Facts, Option, Paragraph
+from model.content.spell_enums import CastingTimeType, DurationType, RangeType, School
+from model.content.spell_fields import CastingTime, Components, Duration, Range
+from model.view import CharacterView
 
 
 class AstralProjection(ClassSpell):

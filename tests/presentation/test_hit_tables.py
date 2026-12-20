@@ -5,7 +5,7 @@ gets and the CSS selectors that colour it."""
 
 import pytest
 
-from Model.Content.Weapon import HIT_TABLE_ACS, HIT_TABLE_ROLL_MODES, hit_probabilities
+from model.content.weapon import HIT_TABLE_ACS, HIT_TABLE_ROLL_MODES, hit_probabilities
 from presentation import html
 
 

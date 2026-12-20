@@ -11,7 +11,7 @@ grant order, with a few deliberately chronological exceptions". Neither exists a
 ## The short version
 
 1. **`apply()` only records facts.** A proficiency, a +1, "add WIS to AC", "+10 speed unless in
-   Heavy armor", "+2 STR to a maximum of 20". It gets a `LedgerWriter` (`Model/Ledger/LedgerWriter.py`), a
+   Heavy armor", "+2 STR to a maximum of 20". It gets a `LedgerWriter` (`model/ledger/ledger_writer.py`), a
    write-only record, so it *can't* read a stat: not a score, not a proficiency, not a level.
 2. **The stat block works every value out when it's read**, from everything recorded. So nothing
    can depend on what happened to apply first.
@@ -31,17 +31,17 @@ then evaluated once in the rules' own dependency order. Here the `Ledger` is the
 
 Two objects, built in that order:
 
-- **`CharacterSources`** (`Model/CharacterSources.py`) is what builders fill in: the player's
+- **`CharacterSources`** (`model/character_sources.py`) is what builders fill in: the player's
   decisions and the sources they grant (features, spells, fighting styles, `inventory`, base
   ability scores and speed). It is mutable and answers no rules questions.
-- **`Character`** (`Model/Character.py`) is built from them (`Character(sources)`) and never
+- **`Character`** (`model/character.py`) is built from them (`Character(sources)`) and never
   changes. It takes its own copy of the sources, exposes them read-only, and answers every query
   (`calculate_armor_class()`, `get_skill_modifier()`, ...). `CharacterBuilder.build()` returns
   one. To try a change, take `character.sources` (a copy), change it, and build a new
   `Character`.
 
 Evaluation is internal and lazy. The first query builds a fresh, empty `Ledger`
-(`Model/Ledger/`: one part per concern, see below) - no part starts from a copy of a source -
+(`model/ledger/`: one part per concern, see below) - no part starts from a copy of a source -
 then:
 
 | # | Stage | What runs |
@@ -74,17 +74,17 @@ Rules of thumb:
 
 - Anything derived is not stored on `Character`; a source is never copied into a part.
 - Builder bookkeeping (the level being granted, who grants it) lives in the builder's `Grants`
-  scope (`Model/Grants.py`), never on `Character`. `CharacterSources.add_feature` / `add_spell`
+  scope (`model/grants.py`), never on `Character`. `CharacterSources.add_feature` / `add_spell`
   require a `stamp`, so every grant goes through a scope (tests use `tests/_grants.py`).
 - A feature is never changed after it's granted: a later level's addition is its own grant
   (an extension, a spell).
 - `size`, `base_speed`, `spell_casting_ability` and `fixed_spell_slots` stay flat source fields:
   grouping them into objects would rewrite ~40 builder lines to save two names.
 
-The `Model` package imports only point down: `Core` → `Model/Records/` and `Model/View.py` (the
-one Protocol: `CharacterView`, plus `Formula`) → the parts and `Model/Ledger/Ledger.py` → `Model/Ledger/LedgerWriter.py` → `Model/Content/` (the base classes content subclasses: `Feature`, `Item`,
-`AbstractWeapon`, `AbstractArmor`, `FightingStyle`, `Improvements`) → `Model/Character.py` →
-`Model/Grants.py`. A `Character` holds those concrete classes, so nothing narrows them back. It
+The `Model` package imports only point down: `Core` → `model/records/` and `model/view.py` (the
+one Protocol: `CharacterView`, plus `Formula`) → the parts and `model/ledger/ledger.py` → `model/ledger/ledger_writer.py` → `model/content/` (the base classes content subclasses: `Feature`, `Item`,
+`AbstractWeapon`, `AbstractArmor`, `FightingStyle`, `Improvements`) → `model/character.py` →
+`model/grants.py`. A `Character` holds those concrete classes, so nothing narrows them back. It
 never imports `CharacterContent`, not even for type hints, and nothing in the repo uses
 `if TYPE_CHECKING:` (`tests/codebase/test_layering.py`, which checks the layer of every import in the
 repo).
@@ -102,7 +102,7 @@ repo).
 | Speed | Base + flat and formula bonuses | `Character.calculate_speed()` |
 | Senses | Plain grants and "or extend" grants | `Character.senses.ranges`: best plain grant + every extension |
 | Weapon proficiency | `weapon_proficiencies` on `Character.equipment_training` (categories such as Martial weapons, or single kinds such as the Scimitar) | `AbstractWeapon.is_proficient(cs)`: an explicit `player_is_proficient` override, or any recorded grant that covers the weapon |
-| Armor training, tools | `armor_training`, `tool_proficiencies` on `Character.equipment_training` | Read directly. A tool is a `ToolProficiency` record (`Model/Records/Tools.py`), keyed by name, so the same tool from two sources is listed once |
+| Armor training, tools | `armor_training`, `tool_proficiencies` on `Character.equipment_training` | Read directly. A tool is a `ToolProficiency` record (`model/records/tools.py`), keyed by name, so the same tool from two sources is listed once |
 | Untrained armor / Shield (2024 PHB) | Worn armor, wielded Shield (`Character.worn_armor`), `armor_training` | Untrained armor: a Disadvantage source on STR/DEX skills (by the skill's actual ability), STR/DEX saves, initiative and STR/DEX weapon attacks, plus a `warnings` entry (no spellcasting). Untrained Shield: its AC bonus is left out. `calculate_armor_class(ignore_shield=True)` gives the sheet's "w/o Shield" AC |
 | Initiative | DEX, proficiency, flat and formula bonuses; roll-condition sources | `calculate_initiative()`, `initiative_roll_condition` |
 | Spell slots | Registered casters `{class: CasterType}` | `spell_slots` / `pact_magic_slots`, via `core.spellcasting_rules.calculate_spell_slots` |
@@ -188,23 +188,23 @@ ArmorClassBonus(lambda cs: 1 if cs.is_wearing_armor else 0).apply(ledger_writer)
 `register_*` methods and nothing else - no scores, no proficiency flags, no AC or armor state, and
 no levels either. If a value depends on anything, pass a formula (`lambda character: ...`); it gets
 the finished `Character` when the value is read. Every bonus (skills, saving throws, AC, HP,
-speed, initiative) is a `Value` (`Model/View.py`): a flat `int` or a formula, recorded by the
+speed, initiative) is a `Value` (`model/view.py`): a flat `int` or a formula, recorded by the
 same `add_*_bonus` method on `LedgerWriter`. `Bonuses.add` is the one place that tells them apart. Nothing takes a source label: every effect gets its own `LedgerWriter`, labeled with the effect's `name`, so everything it records is listed under it (a Tiefling's resistance under "Fiendish Resistance", a Backpack's slots under "Backpack"). A `WeaponBonus` is the exception: it carries its own descriptive label. `get_description()` and the
 other rendering methods still get the `Character`, and may read anything.
 
 ## The parts
 
-The `Ledger` (`Model/Ledger/Ledger.py`) holds one part per concern (`Model/Ledger/*.py`), plus the rules that
+The `Ledger` (`model/ledger/ledger.py`) holds one part per concern (`model/ledger/*.py`), plus the rules that
 combine two parts (untrained armor, Shield training, `armor_warnings()`). Each part owns its own
 state *and* works out its own final values: every resolver takes one argument, a `CharacterView`
-(`Model/View.py`) of the finished character, e.g. `HitPoints.total(view)`,
+(`model/view.py`) of the finished character, e.g. `HitPoints.total(view)`,
 `Initiative.total(view)`, `Skills.modifier(skill, view)`. A part never names `Character`, so it can
 be unit-tested against a fake view (`tests/_fake_view.py`, `tests/model/test_part_resolvers.py`). Every
 query on `Character` is one line that hands itself to a resolver. No part imports
 `CharacterContent`.
 
-`Bonuses` (`Model/Ledger/Bonuses.py`) is a small value object - flat values and formulas
-(`Formula`, from `Model/View.py`), each with a source label - shared by every part that is "a bonus total plus
+`Bonuses` (`model/ledger/bonuses.py`) is a small value object - flat values and formulas
+(`Formula`, from `model/view.py`), each with a source label - shared by every part that is "a bonus total plus
 sources": `Initiative`, `ArmorClass`, `HitPoints`, `Speed`, `Skills` and `SavingThrows` each hold
 one (or a `dict[..., Bonuses]` for the per-skill/per-ability ones) instead of reimplementing the
 flat-list/formula-list/source-list shape themselves.
@@ -246,7 +246,7 @@ renders inside the parent's card. Mechanically, a child is a normal feature, and
 like any other. Don't also grant the same instance plainly, or it will apply twice.
 
 Extensions are declared, not attached: the character records a `FeatureGrant` with `extends=`
-(`Model/FeatureGrants.py`), and `ExtensionTree.resolve` finds each parent from the complete set of
+(`model/feature_grants.py`), and `ExtensionTree.resolve` finds each parent from the complete set of
 grants when the character is read (`character.extensions_of(parent)`), so the parent and the child
 may be granted in either order, and no feature is ever changed after it's granted. `Parent` is a
 feature type (exactly one granted top-level feature must match) or a feature instance;
@@ -255,10 +255,10 @@ granted. A missing or ambiguous parent raises from `validate()`.
 
 ## Where a feature was granted, and the sheet's order
 
-Every feature is recorded as a `FeatureGrant` with a `GrantStamp` (`Model/Records/GrantStamp.py`):
+Every feature is recorded as a `FeatureGrant` with a `GrantStamp` (`model/records/grant_stamp.py`):
 the class-relative level it was granted at, the kind of source (a `GrantKind`: species,
 background, origin feat, class, subclass) and which one ("Wizard", "Rock Gnome", "Alert"). The builder's `Grants` scope
-(`Model/Grants.py`) stamps it. A feature's `origin` text is only its default card label:
+(`model/grants.py`) stamps it. A feature's `origin` text is only its default card label:
 `feature_label(feature, character)` (`presentation/feature_cards.py`) makes it agree with the stamp - a "... Level N" label takes the
 stamped level, and a general feat or epic boon taken at a class level reads "Fighter Level 8" -
 so a builder never relabels a feature it grants. The sheet lists each
@@ -277,10 +277,10 @@ to `True`, and `validate()` rejects a second copy.
 
 ## Spells
 
-A spell is a `SpellGrant` (`Model/Spells.py`): name, casting ability, ruling, the class-relative
+A spell is a `SpellGrant` (`model/spells.py`): name, casting ability, ruling, the class-relative
 level it was granted at, who granted it (`granted_by`: "Wizard", "Rock Gnome", "Magic Initiate"),
 and an optional free-text `source` label for the sheet. Level and species builders grant through a
-`Grants` scope (`Model/Grants.py`) that stamps the level and `granted_by`, so neither is state on
+`Grants` scope (`model/grants.py`) that stamps the level and `granted_by`, so neither is state on
 the `Character`. A replacement is a declared `SpellReplacement`, resolved when `character.spells`
 is read (which lists them in canonical order). The same spell from two grants is listed for each;
 the same spell twice from one grant, a replacement of a spell nobody grants, and a chain of
@@ -319,7 +319,7 @@ The feature pipeline in particular, in `tests/model/test_feature_apply_order.py`
 | `TestCompetingEffectsNeverOverwrite` | Unarmored Defenses don't stack, armor and Shield interactions, Defense, roll-condition cancelling, skill-ability overrides and multiclass spell slots, in every permutation |
 | `test_effects_can_only_record` | `LedgerWriter` exposes only `add_*`/`set_*`/`register_*` methods and holds nothing but its private record |
 | `test_evaluation_passes_apply_the_write_only_record` | Every build's evaluation hands `apply()` a `LedgerWriter`, never the `Character` |
-| `test_nothing_outside_the_model_reaches_into_the_record` | **Static:** no code outside `Model/` (and `tests/`) touches `LedgerWriter._ledger` or `Character._ledger` |
+| `test_nothing_outside_the_model_reaches_into_the_record` | **Static:** no code outside `model/` (and `tests/`) touches `LedgerWriter._ledger` or `Character._ledger` |
 | `TestModifierBonusesTrackLaterScoreIncreases`, `TestJackOfAllTrades`, `TestExpertiseRequirement`, `TestExtensionsApply`, `test_dropped_gear_does_not_leave_bonuses_on_weapons` | Formula features, validation, extensions and equipment isolation |
 
 The shuffle test was checked by mutation: resolving capped increases in grant order fails many

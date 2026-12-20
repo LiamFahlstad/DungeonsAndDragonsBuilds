@@ -5,11 +5,11 @@ from CharacterContent.Features.ClassFeatures.Ranger import PrimalCompanions
 from CharacterContent.Features.ClassFeatures.Ranger.PrimalCompanions import (
     CompanionType,
 )
-from Model.Content.Feature import Feature, FeatureActivation, FeatureTarget
-from Model.Creatures.Combatants import ExtendedCombatantData
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Paragraph, StatBlock
-from Model.Content.Summons import (
+from model.content.feature import Feature, FeatureActivation, FeatureTarget
+from model.creatures.combatants import ExtendedCombatantData
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Paragraph, StatBlock
+from model.content.summons import (
     OnZeroHp,
     SummonContext,
     SummonLifetime,

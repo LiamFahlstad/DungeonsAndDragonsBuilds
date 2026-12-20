@@ -1,15 +1,15 @@
-from Model.Content.CombatAdjustments import (
+from model.content.combat_adjustments import (
     Adjustment,
     AddToOneDamageRoll,
     Applies,
     Spells,
 )
 from core.definitions import CharacterClass
-from Model.Content.SpellEnums import School
-from Model.Content.CombatEffect import CombatEffect
-from Model.Content.Feature import Feature, FeatureTarget
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Paragraph
+from model.content.spell_enums import School
+from model.content.combat_effect import CombatEffect
+from model.content.feature import Feature, FeatureTarget
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Paragraph
 
 
 class EvocationSavant(Feature):

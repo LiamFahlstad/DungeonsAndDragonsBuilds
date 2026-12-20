@@ -27,7 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
-from Model.Creatures.MonsterAbilities import MonsterAbility, SpeciesTrait  # noqa: E402
+from model.creatures.monster_abilities import MonsterAbility, SpeciesTrait  # noqa: E402
 from Combat.Tools.monster_stats import (  # noqa: E402
     Match,
     build_continuous_stats,

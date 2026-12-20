@@ -1,4 +1,4 @@
-from Model.Content.Item import Item, ItemCategory, ItemRarity
+from model.content.item import Item, ItemCategory, ItemRarity
 
 
 class Costume(Item):

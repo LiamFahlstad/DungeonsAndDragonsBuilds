@@ -1,6 +1,6 @@
 # MonsterAbilities cleanup plan
 
-A living plan for cleaning up [Model/Creatures/MonsterAbilities.py](../Model/Creatures/MonsterAbilities.py)
+A living plan for cleaning up [model/creatures/monster_abilities.py](../model/creatures/monster_abilities.py)
 (968 lines, 27 classes, 7 module-level functions/constants). Each step is a separate,
 committable slice that leaves the code working. After each step, update its **Status**,
 write down what you learned under **Revisions**, and rework the later steps if a better
@@ -20,7 +20,7 @@ Line numbers refer to the file as of `b193282e`.
 
 ## Constraints (apply to every step)
 
-- **The public import path stays.** `from Model.Creatures.MonsterAbilities import X` is used
+- **The public import path stays.** `from model.creatures.monster_abilities import X` is used
   by 82 files, including hand-edited `Combat/Monsters/CR_*/monsters.py`. The package's
   `__init__.py` re-exports every public name, so no caller has to change because of the split.
 - **Catalog output must not change** unless a step says it does: every monster's ability
@@ -31,7 +31,7 @@ Line numbers refer to the file as of `b193282e`.
   `obj.__module__ == MonsterAbilities.__name__`, so it breaks silently after the split.
   Step 1 fixes it.
 - `tests/codebase/test_layering.py::test_imports_point_down`: the new modules may import only from
-  `core/` and `Model/`, never from `Combat/`.
+  `core/` and `model/`, never from `Combat/`.
 - Readable over short (the user's rule). No dynamic class factories and no metaprogramming;
   standard dataclasses, not a signature reader of our own (Step 10).
 - Commit each finished step through `git-commit`.
@@ -61,13 +61,13 @@ Line numbers refer to the file as of `b193282e`.
 | P19 | `stated_reach_and_range` is a free function about one ability's effects, called from `Combat/Arena/arena.py` and `Combat/Fight/monster_actions.py` | 194-207 | 3 |
 
 Not in scope (shared file, logged elsewhere or a deliberate design): `CombatEffect.repeat_save:
-bool | RepeatSave` (also two shapes, but it belongs to `Model/Content/CombatEffect.py`);
+bool | RepeatSave` (also two shapes, but it belongs to `model/content/combat_effect.py`);
 DI-107 (rest-recharge `per_day`); DI-146 (start-of-turn reader in `MonsterAbilityText.py`).
 
 ## Target layout
 
 ```
-Model/Creatures/MonsterAbilities/
+model/creatures/monster_abilities/
     __init__.py        re-exports the public names (__all__); no logic
     Base.py            MonsterCast, AbilityUse, AbilityOptions, MonsterAbility, and the
                        argument reflection: ability_arguments(), use_defaults()
@@ -82,7 +82,7 @@ Model/Creatures/MonsterAbilities/
                        CastSpellLegendaryAction, Rampage, Pounce, NimbleEscape
 ```
 
-PascalCase file names follow `Model/` (`CombatEffect.py`, `SpellFields.py`). Expected sizes:
+PascalCase file names follow `model/` (`CombatEffect.py`, `SpellFields.py`). Expected sizes:
 Base ~170, StatBlockText ~80, Attacks ~200, SavingThrows ~110, Traits ~300,
 Actions ~170 lines.
 
@@ -125,7 +125,7 @@ take the baseline from the last committed step.
 - Create the package from the target layout. Move each class/function verbatim into its
   module. Private helpers move with their first user for now (Step 2 consolidates them).
 - `__init__.py`: explicit imports plus `__all__` listing every name the old module
-  exposed and something imports (check with `grep -rhn "from Model.Creatures.MonsterAbilities import" -A30`).
+  exposed and something imports (check with `grep -rhn "from model.creatures.monster_abilities import" -A30`).
   Include `ability_arguments`, `builds_its_effects`, `stated_reach_and_range` (tests and
   Combat use them).
 - Delete `MonsterAbilities.py` in the same commit; a module and a package of the same
@@ -140,7 +140,7 @@ take the baseline from the last committed step.
 - Leave the header comments in `CR_*/monsters.py` alone (they're only prose).
 
 **Verify:** snapshot identical; tests as in the baseline; `abilities.py` output identical
-apart from the order; `./typecheck.sh Model/Creatures`.
+apart from the order; `./typecheck.sh model/creatures`.
 **Status:** done (2026-12-07). Snapshot byte-identical; 128 passed; `abilities.py` same
 blocks in module order; pyright 0 errors; all 57 non-test importers import. The three
 private text helpers (`_stat_block_dice`, `_range_text`, `_damage_type`) went verbatim into
@@ -163,7 +163,7 @@ one example:
 | `name_with_note(name, note) -> str` ("Regeneration (Slaad Only)") | the suffix pattern |
 | `subject(creature_name, use_article=True) -> str` ("The troll" / "Garron") | the article pattern |
 
-- Note that these are the opposite direction of `Model/Creatures/MonsterAbilityText.py`
+- Note that these are the opposite direction of `model/creatures/monster_ability_text.py`
   (which reads fields out of text). Say so in both module docstrings so nobody merges them by
   mistake.
 - Unit tests for each function in a new `tests/model/test_stat_block_text.py` (plain examples).
@@ -202,7 +202,7 @@ use `damage_text`, `range_text` and `then`; the old private helpers are gone. `s
 
 **Verify:** snapshot identical; `repr` identical; tests.
 **Status:** done (2026-12-07). Snapshot byte-identical (`repr` too); pyright clean on
-`Model/Creatures`, `Combat/Arena` and `Combat/Fight`; the baseline files plus the arena, picker,
+`model/creatures`, `Combat/Arena` and `Combat/Fight`; the baseline files plus the arena, picker,
 custom-effect, fast-play, standard-action, player-server and table-roll tests pass (952;
 the one failure is the pre-existing Bard Clover one), so nothing hashes an ability.
 `builds_its_effects()` is a classmethod and `stated_reach_and_range()` a method; neither is
@@ -474,13 +474,13 @@ TypedDict would have removed, without its problem with defaults. Also replaces S
 leaving out arguments at their default and by field order (the options every ability takes
 come before the class's own fields). Argument names identical, apart from
 `attack_bonus_note` on MeleeAttack and RangedAttack. `dataclasses.replace(a) == a` for every
-ability. pyright clean on `Model/Creatures` and `Combat`; baseline tests pass.
+ability. pyright clean on `model/creatures` and `Combat`; baseline tests pass.
 **Status:** done (2026-12-07). Snapshot (`C:/Users/46768/AppData/Local/Temp/claude/s/955438558406/scratchpad/ability_snapshot.py`, which
 now reads the arguments with `dataclasses.fields` when an ability is a dataclass;
 baseline `before10.jsonl`): names, descriptions and effects are identical for all 2449
 abilities, `dataclasses.replace(a) == a` holds for all of them, and only `repr` changed (defaults
 left out, options first) plus `attack_bonus_note` on MeleeAttack and RangedAttack. pyright:
-0 errors on `Model/Creatures` and the changed tests. On `Combat` the one error is DI-149
+0 errors on `model/creatures` and the changed tests. On `Combat` the one error is DI-149
 (`turn_panel_mixin.py`, already in the tree). Tests: the baseline files, the arena and
 stat-text tests, and every `test_combat_ui_*` / `test_encounter*` file pass (1546).
 The package lost `ability_arguments`, `use_defaults`, `derived_options`, both TypedDicts, all
@@ -506,7 +506,7 @@ could encode one. Today neither receives an ability: logs keep monsters as FROM_
 
 **Verify:** the arena range, monster effect text and picker tests; pyright on `Combat`.
 **Status:** done (2026-12-07). Snapshot byte-identical to Step 10's (`after10.jsonl`).
-pyright: 0 errors on `Model/Creatures` and the changed tests; on `Combat` only DI-149
+pyright: 0 errors on `model/creatures` and the changed tests; on `Combat` only DI-149
 (`turn_panel_mixin.py`). Tests: the baseline files, the arena and stat-text tests, and every
 test file that imports `effect_options`, `monster_actions`, `dialogs_mixin` or `EffectOption`
 (2641 + 175) pass. Done beyond the bullets:

@@ -3,18 +3,18 @@ from typing import Optional
 
 from core.definitions import Condition, CreatureSize, Die
 from core.dice import Dice
-from Model.Content.CombatEffect import (
+from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
     EffectRoll,
 )
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
-from Model.Creatures.Combatants import Alignment, ExtendedCombatantData, MonsterType
-from Model.Creatures.MonsterAbilities import MonsterAbility
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from model.creatures.combatants import Alignment, ExtendedCombatantData, MonsterType
+from model.creatures.monster_abilities import MonsterAbility
 from core.definitions import Ability, CharacterClass, DamageType
 from presentation.creature_stat_blocks import format_creature_stat_block
-from Model.View import CharacterView
+from model.view import CharacterView
 
 _PRIMAL_BOND_TRAIT = MonsterAbility(
     name="Primal Bond",

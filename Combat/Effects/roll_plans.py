@@ -26,7 +26,7 @@ from attr import evolve
 from core.definitions import Ability, Condition, DiceRollCondition
 from core.dice import Dice
 from core.wording import if_clause
-from Model.Content.CombatModifiers import (
+from model.content.combat_modifiers import (
     AttackerDistance,
     AttacksAgainst,
     AutoFail,

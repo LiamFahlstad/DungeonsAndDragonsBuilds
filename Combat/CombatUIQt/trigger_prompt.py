@@ -26,8 +26,8 @@ from PyQt6.QtWidgets import (
 
 from Combat.Effects.firings import HitFiring, TriggerChoice
 from Combat.Fight.saves import EffectOption
-from Model.Content.CombatEffect import HALF_DAMAGE
-from Model.Content.CombatTriggers import TriggerAim, TriggerEvent
+from model.content.combat_effect import HALF_DAMAGE
+from model.content.combat_triggers import TriggerAim, TriggerEvent
 
 _WIDTH = 520
 # What a box for a roll made at the table takes: a total, or a sum ("7+8").

@@ -1,4 +1,4 @@
-from Model.Content.Feature import (
+from model.content.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -9,8 +9,15 @@ from Model.Content.Feature import (
     TimeUnit,
 )
 from core.rules import MAX_ABILITY_MODIFIER
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table, dc_formula
+from model.view import CharacterView
+from model.content.feature_text import (
+    Block,
+    Facts,
+    Option,
+    Paragraph,
+    Table,
+    dc_formula,
+)
 from core.definitions import Ability
 
 

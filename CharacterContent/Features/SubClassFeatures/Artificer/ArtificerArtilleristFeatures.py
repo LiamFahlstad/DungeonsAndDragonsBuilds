@@ -1,4 +1,4 @@
-from Model.Content.Feature import (
+from model.content.feature import (
     Feature,
     FeatureActivation,
     ActionType,
@@ -8,8 +8,15 @@ from Model.Content.Feature import (
     TimeUnit,
 )
 from core.definitions import Ability, CharacterClass
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table, dc_formula
+from model.view import CharacterView
+from model.content.feature_text import (
+    Block,
+    Facts,
+    Option,
+    Paragraph,
+    Table,
+    dc_formula,
+)
 
 
 class ToolsOfTheTrade(Feature):

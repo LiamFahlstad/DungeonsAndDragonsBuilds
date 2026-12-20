@@ -1,4 +1,4 @@
-from Model.Content.Feature import (
+from model.content.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -8,12 +8,19 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table, dc_formula
+from model.view import CharacterView
+from model.content.feature_text import (
+    Block,
+    Facts,
+    Option,
+    Paragraph,
+    Table,
+    dc_formula,
+)
 from core.definitions import Ability, CharacterClass, Condition
-from Model.Content.CombatArea import CombatArea, CombatAreaShape
-from Model.Content.CombatEffect import CombatCondition, CombatEffect, EffectRoll
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
+from model.content.combat_area import CombatArea, CombatAreaShape
+from model.content.combat_effect import CombatCondition, CombatEffect, EffectRoll
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
 
 
 class NaturesWrath(Feature):

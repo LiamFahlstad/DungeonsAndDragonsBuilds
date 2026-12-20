@@ -21,8 +21,8 @@ from Combat.Logs.files import read_json
 from Combat.Monsters.CR_1.monsters import Tiger
 from Combat.Logs.player_log import is_round_key
 from core.definitions import Ability, CreatureSize
-from Model.Content.CombatEffect import CombatPush
-from Model.Content.UnarmedStrikeEffects import SHOVE_PRONE, SHOVE_PUSH
+from model.content.combat_effect import CombatPush
+from model.content.unarmed_strike_effects import SHOVE_PRONE, SHOVE_PUSH
 from tests._combat_ui import make_ui
 
 

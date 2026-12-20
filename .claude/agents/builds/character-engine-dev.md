@@ -50,9 +50,9 @@ For file moves, `git mv` each file first (keeps history), then fix imports with 
 
 **Build → Character → HTML**
 
-- `Character` (`Model/Character.py`) — the one character object, immutable and built from `CharacterSources` (`Model/CharacterSources.py`, what builders fill in; `Character(sources)`), with two kinds of public member: **sources** (read-only: `base_abilities`, `base_speed`, `size`, `feature_grants`, `spell_grants`, `armors`, `weapons`, `items`, ...; `character.sources` returns a copy to change and rebuild from) and **queries** (`get_skill_modifier()`, `calculate_armor_class()`, `spells`, `features`, and listings such as `senses()`, `damage_resistances()`, `armor_training()`: one-liners that hand the character to a part of its private ledger, `Character._ledger`, which holds what every effect's `apply()` recorded and is never read from outside). `validate()` checks it (and returns it, so `builder.build().validate()` chains). `HtmlCharacterSheetWriter().write_character_sheet(character)` (`presentation/character_sheet_writers.py`) writes the sheet.
+- `Character` (`model/character.py`) — the one character object, immutable and built from `CharacterSources` (`model/character_sources.py`, what builders fill in; `Character(sources)`), with two kinds of public member: **sources** (read-only: `base_abilities`, `base_speed`, `size`, `feature_grants`, `spell_grants`, `armors`, `weapons`, `items`, ...; `character.sources` returns a copy to change and rebuild from) and **queries** (`get_skill_modifier()`, `calculate_armor_class()`, `spells`, `features`, and listings such as `senses()`, `damage_resistances()`, `armor_training()`: one-liners that hand the character to a part of its private ledger, `Character._ledger`, which holds what every effect's `apply()` recorded and is never read from outside). `validate()` checks it (and returns it, so `builder.build().validate()` chains). `HtmlCharacterSheetWriter().write_character_sheet(character)` (`presentation/character_sheet_writers.py`) writes the sheet.
 - The sheet is a folder, not one file: `Output/<class>_<subclass>_<name>/` (`presentation/character_sheet_writers.get_output_folder`; `example_` prefix for example builds) with `character.html`, `full_character_sheet.html`, `features/level_NN.html` per level that grants a feature or spell, and `fighting_styles.html` / `items.html` only when the build has them. All pages share one nav bar built from the same page list, so which pages exist depends on the build.
-- Level and species builders get a `Grants` scope (`Model/Grants.py`) as `data`: `add_feature`, `add_spell`, `add_cantrip`, `add_fighting_style`, `add_weapon_mastery`, `add_invocation` (and a species' `base_speed`/`size`). It stamps every grant with its level and source, so nothing depends on call order. There is nothing to read from `data` while granting - and nothing to look up: an upgrade is `data.add_feature(Child(), extends=Parent)`.
+- Level and species builders get a `Grants` scope (`model/grants.py`) as `data`: `add_feature`, `add_spell`, `add_cantrip`, `add_fighting_style`, `add_weapon_mastery`, `add_invocation` (and a species' `base_speed`/`size`). It stamps every grant with its level and source, so nothing depends on call order. There is nothing to read from `data` while granting - and nothing to look up: an upgrade is `data.add_feature(Child(), extends=Parent)`.
 
 ## Key APIs
 
@@ -61,7 +61,7 @@ For file moves, `git mv` each file first (keeps history), then fix imports with 
 # apply(self, ledger_writer: LedgerWriter) gets a WRITE-ONLY record: it can add, never read -
 # not a score, not a proficiency, not even a level. Anything that depends on another
 # stat is a formula (lambda character: ...), evaluated when the value is read.
-# Prefer the improvements in Model/Content/Improvements.py:
+# Prefer the improvements in model/content/improvements.py:
 AbilityScoreBonus([(ability, bonus)], total=bonus).apply(ledger_writer)
 
 # Skills / saving throws
@@ -76,14 +76,14 @@ GrantWeaponProficiency([WeaponProficiency.MARTIAL]).apply(ledger_writer)
 GrantArmorTraining([ArmorType.HEAVY]).apply(ledger_writer)
 GrantToolProficiency([SmithsTools()]).apply(ledger_writer)
 
-# Limited-use tracking: the card's boxes come from `uses` (Model/Content/Feature.py)
+# Limited-use tracking: the card's boxes come from `uses` (model/content/feature.py)
 super().__init__(..., uses=FeatureUses(max_uses=3, regain_all=RegainedOn.LONG_REST))
 # also override regained_on() to return the same RegainedOn (until DI-145 makes it the default)
 
 # Proficiency bonus
 character.get_proficiency_bonus()
 
-# Spells - in a level or species builder, `data` is a Grants scope (Model/Grants.py)
+# Spells - in a level or species builder, `data` is a Grants scope (model/grants.py)
 # that stamps each spell with its grant level and who grants it ("Wizard").
 data.add_spell(spell)        # optional source="Chosen spell" label for the sheet
 # The same spell from two grants (class + species) is listed for each; twice from
@@ -92,7 +92,7 @@ data.add_spell(spell)        # optional source="Chosen spell" label for the shee
 # A spell that comes WITH a feature (a feat's or boon's spells, a subclass feature's
 # ritual, a chosen cantrip a feature hands out) is declared by the feature itself -
 # never added next to it in the builder, and no feat/boon-specific grant_to override:
-def granted_spells(self) -> list[FeatureSpell]:   # from Model.Spells import FeatureSpell
+def granted_spells(self) -> list[FeatureSpell]:   # from model.spells import FeatureSpell
     return [FeatureSpell(Spells.BeastSense, Ability.WISDOM, "Ritual only"),
             FeatureSpell(self.cantrip, source=SpellSource.CHOSEN)]
 # A spell is its class: `from CharacterContent.Spells import SpellClasses as Spells`,
@@ -108,7 +108,7 @@ def granted_spells(self) -> list[FeatureSpell]:   # from Model.Spells import Fea
 
 ## Feature types
 
-- `Feature` (`Model/Content/Feature.py`) — override `apply(ledger_writer: LedgerWriter)` for mechanical effects (usually by composing `CharacterImprovement`s from `Model/Content/Improvements.py`), effects conditioned on worn armor or other stats as read-time formulas (`SpeedBonus(lambda cs: ...)`, `ArmorClassBonus(lambda cs: ...)`, see `Notes/feature-application-model.md`), and `get_description(self, character: CharacterView)` for the card text. Content reads the character only through `CharacterView` (`from Model.View import CharacterView`), never `Model.Character` (`tests/codebase/test_layering.py` enforces it); to ask whether a feature is granted, use `character.has_feature(SomeFeature)`. A display-only trait just overrides `get_description`.
+- `Feature` (`model/content/feature.py`) — override `apply(ledger_writer: LedgerWriter)` for mechanical effects (usually by composing `CharacterImprovement`s from `model/content/improvements.py`), effects conditioned on worn armor or other stats as read-time formulas (`SpeedBonus(lambda cs: ...)`, `ArmorClassBonus(lambda cs: ...)`, see `Notes/feature-application-model.md`), and `get_description(self, character: CharacterView)` for the card text. Content reads the character only through `CharacterView` (`from model.view import CharacterView`), never `model.character` (`tests/codebase/test_layering.py` enforces it); to ask whether a feature is granted, use `character.has_feature(SomeFeature)`. A display-only trait just overrides `get_description`.
 - Nothing depends on the order features are granted in (`data.add_feature(...)`), including extensions (`data.add_feature(Child(), extends=Parent)` - declared, resolved on read, so parent and child may be granted in either order). Every grant is stamped by the builder's `Grants` scope with its level, kind and source, and the sheet buckets and sorts by that stamp, not by the `origin` text or call order. Effects must be order-insensitive too:
   - a bonus "equal to your <ability> modifier" is a formula, e.g. `SkillBonus(skill, lambda cs: max(1, cs.get_wisdom_modifier()))` — never compute it inside `apply()` (a test fails if you do);
   - expertise may be granted before its proficiency; the pairing is validated after all features apply.
@@ -125,7 +125,7 @@ def granted_spells(self) -> list[FeatureSpell]:   # from Model.Spells import Fea
 | `CharacterContent/Features/CharacterFeats/` | `GeneralFeats.py`, `OriginFeats.py`, `Backgrounds.py` |
 | `CharacterContent/Features/CombatFeatures/` | `Maneuvers.py`, `FightingStyles.py` |
 | `CharacterContent/Items/` | `Items/` (item classes, by category), `Armor/`, `Weapons/` (each a package split by category, re-exported through `__init__.py`) |
-| `Model/` | `CharacterSources` (what builders fill in), `Character` (immutable: sources and queries, answered from its private ledger), `Grants` (the builder's scope), `Ledger/` (`Ledger.py`: one part per concern - `AbilityIncreases`, `EquipmentTraining`, `Languages`, `Defenses`, `Senses`, `AbilityRequirements`, `Initiative`, `WornArmor`, `ArmorClass`, `HitPoints`, `Speed`, `CarryingCapacity`, `Spellcasting`, `Skills`, `SavingThrows`, `WeaponBonuses`, plus `Bonuses`, the shared flat+formula bonus shape; and `LedgerWriter.py`, the write-only record `apply()` gets), `View.py` (`CharacterView`, `Formula`, `Value` - the one Protocol), `Content/` (the base classes content subclasses: `Effect`, `Feature`, `Improvements`, `FightingStyle`, `Item`, `AbstractWeapon`, `AbstractArmor`, `ExtraDamage`), `Records/` (`GrantStamp`, `SourcedValue`, `ToolProficiency`), `FeatureGrants.py` (`FeatureGrant`, `ExtensionTree`, `IfParentMissing`), `Creatures/` (stat blocks), `Spells.py` (`SpellGrant`, `SpellReplacement`), `AbilityScores` (immutable base scores), `Inventory` (gear and gold) |
+| `model/` | `CharacterSources` (what builders fill in), `Character` (immutable: sources and queries, answered from its private ledger), `Grants` (the builder's scope), `Ledger/` (`ledger.py`: one part per concern - `AbilityIncreases`, `EquipmentTraining`, `Languages`, `Defenses`, `Senses`, `AbilityRequirements`, `Initiative`, `WornArmor`, `ArmorClass`, `HitPoints`, `Speed`, `CarryingCapacity`, `Spellcasting`, `Skills`, `SavingThrows`, `WeaponBonuses`, plus `Bonuses`, the shared flat+formula bonus shape; and `ledger_writer.py`, the write-only record `apply()` gets), `view.py` (`CharacterView`, `Formula`, `Value` - the one Protocol), `Content/` (the base classes content subclasses: `Effect`, `Feature`, `Improvements`, `FightingStyle`, `Item`, `AbstractWeapon`, `AbstractArmor`, `ExtraDamage`), `Records/` (`GrantStamp`, `SourcedValue`, `ToolProficiency`), `feature_grants.py` (`FeatureGrant`, `ExtensionTree`, `IfParentMissing`), `Creatures/` (stat blocks), `spells.py` (`SpellGrant`, `SpellReplacement`), `AbilityScores` (immutable base scores), `Inventory` (gear and gold) |
 | `CharacterContent/Spells/` | `SpellFactory` and spell definitions |
 | `CharacterContent/Invocations/` | `InvocationFactory` and warlock invocations |
 | `utils/` | `string_utils.py`, `table_utils.py`, `damage_calculator.py` |

@@ -3,7 +3,7 @@ from typing import Optional, TextIO
 import core.definitions as Definitions
 from presentation import html
 
-from Model.Content.Armor import AbstractArmor
+from model.content.armor import AbstractArmor
 
 ARMOR_CARD_CSS = """/* ── Armor entries ────────────────────────────────────────────── */
         .armors {

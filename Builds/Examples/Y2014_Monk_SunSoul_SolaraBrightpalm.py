@@ -18,7 +18,7 @@ from CharacterContent.Classes.SubClasses2014.MonkSunSoul import (
 from core.definitions import Ability, Skill
 from CharacterContent.Features.CharacterFeats import Backgrounds, OriginFeats
 from CharacterContent.Species import Human
-from Model.AbilityScores import StandardArrayAbilityScores
+from model.ability_scores import StandardArrayAbilityScores
 from CharacterContent.ToolProficiencies.Proficiencies import Horn
 
 

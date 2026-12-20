@@ -1,5 +1,5 @@
 from core.definitions import CharacterClass, Language
-from Model.Content.Feature import (
+from model.content.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -9,10 +9,10 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Model.Content.Improvements import GrantLanguage
-from Model.Ledger.LedgerWriter import LedgerWriter
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph
+from model.content.improvements import GrantLanguage
+from model.ledger.ledger_writer import LedgerWriter
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Option, Paragraph
 
 
 class SpeechOfTheWoods(Feature):

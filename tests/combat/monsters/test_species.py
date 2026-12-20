@@ -20,10 +20,10 @@ from Combat.Monsters.CR_5.monsters_homebrew import HaragrimCR5
 from Combat.Monsters.CR_7.monsters_homebrew import HaraldCursed
 from core.definitions import DamageType, Species
 from core.dice import Dice
-from Model.Content.CombatEffect import CombatHitPoints
-from Model.Content.CombatTriggers import TriggerEvent
-from Model.Creatures.Combatants import DamageTypeEntry, ExtendedCombatantData
-from Model.Creatures.MonsterAbilities import (
+from model.content.combat_effect import CombatHitPoints
+from model.content.combat_triggers import TriggerEvent
+from model.creatures.combatants import DamageTypeEntry, ExtendedCombatantData
+from model.creatures.monster_abilities import (
     AdrenalineRush,
     CreatureSpecies,
     DwarfDarkvision,

@@ -6,10 +6,10 @@ Nothing here imports Qt."""
 from dataclasses import replace
 
 from Combat.Effects.firings import TriggerRow, Uses
-from Model.Content.CombatEffect import CombatRegain
-from Model.Content.CombatModifiers import ArmorClass, WhenHit
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
-from Model.Content.Feature import Feature
+from model.content.combat_effect import CombatRegain
+from model.content.combat_modifiers import ArmorClass, WhenHit
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from model.content.feature import Feature
 
 from ..monster_actions import is_spent
 from ..saves import EffectOption, condition_names, AmountKind, OptionKind

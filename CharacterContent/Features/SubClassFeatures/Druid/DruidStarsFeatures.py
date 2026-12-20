@@ -2,7 +2,7 @@ from core.definitions import (
     Ability,
     CharacterClass,
 )
-from Model.Content.Feature import (
+from model.content.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -14,9 +14,9 @@ from Model.Content.Feature import (
     TimeUnit,
 )
 from core.rules import MAX_ABILITY_MODIFIER
-from Model.Content.CombatEffect import CombatEffect
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph
+from model.content.combat_effect import CombatEffect
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Option, Paragraph
 
 
 class StarMap(Feature):

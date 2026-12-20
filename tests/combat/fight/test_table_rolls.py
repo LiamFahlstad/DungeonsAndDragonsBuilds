@@ -17,7 +17,7 @@ from dataclasses import replace
 
 import pytest
 
-from Model.Creatures.MonsterAbilities import MonsterAbility
+from model.creatures.monster_abilities import MonsterAbility
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (
     QDialog,
@@ -46,7 +46,7 @@ from Combat.Effects.hits import hit_plan
 from Combat.Effects.stats_in_use import hit_point_maximum
 from core.definitions import Ability, DamageType
 from core.dice import Dice
-from Model.Content.CombatModifiers import ExtraDamageFrom, HitPointMaximum
+from model.content.combat_modifiers import ExtraDamageFrom, HitPointMaximum
 from tests._combat_ui import make_ui, open_dialog
 from tests._ogre_fight import log_lines, typed_hit
 from tests._ogre_fight import party  # noqa: F401  (a fixture)

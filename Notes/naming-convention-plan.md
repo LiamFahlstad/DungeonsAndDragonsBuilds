@@ -420,6 +420,24 @@ Done so far:
   in the content-scraper agent, its memory and two docstrings. Every scraper
   imports. typecheck: 228. Suite: 15525 passed, and only the three size
   guards failed.
+- **`model/`** (2026-12-20): 72 modules and 5 folders moved, 987 files
+  rewritten, no conflicts. The report listed 232 old file names. The ones
+  in live text were fixed with a script that maps a unique old name to its
+  new one: comments, docstrings, agents, skills, an agent memory and the
+  spell modules' generated headers, which named a `ClassSpell.py` that
+  moved long ago. `Improvements.py` and `Tools.py` were left alone, since
+  other files still have those names. The ones in `Notes/` plans are
+  history and stay. A first pass also changed `*Base.py` (the class files
+  in `CharacterContent/`) to `*base.py`, which was undone. Match only after
+  a space, backtick, quote or bracket. By hand: the `"Model"` strings in
+  three `tests/codebase/` tests and two `tests/model/` tests, and the ledger
+  folder and part names in `test_layering.py`. Also two stale dotted
+  references (`Model.WornArmor`, `Model.ArmorClass.ArmorClassFormula`).
+  **The report doesn't list strings equal to an old module stem.** The
+  suite caught two: `test_layering.py`'s `"Skills"`/`"Bonuses"`, and the
+  monster-stat-blocks skill's `MODULE_ORDER`, which now names the modules
+  from their objects. typecheck: 228. Suite: 15523 passed. Only the three
+  size guards and those two failed, and both pass now.
 
 Two traps in the `builds/` rows. A test character whose module becomes
 `test_<something>.py` would be collected by pytest as a test, so
@@ -453,7 +471,7 @@ rename shows first.
 - [x] Step 0. Agree the convention (2026-12-19)
 - [x] Step 1. A rename tool (2026-12-19)
 - [x] Step 2. No code reads a file name as data (2026-12-20)
-- [ ] Step 3. One area at a time: its folders and modules (`core/`, `utils/`, `presentation/`, `scrapers/` done)
+- [ ] Step 3. One area at a time: its folders and modules (`core/`, `utils/`, `presentation/`, `scrapers/`, `model/` done)
 - [ ] Step 4. Keep it that way
 
 ## Decisions

@@ -1,15 +1,15 @@
 import attr
 
 from core.definitions import Ability, Condition, DamageType
-from Model.Content.ActionType import ActionType
-from Model.Content.CombatEffect import (
+from model.content.action_type import ActionType
+from model.content.combat_effect import (
     CombatCondition,
     CombatEffect,
     CombatHitPoints,
     TurnEdge,
     TurnOf,
 )
-from Model.Content.CombatModifiers import (
+from model.content.combat_modifiers import (
     ArmorClass,
     D20Mode,
     D20Test,
@@ -21,8 +21,8 @@ from Model.Content.CombatModifiers import (
     Size,
     Speed,
 )
-from Model.Content.Item import Item, ItemCategory, ItemRarity
-from Model.View import CharacterView
+from model.content.item import Item, ItemCategory, ItemRarity
+from model.view import CharacterView
 
 HOUR = 60 * 60
 # Drinking a potion, or giving it to a creature within 5 feet, takes a Bonus

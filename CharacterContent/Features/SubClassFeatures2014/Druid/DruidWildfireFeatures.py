@@ -1,18 +1,18 @@
 from core.definitions import Ability
 from core.definitions import Condition, CreatureSize
-from Model.Creatures.Combatants import (
+from model.creatures.combatants import (
     Alignment,
     DamageTypeEntry,
     ExtendedCombatantData,
     MonsterType,
 )
-from Model.Content.CombatArea import CombatArea, CombatAreaShape
-from Model.Content.CombatEffect import CombatDamage, CombatEffect, EffectRoll
-from Model.Creatures.MonsterAbilities import MonsterAbility
+from model.content.combat_area import CombatArea, CombatAreaShape
+from model.content.combat_effect import CombatDamage, CombatEffect, EffectRoll
+from model.creatures.monster_abilities import MonsterAbility
 from core.definitions import Die
 from core.dice import Dice
 from core.definitions import CharacterClass, DamageType
-from Model.Content.Feature import (
+from model.content.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -29,8 +29,8 @@ from core.rules import (
     levels_gained,
     proficiency_bonus,
 )
-from Model.View import CharacterView
-from Model.Content.FeatureText import (
+from model.view import CharacterView
+from model.content.feature_text import (
     Block,
     Facts,
     Paragraph,
@@ -38,7 +38,7 @@ from Model.Content.FeatureText import (
     Table,
     dc_formula,
 )
-from Model.Content.Summons import (
+from model.content.summons import (
     OnZeroHp,
     SummonContext,
     SummonCost,

@@ -39,8 +39,8 @@ from Combat.Effects.active_effects import find_effect, give_modifiers, note_orig
 from Combat.Effects.defenses import immune_to_condition
 from Combat.Effects.sides import on_party_side
 from Combat.Effects.triggers import turn_firings
-from Model.Content.CombatEffect import CombatHitPoints
-from Model.Content.CombatModifiers import (
+from model.content.combat_effect import CombatHitPoints
+from model.content.combat_modifiers import (
     AtTurnEnd,
     AtTurnStart,
     WhoseTurn,

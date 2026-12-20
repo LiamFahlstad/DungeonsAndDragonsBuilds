@@ -20,7 +20,7 @@ from Combat.Fight.amounts import parse_amount
 from Combat.Definitions import ActionCost
 from Combat.Fight.attack_rolls import AttackRoll, parse_attack_roll
 from Combat.Effects.active_effects import DurationRequest
-from Model.Content.CombatEffect import EffectRoll
+from model.content.combat_effect import EffectRoll
 from Combat.Fight.saves import (
     CONDITION_JOINER,
     ConditionalDamage,

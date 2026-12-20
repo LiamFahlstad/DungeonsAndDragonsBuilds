@@ -3,14 +3,14 @@ from typing import Optional
 import attr
 
 from CharacterContent.Classes.BaseClasses import ClassBuilder
-from Model.Grants import Grants
+from model.grants import Grants
 from core.definitions import Ability, CharacterClass, Skill
 from CharacterContent.Features.CharacterFeats import EpicBoon, GeneralFeats
 from CharacterContent.Items import Weapons
 from CharacterContent.Items import Packs
 from CharacterContent.Features.ClassFeatures import SpellSlots
 from CharacterContent.Features.ClassFeatures.Monk import MonkFeatures
-from Model.Content.SpellList import SpellPick
+from model.content.spell_list import SpellPick
 
 
 @attr.dataclass

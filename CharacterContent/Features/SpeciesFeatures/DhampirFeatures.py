@@ -1,11 +1,11 @@
-from Model.Content.Feature import Feature, FeatureUses, RegainedOn, FeatureTarget
-from Model.Content.Improvements import DamageResistance, GrantSense
+from model.content.feature import Feature, FeatureUses, RegainedOn, FeatureTarget
+from model.content.improvements import DamageResistance, GrantSense
 from core.definitions import DamageType, Sense
-from Model.Ledger.LedgerWriter import LedgerWriter
+from model.ledger.ledger_writer import LedgerWriter
 from core.rules import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
-from Model.View import CharacterView
-from Model.Content.CombatModifiers import Movement
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph
+from model.view import CharacterView
+from model.content.combat_modifiers import Movement
+from model.content.feature_text import Block, Facts, Option, Paragraph
 
 SPEED = 35  # Given by your species
 

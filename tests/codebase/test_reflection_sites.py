@@ -1,6 +1,6 @@
 """Every attribute probe with a literal name - `getattr(x, "name", ...)` and
 `hasattr(x, "name")` - in the code that runs as the app does (Combat/
-outside Combat/Tools/, Model/, presentation/, CharacterContent/, core/,
+outside Combat/Tools/, model/, presentation/, CharacterContent/, core/,
 utils/, Builds/), with why it's there (Notes/getattr-cleanup-plan.md, guard
 test G).
 
@@ -29,7 +29,7 @@ from tests._paths import REPO_ROOT
 ROOT = REPO_ROOT
 FOLDERS = (
     "Combat",
-    "Model",
+    "model",
     "presentation",
     "CharacterContent",
     "core",

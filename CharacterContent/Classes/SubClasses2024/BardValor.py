@@ -7,11 +7,11 @@ from CharacterContent.Classes.BaseClasses.BardBase import (
     BardMulticlassBuilder,
     BardCustomStarterClassArgs,
 )
-from Model.Grants import Grants
+from model.grants import Grants
 from core.definitions import BardSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Bard import BardValorFeatures
 from CharacterContent.Features.ClassFeatures.Bard import BardFeatures
-from Model.Content.SpellList import SpellPick
+from model.content.spell_list import SpellPick
 
 
 @attr.dataclass

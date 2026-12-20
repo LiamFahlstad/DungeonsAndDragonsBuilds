@@ -17,7 +17,7 @@ from Combat.Monsters.CR_1.monsters import Tiger
 from Combat.Fight.picker.effect_options import opportunity_attack_row
 from Combat.Effects.firings import OpportunityAttack
 from Combat.Fight.new_combatant import combatant_from_character
-from Model.Content.StandardAction import StandardAction
+from model.content.standard_action import StandardAction
 from tests._combat_ui import make_ui, open_dialog
 from tests._combat_ui import described
 

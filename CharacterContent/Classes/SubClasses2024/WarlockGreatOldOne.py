@@ -7,13 +7,13 @@ from CharacterContent.Classes.BaseClasses.WarlockBase import (
     WarlockMulticlassBuilder,
     WarlockCustomStarterClassArgs,
 )
-from Model.Grants import Grants
+from model.grants import Grants
 from core.definitions import WarlockSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Warlock import (
     WarlockGreatOldOneFeatures,
 )
 from CharacterContent.Spells import SpellClasses as Spells
-from Model.Content.SpellList import SpellPick
+from model.content.spell_list import SpellPick
 
 
 @attr.dataclass

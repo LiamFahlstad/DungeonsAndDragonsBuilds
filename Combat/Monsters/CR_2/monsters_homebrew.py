@@ -1,11 +1,11 @@
 from core.definitions import Condition, CreatureSize, DamageType, Skill
-from Model.Creatures.Combatants import (
+from model.creatures.combatants import (
     Alignment,
     DamageTypeEntry,
     ExtendedCombatantData,
     MonsterType,
 )
-from Model.Creatures.MonsterAbilities import (
+from model.creatures.monster_abilities import (
     CreatureSpecies,
     MonsterCast,
     MeleeAttack,
@@ -14,8 +14,8 @@ from Model.Creatures.MonsterAbilities import (
     SavingThrowEffect,
 )
 from core.definitions import Ability, Species
-from Model.Content.CombatArea import CombatArea, CombatAreaShape
-from Model.Content.CombatEffect import (
+from model.content.combat_area import CombatArea, CombatAreaShape
+from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
@@ -24,9 +24,9 @@ from Model.Content.CombatEffect import (
     TurnEdge,
     TurnOf,
 )
-from Model.Content.CombatModifiers import D20Mode, D20Test, RollMode
-from Model.Content.ActionType import ActionType
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
+from model.content.combat_modifiers import D20Mode, D20Test, RollMode
+from model.content.action_type import ActionType
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
 
 
 class PriestOfTheBlackTongues(ExtendedCombatantData):

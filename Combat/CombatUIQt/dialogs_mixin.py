@@ -26,11 +26,11 @@ from PyQt6.QtWidgets import (
 import core.definitions as Definitions
 from Combat.Definitions import ConditionRule
 from core.definitions import Ability, DamageType, enum_text
-from Model.Character import Character
-from Model.Content.CombatEffect import EffectRoll
-from Model.Content.Weapon import AbstractWeapon
-from Model.Creatures.Combatants import DamageTypeEntry
-from Model.Creatures.MonsterAbilities import (
+from model.character import Character
+from model.content.combat_effect import EffectRoll
+from model.content.weapon import AbstractWeapon
+from model.creatures.combatants import DamageTypeEntry
+from model.creatures.monster_abilities import (
     AttackAbility,
     MonsterAbility,
     SavingThrowEffect,

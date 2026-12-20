@@ -39,10 +39,10 @@ from CharacterContent.Features.SubClassFeatures.Druid.DruidMoonFeatures import (
 from Combat.Effects.active_effects import FEATURE, describe
 from core.definitions import Ability, Skill
 from core.rules import ability_modifier
-from Model.Character import Character
-from Model.Content.ClassSpell import ClassSpell
-from Model.Creatures.Combatants import CreatureForm, ExtendedCombatantData
-from Model.Ledger.Skills import DEFAULT_SKILL_ABILITIES
+from model.character import Character
+from model.content.class_spell import ClassSpell
+from model.creatures.combatants import CreatureForm, ExtendedCombatantData
+from model.ledger.skills import DEFAULT_SKILL_ABILITIES
 
 from .new_combatant import AC_WITHOUT_SHIELD_KEY, stat_block_statistics
 from .step import Step

@@ -17,7 +17,7 @@ from Combat.Fight.monster_actions import DamageRoll, MonsterAction
 from Combat.Fight.saves import CustomEffect, save_modifier
 from core.definitions import Ability, CreatureSize, DamageType
 from tests._combat_ui import make_ui
-from Model.Content.CombatArea import AreaCover
+from model.content.combat_area import AreaCover
 
 FIRE = DamageType.FIRE.value
 BARREL = Spot(thing=MapObject("Barrel", blocks=True, cover=AreaCover.HALF))

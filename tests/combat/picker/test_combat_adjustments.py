@@ -1,5 +1,5 @@
 """One feature changing another's (or a spell's) combat effect:
-Feature.combat_adjustments and Model/Content/CombatAdjustments.py
+Feature.combat_adjustments and model/content/combat_adjustments.py
 (Notes/combat-effects-plan/, Phase 10). Expected values come from the
 features' rules text."""
 
@@ -30,9 +30,9 @@ from CharacterContent.Features.SubClassFeatures.Wizard.WizardEvokerFeatures impo
 )
 from CharacterContent.Spells.SpellFactory import ClassSpell
 from core.definitions import Ability, Condition, DamageType
-from Model.Content.ActionType import ActionType
+from model.content.action_type import ActionType
 from Combat.Fight.picker.feature_rows import feature_options
-from Model.Content.CombatAdjustments import (
+from model.content.combat_adjustments import (
     PARENT,
     AddDamage,
     AddNote,
@@ -44,14 +44,14 @@ from Model.Content.CombatAdjustments import (
     adjusted,
     adjusted_effects,
 )
-from Model.Content.CombatEffect import (
+from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
     CombatHitPoints,
 )
-from Model.Content.CombatModifiers import ConditionImmunity, D20Mode, Speed
-from Model.Content.Feature import Feature
+from model.content.combat_modifiers import ConditionImmunity, D20Mode, Speed
+from model.content.feature import Feature
 from tests._fake_view import FakeView
 
 

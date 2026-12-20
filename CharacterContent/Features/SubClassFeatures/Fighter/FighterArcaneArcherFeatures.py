@@ -6,7 +6,7 @@ from CharacterContent.Features.ClassFeatures.ClassProficiencies import (
 from CharacterContent.Spells import SpellClasses as Spells
 from core.definitions import Ability, CharacterClass, Skill
 from core.rules import MAX_ABILITY_MODIFIER
-from Model.Content.Feature import (
+from model.content.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -17,15 +17,22 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Model.Content.CombatEffect import CombatEffect, CombatRegain
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
-from Model.Content.Improvements import SkillProficiencyChoice
-from Model.Ledger.LedgerWriter import LedgerWriter
-from Model.CharacterSources import SpellSource
-from Model.Spells import FeatureSpell
-from Model.View import CharacterView
-from Model.Content.SpellList import SpellList, SpellPick
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table, dc_formula
+from model.content.combat_effect import CombatEffect, CombatRegain
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from model.content.improvements import SkillProficiencyChoice
+from model.ledger.ledger_writer import LedgerWriter
+from model.character_sources import SpellSource
+from model.spells import FeatureSpell
+from model.view import CharacterView
+from model.content.spell_list import SpellList, SpellPick
+from model.content.feature_text import (
+    Block,
+    Facts,
+    Option,
+    Paragraph,
+    Table,
+    dc_formula,
+)
 
 ARCANE_SHOT_DIE = FeatureDice(
     "Arcane Shot Die",

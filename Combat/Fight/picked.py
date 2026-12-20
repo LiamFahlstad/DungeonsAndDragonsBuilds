@@ -21,9 +21,9 @@ import attr
 
 from Combat.Effects.active_effects import DurationRequest, ForSeconds
 from Combat.Effects.outcomes import AttackOutcome, TriggerOutcome
-from Model.Content.CombatModifiers import AttackKind
+from model.content.combat_modifiers import AttackKind
 
-from Model.Content.CombatEffect import EffectRoll
+from model.content.combat_effect import EffectRoll
 from .saves import (
     DEFAULT_SAVE_DC,
     CustomEffect,

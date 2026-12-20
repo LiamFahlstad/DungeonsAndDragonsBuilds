@@ -7,16 +7,16 @@ from CharacterContent.Classes.BaseClasses.RogueBase import (
     RogueMulticlassBuilder,
     RogueCustomStarterClassArgs,
 )
-from Model.Grants import Grants
+from model.grants import Grants
 from core.definitions import RogueSubclass, Skill
 from CharacterContent.Features.ClassFeatures import SpellSlots
 from CharacterContent.Features.ClassFeatures.Rogue import RogueFeatures
 from CharacterContent.Features.SubClassFeatures.Rogue import (
     RogueArcaneTricksterFeatures,
 )
-from Model.CharacterSources import SpellSource
+from model.character_sources import SpellSource
 from CharacterContent.Spells import Lists
-from Model.Content.SpellList import SpellPick
+from model.content.spell_list import SpellPick
 from CharacterContent.Spells import SpellClasses as Spells
 
 # 2024 rules dropped the 2014 Enchantment/Illusion school restriction: prepared

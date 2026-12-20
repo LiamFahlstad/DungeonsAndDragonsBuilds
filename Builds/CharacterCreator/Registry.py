@@ -52,8 +52,8 @@ from core import definitions  # noqa: E402
 from core.definitions import Skill  # noqa: E402
 from core.rules import ALL_LEVELS  # noqa: E402
 from Builds.CharacterCreator.Model import import_of, module_name  # noqa: E402
-from Model import AbilityScores  # noqa: E402
-from Model.Content.SpellList import choice_list  # noqa: E402
+from model import ability_scores  # noqa: E402
+from model.content.spell_list import choice_list  # noqa: E402
 
 # A class's or subclass's <Name>CustomStarterClassArgs names it: its key is
 # <Name>, the name its level classes go by too (ClericKnowledgeLevel3).
@@ -556,7 +556,7 @@ class Registry:
             mapping[module_name(module)] = import_of(module)
         mapping["ToolProficiency"] = (Proficiencies.__name__, "ToolProficiency")
 
-        add_classes_of(AbilityScores)
+        add_classes_of(ability_scores)
 
         for info in self.species().values():
             mapping[info.module_name] = import_of(info.module)

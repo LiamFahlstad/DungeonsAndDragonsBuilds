@@ -23,8 +23,8 @@ from Combat.Fight.monster_effect_text import (
 from Combat.Tools.monster_enum_format import format_ability_list
 from core.definitions import Ability, Condition, CreatureSize, DamageType, Die
 from core.dice import Dice
-from Model.Content.CombatArea import CombatArea, CombatAreaShape
-from Model.Content.CombatEffect import (
+from model.content.combat_area import CombatArea, CombatAreaShape
+from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
@@ -33,13 +33,13 @@ from Model.Content.CombatEffect import (
     TurnEdge,
     TurnOf,
 )
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
-from Model.Creatures.Combatants import ExtendedCombatantData
-from Model.Creatures.MonsterAbilities import (
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from model.creatures.combatants import ExtendedCombatantData
+from model.creatures.monster_abilities import (
     MonsterAbility,
     MonsterCast,
 )
-from Model.Content.Summons import SummonContext
+from model.content.summons import SummonContext
 from tests._snapshot_helpers import build
 
 

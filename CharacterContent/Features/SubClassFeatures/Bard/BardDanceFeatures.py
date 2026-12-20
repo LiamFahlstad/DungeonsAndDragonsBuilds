@@ -1,9 +1,9 @@
 from core.definitions import Ability
-from Model.Content.Feature import Feature, FeatureActivation, ActionType, FeatureTarget
-from Model.Content.Improvements import MultiAbilityArmorClass
-from Model.Ledger.LedgerWriter import LedgerWriter
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Paragraph
+from model.content.feature import Feature, FeatureActivation, ActionType, FeatureTarget
+from model.content.improvements import MultiAbilityArmorClass
+from model.ledger.ledger_writer import LedgerWriter
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Paragraph
 
 
 class DazzlingFootwork(Feature):

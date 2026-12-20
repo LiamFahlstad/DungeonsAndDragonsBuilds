@@ -33,8 +33,8 @@ from Combat.Fight.summoning import (
     is_summon_event,
     source_for,
 )
-from Model.Character import Character
-from Model.Content.Summons import SummonContext
+from model.character import Character
+from model.content.summons import SummonContext
 
 from .combatant import FIGHT_STATE_KEYS, FROM_KEY, START_KEY, DefinitionKind
 from .health import resync_bloodied

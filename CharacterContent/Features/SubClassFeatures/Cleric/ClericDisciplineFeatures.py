@@ -1,13 +1,13 @@
 from core.definitions import Ability, DamageType
-from Model.Content.CombatEffect import CombatDamage, CombatEffect, EffectRoll
-from Model.Content.Feature import (
+from model.content.combat_effect import CombatDamage, CombatEffect, EffectRoll
+from model.content.feature import (
     Feature,
     FeatureActivation,
     ActionType,
     FeatureTarget,
 )
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Paragraph, Table
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Paragraph, Table
 from core.dice import Dice
 from core.definitions import Die
 

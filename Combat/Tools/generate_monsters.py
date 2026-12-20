@@ -27,7 +27,7 @@ from Combat.Tools.monster_enum_format import (
     parse_monster_type,
     parse_speed,
 )
-from Model.Creatures.MonsterStatText import (
+from model.creatures.monster_stat_text import (
     SENSE_FIELDS,
     SPEED_FIELDS,
     SPELLCASTING_FIELDS,
@@ -195,13 +195,13 @@ def file_header(class_codes: list[str]) -> str:
         ability_names.append("MonsterCast")
     lines = [
         "from core.definitions import Ability, Condition, CreatureSize, DamageType, Skill",
-        "from Model.Creatures.Combatants import (",
+        "from model.creatures.combatants import (",
         "    Alignment,",
         "    DamageTypeEntry,",
         "    ExtendedCombatantData,",
         "    MonsterType,",
         ")",
-        f"from Model.Creatures.MonsterAbilities import {', '.join(ability_names)}",
+        f"from model.creatures.monster_abilities import {', '.join(ability_names)}",
         *effect_import_lines("\n\n".join(class_codes), already=_HEADER_NAMES),
     ]
     return GENERATED_NOTE + "".join(line + "\n" for line in lines) + "\n\n"

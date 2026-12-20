@@ -18,7 +18,7 @@ from Combat.Fight.resources import feature_lack
 from Combat.Definitions import Action
 from Combat.Monsters.CR_2.monsters import Ogre
 from core.definitions import Ability, DamageType
-from Model.Content.CombatEffect import CombatEffect, EffectRoll
+from model.content.combat_effect import CombatEffect, EffectRoll
 from tests._combat_ui import make_ui
 
 FOCUS = "Monk's Focus"

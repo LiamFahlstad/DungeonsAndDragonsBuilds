@@ -1,10 +1,10 @@
 from core.definitions import (
     Ability,
 )
-from Model.Content.Feature import Feature, FeatureActivation, RegainedOn, FeatureTarget
+from model.content.feature import Feature, FeatureActivation, RegainedOn, FeatureTarget
 from CharacterContent.Items.Weapons import WeaponDamageRolls
-from Model.View import CharacterView
-from Model.Content.FeatureText import (
+from model.view import CharacterView
+from model.content.feature_text import (
     Block,
     Facts,
     Option,

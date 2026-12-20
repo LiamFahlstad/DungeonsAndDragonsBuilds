@@ -48,7 +48,7 @@ from CharacterContent.Features.CombatFeatures import FightingStyles
 from CharacterContent.Items import Weapons
 from CharacterContent.Invocations.Definitions import InvocationsLevel0
 from CharacterContent.Species import Human
-from Model.AbilityScores import StandardArrayAbilityScores
+from model.ability_scores import StandardArrayAbilityScores
 from CharacterContent.Spells import SpellClasses as Spells
 
 

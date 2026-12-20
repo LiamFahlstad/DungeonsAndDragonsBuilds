@@ -15,7 +15,7 @@ python .claude/skills/verify-agent-work/verify.py --claimed <files the agent lis
 ```
 
 - `--claimed`: the agent's **Files changed** list. Prints files claimed but unchanged, and files changed but not claimed.
-- `--off-limits`: every shared file or folder you told it not to touch (e.g. `Model/Content/Feature.py Model/Ledger`). A hit is a FAIL.
+- `--off-limits`: every shared file or folder you told it not to touch (e.g. `model/content/feature.py model/ledger`). A hit is a FAIL.
 - `--root .claude/worktrees/<agent>`: inspect an agent that ran with `isolation: "worktree"` before you merge it.
 - `--tests`: also runs `./run_tests.sh -q -x`. Add it once, after the last agent of a batch; the suite is too slow to run per agent.
 

@@ -1,4 +1,4 @@
-"""The rules conditions as data (Model/Content/RulesConditions.py) and what the
+"""The rules conditions as data (model/content/rules_conditions.py) and what the
 combat simulator makes of them (Combat/Effects/): the roll modes,
 automatic failures, Critical Hits, AC, Resistance and immunities they give.
 Expected values come from the 2024 Rules Glossary's condition entries
@@ -16,8 +16,8 @@ from Combat.Effects.modifiers import has_condition, held_conditions, rules_condi
 from Combat.Effects.roll_modes import ADVANTAGE, combine_modes, DISADVANTAGE, NEUTRAL
 from Combat.Effects.roll_plans import attack_plan, save_plan
 from core.definitions import Ability, Condition, DamageType
-from Model.Content import CombatModifiers, RulesConditions
-from Model.Content.CombatModifiers import (
+from model.content import combat_modifiers, rules_conditions
+from model.content.combat_modifiers import (
     ArmorClass,
     AutoFail,
     D20Bonus,
@@ -25,7 +25,7 @@ from Model.Content.CombatModifiers import (
     D20Test,
     RollMode,
 )
-from Model.Content.RulesConditions import (
+from model.content.rules_conditions import (
     CONDITION_RULES,
     conditions_given_by,
     conditions_with,
@@ -362,7 +362,7 @@ def test_ac_reads_the_modifiers(monkeypatch):
     Faith's +2, step 3.3)."""
     assert armor_class_bonus(_with("Restrained")) == 0
     monkeypatch.setitem(
-        RulesConditions.CONDITION_RULES, Condition.DEAFENED, (ArmorClass(2),)
+        rules_conditions.CONDITION_RULES, Condition.DEAFENED, (ArmorClass(2),)
     )
     assert armor_class_bonus(_with("Deafened")) == 2
 
@@ -399,13 +399,13 @@ def test_petrified_means_a_poisoned_it_had_does_nothing():
 @pytest.mark.parametrize(
     "capability, field, left_out",
     [
-        (CombatModifiers.DISTANCE_MODIFIERS, "farther_than_ft", ()),
+        (combat_modifiers.DISTANCE_MODIFIERS, "farther_than_ft", ()),
         # WhenHit's within_ft is a trigger's distance, not an attacker's.
-        (CombatModifiers.DISTANCE_MODIFIERS, "within_ft", ("WhenHit",)),
-        (CombatModifiers.MODE_MODIFIERS, "mode", ()),
-        (CombatModifiers.WHEN_MODIFIERS, "when", ()),
-        (CombatModifiers.AMOUNT_MODIFIERS, "amount", ()),
-        (CombatModifiers.UNLESS_MODIFIERS, "unless_conditions", ()),
+        (combat_modifiers.DISTANCE_MODIFIERS, "within_ft", ("WhenHit",)),
+        (combat_modifiers.MODE_MODIFIERS, "mode", ()),
+        (combat_modifiers.WHEN_MODIFIERS, "when", ()),
+        (combat_modifiers.AMOUNT_MODIFIERS, "amount", ()),
+        (combat_modifiers.UNLESS_MODIFIERS, "unless_conditions", ()),
     ],
 )
 def test_each_capability_is_the_modifiers_with_its_field(capability, field, left_out):
@@ -414,7 +414,7 @@ def test_each_capability_is_the_modifiers_with_its_field(capability, field, left
     (Notes/getattr-cleanup-plan.md, step 2.1)."""
     having = {
         kind.__name__
-        for kind in typing.get_args(CombatModifiers.Modifier)
+        for kind in typing.get_args(combat_modifiers.Modifier)
         if field in {f.name for f in attr.fields(kind)}
     }
     assert {kind.__name__ for kind in capability} == having - set(left_out)

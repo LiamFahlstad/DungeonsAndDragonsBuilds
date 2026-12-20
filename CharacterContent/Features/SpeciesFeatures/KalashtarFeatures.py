@@ -1,6 +1,6 @@
 from core.definitions import Ability, DamageType
-from Model.Content.CombatModifiers import D20Mode, D20Test, Modifier, RollMode
-from Model.Content.Feature import (
+from model.content.combat_modifiers import D20Mode, D20Test, Modifier, RollMode
+from model.content.feature import (
     Feature,
     FeatureActivation,
     ActionType,
@@ -8,11 +8,11 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Model.Content.Improvements import DamageResistance, SavingThrowAdvantage
-from Model.Ledger.LedgerWriter import LedgerWriter
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts
-from Model.Content.CombatGates import CreatureType
+from model.content.improvements import DamageResistance, SavingThrowAdvantage
+from model.ledger.ledger_writer import LedgerWriter
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts
+from model.content.combat_gates import CreatureType
 
 SPEED = 30  # Given by your species
 

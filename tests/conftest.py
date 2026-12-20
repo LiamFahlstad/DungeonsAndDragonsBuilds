@@ -24,11 +24,11 @@ def pytest_cmdline_main(config):
         config.option.dist = "no"
 
 
-from Model.AbilityScores import StandardArrayAbilityScores
-from Model.Ledger.ArmorClass import ArmorClass
-from Model.Ledger.CarryingCapacity import CarryingCapacity
-from Model.Ledger.Skills import Skills
-from Model.Ledger.SavingThrows import SavingThrows
+from model.ability_scores import StandardArrayAbilityScores
+from model.ledger.armor_class import ArmorClass
+from model.ledger.carrying_capacity import CarryingCapacity
+from model.ledger.skills import Skills
+from model.ledger.saving_throws import SavingThrows
 
 
 @pytest.fixture
@@ -79,11 +79,11 @@ def make_sources():
 
     make_sources(armor_training=[ArmorType.SHIELD]) adds that training.
     """
-    from Model.Content.Improvements import GrantArmorTraining
+    from model.content.improvements import GrantArmorTraining
     from core.definitions import CharacterClass, CreatureSize
-    from Model.AbilityScores import AbilityScores
-    from Model.CharacterSources import CharacterSources
-    from Model.ClassLevels import ClassLevels
+    from model.ability_scores import AbilityScores
+    from model.character_sources import CharacterSources
+    from model.class_levels import ClassLevels
 
     def _make(
         strength=10,
@@ -121,7 +121,7 @@ def make_sources():
 def make_character(make_sources):
     """Factory for a bare, finished Character: make_sources(...) built as is.
     To grant it something first, use make_sources."""
-    from Model.Character import Character
+    from model.character import Character
 
     def _make(**kwargs):
         return Character(make_sources(**kwargs))

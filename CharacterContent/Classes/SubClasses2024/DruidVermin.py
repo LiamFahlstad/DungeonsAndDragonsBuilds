@@ -7,7 +7,7 @@ from CharacterContent.Classes.BaseClasses.DruidBase import (
     DruidCustomStarterClassArgs,
     DruidMulticlassBuilder,
 )
-from Model.Grants import Grants
+from model.grants import Grants
 from core.definitions import DruidSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Druid import DruidVerminFeatures
 from CharacterContent.Features.SubClassFeatures.Druid.DruidVerminFeatures import (
@@ -15,7 +15,7 @@ from CharacterContent.Features.SubClassFeatures.Druid.DruidVerminFeatures import
 )
 from CharacterContent.Features.ClassFeatures.Druid import DruidFeatures
 from CharacterContent.Spells import SpellClasses as Spells
-from Model.Content.SpellList import SpellPick
+from model.content.spell_list import SpellPick
 
 
 @attr.dataclass

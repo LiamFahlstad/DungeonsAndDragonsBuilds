@@ -7,13 +7,13 @@ from CharacterContent.Classes.BaseClasses.ClericBase import (
     ClericMulticlassBuilder,
     ClericCustomStarterClassArgs,
 )
-from Model.Grants import Grants
+from model.grants import Grants
 from core.definitions import ClericSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Cleric import ClericArcanaFeatures
 from CharacterContent.Features.ClassFeatures.Cleric import ClericFeatures
-from Model.CharacterSources import SpellSource
+from model.character_sources import SpellSource
 from CharacterContent.Spells import Lists
-from Model.Content.SpellList import SpellPick
+from model.content.spell_list import SpellPick
 from CharacterContent.Spells import SpellClasses as Spells
 
 

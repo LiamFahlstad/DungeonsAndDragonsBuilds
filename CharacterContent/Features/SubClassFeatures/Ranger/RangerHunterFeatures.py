@@ -1,5 +1,5 @@
 from core.definitions import DamageType
-from Model.Content.CombatEffect import (
+from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
@@ -8,12 +8,12 @@ from Model.Content.CombatEffect import (
     TurnOf,
     WeaponAttack,
 )
-from Model.Content.CombatModifiers import Resistance
-from Model.Content.CombatModifiers import AttackKind
-from Model.Content.CombatTriggers import CombatTrigger, TriggerAim, TriggerEvent
-from Model.Content.Feature import Feature, FeatureActivation, ActionType, FeatureTarget
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Paragraph
+from model.content.combat_modifiers import Resistance
+from model.content.combat_modifiers import AttackKind
+from model.content.combat_triggers import CombatTrigger, TriggerAim, TriggerEvent
+from model.content.feature import Feature, FeatureActivation, ActionType, FeatureTarget
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Paragraph
 
 
 class HuntersLore(Feature):

@@ -1,4 +1,4 @@
-"""Spells' combat effects - Model/Content/CombatEffect.py's CombatEffect, in a
+"""Spells' combat effects - model/content/combat_effect.py's CombatEffect, in a
 spell's class (CharacterContent/Spells/SpellClasses; every spell is one) - and how
 the combat UI's Custom Effect picker fills its form from them instead of
 reading the spell's text.
@@ -12,7 +12,7 @@ import re
 
 import pytest
 
-from Model.Creatures.MonsterAbilities import MonsterAbility
+from model.creatures.monster_abilities import MonsterAbility
 
 from CharacterContent.Spells.SpellFactory import DataSpell, SpellFactory
 from Combat.Fight.picker.effect_options import ALL_SPELLS, effect_options
@@ -21,7 +21,7 @@ from Combat.Fight.picker.spell_rows import is_applicable, spell_option, spell_op
 from Combat.Fight.saves import AmountKind, damage_text
 from core.definitions import Ability, Condition, DamageType
 from core.dice import coerce_steps
-from Model.Content.CombatEffect import (
+from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
@@ -618,7 +618,7 @@ def test_targets_self_round_trips_and_is_noted_in_the_row():
 
 
 def test_targets_round_trip_and_count_up_with_the_slot():
-    from Model.Content.CombatEffect import CombatTargets
+    from model.content.combat_effect import CombatTargets
 
     effect = CombatEffect(targets=CombatTargets(3, upcast=1))
     assert effect.to_dict() == {"targets": {"count": 3, "upcast": 1}}
@@ -631,14 +631,14 @@ def test_targets_round_trip_and_count_up_with_the_slot():
 
 @pytest.mark.parametrize("count, upcast", [(0, 0), (1, -1), (True, 0)])
 def test_targets_are_checked(count, upcast):
-    from Model.Content.CombatEffect import CombatTargets
+    from model.content.combat_effect import CombatTargets
 
     with pytest.raises(ValueError):
         CombatTargets(count, upcast=upcast)
 
 
 def test_a_use_on_its_user_has_no_targets_to_count():
-    from Model.Content.CombatEffect import CombatTargets
+    from model.content.combat_effect import CombatTargets
 
     with pytest.raises(ValueError, match="no targets to count"):
         CombatEffect(targets_self=True, targets=CombatTargets(1))

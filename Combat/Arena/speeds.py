@@ -28,7 +28,7 @@ from Combat.Effects.modifiers import has_condition, modifiers_on
 from Combat.Effects.stats_in_use import speed_in_use
 from core.definitions import Condition, Die
 from core.dice import Dice
-from Model.Content.CombatModifiers import Movement
+from model.content.combat_modifiers import Movement
 
 MODE_KEY = "moving_by"
 ALTITUDE_KEY = "altitude_ft"

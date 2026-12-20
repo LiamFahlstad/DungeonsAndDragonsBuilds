@@ -1,4 +1,4 @@
-from Model.Content.Feature import (
+from model.content.feature import (
     Feature,
     FeatureActivation,
     FeatureTarget,
@@ -6,11 +6,18 @@ from Model.Content.Feature import (
     ActionType,
     RegainedOn,
 )
-from Model.Content.CombatEffect import CombatEffect
+from model.content.combat_effect import CombatEffect
 from core.rules import MAX_ABILITY_MODIFIER, MAX_LEVEL
-from Model.View import CharacterView
+from model.view import CharacterView
 from utils import string_utils
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table, dc_formula
+from model.content.feature_text import (
+    Block,
+    Facts,
+    Option,
+    Paragraph,
+    Table,
+    dc_formula,
+)
 from core.definitions import Ability
 from CharacterContent.Features.ClassFeatures.SpellcastingTable import (
     spellcasting_table,

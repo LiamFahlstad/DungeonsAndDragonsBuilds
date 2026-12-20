@@ -1,11 +1,11 @@
 from core.definitions import Condition, CreatureSize, DamageType
-from Model.Creatures.Combatants import (
+from model.creatures.combatants import (
     Alignment,
     DamageTypeEntry,
     ExtendedCombatantData,
     MonsterType,
 )
-from Model.Creatures.MonsterAbilities import (
+from model.creatures.monster_abilities import (
     LegendaryResistance,
     MeleeAttack,
     MonsterAbility,
@@ -13,8 +13,8 @@ from Model.Creatures.MonsterAbilities import (
     NamedAttackAction,
 )
 from core.definitions import Ability
-from Model.Content.CombatArea import CombatArea, CombatAreaShape
-from Model.Content.CombatEffect import CombatDamage, CombatEffect
+from model.content.combat_area import CombatArea, CombatAreaShape
+from model.content.combat_effect import CombatDamage, CombatEffect
 
 
 class TheHeadlessDragon(ExtendedCombatantData):

@@ -2,7 +2,7 @@
 immunities a combatant's modifiers give it. Qt-free.
 """
 
-from Model.Content.CombatModifiers import (
+from model.content.combat_modifiers import (
     ConditionImmunity,
     DamageImmunity,
     Resistance,

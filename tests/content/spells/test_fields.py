@@ -1,5 +1,5 @@
 """The spell card's four top lines as dataclasses
-(CharacterContent/Spells/SpellFactory/SpellFields.py): what each source
+(model/content/spell_fields.py): what each source
 wording means, the 2024 wording each writes back, and that every scraped
 record reads."""
 
@@ -8,13 +8,13 @@ import json
 import pytest
 
 from CharacterContent.Spells.SpellFactory import DataSpell, SpellFactory
-from Model.Content.SpellEnums import (
+from model.content.spell_enums import (
     AreaShape,
     CastingTimeType,
     DurationType,
     RangeType,
 )
-from Model.Content.SpellFields import (
+from model.content.spell_fields import (
     Area,
     CastingTime,
     Components,

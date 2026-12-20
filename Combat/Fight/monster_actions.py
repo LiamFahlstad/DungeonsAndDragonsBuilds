@@ -14,14 +14,14 @@ from Combat.Arena.ranges import AttackRange, stated_range
 from core.definitions import DamageType
 from core.dice import Dice
 from core.rules import LEGENDARY_ACTIONS_PER_ROUND
-from Model.Content.CombatEffect import CombatEffect, EffectRoll, attack_kind_of
-from Model.Content.CombatModifiers import AttackKind
-from Model.Creatures.MonsterAbilities import (
+from model.content.combat_effect import CombatEffect, EffectRoll, attack_kind_of
+from model.content.combat_modifiers import AttackKind
+from model.creatures.monster_abilities import (
     AttackDistances,
     MonsterAbility,
     MonsterCast,
 )
-from Model.Creatures.MonsterAbilityText import name_alone
+from model.creatures.monster_ability_text import name_alone
 
 # The sections of a stat block shown on a monster's turn, as (key, title).
 ACTION_SECTIONS = (

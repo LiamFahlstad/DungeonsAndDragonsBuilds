@@ -43,11 +43,11 @@ authors writing it (Decision D1).
 
 | Where | Field | Uses |
 |---|---|---|
-| [Model/Content/CombatEffect.py](../Model/Content/CombatEffect.py) | `CombatDamage.dice`, `.upcast`, `.cantrip` steps | ~1,200 calls in 78 files |
+| [model/content/combat_effect.py](../model/content/combat_effect.py) | `CombatDamage.dice`, `.upcast`, `.cantrip` steps | ~1,200 calls in 78 files |
 | same | `CombatHitPoints.dice`, `.upcast` | 67 in 34 files |
 | same | `damage_reduction` (dice or `HALF_DAMAGE`) | a few |
-| [Model/Content/CombatModifiers.py](../Model/Content/CombatModifiers.py) | `D20Bonus.amount` (`"1d4"`, `"-1d4"`, `"+2"`), extra-damage amounts, `HitPointMaximum.amount`/`.upcast` | ~36 |
-| [Model/Content/Feature.py](../Model/Content/Feature.py) | `FeatureDice.progression` steps, `from_function` | 33 in 21 files |
+| [model/content/combat_modifiers.py](../model/content/combat_modifiers.py) | `D20Bonus.amount` (`"1d4"`, `"-1d4"`, `"+2"`), extra-damage amounts, `HitPointMaximum.amount`/`.upcast` | ~36 |
+| [model/content/feature.py](../model/content/feature.py) | `FeatureDice.progression` steps, `from_function` | 33 in 21 files |
 | [Combat/Fight/monster_actions.py](../Combat/Fight/monster_actions.py) | `DamageRoll.dice` | 41 in 18 files |
 | [Combat/Fight/effect_options.py](../Combat/Fight/effect_options.py) | `HitPointGain.dice`, `.upcast` | a few |
 
@@ -67,7 +67,7 @@ authors writing it (Decision D1).
 ### Three die enums that overlap
 
 - `core.definitions.Die` (D1-D20, `average`, advantage averages): 7 uses.
-- `Model.Creatures.MonsterAbilities.DiceType` (D4-D20, `notation`,
+- `model.creatures.monster_abilities.DiceType` (D4-D20, `notation`,
   `average(count)`): 216 uses, mostly the stat blocks' `dice_count`,
   `dice_type` and `damage_bonus` fields.
 - `core.weapons.WeaponDamageRolls` (string values `"1d8"`, `"2d6"`; its
@@ -75,7 +75,7 @@ authors writing it (Decision D1).
 
 ### Places that compare or test dice as text
 
-13 lines in `Model/`, `Combat/`, `CharacterContent/` and `presentation/`,
+13 lines in `model/`, `Combat/`, `CharacterContent/` and `presentation/`,
 such as `roll.dice != "0"` ([weapon_rows.py:172](../Combat/Fight/weapon_rows.py#L172))
 and `if gain.upcast`. These are the silent-failure risk: after the change,
 `Dice == "0"` would just be `False`. See Risks.
@@ -191,7 +191,7 @@ class CombatDamage:
 Pyright reads `__init__`'s parameter as the converter's input
 (`Dice | str | int`) and the attribute as `Dice`. attrs is what the rest
 of the repo uses (168 files import it). The combat-effect model in
-`Model/Content/Combat*.py`, on stdlib dataclasses, is the exception, so
+`model/content/Combat*.py`, on stdlib dataclasses, is the exception, so
 step 5 moved it to attrs. `replace()` and `fields()` on a model object
 are `attr.evolve` and `attr.fields` (Risks: two kinds of record).
 
@@ -416,7 +416,7 @@ D13). What it did:
 - The probe held: pyright reads an `attr.field(converter=Dice.coerce)`
   parameter as `Dice | str | int`, the attribute as `Dice`, and flags a
   missing `dice` and a `float`.
-- All 58 classes in `Model/Content/Combat*.py` and `monster_actions.py`
+- All 58 classes in `model/content/Combat*.py` and `monster_actions.py`
   (`DamageRoll`, `MonsterAction`) are `@attr.frozen`. The 10 `Converted`
   fields are `attr.field(converter=...)`, and `__post_init__` is
   `__attrs_post_init__`. Inside those files every `replace` is

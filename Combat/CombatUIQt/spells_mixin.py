@@ -20,7 +20,7 @@ from Combat.Effects.active_effects import (
 )
 from Combat.Fight.new_combatant import max_pact_slots
 from Combat.Fight.picker.costs import PactSlot, casting_time_cost
-from Model.Content.CombatAdjustments import EffectSource, adjusted_effects
+from model.content.combat_adjustments import EffectSource, adjusted_effects
 from Combat.Fight.resources import spell_slot_lack
 from Combat.Fight.cascade import (
     clear_concentration_if_unused,
@@ -31,7 +31,7 @@ from Combat.Fight.cascade import (
     holder_of,
     start_concentration,
 )
-from Model.Content.CombatModifiers import EndEvent
+from model.content.combat_modifiers import EndEvent
 from .state import CombatWindowState
 from .steps import run_step
 from .undo import undoable

@@ -2,7 +2,7 @@ from core.definitions import (
     CharacterClass,
     Ability,
 )
-from Model.Content.Feature import (
+from model.content.feature import (
     RegainedOn,
     Feature,
     FeatureUses,
@@ -12,8 +12,8 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Paragraph, Table, dc_formula
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Paragraph, Table, dc_formula
 from core.definitions import Die
 from core.dice import Dice
 

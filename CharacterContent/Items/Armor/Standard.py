@@ -1,7 +1,7 @@
 import core.definitions as Definitions
 from core.definitions import Ability
 
-from Model.Content.Armor import AbstractArmor
+from model.content.armor import AbstractArmor
 
 
 class PaddedArmor(AbstractArmor):

@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from core.definitions import DamageType
 from core.dice import Dice
 from core.wording import if_clause
-from Model.Content.CombatModifiers import (
+from model.content.combat_modifiers import (
     AttackKind,
     CriticalHitsAgainst,
     ExtraDamageFrom,

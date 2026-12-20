@@ -21,8 +21,8 @@ from Combat.Effects.outcomes import (
 )
 from Combat.Fight.summoning import vanishes_at_zero_hp
 from core.definitions import Condition
-from Model.Content.CombatModifiers import EndEvent
-from Model.Creatures.Combatants import DamageTypeEntry
+from model.content.combat_modifiers import EndEvent
+from model.creatures.combatants import DamageTypeEntry
 
 from .cascade import (
     add_condition,

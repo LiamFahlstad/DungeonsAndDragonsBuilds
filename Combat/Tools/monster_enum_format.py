@@ -17,9 +17,9 @@ from CharacterContent.Spells.SpellClassConverter import source_of
 from Combat.Fight.monster_actions import ABILITY_SECTIONS
 from Combat.Fight.monster_effect_text import read_ability_effects, read_ability_fields
 from core.definitions import Ability, Condition, CreatureSize, DamageType, Skill
-from Model.Creatures.Combatants import Alignment, MonsterType
-from Model.Creatures.MonsterAbilities import MonsterAbility
-from Model.Creatures.MonsterAbilityText import keyword_source
+from model.creatures.combatants import Alignment, MonsterType
+from model.creatures.monster_abilities import MonsterAbility
+from model.creatures.monster_ability_text import keyword_source
 
 # Each enum by the lower-cased text a stat block writes it as: an ability by
 # its abbreviation ("str"), the rest by their name ("sleight of hand").
@@ -338,7 +338,7 @@ def format_ability_list(
 
     Given the monster (its raw dict) and which of its sections these are,
     each ability also gets the fields its name and text give (recharge=5,
-    casts=(MonsterCast("Fear"),), ...: Model/Creatures/MonsterAbilityText.py)
+    casts=(MonsterCast("Fear"),), ...: model/creatures/monster_ability_text.py)
     and the combat effects its text gives (combat_effects=(CombatEffect(...),):
     Combat/Fight/monster_effect_text.py), which the combat UI reads instead
     of the text."""

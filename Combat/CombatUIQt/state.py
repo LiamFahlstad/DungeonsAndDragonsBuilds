@@ -51,10 +51,10 @@ from Combat.Effects.outcomes import AttackOutcome, DropOutcome, Outcome, Trigger
 from Combat.Data.rules_reference import Rule
 from Combat.Encounters.scenario import CombatScenario
 from Combat.Fight.summoning import SummonOption
-from Model.Content.CombatArea import AreaTiming
-from Model.Content.CombatEffect import CombatPush
-from Model.Content.Feature import Feature
-from Model.Creatures.Combatants import BasicCombatantData
+from model.content.combat_area import AreaTiming
+from model.content.combat_effect import CombatPush
+from model.content.feature import Feature
+from model.creatures.combatants import BasicCombatantData
 
 from Combat.Fight.attack_rolls import AttackRoll
 from Combat.Fight.monster_actions import MonsterAction

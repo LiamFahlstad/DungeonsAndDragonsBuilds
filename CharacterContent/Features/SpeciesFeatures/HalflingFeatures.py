@@ -1,14 +1,14 @@
 from core.definitions import Condition, CreatureSize
-from Model.Content.Feature import Feature
-from Model.View import CharacterView
-from Model.Content.CombatModifiers import (
+from model.content.feature import Feature
+from model.view import CharacterView
+from model.content.combat_modifiers import (
     D20Mode,
     D20Test,
     Modifier,
     Movement,
     RollMode,
 )
-from Model.Content.FeatureText import Block, Facts
+from model.content.feature_text import Block, Facts
 
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.SMALL  # Given by your species

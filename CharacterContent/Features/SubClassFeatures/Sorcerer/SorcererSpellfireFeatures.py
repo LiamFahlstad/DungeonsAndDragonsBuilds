@@ -1,12 +1,12 @@
-from Model.Content.Feature import (
+from model.content.feature import (
     Feature,
     FeatureActivation,
     FeatureTarget,
     FeatureUses,
     RegainedOn,
 )
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Option, Paragraph, Table
 
 
 class SpellfireSpells(Feature):

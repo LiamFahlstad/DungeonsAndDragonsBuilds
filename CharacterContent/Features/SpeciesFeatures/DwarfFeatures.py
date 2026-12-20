@@ -1,4 +1,4 @@
-from Model.Content.Feature import (
+from model.content.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -8,18 +8,18 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Model.Content.Improvements import (
+from model.content.improvements import (
     DamageResistance,
     GrantSense,
     HitPointsPerLevelBonus,
 )
 from core.definitions import Condition, CreatureSize, DamageType, Sense
-from Model.Content.CombatModifiers import D20Mode, D20Test, Modifier, RollMode
-from Model.Ledger.LedgerWriter import LedgerWriter
+from model.content.combat_modifiers import D20Mode, D20Test, Modifier, RollMode
+from model.ledger.ledger_writer import LedgerWriter
 from core.rules import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts
-from Model.Content.CombatEffect import CombatEffect
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts
+from model.content.combat_effect import CombatEffect
 
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.MEDIUM  # Given by your species

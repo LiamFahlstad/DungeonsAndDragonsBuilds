@@ -60,7 +60,7 @@ Greater Mark of X requires the Mark of X feat, Potent Dragonmark requires any Dr
 ### DI-018 · Senses can't express 'gain Darkvision N, or +M if you already have it' with N != M, nor Darkvision unimpeded by magical Darkness
 - **Status:** open
 - **Area:** character-engine-dev
-- **Where:** `Model/Ledger/Senses.py:39`, `CharacterContent/Features/CharacterFeats/OriginFeats.py:1809`, `CharacterContent/Features/CharacterFeats/OriginFeats.py:1759`
+- **Where:** `model/ledger/senses.py:39`, `CharacterContent/Features/CharacterFeats/OriginFeats.py:1809`, `CharacterContent/Features/CharacterFeats/OriginFeats.py:1759`
 
 Shadow Pact: 'You gain Darkvision with a range of 60 feet. If you already have Darkvision, its range increases by 30 feet.' GrantOrExtendSense/add_sense_or_extension uses one amount for both cases, so ShadowPact records GrantSense(DARKVISION, 60): a character with 60 ft Darkvision shows 60 instead of 90 (the card states the +30). Suggested fix: an extension_feet argument, range = max(range_feet, best plain grant + extension_feet). Separately, Infernal Pact's Darkvision 'is unimpeded by magical Darkness' (like Devil's Sight); a sense has only a range, so the senses line shows a plain 'Darkvision 30 ft.' and only the card says it sees through magical Darkness.
 
@@ -76,7 +76,7 @@ Fey Sentinel ('When you reach character level 5, you also always have the Plant 
 
 **History**
 - 2026-10-28 character-engine-dev: found
-- 2026-10-28 main-session: code-reviewer: wider than Fey Sentinel/Tormentor. _DragonmarkFeat.free_cast_spells (OriginFeats.py:1734) gates the level-3 Spells of the Mark spell the same way (Detection, Finding, Healing, Hospitality, Scribing, Storm, Warding); passing a higher character_level stamps the grant at that level's page instead. Fix in Model/Grants.py (level-aware grant), then drop character_level from these feats.
+- 2026-10-28 main-session: code-reviewer: wider than Fey Sentinel/Tormentor. _DragonmarkFeat.free_cast_spells (OriginFeats.py:1734) gates the level-3 Spells of the Mark spell the same way (Detection, Finding, Healing, Hospitality, Scribing, Storm, Warding); passing a higher character_level stamps the grant at that level's page instead. Fix in model/grants.py (level-aware grant), then drop character_level from these feats.
 - 2026-10-28 main-session: Feats now declare spells via granted_spells() (FeatureSpell). A level-aware grant could be a FeatureSpell field (e.g. from_character_level) resolved in Character._feature_spell_grants, once the character level at read time is available there.
 
 ### DI-022 · Dragonmark/Planar Pact feats: Shadow Weaver use box, duplicated base-class init, no tests
@@ -274,7 +274,7 @@ Ranger Demon Hunter's Improved Spectral Sight (level 18) says 'This feature repl
 ### DI-091 · No Swim/Climb/Fly Speed in the ledger: special movement modes are card text only
 - **Status:** open
 - **Area:** character-engine-dev
-- **Where:** `Model/Ledger/Ledger.py`, `CharacterContent/Features/CharacterFeats/OriginFeats.py`
+- **Where:** `model/ledger/ledger.py`, `CharacterContent/Features/CharacterFeats/OriginFeats.py`
 
 SpeedBonus only raises walking speed and CharacterView has no speed query besides base_speed. Features granting a Swim/Climb/Fly Speed (e.g. OriginFeats.ChildOfTheSea's 'Swim Speed equal to your Speed') can only state it on the card, so the sheet's speed block never lists them. Fix: a movement-mode grant in Speed (mode, value or 'equal to Speed' formula) read by the sheet.
 
@@ -284,7 +284,7 @@ SpeedBonus only raises walking speed and CharacterView has no speed query beside
 ### DI-095 · Pushes and pulls still written only in text, not as CombatEffect.push
 - **Status:** open
 - **Area:** combat-simulator
-- **Where:** `Model/Content/CombatEffect.py (CombatPush)`
+- **Where:** `model/content/combat_effect.py (CombatPush)`
 
 Arena step 21 added CombatEffect.push, which the battle map moves targets by. Filled so far: Thunderwave, the Push mastery, the Unarmed Strike's Shove. Still text only, or with no combat effects at all: spells Thunderous Smite (10 + Prone), Gust (up to 5, Medium or smaller), Thorn Whip and Lightning Lure (pulls up to 10), Dust Devil and Gust of Wind (lasting areas); features Pushing Attack maneuver (up to 15, Large or smaller), Open Hand Technique's Push (up to 15), Forceful Blow (15), Marid's Surge (15 + Prone), Tavern Brawler's Push (5), Shield Bash (5 or Prone), Charger (up to 10), Force Demolisher, Force Ballista (up to 5 from the cannon, not the user), Bloated companion's Dreadful Swipe (up to 10), Wrath of the Sea (up to 15, Large or smaller), Thunderbolt Strike (up to 10, Large or smaller), Tempestuous Magic's 20, Mobile Flourish; Repelling Blast (Eldritch Invocation). For spell-combat-effects and feature-combat-effects.
 
@@ -308,7 +308,7 @@ Step 25 reads a kept wall's terrain from its text (wall_terrain): one it calls a
 - **Area:** feature-combat-effects
 - **Where:** `CharacterContent/Features/SpeciesFeatures/AasimarFeatures.py`, `CharacterContent/Features/SubClassFeatures/Druid/DruidStarsFeatures.py`
 
-Step 26 lets a Movement give a speed (Model/Content/CombatModifiers.py: fly_ft, flies (equal to its Speed), swim_ft, swims, hovers), read by Combat/Arena/speeds.py, and only the Fly spell has one (Movement(fly_ft=60, hovers=True) on its badge). Every other grant is still only text, so a player using it has no Fly or Swim choice in the speed bar: Aasimar Heavenly Wings and Celestial Revelation, Dragonborn Draconic Flight, Draconic Sorcerer's wings, Path of the Wild Heart's aspects, Zealot's and Vengeance Paladin's flight, Circle of the Sea and of the Stars forms, Shadow Cleric, Genie Paladin, Psion Psykinetic, Elements Monk's and Ranger's Swim Speeds, Origin and General feats (OriginFeats.py:2714, GeneralFeats.py:4208), and spells such as Gaseous Form and Alter Self. A feature on all the time gives it from Feature.movement(); one used for a while gives it on its use's badge, as Fly does. 'A Fly Speed equal to twice your Speed' (Armorer, Psi Warrior) needs a field Movement doesn't have yet. For the spell-combat-effects and feature-combat-effects agents.
+Step 26 lets a Movement give a speed (model/content/combat_modifiers.py: fly_ft, flies (equal to its Speed), swim_ft, swims, hovers), read by Combat/Arena/speeds.py, and only the Fly spell has one (Movement(fly_ft=60, hovers=True) on its badge). Every other grant is still only text, so a player using it has no Fly or Swim choice in the speed bar: Aasimar Heavenly Wings and Celestial Revelation, Dragonborn Draconic Flight, Draconic Sorcerer's wings, Path of the Wild Heart's aspects, Zealot's and Vengeance Paladin's flight, Circle of the Sea and of the Stars forms, Shadow Cleric, Genie Paladin, Psion Psykinetic, Elements Monk's and Ranger's Swim Speeds, Origin and General feats (OriginFeats.py:2714, GeneralFeats.py:4208), and spells such as Gaseous Form and Alter Self. A feature on all the time gives it from Feature.movement(); one used for a while gives it on its use's badge, as Fly does. 'A Fly Speed equal to twice your Speed' (Armorer, Psi Warrior) needs a field Movement doesn't have yet. For the spell-combat-effects and feature-combat-effects agents.
 
 **History**
 - 2026-11-18 main session (arena step 26): found
@@ -347,7 +347,7 @@ Step 28 counts sight in attack rolls and triggers' 'you can see it', but a spell
 ### DI-102 · Combat UI: the GM's Heavily Obscured and Darkness visibility states aren't read by the battle map's sight
 - **Status:** open
 - **Area:** combat-simulator
-- **Where:** `Model/Creatures/Combatants.py Visibility`, `Combat/Arena/senses.py sees`
+- **Where:** `model/creatures/combatants.py Visibility`, `Combat/Arena/senses.py sees`
 
 Since step 28 the Invisible visibility state is the Invisible condition (DI-068), but a creature the GM marks 'Heavily Obscured' or 'Darkness' in the visibility combo is still seen by everyone on the map; only painted Darkness and kept areas hide it. Fix: count those states as its cells being DARKNESS (Darkness) or FOG (Heavily Obscured) in sees, or drop them from the combo in favour of the map.
 
@@ -357,7 +357,7 @@ Since step 28 the Invisible visibility state is the Invisible condition (DI-068)
 ### DI-105 · CombatArea can't say several things spells' areas do
 - **Status:** open
 - **Area:** combat-simulator
-- **Where:** `Model/Content/CombatArea.py`
+- **Where:** `model/content/combat_area.py`
 
 Found writing explicit areas (explicit-attributes-plan R9). (1) Difficult Terrain outside a Wall: Dark Star, Grave Ground (enemies only), Spike Growth, Storm of Vengeance (turn 5+), Investiture of Ice, Guardian of Nature. (2) An Emanation from a creature other than the caster, or a Large source's 'within N feet of it': Detonate, Conjure Animals, Conjure Elemental, Guardian of Faith are written as a Sphere aimed at it. (3) An area that never acts: empty acts is DEFAULT_TIMING, so Detect Magic's or Hallow's kept area still gets enters/starts prompts. (4) Movement costing more than Difficult Terrain (Wall of Thorns 4 ft per foot, Wall of Sand 3). (5) A zone beside a wall on both sides that acts on entering it (Prismatic Wall's 20-foot blinding). (6) A Cube that blocks movement (Forcecage's box) or one that only dims light by a step (Shadow of Moil). (7) Several aimed copies of one shape (Fire Storm's ten Cubes, Grave Ground's four squares): written as one.
 
@@ -378,7 +378,7 @@ Four CR_0 stat blocks scrape a per-form speed into speed_special_rules (e.g. 'La
 ### DI-107 · Combat UI: monster abilities that recharge after a rest aren't spent (no per_day)
 - **Status:** open
 - **Area:** combat-simulator
-- **Where:** `Model/Creatures/MonsterAbilityText.py read_costs; Combat/Monsters/CR_0/monsters.py, CR_5/monsters.py`
+- **Where:** `model/creatures/monster_ability_text.py read_costs; Combat/Monsters/CR_0/monsters.py, CR_5/monsters.py`
 
 Four catalog abilities say '(... Recharges after a Long Rest)' or '(Recharge after a Short or Long Rest)' in their name (Fell Glare, Fey Step, Healing Touch: the CR 0 spirits' forms; Phantasms). read_costs takes only 'Recharge N-6' and 'N/Day', so they get neither recharge nor per_day and the turn column never marks them spent. Within one fight they are once per fight: per_day=1 would track them. Found writing Phase 4.2 of Notes/explicit-attributes-plan.md; left as before (parity).
 
@@ -393,7 +393,7 @@ Four catalog abilities say '(... Recharges after a Long Rest)' or '(Recharge aft
 - **Area:** combat-simulator
 - **Where:** `Combat/Monsters/CR_0/monsters.py`
 
-The CR_0 catalog has the 2024 summon spells' stat blocks (Aberrant, Bestial, Celestial, Construct, Elemental, Fey, Fiendish, Undead Spirit, Giant Insect, Animated Object, Otherworldly Steed). Their attacks say 'Melee Attack Roll: Bonus equals your spell attack modifier, reach 5 ft. Hit: 1d8 + 3 + the spell's level ...', which the reader (Combat/Tools/monster_effect_text.py) can't turn into numbers, so they have no combat_effects: the turn column shows no to-hit, and since Phase 4.5 the map reads reach only from an attack effect's reach_ft, so Giant Insect's Poison Jab (reach 10 ft.) now counts as 5 ft. for opportunity attacks and grapples (before, its text was read). Fix: build these from the caster like the feature summons (Model/Content/Summons, dice_plus), with attack effects that give reach_ft/range_ft; or give the catalog entries effects with a placeholder bonus. The Accursed Group's Grab ('reach 5 ft.' fragment, no effects) is the same gap at the default 5 ft.
+The CR_0 catalog has the 2024 summon spells' stat blocks (Aberrant, Bestial, Celestial, Construct, Elemental, Fey, Fiendish, Undead Spirit, Giant Insect, Animated Object, Otherworldly Steed). Their attacks say 'Melee Attack Roll: Bonus equals your spell attack modifier, reach 5 ft. Hit: 1d8 + 3 + the spell's level ...', which the reader (Combat/Tools/monster_effect_text.py) can't turn into numbers, so they have no combat_effects: the turn column shows no to-hit, and since Phase 4.5 the map reads reach only from an attack effect's reach_ft, so Giant Insect's Poison Jab (reach 10 ft.) now counts as 5 ft. for opportunity attacks and grapples (before, its text was read). Fix: build these from the caster like the feature summons (model/content/summons, dice_plus), with attack effects that give reach_ft/range_ft; or give the catalog entries effects with a placeholder bonus. The Accursed Group's Grab ('reach 5 ft.' fragment, no effects) is the same gap at the default 5 ft.
 
 **History**
 - 2026-11-19 main session (explicit-attributes plan 4.5): found
@@ -502,7 +502,7 @@ relocate() takes the walker's 'before' (who_is_in) before drag() runs, and drag(
 - **Area:** spell-combat-effects
 - **Where:** `CharacterContent/Spells/SpellClassConverter.py (_IMPORTS)`
 
-Same gap as DI-070 had for modifier names. Writing Mass Polymorph's effect (gates=CombatGates(creature_types=...)) into Level9.py failed with NameError: CombatGates; add rolled itself back, and the import had to be added by hand before rerunning add. Fix: add CombatGates and CreatureType (Model.Content.CombatGates) to the names the converter imports when an effect uses them.
+Same gap as DI-070 had for modifier names. Writing Mass Polymorph's effect (gates=CombatGates(creature_types=...)) into Level9.py failed with NameError: CombatGates; add rolled itself back, and the import had to be added by hand before rerunning add. Fix: add CombatGates and CreatureType (model.content.combat_gates) to the names the converter imports when an effect uses them.
 
 **History**
 - 2026-12-15 main-session: found
@@ -530,7 +530,7 @@ set_starting_equipment makes an Unarmed Strike only when the class's default_equ
 ### DI-165 · A FAILS_SAVE trigger fires only on the creature that failed, so an ally's reroll reaction can't be a combat_effects row
 - **Status:** open
 - **Area:** combat-simulator
-- **Where:** `Combat/Effects/outcomes.py:307`, `Model/Content/CombatEffect.py:691`
+- **Where:** `Combat/Effects/outcomes.py:307`, `model/content/combat_effect.py:691`
 
 FailedSaveOutcome.sides returns Sides(char, char): only the failer's own rows answer. CR 1 Curse Channeler's reaction 'Whispered Defiance' (Trigger: Harald fails a saving throw within 60 ft of the channeler and it can see him; Harald rerolls) has no way to be offered when Harald fails a save, and reroll_save requires a FAILS_SAVE trigger, so the reaction is text-only for now. Fix: let a FAILS_SAVE row fire for another creature within within_ft (like REDUCES_TO_ZERO's others_within_ft), rerolling the failer's save.
 
@@ -540,7 +540,7 @@ FailedSaveOutcome.sides returns Sides(char, char): only the failer's own rows an
 ### DI-166 · Monster sheets always print 3 legendary-action boxes; no field for a monster's legendary action uses
 - **Status:** open
 - **Area:** combat-simulator
-- **Where:** `presentation/monster_sheet_writer.py:657`, `Model/Creatures/Combatants.py:201`
+- **Where:** `presentation/monster_sheet_writer.py:657`, `model/creatures/combatants.py:201`
 
 ExtendedCombatantData has legendary_actions (the options) but no count of uses per round; the count lives only in description text. MonsterSheetWriter draws LEGENDARY_ACTIONS_PER_ROUND (3) boxes for every monster with legendary actions. Scenario: HaraldCursed (CR 7) has 1 legendary action per round, but Output/MonsterSheets/cursed_harald/harald.html shows 3 boxes. Fix: add a legendary_action_uses field (default 3) to ExtendedCombatantData and draw that many boxes (also usable by the combat UI).
 
@@ -706,7 +706,7 @@ Every class base adds the level-19 boon with data.add_feature(self.epic_boon) (A
 **History**
 - 2026-10-28 main-session: found
 - 2026-10-28 main-session: marked in-progress; Starting: unified feature spell-grant hook in the engine
-- 2026-10-28 main-session: marked fixed; Feature.granted_spells() (Model/Spells.py FeatureSpell) is now the one way a feature grants spells; Character.spell_grants grants them with the feature, stamped like it. Boon of Revelry, Siberys and Magic School Mastery declare their spells (listed as '<boon> (<class> Level 19)'); feats, class and subclass features moved off their own grant paths. Tests in tests/model/test_spell_grants.py.
+- 2026-10-28 main-session: marked fixed; Feature.granted_spells() (model/spells.py FeatureSpell) is now the one way a feature grants spells; Character.spell_grants grants them with the feature, stamped like it. Boon of Revelry, Siberys and Magic School Mastery declare their spells (listed as '<boon> (<class> Level 19)'); feats, class and subclass features moved off their own grant paths. Tests in tests/model/test_spell_grants.py.
 - 2026-10-28 main-session: Committed in 5b7d6912
 
 ### DI-014 · tag_report.py misses usage_tags set as a class attribute
@@ -852,7 +852,7 @@ Saving throws in the Custom Effect dialog count conditions per target (saves.py 
 **History**
 - 2026-11-02 main-session: found
 - 2026-11-09 main-session: marked in-progress; Plan step 3.2: conditions as data (Combat/Effects)
-- 2026-11-09 main-session: marked fixed; Plan step 3.2 (R27): the Custom dialog's rolls and a monster's action buttons count the attacker's and target's conditions from Model/Content/RulesConditions.py; position/sight-dependent ones (Prone, Paralyzed/Unconscious crits, Invisible, Frightened, Grappled) are noted, not counted; a typed roll stays as typed.
+- 2026-11-09 main-session: marked fixed; Plan step 3.2 (R27): the Custom dialog's rolls and a monster's action buttons count the attacker's and target's conditions from model/content/rules_conditions.py; position/sight-dependent ones (Prone, Paralyzed/Unconscious crits, Invisible, Frightened, Grappled) are noted, not counted; a typed roll stays as typed.
 
 ### DI-037 · Combat UI: features that spend a Wild Shape use don't take it from Wild Shape's count
 - **Status:** fixed · 2026-12-11 · 69768e41
@@ -1111,7 +1111,7 @@ Unconscious.md: 'When this condition ends, you remain Prone.' Unconscious now gi
 ### DI-068 · Combat UI: Invisible is a visibility state, so the Invisible condition's rules never reach the attack notes
 - **Status:** fixed · 2026-11-18 · uncommitted
 - **Area:** combat-simulator
-- **Where:** `Combat/Effects/modifiers.py:44 held_conditions, Model/Creatures/Combatants.py:71 Visibility.INVISIBLE`
+- **Where:** `Combat/Effects/modifiers.py:44 held_conditions, model/creatures/combatants.py:71 Visibility.INVISIBLE`
 
 The GM marks a creature Invisible through the visibility combo (char['visibility_states']), and the spells add an 'Invisibility'/'Greater Invisibility' badge; held_conditions only reads char['conditions'] and matches 'Invisible' or 'Invisible ...'. So attack_plan never shows Invisible.md's 'Attack rolls against you have Disadvantage, and your attack rolls have Advantage. If a creature can somehow see you, you don't gain this benefit against that creature.' for the usual way a creature becomes Invisible. Fix: have held_conditions also read the Invisible visibility state (or the UI add the condition with it).
 
@@ -1124,7 +1124,7 @@ The GM marks a creature Invisible through the visibility combo (char['visibility
 - **Area:** combat-simulator
 - **Where:** `Combat/EncounterLogs.py:73 LogJSONEncoder.default`, `Combat/CombatUIQt/monster_actions.py:124`
 
-Plan step 3.3 gave CombatCondition a modifiers tuple (Model/Content/CombatModifiers.py types). CombatEffect.to_dict writes each as {'type': 'D20Bonus', ...}; LogJSONEncoder asdict()s a MonsterAbility, so its combat_effects' modifiers lose 'type', and CombatEffect.from_dict (monster_actions.py:124) refuses them ('type None is not one of ...'). No monster ability gives a badge with modifiers yet, so nothing fails today. Fix: in LogJSONEncoder, write a MonsterAbility's combat_effects as [e.to_dict() for e in o.combat_effects] (from_dict reads both forms). Reproduce: CombatEffect.from_dict(dataclasses.asdict(Bless().combat_effects()[0])).
+Plan step 3.3 gave CombatCondition a modifiers tuple (model/content/combat_modifiers.py types). CombatEffect.to_dict writes each as {'type': 'D20Bonus', ...}; LogJSONEncoder asdict()s a MonsterAbility, so its combat_effects' modifiers lose 'type', and CombatEffect.from_dict (monster_actions.py:124) refuses them ('type None is not one of ...'). No monster ability gives a badge with modifiers yet, so nothing fails today. Fix: in LogJSONEncoder, write a MonsterAbility's combat_effects as [e.to_dict() for e in o.combat_effects] (from_dict reads both forms). Reproduce: CombatEffect.from_dict(dataclasses.asdict(Bless().combat_effects()[0])).
 
 **History**
 - 2026-11-09 combat-simulator: found
@@ -1135,7 +1135,7 @@ Plan step 3.3 gave CombatCondition a modifiers tuple (Model/Content/CombatModifi
 - **Area:** spell-mechanics
 - **Where:** `CharacterContent/Spells/SpellClassConverter.py:80 _IMPORTS`
 
-Plan step 3.3: CombatCondition.modifiers holds Model.Content.CombatModifiers types. source_of() writes them (CombatCondition('Bless', modifiers=(D20Bonus(...),))), but module_with() only adds imports for names in _IMPORTS, so a module without 'from Model.Content.CombatModifiers import ...' gets no import and add's fresh-import check fails. Level1.py has the import by hand (Bless, Shield of Faith). Fix: add the CombatModifiers names (ArmorClass, AttacksAgainst, AutoFail, D20Bonus, D20Mode, D20Test, Resistance, RollMode, ...) to _IMPORTS, and a rubric line for modifiers in the spell-mechanics skill.
+Plan step 3.3: CombatCondition.modifiers holds model.content.combat_modifiers types. source_of() writes them (CombatCondition('Bless', modifiers=(D20Bonus(...),))), but module_with() only adds imports for names in _IMPORTS, so a module without 'from model.content.combat_modifiers import ...' gets no import and add's fresh-import check fails. Level1.py has the import by hand (Bless, Shield of Faith). Fix: add the CombatModifiers names (ArmorClass, AttacksAgainst, AutoFail, D20Bonus, D20Mode, D20Test, Resistance, RollMode, ...) to _IMPORTS, and a rubric line for modifiers in the spell-mechanics skill.
 
 **History**
 - 2026-11-09 combat-simulator: found
@@ -1218,7 +1218,7 @@ A target with a Bless badge typed by hand (Custom Condition) that is then Blesse
 ### DI-080 · A magic weapon didn't count its kind's Weapon Mastery
 - **Status:** fixed · 2026-11-12 · uncommitted
 - **Area:** character-engine
-- **Where:** `Model/Content/Weapon.py:has_mastery`
+- **Where:** `model/content/weapon.py:has_mastery`
 
 has_mastery compared exact types (type(self) is type(mastery)), so a magic weapon that subclasses its kind (Halfling's Trick, a Shortsword) wasn't mastered by a Shortsword mastery: Thum's sheet showed Vex unchecked on it. Found in combat-effects step 6.9.
 
@@ -1264,7 +1264,7 @@ prepared_log marks only the campaign's party allies (PartyAllies.mark); an encou
 ### DI-084 · speed_in_use ignores the conditions' Speed 0 (Grappled, Restrained, Paralyzed, Petrified, Unconscious)
 - **Status:** fixed · 2026-11-13 · uncommitted
 - **Area:** combat-simulator
-- **Where:** `Model/Content/RulesConditions.py:30, Combat/Effects/modifiers.py:655`
+- **Where:** `model/content/rules_conditions.py:30, Combat/Effects/modifiers.py:655`
 
 The rules conditions give Speed 0 as a Note (_SPEED_0 = Note('Speed 0: its Speed is 0 and can't increase.')), not as the Speed(set_to=0) modifier Phase 7.3 added, so speed_in_use and _speed_text never see it: speed_in_use({'conditions': ['Grappled']}, 30) is 30, and a Grappled or Restrained creature's card and More Info show its full Speed. 'can't increase' also means a Speed bonus (Longstrider, Haste) must not lift it, which _speed_steps already does for a set_to (the lowest set_to wins and no other step counts). Fix: Speed(set_to=0) beside (or in place of) the Note in RulesConditions for the five conditions. Found while planning the arena (Notes/combat-arena-plan.md), whose movement reach reads speed_in_use.
 
@@ -1275,7 +1275,7 @@ The rules conditions give Speed 0 as a Note (_SPEED_0 = Note('Speed 0: its Speed
 ### DI-085 · Combat UI doesn't know where anyone is: rules that depend on distance are noted, never counted
 - **Status:** fixed · 2026-11-18 · uncommitted
 - **Area:** combat-simulator
-- **Where:** `Combat/Effects/modifiers.py:17, Combat/Effects/modifiers.py:392, Model/Content/RulesConditions.py:31`
+- **Where:** `Combat/Effects/modifiers.py:17, Combat/Effects/modifiers.py:392, model/content/rules_conditions.py:31`
 
 With no positions, every modifier with a distance in its 'when' is only a note for the GM: Paralyzed's and Unconscious's automatic Critical Hits and Prone's Advantage 'within 5 feet' (Disadvantage farther), triggers whose 'when' names a distance (Fire Shield 'within 5 feet', Dark One's Blessing's '10 feet', plan Q63), auras (Spirit Guardians), a spell's range and Opportunity Attacks. A gap, not a bug: the arena (Notes/combat-arena-plan.md, 'Later: using distance in the rules') is what gives the simulator positions; until a rule reads them, nothing changes.
 
@@ -1407,7 +1407,7 @@ Lightning Lure (2014) targets one creature within 15 feet; its 'Self (15-foot ra
 ### DI-111 · test_imports_point_down and test_with_the_setting_off_a_recharge_is_a_reminder failed on HEAD since Phase 4.2 (R14)
 - **Status:** fixed
 - **Area:** combat-simulator
-- **Where:** `Model/Creatures/MonsterAbilityText.py`, `tests/combat/fight/test_table_rolls.py`
+- **Where:** `model/creatures/monster_ability_text.py`, `tests/combat/fight/test_table_rolls.py`
 
 MonsterAbilityText.py (Model layer) imported CharacterContent lazily for its spell list; spell_name_in_list moved to Combat/Tools/monster_effect_text.py and read_ability takes spell_named as required. The recharge test's BREATH dict had no recharge field, which the fight reads since R14; it has recharge=5 now.
 
@@ -1542,7 +1542,7 @@ Hand of Harm and Hand of Healing expend 1 Focus Point and Hand of Ultimate Mercy
 
 **History**
 - 2026-11-28 feature-combat-effects: found
-- 2026-11-29 main session (Claude Opus 5.5): marked fixed; Hand of Harm, Hand of Healing, Hand of Ultimate Mercy extends=MonkFeatures.MonksFocus. Physician's Touch (extends=HandOfHarm by type) now resolves to an extension: Model/FeatureGrants._find_parent falls back to extensions when no plain feature is of the type, and the sheet nests an extension's extensions (presentation/feature_cards._write_extension_blocks, FeatureOrder.ordered_descendants).
+- 2026-11-29 main session (Claude Opus 5.5): marked fixed; Hand of Harm, Hand of Healing, Hand of Ultimate Mercy extends=MonkFeatures.MonksFocus. Physician's Touch (extends=HandOfHarm by type) now resolves to an extension: model/feature_grants._find_parent falls back to extensions when no plain feature is of the type, and the sheet nests an extension's extensions (presentation/feature_cards._write_extension_blocks, FeatureOrder.ordered_descendants).
 
 ### DI-126 · Dance's Inspiring Movement and Tandem Footwork spend Bardic Inspiration but aren't wired as its extensions
 - **Status:** fixed · 2026-11-29 · uncommitted
@@ -1581,9 +1581,9 @@ Since ae0f82cf (spell classes imported by name: SpellFactory uses ClassSpell.fin
 ### DI-130 · test_layering fails on a clean HEAD: CombatAdjustments.py's TYPE_CHECKING import and layer, and typing.cast in six Phase 9 test files
 - **Status:** fixed · 2026-12-04 · uncommitted
 - **Area:** combat-simulator
-- **Where:** `tests/codebase/test_layering.py (test_imports_point_down, test_no_type_checking_blocks, test_no_cast); Model/Content/CombatAdjustments.py; tests/combat/effects/test_always_on_modifiers.py, test_attack_action.py, test_damage_outcomes.py, test_items.py, test_now_rows.py, test_strike_triggers.py`
+- **Where:** `tests/codebase/test_layering.py (test_imports_point_down, test_no_type_checking_blocks, test_no_cast); model/content/combat_adjustments.py; tests/combat/effects/test_always_on_modifiers.py, test_attack_action.py, test_damage_outcomes.py, test_items.py, test_now_rows.py, test_strike_triggers.py`
 
-Fails on 77f56228 (clean tree, seen 2026-11-29 while building plan step 9.11). Model/Content/CombatAdjustments.py (R180) has a TYPE_CHECKING block and imports a layer above content; six test files added in Phase 9 use typing.cast, which test_no_cast forbids (use a pyright ignore or a typed stub instead). Fix the imports and the casts, or list them with a reason.
+Fails on 77f56228 (clean tree, seen 2026-11-29 while building plan step 9.11). model/content/combat_adjustments.py (R180) has a TYPE_CHECKING block and imports a layer above content; six test files added in Phase 9 use typing.cast, which test_no_cast forbids (use a pyright ignore or a typed stub instead). Fix the imports and the casts, or list them with a reason.
 
 **History**
 - 2026-11-29 main-session: found
@@ -1615,13 +1615,13 @@ save_plan moved to Combat/Effects/roll_plans.py in 5e710eb2; the test still impo
 ### DI-134 · tests/codebase/test_layering.py fails on HEAD: CombatAdjustments imports content behind TYPE_CHECKING; six tests use typing.cast
 - **Status:** fixed · 2026-12-04 · uncommitted
 - **Area:** character-engine-dev
-- **Where:** `Model/Content/CombatAdjustments.py`, `tests/codebase/test_layering.py`
+- **Where:** `model/content/combat_adjustments.py`, `tests/codebase/test_layering.py`
 
-On HEAD ce1251ab (checked on a clean git archive export) three layering tests fail: test_imports_point_down (Model/Content/CombatAdjustments.py imports the content layer), test_no_type_checking_blocks (CombatAdjustments.py has a TYPE_CHECKING block) and test_no_cast (typing.cast in tests/combat/effects/test_always_on_modifiers.py, test_attack_action.py, test_damage_outcomes.py, test_items.py, test_now_rows.py, test_strike_triggers.py). Likely from the recent dice-plan commits. Fix: move the content import out of Model (or pass the value in), and replace the casts with typed fixtures or isinstance asserts.
+On HEAD ce1251ab (checked on a clean git archive export) three layering tests fail: test_imports_point_down (model/content/combat_adjustments.py imports the content layer), test_no_type_checking_blocks (CombatAdjustments.py has a TYPE_CHECKING block) and test_no_cast (typing.cast in tests/combat/effects/test_always_on_modifiers.py, test_attack_action.py, test_damage_outcomes.py, test_items.py, test_now_rows.py, test_strike_triggers.py). Likely from the recent dice-plan commits. Fix: move the content import out of Model (or pass the value in), and replace the casts with typed fixtures or isinstance asserts.
 
 **History**
 - 2026-12-02 claude-main-session: found
-- 2026-12-02 claude-main-session: CombatAdjustments part fixed by spell-identity-plan step 2: School moved to Model/Content/SpellEnums.py, so CombatAdjustments imports it plainly (test_imports_point_down and test_no_type_checking_blocks pass). test_no_cast still fails on the six tests.
+- 2026-12-02 claude-main-session: CombatAdjustments part fixed by spell-identity-plan step 2: School moved to model/content/spell_enums.py, so CombatAdjustments imports it plainly (test_imports_point_down and test_no_type_checking_blocks pass). test_no_cast still fails on the six tests.
 - 2026-12-04 claude-main-session: marked fixed; The typing.cast part: the six tests' cast(CharacterView, None) is a blank Character(CharacterSources()), a real CharacterView (their features read nothing of it). tests/codebase/test_layering.py passes in full; pyright clean on the six files.
 
 ### DI-136 · SpellLists.py's school enums miss the 15 Dunamancy spells (school text carries the note)
@@ -1731,7 +1731,7 @@ Fix: use the key, `self.registry.subclasses().get(self.current_subclass_key())`.
 ### DI-145 · Combat rests never refill 44 features whose uses say when they come back (regained_on left None)
 - **Status:** fixed · 2026-12-11 · 25e42b07
 - **Area:** character-engine-dev
-- **Where:** `Model/Content/Feature.py:503`, `Combat/Fight/rests.py`
+- **Where:** `model/content/feature.py:503`, `Combat/Fight/rests.py`
 
 Feature.regained_on() defaults to None, and the combat rests (Combat/Fight/rests.py regain_feature_uses, Combat/CombatUIQt/rest.py) only refill a feature whose regained_on returns a cadence. A feature that sets uses=FeatureUses(..., regain_all=RegainedOn.LONG_REST) but doesn't also override regained_on is never refilled by a Short or Long Rest in the combat UI.
 
@@ -1747,7 +1747,7 @@ The cadence is now typed (CS-007), so the duplication is also a smell: uses.rega
 ### DI-146 · Start-of-turn reader misses proper-name monsters ("each of his turns", "Harald's turns")
 - **Status:** fixed · 2026-12-11 · bffff5ee
 - **Area:** combat-simulator
-- **Where:** `Model/Creatures/MonsterAbilityText.py:43`
+- **Where:** `model/creatures/monster_ability_text.py:43`
 
 _START_OF_TURN only matches 'start of (each of) its turns' or 'the X's turns'. A named homebrew boss written in prose ('Harald regains 10 Hit Points at the start of each of his turns') gets no at_turn_start, and test_every_abilitys_fields_say_what_its_text_says fails if the field is set by hand. Workaround used in HaraldCursed (CR_8 homebrew): 'the clan leader's turns'. Fix: also accept his/her/their and '<Proper Name>'s'.
 
@@ -1782,37 +1782,37 @@ test_a_party_members_rows[curse_of_the_lich-Y2024BardValorCloverCharacterBuilder
 ### DI-150 · A structured attack with a negative attack bonus writes '+-1' in its stat-block text
 - **Status:** fixed · 2026-12-07 · uncommitted
 - **Area:** combat-simulator
-- **Where:** `Model/Creatures/MonsterAbilities.py:332`, `Model/Creatures/MonsterAbilities.py:371`, `Model/Creatures/MonsterAbilities.py:419`
+- **Where:** `model/creatures/monster_abilities.py:332`, `model/creatures/monster_abilities.py:371`, `model/creatures/monster_abilities.py:419`
 
 MeleeAttack(attack_bonus=-1, ...).description is 'Melee Attack Roll: +-1, reach 5 ft. ...'. The three _roll_text methods glue '+' before the number. Fix: format with {bonus:+d}. Step 4 of Notes/monster-abilities-cleanup-plan.md.
 
 **History**
 - 2026-12-07 main-session: found
-- 2026-12-07 main-session: MonsterAbilities.py is now the Model/Creatures/MonsterAbilities/ package (cleanup plan step 1); the code is in Attacks.py, Traits.py and Actions.py
+- 2026-12-07 main-session: MonsterAbilities.py is now the model/creatures/monster_abilities/ package (cleanup plan step 1); the code is in Attacks.py, Traits.py and Actions.py
 - 2026-12-07 main-session: marked fixed; Cleanup plan step 4: AttackAbility writes the bonus with StatBlockText.signed; test_an_attack_writes_a_negative_bonus_with_its_own_sign
 
 ### DI-151 · MonsterAbility.replace() keeps a derived at_turn_start / uses_ability from the old arguments
 - **Status:** fixed · 2026-12-07 · uncommitted
 - **Area:** combat-simulator
-- **Where:** `Model/Creatures/MonsterAbilities.py:604`, `Model/Creatures/MonsterAbilities.py:967`
+- **Where:** `model/creatures/monster_abilities.py:604`, `model/creatures/monster_abilities.py:967`
 
 Regeneration and NamedAttackAction fill at_turn_start / uses_ability after super().__init__ when not given, then store them as if they were arguments. replace() passes them back explicitly, so Regeneration(hp=5).replace(hp=10).at_turn_start still says 5 Hit Points, and NamedAttackAction(attack_name='Bite').replace(attack_name='Claw').uses_ability is still 'Bite'. Fix: a derived option is not an argument (Step 6 of Notes/monster-abilities-cleanup-plan.md).
 
 **History**
 - 2026-12-07 main-session: found
-- 2026-12-07 main-session: MonsterAbilities.py is now the Model/Creatures/MonsterAbilities/ package (cleanup plan step 1); the code is in Attacks.py, Traits.py and Actions.py
+- 2026-12-07 main-session: MonsterAbilities.py is now the model/creatures/monster_abilities/ package (cleanup plan step 1); the code is in Attacks.py, Traits.py and Actions.py
 - 2026-12-07 main-session: marked fixed; Cleanup plan step 6: derived_options (at_turn_start, uses_ability) aren't arguments, so replace() works them out again; LegendaryResistance and Rampage build their name from per_day itself. test_what_an_ability_works_out_is_worked_out_again_by_replace
 
 ### DI-152 · LegendaryResistance(uses=N) and Rampage(uses_per_day=N) leave per_day None unless it is passed again
 - **Status:** fixed · 2026-12-07 · uncommitted
 - **Area:** combat-simulator
-- **Where:** `Model/Creatures/MonsterAbilities.py:553`, `Model/Creatures/MonsterAbilities.py:665`
+- **Where:** `model/creatures/monster_abilities.py:553`, `model/creatures/monster_abilities.py:665`
 
 The name says '(3/Day)' but per_day, which the combat UI counts uses by, stays None unless the caller also writes per_day=3, so every catalog entry states the count twice (uses=3, per_day=3) and a hand-written one that forgets it is never spent. Fix: derive per_day from the count (Step 6 of Notes/monster-abilities-cleanup-plan.md).
 
 **History**
 - 2026-12-07 main-session: found
-- 2026-12-07 main-session: MonsterAbilities.py is now the Model/Creatures/MonsterAbilities/ package (cleanup plan step 1); the code is in Attacks.py, Traits.py and Actions.py
+- 2026-12-07 main-session: MonsterAbilities.py is now the model/creatures/monster_abilities/ package (cleanup plan step 1); the code is in Attacks.py, Traits.py and Actions.py
 - 2026-12-07 main-session: marked fixed; Cleanup plan step 6: derived_options (at_turn_start, uses_ability) aren't arguments, so replace() works them out again; LegendaryResistance and Rampage build their name from per_day itself. test_what_an_ability_works_out_is_worked_out_again_by_replace
 
 ### DI-154 · combat-ui-explore and run-apps screenshot crash: prepare_log no longer takes sheets=
@@ -1881,7 +1881,7 @@ At 79287db7 ('Add Bolster from Death, Chilling Fog and Conjure Vermin spells') t
 - **Area:** character-engine-dev
 - **Where:** `CharacterContent/Features/SpeciesFeatures/ForsakenFeatures.py`, `CharacterContent/Features/SpeciesFeatures/GnomeWarcraftFeatures.py`, `CharacterContent/Features/SpeciesFeatures/DracthyrFeatures.py`, `Combat/Fight/gates.py:37`
 
-species.txt gives Forsaken 'Creature Type: Undead', Mechagnome 'Construct', Dracthyr 'Dragon' (also, untested: Warforged 'Construct', Changeling and Hexblood 'Fey'). The engine's way to say a creature type is Feature.creature_type (Model/Content/Feature.py:340), which Combat/Fight/gates.py creature_type_of reads before defaulting a player to Humanoid. No species feature sets it, so in combat Hold Person (2024: 'Choose a Humanoid') holds a Forsaken/Mechagnome/Dracthyr player and Turn Undead skips a Forsaken. Fix: set creature_type on one trait per species (e.g. a species-level trait) or give the species a creature type the gate reads. Strict xfail: tests/content/species/test_species.py::TestWarcraftCreatureType::test_non_humanoid_species_declare_their_type (asserts the character's features declare exactly that type).
+species.txt gives Forsaken 'Creature Type: Undead', Mechagnome 'Construct', Dracthyr 'Dragon' (also, untested: Warforged 'Construct', Changeling and Hexblood 'Fey'). The engine's way to say a creature type is Feature.creature_type (model/content/feature.py:340), which Combat/Fight/gates.py creature_type_of reads before defaulting a player to Humanoid. No species feature sets it, so in combat Hold Person (2024: 'Choose a Humanoid') holds a Forsaken/Mechagnome/Dracthyr player and Turn Undead skips a Forsaken. Fix: set creature_type on one trait per species (e.g. a species-level trait) or give the species a creature type the gate reads. Strict xfail: tests/content/species/test_species.py::TestWarcraftCreatureType::test_non_humanoid_species_declare_their_type (asserts the character's features declare exactly that type).
 
 **History**
 - 2026-12-15 test-bughunter: found
@@ -1959,7 +1959,7 @@ test_turn_undead_gives_its_badge_with_the_features_card fails on HEAD d518718a (
 
 ## Moved
 
-### DI-072 · Model/Content/CombatEffect.py's _is_rules_condition duplicates Combat/Effects/modifiers.py's rules_condition (a rules condition's name, or one under a longer name)
+### DI-072 · model/content/combat_effect.py's _is_rules_condition duplicates Combat/Effects/modifiers.py's rules_condition (a rules condition's name, or one under a longer name)
 - **Status:** moved · 2026-12-05 · CS-001
 
 A code smell, not a bug: moved to CS-001 in [code-smells.md](code-smells.md) with its text and history.

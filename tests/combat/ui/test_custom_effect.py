@@ -9,7 +9,7 @@ import random
 
 import pytest
 
-from Model.Creatures.MonsterAbilities import MonsterAbility
+from model.creatures.monster_abilities import MonsterAbility
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QShortcut
 from PyQt6.QtTest import QTest
@@ -40,7 +40,7 @@ from Combat.Effects.active_effects import CUSTOM, SPELL, active_effects
 from Combat.Effects.active_effects import repeat_saves, timed_effects, timers
 from Combat.Effects.roll_plans import RollPlan
 from Combat.Fight.attack_rolls import AttackRoll
-from Model.Content.CombatEffect import EffectRoll
+from model.content.combat_effect import EffectRoll
 from Combat.Fight.saves import (
     CustomEffect,
     EffectOption,
@@ -56,13 +56,13 @@ from Combat.Fight.saves import (
     OptionKind,
 )
 from core.definitions import Ability, Condition, DamageType
-from Model.Content.Feature import Feature
-from Model.Creatures.Combatants import DamageTypeEntry, Visibility
+from model.content.feature import Feature
+from model.creatures.combatants import DamageTypeEntry, Visibility
 from tests._combat_ui import answer_out_of_resources, make_ui, open_dialog, reopen
 from tests._combat_ui import described
 from Combat.Effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
 from Combat.Effects.active_effects import ForSeconds, UntilTurn
-from Model.Content.CombatEffect import TurnEdge, TurnOf
+from model.content.combat_effect import TurnEdge, TurnOf
 
 FIRE = DamageType.FIRE.value
 
@@ -3063,7 +3063,7 @@ def test_the_dialog_fits_with_eight_targets(tmp_path, monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# A feature described by its own combat_effects() (Model/Content/CombatEffect.py)
+# A feature described by its own combat_effects() (model/content/combat_effect.py)
 # fills the form, and Apply spends it as Enable Feature would
 
 

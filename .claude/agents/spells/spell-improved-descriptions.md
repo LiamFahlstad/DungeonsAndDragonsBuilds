@@ -22,7 +22,7 @@ Your three goals, in priority order:
 ```bash
 PYTHONPATH=. python - <<'EOF'
 from CharacterContent.Spells.SpellFactory import SpellFactory as F
-from Model.Content.ClassSpell import ClassSpell
+from model.content.class_spell import ClassSpell
 LEVEL = 5  # or filter on classes / names
 for name in sorted(F.spell_names()):
     s = F.create(name)
@@ -49,7 +49,7 @@ Print each spell's `casting_time | range | duration | components | source` and f
 
 ## 3. Layout
 
-Blocks (`Model/Content/FeatureText.py`): `Facts((("Label", "value"), ...))`, `Table(("Col", ...), (("cell", ...), ...))`, `Option("Name", (block, ...))`, `Paragraph("...")`. Options don't nest.
+Blocks (`model/content/feature_text.py`): `Facts((("Label", "value"), ...))`, `Table(("Col", ...), (("cell", ...), ...))`, `Option("Name", (block, ...))`, `Paragraph("...")`. Options don't nest.
 
 **Opening**
 - **Flavor row first**, when the source has flavor (how the magic looks/sounds/feels or where it comes from: "A frigid beam of blue-white light streaks toward…", "Invoking Hadar…", "the single chime of a dolorous bell"). Quote it **verbatim** — whole sentence(s), or just the clause when the rest is rules ("the target's skin assumes a bark-like appearance"). Only capitalize the first letter and end with a period. A test checks every Flavor row is verbatim.
@@ -103,7 +103,7 @@ Edit each spell's class with the Edit tool: replace its `improved_description` p
         ]
 ```
 
-The module imports what it uses at its top (`Block`, `Facts`, `Option`, `Paragraph`, `Table` from `Model.Content.FeatureText`); add a missing name there. Edit only the property: never a class's `rules`, `combat_effects()` or other methods, never `SpellClasses/__init__.py`. Format with `python -m black -q <module>` (only the modules you edited), and never run repo-wide scripted edits that could touch `.claude/worktrees/`.
+The module imports what it uses at its top (`Block`, `Facts`, `Option`, `Paragraph`, `Table` from `model.content.feature_text`); add a missing name there. Edit only the property: never a class's `rules`, `combat_effects()` or other methods, never `SpellClasses/__init__.py`. Format with `python -m black -q <module>` (only the modules you edited), and never run repo-wide scripted edits that could touch `.claude/worktrees/`.
 
 ## 6. Verify — every time, before reporting
 

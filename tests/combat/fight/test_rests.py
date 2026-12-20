@@ -13,7 +13,7 @@ from Combat.Fight.rests import (
     regain_pact_slots,
 )
 from Combat.Fight.new_combatant import combatant_from_character
-from Model.Content.Feature import RegainedOn
+from model.content.feature import RegainedOn
 from tests._snapshot_helpers import build
 
 # Warlock 3: two level 2 Pact Magic slots.

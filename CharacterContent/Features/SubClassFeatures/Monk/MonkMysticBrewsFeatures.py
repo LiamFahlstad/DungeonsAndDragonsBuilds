@@ -4,8 +4,8 @@ from CharacterContent.Features.ClassFeatures.ClassProficiencies import (
 from CharacterContent.Features.ClassFeatures.Monk.MonkFeatures import MARTIAL_ARTS_DIE
 from CharacterContent.ToolProficiencies.Proficiencies import BrewersSupplies
 from core.definitions import Ability, CharacterClass, DamageType, Skill
-from Model.Content.CombatArea import CombatArea, CombatAreaShape
-from Model.Content.CombatEffect import (
+from model.content.combat_area import CombatArea, CombatAreaShape
+from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
@@ -13,12 +13,12 @@ from Model.Content.CombatEffect import (
     TurnEdge,
     TurnOf,
 )
-from Model.Content.Feature import Feature, FeatureActivation, ActionType, FeatureTarget
-from Model.Content.Improvements import GrantToolProficiency, SkillProficiencyChoice
-from Model.Ledger.LedgerWriter import LedgerWriter
-from Model.View import CharacterView
-from Model.Content.CombatModifiers import Movement
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph, dc_formula
+from model.content.feature import Feature, FeatureActivation, ActionType, FeatureTarget
+from model.content.improvements import GrantToolProficiency, SkillProficiencyChoice
+from model.ledger.ledger_writer import LedgerWriter
+from model.view import CharacterView
+from model.content.combat_modifiers import Movement
+from model.content.feature_text import Block, Facts, Option, Paragraph, dc_formula
 from core.rules import save_dc
 
 

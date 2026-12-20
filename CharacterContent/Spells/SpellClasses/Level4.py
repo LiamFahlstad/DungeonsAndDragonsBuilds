@@ -1,13 +1,13 @@
-"""Level 4 spells as classes (CharacterContent/Spells/SpellFactory/ClassSpell.py),
+"""Level 4 spells as classes (model/content/class_spell.py),
 which SpellFactory uses instead of their JSON records. Written by
 CharacterContent/Spells/SpellClassConverter.py; edit them by hand from
 then on: each class is its spell's one source."""
 
 from core.definitions import Ability, CharacterClass, Condition, DamageType
-from Model.Content.ActionType import ActionType
-from Model.Content.ClassSpell import ClassSpell, RecordStamp, SpellRules
-from Model.Content.CombatArea import AreaSight, AreaTiming, CombatArea, CombatAreaShape
-from Model.Content.CombatEffect import (
+from model.content.action_type import ActionType
+from model.content.class_spell import ClassSpell, RecordStamp, SpellRules
+from model.content.combat_area import AreaSight, AreaTiming, CombatArea, CombatAreaShape
+from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
@@ -16,12 +16,12 @@ from Model.Content.CombatEffect import (
     TurnEdge,
     TurnOf,
 )
-from Model.Content.CombatModifiers import Movement, Note, Resistance, WhenHit
-from Model.Content.Feature import FeatureTarget
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table
-from Model.Content.SpellEnums import CastingTimeType, DurationType, RangeType, School
-from Model.Content.SpellFields import CastingTime, Components, Duration, Range
-from Model.View import CharacterView
+from model.content.combat_modifiers import Movement, Note, Resistance, WhenHit
+from model.content.feature import FeatureTarget
+from model.content.feature_text import Block, Facts, Option, Paragraph, Table
+from model.content.spell_enums import CastingTimeType, DurationType, RangeType, School
+from model.content.spell_fields import CastingTime, Components, Duration, Range
+from model.view import CharacterView
 
 
 class IceStorm(ClassSpell):

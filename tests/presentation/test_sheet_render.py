@@ -26,8 +26,8 @@ from urllib.parse import urlsplit
 
 import pytest
 
-from Model.Character import Character
-from Model.Content.Feature import Feature
+from model.character import Character
+from model.content.feature import Feature
 from presentation.character_sheet_writers import get_output_folder
 from presentation.feature_cards import feature_label, render_feature_description
 from tests._snapshot_helpers import BUILD_PARAMS, CapturingSheetWriter, build

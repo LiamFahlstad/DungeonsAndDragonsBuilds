@@ -1,6 +1,6 @@
 """Weapon Mastery in a fight (Notes/combat-effects-plan/, step 6.9): a
 weapon's mastery property is a row of its own after the weapon's attack
-("Longsword: Sap", Model/Content/WeaponMasteryEffects.py), applied or asked
+("Longsword: Sap", model/content/weapon_mastery_effects.py), applied or asked
 about as the weapon picked in the Custom Effect dialog hits or misses; and
 the `once` and `by_caster` modifier fields Sap, Vex, Guiding Bolt and Vicious
 Mockery are written with (a badge that counts for one attack roll, and one
@@ -73,7 +73,7 @@ from Combat.Monsters.CR_2.monsters import Ogre
 from Combat.Monsters.CR_5.monsters import HillGiant
 from core.definitions import Ability, Condition, CreatureSize, DamageType
 from core.weapons import WeaponMastery
-from Model.Content.CombatEffect import (
+from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
@@ -81,7 +81,7 @@ from Model.Content.CombatEffect import (
     TurnEdge,
     TurnOf,
 )
-from Model.Content.CombatModifiers import (
+from model.content.combat_modifiers import (
     AttacksAgainst,
     D20Mode,
     D20Test,
@@ -90,8 +90,8 @@ from Model.Content.CombatModifiers import (
     modifier_from_dict,
     modifier_to_dict,
 )
-from Model.Content.CombatTriggers import CombatTrigger, TriggerAim, TriggerEvent
-from Model.Content.WeaponMasteryEffects import (
+from model.content.combat_triggers import CombatTrigger, TriggerAim, TriggerEvent
+from model.content.weapon_mastery_effects import (
     MASTERY_RULES,
     mastery_effects,
     mastery_note,
@@ -253,7 +253,8 @@ def no_modal_dialogs(monkeypatch):
 
 def _is_mastery(name: str) -> bool:
     """A mastery's row ("Longsword: Sap"), not a strike its hit is asked
-    about too (Sneak Attack, Divine Smite: tests/combat/triggers/test_strike_triggers.py)."""
+    about too (Sneak Attack, Divine Smite: tests/combat/triggers/test_strike_triggers.py).
+    """
     return ": " in name
 
 

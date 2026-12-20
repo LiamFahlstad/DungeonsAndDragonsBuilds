@@ -3,13 +3,13 @@ from enum import Enum
 
 from CharacterContent.Spells import SpellClasses as Spells
 from core.definitions import Ability, CreatureSize, DamageType, Sense
-from Model.Content.CombatEffect import CombatEffect
-from Model.Content.Feature import Feature, FeatureUses, RegainedOn, FeatureTarget
-from Model.Content.Improvements import DamageResistance, GrantSense
-from Model.Content.SpellList import SpellClass
-from Model.Ledger.LedgerWriter import LedgerWriter
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Paragraph, Table
+from model.content.combat_effect import CombatEffect
+from model.content.feature import Feature, FeatureUses, RegainedOn, FeatureTarget
+from model.content.improvements import DamageResistance, GrantSense
+from model.content.spell_list import SpellClass
+from model.ledger.ledger_writer import LedgerWriter
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Paragraph, Table
 
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.MEDIUM  # Given by your species

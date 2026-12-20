@@ -42,7 +42,7 @@ from CharacterContent.Features.CharacterFeats import (
 from CharacterContent.Items import Weapons
 from CharacterContent.Species import Halfling
 from core.definitions import Ability, RogueSubclass, Skill
-from Model.AbilityScores import PointBuyAbilityScores
+from model.ability_scores import PointBuyAbilityScores
 from CharacterContent.ToolProficiencies.Proficiencies import ThievesTools
 
 

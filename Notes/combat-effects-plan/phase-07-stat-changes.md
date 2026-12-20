@@ -24,7 +24,7 @@ modifier is gone. The Hit Point maximum is worked out the same way
 (`hit_point_maximum`, R84); only current HP is written, as the badge is
 given and as it ends (7.4).
 
-## Vocabulary (in `Model/Content/CombatModifiers.py`)
+## Vocabulary (in `model/content/combat_modifiers.py`)
 
 | Modifier | Examples | What the simulator does with it |
 |---|---|---|

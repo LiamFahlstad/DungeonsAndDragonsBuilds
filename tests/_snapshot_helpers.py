@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Callable, Optional, TextIO
 
 from core.definitions import Ability, Skill
-from Model.Character import Character
+from model.character import Character
 from RunCharacterCreator import BuildSelector, ExampleSelector
 from presentation.character_sheet_writers import (
     HtmlCharacterSheetWriter,

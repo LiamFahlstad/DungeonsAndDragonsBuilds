@@ -7,10 +7,10 @@ from core.definitions import Condition, CreatureSize, DamageType
 from core.dice import Dice
 from core.wording import and_list
 from core.rules import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
-from Model.Content.CombatEffect import CombatEffect, CombatHitPoints
-from Model.Content.CombatModifiers import D20Mode, D20Test, Modifier, RollMode
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
-from Model.Content.Feature import (
+from model.content.combat_effect import CombatEffect, CombatHitPoints
+from model.content.combat_modifiers import D20Mode, D20Test, Modifier, RollMode
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from model.content.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -18,12 +18,12 @@ from Model.Content.Feature import (
     FeatureUses,
     RegainedOn,
 )
-from Model.Content.FeatureText import Block, Facts, Paragraph
-from Model.Content.Improvements import DamageResistance, GrantToolProficiency
-from Model.Ledger.LedgerWriter import LedgerWriter
-from Model.Records.Tools import ToolProficiency
-from Model.View import CharacterView
-from Model.Content.CombatGates import CreatureType
+from model.content.feature_text import Block, Facts, Paragraph
+from model.content.improvements import DamageResistance, GrantToolProficiency
+from model.ledger.ledger_writer import LedgerWriter
+from model.records.tools import ToolProficiency
+from model.view import CharacterView
+from model.content.combat_gates import CreatureType
 
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.SMALL  # Given by your species (Gnome and Mechagnome)

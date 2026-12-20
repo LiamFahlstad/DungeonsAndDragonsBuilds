@@ -555,7 +555,7 @@ there today (2026-11-23):
     the registry of campaigns).
   - `Combat/Rules.py` sounds like `core/rules.py` (the rules constants
     CLAUDE.md means), and `Combat/Combatants.py` has the name of
-    `Model/Creatures/Combatants.py`.
+    `model/creatures/combatants.py`.
   - `CombatUIQt/rest.py` and `CombatUIQt/rests_mixin.py` sit beside
     `Fight/rests.py`.
 - **Runtime code in `Tools/`.** `Tools/monster_effect_text.py` reads a
@@ -806,18 +806,18 @@ ratchets like 10.0's:
 - `Combat/Effects/` holds the *lasting* effects on a combatant: badges,
   their modifiers and their triggers (its `__init__.py` says so).
   Everywhere else "combat effects" means what using a spell or feature
-  does: `Model/Content/CombatEffect.py`, every `combat_effects()` method,
+  does: `model/content/combat_effect.py`, every `combat_effects()` method,
   the `combat-effects` skill, and the effects plan's own title. Q17:
   rename it `Combat/LastingEffects/` (85 importing files, one commit), and
   `Arena/lasting.py` (areas that stay on the map) to
   `Arena/lasting_areas.py`, so "lasting" always says what lasts. It waits
   until no effects-plan step has those files open, like 9a's splits.
-- `Model/Content/Summons.py` (`SummonSpec`, what a feature summons) is the
+- `model/content/summons.py` (`SummonSpec`, what a feature summons) is the
   third module called Summons, beside the `Combat/Summons.py` that 10b
-  merges and `Fight/summons.py`. `Model/`'s modules are PascalCase and
+  merges and `Fight/summons.py`. `model/`'s modules are PascalCase and
   named after their main class (`CombatEffect.py`, `Weapon.py`), so it
-  becomes `Model/Content/SummonSpec.py` (21 importing files). The rest of
-  `Model/Content/` is the character engine's layout and stays (Q19).
+  becomes `model/content/SummonSpec.py` (21 importing files). The rest of
+  `model/content/` is the character engine's layout and stays (Q19).
 
 **12c. One name for the Use / Cast dialog** (Q16, one commit). The GM sees
 "Use / Cast": the button, the card's menu entry, the window title and
@@ -1057,10 +1057,10 @@ when" commands still run, plus the moved scraper and report script start.
   says, with the GM moving the three campaigns' folders by hand (back them
   up first). No code that reads the old name, since the logs live on one
   machine.
-- **Q19. `Model/Content/`'s combat vocabulary.** 11 of its 20 modules are
+- **Q19. `model/content/`'s combat vocabulary.** 11 of its 20 modules are
   what content uses to describe a fight (`CombatEffect`, `CombatArea`,
   `CombatModifiers`, `CombatTriggers`, `StandardActions`, `Summons`, ...).
-  A `Model/Content/Combat/` subpackage? *Suggestion:* no. Hundreds of
+  A `model/content/Combat/` subpackage? *Suggestion:* no. Hundreds of
   content files import them by their path, the character engine's layout
   is outside this plan, and their names already say "Combat". Only the
   clashing `Summons.py` is renamed (12b).
@@ -1899,7 +1899,7 @@ when" commands still run, plus the moved scraper and report script start.
 - **R37 (step 12 added, 2026-11-24).** The user asked for still more
   file, folder and name clean-up, to follow everything else in the plan.
   A survey of every module's name against its docstring and contents, of
-  names shared across `Combat/`, `Model/` and `tests/` (folding case,
+  names shared across `Combat/`, `model/` and `tests/` (folding case,
   `_` and a plural `s`), and of the words the UI, code and prose use for
   one thing found what step 12 lists, and Q16-Q19. Not taken up:
   `Arena/arena.py` inside `Arena/` (a package's main class in a module of

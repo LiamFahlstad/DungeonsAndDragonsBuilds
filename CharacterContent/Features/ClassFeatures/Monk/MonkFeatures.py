@@ -1,6 +1,6 @@
 from core.definitions import Die
 import core.definitions as Definitions
-from Model.Content.Feature import (
+from model.content.feature import (
     Feature,
     FeatureActivation,
     FeatureTarget,
@@ -11,7 +11,7 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Model.Content.Improvements import (
+from model.content.improvements import (
     AbilityScoreBonus,
     MultiAbilityArmorClass,
     SavingThrowProficiency,
@@ -25,11 +25,18 @@ from core.definitions import (
 )
 from core.dice import Dice
 from core.rules import levels_gained
-from Model.View import CharacterView
-from Model.Ledger.LedgerWriter import LedgerWriter
+from model.view import CharacterView
+from model.ledger.ledger_writer import LedgerWriter
 from core.rules import MAX_LEVEL
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table, dc_formula
-from Model.Content.CombatEffect import (
+from model.content.feature_text import (
+    Block,
+    Facts,
+    Option,
+    Paragraph,
+    Table,
+    dc_formula,
+)
+from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
@@ -40,16 +47,16 @@ from Model.Content.CombatEffect import (
     TurnEdge,
     TurnOf,
 )
-from Model.Content.CombatModifiers import (
+from model.content.combat_modifiers import (
     AttackKind,
     AttacksAgainst,
     Modifier,
     RollMode,
     Speed,
 )
-from Model.Content.CombatModifiers import Evasion as EvasionModifier
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
-from Model.Content.StandardActions import (
+from model.content.combat_modifiers import Evasion as EvasionModifier
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from model.content.standard_actions import (
     dash_condition,
     disengage_condition,
     dodge_condition,
@@ -358,7 +365,7 @@ class PatientDefense(Feature):
         temp_hp = None
         if monk_level >= 10:
             temp_hp = CombatHitPoints(MARTIAL_ARTS_DIE.at(character) * 2)
-        # The Dodge and Disengage actions' own badges (StandardActions.py);
+        # The Dodge and Disengage actions' own badges (standard_actions.py);
         # Dodge first, as the form gives both its duration.
         return [
             CombatEffect(
@@ -420,7 +427,7 @@ class StepOfTheWind(Feature):
                 " you until the end of your turn, without provoking Opportunity"
                 " Attacks."
             )
-        # The Dash and Disengage actions' own badges (StandardActions.py).
+        # The Dash and Disengage actions' own badges (standard_actions.py).
         return [
             CombatEffect(
                 name="Step of the Wind: Dash",

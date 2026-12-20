@@ -1,5 +1,5 @@
 """Gates on who an effect works on and on a target's save (Notes/combat-
-effects-plan/, step 9.10): CombatEffect.gates (Model/Content/CombatGates.py),
+effects-plan/, step 9.10): CombatEffect.gates (model/content/combat_gates.py),
 settled for each target where the simulator rolls the save
 (Combat/Fight/gates.py).
 
@@ -47,9 +47,9 @@ from Combat.Fight.picker.spell_rows import spell_options
 from Combat.Fight.gates import creature_type_of, gated_save, unaffected_text
 from Combat.Fight.saves import CustomEffect, roll_save, save_against, save_reminder
 from core.definitions import Ability, CharacterClass, Condition, CreatureSize
-from Model.Creatures.Combatants import MonsterType
-from Model.Content.CombatEffect import CombatEffect, EffectRoll
-from Model.Content.CombatGates import (
+from model.creatures.combatants import MonsterType
+from model.content.combat_effect import CombatEffect, EffectRoll
+from model.content.combat_gates import (
     CombatGates,
     CreatureType,
     GateSide,

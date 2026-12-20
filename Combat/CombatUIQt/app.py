@@ -16,7 +16,7 @@ from Combat.Fight.new_combatant import (
     combatant_from_stat_block,
 )
 from Combat.Encounters.scenario import CombatScenario
-from Model.Creatures.Combatants import BasicCombatantData, Visibility
+from model.creatures.combatants import BasicCombatantData, Visibility
 from utils.qt_messages import install_qt_message_handler
 
 from .arena_mixin import ArenaMixin
@@ -37,7 +37,7 @@ from .rolls_mixin import RollsMixin
 from .settings import ARENA_VIEW_KEY, CombatSettings, open_settings_store
 from .spells_mixin import SpellsMixin
 from Combat.Fight.stats import _default_stats
-from Model.Content.CombatEffect import EffectRoll
+from model.content.combat_effect import EffectRoll
 from Combat.Fight.saves import DEFAULT_ATTACK_BONUS, DEFAULT_SAVE_DC
 from .styles import QSS
 from .summons_mixin import SummonsMixin

@@ -10,12 +10,12 @@ from core.definitions import (
     DiceRollCondition,
 )
 from core.spellcasting_rules import CasterType
-from Model.Ledger.ArmorClass import ArmorClass, ArmorClassFormula
-from Model.ClassLevels import ClassLevels
-from Model.Ledger.Ledger import Ledger
-from Model.Ledger.Initiative import Initiative
-from Model.Ledger.SavingThrows import SavingThrows
-from Model.Ledger.Spellcasting import Spellcasting
+from model.ledger.armor_class import ArmorClass, ArmorClassFormula
+from model.class_levels import ClassLevels
+from model.ledger.ledger import Ledger
+from model.ledger.initiative import Initiative
+from model.ledger.saving_throws import SavingThrows
+from model.ledger.spellcasting import Spellcasting
 from tests._fake_view import FakeView
 
 ADV = DiceRollCondition.ADVANTAGE

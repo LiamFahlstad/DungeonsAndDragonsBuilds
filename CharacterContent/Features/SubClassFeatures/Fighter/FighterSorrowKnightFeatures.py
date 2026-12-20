@@ -1,6 +1,6 @@
 from core.definitions import Ability, CharacterClass, DamageType, Sense
 from core.rules import MAX_ABILITY_MODIFIER, levels_gained
-from Model.Content.Feature import (
+from model.content.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -11,7 +11,7 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Model.Content.FeatureText import (
+from model.content.feature_text import (
     Block,
     Facts,
     Option,
@@ -19,9 +19,9 @@ from Model.Content.FeatureText import (
     Table,
     dc_formula,
 )
-from Model.Content.Improvements import DamageResistance, GrantOrExtendSense
-from Model.Ledger.LedgerWriter import LedgerWriter
-from Model.View import CharacterView
+from model.content.improvements import DamageResistance, GrantOrExtendSense
+from model.ledger.ledger_writer import LedgerWriter
+from model.view import CharacterView
 from core.rules import save_dc
 
 # The Despairing Strike Dice table: (Fighter level, die size, number of dice).

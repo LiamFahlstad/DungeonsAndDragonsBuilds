@@ -55,9 +55,9 @@ from Combat.Arena.reach import MELEE_REACH_FT, REACH_WEAPON_FT
 from Combat.Arena.senses import sees
 from Combat.Effects.sight import NO_SIGHT, Sight
 from core.weapons import WeaponProperty
-from Model.Content.CombatModifiers import D20Mode, D20Test, Modifier, RollMode
-from Model.Content.Weapon import AbstractWeapon
-from Model.Creatures.MonsterAbilities import AttackDistances
+from model.content.combat_modifiers import D20Mode, D20Test, Modifier, RollMode
+from model.content.weapon import AbstractWeapon
+from model.creatures.monster_abilities import AttackDistances
 
 # "Ranged Attacks in Close Combat": an enemy within 5 feet.
 CLOSE_COMBAT_FT = 5

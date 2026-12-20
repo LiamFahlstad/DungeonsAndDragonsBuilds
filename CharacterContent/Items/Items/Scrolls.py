@@ -1,7 +1,7 @@
 import CharacterContent.Spells.SpellFactory  # noqa: F401  installs the spell catalog
-from Model.Content.SpellList import SpellClass
+from model.content.spell_list import SpellClass
 
-from Model.Content.Item import Item, ItemCategory, ItemRarity
+from model.content.item import Item, ItemCategory, ItemRarity
 
 
 class SpellScroll(Item):

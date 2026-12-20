@@ -45,7 +45,7 @@ from CharacterContent.Features.SubClassFeatures.Fighter import (
 )
 from CharacterContent.Items import Armor, Weapons
 from CharacterContent.Species import Human
-from Model.AbilityScores import StandardArrayAbilityScores
+from model.ability_scores import StandardArrayAbilityScores
 from CharacterContent.Spells import SpellClasses as Spells
 
 

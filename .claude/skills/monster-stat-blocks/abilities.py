@@ -1,4 +1,4 @@
-"""Print the structured MonsterAbility subclasses, read live from the Model/Creatures/MonsterAbilities package.
+"""Print the structured MonsterAbility subclasses, read live from the model/creatures/monster_abilities package.
 
 Usage (from the repo root):
     python .claude/skills/monster-stat-blocks/abilities.py                # every subclass
@@ -22,28 +22,36 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
 from core.definitions import DamageType  # noqa: E402
-from Model.Content.CombatEffect import CombatDamage  # noqa: E402
-from Model.Creatures import MonsterAbilities  # noqa: E402
+from model.content.combat_effect import CombatDamage  # noqa: E402
+from model.creatures import monster_abilities  # noqa: E402
+from model.creatures.monster_abilities import (  # noqa: E402
+    actions,
+    attacks,
+    base,
+    saving_throws,
+    species_traits,
+    traits,
+)
 
-Base = MonsterAbilities.MonsterAbility
+Base = monster_abilities.MonsterAbility
 
 # A value for each required field that isn't a string, to build the example.
 SAMPLES = {"damage": (CombatDamage("1d8 + 3", DamageType.SLASHING),)}
 
 
 # The package's modules in reading order: the classes are listed module by module.
-MODULE_ORDER = ["Base", "Attacks", "SavingThrows", "Traits", "Actions", "SpeciesTraits"]
+MODULE_ORDER = [m.__name__ for m in (base, attacks, saving_throws, traits, actions, species_traits)]
 
 
 def subclasses() -> list[type]:
     found = [
         obj
-        for _, obj in inspect.getmembers(MonsterAbilities, inspect.isclass)
-        if issubclass(obj, Base) and obj is not Base and obj.__module__.startswith(MonsterAbilities.__name__ + ".")
+        for _, obj in inspect.getmembers(monster_abilities, inspect.isclass)
+        if issubclass(obj, Base) and obj is not Base and obj.__module__.startswith(monster_abilities.__name__ + ".")
     ]
     return sorted(
         found,
-        key=lambda cls: (MODULE_ORDER.index(cls.__module__.rsplit(".", 1)[-1]), inspect.getsourcelines(cls)[1]),
+        key=lambda cls: (MODULE_ORDER.index(cls.__module__), inspect.getsourcelines(cls)[1]),
     )
 
 

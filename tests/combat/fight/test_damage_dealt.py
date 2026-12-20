@@ -18,7 +18,7 @@ from Combat.Fight.logger import RecordingLogger
 from Combat.Fight.step import Step
 from Combat.Effects.sides import SUMMON_OF_KEY
 from Combat.Fight.summoning import ON_ZERO_HP_KEY
-from Model.Content.Summons import OnZeroHp
+from model.content.summons import OnZeroHp
 
 
 def _creature(name: str, *conditions: str, hp: int = 20, **keys) -> dict:

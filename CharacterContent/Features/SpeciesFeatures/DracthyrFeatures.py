@@ -1,10 +1,10 @@
 import attr
 
 from core.definitions import CreatureSize, Sense
-from Model.Content.CombatEffect import CombatCondition, CombatEffect
-from Model.Content.CombatGates import CreatureType
-from Model.Content.CombatModifiers import Movement
-from Model.Content.Feature import (
+from model.content.combat_effect import CombatCondition, CombatEffect
+from model.content.combat_gates import CreatureType
+from model.content.combat_modifiers import Movement
+from model.content.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -14,11 +14,11 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Model.Content.Improvements import GrantSense
-from Model.Ledger.LedgerWriter import LedgerWriter
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Paragraph
-from Model.Content.UnarmedStrikeEffects import (
+from model.content.improvements import GrantSense
+from model.ledger.ledger_writer import LedgerWriter
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Paragraph
+from model.content.unarmed_strike_effects import (
     SHOVE_PRONE,
     SHOVE_PUSH,
     unarmed_strike_rows,
@@ -111,7 +111,7 @@ class NaturalWeaponry(Feature):
         return FeatureTarget.CREATURE
 
     def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
-        # The Unarmed Strike's Shove (UnarmedStrikeEffects.py), push or
+        # The Unarmed Strike's Shove (unarmed_strike_effects.py), push or
         # Prone, as this feature's Bonus Action.
         dc = character.unarmed_strike_dc()
         if dc is None:  # a sheet without an Unarmed Strike has no Shove

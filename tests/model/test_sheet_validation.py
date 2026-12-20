@@ -8,7 +8,7 @@ import pytest
 
 from Builds.Tests.SpellSlotTestWizard5 import SpellSlotTestWizard5CharacterBuilder
 from CharacterContent.Items import Armor, Items
-from Model.Character import Character
+from model.character import Character
 
 
 @pytest.fixture

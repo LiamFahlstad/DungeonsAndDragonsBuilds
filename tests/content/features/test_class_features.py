@@ -14,7 +14,7 @@ from CharacterContent.Features.ClassFeatures.Cleric import ClericFeatures
 from CharacterContent.Features.ClassFeatures.Monk import MonkFeatures
 from CharacterContent.Features.ClassFeatures.Paladin import PaladinFeatures
 from CharacterContent.Features.ClassFeatures.Ranger import RangerFeatures
-from Model.Content.Improvements import SkillProficiency
+from model.content.improvements import SkillProficiency
 from CharacterContent.Items import Armor
 from core.definitions import (
     Ability,
@@ -24,7 +24,7 @@ from core.definitions import (
     Skill,
 )
 from RunCharacterCreator import BuildSelector
-from Model.Character import Character
+from model.character import Character
 from CharacterContent.Spells import SpellClasses as Spells
 
 

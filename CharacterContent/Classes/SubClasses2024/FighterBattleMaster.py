@@ -7,13 +7,13 @@ from CharacterContent.Classes.BaseClasses.FighterBase import (
     FighterMulticlassBuilder,
     FighterCustomStarterClassArgs,
 )
-from Model.Grants import Grants
+from model.grants import Grants
 from core.definitions import FighterSubclass, Skill
 from CharacterContent.Features.CombatFeatures import Maneuvers
 from CharacterContent.Features.SubClassFeatures.Fighter import (
     FighterBattleMasterFeatures,
 )
-from Model.Content.SpellList import SpellPick
+from model.content.spell_list import SpellPick
 
 
 @attr.dataclass

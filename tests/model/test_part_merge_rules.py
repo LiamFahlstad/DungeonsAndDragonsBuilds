@@ -28,25 +28,25 @@ from core.definitions import (
     Skill,
 )
 from core.spellcasting_rules import CasterType
-from Model.Ledger.AbilityRequirements import AbilityRequirements
-from Model.Ledger.AbilityIncreases import AbilityIncreases
-from Model.Ledger.ArmorClass import ArmorClass, ArmorClassFormula
-from Model.Ledger.Bonuses import Bonuses
-from Model.Ledger.CarryingCapacity import CarryingCapacity
-from Model.ClassLevels import ClassLevels
-from Model.Ledger.Defenses import Defenses
-from Model.Ledger.EquipmentTraining import EquipmentTraining
-from Model.Ledger.Initiative import Initiative
-from Model.Ledger.Languages import Languages
-from Model.Ledger.SavingThrows import SavingThrows
-from Model.Ledger.Senses import Senses
-from Model.Ledger.Skills import Skills
-from Model.Ledger.Speed import Speed
-from Model.Ledger.Spellcasting import Spellcasting
-from Model.Ledger.WeaponBonuses import WeaponBonus, WeaponBonuses
-from Model.Ledger.WornArmor import WornArmor
+from model.ledger.ability_requirements import AbilityRequirements
+from model.ledger.ability_increases import AbilityIncreases
+from model.ledger.armor_class import ArmorClass, ArmorClassFormula
+from model.ledger.bonuses import Bonuses
+from model.ledger.carrying_capacity import CarryingCapacity
+from model.class_levels import ClassLevels
+from model.ledger.defenses import Defenses
+from model.ledger.equipment_training import EquipmentTraining
+from model.ledger.initiative import Initiative
+from model.ledger.languages import Languages
+from model.ledger.saving_throws import SavingThrows
+from model.ledger.senses import Senses
+from model.ledger.skills import Skills
+from model.ledger.speed import Speed
+from model.ledger.spellcasting import Spellcasting
+from model.ledger.weapon_bonuses import WeaponBonus, WeaponBonuses
+from model.ledger.worn_armor import WornArmor
 from tests._fake_view import FakeView
-from Model.Records.SourcedValue import SourcedValue
+from model.records.sourced_value import SourcedValue
 
 # Formulas are resolved against a character; these ignore it.
 VIEW: Any = object()

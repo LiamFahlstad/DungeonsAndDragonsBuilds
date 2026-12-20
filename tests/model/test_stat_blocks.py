@@ -12,17 +12,17 @@ from core.definitions import (
     CharacterClass,
     DiceRollCondition,
 )
-from Model.Ledger.AbilityIncreases import AbilityIncreases
-from Model.AbilityScores import (
+from model.ledger.ability_increases import AbilityIncreases
+from model.ability_scores import (
     AbilityScores,
     StandardArrayAbilityScores,
     PointBuyAbilityScores,
 )
-from Model.Ledger.ArmorClass import UNARMORED_ARMOR_CLASS, ArmorClassFormula
-from Model.ClassLevels import ClassLevels
-from Model.Ledger.HitPoints import HitPoints
+from model.ledger.armor_class import UNARMORED_ARMOR_CLASS, ArmorClassFormula
+from model.class_levels import ClassLevels
+from model.ledger.hit_points import HitPoints
 from tests._fake_view import FakeView
-from Model.Records.SourcedValue import SourcedValue
+from model.records.sourced_value import SourcedValue
 
 
 class TestAbilityScores:

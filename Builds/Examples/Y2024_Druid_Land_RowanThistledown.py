@@ -58,7 +58,7 @@ from CharacterContent.Features.ClassFeatures.Druid import DruidFeatures
 from CharacterContent.Items import Armor
 from CharacterContent.Items import Items
 from CharacterContent.Species import Human
-from Model.AbilityScores import AbilityScores
+from model.ability_scores import AbilityScores
 from CharacterContent.ToolProficiencies.Proficiencies import HerbalismKit
 from CharacterContent.Spells import SpellClasses as Spells
 

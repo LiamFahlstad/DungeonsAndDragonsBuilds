@@ -1,5 +1,5 @@
 from core.definitions import Ability, Condition
-from Model.Content.Feature import (
+from model.content.feature import (
     RegainedOn,
     ActionType,
     Feature,
@@ -9,10 +9,17 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Model.Content.Improvements import ConditionImmunity, SavingThrowBonus
-from Model.View import CharacterView
-from Model.Ledger.LedgerWriter import LedgerWriter
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table, dc_formula
+from model.content.improvements import ConditionImmunity, SavingThrowBonus
+from model.view import CharacterView
+from model.ledger.ledger_writer import LedgerWriter
+from model.content.feature_text import (
+    Block,
+    Facts,
+    Option,
+    Paragraph,
+    Table,
+    dc_formula,
+)
 
 
 class HollowWardenSpells(Feature):

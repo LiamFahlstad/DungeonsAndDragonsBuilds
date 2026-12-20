@@ -1,11 +1,11 @@
 """SpellFactory (a spell from its name: its class, or a scraped record not
-converted yet) and DataSpell. The spell base types live in Model/Content
+converted yet) and DataSpell. The spell base types live in model/content
 (Spell, ClassSpell, SpellFields, SpellEnums); they're re-exported here for
 the callers that import them from the factory."""
 
-from Model.Content.ClassSpell import ClassSpell, RecordStamp, SpellRules, UnknownSpell
-from Model.Content.Spell import Spell
-from Model.Content.SpellEnums import CastingTimeType, School
+from model.content.class_spell import ClassSpell, RecordStamp, SpellRules, UnknownSpell
+from model.content.spell import Spell
+from model.content.spell_enums import CastingTimeType, School
 
 from .DataSpell import DataSpell
 from .Factory import SpellFactory

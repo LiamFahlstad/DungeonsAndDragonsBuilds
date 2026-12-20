@@ -32,7 +32,7 @@ flag it before anything ran.
 **Principle.** It's already written down in
 [engine-simplification-plan.md](engine-simplification-plan.md) ("No
 reflection in program logic. No `getattr`/`hasattr` on our own types"), and
-that plan applied it to `Model/Character.py`, the builders and the tool
+that plan applied it to `model/character.py`, the builders and the tool
 proficiencies. This plan applies it to the rest, mostly `Combat/`:
 
 - **An attribute every object of a type has is declared on the type** (with a
@@ -56,7 +56,7 @@ inside the dict get one type each.
 
 ## Inventory (2026-12-02)
 
-Under `Combat/`, `Model/`, `presentation/`, `CharacterContent/`, `core/`,
+Under `Combat/`, `model/`, `presentation/`, `CharacterContent/`, `core/`,
 `utils/` and `Builds/` (tests not counted): **74** `getattr` with a literal
 name and a default, **8** `hasattr` with a literal name, **59** `getattr` with
 a computed name, and **4** `setattr`. The literal probes are the fragile ones.
@@ -66,13 +66,13 @@ The most-probed names are `value` (11), `name` (8), `is_unarmed_strike` (5),
 
 | Group | Smell | Where (examples) | Root cause | Fix |
 |---|---|---|---|---|
-| **A. Already declared** | Probing a member the type already has | `attack_action.py:35` `attacks_per_attack_action`, `:66` `gives_actions`; `auras.py:72` `aura`; `always_on.py:78` `combat_modifiers` (all on `Feature`, [Feature.py:321-475](../Model/Content/Feature.py)); `weapon_rows.py:40,88,98,182`, `effect_options.py:1088`, `arena.py:693,765`, `ranges.py:115-117` (`is_unarmed_strike`, `mastery`, `properties`, `name`, `traits`, all on `AbstractWeapon`); `CombatTriggers.py:312,315,338` (`trigger`, `conditions` on `CombatEffect`); `badge_text.py:70` `hasattr(feature, "get_description")` | Parameters without a type hint, so the author couldn't tell the member is always there | Annotate, then read it plainly (Phase 1) |
+| **A. Already declared** | Probing a member the type already has | `attack_action.py:35` `attacks_per_attack_action`, `:66` `gives_actions`; `auras.py:72` `aura`; `always_on.py:78` `combat_modifiers` (all on `Feature`, [Feature.py:321-475](../model/content/feature.py)); `weapon_rows.py:40,88,98,182`, `effect_options.py:1088`, `arena.py:693,765`, `ranges.py:115-117` (`is_unarmed_strike`, `mastery`, `properties`, `name`, `traits`, all on `AbstractWeapon`); `CombatTriggers.py:312,315,338` (`trigger`, `conditions` on `CombatEffect`); `badge_text.py:70` `hasattr(feature, "get_description")` | Parameters without a type hint, so the author couldn't tell the member is always there | Annotate, then read it plainly (Phase 1) |
 | | Declared on one subclass only | `gates.py:41` `creature_type` (set on a few summon features, e.g. `PaladinEbonBladeFeatures.py:30`); `GeneralFeats.py:692` `character.weapons` (not on the `CharacterView` Protocol); `EncounterDifficulty.py:263` `cr` (only on `ExtendedCombatantData`) | The base type or Protocol doesn't say it | Declare it on the base with a default, or `isinstance` (Phase 1) |
 | | Created later in a mixin | `arena_mixin.py:969,987` `_view_stack`; `window_mixin.py:184` `_status_label`; `dialogs_mixin.py:1241,1341` `hasattr(self, "_rules_cache")`; `spells_mixin.py:189` `_spells_cache` | Set on first use, so earlier code has to ask whether it exists yet | `= None` in the window's `__init__`, or `functools.cached_property` for the caches (Phase 1) |
 | | Sheet or stat block | `always_on.py:62` `getattr(sheet, "iter_features_with_extensions", None)` | `"_stat_block"` holds a `Character` for a player and a stat block for a monster | `isinstance(sheet, Character)` (Phase 1) |
-| **B. Some members of a union** | `Modifier` (26 attrs classes, [CombatModifiers.py:729](../Model/Content/CombatModifiers.py)) | `CombatModifiers.py:95-96`, `modifiers.py:283-296` (`within_ft`, `farther_than_ft`, which only `AttacksAgainst` and `CriticalHitsAgainst` have); `modifiers.py:379` `mode`; `modifiers.py:505` `when`; `auras.py:56` `amount`; `always_on.py:89` `unless_conditions` | The union has no names for "a modifier that asks a distance / has a `when` / has an amount" | Named capability tuples (Phase 2) |
+| **B. Some members of a union** | `Modifier` (26 attrs classes, [CombatModifiers.py:729](../model/content/combat_modifiers.py)) | `CombatModifiers.py:95-96`, `modifiers.py:283-296` (`within_ft`, `farther_than_ft`, which only `AttacksAgainst` and `CriticalHitsAgainst` have); `modifiers.py:379` `mode`; `modifiers.py:505` `when`; `auras.py:56` `amount`; `always_on.py:89` `unless_conditions` | The union has no names for "a modifier that asks a distance / has a `when` / has an amount" | Named capability tuples (Phase 2) |
 | | Other unions | `triggers.py:463,543` `outcome.hits`; `attacks.py:193` `reduction.halves` (an `int` or a reduction); `picked.py:70-126` `answers: object` (`weapon`, `row`, `attacker`, `critical`); `effect_options.py:1756` `spell.description` | A parameter typed `object` or left bare | The real type, or one type where both are passed today (Phase 2) |
-| **C. Object or log dict** | Every reader handles both shapes | `MonsterAbilities.py:80-135` (`ability_field`, `_get`, `stated_reach_and_range`); `dialogs_mixin.py:170` `_ability_field`; `monster_actions.py:145,253`; `summons.py:281`; `damage.py:44`; `MonsterStatText.py:107`; `always_on.py:53`, `auras.py:109`, `speeds.py:71`, `arena_mixin.py:1995` (`t.get("name") if isinstance(t, dict) else getattr(t, "name", "")`). There are 55 `isinstance(x, dict)` checks across `Combat/` and `Model/` | A saved log writes a `MonsterAbility` as a dict ([EncounterLogs.py:118](../Combat/EncounterLogs.py) `_encode`), and nothing reads it back into an object. `MonsterAbility` has no `from_dict` (`CombatEffect`, `CombatArea` and `CombatGates` do) | Decode as the log loads; then one shape everywhere (Phase 4) |
+| **C. Object or log dict** | Every reader handles both shapes | `MonsterAbilities.py:80-135` (`ability_field`, `_get`, `stated_reach_and_range`); `dialogs_mixin.py:170` `_ability_field`; `monster_actions.py:145,253`; `summons.py:281`; `damage.py:44`; `MonsterStatText.py:107`; `always_on.py:53`, `auras.py:109`, `speeds.py:71`, `arena_mixin.py:1995` (`t.get("name") if isinstance(t, dict) else getattr(t, "name", "")`). There are 55 `isinstance(x, dict)` checks across `Combat/` and `model/` | A saved log writes a `MonsterAbility` as a dict ([EncounterLogs.py:118](../Combat/EncounterLogs.py) `_encode`), and nothing reads it back into an object. `MonsterAbility` has no `from_dict` (`CombatEffect`, `CombatArea` and `CombatGates` do) | Decode as the log loads; then one shape everywhere (Phase 4) |
 | **D. Enum or its text** | `getattr(x, "value", x)` / `hasattr(x, "value")` | `gates.py:48`, `saves.py:627`, `WildShape.py:150`, `PlayerCombatant.py:130`, `GeneralFeats.py:630` (Fey Touched), `OriginFeats.py:415` (Magic Initiate), `CombatGates.py:243`, `dialogs_mixin.py:63` `_display`, `cards_mixin.py:701`, `damage.py:41`, `CreatureStatBlocks.py:110` | A value that's an enum when built is its string after a log reload ([combatant.py](../Combat/Fight/combatant.py) docstring says so), and some content fields accept either. 67 enums are `(str, Enum)`, whose `str()` isn't the value, so callers reach for `.value` | Convert where it enters; one display helper (Phase 3) |
 | **E. Field names as strings** | `for name in ("within_ft", "farther_than_ft"): getattr(self, name)` | `CombatArea.py:141-176`, `CombatEffect.py:307,433,746`, `CombatGates.py:101`, `CombatModifiers.py:432-473`, `CombatTriggers.py:197,239`, `CombatAdjustments.py:260`, `Combatants.py:246` (`setattr`) | `__attrs_post_init__` validators that loop over hand-written name tuples | attrs `validator=` on the field (Phase 6, optional). These are the least risky: without a default they raise on a rename |
 | **F. Duck typing over content** | `Ui.py:422-475` `_describe_instance`: `get_description`, `description`, `description_text`, `stats().properties`, `stats().mastery`, each in `try/except Exception` | One function for feats, items, weapons and spells, which share no interface | A `describe()` per content kind, dispatched by `isinstance` (Phase 5) |
@@ -117,7 +117,7 @@ No new types. Only annotations and plain reads.
   `name` and `traits` plainly. If a caller passes a monster's attack or a
   dict, it gets its own function instead of a probe.
 - **1.4 `CharacterView.weapons`.** Add `weapons` to the `CharacterView`
-  Protocol ([Model/View.py:26](../Model/View.py)), so Grappler's
+  Protocol ([model/view.py:26](../model/view.py)), so Grappler's
   `combat_effects` (`GeneralFeats.py:692`) reads `character.weapons` and
   `weapon.is_unarmed_strike`.
 - **1.5 Combat effects.** `_when_problems` and `trigger_problems`
@@ -146,7 +146,7 @@ errors, and a few old ones may be gone.
 
 ## Phase 2: named capabilities for unions
 
-- **2.1 Modifier capabilities.** In `Model/Content/CombatModifiers.py`, next
+- **2.1 Modifier capabilities.** In `model/content/combat_modifiers.py`, next
   to the `Modifier` union, add tuples that name what a group of modifiers
   shares, for example:
   - `DISTANCE_MODIFIERS = (AttacksAgainst, CriticalHitsAgainst)`, which have
@@ -222,7 +222,7 @@ checks.
 
 - **4.1 The codec.** `MonsterAbility.to_dict()` and
   `MonsterAbility.from_dict(data)` (a classmethod) in
-  [MonsterAbilities.py](../Model/Creatures/MonsterAbilities.py), following
+  [MonsterAbilities.py](../model/creatures/monster_abilities.py), following
   the pattern of `CombatEffect.to_dict`/`from_dict`. `to_dict` writes a
   `type` key naming the subclass (`MeleeAttack`, `SavingThrowEffect`, ...),
   so the structured fields come back. `EncounterLogs._encode` calls
@@ -388,7 +388,7 @@ except where a revision says otherwise.
   (2026-12-05: "yes").
 - **Q5. Content asks for the unarmed strike's DC, not the weapon (1.4).**
   The suggested `unarmed_strike() -> AbstractWeapon | None` returns a part,
-  which the view forbids, and `Model/View.py` can't import `AbstractWeapon`
+  which the view forbids, and `model/view.py` can't import `AbstractWeapon`
   without an import cycle (`Weapon.py` imports the view). So the answer is
   `CharacterView.unarmed_strike_dc() -> int | None`, the one number
   Grappler needs. See R5.
@@ -558,7 +558,7 @@ except where a revision says otherwise.
   before, 16 now (9 phase 4, 6 phase 5, 1 stays). Phases 1 and 2 are done.
   - *1.4 (Q5, revised):* `CharacterView.unarmed_strike_dc()`, which
     `Character` answers from its Unarmed Strike (`None` without one).
-    `Model/Content/UnarmedStrikeEffects.py` has `unarmed_strike_dc(weapon,
+    `model/content/unarmed_strike_effects.py` has `unarmed_strike_dc(weapon,
     character)`, which both use, and `unarmed_strike_rows(dc)`, the rows
     for a known DC. `unarmed_strike_effects(weapon, character)` is the two
     together, for the weapon row's picker. Grappler reads
@@ -582,7 +582,7 @@ except where a revision says otherwise.
     `test_combat_ui_structure.py`, `test_picker_rows.py` (no golden change),
     the aura, always-on, attack-action, Grappler, hit and strike trigger
     tests, and every arena test: all pass. Pyright on `Combat/`,
-    `CharacterContent/` and `Model/`: 0 errors. DI-133's 3 are gone.
+    `CharacterContent/` and `model/`: 0 errors. DI-133's 3 are gone.
   - *Next:* Phase 4 (Q4 open).
 
 - **R6. Phase 4 (2026-12-04).** A stat block's abilities and damage
@@ -649,7 +649,7 @@ except where a revision says otherwise.
   - *Checks:* full suite 12,971 passed; the 41 failures were those combatant
     goldens, regenerated and passing. No known failure is left
     (DI-127/131/134 no longer fail). Pyright: 0 errors in `Combat/`,
-    `Model/` and `CharacterContent/`, and `tests/` has HEAD's 234.
+    `model/` and `CharacterContent/`, and `tests/` has HEAD's 234.
   - *Review (code-reviewer):* no bugs. It round-tripped all 554 catalog
     and content stat blocks (2,398 abilities) through the new format and
     the old (no `type`) with equal objects and picker rows, and found the
@@ -693,7 +693,7 @@ except where a revision says otherwise.
     reads its character, one that needs a chosen one, a weapon, a magic
     weapon, a fighting style, a tool), `tests/creator/test_roundtrip.py`,
     `test_character_model.py`, `test_contracts.py`, the guard test: pass.
-    Pyright: 0 errors in `Builds/` and `Model/`. The creator's screenshots
+    Pyright: 0 errors in `Builds/` and `model/`. The creator's screenshots
     (run-apps skill, Edmund) draw as before.
 
 ## Discovered issues

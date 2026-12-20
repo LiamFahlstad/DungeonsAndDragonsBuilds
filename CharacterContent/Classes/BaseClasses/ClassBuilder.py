@@ -4,19 +4,19 @@ from typing import Optional
 import attr
 
 import core.definitions as Definitions
-from Model.CharacterSources import CharacterSources
-from Model.Grants import Grants
+from model.character_sources import CharacterSources
+from model.grants import Grants
 from core.definitions import CharacterClass, Skill
 from CharacterContent.Features.CharacterFeats import Backgrounds, OriginFeats
 from CharacterContent.Items import Armor, Weapons
 from CharacterContent.Features.ClassFeatures import ClassProficiencies, SpellSlots
 from CharacterContent.Items import Items, Packs
-from Model.AbilityScores import AbilityScores
-from Model.Content.SpellList import SpellChoices, SpellPick
+from model.ability_scores import AbilityScores
+from model.content.spell_list import SpellChoices, SpellPick
 from CharacterContent.ToolProficiencies.Proficiencies import ToolProficiency
 from core.rules import MAX_LEVEL, MIN_LEVEL
 from core.spellcasting_rules import CLASS_CASTER_TYPES, CLASS_SPELLCASTING_ABILITY
-from Model.Records.GrantStamp import GrantKind
+from model.records.grant_stamp import GrantKind
 
 
 @attr.dataclass

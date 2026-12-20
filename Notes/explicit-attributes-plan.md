@@ -32,7 +32,7 @@ About 160 `re.` calls in `Combat/`. Sorted by what they read:
 | | `Arena/areas.py` `spell_range_ft(spell.range)` (callers: `arena_mixin.py`, `effect_options.py`) | "150 feet", "Touch" | `SpellRules.range` is already `Range(RangeType.FOOT, 150)`; `Spell.range_spec` / `range_feet` |
 | | `attack_rolls.py` `armor_without_shield` | a player's "18 (with Shield) and 16 (without Shield)" | the sheet knows both ACs: an `ac_without_shield` key on the player's combat dict |
 | B. Text we wrote ourselves | `Effects/triggers.py` `settle_when` (`_WHEN_WITHIN`, `_WHEN_SEES`) | `CombatTrigger.when` = "you can see it within 60 feet" | `within_ft: int \| None`, `sees: bool` on `CombatTrigger` (precedent: its `others_within_ft`), `when` keeps only what's left for the GM |
-| | `Effects/modifiers.py` `settled_by_distance` (`_WITHIN_FEET`, `_FARTHER_THAN_FEET`) | a modifier's `when` = "the attacker is within 5 feet of it" (`RulesConditions.py`) | `within_ft` / `farther_than_ft` on the modifier (`Model/Content/CombatModifiers.py`) |
+| | `Effects/modifiers.py` `settled_by_distance` (`_WITHIN_FEET`, `_FARTHER_THAN_FEET`) | a modifier's `when` = "the attacker is within 5 feet of it" (`RulesConditions.py`) | `within_ft` / `farther_than_ft` on the modifier (`model/content/combat_modifiers.py`) |
 | C. Spell/feature map data | `Arena/areas.py` `parse_area`, `point_range_ft`, `wall_ring_ft`, `damaging_side_ft` (about 20 regexes) | "20-foot-radius Sphere", "within 60 feet of you", walls, rings, panels | a `CombatArea` (below) |
 | | `Arena/lasting.py` `area_timing`, `move_rule`, `wall_terrain` | "enters the area", "ends its turn there", "move the sphere up to 30 feet as a Bonus Action", "barrier", "provides Three-Quarters Cover" | fields on `CombatArea` |
 | | `Arena/senses.py` `area_obscures` | "Heavily Obscured", "Darkvision can't see through" | `CombatArea.obscures` |
@@ -105,7 +105,7 @@ area?"), which suggested waiting until the reading went wrong often enough.
 The user's request settles it: yes.
 
 - **3.1** Move `AreaOfEffect` out of `Combat/Arena/areas.py` into
-  `Model/Content/CombatArea.py` (`Model` must not import from `Combat`),
+  `model/content/combat_area.py` (`Model` must not import from `Combat`),
   as `CombatArea`: `shape`, `size_ft`, `width_ft`, `from_source`,
   `point_within_ft`, and the wall fields (`ring_ft`, `side_ft`, `panels`,
   `thick_ft`). Then add the lasting-area fields: `timing: frozenset`
@@ -203,11 +203,11 @@ one turned up:
 
 | Where | Reads | Explicit home |
 |---|---|---|
-| `Model/Creatures/MonsterAbilities.py` `extract_dc_from_text`, `DcMonsterAbility.extract_dc`; `dialogs_mixin._ability_dc` | "DC 12" in a monster ability's description, for the More Info dialog's save-chance table (and a log's dict's) | the ability's `combat_effects` (Phase 4.3 wrote the DC there); a casting ability's stat block `spell_save_dc` |
-| `Model/Content/Feature.py` `_DURATION_RE`, `FeatureActivation.duration_to_seconds` | a feature's `duration="1 Minute"` card text, for its badge's timer | a `FeatureDuration(amount, unit)` |
-| `Model/Content/Feature.py` `_RANGE_SHAPE_RE` | a feature's `range="30-Foot Cone"`, split into range and shape for the card | `range=` and `range_shape=` written apart |
-| `Model/Creatures/MonsterStatText.py` `read_spellcasting` (authoring) | "spell save DC 17" in actions and traits only | the same, in every section: a Vampire's Charm (a bonus action) gave its stat block no `spell_save_dc` |
-| `Model/Creatures/MonsterAbilityText.py` `_CASTS` (authoring) | "casts Fear" but not "casts the Sleep spell" | the same, both wordings |
+| `model/creatures/monster_abilities.py` `extract_dc_from_text`, `DcMonsterAbility.extract_dc`; `dialogs_mixin._ability_dc` | "DC 12" in a monster ability's description, for the More Info dialog's save-chance table (and a log's dict's) | the ability's `combat_effects` (Phase 4.3 wrote the DC there); a casting ability's stat block `spell_save_dc` |
+| `model/content/feature.py` `_DURATION_RE`, `FeatureActivation.duration_to_seconds` | a feature's `duration="1 Minute"` card text, for its badge's timer | a `FeatureDuration(amount, unit)` |
+| `model/content/feature.py` `_RANGE_SHAPE_RE` | a feature's `range="30-Foot Cone"`, split into range and shape for the card | `range=` and `range_shape=` written apart |
+| `model/creatures/monster_stat_text.py` `read_spellcasting` (authoring) | "spell save DC 17" in actions and traits only | the same, in every section: a Vampire's Charm (a bonus action) gave its stat block no `spell_save_dc` |
+| `model/creatures/monster_ability_text.py` `_CASTS` (authoring) | "casts Fear" but not "casts the Sleep spell" | the same, both wordings |
 
 Everything else outside `Combat/` is display (`Html.py`'s damage-type
 colours and tag stripping, `FeatureCards._LEVEL_LABEL`), validation (the
@@ -226,7 +226,7 @@ readers, `scrapers/`, `Combat/Tools/`).
   reads "casts the Sleep spell", and the fields they add are inserted into
   the files.
 - **6.2** `FeatureDuration(amount, unit, up_to=False, or_until="")` in
-  `Model/Content/Feature.py`. Its `text` is the card's ("1 Minute", "Up to
+  `model/content/feature.py`. Its `text` is the card's ("1 Minute", "Up to
   10 Minutes", "1 Minute or Until Incapacitated") and `seconds` the badge
   timer's. `FeatureActivation.duration` takes it or a plain string (no
   timer: "Until Start of Next Turn", "Proficiency Bonus Hours"). A one-off
@@ -234,7 +234,7 @@ readers, `scrapers/`, `Combat/Tools/`).
 - **6.3** The 28 features with `range="30-Foot Cone"` say
   `range="30 Feet", range_shape="Cone"`, which is what `__post_init__`
   made of it. `_RANGE_SHAPE_RE` goes.
-- **6.4** Guard test G covers `Model/`, `presentation/` and
+- **6.4** Guard test G covers `model/`, `presentation/` and
   `CharacterContent/` as well as `Combat/`, with an "authoring" kind for
   readers that run only where content is written.
 
@@ -302,7 +302,7 @@ entries.
 
 ## Revisions
 
-- **R1. The model.** `Model/Content/CombatArea.py`: `CombatArea` (flat:
+- **R1. The model.** `model/content/combat_area.py`: `CombatArea` (flat:
   shape, size, width, from source, point, `acts`, move, `obscures`, and a
   Wall's ring, side and terrain, checked to be a Wall's only) with
   `CombatAreaShape`, `AreaTiming`, `AreaCover`, `AreaSight`. The shape enum
@@ -313,7 +313,7 @@ entries.
   has the bar's `ring`); `area_of(rules)` gives one.
 - **R2. The readers moved, they weren't deleted.** Every regex from
   `areas.py`, `lasting.py` and `senses.py` (area, point, ring, side,
-  timing, move, wall terrain, sight) is in `Model/Content/CombatAreaText.py`
+  timing, move, wall terrain, sight) is in `model/content/combat_area_text.py`
   (`read_combat_area`), used where content is written: the converter drafts
   a new spell's `area=` with it, and a one-off run wrote it into the 212
   spell classes whose text states one. Nothing in `Combat/Arena` reads
@@ -449,7 +449,7 @@ group D (Phase 4, including `_monster_area` and `ranges.py`'s
   AC is still read from the sheet's sentence by `attack_rolls` and
   `damage_mixin`, so R10's "`ac` is now only shown" isn't quite true) and
   `WildShape._MATERIAL_COST` (a spell's costly Material component).
-  `Model/Content/CombatAreaText.py` is outside `Combat/` and authoring-time,
+  `model/content/combat_area_text.py` is outside `Combat/` and authoring-time,
   so it isn't listed.
 
 - **R13. Phase 4.1 (2026-11-19).**
@@ -459,7 +459,7 @@ group D (Phase 4, including `_monster_area` and `ranges.py`'s
     `spell_save_dc` and `spell_attack_bonus` (None / False by default).
     `combatant_from_stat_block` puts them on the combat dict, and Wild
     Shape takes a form's (its `passive_perception` is the Druid's).
-  - *Readers:* `Model/Creatures/MonsterStatText.py` (`read_stat_block`)
+  - *Readers:* `model/creatures/monster_stat_text.py` (`read_stat_block`)
     holds the regexes that were in `speeds.py`, `senses.py` and `saves.py`.
     It's used by `generate_monsters.py`, which now writes the fields after
     the `speed_special_rules` and `senses` lines (only the ones the text
@@ -485,7 +485,7 @@ group D (Phase 4, including `_monster_area` and `ranges.py`'s
     shown senses to match the field.
 
 - **R14. Phase 4.2 (2026-11-19).**
-  - *Fields* (`Model/Creatures/MonsterAbilities.py`, keyword-only on
+  - *Fields* (`model/creatures/monster_abilities.py`, keyword-only on
     `MonsterAbility`): `recharge`, `per_day`, `legendary_cost` (1),
     `at_turn_start`, `casts` (`MonsterCast(spell, level, per_day)`),
     `uses_ability` and `moves_first`. Three differ from the plan:
@@ -496,7 +496,7 @@ group D (Phase 4, including `_monster_area` and `ranges.py`'s
     and it makes one Rend attack": the row's note says to move it first).
     `ability_field(ability, name)` reads one from an ability or its log
     dict.
-  - *Readers:* `Model/Creatures/MonsterAbilityText.py` (`read_ability`)
+  - *Readers:* `model/creatures/monster_ability_text.py` (`read_ability`)
     holds the regexes that were in `monster_actions.py` (`_RECHARGE`,
     `_PER_DAY`, `_LEGENDARY_COST`, `_START_OF_TURN`) and `effect_options.py`
     (`_CASTS`, `_LIST_ITEM`, `_AT_LEVEL`, `_FOLLOWING`, `_SPELL_LIST`,
@@ -558,7 +558,7 @@ group D (Phase 4, including `_monster_area` and `ranges.py`'s
     `_inflicted_condition`, `_read_gain` and `_REPEATS_THE_SAVE` from
     EffectText (Phase 5), and `DAMAGE`, `JOINED`, `tidy_dice` stay in
     `monster_actions` for EffectText (relisted as "phase 5"; `DIE` as
-    "input"). It's in `Combat/Tools/` rather than `Model/` (where 4.1's and
+    "input"). It's in `Combat/Tools/` rather than `model/` (where 4.1's and
     4.2's are) because of those borrowings. `python -m
     Combat.Tools.monster_effect_text "Name" "text"` drafts a hand-written
     ability's effects. `generate_monsters.py` writes them (its header now
@@ -709,7 +709,7 @@ Phase 5), the five "later" ones (R12), and group F.
     `combat_ui_more_info.json` (Arcanaloth live and from a log, Shadow
     Demon, Swarm of Bats, Sphinx of Valor, as above).
   - *6.2, durations.* `FeatureDuration(amount, unit, up_to, or_until)` and
-    `TimeUnit` in `Model/Content/Feature.py`; `FeatureActivation.duration`
+    `TimeUnit` in `model/content/feature.py`; `FeatureActivation.duration`
     is one or plain text, `duration_text` the card's tag and
     `duration_to_seconds()` its `seconds` or None. A one-off AST-guided
     script rewrote 107 durations in 90 files; 42 wordings stay text
@@ -722,7 +722,7 @@ Phase 5), the five "later" ones (R12), and group F.
   - *6.3, shapes.* 28 `range="30-Foot Emanation"` became `range="30 Feet",
     range_shape="Emanation"`; Dragonborn's "15-Foot Cone or 30-Foot Line"
     was never split and stays.
-  - *6.4, guard test G* covers Combat/ (outside Tools), Model/,
+  - *6.4, guard test G* covers Combat/ (outside Tools), model/,
     presentation/, CharacterContent/, core/, utils/ and Builds/. New kind:
     AUTHORING, whole modules that read text only where content is written
     (CombatAreaText, MonsterStatText, MonsterAbilityText, SpellFields,

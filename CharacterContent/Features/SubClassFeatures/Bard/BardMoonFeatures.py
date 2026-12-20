@@ -1,15 +1,15 @@
 from core.definitions import Language, Skill
-from Model.Content.Feature import (
+from model.content.feature import (
     Feature,
     FeatureActivation,
     FeatureTarget,
     FeatureUses,
     RegainedOn,
 )
-from Model.Content.Improvements import GrantLanguage, SkillProficiencyChoice
-from Model.Ledger.LedgerWriter import LedgerWriter
-from Model.View import CharacterView
-from Model.Content.FeatureText import (
+from model.content.improvements import GrantLanguage, SkillProficiencyChoice
+from model.ledger.ledger_writer import LedgerWriter
+from model.view import CharacterView
+from model.content.feature_text import (
     Block,
     Facts,
     Paragraph,

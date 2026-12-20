@@ -3,7 +3,7 @@ from enum import Enum
 from core.definitions import Ability, Sourcebook
 from CharacterContent.Features.SpeciesFeatures import TaurenFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder, SpeciesGrants
-from Model.Content.Feature import Feature
+from model.content.feature import Feature
 
 
 class TaurenLineage(str, Enum):

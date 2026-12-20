@@ -11,7 +11,7 @@ The Warcraft feats (Clearcasting, Hot Streak, ...) were already implemented, so 
 
 **Status (2026-12-15):** in progress. done. Mass Polymorph was committed as `9dbffc0f`; the species, their combat effects and tests, and the baseline are in the next commit. Nothing tracked on the wiki is `todo` any more.
 
-**Other agents** are fixing discovered issues in the same tree. Agents on this plan only create new species files; `core/`, `Model/`, `Combat/`, `tests/` and the existing species are off-limits.
+**Other agents** are fixing discovered issues in the same tree. Agents on this plan only create new species files; `core/`, `model/`, `Combat/`, `tests/` and the existing species are off-limits.
 
 ## 1. Species
 

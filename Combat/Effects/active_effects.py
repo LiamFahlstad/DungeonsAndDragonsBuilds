@@ -30,7 +30,7 @@ mode of the save it also repeats as it takes damage ("Advantage": Tasha's
 Hideous Laughter), or "on_fail": what failing its one save gives instead
 (["Unconscious"]: Sleep); a record without them has neither.
 `modifiers` are the badge's, as its CombatCondition says them (Bless's
-D20Bonus), each as Model/Content/CombatModifiers.modifier_to_dict writes it;
+D20Bonus), each as model/content/combat_modifiers.modifier_to_dict writes it;
 Combat/Effects/modifiers.py counts them while the badge is on.
 `linked` is on a spell's own badge given beside the rules conditions it gave
 ("Friends" beside "Charmed"), so the card says which spell they're from: the
@@ -53,8 +53,8 @@ from typing import Literal, NotRequired, TypedDict
 
 from core.definitions import Ability, DiceRollCondition
 from core.rules import SECONDS_PER_ROUND
-from Model.Content.CombatEffect import CombatEffect, TurnEdge, TurnOf
-from Model.Content.CombatModifiers import Modifier, RollMode, modifier_to_dict
+from model.content.combat_effect import CombatEffect, TurnEdge, TurnOf
+from model.content.combat_modifiers import Modifier, RollMode, modifier_to_dict
 
 KEY = "active_effects"
 

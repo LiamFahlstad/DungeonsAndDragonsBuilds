@@ -24,7 +24,7 @@ from CharacterContent.Features.ClassFeatures.ClassProficiencies import (
 )
 from CharacterContent.Features.ClassFeatures.Druid import DruidFeatures
 from CharacterContent.Features.ClassFeatures.Monk import MonkFeatures
-from Model.Content.Improvements import (
+from model.content.improvements import (
     GrantArmorTraining,
     InitiativeRollCondition,
     SavingThrowAdvantage,
@@ -43,7 +43,7 @@ from core.definitions import (
 )
 from RunCharacterCreator import BuildSelector, ExampleSelector
 from presentation.character_sheet_writers import HtmlCharacterSheetWriter
-from Model.Character import Character
+from model.character import Character
 from tests._paths import REPO_ROOT
 
 ALL_BUILDS = {**BuildSelector.builds(), **ExampleSelector.builds()}

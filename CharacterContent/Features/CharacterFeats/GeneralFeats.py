@@ -3,11 +3,11 @@ from typing import Annotated
 import attr
 
 from CharacterContent.Spells import Lists
-from Model.CharacterSources import SpellSource
-from Model.Content.SpellList import SpellClass, SpellPick
-from Model.Spells import FeatureSpell
-from Model.Grants import Grants
-from Model.Content.Feature import (
+from model.character_sources import SpellSource
+from model.content.spell_list import SpellClass, SpellPick
+from model.spells import FeatureSpell
+from model.grants import Grants
+from model.content.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -15,7 +15,7 @@ from Model.Content.Feature import (
     FeatureUses,
     RegainedOn,
 )
-from Model.Content.Improvements import (
+from model.content.improvements import (
     AbilityScoreBonus,
     DamageResistance,
     ElementalResistance,
@@ -33,7 +33,7 @@ from Model.Content.Improvements import (
 
 from core.definitions import Ability, DamageType, Language, Sense, Skill
 from CharacterContent.Items.Weapons import WeaponProficiency
-from Model.Ledger.LedgerWriter import LedgerWriter
+from model.ledger.ledger_writer import LedgerWriter
 from core.rules import (
     save_dc,
     ALL_LEVELS,
@@ -44,9 +44,9 @@ from core.rules import (
     MAX_PROFICIENCY_BONUS,
     proficiency_bonus,
 )
-from Model.View import CharacterView
+from model.view import CharacterView
 from utils import string_utils
-from Model.Content.FeatureText import (
+from model.content.feature_text import (
     Block,
     Facts,
     Option,
@@ -54,8 +54,8 @@ from Model.Content.FeatureText import (
     Table,
     dc_formula,
 )
-from Model.Content.CombatEffect import CombatCondition, CombatEffect, TurnEdge, TurnOf
-from Model.Content.CombatModifiers import (
+from model.content.combat_effect import CombatCondition, CombatEffect, TurnEdge, TurnOf
+from model.content.combat_modifiers import (
     D20Mode,
     AttackKind,
     D20Test,
@@ -64,10 +64,10 @@ from Model.Content.CombatModifiers import (
     RollMode,
     Speed,
 )
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
-from Model.Content.UnarmedStrikeEffects import GRAPPLE, unarmed_strike_rows
-from Model.Content.StandardActions import take_actions
-from Model.Content.StandardAction import StandardAction
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from model.content.unarmed_strike_effects import GRAPPLE, unarmed_strike_rows
+from model.content.standard_actions import take_actions
+from model.content.standard_action import StandardAction
 from core.definitions import Die
 from core.dice import Dice
 from CharacterContent.Spells import SpellClasses as Spells

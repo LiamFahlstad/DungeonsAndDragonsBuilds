@@ -1,5 +1,5 @@
 from core.definitions import DamageType, Ability
-from Model.Content.Feature import (
+from model.content.feature import (
     RegainedOn,
     ActionType,
     Feature,
@@ -9,10 +9,10 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Model.Content.Improvements import DamageResistance
-from Model.Ledger.LedgerWriter import LedgerWriter
-from Model.View import CharacterView
-from Model.Content.FeatureText import (
+from model.content.improvements import DamageResistance
+from model.ledger.ledger_writer import LedgerWriter
+from model.view import CharacterView
+from model.content.feature_text import (
     Block,
     Facts,
     Option,

@@ -4,14 +4,14 @@ import attr
 
 import core.definitions as Definitions
 from CharacterContent.Classes.BaseClasses import ClassBuilder
-from Model.Grants import Grants
+from model.grants import Grants
 from core.definitions import CharacterClass, Skill
 from CharacterContent.Features.CharacterFeats import EpicBoon, GeneralFeats
 from CharacterContent.Features.ClassFeatures import SpellSlots
 from CharacterContent.Items import Armor, Weapons
 from CharacterContent.Items import Packs
 from CharacterContent.Features.ClassFeatures.Rogue import RogueFeatures
-from Model.Content.SpellList import SpellPick
+from model.content.spell_list import SpellPick
 
 
 @attr.dataclass

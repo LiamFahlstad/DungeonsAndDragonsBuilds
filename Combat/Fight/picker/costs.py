@@ -5,10 +5,10 @@ column counts them."""
 from dataclasses import dataclass
 
 from Combat.Definitions import ActionCost
-from Model.Content.ActionType import ActionType
-from Model.Content.Feature import Feature
-from Model.Content.SpellEnums import CastingTimeType
-from Model.Content.Spell import Spell
+from model.content.action_type import ActionType
+from model.content.feature import Feature
+from model.content.spell_enums import CastingTimeType
+from model.content.spell import Spell
 
 # The action a feature's activation (or a CombatEffect's action_type) takes,
 # as the fight counts it. No action at all has none.

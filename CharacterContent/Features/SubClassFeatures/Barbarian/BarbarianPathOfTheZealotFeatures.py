@@ -1,7 +1,7 @@
 from core.dice import Dice
 from core.definitions import Die
 import core.definitions as Definitions
-from Model.Content.Feature import (
+from model.content.feature import (
     FeatureUses,
     Feature,
     FeatureActivation,
@@ -11,13 +11,13 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Paragraph
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Paragraph
 from CharacterContent.Features.ClassFeatures.Barbarian.BarbarianFeatures import (
     get_rage_damage_bonus,
 )
 from core.definitions import DamageType
-from Model.Content.CombatEffect import (
+from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
@@ -26,8 +26,8 @@ from Model.Content.CombatEffect import (
     TurnEdge,
     TurnOf,
 )
-from Model.Content.CombatModifiers import D20Mode, D20Test, RollMode
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
+from model.content.combat_modifiers import D20Mode, D20Test, RollMode
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
 
 
 class DivineFury(Feature):

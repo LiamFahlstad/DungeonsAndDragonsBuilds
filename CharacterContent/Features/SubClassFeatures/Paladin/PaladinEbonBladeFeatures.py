@@ -1,6 +1,6 @@
 from core.definitions import DamageType
 from core.rules import MAX_ABILITY_MODIFIER
-from Model.Content.Feature import (
+from model.content.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -10,12 +10,12 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Model.Content.CombatGates import CreatureType
-from Model.Content.Improvements import DamageResistance
-from Model.Ledger.LedgerWriter import LedgerWriter
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table
-from Model.Spells import FeatureSpell
+from model.content.combat_gates import CreatureType
+from model.content.improvements import DamageResistance
+from model.ledger.ledger_writer import LedgerWriter
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Option, Paragraph, Table
+from model.spells import FeatureSpell
 from CharacterContent.Spells import SpellClasses as Spells
 
 # The source text grants Death Coil at Paladin level 1 and Runic Smite at

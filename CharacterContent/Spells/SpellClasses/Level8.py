@@ -1,29 +1,29 @@
-"""Level 8 spells as classes (CharacterContent/Spells/SpellFactory/ClassSpell.py),
+"""Level 8 spells as classes (model/content/class_spell.py),
 which SpellFactory uses instead of their JSON records. Written by
 CharacterContent/Spells/SpellClassConverter.py; edit them by hand from
 then on: each class is its spell's one source."""
 
-from Model.Content.ClassSpell import (
+from model.content.class_spell import (
     ClassSpell,
     RecordStamp,
     SpellRules,
 )
-from Model.Content.SpellEnums import (
+from model.content.spell_enums import (
     CastingTimeType,
     DurationType,
     RangeType,
     School,
 )
-from Model.Content.SpellFields import (
+from model.content.spell_fields import (
     CastingTime,
     Components,
     Duration,
     Range,
 )
 from core.definitions import CharacterClass
-from Model.Content.ActionType import ActionType
-from Model.Content.CombatArea import AreaSight, AreaTiming, CombatArea, CombatAreaShape
-from Model.Content.Feature import FeatureTarget
+from model.content.action_type import ActionType
+from model.content.combat_area import AreaSight, AreaTiming, CombatArea, CombatAreaShape
+from model.content.feature import FeatureTarget
 
 
 class AbiDalzimsHorridWilting(ClassSpell):

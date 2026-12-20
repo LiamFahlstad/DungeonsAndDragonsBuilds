@@ -17,8 +17,8 @@ from Combat.Effects.active_effects import (
 from Combat.Effects.modifiers import rules_condition
 from Combat.Effects.stats_in_use import hit_point_maximum
 from core.definitions import Condition
-from Model.Content.RulesConditions import conditions_with
-from Model.Content.StandardAction import StandardAction
+from model.content.rules_conditions import conditions_with
+from model.content.standard_action import StandardAction
 
 from .stats import _default_stats, increment_named_stat
 

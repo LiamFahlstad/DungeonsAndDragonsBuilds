@@ -32,7 +32,7 @@ from Combat.Fight.step import Step
 from Combat.Fight.wild_shape import can_cast_or_say
 from Combat.Fight.new_combatant import combatant_from_character
 from Combat.Fight.wild_shape import assume_form, form_badge
-from Model.Content.CombatModifiers import D20Bonus, D20Test, HitPointMaximum
+from model.content.combat_modifiers import D20Bonus, D20Test, HitPointMaximum
 from tests._snapshot_helpers import build
 
 BLESS = D20Bonus((D20Test.ATTACK_ROLL, D20Test.SAVING_THROW), "1d4")

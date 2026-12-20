@@ -1,11 +1,11 @@
 from core.definitions import Condition, CreatureSize, DamageType, Skill
-from Model.Creatures.Combatants import (
+from model.creatures.combatants import (
     Alignment,
     DamageTypeEntry,
     ExtendedCombatantData,
     MonsterType,
 )
-from Model.Creatures.MonsterAbilities import (
+from model.creatures.monster_abilities import (
     LegendaryResistance,
     MeleeOrRangedAttack,
     MonsterAbility,
@@ -14,16 +14,16 @@ from Model.Creatures.MonsterAbilities import (
     SavingThrowEffect,
 )
 from core.definitions import Ability
-from Model.Content.CombatEffect import (
+from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
     CombatHitPoints,
     EffectRoll,
 )
-from Model.Content.CombatModifiers import AttackKind
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
-from Model.Content.CombatArea import CombatArea, CombatAreaShape
+from model.content.combat_modifiers import AttackKind
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from model.content.combat_area import CombatArea, CombatAreaShape
 
 
 class TheMouthThatWalks(ExtendedCombatantData):

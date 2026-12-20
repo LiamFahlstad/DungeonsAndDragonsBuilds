@@ -3,15 +3,15 @@ from typing import Annotated, Optional
 import attr
 
 from CharacterContent.Classes.BaseClasses import ClassBuilder
-from Model.Grants import Grants
+from model.grants import Grants
 from core.definitions import CharacterClass, Skill
 from CharacterContent.Features.CharacterFeats import EpicBoon, GeneralFeats
 from CharacterContent.Items import Weapons
 from CharacterContent.Items import Packs
 from CharacterContent.Features.ClassFeatures.Wizard import WizardFeatures
-from Model.CharacterSources import SpellSource
+from model.character_sources import SpellSource
 from CharacterContent.Spells import Lists
-from Model.Content.SpellList import SpellPick
+from model.content.spell_list import SpellPick
 
 
 @attr.dataclass

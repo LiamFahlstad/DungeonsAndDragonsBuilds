@@ -1,4 +1,4 @@
-"""Spells written as classes (CharacterContent/Spells/SpellFactory/ClassSpell.py,
+"""Spells written as classes (model/content/class_spell.py,
 CharacterContent/Spells/SpellClasses), which SpellFactory uses instead of a
 spell's JSON record, and the converter that writes them from the JSON
 (CharacterContent/Spells/SpellClassConverter.py).
@@ -26,20 +26,20 @@ from CharacterContent.Spells.SpellFactory import (
     SpellRules,
     UnknownSpell,
 )
-from Model.Content.SpellEnums import (
+from model.content.spell_enums import (
     CastingTimeType,
     DurationType,
     RangeType,
     School,
 )
-from Model.Content.SpellFields import (
+from model.content.spell_fields import (
     CastingTime,
     Components,
     Duration,
     Range,
 )
 from core.definitions import Ability, CharacterClass, Condition, DamageType
-from Model.Content.CombatEffect import (
+from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
@@ -49,8 +49,8 @@ from Model.Content.CombatEffect import (
     TurnEdge,
     TurnOf,
 )
-from Model.Content.Feature import FeatureTarget
-from Model.Content.FeatureText import Facts, Option, Paragraph, Table
+from model.content.feature import FeatureTarget
+from model.content.feature_text import Facts, Option, Paragraph, Table
 
 CLASS_NAMES = sorted(spell.rules.name for spell in ClassSpell.all_classes())
 
@@ -490,8 +490,8 @@ def test_a_converted_class_gives_what_its_json_gave():
 def test_adding_to_a_module_keeps_what_is_there(tmp_path):
     path = tmp_path / "Level1.py"
     path.write_text(
-        '"""Doc."""\n\nfrom Model.Content.Summons import SummonSpec\n'
-        "from Model.Content.ClassSpell import ClassSpell\n\n\n"
+        '"""Doc."""\n\nfrom model.content.summons import SummonSpec\n'
+        "from model.content.class_spell import ClassSpell\n\n\n"
         "class Old(ClassSpell):\n    pass  # edited by hand\n\n\nSPELLS = [Old]\n",
         encoding="utf-8",
     )
@@ -506,7 +506,7 @@ def test_adding_to_a_module_keeps_what_is_there(tmp_path):
     # A word in a string is no name: a description saying "Range" imports nothing.
     assert "SpellFields" not in text
     assert "pass  # edited by hand" in text
-    assert "from Model.Content.Summons import SummonSpec" in text
+    assert "from model.content.summons import SummonSpec" in text
     assert "SpellRules" in text.split("class Old")[0]  # imported now
     assert text.rstrip().endswith("SPELLS = [New, Old]")
     with pytest.raises(ValueError, match="already has"):
@@ -556,7 +556,7 @@ def test_a_class_can_be_written_with_other_combat_effects():
 
 _MODULE = '''"""Doc."""
 
-from Model.Content.ClassSpell import ClassSpell
+from model.content.class_spell import ClassSpell
 
 
 class HasOne(ClassSpell):
@@ -588,7 +588,7 @@ def test_a_classs_combat_effects_method_is_replaced_or_added():
     assert "def summons(self):" in text
     assert text.count("def combat_effects(") == 2
     # What the new code names is imported now, and SPELLS is unchanged.
-    assert "from Model.Content.CombatEffect import" in text
+    assert "from model.content.combat_effect import" in text
     assert text.rstrip().endswith("SPELLS = [HasNone, HasOne]")
     namespace: dict = {}
     exec(text, namespace)

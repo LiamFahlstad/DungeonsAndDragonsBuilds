@@ -33,7 +33,7 @@ from CharacterContent.Features.CharacterFeats import (
 )
 from CharacterContent.Features.CharacterFeats import OriginFeats as SpeciesOriginFeats
 from CharacterContent.Species import Human
-from Model.AbilityScores import StandardArrayAbilityScores
+from model.ability_scores import StandardArrayAbilityScores
 from CharacterContent.ToolProficiencies.Proficiencies import Dulcimer, Lyre, Viol
 from CharacterContent.Spells import SpellClasses as Spells
 

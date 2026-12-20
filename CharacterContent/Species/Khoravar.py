@@ -1,4 +1,4 @@
-from Model.Grants import Grants
+from model.grants import Grants
 from core.definitions import Ability, CreatureSize, Skill, Sourcebook
 from CharacterContent.Features.SpeciesFeatures import KhoravarFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder

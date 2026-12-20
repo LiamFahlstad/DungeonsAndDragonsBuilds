@@ -4,8 +4,8 @@ Part of the [combat effects plan](README.md).
 
 Better solutions found while building, numbered R1 onwards across four files: [R1-R65](revisions-r001-r065.md), [R66-R124](revisions-r066-r124.md), [R125-R183](revisions-r125-r183.md), [R184 onwards](revisions-r184-on.md). New revisions go at the end of the last one.
 
-- **R1. `CombatEffect` stays in `Model/Content/CombatEffect.py`**, not a new
-  `Model/Content/Combat/` package with a shim.
+- **R1. `CombatEffect` stays in `model/content/combat_effect.py`**, not a new
+  `model/content/Combat/` package with a shim.
 - **R2. No `Amount` wrapper:** scaling fields on `CombatDamage`, and
   `CombatHitPoints` for healing and temp HP.
 - **R3. Badges are explicit** (principle 10); a row doesn't repeat a badge
@@ -94,7 +94,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   reads them; `Components.material` is the place to parse them from.
 - **R21. A combat effect's `roll` and `until` are enums too** (2026-11-09):
   `EffectRoll` (SAVE, ATTACK, NONE) and `until=(TurnEdge, TurnOf)`, in
-  `Model/Content/CombatEffect.py`. They are `StrEnum`s, so the JSON, old logs
+  `model/content/combat_effect.py`. They are `StrEnum`s, so the JSON, old logs
   and every `== "save"` / `("end", "target")` comparison are unchanged; text
   is still accepted and kept as the member. Left as they were, on purpose:
   dice stay text ("2d8", "1d4 + 1": not a closed set, and already checked by
@@ -191,9 +191,9 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   second source of the same `(source, modifier)` pairs, and nothing that
   reads them changes. (In the end 3.1 gave the records no `modifiers` key;
   3.3 adds it, see R28.) What the plan didn't foresee:
-  - **The table is its own module**, `Model/Content/RulesConditions.py`
+  - **The table is its own module**, `model/content/rules_conditions.py`
     (`CONDITION_RULES`, one entry per glossary sentence), beside the
-    vocabulary in `Model/Content/CombatModifiers.py` (R1).
+    vocabulary in `model/content/combat_modifiers.py` (R1).
   - **More modifier types than the plan's list**, each one a sentence the
     conditions say: `AutoFail` (STR and DEX saves), `CriticalHitsAgainst`,
     `ConditionImmunity` (Petrified's Poisoned), `HasConditions` (Paralyzed
@@ -329,7 +329,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
 - **R36. A modifier as JSON is its type's name and its non-default fields**
   (`{"type": "D20Bonus", "tests": ["attack roll", "saving throw"],
   "amount": "1d4"}`), enums as their values: `modifier_to_dict` /
-  `modifier_from_dict` in `Model/Content/CombatModifiers.py`, strict as
+  `modifier_from_dict` in `model/content/combat_modifiers.py`, strict as
   step 1.2 (an unknown type or key, a bool for a number, a missing field:
   `ValueError` naming where). `CombatCondition.modifiers` uses it in
   `to_dict` / `from_dict`, and older data without it reads as `()`. A
@@ -393,7 +393,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   JSON (R36) `damage_type` and `attacks` are enum values
   (`{"type": "ExtraDamageOnHit", "amount": "1d4", "damage_type": "Radiant",
   "attacks": "weapon attack"}`). The names stay apart from a weapon's
-  `Model/Content/ExtraDamage.ExtraDamage`, which is untouched. Rage's
+  `model/content/extra_damage.ExtraDamage`, which is untouched. Rage's
   damage needs more than these fields (Q26), so it isn't in the vocabulary
   yet.
 - **R42. A mark's caster is matched by name.** `caster` is a combatant's
@@ -466,7 +466,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   duration (DI-073).
 
 - **R48. Triggers are modifiers** (3.5, 2026-11-10): `AtTurnStart` and
-  `AtTurnEnd` are in `Model/Content/CombatModifiers.py`, in a badge's
+  `AtTurnEnd` are in `model/content/combat_modifiers.py`, in a badge's
   `CombatCondition.modifiers`, not a `triggers` key of their own. R28 kept
   room for a key; but the modifiers list already goes everywhere a trigger
   must (`to_dict`/`from_dict`, `give_modifiers`, `badge_modifiers`, Cast

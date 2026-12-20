@@ -1,11 +1,11 @@
-from Model.Content.SpellList import SpellClass
+from model.content.spell_list import SpellClass
 from core.definitions import CreatureSize, DamageType, Sense
-from Model.Content.Feature import Feature
-from Model.Content.Improvements import DamageResistance, GrantSense
-from Model.Ledger.LedgerWriter import LedgerWriter
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Paragraph, Table
-from Model.Content.CombatEffect import CombatEffect
+from model.content.feature import Feature
+from model.content.improvements import DamageResistance, GrantSense
+from model.ledger.ledger_writer import LedgerWriter
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Paragraph, Table
+from model.content.combat_effect import CombatEffect
 
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.MEDIUM  # Given by your species

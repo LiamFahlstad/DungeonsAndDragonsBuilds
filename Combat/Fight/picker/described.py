@@ -11,8 +11,8 @@ import attr
 from Combat.Definitions import ActionCost
 from Combat.Effects.active_effects import UntilTurn
 from core.dice import Dice, step_at
-from Model.Content.CombatArea import CombatArea
-from Model.Content.CombatEffect import (
+from model.content.combat_area import CombatArea
+from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
@@ -20,7 +20,7 @@ from Model.Content.CombatEffect import (
     TurnEdge,
     TurnOf,
 )
-from Model.Creatures.MonsterAbilities import AttackDistances
+from model.creatures.monster_abilities import AttackDistances
 
 from ..monster_actions import DamageRoll, MonsterAction
 from ..saves import (

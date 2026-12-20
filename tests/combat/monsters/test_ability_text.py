@@ -1,7 +1,7 @@
 """A stat-block ability's recharge, uses per day, legendary cost, turn-start
 sentence, the spells it casts and the ability it uses: the MonsterAbility
 fields the combat UI acts on, and the reader that fills them from the text
-where stat blocks are written (Model/Creatures/MonsterAbilityText.py,
+where stat blocks are written (model/creatures/monster_ability_text.py,
 Notes/explicit-attributes-plan.md Phase 4.2)."""
 
 import importlib
@@ -16,9 +16,9 @@ from Combat.Fight.monster_actions import (
 from Combat.Fight.monster_effect_text import read_ability_fields
 from Combat.Fight.new_combatant import combatant_from_stat_block
 from Combat.Tools.monster_enum_format import format_ability_list
-from Model.Creatures.Combatants import ExtendedCombatantData
-from Model.Creatures.MonsterAbilities import MonsterAbility, MonsterCast
-from Model.Creatures.MonsterAbilityText import (
+from model.creatures.combatants import ExtendedCombatantData
+from model.creatures.monster_abilities import MonsterAbility, MonsterCast
+from model.creatures.monster_ability_text import (
     ABILITY_FIELDS,
     DEFAULTS,
     keyword_source,

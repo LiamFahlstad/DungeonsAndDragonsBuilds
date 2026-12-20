@@ -1,4 +1,4 @@
-from Model.Content.Feature import (
+from model.content.feature import (
     FeatureUses,
     Feature,
     FeatureActivation,
@@ -10,11 +10,11 @@ from Model.Content.Feature import (
 )
 from core.definitions import Ability, Condition
 from core.rules import MAX_ABILITY_MODIFIER
-from Model.Creatures.Combatants import ExtendedCombatantData
-from Model.Creatures.MonsterAbilities import MonsterAbility
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph
-from Model.Content.Summons import (
+from model.creatures.combatants import ExtendedCombatantData
+from model.creatures.monster_abilities import MonsterAbility
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Option, Paragraph
+from model.content.summons import (
     OnZeroHp,
     SummonContext,
     SummonLifetime,

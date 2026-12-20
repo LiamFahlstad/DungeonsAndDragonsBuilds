@@ -27,7 +27,7 @@ should be filled in **by one model, through one code path**, so that:
    spells in JSON" until Decision 6.)
 3. **The model describes the rules, not the form.** The adapter that fills the
    dialog decides what fits and turns the rest into notes.
-4. **Content never imports Combat.** The vocabulary lives in `Model/Content/`.
+4. **Content never imports Combat.** The vocabulary lives in `model/content/`.
 5. **Caster numbers are worked out when used** (DC, attack bonus, spellcasting
    modifier, slot and character level). A feature may work out its own.
 6. **`None`, `[]` and a list mean the same everywhere.** Not described yet /
@@ -80,7 +80,7 @@ the triggers are what that plan moves next. Until it's done, a step here
 that edits `Combat/CombatUIQt/` or `Combat/Fight/` checks that plan's
 Status first: two changes never edit one file at once.
 
-### The model (`Model/Content/CombatEffect.py`)
+### The model (`model/content/combat_effect.py`)
 
 ```python
 CombatDamage(dice, damage_type, choices=(), upcast="", cantrip=(), add_modifier=False, when="")
@@ -93,7 +93,7 @@ CombatEffect(
     repeat_save=False, attack_bonus=None,
     damage=(), healing=None, temp_hp=None, conditions=(), instances=None,
     action_type=None, concentration=False, spends_use=True, spell=None, notes=(),
-    trigger=None,   # a CombatTrigger (Phase 6, Model/Content/CombatTriggers.py)
+    trigger=None,   # a CombatTrigger (Phase 6, model/content/combat_triggers.py)
 )
 Dice(1, Die.D8) + 4 == Dice.parse("1d8 + 4")   # was with_bonus("1d8", 4), removed after the dice plan
 ```
@@ -134,7 +134,7 @@ Dice(1, Die.D8) + 4 == Dice.parse("1d8 + 4")   # was with_bonus("1d8", 4), remov
 - `described_feature_options` (`feature_rows.py`): a use with `spell=` takes
   that spell's effect (`spell_named`); defaults come from the effect, then the
   feature (or its parent), then the spell. Then the hooks (`adjusted`, in
-  `Model/Content/CombatAdjustments.py`).
+  `model/content/combat_adjustments.py`).
 - `described_option` (`described.py`) fills the `EffectOption`. Several conditions are joined
   with `CONDITION_JOINER` (" + ") into its `condition`; `instances` and
   `instances_upcast` give the Times count (`instances_at(slot)`); damage with a

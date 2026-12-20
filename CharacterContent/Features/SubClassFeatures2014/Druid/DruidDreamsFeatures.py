@@ -1,6 +1,6 @@
 import core.definitions as Definitions
 from core.definitions import CharacterClass
-from Model.Content.Feature import (
+from model.content.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -9,8 +9,8 @@ from Model.Content.Feature import (
     FeatureTarget,
 )
 from core.rules import MAX_ABILITY_MODIFIER, levels_gained
-from Model.View import CharacterView
-from Model.Content.FeatureText import (
+from model.view import CharacterView
+from model.content.feature_text import (
     Block,
     Facts,
     Paragraph,

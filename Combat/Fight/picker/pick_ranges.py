@@ -7,11 +7,11 @@ from Combat.Arena.ranges import (
     stated_range,
     weapon_range,
 )
-from Model.Content.SpellEnums import RangeType
-from Model.Content.Spell import Spell
+from model.content.spell_enums import RangeType
+from model.content.spell import Spell
 
 from ..monster_actions import monster_action_range
-from Model.Content.CombatEffect import EffectRoll
+from model.content.combat_effect import EffectRoll
 from ..saves import EffectOption, OptionKind
 from .spell_rows import spell_named
 

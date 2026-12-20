@@ -1,9 +1,9 @@
 from typing import Annotated
 
 from CharacterContent.Spells import Lists
-from Model.Content.SpellEnums import School
-from Model.Content.SpellList import SpellList, SpellPick
-from Model.Content.Feature import (
+from model.content.spell_enums import School
+from model.content.spell_list import SpellList, SpellPick
+from model.content.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -12,10 +12,10 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Model.Content.CombatEffect import CombatEffect
-from Model.Content.StandardActions import take_actions
-from Model.Content.StandardAction import StandardAction
-from Model.Content.Improvements import (
+from model.content.combat_effect import CombatEffect
+from model.content.standard_actions import take_actions
+from model.content.standard_action import StandardAction
+from model.content.improvements import (
     AbilityScoreBonus,
     ConditionImmunity,
     DamageImmunity,
@@ -29,10 +29,10 @@ from Model.Content.Improvements import (
 )
 from core.definitions import Ability, Condition, DamageType, Sense, Skill
 from core.rules import ABSOLUTE_MAX_ABILITY_SCORE
-from Model.Ledger.LedgerWriter import LedgerWriter
-from Model.Spells import FeatureSpell
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Option, Table, dc_formula
+from model.ledger.ledger_writer import LedgerWriter
+from model.spells import FeatureSpell
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Option, Table, dc_formula
 from CharacterContent.Spells import SpellClasses as Spells
 from core.rules import save_dc
 

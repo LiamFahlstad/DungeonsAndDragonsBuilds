@@ -1,5 +1,5 @@
 from core.definitions import Ability, Skill
-from Model.Content.Feature import (
+from model.content.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -9,11 +9,11 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Model.Content.Improvements import SkillBonus, SkillProficiencyChoice
-from Model.View import CharacterView
-from Model.Ledger.LedgerWriter import LedgerWriter
+from model.content.improvements import SkillBonus, SkillProficiencyChoice
+from model.view import CharacterView
+from model.ledger.ledger_writer import LedgerWriter
 from core.rules import MAX_ABILITY_MODIFIER
-from Model.Content.FeatureText import (
+from model.content.feature_text import (
     Block,
     Facts,
     Option,

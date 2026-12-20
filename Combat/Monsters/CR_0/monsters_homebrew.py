@@ -1,11 +1,11 @@
 from core.definitions import Condition, CreatureSize, DamageType
-from Model.Creatures.Combatants import (
+from model.creatures.combatants import (
     Alignment,
     DamageTypeEntry,
     ExtendedCombatantData,
     MonsterType,
 )
-from Model.Creatures.MonsterAbilities import (
+from model.creatures.monster_abilities import (
     CreatureSpecies,
     MeleeAttack,
     MeleeOrRangedAttack,
@@ -16,13 +16,13 @@ from Model.Creatures.MonsterAbilities import (
     SavingThrowEffect,
 )
 from core.definitions import Ability, Skill, Species
-from Model.Content.CombatEffect import (
+from model.content.combat_effect import (
     CombatCondition,
     CombatEffect,
     CombatHitPoints,
 )
-from Model.Content.CombatArea import CombatArea, CombatAreaShape
-from Model.Content.CombatEffect import CombatDamage
+from model.content.combat_area import CombatArea, CombatAreaShape
+from model.content.combat_effect import CombatDamage
 
 
 class Accursed(ExtendedCombatantData):

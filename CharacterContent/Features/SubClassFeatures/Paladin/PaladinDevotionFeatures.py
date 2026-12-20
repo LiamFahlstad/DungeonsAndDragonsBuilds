@@ -1,4 +1,4 @@
-from Model.Content.Feature import (
+from model.content.feature import (
     RegainedOn,
     ActionType,
     Feature,
@@ -8,10 +8,10 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Paragraph, Table
-from Model.Content.CombatEffect import CombatCondition, CombatEffect
-from Model.Content.CombatModifiers import D20Bonus, D20Test
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Paragraph, Table
+from model.content.combat_effect import CombatCondition, CombatEffect
+from model.content.combat_modifiers import D20Bonus, D20Test
 
 
 class OathOfDevotionSpells(Feature):

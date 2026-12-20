@@ -65,7 +65,7 @@ from Combat.Fight.picker.pick_ranges import pick_attack_range, pick_spell_range_
 from Combat.Fight.picker.row_line import amount_text as _amount_text
 from Combat.Fight.monster_actions import legendary_resistances_left
 from Combat.Effects.active_effects import DurationRequest, ForSeconds, UntilTurn
-from Model.Content.CombatEffect import EffectRoll, TurnEdge, TurnOf
+from model.content.combat_effect import EffectRoll, TurnEdge, TurnOf
 from Combat.Fight.saves import (
     ConditionalDamage,
     EffectOption,

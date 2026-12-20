@@ -15,7 +15,7 @@ from dataclasses import replace
 
 import pytest
 
-from Model.Creatures.MonsterAbilities import MonsterAbility
+from model.creatures.monster_abilities import MonsterAbility
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
 from Builds.Characters.Y2024_Bard_Valor_Clover import (
@@ -33,9 +33,9 @@ from Combat.Effects.firings import TriggerChoice, TriggerMode
 from Combat.Effects.triggers import attack_roll_firings
 from Combat.Fight.monster_effect_text import read_effects
 from Combat.Monsters.CR_2.monsters import Ogre
-from Model.Content.CombatEffect import CombatEffect
-from Model.Content.CombatModifiers import AttackKind
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
+from model.content.combat_effect import CombatEffect
+from model.content.combat_modifiers import AttackKind
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
 from tests._combat_ui import make_ui
 
 FLARE = "Warding Flare"

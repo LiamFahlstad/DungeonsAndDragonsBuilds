@@ -5,7 +5,7 @@ action that silently does nothing, and pressing Next past dead monsters."""
 import pytest
 
 from Combat.Definitions import ActionCost
-from Model.Creatures.Combatants import DamageTypeEntry
+from model.creatures.combatants import DamageTypeEntry
 from PyQt6.QtWidgets import QDialog, QMessageBox, QPushButton
 
 from CharacterContent.Spells.SpellFactory import SpellFactory
@@ -14,7 +14,7 @@ from Combat.Fight.picker.costs import SlotChoice, spell_slot_choices
 from core.definitions import DamageType
 from tests._combat_ui import make_ui
 from Combat.Effects.active_effects import UntilTurn
-from Model.Content.CombatEffect import TurnEdge, TurnOf
+from model.content.combat_effect import TurnEdge, TurnOf
 
 FIRE = DamageType.FIRE.value
 

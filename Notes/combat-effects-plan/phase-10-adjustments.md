@@ -27,7 +27,7 @@ it changed. The subclass sweep (9.16) showed what was wrong with it:
   no Mindless Rage immunities.
 - **Nothing showed it.** A row changed by a hook didn't say so.
 
-**The design** (`Model/Content/CombatAdjustments.py`):
+**The design** (`model/content/combat_adjustments.py`):
 
 - A feature says what it changes as data: `combat_adjustments(character)
   -> tuple[Adjustment, ...]`, each `Adjustment(applies, changes)`.

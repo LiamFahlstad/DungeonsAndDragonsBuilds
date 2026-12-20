@@ -7,12 +7,12 @@ from CharacterContent.Classes.BaseClasses.PaladinBase import (
     PaladinMulticlassBuilder,
     PaladinCustomStarterClassArgs,
 )
-from Model.Grants import Grants
+from model.grants import Grants
 from core.definitions import PaladinEbonBladeRune, PaladinSubclass, Skill
 from CharacterContent.Features.SubClassFeatures.Paladin import PaladinEbonBladeFeatures
 from CharacterContent.Features.ClassFeatures.Paladin import PaladinFeatures
 from CharacterContent.Spells import SpellClasses as Spells
-from Model.Content.SpellList import SpellClass, SpellPick
+from model.content.spell_list import SpellClass, SpellPick
 
 # Oath of the Ebon Blade Spells table, rune columns: (rune, Paladin level) ->
 # spell. Each level builder takes the rune inscribed with Runeforging at that

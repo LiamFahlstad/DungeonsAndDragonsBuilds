@@ -39,7 +39,7 @@ from CharacterContent.Features.CharacterFeats import (
 from CharacterContent.Items import Items
 from CharacterContent.Species import Aasimar
 from CharacterContent.ToolProficiencies.Proficiencies import Horn, Lyre, Viol
-from Model.AbilityScores import StandardArrayAbilityScores
+from model.ability_scores import StandardArrayAbilityScores
 from CharacterContent.Spells import SpellClasses as Spells
 
 

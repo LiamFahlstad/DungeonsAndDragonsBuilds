@@ -2,7 +2,7 @@
 
 A living plan for giving `Combat/` the treatment
 [monster-abilities-cleanup-plan.md](monster-abilities-cleanup-plan.md) gave
-`Model/Creatures/MonsterAbilities/`: code that works and reads cleanly, with
+`model/creatures/monster_abilities/`: code that works and reads cleanly, with
 no tricks, hacks or conventions held up by hope.
 
 It holds the process, the areas and their findings and steps, filled in
@@ -137,7 +137,7 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | `Combat/Tools/` | 9 files, ~2,900 lines | 12 | step 11f, step 12 | **Done** (2026-12-13, R45): 10 files, 3,146 lines (`monster_stats.py` new) |
 | `Combat/CombatUIQt/` | 44 files, ~19,400 lines | 38 | steps 6, 7, 9b, 10d own its structure | Not inventoried; after the UI plan's step 7 |
 | `Combat/Monsters/` (hand-maintained files only: `monsters_homebrew.py`, the marked `monsters.py`) | content | not counted | none | Not inventoried; content, mostly out of scope |
-| `Model/Creatures/MonsterAbilities/` | done | | none | Done: [monster-abilities-cleanup-plan.md](monster-abilities-cleanup-plan.md) |
+| `model/creatures/monster_abilities/` | done | | none | Done: [monster-abilities-cleanup-plan.md](monster-abilities-cleanup-plan.md) |
 
 ## Status
 
@@ -501,7 +501,7 @@ same 203 errors as HEAD.
 
 ### Step 8: Sight as a field, not matched text
 
-**Goal:** E15 (CS-051). Reaches into `Model/Content/` (`CombatModifiers.py`,
+**Goal:** E15 (CS-051). Reaches into `model/content/` (`CombatModifiers.py`,
 `RulesConditions.py`) and the spells that use the phrases (Faerie Fire).
 Check the effects plan's open steps before starting.
 - `SightGate(whose, sees: bool)`, `whose` an enum (`ATTACKER`, `TARGET`), as an optional
@@ -520,7 +520,7 @@ phrase loads as the gate; the `combat-effects` skill's check script; pyright.
 Effects snapshot is byte-identical. The picker-row snapshots change in 7
 files, each only Faerie Fire's `"when": "the attacker can see it"` written
 as `"sight"` with the same phrase. The check script says OK. pyright on
-`Combat/` and `Model/` is clean.
+`Combat/` and `model/` is clean.
 
 ### Step 9: The effect record's duration and repeat save typed
 
@@ -557,7 +557,7 @@ Nothing patches text it wrote. `_a` in `Fight/gates.py` and `_and` in
 **Verify:** snapshot identical (every question, prompt and note is in it).
 **Status:** done (2026-12-09, R11). The snapshot is byte-identical. 1,654
 stat-block, monster, picker, effect, trigger and structure tests pass.
-pyright on `Combat/`, `Model/` and `core/` is clean.
+pyright on `Combat/`, `model/` and `core/` is clean.
 
 ### Step 11: Docstrings say what and when
 
@@ -651,7 +651,7 @@ Lines as of `d3549fdf`.
 | A9 | The reach numbers twice: `reach_ft`'s 5 and 10 and `_polearm_reach_ft`'s 10 and 5 beside `ranges.MELEE_REACH_FT` and `REACH_WEAPON_FT` | `arena.py:682`, `:690`, `:767`, `ranges.py:46` | P12 | 2 |
 | A10 | `_walk_search` is 115 lines: two nested closures sharing a cache, a `tuple[bool, bool, int, bool] \| None` read as `here[0]` and `here[2]`, and a `(ends, parents)` pair returned | `arena.py:355-469` | P12, P4 | 3 |
 | A11 | Closed sets kept as text constants (terrain's ground, light and cover; speeds' modes), and enums turned back into text: `ENTERS = AreaTiming.ENTERS.value`, `DARKNESS = AreaSight.DARKNESS.value`, `STATES` of `Visibility.X.value`; `MoveRule.action: str` holding an `ActionCost`; `AreaPrompt.when: str` | `terrain.py:39-71`, `speeds.py:36-53`, `lasting.py:377-387`, `:409`, `:460`, `senses.py:53-56`, `cover.py:43-56` | P5, P3 | 4 |
-| A12 | `Movement.after` compared with `"Dash"` and `DISENGAGE` as text | `arena.py:243-250`, `Model/Content/CombatModifiers.py:448` | P5 | 4 |
+| A12 | `Movement.after` compared with `"Dash"` and `DISENGAGE` as text | `arena.py:243-250`, `model/content/combat_modifiers.py:448` | P5 | 4 |
 | A13 | Values that travel together as tuples: `obscured_cells -> dict[Cell, tuple[str, str]]`, `find_area -> tuple[dict, dict] \| None`, `who_is_in`/`entered`'s `(name, (caster, area))` | `senses.py:87`, `lasting.py:229`, `:348-371` | P4 | 5 |
 | A14 | `CoverReading.__bool__` means "gives some cover", read as `if not best` and `best or NO_COVER_READING`; `line_cover`'s `leave_out: set[Cell] = frozenset()  # type: ignore[assignment]` | `cover.py:68`, `:181-183`, `:131` | P12, P5 | 5 |
 | A15 | The kept-area record is a bare `dict` of 17 keys, built in `area_record` and read with `.get` defaults here and in 6 modules outside; old records (no "rules", no "key") are handled wherever they're read: `record_rules` probes `"rules" in record` and imports `SpellFactory` inside the function, `area_key` falls back to names | `lasting.py:107`, `:172-188`, `:222`, `:251-291` | P4, P8, P10 | 6 |
@@ -663,7 +663,7 @@ Lines as of `d3549fdf`.
 Not in scope (and why):
 - **CS-004** (`arena._STAT_BLOCK_SECTIONS`, one of eight copies of the stat
   block's section names): its fix is one table beside
-  `ExtendedCombatantData` in `Model/`, for all eight at once.
+  `ExtendedCombatantData` in `model/`, for all eight at once.
 - **`lasting.py`'s name**: the UI plan's 12b (Q17) renames it
   `lasting_areas.py`, with `Effects/`. This plan's steps keep the name.
 - **`spell_attack_range`'s regex** over a spell's text ("ranged spell
@@ -801,9 +801,9 @@ pass. pyright on `Combat/Arena` is clean.
   ActionCost | None`. `cover.STATES` gives the `Visibility` member, and
   `with_cover` writes its value where the combatant keeps text.
 - `Movement.after: ActionType`? It names a standard action taken this turn
-  (Dash, Disengage). **Check first** whether `Model/` has an enum of the
+  (Dash, Disengage). **Check first** whether `model/` has an enum of the
   standard actions; if not, `StandardAction` `StrEnum` in
-  `Model/Content/StandardActions.py` with the two feats' `after=` and the
+  `model/content/standard_actions.py` with the two feats' `after=` and the
   test changed. A `StrEnum` compares equal to its text, so a log or a
   stored `"Dash"` reads the same.
 - **Probe first:** pyright on a `StrEnum` field given a plain `str` literal
@@ -872,14 +872,14 @@ pass; pyright is clean on `Combat`.
   import `CharacterContent`, where the classes are.
 - Polearm Master: `isinstance(feature, PolearmMaster)` and
   `isinstance(weapon, (Quarterstaff, Spear))`.
-- `Vision.ranges() -> dict[Sense, int]` in `Model/Content/CombatModifiers.py`
+- `Vision.ranges() -> dict[Sense, int]` in `model/content/combat_modifiers.py`
   (its three fields by name, written once), read by `sense_ranges`.
 - *Rejected:* a range field on every weapon class (16 classes in content,
   and their `base_stats` convention, for one reader).
 
 **Verify:** snapshot identical (every weapon class's range, Polearm
 Master's reach for each combatant); tests; pyright on `Combat/` and
-`Model/`.
+`model/`.
 **Status:** done (2026-12-09, R21). The snapshot is identical. 1,450
 Arena, arena-UI, modifiers, feats and Custom Effect tests pass; pyright is
 clean on `Combat`, `Model` and `Core`.
@@ -1019,12 +1019,12 @@ Not in scope (and why):
 - **`Combatants.py`'s stat blocks** (`temp_hp=0, conditions=[]` in each):
   content that 40 test files build fights from. Step 1 moves the file only.
 - **CS-004's other copies** of the stat block's section names: one table
-  beside `ExtendedCombatantData` in `Model/`. Step 8 removes only Wild
+  beside `ExtendedCombatantData` in `model/`. Step 8 removes only Wild
   Shape's own list.
 - **Wild Shape's `senses` regex** (it writes the Druid's Passive Perception
   into the form's senses text) and **`_has_costly_material`'s** (a cost in
   a spell's Material text): both read content as written. They go when the
-  stat block's senses and a spell's component cost are fields in `Model/`.
+  stat block's senses and a spell's component cost are fields in `model/`.
 - **`_stat_block` holding a `Character` or a stat block** (`max_pact_slots`'
   and `can_cast_in_form`'s `isinstance` guards), and **typing `char` as
   `Combatant`**: as in Effects, they start where the dicts are built, the
@@ -1118,7 +1118,7 @@ are the two renamed modules, and `WildShape.py` is merged into
 `Fight/wild_shape.py` (form first, then the fight's part, one docstring
 saying both, by `merge_wild_shape.py`). All 61 definitions of the four
 old files have an identical AST. 51 importers rewritten; the paths in 19
-docstrings followed (four in `Model/` and `CharacterContent/`).
+docstrings followed (four in `model/` and `CharacterContent/`).
 `NAME_CLASHES` is empty. The modules that import the merged one
 (`cascade`, `replay`, `rebuild`, `summons`, `damage`, `fight`, `log`)
 import cleanly. Snapshot byte-identical, 4,639 tests pass, the suite
@@ -1507,8 +1507,8 @@ Not in scope (and why):
   reproduces the committed files) has to settle first. That fix brings the
   generator up to the files, and CS-055 goes with it.
 - **`or []` / `or {}` on stat-block fields** (`instance.actions or []`): the
-  fields are typed `list | None` in `Model/Creatures/Combatants.py`, though
-  `__attrs_post_init__` fills them. Narrowing those types is `Model/`'s
+  fields are typed `list | None` in `model/creatures/combatants.py`, though
+  `__attrs_post_init__` fills them. Narrowing those types is `model/`'s
   change, for every reader at once.
 - **The statistics in the distributions report's JavaScript**: the browser
   draws the curves from the data, and `build_stats`' comment says the two
@@ -1698,7 +1698,7 @@ clean on `Combat/Tools`.
 **Goal:** T8.
 - `main()` does what the `__main__` block does, in named parts (read the
   raw file, group by tier, write a tier, write the package `__init__`).
-- The file header is built from its parts: the `Model.Creatures.MonsterAbilities`
+- The file header is built from its parts: the `model.creatures.monster_abilities`
   import names `MonsterCast` when a class uses it, instead of a `.replace`
   on the written text.
 - `SpellClassConverter` gets a public `effect_import_lines(code,
@@ -2113,7 +2113,7 @@ with weapons is a player, which has its sheet, so `effect_options` reads
 `who["_stat_block"]` beside them and `_shove_options` and
 `_mastery_options` lose their dead `sheet is None` checks. And
 `FeatureActivation.action_type` is declared as the enum or its text,
-though it is always the member once built (CS-063, a `Model/` change):
+though it is always the member once built (CS-063, a `model/` change):
 `feature_action_cost` converts with `ActionType(...)` until that's fixed.
 Goldens unchanged; 2,226 tests pass; pyright clean on `Combat/`.
 
@@ -2236,9 +2236,9 @@ Not in scope (and why): ...
 
 - **Q1. dataclasses or attrs for new types in `Combat/`?** `Combat/` uses
   stdlib dataclasses almost everywhere (37 files against 1 using attrs),
-  while `Model/Content/` (CombatEffect and its parts) uses attrs.
+  while `model/content/` (CombatEffect and its parts) uses attrs.
   *Suggestion:* dataclasses in `Combat/`, attrs where a type extends one in
-  `Model/Content/`. Don't convert existing types only for consistency.
+  `model/content/`. Don't convert existing types only for consistency.
 - **Q2.** Settled: Decision 3.
 - **Q3. The combatant dict.** A fight's combatants are dicts typed by the
   UI plan's `Combatant` TypedDict (its step 2). P4 asks for objects. Is a
@@ -2264,7 +2264,7 @@ Not in scope (and why): ...
   need them. `StatBlockText` imports `joined` from it. The alternative,
   `Combat/Effects/wording.py` (Effects is the lowest Combat package), puts
   English under the rules.
-- **Q7. Does the Effects area reach into `Model/Content/`?** Step 8 (sight as
+- **Q7. Does the Effects area reach into `model/content/`?** Step 8 (sight as
   a field) changes `CombatModifiers.py`, `RulesConditions.py` and a spell.
   *Suggestion:* yes, as one step, since the reader is in `Effects/` and
   the meaning of the content doesn't change. Check the effects plan's open
@@ -2294,7 +2294,7 @@ Not in scope (and why): ...
   are made in `new_combatant.py` and `wild_shape.py`, but read in
   `Fight/attack_rolls.py`, `Fight/attacks.py`, `Fight/gates.py`,
   `Effects/stats_in_use.py` and the card's AC text in the UI.
-  *Suggestion:* yes, as one step, like Effects' Step 8 reached `Model/`:
+  *Suggestion:* yes, as one step, like Effects' Step 8 reached `model/`:
   the readers change in the same commit as the shape, and the card shows
   the same sentence. The alternative, waiting for the Fight area, leaves
   the regex on every attack until then.
@@ -2334,7 +2334,7 @@ Not in scope (and why): ...
   pass-through fields took it over the 150-line cap; it is on
   `LONG_FUNCTIONS` at 158 until Step 7 splits it, rather than squeezed.
   The types showed `FeatureActivation.action_type`'s declared type is
-  wider than its value (CS-063, logged for `Model/`).
+  wider than its value (CS-063, logged for `model/`).
 - 2026-12-14, R53: Picker Step 6 done with a different shape from the
   design. Rather than building a monster's row and fixing its summary, the
   level travels into the row builders (`cast_at`), so the slot note is
@@ -2498,7 +2498,7 @@ Not in scope (and why): ...
   A builder class called with nothing fits `Callable[[], CharacterBuilder]`,
   so `PartySpec.members` needs no Protocol of its own. Typing
   `Campaign.players` showed that `Character.character_name` is Optional
-  even on a finished character (CS-062, logged for `Model/`, which is
+  even on a finished character (CS-062, logged for `model/`, which is
   outside this area). `Campaign.member_names()` reads the names and raises
   ValueError for a missing one; `prepare_encounters` uses it, and the
   Curse of the Lich party filter checks for None. The test of a plain-list
@@ -2859,7 +2859,7 @@ Not in scope (and why): ...
   1,149: three imports where one was, a move and not new code, with a
   comment as in the dice plan's precedent. Two stale references fixed on the
   way: `sight.py` named `modifiers.attack_plan`, and
-  `Model/Content/CombatModifiers.py` put `SaveAgainst` in `modifiers.py`
+  `model/content/combat_modifiers.py` put `SaveAgainst` in `modifiers.py`
   (it is in `always_on.py`). The living sections of the other plans already
   named no moved function by its old module, and their revisions stay as
   history.

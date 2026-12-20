@@ -1,13 +1,13 @@
-"""Level 3 spells as classes (CharacterContent/Spells/SpellFactory/ClassSpell.py),
+"""Level 3 spells as classes (model/content/class_spell.py),
 which SpellFactory uses instead of their JSON records. Written by
 CharacterContent/Spells/SpellClassConverter.py; edit them by hand from
 then on: each class is its spell's one source."""
 
 from core.definitions import Ability, CharacterClass, Condition, DamageType
-from Model.Content.ActionType import ActionType
-from Model.Content.ClassSpell import ClassSpell, RecordStamp, SpellRules
-from Model.Content.CombatArea import AreaSight, AreaTiming, CombatArea, CombatAreaShape
-from Model.Content.CombatEffect import (
+from model.content.action_type import ActionType
+from model.content.class_spell import ClassSpell, RecordStamp, SpellRules
+from model.content.combat_area import AreaSight, AreaTiming, CombatArea, CombatAreaShape
+from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
@@ -17,7 +17,7 @@ from Model.Content.CombatEffect import (
     TurnEdge,
     TurnOf,
 )
-from Model.Content.CombatModifiers import (
+from model.content.combat_modifiers import (
     ArmorClass,
     AtTurnEnd,
     D20Mode,
@@ -30,17 +30,17 @@ from Model.Content.CombatModifiers import (
     Speed,
     WhoseTurn,
 )
-from Model.Content.Feature import FeatureTarget
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table
-from Model.Content.SpellEnums import (
+from model.content.feature import FeatureTarget
+from model.content.feature_text import Block, Facts, Option, Paragraph, Table
+from model.content.spell_enums import (
     AreaShape,
     CastingTimeType,
     DurationType,
     RangeType,
     School,
 )
-from Model.Content.SpellFields import Area, CastingTime, Components, Duration, Range
-from Model.View import CharacterView
+from model.content.spell_fields import Area, CastingTime, Components, Duration, Range
+from model.view import CharacterView
 
 
 class Fireball(ClassSpell):

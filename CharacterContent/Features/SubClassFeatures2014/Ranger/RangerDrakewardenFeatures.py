@@ -1,7 +1,7 @@
 from typing import Optional
 from core.rules import MAX_PROFICIENCY_BONUS, levels_gained, proficiency_bonus
 
-from Model.Content.Feature import (
+from model.content.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -10,22 +10,22 @@ from Model.Content.Feature import (
     RegainedOn,
     FeatureDice,
 )
-from Model.Content.CombatEffect import CombatDamage, CombatEffect, EffectRoll
+from model.content.combat_effect import CombatDamage, CombatEffect, EffectRoll
 from core.definitions import CreatureSize
-from Model.Creatures.Combatants import (
+from model.creatures.combatants import (
     Alignment,
     DamageTypeEntry,
     ExtendedCombatantData,
     MonsterType,
 )
-from Model.Creatures.MonsterAbilities import MonsterAbility
+from model.creatures.monster_abilities import MonsterAbility
 from core.definitions import Die
 from core.dice import Dice
 from core.definitions import Ability, CharacterClass, DamageType
 from presentation.creature_stat_blocks import format_creature_stat_block
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Paragraph, StatBlock, dc_formula
-from Model.Content.Summons import (
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Paragraph, StatBlock, dc_formula
+from model.content.summons import (
     OnZeroHp,
     SummonContext,
     SummonCost,

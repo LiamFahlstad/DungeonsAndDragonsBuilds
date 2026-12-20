@@ -3,17 +3,17 @@ from typing import Annotated
 
 from core.definitions import Ability, Sense
 from core.weapons import WeaponProperty, WeaponTraits
-from Model.Content.Improvements import (
+from model.content.improvements import (
     ArmorClassBonus,
     GrantSense,
     WeaponAttackBonus,
     WeaponDamageBonus,
 )
-from Model.Content.FeatureText import Block, Facts, Paragraph, Table
-from Model.Content.FightingStyle import FightingStyle
-from Model.Ledger.LedgerWriter import LedgerWriter
+from model.content.feature_text import Block, Facts, Paragraph, Table
+from model.content.fighting_style import FightingStyle
+from model.ledger.ledger_writer import LedgerWriter
 from CharacterContent.Spells import Lists
-from Model.Content.SpellList import SpellPick
+from model.content.spell_list import SpellPick
 
 
 class FightStyleModifier(FightingStyle):

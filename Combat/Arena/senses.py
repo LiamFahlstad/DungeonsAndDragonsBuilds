@@ -38,9 +38,9 @@ from Combat.Arena.terrain import Light
 from Combat.Effects.modifiers import has_condition, modifiers_on
 from Combat.Effects.sight import UNKNOWN, Seen
 from core.definitions import Condition, Sense
-from Model.Character import Character
-from Model.Content.CombatArea import AreaSight, CombatArea
-from Model.Content.CombatModifiers import Vision
+from model.character import Character
+from model.content.combat_area import AreaSight, CombatArea
+from model.content.combat_modifiers import Vision
 
 # What a space is to sight, from the least hidden: Darkness (Darkvision and
 # Truesight see in it), magical Darkness Darkvision can't see through

@@ -1,5 +1,5 @@
 """A stat block's speed, senses and spellcasting text and the fields the
-fight reads instead (Model/Creatures/MonsterStatText.py,
+fight reads instead (model/creatures/monster_stat_text.py,
 Notes/explicit-attributes-plan.md Phase 4.1)."""
 
 import importlib
@@ -8,8 +8,8 @@ import pkgutil
 
 import Combat.Monsters
 from Combat.Fight.new_combatant import combatant_from_stat_block
-from Model.Creatures.Combatants import ExtendedCombatantData
-from Model.Creatures.MonsterStatText import (
+from model.creatures.combatants import ExtendedCombatantData
+from model.creatures.monster_stat_text import (
     DEFAULTS,
     STAT_BLOCK_FIELDS,
     read_senses,

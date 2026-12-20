@@ -1,6 +1,6 @@
 # Structured MonsterAbility subclasses
 
-The `Model/Creatures/MonsterAbilities/` package holds `MonsterAbility` (free text: `name`, `description`) and structured subclasses that *generate* the standard 5e stat-block sentence from typed fields. The combat UI and the balance tools read those fields (attack bonus, DC, dice), which they can't do reliably from free text.
+The `model/creatures/monster_abilities/` package holds `MonsterAbility` (free text: `name`, `description`) and structured subclasses that *generate* the standard 5e stat-block sentence from typed fields. The combat UI and the balance tools read those fields (attack bonus, DC, dice), which they can't do reliably from free text.
 
 ## Get the current list from the code, not from memory
 
@@ -49,12 +49,12 @@ for ab in m.traits + m.actions + m.bonus_actions + m.reactions + m.legendary_act
 "
 ```
 
-Imports: add the subclasses to the `from Model.Creatures.MonsterAbilities import (...)` block (alphabetical). Before you remove `MonsterAbility` from it, grep the file to confirm no entry still uses the plain class.
+Imports: add the subclasses to the `from model.creatures.monster_abilities import (...)` block (alphabetical). Before you remove `MonsterAbility` from it, grep the file to confirm no entry still uses the plain class.
 
 ## What the combat UI does with an ability (`combat_effects`)
 
 The combat UI never reads an ability's text (Notes/explicit-attributes-plan.md, Phase 4.3). Its Custom Effect dialog and the turn column's buttons fill in from fields:
-- **Attacks, saves, damage, conditions, Hit Points, areas:** `combat_effects`, one `CombatEffect` (`Model/Content/CombatEffect.py`, the model features and spells use) per way to use it. The first is its attack or save; then come the rows applied as it hits, one per condition its hit gives in a sentence of its own (`trigger=CombatTrigger(TriggerEvent.HIT, optional=False, after="Tree Club")`, `spends_use=False`) and one for a save its hit forces.
+- **Attacks, saves, damage, conditions, Hit Points, areas:** `combat_effects`, one `CombatEffect` (`model/content/combat_effect.py`, the model features and spells use) per way to use it. The first is its attack or save; then come the rows applied as it hits, one per condition its hit gives in a sentence of its own (`trigger=CombatTrigger(TriggerEvent.HIT, optional=False, after="Tree Club")`, `spends_use=False`) and one for a save its hit forces.
 - **Spells it casts:** `casts=` (below), at the stat block's spell save DC.
 - **Another action it makes or uses:** `uses_ability=` (below).
 
@@ -124,7 +124,7 @@ class NewPattern(MonsterAbility):
 - Every ability is a dataclass, so `dataclasses.replace`, `==` and `dataclasses.fields` work on it with no code of its own. Pass `repr=False` so it keeps `MonsterAbility`'s short repr; `tests/combat/picker/test_monster_combat_effects.py` checks that, and that `replace` makes it again.
 - Declare its arguments as fields. It also takes the options every ability takes (`recharge=`, `per_day=`, `combat_effects=`, ...), which it inherits.
 - Declare each field it writes from the others as `field(init=False)`, under the "Written by the class, not passed in" comment: `name` and `description`, and any option it works out itself (`combat_effects` for a roll, `at_turn_start` for a trait whose text is its reminder, `uses_ability` for "makes one X attack"). Set them in `__post_init__`, where every field is already set. pyright asks for a `default=` on one that overrides a field with a default (`field(init=False, default="")`). A caller can't pass a written field, and `replace` writes it again.
-- Place it at the end of the package module it belongs to (`Traits.py` for a passive trait, `Actions.py` for an action, bonus or legendary action, `Attacks.py` / `SavingThrows.py` for a roll), add it to the imports and `__all__` in the package's `__init__.py`, and give it a docstring that says when it fits. `abilities.py` shows the docstring to every future user.
+- Place it at the end of the package module it belongs to (`traits.py` for a passive trait, `actions.py` for an action, bonus or legendary action, `attacks.py` / `saving_throws.py` for a roll), add it to the imports and `__all__` in the package's `__init__.py`, and give it a docstring that says when it fits. `abilities.py` shows the docstring to every future user.
 - Derive `name` only when it is always the same templated text. Take `name` as an argument when it varies per monster (like an attack's name).
-- Write phrases with the functions in `StatBlockText.py` (`dice_with_average` for "7 (1d10 + 2)", `damage_text`, `range_text`, `signed`, `subject`) and `core/wording.py` (`joined`, `and_list`, `a_or_an`, `if_clause`, `plural`, `name_with_note`) instead of new f-string patterns.
+- Write phrases with the functions in `stat_block_text.py` (`dice_with_average` for "7 (1d10 + 2)", `damage_text`, `range_text`, `signed`, `subject`) and `core/wording.py` (`joined`, `and_list`, `a_or_an`, `if_clause`, `plural`, `name_with_note`) instead of new f-string patterns.
 - Then convert the monsters that motivated it, and verify as above.

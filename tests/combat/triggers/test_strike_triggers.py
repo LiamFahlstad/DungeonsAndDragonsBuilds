@@ -49,20 +49,20 @@ from Combat.Fight.picker.effect_options import ATTACKS, FEATURES, effect_options
 from Combat.Fight.saves import CustomEffect
 from Combat.Monsters.CR_2.monsters import Ogre
 from core.definitions import Ability, CharacterClass, Condition, DamageType
-from Model.Content.CombatEffect import EffectRoll
-from Model.Content.CombatModifiers import (
+from model.content.combat_effect import EffectRoll
+from model.content.combat_modifiers import (
     AttackKind,
     AttacksAgainst,
     AtTurnStart,
     RollMode,
     Speed,
 )
-from Model.Content.CombatEffect import CombatPush
-from Model.Content.CombatTriggers import TriggerEvent
-from Model.View import CharacterView
+from model.content.combat_effect import CombatPush
+from model.content.combat_triggers import TriggerEvent
+from model.view import CharacterView
 from tests._combat_ui import make_ui
-from Model.Character import Character
-from Model.CharacterSources import CharacterSources
+from model.character import Character
+from model.character_sources import CharacterSources
 
 # ---------------------------------------------------------------------------
 # What each says

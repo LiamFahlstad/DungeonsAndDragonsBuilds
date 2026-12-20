@@ -4,8 +4,8 @@ from core.definitions import (
     CreatureSize,
     DamageType,
 )
-from Model.Content.CombatAdjustments import PARENT, AddBadgeModifiers, Adjustment
-from Model.Content.Feature import (
+from model.content.combat_adjustments import PARENT, AddBadgeModifiers, Adjustment
+from model.content.feature import (
     Feature,
     FeatureActivation,
     ActionType,
@@ -13,22 +13,29 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Model.Content.CombatEffect import (
+from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
     CombatPush,
     EffectRoll,
 )
-from Model.Content.CombatModifiers import (
+from model.content.combat_modifiers import (
     EndEvent,
     EndsWhen,
     Movement,
     Resistance,
 )
-from Model.Content.CombatTriggers import CombatTrigger, TriggerAim, TriggerEvent
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table, dc_formula
+from model.content.combat_triggers import CombatTrigger, TriggerAim, TriggerEvent
+from model.view import CharacterView
+from model.content.feature_text import (
+    Block,
+    Facts,
+    Option,
+    Paragraph,
+    Table,
+    dc_formula,
+)
 from core.dice import Dice
 from core.definitions import Die
 

@@ -12,9 +12,9 @@ import pytest
 
 from CharacterContent.Spells import Lists
 from core.definitions import Ability, CharacterClass, DamageType, Skill
-from Model.Content.Feature import Feature
-from Model.Content.SpellList import choice_list
-from Model.Content.FightingStyle import FightingStyle
+from model.content.feature import Feature
+from model.content.spell_list import choice_list
+from model.content.fighting_style import FightingStyle
 from presentation.feature_cards import improved_description_to_html
 from tests._snapshot_helpers import ALL_BUILDS
 from tests._paths import REPO_ROOT

@@ -24,12 +24,12 @@ from CharacterContent.Spells.SpellFactory import SpellFactory
 from Combat.Definitions import ActionCost
 from Combat.Fight.picker.spell_rows import spell_options
 from core.definitions import Ability
-from Model.Content.ActionType import ActionType
-from Model.Content.CombatEffect import CombatPush, EffectRoll
-from Model.Content.CombatModifiers import Movement
-from Model.View import CharacterView
-from Model.Character import Character
-from Model.CharacterSources import CharacterSources
+from model.content.action_type import ActionType
+from model.content.combat_effect import CombatPush, EffectRoll
+from model.content.combat_modifiers import Movement
+from model.view import CharacterView
+from model.character import Character
+from model.character_sources import CharacterSources
 
 # A blank character, for features whose combat effects read nothing
 # of the character.

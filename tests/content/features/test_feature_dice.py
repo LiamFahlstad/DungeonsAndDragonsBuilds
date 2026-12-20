@@ -1,5 +1,5 @@
 """
-FeatureDice (Model/Content/Feature.py): a feature's dice progression over
+FeatureDice (model/content/feature.py): a feature's dice progression over
 levels, shown on its card as the whole track of steps.
 """
 
@@ -12,8 +12,8 @@ import pytest
 from CharacterContent.Features.ClassFeatures.Monk import MonkFeatures
 from CharacterContent.Features.ClassFeatures.Rogue import RogueFeatures
 from core.definitions import CharacterClass
-from Model.ClassLevels import ClassLevels
-from Model.Content.Feature import Feature, FeatureDice
+from model.class_levels import ClassLevels
+from model.content.feature import Feature, FeatureDice
 from presentation.feature_cards import write_feature_card
 from tests._fake_view import FakeView
 from tests._snapshot_helpers import ALL_BUILDS

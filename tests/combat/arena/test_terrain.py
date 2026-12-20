@@ -29,7 +29,7 @@ from Combat.Arena.maps import (
 from Combat.Arena.terrain import OBJECT_PRESETS, Ground, Light, MapObject, Spot, Terrain
 from Combat.Logs.files import write_json
 from core.definitions import CreatureSize
-from Model.Content.CombatArea import AreaCover
+from model.content.combat_area import AreaCover
 
 
 def _monster(name: str, at=None, size: str = "Medium", **keys: Any) -> dict:

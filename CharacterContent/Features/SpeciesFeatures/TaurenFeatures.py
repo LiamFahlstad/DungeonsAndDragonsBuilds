@@ -3,20 +3,20 @@ import attr
 from core.dice import Dice
 from core.definitions import Ability, CreatureSize, DamageType, Die
 from core.rules import save_dc
-from Model.Content.CombatEffect import CombatEffect, CombatPush
-from Model.Content.CombatModifiers import AttackKind
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
-from Model.Content.Feature import (
+from model.content.combat_effect import CombatEffect, CombatPush
+from model.content.combat_modifiers import AttackKind
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from model.content.feature import (
     Feature,
     FeatureActivation,
     ActionType,
     FeatureTarget,
 )
-from Model.Content.Improvements import ArmorClassBonus, DamageResistance
-from Model.Ledger.LedgerWriter import LedgerWriter
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Paragraph, dc_formula
-from Model.Content.UnarmedStrikeEffects import (
+from model.content.improvements import ArmorClassBonus, DamageResistance
+from model.ledger.ledger_writer import LedgerWriter
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Paragraph, dc_formula
+from model.content.unarmed_strike_effects import (
     SHOVE_PRONE,
     SHOVE_PUSH,
     unarmed_strike_rows,
@@ -136,7 +136,7 @@ class HammeringHorns(Feature):
         return FeatureTarget.ENEMY
 
     def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
-        # The Unarmed Strike's Shove (UnarmedStrikeEffects.py), push or
+        # The Unarmed Strike's Shove (unarmed_strike_effects.py), push or
         # Prone, as this feature's Bonus Action, asked as a melee attack hits
         # a creature within 5 feet; the push goes up to 10 feet.
         dc = character.unarmed_strike_dc()

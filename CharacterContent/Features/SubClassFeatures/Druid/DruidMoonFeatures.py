@@ -1,4 +1,4 @@
-from Model.Content.Feature import (
+from model.content.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -6,10 +6,10 @@ from Model.Content.Feature import (
     RegainedOn,
     FeatureTarget,
 )
-from Model.Content.CombatEffect import CombatEffect
+from model.content.combat_effect import CombatEffect
 from core.rules import MAX_ABILITY_MODIFIER
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Paragraph, Table
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Paragraph, Table
 
 # The source of the spells Circle of the Moon Spells grants, which a Druid
 # can still cast in a Wild Shape form (Combat/Fight/wild_shape.py).

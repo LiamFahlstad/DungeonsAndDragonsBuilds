@@ -25,8 +25,8 @@ from Combat.Arena.speeds import (
 from Combat.Arena.terrain import Ground, Spot
 from core.definitions import CreatureSize
 from core.dice import Dice
-from Model.Content.CombatModifiers import Movement
-from Model.Content.Feature import Feature
+from model.content.combat_modifiers import Movement
+from model.content.feature import Feature
 
 
 def _creature(name: str, at=(0, 0), **keys: Any) -> dict:

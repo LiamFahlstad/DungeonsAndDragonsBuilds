@@ -34,20 +34,20 @@ from Combat.Fight.picked import picked_effect
 from Combat.Monsters.CR_2.monsters import Ogre
 from Combat.Fight.new_combatant import combatant_from_character
 from core.definitions import Condition, DamageType
-from Model.Content.ActionType import ActionType
-from Model.Content.CombatEffect import TurnEdge, TurnOf
-from Model.Content.CombatModifiers import (
+from model.content.action_type import ActionType
+from model.content.combat_effect import TurnEdge, TurnOf
+from model.content.combat_modifiers import (
     ArmorClass,
     EndEvent,
     EndsWhen,
     Resistance,
     Speed,
 )
-from Model.Content.Item import Item
-from Model.View import CharacterView
+from model.content.item import Item
+from model.view import CharacterView
 from tests._combat_ui import make_ui
-from Model.Character import Character
-from Model.CharacterSources import CharacterSources
+from model.character import Character
+from model.character_sources import CharacterSources
 
 # A blank character, for features whose combat effects read nothing
 # of the character.

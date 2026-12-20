@@ -1,21 +1,21 @@
 from core.definitions import Condition, CreatureSize, DamageType, Die, Sense
 from core.dice import Dice
 from core.rules import proficiency_bonus
-from Model.Content.CombatEffect import CombatDamage, CombatEffect
-from Model.Content.CombatModifiers import D20Mode, D20Test, Modifier, RollMode
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
-from Model.Content.Feature import (
+from model.content.combat_effect import CombatDamage, CombatEffect
+from model.content.combat_modifiers import D20Mode, D20Test, Modifier, RollMode
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from model.content.feature import (
     Feature,
     FeatureDice,
     FeatureTarget,
     FeatureUses,
     RegainedOn,
 )
-from Model.Content.FeatureText import Block, Facts
-from Model.Content.Improvements import DamageResistance, GrantSense
-from Model.Ledger.LedgerWriter import LedgerWriter
-from Model.View import CharacterView
-from Model.Content.CombatGates import CreatureType
+from model.content.feature_text import Block, Facts
+from model.content.improvements import DamageResistance, GrantSense
+from model.ledger.ledger_writer import LedgerWriter
+from model.view import CharacterView
+from model.content.combat_gates import CreatureType
 
 SPEED = 30  # Given by your species
 # "Medium (about 4-7 feet tall) or Small (about 2-4 feet tall), chosen when

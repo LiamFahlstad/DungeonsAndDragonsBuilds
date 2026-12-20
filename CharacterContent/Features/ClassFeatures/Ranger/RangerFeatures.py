@@ -1,4 +1,4 @@
-from Model.Content.Feature import (
+from model.content.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -6,14 +6,14 @@ from Model.Content.Feature import (
     FeatureUses,
     RegainedOn,
 )
-from Model.Content.CombatEffect import CombatEffect
-from Model.Content.Improvements import GrantSense, SkillExpertiseChoice, SpeedBonus
+from model.content.combat_effect import CombatEffect
+from model.content.improvements import GrantSense, SkillExpertiseChoice, SpeedBonus
 import core.definitions as Definitions
 from core.definitions import Ability, CharacterClass, Skill
-from Model.Ledger.LedgerWriter import LedgerWriter
+from model.ledger.ledger_writer import LedgerWriter
 from core.rules import MAX_ABILITY_MODIFIER
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph, dc_formula
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Option, Paragraph, dc_formula
 from CharacterContent.Features.ClassFeatures.SpellcastingTable import (
     spellcasting_table,
 )

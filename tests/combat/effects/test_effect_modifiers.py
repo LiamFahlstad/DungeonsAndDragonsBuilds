@@ -34,8 +34,8 @@ from Combat.Effects.roll_plans import RollBonus, attack_plan, save_plan
 from Combat.Fight.saves import CustomEffect, EffectOption, roll_save, OptionKind
 from core.definitions import Ability, Condition, DamageType
 from core.dice import Dice
-from Model.Content.CombatEffect import CombatCondition, CombatEffect
-from Model.Content.CombatModifiers import (
+from model.content.combat_effect import CombatCondition, CombatEffect
+from model.content.combat_modifiers import (
     ArmorClass,
     AttacksAgainst,
     AutoFail,
@@ -52,7 +52,7 @@ from Model.Content.CombatModifiers import (
     modifier_from_dict,
     modifier_to_dict,
 )
-from Model.Creatures.Combatants import Visibility
+from model.creatures.combatants import Visibility
 from tests._combat_ui import make_ui, open_dialog
 from Combat.Effects.roll_modes import ADVANTAGE, NEUTRAL
 from Combat.Effects.active_effects import ForSeconds
@@ -218,7 +218,7 @@ def test_a_bad_modifier_in_an_effects_data_says_where():
 @pytest.mark.parametrize(
     "make",
     [
-        # A rules condition's modifiers are the rules' (RulesConditions.py).
+        # A rules condition's modifiers are the rules' (rules_conditions.py).
         lambda: CombatCondition(Condition.PRONE, modifiers=(ArmorClass(2),)),
         lambda: CombatCondition("Restrained by vines", modifiers=(ArmorClass(2),)),
         lambda: CombatCondition(

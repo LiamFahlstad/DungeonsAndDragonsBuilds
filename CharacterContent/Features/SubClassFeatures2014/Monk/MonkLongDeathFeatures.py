@@ -1,6 +1,6 @@
-from Model.Content.Feature import Feature, FeatureActivation, ActionType, FeatureTarget
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Paragraph, Table
+from model.content.feature import Feature, FeatureActivation, ActionType, FeatureTarget
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Paragraph, Table
 
 
 class TouchOfDeath(Feature):

@@ -24,8 +24,8 @@ from Combat.Fight.picker.trigger_rows import triggered_rows
 from Combat.Monsters.CR_1.monsters_homebrew import CurseChannelerOfTheBlackTongues
 from Combat.Monsters.CR_4.monsters_homebrew import VoldWarlordOfTheBlackTongues
 from Combat.Monsters.CR_7.monsters_homebrew import HaraldCursed
-from Model.Content.CombatTriggers import CombatTrigger, TriggerAim, TriggerEvent
-from Model.Creatures.MonsterAbilities import MonsterAbility
+from model.content.combat_triggers import CombatTrigger, TriggerAim, TriggerEvent
+from model.creatures.monster_abilities import MonsterAbility
 from tests._combat_ui import make_ui
 
 

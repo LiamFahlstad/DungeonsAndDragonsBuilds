@@ -1,10 +1,10 @@
-from Model.Content.Feature import Feature, FeatureActivation, ActionType, FeatureTarget
+from model.content.feature import Feature, FeatureActivation, ActionType, FeatureTarget
 from core.definitions import CharacterClass
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts
-from Model.Content.CombatEffect import CombatEffect
-from Model.Content.StandardActions import take_actions
-from Model.Content.StandardAction import StandardAction
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts
+from model.content.combat_effect import CombatEffect
+from model.content.standard_actions import take_actions
+from model.content.standard_action import StandardAction
 from core.rules import save_dc
 
 

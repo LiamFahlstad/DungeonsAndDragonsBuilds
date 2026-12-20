@@ -35,7 +35,7 @@ from Combat.Effects.roll_plans import RollBonus, save_plan
 from core.definitions import Ability, CreatureSize
 from core.dice import Dice
 from Combat.Effects.roll_modes import NEUTRAL
-from Model.Content.CombatArea import AreaCover
+from model.content.combat_area import AreaCover
 
 BARREL = Spot(thing=MapObject("Barrel", blocks=True, cover=AreaCover.HALF))
 PILLAR = Spot(thing=MapObject("Pillar", blocks=True, cover=AreaCover.THREE_QUARTERS))

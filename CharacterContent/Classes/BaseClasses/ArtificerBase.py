@@ -3,7 +3,7 @@ from typing import Annotated, Optional
 import attr
 
 import core.definitions as Definitions
-from Model.Grants import Grants
+from model.grants import Grants
 from CharacterContent.Classes.BaseClasses import ClassBuilder
 from core.definitions import CharacterClass, Skill
 from CharacterContent.Features.CharacterFeats import (
@@ -13,9 +13,9 @@ from CharacterContent.Features.CharacterFeats import (
 from CharacterContent.Features.ClassFeatures.Artificer import ArtificerFeatures
 from CharacterContent.Items import Armor, Weapons
 from CharacterContent.Items import Packs
-from Model.CharacterSources import SpellSource
+from model.character_sources import SpellSource
 from CharacterContent.Spells import Lists
-from Model.Content.SpellList import SpellPick
+from model.content.spell_list import SpellPick
 
 # Artificer is a half-caster whose spell slots never exceed 5th level.
 

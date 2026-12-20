@@ -16,9 +16,9 @@ from Combat.Fight.monster_actions import MonsterAction
 from Combat.Fight.public_log import _ATTACK
 from Combat.Fight.saves import CustomEffect
 from core.definitions import Condition, DamageType
-from Model.Content import RulesConditions
-from Model.Content.CombatModifiers import ArmorClass
-from Model.Creatures.Combatants import Visibility
+from model.content import rules_conditions
+from model.content.combat_modifiers import ArmorClass
+from model.creatures.combatants import Visibility
 from tests._combat_ui import make_ui, open_dialog
 
 FIRE = DamageType.FIRE.value
@@ -153,7 +153,7 @@ def test_ac_counts_its_modifiers(fight, monkeypatch):
     one; Shield of Faith will, step 3.3): 15 + 2 is missed by a 15."""
     ui, _, tiger = fight
     monkeypatch.setitem(
-        RulesConditions.CONDITION_RULES, Condition.DEAFENED, (ArmorClass(2),)
+        rules_conditions.CONDITION_RULES, Condition.DEAFENED, (ArmorClass(2),)
     )
     tiger["conditions"].append("Deafened")
     _d20s(monkeypatch, (10, 10))

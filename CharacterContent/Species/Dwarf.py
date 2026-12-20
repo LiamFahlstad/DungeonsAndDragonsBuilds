@@ -1,5 +1,5 @@
 from core.definitions import Sourcebook
-from Model.Grants import Grants
+from model.grants import Grants
 from CharacterContent.Features.SpeciesFeatures import DwarfFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder
 

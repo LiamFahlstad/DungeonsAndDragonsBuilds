@@ -4,7 +4,7 @@ from CharacterContent.Features.ClassFeatures.Druid.WildShapeForms import (
     format_wild_shape_form,
     wild_shape_temp_hp_formula,
 )
-from Model.Content.Feature import (
+from model.content.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -12,21 +12,21 @@ from Model.Content.Feature import (
     FeatureUses,
     RegainedOn,
 )
-from Model.Content.CombatEffect import CombatEffect, CombatRegain
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
-from Model.Content.Improvements import (
+from model.content.combat_effect import CombatEffect, CombatRegain
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from model.content.improvements import (
     GrantLanguage,
     SkillBonus,
     GrantArmorTraining,
     GrantWeaponProficiency,
 )
-from Model.Creatures.Combatants import CreatureForm
+from model.creatures.combatants import CreatureForm
 from core.definitions import Ability, CharacterClass, Language, Skill, ArmorType
 from CharacterContent.Items.Weapons import WeaponProficiency
-from Model.Spells import FeatureSpell
-from Model.View import CharacterView
-from Model.Ledger.LedgerWriter import LedgerWriter
-from Model.Content.FeatureText import (
+from model.spells import FeatureSpell
+from model.view import CharacterView
+from model.ledger.ledger_writer import LedgerWriter
+from model.content.feature_text import (
     Block,
     Facts,
     Option,

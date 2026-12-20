@@ -12,7 +12,7 @@ from Combat.Fight.damage import (
     take_damage,
 )
 from core.definitions import DamageType
-from Model.Creatures.Combatants import DamageTypeEntry
+from model.creatures.combatants import DamageTypeEntry
 
 
 def _creature(**keys) -> dict:

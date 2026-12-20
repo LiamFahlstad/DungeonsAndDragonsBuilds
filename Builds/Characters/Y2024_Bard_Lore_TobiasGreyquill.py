@@ -38,7 +38,7 @@ from CharacterContent.Features.CharacterFeats import (
 )
 from CharacterContent.Species import Gnome
 from CharacterContent.ToolProficiencies.Proficiencies import Flute, Lute, Viol
-from Model.AbilityScores import StandardArrayAbilityScores
+from model.ability_scores import StandardArrayAbilityScores
 from CharacterContent.Spells import SpellClasses as Spells
 
 

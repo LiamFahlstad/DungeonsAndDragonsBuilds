@@ -1,5 +1,5 @@
 from core.definitions import Ability, DamageType
-from Model.Content.Feature import (
+from model.content.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -9,18 +9,18 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Model.Content.CombatEffect import (
+from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
     CombatPush,
     EffectRoll,
 )
-from Model.Content.CombatModifiers import EndEvent, EndsWhen
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
-from Model.Content.StandardActions import dash_condition, disengage_condition
-from Model.View import CharacterView
-from Model.Content.FeatureText import (
+from model.content.combat_modifiers import EndEvent, EndsWhen
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from model.content.standard_actions import dash_condition, disengage_condition
+from model.view import CharacterView
+from model.content.feature_text import (
     Block,
     Facts,
     Option,

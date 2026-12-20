@@ -1,5 +1,5 @@
 from core.definitions import CharacterClass
-from Model.Content.Feature import (
+from model.content.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -8,8 +8,8 @@ from Model.Content.Feature import (
     RegainedOn,
     FeatureDice,
 )
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Paragraph
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Paragraph
 
 
 class AncestralProtectors(Feature):

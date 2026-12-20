@@ -3,16 +3,16 @@ from typing import Annotated, Optional
 import attr
 
 import core.definitions as Definitions
-from Model.Grants import Grants
+from model.grants import Grants
 from CharacterContent.Classes.BaseClasses import ClassBuilder
 from CharacterContent.Features.CharacterFeats import EpicBoon, GeneralFeats
 from CharacterContent.Features.ClassFeatures.Cleric import ClericFeatures
 from CharacterContent.Items import Armor, Packs, Weapons
 from core.definitions import CharacterClass, Skill
-from Model.FeatureGrants import IfParentMissing
-from Model.CharacterSources import SpellSource
+from model.feature_grants import IfParentMissing
+from model.character_sources import SpellSource
 from CharacterContent.Spells import Lists
-from Model.Content.SpellList import SpellChoices, SpellPick
+from model.content.spell_list import SpellChoices, SpellPick
 
 
 @attr.dataclass

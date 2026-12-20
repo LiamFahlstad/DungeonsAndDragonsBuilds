@@ -20,7 +20,7 @@ from typing import Callable
 
 import pytest
 
-from Model.Character import Character
+from model.character import Character
 from tests._snapshot_helpers import (
     BUILD_PARAMS,
     HASHES_PATH,

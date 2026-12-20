@@ -4,16 +4,16 @@ import attr
 
 import core.definitions as Definitions
 from CharacterContent.Classes.BaseClasses import ClassBuilder
-from Model.CharacterSources import SpellSource
+from model.character_sources import SpellSource
 from core.definitions import CharacterClass, Skill
 from CharacterContent.Features.CharacterFeats import EpicBoon, GeneralFeats
 from CharacterContent.Items import Armor, Weapons
 from CharacterContent.Items import Packs
 from CharacterContent.Features.ClassFeatures.Druid import DruidFeatures
-from Model.Grants import Grants
-from Model.FeatureGrants import IfParentMissing
+from model.grants import Grants
+from model.feature_grants import IfParentMissing
 from CharacterContent.Spells import Lists
-from Model.Content.SpellList import SpellPick
+from model.content.spell_list import SpellPick
 
 
 @attr.dataclass

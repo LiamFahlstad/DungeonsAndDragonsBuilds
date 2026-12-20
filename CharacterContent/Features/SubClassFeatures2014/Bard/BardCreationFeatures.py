@@ -1,5 +1,5 @@
 from core.definitions import Ability, CharacterClass, Condition, DamageType
-from Model.Content.Feature import (
+from model.content.feature import (
     FeatureUses,
     Feature,
     FeatureActivation,
@@ -9,18 +9,25 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Model.Creatures.Combatants import (
+from model.creatures.combatants import (
     DamageTypeEntry,
     ExtendedCombatantData,
     MonsterType,
 )
-from Model.Content.CombatEffect import CombatDamage, CombatEffect, EffectRoll
-from Model.Creatures.MonsterAbilities import MonsterAbility
+from model.content.combat_effect import CombatDamage, CombatEffect, EffectRoll
+from model.creatures.monster_abilities import MonsterAbility
 from core.definitions import Die
 from core.dice import Dice
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table, dc_formula
-from Model.Content.Summons import (
+from model.view import CharacterView
+from model.content.feature_text import (
+    Block,
+    Facts,
+    Option,
+    Paragraph,
+    Table,
+    dc_formula,
+)
+from model.content.summons import (
     OnZeroHp,
     SummonContext,
     SummonCost,

@@ -1,26 +1,26 @@
 from core.definitions import Ability, Condition, CreatureSize, DamageType, Skill
-from Model.Creatures.Combatants import (
+from model.creatures.combatants import (
     Alignment,
     DamageTypeEntry,
     ExtendedCombatantData,
     MonsterType,
 )
 from core.definitions import Species
-from Model.Creatures.MonsterAbilities import (
+from model.creatures.monster_abilities import (
     CreatureSpecies,
     MeleeAttack,
     MonsterAbility,
     MonsterCast,
     Multiattack,
 )
-from Model.Content.CombatEffect import (
+from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
 )
-from Model.Content.CombatModifiers import ArmorClass, D20Mode, D20Test, RollMode
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
-from Model.Content.CombatEffect import EffectRoll
+from model.content.combat_modifiers import ArmorClass, D20Mode, D20Test, RollMode
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from model.content.combat_effect import EffectRoll
 
 
 class MarshalVirel(ExtendedCombatantData):

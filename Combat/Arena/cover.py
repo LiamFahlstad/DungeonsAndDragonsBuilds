@@ -38,8 +38,8 @@ from typing import AbstractSet, Iterable
 from Combat.Arena.arena import ArenaSettings, at_0_hp, footprint
 from Combat.Arena.geometry import Cell
 from Combat.Arena.terrain import Ground
-from Model.Content.CombatArea import AreaCover
-from Model.Creatures.Combatants import Visibility
+from model.content.combat_area import AreaCover
+from model.creatures.combatants import Visibility
 
 # The degrees of cover from the least protective, None for none.
 _ORDER = (None, AreaCover.HALF, AreaCover.THREE_QUARTERS, AreaCover.TOTAL)

@@ -10,7 +10,7 @@ from dataclasses import replace
 
 import pytest
 
-from Model.Creatures.MonsterAbilities import MonsterAbility
+from model.creatures.monster_abilities import MonsterAbility
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
 from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
@@ -28,8 +28,8 @@ from Combat.Effects.outcomes import AttackOutcome
 from Combat.Effects.triggers import badge_hit_firings
 from Combat.Monsters.CR_2.monsters import Ogre
 from core.definitions import DamageType
-from Model.Content.CombatEffect import CombatDamage, CombatEffect
-from Model.Content.CombatModifiers import (
+from model.content.combat_effect import CombatDamage, CombatEffect
+from model.content.combat_modifiers import (
     AttackKind,
     EndEvent,
     EndsWhen,

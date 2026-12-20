@@ -3,7 +3,7 @@ from enum import Enum
 from core.definitions import Sourcebook
 from CharacterContent.Features.SpeciesFeatures import TrollFeatures
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder, SpeciesGrants
-from Model.Content.Feature import Feature
+from model.content.feature import Feature
 
 
 class TrollLineage(str, Enum):

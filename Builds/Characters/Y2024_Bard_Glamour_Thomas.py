@@ -17,7 +17,7 @@ from CharacterContent.Items import Armor, Items
 from CharacterContent.Species import Human
 from CharacterContent.ToolProficiencies.Proficiencies import Lute
 from core.definitions import Ability, Skill
-from Model.AbilityScores import PointBuyAbilityScores
+from model.ability_scores import PointBuyAbilityScores
 from CharacterContent.Spells import SpellClasses as Spells
 
 

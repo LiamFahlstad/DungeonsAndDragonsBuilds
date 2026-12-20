@@ -1,18 +1,18 @@
 from core.definitions import Condition, CreatureSize, DamageType
-from Model.Creatures.Combatants import (
+from model.creatures.combatants import (
     Alignment,
     DamageTypeEntry,
     ExtendedCombatantData,
     MonsterType,
 )
-from Model.Creatures.MonsterAbilities import (
+from model.creatures.monster_abilities import (
     LegendaryResistance,
     MonsterAbility,
     Multiattack,
     NamedAttackAction,
 )
 from core.definitions import Ability
-from Model.Content.CombatEffect import CombatDamage, CombatEffect, EffectRoll
+from model.content.combat_effect import CombatDamage, CombatEffect, EffectRoll
 
 
 class TheBellSaint(ExtendedCombatantData):

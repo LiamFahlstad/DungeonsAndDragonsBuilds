@@ -1,11 +1,11 @@
 from core.definitions import Condition, CreatureSize, DamageType, Skill
-from Model.Creatures.Combatants import (
+from model.creatures.combatants import (
     Alignment,
     DamageTypeEntry,
     ExtendedCombatantData,
     MonsterType,
 )
-from Model.Creatures.MonsterAbilities import (
+from model.creatures.monster_abilities import (
     CreatureSpecies,
     LegendaryResistance,
     MeleeAttack,
@@ -15,13 +15,13 @@ from Model.Creatures.MonsterAbilities import (
     SavingThrowEffect,
 )
 from core.definitions import Ability, Species
-from Model.Content.CombatEffect import (
+from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
     EffectRoll,
 )
-from Model.Content.CombatArea import CombatArea, CombatAreaShape
+from model.content.combat_area import CombatArea, CombatAreaShape
 
 
 class TheCrownWithoutAKing(ExtendedCombatantData):

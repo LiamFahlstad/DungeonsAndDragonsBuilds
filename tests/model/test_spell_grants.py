@@ -10,16 +10,16 @@ import itertools
 import pytest
 
 from CharacterContent.Features.CharacterFeats import EpicBoon, OriginFeats
-from Model.Content.SpellEnums import School
+from model.content.spell_enums import School
 from CharacterContent.Spells import SpellClasses as Spells
 from core.definitions import Ability
-from Model.Character import Character
-from Model.Grants import Grants
-from Model.CharacterSources import CharacterSources, SpellSource
-from Model.Content.Feature import Feature
-from Model.FeatureGrants import IfParentMissing
-from Model.Records.GrantStamp import GrantKind, GrantStamp
-from Model.Spells import FeatureSpell
+from model.character import Character
+from model.grants import Grants
+from model.character_sources import CharacterSources, SpellSource
+from model.content.feature import Feature
+from model.feature_grants import IfParentMissing
+from model.records.grant_stamp import GrantKind, GrantStamp
+from model.spells import FeatureSpell
 
 INT = Ability.INTELLIGENCE
 WIS = Ability.WISDOM
@@ -288,7 +288,7 @@ class TestGrantsHoldClasses:
             FeatureSpell("Misty Step")  # type: ignore[arg-type]
 
     def test_a_misspelled_name_fails_where_text_enters(self):
-        from Model.Content.ClassSpell import ClassSpell, UnknownSpell
+        from model.content.class_spell import ClassSpell, UnknownSpell
 
         with pytest.raises(UnknownSpell, match="Did you mean: Fireball"):
             ClassSpell.named("Firebal")

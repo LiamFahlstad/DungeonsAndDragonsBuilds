@@ -1,12 +1,12 @@
 from core.definitions import Condition, CreatureSize, DamageType, Sense
 from core.dice import Dice
 from core.rules import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
-from Model.Content.CombatEffect import CombatDamage, CombatEffect
-from Model.Content.CombatModifiers import D20Mode, D20Test, Modifier, RollMode
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
-from Model.Content.StandardAction import StandardAction
-from Model.Content.StandardActions import take_actions
-from Model.Content.Feature import (
+from model.content.combat_effect import CombatDamage, CombatEffect
+from model.content.combat_modifiers import D20Mode, D20Test, Modifier, RollMode
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from model.content.standard_action import StandardAction
+from model.content.standard_actions import take_actions
+from model.content.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -14,10 +14,10 @@ from Model.Content.Feature import (
     FeatureUses,
     RegainedOn,
 )
-from Model.Content.FeatureText import Block, Facts
-from Model.Content.Improvements import GrantSense
-from Model.Ledger.LedgerWriter import LedgerWriter
-from Model.View import CharacterView
+from model.content.feature_text import Block, Facts
+from model.content.improvements import GrantSense
+from model.ledger.ledger_writer import LedgerWriter
+from model.view import CharacterView
 
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.SMALL  # Given by your species
@@ -172,7 +172,7 @@ class NimbleEscape(Feature):
         return FeatureTarget.SELF
 
     def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
-        # The Disengage and Hide actions (StandardActions.py), as this
+        # The Disengage and Hide actions (standard_actions.py), as this
         # feature's Bonus Action (its activation).
         return [
             take_actions("Nimble Escape: Disengage", StandardAction.DISENGAGE),

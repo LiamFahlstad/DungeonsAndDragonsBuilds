@@ -1,4 +1,4 @@
-from Model.Content.Feature import (
+from model.content.feature import (
     Feature,
     FeatureActivation,
     ActionType,
@@ -7,8 +7,8 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Model.View import CharacterView
-from Model.Content.FeatureText import (
+from model.view import CharacterView
+from model.content.feature_text import (
     Block,
     Facts,
     Paragraph,
@@ -19,7 +19,7 @@ from core.definitions import Ability
 from CharacterContent.Features.SubClassFeatures.ThirdCasterSpellcasting import (
     spellcasting_table,
 )
-from Model.Content.CombatEffect import CombatEffect
+from model.content.combat_effect import CombatEffect
 
 
 class Spellcasting(Feature):

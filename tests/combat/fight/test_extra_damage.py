@@ -16,7 +16,7 @@ import random
 
 import pytest
 
-from Model.Creatures.Combatants import DamageTypeEntry
+from model.creatures.combatants import DamageTypeEntry
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (
     QDialog,
@@ -47,7 +47,7 @@ from Combat.Effects.hits import ExtraDamage, HitPlan, hit_extras, hit_plan
 from Combat.Logs.encounter_log import PUBLIC_KEY
 from core.definitions import Ability, DamageType
 from core.dice import Dice
-from Model.Content.CombatModifiers import (
+from model.content.combat_modifiers import (
     AttackKind,
     ExtraDamageFrom,
     ExtraDamageOnHit,

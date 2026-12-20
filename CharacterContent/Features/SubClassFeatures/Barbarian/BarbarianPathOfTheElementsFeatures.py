@@ -2,13 +2,13 @@ import core.definitions as Definitions
 from core.definitions import (
     Ability,
 )
-from Model.Content.Feature import Feature, FeatureActivation, ActionType, FeatureTarget
+from model.content.feature import Feature, FeatureActivation, ActionType, FeatureTarget
 from CharacterContent.Features.ClassFeatures.Barbarian.BarbarianFeatures import (
     get_rage_damage_bonus,
 )
-from Model.Spells import FeatureSpell
-from Model.View import CharacterView
-from Model.Content.FeatureText import (
+from model.spells import FeatureSpell
+from model.view import CharacterView
+from model.content.feature_text import (
     Block,
     Facts,
     Option,

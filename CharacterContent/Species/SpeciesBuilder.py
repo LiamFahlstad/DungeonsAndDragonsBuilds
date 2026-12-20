@@ -1,9 +1,9 @@
 from abc import abstractmethod
 
 from core.definitions import Ability, Sourcebook
-from Model.CharacterSources import CharacterSources
-from Model.Grants import Grants
-from Model.Records.GrantStamp import GrantKind
+from model.character_sources import CharacterSources
+from model.grants import Grants
+from model.records.grant_stamp import GrantKind
 
 
 class SpeciesGrants(Grants):

@@ -1,6 +1,6 @@
 import attr
 
-from Model.Content.Feature import (
+from model.content.feature import (
     RegainedOn,
     ActionType,
     Feature,
@@ -9,7 +9,7 @@ from Model.Content.Feature import (
     FeatureUses,
     FeatureDice,
 )
-from Model.Content.Improvements import (
+from model.content.improvements import (
     GrantLanguage,
     SavingThrowProficiencyChoice,
     SkillExpertiseChoice,
@@ -21,17 +21,24 @@ from core.definitions import (
     Skill,
     CharacterClass,
 )
-from Model.Content.CombatEffect import HALF_DAMAGE, CombatDamage, CombatEffect
-from Model.Content.CombatModifiers import AttackKind, Modifier
-from Model.Content.CombatModifiers import Evasion as EvasionModifier
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
-from Model.Ledger.LedgerWriter import LedgerWriter
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table, dc_formula
-from Model.Content.CombatEffect import CombatCondition, TurnEdge, TurnOf
-from Model.Content.CombatModifiers import D20Mode, D20Test, RollMode, Speed
-from Model.Content.StandardActions import dash, disengage, hide
-from Model.Content.StandardAction import StandardAction
+from model.content.combat_effect import HALF_DAMAGE, CombatDamage, CombatEffect
+from model.content.combat_modifiers import AttackKind, Modifier
+from model.content.combat_modifiers import Evasion as EvasionModifier
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from model.ledger.ledger_writer import LedgerWriter
+from model.view import CharacterView
+from model.content.feature_text import (
+    Block,
+    Facts,
+    Option,
+    Paragraph,
+    Table,
+    dc_formula,
+)
+from model.content.combat_effect import CombatCondition, TurnEdge, TurnOf
+from model.content.combat_modifiers import D20Mode, D20Test, RollMode, Speed
+from model.content.standard_actions import dash, disengage, hide
+from model.content.standard_action import StandardAction
 from core.dice import Dice
 from core.definitions import Die
 from core.rules import save_dc
@@ -245,7 +252,7 @@ class CunningAction(Feature):
         return FeatureTarget.SELF
 
     def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
-        # The Dash, Disengage and Hide actions (StandardActions.py), as this
+        # The Dash, Disengage and Hide actions (standard_actions.py), as this
         # feature's Bonus Action.
         return [
             attr.evolve(action(ActionType.BONUS_ACTION), name=f"Cunning Action: {name}")

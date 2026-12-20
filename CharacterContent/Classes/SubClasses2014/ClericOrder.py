@@ -7,12 +7,12 @@ from CharacterContent.Classes.BaseClasses.ClericBase import (
     ClericMulticlassBuilder,
     ClericCustomStarterClassArgs,
 )
-from Model.Grants import Grants
+from model.grants import Grants
 from core.definitions import ClericSubclass2014, Skill
 from CharacterContent.Features.ClassFeatures.Cleric import ClericFeatures
 from CharacterContent.Features.SubClassFeatures2014.Cleric import ClericOrderFeatures
-from Model.FeatureGrants import IfParentMissing
-from Model.Content.SpellList import SpellPick
+from model.feature_grants import IfParentMissing
+from model.content.spell_list import SpellPick
 
 
 @attr.dataclass

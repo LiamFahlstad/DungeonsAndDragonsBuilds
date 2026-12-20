@@ -1,5 +1,5 @@
 from core.definitions import DamageType
-from Model.Content.Feature import (
+from model.content.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -9,12 +9,12 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Model.Content.CombatEffect import CombatEffect
-from Model.Content.Improvements import DamageResistance
-from Model.Ledger.LedgerWriter import LedgerWriter
+from model.content.combat_effect import CombatEffect
+from model.content.improvements import DamageResistance
+from model.ledger.ledger_writer import LedgerWriter
 from core.rules import MAX_ABILITY_MODIFIER
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Paragraph, Table
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Paragraph, Table
 
 
 class GuidedStrike(Feature):

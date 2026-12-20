@@ -8,7 +8,7 @@ import pytest
 from CharacterContent.Features.CombatFeatures import FightingStyles
 from CharacterContent.Items import Armor, Weapons
 from core.definitions import ArmorType, CharacterClass
-from Model.Character import Character
+from model.character import Character
 
 
 def bug(reason):

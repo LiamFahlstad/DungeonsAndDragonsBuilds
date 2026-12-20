@@ -7,11 +7,11 @@ from CharacterContent.Classes.BaseClasses.DruidBase import (
     DruidMulticlassBuilder,
     DruidCustomStarterClassArgs,
 )
-from Model.Grants import Grants
+from model.grants import Grants
 from core.definitions import DruidSubclass2014, Skill
 from CharacterContent.Features.ClassFeatures.Druid import DruidFeatures
 from CharacterContent.Features.SubClassFeatures2014.Druid import DruidSporesFeatures
-from Model.Content.SpellList import SpellPick
+from model.content.spell_list import SpellPick
 
 
 @attr.dataclass

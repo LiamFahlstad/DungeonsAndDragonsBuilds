@@ -3,7 +3,7 @@ from core.definitions import (
     Language,
     Ability,
 )
-from Model.Content.Feature import (
+from model.content.feature import (
     FeatureUses,
     Feature,
     FeatureActivation,
@@ -14,11 +14,18 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Model.Content.Improvements import GrantLanguage
-from Model.Ledger.LedgerWriter import LedgerWriter
+from model.content.improvements import GrantLanguage
+from model.ledger.ledger_writer import LedgerWriter
 from core.rules import MAX_PROFICIENCY_BONUS, levels_gained, proficiency_bonus
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table, dc_formula
+from model.view import CharacterView
+from model.content.feature_text import (
+    Block,
+    Facts,
+    Option,
+    Paragraph,
+    Table,
+    dc_formula,
+)
 from core.rules import save_dc
 
 

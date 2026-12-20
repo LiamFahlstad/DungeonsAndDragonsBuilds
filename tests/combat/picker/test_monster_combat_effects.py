@@ -1,5 +1,5 @@
 """Monster abilities in the combat UI's Custom Effect picker: combat effects
-written on a MonsterAbility (Model/Creatures/MonsterAbilities/, the same
+written on a MonsterAbility (model/creatures/monster_abilities/, the same
 CombatEffect model features use), and what the picker reads from a stat
 block's text besides its attacks and saves - the spells an ability casts, the
 other action it makes or uses, Hit Points it gives. Monsters reach the UI
@@ -33,8 +33,8 @@ from Combat.Monsters.CR_9.monsters_homebrew import TheBellSaint
 from Combat.Fight.new_combatant import combatant_from_stat_block
 from core.definitions import Ability, DamageType
 from core.rules import SAVE_DC_BASE
-from Model.Content.ActionType import ActionType
-from Model.Content.CombatEffect import (
+from model.content.action_type import ActionType
+from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
@@ -43,7 +43,7 @@ from Model.Content.CombatEffect import (
     TurnEdge,
     TurnOf,
 )
-from Model.Creatures.MonsterAbilities import (
+from model.creatures.monster_abilities import (
     AttackDistances,
     LegendaryResistance,
     MeleeAttack,
@@ -559,7 +559,7 @@ def test_every_monster_still_reads():
     import pkgutil
 
     import Combat.Monsters as monsters
-    from Model.Creatures.Combatants import ExtendedCombatantData
+    from model.creatures.combatants import ExtendedCombatantData
 
     count = 0
     for info in pkgutil.walk_packages(monsters.__path__, "Combat.Monsters."):

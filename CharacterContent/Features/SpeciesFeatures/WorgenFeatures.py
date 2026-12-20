@@ -1,10 +1,10 @@
 from core.definitions import CreatureSize, DamageType
 from core.dice import Dice
 from core.rules import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
-from Model.Content.CombatEffect import CombatCondition, CombatEffect, CombatHitPoints
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
-from Model.Content.CombatModifiers import Resistance, Speed, Vision
-from Model.Content.Feature import (
+from model.content.combat_effect import CombatCondition, CombatEffect, CombatHitPoints
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from model.content.combat_modifiers import Resistance, Speed, Vision
+from model.content.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -14,8 +14,8 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Option, Paragraph
 
 SPEED = 30  # Given by your species
 SIZE = CreatureSize.MEDIUM  # Given by your species

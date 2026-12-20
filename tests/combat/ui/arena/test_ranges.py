@@ -15,12 +15,12 @@ from Combat.Encounters.basic_stat_blocks import Pirate, Tiger
 from Combat.Effects.sides import ENCOUNTER_ALLY_KEY
 from Combat.CombatUIQt.use_cast.dialog import _attack_text
 from Combat.Fight.picker.pick_ranges import pick_attack_range
-from Model.Content.CombatEffect import EffectRoll
+from model.content.combat_effect import EffectRoll
 from Combat.Fight.saves import OptionKind
 from Combat.Fight.monster_actions import DamageRoll, MonsterAction
 from Combat.Fight.saves import CustomEffect, EffectOption
 from core.definitions import DamageType
-from Model.Creatures.MonsterAbilities import AttackDistances
+from model.creatures.monster_abilities import AttackDistances
 from tests._combat_ui import make_ui
 
 PIERCING = DamageType.PIERCING.value

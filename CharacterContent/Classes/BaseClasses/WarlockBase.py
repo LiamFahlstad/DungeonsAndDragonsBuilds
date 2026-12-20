@@ -4,7 +4,7 @@ import attr
 
 import core.definitions as Definitions
 from CharacterContent.Classes.BaseClasses import ClassBuilder
-from Model.Grants import Grants
+from model.grants import Grants
 from core.definitions import CharacterClass, Skill
 from CharacterContent.Features.CharacterFeats import EpicBoon, GeneralFeats
 from CharacterContent.Items import Armor, Weapons
@@ -19,9 +19,9 @@ from CharacterContent.Invocations.Definitions import (
     InvocationsLevel12,
     InvocationsLevel15,
 )
-from Model.CharacterSources import SpellSource
+from model.character_sources import SpellSource
 from CharacterContent.Spells import Lists
-from Model.Content.SpellList import SpellPick
+from model.content.spell_list import SpellPick
 from CharacterContent.Spells import SpellClasses as Spells
 
 EldritchInvocationsLevel0: TypeAlias = InvocationsLevel0

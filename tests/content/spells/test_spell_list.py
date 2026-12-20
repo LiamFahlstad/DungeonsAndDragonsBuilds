@@ -1,4 +1,4 @@
-"""SpellList and the named lists (Model/Content/SpellList.py,
+"""SpellList and the named lists (model/content/spell_list.py,
 CharacterContent/Spells/Lists.py), from Notes/spell-identity-plan.md. Until
 its step 6 these tests also compared every list with the generated enum of
 SpellLists.py that it replaced.
@@ -10,8 +10,8 @@ from core.definitions import CharacterClass
 from CharacterContent.Spells import Lists
 from CharacterContent.Spells import SpellClasses as Spells
 from CharacterContent.Spells.SpellFactory import ClassSpell
-from Model.Content.SpellEnums import School
-from Model.Content.SpellList import SpellList
+from model.content.spell_enums import School
+from model.content.spell_list import SpellList
 
 
 def _names(spells) -> set[str]:

@@ -19,12 +19,12 @@ from typing import Optional
 
 REPO = Path(__file__).resolve().parent.parent
 
-from Model.Content.Feature import Feature
+from model.content.feature import Feature
 from core.definitions import Ability, CharacterClass, Skill
-from Model.AbilityScores import AbilityScores
-from Model.Character import Character
-from Model.CharacterSources import CharacterSources
-from Model.ClassLevels import ClassLevels
+from model.ability_scores import AbilityScores
+from model.character import Character
+from model.character_sources import CharacterSources
+from model.class_levels import ClassLevels
 from presentation import html
 from presentation.feature_cards import FEATURE_CARD_CSS, write_feature_card
 

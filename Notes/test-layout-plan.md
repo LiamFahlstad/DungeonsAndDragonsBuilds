@@ -47,7 +47,7 @@ tests/
   _paths.py          (new, Step 1: REPO_ROOT)
   snapshots/         (stays where it is)
   core/              core/
-  model/             Model/
+  model/             model/
   content/
     features/        CharacterContent/Features, Classes
     spells/          CharacterContent/Spells, summons

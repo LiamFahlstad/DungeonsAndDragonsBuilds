@@ -2,7 +2,7 @@ from typing import Optional
 
 import attr
 
-from Model.Grants import Grants
+from model.grants import Grants
 from CharacterContent.Classes.BaseClasses import ClassBuilder
 from CharacterContent.Classes.BaseClasses.MonkBase import (
     MonkCustomStarterClassArgs,
@@ -11,7 +11,7 @@ from CharacterContent.Classes.BaseClasses.MonkBase import (
 from CharacterContent.Features.ClassFeatures.Monk import MonkFeatures
 from CharacterContent.Features.SubClassFeatures.Monk import MonkElementsFeatures
 from core.definitions import Ability, MonkSubclass, Skill
-from Model.Content.SpellList import SpellPick
+from model.content.spell_list import SpellPick
 
 
 @attr.dataclass

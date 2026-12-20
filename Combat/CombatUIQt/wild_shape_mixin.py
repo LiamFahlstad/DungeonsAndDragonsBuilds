@@ -27,7 +27,7 @@ from Combat.Fight.wild_shape import (
     known_forms,
     wild_shape_feature,
 )
-from Model.Character import Character
+from model.character import Character
 
 from Combat.Fight.conditions import incapacitated_by
 from Combat.Fight.picker.costs import feature_action_cost

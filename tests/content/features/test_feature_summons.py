@@ -30,8 +30,8 @@ from CharacterContent.Features.SubClassFeatures2014.Fighter.FighterEchoKnightFea
     ManifestEcho,
 )
 from core.definitions import Ability, CharacterClass, Condition, DamageType
-from Model.Content.Feature import Feature
-from Model.Content.Summons import (
+from model.content.feature import Feature
+from model.content.summons import (
     OnZeroHp,
     SummonContext,
     SummonCost,

@@ -1,11 +1,11 @@
 from core.definitions import Condition, CreatureSize, DamageType, Skill
-from Model.Creatures.Combatants import (
+from model.creatures.combatants import (
     Alignment,
     DamageTypeEntry,
     ExtendedCombatantData,
     MonsterType,
 )
-from Model.Creatures.MonsterAbilities import (
+from model.creatures.monster_abilities import (
     CreatureSpecies,
     MeleeAttack,
     MonsterAbility,
@@ -13,7 +13,7 @@ from Model.Creatures.MonsterAbilities import (
     RangedAttack,
     SavingThrowEffect,
 )
-from Model.Content.CombatEffect import (
+from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
@@ -21,10 +21,10 @@ from Model.Content.CombatEffect import (
     EffectRoll,
 )
 from core.definitions import Ability, Species
-from Model.Content.CombatArea import CombatArea, CombatAreaShape
-from Model.Content.CombatModifiers import ArmorClass
-from Model.Content.ActionType import ActionType
-from Model.Content.CombatTriggers import CombatTrigger, TriggerAim, TriggerEvent
+from model.content.combat_area import CombatArea, CombatAreaShape
+from model.content.combat_modifiers import ArmorClass
+from model.content.action_type import ActionType
+from model.content.combat_triggers import CombatTrigger, TriggerAim, TriggerEvent
 
 
 class CommonCultist(ExtendedCombatantData):

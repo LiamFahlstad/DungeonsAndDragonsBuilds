@@ -30,8 +30,8 @@ from CharacterContent.Features.SubClassFeatures.Monk import MonkShadowFeatures
 from CharacterContent.Features.ClassFeatures.Paladin import PaladinFeatures
 from CharacterContent.Features.ClassFeatures.SpellSlots import CasterType, SpellSlots
 from CharacterContent.Features.CombatFeatures.FightingStyles import Defense
-from Model.Content.Feature import Feature
-from Model.Content.Improvements import (
+from model.content.feature import Feature
+from model.content.improvements import (
     AbilityScoreBonus,
     GrantArmorTraining,
     GrantSense,
@@ -66,10 +66,10 @@ from core.definitions import (
     Skill,
 )
 from RunCharacterCreator import BuildSelector, ExampleSelector
-from Model.Content.Effect import Effect
-from Model.Ledger.LedgerWriter import LedgerWriter
+from model.content.effect import Effect
+from model.ledger.ledger_writer import LedgerWriter
 from tests._grants import grant
-from Model.Character import Character
+from model.character import Character
 from CharacterContent.Spells import SpellClasses as Spells
 from tests._paths import REPO_ROOT
 
@@ -538,7 +538,7 @@ def test_dropped_gear_does_not_leave_bonuses_on_weapons():
 
 # ── Guard: apply() gets a write-only record ──────────────────────────────────
 # An effect can't read a stat that other effects may still change, because
-# apply() never sees one: it gets a LedgerWriter (Model/Ledger/LedgerWriter.py), which can
+# apply() never sees one: it gets a LedgerWriter (model/ledger/ledger_writer.py), which can
 # only record. A read inside any apply() fails every build that uses it
 # (tests/builds/test_all_builds.py builds them all), so there is nothing to allow-list
 # and nothing to instrument - only the shape of the record to pin down.
@@ -574,7 +574,7 @@ def test_evaluation_passes_apply_the_write_only_record(name):
 
 # Folders that may name `_ledger`: the Model owns it, and tests may inspect it.
 # The rest aren't project code.
-_LEDGER_OWNERS = {"Model", "tests", ".claude", "Output", "SourceTexts"}
+_LEDGER_OWNERS = {"model", "tests", ".claude", "Output", "SourceTexts"}
 
 
 @pytest.mark.xdist_group("repo_scan")

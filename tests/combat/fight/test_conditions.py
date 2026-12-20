@@ -9,7 +9,7 @@ from Combat.Arena.grapples import GRAPPLER_KEY
 from Combat.Effects.active_effects import effect_for, find_effect, give_modifiers
 from Combat.Effects.stats_in_use import hit_point_maximum
 from Combat.Fight.conditions import gain_condition, lose_condition
-from Model.Content.CombatModifiers import HitPointMaximum
+from model.content.combat_modifiers import HitPointMaximum
 
 
 def _creature(name: str, *conditions: str) -> dict:

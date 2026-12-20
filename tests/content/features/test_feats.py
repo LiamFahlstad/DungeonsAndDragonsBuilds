@@ -48,8 +48,8 @@ from CharacterContent.Features.CharacterFeats import (
     OriginFeats,
 )
 from CharacterContent.Features.CombatFeatures import FightingStyles
-from Model.Content.Feature import FeatureUses, RegainedOn
-from Model.Content.Improvements import SkillProficiency
+from model.content.feature import FeatureUses, RegainedOn
+from model.content.improvements import SkillProficiency
 from core.definitions import (
     Ability,
     CharacterClass,
@@ -58,7 +58,7 @@ from core.definitions import (
     Sense,
     Skill,
 )
-from Model.Character import Character
+from model.character import Character
 from CharacterContent.Spells import SpellClasses as Spells
 
 STR, DEX, CON, INT, WIS, CHA = (

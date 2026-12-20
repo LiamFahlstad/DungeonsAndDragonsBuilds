@@ -1,4 +1,4 @@
-from Model.Content.CombatAdjustments import (
+from model.content.combat_adjustments import (
     Adjustment,
     AddToOneDamageRoll,
     Applies,
@@ -7,13 +7,13 @@ from Model.Content.CombatAdjustments import (
 )
 from core.definitions import DamageType
 import core.definitions as Definitions
-from Model.Content.CombatEffect import (
+from model.content.combat_effect import (
     CombatDamage,
     CombatEffect,
     CombatHitPoints,
     CombatTargets,
 )
-from Model.Content.Feature import (
+from model.content.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -21,11 +21,11 @@ from Model.Content.Feature import (
     RegainedOn,
     FeatureTarget,
 )
-from Model.Content.Improvements import DamageResistance
-from Model.Ledger.LedgerWriter import LedgerWriter
+from model.content.improvements import DamageResistance
+from model.ledger.ledger_writer import LedgerWriter
 from core.rules import levels_gained
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Paragraph, Table
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Paragraph, Table
 from core.dice import Dice
 from core.definitions import Die
 

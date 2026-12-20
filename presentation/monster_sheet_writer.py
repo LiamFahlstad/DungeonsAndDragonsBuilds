@@ -29,9 +29,9 @@ from core.rules import (
     initiative_score,
     monster_proficiency_bonus,
 )
-from Model.Creatures.Combatants import ExtendedCombatantData
-from Model.Creatures.MonsterAbilities import MonsterAbility, SpeciesTrait
-from Model.Ledger.Skills import DEFAULT_SKILL_ABILITIES
+from model.creatures.combatants import ExtendedCombatantData
+from model.creatures.monster_abilities import MonsterAbility, SpeciesTrait
+from model.ledger.skills import DEFAULT_SKILL_ABILITIES
 from presentation import html
 from presentation.character_sheet_writers import slugify_name
 from presentation.creature_stat_blocks import (

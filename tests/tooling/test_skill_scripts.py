@@ -44,14 +44,14 @@ def test_every_party_trigger_is_triggered_or_left_to_the_gm(campaign):
 
 
 def test_abilities_reference_renders_every_subclass():
-    from Model.Creatures import MonsterAbilities
+    from model.creatures import monster_abilities
 
     expected = {
         name
-        for name, obj in vars(MonsterAbilities).items()
+        for name, obj in vars(monster_abilities).items()
         if isinstance(obj, type)
-        and issubclass(obj, MonsterAbilities.MonsterAbility)
-        and obj is not MonsterAbilities.MonsterAbility
+        and issubclass(obj, monster_abilities.MonsterAbility)
+        and obj is not monster_abilities.MonsterAbility
     }
     result = run(str(SKILLS / "monster-stat-blocks" / "abilities.py"))
     assert result.returncode == 0, result.stderr

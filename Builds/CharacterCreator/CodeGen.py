@@ -16,7 +16,7 @@ from Builds.CharacterCreator.Model import (
 )
 from CharacterContent.Classes.BaseClasses import ClassBuilder
 from CharacterContent.Features.CharacterFeats import Backgrounds
-from Model import AbilityScores
+from model import ability_scores
 
 INDENT = "    "
 
@@ -266,7 +266,7 @@ def _imports_source(spec, registry, class_info, subclass_info):
     from_imports[subclass_info.module.__name__] = subclass_names
 
     abilities_class = _abilities_class_name(spec)
-    add(AbilityScores.__name__, abilities_class)
+    add(ability_scores.__name__, abilities_class)
 
     species_info = registry.species()[spec.species_class]
     add(*import_of(species_info.module))

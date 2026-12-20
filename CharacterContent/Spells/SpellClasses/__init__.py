@@ -711,7 +711,7 @@ from .Level9 import (
     Weird,
     Wish,
 )
-from Model.Content.ClassSpell import ClassSpell
+from model.content.class_spell import ClassSpell
 
 MODULES: tuple = (
     Cantrips,

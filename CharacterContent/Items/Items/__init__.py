@@ -1,4 +1,4 @@
-from Model.Content.Item import ItemRarity, ItemCategory, Item
+from model.content.item import ItemRarity, ItemCategory, Item
 from .AdventuringGear import (
     Costume,
     Candle,

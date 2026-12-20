@@ -27,8 +27,8 @@ from Combat.Effects.active_effects import find_effect, repeat_saves
 from Combat.Fight.picker.spell_rows import spell_options
 from Combat.Fight.picked import picked_effect
 from Combat.Fight.repeat_saves import reminder
-from Model.Content.CombatEffect import CombatEffect, EffectRoll, RepeatSave
-from Model.Content.CombatModifiers import RollMode
+from model.content.combat_effect import CombatEffect, EffectRoll, RepeatSave
+from model.content.combat_modifiers import RollMode
 from core.definitions import Ability, Condition
 from tests._combat_ui import make_ui
 

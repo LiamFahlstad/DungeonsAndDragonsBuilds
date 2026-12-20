@@ -9,7 +9,7 @@ The builders under test are the hand-written scenario builds in Builds/Tests/
 import pytest
 
 from Builds.CharacterBuilder import CharacterBuilder
-from Model.Character import Character
+from model.character import Character
 from Builds.Tests.MulticlassTest import MulticlassTestCharacterBuilder
 from Builds.Tests.SpellSlotTestPaladin4Wizard3 import (
     SpellSlotTestPaladin4Wizard3CharacterBuilder,

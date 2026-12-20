@@ -9,7 +9,7 @@ import random
 
 import pytest
 
-from Model.Creatures.MonsterAbilities import MonsterAbility
+from model.creatures.monster_abilities import MonsterAbility
 from PyQt6.QtCore import Qt
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import (
@@ -34,7 +34,7 @@ from Combat.CombatUIQt.settings import SETTING_SECTIONS
 from Combat.CombatUIQt.styles import QSS
 from Combat.Logs.encounter_log import PLAYER_FIGHT_STATE_KEY, LogJSONEncoder
 from core.definitions import CreatureSize, DamageType
-from Model.Creatures.Combatants import DamageTypeEntry
+from model.creatures.combatants import DamageTypeEntry
 from tests._combat_ui import answer_out_of_resources, make_ui, open_dialog, reopen
 from tests._combat_ui import described
 

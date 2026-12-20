@@ -4,7 +4,7 @@ Usage (from the repo root):
     python .claude/skills/verify-agent-work/verify.py                        # changed files + static checks
     python .claude/skills/verify-agent-work/verify.py --claimed a.py b.py    # also compare against an agent's claimed file list
     python .claude/skills/verify-agent-work/verify.py --tests                # also run the test suite (quiet, stop on first failure)
-    python .claude/skills/verify-agent-work/verify.py --off-limits Model/Content/Feature.py Model/Ledger
+    python .claude/skills/verify-agent-work/verify.py --off-limits model/content/feature.py model/ledger
                                                                             # FAIL if the agent touched files it was told not to
     python .claude/skills/verify-agent-work/verify.py --root .claude/worktrees/agent-x   # check an isolated agent's worktree
 

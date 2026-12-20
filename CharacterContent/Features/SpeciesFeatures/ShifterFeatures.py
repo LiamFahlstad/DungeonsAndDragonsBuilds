@@ -2,7 +2,7 @@ from enum import Enum
 
 from core.definitions import Skill, Sense
 from core.rules import MAX_PROFICIENCY_BONUS, PROFICIENCY_BONUS_GAINED_AT
-from Model.Content.Feature import (
+from model.content.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -12,10 +12,10 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Model.Content.Improvements import SkillProficiencyChoice, GrantSense
-from Model.Ledger.LedgerWriter import LedgerWriter
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph
+from model.content.improvements import SkillProficiencyChoice, GrantSense
+from model.ledger.ledger_writer import LedgerWriter
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Option, Paragraph
 from core.definitions import Die
 from core.dice import Dice
 

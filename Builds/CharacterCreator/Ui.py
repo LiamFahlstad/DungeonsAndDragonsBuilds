@@ -50,12 +50,12 @@ from Builds.CharacterCreator.Model import (
     default_file_name,
 )
 from Builds.CharacterCreator.Registry import EditorKind, resolve_annotation
-from Model.Character import Character, MissingSource
-from Model.CharacterSources import CharacterSources
-from Model.Content.Feature import Feature
-from Model.Content.FightingStyle import FightingStyle
-from Model.Content.Item import Item
-from Model.Content.Weapon import AbstractWeapon
+from model.character import Character, MissingSource
+from model.character_sources import CharacterSources
+from model.content.feature import Feature
+from model.content.fighting_style import FightingStyle
+from model.content.item import Item
+from model.content.weapon import AbstractWeapon
 from core.rules import (
     POINT_BUY_BUDGET,
     POINT_BUY_MAX_SCORE,
@@ -582,7 +582,7 @@ _SPELLS_BY_CLASS_NAME: dict = {}
 def _spells_by_class_name() -> dict:
     """{class name: spell class}, for reading Spells.<Class> back."""
     if not _SPELLS_BY_CLASS_NAME:
-        from Model.Content.ClassSpell import ClassSpell
+        from model.content.class_spell import ClassSpell
 
         _SPELLS_BY_CLASS_NAME.update(
             (spell.__name__, spell) for spell in ClassSpell.all_classes()

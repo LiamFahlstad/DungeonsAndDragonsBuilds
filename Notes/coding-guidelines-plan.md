@@ -39,7 +39,7 @@ Where each missing rule is already decided:
 | Source | What it decides |
 |---|---|
 | [engine-simplification-plan.md](engine-simplification-plan.md) §2a | Enum, not `Literal` plus a parallel tuple; no reflection; a loop with a condition is a loop; a function returns one thing; one way to do each thing; rulebook numbers named in `core/rules.py` |
-| same, §2b, and `tests/codebase/test_layering.py` | layers L0-L5, imports point down; `Model/` and `CharacterContent/` describe, `presentation/` renders |
+| same, §2b, and `tests/codebase/test_layering.py` | layers L0-L5, imports point down; `model/` and `CharacterContent/` describe, `presentation/` renders |
 | same, §2e and §2f | order independence (`Effects` is write-only, values resolve on read, commutative merge rules); a number that is one feature's own rule stays in that feature |
 | [explicit-attributes-plan.md](explicit-attributes-plan.md), Principle | a rule the simulator acts on is a field; text is parsed at most once, when content is authored or generated; the fight never parses rules text |
 | [dice-object-plan.md](dice-object-plan.md), Principle, and CLAUDE.md | every amount is a `Dice`; text becomes one where it enters |
@@ -123,7 +123,7 @@ Past that point nobody parses it. Amounts are `Dice`.
   `str(dice)` only for display.
 - *Example:* `CombatDamage("2d6 + 3", ...)` turns its text into a `Dice` as
   it is built. Sight is a `SightGate` field
-  (`Model/Content/CombatModifiers.py`), not matched `when` text.
+  (`model/content/combat_modifiers.py`), not matched `when` text.
 
 Overlaps P3 and P7. P3 is about one type per value, P7 about writing text;
 P15 is about reading it. The skill says so in one line.
@@ -168,7 +168,7 @@ bullet with its source:
   anything that depends on another stat is a formula evaluated on read.
   `Effects` is write-only. Checked by `tests/model/test_feature_apply_order.py`,
   `tests/presentation/test_order_invariance.py` and `tests/model/test_part_merge_rules.py`.
-- **Module names follow their folder**: CamelCase in `core/`, `Model/`,
+- **Module names follow their folder**: CamelCase in `core/`, `model/`,
   `CharacterContent/`; snake_case in `Combat/`. See Q4.
 - **Tools:** every new or changed signature is annotated; `./typecheck.sh
   <folder>` shows no new errors; format your own files with
@@ -197,7 +197,7 @@ New rows:
 | Signal | Principle |
 |---|---|
 | the same condition or formula in two modules | P13 |
-| `import PyQt6` under `Combat/Fight`, `Effects`, `Arena`; HTML in `Model/` or `CharacterContent/` | P14 |
+| `import PyQt6` under `Combat/Fight`, `Effects`, `Arena`; HTML in `model/` or `CharacterContent/` | P14 |
 | `re.` or `in` on rules text outside a scraper, generator or parser; `.split("d")` | P15 |
 | a function returning a stored list or dict that callers append to | P16 |
 | `Literal[` beside a tuple of the same values; `== "SOME_STATE"` | P5 |
@@ -255,10 +255,10 @@ New rows:
   writes `apply()` and preloads the skill but not the review checklist.
 - **Q3. Is `Literal` ever right?** *Suggestion:* only where the text itself
   is the interface (a JSON key, a value an external API takes). Six
-  `Literal` uses exist in `Combat/`, `Model/` and `core/`; checking them is
+  `Literal` uses exist in `Combat/`, `model/` and `core/`; checking them is
   for the cleanup plans, not this one.
 - **Q4. Module naming.** New folders: CamelCase or snake_case? The UI plan
-  renames `Combat/` modules to snake_case; `Model/` is CamelCase.
+  renames `Combat/` modules to snake_case; `model/` is CamelCase.
   *Suggestion:* follow the folder you're in; a new top-level folder follows
   PEP 8 (snake_case). Renaming old modules is the UI plan's step 12, not
   this plan.
@@ -275,7 +275,7 @@ New rows:
   the AC rules and the UI do. P16's example: Effects Step 9 already made
   `set_duration` work on the stored list, so the example says what went
   wrong and what it does now. Repo conventions: the engine's write-only
-  record is `LedgerWriter` (`Model/Ledger/LedgerWriter.py`), no longer
+  record is `LedgerWriter` (`model/ledger/ledger_writer.py`), no longer
   named `Effects`. Step 7: `subagent-protocol` and the combat clean-code
   plan's Principles section also said "P1-P12", and now say P1-P16; the
   combat plan's Decisions and Revisions keep "P1-P12" as history.

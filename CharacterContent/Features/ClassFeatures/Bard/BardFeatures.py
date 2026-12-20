@@ -1,4 +1,4 @@
-from Model.Content.Feature import (
+from model.content.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -9,18 +9,18 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Model.Content.CombatEffect import CombatCondition, CombatEffect, CombatRegain
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
-from Model.Content.Improvements import JackOfAllTradesBonus, SkillExpertiseChoice
+from model.content.combat_effect import CombatCondition, CombatEffect, CombatRegain
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from model.content.improvements import JackOfAllTradesBonus, SkillExpertiseChoice
 from core.definitions import (
     Ability,
     Skill,
     CharacterClass,
 )
-from Model.Ledger.LedgerWriter import LedgerWriter
+from model.ledger.ledger_writer import LedgerWriter
 from core.rules import MAX_ABILITY_MODIFIER
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Paragraph, dc_formula
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Paragraph, dc_formula
 from CharacterContent.Features.ClassFeatures.SpellcastingTable import (
     spellcasting_table,
 )

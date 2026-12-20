@@ -16,7 +16,7 @@ import attr
 from Combat.Effects.active_effects import UntilTurn
 from core.definitions import Ability, Condition
 from core.dice import Dice
-from Model.Content.CombatEffect import TurnEdge, TurnOf
+from model.content.combat_effect import TurnEdge, TurnOf
 
 from ..monster_actions import DAMAGE, DAMAGE_TYPE_NAMES, DamageRoll, JOINED
 

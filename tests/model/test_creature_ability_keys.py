@@ -1,4 +1,4 @@
-"""Creature ability_scores / saving_throws keys (Model/Creatures/Combatants.py).
+"""Creature ability_scores / saving_throws keys (model/creatures/combatants.py).
 
 Stat blocks look scores up by Ability.short_name, so a misspelled key used to
 render silently as 10 (+0). Keys are now normalised and checked on creation.
@@ -7,7 +7,7 @@ render silently as 10 (+0). Keys are now normalised and checked on creation.
 import pytest
 
 from core.definitions import Ability
-from Model.Creatures.Combatants import BasicCombatantData
+from model.creatures.combatants import BasicCombatantData
 
 
 def _creature(**kwargs) -> BasicCombatantData:

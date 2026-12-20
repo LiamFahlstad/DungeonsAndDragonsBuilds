@@ -12,7 +12,7 @@ from its rules text with regexes, which the GM then has to check. Combat
 effects replace that guess with checked data, so every one must be right.
 
 Spells, features and monster abilities all describe themselves with the same
-model, `CombatEffect` (`Model/Content/CombatEffect.py`; its docstring has every
+model, `CombatEffect` (`model/content/combat_effect.py`; its docstring has every
 field). The plan behind this is `Notes/combat-effects-plan/`.
 
 ## Principles
@@ -45,7 +45,7 @@ draft gets sent back:
 ## Where they live
 
 In the spell's **class**, `CharacterContent/Spells/SpellClasses/<Level>.py`
-(`Cantrips.py`, `Level1.py`, ...; see `Model/Content/ClassSpell.py`):
+(`Cantrips.py`, `Level1.py`, ...; see `model/content/class_spell.py`):
 
 ```python
 class Fireball(ClassSpell):
@@ -135,7 +135,7 @@ directly; then run `check` and the tests below.
 ## Features
 
 A feature's effects live in its class's `combat_effects(self, character)`
-(`Model/Content/Feature.py` has the contract). There is no draft or `add`
+(`model/content/feature.py` has the contract). There is no draft or `add`
 for features: write the method by hand, then `check` and
 `./run_tests.sh -q tests/combat/picker/test_feature_combat_effects.py tests/combat/picker/test_picker_rows.py`.
 Work party by party: `features --campaign <name>` lists what's left, with
@@ -186,7 +186,7 @@ The rubric above applies; on top of it:
   and marks its targets (Sacred Weapon, Rage) gives a `CombatCondition`
   named after the feature, with its `modifiers` when the model has them.
 - **Weapon Mastery** isn't a feature's row: each mastery property is
-  written once, in `Model/Content/WeaponMasteryEffects.py`, and the picker
+  written once, in `model/content/weapon_mastery_effects.py`, and the picker
   adds its row ("Longsword: Sap", `after=` the weapon) under each weapon
   its wielder has the mastery of. A feature that grants masteries (Weapon
   Mastery) gives `[]`. Nothing yet changes a mastery's row or a weapon's
@@ -197,7 +197,7 @@ The rubric above applies; on top of it:
   `combat_effects()` on a bare `Character` at levels 3, 11 and 20.
   `check`, `notes` and `triggers` skip them too, so an OK proves nothing:
   run `trigger_problems(feature.name, effects)`
-  (Model/Content/CombatTriggers.py) and `effect_options(...)` on the
+  (model/content/combat_triggers.py) and `effect_options(...)` on the
   example build in a scratch script. For a species, set
   `builder.species_builder` on a registered build: a level-20 one and a
   level-3 example (some Barbarian/Monk builds have no Unarmed Strike,
@@ -205,7 +205,7 @@ The rubric above applies; on top of it:
 
 ### Adjustments (one feature changing another's effect)
 
-`Model/Content/CombatAdjustments.py` (its docstring has the design; plan
+`model/content/combat_adjustments.py` (its docstring has the design; plan
 Phase 10). A feature returns `(Adjustment(applies, changes), ...)`:
 
 - **`applies`**: `PARENT` (the feature it's granted onto with `extends=`:
@@ -273,7 +273,7 @@ it to the plan's Phase 10 list, never a note standing in for it.
 
 ## Triggers
 
-A row says *what*, its `trigger` says *when* (`Model/Content/CombatTriggers.py`,
+A row says *what*, its `trigger` says *when* (`model/content/combat_triggers.py`,
 plan Phase 6). Every feature whose improved description has a `("Trigger",
 ...)` fact gets one, or says why not: `triggers --campaign <name>` lists
 those that do neither, and a test runs it for each party.
@@ -344,7 +344,7 @@ all. Off the map they're asked, worded for the GM by `CombatTrigger.asks`
 says "within N feet" or "you can see it". A rules condition's "if the
 attacker is within 5 feet of it" is the same on a modifier: `within_ft` /
 `farther_than_ft` on `AttacksAgainst` and `CriticalHitsAgainst`
-(Model/Content/RulesConditions.py: Prone, Paralyzed, Unconscious). On a
+(model/content/rules_conditions.py: Prone, Paralyzed, Unconscious). On a
 modifier, sight is the `sight` field, not a `when`: `SightGate.ATTACKER_SEES`
 / `ATTACKER_DOESNT_SEE` on the target's AttacksAgainst (Faerie Fire,
 Invisible), `TARGET_SEES` / `TARGET_DOESNT_SEE` on the attacker's own
@@ -364,7 +364,7 @@ when. A position event never gets a trigger (principle 8).
 ## Rubric
 
 Names are the Python ones; `Ability`, `Condition` and `DamageType` come from
-`core.definitions`, the rest from `Model.Content.CombatEffect`.
+`core.definitions`, the rest from `model.content.combat_effect`.
 
 - **`roll`.** `EffectRoll.ATTACK` when the caster makes a spell attack, or a
   weapon attack the spell grants (True Strike). `EffectRoll.SAVE` when the
@@ -454,7 +454,7 @@ Names are the Python ones; `Ability`, `Condition` and `DamageType` come from
   `CombatTargets(1, upcast=1)`, Aid `CombatTargets(3)`. The dialog shows
   "Targets: 4 at level 2" beside the slot box and warns when more are
   targeted. Don't also write "one more target per slot level" in `notes`.
-- **A badge's `modifiers`** (`Model.Content.CombatModifiers`): what it does
+- **A badge's `modifiers`** (`model.content.combat_modifiers`): what it does
   while it's on, which the simulator counts: `D20Bonus` (Bless),
   `ArmorClass` (Shield of Faith), `ExtraDamageFrom` (Hunter's Mark, on the
   target), `ExtraDamageOnHit` (Divine Favor, on the caster),
@@ -555,7 +555,7 @@ Names are the Python ones; `Ability`, `Condition` and `DamageType` come from
   2 Focus Points". A row that spends another feature's pool is wired as an
   extension of it (`data.add_feature(Child(), extends=Parent)`), not given a
   field naming that feature.
-- **`trigger`** (`Model/Content/CombatTriggers.py`, plan Phase 6): when a
+- **`trigger`** (`model/content/combat_triggers.py`, plan Phase 6): when a
   row is used, in place of a "Right after you hit ..." note (a row says
   what, a trigger says when). `CombatTrigger(TriggerEvent.HIT,
   needs_damage=True, largest_target=CreatureSize.LARGE)` is Hill's Tumble's
@@ -651,11 +651,11 @@ Names are the Python ones; `Ability`, `Condition` and `DamageType` come from
   write "pushed 10 feet" in `notes`. A push from somewhere else than its
   user (Force Ballista's cannon), a direction of the user's choice (Gust
   of Wind's Line) or one that grows with the slot stays in `notes`.
-- **`area`.** `CombatArea(shape, size_ft, ...)` (Model/Content/CombatArea.py)
+- **`area`.** `CombatArea(shape, size_ft, ...)` (model/content/combat_area.py)
   when the use covers an area on the battle map: Radiance of the Dawn
   `CombatArea(CombatAreaShape.EMANATION, 30)`. A spell says its area once,
   in `SpellRules.area` (the converter drafts it from the text with
-  Model/Content/CombatAreaText.py: check it); give a row its own `area` only
+  model/content/combat_area_text.py: check it); give a row its own `area` only
   where it differs from the spell's. The fields are what the map acts on,
   never the text: `point_within_ft` (when the point isn't at the spell's
   range), `acts` (when a kept area acts: `AreaTiming.ENTERS`, `MOVED_ONTO`,
@@ -672,7 +672,7 @@ Names are the Python ones; `Ability`, `Condition` and `DamageType` come from
   ranged follows from them (`attack_kind`). Every monster attack gives
   them (a MeleeAttack / RangedAttack's own fields count); a spell's attack
   is still checked against the spell's range, so leave them off a spell's.
-- **`gates`** (Model/Content/CombatGates.py): who it works on, and how a
+- **`gates`** (model/content/combat_gates.py): who it works on, and how a
   target's save goes by what the target is. `CombatGates(creature_types=
   (CreatureType.HUMANOID,))` when the text says only creatures of a type
   are affected (Hold Person, Turn Undead, Friends' "succeeds if it isn't a

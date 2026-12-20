@@ -1,4 +1,4 @@
-"""Feature.combat_effects (Model/Content/CombatEffect.py): what a feature says
+"""Feature.combat_effects (model/content/combat_effect.py): what a feature says
 using it does in a fight, which the combat UI's Custom Effect picker fills its
 form from. The TimeLoopPR party's features are described first, so every one
 of theirs is checked here. Expected values come from the rules text of each
@@ -42,7 +42,7 @@ from Combat.Fight.picker.feature_rows import feature_options
 from Combat.Fight.saves import AmountKind
 from Combat.Fight.new_combatant import combatant_from_character
 from core.definitions import Ability, CharacterClass, DamageType
-from Model.Content.CombatEffect import (
+from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
@@ -51,8 +51,8 @@ from Model.Content.CombatEffect import (
     TurnEdge,
     TurnOf,
 )
-from Model.Content.CombatAdjustments import AddNote, Adjustment, Applies
-from Model.Content.Feature import ActionType, Feature, FeatureActivation, RegainedOn
+from model.content.combat_adjustments import AddNote, Adjustment, Applies
+from model.content.feature import ActionType, Feature, FeatureActivation, RegainedOn
 from Combat.Effects.active_effects import UntilTurn
 
 HOUR = 60 * 60

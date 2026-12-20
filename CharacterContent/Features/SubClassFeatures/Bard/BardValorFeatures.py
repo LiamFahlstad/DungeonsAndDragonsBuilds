@@ -1,15 +1,15 @@
-from Model.Content.CombatAdjustments import PARENT, AddNote, Adjustment
+from model.content.combat_adjustments import PARENT, AddNote, Adjustment
 from CharacterContent.Features.ClassFeatures.Bard.BardFeatures import (
     BARDIC_INSPIRATION_DIE,
 )
 from core.definitions import ArmorType
-from Model.Content.CombatEffect import CombatEffect
-from Model.Content.Feature import Feature, FeatureActivation, ActionType, FeatureTarget
-from Model.Content.Improvements import GrantArmorTraining, GrantWeaponProficiency
+from model.content.combat_effect import CombatEffect
+from model.content.feature import Feature, FeatureActivation, ActionType, FeatureTarget
+from model.content.improvements import GrantArmorTraining, GrantWeaponProficiency
 from CharacterContent.Items.Weapons import WeaponProficiency
-from Model.Ledger.LedgerWriter import LedgerWriter
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph
+from model.ledger.ledger_writer import LedgerWriter
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Option, Paragraph
 
 
 class CombatInspiration(Feature):

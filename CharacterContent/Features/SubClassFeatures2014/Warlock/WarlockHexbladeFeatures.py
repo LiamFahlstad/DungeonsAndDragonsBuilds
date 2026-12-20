@@ -1,4 +1,4 @@
-from Model.Content.Feature import (
+from model.content.feature import (
     RegainedOn,
     Feature,
     FeatureUses,
@@ -8,12 +8,12 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Model.Content.Improvements import GrantArmorTraining, GrantWeaponProficiency
+from model.content.improvements import GrantArmorTraining, GrantWeaponProficiency
 from CharacterContent.Items.Weapons import WeaponProficiency
 from core.definitions import ArmorType, CharacterClass
-from Model.Ledger.LedgerWriter import LedgerWriter
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Paragraph, Table
+from model.ledger.ledger_writer import LedgerWriter
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Paragraph, Table
 
 
 class HexbladeExpandedSpells(Feature):

@@ -1,12 +1,12 @@
 """The spells as content: their classes (SpellClasses), the named lists
 (Lists), SpellFactory and the converter. Importing anything here installs
-the spell catalog into Model (Model/Content/ClassSpell.py install_catalog),
+the spell catalog into Model (model/content/class_spell.py install_catalog),
 so ClassSpell.named(), find(), all_classes() and iterating a SpellList work
 once any spell content is imported (Notes/spell-identity-plan.md, Q2)."""
 
 import importlib
 
-from Model.Content.ClassSpell import ClassSpell, install_catalog
+from model.content.class_spell import ClassSpell, install_catalog
 
 
 def _spell_classes() -> dict[str, type[ClassSpell]]:

@@ -27,7 +27,7 @@ RunCombatSimulator.py  --scenario <id> [--player-log <path>]
        └─ Combat/CombatUIQt/  — PyQt6 UI package, all actions, log read/write
             │    (app.py + damage_mixin/conditions_mixin/spells_mixin/turns_mixin/
             │     cards_mixin/logging_mixin/dialogs_mixin/window_mixin, styles.py, stats.py)
-            ├─ Combat/Definitions.py    — Action, CombatStatus, ConditionRule (stat blocks: Model/Creatures/)
+            ├─ Combat/Definitions.py    — Action, CombatStatus, ConditionRule (stat blocks: model/creatures/)
             ├─ Combat/Encounters/basic_stat_blocks.py     — predefined combatant subclasses
             ├─ Combat/Encounters/config.py — the config dataclasses each encounters.py fills in, and validate()
             ├─ Combat/Encounters/scenario.py       — CombatScenario (one encounter, from the config)
@@ -48,8 +48,8 @@ Long `Combat/` modules may not grow (`tests/codebase/test_combat_ui_structure.py
 | `RunCombatSimulator.py` | Entry point — resolves a `CombatScenario` by name and launches the Qt UI |
 | `Combat/CombatUIQt/` | `CombatAppQt` class (in `app.py`) built from mixins across the package: actions (damage/heal/condition/spell slot/undo), initiative phase, logging |
 | `Combat/Definitions.py` | `Action` enum, `CombatStatus` (Bloodied, Concentrating), `ConditionRule`, `tracked_condition_names()`. Rules conditions and damage types are `core.definitions.Condition`/`DamageType` |
-| `Model/Creatures/Combatants.py` | `BasicCombatantData`, `ExtendedCombatantData`, `MonsterType`, `Alignment`, `Visibility`, `DamageTypeEntry` |
-| `Model/Creatures/MonsterAbilities/` | `MonsterAbility` and its structured subclasses (`MeleeAttack`, `SavingThrowEffect`, ...) |
+| `model/creatures/combatants.py` | `BasicCombatantData`, `ExtendedCombatantData`, `MonsterType`, `Alignment`, `Visibility`, `DamageTypeEntry` |
+| `model/creatures/monster_abilities/` | `MonsterAbility` and its structured subclasses (`MeleeAttack`, `SavingThrowEffect`, ...) |
 | `Combat/Encounters/basic_stat_blocks.py` | Predefined combatant subclasses (monsters, players) |
 | `Combat/Campaigns/<Campaign>/` | Self-contained campaign: `encounters.py` (the party and every encounter — add new encounters here; format in `Combat/Campaigns/ENCOUNTERS.md`), `CHEATSHEET.md`, `PlayerLogs/`, `CombatLogs/`; its `Campaign` is made and registered in `Combat/Encounters/campaigns.py` |
 | `Combat/Tools/` | `prepare_encounters.py` (check a campaign's encounters.py and prepare each encounter's log), `scrape_monsters.py` (fetch raw stat blocks) → `generate_monsters.py` (codegen `Combat/Monsters/CR_*/`) |
@@ -61,7 +61,7 @@ Long `Combat/` modules may not grow (`tests/codebase/test_combat_ui_structure.py
 ## Key APIs
 
 ```python
-# Combatant — subclass BasicCombatantData in Combatants.py
+# Combatant — subclass BasicCombatantData in combatants.py
 class MyMonster(BasicCombatantData):
     def __init__(self):
         super().__init__(

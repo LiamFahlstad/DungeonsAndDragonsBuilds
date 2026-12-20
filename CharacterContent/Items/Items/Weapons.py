@@ -1,6 +1,6 @@
 from core.definitions import Ability
-from Model.Content.Improvements import AbilityScoreBonus
-from Model.Content.Item import Item, ItemCategory, ItemRarity
+from model.content.improvements import AbilityScoreBonus
+from model.content.item import Item, ItemCategory, ItemRarity
 
 
 class ButterflyKnife(Item):

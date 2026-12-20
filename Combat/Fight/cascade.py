@@ -43,8 +43,8 @@ from Combat.Fight.wild_shape import (
     wild_shape_feature,
 )
 from core.definitions import Condition
-from Model.Content.CombatModifiers import EndEvent, EndsWhen, modifier_from_dict
-from Model.Content.StandardAction import StandardAction
+from model.content.combat_modifiers import EndEvent, EndsWhen, modifier_from_dict
+from model.content.standard_action import StandardAction
 
 from .conditions import gain_condition, incapacitates, lose_condition
 from .picker.costs import feature_action_cost

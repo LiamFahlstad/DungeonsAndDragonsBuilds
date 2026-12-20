@@ -15,7 +15,7 @@ from CharacterContent.Features.ClassFeatures.Barbarian.BarbarianFeatures import 
 )
 from CharacterContent.Features.ClassFeatures.Monk.MonkFeatures import BodyAndMind
 from core.definitions import Ability
-from Model.Character import Character
+from model.character import Character
 
 STR, DEX, CON, WIS, CHA = (
     Ability.STRENGTH,

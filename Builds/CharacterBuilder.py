@@ -5,11 +5,11 @@ from CharacterContent.Classes.BaseClasses.ClassBuilder import (
     MulticlassBuilder,
     StarterClassBuilder,
 )
-from Model.Character import Character
-from Model.CharacterSources import CharacterSources
+from model.character import Character
+from model.character_sources import CharacterSources
 import Builds.Examples
 from Builds.StartingEquipment import set_starting_equipment
-from Model.Inventory import Bought, Inventory
+from model.inventory import Bought, Inventory
 from CharacterContent.Items import Armor, Items, Weapons
 from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder
 

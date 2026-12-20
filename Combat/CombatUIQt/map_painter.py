@@ -66,7 +66,7 @@ from Combat.Effects.sides import (
     owner_name,
 )
 from Combat.Fight.new_combatant import combatant_from_stat_block
-from Model.Content.CombatArea import AreaCover
+from model.content.combat_area import AreaCover
 
 from .arena_view import CELL_PX, ArenaView, TokenRow, token_label
 from .state import CombatWindowState

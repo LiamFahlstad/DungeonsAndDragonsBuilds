@@ -21,7 +21,7 @@ from Combat.Effects.outcomes import (
     TriggerOutcome,
     UsesOutcome,
 )
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
 
 A = {"name": "Kivi", "conditions": [], "hp": 27, "max_hp": 27}
 B = {"name": "Ogre", "conditions": [], "hp": 59, "max_hp": 59}

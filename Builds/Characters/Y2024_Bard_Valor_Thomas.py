@@ -30,7 +30,7 @@ from CharacterContent.Items import Armor, Items, Weapons
 from CharacterContent.Species import Khoravar
 from CharacterContent.ToolProficiencies.Proficiencies import Lute
 from core.definitions import Ability, CreatureSize, Skill
-from Model.AbilityScores import PointBuyAbilityScores
+from model.ability_scores import PointBuyAbilityScores
 from CharacterContent.Spells import SpellClasses as Spells
 
 # Tactics:

@@ -2,7 +2,7 @@
 features': what a spell's or feature's combat_effects() returns, which the
 combat UI's Custom Effect picker fills its form from. They are written in Python, in the spell's class
 (CharacterContent/Spells/SpellClasses): a list of CombatEffect objects
-(Model/Content/CombatEffect.py), one per way to cast the spell, or [] for a
+(model/content/combat_effect.py), one per way to cast the spell, or [] for a
 spell with nothing to apply. Every spell is a class; `add` turns a spell
 scraped since (a JSON record without a class) into one to give it its
 effects (CharacterContent/Spells/SpellClassConverter.py).
@@ -59,10 +59,10 @@ from Combat.Fight.picker.effect_text import (  # noqa: E402
 )
 from Combat.Fight.picker.spell_rows import spell_option  # noqa: E402
 from core.definitions import Ability, Condition  # noqa: E402
-from Model.Content.CombatAdjustments import Adjustment  # noqa: E402
-from Model.Content.CombatEffect import CombatEffect  # noqa: E402
-from Model.Content.CombatTriggers import trigger_problems  # noqa: E402
-from Model.Content.FeatureText import Facts, Option  # noqa: E402
+from model.content.combat_adjustments import Adjustment  # noqa: E402
+from model.content.combat_effect import CombatEffect  # noqa: E402
+from model.content.combat_triggers import trigger_problems  # noqa: E402
+from model.content.feature_text import Facts, Option  # noqa: E402
 
 
 def _spell_classes() -> dict:

@@ -33,8 +33,8 @@ from Combat.Effects.firings import TriggerChoice, TriggerMode
 from Combat.Effects.outcomes import AttackOutcome, UsesOutcome
 from Combat.Effects.triggers import outcome_firings
 from Combat.Monsters.CR_2.monsters import Ogre
-from Model.Content.CombatEffect import CombatEffect
-from Model.Content.CombatTriggers import (
+from model.content.combat_effect import CombatEffect
+from model.content.combat_triggers import (
     CombatTrigger,
     TriggerAim,
     TriggerEvent,

@@ -73,7 +73,7 @@ Good practices this setup follows:
 |---|---|---|---|
 | `character-engine-dev` | dnd-builds | opus | The general engine agent: builds, features, feats, spells, the pipeline |
 | `subclass-implementer` | dnd-subclass-creator | opus | Turns source text into a working subclass across several files |
-| `equipment-inventory` | dnd-equipment | opus | Edits engine code (`Model/Inventory.py`, layering rules) |
+| `equipment-inventory` | dnd-equipment | opus | Edits engine code (`model/inventory.py`, layering rules) |
 | `character-creator-gui` | character-creator | opus | PyQt6 app development (the old name sounded like it *creates characters*) |
 | `combat-simulator` | combat-sim | opus | Combat UI and pipeline engineering |
 | `combat-ui-tester` | (new, 2026-11-15) | opus | Exploratory bug hunting in the running combat UI (`combat-ui-explore` harness), judged against the Rules Glossary; read-only |
@@ -101,7 +101,7 @@ Good practices this setup follows:
 A subagent starts cold: it sees `CLAUDE.md` and its own prompt, not your conversation. A good brief states:
 
 1. **Scope:** the exact files or directories it may edit.
-2. **Off-limits:** the shared files it must not touch (e.g. `Model/Content/Feature.py`, `Model/Ledger/`).
+2. **Off-limits:** the shared files it must not touch (e.g. `model/content/feature.py`, `model/ledger/`).
 3. **Done:** what finished looks like ("every subclass in X has Y", "score in 0.4-0.6").
 4. **Verify:** which command proves it (`./run_tests.sh -k ...`, `monster_score.py`, ...).
 
@@ -137,7 +137,7 @@ It blocks at most once per problem set (`stop_hook_active`, or a small state fil
 **On demand: the `verify-agent-work` skill.** Run it after agents report done:
 
 ```bash
-python .claude/skills/verify-agent-work/verify.py --claimed Model/Grants.py CharacterContent/Features/CharacterFeats/GeneralFeats.py
+python .claude/skills/verify-agent-work/verify.py --claimed model/grants.py CharacterContent/Features/CharacterFeats/GeneralFeats.py
 python .claude/skills/verify-agent-work/verify.py --tests      # after the last agent in a batch
 ```
 
@@ -186,7 +186,7 @@ So a folder per agent, holding scripts and references, would be a skill without 
 ### What the split fixed
 
 - **The monster creator never balanced its monsters.** CLAUDE.md requires every homebrew monster to score 0.4-0.6, but that procedure lived only inside `monster-balancer`. Now it is the `balance-monster` skill. The creator preloads it, its workflow ends with a balancing step, and the main session can use it when it edits a monster itself.
-- **The MonsterAbility reference had silently gone stale.** `monster-ability-converter` carried a hand-copied list of the structured ability classes. Comparing it with `Model/Creatures/MonsterAbilities.py` showed it:
+- **The MonsterAbility reference had silently gone stale.** `monster-ability-converter` carried a hand-copied list of the structured ability classes. Comparing it with `model/creatures/monster_abilities.py` showed it:
   - missed seven subclasses (`MeleeOrRangedAttack`, `NamedAttackAction`, `CastSpellLegendaryAction`, `WaterBreathing`, `Flyby`, `PrimalBond`, `TinySwarm`);
   - missed `Multiattack(use_article=...)`;
   - still said "two damage types on one hit can't be structured", although `MeleeAttack`/`RangedAttack` gained `secondary_*` damage fields. The agent had been leaving convertible attacks as plain text.

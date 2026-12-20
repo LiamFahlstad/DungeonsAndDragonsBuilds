@@ -157,11 +157,11 @@ and badges only (`modifiers_on`,
 [Combat/Effects/modifiers.py:181](../../Combat/Effects/modifiers.py#L181)). A
 feature has no always-on equivalent of a badge's modifiers: `Feature` has
 `combat_effects`, `combat_adjustments` (then `adjust_combat_effect`) and `movement` only
-([Model/Content/Feature.py:399-430](../../Model/Content/Feature.py#L399-L430)).
+([model/content/feature.py:399-430](../../model/content/feature.py#L399-L430)).
 Monster traits are the same: the structured `MagicResistance`,
 `PackTactics`, `Regeneration`, `SunlightSensitivity`, `Rampage`,
 `NimbleEscape`, `TinySwarm`, `SiegeMonster` and `Illumination` classes
-exist in `Model/Creatures/MonsterAbilities.py`, but no file in
+exist in `model/creatures/monster_abilities.py`, but no file in
 `Combat/Fight`, `Combat/Effects`, `Combat/CombatUIQt` or `Combat/Arena`
 reads them (Flyby and Pounce are read by name).
 
@@ -324,7 +324,7 @@ effects.
 ### 9.10 Gates on saves and immunities, and saves at other times
 
 **Who saves, and how.** **Done** (R183, 2026-11-29): `CombatEffect.gates`
-(`Model/Content/CombatGates.py`) says who an effect works on
+(`model/content/combat_gates.py`) says who an effect works on
 (`creature_types`: the dialog passes over any other type and logs why) and
 how a target's save goes (`SaveGate`: Advantage, Disadvantage, an
 automatic success or failure, or no save for a willing target, by creature

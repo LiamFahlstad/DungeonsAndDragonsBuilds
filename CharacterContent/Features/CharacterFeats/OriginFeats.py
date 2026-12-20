@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from Model.Content.Feature import (
+from model.content.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -10,12 +10,12 @@ from Model.Content.Feature import (
     FeatureDuration,
     TimeUnit,
 )
-from Model.Content.CombatEffect import CombatEffect, CombatPush
-from Model.Content.CombatModifiers import AttackKind
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
-from Model.Content.StandardActions import take_actions
-from Model.Content.StandardAction import StandardAction
-from Model.Content.Improvements import (
+from model.content.combat_effect import CombatEffect, CombatPush
+from model.content.combat_modifiers import AttackKind
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from model.content.standard_actions import take_actions
+from model.content.standard_action import StandardAction
+from model.content.improvements import (
     DamageResistance,
     GrantLanguage,
     GrantSense,
@@ -28,16 +28,16 @@ from Model.Content.Improvements import (
 )
 from core.definitions import Ability, CharacterClass, DamageType, Language, Sense, Skill
 from core.weapons import WeaponDamageRolls
-from Model.Grants import Grants
-from Model.Ledger.LedgerWriter import LedgerWriter
+from model.grants import Grants
+from model.ledger.ledger_writer import LedgerWriter
 from core.rules import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
-from Model.View import CharacterView
-from Model.CharacterSources import SpellSource
-from Model.Spells import FeatureSpell
+from model.view import CharacterView
+from model.character_sources import SpellSource
+from model.spells import FeatureSpell
 from CharacterContent.Spells import Lists
-from Model.Content.SpellEnums import School
-from Model.Content.SpellList import SpellClass, SpellList, SpellPick
-from Model.Content.FeatureText import (
+from model.content.spell_enums import School
+from model.content.spell_list import SpellClass, SpellList, SpellPick
+from model.content.feature_text import (
     Block,
     Facts,
     Option,

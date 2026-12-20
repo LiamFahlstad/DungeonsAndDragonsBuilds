@@ -53,8 +53,8 @@ from Combat.Effects.outcomes import AttackOutcome, DamageOutcome, still_hits
 from Combat.Effects.triggers import hit_by_firings, outcome_firings, reaction_lack
 from core.definitions import DamageType
 from core.dice import Dice
-from Model.Content.CombatEffect import CombatEffect
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
+from model.content.combat_effect import CombatEffect
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
 from tests._combat_ui import described
 from tests._ogre_fight import FREE_SHIELD, log_lines, typed_hit
 from tests._ogre_fight import party  # noqa: F401  (a fixture)

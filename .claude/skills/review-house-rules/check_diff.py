@@ -40,7 +40,7 @@ RULES_CONSTANTS = [
     ),
 ]
 DEBUG = re.compile(r"^\s*(print\(|breakpoint\(\)|import pdb|pdb\.set_trace)")
-ENGINE_DIRS = ("Model/", "core/", "CharacterContent/")
+ENGINE_DIRS = ("model/", "core/", "CharacterContent/")
 SPELL_SOURCE_JSON = re.compile(
     r"^CharacterContent/Spells/spells_(dnd2024|dnd5e|aidedd)\.json$"
 )
@@ -248,7 +248,7 @@ def main() -> int:
         )
     if any(
         p.startswith(
-            ("Model/", "core/", "CharacterContent/", "Builds/", "presentation/")
+            ("model/", "core/", "CharacterContent/", "Builds/", "presentation/")
         )
         for p in changed
     ) or any(p.startswith("tests/snapshots/") for p in changed):

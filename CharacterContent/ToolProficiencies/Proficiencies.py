@@ -1,12 +1,12 @@
 """The tool proficiencies (Thieves' Tools, a Lute, ...), and the item each one
 is the training for (TOOL_ITEMS). ToolProficiency itself is a plain record
-in Model/Records/Tools.py, so the Ledger can record it."""
+in model/records/tools.py, so the Ledger can record it."""
 
 from typing import Callable, Optional
 
 from core.definitions import Ability
 from CharacterContent.Items import Items
-from Model.Records.Tools import ToolProficiency
+from model.records.tools import ToolProficiency
 
 GAMING_SET_UTILIZE = [
     ("Discern whether someone is cheating", 10),

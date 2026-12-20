@@ -2,12 +2,12 @@ from core.definitions import (
     Ability,
     CharacterClass,
 )
-from Model.Content.CombatEffect import CombatEffect, CombatHitPoints
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
-from Model.Content.Feature import Feature, FeatureUses, RegainedOn, FeatureTarget
+from model.content.combat_effect import CombatEffect, CombatHitPoints
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from model.content.feature import Feature, FeatureUses, RegainedOn, FeatureTarget
 from core.rules import MAX_ABILITY_MODIFIER
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Paragraph, Table, dc_formula
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Paragraph, Table, dc_formula
 from core.dice import Dice
 
 

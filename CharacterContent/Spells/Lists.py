@@ -17,8 +17,8 @@ regenerate. They replaced the generated enums of SpellLists.py.
 """
 
 from core.definitions import CharacterClass
-from Model.Content.SpellEnums import School
-from Model.Content.SpellList import SpellList
+from model.content.spell_enums import School
+from model.content.spell_list import SpellList
 
 # -- By class ----------------------------------------------------------------
 

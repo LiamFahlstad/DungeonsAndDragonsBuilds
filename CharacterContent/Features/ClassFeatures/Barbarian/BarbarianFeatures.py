@@ -1,5 +1,5 @@
 import core.definitions as Definitions
-from Model.Content.Feature import (
+from model.content.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -7,7 +7,7 @@ from Model.Content.Feature import (
     FeatureUses,
     RegainedOn,
 )
-from Model.Content.Improvements import (
+from model.content.improvements import (
     AbilityScoreBonus,
     InitiativeRollCondition,
     MultiAbilityArmorClass,
@@ -16,9 +16,9 @@ from Model.Content.Improvements import (
     SpeedBonus,
 )
 from core.definitions import Ability, Condition, DamageType, Skill
-from Model.Content.CombatEffect import CombatCondition, CombatEffect, CombatRegain
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
-from Model.Content.CombatModifiers import (
+from model.content.combat_effect import CombatCondition, CombatEffect, CombatRegain
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from model.content.combat_modifiers import (
     D20Mode,
     D20Test,
     Modifier,
@@ -26,11 +26,11 @@ from Model.Content.CombatModifiers import (
     Resistance,
     RollMode,
 )
-from Model.Ledger.LedgerWriter import LedgerWriter
+from model.ledger.ledger_writer import LedgerWriter
 from utils import string_utils
 from core.rules import ALL_LEVELS
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Option, Paragraph, Table
 
 
 class Rage(Feature):

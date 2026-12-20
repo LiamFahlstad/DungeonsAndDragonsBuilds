@@ -1,5 +1,5 @@
 """Who an effect works on, and what its save gates do to one target's save
-(Model/Content/CombatGates.py; Notes/combat-effects-plan/, step 9.10).
+(model/content/combat_gates.py; Notes/combat-effects-plan/, step 9.10).
 Qt-free.
 
 A creature's type is its stat block's; a player's is Humanoid (every 2024
@@ -17,21 +17,21 @@ from Combat.Effects.always_on import SaveAgainst, features_of
 from Combat.Effects.modifiers import has_condition
 from Combat.Effects.sides import on_party_side
 from Combat.Effects.stats_in_use import size_in_use
-from Model.Content.CombatGates import (
+from model.content.combat_gates import (
     CombatGates,
     CreatureType,
     GateSide,
     SaveGate,
     SaveGateResult,
 )
-from Model.Content.CombatModifiers import (
+from model.content.combat_modifiers import (
     AutoFail,
     D20Mode,
     D20Test,
     Modifier,
     RollMode,
 )
-from Model.Content.CombatTriggers import SIZES
+from model.content.combat_triggers import SIZES
 
 
 def creature_type_of(char: dict) -> CreatureType | None:

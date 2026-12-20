@@ -6,7 +6,7 @@ starts with picked. Nothing here is rolled or spent, and nothing imports Qt,
 so it can be tested on plain dicts.
 
 Spells, features and monster abilities that say what they do in a fight
-(their combat_effects, Model/Content/CombatEffect.py) fill the form from
+(their combat_effects, model/content/combat_effect.py) fill the form from
 that, through described.py. The rest have their rules text read
 (effect_text.py)."""
 
@@ -14,12 +14,15 @@ from collections.abc import Iterable
 from dataclasses import replace
 
 from CharacterContent.Spells.SpellFactory import SpellFactory
-from Model.Content.CombatModifiers import AttackKind
-from Model.Content.Spell import Spell
-from Model.Content.StandardActions import standard_action_effects, standard_action_rules
+from model.content.combat_modifiers import AttackKind
+from model.content.spell import Spell
+from model.content.standard_actions import (
+    standard_action_effects,
+    standard_action_rules,
+)
 
 from ..monster_actions import monster_actions, parse_action
-from Model.Content.CombatEffect import EffectRoll
+from model.content.combat_effect import EffectRoll
 from ..saves import EffectOption, OptionKind
 from .described import described_option
 from .feature_rows import feature_options
@@ -116,7 +119,7 @@ def effect_options(
 
 
 def standard_action_options(char: dict) -> list[EffectOption]:
-    """The actions every creature can take (Model/Content/StandardActions.py),
+    """The actions every creature can take (model/content/standard_actions.py),
     each spending an Action: Dash, Disengage, Dodge, Help, Hide, ... One
     that puts nothing on anyone (Search) needs no target and says only its
     own notes."""

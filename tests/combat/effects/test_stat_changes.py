@@ -65,9 +65,9 @@ from Combat.Effects.outcomes import AttackOutcome
 from Combat.Effects.triggers import outcome_firings
 from core.definitions import Ability, Condition, CreatureSize, DamageType
 from core.dice import Dice
-from Model.Content.CombatEffect import CombatEffect, TurnEdge, TurnOf
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
-from Model.Content.CombatModifiers import (
+from model.content.combat_effect import CombatEffect, TurnEdge, TurnOf
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from model.content.combat_modifiers import (
     ArmorClass,
     ArmorClassBase,
     ArmorClassMinimum,
@@ -82,7 +82,7 @@ from Model.Content.CombatModifiers import (
     modifier_from_dict,
     modifier_to_dict,
 )
-from Model.Creatures.Combatants import Visibility
+from model.creatures.combatants import Visibility
 from tests._combat_ui import make_ui
 from Combat.Effects.roll_modes import ADVANTAGE, NEUTRAL
 
@@ -920,7 +920,7 @@ def test_the_card_shows_speed_and_size_in_use(fight):
 
 
 def test_the_current_turn_has_no_start():
-    from Model.Content.CombatEffect import CombatCondition, TurnEdge, TurnOf
+    from model.content.combat_effect import CombatCondition, TurnEdge, TurnOf
 
     with pytest.raises(ValueError, match="already started"):
         CombatCondition("Halt", until=(TurnEdge.START, TurnOf.CURRENT))
@@ -933,7 +933,7 @@ def test_the_current_turn_has_no_start():
 def test_steady_aim_sets_speed_0_until_the_end_of_the_current_turn():
     """2024 Rogue: "your Speed is 0 until the end of the current turn"."""
     from CharacterContent.Features.ClassFeatures.Rogue.RogueFeatures import SteadyAim
-    from Model.Content.CombatEffect import TurnEdge, TurnOf
+    from model.content.combat_effect import TurnEdge, TurnOf
 
     (row,) = SteadyAim().combat_effects(None)  # type: ignore[arg-type]
     (condition,) = row.conditions
@@ -945,7 +945,7 @@ def test_steady_aim_sets_speed_0_until_the_end_of_the_current_turn():
 def test_sentinels_halt_sets_speed_0_for_the_rest_of_the_turn():
     """Halt: "the creature's Speed becomes 0 for the rest of the current turn"."""
     from CharacterContent.Features.CharacterFeats.GeneralFeats import Sentinel
-    from Model.Content.CombatEffect import TurnEdge, TurnOf
+    from model.content.combat_effect import TurnEdge, TurnOf
 
     feat = Sentinel(4, Ability.DEXTERITY)
     (row,) = feat.combat_effects(None)  # type: ignore[arg-type]

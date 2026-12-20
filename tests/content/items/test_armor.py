@@ -8,7 +8,7 @@ import pytest
 
 from CharacterContent.Items import Armor
 from core.definitions import ArmorType, DiceRollCondition, Skill
-from Model.Character import Character
+from model.character import Character
 
 L, M, H = ArmorType.LIGHT, ArmorType.MEDIUM, ArmorType.HEAVY
 

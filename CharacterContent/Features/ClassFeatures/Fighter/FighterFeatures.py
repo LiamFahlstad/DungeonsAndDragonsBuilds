@@ -1,6 +1,6 @@
 from core.dice import Dice
 from core.definitions import Die
-from Model.Content.Feature import (
+from model.content.feature import (
     ActionType,
     Feature,
     FeatureActivation,
@@ -9,17 +9,17 @@ from Model.Content.Feature import (
     RegainedOn,
 )
 from core.definitions import CharacterClass
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Paragraph, Table
-from Model.Content.CombatEffect import (
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Paragraph, Table
+from model.content.combat_effect import (
     CombatCondition,
     CombatEffect,
     CombatHitPoints,
     TurnEdge,
     TurnOf,
 )
-from Model.Content.CombatModifiers import Note
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
+from model.content.combat_modifiers import Note
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
 
 
 class FightingStyle(Feature):

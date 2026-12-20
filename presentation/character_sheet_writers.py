@@ -4,9 +4,9 @@ import unicodedata
 from typing import Collection, Optional, Sequence, TextIO
 
 import core.definitions as Definitions
-from Model.Inventory import EquipmentEntry
-from Model.Content.FightingStyle import FightingStyle
-from Model.Content.Feature import Feature
+from model.inventory import EquipmentEntry
+from model.content.fighting_style import FightingStyle
+from model.content.feature import Feature
 from CharacterContent.Invocations.InvocationFactory import InvocationFactory
 from CharacterContent.Items import Armor, Items
 from presentation.armor_cards import ARMOR_CARD_CSS, write_armors_to_file
@@ -18,21 +18,21 @@ from presentation.weapon_cards import (
     write_weapons_reference_to_file,
     write_weapons_to_file,
 )
-from Model.Content.Spell import UPCAST_OPTION_NAMES
-from Model.Content.Weapon import HIT_TABLE_ACS, HIT_TABLE_ROLL_MODES, hit_probabilities
+from model.content.spell import UPCAST_OPTION_NAMES
+from model.content.weapon import HIT_TABLE_ACS, HIT_TABLE_ROLL_MODES, hit_probabilities
 from presentation.spell_cards import (
     SPELL_CARD_CSS,
     spell_source_label,
     write_spell_to_file,
 )
 from CharacterContent.ToolProficiencies.Proficiencies import tool_item
-from Model.Records.Tools import ToolProficiency
+from model.records.tools import ToolProficiency
 from core.definitions import Ability, DiceRollCondition, Die
 from core.dice import Dice
-from Model.Character import Character
-from Model.Records.SourcedValue import SourcedValue
-from Model.Spells import SpellGrant
-from Model.Ledger.Skills import Skills
+from model.character import Character
+from model.records.sourced_value import SourcedValue
+from model.spells import SpellGrant
+from model.ledger.skills import Skills
 from presentation import html
 from presentation.creature_stat_blocks import WILDSHAPE_CARD_CSS
 from presentation.feature_cards import (

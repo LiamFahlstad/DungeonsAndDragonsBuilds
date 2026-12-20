@@ -12,7 +12,7 @@ import sys
 
 import pytest
 
-from Model.Character import Character
+from model.character import Character
 
 from CharacterContent.Classes.BaseClasses import ClassBuilder
 from core.definitions import Ability, CharacterClass, Skill
@@ -132,8 +132,8 @@ def test_no_wasted_skill_proficiency(name, monkeypatch):
     # choosing a different one instead - a build shouldn't pick it twice.
     import inspect
 
-    from Model.Content.Feature import Feature
-    from Model.Ledger.Skills import Skills
+    from model.content.feature import Feature
+    from model.ledger.skills import Skills
 
     original = Skills.add_skill_proficiency
     wasted = []

@@ -1,6 +1,6 @@
 """Areas of effect on the battle map (Notes/combat-arena-plan.md, step 10),
 with no Qt: the area a rules text states (drafted for a spell's class by
-Model/Content/CombatAreaText.py), the cells each shape covers on
+model/content/combat_area_text.py), the cells each shape covers on
 squares with the Manhattan rule, and who stands in them. The shapes are the
 Rules Glossary's (Areas of Effect); how they sit on the grid is
 Combat/Arena/areas.py's docstring."""
@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from Model.Content.SpellFields import Range
+from model.content.spell_fields import Range
 from Combat.Arena.areas import (
     AreaOfEffect,
     AreaShape,
@@ -21,8 +21,8 @@ from Combat.Arena.arena import ArenaSettings
 from Combat.Arena.geometry import Cell
 from Combat.Fight.picker.pick_ranges import spell_range_ft
 from core.definitions import CreatureSize
-from Model.Content.CombatAreaText import parse_area as read_area
-from Model.Content.CombatAreaText import point_range_ft
+from model.content.combat_area_text import parse_area as read_area
+from model.content.combat_area_text import point_range_ft
 
 
 def parse_area(text: str) -> AreaOfEffect | None:

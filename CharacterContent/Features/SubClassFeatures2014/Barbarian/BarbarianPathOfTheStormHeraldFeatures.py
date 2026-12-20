@@ -3,17 +3,17 @@ from core.definitions import (
     CharacterClass,
     Ability,
 )
-from Model.Content.Feature import (
+from model.content.feature import (
     Feature,
     FeatureActivation,
     ActionType,
     FeatureTarget,
     FeatureDice,
 )
-from Model.Content.Improvements import DamageResistance
-from Model.Ledger.LedgerWriter import LedgerWriter
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph, dc_formula
+from model.content.improvements import DamageResistance
+from model.ledger.ledger_writer import LedgerWriter
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Option, Paragraph, dc_formula
 from core.rules import save_dc
 
 _STORM_SOUL_RESISTANCE = {

@@ -1,6 +1,6 @@
 """Where a push or a pull leaves a creature (Combat/Arena/pushes.py,
 Notes/combat-arena-plan.md step 21, Decision 32), on plain combatant dicts,
-and CombatEffect's `push` (Model/Content/CombatEffect.py).
+and CombatEffect's `push` (model/content/combat_effect.py).
 
 Rules Glossary, Unarmed Strike: a Shove pushes the target "5 feet away";
 Thunderwave: "pushed 10 feet away from you"; the Push mastery: "push the
@@ -14,7 +14,7 @@ from Combat.Arena.geometry import Cell
 from Combat.Arena.pushes import PushResult, push_destination, push_order, too_big
 from Combat.Arena.terrain import Ground, Spot
 from core.definitions import CreatureSize
-from Model.Content.CombatEffect import CombatEffect, CombatPush
+from model.content.combat_effect import CombatEffect, CombatPush
 
 
 def _char(name: str, col: int, row: int, **extra) -> dict:

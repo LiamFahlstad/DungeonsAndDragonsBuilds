@@ -2,7 +2,7 @@ import core.definitions as Definitions
 from core.definitions import (
     Ability,
 )
-from Model.Content.Feature import (
+from model.content.feature import (
     RegainedOn,
     ActionType,
     Feature,
@@ -13,9 +13,9 @@ from Model.Content.Feature import (
 from CharacterContent.Features.ClassFeatures.Barbarian.BarbarianFeatures import (
     get_rage_damage_bonus,
 )
-from Model.Spells import FeatureSpell
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph
+from model.spells import FeatureSpell
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Option, Paragraph
 from CharacterContent.Spells import SpellClasses as Spells
 
 

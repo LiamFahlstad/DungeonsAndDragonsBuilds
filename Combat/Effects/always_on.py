@@ -23,10 +23,10 @@ from dataclasses import dataclass
 import attr
 
 from core.definitions import Condition
-from Model.Character import Character
-from Model.Content.CombatGates import CombatGates
-from Model.Content.Feature import Feature
-from Model.Content.CombatModifiers import (
+from model.character import Character
+from model.content.combat_gates import CombatGates
+from model.content.feature import Feature
+from model.content.combat_modifiers import (
     D20Mode,
     D20Test,
     Evasion,
@@ -34,7 +34,7 @@ from Model.Content.CombatModifiers import (
     UNLESS_MODIFIERS,
     RollMode,
 )
-from Model.Content.RulesConditions import rules_condition
+from model.content.rules_conditions import rules_condition
 
 from .judged import RULED_OUT, Judged
 

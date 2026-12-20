@@ -1,7 +1,7 @@
 """Features mixin for CombatAppQt."""
 
 from CharacterContent.Features.ClassFeatures.Druid.DruidFeatures import WildShape
-from Model.Content.Feature import FeatureTarget
+from model.content.feature import FeatureTarget
 from Combat.Effects.active_effects import (
     FEATURE,
     badge_modifiers,
@@ -10,7 +10,7 @@ from Combat.Effects.active_effects import (
 )
 from Combat.Fight.badge_text import FEATURE_BADGE_COLOR, feature_condition_tooltip
 from Combat.Fight.picker.costs import feature_action_cost
-from Model.Content.CombatAdjustments import EffectSource, adjusted_effects
+from model.content.combat_adjustments import EffectSource, adjusted_effects
 from Combat.Fight.resources import count_feature_use, feature_lack
 from .state import CombatWindowState
 from .undo import undoable

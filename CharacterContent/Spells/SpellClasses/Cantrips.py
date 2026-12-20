@@ -1,21 +1,21 @@
-"""Cantrips as classes (CharacterContent/Spells/SpellFactory/ClassSpell.py),
+"""Cantrips as classes (model/content/class_spell.py),
 which SpellFactory uses instead of their JSON records. Written by
 CharacterContent/Spells/SpellClassConverter.py; edit them by hand from
 then on: each class is its spell's one source."""
 
-from Model.Content.ClassSpell import (
+from model.content.class_spell import (
     ClassSpell,
     RecordStamp,
     SpellRules,
 )
-from Model.Content.SpellEnums import (
+from model.content.spell_enums import (
     AreaShape,
     CastingTimeType,
     DurationType,
     RangeType,
     School,
 )
-from Model.Content.SpellFields import (
+from model.content.spell_fields import (
     Area,
     CastingTime,
     Components,
@@ -23,15 +23,15 @@ from Model.Content.SpellFields import (
     Range,
 )
 from core.definitions import Ability, CharacterClass, Condition, DamageType
-from Model.Content.CombatArea import AreaTiming, CombatArea, CombatAreaShape
-from Model.Content.CombatGates import (
+from model.content.combat_area import AreaTiming, CombatArea, CombatAreaShape
+from model.content.combat_gates import (
     CombatGates,
     CreatureType,
     GateSide,
     SaveGate,
     SaveGateResult,
 )
-from Model.Content.CombatEffect import (
+from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
@@ -41,12 +41,12 @@ from Model.Content.CombatEffect import (
     TurnOf,
     WeaponAttack,
 )
-from Model.Content.ActionType import ActionType
-from Model.Content.CombatModifiers import D20Mode, D20Test, Note, RollMode
-from Model.Content.CombatTriggers import CombatTrigger, TriggerAim, TriggerEvent
-from Model.Content.Feature import FeatureTarget
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph, Table
-from Model.View import CharacterView
+from model.content.action_type import ActionType
+from model.content.combat_modifiers import D20Mode, D20Test, Note, RollMode
+from model.content.combat_triggers import CombatTrigger, TriggerAim, TriggerEvent
+from model.content.feature import FeatureTarget
+from model.content.feature_text import Block, Facts, Option, Paragraph, Table
+from model.view import CharacterView
 
 
 class ChillTouch(ClassSpell):

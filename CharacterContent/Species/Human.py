@@ -1,5 +1,5 @@
 from core.definitions import Sourcebook
-from Model.Grants import Grants
+from model.grants import Grants
 import core.definitions as Definitions
 from CharacterContent.Features.CharacterFeats import OriginFeats
 from CharacterContent.Features.SpeciesFeatures import HumanFeatures

@@ -35,9 +35,9 @@ from enum import StrEnum
 from typing import Any, Required, TypedDict
 
 from core.definitions import Ability, CreatureSize
-from Model.Character import Character
-from Model.Creatures.Combatants import Alignment, DamageTypeEntry, MonsterType
-from Model.Creatures.MonsterAbilities import MonsterAbility
+from model.character import Character
+from model.creatures.combatants import Alignment, DamageTypeEntry, MonsterType
+from model.creatures.monster_abilities import MonsterAbility
 
 # How a non-player combatant is built again when its fight is reopened: a
 # dict with its DefinitionKind ("kind") and what that kind needs (see

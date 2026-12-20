@@ -2,7 +2,7 @@ from core.definitions import (
     Ability,
     DamageType,
 )
-from Model.Content.Feature import (
+from model.content.feature import (
     Feature,
     FeatureActivation,
     ActionType,
@@ -12,18 +12,18 @@ from Model.Content.Feature import (
 )
 from CharacterContent.Items.Weapons import WeaponDamageRolls
 from CharacterContent.Features.ClassFeatures.Monk.MonkFeatures import MARTIAL_ARTS_DIE
-from Model.Spells import FeatureSpell
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph, dc_formula
-from Model.Content.CombatModifiers import EndEvent, EndsWhen
-from Model.Content.CombatEffect import (
+from model.spells import FeatureSpell
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Option, Paragraph, dc_formula
+from model.content.combat_modifiers import EndEvent, EndsWhen
+from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
     CombatPush,
     EffectRoll,
 )
-from Model.Content.CombatArea import CombatArea, CombatAreaShape
+from model.content.combat_area import CombatArea, CombatAreaShape
 from CharacterContent.Spells import SpellClasses as Spells
 
 LEVEL_TO_MARTIAL_ARTS_DIE = {

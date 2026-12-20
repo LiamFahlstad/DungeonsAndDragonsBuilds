@@ -6,7 +6,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
 
 - **R66. A trigger is its own module, and `after=` is checked per source**
   (6.1, 2026-11-11). `TriggerEvent` and `CombatTrigger` are in
-  `Model/Content/CombatTriggers.py`, not `CombatModifiers.py`: a trigger is
+  `model/content/combat_triggers.py`, not `CombatModifiers.py`: a trigger is
   not a modifier of a badge, and `CombatModifiers` keeps `AtTurnStart` /
   `AtTurnEnd` as they were (Q46). `CombatTrigger.__post_init__` refuses
   what no row could mean: `largest_target` on an event with no other

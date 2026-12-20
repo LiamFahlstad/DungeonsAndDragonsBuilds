@@ -1,13 +1,13 @@
 import core.definitions as Definitions
 from CharacterContent.Features.ClassFeatures.Rogue.RogueFeatures import SteadyAim
-from Model.Content.CombatAdjustments import Adjustment, Applies, DropModifier
-from Model.Content.CombatEffect import CombatEffect
-from Model.Content.CombatModifiers import Speed
-from Model.Content.Feature import Feature, FeatureTarget
-from Model.Content.Improvements import InitiativeRollCondition
-from Model.Ledger.LedgerWriter import LedgerWriter
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Paragraph, dc_formula
+from model.content.combat_adjustments import Adjustment, Applies, DropModifier
+from model.content.combat_effect import CombatEffect
+from model.content.combat_modifiers import Speed
+from model.content.feature import Feature, FeatureTarget
+from model.content.improvements import InitiativeRollCondition
+from model.ledger.ledger_writer import LedgerWriter
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Paragraph, dc_formula
 from core.definitions import Ability
 from core.rules import save_dc
 

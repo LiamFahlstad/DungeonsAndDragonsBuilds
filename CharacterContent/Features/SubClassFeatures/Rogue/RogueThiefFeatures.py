@@ -1,8 +1,8 @@
-from Model.Content.Feature import Feature, FeatureActivation, ActionType, FeatureTarget
-from Model.View import CharacterView
-from Model.Content.CombatEffect import CombatEffect
-from Model.Content.CombatModifiers import Movement
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph
+from model.content.feature import Feature, FeatureActivation, ActionType, FeatureTarget
+from model.view import CharacterView
+from model.content.combat_effect import CombatEffect
+from model.content.combat_modifiers import Movement
+from model.content.feature_text import Block, Facts, Option, Paragraph
 
 
 class FastHands(Feature):

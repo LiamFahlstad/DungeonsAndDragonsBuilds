@@ -3,7 +3,7 @@ from core.definitions import (
     Skill,
     Ability,
 )
-from Model.Content.Feature import (
+from model.content.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -11,11 +11,11 @@ from Model.Content.Feature import (
     RegainedOn,
     FeatureTarget,
 )
-from Model.Content.Improvements import SkillProficiencyChoice, GrantSense
-from Model.Ledger.LedgerWriter import LedgerWriter
+from model.content.improvements import SkillProficiencyChoice, GrantSense
+from model.ledger.ledger_writer import LedgerWriter
 from core.rules import PROFICIENCY_BONUS_GAINED_AT, MAX_PROFICIENCY_BONUS
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Paragraph, dc_formula
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Paragraph, dc_formula
 from core.rules import save_dc
 
 SPEED = 30  # Given by your species

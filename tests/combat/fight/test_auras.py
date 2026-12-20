@@ -19,7 +19,7 @@ Expected values are the rules text's:
 
 import pytest
 
-from Model.Creatures.MonsterAbilities import MonsterAbility
+from model.creatures.monster_abilities import MonsterAbility
 
 from CharacterContent.Features.ClassFeatures.Paladin.PaladinFeatures import (
     AuraOfProtection,

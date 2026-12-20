@@ -1,4 +1,4 @@
-from Model.Content.Feature import (
+from model.content.feature import (
     Feature,
     FeatureActivation,
     FeatureUses,
@@ -7,8 +7,8 @@ from Model.Content.Feature import (
     TimeUnit,
 )
 from utils import string_utils
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Paragraph
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Paragraph
 
 
 class ReplacingEldritchInvocations(Feature):

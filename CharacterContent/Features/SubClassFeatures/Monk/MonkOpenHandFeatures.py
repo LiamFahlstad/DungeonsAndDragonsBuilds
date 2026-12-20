@@ -3,7 +3,7 @@ from CharacterContent.Features.ClassFeatures.Monk.MonkFeatures import (
     MonksFocus,
     StepOfTheWind,
 )
-from Model.Content.CombatAdjustments import (
+from model.content.combat_adjustments import (
     AddNote,
     Adjustment,
     Applies,
@@ -16,7 +16,7 @@ from core.definitions import (
     Condition,
     DamageType,
 )
-from Model.Content.CombatEffect import (
+from model.content.combat_effect import (
     CombatCondition,
     CombatDamage,
     CombatEffect,
@@ -26,9 +26,9 @@ from Model.Content.CombatEffect import (
     TurnEdge,
     TurnOf,
 )
-from Model.Content.CombatModifiers import AttackKind, Note
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
-from Model.Content.Feature import (
+from model.content.combat_modifiers import AttackKind, Note
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from model.content.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -38,8 +38,8 @@ from Model.Content.Feature import (
 )
 from CharacterContent.Items.Weapons import WeaponDamageRolls
 from core.rules import MAX_ABILITY_MODIFIER
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Paragraph, Table, dc_formula
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Paragraph, Table, dc_formula
 
 LEVEL_TO_MARTIAL_ARTS_DIE = {
     1: WeaponDamageRolls.D6,

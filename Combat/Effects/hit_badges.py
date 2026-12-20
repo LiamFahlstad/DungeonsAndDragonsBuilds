@@ -9,7 +9,7 @@ them ("If a creature hits you with a melee attack roll while you have these
 Temporary Hit Points ...").
 """
 
-from Model.Content.CombatModifiers import WhenHit
+from model.content.combat_modifiers import WhenHit
 
 from .active_effects import ActiveEffect
 from .modifiers import counted_badge_modifiers

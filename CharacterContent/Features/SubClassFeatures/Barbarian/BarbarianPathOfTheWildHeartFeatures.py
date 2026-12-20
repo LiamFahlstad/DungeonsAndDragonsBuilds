@@ -1,9 +1,9 @@
-from Model.Content.CombatEffect import CombatEffect
-from Model.Content.Feature import Feature, FeatureActivation, FeatureTarget
+from model.content.combat_effect import CombatEffect
+from model.content.feature import Feature, FeatureActivation, FeatureTarget
 from core.definitions import Ability
-from Model.Spells import FeatureSpell
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Option, Paragraph
+from model.spells import FeatureSpell
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Option, Paragraph
 from CharacterContent.Spells import SpellClasses as Spells
 
 

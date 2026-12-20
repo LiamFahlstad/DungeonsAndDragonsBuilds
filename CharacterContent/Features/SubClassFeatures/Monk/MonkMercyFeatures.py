@@ -1,14 +1,14 @@
 from CharacterContent.Features.ClassFeatures.Monk.MonkFeatures import MARTIAL_ARTS_DIE
 from core.definitions import DamageType, Skill
-from Model.Content.CombatEffect import (
+from model.content.combat_effect import (
     CombatDamage,
     CombatEffect,
     CombatHitPoints,
     CombatTargets,
 )
-from Model.Content.CombatModifiers import AttackKind
-from Model.Content.CombatTriggers import CombatTrigger, TriggerEvent
-from Model.Content.Feature import (
+from model.content.combat_modifiers import AttackKind
+from model.content.combat_triggers import CombatTrigger, TriggerEvent
+from model.content.feature import (
     Feature,
     FeatureUses,
     FeatureActivation,
@@ -16,12 +16,12 @@ from Model.Content.Feature import (
     RegainedOn,
     FeatureTarget,
 )
-from Model.Content.Improvements import SkillProficiency
+from model.content.improvements import SkillProficiency
 from CharacterContent.Items.Weapons import WeaponDamageRolls
-from Model.Ledger.LedgerWriter import LedgerWriter
+from model.ledger.ledger_writer import LedgerWriter
 from core.rules import MAX_ABILITY_MODIFIER
-from Model.View import CharacterView
-from Model.Content.FeatureText import Block, Facts, Paragraph
+from model.view import CharacterView
+from model.content.feature_text import Block, Facts, Paragraph
 
 LEVEL_TO_MARTIAL_ARTS_DIE = {
     1: WeaponDamageRolls.D6,

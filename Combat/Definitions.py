@@ -1,7 +1,7 @@
 """Combat-engine definitions: the actions logged during a fight, the combat
 statuses tracked beside the rules conditions, and the rules text of each
 condition. A creature's stat block (BasicCombatantData,
-ExtendedCombatantData, MonsterAbility, ...) lives in Model/Creatures/."""
+ExtendedCombatantData, MonsterAbility, ...) lives in model/creatures/."""
 
 from enum import Enum, StrEnum
 

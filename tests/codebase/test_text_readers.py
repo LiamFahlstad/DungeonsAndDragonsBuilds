@@ -1,5 +1,5 @@
 """Every regex in the code that runs as the app does (Combat/ outside
-Combat/Tools/, Model/, presentation/, CharacterContent/, core/, utils/,
+Combat/Tools/, model/, presentation/, CharacterContent/, core/, utils/,
 Builds/), with why it's there (Notes/explicit-attributes-plan.md, guard
 test G, widened in 6.4).
 
@@ -29,7 +29,7 @@ from tests._paths import REPO_ROOT
 ROOT = REPO_ROOT
 FOLDERS = (
     "Combat",
-    "Model",
+    "model",
     "presentation",
     "CharacterContent",
     "core",
@@ -40,15 +40,15 @@ SKIPPED = ("Combat/Tools/",)
 
 # Modules that read text only where content is written: what each reads.
 AUTHORING: dict[str, str] = {
-    "Model/Content/CombatAreaText.py": (
+    "model/content/combat_area_text.py": (
         "a spell's or feature's area, drafted into its class by the converter"
         " (Phase 3)"
     ),
-    "Model/Creatures/MonsterStatText.py": (
+    "model/creatures/monster_stat_text.py": (
         "a stat block's speeds, senses and spell DC, for generate_monsters.py"
         " and an old log's monster as it loads (4.1)"
     ),
-    "Model/Creatures/MonsterAbilityText.py": (
+    "model/creatures/monster_ability_text.py": (
         "an ability's recharge, uses, casts and turn start, for"
         " generate_monsters.py and an old log's ability as it loads (4.2)"
     ),
@@ -56,7 +56,7 @@ AUTHORING: dict[str, str] = {
         "an ability's combat effects, reach and range, for"
         " generate_monsters.py and an old log's ability as it loads (4.3)"
     ),
-    "Model/Content/SpellFields.py": (
+    "model/content/spell_fields.py": (
         "a scraped spell record's casting time, range, components and"
         " duration, read when it's converted into a spell class"
     ),
@@ -105,7 +105,7 @@ TEXT_READERS: dict[tuple[str, str], str] = {
     # Validation
     ("Combat/Encounters/config.py", "ID_PATTERN"): "validation",
     # combat_effects.py check: a trigger's `when` that should be a field.
-    ("Model/Content/CombatTriggers.py", "_FIELD_IN_WHEN"): "validation",
+    ("model/content/combat_triggers.py", "_FIELD_IN_WHEN"): "validation",
     # Phase 5: EffectText, an undescribed spell's or feature's text. Frozen.
     # Its damage reading, which a monster's attacks no longer use (Phase
     # 4.3: Combat/Fight/monster_effect_text.py wrote their effects).

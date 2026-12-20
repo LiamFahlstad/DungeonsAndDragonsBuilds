@@ -12,7 +12,7 @@ from typing import NoReturn, Optional
 from core.definitions import Ability, ArmorType, CharacterClass, Skill
 from core.rules import ability_modifier
 from core.weapons import WeaponDamageRolls, WeaponTraits
-from Model.ClassLevels import ClassLevels
+from model.class_levels import ClassLevels
 
 
 def _not_answered(member: str) -> NoReturn:

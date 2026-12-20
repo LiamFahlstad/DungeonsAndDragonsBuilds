@@ -15,7 +15,7 @@ from CharacterContent.Features.CombatFeatures import FightingStyles
 from CharacterContent.Items import Armor, Items, Weapons
 from CharacterContent.Species import Human
 from core.definitions import Ability, DamageType, Skill
-from Model.AbilityScores import PointBuyAbilityScores
+from model.ability_scores import PointBuyAbilityScores
 from CharacterContent.Spells import SpellClasses as Spells
 
 

@@ -17,7 +17,7 @@ from CharacterContent.ToolProficiencies.Proficiencies import CartographersTools
 from Combat.Monsters.CR_0.monsters import Cat
 from Combat.Monsters.CR_1.monsters import BrownBear, DireWolf, GiantSpider
 from core.definitions import Ability, Skill
-from Model.AbilityScores import PointBuyAbilityScores
+from model.ability_scores import PointBuyAbilityScores
 from CharacterContent.Spells import SpellClasses as Spells
 
 
