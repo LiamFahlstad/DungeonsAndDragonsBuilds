@@ -20,7 +20,7 @@ from combat.arena import arena, grapples, lasting, movement, speeds
 from combat.fight import player_knowledge
 from combat.fight import attack_rolls, fight
 from combat.effects import active_effects, sides
-from combat.logs.encounter_log import PLAYER_FIGHT_KEYS
+from combat.fight.encounter_log import PLAYER_FIGHT_KEYS
 from combat.fight.combatant import COMBATANT_KEYS, Combatant
 from combat.fight.new_combatant import (
     AC_WITHOUT_SHIELD_KEY,

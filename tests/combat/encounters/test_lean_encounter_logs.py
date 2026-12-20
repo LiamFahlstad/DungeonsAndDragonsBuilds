@@ -18,13 +18,14 @@ from combat.encounters.basic_stat_blocks import Priest
 from combat.combat_ui_qt import CombatAppQt
 from combat.combat_ui_qt.rest import short_rest_dialog
 from combat.encounters.config import CombatantSpec, resolve_players
-from combat.logs.encounter_log import (
+from combat.fight.encounter_log import (
     PLAYER_FIGHT_KEYS,
     prepare_log,
     read_log_status,
     scenario_log_path,
 )
-from combat.fight.combatant import FIGHT_STATE_KEYS, FROM_KEY, REPLAYED_KEYS
+from combat.fight.combatant import FIGHT_STATE_KEYS, REPLAYED_KEYS
+from combat.logs.combatant_origin import FROM_KEY
 from combat.fight.rebuild import Definitions, MissingDefinition, rebuilt_combatants
 from combat.logs.files import read_json
 from combat.monsters.cr_0.monsters import DraconicSpirit, Wolf

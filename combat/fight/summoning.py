@@ -37,7 +37,7 @@ from typing import NotRequired, TypedDict, TypeGuard
 from combat.definitions import Action
 from combat.effects.active_effects import carried_past_the_fight
 from combat.effects.sides import SUMMON_OF_KEY, owner_name
-from combat.fight.combatant import FROM_KEY, DefinitionKind
+from combat.logs.combatant_origin import FROM_KEY, DefinitionKind
 from combat.fight.new_combatant import combatant_from_stat_block
 from combat.logs.player_log import round_events
 from core.wording import plural

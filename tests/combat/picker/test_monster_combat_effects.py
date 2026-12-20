@@ -17,7 +17,7 @@ from character_content.spells.spell_factory import SpellFactory
 from combat.fight.picker.effect_options import effect_options
 from combat.fight.monster_actions import parse_action
 from combat.fight.saves import known_spell_attack_bonus, AmountKind, OptionKind
-from combat.logs.encounter_log import LogJSONEncoder
+from combat.fight.encounter_log import LogJSONEncoder
 from combat.monsters.cr_0.monsters_homebrew import DwarfLifeCleric
 from combat.monsters.cr_1.monsters import Tiger
 from combat.monsters.cr_1.monsters_homebrew import HumanPaladinOfDevotion

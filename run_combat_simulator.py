@@ -6,7 +6,7 @@ import combat.encounters.campaigns as Scenarios
 from combat.combat_ui_qt import CombatAppQt
 from combat.encounters.campaign import Campaign, character_names
 from combat.encounters.scenario import CombatScenario
-from combat.logs.encounter_log import scenario_log_path
+from combat.fight.encounter_log import scenario_log_path
 from combat.logs.files import BrokenLogError
 
 

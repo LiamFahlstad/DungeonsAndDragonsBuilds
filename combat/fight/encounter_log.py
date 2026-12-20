@@ -48,7 +48,7 @@ from combat.arena.movement import DASHES_KEY, MOVED_KEY
 from combat.arena.speeds import ALTITUDE_KEY, MODE_KEY
 from combat.definitions import Action
 from combat.effects.active_effects import KEY as ACTIVE_EFFECTS_KEY
-from combat.fight.combatant import FROM_KEY, START_KEY, DefinitionKind
+from combat.logs.combatant_origin import FROM_KEY, START_KEY, DefinitionKind
 from combat.logs.files import read_json, write_json
 from combat.encounters.scenario import CombatScenario
 from combat.fight.new_combatant import combatant_name, create_name

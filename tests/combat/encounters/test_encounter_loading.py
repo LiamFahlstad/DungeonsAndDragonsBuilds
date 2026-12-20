@@ -1,5 +1,5 @@
 """Encounters: a campaign's encounters.py (combat/encounters/config.py), the
-logs prepared from it (combat/logs/encounter_log.py, combat/tools/
+logs prepared from it (combat/fight/encounter_log.py, combat/tools/
 prepare_encounters.py), and the combat window playing them
 (combat/combat_ui_qt/encounters_mixin.py, rests_mixin.py): Load Encounter,
 Continue / Restart, End Encounter, the party between encounters and its
@@ -43,7 +43,7 @@ from combat.encounters.config import (
     validate,
 )
 from combat.definitions import Action, ActionCost
-from combat.logs.encounter_log import (
+from combat.fight.encounter_log import (
     ENDED_KEY,
     UNDONE_SESSIONS_KEY,
     LogPreparation,
@@ -55,7 +55,7 @@ from combat.logs.encounter_log import (
     restart_log,
     scenario_log_path,
 )
-from combat.fight.combatant import FROM_KEY, DefinitionKind
+from combat.logs.combatant_origin import FROM_KEY, DefinitionKind
 from combat.monsters.cr_1.monsters import GoblinBoss, Tiger
 from combat.encounters.scenario import CombatScenario
 from combat.tools.prepare_encounters import (

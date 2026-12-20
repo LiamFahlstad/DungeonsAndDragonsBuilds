@@ -56,7 +56,7 @@ from combat.combat_ui_qt.player_view import (
 from combat.fight.player_knowledge import may_read_log_line, note_health
 from combat.fight.saves import CustomEffect
 from combat.encounters.config import CombatantSpec
-from combat.logs.encounter_log import prepare_log, scenario_log_path
+from combat.fight.encounter_log import prepare_log, scenario_log_path
 from combat.fight.new_combatant import combatant_from_stat_block
 from combat.logs.player_log import is_round_key
 from combat.encounters.scenario import CombatScenario

@@ -7,13 +7,13 @@ Bloodied kept in step silently, Rules Glossary: Bloodied)."""
 from character_content.spells.spell_factory import SpellFactory
 from combat.arena.arena import ArenaSettings
 from combat.definitions import Action, Phase
-from combat.logs.encounter_log import (
+from combat.fight.encounter_log import (
     ARENA_KEY,
     ORDER_KEY,
     PLAYER_FIGHT_STATE_KEY,
     TURN_KEY,
 )
-from combat.fight.combatant import FROM_KEY, START_KEY, DefinitionKind
+from combat.logs.combatant_origin import FROM_KEY, START_KEY, DefinitionKind
 from combat.fight.fight import INITIATIVE_KEY, Fight
 from combat.fight.health import bloodied_change, resync_bloodied
 from combat.fight.log import (

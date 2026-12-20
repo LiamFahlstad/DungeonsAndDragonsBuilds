@@ -1,5 +1,5 @@
 """Encounter mixin for CombatAppQt: play the campaign's encounters from their
-logs (combat/logs/encounter_log.py), at launch (--scenario) or from the Load
+logs (combat/fight/encounter_log.py), at launch (--scenario) or from the Load
 Encounter dialog, setting up an empty log from its config when it's opened,
 continuing a fight in progress or restarting it; end one; and the party
 between encounters, where what the party does (spells, heals, damage, ...)
@@ -25,7 +25,7 @@ import combat.encounters.party_allies as PartyAllies
 import combat.logs.player_log as PlayerLog
 from combat.definitions import Phase
 from combat.encounters.config import UnknownPlayer
-from combat.logs.encounter_log import (
+from combat.fight.encounter_log import (
     ENDED_KEY,
     is_prepared,
     prepare_log,

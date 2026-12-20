@@ -93,7 +93,7 @@ TEXT_READERS: dict[tuple[str, str], str] = {
     ("combat/fight/public_log.py", "_event_lines"): "log",
     # An ability's name without its "(Recharge 5-6)", for its row's name.
     ("combat/fight/picker/monster_rows.py", "_NAME_ALONE"): "log",
-    ("combat/logs/encounter_log.py", "TURN_PREFIX"): "log",
+    ("combat/fight/encounter_log.py", "TURN_PREFIX"): "log",
     # A Wild Shape form's shown senses say the Druid's Passive Perception.
     ("combat/fight/wild_shape.py", "_PASSIVE_PERCEPTION"): "log",
     # Card display: the level an origin label names, damage types coloured,

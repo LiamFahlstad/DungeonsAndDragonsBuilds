@@ -13,7 +13,7 @@ import combat.encounters.party_allies as PartyAllies
 import combat.logs.player_log as PlayerLog
 from combat.definitions import Phase
 from combat.arena.arena import ArenaSettings
-from combat.logs.encounter_log import (
+from combat.fight.encounter_log import (
     PUBLIC_KEY,
     LogJSONEncoder,
     encounter_ally_names,

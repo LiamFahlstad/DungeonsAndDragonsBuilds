@@ -7,7 +7,7 @@ from html import escape
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QTextEdit
 
-from combat.logs.encounter_log import TURN_PREFIX, event_text
+from combat.fight.encounter_log import TURN_PREFIX, event_text
 from combat.logs.player_log import is_between_encounters_log, is_round_key
 
 _MINIMUM_HEIGHT = 120

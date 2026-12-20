@@ -617,10 +617,11 @@ of commits, against this plan.
 
 - [x] Step 0. Agree the target (2026-12-20: the user, "Do Notes\folder-structure-plan.md")
 - [ ] Step 1. Teach the rename tool to move, merge and split
-- [ ] Step 2. Make every import point down
+- [x] Step 2. Make every import point down (2026-12-20)
   - [x] 2.1 Content describes a creature, the sheet draws it (2026-12-20)
   - [x] 2.2 `feature_label` moves to `model/feature_labels.py` (2026-12-20)
   - [x] 2.3 Item sheet files become data (2026-12-20)
+  - [x] 2.4 The cycles inside `combat/` (2026-12-20)
   - [x] 2.5 Level progressions leave `utils/` (2026-12-20)
   - [x] 2.6 `building/` names no build folder (2026-12-20)
   - [x] 2.7 The monster effect draft CLI leaves the simulator (2026-12-20)
@@ -744,3 +745,15 @@ out (Step 0).
    `builds/item_sheet.py` that Step 7 moves to `building/` with the rest of
    the build-file API; `run_item_sheets.py` writes them. The item sheets are
    byte-identical to HEAD's.
+7. **Step 2.4 as built** (2026-12-20). The order inside `combat/`, bottom up:
+   `definitions.py`; `logs/` (`files.py`, `player_log.py`, and a new
+   `combatant_origin.py` holding `FROM_KEY`, `START_KEY` and
+   `DefinitionKind`, moved from `fight/combatant.py`); `effects/`; `arena/`;
+   `encounters/`; `campaigns/`; `fight/`; then the UI, tools and data. The
+   one module that broke it the other way, `logs/encounter_log.py` (one
+   encounter's log: it needs the fight's names, the arena's keys and the
+   scenario), moved up to `fight/encounter_log.py`, beside `log.py` and
+   `rebuild.py`; with it the fight's own log keys needed no move.
+   `test_layering.py` has these as layers. One allowlist entry is left:
+   the campaign registry (`encounters/campaigns.py`) imports the campaigns,
+   which import the encounters' definitions; Step 8 moves it.

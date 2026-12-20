@@ -1830,7 +1830,7 @@ The name says '(3/Day)' but per_day, which the combat UI counts uses by, stays N
 - **Area:** combat-simulator
 - **Where:** `.claude/skills/combat-ui-explore/explore.py:186`, `.claude/skills/run-apps/screenshot.py:115`
 
-74f57e06 (clean-code loose step 5, L16) dropped the unused sheets parameter from combat/logs/encounter_log.py prepare_log, but both skill scripts still pass sheets=sheets, so Session('time_loop_pr_square').__enter__ raises TypeError: prepare_log() got an unexpected keyword argument 'sheets' and no exploratory probe or combat screenshot can run. Fix: drop sheets=sheets from both calls (scripted edits skip .claude/, which is likely why they were missed).
+74f57e06 (clean-code loose step 5, L16) dropped the unused sheets parameter from combat/fight/encounter_log.py prepare_log, but both skill scripts still pass sheets=sheets, so Session('time_loop_pr_square').__enter__ raises TypeError: prepare_log() got an unexpected keyword argument 'sheets' and no exploratory probe or combat screenshot can run. Fix: drop sheets=sheets from both calls (scripted edits skip .claude/, which is likely why they were missed).
 
 **History**
 - 2026-12-10 main session (Claude Opus 5.5): found

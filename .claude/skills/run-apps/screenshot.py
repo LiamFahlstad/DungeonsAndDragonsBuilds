@@ -93,7 +93,7 @@ def combat(args, out: Path) -> None:
     from combat.combat_ui_qt import CombatAppQt
     from combat.combat_ui_qt.styles import QSS
     from combat.encounters.config import resolve_players
-    from combat.logs.encounter_log import prepare_log, scenario_log_path
+    from combat.fight.encounter_log import prepare_log, scenario_log_path
 
     if args.scenario and args.scenario not in Scenarios.SCENARIOS:
         sys.exit(

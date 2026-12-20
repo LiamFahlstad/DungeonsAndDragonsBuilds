@@ -16,7 +16,7 @@ from combat.arena.arena import POSITION_KEY
 from combat.arena.geometry import Cell
 from combat.fight.moves import MoveKind
 from combat.fight.picker.effect_options import effect_options
-from combat.logs.encounter_log import PLAYER_FIGHT_KEYS
+from combat.fight.encounter_log import PLAYER_FIGHT_KEYS
 from combat.effects.firings import OpportunityAttack
 from combat.logs.files import read_json
 from combat.monsters.cr_1.monsters import Tiger

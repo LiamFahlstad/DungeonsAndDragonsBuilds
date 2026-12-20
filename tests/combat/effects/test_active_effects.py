@@ -41,7 +41,7 @@ from combat.effects.active_effects import (
 )
 from combat.fight.saves import CustomEffect
 from combat.definitions import Action
-from combat.logs.encounter_log import PLAYER_FIGHT_STATE_KEY
+from combat.fight.encounter_log import PLAYER_FIGHT_STATE_KEY
 from combat.logs.player_log import is_round_key
 from combat.encounters.scenario import CombatScenario
 from tests._combat_ui import _ENCOUNTERS, make_ui

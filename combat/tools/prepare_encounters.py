@@ -1,7 +1,7 @@
 """Check a campaign's encounters.py and get each encounter's log,
 CombatLogs/<encounter id>.json, ready: an empty {} until the encounter is
 opened, when the combat window sets it up from its EncounterSpec
-(combat/logs/encounter_log.py). Run it after changing encounters.py: a log whose
+(combat/fight/encounter_log.py). Run it after changing encounters.py: a log whose
 fight hasn't started is emptied, so the changed config sets it up.
 
 Run from the repo root:
@@ -28,7 +28,7 @@ from pathlib import Path
 import combat.encounters.campaigns as Scenarios
 from combat.encounters.campaign import Campaign
 from combat.encounters.config import validate
-from combat.logs.encounter_log import LogPreparation, empty_log, scenario_log_path
+from combat.fight.encounter_log import LogPreparation, empty_log, scenario_log_path
 from combat.logs.files import BrokenLogError
 
 # What the tool says of a log that can't be read.

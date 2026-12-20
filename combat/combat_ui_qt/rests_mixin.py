@@ -15,7 +15,7 @@ from PyQt6.QtWidgets import QMessageBox
 
 import combat.logs.player_log as PlayerLog
 from combat.definitions import Phase
-from combat.logs.encounter_log import read_log_status
+from combat.fight.encounter_log import read_log_status
 
 from .state import CombatWindowState
 

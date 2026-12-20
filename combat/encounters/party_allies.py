@@ -37,7 +37,7 @@ from combat.effects.sides import (
     PARTY_ALLY_KEY,
     is_party_ally,
 )
-from combat.fight.combatant import FROM_KEY, START_KEY, DefinitionKind
+from combat.logs.combatant_origin import FROM_KEY, START_KEY, DefinitionKind
 from combat.logs.files import read_json
 from core.definitions import Condition
 

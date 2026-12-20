@@ -12,7 +12,7 @@ from combat.combat_ui_qt import CombatAppQt
 from combat.fight.stats import compute_player_log_stats, player_log_history
 from combat.definitions import Action, ActionCost
 from combat.encounters.config import resolve_players
-from combat.logs.encounter_log import prepare_log, scenario_log_path
+from combat.fight.encounter_log import prepare_log, scenario_log_path
 from combat.monsters.cr_1.monsters import Tiger
 from combat.logs.player_log import is_round_key
 from combat.encounters.scenario import CombatScenario

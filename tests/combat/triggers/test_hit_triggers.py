@@ -26,7 +26,7 @@ from PyQt6.QtWidgets import QDialog, QMessageBox
 from builds.characters.y2024_monk_elements_kivi_jatti import (
     Y2024MonkElementsKiviJattiCharacterBuilder as Kivi,
 )
-from combat.logs.encounter_log import LogJSONEncoder
+from combat.fight.encounter_log import LogJSONEncoder
 from combat.fight.attack_rolls import parse_attack_roll
 from combat.fight.picker.effect_options import effect_options
 from combat.fight.picker.trigger_rows import triggered_rows

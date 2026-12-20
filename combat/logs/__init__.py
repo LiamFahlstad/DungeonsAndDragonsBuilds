@@ -2,10 +2,12 @@
 
 - files: reading and writing a log safely (one rename, a clear error for a
   broken file).
-- encounter_log: one encounter's log: setting it up, how far its fight got,
-  and starting it over.
 - player_log: the party's journal of encounters, rests and the stretches
   between them, which points to the encounter logs.
+- combatant_origin: how a log says where a non-player combatant comes from.
 
-Replaying a fight from its log is combat/fight/'s (log.py, rebuild.py).
+The bottom of combat/: it imports none of combat/'s packages. One
+encounter's log (setting it up, how far its fight got, starting it over) and
+replaying a fight from it are combat/fight/'s (encounter_log.py, log.py,
+rebuild.py), since they need the fight.
 """

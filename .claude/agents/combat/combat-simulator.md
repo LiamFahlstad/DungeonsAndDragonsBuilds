@@ -33,7 +33,7 @@ run_combat_simulator.py  --scenario <id> [--player-log <path>]
             ├─ combat/encounters/scenario.py       — CombatScenario (one encounter, from the config)
             ├─ combat/encounters/campaign.py       — Campaign.from_config (party, scenarios, log folders)
             ├─ combat/encounters/campaigns.py      — CAMPAIGNS / SCENARIOS registry aggregated from every campaign
-            ├─ combat/logs/encounter_log.py  — prepared encounter logs: prepare, status, restart
+            ├─ combat/fight/encounter_log.py  — prepared encounter logs: prepare, status, restart
             ├─ combat/logs/player_log.py      — the party's journal (where they've been) and replaying it
             └─ combat/campaigns/<Campaign>/  — self-contained campaign: encounters.py,
                                               CHEATSHEET.md, PlayerLogs/, CombatLogs/

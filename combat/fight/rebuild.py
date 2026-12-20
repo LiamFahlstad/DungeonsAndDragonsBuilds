@@ -36,7 +36,9 @@ from combat.fight.summoning import (
 from model.character import Character
 from model.content.summons import SummonContext
 
-from .combatant import FIGHT_STATE_KEYS, FROM_KEY, START_KEY, DefinitionKind
+from combat.logs.combatant_origin import FROM_KEY, START_KEY, DefinitionKind
+
+from .combatant import FIGHT_STATE_KEYS
 from .health import resync_bloodied
 from .replay import apply_replay_action, slots_by_level
 from .stats import _default_stats, credit_source, event_source_name

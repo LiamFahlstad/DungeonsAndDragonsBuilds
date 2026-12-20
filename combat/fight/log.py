@@ -9,7 +9,7 @@ from character_content.spells.spell_factory import SpellFactory
 from combat.arena.arena import ArenaSettings
 from combat.arena.lasting import ACTIVE_SPELLS_KEY, AREA_KEY
 from combat.definitions import Phase
-from combat.logs.encounter_log import (
+from combat.fight.encounter_log import (
     ARENA_KEY,
     ORDER_KEY,
     PLAYER_FIGHT_KEYS,

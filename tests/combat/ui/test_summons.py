@@ -23,13 +23,13 @@ from character_content.features.subclass_features.artificer.artificer_reanimator
     ReanimatedCompanion,
 )
 from combat.combat_ui_qt import CombatAppQt
-from combat.fight.combatant import FROM_KEY
+from combat.logs.combatant_origin import FROM_KEY
 from combat.fight.player_knowledge import _can_be_seen
 from combat.fight.saves import CustomEffect
 from combat.definitions import Action
 from combat.effects.active_effects import KEY as ACTIVE_EFFECTS
 from combat.effects.active_effects import new_effect
-from combat.logs.encounter_log import prepare_log, scenario_log_path
+from combat.fight.encounter_log import prepare_log, scenario_log_path
 from combat.monsters.cr_0.monsters import Owl
 from combat.monsters.cr_1.monsters import Tiger
 from combat.logs.player_log import is_round_key

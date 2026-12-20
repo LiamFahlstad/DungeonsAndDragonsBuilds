@@ -23,7 +23,7 @@ from combat.encounters.config import (
     PartySpec,
     validate,
 )
-from combat.logs.encounter_log import prepared_log
+from combat.fight.encounter_log import prepared_log
 from combat.fight.rebuild import Definitions, combatant_from_definition
 from combat.monsters.cr_0.monsters import Wolf
 from combat.monsters.cr_1.monsters import Tiger

@@ -30,7 +30,7 @@ from combat.combat_ui_qt.arena_mixin import ARENA_PAGE, CARDS_PAGE
 from combat.combat_ui_qt.arena_view import TokenRow, token_label, token_rows
 from combat.encounters.basic_stat_blocks import Pirate
 from combat.combat_ui_qt.undo import UndoPoint
-from combat.logs.encounter_log import ARENA_KEY
+from combat.fight.encounter_log import ARENA_KEY
 from combat.logs.files import read_json, write_json
 from combat.logs.player_log import is_round_key
 from combat.monsters.cr_1.monsters import Tiger
@@ -663,7 +663,7 @@ def test_whose_turn_it_is_stands_on_gold(tmp_path):
 def test_an_encounters_allies_start_on_the_partys_side(tmp_path):
     """Greypaw and Harat fight alongside the party in Wrath of Durmor."""
     from combat.campaigns.curse_of_the_lich.encounters import CONFIG as CAMPAIGN
-    from combat.logs.encounter_log import encounter_ally_names, prepared_log
+    from combat.fight.encounter_log import encounter_ally_names, prepared_log
     from combat.effects.sides import on_party_side
     from combat.encounters.scenario import CombatScenario
 
@@ -695,7 +695,7 @@ def test_an_encounters_allies_start_on_the_partys_side(tmp_path):
 def test_a_log_from_before_the_mark_gets_its_allies_marked(tmp_path):
     from combat.campaigns.curse_of_the_lich.encounters import CONFIG as CAMPAIGN
     from combat.effects.sides import ENCOUNTER_ALLY_KEY, on_party_side
-    from combat.logs.encounter_log import prepared_log, write_log
+    from combat.fight.encounter_log import prepared_log, write_log
     from combat.encounters.scenario import CombatScenario
 
     spec = next(e for e in CAMPAIGN.encounters if e.id == "wrath_of_durmor")

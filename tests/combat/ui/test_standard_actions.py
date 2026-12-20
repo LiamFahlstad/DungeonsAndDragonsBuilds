@@ -39,7 +39,7 @@ from combat.fight.picker.feature_rows import feature_options
 from combat.fight.saves import OptionKind
 from combat.effects.roll_plans import attack_plan, save_plan
 from combat.fight.new_combatant import combatant_from_character
-from combat.logs.encounter_log import TURN_PREFIX
+from combat.fight.encounter_log import TURN_PREFIX
 from combat.logs.player_log import is_round_key
 from model.content.standard_actions import HIDDEN, STANDARD_ACTION_RULES, take_actions
 from model.content.standard_action import StandardAction

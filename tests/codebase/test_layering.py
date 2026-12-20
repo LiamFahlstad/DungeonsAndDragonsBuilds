@@ -48,7 +48,18 @@ LAYER_OF = {
     "combat.monsters": "creatures",
     "builds": "builds",
     "presentation": "presentation",
+    # The combat simulator, in layers of its own (Notes/folder-structure-plan.md,
+    # Step 2.4): the log files' format and I/O at the bottom, then lasting
+    # effects and the map, the encounters' definitions, the fight (which
+    # rebuilds itself from its log), and the UI and tools on top.
     "combat": "combat",
+    "combat.definitions": "combat_names",
+    "combat.logs": "combat_logs",
+    "combat.effects": "lasting_effects",
+    "combat.arena": "arena",
+    "combat.encounters": "encounters",
+    "combat.campaigns": "campaigns",
+    "combat.fight": "fight",
     # Entry points and tooling may import anything.
     "run_build_groups": "apps",
     "run_character_creator": "apps",
@@ -62,6 +73,8 @@ LAYER_OF = {
 
 _BELOW_BUILDS = {"core", "helpers", "records", "model", "content", "creatures"}
 
+_BELOW_COMBAT = _BELOW_BUILDS | {"builds", "presentation"}
+
 MAY_IMPORT = {
     "core": {"core"},
     "helpers": {"core", "helpers"},
@@ -71,12 +84,45 @@ MAY_IMPORT = {
     "creatures": {"core", "helpers", "records", "model", "creatures"},
     "builds": _BELOW_BUILDS | {"builds", "presentation"},
     "presentation": _BELOW_BUILDS | {"builds", "presentation"},
-    "combat": _BELOW_BUILDS | {"builds", "presentation", "combat"},
+    "combat_names": _BELOW_COMBAT | {"combat_names"},
+    "combat_logs": _BELOW_COMBAT | {"combat_names", "combat_logs"},
+    "lasting_effects": _BELOW_COMBAT
+    | {"combat_names", "combat_logs", "lasting_effects"},
+    "arena": _BELOW_COMBAT
+    | {"combat_names", "combat_logs", "lasting_effects", "arena"},
+    "encounters": _BELOW_COMBAT
+    | {"combat_names", "combat_logs", "lasting_effects", "arena", "encounters"},
+    "campaigns": _BELOW_COMBAT | {"combat_names", "encounters", "campaigns"},
+    "fight": _BELOW_COMBAT
+    | {
+        "combat_names",
+        "combat_logs",
+        "lasting_effects",
+        "arena",
+        "encounters",
+        "fight",
+    },
+    "combat": _BELOW_COMBAT
+    | {
+        "combat_names",
+        "combat_logs",
+        "lasting_effects",
+        "arena",
+        "encounters",
+        "campaigns",
+        "fight",
+        "combat",
+    },
     "apps": set(LAYER_OF.values()),
 }
 
 # (file or folder/, layer it imports but shouldn't) - today's offenders.
-LAYER_ALLOWLIST: set[tuple[str, str]] = set()
+LAYER_ALLOWLIST: set[tuple[str, str]] = {
+    # The campaign registry imports every campaign, which import the
+    # encounters' definitions: Step 8 of Notes/folder-structure-plan.md moves
+    # it to campaigns/__init__.py.
+    ("combat/encounters/campaigns.py", "campaigns"),
+}
 
 TYPE_CHECKING_ALLOWLIST: set[str] = set()
 
