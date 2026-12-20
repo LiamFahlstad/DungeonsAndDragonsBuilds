@@ -74,7 +74,7 @@ The draft below shows what the reader makes of the text: its first row's `condit
 Any other ability writes its `combat_effects` itself. Draft them from the text, then check and fix the draft by hand:
 
 ```bash
-python -m combat.fight.monster_effect_text "Bite" "Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage."
+python -m combat.tools.draft_monster_effects "Bite" "Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage."
 ```
 
 A hand-written one says what the text means where the reader can't:

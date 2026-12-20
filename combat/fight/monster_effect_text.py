@@ -550,27 +550,3 @@ def _spell_names() -> dict[str, str]:
     from character_content.spells.spell_factory import SpellFactory
 
     return {spell.name.lower(): spell.name for spell in SpellFactory.all_spells()}
-
-
-def main(argv: list[str]) -> int:
-    """Print the combat effects an ability's text gives, as Python, for a
-    hand-written stat block to start from."""
-    import sys
-
-    from character_content.spells.spell_class_converter import source_of
-
-    if len(argv) != 2:
-        print(
-            'usage: python -m combat.fight.monster_effect_text "<name>" "<description>"',
-            file=sys.stderr,
-        )
-        return 2
-    effects = read_effects(*argv)
-    print(f"combat_effects={source_of(effects)}," if effects else "(nothing to apply)")
-    return 0
-
-
-if __name__ == "__main__":
-    import sys
-
-    raise SystemExit(main(sys.argv[1:]))
