@@ -24,16 +24,16 @@ Stormfist is a Stone Giant Goliath Monk."""
 
 import pytest
 
-from Builds.Characters.Y2024_Bard_Valor_Clover import (
+from builds.characters.y2024_bard_valor_clover import (
     Y2024BardValorCloverCharacterBuilder as Clover,
 )
-from Builds.Characters.Y2024_Monk_Elements_KragStormfist import (
+from builds.characters.y2024_monk_elements_krag_stormfist import (
     Y2024MonkElementsKragStormfistCharacterBuilder as Krag,
 )
-from CharacterContent.Features.SubClassFeatures.Ranger.RangerHunterFeatures import (
+from character_content.features.subclass_features.ranger.ranger_hunter_features import (
     SuperiorHuntersDefense,
 )
-from CharacterContent.Spells.SpellClasses.Level1 import AbsorbElements
+from character_content.spells.spell_classes.level1 import AbsorbElements
 from combat.effects.damage_firings import coming_damage_firings
 from combat.effects.firings import TriggerChoice, TriggerMode
 from combat.effects.outcomes import ComingDamage

@@ -21,7 +21,7 @@ from dataclasses import replace
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-from CharacterContent.Spells.SpellFactory import SpellFactory
+from character_content.spells.spell_factory import SpellFactory
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
 from combat.effects.active_effects import give_modifiers
 from combat.fight.picker.spell_rows import spell_options

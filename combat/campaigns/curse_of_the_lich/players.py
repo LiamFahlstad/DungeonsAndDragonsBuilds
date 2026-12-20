@@ -1,7 +1,7 @@
 """Curse of the Lich's party, from its encounters.py, for scripts that
-build the characters themselves (RunBuildGroups.py)."""
+build the characters themselves (run_build_groups.py)."""
 
-from Builds.Characters.Y2024_Artificer_Cartographer_ObmarStalskagg import (
+from builds.characters.y2024_artificer_cartographer_obmar_stalskagg import (
     Y2024ArtificerCartographerObmarStalskaggCharacterBuilder,
 )
 from combat.campaigns.curse_of_the_lich.encounters import CONFIG

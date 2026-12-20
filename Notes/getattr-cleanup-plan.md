@@ -56,8 +56,8 @@ inside the dict get one type each.
 
 ## Inventory (2026-12-02)
 
-Under `combat/`, `model/`, `presentation/`, `CharacterContent/`, `core/`,
-`utils/` and `Builds/` (tests not counted): **74** `getattr` with a literal
+Under `combat/`, `model/`, `presentation/`, `character_content/`, `core/`,
+`utils/` and `builds/` (tests not counted): **74** `getattr` with a literal
 name and a default, **8** `hasattr` with a literal name, **59** `getattr` with
 a computed name, and **4** `setattr`. The literal probes are the fragile ones.
 The most-probed names are `value` (11), `name` (8), `is_unarmed_strike` (5),
@@ -582,7 +582,7 @@ except where a revision says otherwise.
     `test_combat_ui_structure.py`, `test_picker_rows.py` (no golden change),
     the aura, always-on, attack-action, Grappler, hit and strike trigger
     tests, and every arena test: all pass. Pyright on `combat/`,
-    `CharacterContent/` and `model/`: 0 errors. DI-133's 3 are gone.
+    `character_content/` and `model/`: 0 errors. DI-133's 3 are gone.
   - *Next:* Phase 4 (Q4 open).
 
 - **R6. Phase 4 (2026-12-04).** A stat block's abilities and damage
@@ -649,7 +649,7 @@ except where a revision says otherwise.
   - *Checks:* full suite 12,971 passed; the 41 failures were those combatant
     goldens, regenerated and passing. No known failure is left
     (DI-127/131/134 no longer fail). Pyright: 0 errors in `combat/`,
-    `model/` and `CharacterContent/`, and `tests/` has HEAD's 234.
+    `model/` and `character_content/`, and `tests/` has HEAD's 234.
   - *Review (code-reviewer):* no bugs. It round-tripped all 554 catalog
     and content stat blocks (2,398 abilities) through the new format and
     the old (no `type`) with equal objects and picker rows, and found the
@@ -693,7 +693,7 @@ except where a revision says otherwise.
     reads its character, one that needs a chosen one, a weapon, a magic
     weapon, a fighting style, a tool), `tests/creator/test_roundtrip.py`,
     `test_character_model.py`, `test_contracts.py`, the guard test: pass.
-    Pyright: 0 errors in `Builds/` and `model/`. The creator's screenshots
+    Pyright: 0 errors in `builds/` and `model/`. The creator's screenshots
     (run-apps skill, Edmund) draw as before.
 
 ## Discovered issues

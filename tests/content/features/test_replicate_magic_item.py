@@ -4,8 +4,8 @@ text so they can't drift."""
 
 import re
 
-from CharacterContent.Features.ClassFeatures.Artificer import ArtificerFeatures
-from CharacterContent.Features.ClassFeatures.Artificer.ArtificerFeatures import (
+from character_content.features.class_features.artificer import artificer_features
+from character_content.features.class_features.artificer.artificer_features import (
     MAGIC_ITEM_PLANS,
     ReplicateMagicItem,
     magic_items_allowed,
@@ -89,4 +89,4 @@ def test_card_marks_attunement_and_has_a_fill_in_row_per_plan_at_level_20():
     tiles = dict(feature.get_resource_tiles(character))
     assert tiles["Plans Known"][0] == ("Lv 2-5", "4")
     assert tiles["Magic Items"][-1] == ("Lv 18-20", "6")
-    assert ArtificerFeatures.ANY_ITEM_MARK in html
+    assert artificer_features.ANY_ITEM_MARK in html

@@ -34,14 +34,14 @@ from dataclasses import replace
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-from Builds.Characters.Y2024_Monk_Elements_KiviJatti import (
+from builds.characters.y2024_monk_elements_kivi_jatti import (
     Y2024MonkElementsKiviJattiCharacterBuilder as Kivi,
 )
-from CharacterContent.Features.SpeciesFeatures.GoliathFeatures import (
+from character_content.features.species_features.goliath_features import (
     GiantAncestry,
     GiantAncestryType,
 )
-from CharacterContent.Spells.SpellClasses.Level1 import HellishRebuke, Shield
+from character_content.spells.spell_classes.level1 import HellishRebuke, Shield
 from combat.fight.attack_rolls import parse_attack_roll
 from combat.fight.picker.effect_options import effect_options
 from combat.fight.picker.trigger_rows import triggered_rows

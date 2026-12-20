@@ -9,11 +9,11 @@ level-20 capstones. Limits come from the 2024 PHB rule text:
 
 import pytest
 
-from CharacterContent.Features.CharacterFeats import Backgrounds, GeneralFeats
-from CharacterContent.Features.ClassFeatures.Barbarian.BarbarianFeatures import (
+from character_content.features.character_feats import backgrounds, general_feats
+from character_content.features.class_features.barbarian.barbarian_features import (
     PrimalChampion,
 )
-from CharacterContent.Features.ClassFeatures.Monk.MonkFeatures import BodyAndMind
+from character_content.features.class_features.monk.monk_features import BodyAndMind
 from core.definitions import Ability
 from model.character import Character
 
@@ -29,32 +29,32 @@ STR, DEX, CON, WIS, CHA = (
 class TestAbilityScoreImprovement:
     def test_plus_two_to_one(self, make_sources):
         sources = make_sources(strength=16)
-        sources.add_effect(GeneralFeats.AbilityScoreImprovement([(STR, 2)]))
+        sources.add_effect(general_feats.AbilityScoreImprovement([(STR, 2)]))
         character = Character(sources)
         assert character.get_ability_score(STR) == 18
 
     def test_plus_one_to_two(self, make_sources):
         sources = make_sources(strength=15, constitution=13)
-        sources.add_effect(GeneralFeats.AbilityScoreImprovement([(STR, 1), (CON, 1)]))
+        sources.add_effect(general_feats.AbilityScoreImprovement([(STR, 1), (CON, 1)]))
         character = Character(sources)
         assert character.get_ability_score(STR) == 16
         assert character.get_ability_score(CON) == 14
 
     def test_capped_at_20(self, make_sources):
         sources = make_sources(strength=19)
-        sources.add_effect(GeneralFeats.AbilityScoreImprovement([(STR, 2)]))
+        sources.add_effect(general_feats.AbilityScoreImprovement([(STR, 2)]))
         character = Character(sources)
         assert character.get_ability_score(STR) == 20
 
     def test_no_effect_at_20(self, make_sources):
         sources = make_sources(strength=20)
-        sources.add_effect(GeneralFeats.AbilityScoreImprovement([(STR, 2)]))
+        sources.add_effect(general_feats.AbilityScoreImprovement([(STR, 2)]))
         character = Character(sources)
         assert character.get_ability_score(STR) == 20
 
     def test_does_not_lower_score_already_above_20(self, make_sources):
         sources = make_sources(strength=22)
-        sources.add_effect(GeneralFeats.AbilityScoreImprovement([(STR, 2)]))
+        sources.add_effect(general_feats.AbilityScoreImprovement([(STR, 2)]))
         character = Character(sources)
         assert character.get_ability_score(STR) == 22
 
@@ -70,29 +70,29 @@ class TestAbilityScoreImprovement:
     )
     def test_invalid_choices_rejected(self, bonuses):
         with pytest.raises(ValueError):
-            GeneralFeats.AbilityScoreImprovement(bonuses)
+            general_feats.AbilityScoreImprovement(bonuses)
 
 
 class TestHalfFeat:
     def test_plus_one(self, make_sources):
         sources = make_sources(charisma=15)
-        sources.add_effect(GeneralFeats.Actor(character_level=4, ability=CHA))
+        sources.add_effect(general_feats.Actor(character_level=4, ability=CHA))
         character = Character(sources)
         assert character.get_ability_score(CHA) == 16
 
     def test_capped_at_20(self, make_sources):
         sources = make_sources(charisma=20)
-        sources.add_effect(GeneralFeats.Actor(character_level=4, ability=CHA))
+        sources.add_effect(general_feats.Actor(character_level=4, ability=CHA))
         character = Character(sources)
         assert character.get_ability_score(CHA) == 20
 
     def test_level_prerequisite(self):
         with pytest.raises(ValueError):
-            GeneralFeats.Actor(character_level=3, ability=CHA)
+            general_feats.Actor(character_level=3, ability=CHA)
 
     def test_wrong_ability_rejected(self):
         with pytest.raises(ValueError):
-            GeneralFeats.Actor(character_level=4, ability=STR)
+            general_feats.Actor(character_level=4, ability=STR)
 
 
 class TestBackgroundBonus:
@@ -103,7 +103,7 @@ class TestBackgroundBonus:
     )
     def test_valid_splits(self, make_sources, bonuses):
         sources = make_sources()
-        sources.add_effect(Backgrounds.FreeBackgroundAbilityBonus(bonuses))
+        sources.add_effect(backgrounds.FreeBackgroundAbilityBonus(bonuses))
         character = Character(sources)
         assert sum(character.get_ability_score(a) - 10 for a in Ability) == 3
 
@@ -114,7 +114,7 @@ class TestBackgroundBonus:
     )
     def test_invalid_splits_rejected(self, bonuses):
         with pytest.raises(ValueError):
-            Backgrounds.FreeBackgroundAbilityBonus(bonuses)
+            backgrounds.FreeBackgroundAbilityBonus(bonuses)
 
 
 class TestCapstones:

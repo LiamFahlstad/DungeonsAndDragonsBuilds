@@ -20,23 +20,23 @@ from typing import Any
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-from Builds.Examples.Y2024_Fighter_ArcaneArcher_SylvaineFarshot import (
+from builds.examples.y2024_fighter_arcane_archer_sylvaine_farshot import (
     Y2024FighterArcaneArcherSylvaineFarshotCharacterBuilder as Sylvaine,
 )
-from CharacterContent.Features.ClassFeatures.Barbarian import BarbarianFeatures
-from CharacterContent.Features.ClassFeatures.Fighter import FighterFeatures
-from CharacterContent.Features.ClassFeatures.Monk import MonkFeatures
-from CharacterContent.Features.ClassFeatures.Paladin import PaladinFeatures
-from CharacterContent.Features.ClassFeatures.Ranger import RangerFeatures
-from CharacterContent.Features.SubClassFeatures.Artificer import (
-    ArtificerArmorerFeatures,
-    ArtificerBattleSmithFeatures,
+from character_content.features.class_features.barbarian import barbarian_features
+from character_content.features.class_features.fighter import fighter_features
+from character_content.features.class_features.monk import monk_features
+from character_content.features.class_features.paladin import paladin_features
+from character_content.features.class_features.ranger import ranger_features
+from character_content.features.subclass_features.artificer import (
+    artificer_armorer_features,
+    artificer_battle_smith_features,
 )
-from CharacterContent.Features.SubClassFeatures.Bard import BardValorFeatures
-from CharacterContent.Features.SubClassFeatures.Wizard import (
-    WizardBladesingerFeatures,
+from character_content.features.subclass_features.bard import bard_valor_features
+from character_content.features.subclass_features.wizard import (
+    wizard_bladesinger_features,
 )
-from CharacterContent.Features.SubClassFeatures2014.Bard import BardSwordsFeatures
+from character_content.features.subclass_features_2014.bard import bard_swords_features
 from combat.definitions import ActionCost
 from combat.fight.attack_action import (
     attack_action_cost,
@@ -99,16 +99,16 @@ def sylvaine(sylvaine_sheet) -> dict:
 @pytest.mark.parametrize(
     "module",
     [
-        BarbarianFeatures,
-        FighterFeatures,
-        MonkFeatures,
-        PaladinFeatures,
-        RangerFeatures,
-        ArtificerArmorerFeatures,
-        ArtificerBattleSmithFeatures,
-        BardValorFeatures,
-        WizardBladesingerFeatures,
-        BardSwordsFeatures,
+        barbarian_features,
+        fighter_features,
+        monk_features,
+        paladin_features,
+        ranger_features,
+        artificer_armorer_features,
+        artificer_battle_smith_features,
+        bard_valor_features,
+        wizard_bladesinger_features,
+        bard_swords_features,
     ],
 )
 def test_extra_attack_attacks_twice(module):
@@ -116,8 +116,8 @@ def test_extra_attack_attacks_twice(module):
 
 
 def test_the_fighters_later_extra_attacks():
-    assert FighterFeatures.TwoExtraAttacks().attacks_per_attack_action(NO_SHEET) == 3
-    assert FighterFeatures.ThreeExtraAttacks().attacks_per_attack_action(NO_SHEET) == 4
+    assert fighter_features.TwoExtraAttacks().attacks_per_attack_action(NO_SHEET) == 3
+    assert fighter_features.ThreeExtraAttacks().attacks_per_attack_action(NO_SHEET) == 4
 
 
 def test_a_feature_changes_no_attack_count_unless_it_says_so():
@@ -127,7 +127,7 @@ def test_a_feature_changes_no_attack_count_unless_it_says_so():
 
 
 def test_action_surge_gives_back_the_action_and_a_badge_for_the_turn():
-    surge = FighterFeatures.ActionSurge()
+    surge = fighter_features.ActionSurge()
     assert surge.gives_actions == ("Action",)
     (effect,) = surge.combat_effects(NO_SHEET)
     assert effect.targets_self

@@ -175,8 +175,8 @@ def _candidate_names() -> list[str]:
     """
     names: set[str] = set()
     for path in (
-        "CharacterContent/Spells/spells_dnd2024.json",
-        "CharacterContent/Spells/spells_dnd5e.json",
+        "character_content/spells/spells_dnd2024.json",
+        "character_content/spells/spells_dnd5e.json",
     ):
         try:
             with open(path, "r", encoding="utf-8") as f:
@@ -207,7 +207,7 @@ if __name__ == "__main__":
     results = dict(fetched.values())
     sorted_results = dict(sorted(results.items()))
 
-    out_path = "CharacterContent/Spells/spells_aidedd.json"
+    out_path = "character_content/spells/spells_aidedd.json"
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(sorted_results, f, indent=4, ensure_ascii=False)
 

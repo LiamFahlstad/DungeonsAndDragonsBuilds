@@ -14,7 +14,7 @@ can't concentrate any more, so what it held ends with it."""
 import pytest
 from PyQt6.QtWidgets import QMessageBox
 
-from CharacterContent.Spells.SpellFactory import SpellFactory
+from character_content.spells.spell_factory import SpellFactory
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
 from combat.effects.active_effects import (
     SPELL,

@@ -8,7 +8,7 @@ use (Decision 29)."""
 import pytest
 from PyQt6.QtWidgets import QCheckBox, QDialog, QPushButton
 
-from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
+from builds.characters.y2024_paladin_devotion_edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
 from combat.arena.movement import MOVED_KEY

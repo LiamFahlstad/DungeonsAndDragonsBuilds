@@ -10,10 +10,12 @@ import pytest
 
 from model.character import Character
 from model.character_sources import CharacterSources
-from Builds.Tests.SpellSlotTestPaladin5 import SpellSlotTestPaladin5CharacterBuilder
+from builds.test_characters.spell_slot_test_paladin5 import (
+    SpellSlotTestPaladin5CharacterBuilder,
+)
 from model.content.feature import Feature
 from model.content.improvements import AbilityScoreBonus, SkillProficiency
-from CharacterContent.Items import Items
+from character_content.items import items
 from core.definitions import Ability, CharacterClass, Skill
 from model.ledger.ledger import Ledger
 from tests._fake_view import FakeView
@@ -80,7 +82,7 @@ class TestACharacterIsBuiltFromItsSources:
         before = data.calculate_armor_class()
         sources = data.sources
         sources.inventory.add_adventuring_gear(
-            "Loot", items=[(Items.CloakOfProtection(), 1)]
+            "Loot", items=[(items.CloakOfProtection(), 1)]
         )
         assert data.calculate_armor_class() == before
         assert Character(sources).calculate_armor_class() == before + 1
@@ -107,13 +109,13 @@ def test_requirements_are_checked_by_validate_not_by_queries(make_character):
 
 @pytest.mark.xdist_group("repo_scan")
 def test_model_package_imports_nothing_from_character_content():
-    # CharacterContent imports the model (for Character and LedgerWriter), so the
-    # model importing CharacterContent at load time would be an import cycle.
+    # character_content imports the model (for Character and LedgerWriter), so the
+    # model importing character_content at load time would be an import cycle.
     code = (
         "import sys, pathlib, importlib; "
         "[importlib.import_module('model.' + p.stem) "
         "for p in pathlib.Path('model').glob('*.py') if p.stem != '__init__']; "
-        "loaded = [m for m in sys.modules if m.startswith('CharacterContent')]; "
+        "loaded = [m for m in sys.modules if m.startswith('character_content')]; "
         "assert not loaded, loaded"
     )
     subprocess.run([sys.executable, "-c", code], check=True)
@@ -302,14 +304,14 @@ class TestAbjureFoes:
 
     def _descriptions(self, make_sources, paladin_level):
         """(Channel Divinity's description, Abjure Foes' own text)."""
-        from CharacterContent.Features.ClassFeatures.Paladin import PaladinFeatures
+        from character_content.features.class_features.paladin import paladin_features
 
         sources = make_sources(levels={CharacterClass.PALADIN: paladin_level})
-        channel_divinity = PaladinFeatures.ChannelDivinity()
+        channel_divinity = paladin_features.ChannelDivinity()
         channel_divinity.add_spell("Divine Sense")
         grant(sources).add_feature(channel_divinity)
         character = Character(sources)
-        abjure_foes = PaladinFeatures.AbjureFoes().get_description(character)
+        abjure_foes = paladin_features.AbjureFoes().get_description(character)
         return channel_divinity.get_description(character), abjure_foes
 
     def test_not_before_level_9(self, make_sources):
@@ -412,9 +414,9 @@ class TestFeatureLabels:
         assert feature_label(feature, make_character()) == "Bard Level 1"
 
     def test_a_general_feat_is_labeled_with_the_level_it_was_taken(self, make_sources):
-        from CharacterContent.Features.CharacterFeats import GeneralFeats
+        from character_content.features.character_feats import general_feats
 
-        feat = GeneralFeats.AbilityScoreImprovement(
+        feat = general_feats.AbilityScoreImprovement(
             [(Ability.STRENGTH, 1), (Ability.CONSTITUTION, 1)]
         )
         character = self._granted(make_sources, feat, 8, GrantKind.CLASS, "Fighter")
@@ -425,22 +427,22 @@ class TestFeatsTakenOnce:
     """2024 PHB: a feat can be taken only once unless it's Repeatable."""
 
     def test_a_feat_granted_twice_fails(self, make_sources):
-        from CharacterContent.Features.CharacterFeats import OriginFeats
+        from character_content.features.character_feats import origin_feats
 
         sources = make_sources()
-        grant(sources, kind=GrantKind.BACKGROUND).add_feature(OriginFeats.Tough())
-        grant(sources, kind=GrantKind.SPECIES).add_feature(OriginFeats.Tough())
+        grant(sources, kind=GrantKind.BACKGROUND).add_feature(origin_feats.Tough())
+        grant(sources, kind=GrantKind.SPECIES).add_feature(origin_feats.Tough())
         character = Character(sources)
         with pytest.raises(ValueError, match="Tough is granted 2 times"):
             character.validate()
 
     def test_a_repeatable_feat_may_be_taken_again(self, make_sources):
-        from CharacterContent.Features.CharacterFeats import GeneralFeats
+        from character_content.features.character_feats import general_feats
 
         sources = make_sources(strength=12, constitution=12)
         for ability in (Ability.STRENGTH, Ability.CONSTITUTION):
             grant(sources).add_feature(
-                GeneralFeats.AbilityScoreImprovement([(ability, 2)])
+                general_feats.AbilityScoreImprovement([(ability, 2)])
             )
         character = Character(sources)
         character.validate()

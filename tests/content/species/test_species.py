@@ -1,9 +1,9 @@
 """
-CharacterContent/Species/ (SpeciesBuilder.py, each Species/*.py builder, and the
-CharacterContent/Features/SpeciesFeatures/*.py feature classes they assemble).
+character_content/species/ (species_builder.py, each species/*.py builder, and the
+character_content/features/species_features/*.py feature classes they assemble).
 
 Expected values come from the species rules text reproduced in
-CharacterContent/Species/species.txt (2024 Player's Handbook for the "common"
+character_content/species/species.txt (2024 Player's Handbook for the "common"
 species, Eberron: Heroes of Eberron for Changeling/Kalashtar/Khoravar/Shifter/
 Warforged, Ravenloft: The Horrors Within for Dhampir/Hexblood/Lupin/Reborn, and
 the "WARCRAFT SPECIES (World of Warcraft)" section for Dracthyr, Draenei, Dwarf
@@ -30,47 +30,47 @@ import pytest
 
 from model.character import Character
 
-from CharacterContent.Features.CharacterFeats import OriginFeats
-from CharacterContent.Features.SpeciesFeatures import (
-    AasimarFeatures,
-    ChangelingFeatures,
-    DhampirFeatures,
-    DragonbornFeatures,
-    DwarfFeatures,
-    ElfFeatures,
-    GnomeFeatures,
-    GoliathFeatures,
-    HexbloodFeatures,
-    HumanFeatures,
-    KalashtarFeatures,
-    RebornFeatures,
-    ShifterFeatures,
-    TieflingFeatures,
-    WarForgedFeatures,
+from character_content.features.character_feats import origin_feats
+from character_content.features.species_features import (
+    aasimar_features,
+    changeling_features,
+    dhampir_features,
+    dragonborn_features,
+    dwarf_features,
+    elf_features,
+    gnome_features,
+    goliath_features,
+    hexblood_features,
+    human_features,
+    kalashtar_features,
+    reborn_features,
+    shifter_features,
+    tiefling_features,
+    war_forged_features,
 )
-from CharacterContent.Species.Aasimar import AasimarSpeciesBuilder
-from CharacterContent.Species.Changeling import ChangelingSpeciesBuilder
-from CharacterContent.Species.Dhampir import DhampirSpeciesBuilder
-from CharacterContent.Species.Dragonborn import DragonbornSpeciesBuilder
-from CharacterContent.Species.Dwarf import DwarfSpeciesBuilder
-from CharacterContent.Species.Elf import ElfSpeciesBuilder, ElvenLineage
-from CharacterContent.Species.Gnome import (
+from character_content.species.aasimar import AasimarSpeciesBuilder
+from character_content.species.changeling import ChangelingSpeciesBuilder
+from character_content.species.dhampir import DhampirSpeciesBuilder
+from character_content.species.dragonborn import DragonbornSpeciesBuilder
+from character_content.species.dwarf import DwarfSpeciesBuilder
+from character_content.species.elf import ElfSpeciesBuilder, ElvenLineage
+from character_content.species.gnome import (
     ForestGnomeSpeciesBuilder,
     RockGnomeSpeciesBuilder,
 )
-from CharacterContent.Species.Goliath import GoliathSpeciesBuilder
-from CharacterContent.Species.Halfling import HalflingSpeciesBuilder
-from CharacterContent.Species.Hexblood import HexbloodSpeciesBuilder
-from CharacterContent.Species.Human import HumanSpeciesBuilder
-from CharacterContent.Species.Kalashtar import KalashtarSpeciesBuilder
-from CharacterContent.Species.Khoravar import KhoravarSpeciesBuilder
-from CharacterContent.Species.Lupin import LupinSpeciesBuilder
-from CharacterContent.Species.Orc import OrcSpeciesBuilder
-from CharacterContent.Species.Reborn import RebornSpeciesBuilder
-from CharacterContent.Species.Shifter import ShifterSpeciesBuilder
-from CharacterContent.Species.SpeciesBuilder import SpeciesBuilder
-from CharacterContent.Species.Tiefling import FiendishLineage, TieflingSpeciesBuilder
-from CharacterContent.Species.Warforged import WarforgedSpeciesBuilder
+from character_content.species.goliath import GoliathSpeciesBuilder
+from character_content.species.halfling import HalflingSpeciesBuilder
+from character_content.species.hexblood import HexbloodSpeciesBuilder
+from character_content.species.human import HumanSpeciesBuilder
+from character_content.species.kalashtar import KalashtarSpeciesBuilder
+from character_content.species.khoravar import KhoravarSpeciesBuilder
+from character_content.species.lupin import LupinSpeciesBuilder
+from character_content.species.orc import OrcSpeciesBuilder
+from character_content.species.reborn import RebornSpeciesBuilder
+from character_content.species.shifter import ShifterSpeciesBuilder
+from character_content.species.species_builder import SpeciesBuilder
+from character_content.species.tiefling import FiendishLineage, TieflingSpeciesBuilder
+from character_content.species.warforged import WarforgedSpeciesBuilder
 from core.definitions import (
     Ability,
     ArmorType,
@@ -88,37 +88,37 @@ from model.class_levels import ClassLevels
 from model.content.feature import Feature, RegainedOn
 from model.content.combat_gates import CreatureType
 from model.content.improvements import GrantArmorTraining
-from CharacterContent.Items import Armor
-from CharacterContent.Spells import SpellClasses as Spells
-from CharacterContent.ToolProficiencies import Proficiencies as Tools
-from CharacterContent.Features.SpeciesFeatures import (
-    DracthyrFeatures,
-    EarthenFeatures,
-    ForsakenFeatures,
+from character_content.items import armor
+from character_content.spells import spell_classes as Spells
+from character_content.tool_proficiencies import proficiencies as Tools
+from character_content.features.species_features import (
+    dracthyr_features,
+    earthen_features,
+    forsaken_features,
 )
-from CharacterContent.Features.SpeciesFeatures.DraeneiFeatures import DraeneiLineage
-from CharacterContent.Features.SpeciesFeatures.ElfWarcraftFeatures import (
+from character_content.features.species_features.draenei_features import DraeneiLineage
+from character_content.features.species_features.elf_warcraft_features import (
     AzerothElvenLineage,
 )
-from CharacterContent.Species.Dracthyr import DracthyrSpeciesBuilder
-from CharacterContent.Species.Draenei import DraeneiSpeciesBuilder
-from CharacterContent.Species.DwarfWarcraft import DwarfWarcraftSpeciesBuilder
-from CharacterContent.Species.Earthen import EarthenSpeciesBuilder
-from CharacterContent.Species.ElfWarcraft import ElfWarcraftSpeciesBuilder
-from CharacterContent.Species.Forsaken import ForsakenSpeciesBuilder
-from CharacterContent.Species.GnomeWarcraft import (
+from character_content.species.dracthyr import DracthyrSpeciesBuilder
+from character_content.species.draenei import DraeneiSpeciesBuilder
+from character_content.species.dwarf_warcraft import DwarfWarcraftSpeciesBuilder
+from character_content.species.earthen import EarthenSpeciesBuilder
+from character_content.species.elf_warcraft import ElfWarcraftSpeciesBuilder
+from character_content.species.forsaken import ForsakenSpeciesBuilder
+from character_content.species.gnome_warcraft import (
     GnomeWarcraftSpeciesBuilder,
     MechagnomeSpeciesBuilder,
 )
-from CharacterContent.Species.Goblin import GoblinSpeciesBuilder
-from CharacterContent.Species.Haranir import HaranirSpeciesBuilder
-from CharacterContent.Species.HumanWarcraft import HumanWarcraftSpeciesBuilder
-from CharacterContent.Species.OrcWarcraft import OrcWarcraftSpeciesBuilder
-from CharacterContent.Species.Pandaren import PandarenSpeciesBuilder
-from CharacterContent.Species.Tauren import TaurenLineage, TaurenSpeciesBuilder
-from CharacterContent.Species.Troll import TrollLineage, TrollSpeciesBuilder
-from CharacterContent.Species.Vulpera import VulperaSpeciesBuilder
-from CharacterContent.Species.Worgen import WorgenSpeciesBuilder
+from character_content.species.goblin import GoblinSpeciesBuilder
+from character_content.species.haranir import HaranirSpeciesBuilder
+from character_content.species.human_warcraft import HumanWarcraftSpeciesBuilder
+from character_content.species.orc_warcraft import OrcWarcraftSpeciesBuilder
+from character_content.species.pandaren import PandarenSpeciesBuilder
+from character_content.species.tauren import TaurenLineage, TaurenSpeciesBuilder
+from character_content.species.troll import TrollLineage, TrollSpeciesBuilder
+from character_content.species.vulpera import VulperaSpeciesBuilder
+from character_content.species.worgen import WorgenSpeciesBuilder
 from tests._paths import REPO_ROOT
 
 
@@ -168,7 +168,7 @@ FIXED_SIZE_SPECIES = [
     ),
     pytest.param(
         lambda: species_character(
-            GoliathSpeciesBuilder(GoliathFeatures.GiantAncestryType.HILL_GIANT)
+            GoliathSpeciesBuilder(goliath_features.GiantAncestryType.HILL_GIANT)
         ),
         35,
         CreatureSize.MEDIUM,
@@ -182,7 +182,7 @@ FIXED_SIZE_SPECIES = [
     ),
     pytest.param(
         lambda: species_character(
-            DragonbornSpeciesBuilder(DragonbornFeatures.DragonColor.RED)
+            DragonbornSpeciesBuilder(dragonborn_features.DragonColor.RED)
         ),
         30,
         CreatureSize.MEDIUM,
@@ -244,7 +244,7 @@ class TestChoosableSizeSpecies:
             ShifterSpeciesBuilder(
                 skill=Skill.ATHLETICS,
                 size=size,
-                shifter_form=ShifterFeatures.ShiftForm.SWIFTSTRIDE,
+                shifter_form=shifter_features.ShiftForm.SWIFTSTRIDE,
             )
         )
         assert data.size == size
@@ -294,45 +294,45 @@ class TestChoosableSizeSpecies:
 class TestDarkvision:
     def test_dwarf_darkvision_120(self, make_sources):
         sources = make_sources()
-        sources.add_effect(DwarfFeatures.Darkvision())
+        sources.add_effect(dwarf_features.Darkvision())
         character = Character(sources)
         assert character.get_sense_range(Sense.DARKVISION) == 120
 
     def test_orc_darkvision_120(self, make_sources):
-        from CharacterContent.Features.SpeciesFeatures import OrcFeatures
+        from character_content.features.species_features import orc_features
 
         sources = make_sources()
-        sources.add_effect(OrcFeatures.Darkvision())
+        sources.add_effect(orc_features.Darkvision())
         character = Character(sources)
         assert character.get_sense_range(Sense.DARKVISION) == 120
 
     def test_gnome_darkvision_60(self, make_sources):
         sources = make_sources()
-        sources.add_effect(GnomeFeatures.Darkvision())
+        sources.add_effect(gnome_features.Darkvision())
         character = Character(sources)
         assert character.get_sense_range(Sense.DARKVISION) == 60
 
     def test_aasimar_darkvision_60(self, make_sources):
         sources = make_sources()
-        sources.add_effect(AasimarFeatures.Darkvision())
+        sources.add_effect(aasimar_features.Darkvision())
         character = Character(sources)
         assert character.get_sense_range(Sense.DARKVISION) == 60
 
     def test_tiefling_darkvision_60(self, make_sources):
         sources = make_sources()
-        sources.add_effect(TieflingFeatures.Darkvision(60))
+        sources.add_effect(tiefling_features.Darkvision(60))
         character = Character(sources)
         assert character.get_sense_range(Sense.DARKVISION) == 60
 
     def test_dhampir_darkvision_60(self, make_sources):
         sources = make_sources()
-        sources.add_effect(DhampirFeatures.Darkvision())
+        sources.add_effect(dhampir_features.Darkvision())
         character = Character(sources)
         assert character.get_sense_range(Sense.DARKVISION) == 60
 
     def test_hexblood_darkvision_60(self, make_sources):
         sources = make_sources()
-        sources.add_effect(HexbloodFeatures.Darkvision())
+        sources.add_effect(hexblood_features.Darkvision())
         character = Character(sources)
         assert character.get_sense_range(Sense.DARKVISION) == 60
 
@@ -400,7 +400,7 @@ class TestElfLineages:
         assert level5_spell not in spell_names(data)
 
         dv_features = [
-            f for f in data.features if isinstance(f, ElfFeatures.Darkvision)
+            f for f in data.features if isinstance(f, elf_features.Darkvision)
         ]
         assert len(dv_features) == 1
         assert dv_features[0].distance == expected_darkvision
@@ -502,16 +502,16 @@ class TestTieflingLegacies:
 
 
 DRACONIC_ANCESTRY_TABLE = [
-    (DragonbornFeatures.DragonColor.BLACK, DamageType.ACID),
-    (DragonbornFeatures.DragonColor.BLUE, DamageType.LIGHTNING),
-    (DragonbornFeatures.DragonColor.BRASS, DamageType.FIRE),
-    (DragonbornFeatures.DragonColor.BRONZE, DamageType.LIGHTNING),
-    (DragonbornFeatures.DragonColor.COPPER, DamageType.ACID),
-    (DragonbornFeatures.DragonColor.GOLD, DamageType.FIRE),
-    (DragonbornFeatures.DragonColor.GREEN, DamageType.POISON),
-    (DragonbornFeatures.DragonColor.RED, DamageType.FIRE),
-    (DragonbornFeatures.DragonColor.SILVER, DamageType.COLD),
-    (DragonbornFeatures.DragonColor.WHITE, DamageType.COLD),
+    (dragonborn_features.DragonColor.BLACK, DamageType.ACID),
+    (dragonborn_features.DragonColor.BLUE, DamageType.LIGHTNING),
+    (dragonborn_features.DragonColor.BRASS, DamageType.FIRE),
+    (dragonborn_features.DragonColor.BRONZE, DamageType.LIGHTNING),
+    (dragonborn_features.DragonColor.COPPER, DamageType.ACID),
+    (dragonborn_features.DragonColor.GOLD, DamageType.FIRE),
+    (dragonborn_features.DragonColor.GREEN, DamageType.POISON),
+    (dragonborn_features.DragonColor.RED, DamageType.FIRE),
+    (dragonborn_features.DragonColor.SILVER, DamageType.COLD),
+    (dragonborn_features.DragonColor.WHITE, DamageType.COLD),
 ]
 
 
@@ -525,7 +525,7 @@ class TestDragonbornAncestry:
         self, make_sources, color, expected_damage_type
     ):
         sources = make_sources()
-        sources.add_effect(DragonbornFeatures.DamageResistance(color))
+        sources.add_effect(dragonborn_features.DamageResistance(color))
         character = Character(sources)
         assert character.is_resistant_to_damage(expected_damage_type)
         for other_type in DamageType:
@@ -549,11 +549,11 @@ class TestDragonbornAncestry:
         self, make_character, level, expected_dice
     ):
         character = make_character(levels={CharacterClass.FIGHTER: level})
-        feature = DragonbornFeatures.BreathWeapon(DragonbornFeatures.DragonColor.RED)
-        assert DragonbornFeatures.BREATH_WEAPON_DICE.at(character) == Dice.parse(
+        feature = dragonborn_features.BreathWeapon(dragonborn_features.DragonColor.RED)
+        assert dragonborn_features.BREATH_WEAPON_DICE.at(character) == Dice.parse(
             expected_dice
         )
-        assert feature.dice == [DragonbornFeatures.BREATH_WEAPON_DICE]
+        assert feature.dice == [dragonborn_features.BREATH_WEAPON_DICE]
 
 
 # ── Damage resistance mechanics (correct wiring) ────────────────────────────
@@ -562,21 +562,21 @@ class TestDragonbornAncestry:
 class TestDamageResistanceMechanics:
     def test_aasimar_celestial_resistance(self, make_sources):
         sources = make_sources()
-        sources.add_effect(AasimarFeatures.CelestialResistance())
+        sources.add_effect(aasimar_features.CelestialResistance())
         character = Character(sources)
         assert character.is_resistant_to_damage(DamageType.NECROTIC)
         assert character.is_resistant_to_damage(DamageType.RADIANT)
 
     def test_kalashtar_mental_discipline(self, make_sources):
         sources = make_sources()
-        sources.add_effect(KalashtarFeatures.MentalDiscipline())
+        sources.add_effect(kalashtar_features.MentalDiscipline())
         character = Character(sources)
         assert character.is_resistant_to_damage(DamageType.PSYCHIC)
 
     def test_warforged_construct_resilience_and_armor_bonus(self, make_sources):
         sources = make_sources(dexterity=14)  # +2 modifier
-        sources.add_effect(WarForgedFeatures.ConstructResilience())
-        sources.add_effect(WarForgedFeatures.IntegratedProtection())
+        sources.add_effect(war_forged_features.ConstructResilience())
+        sources.add_effect(war_forged_features.IntegratedProtection())
         character = Character(sources)
         assert character.is_resistant_to_damage(DamageType.POISON)
         # PHB base 10 + Dex 2 + Integrated Protection's flat +1.
@@ -594,19 +594,19 @@ class TestDamageResistanceMechanics:
         self, make_sources, damage_type_text, expected
     ):
         sources = make_sources()
-        sources.add_effect(TieflingFeatures.FiendishResistance(damage_type_text))
+        sources.add_effect(tiefling_features.FiendishResistance(damage_type_text))
         character = Character(sources)
         assert character.is_resistant_to_damage(expected)
 
     def test_dwarven_resilience_grants_poison_resistance(self, make_sources):
         sources = make_sources()
-        sources.add_effect(DwarfFeatures.DwarvenResilience())
+        sources.add_effect(dwarf_features.DwarvenResilience())
         character = Character(sources)
         assert character.is_resistant_to_damage(DamageType.POISON)
 
     def test_trace_of_undeath_grants_necrotic_resistance(self, make_sources):
         sources = make_sources()
-        sources.add_effect(DhampirFeatures.TraceOfUndeath())
+        sources.add_effect(dhampir_features.TraceOfUndeath())
         character = Character(sources)
         assert character.is_resistant_to_damage(DamageType.NECROTIC)
 
@@ -619,7 +619,7 @@ class TestGnomishCunning:
         self, make_sources
     ):
         sources = make_sources()
-        sources.add_effect(GnomeFeatures.GnomishCunning())
+        sources.add_effect(gnome_features.GnomishCunning())
         character = Character(sources)
         assert character.has_advantage_in_saving_throw(Ability.INTELLIGENCE)
         assert character.has_advantage_in_saving_throw(Ability.WISDOM)
@@ -630,11 +630,11 @@ class TestGnomishCunning:
 
     def test_forest_gnome_species_grants_gnomish_cunning(self):
         data = species_character(ForestGnomeSpeciesBuilder(Ability.INTELLIGENCE))
-        assert data.get_features_by_type(GnomeFeatures.GnomishCunning)
+        assert data.get_features_by_type(gnome_features.GnomishCunning)
 
     def test_rock_gnome_species_grants_gnomish_cunning(self):
         data = species_character(RockGnomeSpeciesBuilder())
-        assert data.get_features_by_type(GnomeFeatures.GnomishCunning)
+        assert data.get_features_by_type(gnome_features.GnomishCunning)
 
 
 # ── Granted spells missing from otherwise-implemented traits ────────────────
@@ -661,7 +661,7 @@ class TestGrantedSpellsAndCantrips:
         assert RockGnomeSpeciesBuilder().build(sources, Ability.INTELLIGENCE) is sources
         data = Character(sources)
         assert spell_names(data).count("Prestidigitation") == 2
-        assert data.base_speed == GnomeFeatures.SPEED
+        assert data.base_speed == gnome_features.SPEED
         # The same spell twice from one grant is an error, found on read.
         grant(sources).add_cantrip(Spells.Prestidigitation, Ability.INTELLIGENCE)
         with pytest.raises(ValueError, match="already added"):
@@ -732,7 +732,7 @@ class TestReborn:
     def test_reborn_knowledge_skill_feature_works_in_isolation(self, make_sources):
         # The helper class itself is correct; only the builder's wiring is missing.
         sources = make_sources()
-        sources.add_effect(RebornFeatures.RebornKnowledgeSkill(Skill.ARCANA))
+        sources.add_effect(reborn_features.RebornKnowledgeSkill(Skill.ARCANA))
         character = Character(sources)
         assert character.is_proficient_in_skill(Skill.ARCANA)
 
@@ -749,7 +749,7 @@ class TestDwarvenToughness:
     ):
         sources = make_sources(levels={CharacterClass.FIGHTER: level})
         without = Character(sources)
-        sources.add_effect(DwarfFeatures.DwarvenToughness())
+        sources.add_effect(dwarf_features.DwarvenToughness())
         character = Character(sources)
         bonus = character.calculate_hit_points() - without.calculate_hit_points()
         assert bonus == expected_bonus
@@ -761,25 +761,25 @@ class TestDwarvenToughness:
 class TestGrantedProficiencies:
     def test_human_skillful_grants_chosen_skill(self, make_sources):
         sources = make_sources()
-        sources.add_effect(HumanFeatures.Skillful(Skill.STEALTH))
+        sources.add_effect(human_features.Skillful(Skill.STEALTH))
         character = Character(sources)
         assert character.is_proficient_in_skill(Skill.STEALTH)
 
     def test_elf_keen_senses_restricted_to_pool(self, make_sources):
         sources = make_sources()
-        sources.add_effect(ElfFeatures.KeenSenses(Skill.INSIGHT))
+        sources.add_effect(elf_features.KeenSenses(Skill.INSIGHT))
         character = Character(sources)
         assert character.is_proficient_in_skill(Skill.INSIGHT)
         with pytest.raises(ValueError):
-            ElfFeatures.KeenSenses(Skill.ATHLETICS)
+            elf_features.KeenSenses(Skill.ATHLETICS)
 
     def test_changeling_instincts_requires_exactly_two_skills(self):
         with pytest.raises(ValueError):
-            ChangelingFeatures.ChangelingInstincts([Skill.DECEPTION])
+            changeling_features.ChangelingInstincts([Skill.DECEPTION])
 
     def test_warforged_specialized_design_grants_chosen_skill(self, make_sources):
         sources = make_sources()
-        sources.add_effect(WarForgedFeatures.SpecializedDesign(Skill.PERCEPTION))
+        sources.add_effect(war_forged_features.SpecializedDesign(Skill.PERCEPTION))
         character = Character(sources)
         assert character.is_proficient_in_skill(Skill.PERCEPTION)
 
@@ -789,7 +789,7 @@ class TestGrantedProficiencies:
 
 class TestGoliathTraitNaming:
     def test_powerful_build_has_correct_name(self):
-        feature = GoliathFeatures.PowerfulBuild()
+        feature = goliath_features.PowerfulBuild()
         assert feature.name == "Powerful Build"
 
 
@@ -808,7 +808,7 @@ class TestSpeciesNeverChangeAbilityScores:
     def _human_features(self):
         return species_character(
             HumanSpeciesBuilder(
-                origin_feat=OriginFeats.Tough(), skill_proficiency=Skill.PERCEPTION
+                origin_feat=origin_feats.Tough(), skill_proficiency=Skill.PERCEPTION
             )
         ).features
 
@@ -841,7 +841,7 @@ class TestSpeciesChoiceValidation:
     def test_strange_endurance_rejects_non_listed_damage_type(self):
         # Strange Endurance: "one of ... Cold, Necrotic, or Poison."
         with pytest.raises(ValueError):
-            RebornFeatures.StrangeEndurance(DamageType.FIRE)
+            reborn_features.StrangeEndurance(DamageType.FIRE)
 
     @pytest.mark.parametrize(
         "dt", [DamageType.COLD, DamageType.NECROTIC, DamageType.POISON]
@@ -850,7 +850,7 @@ class TestSpeciesChoiceValidation:
         self, make_sources, dt
     ):
         sources = make_sources()
-        sources.add_effect(RebornFeatures.StrangeEndurance(dt))
+        sources.add_effect(reborn_features.StrangeEndurance(dt))
         options = {DamageType.COLD, DamageType.NECROTIC, DamageType.POISON}
         character = Character(sources)
         assert character.is_resistant_to_damage(dt)
@@ -1109,7 +1109,7 @@ WOW_SPECIES: dict[str, WowSpecies] = {
     # Human (Warcraft) = PHB Human: Medium or Small, 30 ft, no Darkvision,
     # Skillful. (Tough is the Origin feat here: it grants no spells.)
     "human_medium": WowSpecies(
-        lambda: HumanWarcraftSpeciesBuilder(OriginFeats.Tough(), Skill.STEALTH),
+        lambda: HumanWarcraftSpeciesBuilder(origin_feats.Tough(), Skill.STEALTH),
         CreatureSize.MEDIUM,
         30,
         None,
@@ -1117,7 +1117,7 @@ WOW_SPECIES: dict[str, WowSpecies] = {
     ),
     "human_small": WowSpecies(
         lambda: HumanWarcraftSpeciesBuilder(
-            OriginFeats.Tough(), Skill.ARCANA, CreatureSize.SMALL
+            origin_feats.Tough(), Skill.ARCANA, CreatureSize.SMALL
         ),
         CreatureSize.SMALL,
         30,
@@ -1329,7 +1329,7 @@ class TestWarcraftSpeciesSpells:
         # Draconic Flight: "When you reach character level 5".
         character = wow_character(DracthyrSpeciesBuilder(), level=level)
         assert (
-            bool(character.get_features_by_type(DracthyrFeatures.DraconicFlight))
+            bool(character.get_features_by_type(dracthyr_features.DraconicFlight))
             == has_flight
         )
 
@@ -1345,7 +1345,7 @@ class TestWarcraftSpeciesChoiceValidation:
     def test_human_is_medium_or_small(self, size):
         # PHB 2024 Human: Medium or Small, chosen when you select this species.
         with pytest.raises(ValueError):
-            HumanWarcraftSpeciesBuilder(OriginFeats.Tough(), Skill.STEALTH, size)
+            HumanWarcraftSpeciesBuilder(origin_feats.Tough(), Skill.STEALTH, size)
 
     @pytest.mark.parametrize(
         "ability", [Ability.STRENGTH, Ability.DEXTERITY, Ability.CONSTITUTION]
@@ -1491,7 +1491,7 @@ class TestWarcraftSaveDCs:
         # "increase by 1d10 when you reach character levels 5 (2d10), 11
         # (3d10), and 17 (4d10)".
         character = wow_character(EarthenSpeciesBuilder(), level=level)
-        assert EarthenFeatures.AZERITE_SURGE_DICE.at(character) == Dice.parse(
+        assert earthen_features.AZERITE_SURGE_DICE.at(character) == Dice.parse(
             expected_dice
         )
 
@@ -1507,7 +1507,7 @@ class TestForsakenTouchOfTheGrave:
         character = wow_character(
             ForsakenSpeciesBuilder(CreatureSize.MEDIUM), level=level
         )
-        assert ForsakenFeatures.TOUCH_OF_THE_GRAVE_DICE.at(character) == Dice.parse(
+        assert forsaken_features.TOUCH_OF_THE_GRAVE_DICE.at(character) == Dice.parse(
             expected_dice
         )
 
@@ -1597,7 +1597,7 @@ class TestWarcraftDefensesAndHitPoints:
         # + DEX 14 (+2, medium armor's max) + 1.
         sources = wow_sources(TaurenSpeciesBuilder(TaurenLineage.TAUNKA), dexterity=14)
         sources.add_effect(GrantArmorTraining([ArmorType.MEDIUM]))
-        sources.add_armor(Armor.ChainShirtArmor())
+        sources.add_armor(armor.ChainShirtArmor())
         assert Character(sources).calculate_armor_class() == 16
 
     @pytest.mark.parametrize(
@@ -1729,7 +1729,7 @@ class TestNonHumanoidSpeciesCreatureType:
 # ── Sourcebook ──────────────────────────────────────────────────────────────
 
 
-SPECIES_DIR = REPO_ROOT / "CharacterContent" / "Species"
+SPECIES_DIR = REPO_ROOT / "character_content" / "species"
 
 # Each species' "Source:" line in species.txt, by its section heading.
 SOURCE_BY_SECTION = {
@@ -1754,7 +1754,7 @@ EVERY_SPECIES: list[Callable[[], SpeciesBuilder]] = [
     lambda: DhampirSpeciesBuilder(CreatureSize.MEDIUM),
     lambda: DracthyrSpeciesBuilder(),
     lambda: DraeneiSpeciesBuilder(DraeneiLineage.DRAENEI, Ability.WISDOM),
-    lambda: DragonbornSpeciesBuilder(DragonbornFeatures.DragonColor.RED),
+    lambda: DragonbornSpeciesBuilder(dragonborn_features.DragonColor.RED),
     lambda: DwarfSpeciesBuilder(),
     lambda: DwarfWarcraftSpeciesBuilder(),
     lambda: EarthenSpeciesBuilder(),
@@ -1768,12 +1768,12 @@ EVERY_SPECIES: list[Callable[[], SpeciesBuilder]] = [
     lambda: GnomeWarcraftSpeciesBuilder(),
     lambda: MechagnomeSpeciesBuilder(MECHAGNOME_TOOLS),
     lambda: GoblinSpeciesBuilder(),
-    lambda: GoliathSpeciesBuilder(GoliathFeatures.GiantAncestryType.HILL_GIANT),
+    lambda: GoliathSpeciesBuilder(goliath_features.GiantAncestryType.HILL_GIANT),
     lambda: HalflingSpeciesBuilder(),
     lambda: HaranirSpeciesBuilder(),
     lambda: HexbloodSpeciesBuilder(CreatureSize.MEDIUM, Ability.CHARISMA),
-    lambda: HumanSpeciesBuilder(OriginFeats.Tough(), Skill.PERCEPTION),
-    lambda: HumanWarcraftSpeciesBuilder(OriginFeats.Tough(), Skill.STEALTH),
+    lambda: HumanSpeciesBuilder(origin_feats.Tough(), Skill.PERCEPTION),
+    lambda: HumanWarcraftSpeciesBuilder(origin_feats.Tough(), Skill.STEALTH),
     lambda: KalashtarSpeciesBuilder(),
     lambda: KhoravarSpeciesBuilder(
         CreatureSize.MEDIUM, Skill.PERSUASION, Ability.CHARISMA
@@ -1786,7 +1786,7 @@ EVERY_SPECIES: list[Callable[[], SpeciesBuilder]] = [
         CreatureSize.MEDIUM, Skill.HISTORY, DamageType.NECROTIC
     ),
     lambda: ShifterSpeciesBuilder(
-        Skill.ACROBATICS, CreatureSize.MEDIUM, ShifterFeatures.ShiftForm.SWIFTSTRIDE
+        Skill.ACROBATICS, CreatureSize.MEDIUM, shifter_features.ShiftForm.SWIFTSTRIDE
     ),
     lambda: TaurenSpeciesBuilder(TaurenLineage.TAUNKA),
     lambda: TieflingSpeciesBuilder(FiendishLineage.ABYSSAL),
@@ -1798,10 +1798,10 @@ EVERY_SPECIES: list[Callable[[], SpeciesBuilder]] = [
 
 
 def species_builder_classes() -> set[type[SpeciesBuilder]]:
-    """Every species builder class defined in CharacterContent/Species."""
+    """Every species builder class defined in character_content/species."""
     classes = set()
     for path in SPECIES_DIR.glob("*.py"):
-        module = importlib.import_module(f"CharacterContent.Species.{path.stem}")
+        module = importlib.import_module(f"character_content.species.{path.stem}")
         for cls in vars(module).values():
             if (
                 inspect.isclass(cls)

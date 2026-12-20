@@ -15,7 +15,7 @@ import re
 import sys
 from pathlib import Path
 
-from CharacterContent.Spells.SpellClassConverter import effect_import_lines
+from character_content.spells.spell_class_converter import effect_import_lines
 from combat.monsters.catalog import MONSTERS_DIR, cr_to_tier, tier_folder_name
 from combat.tools.monster_enum_format import (
     format_ability_list,

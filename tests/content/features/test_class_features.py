@@ -1,5 +1,5 @@
 """
-Class features with mechanical effects (CharacterContent/Features/ClassFeatures),
+Class features with mechanical effects (character_content/features/class_features),
 checked against the 2024 PHB feature text.
 
 character = apply_features() mirrors Character evaluation: every effect (feature or
@@ -8,14 +8,14 @@ armor) applies, in no particular order, then requirements are validated.
 
 import pytest
 
-from CharacterContent.Features.ClassFeatures.Barbarian import BarbarianFeatures
-from CharacterContent.Features.ClassFeatures.Bard import BardFeatures
-from CharacterContent.Features.ClassFeatures.Cleric import ClericFeatures
-from CharacterContent.Features.ClassFeatures.Monk import MonkFeatures
-from CharacterContent.Features.ClassFeatures.Paladin import PaladinFeatures
-from CharacterContent.Features.ClassFeatures.Ranger import RangerFeatures
+from character_content.features.class_features.barbarian import barbarian_features
+from character_content.features.class_features.bard import bard_features
+from character_content.features.class_features.cleric import cleric_features
+from character_content.features.class_features.monk import monk_features
+from character_content.features.class_features.paladin import paladin_features
+from character_content.features.class_features.ranger import ranger_features
 from model.content.improvements import SkillProficiency
-from CharacterContent.Items import Armor
+from character_content.items import armor as armor_types
 from core.definitions import (
     Ability,
     ArmorType,
@@ -23,9 +23,9 @@ from core.definitions import (
     DiceRollCondition,
     Skill,
 )
-from RunCharacterCreator import BuildSelector
+from run_character_creator import BuildSelector
 from model.character import Character
-from CharacterContent.Spells import SpellClasses as Spells
+from character_content.spells import spell_classes as Spells
 
 
 def apply_features(character, features, armors=()):
@@ -40,7 +40,7 @@ def apply_features(character, features, armors=()):
 class TestUnarmoredDefense:
     def test_barbarian_dex_plus_con(self, make_character):
         character = make_character(dexterity=14, constitution=16)
-        character = apply_features(character, [BarbarianFeatures.UnarmoredDefense()])
+        character = apply_features(character, [barbarian_features.UnarmoredDefense()])
         assert character.calculate_armor_class() == 10 + 2 + 3
 
     def test_barbarian_keeps_it_with_shield(self, make_character):
@@ -48,20 +48,24 @@ class TestUnarmoredDefense:
             dexterity=14, constitution=16, armor_training=[ArmorType.SHIELD]
         )
         character = apply_features(
-            character, [BarbarianFeatures.UnarmoredDefense()], [Armor.ShieldArmor()]
+            character,
+            [barbarian_features.UnarmoredDefense()],
+            [armor_types.ShieldArmor()],
         )
         assert character.calculate_armor_class() == 10 + 2 + 3 + 2
 
     def test_armor_replaces_it(self, make_character):
         character = make_character(dexterity=14, constitution=16, strength=15)
         character = apply_features(
-            character, [BarbarianFeatures.UnarmoredDefense()], [Armor.PlateArmor()]
+            character,
+            [barbarian_features.UnarmoredDefense()],
+            [armor_types.PlateArmor()],
         )
         assert character.calculate_armor_class() == 18
 
     def test_monk_dex_plus_wis(self, make_character):
         character = make_character(dexterity=16, wisdom=14)
-        character = apply_features(character, [MonkFeatures.UnarmoredDefense()])
+        character = apply_features(character, [monk_features.UnarmoredDefense()])
         assert character.calculate_armor_class() == 10 + 3 + 2
 
 
@@ -73,20 +77,20 @@ class TestUnarmoredMovement:
     @pytest.mark.parametrize("level,bonus", PHB_UNARMORED_MOVEMENT.items())
     def test_bonus_by_level(self, make_character, level, bonus):
         character = make_character(levels={CharacterClass.MONK: level})
-        character = apply_features(character, [MonkFeatures.UnarmoredMovement()])
+        character = apply_features(character, [monk_features.UnarmoredMovement()])
         assert character.calculate_speed() == 30 + bonus
 
     def test_lost_in_armor(self, make_character):
         character = make_character(levels={CharacterClass.MONK: 10})
         character = apply_features(
-            character, [MonkFeatures.UnarmoredMovement()], [Armor.LeatherArmor()]
+            character, [monk_features.UnarmoredMovement()], [armor_types.LeatherArmor()]
         )
         assert character.calculate_speed() == 30
 
     def test_lost_with_shield(self, make_character):
         character = make_character(levels={CharacterClass.MONK: 10})
         character = apply_features(
-            character, [MonkFeatures.UnarmoredMovement()], [Armor.ShieldArmor()]
+            character, [monk_features.UnarmoredMovement()], [armor_types.ShieldArmor()]
         )
         assert character.calculate_speed() == 30
 
@@ -99,12 +103,12 @@ class TestUnarmoredMovement:
 class TestHeavyArmorSpeedFeatures:
     @pytest.mark.parametrize(
         "feature_class",
-        [BarbarianFeatures.FastMovementBonus, RangerFeatures.Roving],
+        [barbarian_features.FastMovementBonus, ranger_features.Roving],
         ids=["FastMovement", "Roving"],
     )
     @pytest.mark.parametrize(
         "armor,expected",
-        [(None, 40), (Armor.BreastplateArmor, 40), (Armor.PlateArmor, 30)],
+        [(None, 40), (armor_types.BreastplateArmor, 40), (armor_types.PlateArmor, 30)],
         ids=["unarmored", "medium", "heavy"],
     )
     def test_plus_ten_unless_heavy(
@@ -120,7 +124,8 @@ class TestPrimalKnowledge:
     def test_grants_chosen_proficiency(self, make_character):
         character = make_character()
         character = apply_features(
-            character, [BarbarianFeatures.PrimalKnowledgeSkillProficiency(Skill.NATURE)]
+            character,
+            [barbarian_features.PrimalKnowledgeSkillProficiency(Skill.NATURE)],
         )
         assert character.is_proficient_in_skill(Skill.NATURE)
 
@@ -140,13 +145,13 @@ class TestPrimalKnowledge:
         character = make_character()
         character = apply_features(
             character,
-            [BarbarianFeatures.PrimalKnowledgeSkillProficiency(Skill.PERCEPTION)],
+            [barbarian_features.PrimalKnowledgeSkillProficiency(Skill.PERCEPTION)],
         )
         assert character.get_skill_ability(skill) == ability
 
     def test_skill_outside_pool_rejected(self):
         with pytest.raises(ValueError):
-            BarbarianFeatures.PrimalKnowledgeSkillProficiency(Skill.ARCANA)
+            barbarian_features.PrimalKnowledgeSkillProficiency(Skill.ARCANA)
 
 
 class TestOtherFeatures:
@@ -154,14 +159,14 @@ class TestOtherFeatures:
         sources = make_sources(levels={CharacterClass.BARD: 5})  # PB 3
         sources.add_effect(SkillProficiency([Skill.PERFORMANCE]))
         character = Character(sources)
-        character = apply_features(character, [BardFeatures.JackOfAllTrades()])
+        character = apply_features(character, [bard_features.JackOfAllTrades()])
         assert character.get_skill_modifier(Skill.ARCANA) == 1
         assert character.get_skill_modifier(Skill.PERFORMANCE) == 3
 
     @pytest.mark.parametrize("cha,bonus", [(16, 3), (10, 1), (8, 1)])
     def test_aura_of_protection_min_one(self, make_character, cha, bonus):
         character = make_character(charisma=cha)
-        character = apply_features(character, [PaladinFeatures.AuraOfProtection()])
+        character = apply_features(character, [paladin_features.AuraOfProtection()])
         for ability in Ability:
             base = character.get_ability_modifier(ability)
             assert character.get_saving_throw_modifier(ability) == base + bonus
@@ -170,7 +175,7 @@ class TestOtherFeatures:
     def test_thaumaturge_arcana_and_religion(self, make_character, wis, bonus):
         character = make_character(wisdom=wis)
         character = apply_features(
-            character, [ClericFeatures.DivineOrderThaumaturge(Spells.Guidance)]
+            character, [cleric_features.DivineOrderThaumaturge(Spells.Guidance)]
         )
         assert character.get_skill_modifier(Skill.ARCANA) == bonus
         assert character.get_skill_modifier(Skill.RELIGION) == bonus
@@ -178,18 +183,18 @@ class TestOtherFeatures:
 
     def test_danger_sense_dex_save_advantage(self, make_character):
         character = make_character()
-        character = apply_features(character, [BarbarianFeatures.DangerSense()])
+        character = apply_features(character, [barbarian_features.DangerSense()])
         assert character.has_advantage_in_saving_throw(Ability.DEXTERITY)
         assert not character.has_advantage_in_saving_throw(Ability.WISDOM)
 
     def test_feral_instinct_initiative_advantage(self, make_character):
         character = make_character()
-        character = apply_features(character, [BarbarianFeatures.FeralInstinct()])
+        character = apply_features(character, [barbarian_features.FeralInstinct()])
         assert character.initiative_roll_condition == DiceRollCondition.ADVANTAGE
 
     def test_disciplined_survivor_all_saves(self, make_character):
         character = make_character()
         character = apply_features(
-            character, [MonkFeatures.DisciplinedSurvivorSavingThrows()]
+            character, [monk_features.DisciplinedSurvivorSavingThrows()]
         )
         assert all(character.is_proficient_in_saving_throw(a) for a in Ability)

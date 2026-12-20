@@ -13,7 +13,7 @@ description: Review a change (working tree, staged, a branch or a subagent's out
 python .claude/skills/review-house-rules/check_diff.py                 # working tree + untracked vs HEAD
 python .claude/skills/review-house-rules/check_diff.py --staged        # what is about to be committed
 python .claude/skills/review-house-rules/check_diff.py --base main     # a whole branch
-python .claude/skills/review-house-rules/check_diff.py CharacterContent/Features/   # limit to paths
+python .claude/skills/review-house-rules/check_diff.py character_content/features/   # limit to paths
 ```
 
 It checks **added lines only**, because old code that breaks a rule is not precedent and not this change's fault. It prints `path:line [check] message` per finding, then the commands the changed files call for (tests, `snapshot_diff.py`, `tag_report.py check`, `check_monster.py`, config tests, memory curation, screenshots). **Run those commands too**: a review that didn't run them hasn't checked behaviour.
@@ -21,10 +21,10 @@ It checks **added lines only**, because old code that breaks a rule is not prece
 | Check | Rule |
 |---|---|
 | `generated-file` | A plain `combat/monsters/cr_*/monsters.py` or `__init__.py` is overwritten by `generate_monsters.py`. Fix the generator or put the monster in `monsters_homebrew.py`. Files whose header says "hand-edited" (cr_10) are exempt. |
-| `spell-source` | `spells_{dnd2024,dnd5e,aidedd}.json` are scraper output. Tags, improved descriptions and combat effects go in the spell's class (`CharacterContent/Spells/SpellClasses/`). |
+| `spell-source` | `spells_{dnd2024,dnd5e,aidedd}.json` are scraper output. Tags, improved descriptions and combat effects go in the spell's class (`character_content/spells/spell_classes/`). |
 | `origin` | `origin=` is the category the player reads ("Origin Feat", "Bard Level 9", "Path Of The Ancestral Guardian Barbarian Level 3"), never a book, edition or year. |
 | `rules-constant` | `range(1, 21)` and `(score - 10) // 2` come from `core/rules.py` (`ALL_LEVELS`, `ability_modifier()`): the `coding-guidelines` skill's Repo conventions. |
-| `debug` | No `print()` / `breakpoint()` left in `model/`, `core/`, `CharacterContent/`. A module with an `if __name__ == "__main__":` block is a command-line tool (`SpellClassConverter.py`): its `print()` calls are output, so only `breakpoint()`/`pdb` are flagged there. |
+| `debug` | No `print()` / `breakpoint()` left in `model/`, `core/`, `character_content/`. A module with an `if __name__ == "__main__":` block is a command-line tool (`spell_class_converter.py`): its `print()` calls are output, so only `breakpoint()`/`pdb` are flagged there. |
 | `scratch-file` | Scratch scripts go in the scratchpad, never the repo. |
 | `2014-reprint` | A new 2014 subclass whose name has a 2024 file. |
 

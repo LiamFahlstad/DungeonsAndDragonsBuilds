@@ -7,10 +7,10 @@ import core.definitions as Definitions
 from model.inventory import EquipmentEntry
 from model.content.fighting_style import FightingStyle
 from model.content.feature import Feature
-from CharacterContent.Invocations.InvocationFactory import InvocationFactory
-from CharacterContent.Items import Armor, Items
+from character_content.invocations.invocation_factory import InvocationFactory
+from character_content.items import armor as armor_types, items as item_types
 from presentation.armor_cards import ARMOR_CARD_CSS, write_armors_to_file
-from CharacterContent.Items.Weapons import (
+from character_content.items.weapons import (
     AbstractWeapon,
 )
 from presentation.weapon_cards import (
@@ -25,7 +25,7 @@ from presentation.spell_cards import (
     spell_source_label,
     write_spell_to_file,
 )
-from CharacterContent.ToolProficiencies.Proficiencies import tool_item
+from character_content.tool_proficiencies.proficiencies import tool_item
 from model.records.tools import ToolProficiency
 from core.definitions import Ability, DiceRollCondition, Die
 from core.dice import Dice
@@ -85,11 +85,11 @@ class HtmlCharacterSheetWriter:
     def __init__(self, show_feature_tags: bool = False, source_text: bool = False):
         # Feature cards' header tag chips (action, duration, range, save DC,
         # usage roles) and spell cards' usage-role chips are off unless asked
-        # for (RunCharacterCreator.py --feature-tags); the Passive,
+        # for (run_character_creator.py --feature-tags); the Passive,
         # Concentration and Ritual tags are always shown.
         self.show_feature_tags = show_feature_tags
         # Print features' source text instead of their improved descriptions
-        # (RunCharacterCreator.py --source-text).
+        # (run_character_creator.py --source-text).
         self.source_text = source_text
 
     def _open_page(self, path: str | pathlib.Path) -> TextIO:
@@ -100,8 +100,8 @@ class HtmlCharacterSheetWriter:
         return open(path, "w", encoding="utf-8")
 
     @staticmethod
-    def _has_shield_armor(armors: list[Armor.AbstractArmor]) -> bool:
-        return any(type(armor) is Armor.ShieldArmor for armor in armors)
+    def _has_shield_armor(armors: list[armor_types.AbstractArmor]) -> bool:
+        return any(type(armor) is armor_types.ShieldArmor for armor in armors)
 
     @staticmethod
     def _sort_features_key(character: Character, feat: Feature) -> tuple:
@@ -867,7 +867,7 @@ class HtmlCharacterSheetWriter:
 
     def _ownership_tags(
         self,
-        item: Items.Item,
+        item: item_types.Item,
         entry: EquipmentEntry,
         starting_equipment_entry: Optional[EquipmentEntry],
     ) -> str:
@@ -889,9 +889,9 @@ class HtmlCharacterSheetWriter:
 
     @staticmethod
     def _collect_gear(entries: list[EquipmentEntry]) -> tuple[
-        list[tuple[Armor.AbstractArmor, EquipmentEntry]],
+        list[tuple[armor_types.AbstractArmor, EquipmentEntry]],
         list[tuple[AbstractWeapon, EquipmentEntry]],
-        list[tuple[Items.Item, int, EquipmentEntry]],
+        list[tuple[item_types.Item, int, EquipmentEntry]],
     ]:
         """Every entry's armor, weapons and other items pooled into one list
         per category, each paired with the entry it came from and sorted by
@@ -914,7 +914,7 @@ class HtmlCharacterSheetWriter:
                 (item, quantity, entry)
                 for entry in entries
                 for item, quantity in entry.items
-                if item.category != Items.ItemCategory.CURRENCY
+                if item.category != item_types.ItemCategory.CURRENCY
             ),
             key=lambda x: (x[0].category.value, x[0].name),
         )
@@ -1161,7 +1161,7 @@ class HtmlCharacterSheetWriter:
     def _write_scrolls_and_potions(
         self,
         file: TextIO,
-        items: list[tuple[Items.Item, int, EquipmentEntry]],
+        items: list[tuple[item_types.Item, int, EquipmentEntry]],
         starting_equipment_entry: Optional[EquipmentEntry],
         show_ownership: bool,
     ) -> set[int]:
@@ -1171,8 +1171,8 @@ class HtmlCharacterSheetWriter:
         Returns the ids of the items written, so Other items can leave them
         out."""
         sections = [
-            ("Scrolls", Items.ItemCategory.SCROLL, self._write_scroll_body),
-            ("Potions", Items.ItemCategory.POTION, self._write_potion_body),
+            ("Scrolls", item_types.ItemCategory.SCROLL, self._write_scroll_body),
+            ("Potions", item_types.ItemCategory.POTION, self._write_potion_body),
         ]
         written_ids: set[int] = set()
         for title, category, write_body in sections:
@@ -1198,8 +1198,8 @@ class HtmlCharacterSheetWriter:
             file.write("</div>\n")
         return written_ids
 
-    def _write_scroll_body(self, file: TextIO, scroll: Items.Item):
-        if not isinstance(scroll, Items.Scroll):
+    def _write_scroll_body(self, file: TextIO, scroll: item_types.Item):
+        if not isinstance(scroll, item_types.Scroll):
             # A generic Spell Scroll, with no one spell to lay out.
             html.write_gear_meta_line(file, *html.item_type_rarity_price(scroll))
             if scroll.description_text:
@@ -1242,7 +1242,7 @@ class HtmlCharacterSheetWriter:
         file.write(f"<div class='gear-desc'>{description}</div>\n")
 
     @staticmethod
-    def _write_potion_body(file: TextIO, potion: Items.Item):
+    def _write_potion_body(file: TextIO, potion: item_types.Item):
         # The meta line keeps the plain type ("Potion") - unlike a scroll's
         # spell, a potion has no kind worth leading with.
         html.write_gear_meta_line(file, *html.item_type_rarity_price(potion))
@@ -1260,7 +1260,7 @@ class HtmlCharacterSheetWriter:
         character: Character,
         file: TextIO,
         tool_proficiencies: Sequence[ToolProficiency],
-        owned_items: list[tuple[Items.Item, int, EquipmentEntry]],
+        owned_items: list[tuple[item_types.Item, int, EquipmentEntry]],
         starting_equipment_entry: Optional[EquipmentEntry],
     ) -> set[int]:
         """Tools section: one gear card per tool proficiency, with the
@@ -1815,9 +1815,9 @@ class HtmlCharacterSheetWriter:
         self,
         title: str,
         output_path: str,
-        armors: Optional[list[Armor.AbstractArmor]] = None,
+        armors: Optional[list[armor_types.AbstractArmor]] = None,
         weapons: Optional[list[AbstractWeapon]] = None,
-        items: Optional[list[tuple[Items.Item, int]]] = None,
+        items: Optional[list[tuple[item_types.Item, int]]] = None,
     ):
         """Generate a standalone item sheet HTML page showing a fixed set of
         items (armor/weapons/other) without character context or mechanics.

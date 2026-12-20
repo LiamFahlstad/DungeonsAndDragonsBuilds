@@ -153,7 +153,7 @@ class Item(Feature):
 # apply() mutates the item instance itself (its name, description, GP value, homebrew flag), not the
 # wielding character's stat block. Type-specific improvements (e.g. a
 # weapon's damage die, an armor's AC) belong in their own equipment module
-# (see CharacterContent.Items.Weapons.WeaponImprovement / Armor.ArmorImprovement)
+# (see character_content.items.weapons.WeaponImprovement / Armor.ArmorImprovement)
 # and should subclass this. The generic ones (SetItemName, Reskin, ...) are in
 # model.content.item_improvements.
 # ──────────────────────────────────────────────────────────────────────────────

@@ -27,17 +27,17 @@ import random
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-from CharacterContent.Features.CharacterFeats.GeneralFeats import WarCaster
-from CharacterContent.Features.ClassFeatures.Barbarian.BarbarianFeatures import (
+from character_content.features.character_feats.general_feats import WarCaster
+from character_content.features.class_features.barbarian.barbarian_features import (
     DangerSenseText,
 )
-from CharacterContent.Features.SpeciesFeatures import ElfFeatures, KhoravarFeatures
-from CharacterContent.Features.SpeciesFeatures.DwarfFeatures import (
+from character_content.features.species_features import elf_features, khoravar_features
+from character_content.features.species_features.dwarf_features import (
     DwarvenResilience,
 )
-from CharacterContent.Features.SpeciesFeatures.GnomeFeatures import GnomishCunning
-from CharacterContent.Features.SpeciesFeatures.HalflingFeatures import Brave
-from CharacterContent.Features.SpeciesFeatures.KalashtarFeatures import DualMind
+from character_content.features.species_features.gnome_features import GnomishCunning
+from character_content.features.species_features.halfling_features import Brave
+from character_content.features.species_features.kalashtar_features import DualMind
 from combat.combat_ui_qt.steps import run_step
 from combat.fight.repeat_saves import roll_repeat
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
@@ -223,8 +223,8 @@ def test_a_rolled_save_against_a_spell_takes_the_higher_d20(monkeypatch):
     "feature, condition, other",
     [
         (Brave(), "Frightened", "Charmed"),
-        (ElfFeatures.FeyAncestry(), "Charmed", "Frightened"),
-        (KhoravarFeatures.FeyAncestry(), "Charmed", "Frightened"),
+        (elf_features.FeyAncestry(), "Charmed", "Frightened"),
+        (khoravar_features.FeyAncestry(), "Charmed", "Frightened"),
         (DwarvenResilience(), "Poisoned", "Paralyzed"),
     ],
 )

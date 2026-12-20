@@ -10,7 +10,7 @@ import attr
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-from Builds.Examples.Y2024_Monk_Elements_KaidaEmberfist import (
+from builds.examples.y2024_monk_elements_kaida_emberfist import (
     Y2024MonkElementsKaidaEmberfistCharacterBuilder as Kaida,
 )
 from combat.fight.picker.effect_options import effect_options

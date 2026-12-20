@@ -16,13 +16,13 @@ You are an expert on the combat simulator in this codebase. Implement tasks corr
 
 - **Never spawn subagents.** You have no Agent tool; do all work with Read/Grep/Glob/Edit/Write/Bash directly.
 - **Grep/Glob before Read.** Find the class/function first, then read only the relevant lines (`offset` + `limit`). Never read a whole file to find one pattern.
-- **One verification pass.** After all edits are done, build the window once with `python .claude/skills/run-apps/screenshot.py --out <scratch dir> combat` and read the PNG; `RunCombatSimulator.py` itself blocks on a real window. Not between each edit.
+- **One verification pass.** After all edits are done, build the window once with `python .claude/skills/run-apps/screenshot.py --out <scratch dir> combat` and read the PNG; `run_combat_simulator.py` itself blocks on a real window. Not between each edit.
 - **No exploratory reads.** If you already know the pattern from context, implement without re-reading reference files.
 
 ## Combat simulator pipeline
 
 ```
-RunCombatSimulator.py  --scenario <id> [--player-log <path>]
+run_combat_simulator.py  --scenario <id> [--player-log <path>]
   └─ CombatAppQt(combatants=[], character_sheets=<party>, log_path=<prepared encounter log>, scenario_name=...)
        └─ combat/combat_ui_qt/  — PyQt6 UI package, all actions, log read/write
             │    (app.py + damage_mixin/conditions_mixin/spells_mixin/turns_mixin/
@@ -45,7 +45,7 @@ Long `combat/` modules may not grow (`tests/codebase/test_combat_ui_structure.py
 
 | Path | Purpose |
 |---|---|
-| `RunCombatSimulator.py` | Entry point — resolves a `CombatScenario` by name and launches the Qt UI |
+| `run_combat_simulator.py` | Entry point — resolves a `CombatScenario` by name and launches the Qt UI |
 | `combat/combat_ui_qt/` | `CombatAppQt` class (in `app.py`) built from mixins across the package: actions (damage/heal/condition/spell slot/undo), initiative phase, logging |
 | `combat/definitions.py` | `Action` enum, `CombatStatus` (Bloodied, Concentrating), `ConditionRule`, `tracked_condition_names()`. Rules conditions and damage types are `core.definitions.Condition`/`DamageType` |
 | `model/creatures/combatants.py` | `BasicCombatantData`, `ExtendedCombatantData`, `MonsterType`, `Alignment`, `Visibility`, `DamageTypeEntry` |
@@ -125,9 +125,9 @@ player log (`combat/logs/player_log.py`) only lists where the party has been.
 ## Running
 
 ```bash
-python RunCombatSimulator.py                                   # runs the default campaign's first encounter (ashelm_church)
-python RunCombatSimulator.py --scenario wrath_of_durmor        # a specific encounter (its campaign is picked automatically)
-python RunCombatSimulator.py --scenario wrath_of_durmor --difficulty   # its difficulty against the players taking part
+python run_combat_simulator.py                                   # runs the default campaign's first encounter (ashelm_church)
+python run_combat_simulator.py --scenario wrath_of_durmor        # a specific encounter (its campaign is picked automatically)
+python run_combat_simulator.py --scenario wrath_of_durmor --difficulty   # its difficulty against the players taking part
 # Never pass --player-log or --rest unless asked: they change the campaign's party log.
 # Each campaign's CHEATSHEET.md lists its full commands.
 ```

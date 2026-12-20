@@ -678,7 +678,7 @@ that clash (an allowlist of today's clashes, which may only shrink); and no
 
 **Done when:** `combat/` holds only packages, `Definitions.py` and
 `CHEATSHEET.md`; the three allowlists of 10.0 are empty; the full suite and
-pyright pass; and `RunCombatSimulator.py` opens an encounter and a player
+pyright pass; and `run_combat_simulator.py` opens an encounter and a player
 log from the command line, `combat/tools/prepare_encounters.py` checks a
 campaign and `monster_score.py` scores a monster (they find their files by
 path, which tests don't cover).
@@ -1943,7 +1943,7 @@ when" commands still run, plus the moved scraper and report script start.
 - **R40 (step 11a, dead code, 2026-11-24).** Each function's callers were
   searched again over the whole repo (`git grep -w`, skills and tests
   included) and each import checked with pyflakes, and the plan's list
-  held. Deleted: `get_players_group` (`RunBuildGroups.py` uses its
+  held. Deleted: `get_players_group` (`run_build_groups.py` uses its
   `_not_obmar` sibling), `ConditionsMixin._take_dash` and `_stand_up`,
   `SpellsMixin._relink` and `TurnsMixin._is_last_turn` (`Fight`'s
   `is_last_turn` stays: `pass_turn` uses it). **One more than the plan
@@ -1990,7 +1990,7 @@ when" commands still run, plus the moved scraper and report script start.
   `logging_mixin.py`'s "Not logged ..." at INFO, "Undid: ..." at DEBUG.
   - **Not in the plan: the terminal.** Nothing in the repo set up
     `logging`, and an unconfigured logger drops INFO and DEBUG, so the GM
-    would have stopped seeing these lines. `RunCombatSimulator.py` now
+    would have stopped seeing these lines. `run_combat_simulator.py` now
     gives the `Combat` logger a stdout handler with the bare message, at
     every level, not passed on to the root logger. So the terminal shows
     exactly what the `print`s showed, on the same stream, while a test
@@ -2001,7 +2001,7 @@ when" commands still run, plus the moved scraper and report script start.
     `__main__` block calls); `EncounterDifficulty.py`'s are in its
     `__main__` block. The verification list with `test_encounter_loading`
     and `test_log_files` passes (1,585), `./typecheck.sh Combat` is clean,
-    and `RunCombatSimulator.py --help` runs.
+    and `run_combat_simulator.py --help` runs.
 - **R43 (step 11b, code only the tests call, 2026-11-24).** All 14 still
   had no caller outside `tests/` (`git grep -w` over `combat/`, the
   launcher and the skills' scripts). Decided:

@@ -11,53 +11,55 @@ from functools import cache
 
 import pytest
 
-from Builds.Examples.Y2024_Barbarian_Berserker_RurikBloodfang import (
+from builds.examples.y2024_barbarian_berserker_rurik_bloodfang import (
     Y2024BarbarianBerserkerRurikBloodfangCharacterBuilder as Rurik,
 )
-from Builds.Examples.Y2024_Druid_Land_RowanThistledown import (
+from builds.examples.y2024_druid_land_rowan_thistledown import (
     Y2024DruidLandRowanThistledownCharacterBuilder as Rowan,
 )
-from Builds.Examples.Y2024_Druid_Sea_CoralTidewalker import (
+from builds.examples.y2024_druid_sea_coral_tidewalker import (
     Y2024DruidSeaCoralTidewalkerCharacterBuilder as Coral,
 )
-from Builds.Examples.Y2024_Fighter_PsiWarrior_KestrelMindshard import (
+from builds.examples.y2024_fighter_psi_warrior_kestrel_mindshard import (
     Y2024FighterPsiWarriorKestrelMindshardCharacterBuilder as Kestrel,
 )
-from Builds.Examples.Y2024_Monk_Mercy_AmritaSofthand import (
+from builds.examples.y2024_monk_mercy_amrita_softhand import (
     Y2024MonkMercyAmritaSofthandCharacterBuilder as Amrita,
 )
-from Builds.Examples.Y2024_Monk_OpenHand_WeiStonefist import (
+from builds.examples.y2024_monk_open_hand_wei_stonefist import (
     Y2024MonkOpenHandWeiStonefistCharacterBuilder as Wei,
 )
-from Builds.Examples.Y2024_Paladin_Vengeance_SeraphineWrathbound import (
+from builds.examples.y2024_paladin_vengeance_seraphine_wrathbound import (
     Y2024PaladinVengeanceSeraphineWrathboundCharacterBuilder as Seraphine,
 )
-from CharacterContent.Features.ClassFeatures.Barbarian.BarbarianFeatures import Rage
-from CharacterContent.Features.ClassFeatures.Druid.DruidFeatures import WildShape
-from CharacterContent.Features.SubClassFeatures.Barbarian.BarbarianPathOfTheBerserkerFeatures import (
+from character_content.features.class_features.barbarian.barbarian_features import Rage
+from character_content.features.class_features.druid.druid_features import WildShape
+from character_content.features.subclass_features.barbarian.barbarian_path_of_the_berserker_features import (
     Frenzy,
 )
-from CharacterContent.Features.SubClassFeatures.Barbarian.BarbarianPathOfTheWildHeartFeatures import (
+from character_content.features.subclass_features.barbarian.barbarian_path_of_the_wild_heart_features import (
     PowerOfTheWilds,
 )
-from CharacterContent.Features.SubClassFeatures.Barbarian.BarbarianPathOfTheZealotFeatures import (
+from character_content.features.subclass_features.barbarian.barbarian_path_of_the_zealot_features import (
     DivineFury,
     FanaticalFocus,
 )
-from CharacterContent.Features.SubClassFeatures.Druid.DruidLandFeatures import LandsAid
-from CharacterContent.Features.SubClassFeatures.Druid.DruidSeaFeatures import (
+from character_content.features.subclass_features.druid.druid_land_features import (
+    LandsAid,
+)
+from character_content.features.subclass_features.druid.druid_sea_features import (
     AquaticAffinity,
     OceanicGift,
     Stormborn,
     WrathOfTheSea,
 )
-from CharacterContent.Features.SubClassFeatures.Fighter.FighterPsiWarriorFeatures import (
+from character_content.features.subclass_features.fighter.fighter_psi_warrior_features import (
     GuardedMind,
 )
-from CharacterContent.Features.SubClassFeatures.Monk.MonkMercyFeatures import (
+from character_content.features.subclass_features.monk.monk_mercy_features import (
     PhysiciansTouch,
 )
-from CharacterContent.Features.SubClassFeatures.Paladin.PaladinVengeanceFeatures import (
+from character_content.features.subclass_features.paladin.paladin_vengeance_features import (
     AvengingAngel,
     VowOfEnmity,
 )

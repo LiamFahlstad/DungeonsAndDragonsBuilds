@@ -7,7 +7,7 @@ the grappler is Incapacitated (Grappling)."""
 import pytest
 
 from core.definitions import Ability
-from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
+from builds.characters.y2024_paladin_devotion_edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
 from combat.arena.grapples import GRAPPLER_KEY

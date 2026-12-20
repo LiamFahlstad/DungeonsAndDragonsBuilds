@@ -9,31 +9,31 @@ from functools import cache
 
 import pytest
 
-from Builds.Characters.Y2024_Artificer_Reanimator_Dessie import (
+from builds.characters.y2024_artificer_reanimator_dessie import (
     Y2024ArtificerReanimatorDessieCharacterBuilder as Dessie,
 )
-from Builds.Characters.Y2024_Bard_Lore_TobiasGreyquill import (
+from builds.characters.y2024_bard_lore_tobias_greyquill import (
     Y2024BardLoreTobiasGreyquillCharacterBuilder as Tobias,
 )
-from Builds.Characters.Y2024_Bard_Valor_Thomas import (
+from builds.characters.y2024_bard_valor_thomas import (
     Y2024BardValorThomasCharacterBuilder as Thomas,
 )
-from Builds.Characters.Y2024_Cleric_Light_GabrielGreybeard import (
+from builds.characters.y2024_cleric_light_gabriel_greybeard import (
     Y2024ClericLightGabrielGreybeardCharacterBuilder as Gabriel,
 )
-from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
+from builds.characters.y2024_paladin_devotion_edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
-from Builds.Characters.Y2024_Rogue_ArcaneTrickster_ThumSchtock import (
+from builds.characters.y2024_rogue_arcane_trickster_thum_schtock import (
     Y2024RogueArcaneTricksterThumSchtockCharacterBuilder as Thum,
 )
-from Builds.Characters.Y2024_Druid_Moon_Maggie import (
+from builds.characters.y2024_druid_moon_maggie import (
     Y2024DruidMoonMaggieCharacterBuilder as Maggie,
 )
-from Builds.Characters.Y2024_Ranger_Drakewarden_Hanna import (
+from builds.characters.y2024_ranger_drakewarden_hanna import (
     Y2024RangerDrakewardenHannaCharacterBuilder as Hanna,
 )
-from CharacterContent.Features.SubClassFeatures.Artificer.ArtificerReanimatorFeatures import (
+from character_content.features.subclass_features.artificer.artificer_reanimator_features import (
     ReanimatorSkillSet,
 )
 from combat.encounters.campaigns import TIME_LOOP_PR
@@ -623,7 +623,7 @@ def test_paladins_smite_casts_divine_smite_without_a_slot():
 def test_paladins_smite_counts_its_one_free_casting():
     """ "you must finish a Long Rest before you can cast it in this way
     again": one use, all back on a Long Rest (Q8)."""
-    from CharacterContent.Features.ClassFeatures.Paladin.PaladinFeatures import (
+    from character_content.features.class_features.paladin.paladin_features import (
         PaladinsSmite,
     )
     from combat.fight.resources import feature_lack

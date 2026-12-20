@@ -146,7 +146,7 @@ if __name__ == "__main__":
         dict_per_level[level][invocation_name] = invocation_data
 
     with open(
-        "CharacterContent/Invocations/Definitions.py", "w", encoding="utf-8"
+        "character_content/invocations/definitions.py", "w", encoding="utf-8"
     ) as f:
         for level in sorted(dict_per_level.keys()):
             f.write(f"class InvocationsLevel{level}(str, Enum):\n")

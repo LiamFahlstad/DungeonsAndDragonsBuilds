@@ -10,17 +10,17 @@ pip install beautifulsoup4 requests tqdm        # only for scrapers
 
 ---
 
-## 1. Character sheets: `RunCharacterCreator.py`
+## 1. Character sheets: `run_character_creator.py`
 
 ```bash
-python RunCharacterCreator.py                       # every build registered in BuildSelector
-python RunCharacterCreator.py --example             # every build in Builds/Examples/ instead
-python RunCharacterCreator.py --feature-tags --probability-tables
+python run_character_creator.py                       # every build registered in BuildSelector
+python run_character_creator.py --example             # every build in builds/examples/ instead
+python run_character_creator.py --feature-tags --probability-tables
 ```
 
 | Flag | Effect |
 |---|---|
-| `--example` | Build all of `Builds/Examples/` (auto-discovered) instead of the registered builds |
+| `--example` | Build all of `builds/examples/` (auto-discovered) instead of the registered builds |
 | `--feature-tags` | Show tag chips (action/bonus/reaction, duration, range, save DC, Damage/Heal/…) next to features. The Passive tag is always shown |
 | `--source-text` | Print the raw rules text instead of the improved descriptions |
 | `--probability-tables` | Add tables of success chances for save DCs, spell attacks and weapon attacks |
@@ -33,11 +33,11 @@ python RunCharacterCreator.py --feature-tags --probability-tables
 
 | Want to… | Do |
 |---|---|
-| Build a character in a GUI | `python RunCharacterCreatorUI.py` → **Preview code** / **Generate** writes `Builds/GeneratedBuilds/<Name>.py` |
-| Tweak an existing build in the GUI | `python RunCharacterCreatorUI.py --load-build Builds/Characters/<File>.py` (or the **Load build…** button) |
-| Write one by hand | Copy `Builds/Examples/_TEMPLATE.py` → `Builds/Characters/<Name>.py` and follow the TODOs |
-| Include it in `RunCharacterCreator.py` | Import the module and add `"<Name>": <Module>.<Class>` to `BuildSelector.builds()` |
-| Add an example build | Drop it in `Builds/Examples/`. `--example` picks it up automatically |
+| Build a character in a GUI | `python run_character_creator_ui.py` → **Preview code** / **Generate** writes `builds/generated_builds/<Name>.py` |
+| Tweak an existing build in the GUI | `python run_character_creator_ui.py --load-build builds/characters/<File>.py` (or the **Load build…** button) |
+| Write one by hand | Copy `builds/examples/_template.py` → `builds/characters/<Name>.py` and follow the TODOs |
+| Include it in `run_character_creator.py` | Import the module and add `"<Name>": <Module>.<Class>` to `BuildSelector.builds()` |
+| Add an example build | Drop it in `builds/examples/`. `--example` picks it up automatically |
 
 Notes: the GUI tabs are Basics / Level features / Equipment / Advanced. Multiclass builds aren't supported in the GUI yet.
 
@@ -46,22 +46,22 @@ Notes: the GUI tabs are Basics / Level features / Equipment / Advanced. Multicla
 ## 3. Party, item & monster sheets
 
 ```bash
-python RunBuildGroups.py                 # joint features/spells/items/weapons pages for the party
-python RunBuildGroups.py --level 4       # only features/spells gained at level 4
-python RunBuildGroups.py --level 4-6     # inclusive level range
-python RunItemSheets.py                  # every *_item_sheet() function in Builds/ItemSheets/
-python RunMonsterSheets.py Greypaw       # a printable sheet for every monster whose name holds "Greypaw"
-python RunMonsterSheets.py "Adult Red Dragon" Lich
-python RunMonsterSheets.py Wolf --exact  # only the monster called exactly "Wolf"
-python RunMonsterSheets.py "Goblin Warrior" --exact --count 3   # one sheet for three goblins
-python RunMonsterSheets.py --encounter goblin_warband_ambush     # a sheet per monster line of an encounter
+python run_build_groups.py                 # joint features/spells/items/weapons pages for the party
+python run_build_groups.py --level 4       # only features/spells gained at level 4
+python run_build_groups.py --level 4-6     # inclusive level range
+python run_item_sheets.py                  # every *_item_sheet() function in builds/item_sheets/
+python run_monster_sheets.py Greypaw       # a printable sheet for every monster whose name holds "Greypaw"
+python run_monster_sheets.py "Adult Red Dragon" Lich
+python run_monster_sheets.py Wolf --exact  # only the monster called exactly "Wolf"
+python run_monster_sheets.py "Goblin Warrior" --exact --count 3   # one sheet for three goblins
+python run_monster_sheets.py --encounter goblin_warband_ambush     # a sheet per monster line of an encounter
 ```
 
 | Script | Output |
 |---|---|
-| `RunBuildGroups.py` | `Output/BuildGroups/Players (not Obmar)[_levelN]/`. The group is hardcoded to Curse of the Lich's party minus Obmar |
-| `RunItemSheets.py` | `Output/ItemSheets/…`. To add a sheet, add a function ending in `_item_sheet` to a module in `Builds/ItemSheets/` |
-| `RunMonsterSheets.py` | `Output/MonsterSheets/<name>.html`, one per monster, official or homebrew (`<name>_x3.html` for a group); an encounter's in `Output/MonsterSheets/<encounter id>/`. A name matching more than 12 monsters is refused (be more specific, or `--exact`) |
+| `run_build_groups.py` | `Output/BuildGroups/Players (not Obmar)[_levelN]/`. The group is hardcoded to Curse of the Lich's party minus Obmar |
+| `run_item_sheets.py` | `Output/ItemSheets/…`. To add a sheet, add a function ending in `_item_sheet` to a module in `builds/item_sheets/` |
+| `run_monster_sheets.py` | `Output/MonsterSheets/<name>.html`, one per monster, official or homebrew (`<name>_x3.html` for a group); an encounter's in `Output/MonsterSheets/<encounter id>/`. A name matching more than 12 monsters is refused (be more specific, or `--exact`) |
 
 **Monster sheets** are laid out like the character sheets and made to be printed and marked during a fight: HP to fill in (with the Bloodied threshold), AC, Initiative and its score, Speed, CR with XP and Proficiency Bonus, Exhaustion (unless immune), Death Saves (only for a monster that makes them), Concentration (for a spellcaster), a Notes box, condition boxes (immunities struck through), ability tiles with saves, every skill, then its traits, actions, bonus actions, reactions and legendary actions, with a box per daily use, a box for a recharge and three for legendary actions per round. A monster that casts spells ends with a Spells section: a full spell card for each spell its abilities cast. A simple monster fits on one page.
 
@@ -69,7 +69,7 @@ python RunMonsterSheets.py --encounter goblin_warband_ambush     # a sheet per m
 
 ---
 
-## 4. Combat simulator: `RunCombatSimulator.py`
+## 4. Combat simulator: `run_combat_simulator.py`
 
 | Flag | Effect |
 |---|---|
@@ -91,13 +91,13 @@ python -m combat.tools.prepare_encounters --check          # check only
 **Common recipes** (`PL=combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json`)
 
 ```bash
-python RunCombatSimulator.py --scenario ashelm_church                          # no party tracking
-python RunCombatSimulator.py --scenario wrath_of_durmor --player-log $PL
-python RunCombatSimulator.py --scenario goblin_warband_ambush --difficulty
-python RunCombatSimulator.py --player-log $PL                                  # the party between encounters
-python RunCombatSimulator.py --player-log $PL --rest long
-python RunCombatSimulator.py --player-log combat/campaigns/time_loop_pr/PlayerLogs/main_party.json   # picks time_loop_pr
-python RunCombatSimulator.py --campaign time_loop_pr --player-log                                   # the same
+python run_combat_simulator.py --scenario ashelm_church                          # no party tracking
+python run_combat_simulator.py --scenario wrath_of_durmor --player-log $PL
+python run_combat_simulator.py --scenario goblin_warband_ambush --difficulty
+python run_combat_simulator.py --player-log $PL                                  # the party between encounters
+python run_combat_simulator.py --player-log $PL --rest long
+python run_combat_simulator.py --player-log combat/campaigns/time_loop_pr/PlayerLogs/main_party.json   # picks time_loop_pr
+python run_combat_simulator.py --campaign time_loop_pr --player-log                                   # the same
 ```
 
 Exact per-campaign commands: [CurseOfTheLich](combat/campaigns/curse_of_the_lich/CHEATSHEET.md), [TimeLoopPR](combat/campaigns/time_loop_pr/CHEATSHEET.md), [GrimsCastle](combat/campaigns/grims_castle/CHEATSHEET.md).
@@ -172,12 +172,12 @@ Hand-made monsters go in `combat/monsters/cr_<x>/monsters_homebrew.py`.
 
 | Command | Output |
 |---|---|
-| `python -m scrapers.dnd2024_spell_scraper` | `CharacterContent/Spells/spells_dnd2024.json` |
-| `python -m scrapers.dnd5e_spell_scraper` | `CharacterContent/Spells/spells_dnd5e.json` |
-| `python -m scrapers.aidedd_spell_scraper` | `CharacterContent/Spells/spells_aidedd.json` (for names already in the two files above) |
-| `python -m CharacterContent.Spells.SpellClassConverter --name <spell>` (or `--described`, `--level N`, `--all`; `--dry-run`) | Turns spells' JSON into classes in `CharacterContent/Spells/SpellClasses/`, which the factory then uses; checks each against its JSON. Every spell is a class: this is for a spell scraped since. Skips spells that have a class |
-| `python -m CharacterContent.Spells.SpellClassConverter --drift` | **Run after any spell re-scrape.** Lists spell classes whose scraped record changed since they were converted, and how their rules now differ; merge by hand, then `--accept <spell>` (repeatable) re-stamps the class |
-| `python presentation/spell_compendium.py` | `CharacterContent/Spells/AllSpells.html` (every spell, grouped by level) |
+| `python -m scrapers.dnd2024_spell_scraper` | `character_content/spells/spells_dnd2024.json` |
+| `python -m scrapers.dnd5e_spell_scraper` | `character_content/spells/spells_dnd5e.json` |
+| `python -m scrapers.aidedd_spell_scraper` | `character_content/spells/spells_aidedd.json` (for names already in the two files above) |
+| `python -m character_content.spells.spell_class_converter --name <spell>` (or `--described`, `--level N`, `--all`; `--dry-run`) | Turns spells' JSON into classes in `character_content/spells/spell_classes/`, which the factory then uses; checks each against its JSON. Every spell is a class: this is for a spell scraped since. Skips spells that have a class |
+| `python -m character_content.spells.spell_class_converter --drift` | **Run after any spell re-scrape.** Lists spell classes whose scraped record changed since they were converted, and how their rules now differ; merge by hand, then `--accept <spell>` (repeatable) re-stamps the class |
+| `python presentation/spell_compendium.py` | `character_content/spells/AllSpells.html` (every spell, grouped by level) |
 
 **Source texts & handouts**
 
@@ -187,9 +187,9 @@ Hand-made monsters go in `combat/monsters/cr_<x>/monsters_homebrew.py`.
 | `python -m scrapers.wikidot_subclass_scraper_2014 [class:slug …]` | `SourceTexts/SubclassTexts2014/` (e.g. `druid:spores`) |
 | `python -m scrapers.fetch_subclass_roster_2014` | Fetches every subclass listed in `scrapers/subclasses2014.txt` into `SourceTexts/SubclassTexts2014/` |
 | `python -m scrapers.wikidot_class_scraper [class:main …]` | `SourceTexts/ClassTexts/` |
-| `python -m scrapers.invocation_scrapers` | Regenerates `CharacterContent/Invocations/Definitions.py` |
+| `python -m scrapers.invocation_scrapers` | Regenerates `character_content/invocations/definitions.py` |
 | `python -m scrapers.generate_class_handouts` | `Output/ClassHandouts/index.html` + one page per 2024 class |
-| `cd CharacterContent && python Features/FeatureGeneration/GenerateFeatures.py` | Turns `Input.txt` ("Level N: Name" + text) into Feature class stubs in `Output.py` |
+| `cd character_content && python features/feature_generation/generate_features.py` | Turns `Input.txt` ("Level N: Name" + text) into Feature class stubs in `Output.py` |
 
 ---
 
@@ -199,8 +199,8 @@ Hand-made monsters go in `combat/monsters/cr_<x>/monsters_homebrew.py`.
 |---|---|
 | `python -m combat.encounters.difficulty` | Sample 2024 difficulty calculation plus sanity checks |
 | `python -m utils.damage_calculator` | `damage_report.txt`: hit and damage odds for one attack profile |
-| `python -m CharacterContent.Spells.SpellFactory.Factory` | One spell's merged description ("Fireball") |
-| `python -m CharacterContent.Invocations.InvocationFactory` | One invocation's description |
+| `python -m character_content.spells.spell_factory.factory` | One spell's merged description ("Fireball") |
+| `python -m character_content.invocations.invocation_factory` | One invocation's description |
 
 ---
 
@@ -227,12 +227,12 @@ SNAPSHOT_DUMP_DIR=/some/dir ./run_tests.sh tests/presentation/test_build_snapsho
 |---|---|
 | `Output/<build>/` | Character sheets (`character.html`, features/, spells, items) |
 | `Output/BuildGroups/`, `Output/ItemSheets/`, `Output/ClassHandouts/` | Party, item and handout pages |
-| `Output/MonsterSheets/` | Printable monster sheets (`RunMonsterSheets.py`) |
+| `Output/MonsterSheets/` | Printable monster sheets (`run_monster_sheets.py`) |
 | `combat/campaigns/<C>/PlayerLogs/` | `main_party.json`, where the party has been (plus older `*_long_rest_<timestamp>.json` archives). Local, git-ignored |
 | `combat/campaigns/<C>/encounters.py` | The campaign's party and encounters ([format](combat/campaigns/ENCOUNTERS.md)) |
 | `combat/campaigns/<C>/CombatLogs/` | One log per encounter (`{}` until it's opened), with every event of its fight. Local, git-ignored, like the `*_restarted_*` backups |
 | `combat/campaigns/<C>/player_statistics_report.html` | The campaign's player statistics report (git-ignored, like all `*.html`) |
-| `Builds/GeneratedBuilds/` | Build files from the Character Creator GUI |
+| `builds/generated_builds/` | Build files from the Character Creator GUI |
 | `Guides/` | Static player guides (`ChoosingYourSpecies.html`, `ChoosingYourSubclass.html`), open directly |
 | `tests/snapshots/` | Golden build stats and sheet hashes |
 

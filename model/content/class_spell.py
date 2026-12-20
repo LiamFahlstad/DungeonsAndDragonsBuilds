@@ -28,7 +28,7 @@ What has a fixed set of values is an enum (the school, the classes), and
 the casting time, range, components and duration are the dataclasses of
 spell_fields.py, which write the card's text back in the 2024 wording.
 
-CharacterContent/Spells/SpellClassConverter.py writes such a class from a
+character_content/spells/spell_class_converter.py writes such a class from a
 spell's scraped JSON record; from then on the class is the spell's one
 source, edited by hand.
 """
@@ -121,7 +121,7 @@ class UnknownSpell(LookupError):
 SpellCatalog = Callable[[], dict[str, type["ClassSpell"]]]
 
 # Reads every spell class by its spell's name. The classes are content
-# (CharacterContent/Spells/SpellClasses), which Model may not import, so
+# (character_content/spells/spell_classes), which Model may not import, so
 # content installs the catalog when it loads (install_catalog()).
 _catalog: Optional[SpellCatalog] = None
 
@@ -138,8 +138,8 @@ def _by_name() -> dict[str, type["ClassSpell"]]:
     if _catalog is None:
         raise RuntimeError(
             "No spell catalog is installed: import "
-            "CharacterContent.Spells.SpellFactory, which installs the spell "
-            "classes of CharacterContent/Spells/SpellClasses"
+            "character_content.spells.spell_factory, which installs the spell "
+            "classes of character_content/spells/spell_classes"
         )
     return _catalog()
 
@@ -157,7 +157,7 @@ class ClassSpell(Spell):
     converted_from: ClassVar[Optional[RecordStamp]] = None
 
     # -- Finding a spell's class -------------------------------------------
-    # In code, import the class itself (from CharacterContent.Spells.
+    # In code, import the class itself (from character_content.spells.
     # SpellClasses import Fireball). These are for a name that is text: a
     # build's grant, the UI, a saved fight.
 

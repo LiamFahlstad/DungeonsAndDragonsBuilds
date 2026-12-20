@@ -1,8 +1,8 @@
 """
-Improved spell descriptions (CharacterContent/Spells/IMPROVED_DESCRIPTIONS.md):
+Improved spell descriptions (character_content/spells/IMPROVED_DESCRIPTIONS.md):
 the same rules as a spell's source text, as FeatureText blocks, in a spell's
-class (CharacterContent/Spells/SpellClasses). Shown on the card instead of the source;
-RunCharacterCreator.py --source-text prints the source instead.
+class (character_content/spells/spell_classes). Shown on the card instead of the source;
+run_character_creator.py --source-text prints the source instead.
 """
 
 import io
@@ -10,8 +10,8 @@ import json
 
 import pytest
 
-from CharacterContent.Spells.SpellFactory import SpellFactory
-from CharacterContent.Spells.SpellFactory.DataSpell import DataSpell
+from character_content.spells.spell_factory import SpellFactory
+from character_content.spells.spell_factory.data_spell import DataSpell
 from model.content.spell import UPCAST_OPTION_NAMES
 from model.content.feature_text import Facts, Option
 from presentation.feature_cards import improved_description_to_html
@@ -57,7 +57,7 @@ class TestEveryImprovedDescription:
         # source's is missing); it never paraphrases or adds flavor. Its
         # first letter may be capitalized and a period added, nothing more.
         source = spell.description or _source(
-            "CharacterContent/Spells/spells_aidedd.json"
+            "character_content/spells/spells_aidedd.json"
         ).get(spell.name, {}).get("description", "")
         source = source.replace("�", "'").replace("’", "'").replace("‘", "'")
         blocks = spell.improved_description

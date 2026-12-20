@@ -26,8 +26,8 @@ Putting a `tests/` folder inside each code folder (`combat/arena/tests/`) was
 considered and rejected (Decision 1):
 
 1. **The Character Creator would import the tests as content.**
-   `Builds/CharacterCreator/Registry.py` (about line 537) imports every `.py`
-   under `CharacterContent/Features/` and maps every class in it by name.
+   `builds/character_creator/registry.py` (about line 537) imports every `.py`
+   under `character_content/features/` and maps every class in it by name.
    `tests/test_improved_descriptions_render.py` walks the same folder.
 2. **The shared helpers need one home.** 83 test files import
    `tests/_combat_ui.py`, 43 import `tests/_snapshot_helpers.py`, and the
@@ -36,8 +36,8 @@ considered and rejected (Decision 1):
    skill scripts, the combat UI tests that drive fight, map and UI together.
    They would need a top-level `tests/` anyway, so there would be two layouts.
 4. **The code folders would get noisier**: 200 more files in greps and in
-   the folders agents scan, and a `Builds/tests/` beside the existing
-   `Builds/Tests/` (which holds test *characters*, not tests).
+   the folders agents scan, and a `builds/tests/` beside the existing
+   `builds/test_characters/` (which holds test *characters*, not tests).
 
 ## The layout
 
@@ -49,12 +49,12 @@ tests/
   core/              core/
   model/             model/
   content/
-    features/        CharacterContent/Features, Classes
-    spells/          CharacterContent/Spells, summons
-    items/           CharacterContent/Items
-    species/         CharacterContent/Species
-  builds/            Builds/: every build, the builder
-  creator/           Builds/CharacterCreator/
+    features/        character_content/features, Classes
+    spells/          character_content/spells, summons
+    items/           character_content/items
+    species/         character_content/species
+  builds/            builds/: every build, the builder
+  creator/           builds/character_creator/
   presentation/      presentation/: sheets, cards, monster sheet
   combat/
     arena/           combat/arena/
@@ -535,7 +535,7 @@ Commit Step 2 apart from Step 3, so the move commit shows only renames.
    (`now_rows`, `later_steps`, `extension_rows`, `items`, the feature, spell and
    monster `combat_effects` tests), which is `combat/fight/picker/`.
    `test_picker_rows.py` moved there from `combat/fight/` (35 files left).
-7. **Renaming `Builds/Tests/` (7 test characters) to `Builds/TestCharacters/`
+7. **Renaming `builds/test_characters/` (7 test characters) to `builds/TestCharacters/`
    is its own change, after this plan** (2026-12-19). It changes build
    imports, the build registry and `pytest.ini`'s `norecursedirs`, code
    outside `tests/`.

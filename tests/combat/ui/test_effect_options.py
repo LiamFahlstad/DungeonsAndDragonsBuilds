@@ -12,13 +12,13 @@ import pytest
 from core.definitions import Ability
 from model.creatures.monster_abilities import MonsterAbility
 
-from Builds.Characters.Y2024_Barbarian_Berserker_YmiraSkullcrusher import (
+from builds.characters.y2024_barbarian_berserker_ymira_skullcrusher import (
     Y2024BarbarianBerserkerYmiraSkullcrusherCharacterBuilder as Ymira,
 )
-from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
+from builds.characters.y2024_paladin_devotion_edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
-from CharacterContent.Spells.SpellFactory import DataSpell, SpellFactory
+from character_content.spells.spell_factory import DataSpell, SpellFactory
 from combat.fight.picker.effect_options import (
     ALL_SPELLS,
     FEATURES,

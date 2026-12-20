@@ -6,14 +6,16 @@ sheet names its subclasses.
 import pytest
 
 from model.character import Character
-from Builds.Tests.MulticlassTest import MulticlassTestCharacterBuilder
-from Builds.Tests.SpellSlotTestPaladin4Wizard3 import (
+from builds.test_characters.multiclass_test import MulticlassTestCharacterBuilder
+from builds.test_characters.spell_slot_test_paladin4_wizard3 import (
     SpellSlotTestPaladin4Wizard3CharacterBuilder,
 )
-from Builds.Tests.SpellSlotTestWizard3Warlock3 import (
+from builds.test_characters.spell_slot_test_wizard3_warlock3 import (
     SpellSlotTestWizard3Warlock3CharacterBuilder,
 )
-from Builds.Tests.SpellSlotTestWizard5 import SpellSlotTestWizard5CharacterBuilder
+from builds.test_characters.spell_slot_test_wizard5 import (
+    SpellSlotTestWizard5CharacterBuilder,
+)
 from core.definitions import Ability, CharacterClass
 from model.class_levels import ClassLevels
 from presentation.character_sheet_writers import get_output_folder

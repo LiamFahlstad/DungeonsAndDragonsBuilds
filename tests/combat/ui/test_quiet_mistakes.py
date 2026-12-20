@@ -8,7 +8,7 @@ from combat.definitions import ActionCost
 from model.creatures.combatants import DamageTypeEntry
 from PyQt6.QtWidgets import QDialog, QMessageBox, QPushButton
 
-from CharacterContent.Spells.SpellFactory import SpellFactory
+from character_content.spells.spell_factory import SpellFactory
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
 from combat.fight.picker.costs import SlotChoice, spell_slot_choices
 from core.definitions import DamageType

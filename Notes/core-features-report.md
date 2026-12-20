@@ -7,7 +7,7 @@ class/subclass feature hooks into, upgrades, or draws resources from. This is th
 Riders (`Rage → Frenzy`, `BardicInspiration → CuttingWords`, etc.) are intentionally excluded unless
 a rider is itself later extended by something else, in which case it also gets its own row.
 
-Compiled by grepping every `.extend_feature(...)` call site across `CharacterContent/Classes/`
+Compiled by grepping every `.extend_feature(...)` call site across `character_content/classes/`
 (base classes + `SubClasses2014/` + `SubClasses2024/`), cross-referenced against
 `Notes/feature-extension-audit.md`, then verifying each feature's limited-use numbers against the
 raw rules text in `SourceTexts/ClassTexts/` and `SourceTexts/SubclassTexts2014|2024/`.

@@ -18,10 +18,10 @@ import pytest
 from model.creatures.monster_abilities import MonsterAbility
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-from Builds.Characters.Y2024_Bard_Valor_Clover import (
+from builds.characters.y2024_bard_valor_clover import (
     Y2024BardValorCloverCharacterBuilder as Clover,
 )
-from Builds.Characters.Y2024_Cleric_Light_GabrielGreybeard import (
+from builds.characters.y2024_cleric_light_gabriel_greybeard import (
     Y2024ClericLightGabrielGreybeardCharacterBuilder as Gabriel,
 )
 from combat.fight.attack_rolls import parse_attack_roll

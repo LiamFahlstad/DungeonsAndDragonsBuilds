@@ -1,6 +1,6 @@
 # D&D 5e Character Sheet Builder - Core Build Engine Dependencies
 # This file lists third-party packages required to run the build engine
-# (generating character sheets from Builds/ scripts) and the combat simulator.
+# (generating character sheets from builds/ scripts) and the combat simulator.
 #
 # The following are NOT included (used elsewhere but not for core builds):
 # - beautifulsoup4, requests: Only for scrapers/ and combat/tools/scrape_monsters.py
@@ -9,7 +9,7 @@
 attrs>=24.0.0
 
 # Combat Simulator Dependencies
-# Required to run RunCombatSimulator.py and the PyQt6-based combat UI (combat/combat_ui_qt/)
+# Required to run run_combat_simulator.py and the PyQt6-based combat UI (combat/combat_ui_qt/)
 PyQt6>=6.0.0
 
 # Testing

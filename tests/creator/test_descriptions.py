@@ -1,5 +1,5 @@
 """The text the Character Creator shows under a picked feat, item, weapon or
-fighting style (Builds/CharacterCreator/Ui.py, _describe_instance;
+fighting style (builds/character_creator/ui.py, _describe_instance;
 Notes/getattr-cleanup-plan.md Phase 5): one typed branch per kind, each
 described against a character with nothing chosen yet."""
 
@@ -7,19 +7,21 @@ import os
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from Builds.CharacterCreator.Ui import _describe_instance  # noqa: E402
-from CharacterContent.Features.ClassFeatures.Barbarian.BarbarianFeatures import (  # noqa: E402
+from builds.character_creator.ui import _describe_instance  # noqa: E402
+from character_content.features.class_features.barbarian.barbarian_features import (  # noqa: E402
     Rage,
 )
-from CharacterContent.Features.CombatFeatures.FightingStyles import (
+from character_content.features.combat_features.fighting_styles import (
     Archery,
 )  # noqa: E402
-from CharacterContent.Features.SubClassFeatures2014.Paladin.PaladinWatchersFeatures import (  # noqa: E402
+from character_content.features.subclass_features_2014.paladin.paladin_watchers_features import (  # noqa: E402
     WatchersWill,
 )
-from CharacterContent.Items.Weapons.Magic import Bloodletter  # noqa: E402
-from CharacterContent.Items.Weapons.MartialMelee import Longsword  # noqa: E402
-from CharacterContent.ToolProficiencies.Proficiencies import ThievesTools  # noqa: E402
+from character_content.items.weapons.magic import Bloodletter  # noqa: E402
+from character_content.items.weapons.martial_melee import Longsword  # noqa: E402
+from character_content.tool_proficiencies.proficiencies import (
+    ThievesTools,
+)  # noqa: E402
 
 
 def test_a_feature_that_reads_its_character_is_described():

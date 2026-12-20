@@ -21,7 +21,7 @@ from dataclasses import replace
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-from CharacterContent.Spells.SpellFactory import SpellFactory
+from character_content.spells.spell_factory import SpellFactory
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
 from combat.effects.active_effects import find_effect, repeat_saves
 from combat.fight.picker.spell_rows import spell_options
@@ -257,7 +257,7 @@ def test_sleep_cast_from_the_dialog_keeps_its_one_save(tmp_path, monkeypatch):
     from PyQt6.QtCore import Qt
     from PyQt6.QtWidgets import QCheckBox, QPushButton, QTreeWidget
 
-    from Builds.Characters.Y2024_Rogue_ArcaneTrickster_ThumSchtock import (
+    from builds.characters.y2024_rogue_arcane_trickster_thum_schtock import (
         Y2024RogueArcaneTricksterThumSchtockCharacterBuilder as Thum,
     )
     from tests._combat_ui import open_dialog

@@ -14,9 +14,9 @@ You find things in this D&D 5e (2024 rules) repo and say exactly where they are.
 
 1. **Grep first, then read only the lines you need.** Search the name in the spellings the code uses (`ShieldOfFaith`, `shield_of_faith`, `"Shield of Faith"`). Then open the hit with `offset`/`limit` for context instead of reading whole files.
 2. **Know where things live:**
-   - Features, feats, species and class or subclass content: `CharacterContent/` and `model/`.
-   - Spells: `CharacterContent/Spells/SpellClasses/`, one class per spell.
-   - Builds: `Builds/`.
+   - Features, feats, species and class or subclass content: `character_content/` and `model/`.
+   - Spells: `character_content/spells/spell_classes/`, one class per spell.
+   - Builds: `builds/`.
    - Combat simulator: `combat/` (UI in `combat/combat_ui_qt/`, monsters in `combat/monsters/cr_*/`).
    - Rules constants: `core/rules`.
    - Tests: `tests/`.

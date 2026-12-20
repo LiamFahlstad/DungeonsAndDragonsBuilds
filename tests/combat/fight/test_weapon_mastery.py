@@ -42,22 +42,22 @@ from dataclasses import replace
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-from Builds.Characters.Y2024_Artificer_Cartographer_ObmarStalskagg import (
+from builds.characters.y2024_artificer_cartographer_obmar_stalskagg import (
     Y2024ArtificerCartographerObmarStalskaggCharacterBuilder as Obmar,
 )
-from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
+from builds.characters.y2024_paladin_devotion_edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
-from Builds.Characters.Y2024_Ranger_Drakewarden_Hanna import (
+from builds.characters.y2024_ranger_drakewarden_hanna import (
     Y2024RangerDrakewardenHannaCharacterBuilder as Hanna,
 )
-from Builds.Characters.Y2024_Rogue_ArcaneTrickster_ThumSchtock import (
+from builds.characters.y2024_rogue_arcane_trickster_thum_schtock import (
     Y2024RogueArcaneTricksterThumSchtockCharacterBuilder as Thum,
 )
-from CharacterContent.Items import Weapons
-from CharacterContent.Items.Weapons.Magic import HalflingssTrick
-from CharacterContent.Spells.SpellClasses.Cantrips import ViciousMockery
-from CharacterContent.Spells.SpellClasses.Level1 import GuidingBolt
+from character_content.items import weapons
+from character_content.items.weapons.magic import HalflingssTrick
+from character_content.spells.spell_classes.cantrips import ViciousMockery
+from character_content.spells.spell_classes.level1 import GuidingBolt
 from combat.fight.attack_rolls import parse_attack_roll
 from combat.fight.picked import picked_effect as _picked_effect
 from combat.fight.monster_actions import parse_action
@@ -134,7 +134,7 @@ def _effect(weapon, sheet) -> CombatEffect:
 
 
 def test_topple_is_a_constitution_save_or_prone(edmund_sheet):
-    effect = _effect(Weapons.Battleaxe(), edmund_sheet)
+    effect = _effect(weapons.Battleaxe(), edmund_sheet)
     assert effect == CombatEffect(
         name="Battleaxe: Topple",
         roll=EffectRoll.SAVE,
@@ -147,7 +147,7 @@ def test_topple_is_a_constitution_save_or_prone(edmund_sheet):
 
 
 def test_sap_and_vex_are_badges_for_one_attack_roll(edmund_sheet):
-    sap = _effect(Weapons.Longsword(), edmund_sheet)
+    sap = _effect(weapons.Longsword(), edmund_sheet)
     assert sap.trigger == CombatTrigger(
         TriggerEvent.HIT, optional=False, after="Longsword"
     )
@@ -160,7 +160,7 @@ def test_sap_and_vex_are_badges_for_one_attack_roll(edmund_sheet):
             ),
         ),
     )
-    vex = _effect(Weapons.Handaxe(), edmund_sheet)
+    vex = _effect(weapons.Handaxe(), edmund_sheet)
     # "and deal damage to the creature"
     assert vex.trigger == CombatTrigger(
         TriggerEvent.HIT, optional=False, after="Handaxe", needs_damage=True
@@ -175,21 +175,21 @@ def test_sap_and_vex_are_badges_for_one_attack_roll(edmund_sheet):
 
 
 def test_slow_graze_push_and_cleave(edmund_sheet):
-    slow = _effect(Weapons.Longbow(), edmund_sheet)
+    slow = _effect(weapons.Longbow(), edmund_sheet)
     assert slow.conditions[0].modifiers == (Speed(bonus=-10),)
     assert slow.conditions[0].until == (TurnEdge.START, TurnOf.SOURCE)
     assert slow.trigger == CombatTrigger(
         TriggerEvent.HIT, after="Longbow", needs_damage=True
     )
-    graze = _effect(Weapons.Greatsword(), edmund_sheet)
+    graze = _effect(weapons.Greatsword(), edmund_sheet)
     assert graze.damage == (CombatDamage("4", DamageType.SLASHING),)
     assert graze.trigger == CombatTrigger(TriggerEvent.MISS, after="Greatsword")
-    push = _effect(Weapons.Warhammer(), edmund_sheet)
+    push = _effect(weapons.Warhammer(), edmund_sheet)
     assert push.trigger == CombatTrigger(
         TriggerEvent.HIT, after="Warhammer", largest_target=CreatureSize.LARGE
     )
     assert push.conditions == () and push.damage == ()
-    cleave = _effect(Weapons.Greataxe(), edmund_sheet)
+    cleave = _effect(weapons.Greataxe(), edmund_sheet)
     assert cleave.roll is EffectRoll.ATTACK
     assert cleave.attack_bonus == 6
     assert cleave.damage == (CombatDamage("1d12", DamageType.SLASHING),)  # no +4
@@ -197,21 +197,21 @@ def test_slow_graze_push_and_cleave(edmund_sheet):
         TriggerEvent.HIT, after="Greataxe", once_per_turn=True, aim=TriggerAim.ANOTHER
     )
     # Nick changes when an attack is made: a note on the weapon, no row.
-    assert mastery_effects(Weapons.Dagger(), edmund_sheet) == []
-    assert mastery_note(Weapons.Dagger()).startswith("Nick:")
-    assert mastery_note(Weapons.Longsword()) == ""
+    assert mastery_effects(weapons.Dagger(), edmund_sheet) == []
+    assert mastery_note(weapons.Dagger()).startswith("Nick:")
+    assert mastery_note(weapons.Longsword()) == ""
     assert set(MASTERY_RULES) == set(WeaponMastery)
 
 
 def test_graze_with_no_modifier_above_0_deals_nothing(edmund_sheet, monkeypatch):
-    sword = Weapons.Greatsword()
+    sword = weapons.Greatsword()
     monkeypatch.setattr(sword, "attack_ability_modifier", lambda sheet: 0)
     assert mastery_effects(sword, edmund_sheet) == []
 
 
 def test_a_magic_weapon_is_mastered_with_its_kind():
-    assert HalflingssTrick().has_mastery([Weapons.Shortsword()])
-    assert not Weapons.Shortsword().has_mastery([Weapons.Scimitar()])
+    assert HalflingssTrick().has_mastery([weapons.Shortsword()])
+    assert not weapons.Shortsword().has_mastery([weapons.Scimitar()])
 
 
 def test_guiding_bolt_and_vicious_mockery_are_badges_for_one_roll():
@@ -465,7 +465,7 @@ def _master(char, weapon):
 def test_topple_knocks_the_ogre_prone_on_a_failed_save(fight, monkeypatch):
     ui, party, ogres, _, answers = fight
     edmund, ogre = party["Edmund"], ogres[0]
-    _master(edmund, Weapons.Battleaxe())
+    _master(edmund, weapons.Battleaxe())
     monkeypatch.setattr(random, "randint", lambda low, high: 5 if high == 20 else 1)
     _attack_with(ui, edmund, "Battleaxe", ogre)
     assert answers.asked == [
@@ -478,7 +478,7 @@ def test_topple_knocks_the_ogre_prone_on_a_failed_save(fight, monkeypatch):
 def test_graze_deals_the_modifier_on_a_miss(fight):
     ui, party, ogres, _, answers = fight
     edmund, ogre = party["Edmund"], ogres[0]
-    _master(edmund, Weapons.Greatsword())
+    _master(edmund, weapons.Greatsword())
     hp = ogre["hp"]
     _attack_with(ui, edmund, "Greatsword", ogre, roll="2")
     assert answers.asked == [
@@ -490,7 +490,7 @@ def test_graze_deals_the_modifier_on_a_miss(fight):
 def test_cleave_attacks_another_creature_once_per_turn(fight, monkeypatch):
     ui, party, ogres, _, answers = fight
     edmund, first, second = party["Edmund"], ogres[0], ogres[1]
-    _master(edmund, Weapons.Greataxe())
+    _master(edmund, weapons.Greataxe())
     monkeypatch.setattr(random, "randint", lambda low, high: 15 if high == 20 else 6)
     hp = second["hp"]
     answers.aim = "Ogre"  # the other Ogre, near the first

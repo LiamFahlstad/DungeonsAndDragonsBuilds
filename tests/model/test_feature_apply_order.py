@@ -20,16 +20,16 @@ import random
 
 import pytest
 
-from CharacterContent.Features.CharacterFeats import GeneralFeats
-from CharacterContent.Features.ClassFeatures.Bard import BardFeatures
-from CharacterContent.Features.ClassFeatures.Barbarian import BarbarianFeatures
-from CharacterContent.Features.ClassFeatures.Cleric import ClericFeatures
-from CharacterContent.Features.ClassFeatures.Druid import DruidFeatures
-from CharacterContent.Features.ClassFeatures.Monk import MonkFeatures
-from CharacterContent.Features.SubClassFeatures.Monk import MonkShadowFeatures
-from CharacterContent.Features.ClassFeatures.Paladin import PaladinFeatures
-from CharacterContent.Features.ClassFeatures.SpellSlots import CasterType, SpellSlots
-from CharacterContent.Features.CombatFeatures.FightingStyles import Defense
+from character_content.features.character_feats import general_feats
+from character_content.features.class_features.bard import bard_features
+from character_content.features.class_features.barbarian import barbarian_features
+from character_content.features.class_features.cleric import cleric_features
+from character_content.features.class_features.druid import druid_features
+from character_content.features.class_features.monk import monk_features
+from character_content.features.subclass_features.monk import monk_shadow_features
+from character_content.features.class_features.paladin import paladin_features
+from character_content.features.class_features.spell_slots import CasterType, SpellSlots
+from character_content.features.combat_features.fighting_styles import Defense
 from model.content.feature import Feature
 from model.content.improvements import (
     AbilityScoreBonus,
@@ -44,18 +44,22 @@ from model.content.improvements import (
     SkillRollCondition,
     SkillToAbilityOverride,
 )
-from CharacterContent.Features.SubClassFeatures.Cleric import ClericKnowledgeFeatures
-from CharacterContent.Features.SubClassFeatures.Ranger import (
-    RangerGloomStalkerFeatures,
-    RangerHollowWardenFeatures,
+from character_content.features.subclass_features.cleric import (
+    cleric_knowledge_features,
 )
-from CharacterContent.Features.SubClassFeatures2014.Cleric import ClericForgeFeatures
-from CharacterContent.Features.SubClassFeatures2014.Rogue import (
-    RogueSwashbucklerFeatures,
+from character_content.features.subclass_features.ranger import (
+    ranger_gloom_stalker_features,
+    ranger_hollow_warden_features,
 )
-from CharacterContent.Items import Armor, Weapons
-from CharacterContent.Items.Weapons import WeaponProficiency
-from CharacterContent.Items.Items.Wondrous import BracersOfArchery, GauntletsOfStrength
+from character_content.features.subclass_features_2014.cleric import (
+    cleric_forge_features,
+)
+from character_content.features.subclass_features_2014.rogue import (
+    rogue_swashbuckler_features,
+)
+from character_content.items import armor, weapons
+from character_content.items.weapons import WeaponProficiency
+from character_content.items.items.wondrous import BracersOfArchery, GauntletsOfStrength
 from core.definitions import (
     Ability,
     ArmorType,
@@ -65,12 +69,12 @@ from core.definitions import (
     Sense,
     Skill,
 )
-from RunCharacterCreator import BuildSelector, ExampleSelector
+from run_character_creator import BuildSelector, ExampleSelector
 from model.content.effect import Effect
 from model.ledger.ledger_writer import LedgerWriter
 from tests._grants import grant
 from model.character import Character
-from CharacterContent.Spells import SpellClasses as Spells
+from character_content.spells import spell_classes as Spells
 from tests._paths import REPO_ROOT
 
 
@@ -89,7 +93,7 @@ class TestModifierBonusesTrackLaterScoreIncreases:
     def test_primal_order_magician(self, make_sources):
         sources = make_sources(wisdom=16)  # +3
         sources.add_effect(
-            DruidFeatures.PrimalOrder(DruidFeatures.PrimalOrderType.MAGICIAN)
+            druid_features.PrimalOrder(druid_features.PrimalOrderType.MAGICIAN)
         )
         sources.add_effect(
             AbilityScoreBonus([(Ability.WISDOM, 4)], total=4)
@@ -103,14 +107,14 @@ class TestModifierBonusesTrackLaterScoreIncreases:
     def test_primal_order_warden_grants_no_skill_bonus(self, make_sources):
         sources = make_sources(wisdom=16)
         sources.add_effect(
-            DruidFeatures.PrimalOrder(DruidFeatures.PrimalOrderType.WARDEN)
+            druid_features.PrimalOrder(druid_features.PrimalOrderType.WARDEN)
         )
         character = Character(sources)
         assert character.get_skill_bonus(Skill.ARCANA) == 0
 
     def test_thaumaturge(self, make_sources):
         sources = make_sources(wisdom=14)  # +2
-        feature = ClericFeatures.DivineOrderThaumaturge(extra_cantrip=Spells.Guidance)
+        feature = cleric_features.DivineOrderThaumaturge(extra_cantrip=Spells.Guidance)
         sources.add_effect(feature)
         sources.add_effect(
             AbilityScoreBonus([(Ability.WISDOM, 4)], total=4)
@@ -121,14 +125,14 @@ class TestModifierBonusesTrackLaterScoreIncreases:
 
     def test_modifier_bonus_keeps_minimum_of_one(self, make_sources):
         sources = make_sources(wisdom=8)  # -1
-        feature = ClericFeatures.DivineOrderThaumaturge(extra_cantrip=Spells.Guidance)
+        feature = cleric_features.DivineOrderThaumaturge(extra_cantrip=Spells.Guidance)
         sources.add_effect(feature)
         character = Character(sources)
         assert character.get_skill_bonus(Skill.RELIGION) == 1
 
     def test_aura_of_protection(self, make_sources):
         sources = make_sources(charisma=14)  # +2
-        sources.add_effect(PaladinFeatures.AuraOfProtection())
+        sources.add_effect(paladin_features.AuraOfProtection())
         sources.add_effect(
             AbilityScoreBonus([(Ability.CHARISMA, 4)], total=4)
         )  # 18 -> +4
@@ -139,7 +143,7 @@ class TestModifierBonusesTrackLaterScoreIncreases:
 
     def test_hungering_might(self, make_sources):
         sources = make_sources(wisdom=12)  # +1
-        sources.add_effect(RangerHollowWardenFeatures.HungeringMight())
+        sources.add_effect(ranger_hollow_warden_features.HungeringMight())
         sources.add_effect(
             AbilityScoreBonus([(Ability.WISDOM, 6)], total=6)
         )  # 18 -> +4
@@ -149,7 +153,7 @@ class TestModifierBonusesTrackLaterScoreIncreases:
 
     def test_dread_ambusher(self, make_sources):
         sources = make_sources(wisdom=16)  # +3
-        sources.add_effect(RangerGloomStalkerFeatures.DreadAmbusher())
+        sources.add_effect(ranger_gloom_stalker_features.DreadAmbusher())
         sources.add_effect(
             AbilityScoreBonus([(Ability.WISDOM, 2)], total=2)
         )  # 18 -> +4
@@ -158,7 +162,7 @@ class TestModifierBonusesTrackLaterScoreIncreases:
 
     def test_rakish_audacity(self, make_sources):
         sources = make_sources(charisma=16)  # +3
-        sources.add_effect(RogueSwashbucklerFeatures.RakishAudacity())
+        sources.add_effect(rogue_swashbuckler_features.RakishAudacity())
         sources.add_effect(
             AbilityScoreBonus([(Ability.CHARISMA, 4)], total=4)
         )  # 20 -> +5
@@ -170,7 +174,7 @@ class TestJackOfAllTrades:
     def test_proficiency_granted_later_switches_bonus_off(self, make_sources):
         # Bard 5: proficiency bonus +3, Jack of All Trades adds 3 // 2 = 1.
         sources = make_sources(levels={CharacterClass.BARD: 5})
-        sources.add_effect(BardFeatures.JackOfAllTrades())
+        sources.add_effect(bard_features.JackOfAllTrades())
         character = Character(sources)
         assert character.get_skill_modifier(Skill.STEALTH) == 1
 
@@ -183,7 +187,7 @@ class TestJackOfAllTrades:
 
     def test_unproficient_skills_list_the_source(self, make_sources):
         sources = make_sources(levels={CharacterClass.BARD: 5})
-        sources.add_effect(BardFeatures.JackOfAllTrades())
+        sources.add_effect(bard_features.JackOfAllTrades())
         character = Character(sources)
         assert _source_bonus(character, Skill.ARCANA, "Jack of All Trades") == [1]
 
@@ -291,15 +295,15 @@ class TestPreviouslyChronologicalEffects:
         # Champion's +4 "to a maximum of 25" gives 24 - also when the capstone
         # applies first (it used to reach 23 and waste the ASI).
         effects = [
-            GeneralFeats.AbilityScoreImprovement([(Ability.STRENGTH, 2)]),
-            BarbarianFeatures.PrimalChampion(),
+            general_feats.AbilityScoreImprovement([(Ability.STRENGTH, 2)]),
+            barbarian_features.PrimalChampion(),
         ]
         for character in _in_every_order(make_sources, effects, strength=19):
             assert character.get_ability_score(Ability.STRENGTH) == 24
 
     def test_item_bonus_goes_on_top_of_capped_increases(self, make_sources):
         effects = [
-            GeneralFeats.AbilityScoreImprovement([(Ability.STRENGTH, 2)]),
+            general_feats.AbilityScoreImprovement([(Ability.STRENGTH, 2)]),
             GauntletsOfStrength(),
         ]
         for character in _in_every_order(make_sources, effects, strength=19):
@@ -307,15 +311,15 @@ class TestPreviouslyChronologicalEffects:
 
     def test_armor_strength_requirement_met_by_any_later_increase(self, make_sources):
         effects = [
-            Armor.PlateArmor(),
-            GeneralFeats.AbilityScoreImprovement([(Ability.STRENGTH, 2)]),
+            armor.PlateArmor(),
+            general_feats.AbilityScoreImprovement([(Ability.STRENGTH, 2)]),
         ]
         for character in _in_every_order(make_sources, effects, strength=13):
             assert character.calculate_armor_class() == 18
 
     def test_armor_strength_requirement_not_met_by_items(self, make_sources):
         for ordered in itertools.permutations(
-            [Armor.PlateArmor(), GauntletsOfStrength()]
+            [armor.PlateArmor(), GauntletsOfStrength()]
         ):
             sources = make_sources(strength=13)
             for effect in ordered:
@@ -328,7 +332,7 @@ class TestPreviouslyChronologicalEffects:
         # "If you already have this proficiency, you instead gain proficiency
         # in Intelligence or Charisma saving throws."
         effects = [
-            RangerGloomStalkerFeatures.IronMind(),
+            ranger_gloom_stalker_features.IronMind(),
             SavingThrowProficiency([Ability.WISDOM]),
         ]
         for character in _in_every_order(make_sources, effects):
@@ -339,8 +343,8 @@ class TestPreviouslyChronologicalEffects:
 
     def test_iron_mind_and_unfettered_mind_together(self, make_sources):
         effects = [
-            RangerGloomStalkerFeatures.IronMind(),
-            ClericKnowledgeFeatures.UnfetteredMind(),
+            ranger_gloom_stalker_features.IronMind(),
+            cleric_knowledge_features.UnfetteredMind(),
             SavingThrowProficiency([Ability.WISDOM, Ability.INTELLIGENCE]),
         ]
         results = {
@@ -356,8 +360,8 @@ class TestPreviouslyChronologicalEffects:
         # Darkvision, its range increases by 60 feet." - species Darkvision 60
         # plus Umbral Sight and Shadow Arts is 180 in every order.
         effects = [
-            RangerGloomStalkerFeatures.UmbralSight(),
-            MonkShadowFeatures.ShadowArts(),
+            ranger_gloom_stalker_features.UmbralSight(),
+            monk_shadow_features.ShadowArts(),
             GrantSense(Sense.DARKVISION, 60),
         ]
         for character in _in_every_order(make_sources, effects):
@@ -365,7 +369,7 @@ class TestPreviouslyChronologicalEffects:
 
     def test_skill_expert_on_a_skill_proficient_from_elsewhere(self, make_sources):
         effects = [
-            GeneralFeats.SkillExpert(
+            general_feats.SkillExpert(
                 character_level=4, ability=Ability.INTELLIGENCE, skill=Skill.ARCANA
             ),
             SkillProficiency([Skill.ARCANA]),
@@ -379,8 +383,8 @@ class TestCompetingEffectsNeverOverwrite:
         # Barbarian 10+DEX+CON (16) vs Monk 10+DEX+WIS (15): the rules let
         # you use one AC calculation - their abilities must not stack.
         effects = [
-            BarbarianFeatures.UnarmoredDefense(),
-            MonkFeatures.UnarmoredDefense(),
+            barbarian_features.UnarmoredDefense(),
+            monk_features.UnarmoredDefense(),
         ]
         for character in _in_every_order(
             make_sources, effects, dexterity=14, constitution=18, wisdom=16
@@ -388,7 +392,7 @@ class TestCompetingEffectsNeverOverwrite:
             assert character.calculate_armor_class() == 10 + 2 + 4
 
     def test_armor_replaces_unarmored_defense_in_any_order(self, make_sources):
-        effects = [MonkFeatures.UnarmoredDefense(), Armor.LeatherArmor()]
+        effects = [monk_features.UnarmoredDefense(), armor.LeatherArmor()]
         for character in _in_every_order(
             make_sources, effects, dexterity=14, wisdom=20
         ):
@@ -396,7 +400,7 @@ class TestCompetingEffectsNeverOverwrite:
 
     def test_monk_unarmored_defense_lost_with_a_shield(self, make_sources):
         # "While you aren't wearing armor or wielding a Shield..."
-        effects = [MonkFeatures.UnarmoredDefense(), Armor.ShieldArmor()]
+        effects = [monk_features.UnarmoredDefense(), armor.ShieldArmor()]
         for character in _in_every_order(
             make_sources,
             effects,
@@ -407,14 +411,14 @@ class TestCompetingEffectsNeverOverwrite:
             assert character.calculate_armor_class() == 10 + 2 + 2
 
     def test_defense_fighting_style_sees_armor_applied_after_it(self, make_sources):
-        effects = [Defense(), Armor.LeatherArmor()]
+        effects = [Defense(), armor.LeatherArmor()]
         for character in _in_every_order(make_sources, effects, dexterity=14):
             assert character.calculate_armor_class() == 11 + 2 + 1
 
     def test_roll_conditions_cancel_in_any_order(self, make_sources):
         effects = [
             SkillRollCondition(Skill.STEALTH, DiceRollCondition.ADVANTAGE),
-            Armor.PlateArmor(),  # Stealth Disadvantage
+            armor.PlateArmor(),  # Stealth Disadvantage
             InitiativeRollCondition(DiceRollCondition.ADVANTAGE),
             InitiativeRollCondition(DiceRollCondition.DISADVANTAGE),
         ]
@@ -511,7 +515,7 @@ class TestExtensionsApply:
         # An extension is a source like any other.
         sources = data.sources
         grant(sources).add_feature(
-            ClericForgeFeatures.SaintOfForgeAndFire(), extends=data.features[0]
+            cleric_forge_features.SaintOfForgeAndFire(), extends=data.features[0]
         )
         assert Character(sources).validate().is_immune_to_damage(DamageType.FIRE)
 
@@ -610,7 +614,7 @@ class TestProficienciesResolveOnRead:
     def test_a_feature_can_grant_weapon_proficiency(self, make_sources):
         # Features used to have no way to grant this: proficiency lived on the
         # sheet data and was stamped onto each weapon when it was added.
-        longsword = Weapons.Longsword()
+        longsword = weapons.Longsword()
         for character in _in_every_order(
             make_sources, [longsword, _GrantMartialWeapons()], strength=16
         ):
@@ -621,7 +625,7 @@ class TestProficienciesResolveOnRead:
     def test_grant_added_after_the_weapon_reaches_the_sheet(self):
         # A Bladesinger: trained with some martial melee weapons, not bows.
         sources = ALL_BUILDS["SpellSlotTestWizard5"]().build().sources
-        longbow = Weapons.Longbow()
+        longbow = weapons.Longbow()
         sources.add_weapon(longbow)
         assert not longbow.is_proficient(Character(sources).validate())
         # Granted after the weapon was added - no longer too late.
@@ -642,7 +646,7 @@ class TestProficienciesResolveOnRead:
         assert character.armor_training() == set()
 
     def test_bracers_of_archery_grant_bow_proficiency_while_worn(self, make_sources):
-        longbow, longsword = Weapons.Longbow(), Weapons.Longsword()
+        longbow, longsword = weapons.Longbow(), weapons.Longsword()
         worn_sources = make_sources()
         worn_sources.add_effect(BracersOfArchery())
         worn = Character(worn_sources)
@@ -654,7 +658,7 @@ class TestProficienciesResolveOnRead:
         assert not longbow.is_proficient(unworn)
 
     def test_armor_training_and_tools_from_features(self, make_sources):
-        from CharacterContent.ToolProficiencies.Proficiencies import SmithsTools
+        from character_content.tool_proficiencies.proficiencies import SmithsTools
 
         effects = [
             GrantArmorTraining([ArmorType.HEAVY]),

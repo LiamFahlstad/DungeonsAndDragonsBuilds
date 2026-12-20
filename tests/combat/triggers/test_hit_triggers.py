@@ -23,7 +23,7 @@ from model.creatures.combatants import DamageTypeEntry
 from model.creatures.monster_abilities import MonsterAbility
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-from Builds.Characters.Y2024_Monk_Elements_KiviJatti import (
+from builds.characters.y2024_monk_elements_kivi_jatti import (
     Y2024MonkElementsKiviJattiCharacterBuilder as Kivi,
 )
 from combat.logs.encounter_log import LogJSONEncoder

@@ -10,7 +10,7 @@ levels, the Cleric domain tables quoted in life/light/trickery/war_domain.txt),
 and are quoted in comments next to each assertion. Nothing is read off the
 engine's own output.
 
-Example builds (Builds/Examples/Y2024_*) are rebuilt at lower class levels by
+Example builds (builds/examples/y2024_*) are rebuilt at lower class levels by
 lowering the starter builder's base_class_level, which makes ClassBuilder skip
 every level above it.
 
@@ -24,28 +24,30 @@ from typing import Any
 
 import pytest
 
-from CharacterContent.Spells import Lists
+from character_content.spells import lists
 
-from Builds.CharacterBuilder import CharacterBuilder
-from CharacterContent.Classes.SubClasses2024 import (
-    ClericArcana,
-    FighterArcaneArcher,
-    WarlockVestige,
-    WizardConjurer,
-    WizardEnchanter,
-    WizardNecromancer,
-    WizardTransmuter,
+from builds.character_builder import CharacterBuilder
+from character_content.classes.subclasses_2024 import (
+    cleric_arcana,
+    fighter_arcane_archer,
+    warlock_vestige,
+    wizard_conjurer,
+    wizard_enchanter,
+    wizard_necromancer,
+    wizard_transmuter,
 )
-from CharacterContent.Features.SubClassFeatures.Cleric import ClericArcanaFeatures
-from CharacterContent.Features.SubClassFeatures.Fighter import (
-    FighterArcaneArcherFeatures as ArcherF,
+from character_content.features.subclass_features.cleric import cleric_arcana_features
+from character_content.features.subclass_features.fighter import (
+    fighter_arcane_archer_features as ArcherF,
 )
-from CharacterContent.Features.SubClassFeatures.Warlock import WarlockVestigeFeatures
-from CharacterContent.Features.SubClassFeatures.Wizard import (
-    WizardConjurerFeatures,
-    WizardEnchanterFeatures,
-    WizardNecromancerFeatures,
-    WizardTransmuterFeatures,
+from character_content.features.subclass_features.warlock import (
+    warlock_vestige_features,
+)
+from character_content.features.subclass_features.wizard import (
+    wizard_conjurer_features,
+    wizard_enchanter_features,
+    wizard_necromancer_features,
+    wizard_transmuter_features,
 )
 from core.definitions import (
     Ability,
@@ -60,7 +62,7 @@ from model.character import Character
 from model.character_sources import CharacterSources
 from model.content.feature import ActionType, RegainedOn
 from tests._grants import apply_features, apply_level, cleric_with_channel_divinity
-from CharacterContent.Spells import SpellClasses as Spells
+from character_content.spells import spell_classes as Spells
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -68,7 +70,7 @@ from CharacterContent.Spells import SpellClasses as Spells
 
 def build_example(module_name: str, class_level: int | None = None) -> Character:
     """Build an example character, optionally capping the starter class level."""
-    module = importlib.import_module(f"Builds.Examples.{module_name}")
+    module = importlib.import_module(f"builds.examples.{module_name}")
     builder_class: type[Any] = [
         value
         for value in vars(module).values()
@@ -102,13 +104,13 @@ PHB_PROFICIENCY = {
 # ---------------------------------------------------------------------------
 # Feature grant levels, straight from each text's "Level N:" headings
 
-CLERIC = "Y2024_Cleric_Arcana_MaelisRuneward"
-ARCHER = "Y2024_Fighter_ArcaneArcher_SylvaineFarshot"
-VESTIGE = "Y2024_Warlock_Vestige_OrsolyaHollowvow"
-CONJURER = "Y2024_Wizard_Conjuration_CorvinFarsummon"
-ENCHANTER = "Y2024_Wizard_Enchantment_SeraphineSilvertongue"
-NECROMANCER = "Y2024_Wizard_Necromancy_MordecaiAshgrave"
-TRANSMUTER = "Y2024_Wizard_Transmutation_AlistairFormbend"
+CLERIC = "y2024_cleric_arcana_maelis_runeward"
+ARCHER = "y2024_fighter_arcane_archer_sylvaine_farshot"
+VESTIGE = "y2024_warlock_vestige_orsolya_hollowvow"
+CONJURER = "y2024_wizard_conjuration_corvin_farsummon"
+ENCHANTER = "y2024_wizard_enchantment_seraphine_silvertongue"
+NECROMANCER = "y2024_wizard_necromancy_mordecai_ashgrave"
+TRANSMUTER = "y2024_wizard_transmutation_alistair_formbend"
 
 # (module, {feature name: level the text grants it}, all-time options excluded)
 FEATURE_LEVELS = {
@@ -312,10 +314,10 @@ def test_vestige_spells_follow_the_chosen_domain_table(domain):
     table = VESTIGE_DOMAIN_TABLES[domain]
     sources = _vestige_sources()
     builders = {
-        3: WarlockVestige.WarlockVestigeLevel3(WarlockVestigeType.UNDEAD, domain),
-        5: WarlockVestige.WarlockVestigeLevel5(domain),
-        7: WarlockVestige.WarlockVestigeLevel7(domain),
-        9: WarlockVestige.WarlockVestigeLevel9(domain),
+        3: warlock_vestige.WarlockVestigeLevel3(WarlockVestigeType.UNDEAD, domain),
+        5: warlock_vestige.WarlockVestigeLevel5(domain),
+        7: warlock_vestige.WarlockVestigeLevel7(domain),
+        9: warlock_vestige.WarlockVestigeLevel9(domain),
     }
     running = {}
     for level in (3, 5, 7, 9):
@@ -328,9 +330,9 @@ def test_vestige_spells_follow_the_chosen_domain_table(domain):
 def test_vestige_has_no_spell_grant_at_other_levels():
     # Rows exist only at 3, 5, 7 and 9: no other Vestige builder grants spells.
     for builder in (
-        WarlockVestige.WarlockVestigeLevel6(),
-        WarlockVestige.WarlockVestigeLevel10(),
-        WarlockVestige.WarlockVestigeLevel14(),
+        warlock_vestige.WarlockVestigeLevel6(),
+        warlock_vestige.WarlockVestigeLevel10(),
+        warlock_vestige.WarlockVestigeLevel14(),
     ):
         sources = _vestige_sources()
         apply_level(builder, sources)
@@ -351,7 +353,7 @@ def test_arcana_domain_spells_are_not_granted_early():
     # arcana_domain.txt table: each tier arrives only at its own Cleric level.
     sources = cleric_with_channel_divinity()
     apply_level(
-        ClericArcana.ClericArcanaLevel3(
+        cleric_arcana.ClericArcanaLevel3(
             Skill.ARCANA,
             Spells.FireBolt,
             Spells.MageHand,
@@ -366,7 +368,7 @@ def test_arcana_domain_spells_are_not_granted_early():
         "Fire Bolt",
         "Mage Hand",
     }
-    apply_level(ClericArcana.ClericArcanaLevel5(), sources)
+    apply_level(cleric_arcana.ClericArcanaLevel5(), sources)
     levels = spell_levels(Character(sources))
     assert levels["Counterspell"] == levels["Dispel Magic"] == 5
     assert "Arcane Eye" not in levels and "Bigby's Hand" not in levels
@@ -375,14 +377,14 @@ def test_arcana_domain_spells_are_not_granted_early():
 def test_arcana_domain_cantrips_are_wizard_cantrips_chosen_not_prepared(make_sources):
     # "You learn two Wizard cantrips of your choice." Nothing else at level 3
     # besides the four prepared domain spells; the skill is the one chosen.
-    from CharacterContent.Features.ClassFeatures.Cleric import ClericFeatures
+    from character_content.features.class_features.cleric import cleric_features
     from tests._grants import grant
 
     sources = make_sources(levels={CharacterClass.CLERIC: 3}, wisdom=14)
     sources.spell_casting_ability = Ability.WISDOM
-    grant(sources).add_feature(ClericFeatures.ChannelDivinity())
+    grant(sources).add_feature(cleric_features.ChannelDivinity())
     apply_level(
-        ClericArcana.ClericArcanaLevel3(
+        cleric_arcana.ClericArcanaLevel3(
             Skill.HISTORY,
             Spells.FireBolt,
             Spells.MageHand,
@@ -405,7 +407,7 @@ def test_magical_mastery_adds_one_wizard_spell_each_of_levels_6_to_9():
     # 6, 7, 8, and 9. You thereafter always have those spells prepared."
     sources = CharacterSources(spell_casting_ability=Ability.WISDOM)
     apply_level(
-        ClericArcana.ClericArcanaLevel17(
+        cleric_arcana.ClericArcanaLevel17(
             Spells.Disintegrate,
             Spells.Teleport,
             Spells.MindBlank,
@@ -428,50 +430,50 @@ def _savant_builders():
     return {
         "Conjuration": (
             {
-                3: WizardConjurer.WizardConjurerLevel3,
-                5: WizardConjurer.WizardConjurerLevel5,
-                7: WizardConjurer.WizardConjurerLevel7,
-                9: WizardConjurer.WizardConjurerLevel9,
-                11: WizardConjurer.WizardConjurerLevel11,
-                13: WizardConjurer.WizardConjurerLevel13,
-                15: WizardConjurer.WizardConjurerLevel15,
-                17: WizardConjurer.WizardConjurerLevel17,
+                3: wizard_conjurer.WizardConjurerLevel3,
+                5: wizard_conjurer.WizardConjurerLevel5,
+                7: wizard_conjurer.WizardConjurerLevel7,
+                9: wizard_conjurer.WizardConjurerLevel9,
+                11: wizard_conjurer.WizardConjurerLevel11,
+                13: wizard_conjurer.WizardConjurerLevel13,
+                15: wizard_conjurer.WizardConjurerLevel15,
+                17: wizard_conjurer.WizardConjurerLevel17,
             },
         ),
         "Enchantment": (
             {
-                3: WizardEnchanter.WizardEnchanterLevel3,
-                5: WizardEnchanter.WizardEnchanterLevel5,
-                7: WizardEnchanter.WizardEnchanterLevel7,
-                9: WizardEnchanter.WizardEnchanterLevel9,
-                11: WizardEnchanter.WizardEnchanterLevel11,
-                13: WizardEnchanter.WizardEnchanterLevel13,
-                15: WizardEnchanter.WizardEnchanterLevel15,
-                17: WizardEnchanter.WizardEnchanterLevel17,
+                3: wizard_enchanter.WizardEnchanterLevel3,
+                5: wizard_enchanter.WizardEnchanterLevel5,
+                7: wizard_enchanter.WizardEnchanterLevel7,
+                9: wizard_enchanter.WizardEnchanterLevel9,
+                11: wizard_enchanter.WizardEnchanterLevel11,
+                13: wizard_enchanter.WizardEnchanterLevel13,
+                15: wizard_enchanter.WizardEnchanterLevel15,
+                17: wizard_enchanter.WizardEnchanterLevel17,
             },
         ),
         "Necromancy": (
             {
-                3: WizardNecromancer.WizardNecromancerLevel3,
-                5: WizardNecromancer.WizardNecromancerLevel5,
-                7: WizardNecromancer.WizardNecromancerLevel7,
-                9: WizardNecromancer.WizardNecromancerLevel9,
-                11: WizardNecromancer.WizardNecromancerLevel11,
-                13: WizardNecromancer.WizardNecromancerLevel13,
-                15: WizardNecromancer.WizardNecromancerLevel15,
-                17: WizardNecromancer.WizardNecromancerLevel17,
+                3: wizard_necromancer.WizardNecromancerLevel3,
+                5: wizard_necromancer.WizardNecromancerLevel5,
+                7: wizard_necromancer.WizardNecromancerLevel7,
+                9: wizard_necromancer.WizardNecromancerLevel9,
+                11: wizard_necromancer.WizardNecromancerLevel11,
+                13: wizard_necromancer.WizardNecromancerLevel13,
+                15: wizard_necromancer.WizardNecromancerLevel15,
+                17: wizard_necromancer.WizardNecromancerLevel17,
             },
         ),
         "Transmutation": (
             {
-                3: WizardTransmuter.WizardTransmuterLevel3,
-                5: WizardTransmuter.WizardTransmuterLevel5,
-                7: WizardTransmuter.WizardTransmuterLevel7,
-                9: WizardTransmuter.WizardTransmuterLevel9,
-                11: WizardTransmuter.WizardTransmuterLevel11,
-                13: WizardTransmuter.WizardTransmuterLevel13,
-                15: WizardTransmuter.WizardTransmuterLevel15,
-                17: WizardTransmuter.WizardTransmuterLevel17,
+                3: wizard_transmuter.WizardTransmuterLevel3,
+                5: wizard_transmuter.WizardTransmuterLevel5,
+                7: wizard_transmuter.WizardTransmuterLevel7,
+                9: wizard_transmuter.WizardTransmuterLevel9,
+                11: wizard_transmuter.WizardTransmuterLevel11,
+                13: wizard_transmuter.WizardTransmuterLevel13,
+                15: wizard_transmuter.WizardTransmuterLevel15,
+                17: wizard_transmuter.WizardTransmuterLevel17,
             },
         ),
     }
@@ -528,7 +530,7 @@ def test_savant_picks_are_capped_by_the_slot_levels_available(school):
 def test_conjurer_savant_grants_two_then_one_per_tier():
     sources = CharacterSources(spell_casting_ability=Ability.INTELLIGENCE)
     apply_level(
-        WizardConjurer.WizardConjurerLevel3(
+        wizard_conjurer.WizardConjurerLevel3(
             Spells.Grease,
             Spells.CloudOfDaggers,
         ),
@@ -536,10 +538,10 @@ def test_conjurer_savant_grants_two_then_one_per_tier():
     )
     assert spell_levels(Character(sources)) == {"Grease": 3, "Cloud of Daggers": 3}
     apply_level(
-        WizardConjurer.WizardConjurerLevel5(Spells.SummonFey),
+        wizard_conjurer.WizardConjurerLevel5(Spells.SummonFey),
         sources,
     )
-    apply_level(WizardConjurer.WizardConjurerLevel17(Spells.Gate), sources)
+    apply_level(wizard_conjurer.WizardConjurerLevel17(Spells.Gate), sources)
     assert spell_levels(Character(sources)) == {
         "Grease": 3,
         "Cloud of Daggers": 3,
@@ -554,7 +556,7 @@ def test_necromancer_adds_find_familiar_at_3_and_animate_dead_at_6():
     # prepared" (Level 6).
     sources = CharacterSources(spell_casting_ability=Ability.INTELLIGENCE)
     apply_level(
-        WizardNecromancer.WizardNecromancerLevel3(
+        wizard_necromancer.WizardNecromancerLevel3(
             Spells.CauseFear,
             Spells.RayOfEnfeeblement,
         ),
@@ -562,7 +564,7 @@ def test_necromancer_adds_find_familiar_at_3_and_animate_dead_at_6():
     )
     levels = spell_levels(Character(sources))
     assert levels == {"Cause Fear": 3, "Ray of Enfeeblement": 3, "Find Familiar": 3}
-    apply_level(WizardNecromancer.WizardNecromancerLevel6(), sources)
+    apply_level(wizard_necromancer.WizardNecromancerLevel6(), sources)
     assert spell_levels(Character(sources))["Animate Dead"] == 6
 
 
@@ -571,7 +573,7 @@ def test_transmuter_always_prepares_alter_self_at_3_and_polymorph_at_10():
     # prepared" (3); Shape-Shifter "You always have the Polymorph spell prepared" (10).
     sources = CharacterSources(spell_casting_ability=Ability.INTELLIGENCE)
     apply_level(
-        WizardTransmuter.WizardTransmuterLevel3(
+        wizard_transmuter.WizardTransmuterLevel3(
             Spells.Catapult,
             Spells.BlindnessDeafness,
         ),
@@ -582,7 +584,7 @@ def test_transmuter_always_prepares_alter_self_at_3_and_polymorph_at_10():
         "Catapult": 3,
         "Blindness/Deafness": 3,
     }
-    apply_level(WizardTransmuter.WizardTransmuterLevel10(), sources)
+    apply_level(wizard_transmuter.WizardTransmuterLevel10(), sources)
     assert spell_levels(Character(sources))["Polymorph"] == 10
 
 
@@ -598,9 +600,9 @@ def test_transmuter_always_prepares_alter_self_at_3_and_polymorph_at_10():
 @pytest.mark.parametrize(
     "feature_class, character_class",
     [
-        (WizardConjurerFeatures.BenignTransposition, CharacterClass.WIZARD),
-        (WizardEnchanterFeatures.HypnoticPresence, CharacterClass.WIZARD),
-        (WizardTransmuterFeatures.EmpoweredTransmutation, CharacterClass.WIZARD),
+        (wizard_conjurer_features.BenignTransposition, CharacterClass.WIZARD),
+        (wizard_enchanter_features.HypnoticPresence, CharacterClass.WIZARD),
+        (wizard_transmuter_features.EmpoweredTransmutation, CharacterClass.WIZARD),
         (ArcherF.ArcaneShot, CharacterClass.FIGHTER),
     ],
     ids=[
@@ -630,7 +632,8 @@ def test_split_enchantment_uses_equal_intelligence_modifier_without_minimum(
         intelligence=intelligence, levels={CharacterClass.WIZARD: 10}
     )
     assert (
-        WizardEnchanterFeatures.SplitEnchantment().number_of_uses(character) == expected
+        wizard_enchanter_features.SplitEnchantment().number_of_uses(character)
+        == expected
     )
 
 
@@ -648,9 +651,9 @@ def test_enchanter_save_dcs_are_8_plus_proficiency_plus_intelligence(
     )
     expected = 8 + PHB_PROFICIENCY[wizard_level] + modifier
     for feature in (
-        WizardEnchanterFeatures.HypnoticPresence(),
-        WizardEnchanterFeatures.InstinctiveCharm(),
-        WizardEnchanterFeatures.AlterMemories(),
+        wizard_enchanter_features.HypnoticPresence(),
+        wizard_enchanter_features.InstinctiveCharm(),
+        wizard_enchanter_features.AlterMemories(),
     ):
         assert feature.calculate_dc(character) == expected, feature.name
 
@@ -679,33 +682,41 @@ def test_arcane_shot_dc_uses_proficiency_bonus_for_each_level(
 RECHARGE_TABLE = [
     # conjurer.txt
     (
-        WizardConjurerFeatures.BenignTransposition,
+        wizard_conjurer_features.BenignTransposition,
         ActionType.BONUS_ACTION,
         RegainedOn.LONG_REST,
     ),
-    (WizardConjurerFeatures.SplinteredSummons, None, RegainedOn.LONG_REST),
+    (wizard_conjurer_features.SplinteredSummons, None, RegainedOn.LONG_REST),
     # enchanter.txt
-    (WizardEnchanterFeatures.HypnoticPresence, ActionType.ACTION, RegainedOn.LONG_REST),
-    (WizardEnchanterFeatures.SplitEnchantment, None, RegainedOn.LONG_REST),
     (
-        WizardEnchanterFeatures.InstinctiveCharm,
+        wizard_enchanter_features.HypnoticPresence,
+        ActionType.ACTION,
+        RegainedOn.LONG_REST,
+    ),
+    (wizard_enchanter_features.SplitEnchantment, None, RegainedOn.LONG_REST),
+    (
+        wizard_enchanter_features.InstinctiveCharm,
         ActionType.REACTION,
         RegainedOn.LONG_REST,
     ),
     # necromancer.txt
-    (WizardNecromancerFeatures.UndeadThralls, None, RegainedOn.LONG_REST),
-    (WizardNecromancerFeatures.DeathsMaster, None, RegainedOn.LONG_REST),
+    (wizard_necromancer_features.UndeadThralls, None, RegainedOn.LONG_REST),
+    (wizard_necromancer_features.DeathsMaster, None, RegainedOn.LONG_REST),
     # transmuter.txt
-    (WizardTransmuterFeatures.EmpoweredTransmutation, None, RegainedOn.LONG_REST),
+    (wizard_transmuter_features.EmpoweredTransmutation, None, RegainedOn.LONG_REST),
     # arcana_domain.txt: "until you finish a Short or Long Rest"
-    (ClericArcanaFeatures.DispellingRecovery, None, RegainedOn.SHORT_OR_LONG_REST),
+    (cleric_arcana_features.DispellingRecovery, None, RegainedOn.SHORT_OR_LONG_REST),
     # arcane_archer.txt
     (ArcherF.ArcaneShot, None, RegainedOn.SHORT_OR_LONG_REST),
     (ArcherF.MagicalAmmunition, ActionType.ACTION, RegainedOn.SHORT_OR_LONG_REST),
     (ArcherF.EverReadyShot, None, RegainedOn.INITIATIVE_ROLL),
     # vestige_patron.txt: "until you finish a Long Rest"
-    (WarlockVestigeFeatures.VestigeRecovery, ActionType.REACTION, RegainedOn.LONG_REST),
-    (WarlockVestigeFeatures.SemblanceOfLife, None, RegainedOn.LONG_REST),
+    (
+        warlock_vestige_features.VestigeRecovery,
+        ActionType.REACTION,
+        RegainedOn.LONG_REST,
+    ),
+    (warlock_vestige_features.SemblanceOfLife, None, RegainedOn.LONG_REST),
 ]
 
 
@@ -725,14 +736,14 @@ def test_recharge_and_action_cost(make_character, feature_class, action_type, re
 @pytest.mark.parametrize(
     "feature_class",
     [
-        WizardConjurerFeatures.SplinteredSummons,
-        WizardEnchanterFeatures.InstinctiveCharm,
-        WizardNecromancerFeatures.UndeadThralls,
-        WizardNecromancerFeatures.DeathsMaster,
-        ClericArcanaFeatures.DispellingRecovery,
+        wizard_conjurer_features.SplinteredSummons,
+        wizard_enchanter_features.InstinctiveCharm,
+        wizard_necromancer_features.UndeadThralls,
+        wizard_necromancer_features.DeathsMaster,
+        cleric_arcana_features.DispellingRecovery,
         ArcherF.MagicalAmmunition,
-        WarlockVestigeFeatures.VestigeRecovery,
-        WarlockVestigeFeatures.SemblanceOfLife,
+        warlock_vestige_features.VestigeRecovery,
+        warlock_vestige_features.SemblanceOfLife,
     ],
 )
 def test_once_per_rest_features_have_exactly_one_use(make_character, feature_class):
@@ -741,21 +752,21 @@ def test_once_per_rest_features_have_exactly_one_use(make_character, feature_cla
 
 
 def test_ranges_and_durations_match_the_text(make_character):
-    assert WizardConjurerFeatures.BenignTransposition().activation.range == "30 Feet"
+    assert wizard_conjurer_features.BenignTransposition().activation.range == "30 Feet"
     # conjurer.txt Distant Transposition: "increases to 60 feet"
-    assert WizardConjurerFeatures.DistantTransposition().activation.range == "60 Feet"
-    hypnotic = WizardEnchanterFeatures.HypnoticPresence().activation
+    assert wizard_conjurer_features.DistantTransposition().activation.range == "60 Feet"
+    hypnotic = wizard_enchanter_features.HypnoticPresence().activation
     assert (hypnotic.range, hypnotic.duration_text) == ("10 Feet", "1 Minute")
     assert hypnotic.duration_to_seconds() == 60
-    assert WizardEnchanterFeatures.InstinctiveCharm().activation.range == "30 Feet"
+    assert wizard_enchanter_features.InstinctiveCharm().activation.range == "30 Feet"
     assert ArcherF.CurvingShot().activation.action_type == ActionType.BONUS_ACTION
     assert ArcherF.CurvingShot().activation.range == "60 Feet"
     assert ArcherF.IndomitableTeleport().activation.range == "60 Feet"
     assert ArcherF.MasterfulShots().activation.action_type == ActionType.REACTION
-    assert WizardNecromancerFeatures.HarvestUndead().activation.action_type == (
+    assert wizard_necromancer_features.HarvestUndead().activation.action_type == (
         ActionType.REACTION
     )
-    assert WizardNecromancerFeatures.UndeadThralls().activation.range == "60 Feet"
+    assert wizard_necromancer_features.UndeadThralls().activation.range == "60 Feet"
 
 
 @pytest.mark.parametrize(
@@ -811,7 +822,7 @@ def test_conversationalist_bonus_is_intelligence_modifier_min_one(
 ):
     character = apply_features(
         make_character(intelligence=intelligence, levels={CharacterClass.WIZARD: 3}),
-        [WizardEnchanterFeatures.EnchantingConversationalist(skill)],
+        [wizard_enchanter_features.EnchantingConversationalist(skill)],
     )
     assert character.is_proficient_in_skill(skill)
     assert character.get_skill_bonus(skill) == bonus
@@ -827,7 +838,7 @@ def test_conversationalist_bonus_tracks_intelligence_changes(make_sources):
 
     sources = make_sources(intelligence=10, levels={CharacterClass.WIZARD: 3})
     sources.add_effect(
-        WizardEnchanterFeatures.EnchantingConversationalist(Skill.DECEPTION)
+        wizard_enchanter_features.EnchantingConversationalist(Skill.DECEPTION)
     )
     assert Character(sources).get_skill_bonus(Skill.DECEPTION) == 1
     sources.base_abilities = AbilityScores(10, 10, 10, 18, 10, 10)
@@ -839,7 +850,7 @@ def test_arcane_archer_lore_cantrip_uses_intelligence(make_sources):
     sources = make_sources(levels={CharacterClass.FIGHTER: 3})
     sources.spell_casting_ability = Ability.WISDOM
     apply_level(
-        FighterArcaneArcher.FighterArcaneArcherLevel3(
+        fighter_arcane_archer.FighterArcaneArcherLevel3(
             cantrip=Spells.Prestidigitation,
             arcane_shot_option_1=ArcherF.BurstingShot(),
             arcane_shot_option_2=ArcherF.ShadowShot(),
@@ -882,10 +893,10 @@ def test_student_of_arcana_pool_is_arcana_plus_cleric_level_1_skills():
         Skill.PERSUASION,
         Skill.RELIGION,
     ):
-        ClericArcanaFeatures.StudentOfArcana(skill, Spells.FireBolt, Spells.MageHand)
+        cleric_arcana_features.StudentOfArcana(skill, Spells.FireBolt, Spells.MageHand)
     for skill in (Skill.NATURE, Skill.ATHLETICS, Skill.STEALTH):
         with pytest.raises(ValueError):
-            ClericArcanaFeatures.StudentOfArcana(
+            cleric_arcana_features.StudentOfArcana(
                 skill, Spells.FireBolt, Spells.MageHand
             )
 
@@ -922,7 +933,7 @@ def test_vestige_stat_block_matches_the_text(
     # Warlock 5 (PB +3), CHA 16 (+3): AC 13+3=16, HP 4+4*5=24, spell attack 3+3=+6,
     # strike damage 1d6+3+3 = 1d6 + 6.
     character = make_character(charisma=16, levels={CharacterClass.WARLOCK: 5})
-    vestige = WarlockVestigeFeatures._build_vestige(character, vestige_type)
+    vestige = warlock_vestige_features._build_vestige(character, vestige_type)
     assert vestige.ability_scores and vestige.saving_throws
     assert vestige.actions and vestige.bonus_actions
     assert (vestige.ac, vestige.hp) == (16, 24)
@@ -950,7 +961,7 @@ def test_vestige_hit_points_scale_with_warlock_level(make_character):
     # "4 + four times your Warlock level"
     for level, hp in ((3, 16), (10, 44), (14, 60)):
         character = make_character(levels={CharacterClass.WARLOCK: level})
-        vestige = WarlockVestigeFeatures._build_vestige(
+        vestige = warlock_vestige_features._build_vestige(
             character, WarlockVestigeType.FIEND
         )
         assert vestige.hp == hp
@@ -960,10 +971,10 @@ def test_vestige_hit_points_scale_with_warlock_level(make_character):
 def test_vestige_power_changes_the_divine_power_text_only_from_level_6(vestige_type):
     # vestige_patron.txt Level 6: "Your Vestige Companion now regains its use of
     # Divine Power whenever you finish a Short or Long Rest."
-    before = WarlockVestigeFeatures._build_vestige(
+    before = warlock_vestige_features._build_vestige(
         build_example(VESTIGE, 5), vestige_type
     )
-    after = WarlockVestigeFeatures._build_vestige(
+    after = warlock_vestige_features._build_vestige(
         build_example(VESTIGE, 6), vestige_type
     )
     assert before.bonus_actions and after.bonus_actions
@@ -976,23 +987,23 @@ def test_vestige_power_changes_the_divine_power_text_only_from_level_6(vestige_t
 
 
 def _multiclass_character(wizard_level):
-    from Builds.Examples import (
-        Y2024_Fighter_ArcaneArcher_SylvaineFarshot as archer,
-        Y2024_Wizard_Conjuration_CorvinFarsummon as conjurer,
+    from builds.examples import (
+        y2024_fighter_arcane_archer_sylvaine_farshot as archer,
+        y2024_wizard_conjuration_corvin_farsummon as conjurer,
     )
-    from CharacterContent.Species import Gnome
+    from character_content.species import gnome
 
     wizard = conjurer.get_starter_class_builder()
     wizard.base_class_level = 2
     fighter = archer.get_starter_class_builder()
-    multiclass = FighterArcaneArcher.FighterArcaneArcherMulticlassBuilder(
+    multiclass = fighter_arcane_archer.FighterArcaneArcherMulticlassBuilder(
         fighter_level_features=fighter.base_class_level_features,
         fighter_level=wizard_level,
     )
     builder = CharacterBuilder(
         name="Multiclass",
         starter_class_builder=wizard,
-        species_builder=Gnome.RockGnomeSpeciesBuilder(),
+        species_builder=gnome.RockGnomeSpeciesBuilder(),
         multiclass_builders=[multiclass],
     )
     return builder.build().validate()
@@ -1032,7 +1043,7 @@ def test_multiclass_archer_dc_uses_total_level_proficiency(make_character):
 # Content integrity
 
 
-WIZARD_SPELL_NAMES = {spell.rules.name for spell in Lists.WIZARD}
+WIZARD_SPELL_NAMES = {spell.rules.name for spell in lists.WIZARD}
 
 
 @pytest.mark.parametrize(
@@ -1058,7 +1069,7 @@ def test_cleric_magical_mastery_example_adds_one_wizard_spell_per_level_6_to_9()
     # arcana_domain.txt Level 17: "four Wizard spells, one from each of levels 6, 7, 8, and 9".
     before = {s.name for s in build_example(CLERIC, 16).spells}
     wizard_by_level = {
-        n: {spell.rules.name for spell in Lists.WIZARD[n]} for n in (6, 7, 8, 9)
+        n: {spell.rules.name for spell in lists.WIZARD[n]} for n in (6, 7, 8, 9)
     }
     new = [s.name for s in build_example(CLERIC, 17).spells if s.name not in before]
     found = {
@@ -1073,7 +1084,7 @@ def test_cleric_magical_mastery_example_adds_one_wizard_spell_per_level_6_to_9()
 def test_savant_rejects_spells_that_are_not_on_the_wizard_list():
     # conjurer.txt: "Wizard spells from the Conjuration school" (DI-140).
     with pytest.raises(ValueError):
-        WizardConjurer.WizardConjurerLevel3(
+        wizard_conjurer.WizardConjurerLevel3(
             Spells.Goodberry,
             Spells.CloudOfDaggers,
         )

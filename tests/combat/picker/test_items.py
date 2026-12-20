@@ -5,7 +5,7 @@ dialog's picker. Drinking a potion takes a Bonus Action (2024 rules); its
 count stays on the sheet.
 
 Expected values are the rules text of the repo's own potions
-(CharacterContent/Items/Items/Potions.py):
+(character_content/items/items/potions.py):
 
 - Potion of Healing: "You regain 2d4 + 2 Hit Points"; Greater 4d4 + 4,
   Superior 8d4 + 8, Supreme 10d4 + 20.
@@ -23,11 +23,11 @@ import random
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-from Builds.Characters.Y2024_Monk_Elements_KiviJatti import (
+from builds.characters.y2024_monk_elements_kivi_jatti import (
     Y2024MonkElementsKiviJattiCharacterBuilder as Kivi,
 )
-from CharacterContent.Items.Items import Potions
-from CharacterContent.Items.Items.Potions import USED_UP
+from character_content.items.items import potions
+from character_content.items.items.potions import USED_UP
 from combat.definitions import ActionCost
 from combat.fight.picker.effect_options import FEATURES, effect_options
 from combat.fight.picked import picked_effect
@@ -63,10 +63,10 @@ def _effects(item: Item):
 @pytest.mark.parametrize(
     "potion, dice",
     [
-        (Potions.PotionOfHealing, "2d4 + 2"),
-        (Potions.GreaterHealingPotion, "4d4 + 4"),
-        (Potions.SuperiorHealingPotion, "8d4 + 8"),
-        (Potions.SupremeHealingPotion, "10d4 + 20"),
+        (potions.PotionOfHealing, "2d4 + 2"),
+        (potions.GreaterHealingPotion, "4d4 + 4"),
+        (potions.SuperiorHealingPotion, "8d4 + 8"),
+        (potions.SupremeHealingPotion, "10d4 + 20"),
     ],
 )
 def test_a_healing_potion_heals_its_dice_as_a_bonus_action(potion, dice):
@@ -83,7 +83,7 @@ def _badge(item: Item, index: int = 0):
 
 
 def test_invisibility_ends_on_an_attack_a_cast_or_incapacitated():
-    invisible, badge = _badge(Potions.PotionOfInvisibility())
+    invisible, badge = _badge(potions.PotionOfInvisibility())
     assert invisible.name == Condition.INVISIBLE
     assert (invisible.duration_seconds, badge.duration_seconds) == (3600, 3600)
     assert badge.modifiers == (
@@ -94,9 +94,9 @@ def test_invisibility_ends_on_an_attack_a_cast_or_incapacitated():
 @pytest.mark.parametrize(
     "potion, feet",
     [
-        (Potions.PotionOfSpeed, 5),
-        (Potions.GreaterPotionOfSpeed, 10),
-        (Potions.PotionOfSwiftness, 10),
+        (potions.PotionOfSpeed, 5),
+        (potions.GreaterPotionOfSpeed, 10),
+        (potions.PotionOfSwiftness, 10),
     ],
 )
 def test_speed_potions_add_their_feet_until_incapacitated(potion, feet):
@@ -108,7 +108,7 @@ def test_speed_potions_add_their_feet_until_incapacitated(potion, feet):
 
 
 def test_resistance_is_a_row_per_non_physical_type():
-    effects = _effects(Potions.PotionOfResistance())
+    effects = _effects(potions.PotionOfResistance())
     kinds = [effect.conditions[0].modifiers for effect in effects]
     assert len(effects) == 9 and len({e.name for e in effects}) == 9
     assert (Resistance((DamageType.FIRE,)),) in kinds
@@ -123,14 +123,14 @@ def test_resistance_is_a_row_per_non_physical_type():
 
 
 def test_guarding_gives_2_ac_until_the_start_of_your_next_turn():
-    (badge,) = _badge(Potions.PotionOfGuarding())
+    (badge,) = _badge(potions.PotionOfGuarding())
     assert badge.modifiers == (ArmorClass(2),)
     assert badge.until == (TurnEdge.START, TurnOf.SOURCE)
 
 
 def test_an_item_that_says_nothing_has_no_row():
     """Cleansing Potion's "one condition affecting you ends" is the GM's."""
-    assert Potions.CleansingPotion().combat_effects(NO_SHEET) is None
+    assert potions.CleansingPotion().combat_effects(NO_SHEET) is None
 
 
 # ---------------------------------------------------------------------------

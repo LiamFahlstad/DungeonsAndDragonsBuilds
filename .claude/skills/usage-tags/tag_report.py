@@ -9,9 +9,9 @@ Usage (from the repo root):
     python .claude/skills/usage-tags/tag_report.py set-spell "Fireball" damage   # says where to write a spell's tags
 
 Features carry usage_tags=[...] in their __init__ call (found here by parsing the code, not
-importing it). Every spell is a class (CharacterContent/Spells/SpellClasses) and carries them in
+importing it). Every spell is a class (character_content/spells/spell_classes) and carries them in
 its SpellRules(usage_tags=...). A spell scraped since, a record with no class yet, has none: convert
-it first (python -m CharacterContent.Spells.SpellClassConverter --name "<spell>"), then tag its
+it first (python -m character_content.spells.spell_class_converter --name "<spell>"), then tag its
 class. This tool resolves the same choice as SpellFactory, so "untagged" means "renders with no
 chips".
 """
@@ -24,8 +24,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 TAGS = ("heal", "buff", "control", "damage", "utility", "summon")
-FEATURE_DIR = ROOT / "CharacterContent"
-SPELL_DIR = ROOT / "CharacterContent" / "Spells"
+FEATURE_DIR = ROOT / "character_content"
+SPELL_DIR = ROOT / "character_content" / "spells"
 # SpellFactory.json_paths, highest priority first: the first source holding a spell wins.
 SPELL_SOURCES = ("spells_dnd2024", "spells_aidedd", "spells_dnd5e")
 
@@ -88,13 +88,13 @@ def feature_tags(paths=None) -> list[dict]:
 
 
 def class_spell_tags() -> list[dict]:
-    """Spells written as classes (CharacterContent/Spells/SpellClasses), which SpellFactory uses
+    """Spells written as classes (character_content/spells/spell_classes), which SpellFactory uses
     instead of any JSON record of the same name: their tags are SpellRules.usage_tags."""
     import inspect
 
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
-    from CharacterContent.Spells.SpellFactory import ClassSpell
+    from character_content.spells.spell_factory import ClassSpell
 
     spells = []
     for cls in ClassSpell.all_classes():
@@ -200,7 +200,7 @@ def cmd_set_spell(args) -> int:
     if spell.get("is_class"):
         print(f"{args.name} is a class spell: edit usage_tags in its SpellRules at {spell['where']}")
     else:
-        print(f"{args.name} has no class yet: python -m CharacterContent.Spells.SpellClassConverter"
+        print(f"{args.name} has no class yet: python -m character_content.spells.spell_class_converter"
               f' --name "{args.name}", then edit usage_tags in its SpellRules')
     return 1
 

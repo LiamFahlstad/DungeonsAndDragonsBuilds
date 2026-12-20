@@ -18,14 +18,14 @@ from typing import Any
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-from CharacterContent.Features.ClassFeatures.Barbarian.BarbarianFeatures import Rage
-from Builds.Characters.Y2024_Barbarian_Berserker_YmiraSkullcrusher import (
+from character_content.features.class_features.barbarian.barbarian_features import Rage
+from builds.characters.y2024_barbarian_berserker_ymira_skullcrusher import (
     Y2024BarbarianBerserkerYmiraSkullcrusherCharacterBuilder as Ymira,
 )
-from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
+from builds.characters.y2024_paladin_devotion_edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
-from CharacterContent.Spells.SpellFactory import SpellFactory
+from character_content.spells.spell_factory import SpellFactory
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
 from combat.fight.player_knowledge import note_damage_defense
 from combat.logs.player_log import is_round_key
@@ -880,10 +880,10 @@ def test_the_spells_and_large_form_give_speed_and_size():
 
 
 def _large_form_badge() -> tuple:
-    from Builds.Characters.Y2024_Monk_Elements_KiviJatti import (
+    from builds.characters.y2024_monk_elements_kivi_jatti import (
         Y2024MonkElementsKiviJattiCharacterBuilder as Kivi,
     )
-    from CharacterContent.Features.SpeciesFeatures.GoliathFeatures import LargeForm
+    from character_content.features.species_features.goliath_features import LargeForm
 
     sheet = Kivi().build()
     assert LargeForm().combat_effects(sheet) == [], "Kivi is below level 5"
@@ -932,7 +932,7 @@ def test_the_current_turn_has_no_start():
 
 def test_steady_aim_sets_speed_0_until_the_end_of_the_current_turn():
     """2024 Rogue: "your Speed is 0 until the end of the current turn"."""
-    from CharacterContent.Features.ClassFeatures.Rogue.RogueFeatures import SteadyAim
+    from character_content.features.class_features.rogue.rogue_features import SteadyAim
     from model.content.combat_effect import TurnEdge, TurnOf
 
     (row,) = SteadyAim().combat_effects(None)  # type: ignore[arg-type]
@@ -944,7 +944,7 @@ def test_steady_aim_sets_speed_0_until_the_end_of_the_current_turn():
 
 def test_sentinels_halt_sets_speed_0_for_the_rest_of_the_turn():
     """Halt: "the creature's Speed becomes 0 for the rest of the current turn"."""
-    from CharacterContent.Features.CharacterFeats.GeneralFeats import Sentinel
+    from character_content.features.character_feats.general_feats import Sentinel
     from model.content.combat_effect import TurnEdge, TurnOf
 
     feat = Sentinel(4, Ability.DEXTERITY)

@@ -38,21 +38,21 @@ rest, and if its owner dies it drops to 0 HP. One summoned before the fight:
 ## Between encounters
 
 ```
-python RunCombatSimulator.py --campaign time_loop_pr --player-log combat/campaigns/time_loop_pr/PlayerLogs/main_party.json
+python run_combat_simulator.py --campaign time_loop_pr --player-log combat/campaigns/time_loop_pr/PlayerLogs/main_party.json
 ```
 
 The party as they are now, with **Load Encounter...** (Ctrl+O), **Short Rest...**
 and **Long Rest**. The party log picks this campaign by itself;
-`python RunCombatSimulator.py --campaign time_loop_pr --player-log` does the same.
+`python run_combat_simulator.py --campaign time_loop_pr --player-log` does the same.
 
 ## Encounters
 
 | Encounter | Command |
 |---|---|
-| Outside the Gates (low) | `python RunCombatSimulator.py --scenario time_loop_pr_outside_the_gates --player-log combat/campaigns/time_loop_pr/PlayerLogs/main_party.json` |
-| The Drunk Oxe (low) | `python RunCombatSimulator.py --scenario time_loop_pr_drunk_oxe --player-log combat/campaigns/time_loop_pr/PlayerLogs/main_party.json` |
-| The Square (high; moderate without Mirelle) | `python RunCombatSimulator.py --scenario time_loop_pr_square --player-log combat/campaigns/time_loop_pr/PlayerLogs/main_party.json` |
-| Mira (final fight; 1.5x high) | `python RunCombatSimulator.py --scenario time_loop_pr_mira --player-log combat/campaigns/time_loop_pr/PlayerLogs/main_party.json` |
+| Outside the Gates (low) | `python run_combat_simulator.py --scenario time_loop_pr_outside_the_gates --player-log combat/campaigns/time_loop_pr/PlayerLogs/main_party.json` |
+| The Drunk Oxe (low) | `python run_combat_simulator.py --scenario time_loop_pr_drunk_oxe --player-log combat/campaigns/time_loop_pr/PlayerLogs/main_party.json` |
+| The Square (high; moderate without Mirelle) | `python run_combat_simulator.py --scenario time_loop_pr_square --player-log combat/campaigns/time_loop_pr/PlayerLogs/main_party.json` |
+| Mira (final fight; 1.5x high) | `python run_combat_simulator.py --scenario time_loop_pr_mira --player-log combat/campaigns/time_loop_pr/PlayerLogs/main_party.json` |
 
 When a log holds a fight in progress, the window asks whether to continue it or
 restart it (undoing it for the party too). Against the four level 3 players
@@ -71,8 +71,8 @@ the Gilded Knight (homebrew CR 3, in
 ## Rests and stats
 
 ```
-python RunCombatSimulator.py --campaign time_loop_pr --player-log combat/campaigns/time_loop_pr/PlayerLogs/main_party.json --rest short
-python RunCombatSimulator.py --campaign time_loop_pr --player-log combat/campaigns/time_loop_pr/PlayerLogs/main_party.json --rest long
+python run_combat_simulator.py --campaign time_loop_pr --player-log combat/campaigns/time_loop_pr/PlayerLogs/main_party.json --rest short
+python run_combat_simulator.py --campaign time_loop_pr --player-log combat/campaigns/time_loop_pr/PlayerLogs/main_party.json --rest long
 python -m combat.tools.create_player_statistics_report --campaign time_loop_pr
 ```
 

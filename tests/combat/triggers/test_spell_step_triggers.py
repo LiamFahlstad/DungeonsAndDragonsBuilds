@@ -22,11 +22,11 @@ import random
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-from Builds.Characters.Y2024_Bard_Valor_Clover import (
+from builds.characters.y2024_bard_valor_clover import (
     Y2024BardValorCloverCharacterBuilder as Clover,
 )
-from CharacterContent.Spells.SpellClasses.Cantrips import GreenFlameBlade
-from CharacterContent.Spells.SpellClasses.Level1 import IceKnife
+from character_content.spells.spell_classes.cantrips import GreenFlameBlade
+from character_content.spells.spell_classes.level1 import IceKnife
 from combat.fight.picker.effect_options import effect_options
 from combat.fight.picker.trigger_rows import triggered_rows
 from combat.effects.firings import TriggerChoice, TriggerMode

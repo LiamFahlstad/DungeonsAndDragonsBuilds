@@ -12,7 +12,7 @@ import attr
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-from Builds.Characters.Y2024_Barbarian_Berserker_YmiraSkullcrusher import (
+from builds.characters.y2024_barbarian_berserker_ymira_skullcrusher import (
     Y2024BarbarianBerserkerYmiraSkullcrusherCharacterBuilder as Ymira,
 )
 from combat.effects.damage_firings import drop_firings

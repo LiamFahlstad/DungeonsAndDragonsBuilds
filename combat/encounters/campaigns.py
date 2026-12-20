@@ -1,5 +1,5 @@
 """Registry of every campaign and its runnable combat scenarios. Select one with
-`python RunCombatSimulator.py --scenario <name>`.
+`python run_combat_simulator.py --scenario <name>`.
 
 Each campaign lives entirely in combat/campaigns/<Campaign>/: its party and
 encounters are in that folder's encounters.py (combat/campaigns/ENCOUNTERS.md),
@@ -73,7 +73,7 @@ def pick_campaign(
     campaign: str | None = None,
     player_log: str | Path | None = None,
 ) -> Campaign:
-    """The campaign RunCombatSimulator.py runs: --scenario's, else
+    """The campaign run_combat_simulator.py runs: --scenario's, else
     --campaign, else the one whose PlayerLogs/ holds --player-log, else
     DEFAULT_CAMPAIGN. Raises ValueError when they disagree: a party log
     played with another campaign's party would be replayed onto the wrong

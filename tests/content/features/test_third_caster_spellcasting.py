@@ -4,7 +4,7 @@ table."""
 
 import pytest
 
-from CharacterContent.Features.SubClassFeatures.ThirdCasterSpellcasting import (
+from character_content.features.subclass_features.third_caster_spellcasting import (
     prepared_spells,
     spell_slots,
     spellcasting_table,

@@ -3,22 +3,22 @@ combat/campaigns/ENCOUNTERS.md). Each encounter's log is an empty {} until the
 encounter is opened, which sets it up from here. After changing this, check it:
 python -m combat.tools.prepare_encounters --campaign curse_of_the_lich"""
 
-from Builds.Characters.Y2024_Artificer_Cartographer_ObmarStalskagg import (
+from builds.characters.y2024_artificer_cartographer_obmar_stalskagg import (
     Y2024ArtificerCartographerObmarStalskaggCharacterBuilder,
 )
-from Builds.Characters.Y2024_Bard_Valor_Clover import (
+from builds.characters.y2024_bard_valor_clover import (
     Y2024BardValorCloverCharacterBuilder,
 )
-from Builds.Characters.Y2024_Cleric_Light_GabrielGreybeard import (
+from builds.characters.y2024_cleric_light_gabriel_greybeard import (
     Y2024ClericLightGabrielGreybeardCharacterBuilder,
 )
-from Builds.Characters.Y2024_Monk_Elements_KiviJatti import (
+from builds.characters.y2024_monk_elements_kivi_jatti import (
     Y2024MonkElementsKiviJattiCharacterBuilder,
 )
-from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
+from builds.characters.y2024_paladin_devotion_edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder,
 )
-from Builds.Characters.Y2024_Rogue_ArcaneTrickster_ThumSchtock import (
+from builds.characters.y2024_rogue_arcane_trickster_thum_schtock import (
     Y2024RogueArcaneTricksterThumSchtockCharacterBuilder,
 )
 from combat.encounters.basic_stat_blocks import Priest

@@ -13,7 +13,7 @@ import dataclasses
 import re
 from dataclasses import dataclass
 
-from CharacterContent.Spells.SpellClassConverter import source_of
+from character_content.spells.spell_class_converter import source_of
 from combat.fight.monster_actions import ABILITY_SECTIONS
 from combat.fight.monster_effect_text import read_ability_effects, read_ability_fields
 from core.definitions import Ability, Condition, CreatureSize, DamageType, Skill

@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 
-from CharacterContent.Spells.SpellFactory import SpellFactory
+from character_content.spells.spell_factory import SpellFactory
 from combat.arena.arena import ArenaSettings
 from combat.arena.geometry import Cell
 from combat.arena.ranges import AttackRange, check_attack_range
@@ -24,7 +24,7 @@ from model.content.combat_area_text import read_obscures
 from combat.effects.firings import TriggerMode, TriggerRow
 from combat.effects.outcomes import DamageOutcome
 from combat.effects.triggers import outcome_firings
-from Builds.Examples.Y2014_Barbarian_AncestralGuardian_KodiakStonewatch import (
+from builds.examples.y2014_barbarian_ancestral_guardian_kodiak_stonewatch import (
     Y2014BarbarianAncestralGuardianKodiakStonewatchCharacterBuilder,
 )
 from core.definitions import Condition, CreatureSize, Sense

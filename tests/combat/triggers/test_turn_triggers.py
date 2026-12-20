@@ -26,10 +26,10 @@ from PyQt6.QtWidgets import (
     QTreeWidget,
 )
 
-from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
+from builds.characters.y2024_paladin_devotion_edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
-from CharacterContent.Spells.SpellFactory import SpellFactory
+from character_content.spells.spell_factory import SpellFactory
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
 from combat.encounters.party_allies import mark
 from combat.fight.picker.spell_rows import spell_options

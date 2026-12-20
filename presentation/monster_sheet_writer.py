@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
-from CharacterContent.Spells.SpellFactory import SpellFactory
+from character_content.spells.spell_factory import SpellFactory
 from core.definitions import Ability, Condition, Skill, enum_text
 from core.rules import (
     LEGENDARY_ACTIONS_PER_ROUND,

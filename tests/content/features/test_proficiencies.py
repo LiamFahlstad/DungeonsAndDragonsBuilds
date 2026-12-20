@@ -12,28 +12,30 @@ import re
 
 import pytest
 
-from CharacterContent.Classes.BaseClasses.ClassBuilder import (
+from character_content.classes.base_classes.class_builder import (
     AppliedLevelFeatures,
     BaseClassLevelFeatures,
     MulticlassBuilder,
 )
-from CharacterContent.Features.CharacterFeats import GeneralFeats
-from CharacterContent.Features.ClassFeatures.ClassProficiencies import (
+from character_content.features.character_feats import general_feats
+from character_content.features.class_features.class_proficiencies import (
     ClassProficiencies,
     MulticlassProficiencies,
 )
-from CharacterContent.Features.ClassFeatures.Druid import DruidFeatures
-from CharacterContent.Features.ClassFeatures.Monk import MonkFeatures
+from character_content.features.class_features.druid import druid_features
+from character_content.features.class_features.monk import monk_features
 from model.content.improvements import (
     GrantArmorTraining,
     InitiativeRollCondition,
     SavingThrowAdvantage,
     SkillToAbilityOverride,
 )
-from CharacterContent.Features.SubClassFeatures2014.Cleric import ClericForgeFeatures
-from CharacterContent.Items import Armor, Weapons
-from CharacterContent.Items.Weapons import WeaponProficiency
-from CharacterContent.ToolProficiencies import Proficiencies as Tools
+from character_content.features.subclass_features_2014.cleric import (
+    cleric_forge_features,
+)
+from character_content.items import armor as armor_types, weapons as weapon_types
+from character_content.items.weapons import WeaponProficiency
+from character_content.tool_proficiencies import proficiencies as Tools
 from core.definitions import (
     Ability,
     ArmorType,
@@ -41,7 +43,7 @@ from core.definitions import (
     DiceRollCondition,
     Skill,
 )
-from RunCharacterCreator import BuildSelector, ExampleSelector
+from run_character_creator import BuildSelector, ExampleSelector
 from presentation.character_sheet_writers import HtmlCharacterSheetWriter
 from model.character import Character
 from tests._paths import REPO_ROOT
@@ -122,11 +124,11 @@ class TestFeaturesGrantProficiencies:
     def test_martial_weapon_training_feat(self, make_sources):
         # "Weapon Proficiency. You gain proficiency with Martial weapons."
         sources = make_sources(strength=14)
-        longsword = Weapons.Longsword()
+        longsword = weapon_types.Longsword()
         character = Character(sources)
         assert not longsword.is_proficient(character)
         sources.add_effect(
-            GeneralFeats.MartialWeaponTraining(
+            general_feats.MartialWeaponTraining(
                 character_level=4, ability=Ability.STRENGTH
             )
         )
@@ -140,7 +142,7 @@ class TestFeaturesGrantProficiencies:
         # be granted)
         sources = make_sources()
         sources.add_effect(
-            DruidFeatures.PrimalOrder(DruidFeatures.PrimalOrderType.WARDEN)
+            druid_features.PrimalOrder(druid_features.PrimalOrderType.WARDEN)
         )
         character = Character(sources)
         assert MARTIAL in character.weapon_proficiencies()
@@ -149,7 +151,7 @@ class TestFeaturesGrantProficiencies:
     def test_druid_magician_grants_no_proficiencies(self, make_sources):
         sources = make_sources()
         sources.add_effect(
-            DruidFeatures.PrimalOrder(DruidFeatures.PrimalOrderType.MAGICIAN)
+            druid_features.PrimalOrder(druid_features.PrimalOrderType.MAGICIAN)
         )
         character = Character(sources)
         assert not character.weapon_proficiencies()
@@ -158,7 +160,7 @@ class TestFeaturesGrantProficiencies:
     def test_forge_domain_smiths_tools(self, make_sources):
         # "You gain proficiency with heavy armor and smith's tools."
         sources = make_sources()
-        sources.add_effect(ClericForgeFeatures.BonusProficiencies())
+        sources.add_effect(cleric_forge_features.BonusProficiencies())
         character = Character(sources)
         assert ArmorType.HEAVY in character.armor_training()
         assert [t.name for t in character.tool_proficiencies()] == [
@@ -169,7 +171,7 @@ class TestFeaturesGrantProficiencies:
 def test_builders_grant_proficiencies_only_through_features():
     # A proficiency granted on the sheet data directly bypasses the feature
     # that describes it (and its text) - grant it in that feature's apply().
-    root = REPO_ROOT / "CharacterContent"
+    root = REPO_ROOT / "character_content"
     offenders = [
         f"{path.relative_to(root.parent)}:{number}"
         for path in root.rglob("*.py")
@@ -196,21 +198,21 @@ DIS, ADV, NEUTRAL = (
 class TestArmorTraining:
     def test_untrained_shield_grants_no_ac(self, make_sources):
         untrained_sources = make_sources(dexterity=14)
-        untrained_sources.add_effect(Armor.ShieldArmor())
+        untrained_sources.add_effect(armor_types.ShieldArmor())
         untrained = Character(untrained_sources)
         assert untrained.calculate_armor_class() == 12
         assert untrained.warnings == [
             "Wielding a Shield without Shield training: it grants no AC bonus."
         ]
         trained_sources = make_sources(dexterity=14, armor_training=[SHIELD])
-        trained_sources.add_effect(Armor.ShieldArmor())
+        trained_sources.add_effect(armor_types.ShieldArmor())
         trained = Character(trained_sources)
         assert trained.calculate_armor_class() == 14
         assert trained.warnings == []
 
     def test_untrained_armor_disadvantage_on_strength_and_dexterity(self, make_sources):
         sources = make_sources(dexterity=14)
-        sources.add_effect(Armor.LeatherArmor())
+        sources.add_effect(armor_types.LeatherArmor())
         # AC itself is unaffected.
         character = Character(sources)
         assert character.calculate_armor_class() == 11 + 2
@@ -224,10 +226,10 @@ class TestArmorTraining:
             assert character.get_saving_throw_roll_condition(ability) == DIS
         assert character.get_saving_throw_roll_condition(Ability.WISDOM) == NEUTRAL
         assert character.initiative_roll_condition == DIS
-        assert Weapons.Longsword().attack_roll_condition(character) == DIS
-        assert Weapons.Longbow().attack_roll_condition(character) == DIS
+        assert weapon_types.Longsword().attack_roll_condition(character) == DIS
+        assert weapon_types.Longbow().attack_roll_condition(character) == DIS
         assert (
-            Weapons.Longsword(ability=Ability.INTELLIGENCE).attack_roll_condition(
+            weapon_types.Longsword(ability=Ability.INTELLIGENCE).attack_roll_condition(
                 character
             )
             == NEUTRAL
@@ -242,13 +244,13 @@ class TestArmorTraining:
         # Athletics rolled with Wisdom isn't a Strength test.
         sources = make_sources(wisdom=14)
         sources.add_effect(SkillToAbilityOverride([Skill.ATHLETICS], Ability.WISDOM))
-        sources.add_effect(Armor.LeatherArmor())
+        sources.add_effect(armor_types.LeatherArmor())
         character = Character(sources)
         assert character.get_skill_roll_condition(Skill.ATHLETICS) == NEUTRAL
 
     def test_cancels_with_advantage(self, make_sources):
         sources = make_sources()
-        sources.add_effect(Armor.LeatherArmor())
+        sources.add_effect(armor_types.LeatherArmor())
         sources.add_effect(InitiativeRollCondition(ADV))
         sources.add_effect(SavingThrowAdvantage([Ability.DEXTERITY]))
         character = Character(sources)
@@ -257,8 +259,8 @@ class TestArmorTraining:
 
     def test_training_granted_after_the_armor_counts(self, make_sources):
         effects = [
-            Armor.LeatherArmor(),
-            Armor.ShieldArmor(),
+            armor_types.LeatherArmor(),
+            armor_types.ShieldArmor(),
             GrantArmorTraining([LIGHT, SHIELD]),
         ]
         for ordered in itertools.permutations(effects):
@@ -274,15 +276,15 @@ class TestArmorTraining:
         # A Monk's Unarmored Defense stops working with a Shield; setting the
         # Shield aside brings it back (the sheet's "w/o Shield" figure).
         sources = make_sources(dexterity=14, wisdom=16, armor_training=[SHIELD])
-        sources.add_effect(MonkFeatures.UnarmoredDefense())
-        sources.add_effect(Armor.ShieldArmor())
+        sources.add_effect(monk_features.UnarmoredDefense())
+        sources.add_effect(armor_types.ShieldArmor())
         character = Character(sources)
         assert character.calculate_armor_class() == 10 + 2 + 2
         assert character.calculate_armor_class(ignore_shield=True) == 10 + 2 + 3
 
     def test_sheet_shows_the_warning(self, tmp_path):
         sources = ALL_BUILDS["SpellSlotTestWizard5"]().build().sources
-        sources.add_armor(Armor.LeatherArmor())  # without armor training
+        sources.add_armor(armor_types.LeatherArmor())  # without armor training
         HtmlCharacterSheetWriter().write_character_sheet(
             Character(sources), output_folder=str(tmp_path)
         )

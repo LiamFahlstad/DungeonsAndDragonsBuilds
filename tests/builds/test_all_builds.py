@@ -1,6 +1,6 @@
 """
-Every registered build (RunCharacterCreator.BuildSelector) and every example
-build (Builds/Examples) must build and produce a sane stat block. These are
+Every registered build (run_character_creator.BuildSelector) and every example
+build (builds/examples) must build and produce a sane stat block. These are
 broad smoke/invariant checks - they catch import errors, deleted classes and
 rebuild side effects across all ~160 builds, not per-build numbers.
 
@@ -14,9 +14,9 @@ import pytest
 
 from model.character import Character
 
-from CharacterContent.Classes.BaseClasses import ClassBuilder
+from character_content.classes.base_classes import class_builder as builder_types
 from core.definitions import Ability, CharacterClass, Skill
-from RunCharacterCreator import BuildSelector, ExampleSelector
+from run_character_creator import BuildSelector, ExampleSelector
 
 ALL_BUILDS = {**BuildSelector.builds(), **ExampleSelector.builds()}
 
@@ -160,10 +160,10 @@ def test_no_wasted_skill_proficiency(name, monkeypatch):
 def _class_builders(build):
     builders = []
     for value in vars(build).values():
-        if isinstance(value, ClassBuilder.ClassBuilder):
+        if isinstance(value, builder_types.ClassBuilder):
             builders.append(value)
         elif isinstance(value, (list, tuple)):
-            builders += [v for v in value if isinstance(v, ClassBuilder.ClassBuilder)]
+            builders += [v for v in value if isinstance(v, builder_types.ClassBuilder)]
     return builders
 
 

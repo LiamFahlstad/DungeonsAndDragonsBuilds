@@ -11,15 +11,15 @@ Reference builds, read the one closest to your case:
 
 | Case | Build |
 |---|---|
-| Caster with a Fighter 1 dip at the latest level | `Builds/Characters/Y2024_Artificer_Cartographer_ObmarStalskagg.py` (Artificer 3 / Fighter 1) |
-| Fighter 1 *starting* class, rest in a subclassed caster | `Builds/Characters/Y2024_Fighter_BardValor_Clover.py`, `Builds/Tests/MulticlassTest.py` |
-| Dip in the middle, then resume the first class | `Builds/Characters/Y2024_Paladin_Devotion_ElricPactsworn.py` (Paladin 1, Warlock 2, Paladin 3-20) |
-| Two spell slot pools | `Builds/Tests/SpellSlotTestWizard3Warlock3.py`, `Builds/Tests/SpellSlotTestPaladin4Wizard3.py` |
+| Caster with a Fighter 1 dip at the latest level | `builds/characters/y2024_artificer_cartographer_obmar_stalskagg.py` (Artificer 3 / Fighter 1) |
+| Fighter 1 *starting* class, rest in a subclassed caster | `builds/characters/y2024_fighter_bard_valor_clover.py`, `builds/test_characters/multiclass_test.py` |
+| Dip in the middle, then resume the first class | `builds/characters/y2024_paladin_devotion_elric_pactsworn.py` (Paladin 1, Warlock 2, Paladin 3-20) |
+| Two spell slot pools | `builds/test_characters/spell_slot_test_wizard3_warlock3.py`, `builds/test_characters/spell_slot_test_paladin4_wizard3.py` |
 
 ## Check the build (run it; don't guess)
 
 ```bash
-python .claude/skills/multiclass-builds/multiclass_report.py Builds/Characters/<File>.py [more files...]
+python .claude/skills/multiclass-builds/multiclass_report.py builds/characters/<File>.py [more files...]
 ```
 
 It builds the character, runs `validate()` (which enforces the 13+ prerequisites), and prints the class of each character level, the features each class level granted, saves, armor and weapon proficiencies (per carried weapon), HP/AC, masteries, fighting styles and spell slots, and notes the grants the engine doesn't model. Compare each line against the rules below.
@@ -37,7 +37,7 @@ Character levels are recorded in builder order: starting class first, then each 
 Engine-handled, so don't add them by hand:
 
 - **Prerequisites**: 13+ in the primary ability of the starting class *and* every new class (Fighter: STR or DEX; Monk: DEX and WIS; Paladin: STR and CHA; see `CharacterClass.multiclass_prerequisites`). `validate()` raises if not met. Check the scores *before* writing the build; if they fail, stop and tell the user rather than bumping scores.
-- **Proficiencies**: only the reduced multiclass set (`_MULTICLASS_PROFICIENCIES` in `CharacterContent/Features/ClassFeatures/ClassProficiencies.py`): Fighter/Paladin/Ranger give Light+Medium+Shield and Martial weapons, Barbarian Shield+Martial, and so on. **No saving throws** from a non-starting class. **No Heavy armor** from a multiclass Fighter or Paladin: only a starting Fighter/Paladin gets it (that's why Clover starts as Fighter).
+- **Proficiencies**: only the reduced multiclass set (`_MULTICLASS_PROFICIENCIES` in `character_content/features/class_features/class_proficiencies.py`): Fighter/Paladin/Ranger give Light+Medium+Shield and Martial weapons, Barbarian Shield+Martial, and so on. **No saving throws** from a non-starting class. **No Heavy armor** from a multiclass Fighter or Paladin: only a starting Fighter/Paladin gets it (that's why Clover starts as Fighter).
 - **HP**: a multiclass level uses that class's fixed average (d10 → 6, d8 → 5, ...) + CON. Only character level 1 gets the max hit die.
 - **Spell slots**: worked out across classes by `core/spellcasting_rules.py`: full casters count full, Paladin/Ranger/Artificer half rounded up, third-casters a third, against the multiclass table. A lone caster plus a non-caster keeps its own table. Warlock Pact Magic is a separate pool. Each class prepares spells from its own list at its own class level.
 - **Subclass**: shown once a class reaches its first subclass-features level. A Fighter 1 dip has none; pass `subclass=""` to the plain `FighterMulticlassBuilder` (Obmar). If no class has reached a subclass yet, the first subclass named is shown.

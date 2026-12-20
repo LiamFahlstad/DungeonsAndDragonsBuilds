@@ -20,13 +20,13 @@ from model.creatures.monster_abilities import MeleeAttack, MonsterAbility
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QComboBox, QPushButton, QTreeWidget
 
-from Builds.Characters.Y2024_Monk_Elements_KiviJatti import (
+from builds.characters.y2024_monk_elements_kivi_jatti import (
     Y2024MonkElementsKiviJattiCharacterBuilder as Kivi,
 )
-from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
+from builds.characters.y2024_paladin_devotion_edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
-from Builds.Characters.Y2024_Rogue_Assassin_LysandraNightblade import (
+from builds.characters.y2024_rogue_assassin_lysandra_nightblade import (
     Y2024RogueAssassinLysandraNightbladeCharacterBuilder as Lysandra,
 )
 from combat.arena.movement import DASHES_KEY, MOVED_KEY, movement_ft, remaining_ft
@@ -43,24 +43,24 @@ from combat.logs.encounter_log import TURN_PREFIX
 from combat.logs.player_log import is_round_key
 from model.content.standard_actions import HIDDEN, STANDARD_ACTION_RULES, take_actions
 from model.content.standard_action import StandardAction
-from CharacterContent.Features.CharacterFeats.EpicBoon import BoonOfSpeed
-from CharacterContent.Features.CharacterFeats.GeneralFeats import (
+from character_content.features.character_feats.epic_boon import BoonOfSpeed
+from character_content.features.character_feats.general_feats import (
     ElusiveBrawler,
     SpellSubterfuge,
 )
-from CharacterContent.Features.CharacterFeats.OriginFeats import (
+from character_content.features.character_feats.origin_feats import (
     ArcaneInfiltrator,
     VampiresPlaything,
 )
-from CharacterContent.Features.CombatFeatures.Maneuvers import (
+from character_content.features.combat_features.maneuvers import (
     EvasiveFootwork,
     LungingAttack,
 )
-from CharacterContent.Features.SpeciesFeatures.OrcFeatures import AdrenalineRush
-from CharacterContent.Features.SubClassFeatures2014.Barbarian.BarbarianPathOfTheBattleragerFeatures import (
+from character_content.features.species_features.orc_features import AdrenalineRush
+from character_content.features.subclass_features_2014.barbarian.barbarian_path_of_the_battlerager_features import (
     BattleragerCharge,
 )
-from CharacterContent.Features.SubClassFeatures2014.Monk.MonkDrunkenMasterFeatures import (
+from character_content.features.subclass_features_2014.monk.monk_drunken_master_features import (
     DrunkenTechnique,
 )
 from core.definitions import Ability, DamageType

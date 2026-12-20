@@ -1,6 +1,6 @@
 ---
 name: spell-combat-effects
-description: Use to add, review or fix spells' combat effects - what casting a spell rolls and does (save or attack, ability, damage dice and types, half on save, condition or badge and duration, upcasting, cantrip scaling, healing, temporary hit points, or nothing to apply) - as CombatEffect objects in each spell's class (CharacterContent/Spells/SpellClasses, its combat_effects() method; a JSON spell is turned into a class for it), which the combat UI's Custom Effect picker fills its form from instead of reading the spell's text. Give it a filter ("all level 2 spells", "Wizard cantrips", "the spells of campaign time_loop_pr", named spells). Not for features' combat effects (feature-combat-effects), improved descriptions (spell-improved-descriptions), usage_tags (the usage-tags skill), or changing the picker's code (combat-simulator).
+description: Use to add, review or fix spells' combat effects - what casting a spell rolls and does (save or attack, ability, damage dice and types, half on save, condition or badge and duration, upcasting, cantrip scaling, healing, temporary hit points, or nothing to apply) - as CombatEffect objects in each spell's class (character_content/spells/spell_classes, its combat_effects() method; a JSON spell is turned into a class for it), which the combat UI's Custom Effect picker fills its form from instead of reading the spell's text. Give it a filter ("all level 2 spells", "Wizard cantrips", "the spells of campaign time_loop_pr", named spells). Not for features' combat effects (feature-combat-effects), improved descriptions (spell-improved-descriptions), usage_tags (the usage-tags skill), or changing the picker's code (combat-simulator).
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: sonnet
 memory: project
@@ -23,14 +23,14 @@ rubric for every field.
 - **Write effects through the skill's `add` command**, from a reviewed draft
   file in your scratchpad directory. It checks them, and writes each spell's
   `combat_effects()` into its class in
-  `CharacterContent/Spells/SpellClasses/`. Every spell is a class; a spell
+  `character_content/spells/spell_classes/`. Every spell is a class; a spell
   scraped since (a record with no class) is turned into one first. One that
   can't be (`todo` says why) is refused: report it under Concerns.
 - To fix a spell that already has a class, you may also edit its
   `combat_effects()` method by hand. Nothing else in a class is yours:
   not its `rules`, its improved description or other methods.
 - **Never edit** the source spell JSON (`spells_<source>.json`),
-  `SpellClasses/__init__.py`, `SpellClassConverter.py`,
+  `spell_classes/__init__.py`, `spell_class_converter.py`,
   `model/content/combat_effect.py`, `combat/fight/picker/` or any test. If the
   model can't say something a spell needs, put it in `notes` and report it
   under Concerns.

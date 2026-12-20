@@ -8,7 +8,7 @@ import inspect
 import pkgutil
 
 import combat.monsters
-from CharacterContent.Features.SubClassFeatures.Artificer.ArtificerBattleSmithFeatures import (
+from character_content.features.subclass_features.artificer.artificer_battle_smith_features import (
     SteelDefender,
 )
 from combat.fight.picker.effect_options import effect_options

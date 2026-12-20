@@ -30,7 +30,7 @@ from combat.logs.files import read_json
 from combat.monsters.cr_0.monsters import DraconicSpirit, Wolf
 from combat.monsters.cr_1.monsters import Tiger
 from combat.encounters.scenario import CombatScenario
-from CharacterContent.Spells.SpellFactory import SpellFactory
+from character_content.spells.spell_factory import SpellFactory
 from tests._combat_ui import qapp
 from tests._snapshot_helpers import build
 

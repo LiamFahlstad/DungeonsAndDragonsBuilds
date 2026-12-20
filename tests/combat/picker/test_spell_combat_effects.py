@@ -1,5 +1,5 @@
 """Spells' combat effects - model/content/combat_effect.py's CombatEffect, in a
-spell's class (CharacterContent/Spells/SpellClasses; every spell is one) - and how
+spell's class (character_content/spells/spell_classes; every spell is one) - and how
 the combat UI's Custom Effect picker fills its form from them instead of
 reading the spell's text.
 
@@ -14,7 +14,7 @@ import pytest
 
 from model.creatures.monster_abilities import MonsterAbility
 
-from CharacterContent.Spells.SpellFactory import DataSpell, SpellFactory
+from character_content.spells.spell_factory import DataSpell, SpellFactory
 from combat.fight.picker.effect_options import ALL_SPELLS, effect_options
 from combat.fight.picker.effect_text import read_effect_text
 from combat.fight.picker.spell_rows import is_applicable, spell_option, spell_options
@@ -538,7 +538,7 @@ def test_true_strike_is_a_weapon_attack():
 
 def test_healing_word_heals_with_the_modifier():
     """2d4 plus the spellcasting ability modifier: Thomas's Charisma."""
-    from Builds.Characters.Y2024_Bard_Valor_Thomas import (
+    from builds.characters.y2024_bard_valor_thomas import (
         Y2024BardValorThomasCharacterBuilder as Thomas,
     )
     from combat.fight.new_combatant import combatant_from_character

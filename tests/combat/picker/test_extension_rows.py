@@ -15,18 +15,18 @@ wiring rows, Notes/combat-effects-plan/phase-09-closing-the-gaps.md).
 
 from types import SimpleNamespace
 
-from Builds.Examples.Y2024_Barbarian_Berserker_RurikBloodfang import (
+from builds.examples.y2024_barbarian_berserker_rurik_bloodfang import (
     Y2024BarbarianBerserkerRurikBloodfangCharacterBuilder as Rurik,
 )
-from Builds.Examples.Y2024_Monk_Mercy_AmritaSofthand import (
+from builds.examples.y2024_monk_mercy_amrita_softhand import (
     Y2024MonkMercyAmritaSofthandCharacterBuilder as Amrita,
 )
-from CharacterContent.Features.ClassFeatures.Barbarian.BarbarianFeatures import (
+from character_content.features.class_features.barbarian.barbarian_features import (
     PersistentRage,
     Rage,
 )
-from CharacterContent.Features.ClassFeatures.Monk.MonkFeatures import MonksFocus
-from CharacterContent.Features.SubClassFeatures.Monk.MonkMercyFeatures import (
+from character_content.features.class_features.monk.monk_features import MonksFocus
+from character_content.features.subclass_features.monk.monk_mercy_features import (
     HandOfHarm,
     HandOfHealing,
     PhysiciansTouch,

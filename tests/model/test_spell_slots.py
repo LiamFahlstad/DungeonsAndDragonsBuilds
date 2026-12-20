@@ -1,5 +1,5 @@
 """
-Spell slot rules (CharacterContent/Features/ClassFeatures/SpellSlots.py).
+Spell slot rules (character_content/features/class_features/spell_slots.py).
 
 Expected values are transcribed independently from the PHB tables, NOT read
 back from the engine's own tables, so a typo in either shows up as a failure.
@@ -11,7 +11,7 @@ once it is fixed.
 
 import pytest
 
-from CharacterContent.Features.ClassFeatures.SpellSlots import CasterType, SpellSlots
+from character_content.features.class_features.spell_slots import CasterType, SpellSlots
 from core.definitions import CharacterClass
 from core.spellcasting_rules import calculate_slot_progression, calculate_spell_slots
 from model.ability_scores import AbilityScores

@@ -13,11 +13,11 @@ import pytest
 from model.creatures.monster_abilities import MonsterAbility
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
+from builds.characters.y2024_paladin_devotion_edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
-from CharacterContent.Spells.SpellClasses.Level1 import ArmorOfAgathys
-from CharacterContent.Spells.SpellClasses.Level4 import FireShield
+from character_content.spells.spell_classes.level1 import ArmorOfAgathys
+from character_content.spells.spell_classes.level4 import FireShield
 from combat.fight.picker.trigger_rows import badge_trigger_row, trigger_option
 from combat.fight.monster_actions import parse_action
 from combat.fight.monster_effect_text import read_effects

@@ -1,12 +1,12 @@
 """A group of spells, as spell classes (Notes/spell-identity-plan.md, §3):
 "level 1 Cleric spells", "level 2 Conjuration spells", or a hand-picked set
 such as a Circle of the Land table. It replaces the generated enums of
-CharacterContent/Spells/SpellLists.py (deleted in the plan's step 6), which
+character_content/spells/SpellLists.py (deleted in the plan's step 6), which
 listed each spell's name once per group it was in;
-CharacterContent/Spells/Lists.py names the common lists.
+character_content/spells/lists.py names the common lists.
 
-    from CharacterContent.Spells import Lists
-    from CharacterContent.Spells import SpellClasses as Spells
+    from character_content.spells import lists
+    from character_content.spells import spell_classes as Spells
 
     Spells.Bless in Lists.CLERIC[1]                 # True
     Lists.CLERIC.up_to(3)                           # levels 1 to 3

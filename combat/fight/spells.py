@@ -87,7 +87,7 @@ def spell_called(name: str):
 
 @cache
 def _spells_called() -> dict:
-    from CharacterContent.Spells.SpellFactory import SpellFactory
+    from character_content.spells.spell_factory import SpellFactory
 
     spells = sorted(SpellFactory.all_spells(), key=lambda s: (s.level, s.name))
     return {spell.name: spell for spell in spells}

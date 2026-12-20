@@ -27,13 +27,13 @@ from dataclasses import replace
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-from Builds.Characters.Y2024_Artificer_Cartographer_ObmarStalskagg import (
+from builds.characters.y2024_artificer_cartographer_obmar_stalskagg import (
     Y2024ArtificerCartographerObmarStalskaggCharacterBuilder as Obmar,
 )
-from Builds.Characters.Y2024_Rogue_ArcaneTrickster_ThumSchtock import (
+from builds.characters.y2024_rogue_arcane_trickster_thum_schtock import (
     Y2024RogueArcaneTricksterThumSchtockCharacterBuilder as Thum,
 )
-from CharacterContent.Spells.SpellClasses.Cantrips import (
+from character_content.spells.spell_classes.cantrips import (
     BoomingBlade,
     GreenFlameBlade,
     TrueStrike,

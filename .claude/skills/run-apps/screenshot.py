@@ -8,7 +8,7 @@ Usage (from the repo root):
     python .claude/skills/run-apps/screenshot.py combat --scenario time_loop_pr_square --summon "Drake Companion" --player-screen [--limited]
     python .claude/skills/run-apps/screenshot.py combat --scenario ashelm_church --arena   # the battle map in combat
     python .claude/skills/run-apps/screenshot.py creator                              # every tab of the Character Creator
-    python .claude/skills/run-apps/screenshot.py creator --load-build Builds/Characters/Y2024_Fighter_BardValor_Clover.py --tab Equipment
+    python .claude/skills/run-apps/screenshot.py creator --load-build builds/characters/y2024_fighter_bard_valor_clover.py --tab Equipment
     python .claude/skills/run-apps/screenshot.py sheet Obmar                          # render a registered build's sheet pages
 
 Windows are built offscreen (QT_QPA_PLATFORM=offscreen), exactly as the app builds them, but
@@ -39,7 +39,7 @@ if os.name == "nt":
 
 def qt_app():
     """The QApplication, with blocking dialogs patched out. Create it before importing an app's
-    UI module: Builds.CharacterCreator.Ui makes Qt objects at import time, and without a
+    UI module: builds.character_creator.ui makes Qt objects at import time, and without a
     QApplication the process dies silently."""
     from PyQt6.QtWidgets import QApplication, QDialog, QMessageBox
 
@@ -198,7 +198,7 @@ def creator(args, out: Path) -> None:
     app = qt_app()
     from PyQt6.QtWidgets import QTabWidget
 
-    from Builds.CharacterCreator.Ui import CreatorApp, build_stylesheet
+    from builds.character_creator.ui import CreatorApp, build_stylesheet
 
     app.setStyleSheet(build_stylesheet())
     window = CreatorApp()
@@ -231,7 +231,7 @@ def sheet(args, out: Path) -> None:
         HtmlCharacterSheetWriter,
         get_output_folder,
     )
-    from RunCharacterCreator import BuildSelector, ExampleSelector
+    from run_character_creator import BuildSelector, ExampleSelector
 
     builds = {**BuildSelector.builds(), **ExampleSelector.builds()}
     matches = sorted(n for n in builds if args.build.lower() in n.lower())
@@ -266,10 +266,10 @@ def main() -> None:
     sub = parser.add_subparsers(dest="app", required=True)
 
     p = sub.add_parser(
-        "combat", help="the combat simulator window (RunCombatSimulator.py)"
+        "combat", help="the combat simulator window (run_combat_simulator.py)"
     )
     p.add_argument(
-        "--scenario", help="scenario name, as RunCombatSimulator.py --scenario takes it"
+        "--scenario", help="scenario name, as run_combat_simulator.py --scenario takes it"
     )
     p.add_argument(
         "--size",
@@ -313,7 +313,7 @@ def main() -> None:
 
     p = sub.add_parser(
         "creator",
-        help="the Character Creator window (RunCharacterCreatorUI.py), one PNG per tab",
+        help="the Character Creator window (run_character_creator_ui.py), one PNG per tab",
     )
     p.add_argument(
         "--load-build",
@@ -336,7 +336,7 @@ def main() -> None:
     p.add_argument(
         "--feature-tags",
         action="store_true",
-        help="show the tag chips, as RunCharacterCreator.py --feature-tags",
+        help="show the tag chips, as run_character_creator.py --feature-tags",
     )
     p.add_argument(
         "--homebrew-skills",

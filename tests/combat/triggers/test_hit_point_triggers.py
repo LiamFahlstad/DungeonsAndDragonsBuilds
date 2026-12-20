@@ -31,25 +31,25 @@ import pytest
 from model.creatures.combatants import DamageTypeEntry
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-from Builds.Characters.Y2024_Barbarian_Berserker_YmiraSkullcrusher import (
+from builds.characters.y2024_barbarian_berserker_ymira_skullcrusher import (
     Y2024BarbarianBerserkerYmiraSkullcrusherCharacterBuilder as Ymira,
 )
-from Builds.Examples.Y2024_Wizard_Necromancy_MordecaiAshgrave import (
+from builds.examples.y2024_wizard_necromancy_mordecai_ashgrave import (
     Y2024WizardNecromancyMordecaiAshgraveCharacterBuilder as Mordecai,
 )
-from Builds.Characters.Y2024_Warlock_Archfey_WrennaThornpact import (
+from builds.characters.y2024_warlock_archfey_wrenna_thornpact import (
     Y2024WarlockArchfeyWrennaThornpactCharacterBuilder as Wrenna,
 )
-from CharacterContent.Features.ClassFeatures.Barbarian.BarbarianFeatures import (
+from character_content.features.class_features.barbarian.barbarian_features import (
     RelentlessRage,
 )
-from CharacterContent.Features.SpeciesFeatures.OrcFeatures import (
+from character_content.features.species_features.orc_features import (
     RelentlessEndurance,
 )
-from CharacterContent.Features.SubClassFeatures.Warlock.WarlockFiendFeatures import (
+from character_content.features.subclass_features.warlock.warlock_fiend_features import (
     DarkOnesBlessing,
 )
-from CharacterContent.Features.SubClassFeatures.Wizard.WizardNecromancerFeatures import (
+from character_content.features.subclass_features.wizard.wizard_necromancer_features import (
     HarvestUndead,
 )
 from combat.fight.picker.effect_options import effect_options

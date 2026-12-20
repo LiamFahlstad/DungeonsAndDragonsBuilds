@@ -541,13 +541,13 @@ def read_ability_fields(char: dict, ability: MonsterAbility, section: str) -> di
 def spell_name_in_list(name: str) -> str | None:
     """`name` as the game's spell list has it, or None if it isn't a spell.
     Here rather than in model/creatures/monster_ability_text.py, which mustn't
-    import CharacterContent (tests/codebase/test_layering.py)."""
+    import character_content (tests/codebase/test_layering.py)."""
     return _spell_names().get(name.lower())
 
 
 @lru_cache(maxsize=1)
 def _spell_names() -> dict[str, str]:
-    from CharacterContent.Spells.SpellFactory import SpellFactory
+    from character_content.spells.spell_factory import SpellFactory
 
     return {spell.name.lower(): spell.name for spell in SpellFactory.all_spells()}
 
@@ -557,7 +557,7 @@ def main(argv: list[str]) -> int:
     hand-written stat block to start from."""
     import sys
 
-    from CharacterContent.Spells.SpellClassConverter import source_of
+    from character_content.spells.spell_class_converter import source_of
 
     if len(argv) != 2:
         print(

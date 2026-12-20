@@ -411,7 +411,8 @@ Done so far:
 - Found for the `character_content/` area: `Scrapers/GenerateClassHandouts.py`
   builds `f"CharacterContent.Features.ClassFeatures.{info.name}..."` as a
   string, which Step 2 missed. Make it read the package's `__name__`
-  before that rename.
+  before that rename. Done in 7c249923: it finds each feature module in the
+  package's folder, so the later folder renames don't touch it.
 - **`scrapers/`** (2026-12-20): 11 modules, `subclasses2014.txt` and the
   folder moved, 26 files rewritten, no conflicts. By hand:
   `pyrightconfig.json`'s exclude (a bare folder name, which the tool
@@ -456,6 +457,48 @@ Done so far:
   package `__init__.py` byte for byte. The combat simulator opens a
   campaign's encounter. typecheck: 228. Suite: only the three size guards
   fail, after two fixes found by the first run.
+- **`character_content/` and `spells/`** (2026-12-20): the top folder
+  alone (`--shallow`; its other subfolders keep their names until their
+  own areas) and the `Spells/` tree: 18 renames, 453 files moved, 628
+  rewritten, no conflicts. The spell converter takes each level's module
+  name from its classes (Step 2), so it needed no change. By hand: the
+  `"CharacterContent"` strings in the three `tests/codebase/` tests and
+  four other tests and the usage-tags script, old file names in docs
+  (`Lists.py`, `Cantrips.py`, `SpellClassConverter.py`,
+  `SpellClasses/__init__.py`), and the stand-in level modules in
+  `test_classes.py`. The report's 70-odd `"Spells"` strings are table
+  headers in feature and spell text, not the folder. typecheck: 228.
+  Suite: only the three size guards failed.
+- **The rest, in one batch** (2026-12-20): `items/`, `invocations/`,
+  `summons/`, `tool_proficiencies/`, then `species/`, `features/`,
+  `classes/`, and last `builds/` with the `run_*.py` scripts. 659 renames.
+  To save time (the user asked), the areas ran back to back with
+  `--allow-dirty`, and Black and the suite ran once at the end, so it is one
+  commit. The other session's two uncommitted plans were copied aside
+  before each run and put back after it. Conflicts, resolved before each
+  run by aliasing the module import: `Armor`/`Items`/`Weapons` as
+  `armor_types`/`item_types`/`weapon_types` (10 files), `EpicBoon` as
+  `epic_boons` (the 13 class bases), `ClassBuilder` as `builder_types`
+  (`test_all_builds.py`). By hand: the folder strings in the
+  `tests/codebase/` tests and in four other tests, the Character Creator's
+  `GENERATED_DIR` and build folder, the new-content-check script (species
+  and class files by snake name, subclass files matched by their
+  `<class>_<rest>` words: all 87 match as before), the review script's
+  2014/2024 twin path, and the file-name patterns in subclass-implementer
+  and new-content-check (`<class>_<subclass>_features.py`,
+  `y2024_<class>_<subclass>_<name>.py`). `_TEMPLATE.py` is now
+  `_template.py`. `run_character_creator.py` imports `builds.examples` as
+  `examples_package`: the package name `builds` read like its classes'
+  `builds()` methods to pyright. Old file names in live docs were mapped by
+  a script to their new names where the old name was unique. typecheck: 228.
+  **The first suite run found one more name Step 2 missed:** the creator's
+  code generator wrote `ClassBuilder.BaseClassLevelFeatures(` as text, so
+  every generated build failed with a NameError (228 round-trip tests). It
+  now writes `name_in_build(class_builder.BaseClassLevelFeatures)`. The
+  Character Creator loads a build (checked with a screenshot). The second
+  run found `test_subclass_features_2024_arcana_unleashed.py` naming seven
+  example modules as strings, now their new names. Suite: 15528 passed,
+  and only the three size guards failed.
 
 Two traps in the `builds/` rows. A test character whose module becomes
 `test_<something>.py` would be collected by pytest as a test, so
@@ -489,7 +532,7 @@ rename shows first.
 - [x] Step 0. Agree the convention (2026-12-19)
 - [x] Step 1. A rename tool (2026-12-19)
 - [x] Step 2. No code reads a file name as data (2026-12-20)
-- [ ] Step 3. One area at a time: its folders and modules (`core/`, `utils/`, `presentation/`, `scrapers/`, `model/`, `combat/` done)
+- [x] Step 3. One area at a time: its folders and modules (all areas done 2026-12-20)
 - [ ] Step 4. Keep it that way
 
 ## Decisions

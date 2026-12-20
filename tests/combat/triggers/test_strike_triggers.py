@@ -35,14 +35,14 @@ import random
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-from Builds.Characters.Y2024_Monk_Elements_KiviJatti import (
+from builds.characters.y2024_monk_elements_kivi_jatti import (
     Y2024MonkElementsKiviJattiCharacterBuilder as Kivi,
 )
-from Builds.Characters.Y2024_Rogue_ArcaneTrickster_ThumSchtock import (
+from builds.characters.y2024_rogue_arcane_trickster_thum_schtock import (
     Y2024RogueArcaneTricksterThumSchtockCharacterBuilder as Thum,
 )
-from CharacterContent.Features.ClassFeatures.Monk.MonkFeatures import StunningStrike
-from CharacterContent.Spells.SpellFactory import SpellFactory
+from character_content.features.class_features.monk.monk_features import StunningStrike
+from character_content.spells.spell_factory import SpellFactory
 from combat.effects.firings import TriggerChoice
 from combat.fight.attack_rolls import parse_attack_roll
 from combat.fight.picker.effect_options import ATTACKS, FEATURES, effect_options

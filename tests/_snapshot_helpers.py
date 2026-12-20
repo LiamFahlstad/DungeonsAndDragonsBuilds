@@ -22,7 +22,7 @@ from typing import Callable, Optional, TextIO
 
 from core.definitions import Ability, Skill
 from model.character import Character
-from RunCharacterCreator import BuildSelector, ExampleSelector
+from run_character_creator import BuildSelector, ExampleSelector
 from presentation.character_sheet_writers import (
     HtmlCharacterSheetWriter,
     get_output_folder,

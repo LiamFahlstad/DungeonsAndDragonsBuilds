@@ -335,7 +335,7 @@ resistances, senses and weapon attack/damage numbers.
 These are rules or content decisions rather than ordering problems:
 
 1. **Rock Gnome hardcodes Intelligence** for Mending and Prestidigitation
-   (`CharacterContent/Species/Gnome.py`). The 2024 Gnomish Lineage lets you choose Intelligence,
+   (`character_content/species/gnome.py`). The 2024 Gnomish Lineage lets you choose Intelligence,
    Wisdom or Charisma.
 2. **The fallback spellcasting ability for species and feat spells is picked from base scores**
    in `CharacterBuilder.build()`, before background, ASI and feat increases.

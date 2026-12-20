@@ -563,7 +563,7 @@ def render_feature_description(
     """The card body's HTML, or None when the feature has no description.
 
     The improved description is shown in place of the source text when the
-    feature has one (source_text=True - RunCharacterCreator.py --source-text
+    feature has one (source_text=True - run_character_creator.py --source-text
     - shows the source instead)."""
     if not source_text:
         improved = feature.get_improved_description(character)
@@ -950,7 +950,7 @@ def _header_tags_html(
     show_tags: bool = False,
 ) -> list[str]:
     """The tag chips shown beside a feature's name, in display order: the
-    Passive tag always, and - only with show_tags (RunCharacterCreator.py
+    Passive tag always, and - only with show_tags (run_character_creator.py
     --feature-tags) - action economy, duration, range, save DC and usage
     roles."""
     activation = feature.activation

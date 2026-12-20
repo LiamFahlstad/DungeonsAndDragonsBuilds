@@ -235,7 +235,7 @@ readers, `scrapers/`, `combat/tools/`).
   `range="30 Feet", range_shape="Cone"`, which is what `__post_init__`
   made of it. `_RANGE_SHAPE_RE` goes.
 - **6.4** Guard test G covers `model/`, `presentation/` and
-  `CharacterContent/` as well as `combat/`, with an "authoring" kind for
+  `character_content/` as well as `combat/`, with an "authoring" kind for
   readers that run only where content is written.
 
 *Verify:* `tests/combat/ui/test_more_info.py` (its golden changes where a
@@ -723,7 +723,7 @@ Phase 5), the five "later" ones (R12), and group F.
     range_shape="Emanation"`; Dragonborn's "15-Foot Cone or 30-Foot Line"
     was never split and stays.
   - *6.4, guard test G* covers combat/ (outside Tools), model/,
-    presentation/, CharacterContent/, core/, utils/ and Builds/. New kind:
+    presentation/, character_content/, core/, utils/ and builds/. New kind:
     AUTHORING, whole modules that read text only where content is written
     (CombatAreaText, MonsterStatText, MonsterAbilityText, SpellFields,
     DataSpell, SpellClassConverter, SpellGenerator), with a test that each

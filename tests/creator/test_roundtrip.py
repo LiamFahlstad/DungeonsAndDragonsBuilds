@@ -21,9 +21,9 @@ from pathlib import Path
 
 import pytest
 
-from Builds.CharacterBuilder import BuildClass, is_build_class
-from Builds.CharacterCreator.CodeGen import generate
-from Builds.CharacterCreator.Loader import load_build_file
+from builds.character_builder import BuildClass, is_build_class
+from builds.character_creator.code_gen import generate
+from builds.character_creator.loader import load_build_file
 from tests._snapshot_helpers import ALL_BUILDS, BUILD_PARAMS, STATS_PATH, compute_stats
 from tests._snapshot_helpers import load as load_json
 

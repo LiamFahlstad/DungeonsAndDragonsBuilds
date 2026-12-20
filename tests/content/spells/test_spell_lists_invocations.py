@@ -1,7 +1,7 @@
 """
 Class spell lists (the spell classes' rules, read through
-CharacterContent/Spells/Lists.py), Eldritch Invocations
-(CharacterContent/Invocations/), and equipment Packs (CharacterContent/Items/Packs.py).
+character_content/spells/lists.py), Eldritch Invocations
+(character_content/invocations/), and equipment Packs (character_content/items/packs.py).
 
 Expected values come from:
   - The PHB spell-level/class-list rules, transcribed by hand for the spot
@@ -10,12 +10,12 @@ Expected values come from:
     spells_dnd5e.json) read directly with `json.load` in this file -- NOT via
     the engine's SpellFactory -- as an independent source of each spell's
     canonical level/class list, to cross-check the spell classes' rules
-    (CharacterContent/Spells/SpellClasses/), which the lists read.
+    (character_content/spells/spell_classes/), which the lists read.
   - The raw invocations.json file, read directly, cross-checked against
-    CharacterContent/Invocations/Definitions.py tiers.
+    character_content/invocations/definitions.py tiers.
   - The 2024 PHB Warlock "Invocations Known" table, transcribed by hand.
   - The 2024 PHB equipment pack contents, transcribed by hand, for
-    CharacterContent/Items/Packs.py (the base classes that hand out the packs
+    character_content/items/packs.py (the base classes that hand out the packs
     follow the 2024 PHB).
 
 This codebase's base classes follow the 2024 PHB (see CLAUDE.md guidance), and
@@ -28,20 +28,20 @@ import json
 import attr
 import pytest
 
-import CharacterContent.Classes.BaseClasses.WarlockBase as WarlockBase
-import CharacterContent.Invocations.Definitions as InvocationDefs
-from CharacterContent.Items import Packs
-from CharacterContent.Spells import Lists
-from CharacterContent.Spells import SpellClasses as Spells
-from CharacterContent.Spells.SpellFactory import ClassSpell
+import character_content.classes.base_classes.warlock_base as WarlockBase
+import character_content.invocations.definitions as InvocationDefs
+from character_content.items import packs
+from character_content.spells import lists
+from character_content.spells import spell_classes as Spells
+from character_content.spells.spell_factory import ClassSpell
 
 
 def bug(reason):
     return pytest.mark.xfail(strict=True, reason=f"BUG: {reason}")
 
 
-SPELLS_DIR = "CharacterContent/Spells"
-INVOCATIONS_JSON = "CharacterContent/Invocations/invocations.json"
+SPELLS_DIR = "character_content/spells"
+INVOCATIONS_JSON = "character_content/invocations/invocations.json"
 
 
 def _load_json(path):
@@ -138,7 +138,7 @@ class TestSpellListSpotChecks:
     def test_spell_is_in_its_correct_level_list_and_no_other(
         self, list_name, level, spell
     ):
-        class_list = getattr(Lists, list_name)
+        class_list = getattr(lists, list_name)
         assert spell in class_list[level]
         assert spell in set(class_list[level])
         for other in range(0, 10):
@@ -149,7 +149,7 @@ class TestSpellListSpotChecks:
 
 
 # ---------------------------------------------------------------------------
-# Invocations: data integrity between Definitions.py tiers and invocations.json
+# Invocations: data integrity between definitions.py tiers and invocations.json
 # ---------------------------------------------------------------------------
 
 INVOCATION_TIERS = {
@@ -181,7 +181,7 @@ class TestInvocationDataIntegrity:
 
     def test_no_invocation_missing_from_definitions_enums(self):
         """Every invocation in the JSON must be reachable through one of the
-        Definitions.py tier enums (otherwise it could never be selected)."""
+        definitions.py tier enums (otherwise it could never be selected)."""
         data = _load_json(INVOCATIONS_JSON)
         all_enum_values = set()
         for enum_name in INVOCATION_TIERS:
@@ -288,7 +288,7 @@ class TestWarlockInvocationsKnown:
 # ---------------------------------------------------------------------------
 
 
-def _pack_contents(pack: Packs.Pack) -> dict:
+def _pack_contents(pack: packs.Pack) -> dict:
     """{item class name: quantity} for a pack's get_items()."""
     contents = {}
     for item, quantity in pack.get_items():
@@ -380,5 +380,5 @@ PHB_2024_PACKS = {
 
 @pytest.mark.parametrize("pack_name", sorted(PHB_2024_PACKS))
 def test_pack_matches_2024_phb(pack_name):
-    pack = getattr(Packs, pack_name)()
+    pack = getattr(packs, pack_name)()
     assert _pack_contents(pack) == PHB_2024_PACKS[pack_name]

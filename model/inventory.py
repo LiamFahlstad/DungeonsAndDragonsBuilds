@@ -2,9 +2,9 @@
 gear picked up over time, and dropping items.
 
 Part of the Character model (model/character.py), so it imports nothing
-from CharacterContent - armor, weapons and items are the base classes in
+from character_content - armor, weapons and items are the base classes in
 model/content/.
-CharacterBuilder seeds an Inventory (Builds/StartingEquipment.py builds the
+CharacterBuilder seeds an Inventory (builds/starting_equipment.py builds the
 Starting Equipment entry) and delegates add_adventuring_gear/drop_item/
 get_starting_item to it; build() hands each Character its own copy (in its
 CharacterSources), whose armors/weapons/items are what AC, attacks and
@@ -139,7 +139,7 @@ class Inventory:
     ) -> None:
         """Set the Starting Equipment entry, the gold left over after buying
         it, and the Unarmed Strike every character has unless its starting
-        gear already holds one (see Builds/StartingEquipment.py, which works
+        gear already holds one (see builds/starting_equipment.py, which works
         all three out). Call once."""
         if self._starting_entry is not None:
             raise ValueError("set_starting_equipment() was already called.")

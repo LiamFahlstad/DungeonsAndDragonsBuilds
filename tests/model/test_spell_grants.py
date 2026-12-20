@@ -9,9 +9,9 @@ import itertools
 
 import pytest
 
-from CharacterContent.Features.CharacterFeats import EpicBoon, OriginFeats
+from character_content.features.character_feats import epic_boon, origin_feats
 from model.content.spell_enums import School
-from CharacterContent.Spells import SpellClasses as Spells
+from character_content.spells import spell_classes as Spells
 from core.definitions import Ability
 from model.character import Character
 from model.grants import Grants
@@ -42,7 +42,7 @@ class TestGrantsScope:
         # An origin feat granted through a species (a Human's Versatile) is
         # still an origin feat, and its spells are listed under it.
         sources = CharacterSources(spell_casting_ability=INT)
-        feat = OriginFeats.MagicInitiateCleric(
+        feat = origin_feats.MagicInitiateCleric(
             Spells.Guidance,
             Spells.Light,
             Spells.Bless,
@@ -233,7 +233,7 @@ class TestEpicBoonSpells:
         return {s.name: s for s in Character(sources).spells}
 
     def test_revelry_grants_ottos_irresistible_dance(self):
-        spells = self._spells(EpicBoon.BoonOfRevelry(CHA))
+        spells = self._spells(epic_boon.BoonOfRevelry(CHA))
         spell = spells["Otto's Irresistible Dance"]
         assert (spell.ability, spell.source, spell.grant_level) == (
             CHA,
@@ -242,12 +242,12 @@ class TestEpicBoonSpells:
         )
 
     def test_siberys_grants_the_chosen_spell_with_its_ability(self):
-        boon = EpicBoon.BoonOfSiberys(CHA, Spells.Teleport, INT)
+        boon = epic_boon.BoonOfSiberys(CHA, Spells.Teleport, INT)
         spell = self._spells(boon)["Teleport"]
         assert (spell.ability, spell.source) == (INT, "Boon of Siberys")
 
     def test_magic_school_mastery_grants_both_spells(self):
-        boon = EpicBoon.BoonOfMagicSchoolMastery(
+        boon = epic_boon.BoonOfMagicSchoolMastery(
             CHA, School.EVOCATION, Spells.MagicMissile, Spells.Fireball
         )
         assert set(self._spells(boon)) == {"Magic Missile", "Fireball"}

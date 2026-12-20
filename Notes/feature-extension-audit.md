@@ -194,4 +194,4 @@ caught during the subclass sweep above.
 Every subclass file in the repo (2014 and 2024) plus all 13 base classes have been audited:
 82 2014 subclasses + 70 2024 subclasses + 13 base classes = **165 files audited**, **161 features
 converted** to extensions.
-Verified after every batch with `python RunCharacterCreator.py` (clean exit, no `IndexError`).
+Verified after every batch with `python run_character_creator.py` (clean exit, no `IndexError`).

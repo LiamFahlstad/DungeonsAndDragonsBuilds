@@ -13,7 +13,7 @@ that, through described.py. The rest have their rules text read
 from collections.abc import Iterable
 from dataclasses import replace
 
-from CharacterContent.Spells.SpellFactory import SpellFactory
+from character_content.spells.spell_factory import SpellFactory
 from model.content.combat_modifiers import AttackKind
 from model.content.spell import Spell
 from model.content.standard_actions import (

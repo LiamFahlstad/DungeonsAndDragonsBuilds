@@ -46,7 +46,7 @@ These are separate wikis covering the 2024-refreshed rules and the original 2014
 
 ## Cross-source spell-name normalization — read this before touching any spell scraper
 
-Spell data is merged across **three sources** by exact name string (see "The spell data pipeline" below). If the same real spell has a different exact spelling on two sources, it survives the merge as two separate entries — two spells where there is one, and if both spellings collapse to the same Python class name (`SpellClassConverter.class_name()`), the converter writes a clash that `CharacterContent/Spells/SpellClasses/__init__.py` refuses at import. (It used to crash the old `SpellGenerator.py`, since deleted with the spell enums; Notes/spell-identity-plan.md.) This has bitten this pipeline twice already:
+Spell data is merged across **three sources** by exact name string (see "The spell data pipeline" below). If the same real spell has a different exact spelling on two sources, it survives the merge as two separate entries — two spells where there is one, and if both spellings collapse to the same Python class name (`SpellClassConverter.class_name()`), the converter writes a clash that `character_content/spells/spell_classes/__init__.py` refuses at import. (It used to crash the old `SpellGenerator.py`, since deleted with the spell enums; Notes/spell-identity-plan.md.) This has bitten this pipeline twice already:
 
 - **Casing on connector words** — "Commune With Nature" (dnd2024) vs "Commune with Nature" (dnd5e/aidedd), "Pass Without Trace" vs "Pass without Trace". Fix: every scraper's `normalize_spell_name()` lowercases a shared set of mid-name connector words when they aren't the first word: `_LOWERCASE_MIDWORDS = {"of", "and", "with", "without"}`.
 - **Legacy punctuation** — dnd5e.wikidot.com styles the "Power Word" family with a colon (`"Power Word: Stun"`) where dnd2024 and aidedd don't (`"Power Word Stun"`). Fix: `dnd5e_spell_scraper.normalize_spell_name()` also strips `": "` → `" "` before any other normalization.
@@ -55,8 +55,8 @@ Spell data is merged across **three sources** by exact name string (see "The spe
 If you add a fourth spell source or a new content type with a similar multi-source merge, replicate this pattern (shared `_LOWERCASE_MIDWORDS`, key results by canonical/scraped name) rather than re-discovering it the hard way. After any change that touches spell names, sanity-check for collisions before converting new spells to classes:
 
 ```python
-from CharacterContent.Spells.SpellFactory import SpellFactory
-from CharacterContent.Spells.SpellClassConverter import class_name
+from character_content.spells.spell_factory import SpellFactory
+from character_content.spells.spell_class_converter import class_name
 cache = SpellFactory._load_json()
 by_class = {}
 for name in cache:
@@ -85,26 +85,26 @@ Spell data flows through three independent JSON files, merged at read time — t
 
 | Priority | File | Produced by |
 |---|---|---|
-| 1 (highest) | `CharacterContent/Spells/spells_dnd2024.json` | `scrapers/dnd2024_spell_scraper.py` |
-| 2 | `CharacterContent/Spells/spells_aidedd.json` | `scrapers/aidedd_spell_scraper.py` |
-| 3 (lowest, gap-fill only) | `CharacterContent/Spells/spells_dnd5e.json` | `scrapers/dnd5e_spell_scraper.py` |
+| 1 (highest) | `character_content/spells/spells_dnd2024.json` | `scrapers/dnd2024_spell_scraper.py` |
+| 2 | `character_content/spells/spells_aidedd.json` | `scrapers/aidedd_spell_scraper.py` |
+| 3 (lowest, gap-fill only) | `character_content/spells/spells_dnd5e.json` | `scrapers/dnd5e_spell_scraper.py` |
 
-`CharacterContent/Spells/SpellFactory/` (the `SpellFactory` class, in `factory.py`) merges these **whole-record** (never per-field) in that priority order — for a given spell name, the entire record from the highest-priority source that has it wins outright; lower-priority sources only fill in spells missing from every higher one. `SpellFactory.all_spells()` / `.create()` / `.spell_names()` are the stable public API other code depends on — don't change their shape when touching the merge.
+`character_content/spells/spell_factory/` (the `SpellFactory` class, in `factory.py`) merges these **whole-record** (never per-field) in that priority order — for a given spell name, the entire record from the highest-priority source that has it wins outright; lower-priority sources only fill in spells missing from every higher one. `SpellFactory.all_spells()` / `.create()` / `.spell_names()` are the stable public API other code depends on — don't change their shape when touching the merge.
 
-**A newly scraped spell is code once it has a class:** run `python -m CharacterContent.Spells.SpellClassConverter --name "<spell>"` (repeatable; the bare script path fails with ModuleNotFoundError). The rest of the codebase refers to spells only as classes (`Spells.Fireball`), and spell lists (`CharacterContent/Spells/Lists.py`, e.g. `Lists.CLERIC[1]`) read each class's own rules, so there is nothing to regenerate.
+**A newly scraped spell is code once it has a class:** run `python -m character_content.spells.spell_class_converter --name "<spell>"` (repeatable; the bare script path fails with ModuleNotFoundError). The rest of the codebase refers to spells only as classes (`Spells.Fireball`), and spell lists (`character_content/spells/lists.py`, e.g. `Lists.CLERIC[1]`) read each class's own rules, so there is nothing to regenerate.
 
-**A spell with a class in `CharacterContent/Spells/SpellClasses/` doesn't read its record any more**: the class keeps the text it was converted from, and is stamped with a hash of that record (`converted_from`). After a re-scrape, run `python -m CharacterContent.Spells.SpellClassConverter --drift`: it lists every class whose record changed and how its rules now differ (`tests/content/spells/test_classes.py::test_no_class_has_drifted_from_its_record` fails until then). Don't edit the classes yourself: report the list, so the change is merged by hand and then stamped with `--accept <spell>`.
+**A spell with a class in `character_content/spells/spell_classes/` doesn't read its record any more**: the class keeps the text it was converted from, and is stamped with a hash of that record (`converted_from`). After a re-scrape, run `python -m character_content.spells.spell_class_converter --drift`: it lists every class whose record changed and how its rules now differ (`tests/content/spells/test_classes.py::test_no_class_has_drifted_from_its_record` fails until then). Don't edit the classes yourself: report the list, so the change is merged by hand and then stamped with `--accept <spell>`.
 
 - Keep the `to_dict()` / `print_info()` / `write_to_file()` trio on every parser class so downstream code can treat all scraper classes uniformly.
-- Non-spell scrapers write to whatever data file downstream code consumes (e.g. `CharacterContent/Invocations/Definitions.py`) — check how the existing scraper for that content type serializes before inventing a new format.
+- Non-spell scrapers write to whatever data file downstream code consumes (e.g. `character_content/invocations/definitions.py`) — check how the existing scraper for that content type serializes before inventing a new format.
 
 ## Existing scrapers for reference
 
 | File | Site | Content |
 |---|---|---|
-| `scrapers/dnd2024_spell_scraper.py` | dnd2024.wikidot.com | Spells (2024 rules) → `CharacterContent/Spells/spells_dnd2024.json`, highest merge priority |
-| `scrapers/dnd5e_spell_scraper.py` | dnd5e.wikidot.com | Spells (original 2014 rules), UA-filtered → `CharacterContent/Spells/spells_dnd5e.json`, lowest merge priority |
-| `scrapers/aidedd_spell_scraper.py` | aidedd.org | Spells (alt source, different HTML shape, no index page) → `CharacterContent/Spells/spells_aidedd.json`, middle merge priority |
+| `scrapers/dnd2024_spell_scraper.py` | dnd2024.wikidot.com | Spells (2024 rules) → `character_content/spells/spells_dnd2024.json`, highest merge priority |
+| `scrapers/dnd5e_spell_scraper.py` | dnd5e.wikidot.com | Spells (original 2014 rules), UA-filtered → `character_content/spells/spells_dnd5e.json`, lowest merge priority |
+| `scrapers/aidedd_spell_scraper.py` | aidedd.org | Spells (alt source, different HTML shape, no index page) → `character_content/spells/spells_aidedd.json`, middle merge priority |
 | `scrapers/wikidot_class_scraper.py` | dnd2024.wikidot.com | Main class pages (e.g. `paladin:main`) |
 | `scrapers/wikidot_subclass_scraper_2024.py` | dnd2024.wikidot.com | Subclass pages (2024 rules, e.g. `ranger:hollow-warden`) |
 | `scrapers/wikidot_subclass_scraper_2014.py` | dnd5e.wikidot.com | Subclass pages (original 2014 rules, e.g. `druid:spores`) |

@@ -19,10 +19,10 @@ import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
 from core.definitions import Ability
-from Builds.Examples.Y2024_Fighter_ArcaneArcher_SylvaineFarshot import (
+from builds.examples.y2024_fighter_arcane_archer_sylvaine_farshot import (
     Y2024FighterArcaneArcherSylvaineFarshotCharacterBuilder as Sylvaine,
 )
-from CharacterContent.Features.ClassFeatures.Fighter.FighterFeatures import (
+from character_content.features.class_features.fighter.fighter_features import (
     Indomitable,
 )
 from combat.fight.picker.trigger_rows import triggered_rows

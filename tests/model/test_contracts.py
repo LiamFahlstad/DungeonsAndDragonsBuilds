@@ -18,11 +18,13 @@ import typing
 
 import pytest
 
-from Builds.Tests.SpellSlotTestPaladin5 import SpellSlotTestPaladin5CharacterBuilder
+from builds.test_characters.spell_slot_test_paladin5 import (
+    SpellSlotTestPaladin5CharacterBuilder,
+)
 from core.definitions import Ability, CharacterClass, Skill
 from model.view import CharacterView
 from model.content.feature import Feature
-from CharacterContent.Items.Weapons import Longsword
+from character_content.items.weapons import Longsword
 from core.weapons import WeaponTraits
 from model.ledger.bonuses import Bonuses
 from model.ledger.ledger import Ledger

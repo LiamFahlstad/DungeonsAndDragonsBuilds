@@ -31,7 +31,7 @@ For a candidate `data.add_feature(XFeature())` call, convert to an extension onl
 
 - `XFeature.get_description()` reads as a rider on a feature the character already has — it modifies, triggers off of, or is used as part of an earlier feature (e.g. "As part of the Bonus Action you take to enter your **Rage**...", "If you use **Reckless Attack**...", "Your **Unarmored Defense** also..."). Shared *flavor* with an earlier feature is not enough — it must actually hook into that feature's mechanic.
 
-If a feature grants its own independent benefit (e.g. Barbarian `FeralInstinct` — Advantage on Initiative, unrelated to any earlier feature) it stays top-level. Contrast with `InstinctivePounce` in the same level, which explicitly rides on the Bonus Action from `Rage` and does become `data.add_feature(InstinctivePounce(), extends=Rage)`. Both are in `CharacterContent/Classes/BaseClasses/BarbarianBase.py` `BarbarianLevel7` — use that pair as your reference for the distinction.
+If a feature grants its own independent benefit (e.g. Barbarian `FeralInstinct` — Advantage on Initiative, unrelated to any earlier feature) it stays top-level. Contrast with `InstinctivePounce` in the same level, which explicitly rides on the Bonus Action from `Rage` and does become `data.add_feature(InstinctivePounce(), extends=Rage)`. Both are in `character_content/classes/base_classes/barbarian_base.py` `BarbarianLevel7` — use that pair as your reference for the distinction.
 
 Finding the parent: it must be a feature granted plainly via `data.add_feature(ParentFeature())` somewhere in the same build (any level of the same base class, or — for subclass files — a base-class feature, since subclass builders share the same `data`). Granting order doesn't matter. A type parent matches a top-level feature first; when none is of that type, it matches the one extension of that type (`model/feature_grants._find_parent`; e.g. Physician's Touch extends Hand of Harm, itself an extension of Monk's Focus). Two or more matches raise, so extend an instance then.
 
@@ -39,7 +39,7 @@ Finding the parent: it must be a feature granted plainly via `data.add_feature(P
 
 ## Rewrite pattern
 
-One line, in the level builder that grants the child. From `BarbarianBase.py` `BarbarianLevel7`:
+One line, in the level builder that grants the child. From `barbarian_base.py` `BarbarianLevel7`:
 
 ```python
 data.add_feature(BarbarianFeatures.FeralInstinct())
@@ -51,10 +51,10 @@ Delete the old `data.add_feature(XFeature())` line entirely — don't leave both
 ## Token discipline — follow these strictly
 
 - **Never spawn subagents.** Do all work with Read/Grep/Glob/Edit/Bash directly.
-- **Discover cheaply, in one pass.** Before reading any file, `Grep` `data\.add_feature\(` with `-n` across `CharacterContent/Classes/BaseClasses/`, `CharacterContent/Classes/SubClasses/`, `CharacterContent/Classes/SubClasses2014/`, `CharacterContent/Classes/SubClasses2024/` (scope to the class/subclass you were asked about, or all of them for a full audit) to get every candidate and its line number in one shot. Do not open files one at a time to "see what's there."
+- **Discover cheaply, in one pass.** Before reading any file, `Grep` `data\.add_feature\(` with `-n` across `character_content/classes/base_classes/`, `character_content/classes/SubClasses/`, `character_content/classes/subclasses_2014/`, `character_content/classes/subclasses_2024/` (scope to the class/subclass you were asked about, or all of them for a full audit) to get every candidate and its line number in one shot. Do not open files one at a time to "see what's there."
 - **Read only the slice you need.** For each candidate, `Read` the feature class definition with `offset`/`limit` around just that class — not the whole Features file — to read the description text.
 - **Skip fast.** Most `add_feature` calls are correct as-is (genuinely independent features). Don't second-guess ones with no thematic overlap to anything earlier — move on without extra reads.
-- **One verification pass.** After all conversions for the task are done, run `python RunCharacterCreator.py` once. A `ValueError: ... extends X, which isn't granted` means you picked a parent that isn't guaranteed present — pick the right parent, or use `if_missing=` if the parent really is optional. Never wrap it in a try/except.
+- **One verification pass.** After all conversions for the task are done, run `python run_character_creator.py` once. A `ValueError: ... extends X, which isn't granted` means you picked a parent that isn't guaranteed present — pick the right parent, or use `if_missing=` if the parent really is optional. Never wrap it in a try/except.
 - **No exploratory reads** beyond what the decision rule above requires.
 
 ## Reporting

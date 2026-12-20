@@ -8,8 +8,8 @@ from __future__ import annotations
 
 from typing import Iterable
 
-from CharacterContent.Features.CharacterFeats.GeneralFeats import PolearmMaster
-from CharacterContent.Items.Weapons.SimpleMelee import Quarterstaff, Spear
+from character_content.features.character_feats.general_feats import PolearmMaster
+from character_content.items.weapons.simple_melee import Quarterstaff, Spear
 from combat.arena.arena import (
     ArenaSettings,
     are_allies,

@@ -11,7 +11,7 @@ from model.content.weapon import (
     AbstractWeapon,
     BonusPart,
 )
-from CharacterContent.Items.Weapons.Unarmed import UnarmedStrike
+from character_content.items.weapons.unarmed import UnarmedStrike
 from core.weapons import WeaponDamageTypes, WeaponProperty
 
 _DAMAGE_TYPE_CSS_CLASS = {

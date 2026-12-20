@@ -1,7 +1,7 @@
 """Every attribute probe with a literal name - `getattr(x, "name", ...)` and
 `hasattr(x, "name")` - in the code that runs as the app does (combat/
-outside combat/tools/, model/, presentation/, CharacterContent/, core/,
-utils/, Builds/), with why it's there (Notes/getattr-cleanup-plan.md, guard
+outside combat/tools/, model/, presentation/, character_content/, core/,
+utils/, builds/), with why it's there (Notes/getattr-cleanup-plan.md, guard
 test G).
 
 A probe hides the attribute's name in a string: a rename makes it return its
@@ -31,10 +31,10 @@ FOLDERS = (
     "combat",
     "model",
     "presentation",
-    "CharacterContent",
+    "character_content",
     "core",
     "utils",
-    "Builds",
+    "builds",
 )
 # Authoring tools and scrapers run by hand, on third-party objects.
 SKIPPED = ("combat/tools/",)
@@ -45,7 +45,7 @@ KINDS = ("stays: ", "phase ")
 PROBES: dict[tuple[str, str, str], str] = {
     # Generic by design.
     (
-        "CharacterContent/Spells/SpellClassConverter.py",
+        "character_content/spells/spell_class_converter.py",
         "with_class_member",
         "decorator_list",
     ): ("stays: an AST node of any kind; only some have decorators"),

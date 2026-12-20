@@ -23,7 +23,7 @@ python -m combat.tools.prepare_encounters --campaign grims_castle
 
 | Encounter | Command |
 |---|---|
-| The Bull | `python RunCombatSimulator.py --scenario grims_castle_bull` |
+| The Bull | `python run_combat_simulator.py --scenario grims_castle_bull` |
 
 When its log holds a fight in progress, the window asks whether to continue it
 or restart it with fresh monsters.

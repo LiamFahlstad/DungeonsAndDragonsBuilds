@@ -4,7 +4,7 @@ a Magic action on later turns to move the Cylinder up to 60 feet", Wall of
 Force's "Nothing can physically pass through the wall".
 
 For writing content, not for a fight (Notes/explicit-attributes-plan.md,
-Phase 3): CharacterContent/Spells/SpellClassConverter.py drafts a new
+Phase 3): character_content/spells/spell_class_converter.py drafts a new
 spell's SpellRules.area with it, for a person to check, and a spell's class
 keeps the area as fields from then on. The battle map reads only the
 fields. The one exception, until the plan's Phase 4 gives stat blocks

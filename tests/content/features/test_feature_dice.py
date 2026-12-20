@@ -9,8 +9,8 @@ import io
 
 import pytest
 
-from CharacterContent.Features.ClassFeatures.Monk import MonkFeatures
-from CharacterContent.Features.ClassFeatures.Rogue import RogueFeatures
+from character_content.features.class_features.monk import monk_features
+from character_content.features.class_features.rogue import rogue_features
 from core.definitions import CharacterClass
 from model.class_levels import ClassLevels
 from model.content.feature import Feature, FeatureDice
@@ -110,20 +110,20 @@ class TestCard:
 
     def test_the_card_shows_the_whole_progression(self):
         name = next(n for n in ALL_BUILDS if "Monk" in n)
-        html = self._card(name, MonkFeatures.MartialArts)
+        html = self._card(name, monk_features.MartialArts)
         assert "Martial Arts Die" in html
         assert "by Monk level" in html
-        for levels, dice in MonkFeatures.MARTIAL_ARTS_DIE.steps():
+        for levels, dice in monk_features.MARTIAL_ARTS_DIE.steps():
             assert f"<span class='feature-track-value'>{dice}</span>" in html
             assert f"<span class='feature-track-levels'>Lv {levels}</span>" in html
 
     def test_uses_and_dice_sit_together_in_one_labelled_panel(self):
         name = next(n for n in ALL_BUILDS if "BattleMaster" in n)
-        from CharacterContent.Features.SubClassFeatures.Fighter import (
-            FighterBattleMasterFeatures,
+        from character_content.features.subclass_features.fighter import (
+            fighter_battle_master_features,
         )
 
-        html = self._card(name, FighterBattleMasterFeatures.SuperiorityDice)
+        html = self._card(name, fighter_battle_master_features.SuperiorityDice)
         start = html.index("<div class='feature-stats'>")
         panel = html[start : html.index("<div class='feature-upgrade'>", start)]
         uses_at = panel.index("<span class='feature-stat-label'>Uses</span>")
@@ -136,17 +136,17 @@ class TestCard:
 
     def test_resource_tiles_render_as_a_scaling_row(self):
         name = next(n for n in ALL_BUILDS if "Barbarian" in n)
-        from CharacterContent.Features.ClassFeatures.Barbarian import (
-            BarbarianFeatures,
+        from character_content.features.class_features.barbarian import (
+            barbarian_features,
         )
 
-        html = self._card(name, BarbarianFeatures.Rage)
+        html = self._card(name, barbarian_features.Rage)
         assert "<span class='feature-stat-label'>Scaling</span>" in html
         assert "Rage Damage" in html
 
     def test_sneak_attack_track_has_ten_steps(self):
         name = next(n for n in ALL_BUILDS if "Rogue" in n)
-        html = self._card(name, RogueFeatures.SneakAttack)
+        html = self._card(name, rogue_features.SneakAttack)
         assert html.count("class='feature-track-step'") == 10
 
 
@@ -166,11 +166,11 @@ def test_every_granted_feature_dice_matches_its_class_levels():
 
 class TestHeaderTags:
     """Header tag chips (action, duration, range, save DC, usage roles) are
-    opt-in (RunCharacterCreator.py --feature-tags); Passive always shows."""
+    opt-in (run_character_creator.py --feature-tags); Passive always shows."""
 
     def _card(self, show_tags: bool) -> str:
-        from CharacterContent.Features.SubClassFeatures.Fighter import (
-            FighterBattleMasterFeatures,
+        from character_content.features.subclass_features.fighter import (
+            fighter_battle_master_features,
         )
 
         name = next(n for n in ALL_BUILDS if "BattleMaster" in n)
@@ -178,7 +178,7 @@ class TestHeaderTags:
         feature = next(
             f
             for f in character.features
-            if isinstance(f, FighterBattleMasterFeatures.SuperiorityDice)
+            if isinstance(f, fighter_battle_master_features.SuperiorityDice)
         )
         out = io.StringIO()
         write_feature_card(feature, character, out, show_tags=show_tags)

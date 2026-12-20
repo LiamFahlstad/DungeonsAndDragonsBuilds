@@ -27,24 +27,24 @@ from dataclasses import replace
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-from Builds.Characters.Y2024_Bard_Valor_Clover import (
+from builds.characters.y2024_bard_valor_clover import (
     Y2024BardValorCloverCharacterBuilder as Clover,
 )
-from Builds.Characters.Y2024_Monk_Elements_KiviJatti import (
+from builds.characters.y2024_monk_elements_kivi_jatti import (
     Y2024MonkElementsKiviJattiCharacterBuilder as Kivi,
 )
-from CharacterContent.Features.ClassFeatures.Barbarian.BarbarianFeatures import (
+from character_content.features.class_features.barbarian.barbarian_features import (
     PersistentRage,
 )
-from CharacterContent.Features.ClassFeatures.Bard.BardFeatures import (
+from character_content.features.class_features.bard.bard_features import (
     SuperiorInspiration,
 )
-from CharacterContent.Features.ClassFeatures.Druid.DruidFeatures import Archdruid
-from CharacterContent.Features.ClassFeatures.Monk.MonkFeatures import (
+from character_content.features.class_features.druid.druid_features import Archdruid
+from character_content.features.class_features.monk.monk_features import (
     PerfectFocus,
     UncannyMetabolism,
 )
-from CharacterContent.Features.SubClassFeatures.Fighter.FighterArcaneArcherFeatures import (
+from character_content.features.subclass_features.fighter.fighter_arcane_archer_features import (
     EverReadyShot,
 )
 from combat.fight.picker.effect_options import effect_options

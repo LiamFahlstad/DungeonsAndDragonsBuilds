@@ -7,28 +7,28 @@ from typing import Iterable, Iterator
 
 import pytest
 
-from CharacterContent.Features.ClassFeatures.Barbarian.BarbarianFeatures import Rage
-from CharacterContent.Features.ClassFeatures.Rogue.RogueFeatures import SteadyAim
-from CharacterContent.Features.SubClassFeatures.Barbarian.BarbarianPathOfTheBerserkerFeatures import (
+from character_content.features.class_features.barbarian.barbarian_features import Rage
+from character_content.features.class_features.rogue.rogue_features import SteadyAim
+from character_content.features.subclass_features.barbarian.barbarian_path_of_the_berserker_features import (
     MindlessRage,
 )
-from CharacterContent.Features.SubClassFeatures.Cleric.ClericLifeFeatures import (
+from character_content.features.subclass_features.cleric.cleric_life_features import (
     DiscipleOfLife,
     SupremeHealing,
 )
-from CharacterContent.Features.SubClassFeatures.Rogue.RogueAssassinFeatures import (
+from character_content.features.subclass_features.rogue.rogue_assassin_features import (
     InfiltrationExpertise,
 )
-from CharacterContent.Features.SubClassFeatures.Sorcerer.SorcererDraconicFeatures import (
+from character_content.features.subclass_features.sorcerer.sorcerer_draconic_features import (
     ElementalAffinity,
 )
-from CharacterContent.Features.SubClassFeatures.Warlock.WarlockCelestialFeatures import (
+from character_content.features.subclass_features.warlock.warlock_celestial_features import (
     RadiantSoul,
 )
-from CharacterContent.Features.SubClassFeatures.Wizard.WizardEvokerFeatures import (
+from character_content.features.subclass_features.wizard.wizard_evoker_features import (
     EmpoweredEvocation,
 )
-from CharacterContent.Spells.SpellFactory import ClassSpell
+from character_content.spells.spell_factory import ClassSpell
 from core.definitions import Ability, Condition, DamageType
 from model.content.action_type import ActionType
 from combat.fight.picker.feature_rows import feature_options
@@ -337,7 +337,7 @@ def test_a_conflict_note_names_both_features_and_what_each_would_make_it():
 
 
 def _wei():
-    from Builds.Examples.Y2024_Monk_OpenHand_WeiStonefist import (
+    from builds.examples.y2024_monk_open_hand_wei_stonefist import (
         Y2024MonkOpenHandWeiStonefistCharacterBuilder,
     )
     from combat.fight.new_combatant import combatant_from_character

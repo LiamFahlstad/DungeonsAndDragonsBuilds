@@ -2,25 +2,29 @@
 End-to-end tests for CharacterBuilder.build() and the resulting
 Character / Character.
 
-The builders under test are the hand-written scenario builds in Builds/Tests/
+The builders under test are the hand-written scenario builds in builds/test_characters/
 (legacy scripts, not pytest files themselves). Each is built once per module.
 """
 
 import pytest
 
-from Builds.CharacterBuilder import CharacterBuilder
+from builds.character_builder import CharacterBuilder
 from model.character import Character
-from Builds.Tests.MulticlassTest import MulticlassTestCharacterBuilder
-from Builds.Tests.SpellSlotTestPaladin4Wizard3 import (
+from builds.test_characters.multiclass_test import MulticlassTestCharacterBuilder
+from builds.test_characters.spell_slot_test_paladin4_wizard3 import (
     SpellSlotTestPaladin4Wizard3CharacterBuilder,
 )
-from Builds.Tests.SpellSlotTestPaladin5 import SpellSlotTestPaladin5CharacterBuilder
-from Builds.Tests.SpellSlotTestWizard3Warlock3 import (
+from builds.test_characters.spell_slot_test_paladin5 import (
+    SpellSlotTestPaladin5CharacterBuilder,
+)
+from builds.test_characters.spell_slot_test_wizard3_warlock3 import (
     SpellSlotTestWizard3Warlock3CharacterBuilder,
 )
-from Builds.Tests.SpellSlotTestWizard5 import SpellSlotTestWizard5CharacterBuilder
-from CharacterContent.Features.CombatFeatures import FightingStyles
-from CharacterContent.Items import Items, Weapons
+from builds.test_characters.spell_slot_test_wizard5 import (
+    SpellSlotTestWizard5CharacterBuilder,
+)
+from character_content.features.combat_features import fighting_styles
+from character_content.items import items, weapons
 from core.definitions import Ability, CharacterClass, Skill
 
 ALL_BUILDERS = [
@@ -205,7 +209,7 @@ class TestRebuildIsIdempotent:
         data = SpellSlotTestPaladin5CharacterBuilder().build()
         before = data.validate().get_ability_score(Ability.STRENGTH)
         sources = data.sources
-        sources.add_item(Items.Torch(), 1)
+        sources.add_item(items.Torch(), 1)
         after = Character(sources).validate().get_ability_score(Ability.STRENGTH)
         assert after == before
 
@@ -213,22 +217,22 @@ class TestRebuildIsIdempotent:
         # Gear dropped from the builder after a build, or added to a built
         # character's sources, never reaches the other.
         builder = SpellSlotTestPaladin5CharacterBuilder()
-        torch = Items.Torch()
+        torch = items.Torch()
         builder.add_adventuring_gear("Loot", items=[(torch, 1)])
         first = builder.build()
         builder.drop_item(torch)
-        first.sources.add_weapon(Weapons.Longbow())
+        first.sources.add_weapon(weapons.Longbow())
         second = builder.build()
         assert any(item is torch for item, _ in first.items)
         assert not any(item is torch for item, _ in second.items)
-        assert not any(isinstance(w, Weapons.Longbow) for w in second.weapons)
+        assert not any(isinstance(w, weapons.Longbow) for w in second.weapons)
 
     def test_archery_does_not_stack_on_rebuild(self):
         sources = SpellSlotTestWizard5CharacterBuilder().build().sources
-        bow = Weapons.Longbow()
+        bow = weapons.Longbow()
         sources.add_weapon(bow)
-        sources.add_fighting_style(FightingStyles.Archery())
+        sources.add_fighting_style(fighting_styles.Archery())
         Character(sources).validate()
-        sources.add_item(Items.Torch(), 1)
+        sources.add_item(items.Torch(), 1)
         character = Character(sources).validate()
         assert sum(b for b, _ in bow.get_attack_roll_bonuses(character)) == 2

@@ -3,7 +3,7 @@ so the combat simulator doesn't have to read it from the rules text. One
 model for all three (Notes/combat-effects-plan/):
 
 - a feature says it in Python (Feature.combat_effects);
-- a spell says it in Python, in its class in CharacterContent/Spells/
+- a spell says it in Python, in its class in character_content/spells/
   SpellClasses (Spell.combat_effects);
 - a monster's ability has it written on it (MonsterAbility.combat_effects).
 

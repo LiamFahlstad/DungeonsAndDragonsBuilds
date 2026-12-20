@@ -30,8 +30,8 @@ import re
 from dataclasses import dataclass, replace
 from typing import Iterable
 
-from CharacterContent.Items.Weapons.MartialMelee import Trident
-from CharacterContent.Items.Weapons.Ranged import (
+from character_content.items.weapons.martial_melee import Trident
+from character_content.items.weapons.ranged import (
     Blowgun,
     Dart,
     HandCrossbow,
@@ -43,7 +43,7 @@ from CharacterContent.Items.Weapons.Ranged import (
     Shortbow,
     Sling,
 )
-from CharacterContent.Items.Weapons.SimpleMelee import (
+from character_content.items.weapons.simple_melee import (
     Dagger,
     Handaxe,
     Javelin,

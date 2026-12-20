@@ -408,7 +408,7 @@ class Feature(Effect):
         get_description(): paragraphs, facts, tables and named options
         (model/content/feature_text.py, whose docstring has the guidelines).
         When set, the sheet shows it instead of get_description(), which
-        stays as the source text (RunCharacterCreator.py --source-text
+        stays as the source text (run_character_creator.py --source-text
         prints it instead). Return None (default) to show
         get_description()."""
         return None

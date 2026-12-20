@@ -26,13 +26,13 @@ import random
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-from CharacterContent.Features.ClassFeatures.Cleric.ClericFeatures import (
+from character_content.features.class_features.cleric.cleric_features import (
     ChannelDivinity,
 )
-from CharacterContent.Features.SubClassFeatures.Paladin.PaladinEbonBladeFeatures import (
+from character_content.features.subclass_features.paladin.paladin_ebon_blade_features import (
     DeathCoil,
 )
-from CharacterContent.Spells.SpellClasses import (
+from character_content.spells.spell_classes import (
     CharmPerson,
     EnlargeReduce,
     EnsnaringStrike,

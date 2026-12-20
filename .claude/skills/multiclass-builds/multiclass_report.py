@@ -1,7 +1,7 @@
 """What a multiclass build actually came out as, to check against the 2024 rules.
 
 Usage (from the repo root):
-    python .claude/skills/multiclass-builds/multiclass_report.py Builds/Characters/<File>.py
+    python .claude/skills/multiclass-builds/multiclass_report.py builds/characters/<File>.py
 
 Builds the file's CharacterBuilder, runs Character.validate() (which enforces the
 13+ multiclass prerequisites) and prints:
@@ -24,7 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
-from Builds.CharacterBuilder import is_build_class  # noqa: E402
+from builds.character_builder import is_build_class  # noqa: E402
 from core.definitions import Ability, CharacterClass  # noqa: E402
 from model.records.grant_stamp import GrantKind  # noqa: E402
 

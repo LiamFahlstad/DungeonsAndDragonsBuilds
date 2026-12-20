@@ -13,9 +13,9 @@ Evaluation applies every feature, armor, weapon, item and fighting style in
 iter_stat_effects() to a write-only LedgerWriter around a fresh Ledger
 (model/ledger/) once; queries then answer from it.
 
-The Model package imports nothing from CharacterContent, not even for type
+The Model package imports nothing from character_content, not even for type
 hints: features, fighting styles, armor, weapons and items are the base
-classes in model/content/, which CharacterContent's concrete content
+classes in model/content/, which character_content's concrete content
 subclasses - so a Character hands out concrete types and nothing has to
 narrow them back.
 """

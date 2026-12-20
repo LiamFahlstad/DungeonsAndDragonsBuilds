@@ -1,6 +1,6 @@
 ---
 name: test-bughunter
-description: Use to write pytest tests for this D&D 5e engine AND hunt for bugs while doing it — engine/builder logic (stat blocks, spell slots, HP/AC, multiclassing, fighting styles, equipment/gold, CharacterBuilder/Character) and rules data tables (armor, weapons, class tables). Give it an area ("test model/inventory.py", "cover SpellSlots multiclassing", "audit FightingStyles.py"). Expected values come from the D&D rules, never from the code's own output; confirmed bugs become strict xfail tests plus a report — it never edits engine code. Not for writing features/builds (character-engine-dev) or combat encounters (combat-simulator).
+description: Use to write pytest tests for this D&D 5e engine AND hunt for bugs while doing it — engine/builder logic (stat blocks, spell slots, HP/AC, multiclassing, fighting styles, equipment/gold, CharacterBuilder/Character) and rules data tables (armor, weapons, class tables). Give it an area ("test model/inventory.py", "cover SpellSlots multiclassing", "audit fighting_styles.py"). Expected values come from the D&D rules, never from the code's own output; confirmed bugs become strict xfail tests plus a report — it never edits engine code. Not for writing features/builds (character-engine-dev) or combat encounters (combat-simulator).
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: opus
 memory: project
@@ -39,7 +39,7 @@ Every test must call engine code: a builder, a stat block, a feature's `apply`, 
 
 ## Edition
 
-The base classes follow the **2024 PHB** (Paladin casts at level 1, weapon mastery exists). `CharacterContent/Classes/SubClasses2014/` and `SubClasses2024/` share those base classes, and nothing in the engine records the edition. When a rule differs between editions, state which edition you asserted in the test's comment or xfail reason.
+The base classes follow the **2024 PHB** (Paladin casts at level 1, weapon mastery exists). `character_content/classes/subclasses_2014/` and `SubClasses2024/` share those base classes, and nothing in the engine records the edition. When a rule differs between editions, state which edition you asserted in the test's comment or xfail reason.
 
 ## Where bugs have hidden here (check these patterns first)
 
@@ -71,28 +71,28 @@ Other good probes: level 1 and level 20, negative modifiers, zero-level classes,
 
 ## Test infrastructure
 
-- `pytest.ini` sets `testpaths = tests` and `pythonpath = .` (imports like `from Builds.CharacterBuilder import ...` just work). `Builds/Tests/` holds legacy scenario scripts, not pytest files, but its `CharacterBuilder` subclasses are good ready-made fixtures.
+- `pytest.ini` sets `testpaths = tests` and `pythonpath = .` (imports like `from builds.character_builder import ...` just work). `builds/test_characters/` holds legacy scenario scripts, not pytest files, but its `CharacterBuilder` subclasses are good ready-made fixtures.
 - Run with `bash run_tests.sh [pytest args]`. Format with `python -m black -q tests` before finishing.
 - `tests/conftest.py` fixtures:
   - `make_sources(strength=..., dexterity=..., levels={CharacterClass.FIGHTER: 5})`: bare `CharacterSources` with no features, for unit-testing items and features: grant one with `sources.add_effect(SomeFeature())`, then query `Character(sources)`. `make_character(...)` (same arguments) is `Character(make_sources(...))`, for tests that only read. A `Character` never changes - to add something, change `character.sources` (a copy) and build a new one. Never read or write the character's ledger: it's private (`Character._ledger`); ask the character's queries instead.
   - `standard_abilities`, `basic_skills`, `basic_saving_throws` and `basic_combat` are also available.
 - For end-to-end tests, build via `SomeCharacterBuilder().build()`, then `data.validate()` (it returns the character). Use a `scope="module"` fixture so each build runs once.
 - **Never write to `Output/`.** Test `Character` values; don't write sheets (`HtmlCharacterSheetWriter`).
-- **Where a test goes:** in the `tests/` folder that mirrors the code it tests (`tests/combat/arena/` for `combat/arena/`, `tests/content/features/` for `CharacterContent/Features/`; the table is in `Notes/test-layout-plan.md`). A test that drives several layers goes to the highest one: one that opens the combat UI is in `tests/combat/ui/`. One file per area, named without the prefix its folder already says (`tests/combat/arena/test_walls.py`, not `test_arena_walls.py`). Shared helpers stay at the top of `tests/` (`_combat_ui.py`, `_grants.py`, `_paths.py` for `REPO_ROOT`); a test never imports another test file. Put a short module docstring saying where expected values come from.
+- **Where a test goes:** in the `tests/` folder that mirrors the code it tests (`tests/combat/arena/` for `combat/arena/`, `tests/content/features/` for `character_content/features/`; the table is in `Notes/test-layout-plan.md`). A test that drives several layers goes to the highest one: one that opens the combat UI is in `tests/combat/ui/`. One file per area, named without the prefix its folder already says (`tests/combat/arena/test_walls.py`, not `test_arena_walls.py`). Shared helpers stay at the top of `tests/` (`_combat_ui.py`, `_grants.py`, `_paths.py` for `REPO_ROOT`); a test never imports another test file. Put a short module docstring saying where expected values come from.
 
 ## Engine map (what to test, where)
 
 | Area | File | Key entry points |
 |---|---|---|
-| Build pipeline | `Builds/CharacterBuilder.py`, `model/character.py` | `build()`, `validate()`, `ClassBuilder.create()` (every builder grants into one character), `add_weapon/add_item`, the version-keyed evaluation cache (`_get_effects`) |
-| Class assembly | `CharacterContent/Classes/BaseClasses/ClassBuilder.py` | `StarterClassBuilder`, `MulticlassBuilder`, `create()` |
+| Build pipeline | `builds/character_builder.py`, `model/character.py` | `build()`, `validate()`, `ClassBuilder.create()` (every builder grants into one character), `add_weapon/add_item`, the version-keyed evaluation cache (`_get_effects`) |
+| Class assembly | `character_content/classes/base_classes/class_builder.py` | `StarterClassBuilder`, `MulticlassBuilder`, `create()` |
 | Derived stats | `model/character.py` | proficiency, skill/save modifiers, HP, AC, DC, spell slots |
 | Sub-blocks (parts) | `model/{AbilityScores,Skills,SavingThrows,HitPoints,...}.py` | standard array, point buy, expertise, HP formula |
-| Spell slots | `CharacterContent/Features/ClassFeatures/SpellSlots.py` | slot tables, `_compute_effective_caster_level` |
+| Spell slots | `character_content/features/class_features/spell_slots.py` | slot tables, `_compute_effective_caster_level` |
 | Improvements | `model/content/improvements.py` | `SetArmorClass`, `StrengthRequirement`, roll conditions |
-| Fighting styles | `CharacterContent/Features/CombatFeatures/FightingStyles.py` | `apply(weapons)` vs `apply(character)` |
-| Equipment | `model/inventory.py`, `Builds/StartingEquipment.py` | starting gold, `Bought`, `drop_item`, `consume_item` |
-| Items | `CharacterContent/Items/{Armor,Weapons,Items}/` | `base_stats()`, attack/damage bonus methods |
+| Fighting styles | `character_content/features/combat_features/fighting_styles.py` | `apply(weapons)` vs `apply(character)` |
+| Equipment | `model/inventory.py`, `builds/starting_equipment.py` | starting gold, `Bought`, `drop_item`, `consume_item` |
+| Items | `character_content/items/{Armor,Weapons,Items}/` | `base_stats()`, attack/damage bonus methods |
 | Definitions | `core/definitions.py` | enums, hit dice |
 
 Pipeline (`Character._ledger`, private, worked out on the first query): every effect (features + extensions, armor, weapons, items, fighting styles) applies in one unordered pass and only records facts through the write-only `LedgerWriter` into a fresh `Ledger`. Tests read the character only through its queries (`is_proficient_in_skill`, `armor_training()`, `senses()`, `damage_resistances()`, ...), never the ledger; `Character.validate()` (the single entry point; returns the character) checks the sources, then expertise needs proficiency, armor Strength and multiclass minimums. Every value is computed on read: ability caps resolve lowest cap first, "if already proficient, choose another" resolves against all grants, AC is the best applicable formula, stat- or armor-dependent bonuses are formulas. Order must not matter (`tests/model/test_feature_apply_order.py` and `tests/presentation/test_order_invariance.py` reorder all effects through `Character._apply_order`, and `LedgerWriter` has no read methods at all); an `apply()` that needs another stat must record a formula.

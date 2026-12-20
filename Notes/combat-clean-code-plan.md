@@ -1006,7 +1006,7 @@ Lines as of `1289f3ed`.
 | L15 | `validate` catches any `KeyError` to report an `UnknownPlayer` | `EncounterConfig.py:239` | P8 | 5 |
 | L16 | `prepared_log` and `prepare_log` take a `sheets` they don't use ("accepted for the callers that pass it") | `EncounterLogs.py:160`, `:220` | P12 | 5 |
 | L17 | `Campaign` keeps copies of what its config holds (`party_allies`, `party_id`, `title`) | `Campaign.py:27-36`, `:68-73` | P2 | 5 |
-| L18 | The difficulty result holds one number three times (`base_xp`, `xp_awarded`, `adjusted_xp: float`, kept "for a future rules change"), writes `as_dict` by hand, and a `__main__` block of asserts checks it; the allies' offset exists only in `RunCombatSimulator.py`'s prints (CS-042) | `EncounterDifficulty.py:186-247`, `:270`, `RunCombatSimulator.py:117-170` | P2, P1, P12 | 6 |
+| L18 | The difficulty result holds one number three times (`base_xp`, `xp_awarded`, `adjusted_xp: float`, kept "for a future rules change"), writes `as_dict` by hand, and a `__main__` block of asserts checks it; the allies' offset exists only in `run_combat_simulator.py`'s prints (CS-042) | `EncounterDifficulty.py:186-247`, `:270`, `run_combat_simulator.py:117-170` | P2, P1, P12 | 6 |
 | L19 | A player's `"ac"` is the card's sentence, which every attack parses back with a regex (CS-044); a player's and a Wild Shape form's `"size"` is text where a monster's is the enum (CS-053) | `PlayerCombatant.py:142`, `:171`, `WildShape.py:189`, `Fight/attack_rolls.py:101`, `Fight/attacks.py:112` | P3 | 7 |
 | L20 | Wild Shape copies a form's stat block by a list of field names read with `getattr`: a second copy of what `combatant_from_stat_block` writes (CS-004's Wild Shape part) | `WildShape.py:51-73`, `:181` | P5, P12 | 8 |
 | L21 | Text glued or patched: `use{'' if ... else 's'}`, `session_label`'s `.replace("_", " ")` and `+=`, `CombatantSpec.summary` reassigning its label three times, a between-encounters log's file name made with `.replace` on the text `now()` wrote | `Summons.py:100`, `PlayerLog.py:74`, `:189`, `EncounterConfig.py:51` | P7 | 9 |
@@ -1041,7 +1041,7 @@ Not in scope (and why):
   open through them, and they stay. Step 2 gives each one place.
 - **The rules reference's second copy** (`rules.json` beside the Rules
   Glossary): the UI plan's own question. Step 1 only moves it.
-- **`RunCombatSimulator.py`'s main block** (CS-042's split into
+- **`run_combat_simulator.py`'s main block** (CS-042's split into
   functions): the script's own cleanup. Step 6 moves only the rule.
 
 ### Step 1: Into packages
@@ -1085,7 +1085,7 @@ with two changes. Pure moves: no line of logic changes. One commit each:
 
 **Verify:** each moved definition's AST is identical; the snapshot
 byte-identical; the tests; `./typecheck.sh Combat` clean; and, as 10b's
-"done when" says, `RunCombatSimulator.py` opens an encounter and a player
+"done when" says, `run_combat_simulator.py` opens an encounter and a player
 log from the command line, `prepare_encounters.py` checks a campaign and
 `monster_score.py` scores a monster.
 **Status:** 1a done (2026-12-10). The six names are in `Effects/sides.py`,
@@ -1118,7 +1118,7 @@ are the two renamed modules, and `WildShape.py` is merged into
 `Fight/wild_shape.py` (form first, then the fight's part, one docstring
 saying both, by `merge_wild_shape.py`). All 61 definitions of the four
 old files have an identical AST. 51 importers rewritten; the paths in 19
-docstrings followed (four in `model/` and `CharacterContent/`).
+docstrings followed (four in `model/` and `character_content/`).
 `NAME_CLASHES` is empty. The modules that import the merged one
 (`cascade`, `replay`, `rebuild`, `summons`, `damage`, `fight`, `log`)
 import cleanly. Snapshot byte-identical, 4,639 tests pass, the suite
@@ -1129,7 +1129,7 @@ collects, pyright clean, and the three skill scripts start.
 holds only packages, `Definitions.py` and `CHEATSHEET.md`, and the
 structure test's three allowlists are empty, as 10b's "done when" asks.
 Its other checks: an encounter opens (the `run-apps` screenshot of Wrath
-of Durmor), `RunCombatSimulator.py --difficulty` prints its report,
+of Durmor), `run_combat_simulator.py --difficulty` prints its report,
 `prepare_encounters` checks every campaign, and `monster_score.py` scores
 a monster. The snapshot is byte-identical, pyright clean, the suite
 collects, and the structure, layering, text-reader and monster-text tests
@@ -1272,13 +1272,13 @@ pyright is clean on `Combat` and `Core`.
 **Goal:** L18.
 - `EncounterDifficultyResult` keeps one `xp` (an `int`), `monster_count`,
   `thresholds` and `difficulty: Difficulty`; `as_dict` is
-  `dataclasses.asdict`. Its one reader (`RunCombatSimulator.py`'s
+  `dataclasses.asdict`. Its one reader (`run_combat_simulator.py`'s
   `--difficulty`) prints what it printed: the "Adjusted XP" line and "XP
   awarded" read the one number. The as-dict text is tool output nothing
   reads back.
 - The allies' offset (CS-042's rule): `evaluate_encounter_combatants(levels,
   monsters, allies=())` gives the monsters' XP, the allies' and the net
-  difficulty, and `RunCombatSimulator.py` prints from it. CS-042 stays
+  difficulty, and `run_combat_simulator.py` prints from it. CS-042 stays
   open for splitting the script's main block.
 - The `__main__` self-check becomes tests in a new
   `tests/combat/encounters/test_encounter_difficulty.py` (every assert in it, and the
@@ -1292,7 +1292,7 @@ fields; tests; pyright.
 `thresholds`. `net_xp`, `difficulty` (rated on the net) and
 `monsters_difficulty` are properties, and `as_dict` is gone.
 `evaluate_encounter` takes `ally_crs` and `evaluate_encounter_combatants`
-takes `allies`. `RunCombatSimulator.py` prints the report from the result
+takes `allies`. `run_combat_simulator.py` prints the report from the result
 and no longer imports `cr_to_xp`, `combatant_cr` or `classify_difficulty`.
 The `__main__` block is gone; its checks, the example, the ally offset and
 the errors are 18 tests in `tests/combat/encounters/test_encounter_difficulty.py`. The
@@ -1426,7 +1426,7 @@ CS-044, CS-053, CS-042 and CS-004 with `smells.py`; this area's row is
 the GM's view, the logs and the goldens unchanged apart from the listed
 changes. It also found three missed callers, all fixed here:
 `run-apps/screenshot.py --summon` crashed on 4a's `SummonSource`
-(DI-157); `RunCombatSimulator.py` read `character_name`, an `Optional`,
+(DI-157); `run_combat_simulator.py` read `character_name`, an `Optional`,
 into lists of names (two pyright errors since Step 5), and now uses
 `campaign.character_names(party)`, which `member_names` uses too; and
 three `config is None` checks left by Step 5 went (the combat-effects
@@ -1797,7 +1797,7 @@ open with a note: it waits for DI-156.
 `CurseOfTheLich/encounters.py` 334, `TimeLoopPR/encounters.py` 116,
 `GrimsCastle/encounters.py` 32, three `campaign.py` of 10 lines,
 `CurseOfTheLich/players.py` 14), `ENCOUNTERS.md`, and what reads them:
-`combat/encounters/campaigns.py`, `RunBuildGroups.py`,
+`combat/encounters/campaigns.py`, `run_build_groups.py`,
 `tests/combat/picker/test_feature_combat_effects.py`, `tests/combat/ui/arena/test_arena_ui.py`.
 **Baseline commit:** `efbfc653`. **Claimed** 2026-12-13: no uncommitted
 work. The UI plan's step 10 touches the campaigns' content and its 12c
@@ -1819,7 +1819,7 @@ as written: the steps change only the code around it.
 - *Tests* (92 passed): `test_encounter_loading`, `test_party_allies`,
   `test_player_log_stats`, `test_layering`, `test_combat_ui_structure`.
 - *pyright:* `./typecheck.sh combat/campaigns`, `combat/encounters` and
-  `RunBuildGroups.py`: 0 errors.
+  `run_build_groups.py`: 0 errors.
 
 ### Findings
 
@@ -1838,7 +1838,7 @@ Not in scope (and why):
   questions: the XP sums in `difficulty=` are worked out by hand (Q11),
   and each campaign's description repeats how its logs work, which
   `ENCOUNTERS.md` says once.
-- **`RunBuildGroups.py`'s hard-coded group name**: a root script, not this
+- **`run_build_groups.py`'s hard-coded group name**: a root script, not this
   area. Step 2 keeps its import working.
 - **The cheat sheets' "(ended)", "(in progress, round 4)"**: the GM's
   notes, and Load Encounter shows each fight's state live.
@@ -1861,12 +1861,12 @@ Not in scope (and why):
   order, from `CONFIG` (so it stops importing the campaign). The
   alternative, `resolve_players` with every other name, writes the party
   out a second time.
-- `RunBuildGroups.py` keeps calling `get_players_group_not_obmar()`.
+- `run_build_groups.py` keeps calling `get_players_group_not_obmar()`.
 
 **Verify:** the snapshot's `not_obmar` line is identical; pyright on
-`RunBuildGroups.py`.
+`run_build_groups.py`.
 **Status:** done 2026-12-13 as designed. The snapshot is byte-identical,
-and `RunBuildGroups.py` imports.
+and `run_build_groups.py` imports.
 
 ### Step 3: Each campaign made in one place
 
@@ -2440,7 +2440,7 @@ Not in scope (and why): ...
   needs no lookup by home across the moves, as Effects' and Arena's did.
 - 2026-12-13, R37: the loose modules' area closed. Its review found that
   Steps 4a and 5 had missed callers in scripts no check covers: a skill
-  script and the root `RunCombatSimulator.py`. R31 had already noted that
+  script and the root `run_combat_simulator.py`. R31 had already noted that
   kind of miss once. So the `coding-guidelines` skill's "Changing existing
   code safely" now says to grep those scripts, run pyright on them by name,
   and look for callers that unpack a changed return shape. The
@@ -2620,7 +2620,7 @@ Not in scope (and why): ...
   again; each reads it once into a local.
 - 2026-12-09, R21: Arena Step 7 done, with two changes from its design.
   The weapon table stays a dict, now `dict[type[AbstractWeapon], tuple[int,
-  int]]` keyed by the 16 classes (imported from `CharacterContent.Items.
+  int]]` keyed by the 16 classes (imported from `character_content.items.
   Weapons`), and keeps its name `WEAPON_RANGES_FT`, in `ranges.py`;
   `_table_range` returns the first class the weapon is an instance of.
   That is the same answer as the `__mro__` walk because no class in it is

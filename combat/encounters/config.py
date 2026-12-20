@@ -11,7 +11,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Protocol
 
-from Builds.CharacterBuilder import CharacterBuilder
+from builds.character_builder import CharacterBuilder
 from model.character import Character
 from model.creatures.combatants import BasicCombatantData
 
@@ -76,7 +76,7 @@ class CombatantSpec:
 @dataclass
 class PartySpec:
     """The tracked party: the players' characters (`members`, CharacterBuilder
-    classes from Builds/Characters) and the allies who travel with them
+    classes from builds/characters) and the allies who travel with them
     (`allies`, NPCs and creatures such as a hireling or an animal companion).
     Both join every encounter unless its `players` leaves them out, and both
     are tracked from fight to fight in the player log PlayerLogs/<id>.json:

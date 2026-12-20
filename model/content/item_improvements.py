@@ -1,6 +1,6 @@
 """The generic item improvements: ones that change any Item (its name, description,
 GP value, homebrew flag), as opposed to a weapon's or an armor's own
-(CharacterContent.Items.Weapons / Armor Improvements)."""
+(character_content.items.weapons / Armor Improvements)."""
 
 from typing import Optional
 

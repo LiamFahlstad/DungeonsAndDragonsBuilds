@@ -1,6 +1,6 @@
 """Drive the real combat UI (CombatAppQt) the way a GM would and record what goes wrong.
 
-A `Session` opens an encounter as RunCombatSimulator.py does, but on a temp copy of its log
+A `Session` opens an encounter as run_combat_simulator.py does, but on a temp copy of its log
 (never a campaign's CombatLogs/ or PlayerLogs/), and records, each with the step it happened in
 and the Python stack that caused it:
   - every Qt console message (style sheet, font, geometry warnings ...), once per text,

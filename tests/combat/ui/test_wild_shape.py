@@ -11,7 +11,7 @@ from functools import cache
 import pytest
 from PyQt6.QtWidgets import QMenu, QPushButton
 
-from CharacterContent.Spells.SpellFactory import SpellFactory
+from character_content.spells.spell_factory import SpellFactory
 from combat.combat_ui_qt import CombatAppQt
 from combat.definitions import Action
 from combat.encounters.config import resolve_players

@@ -1,13 +1,13 @@
 """
 Improved descriptions (model/content/feature_text.py): the same rules as a
 feature's source text, laid out for reading at a glance. Shown instead of
-the source on full sheets; RunCharacterCreator.py --source-text prints the
+the source on full sheets; run_character_creator.py --source-text prints the
 source instead.
 """
 
 import pytest
 
-from CharacterContent.Features.ClassFeatures.Cleric.ClericFeatures import (
+from character_content.features.class_features.cleric.cleric_features import (
     ChannelDivinity,
 )
 from core.definitions import Ability

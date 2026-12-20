@@ -8,7 +8,7 @@ from dataclasses import replace
 
 import pytest
 
-from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
+from builds.characters.y2024_paladin_devotion_edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
 from combat.arena.arena import POSITION_KEY

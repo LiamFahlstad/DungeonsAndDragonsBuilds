@@ -159,7 +159,7 @@ Not every hit is a problem. Each hit is a question: answer it before you add cod
 | `next(` with a generator and a condition | P12 |
 | `Literal[` beside a tuple of the same values; `== "SOME_STATE"` | P5 |
 | the same condition or formula in two modules | P13 |
-| `import PyQt6` under `combat/fight`, `Effects`, `Arena`; HTML in `model/` or `CharacterContent/` | P14 |
+| `import PyQt6` under `combat/fight`, `Effects`, `Arena`; HTML in `model/` or `character_content/` | P14 |
 | `re.` or `in` on rules text outside a scraper, generator or parser; `.split("d")` | P15 |
 | a function returning a stored list or dict that callers append to | P16 |
 | a rulebook number outside `core/rules.py` | Repo conventions |
@@ -193,6 +193,6 @@ The `test-bughunter` agent's prompt has the full method; this is the standard ev
 Rules about this codebase rather than clean code in general.
 - **Rulebook numbers** get a name in `core/rules.py` (`ALL_LEVELS`, `ability_modifier()`). A number that is one feature's own rule stays in that feature. A presentation number (CSS, a column width) stays where it is used.
 - **The character engine is order-independent.** A feature's `apply()` only records, through the write-only `LedgerWriter` (`model/ledger/ledger_writer.py`); anything that depends on another stat is a formula worked out when it is read. `tests/model/test_feature_apply_order.py`, `tests/presentation/test_order_invariance.py` and `tests/model/test_part_merge_rules.py` check it.
-- **Module names follow their folder:** CamelCase in `core/`, `model/` and `CharacterContent/`; snake_case in `combat/`'s packages. A new top-level folder's modules are snake_case (PEP 8). An old module is renamed only when it moves anyway.
+- **Module names follow their folder:** CamelCase in `core/`, `model/` and `character_content/`; snake_case in `combat/`'s packages. A new top-level folder's modules are snake_case (PEP 8). An old module is renamed only when it moves anyway.
 - **Tools:** every new or changed signature is annotated; `./typecheck.sh <folder>` shows no new errors; format only your own files, with `./format_changed.sh`, never the whole repo with `./format.sh`.
 - **Content rules** (`origin=` categories, 2014/2024 subclasses, generated files, `Dice` for amounts, homebrew monster limits) are in CLAUDE.md and the `review-house-rules` skill.

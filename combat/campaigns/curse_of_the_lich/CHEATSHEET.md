@@ -31,7 +31,7 @@ when the encounter is opened; one in progress or ended is left alone.
 ## Between encounters
 
 ```
-python RunCombatSimulator.py --player-log combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json
+python run_combat_simulator.py --player-log combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json
 ```
 
 The window shows the party as they are now. **Load Encounter...** (Ctrl+O)
@@ -47,18 +47,18 @@ turns, and what's done to them (spells, heals, damage, ...) is logged to
 
 | Encounter | Players | Command |
 |---|---|---|
-| Ashelm Church (ended) | whole party | `python RunCombatSimulator.py --scenario ashelm_church --player-log combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json` |
-| Goblin Scouting Party (in progress, round 4) | Edmund, Clover, Kivi | `python RunCombatSimulator.py --scenario goblin_scouting_party --player-log combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json` |
-| Goblin Warband Ambush (moderate) | whole party | `python RunCombatSimulator.py --scenario goblin_warband_ambush --player-log combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json` |
-| Wrath of Durmor (high) | whole party | `python RunCombatSimulator.py --scenario wrath_of_durmor --player-log combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json` |
-| Black Tongues Skirmish | whole party | `python RunCombatSimulator.py --scenario black_tongues_skirmish --player-log combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json` |
-| Yellow Capes Patrol | whole party | `python RunCombatSimulator.py --scenario yellow_capes_patrol --player-log combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json` |
-| Black Tongues Ritual | whole party | `python RunCombatSimulator.py --scenario black_tongues_ritual --player-log combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json` |
-| Yellow Capes' Last Stand | whole party | `python RunCombatSimulator.py --scenario yellow_capes_last_stand --player-log combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json` |
-| The Mouth That Walks | whole party | `python RunCombatSimulator.py --scenario mouth_that_walks --player-log combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json` |
-| The Curse-Broken Horde (moderate) | whole party | `python RunCombatSimulator.py --scenario curse_broken_horde --player-log combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json` |
-| Cursed Braud and Marda (moderate) | everyone but Kivi | `python RunCombatSimulator.py --scenario cursed_braud_and_marda --player-log combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json` |
-| Cursed Harald (high) | everyone but Kivi | `python RunCombatSimulator.py --scenario cursed_harald --player-log combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json` |
+| Ashelm Church (ended) | whole party | `python run_combat_simulator.py --scenario ashelm_church --player-log combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json` |
+| Goblin Scouting Party (in progress, round 4) | Edmund, Clover, Kivi | `python run_combat_simulator.py --scenario goblin_scouting_party --player-log combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json` |
+| Goblin Warband Ambush (moderate) | whole party | `python run_combat_simulator.py --scenario goblin_warband_ambush --player-log combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json` |
+| Wrath of Durmor (high) | whole party | `python run_combat_simulator.py --scenario wrath_of_durmor --player-log combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json` |
+| Black Tongues Skirmish | whole party | `python run_combat_simulator.py --scenario black_tongues_skirmish --player-log combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json` |
+| Yellow Capes Patrol | whole party | `python run_combat_simulator.py --scenario yellow_capes_patrol --player-log combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json` |
+| Black Tongues Ritual | whole party | `python run_combat_simulator.py --scenario black_tongues_ritual --player-log combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json` |
+| Yellow Capes' Last Stand | whole party | `python run_combat_simulator.py --scenario yellow_capes_last_stand --player-log combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json` |
+| The Mouth That Walks | whole party | `python run_combat_simulator.py --scenario mouth_that_walks --player-log combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json` |
+| The Curse-Broken Horde (moderate) | whole party | `python run_combat_simulator.py --scenario curse_broken_horde --player-log combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json` |
+| Cursed Braud and Marda (moderate) | everyone but Kivi | `python run_combat_simulator.py --scenario cursed_braud_and_marda --player-log combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json` |
+| Cursed Harald (high) | everyone but Kivi | `python run_combat_simulator.py --scenario cursed_harald --player-log combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json` |
 
 Or open the party between encounters and pick one with Load Encounter.
 
@@ -78,14 +78,14 @@ Or open the party between encounters and pick one with Load Encounter.
   part:
 
 ```
-python RunCombatSimulator.py --scenario goblin_warband_ambush --difficulty
+python run_combat_simulator.py --scenario goblin_warband_ambush --difficulty
 ```
 
 ## Rests and stats
 
 ```
-python RunCombatSimulator.py --player-log combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json --rest short
-python RunCombatSimulator.py --player-log combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json --rest long
+python run_combat_simulator.py --player-log combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json --rest short
+python run_combat_simulator.py --player-log combat/campaigns/curse_of_the_lich/PlayerLogs/main_party.json --rest long
 python -m combat.tools.create_player_statistics_report
 ```
 

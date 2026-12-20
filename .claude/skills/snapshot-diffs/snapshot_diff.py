@@ -189,7 +189,7 @@ def main() -> int:
         wanted = [w.lower() for w in args.builds]
         names = [n for n in BUILD_PARAMS if any(w in n.lower() for w in wanted)]
         if not names:
-            sys.exit(f"No registered build name contains any of {args.builds}. Builds come from RunCharacterCreator's BuildSelector and ExampleSelector.")
+            sys.exit(f"No registered build name contains any of {args.builds}. Builds come from run_character_creator's BuildSelector and ExampleSelector.")
 
     golden_stats, golden_hashes = load(STATS_PATH), load(HASHES_PATH)
     mode = SHEET_MODES[0]

@@ -20,8 +20,8 @@ The config imports the stat blocks and character builders it uses and names them
 directly, so a misspelled monster or build fails as soon as the file is imported.
 
 ```python
-from Builds.Characters.Y2024_Bard_Valor_Clover import Y2024BardValorCloverCharacterBuilder
-from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
+from builds.characters.y2024_bard_valor_clover import Y2024BardValorCloverCharacterBuilder
+from builds.characters.y2024_paladin_devotion_edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder,
 )
 from combat.encounters.config import CampaignSpec, CombatantSpec, EncounterSpec, PartySpec
@@ -67,7 +67,7 @@ CONFIG = CampaignSpec(
 | `title` | yes | How it's shown, e.g. in the statistics report. |
 | `description` | yes | Free text (may be `""`). |
 | `party` | yes | The tracked party, a `PartySpec` (below); `PartySpec()` for a campaign without character sheets. |
-| `encounters` | yes | The encounters, in the order Load Encounter lists them. The first one is what `RunCombatSimulator.py` runs with no flags. |
+| `encounters` | yes | The encounters, in the order Load Encounter lists them. The first one is what `run_combat_simulator.py` runs with no flags. |
 
 ### The party: `PartySpec`
 
@@ -76,7 +76,7 @@ one encounter to the next in the party's player log.
 
 | Field | Required | Meaning |
 |---|---|---|
-| `members` | no | The players' characters, as `CharacterBuilder` classes imported from `Builds/Characters/`. |
+| `members` | no | The players' characters, as `CharacterBuilder` classes imported from `builds/characters/`. |
 | `allies` | no | NPCs and creatures who travel with the party (a hireling, an animal companion, a rescued prisoner), as `CombatantSpec`s (below). Each needs a `name`: it's how it's tracked, and it can't be a member's name or another ally's. An encounter's monsters and allies can't use it either. |
 | `id` | no | Names the player log, `PlayerLogs/<id>.json` (default `main_party`). snake_case. |
 

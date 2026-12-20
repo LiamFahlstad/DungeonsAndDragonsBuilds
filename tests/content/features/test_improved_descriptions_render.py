@@ -10,7 +10,7 @@ import typing
 
 import pytest
 
-from CharacterContent.Spells import Lists
+from character_content.spells import lists
 from core.definitions import Ability, CharacterClass, DamageType, Skill
 from model.content.feature import Feature
 from model.content.spell_list import choice_list
@@ -19,13 +19,13 @@ from presentation.feature_cards import improved_description_to_html
 from tests._snapshot_helpers import ALL_BUILDS
 from tests._paths import REPO_ROOT
 
-FEATURES_ROOT = REPO_ROOT / "CharacterContent" / "Features"
+FEATURES_ROOT = REPO_ROOT / "character_content" / "features"
 FEAT_MODULES = tuple(
     ".".join(path.relative_to(FEATURES_ROOT.parent.parent).with_suffix("").parts)
     for path in sorted(FEATURES_ROOT.rglob("*.py"))
     if "FeatureGeneration" not in path.parts and path.name != "__init__.py"
 )
-STYLE_MODULE = "CharacterContent.Features.CombatFeatures.FightingStyles"
+STYLE_MODULE = "character_content.features.combat_features.fighting_styles"
 
 
 def _defined_in(module_name, base):
@@ -96,10 +96,10 @@ def _build(cls):
 # Magic Initiate checks its spell names against the chosen class's lists,
 # which a parameter's name and type can't tell.
 _MAGIC_INITIATE_LISTS = {
-    "MagicInitiate": (CharacterClass.WIZARD, Lists.WIZARD),
-    "MagicInitiateCleric": (CharacterClass.CLERIC, Lists.CLERIC),
-    "MagicInitiateDruid": (CharacterClass.DRUID, Lists.DRUID),
-    "MagicInitiateWizard": (CharacterClass.WIZARD, Lists.WIZARD),
+    "MagicInitiate": (CharacterClass.WIZARD, lists.WIZARD),
+    "MagicInitiateCleric": (CharacterClass.CLERIC, lists.CLERIC),
+    "MagicInitiateDruid": (CharacterClass.DRUID, lists.DRUID),
+    "MagicInitiateWizard": (CharacterClass.WIZARD, lists.WIZARD),
 }
 
 

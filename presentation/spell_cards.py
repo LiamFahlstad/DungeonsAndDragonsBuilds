@@ -218,7 +218,7 @@ def write_spell_to_file(
     show_usage_tags: bool = True,
 ):  # writes HTML
     """source_text shows the spell's source text instead of its improved
-    description (RunCharacterCreator.py --source-text). show_usage_tags
+    description (run_character_creator.py --source-text). show_usage_tags
     adds the Damage/Heal/Buff/... role chips; Concentration and Ritual
     always show, since they're rules rather than labels."""
     # ── Detect special tags ──────────────────────────────────────────────

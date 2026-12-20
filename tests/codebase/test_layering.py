@@ -42,20 +42,20 @@ LAYER_OF = {
     "model": "model",
     # Plain records the whole Model shares; they import only Core.
     "model.records": "records",
-    "CharacterContent": "content",
+    "character_content": "content",
     # The monster catalog: stat blocks that builds use for wild shapes and
     # companions. Data, not the combat engine.
     "combat.monsters": "creatures",
-    "Builds": "builds",
+    "builds": "builds",
     "presentation": "presentation",
     "combat": "combat",
     # Entry points and tooling may import anything.
-    "RunBuildGroups": "apps",
-    "RunCharacterCreator": "apps",
-    "RunCharacterCreatorUI": "apps",
-    "RunCombatSimulator": "apps",
-    "RunItemSheets": "apps",
-    "RunMonsterSheets": "apps",
+    "run_build_groups": "apps",
+    "run_character_creator": "apps",
+    "run_character_creator_ui": "apps",
+    "run_combat_simulator": "apps",
+    "run_item_sheets": "apps",
+    "run_monster_sheets": "apps",
     "scrapers": "apps",
     "tests": "apps",
 }
@@ -79,29 +79,32 @@ MAY_IMPORT = {
 LAYER_ALLOWLIST: set[tuple[str, str]] = {
     # Content renders companion and wild shape stat blocks itself (Step 6
     # moves rendering out of content).
-    ("CharacterContent/Features/ClassFeatures/Druid/WildShapeForms.py", "presentation"),
     (
-        "CharacterContent/Features/ClassFeatures/Ranger/PrimalCompanions.py",
+        "character_content/features/class_features/druid/wild_shape_forms.py",
         "presentation",
     ),
     (
-        "CharacterContent/Features/SubClassFeatures2014/Druid/DruidWildfireFeatures.py",
+        "character_content/features/class_features/ranger/primal_companions.py",
         "presentation",
     ),
     (
-        "CharacterContent/Features/SubClassFeatures2014/Ranger/RangerDrakewardenFeatures.py",
+        "character_content/features/subclass_features_2014/druid/druid_wildfire_features.py",
         "presentation",
     ),
     (
-        "CharacterContent/Features/SubClassFeatures/Artificer/ArtificerBattleSmithFeatures.py",
+        "character_content/features/subclass_features_2014/ranger/ranger_drakewarden_features.py",
         "presentation",
     ),
     (
-        "CharacterContent/Features/SubClassFeatures/Artificer/ArtificerReanimatorFeatures.py",
+        "character_content/features/subclass_features/artificer/artificer_battle_smith_features.py",
         "presentation",
     ),
     (
-        "CharacterContent/Features/SubClassFeatures/Warlock/WarlockVestigeFeatures.py",
+        "character_content/features/subclass_features/artificer/artificer_reanimator_features.py",
+        "presentation",
+    ),
+    (
+        "character_content/features/subclass_features/warlock/warlock_vestige_features.py",
         "presentation",
     ),
 }
@@ -115,10 +118,10 @@ AS_ALLOWLIST: set[str] = set()
 # Content that reads a character (features, items, tools, invocations)
 # reads it through model.view.CharacterView, never the concrete Character.
 CONTENT_READERS = (
-    "CharacterContent/Features/",
-    "CharacterContent/Items/",
-    "CharacterContent/ToolProficiencies/",
-    "CharacterContent/Invocations/",
+    "character_content/features/",
+    "character_content/items/",
+    "character_content/tool_proficiencies/",
+    "character_content/invocations/",
 )
 CHARACTER_IMPORT_ALLOWLIST: set[str] = set()
 

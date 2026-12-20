@@ -24,7 +24,7 @@ All four render automatically on every card the feature appears on (its own top-
 
 Reference transformations (already applied, for the exact shape to match):
 ```python
-# CharacterContent/Features/ClassFeatures/Monk/MonkFeatures.py
+# character_content/features/class_features/monk/monk_features.py
 class FlurryOfBlows(Feature):
     def __init__(self):
         super().__init__(name="Flurry of Blows", origin="Monk Level 2", action_type="bonus_action")
@@ -38,7 +38,7 @@ class StunningStrike(Feature):
     def get_description(self, character: CharacterView) -> str:
         return "...the target has the Stunned condition until the start of your next turn..."
 
-# CharacterContent/Features/SubClassFeatures/Monk/MonkElementsFeatures.py
+# character_content/features/subclass_features/monk/monk_elements_features.py
 class ElementalAttunement(Feature):
     def __init__(self):
         super().__init__(
@@ -139,7 +139,7 @@ Rendering check pattern (only needed once per task, not per file):
 ```bash
 python -c "
 import core.definitions as Definitions
-from Builds.Characters.<SomeBuildModule> import <SomeBuildClass>
+from builds.characters.<SomeBuildModule> import <SomeBuildClass>
 from presentation.character_sheet_writers import HtmlCharacterSheetWriter
 HtmlCharacterSheetWriter().write_character_sheet(<SomeBuildClass>().build(), skill_config=Definitions.SkillConfig.DEFAULT)
 "

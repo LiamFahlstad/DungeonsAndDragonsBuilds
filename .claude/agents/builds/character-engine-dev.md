@@ -17,7 +17,7 @@ You are an expert on this D&D 5e character sheet builder codebase. Implement tas
 
 - **Never spawn subagents.** You have no Agent tool; do all work with Read/Grep/Glob/Edit/Write/Bash directly.
 - **Grep/Glob before Read.** Find the class/function first, then read only those lines (`offset` + `limit`). Never read a whole file to find one pattern.
-- **One verification pass.** After all edits in a task are done, run `python RunCharacterCreator.py` once. Not between each edit.
+- **One verification pass.** After all edits in a task are done, run `python run_character_creator.py` once. Not between each edit.
 - **No exploratory reads.** If you already know the pattern from context, implement without re-reading reference files.
 
 ## Bulk mechanical edits — write a script, don't Edit-loop
@@ -95,7 +95,7 @@ data.add_spell(spell)        # optional source="Chosen spell" label for the shee
 def granted_spells(self) -> list[FeatureSpell]:   # from model.spells import FeatureSpell
     return [FeatureSpell(Spells.BeastSense, Ability.WISDOM, "Ritual only"),
             FeatureSpell(self.cantrip, source=SpellSource.CHOSEN)]
-# A spell is its class: `from CharacterContent.Spells import SpellClasses as Spells`,
+# A spell is its class: `from character_content.spells import spell_classes as Spells`,
 # then Spells.BeastSense (never its name as text: grants and picks raise TypeError).
 # A player's pick is `Annotated[SpellPick, Lists.DRUID[1]]` on a builder field (checked
 # as the level is made), or `LIST.pick(spell, "Feat Name")` in a feat's __init__;
@@ -117,17 +117,17 @@ def granted_spells(self) -> list[FeatureSpell]:   # from model.spells import Fea
 
 | Directory | Purpose |
 |---|---|
-| `CharacterContent/Classes/BaseClasses/` | Per-class base level features and Builder ABCs |
-| `CharacterContent/Classes/SubClasses/` | Per-subclass level features and `NonGenericStarterClassArgs` |
-| `Builds/Characters/` | One file per build; `CharacterBuilder` subclass registered in `RunCharacterCreator.py` |
-| `Builds/Tests/`, `Builds/Examples/` | Test builds (spell slots, multiclass) and `_TEMPLATE.py` + example |
-| `CharacterContent/Species/` | One file per species; a `SpeciesBuilder` subclass whose `_grant(data)` writes speed, size, features and spells into the character's sources. `data` is a `SpeciesGrants` scope, which also carries `character_level` and `spell_casting_ability` (the build's best mental ability, for species spells the build doesn't choose an ability for) - a species never takes the level as a constructor argument |
-| `CharacterContent/Features/CharacterFeats/` | `GeneralFeats.py`, `OriginFeats.py`, `Backgrounds.py` |
-| `CharacterContent/Features/CombatFeatures/` | `Maneuvers.py`, `FightingStyles.py` |
-| `CharacterContent/Items/` | `Items/` (item classes, by category), `Armor/`, `Weapons/` (each a package split by category, re-exported through `__init__.py`) |
+| `character_content/classes/base_classes/` | Per-class base level features and Builder ABCs |
+| `character_content/classes/SubClasses/` | Per-subclass level features and `NonGenericStarterClassArgs` |
+| `builds/characters/` | One file per build; `CharacterBuilder` subclass registered in `run_character_creator.py` |
+| `builds/test_characters/`, `builds/examples/` | Test builds (spell slots, multiclass) and `_template.py` + example |
+| `character_content/species/` | One file per species; a `SpeciesBuilder` subclass whose `_grant(data)` writes speed, size, features and spells into the character's sources. `data` is a `SpeciesGrants` scope, which also carries `character_level` and `spell_casting_ability` (the build's best mental ability, for species spells the build doesn't choose an ability for) - a species never takes the level as a constructor argument |
+| `character_content/features/character_feats/` | `general_feats.py`, `origin_feats.py`, `backgrounds.py` |
+| `character_content/features/combat_features/` | `maneuvers.py`, `fighting_styles.py` |
+| `character_content/items/` | `Items/` (item classes, by category), `Armor/`, `Weapons/` (each a package split by category, re-exported through `__init__.py`) |
 | `model/` | `CharacterSources` (what builders fill in), `Character` (immutable: sources and queries, answered from its private ledger), `Grants` (the builder's scope), `Ledger/` (`ledger.py`: one part per concern - `AbilityIncreases`, `EquipmentTraining`, `Languages`, `Defenses`, `Senses`, `AbilityRequirements`, `Initiative`, `WornArmor`, `ArmorClass`, `HitPoints`, `Speed`, `CarryingCapacity`, `Spellcasting`, `Skills`, `SavingThrows`, `WeaponBonuses`, plus `Bonuses`, the shared flat+formula bonus shape; and `ledger_writer.py`, the write-only record `apply()` gets), `view.py` (`CharacterView`, `Formula`, `Value` - the one Protocol), `Content/` (the base classes content subclasses: `Effect`, `Feature`, `Improvements`, `FightingStyle`, `Item`, `AbstractWeapon`, `AbstractArmor`, `ExtraDamage`), `Records/` (`GrantStamp`, `SourcedValue`, `ToolProficiency`), `feature_grants.py` (`FeatureGrant`, `ExtensionTree`, `IfParentMissing`), `Creatures/` (stat blocks), `spells.py` (`SpellGrant`, `SpellReplacement`), `AbilityScores` (immutable base scores), `Inventory` (gear and gold) |
-| `CharacterContent/Spells/` | `SpellFactory` and spell definitions |
-| `CharacterContent/Invocations/` | `InvocationFactory` and warlock invocations |
+| `character_content/spells/` | `SpellFactory` and spell definitions |
+| `character_content/invocations/` | `InvocationFactory` and warlock invocations |
 | `utils/` | `string_utils.py`, `table_utils.py`, `damage_calculator.py` |
 | `presentation/` | `character_sheet_writers.py` and the card renderers |
 
@@ -142,10 +142,10 @@ def granted_spells(self) -> list[FeatureSpell]:   # from model.spells import Fea
 ## Running
 
 ```bash
-python RunCharacterCreator.py                          # all builds
+python run_character_creator.py                          # all builds
 python -c "
 import core.definitions as Definitions
-from Builds.Characters.Y2024_Fighter_Champion_OsricIronheart import Y2024FighterChampionOsricIronheartCharacterBuilder
+from builds.characters.y2024_fighter_champion_osric_ironheart import Y2024FighterChampionOsricIronheartCharacterBuilder
 from presentation.character_sheet_writers import HtmlCharacterSheetWriter
 HtmlCharacterSheetWriter().write_character_sheet(Y2024FighterChampionOsricIronheartCharacterBuilder().build(), skill_config=Definitions.SkillConfig.DEFAULT)
 "

@@ -11,12 +11,12 @@ What the repo tracks for 2024, and where the wiki lists it:
 
 | Category | Wiki index | Group comes from | Local code / source text |
 |---|---|---|---|
-| classes | `class:all` | tab (`General`) | `CharacterContent/Classes/BaseClasses/<Class>Base.py` / `SourceTexts/ClassTexts/<class>.txt` |
-| subclasses | `system:page-tags/tag/subclass` (every page tagged *subclass*; `scrapers/wikidot_subclass_scraper_2024.py` scrapes them one by one) | the page's own `Source:` line | `CharacterContent/Classes/SubClasses2024/<Class><Name>.py` / `SourceTexts/SubclassTexts2024/<slug>.txt` |
-| species | `species:all` | tab (Common, Eberron, Lorwyn, Ravenloft, Exotic) | `CharacterContent/Species/<Name>.py` / a line in `CharacterContent/Species/species.txt` |
-| feats | `feat:all` | section and tab (`General Feats / Faerun`, `Dragonmark Feats / Dragonmarks`) | a `class <Name>(` under `CharacterContent/Features/` / a line in `origin_feats.txt` or `general_feats.txt` |
-| spells | `spell:all` (tabbed by level, stored as `level`) | the page's own `Source:` line | the name is a key in `CharacterContent/Spells/spells_dnd2024.json` (spells are data, so that is `have`) |
-| tools | `equipment:tool` (no page per tool: one row each in the Artisan Tool, Other Tool, Gaming Set and Musical Instrument tables, keyed `equipment:tool#<slug>`) | the table | a `name="..."` in `CharacterContent/ToolProficiencies/Proficiencies.py` |
+| classes | `class:all` | tab (`General`) | `character_content/classes/base_classes/<class>_base.py` / `SourceTexts/ClassTexts/<class>.txt` |
+| subclasses | `system:page-tags/tag/subclass` (every page tagged *subclass*; `scrapers/wikidot_subclass_scraper_2024.py` scrapes them one by one) | the page's own `Source:` line | `character_content/classes/subclasses_2024/<Class><Name>.py` / `SourceTexts/SubclassTexts2024/<slug>.txt` |
+| species | `species:all` | tab (Common, Eberron, Lorwyn, Ravenloft, Exotic) | `character_content/species/<name>.py` / a line in `character_content/species/species.txt` |
+| feats | `feat:all` | section and tab (`General Feats / Faerun`, `Dragonmark Feats / Dragonmarks`) | a `class <Name>(` under `character_content/features/` / a line in `origin_feats.txt` or `general_feats.txt` |
+| spells | `spell:all` (tabbed by level, stored as `level`) | the page's own `Source:` line | the name is a key in `character_content/spells/spells_dnd2024.json` (spells are data, so that is `have`) |
+| tools | `equipment:tool` (no page per tool: one row each in the Artisan Tool, Other Tool, Gaming Set and Musical Instrument tables, keyed `equipment:tool#<slug>`) | the table | a `name="..."` in `character_content/tool_proficiencies/proficiencies.py` |
 
 Spell and tool names match ignoring case, curly apostrophes and the `Power Word: Stun` colon. A 2024 spell missing from `spells_dnd2024.json` is `todo` even when `SpellFactory` falls back to its 2014 text from `spells_dnd5e.json` (Catnap, Enervation, Power Word Pain, ...). New spells come from `scrapers/dnd2024_spell_scraper.py` (`content-scraper` knows the pipeline, including converting a new spell to its class).
 

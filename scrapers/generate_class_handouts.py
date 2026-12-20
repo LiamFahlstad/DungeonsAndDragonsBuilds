@@ -20,9 +20,9 @@ from typing import Optional
 
 REPO = Path(__file__).resolve().parent.parent
 
-import CharacterContent.Features.ClassFeatures as ClassFeatures
-import CharacterContent.Features.SubClassFeatures as SubClassFeatures
-import CharacterContent.Features.SubClassFeatures2014 as SubClassFeatures2014
+import character_content.features.class_features as ClassFeatures
+import character_content.features.subclass_features as SubClassFeatures
+import character_content.features.subclass_features_2014 as SubClassFeatures2014
 from model.content.feature import Feature
 from core.definitions import Ability, CharacterClass, Skill
 from model.ability_scores import AbilityScores
@@ -1359,7 +1359,7 @@ def _instantiate_feature(cls: type):
 # card instead of being skipped silently.
 MANUAL_FEATURE_HTML: dict[tuple[str, str], str] = {
     (
-        "CharacterContent.Features.ClassFeatures.Druid.DruidFeatures",
+        "character_content.features.class_features.druid.druid_features",
         "WildShape",
     ): (
         "<div class='feature-card'><div class='feature-header'>"
@@ -1376,7 +1376,7 @@ MANUAL_FEATURE_HTML: dict[tuple[str, str], str] = {
         "</div></div>\n"
     ),
     (
-        "CharacterContent.Features.ClassFeatures.Druid.DruidFeatures",
+        "character_content.features.class_features.druid.druid_features",
         "AdditionalWildShapeForms",
     ): (
         "<div class='feature-card'><div class='feature-header'>"
@@ -1389,7 +1389,7 @@ MANUAL_FEATURE_HTML: dict[tuple[str, str], str] = {
 
 
 def _loose(name: str) -> str:
-    """`name` without case or underscores: `Druid/DruidFeatures.py` and
+    """`name` without case or underscores: `Druid/druid_features.py` and
     `druid/druid_features.py` give the same."""
     return name.replace("_", "").lower()
 

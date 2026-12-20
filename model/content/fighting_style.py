@@ -1,5 +1,5 @@
-"""FightingStyle: the base of every fighting style (CharacterContent/Features/
-CombatFeatures/FightingStyles.py)."""
+"""FightingStyle: the base of every fighting style (character_content/features/
+combat_features/fighting_styles.py)."""
 
 from abc import abstractmethod
 
@@ -20,7 +20,7 @@ class FightingStyle(Effect):
         """Override to give the card a clearer layout of the same rules as
         description(), like Feature.get_improved_description (see
         model/content/feature_text.py). The sheet shows it instead of
-        description() unless RunCharacterCreator.py --source-text is set.
+        description() unless run_character_creator.py --source-text is set.
         Return None (default) to show description()."""
         return None
 

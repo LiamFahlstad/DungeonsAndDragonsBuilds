@@ -17,10 +17,10 @@ Expected values are the rules text's:
 
 import pytest
 
-from CharacterContent.Features.SubClassFeatures.Monk.MonkElementsFeatures import (
+from character_content.features.subclass_features.monk.monk_elements_features import (
     ElementalAttunement,
 )
-from CharacterContent.Spells.SpellFactory import SpellFactory
+from character_content.spells.spell_factory import SpellFactory
 from combat.definitions import ActionCost
 from combat.fight.picker.spell_rows import spell_options
 from core.definitions import Ability

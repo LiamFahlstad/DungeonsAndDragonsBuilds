@@ -1,7 +1,7 @@
 """Spells written as classes (model/content/class_spell.py,
-CharacterContent/Spells/SpellClasses), which SpellFactory uses instead of a
+character_content/spells/spell_classes), which SpellFactory uses instead of a
 spell's JSON record, and the converter that writes them from the JSON
-(CharacterContent/Spells/SpellClassConverter.py).
+(character_content/spells/spell_class_converter.py).
 
 What a class must say comes from its JSON record (the converter's own check)
 and from the rules (tests/combat/picker/test_spell_combat_effects.py,
@@ -16,9 +16,9 @@ from pathlib import Path
 
 import pytest
 
-from CharacterContent.Spells import SpellClassConverter as converter
-from CharacterContent.Spells.SpellClasses import MODULES, Fireball
-from CharacterContent.Spells.SpellFactory import (
+from character_content.spells import spell_class_converter as converter
+from character_content.spells.spell_classes import MODULES, Fireball
+from character_content.spells.spell_factory import (
     ClassSpell,
     DataSpell,
     RecordStamp,
@@ -126,7 +126,7 @@ def test_no_companion_file_is_left():
     """A class is its spell's one source. SpellFactory no longer reads the
     old spells_<source>_extended/_improved/_combat_effects.json files, so one
     written now would be silently ignored."""
-    spells_dir = Path("CharacterContent/Spells")
+    spells_dir = Path("character_content/spells")
     left = [
         path.name
         for suffix in ("_extended", "_improved", "_combat_effects")
@@ -157,20 +157,20 @@ def test_every_module_lists_its_classes():
 
 
 def test_the_package_init_is_current():
-    """SpellClasses/__init__.py imports every listed class by its name (so
-    `from CharacterContent.Spells.SpellClasses import Fireball` works). A
+    """spell_classes/__init__.py imports every listed class by its name (so
+    `from character_content.spells.spell_classes import Fireball` works). A
     class added to a module's SPELLS list by hand needs it written again:
-    python -c "from CharacterContent.Spells import SpellClassConverter as c;
+    python -c "from character_content.spells import spell_class_converter as c;
     open(c.CLASSES_DIR / '__init__.py', 'w', encoding='utf-8',
     newline='\\n').write(c.package_init())", then Black."""
     import black
 
-    from CharacterContent.Spells import SpellClasses
+    from character_content.spells import spell_classes
 
     written = (converter.CLASSES_DIR / "__init__.py").read_text(encoding="utf-8")
     assert written == black.format_str(converter.package_init(), mode=black.Mode())
     for spell_class in ClassSpell.all_classes():
-        assert getattr(SpellClasses, spell_class.__name__) is spell_class
+        assert getattr(spell_classes, spell_class.__name__) is spell_class
 
 
 def test_rules_need_a_name_and_a_level():
@@ -488,7 +488,7 @@ def test_a_converted_class_gives_what_its_json_gave():
 
 
 def test_adding_to_a_module_keeps_what_is_there(tmp_path):
-    path = tmp_path / "Level1.py"
+    path = tmp_path / "level1.py"
     path.write_text(
         '"""Doc."""\n\nfrom model.content.summons import SummonSpec\n'
         "from model.content.class_spell import ClassSpell\n\n\n"
@@ -607,9 +607,9 @@ def classes_package(tmp_path, monkeypatch):
     package.mkdir()
     # Like the real one, it imports its modules.
     (package / "__init__.py").write_text(
-        "from . import Level1\n\n_BY_NAME = {}\n", encoding="utf-8"
+        "from . import level1\n\n_BY_NAME = {}\n", encoding="utf-8"
     )
-    (package / "Level1.py").write_text("X = 1\n", encoding="utf-8")
+    (package / "level1.py").write_text("X = 1\n", encoding="utf-8")
     monkeypatch.syspath_prepend(str(tmp_path))
     monkeypatch.setattr(converter, "CLASSES_DIR", package)
     monkeypatch.setattr(converter, "PACKAGE", package.name)
@@ -627,7 +627,7 @@ def classes_package(tmp_path, monkeypatch):
 def test_written_classes_that_fail_their_check_are_put_back(
     classes_package, new_text, problem
 ):
-    level1, level2 = classes_package / "Level1.py", classes_package / "Level2.py"
+    level1, level2 = classes_package / "level1.py", classes_package / "level2.py"
     problems, written = converter._write_checked(
         {level1: new_text, level2: "Y = 1\n"},
         lambda classes: ["the check says no"],
@@ -642,7 +642,7 @@ def test_written_classes_that_fail_their_check_are_put_back(
 
 
 def test_written_classes_that_pass_their_check_are_kept(classes_package):
-    level1 = classes_package / "Level1.py"
+    level1 = classes_package / "level1.py"
     seen = []
     problems, _ = converter._write_checked(
         {level1: "X=2\n"}, lambda classes: seen.append(classes) or []
@@ -658,7 +658,7 @@ def test_written_classes_that_pass_their_check_are_kept(classes_package):
 def test_no_class_has_drifted_from_its_record():
     """A class keeps the record it was converted from. When a re-scrape
     changes that record, merge what changed into the class by hand, then
-    `python -m CharacterContent.Spells.SpellClassConverter --accept <spell>`
+    `python -m character_content.spells.spell_class_converter --accept <spell>`
     (`--drift` shows what changed)."""
     assert converter.drifted() == []
 

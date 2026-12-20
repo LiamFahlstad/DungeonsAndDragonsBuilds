@@ -8,25 +8,25 @@ from functools import cache
 
 import pytest
 
-from CharacterContent.Features.ClassFeatures.Ranger.PrimalCompanions import (
+from character_content.features.class_features.ranger.primal_companions import (
     CompanionType,
 )
-from CharacterContent.Features.SubClassFeatures.Artificer.ArtificerBattleSmithFeatures import (
+from character_content.features.subclass_features.artificer.artificer_battle_smith_features import (
     SteelDefender,
 )
-from CharacterContent.Features.SubClassFeatures.Ranger.RangerBeastMasterFeatures import (
+from character_content.features.subclass_features.ranger.ranger_beast_master_features import (
     PrimalCompanion,
 )
-from CharacterContent.Features.SubClassFeatures.Warlock.WarlockVestigeFeatures import (
+from character_content.features.subclass_features.warlock.warlock_vestige_features import (
     VestigeCompanion,
 )
-from CharacterContent.Features.SubClassFeatures2014.Bard.BardCreationFeatures import (
+from character_content.features.subclass_features_2014.bard.bard_creation_features import (
     AnimatingPerformance,
 )
-from CharacterContent.Features.SubClassFeatures2014.Druid.DruidWildfireFeatures import (
+from character_content.features.subclass_features_2014.druid.druid_wildfire_features import (
     SummonWildfireSpirit,
 )
-from CharacterContent.Features.SubClassFeatures2014.Fighter.FighterEchoKnightFeatures import (
+from character_content.features.subclass_features_2014.fighter.fighter_echo_knight_features import (
     ManifestEcho,
 )
 from core.definitions import Ability, CharacterClass, Condition, DamageType

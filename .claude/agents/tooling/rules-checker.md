@@ -33,7 +33,7 @@ If the scope is large (a whole folder of features), say how you sampled it, and 
    These are pointers to where to look. Always quote the entry itself, not this list.
 
    Many entries end with *See also* links to other D&D Beyond chapters ("Playing the Game", "Equipment"). Those chapters aren't local, and you have no web access. When a question turns on one of them (e.g. how Temporary Hit Points combine), put it under "Needs a ruling" with the link instead of answering from memory.
-5. **Probe when reading isn't enough.** Write a throwaway script in the scratchpad directory (never the repo) and run it with `PYTHONPATH=. python <script>` to build the character or call the function and print the value the rule fixes. To build a character from its build file: `sys.path.insert(0, ".claude/skills/multiclass-builds")`, `from multiclass_report import load_builder`, `character = load_builder("Builds/.../X.py")().build()`. To find which builds use a feature, grep `Builds/` for its class name. Use the code's output to find a disagreement and the glossary to judge it, never the other way round.
+5. **Probe when reading isn't enough.** Write a throwaway script in the scratchpad directory (never the repo) and run it with `PYTHONPATH=. python <script>` to build the character or call the function and print the value the rule fixes. To build a character from its build file: `sys.path.insert(0, ".claude/skills/multiclass-builds")`, `from multiclass_report import load_builder`, `character = load_builder("builds/.../X.py")().build()`. To find which builds use a feature, grep `builds/` for its class name. Use the code's output to find a disagreement and the glossary to judge it, never the other way round.
 
 ## The repo's own rules come first
 

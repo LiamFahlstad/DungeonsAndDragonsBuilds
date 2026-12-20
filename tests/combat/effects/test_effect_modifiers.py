@@ -14,7 +14,7 @@ import random
 import pytest
 from PyQt6.QtWidgets import QDialog, QLabel, QMessageBox, QPushButton, QWidget
 
-from CharacterContent.Spells.SpellFactory import SpellFactory
+from character_content.spells.spell_factory import SpellFactory
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
 from combat.effects.active_effects import (
     KEY,

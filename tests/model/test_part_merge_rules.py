@@ -14,8 +14,8 @@ from typing import Any, Callable
 
 import pytest
 
-from CharacterContent.Items.Weapons import WeaponProficiency
-from CharacterContent.ToolProficiencies.Proficiencies import SmithsTools, ThievesTools
+from character_content.items.weapons import WeaponProficiency
+from character_content.tool_proficiencies.proficiencies import SmithsTools, ThievesTools
 from core.definitions import (
     Ability,
     ArmorType,

@@ -29,10 +29,10 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
+from builds.characters.y2024_paladin_devotion_edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
-from CharacterContent.Spells.SpellFactory import SpellFactory
+from character_content.spells.spell_factory import SpellFactory
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
 from combat.fight.amounts import AmountError
 from combat.definitions import Action, ActionCost
@@ -2332,7 +2332,7 @@ def test_a_picked_spells_badge_has_the_schools_color(paladin, monkeypatch):
         for e in active_effects(tiger)
         if e["name"] == "Guidance" and e["tooltip_from"] == SPELL
     )
-    from CharacterContent.Spells.SpellFactory import Spell
+    from character_content.spells.spell_factory import Spell
 
     assert color == Spell.get_school_color(school)
 
@@ -3092,7 +3092,7 @@ def _pick_and_apply(ui, monkeypatch, search: str) -> dict:
 
 
 def test_jolt_to_life_rolls_its_save_and_spends_its_feature(tmp_path, monkeypatch):
-    from Builds.Characters.Y2024_Artificer_Reanimator_Dessie import (
+    from builds.characters.y2024_artificer_reanimator_dessie import (
         Y2024ArtificerReanimatorDessieCharacterBuilder as Dessie,
     )
 
@@ -3111,7 +3111,7 @@ def test_jolt_to_life_rolls_its_save_and_spends_its_feature(tmp_path, monkeypatc
 
 
 def test_bardic_inspiration_puts_its_badge_on_the_target(tmp_path, monkeypatch):
-    from Builds.Characters.Y2024_Bard_Valor_Thomas import (
+    from builds.characters.y2024_bard_valor_thomas import (
         Y2024BardValorThomasCharacterBuilder as Thomas,
     )
 
@@ -3128,7 +3128,7 @@ def test_bardic_inspiration_puts_its_badge_on_the_target(tmp_path, monkeypatch):
 
 
 def test_favored_enemys_hunters_mark_is_the_spells_badge(tmp_path, monkeypatch):
-    from Builds.Characters.Y2024_Ranger_Drakewarden_Hanna import (
+    from builds.characters.y2024_ranger_drakewarden_hanna import (
         Y2024RangerDrakewardenHannaCharacterBuilder as Hanna,
     )
 

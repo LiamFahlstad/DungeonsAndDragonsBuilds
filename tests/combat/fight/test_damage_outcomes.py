@@ -18,11 +18,11 @@ Expected values are the rules text's:
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-from Builds.Examples.Y2024_Rogue_Phantom_WraithGrimscar import (
+from builds.examples.y2024_rogue_phantom_wraith_grimscar import (
     Y2024RoguePhantomWraithGrimscarCharacterBuilder as Wraith,
 )
-from CharacterContent.Features.ClassFeatures.Monk import MonkFeatures
-from CharacterContent.Features.ClassFeatures.Rogue import RogueFeatures
+from character_content.features.class_features.monk import monk_features
+from character_content.features.class_features.rogue import rogue_features
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
 from combat.effects.always_on import always_on_modifiers
 from combat.effects.firings import TriggerChoice
@@ -65,7 +65,7 @@ def test_evasion_reads_back_and_is_a_dexterity_save_not_while_incapacitated():
     assert modifier_from_dict(modifier_to_dict(evasion)) == evasion
 
 
-@pytest.mark.parametrize("module", [RogueFeatures, MonkFeatures])
+@pytest.mark.parametrize("module", [rogue_features, monk_features])
 def test_the_rogues_and_monks_evasion_give_it_and_nothing_to_pick(module):
     feature = module.Evasion()
     assert feature.combat_modifiers(NO_SHEET) == (Evasion(),)
@@ -113,7 +113,7 @@ def test_evasion_is_lost_while_incapacitated(held):
 
 
 def test_uncanny_dodge_is_a_reaction_that_halves_a_hit_it_sees():
-    (effect,) = RogueFeatures.UncannyDodge().combat_effects(NO_SHEET)
+    (effect,) = rogue_features.UncannyDodge().combat_effects(NO_SHEET)
     assert effect.damage_reduction == HALF_DAMAGE
     assert effect.trigger == CombatTrigger(TriggerEvent.HIT_BY, sees=True)
     with pytest.raises(ValueError):

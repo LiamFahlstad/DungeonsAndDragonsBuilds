@@ -1,5 +1,5 @@
 """
-Class features under CharacterContent/Features/ClassFeatures for the classes NOT
+Class features under character_content/features/class_features for the classes NOT
 covered by tests/content/features/test_class_features.py: Fighter, Rogue, Sorcerer, Warlock,
 Wizard, Druid, Artificer, and (lightly) Psion.
 
@@ -28,17 +28,17 @@ from core.dice import Dice
 from core.definitions import Die
 import pytest
 
-from CharacterContent.Features.ClassFeatures.Artificer import ArtificerFeatures
-from CharacterContent.Features.ClassFeatures.Cleric import ClericFeatures
-from CharacterContent.Features.ClassFeatures.Paladin import PaladinFeatures
-from CharacterContent.Features.ClassFeatures.Ranger import RangerFeatures
-from CharacterContent.Features.ClassFeatures.Druid import DruidFeatures
-from CharacterContent.Features.ClassFeatures.Fighter import FighterFeatures
-from CharacterContent.Features.ClassFeatures.Psion import PsionFeatures
-from CharacterContent.Features.ClassFeatures.Rogue import RogueFeatures
-from CharacterContent.Features.ClassFeatures.Sorcerer import SorcererFeatures
-from CharacterContent.Features.ClassFeatures.Warlock import WarlockFeatures
-from CharacterContent.Features.ClassFeatures.Wizard import WizardFeatures
+from character_content.features.class_features.artificer import artificer_features
+from character_content.features.class_features.cleric import cleric_features
+from character_content.features.class_features.paladin import paladin_features
+from character_content.features.class_features.ranger import ranger_features
+from character_content.features.class_features.druid import druid_features
+from character_content.features.class_features.fighter import fighter_features
+from character_content.features.class_features.psion import psion_features
+from character_content.features.class_features.rogue import rogue_features
+from character_content.features.class_features.sorcerer import sorcerer_features
+from character_content.features.class_features.warlock import warlock_features
+from character_content.features.class_features.wizard import wizard_features
 from model.content.feature import RegainedOn
 from model.content.improvements import SkillProficiency
 from core.definitions import Ability, CharacterClass, Skill
@@ -88,36 +88,37 @@ class TestFighterResourceUses:
     @pytest.mark.parametrize("level,expected", PHB_2024_SECOND_WIND_USES.items())
     def test_second_wind_uses_single_classed(self, make_character, level, expected):
         character = make_character(levels={CharacterClass.FIGHTER: level})
-        assert FighterFeatures.SecondWind().number_of_uses(character) == expected
+        assert fighter_features.SecondWind().number_of_uses(character) == expected
 
     @pytest.mark.parametrize("level,expected", PHB_2024_ACTION_SURGE_USES.items())
     def test_action_surge_uses_single_classed(self, make_character, level, expected):
         character = make_character(levels={CharacterClass.FIGHTER: level})
-        assert FighterFeatures.ActionSurge().number_of_uses(character) == expected
+        assert fighter_features.ActionSurge().number_of_uses(character) == expected
 
     @pytest.mark.parametrize("level,expected", PHB_2024_INDOMITABLE_USES.items())
     def test_indomitable_uses_single_classed(self, make_character, level, expected):
         character = make_character(levels={CharacterClass.FIGHTER: level})
-        assert FighterFeatures.Indomitable().number_of_uses(character) == expected
+        assert fighter_features.Indomitable().number_of_uses(character) == expected
 
     def test_second_wind_regained_on_short_or_long_rest(self, make_character):
         character = make_character(levels={CharacterClass.FIGHTER: 1})
         assert (
-            FighterFeatures.SecondWind().regained_on(character)
+            fighter_features.SecondWind().regained_on(character)
             == RegainedOn.SHORT_OR_LONG_REST
         )
 
     def test_action_surge_regained_on_short_or_long_rest(self, make_character):
         character = make_character(levels={CharacterClass.FIGHTER: 2})
         assert (
-            FighterFeatures.ActionSurge().regained_on(character)
+            fighter_features.ActionSurge().regained_on(character)
             == RegainedOn.SHORT_OR_LONG_REST
         )
 
     def test_indomitable_regained_on_long_rest_only(self, make_character):
         character = make_character(levels={CharacterClass.FIGHTER: 9})
         assert (
-            FighterFeatures.Indomitable().regained_on(character) == RegainedOn.LONG_REST
+            fighter_features.Indomitable().regained_on(character)
+            == RegainedOn.LONG_REST
         )
 
 
@@ -132,19 +133,19 @@ class TestFighterMulticlassResourceBug:
         character = make_character(
             levels={CharacterClass.FIGHTER: 9, CharacterClass.WIZARD: 6}
         )
-        assert FighterFeatures.SecondWind().number_of_uses(character) == 3
+        assert fighter_features.SecondWind().number_of_uses(character) == 3
 
     def test_action_surge_uses_fighter_level_not_character_level(self, make_character):
         character = make_character(
             levels={CharacterClass.FIGHTER: 16, CharacterClass.CLERIC: 5}
         )
-        assert FighterFeatures.ActionSurge().number_of_uses(character) == 1
+        assert fighter_features.ActionSurge().number_of_uses(character) == 1
 
     def test_indomitable_uses_fighter_level_not_character_level(self, make_character):
         character = make_character(
             levels={CharacterClass.FIGHTER: 9, CharacterClass.ROGUE: 8}
         )
-        assert FighterFeatures.Indomitable().number_of_uses(character) == 1
+        assert fighter_features.Indomitable().number_of_uses(character) == 1
 
 
 # ---------------------------------------------------------------------------
@@ -178,7 +179,7 @@ PHB_2024_SNEAK_ATTACK_DICE = {
 
 class TestRogueSneakAttack:
     def test_dice_progression_matches_phb_table(self):
-        (dice,) = RogueFeatures.SneakAttack().dice
+        (dice,) = rogue_features.SneakAttack().dice
         assert dice.label == "Sneak Attack Damage"
         assert dice.scales_with == CharacterClass.ROGUE
         for level, num_dice in PHB_2024_SNEAK_ATTACK_DICE.items():
@@ -194,7 +195,7 @@ class TestRogueExpertise:
         sources.add_effect(SkillProficiency([Skill.PERCEPTION]))
         character = Character(sources)
         character = apply_features(
-            character, [RogueFeatures.Expertise(Skill.STEALTH, Skill.PERCEPTION)]
+            character, [rogue_features.Expertise(Skill.STEALTH, Skill.PERCEPTION)]
         )
         dex_mod = character.get_ability_modifier(Ability.DEXTERITY)
         wis_mod = character.get_ability_modifier(Ability.WISDOM)
@@ -209,7 +210,7 @@ class TestRogueExpertise:
         with pytest.raises(ValueError, match="unproficient skill"):
             apply_features(
                 character,
-                [RogueFeatures.Expertise(Skill.STEALTH, Skill.PERCEPTION)],
+                [rogue_features.Expertise(Skill.STEALTH, Skill.PERCEPTION)],
             )
 
 
@@ -218,14 +219,14 @@ class TestRogueCunningStrike:
         character = make_character(
             dexterity=16, levels={CharacterClass.ROGUE: 5}
         )  # DEX mod +3, proficiency bonus +3
-        dc = RogueFeatures.CunningStrike().calculate_dc(character)
+        dc = rogue_features.CunningStrike().calculate_dc(character)
         assert dc == 8 + 3 + 3
 
 
 class TestRogueSlipperyMind:
     def test_grants_wisdom_and_charisma_saving_throws(self, make_character):
         character = make_character(levels={CharacterClass.ROGUE: 15})
-        character = apply_features(character, [RogueFeatures.SlipperyMind()])
+        character = apply_features(character, [rogue_features.SlipperyMind()])
         assert character.is_proficient_in_saving_throw(Ability.WISDOM)
         assert character.is_proficient_in_saving_throw(Ability.CHARISMA)
         assert not character.is_proficient_in_saving_throw(Ability.STRENGTH)
@@ -241,12 +242,12 @@ class TestFontOfMagic:
     @pytest.mark.parametrize("level", [2, 3, 5, 9, 17, 20])
     def test_sorcery_points_equal_sorcerer_level(self, make_character, level):
         character = make_character(levels={CharacterClass.SORCERER: level})
-        assert SorcererFeatures.FontOfMagic().number_of_uses(character) == level
+        assert sorcerer_features.FontOfMagic().number_of_uses(character) == level
 
     def test_regained_on_long_rest(self, make_character):
         character = make_character(levels={CharacterClass.SORCERER: 2})
         assert (
-            SorcererFeatures.FontOfMagic().regained_on(character)
+            sorcerer_features.FontOfMagic().regained_on(character)
             == RegainedOn.LONG_REST
         )
 
@@ -268,7 +269,7 @@ PHB_2024_METAMAGIC_OPTIONS_KNOWN = {
 class TestMetamagic:
     def test_options_known_progression_matches_phb_table(self, make_character):
         character = make_character(levels={CharacterClass.SORCERER: 2})
-        tiles = SorcererFeatures.Metamagic().get_resource_tiles(character)
+        tiles = sorcerer_features.Metamagic().get_resource_tiles(character)
         label, steps = tiles[0]
         assert label == "Metamagic Options Known"
         options_by_level = _expand_level_ranges(steps)
@@ -279,7 +280,7 @@ class TestMetamagic:
 class TestInnateSorcery:
     def test_two_uses_regained_on_long_rest(self, make_character):
         character = make_character(levels={CharacterClass.SORCERER: 1})
-        feature = SorcererFeatures.InnateSorcery()
+        feature = sorcerer_features.InnateSorcery()
         assert feature.number_of_uses(character) == 2
         assert feature.regained_on(character) == RegainedOn.LONG_REST
 
@@ -294,21 +295,21 @@ class TestWarlockRegainCadences:
     def test_pact_magic_slots_regain_on_short_or_long_rest(self, make_character):
         character = make_character(levels={CharacterClass.WARLOCK: 1})
         assert (
-            WarlockFeatures.RegainingSpellSlots().regained_on(character)
+            warlock_features.RegainingSpellSlots().regained_on(character)
             == RegainedOn.SHORT_OR_LONG_REST
         )
 
     def test_magical_cunning_regains_on_long_rest(self, make_character):
         character = make_character(levels={CharacterClass.WARLOCK: 2})
         assert (
-            WarlockFeatures.MagicalCunning().regained_on(character)
+            warlock_features.MagicalCunning().regained_on(character)
             == RegainedOn.LONG_REST
         )
 
     def test_mystic_arcanum_regains_on_long_rest(self, make_character):
         character = make_character(levels={CharacterClass.WARLOCK: 11})
         assert (
-            WarlockFeatures.MysticArcanum().regained_on(character)
+            warlock_features.MysticArcanum().regained_on(character)
             == RegainedOn.LONG_REST
         )
 
@@ -338,13 +339,13 @@ class TestArcaneRecovery:
     )
     def test_max_combined_slot_level_rounds_up(self, make_character, level, expected):
         character = make_character(levels={CharacterClass.WIZARD: level})
-        description = WizardFeatures.ArcaneRecovery().get_description(character)
+        description = wizard_features.ArcaneRecovery().get_description(character)
         assert f"Right now: up to {expected} levels' worth" in description
 
     def test_regained_on_long_rest(self, make_character):
         character = make_character(levels={CharacterClass.WIZARD: 1})
         assert (
-            WizardFeatures.ArcaneRecovery().regained_on(character)
+            wizard_features.ArcaneRecovery().regained_on(character)
             == RegainedOn.LONG_REST
         )
 
@@ -354,7 +355,7 @@ class TestWizardScholar:
         sources = make_sources(levels={CharacterClass.WIZARD: 2})
         sources.add_effect(SkillProficiency([Skill.ARCANA]))
         character = Character(sources)
-        character = apply_features(character, [WizardFeatures.Scholar(Skill.ARCANA)])
+        character = apply_features(character, [wizard_features.Scholar(Skill.ARCANA)])
         int_mod = character.get_ability_modifier(Ability.INTELLIGENCE)
         proficiency_bonus = character.get_proficiency_bonus()
         assert (
@@ -364,7 +365,7 @@ class TestWizardScholar:
 
     def test_rejects_skill_outside_pool(self, make_character):
         with pytest.raises(ValueError):
-            WizardFeatures.Scholar(Skill.PERSUASION)
+            wizard_features.Scholar(Skill.PERSUASION)
 
 
 # ---------------------------------------------------------------------------
@@ -379,12 +380,12 @@ class TestWildShape:
     @pytest.mark.parametrize("level,expected", PHB_2024_WILD_SHAPE_USES.items())
     def test_uses_progression(self, make_character, level, expected):
         character = make_character(levels={CharacterClass.DRUID: level})
-        feature = DruidFeatures.WildShape(known_forms=[])
+        feature = druid_features.WildShape(known_forms=[])
         assert feature.number_of_uses(character) == expected
 
     def test_regained_on_short_or_long_rest(self, make_character):
         character = make_character(levels={CharacterClass.DRUID: 2})
-        feature = DruidFeatures.WildShape(known_forms=[])
+        feature = druid_features.WildShape(known_forms=[])
         assert feature.regained_on(character) == RegainedOn.SHORT_OR_LONG_REST
 
 
@@ -396,7 +397,7 @@ class TestDruidMulticlassResourceBug:
         character = make_character(
             levels={CharacterClass.DRUID: 6, CharacterClass.FIGHTER: 10}
         )  # Druid level 6 (tier: 3 uses), character level 16
-        feature = DruidFeatures.WildShape(known_forms=[])
+        feature = druid_features.WildShape(known_forms=[])
         assert feature.number_of_uses(character) == 3
 
 
@@ -404,7 +405,7 @@ class TestArchdruid:
     def test_regained_on_initiative_roll(self, make_character):
         character = make_character(levels={CharacterClass.DRUID: 20})
         assert (
-            DruidFeatures.Archdruid().regained_on(character)
+            druid_features.Archdruid().regained_on(character)
             == RegainedOn.INITIATIVE_ROLL
         )
 
@@ -416,7 +417,7 @@ class TestPrimalOrderMagician:
         )  # WIS mod +3, INT mod +0
         character = apply_features(
             character,
-            [DruidFeatures.PrimalOrder(DruidFeatures.PrimalOrderType.MAGICIAN)],
+            [druid_features.PrimalOrder(druid_features.PrimalOrderType.MAGICIAN)],
         )
         int_mod = character.get_ability_modifier(Ability.INTELLIGENCE)
         assert character.get_skill_modifier(Skill.ARCANA) == int_mod + 3
@@ -433,7 +434,8 @@ class TestArtificerIntelligenceScaledResources:
     your Intelligence modifier (minimum of once)'."""
 
     @pytest.mark.parametrize(
-        "feature_cls", [ArtificerFeatures.TinkersMagic, ArtificerFeatures.FlashofGenius]
+        "feature_cls",
+        [artificer_features.TinkersMagic, artificer_features.FlashofGenius],
     )
     def test_uses_equal_int_modifier_when_positive(self, make_character, feature_cls):
         character = make_character(
@@ -442,7 +444,8 @@ class TestArtificerIntelligenceScaledResources:
         assert feature_cls().number_of_uses(character) == 4
 
     @pytest.mark.parametrize(
-        "feature_cls", [ArtificerFeatures.TinkersMagic, ArtificerFeatures.FlashofGenius]
+        "feature_cls",
+        [artificer_features.TinkersMagic, artificer_features.FlashofGenius],
     )
     def test_uses_regained_on_long_rest(self, make_character, feature_cls):
         character = make_character(levels={CharacterClass.ARTIFICER: 1})
@@ -452,11 +455,11 @@ class TestArtificerIntelligenceScaledResources:
         character = make_character(
             intelligence=10, levels={CharacterClass.ARTIFICER: 1}
         )
-        assert ArtificerFeatures.TinkersMagic().number_of_uses(character) == 1
+        assert artificer_features.TinkersMagic().number_of_uses(character) == 1
 
     def test_flash_of_genius_minimum_one_use_at_negative_modifier(self, make_character):
         character = make_character(intelligence=8, levels={CharacterClass.ARTIFICER: 7})
-        assert ArtificerFeatures.FlashofGenius().number_of_uses(character) == 1
+        assert artificer_features.FlashofGenius().number_of_uses(character) == 1
 
 
 # ---------------------------------------------------------------------------
@@ -474,21 +477,21 @@ class TestPsionRegainCadences:
     def test_psionic_power_dice_regain_on_short_or_long_rest(self, make_character):
         character = make_character()
         assert (
-            PsionFeatures.PsionicPower().regained_on(character)
+            psion_features.PsionicPower().regained_on(character)
             == RegainedOn.SHORT_OR_LONG_REST
         )
 
     def test_psionic_restoration_regains_on_long_rest(self, make_character):
         character = make_character()
         assert (
-            PsionFeatures.PsionicRestoration().regained_on(character)
+            psion_features.PsionicRestoration().regained_on(character)
             == RegainedOn.LONG_REST
         )
 
     def test_psionic_reserves_regains_on_initiative_roll(self, make_character):
         character = make_character()
         assert (
-            PsionFeatures.PsionicReserves().regained_on(character)
+            psion_features.PsionicReserves().regained_on(character)
             == RegainedOn.INITIATIVE_ROLL
         )
 
@@ -514,7 +517,7 @@ class TestClassTableResourcesUseClassLevel:
         if other_levels:
             levels[CharacterClass.FIGHTER] = other_levels
         character = make_character(levels=levels)
-        assert ClericFeatures.ChannelDivinity().number_of_uses(character) == expected
+        assert cleric_features.ChannelDivinity().number_of_uses(character) == expected
 
     @pytest.mark.parametrize(
         "paladin_level, other_levels, expected",
@@ -527,7 +530,7 @@ class TestClassTableResourcesUseClassLevel:
         if other_levels:
             levels[CharacterClass.SORCERER] = other_levels
         character = make_character(levels=levels)
-        assert PaladinFeatures.ChannelDivinity().number_of_uses(character) == expected
+        assert paladin_features.ChannelDivinity().number_of_uses(character) == expected
 
     @pytest.mark.parametrize(
         "ranger_level, other_levels, expected",
@@ -541,4 +544,4 @@ class TestClassTableResourcesUseClassLevel:
         if other_levels:
             levels[CharacterClass.ROGUE] = other_levels
         character = make_character(levels=levels)
-        assert RangerFeatures.FavoredEnemy().number_of_uses(character) == expected
+        assert ranger_features.FavoredEnemy().number_of_uses(character) == expected

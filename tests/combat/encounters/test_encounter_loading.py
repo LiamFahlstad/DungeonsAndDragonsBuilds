@@ -23,10 +23,10 @@ from PyQt6.QtWidgets import (
 
 import combat.logs.player_log as PlayerLog
 import combat.encounters.campaigns as Scenarios
-from Builds.Characters.Y2024_Bard_Valor_Clover import (
+from builds.characters.y2024_bard_valor_clover import (
     Y2024BardValorCloverCharacterBuilder,
 )
-from Builds.Characters.Y2024_Paladin_Devotion_Edmund import (
+from builds.characters.y2024_paladin_devotion_edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder,
 )
 from combat.encounters.campaign import Campaign

@@ -155,9 +155,9 @@ asking a feature five questions.
   Companion are migrated in the same change (they're the only overrides).
 - `Spell.summons(character) -> list[SummonSpec]` on the `Spell` base class,
   default `[]`. A summoning spell's class
-  (`CharacterContent/Spells/SpellClasses`) overrides it, as a feature
+  (`character_content/spells/spell_classes`) overrides it, as a feature
   overrides `Feature.summons`, and calls its factory in
-  `CharacterContent/Summons/SpellSummons.py`
+  `character_content/summons/spell_summons.py`
   (`SpellSummonFactory = Callable[[Ability | None], SummonSpec]`). The
   factory gets the spell's `spell_casting_ability` (one character can have
   a spell from two classes, and a spirit's attack bonus and save DC use
@@ -203,7 +203,7 @@ every summon. Known users:
 - Elemental / Otherworldly Familiar feats: Find Familiar gets the energy
   trait / extra creature types.
 - Pact of the Chain: extra Find Familiar forms. It's an invocation
-  (`character.invocations`, an enum in CharacterContent/Invocations), not a
+  (`character.invocations`, an enum in character_content/invocations), not a
   `Feature`, so neither hook reaches it: Find Familiar's own `choices`
   reads `character.invocations`.
 
@@ -447,7 +447,7 @@ Each is a `summons()` override around the feature's existing `_build_*`.
   Steed (2024) isn't tagged, though S4.8 is about it; tag those through
   the `usage-tags` skill. Add a step below for each creature spell.
 - [x] **S4.2** Add `Spell.summons()` and the registry
-  `CharacterContent/Summons/SpellSummons.py`.
+  `character_content/summons/spell_summons.py`.
 - [ ] **S4.3** Make casting a summon spell summon: slot, then choice, then
   create (3.5). The slot is the cast's own; nothing else is charged (3.6).
 - [ ] **S4.4** Tie summons to their concentration and duration
@@ -541,7 +541,7 @@ Each is a `summons()` override around the feature's existing `_build_*`.
 - [ ] **S5.7** Splintered Summons (Conjurer 14): the cast-time prompt
   (3.3).
 - [ ] **S5.8** Circle of Vermin's swarm familiar (2024 Druid, December 2026
-  drop; `CharacterContent/Features/SubClassFeatures/Druid/DruidVerminFeatures.py`).
+  drop; `character_content/features/subclass_features/druid/druid_vermin_features.py`).
   Vermin Companions (3) adds Swarm of Bats, Swarm of Rats and Swarm of
   Piranhas as forms for the familiar that Wild Companion casts, which is like
   S5.4's extra forms. While a swarm form is summoned, it gains Biting Menace
@@ -779,7 +779,7 @@ them up.
   though section 2 lists the spell as an effect. S4.22-S4.24 are the first
   summons hostile to their owner.
 - 2026-11-05: S4.2 done: `Spell.summons(character)` and an empty
-  `SPELL_SUMMONS` in CharacterContent/Summons/SpellSummons.py, tested in
+  `SPELL_SUMMONS` in character_content/summons/spell_summons.py, tested in
   tests/content/spells/test_spell_summons.py. A factory takes the spell's casting ability
   (`Callable[[Ability | None], SummonSpec]`), not nothing as 3.2 says: the
   character reaches the spec's `build` anyway, but the ability belongs to
@@ -800,7 +800,7 @@ them up.
   `summons()`. `Spell` moved to `model/content/spell.py`, which may not
   import `CharacterContent`. Phase 4's steps now each add a `summons()`
   override to the spell's class, calling a factory in
-  `CharacterContent/Summons/SpellSummons.py`.
+  `character_content/summons/spell_summons.py`.
   `tests/content/spells/test_spell_summons.py` checks that an override gets the copy's
   casting ability and that every class with one is Summon-tagged.
 - 2026-12-15: S5.8 added: the Circle of Vermin swarm familiar (December 2026

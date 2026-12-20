@@ -1,6 +1,6 @@
 """Every regex in the code that runs as the app does (combat/ outside
-combat/tools/, model/, presentation/, CharacterContent/, core/, utils/,
-Builds/), with why it's there (Notes/explicit-attributes-plan.md, guard
+combat/tools/, model/, presentation/, character_content/, core/, utils/,
+builds/), with why it's there (Notes/explicit-attributes-plan.md, guard
 test G, widened in 6.4).
 
 A rule the program acts on should be a field, not read back out of rules
@@ -31,10 +31,10 @@ FOLDERS = (
     "combat",
     "model",
     "presentation",
-    "CharacterContent",
+    "character_content",
     "core",
     "utils",
-    "Builds",
+    "builds",
 )
 SKIPPED = ("combat/tools/",)
 
@@ -60,11 +60,11 @@ AUTHORING: dict[str, str] = {
         "a scraped spell record's casting time, range, components and"
         " duration, read when it's converted into a spell class"
     ),
-    "CharacterContent/Spells/SpellFactory/DataSpell.py": (
+    "character_content/spells/spell_factory/data_spell.py": (
         "a scraped spell record; every spell has a class, so only the"
         " converter reads one"
     ),
-    "CharacterContent/Spells/SpellClassConverter.py": "writes the spell classes",
+    "character_content/spells/spell_class_converter.py": "writes the spell classes",
 }
 
 KINDS = ("input", "log", "validation", "phase 5", "later: ")
@@ -84,7 +84,7 @@ TEXT_READERS: dict[tuple[str, str], str] = {
     ("core/dice.py", "_TERM"): "input",
     ("core/dice.py", "Dice.parse"): "input",
     # A new build's file name, from the character name the user types.
-    ("Builds/CharacterCreator/Model.py", "default_file_name"): "input",
+    ("builds/character_creator/model.py", "default_file_name"): "input",
     ("combat/combat_ui_qt/trigger_prompt.py", "TriggerPrompt.choice"): "input",
     # Our own log and display strings
     ("combat/combat_ui_qt/arena_view.py", "token_label"): "log",

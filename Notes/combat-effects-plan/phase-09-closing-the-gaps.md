@@ -14,8 +14,8 @@ name lists are in the Appendix at the end of this plan.
 **How it was audited.** `.claude/skills/combat-effects/combat_effects.py`
 (`coverage`, `check`, `compare`, `notes`, `stats`, `triggers --all`), a
 dump of every described row's notes and badge modifiers, a walk of every
-`Builds/Examples` build's features, and counts over `combat/monsters` and
-`CharacterContent/Items`. `check` passes; nothing here is a rubric
+`builds/examples` build's features, and counts over `combat/monsters` and
+`character_content/items`. `check` passes; nothing here is a rubric
 violation.
 
 **Keeping it current.** When a step lands, take the rows it closed out of
@@ -67,7 +67,7 @@ features with nothing to put on a creature.
 | Time Loop PR party | spells 33/33; features 7 | 19 | 0 | 41 passive; 4 Trigger facts left to the GM. Alert is `[]` (9.3) |
 | Grim's Castle party | none | none | none | No party members yet |
 | Features of all 115 example builds (714 classes, each once) | 41 | 28 | **424 read from text, 161 extensions with no row** | 60 passive; 181 Trigger facts with no trigger and no reason (9.16, Appendix A.3-A.5) |
-| Feature classes in `CharacterContent/Features` (about 1,171) | about 92 define `combat_effects` | | about 1,000 | Rough count: classes whose own body defines the method |
+| Feature classes in `character_content/features` (about 1,171) | about 92 define `combat_effects` | | about 1,000 | Rough count: classes whose own body defines the method |
 | Monster abilities, official `monsters.py` (2,194) | 291 structured + 775 with effects | | 1,128 freeform | Read from text at runtime (9.13) |
 | Monster abilities, homebrew (204) | 65 structured + 37 with effects | | 102 freeform | 9.13, Appendix A.6 |
 | Items: potions, scrolls, poisons, wondrous items (39 classes) | 0 | | **all** | No item reaches the combat picker (9.8) |
@@ -287,7 +287,7 @@ the first such ending built; Q70 suggests widening it.
 
 ### 9.8 Items in the picker
 
-No item class in `CharacterContent/Items` has `combat_effects`, and nothing
+No item class in `character_content/items` has `combat_effects`, and nothing
 in `combat/fight`, `combat/combat_ui_qt` or `combat/PlayerCombatant.py`
 reads a character's items other than its weapons. Magic armor's
 always-on parts are 9.2's.
@@ -310,7 +310,7 @@ Swiftness, Enlarge, Resistance (a row per type), Guarding, Resolve. Left:
 
 No spell class overrides `summons()` yet (a summoning spell's class calls a
 factory in
-[CharacterContent/Summons/SpellSummons.py](../../CharacterContent/Summons/SpellSummons.py);
+[character_content/summons/spell_summons.py](../../character_content/summons/spell_summons.py);
 it was the `SPELL_SUMMONS` table until 2026-12-02), so no summon spell
 (Find Familiar, Summon Beast, Conjure Animals, Animate Dead, Spiritual
 Weapon's force, ...) brings a combatant with its stat block. Rank 6. The
@@ -523,7 +523,7 @@ step 2 (DI-105). This table keeps them in view from the effects' side.
 - (rank 5) `features`, `triggers`, `coverage` and `notes` only look at
   party members. Nothing lists the features no party has, so there is no
   `todo` for features class by class (Phase 4.3). The audit walked every
-  `Builds/Examples` build through the same `walk_features` /
+  `builds/examples` build through the same `walk_features` /
   `feature_state` / `trigger_state` the tool uses. Suggestion: a
   `features --examples` mode.
 - (rank 4) `notes` groups by the first words, so it misses repeated rules
@@ -622,7 +622,7 @@ designed: do them first.
 | - | ~~Wiring: not granted as extensions~~ **done** (R182): every feature below is now granted with `extends=`; described since: Hand of Harm, Hand of Healing, Wrath of the Sea, Land's Aid, Guarded Mind, Vow of Enmity, Quivering Palm. Still `None` for other steps' reasons: Mantle of Inspiration (9.12), Inspiring Movement and Tandem Footwork (9.3, 9.14), Hand of Ultimate Mercy (9.12), Nature's Sanctuary (9.14), Starry Form (9.12). The old row: | Their rows would spend nothing of their parent's: Mantle of Inspiration and Inspiring Movement, Tandem Footwork (Bardic Inspiration: DI-123 in `BardGlamour.py:26`, DI-126 in `BardDance.py:30`); Hand of Harm, Hand of Healing, Hand of Ultimate Mercy (Monk's Focus: DI-124 in `MonkMercy.py`); Wrath of the Sea, Land's Aid, Nature's Sanctuary (Wild Shape: DI-037, `DruidSea.py`, `DruidLand.py`); Guarded Mind (Psionic Power, `FighterPsiWarrior.py`); Vow of Enmity and Quivering Palm are the DI-120 row below | **Wiring**: `extends=` on each, then their rows can be written (Hand of Ultimate Mercy also keeps its own use; DI-123 asks to check whether Mantle of Majesty's own `extends=` is intended). Guarded Mind, once wired: if its owner starts its turn Charmed or Frightened, a Psionic Energy Die ends every effect giving it those conditions (`ends_conditions=(Charmed, Frightened)`, `targets_self`); its Psychic Resistance is the sheet's |
 | 5 | Zealot: Rage of the Gods, Revivification (left `None`, subclass sweep) | Reaction as a creature within 30 feet would drop to 0 Hit Points: it drops to the Barbarian level's Hit Points instead | **Engine**: `DROPS_TO_ZERO` asked of others within N feet (it's asked of the owner only), with `drops_to` on that creature |
 | 5 | `CASTS_SPELL` (6.7's leftover): Life: Blessed Healer; Stars: Starry Form's Chalice; Glamour: Beguiling Magic; Archfey: Steps of the Fey, Misty Escape, Bewitching Magic; Glory: Inspiring Smite; Abjurer: Arcane Ward (left `None`, subclass sweep) | Beguiling Magic: right after you cast an Enchantment or Illusion spell with a slot, a creature you can see within 60 feet makes a Wisdom save or is Charmed or Frightened (a row each) for 1 minute, repeating the save at the end of each of its turns; once per Long Rest, or a Bardic Inspiration use restores it. Steps of the Fey: its free Misty Steps (Charisma modifier per Long Rest: writable now, as Star Map's), and with every casting of Misty Step, slot or not, Refreshing Step (you or one creature within 10 feet: 1d10 Temporary Hit Points) or Taunting Step (creatures within 5 feet of the space you left: Wisdom save or Disadvantage on attack rolls against creatures other than you until the start of your next turn). Misty Escape: Misty Step as a Reaction to taking damage (with a slot or a Steps of the Fey use), and Disappearing Step (Invisible until the start of your next turn or right after you attack, deal damage or cast: `EndsWhen` exists) and Dreadful Step (creatures within 5 feet of the space left or arrived in: Wisdom save or 2d10 Psychic). Bewitching Magic: right after you cast an Enchantment or Illusion spell with an action and a slot, Misty Step as part of the same action, without a slot. The others' own text is in their rows (9.12, 9.5) | **Engine**: `CASTS_SPELL` is data only (CombatTriggers.py), with spell-name, school, slot and action gates; a `USES` `after=` the free Misty Steps row misses slot castings, and its `aim` can't pick "others, not the caster" for a self-targeted spell. **Field**: Taunting Step's "against creatures other than the giver" (a `D20Mode` gate, the inverse of `AttacksAgainst.by_caster`; as Power of the Wilds' Lion needs), a Reaction casting of a spell with a slot (a feature's `spell=` row is a free casting; the spell's own row keeps its Bonus Action), and a free casting that costs no action (DI-121's family). The rows themselves are writable now |
-| 5 | Dance: Dazzling Footwork (left `None`, subclass sweep) | Its Unarmed Strike isn't Dexterity-based or the Bardic Inspiration die's on the sheet's weapon row, so the combat picker's row is wrong for a Dance Bard | **Bug, DI-125**: `Unarmed.py` and the sheet's Unarmed Strike (`Builds/StartingEquipment.py`) don't say it; a feature's adjustments don't reach weapon rows (Phase 10). The feature's own rows are 9.11's |
+| 5 | Dance: Dazzling Footwork (left `None`, subclass sweep) | Its Unarmed Strike isn't Dexterity-based or the Bardic Inspiration die's on the sheet's weapon row, so the combat picker's row is wrong for a Dance Bard | **Bug, DI-125**: `Unarmed.py` and the sheet's Unarmed Strike (`builds/starting_equipment.py`) don't say it; a feature's adjustments don't reach weapon rows (Phase 10). The feature's own rows are 9.11's |
 | 5 | War: War God's Blessing; Draconic: Dragon Companion (left `None`, subclass sweep) | War God's Blessing: Shield of Faith or Spiritual Weapon cast with a Channel Divinity use instead of a slot, as a Bonus Action, without Concentration for 1 minute; ends early if cast again, on Incapacitated or death. Dragon Companion: its free casting of Summon Dragon (once per Long Rest, `uses_per_long_rest=1`) without Concentration for 1 minute. A row with `spell=` would hold the caster's Concentration (Concentration saves, ending another Concentration spell): silently wrong | **Field**: a feature row that drops its spell's Concentration is **built** (R181: `concentration=False`; Dragon Companion's choice at casting is a variant, Phase 10). Still waiting: Spiritual Weapon's later attacks are held by the casting's Concentration (R178), so War God's Blessing's casting would leave them nothing to hold them: they need holding by its 1-minute badge; the early end on Incapacitated is 9.6's `EndsWhen`. Summon Dragon has no combat effects and brings no stat block (the summon registry is 9.9's) |
 | 5 | Glory: Glorious Defense (left `None`, subclass sweep) | Reaction (Charisma modifier uses): as its owner or a creature it can see within 10 feet is hit by an attack roll, + Charisma modifier (minimum 1) to the target's AC against that attack; if it then misses, one weapon attack against the attacker | **Engine**: `HIT_BY` is asked of the creature hit only, so another creature's hit needs an event asked of those near it (`within_ft=10`, `sees=True`); the counterattack is 9.11's attack with a weapon, after the hit turned into a miss |
 | 4 | Zealot: Rage of the Gods; Psi Warrior: Telekinetic Thrust; Gloom Stalker: Stalker's Flurry (Mass Fear) (left `None`, subclass sweep) | Rage of the Gods comes "when you activate your Rage"; Telekinetic Thrust after Psionic Strike; Mass Fear after Dreadful Strike | **Field**: an extension's `USES` / `HIT` row `after=` its parent's row |

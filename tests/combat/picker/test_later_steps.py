@@ -19,7 +19,7 @@ Expected values are the rules text's:
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-from CharacterContent.Spells.SpellFactory import SpellFactory
+from character_content.spells.spell_factory import SpellFactory
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
 from combat.definitions import ActionCost
 from combat.effects.active_effects import find_effect

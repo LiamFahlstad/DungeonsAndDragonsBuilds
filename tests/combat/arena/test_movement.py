@@ -13,16 +13,16 @@ import pytest
 
 from model.creatures.monster_abilities import MonsterAbility
 
-from CharacterContent.Features.CharacterFeats.GeneralFeats import (
+from character_content.features.character_feats.general_feats import (
     Athlete,
     FairyTrickster,
     Speedy,
 )
-from CharacterContent.Features.SpeciesFeatures.HalflingFeatures import (
+from character_content.features.species_features.halfling_features import (
     HalflingNimbleness,
 )
-from CharacterContent.Spells.SpellClasses.Level2 import SpiderClimb
-from CharacterContent.Spells.SpellClasses.Level4 import FreedomOfMovement
+from character_content.spells.spell_classes.level2 import SpiderClimb
+from character_content.spells.spell_classes.level4 import FreedomOfMovement
 from combat.arena.arena import ArenaSettings
 from combat.arena.placement import can_end_at
 from combat.arena.walking import move_cost, reachable

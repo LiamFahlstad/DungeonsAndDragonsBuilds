@@ -12,9 +12,9 @@ import itertools
 
 import pytest
 
-from CharacterContent.Features.CharacterFeats.OriginFeats import TavernBrawler
-from CharacterContent.Features.ClassFeatures.Monk.MonkFeatures import MartialArts
-from CharacterContent.Items import Weapons
+from character_content.features.character_feats.origin_feats import TavernBrawler
+from character_content.features.class_features.monk.monk_features import MartialArts
+from character_content.items import weapons
 from core.definitions import Ability, CharacterClass
 from core.weapons import WeaponDamageRolls
 from model.character import Character
@@ -39,7 +39,7 @@ class TestEnhancedUnarmedStrike:
         character = _character(
             make_sources, [TavernBrawler()], strength=16, dexterity=18
         )
-        strike = Weapons.UnarmedStrike(player_is_proficient=True)
+        strike = weapons.UnarmedStrike(player_is_proficient=True)
         assert _damage(strike, character) == (WeaponDamageRolls.D4, 3)
 
     def test_uses_strength_even_when_the_strike_uses_dexterity(self, make_sources):
@@ -47,13 +47,13 @@ class TestEnhancedUnarmedStrike:
         character = _character(
             make_sources, [TavernBrawler()], strength=14, dexterity=18
         )
-        strike = Weapons.UnarmedStrike(ability=Ability.DEXTERITY)
+        strike = weapons.UnarmedStrike(ability=Ability.DEXTERITY)
         assert _damage(strike, character) == (WeaponDamageRolls.D4, 2)
 
     def test_attack_roll_is_unchanged(self, make_sources):
         without = _character(make_sources, [], strength=16)
         with_feat = _character(make_sources, [TavernBrawler()], strength=16)
-        strike = Weapons.UnarmedStrike(player_is_proficient=True)
+        strike = weapons.UnarmedStrike(player_is_proficient=True)
         assert strike.calculate_total_attack_roll_bonus_int(
             with_feat
         ) == strike.calculate_total_attack_roll_bonus_int(without)
@@ -65,26 +65,26 @@ class TestEnhancedUnarmedStrike:
             strength=16,
             dexterity=18,
         )
-        strike = Weapons.UnarmedStrike(
+        strike = weapons.UnarmedStrike(
             ability=Ability.DEXTERITY, damage_roll=WeaponDamageRolls.D6
         )
         assert _damage(strike, character) == (WeaponDamageRolls.D6, 4)
 
     def test_other_weapons_are_unaffected(self, make_sources):
         character = _character(make_sources, [TavernBrawler()], strength=16)
-        club = Weapons.Club()
+        club = weapons.Club()
         assert _damage(club, character) == (WeaponDamageRolls.D4, 3)
-        dart = Weapons.Dart()
+        dart = weapons.Dart()
         assert dart.get_damage_roll(character) == WeaponDamageRolls.D4
 
     def test_without_the_feat_the_strike_deals_1(self, make_sources):
         character = _character(make_sources, [], strength=16)
-        strike = Weapons.UnarmedStrike(player_is_proficient=True)
+        strike = weapons.UnarmedStrike(player_is_proficient=True)
         assert _damage(strike, character) == (WeaponDamageRolls.D1, 3)
 
     def test_the_weapon_is_never_changed(self, make_sources):
         character = _character(make_sources, [TavernBrawler()], strength=16)
-        strike = Weapons.UnarmedStrike(player_is_proficient=True)
+        strike = weapons.UnarmedStrike(player_is_proficient=True)
         strike.get_damage_roll(character)
         assert strike.damage_roll == WeaponDamageRolls.D1
 
@@ -108,6 +108,6 @@ def test_order_insensitive(make_sources, damage_roll, ability, expected):
             dexterity=18,
             levels={CharacterClass.MONK: 5},
         )
-        strike = Weapons.UnarmedStrike(ability=ability, damage_roll=damage_roll)
+        strike = weapons.UnarmedStrike(ability=ability, damage_roll=damage_roll)
         results.add(_damage(strike, character))
     assert results == {expected}

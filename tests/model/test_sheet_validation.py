@@ -6,8 +6,10 @@ Rules that Character.validate() enforces on the whole sheet:
 
 import pytest
 
-from Builds.Tests.SpellSlotTestWizard5 import SpellSlotTestWizard5CharacterBuilder
-from CharacterContent.Items import Armor, Items
+from builds.test_characters.spell_slot_test_wizard5 import (
+    SpellSlotTestWizard5CharacterBuilder,
+)
+from character_content.items import armor, items
 from model.character import Character
 
 
@@ -19,29 +21,29 @@ def wizard():
 
 def attunement_items(n, is_wearing=True):
     classes = [
-        Items.RingOfIntellect,
-        Items.CloakOfProtection,
-        Items.BracersOfArchery,
-        Items.GauntletsOfStrength,
+        items.RingOfIntellect,
+        items.CloakOfProtection,
+        items.BracersOfArchery,
+        items.GauntletsOfStrength,
     ]
     return [cls(is_wearing=is_wearing) for cls in classes[:n]]
 
 
 class TestArmorRule:
     def test_two_body_armors_rejected(self, wizard):
-        wizard.add_armor(Armor.LeatherArmor())
-        wizard.add_armor(Armor.PaddedArmor())
+        wizard.add_armor(armor.LeatherArmor())
+        wizard.add_armor(armor.PaddedArmor())
         with pytest.raises(ValueError, match="multiple armors"):
             Character(wizard).validate()
 
     def test_armor_plus_shield_allowed(self, wizard):
-        wizard.add_armor(Armor.LeatherArmor())
-        wizard.add_armor(Armor.ShieldArmor())
+        wizard.add_armor(armor.LeatherArmor())
+        wizard.add_armor(armor.ShieldArmor())
         Character(wizard).validate()
 
     def test_unworn_second_armor_allowed(self, wizard):
-        wizard.add_armor(Armor.LeatherArmor())
-        wizard.add_armor(Armor.PaddedArmor(is_wearing=False))
+        wizard.add_armor(armor.LeatherArmor())
+        wizard.add_armor(armor.PaddedArmor(is_wearing=False))
         Character(wizard).validate()
 
 
@@ -60,5 +62,5 @@ class TestAttunementLimit:
     def test_unworn_items_not_attuned(self, wizard):
         for item in attunement_items(3):
             wizard.add_item(item)
-        wizard.add_item(Items.GauntletsOfStrength(is_wearing=False))
+        wizard.add_item(items.GauntletsOfStrength(is_wearing=False))
         Character(wizard).validate()

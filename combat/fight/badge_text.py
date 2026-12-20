@@ -40,7 +40,7 @@ def spell_badge_description(spell) -> str:
 
 def spell_badge_color(spell) -> str:
     """A spell's condition badge's color: its school's."""
-    from CharacterContent.Spells.SpellFactory import Spell
+    from character_content.spells.spell_factory import Spell
 
     return Spell.get_school_color(spell.school)
 

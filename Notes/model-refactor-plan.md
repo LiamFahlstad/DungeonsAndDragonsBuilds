@@ -6,7 +6,7 @@
 > here are historical: `Effects` is now `LedgerWriter`, and the parts live in
 > `model/ledger/`.
 
-Follow-up to `CharacterContent/temp.plan.md`, whose steps 0–10 are done. That
+Follow-up to `character_content/temp.plan.md`, whose steps 0–10 are done. That
 pass made `apply()` write-only and every value resolve when it is read. This
 pass fixes what is still unclear or still depends on order:
 
@@ -29,7 +29,7 @@ compares `_stats()`. These other kinds of order are not tested:
 | Order-dependent spot | Where | Effect |
 |---|---|---|
 | Ties in the feature card order | The sheet already sorts each level's cards by `(passive, name)` (`CharacterSheetWriters.py:1228`, and `_sort_features_key` at line 67 for the full sheet), but Python's sort is stable, so ties keep grant order. The level is parsed from the `origin` text (`_feature_level`, line 81) | Step 0 measured it: 53 of 136 builds change under a grant-order shuffle. The causes are two features with the same name on one level (Expertise, Alert, Spell Slots, Tough, Lucky), and extensions nested under a parent, which are listed in the order they were attached |
-| `get_features_by_type(X)[0].extend_feature(child)` | 221 lookups in `CharacterContent/Classes/**` (e.g. `BarbarianBase.py:94`); 235 `extend_feature` calls in all | The parent must be granted before the child; if it isn't, the build fails with an `IndexError` |
+| `get_features_by_type(X)[0].extend_feature(child)` | 221 lookups in `character_content/classes/**` (e.g. `BarbarianBase.py:94`); 235 `extend_feature` calls in all | The parent must be granted before the child; if it isn't, the build fails with an `IndexError` |
 | Conditional lookups: "extend whichever one was granted" | `ClericBase.py:275` (Level 14 checks for `DivineStrike`, then `PotentSpellcasting`), `DruidBase.py:273` | The result depends on what was granted *before* the call, not on the build's choice |
 | Features changed after they are granted, other than by extensions | `PaladinBase.py:145` `get_features_by_type(ChannelDivinity)[0].add_spell("Abjure Foes")` | The same order dependence as extensions, plus a change the cache key can't see (it counts `Character` and `Inventory` changes, not feature changes) |
 | Extensions change a feature after it has been granted | `BaseFeatures.extend_feature` calls a global counter `note_feature_extended()` (`Character.py:61`) to invalidate every cache | A hidden global, and `BaseFeatures` has to import `model.character` at runtime. Extensions live on the feature *instance*, so an instance shared between two characters shares its extensions |
@@ -79,7 +79,7 @@ L3  model/Effects.py      Ledger (all parts, sealed after evaluation, plus the r
                           that combine two parts) + Effects (write-only)
     model/Sources.py      Protocols for content: Effect, GrantedFeature, Gear, ArmorGear
 L4  model/character.py    sources + cached Ledger + query facade (satisfies StatView)
-L5  CharacterContent/, Builds/, utils/, combat/
+L5  character_content/, builds/, utils/, combat/
 ```
 
 - `Model` never imports `CharacterContent`, not even for type hints. It names content only through the `model/Sources.py` Protocols, which features and items satisfy structurally without importing them.
@@ -213,7 +213,7 @@ Rules of thumb:
   - Move `ExtraDamage` into a leaf module (`Items/Weapons/ExtraDamage.py`) that `Base.py` and `Improvements.py` both import. Re-export it from `Improvements.py`.
   - Change `utils/BuildGroupSheetWriter.py` and `Spells/SpellFactory/Writer.py` to plain imports. If one of them really does cycle, move the shared piece to a leaf module in the same way.
 - **Tests:** the layering allowlist is now empty.
-- **Verify:** A, B, C, D, plus `python RunCharacterCreatorUI.py` starts (the Creator imports the most modules).
+- **Verify:** A, B, C, D, plus `python run_character_creator_ui.py` starts (the Creator imports the most modules).
 
 ### Step 5: Sources are never copied into parts *(design-critical)* — done
 
@@ -262,7 +262,7 @@ Rules of thumb:
 
 ### Step 7: Access rule, `character.ledger.<part>` *(mechanical codemod)* — done
 
-- **Result:** `Character.ledger` is the only way to reach a part, and the 17 flat part properties are gone. That's the plan's 16 plus `ability_increases` from Step 5. The codemod rewrote 86 reads, and only receivers known to be a `Character` were touched: `character`, `cs`, and `data.validate()`. Same-named attributes on other objects were left alone, such as `monster.skills`, `combatant.senses`, and `self.skills` on builders. The plan's verification grep was too broad as written, because it would also match those, so it was run with the non-`Character` receivers excluded. Only CSS class names remain. `Character`'s own 36 `self.<part>` reads go through `self.ledger`, and it no longer imports the part classes. Snapshots didn't move, the pages are byte-for-byte identical to the baseline, and `RunCharacterCreator.py`, `RunBuildGroups.py` and the Creator UI all run.
+- **Result:** `Character.ledger` is the only way to reach a part, and the 17 flat part properties are gone. That's the plan's 16 plus `ability_increases` from Step 5. The codemod rewrote 86 reads, and only receivers known to be a `Character` were touched: `character`, `cs`, and `data.validate()`. Same-named attributes on other objects were left alone, such as `monster.skills`, `combatant.senses`, and `self.skills` on builders. The plan's verification grep was too broad as written, because it would also match those, so it was run with the non-`Character` receivers excluded. Only CSS class names remain. `Character`'s own 36 `self.<part>` reads go through `self.ledger`, and it no longer imports the part classes. Snapshots didn't move, the pages are byte-for-byte identical to the baseline, and `run_character_creator.py`, `run_build_groups.py` and the Creator UI all run.
 
 - **Goal:** a part can't be confused with a source or with a final value.
 - **Changes:**
@@ -291,7 +291,7 @@ Rules of thumb:
   - Codemod the pattern `x = data.get_features_by_type(P)[0]` … `x.extend_feature(C())` to `data.add_feature(C(), extends=P)` across the 221 lookups, one class file per commit batch. Convert the remaining `extend_feature` calls on a local instance to `extends=instance`.
   - Other changes to a granted feature become grants too. Grep for method calls on a looked-up feature other than `extend_feature`; today that is `ChannelDivinity.add_spell("Abjure Foes")` (`PaladinBase.py:145`). Make each one an extension feature, or pass it to the parent's constructor, so that 2b's "a feature is never changed after it is granted" holds.
   - Delete `_feature_extensions`, `note_feature_extended`, `Feature.extensions`, `Feature.extend_feature`, and `get_features_by_type` if nothing reads it any more. Delete `Character.remove_features` if nothing outside the tests uses it, since removal is order-dependent too. `BaseFeatures.py` no longer needs `model.character` at runtime, except for the `get_description(character)` annotation, which is a one-way dependency (L5 → L4).
-  - Check `Builds/CharacterCreator/` codegen for any `extend_feature` or `get_features_by_type` it emits.
+  - Check `builds/character_creator/` codegen for any `extend_feature` or `get_features_by_type` it emits.
   - Update `.claude/agents/dnd-feature-extender.md` and `dnd-builds.md` for the new API.
 - **Tests:** grant the child before the parent and get the same sheet; the error cases for a missing or ambiguous parent; an optional extension without its parent is dropped; one feature instance granted to two characters doesn't share extensions.
 - **Verify:** A, B, C, D, plus `-m slow`. The goldens must not move.
@@ -448,7 +448,7 @@ python -m pytest tests/presentation/test_build_snapshots.py -q && git diff --exi
 # B. full suite (includes order-invariance and layering tests; -m slow where a step asks)
 ./run_tests.sh -q
 # C. smoke: every build renders
-python RunCharacterCreator.py
+python run_character_creator.py
 # D. type check (Step 12)
 ./typecheck.sh
 ```
@@ -466,7 +466,7 @@ python RunCharacterCreator.py
 | 10, 11 | Small, but they change output or docs | Direct |
 
 - **`StatView` creep.** Every member is something a formula may read. Keep the Protocol minimal: answers and sources only, never parts. Never let `Effects` implement it (Step 3 test).
-- **Consumers outside CharacterContent.** Before Steps 5–9, grep `combat/`, `utils/` and `Builds/CharacterCreator/` (codegen writes calls like `add_feature` into build files) for the names being changed.
+- **Consumers outside CharacterContent.** Before Steps 5–9, grep `combat/`, `utils/` and `builds/character_creator/` (codegen writes calls like `add_feature` into build files) for the names being changed.
 - **Codemods** must skip `.claude/worktrees`, and are followed by `black` (`format.sh`).
 - **Snapshot coverage** only proves the existing builds. The per-part permutation tests (Step 2) and the extension and spell order tests (Steps 8–9) cover content that no build exercises.
 - **Test runtime.** Pages are captured in memory (`HtmlCharacterSheetWriter._open_page`, overridden in `tests/_snapshot_helpers.py`): on Windows, reading a freshly written page back cost ~13 ms per file, because the antivirus scans it, and that was ~85% of the render time. The default suite takes ~45 s and the `slow` order matrix ~80 s.

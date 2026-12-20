@@ -127,7 +127,7 @@ class Species(str, Enum):
 
 class Sourcebook(str, Enum):
     """The published book a piece of content comes from, written as the
-    wiki's "Source:" line gives it (CharacterContent/Species/species.txt,
+    wiki's "Source:" line gives it (character_content/species/species.txt,
     SourceTexts/SubclassTexts*/). The 2014 Player's Handbook and Dungeon
     Master's Guide, which the 2014 wiki also calls plain "Player's Handbook"
     and "Dungeon Master's Guide", say "(2014)"."""

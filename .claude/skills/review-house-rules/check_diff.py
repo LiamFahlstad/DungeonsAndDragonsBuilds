@@ -4,7 +4,7 @@ Usage (from the repo root):
     python .claude/skills/review-house-rules/check_diff.py                  # working tree + untracked files vs HEAD
     python .claude/skills/review-house-rules/check_diff.py --staged         # only what is staged
     python .claude/skills/review-house-rules/check_diff.py --base main      # everything that differs from main (commits + working tree)
-    python .claude/skills/review-house-rules/check_diff.py --base main CharacterContent/   # limit to paths
+    python .claude/skills/review-house-rules/check_diff.py --base main character_content/   # limit to paths
 
 Only *added* lines are checked, so old code that breaks a rule doesn't drown out the new change
 (CLAUDE.md: old code is not precedent). What the test suite already enforces (layering, no
@@ -40,9 +40,9 @@ RULES_CONSTANTS = [
     ),
 ]
 DEBUG = re.compile(r"^\s*(print\(|breakpoint\(\)|import pdb|pdb\.set_trace)")
-ENGINE_DIRS = ("model/", "core/", "CharacterContent/")
+ENGINE_DIRS = ("model/", "core/", "character_content/")
 SPELL_SOURCE_JSON = re.compile(
-    r"^CharacterContent/Spells/spells_(dnd2024|dnd5e|aidedd)\.json$"
+    r"^character_content/spells/spells_(dnd2024|dnd5e|aidedd)\.json$"
 )
 GENERATED_MONSTERS = re.compile(r"^combat/monsters/cr_[^/]+/(monsters|__init__)\.py$")
 SCRATCH_NAME = re.compile(
@@ -180,7 +180,7 @@ def main() -> int:
                 path,
                 None,
                 "spell-source",
-                "scraper output: only a scraper run should change it. usage_tags, improved descriptions and combat effects go in the spell's class (CharacterContent/Spells/SpellClasses)",
+                "scraper output: only a scraper run should change it. usage_tags, improved descriptions and combat effects go in the spell's class (character_content/spells/spell_classes)",
             )
         if (
             path in new_files
@@ -195,9 +195,9 @@ def main() -> int:
                 "new file looks like a scratch script; scratch scripts belong in the scratchpad, not the repo",
             )
         if path in new_files and path.startswith(
-            "CharacterContent/Classes/SubClasses2014/"
+            "character_content/classes/subclasses_2014/"
         ):
-            twin = ROOT / path.replace("SubClasses2014", "SubClasses2024")
+            twin = ROOT / path.replace("subclasses_2014", "subclasses_2024")
             if twin.exists():
                 find(
                     path,
@@ -224,7 +224,7 @@ def main() -> int:
                     if pattern.search(text):
                         find(path, line_no, "rules-constant", message)
             if path.startswith(ENGINE_DIRS) and DEBUG.match(text):
-                # A command-line tool in content code (SpellClassConverter.py)
+                # A command-line tool in content code (spell_class_converter.py)
                 # prints its report: print() is its output there.
                 if text.lstrip().startswith("print(") and is_command_line_tool(path):
                     continue
@@ -248,7 +248,7 @@ def main() -> int:
         )
     if any(
         p.startswith(
-            ("model/", "core/", "CharacterContent/", "Builds/", "presentation/")
+            ("model/", "core/", "character_content/", "builds/", "presentation/")
         )
         for p in changed
     ) or any(p.startswith("tests/snapshots/") for p in changed):
@@ -274,7 +274,7 @@ def main() -> int:
             "git diff -- .claude/agent-memory/   (curate: delete wrong lessons, promote proven ones)"
         )
     if any(
-        p.startswith(("Builds/CharacterCreator/", "combat/combat_ui_qt/"))
+        p.startswith(("builds/character_creator/", "combat/combat_ui_qt/"))
         for p in changed
     ):
         todo.append(

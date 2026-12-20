@@ -38,12 +38,12 @@ REPO_ROOT = SKILL_DIR.parent.parent.parent
 BASELINE = SKILL_DIR / "baseline_2024.json"
 BASE_URL = "https://dnd2024.wikidot.com/"
 HEADERS = {"User-Agent": "Mozilla/5.0"}
-SPELL_JSON = "CharacterContent/Spells/spells_dnd2024.json"
-TOOL_FILE = "CharacterContent/ToolProficiencies/Proficiencies.py"
+SPELL_JSON = "character_content/spells/spells_dnd2024.json"
+TOOL_FILE = "character_content/tool_proficiencies/proficiencies.py"
 
 CATEGORIES = ("classes", "subclasses", "species", "feats", "spells", "tools")
 
-# Words dropped from a subclass name before matching it to a SubClasses2024/<Class><Rest>.py file.
+# Words dropped from a subclass name before matching it to a subclasses_2024/<class>_<rest>.py file.
 SUBCLASS_FILLER = {
     "of",
     "the",
@@ -214,8 +214,13 @@ def camel(name: str) -> str:
     )
 
 
+def snake(name: str) -> str:
+    """A module name: "Dwarf (Warcraft)" becomes dwarf_warcraft."""
+    return re.sub(r"(?<!^)(?=[A-Z])", "_", camel(name)).lower()
+
+
 def significant(words: list[str]) -> str:
-    """'Oath of the Noble Genies' -> 'noblegenies'; 'Genies' (from PaladinGenies.py) -> 'genies'."""
+    """'Oath of the Noble Genies' -> 'noblegenies'; 'genies' (from paladin_genies.py) -> 'genies'."""
     return "".join(w.lower() for w in words if w.lower() not in SUBCLASS_FILLER)
 
 
@@ -238,11 +243,11 @@ class LocalIndex:
 
     def __init__(self):
         self.subclass_files = sorted(
-            (REPO_ROOT / "CharacterContent/Classes/SubClasses2024").glob("*.py")
+            (REPO_ROOT / "character_content/classes/subclasses_2024").glob("*.py")
         )
         # (class, significant name) of every subclass on the wiki; see know_subclasses.
         self.subclass_keys: set[tuple[str, str]] = set()
-        feature_dir = REPO_ROOT / "CharacterContent/Features"
+        feature_dir = REPO_ROOT / "character_content/features"
         self.feat_classes: dict[str, str] = {}
         for py in sorted(feature_dir.rglob("*.py")):
             for match in re.finditer(
@@ -267,7 +272,7 @@ class LocalIndex:
         """(code path, text path), either None when absent."""
         name, slug = entry["name"], entry["page"].split(":")[-1]
         if category == "classes":
-            code = REPO_ROOT / f"CharacterContent/Classes/BaseClasses/{name}Base.py"
+            code = REPO_ROOT / f"character_content/classes/base_classes/{snake(name)}_base.py"
             text = REPO_ROOT / f"SourceTexts/ClassTexts/{name.lower()}.txt"
             return rel(code) if code.exists() else None, (
                 rel(text) if text.exists() else None
@@ -279,15 +284,15 @@ class LocalIndex:
             )
             return self.subclass_code(entry), rel(text) if text.exists() else None
         if category == "species":
-            code = REPO_ROOT / f"CharacterContent/Species/{camel(name)}.py"
-            text = "CharacterContent/Species/species.txt"
+            code = REPO_ROOT / f"character_content/species/{snake(name)}.py"
+            text = "character_content/species/species.txt"
             return rel(code) if code.exists() else None, (
                 text if name in self.lines(text) else None
             )
         if category == "feats":
             texts = (
-                "CharacterContent/Features/origin_feats.txt",
-                "CharacterContent/Features/general_feats.txt",
+                "character_content/features/origin_feats.txt",
+                "character_content/features/general_feats.txt",
             )
             text = next((t for t in texts if name in self.lines(t)), None)
             return self.feat_classes.get(camel(name).lower()), text
@@ -299,7 +304,7 @@ class LocalIndex:
         raise ValueError(category)
 
     def know_subclasses(self, entries) -> None:
-        """Remember every wiki subclass, so a file named exactly after one (RangerHunter.py,
+        """Remember every wiki subclass, so a file named exactly after one (ranger_hunter.py,
         Hunter) isn't also claimed by a longer name that contains it (Demon Hunter)."""
         self.subclass_keys = {
             (e["class"], subclass_key(e)) for e in entries if e.get("class")
@@ -311,8 +316,9 @@ class LocalIndex:
             return None
         key = subclass_key(entry)
         for py in self.subclass_files:
-            if py.stem.startswith(cls):
-                rest = significant(re.findall(r"[A-Z][a-z]*", py.stem[len(cls) :]))
+            first, *words = py.stem.split("_")
+            if first == cls.lower():
+                rest = significant(words)
                 if rest == key:
                     return rel(py)
                 if rest and (cls, rest) in self.subclass_keys:

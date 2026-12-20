@@ -5,7 +5,7 @@ cheapest slot left."""
 
 from functools import lru_cache
 
-from CharacterContent.Spells.SpellFactory import SpellFactory
+from character_content.spells.spell_factory import SpellFactory
 from core.dice import Dice
 from model.content.combat_adjustments import EffectSource, adjusted
 from model.content.combat_effect import CombatEffect, EffectRoll

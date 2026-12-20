@@ -8,7 +8,7 @@ A D&D 5e (2024 rules) character engine that renders HTML character sheets, plus 
 ./run_tests.sh -q -x                       # tests (args go to pytest); UPDATE_SNAPSHOTS=1 regenerates golden snapshots
 ./format.sh                                # Black
 ./typecheck.sh [folder]                    # pyright
-python RunCharacterCreator.py [--example]  # build every registered (or example) character sheet
+python run_character_creator.py [--example]  # build every registered (or example) character sheet
 python combat/tools/monster_score.py -v "<monster>"   # homebrew monster balance score
 ```
 

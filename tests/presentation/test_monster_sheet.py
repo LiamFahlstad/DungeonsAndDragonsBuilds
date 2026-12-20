@@ -1,5 +1,5 @@
 """The printable monster sheet (presentation/monster_sheet_writer.py) and the
-script that finds monsters for it (RunMonsterSheets.py).
+script that finds monsters for it (run_monster_sheets.py).
 
 Expected values are read off the stat blocks in combat/monsters and the 2024
 rules, worked by hand:
@@ -31,7 +31,7 @@ from presentation.monster_sheet_writer import (
     monster_sheet_html,
     write_monster_sheet,
 )
-from RunMonsterSheets import SheetRequestError, encounter_sheets, matching
+from run_monster_sheets import SheetRequestError, encounter_sheets, matching
 
 
 @pytest.fixture(scope="module")

@@ -23,20 +23,20 @@ from dataclasses import replace
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-from Builds.CharacterBuilder import CharacterBuilder
-from Builds.Examples import Y2024_Ranger_Hunter_TalonSwiftarrow as talon_build
-from CharacterContent.Classes.SubClasses2024.RangerHunter import (
+from builds.character_builder import CharacterBuilder
+from builds.examples import y2024_ranger_hunter_talon_swiftarrow as talon_build
+from character_content.classes.subclasses_2024.ranger_hunter import (
     HordeBreakerChoice,
     RangerHunterLevel3,
 )
-from CharacterContent.Features.CharacterFeats import OriginFeats
-from CharacterContent.Features.SubClassFeatures.Barbarian.BarbarianPathOfTheBerserkerFeatures import (
+from character_content.features.character_feats import origin_feats
+from character_content.features.subclass_features.barbarian.barbarian_path_of_the_berserker_features import (
     Retaliation,
 )
-from CharacterContent.Features.SubClassFeatures.Ranger.RangerHunterFeatures import (
+from character_content.features.subclass_features.ranger.ranger_hunter_features import (
     HordeBreaker,
 )
-from CharacterContent.Species import Human
+from character_content.species import human
 from combat.effects.firings import TriggerChoice, TriggerMode
 from combat.effects.outcomes import AttackOutcome, DamageOutcome
 from combat.effects.triggers import outcome_firings
@@ -64,8 +64,8 @@ class TalonWithHordeBreaker(CharacterBuilder):
         super().__init__(
             name="Talon Swiftarrow",
             starter_class_builder=starter,
-            species_builder=Human.HumanSpeciesBuilder(
-                origin_feat=OriginFeats.Tough(),
+            species_builder=human.HumanSpeciesBuilder(
+                origin_feat=origin_feats.Tough(),
                 skill_proficiency=Skill.SLEIGHT_OF_HAND,
             ),
         )

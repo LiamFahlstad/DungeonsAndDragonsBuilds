@@ -1,7 +1,7 @@
 """Weapon rules: the enums (properties, masteries, types, proficiency categories
 and kinds, damage types and damage rolls), WeaponTraits - the facts about a
 weapon that rules and bonuses check - and which weapons a proficiency covers.
-The weapons themselves are in CharacterContent/Items/Weapons/, which
+The weapons themselves are in character_content/items/weapons/, which
 re-exports the enums for build files."""
 
 from enum import Enum

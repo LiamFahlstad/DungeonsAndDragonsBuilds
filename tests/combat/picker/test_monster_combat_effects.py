@@ -13,7 +13,7 @@ from dataclasses import replace
 
 import pytest
 
-from CharacterContent.Spells.SpellFactory import SpellFactory
+from character_content.spells.spell_factory import SpellFactory
 from combat.fight.picker.effect_options import effect_options
 from combat.fight.monster_actions import parse_action
 from combat.fight.saves import known_spell_attack_bonus, AmountKind, OptionKind

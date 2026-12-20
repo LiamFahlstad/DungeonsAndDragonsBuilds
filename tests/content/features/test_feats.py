@@ -1,7 +1,7 @@
 """
-Feats under CharacterContent/Features/CharacterFeats/: origin feats
-(OriginFeats.py), general feats (GeneralFeats.py), backgrounds
-(Backgrounds.py) and epic boons (EpicBoon.py).
+Feats under character_content/features/character_feats/: origin feats
+(origin_feats.py), general feats (general_feats.py), backgrounds
+(backgrounds.py) and epic boons (epic_boon.py).
 
 Expected values come from the 2024 PHB feat text (which the engine's own
 `get_description()` strings happen to quote closely - the *numbers* below are
@@ -41,13 +41,13 @@ independently hand-derived from the rule, not copied from running the code):
 
 import pytest
 
-from CharacterContent.Features.CharacterFeats import (
-    Backgrounds,
-    EpicBoon,
-    GeneralFeats,
-    OriginFeats,
+from character_content.features.character_feats import (
+    backgrounds,
+    epic_boon,
+    general_feats,
+    origin_feats,
 )
-from CharacterContent.Features.CombatFeatures import FightingStyles
+from character_content.features.combat_features import fighting_styles
 from model.content.feature import FeatureUses, RegainedOn
 from model.content.improvements import SkillProficiency
 from core.definitions import (
@@ -59,7 +59,7 @@ from core.definitions import (
     Skill,
 )
 from model.character import Character
-from CharacterContent.Spells import SpellClasses as Spells
+from character_content.spells import spell_classes as Spells
 
 STR, DEX, CON, INT, WIS, CHA = (
     Ability.STRENGTH,
@@ -109,7 +109,7 @@ class TestSkilled:
     def test_grants_three_skill_proficiencies(self, make_sources):
         sources = make_sources()
         chosen = [Skill.ATHLETICS, Skill.ARCANA, Skill.PERSUASION]
-        sources.add_effect(OriginFeats.Skilled(chosen))
+        sources.add_effect(origin_feats.Skilled(chosen))
         character = Character(sources)
         for skill in chosen:
             assert character.is_proficient_in_skill(skill)
@@ -117,11 +117,11 @@ class TestSkilled:
 
     def test_rejects_wrong_count(self):
         with pytest.raises(ValueError):
-            OriginFeats.Skilled([Skill.ATHLETICS, Skill.ARCANA])
+            origin_feats.Skilled([Skill.ATHLETICS, Skill.ARCANA])
 
     def test_rejects_duplicate_skills(self):
         with pytest.raises(ValueError):
-            OriginFeats.Skilled([Skill.ATHLETICS, Skill.ATHLETICS, Skill.ARCANA])
+            origin_feats.Skilled([Skill.ATHLETICS, Skill.ATHLETICS, Skill.ARCANA])
 
 
 class TestAlert:
@@ -133,7 +133,7 @@ class TestAlert:
         sources = make_sources(dexterity=16, levels={CharacterClass.FIGHTER: level})
         dex_modifier = 3  # DEX 16 -> +3
         expected_pb = PHB_PROFICIENCY_BONUS[level]
-        sources.add_effect(OriginFeats.Alert())
+        sources.add_effect(origin_feats.Alert())
         character = Character(sources)
         assert character.calculate_initiative() == dex_modifier + expected_pb
 
@@ -154,7 +154,7 @@ class TestTough:
         # "You gain 2 additional Hit Points for each level you have."
         sources = make_sources(levels={CharacterClass.FIGHTER: level})
         without = Character(sources)
-        sources.add_effect(OriginFeats.Tough())
+        sources.add_effect(origin_feats.Tough())
         character = Character(sources)
         bonus = character.calculate_hit_points() - without.calculate_hit_points()
         assert bonus == expected_bonus
@@ -169,7 +169,7 @@ class TestTough:
             levels={CharacterClass.FIGHTER: 3, CharacterClass.WIZARD: 2}
         )
         without = Character(sources)
-        sources.add_effect(OriginFeats.Tough())
+        sources.add_effect(origin_feats.Tough())
         character = Character(sources)
         bonus = character.calculate_hit_points() - without.calculate_hit_points()
         assert bonus == 10
@@ -177,7 +177,7 @@ class TestTough:
     def test_full_hit_points_level_1_fighter(self, make_sources):
         # Fighter d10 hit die, CON 10 (+0): 10 + 0, then Tough's +2*1.
         sources = make_sources(constitution=10, levels={CharacterClass.FIGHTER: 1})
-        sources.add_effect(OriginFeats.Tough())
+        sources.add_effect(origin_feats.Tough())
         character = Character(sources)
         assert character.calculate_hit_points() == 12
 
@@ -185,7 +185,7 @@ class TestTough:
         # Fighter d10 (avg 6), CON 14 (+2): 10+2, then 4*(6+2) = 32 -> 44,
         # then Tough's +2*5 = 10 -> 54.
         sources = make_sources(constitution=14, levels={CharacterClass.FIGHTER: 5})
-        sources.add_effect(OriginFeats.Tough())
+        sources.add_effect(origin_feats.Tough())
         character = Character(sources)
         assert character.calculate_hit_points() == 54
 
@@ -193,14 +193,14 @@ class TestTough:
         # Fighter d10 (avg 6), CON 20 (+5): 10+5, then 19*(6+5) = 209 -> 224,
         # then Tough's +2*20 = 40 -> 264.
         sources = make_sources(constitution=20, levels={CharacterClass.FIGHTER: 20})
-        sources.add_effect(OriginFeats.Tough())
+        sources.add_effect(origin_feats.Tough())
         character = Character(sources)
         assert character.calculate_hit_points() == 264
 
 
 class TestMagicInitiate:
     def test_cleric_variant_prepares_chosen_spells(self, make_character):
-        feat = OriginFeats.MagicInitiateCleric(
+        feat = origin_feats.MagicInitiateCleric(
             cantrip_1=Spells.SacredFlame,
             cantrip_2=Spells.Guidance,
             spell=Spells.Bless,
@@ -214,7 +214,7 @@ class TestMagicInitiate:
         assert {s.ability for s in feat.granted_spells()} == {WIS}
 
     def test_wizard_variant_prepares_chosen_spells(self, make_character):
-        feat = OriginFeats.MagicInitiateWizard(
+        feat = origin_feats.MagicInitiateWizard(
             cantrip_1=Spells.FireBolt,
             cantrip_2=Spells.MageHand,
             spell=Spells.BurningHands,
@@ -227,7 +227,7 @@ class TestMagicInitiate:
         ]
 
     def test_druid_variant_prepares_chosen_spells(self, make_character):
-        feat = OriginFeats.MagicInitiateDruid(
+        feat = origin_feats.MagicInitiateDruid(
             cantrip_1=Spells.ProduceFlame,
             cantrip_2=Spells.Guidance,
             spell=Spells.CureWounds,
@@ -241,7 +241,7 @@ class TestMagicInitiate:
 
     def test_rejects_cantrip_not_on_chosen_class_list(self):
         with pytest.raises(ValueError):
-            OriginFeats.MagicInitiateWizard(
+            origin_feats.MagicInitiateWizard(
                 cantrip_1=Spells.SacredFlame,  # a Cleric cantrip
                 cantrip_2=Spells.MageHand,
                 spell=Spells.BurningHands,
@@ -250,7 +250,7 @@ class TestMagicInitiate:
 
     def test_rejects_level_1_spell_from_wrong_class_list(self):
         with pytest.raises(ValueError):
-            OriginFeats.MagicInitiateCleric(
+            origin_feats.MagicInitiateCleric(
                 cantrip_1=Spells.SacredFlame,
                 cantrip_2=Spells.Guidance,
                 spell=Spells.BurningHands,  # not a Cleric spell
@@ -259,7 +259,7 @@ class TestMagicInitiate:
 
     def test_base_class_rejects_non_cleric_druid_wizard(self):
         with pytest.raises(ValueError):
-            OriginFeats.MagicInitiate(
+            origin_feats.MagicInitiate(
                 cantrip_1=Spells.ViciousMockery,
                 cantrip_2=Spells.ViciousMockery,
                 spell=Spells.HealingWord,
@@ -270,47 +270,47 @@ class TestMagicInitiate:
 
 class TestEmeraldEnclaveFledgling:
     def test_always_prepares_speak_with_animals(self):
-        feat = OriginFeats.EmeraldEnclaveFledgling(spell_casting_ability=WIS)
+        feat = origin_feats.EmeraldEnclaveFledgling(spell_casting_ability=WIS)
         assert [s.spell for s in feat.granted_spells()] == [Spells.SpeakWithAnimals]
         assert {s.ability for s in feat.granted_spells()} == {WIS}
 
     @pytest.mark.parametrize("bad_ability", [STR, DEX, CON])
     def test_rejects_physical_spellcasting_ability(self, bad_ability):
         with pytest.raises(ValueError):
-            OriginFeats.EmeraldEnclaveFledgling(spell_casting_ability=bad_ability)
+            origin_feats.EmeraldEnclaveFledgling(spell_casting_ability=bad_ability)
 
 
 class TestFamiliarFriend:
     def test_always_prepares_find_familiar(self):
-        feat = OriginFeats.FamiliarFriend(spell_casting_ability=INT)
+        feat = origin_feats.FamiliarFriend(spell_casting_ability=INT)
         assert [s.name for s in feat.granted_spells()] == ["Find Familiar"]
 
     @pytest.mark.parametrize("bad_ability", [STR, DEX, CON])
     def test_rejects_physical_spellcasting_ability(self, bad_ability):
         with pytest.raises(ValueError):
-            OriginFeats.FamiliarFriend(spell_casting_ability=bad_ability)
+            origin_feats.FamiliarFriend(spell_casting_ability=bad_ability)
 
     def test_number_of_uses_is_one_per_long_rest(self, make_character):
         character = make_character(levels={CharacterClass.WIZARD: 5})
-        feat = OriginFeats.FamiliarFriend(spell_casting_ability=INT)
+        feat = origin_feats.FamiliarFriend(spell_casting_ability=INT)
         assert feat.number_of_uses(character) == 1
 
 
 class TestPurpleDragonRook:
     def test_grants_proficiency_in_chosen_skill(self, make_sources):
         sources = make_sources()
-        sources.add_effect(OriginFeats.PurpleDragonRook(Skill.INSIGHT))
+        sources.add_effect(origin_feats.PurpleDragonRook(Skill.INSIGHT))
         character = Character(sources)
         assert character.is_proficient_in_skill(Skill.INSIGHT)
 
     def test_rejects_skill_outside_entreat_pool(self):
         with pytest.raises(ValueError):
-            OriginFeats.PurpleDragonRook(Skill.ATHLETICS)
+            origin_feats.PurpleDragonRook(Skill.ATHLETICS)
 
 
 class TestCrafter:
     def test_accepts_valid_tool_choices(self):
-        feat = OriginFeats.Crafter(["Smith", "Weaver", "Woodcarver"])
+        feat = origin_feats.Crafter(["Smith", "Weaver", "Woodcarver"])
         text = feat.get_tool_choices()
         assert "Smith's Tools" in text
         assert "Weaver's Tools" in text
@@ -318,7 +318,7 @@ class TestCrafter:
     def test_rejects_unknown_tool(self):
         # Crafter defers validation to get_tool_choices() rather than
         # __init__ - the constructor itself doesn't check the tool names.
-        feat = OriginFeats.Crafter(["Smith", "NotARealTool"])
+        feat = origin_feats.Crafter(["Smith", "NotARealTool"])
         with pytest.raises(ValueError):
             feat.get_tool_choices()
 
@@ -329,55 +329,55 @@ class TestCrafter:
 
 # (feat class, a valid ability per its own PHB text, an ability NOT on its list)
 HALF_FEATS = [
-    (GeneralFeats.Athlete, STR, CHA),
-    (GeneralFeats.Athlete, DEX, CHA),
-    (GeneralFeats.Chef, CON, STR),
-    (GeneralFeats.Chef, WIS, STR),
-    (GeneralFeats.CrossbowExpert, DEX, STR),
-    (GeneralFeats.Crusher, STR, DEX),
-    (GeneralFeats.Crusher, CON, DEX),
-    (GeneralFeats.DefensiveDuelist, DEX, STR),
-    (GeneralFeats.DualWielder, STR, CHA),
-    (GeneralFeats.Durable, CON, STR),
-    (GeneralFeats.ElementalAdept, INT, STR),
-    (GeneralFeats.ElementalAdept, WIS, STR),
-    (GeneralFeats.FeyTouched, CHA, STR),
-    (GeneralFeats.Grappler, STR, CHA),
-    (GeneralFeats.GreatWeaponMaster, STR, DEX),
-    (GeneralFeats.InspiringLeader, WIS, STR),
-    (GeneralFeats.InspiringLeader, CHA, STR),
-    (GeneralFeats.KeenMind, INT, STR),
-    (GeneralFeats.MageSlayer, STR, CHA),
-    (GeneralFeats.MageSlayer, DEX, CHA),
-    (GeneralFeats.MountedCombatant, WIS, CHA),
-    (GeneralFeats.Observant, WIS, STR),
-    (GeneralFeats.Piercer, DEX, CHA),
-    (GeneralFeats.Poisoner, DEX, STR),
-    (GeneralFeats.Poisoner, INT, STR),
-    (GeneralFeats.PolearmMaster, STR, CHA),
-    (GeneralFeats.RitualCaster, WIS, STR),
-    (GeneralFeats.Sentinel, DEX, CHA),
-    (GeneralFeats.ShadowTouched, CHA, STR),
-    (GeneralFeats.Sharpshooter, DEX, STR),
-    (GeneralFeats.ShieldMaster, STR, DEX),
-    (GeneralFeats.Slasher, STR, CHA),
-    (GeneralFeats.Speedy, DEX, STR),
-    (GeneralFeats.SpellSniper, WIS, STR),
-    (GeneralFeats.Telekinetic, CHA, STR),
-    (GeneralFeats.Telepathic, CHA, STR),
-    (GeneralFeats.WarCaster, INT, STR),
-    (GeneralFeats.WeaponMaster, DEX, CHA),
-    (GeneralFeats.AbjurationAdept, INT, STR),
-    (GeneralFeats.ConjurationAdept, WIS, STR),
-    (GeneralFeats.DivinationAdept, CHA, DEX),
-    (GeneralFeats.EnchantmentAdept, CHA, CON),
-    (GeneralFeats.EvocationAdept, INT, DEX),
-    (GeneralFeats.IllusionAdept, INT, STR),
-    (GeneralFeats.NecromancyAdept, WIS, CON),
-    (GeneralFeats.TransmutationAdept, INT, DEX),
-    (GeneralFeats.SpellSubterfuge, CHA, STR),
-    (GeneralFeats.ShiftingCombatant, STR, CHA),
-    (GeneralFeats.TacticalCombatant, DEX, INT),
+    (general_feats.Athlete, STR, CHA),
+    (general_feats.Athlete, DEX, CHA),
+    (general_feats.Chef, CON, STR),
+    (general_feats.Chef, WIS, STR),
+    (general_feats.CrossbowExpert, DEX, STR),
+    (general_feats.Crusher, STR, DEX),
+    (general_feats.Crusher, CON, DEX),
+    (general_feats.DefensiveDuelist, DEX, STR),
+    (general_feats.DualWielder, STR, CHA),
+    (general_feats.Durable, CON, STR),
+    (general_feats.ElementalAdept, INT, STR),
+    (general_feats.ElementalAdept, WIS, STR),
+    (general_feats.FeyTouched, CHA, STR),
+    (general_feats.Grappler, STR, CHA),
+    (general_feats.GreatWeaponMaster, STR, DEX),
+    (general_feats.InspiringLeader, WIS, STR),
+    (general_feats.InspiringLeader, CHA, STR),
+    (general_feats.KeenMind, INT, STR),
+    (general_feats.MageSlayer, STR, CHA),
+    (general_feats.MageSlayer, DEX, CHA),
+    (general_feats.MountedCombatant, WIS, CHA),
+    (general_feats.Observant, WIS, STR),
+    (general_feats.Piercer, DEX, CHA),
+    (general_feats.Poisoner, DEX, STR),
+    (general_feats.Poisoner, INT, STR),
+    (general_feats.PolearmMaster, STR, CHA),
+    (general_feats.RitualCaster, WIS, STR),
+    (general_feats.Sentinel, DEX, CHA),
+    (general_feats.ShadowTouched, CHA, STR),
+    (general_feats.Sharpshooter, DEX, STR),
+    (general_feats.ShieldMaster, STR, DEX),
+    (general_feats.Slasher, STR, CHA),
+    (general_feats.Speedy, DEX, STR),
+    (general_feats.SpellSniper, WIS, STR),
+    (general_feats.Telekinetic, CHA, STR),
+    (general_feats.Telepathic, CHA, STR),
+    (general_feats.WarCaster, INT, STR),
+    (general_feats.WeaponMaster, DEX, CHA),
+    (general_feats.AbjurationAdept, INT, STR),
+    (general_feats.ConjurationAdept, WIS, STR),
+    (general_feats.DivinationAdept, CHA, DEX),
+    (general_feats.EnchantmentAdept, CHA, CON),
+    (general_feats.EvocationAdept, INT, DEX),
+    (general_feats.IllusionAdept, INT, STR),
+    (general_feats.NecromancyAdept, WIS, CON),
+    (general_feats.TransmutationAdept, INT, DEX),
+    (general_feats.SpellSubterfuge, CHA, STR),
+    (general_feats.ShiftingCombatant, STR, CHA),
+    (general_feats.TacticalCombatant, DEX, INT),
 ]
 
 
@@ -415,14 +415,14 @@ class TestResilient:
         sources = make_sources(wisdom=14)
         character = Character(sources)
         assert not character.is_proficient_in_saving_throw(WIS)
-        sources.add_effect(GeneralFeats.Resilient(character_level=4, ability=WIS))
+        sources.add_effect(general_feats.Resilient(character_level=4, ability=WIS))
         character = Character(sources)
         assert character.get_ability_score(WIS) == 15
         assert character.is_proficient_in_saving_throw(WIS)
 
     def test_save_proficiency_still_granted_when_score_already_20(self, make_sources):
         sources = make_sources(wisdom=20)
-        sources.add_effect(GeneralFeats.Resilient(character_level=4, ability=WIS))
+        sources.add_effect(general_feats.Resilient(character_level=4, ability=WIS))
         character = Character(sources)
         assert character.get_ability_score(WIS) == 20
         assert character.is_proficient_in_saving_throw(WIS)
@@ -430,7 +430,7 @@ class TestResilient:
     def test_any_ability_is_a_valid_choice(self, make_sources):
         # Unlike most half-feats, Resilient's ability list is "any ability".
         sources = make_sources(strength=10)
-        sources.add_effect(GeneralFeats.Resilient(character_level=4, ability=STR))
+        sources.add_effect(general_feats.Resilient(character_level=4, ability=STR))
         character = Character(sources)
         assert character.get_ability_score(STR) == 11
         assert character.is_proficient_in_saving_throw(STR)
@@ -440,7 +440,9 @@ class TestSkillExpert:
     def test_grants_ability_bonus_proficiency_and_expertise(self, make_sources):
         sources = make_sources(intelligence=14)
         sources.add_effect(
-            GeneralFeats.SkillExpert(character_level=4, ability=INT, skill=Skill.ARCANA)
+            general_feats.SkillExpert(
+                character_level=4, ability=INT, skill=Skill.ARCANA
+            )
         )
         character = Character(sources)
         assert character.get_ability_score(INT) == 15
@@ -453,7 +455,9 @@ class TestSkillExpert:
         # Should not raise, and should still add expertise on top of the
         # pre-existing proficiency.
         sources.add_effect(
-            GeneralFeats.SkillExpert(character_level=4, ability=INT, skill=Skill.ARCANA)
+            general_feats.SkillExpert(
+                character_level=4, ability=INT, skill=Skill.ARCANA
+            )
         )
         character = Character(sources)
         assert character.has_expertise_in_skill(Skill.ARCANA)
@@ -461,7 +465,7 @@ class TestSkillExpert:
     def test_any_ability_is_a_valid_choice(self, make_sources):
         sources = make_sources(charisma=10)
         sources.add_effect(
-            GeneralFeats.SkillExpert(
+            general_feats.SkillExpert(
                 character_level=4, ability=CHA, skill=Skill.PERSUASION
             )
         )
@@ -472,13 +476,13 @@ class TestSkillExpert:
 class TestSkulker:
     def test_grants_ten_foot_blindsight(self, make_sources):
         sources = make_sources(dexterity=14)
-        sources.add_effect(GeneralFeats.Skulker(character_level=4, ability=DEX))
+        sources.add_effect(general_feats.Skulker(character_level=4, ability=DEX))
         character = Character(sources)
         assert character.get_sense_range(Sense.BLINDSIGHT) == 10
 
     def test_rejects_ability_not_dexterity(self):
         with pytest.raises(ValueError):
-            GeneralFeats.Skulker(character_level=4, ability=STR)
+            general_feats.Skulker(character_level=4, ability=STR)
 
 
 class TestSavingThrowDCFeats:
@@ -493,7 +497,7 @@ class TestSavingThrowDCFeats:
         character = make_character(
             charisma=ability_score, levels={CharacterClass.FIGHTER: level}
         )
-        feat = GeneralFeats.Actor(character_level=4, ability=CHA)
+        feat = general_feats.Actor(character_level=4, ability=CHA)
         assert feat.calculate_dc(character) == 8 + 3 + expected_pb
 
     def test_shield_master_dc_is_8_plus_strength_mod_plus_proficiency(
@@ -501,7 +505,7 @@ class TestSavingThrowDCFeats:
     ):
         # STR 18 -> +4, level 5 -> proficiency bonus +3.
         character = make_character(strength=18, levels={CharacterClass.FIGHTER: 5})
-        feat = GeneralFeats.ShieldMaster(character_level=4, ability=STR)
+        feat = general_feats.ShieldMaster(character_level=4, ability=STR)
         assert feat.calculate_dc(character) == 8 + 4 + 3
 
     def test_telekinetic_dc_uses_the_ability_increased_by_the_feat(
@@ -512,14 +516,14 @@ class TestSavingThrowDCFeats:
         character = make_character(
             wisdom=16, charisma=10, levels={CharacterClass.WIZARD: 5}
         )
-        feat = GeneralFeats.Telekinetic(character_level=4, ability=WIS)
+        feat = general_feats.Telekinetic(character_level=4, ability=WIS)
         assert feat.calculate_dc(character) == 8 + 3 + 3  # WIS 16 (+3), PB +3
 
     def test_poisoner_dc_uses_the_ability_increased_by_the_feat(self, make_character):
         character = make_character(
             dexterity=10, intelligence=18, levels={CharacterClass.ROGUE: 9}
         )
-        feat = GeneralFeats.Poisoner(character_level=4, ability=INT)
+        feat = general_feats.Poisoner(character_level=4, ability=INT)
         assert feat.calculate_dc(character) == 8 + 4 + 4  # INT 18 (+4), PB +4
 
 
@@ -532,18 +536,18 @@ class TestFreeBackgroundSkillProficiency:
     def test_grants_two_skill_proficiencies(self, make_sources):
         sources = make_sources()
         chosen = [Skill.HISTORY, Skill.NATURE]
-        sources.add_effect(Backgrounds.FreeBackgroundSkillProficiency(chosen))
+        sources.add_effect(backgrounds.FreeBackgroundSkillProficiency(chosen))
         character = Character(sources)
         for skill in chosen:
             assert character.is_proficient_in_skill(skill)
 
     def test_rejects_wrong_count(self):
         with pytest.raises(ValueError):
-            Backgrounds.FreeBackgroundSkillProficiency([Skill.HISTORY])
+            backgrounds.FreeBackgroundSkillProficiency([Skill.HISTORY])
 
     def test_rejects_duplicate_skills(self):
         with pytest.raises(ValueError):
-            Backgrounds.FreeBackgroundSkillProficiency([Skill.HISTORY, Skill.HISTORY])
+            backgrounds.FreeBackgroundSkillProficiency([Skill.HISTORY, Skill.HISTORY])
 
 
 # ---------------------------------------------------------------------------
@@ -554,7 +558,7 @@ class TestFreeBackgroundSkillProficiency:
 class TestDummyEpicBoon:
     def test_is_a_harmless_placeholder(self, make_sources):
         sources = make_sources(strength=20)
-        boon = EpicBoon.DummyEpicBoon()
+        boon = epic_boon.DummyEpicBoon()
         sources.add_effect(boon)
         character = Character(sources)
         assert character.get_ability_score(STR) == 20
@@ -563,49 +567,49 @@ class TestDummyEpicBoon:
 
 # (boon class, a valid ability per its own text)
 EPIC_BOONS = [
-    (EpicBoon.BoonOfCombatProwess, STR),
-    (EpicBoon.BoonOfDimensionalTravel, DEX),
-    (EpicBoon.BoonOfEruptingSpellpower, INT),
-    (EpicBoon.BoonOfFate, WIS),
-    (EpicBoon.BoonOfFortitude, CON),
-    (EpicBoon.BoonOfIrresistibleOffense, STR),
-    (EpicBoon.BoonOfRecovery, CON),
-    (EpicBoon.BoonOfSpeed, DEX),
-    (EpicBoon.BoonOfSpellRecall, CHA),
-    (EpicBoon.BoonOfTheIronMind, CON),
-    (EpicBoon.BoonOfTheNightSpirit, DEX),
-    (EpicBoon.BoonOfTruesight, WIS),
-    (EpicBoon.BoonOfBloodshed, STR),
-    (EpicBoon.BoonOfBountifulHealth, CON),
-    (EpicBoon.BoonOfCommunication, CHA),
-    (EpicBoon.BoonOfDesperateResilience, CON),
-    (EpicBoon.BoonOfExquisiteRadiance, WIS),
-    (EpicBoon.BoonOfFluidForms, WIS),
-    (EpicBoon.BoonOfFortunesFavor, DEX),
-    (EpicBoon.BoonOfPoisonMastery, DEX),
-    (EpicBoon.BoonOfRevelry, CHA),
-    (EpicBoon.BoonOfTerror, CHA),
-    (EpicBoon.BoonOfTheBrightSun, CON),
-    (EpicBoon.BoonOfTheFuriousStorm, INT),
-    (EpicBoon.BoonOfTheSoulDrinker, STR),
+    (epic_boon.BoonOfCombatProwess, STR),
+    (epic_boon.BoonOfDimensionalTravel, DEX),
+    (epic_boon.BoonOfEruptingSpellpower, INT),
+    (epic_boon.BoonOfFate, WIS),
+    (epic_boon.BoonOfFortitude, CON),
+    (epic_boon.BoonOfIrresistibleOffense, STR),
+    (epic_boon.BoonOfRecovery, CON),
+    (epic_boon.BoonOfSpeed, DEX),
+    (epic_boon.BoonOfSpellRecall, CHA),
+    (epic_boon.BoonOfTheIronMind, CON),
+    (epic_boon.BoonOfTheNightSpirit, DEX),
+    (epic_boon.BoonOfTruesight, WIS),
+    (epic_boon.BoonOfBloodshed, STR),
+    (epic_boon.BoonOfBountifulHealth, CON),
+    (epic_boon.BoonOfCommunication, CHA),
+    (epic_boon.BoonOfDesperateResilience, CON),
+    (epic_boon.BoonOfExquisiteRadiance, WIS),
+    (epic_boon.BoonOfFluidForms, WIS),
+    (epic_boon.BoonOfFortunesFavor, DEX),
+    (epic_boon.BoonOfPoisonMastery, DEX),
+    (epic_boon.BoonOfRevelry, CHA),
+    (epic_boon.BoonOfTerror, CHA),
+    (epic_boon.BoonOfTheBrightSun, CON),
+    (epic_boon.BoonOfTheFuriousStorm, INT),
+    (epic_boon.BoonOfTheSoulDrinker, STR),
 ]
 
 # (boon class, an ability NOT on its restricted list)
 RESTRICTED_EPIC_BOONS = [
-    (EpicBoon.BoonOfEruptingSpellpower, STR),
-    (EpicBoon.BoonOfIrresistibleOffense, INT),
-    (EpicBoon.BoonOfSpellRecall, DEX),
+    (epic_boon.BoonOfEruptingSpellpower, STR),
+    (epic_boon.BoonOfIrresistibleOffense, INT),
+    (epic_boon.BoonOfSpellRecall, DEX),
     # "Increase your Intelligence, Wisdom, or Charisma score"
-    (EpicBoon.BoonOfCommunication, STR),
-    (EpicBoon.BoonOfFluidForms, DEX),
-    (EpicBoon.BoonOfRevelry, CON),
-    (EpicBoon.BoonOfTheFuriousStorm, STR),
+    (epic_boon.BoonOfCommunication, STR),
+    (epic_boon.BoonOfFluidForms, DEX),
+    (epic_boon.BoonOfRevelry, CON),
+    (epic_boon.BoonOfTheFuriousStorm, STR),
     # "Increase your Strength or Constitution score"
-    (EpicBoon.BoonOfDesperateResilience, DEX),
+    (epic_boon.BoonOfDesperateResilience, DEX),
     # "Increase your Charisma score"
-    (EpicBoon.BoonOfTerror, WIS),
+    (epic_boon.BoonOfTerror, WIS),
     # "Increase your Constitution, Wisdom, or Charisma score"
-    (EpicBoon.BoonOfTheBrightSun, INT),
+    (epic_boon.BoonOfTheBrightSun, INT),
 ]
 
 
@@ -639,24 +643,24 @@ def test_epic_boon_rejects_ability_not_on_its_list(boon_class, ability):
 class TestEpicBoonBenefits:
     def test_boon_of_speed_adds_30_feet(self, make_sources):
         sources = make_sources()
-        sources.add_effect(EpicBoon.BoonOfSpeed(DEX))
+        sources.add_effect(epic_boon.BoonOfSpeed(DEX))
         assert Character(sources).calculate_speed() == 60
 
     def test_boon_of_fortitude_adds_40_hit_points(self, make_sources):
         # Ability increase goes to STR so CON (and per-level HP) is unchanged.
         without = Character(make_sources()).calculate_hit_points()
         sources = make_sources()
-        sources.add_effect(EpicBoon.BoonOfFortitude(STR))
+        sources.add_effect(epic_boon.BoonOfFortitude(STR))
         assert Character(sources).calculate_hit_points() == without + 40
 
     def test_boon_of_truesight_grants_60_feet(self, make_sources):
         sources = make_sources()
-        sources.add_effect(EpicBoon.BoonOfTruesight(WIS))
+        sources.add_effect(epic_boon.BoonOfTruesight(WIS))
         assert Character(sources).get_sense_range(Sense.TRUESIGHT) == 60
 
     def test_boon_of_skill_grants_every_skill_and_one_expertise(self, make_sources):
         sources = make_sources()
-        sources.add_effect(EpicBoon.BoonOfSkill(DEX, Skill.STEALTH))
+        sources.add_effect(epic_boon.BoonOfSkill(DEX, Skill.STEALTH))
         character = Character(sources)
         assert all(character.is_proficient_in_skill(skill) for skill in Skill)
         assert character.has_expertise_in_skill(Skill.STEALTH)
@@ -665,7 +669,7 @@ class TestEpicBoonBenefits:
     def test_boon_of_energy_resistance_grants_both_chosen_types(self, make_sources):
         sources = make_sources()
         sources.add_effect(
-            EpicBoon.BoonOfEnergyResistance(CON, [DamageType.FIRE, DamageType.COLD])
+            epic_boon.BoonOfEnergyResistance(CON, [DamageType.FIRE, DamageType.COLD])
         )
         character = Character(sources)
         assert character.is_resistant_to_damage(DamageType.FIRE)
@@ -683,23 +687,23 @@ class TestEpicBoonBenefits:
     )
     def test_boon_of_energy_resistance_rejects_invalid_choices(self, damage_types):
         with pytest.raises(ValueError):
-            EpicBoon.BoonOfEnergyResistance(CON, damage_types)
+            epic_boon.BoonOfEnergyResistance(CON, damage_types)
 
     def test_boon_of_energy_resistance_dc_is_8_plus_con_mod_plus_proficiency(
         self, make_character
     ):
         # CON 18 -> +4, level 19 -> proficiency bonus +6.
         character = make_character(constitution=18, levels={CharacterClass.FIGHTER: 19})
-        boon = EpicBoon.BoonOfEnergyResistance(CON, [DamageType.FIRE, DamageType.COLD])
+        boon = epic_boon.BoonOfEnergyResistance(CON, [DamageType.FIRE, DamageType.COLD])
         assert boon.calculate_dc(character) == 8 + 4 + 6
 
     def test_boon_of_magic_school_mastery_is_repeatable(self):
-        assert EpicBoon.BoonOfMagicSchoolMastery.repeatable
+        assert epic_boon.BoonOfMagicSchoolMastery.repeatable
 
     def test_boon_of_poison_mastery_grants_poison_immunities(self, make_sources):
         # "You have Immunity to Poison damage and the Poisoned condition."
         sources = make_sources()
-        sources.add_effect(EpicBoon.BoonOfPoisonMastery(DEX))
+        sources.add_effect(epic_boon.BoonOfPoisonMastery(DEX))
         character = Character(sources)
         assert character.is_immune_to_damage(DamageType.POISON)
         assert character.is_immune_to_condition(Condition.POISONED)
@@ -711,7 +715,7 @@ class TestEpicBoonBenefits:
         # "Immunity to the Frightened condition" + "Proficiency in the
         # Intimidation skill ... You also gain Expertise in Intimidation."
         sources = make_sources()
-        sources.add_effect(EpicBoon.BoonOfTerror(CHA))
+        sources.add_effect(epic_boon.BoonOfTerror(CHA))
         character = Character(sources)
         assert character.is_immune_to_condition(Condition.FRIGHTENED)
         assert character.is_proficient_in_skill(Skill.INTIMIDATION)
@@ -721,13 +725,13 @@ class TestEpicBoonBenefits:
         # "...if you don't already have it": an existing proficiency is fine.
         sources = make_sources()
         sources.add_effect(SkillProficiency([Skill.INTIMIDATION]))
-        sources.add_effect(EpicBoon.BoonOfTerror(CHA))
+        sources.add_effect(epic_boon.BoonOfTerror(CHA))
         assert Character(sources).has_expertise_in_skill(Skill.INTIMIDATION)
 
     def test_boon_of_terror_dc_is_8_plus_cha_mod_plus_proficiency(self, make_character):
         # CHA 20 -> +5, level 19 -> proficiency bonus +6.
         character = make_character(charisma=20, levels={CharacterClass.FIGHTER: 19})
-        assert EpicBoon.BoonOfTerror(CHA).calculate_dc(character) == 8 + 5 + 6
+        assert epic_boon.BoonOfTerror(CHA).calculate_dc(character) == 8 + 5 + 6
 
     def test_boon_of_the_furious_storm_resists_lightning_and_thunder(
         self, make_sources
@@ -735,7 +739,7 @@ class TestEpicBoonBenefits:
         # "Resistance to Lightning and Thunder damage." The Immunity applies
         # only while Bloodied, so it isn't a standing immunity.
         sources = make_sources()
-        sources.add_effect(EpicBoon.BoonOfTheFuriousStorm(INT))
+        sources.add_effect(epic_boon.BoonOfTheFuriousStorm(INT))
         character = Character(sources)
         assert character.is_resistant_to_damage(DamageType.LIGHTNING)
         assert character.is_resistant_to_damage(DamageType.THUNDER)
@@ -743,7 +747,7 @@ class TestEpicBoonBenefits:
 
     def test_boon_of_the_soul_drinker_resists_cold_and_necrotic(self, make_sources):
         sources = make_sources()
-        sources.add_effect(EpicBoon.BoonOfTheSoulDrinker(STR))
+        sources.add_effect(epic_boon.BoonOfTheSoulDrinker(STR))
         character = Character(sources)
         assert character.is_resistant_to_damage(DamageType.COLD)
         assert character.is_resistant_to_damage(DamageType.NECROTIC)
@@ -754,7 +758,7 @@ class TestEpicBoonBenefits:
     ):
         # Its Resistance applies only "While you are Bloodied".
         sources = make_sources()
-        sources.add_effect(EpicBoon.BoonOfDesperateResilience(CON))
+        sources.add_effect(epic_boon.BoonOfDesperateResilience(CON))
         assert not Character(sources).is_resistant_to_damage(DamageType.FIRE)
 
     @pytest.mark.parametrize(
@@ -764,7 +768,7 @@ class TestEpicBoonBenefits:
     )
     def test_boon_of_siberys_accepts_table_or_sorcerer_spell(self, make_sources, spell):
         sources = make_sources(constitution=20)
-        boon = EpicBoon.BoonOfSiberys(CON, spell, INT)
+        boon = epic_boon.BoonOfSiberys(CON, spell, INT)
         sources.add_effect(boon)
         assert Character(sources).get_ability_score(CON) == 21
         assert boon.spell is spell
@@ -776,7 +780,7 @@ class TestEpicBoonBenefits:
     )
     def test_boon_of_siberys_rejects_invalid_choices(self, spell, spellcasting_ability):
         with pytest.raises(ValueError):
-            EpicBoon.BoonOfSiberys(CON, spell, spellcasting_ability)
+            epic_boon.BoonOfSiberys(CON, spell, spellcasting_ability)
 
 
 # ---------------------------------------------------------------------------
@@ -784,14 +788,14 @@ class TestEpicBoonBenefits:
 # ---------------------------------------------------------------------------
 
 SPELLCASTING_ORIGIN_FEATS = [
-    (OriginFeats.ArcaneArtist, "Minor Illusion"),
-    (OriginFeats.ArcaneEloquence, "Vicious Mockery"),
-    (OriginFeats.ArcaneInfiltrator, "Friends"),
-    (OriginFeats.ArcaneOmens, "Guidance"),
-    (OriginFeats.ArcaneOverload, "Fire Bolt"),
-    (OriginFeats.ArcaneSafeguard, "Resistance"),
-    (OriginFeats.ChildOfTheSun, "Faerie Fire"),
-    (OriginFeats.ShadowmoorHexer, "Hex"),
+    (origin_feats.ArcaneArtist, "Minor Illusion"),
+    (origin_feats.ArcaneEloquence, "Vicious Mockery"),
+    (origin_feats.ArcaneInfiltrator, "Friends"),
+    (origin_feats.ArcaneOmens, "Guidance"),
+    (origin_feats.ArcaneOverload, "Fire Bolt"),
+    (origin_feats.ArcaneSafeguard, "Resistance"),
+    (origin_feats.ChildOfTheSun, "Faerie Fire"),
+    (origin_feats.ShadowmoorHexer, "Hex"),
 ]
 
 
@@ -816,7 +820,7 @@ class TestSpellcastingOriginFeats:
 
 class TestArcaneUndertaker:
     def test_teaches_the_chosen_necromancy_cantrip(self):
-        feat = OriginFeats.ArcaneUndertaker(Spells.TollTheDead, INT)
+        feat = origin_feats.ArcaneUndertaker(Spells.TollTheDead, INT)
         assert [s.name for s in feat.granted_spells()] == ["Toll the Dead"]
         assert {s.ability for s in feat.granted_spells()} == {INT}
 
@@ -824,26 +828,26 @@ class TestArcaneUndertaker:
 class TestPortalJumper:
     def test_grants_the_chosen_resistance(self, make_sources):
         sources = make_sources()
-        sources.add_effect(OriginFeats.PortalJumper(DamageType.PSYCHIC))
+        sources.add_effect(origin_feats.PortalJumper(DamageType.PSYCHIC))
         character = Character(sources)
         assert character.is_resistant_to_damage(DamageType.PSYCHIC)
         assert not character.is_resistant_to_damage(DamageType.RADIANT)
 
     def test_rejects_damage_type_not_on_its_list(self):
         with pytest.raises(ValueError):
-            OriginFeats.PortalJumper(DamageType.FIRE)
+            origin_feats.PortalJumper(DamageType.FIRE)
 
     @pytest.mark.parametrize("level", [1, 5, 9, 13, 17])
     def test_uses_equal_proficiency_bonus(self, make_character, level):
         character = make_character(levels={CharacterClass.FIGHTER: level})
-        feat = OriginFeats.PortalJumper(DamageType.RADIANT)
+        feat = origin_feats.PortalJumper(DamageType.RADIANT)
         assert feat.number_of_uses(character) == PHB_PROFICIENCY_BONUS[level]
 
 
 class TestTransmutedAnatomy:
     def test_speed_increases_by_5_feet(self, make_sources):
         sources = make_sources()
-        sources.add_effect(OriginFeats.TransmutedAnatomy())
+        sources.add_effect(origin_feats.TransmutedAnatomy())
         assert Character(sources).calculate_speed() == 35
 
 
@@ -851,20 +855,20 @@ class TestOtherworldlyFamiliar:
     def test_resistance_belongs_to_the_familiar_not_the_character(self, make_sources):
         sources = make_sources()
         sources.add_effect(
-            GeneralFeats.OtherworldlyFamiliar(4, STR, DamageType.RADIANT)
+            general_feats.OtherworldlyFamiliar(4, STR, DamageType.RADIANT)
         )
         assert not Character(sources).is_resistant_to_damage(DamageType.RADIANT)
 
     def test_rejects_damage_type_not_on_its_list(self):
         with pytest.raises(ValueError):
-            GeneralFeats.OtherworldlyFamiliar(4, STR, DamageType.FIRE)
+            general_feats.OtherworldlyFamiliar(4, STR, DamageType.FIRE)
 
 
 class TestSpellSubterfuge:
     def test_uses_equal_the_increased_ability_modifier(self, make_character):
         # CHA 18 -> +4.
         character = make_character(charisma=18, levels={CharacterClass.WIZARD: 4})
-        feat = GeneralFeats.SpellSubterfuge(character_level=4, ability=CHA)
+        feat = general_feats.SpellSubterfuge(character_level=4, ability=CHA)
         assert feat.number_of_uses(character) == 4
 
 
@@ -872,31 +876,31 @@ class TestShiftingCombatant:
     def test_dc_uses_the_ability_increased_by_the_feat(self, make_character):
         # DEX 16 -> +3, level 5 -> proficiency bonus +3.
         character = make_character(dexterity=16, levels={CharacterClass.FIGHTER: 5})
-        feat = GeneralFeats.ShiftingCombatant(character_level=4, ability=DEX)
+        feat = general_feats.ShiftingCombatant(character_level=4, ability=DEX)
         assert feat.calculate_dc(character) == 8 + 3 + 3
 
 
 class TestArcaneWarrior:
     def test_rejects_the_same_cantrip_twice(self):
         with pytest.raises(ValueError):
-            FightingStyles.ArcaneWarrior(Spells.RayOfFrost, Spells.RayOfFrost, INT)
+            fighting_styles.ArcaneWarrior(Spells.RayOfFrost, Spells.RayOfFrost, INT)
 
     def test_rejects_physical_spellcasting_ability(self):
         with pytest.raises(ValueError):
-            FightingStyles.ArcaneWarrior(Spells.MageHand, Spells.RayOfFrost, STR)
+            fighting_styles.ArcaneWarrior(Spells.MageHand, Spells.RayOfFrost, STR)
 
 
 class TestRegainedOn:
     @pytest.mark.parametrize(
         "feat",
         [
-            OriginFeats.TirelessReveler(),
-            OriginFeats.VampireHunter(),
-            EpicBoon.BoonOfFate(STR),
-            EpicBoon.BoonOfEruptingSpellpower(INT),
-            EpicBoon.BoonOfTerror(CHA),
-            EpicBoon.BoonOfTheSoulDrinker(STR),
-            EpicBoon.BoonOfSiberys(STR, Spells.Maze, WIS),
+            origin_feats.TirelessReveler(),
+            origin_feats.VampireHunter(),
+            epic_boon.BoonOfFate(STR),
+            epic_boon.BoonOfEruptingSpellpower(INT),
+            epic_boon.BoonOfTerror(CHA),
+            epic_boon.BoonOfTheSoulDrinker(STR),
+            epic_boon.BoonOfSiberys(STR, Spells.Maze, WIS),
         ],
         ids=lambda feat: feat.name,
     )
@@ -908,12 +912,12 @@ class TestRegainedOn:
     @pytest.mark.parametrize(
         "feat",
         [
-            OriginFeats.ArcaneInfiltrator(INT),
-            OriginFeats.PortalJumper(DamageType.RADIANT),
-            GeneralFeats.DivinationAdept(4, WIS),
-            EpicBoon.BoonOfExquisiteRadiance(STR),
-            EpicBoon.BoonOfFluidForms(WIS),
-            EpicBoon.BoonOfRevelry(CHA),
+            origin_feats.ArcaneInfiltrator(INT),
+            origin_feats.PortalJumper(DamageType.RADIANT),
+            general_feats.DivinationAdept(4, WIS),
+            epic_boon.BoonOfExquisiteRadiance(STR),
+            epic_boon.BoonOfFluidForms(WIS),
+            epic_boon.BoonOfRevelry(CHA),
         ],
         ids=lambda feat: feat.name,
     )
@@ -921,7 +925,7 @@ class TestRegainedOn:
         assert feat.regained_on(make_character()) == RegainedOn.LONG_REST
 
     def test_feat_without_uses_has_nothing_to_regain(self, make_character):
-        assert OriginFeats.ArcaneEloquence(CHA).regained_on(make_character()) is None
+        assert origin_feats.ArcaneEloquence(CHA).regained_on(make_character()) is None
 
     @pytest.mark.parametrize(
         "cadence,label",
@@ -965,7 +969,7 @@ class TestSpeedy:
         # increases by 10 feet."
         sources = make_sources(dexterity=14)
         sources.add_effect(
-            GeneralFeats.Speedy(character_level=4, ability=Ability.DEXTERITY)
+            general_feats.Speedy(character_level=4, ability=Ability.DEXTERITY)
         )
         character = Character(sources)
         assert character.calculate_speed() == 40

@@ -24,15 +24,15 @@ Guidelines:
   does).
 
 The source text stays in Feature.get_description(): it's what the
-improved version is checked against, and RunCharacterCreator.py
+improved version is checked against, and run_character_creator.py
 --source-text prints it instead.
 
 This module only holds the structure; presentation/feature_cards.py renders
 it.
 
 Spells use the same blocks, in each spell class's improved_description
-(CharacterContent/Spells/SpellClasses); see
-CharacterContent/Spells/IMPROVED_DESCRIPTIONS.md.
+(character_content/spells/spell_classes); see
+character_content/spells/IMPROVED_DESCRIPTIONS.md.
 """
 
 from dataclasses import dataclass, field

@@ -21,7 +21,7 @@ import pytest
 
 from model.creatures.monster_abilities import MonsterAbility
 
-from CharacterContent.Features.ClassFeatures.Paladin.PaladinFeatures import (
+from character_content.features.class_features.paladin.paladin_features import (
     AuraOfProtection,
 )
 from combat.arena.arena import POSITION_KEY
