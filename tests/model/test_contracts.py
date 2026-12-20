@@ -22,7 +22,7 @@ from builds.test_characters.spell_slot_test_paladin5 import (
     SpellSlotTestPaladin5CharacterBuilder,
 )
 from core.definitions import Ability, CharacterClass, Skill
-from model.view import CharacterView
+from model.view import CharacterView, T
 from model.content.feature import Feature
 from character_content.items.weapons import Longsword
 from core.weapons import WeaponTraits
@@ -46,6 +46,7 @@ SAMPLE_ARGUMENTS = {
     Skill: Skill.ARCANA,
     CharacterClass: CharacterClass.PALADIN,
     type: Feature,
+    type[T]: Feature,
     WeaponTraits: Longsword().traits,
 }
 

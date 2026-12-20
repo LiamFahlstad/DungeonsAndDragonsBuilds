@@ -50,7 +50,6 @@ from model.records.tools import ToolProficiency
 from model.ledger.senses import SenseGrant
 from model.spells import SpellGrant, SpellReplacement, resolve_spells
 
-FeatureT = TypeVar("FeatureT", bound=Feature)
 T = TypeVar("T")
 ApplyOrder = Callable[[list[Effect]], list[Effect]]
 
@@ -316,7 +315,7 @@ class Character:
         strike = next((w for w in self.weapons if w.is_unarmed_strike), None)
         return None if strike is None else unarmed_strike_dc(strike, self)
 
-    def get_features_by_type(self, feature_type: type[FeatureT]) -> list[FeatureT]:
+    def get_features_by_type(self, feature_type: type[T]) -> list[T]:
         return [
             feature for feature in self.features if isinstance(feature, feature_type)
         ]

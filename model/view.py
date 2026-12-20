@@ -16,11 +16,13 @@ levels, fixed spell slots) are what the parts' resolvers need, since no part
 holds a copy of a source.
 """
 
-from typing import Callable, Optional, Protocol
+from typing import Callable, Optional, Protocol, TypeVar
 
 from core.definitions import Ability, ArmorType, CharacterClass, Skill
 from core.weapons import WeaponDamageRolls, WeaponTraits
 from model.class_levels import ClassLevels
+
+T = TypeVar("T")
 
 
 class CharacterView(Protocol):
@@ -83,6 +85,12 @@ class CharacterView(Protocol):
     def has_untrained_armor_disadvantage(self, ability: Ability) -> bool: ...
 
     def has_feature(self, feature_type: type) -> bool: ...
+
+    def get_features_by_type(self, feature_type: type[T]) -> list[T]:
+        """The features of `feature_type` granted plainly (not as an
+        extension): how a class's feature reads one a subclass grants (Wild
+        Shape reads Circle Forms) without importing the subclass."""
+        ...
 
     # ── Weapons ──────────────────────────────────────────────────────────
 

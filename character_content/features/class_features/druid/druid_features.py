@@ -1,6 +1,7 @@
 from enum import Enum
 
 from character_content.features.class_features.druid.wild_shape_forms import (
+    wild_shape_max_challenge_rating,
     wild_shape_stat_block,
     wild_shape_temp_hp_formula,
 )
@@ -239,14 +240,6 @@ class WildShape(Feature):
 
     def _rules(self, character: CharacterView) -> dict[str, str]:
         """Wild Shape rules as formulas, so the sheet holds at every Druid level."""
-        from character_content.features.subclass_features.druid.druid_moon_features import (
-            CircleForms,
-        )
-
-        if character.has_feature(CircleForms):
-            max_cr = "Druid level ÷ 3, rounded down (Circle Forms)"
-        else:
-            max_cr = "1/4, rising to 1/2 at Druid level 4 and 1 at Druid level 8"
         return {
             "Action": "Bonus Action to transform; Bonus Action to leave the form early",
             "Duration": (
@@ -261,7 +254,7 @@ class WildShape(Feature):
                 "4 Beasts, rising to 6 at Druid level 4 and 8 at Druid level 8; "
                 "replace one when you finish a Long Rest"
             ),
-            "Max Challenge Rating": max_cr,
+            "Max Challenge Rating": wild_shape_max_challenge_rating(character),
             "Fly Speed": "Forms with a Fly Speed allowed from Druid level 8",
             "Temporary Hit Points": (
                 f"{wild_shape_temp_hp_formula(character)}, gained when you assume a form"

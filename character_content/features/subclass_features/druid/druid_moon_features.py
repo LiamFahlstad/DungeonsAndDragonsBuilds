@@ -6,6 +6,10 @@ from model.content.feature import (
     RegainedOn,
     FeatureTarget,
 )
+from character_content.features.class_features.druid.wild_shape_forms import (
+    WildShapeBoost,
+)
+from core.definitions import CharacterClass
 from model.content.combat_effect import CombatEffect
 from core.rules import MAX_ABILITY_MODIFIER
 from model.view import CharacterView
@@ -15,8 +19,13 @@ from model.content.feature_text import Block, Facts, Paragraph, Table
 # can still cast in a Wild Shape form (combat/fight/wild_shape.py).
 MOON_SPELLS_SOURCE = "Circle of the Moon Spells table"
 
+# Circle Forms: "Temporary Hit Points equal to three times your Druid level".
+CIRCLE_FORMS_TEMP_HP_MULTIPLIER = 3
+# Circle Forms: "your AC equals 13 plus your Wisdom modifier".
+CIRCLE_FORMS_BASE_AC = 13
 
-class CircleForms(Feature):
+
+class CircleForms(WildShapeBoost):
     def __init__(self):
         super().__init__(
             name="Circle Forms",
@@ -56,6 +65,22 @@ class CircleForms(Feature):
     def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
         # Wild Shape counts it when the form is taken.
         return []
+
+    def temp_hp(self, character: CharacterView) -> int:
+        druid_level = character.get_class_level(CharacterClass.DRUID)
+        return CIRCLE_FORMS_TEMP_HP_MULTIPLIER * druid_level
+
+    def temp_hp_formula(self) -> str:
+        return "+ 3 × Druid level (Circle Forms)"
+
+    def armor_class(self, character: CharacterView) -> int:
+        return CIRCLE_FORMS_BASE_AC + character.get_wisdom_modifier()
+
+    def armor_class_note(self) -> str:
+        return "13 + Wisdom modifier, Circle Forms"
+
+    def max_challenge_rating(self) -> str:
+        return "Druid level ÷ 3, rounded down (Circle Forms)"
 
 
 class CircleOfTheMoonSpells(Feature):

@@ -1,49 +1,82 @@
-from character_content.features.subclass_features.druid.druid_moon_features import (
-    CircleForms,
-)
+"""Wild Shape's forms as a druid wears them, and the rules a subclass can
+change about them.
+
+A subclass that makes the forms stronger (Circle of the Moon's Circle Forms)
+grants a WildShapeBoost. Wild Shape finds it on the character and asks it, so
+the Druid's own modules never name a subclass (a class's modules never import
+its subclasses: Notes/folder-structure-plan.md)."""
+
 from core.definitions import CharacterClass
+from model.content.feature import Feature
 from model.content.feature_text import StatBlock
 from model.creatures.combatants import CreatureForm, ExtendedCombatantData
 from model.view import CharacterView
 
-# Circle Forms: "Temporary Hit Points equal to three times your Druid level".
-CIRCLE_FORMS_TEMP_HP_MULTIPLIER = 3
+
+class WildShapeBoost(Feature):
+    """A feature that changes what Wild Shape's forms give: their Temporary
+    Hit Points, Armor Class and highest Challenge Rating. Each method says
+    the boosted rule; Wild Shape's own rule applies without one."""
+
+    def temp_hp(self, character: CharacterView) -> int:
+        """The Temporary Hit Points gained on assuming a form."""
+        raise NotImplementedError
+
+    def temp_hp_formula(self) -> str:
+        """temp_hp as a formula for the sheet ("+ 3 × Druid level ...")."""
+        raise NotImplementedError
+
+    def armor_class(self, character: CharacterView) -> int:
+        """The form's AC, used when it's higher than the Beast's own."""
+        raise NotImplementedError
+
+    def armor_class_note(self) -> str:
+        """Why the form has that AC, shown beside it."""
+        raise NotImplementedError
+
+    def max_challenge_rating(self) -> str:
+        """The highest Challenge Rating of a form, as a formula."""
+        raise NotImplementedError
+
+
+def _boost(character: CharacterView) -> WildShapeBoost | None:
+    boosts = character.get_features_by_type(WildShapeBoost)
+    return boosts[0] if boosts else None
 
 
 def wild_shape_temp_hp_formula(character: CharacterView) -> str:
-    """Temporary Hit Points gained on assuming a form (Circle of the Moon triples it)."""
-    if character.has_feature(CircleForms):
-        return "+ 3 × Druid level (Circle Forms)"
-    return "+ Druid level"
+    """Temporary Hit Points gained on assuming a form, as a formula."""
+    boost = _boost(character)
+    return boost.temp_hp_formula() if boost is not None else "+ Druid level"
 
 
 def wild_shape_temp_hp(character: CharacterView) -> int:
     """The Temporary Hit Points wild_shape_temp_hp_formula gives, as a number."""
-    druid_level = character.get_class_level(CharacterClass.DRUID)
-    if character.has_feature(CircleForms):
-        return CIRCLE_FORMS_TEMP_HP_MULTIPLIER * druid_level
-    return druid_level
+    boost = _boost(character)
+    if boost is not None:
+        return boost.temp_hp(character)
+    return character.get_class_level(CharacterClass.DRUID)
 
 
-def wild_shape_ac_override(character: CharacterView) -> int | None:
-    """Circle Forms AC (13 + WIS mod), used when higher than the Beast's AC."""
-    if not character.has_feature(CircleForms):
-        return None
-    wisdom_modifier = character.get_wisdom_modifier()
-    return 13 + wisdom_modifier
+def wild_shape_max_challenge_rating(character: CharacterView) -> str:
+    """The highest Challenge Rating of a form, as a formula."""
+    boost = _boost(character)
+    if boost is not None:
+        return boost.max_challenge_rating()
+    return "1/4, rising to 1/2 at Druid level 4 and 1 at Druid level 8"
 
 
 def wild_shape_form(
     monster_cls: CreatureForm,
     character: CharacterView,
 ) -> ExtendedCombatantData:
-    """The Beast's stat block as character wears it: with Circle Forms' AC
-    when that's higher."""
+    """The Beast's stat block as character wears it: with a boost's AC when
+    that's higher."""
     monster = monster_cls()
-    ac_override = wild_shape_ac_override(character)
-    if ac_override is not None and ac_override > monster.ac:
-        monster.ac = ac_override
-        monster.ac_note = "13 + Wisdom modifier, Circle Forms"
+    boost = _boost(character)
+    if boost is not None and boost.armor_class(character) > monster.ac:
+        monster.ac = boost.armor_class(character)
+        monster.ac_note = boost.armor_class_note()
     return monster
 
 

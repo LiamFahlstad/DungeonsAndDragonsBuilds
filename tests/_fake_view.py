@@ -7,12 +7,14 @@ It answers what the parts read (scores, levels, proficiency bonus, base
 speed, the Shield). Everything else a CharacterView offers raises, so a part
 that starts reading it fails loudly instead of getting a made-up answer."""
 
-from typing import NoReturn, Optional
+from typing import NoReturn, Optional, TypeVar
 
 from core.definitions import Ability, ArmorType, CharacterClass, Skill
 from core.rules import ability_modifier
 from core.weapons import WeaponDamageRolls, WeaponTraits
 from model.class_levels import ClassLevels
+
+T = TypeVar("T")
 
 
 def _not_answered(member: str) -> NoReturn:
@@ -108,6 +110,9 @@ class FakeView:
 
     def has_feature(self, feature_type: type) -> bool:
         _not_answered("has_feature")
+
+    def get_features_by_type(self, feature_type: type[T]) -> list[T]:
+        _not_answered("get_features_by_type")
 
     def is_proficient_with_weapon(self, weapon: WeaponTraits) -> bool:
         _not_answered("is_proficient_with_weapon")

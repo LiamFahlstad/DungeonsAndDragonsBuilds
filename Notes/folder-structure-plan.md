@@ -619,7 +619,10 @@ of commits, against this plan.
 - [ ] Step 2. Make every import point down
   - [x] 2.1 Content describes a creature, the sheet draws it (2026-12-20)
   - [x] 2.2 `feature_label` moves to `model/feature_labels.py` (2026-12-20)
+  - [x] 2.5 Level progressions leave `utils/` (2026-12-20)
   - [x] 2.6 `building/` names no build folder (2026-12-20)
+  - [x] 2.7 The monster effect draft CLI leaves the simulator (2026-12-20)
+  - [x] 2.8 The Druid stops naming the Circle of the Moon (2026-12-20)
 - [ ] Step 3. `rules/` and `utils/`
 - [ ] Step 4. `combat_effects/`
 - [ ] Step 5. `engine/`
@@ -722,3 +725,15 @@ out (Step 0).
    output folder used it, so `get_output_folder(character, example=...)`
    takes it from `run_character_creator.py`, which knows it loaded the
    examples.
+5. **Steps 2.5, 2.7 and 2.8 as built** (2026-12-20).
+   - 2.5: `compress_level_progression` was all of `utils/string_utils.py`, so
+     the module is gone; the target layout's `utils/` has no `string_utils.py`.
+   - 2.7: the CLI is `python -m combat.tools.draft_monster_effects`; HOWTO.md
+     and the `monster-stat-blocks` skill name it.
+   - 2.8: `wild_shape_forms.py` defines `WildShapeBoost`, a Feature base whose
+     methods give a form's Temporary Hit Points, AC and highest Challenge
+     Rating; Circle Forms is one and holds the Moon's numbers. Wild Shape
+     finds it with `CharacterView.get_features_by_type` (new on the view;
+     `Character` had it, its TypeVar is no longer bound to `Feature` so it
+     satisfies the Protocol). The Druid's modules import nothing from a
+     subclass; the sheets are byte-identical.
