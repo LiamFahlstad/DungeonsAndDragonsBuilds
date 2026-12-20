@@ -11,7 +11,7 @@ trackers, with a numbered box per creature for each condition and use.
 For the short stat-block table that wild shapes and companions show on a
 character sheet, use CreatureStatBlocks.format_creature_stat_block instead."""
 
-import html
+from html import escape
 import io
 import re
 from dataclasses import dataclass
@@ -319,7 +319,7 @@ def monster_sheet_html(creatures: SheetCreatures) -> str:
     )
     return (
         "<!DOCTYPE html>\n<html>\n<head>\n<meta charset='utf-8'>\n"
-        f"<title>{html.escape(creatures.title)}</title>\n{style}\n</head>\n"
+        f"<title>{escape(creatures.title)}</title>\n{style}\n</head>\n"
         f"<body>\n{body}</body>\n</html>\n"
     )
 
@@ -333,12 +333,12 @@ def _title_html(creatures: SheetCreatures) -> str:
     if creatures.base_name != monster.combatant_type:
         subtitle = f"{monster.combatant_type}: {subtitle}"
     parts = [
-        f"<h1>{html.escape(creatures.title)}</h1>\n",
-        f"<p class='monster-subtitle'>{html.escape(subtitle)}</p>\n",
+        f"<h1>{escape(creatures.title)}</h1>\n",
+        f"<p class='monster-subtitle'>{escape(subtitle)}</p>\n",
     ]
     if monster.description:
         parts.append(
-            f"<p class='monster-description'>{html.escape(monster.description)}</p>\n"
+            f"<p class='monster-description'>{escape(monster.description)}</p>\n"
         )
     return "".join(parts)
 
@@ -375,7 +375,7 @@ def _overview_tiles_html(creatures: SheetCreatures) -> str:
     else:
         tiles.append(Html.hp_tile_html("HP", str(monster.hp)))
     tiles += [
-        Html.stat_tile_html("AC", str(monster.ac), sub=html.escape(monster.ac_note)),
+        Html.stat_tile_html("AC", str(monster.ac), sub=escape(monster.ac_note)),
         Html.stat_tile_html(
             "Initiative", f"{initiative:+}", sub=f"Score {initiative_score(initiative)}"
         ),
@@ -468,7 +468,7 @@ def _roster_html(creatures: SheetCreatures) -> str:
     header = "".join(f"<th>{label}</th>" for label, _ in columns)
     cells = "".join(f"<td>{cell}</td>" for _, cell in columns)
     rows = "".join(
-        f"<tr><td class='roster-name'>{html.escape(name)}</td>{cells}"
+        f"<tr><td class='roster-name'>{escape(name)}</td>{cells}"
         "<td class='roster-notes'></td></tr>\n"
         for name in creatures.names
     )
@@ -499,7 +499,7 @@ def _casts_spells(monster: ExtendedCombatantData) -> bool:
 def _details_html(monster: ExtendedCombatantData) -> str:
     chips = "".join(
         "<span class='overview-detail'>"
-        f"<span class='od-label'>{label}</span>{html.escape(value)}</span>\n"
+        f"<span class='od-label'>{label}</span>{escape(value)}</span>\n"
         for label, value in _details(monster)
         if value
     )
@@ -610,7 +610,7 @@ def _spell_slots_html(creatures: SheetCreatures) -> str:
     parts = ["<h2>Spell Slots</h2>\n"]
     for name in creatures.names:
         if creatures.is_group:
-            parts.append(f"<p class='roster-name'>{html.escape(name)}</p>\n")
+            parts.append(f"<p class='roster-name'>{escape(name)}</p>\n")
         table = io.StringIO()
         Html.write_slot_table(slots, table, "Regained on: Long Rest")
         parts.append(table.getvalue())
@@ -694,7 +694,7 @@ def _ability_html(ability: MonsterAbility, count: int) -> str:
     """The ability as a stat block writes it, its name running into its
     text, with boxes under it to mark a recharge or a daily use spent (a
     set per creature when the sheet tracks `count` of them)."""
-    text = description_to_html(html.escape(ability.description, quote=False))
+    text = description_to_html(escape(ability.description, quote=False))
     return (
         "<div class='monster-ability'>\n"
         f"<span class='monster-ability-name'>{_ability_name_html(ability)}.</span>\n"
@@ -707,10 +707,10 @@ def _ability_html(ability: MonsterAbility, count: int) -> str:
 def _ability_name_html(ability: MonsterAbility) -> str:
     """Its name, and for a species trait its label: "Darkvision (Dwarf
     Trait)"."""
-    name = html.escape(ability.name)
+    name = escape(ability.name)
     if not isinstance(ability, SpeciesTrait):
         return name
-    label = html.escape(ability.label)
+    label = escape(ability.label)
     return f"{name} <span class='monster-ability-origin'>({label})</span>"
 
 

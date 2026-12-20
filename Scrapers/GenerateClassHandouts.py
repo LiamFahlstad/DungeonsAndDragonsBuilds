@@ -1397,9 +1397,9 @@ def collect_features(module_path: str, stat_block: Character) -> list[tuple[int,
 
         override_key = (module_path, cls.__name__)
         if override_key in MANUAL_FEATURE_HTML:
-            html = MANUAL_FEATURE_HTML[override_key]
-            match = re.search(r"Level\s+(\d+)", html)
-            entries.append((int(match.group(1)) if match else 999, html))
+            card_html = MANUAL_FEATURE_HTML[override_key]
+            match = re.search(r"Level\s+(\d+)", card_html)
+            entries.append((int(match.group(1)) if match else 999, card_html))
             continue
 
         try:
@@ -1420,9 +1420,9 @@ def render_feature_card(feature: Feature, stat_block: Character) -> str:
     try:
         buf = io.StringIO()
         write_feature_card(feature, stat_block, buf)
-        html = buf.getvalue()
-        if html:
-            return html
+        card_html = buf.getvalue()
+        if card_html:
+            return card_html
     except Exception as exc:
         print(f"    [render-fail] {feature.name}: {exc}")
 
@@ -1536,7 +1536,7 @@ def build_class_page(info: ClassInfo) -> str:
         f"CharacterContent.Features.ClassFeatures.{info.name}.{info.name}Features"
     )
     class_features = collect_features(class_module, stat_block)
-    class_feature_html = "\n".join(html for _, html in class_features)
+    class_feature_html = "\n".join(card_html for _, card_html in class_features)
 
     subclass_html_parts = []
     toc_parts = []
@@ -1558,7 +1558,7 @@ def build_class_page(info: ClassInfo) -> str:
 
         sub_module = f"CharacterContent.Features.SubClassFeatures.{info.name}.{sub.py_stem}Features"
         sub_features = collect_features(sub_module, stat_block)
-        sub_feature_html = "\n".join(html for _, html in sub_features)
+        sub_feature_html = "\n".join(card_html for _, card_html in sub_features)
 
         sub_summary = SUBCLASS_SUMMARIES.get(sub.py_stem)
         if sub_summary is None:
@@ -1596,7 +1596,7 @@ def build_class_page(info: ClassInfo) -> str:
             sub_flavor = parse_subclass_flavor(sub)
             sub_module = f"CharacterContent.Features.SubClassFeatures2014.{info.name}.{sub.py_stem}Features"
             sub_features = collect_features(sub_module, stat_block)
-            sub_feature_html = "\n".join(html for _, html in sub_features)
+            sub_feature_html = "\n".join(card_html for _, card_html in sub_features)
 
             sub_summary = SUBCLASS_SUMMARIES_2014.get(sub.py_stem)
             if sub_summary is None:
@@ -1668,9 +1668,9 @@ def main():
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     print("Generating class handouts...")
     for info in CLASSES:
-        html = build_class_page(info)
+        page_html = build_class_page(info)
         out_path = OUTPUT_DIR / f"{info.name.lower()}.html"
-        out_path.write_text(html, encoding="utf-8")
+        out_path.write_text(page_html, encoding="utf-8")
 
     (OUTPUT_DIR / "index.html").write_text(build_index_page(), encoding="utf-8")
     print(f"Done. Open {OUTPUT_DIR / 'index.html'}")

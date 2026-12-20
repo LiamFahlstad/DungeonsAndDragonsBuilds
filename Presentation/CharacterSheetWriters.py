@@ -1,4 +1,4 @@
-import html
+from html import escape
 import pathlib
 import unicodedata
 from typing import Collection, Optional, Sequence, TextIO
@@ -228,7 +228,7 @@ class HtmlCharacterSheetWriter:
         """
         file.write("<h2>Overview</h2>\n")
         for warning in character.warnings:
-            file.write(f"<p class='sheet-warning'>⚠ {html.escape(warning)}</p>\n")
+            file.write(f"<p class='sheet-warning'>⚠ {escape(warning)}</p>\n")
         file.write("<div class='overview-section'>\n")
 
         ac = character.calculate_armor_class()
