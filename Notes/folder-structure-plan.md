@@ -616,7 +616,7 @@ of commits, against this plan.
 ## Status
 
 - [x] Step 0. Agree the target (2026-12-20: the user, "Do Notes\folder-structure-plan.md")
-- [ ] Step 1. Teach the rename tool to move, merge and split
+- [x] Step 1. Teach the rename tool to move, merge and split (2026-12-20)
 - [x] Step 2. Make every import point down (2026-12-20)
   - [x] 2.1 Content describes a creature, the sheet draws it (2026-12-20)
   - [x] 2.2 `feature_label` moves to `model/feature_labels.py` (2026-12-20)
@@ -757,3 +757,18 @@ out (Step 0).
    `test_layering.py` has these as layers. One allowlist entry is left:
    the campaign registry (`encounters/campaigns.py`) imports the campaigns,
    which import the encounters' definitions; Step 8 moves it.
+8. **Step 1 as built** (2026-12-20). The moves live in a script of their own,
+   `move_modules.py`, beside `rename_modules.py` (whose pure helpers it
+   imports): renaming in place and moving across the tree work from
+   different maps, and one 2,000-line script would break the guidelines'
+   small modules. Its map, `folder_structure_map.json`, has one entry per
+   step, each written in the paths of the tree as that step finds it, since
+   every step moves what the next one names. So instead of one dry run of the
+   whole map, each step is dry-run (`apply --step S --dry-run --diff`) and
+   its report read right before it's applied; the cycle check compares that
+   step's new tree with the one before it. Tests:
+   `tests/tooling/test_move_modules.py` (a move with absolute, relative,
+   module-by-name and text references; a folder with untracked logs; a merge;
+   a name two merged modules define; moved names with their imports and a
+   module's `Module.Name` uses; a module emptied by its moves; a new cycle;
+   the dry run).
