@@ -1,7 +1,7 @@
 """Encounters: a campaign's encounters.py (combat/encounters/config.py), the
 logs prepared from it (combat/fight/encounter_log.py, combat/tools/
 prepare_encounters.py), and the combat window playing them
-(combat/combat_ui_qt/encounters_mixin.py, rests_mixin.py): Load Encounter,
+(combat/ui/encounters_mixin.py, rests_mixin.py): Load Encounter,
 Continue / Restart, End Encounter, the party between encounters and its
 between-encounters log, rests, and how the encounter logs and the player log
 (combat/logs/player_log.py) split the work."""
@@ -31,9 +31,9 @@ from builds.characters.y2024_paladin_devotion_edmund import (
 )
 from combat.encounters.campaign import Campaign
 from combat.encounters.basic_stat_blocks import Pirate
-from combat.combat_ui_qt import CombatAppQt
-from combat.combat_ui_qt.encounters_mixin import CONTINUE, RESTART
-from combat.combat_ui_qt.rest import apply_long_rest
+from combat.ui import CombatAppQt
+from combat.ui.encounters_mixin import CONTINUE, RESTART
+from combat.ui.rest import apply_long_rest
 from combat.encounters.config import (
     CampaignSpec,
     CombatantSpec,
@@ -42,7 +42,8 @@ from combat.encounters.config import (
     resolve_players,
     validate,
 )
-from combat.definitions import Action, ActionCost
+from combat.logged_actions import Action
+from combat.turns import ActionCost
 from combat.fight.encounter_log import (
     ENDED_KEY,
     UNDONE_SESSIONS_KEY,

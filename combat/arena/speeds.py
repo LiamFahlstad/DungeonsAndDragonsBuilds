@@ -24,8 +24,8 @@ from __future__ import annotations
 
 from enum import StrEnum
 
-from combat.effects.modifiers import has_condition, modifiers_on
-from combat.effects.stats_in_use import speed_in_use
+from combat.lasting_effects.modifiers import has_condition, modifiers_on
+from combat.lasting_effects.stats_in_use import speed_in_use
 from rules.conditions import Condition
 from rules.dice import Die, Dice
 from combat_effects.modifiers import Movement

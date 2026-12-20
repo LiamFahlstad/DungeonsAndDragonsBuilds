@@ -24,11 +24,11 @@ from builds.characters.y2024_cleric_light_gabriel_greybeard import (
 from builds.characters.y2024_paladin_devotion_edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
-from combat.combat_ui_qt.steps import run_step
+from combat.ui.steps import run_step
 from combat.fight.repeat_saves import roll_repeat
 from combat.encounters.basic_stat_blocks import Tiger
 from combat.fight.saves import CustomEffect
-from combat.effects.active_effects import repeat_saves
+from combat.lasting_effects.active_effects import repeat_saves
 from tests._combat_ui import make_ui, open_dialog
 
 

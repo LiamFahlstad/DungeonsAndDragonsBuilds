@@ -15,7 +15,7 @@ from combat.arena.geometry import Cell
 from combat.arena.grapples import GRAPPLER_KEY
 from combat.arena.lasting import ACTIVE_SPELLS_KEY, AREA_KEY, AreaName, area_record
 from combat.arena.movement import MOVED_KEY
-from combat.definitions import Phase
+from combat.turns import Phase
 from combat.fight.asker import ScriptedAsker
 from combat.fight.fight import Fight
 from combat.fight.logger import RecordingLogger

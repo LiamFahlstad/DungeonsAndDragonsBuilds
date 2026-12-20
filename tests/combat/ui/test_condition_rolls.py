@@ -1,5 +1,5 @@
 """The rules conditions counting in the rolls the combat UI makes (plan step
-3.2, combat/effects): attack rolls against and by a combatant with a
+3.2, combat/lasting_effects): attack rolls against and by a combatant with a
 condition, the hit and the log that say so, and the reminders the Custom
 dialog shows for rolls made at the table. Expected values come from the Rules
 Glossary's Blinded, Paralyzed, Poisoned, Prone and Restrained entries, and

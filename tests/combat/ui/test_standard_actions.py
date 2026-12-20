@@ -37,7 +37,7 @@ from combat.encounters.basic_stat_blocks import Tiger
 from combat.fight.picker.effect_options import STANDARD_ACTIONS, effect_options
 from combat.fight.picker.feature_rows import feature_options
 from combat.fight.saves import OptionKind
-from combat.effects.roll_plans import attack_plan, save_plan
+from combat.lasting_effects.roll_plans import attack_plan, save_plan
 from combat.fight.new_combatant import combatant_from_character
 from combat.fight.encounter_log import TURN_PREFIX
 from combat.logs.player_log import is_round_key
@@ -60,7 +60,7 @@ from rules.abilities import Ability
 from rules.damage import DamageType
 from combat_effects.triggers import TriggerEvent
 from tests._combat_ui import make_ui, open_dialog
-from combat.effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
+from combat.lasting_effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
 
 
 @pytest.fixture(autouse=True)

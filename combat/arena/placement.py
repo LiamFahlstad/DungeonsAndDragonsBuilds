@@ -20,7 +20,7 @@ from combat.arena.arena import (
 )
 from combat.arena.geometry import Cell
 from combat.arena.movement import can_share_space, movement_rules
-from combat.effects.sides import on_party_side, owner_name
+from combat.lasting_effects.sides import on_party_side, owner_name
 
 
 def fits_at(

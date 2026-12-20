@@ -1,6 +1,6 @@
 """The saves a creature repeats to end a condition on itself, Qt-free
 (Notes/combat-effects-plan/, step 9.10, saves at other times): its record's
-repeat_save (combat/effects/active_effects.py), rolled at the end of each of
+repeat_save (combat/lasting_effects/active_effects.py), rolled at the end of each of
 its turns, and also as it takes damage when the record says "on_damage"
 (Tasha's Hideous Laughter, with Advantage then). A record with "on_fail" is
 saved against once, at the end of the target's next turn, and failing it
@@ -12,7 +12,7 @@ The window's ConditionsMixin rolls a monster's end-of-turn saves through
 roll_repeat, and DamageMixin the saves damage asks for; a player's are
 reminders, rolled at the table."""
 
-from combat.effects.active_effects import (
+from combat.lasting_effects.active_effects import (
     ActiveEffect,
     RepeatSaveRecord,
     drop_repeat_save,

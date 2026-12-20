@@ -13,10 +13,10 @@ can't be told and is said to the GM with the gate's `when` (plan principle
 
 from dataclasses import dataclass
 
-from combat.effects.always_on import SaveAgainst, features_of
-from combat.effects.modifiers import has_condition
-from combat.effects.sides import on_party_side
-from combat.effects.stats_in_use import size_in_use
+from combat.lasting_effects.always_on import SaveAgainst, features_of
+from combat.lasting_effects.modifiers import has_condition
+from combat.lasting_effects.sides import on_party_side
+from combat.lasting_effects.stats_in_use import size_in_use
 from combat_effects.gates import (
     CombatGates,
     CreatureType,

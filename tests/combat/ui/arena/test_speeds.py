@@ -12,7 +12,7 @@ from combat.arena.movement import MOVED_KEY
 from combat.arena.arena import POSITION_KEY, distance_ft
 from combat.arena.geometry import Cell
 from combat.arena.speeds import ALTITUDE_KEY, MODE_KEY, SpeedMode, speeds
-from combat.combat_ui_qt.arena_view import token_rows
+from combat.ui.arena_view import token_rows
 from combat.fight.picker.effect_options import effect_options
 from combat.encounters.basic_stat_blocks import Pirate
 from combat.fight.encounter_log import TURN_PREFIX

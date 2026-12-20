@@ -15,7 +15,7 @@ python .claude/skills/code-smells/smells.py list --kind getattr-probe --grep "au
 python .claude/skills/code-smells/smells.py show CS-004
 python .claude/skills/code-smells/smells.py add --kind two-shapes \
     --title "Condition is an enum or its text in the badge log" \
-    --area combat-simulator --where "combat/combat_ui_qt/conditions_mixin.py:210" --by code-reviewer \
+    --area combat-simulator --where "combat/ui/conditions_mixin.py:210" --by code-reviewer \
     --details "The smell, why it's fragile (what change breaks it, and how quietly), the fix."
 python .claude/skills/code-smells/smells.py update CS-004 --status in-progress --by combat-simulator
 python .claude/skills/code-smells/smells.py update CS-004 --status fixed --commit 03bcecb0 --by combat-simulator

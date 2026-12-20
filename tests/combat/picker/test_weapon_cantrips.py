@@ -38,8 +38,8 @@ from content.spells.spell_classes.cantrips import (
     GreenFlameBlade,
     TrueStrike,
 )
-from combat.effects.active_effects import find_effect
-from combat.effects.firings import TriggerChoice
+from combat.lasting_effects.active_effects import find_effect
+from combat.lasting_effects.firings import TriggerChoice
 from combat.fight.attack_rolls import parse_attack_roll
 from combat.fight.picker.pick_ranges import pick_attack_range
 from combat.fight.picker.spell_rows import spell_options

@@ -19,9 +19,9 @@ from collections.abc import Callable, Iterable
 
 import attr
 
-from combat.effects.always_on import features_of
-from combat.effects.modifiers import AURAS_KEY, has_condition
-from combat.effects.sides import on_party_side
+from combat.lasting_effects.always_on import features_of
+from combat.lasting_effects.modifiers import AURAS_KEY, has_condition
+from combat.lasting_effects.sides import on_party_side
 from rules.conditions import Condition
 from combat_effects.modifiers import (
     AMOUNT_MODIFIERS,

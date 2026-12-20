@@ -1,7 +1,7 @@
 """The rules conditions as data: what each does, sentence by sentence, in the
 CombatModifiers vocabulary, from the 2024 Rules Glossary
 (SourceTexts/RulesGlossary/Conditions/). The combat simulator reads the rolls,
-AC and damage from it (combat/effects/); the rest is Notes."""
+AC and damage from it (combat/lasting_effects/); the rest is Notes."""
 
 from rules.abilities import Ability
 from rules.conditions import Condition
@@ -157,7 +157,7 @@ def rules_condition(name: str) -> Condition | None:
     """The rules condition a condition's name is: its own name, or one that
     starts with it and a space ("Restrained by vines"). None for a badge.
     The one reading of a name for both the model (CombatCondition) and the
-    combat simulator (combat/effects/modifiers.py)."""
+    combat simulator (combat/lasting_effects/modifiers.py)."""
     for condition in Condition:
         if name == condition.value or name.startswith(f"{condition.value} "):
             return condition

@@ -679,7 +679,7 @@ Protection are always-on traits (§7).
 ## 7. Always-on traits the rolls don't count
 
 Save and attack rolls take their modifiers from rules conditions, cover and
-badges only (`modifiers_on`, [combat/effects/modifiers.py:181](../combat/effects/modifiers.py#L181)).
+badges only (`modifiers_on`, [combat/lasting_effects/modifiers.py:181](../combat/lasting_effects/modifiers.py#L181)).
 A feature has no always-on equivalent of a badge's modifiers: `Feature` has
 `combat_effects`, `adjust_combat_effect` and `movement` only
 ([engine/features/feature.py:399-430](../engine/features/feature.py#L399-L430)).
@@ -687,7 +687,7 @@ Monster traits are the same: the structured `MagicResistance`, `PackTactics`,
 `Regeneration`, `SunlightSensitivity`, `Rampage`, `NimbleEscape`,
 `TinySwarm`, `SiegeMonster` and `Illumination` classes exist in
 `engine/creatures/monster_abilities.py`, but no file in `combat/fight`,
-`combat/effects`, `combat/combat_ui_qt` or `combat/arena` reads them (Flyby and
+`combat/lasting_effects`, `combat/ui` or `combat/arena` reads them (Flyby and
 Pounce are read by name).
 
 | Rank | Trait | What isn't counted | Where it appears |
@@ -777,7 +777,7 @@ save-rolling traits; DI-061 is Mira's 6 abilities.
 ## 9. Items
 
 No item class in `content/items` has `combat_effects`, and nothing in
-`combat/fight`, `combat/combat_ui_qt` or `combat/PlayerCombatant.py` reads a
+`combat/fight`, `combat/ui` or `combat/PlayerCombatant.py` reads a
 character's items other than its weapons.
 
 | Rank | Items | What's missing | Kind |

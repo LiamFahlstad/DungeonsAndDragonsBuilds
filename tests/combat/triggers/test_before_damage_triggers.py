@@ -32,9 +32,9 @@ from builds.characters.y2024_monk_elements_krag_stormfist import (
 )
 from content.classes.ranger.subclasses.ranger_hunter import SuperiorHuntersDefense
 from content.spells.spell_classes.level1 import AbsorbElements
-from combat.effects.damage_firings import coming_damage_firings
-from combat.effects.firings import TriggerChoice, TriggerMode
-from combat.effects.outcomes import ComingDamage
+from combat.lasting_effects.damage_firings import coming_damage_firings
+from combat.lasting_effects.firings import TriggerChoice, TriggerMode
+from combat.lasting_effects.outcomes import ComingDamage
 from combat.fight.picker.trigger_rows import triggered_rows
 from content.monsters.cr_2.monsters import Ogre
 from rules.damage import DamageType

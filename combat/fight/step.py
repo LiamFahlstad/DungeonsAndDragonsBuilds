@@ -6,14 +6,14 @@ The rules change the fight and log as they go. What only the window can do
 (redraw a card, set the status line, save the fight state, bring the turn
 column and the players' screen up to date) they put in the StepResult
 instead, and the window does it once, when the operation is over
-(combat/combat_ui_qt/steps.py's run_step)."""
+(combat/ui/steps.py's run_step)."""
 
 from dataclasses import dataclass, field
 from typing import Any
 
 from combat.arena.lasting import AreaName
-from combat.definitions import ActionCost
-from combat.effects.firings import OpportunityAttack
+from combat.turns import ActionCost
+from combat.lasting_effects.firings import OpportunityAttack
 from combat_effects.area import AreaTiming
 
 from .asker import Asker

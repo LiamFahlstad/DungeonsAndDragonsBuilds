@@ -42,8 +42,8 @@ from combat.fight.saves import (
     with_extra_damage,
     OptionKind,
 )
-from combat.effects.active_effects import find_effect, give_modifiers, note_origin
-from combat.effects.hits import ExtraDamage, HitPlan, hit_extras, hit_plan
+from combat.lasting_effects.active_effects import find_effect, give_modifiers, note_origin, ForSeconds
+from combat.lasting_effects.hits import ExtraDamage, HitPlan, hit_extras, hit_plan
 from combat.fight.encounter_log import PUBLIC_KEY
 from rules.abilities import Ability
 from rules.damage import DamageType
@@ -56,7 +56,6 @@ from combat_effects.modifiers import (
     modifier_to_dict,
 )
 from tests._combat_ui import make_ui, open_dialog
-from combat.effects.active_effects import ForSeconds
 
 MARK = ExtraDamageFrom("1d6", DamageType.FORCE)
 FAVOR = ExtraDamageOnHit("1d4", DamageType.RADIANT, AttackKind.WEAPON)

@@ -18,7 +18,7 @@ from combat.arena.arena import (
     position,
 )
 from combat.arena.geometry import Cell
-from combat.definitions import ActionCost
+from combat.turns import ActionCost
 from rules.weapons import WeaponProperty
 
 # Rules Glossary, Reach: 5 feet, 10 with a Reach weapon.

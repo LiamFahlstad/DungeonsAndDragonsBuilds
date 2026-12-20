@@ -115,7 +115,7 @@ verification passes per step unless asked.
 
 What the code already gives, found while writing this:
 
-- **The window** ([window_mixin.py](../combat/combat_ui_qt/window_mixin.py),
+- **The window** ([window_mixin.py](../combat/ui/window_mixin.py),
   `_build_window`, whose `_build_frame` lays it out since the refactor
   plan's step 4) is a row of three parts: the cards' scroll area
   (`self._scroll_area`), the turn column, and the control panel. Only the
@@ -125,7 +125,7 @@ What the code already gives, found while writing this:
   `_select_target_character(char, ctrl, shift)`. A token calls the same two,
   so Ctrl/Shift targeting and every button in the control panel work on the
   map with no changes.
-- **Undo** ([undo.py](../combat/combat_ui_qt/undo.py)) copies every key of a
+- **Undo** ([undo.py](../combat/ui/undo.py)) copies every key of a
   combatant dict that doesn't start with `_`. A position kept on the
   combatant (`char["position"]`) is undone with everything else, as long as
   moving is an `@undoable` method.
@@ -138,9 +138,9 @@ What the code already gives, found while writing this:
 - **Refreshing**: `_refresh_cards` and `_refresh_views` run after anything
   changes. The arena refreshes from the same places.
 - **What the map reads, live**: `size_in_use(char)` and `speed_in_use(char,
-  stored)` in [modifiers.py](../combat/effects/modifiers.py) (an Enlarged
+  stored)` in [modifiers.py](../combat/lasting_effects/modifiers.py) (an Enlarged
   Ogre takes up Huge space, Haste doubles the reach shown), and
-  `on_party_side(char)` in [triggers.py](../combat/effects/triggers.py) for
+  `on_party_side(char)` in [triggers.py](../combat/lasting_effects/triggers.py) for
   the token's colour and starting edge. An encounter's own allies
   (`EncounterSpec.allies`) count since step 9 (DI-092). A walking speed is `speed_ground_ft` on a monster and
   `speed` on a player (as `_speeds_text` in `dialogs_mixin.py` reads them);
@@ -158,7 +158,7 @@ What the code already gives, found while writing this:
   fall `combat/fight/falling.py` (R34) and a grappler's name on a
   Grappled creature `combat/fight/conditions.py` (R23). `combat/arena/`
   is unchanged. Until that plan is done, a step here that edits
-  `combat/combat_ui_qt/` or `combat/fight/` checks its Status first: two
+  `combat/ui/` or `combat/fight/` checks its Status first: two
   changes never edit one file at once.
 - **The conditions' Speed 0** (DI-084, fixed in step 2): Grappled,
   Restrained, Paralyzed, Petrified and Unconscious give `Speed(set_to=0)`
@@ -168,8 +168,8 @@ What the code already gives, found while writing this:
 ## Design
 
 Two layers, kept apart: the rules of the grid, with no Qt, under a new
-`combat/arena/` package, and the Qt view under `combat/combat_ui_qt/`. All the
-counting is testable without a window, as with `combat/effects/`.
+`combat/arena/` package, and the Qt view under `combat/ui/`. All the
+counting is testable without a window, as with `combat/lasting_effects/`.
 
 ### Grid shape and distance rule are two different things
 
@@ -272,7 +272,7 @@ positions back from the saved fight state.
 ### The view
 
 ```text
-combat/combat_ui_qt/arena_view.py         ArenaView(QGraphicsView): draws, no rules
+combat/ui/arena_view.py         ArenaView(QGraphicsView): draws, no rules
   the cells, from shape.polygon         a light grid; coordinates on the edges; the whole map
                                         fits the view until the GM zooms (R4)
   a token per placed combatant          a circle (a square covering its footprint when Large+)
@@ -293,7 +293,7 @@ combat/combat_ui_qt/arena_view.py         ArenaView(QGraphicsView): draws, no ru
   zoom with Ctrl+wheel, pan by dragging empty space
   token_rows(chars, settings, turn, source, targets) -> [TokenRow]
                                         the rows, from the combatant dicts (Decision 6)
-combat/combat_ui_qt/arena_mixin.py        ArenaMixin: the glue
+combat/ui/arena_mixin.py        ArenaMixin: the glue
   _build_view_stack(cards)              the stack, and the view wired to _select_character /
                                         _select_target_character by name
   _build_view_toggle()                  the turn column's Arena / Cards button
@@ -453,7 +453,7 @@ on plain dicts.
 ### Step 8: docs
 
 **G** and the arena's mouse controls in
-[KEYBOARD_SHORTCUTS.md](../combat/combat_ui_qt/KEYBOARD_SHORTCUTS.md) (a row in
+[KEYBOARD_SHORTCUTS.md](../combat/ui/KEYBOARD_SHORTCUTS.md) (a row in
 the table and an "On the battle map" section), the view in HOWTO.md (a
 paragraph and the shortcut table). CHEATSHEET.md is left as it is (R8).
 
@@ -638,7 +638,7 @@ only reminded of them; now each can be made.
 - A walk that reminds of Opportunity Attacks (not Disengaged; with Flyby
   the GM judges whether it flew) puts a turn-column button per enemy that
   can react: "Tiger: Opportunity Attack on Kivi (Reaction)"
-  (`OpportunityAttack` in combat/effects/triggers.py, kept with the hit
+  (`OpportunityAttack` in combat/lasting_effects/triggers.py, kept with the hit
   prompts in `_hit_prompts`, so it goes as the next turn starts). One per
   attacker and mover, however often it walks out.
 - The button opens Use / Cast with the enemy as the source, the mover as
@@ -695,7 +695,7 @@ roll against you has Advantage if the attacker is within 5 feet of you.
 Otherwise, that attack roll has Disadvantage." Paralyzed and Unconscious:
 a hit is a Critical Hit if the attacker is within 5 feet. Today these are
 `when` notes ("not counted", `hit_notes` and `_uncounted` in
-combat/effects/modifiers.py).
+combat/lasting_effects/modifiers.py).
 
 - When the attacker and the target are both on the map, `distance_ft`
   settles the `when`: the modifier counts (or doesn't), and the note says
@@ -705,7 +705,7 @@ combat/effects/modifiers.py).
   now.
 
 *Built (R16):* the window passes the distance in (`_attacker_distance_ft`,
-damage_mixin.py) and combat/effects stays Qt-free: `attack_plan(...,
+damage_mixin.py) and combat/lasting_effects stays Qt-free: `attack_plan(...,
 distance_ft=)`, `hit_notes(target, distance_ft)` and `makes_critical_hit`
 (modifiers.py). `settled_by_distance` reads a `when` that asks only how far
 the attacker is ("the attacker is within N feet of it", "... farther than N
@@ -1283,7 +1283,7 @@ else reduces an enemy within 10 feet of you to 0 Hit Points". The one other
 to something that isn't on the map. No turn trigger (AtTurnStart,
 AtTurnEnd) has one.
 
-*Built (R25):* combat/effects/triggers.py: `settle_when(when, feet)` reads
+*Built (R25):* combat/lasting_effects/triggers.py: `settle_when(when, feet)` reads
 a `when` ending in "within N feet (of you)" (Decision 47): farther, it
 doesn't fire; within, what's before the distance is all that's asked
 ("you can see it", said with the distance: "if you can see it (25 ft.
@@ -1331,7 +1331,7 @@ Faerie Fire ("can't benefit from the Invisible condition, and attack rolls
 against it have Advantage if the attacker can see it"). The Invisibility
 spell already gave the condition; DI-068 was the GM's visibility list.
 
-*Built (R26):* `combat/effects/sight.py`'s `Seen` (can: True, False or
+*Built (R26):* `combat/lasting_effects/sight.py`'s `Seen` (can: True, False or
 None; why; obscured) and `Sight` (each of an attack's two). The Qt-free
 `combat/arena/senses.py`: `sees(viewer, other, chars, settings)` by the
 rules above (Decisions 50, 53), `sense_ranges` (a stat block's senses
@@ -1341,13 +1341,13 @@ combat_effects/modifiers.py: `Vision(darkvision_ft, blindsight_ft,
 truesight_ft, sees_invisible, outlined)`, given by the Darkvision spell's
 new effect, See Invisibility's badge and Faerie Fire's (with its
 `AttacksAgainst(Advantage, when="the attacker can see it")`, which was a
-note). combat/effects/modifiers.py: `held_conditions` reads the Invisible
+note). combat/lasting_effects/modifiers.py: `held_conditions` reads the Invisible
 visibility state as the condition (DI-068); `attack_plan(..., sight=)`
 settles the `when`s that ask who sees whom and counts Heavily Obscured as
 Blinded's (Decision 51). combat/arena/ranges.py: `RangeCheck.sight`
 (`attack_sight`), so every attack row and roll that reads the map's range
 gets it; an enemy within 5 feet that doesn't see a ranged attacker imposes
-nothing and says why. combat/effects/triggers.py: `sees_of`, beside
+nothing and says why. combat/lasting_effects/triggers.py: `sees_of`, beside
 `distance_of`, settles "you can see it" (Decision 52). The window:
 `_sees` and `_sees_of` (DamageMixin, None before the map is in use), the
 target label's "Pirate can't see it: Darkness at B1" or "sees it by

@@ -44,10 +44,10 @@ from combat.fight.picker.effect_options import effect_options
 from combat.fight.picker.trigger_rows import triggered_rows
 from combat.fight.monster_actions import parse_action
 from combat.fight.saves import CustomEffect
-from combat.effects.firings import TriggerChoice, TriggerMode
-from combat.effects.hits import reduced_damage
-from combat.effects.outcomes import AttackOutcome, DamageOutcome, still_hits
-from combat.effects.triggers import hit_by_firings, outcome_firings, reaction_lack
+from combat.lasting_effects.firings import TriggerChoice, TriggerMode
+from combat.lasting_effects.hits import reduced_damage
+from combat.lasting_effects.outcomes import AttackOutcome, DamageOutcome, still_hits
+from combat.lasting_effects.triggers import hit_by_firings, outcome_firings, reaction_lack
 from rules.damage import DamageType
 from rules.dice import Dice
 from combat_effects.combat_effect import CombatEffect

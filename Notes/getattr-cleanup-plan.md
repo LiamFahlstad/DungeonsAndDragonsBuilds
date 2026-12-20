@@ -100,7 +100,7 @@ No new types. Only annotations and plain reads.
 
 - **1.1 Feature hooks.** `Feature` already declares `combat_modifiers`,
   `attacks_per_attack_action`, `aura` and `gives_actions`. Annotate
-  `features_of()` ([always_on.py:58](../combat/effects/always_on.py)) to
+  `features_of()` ([always_on.py:58](../combat/lasting_effects/always_on.py)) to
   return `list[Feature]`. Then `attack_action._attacks`, `give_back_actions`,
   `auras.aura_modifiers` and `always_on_modifiers` call the members directly,
   and the `lambda _: ()` fallback goes. If `"_feature_objects"` can hold
@@ -241,7 +241,7 @@ checks.
   keeps its dict path for the scraped JSON record, but only there: it's
   authoring code.
 - **4.4 Check the other paths a combatant dict takes.** Undo
-  ([undo.py](../combat/combat_ui_qt/undo.py)) copies every key that doesn't
+  ([undo.py](../combat/ui/undo.py)) copies every key that doesn't
   start with `_`. The player view and public log may send abilities as JSON.
   Summons and party allies build combatants too. Go through the 55
   `isinstance(x, dict)` sites: each one is either gone after 4.3 or written

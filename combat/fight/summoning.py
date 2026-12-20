@@ -1,7 +1,7 @@
 """A player's summons in the combat simulator: the creatures a player's
 features create or summon (Feature.summons: a Reanimated Companion, a Drake
 Companion), as combatant dicts. The UI side is
-combat/combat_ui_qt/summons_mixin.py.
+combat/ui/summons_mixin.py.
 
 A summon is made when it's summoned (create), not before: its card is built
 from its SummonSpec with the choice made for it (a drake's Draconic Essence),
@@ -34,9 +34,9 @@ out (is_out). Nothing here imports Qt.
 from dataclasses import dataclass, field
 from typing import NotRequired, TypedDict, TypeGuard
 
-from combat.definitions import Action
-from combat.effects.active_effects import carried_past_the_fight
-from combat.effects.sides import SUMMON_OF_KEY, owner_name
+from combat.logged_actions import Action
+from combat.lasting_effects.active_effects import carried_past_the_fight
+from combat.lasting_effects.sides import SUMMON_OF_KEY, owner_name
 from combat.logs.combatant_origin import FROM_KEY, DefinitionKind
 from combat.fight.new_combatant import combatant_from_stat_block
 from combat.logs.player_log import round_events

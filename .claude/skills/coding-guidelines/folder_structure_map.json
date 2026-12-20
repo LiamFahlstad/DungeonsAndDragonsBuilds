@@ -603,6 +603,44 @@
         "combat/campaigns/time_loop_pr/CombatLogs/BetweenEncounters": "campaigns/time_loop_pr/combat_logs/between_encounters"
       },
       "names": {}
+    },
+    "8b": {
+      "moves": {
+        "combat/effects": "combat/lasting_effects",
+        "combat/combat_ui_qt": "combat/ui"
+      },
+      "names": {
+        "combat/definitions.py": {
+          "Phase": "combat/turns.py",
+          "ActionCost": "combat/turns.py",
+          "Action": "combat/logged_actions.py",
+          "CombatStatus": "combat/statuses.py",
+          "tracked_condition_names": "combat/statuses.py",
+          "ConditionRule": "combat/statuses.py"
+        }
+      }
+    },
+    "8c": {
+      "moves": {
+        "combat/tools/create_player_statistics_report.py": "tools/create_player_statistics_report.py",
+        "combat/tools/draft_monster_effects.py": "tools/monsters/draft_monster_effects.py",
+        "combat/tools/generate_monster_cr_compare.py": "tools/monsters/generate_monster_cr_compare.py",
+        "combat/tools/generate_monster_cr_distributions.py": "tools/monsters/generate_monster_cr_distributions.py",
+        "combat/tools/generate_monsters.py": "tools/monsters/generate_monsters.py",
+        "combat/tools/monster_cr_compare.html": "tools/monsters/monster_cr_compare.html",
+        "combat/tools/monster_cr_compare.py": "tools/monsters/monster_cr_compare.py",
+        "combat/tools/monster_cr_distributions.html": "tools/monsters/monster_cr_distributions.html",
+        "combat/tools/monster_cr_distributions_template.html": "tools/monsters/monster_cr_distributions_template.html",
+        "combat/tools/monster_credit_cost_report.html": "tools/monsters/monster_credit_cost_report.html",
+        "combat/tools/monster_enum_format.py": "tools/monsters/monster_enum_format.py",
+        "combat/tools/monster_score.py": "tools/monsters/monster_score.py",
+        "combat/tools/monster_stats.py": "tools/monsters/monster_stats.py",
+        "combat/tools/monster_stats_report.html": "tools/monsters/monster_stats_report.html",
+        "combat/tools/player_statistics_report.html": "tools/player_statistics_report.html",
+        "combat/tools/prepare_encounters.py": "tools/prepare_encounters.py",
+        "combat/tools/scrape_monsters.py": "tools/monsters/scrape_monsters.py"
+      },
+      "names": {}
     }
   },
   "done": [
@@ -619,6 +657,7 @@
     "6e",
     "6f",
     "7",
-    "8a"
+    "8a",
+    "8b"
   ]
 }

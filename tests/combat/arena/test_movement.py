@@ -23,7 +23,7 @@ from combat.arena.walking import move_cost, reachable
 from combat.arena.movement import movement_rules, stand_up_ft
 from combat.arena.geometry import Cell
 from combat.arena.terrain import Ground, Spot
-from combat.effects.active_effects import give_modifiers
+from combat.lasting_effects.active_effects import give_modifiers
 from rules.abilities import Ability
 from rules.creatures import CreatureSize
 from combat_effects.standard_action import StandardAction

@@ -30,7 +30,7 @@ from combat.fight.monster_actions import (
     JOINED,
     picker_names,
 )
-from combat.effects.active_effects import UntilTurn
+from combat.lasting_effects.active_effects import UntilTurn
 from combat.fight.saves import CONDITION_JOINER
 from rules.abilities import Ability
 from rules.conditions import Condition

@@ -78,9 +78,9 @@ TEXT_READERS: dict[tuple[str, str], str] = {
     ("combat/fight/amounts.py", "_TERM"): "input",
     ("combat/fight/amounts.py", "_parse_terms"): "input",
     ("combat/fight/attack_rolls.py", "_NATURAL"): "input",
-    ("combat/combat_ui_qt/use_cast/form.py", "_NATURAL_ROLL"): "input",
-    ("combat/combat_ui_qt/use_cast/form.py", "_WHOLE_NUMBER"): "input",
-    ("combat/combat_ui_qt/use_cast/form.py", "DICELESS"): "input",
+    ("combat/ui/use_cast/form.py", "_NATURAL_ROLL"): "input",
+    ("combat/ui/use_cast/form.py", "_WHOLE_NUMBER"): "input",
+    ("combat/ui/use_cast/form.py", "DICELESS"): "input",
     ("combat/fight/saves.py", "_DICE"): "input",
     # Dice text, made a Dice once where it enters: content as written, a
     # log, what the GM types (Notes/dice-object-plan.md).
@@ -88,10 +88,10 @@ TEXT_READERS: dict[tuple[str, str], str] = {
     ("rules/dice.py", "Dice.parse"): "input",
     # A new build's file name, from the character name the user types.
     ("character_creator/build_spec.py", "default_file_name"): "input",
-    ("combat/combat_ui_qt/trigger_prompt.py", "TriggerPrompt.choice"): "input",
+    ("combat/ui/trigger_prompt.py", "TriggerPrompt.choice"): "input",
     # Our own log and display strings
-    ("combat/combat_ui_qt/arena_view.py", "token_label"): "log",
-    ("combat/combat_ui_qt/player_view.py", "_scaled_style"): "log",
+    ("combat/ui/arena_view.py", "token_label"): "log",
+    ("combat/ui/player_view.py", "_scaled_style"): "log",
     ("combat/fight/public_log.py", "_ATTACK"): "log",
     ("combat/fight/public_log.py", "_event_lines"): "log",
     # An ability's name without its "(Recharge 5-6)", for its row's name.

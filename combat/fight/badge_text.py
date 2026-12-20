@@ -2,7 +2,7 @@
 (Notes/combat-ui-refactor-plan.md, step 5.4, R44): a spell's card, a
 feature's, and the colors of their badges. The cards view draws them, and
 what gives a badge (effects_given.py, Cast Spell, Enable Feature) stores
-them on the combatant (combat/effects/active_effects.py's describe)."""
+them on the combatant (combat/lasting_effects/active_effects.py's describe)."""
 
 from engine.features.feature_labels import feature_label
 from presentation.creature_stat_blocks import feature_description
@@ -49,7 +49,7 @@ def spell_badge_color(spell) -> str:
 def feature_uses_text(char: dict, feature, sb) -> str:
     """'<remaining>/<max>' for a limited-use feature, or 'None' for a
     passive/unlimited one. Remaining is tracked in char['feature_uses_used'],
-    keyed by feature name, and reset by a long/short rest (see combat/combat_ui_qt/rest.py).
+    keyed by feature name, and reset by a long/short rest (see combat/ui/rest.py).
     """
     if feature.uses is None:
         return "None"

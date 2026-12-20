@@ -29,7 +29,7 @@ from combat.arena.terrain import OBJECT_PRESETS, Ground, Light  # noqa: E402
 FILES: dict[str, set[str] | None] = {
     "combat/arena/terrain.py": None,
     "combat/arena/maps.py": None,
-    "combat/combat_ui_qt/map_painter.py": None,
+    "combat/ui/map_painter.py": None,
     "combat/arena/arena.py": {
         "ArenaSettings",
         "standable",
@@ -44,8 +44,8 @@ FILES: dict[str, set[str] | None] = {
     "combat/arena/walking.py": {"reachable"},
     "combat/arena/placement.py": {"fits_at"},
     "combat/arena/geometry.py": {"between", "edges", "with_height"},
-    "combat/combat_ui_qt/arena_view.py": {"draw_terrain", "_draw_object", "show_rows"},
-    "combat/combat_ui_qt/arena_mixin.py": {
+    "combat/ui/arena_view.py": {"draw_terrain", "_draw_object", "show_rows"},
+    "combat/ui/arena_mixin.py": {
         "_place_on_arena",
         "_distance_note",
         "_arena_distance",
@@ -54,9 +54,9 @@ FILES: dict[str, set[str] | None] = {
         "obscured_text",
     },
     "combat/fight/moves.py": {"relocate", "hazards_under"},
-    "combat/combat_ui_qt/logging_mixin.py": {"_load_log_from_path"},
-    "combat/combat_ui_qt/undo.py": {"UndoPoint", "capture", "restore", "changed_since"},
-    "combat/combat_ui_qt/window_mixin.py": None,  # filtered by --grep only
+    "combat/ui/logging_mixin.py": {"_load_log_from_path"},
+    "combat/ui/undo.py": {"UndoPoint", "capture", "restore", "changed_since"},
+    "combat/ui/window_mixin.py": None,  # filtered by --grep only
     "tests/combat/arena/test_terrain.py": None,
     "tests/combat/ui/arena/test_map_painter.py": None,
 }

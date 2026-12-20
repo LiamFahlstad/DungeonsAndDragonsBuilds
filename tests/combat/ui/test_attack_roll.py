@@ -7,7 +7,7 @@ import pytest
 from PyQt6.QtWidgets import QApplication, QDialog, QMessageBox
 
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
-from combat.combat_ui_qt import CombatAppQt
+from combat.ui import CombatAppQt
 from combat.fight.attack_rolls import AttackRoll, parse_attack_roll
 from combat.fight.monster_actions import MonsterAction
 from combat.fight.encounter_log import prepare_log, scenario_log_path

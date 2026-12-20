@@ -46,8 +46,8 @@ from combat.arena.grapples import GRAPPLER_KEY
 from combat.arena.lasting import ACTIVE_SPELLS_KEY
 from combat.arena.movement import DASHES_KEY, MOVED_KEY
 from combat.arena.speeds import ALTITUDE_KEY, MODE_KEY
-from combat.definitions import Action
-from combat.effects.active_effects import KEY as ACTIVE_EFFECTS_KEY
+from combat.logged_actions import Action
+from combat.lasting_effects.active_effects import KEY as ACTIVE_EFFECTS_KEY
 from combat.logs.combatant_origin import FROM_KEY, START_KEY, DefinitionKind
 from combat.logs.files import read_json, write_json
 from combat.encounters.scenario import CombatScenario
@@ -72,7 +72,7 @@ TURN_KEY = "turn"
 # What a fight in progress keeps on each player, by name: players aren't in
 # "combatants", and replaying their log doesn't bring these back. Logs from
 # before active_effects kept its parts in keys of their own
-# (combat/effects/active_effects.py's OLD_KEYS, read by upgrade_old_keys).
+# (combat/lasting_effects/active_effects.py's OLD_KEYS, read by upgrade_old_keys).
 PLAYER_FIGHT_STATE_KEY = "player_fight_state"
 PLAYER_FIGHT_KEYS = (
     ACTIVE_SPELLS_KEY,

@@ -24,9 +24,9 @@ from builds.examples.y2024_rogue_phantom_wraith_grimscar import (
 from content.classes.monk import monk_features
 from content.classes.rogue import rogue_features
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
-from combat.effects.always_on import always_on_modifiers
-from combat.effects.firings import TriggerChoice
-from combat.effects.modifiers import held_conditions
+from combat.lasting_effects.always_on import always_on_modifiers
+from combat.lasting_effects.firings import TriggerChoice
+from combat.lasting_effects.modifiers import held_conditions
 from combat.fight.attacks import Reduction, apply_reduction
 from combat.fight.monster_actions import start_of_turn_traits
 from combat.fight.saves import CustomEffect, evades

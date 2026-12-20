@@ -15,7 +15,7 @@ from builds.examples.y2024_monk_elements_kaida_emberfist import (
 )
 from combat.fight.picker.effect_options import effect_options
 from combat.fight.resources import feature_lack
-from combat.definitions import Action
+from combat.logged_actions import Action
 from content.monsters.cr_2.monsters import Ogre
 from rules.abilities import Ability
 from rules.damage import DamageType

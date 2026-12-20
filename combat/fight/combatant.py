@@ -11,7 +11,7 @@ How the keys work:
 
 - A key starting with "_" is fixed for the fight (the Character, feature
   objects, ...). Undo doesn't copy it and the encounter log doesn't save it
-  (combat/combat_ui_qt/undo.py). Every other key is undone.
+  (combat/ui/undo.py). Every other key is undone.
 - A stat block's values (enums, abilities, damage entries) are as it
   builds them, in a reopened fight too: that is built again from the code,
   not read from the log. What the log keeps of a fight is plain JSON.
@@ -172,7 +172,7 @@ FightState = TypedDict(
         "hidden_from_players": bool,
         # Battle statistics (combat/fight/stats.py).
         "stats": dict,
-        # Lasting effects (combat/effects/active_effects.py, ActiveEffect).
+        # Lasting effects (combat/lasting_effects/active_effects.py, ActiveEffect).
         "active_effects": list,
         # Spells running from this caster (combat/arena/lasting.py).
         "active_spells": list,

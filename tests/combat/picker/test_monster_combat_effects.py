@@ -58,7 +58,7 @@ from engine.creatures.monster_abilities import (
     Regeneration,
     SavingThrowEffect,
 )
-from combat.effects.active_effects import UntilTurn
+from combat.lasting_effects.active_effects import UntilTurn
 
 STUTTER = CombatEffect(
     roll=EffectRoll.SAVE,

@@ -29,8 +29,8 @@ from combat.fight.picker.effect_options import effect_options
 from combat.fight.picker.trigger_rows import triggered_rows
 from combat.fight.monster_actions import parse_action
 from combat.fight.saves import CustomEffect
-from combat.effects.firings import TriggerChoice, TriggerMode
-from combat.effects.triggers import attack_roll_firings
+from combat.lasting_effects.firings import TriggerChoice, TriggerMode
+from combat.lasting_effects.triggers import attack_roll_firings
 from combat.fight.monster_effect_text import read_effects
 from content.monsters.cr_2.monsters import Ogre
 from combat_effects.combat_effect import CombatEffect

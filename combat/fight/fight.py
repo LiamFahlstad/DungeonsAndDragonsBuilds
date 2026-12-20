@@ -29,10 +29,10 @@ from combat.arena.ranges import (
     check_attack_range,
 )
 from combat.arena.senses import sees
-from combat.definitions import Phase
-from combat.effects.ability_scores import ability_modifier_of
-from combat.effects.hits import makes_critical_hit
-from combat.effects.sight import UNKNOWN, Seen
+from combat.turns import Phase
+from combat.lasting_effects.ability_scores import ability_modifier_of
+from combat.lasting_effects.hits import makes_critical_hit
+from combat.lasting_effects.sight import UNKNOWN, Seen
 from combat.fight.summoning import place_after_owners
 
 from .auras import aura_modifiers, pack_tactics, with_auras

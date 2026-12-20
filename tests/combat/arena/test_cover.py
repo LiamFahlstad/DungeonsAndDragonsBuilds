@@ -30,12 +30,12 @@ from combat.arena.lasting import area_record, record_origin
 from combat.arena.terrain import Ground, MapObject, Spot
 from combat.fight.picker.effect_text import read_effect_text
 from combat.fight.picker.spell_rows import spell_named
-from combat.effects.armor_class import armor_class
-from combat.effects.roll_plans import RollBonus, save_plan
+from combat.lasting_effects.armor_class import armor_class
+from combat.lasting_effects.roll_plans import RollBonus, save_plan
 from rules.abilities import Ability
 from rules.creatures import CreatureSize
 from rules.dice import Dice
-from combat.effects.roll_modes import NEUTRAL
+from combat.lasting_effects.roll_modes import NEUTRAL
 from combat_effects.area import AreaCover
 
 BARREL = Spot(thing=MapObject("Barrel", blocks=True, cover=AreaCover.HALF))

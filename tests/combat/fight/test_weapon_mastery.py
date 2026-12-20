@@ -63,12 +63,12 @@ from combat.fight.picked import picked_effect as _picked_effect
 from combat.fight.monster_actions import parse_action
 from combat.fight.picker.effect_options import ATTACKS, effect_options
 from combat.fight.picker.trigger_rows import triggered_rows
-from combat.effects.active_effects import find_effect
-from combat.effects.firings import TriggerChoice, TriggerMode
-from combat.effects.outcomes import AttackOutcome
-from combat.effects.roll_plans import attack_plan, used_up_by_attack
-from combat.effects.stats_in_use import speed_in_use
-from combat.effects.triggers import outcome_firings
+from combat.lasting_effects.active_effects import find_effect
+from combat.lasting_effects.firings import TriggerChoice, TriggerMode
+from combat.lasting_effects.outcomes import AttackOutcome
+from combat.lasting_effects.roll_plans import attack_plan, used_up_by_attack
+from combat.lasting_effects.stats_in_use import speed_in_use
+from combat.lasting_effects.triggers import outcome_firings
 from content.monsters.cr_2.monsters import Ogre
 from content.monsters.cr_5.monsters import HillGiant
 from rules.abilities import Ability
@@ -100,7 +100,7 @@ from engine.items.weapon_mastery_effects import (
     mastery_note,
 )
 from tests._combat_ui import make_ui
-from combat.effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
+from combat.lasting_effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
 
 # ---------------------------------------------------------------------------
 # As data

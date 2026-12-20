@@ -8,9 +8,10 @@ from functools import cache
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-from combat.combat_ui_qt import CombatAppQt
+from combat.ui import CombatAppQt
 from combat.fight.stats import compute_player_log_stats, player_log_history
-from combat.definitions import Action, ActionCost
+from combat.logged_actions import Action
+from combat.turns import ActionCost
 from combat.encounters.config import resolve_players
 from combat.fight.encounter_log import prepare_log, scenario_log_path
 from content.monsters.cr_1.monsters import Tiger

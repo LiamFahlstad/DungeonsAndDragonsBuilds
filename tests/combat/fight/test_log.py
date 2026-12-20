@@ -6,7 +6,8 @@ Bloodied kept in step silently, Rules Glossary: Bloodied)."""
 
 from content.spells.spell_factory import SpellFactory
 from combat.arena.arena import ArenaSettings
-from combat.definitions import Action, Phase
+from combat.logged_actions import Action
+from combat.turns import Phase
 from combat.fight.encounter_log import (
     ARENA_KEY,
     ORDER_KEY,

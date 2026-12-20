@@ -36,8 +36,8 @@ from combat.arena.pushes import push_destination, push_order, too_big
 from combat.arena.reach import opportunity_attackers, reactive_strikers
 from combat.arena.speeds import SpeedMode, mode_of, speed_of_mode
 from combat.arena.walking import move_cost, walk_path
-from combat.effects.firings import OpportunityAttack
-from combat.effects.modifiers import has_condition
+from combat.lasting_effects.firings import OpportunityAttack
+from combat.lasting_effects.modifiers import has_condition
 from rules.conditions import Condition
 from utils.wording import and_list
 from combat_effects.area import AreaTiming

@@ -37,7 +37,7 @@ with Session("ashelm_church") as s:              # Session(..., native=True, ans
 print(s.report())                                # every finding with its step (and stack)
 ```
 
-- `s.ui` is the `CombatAppQt`; `s.window` its main window (shown, offscreen by default). Call its methods as the buttons do: `_start_combat`, `_advance_turn`, `_apply_damage`, `_apply_heal`, `_add_condition_to(char, name)`, `_remove_condition_from`, `_undo_last`, `_card_menu(char)`, `_show_custom_condition_dialog(pick)`, `_end_encounter`. Find others with `grep -n "def _" combat/combat_ui_qt/*.py`; `state.py` lists the attributes and stubs every mixin shares.
+- `s.ui` is the `CombatAppQt`; `s.window` its main window (shown, offscreen by default). Call its methods as the buttons do: `_start_combat`, `_advance_turn`, `_apply_damage`, `_apply_heal`, `_add_condition_to(char, name)`, `_remove_condition_from`, `_undo_last`, `_card_menu(char)`, `_show_custom_condition_dialog(pick)`, `_end_encounter`. Find others with `grep -n "def _" combat/ui/*.py`; `state.py` lists the attributes and stubs every mixin shares.
 - **Modals never block.** `QDialog.exec` shows the dialog, paints it, runs `s.on_dialog(dlg)` if a probe set one (`use_cast` and `picks` do), then closes it. `QMenu.exec` pops each menu and submenu up. A `QMessageBox.question` gets `answer` ("yes" by default: "Out of spell slots, cast anyway?"); the others get Ok. Each is recorded as `[dialog]`.
 - **What a finding is.** `report()` lists `[qt]`, `[warning]`, `[exception]`, `[invariant]`, `[undo]` and `[replay]` as problems, and `[dialog]` / `[status]` (what the GM was shown) as information. A status message can still be the bug: "Nothing applied" after a valid pick is one.
 - `s.run(label, fn, ...)` records an exception instead of raising it: in the real app `CombatAppQt.run` installs `sys.excepthook` so a click's exception is printed and shown in the status line instead of ending the app. An exception inside `with Session(...)` that the probe itself raised is recorded too, and the block ends.
@@ -55,7 +55,7 @@ HP is an int in 0..max_hp; temp HP ≥ 0; no condition twice; death saves 0..3; 
 
 1. **The rules.** Find the glossary terms an outcome turns on with `python .claude/skills/rules-glossary/glossary_terms.py <file>` (or read `SourceTexts/RulesGlossary/<Section>/<Entry>.md` directly) and compare clause by clause: Concentration (DC 10 or half the damage, max 30; Incapacitated ends it), conditions and what they do to other creatures' rolls, Temporary Hit Points (don't stack, are lost first), healing caps at the Hit Point maximum, 0 HP (Unconscious, death saves, a hit at 0 is a failed save, a critical two), Resistance after a save's halving, Bloodied. Quote the clause in the finding.
 2. **The content's own text.** A spell's or feature's `combat_effects()` (the `combat-effects` skill) and its description say what using it does. The picker fills the form from them; the outcome must match.
-3. **The code's own contract.** Docstrings in `combat/combat_ui_qt/` state intended behaviour ("Undoing it puts that state back and deletes exactly those lines"). Disagreeing with one is a finding; a house rule documented there isn't.
+3. **The code's own contract.** Docstrings in `combat/ui/` state intended behaviour ("Undoing it puts that state back and deletes exactly those lines"). Disagreeing with one is a finding; a house rule documented there isn't.
 
 ## Combinations worth trying
 

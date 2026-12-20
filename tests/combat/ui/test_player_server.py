@@ -1,4 +1,4 @@
-"""The player link (combat/combat_ui_qt/player_server.py): a real server on
+"""The player link (combat/ui/player_server.py): a real server on
 127.0.0.1, driven through the real window, polled the way the page polls it.
 What's expected of /state comes from the rules for what players may see, in
 tests/combat/ui/test_fast_play.py's words, not from the server's output."""
@@ -34,13 +34,8 @@ from PyQt6.QtWidgets import (
 )
 
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
-from combat.combat_ui_qt import (
-    CombatAppQt,
-    dialogs_mixin,
-    player_server,
-    turn_panel_mixin,
-)
-from combat.combat_ui_qt.player_server import (
+from combat.ui import CombatAppQt, dialogs_mixin, player_server, turn_panel_mixin
+from combat.ui.player_server import (
     PLAYER_PORT,
     PlayerFeed,
     PlayerServer,
@@ -48,7 +43,7 @@ from combat.combat_ui_qt.player_server import (
     lan_addresses,
     rank_addresses,
 )
-from combat.combat_ui_qt.player_view import (
+from combat.ui.player_view import (
     PlayerViewHealth,
     PlayerViewRow,
     PlayerViewWindow,
@@ -1957,8 +1952,8 @@ def test_a_tracking_parameter_on_the_link_changes_nothing(fight):
         "/requirements.txt",
         "/player_page.html",
         "/player_server.py",
-        "/Combat/CombatUIQt/player_view.py",
-        "/Combat/Campaigns/CurseOfTheLich/player_logs/main_party.json",
+        "/combat/ui/player_view.py",
+        "/campaigns/curse_of_the_lich/player_logs/main_party.json",
         "/index.html",
         "/state/",
         "/state.json",

@@ -12,7 +12,7 @@ use of your Wild Shape feature to awaken those spores, rather than
 transforming into a beast form, and you gain temporary hit points equal to
 4 times your Druid level." """
 
-from combat.definitions import Phase
+from combat.turns import Phase
 from combat.fight.asker import ScriptedAsker
 from combat.fight.picker.effect_options import effect_options
 from combat.fight.saves import EffectOption

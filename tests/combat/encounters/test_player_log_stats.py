@@ -8,13 +8,13 @@ import sys
 import pytest
 
 import campaigns as Scenarios
-from combat.combat_ui_qt.rest import apply_long_rest
+from combat.ui.rest import apply_long_rest
 from combat.fight.stats import (
     compute_player_log_stats,
     long_rest_archive_sessions,
     player_log_history,
 )
-from combat.definitions import Action
+from combat.logged_actions import Action
 from combat.tools import create_player_statistics_report as report
 from tests._combat_ui import make_ui
 

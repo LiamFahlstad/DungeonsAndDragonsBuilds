@@ -330,7 +330,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   badge's spell, as `AtTurnStart` does (R49).
 - **R162. Fired after the hit's damage, from the outcomes `_after_attack`
   already gets** (`badge_hit_firings(outcome, row_of)`, in
-  `combat/effects/triggers.py`), not from `_before_hit`'s `HIT_BY` pass:
+  `combat/lasting_effects/triggers.py`), not from `_before_hit`'s `HIT_BY` pass:
   it answers nothing about the hit, so it needs no modal question before
   the damage. `TurnPanelMixin._hit_firings` puts them beside
   `outcome_firings`' for both the per-hit AUTO pass (R156) and the end of
@@ -437,7 +437,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   character)` beside `movement()`, and `TRAIT_MODIFIERS` for stat-block
   traits by name, so the 61 generated Magic Resistances count as the 13
   structured ones do (generated `monsters.py` can't carry a field). Both
-  in a new Qt-free `combat/effects/always_on.py`, which `modifiers_on`
+  in a new Qt-free `combat/lasting_effects/always_on.py`, which `modifiers_on`
   reads beside the conditions, cover and badges. Instead of Q68's two
   gates, `D20Mode` got four fields: `against_spells`, `against_conditions`,
   `concentration` (saving throws only) and `unless_conditions` (Danger
@@ -461,7 +461,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   tooltip (now refreshed as the Condition box changes), and the card's
   Concentration check ("DC 10 CON (+3, Advantage)"). The long-file
   ratchet (`tests/codebase/test_combat_ui_structure.py`) shaped where the code
-  went: `save_plan` moved to a new `combat/effects/roll_plans.py` (the
+  went: `save_plan` moved to a new `combat/lasting_effects/roll_plans.py` (the
   refactor plan's 9a name for it; the attack plan is still in
   `modifiers.py`), the dialog's two save-row helpers became one
   `_save_row`, and the dialog's, repeat and reroll saves call

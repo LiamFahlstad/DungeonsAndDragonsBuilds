@@ -1,11 +1,11 @@
-"""The rows combat/effects/triggers.py asks about, as the picker builds them
+"""The rows combat/lasting_effects/triggers.py asks about, as the picker builds them
 (effect_options.triggered_rows): what one does, in a line for the pop-up,
 and which of a spell's castings is asked when a feature's row casts it free.
 Nothing here imports Qt."""
 
 from dataclasses import replace
 
-from combat.effects.firings import TriggerRow, Uses
+from combat.lasting_effects.firings import TriggerRow, Uses
 from combat_effects.combat_effect import CombatRegain
 from combat_effects.modifiers import ArmorClass, WhenHit
 from combat_effects.triggers import CombatTrigger, TriggerEvent
@@ -79,7 +79,7 @@ def badge_trigger_row(
 
 def triggered_rows(char: dict) -> list[TriggerRow]:
     """char's own picker rows that have a trigger (Hill's Tumble), for
-    combat/effects/triggers.py: from its stat-block actions and traits, its
+    combat/lasting_effects/triggers.py: from its stat-block actions and traits, its
     weapons, its own spells and its features with their extensions, never
     "All spells". Each is built as the picker builds it, for char as it is now
     (a Wild Shape form's actions, uses spent), so nothing is cached."""

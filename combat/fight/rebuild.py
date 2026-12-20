@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Callable
 
 import combat.encounters.party_allies as PartyAllies
-from combat.definitions import Action
+from combat.logged_actions import Action
 from combat.encounters.config import CombatantSpec
 from combat.logs.files import read_json
 from combat.fight.new_combatant import combatant_from_stat_block

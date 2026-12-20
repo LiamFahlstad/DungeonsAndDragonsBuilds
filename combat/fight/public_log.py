@@ -5,7 +5,8 @@ what they say, but it can't show more of the fight than they do."""
 
 import re
 
-from combat.definitions import Action, CombatStatus
+from combat.logged_actions import Action
+from combat.statuses import CombatStatus
 from combat.fight.encounter_log import PUBLIC_KEY, TURN_PREFIX
 from combat.logs.player_log import is_round_key
 

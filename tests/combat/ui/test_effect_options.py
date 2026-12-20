@@ -45,7 +45,7 @@ from rules.dice import Dice
 from rules.weapons import WeaponDamageRolls, WeaponDamageTypes
 from engine.features.extra_damage import ExtraDamage
 from tests._combat_ui import described
-from combat.effects.active_effects import UntilTurn
+from combat.lasting_effects.active_effects import UntilTurn
 
 # A monster whose Spellcasting says its numbers, as a reloaded fight has it.
 CASTER = {

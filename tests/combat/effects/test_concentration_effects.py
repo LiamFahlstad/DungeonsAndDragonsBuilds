@@ -16,20 +16,13 @@ from PyQt6.QtWidgets import QMessageBox
 
 from content.spells.spell_factory import SpellFactory
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
-from combat.effects.active_effects import (
-    SPELL,
-    describe,
-    find_effect,
-    held_by_concentration,
-    link_concentration,
-    unlink_concentration,
-)
-from combat.effects.modifiers import modifiers_on
-from combat.effects.roll_plans import RollBonus, save_plan
+from combat.lasting_effects.active_effects import SPELL, describe, find_effect, held_by_concentration, link_concentration, unlink_concentration
+from combat.lasting_effects.modifiers import modifiers_on
+from combat.lasting_effects.roll_plans import RollBonus, save_plan
 from rules.abilities import Ability
 from rules.dice import Die, Dice
 from tests._combat_ui import make_ui
-from combat.effects.roll_modes import NEUTRAL
+from combat.lasting_effects.roll_modes import NEUTRAL
 
 
 def _named(combatant, name: str):

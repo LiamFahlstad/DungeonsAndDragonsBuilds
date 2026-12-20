@@ -34,7 +34,7 @@ from combat_effects.combat_effect import (
     TurnEdge,
     TurnOf,
 )
-from combat.effects.active_effects import UntilTurn
+from combat.lasting_effects.active_effects import UntilTurn
 
 # A monster whose Spellcasting says its numbers.
 CASTER = {

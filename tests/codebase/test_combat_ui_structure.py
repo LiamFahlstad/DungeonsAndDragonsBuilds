@@ -11,7 +11,7 @@ Each rule starts from today's numbers, as test_layering.py does:
 - No module in combat/ imports a name it never uses, or imports one name
   twice at module level (Step 11a). There are none today, so there is no
   allowlist.
-- CombatWindowState (combat/combat_ui_qt/state.py) has at most
+- CombatWindowState (combat/ui/state.py) has at most
   MAX_WINDOW_STATE_STUBS methods: each is a call from one mixin into
   another, which the plan's steps 5 and 7 remove.
 - At most MAX_INLINE_STYLES setStyleSheet(...) calls outside styles.py:
@@ -37,7 +37,7 @@ pytestmark = pytest.mark.xdist_group("repo_scan")
 
 REPO = REPO_ROOT
 COMBAT = REPO / "combat"
-UI = COMBAT / "combat_ui_qt"
+UI = COMBAT / "ui"
 # Generated stat blocks and hand-run report scripts aren't the fight's code.
 SKIPPED = {"monsters", "tools", "__pycache__"}
 
@@ -45,8 +45,8 @@ MAX_FUNCTION_LINES = 150
 
 # "path::Qualified.name" -> the most lines it may have.
 LONG_FUNCTIONS = {
-    "combat/combat_ui_qt/conditions_mixin.py::ConditionsMixin._apply_effect_to_targets": 236,
-    "combat/combat_ui_qt/dialogs_mixin.py::DialogsMixin._show_statistics": 177,
+    "combat/ui/conditions_mixin.py::ConditionsMixin._apply_effect_to_targets": 236,
+    "combat/ui/dialogs_mixin.py::DialogsMixin._show_statistics": 177,
 }
 
 # 207 at step 0; +4 at step 3c, so the Use / Cast dialog (use_cast/dialog.py)
@@ -127,18 +127,18 @@ MAX_FILE_LINES = 1000  # Q6
 # Repo-relative path -> the most lines it may have, and what happens to it:
 # split in step 9a or 9b, or why it stays whole.
 LONG_FILES = {
-    "combat/combat_ui_qt/arena_mixin.py": (1660, "split in 9b, after step 7"),
-    "combat/combat_ui_qt/use_cast/dialog.py": (
+    "combat/ui/arena_mixin.py": (1660, "split in 9b, after step 7"),
+    "combat/ui/use_cast/dialog.py": (
         1908,
         "9b moves its text helpers to use_cast/texts.py; UseCastDialog"
         " stays whole (R12)",
     ),
-    "combat/combat_ui_qt/dialogs_mixin.py": (
+    "combat/ui/dialogs_mixin.py": (
         1380,
         "9b moves the More Info panel to dialogs/more_info.py",
     ),
     # +1 in the clean-code plan's Effects Step 1: three imports where one was.
-    "combat/combat_ui_qt/turn_panel_mixin.py": (1149, "split in 9b, after step 7"),
+    "combat/ui/turn_panel_mixin.py": (1149, "split in 9b, after step 7"),
 }
 
 
@@ -303,7 +303,7 @@ def test_inline_styles_do_not_grow():
 # The fight's Qt-free core (combat-ui-refactor-plan step 5): its folders
 # never import Qt or the window, so it runs and is tested without a
 # QApplication, and a second front end (the player link) can use it.
-QT_FREE = ("combat/fight", "combat/effects", "combat/arena")
+QT_FREE = ("combat/fight", "combat/lasting_effects", "combat/arena")
 
 
 def test_the_fight_core_imports_no_qt():
@@ -318,7 +318,7 @@ def test_the_fight_core_imports_no_qt():
                 elif isinstance(node, ast.ImportFrom) and node.level == 0:
                     names, line = [node.module or ""], node.lineno
                 for name in names:
-                    if name.startswith(("PyQt6", "combat.combat_ui_qt")):
+                    if name.startswith(("PyQt6", "combat.ui")):
                         where = path.relative_to(REPO).as_posix()
                         offenders.append(f"{where}:{line} {name}")
     assert not offenders, offenders
@@ -334,8 +334,10 @@ def _check_allowlist(found: set, allowlist: set, rule: str, fix: str) -> None:
     assert not stale, f"{rule}: these are gone now, take them off the list: {stale}"
 
 
-# combat/ holds packages and these two files: no file is loose in it.
-KEPT_IN_COMBAT = {"CHEATSHEET.md", "definitions.py"}
+# combat/ holds packages and the three modules of names every one of them
+# shares (the fight's phase and action costs, the logged actions, the
+# statuses): no other file is loose in it.
+KEPT_IN_COMBAT = {"turns.py", "logged_actions.py", "statuses.py"}
 LOOSE_IN_COMBAT: set[str] = set()
 
 

@@ -87,7 +87,7 @@ combatant's `hp` is its definition, its maximum; damage to it is replayed.)
 
 Besides the logging code (`combat/fight/log.py`, `combat/EncounterLogs.py`,
 `combat/PartyAllies.py`, `combat/Summons.py`, `combat/fight/summons.py`,
-`combat/fight/combatant.py`, the `combat/combat_ui_qt/` mixins), these belong to
+`combat/fight/combatant.py`, the `combat/ui/` mixins), these belong to
 the plan (the user, 2026-12-06):
 
 - **`engine/creatures/monster_abilities.py`**: holds the codec

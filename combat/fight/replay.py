@@ -4,8 +4,8 @@ fight's non-player combatants (combat/fight/rebuild.py) are brought to their
 state with. It imports nothing that reads or writes a log, so the modules
 that do can all use it."""
 
-from combat.definitions import Action
-from combat.effects.always_on import feature_named
+from combat.logged_actions import Action
+from combat.lasting_effects.always_on import feature_named
 from combat.fight.wild_shape import assume_form, leave_form
 
 from .picker.feature_rows import row_uses_most

@@ -35,9 +35,9 @@ from content.classes.barbarian.subclasses.barbarian_path_of_the_berserker import
     Retaliation,
 )
 from content.species import human
-from combat.effects.firings import TriggerChoice, TriggerMode
-from combat.effects.outcomes import AttackOutcome, DamageOutcome
-from combat.effects.triggers import outcome_firings
+from combat.lasting_effects.firings import TriggerChoice, TriggerMode
+from combat.lasting_effects.outcomes import AttackOutcome, DamageOutcome
+from combat.lasting_effects.triggers import outcome_firings
 from combat.fight.attack_rolls import parse_attack_roll
 from combat.fight.picker.effect_options import effect_options
 from combat.fight.picker.feature_rows import feature_options

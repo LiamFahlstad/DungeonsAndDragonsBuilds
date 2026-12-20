@@ -14,8 +14,9 @@ Each check returns what's missing as one line, "<resource>: <why>", or None
 when there's enough of it.
 """
 
-from combat.definitions import Action, ActionCost, Phase
-from combat.effects.always_on import feature_named
+from combat.logged_actions import Action
+from combat.turns import ActionCost, Phase
+from combat.lasting_effects.always_on import feature_named
 from combat_effects.modifiers import EndEvent
 from rules.numbers import ACTIONS_PER_TURN
 

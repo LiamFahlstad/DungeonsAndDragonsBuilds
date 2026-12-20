@@ -11,7 +11,7 @@ from combat.arena.speeds import (
     fall_reason,
     falling_dice,
 )
-from combat.definitions import Phase
+from combat.turns import Phase
 
 from .fight import Fight
 from .logger import Logger

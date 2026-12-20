@@ -13,8 +13,8 @@ turn's Action (Feature.gives_actions), so the next weapon row costs it and
 opens with every attack again.
 """
 
-from combat.definitions import ActionCost
-from combat.effects.always_on import features_of
+from combat.turns import ActionCost
+from combat.lasting_effects.always_on import features_of
 
 from .logger import Logger
 

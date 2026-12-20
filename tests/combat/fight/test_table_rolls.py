@@ -36,14 +36,14 @@ from builds.characters.y2024_paladin_devotion_edmund import (
 )
 from content.spells.spell_factory import SpellFactory
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
-from combat.combat_ui_qt import turn_panel_mixin as turn_panel
+from combat.ui import turn_panel_mixin as turn_panel
 from combat.fight.monster_actions import DamageRoll
 from combat.fight.saves import CustomEffect, roll_extra_damage
-from combat.combat_ui_qt.trigger_prompt import TriggerPrompt
-from combat.effects.active_effects import give_modifiers, note_origin, repeat_saves
-from combat.effects.firings import TriggerChoice
-from combat.effects.hits import hit_plan
-from combat.effects.stats_in_use import hit_point_maximum
+from combat.ui.trigger_prompt import TriggerPrompt
+from combat.lasting_effects.active_effects import give_modifiers, note_origin, repeat_saves
+from combat.lasting_effects.firings import TriggerChoice
+from combat.lasting_effects.hits import hit_plan
+from combat.lasting_effects.stats_in_use import hit_point_maximum
 from rules.abilities import Ability
 from rules.damage import DamageType
 from rules.dice import Dice

@@ -129,13 +129,13 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Area | Size | Signals /kloc | Overlap with the UI plan | State |
 |---|---|---|---|---|
 | `combat/arena/` | 13 files, ~3,600 lines | 44 | step 12 (names) only | **Done** (2026-12-09, R25): 17 files, 3,993 lines |
-| `combat/effects/` | 10 files, ~3,200 lines | 52 | step 9a (splits `modifiers.py`, `triggers.py`), step 12b (`Effects/` name, Q17) | **Done but Step 5** (2026-12-09, R13): 19 files, 3,527 lines, 46.8 signals /kloc; Step 5 waits for the UI plan's 5.4. Q8's request-side duration done 2026-12-15: `ForSeconds` / `UntilTurn` in `active_effects.py` |
+| `combat/lasting_effects/` | 10 files, ~3,200 lines | 52 | step 9a (splits `modifiers.py`, `triggers.py`), step 12b (`Effects/` name, Q17) | **Done but Step 5** (2026-12-09, R13): 19 files, 3,527 lines, 46.8 signals /kloc; Step 5 waits for the UI plan's 5.4. Q8's request-side duration done 2026-12-15: `ForSeconds` / `UntilTurn` in `active_effects.py` |
 | `combat/fight/` | 39 files, ~10,000 lines | 49 | step 5.4 is still moving code in | Not inventoried, but for its picker (next row) |
 | `combat/fight/`'s picker (`effect_options.py`, `weapon_rows.py`, `trigger_rows.py`, `row_notes.py`) | 4 files, 2,278 lines | in `Fight/`'s | none: 5.4 reads it, between slices | **Done** 2026-12-14 (R50-R54): now `combat/fight/picker/`, 13 modules |
 | `combat/` loose modules (`Summons.py`, `EncounterLogs.py`, `EncounterDifficulty.py`, `WildShape.py`, `Combatants.py`, `EncounterConfig.py`, `PlayerCombatant.py`, `PlayerLog.py`, `PartyAllies.py`, `Scenario*.py`, `Campaign.py`, `LogFiles.py`, `Definitions.py`) | 16 files, ~3,100 lines | 21 | step 10b moves them into packages: this area's Step 1 does it (R26) | **Done** (2026-12-13, R37): `Logs/`, `Encounters/`, `Data/` (14 files) and three `Fight/` modules, 3,037 lines |
 | `campaigns/` | 7 files, ~500 lines | 2 | step 10 touches its content | **Done** (2026-12-13, R48): 4 files, 499 lines (the three `campaign.py` gone) |
 | `combat/tools/` | 9 files, ~2,900 lines | 12 | step 11f, step 12 | **Done** (2026-12-13, R45): 10 files, 3,146 lines (`monster_stats.py` new) |
-| `combat/combat_ui_qt/` | 44 files, ~19,400 lines | 38 | steps 6, 7, 9b, 10d own its structure | Not inventoried; after the UI plan's step 7 |
+| `combat/ui/` | 44 files, ~19,400 lines | 38 | steps 6, 7, 9b, 10d own its structure | Not inventoried; after the UI plan's step 7 |
 | `content/monsters/` (hand-maintained files only: `monsters_homebrew.py`, the marked `monsters.py`) | content | not counted | none | Not inventoried; content, mostly out of scope |
 | `engine/creatures/monster_abilities/` | done | | none | Done: [monster-abilities-cleanup-plan.md](monster-abilities-cleanup-plan.md) |
 
@@ -208,9 +208,9 @@ into sub-areas when it is inventoried. The order is Decision 3's.
 | Picker | 8 | Docstrings say what and when | **Done** 2026-12-14 |
 | Picker | 9 | Close the area: full suite, review, smells | **Done** 2026-12-14 (R54) |
 
-## Area: combat/effects/
+## Area: combat/lasting_effects/
 
-**Files:** `combat/effects/` (10 modules, 3,186 lines: `modifiers.py` 1,089,
+**Files:** `combat/lasting_effects/` (10 modules, 3,186 lines: `modifiers.py` 1,089,
 `triggers.py` 1,141, `active_effects.py` 484, the rest under 200), and the
 importers of what moves (about 100 files across `combat/`, `tests/` and the
 skills' scripts). **Baseline commit:** `0d3be5bb`. **Claimed** 2026-12-08:
@@ -249,7 +249,7 @@ in them (it is on content: Phase 4.3, 9.10, 9.11).
   `test_strike_triggers`, `test_turn_triggers`, `test_extra_damage`,
   `test_table_rolls`, `test_auras`, `test_arena_cover`, `test_arena_ranges`,
   `test_picker_rows`, `test_layering`, `test_combat_ui_structure`.
-- *pyright:* `./typecheck.sh combat/effects`: 0 errors.
+- *pyright:* `./typecheck.sh combat/lasting_effects`: 0 errors.
 
 ### Findings
 
@@ -384,7 +384,7 @@ importers were rewritten; `damage_firings.py`'s relative import by hand.
   `counted_badge_modifiers` call it. `_armor_class_steps` reads the cover's
   bonus once.
 - `ability_modifier_of` moves down from `Fight/saves.py` to
-  `combat/effects/ability_scores.py`. `armor_class.py` and `saves.py` both
+  `combat/lasting_effects/ability_scores.py`. `armor_class.py` and `saves.py` both
   use it; the five UI importers import it from there (CS-059). Its rule
   (no `isinstance` guard; a missing score is 0) is the one kept, since
   every stored score is an `int`. Check that first in `combatant.py`.
@@ -419,7 +419,7 @@ area's and the related UI tests pass (1,897 in 46 files). pyright on
   assemble what the outcome and the row say. Adding an outcome becomes one
   class.
 - `HitFiring.outcome: TriggerOutcome`, required: every `HitFiring` is built
-  in `combat/effects/` (none elsewhere at `0d3be5bb`), each with its
+  in `combat/lasting_effects/` (none elsewhere at `0d3be5bb`), each with its
   outcome. The fallback texts for a missing outcome ("Damage would drop
   ..."), which only a missing outcome reached, go. If a test builds one
   without an outcome, it passes the outcome it means.
@@ -446,7 +446,7 @@ structure tests pass. pyright on `combat/` is clean (DI-149 was the
 - `PendingAttack` moves to `combat/fight/` beside `Step`, typed `rider:
   CustomEffect | None`, `step: Step | None`. Only the window uses it.
 - `TriggerRow` becomes generic in its option, `TriggerRow[Option]`.
-  `combat/effects` never reads `option`, and `Fight/` builds and reads
+  `combat/lasting_effects` never reads `option`, and `Fight/` builds and reads
   `TriggerRow[EffectOption]`, so the `isinstance(row.option, EffectOption)`
   readers go. *Rejected:* moving `EffectOption` down into `Effects/` (the
   picker's records don't belong under the rules); a Fight-side wrapper
@@ -465,7 +465,7 @@ on `combat/`.
 ### Step 6: One type for "holds, doesn't, or ask the GM"
 
 **Goal:** E13.
-- `combat/effects/judged.py`: `Judged(holds: bool, ask: str = "")`, frozen,
+- `combat/lasting_effects/judged.py`: `Judged(holds: bool, ask: str = "")`, frozen,
   with `RULED_OUT` and `HOLDS`, and `Judged(True, "the effect is magical")`
   for what the GM decides. `_gate_holds` and `_asked` return it; their
   readers test `.holds` and `.ask`. `_critical_hits_against` returns named
@@ -567,7 +567,7 @@ moves. History goes to the plans: step numbers, DI, R and Q ids.
 **Verify:** tests; the `agent-index` and skill scripts still find what they
 point at.
 **Status:** done (2026-12-09, R12). No step, phase, decision, DI, CS, R or
-Q id, plan principle or plan path is left in `combat/effects/`. 258 rule,
+Q id, plan principle or plan path is left in `combat/lasting_effects/`. 258 rule,
 agent-index, skill and effects tests pass, and the combat-effects check
 says OK.
 
@@ -1995,7 +1995,7 @@ Not in scope (and why):
 
 **Verify:** every moved definition's syntax tree is the old one but for
 the renames (a scratchpad script); the picker goldens; the 62 test files;
-pyright on `combat/fight` and `combat/combat_ui_qt`.
+pyright on `combat/fight` and `combat/ui`.
 **Status:** done 2026-12-13, as designed but for one move (R51).
 `combat/fight/picker/` has the twelve modules (2,473 lines; the longest
 `effect_text.py` 502, then `described.py` and `weapon_rows.py` 300).
@@ -2014,7 +2014,7 @@ public: `REPEATS_THE_SAVE`, `ANY_UPCAST`, `CANTRIP_STEP`,
 skill's script, which had `effect_options as eo`. All 138 moved
 definitions have the old syntax tree but for the renames. The picker
 goldens are unchanged; 1,897 tests pass; pyright is clean on
-`combat/fight`, `combat/combat_ui_qt` and the skill's script.
+`combat/fight`, `combat/ui` and the skill's script.
 
 ### Step 2: One rule, one place
 
@@ -2099,7 +2099,7 @@ Character | None`, checked against the layering test first;
 fields it passes on by name.
 
 **Verify:** goldens; the picker tests; pyright on `combat/fight` and
-`combat/combat_ui_qt`.
+`combat/ui`.
 **Status:** done 2026-12-14, with what the types found (R52). Every
 parameter and return in `picker/` has a type: `spell: Spell`, `feature`
 and `parent: Feature` (an item is a `Feature` too), `sheet: Character` or
@@ -2213,7 +2213,7 @@ Not in scope (and why): ...
    code and refactoring).
 2. **No feature or agent branches, no worktrees** (the user, 2026-11-10):
    every step lands in the main checkout and is pushed to origin main.
-3. **`combat/effects/` first, then `combat/arena/`** (Q2, settled by its
+3. **`combat/lasting_effects/` first, then `combat/arena/`** (Q2, settled by its
    own rule: main session, 2026-12-08, R1). Effects has the most signals per
    1,000 lines (52), 8 open code smells, and overlaps the UI plan only in
    its step 9a, which Effects' Steps 1 and 2 now do. Arena comes next
@@ -2262,7 +2262,7 @@ Not in scope (and why): ...
   kind of helper. *Suggestion:* a small `utils/wording.py` (`a_or_an`,
   `and_list`, `joined`): they are English, not combat, and three packages
   need them. `StatBlockText` imports `joined` from it. The alternative,
-  `combat/effects/wording.py` (Effects is the lowest Combat package), puts
+  `combat/lasting_effects/wording.py` (Effects is the lowest Combat package), puts
   English under the rules.
 - **Q7. Does the Effects area reach into `model/content/`?** Step 8 (sight as
   a field) changes `CombatModifiers.py`, `RulesConditions.py` and a spell.
@@ -2736,7 +2736,7 @@ Not in scope (and why): ...
   combatant dict every area passes, which is a question for the Fight area
   or a repo-wide one, not Effects'.
 - 2026-12-09, R12: Step 11 done. The 24 lines of plan history in
-  `combat/effects/` docstrings and comments are gone: step and phase
+  `combat/lasting_effects/` docstrings and comments are gone: step and phase
   numbers, a Decision, DI/CS/R/Q ids, "plan principle N" and the plan
   paths. Where an id stood for a reason, the text says the reason
   ("not outcome_firings' status line" for Q42). Two headers were stale
@@ -2807,7 +2807,7 @@ Not in scope (and why): ...
   text. None of the three records is logged. The tests that compared
   bonuses, extras and uses with tuples now build the records.
 - 2026-12-09, R7: Step 6 done as designed. `Judged` and its two constants
-  are in `combat/effects/judged.py`. `_gate_holds` and `_asked` return it,
+  are in `combat/lasting_effects/judged.py`. `_gate_holds` and `_asked` return it,
   and `settled_saves`, `_firing` and `badge_hit_firings` read `.holds` and
   `.ask`. `settled_saves` joins the modifier's own `when` and the GM's
   question as parts instead of choosing between two f-strings.
@@ -2842,7 +2842,7 @@ Not in scope (and why): ...
   filtering after counting once keeps the same pairs in the same order. AC
   and damage defenses name their unions (`ArmorModifier`,
   `DamageDefense`). `ability_modifier_of` is in
-  `combat/effects/ability_scores.py`, and `Fight/saves.py` and four UI
+  `combat/lasting_effects/ability_scores.py`, and `Fight/saves.py` and four UI
   modules import it from there.
 - 2026-12-08, R4: Step 2 done as designed. `firings()` became
   `turn_firings()` in its two callers (`turn_panel_mixin.py`,

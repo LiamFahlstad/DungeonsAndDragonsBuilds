@@ -7,7 +7,7 @@ engine), with CS- ids and a required --kind.
     python .claude/skills/code-smells/smells.py show CS-004
     python .claude/skills/code-smells/smells.py add --kind two-shapes --area combat-simulator \\
         --title "Damage log holds an enum or its text" \\
-        --where "combat/combat_ui_qt/damage_mixin.py:456" --by code-reviewer --details "..."
+        --where "combat/ui/damage_mixin.py:456" --by code-reviewer --details "..."
     python .claude/skills/code-smells/smells.py update CS-004 --status fixed \\
         --commit 03bcecb0 --by combat-simulator
 """

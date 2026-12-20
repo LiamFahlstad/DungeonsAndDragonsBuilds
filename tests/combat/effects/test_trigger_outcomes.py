@@ -8,19 +8,7 @@ creature hit answers the hit (HIT_BY) through hit_by_firings."""
 import pytest
 
 from rules.abilities import Ability
-from combat.effects.outcomes import (
-    AttackOutcome,
-    AttackRollOutcome,
-    BloodiedOutcome,
-    ComingDamage,
-    DamageOutcome,
-    DropOutcome,
-    FailedSaveOutcome,
-    InitiativeOutcome,
-    KnockoutOutcome,
-    TriggerOutcome,
-    UsesOutcome,
-)
+from combat.lasting_effects.outcomes import AttackOutcome, AttackRollOutcome, BloodiedOutcome, ComingDamage, DamageOutcome, DropOutcome, FailedSaveOutcome, InitiativeOutcome, KnockoutOutcome, TriggerOutcome, UsesOutcome
 from combat_effects.triggers import CombatTrigger, TriggerEvent
 
 A = {"name": "Kivi", "conditions": [], "hp": 27, "max_hp": 27}

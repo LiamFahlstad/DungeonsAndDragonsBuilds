@@ -4,7 +4,7 @@ a spell slot (no action required)." Its picker row gives the use back
 (combat/fight/effects_given.py's regain_feature_uses); the slot is spent by
 hand."""
 
-from combat.definitions import Phase
+from combat.turns import Phase
 from combat.fight.asker import ScriptedAsker
 from combat.fight.picker.effect_options import effect_options
 from combat.fight.saves import EffectOption

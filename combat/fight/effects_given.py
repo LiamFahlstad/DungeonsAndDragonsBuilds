@@ -10,7 +10,7 @@ cascade.py's are: it changes the fight, logs through the Step and puts what
 the window must redraw, say or save in its StepResult. `source` is who uses
 the effect: the window's selected card, else whose turn it is. The window's
 ConditionsMixin keeps its methods of the same names as wrappers
-(combat/combat_ui_qt/steps.py's run_step). What the effect deals (damage,
+(combat/ui/steps.py's run_step). What the effect deals (damage,
 Temporary Hit Points), its rolls and what its hits trigger are still the
 window's (ConditionsMixin._apply_effect_to_targets)."""
 
@@ -19,8 +19,9 @@ from html import escape
 
 from combat.arena.geometry import Cell
 from combat.arena.lasting import AREA_KEY, AreaRecord, find_area, record_end
-from combat.definitions import Action, CombatStatus, ConditionRule
-from combat.effects.active_effects import (
+from combat.logged_actions import Action
+from combat.statuses import CombatStatus, ConditionRule
+from combat.lasting_effects.active_effects import (
     CUSTOM,
     DurationRequest,
     ForSeconds,
@@ -36,10 +37,13 @@ from combat.effects.active_effects import (
     set_duration,
     set_repeat_save,
 )
-from combat.effects.always_on import feature_named
-from combat.effects.hits import hit_plan
-from combat.effects.modifiers import rolled_modifiers
-from combat.effects.stats_in_use import hit_point_maximum, hit_point_maximum_notes
+from combat.lasting_effects.always_on import feature_named
+from combat.lasting_effects.hits import hit_plan
+from combat.lasting_effects.modifiers import rolled_modifiers
+from combat.lasting_effects.stats_in_use import (
+    hit_point_maximum,
+    hit_point_maximum_notes,
+)
 from rules.dice import Dice
 from combat_effects.combat_effect import RepeatSave
 from combat_effects.modifiers import HitPointMaximum, Modifier

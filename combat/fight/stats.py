@@ -3,7 +3,7 @@
 from pathlib import Path
 
 import combat.logs.player_log as PlayerLog
-from combat.definitions import Action
+from combat.logged_actions import Action
 from combat.logs.files import read_json
 from rules.damage import DamageType
 

@@ -2,7 +2,7 @@
 
 Usage (from the repo root):
     python .claude/skills/rules-glossary/glossary_terms.py content/feats/general_feats.py
-    python .claude/skills/rules-glossary/glossary_terms.py combat/combat_ui_qt/ --lines 10
+    python .claude/skills/rules-glossary/glossary_terms.py combat/ui/ --lines 10
     python .claude/skills/rules-glossary/glossary_terms.py $(git diff --name-only) --all
     python .claude/skills/rules-glossary/glossary_terms.py content/feats/origin_feats.py::TavernBrawler
     python .claude/skills/rules-glossary/glossary_terms.py content/feats/general_feats.py:602-639

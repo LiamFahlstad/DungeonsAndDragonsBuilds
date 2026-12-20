@@ -28,7 +28,7 @@ from builds.characters.y2024_monk_elements_kivi_jatti import (
 )
 from content.items.gear import potions
 from content.items.gear.potions import USED_UP
-from combat.definitions import ActionCost
+from combat.turns import ActionCost
 from combat.fight.picker.effect_options import FEATURES, effect_options
 from combat.fight.picked import picked_effect
 from content.monsters.cr_2.monsters import Ogre

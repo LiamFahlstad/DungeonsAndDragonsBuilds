@@ -8,7 +8,7 @@ entry and appending events stay the combat window's (LoggingMixin)."""
 from content.spells.spell_factory import SpellFactory
 from combat.arena.arena import ArenaSettings
 from combat.arena.lasting import ACTIVE_SPELLS_KEY, AREA_KEY
-from combat.definitions import Phase
+from combat.turns import Phase
 from combat.fight.encounter_log import (
     ARENA_KEY,
     ORDER_KEY,
@@ -16,7 +16,7 @@ from combat.fight.encounter_log import (
     PLAYER_FIGHT_STATE_KEY,
     TURN_KEY,
 )
-from combat.effects.active_effects import upgrade_old_keys
+from combat.lasting_effects.active_effects import upgrade_old_keys
 from combat_effects.area import CombatArea
 
 from .fight import INITIATIVE_KEY, Fight

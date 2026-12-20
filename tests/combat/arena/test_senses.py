@@ -15,15 +15,15 @@ from combat.arena.geometry import Cell
 from combat.arena.ranges import AttackRange, check_attack_range
 from combat.arena.senses import area_obscures, sees, sense_ranges
 from combat.arena.terrain import Ground, Light
-from combat.effects.active_effects import give_modifiers
-from combat.effects.modifiers import has_condition
-from combat.effects.roll_plans import attack_plan
-from combat.effects.sight import UNKNOWN, Seen, Sight
+from combat.lasting_effects.active_effects import give_modifiers
+from combat.lasting_effects.modifiers import has_condition
+from combat.lasting_effects.roll_plans import attack_plan
+from combat.lasting_effects.sight import UNKNOWN, Seen, Sight
 from combat_effects.area import AreaSight, CombatArea, CombatAreaShape
 from combat_effects.area_text import read_obscures
-from combat.effects.firings import TriggerMode, TriggerRow
-from combat.effects.outcomes import DamageOutcome
-from combat.effects.triggers import outcome_firings
+from combat.lasting_effects.firings import TriggerMode, TriggerRow
+from combat.lasting_effects.outcomes import DamageOutcome
+from combat.lasting_effects.triggers import outcome_firings
 from builds.examples.y2014_barbarian_ancestral_guardian_kodiak_stonewatch import (
     Y2014BarbarianAncestralGuardianKodiakStonewatchCharacterBuilder,
 )
@@ -38,7 +38,7 @@ from combat_effects.modifiers import (
 )
 from combat_effects.triggers import CombatTrigger, TriggerEvent
 from engine.creatures.combatants import Visibility
-from combat.effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
+from combat.lasting_effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
 
 
 def _creature(name: str, at=None, **keys: Any) -> dict:

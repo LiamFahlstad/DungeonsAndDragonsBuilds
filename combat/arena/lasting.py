@@ -64,7 +64,7 @@ from combat.arena.areas import AreaOfEffect, AreaShape, area_cells, side_cells, 
 from combat.arena.arena import ArenaSettings, footprint
 from combat.arena.geometry import Cell
 from combat.arena.terrain import Ground, MapObject, Terrain
-from combat.definitions import ActionCost
+from combat.turns import ActionCost
 from utils.wording import a_or_an, plural
 from combat_effects.action_type import ActionType
 from combat_effects.area import DEFAULT_TIMING as _DEFAULT_ACTS, AreaTiming, CombatArea

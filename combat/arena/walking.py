@@ -32,7 +32,7 @@ from combat.arena.movement import (
     movement_rules,
 )
 from combat.arena.speeds import SpeedMode, mode_of
-from combat.effects.modifiers import has_condition
+from combat.lasting_effects.modifiers import has_condition
 from rules.conditions import Condition
 
 

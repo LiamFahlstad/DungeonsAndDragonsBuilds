@@ -5,7 +5,7 @@ of, and the question the fight asks the GM through its Asker, answered here
 by a ScriptedAsker. One Action, one Bonus Action and one Reaction a round
 (Rules Glossary: Action, Bonus Action, Reaction)."""
 
-from combat.definitions import ActionCost
+from combat.turns import ActionCost
 from combat.fight.asker import ScriptedAsker
 from combat.fight.resources import action_lack, feature_lack, go_ahead_anyway
 

@@ -179,7 +179,7 @@ The reading side is small. Measured in `CharacterContent`:
 | `1 <= level <= 20`, `max_level=20`, `range(1, 21)` ×6 | `ClassBuilder.py:302`, `Character.py:656`, writers | character level range |
 | `max_score=20` ×7, `max_score=25` ×2, `total=2` ×3 | content | ability score caps, ASI points |
 | starting gold per class | `building/starting_equipment.py:17` | class table |
-| `ac - 2` | `combat/combat_ui_qt/app.py:121` | assumes every shield is +2 (a bug, 1g) |
+| `ac - 2` | `combat/ui/app.py:121` | assumes every shield is +2 (a bug, 1g) |
 | `"Other"`, `"Person"`, `"Item"` | `Bonuses`, `Skills`, `Effects`, `CarryingCapacity`, `Improvements` | default source labels, repeated as literals |
 
 `MAX_PROFICIENCY_BONUS`, `MAX_ABILITY_MODIFIER` and the hit dice are already
@@ -191,7 +191,7 @@ Pyright 1.1.411 in its default (standard) mode, over `Model`, `Core`, `Utils`,
 `Builds`, `CharacterContent`, the Combat UI and `run_character_creator.py`,
 finds **415 errors**:
 
-- **369 in `combat/combat_ui_qt`.** The mixins use attributes that only the app
+- **369 in `combat/ui`.** The mixins use attributes that only the app
   class defines (`selected_character` ×48, `_log_event` ×22, `characters`,
   `player_log_file`, ...).
 - **46 elsewhere:**
@@ -215,7 +215,7 @@ finds **415 errors**:
 
 | Bug | Where | Step |
 |---|---|---|
-| Combat shows the species' base speed, not `calculate_speed()` (so Unarmored Movement, Fast Movement and so on are missing) | `combat/combat_ui_qt/app.py:174` | 13 |
+| Combat shows the species' base speed, not `calculate_speed()` (so Unarmored Movement, Fast Movement and so on are missing) | `combat/ui/app.py:174` | 13 |
 | Combat's no-shield AC is `ac - 2`. That's wrong for a +1 shield, and wrong for a shield without training (which gives no bonus) | `app.py:117-121` | 13 |
 | `class_levels` is changed in place without a version bump. Latent today | `ClassBuilder.py:384-392` | 11 |
 | A duplicate `regained_on`: the first definition is dead code | `FighterSamuraiFeatures.py:65` | 15 |
@@ -1411,7 +1411,7 @@ refers to the checks in section 4.
 - **Goal:** combat reads the character as it is, and the two combat bugs are
   fixed.
 - **Changes, in this commit order:**
-  1. **Extract.** Move `_add_from_character_sheet` (`combat/combat_ui_qt/app.py:112`)
+  1. **Extract.** Move `_add_from_character_sheet` (`combat/ui/app.py:112`)
      into a Qt-free `combat/PlayerCombatant.py`, as
      `combatant_from_character(character) -> dict`. Snapshot its output for
      every build to `tests/snapshots/combatants.json`. No behavior change.
@@ -1481,7 +1481,7 @@ refers to the checks in section 4.
     lookups the stubs type as Optional at every step) and generated scratch
     output.
   - **538 errors → 8.** By area:
-    - **Combat UI (~370):** `combat/combat_ui_qt/state.py` adds
+    - **Combat UI (~370):** `combat/ui/state.py` adds
       `CombatWindowState`, inherited by every mixin. It declares the 35 shared
       attributes, with types, and the 59 cross-mixin methods, with their exact
       signatures. The card's reassigned `mousePressEvent` lambda became a
@@ -1535,7 +1535,7 @@ refers to the checks in section 4.
     - `ItemImprovement.apply` overrides: type their parameter as the
       improvement's target (`Weapon` or `Armor`) through a generic base, or
       widen the subclasses to `Item`.
-  - **Combat UI mixins (369 errors).** Add `combat/combat_ui_qt/state.py` with a
+  - **Combat UI mixins (369 errors).** Add `combat/ui/state.py` with a
     `CombatWindowState` class. It declares the shared attributes
     (`characters`, `selected_character`, `target_characters`, `history`,
     `player_log_file`, `_grid_layout`, ...) and the cross-mixin methods

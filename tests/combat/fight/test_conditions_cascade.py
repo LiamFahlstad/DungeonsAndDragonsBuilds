@@ -12,8 +12,8 @@ from combat.arena.grapples import GRAPPLER_KEY
 from combat.arena.movement import MOVED_KEY
 from combat.arena.arena import POSITION_KEY
 from combat.arena.speeds import ALTITUDE_KEY, MODE_KEY, SpeedMode
-from combat.definitions import Phase
-from combat.effects.active_effects import link_concentration
+from combat.turns import Phase
+from combat.lasting_effects.active_effects import link_concentration
 from combat.fight.asker import ScriptedAsker
 from combat.fight.cascade import (
     add_condition,

@@ -160,8 +160,8 @@ class Session:
 
     def _open(self, name: str | None) -> None:
         import campaigns as Scenarios
-        from combat.combat_ui_qt import CombatAppQt
-        from combat.combat_ui_qt.styles import QSS
+        from combat.ui import CombatAppQt
+        from combat.ui.styles import QSS
         from combat.encounters.config import resolve_players
         from combat.fight.encounter_log import prepare_log, scenario_log_path
 
@@ -438,7 +438,7 @@ class Session:
     def state(self, ui=None) -> dict:
         """What a fight can change, as plain data: each combatant's public keys by name, who
         is in the initiative order, the round and whose turn it is."""
-        from combat.combat_ui_qt.undo import _combat_data
+        from combat.ui.undo import _combat_data
 
         ui = ui or self.ui
         return {
@@ -636,7 +636,7 @@ def sweep(scenario: str | None, native: bool) -> Session:
         for name in _DIALOGS:
             if hasattr(ui, name):
                 s.run(name, getattr(ui, name))
-        from combat.combat_ui_qt.player_view import PlayerViewWindow
+        from combat.ui.player_view import PlayerViewWindow
 
         for limited in (False, True):
             s.step(f"player screen ({'limited' if limited else 'informative'})")

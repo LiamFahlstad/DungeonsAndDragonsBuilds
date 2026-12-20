@@ -2,7 +2,7 @@
 Phase 6): a hit, a miss, damage taken, dropping to 0 Hit Points, ... A row says
 what, its trigger says when (principle 12). The combat simulator applies a
 triggered row itself only when the rules say it happens and it can check every
-gate; otherwise it asks the GM as it happens (combat/effects/triggers.py).
+gate; otherwise it asks the GM as it happens (combat/lasting_effects/triggers.py).
 
     CombatEffect(
         name="Hill's Tumble",
@@ -70,7 +70,7 @@ class TriggerEvent(StrEnum):
     @property
     def hits(self) -> bool:
         """Whether an attack this fires on counts as a hit when its
-        outcome doesn't say (combat/effects/triggers.py): all but MISS."""
+        outcome doesn't say (combat/lasting_effects/triggers.py): all but MISS."""
         return self is not TriggerEvent.MISS
 
 
@@ -132,7 +132,7 @@ class CombatTrigger:
     settles are fields: the other creature within `within_ft` feet of the
     owner (Fire Shield's "within 5 feet of you", Hellish Rebuke's 60), and
     `sees`, the owner seeing it (Hellish Rebuke's "you can see"); asked
-    (`asks`) when the map can't tell (combat/effects/triggers.py). `aim`:
+    (`asks`) when the map can't tell (combat/lasting_effects/triggers.py). `aim`:
     who it goes on (TriggerAim); any but TARGET asks, for the GM to pick.
     `others_within_ft` (REDUCES_TO_ZERO only): it also fires when another
     creature reduces one of the owner's enemies within that many feet of the

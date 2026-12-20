@@ -12,7 +12,7 @@ through its Asker, and put what the window must redraw, say or save in its
 StepResult. What a condition does to the combatant alone is conditions.py's
 gain_condition and lose_condition; the window's ConditionsMixin,
 DamageMixin, SpellsMixin and WildShapeMixin keep their methods of the same
-names as wrappers (combat/combat_ui_qt/steps.py's run_step)."""
+names as wrappers (combat/ui/steps.py's run_step)."""
 
 from combat.arena.movement import (
     DASHES_KEY,
@@ -26,16 +26,18 @@ from combat.arena.movement import (
 from combat.arena.grapples import grappled_by
 from combat.arena.arena import position
 from combat.arena.speeds import movements
-from combat.definitions import Action, ActionCost, CombatStatus, Phase
-from combat.effects.active_effects import (
+from combat.logged_actions import Action
+from combat.turns import ActionCost, Phase
+from combat.statuses import CombatStatus
+from combat.lasting_effects.active_effects import (
     active_effects,
     held_by_concentration,
     is_linked,
     link_concentration,
     unlink_concentration,
 )
-from combat.effects.modifiers import has_condition, loses_dodge
-from combat.effects.stats_in_use import hit_point_maximum
+from combat.lasting_effects.modifiers import has_condition, loses_dodge
+from combat.lasting_effects.stats_in_use import hit_point_maximum
 from combat.fight.wild_shape import (
     current_form,
     form_badge,

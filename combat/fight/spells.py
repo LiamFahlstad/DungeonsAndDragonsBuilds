@@ -6,7 +6,7 @@ spell's badge and conditions (SpellsMixin)."""
 from dataclasses import dataclass
 from functools import cache
 
-from combat.definitions import Action
+from combat.logged_actions import Action
 from rules.numbers import SECONDS_PER_ROUND
 from engine.features.feature import FeatureTarget
 

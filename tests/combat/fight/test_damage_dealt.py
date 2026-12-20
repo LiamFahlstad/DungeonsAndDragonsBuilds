@@ -8,15 +8,15 @@ Expected values are the 2024 rules: the Rules Glossary
 (SourceTexts/RulesGlossary/) and the "Playing the Game" chapter's Damage
 and Healing it points to."""
 
-from combat.definitions import Phase
-from combat.effects.outcomes import BloodiedOutcome, DamageOutcome, KnockoutOutcome
+from combat.turns import Phase
+from combat.lasting_effects.outcomes import BloodiedOutcome, DamageOutcome, KnockoutOutcome
 from combat.fight.asker import ScriptedAsker
 from combat.fight.damage import bloodied_outcomes, deal_damage
 from combat.fight.effects_given import grant_temp_hp
 from combat.fight.fight import Fight
 from combat.fight.logger import RecordingLogger
 from combat.fight.step import Step
-from combat.effects.sides import SUMMON_OF_KEY
+from combat.lasting_effects.sides import SUMMON_OF_KEY
 from combat.fight.summoning import ON_ZERO_HP_KEY
 from engine.spells.summons import OnZeroHp
 

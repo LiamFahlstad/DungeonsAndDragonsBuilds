@@ -6,7 +6,7 @@ its Reaction."""
 
 import pytest
 
-from combat.definitions import ActionCost
+from combat.turns import ActionCost
 from builds.characters.y2024_paladin_devotion_edmund import (
     Y2024PaladinDevotionEdmundCharacterBuilder as Edmund,
 )
@@ -14,7 +14,7 @@ from content.feats.general_feats import PolearmMaster
 from content.items.weapons.simple_melee import Spear
 from combat.arena.arena import POSITION_KEY
 from combat.arena.geometry import Cell
-from combat.effects.firings import OpportunityAttack
+from combat.lasting_effects.firings import OpportunityAttack
 from content.monsters.cr_1.monsters import Tiger
 from rules.abilities import Ability
 from tests._combat_ui import make_ui

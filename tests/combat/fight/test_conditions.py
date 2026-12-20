@@ -6,8 +6,8 @@ condition doesn't get more severe if you have it more than once"), so
 gaining one you have changes nothing; Grappled names its grappler."""
 
 from combat.arena.grapples import GRAPPLER_KEY
-from combat.effects.active_effects import effect_for, find_effect, give_modifiers
-from combat.effects.stats_in_use import hit_point_maximum
+from combat.lasting_effects.active_effects import effect_for, find_effect, give_modifiers
+from combat.lasting_effects.stats_in_use import hit_point_maximum
 from combat.fight.conditions import gain_condition, lose_condition
 from combat_effects.modifiers import HitPointMaximum
 

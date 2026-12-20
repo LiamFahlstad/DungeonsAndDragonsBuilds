@@ -277,7 +277,7 @@ descriptions still read "DC equals your spell save DC" and their rows' `dc` is s
 `_failure_sentence()`, `_success_sentence()` and `extra_ruling`. The validation stayed
 a 3-line `if` in `__init__` instead of a `_validate()` method: one condition doesn't
 need a method. Two readers that tested `isinstance(dc, int)` now test `dc is not None`
-(`combat/combat_ui_qt/dialogs_mixin.py`, `combat/tools/generate_monster_cr_distributions.py`).
+(`combat/ui/dialogs_mixin.py`, `combat/tools/generate_monster_cr_distributions.py`).
 The baseline tests, plus `tests/combat/ui/test_amounts.py` and `tests/combat/ui/test_more_info.py`, pass
 (235).
 
@@ -423,7 +423,7 @@ more lines. Line numbers in this table refer to `421b61b6`.
 | P25 | `__hash__ = None  # type: ignore`, and a hand-written `__eq__` over `vars()` that also compares the private copies. | Base.py:77-78, 129-132 | 10 |
 | P26 | `then()` glues a sentence on with a leading space (" It can ..."): the same fragment-gluing that P10 removed for the bonus note. | StatBlockText.then and its users | 10 |
 | P27 | `stated_reach_and_range()` returns a bare 3-tuple of Optionals, which callers index (`stated[0]`, `self.stated_range[1]`). The same shape is `EffectOption.reach_and_range` and the argument of `combat/arena/ranges.stated_range`. | Base.py:105, arena.py:688-690, monster_actions.py:72-91, ranges.py:86-104, effect_options.py:1758 | 11 |
-| P28 | `dialogs_mixin.py:229` tests `isinstance(ab, (MeleeAttack, RangedAttack, MeleeOrRangedAttack))` instead of `AttackAbility`. | combat/combat_ui_qt | 11 |
+| P28 | `dialogs_mixin.py:229` tests `isinstance(ab, (MeleeAttack, RangedAttack, MeleeOrRangedAttack))` instead of `AttackAbility`. | combat/ui | 11 |
 
 ## Step 10: Abilities are dataclasses
 

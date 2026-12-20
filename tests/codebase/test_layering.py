@@ -61,9 +61,11 @@ LAYER_OF = {
     # effects and the map, the encounters' definitions, the fight (which
     # rebuilds itself from its log), and the UI and tools on top.
     "combat": "combat",
-    "combat.definitions": "combat_names",
+    "combat.turns": "combat_names",
+    "combat.logged_actions": "combat_names",
+    "combat.statuses": "combat_names",
     "combat.logs": "combat_logs",
-    "combat.effects": "lasting_effects",
+    "combat.lasting_effects": "lasting_effects",
     "combat.arena": "arena",
     "combat.encounters": "encounters",
     "combat.fight": "fight",

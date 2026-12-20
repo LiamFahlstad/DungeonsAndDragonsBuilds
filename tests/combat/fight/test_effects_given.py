@@ -9,13 +9,9 @@ own text and the Druid's (SourceTexts/ClassTexts/druid.txt)."""
 
 from functools import cache
 
-from combat.definitions import ActionCost, Phase
-from combat.effects.active_effects import (
-    find_effect,
-    held_by_concentration,
-    link_concentration,
-)
-from combat.effects.stats_in_use import hit_point_maximum
+from combat.turns import ActionCost, Phase
+from combat.lasting_effects.active_effects import find_effect, held_by_concentration, link_concentration
+from combat.lasting_effects.stats_in_use import hit_point_maximum
 from combat.fight.asker import ScriptedAsker
 from combat.fight.cascade import start_concentration
 from combat.fight.effects_given import (

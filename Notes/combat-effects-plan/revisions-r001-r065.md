@@ -186,7 +186,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
 - **R27. 3.2 before 3.1: the modifiers come from the conditions a combatant
   already has** (2026-11-09). 3.2 doesn't need `ActiveEffect`: the rules
   conditions live in `char["conditions"]` by name, so the interpreter
-  (`combat/effects/modifiers.py`, `modifiers_on(char)`) reads them there,
+  (`combat/lasting_effects/modifiers.py`, `modifiers_on(char)`) reads them there,
   a longer custom name counting as before. 3.1 adds `active_effects` as a
   second source of the same `(source, modifier)` pairs, and nothing that
   reads them changes. (In the end 3.1 gave the records no `modifiers` key;
@@ -241,7 +241,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
     Concealed note has the equipment sentence.
 - **R28. The record is a `TypedDict` of plain values, with every key
   always there** (3.1, 2026-11-09). `ActiveEffect` in
-  `combat/effects/active_effects.py`: `name` (the badge), `source` (the
+  `combat/lasting_effects/active_effects.py`: `name` (the badge), `source` (the
   spell, feature or action), `caster`, `concentration` (who concentrates on
   it), `duration` (a timer, `time_left`/`duration`/`ticks_on`, or a turn
   edge, `until`/`of`/`turns_left`/`text`: the old entries' keys, so nothing
@@ -254,7 +254,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   (`new_effect` and the converter), with readers taking `.get(..., ())` for
   records written before. 3.2 landed first and reads modifiers only from
   `char["conditions"]`, through `modifiers_on(char)` in
-  `combat/effects/modifiers.py`; 3.3 adds `modifiers` to the record (Bless,
+  `combat/lasting_effects/modifiers.py`; 3.3 adds `modifiers` to the record (Bless,
   Shield of Faith), and `modifiers_on` then reads it as a second source
   beside the conditions (done in 3.3, with the key always there: R35).
   Today's repeat save is the one trigger; 3.5 can
@@ -352,7 +352,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   `when` stay notes.
 - **R38. Cover is a source of modifiers too** (DI-066). The glossary gives
   both halves in one sentence ("+2 bonus to AC and Dexterity saving
-  throws"), so `COVER_RULES` in `combat/effects/modifiers.py` holds an
+  throws"), so `COVER_RULES` in `combat/lasting_effects/modifiers.py` holds an
   `ArmorClass` and a `D20Bonus` per degree, the most protective counting.
   So `attack_rolls.armor_bonus` is `armor_class_bonus` (cover included)
   and `cover_bonus` reads cover's part, for the "(cover)" texts.

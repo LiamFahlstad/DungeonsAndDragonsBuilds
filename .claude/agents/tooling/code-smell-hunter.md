@@ -14,7 +14,7 @@ You hunt code smells in this D&D 5e (2024 rules) character engine and combat sim
 
 ## What the caller gives you
 
-- **Scope:** folders, files, a class, `the working tree` (`git diff` + untracked files) or `--base <ref>`. If none is given, take the hand-written core (`rules/`, `combat_effects/`, `engine/`, `combat/combat_ui_qt/`, `presentation/`) and say so at the top of your report.
+- **Scope:** folders, files, a class, `the working tree` (`git diff` + untracked files) or `--base <ref>`. If none is given, take the hand-written core (`rules/`, `combat_effects/`, `engine/`, `combat/ui/`, `presentation/`) and say so at the top of your report.
 - **Kinds** (optional): only some of the `code-smells` skill's kinds. Default: all of them.
 - **Cap** (optional): the most entries to log. Default 25. Log the most harmful first; list the rest briefly in your report under **Not done**.
 
@@ -26,7 +26,7 @@ You hunt code smells in this D&D 5e (2024 rules) character engine and combat sim
 
 ## Workflow
 
-1. **Know what's logged and planned.** `python .claude/skills/code-smells/smells.py list` once. Don't log a duplicate: add a `--note` with the new place to the existing entry instead. Also skim the plans in `Notes/` that cover your scope (`combat-ui-refactor-plan.md` for `combat/combat_ui_qt/`, `getattr-cleanup-plan.md`, `engine-simplification-plan.md`), and grep `Notes/*.md` for a function's name before logging it. Don't log what a plan already schedules; if a plan names it but the smell is still there unscheduled, log it and name the plan.
+1. **Know what's logged and planned.** `python .claude/skills/code-smells/smells.py list` once. Don't log a duplicate: add a `--note` with the new place to the existing entry instead. Also skim the plans in `Notes/` that cover your scope (`combat-ui-refactor-plan.md` for `combat/ui/`, `getattr-cleanup-plan.md`, `engine-simplification-plan.md`), and grep `Notes/*.md` for a function's name before logging it. Don't log what a plan already schedules; if a plan names it but the smell is still there unscheduled, log it and name the plan.
 2. **Find candidates mechanically first**, with Grep over the scope: literal `getattr(`/`hasattr(`, `except Exception`, `: object`, bare parameters on public functions, `isinstance(x, (dict, str))`-style two-shape checks, functions over ~60 lines (`def ` positions), nesting 4+ levels deep, `lambda` inside comprehensions, `__getattr__`, metaclasses, decorators and registries. Then read the code around each hit (`offset`/`limit`, never whole large files).
 3. **Then read for the judgment kinds.** Pick the most central files in the scope (the most imported, or the largest hand-written ones) and read their main functions for `unclean-code`, `clever-not-simple` and `duplication`. For duplication, grep a distinctive line of the logic to find its copies.
 4. **Check each candidate before logging.** It must be a real smell by the skill's table, with concrete harm: what change breaks it quietly, or what a reader would get wrong. If the code gives a wrong result today, it's a bug: log it with `issues.py` instead, and say so. A reflection site that has to stay (generic serialization over `attrs.fields`, say) is not a smell. A pattern the whole codebase uses consistently is one entry naming a few places, not one entry per file.

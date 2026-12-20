@@ -16,7 +16,7 @@ from combat.arena.arena import POSITION_KEY
 from combat.arena.geometry import Cell
 from combat.arena.terrain import Ground, Spot
 from combat.fight.picker.effect_options import effect_options
-from combat.effects.firings import OpportunityAttack
+from combat.lasting_effects.firings import OpportunityAttack
 from combat.logs.files import read_json
 from content.monsters.cr_1.monsters import Tiger
 from combat.logs.player_log import is_round_key

@@ -89,7 +89,7 @@ ABILITY_SCORE_MODES = (
 
 
 # ---------------------------------------------------------------------------
-# Global stylesheet — dark fantasy theme (matches combat/combat_ui_qt.py)
+# Global stylesheet — dark fantasy theme (matches combat/ui.py)
 # ---------------------------------------------------------------------------
 # The base font-size is in pt, not px: 9pt is the same 12px (Qt 6 always uses
 # 96 logical DPI), but a px base font leaves QFont.pointSize() at -1 for every

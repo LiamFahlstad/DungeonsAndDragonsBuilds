@@ -9,13 +9,13 @@ from dataclasses import dataclass
 
 from combat.arena.movement import DASHES_KEY
 from combat.arena.grapples import GRAPPLER_KEY
-from combat.effects.active_effects import (
+from combat.lasting_effects.active_effects import (
     linked_badges_left_without,
     linked_conditions,
     remove_effect,
 )
-from combat.effects.modifiers import rules_condition
-from combat.effects.stats_in_use import hit_point_maximum
+from combat.lasting_effects.modifiers import rules_condition
+from combat.lasting_effects.stats_in_use import hit_point_maximum
 from rules.conditions import Condition
 from combat_effects.rules_conditions import conditions_with
 from combat_effects.standard_action import StandardAction

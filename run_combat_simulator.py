@@ -3,7 +3,7 @@ import logging
 import sys
 
 import campaigns as Scenarios
-from combat.combat_ui_qt import CombatAppQt
+from combat.ui import CombatAppQt
 from combat.encounters.campaign import Campaign, character_names
 from combat.encounters.scenario import CombatScenario
 from combat.fight.encounter_log import scenario_log_path
@@ -106,7 +106,7 @@ def pick_campaign(
 
 def run_rest(rest: str, player_log: str, campaign: Campaign) -> None:
     """A long rest recorded in the party log, or the short-rest healing window."""
-    from combat.combat_ui_qt.rest import apply_long_rest, run_short_rest
+    from combat.ui.rest import apply_long_rest, run_short_rest
 
     if rest == "long":
         apply_long_rest(player_log)

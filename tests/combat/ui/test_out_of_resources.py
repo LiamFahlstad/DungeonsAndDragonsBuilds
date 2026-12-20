@@ -1,5 +1,5 @@
 """Running out in the combat UI (combat/fight/resources.py, asked through
-the window's Asker, combat/combat_ui_qt/window_asker.py): using
+the window's Asker, combat/ui/window_asker.py): using
 something the source has none left of asks the GM first, instead of
 refusing. Yes uses it anyway; No leaves everything as it was, with no undo
 step. The other resources (slots, feature uses, recharges, legendary
@@ -9,7 +9,7 @@ behavior; this file covers the action economy and the question itself."""
 import pytest
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
-from combat.definitions import ActionCost
+from combat.turns import ActionCost
 from content.spells.spell_factory import SpellFactory
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
 from combat.fight.resources import action_lack

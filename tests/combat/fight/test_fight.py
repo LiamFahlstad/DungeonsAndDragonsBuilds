@@ -3,7 +3,7 @@
 combat window's attributes of the same names are its."""
 
 from combat.arena.arena import ArenaSettings
-from combat.definitions import Phase
+from combat.turns import Phase
 from combat.fight.fight import Fight
 from rules.creatures import CreatureSize
 from tests._combat_ui import make_ui
@@ -41,7 +41,7 @@ def test_the_window_reads_and_writes_its_fight(tmp_path):
 # ---- The battle map's questions (step 5.3): only once the map is in use ----
 
 from combat.arena.cover import NO_COVER_READING  # noqa: E402
-from combat.effects.sight import UNKNOWN  # noqa: E402
+from combat.lasting_effects.sight import UNKNOWN  # noqa: E402
 
 
 def _on_map(name: str, at: tuple[int, int], **keys) -> dict:
@@ -164,7 +164,7 @@ def test_a_turn_starting_gives_back_actions_and_movement():
 # ---- Joining and leaving the fight (step 5.3, summons) ----
 
 from combat.fight.fight import INITIATIVE_KEY  # noqa: E402
-from combat.effects.sides import SUMMON_OF_KEY  # noqa: E402
+from combat.lasting_effects.sides import SUMMON_OF_KEY  # noqa: E402
 
 
 def _rolled(name: str, value: int | None) -> dict:

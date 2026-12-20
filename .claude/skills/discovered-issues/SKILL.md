@@ -14,7 +14,7 @@ python .claude/skills/discovered-issues/issues.py list --status open            
 python .claude/skills/discovered-issues/issues.py list --grep "temp hp"                 # is it already logged?
 python .claude/skills/discovered-issues/issues.py show DI-004
 python .claude/skills/discovered-issues/issues.py add --title "Temp HP stack instead of keep-one" \
-    --area combat-simulator --where "combat/combat_ui_qt/damage_mixin.py:456" --by rules-checker \
+    --area combat-simulator --where "combat/ui/damage_mixin.py:456" --by rules-checker \
     --details "What's wrong, a failing scenario with numbers, the suggested fix."
 python .claude/skills/discovered-issues/issues.py update DI-004 --status in-progress --by combat-simulator
 python .claude/skills/discovered-issues/issues.py update DI-004 --status fixed --commit 03bcecb0 --by combat-simulator

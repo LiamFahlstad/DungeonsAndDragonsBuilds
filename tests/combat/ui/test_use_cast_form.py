@@ -1,5 +1,5 @@
 """The Use / Cast dialog's readers of rolls typed at the table, and its Times
-copies (combat/combat_ui_qt/use_cast/form.py), without Qt.
+copies (combat/ui/use_cast/form.py), without Qt.
 
 What a GM types is read the way the dialog's hint says: one roll per time,
 comma separated, a blank one rolled; a save total, not a natural roll; an
@@ -9,22 +9,12 @@ from dataclasses import replace
 
 import pytest
 
-from combat.definitions import ActionCost
+from combat.turns import ActionCost
 from rules.abilities import Ability
 from combat.fight.attack_rolls import AttackRoll
 from combat_effects.combat_effect import EffectRoll
 from combat.fight.saves import CustomEffect, AmountKind
-from combat.combat_ui_qt.use_cast.form import (
-    FormError,
-    nth,
-    read_or_say,
-    repeated,
-    rolls_in,
-    typed_attacks,
-    typed_extras,
-    typed_maximum,
-    typed_totals,
-)
+from combat.ui.use_cast.form import FormError, nth, read_or_say, repeated, rolls_in, typed_attacks, typed_extras, typed_maximum, typed_totals, Amount, FormValues, TypedRolls, build_effect, check_applicable, condition_of, read_amount
 
 
 def test_one_roll_per_time_and_no_more():
@@ -149,15 +139,6 @@ def test_healing_copies_heal_and_deal_nothing():
 # ---- Apply: the form read, checked and built into an effect (step 3d) ----
 
 from combat.fight.saves import EffectOption, OptionKind
-from combat.combat_ui_qt.use_cast.form import (  # noqa: E402
-    Amount,
-    FormValues,
-    TypedRolls,
-    build_effect,
-    check_applicable,
-    condition_of,
-    read_amount,
-)
 
 # A blank form: a saving throw with no ability (no roll), a target picked.
 _BLANK = FormValues(
@@ -290,7 +271,7 @@ def test_temporary_hit_points_go_to_temp_hp():
 # ---- Damage only some targets take (CombatDamage.when: Divine Smite) ----
 
 from combat.fight.saves import ConditionalDamage  # noqa: E402
-from combat.combat_ui_qt.use_cast.form import roll_conditional  # noqa: E402
+from combat.ui.use_cast.form import roll_conditional  # noqa: E402
 
 # Divine Smite's "1d8 Radiant more if the target is a Fiend or an Undead",
 # ticked for the target keyed 2.

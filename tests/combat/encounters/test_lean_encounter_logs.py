@@ -15,8 +15,8 @@ import pytest
 from PyQt6.QtWidgets import QDialog, QLineEdit, QMessageBox, QPushButton
 
 from combat.encounters.basic_stat_blocks import Priest
-from combat.combat_ui_qt import CombatAppQt
-from combat.combat_ui_qt.rest import short_rest_dialog
+from combat.ui import CombatAppQt
+from combat.ui.rest import short_rest_dialog
 from combat.encounters.config import CombatantSpec, resolve_players
 from combat.fight.encounter_log import (
     PLAYER_FIGHT_KEYS,

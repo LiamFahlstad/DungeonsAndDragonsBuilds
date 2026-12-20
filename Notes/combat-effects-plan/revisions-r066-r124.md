@@ -31,7 +31,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   outcome kind is WEAPON from a weapon's row, UNARMED from an Unarmed
   Strike's (`weapon_attack` False), else unknown; the main window's and a
   monster button's are unknown (Q43).
-- **R68. `rows_of` is the picker's, passed in** (6.2). `combat/effects`
+- **R68. `rows_of` is the picker's, passed in** (6.2). `combat/lasting_effects`
   stays Qt-free, and `effect_options` can't be imported from it (its
   package imports the window), so `outcome_firings(outcomes, rows_of, *,
   is_dead, used_this_turn)` takes the rows as a function, and the window
@@ -261,7 +261,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   floor only when it lifts it, so what's listed is what made the number.
   The words come from Qt-free functions (`armor_class_text`,
   `hit_point_maximum_text`, `defenses_from_modifiers` in
-  `combat/effects/modifiers.py`; `armor_text`, `armor_in_use` in
+  `combat/lasting_effects/modifiers.py`; `armor_text`, `armor_in_use` in
   `attack_rolls.py`), shared by the card, More Info and the player view.
 - **R91. Cover is in the card's AC now.** It was a badge beside the stat
   block's AC; the number shown is what an attack must meet, so it counts
@@ -535,7 +535,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   nothing and leaves the turn-column button, whose dialog takes the total.
   No described content has such dice yet; the test gives Heroism 1d4.
 - **R124. The guard test reads the code, not a list of lines** (8.7).
-  `tests/codebase/test_roll_sites.py` walks combat/combat_ui_qt/, combat/effects/
+  `tests/codebase/test_roll_sites.py` walks combat/ui/, combat/lasting_effects/
   and (since combat-ui-refactor-plan step 5) combat/fight/ with `ast`, finds every call of a rolling function (`randint`,
   `roll_dice`, `roll_save`, `roll_extra_damage`, ...) by the function it's
   in, and compares them with `ROLL_SITES`, each with its way to the table

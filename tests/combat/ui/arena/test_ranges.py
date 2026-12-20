@@ -12,8 +12,8 @@ import pytest
 from combat.arena.arena import POSITION_KEY
 from combat.arena.ranges import AttackRange, check_attack_range
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
-from combat.effects.sides import ENCOUNTER_ALLY_KEY
-from combat.combat_ui_qt.use_cast.dialog import _attack_text
+from combat.lasting_effects.sides import ENCOUNTER_ALLY_KEY
+from combat.ui.use_cast.dialog import _attack_text
 from combat.fight.picker.pick_ranges import pick_attack_range
 from combat_effects.combat_effect import EffectRoll
 from combat.fight.saves import OptionKind

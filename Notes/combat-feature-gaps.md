@@ -1,6 +1,6 @@
 # Combat Simulator — Feature Gap Analysis
 
-Fresh audit (2026-08-22) of `combat/combat_ui_qt/` and `combat/definitions.py`, verified directly against
+Fresh audit (2026-08-22) of `combat/ui/` and `combat/definitions.py`, verified directly against
 the current code — not carried over from any earlier version of this file. Framed around what actually
 costs a GM efficiency (extra manual bookkeeping, extra clicks) or reliability (wrong data logged, silent
 no-ops, state that quietly drifts from the table) during a live session, ranked most to least critical.

@@ -8,7 +8,7 @@ from PyQt6.QtCore import QSettings
 from PyQt6.QtWidgets import QCheckBox, QDialog, QMessageBox, QPushButton
 
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
-from combat.combat_ui_qt.settings import SETTING_SECTIONS, CombatSettings
+from combat.ui.settings import SETTING_SECTIONS, CombatSettings
 from tests._combat_ui import make_ui, open_dialog
 
 

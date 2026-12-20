@@ -108,7 +108,7 @@ Better solutions found while building, numbered R1 onwards across four files: [R
   - **The rows are found Qt-free** (`coming_damage_firings`, on a
     `ComingDamage` outcome: the damage halved if saved, the types it would
     deal, leaving out an Immunity), in a new
-    `combat/effects/damage_firings.py`; `drop_firings` moved there too,
+    `combat/lasting_effects/damage_firings.py`; `drop_firings` moved there too,
     keeping `triggers.py` under its cap (1143, now 1120).
   - **One reduction for both.** `damage_reduction` goes with `HIT_BY` or
     `WOULD_TAKE_DAMAGE` now; `settle_answered_hit`'s rolling loop is

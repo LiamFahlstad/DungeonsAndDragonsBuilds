@@ -34,7 +34,7 @@ A review found that searching a line's text isn't enough, because a condition ma
 
 Yes, this is possible, and without any external website or new packages. Python's standard library can serve a small web page from the combat UI while it runs. Anyone on the same Wi-Fi opens a link like `http://192.168.0.143:8765` and sees the page update within a second.
 
-Most of the work already exists. The Player Screen (`combat/combat_ui_qt/player_view.py`) already decides what players may see: hidden monsters aren't listed, and nothing of a stat block goes through except what it picks. The web page shows those same rows, so the rules for what's secret stay in one place.
+Most of the work already exists. The Player Screen (`combat/ui/player_view.py`) already decides what players may see: hidden monsters aren't listed, and nothing of a stat block goes through except what it picks. The web page shows those same rows, so the rules for what's secret stay in one place.
 
 **This plan assumes everyone is in the room, on the same Wi-Fi.** Players joining from home is a separate decision: see [Players who aren't in the room](#players-who-arent-in-the-room).
 
@@ -93,7 +93,7 @@ If it times out, see [Troubleshooting](#troubleshooting).
 
 End Encounter leaves the Player Screen showing the finished fight, monsters included, because `_leave_encounter` never refreshes the views. On the web page this would stay up on every player's phone. Call `self._refresh_views()` at the end of `_leave_encounter` (`encounters_mixin.py:223`), and add a test.
 
-### Step 2: the server (`combat/combat_ui_qt/player_server.py`, new, no PyQt imports)
+### Step 2: the server (`combat/ui/player_server.py`, new, no PyQt imports)
 
 - `PlayerFeed`: holds the latest JSON and ETag behind a lock. `publish(title, rows)` replaces them. Publish only finished `bytes`, never live objects.
 - `PlayerServer`: `start(host, port)`, `stop()` and `url`.
@@ -105,7 +105,7 @@ End Encounter leaves the Player Screen showing the finished fight, monsters incl
   - **Don't use `socket.gethostbyname(socket.gethostname())`.** On this PC it returns `172.22.80.1`, the WSL adapter, which phones can't reach.
   - Start from the local address of a connected UDP socket, which sends nothing and gives `192.168.0.143` here. Add the other private addresses, drop `169.254.*`, and rank `192.168.*` first, then `10.*`, then `172.16-31.*`, then Tailscale's `100.64-127.*`. A connected VPN (`10.5.0.2` is NordVPN's adapter) or a VirtualBox adapter can still fool the ranking, so the dialog in step 4 lets the DM pick.
 
-### Step 3: the page (`combat/combat_ui_qt/player_page.html`, new)
+### Step 3: the page (`combat/ui/player_page.html`, new)
 
 - Poll with `setTimeout` so requests can't pile up, and give each one a 3-second timeout.
 - Poll straight away on `visibilitychange`, so a phone catches up the moment it wakes.

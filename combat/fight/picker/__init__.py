@@ -7,5 +7,5 @@ EffectOption saying what it fills in on the form. Qt-free.
 - described: the row of a CombatEffect; effect_text: an effect read from
   rules text; row_line, row_notes: what a row says
 - costs: the slots and actions a row costs; pick_ranges: how far it reaches
-- trigger_rows: the rows a trigger fires, as combat/effects/triggers.py
+- trigger_rows: the rows a trigger fires, as combat/lasting_effects/triggers.py
   asks them"""

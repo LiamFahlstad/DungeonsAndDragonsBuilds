@@ -82,14 +82,14 @@ Invalid input is rejected where it enters, with a message naming what is wrong. 
 Shared fields and behaviour live once, in a base that can't be built by accident. Code tests against the base, never against a list of subclasses. Each subclass says what is its own, so adding a case is one class, not edits in several chains that must agree.
 - *Smell:* the same 7 parameters written out in 4 classes; "never build this base itself" in a docstring; `isinstance(x, (A, B, C))` where A, B and C share a base; several `isinstance` chains over the same classes; the same override hand-written in many subclasses.
 - *Treatment:* an abstract base (`ABC`) holding the shared fields and declaring what each subclass answers; subclasses that add only what differs; `isinstance(x, Base)`; one generic method on the base instead of N overrides.
-- *Example:* `AttackAbility` declares the attack fields once, and each attack class is its roll type and its distances. In `combat/effects/outcomes.py`, each outcome record says whose trigger rows it fires, replacing three chains.
+- *Example:* `AttackAbility` declares the attack fields once, and each attack class is its roll type and its distances. In `combat/lasting_effects/outcomes.py`, each outcome record says whose trigger rows it fires, replacing three chains.
 
 ### P10. Small modules, grouped by what things are
 
 A module holds one kind of thing, and its imports point one way. Loose helpers move next to their callers' shared concept (or into a module of their own), not between unrelated classes.
 - *Smell:* one file mixing a base class, reflection, text helpers and several families of subclasses; private (`_name`) helpers imported across modules; a function-level import that dodges an import cycle.
 - *Treatment:* a module per family; pure helpers in their own module; a private name another module needs becomes public under a name for what it gives. A package may re-export its names when its import path is public; inside a codebase, prefer importers that name where a thing lives.
-- *Example:* `MonsterAbilities.py` (968 lines) became a package of 7 modules. `combat/effects/modifiers.py` (1,089 lines) became seven modules by job.
+- *Example:* `MonsterAbilities.py` (968 lines) became a package of 7 modules. `combat/lasting_effects/modifiers.py` (1,089 lines) became seven modules by job.
 
 ### P11. Docstrings and comments say what, when and why, not history
 
@@ -109,14 +109,14 @@ No dynamic class factories, no metaprogramming, no dense one-liners to decode. R
 A rule of the game or of the code is written once, and everything that needs it calls that one place. There is one way to do each thing: one way to grant, to record a bonus, to read a value.
 - *Smell:* the same check in two modules (losing Dodge, an ability modifier); two helpers that do the same job under different names; a second way to grant something beside the builder's.
 - *Treatment:* one function or method, in the lowest layer that needs it; the copies call it.
-- *Example:* `ability_modifier_of` lives once, in `combat/effects/ability_scores.py`, and the AC rules and the UI call it (CS-059). One `counted_once` collector in `combat/effects/modifiers.py` replaced three.
+- *Example:* `ability_modifier_of` lives once, in `combat/lasting_effects/ability_scores.py`, and the AC rules and the UI call it (CS-059). One `counted_once` collector in `combat/lasting_effects/modifiers.py` replaced three.
 
 ### P14. Layers point down; describe apart from render
 
 Every module belongs to a layer, and imports only point down (`tests/codebase/test_layering.py`). Data and rules describe; presentation renders.
-- *Smell:* content importing `Combat`; a Qt import in `combat/fight/`, `combat/effects/` or `combat/arena/`; HTML or widget code inside a feature; a view refresh that changes the fight; a `TYPE_CHECKING` block hiding an upward import.
+- *Smell:* content importing `Combat`; a Qt import in `combat/fight/`, `combat/lasting_effects/` or `combat/arena/`; HTML or widget code inside a feature; a view refresh that changes the fight; a `TYPE_CHECKING` block hiding an upward import.
 - *Treatment:* move the code to its layer; the lower layer owns the interface (a Protocol such as `engine/character/view.py`'s `CharacterView`) and the higher one implements it; rules return results and the UI draws them.
-- *Example:* `combat/effects/` and `combat/arena/` are Qt-free and imported by the UI, never the other way round. The counter-example: `_refresh_views` lands whoever falls (`_land_fallers`), so drawing the views changes the fight.
+- *Example:* `combat/lasting_effects/` and `combat/arena/` are Qt-free and imported by the UI, never the other way round. The counter-example: `_refresh_views` lands whoever falls (`_land_fallers`), so drawing the views changes the fight.
 
 ### P15. Rules are fields, not parsed text
 
@@ -193,6 +193,6 @@ The `test-bughunter` agent's prompt has the full method; this is the standard ev
 Rules about this codebase rather than clean code in general.
 - **Rulebook numbers** get a name in `rules/numbers.py` (`ALL_LEVELS`, `ability_modifier()`). A number that is one feature's own rule stays in that feature. A presentation number (CSS, a column width) stays where it is used.
 - **The character engine is order-independent.** A feature's `apply()` only records, through the write-only `LedgerWriter` (`engine/ledger/ledger_writer.py`); anything that depends on another stat is a formula worked out when it is read. `tests/model/test_feature_apply_order.py`, `tests/presentation/test_order_invariance.py` and `tests/model/test_part_merge_rules.py` check it.
-- **Module and folder names follow PEP 8:** every module and package folder is lowercase, words joined by `_` (`combat/combat_ui_qt/use_cast/`, `building/character_builder.py`, `y2024_bard_valor_clover.py`, `run_combat_simulator.py`). An acronym is one word (`ui`, `dnd2024`, `wikidot`), and so is "subclass". Classes stay PascalCase, so an import says which one it gets (`from building.character_builder import CharacterBuilder`). Folders without Python (`Notes/`, `SourceTexts/`) are not packages and keep their own names. `tests/codebase/test_module_names.py` enforces it, and `rename_modules.py` (below) renames a module that breaks it.
+- **Module and folder names follow PEP 8:** every module and package folder is lowercase, words joined by `_` (`combat/ui/use_cast/`, `building/character_builder.py`, `y2024_bard_valor_clover.py`, `run_combat_simulator.py`). An acronym is one word (`ui`, `dnd2024`, `wikidot`), and so is "subclass". Classes stay PascalCase, so an import says which one it gets (`from building.character_builder import CharacterBuilder`). Folders without Python (`Notes/`, `SourceTexts/`) are not packages and keep their own names. `tests/codebase/test_module_names.py` enforces it, and `rename_modules.py` (below) renames a module that breaks it.
 - **Tools:** every new or changed signature is annotated; `./typecheck.sh <folder>` shows no new errors; format only your own files, with `./format_changed.sh`, never the whole repo with `./format.sh`.
 - **Content rules** (`origin=` categories, 2014/2024 subclasses, generated files, `Dice` for amounts, homebrew monster limits) are in CLAUDE.md and the `review-house-rules` skill.

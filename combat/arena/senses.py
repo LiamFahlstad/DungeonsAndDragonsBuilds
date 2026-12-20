@@ -35,8 +35,8 @@ from combat.arena.cover import cover_from
 from combat.arena.geometry import Cell
 from combat.arena.lasting import ACTIVE_SPELLS_KEY, AREA_KEY, record_cells, record_rules
 from combat.arena.terrain import Light
-from combat.effects.modifiers import has_condition, modifiers_on
-from combat.effects.sight import UNKNOWN, Seen
+from combat.lasting_effects.modifiers import has_condition, modifiers_on
+from combat.lasting_effects.sight import UNKNOWN, Seen
 from rules.conditions import Condition
 from rules.creatures import Sense
 from engine.character.character import Character

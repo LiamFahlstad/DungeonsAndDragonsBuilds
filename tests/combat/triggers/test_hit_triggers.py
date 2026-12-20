@@ -1,5 +1,5 @@
 """What a hit triggers (Notes/combat-effects-plan/, Phase 6, steps 6.1-6.3):
-CombatTrigger as data, combat/effects/triggers.py's outcome_firings with
+CombatTrigger as data, combat/lasting_effects/triggers.py's outcome_firings with
 its gates and modes, and the combat window's three hit paths, the pop-up and
 the setting.
 
@@ -38,10 +38,10 @@ from combat.fight.monster_effect_text import (
     read_text,
 )
 from combat.fight.saves import CustomEffect
-from combat.combat_ui_qt.trigger_prompt import TriggerPrompt
-from combat.effects.firings import TriggerChoice, TriggerMode, TriggerRow, Uses
-from combat.effects.outcomes import AttackOutcome
-from combat.effects.triggers import kind_fits, outcome_firings
+from combat.ui.trigger_prompt import TriggerPrompt
+from combat.lasting_effects.firings import TriggerChoice, TriggerMode, TriggerRow, Uses
+from combat.lasting_effects.outcomes import AttackOutcome
+from combat.lasting_effects.triggers import kind_fits, outcome_firings
 from content.monsters.cr_2.monsters import Ogre
 from content.monsters.cr_5.monsters import HillGiant
 from rules.conditions import Condition
@@ -51,7 +51,7 @@ from combat_effects.combat_effect import CombatCondition, CombatEffect, TurnEdge
 from combat_effects.modifiers import AttackKind, ExtraDamageOnHit
 from combat_effects.triggers import CombatTrigger, TriggerEvent, trigger_problems
 from tests._combat_ui import make_ui
-from combat.effects.active_effects import UntilTurn
+from combat.lasting_effects.active_effects import UntilTurn
 
 TUMBLE = CombatTrigger(
     TriggerEvent.HIT, needs_damage=True, largest_target=CreatureSize.LARGE

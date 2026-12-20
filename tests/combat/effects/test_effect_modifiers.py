@@ -16,21 +16,11 @@ from PyQt6.QtWidgets import QDialog, QLabel, QMessageBox, QPushButton, QWidget
 
 from content.spells.spell_factory import SpellFactory
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
-from combat.effects.active_effects import (
-    KEY,
-    badge_modifiers,
-    ending_conditions,
-    find_effect,
-    give_modifiers,
-    new_effect,
-    remove_effect,
-    says_something,
-    upgrade_old_keys,
-)
-from combat.effects.armor_class import armor_class_bonus
-from combat.effects.defenses import resists
-from combat.effects.modifiers import modifiers_on
-from combat.effects.roll_plans import RollBonus, attack_plan, save_plan
+from combat.lasting_effects.active_effects import KEY, badge_modifiers, ending_conditions, find_effect, give_modifiers, new_effect, remove_effect, says_something, upgrade_old_keys, ForSeconds
+from combat.lasting_effects.armor_class import armor_class_bonus
+from combat.lasting_effects.defenses import resists
+from combat.lasting_effects.modifiers import modifiers_on
+from combat.lasting_effects.roll_plans import RollBonus, attack_plan, save_plan
 from combat.fight.saves import CustomEffect, EffectOption, roll_save, OptionKind
 from rules.abilities import Ability
 from rules.conditions import Condition
@@ -56,8 +46,7 @@ from combat_effects.modifiers import (
 )
 from engine.creatures.combatants import Visibility
 from tests._combat_ui import make_ui, open_dialog
-from combat.effects.roll_modes import ADVANTAGE, NEUTRAL
-from combat.effects.active_effects import ForSeconds
+from combat.lasting_effects.roll_modes import ADVANTAGE, NEUTRAL
 
 BLESS = D20Bonus((D20Test.ATTACK_ROLL, D20Test.SAVING_THROW), "1d4")
 HALF, THREE_QUARTERS = (
@@ -281,7 +270,7 @@ def test_a_record_from_before_modifiers_gets_none_on_a_copy():
 
 
 # ---------------------------------------------------------------------------
-# What the modifiers make of a roll (combat/effects/roll_plans.py)
+# What the modifiers make of a roll (combat/lasting_effects/roll_plans.py)
 
 
 def test_an_effects_modifiers_count_while_its_badge_is_on():

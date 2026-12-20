@@ -1,5 +1,5 @@
 """What a lasting effect does as a turn starts or ends (Notes/combat-effects-plan/,
-step 3.5): AtTurnStart and AtTurnEnd, as data, as combat/effects/triggers.py
+step 3.5): AtTurnStart and AtTurnEnd, as data, as combat/lasting_effects/triggers.py
 finds them, and in the combat window.
 
 Expected values come from the two spells' text. Heroism: "Until the spell
@@ -35,10 +35,10 @@ from combat.encounters.party_allies import mark
 from combat.fight.picker.spell_rows import spell_options
 from combat.fight.picker.trigger_rows import trigger_option
 from combat.fight.saves import AmountKind
-from combat.effects.active_effects import find_effect, give_modifiers, note_origin
-from combat.effects.defenses import immune_to_condition
-from combat.effects.sides import on_party_side
-from combat.effects.triggers import turn_firings
+from combat.lasting_effects.active_effects import find_effect, give_modifiers, note_origin
+from combat.lasting_effects.defenses import immune_to_condition
+from combat.lasting_effects.sides import on_party_side
+from combat.lasting_effects.triggers import turn_firings
 from combat_effects.combat_effect import CombatHitPoints
 from combat_effects.modifiers import (
     AtTurnEnd,

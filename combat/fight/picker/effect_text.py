@@ -13,7 +13,7 @@ from functools import lru_cache
 
 import attr
 
-from combat.effects.active_effects import UntilTurn
+from combat.lasting_effects.active_effects import UntilTurn
 from rules.abilities import Ability
 from rules.conditions import Condition
 from rules.dice import Dice

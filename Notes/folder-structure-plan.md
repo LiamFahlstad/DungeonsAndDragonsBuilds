@@ -643,7 +643,7 @@ of commits, against this plan.
 - [x] Step 7. `building/`, `builds/` and `character_creator/` (2026-12-20)
 - [ ] Step 8. `campaigns/` and the simulator's own names
   - [x] 8a `campaigns/` (2026-12-20)
-  - [ ] 8b The simulator's own names
+  - [x] 8b The simulator's own names (2026-12-20)
   - [ ] 8c `combat/tools/` to `tools/`
 - [ ] Step 9. `sheets/` and `tools/`
 - [ ] Step 10. Keep it that way
@@ -996,3 +996,12 @@ out (Step 0).
     `combat/` imports no campaign (the `combat` layer lost `campaigns`, and
     the registry's allowlist entry is gone); the map tool's
     `ROOT / "combat" / "campaigns"` was fixed by hand.
+23. **Step 8b as built** (2026-12-20). `combat/lasting_effects/`,
+    `combat/ui/`, and `combat/definitions.py` split by the tool's name moves
+    into `turns.py` (`Phase`, `ActionCost`), `logged_actions.py` (`Action`)
+    and `statuses.py` (`CombatStatus`, `tracked_condition_names`,
+    `ConditionRule`), each given a docstring. The layering test places the
+    three in `combat_names`; test_combat_ui_structure keeps them as the
+    files allowed loose in `combat/`, and its `UI` folder (a path segment
+    the tool can't see) is `combat/ui`. The real fights rebuild the same as
+    after 8a.

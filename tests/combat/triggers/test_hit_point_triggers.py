@@ -46,10 +46,10 @@ from content.classes.warlock.subclasses.warlock_fiend import DarkOnesBlessing
 from content.classes.wizard.subclasses.wizard_necromancer import HarvestUndead
 from combat.fight.picker.effect_options import effect_options
 from combat.fight.picker.trigger_rows import triggered_rows
-from combat.effects.damage_firings import drop_firings
-from combat.effects.firings import TriggerChoice, TriggerMode
-from combat.effects.outcomes import BloodiedOutcome, DropOutcome, KnockoutOutcome
-from combat.effects.triggers import outcome_firings
+from combat.lasting_effects.damage_firings import drop_firings
+from combat.lasting_effects.firings import TriggerChoice, TriggerMode
+from combat.lasting_effects.outcomes import BloodiedOutcome, DropOutcome, KnockoutOutcome
+from combat.lasting_effects.triggers import outcome_firings
 from content.monsters.cr_2.monsters import Ogre
 from rules.classes import CharacterClass
 from rules.damage import DamageType

@@ -19,7 +19,7 @@ import pytest
 
 from content.classes.monk.subclasses.monk_elements import ElementalAttunement
 from content.spells.spell_factory import SpellFactory
-from combat.definitions import ActionCost
+from combat.turns import ActionCost
 from combat.fight.picker.spell_rows import spell_options
 from rules.abilities import Ability
 from combat_effects.action_type import ActionType

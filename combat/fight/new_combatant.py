@@ -19,7 +19,7 @@ combat/fight/combatant.py (Combatant); a new key is declared there first
 """
 
 from rules.abilities import Ability
-from combat.effects.ability_scores import ability_modifier_of
+from combat.lasting_effects.ability_scores import ability_modifier_of
 from combat.fight.combatant import INITIATIVE_EXTRA_KEY, KnownSpell
 from engine.character.character import Character
 from engine.spells.spell import Spell

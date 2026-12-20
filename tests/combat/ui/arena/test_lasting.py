@@ -24,7 +24,7 @@ from PyQt6.QtWidgets import (
 from combat.arena.arena import POSITION_KEY
 from combat.arena.geometry import Cell
 from combat.arena.lasting import AREA_KEY, lasting_areas
-from combat.combat_ui_qt.arena_mixin import ARENA_PAGE, area_lasts
+from combat.ui.arena_mixin import ARENA_PAGE, area_lasts
 from combat.fight.picker.spell_rows import spell_named
 from combat.fight.saves import EffectOption, OptionKind
 from combat.encounters.basic_stat_blocks import Pirate

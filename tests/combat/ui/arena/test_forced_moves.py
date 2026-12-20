@@ -21,9 +21,9 @@ from combat.arena.movement import MOVED_KEY
 from combat.arena.arena import POSITION_KEY
 from combat.arena.geometry import Cell
 from combat.arena.terrain import Ground, MapObject, Spot
-from combat.combat_ui_qt.arena_view import move_kind
+from combat.ui.arena_view import move_kind
 from combat.fight.moves import MoveKind
-from combat.effects.firings import OpportunityAttack
+from combat.lasting_effects.firings import OpportunityAttack
 from combat.logs.files import read_json
 from content.monsters.cr_1.monsters import Tiger
 from combat.logs.player_log import is_round_key

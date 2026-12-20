@@ -58,14 +58,14 @@ tests/
   presentation/      presentation/: sheets, cards, monster sheet
   combat/
     arena/           combat/arena/
-    effects/         combat/effects/: modifiers, badges, lasting effects
-    triggers/        combat/effects/triggers.py and the *_triggers tests
+    effects/         combat/lasting_effects/: modifiers, badges, lasting effects
+    triggers/        combat/lasting_effects/triggers.py and the *_triggers tests
     fight/           combat/fight/
     picker/          combat/fight/picker/: the rows the Custom Effect picker
                      builds from features, spells, items, monsters
     monsters/        content/monsters/: stat block text, species
     encounters/      combat/encounters/, combat/logs/
-    ui/              combat/combat_ui_qt/
+    ui/              combat/ui/
       arena/         the battle map and Map Painter in the UI
   codebase/          rules over the whole code: layering, structure, probes
   tooling/           .claude/ config, skills, hooks, commit plans, format

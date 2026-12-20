@@ -9,7 +9,7 @@
 attrs>=24.0.0
 
 # Combat Simulator Dependencies
-# Required to run run_combat_simulator.py and the PyQt6-based combat UI (combat/combat_ui_qt/)
+# Required to run run_combat_simulator.py and the PyQt6-based combat UI (combat/ui/)
 PyQt6>=6.0.0
 
 # Testing

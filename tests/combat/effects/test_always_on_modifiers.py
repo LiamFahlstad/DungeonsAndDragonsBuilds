@@ -34,17 +34,13 @@ from content.species.dwarf import DwarvenResilience
 from content.species.gnome import GnomishCunning
 from content.species.halfling import Brave
 from content.species.kalashtar import DualMind
-from combat.combat_ui_qt.steps import run_step
+from combat.ui.steps import run_step
 from combat.fight.repeat_saves import roll_repeat
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
-from combat.effects.active_effects import repeat_saves
-from combat.effects.always_on import (
-    KEEPS_CONCENTRATION,
-    SaveAgainst,
-    always_on_modifiers,
-)
-from combat.effects.modifiers import held_conditions
-from combat.effects.roll_plans import save_plan
+from combat.lasting_effects.active_effects import repeat_saves
+from combat.lasting_effects.always_on import KEEPS_CONCENTRATION, SaveAgainst, always_on_modifiers
+from combat.lasting_effects.modifiers import held_conditions
+from combat.lasting_effects.roll_plans import save_plan
 from combat.fight.saves import (
     CustomEffect,
     EffectOption,
@@ -65,7 +61,7 @@ from engine.creatures.monster_abilities import MagicResistance, MonsterAbility
 from tests._combat_ui import make_ui
 from engine.character.character import Character
 from engine.character.character_sources import CharacterSources
-from combat.effects.roll_modes import ADVANTAGE, NEUTRAL
+from combat.lasting_effects.roll_modes import ADVANTAGE, NEUTRAL
 
 SPELL_SAVE = SaveAgainst(spell=True)
 FEATURE_SAVE = SaveAgainst(spell=False)

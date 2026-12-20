@@ -1,6 +1,6 @@
 """Wild Shape in the combat simulator: a Druid's combatant taking on a Beast
 form's game statistics by the 2024 rules (combat/fight/wild_shape.py), and the UI
-around it (combat/combat_ui_qt/wild_shape_mixin.py): spending a use, the
+around it (combat/ui/wild_shape_mixin.py): spending a use, the
 temporary Hit Points and badge, the form's attacks on the turn column,
 leaving the form by choice or by being knocked out, undo, no spellcasting,
 and the form lasting into the next encounter through the player log."""
@@ -12,8 +12,8 @@ import pytest
 from PyQt6.QtWidgets import QMenu, QPushButton
 
 from content.spells.spell_factory import SpellFactory
-from combat.combat_ui_qt import CombatAppQt
-from combat.definitions import Action
+from combat.ui import CombatAppQt
+from combat.logged_actions import Action
 from combat.encounters.config import resolve_players
 from combat.fight.encounter_log import prepare_log, scenario_log_path
 from content.monsters.cr_1.monsters import BrownBear, Tiger
@@ -25,7 +25,7 @@ from combat.fight.picker.effect_options import (
 from combat.fight.picker.weapon_rows import wielded_weapons
 from combat.fight.new_combatant import combatant_from_character
 from combat.encounters.scenario import CombatScenario
-from combat.combat_ui_qt.rest import _restore_feature_uses
+from combat.ui.rest import _restore_feature_uses
 from combat.fight.rests import SHORT_REST_CADENCES
 from engine.features.feature import RegainedOn
 from combat.fight.wild_shape import wild_shape_uses_left

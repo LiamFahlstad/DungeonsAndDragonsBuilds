@@ -28,8 +28,8 @@ from combat.arena.arena import (
 from combat.arena.geometry import Cell
 from combat.arena.placement import can_end_at, nearest_cell
 from combat.arena.reach import reach_ft
-from combat.effects.modifiers import has_condition
-from combat.effects.stats_in_use import size_in_use
+from combat.lasting_effects.modifiers import has_condition
+from combat.lasting_effects.stats_in_use import size_in_use
 from rules.conditions import Condition
 from rules.creatures import CreatureSize
 

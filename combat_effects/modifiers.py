@@ -2,7 +2,7 @@
 Armor Class and the damage it takes, while it has it: the vocabulary of lasting
 effects (Notes/combat-effects-plan/, Phase 3). The rules conditions are
 written in it (combat_effects/rules_conditions.py); spells and features will be
-too. The combat simulator reads it (combat/effects/), so content never imports
+too. The combat simulator reads it (combat/lasting_effects/), so content never imports
 Combat. A badge's triggers (AtTurnStart, AtTurnEnd: what it does as a turn
 starts or ends) are in the same list, as they are what it does too.
 
@@ -11,11 +11,11 @@ decide by itself has a `when`, said as what follows "if": it is shown to the
 GM next to the roll, not counted. Whether one of an attack's two creatures
 sees the other isn't a `when` but a field (`sight`: Invisible's "the
 attacker can't see it"), which the battle map's sight settles when it knows
-(combat/effects/roll_plans.py) and which is said to the GM otherwise. How
+(combat/lasting_effects/roll_plans.py) and which is said to the GM otherwise. How
 far the attacker is isn't a `when` either but fields (`within_ft`,
 `farther_than_ft`: Prone's "if the attacker is within 5 feet of it"),
 which the battle map's distance settles when both creatures are on it
-(combat/effects/modifiers.py, settled_by_distance), and which are said to
+(combat/lasting_effects/modifiers.py, settled_by_distance), and which are said to
 the GM otherwise (attacker_distance_text). Anything
 that changes no roll, AC, Hit Point maximum, Speed, size or damage is a Note.
 
@@ -145,7 +145,7 @@ class D20Mode:
     it makes": Sap, Vicious Mockery); the badge ends once that roll is made.
 
     What a saving throw is against, which the simulator knows where it rolls
-    one (combat/effects/always_on.py, SaveAgainst), and which settles these
+    one (combat/lasting_effects/always_on.py, SaveAgainst), and which settles these
     as a distance settles AttacksAgainst's: `against_spells` (Magic
     Resistance: "saving throws against spells and other magical effects"),
     `against_conditions` ("saving throws you make to avoid or end the

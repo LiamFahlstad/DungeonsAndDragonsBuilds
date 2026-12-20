@@ -22,7 +22,7 @@ from PyQt6.QtWidgets import (
 from combat.arena.areas import AreaOfEffect, AreaShape
 from combat.arena.arena import POSITION_KEY
 from combat.arena.geometry import Cell
-from combat.combat_ui_qt.arena_mixin import ARENA_PAGE, CARDS_PAGE, area_reading
+from combat.ui.arena_mixin import ARENA_PAGE, CARDS_PAGE, area_reading
 from combat.fight.picker.spell_rows import spell_named, spell_option
 from combat.fight.saves import EffectOption, OptionKind
 from combat.encounters.basic_stat_blocks import Pirate

@@ -92,7 +92,7 @@ to grant, to record a bonus, to read a value.
 - *Treatment:* one function or method, in the lowest layer that needs it;
   the copies call it.
 - *Example:* `ability_modifier_of` moved down to
-  `combat/effects/ability_scores.py` and `Fight/saves.py` uses it (CS-059);
+  `combat/lasting_effects/ability_scores.py` and `Fight/saves.py` uses it (CS-059);
   one `counted_once` collector instead of three.
 
 ### P14. Layers point down; describe apart from render
@@ -100,13 +100,13 @@ to grant, to record a bonus, to read a value.
 Every module belongs to a layer, and imports only point down
 (`tests/codebase/test_layering.py`). Data and rules describe; presentation renders.
 - *Smell:* content importing `Combat`; a Qt import in `combat/fight/`,
-  `combat/effects/` or `combat/arena/`; HTML or widget code inside a
+  `combat/lasting_effects/` or `combat/arena/`; HTML or widget code inside a
   feature; a view refresh that changes the fight; a `TYPE_CHECKING` block
   hiding an upward import.
 - *Treatment:* move the code to its layer; the lower layer owns the
   interface (a Protocol such as `CharacterView`) and the higher one
   implements it; rules return results and the UI draws them.
-- *Example:* `combat/effects/` and `combat/arena/` are Qt-free and imported
+- *Example:* `combat/lasting_effects/` and `combat/arena/` are Qt-free and imported
   by the UI, never the other way round. `_land_fallers` in `_refresh_views`
   is the counter-example.
 

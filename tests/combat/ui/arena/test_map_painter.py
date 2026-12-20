@@ -19,15 +19,8 @@ from combat.arena.arena import ArenaSettings, distance_ft, footprint, position
 from combat.arena.geometry import Cell
 from combat.arena.maps import MapDesign, map_path, read_map, write_map
 from combat.arena.terrain import Ground, Light, MapObject, Spot
-from combat.combat_ui_qt import CombatAppQt
-from combat.combat_ui_qt.map_painter import (
-    GROUND_TAB,
-    HEIGHT_TAB,
-    LIGHT_TAB,
-    OBJECT_TAB,
-    START_TAB,
-    MapPainterDialog,
-)
+from combat.ui import CombatAppQt
+from combat.ui.map_painter import GROUND_TAB, HEIGHT_TAB, LIGHT_TAB, OBJECT_TAB, START_TAB, MapPainterDialog
 from combat.encounters.basic_stat_blocks import Pirate
 from combat.logs.files import read_json, write_json
 from content.monsters.cr_1.monsters import Tiger

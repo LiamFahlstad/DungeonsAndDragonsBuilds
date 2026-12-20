@@ -20,17 +20,7 @@ from combat.fight.picker.spell_rows import spell_options
 from combat.fight.saves import EffectOption, OptionKind
 from combat.fight.badge_text import FEATURE_BADGE_COLOR
 from combat.fight.saves import CustomEffect
-from combat.effects.active_effects import (
-    FEATURE,
-    SPELL,
-    find_effect,
-    is_linked,
-    link_badge,
-    linked_badges_left_without,
-    linked_conditions,
-    new_effect,
-    says_something,
-)
+from combat.lasting_effects.active_effects import FEATURE, SPELL, find_effect, is_linked, link_badge, linked_badges_left_without, linked_conditions, new_effect, says_something
 from tests._combat_ui import make_ui
 
 

@@ -30,9 +30,9 @@ from pathlib import Path
 from typing import Callable
 
 import combat.logs.player_log as PlayerLog
-from combat.definitions import Action
-from combat.effects.active_effects import carried_past_the_fight
-from combat.effects.sides import (
+from combat.logged_actions import Action
+from combat.lasting_effects.active_effects import carried_past_the_fight
+from combat.lasting_effects.sides import (
     ENCOUNTER_ALLY_KEY,
     PARTY_ALLY_KEY,
     is_party_ally,

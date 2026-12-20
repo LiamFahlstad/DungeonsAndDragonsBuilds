@@ -21,11 +21,11 @@ from content.spells.spell_classes.level4 import FireShield
 from combat.fight.picker.trigger_rows import badge_trigger_row, trigger_option
 from combat.fight.monster_actions import parse_action
 from combat.fight.monster_effect_text import read_effects
-from combat.effects.active_effects import give_modifiers
-from combat.effects.firings import TriggerChoice, TriggerMode
-from combat.effects.modifiers import rolled_modifiers
-from combat.effects.outcomes import AttackOutcome
-from combat.effects.triggers import badge_hit_firings
+from combat.lasting_effects.active_effects import give_modifiers
+from combat.lasting_effects.firings import TriggerChoice, TriggerMode
+from combat.lasting_effects.modifiers import rolled_modifiers
+from combat.lasting_effects.outcomes import AttackOutcome
+from combat.lasting_effects.triggers import badge_hit_firings
 from content.monsters.cr_2.monsters import Ogre
 from rules.damage import DamageType
 from combat_effects.combat_effect import CombatDamage, CombatEffect

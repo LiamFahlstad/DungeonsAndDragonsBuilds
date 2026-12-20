@@ -209,7 +209,7 @@ __marimo__/
 # Files
 *.html
 # The player link's page is source, not a generated sheet.
-!combat/combat_ui_qt/player_page.html
+!combat/ui/player_page.html
 # The CR distributions report's template is source; the report it fills isn't.
 !combat/tools/monster_cr_distributions_template.html
 

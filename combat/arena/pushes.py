@@ -31,7 +31,7 @@ from combat.arena.arena import (
 )
 from combat.arena.geometry import Cell, DistanceRule
 from combat.arena.placement import can_end_at
-from combat.effects.stats_in_use import size_in_use
+from combat.lasting_effects.stats_in_use import size_in_use
 from combat_effects.combat_effect import CombatPush
 from combat_effects.triggers import size_fits
 

@@ -4,7 +4,7 @@ column counts them."""
 
 from dataclasses import dataclass
 
-from combat.definitions import ActionCost
+from combat.turns import ActionCost
 from combat_effects.action_type import ActionType
 from engine.features.feature import Feature
 from engine.spells.spell_enums import CastingTimeType

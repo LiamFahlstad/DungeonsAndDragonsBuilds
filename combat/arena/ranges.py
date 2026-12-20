@@ -53,7 +53,7 @@ from content.items.weapons.simple_melee import (
 from combat.arena.arena import ArenaSettings, are_allies, distance_ft, out_of_the_fight
 from combat.arena.reach import MELEE_REACH_FT, REACH_WEAPON_FT
 from combat.arena.senses import sees
-from combat.effects.sight import NO_SIGHT, Sight
+from combat.lasting_effects.sight import NO_SIGHT, Sight
 from rules.weapons import WeaponProperty
 from combat_effects.modifiers import D20Mode, D20Test, Modifier, RollMode
 from engine.items.weapon import AbstractWeapon

@@ -23,7 +23,7 @@ python $T start wrath_of_durmor "Goblin King" A8       # "-" removes the start
 - `terrain.py`: `Spot(ground, height_ft, light, thing)` per cell; `Terrain.cells` keeps only non-plain cells. `MapObject(name, blocks, difficult, cover, hazard)`, `OBJECT_PRESETS`.
 - `ArenaSettings.terrain` (arena.py): every arena rule already takes the settings. `to_dict()` has `"terrain"` only when painted, so old logs stay identical.
 - `maps.py`: `MapDesign(settings, starts: {name: Cell})` in `<Campaign>/maps/<id>.json`; `place_at_starts`; starts are keyed by the fight's combatant name ("Greypaw (Ally) (Greypaw (Young))").
-- UI: `CombatUIQt/map_painter.py`. `PainterView` is an `ArenaView` whose mouse paints, `MapPainterDialog` has a tab per tool, and `MapPainterMixin` handles the window side. Drawing is `arena_view.draw_terrain`.
+- UI: `combat/ui/map_painter.py`. `PainterView` is an `ArenaView` whose mouse paints, `MapPainterDialog` has a tab per tool, and `MapPainterMixin` handles the window side. Drawing is `arena_view.draw_terrain`.
 
 ## Rules counted
 

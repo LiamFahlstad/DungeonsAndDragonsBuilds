@@ -35,10 +35,10 @@ from builds.characters.y2024_paladin_devotion_edmund import (
 from content.spells.spell_factory import SpellFactory
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
 from combat.fight.amounts import AmountError
-from combat.definitions import Action, ActionCost
-from combat.effects.active_effects import CUSTOM, SPELL, active_effects
-from combat.effects.active_effects import repeat_saves, timed_effects, timers
-from combat.effects.roll_plans import RollPlan
+from combat.logged_actions import Action
+from combat.turns import ActionCost
+from combat.lasting_effects.active_effects import CUSTOM, SPELL, active_effects, repeat_saves, timed_effects, timers, ForSeconds, UntilTurn
+from combat.lasting_effects.roll_plans import RollPlan
 from combat.fight.attack_rolls import AttackRoll
 from combat_effects.combat_effect import EffectRoll, TurnEdge, TurnOf
 from combat.fight.saves import (
@@ -62,8 +62,7 @@ from engine.features.feature import Feature
 from engine.creatures.combatants import DamageTypeEntry, Visibility
 from tests._combat_ui import answer_out_of_resources, make_ui, open_dialog, reopen
 from tests._combat_ui import described
-from combat.effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
-from combat.effects.active_effects import ForSeconds, UntilTurn
+from combat.lasting_effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
 
 FIRE = DamageType.FIRE.value
 

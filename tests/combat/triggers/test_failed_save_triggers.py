@@ -25,9 +25,9 @@ from builds.examples.y2024_fighter_arcane_archer_sylvaine_farshot import (
 from content.classes.fighter.fighter_features import Indomitable
 from combat.fight.picker.trigger_rows import triggered_rows
 from combat.fight.saves import CustomEffect, save_modifier
-from combat.effects.firings import TriggerChoice, TriggerMode
-from combat.effects.outcomes import FailedSaveOutcome
-from combat.effects.triggers import outcome_firings
+from combat.lasting_effects.firings import TriggerChoice, TriggerMode
+from combat.lasting_effects.outcomes import FailedSaveOutcome
+from combat.lasting_effects.triggers import outcome_firings
 from content.monsters.cr_2.monsters import Ogre
 from combat_effects.combat_effect import CombatEffect
 from combat_effects.triggers import CombatTrigger, TriggerEvent

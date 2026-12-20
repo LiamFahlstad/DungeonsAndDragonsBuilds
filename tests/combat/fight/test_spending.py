@@ -3,7 +3,8 @@ combat/fight/spells.py, logged through combat/fight/logger.py's Logger,
 Notes/combat-ui-refactor-plan.md step 5.4): each use is counted and logged
 with the action the party's replay reads, so the next run spends it too."""
 
-from combat.definitions import Action, ActionCost
+from combat.logged_actions import Action
+from combat.turns import ActionCost
 from combat.fight.log import apply_replay_action
 from combat.fight.logger import RecordingLogger
 from combat.fight.resources import count_feature_use, use_action

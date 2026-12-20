@@ -2,7 +2,7 @@
 combat effects describe (and its extensions'), or for one not described,
 what its text says; with the uses left of what each spends."""
 
-from combat.effects.firings import Uses
+from combat.lasting_effects.firings import Uses
 from engine.features.combat_adjustments import EffectSource, adjusted
 from combat_effects.combat_effect import CombatEffect, EffectRoll
 from engine.character.character import Character

@@ -8,8 +8,8 @@ from dataclasses import dataclass, replace
 
 import attr
 
-from combat.definitions import ActionCost
-from combat.effects.active_effects import UntilTurn
+from combat.turns import ActionCost
+from combat.lasting_effects.active_effects import UntilTurn
 from rules.dice import Dice, step_at
 from combat_effects.area import CombatArea
 from combat_effects.combat_effect import (

@@ -31,9 +31,9 @@ from combat.arena.ranges import (
     weapon_range,
 )
 from combat.fight.monster_actions import monster_action_range
-from combat.effects.roll_plans import attack_plan
+from combat.lasting_effects.roll_plans import attack_plan
 from combat.fight.monster_actions import parse_action
-from combat.effects.sight import NO_SIGHT
+from combat.lasting_effects.sight import NO_SIGHT
 from combat.fight.monster_effect_text import read_distances, read_effects
 from rules.abilities import Ability
 from rules.creatures import CreatureSize
@@ -47,7 +47,7 @@ from engine.creatures.monster_abilities import (
     MonsterAbility,
     RangedAttack,
 )
-from combat.effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
+from combat.lasting_effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL
 
 BOW = AttackRange(normal_ft=150, long_ft=600, what="Longbow")
 SWORD = AttackRange(reach_ft=5, what="Longsword")

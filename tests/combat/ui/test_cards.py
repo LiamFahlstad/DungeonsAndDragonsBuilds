@@ -12,7 +12,7 @@ import pytest
 from PyQt6.QtCore import QPoint, Qt
 from PyQt6.QtWidgets import QPushButton, QWidget
 
-from combat.effects.active_effects import SPELL, describe
+from combat.lasting_effects.active_effects import SPELL, describe
 from content.monsters.cr_0.monsters import DraconicSpirit
 from content.monsters.cr_12.monsters import Arcanaloth
 from content.monsters.cr_17.monsters import SphinxOfValor

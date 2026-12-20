@@ -27,11 +27,12 @@ from builds.characters.y2024_artificer_cartographer_obmar_stalskagg import (
     Y2024ArtificerCartographerObmarStalskaggCharacterBuilder as Obmar,
 )
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
-from combat.definitions import Action, ActionCost
-from combat.combat_ui_qt.player_view import player_view_rows
+from combat.logged_actions import Action
+from combat.turns import ActionCost
+from combat.ui.player_view import player_view_rows
 from combat.fight.monster_actions import parse_action
-from combat.combat_ui_qt.settings import SETTING_SECTIONS
-from combat.combat_ui_qt.styles import QSS
+from combat.ui.settings import SETTING_SECTIONS
+from combat.ui.styles import QSS
 from combat.fight.encounter_log import PLAYER_FIGHT_STATE_KEY, LogJSONEncoder
 from rules.creatures import CreatureSize
 from rules.damage import DamageType
@@ -445,7 +446,7 @@ def test_an_action_buttons_hit_gives_what_its_row_does(tmp_path, monkeypatch):
     brings its "Molten Strike: Prone" row (DI-082), asked first as the
     attack can be melee or ranged and only a melee one (a Slam) knocks
     Prone; a miss gives nothing."""
-    from combat.effects.firings import TriggerChoice
+    from combat.lasting_effects.firings import TriggerChoice
     from content.monsters.cr_6.monsters_homebrew import ManifestationOfDurmor
 
     asked = []

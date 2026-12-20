@@ -36,7 +36,7 @@ from content.classes.druid.subclasses.druid_moon import (
     CircleOfTheMoonSpells,
     ImprovedCircleForms,
 )
-from combat.effects.active_effects import FEATURE, describe
+from combat.lasting_effects.active_effects import FEATURE, describe
 from rules.abilities import Ability, Skill
 from rules.numbers import ability_modifier
 from engine.character.character import Character

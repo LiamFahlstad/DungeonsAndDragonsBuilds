@@ -30,9 +30,9 @@ from PyQt6.QtWidgets import (  # noqa: E402
 
 import pytest  # noqa: E402
 
-from combat.combat_ui_qt import CombatAppQt  # noqa: E402
-from combat.combat_ui_qt.styles import QSS  # noqa: E402
-from combat.effects.firings import TriggerChoice
+from combat.ui import CombatAppQt  # noqa: E402
+from combat.ui.styles import QSS  # noqa: E402
+from combat.lasting_effects.firings import TriggerChoice
 from combat.logs.combatant_origin import FROM_KEY, DefinitionKind  # noqa: E402
 from combat.encounters.scenario import CombatScenario
 from engine.creatures.monster_abilities import MonsterAbility  # noqa: E402
@@ -129,7 +129,7 @@ def open_dialog(monkeypatch, show) -> QDialog:
 
 def answer_out_of_resources(monkeypatch, yes: bool = True) -> list[str]:
     """Answer the combat UI's "out of resources ... anyway?" question
-    (the window's Asker, combat/combat_ui_qt/window_asker.py) with Yes or No without blocking on it, and return the
+    (the window's Asker, combat/ui/window_asker.py) with Yes or No without blocking on it, and return the
     text of each one asked, in order."""
     asked: list[str] = []
 

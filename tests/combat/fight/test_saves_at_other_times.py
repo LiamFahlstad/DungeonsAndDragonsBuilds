@@ -23,7 +23,7 @@ from PyQt6.QtWidgets import QDialog, QMessageBox
 
 from content.spells.spell_factory import SpellFactory
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
-from combat.effects.active_effects import find_effect, repeat_saves
+from combat.lasting_effects.active_effects import find_effect, repeat_saves
 from combat.fight.picker.spell_rows import spell_options
 from combat.fight.picked import picked_effect
 from combat.fight.repeat_saves import reminder

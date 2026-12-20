@@ -24,10 +24,10 @@ You are an expert on the combat simulator in this codebase. Implement tasks corr
 ```
 run_combat_simulator.py  --scenario <id> [--player-log <path>]
   └─ CombatAppQt(combatants=[], character_sheets=<party>, log_path=<prepared encounter log>, scenario_name=...)
-       └─ combat/combat_ui_qt/  — PyQt6 UI package, all actions, log read/write
+       └─ combat/ui/  — PyQt6 UI package, all actions, log read/write
             │    (app.py + damage_mixin/conditions_mixin/spells_mixin/turns_mixin/
             │     cards_mixin/logging_mixin/dialogs_mixin/window_mixin, styles.py, stats.py)
-            ├─ combat/definitions.py    — Action, CombatStatus, ConditionRule (stat blocks: engine/creatures/)
+            ├─ combat/turns.py, logged_actions.py, statuses.py — Phase/ActionCost, Action, CombatStatus/ConditionRule
             ├─ combat/encounters/basic_stat_blocks.py     — predefined combatant subclasses
             ├─ combat/encounters/config.py — the config dataclasses each encounters.py fills in, and validate()
             ├─ combat/encounters/scenario.py       — CombatScenario (one encounter, from the config)
@@ -46,8 +46,8 @@ Long `combat/` modules may not grow (`tests/codebase/test_combat_ui_structure.py
 | Path | Purpose |
 |---|---|
 | `run_combat_simulator.py` | Entry point — resolves a `CombatScenario` by name and launches the Qt UI |
-| `combat/combat_ui_qt/` | `CombatAppQt` class (in `app.py`) built from mixins across the package: actions (damage/heal/condition/spell slot/undo), initiative phase, logging |
-| `combat/definitions.py` | `Action` enum, `CombatStatus` (Bloodied, Concentrating), `ConditionRule`, `tracked_condition_names()`. Rules conditions and damage types are `rules.conditions.Condition` and `rules.damage.DamageType` |
+| `combat/ui/` | `CombatAppQt` class (in `app.py`) built from mixins across the package: actions (damage/heal/condition/spell slot/undo), initiative phase, logging |
+| `combat/turns.py`, `combat/logged_actions.py`, `combat/statuses.py` | `Phase` and `ActionCost`; the `Action` enum of logged actions; `CombatStatus` (Bloodied, Concentrating), `ConditionRule`, `tracked_condition_names()`. Rules conditions and damage types are `rules.conditions.Condition` and `rules.damage.DamageType` |
 | `engine/creatures/combatants.py` | `BasicCombatantData`, `ExtendedCombatantData`, `MonsterType`, `Alignment`, `Visibility`, `DamageTypeEntry` |
 | `engine/creatures/monster_abilities/` | `MonsterAbility` and its structured subclasses (`MeleeAttack`, `SavingThrowEffect`, ...) |
 | `combat/encounters/basic_stat_blocks.py` | Predefined combatant subclasses (monsters, players) |
@@ -55,7 +55,7 @@ Long `combat/` modules may not grow (`tests/codebase/test_combat_ui_structure.py
 | `combat/tools/` | `prepare_encounters.py` (check a campaign's encounters.py and prepare each encounter's log), `scrape_monsters.py` (fetch raw stat blocks) → `generate_monsters.py` (codegen `content/monsters/cr_*/`) |
 | `campaigns/<Campaign>/combat_logs/` | One prepared log per encounter, `<id>.json` (format below). Nothing else writes new logs |
 
-**Mixins share state through `combat/combat_ui_qt/state.py`.** Every mixin inherits `CombatWindowState`, which declares - with types - each attribute and method one mixin uses from another (`selected_character`, `_log_event`, ...). When a mixin starts using an attribute set elsewhere, or calls a method another mixin defines, declare it there too (copy the method's exact signature; its stub raises `NotImplementedError`). `./typecheck.sh combat/combat_ui_qt` must report 0 errors.
+**Mixins share state through `combat/ui/state.py`.** Every mixin inherits `CombatWindowState`, which declares - with types - each attribute and method one mixin uses from another (`selected_character`, `_log_event`, ...). When a mixin starts using an attribute set elsewhere, or calls a method another mixin defines, declare it there too (copy the method's exact signature; its stub raises `NotImplementedError`). `./typecheck.sh combat/ui` must report 0 errors.
 
 
 ## Key APIs

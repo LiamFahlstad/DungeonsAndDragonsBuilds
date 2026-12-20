@@ -15,10 +15,10 @@ from PyQt6.QtWidgets import QDialog, QMessageBox
 from builds.characters.y2024_barbarian_berserker_ymira_skullcrusher import (
     Y2024BarbarianBerserkerYmiraSkullcrusherCharacterBuilder as Ymira,
 )
-from combat.effects.damage_firings import drop_firings
-from combat.effects.triggers import attack_roll_firings
-from combat.effects.firings import TriggerChoice, TriggerMode
-from combat.effects.outcomes import DropOutcome
+from combat.lasting_effects.damage_firings import drop_firings
+from combat.lasting_effects.triggers import attack_roll_firings
+from combat.lasting_effects.firings import TriggerChoice, TriggerMode
+from combat.lasting_effects.outcomes import DropOutcome
 from combat.fight.monster_actions import monster_actions
 from combat.fight.picker.trigger_rows import triggered_rows
 from content.monsters.cr_1.monsters_homebrew import CurseChannelerOfTheBlackTongues

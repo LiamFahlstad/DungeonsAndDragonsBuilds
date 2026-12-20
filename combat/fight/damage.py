@@ -10,10 +10,10 @@ apply path."""
 
 from dataclasses import dataclass, field
 
-from combat.definitions import Action
-from combat.effects.active_effects import damage_saves
-from combat.effects.defenses import immune_to_damage, resists, vulnerable_to
-from combat.effects.outcomes import (
+from combat.logged_actions import Action
+from combat.lasting_effects.active_effects import damage_saves
+from combat.lasting_effects.defenses import immune_to_damage, resists, vulnerable_to
+from combat.lasting_effects.outcomes import (
     BloodiedOutcome,
     DamageOutcome,
     KnockoutOutcome,

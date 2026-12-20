@@ -9,7 +9,7 @@ from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication
 
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
-from combat.combat_ui_qt.log_feed import log_feed_html
+from combat.ui.log_feed import log_feed_html
 from combat.fight.encounter_log import PUBLIC_KEY, TURN_KEY
 from tests._combat_ui import _ENCOUNTERS, make_ui
 

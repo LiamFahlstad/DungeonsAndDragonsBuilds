@@ -11,7 +11,7 @@ added as the work goes; section 6 says how.
 ## 1. Where we are
 
 The companion work (commit 8044cc59: combat/Companions.py,
-combat/combat_ui_qt/companions_mixin.py, tests/test_combat_ui_companions.py)
+combat/ui/companions_mixin.py, tests/test_combat_ui_companions.py)
 already solves the hard parts for one kind of summon. The table describes
 it as it was before this plan; Phase 1 has since replaced the three
 `companion*` hooks and `CompanionRules` with `Feature.summons()` and

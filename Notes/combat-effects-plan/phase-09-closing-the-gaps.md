@@ -140,7 +140,7 @@ Paladin's Smite, Ensnaring Strike (with its turn-start damage) and Stunning
 Strike are asked as a hit lands; a fired row rolls its dice twice on a
 Critical Hit and takes its hit's weapon's damage type when its own is left
 to choose. Sneak Attack's Finesse/Ranged gate is a `when` (the question
-says it), not a field: the gates are in `combat/effects/triggers.py`, a
+says it), not a field: the gates are in `combat/lasting_effects/triggers.py`, a
 long file at its cap. Left:
 
 | Rank | Source | What to write |
@@ -154,7 +154,7 @@ long file at its cap. Left:
 
 Save and attack rolls take their modifiers from rules conditions, cover
 and badges only (`modifiers_on`,
-[combat/effects/modifiers.py:181](../../combat/effects/modifiers.py#L181)). A
+[combat/lasting_effects/modifiers.py:181](../../combat/lasting_effects/modifiers.py#L181)). A
 feature has no always-on equivalent of a badge's modifiers: `Feature` has
 `combat_effects`, `combat_adjustments` (then `adjust_combat_effect`) and `movement` only
 ([engine/features/feature.py:399-430](../../engine/features/feature.py#L399-L430)).
@@ -162,11 +162,11 @@ Monster traits are the same: the structured `MagicResistance`,
 `PackTactics`, `Regeneration`, `SunlightSensitivity`, `Rampage`,
 `NimbleEscape`, `TinySwarm`, `SiegeMonster` and `Illumination` classes
 exist in `engine/creatures/monster_abilities.py`, but no file in
-`combat/fight`, `combat/effects`, `combat/combat_ui_qt` or `combat/arena`
+`combat/fight`, `combat/lasting_effects`, `combat/ui` or `combat/arena`
 reads them (Flyby and Pounce are read by name).
 
 **Built (R170, 2026-11-25), the saves:** `Feature.combat_modifiers` and
-`TRAIT_MODIFIERS` (`combat/effects/always_on.py`), read by `modifiers_on`;
+`TRAIT_MODIFIERS` (`combat/lasting_effects/always_on.py`), read by `modifiers_on`;
 `D20Mode`'s save gates (`against_spells`, `against_conditions`,
 `concentration`, `unless_conditions`) settled by what the save is against
 (`SaveAgainst`). Counted now: Magic Resistance (13 structured + 61
@@ -288,7 +288,7 @@ the first such ending built; Q70 suggests widening it.
 ### 9.8 Items in the picker
 
 No item class in `content/items` has `combat_effects`, and nothing
-in `combat/fight`, `combat/combat_ui_qt` or `combat/PlayerCombatant.py`
+in `combat/fight`, `combat/ui` or `combat/PlayerCombatant.py`
 reads a character's items other than its weapons. Magic armor's
 always-on parts are 9.2's.
 
@@ -375,7 +375,7 @@ weapons).
 `TriggerEvent.WOULD_TAKE_DAMAGE` is asked of a creature as any damage is
 about to be dealt it (an attack's, a failed save's, typed in), before
 Resistance counts, with a `damage_types` gate
-(`combat/effects/damage_firings.py`, `tests/combat/triggers/test_before_damage_triggers.py`):
+(`combat/lasting_effects/damage_firings.py`, `tests/combat/triggers/test_before_damage_triggers.py`):
 Absorb Elements' row for the triggering type gives its Resistance badge,
 which halves that damage; Stone's Endurance (moved from `HIT_BY`) takes its
 1d12 + Constitution off any damage, not only a hit's; Superior Hunter's

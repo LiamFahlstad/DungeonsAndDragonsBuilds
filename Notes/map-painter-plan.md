@@ -57,7 +57,7 @@ changes a character sheet.
 | 1 | Terrain (Qt-free, `combat/arena/terrain.py`): ground, height, light, objects per cell, as plain JSON; in `ArenaSettings` | Done 2026-11-15 |
 | 2 | The rules (`combat/arena/arena.py`): walls and blocking objects nobody enters, Difficult Terrain, climbing, height in distances | Done 2026-11-15 (R1) |
 | 3 | The map file (`combat/arena/maps.py`): `MapDesign`, `maps/<encounter id>.json`, starting cells | Done 2026-11-15 |
-| 4 | The painter (`combat/combat_ui_qt/map_painter.py`): the dialog, its tools, undo, the window's button and Ctrl+M, a fight starting on the map, saving mid-fight as an undo step | Done 2026-11-15 (R2) |
+| 4 | The painter (`combat/ui/map_painter.py`): the dialog, its tools, undo, the window's button and Ctrl+M, a fight starting on the map, saving mid-fight as an undo step | Done 2026-11-15 (R2) |
 | 5 | The fight on a painted map: the terrain drawn, the hover, Obscured on the target label, hazard reminders; docs | Done 2026-11-15 (R3) |
 
 ## How it fits the code that's there
@@ -110,10 +110,10 @@ combat/arena/maps.py                    (Qt-free)
   map_path(combat_log_dir, id)          <Campaign>/maps/<id>.json
   read_map, write_map
   place_at_starts(chars, starts, settings)
-combat/combat_ui_qt/arena_view.py
+combat/ui/arena_view.py
   draw_terrain(scene, settings)         walls, water, dotted Difficult Terrain, height tint
                                         and labels, pale cliff edges, objects, light last
-combat/combat_ui_qt/map_painter.py
+combat/ui/map_painter.py
   PainterView(ArenaView)                strokes: start_stroke / stroke_to / end_stroke;
                                         Shift: a block; click_only on the Start tab
   MapPainterDialog                      encounter list, width / height, the tool tabs

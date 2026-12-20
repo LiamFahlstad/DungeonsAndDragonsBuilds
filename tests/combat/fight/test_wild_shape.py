@@ -5,7 +5,7 @@ conditions keep a combatant from taking the Bonus Action it costs."""
 
 from functools import cache
 
-from combat.effects.active_effects import effect_for
+from combat.lasting_effects.active_effects import effect_for
 from combat.fight.conditions import incapacitated_by, incapacitates
 from combat.fight.wild_shape import (
     WILD_SHAPE_COLOR,

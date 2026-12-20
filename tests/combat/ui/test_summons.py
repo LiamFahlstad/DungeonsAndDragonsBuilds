@@ -1,5 +1,5 @@
 """Players' summons in the combat window (combat/fight/summoning.py,
-combat/combat_ui_qt/summons_mixin.py): Dessie's Reanimated Companion and
+combat/ui/summons_mixin.py): Dessie's Reanimated Companion and
 Hanna's Drake Companion, as the Time Loop PR campaign has them. They're made
 when they're summoned (paid with the feature's use, or a spell slot, as their
 SummonSpec's costs allow, and with a choice: the drake's Draconic Essence),
@@ -22,13 +22,12 @@ import combat.logs.player_log as PlayerLog
 from content.classes.artificer.subclasses.artificer_reanimator import (
     ReanimatedCompanion,
 )
-from combat.combat_ui_qt import CombatAppQt
+from combat.ui import CombatAppQt
 from combat.logs.combatant_origin import FROM_KEY
 from combat.fight.player_knowledge import _can_be_seen
 from combat.fight.saves import CustomEffect
-from combat.definitions import Action
-from combat.effects.active_effects import KEY as ACTIVE_EFFECTS
-from combat.effects.active_effects import new_effect
+from combat.logged_actions import Action
+from combat.lasting_effects.active_effects import KEY as ACTIVE_EFFECTS, new_effect
 from combat.fight.encounter_log import prepare_log, scenario_log_path
 from content.monsters.cr_0.monsters import Owl
 from content.monsters.cr_1.monsters import Tiger

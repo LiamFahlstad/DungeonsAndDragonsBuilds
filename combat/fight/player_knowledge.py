@@ -3,12 +3,16 @@ step 5.4): who they can perceive, which log lines they may read, and what the
 log and the Limited view have shown them of a monster (its maximum Hit
 Points, its resistances and immunities), kept in its public keys so Undo and
 a saved fight keep it too. The players' screen and the player link show it
-(combat/combat_ui_qt/player_view.py, player_server.py)."""
+(combat/ui/player_view.py, player_server.py)."""
 
-from combat.definitions import CombatStatus
-from combat.effects.defenses import immune_to_condition, immune_to_damage, resists
-from combat.effects.sides import owner_name
-from combat.effects.stats_in_use import hit_point_maximum
+from combat.statuses import CombatStatus
+from combat.lasting_effects.defenses import (
+    immune_to_condition,
+    immune_to_damage,
+    resists,
+)
+from combat.lasting_effects.sides import owner_name
+from combat.lasting_effects.stats_in_use import hit_point_maximum
 from rules.conditions import Condition
 
 from .fight import initiative_units

@@ -2,7 +2,7 @@
 step 5.4). A rule that changes the fight logs what it did through the
 Logger it was given, in the order it happens: the combat window appends
 each line to the encounter log, with whose turn it is, its Undo step and
-whether players may read it (combat/combat_ui_qt/window_logger.py), and a
+whether players may read it (combat/ui/window_logger.py), and a
 test keeps them in a RecordingLogger.
 
 A line that changes someone's state carries `character`, `action` and

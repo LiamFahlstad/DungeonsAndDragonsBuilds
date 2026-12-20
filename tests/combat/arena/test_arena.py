@@ -9,7 +9,7 @@ from combat.arena.placement import place_beside, place_new, place_summons
 from combat.arena.walking import reachable
 from combat.arena.movement import walking_speed_ft
 from combat.arena.geometry import Cell
-from combat.effects.active_effects import give_modifiers
+from combat.lasting_effects.active_effects import give_modifiers
 from rules.creatures import CreatureSize
 from combat_effects.modifiers import Size, Speed
 

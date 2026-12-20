@@ -7,7 +7,7 @@ is kept in the target's public keys, so undo and a saved fight keep it too."""
 import re
 from dataclasses import dataclass
 
-from combat.effects.armor_class import (
+from combat.lasting_effects.armor_class import (
     armor_class,
     armor_class_bonus,
     armor_class_text,
@@ -102,7 +102,7 @@ def stored_armor(char: dict) -> int | None:
 def armor_bonus(char: dict) -> int:
     """What char's AC has added to it now: its cover, and what its lasting
     effects do to it (Shield of Faith's +2, Mage Armor's base AC, Barkskin's
-    17 at least; combat/effects), as a number added to its stored AC
+    17 at least; combat/lasting_effects), as a number added to its stored AC
     (stored_armor)."""
     return armor_class_bonus(char, stored_armor(char))
 

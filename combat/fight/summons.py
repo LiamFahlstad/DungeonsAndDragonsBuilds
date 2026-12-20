@@ -12,8 +12,10 @@ from pathlib import Path
 from typing import Callable
 
 import combat.logs.player_log as PlayerLog
-from combat.definitions import Action, CombatStatus, Phase
-from combat.effects.active_effects import held_by_concentration
+from combat.logged_actions import Action
+from combat.statuses import CombatStatus
+from combat.turns import Phase
+from combat.lasting_effects.active_effects import held_by_concentration
 from combat.logs.files import read_json
 from combat.fight.summoning import (
     CHOICE_KEY,

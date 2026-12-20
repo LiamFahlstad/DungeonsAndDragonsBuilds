@@ -35,7 +35,7 @@ from content.classes.artificer.subclasses import (
 from content.classes.bard.subclasses import bard_valor
 from content.classes.wizard.subclasses import wizard_bladesinger
 from content.classes.bard.subclasses_2014 import bard_swords
-from combat.definitions import ActionCost
+from combat.turns import ActionCost
 from combat.fight.attack_action import (
     attack_action_cost,
     attacks_per_attack_action,

@@ -53,7 +53,7 @@ from combat_effects.combat_effect import (
 )
 from engine.features.combat_adjustments import AddNote, Adjustment, Applies
 from engine.features.feature import ActionType, Feature, FeatureActivation, RegainedOn
-from combat.effects.active_effects import UntilTurn
+from combat.lasting_effects.active_effects import UntilTurn
 
 HOUR = 60 * 60
 

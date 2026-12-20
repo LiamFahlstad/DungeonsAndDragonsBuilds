@@ -38,7 +38,7 @@ from content.spells.spell_classes import (
     Sleep,
 )
 from combat.encounters.basic_stat_blocks import Pirate, Tiger
-from combat.effects.always_on import SaveAgainst
+from combat.lasting_effects.always_on import SaveAgainst
 from combat.fight.picker.spell_rows import spell_options
 from combat.fight.gates import creature_type_of, gated_save, unaffected_text
 from combat.fight.saves import CustomEffect, roll_save, save_against, save_reminder
@@ -56,7 +56,7 @@ from combat_effects.gates import (
     SaveGateResult,
 )
 from tests._combat_ui import make_ui
-from combat.effects.roll_modes import DISADVANTAGE, NEUTRAL
+from combat.lasting_effects.roll_modes import DISADVANTAGE, NEUTRAL
 
 
 def _gates(spell, row: int = 0) -> CombatGates:

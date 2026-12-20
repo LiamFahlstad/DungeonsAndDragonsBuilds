@@ -43,7 +43,7 @@ from engine.creatures.combatants import Visibility
 
 # The degrees of cover from the least protective, None for none.
 _ORDER = (None, AreaCover.HALF, AreaCover.THREE_QUARTERS, AreaCover.TOTAL)
-# The cover each is as a target's visibility state (combat/effects/
+# The cover each is as a target's visibility state (combat/lasting_effects/
 # modifiers.py's COVER_RULES).
 STATES = {
     AreaCover.HALF: Visibility.HALF_COVER,
@@ -206,7 +206,7 @@ def reaches(origins: list[Cell], cell: Cell, settings: ArenaSettings) -> bool:
 def with_cover(target: dict, reading: CoverReading) -> dict:
     """Target as a roll against it reads it, with the map's cover among its
     visibility states (the most protective one counts,
-    combat/effects/modifiers.py's `cover`): a copy, for reading only, or
+    combat/lasting_effects/modifiers.py's `cover`): a copy, for reading only, or
     target itself with no cover to add."""
     state = reading.state
     if state is None:

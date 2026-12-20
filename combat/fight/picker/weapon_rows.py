@@ -18,7 +18,7 @@ from dataclasses import dataclass, replace
 
 import attr
 
-from combat.definitions import ActionCost
+from combat.turns import ActionCost
 from rules.dice import Dice
 from rules.weapons import WeaponDamageRolls
 from combat_effects.combat_effect import EffectRoll, WeaponAttack

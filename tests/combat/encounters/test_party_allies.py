@@ -11,11 +11,11 @@ from PyQt6.QtWidgets import QLineEdit, QPushButton
 import combat.encounters.party_allies as PartyAllies
 import combat.logs.player_log as PlayerLog
 import campaigns as Scenarios
-from combat.combat_ui_qt import CombatAppQt
-from combat.combat_ui_qt.rest import short_rest_dialog
-from combat.definitions import Action
-from combat.effects.sides import is_party_ally
-from combat.effects.active_effects import new_effect
+from combat.ui import CombatAppQt
+from combat.ui.rest import short_rest_dialog
+from combat.logged_actions import Action
+from combat.lasting_effects.sides import is_party_ally
+from combat.lasting_effects.active_effects import new_effect
 from combat.encounters.config import (
     CampaignSpec,
     CombatantSpec,

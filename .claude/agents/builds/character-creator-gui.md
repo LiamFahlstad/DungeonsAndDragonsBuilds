@@ -67,7 +67,7 @@ Optional params (`X | None` or has a default) get wrapped in `OptionalEditor` (c
 - Combos use `activated` (fires only on user interaction), NOT `currentTextChanged`, so `apply_spec` can set values without retriggering rebuilds; `self._applying` guards `level_spin.valueChanged`.
 - `rebuild_levels(preserve=True)` snapshots current editor exprs into `self._level_cache` keyed `(kind, level, param)` so changing level/subclass doesn't wipe entries; callers that set the cache themselves (`apply_spec`, class change) pass `preserve=False`. `RuntimeError` from `get_expr()` means the Qt widget was already deleted — skip it.
 - Tabs: Basics / Level features / Equipment / Advanced, each a `_make_scroll_tab()`; add widgets with `_insert_before_stretch(layout, widget)`.
-- Styling is one `QSS` string at the top of `ui.py` — dark fantasy theme matching `combat/combat_ui_qt/styles.py` (bg `#1a1a2e`, panel `#16213e`, input `#0f3460`, gold accent `#c9a84c`). Use `setObjectName`: `sectionHeader`, `secondary`, `hint`, `primaryBtn`, `divider`. New widgets should restyle via QSS, not inline styles.
+- Styling is one `QSS` string at the top of `ui.py` — dark fantasy theme matching `combat/ui/styles.py` (bg `#1a1a2e`, panel `#16213e`, input `#0f3460`, gold accent `#c9a84c`). Use `setObjectName`: `sectionHeader`, `secondary`, `hint`, `primaryBtn`, `divider`. New widgets should restyle via QSS, not inline styles.
 
 ## Codegen gotchas
 

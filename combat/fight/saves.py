@@ -12,16 +12,25 @@ from functools import lru_cache
 import attr
 
 from combat.arena.lasting import AreaRecord
-from combat.definitions import ActionCost
-from combat.effects.ability_scores import ability_modifier_of
-from combat.effects.active_effects import ActiveEffect, DurationRequest, UntilTurn
-from combat.effects.always_on import SaveAgainst
-from combat.effects.defenses import immune_to_condition
-from combat.effects.hits import HitPlan
-from combat.effects.modifiers import modifiers_on
-from combat.effects.roll_modes import ADVANTAGE, DISADVANTAGE, NEUTRAL, saved_mode
-from combat.effects.roll_plans import RollPlan, save_plan
-from combat.effects.sides import on_party_side
+from combat.turns import ActionCost
+from combat.lasting_effects.ability_scores import ability_modifier_of
+from combat.lasting_effects.active_effects import (
+    ActiveEffect,
+    DurationRequest,
+    UntilTurn,
+)
+from combat.lasting_effects.always_on import SaveAgainst
+from combat.lasting_effects.defenses import immune_to_condition
+from combat.lasting_effects.hits import HitPlan
+from combat.lasting_effects.modifiers import modifiers_on
+from combat.lasting_effects.roll_modes import (
+    ADVANTAGE,
+    DISADVANTAGE,
+    NEUTRAL,
+    saved_mode,
+)
+from combat.lasting_effects.roll_plans import RollPlan, save_plan
+from combat.lasting_effects.sides import on_party_side
 from rules.abilities import Ability
 from rules.dice import DiceRollCondition, combine_roll_conditions, Dice
 from rules.numbers import SAVE_DC_BASE
@@ -305,7 +314,7 @@ class EffectOption:
     # what comes after that weapon's attack (its mastery, Sneak Attack's type).
     weapon: str = ""
     # When it's used, as its CombatEffect says (Hill's Tumble: as its owner
-    # hits): combat/effects/triggers.py offers it then.
+    # hits): combat/lasting_effects/triggers.py offers it then.
     trigger: CombatTrigger | None = None
     # Dice it takes off the damage of the hit it answers (Deflect Attacks),
     # rolled by the window as that hit lands (CombatEffect.damage_reduction).
@@ -480,7 +489,7 @@ def roll_save(
 ) -> SaveResult:
     """Char's save against `dc`: `typed` is a total rolled at the table. A
     natural 1 or 20 is nothing special on a saving throw. Its modifiers
-    count (combat/effects): an automatic failure beats any total, and a
+    count (combat/lasting_effects): an automatic failure beats any total, and a
     rolled one takes the mode they give and adds their bonuses (Bless's
     1d4, rolled after the d20; cover's +2 to a Dexterity save).
     `one_die_if_straight`: a straight roll throws one d20, not two, as a

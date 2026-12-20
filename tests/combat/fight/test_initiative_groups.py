@@ -127,7 +127,7 @@ def test_roll_for_all_rolls_once_per_group(tmp_path, monkeypatch):
     )
     rolls = []
     monkeypatch.setattr(
-        "combat.combat_ui_qt.turns_mixin.random.randint",
+        "combat.ui.turns_mixin.random.randint",
         lambda a, b: rolls.append(1) or 10,
     )
     assert ui._initiative_widget is not None
