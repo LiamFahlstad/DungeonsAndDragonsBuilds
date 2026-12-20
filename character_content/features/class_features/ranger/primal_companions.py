@@ -13,7 +13,7 @@ from model.content.combat_triggers import CombatTrigger, TriggerEvent
 from model.creatures.combatants import Alignment, ExtendedCombatantData, MonsterType
 from model.creatures.monster_abilities import MonsterAbility
 from core.definitions import Ability, CharacterClass, DamageType
-from presentation.creature_stat_blocks import format_creature_stat_block
+from model.content.feature_text import StatBlock
 from model.view import CharacterView
 
 _PRIMAL_BOND_TRAIT = MonsterAbility(
@@ -343,21 +343,12 @@ def build_primal_companion(
     )
 
 
-def format_primal_companion(
-    companion_type: CompanionType,
-    character: CharacterView,
-    damage_type: Optional[DamageType] = None,
-) -> str:
-    companion = build_primal_companion(companion_type, character, damage_type)
-    return format_creature_stat_block(companion, retain_mental_abilities=False)
-
-
-def format_all_primal_companions(
+def primal_companion_stat_blocks(
     character: CharacterView,
     selected_type: Optional[CompanionType] = None,
     selected_damage_type: Optional[DamageType] = None,
-) -> str:
-    """Render all three Beast stat blocks so the player can pick (or switch on a
+) -> list[StatBlock]:
+    """All three Beast stat blocks, so the player can pick (or switch on a
     Long Rest, per the rules) without needing to regenerate the character sheet."""
     blocks = []
     for companion_type in CompanionType:
@@ -366,7 +357,5 @@ def format_all_primal_companions(
         companion = build_primal_companion(companion_type, character, damage_type)
         if is_selected:
             companion.combatant_type += " (Currently Summoned)"
-        blocks.append(
-            format_creature_stat_block(companion, retain_mental_abilities=False)
-        )
-    return "".join(blocks)
+        blocks.append(StatBlock(companion))
+    return blocks

@@ -14,7 +14,6 @@ from model.creatures.combatants import (
 from model.creatures.monster_abilities import MonsterAbility
 from core.definitions import Die
 from core.dice import Dice
-from presentation.creature_stat_blocks import format_creature_stat_block
 from model.content.feature import (
     Feature,
     FeatureUses,
@@ -301,10 +300,8 @@ def _build_summon(
     return _build_reanimated_companion(character)
 
 
-def format_reanimated_companion(character: CharacterView) -> str:
-    return format_creature_stat_block(
-        _build_reanimated_companion(character), retain_mental_abilities=False
-    )
+def reanimated_companion_stat_block(character: CharacterView) -> StatBlock:
+    return StatBlock(_build_reanimated_companion(character))
 
 
 class ReanimatedCompanion(Feature):
@@ -349,7 +346,7 @@ class ReanimatedCompanion(Feature):
                     ),
                 )
             ),
-            StatBlock(format_reanimated_companion(character)),
+            reanimated_companion_stat_block(character),
         ]
 
     def summons(self, character: CharacterView) -> list[SummonSpec]:
@@ -381,9 +378,11 @@ class ReanimatedCompanion(Feature):
             "The companion is Friendly to you and your allies and obeys you. It lasts until you finish a Long Rest or until you take a Magic action to dismiss it early, at which point it harmlessly collapses into a pile of viscera. It immediately drops to 0 Hit Points and dies (triggering its Death Burst trait) if you die.\n"
             "Once you create a companion, you can't do so again until you finish a Long Rest or expend a spell slot to create one. You can have only one companion at a time and can't create one while your companion is present.\n"
             "The Companion in Combat. In combat, the companion acts during your turn. It can move and take its Reaction on its own, but the only action it takes is the Dodge action unless you take a Bonus Action to command it to take an action. If you have the Incapacitated condition, the companion acts on its own and isn't limited to the Dodge action.\n"
-            + format_reanimated_companion(character)
         )
         return description
+
+    def stat_blocks(self, character: CharacterView) -> list[StatBlock]:
+        return [reanimated_companion_stat_block(character)]
 
     def combat_effects(self, character: CharacterView) -> list[CombatEffect]:
         # It's summoned from its owner's card menu.

@@ -14,7 +14,7 @@ from model.content.combat_gates import CreatureType
 from model.content.combat_modifiers import Aura, Modifier, Movement
 from model.content.effect import Effect
 from model.content.feature_tags import FeatureTarget, UsageTag
-from model.content.feature_text import Block
+from model.content.feature_text import Block, StatBlock
 from model.creatures.combatants import ExtendedCombatantData
 from model.ledger.ledger_writer import LedgerWriter
 from model.content.summons import SummonContext, SummonSpec
@@ -400,6 +400,13 @@ class Feature(Effect):
 
     def get_description(self, character: CharacterView) -> str | None:
         return None
+
+    def stat_blocks(self, character: CharacterView) -> list[StatBlock]:
+        """The creatures whose stat blocks follow get_description() (a
+        companion, the known Wild Shape forms), which the sheet draws after
+        the text. get_description() is plain text and holds none. Return []
+        (default) for a feature that shows no creature."""
+        return []
 
     def get_improved_description(
         self, character: CharacterView

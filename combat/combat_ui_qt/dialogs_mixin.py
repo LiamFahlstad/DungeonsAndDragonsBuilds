@@ -30,6 +30,7 @@ from model.character import Character
 from model.content.combat_effect import EffectRoll
 from model.content.weapon import AbstractWeapon
 from model.creatures.combatants import DamageTypeEntry
+from presentation.creature_stat_blocks import feature_description
 from model.creatures.monster_abilities import (
     AttackAbility,
     MonsterAbility,
@@ -608,7 +609,7 @@ def _add_player_features(panel: _InfoPanel, char: dict, sb: Character | None):
         return
     panel.section("Features")
     for feature in feature_objects:
-        description = feature.get_description(sb) if sb else None
+        description = feature_description(feature, sb) if sb else None
         if description is None:
             panel.bullet(feature.name)
             continue

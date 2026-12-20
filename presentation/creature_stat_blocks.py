@@ -81,7 +81,10 @@ WILDSHAPE_CARD_CSS = """/* ── Wild Shape form cards ────────
         }
 
         """
+from model.content.feature import Feature
+from model.content.feature_text import StatBlock
 from model.creatures.combatants import DamageTypeEntry, ExtendedCombatantData
+from model.view import CharacterView
 from core.definitions import Ability, enum_text
 from core.rules import ability_modifier, initiative_score
 
@@ -342,3 +345,23 @@ def format_creature_stat_block(
                 rows.append(_entry_row(entry.name, entry.description))
 
     return '<table class="wildshape-card">' + "".join(rows) + "</table>"
+
+
+def render_stat_block(block: StatBlock) -> str:
+    """A feature's StatBlock (model/content/feature_text.py) as HTML."""
+    return format_creature_stat_block(
+        block.creature,
+        retain_mental_abilities=block.retain_mental_abilities,
+        temp_hp_text=block.temp_hp_text,
+    )
+
+
+def feature_description(feature: Feature, character: CharacterView) -> str | None:
+    """A feature's source text with the stat blocks of the creatures it shows
+    (Feature.stat_blocks) drawn after it, one per line; None when it has no
+    description."""
+    description = feature.get_description(character)
+    if description is None:
+        return None
+    blocks = feature.stat_blocks(character)
+    return description + "\n".join(render_stat_block(block) for block in blocks)

@@ -28,8 +28,8 @@ from character_content.features.class_features.druid.druid_features import (
     WildShape,
 )
 from character_content.features.class_features.druid.wild_shape_forms import (
-    format_wild_shape_form,
     wild_shape_form,
+    wild_shape_stat_block,
 )
 from character_content.features.subclass_features.druid.druid_moon_features import (
     MOON_SPELLS_SOURCE,
@@ -43,6 +43,7 @@ from model.character import Character
 from model.content.class_spell import ClassSpell
 from model.creatures.combatants import CreatureForm, ExtendedCombatantData
 from model.ledger.skills import DEFAULT_SKILL_ABILITIES
+from presentation.creature_stat_blocks import render_stat_block
 
 from .new_combatant import AC_WITHOUT_SHIELD_KEY, stat_block_statistics
 from .step import Step
@@ -293,7 +294,7 @@ def describe_form_badge(char: dict, sheet: Character, form: str) -> str:
     describe(
         char,
         badge,
-        format_wild_shape_form(known_forms(sheet)[form], sheet),
+        render_stat_block(wild_shape_stat_block(known_forms(sheet)[form], sheet)),
         WILD_SHAPE_COLOR,
         FEATURE,
     )

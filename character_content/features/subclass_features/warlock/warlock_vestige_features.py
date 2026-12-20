@@ -28,7 +28,6 @@ from model.creatures.monster_abilities import MonsterAbility
 from core.definitions import Die
 from core.dice import Dice
 from model.view import CharacterView
-from presentation.creature_stat_blocks import format_creature_stat_block
 from model.content.feature_text import (
     Block,
     Facts,
@@ -244,10 +243,10 @@ def _build_vestige(
     )
 
 
-def format_vestige(character: CharacterView, vestige_type: WarlockVestigeType) -> str:
-    return format_creature_stat_block(
-        _build_vestige(character, vestige_type), retain_mental_abilities=False
-    )
+def vestige_stat_block(
+    character: CharacterView, vestige_type: WarlockVestigeType
+) -> StatBlock:
+    return StatBlock(_build_vestige(character, vestige_type))
 
 
 class VestigeCompanion(Feature):
@@ -304,7 +303,7 @@ class VestigeCompanion(Feature):
                     ),
                 )
             ),
-            StatBlock(format_vestige(character, self.vestige_type)),
+            vestige_stat_block(character, self.vestige_type),
         ]
 
     def get_description(self, character: CharacterView) -> str:
@@ -313,9 +312,11 @@ class VestigeCompanion(Feature):
             "The Vestige in Combat. In combat, the vestige acts during your turn. It can move and use its Reaction on its own, but the only action it takes is the Dodge action unless you take a Bonus Action to command it to take an action in its stat block or some other action. You can also sacrifice one of your attacks when you take the Attack action to command the vestige to take the Vestige's Strike action. If you have the Incapacitated condition, the vestige acts on its own and isn't limited to the Dodge action.\n"
             "Disappearance of the Vestige. When the vestige drops to 0 Hit Points, it disappears. You can spend 1 minute performing a magical ceremony to manifest the vestige again; it reappears with its maximum Hit Points in an unoccupied space within 5 feet of you. As a Magic action, you can temporarily dismiss the vestige to a pocket dimension. As a Magic action while it is temporarily dismissed, you can cause the vestige to reappear in an unoccupied space within 30 feet of you. Whenever the vestige drops to 0 Hit Points or disappears into the pocket dimension, it leaves behind in its space anything it was wearing or carrying.\n"
             "Whenever you finish a Long Rest, you can summon the vestige in a new form, which appears in an unoccupied space within 5 feet of you. You choose its appearance and whether it is a Celestial, Fiend, or Undead. If the vestige is already manifested from this feature, its form changes to the new one.\n"
-            + format_vestige(character, self.vestige_type)
         )
         return description
+
+    def stat_blocks(self, character: CharacterView) -> list[StatBlock]:
+        return [vestige_stat_block(character, self.vestige_type)]
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.ALLY

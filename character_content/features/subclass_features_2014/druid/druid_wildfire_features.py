@@ -22,7 +22,6 @@ from model.content.feature import (
     FeatureDuration,
     TimeUnit,
 )
-from presentation.creature_stat_blocks import format_creature_stat_block
 from core.rules import (
     MAX_PROFICIENCY_BONUS,
     SAVE_DC_BASE,
@@ -164,10 +163,8 @@ def _build_summon(
     return _build_from_character(character)
 
 
-def format_wildfire_spirit(character: CharacterView) -> str:
-    return format_creature_stat_block(
-        _build_from_character(character), retain_mental_abilities=False
-    )
+def wildfire_spirit_stat_block(character: CharacterView) -> StatBlock:
+    return StatBlock(_build_from_character(character))
 
 
 class CircleSpells(Feature):
@@ -263,7 +260,7 @@ class SummonWildfireSpirit(Feature):
                     ),
                 )
             ),
-            StatBlock(format_wildfire_spirit(character)),
+            wildfire_spirit_stat_block(character),
         ]
 
     def get_description(self, character: CharacterView) -> str:
@@ -277,9 +274,12 @@ class SummonWildfireSpirit(Feature):
             "In combat, the spirit shares your initiative count, but it takes its turn immediately after yours. The only action it takes on its turn is the Dodge action, unless you take a bonus action on your turn to command it to take another action. That action can be one in its stat block or some other action. If you are incapacitated, the spirit can take any action of its choice, not just Dodge.\n"
             "\n"
             "The spirit manifests for 1 hour, until it is reduced to 0 hit points, until you use this feature to summon the spirit again, or until you die.\n"
-            "\n" + format_wildfire_spirit(character)
+            "\n"
         )
         return description
+
+    def stat_blocks(self, character: CharacterView) -> list[StatBlock]:
+        return [wildfire_spirit_stat_block(character)]
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.ALLY

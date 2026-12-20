@@ -7,6 +7,7 @@ from model.content.combat_adjustments import EffectSource, adjusted
 from model.content.combat_effect import CombatEffect, EffectRoll
 from model.character import Character
 from model.content.feature import Feature
+from presentation.creature_stat_blocks import feature_description
 
 from ..saves import EffectOption, known_save_dc, known_spell_attack_bonus, OptionKind
 from .costs import casting_time_cost, feature_action_cost
@@ -68,7 +69,9 @@ def _feature_option(char: dict, feature: Feature) -> EffectOption:
     """What using a feature fills in. Most have no numbers to find, so it's
     their name and what they cost."""
     sheet = char.get("_stat_block")
-    description = (feature.get_description(sheet) if sheet is not None else None) or ""
+    description = (
+        feature_description(feature, sheet) if sheet is not None else None
+    ) or ""
     text = read_effect_text(description)
     dc = feature.calculate_dc(sheet) if sheet is not None else None
     if dc is None and (text.ability is not None or "spell save DC" in description):
@@ -151,7 +154,9 @@ def described_feature_options(
     and duration; and its Concentration (Wild Companion's Magic action casts
     Find Familiar, whose casting time is an hour)."""
     sheet = char.get("_stat_block")
-    description = (feature.get_description(sheet) if sheet is not None else None) or ""
+    description = (
+        feature_description(feature, sheet) if sheet is not None else None
+    ) or ""
     owner = parent if parent is not None and feature.uses is None else feature
     duration = _feature_duration(feature)
     action_cost = feature_action_cost(feature)

@@ -76,38 +76,7 @@ MAY_IMPORT = {
 }
 
 # (file or folder/, layer it imports but shouldn't) - today's offenders.
-LAYER_ALLOWLIST: set[tuple[str, str]] = {
-    # Content renders companion and wild shape stat blocks itself (Step 6
-    # moves rendering out of content).
-    (
-        "character_content/features/class_features/druid/wild_shape_forms.py",
-        "presentation",
-    ),
-    (
-        "character_content/features/class_features/ranger/primal_companions.py",
-        "presentation",
-    ),
-    (
-        "character_content/features/subclass_features_2014/druid/druid_wildfire_features.py",
-        "presentation",
-    ),
-    (
-        "character_content/features/subclass_features_2014/ranger/ranger_drakewarden_features.py",
-        "presentation",
-    ),
-    (
-        "character_content/features/subclass_features/artificer/artificer_battle_smith_features.py",
-        "presentation",
-    ),
-    (
-        "character_content/features/subclass_features/artificer/artificer_reanimator_features.py",
-        "presentation",
-    ),
-    (
-        "character_content/features/subclass_features/warlock/warlock_vestige_features.py",
-        "presentation",
-    ),
-}
+LAYER_ALLOWLIST: set[tuple[str, str]] = set()
 
 TYPE_CHECKING_ALLOWLIST: set[str] = set()
 

@@ -78,11 +78,7 @@ class PrimalCompanion(Feature):
                     ),
                 )
             ),
-            StatBlock(
-                primal_companions.format_all_primal_companions(
-                    character, self.companion_type, self.damage_type
-                )
-            ),
+            *self.stat_blocks(character),
         ]
 
     def get_description(self, character: CharacterView) -> str:
@@ -92,11 +88,13 @@ class PrimalCompanion(Feature):
             "    * Restoring or Replacing the Beast: If the beast has died within the last hour, you can take a Magic action to touch it and expend a spell slot. The beast returns to life after 1 minute with all its Hit Points restored.\n"
             "   Whenever you finish a Long Rest, you can summon a different primal beast, which appears in an unoccupied space within 5 feet of you. You choose its stat block and appearance. If you already have a beast from this feature, the old one vanishes when the new one appears.\n"
             "\nAll three Beast stat blocks are below so you can switch on a Long Rest without regenerating this sheet:\n"
-            + primal_companions.format_all_primal_companions(
-                character, self.companion_type, self.damage_type
-            )
         )
         return description
+
+    def stat_blocks(self, character: CharacterView) -> list[StatBlock]:
+        return primal_companions.primal_companion_stat_blocks(
+            character, self.companion_type, self.damage_type
+        )
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.ALLY

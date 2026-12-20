@@ -18,6 +18,7 @@ from model.content.feature_text import (
 from model.character import Character
 from model.records.grant_stamp import GrantStamp
 from presentation import html
+from presentation.creature_stat_blocks import feature_description, render_stat_block
 from presentation.feature_order import ordered_extensions
 
 # An origin label naming the level it's granted at: "Bard Level 3",
@@ -569,7 +570,7 @@ def render_feature_description(
         improved = feature.get_improved_description(character)
         if improved is not None:
             return improved_description_to_html(improved)
-    description = feature.get_description(character)
+    description = feature_description(feature, character)
     if description is None:
         return None
     return description_to_html(description)
@@ -592,7 +593,7 @@ def _block_html(block: Block) -> str:
     if isinstance(block, LevelTrack):
         return _level_track_html(block)
     if isinstance(block, StatBlock):
-        return block.html + "\n"
+        return render_stat_block(block) + "\n"
     if isinstance(block, Option):
         header = (
             "<tr><th class='feature-box-header' colspan='2'>"
@@ -619,7 +620,7 @@ def _box_rows(block: Block) -> str:
     if isinstance(block, LevelTrack):
         return f"<tr><td colspan='2'>{_level_track_html(block)}</td></tr>"
     if isinstance(block, StatBlock):
-        return f"<tr><td colspan='2'>{block.html}</td></tr>"
+        return f"<tr><td colspan='2'>{render_stat_block(block)}</td></tr>"
     raise TypeError(f"Can't nest {type(block).__name__} inside an Option")
 
 

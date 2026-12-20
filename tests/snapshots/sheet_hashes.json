@@ -1945,7 +1945,7 @@
    "character.html": "254bbeb205bfc25900b235df82d9d20fe071dbbbed0d62508918fe81561fb99f",
    "features/level_01.html": "1bb045ed8a0a9154bcd8b6aef480102baeacc1d0d88acc815d2f07cdc5bbd132",
    "features/level_02.html": "2f3fc1e7948d2213e5542c56d943014b33493625a15cd202bc28166d8a18c6f1",
-   "features/level_03.html": "08bce5d8698f9fd9c1adb70fc8fadb60bf54cfc77c41f5c652879fe33389b746",
+   "features/level_03.html": "a209ca4a4037b126e707c2fd7b37421d8c709028bcc2cf9a200738e208a5a009",
    "features/level_04.html": "a33a91b6f58cc64ba3f889e09bd79d1992f8be016d7689b8973e0922a71ad31f",
    "features/level_05.html": "76a35da8760ec604881363b36fc95766a07aeceda824ac303d95cb41f18d5bb3",
    "features/level_06.html": "4f3164b95b0f9abae211a7e316c125b317d5e9820245acd46bdc9cc635ed24ed",
@@ -1964,7 +1964,7 @@
    "features/level_19.html": "364046dd98efa459d7a895b97339a42c0d44ae701efec0f716d40dc0625690f3",
    "features/level_20.html": "8566afd14e682af54df991cc24e289687964eb1bb9662d71d7c25474beb74304",
    "fighting_styles.html": "f5a170a81d0ae4e36b814a439db8a9bf3391e734b2b5de95551c1b79354c6f6a",
-   "full_character_sheet.html": "949508c8883c7a15270f087314b5576a7936c034619872634e44185ae7b0e1c7",
+   "full_character_sheet.html": "24903269501e93ae1a631523d8224d4ff5088de68f98def26fe9f0b54d8619ca",
    "items.html": "15f127f857d95dd6df205cbb9102791e403b5537093b1e31f43a64a18cb06b56"
   }
  },
@@ -2680,7 +2680,7 @@
    "character.html": "baad83137ba1058e44ea28fd54c15939eff90c00834c52e0d55d24e24b2a249b",
    "features/level_01.html": "28c68cd453d3fa4ad621c3a7b0f19e553da945f3af9164884f06c6b7697994eb",
    "features/level_02.html": "1f68b4ae384edadcc810d01d2b2c692548bfb4cfae1a5de87fe79aa643261ec5",
-   "features/level_03.html": "14351f5cc43d3d9cd563d199c88e08abd5f8b8b19ca895e023d536f7416c3bf7",
+   "features/level_03.html": "17ea34f3a15e5fa81d6be2cc69e5aa0500a48496d0df32ef9d46e1466cf91dae",
    "features/level_04.html": "8ed210766fd72a4e1326ef8627862cfb28a7d03ac09ebe7627f2d72f89382abb",
    "features/level_05.html": "3c14d3bcb0fe2cdb623386e8c310269e5194f9a8445603b3109d64870b49ff47",
    "features/level_06.html": "0e31b77fb3e88eb9657f6b9e2d4352ac6bf618fe61e5d1b4e627ab2dcbe3f383",
@@ -2699,7 +2699,7 @@
    "features/level_19.html": "068bf4ef9b4c223e1d14aba67a1a0192b6bd897062b3e2931f3a654a29d68f49",
    "features/level_20.html": "8780653d8a0f740f27548125262a24e9bf5efa2e720ceed2af732aed0e345f3b",
    "fighting_styles.html": "7f87a1afdb4900513bbf56351c907c37ff93ad76bc41c938a17b63d4e923941b",
-   "full_character_sheet.html": "7bfcb54d106e0a6618328ec521102ab3c30075ab30865028001a81e39943002b",
+   "full_character_sheet.html": "980c08451cf19eb1b2d6258f8b9886a974c41fd7ebe58bf8ec0c8d356a625ae4",
    "items.html": "592db1636c131c851f0bb0f3b3e7fe088ccf6a56308c3553bed8ecc83bec149e"
   }
  },

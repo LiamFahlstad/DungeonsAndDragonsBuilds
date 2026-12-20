@@ -31,7 +31,6 @@ from core.definitions import Die
 from core.dice import Dice
 from model.ledger.ledger_writer import LedgerWriter
 from model.view import CharacterView
-from presentation.creature_stat_blocks import format_creature_stat_block
 from model.content.feature_text import (
     Block,
     Facts,
@@ -270,10 +269,8 @@ def _build_summon(
     return _build_steel_defender(character)
 
 
-def format_steel_defender(character: CharacterView) -> str:
-    return format_creature_stat_block(
-        _build_steel_defender(character), retain_mental_abilities=False
-    )
+def steel_defender_stat_block(character: CharacterView) -> StatBlock:
+    return StatBlock(_build_steel_defender(character))
 
 
 class SteelDefender(Feature):
@@ -309,7 +306,7 @@ class SteelDefender(Feature):
                     ),
                 )
             ),
-            StatBlock(format_steel_defender(character)),
+            steel_defender_stat_block(character),
         ]
 
     def get_description(self, character: CharacterView) -> str:
@@ -319,9 +316,11 @@ class SteelDefender(Feature):
             "The Defender in Combat. In combat, the defender acts during your turn. It can move and take its Reaction on its own, but the only action it takes is the Dodge action unless you take a Bonus Action to command it to take an action. If you have the Incapacitated condition, the defender acts on its own and isn't limited to the Dodge action.\n"
             "Restoring or Replacing the Defender. If the defender has died within the last hour, you can take a Magic action to touch it and expend a spell slot. The defender returns to life after 1 minute with all its Hit Points restored.\n"
             "Whenever you finish a Long Rest, you can create a new defender if you have Smith's Tools in hand. If you already have a defender from this feature, the first one vanishes.\n"
-            + format_steel_defender(character)
         )
         return description
+
+    def stat_blocks(self, character: CharacterView) -> list[StatBlock]:
+        return [steel_defender_stat_block(character)]
 
     def regained_on(self, character: CharacterView) -> "RegainedOn | None":
         return RegainedOn.LONG_REST

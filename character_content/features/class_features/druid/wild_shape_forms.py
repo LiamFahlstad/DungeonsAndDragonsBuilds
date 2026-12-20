@@ -2,8 +2,8 @@ from character_content.features.subclass_features.druid.druid_moon_features impo
     CircleForms,
 )
 from core.definitions import CharacterClass
+from model.content.feature_text import StatBlock
 from model.creatures.combatants import CreatureForm, ExtendedCombatantData
-from presentation.creature_stat_blocks import format_creature_stat_block
 from model.view import CharacterView
 
 # Circle Forms: "Temporary Hit Points equal to three times your Druid level".
@@ -47,11 +47,13 @@ def wild_shape_form(
     return monster
 
 
-def format_wild_shape_form(
+def wild_shape_stat_block(
     monster_cls: CreatureForm,
     character: CharacterView,
-) -> str:
-    return format_creature_stat_block(
+) -> StatBlock:
+    """The form's stat block as the sheet shows it: the druid keeps their own
+    mental abilities, and gains the form's Temporary Hit Points."""
+    return StatBlock(
         wild_shape_form(monster_cls, character),
         retain_mental_abilities=True,
         temp_hp_text=wild_shape_temp_hp_formula(character),

@@ -5,6 +5,7 @@ what gives a badge (effects_given.py, Cast Spell, Enable Feature) stores
 them on the combatant (combat/effects/active_effects.py's describe)."""
 
 from presentation.feature_cards import feature_label
+from presentation.creature_stat_blocks import feature_description
 
 # The color of a condition badge a feature puts on a creature.
 FEATURE_BADGE_COLOR = "#4c7ac9"
@@ -68,7 +69,7 @@ def feature_condition_tooltip(char: dict, feature) -> str:
     feature_target = feature.target(sb) if sb is not None else None
     description = None
     if sb:
-        description = feature.get_description(sb)
+        description = feature_description(feature, sb)
 
     tooltip_html = f"<b style='color:#c9a84c; font-size:14px;'>{feature.name}</b>"
     origin = feature_label(feature, sb) if sb is not None else feature.origin

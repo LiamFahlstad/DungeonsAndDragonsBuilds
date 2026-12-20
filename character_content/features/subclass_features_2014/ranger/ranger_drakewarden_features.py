@@ -22,7 +22,6 @@ from model.creatures.monster_abilities import MonsterAbility
 from core.definitions import Die
 from core.dice import Dice
 from core.definitions import Ability, CharacterClass, DamageType
-from presentation.creature_stat_blocks import format_creature_stat_block
 from model.view import CharacterView
 from model.content.feature_text import Block, Facts, Paragraph, StatBlock, dc_formula
 from model.content.summons import (
@@ -162,14 +161,14 @@ def _build_drake(
     )
 
 
-def format_drake(
+def drake_stat_block(
     character: CharacterView,
     damage_type: Optional[DamageType] = None,
-) -> str:
+) -> StatBlock:
     ranger_level = character.get_class_level(CharacterClass.RANGER)
     proficiency_bonus = character.get_proficiency_bonus()
     drake = _build_drake(ranger_level, proficiency_bonus, damage_type)
-    return format_creature_stat_block(drake, retain_mental_abilities=False)
+    return StatBlock(drake)
 
 
 class DraconicGift(Feature):
@@ -258,7 +257,7 @@ class DrakeCompanion(Feature):
                     ),
                 )
             ),
-            StatBlock(format_drake(character, self.damage_type)),
+            drake_stat_block(character, self.damage_type),
         ]
 
     def get_description(self, character: CharacterView) -> str:
@@ -269,9 +268,11 @@ class DrakeCompanion(Feature):
             "The drake remains until it is reduced to 0 hit points, until you use this feature to summon the drake again, or until you die. Anything the drake was wearing or carrying is left behind when the drake vanishes.\n"
             "Once you summon the drake, you can't do so again until you finish a long rest, unless you expend a spell slot of 1st level or higher to summon it.\n"
             "\nThe drake's stat block grows as you gain levels in this class (Bond of Fang and Scale at 7th level and Perfected Bond at 15th level are reflected below):\n"
-            + format_drake(character, self.damage_type)
         )
         return description
+
+    def stat_blocks(self, character: CharacterView) -> list[StatBlock]:
+        return [drake_stat_block(character, self.damage_type)]
 
     def target(self, character: CharacterView) -> "FeatureTarget | None":
         return FeatureTarget.ALLY

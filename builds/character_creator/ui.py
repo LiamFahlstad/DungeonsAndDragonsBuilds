@@ -53,6 +53,7 @@ from builds.character_creator.registry import EditorKind, resolve_annotation
 from model.character import Character, MissingSource
 from model.character_sources import CharacterSources
 from model.content.feature import Feature
+from presentation.creature_stat_blocks import feature_description
 from model.content.fighting_style import FightingStyle
 from model.content.item import Item
 from model.content.weapon import AbstractWeapon
@@ -441,7 +442,12 @@ def _describe_instance(instance: object) -> str | None:
     description that needs a chosen character."""
     if isinstance(instance, AbstractWeapon):
         return _weapon_text(instance)
-    if isinstance(instance, (Feature, Item)):
+    if isinstance(instance, Feature):
+        try:
+            return _clean_description_text(feature_description(instance, _no_choices()))
+        except MissingSource:
+            return None
+    if isinstance(instance, Item):
         try:
             return _clean_description_text(instance.get_description(_no_choices()))
         except MissingSource:

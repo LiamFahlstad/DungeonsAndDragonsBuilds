@@ -27,6 +27,10 @@ The source text stays in Feature.get_description(): it's what the
 improved version is checked against, and run_character_creator.py
 --source-text prints it instead.
 
+A feature whose source text has stat blocks returns their creatures from
+Feature.stat_blocks() too: get_description() stays plain text, and the sheet
+draws the stat blocks after it.
+
 This module only holds the structure; presentation/feature_cards.py renders
 it.
 
@@ -39,6 +43,7 @@ from dataclasses import dataclass, field
 
 from core.definitions import Ability
 from core.rules import SAVE_DC_BASE
+from model.creatures.combatants import ExtendedCombatantData
 
 
 @dataclass(frozen=True)
@@ -109,12 +114,20 @@ class Option:
 
 @dataclass(frozen=True)
 class StatBlock:
-    """A creature's stat block (a companion, a Wild Shape form), already
-    formatted as HTML by the creature formatters. Unlike the other blocks it
-    shows the creature at the character's current level, beside the
-    formulas, as the source text's stat blocks do."""
+    """A creature's stat block (a companion, a Wild Shape form): the
+    creature itself, which the sheet draws. Unlike the other blocks it shows
+    the creature at the character's current level, beside the formulas, as
+    the source text's stat blocks do.
 
-    html: str
+    retain_mental_abilities is True for a Wild Shape form: the druid keeps
+    their own creature type, Hit Points, Intelligence, Wisdom and Charisma
+    and more, so the sheet writes those as rules ("yours") instead of the
+    beast's numbers. temp_hp_text is a "Temporary Hit Points" row, when the
+    form gives some ("+ Druid level")."""
+
+    creature: ExtendedCombatantData
+    retain_mental_abilities: bool = False
+    temp_hp_text: str | None = None
 
 
 Block = Paragraph | Facts | Table | LevelTrack | Option | StatBlock

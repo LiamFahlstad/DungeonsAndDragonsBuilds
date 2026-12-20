@@ -1,7 +1,7 @@
 from enum import Enum
 
 from character_content.features.class_features.druid.wild_shape_forms import (
-    format_wild_shape_form,
+    wild_shape_stat_block,
     wild_shape_temp_hp_formula,
 )
 from model.content.feature import (
@@ -318,20 +318,17 @@ class WildShape(Feature):
                 for name, labels in groups.items()
             ),
             Paragraph("Your known forms:"),
-            *(
-                StatBlock(format_wild_shape_form(form, character))
-                for form in self.known_forms
-            ),
+            *self.stat_blocks(character),
         ]
 
     def get_description(self, character: CharacterView) -> str:
-        known_forms_lines = "\n".join(
-            format_wild_shape_form(form, character) for form in self.known_forms
-        )
         rules = "\n".join(
             f"{label}. {text}" for label, text in self._rules(character).items()
         )
-        return rules + "\n\nKnown Forms:\n" + known_forms_lines
+        return rules + "\n\nKnown Forms:\n"
+
+    def stat_blocks(self, character: CharacterView) -> list[StatBlock]:
+        return [wild_shape_stat_block(form, character) for form in self.known_forms]
 
     def get_original_description(self) -> str:
         """Official 2024 rules text, kept for reference only (not rendered)."""
@@ -375,15 +372,13 @@ class AdditionalWildShapeForms(Feature):
         self.known_forms = known_forms
 
     def get_improved_description(self, character: CharacterView) -> list[Block]:
-        return [
-            StatBlock(format_wild_shape_form(form, character))
-            for form in self.known_forms
-        ]
+        return list(self.stat_blocks(character))
 
     def get_description(self, character: CharacterView) -> str:
-        return "\n".join(
-            format_wild_shape_form(form, character) for form in self.known_forms
-        )
+        return ""
+
+    def stat_blocks(self, character: CharacterView) -> list[StatBlock]:
+        return [wild_shape_stat_block(form, character) for form in self.known_forms]
 
 
 class WildCompanion(Feature):
